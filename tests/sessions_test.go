@@ -173,7 +173,50 @@ func sessionsSdkHeaderDir(t *testing.T, root string) string {
 // that it fails, naming want. The rest of the includes still come from the app.
 func requireSessionsFailure(t *testing.T, header string, mutate func(string) string, want string) {
 	t.Helper()
-	requireSessionsFailureWith(t, nil, header, mutate, want)
+	runSessionsMutation(t, header, func(t *testing.T) {
+		requireSessionsFailureWith(t, nil, header, mutate, want)
+	})
+}
+
+// Each mutation owns its temporary header and executable. The package's
+// existing parallel limit governs when its compiler can start.
+func runSessionsMutation(t *testing.T, name string, run func(*testing.T)) bool {
+	t.Helper()
+	selected := false
+	t.Run(name, func(t *testing.T) {
+		selected = true
+		t.Parallel()
+		run(t)
+	})
+	return selected
+}
+
+func TestSessionsMutationWorkWaitsForCaseRegistration(t *testing.T) {
+	registered := make(chan struct{})
+	completed := make(chan struct{}, 2)
+	selected := 0
+	for _, name := range []string{"first", "second"} {
+		if runSessionsMutation(t, name, func(t *testing.T) {
+			select {
+			case <-registered:
+			default:
+				t.Error("session mutation began before the full group was registered")
+			}
+			select {
+			case completed <- struct{}{}:
+			default:
+				t.Error("session mutation ran more than once")
+			}
+		}) {
+			selected++
+		}
+	}
+	close(registered)
+	t.Cleanup(func() {
+		if len(completed) != selected {
+			t.Fatalf("session mutation group completed %d of %d selected cases", len(completed), selected)
+		}
+	})
 }
 
 // requireSessionsFailure, with the spec built with extra arguments ahead of
