@@ -24,10 +24,10 @@
 #include <winrt/Microsoft.UI.Xaml.h>
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 
-#include "PaymentPastDue.h"
 #include "ServiceSetup.h"
 #include "SettingsSheets.h"
 #include "StatsSheets.h"
+#include "SubscriptionState.h"
 #include "UpdateChecker.h"
 #include "UrComponents.h"
 #include "VlessSheet.h"
@@ -74,10 +74,11 @@ class SettingsPage {
   // Manage Subscription shows only for a Stripe subscription
   // (ShowsManageSubscription): the store family from the balance snapshot.
   void ApplySubscriptionStore(std::string const& storeFamily);
-  // The past-due notice above Manage Subscription shows exactly while the
-  // balance snapshot carries payment_past_due (pastdue::NoticeShows), whatever
-  // the plan and its store.
-  void ApplyPaymentPastDue(pastdue::PaymentPastDueView const& view);
+  // The sdk's subscription state from the balance snapshot (SubscriptionState.h):
+  // the free trial's line and the payment failed notice above Manage
+  // Subscription, each exactly while the state has one, whatever the plan and
+  // its store.
+  void ApplySubscriptionState(substate::SubscriptionStateView const& state);
 
   // The update checker's snapshot changed (beta spec §5): the "Update" value
   // row in the Device pane's version section reads the running build plus the
@@ -184,6 +185,10 @@ class SettingsPage {
   // "Launch URnetwork on system startup", read from Windows (LaunchAtStartup.h)
   void ApplyLaunchAtStartup();
   void OnLaunchAtStartupToggled();
+  // "Connection reminders", read from the sdk's switch for the network space
+  // in use (ReengageInApp.h), and written back with the reminders rescheduled
+  void ApplyConnectionReminders();
+  void OnConnectionRemindersToggled();
 
   // ---- actions ----
   void OnKillSwitchToggled();
@@ -203,14 +208,21 @@ class SettingsPage {
   // Open the portal url in the browser, observing the launch: a failure shows
   // site_billing_portal_error instead of looking like a portal that opened.
   winrt::fire_and_forget LaunchCustomerPortal(std::string url);
-  // The past-due notice's "Update payment method": ask for a one-time auth
-  // code and open ur.io's Manage Subscription signed in with it
+  // The payment failed notice's "Update payment method": ask for a one-time
+  // auth code and open ur.io's Manage Subscription signed in with it
   // (pastdue::UpdatePaymentUrl). Without a code, after any failure or a blank
   // answer, the bare url opens and ur.io asks the user to sign in.
   winrt::fire_and_forget OpenUpdatePayment();
   // Open that url in the browser, observing the launch the way
   // LaunchCustomerPortal does.
   winrt::fire_and_forget LaunchUpdatePayment(std::string url);
+  // The notice's "Retry payment": the failing invoice's Stripe-hosted page
+  // (the sdk's RetryUrl) in the browser, observing the launch: a failure shows
+  // something_went_wrong. The url pays an invoice, so it is never logged.
+  winrt::fire_and_forget OpenRetryPayment(std::string url);
+  // Lay the notice's actions out for `notice` (substate::PaymentFailedActionsFor):
+  // the primary as its action button, the others beside it.
+  void ApplyPaymentFailedActions(substate::PaymentFailedView const& notice);
   // Open the ur.io cloud proxies page (CloudProxyLink.h) in the browser, the
   // same observed launch: a failure shows something_went_wrong.
   winrt::fire_and_forget OpenCloudProxies();
@@ -286,6 +298,13 @@ class SettingsPage {
   // "Notify me when my internet is slow" (SlowInternet.h). One writer (this
   // toggle) and one reader (the tray), so no echo guard either.
   winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch slowInternetNotify_{nullptr};
+  // "Trial reminder" (SubscriptionState.h): whether the app posts the free
+  // trial's reminder. One writer (this toggle) and one reader (AppController),
+  // so no echo guard either.
+  winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch trialReminder_{nullptr};
+  // "Connection reminders" (ReengageInApp.h). Written by each read of the
+  // sdk's switch, so it has an echo guard (applyingConnectionReminders_).
+  winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch connectionReminders_{nullptr};
   // The "Update" value row in the Device pane's version section (beta spec §5):
   // the running build plus the last check's outcome. ApplyUpdateCheck is the
   // one writer — the checker is the one source of that state.
@@ -293,10 +312,19 @@ class SettingsPage {
   // "Launch URnetwork on system startup" (StartupRegistration.h)
   winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch launchAtStartup_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button manageSubscription_{nullptr};
-  // the past-due notice above Manage Subscription, and its "Update payment
-  // method" (ApplyPaymentPastDue)
+  // the free trial's line, in a status row that hides while it is empty
+  // (ApplySubscriptionState)
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock trialStatusText_{nullptr};
+  // the payment failed notice above Manage Subscription and its actions: the
+  // primary is its action button, the others sit in pastDueActions_
+  // (ApplyPaymentFailedActions)
   winrt::Microsoft::UI::Xaml::Controls::InfoBar pastDueNotice_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel pastDueActions_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button pastDueRetry_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button pastDueUpdate_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button pastDueCrypto_{nullptr};
+  // the page Retry payment opens, "" for none (the sdk's RetryUrl)
+  std::string pastDueRetryUrl_;
   winrt::Microsoft::UI::Xaml::Controls::TextBlock versionValue_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button deleteAccountButton_{nullptr};
   // the Licenses row, twice: About's, and General's while About is folded
@@ -345,6 +373,8 @@ class SettingsPage {
   uint64_t killSwitchWrites_ = 0;
   // and for the launch-on-startup toggle, written whenever Windows is read
   bool applyingLaunchAtStartup_ = false;
+  // and for the connection reminders toggle, written whenever the sdk is read
+  bool applyingConnectionReminders_ = false;
 
   std::shared_ptr<urnw::DeviceNameSheet> deviceNameSheet_;
   std::shared_ptr<urnw::AuthCodeSheet> authCodeSheet_;

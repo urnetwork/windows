@@ -92,7 +92,7 @@ int main() {
     CardRefusalKeeper keeper;
     const uint64_t attempt = keeper.BeginAttempt(false);
     Check(!keeper.Clear(), "nothing to clear");
-    Check(keeper.Keep(attempt, "card_declined", PaymentRefusalText{"something_went_wrong", "The words."}, false),
+    Check(keeper.Keep(attempt, "processing_error", PaymentRefusalText{"something_went_wrong", "The words."}, false),
           "kept");
     const std::optional<CardRefusal> shown = keeper.Shown(false);
     Check(shown && !shown->yearly && shown->text.detail == "The words.", "the monthly attempt's own plan and words");

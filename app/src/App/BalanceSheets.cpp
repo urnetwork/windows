@@ -50,10 +50,15 @@ using namespace winrt::Microsoft::UI::Xaml::Media;
 
 namespace urnw {
 
-// BalanceCodeRedeem.h reads a gift code's kind by its text
+// BalanceCodeRedeem.h reads a gift code's kind by its text, and a discounted
+// gift pack's two refusals by the sdk's outcomes
 static_assert(std::string_view(urnet::BalanceCodeKindProGift) == kBalanceCodeKindProGift);
-// ...and PaymentRefusal.h the refused trial card's code
+static_assert(std::string_view(urnet::BalanceCodeRedeemOutcomeOwnGift) == kBalanceCodeRedeemOutcomeOwnGift);
+static_assert(std::string_view(urnet::BalanceCodeRedeemOutcomeWelcomeOffer) ==
+              kBalanceCodeRedeemOutcomeWelcomeOffer);
+// ...and PaymentRefusal.h the refused trial card's codes
 static_assert(std::string_view(urnet::PurchaseErrorCodeIncorrectCvc) == kPurchaseErrorCodeIncorrectCvc);
+static_assert(std::string_view(urnet::PurchaseErrorCodeCardDeclined) == kPurchaseErrorCodeCardDeclined);
 
 namespace {
 
@@ -505,6 +510,17 @@ void RedeemCodeSheet::ApplyResult(BalanceCodeRedeemNotice notice,
                           ? H(result->error->message)
                           : Loc("invalid_balance_code"));
       break;
+    case BalanceCodeRedeemNotice::OwnGift:
+      // a discounted gift pack's year on the account that bought it (owner
+      // 2026-11-30): refused with nothing used up, so the code can go to
+      // someone else. The app's words, never the server's or invalid's.
+      errorText_.Text(Loc("gift_redeem_error_own_gift"));
+      break;
+    case BalanceCodeRedeemNotice::WelcomeOffer:
+      // a discounted gift pack's year on an account that got the welcome
+      // offer: the same, in its own words
+      errorText_.Text(Loc("gift_redeem_error_welcome_offer"));
+      break;
     default:
       // No answer (or an empty one) is NOT "invalid": the code may already be
       // applied, so the copy says to check the balance before trying again.
@@ -679,6 +695,36 @@ std::shared_ptr<UpgradeSheet> UpgradeSheet::CreateForInvoice(XamlRoot const& roo
   const cryptopay::CryptoInvoiceView view = invoice.Current();
   if (cryptopay::IsCoin(view.asset)) sheet->purchaseMethod_ = view.asset;
   sheet->ShowInvoice();
+  return sheet;
+}
+
+std::shared_ptr<UpgradeSheet> UpgradeSheet::CreateForCrypto(XamlRoot const& root, SdkHost& sdk,
+                                                            SubscriptionBalanceStore& balance,
+                                                            CryptoInvoiceStore& invoice) {
+  auto sheet = Make(root, sdk, balance, invoice, /*freeRefresh=*/false);
+  // the payment failed notice asked for a coin: an earlier card payment's
+  // refusal is not the one to show
+  balance.ClearCardRefusal();
+  const BalanceSnapshot snapshot = balance.Current();
+  const std::vector<cryptopay::PaymentTabView> tabs = cryptopay::PaymentTabsFor(
+      snapshot.cryptoAssets, snapshot.cryptoUnavailableAssets, snapshot.offer.active);
+  const std::string remembered = invoice.PaymentMethod();
+  std::string coin;
+  if (cryptopay::IsCoin(remembered) && cryptopay::MethodOffered(tabs, remembered)) {
+    coin = remembered;
+  } else {
+    for (const cryptopay::PaymentTabView& tab : tabs) {
+      if (!tab.available) continue;
+      coin = cryptopay::TabCoinFor(tab, std::string(), remembered);
+      if (!coin.empty()) break;
+    }
+  }
+  if (!cryptopay::IsCoin(coin) || !cryptopay::MethodOffered(tabs, coin)) return sheet;
+  // as a tap on the coin would, less remembering it: its row, the yearly plan
+  // (a coin locks monthly), the coin's button and fine print
+  sheet->wantedMethod_ = coin;
+  sheet->methods_.Select(coin);
+  sheet->ApplyMethod(sheet->methods_.Method());
   return sheet;
 }
 

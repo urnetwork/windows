@@ -152,3 +152,46 @@ func TestBalanceCodeRedeemShowsAGiftsYearOfPro(t *testing.T) {
 		}
 	}
 }
+
+// A discounted gift pack's year refused on the account that bought it, or on
+// an account that got the welcome offer (owner 2026-11-30: "No self-redeem of
+// discounted gifts"): the sdk's own outcomes, asserted to be the ones
+// BalanceCodeRedeem.h reads, each with its own line in the sheet, never the
+// invalid-code line or the server's words. Both lines are in the neutral
+// catalog and tagged windows.
+func TestBalanceCodeRedeemWordsTheDiscountedGiftRefusals(t *testing.T) {
+	sheets := cryptoPayCode(readAppSource(t, "BalanceSheets.cpp"))
+	for _, want := range []string{
+		"static_assert(std::string_view(urnet::BalanceCodeRedeemOutcomeOwnGift)==kBalanceCodeRedeemOutcomeOwnGift);",
+		"static_assert(std::string_view(urnet::BalanceCodeRedeemOutcomeWelcomeOffer)==kBalanceCodeRedeemOutcomeWelcomeOffer);",
+	} {
+		if !strings.Contains(sheets, want) {
+			t.Errorf("BalanceSheets.cpp: missing %s", want)
+		}
+	}
+	apply := cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", stripComments(readAppSource(t, "BalanceSheets.cpp")),
+		"void RedeemCodeSheet::ApplyResult("))
+	for _, want := range []string{
+		`caseBalanceCodeRedeemNotice::OwnGift:errorText_.Text(Loc("gift_redeem_error_own_gift"));break;`,
+		`caseBalanceCodeRedeemNotice::WelcomeOffer:errorText_.Text(Loc("gift_redeem_error_welcome_offer"));break;`,
+	} {
+		if !strings.Contains(apply, want) {
+			t.Errorf("RedeemCodeSheet::ApplyResult: missing %s", want)
+		}
+	}
+
+	root := repositoryRoot(t)
+	tagged, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "Strings", "windows-keys.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	taggedKeys := readCatalogTaggedKeys(string(tagged))
+	for _, key := range []string{"gift_redeem_error_own_gift", "gift_redeem_error_welcome_offer"} {
+		if reswValue(t, root, "en", key) == "" {
+			t.Errorf("en/Resources.resw has no %s", key)
+		}
+		if !taggedKeys[key] {
+			t.Errorf("%s is not tagged windows", key)
+		}
+	}
+}

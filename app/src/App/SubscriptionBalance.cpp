@@ -12,7 +12,7 @@
 #include "Log.h"
 #include "ManageSubscription.h"
 #include "Paths.h"
-#include "PaymentPastDueSdk.h"
+#include "SubscriptionStateSdk.h"
 
 namespace urnw {
 
@@ -104,6 +104,10 @@ void SubscriptionBalanceStore::Start() {
   fetchSettledAtMillis_ = 0;
   // a refused card payment is the signed-in network's own
   cardRefusals_.Clear();
+  // and so is the subscription state: a new tracker with this session's Api
+  // (a repeated sign-in push may come with another server's), fed from the
+  // first fetch on
+  StartSubscriptionState();
 
   // Pro and guest are readable without any network call: they are claims baked
   // into the stored jwt. The sdk's decision reads the Pro claim until the
@@ -147,6 +151,8 @@ void SubscriptionBalanceStore::Stop() {
   // signed out: the refused card payment was that network's (a report still
   // asking is dropped with the generation)
   cardRefusals_.Clear();
+  // ...and so was the subscription state; its tracker closes
+  StopSubscriptionState();
   Publish();
   // nothing left to wait for; the waiters ask again (and find no session)
   Settle();
@@ -251,7 +257,8 @@ void SubscriptionBalanceStore::ReportCardPayment(uint64_t attempt, std::string c
         const bool credited = status == urnet::PurchaseReportStatusCredited ||
                               status == urnet::PurchaseReportStatusAlreadyCredited;
         // a refusal says why: the server's code, and the words for it
-        // (incorrect_cvc: the trial's card failed its CVC check)
+        // (incorrect_cvc: the trial's card failed its CVC check; card_declined:
+        // the bank declined the trial's card check)
         const std::optional<PaymentRefusalText> text =
             result ? PurchaseReportRefusalFor(*result, "something_went_wrong") : std::nullopt;
         const std::string code = text ? result->error->code.value_or(std::string()) : std::string();
@@ -429,9 +436,11 @@ void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& res
   snapshot_.cryptoAssets = cryptopay::AssetsFromSdk(result);
   snapshot_.cryptoUnavailableAssets = cryptopay::UnavailableAssetsFromSdk(result);
   snapshot_.cryptoTerm = cryptopay::TermFromSdk(result);
-  // a failed Stripe renewal still being retried, read through its one adapter
-  // (PaymentPastDueSdk.h)
-  snapshot_.paymentPastDue = pastdue::PastDueFromSdk(result);
+  // Every balance read goes to the subscription state tracker, which decides
+  // the payment failed notice and the free trial and reads the details when
+  // they are due. Its state reaches the snapshot through its listener
+  // (ApplySubscriptionState), never from the balance here.
+  if (subscriptionState_) subscriptionState_.updateBalance(result);
   snapshot_.offerVariant.clear();
   snapshot_.offerExperimentId.clear();
   if (result.experiments) {
@@ -442,6 +451,10 @@ void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& res
       }
     }
   }
+  // The in-app re-engagement reads every plan response too (ReengageInApp.h):
+  // the reminder test's arm and the dated "what changed" items. The sdk writes
+  // only what changed, so a poll costs a file read.
+  if (const std::shared_ptr<ReengageInApp> reengage = sdk_.Reengage()) reengage->SetPlan(result);
 
   // The server is the source of truth for Pro, and current_subscription is
   // set exactly when the network is Pro. The jwt's Pro claim is baked in when
@@ -503,6 +516,66 @@ void SubscriptionBalanceStore::StopConfirmation(bool timedOut) {
   if (confirmTimer_) confirmTimer_.Stop();
   gate_.Stop();
   if (timedOut) timedOut_ = true;
+}
+
+// ---- the subscription state (SubscriptionState.h) ------------------------------
+
+void SubscriptionBalanceStore::StartSubscriptionState() {
+  StopSubscriptionState();
+  if (!sdk_.apiReady()) return;
+  const uint32_t generation = generation_;
+  auto queue = queue_;
+  subscriptionState_ = urnet::newSubscriptionStateTracker(sdk_.api(), substate::kCryptoPaySupported);
+  subscriptionStateSub_ = subscriptionState_.addSubscriptionStateListener([this, queue, generation] {
+    // any thread, an updateBalance on this one included: only marshal (the
+    // store lives for the process, owned by AppController)
+    queue.TryEnqueue([this, generation] {
+      if (generation != generation_) return;  // a sign-out or a new session superseded it
+      ApplySubscriptionState();
+    });
+  });
+}
+
+void SubscriptionBalanceStore::StopSubscriptionState() {
+  // the listener goes first; then the tracker starts no read and drops an
+  // answer in flight
+  subscriptionStateSub_ = urnet::Sub{};
+  if (subscriptionState_) subscriptionState_.close();
+  subscriptionState_ = urnet::SubscriptionStateTracker{};
+}
+
+void SubscriptionBalanceStore::ApplySubscriptionState() {
+  if (!subscriptionState_) return;
+  substate::SubscriptionStateView state;
+  try {
+    state = substate::StateFromSdk(subscriptionState_.getState());
+  } catch (std::exception const& e) {
+    LogWarn("balance: the subscription state did not read: {}", e.what());
+    return;
+  }
+  snapshot_.subscriptionState = state;
+  Publish();
+  if (onSubscriptionState_) onSubscriptionState_();
+}
+
+void SubscriptionBalanceStore::RefreshSubscriptionState() {
+  if (subscriptionState_) subscriptionState_.refresh();
+}
+
+std::optional<SubscriptionBalanceStore::TrialReminderPlans> SubscriptionBalanceStore::TrialReminderPlan(
+    bool enabled, std::string const& scheduledReminderId) const {
+  if (!subscriptionState_) return std::nullopt;
+  try {
+    // one plan, read once: the view the app decides with, and the same plan as
+    // the family's local notifications
+    const auto plan = subscriptionState_.trialReminderPlan(enabled, scheduledReminderId);
+    const std::optional<substate::ReminderPlanView> view = substate::ReminderPlanFromSdk(plan);
+    if (!view) return std::nullopt;
+    return TrialReminderPlans{.plan = *view, .notifications = substate::ReminderNotificationsFromSdk(plan)};
+  } catch (std::exception const& e) {
+    LogWarn("balance: the trial reminder plan did not read: {}", e.what());
+    return std::nullopt;
+  }
 }
 
 // ---- referrals (the king-frog gold celebrations) ----------------------------

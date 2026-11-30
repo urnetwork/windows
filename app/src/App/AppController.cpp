@@ -32,6 +32,7 @@
 #include "Startup.h"
 #include "StatsFormat.h"  // FormatByteCountCompact — the low-data warning's amount
 #include "Strings.h"
+#include "SubscriptionStateText.h"  // the trial reminder's title and body
 #include "Top200Binding.h"
 #include "UrComponents.h"  // kit::SanitizeExternalDisplayText — the tray's post-quantum notice
 #include "WindowShell.h"
@@ -51,6 +52,12 @@ constexpr int kBalloonClientLimit = 2;
 // The low-data warning's (sdk LowDataWarningForBalance): its click opens the
 // window, whose connect screen says it.
 constexpr int kBalloonLowDataWarning = 3;
+// The trial reminder's (SubscriptionState.h): its click opens Account's plan
+// pane, where the trial's line is.
+constexpr int kBalloonTrialReminder = 5;
+// The connection reminder's (ReengageReminders.h): its click is recorded as
+// the reminder opened, and opens the window, one tap from Connect.
+constexpr int kBalloonReengageReminder = 4;
 std::unique_ptr<AppController> g_app;
 
 // The controller, and the SdkHost in it, outlive a thread still running inside
@@ -108,12 +115,28 @@ bool RandomBytes(unsigned char* out, std::size_t length) {
 
 // "Notify me when my internet is slow" in app_prefs.json (AppController::SlowInternetNotify).
 constexpr char kSlowInternetNotifyPrefKey[] = "notify_slow_internet";
+// "Trial reminder" in app_prefs.json (AppController::TrialReminderOn), and
+// the id of the trial reminder that showed (substate::KeptIdAcrossRuns): the
+// sdk's scheduledReminderId at the next start.
+constexpr char kTrialReminderPrefKey[] = "trial_reminder";
+constexpr char kTrialReminderShownIdPrefKey[] = "trial_reminder_shown_id";
 
 // The dwell's clock (SlowInternet.h): monotonic, in milliseconds.
 int64_t SteadyMillis() {
   return std::chrono::duration_cast<std::chrono::milliseconds>(
              std::chrono::steady_clock::now().time_since_epoch())
       .count();
+}
+
+// What the app kept for the trial reminder from an earlier run: the id of the
+// one that showed, "" when none did or it does not read.
+substate::TrialReminderKept TrialReminderFromPrefs(nlohmann::json const& prefs) {
+  try {
+    return substate::TrialReminderKept{.scheduledId = prefs.value(kTrialReminderShownIdPrefKey, std::string())};
+  } catch (std::exception const& e) {
+    LogWarn("app: the trial reminder's id did not read: {}", e.what());
+    return substate::TrialReminderKept{};
+  }
 }
 
 }  // namespace
@@ -152,13 +175,18 @@ void AppController::Start() {
   TrayIcon::Callbacks cb;
   cb.onLeftClick = [this](POINT anchor) { ShowWindow(&anchor); };
   cb.onShowWindow = [this] { ShowWindow(nullptr); };
-  // the one-tap key's reminder opens Earnings with the Key screen, and the
-  // client limit notice and the low-data warning the window; the other
-  // notifications open nothing, as before
+  // the one-tap key's reminder opens Earnings with the Key screen, the trial
+  // reminder Account's plan pane, and the client limit notice and the low-data
+  // warning the window; the other notifications open nothing, as before
   cb.onBalloonClick = [this](int tag) {
     if (tag == kBalloonBittensorKey) OpenEarningsKeyScreen();
+    if (tag == kBalloonTrialReminder) OpenAccountPlan();
     if (tag == kBalloonClientLimit) ShowWindow(nullptr);
     if (tag == kBalloonLowDataWarning) ShowWindow(nullptr);
+    if (tag == kBalloonReengageReminder) {
+      reminders_.Opened();
+      ShowWindow(nullptr);
+    }
   };
   // ONE RULE, SHARED WITH THE WINDOW. The tray used to test `state == Up` while
   // the connect page tested the SDK's connect status, and in the state the owner
@@ -338,6 +366,14 @@ void AppController::Start() {
     OnUi([this, reading] { OnClientLimit(reading); });
   });
   slowNotify_ = LoadAppPrefs().value(kSlowInternetNotifyPrefKey, true);
+  // The trial reminder's switch (on by default) and the id of the one that
+  // showed (SubscriptionState.h). Its plan is applied with each session
+  // (OnAuthState) and kept by the connection reminders' timer (reminders_).
+  {
+    const nlohmann::json prefs = LoadAppPrefs();
+    trialReminderOn_ = prefs.value(kTrialReminderPrefKey, true);
+    trialReminder_ = TrialReminderFromPrefs(prefs);
+  }
 
   // Subscription balance / plan store (Api::subscriptionBalance + polling).
   // Its timers live on this (UI) thread; its change handler already runs here.
@@ -386,6 +422,10 @@ void AppController::Start() {
   // window is in the background. Nothing disconnects.
   balance_.SetLowDataWarningHandler(
       [this](const urnet::LowDataWarning& warning) { OnLowDataWarning(warning); });
+  // The subscription state changed (SubscriptionState.h): the window took the
+  // notice and the trial's line with the change handler above, while it
+  // presents; the trial reminder applies the sdk's plan, window or not.
+  balance_.SetSubscriptionStateHandler([this] { ApplyTrialReminder(); });
   // Referral celebrations (the king-frog gold moments). The store only polls
   // while the window is visible, so a celebration always has a window to land
   // in; the visibility check is belt-and-suspenders.
@@ -443,6 +483,23 @@ void AppController::Start() {
     slowRefreshTimer_.IsRepeating(true);
     slowRefreshTimer_.Tick([this](auto const&, auto const&) { sdk_.RefreshTransportDelay(); });
   }
+
+  // The connection reminder (ReengageReminders.h): the sdk's plan kept pending
+  // on this thread's timers, posted as the tray's notification when a moment
+  // comes. Its plans arrive with the auth and tunnel pushes below.
+  ReengageReminders::Callbacks reminderCallbacks;
+  reminderCallbacks.post = [this](std::wstring const& text) {
+    return tray_.ShowBalloon(Localized("app_name"), text, kBalloonReengageReminder);
+  };
+  reminderCallbacks.withdraw = [this] { tray_.HideBalloon(kBalloonReengageReminder); };
+  reminderCallbacks.connected = [this] { return connected_; };
+  reminderCallbacks.signedIn = [this] {
+    return authState_ == AuthState::LoggedIn && sdk_.IsLoggedIn();
+  };
+  // the same timer keeps the trial reminder (SubscriptionState.h), and hands
+  // it back here at its moment
+  reminderCallbacks.trialDue = [this] { OnTrialReminderDue(); };
+  reminders_.Start(uiThread_, sdk_, std::move(reminderCallbacks));
 
   // The update checker (beta spec §5): its worker owns the launch-delay check
   // and the 6h cadence, and an update runs the elevated helper and waits on
@@ -539,6 +596,12 @@ void AppController::Shutdown(lifetime::Ending ending) {
   // the slow-internet dwell and its numbers' refresh
   if (slowTimer_) slowTimer_.Stop();
   if (slowRefreshTimer_) slowRefreshTimer_.Stop();
+  // The connection reminder's timers, which keep the trial reminder too: a
+  // trial reminder that has not shown is planned again at the next launch. A tunnel up as the app ends was
+  // connected until now, and the tunnel's stop that follows reaches no handler
+  // any more: the quiet stretch starts from here (a small file write, bounded).
+  if (connected_) reminders_.RecordConnected();
+  reminders_.Stop();
   // a browser approval does not outlive the app: its key is wiped and its timer stopped
   CancelApproval(approval::ClearReason::Shutdown);
   balance_.Stop();
@@ -681,6 +744,17 @@ void AppController::OnAuthState(AuthState state, const std::string& error) {
   } else if (state == AuthState::LoggedOut && wasLoggedIn) {
     cryptoInvoice_.Stop(/*signedOut=*/true);
   }
+  // The trial reminder follows the session too (SubscriptionState.h). At
+  // sign-in (at launch too) the plan is applied (none while the balance
+  // store's new tracker does not know the trial; a switch turned off cancels).
+  // A sign-out drops it, pending (the timer's Cancel below drops both
+  // families) or on screen, and keeps no id.
+  if (state == AuthState::LoggedIn) {
+    ApplyTrialReminder();
+  } else if (state == AuthState::LoggedOut && wasLoggedIn) {
+    tray_.HideBalloon(kBalloonTrialReminder);
+    KeepTrialReminder(substate::TrialReminderKept{});
+  }
   // The network's Pro features in use follow the sign-in as well
   // (ProFeaturesNotice.h): one controller per sign-in, so its notice alerts
   // once per sign-in and a dismissal ends with it. Opened at sign-in (at launch
@@ -690,6 +764,16 @@ void AppController::OnAuthState(AuthState state, const std::string& error) {
     OpenProFeatures();
   } else if (state == AuthState::LoggedOut && wasLoggedIn) {
     CloseProFeatures();
+  }
+  // The connection reminder follows the sign-in too (ReengageReminders.h): a
+  // sign-in, the launch's from the stored one included, keeps the sdk's plan
+  // for this network space; a sign-out cancels everything, the reminder on
+  // screen included, and keeps the plan the cleared space has, which is none.
+  if (state == AuthState::LoggedIn) {
+    reminders_.Reschedule();
+  } else if (state == AuthState::LoggedOut && wasLoggedIn) {
+    reminders_.Cancel();
+    reminders_.Reschedule();
   }
   // a sign-in or sign-out ends the session the out-of-balance latch describes
   if (state == AuthState::LoggedIn || (state == AuthState::LoggedOut && wasLoggedIn)) {
@@ -723,10 +807,15 @@ void AppController::OnAuthState(AuthState state, const std::string& error) {
   if (state == AuthState::LoggedIn) {
     tray_.ShowBalloon(Localized("app_name"), Localized("signed_in"));
   }
+  // a window already on screen when the sign-in lands
+  ObserveWelcomeBack();
 }
 
 void AppController::OnTunnelState(const proto::TunnelStatus& status) {
   const bool isUp = (status.state == proto::TunnelState::Up);
+  // the tunnel as the last status had it, before this one (connected_ is
+  // false until the first status: a tunnel found up at the start is an edge)
+  const bool wasConnected = connected_;
   // #27: health evidence is scoped to the tunnel session that produced it. Any
   // transition — down, up-from-down, error — invalidates it; only a steady Up
   // keeps it. Without this, a tray showing Degraded when the window was hidden
@@ -789,6 +878,11 @@ void AppController::OnTunnelState(const proto::TunnelStatus& status) {
   // when there was a VPN to lose
   updates_.SetVpnConnected(isUp);
   lastTunnelStatus_ = status;
+  // The in-app re-engagement's one fact from here (ReengageReminders.h): the
+  // tunnel connected, was found up at the start, or stopped after being up.
+  // Each restarts the quiet stretch, and the reminders move with it. Nothing
+  // is recorded while signed out or signing out.
+  if (isUp != wasConnected) reminders_.RecordConnected();
   // a slow reading counts only with the tunnel up (ObserveSlowInternet)
   ObserveSlowInternet();
   UpdateTray();
@@ -796,6 +890,8 @@ void AppController::OnTunnelState(const proto::TunnelStatus& status) {
     if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
       self->OnTunnelStateChanged(status);
   }
+  // the service has said whether the tunnel is up: the welcome back can be asked
+  ObserveWelcomeBack();
 }
 
 void AppController::OnTransportDelay(std::optional<slow::Reading> reading) {
@@ -839,6 +935,34 @@ void AppController::SetSlowInternetNotify(bool on) {
   SaveAppPref(kSlowInternetNotifyPrefKey, on);
 }
 
+bool AppController::ConnectionRemindersEnabled() {
+  const std::shared_ptr<ReengageInApp> reengage = sdk_.Reengage();
+  // the sdk's default, with no space to read it from
+  return reengage ? reengage->GetRemindersEnabled() : true;
+}
+
+void AppController::SetConnectionRemindersEnabled(bool on) {
+  const std::shared_ptr<ReengageInApp> reengage = sdk_.Reengage();
+  if (!reengage) return;
+  LogInfo("app: connection reminders {}", on ? "switched on" : "switched off");
+  reengage->SetRemindersEnabled(on);
+  // the sdk's plan with the switch as it is now: none while it is off
+  reminders_.Reschedule();
+}
+
+void AppController::ObserveWelcomeBack() {
+  if (welcomeBackAsked_ || !windowVisible_ || !window_ || !lastTunnelStatus_) return;
+  if (authState_ != AuthState::LoggedIn || !sdk_.IsLoggedIn()) return;
+  // after the presentation, the auth push or the status that brought it here
+  // has rendered
+  OnUi([this] {
+    if (welcomeBackAsked_ || !windowVisible_ || !window_) return;
+    if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
+      welcomeBackAsked_ = self->OfferWelcomeBack();
+    }
+  });
+}
+
 bool AppController::PostBittensorKeyReminder() {
   const bool posted = tray_.ShowBalloon(Localized("bittensor_key_reminder_title_2"),
                                         Localized("bittensor_key_reminder_body_2"), kBalloonBittensorKey);
@@ -850,6 +974,75 @@ void AppController::OpenEarningsKeyScreen() {
   ShowWindow(nullptr);
   if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
     self->OpenEarningsKeyScreen();
+  }
+}
+
+// ---- the trial reminder (SubscriptionState.h) -----------------------------------
+
+void AppController::SetTrialReminderOn(bool on) {
+  trialReminderOn_ = on;
+  SaveAppPref(kTrialReminderPrefKey, on);
+  ApplyTrialReminder();
+}
+
+void AppController::ApplyTrialReminder() {
+  // Safe at any time: while the tracker does not know the trial yet (right
+  // after a launch) its plan leaves the reminder as it is.
+  const std::optional<SubscriptionBalanceStore::TrialReminderPlans> plans =
+      balance_.TrialReminderPlan(trialReminderOn_, trialReminder_.scheduledId);
+  if (!plans) return;  // signed out
+  // The plan as the trial family's local notifications, kept by the
+  // connection reminders' timer under the family's own key: a schedule
+  // replaces what is pending there, a cancel withdraws it, none leaves it.
+  reminders_.ApplyPlan(plans->notifications);
+  // a reminder the plan cancels or replaces goes from the screen too
+  if (!plans->plan.cancelId.empty()) tray_.HideBalloon(kBalloonTrialReminder);
+  KeepTrialReminder(substate::KeptAfterPlan(trialReminder_, plans->plan));
+  // A reminder whose moment came posts now if the plan keeps it for a trial
+  // the tracker knows. Not known yet, it waits for the details: the state
+  // change that brings them applies the plan again.
+  if (substate::ReminderPostsNow(trialReminder_, plans->plan, balance_.CurrentSubscriptionState().trialKnown)) {
+    PostTrialReminder();
+  }
+}
+
+void AppController::OnTrialReminderDue() {
+  const substate::TrialReminderKept kept = substate::KeptAtMoment(trialReminder_);
+  if (!kept.due) return;  // canceled since, or shown
+  trialReminder_ = kept;
+  // With the window hidden nothing reads the balance, so this read makes the
+  // tracker's state the account's now, and the plan is applied once it
+  // settles: it posts the reminder while it keeps it (ApplyTrialReminder).
+  balance_.FetchThen([this] { ApplyTrialReminder(); });
+}
+
+void AppController::PostTrialReminder() {
+  if (!trialReminder_.pending) return;
+  // Its words now, in the reader's language. The tray's notification, which
+  // Windows shows as a toast while the app's notifications are allowed, and
+  // drops quietly while they are not: there is no permission to ask for. Its
+  // click opens Account's plan pane.
+  const bool posted = tray_.ShowBalloon(substate::TrialReminderTitleText(*trialReminder_.pending),
+                                        substate::TrialReminderBodyText(*trialReminder_.pending),
+                                        kBalloonTrialReminder);
+  LogInfo("app: the trial reminder {}", posted ? "was posted" : "could not be posted");
+  // only one that went out is shown; the shell's refusal is tried again at
+  // the next plan
+  if (!posted) return;
+  KeepTrialReminder(substate::KeptAfterShown(trialReminder_));
+}
+
+void AppController::KeepTrialReminder(substate::TrialReminderKept const& kept) {
+  const std::string before = substate::KeptIdAcrossRuns(trialReminder_);
+  trialReminder_ = kept;
+  const std::string after = substate::KeptIdAcrossRuns(trialReminder_);
+  if (after != before) SaveAppPref(kTrialReminderShownIdPrefKey, after);
+}
+
+void AppController::OpenAccountPlan() {
+  ShowWindow(nullptr);
+  if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
+    self->OpenAccountPlan();
   }
 }
 
@@ -1720,6 +1913,8 @@ void AppController::ReconcileWindowPresentation() {
                                                         : StartWaitChange::Ended);
     if (authState_ == AuthState::LoggedIn) balance_.Refresh();
   }
+  // the first signed-in window of this run, once the tunnel's state is known
+  ObserveWelcomeBack();
 }
 
 // ---- urnetwork:// protocol activation --------------------------------------
@@ -1742,6 +1937,11 @@ void AppController::ServeLaunch(const instance::LaunchRequest& request) {
       ShowWindow(nullptr);
       return;
     case instance::LaunchAction::TrayOnly:
+      // An autostart at sign-in: a connection reminder that came due while the
+      // app was not running is looked for, once per process
+      // (ReengageReminders.h). One that finds the app running already had its
+      // timer, and the sdk hands a reminder out once.
+      if (request.autostart) reminders_.CheckAfterAutostart();
       return;
   }
 }

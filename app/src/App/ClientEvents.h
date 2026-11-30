@@ -41,6 +41,9 @@ class ClientEventQueue {
   void NewSession();
   int64_t Pending() const;
   std::string Session() const;
+  // The SDK queue's C handle, for an SDK object that records its own events
+  // into this queue (ReengageInApp.h); valid for as long as this object.
+  uint64_t Handle() const { return handle_; }
 
   // ---- the facade: one method per SDK event constructor -------------------
   void OnboardingStepShown(const std::string& step, int64_t index, int64_t elapsedMs);

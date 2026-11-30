@@ -19,6 +19,7 @@
 #include "BalanceGate.h"
 #include "CryptoInvoice.h"
 #include "InstanceHandover.h"
+#include "ReengageReminders.h"
 #include "SdkHost.h"
 #include "SlowInternet.h"
 #include "StatsReadOrder.h"
@@ -106,6 +107,18 @@ class AppController {
   // read once at Start and kept here, its one reader. UI thread.
   bool SlowInternetNotify() const { return slowNotify_; }
   void SetSlowInternetNotify(bool on);
+  // Settings > General: "Trial reminder", whether the app posts the free
+  // trial's reminder (SubscriptionState.h). A preference of this installation,
+  // in app_prefs.json beside Advanced Mode, default on: read once at Start and
+  // kept here. A change applies the sdk's plan for the reminder at once. UI
+  // thread.
+  bool TrialReminderOn() const { return trialReminderOn_; }
+  void SetTrialReminderOn(bool on);
+  // Settings > General's "Connection reminders": the in-app re-engagement's
+  // switch (ReengageInApp.h), the sdk's, kept per network space and on unless
+  // the user turned it off; a change reschedules the reminders. UI thread.
+  bool ConnectionRemindersEnabled();
+  void SetConnectionRemindersEnabled(bool on);
   // The one-tap Bittensor key's one reminder (the sdk's Reminder, posted by
   // Earnings): the tray's notification, which Windows shows as a toast. Its
   // click opens Earnings with the Key screen. True once it went out.
@@ -236,6 +249,12 @@ class AppController {
   // decides it, from the last reading and whether a connection is requested.
   // After every push of either; never a disconnect.
   void ObserveClientLimit();
+  // ---- the in-app re-engagement (ReengageInApp.h) ----
+  // The welcome back, asked of the sdk once per run, at the first moment the
+  // signed-in window is on screen and the service has said whether the tunnel
+  // is up (a tunnel up at the start is recorded as a connection first, which
+  // the sdk reads as no absence at all).
+  void ObserveWelcomeBack();
   // What the tray does for one of the tracker's actions.
   void ApplyClientLimitTray(const std::string& action);
   // The window's copy of the notice (visible window only; resynced on show).
@@ -250,6 +269,28 @@ class AppController {
   void OnLowDataWarning(urnet::LowDataWarning const& warning);
   // The window's copy of the notice (visible window only; resynced on show).
   void PublishLowDataWarning();
+  // ---- the trial reminder (SubscriptionState.h) ----
+  // One family of the app's local notifications: the sdk's plan
+  // (SubscriptionBalanceStore::TrialReminderPlan) is kept pending by the
+  // connection reminders' timer (reminders_), since Windows delivers no
+  // notification later for this app (see SubscriptionState.h for why, and
+  // what that costs).
+  //
+  // Apply the sdk's plan now: at a session's start, on each change of the
+  // subscription state, when the switch changes and after the reminder's
+  // moment. Schedules or cancels it in the timer, or posts the reminder whose
+  // moment came while the plan keeps it for a trial the tracker knows.
+  void ApplyTrialReminder();
+  // The timer handed the reminder back at its moment: due, it reads the
+  // balance (a hidden window reads none) and applies the plan once the read
+  // settles, so the plan is the account's now.
+  void OnTrialReminderDue();
+  // Post the reminder as the tray's notification and keep it shown.
+  void PostTrialReminder();
+  // Keeps `kept`, and the id that outlives the run when it changes.
+  void KeepTrialReminder(substate::TrialReminderKept const& kept);
+  // The reminder's click: the window, at Account's plan pane.
+  void OpenAccountPlan();
   // ---- the network's Pro features in use (ProFeaturesNotice.h) ----
   // Opens the sdk's ProFeaturesViewController on the Api for this sign-in, its
   // listener first, then starts it (the first read of the proxies). One per
@@ -428,6 +469,19 @@ class AppController {
   // change of level.
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer slowTimer_{nullptr};
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer slowRefreshTimer_{nullptr};
+  // ---- the trial reminder (SubscriptionState.h) ----
+  // Settings > General's "Trial reminder" (SetTrialReminderOn)
+  bool trialReminderOn_ = true;
+  // what the app keeps for the reminder: the sdk's scheduledReminderId and the
+  // reminder pending in reminders_; the id of one that showed outlives the run
+  // (app_prefs.json)
+  substate::TrialReminderKept trialReminder_;
+  // ---- the in-app re-engagement (ReengageInApp.h) ----
+  // The reminder after 14 and 30 days without a connection, kept pending while
+  // the tray runs and posted as the tray's notification (ReengageReminders.h).
+  ReengageReminders reminders_;
+  // ObserveWelcomeBack asked the sdk in this run.
+  bool welcomeBackAsked_ = false;
   // Set when the app ends (Shutdown: the tray "Quit", a close request, the
   // end of the Windows session), so the window's Closing handler lets it close instead
   // of hiding to tray (macOS parity: X/close hides, tray Quit exits). Atomic

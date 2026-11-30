@@ -1512,6 +1512,10 @@
     <value>เรากำลังยืนยันการซื้อของคุณ แผนของคุณจะอัปเดตโดยอัตโนมัติ</value>
     <comment>Purchase confirmation message while the app waits for the payment to be confirmed.</comment>
   </data>
+  <data name="checkout_error_card_declined" xml:space="preserve">
+    <value>บัตรของคุณถูกปฏิเสธเมื่อเราตรวจสอบกับธนาคารของคุณ ช่วงทดลองใช้ฟรีจึงยังไม่เริ่ม ลองใช้บัตรใบอื่น</value>
+    <comment>Shown when the server refuses a Stripe card for the free trial because the card's bank declined a temporary authorization of it (verify-stripe-checkout answers error.code card_declined). The authorization is released at once and nothing was or will be charged; the trial did not start. "Free trial" is the plan's state, as in offer_timeline_trial_starts. Shown with a Try again action that opens a new payment form, as checkout_error_incorrect_cvc is. Apps: the Android builds outside Google Play, the macOS direct download, Windows and Linux; the site: the checkout return page.</comment>
+  </data>
   <data name="checkout_error_incorrect_cvc" xml:space="preserve">
     <value>รหัสความปลอดภัย (CVC) ของบัตรไม่ตรงกัน โปรดตรวจสอบข้อมูลบัตรแล้วลองอีกครั้ง</value>
     <comment>Shown when the server refuses a Stripe card for the yearly plan's free trial because the card's security code (CVC) check failed (verify-stripe-checkout answers error.code incorrect_cvc). The card was not saved and nothing was or will be charged; the trial did not start. Shown with a Try again action that opens a new payment form. Apps: the Android builds outside Google Play, the macOS direct download, Windows and Linux; the site: the checkout return page.</comment>
@@ -4344,6 +4348,42 @@
     <value>ฟรี 14 วัน จากนั้น {0} สำหรับปีแรก แล้ว {1}/ปี ยกเลิกได้ทุกเมื่อ</value>
     <comment>Onboarding emails E3a, E4b, E5b: the terms line under the button. ur.io: the terms line under the yearly plan's button while the welcome offer is active (site_plan_offer_trial_terms). {offer_price} and {regular_price} are localized amounts.</comment>
   </data>
+  <data name="email_re_highlight_connection_fixes" xml:space="preserve">
+    <value>การเชื่อมต่อเสถียรขึ้น แอปเวอร์ชันใหม่แก้ปัญหาการเชื่อมต่อหลุดและต้องเชื่อมต่อใหม่ได้หลายกรณีจากที่ผู้ใช้เขียนมาบอกเรา</value>
+    <comment>Re-engagement 'what changed' item. Sent only once a store release with the connection fixes has reached the reader's platform. Also a 'what changed' item on the apps' welcome-back sheet, under the same rule.</comment>
+  </data>
+  <data name="email_re_highlight_connection_region" xml:space="preserve">
+    <value>การตั้งค่า “ภูมิภาคการเชื่อมต่อ” สำหรับผู้ที่อยู่ในจีนแผ่นดินใหญ่ เลือกจีน แล้วแอปจะค้นหาเซิร์ฟเวอร์ของเราผ่านตัวแปลง DNS ในประเทศเมื่อตัวที่ใช้ตามปกติถูกบล็อก</value>
+    <comment>Re-engagement 'what changed' item for readers in mainland China. 'Connection region' is the setting's name in the app (keep it identical to the app's label). Sent only once the build the reader can install has the setting. Also a 'what changed' item on the apps' welcome-back sheet, under the same rule.</comment>
+  </data>
+  <data name="email_re_highlight_post_quantum" xml:space="preserve">
+    <value>“การเข้ารหัสแบบโพสต์ควอนตัม” มีในแอปแล้ว เปิดใช้ได้ในตัวเลือกการเชื่อมต่อบนหน้าจอ “เชื่อมต่อ” เพื่อปิดผนึกเซสชันของคุณระหว่างอุปกรณ์ของคุณกับผู้ให้บริการ</value>
+    <comment>Re-engagement 'what changed' item. 'Post Quantum Encryption' is the switch's name in the app (keep it identical to the app's label). Sent only once the post-quantum connection fix is live. Also a 'what changed' item on the apps' welcome-back sheet, under the same rule.</comment>
+  </data>
+  <data name="email_re_r1_subject" xml:space="preserve">
+    <value>มีอะไรเปลี่ยนไปบ้างตั้งแต่คุณเชื่อมต่อครั้งล่าสุด</value>
+    <comment>Re-engagement email R1 subject (users who connected before and then stopped for 30+ days). 25-40 characters, no emoji. It must hold for every item R1 can carry, the outage notice alone included, so it says what changed, not what's new (2026-11-13 review). Also the heading over the 'what changed' items on the apps' welcome-back sheet.</comment>
+  </data>
+  <data name="email_re_reason_not_needed" xml:space="preserve">
+    <value>ตอนนี้ไม่ได้ต้องใช้ VPN</value>
+    <comment>Re-engagement R2 one-tap reason button. Also one of the five one-tap answers on the apps' welcome-back sheet.</comment>
+  </data>
+  <data name="email_re_reason_other" xml:space="preserve">
+    <value>อย่างอื่น</value>
+    <comment>Re-engagement R2 one-tap reason button. Also one of the five one-tap answers on the apps' welcome-back sheet; the apple app reads the same text through email_e4_reason_other.</comment>
+  </data>
+  <data name="email_re_reason_slow" xml:space="preserve">
+    <value>มันช้าเกินไป</value>
+    <comment>Re-engagement R2 one-tap reason button. Also one of the five one-tap answers on the apps' welcome-back sheet.</comment>
+  </data>
+  <data name="email_re_reason_stopped" xml:space="preserve">
+    <value>มันหยุดทำงาน</value>
+    <comment>Re-engagement R2 one-tap reason button. Also one of the five one-tap answers on the apps' welcome-back sheet.</comment>
+  </data>
+  <data name="email_re_reason_switched" xml:space="preserve">
+    <value>เปลี่ยนไปใช้ VPN อื่นแล้ว</value>
+    <comment>Re-engagement R2 one-tap reason button. Also one of the five one-tap answers on the apps' welcome-back sheet.</comment>
+  </data>
   <data name="email_support_at" xml:space="preserve">
     <value>ส่งอีเมลถึงฝ่ายสนับสนุนที่</value>
     <comment>Settings: label before the support email address link.</comment>
@@ -4960,6 +5000,14 @@
   <data name="gift_pro_redeemed_queued" xml:space="preserve">
     <value>Pro หนึ่งปีที่คุณได้รับเป็นของขวัญจะเริ่มในวันที่ {} หลังจากช่วง Pro ปัจจุบันของคุณสิ้นสุดลง</value>
     <comment>Confirmation shown after a Pro gift code is redeemed by someone who already has Pro: the gift's year of Pro is queued after the current Pro period. {date} is the day it starts, formatted by the app for the reader's locale.</comment>
+  </data>
+  <data name="gift_redeem_error_own_gift" xml:space="preserve">
+    <value>ไม่สามารถแลกของขวัญนี้ด้วยบัญชีที่ซื้อได้ แชร์ให้คนอื่นแทน</value>
+    <comment>Shown when a code from a discounted gift pack (2 or more gift years bought in one order, at the lower per-gift price) is redeemed on the account that bought it. The server refuses it and nothing was used up: the code can still be redeemed by someone else. In the redeem flow of the apps and ur.io. Share = pass the code on to someone else.</comment>
+  </data>
+  <data name="gift_redeem_error_welcome_offer" xml:space="preserve">
+    <value>ไม่สามารถแลกของขวัญลดราคานี้ด้วยบัญชีที่เคยได้รับข้อเสนอต้อนรับแล้ว แชร์ให้คนอื่นแทน</value>
+    <comment>Shown when a code from a discounted gift pack (2 or more gift years bought in one order, at the lower per-gift price) is redeemed on an account that already got the welcome offer (the discounted first year of Pro for new members; use the words of welcome_offer_eyebrow). The server refuses it and nothing was used up: the code can still be redeemed by someone else. In the redeem flow of the apps and ur.io. Share = pass the code on to someone else.</comment>
   </data>
   <data name="go_back" xml:space="preserve">
     <value>ย้อนกลับ</value>
@@ -6239,7 +6287,11 @@
   </data>
   <data name="not_now" xml:space="preserve">
     <value>ไม่ใช่ตอนนี้</value>
-    <comment>macOS button that dismisses the prompt to enable the VPN system extension for now.</comment>
+    <comment>macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer.</comment>
+  </data>
+  <data name="notification_channel_trial_reminders" xml:space="preserve">
+    <value>การแจ้งเตือนช่วงทดลองใช้</value>
+    <comment>Android: the name of the notification channel of the trial reminder notification (trial_reminder_title), as the system's notification settings for the app list it. Trial = the free trial, the plan's state (offer_timeline_trial_starts).</comment>
   </data>
   <data name="notifications_label" xml:space="preserve">
     <value>การแจ้งเตือน</value>
@@ -6449,6 +6501,18 @@
   <data name="payment_confirmation_processing" xml:space="preserve">
     <value>เรากำลังยืนยันการชำระเงินของคุณ แพ็กเกจของคุณจะอัปเดตโดยอัตโนมัติ — คุณไม่ต้องทำอะไร</value>
     <comment>Body of the post-purchase overlay while the server has not yet confirmed the subscription. Replaces the optimistic 'You're premium.' claim until currentSubscription actually confirms.</comment>
+  </data>
+  <data name="payment_failed_pay_with_crypto" xml:space="preserve">
+    <value>ชำระด้วยคริปโต</value>
+    <comment>Button on the payment failed notice (payment_failed_trial_notice): opens the app's crypto payment, to pay with a coin instead of the card. Crypto = cryptocurrency; name no coin.</comment>
+  </data>
+  <data name="payment_failed_retry" xml:space="preserve">
+    <value>ลองชำระเงินอีกครั้ง</value>
+    <comment>Button on the payment failed notice (payment_failed_trial_notice): opens the payment page of the failing invoice, where the same card or another one pays it.</comment>
+  </data>
+  <data name="payment_failed_trial_notice" xml:space="preserve">
+    <value>ช่วงทดลองใช้ฟรีของคุณสิ้นสุดแล้ว แต่การชำระเงินครั้งแรกไม่สำเร็จ ลองชำระเงินอีกครั้งเพื่อใช้ Pro ต่อ</value>
+    <comment>In-app notice while the first payment after a free trial has failed (a declined card, for example) and the store is retrying it. Its actions are payment_failed_retry and payment_failed_pay_with_crypto. A failed renewal of a paid plan shows payment_past_due_notice instead. "Free trial" is the plan's state, as in offer_timeline_trial_starts. Keep Pro (the plan's name) unchanged. Didn't go through = failed.</comment>
   </data>
   <data name="payment_not_completed" xml:space="preserve">
     <value>การชำระเงินของคุณไม่สำเร็จ</value>
@@ -7181,6 +7245,78 @@
   <data name="redeemed" xml:space="preserve">
     <value>แลกแล้ว</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
+  </data>
+  <data name="reengage_auto_connect_android" xml:space="preserve">
+    <value>Android ให้ URnetwork เชื่อมต่ออยู่ได้ตลอด แม้หลังรีสตาร์ท เปิด “VPN แบบเปิดตลอดเวลา” สำหรับ URnetwork ในการตั้งค่า VPN</value>
+    <comment>The Android auto-connect offer. 'Always-on VPN' is the Android system setting's name: use the name Android shows in the language.</comment>
+  </data>
+  <data name="reengage_auto_connect_android_action" xml:space="preserve">
+    <value>เปิดการตั้งค่า VPN</value>
+    <comment>The Android auto-connect offer's button: opens the system's VPN settings, where the user turns on Always-on VPN.</comment>
+  </data>
+  <data name="reengage_auto_connect_apple" xml:space="preserve">
+    <value>เปิด “เชื่อมต่อตามต้องการ” แล้ว URnetwork จะเชื่อมต่อใหม่เองหลังรีสตาร์ทหรือเปลี่ยนเครือข่าย จนกว่าคุณจะยกเลิกการเชื่อมต่อ</value>
+    <comment>The Apple auto-connect offer. 'Connect On Demand' is the name iOS and macOS give the VPN setting: use the name Apple shows in the language.</comment>
+  </data>
+  <data name="reengage_auto_connect_linux" xml:space="preserve">
+    <value>เปิด URnetwork เมื่อคุณลงชื่อเข้าใช้ และให้เชื่อมต่ออัตโนมัติเมื่อเริ่มทำงาน</value>
+    <comment>The Linux auto-connect offer, once after a successful connection: its Turn on switches on both 'Launch URnetwork on system startup' and 'Connect automatically when the app starts' (keep the meaning of both settings).</comment>
+  </data>
+  <data name="reengage_auto_connect_title" xml:space="preserve">
+    <value>เชื่อมต่ออัตโนมัติไหม</value>
+    <comment>Title of the one-time offer, after a successful connection, to turn on the platform's automatic connection (never turned on without the user's tap).</comment>
+  </data>
+  <data name="reengage_auto_connect_turn_on" xml:space="preserve">
+    <value>เปิด</value>
+    <comment>The auto-connect offer's button on Apple and Linux: turns the setting on (on Linux, both launch at startup and connect when the app starts).</comment>
+  </data>
+  <data name="reengage_reminder_connection_fixes" xml:space="preserve">
+    <value>ตั้งแต่คุณเชื่อมต่อครั้งล่าสุด การเชื่อมต่อบน {} เสถียรขึ้นแล้ว</value>
+    <comment>Local reminder notification, after 14 or 30 days without a connection on this device, when the connection fixes reached the device's platform after its last connection. The placeholder is the platform's product name (Android, iOS, macOS, Windows or Linux); keep it as it is.</comment>
+  </data>
+  <data name="reengage_reminder_connection_region" xml:space="preserve">
+    <value>การตั้งค่า “ภูมิภาคการเชื่อมต่อ” ใหม่ช่วยให้คุณเชื่อมต่อจากจีนแผ่นดินใหญ่ได้</value>
+    <comment>Local reminder notification, after 14 or 30 days without a connection, for a device whose region is mainland China, once the Connection region setting reached its platform. 'Connection region' is the setting's name in the app (keep it identical to the app's label).</comment>
+  </data>
+  <data name="reengage_reminder_neutral" xml:space="preserve">
+    <value>URnetwork พร้อมเสมอเมื่อคุณต้องการ แตะครั้งเดียวก็เชื่อมต่อได้</value>
+    <comment>Local reminder notification, after 14 or 30 days without a connection, when no change applies to the device. Plain and friendly: no guilt, no streaks.</comment>
+  </data>
+  <data name="reengage_reminder_post_quantum" xml:space="preserve">
+    <value>“การเข้ารหัสแบบโพสต์ควอนตัม” พร้อมใช้งานแล้ว เปิดใช้ได้ในตัวเลือกการเชื่อมต่อบนหน้าจอ “เชื่อมต่อ”</value>
+    <comment>Local reminder notification, after 14 or 30 days without a connection, once the post-quantum connection fix reached the device's platform. 'Post Quantum Encryption' is the switch's name in the app and 'Connect' the screen's (keep both identical to the app's labels).</comment>
+  </data>
+  <data name="reengage_reminders_channel_name" xml:space="preserve">
+    <value>การเตือน</value>
+    <comment>Android notification channel for the connection reminders, which the user can mute on its own in the system settings.</comment>
+  </data>
+  <data name="reengage_reminders_setting_description" xml:space="preserve">
+    <value>แจ้งเตือนเมื่อไม่ได้เชื่อมต่อครบ 14 และ 30 วัน แล้วจะไม่แจ้งอีกจนกว่าคุณจะเชื่อมต่ออีกครั้ง</value>
+    <comment>Under the Connection reminders switch in Settings: what the reminders are. The numbers are days.</comment>
+  </data>
+  <data name="reengage_reminders_setting_title" xml:space="preserve">
+    <value>การเตือนให้เชื่อมต่อ</value>
+    <comment>Settings switch (on by default) for the local reminders after 14 and 30 days without a connection.</comment>
+  </data>
+  <data name="reengage_welcome_back_ready" xml:space="preserve">
+    <value>การเชื่อมต่อของคุณพร้อมแล้ว แตะครั้งเดียวก็เชื่อมต่อได้</value>
+    <comment>Welcome-back sheet: the line above the Connect button when no change since the last connection applies to this device.</comment>
+  </data>
+  <data name="reengage_welcome_back_reasons_hint" xml:space="preserve">
+    <value>ไม่บังคับ แตะครั้งเดียวก็พอ</value>
+    <comment>Welcome-back sheet: under the heading over the five answers; answering is optional.</comment>
+  </data>
+  <data name="reengage_welcome_back_reasons_title" xml:space="preserve">
+    <value>ทำไมคุณถึงหยุดใช้</value>
+    <comment>Welcome-back sheet: the heading over the five one-tap answers (the same five the re-engagement email asks). Gender-neutral where the language allows.</comment>
+  </data>
+  <data name="reengage_welcome_back_thanks" xml:space="preserve">
+    <value>ขอบคุณที่บอกเรา</value>
+    <comment>Welcome-back sheet: replaces the five answers once one was tapped.</comment>
+  </data>
+  <data name="reengage_welcome_back_title" xml:space="preserve">
+    <value>ยินดีต้อนรับกลับมา</value>
+    <comment>Title of the sheet the app shows on its first start after 30 or more days without a connection on this device. Gender-neutral where the language allows.</comment>
   </data>
   <data name="refer_a_friend" xml:space="preserve">
     <value>แนะนำเพื่อน</value>
@@ -7929,6 +8065,14 @@
     <value>เชื่อมต่อด่วน ยอดข้อมูลคงเหลือ ผู้ให้บริการบนลูกโลก และสัญญาหลักของคุณ</value>
     <comment>Description under the add-widgets settings row.</comment>
   </data>
+  <data name="settings_trial_reminder" xml:space="preserve">
+    <value>แจ้งเตือนช่วงทดลองใช้</value>
+    <comment>A switch in Settings, on by default: while it is on, the app sends a local notification 2 days before a free trial ends (trial_reminder_title). Trial = the free trial, the plan's state (offer_timeline_trial_starts). The line under it is settings_trial_reminder_description.</comment>
+  </data>
+  <data name="settings_trial_reminder_description" xml:space="preserve">
+    <value>แจ้งเตือนฉัน 2 วันก่อนช่วงทดลองใช้ฟรีสิ้นสุด</value>
+    <comment>The line under the Trial reminder switch in Settings (settings_trial_reminder, on by default): what the switch does. "Free trial" is the plan's state, as in offer_timeline_trial_starts.</comment>
+  </data>
   <data name="share" xml:space="preserve">
     <value>แชร์</value>
     <comment>Call to action</comment>
@@ -8254,6 +8398,10 @@
   <data name="site_ext_setting_up" xml:space="preserve">
     <value>กำลังตั้งค่า…</value>
     <comment>Extension status: setup in flight</comment>
+  </data>
+  <data name="site_gift_discount_redeem_rule" xml:space="preserve">
+    <value>แพ็กของขวัญลดราคาตั้งแต่ 2 ปีขึ้นไปไม่สามารถแลกด้วยบัญชีของคุณเองหรือบัญชีที่เคยได้รับข้อเสนอต้อนรับ</value>
+    <comment>ur.io gift page (/gift): one line on the gift purchase page, the rule for discounted packs. A pack of 2 or more gift years bought in one order costs less per gift; its codes can't be redeemed by the buyer's own account or by an account that got the welcome offer (the discounted first year of Pro for new members; use the words of welcome_offer_eyebrow). The refusals are gift_redeem_error_own_gift and gift_redeem_error_welcome_offer. Keep the number 2.</comment>
   </data>
   <data name="site_install_app" xml:space="preserve">
     <value>ติดตั้งแอป</value>
@@ -9377,6 +9525,38 @@
   <data name="transports" xml:space="preserve">
     <value>ทรานสปอร์ต</value>
     <comment>Title of the transport distribution bar under the client statistics chart and of the transport settings editor.</comment>
+  </data>
+  <data name="trial_reminder_body" xml:space="preserve">
+    <value>UR Pro จะต่ออายุในวันนั้น คุณยกเลิกได้ทุกเมื่อก่อนหน้านั้น</value>
+    <comment>Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the price charged after the trial is not known. Then = when the trial ends (the title has the date). Keep UR Pro (the plan's name) unchanged.</comment>
+  </data>
+  <data name="trial_reminder_body_monthly" xml:space="preserve">
+    <value>จากนั้น UR Pro จะต่ออายุในราคา {} ต่อเดือน คุณยกเลิกได้ทุกเมื่อก่อนหน้านั้น</value>
+    <comment>Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the plan after the trial is monthly. Then = when the trial ends. {price} is the monthly price charged then, with its currency. Keep UR Pro (the plan's name) unchanged.</comment>
+  </data>
+  <data name="trial_reminder_body_yearly" xml:space="preserve">
+    <value>จากนั้น UR Pro จะต่ออายุในราคา {} ต่อปี คุณยกเลิกได้ทุกเมื่อก่อนหน้านั้น</value>
+    <comment>Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the plan after the trial is yearly. Then = when the trial ends. {price} is the yearly price charged then, with its currency (for example $39.99). Keep UR Pro (the plan's name) unchanged.</comment>
+  </data>
+  <data name="trial_reminder_title" xml:space="preserve">
+    <value>ช่วงทดลองใช้ฟรีของคุณจะสิ้นสุดในวันที่ {}</value>
+    <comment>Title of the local notification the app sends 2 days before a free trial ends (on by default; the Settings switch settings_trial_reminder turns it off, and on Android it is posted to the notification_channel_trial_reminders channel). "Free trial" is the plan's state, as in offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. The body is trial_reminder_body_yearly, trial_reminder_body_monthly or trial_reminder_body.</comment>
+  </data>
+  <data name="trial_status_no_renew" xml:space="preserve">
+    <value>ช่วงทดลองใช้ฟรีสิ้นสุดในวันที่ {} แพ็กเกจของคุณจะไม่ต่ออายุ คุณจึงจะไม่ถูกเรียกเก็บเงิน</value>
+    <comment>Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the customer has turned off renewal: the plan ends with the trial and nothing is charged. "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. It = the plan.</comment>
+  </data>
+  <data name="trial_status_renews" xml:space="preserve">
+    <value>ช่วงทดลองใช้ฟรีสิ้นสุดในวันที่ {} แพ็กเกจของคุณจะต่ออายุในวันนั้น</value>
+    <comment>Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the price charged after the trial is not known (otherwise trial_status_then_yearly or trial_status_then_monthly). "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. Then = on that day.</comment>
+  </data>
+  <data name="trial_status_then_monthly" xml:space="preserve">
+    <value>ช่วงทดลองใช้ฟรีสิ้นสุดในวันที่ {0} จากนั้น {1} ต่อเดือน</value>
+    <comment>Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the plan it turns into is monthly (trial_status_then_yearly is the yearly plan's). "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. {price} is the monthly price charged then, with its currency.</comment>
+  </data>
+  <data name="trial_status_then_yearly" xml:space="preserve">
+    <value>ช่วงทดลองใช้ฟรีสิ้นสุดในวันที่ {0} จากนั้น {1} ต่อปี</value>
+    <comment>Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the plan it turns into is yearly (trial_status_then_monthly is the monthly plan's). "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. {price} is the yearly price charged then, with its currency (for example $39.99).</comment>
   </data>
   <data name="trusted_by_over_100_000_private_networks" xml:space="preserve">
     <value>ได้รับความไว้วางใจจากเครือข่ายส่วนตัวกว่า 100,000 เครือข่าย</value>

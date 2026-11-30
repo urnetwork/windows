@@ -19,6 +19,15 @@
 // already holds, found in its list after a lost answer or a refusal, confirms
 // as the gift too (BalanceCodeRedeemNoticeAfterList).
 //
+// A year from a discounted gift pack (2 or more bought at the lower price) is
+// refused on the account that bought the pack, and on an account that got the
+// welcome offer (owner, 2026-11-30: "No self-redeem of discounted gifts").
+// Nothing is used up, and the code can go to someone else: the sdk answers
+// own_gift or welcome_offer, and the sheet says why in the reader's language
+// (gift_redeem_error_own_gift, gift_redeem_error_welcome_offer), never the
+// invalid-code line. A code this network already holds still reads as before:
+// the sdk finds it in the list first.
+//
 // Dependency-free so tools/balance-code-redeem-tests.cpp runs it without the SDK.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -35,13 +44,22 @@ enum class BalanceCodeRedeemNotice {
   AlreadyRedeemed,  // this network already has it, or the server says it is redeemed
   Invalid,          // the server refused it and this network never redeemed it
   Unknown,          // no answer: the redeem may have committed, check the balance
+  OwnGift,          // a discounted gift pack's year on the account that bought it
+  WelcomeOffer,     // a discounted gift pack's year on an account that got the welcome offer
 };
+
+// The discounted gift pack's two refusals (BalanceSheets.cpp asserts they are
+// the sdk's urnet::BalanceCodeRedeemOutcomeOwnGift and ...WelcomeOffer).
+inline constexpr const char* kBalanceCodeRedeemOutcomeOwnGift = "own_gift";
+inline constexpr const char* kBalanceCodeRedeemOutcomeWelcomeOffer = "welcome_offer";
 
 // the SDK's BalanceCodeRedeemOutcome* values
 inline BalanceCodeRedeemNotice BalanceCodeRedeemNoticeFor(const std::string& outcome) {
   if (outcome == "redeemed") return BalanceCodeRedeemNotice::Redeemed;
   if (outcome == "already_redeemed") return BalanceCodeRedeemNotice::AlreadyRedeemed;
   if (outcome == "invalid") return BalanceCodeRedeemNotice::Invalid;
+  if (outcome == kBalanceCodeRedeemOutcomeOwnGift) return BalanceCodeRedeemNotice::OwnGift;
+  if (outcome == kBalanceCodeRedeemOutcomeWelcomeOffer) return BalanceCodeRedeemNotice::WelcomeOffer;
   return BalanceCodeRedeemNotice::Unknown;
 }
 

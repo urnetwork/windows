@@ -6,7 +6,9 @@
 // "invalid" (UPGRADE.md D2). A redeemed code of kind "pro_gift" is a gift
 // code's year of Pro, which the list shows instead of its 0 bytes, and which
 // confirms as the gift when the list is all a lost answer leaves; the list is
-// searched for the code as the server reads a typed one.
+// searched for the code as the server reads a typed one. A discounted gift
+// pack's year refused on its buyer's account, or on a welcome-offer account,
+// has a notice of its own (owner 2026-11-30), never invalid's.
 //
 //   c++ -std=c++20 -I ../src/App balance-code-redeem-tests.cpp -o /tmp/balance-code-redeem-tests && /tmp/balance-code-redeem-tests
 //
@@ -66,10 +68,23 @@ int main() {
         "an empty outcome is never success or invalid");
   Check(BalanceCodeRedeemNoticeFor("something_new") == BalanceCodeRedeemNotice::Unknown,
         "an outcome this build does not know is unknown");
+  // a discounted gift pack's year refused on its buyer's account or on a
+  // welcome-offer account (owner 2026-11-30): each says why, never invalid
+  Check(BalanceCodeRedeemNoticeFor("own_gift") == BalanceCodeRedeemNotice::OwnGift,
+        "own_gift: the pack's buyer cannot redeem its year");
+  Check(BalanceCodeRedeemNoticeFor("welcome_offer") == BalanceCodeRedeemNotice::WelcomeOffer,
+        "welcome_offer: a welcome-offer account cannot redeem a discounted year");
+  Check(BalanceCodeRedeemNoticeFor("OWN_GIFT") == BalanceCodeRedeemNotice::Unknown,
+        "outcomes compare exactly");
 
   Check(!BalanceCodeRedeemNeedsCodeList("redeemed"), "a credited redeem needs no list");
   Check(BalanceCodeRedeemNeedsCodeList("invalid"), "a refusal consults the redeemed-code list");
   Check(BalanceCodeRedeemNeedsCodeList("unknown"), "a lost response consults the redeemed-code list");
+  // the list first, as the sdk reads it: a code this network already holds is
+  // already redeemed before it is a gift pack's refusal
+  Check(BalanceCodeRedeemNeedsCodeList("own_gift"), "an own-gift refusal consults the redeemed-code list");
+  Check(BalanceCodeRedeemNeedsCodeList("welcome_offer"),
+        "a welcome-offer refusal consults the redeemed-code list");
 
   // the sdk's BalanceCodeKind* values
   Check(IsProGiftCode("pro_gift"), "a gift code's row is its year of Pro");
@@ -139,6 +154,16 @@ int main() {
         "no answer and not in the list: the check-your-balance copy, as before");
   Check(BalanceCodeRedeemNoticeAfterList("already_redeemed", none, false) == Notice::AlreadyRedeemed,
         "the sdk's own find stands");
+  // a discounted gift pack's refusals keep their own words once the list is
+  // read, whatever the server's message says
+  Check(BalanceCodeRedeemNoticeAfterList("own_gift", none, false) == Notice::OwnGift,
+        "own_gift, not in the list: the pack's buyer is told why");
+  Check(BalanceCodeRedeemNoticeAfterList("own_gift", none, true) == Notice::OwnGift,
+        "own_gift is never read as already redeemed from its message");
+  Check(BalanceCodeRedeemNoticeAfterList("welcome_offer", none, false) == Notice::WelcomeOffer,
+        "welcome_offer, not in the list: the welcome-offer account is told why");
+  Check(BalanceCodeRedeemNoticeAfterList("welcome_offer", none, true) == Notice::WelcomeOffer,
+        "welcome_offer is never read as already redeemed from its message");
 
   // the gift confirmation's line
   Check(ShowsQueuedGiftLine(true, true), "a queued year with its start date says when it starts");
