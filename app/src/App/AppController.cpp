@@ -51,6 +51,9 @@ constexpr int kBalloonClientLimit = 2;
 // The low-data warning's (sdk LowDataWarningForBalance): its click opens the
 // window, whose connect screen says it.
 constexpr int kBalloonLowDataWarning = 3;
+// The connection reminder's (ReengageReminders.h): its click is recorded as
+// the reminder opened, and opens the window, one tap from Connect.
+constexpr int kBalloonReengageReminder = 4;
 std::unique_ptr<AppController> g_app;
 
 // The controller, and the SdkHost in it, outlive a thread still running inside
@@ -159,6 +162,10 @@ void AppController::Start() {
     if (tag == kBalloonBittensorKey) OpenEarningsKeyScreen();
     if (tag == kBalloonClientLimit) ShowWindow(nullptr);
     if (tag == kBalloonLowDataWarning) ShowWindow(nullptr);
+    if (tag == kBalloonReengageReminder) {
+      reminders_.Opened();
+      ShowWindow(nullptr);
+    }
   };
   // ONE RULE, SHARED WITH THE WINDOW. The tray used to test `state == Up` while
   // the connect page tested the SDK's connect status, and in the state the owner
@@ -444,6 +451,20 @@ void AppController::Start() {
     slowRefreshTimer_.Tick([this](auto const&, auto const&) { sdk_.RefreshTransportDelay(); });
   }
 
+  // The connection reminder (ReengageReminders.h): the sdk's plan kept pending
+  // on this thread's timers, posted as the tray's notification when a moment
+  // comes. Its plans arrive with the auth and tunnel pushes below.
+  ReengageReminders::Callbacks reminderCallbacks;
+  reminderCallbacks.post = [this](std::wstring const& text) {
+    return tray_.ShowBalloon(Localized("app_name"), text, kBalloonReengageReminder);
+  };
+  reminderCallbacks.withdraw = [this] { tray_.HideBalloon(kBalloonReengageReminder); };
+  reminderCallbacks.connected = [this] { return connected_; };
+  reminderCallbacks.signedIn = [this] {
+    return authState_ == AuthState::LoggedIn && sdk_.IsLoggedIn();
+  };
+  reminders_.Start(uiThread_, sdk_, std::move(reminderCallbacks));
+
   // The update checker (beta spec §5): its worker owns the launch-delay check
   // and the 6h cadence, and an update runs the elevated helper and waits on
   // it. The app does not quit for the installer: the MSI closes it before it
@@ -539,6 +560,11 @@ void AppController::Shutdown(lifetime::Ending ending) {
   // the slow-internet dwell and its numbers' refresh
   if (slowTimer_) slowTimer_.Stop();
   if (slowRefreshTimer_) slowRefreshTimer_.Stop();
+  // The connection reminder's timers. A tunnel up as the app ends was
+  // connected until now, and the tunnel's stop that follows reaches no handler
+  // any more: the quiet stretch starts from here (a small file write, bounded).
+  if (connected_) reminders_.RecordConnected();
+  reminders_.Stop();
   // a browser approval does not outlive the app: its key is wiped and its timer stopped
   CancelApproval(approval::ClearReason::Shutdown);
   balance_.Stop();
@@ -691,6 +717,16 @@ void AppController::OnAuthState(AuthState state, const std::string& error) {
   } else if (state == AuthState::LoggedOut && wasLoggedIn) {
     CloseProFeatures();
   }
+  // The connection reminder follows the sign-in too (ReengageReminders.h): a
+  // sign-in, the launch's from the stored one included, keeps the sdk's plan
+  // for this network space; a sign-out cancels everything, the reminder on
+  // screen included, and keeps the plan the cleared space has, which is none.
+  if (state == AuthState::LoggedIn) {
+    reminders_.Reschedule();
+  } else if (state == AuthState::LoggedOut && wasLoggedIn) {
+    reminders_.Cancel();
+    reminders_.Reschedule();
+  }
   // a sign-in or sign-out ends the session the out-of-balance latch describes
   if (state == AuthState::LoggedIn || (state == AuthState::LoggedOut && wasLoggedIn)) {
     balanceLatch_.Reset();
@@ -723,10 +759,15 @@ void AppController::OnAuthState(AuthState state, const std::string& error) {
   if (state == AuthState::LoggedIn) {
     tray_.ShowBalloon(Localized("app_name"), Localized("signed_in"));
   }
+  // a window already on screen when the sign-in lands
+  ObserveWelcomeBack();
 }
 
 void AppController::OnTunnelState(const proto::TunnelStatus& status) {
   const bool isUp = (status.state == proto::TunnelState::Up);
+  // the tunnel as the last status had it, before this one (connected_ is
+  // false until the first status: a tunnel found up at the start is an edge)
+  const bool wasConnected = connected_;
   // #27: health evidence is scoped to the tunnel session that produced it. Any
   // transition — down, up-from-down, error — invalidates it; only a steady Up
   // keeps it. Without this, a tray showing Degraded when the window was hidden
@@ -789,6 +830,11 @@ void AppController::OnTunnelState(const proto::TunnelStatus& status) {
   // when there was a VPN to lose
   updates_.SetVpnConnected(isUp);
   lastTunnelStatus_ = status;
+  // The in-app re-engagement's one fact from here (ReengageReminders.h): the
+  // tunnel connected, was found up at the start, or stopped after being up.
+  // Each restarts the quiet stretch, and the reminders move with it. Nothing
+  // is recorded while signed out or signing out.
+  if (isUp != wasConnected) reminders_.RecordConnected();
   // a slow reading counts only with the tunnel up (ObserveSlowInternet)
   ObserveSlowInternet();
   UpdateTray();
@@ -796,6 +842,8 @@ void AppController::OnTunnelState(const proto::TunnelStatus& status) {
     if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
       self->OnTunnelStateChanged(status);
   }
+  // the service has said whether the tunnel is up: the welcome back can be asked
+  ObserveWelcomeBack();
 }
 
 void AppController::OnTransportDelay(std::optional<slow::Reading> reading) {
@@ -837,6 +885,34 @@ void AppController::ObserveSlowInternet() {
 void AppController::SetSlowInternetNotify(bool on) {
   slowNotify_ = on;
   SaveAppPref(kSlowInternetNotifyPrefKey, on);
+}
+
+bool AppController::ConnectionRemindersEnabled() {
+  const std::shared_ptr<ReengageInApp> reengage = sdk_.Reengage();
+  // the sdk's default, with no space to read it from
+  return reengage ? reengage->GetRemindersEnabled() : true;
+}
+
+void AppController::SetConnectionRemindersEnabled(bool on) {
+  const std::shared_ptr<ReengageInApp> reengage = sdk_.Reengage();
+  if (!reengage) return;
+  LogInfo("app: connection reminders {}", on ? "switched on" : "switched off");
+  reengage->SetRemindersEnabled(on);
+  // the sdk's plan with the switch as it is now: none while it is off
+  reminders_.Reschedule();
+}
+
+void AppController::ObserveWelcomeBack() {
+  if (welcomeBackAsked_ || !windowVisible_ || !window_ || !lastTunnelStatus_) return;
+  if (authState_ != AuthState::LoggedIn || !sdk_.IsLoggedIn()) return;
+  // after the presentation, the auth push or the status that brought it here
+  // has rendered
+  OnUi([this] {
+    if (welcomeBackAsked_ || !windowVisible_ || !window_) return;
+    if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
+      welcomeBackAsked_ = self->OfferWelcomeBack();
+    }
+  });
 }
 
 bool AppController::PostBittensorKeyReminder() {
@@ -1720,6 +1796,8 @@ void AppController::ReconcileWindowPresentation() {
                                                         : StartWaitChange::Ended);
     if (authState_ == AuthState::LoggedIn) balance_.Refresh();
   }
+  // the first signed-in window of this run, once the tunnel's state is known
+  ObserveWelcomeBack();
 }
 
 // ---- urnetwork:// protocol activation --------------------------------------
@@ -1742,6 +1820,11 @@ void AppController::ServeLaunch(const instance::LaunchRequest& request) {
       ShowWindow(nullptr);
       return;
     case instance::LaunchAction::TrayOnly:
+      // An autostart at sign-in: a connection reminder that came due while the
+      // app was not running is looked for, once per process
+      // (ReengageReminders.h). One that finds the app running already had its
+      // timer, and the sdk hands a reminder out once.
+      if (request.autostart) reminders_.CheckAfterAutostart();
       return;
   }
 }

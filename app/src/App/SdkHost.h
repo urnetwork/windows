@@ -40,6 +40,7 @@
 #include "ProvideLifecycle.h"
 #include "ProviderLocations.h"
 #include "ProviderStatusPresentation.h"
+#include "ReengageInApp.h"
 #include "Sdk.h"
 #include "ServiceClient.h"
 #include "ServiceRecoveryPolicy.h"
@@ -1997,6 +1998,13 @@ class SdkHost {
   // after Initialize().
   bool eventsReady() const { return events_ != nullptr; }
   ClientEventQueue& events() { return *events_; }
+  // The in-app re-engagement of the network space in use (ReengageInApp.h),
+  // made beside its event queue, whose events it records, and made again for
+  // each network space. Null before Initialize, or when the sdk made none. Any
+  // thread: it takes only reengageMutex_, never mutex_, so the UI thread may
+  // ask while a pass holds the session lock, and the object is the sdk's,
+  // safe for concurrent use.
+  std::shared_ptr<ReengageInApp> Reengage() const;
   // The sign-up pages' "Periodic product updates" box, read at submit: the
   // next network create carries product_updates=false when it is off (absent
   // = opted in), and signup.optout_changed records the opt-out.
@@ -2617,6 +2625,10 @@ class SdkHost {
   // (onAuthInvalid_), or, when the sdk kept the device's client, to the
   // account sign-in handler (onAccountSignInRequired_). Caller holds mutex_.
   void BindApiLocked();
+  // The space's in-app re-engagement, over the space and the event queue in
+  // use now (events_), told the device's region; it replaces the last space's.
+  // Caller holds mutex_.
+  void OpenReengageLocked();
   void SetupWalletCallbacks();
   void RequestWalletChallenge(
       const std::string& blockchain, const std::string& walletAddress,
@@ -2746,6 +2758,10 @@ class SdkHost {
   std::optional<urnet::NetworkSpace> networkSpace_;
   std::optional<urnet::Api> api_;
   std::unique_ptr<ClientEventQueue> events_;
+  // OpenReengageLocked's object, under its own lock (Reengage). Lock order is
+  // mutex_ -> reengageMutex_, never the reverse.
+  mutable std::mutex reengageMutex_;
+  std::shared_ptr<ReengageInApp> reengage_;
   std::function<void(const std::string& url)> onOnboardingLink_;
   // SetStartConnectGate
   std::function<urnw::balance::StartConnectFacts()> startConnectFacts_;

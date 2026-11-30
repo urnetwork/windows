@@ -3276,6 +3276,60 @@ winrt::fire_and_forget MainWindow::ShowRedeemSheet() {
   self->sheetOpen_ = false;
 }
 
+// ---- the in-app re-engagement's welcome back (WelcomeBackSheet.h) ----------------
+
+bool MainWindow::OfferWelcomeBack() {
+  // the shell with no session: there is nobody to welcome back
+  if (previewUi_) return true;
+  if (!Sdk().IsLoggedIn()) return false;
+  const auto content = Content();
+  if (!content || !content.XamlRoot()) return false;  // not laid out yet
+  const std::shared_ptr<urnw::ReengageInApp> reengage = Sdk().Reengage();
+  if (!reengage) return false;
+  // Never over another sheet: the person is busy with it, and the sdk has
+  // recorded nothing, so the next start asks again.
+  if (sheetOpen_) {
+    urnw::LogInfo("reengage: another sheet is open at this start: no welcome back now");
+    return true;
+  }
+  const std::optional<urnet::ReengageWelcomeBack> welcomeBack = reengage->GetWelcomeBack();
+  if (welcomeBack) ShowWelcomeBackSheet(*welcomeBack);
+  return true;
+}
+
+winrt::fire_and_forget MainWindow::ShowWelcomeBackSheet(urnet::ReengageWelcomeBack welcomeBack) {
+  if (sheetOpen_) co_return;  // only one ContentDialog can show at a time
+  auto self = get_strong();
+  self->sheetOpen_ = true;
+  auto outcome = urnw::WelcomeBackSheet::Outcome::None;
+  try {
+    self->welcomeBackSheet_ =
+        urnw::WelcomeBackSheet::Create(Content().XamlRoot(), Sdk().Reengage(), welcomeBack);
+    const ContentDialogResult result = co_await self->welcomeBackSheet_->Dialog().ShowAsync();
+    outcome = self->welcomeBackSheet_->Settle(result);
+  } catch (...) {
+  }
+  self->welcomeBackSheet_.reset();
+  self->sheetOpen_ = false;
+  switch (outcome) {
+    case urnw::WelcomeBackSheet::Outcome::Connect:
+      // The app's one-tap connect, as the Connect button's: the selection, or
+      // best available with none, through the start-connect gate every connect
+      // passes (BalanceGate.h); the tap shows as connecting at once (TapHold.h).
+      // A connect only: nothing here disconnects.
+      self->HomeNav().SelectedItem(self->ConnectNavItem());
+      Sdk().ConnectSelected();
+      break;
+    case urnw::WelcomeBackSheet::Outcome::Feedback:
+      // Something else: the feedback form, for the rest of the answer
+      self->HomeNav().SelectedItem(self->SupportNavItem());
+      break;
+    case urnw::WelcomeBackSheet::Outcome::None:
+    case urnw::WelcomeBackSheet::Outcome::Dismissed:
+      break;
+  }
+}
+
 // ---- state relay ---------------------------------------------------------
 
 void MainWindow::OnAuthStateChanged(urnw::AuthState state, std::string const& error) {

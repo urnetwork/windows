@@ -4344,6 +4344,42 @@ cách đúng đắn</value>
     <value>14 ngày miễn phí, sau đó {0} cho năm đầu, rồi {1}/năm. Hủy bất cứ lúc nào.</value>
     <comment>Onboarding emails E3a, E4b, E5b: the terms line under the button. ur.io: the terms line under the yearly plan's button while the welcome offer is active (site_plan_offer_trial_terms). {offer_price} and {regular_price} are localized amounts.</comment>
   </data>
+  <data name="email_re_highlight_connection_fixes" xml:space="preserve">
+    <value>Kết nối ổn định hơn. Phiên bản mới của ứng dụng khắc phục nhiều trong số các trường hợp rớt kết nối và phải kết nối lại mà mọi người đã báo với chúng tôi.</value>
+    <comment>Re-engagement 'what changed' item. Sent only once a store release with the connection fixes has reached the reader's platform. Also a 'what changed' item on the apps' welcome-back sheet, under the same rule.</comment>
+  </data>
+  <data name="email_re_highlight_connection_region" xml:space="preserve">
+    <value>Cài đặt “Khu vực kết nối” cho những người ở Trung Quốc đại lục. Chọn Trung Quốc, và ứng dụng sẽ tìm máy chủ của chúng tôi qua các trình phân giải trong nước khi những trình phân giải thông thường bị chặn.</value>
+    <comment>Re-engagement 'what changed' item for readers in mainland China. 'Connection region' is the setting's name in the app (keep it identical to the app's label). Sent only once the build the reader can install has the setting. Also a 'what changed' item on the apps' welcome-back sheet, under the same rule.</comment>
+  </data>
+  <data name="email_re_highlight_post_quantum" xml:space="preserve">
+    <value>“Mã hóa hậu lượng tử” đã có trong ứng dụng. Hãy bật nó trong tùy chọn kết nối trên màn hình “Kết nối” để niêm phong phiên của bạn giữa thiết bị và nhà cung cấp.</value>
+    <comment>Re-engagement 'what changed' item. 'Post Quantum Encryption' is the switch's name in the app (keep it identical to the app's label). Sent only once the post-quantum connection fix is live. Also a 'what changed' item on the apps' welcome-back sheet, under the same rule.</comment>
+  </data>
+  <data name="email_re_r1_subject" xml:space="preserve">
+    <value>Những gì đã thay đổi từ lần cuối bạn kết nối</value>
+    <comment>Re-engagement email R1 subject (users who connected before and then stopped for 30+ days). 25-40 characters, no emoji. It must hold for every item R1 can carry, the outage notice alone included, so it says what changed, not what's new (2026-11-13 review). Also the heading over the 'what changed' items on the apps' welcome-back sheet.</comment>
+  </data>
+  <data name="email_re_reason_not_needed" xml:space="preserve">
+    <value>Hiện tôi không cần VPN</value>
+    <comment>Re-engagement R2 one-tap reason button. Also one of the five one-tap answers on the apps' welcome-back sheet.</comment>
+  </data>
+  <data name="email_re_reason_other" xml:space="preserve">
+    <value>Lý do khác</value>
+    <comment>Re-engagement R2 one-tap reason button. Also one of the five one-tap answers on the apps' welcome-back sheet; the apple app reads the same text through email_e4_reason_other.</comment>
+  </data>
+  <data name="email_re_reason_slow" xml:space="preserve">
+    <value>Nó quá chậm</value>
+    <comment>Re-engagement R2 one-tap reason button. Also one of the five one-tap answers on the apps' welcome-back sheet.</comment>
+  </data>
+  <data name="email_re_reason_stopped" xml:space="preserve">
+    <value>Nó ngừng hoạt động</value>
+    <comment>Re-engagement R2 one-tap reason button. Also one of the five one-tap answers on the apps' welcome-back sheet.</comment>
+  </data>
+  <data name="email_re_reason_switched" xml:space="preserve">
+    <value>Tôi đã chuyển sang VPN khác</value>
+    <comment>Re-engagement R2 one-tap reason button. Also one of the five one-tap answers on the apps' welcome-back sheet.</comment>
+  </data>
   <data name="email_support_at" xml:space="preserve">
     <value>Gửi email cho bộ phận hỗ trợ tại</value>
     <comment>Settings: label before the support email address link.</comment>
@@ -6239,7 +6275,7 @@ Nhận thưởng bằng cách tạo mạng!</value>
   </data>
   <data name="not_now" xml:space="preserve">
     <value>Để sau</value>
-    <comment>macOS button that dismisses the prompt to enable the VPN system extension for now.</comment>
+    <comment>macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer.</comment>
   </data>
   <data name="notifications_label" xml:space="preserve">
     <value>Thông báo</value>
@@ -7181,6 +7217,78 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
   <data name="redeemed" xml:space="preserve">
     <value>Đã đổi</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
+  </data>
+  <data name="reengage_auto_connect_android" xml:space="preserve">
+    <value>Android có thể giữ URnetwork luôn kết nối, kể cả sau khi khởi động lại. Hãy bật “VPN luôn bật” cho URnetwork trong cài đặt VPN.</value>
+    <comment>The Android auto-connect offer. 'Always-on VPN' is the Android system setting's name: use the name Android shows in the language.</comment>
+  </data>
+  <data name="reengage_auto_connect_android_action" xml:space="preserve">
+    <value>Mở cài đặt VPN</value>
+    <comment>The Android auto-connect offer's button: opens the system's VPN settings, where the user turns on Always-on VPN.</comment>
+  </data>
+  <data name="reengage_auto_connect_apple" xml:space="preserve">
+    <value>Bật “Kết nối theo yêu cầu” để URnetwork tự kết nối lại sau khi khởi động lại hoặc đổi mạng, cho đến khi bạn ngắt kết nối.</value>
+    <comment>The Apple auto-connect offer. 'Connect On Demand' is the name iOS and macOS give the VPN setting: use the name Apple shows in the language.</comment>
+  </data>
+  <data name="reengage_auto_connect_linux" xml:space="preserve">
+    <value>Khởi chạy URnetwork khi bạn đăng nhập và để ứng dụng tự động kết nối khi khởi động.</value>
+    <comment>The Linux auto-connect offer, once after a successful connection: its Turn on switches on both 'Launch URnetwork on system startup' and 'Connect automatically when the app starts' (keep the meaning of both settings).</comment>
+  </data>
+  <data name="reengage_auto_connect_title" xml:space="preserve">
+    <value>Tự động kết nối?</value>
+    <comment>Title of the one-time offer, after a successful connection, to turn on the platform's automatic connection (never turned on without the user's tap).</comment>
+  </data>
+  <data name="reengage_auto_connect_turn_on" xml:space="preserve">
+    <value>Bật</value>
+    <comment>The auto-connect offer's button on Apple and Linux: turns the setting on (on Linux, both launch at startup and connect when the app starts).</comment>
+  </data>
+  <data name="reengage_reminder_connection_fixes" xml:space="preserve">
+    <value>Từ lần kết nối gần nhất của bạn, kết nối trên {} đã ổn định hơn.</value>
+    <comment>Local reminder notification, after 14 or 30 days without a connection on this device, when the connection fixes reached the device's platform after its last connection. The placeholder is the platform's product name (Android, iOS, macOS, Windows or Linux); keep it as it is.</comment>
+  </data>
+  <data name="reengage_reminder_connection_region" xml:space="preserve">
+    <value>Cài đặt “Khu vực kết nối” mới giúp bạn kết nối từ Trung Quốc đại lục.</value>
+    <comment>Local reminder notification, after 14 or 30 days without a connection, for a device whose region is mainland China, once the Connection region setting reached its platform. 'Connection region' is the setting's name in the app (keep it identical to the app's label).</comment>
+  </data>
+  <data name="reengage_reminder_neutral" xml:space="preserve">
+    <value>URnetwork luôn sẵn sàng khi bạn cần. Chỉ một chạm là kết nối.</value>
+    <comment>Local reminder notification, after 14 or 30 days without a connection, when no change applies to the device. Plain and friendly: no guilt, no streaks.</comment>
+  </data>
+  <data name="reengage_reminder_post_quantum" xml:space="preserve">
+    <value>“Mã hóa hậu lượng tử” đã sẵn sàng. Hãy bật nó trong tùy chọn kết nối trên màn hình “Kết nối”.</value>
+    <comment>Local reminder notification, after 14 or 30 days without a connection, once the post-quantum connection fix reached the device's platform. 'Post Quantum Encryption' is the switch's name in the app and 'Connect' the screen's (keep both identical to the app's labels).</comment>
+  </data>
+  <data name="reengage_reminders_channel_name" xml:space="preserve">
+    <value>Lời nhắc</value>
+    <comment>Android notification channel for the connection reminders, which the user can mute on its own in the system settings.</comment>
+  </data>
+  <data name="reengage_reminders_setting_description" xml:space="preserve">
+    <value>Một thông báo sau 14 và 30 ngày không kết nối, rồi không có gì nữa cho đến khi bạn kết nối lại.</value>
+    <comment>Under the Connection reminders switch in Settings: what the reminders are. The numbers are days.</comment>
+  </data>
+  <data name="reengage_reminders_setting_title" xml:space="preserve">
+    <value>Nhắc nhở kết nối</value>
+    <comment>Settings switch (on by default) for the local reminders after 14 and 30 days without a connection.</comment>
+  </data>
+  <data name="reengage_welcome_back_ready" xml:space="preserve">
+    <value>Kết nối của bạn đã sẵn sàng. Chỉ một chạm là kết nối.</value>
+    <comment>Welcome-back sheet: the line above the Connect button when no change since the last connection applies to this device.</comment>
+  </data>
+  <data name="reengage_welcome_back_reasons_hint" xml:space="preserve">
+    <value>Không bắt buộc. Chỉ cần một chạm.</value>
+    <comment>Welcome-back sheet: under the heading over the five answers; answering is optional.</comment>
+  </data>
+  <data name="reengage_welcome_back_reasons_title" xml:space="preserve">
+    <value>Vì sao bạn ngừng dùng?</value>
+    <comment>Welcome-back sheet: the heading over the five one-tap answers (the same five the re-engagement email asks). Gender-neutral where the language allows.</comment>
+  </data>
+  <data name="reengage_welcome_back_thanks" xml:space="preserve">
+    <value>Cảm ơn bạn đã cho chúng tôi biết.</value>
+    <comment>Welcome-back sheet: replaces the five answers once one was tapped.</comment>
+  </data>
+  <data name="reengage_welcome_back_title" xml:space="preserve">
+    <value>Chào mừng bạn trở lại</value>
+    <comment>Title of the sheet the app shows on its first start after 30 or more days without a connection on this device. Gender-neutral where the language allows.</comment>
   </data>
   <data name="refer_a_friend" xml:space="preserve">
     <value>Giới thiệu bạn bè</value>
