@@ -434,6 +434,8 @@
     <ClInclude Include="SettingsPage.h" />
     <ClInclude Include="Onboarding.h" />
     <ClInclude Include="PlanPicker.h" />
+    <!-- header-only and WinRT-free: tools/language-tag-tests.cpp runs it -->
+    <ClInclude Include="LanguageTag.h" />
     <ClInclude Include="PluralCategory.h" />
     <ClInclude Include="ProCelebration.h" />
     <ClInclude Include="TapSequenceGate.h" />
