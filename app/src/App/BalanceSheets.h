@@ -253,15 +253,18 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   void ResetPurchaseAffordances();
   // The payment sheet path (mmm/onboarding/PLAN.md: inline Stripe, never an
   // external browser while a web view exists): Api::stripePaymentSheet{plan}
-  // -> the ur.io embedded pay page https://ur.io/app/pay-sheet?cs=&pk=&plan=
-  // &return= in the WebView2. The page mounts Stripe's Payment Element,
-  // confirms the SetupIntent (yearly: the trial, the welcome offer's coupon
-  // applied server-side) or the PaymentIntent (monthly), and hands control
-  // back by navigating to the return url urnetwork://pay/done or posting
-  // {type: "ur-pay", status} (WebMessageReceived). A pay-sheet failure before
-  // anything rendered continues with the embedded checkout session.
+  // -> the ur.io embedded pay page in the WebView2, at the url the SDK builds
+  // from the result (urnet::buildPaySheetUrl: cs, pk, plan, the first charge
+  // and a trial's first charge date, return, and the app's language), so the
+  // page says above the form what the card is charged and when. The page
+  // mounts Stripe's Payment Element, confirms the SetupIntent (yearly: the
+  // trial, the welcome offer's coupon applied server-side) or the
+  // PaymentIntent (monthly), and hands control back by navigating to the
+  // return url urnetwork://pay/done or posting {type: "ur-pay", status}
+  // (WebMessageReceived). A pay-sheet failure before anything rendered
+  // continues with the embedded checkout session.
   void RequestPaymentSheet();
-  winrt::fire_and_forget OpenPaySheet(std::string clientSecret, std::string publishableKey);
+  winrt::fire_and_forget OpenPaySheet(std::string url);
   void HandlePayMessage(std::string const& json);
   // The balance store's tier/offer: reprint the plan cards and the read-only
   // offer line (shown while the offer state is active).
