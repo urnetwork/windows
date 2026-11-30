@@ -171,6 +171,16 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
       winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk,
       SubscriptionBalanceStore& balance, CryptoInvoiceStore& invoice);
 
+  // The payment failed notice's Pay with crypto (SubscriptionState.h): the
+  // products page with a coin selected, which buys the yearly plan, and
+  // nothing started until its button. The coin is the one this device paid
+  // with last while the row offers it, else the one a tap on the row's first
+  // tab chooses (cryptopay::TabCoinFor). With no coin offered it is Get Pro's
+  // products as they are.
+  static std::shared_ptr<UpgradeSheet> CreateForCrypto(
+      winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk,
+      SubscriptionBalanceStore& balance, CryptoInvoiceStore& invoice);
+
   // Get Pro: the products page. `freeRefresh`: a start connect refused for the
   // balance opened the sheet (datainfo::UpgradeShowsFreeRefresh), so it says
   // when the free data refreshes and offers Wait for refresh. A card payment

@@ -286,6 +286,7 @@ change_network_api
 change_network_api_title
 checking_wallet_address
 checkout_browser_launch_failed
+checkout_error_card_declined
 checkout_error_incorrect_cvc
 checkout_error_payment_form_unavailable
 checkout_error_unavailable
@@ -805,6 +806,8 @@ get_started
 gift_does_not_renew
 gift_pro_redeemed
 gift_pro_redeemed_queued
+gift_redeem_error_own_gift
+gift_redeem_error_welcome_offer
 google
 google_sign_in_method_added
 gossip_connecting
@@ -1041,6 +1044,9 @@ pay_method_tao
 pay_method_unavailable
 pay_method_usdc_solana
 pay_method_zcash
+payment_failed_pay_with_crypto
+payment_failed_retry
+payment_failed_trial_notice
 payment_past_due_notice
 payment_past_due_update_payment
 peer_discovery_disabled
@@ -1314,6 +1320,8 @@ sessions_unsupported
 set_coldkey
 set_coldkey_to_get_paid
 settings
+settings_trial_reminder
+settings_trial_reminder_description
 share
 share_extenders
 share_extenders_count
@@ -1515,6 +1523,14 @@ transport_queued
 transport_unavailable_system_constraints
 transport_unused
 transports
+trial_reminder_body
+trial_reminder_body_monthly
+trial_reminder_body_yearly
+trial_reminder_title
+trial_status_no_renew
+trial_status_renews
+trial_status_then_monthly
+trial_status_then_yearly
 try_again
 unclaimed
 unencrypted_dns

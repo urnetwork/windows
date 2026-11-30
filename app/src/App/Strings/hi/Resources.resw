@@ -1523,6 +1523,10 @@
     <value>हम आपकी खरीद की पुष्टि कर रहे हैं। आपका प्लान अपने आप अपडेट हो जाएगा।</value>
     <comment>Purchase confirmation message while the app waits for the payment to be confirmed.</comment>
   </data>
+  <data name="checkout_error_card_declined" xml:space="preserve">
+    <value>जब हमने आपके बैंक से आपके कार्ड की जाँच की, तो उसे अस्वीकार कर दिया गया, इसलिए मुफ़्त ट्रायल शुरू नहीं हुआ। कोई दूसरा कार्ड आज़माएँ।</value>
+    <comment>Shown when the server refuses a Stripe card for the free trial because the card's bank declined a temporary authorization of it (verify-stripe-checkout answers error.code card_declined). The authorization is released at once and nothing was or will be charged; the trial did not start. "Free trial" is the plan's state, as in offer_timeline_trial_starts. Shown with a Try again action that opens a new payment form, as checkout_error_incorrect_cvc is. Apps: the Android builds outside Google Play, the macOS direct download, Windows and Linux; the site: the checkout return page.</comment>
+  </data>
   <data name="checkout_error_incorrect_cvc" xml:space="preserve">
     <value>आपके कार्ड का सुरक्षा कोड (CVC) मेल नहीं खाया। कार्ड की जानकारी जाँचें और फिर से कोशिश करें।</value>
     <comment>Shown when the server refuses a Stripe card for the yearly plan's free trial because the card's security code (CVC) check failed (verify-stripe-checkout answers error.code incorrect_cvc). The card was not saved and nothing was or will be charged; the trial did not start. Shown with a Try again action that opens a new payment form. Apps: the Android builds outside Google Play, the macOS direct download, Windows and Linux; the site: the checkout return page.</comment>
@@ -4992,6 +4996,14 @@
     <value>उपहार में मिला Pro का साल आपकी मौजूदा Pro अवधि खत्म होने के बाद, {} से शुरू होगा।</value>
     <comment>Confirmation shown after a Pro gift code is redeemed by someone who already has Pro: the gift's year of Pro is queued after the current Pro period. {date} is the day it starts, formatted by the app for the reader's locale.</comment>
   </data>
+  <data name="gift_redeem_error_own_gift" xml:space="preserve">
+    <value>जिस खाते से यह उपहार खरीदा गया था, उससे इसे रिडीम नहीं किया जा सकता। इसे किसी और के साथ शेयर करें।</value>
+    <comment>Shown when a code from a discounted gift pack (2 or more gift years bought in one order, at the lower per-gift price) is redeemed on the account that bought it. The server refuses it and nothing was used up: the code can still be redeemed by someone else. In the redeem flow of the apps and ur.io. Share = pass the code on to someone else.</comment>
+  </data>
+  <data name="gift_redeem_error_welcome_offer" xml:space="preserve">
+    <value>जिस खाते को पहले ही स्वागत ऑफ़र मिल चुका है, उससे यह छूट वाला उपहार रिडीम नहीं किया जा सकता। इसे किसी और के साथ शेयर करें।</value>
+    <comment>Shown when a code from a discounted gift pack (2 or more gift years bought in one order, at the lower per-gift price) is redeemed on an account that already got the welcome offer (the discounted first year of Pro for new members; use the words of welcome_offer_eyebrow). The server refuses it and nothing was used up: the code can still be redeemed by someone else. In the redeem flow of the apps and ur.io. Share = pass the code on to someone else.</comment>
+  </data>
   <data name="go_back" xml:space="preserve">
     <value>वापस जाएँ</value>
     <comment>Confirmation button that leaves the seedphrase screen after the warning.</comment>
@@ -6302,6 +6314,10 @@
     <value>अभी नहीं</value>
     <comment>macOS button that dismisses the prompt to enable the VPN system extension for now.</comment>
   </data>
+  <data name="notification_channel_trial_reminders" xml:space="preserve">
+    <value>ट्रायल रिमाइंडर</value>
+    <comment>Android: the name of the notification channel of the trial reminder notification (trial_reminder_title), as the system's notification settings for the app list it. Trial = the free trial, the plan's state (offer_timeline_trial_starts).</comment>
+  </data>
   <data name="notifications_label" xml:space="preserve">
     <value>सूचनाएं</value>
     <comment>Settings</comment>
@@ -6514,6 +6530,18 @@
   <data name="payment_confirmation_processing" xml:space="preserve">
     <value>हम अभी आपके भुगतान की पुष्टि कर रहे हैं। आपका प्लान अपने-आप अपडेट हो जाएगा — आपको कुछ करने की ज़रूरत नहीं है।</value>
     <comment>Body of the post-purchase overlay while the server has not yet confirmed the subscription. Replaces the optimistic 'You're premium.' claim until currentSubscription actually confirms.</comment>
+  </data>
+  <data name="payment_failed_pay_with_crypto" xml:space="preserve">
+    <value>क्रिप्टो से भुगतान करें</value>
+    <comment>Button on the payment failed notice (payment_failed_trial_notice): opens the app's crypto payment, to pay with a coin instead of the card. Crypto = cryptocurrency; name no coin.</comment>
+  </data>
+  <data name="payment_failed_retry" xml:space="preserve">
+    <value>भुगतान का पुनः प्रयास करें</value>
+    <comment>Button on the payment failed notice (payment_failed_trial_notice): opens the payment page of the failing invoice, where the same card or another one pays it.</comment>
+  </data>
+  <data name="payment_failed_trial_notice" xml:space="preserve">
+    <value>आपका मुफ़्त ट्रायल खत्म हो गया है, लेकिन पहला भुगतान पूरा नहीं हो सका। Pro बनाए रखने के लिए फिर से भुगतान करने की कोशिश करें।</value>
+    <comment>In-app notice while the first payment after a free trial has failed (a declined card, for example) and the store is retrying it. Its actions are payment_failed_retry and payment_failed_pay_with_crypto. A failed renewal of a paid plan shows payment_past_due_notice instead. "Free trial" is the plan's state, as in offer_timeline_trial_starts. Keep Pro (the plan's name) unchanged. Didn't go through = failed.</comment>
   </data>
   <data name="payment_not_completed" xml:space="preserve">
     <value>आपका भुगतान पूरा नहीं हो सका।</value>
@@ -8042,6 +8070,14 @@
     <value>क्विक कनेक्ट, डेटा बैलेंस, ग्लोब पर प्रदाता और आपके शीर्ष कॉन्ट्रैक्ट।</value>
     <comment>Description under the add-widgets settings row.</comment>
   </data>
+  <data name="settings_trial_reminder" xml:space="preserve">
+    <value>ट्रायल रिमाइंडर</value>
+    <comment>A switch in Settings, on by default: while it is on, the app sends a local notification 2 days before a free trial ends (trial_reminder_title). Trial = the free trial, the plan's state (offer_timeline_trial_starts). The line under it is settings_trial_reminder_description.</comment>
+  </data>
+  <data name="settings_trial_reminder_description" xml:space="preserve">
+    <value>मेरा मुफ़्त ट्रायल खत्म होने से 2 दिन पहले मुझे सूचित करें</value>
+    <comment>The line under the Trial reminder switch in Settings (settings_trial_reminder, on by default): what the switch does. "Free trial" is the plan's state, as in offer_timeline_trial_starts.</comment>
+  </data>
   <data name="share" xml:space="preserve">
     <value>शेयर करें</value>
     <comment>Call to action</comment>
@@ -8371,6 +8407,10 @@
   <data name="site_ext_setting_up" xml:space="preserve">
     <value>सेट किया जा रहा है…</value>
     <comment>Extension status: setup in flight</comment>
+  </data>
+  <data name="site_gift_discount_redeem_rule" xml:space="preserve">
+    <value>2 या उससे ज़्यादा उपहार वर्षों वाले छूट पैक आपके अपने खाते से, या स्वागत ऑफ़र पा चुके किसी खाते से रिडीम नहीं किए जा सकते।</value>
+    <comment>ur.io gift page (/gift): one line on the gift purchase page, the rule for discounted packs. A pack of 2 or more gift years bought in one order costs less per gift; its codes can't be redeemed by the buyer's own account or by an account that got the welcome offer (the discounted first year of Pro for new members; use the words of welcome_offer_eyebrow). The refusals are gift_redeem_error_own_gift and gift_redeem_error_welcome_offer. Keep the number 2.</comment>
   </data>
   <data name="site_install_app" xml:space="preserve">
     <value>ऐप इंस्टॉल करें</value>
@@ -9497,6 +9537,38 @@
   <data name="transports" xml:space="preserve">
     <value>ट्रांसपोर्ट</value>
     <comment>Title of the transport distribution bar under the client statistics chart and of the transport settings editor.</comment>
+  </data>
+  <data name="trial_reminder_body" xml:space="preserve">
+    <value>तब UR Pro नवीनीकृत होगा। आप उससे पहले कभी भी रद्द कर सकते हैं।</value>
+    <comment>Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the price charged after the trial is not known. Then = when the trial ends (the title has the date). Keep UR Pro (the plan's name) unchanged.</comment>
+  </data>
+  <data name="trial_reminder_body_monthly" xml:space="preserve">
+    <value>उसके बाद UR Pro हर महीने {} पर नवीनीकृत होगा। आप उससे पहले कभी भी रद्द कर सकते हैं।</value>
+    <comment>Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the plan after the trial is monthly. Then = when the trial ends. {price} is the monthly price charged then, with its currency. Keep UR Pro (the plan's name) unchanged.</comment>
+  </data>
+  <data name="trial_reminder_body_yearly" xml:space="preserve">
+    <value>उसके बाद UR Pro हर साल {} पर नवीनीकृत होगा। आप उससे पहले कभी भी रद्द कर सकते हैं।</value>
+    <comment>Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the plan after the trial is yearly. Then = when the trial ends. {price} is the yearly price charged then, with its currency (for example $39.99). Keep UR Pro (the plan's name) unchanged.</comment>
+  </data>
+  <data name="trial_reminder_title" xml:space="preserve">
+    <value>आपका मुफ़्त ट्रायल {} को खत्म होगा</value>
+    <comment>Title of the local notification the app sends 2 days before a free trial ends (on by default; the Settings switch settings_trial_reminder turns it off, and on Android it is posted to the notification_channel_trial_reminders channel). "Free trial" is the plan's state, as in offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. The body is trial_reminder_body_yearly, trial_reminder_body_monthly or trial_reminder_body.</comment>
+  </data>
+  <data name="trial_status_no_renew" xml:space="preserve">
+    <value>मुफ़्त ट्रायल {} को खत्म होगा। आपकी योजना नवीनीकृत नहीं होगी, इसलिए आपसे कोई शुल्क नहीं लिया जाएगा।</value>
+    <comment>Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the customer has turned off renewal: the plan ends with the trial and nothing is charged. "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. It = the plan.</comment>
+  </data>
+  <data name="trial_status_renews" xml:space="preserve">
+    <value>मुफ़्त ट्रायल {} को खत्म होगा। तब आपकी योजना नवीनीकृत हो जाएगी।</value>
+    <comment>Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the price charged after the trial is not known (otherwise trial_status_then_yearly or trial_status_then_monthly). "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. Then = on that day.</comment>
+  </data>
+  <data name="trial_status_then_monthly" xml:space="preserve">
+    <value>मुफ़्त ट्रायल {0} को खत्म होगा। उसके बाद हर महीने {1}।</value>
+    <comment>Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the plan it turns into is monthly (trial_status_then_yearly is the yearly plan's). "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. {price} is the monthly price charged then, with its currency.</comment>
+  </data>
+  <data name="trial_status_then_yearly" xml:space="preserve">
+    <value>मुफ़्त ट्रायल {0} को खत्म होगा। उसके बाद हर साल {1}।</value>
+    <comment>Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the plan it turns into is yearly (trial_status_then_monthly is the monthly plan's). "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. {price} is the yearly price charged then, with its currency (for example $39.99).</comment>
   </data>
   <data name="trusted_by_over_100_000_private_networks" xml:space="preserve">
     <value>100,000 से अधिक निजी नेटवर्क द्वारा विश्वसनीय</value>

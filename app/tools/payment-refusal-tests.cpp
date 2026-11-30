@@ -5,7 +5,8 @@
 // the screen's own line alone, and any other code, or none, reads the screen's
 // own line with the server's words under it. The card payment report's answer
 // is a refusal exactly when it carries an error, whatever its status, and a
-// refusal of the card itself (incorrect_cvc) ends the attempt at any stage.
+// refusal of the card itself (incorrect_cvc, card_declined) ends the attempt
+// at any stage.
 //
 //   c++ -std=c++20 -I ../src/App payment-refusal-tests.cpp -o /tmp/payment-refusal-tests && /tmp/payment-refusal-tests
 //
@@ -132,6 +133,7 @@ int main() {
            Expected{"plan_unavailable", "site_payment_error_plan_unavailable"},
            Expected{"checkout_unavailable", "checkout_error_unavailable"},
            Expected{"incorrect_cvc", "checkout_error_incorrect_cvc"},
+           Expected{"card_declined", "checkout_error_card_declined"},
            Expected{"no_customer", "site_subscription_error_no_customer"},
            Expected{"store_unavailable", "site_subscription_error_store_unavailable"},
        }) {
@@ -151,7 +153,8 @@ int main() {
   // line with the server's words under it
   for (const char* code : {"", "rate_limited", "item_unavailable", "offer_unavailable",
                            "guest_sign_in_required", "ALREADY_SUBSCRIBED", "No_Customer",
-                           " start_failed", "INCORRECT_CVC", "incorrect_cvc "}) {
+                           " start_failed", "INCORRECT_CVC", "incorrect_cvc ", "CARD_DECLINED",
+                           " card_declined", "card_declined_generic"}) {
     CheckText({screenKey, words}, PaymentRefusalTextFor(code, words, screenKey),
               std::string("the code \"") + code + "\"");
   }
@@ -205,8 +208,13 @@ int main() {
     CheckRefusal({"checkout_error_incorrect_cvc", ""},
                  PurchaseReportRefusalFor(Report("invalid", "incorrect_cvc", words), screenKey),
                  "the report's incorrect_cvc");
-    CheckRefusal({screenKey, words},
+    // the trial's card check declined by the bank (owner 2026-11-30): its own
+    // line, Try another card, without the server's words
+    CheckRefusal({"checkout_error_card_declined", ""},
                  PurchaseReportRefusalFor(Report("invalid", "card_declined", words), screenKey),
+                 "the report's card_declined");
+    CheckRefusal({screenKey, words},
+                 PurchaseReportRefusalFor(Report("invalid", "processing_error", words), screenKey),
                  "the report's code without a line of its own");
     CheckRefusal({screenKey, words},
                  PurchaseReportRefusalFor(Report("invalid", std::nullopt, words), screenKey),
@@ -231,9 +239,10 @@ int main() {
   // a refusal of the card itself ends the attempt at any stage; every other
   // code falls through to the next stage as before
   Check(PaymentRefusalEndsAttempt("incorrect_cvc"), "incorrect_cvc ends the attempt");
+  Check(PaymentRefusalEndsAttempt("card_declined"), "card_declined ends the attempt");
   for (const char* code : {"", "already_subscribed", "plan_unavailable", "checkout_unavailable",
                            "start_failed", "invalid_request", "guest_sign_in_required",
-                           "INCORRECT_CVC", " incorrect_cvc"}) {
+                           "INCORRECT_CVC", " incorrect_cvc", "CARD_DECLINED", "card_declined "}) {
     Check(!PaymentRefusalEndsAttempt(code),
           std::string("the code \"") + code + "\" does not end the attempt");
   }
@@ -274,6 +283,13 @@ int main() {
     Check(cardRefused.error.has_value(), "the card payment report's refusal parses");
     CheckRefusal({"checkout_error_incorrect_cvc", ""}, PurchaseReportRefusalFor(cardRefused, screenKey),
                  "the card payment report's json");
+    // the trial's card check, declined by the bank
+    const urnet::VerifyStorePurchaseResult cardDeclined = nlohmann::json::parse(R"({
+      "status": "invalid",
+      "error": {"code": "card_declined", "message": "The server's English words."}
+    })").get<urnet::VerifyStorePurchaseResult>();
+    CheckRefusal({"checkout_error_card_declined", ""}, PurchaseReportRefusalFor(cardDeclined, screenKey),
+                 "the card payment report's card_declined json");
     const urnet::VerifyStorePurchaseResult olderInvalid =
         nlohmann::json::parse(R"({"status": "invalid"})").get<urnet::VerifyStorePurchaseResult>();
     Check(!PurchaseReportRefusalFor(olderInvalid, screenKey),
@@ -283,9 +299,11 @@ int main() {
             .get<urnet::VerifyStorePurchaseResult>();
     Check(!PurchaseReportRefusalFor(credited, screenKey), "the card payment report's credit is not a refusal");
   }
-  // the code PaymentRefusal.h compares is the sdk's
+  // the codes PaymentRefusal.h compares are the sdk's
   CheckEq(urnet::PurchaseErrorCodeIncorrectCvc, std::string(urnw::kPurchaseErrorCodeIncorrectCvc),
           "incorrect_cvc is the sdk's code");
+  CheckEq(urnet::PurchaseErrorCodeCardDeclined, std::string(urnw::kPurchaseErrorCodeCardDeclined),
+          "card_declined is the sdk's code");
 #endif
 
   std::cout << (gCases - gFailures) << "/" << gCases << " payment refusal checks passed\n";

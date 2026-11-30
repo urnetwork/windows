@@ -513,6 +513,14 @@ struct MainWindow : MainWindowT<MainWindow> {
   // Sign out and Delete account, and the key reminder's notification. Dropped
   // while signed out. Public: AppController invokes it.
   void OpenEarningsKeyScreen();
+  // Account's plan pane, with no page up in its place: the trial reminder's
+  // notification. Dropped while signed out. Public: AppController invokes it.
+  void OpenAccountPlan();
+  // The payment failed notice's Pay with crypto: the upgrade sheet's products
+  // on the yearly plan with a coin selected (UpgradeSheet::CreateForCrypto),
+  // nothing started until its button. Public: SettingsPage, which builds the
+  // notice, invokes it.
+  winrt::fire_and_forget ShowCryptoPayment();
 
  private:
   // ---- referral crowning overlay ----

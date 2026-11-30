@@ -35,8 +35,10 @@ func TestUpgradeSheetReportsTheCardPaymentThroughTheStore(t *testing.T) {
 	sheets := readAppSource(t, "BalanceSheets.cpp")
 	for _, want := range []string{
 		`#include "PaymentRefusal.h"`,
-		// PaymentRefusal.h's code is the sdk's
+		// PaymentRefusal.h's codes are the sdk's: the CVC check's, and the
+		// bank's decline of the trial's card check (owner 2026-11-30)
 		"static_assert(std::string_view(urnet::PurchaseErrorCodeIncorrectCvc) == kPurchaseErrorCodeIncorrectCvc);",
+		"static_assert(std::string_view(urnet::PurchaseErrorCodeCardDeclined) == kPurchaseErrorCodeCardDeclined);",
 	} {
 		if !strings.Contains(sheets, want) {
 			t.Errorf("BalanceSheets.cpp: missing %s", want)

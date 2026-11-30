@@ -24,6 +24,7 @@ var paymentRefusalCodeKeys = []string{
 	"site_payment_error_plan_unavailable",
 	"checkout_error_unavailable",
 	"checkout_error_incorrect_cvc",
+	"checkout_error_card_declined",
 	"site_subscription_error_no_customer",
 	"site_subscription_error_store_unavailable",
 }
