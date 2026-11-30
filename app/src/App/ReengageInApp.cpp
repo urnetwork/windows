@@ -30,6 +30,8 @@ static_assert(std::string_view(urnet::ReengageReasonSwitched) == reengage::kReas
 static_assert(std::string_view(urnet::ReengageReasonOther) == reengage::kReasonOther);
 static_assert(std::string_view(urnet::LocalNotificationKindReengageReminder) ==
               reengage::kKindReminder);
+static_assert(std::string_view(urnet::LocalNotificationKindTrialReminder) ==
+              reengage::kKindTrialReminder);
 
 namespace {
 

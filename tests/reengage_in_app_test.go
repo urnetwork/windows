@@ -124,9 +124,18 @@ func TestReengagePresentationRejectsTheWrongWords(t *testing.T) {
 		`.key = "reengage_reminder_connection_fixes", .namesPlatform = false`,
 		"reminder: the connection fixes line names the platform")
 	requireReengageFailure(t,
-		"if (reminder.kind != kKindReminder || reminder.key.empty()) continue;",
+		"if (!KeepsKind(reminder.kind) || reminder.key.empty()) continue;",
 		"if (reminder.key.empty()) continue;",
 		"plan: another kind of notification is left out")
+}
+
+// The trial reminder shares the timer: taken with the connection reminders'
+// days, it would be asked of the re-engagement sdk and never posted.
+func TestReengagePresentationRejectsTheTrialTakenAsADay(t *testing.T) {
+	requireReengageFailure(t,
+		"      if (pending.kind != kKindReminder || nowMillis < pending.fireAtMillis) return false;\n",
+		"      if (nowMillis < pending.fireAtMillis) return false;\n",
+		"trial: never taken as a connection reminder's day")
 }
 
 // The header spells the sdk's ids so its spec needs no sdk header; they must be
@@ -146,6 +155,7 @@ func TestReengageSpellsTheSdksValues(t *testing.T) {
 		{"ReengageReasonSwitched", "kReasonSwitched"},
 		{"ReengageReasonOther", "kReasonOther"},
 		{"LocalNotificationKindReengageReminder", "kKindReminder"},
+		{"LocalNotificationKindTrialReminder", "kKindTrialReminder"},
 	} {
 		sdkValue := constantValue(t, "urnetwork_sdk.hpp", header, pair[0])
 		appValue := constantValue(t, "ReengagePresentation.h", presentation, pair[1])
@@ -282,6 +292,8 @@ func TestReengageRemindersWiring(t *testing.T) {
 	source := stripComments(readAppSource(t, "ReengageReminders.cpp"))
 	tick := definitionBody(t, "ReengageReminders.cpp", source, "void ReengageReminders::OnTick() {")
 	signOutRequireInOrder(t, "ReengageReminders::OnTick", tick,
+		regexp.QuoteMeta("if (schedule_.TakeDueOf(reengage::kKindTrialReminder, NowUnixMillis()) && callbacks_.trialDue) {"),
+		regexp.QuoteMeta("callbacks_.trialDue();"),
 		regexp.QuoteMeta("schedule_.TakeDue(NowUnixMillis())"),
 		regexp.QuoteMeta("if (Connected()) {"),
 		regexp.QuoteMeta("RecordConnected();"),
@@ -322,6 +334,9 @@ func TestReengageRemindersWiring(t *testing.T) {
 		regexp.QuoteMeta("if (!SignedIn()) return;"),
 		regexp.QuoteMeta("Withdraw();"),
 		regexp.QuoteMeta("Apply(reengage->RecordConnected(ReengageNotificationsPermitted(), ReengageUtcOffsetSeconds()));"))
+	applyPlan := definitionBody(t, "ReengageReminders.cpp", source,
+		"void ReengageReminders::ApplyPlan(std::optional<urnet::LocalNotificationPlan> const& plan) {")
+	provideRequire(t, "ReengageReminders::ApplyPlan", applyPlan, "Apply(plan);")
 	reschedule := definitionBody(t, "ReengageReminders.cpp", source, "void ReengageReminders::Reschedule() {")
 	provideRequire(t, "ReengageReminders::Reschedule", reschedule,
 		"Apply(reengage->GetReminderPlan(ReengageNotificationsPermitted(), ReengageUtcOffsetSeconds()));")

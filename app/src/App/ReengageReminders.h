@@ -13,6 +13,12 @@
 // first, once the service has had time to report a tunnel it still holds.
 // A click on the reminder is recorded (RecordReminderOpened).
 //
+// It is the app's one scheduler of local notifications: it keeps the trial
+// reminder too (SubscriptionState.h), the sdk's other family, under its own
+// key (ApplyPlan). A connection reminders' plan never cancels it, its moment
+// hands it back to the trial's code (Callbacks::trialDue), and a sign-out
+// drops both families (Cancel).
+//
 // Limits: nothing posts while the app is not running; a reminder whose moment
 // passed then comes at the next autostart, or not at all after a start the
 // user made (the welcome-back sheet covers the long absence). A sleep delays a
@@ -50,6 +56,9 @@ class ReengageReminders {
     std::function<bool()> connected;
     // The app is signed in: with no account there is nothing to come back to.
     std::function<bool()> signedIn;
+    // The trial reminder's moment came (the other family): its code reads the
+    // plan again and posts it while the plan keeps it.
+    std::function<void()> trialDue;
   };
 
   ReengageReminders() = default;
@@ -68,6 +77,10 @@ class ReengageReminders {
   // Keeps the sdk's plan for now (GetReminderPlan): at a sign-in, after the
   // Settings switch changes, after a sign-out.
   void Reschedule();
+  // Keeps the other family's plan (the trial reminder's, the sdk's
+  // TrialReminderNotificationPlan): its keys cancelled, its notifications kept
+  // pending, the connection reminders untouched. No plan changes nothing.
+  void ApplyPlan(std::optional<urnet::LocalNotificationPlan> const& plan);
   // The tunnel connected, was found connected, or stopped after being
   // connected (RecordConnected): the quiet stretch starts again from now, and
   // the plan moves with it. A reminder still on screen goes.
@@ -79,7 +92,8 @@ class ReengageReminders {
   void CheckAfterAutostart();
   // The tray's reminder was clicked.
   void Opened();
-  // A sign-out: nothing pending, and the reminder on screen goes.
+  // A sign-out: nothing pending, of either family, and the connection
+  // reminder on screen goes.
   void Cancel();
 
  private:

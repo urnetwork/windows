@@ -49,6 +49,10 @@ void CheckEq(int64_t want, int64_t got, const std::string& what) {
   Check(want == got, what + ": want " + std::to_string(want) + ", got " + std::to_string(got));
 }
 
+void CheckStr(const std::string& want, const std::string& got, const std::string& what) {
+  Check(want == got, what + ": want \"" + want + "\", got \"" + got + "\"");
+}
+
 // a moment, unix milliseconds
 constexpr int64_t kNow = 1'800'000'000'000;
 constexpr int64_t kHour = 60 * 60 * 1000;
@@ -60,14 +64,24 @@ ReminderPlanView Plan(std::string_view action, std::string cancelId = std::strin
   return plan;
 }
 
-PendingReminder Pending(std::string id, int64_t fireTimeMillis, bool shown = false) {
-  return PendingReminder{
-      .id = std::move(id),
-      .fireTimeMillis = fireTimeMillis,
-      .title = "Your free trial ends Dec 2, 2026",
-      .body = "UR Pro then renews at $39.99 per year. You can cancel anytime before then.",
-      .shown = shown,
-  };
+ReminderView Reminder(std::string id, int64_t fireTimeMillis) {
+  ReminderView reminder;
+  reminder.id = std::move(id);
+  reminder.fireTimeMillis = fireTimeMillis;
+  reminder.trial = TrialStatusView{.endTimeMillis = fireTimeMillis + 48 * kHour,
+                                   .hasPrice = true,
+                                   .priceAmountMicros = 39990000,
+                                   .priceCurrency = "USD",
+                                   .messageKey = std::string(kTrialStatusThenYearly)};
+  reminder.titleKey = std::string(kTrialReminderTitle);
+  reminder.bodyKey = std::string(kTrialReminderBodyYearly);
+  return reminder;
+}
+
+ReminderPlanView Schedule(const ReminderView& reminder, std::string cancelId = std::string()) {
+  ReminderPlanView plan = Plan(kReminderActionSchedule, std::move(cancelId));
+  plan.reminder = reminder;
+  return plan;
 }
 
 void Actions() {
@@ -89,82 +103,64 @@ void Actions() {
         "no page and no crypto: Update payment method alone");
 }
 
-void Wait() {
-  const ReminderSchedulerSettings settings = DefaultReminderSchedulerSettings();
-  CheckEq(kHour, settings.recheckMillis, "the clock is read again every hour");
-  CheckEq(kHour, ReminderWaitMillis(kNow + 2 * 24 * kHour, kNow, settings), "two days away: a recheck in an hour");
-  CheckEq(5 * 60 * 1000, ReminderWaitMillis(kNow + 5 * 60 * 1000, kNow, settings), "minutes away: the moment");
-  CheckEq(0, ReminderWaitMillis(kNow, kNow, settings), "the moment itself: now");
-  CheckEq(0, ReminderWaitMillis(kNow - kHour, kNow, settings), "a moment passed: now");
-  ReminderSchedulerSettings once = settings;
-  once.recheckMillis = 0;
-  CheckEq(2 * 24 * kHour, ReminderWaitMillis(kNow + 2 * 24 * kHour, kNow, once),
-          "no recheck: the whole wait in one timer");
-}
+// The trial reminder kept in the app's one timer (ReengageReminders): the plan
+// schedules, replaces and cancels it, its moment makes it due, it posts only
+// while the plan keeps it for a trial the tracker knows, once, and only a
+// shown reminder's id outlives the run.
+void Kept() {
+  const TrialReminderKept none;
+  CheckStr("", KeptIdAcrossRuns(none), "nothing kept: no id across runs");
+  Check(KeptAtMoment(none) == none, "nothing pending: a moment changes nothing");
 
-void Records() {
-  const ReminderRecord none;
-  Check(!ReminderWaiting(none), "nothing kept: nothing waits");
+  const ReminderView first = Reminder("trial-0000000000000001", kNow + kHour);
+  TrialReminderKept kept = KeptAfterPlan(none, Schedule(first));
+  Check(kept.scheduledId == first.id && kept.pending == first && !kept.due, "schedule keeps the reminder and its id");
+  CheckEq(kNow + kHour, kept.pending ? kept.pending->fireTimeMillis : 0, "and its moment");
+  CheckStr("", KeptIdAcrossRuns(kept), "a pending reminder's id does not outlive the run");
+  Check(KeptAfterPlan(kept, Plan(kReminderActionNone)) == kept, "none keeps it");
+  Check(KeptAfterPlan(kept, Plan("snooze")) == kept, "an action this app does not know keeps it");
 
-  // schedule: the plan's reminder, with its text, and its id
-  const PendingReminder first = Pending("trial-0000000000000001", kNow + kHour);
-  ReminderRecord record = RecordAfterPlan(none, Plan(kReminderActionSchedule), first);
-  Check(record.scheduledId == first.id && record.pending == first, "schedule keeps the reminder and its id");
-  Check(ReminderWaiting(record), "a scheduled reminder waits");
-  Check(!PlanDropsPending(none, Plan(kReminderActionSchedule)), "nothing kept: nothing to drop");
-
-  // none keeps it; it shows once its moment has come, and only by a plan of
-  // none for a trial the tracker knows
   const bool known = true;
-  Check(RecordAfterPlan(record, Plan(kReminderActionNone), std::nullopt) == record, "none keeps the record");
-  Check(!ReminderShowsNow(record, Plan(kReminderActionNone), known, kNow), "before its moment it waits");
-  Check(ReminderShowsNow(record, Plan(kReminderActionNone), known, kNow + kHour), "at its moment it shows");
-  Check(ReminderShowsNow(record, Plan(kReminderActionNone), known, kNow + 30 * kHour),
-        "a moment passed while the app was not running: it shows when the plan still keeps it");
-  // right after a launch the tracker has the balance but not the details: its
-  // none only leaves the reminder as it is, and the trial may have been
-  // refunded meanwhile, so a late reminder waits for the details
-  Check(!ReminderShowsNow(record, Plan(kReminderActionNone), /*trialKnown=*/false, kNow + 30 * kHour),
-        "a trial not known yet shows no late reminder");
-  Check(!ReminderShowsNow(record, Plan(kReminderActionCancel, first.id), known, kNow + kHour),
-        "a plan that cancels it never shows it late");
-  Check(!ReminderShowsNow(record, Plan(kReminderActionSchedule, first.id), known, kNow + kHour),
-        "a plan that replaces it never shows it late");
-  Check(!ReminderShowsNow(record, Plan("snooze"), known, kNow + kHour),
-        "an action this app does not know shows nothing");
-  Check(RecordAfterPlan(record, Plan("snooze"), std::nullopt) == record, "and changes nothing");
+  Check(!ReminderPostsNow(kept, Plan(kReminderActionNone), known), "before its moment it waits");
+  kept = KeptAtMoment(kept);
+  Check(kept.due, "the timer's moment makes it due");
+  Check(ReminderPostsNow(kept, Plan(kReminderActionNone), known), "due, for a known trial the plan keeps: it posts");
+  Check(!ReminderPostsNow(kept, Plan(kReminderActionNone), /*trialKnown=*/false),
+        "a trial not known yet: it waits for the details");
+  Check(!ReminderPostsNow(kept, Plan(kReminderActionCancel, first.id), known), "a plan that cancels it: never late");
+  Check(!ReminderPostsNow(kept, Schedule(Reminder("trial-0000000000000002", kNow + 2 * kHour), first.id), known),
+        "a plan that replaces it: never late");
+  Check(!ReminderPostsNow(kept, Plan("snooze"), known), "an action this app does not know: it waits");
 
-  // shown: never again, and the id stays, so the sdk's plan keeps it as none
-  const ReminderRecord shown = RecordAfterShown(record);
-  Check(shown.pending && shown.pending->shown, "a posted reminder is marked shown");
-  Check(shown.scheduledId == first.id, "and keeps its id");
-  Check(!ReminderWaiting(shown), "a shown reminder waits no more");
-  Check(!ReminderShowsNow(shown, Plan(kReminderActionNone), known, kNow + 2 * kHour), "and never shows twice");
+  const TrialReminderKept shown = KeptAfterShown(kept);
+  Check(shown.scheduledId == first.id && !shown.pending && !shown.due, "a posted reminder keeps its id alone");
+  CheckStr(first.id, KeptIdAcrossRuns(shown), "a shown reminder's id outlives the run");
+  Check(!ReminderPostsNow(shown, Plan(kReminderActionNone), known), "and it never posts twice");
+  Check(KeptAtMoment(shown) == shown, "nor comes due again");
 
-  // a new trial's end or price: the plan replaces it, cancelling the old id
-  const PendingReminder second = Pending("trial-0000000000000002", kNow + 3 * kHour);
-  const ReminderPlanView replace = Plan(kReminderActionSchedule, first.id);
-  Check(PlanDropsPending(shown, replace), "a replacing plan drops the old reminder");
-  record = RecordAfterPlan(shown, replace, second);
-  Check(record.scheduledId == second.id && record.pending == second, "the new reminder replaces the old");
-  Check(ReminderWaiting(record), "and waits for its own moment");
-  Check(RecordAfterPlan(record, Plan(kReminderActionSchedule), std::nullopt) == record,
-        "a schedule without a reminder changes nothing");
+  // the next run starts from the shown id alone: the plan's none keeps it
+  const TrialReminderKept nextRun{.scheduledId = KeptIdAcrossRuns(shown)};
+  Check(KeptAfterPlan(nextRun, Plan(kReminderActionNone)) == nextRun, "the next run: none keeps the shown id");
 
-  // cancel: converted, cancelled, refunded, or the switch went off
-  const ReminderPlanView cancel = Plan(kReminderActionCancel, second.id);
-  Check(PlanDropsPending(record, cancel), "a cancel drops the reminder");
-  Check(RecordAfterPlan(record, cancel, std::nullopt) == ReminderRecord{}, "a cancel keeps no id and no reminder");
-  Check(!PlanDropsPending(record, Plan(kReminderActionNone)), "none drops nothing");
+  // a changed trial: the new reminder replaces the shown one
+  const ReminderView second = Reminder("trial-0000000000000002", kNow + 3 * kHour);
+  kept = KeptAfterPlan(shown, Schedule(second, first.id));
+  Check(kept.scheduledId == second.id && kept.pending == second && !kept.due, "the new reminder replaces the old");
+  CheckStr("", KeptIdAcrossRuns(kept), "and, pending, its id does not outlive the run");
 
-  // a kept reminder that is not the one scheduled last never shows
-  ReminderRecord stray = record;
-  stray.scheduledId = "trial-0000000000000003";
-  Check(!ReminderWaiting(stray), "another id was scheduled last: this one does not wait");
-  Check(!ReminderShowsNow(stray, Plan(kReminderActionNone), known, kNow + 4 * kHour), "and never shows");
-  ReminderRecord nameless;
-  nameless.pending = Pending("", kNow);
-  Check(!ReminderWaiting(nameless), "a reminder without an id never waits");
+  // cancelled: converted, cancelled, refunded, or the switch off
+  Check(KeptAfterPlan(kept, Plan(kReminderActionCancel, second.id)) == TrialReminderKept{},
+        "a cancel keeps no id and no reminder");
+  Check(KeptAfterPlan(KeptAtMoment(kept), Plan("snooze", second.id)) == TrialReminderKept{},
+        "an unknown action that cancels the kept one drops it");
+  Check(KeptAfterPlan(kept, Plan("snooze", "trial-00000000000000ff")) == kept,
+        "one that cancels another id keeps it");
+
+  // a schedule without its reminder or id keeps what was kept
+  ReminderPlanView empty = Plan(kReminderActionSchedule);
+  Check(KeptAfterPlan(kept, empty) == kept, "a schedule without a reminder changes nothing");
+  empty.reminder = Reminder("", kNow);
+  Check(KeptAfterPlan(kept, empty) == kept, "a schedule of a reminder without an id changes nothing");
 }
 
 #if defined(URNW_SUBSCRIPTION_STATE_TESTS_SDK)
@@ -240,8 +236,7 @@ void Sdk() {
 
 int main() {
   Actions();
-  Wait();
-  Records();
+  Kept();
 #if defined(URNW_SUBSCRIPTION_STATE_TESTS_SDK)
   Sdk();
 #endif

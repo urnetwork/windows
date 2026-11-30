@@ -96,4 +96,13 @@ inline std::optional<ReminderPlanView> ReminderPlanFromSdk(const std::optional<u
   return view;
 }
 
+// The same plan as the trial family's local notifications (the sdk's
+// TrialReminderNotificationPlan, one key and kind of its own), which the app's
+// one timer keeps beside the connection reminders (ReengageReminders::ApplyPlan);
+// nullopt for none.
+inline std::optional<urnet::LocalNotificationPlan> ReminderNotificationsFromSdk(
+    const std::optional<urnet::TrialReminderPlan>& plan) {
+  return urnet::trialReminderNotificationPlan(plan);
+}
+
 }  // namespace urnw::substate

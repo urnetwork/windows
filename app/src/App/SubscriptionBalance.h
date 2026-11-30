@@ -264,10 +264,15 @@ class SubscriptionBalanceStore {
   // The tracker's plan for the trial reminder now (its trialReminderPlan):
   // `enabled` is Settings' switch, `scheduledReminderId` the id scheduled
   // last ("" for none). It leaves the reminder as it is (none) while the trial
-  // is not known (BalanceSnapshot::subscriptionState.trialKnown). nullopt
-  // signed out.
-  std::optional<substate::ReminderPlanView> TrialReminderPlan(bool enabled,
-                                                              std::string const& scheduledReminderId) const;
+  // is not known (BalanceSnapshot::subscriptionState.trialKnown). With it, the
+  // same plan as the trial family's local notifications (the sdk's
+  // TrialReminderNotificationPlan; nullopt for none), which the app's one
+  // timer keeps (ReengageReminders::ApplyPlan). nullopt signed out.
+  struct TrialReminderPlans {
+    substate::ReminderPlanView plan;
+    std::optional<urnet::LocalNotificationPlan> notifications;
+  };
+  std::optional<TrialReminderPlans> TrialReminderPlan(bool enabled, std::string const& scheduledReminderId) const;
 
   // ---- referrals (the king-frog gold celebrations) --------------------------
   // The network's referral code + total, refreshed on its own 30s poll while

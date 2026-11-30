@@ -562,11 +562,16 @@ void SubscriptionBalanceStore::RefreshSubscriptionState() {
   if (subscriptionState_) subscriptionState_.refresh();
 }
 
-std::optional<substate::ReminderPlanView> SubscriptionBalanceStore::TrialReminderPlan(
+std::optional<SubscriptionBalanceStore::TrialReminderPlans> SubscriptionBalanceStore::TrialReminderPlan(
     bool enabled, std::string const& scheduledReminderId) const {
   if (!subscriptionState_) return std::nullopt;
   try {
-    return substate::ReminderPlanFromSdk(subscriptionState_.trialReminderPlan(enabled, scheduledReminderId));
+    // one plan, read once: the view the app decides with, and the same plan as
+    // the family's local notifications
+    const auto plan = subscriptionState_.trialReminderPlan(enabled, scheduledReminderId);
+    const std::optional<substate::ReminderPlanView> view = substate::ReminderPlanFromSdk(plan);
+    if (!view) return std::nullopt;
+    return TrialReminderPlans{.plan = *view, .notifications = substate::ReminderNotificationsFromSdk(plan)};
   } catch (std::exception const& e) {
     LogWarn("balance: the trial reminder plan did not read: {}", e.what());
     return std::nullopt;

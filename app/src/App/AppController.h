@@ -270,27 +270,25 @@ class AppController {
   // The window's copy of the notice (visible window only; resynced on show).
   void PublishLowDataWarning();
   // ---- the trial reminder (SubscriptionState.h) ----
-  // The app's own scheduler for it, since Windows delivers no notification
-  // later for this app (see SubscriptionState.h for why, and what that costs).
-  // The sdk's plan (SubscriptionBalanceStore::TrialReminderPlan) says what to
-  // schedule and cancel; trialReminder_ is what a system scheduler would keep.
+  // One family of the app's local notifications: the sdk's plan
+  // (SubscriptionBalanceStore::TrialReminderPlan) is kept pending by the
+  // connection reminders' timer (reminders_), since Windows delivers no
+  // notification later for this app (see SubscriptionState.h for why, and
+  // what that costs).
   //
   // Apply the sdk's plan now: at a session's start, on each change of the
-  // subscription state, when the switch changes and at the reminder's moment.
-  // Schedules, cancels, or posts the kept reminder when its moment has come
-  // and the plan keeps it for a trial the tracker knows.
+  // subscription state, when the switch changes and after the reminder's
+  // moment. Schedules or cancels it in the timer, or posts the reminder whose
+  // moment came while the plan keeps it for a trial the tracker knows.
   void ApplyTrialReminder();
-  // (Re)arm the timer for the kept reminder's moment, after each plan. Stops
-  // it when no reminder waits or the moment has come (the plan shows it then).
-  void ArmTrialReminder();
-  // The timer's tick, and a session's start. Before the moment (a recheck),
-  // it arms again. At or past it, it reads the balance (a hidden window reads
-  // none) and applies the plan once the read settles, so the plan is the
-  // account's now.
-  void CheckTrialReminder();
-  // Post the kept reminder as the tray's notification and mark it shown.
-  void ShowTrialReminder();
-  void SaveTrialReminder();
+  // The timer handed the reminder back at its moment: due, it reads the
+  // balance (a hidden window reads none) and applies the plan once the read
+  // settles, so the plan is the account's now.
+  void OnTrialReminderDue();
+  // Post the reminder as the tray's notification and keep it shown.
+  void PostTrialReminder();
+  // Keeps `kept`, and the id that outlives the run when it changes.
+  void KeepTrialReminder(substate::TrialReminderKept const& kept);
   // The reminder's click: the window, at Account's plan pane.
   void OpenAccountPlan();
   // ---- the network's Pro features in use (ProFeaturesNotice.h) ----
@@ -474,11 +472,10 @@ class AppController {
   // ---- the trial reminder (SubscriptionState.h) ----
   // Settings > General's "Trial reminder" (SetTrialReminderOn)
   bool trialReminderOn_ = true;
-  // what the app keeps for the reminder across launches (app_prefs.json), the
-  // timer that posts it while the app runs (one-shot), and its tunables
-  substate::ReminderRecord trialReminder_;
-  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer trialReminderTimer_{nullptr};
-  substate::ReminderSchedulerSettings trialReminderSettings_ = substate::DefaultReminderSchedulerSettings();
+  // what the app keeps for the reminder: the sdk's scheduledReminderId and the
+  // reminder pending in reminders_; the id of one that showed outlives the run
+  // (app_prefs.json)
+  substate::TrialReminderKept trialReminder_;
   // ---- the in-app re-engagement (ReengageInApp.h) ----
   // The reminder after 14 and 30 days without a connection, kept pending while
   // the tray runs and posted as the tray's notification (ReengageReminders.h).

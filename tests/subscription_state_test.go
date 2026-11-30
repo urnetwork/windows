@@ -71,9 +71,10 @@ func runSubscriptionStateTests(t *testing.T, program string) {
 	}
 }
 
-// The notice's actions, the primary first, and the reminder's scheduler: a
-// reminder shows once, when its moment has come and the sdk's plan keeps it,
-// never after a plan that cancels or replaces it.
+// The notice's actions, the primary first, and the reminder kept in the app's
+// one timer: it posts once, when its moment has come and the sdk's plan keeps
+// it, never after a plan that cancels or replaces it, and only a shown
+// reminder's id outlives the run.
 func TestSubscriptionState(t *testing.T) {
 	runSubscriptionStateTests(t, buildSubscriptionStateTests(t))
 }
@@ -273,11 +274,13 @@ func TestPayWithCryptoWiring(t *testing.T) {
 }
 
 // The trial reminder: the switch (on by default) in Settings > General, the
-// record kept in app_prefs.json, the sdk's plan applied at each session's
-// start, on each state change and switch change, and at the reminder's moment
-// (a late reminder only for a trial the tracker knows), the timer never at 0,
-// the tray's notification marked shown only once posted, and its click
-// opening Account's plan pane. Nothing here disconnects.
+// sdk's plan applied at each session's start, on each state change and switch
+// change, and after the reminder's moment, and kept by the connection
+// reminders' timer (one scheduler for both families, no timer or record of its
+// own); a due reminder posted only while the plan keeps it for a trial the
+// tracker knows, kept shown only once posted, only a shown reminder's id kept
+// across runs, a sign-out dropping it, and its click opening Account's plan
+// pane. Nothing here disconnects.
 func TestTrialReminderWiring(t *testing.T) {
 	settings := stripComments(readAppSource(t, "SettingsPage.cpp"))
 	requireCryptoPayOrder(t, "SettingsPage::BuildGeneralSection",
@@ -294,7 +297,7 @@ func TestTrialReminderWiring(t *testing.T) {
 	requireCryptoPay(t, "AppController::Start", start,
 		"trialReminderOn_=prefs.value(kTrialReminderPrefKey,true);",
 		"trialReminder_=TrialReminderFromPrefs(prefs);",
-		"trialReminderTimer_.Tick([this](autoconst&,autoconst&){CheckTrialReminder();});",
+		"reminderCallbacks.trialDue=[this]{OnTrialReminderDue();};",
 		"balance_.SetSubscriptionStateHandler([this]{ApplyTrialReminder();});",
 		"if(tag==kBalloonTrialReminder)OpenAccountPlan();")
 	requireCryptoPayOrder(t, "AppController::SetTrialReminderOn", body("void AppController::SetTrialReminderOn("),
@@ -302,39 +305,45 @@ func TestTrialReminderWiring(t *testing.T) {
 		"SaveAppPref(kTrialReminderPrefKey,on);",
 		"ApplyTrialReminder();")
 	// the plan is the sdk's at any time (none while it does not know the
-	// trial); a late reminder shows only for a trial it knows
-	apply := body("void AppController::ApplyTrialReminder(")
-	requireCryptoPayOrder(t, "AppController::ApplyTrialReminder", apply,
+	// trial), applied to the one timer as the family's notifications; a due
+	// reminder posts only for a trial the tracker knows
+	requireCryptoPayOrder(t, "AppController::ApplyTrialReminder", body("void AppController::ApplyTrialReminder("),
 		"balance_.TrialReminderPlan(trialReminderOn_,trialReminder_.scheduledId);",
-		"if(!plan)return;",
-		"if(substate::PlanDropsPending(trialReminder_,*plan))tray_.HideBalloon(kBalloonTrialReminder);",
-		"substate::RecordAfterPlan(trialReminder_,*plan,scheduled);",
-		"SaveTrialReminder();",
-		"if(substate::ReminderShowsNow(trialReminder_,*plan,balance_.CurrentSubscriptionState().trialKnown,UnixMillis())){ShowTrialReminder();return;}",
-		"ArmTrialReminder();")
-	// a moment that has come is never a timer at 0: that would read the
-	// balance again and again while the details are read
-	requireCryptoPayOrder(t, "AppController::ArmTrialReminder", body("void AppController::ArmTrialReminder("),
-		"if(!substate::ReminderWaiting(trialReminder_))return;",
-		"substate::ReminderWaitMillis(trialReminder_.pending->fireTimeMillis,UnixMillis(),trialReminderSettings_);",
-		"if(waitMillis<=0)return;",
-		"trialReminderTimer_.Start();")
-	requireCryptoPayOrder(t, "AppController::CheckTrialReminder", body("void AppController::CheckTrialReminder("),
-		"if(!substate::ReminderWaiting(trialReminder_))return;",
-		"ArmTrialReminder();",
+		"if(!plans)return;",
+		"reminders_.ApplyPlan(plans->notifications);",
+		"if(!plans->plan.cancelId.empty())tray_.HideBalloon(kBalloonTrialReminder);",
+		"KeepTrialReminder(substate::KeptAfterPlan(trialReminder_,plans->plan));",
+		"if(substate::ReminderPostsNow(trialReminder_,plans->plan,balance_.CurrentSubscriptionState().trialKnown)){PostTrialReminder();}")
+	// its moment reads the balance first, so the plan is the account's now
+	requireCryptoPayOrder(t, "AppController::OnTrialReminderDue", body("void AppController::OnTrialReminderDue("),
+		"substate::KeptAtMoment(trialReminder_);",
+		"if(!kept.due)return;",
+		"trialReminder_=kept;",
 		"balance_.FetchThen([this]{ApplyTrialReminder();});")
-	requireCryptoPayOrder(t, "AppController::ShowTrialReminder", body("void AppController::ShowTrialReminder("),
-		"tray_.ShowBalloon(Widen(trialReminder_.pending->title),Widen(trialReminder_.pending->body),kBalloonTrialReminder);",
+	requireCryptoPayOrder(t, "AppController::PostTrialReminder", body("void AppController::PostTrialReminder("),
+		"tray_.ShowBalloon(substate::TrialReminderTitleText(*trialReminder_.pending),substate::TrialReminderBodyText(*trialReminder_.pending),kBalloonTrialReminder);",
 		"if(!posted)return;",
-		"trialReminder_=substate::RecordAfterShown(trialReminder_);",
-		"SaveTrialReminder();")
+		"KeepTrialReminder(substate::KeptAfterShown(trialReminder_));")
+	requireCryptoPayOrder(t, "AppController::KeepTrialReminder", body("void AppController::KeepTrialReminder("),
+		"substate::KeptIdAcrossRuns(trialReminder_);",
+		"trialReminder_=kept;",
+		"substate::KeptIdAcrossRuns(trialReminder_);",
+		"if(after!=before)SaveAppPref(kTrialReminderShownIdPrefKey,after);")
 	requireCryptoPayOrder(t, "AppController::OnAuthState", body("void AppController::OnAuthState("),
 		"balance_.Start();",
-		"if(state==AuthState::LoggedIn){ApplyTrialReminder();CheckTrialReminder();}elseif(state==AuthState::LoggedOut&&wasLoggedIn){if(trialReminderTimer_)trialReminderTimer_.Stop();}")
+		"if(state==AuthState::LoggedIn){ApplyTrialReminder();}elseif(state==AuthState::LoggedOut&&wasLoggedIn){tray_.HideBalloon(kBalloonTrialReminder);KeepTrialReminder(substate::TrialReminderKept{});}",
+		"reminders_.Cancel();")
+	// one scheduler for both families: no timer or record of the trial's own
+	for _, gone := range []string{"trialReminderTimer_", "CheckTrialReminder", "ArmTrialReminder", "TrialReminderJson",
+		"kTrialReminderRecordPrefKey", "ReminderSchedulerSettings"} {
+		if strings.Contains(controller, gone) {
+			t.Errorf("AppController.cpp still has %s: the trial reminder schedules through the connection reminders' timer", gone)
+		}
+	}
 	for _, signature := range []string{
 		"void AppController::ApplyTrialReminder(",
-		"void AppController::CheckTrialReminder(",
-		"void AppController::ShowTrialReminder(",
+		"void AppController::OnTrialReminderDue(",
+		"void AppController::PostTrialReminder(",
 		"void AppController::OpenAccountPlan(",
 	} {
 		code := body(signature)

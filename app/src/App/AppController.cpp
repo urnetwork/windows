@@ -116,10 +116,10 @@ bool RandomBytes(unsigned char* out, std::size_t length) {
 // "Notify me when my internet is slow" in app_prefs.json (AppController::SlowInternetNotify).
 constexpr char kSlowInternetNotifyPrefKey[] = "notify_slow_internet";
 // "Trial reminder" in app_prefs.json (AppController::TrialReminderOn), and
-// what the app keeps for the reminder (substate::ReminderRecord): the sdk's
-// scheduledReminderId and the pending reminder.
+// the id of the trial reminder that showed (substate::KeptIdAcrossRuns): the
+// sdk's scheduledReminderId at the next start.
 constexpr char kTrialReminderPrefKey[] = "trial_reminder";
-constexpr char kTrialReminderRecordPrefKey[] = "trial_reminder_record";
+constexpr char kTrialReminderShownIdPrefKey[] = "trial_reminder_shown_id";
 
 // The dwell's clock (SlowInternet.h): monotonic, in milliseconds.
 int64_t SteadyMillis() {
@@ -128,54 +128,15 @@ int64_t SteadyMillis() {
       .count();
 }
 
-// The trial reminder's clock: the wall clock in unix milliseconds, as the
-// sdk's moments are.
-int64_t UnixMillis() {
-  return std::chrono::duration_cast<std::chrono::milliseconds>(
-             std::chrono::system_clock::now().time_since_epoch())
-      .count();
-}
-
-// The reminder record as app_prefs.json keeps it.
-nlohmann::json TrialReminderJson(substate::ReminderRecord const& record) {
-  nlohmann::json json = nlohmann::json::object();
-  json["scheduled_id"] = record.scheduledId;
-  if (record.pending) {
-    nlohmann::json pending = nlohmann::json::object();
-    pending["id"] = record.pending->id;
-    pending["fire_time_millis"] = record.pending->fireTimeMillis;
-    pending["title"] = record.pending->title;
-    pending["body"] = record.pending->body;
-    pending["shown"] = record.pending->shown;
-    json["pending"] = pending;
-  }
-  return json;
-}
-
-// The record app_prefs.json keeps under kTrialReminderRecordPrefKey; an empty
-// one when there is none or it does not read.
-substate::ReminderRecord TrialReminderFromPrefs(nlohmann::json const& prefs) {
-  substate::ReminderRecord record;
+// What the app kept for the trial reminder from an earlier run: the id of the
+// one that showed, "" when none did or it does not read.
+substate::TrialReminderKept TrialReminderFromPrefs(nlohmann::json const& prefs) {
   try {
-    if (!prefs.contains(kTrialReminderRecordPrefKey)) return record;
-    nlohmann::json const& json = prefs.at(kTrialReminderRecordPrefKey);
-    if (!json.is_object()) return record;
-    record.scheduledId = json.value("scheduled_id", std::string());
-    if (json.contains("pending") && json.at("pending").is_object()) {
-      nlohmann::json const& pending = json.at("pending");
-      record.pending = substate::PendingReminder{
-          .id = pending.value("id", std::string()),
-          .fireTimeMillis = pending.value("fire_time_millis", int64_t{0}),
-          .title = pending.value("title", std::string()),
-          .body = pending.value("body", std::string()),
-          .shown = pending.value("shown", false),
-      };
-    }
+    return substate::TrialReminderKept{.scheduledId = prefs.value(kTrialReminderShownIdPrefKey, std::string())};
   } catch (std::exception const& e) {
-    LogWarn("app: the trial reminder's record did not read: {}", e.what());
-    return substate::ReminderRecord{};
+    LogWarn("app: the trial reminder's id did not read: {}", e.what());
+    return substate::TrialReminderKept{};
   }
-  return record;
 }
 
 }  // namespace
@@ -192,7 +153,6 @@ AppController::~AppController() {
   if (approvalTimer_) approvalTimer_.Stop();
   if (slowTimer_) slowTimer_.Stop();
   if (slowRefreshTimer_) slowRefreshTimer_.Stop();
-  if (trialReminderTimer_) trialReminderTimer_.Stop();
 }
 
 template <class F>
@@ -406,18 +366,13 @@ void AppController::Start() {
     OnUi([this, reading] { OnClientLimit(reading); });
   });
   slowNotify_ = LoadAppPrefs().value(kSlowInternetNotifyPrefKey, true);
-  // The trial reminder's switch (on by default) and what was kept for the
-  // reminder (SubscriptionState.h). Its timer is armed with each session
-  // (OnAuthState).
+  // The trial reminder's switch (on by default) and the id of the one that
+  // showed (SubscriptionState.h). Its plan is applied with each session
+  // (OnAuthState) and kept by the connection reminders' timer (reminders_).
   {
     const nlohmann::json prefs = LoadAppPrefs();
     trialReminderOn_ = prefs.value(kTrialReminderPrefKey, true);
     trialReminder_ = TrialReminderFromPrefs(prefs);
-  }
-  if (uiThread_) {
-    trialReminderTimer_ = uiThread_.CreateTimer();
-    trialReminderTimer_.IsRepeating(false);
-    trialReminderTimer_.Tick([this](auto const&, auto const&) { CheckTrialReminder(); });
   }
 
   // Subscription balance / plan store (Api::subscriptionBalance + polling).
@@ -541,6 +496,9 @@ void AppController::Start() {
   reminderCallbacks.signedIn = [this] {
     return authState_ == AuthState::LoggedIn && sdk_.IsLoggedIn();
   };
+  // the same timer keeps the trial reminder (SubscriptionState.h), and hands
+  // it back here at its moment
+  reminderCallbacks.trialDue = [this] { OnTrialReminderDue(); };
   reminders_.Start(uiThread_, sdk_, std::move(reminderCallbacks));
 
   // The update checker (beta spec §5): its worker owns the launch-delay check
@@ -638,9 +596,8 @@ void AppController::Shutdown(lifetime::Ending ending) {
   // the slow-internet dwell and its numbers' refresh
   if (slowTimer_) slowTimer_.Stop();
   if (slowRefreshTimer_) slowRefreshTimer_.Stop();
-  // the trial reminder's timer; the reminder stays kept for the next launch
-  if (trialReminderTimer_) trialReminderTimer_.Stop();
-  // The connection reminder's timers. A tunnel up as the app ends was
+  // The connection reminder's timers, which keep the trial reminder too: a
+  // trial reminder that has not shown is planned again at the next launch. A tunnel up as the app ends was
   // connected until now, and the tunnel's stop that follows reaches no handler
   // any more: the quiet stretch starts from here (a small file write, bounded).
   if (connected_) reminders_.RecordConnected();
@@ -789,16 +746,14 @@ void AppController::OnAuthState(AuthState state, const std::string& error) {
   }
   // The trial reminder follows the session too (SubscriptionState.h). At
   // sign-in (at launch too) the plan is applied (none while the balance
-  // store's new tracker does not know the trial; a switch turned off cancels),
-  // and the reminder kept, from this run or an earlier one, waits for its
-  // moment, or, past it, has the balance read so the plan can show it. At
-  // sign-out there is no plan to ask: the timer stops and the reminder stays
-  // kept for the next session.
+  // store's new tracker does not know the trial; a switch turned off cancels).
+  // A sign-out drops it, pending (the timer's Cancel below drops both
+  // families) or on screen, and keeps no id.
   if (state == AuthState::LoggedIn) {
     ApplyTrialReminder();
-    CheckTrialReminder();
   } else if (state == AuthState::LoggedOut && wasLoggedIn) {
-    if (trialReminderTimer_) trialReminderTimer_.Stop();
+    tray_.HideBalloon(kBalloonTrialReminder);
+    KeepTrialReminder(substate::TrialReminderKept{});
   }
   // The network's Pro features in use follow the sign-in as well
   // (ProFeaturesNotice.h): one controller per sign-in, so its notice alerts
@@ -1033,85 +988,55 @@ void AppController::SetTrialReminderOn(bool on) {
 void AppController::ApplyTrialReminder() {
   // Safe at any time: while the tracker does not know the trial yet (right
   // after a launch) its plan leaves the reminder as it is.
-  const std::optional<substate::ReminderPlanView> plan =
+  const std::optional<SubscriptionBalanceStore::TrialReminderPlans> plans =
       balance_.TrialReminderPlan(trialReminderOn_, trialReminder_.scheduledId);
-  if (!plan) return;  // signed out
-  std::optional<substate::PendingReminder> scheduled;
-  if (plan->action == substate::kReminderActionSchedule && plan->reminder) {
-    // its words now, in the reader's language, as a system scheduler keeps them
-    scheduled = substate::PendingReminder{
-        .id = plan->reminder->id,
-        .fireTimeMillis = plan->reminder->fireTimeMillis,
-        .title = Narrow(substate::TrialReminderTitleText(*plan->reminder)),
-        .body = Narrow(substate::TrialReminderBodyText(*plan->reminder)),
-    };
-  }
-  // a reminder the plan cancels or replaces goes, and its notification with
-  // it while that is still on screen
-  if (substate::PlanDropsPending(trialReminder_, *plan)) tray_.HideBalloon(kBalloonTrialReminder);
-  const substate::ReminderRecord record = substate::RecordAfterPlan(trialReminder_, *plan, scheduled);
-  if (record != trialReminder_) {
-    trialReminder_ = record;
-    SaveTrialReminder();
-  }
-  // A kept reminder whose moment has come (at its timer's tick, or passed
-  // while the app was not running) shows now if the plan keeps it for a trial
+  if (!plans) return;  // signed out
+  // The plan as the trial family's local notifications, kept by the
+  // connection reminders' timer under the family's own key: a schedule
+  // replaces what is pending there, a cancel withdraws it, none leaves it.
+  reminders_.ApplyPlan(plans->notifications);
+  // a reminder the plan cancels or replaces goes from the screen too
+  if (!plans->plan.cancelId.empty()) tray_.HideBalloon(kBalloonTrialReminder);
+  KeepTrialReminder(substate::KeptAfterPlan(trialReminder_, plans->plan));
+  // A reminder whose moment came posts now if the plan keeps it for a trial
   // the tracker knows. Not known yet, it waits for the details: the state
   // change that brings them applies the plan again.
-  if (substate::ReminderShowsNow(trialReminder_, *plan, balance_.CurrentSubscriptionState().trialKnown,
-                                 UnixMillis())) {
-    ShowTrialReminder();
-    return;
+  if (substate::ReminderPostsNow(trialReminder_, plans->plan, balance_.CurrentSubscriptionState().trialKnown)) {
+    PostTrialReminder();
   }
-  ArmTrialReminder();
 }
 
-void AppController::ArmTrialReminder() {
-  if (!trialReminderTimer_) return;
-  trialReminderTimer_.Stop();
-  if (!substate::ReminderWaiting(trialReminder_)) return;
-  const int64_t waitMillis =
-      substate::ReminderWaitMillis(trialReminder_.pending->fireTimeMillis, UnixMillis(), trialReminderSettings_);
-  // a moment that has come is the plan's to show (ApplyTrialReminder), never
-  // a timer at 0: that would ask again and again while the details are read
-  if (waitMillis <= 0) return;
-  trialReminderTimer_.Interval(std::chrono::milliseconds(waitMillis));
-  trialReminderTimer_.Start();
-}
-
-void AppController::CheckTrialReminder() {
-  if (!substate::ReminderWaiting(trialReminder_)) return;
-  if (UnixMillis() < trialReminder_.pending->fireTimeMillis) {
-    // a recheck before the moment: the clock moved, or the machine slept
-    ArmTrialReminder();
-    return;
-  }
-  // The moment came, or passed while the app was not running. With the window
-  // hidden nothing reads the balance, so this read makes the tracker's state
-  // the account's now, and the plan is applied once it settles. A trial the
-  // tracker does not know yet shows when the details come
-  // (ApplyTrialReminder).
+void AppController::OnTrialReminderDue() {
+  const substate::TrialReminderKept kept = substate::KeptAtMoment(trialReminder_);
+  if (!kept.due) return;  // canceled since, or shown
+  trialReminder_ = kept;
+  // With the window hidden nothing reads the balance, so this read makes the
+  // tracker's state the account's now, and the plan is applied once it
+  // settles: it posts the reminder while it keeps it (ApplyTrialReminder).
   balance_.FetchThen([this] { ApplyTrialReminder(); });
 }
 
-void AppController::ShowTrialReminder() {
-  if (trialReminderTimer_) trialReminderTimer_.Stop();
+void AppController::PostTrialReminder() {
   if (!trialReminder_.pending) return;
-  // The tray's notification, which Windows shows as a toast while the app's
-  // notifications are allowed, and drops quietly while they are not: there is
-  // no permission to ask for. Its click opens Account's plan pane.
-  const bool posted = tray_.ShowBalloon(Widen(trialReminder_.pending->title), Widen(trialReminder_.pending->body),
+  // Its words now, in the reader's language. The tray's notification, which
+  // Windows shows as a toast while the app's notifications are allowed, and
+  // drops quietly while they are not: there is no permission to ask for. Its
+  // click opens Account's plan pane.
+  const bool posted = tray_.ShowBalloon(substate::TrialReminderTitleText(*trialReminder_.pending),
+                                        substate::TrialReminderBodyText(*trialReminder_.pending),
                                         kBalloonTrialReminder);
   LogInfo("app: the trial reminder {}", posted ? "was posted" : "could not be posted");
   // only one that went out is shown; the shell's refusal is tried again at
   // the next plan
   if (!posted) return;
-  trialReminder_ = substate::RecordAfterShown(trialReminder_);
-  SaveTrialReminder();
+  KeepTrialReminder(substate::KeptAfterShown(trialReminder_));
 }
 
-void AppController::SaveTrialReminder() {
-  SaveAppPref(kTrialReminderRecordPrefKey, TrialReminderJson(trialReminder_));
+void AppController::KeepTrialReminder(substate::TrialReminderKept const& kept) {
+  const std::string before = substate::KeptIdAcrossRuns(trialReminder_);
+  trialReminder_ = kept;
+  const std::string after = substate::KeptIdAcrossRuns(trialReminder_);
+  if (after != before) SaveAppPref(kTrialReminderShownIdPrefKey, after);
 }
 
 void AppController::OpenAccountPlan() {

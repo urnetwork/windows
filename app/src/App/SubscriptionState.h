@@ -18,20 +18,25 @@
 // locale. The notice and the line show on the Account plan pane, the app's one
 // plan area (SettingsPage::BuildSubscriptionSection): Home shows no plan.
 //
-// The reminder is the app's own. Windows delivers no notification later for
-// this app: it is unpackaged (the MSI and the portable build), its Start menu
+// The reminder is one family of the app's local notifications (the sdk's
+// LocalNotificationPlan). Windows delivers no notification later for this
+// app: it is unpackaged (the MSI and the portable build), its Start menu
 // shortcut does not carry its AppUserModelId, and its notifications are the
 // tray's (TrayIcon::ShowBalloon), which Windows shows as toasts only once they
-// are posted. So there is no ScheduledToastNotification here. The app keeps
-// the pending reminder in app_prefs.json (ReminderRecord) and posts it from a
-// timer while it runs (AppController). The limitations: a reminder whose
-// moment passes while the app is not running shows when the app next runs and
-// the tracker knows the trial, and only if the sdk's plan still keeps it; it
-// never shows if the app is not started again before the trial ends. And the
-// tracker learns of a trial only from the balances the app reads (the window
-// on screen, a connect, a reminder's moment), so a trial started elsewhere
-// while the app sits hidden in the tray is scheduled when the window next
-// shows.
+// are posted. So there is no ScheduledToastNotification here: the sdk's plan
+// for the reminder (TrialReminderNotificationPlan) is kept pending by the
+// app's one timer, the one that keeps the connection reminders
+// (ReengageReminders.h), under the family's own key, and handed back when its
+// moment comes; the app then reads the balance and posts the reminder while
+// the plan still keeps it (AppController). That timer keeps nothing across
+// runs, so what outlives a run is the id of a reminder that showed, which the
+// sdk then never schedules again (TrialReminderKept): at the next run a
+// reminder that never showed is planned again, at its moment, or soon after
+// the start while the sdk's catch-up allows (12 hours or more left). The
+// limitations: nothing shows while the app is not running, and the tracker
+// learns of a trial only from the balances the app reads (the window on
+// screen, a connect, a reminder's moment), so a trial started elsewhere while
+// the app sits hidden in the tray is scheduled when the window next shows.
 //
 // WinRT/SDK-free so tools/subscription-state-tests.cpp runs it on any host.
 // SPDX-License-Identifier: MPL-2.0
@@ -169,104 +174,65 @@ inline std::vector<PaymentFailedAction> PaymentFailedActionsFor(const PaymentFai
   return actions;
 }
 
-// ---- the trial reminder's own scheduler ----------------------------------------
+// ---- the trial reminder in the app's one timer ------------------------------------
 
-// The scheduler's tunables. A new instance on every call of
-// DefaultReminderSchedulerSettings.
-struct ReminderSchedulerSettings {
-  // How long the timer waits at most before it reads the clock again,
-  // milliseconds: 1 hour. A timer does not count the time the machine sleeps,
-  // so a reminder whose moment passed during a sleep shows within the hour
-  // after the wake instead of its whole wait later. Non-positive waits for the
-  // moment in one timer.
-  int64_t recheckMillis = 60 * 60 * 1000;
-};
-
-inline ReminderSchedulerSettings DefaultReminderSchedulerSettings() { return ReminderSchedulerSettings{}; }
-
-// The reminder this app scheduled, as a system scheduler would keep it: its
-// text is made when it is scheduled.
-struct PendingReminder {
-  // the sdk's TrialReminder.Id
-  std::string id;
-  // when it shows, unix milliseconds
-  int64_t fireTimeMillis = 0;
-  // its title and body in the reader's language, UTF-8
-  std::string title;
-  std::string body;
-  // it was posted, so it never shows again
-  bool shown = false;
-
-  bool operator==(const PendingReminder&) const = default;
-};
-
-// What the app keeps for the reminder across launches (app_prefs.json).
-struct ReminderRecord {
-  // the sdk's scheduledReminderId: the id of the reminder scheduled last, ""
-  // for none. A reminder that showed keeps its id, so the sdk's plan never
-  // schedules it twice.
+// What the app keeps for the trial reminder (AppController).
+struct TrialReminderKept {
+  // the sdk's scheduledReminderId: the reminder scheduled last, pending in the
+  // timer or shown; "" for none
   std::string scheduledId;
-  // the reminder scheduled last, waiting for its moment or shown
-  std::optional<PendingReminder> pending;
+  // that reminder while it is pending: its trial and keys, for its words when
+  // it posts. nullopt once it showed, and for an id kept from an earlier run
+  std::optional<ReminderView> pending;
+  // its moment came (the timer handed it back): it posts once the plan keeps
+  // it for a trial the tracker knows
+  bool due = false;
 
-  bool operator==(const ReminderRecord&) const = default;
+  bool operator==(const TrialReminderKept&) const = default;
 };
 
-// The record after the sdk's plan: schedule keeps `scheduled` (the plan's
-// reminder with its text) and its id, replacing the one the plan cancels;
-// cancel keeps none; none, or an action this app does not know, keeps the
-// record as it is.
-inline ReminderRecord RecordAfterPlan(const ReminderRecord& record, const ReminderPlanView& plan,
-                                      const std::optional<PendingReminder>& scheduled) {
-  if (plan.action == kReminderActionSchedule && scheduled && !scheduled->id.empty()) {
-    return ReminderRecord{.scheduledId = scheduled->id, .pending = scheduled};
+// The kept reminder after the sdk's plan: schedule keeps the plan's reminder
+// and its id, replacing the one the plan cancels; cancel keeps none; none, or
+// an action this app does not know, keeps it as it is, unless the plan cancels
+// the kept one.
+inline TrialReminderKept KeptAfterPlan(const TrialReminderKept& kept, const ReminderPlanView& plan) {
+  if (plan.action == kReminderActionSchedule && plan.reminder && !plan.reminder->id.empty()) {
+    return TrialReminderKept{.scheduledId = plan.reminder->id, .pending = plan.reminder};
   }
-  if (plan.action == kReminderActionCancel) return ReminderRecord{};
-  return record;
+  if (plan.action == kReminderActionCancel) return TrialReminderKept{};
+  if (!plan.cancelId.empty() && plan.cancelId == kept.scheduledId) return TrialReminderKept{};
+  return kept;
 }
 
-// Whether the plan drops the pending reminder, which then never shows: the
-// one it cancels, or any for cancel and schedule.
-inline bool PlanDropsPending(const ReminderRecord& record, const ReminderPlanView& plan) {
-  if (!record.pending) return false;
-  if (!plan.cancelId.empty() && plan.cancelId == record.pending->id) return true;
-  return plan.action == kReminderActionCancel || plan.action == kReminderActionSchedule;
+// The kept reminder when the timer hands it back at its moment: due. Nothing
+// pending (canceled since, or shown) changes nothing.
+inline TrialReminderKept KeptAtMoment(TrialReminderKept kept) {
+  if (kept.pending) kept.due = true;
+  return kept;
 }
 
-// Whether the pending reminder waits to show: the one scheduled last, and not
-// shown yet.
-inline bool ReminderWaiting(const ReminderRecord& record) {
-  return record.pending && !record.pending->id.empty() && record.pending->id == record.scheduledId &&
-         !record.pending->shown;
-}
-
-// Whether it shows now, by the sdk's plan at nowMillis: waiting, its moment
-// has come, and the plan keeps it (none) for a trial the tracker knows
-// (`trialKnown`). A plan that cancels or replaces it never shows it late: the
-// trial ended, renews no more, or changed. While the trial is not known the
-// plan's none only leaves the reminder as it is, and says nothing of whether
-// the trial still holds (one refunded while the app was not running), so a
-// late reminder waits for the details.
-inline bool ReminderShowsNow(const ReminderRecord& record, const ReminderPlanView& plan, bool trialKnown,
-                             int64_t nowMillis) {
+// Whether the reminder posts now: its moment came, and the plan keeps it
+// (none) for a trial the tracker knows (`trialKnown`). A plan that cancels or
+// replaces it never posts it late: the trial ended, renews no more, or
+// changed. While the trial is not known the plan's none only leaves the
+// reminder as it is, and says nothing of whether the trial still holds (one
+// refunded since), so a due reminder waits for the details.
+inline bool ReminderPostsNow(const TrialReminderKept& kept, const ReminderPlanView& plan, bool trialKnown) {
   if (!trialKnown || plan.action != kReminderActionNone) return false;
-  return ReminderWaiting(record) && record.pending->fireTimeMillis <= nowMillis;
+  return kept.due && kept.pending && !kept.scheduledId.empty() && kept.pending->id == kept.scheduledId;
 }
 
-// How long the timer waits before it looks again, milliseconds: until the
-// moment, but at most settings.recheckMillis; 0 when the moment has come.
-inline int64_t ReminderWaitMillis(int64_t fireTimeMillis, int64_t nowMillis,
-                                  const ReminderSchedulerSettings& settings) {
-  const int64_t left = fireTimeMillis - nowMillis;
-  if (left <= 0) return 0;
-  if (0 < settings.recheckMillis && settings.recheckMillis < left) return settings.recheckMillis;
-  return left;
+// The kept reminder after it posted: shown, so it never shows again. Its id
+// stays.
+inline TrialReminderKept KeptAfterShown(const TrialReminderKept& kept) {
+  return TrialReminderKept{.scheduledId = kept.scheduledId};
 }
 
-// The record after its reminder was posted: shown, so it never shows again.
-inline ReminderRecord RecordAfterShown(ReminderRecord record) {
-  if (record.pending) record.pending->shown = true;
-  return record;
+// The id that outlives the run (app_prefs.json): a shown reminder's, which the
+// sdk then never schedules again. A pending one's does not, since the timer
+// keeps nothing across runs: the next run's plan schedules it again.
+inline std::string KeptIdAcrossRuns(const TrialReminderKept& kept) {
+  return kept.pending ? std::string() : kept.scheduledId;
 }
 
 }  // namespace urnw::substate

@@ -62,6 +62,10 @@ void ReengageReminders::Reschedule() {
   Apply(reengage->GetReminderPlan(ReengageNotificationsPermitted(), ReengageUtcOffsetSeconds()));
 }
 
+void ReengageReminders::ApplyPlan(std::optional<urnet::LocalNotificationPlan> const& plan) {
+  Apply(plan);
+}
+
 void ReengageReminders::RecordConnected() {
   // nothing is recorded for a sign-out in progress: its tunnel stops after the
   // account's state is gone, and that stop is not this account's connection
@@ -124,6 +128,10 @@ void ReengageReminders::Arm() {
 }
 
 void ReengageReminders::OnTick() {
+  // the trial reminder's moment: its code posts it, connected or not
+  if (schedule_.TakeDueOf(reengage::kKindTrialReminder, NowUnixMillis()) && callbacks_.trialDue) {
+    callbacks_.trialDue();
+  }
   const std::vector<std::int64_t> due = schedule_.TakeDue(NowUnixMillis());
   if (!due.empty()) {
     if (Connected()) {
