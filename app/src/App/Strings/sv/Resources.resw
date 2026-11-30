@@ -7326,9 +7326,9 @@ som körs på communityns enheter i ett stort urval av länder.</value>
     <value>Slå på ”Anslut vid behov”, så återansluter URnetwork av sig självt efter en omstart eller ett nätverksbyte, tills du kopplar från.</value>
     <comment>The Apple auto-connect offer. 'Connect On Demand' is the name iOS and macOS give the VPN setting: use the name Apple shows in the language.</comment>
   </data>
-  <data name="reengage_auto_connect_desktop" xml:space="preserve">
-    <value>Starta URnetwork när du loggar in, så återansluter det av sig självt om du lämnade det anslutet.</value>
-    <comment>The Windows and Linux auto-connect offer: turn on the app's 'Launch URnetwork on system startup' setting. The app restores a connection that was on when it closed.</comment>
+  <data name="reengage_auto_connect_linux" xml:space="preserve">
+    <value>Starta URnetwork när du loggar in och låt det ansluta automatiskt när det startar.</value>
+    <comment>The Linux auto-connect offer, once after a successful connection: its Turn on switches on both 'Launch URnetwork on system startup' and 'Connect automatically when the app starts' (keep the meaning of both settings).</comment>
   </data>
   <data name="reengage_auto_connect_title" xml:space="preserve">
     <value>Ansluta automatiskt?</value>
@@ -7336,7 +7336,7 @@ som körs på communityns enheter i ett stort urval av länder.</value>
   </data>
   <data name="reengage_auto_connect_turn_on" xml:space="preserve">
     <value>Slå på</value>
-    <comment>The auto-connect offer's button on Apple, Windows and Linux: turns the setting on.</comment>
+    <comment>The auto-connect offer's button on Apple and Linux: turns the setting on (on Linux, both launch at startup and connect when the app starts).</comment>
   </data>
   <data name="reengage_reminder_connection_fixes" xml:space="preserve">
     <value>Sedan du senast anslöt har anslutningarna på {} blivit mer pålitliga.</value>

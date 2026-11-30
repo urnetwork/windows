@@ -7323,9 +7323,9 @@
     <value>“मांग पर कनेक्ट करें” चालू करें, फिर रीस्टार्ट या नेटवर्क बदलने के बाद URnetwork अपने-आप फिर से कनेक्ट हो जाएगा, जब तक आप डिस्कनेक्ट न करें।</value>
     <comment>The Apple auto-connect offer. 'Connect On Demand' is the name iOS and macOS give the VPN setting: use the name Apple shows in the language.</comment>
   </data>
-  <data name="reengage_auto_connect_desktop" xml:space="preserve">
-    <value>साइन इन करते ही URnetwork शुरू करें, ताकि अगर आपने उसे कनेक्टेड छोड़ा था तो वह अपने-आप फिर से कनेक्ट हो जाए।</value>
-    <comment>The Windows and Linux auto-connect offer: turn on the app's 'Launch URnetwork on system startup' setting. The app restores a connection that was on when it closed.</comment>
+  <data name="reengage_auto_connect_linux" xml:space="preserve">
+    <value>साइन इन करते ही URnetwork शुरू करें, और शुरू होते ही उसे अपने-आप कनेक्ट होने दें।</value>
+    <comment>The Linux auto-connect offer, once after a successful connection: its Turn on switches on both 'Launch URnetwork on system startup' and 'Connect automatically when the app starts' (keep the meaning of both settings).</comment>
   </data>
   <data name="reengage_auto_connect_title" xml:space="preserve">
     <value>अपने-आप कनेक्ट करें?</value>
@@ -7333,7 +7333,7 @@
   </data>
   <data name="reengage_auto_connect_turn_on" xml:space="preserve">
     <value>चालू करें</value>
-    <comment>The auto-connect offer's button on Apple, Windows and Linux: turns the setting on.</comment>
+    <comment>The auto-connect offer's button on Apple and Linux: turns the setting on (on Linux, both launch at startup and connect when the app starts).</comment>
   </data>
   <data name="reengage_reminder_connection_fixes" xml:space="preserve">
     <value>आपके पिछली बार कनेक्ट होने के बाद से {} पर कनेक्शन ज़्यादा भरोसेमंद हो गए हैं।</value>

@@ -1189,9 +1189,6 @@ redeem
 redeem_balance_code
 redeem_code
 redeemed
-reengage_auto_connect_desktop
-reengage_auto_connect_title
-reengage_auto_connect_turn_on
 reengage_reminder_connection_fixes
 reengage_reminder_connection_region
 reengage_reminder_neutral
