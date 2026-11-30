@@ -4,7 +4,8 @@
 // Settings is macOS SettingsForm parity: account (client id, referral code,
 // referral network, auth codes, sign-in methods), device (name, spec),
 // connections (kill switch, blocked locations, VLESS), post-quantum identity,
-// preferences (product updates), subscription, logs, community links, version,
+// preferences (product updates, with an email field for a network with no
+// email login), subscription, logs, community links, version,
 // licenses (LicensesPage),
 // and — below sign out — delete account.
 //
@@ -121,6 +122,17 @@ class SettingsPage {
   // referrals destination. The destination and Settings share this state.
   void LoadReferral();
 
+  // The product-updates prompt's Open Settings (MainWindow): during this visit
+  // to Settings a tick turned on records the prompt as where it was turned on
+  // (ProductUpdatesSurfacePrompt), and once the preferences are read the row is
+  // brought into view with the email field focused when it takes an address.
+  // Leaving Settings or signing out ends the visit.
+  void BeginProductUpdatesPromptVisit();
+  void EndProductUpdatesPromptVisit();
+  // Read the product-updates row again, when the window comes back with
+  // Settings showing: the confirmation link is clicked outside the app.
+  void RefreshProductUpdates();
+
   // Drop everything describing the account that just signed out, and put every
   // field back to NoSession. The network name is the dangerous one: it is what
   // the delete-account gate compares against, and Api::networkDelete acts on
@@ -188,6 +200,30 @@ class SettingsPage {
   // in use (ReengageInApp.h), and written back with the reminders rescheduled
   void ApplyConnectionReminders();
   void OnConnectionRemindersToggled();
+
+  // ---- the product-updates row (ProductUpdatesPresentation.h) ----
+  // For a network with no email login: the email field under the toggle, the
+  // consent line, the confirmation's status, Send the link again and the
+  // refusal line, all collapsed until a view shows the email (ShowsEmail).
+  void BuildProductUpdatesEmail(winrt::Microsoft::UI::Xaml::Controls::Panel const& host);
+  // The row for the sdk's view of the preferences (urnet::newProductUpdatesView).
+  void ApplyProductUpdatesView(urnet::ProductUpdatesView view);
+  // What can be used now: the toggle, the field, Send the link again.
+  void ApplyProductUpdatesControls();
+  // The toggle moved on a row that shows the email: on checks the typed
+  // address first (urnet::productUpdatesEmailProblem).
+  void OnProductUpdatesEmailToggled(bool on);
+  void OnProductUpdatesEmailEdited();
+  void OnProductUpdatesResend();
+  // A change of the tick with its address, the consent attached
+  // (urnet::newProductUpdatesSetArgs), and the row rebuilt from its answer
+  // (productupdates::AnswerFor).
+  void SendProductUpdatesEmail(bool checked, std::string const& email);
+  // The refusal line under the field, announced; hidden while empty.
+  void ShowProductUpdatesError(winrt::hstring const& text);
+  // The prompt's visit, once the preferences are read: the row into view, and
+  // the field focused when it takes an address.
+  void RevealProductUpdates();
 
   // ---- actions ----
   void OnKillSwitchToggled();
@@ -283,6 +319,15 @@ class SettingsPage {
   winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch productUpdates_{nullptr};
   // why the toggle above is disabled, when it is (S4)
   winrt::Microsoft::UI::Xaml::Controls::TextBlock productUpdatesState_{nullptr};
+  // the toggle's row, its state line and the email block, which the prompt
+  // brings into view as one
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel productUpdatesRows_{nullptr};
+  // BuildProductUpdatesEmail's controls
+  winrt::Microsoft::UI::Xaml::Controls::Border productUpdatesEmailBlock_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBox productUpdatesEmail_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock productUpdatesStatus_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::HyperlinkButton productUpdatesResend_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock productUpdatesError_{nullptr};
   // "Check for updates automatically" (beta spec §5). No applying_ guard like
   // its neighbours: nothing ever writes IsOn back — the pref has one writer
   // (this toggle) and one reader path (the checker), so there is no echo.
@@ -346,6 +391,22 @@ class SettingsPage {
   // without this that echo would post the value straight back to the server.
   bool applyingPreference_ = false;
   bool preferencesLoaded_ = false;
+  // The product-updates row as the server last answered it.
+  urnet::ProductUpdatesView productUpdatesView_;
+  // The address the last rebuild wrote into the field; text other than it was
+  // typed by the user (productupdates::KeepsTypedEmail).
+  winrt::hstring productUpdatesEmailShown_;
+  // A change of the email row is out: one at a time, and a read meanwhile
+  // waits for its answer, which carries the row.
+  bool productUpdatesChanging_ = false;
+  // Counts the row's reads and changes; an answer for an older one (before a
+  // newer read, a change or a sign-out) is dropped.
+  uint64_t productUpdatesGeneration_ = 0;
+  // Where a tick turned on now is turned on (ProductUpdatesSurface*): Settings,
+  // or the prompt during the visit it opened.
+  std::string productUpdatesSurface_ = urnet::ProductUpdatesSurfaceSettings;
+  // The prompt's visit: bring the row into view once the preferences are read.
+  bool revealProductUpdates_ = false;
   // same echo guard for the kill switch, whose value is written by the load
   bool applyingKillSwitch_ = false;
   // the kill switch writes made, so only the last one's answer is shown

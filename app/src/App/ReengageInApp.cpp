@@ -156,6 +156,27 @@ bool ReengageInApp::SubmitStopReason(const std::string& reason) {
   return handle_ ? urnet_reengage_in_app_submit_stop_reason(handle_, reason.c_str()) : false;
 }
 
+bool ReengageInApp::ProductUpdatesPromptDue() {
+  return handle_ ? urnet_reengage_in_app_product_updates_prompt_due(handle_) : false;
+}
+
+bool ReengageInApp::ShouldShowProductUpdatesPrompt(bool eligible) {
+  return handle_ ? urnet_reengage_in_app_should_show_product_updates_prompt(handle_, eligible)
+                 : false;
+}
+
+void ReengageInApp::ProductUpdatesPromptShown() {
+  if (handle_) urnet_reengage_in_app_product_updates_prompt_shown(handle_);
+}
+
+void ReengageInApp::ProductUpdatesPromptOpened() {
+  if (handle_) urnet_reengage_in_app_product_updates_prompt_opened(handle_);
+}
+
+void ReengageInApp::ProductUpdatesPromptDismissed() {
+  if (handle_) urnet_reengage_in_app_product_updates_prompt_dismissed(handle_);
+}
+
 std::vector<std::string> ReengageReasons() {
   return Take<std::vector<std::string>>(urnet_reengage_reasons(), "reasons")
       .value_or(std::vector<std::string>{});

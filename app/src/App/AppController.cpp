@@ -915,6 +915,20 @@ void AppController::ObserveWelcomeBack() {
   });
 }
 
+void AppController::ObserveProductUpdatesPrompt() {
+  // before the welcome back was asked this is the run's first presentation,
+  // whose ask is the welcome back's
+  if (!welcomeBackAsked_ || !windowVisible_ || !window_) return;
+  if (authState_ != AuthState::LoggedIn || !sdk_.IsLoggedIn()) return;
+  // after the presentation's replays have rendered, as the welcome back
+  OnUi([this] {
+    if (!windowVisible_ || !window_) return;
+    if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
+      self->OfferProductUpdatesPrompt();
+    }
+  });
+}
+
 bool AppController::PostBittensorKeyReminder() {
   const bool posted = tray_.ShowBalloon(Localized("bittensor_key_reminder_title_2"),
                                         Localized("bittensor_key_reminder_body_2"), kBalloonBittensorKey);
@@ -1798,6 +1812,8 @@ void AppController::ReconcileWindowPresentation() {
   }
   // the first signed-in window of this run, once the tunnel's state is known
   ObserveWelcomeBack();
+  // ...and each return after it
+  ObserveProductUpdatesPrompt();
 }
 
 // ---- urnetwork:// protocol activation --------------------------------------
