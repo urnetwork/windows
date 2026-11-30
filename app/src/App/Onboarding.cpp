@@ -243,12 +243,14 @@ void Onboarding::ApplyPrices() {
     root.Visibility(showOffer ? Visibility::Visible : Visibility::Collapsed);
     if (showOffer) welcomeOffer_.Update(offer, tier, kFreeTrialDays);
   }
-  // the final page always prints the offer's numbers (a page the holdout never sees)
+  // the final page always prints the offer's numbers (a page the holdout never sees);
+  // the headline states the offer itself, 25% off the first year ("3 months of
+  // Pro, free" read as a longer trial), under the welcome offer eyebrow
   if (offerEyebrow_) {
-    offerEyebrow_.Text(Upper(hstring{Format("offer_percent_off_first_year", offer.percentOff)}));
+    offerEyebrow_.Text(Upper(Loc("welcome_offer_eyebrow")));
   }
   if (offerHeadline_) {
-    offerHeadline_.Text(hstring{Plural("offer_months_free_headline", offer.monthsFree)});
+    offerHeadline_.Text(hstring{Format("offer_percent_off_first_year", offer.percentOff)});
   }
   if (offerPrice_) {
     offerPrice_.Text(hstring{Format(
@@ -363,7 +365,7 @@ void Onboarding::ApplyOfferCta() {
   }
   const OfferView& offer = balance_.offer;
   offerCta_.Content(winrt::box_value(
-      hstring{Plural("offer_cta_start_trial_months_free", offer.monthsFree)}));
+      hstring{Format("offer_cta_start_trial_percent_off", offer.percentOff)}));
 }
 
 void Onboarding::Hide() {

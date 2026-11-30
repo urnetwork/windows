@@ -1009,9 +1009,8 @@ now
 of_total
 off
 offer_available_until
-offer_cta_start_trial_months_free
+offer_cta_start_trial_percent_off
 offer_first_year_price
-offer_months_free_headline
 offer_percent_off_first_year
 offer_terms_first_year
 offer_then_regular_price
@@ -1626,6 +1625,7 @@ wallet_needs_network
 wallet_none_no_payout
 wallet_not_retroactive
 wallet_sign_in_method_added
+welcome_offer_eyebrow
 welcome_to_urnetwork
 when_unlinking_your_referral_network_you_will_no
 when_you_refer_a_friend

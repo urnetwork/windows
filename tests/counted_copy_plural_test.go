@@ -10,11 +10,11 @@ import (
 	"testing"
 )
 
-// A count in front of a noun ("3 months of Pro, free", "14 days free, then
-// ...", "23 words") needs the noun's plural form for that count. These lines
-// were formatted from one fixed string with Format, so Russian read "1 месяца"
-// and English "1 days free". They are plural keys now: the call sites must
-// select a form with Plural / PluralFormat, and the catalog carries the forms.
+// A count in front of a noun ("14 days free, then ...", "23 words") needs
+// the noun's plural form for that count. These lines were formatted from one
+// fixed string with Format, so Russian read "1 дня" and English "1 days
+// free". They are plural keys now: the call sites must select a form with
+// Plural / PluralFormat, and the catalog carries the forms.
 
 type countedCopy struct {
 	file string
@@ -22,8 +22,6 @@ type countedCopy struct {
 }
 
 var countedCopies = []countedCopy{
-	{"Onboarding.cpp", `Plural("offer_months_free_headline", offer.monthsFree)`},
-	{"Onboarding.cpp", `Plural("offer_cta_start_trial_months_free", offer.monthsFree)`},
 	{"OfferCard.cpp", `PluralFormat("offer_terms_first_year", trialDays, trialDays, first, regular)`},
 	{"LoginPage.cpp", `Plural("seedphrase_word_count_warning", static_cast<int64_t>(words))`},
 	// Claim now's period: the relay's 30 days today, any count tomorrow
@@ -55,9 +53,6 @@ func TestCountedCopySelectsAPluralForm(t *testing.T) {
 func TestCountedCopyCatalogHasEachForm(t *testing.T) {
 	root := repositoryRoot(t)
 	want := map[string]string{
-		"offer_months_free_headline.one":       "{} месяц Pro бесплатно",
-		"offer_months_free_headline.few":       "{} месяца Pro бесплатно",
-		"offer_months_free_headline.many":      "{} месяцев Pro бесплатно",
 		"offer_terms_first_year.one":           "{0} день бесплатно, далее {1} за первый год, затем {2}/год. Отмена в любой момент.",
 		"seedphrase_word_count_warning.few":    "Это {} слова — сид-фраза состоит из 12 или 24 слов",
 		"sn_claim_relay_claim_now_paid.one":    "«Получить сейчас» оплачивается URnetwork, раз в {} день.",
