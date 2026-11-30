@@ -9291,14 +9291,6 @@ del mundo</value>
     <value>Continuar con el plan gratuito</value>
     <comment>Final offer screen: the always-visible decline link.</comment>
   </data>
-  <data name="site_offer_cta.one" xml:space="preserve">
-    <value>Empieza la prueba gratis con {} mes gratis</value>
-    <comment>Final offer screen: the one primary button. {months} is a whole number.</comment>
-  </data>
-  <data name="site_offer_cta.other" xml:space="preserve">
-    <value>Empieza la prueba gratis con {} meses gratis</value>
-    <comment>Final offer screen: the one primary button. {months} is a whole number.</comment>
-  </data>
   <data name="site_offer_day_n" xml:space="preserve">
     <value>Día {}</value>
     <comment>Trial timeline: a row label for day {day}.</comment>
@@ -9311,21 +9303,9 @@ del mundo</value>
     <value>{} por tu primer año</value>
     <comment>Welcome-offer card: the discounted first-year line. {price} is a formatted amount.</comment>
   </data>
-  <data name="site_offer_headline.one" xml:space="preserve">
-    <value>{} mes de Pro, gratis</value>
-    <comment>Final offer screen: the headline. {months} is a whole number.</comment>
-  </data>
-  <data name="site_offer_headline.other" xml:space="preserve">
-    <value>{} meses de Pro, gratis</value>
-    <comment>Final offer screen: the headline. {months} is a whole number.</comment>
-  </data>
   <data name="site_offer_sheet_line" xml:space="preserve">
     <value>Oferta de bienvenida: {0}% de descuento en tu primer año, hasta el {1}</value>
     <comment>Upgrade sheet: the welcome-offer line while the offer is active. {percent} whole number, {when} a local date and time.</comment>
-  </data>
-  <data name="site_offer_subline" xml:space="preserve">
-    <value>{}% de descuento en tu primer año</value>
-    <comment>Final offer screen: the sub-line under the headline. {percent} is a whole number.</comment>
   </data>
   <data name="site_offer_terms" xml:space="preserve">
     <value>Cancela cuando quieras antes del {} y no se te cobrará.</value>

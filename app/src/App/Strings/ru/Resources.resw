@@ -9531,22 +9531,6 @@
     <value>Продолжить с бесплатным планом</value>
     <comment>Final offer screen: the always-visible decline link.</comment>
   </data>
-  <data name="site_offer_cta.one" xml:space="preserve">
-    <value>Начать пробный период с {} бесплатным месяцем</value>
-    <comment>Final offer screen: the one primary button. {months} is a whole number.</comment>
-  </data>
-  <data name="site_offer_cta.few" xml:space="preserve">
-    <value>Начать пробный период с {} бесплатными месяцами</value>
-    <comment>Final offer screen: the one primary button. {months} is a whole number.</comment>
-  </data>
-  <data name="site_offer_cta.many" xml:space="preserve">
-    <value>Начать пробный период с {} бесплатными месяцами</value>
-    <comment>Final offer screen: the one primary button. {months} is a whole number.</comment>
-  </data>
-  <data name="site_offer_cta.other" xml:space="preserve">
-    <value>Начать пробный период с {} бесплатными месяцами</value>
-    <comment>Final offer screen: the one primary button. {months} is a whole number.</comment>
-  </data>
   <data name="site_offer_day_n" xml:space="preserve">
     <value>День {}</value>
     <comment>Trial timeline: a row label for day {day}.</comment>
@@ -9559,29 +9543,9 @@
     <value>{} за первый год</value>
     <comment>Welcome-offer card: the discounted first-year line. {price} is a formatted amount.</comment>
   </data>
-  <data name="site_offer_headline.one" xml:space="preserve">
-    <value>{} месяц Pro бесплатно</value>
-    <comment>Final offer screen: the headline. {months} is a whole number.</comment>
-  </data>
-  <data name="site_offer_headline.few" xml:space="preserve">
-    <value>{} месяца Pro бесплатно</value>
-    <comment>Final offer screen: the headline. {months} is a whole number.</comment>
-  </data>
-  <data name="site_offer_headline.many" xml:space="preserve">
-    <value>{} месяцев Pro бесплатно</value>
-    <comment>Final offer screen: the headline. {months} is a whole number.</comment>
-  </data>
-  <data name="site_offer_headline.other" xml:space="preserve">
-    <value>{} месяцев Pro бесплатно</value>
-    <comment>Final offer screen: the headline. {months} is a whole number.</comment>
-  </data>
   <data name="site_offer_sheet_line" xml:space="preserve">
     <value>Приветственное предложение: скидка {0}% на первый год до {1}</value>
     <comment>Upgrade sheet: the welcome-offer line while the offer is active. {percent} whole number, {when} a local date and time.</comment>
-  </data>
-  <data name="site_offer_subline" xml:space="preserve">
-    <value>Скидка {}% на первый год</value>
-    <comment>Final offer screen: the sub-line under the headline. {percent} is a whole number.</comment>
   </data>
   <data name="site_offer_terms" xml:space="preserve">
     <value>Отмените до {} — и с вас ничего не спишут.</value>
