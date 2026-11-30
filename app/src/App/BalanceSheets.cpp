@@ -83,9 +83,12 @@ constexpr const char* kAppScheme = "urnetwork://";
 // and hands control back by navigating to the return url (success) or posting
 // {type: "ur-pay", status} to the host (WebView2 WebMessageReceived, through
 // window.chrome.webview.postMessage; a page-side bridge forwards a plain
-// window.postMessage too, so both signals land in the sheet).
-constexpr const char* kPaySheetPage = "https://ur.io/app/pay-sheet";
+// window.postMessage too, so both signals land in the sheet). Its url is the
+// SDK's (urnet::buildPaySheetUrl, linux UpgradeSheet parity), so the page says
+// the first charge and its date above the form; the return url is the SDK's
+// urnet::PaySheetReturnLink.
 constexpr const char* kPayReturn = "urnetwork://pay/done";
+static_assert(std::string_view(urnet::PaySheetReturnLink) == kPayReturn);
 constexpr const wchar_t* kPayMessageBridge =
     L"window.addEventListener('message', function (e) {"
     L"  var d = e && e.data;"
@@ -1159,12 +1162,16 @@ void UpgradeSheet::RequestPaymentSheet() {
   auto queue = dialog_.DispatcherQueue();
   auto weak = weak_from_this();
   sdk_.api().stripePaymentSheet(
-      args, [queue, weak](std::optional<urnet::StripePaymentSheetResult> result,
-                          std::optional<std::string> err) {
+      args, [queue, weak, plan = args.plan](std::optional<urnet::StripePaymentSheetResult> result,
+                                            std::optional<std::string> err) {
         // the intent to confirm: the SetupIntent for the yearly plan (the
         // trial defers the charge), the PaymentIntent for monthly
         std::string clientSecret;
         std::string publishableKey;
+        // the pay page for that intent, saying the first charge and (a
+        // trial) its date in the app's language; "" when there is nothing to
+        // confirm
+        std::string payUrl;
         // what the finished payment is reported by (ReportCardPayment)
         std::string subscriptionId;
         const PurchaseRefusal refusal =
@@ -1188,10 +1195,11 @@ void UpgradeSheet::RequestPaymentSheet() {
           }
           if (result->publishable_key) publishableKey = *result->publishable_key;
           if (result->subscription_id) subscriptionId = *result->subscription_id;
+          payUrl = urnet::buildPaySheetUrl(result, plan, PrimaryLanguage());
         }
         if (err) LogWarn("upgrade: payment sheet failed: {}", *err);
-        queue.TryEnqueue([weak, clientSecret, publishableKey, subscriptionId, refusal, refusalCode,
-                          endsAttempt] {
+        queue.TryEnqueue([weak, clientSecret, publishableKey, payUrl, subscriptionId, refusal,
+                          refusalCode, endsAttempt] {
           auto self = weak.lock();
           if (!self || self->closed_) return;
           if (refusal == PurchaseRefusal::AddSignIn) {
@@ -1202,19 +1210,18 @@ void UpgradeSheet::RequestPaymentSheet() {
             self->RefuseCardAtStage(refusalCode, *endsAttempt);
             return;
           }
-          if (clientSecret.empty() || publishableKey.empty()) {
+          if (clientSecret.empty() || publishableKey.empty() || payUrl.empty()) {
             // nothing rendered yet: the embedded checkout session saves the purchase
             self->RequestSession(/*embedded=*/true);
             return;
           }
           self->paySheetSubscriptionId_ = subscriptionId;
-          self->OpenPaySheet(clientSecret, publishableKey);
+          self->OpenPaySheet(payUrl);
         });
       });
 }
 
-winrt::fire_and_forget UpgradeSheet::OpenPaySheet(std::string clientSecret,
-                                                  std::string publishableKey) {
+winrt::fire_and_forget UpgradeSheet::OpenPaySheet(std::string url) {
   namespace wv2 = winrt::Microsoft::Web::WebView2::Core;
   auto weak = weak_from_this();
   auto queue = dialog_.DispatcherQueue();
@@ -1293,10 +1300,6 @@ winrt::fire_and_forget UpgradeSheet::OpenPaySheet(std::string clientSecret,
   checkoutRing_.IsActive(true);
   ShowPage(Page::Checkout);
 
-  const std::string url = std::string(kPaySheetPage) + "?cs=" + PercentEncode(clientSecret) +
-                          "&pk=" + PercentEncode(publishableKey) +
-                          "&plan=" + PercentEncode(PlanName(plans_.Yearly())) +
-                          "&return=" + PercentEncode(kPayReturn);
   try {
     const std::wstring dataDir = (StorageRoot(/*isService=*/false) / "webview2").wstring();
     auto environment = co_await wv2::CoreWebView2Environment::CreateWithOptionsAsync(
