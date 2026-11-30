@@ -761,10 +761,10 @@ void MainWindow::ApplyStrings() {
   account_->ApplyStrings();
   wallet_->ApplyStrings();
   settings_->ApplyStrings();
-  // the rows ApplyStrings builds start hidden: re-apply the plan's store and
-  // the past-due notice
+  // the rows ApplyStrings builds start hidden: re-apply the plan's store, the
+  // payment failed notice and the free trial's line
   settings_->ApplySubscriptionStore(balance_.subscriptionStoreFamily);
-  settings_->ApplyPaymentPastDue(balance_.paymentPastDue);
+  settings_->ApplySubscriptionState(balance_.subscriptionState);
   referrals_->ApplyStrings();
   sessions_->ApplyStrings();
   apiKeys_->ApplyStrings();
@@ -2146,6 +2146,9 @@ void MainWindow::LoadCurrentDestination() {
   if (tag == L"account") {
     account_->LoadAccount();
     Balance().Refresh();  // macOS AccountRootView onAppear parity
+    // the plan pane shows the subscription state: the tracker reads the
+    // details again (a free trial, a renewal switched off in a store)
+    Balance().RefreshSubscriptionState();
     // a crypto invoice saved on this device and not paid comes back as the
     // plan pane's "Payment in progress" (crypto-pay §6.2)
     urnw::pages::CryptoInvoice().Resume();
@@ -2510,6 +2513,45 @@ void MainWindow::OpenEarningsKeyScreen() {
   wallet_->OpenKeyScreenWhenReady();
 }
 
+void MainWindow::OpenAccountPlan() {
+  if (!Sdk().IsLoggedIn() || previewUi_) return;
+  // Account already selected raises no navigation, which would close a page up
+  // in its place: close them here
+  if (referralsOpen_) CloseReferrals();
+  if (sessionsOpen_) CloseSessions();
+  if (apiKeysOpen_) CloseApiKeys();
+  HomeNav().SelectedItem(AccountNavItem());
+}
+
+winrt::fire_and_forget MainWindow::ShowCryptoPayment() {
+  if (balance_.guest) {  // no purchase for a guest network (ShowUpgradeSheet)
+    DivertGuestToConversion([weak = get_weak()] {
+      if (auto self = weak.get()) self->ShowCryptoPayment();
+    });
+    co_return;
+  }
+  if (sheetOpen_) co_return;
+  auto self = get_strong();
+  self->sheetOpen_ = true;
+  bool guestSignInRequired = false;
+  try {
+    self->upgradeSheet_ = urnw::UpgradeSheet::CreateForCrypto(Content().XamlRoot(), Sdk(), Balance(),
+                                                              urnw::pages::CryptoInvoice());
+    co_await self->upgradeSheet_->Dialog().ShowAsync();
+    guestSignInRequired = self->upgradeSheet_->GuestSignInRequired();
+  } catch (...) {
+  }
+  self->upgradeSheet_.reset();
+  self->sheetOpen_ = false;
+  // the server refused the invoice for a guest network the balance had not
+  // reported yet: the conversion, then the products once it is done
+  if (guestSignInRequired) {
+    self->DivertGuestToConversion([weak = self->get_weak()] {
+      if (auto self = weak.get()) self->ShowCryptoPayment();
+    });
+  }
+}
+
 void MainWindow::NoteConnected() {
   // connect.first: once per network. The network id keys the memory, so a
   // second account on the same machine gets its own first connect.
@@ -2673,9 +2715,9 @@ void MainWindow::ApplyBalance() {
 
   // the Stripe customer portal only manages a Stripe subscription
   if (settings_) settings_->ApplySubscriptionStore(balance_.subscriptionStoreFamily);
-  // the past-due notice: exactly while the balance carries payment_past_due,
-  // whatever the plan and its store say
-  if (settings_) settings_->ApplyPaymentPastDue(balance_.paymentPastDue);
+  // the payment failed notice and the free trial's line: the sdk's
+  // subscription state, whatever the plan and its store say
+  if (settings_) settings_->ApplySubscriptionState(balance_.subscriptionState);
 
   // the small ring while the post-checkout confirmation poll runs
   AccountPlanRing().IsActive(balancePoll_.confirming);

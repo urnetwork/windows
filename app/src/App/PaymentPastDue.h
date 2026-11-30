@@ -1,12 +1,10 @@
-// The past-due notice for a failed Stripe renewal. When a renewal is declined,
-// Stripe retries it for about two weeks and then cancels the subscription.
-// While it retries, the server reports the renewal on the balance
-// (SubscriptionBalanceResult.payment_past_due), and the Account plan pane shows
-// "Your UR Pro payment didn't go through..." with "Update payment method". An
-// account with no email (a wallet or phone sign-in) learns about the failure
-// only from this notice. It shows exactly while the latest balance carries the
-// field: there is no time rule and no state kept here, and an older server,
-// which never sends the field, never shows it.
+// "Update payment method" on the payment failed notice. When a Stripe payment
+// is declined (a renewal, or a free trial's first charge), Stripe retries it
+// for about two weeks and then cancels the subscription. While it retries, the
+// server reports it on the balance (SubscriptionBalanceResult.payment_past_due)
+// and the Account plan pane shows the notice. Whether it shows, and its words,
+// are the sdk's subscription state (SubscriptionState.h). An account with no
+// email (a wallet or phone sign-in) learns about the failure only from it.
 //
 // The action opens ur.io's Manage Subscription in the browser, signed in with
 // a one-time auth code (POST /auth/code-create), the way apple's
@@ -16,9 +14,8 @@
 // alone and never from the wire's update_payment_url, so a sign-in code is
 // only ever attached to ur.io.
 //
-// PaymentPastDueSdk.h is the one place that reads the sdk's struct into
-// PaymentPastDueView. WinRT/SDK-free so tools/payment-past-due-tests.cpp runs
-// it on any host.
+// PaymentPastDueSdk.h is the one place that reads the auth code's answer.
+// WinRT/SDK-free so tools/payment-past-due-tests.cpp runs it on any host.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
@@ -39,21 +36,6 @@ inline constexpr const char* kManageSubscriptionUrl = "https://ur.io/app/subscri
 // manage-on-web code and the Settings auth code sheet make it.
 inline constexpr double kAuthCodeDurationMinutes = 5;
 inline constexpr int64_t kAuthCodeUses = 1;
-
-// The balance's payment_past_due, as this app reads it.
-struct PaymentPastDueView {
-  // the balance carries payment_past_due
-  bool present = false;
-  // the store retrying the renewal: "stripe"
-  std::string store;
-  // when the renewal first failed, RFC 3339
-  std::string failTime;
-};
-
-// Exactly while the latest balance carries payment_past_due.
-inline bool NoticeShows(const PaymentPastDueView& view) {
-  return view.present;
-}
 
 // The code without the white space around it (apple trims
 // whitespacesAndNewlines; the server's codes are base64url, all ASCII).

@@ -106,6 +106,13 @@ class AppController {
   // read once at Start and kept here, its one reader. UI thread.
   bool SlowInternetNotify() const { return slowNotify_; }
   void SetSlowInternetNotify(bool on);
+  // Settings > General: "Trial reminder", whether the app posts the free
+  // trial's reminder (SubscriptionState.h). A preference of this installation,
+  // in app_prefs.json beside Advanced Mode, default on: read once at Start and
+  // kept here. A change applies the sdk's plan for the reminder at once. UI
+  // thread.
+  bool TrialReminderOn() const { return trialReminderOn_; }
+  void SetTrialReminderOn(bool on);
   // The one-tap Bittensor key's one reminder (the sdk's Reminder, posted by
   // Earnings): the tray's notification, which Windows shows as a toast. Its
   // click opens Earnings with the Key screen. True once it went out.
@@ -250,6 +257,30 @@ class AppController {
   void OnLowDataWarning(urnet::LowDataWarning const& warning);
   // The window's copy of the notice (visible window only; resynced on show).
   void PublishLowDataWarning();
+  // ---- the trial reminder (SubscriptionState.h) ----
+  // The app's own scheduler for it, since Windows delivers no notification
+  // later for this app (see SubscriptionState.h for why, and what that costs).
+  // The sdk's plan (SubscriptionBalanceStore::TrialReminderPlan) says what to
+  // schedule and cancel; trialReminder_ is what a system scheduler would keep.
+  //
+  // Apply the sdk's plan now: at a session's start, on each change of the
+  // subscription state, when the switch changes and at the reminder's moment.
+  // Schedules, cancels, or posts the kept reminder when its moment has come
+  // and the plan keeps it for a trial the tracker knows.
+  void ApplyTrialReminder();
+  // (Re)arm the timer for the kept reminder's moment, after each plan. Stops
+  // it when no reminder waits or the moment has come (the plan shows it then).
+  void ArmTrialReminder();
+  // The timer's tick, and a session's start. Before the moment (a recheck),
+  // it arms again. At or past it, it reads the balance (a hidden window reads
+  // none) and applies the plan once the read settles, so the plan is the
+  // account's now.
+  void CheckTrialReminder();
+  // Post the kept reminder as the tray's notification and mark it shown.
+  void ShowTrialReminder();
+  void SaveTrialReminder();
+  // The reminder's click: the window, at Account's plan pane.
+  void OpenAccountPlan();
   // ---- the network's Pro features in use (ProFeaturesNotice.h) ----
   // Opens the sdk's ProFeaturesViewController on the Api for this sign-in, its
   // listener first, then starts it (the first read of the proxies). One per
@@ -428,6 +459,14 @@ class AppController {
   // change of level.
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer slowTimer_{nullptr};
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer slowRefreshTimer_{nullptr};
+  // ---- the trial reminder (SubscriptionState.h) ----
+  // Settings > General's "Trial reminder" (SetTrialReminderOn)
+  bool trialReminderOn_ = true;
+  // what the app keeps for the reminder across launches (app_prefs.json), the
+  // timer that posts it while the app runs (one-shot), and its tunables
+  substate::ReminderRecord trialReminder_;
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer trialReminderTimer_{nullptr};
+  substate::ReminderSchedulerSettings trialReminderSettings_ = substate::DefaultReminderSchedulerSettings();
   // Set when the app ends (Shutdown: the tray "Quit", a close request, the
   // end of the Windows session), so the window's Closing handler lets it close instead
   // of hiding to tray (macOS parity: X/close hides, tray Quit exits). Atomic
