@@ -180,11 +180,13 @@ void Onboarding::Show() {
   standalone_ = false;
   offerIssued_ = false;
   introOfferShown_ = false;
+  offerDecisionRecorded_ = false;
   step_ = 0;  // no page yet: the first ShowStep completes nothing
   balance_ = Balance().Current();
   // the in-app offer experiment: the holdout gets the four-page flow with the
   // regular picker and never the issue call
   offerEnabled_ = OfferPageEnabled(balance_.offerVariant);
+  RecordOfferDecision();
   if (referralDone_) {
     referralDone_.Content(winrt::box_value(offerEnabled_ ? Loc("next") : Loc("get_connected")));
   }
@@ -275,6 +277,18 @@ void Onboarding::ApplyPrices() {
                                     balance_.offerVariant, tier.name, offer.firstYear,
                                     offer.currency, OfferExpiresInSeconds(offer));
   }
+}
+
+void Onboarding::RecordOfferDecision() {
+  // the flow's own decision (ShowOffer's email link makes none), once the
+  // plan response has given the in-app offer's arm, in either arm; the
+  // event's shows prop is the SDK's rule (urnet_welcome_offer_shows), which
+  // OfferPageEnabled is for a platform that can always show the offer
+  if (offerDecisionRecorded_ || standalone_ || !visible_ || !balance_.loaded) return;
+  if (!Sdk().eventsReady()) return;
+  offerDecisionRecorded_ = true;
+  Sdk().events().OfferScreenEligible("intro_step", balance_.offerExperimentId,
+                                     balance_.offerVariant, true);
 }
 
 void Onboarding::IssueOffer() {
@@ -388,6 +402,7 @@ void Onboarding::OnBalance(BalanceSnapshot const& snapshot) {
     if (referralDone_) referralDone_.Content(winrt::box_value(Loc("get_connected")));
     ApplyTopBar();
   }
+  RecordOfferDecision();
   if (offerEnabled_ && !offerIssued_) IssueOffer();
   ApplyPrices();
 }

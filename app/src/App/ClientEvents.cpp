@@ -144,6 +144,12 @@ void ClientEventQueue::OfferCtaTapped(const std::string& plan, const std::string
 void ClientEventQueue::OfferDeclined(const std::string& control, int64_t elapsedMs) {
   Add(urnet_new_offer_declined_event(control.c_str(), elapsedMs));
 }
+void ClientEventQueue::OfferScreenEligible(const std::string& surface,
+                                           const std::string& experiment,
+                                           const std::string& variant, bool available) {
+  Add(urnet_new_offer_screen_eligible_event(surface.c_str(), experiment.c_str(), variant.c_str(),
+                                            available));
+}
 void ClientEventQueue::SignupOptoutChanged(bool productUpdates) {
   Add(urnet_new_signup_optout_changed_event(productUpdates));
 }
