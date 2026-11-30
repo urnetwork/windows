@@ -9,6 +9,7 @@
 #include <optional>
 
 #include "../Common/Strings.h"
+#include "LanguageTag.h"
 #include "PluralCategory.h"
 
 namespace urnw {
@@ -44,6 +45,9 @@ std::optional<ResourceLoader>& Loader() {
 
 // The language MRT resolved the resources with, e.g. "pt-BR". Read from MRT's own
 // context so the plural rule always matches the .resw that is actually loaded.
+// MRT's Language qualifier is the user's languages in preference order,
+// separated by semicolons ("en-US;zh-Hans-CN"): this is its first entry, one tag
+// (LanguageTag.h), never the list.
 std::string PrimaryLanguage() {
   static const std::string lang = [] {
     try {
@@ -64,7 +68,10 @@ std::string PrimaryLanguage() {
       ResourceManager manager;
       auto context = manager.CreateResourceContext();
       winrt::hstring value = context.QualifierValues().Lookup(L"Language");
-      if (!value.empty()) return Narrow(std::wstring{value});
+      // the list's first language: the server refuses a client event whose
+      // locale is a list, and GetLocaleInfoEx finds no locale named by one
+      const std::string first = FirstLanguageTag(Narrow(std::wstring{value}));
+      if (!first.empty()) return first;
     } catch (...) {
       // no pri / no Language qualifier: fall back to the user's locale
     }
