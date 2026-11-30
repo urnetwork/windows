@@ -6802,6 +6802,46 @@
     <value>در حال پردازش موجودی اشتراک...</value>
     <comment>Used in Main/Connect/ConnectButton/StatusIndicator/ConnectStatusIndicator.swift.</comment>
   </data>
+  <data name="product_updates_email_confirmed" xml:space="preserve">
+    <value>به‌روزرسانی‌های محصول به {} ارسال می‌شود.</value>
+    <comment>Account settings, under the email field: the address is confirmed and product updates go there. The placeholder is the email address; keep it as it is.</comment>
+  </data>
+  <data name="product_updates_email_consent" xml:space="preserve">
+    <value>پس از اینکه این نشانی را با پیوندی که می‌فرستیم تأیید کنید، اخبار و نکات محصول را به آن ایمیل می‌کنیم. هر زمان بخواهید می‌توانید لغو اشتراک کنید.</value>
+    <comment>Account settings, under the "Send me product updates" tick and its email field, shown only to accounts with no email login (seed phrase, wallet, guest). It is part of the consent the tick records (consent text version product_updates_email_1): say plainly that it is product news and tips, by email, to the typed address, only after the address is confirmed from a link we send, and that unsubscribing is always possible. Changing the English needs a new consent text version (sdk ProductUpdatesConsentTextVersion).</comment>
+  </data>
+  <data name="product_updates_email_empty" xml:space="preserve">
+    <value>برای روشن کردن این گزینه، نشانی ایمیل خود را وارد کنید.</value>
+    <comment>Account settings: shown under the email field when the "Send me product updates" tick is turned on with the field empty (accounts with no email login). The tick stays off.</comment>
+  </data>
+  <data name="product_updates_email_failed" xml:space="preserve">
+    <value>ذخیره نشد. اتصال خود را بررسی کنید و دوباره امتحان کنید.</value>
+    <comment>Account settings: the product-updates change did not reach the server, so nothing changed.</comment>
+  </data>
+  <data name="product_updates_email_pending" xml:space="preserve">
+    <value>صندوق {} را بررسی کنید و برای تأیید روی پیوند بزنید. تا آن زمان چیزی ارسال نمی‌شود.</value>
+    <comment>Account settings, under the email field: the "Send me product updates" tick is on and the confirmation email waits for its link to be tapped. Nothing is mailed until then. The placeholder is the typed email address; keep it as it is.</comment>
+  </data>
+  <data name="product_updates_email_rate_limited" xml:space="preserve">
+    <value>تاکنون چند پیوند فرستاده‌ایم. بعداً دوباره امتحان کنید.</value>
+    <comment>Account settings: the confirmation email was sent several times lately, so no new one went out now. The address stays on file.</comment>
+  </data>
+  <data name="product_updates_email_resend" xml:space="preserve">
+    <value>ارسال دوباره پیوند</value>
+    <comment>Account settings: a link under the pending line that sends the confirmation email again (limited to a few a day).</comment>
+  </data>
+  <data name="product_updates_prompt_body" xml:space="preserve">
+    <value>حساب شما نشانی ایمیل ندارد. برای دریافت اخبار و نکات محصول، در تنظیمات یکی اضافه کنید. تا خودتان انتخاب نکنید، چیزی روشن نمی‌شود.</value>
+    <comment>Body of the one-time prompt (see product_updates_prompt_title). "Settings" is the app's Settings screen: use the same word as the key settings. Say that nothing is turned on unless the user does it.</comment>
+  </data>
+  <data name="product_updates_prompt_open" xml:space="preserve">
+    <value>باز کردن تنظیمات</value>
+    <comment>Button of the one-time prompt (see product_updates_prompt_title) that opens the app's Settings at the product-updates setting. Use the same word for Settings as the key settings.</comment>
+  </data>
+  <data name="product_updates_prompt_title" xml:space="preserve">
+    <value>اخبار محصول را با ایمیل می‌خواهید؟</value>
+    <comment>Title of the one-time prompt, shown once after a week with connections to an account with no email login. It only points to the product-updates setting; nothing turns on from it.</comment>
+  </data>
   <data name="profile" xml:space="preserve">
     <value>نمایه</value>
     <comment>Account Screen</comment>
@@ -9190,6 +9230,22 @@
   <data name="step_two" xml:space="preserve">
     <value>مرحلهٔ 2</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="store_paywall_pay_crypto" xml:space="preserve">
+    <value>پرداخت با رمزارز در ur.io</value>
+    <comment>Google Play build, for an account Google Play bills in Russia: the primary button. It opens ur.io's Get Pro page with coins only (Bitcoin, Ethereum, Solana, USDC on Solana, Monero, Zcash, Bittensor), signed in. No card: Russian cards don't work.</comment>
+  </data>
+  <data name="store_paywall_redeem_gift_code" xml:space="preserve">
+    <value>اعمال کد هدیه</value>
+    <comment>Google Play build, for an account Google Play bills in Russia: the second button, under Pay with crypto on ur.io. It opens the existing code redeem sheet, where a gift code adds a year of Pro.</comment>
+  </data>
+  <data name="store_paywall_russia" xml:space="preserve">
+    <value>Google Play در روسیه نمی‌تواند پرداخت دریافت کند.</value>
+    <comment>Google Play build, in place of the plans (the onboarding plan step and Get Pro) for an account Google Play bills in Russia, above the two buttons: pay with crypto on ur.io, and redeem a gift code. Google waived the Play billing requirement for payments from users in Russia.</comment>
+  </data>
+  <data name="store_paywall_unavailable" xml:space="preserve">
+    <value>Pro در کشور شما از طریق Google Play در دسترس نیست.</value>
+    <comment>Google Play build, in place of the plans (the onboarding plan step and Get Pro) where Google Play cannot sell Pro to this account: Play says billing is unavailable, lists no subscription, or bills the account in a country it cannot sell in (Iran, Belarus and others). An info line only: no payment link and no download link.</comment>
   </data>
   <data name="streak" xml:space="preserve">
     <value>زنجیره</value>

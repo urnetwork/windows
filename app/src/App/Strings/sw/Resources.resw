@@ -6801,6 +6801,46 @@ inayoendeshwa kwenye vifaa vya jamii katika nchi nyingi.</value>
     <value>Inachakata salio la usajili...</value>
     <comment>Used in Main/Connect/ConnectButton/StatusIndicator/ConnectStatusIndicator.swift.</comment>
   </data>
+  <data name="product_updates_email_confirmed" xml:space="preserve">
+    <value>Masasisho ya bidhaa yanatumwa kwa {}.</value>
+    <comment>Account settings, under the email field: the address is confirmed and product updates go there. The placeholder is the email address; keep it as it is.</comment>
+  </data>
+  <data name="product_updates_email_consent" xml:space="preserve">
+    <value>Tutatuma habari na vidokezo vya bidhaa kwa anwani hii baada ya kuithibitisha kupitia kiungo tutakachokutumia. Unaweza kujiondoa wakati wowote.</value>
+    <comment>Account settings, under the "Send me product updates" tick and its email field, shown only to accounts with no email login (seed phrase, wallet, guest). It is part of the consent the tick records (consent text version product_updates_email_1): say plainly that it is product news and tips, by email, to the typed address, only after the address is confirmed from a link we send, and that unsubscribing is always possible. Changing the English needs a new consent text version (sdk ProductUpdatesConsentTextVersion).</comment>
+  </data>
+  <data name="product_updates_email_empty" xml:space="preserve">
+    <value>Weka anwani yako ya barua pepe ili kuwasha hili.</value>
+    <comment>Account settings: shown under the email field when the "Send me product updates" tick is turned on with the field empty (accounts with no email login). The tick stays off.</comment>
+  </data>
+  <data name="product_updates_email_failed" xml:space="preserve">
+    <value>Imeshindwa kuhifadhi. Angalia muunganisho wako na ujaribu tena.</value>
+    <comment>Account settings: the product-updates change did not reach the server, so nothing changed.</comment>
+  </data>
+  <data name="product_updates_email_pending" xml:space="preserve">
+    <value>Angalia {} na uguse kiungo ili kuthibitisha. Hakuna kitakachotumwa hadi ufanye hivyo.</value>
+    <comment>Account settings, under the email field: the "Send me product updates" tick is on and the confirmation email waits for its link to be tapped. Nothing is mailed until then. The placeholder is the typed email address; keep it as it is.</comment>
+  </data>
+  <data name="product_updates_email_rate_limited" xml:space="preserve">
+    <value>Tumeshatuma viungo kadhaa. Jaribu tena baadaye.</value>
+    <comment>Account settings: the confirmation email was sent several times lately, so no new one went out now. The address stays on file.</comment>
+  </data>
+  <data name="product_updates_email_resend" xml:space="preserve">
+    <value>Tuma kiungo tena</value>
+    <comment>Account settings: a link under the pending line that sends the confirmation email again (limited to a few a day).</comment>
+  </data>
+  <data name="product_updates_prompt_body" xml:space="preserve">
+    <value>Akaunti yako haina anwani ya barua pepe. Ongeza moja kwenye Mipangilio ili upate habari na vidokezo vya bidhaa. Hakuna kitakachowashwa usipokichagua.</value>
+    <comment>Body of the one-time prompt (see product_updates_prompt_title). "Settings" is the app's Settings screen: use the same word as the key settings. Say that nothing is turned on unless the user does it.</comment>
+  </data>
+  <data name="product_updates_prompt_open" xml:space="preserve">
+    <value>Fungua Mipangilio</value>
+    <comment>Button of the one-time prompt (see product_updates_prompt_title) that opens the app's Settings at the product-updates setting. Use the same word for Settings as the key settings.</comment>
+  </data>
+  <data name="product_updates_prompt_title" xml:space="preserve">
+    <value>Ungependa kupata habari za bidhaa kwa barua pepe?</value>
+    <comment>Title of the one-time prompt, shown once after a week with connections to an account with no email login. It only points to the product-updates setting; nothing turns on from it.</comment>
+  </data>
   <data name="profile" xml:space="preserve">
     <value>Wasifu</value>
     <comment>Account Screen</comment>
@@ -9189,6 +9229,22 @@ kama inavyopaswa kuwa.</value>
   <data name="step_two" xml:space="preserve">
     <value>Hatua ya 2</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="store_paywall_pay_crypto" xml:space="preserve">
+    <value>Lipa kwa sarafu za kidijitali kwenye ur.io</value>
+    <comment>Google Play build, for an account Google Play bills in Russia: the primary button. It opens ur.io's Get Pro page with coins only (Bitcoin, Ethereum, Solana, USDC on Solana, Monero, Zcash, Bittensor), signed in. No card: Russian cards don't work.</comment>
+  </data>
+  <data name="store_paywall_redeem_gift_code" xml:space="preserve">
+    <value>Komboa msimbo wa zawadi</value>
+    <comment>Google Play build, for an account Google Play bills in Russia: the second button, under Pay with crypto on ur.io. It opens the existing code redeem sheet, where a gift code adds a year of Pro.</comment>
+  </data>
+  <data name="store_paywall_russia" xml:space="preserve">
+    <value>Google Play haiwezi kupokea malipo nchini Urusi.</value>
+    <comment>Google Play build, in place of the plans (the onboarding plan step and Get Pro) for an account Google Play bills in Russia, above the two buttons: pay with crypto on ur.io, and redeem a gift code. Google waived the Play billing requirement for payments from users in Russia.</comment>
+  </data>
+  <data name="store_paywall_unavailable" xml:space="preserve">
+    <value>Pro haipatikani kupitia Google Play katika nchi yako.</value>
+    <comment>Google Play build, in place of the plans (the onboarding plan step and Get Pro) where Google Play cannot sell Pro to this account: Play says billing is unavailable, lists no subscription, or bills the account in a country it cannot sell in (Iran, Belarus and others). An info line only: no payment link and no download link.</comment>
   </data>
   <data name="streak" xml:space="preserve">
     <value>Mfululizo</value>

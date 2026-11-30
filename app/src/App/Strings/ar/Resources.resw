@@ -7176,6 +7176,46 @@
     <value>جارٍ معالجة رصيد الاشتراك...</value>
     <comment>Used in Main/Connect/ConnectButton/StatusIndicator/ConnectStatusIndicator.swift.</comment>
   </data>
+  <data name="product_updates_email_confirmed" xml:space="preserve">
+    <value>تصل تحديثات المنتج إلى {}.</value>
+    <comment>Account settings, under the email field: the address is confirmed and product updates go there. The placeholder is the email address; keep it as it is.</comment>
+  </data>
+  <data name="product_updates_email_consent" xml:space="preserve">
+    <value>سنرسل أخبار المنتج ونصائح الاستخدام إلى هذا العنوان بعد أن تؤكده من الرابط الذي نرسله. يمكنك إلغاء الاشتراك في أي وقت.</value>
+    <comment>Account settings, under the "Send me product updates" tick and its email field, shown only to accounts with no email login (seed phrase, wallet, guest). It is part of the consent the tick records (consent text version product_updates_email_1): say plainly that it is product news and tips, by email, to the typed address, only after the address is confirmed from a link we send, and that unsubscribing is always possible. Changing the English needs a new consent text version (sdk ProductUpdatesConsentTextVersion).</comment>
+  </data>
+  <data name="product_updates_email_empty" xml:space="preserve">
+    <value>أدخل عنوان بريدك الإلكتروني لتفعيل هذا الخيار.</value>
+    <comment>Account settings: shown under the email field when the "Send me product updates" tick is turned on with the field empty (accounts with no email login). The tick stays off.</comment>
+  </data>
+  <data name="product_updates_email_failed" xml:space="preserve">
+    <value>تعذّر الحفظ. تحقق من اتصالك وحاول مرة أخرى.</value>
+    <comment>Account settings: the product-updates change did not reach the server, so nothing changed.</comment>
+  </data>
+  <data name="product_updates_email_pending" xml:space="preserve">
+    <value>افتح بريد {} واضغط على الرابط للتأكيد. لن نرسل أي شيء قبل ذلك.</value>
+    <comment>Account settings, under the email field: the "Send me product updates" tick is on and the confirmation email waits for its link to be tapped. Nothing is mailed until then. The placeholder is the typed email address; keep it as it is.</comment>
+  </data>
+  <data name="product_updates_email_rate_limited" xml:space="preserve">
+    <value>أرسلنا عدة روابط بالفعل. حاول مرة أخرى لاحقًا.</value>
+    <comment>Account settings: the confirmation email was sent several times lately, so no new one went out now. The address stays on file.</comment>
+  </data>
+  <data name="product_updates_email_resend" xml:space="preserve">
+    <value>أرسل الرابط مرة أخرى</value>
+    <comment>Account settings: a link under the pending line that sends the confirmation email again (limited to a few a day).</comment>
+  </data>
+  <data name="product_updates_prompt_body" xml:space="preserve">
+    <value>لا يوجد عنوان بريد إلكتروني في حسابك. أضف عنوانًا في الإعدادات لتصلك أخبار المنتج ونصائح الاستخدام. لن يُفعَّل أي شيء ما لم تختره.</value>
+    <comment>Body of the one-time prompt (see product_updates_prompt_title). "Settings" is the app's Settings screen: use the same word as the key settings. Say that nothing is turned on unless the user does it.</comment>
+  </data>
+  <data name="product_updates_prompt_open" xml:space="preserve">
+    <value>فتح الإعدادات</value>
+    <comment>Button of the one-time prompt (see product_updates_prompt_title) that opens the app's Settings at the product-updates setting. Use the same word for Settings as the key settings.</comment>
+  </data>
+  <data name="product_updates_prompt_title" xml:space="preserve">
+    <value>هل تريد أخبار المنتج عبر البريد الإلكتروني؟</value>
+    <comment>Title of the one-time prompt, shown once after a week with connections to an account with no email login. It only points to the product-updates setting; nothing turns on from it.</comment>
+  </data>
   <data name="profile" xml:space="preserve">
     <value>الملف الشخصي</value>
     <comment>Account Screen</comment>
@@ -9706,6 +9746,26 @@
     <value>تنزيل إعدادات WireGuard</value>
     <comment>Account panel: download WireGuard config (created card)</comment>
   </data>
+  <data name="site_email_confirm_body" xml:space="preserve">
+    <value>أكّد هذا العنوان لتصلك أخبار URnetwork ونصائح الاستخدام عبر البريد الإلكتروني.</value>
+    <comment>ur.io confirmation page: what the button does. Nothing is mailed to the address before it.</comment>
+  </data>
+  <data name="site_email_confirm_button" xml:space="preserve">
+    <value>تأكيد بريدي الإلكتروني</value>
+    <comment>ur.io confirmation page: the button that confirms the address.</comment>
+  </data>
+  <data name="site_email_confirm_done" xml:space="preserve">
+    <value>تم تأكيد بريدك الإلكتروني. ستصلك أخبار المنتج ونصائح الاستخدام على هذا العنوان، وفي كل رسالة رابط لإلغاء الاشتراك.</value>
+    <comment>ur.io confirmation page, after the button: the address is confirmed.</comment>
+  </data>
+  <data name="site_email_confirm_expired" xml:space="preserve">
+    <value>لم يعد هذا الرابط يعمل. للحصول على رابط جديد، فعّل تحديثات المنتج مرة أخرى في إعدادات الحساب في تطبيق URnetwork.</value>
+    <comment>ur.io confirmation page: the link expired, was replaced by a newer one, or the product-updates setting was turned off since. Tell the reader how to get a new link.</comment>
+  </data>
+  <data name="site_email_confirm_title" xml:space="preserve">
+    <value>أكّد بريدك الإلكتروني</value>
+    <comment>ur.io page the confirmation email links to, for the product-updates email of an account with no email login: its title.</comment>
+  </data>
   <data name="site_ext_current_network" xml:space="preserve">
     <value>مُعدّة حالياً لـ</value>
     <comment>Extension status: label before the extension's current network name</comment>
@@ -10969,6 +11029,22 @@
   <data name="step_two" xml:space="preserve">
     <value>الخطوة2</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="store_paywall_pay_crypto" xml:space="preserve">
+    <value>ادفع بالعملات المشفرة على ur.io</value>
+    <comment>Google Play build, for an account Google Play bills in Russia: the primary button. It opens ur.io's Get Pro page with coins only (Bitcoin, Ethereum, Solana, USDC on Solana, Monero, Zcash, Bittensor), signed in. No card: Russian cards don't work.</comment>
+  </data>
+  <data name="store_paywall_redeem_gift_code" xml:space="preserve">
+    <value>استرداد رمز هدية</value>
+    <comment>Google Play build, for an account Google Play bills in Russia: the second button, under Pay with crypto on ur.io. It opens the existing code redeem sheet, where a gift code adds a year of Pro.</comment>
+  </data>
+  <data name="store_paywall_russia" xml:space="preserve">
+    <value>لا يستطيع Google Play استلام المدفوعات في روسيا.</value>
+    <comment>Google Play build, in place of the plans (the onboarding plan step and Get Pro) for an account Google Play bills in Russia, above the two buttons: pay with crypto on ur.io, and redeem a gift code. Google waived the Play billing requirement for payments from users in Russia.</comment>
+  </data>
+  <data name="store_paywall_unavailable" xml:space="preserve">
+    <value>اشتراك Pro غير متاح عبر Google Play في بلدك.</value>
+    <comment>Google Play build, in place of the plans (the onboarding plan step and Get Pro) where Google Play cannot sell Pro to this account: Play says billing is unavailable, lists no subscription, or bills the account in a country it cannot sell in (Iran, Belarus and others). An info line only: no payment link and no download link.</comment>
   </data>
   <data name="streak" xml:space="preserve">
     <value>السلسلة</value>
