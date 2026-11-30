@@ -3,8 +3,9 @@
 // compiler:
 //   - which feed is polled (Common/ReleaseSelection.h kFeeds), and which
 //     release is offered on it (SelectRelease), with the tag and asset names
-//     build/all/run.sh actually publishes, and the page of releases
-//     urnetwork/build's API listed on 2026-10-09;
+//     build/all/run.sh actually publishes, a page shaped as urnetwork/build's
+//     API listed it on 2026-10-09, and urnetwork/windows's own releases as its
+//     API listed them on 2026-11-30 (testdata/windows-releases-2026-11-30.json);
 //   - how long a release must have been out, unchanged, before the official
 //     feed offers it (SoakStartOf, HasSoaked), and that which releases count
 //     changes only when the server's day does;
@@ -83,7 +84,8 @@ std::string Digest(char c) { return "sha256:" + std::string(64, c); }
 ReleaseAsset Asset(const std::string& tag, const std::string& name, const std::string& uploadedAt,
                    char digest = 'a') {
   return {.name = name,
-          .url = "https://github.com/urnetwork/build/releases/download/" + tag + "/" + name,
+          .url = "https://github.com/" + std::string(kOfficialFeed.owner) + "/" +
+                 std::string(kOfficialFeed.repo) + "/releases/download/" + tag + "/" + name,
           .digest = Digest(digest),
           .updatedAt = uploadedAt};
 }
@@ -180,30 +182,45 @@ constexpr Feed kRunnerLikeFeed{.id = "runner-test",
 // release whose code is two days ahead of the list cannot have been out for a
 // day.
 constexpr Feed kNoSoakFeed{.id = "no-soak",
-                           .numericRepoId = 936244679,
+                           .numericRepoId = 1297133846,
                            .owner = "urnetwork",
-                           .repo = "build",
+                           .repo = "windows",
                            .acceptBetaPrereleases = false,
-                           .requireImmutable = true,
+                           .requireImmutable = false,
                            .soakSeconds = 0,
                            .tagPrefix = "",
                            .acceptAnyPrerelease = false};
 
+// The official feed as it would be with immutable releases required (the
+// stronger rule, once urnetwork/windows publishes immutable releases).
+constexpr Feed kImmutableFeed{.id = "immutable",
+                              .numericRepoId = 1297133846,
+                              .owner = "urnetwork",
+                              .repo = "windows",
+                              .acceptBetaPrereleases = false,
+                              .requireImmutable = true,
+                              .soakSeconds = 24 * 60 * 60,
+                              .tagPrefix = "",
+                              .acceptAnyPrerelease = false};
+
 void FeedTable() {
-  // The official releases: urnetwork/build's, where the release pipeline
-  // publishes the MSIs, addressed by the id GitHub gave that repository.
-  // Never a personal fork, and no other repository of the organisation.
+  // The official releases: the stable releases of the app's own repository,
+  // urnetwork/windows (owner, 2026-11-30), addressed by the id GitHub gave
+  // that repository. Never a personal fork, and not urnetwork/build's
+  // nightlies.
   const Feed* official = FeedById("official");
   Check(official != nullptr, "the official feed is in the table");
   if (!official) return;
   Check(official->owner == "urnetwork", "the feed is an official urnetwork repo");
-  Check(official->owner == "urnetwork" && official->repo == "build",
-        "the update checker polls urnetwork/build's published releases");
-  Check(official->numericRepoId == 936244679,
-        "the official feed is repository 936244679, urnetwork/build's own id");
+  Check(official->owner == "urnetwork" && official->repo == "windows",
+        "the update checker polls urnetwork/windows's published releases");
+  Check(official->numericRepoId == 1297133846,
+        "the official feed is repository 1297133846, urnetwork/windows's own id");
   Check(!official->acceptBetaPrereleases && !official->acceptAnyPrerelease,
         "the official feed takes no prerelease");
-  Check(official->requireImmutable, "the official feed requires immutable releases");
+  // urnetwork/windows publishes no immutable release (2026-11-30): the soak,
+  // the digest and the SHA256SUMS signature guard a changed release instead
+  Check(!official->requireImmutable, "the official feed takes urnetwork/windows's mutable releases");
   Check(official->soakSeconds == kDay, "the official feed soaks a release for 24 hours");
   Check(official->tagPrefix.empty(), "the official feed's tags carry no prefix");
   Check(std::size(kFeeds) == 1, "the table holds the official feed alone");
@@ -214,7 +231,7 @@ void FeedTable() {
         "the table's official row is kOfficialFeed");
 
   // The list both the tray app and the update helper ask for.
-  CheckEq("https://api.github.com/repositories/936244679/releases?per_page=30",
+  CheckEq("https://api.github.com/repositories/1297133846/releases?per_page=30",
           ReleaseListUrl(kOfficialFeed), "the official feed's release list, by the repository's id");
   // The pipeline publishes three releases a build, and has published six
   // builds within two days (2026-09-08): a release that soaks waits up to two
@@ -246,7 +263,7 @@ void RealReleaseList() {
     CheckEq("2026.9.22-1053244730", s.version, "offered version is v-less");
     CheckEq("v2026.9.22-1053244730", s.tag, "offered tag keeps its v");
     CheckEq("URnetwork-2026.9.22-1053244730-x64.msi", s.assetName, "own-arch MSI");
-    CheckEq("https://github.com/urnetwork/build/releases/download/v2026.9.22-1053244730/"
+    CheckEq("https://github.com/urnetwork/windows/releases/download/v2026.9.22-1053244730/"
             "URnetwork-2026.9.22-1053244730-x64.msi",
             s.assetUrl, "download URL comes from the matched asset");
     CheckEq(std::string(64, 'b'), s.digestHex, "digest comes from the matched asset");
@@ -292,8 +309,8 @@ void ImmutableRequired() {
   Release mutableRelease = Official("2026.10.1-1060587890");
   mutableRelease.immutable = false;
   const Selection s = SelectRelease({mutableRelease, Official("2026.9.22-1053244730")}, "x64",
-                                    kOfficialFeed, kServerUnix);
-  Check(s.code == 1053244730, "a release that is not immutable is not offered on the official feed");
+                                    kImmutableFeed, kServerUnix);
+  Check(s.code == 1053244730, "a release that is not immutable is not offered on a feed that requires it");
   Check(s.newestCode == 1053244730, "nor named as the newest");
   Check(s.skipped.size() == 1 && s.skipped[0].tag == "v2026.10.1-1060587890" &&
             s.skipped[0].reason.find("immutable") != std::string::npos,
@@ -301,6 +318,150 @@ void ImmutableRequired() {
 
   const Selection beta = SelectRelease({mutableRelease}, "x64", kBetaLikeFeed, kServerUnix);
   Check(beta.code == 1060587890, "a feed that does not require it offers a mutable release");
+}
+
+// urnetwork/windows's releases as its API listed them on 2026-11-30
+// (testdata/windows-releases-2026-11-30.json; the fields SelectRelease reads):
+// three stable releases, none of them immutable, the two newest with
+// SHA256SUMS and SHA256SUMS.sig beside their MSIs.
+std::vector<Release> WindowsReleases20261130() {
+  return {
+      {.tag = "v2026.11.28-1111074470",
+       .draft = false,
+       .prerelease = false,
+       .immutable = false,
+       .publishedAt = "2026-11-29T04:20:36Z",
+       .updatedAt = "2026-11-29T04:42:49Z",
+       .assets = {
+           {.name = "SHA256SUMS",
+            .url = "https://github.com/urnetwork/windows/releases/download/v2026.11.28-1111074470/SHA256SUMS",
+            .digest = "sha256:8b1571e01a5b70a430ac83ccbc0e8d2dc34f27f53bf1d6bf31c4e9bfb1677d6b",
+            .updatedAt = "2026-11-29T04:42:49Z"},
+           {.name = "SHA256SUMS.sig",
+            .url = "https://github.com/urnetwork/windows/releases/download/v2026.11.28-1111074470/SHA256SUMS.sig",
+            .digest = "sha256:f4a44f26ba18a2d5ab7e5ea35fa8a471b6b7d3c7a945e446aaef8fdaba856f91",
+            .updatedAt = "2026-11-29T04:42:49Z"},
+           {.name = "URnetwork-2026.11.28-1111074470-arm64.msi",
+            .url = "https://github.com/urnetwork/windows/releases/download/v2026.11.28-1111074470/URnetwork-2026.11.28-1111074470-arm64.msi",
+            .digest = "sha256:7ba6a54525179d6529fbea315fd098514129dcb2f337519edaae42369503c906",
+            .updatedAt = "2026-11-29T04:20:33Z"},
+           {.name = "URnetwork-2026.11.28-1111074470-x64.msi",
+            .url = "https://github.com/urnetwork/windows/releases/download/v2026.11.28-1111074470/URnetwork-2026.11.28-1111074470-x64.msi",
+            .digest = "sha256:72e89d60be8db67c398936862536960f6c74dec433d4055468f28545a6e94bcb",
+            .updatedAt = "2026-11-29T04:20:35Z"},
+       }},
+      {.tag = "v2026.11.22-1105365180",
+       .draft = false,
+       .prerelease = false,
+       .immutable = false,
+       .publishedAt = "2026-11-25T23:41:46Z",
+       .updatedAt = "2026-11-25T23:48:21Z",
+       .assets = {
+           {.name = "SHA256SUMS",
+            .url = "https://github.com/urnetwork/windows/releases/download/v2026.11.22-1105365180/SHA256SUMS",
+            .digest = "sha256:1307493ddd8c1e1a314f42ddb21bb9c4d26baec45df9fbe08950c2dfc4563269",
+            .updatedAt = "2026-11-25T23:48:21Z"},
+           {.name = "SHA256SUMS.sig",
+            .url = "https://github.com/urnetwork/windows/releases/download/v2026.11.22-1105365180/SHA256SUMS.sig",
+            .digest = "sha256:b72fae64752cdb16c21f2c8e4f87fc5c80ddbc53e004141820ae7175d95efb94",
+            .updatedAt = "2026-11-25T23:48:21Z"},
+           {.name = "URnetwork-2026.11.22-1105365180-arm64.msi",
+            .url = "https://github.com/urnetwork/windows/releases/download/v2026.11.22-1105365180/URnetwork-2026.11.22-1105365180-arm64.msi",
+            .digest = "sha256:e64dea661ea1f18e3cfd0b6b8361a691051293a589dd6534c03e4dfda42a783a",
+            .updatedAt = "2026-11-25T23:41:43Z"},
+           {.name = "URnetwork-2026.11.22-1105365180-x64.msi",
+            .url = "https://github.com/urnetwork/windows/releases/download/v2026.11.22-1105365180/URnetwork-2026.11.22-1105365180-x64.msi",
+            .digest = "sha256:9aa630b5de55488d2bcccf3bf98857dfe6be2afeadda1b04e201dad8465fc971",
+            .updatedAt = "2026-11-25T23:41:45Z"},
+       }},
+      {.tag = "v2026.11.19-1103049750",
+       .draft = false,
+       .prerelease = false,
+       .immutable = false,
+       .publishedAt = "2026-11-19T21:21:02Z",
+       .updatedAt = "2026-11-19T21:21:02Z",
+       .assets = {
+           {.name = "URnetwork-2026.11.19-1103049750-arm64.msi",
+            .url = "https://github.com/urnetwork/windows/releases/download/v2026.11.19-1103049750/URnetwork-2026.11.19-1103049750-arm64.msi",
+            .digest = "sha256:be205769cd00895f899aea8bc595ed3746f99e926d2db9057ff01b939b9be7b2",
+            .updatedAt = "2026-11-19T21:20:58Z"},
+           {.name = "URnetwork-2026.11.19-1103049750-x64.msi",
+            .url = "https://github.com/urnetwork/windows/releases/download/v2026.11.19-1103049750/URnetwork-2026.11.19-1103049750-x64.msi",
+            .digest = "sha256:75fdc8d82fc0b1b1af1d871a5f56c2a7d3e379c08763db86a06bf1465b913830",
+            .updatedAt = "2026-11-19T21:21:01Z"},
+       }},
+  };
+}
+
+std::int64_t UtcSecondOf(const char* text) { return ParseUtcSecond(text).value_or(0); }
+
+// The update follows urnetwork/windows's stable releases (owner, 2026-11-30),
+// read from what its API really lists.
+void WindowsStableReleases() {
+  const std::vector<Release> releases = WindowsReleases20261130();
+  // the first day v2026.11.28 counts: its last change, 2026-11-29T04:42:49Z,
+  // plus the day's soak ends during 2026-11-30
+  const std::int64_t dec1 = UtcSecondOf("2026-12-01T12:00:00Z");
+  {
+    const Selection s = SelectRelease(releases, "x64", kOfficialFeed, dec1);
+    Check(s.code == 1111074470, "the newest stable release of urnetwork/windows is offered");
+    CheckEq("v2026.11.28-1111074470", s.tag, "with its tag");
+    CheckEq("URnetwork-2026.11.28-1111074470-x64.msi", s.assetName, "its x64 MSI");
+    CheckEq("https://github.com/urnetwork/windows/releases/download/v2026.11.28-1111074470/"
+            "URnetwork-2026.11.28-1111074470-x64.msi",
+            s.assetUrl, "downloaded from urnetwork/windows");
+    Check(IsFeedAssetUrl(kOfficialFeed, s.tag, s.assetName, s.assetUrl),
+          "a download url the official feed accepts");
+    CheckEq("72e89d60be8db67c398936862536960f6c74dec433d4055468f28545a6e94bcb", s.digestHex,
+            "the digest GitHub lists for it");
+    Check(!s.sumsUrl.empty() && !s.sumsSignatureUrl.empty(), "with its SHA256SUMS and signature");
+    // what the update helper installs (SelectionOffers): a newer release only
+    Check(SelectionOffers(s, s.tag, 1105365180), "an install of v2026.11.22 is offered v2026.11.28");
+    Check(!SelectionOffers(s, s.tag, 1111074470), "an install of v2026.11.28 is offered nothing");
+    Check(!SelectionOffers(s, s.tag, 1112000000),
+          "an install of a newer nightly is never moved back to an older stable release");
+  }
+  {
+    const Selection s = SelectRelease(releases, "arm64", kOfficialFeed, dec1);
+    CheckEq("URnetwork-2026.11.28-1111074470-arm64.msi", s.assetName, "arm64 takes its own MSI");
+    CheckEq("7ba6a54525179d6529fbea315fd098514129dcb2f337519edaae42369503c906", s.digestHex,
+            "and its digest");
+  }
+  {
+    // the day before, v2026.11.28 has not been out for a day: the stable
+    // release before it is offered, and the newer one is named as waiting
+    const Selection s = SelectRelease(releases, "x64", kOfficialFeed, UtcSecondOf("2026-11-30T12:00:00Z"));
+    Check(s.code == 1105365180, "a stable release out for less than a day waits");
+    Check(s.waitingCode == 1111074470, "and is named as waiting");
+  }
+  {
+    std::vector<Release> draft = releases;
+    draft[0].draft = true;
+    Check(SelectRelease(draft, "x64", kOfficialFeed, dec1).code == 1105365180, "a draft is ignored");
+    std::vector<Release> prerelease = releases;
+    prerelease[0].prerelease = true;
+    Check(SelectRelease(prerelease, "x64", kOfficialFeed, dec1).code == 1105365180,
+          "a prerelease is ignored");
+  }
+  {
+    // no x64 MSI on any release: nothing is offered, every release is
+    // reported with why (the checker logs the skips), and nothing throws
+    std::vector<Release> noX64 = releases;
+    for (Release& release : noX64) {
+      std::vector<ReleaseAsset> kept;
+      for (const ReleaseAsset& asset : release.assets) {
+        if (asset.name.find("-x64.msi") == std::string::npos) kept.push_back(asset);
+      }
+      release.assets = kept;
+    }
+    const Selection s = SelectRelease(noX64, "x64", kOfficialFeed, dec1);
+    Check(s.code == 0 && s.assetUrl.empty() && s.newestCode == 0, "without its MSI no release is offered");
+    bool everyReason = s.skipped.size() == 3;
+    for (const Selection::Skip& skip : s.skipped) everyReason = everyReason && !skip.reason.empty();
+    Check(everyReason, "and each release is reported as skipped, with its reason");
+    Check(SelectRelease(noX64, "arm64", kOfficialFeed, dec1).code == 1111074470,
+          "while arm64 still takes its own");
+  }
 }
 
 void Prereleases() {
@@ -669,9 +830,10 @@ void PublishedBeforeItWasBuilt() {
         "a feed without a soak does not read the publication time at all");
 }
 
-// urnetwork/build's newest releases as its API listed them, without a token,
-// on 2026-10-09: each build's release, which carries the MSIs, and the two
-// android prereleases the pipeline publishes with it at code+2 and code+3.
+// A page shaped as urnetwork/build's newest releases were listed by its API,
+// without a token, on 2026-10-09: each build's release, which carries the
+// MSIs, and the two android prereleases the pipeline published with it at
+// code+2 and code+3. Its download URLs are the official feed's (Asset).
 std::vector<Release> FeedPage() {
   return {
       Official("2026.10.8-1066946420", "2026-10-08T23:34:12Z"),
@@ -703,9 +865,9 @@ void TheFeedAsListed() {
     CheckEq("v2026.10.6-1065506180", s.tag,
             "on 2026-10-09 the feed offers the release published on 2026-10-07");
     Check(s.code == 1065506180 && s.newestCode == 1065506180, "which is the newest that counts");
-    CheckEq("https://github.com/urnetwork/build/releases/download/v2026.10.6-1065506180/"
+    CheckEq("https://github.com/urnetwork/windows/releases/download/v2026.10.6-1065506180/"
             "URnetwork-2026.10.6-1065506180-x64.msi",
-            s.assetUrl, "at urnetwork/build's download URL");
+            s.assetUrl, "at the official feed's download URL");
     Check(IsFeedAssetUrl(kOfficialFeed, s.tag, s.assetName, s.assetUrl),
           "which is the official feed's own");
     Check(s.waitingCode == 1066946420 && s.waitingVersion == "2026.10.8-1066946420",
@@ -977,21 +1139,21 @@ void MsiVersions(const char* oracleFile) {
 void DownloadUrls() {
   const std::string tag = "v2026.10.1-1060587890";
   const std::string asset = "URnetwork-2026.10.1-1060587890-x64.msi";
-  const std::string url = "https://github.com/urnetwork/build/releases/download/" + tag + "/" + asset;
+  const std::string url = "https://github.com/urnetwork/windows/releases/download/" + tag + "/" + asset;
   CheckEq(url, FeedAssetUrl(kOfficialFeed, tag, asset), "the official feed's download URL");
   Check(IsFeedAssetUrl(kOfficialFeed, tag, asset, url), "the feed's own URL is accepted");
   for (const std::string& bad : {
            url + "?x=1",
            url + "/",
-           "http://github.com/urnetwork/build/releases/download/" + tag + "/" + asset,
-           "https://github.com/urnetwork/windows/releases/download/" + tag + "/" + asset,
-           "https://github.com/someone/build/releases/download/" + tag + "/" + asset,
-           "https://github.com/urnetwork/build/releases/download/v2026.10.1-1060587891/" + asset,
-           "https://github.com/urnetwork/build/releases/download/" + tag + "/URnetwork-x.msi",
-           "https://evil.example/urnetwork/build/releases/download/" + tag + "/" + asset,
-           "https://github.com.evil.example/urnetwork/build/releases/download/" + tag + "/" + asset,
-           "https://github.com/urnetwork/build/releases/download/" + tag + "/../" + asset,
-           "https://github.com/urnetwork/build-fork/releases/download/" + tag + "/" + asset,
+           "http://github.com/urnetwork/windows/releases/download/" + tag + "/" + asset,
+           "https://github.com/urnetwork/build/releases/download/" + tag + "/" + asset,
+           "https://github.com/someone/windows/releases/download/" + tag + "/" + asset,
+           "https://github.com/urnetwork/windows/releases/download/v2026.10.1-1060587891/" + asset,
+           "https://github.com/urnetwork/windows/releases/download/" + tag + "/URnetwork-x.msi",
+           "https://evil.example/urnetwork/windows/releases/download/" + tag + "/" + asset,
+           "https://github.com.evil.example/urnetwork/windows/releases/download/" + tag + "/" + asset,
+           "https://github.com/urnetwork/windows/releases/download/" + tag + "/../" + asset,
+           "https://github.com/urnetwork/windows-fork/releases/download/" + tag + "/" + asset,
            std::string(),
        }) {
     Check(!IsFeedAssetUrl(kOfficialFeed, tag, asset, bad), "refused download URL: " + bad);
@@ -1396,6 +1558,7 @@ int main(int argc, char** argv) {
   RealReleaseList();
   NotOffered();
   ImmutableRequired();
+  WindowsStableReleases();
   Prereleases();
   FutureCodes();
   NewestCountsOwnProduct();

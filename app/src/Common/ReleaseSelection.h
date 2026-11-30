@@ -80,29 +80,47 @@ struct Feed {
   bool acceptAnyPrerelease = false;
 };
 
-// The official releases: urnetwork/build's, never a personal fork. That
-// repository is where the release pipeline (build/all/run.sh) publishes its
-// builds as immutable releases, the Windows MSIs among their assets; a build
-// it published without them is skipped (SelectRelease). The app's own
-// repository, urnetwork/windows, publishes none (urnetwork/windows#3 asks for
-// them): were it to, this constant's id, owner and repo are all that name the
-// feed. The numeric id is the one GitHub assigned the repository. Immutable
-// releases are required, as on every official feed.
+// The official releases: the app's own repository, urnetwork/windows, never
+// a personal fork and not urnetwork/build. The owner decided on 2026-11-30
+// that the update follows the stable releases published there ("the stable
+// releases are in the app repo releases not the build repo releases"):
+// urnetwork/build carries every nightly the release pipeline
+// (build/all/run.sh) publishes, and the updater used to move every install to
+// the newest of them. urnetwork/windows's releases attach the same
+// `URnetwork-<version>-<arch>.msi` names, with SHA256SUMS and SHA256SUMS.sig
+// beside them. A release without this product's MSI for this architecture is
+// skipped (SelectRelease). The numeric id is the one GitHub assigned the
+// repository.
 //
-// The pipeline publishes whenever it runs, several builds on some days, and a
-// build published a moment ago has run nowhere yet. So a release counts only
-// once it has been out, unchanged, for a day, judged at the start of GitHub's
-// day. Which releases count therefore changes only when that day does, and
-// the newest of them is the same release for every install and for the update
-// helper all day. A release that is deleted, marked a prerelease or edited
-// stops counting at once, whatever the hour: that is how one is withdrawn.
+// urnetwork/windows does not publish immutable releases (none of its releases
+// is immutable on 2026-11-30), so this feed cannot require them: a release
+// whose assets were replaced after publication would otherwise be what gets
+// installed. What still guards that: the soak below counts from the latest of
+// the release's publication, its last edit and its package's upload, so a
+// release changed after it was published waits a day again before any install
+// takes it; the package's sha256 digest, read from the same list, is checked
+// after the download; and its SHA256SUMS signature is checked when the release
+// has one (UpdateSignature.h). Turning on immutable releases for the
+// repository, then requireImmutable here, restores the stronger rule.
+//
+// A release counts only once it has been out, unchanged, for a day, judged at
+// the start of GitHub's day. Which releases count therefore changes only when
+// that day does, and the newest of them is the same release for every install
+// and for the update helper all day. A release that is deleted, marked a
+// prerelease or edited stops counting at once, whatever the hour: that is how
+// one is withdrawn.
+//
+// Only a release newer than the running build is offered or installed
+// (SelectionOffers, and the tray app's offer): an install that took a newer
+// nightly from urnetwork/build keeps it until a stable release outranks it,
+// and is never moved back to an older stable release.
 inline constexpr Feed kOfficialFeed{
     .id = "official",
-    .numericRepoId = 936244679,
+    .numericRepoId = 1297133846,
     .owner = "urnetwork",
-    .repo = "build",
+    .repo = "windows",
     .acceptBetaPrereleases = false,
-    .requireImmutable = true,
+    .requireImmutable = false,
     .soakSeconds = 24 * 60 * 60,
     .tagPrefix = "",
     .acceptAnyPrerelease = false,
@@ -119,12 +137,11 @@ inline const Feed* FeedById(std::string_view id) {
   return nullptr;
 }
 
-// How many releases one request of a feed's list asks for. The pipeline
-// publishes three releases a build (the one with the MSIs and two android
-// prereleases), a release that soaks waits up to two days to count, and the
-// list must still reach the newest release that does. The most builds the
-// pipeline has published within two days is six: 18 releases, and the one
-// before them. 30 holds ten builds.
+// How many releases one request of a feed's list asks for. A release that
+// soaks waits up to two days to count, and the list must still reach the
+// newest release that does. urnetwork/windows publishes a stable release every
+// few days; 30 also held ten builds of urnetwork/build's busiest days, three
+// releases a build.
 inline constexpr int kReleaseListPageSize = 30;
 
 // The release list of `feed`: its repository by id, which no rename and no

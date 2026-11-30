@@ -7,22 +7,24 @@ the URnetwork SDK (the cgo C ABI + C++ wrapper from `sdk/cgo`).
 ## Download
 
 Release MSIs (`URnetwork-<version>-x64.msi`, `URnetwork-<version>-arm64.msi`)
-are attached to the releases the build pipeline publishes. The newest release
-is at https://github.com/urnetwork/build/releases/latest. Now and then one
-carries no MSIs: take the newest that does. The pipeline publishes on its own,
-so the newest release can be minutes old. When you install by hand, prefer the
+are attached to this repository's stable releases, with `SHA256SUMS` and its
+signature beside them. The newest release is at
+https://github.com/urnetwork/windows/releases/latest, and it can be minutes
+old. When you install by hand, prefer the
 newest one that has been out for a day, which is what the updater offers: the
 releases page dates each release, and the developer screen's update line names
 the one offered.
 
-The in-app updater polls the same releases
+The in-app updater polls this repository's stable releases
 (`app/src/Common/ReleaseSelection.h`, `kOfficialFeed`). It offers the newest
 release that has been out, unchanged, for a day, judged at the start of each
 UTC day. So the offer is a day or two behind that page and moves on when the
 UTC day does, and a build that a later one overtakes before its day is up is
 never offered. A release that is deleted, marked a pre-release or edited stops
-being offered at once. "Later" on the banner hides a release until the app is
-next started.
+being offered at once. Only a release newer than the installed build is
+offered, so an install of a newer nightly keeps it until a stable release
+overtakes it. "Later" on the banner hides a release until the app is next
+started.
 
 A release built before the updater polled these releases does not look for
 updates here, and never offers one. The first release that does is
@@ -158,8 +160,10 @@ handle:
   toggle.
 - **Updater** — `UpdateChecker`, because the Store does not push EXE/MSI
   updates (see `app/STORE.md`). It installs the official MSI from
-  urnetwork/build's releases, checked against GitHub's SHA-256 for it, once
-  the release has been out, unchanged, for a day.
+  urnetwork/windows's stable releases, checked against GitHub's SHA-256 for
+  it and the release's signed `SHA256SUMS` when it has one, once the release
+  has been out, unchanged, for a day, and only when it is newer than the
+  installed build.
 
 ## Docs
 

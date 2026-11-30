@@ -2,10 +2,10 @@
 // releases, and installs one through the elevated update helper
 // (app/src/Updater) after a verified download.
 //
-// The feed is urnetwork/build's GitHub releases (Common/ReleaseSelection.h
-// kOfficialFeed, polled by the repository's numeric id): the releases the
-// release pipeline publishes, with one MSI per architecture among a build's
-// assets (a release without them is skipped). A release counts once it has
+// The feed is urnetwork/windows's GitHub releases, its stable releases
+// (Common/ReleaseSelection.h kOfficialFeed, polled by the repository's
+// numeric id; urnetwork/build's nightlies until 2026-11-30), with one MSI per
+// architecture among a release's assets (a release without them is skipped). A release counts once it has
 // been out, unchanged, for a day, judged at the start of GitHub's day by the
 // release list's own Date header, so which releases count changes only when
 // that day does, and the update helper, which judges the same way, comes to
