@@ -1771,15 +1771,15 @@ func TestUpdateOfferWiringRejectsWeakerSources(t *testing.T) {
 		{"one automation id on two controls", `want exactly one L"acceptance.update.later"`, func() []string {
 			return checkUpdateBannerAutomationIds(xaml, replace(window, `L"acceptance.update.action"`, `L"acceptance.update.later"`), developer)
 		}},
-		{"the README sends people to the app's own repository", "README.md sends people to urnetwork/windows's releases", func() []string {
-			return checkReadmeNamesTheFeed(replace(readme, "https://github.com/urnetwork/build/releases/latest",
-				"https://github.com/urnetwork/windows/releases"), selection)
+		{"the README sends people to the build repository's nightlies", "README.md sends people to urnetwork/build's releases", func() []string {
+			return checkReadmeNamesTheFeed(replace(readme, "https://github.com/urnetwork/windows/releases/latest",
+				"https://github.com/urnetwork/build/releases"), selection)
 		}},
 		{"the README keeps a second releases page", "README.md sends people to example-user/urnetwork-windows's releases", func() []string {
 			return checkReadmeNamesTheFeed(readme+"\nOlder builds: https://github.com/example-user/urnetwork-windows/releases\n", selection)
 		}},
-		{"the feed moves and the README stays", "does not link https://github.com/urnetwork/windows/releases/latest", func() []string {
-			return checkReadmeNamesTheFeed(readme, replace(selection, `.repo = "build",`, `.repo = "windows",`))
+		{"the feed moves and the README stays", "does not link https://github.com/urnetwork/build/releases/latest", func() []string {
+			return checkReadmeNamesTheFeed(readme, replace(selection, `.repo = "windows",`, `.repo = "build",`))
 		}},
 		{"the README sends a hand install to the newest release", "does not say that a hand install should prefer a release that has been out for a day", func() []string {
 			return checkReadmeNamesTheFeed(replace(readme, "prefer the\nnewest one that has been out for a day", "take the\nnewest one"), selection)
