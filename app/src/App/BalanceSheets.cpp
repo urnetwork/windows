@@ -50,8 +50,12 @@ using namespace winrt::Microsoft::UI::Xaml::Media;
 
 namespace urnw {
 
-// BalanceCodeRedeem.h reads a gift code's kind by its text
+// BalanceCodeRedeem.h reads a gift code's kind by its text, and a discounted
+// gift pack's two refusals by the sdk's outcomes
 static_assert(std::string_view(urnet::BalanceCodeKindProGift) == kBalanceCodeKindProGift);
+static_assert(std::string_view(urnet::BalanceCodeRedeemOutcomeOwnGift) == kBalanceCodeRedeemOutcomeOwnGift);
+static_assert(std::string_view(urnet::BalanceCodeRedeemOutcomeWelcomeOffer) ==
+              kBalanceCodeRedeemOutcomeWelcomeOffer);
 // ...and PaymentRefusal.h the refused trial card's codes
 static_assert(std::string_view(urnet::PurchaseErrorCodeIncorrectCvc) == kPurchaseErrorCodeIncorrectCvc);
 static_assert(std::string_view(urnet::PurchaseErrorCodeCardDeclined) == kPurchaseErrorCodeCardDeclined);
@@ -505,6 +509,17 @@ void RedeemCodeSheet::ApplyResult(BalanceCodeRedeemNotice notice,
       errorText_.Text(result && result->error && !result->error->message.empty()
                           ? H(result->error->message)
                           : Loc("invalid_balance_code"));
+      break;
+    case BalanceCodeRedeemNotice::OwnGift:
+      // a discounted gift pack's year on the account that bought it (owner
+      // 2026-11-30): refused with nothing used up, so the code can go to
+      // someone else. The app's words, never the server's or invalid's.
+      errorText_.Text(Loc("gift_redeem_error_own_gift"));
+      break;
+    case BalanceCodeRedeemNotice::WelcomeOffer:
+      // a discounted gift pack's year on an account that got the welcome
+      // offer: the same, in its own words
+      errorText_.Text(Loc("gift_redeem_error_welcome_offer"));
       break;
     default:
       // No answer (or an empty one) is NOT "invalid": the code may already be
