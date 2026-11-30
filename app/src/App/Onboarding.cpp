@@ -13,6 +13,7 @@
 #include <winrt/Windows.UI.ViewManagement.h>
 
 #include "ClientEvents.h"
+#include <urnetwork_sdk.h>
 #include "CryptoInvoice.h"
 #include "CryptoPaySdk.h"
 #include "Localization.h"
@@ -180,6 +181,8 @@ void Onboarding::Show() {
   standalone_ = false;
   offerIssued_ = false;
   introOfferShown_ = false;
+  planPaywallShown_ = false;
+  offerPaywallShown_ = false;
   step_ = 0;  // no page yet: the first ShowStep completes nothing
   balance_ = Balance().Current();
   // the in-app offer experiment: the holdout gets the four-page flow with the
@@ -200,6 +203,8 @@ void Onboarding::ShowOffer() {
   standalone_ = true;
   offerEnabled_ = true;
   offerIssued_ = true;  // the link's offer already exists: never re-issued
+  planPaywallShown_ = false;
+  offerPaywallShown_ = false;
   step_ = 0;
   balance_ = Balance().Current();
   ApplyPrices();
@@ -533,6 +538,19 @@ void Onboarding::ShowStep(int step) {
   ApplyTopBar();
   if (step_ == kOnboardingStepBandwidth) ApplyBandwidth();
   if (step_ == kOnboardingStepReferral) ApplyReferral();
+  // the paywall impressions, once per presentation: the plan page is the
+  // onboarding's first paywall, the offer page its last (or, on its own, where
+  // an email's offer link lands)
+  if (step_ == kOnboardingStepWelcome && !planPaywallShown_ && Sdk().eventsReady()) {
+    planPaywallShown_ = true;
+    Sdk().events().PaywallShown(URNET_PAYWALL_ENTRY_POINT_ONBOARDING_PLAN, "", balance_.offer.active);
+  }
+  if (step_ == kOnboardingStepOffer && !offerPaywallShown_ && Sdk().eventsReady()) {
+    offerPaywallShown_ = true;
+    Sdk().events().PaywallShown(standalone_ ? URNET_PAYWALL_ENTRY_POINT_EMAIL_LINK
+                                            : URNET_PAYWALL_ENTRY_POINT_ONBOARDING_OFFER,
+                                "", balance_.offer.active);
+  }
   if (step_ == kOnboardingStepOffer) {
     ApplyPrices();
     if (Sdk().eventsReady()) {

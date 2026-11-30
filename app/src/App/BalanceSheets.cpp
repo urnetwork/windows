@@ -1098,15 +1098,25 @@ void UpgradeSheet::EmitPurchase(const char* outcome, std::string const& errorCla
   const std::string product = coinProduct.empty() ? std::string(PlanProduct(yearly)) : coinProduct;
   const bool trial = cryptopay::PurchaseHasTrial(purchaseMethod_, yearly);
   const std::string out(outcome);
+  // one purchase attempt (the sdk's PurchaseAttempt): its start and exactly one
+  // end carry its purchase_id. A card purchase's end names its Stripe
+  // subscription (the payment sheet) or checkout session, so it joins the
+  // server's records; a coin's names none
   ClientEventQueue& events = sdk_.events();
   if (out == "started") {
-    events.PurchaseStarted(store, product, PlanName(yearly), trial, price, currency);
-  } else if (out == "completed") {
-    events.PurchaseCompleted(store, product, PlanName(yearly), trial, price, currency);
+    events.StartPurchase(store, product, PlanName(yearly), trial, price, currency);
+    return;
+  }
+  // the end carries what the purchase charged: an invoice's quote
+  events.SetPurchaseTerms(trial, price, currency);
+  const std::string storeId =
+      coin ? std::string() : (paySheetActive_ ? paySheetSubscriptionId_ : checkoutSessionId_);
+  if (out == "completed") {
+    events.CompletePurchase(storeId);
   } else if (out == "cancelled") {
-    events.PurchaseCancelled(store, product, PlanName(yearly), trial, price, currency);
+    events.CancelPurchase();
   } else {
-    events.PurchaseFailed(store, product, PlanName(yearly), trial, price, currency, errorClass);
+    events.FailPurchase(errorClass, storeId);
   }
 }
 

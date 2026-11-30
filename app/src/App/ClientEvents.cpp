@@ -52,6 +52,11 @@ ClientEventQueue::ClientEventQueue(uint64_t networkSpace, const std::string& app
                                            locale.c_str())) {}
 
 ClientEventQueue::~ClientEventQueue() {
+  {
+    std::lock_guard<std::mutex> lock(purchaseLock_);
+    if (purchaseAttempt_) urnet_release(purchaseAttempt_);
+    purchaseAttempt_ = 0;
+  }
   if (!handle_) return;
   urnet_client_event_queue_close(handle_);
   urnet_release(handle_);
@@ -104,29 +109,58 @@ void ClientEventQueue::FeedbackSubmitted(int64_t rating, const std::string& reas
                                          const std::string& text) {
   Add(urnet_new_feedback_submitted_event(rating, reason.c_str(), text.c_str()));
 }
-void ClientEventQueue::PurchaseStarted(const std::string& store, const std::string& product,
-                                       const std::string& plan, bool trial, double price,
-                                       const std::string& currency) {
-  Add(urnet_new_purchase_started_event(store.c_str(), product.c_str(), plan.c_str(), trial, price,
-                                       currency.c_str()));
+void ClientEventQueue::PaywallShown(const std::string& entryPoint, const std::string& feature,
+                                    bool offer) {
+  Add(urnet_new_paywall_shown_event(entryPoint.c_str(), feature.c_str(), offer));
 }
-void ClientEventQueue::PurchaseCompleted(const std::string& store, const std::string& product,
-                                         const std::string& plan, bool trial, double price,
-                                         const std::string& currency) {
-  Add(urnet_new_purchase_completed_event(store.c_str(), product.c_str(), plan.c_str(), trial,
-                                         price, currency.c_str()));
+
+void ClientEventQueue::StartPurchase(const std::string& store, const std::string& product,
+                                     const std::string& plan, bool trial, double price,
+                                     const std::string& currency) {
+  const uint64_t attempt = urnet_new_purchase_attempt(store.c_str(), product.c_str(),
+                                                      plan.c_str(), trial, price, currency.c_str());
+  uint64_t previous = 0;
+  {
+    std::lock_guard<std::mutex> lock(purchaseLock_);
+    previous = purchaseAttempt_;
+    purchaseAttempt_ = attempt;
+  }
+  if (previous) {
+    // an earlier purchase that never reached an outcome
+    Add(urnet_purchase_attempt_abandon(previous));
+    urnet_release(previous);
+  }
+  if (attempt) Add(urnet_purchase_attempt_start(attempt));
 }
-void ClientEventQueue::PurchaseCancelled(const std::string& store, const std::string& product,
-                                         const std::string& plan, bool trial, double price,
-                                         const std::string& currency) {
-  Add(urnet_new_purchase_cancelled_event(store.c_str(), product.c_str(), plan.c_str(), trial,
-                                         price, currency.c_str()));
+
+void ClientEventQueue::SetPurchaseTerms(bool trial, double price, const std::string& currency) {
+  std::lock_guard<std::mutex> lock(purchaseLock_);
+  if (purchaseAttempt_) urnet_purchase_attempt_set_terms(purchaseAttempt_, trial, price, currency.c_str());
 }
-void ClientEventQueue::PurchaseFailed(const std::string& store, const std::string& product,
-                                      const std::string& plan, bool trial, double price,
-                                      const std::string& currency, const std::string& errorClass) {
-  Add(urnet_new_purchase_failed_event(store.c_str(), product.c_str(), plan.c_str(), trial, price,
-                                      currency.c_str(), errorClass.c_str()));
+
+template <typename End>
+void ClientEventQueue::EndPurchase(End end) {
+  uint64_t attempt = 0;
+  {
+    std::lock_guard<std::mutex> lock(purchaseLock_);
+    attempt = purchaseAttempt_;
+    purchaseAttempt_ = 0;
+  }
+  if (!attempt) return;
+  Add(end(attempt));
+  urnet_release(attempt);
+}
+
+void ClientEventQueue::CompletePurchase(const std::string& storeId) {
+  EndPurchase([&](uint64_t attempt) { return urnet_purchase_attempt_complete(attempt, storeId.c_str()); });
+}
+void ClientEventQueue::CancelPurchase() {
+  EndPurchase([](uint64_t attempt) { return urnet_purchase_attempt_cancel(attempt); });
+}
+void ClientEventQueue::FailPurchase(const std::string& errorClass, const std::string& storeId) {
+  EndPurchase([&](uint64_t attempt) {
+    return urnet_purchase_attempt_fail(attempt, errorClass.c_str(), storeId.c_str());
+  });
 }
 void ClientEventQueue::OfferScreenShown(const std::string& surface, const std::string& experiment,
                                         const std::string& variant, const std::string& tier,

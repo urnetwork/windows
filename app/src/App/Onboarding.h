@@ -130,6 +130,9 @@ class Onboarding : public std::enable_shared_from_this<Onboarding> {
   bool offerEnabled_ = true;      // not the offer.in_app holdout
   bool offerIssued_ = false;      // the issue call went out this showing
   bool introOfferShown_ = false;  // offer.screen.shown(intro_step) emitted
+  // paywall.shown went out for this presentation's plan page, offer page
+  bool planPaywallShown_ = false;
+  bool offerPaywallShown_ = false;
   bool standalone_ = false;       // ShowOffer: the offer page alone
   std::chrono::steady_clock::time_point stepShownAt_{};
 
