@@ -6688,29 +6688,9 @@ Claim your bonus by creating a network!</value>
     <value>Available until {}</value>
     <comment>Onboarding offer screen: the static deadline sentence; the placeholder is a local date and time.</comment>
   </data>
-  <data name="offer_cta_start_trial_months_free.zero" xml:space="preserve">
-    <value>Start free trial with {} months free</value>
-    <comment>Onboarding offer screen: the single primary button. The number is the months the discount equals.</comment>
-  </data>
-  <data name="offer_cta_start_trial_months_free.one" xml:space="preserve">
-    <value>Start free trial with {} month free</value>
-    <comment>Onboarding offer screen: the single primary button. The number is the months the discount equals.</comment>
-  </data>
-  <data name="offer_cta_start_trial_months_free.two" xml:space="preserve">
-    <value>Start free trial with {} months free</value>
-    <comment>Onboarding offer screen: the single primary button. The number is the months the discount equals.</comment>
-  </data>
-  <data name="offer_cta_start_trial_months_free.few" xml:space="preserve">
-    <value>Start free trial with {} months free</value>
-    <comment>Onboarding offer screen: the single primary button. The number is the months the discount equals.</comment>
-  </data>
-  <data name="offer_cta_start_trial_months_free.many" xml:space="preserve">
-    <value>Start free trial with {} months free</value>
-    <comment>Onboarding offer screen: the single primary button. The number is the months the discount equals.</comment>
-  </data>
-  <data name="offer_cta_start_trial_months_free.other" xml:space="preserve">
-    <value>Start free trial with {} months free</value>
-    <comment>Onboarding offer screen: the single primary button. The number is the months the discount equals.</comment>
+  <data name="offer_cta_start_trial_percent_off" xml:space="preserve">
+    <value>Start free trial with {}% off your first year</value>
+    <comment>Onboarding offer screen, and the plan picker while the welcome offer is active: the single primary button. The number is the percent off the first year (the welcome offer is 25% off the first year; this replaces the old "3 months free" wording).</comment>
   </data>
   <data name="offer_first_month_price" xml:space="preserve">
     <value>{} for your first month</value>
@@ -6720,37 +6700,13 @@ Claim your bonus by creating a network!</value>
     <value>{} for your first year</value>
     <comment>Plan card with the welcome offer: the billed first-year amount (most prominent line).</comment>
   </data>
-  <data name="offer_months_free_headline.zero" xml:space="preserve">
-    <value>{} months of Pro, free</value>
-    <comment>Onboarding offer screen headline. The number is the months the discount equals.</comment>
-  </data>
-  <data name="offer_months_free_headline.one" xml:space="preserve">
-    <value>{} month of Pro, free</value>
-    <comment>Onboarding offer screen headline. The number is the months the discount equals.</comment>
-  </data>
-  <data name="offer_months_free_headline.two" xml:space="preserve">
-    <value>{} months of Pro, free</value>
-    <comment>Onboarding offer screen headline. The number is the months the discount equals.</comment>
-  </data>
-  <data name="offer_months_free_headline.few" xml:space="preserve">
-    <value>{} months of Pro, free</value>
-    <comment>Onboarding offer screen headline. The number is the months the discount equals.</comment>
-  </data>
-  <data name="offer_months_free_headline.many" xml:space="preserve">
-    <value>{} months of Pro, free</value>
-    <comment>Onboarding offer screen headline. The number is the months the discount equals.</comment>
-  </data>
-  <data name="offer_months_free_headline.other" xml:space="preserve">
-    <value>{} months of Pro, free</value>
-    <comment>Onboarding offer screen headline. The number is the months the discount equals.</comment>
-  </data>
   <data name="offer_percent_off_first_month" xml:space="preserve">
     <value>{}% off your first month</value>
     <comment>Win-back offer line on the monthly plan card and the account plan row. The number is the percent off the first month of the monthly plan.</comment>
   </data>
   <data name="offer_percent_off_first_year" xml:space="preserve">
     <value>{}% off your first year</value>
-    <comment>Onboarding offer screen sub-line under the headline. The number is the percent off the first year.</comment>
+    <comment>Onboarding offer screen headline, under the Welcome offer eyebrow, and the welcome offer line on the Account plan row: the welcome offer itself. The number is the percent off the first year (25).</comment>
   </data>
   <data name="offer_terms_first_month" xml:space="preserve">
     <value>{0} for your first month, then {1}/month. Cancel anytime.</value>
@@ -9885,30 +9841,6 @@ world's content</value>
     <value>Continue with the free plan</value>
     <comment>Final offer screen: the always-visible decline link.</comment>
   </data>
-  <data name="site_offer_cta.zero" xml:space="preserve">
-    <value>Start free trial with {} months free</value>
-    <comment>Final offer screen: the one primary button. {months} is a whole number.</comment>
-  </data>
-  <data name="site_offer_cta.one" xml:space="preserve">
-    <value>Start free trial with {} month free</value>
-    <comment>Final offer screen: the one primary button. {months} is a whole number.</comment>
-  </data>
-  <data name="site_offer_cta.two" xml:space="preserve">
-    <value>Start free trial with {} months free</value>
-    <comment>Final offer screen: the one primary button. {months} is a whole number.</comment>
-  </data>
-  <data name="site_offer_cta.few" xml:space="preserve">
-    <value>Start free trial with {} months free</value>
-    <comment>Final offer screen: the one primary button. {months} is a whole number.</comment>
-  </data>
-  <data name="site_offer_cta.many" xml:space="preserve">
-    <value>Start free trial with {} months free</value>
-    <comment>Final offer screen: the one primary button. {months} is a whole number.</comment>
-  </data>
-  <data name="site_offer_cta.other" xml:space="preserve">
-    <value>Start free trial with {} months free</value>
-    <comment>Final offer screen: the one primary button. {months} is a whole number.</comment>
-  </data>
   <data name="site_offer_day_n" xml:space="preserve">
     <value>Day {}</value>
     <comment>Trial timeline: a row label for day {day}.</comment>
@@ -9921,37 +9853,9 @@ world's content</value>
     <value>{} for your first year</value>
     <comment>Welcome-offer card: the discounted first-year line. {price} is a formatted amount.</comment>
   </data>
-  <data name="site_offer_headline.zero" xml:space="preserve">
-    <value>{} months of Pro, free</value>
-    <comment>Final offer screen: the headline. {months} is a whole number.</comment>
-  </data>
-  <data name="site_offer_headline.one" xml:space="preserve">
-    <value>{} month of Pro, free</value>
-    <comment>Final offer screen: the headline. {months} is a whole number.</comment>
-  </data>
-  <data name="site_offer_headline.two" xml:space="preserve">
-    <value>{} months of Pro, free</value>
-    <comment>Final offer screen: the headline. {months} is a whole number.</comment>
-  </data>
-  <data name="site_offer_headline.few" xml:space="preserve">
-    <value>{} months of Pro, free</value>
-    <comment>Final offer screen: the headline. {months} is a whole number.</comment>
-  </data>
-  <data name="site_offer_headline.many" xml:space="preserve">
-    <value>{} months of Pro, free</value>
-    <comment>Final offer screen: the headline. {months} is a whole number.</comment>
-  </data>
-  <data name="site_offer_headline.other" xml:space="preserve">
-    <value>{} months of Pro, free</value>
-    <comment>Final offer screen: the headline. {months} is a whole number.</comment>
-  </data>
   <data name="site_offer_sheet_line" xml:space="preserve">
     <value>Welcome offer: {0}% off your first year, until {1}</value>
     <comment>Upgrade sheet: the welcome-offer line while the offer is active. {percent} whole number, {when} a local date and time.</comment>
-  </data>
-  <data name="site_offer_subline" xml:space="preserve">
-    <value>{}% off your first year</value>
-    <comment>Final offer screen: the sub-line under the headline. {percent} is a whole number.</comment>
   </data>
   <data name="site_offer_terms" xml:space="preserve">
     <value>Cancel anytime before {} and you won't be charged.</value>

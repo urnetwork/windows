@@ -6452,21 +6452,9 @@ który wysłaliśmy, aby zweryfikować twoją tożsamość.</value>
     <value>Dostępna do {}</value>
     <comment>Onboarding offer screen: the static deadline sentence; the placeholder is a local date and time.</comment>
   </data>
-  <data name="offer_cta_start_trial_months_free.one" xml:space="preserve">
-    <value>Rozpocznij okres próbny z {} miesiącem gratis</value>
-    <comment>Onboarding offer screen: the single primary button. The number is the months the discount equals.</comment>
-  </data>
-  <data name="offer_cta_start_trial_months_free.few" xml:space="preserve">
-    <value>Rozpocznij okres próbny z {} miesiącami gratis</value>
-    <comment>Onboarding offer screen: the single primary button. The number is the months the discount equals.</comment>
-  </data>
-  <data name="offer_cta_start_trial_months_free.many" xml:space="preserve">
-    <value>Rozpocznij okres próbny z {} miesiącami gratis</value>
-    <comment>Onboarding offer screen: the single primary button. The number is the months the discount equals.</comment>
-  </data>
-  <data name="offer_cta_start_trial_months_free.other" xml:space="preserve">
-    <value>Rozpocznij okres próbny z {} miesiącami gratis</value>
-    <comment>Onboarding offer screen: the single primary button. The number is the months the discount equals.</comment>
+  <data name="offer_cta_start_trial_percent_off" xml:space="preserve">
+    <value>Rozpocznij okres próbny ze zniżką {}% na pierwszy rok</value>
+    <comment>Onboarding offer screen, and the plan picker while the welcome offer is active: the single primary button. The number is the percent off the first year (the welcome offer is 25% off the first year; this replaces the old "3 months free" wording).</comment>
   </data>
   <data name="offer_first_month_price" xml:space="preserve">
     <value>{} za pierwszy miesiąc</value>
@@ -6476,29 +6464,13 @@ który wysłaliśmy, aby zweryfikować twoją tożsamość.</value>
     <value>{} za pierwszy rok</value>
     <comment>Plan card with the welcome offer: the billed first-year amount (most prominent line).</comment>
   </data>
-  <data name="offer_months_free_headline.one" xml:space="preserve">
-    <value>{} miesiąc Pro za darmo</value>
-    <comment>Onboarding offer screen headline. The number is the months the discount equals.</comment>
-  </data>
-  <data name="offer_months_free_headline.few" xml:space="preserve">
-    <value>{} miesiące Pro za darmo</value>
-    <comment>Onboarding offer screen headline. The number is the months the discount equals.</comment>
-  </data>
-  <data name="offer_months_free_headline.many" xml:space="preserve">
-    <value>{} miesięcy Pro za darmo</value>
-    <comment>Onboarding offer screen headline. The number is the months the discount equals.</comment>
-  </data>
-  <data name="offer_months_free_headline.other" xml:space="preserve">
-    <value>{} miesięcy Pro za darmo</value>
-    <comment>Onboarding offer screen headline. The number is the months the discount equals.</comment>
-  </data>
   <data name="offer_percent_off_first_month" xml:space="preserve">
     <value>{}% zniżki na pierwszy miesiąc</value>
     <comment>Win-back offer line on the monthly plan card and the account plan row. The number is the percent off the first month of the monthly plan.</comment>
   </data>
   <data name="offer_percent_off_first_year" xml:space="preserve">
     <value>{}% zniżki na pierwszy rok</value>
-    <comment>Onboarding offer screen sub-line under the headline. The number is the percent off the first year.</comment>
+    <comment>Onboarding offer screen headline, under the Welcome offer eyebrow, and the welcome offer line on the Account plan row: the welcome offer itself. The number is the percent off the first year (25).</comment>
   </data>
   <data name="offer_terms_first_month" xml:space="preserve">
     <value>{0} za pierwszy miesiąc, potem {1}/mies. Anuluj w każdej chwili.</value>
