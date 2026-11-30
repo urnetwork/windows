@@ -1596,6 +1596,10 @@ richtig auf</value>
     <value>Wir bestätigen deinen Kauf. Dein Plan wird automatisch aktualisiert.</value>
     <comment>Purchase confirmation message while the app waits for the payment to be confirmed.</comment>
   </data>
+  <data name="checkout_error_card_declined" xml:space="preserve">
+    <value>Deine Karte wurde abgelehnt, als wir sie bei deiner Bank geprüft haben, daher hat die kostenlose Testphase nicht begonnen. Versuche es mit einer anderen Karte.</value>
+    <comment>Shown when the server refuses a Stripe card for the free trial because the card's bank declined a temporary authorization of it (verify-stripe-checkout answers error.code card_declined). The authorization is released at once and nothing was or will be charged; the trial did not start. "Free trial" is the plan's state, as in offer_timeline_trial_starts. Shown with a Try again action that opens a new payment form, as checkout_error_incorrect_cvc is. Apps: the Android builds outside Google Play, the macOS direct download, Windows and Linux; the site: the checkout return page.</comment>
+  </data>
   <data name="checkout_error_incorrect_cvc" xml:space="preserve">
     <value>Der Sicherheitscode (CVC) deiner Karte stimmt nicht. Prüfe die Kartendaten und versuche es erneut.</value>
     <comment>Shown when the server refuses a Stripe card for the yearly plan's free trial because the card's security code (CVC) check failed (verify-stripe-checkout answers error.code incorrect_cvc). The card was not saved and nothing was or will be charged; the trial did not start. Shown with a Try again action that opens a new payment form. Apps: the Android builds outside Google Play, the macOS direct download, Windows and Linux; the site: the checkout return page.</comment>
@@ -5065,6 +5069,14 @@ richtig auf</value>
     <value>Dein geschenktes Pro-Jahr beginnt am {}, nach Ablauf deines aktuellen Pro-Zeitraums.</value>
     <comment>Confirmation shown after a Pro gift code is redeemed by someone who already has Pro: the gift's year of Pro is queued after the current Pro period. {date} is the day it starts, formatted by the app for the reader's locale.</comment>
   </data>
+  <data name="gift_redeem_error_own_gift" xml:space="preserve">
+    <value>Dieses Geschenk kann nicht mit dem Konto eingelöst werden, mit dem es gekauft wurde. Gib es an jemand anderen weiter.</value>
+    <comment>Shown when a code from a discounted gift pack (2 or more gift years bought in one order, at the lower per-gift price) is redeemed on the account that bought it. The server refuses it and nothing was used up: the code can still be redeemed by someone else. In the redeem flow of the apps and ur.io. Share = pass the code on to someone else.</comment>
+  </data>
+  <data name="gift_redeem_error_welcome_offer" xml:space="preserve">
+    <value>Dieses vergünstigte Geschenk kann nicht mit einem Konto eingelöst werden, das das Willkommensangebot bereits erhalten hat. Gib es an jemand anderen weiter.</value>
+    <comment>Shown when a code from a discounted gift pack (2 or more gift years bought in one order, at the lower per-gift price) is redeemed on an account that already got the welcome offer (the discounted first year of Pro for new members; use the words of welcome_offer_eyebrow). The server refuses it and nothing was used up: the code can still be redeemed by someone else. In the redeem flow of the apps and ur.io. Share = pass the code on to someone else.</comment>
+  </data>
   <data name="go_back" xml:space="preserve">
     <value>Zurück</value>
     <comment>Confirmation button that leaves the seedphrase screen after the warning.</comment>
@@ -6376,6 +6388,10 @@ gesendet haben, um deine Identität zu überprüfen.</value>
     <value>Nicht jetzt</value>
     <comment>macOS button that dismisses the prompt to enable the VPN system extension for now.</comment>
   </data>
+  <data name="notification_channel_trial_reminders" xml:space="preserve">
+    <value>Erinnerungen an die Testphase</value>
+    <comment>Android: the name of the notification channel of the trial reminder notification (trial_reminder_title), as the system's notification settings for the app list it. Trial = the free trial, the plan's state (offer_timeline_trial_starts).</comment>
+  </data>
   <data name="notifications_label" xml:space="preserve">
     <value>Benachrichtigungen</value>
     <comment>Settings</comment>
@@ -6588,6 +6604,18 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
   <data name="payment_confirmation_processing" xml:space="preserve">
     <value>Wir bestätigen gerade deine Zahlung. Dein Plan wird automatisch aktualisiert — du musst nichts tun.</value>
     <comment>Body of the post-purchase overlay while the server has not yet confirmed the subscription. Replaces the optimistic 'You're premium.' claim until currentSubscription actually confirms.</comment>
+  </data>
+  <data name="payment_failed_pay_with_crypto" xml:space="preserve">
+    <value>Mit Krypto bezahlen</value>
+    <comment>Button on the payment failed notice (payment_failed_trial_notice): opens the app's crypto payment, to pay with a coin instead of the card. Crypto = cryptocurrency; name no coin.</comment>
+  </data>
+  <data name="payment_failed_retry" xml:space="preserve">
+    <value>Zahlung wiederholen</value>
+    <comment>Button on the payment failed notice (payment_failed_trial_notice): opens the payment page of the failing invoice, where the same card or another one pays it.</comment>
+  </data>
+  <data name="payment_failed_trial_notice" xml:space="preserve">
+    <value>Deine kostenlose Testphase ist abgelaufen, aber die erste Zahlung ist fehlgeschlagen. Wiederhole die Zahlung, um Pro zu behalten.</value>
+    <comment>In-app notice while the first payment after a free trial has failed (a declined card, for example) and the store is retrying it. Its actions are payment_failed_retry and payment_failed_pay_with_crypto. A failed renewal of a paid plan shows payment_past_due_notice instead. "Free trial" is the plan's state, as in offer_timeline_trial_starts. Keep Pro (the plan's name) unchanged. Didn't go through = failed.</comment>
   </data>
   <data name="payment_not_completed" xml:space="preserve">
     <value>Deine Zahlung konnte nicht abgeschlossen werden.</value>
@@ -8117,6 +8145,14 @@ der Welt</value>
     <value>Schnellverbindung, Datenguthaben, Anbieter auf dem Globus und deine wichtigsten Verträge.</value>
     <comment>Description under the add-widgets settings row.</comment>
   </data>
+  <data name="settings_trial_reminder" xml:space="preserve">
+    <value>Erinnerung an die Testphase</value>
+    <comment>A switch in Settings, on by default: while it is on, the app sends a local notification 2 days before a free trial ends (trial_reminder_title). Trial = the free trial, the plan's state (offer_timeline_trial_starts). The line under it is settings_trial_reminder_description.</comment>
+  </data>
+  <data name="settings_trial_reminder_description" xml:space="preserve">
+    <value>Mich 2 Tage vor Ende meiner kostenlosen Testphase benachrichtigen</value>
+    <comment>The line under the Trial reminder switch in Settings (settings_trial_reminder, on by default): what the switch does. "Free trial" is the plan's state, as in offer_timeline_trial_starts.</comment>
+  </data>
   <data name="share" xml:space="preserve">
     <value>Teile</value>
     <comment>Call to action</comment>
@@ -9166,6 +9202,10 @@ der Welt</value>
   <data name="site_generic_error" xml:space="preserve">
     <value>Etwas ist schiefgelaufen. Bitte erneut versuchen.</value>
     <comment>Account panel: generic retry error</comment>
+  </data>
+  <data name="site_gift_discount_redeem_rule" xml:space="preserve">
+    <value>Vergünstigte Pakete ab 2 Geschenkjahren können weder mit deinem eigenen Konto noch mit einem Konto eingelöst werden, das das Willkommensangebot erhalten hat.</value>
+    <comment>ur.io gift page (/gift): one line on the gift purchase page, the rule for discounted packs. A pack of 2 or more gift years bought in one order costs less per gift; its codes can't be redeemed by the buyer's own account or by an account that got the welcome offer (the discounted first year of Pro for new members; use the words of welcome_offer_eyebrow). The refusals are gift_redeem_error_own_gift and gift_redeem_error_welcome_offer. Keep the number 2.</comment>
   </data>
   <data name="site_install_app" xml:space="preserve">
     <value>App installieren</value>
@@ -10721,6 +10761,38 @@ wie es sein sollte.</value>
   <data name="transports" xml:space="preserve">
     <value>Transporte</value>
     <comment>Title of the transport distribution bar under the client statistics chart and of the transport settings editor.</comment>
+  </data>
+  <data name="trial_reminder_body" xml:space="preserve">
+    <value>Dann verlängert sich UR Pro. Bis dahin kannst du jederzeit kündigen.</value>
+    <comment>Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the price charged after the trial is not known. Then = when the trial ends (the title has the date). Keep UR Pro (the plan's name) unchanged.</comment>
+  </data>
+  <data name="trial_reminder_body_monthly" xml:space="preserve">
+    <value>Danach verlängert sich UR Pro für {} pro Monat. Bis dahin kannst du jederzeit kündigen.</value>
+    <comment>Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the plan after the trial is monthly. Then = when the trial ends. {price} is the monthly price charged then, with its currency. Keep UR Pro (the plan's name) unchanged.</comment>
+  </data>
+  <data name="trial_reminder_body_yearly" xml:space="preserve">
+    <value>Danach verlängert sich UR Pro für {} pro Jahr. Bis dahin kannst du jederzeit kündigen.</value>
+    <comment>Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the plan after the trial is yearly. Then = when the trial ends. {price} is the yearly price charged then, with its currency (for example $39.99). Keep UR Pro (the plan's name) unchanged.</comment>
+  </data>
+  <data name="trial_reminder_title" xml:space="preserve">
+    <value>Deine kostenlose Testphase endet am {}</value>
+    <comment>Title of the local notification the app sends 2 days before a free trial ends (on by default; the Settings switch settings_trial_reminder turns it off, and on Android it is posted to the notification_channel_trial_reminders channel). "Free trial" is the plan's state, as in offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. The body is trial_reminder_body_yearly, trial_reminder_body_monthly or trial_reminder_body.</comment>
+  </data>
+  <data name="trial_status_no_renew" xml:space="preserve">
+    <value>Die kostenlose Testphase endet am {}. Dein Plan verlängert sich nicht, daher wird dir nichts berechnet.</value>
+    <comment>Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the customer has turned off renewal: the plan ends with the trial and nothing is charged. "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. It = the plan.</comment>
+  </data>
+  <data name="trial_status_renews" xml:space="preserve">
+    <value>Die kostenlose Testphase endet am {}. Dann verlängert sich dein Plan.</value>
+    <comment>Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the price charged after the trial is not known (otherwise trial_status_then_yearly or trial_status_then_monthly). "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. Then = on that day.</comment>
+  </data>
+  <data name="trial_status_then_monthly" xml:space="preserve">
+    <value>Die kostenlose Testphase endet am {0}. Danach {1} pro Monat.</value>
+    <comment>Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the plan it turns into is monthly (trial_status_then_yearly is the yearly plan's). "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. {price} is the monthly price charged then, with its currency.</comment>
+  </data>
+  <data name="trial_status_then_yearly" xml:space="preserve">
+    <value>Die kostenlose Testphase endet am {0}. Danach {1} pro Jahr.</value>
+    <comment>Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the plan it turns into is yearly (trial_status_then_monthly is the monthly plan's). "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. {price} is the yearly price charged then, with its currency (for example $39.99).</comment>
   </data>
   <data name="trusted_by_over_100_000_private_networks" xml:space="preserve">
     <value>Vertraut von über 100.000 privaten Netzwerken</value>
