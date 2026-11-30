@@ -4376,6 +4376,42 @@
     <value>14 μέρες δωρεάν, μετά {0} για τον πρώτο σου χρόνο, μετά {1}/χρόνο. Ακύρωση οποιαδήποτε στιγμή.</value>
     <comment>Onboarding emails E3a, E4b, E5b: the terms line under the button. ur.io: the terms line under the yearly plan's button while the welcome offer is active (site_plan_offer_trial_terms). {offer_price} and {regular_price} are localized amounts.</comment>
   </data>
+  <data name="email_re_highlight_connection_fixes" xml:space="preserve">
+    <value>Πιο σταθερές συνδέσεις. Η νέα έκδοση της εφαρμογής διορθώνει πολλές από τις αποσυνδέσεις και τις επανασυνδέσεις για τις οποίες μας έγραψε ο κόσμος.</value>
+    <comment>Re-engagement 'what changed' item. Sent only once a store release with the connection fixes has reached the reader's platform. Also a 'what changed' item on the apps' welcome-back sheet, under the same rule.</comment>
+  </data>
+  <data name="email_re_highlight_connection_region" xml:space="preserve">
+    <value>Περιοχή σύνδεσης: μια ρύθμιση για όσους βρίσκονται στην ηπειρωτική Κίνα. Διάλεξε την Κίνα και η εφαρμογή βρίσκει τους διακομιστές μας μέσω τοπικών επιλυτών όταν οι συνηθισμένοι είναι αποκλεισμένοι.</value>
+    <comment>Re-engagement 'what changed' item for readers in mainland China. 'Connection region' is the setting's name in the app (keep it identical to the app's label). Sent only once the build the reader can install has the setting. Also a 'what changed' item on the apps' welcome-back sheet, under the same rule.</comment>
+  </data>
+  <data name="email_re_highlight_post_quantum" xml:space="preserve">
+    <value>Η Μετακβαντική κρυπτογράφηση είναι πλέον στην εφαρμογή. Ενεργοποίησέ την στις επιλογές σύνδεσης, στην οθόνη Σύνδεση, για να σφραγίσεις τη συνεδρία σου ανάμεσα στη συσκευή σου και τον πάροχο.</value>
+    <comment>Re-engagement 'what changed' item. 'Post Quantum Encryption' is the switch's name in the app (keep it identical to the app's label). Sent only once the post-quantum connection fix is live. Also a 'what changed' item on the apps' welcome-back sheet, under the same rule.</comment>
+  </data>
+  <data name="email_re_r1_subject" xml:space="preserve">
+    <value>Τι άλλαξε από την τελευταία σου σύνδεση</value>
+    <comment>Re-engagement email R1 subject (users who connected before and then stopped for 30+ days). 25-40 characters, no emoji. It must hold for every item R1 can carry, the outage notice alone included, so it says what changed, not what's new (2026-11-13 review). Also the heading over the 'what changed' items on the apps' welcome-back sheet.</comment>
+  </data>
+  <data name="email_re_reason_not_needed" xml:space="preserve">
+    <value>Δεν χρειάζομαι VPN αυτή τη στιγμή</value>
+    <comment>Re-engagement R2 one-tap reason button. Also one of the five one-tap answers on the apps' welcome-back sheet.</comment>
+  </data>
+  <data name="email_re_reason_other" xml:space="preserve">
+    <value>Κάτι άλλο</value>
+    <comment>Re-engagement R2 one-tap reason button. Also one of the five one-tap answers on the apps' welcome-back sheet; the apple app reads the same text through email_e4_reason_other.</comment>
+  </data>
+  <data name="email_re_reason_slow" xml:space="preserve">
+    <value>Ήταν πολύ αργό</value>
+    <comment>Re-engagement R2 one-tap reason button. Also one of the five one-tap answers on the apps' welcome-back sheet.</comment>
+  </data>
+  <data name="email_re_reason_stopped" xml:space="preserve">
+    <value>Σταμάτησε να δουλεύει</value>
+    <comment>Re-engagement R2 one-tap reason button. Also one of the five one-tap answers on the apps' welcome-back sheet.</comment>
+  </data>
+  <data name="email_re_reason_switched" xml:space="preserve">
+    <value>Πέρασα σε άλλο VPN</value>
+    <comment>Re-engagement R2 one-tap reason button. Also one of the five one-tap answers on the apps' welcome-back sheet.</comment>
+  </data>
   <data name="email_support_at" xml:space="preserve">
     <value>Στείλτε email στην υποστήριξη στο</value>
     <comment>Settings: label before the support email address link.</comment>
@@ -6314,7 +6350,7 @@
   </data>
   <data name="not_now" xml:space="preserve">
     <value>Όχι τώρα</value>
-    <comment>macOS button that dismisses the prompt to enable the VPN system extension for now.</comment>
+    <comment>macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer.</comment>
   </data>
   <data name="notification_channel_trial_reminders" xml:space="preserve">
     <value>Υπενθυμίσεις δωρεάν δοκιμής</value>
@@ -7304,6 +7340,78 @@
   <data name="redeemed" xml:space="preserve">
     <value>Εξαργυρώθηκε</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
+  </data>
+  <data name="reengage_auto_connect_android" xml:space="preserve">
+    <value>Το Android μπορεί να κρατά το URnetwork συνδεδεμένο, ακόμα και μετά από επανεκκίνηση. Ενεργοποίησε το «Μόνιμα ενεργό VPN» για το URnetwork στις ρυθμίσεις VPN.</value>
+    <comment>The Android auto-connect offer. 'Always-on VPN' is the Android system setting's name: use the name Android shows in the language.</comment>
+  </data>
+  <data name="reengage_auto_connect_android_action" xml:space="preserve">
+    <value>Άνοιγμα ρυθμίσεων VPN</value>
+    <comment>The Android auto-connect offer's button: opens the system's VPN settings, where the user turns on Always-on VPN.</comment>
+  </data>
+  <data name="reengage_auto_connect_apple" xml:space="preserve">
+    <value>Ενεργοποίησε τη «Σύνδεση κατ' απαίτηση» και το URnetwork θα επανασυνδέεται μόνο του μετά από επανεκκίνηση ή αλλαγή δικτύου, μέχρι να αποσυνδεθείς.</value>
+    <comment>The Apple auto-connect offer. 'Connect On Demand' is the name iOS and macOS give the VPN setting: use the name Apple shows in the language.</comment>
+  </data>
+  <data name="reengage_auto_connect_linux" xml:space="preserve">
+    <value>Εκκίνησε το URnetwork όταν συνδέεσαι και άφησέ το να συνδέεται αυτόματα κατά την εκκίνηση.</value>
+    <comment>The Linux auto-connect offer, once after a successful connection: its Turn on switches on both 'Launch URnetwork on system startup' and 'Connect automatically when the app starts' (keep the meaning of both settings).</comment>
+  </data>
+  <data name="reengage_auto_connect_title" xml:space="preserve">
+    <value>Αυτόματη σύνδεση;</value>
+    <comment>Title of the one-time offer, after a successful connection, to turn on the platform's automatic connection (never turned on without the user's tap).</comment>
+  </data>
+  <data name="reengage_auto_connect_turn_on" xml:space="preserve">
+    <value>Ενεργοποίηση</value>
+    <comment>The auto-connect offer's button on Apple and Linux: turns the setting on (on Linux, both launch at startup and connect when the app starts).</comment>
+  </data>
+  <data name="reengage_reminder_connection_fixes" xml:space="preserve">
+    <value>Από την τελευταία σου σύνδεση, οι συνδέσεις στο {} έγιναν πιο αξιόπιστες.</value>
+    <comment>Local reminder notification, after 14 or 30 days without a connection on this device, when the connection fixes reached the device's platform after its last connection. The placeholder is the platform's product name (Android, iOS, macOS, Windows or Linux); keep it as it is.</comment>
+  </data>
+  <data name="reengage_reminder_connection_region" xml:space="preserve">
+    <value>Η νέα ρύθμιση Περιοχή σύνδεσης σε βοηθά να συνδέεσαι από την ηπειρωτική Κίνα.</value>
+    <comment>Local reminder notification, after 14 or 30 days without a connection, for a device whose region is mainland China, once the Connection region setting reached its platform. 'Connection region' is the setting's name in the app (keep it identical to the app's label).</comment>
+  </data>
+  <data name="reengage_reminder_neutral" xml:space="preserve">
+    <value>Το URnetwork είναι έτοιμο όποτε το χρειαστείς. Ένα πάτημα σε συνδέει.</value>
+    <comment>Local reminder notification, after 14 or 30 days without a connection, when no change applies to the device. Plain and friendly: no guilt, no streaks.</comment>
+  </data>
+  <data name="reengage_reminder_post_quantum" xml:space="preserve">
+    <value>Η Μετακβαντική κρυπτογράφηση είναι έτοιμη για χρήση. Ενεργοποίησέ την στις επιλογές σύνδεσης, στην οθόνη Σύνδεση.</value>
+    <comment>Local reminder notification, after 14 or 30 days without a connection, once the post-quantum connection fix reached the device's platform. 'Post Quantum Encryption' is the switch's name in the app and 'Connect' the screen's (keep both identical to the app's labels).</comment>
+  </data>
+  <data name="reengage_reminders_channel_name" xml:space="preserve">
+    <value>Υπενθυμίσεις</value>
+    <comment>Android notification channel for the connection reminders, which the user can mute on its own in the system settings.</comment>
+  </data>
+  <data name="reengage_reminders_setting_description" xml:space="preserve">
+    <value>Μια ειδοποίηση μετά από 14 και 30 ημέρες χωρίς σύνδεση και μετά τίποτα, μέχρι να συνδεθείς ξανά.</value>
+    <comment>Under the Connection reminders switch in Settings: what the reminders are. The numbers are days.</comment>
+  </data>
+  <data name="reengage_reminders_setting_title" xml:space="preserve">
+    <value>Υπενθυμίσεις σύνδεσης</value>
+    <comment>Settings switch (on by default) for the local reminders after 14 and 30 days without a connection.</comment>
+  </data>
+  <data name="reengage_welcome_back_ready" xml:space="preserve">
+    <value>Η σύνδεσή σου είναι έτοιμη. Ένα πάτημα σε συνδέει.</value>
+    <comment>Welcome-back sheet: the line above the Connect button when no change since the last connection applies to this device.</comment>
+  </data>
+  <data name="reengage_welcome_back_reasons_hint" xml:space="preserve">
+    <value>Προαιρετικό. Αρκεί ένα πάτημα.</value>
+    <comment>Welcome-back sheet: under the heading over the five answers; answering is optional.</comment>
+  </data>
+  <data name="reengage_welcome_back_reasons_title" xml:space="preserve">
+    <value>Γιατί σταμάτησες;</value>
+    <comment>Welcome-back sheet: the heading over the five one-tap answers (the same five the re-engagement email asks). Gender-neutral where the language allows.</comment>
+  </data>
+  <data name="reengage_welcome_back_thanks" xml:space="preserve">
+    <value>Ευχαριστούμε που μας το είπες.</value>
+    <comment>Welcome-back sheet: replaces the five answers once one was tapped.</comment>
+  </data>
+  <data name="reengage_welcome_back_title" xml:space="preserve">
+    <value>Καλώς ήρθες ξανά</value>
+    <comment>Title of the sheet the app shows on its first start after 30 or more days without a connection on this device. Gender-neutral where the language allows.</comment>
   </data>
   <data name="refer_a_friend" xml:space="preserve">
     <value>Συστήστε έναν φίλο</value>
@@ -9122,6 +9230,22 @@
   <data name="step_two" xml:space="preserve">
     <value>Βήμα 2</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="store_paywall_pay_crypto" xml:space="preserve">
+    <value>Πλήρωσε με κρυπτονομίσματα στο ur.io</value>
+    <comment>Google Play build, for an account Google Play bills in Russia: the primary button. It opens ur.io's Get Pro page with coins only (Bitcoin, Ethereum, Solana, USDC on Solana, Monero, Zcash, Bittensor), signed in. No card: Russian cards don't work.</comment>
+  </data>
+  <data name="store_paywall_redeem_gift_code" xml:space="preserve">
+    <value>Εξαργύρωση κωδικού δώρου</value>
+    <comment>Google Play build, for an account Google Play bills in Russia: the second button, under Pay with crypto on ur.io. It opens the existing code redeem sheet, where a gift code adds a year of Pro.</comment>
+  </data>
+  <data name="store_paywall_russia" xml:space="preserve">
+    <value>Το Google Play δεν μπορεί να δεχτεί πληρωμές στη Ρωσία.</value>
+    <comment>Google Play build, in place of the plans (the onboarding plan step and Get Pro) for an account Google Play bills in Russia, above the two buttons: pay with crypto on ur.io, and redeem a gift code. Google waived the Play billing requirement for payments from users in Russia.</comment>
+  </data>
+  <data name="store_paywall_unavailable" xml:space="preserve">
+    <value>Το Pro δεν είναι διαθέσιμο μέσω του Google Play στη χώρα σου.</value>
+    <comment>Google Play build, in place of the plans (the onboarding plan step and Get Pro) where Google Play cannot sell Pro to this account: Play says billing is unavailable, lists no subscription, or bills the account in a country it cannot sell in (Iran, Belarus and others). An info line only: no payment link and no download link.</comment>
   </data>
   <data name="streak" xml:space="preserve">
     <value>Σερί</value>

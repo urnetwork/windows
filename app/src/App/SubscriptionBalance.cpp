@@ -451,6 +451,10 @@ void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& res
       }
     }
   }
+  // The in-app re-engagement reads every plan response too (ReengageInApp.h):
+  // the reminder test's arm and the dated "what changed" items. The sdk writes
+  // only what changed, so a poll costs a file read.
+  if (const std::shared_ptr<ReengageInApp> reengage = sdk_.Reengage()) reengage->SetPlan(result);
 
   // The server is the source of truth for Pro, and current_subscription is
   // set exactly when the network is Pro. The jwt's Pro claim is baked in when

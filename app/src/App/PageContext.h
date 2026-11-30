@@ -45,6 +45,11 @@ void SetSlowInternetNotify(bool on);
 // trial's reminder, kept by AppController (TrialReminderOn).
 bool TrialReminderOn();
 void SetTrialReminderOn(bool on);
+// Settings > General's "Connection reminders": the in-app re-engagement's
+// switch, the sdk's, on unless the user turned it off; a change reschedules
+// the reminders (AppController::SetConnectionRemindersEnabled).
+bool ConnectionRemindersEnabled();
+void SetConnectionRemindersEnabled(bool on);
 // The one-tap Bittensor key's one reminder, as the tray's notification, whose
 // click opens Earnings with the Key screen (AppController). True once it went
 // out.

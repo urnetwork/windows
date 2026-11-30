@@ -414,6 +414,15 @@ void SettingsPage::BuildGeneralSection(Panel const& host) {
   trialReminder_.Toggled([this](auto const&, auto const&) {
     urnw::pages::SetTrialReminderOn(trialReminder_.IsOn());
   });
+  // Connection reminders (owner's go, 2026-11-30): the tray's notification
+  // after 14 and 30 days without a connection (ReengageReminders.h). The
+  // switch is the sdk's, kept with the network space and on until the user
+  // turns it off, so it is read again whenever the page loads: a sign-out
+  // clears it back to on.
+  connectionReminders_ = ToggleRow(card, Loc("reengage_reminders_setting_title"),
+                                   Loc("reengage_reminders_setting_description"));
+  ApplyConnectionReminders();
+  connectionReminders_.Toggled([this](auto const&, auto const&) { OnConnectionRemindersToggled(); });
 
   // Launch URnetwork on system startup, as on macOS (owner decision,
   // 2026-10-05): this installation's own registration with Windows, so it
@@ -1144,6 +1153,7 @@ void SettingsPage::ApplyLocalDeviceState() {
   killSwitch_.IsOn(Sdk().StoredKillSwitch());
   applyingKillSwitch_ = false;
   ApplyLaunchAtStartup();
+  ApplyConnectionReminders();
 }
 
 void SettingsPage::ApplyLaunchAtStartup() {
@@ -1151,6 +1161,18 @@ void SettingsPage::ApplyLaunchAtStartup() {
   applyingLaunchAtStartup_ = true;
   launchAtStartup_.IsOn(urnw::LaunchAtStartupEnabled());
   applyingLaunchAtStartup_ = false;
+}
+
+void SettingsPage::ApplyConnectionReminders() {
+  if (!connectionReminders_) return;  // the section is not built yet
+  applyingConnectionReminders_ = true;
+  connectionReminders_.IsOn(urnw::pages::ConnectionRemindersEnabled());
+  applyingConnectionReminders_ = false;
+}
+
+void SettingsPage::OnConnectionRemindersToggled() {
+  if (applyingConnectionReminders_) return;  // the read wrote it; do not echo it back
+  urnw::pages::SetConnectionRemindersEnabled(connectionReminders_.IsOn());
 }
 
 void SettingsPage::LoadNetworkUser() {

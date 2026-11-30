@@ -324,6 +324,15 @@
     <ClCompile Include="SubscriptionBalance.cpp" />
     <ClCompile Include="SubscriptionStateText.cpp" />
     <ClCompile Include="ClientEvents.cpp" />
+    <!-- The in-app re-engagement (owner's go, 2026-11-30): the sdk's
+         ReengageInApp beside the event queue, the connection reminder kept on
+         the UI thread's timers and posted by the tray, and the welcome-back
+         sheet. Their words and the reminder timer's plan are
+         ReengagePresentation.h, which tools/reengage-tests.cpp runs on any
+         host. -->
+    <ClCompile Include="ReengageInApp.cpp" />
+    <ClCompile Include="ReengageReminders.cpp" />
+    <ClCompile Include="WelcomeBackSheet.cpp" />
     <ClCompile Include="OfferCard.cpp" />
     <ClCompile Include="TransferChart.cpp" />
     <ClCompile Include="TransportBar.cpp" />
@@ -542,6 +551,11 @@
     <!-- header-only and WinRT-free: tools/plan-view-tests.cpp runs it -->
     <ClInclude Include="PlanView.h" />
     <ClInclude Include="ClientEvents.h" />
+    <ClInclude Include="ReengageInApp.h" />
+    <!-- header-only, WinRT-free: tools/reengage-tests.cpp runs it -->
+    <ClInclude Include="ReengagePresentation.h" />
+    <ClInclude Include="ReengageReminders.h" />
+    <ClInclude Include="WelcomeBackSheet.h" />
     <!-- header-only, WinRT-free: tools/client-limit-notice-tests.cpp runs it -->
     <ClInclude Include="ClientLimitNotice.h" />
     <!-- header-only, WinRT-free: tools/sessions-tests.cpp runs it -->
