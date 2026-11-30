@@ -9354,6 +9354,22 @@ takiego, jakim powinien być.</value>
     <value>Krok 2</value>
     <comment>Call to action</comment>
   </data>
+  <data name="store_paywall_pay_crypto" xml:space="preserve">
+    <value>Zapłać kryptowalutą na ur.io</value>
+    <comment>Google Play build, for an account Google Play bills in Russia: the primary button. It opens ur.io's Get Pro page with coins only (Bitcoin, Ethereum, Solana, USDC on Solana, Monero, Zcash, Bittensor), signed in. No card: Russian cards don't work.</comment>
+  </data>
+  <data name="store_paywall_redeem_gift_code" xml:space="preserve">
+    <value>Zrealizuj kod podarunkowy</value>
+    <comment>Google Play build, for an account Google Play bills in Russia: the second button, under Pay with crypto on ur.io. It opens the existing code redeem sheet, where a gift code adds a year of Pro.</comment>
+  </data>
+  <data name="store_paywall_russia" xml:space="preserve">
+    <value>Google Play nie może przyjmować płatności w Rosji.</value>
+    <comment>Google Play build, in place of the plans (the onboarding plan step and Get Pro) for an account Google Play bills in Russia, above the two buttons: pay with crypto on ur.io, and redeem a gift code. Google waived the Play billing requirement for payments from users in Russia.</comment>
+  </data>
+  <data name="store_paywall_unavailable" xml:space="preserve">
+    <value>Pro nie jest dostępne przez Google Play w Twoim kraju.</value>
+    <comment>Google Play build, in place of the plans (the onboarding plan step and Get Pro) where Google Play cannot sell Pro to this account: Play says billing is unavailable, lists no subscription, or bills the account in a country it cannot sell in (Iran, Belarus and others). An info line only: no payment link and no download link.</comment>
+  </data>
   <data name="streak" xml:space="preserve">
     <value>Seria</value>
     <comment>Points leaderboard: stat tile label and sort chip. Consecutive weeks (blocks) with points; a week whose points couldn't be awarded, or are still being awarded, doesn't break it.</comment>

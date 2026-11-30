@@ -9759,6 +9759,18 @@ der Welt</value>
     <value>Ausgang verloren. Wähle „Ausgang wechseln“, um einen neuen zu bekommen.</value>
     <comment>Proxies list: a manual-mode unique exit proxy lost its exit and waits for the customer to rotate it (state_reason manual)</comment>
   </data>
+  <data name="site_unique_exit_reason_strict_exit_class" xml:space="preserve">
+    <value>Der Ausgang ist kein Privatanschluss mehr. Der Datenverkehr ist angehalten. Wähle „Ausgang wechseln“, um einen neuen zu bekommen.</value>
+    <comment>Proxies list: a strict-mode unique exit proxy with the residential lock holds its traffic because its exit no longer counts as residential (state_reason exit_class); the customer rotates it to a new residential exit</comment>
+  </data>
+  <data name="site_unique_exit_reason_strict_ip_changed" xml:space="preserve">
+    <value>Ausgangs-IP geändert. Der Datenverkehr ist angehalten, bis die ursprüngliche IP zurück ist. Wähle „Ausgang wechseln“, um einen neuen zu bekommen.</value>
+    <comment>Proxies list: a strict-mode unique exit proxy holds its traffic because its exit answered from another IP address than the one it was pinned to (state_reason ip_changed); traffic resumes if the original address comes back, or the customer rotates it</comment>
+  </data>
+  <data name="site_unique_exit_reason_strict_offline" xml:space="preserve">
+    <value>Ausgang offline. Der Datenverkehr ist angehalten, bis er zurück ist. Wähle „Ausgang wechseln“, um einen neuen zu bekommen.</value>
+    <comment>Proxies list: a strict-mode unique exit proxy holds its traffic because its exit is offline or unreachable (state_reason offline or unreachable, replace_mode strict); traffic resumes when the pinned address answers again, or the customer rotates it</comment>
+  </data>
   <data name="site_unique_exit_replacing" xml:space="preserve">
     <value>Ausgang wird ersetzt…</value>
     <comment>Proxies list: the proxy's exit failed and a new unique exit is being assigned</comment>
@@ -10302,6 +10314,22 @@ wie es sein sollte.</value>
   <data name="step_two" xml:space="preserve">
     <value>Schritt 2</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="store_paywall_pay_crypto" xml:space="preserve">
+    <value>Mit Krypto auf ur.io bezahlen</value>
+    <comment>Google Play build, for an account Google Play bills in Russia: the primary button. It opens ur.io's Get Pro page with coins only (Bitcoin, Ethereum, Solana, USDC on Solana, Monero, Zcash, Bittensor), signed in. No card: Russian cards don't work.</comment>
+  </data>
+  <data name="store_paywall_redeem_gift_code" xml:space="preserve">
+    <value>Geschenkcode einlösen</value>
+    <comment>Google Play build, for an account Google Play bills in Russia: the second button, under Pay with crypto on ur.io. It opens the existing code redeem sheet, where a gift code adds a year of Pro.</comment>
+  </data>
+  <data name="store_paywall_russia" xml:space="preserve">
+    <value>Google Play kann in Russland keine Zahlungen annehmen.</value>
+    <comment>Google Play build, in place of the plans (the onboarding plan step and Get Pro) for an account Google Play bills in Russia, above the two buttons: pay with crypto on ur.io, and redeem a gift code. Google waived the Play billing requirement for payments from users in Russia.</comment>
+  </data>
+  <data name="store_paywall_unavailable" xml:space="preserve">
+    <value>Pro ist in deinem Land über Google Play nicht erhältlich.</value>
+    <comment>Google Play build, in place of the plans (the onboarding plan step and Get Pro) where Google Play cannot sell Pro to this account: Play says billing is unavailable, lists no subscription, or bills the account in a country it cannot sell in (Iran, Belarus and others). An info line only: no payment link and no download link.</comment>
   </data>
   <data name="streak" xml:space="preserve">
     <value>Serie</value>
