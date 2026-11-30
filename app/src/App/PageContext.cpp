@@ -14,6 +14,8 @@ CryptoInvoiceStore& CryptoInvoice() { return urnw::App().cryptoInvoice(); }
 UpdateChecker& Updates() { return urnw::App().updates(); }
 bool SlowInternetNotify() { return urnw::App().SlowInternetNotify(); }
 void SetSlowInternetNotify(bool on) { urnw::App().SetSlowInternetNotify(on); }
+bool ConnectionRemindersEnabled() { return urnw::App().ConnectionRemindersEnabled(); }
+void SetConnectionRemindersEnabled(bool on) { urnw::App().SetConnectionRemindersEnabled(on); }
 bool PostBittensorKeyReminder() { return urnw::App().PostBittensorKeyReminder(); }
 
 // The miss test IS the equality: Localized() returns the key id itself when the

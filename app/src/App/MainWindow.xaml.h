@@ -41,6 +41,7 @@
 #include "UrComponents.h"
 #include "UsageBar.h"
 #include "WalletPage.h"
+#include "WelcomeBackSheet.h"
 
 namespace winrt::URnetwork::implementation {
 
@@ -513,6 +514,13 @@ struct MainWindow : MainWindowT<MainWindow> {
   // Sign out and Delete account, and the key reminder's notification. Dropped
   // while signed out. Public: AppController invokes it.
   void OpenEarningsKeyScreen();
+  // ---- the in-app re-engagement's welcome back (WelcomeBackSheet.h) ----
+  // The welcome back at this start: the sdk is asked (GetWelcomeBack) and its
+  // sheet shown when it has one. False when it could not ask yet (signed out,
+  // or the window not laid out), so the controller asks at its next chance;
+  // true once this run's chance is spent, including when another sheet was up.
+  // UI thread; AppController invokes it once per run.
+  bool OfferWelcomeBack();
 
  private:
   // ---- referral crowning overlay ----
@@ -637,6 +645,11 @@ struct MainWindow : MainWindowT<MainWindow> {
   urnw::GuestUpgradeContinuation guestUpgrade_;
   winrt::fire_and_forget ShowRedeemSheet();
   winrt::fire_and_forget ShowDataInfoSheet();
+  // ---- the in-app re-engagement's welcome back (WelcomeBackSheet.h) ----
+  // The sheet, in the single-sheet gate; once it has closed, its Connect is
+  // the app's one-tap connect and its Something else the feedback page.
+  winrt::fire_and_forget ShowWelcomeBackSheet(urnet::ReengageWelcomeBack welcomeBack);
+  std::shared_ptr<urnw::WelcomeBackSheet> welcomeBackSheet_;
 
   // ---- the in-app service manager (beta spec §3) ----
   // The window owns the ONE snapshot every service-setup surface reads —

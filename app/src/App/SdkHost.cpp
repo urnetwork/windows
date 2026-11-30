@@ -613,6 +613,28 @@ void SdkHost::BindApiLocked() {
   }));
 }
 
+void SdkHost::OpenReengageLocked() {
+  // caller holds mutex_
+  std::shared_ptr<ReengageInApp> reengage;
+  if (networkSpace_ && events_) {
+    reengage = std::make_shared<ReengageInApp>(networkSpace_->handle(), events_->Handle());
+    if (reengage->Valid()) {
+      // the user's region setting, for the items meant for one country
+      reengage->SetDeviceRegion(ReengageDeviceRegion());
+    } else {
+      LogWarn("sdkhost: the sdk made no in-app re-engagement for this network space");
+      reengage.reset();
+    }
+  }
+  std::scoped_lock reengageLock(reengageMutex_);
+  reengage_ = std::move(reengage);
+}
+
+std::shared_ptr<ReengageInApp> SdkHost::Reengage() const {
+  std::scoped_lock reengageLock(reengageMutex_);
+  return reengage_;
+}
+
 bool SdkHost::Initialize() {
   std::scoped_lock lock(mutex_);
   // Advanced Mode, BEFORE anything else here. It is a preference on disk, and
@@ -662,6 +684,9 @@ bool SdkHost::Initialize() {
     // batches and sends the product events (ClientEvents.h)
     events_ = std::make_unique<ClientEventQueue>(networkSpace_->handle(), appVersion_,
                                                  ClientEventLocale());
+    // ...and beside it the space's in-app re-engagement, whose events it sends
+    // (ReengageInApp.h)
+    OpenReengageLocked();
     // sign-up network-name availability (bound once; api-scoped)
     networkNameVc_ = urnet::newNetworkNameValidationViewController(*api_);
     networkNameVc_->start();
@@ -1694,6 +1719,9 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
       localState_ = asyncLocalState_->getLocalState();
       events_ = std::make_unique<ClientEventQueue>(networkSpace_->handle(), appVersion_,
                                                    ClientEventLocale());
+      // the new space's re-engagement state, in its own local state dir: the
+      // controller reschedules from it at the auth push below
+      OpenReengageLocked();
       networkNameVc_ = urnet::newNetworkNameValidationViewController(*api_);
       networkNameVc_->start();
       loggedIn = !localState_->getByClientJwt().empty();

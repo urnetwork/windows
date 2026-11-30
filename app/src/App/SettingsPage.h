@@ -184,6 +184,10 @@ class SettingsPage {
   // "Launch URnetwork on system startup", read from Windows (LaunchAtStartup.h)
   void ApplyLaunchAtStartup();
   void OnLaunchAtStartupToggled();
+  // "Connection reminders", read from the sdk's switch for the network space
+  // in use (ReengageInApp.h), and written back with the reminders rescheduled
+  void ApplyConnectionReminders();
+  void OnConnectionRemindersToggled();
 
   // ---- actions ----
   void OnKillSwitchToggled();
@@ -286,6 +290,9 @@ class SettingsPage {
   // "Notify me when my internet is slow" (SlowInternet.h). One writer (this
   // toggle) and one reader (the tray), so no echo guard either.
   winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch slowInternetNotify_{nullptr};
+  // "Connection reminders" (ReengageInApp.h). Written by each read of the
+  // sdk's switch, so it has an echo guard (applyingConnectionReminders_).
+  winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch connectionReminders_{nullptr};
   // The "Update" value row in the Device pane's version section (beta spec §5):
   // the running build plus the last check's outcome. ApplyUpdateCheck is the
   // one writer — the checker is the one source of that state.
@@ -345,6 +352,8 @@ class SettingsPage {
   uint64_t killSwitchWrites_ = 0;
   // and for the launch-on-startup toggle, written whenever Windows is read
   bool applyingLaunchAtStartup_ = false;
+  // and for the connection reminders toggle, written whenever the sdk is read
+  bool applyingConnectionReminders_ = false;
 
   std::shared_ptr<urnw::DeviceNameSheet> deviceNameSheet_;
   std::shared_ptr<urnw::AuthCodeSheet> authCodeSheet_;
