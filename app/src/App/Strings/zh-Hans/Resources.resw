@@ -9623,6 +9623,10 @@
     <value>已创建 {0} / {1} 个。</value>
     <comment>Create proxy: a batch stopped early; how many of the requested proxies were created</comment>
   </data>
+  <data name="site_unique_exit_pending" xml:space="preserve">
+    <value>出口尚未确认。首次检查完成后开始传输流量。</value>
+    <comment>Proxies list: a strict-mode unique exit proxy's new exit, after a create or a rotate, is not confirmed yet (exit.state pending); the proxy carries no traffic until its first check through its own tunnel, which runs on its first use</comment>
+  </data>
   <data name="site_unique_exit_pro_note" xml:space="preserve">
     <value>独立出口 IP 是 UR Pro 的一部分。</value>
     <comment>Create proxy: why choosing a unique exit IP opens the Pro upgrade</comment>

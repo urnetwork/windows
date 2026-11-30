@@ -10313,6 +10313,10 @@ world's content</value>
     <value>Created {0} of {1}.</value>
     <comment>Create proxy: a batch stopped early; how many of the requested proxies were created</comment>
   </data>
+  <data name="site_unique_exit_pending" xml:space="preserve">
+    <value>Exit not confirmed yet. Traffic starts after its first check.</value>
+    <comment>Proxies list: a strict-mode unique exit proxy's new exit, after a create or a rotate, is not confirmed yet (exit.state pending); the proxy carries no traffic until its first check through its own tunnel, which runs on its first use</comment>
+  </data>
   <data name="site_unique_exit_pro_note" xml:space="preserve">
     <value>Unique exit IPs are part of UR Pro.</value>
     <comment>Create proxy: why choosing a unique exit IP opens the Pro upgrade</comment>

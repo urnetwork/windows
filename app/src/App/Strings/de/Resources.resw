@@ -9747,6 +9747,10 @@ der Welt</value>
     <value>{0} von {1} erstellt.</value>
     <comment>Create proxy: a batch stopped early; how many of the requested proxies were created</comment>
   </data>
+  <data name="site_unique_exit_pending" xml:space="preserve">
+    <value>Ausgang noch nicht bestätigt. Der Datenverkehr beginnt nach der ersten Prüfung.</value>
+    <comment>Proxies list: a strict-mode unique exit proxy's new exit, after a create or a rotate, is not confirmed yet (exit.state pending); the proxy carries no traffic until its first check through its own tunnel, which runs on its first use</comment>
+  </data>
   <data name="site_unique_exit_pro_note" xml:space="preserve">
     <value>Eindeutige Ausgangs-IPs sind Teil von UR Pro.</value>
     <comment>Create proxy: why choosing a unique exit IP opens the Pro upgrade</comment>
