@@ -5217,7 +5217,11 @@
   </data>
   <data name="hotspot_proxy" xml:space="preserve">
     <value>热点代理</value>
-    <comment>The hotspot proxy: its row in Settings and the title of its screen. The android app runs an HTTP and a SOCKS5 proxy on the phone so the devices on its Wi-Fi hotspot or USB tethering can use URnetwork.</comment>
+    <comment>The hotspot proxy: its row in Settings and the title of its screen. The app runs an HTTP and a SOCKS5 proxy on the device so the devices on its hotspot (a phone's Wi-Fi hotspot or USB tethering, iOS Personal Hotspot, a computer's mobile hotspot or Internet sharing) can use URnetwork.</comment>
+  </data>
+  <data name="hotspot_proxy_connect_to_share" xml:space="preserve">
+    <value>连接 URnetwork 即可开始共享。</value>
+    <comment>Status on the Hotspot proxy screen while the proxy is on and the part of the app that runs it is not running: on iPhone, iPad and Mac the proxy runs with the VPN, so it starts once URnetwork is connected; on Windows and Linux the URnetwork service cannot be reached.</comment>
   </data>
   <data name="hotspot_proxy_copy_details" xml:space="preserve">
     <value>复制连接信息</value>
@@ -5226,6 +5230,14 @@
   <data name="hotspot_proxy_description" xml:space="preserve">
     <value>连接到你的 Wi-Fi 热点或 USB 网络共享的设备，可以通过这部手机上的 HTTP 或 SOCKS5 代理使用 URnetwork。它们的流量只经过 URnetwork，因此在你断开连接时不会共享任何内容。</value>
     <comment>Muted text under the switch on the Hotspot proxy screen: who can use the proxy, how, and that their traffic only goes through the tunnel.</comment>
+  </data>
+  <data name="hotspot_proxy_description_computer" xml:space="preserve">
+    <value>连接到这台电脑的热点或互联网共享的设备，可以通过这台电脑上的 HTTP 或 SOCKS5 代理使用 URnetwork。它们的流量只经过 URnetwork，因此在你断开连接时不会共享任何内容。</value>
+    <comment>Muted text under the switch on the Hotspot proxy screen on a computer (macOS, Windows, Linux): who can use the proxy, how, and that their traffic only goes through the tunnel. The hotspot is the computer's own Wi-Fi hotspot (the Windows mobile hotspot, a Linux hotspot) or its Internet sharing (macOS Internet Sharing, a shared connection).</comment>
+  </data>
+  <data name="hotspot_proxy_description_personal_hotspot" xml:space="preserve">
+    <value>连接到你的个人热点的设备，可以通过这台设备上的 HTTP 或 SOCKS5 代理使用 URnetwork。它们的流量只经过 URnetwork，因此在你断开连接时不会共享任何内容。</value>
+    <comment>Muted text under the switch on the Hotspot proxy screen on iPhone and iPad: who can use the proxy, how, and that their traffic only goes through the tunnel. Personal Hotspot is the iOS feature's name; use the name iOS shows in the language.</comment>
   </data>
   <data name="hotspot_proxy_http" xml:space="preserve">
     <value>HTTP 代理</value>
@@ -5259,9 +5271,17 @@
     <value>用户名</value>
     <comment>Label of the generated user name a shared device signs in to the hotspot proxy with.</comment>
   </data>
+  <data name="hotspot_proxy_waiting_for_computer_hotspot" xml:space="preserve">
+    <value>在这台电脑上打开热点或互联网共享即可开始共享。</value>
+    <comment>Status on the Hotspot proxy screen on a computer (macOS, Windows, Linux) while the proxy is on and the computer shares no connection to listen on: no Windows mobile hotspot, no macOS Internet Sharing, no Linux hotspot or shared connection.</comment>
+  </data>
   <data name="hotspot_proxy_waiting_for_hotspot" xml:space="preserve">
     <value>打开 Wi-Fi 热点或 USB 网络共享即可开始共享。</value>
     <comment>Status on the Hotspot proxy screen while the proxy is on and the phone has no Wi-Fi hotspot or USB tethering to listen on.</comment>
+  </data>
+  <data name="hotspot_proxy_waiting_for_personal_hotspot" xml:space="preserve">
+    <value>打开个人热点并连接一台设备即可开始共享。</value>
+    <comment>Status on the Hotspot proxy screen on iPhone and iPad while the proxy is on and there is no Personal Hotspot to listen on. iOS makes the hotspot's address only once a device joins, so the line asks for both. Use the name iOS shows for Personal Hotspot in the language.</comment>
   </data>
   <data name="hours_ago_abbrev" xml:space="preserve">
     <value>{}小时前</value>

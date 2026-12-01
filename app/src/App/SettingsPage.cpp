@@ -146,7 +146,18 @@ class PaneModeScope {
 SettingsPage::SettingsPage(winrt::URnetwork::implementation::MainWindow& window)
     : w_(window),
       snackbar_(window.SupportInfo(), window.DispatcherQueue()),
-      accountSnackbar_(window.AccountSnackbar(), window.DispatcherQueue()) {}
+      accountSnackbar_(window.AccountSnackbar(), window.DispatcherQueue()) {
+  // The hotspot proxy's status, which SdkHost pushes on an sdk thread or on
+  // the thread of a seed or a write: it hops through the dispatcher like every
+  // SdkHost push, and resolves the window only on the UI side.
+  Sdk().SetHotspotProxyStatusHandler(
+      [queue = window.DispatcherQueue(),
+       weak = window.get_weak()](std::optional<urnet::HotspotProxyStatus> status) {
+        queue.TryEnqueue([weak, status = std::move(status)] {
+          if (auto self = weak.get()) self->settings().ApplyHotspotProxyStatus(status);
+        });
+      });
+}
 
 void SettingsPage::ApplyStrings() {
   BuildSections();  // idempotent
@@ -660,6 +671,16 @@ void SettingsPage::BuildConnectionsSection(Panel const& host) {
   splitButton.Click(
       [this](auto const& sender, auto const& args) { OnManageAppSplitTunnel(sender, args); });
 
+  // Hotspot proxy (sdk hotspot_proxy.go): the devices on this computer's mobile
+  // hotspot or shared connection use URnetwork through an HTTP and a SOCKS5
+  // proxy the service runs, as android's Settings offers on a phone, and in its
+  // place there: right above the cloud proxies. The sheet draws the status
+  // SdkHost pushes, so the row shows none.
+  auto hotspotProxy =
+      kit::MakePaneTwoLineRowButton(Loc("hotspot_proxy"), Loc("hotspot_proxy_row_note"));
+  hotspotProxy.root.Click([this](auto const&, auto const&) { ShowHotspotProxySheet(); });
+  card.Children().Append(hotspotProxy.root);
+
   // Cloud proxies. The app has no protocol switch, so WireGuard, SOCKS and
   // HTTPS proxies are created on ur.io, and this row opens that page in the
   // browser (CloudProxyLink.h).
@@ -1102,6 +1123,9 @@ void SettingsPage::ResetForSignOut() {
   applyingPreference_ = false;
   productUpdates_.IsEnabled(false);
   ApplyFieldState(productUpdatesState_, FieldState::NoSession);
+  // The hotspot proxy's credentials belong to the space that just left. The
+  // session's end pushes no status as well; this does not wait for it.
+  ApplyHotspotProxyStatus(std::nullopt);
 }
 
 void SettingsPage::LoadSettings() {
@@ -1994,6 +2018,27 @@ winrt::fire_and_forget SettingsPage::ShowVlessSheet() {
   }
   vlessSheet_.reset();
   w_.SetSheetOpen(false);
+}
+
+winrt::fire_and_forget SettingsPage::ShowHotspotProxySheet() {
+  if (w_.sheetOpen()) co_return;
+  auto self = w_.get_strong();
+  w_.SetSheetOpen(true);
+  try {
+    // on the last status pushed, and each one pushed while it shows
+    // (ApplyHotspotProxyStatus): nothing is read on this thread
+    hotspotProxySheet_ =
+        urnw::HotspotProxySheet::Create(self->Content().XamlRoot(), Sdk(), hotspotProxyStatus_);
+    co_await hotspotProxySheet_->Dialog().ShowAsync();
+  } catch (...) {
+  }
+  hotspotProxySheet_.reset();
+  w_.SetSheetOpen(false);
+}
+
+void SettingsPage::ApplyHotspotProxyStatus(std::optional<urnet::HotspotProxyStatus> const& status) {
+  hotspotProxyStatus_ = status;
+  if (hotspotProxySheet_) hotspotProxySheet_->Apply(hotspotProxyStatus_);
 }
 
 winrt::fire_and_forget SettingsPage::ShowReleaseNotesSheet() {

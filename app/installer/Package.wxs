@@ -296,6 +296,31 @@
           </ServiceInstall>
           <ServiceControl Id="UrnetworkdControl" Name="urnetworkd"
                           Start="install" Stop="both" Remove="uninstall" Wait="yes" />
+          <!-- The hotspot proxy (Settings > Hotspot proxy; sdk hotspot_proxy.go):
+               the service runs an HTTP proxy on 8080 and a SOCKS5 proxy on 1080,
+               the sdk's fixed ports, for the devices on this computer's mobile
+               hotspot or shared connection, and Windows Defender Firewall drops
+               unsolicited inbound connections to urnetworkd.exe without a rule.
+               These allow them from the local subnet, on every profile,
+               whichever one the hotspot's network is given. They open nothing
+               by themselves: nothing listens until the owner turns the proxy
+               on, and then the service binds only the connection-sharing
+               address, admits only that address's subnet, requires the
+               generated user name and password on every request, and dials
+               only through the tunnel. One rule a port, so each names its proxy
+               in the firewall's list. IgnoreFailure: a firewall the installer
+               cannot configure (its service stopped, another product in charge)
+               costs the hotspot proxy its reach, never the install. -->
+          <fw:FirewallException Id="HotspotProxyHttpFirewall"
+                                Name="URnetwork hotspot HTTP proxy"
+                                Description="Lets the devices on this computer's hotspot reach the URnetwork HTTP proxy. Nothing listens until the hotspot proxy is turned on in URnetwork."
+                                File="urnetworkdExe" Protocol="tcp" Port="8080"
+                                Scope="localSubnet" Profile="all" IgnoreFailure="yes" />
+          <fw:FirewallException Id="HotspotProxySocksFirewall"
+                                Name="URnetwork hotspot SOCKS5 proxy"
+                                Description="Lets the devices on this computer's hotspot reach the URnetwork SOCKS5 proxy. Nothing listens until the hotspot proxy is turned on in URnetwork."
+                                File="urnetworkdExe" Protocol="tcp" Port="1080"
+                                Scope="localSubnet" Profile="all" IgnoreFailure="yes" />
         </Component>
         <Component Id="WintunDll" Guid="*">
           <File Id="wintunDll" Source="$(var.BinDir)\wintun.dll" KeyPath="yes" />
