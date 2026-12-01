@@ -80,6 +80,13 @@ class ClientEventQueue {
   void OfferCardTapped(const std::string& plan);
   void OfferCtaTapped(const std::string& plan, const std::string& store);
   void OfferDeclined(const std::string& control, int64_t elapsedMs);
+  // The onboarding's welcome offer decision, sent in every arm (the holdout
+  // where it would have seen the offer) so the in-app offer experiments count
+  // the networks that reached it: the SDK's urnet_new_offer_screen_eligible_event,
+  // whose shows prop is urnet_welcome_offer_shows. None when the offer cannot
+  // be shown here in any arm (available false).
+  void OfferScreenEligible(const std::string& surface, const std::string& experiment,
+                           const std::string& variant, bool available);
   void SignupOptoutChanged(bool productUpdates);
   void WidgetAdded(const std::string& kind);
 
