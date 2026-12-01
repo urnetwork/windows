@@ -4052,6 +4052,54 @@
     <value>بدون تصفية</value>
     <comment>DNS settings, adblock provider picker: heading of the group of the adblock providers' picks that resolve every name and block nothing.</comment>
   </data>
+  <data name="dns_lookup_blocked" xml:space="preserve">
+    <value>تم حظر البحث</value>
+    <comment>DNS settings, recent lookups: the result of a lookup that was blocked, by the selected adblock provider or by URnetwork's ad blocker. The row names which one beside it.</comment>
+  </data>
+  <data name="dns_lookup_cached" xml:space="preserve">
+    <value>من ذاكرة التخزين المؤقت</value>
+    <comment>DNS settings, recent lookups: a tag on a lookup answered from the DNS cache on this device, without asking the DNS server again.</comment>
+  </data>
+  <data name="dns_lookup_failed" xml:space="preserve">
+    <value>فشل البحث</value>
+    <comment>DNS settings, recent lookups: the result of a lookup that got no usable answer: an error from the DNS server, or no answer at all, so the app tries again.</comment>
+  </data>
+  <data name="dns_lookup_latency" xml:space="preserve">
+    <value>{} مللي ثانية</value>
+    <comment>DNS settings, recent lookups: how long a lookup took, in milliseconds. {ms} is the number.</comment>
+  </data>
+  <data name="dns_lookup_no_records" xml:space="preserve">
+    <value>لا توجد سجلات</value>
+    <comment>DNS settings, recent lookups: the result of a lookup whose name has no records of the asked type, or does not exist.</comment>
+  </data>
+  <data name="dns_lookup_source_failover" xml:space="preserve">
+    <value>DNS الخاص بـ URnetwork (احتياطي)</value>
+    <comment>DNS settings, recent lookups: who answered a lookup: URnetwork's own DNS, standing in while the selected adblock provider isn't answering. URnetwork is the product name.</comment>
+  </data>
+  <data name="dns_lookup_source_local" xml:space="preserve">
+    <value>تمت الإجابة على هذا الجهاز</value>
+    <comment>DNS settings, recent lookups: who answered a lookup: URnetwork answered it on this device without asking a DNS server, for example for a name reserved for the network.</comment>
+  </data>
+  <data name="dns_lookup_stale" xml:space="preserve">
+    <value>قديمة</value>
+    <comment>DNS settings, recent lookups: a tag on a lookup answered with an expired cached answer, because the DNS server did not answer in time.</comment>
+  </data>
+  <data name="dns_lookup_truncated" xml:space="preserve">
+    <value>كبيرة جدًا، أُعيدت المحاولة عبر TCP</value>
+    <comment>DNS settings, recent lookups: the result of a lookup whose answer was too large for a UDP reply, so the app asked again over TCP, which shows as its own lookup. UDP and TCP are protocol names, written as is.</comment>
+  </data>
+  <data name="dns_lookups_empty" xml:space="preserve">
+    <value>تظهر عمليات بحث DNS هنا أثناء الاتصال.</value>
+    <comment>DNS settings: shown in place of the recent lookups list while it is empty. Like split_rules_activity_hint ("Routing activity appears here while connected."). DNS is a protocol name, written as is.</comment>
+  </data>
+  <data name="dns_lookups_note" xml:space="preserve">
+    <value>تُحفظ على هذا الجهاز فقط لبضع دقائق، ولا تُرسل إلى أي مكان.</value>
+    <comment>DNS settings: privacy note under the recent lookups heading. The list lives only in memory on this device, each lookup leaves it after a few minutes, and nothing in it is ever uploaded, saved or shared.</comment>
+  </data>
+  <data name="dns_lookups_title" xml:space="preserve">
+    <value>عمليات البحث الأخيرة</value>
+    <comment>DNS settings: heading of the live list of the DNS lookups this device made in the last few minutes, with their results, like the routing activity list of the split rules screen. A lookup is one DNS question an app asked, such as the address of a website.</comment>
+  </data>
   <data name="dns_over_https" xml:space="preserve">
     <value>DNS عبر HTTPS</value>
     <comment>A label displayed in a row of a custom dns settings.</comment>

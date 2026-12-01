@@ -245,6 +245,17 @@ std::string FormatLocalDateTime(int64_t unixMillis) {
   return Narrow(std::wstring(date) + L" " + time);
 }
 
+std::string FormatLocalTime(int64_t unixMillis) {
+  SYSTEMTIME local{};
+  wchar_t time[64] = {};
+  if (!LocalSystemTime(unixMillis, local)) return {};
+  // no flags: the user's long time format, which carries the seconds
+  if (!::GetTimeFormatEx(LOCALE_NAME_USER_DEFAULT, 0, &local, nullptr, time, 64)) {
+    return std::format("{:02}:{:02}:{:02}", local.wHour, local.wMinute, local.wSecond);
+  }
+  return Narrow(time);
+}
+
 std::string FormatLocalCount(int64_t count) {
   const std::wstring digits = std::to_wstring(count);
   // The user's separators and grouping, with no fraction: a count is whole.

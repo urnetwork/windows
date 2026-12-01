@@ -369,6 +369,8 @@ SdkHost::~SdkHost() {
   drawerSeedReader_.Stop();
   // A blocked count read in flight is a call into the sdk too.
   dnsBlockedCountReader_.Stop();
+  // The live lookups' open or close takes mutex_.
+  dnsLookupsOpener_.Stop();
   // A transport delay read in flight is a call into the sdk as well.
   transportDelayReader_.Stop();
   // So are a client limit read and a retry.
@@ -4936,6 +4938,9 @@ void SdkHost::SubscribeDrawer() {
         PublishSplitRules();
         PushLocalOverrideAppsToDriver();  // re-drive the split-tunnel driver on any override change
       }));
+  // the DNS editor's live lookups, the routing decisions' twin, while the
+  // editor shows (SetDnsLookupsShown); the open seeds its own list
+  if (dnsLookupsShown_.load()) OpenDnsLookupsLocked();
   // dns resolver settings + ad/tracker blocker
   presentationSubs_.push_back(device_->addDnsResolverSettingsChangeListener(
       [this](std::optional<urnet::DnsResolverSettings> settings) {
@@ -6128,6 +6133,144 @@ void SdkHost::ReadDnsBlockedCountOnWorker() {
   std::scoped_lock lock(dnsBlockedCountMutex_);
   if (generation == 0 || generation != dnsBlockedCountGeneration_) return;
   if (onDnsBlockedCount_) onDnsBlockedCount_(count);
+}
+
+// ---- the DNS editor's live lookups -------------------------------------------
+// The routing decisions' twin (SubscribeDrawer, PublishBlockActions): one
+// DnsLookupViewController with the sdk's window, open while the editor shows
+// and the window presents with a session. A lookup never reaches the log: a
+// failed read or summary is logged without its message, which could quote one.
+
+void SdkHost::SetDnsLookupsShown(bool shown) {
+  dnsLookupsShown_.store(shown);
+  dnsLookupsOpener_.Request();
+}
+
+void SdkHost::ApplyDnsLookupsShownOnWorker() {
+  try {
+    std::scoped_lock lock(mutex_);
+    // the block actions' gate: a presenting window with a session
+    if (dnsLookupsShown_.load() && presentationActive_ && device_) {
+      OpenDnsLookupsLocked();
+    } else {
+      CloseDnsLookupsLocked();
+    }
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: the dns lookups feed failed: {}", e.what());
+  }
+}
+
+void SdkHost::OpenDnsLookupsLocked() {
+  // caller holds mutex_
+  if (dnsLookupVc_ || !device_) return;
+  std::uint64_t generation = 0;
+  {
+    std::scoped_lock lock(drawerMutex_);
+    generation = ++dnsLookupsGeneration_;
+  }
+  try {
+    auto controller = std::make_shared<urnet::DnsLookupViewController>(
+        device_->openDnsLookupViewController());
+    // held before anything else can throw, so a close always finds it
+    dnsLookupVc_ = controller;
+    std::weak_ptr<urnet::DnsLookupViewController> weak = controller;
+    dnsLookupsSub_ = controller->addDnsLookupsListener([this, weak, generation] {
+      if (auto live = weak.lock()) PublishDnsLookups(*live, generation);
+    });
+    // the listener fires on later changes only
+    PublishDnsLookups(*controller, generation);
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: opening the dns lookups feed failed: {}", e.what());
+  }
+}
+
+void SdkHost::CloseDnsLookupsLocked() {
+  // caller holds mutex_
+  dnsLookupsSub_.reset();
+  if (dnsLookupVc_) {
+    // D4: the close is a courtesy to the service, paid only while its control
+    // channel is up; the handle drops either way (ClosePresentationLocked)
+    if (device_ && service_.IsConnected()) {
+      try {
+        device_->closeDnsLookupViewController(*dnsLookupVc_);
+      } catch (const std::exception& e) {
+        LogWarn("sdkhost: closing the dns lookups feed failed: {}", e.what());
+      }
+    }
+    dnsLookupVc_.reset();
+  }
+  bool cleared = false;
+  {
+    std::scoped_lock lock(drawerMutex_);
+    ++dnsLookupsGeneration_;
+    cleared = !lastDnsLookups_.empty();
+    lastDnsLookups_.clear();
+  }
+  if (cleared && onDnsLookups_) onDnsLookups_({});
+}
+
+namespace {
+// A lookup as its row shows it, with the sdk's summary of its result and its
+// source. A failed summary leaves the row its addresses or its code, and no
+// source.
+DnsLookupItem MapDnsLookup(urnet::DnsLookup const& lookup) {
+  DnsLookupItem item;
+  item.id = lookup.DnsLookupId
+                ? *lookup.DnsLookupId
+                : std::to_string(lookup.Time) + ":" + lookup.Type + ":" + lookup.Name;
+  item.timeMillis = lookup.Time;
+  item.name = lookup.Name;
+  item.type = lookup.Type;
+  item.result = lookup.Result;
+  item.rcode = lookup.Rcode;
+  if (lookup.Addrs) item.addrs = *lookup.Addrs;
+  item.server = lookup.Server;
+  item.cached = lookup.Cached;
+  item.stale = lookup.Stale;
+  item.latencyMillis = lookup.LatencyMillis;
+  try {
+    if (auto summary = urnet::describeDnsLookup(lookup)) {
+      item.resultKey = summary->ResultKey;
+      item.sourceKey = summary->SourceKey;
+      item.sourceNameProvider = summary->SourceNameProvider;
+      item.sourceCountryCode = summary->SourceCountryCode;
+    }
+  } catch (const std::exception&) {
+    static std::atomic<bool> logged{false};
+    if (!logged.exchange(true)) LogWarn("sdkhost: describeDnsLookup failed (logged once)");
+  }
+  return item;
+}
+}  // namespace
+
+void SdkHost::PublishDnsLookups(urnet::DnsLookupViewController const& controller,
+                                std::uint64_t generation) {
+  std::optional<urnet::DnsLookupList> list;
+  try {
+    list = controller.getDnsLookups();
+  } catch (const std::exception&) {
+    // ReadSdkList's rule without its message
+    static std::atomic<bool> logged{false};
+    if (!logged.exchange(true)) {
+      LogWarn("sdkhost: getDnsLookups failed, treating it as empty (logged once)");
+    }
+  }
+  std::vector<DnsLookupItem> items;
+  if (list) {
+    items.reserve(list->size());
+    // the sdk window is oldest first; the UI wants newest first
+    for (auto it = list->rbegin(); it != list->rend(); ++it) items.push_back(MapDnsLookup(*it));
+  }
+  bool changed = false;
+  {
+    // a read of a controller closed since is dropped, and as for the block
+    // actions only a changed list is pushed
+    std::scoped_lock lock(drawerMutex_);
+    if (generation != dnsLookupsGeneration_) return;
+    changed = items != lastDnsLookups_;
+    if (changed) lastDnsLookups_ = items;
+  }
+  if (changed && onDnsLookups_) onDnsLookups_(std::move(items));
 }
 
 bool SdkHost::CurrentBlockerEnabled() {
@@ -9255,6 +9398,9 @@ proto::TunnelStatus SdkHost::StopServiceTunnel() {
 
 void SdkHost::ClosePresentationLocked(bool sessionEnding) {
   presentationSubs_.clear();
+  // The DNS editor's live lookups close with the block actions, on both exit
+  // paths below; SubscribeDrawer reopens them while the editor still shows.
+  CloseDnsLookupsLocked();
   // A hide keeps the selection for the window that comes back; the session's
   // end takes it with the session.
   if (sessionEnding || !device_) KeepSelectedLocation(std::nullopt);
@@ -9935,6 +10081,7 @@ void SdkHost::QuitInOrder(std::chrono::steady_clock::time_point start) {
   locationsOpener_.Stop();
   drawerSeedReader_.Stop();
   dnsBlockedCountReader_.Stop();
+  dnsLookupsOpener_.Stop();
   transportDelayReader_.Stop();
   clientLimitReader_.Stop();
   clientLimitRetrier_.Stop();

@@ -1391,6 +1391,9 @@ void DnsEditorSheet::Build(XamlRoot const& root) {
       body.Children().Append(help);
     }
   }
+  // last, the device's recent lookups, which the page pushes while the sheet
+  // shows (SetLookups)
+  BuildLookupsSection(body);
 
   dialog_.Content(MakeSheetScroll(root, body));
   SyncFromDraft();
@@ -2122,6 +2125,133 @@ void DnsEditorSheet::SetBlockedCount(int64_t count) {
     blockedCountText_.Text(
         hstring{PluralFormat("dns_blocked_count", count, count, blockedCountPresetName_)});
   }
+}
+
+void DnsEditorSheet::BuildLookupsSection(StackPanel const& parent) {
+  parent.Children().Append(SectionHeader(Loc("dns_lookups_title")));
+  // the lookups stay on this device, in memory, for the routing activity's
+  // few minutes
+  parent.Children().Append(MakeText(Loc("dns_lookups_note"), 12, MutedBrush(), true));
+  lookupsEmpty_ = MakeText(Loc("dns_lookups_empty"), 12, FaintBrush(), true);
+  parent.Children().Append(lookupsEmpty_);
+  lookupsList_ = StackPanel();
+  lookupsList_.Spacing(4);
+  parent.Children().Append(lookupsList_);
+}
+
+void DnsEditorSheet::SetLookups(std::vector<DnsLookupItem> const& lookups) {
+  if (!lookupsList_) return;
+  // each listed lookup's row, built when the lookup arrives and kept while it
+  // is listed, and wanted once: a row wanted twice is one the reconcile below
+  // cannot place
+  std::unordered_map<std::string, StackPanel> rows;
+  std::vector<UIElement> want;
+  rows.reserve(lookups.size());
+  want.reserve(lookups.size());
+  for (auto const& lookup : lookups) {
+    if (rows.count(lookup.id) != 0) continue;
+    auto kept = lookupRows_.find(lookup.id);
+    StackPanel row = kept != lookupRows_.end() ? kept->second : BuildLookupRow(lookup);
+    rows.emplace(lookup.id, row);
+    want.push_back(row);
+  }
+  // new lookups go in at the top and the rest keep their rows, so a push
+  // rebuilds nothing on screen (AppRuleRows.h)
+  apprules::Reconcile(lookupsList_.Children(), want, [](UIElement const& a, UIElement const& b) {
+    return winrt::get_abi(a) == winrt::get_abi(b);
+  });
+  lookupRows_ = std::move(rows);
+  lookupsEmpty_.Visibility(want.empty() ? Visibility::Visible : Visibility::Collapsed);
+}
+
+StackPanel DnsEditorSheet::BuildLookupRow(DnsLookupItem const& lookup) const {
+  StackPanel row;
+  row.Spacing(2);
+  row.Padding(Thickness{0, 4, 0, 4});
+
+  // the name on one line, its type as the routing activity's pill, and the
+  // local time of its result
+  Grid head;
+  ColumnDefinition nameColumn, typeColumn, timeColumn;
+  nameColumn.Width(GridLength{1, GridUnitType::Star});
+  typeColumn.Width(GridLength{0, GridUnitType::Auto});
+  timeColumn.Width(GridLength{0, GridUnitType::Auto});
+  head.ColumnDefinitions().Append(nameColumn);
+  head.ColumnDefinitions().Append(typeColumn);
+  head.ColumnDefinitions().Append(timeColumn);
+  head.ColumnSpacing(8);
+  const hstring name = H(lookup.name);
+  auto nameText = MakeText(name, 13);
+  nameText.TextTrimming(TextTrimming::CharacterEllipsis);
+  nameText.VerticalAlignment(VerticalAlignment::Center);
+  ToolTipService::SetToolTip(nameText, winrt::box_value(name));
+  Grid::SetColumn(nameText, 0);
+  head.Children().Append(nameText);
+  if (!lookup.type.empty()) {
+    auto typeChip = MakeChip(H(lookup.type), colors::kTextMuted, false);
+    Grid::SetColumn(typeChip, 1);
+    head.Children().Append(typeChip);
+  }
+  auto timeText = MakeText(H(FormatLocalTime(lookup.timeMillis)), 11, FaintBrush());
+  timeText.FontFamily(FontFamily(L"Consolas"));
+  timeText.VerticalAlignment(VerticalAlignment::Center);
+  Grid::SetColumn(timeText, 2);
+  head.Children().Append(timeText);
+  row.Children().Append(head);
+
+  // the result: the sdk's word for it, else what the answer carried, its
+  // addresses or its response code
+  hstring result =
+      DnsKeyText(dnspresets::Known(lookup.resultKey, dnspresets::kLookupResultKeys));
+  if (result.empty()) {
+    std::string carried;
+    for (auto const& addr : lookup.addrs) {
+      if (!carried.empty()) carried += ", ";
+      carried += addr;
+    }
+    result = H(carried.empty() ? lookup.rcode : carried);
+  }
+  if (!result.empty()) {
+    // a block in the routing activity's blocked color, a failure muted
+    Brush brush{nullptr};
+    if (lookup.result == urnet::DnsLookupResultBlocked) {
+      brush = SolidColorBrush(colors::kUrCoral);
+    } else if (lookup.result == urnet::DnsLookupResultFailed) {
+      brush = MutedBrush();
+    }
+    row.Children().Append(MakeText(result, 12, brush, true));
+  }
+
+  // who answered, a cached or stale answer, how long it took, and the DoH
+  // server that answered now
+  std::wstring meta = LookupSourceLabel(lookup);
+  auto add = [&meta](std::wstring_view part) {
+    if (part.empty()) return;
+    if (!meta.empty()) meta += L" · ";
+    meta += part;
+  };
+  if (lookup.cached) add(Localized("dns_lookup_cached"));
+  if (lookup.stale) add(Localized("dns_lookup_stale"));
+  add(DnsKeyText("dns_lookup_latency", lookup.latencyMillis));
+  add(Widen(lookup.server));
+  if (!meta.empty()) row.Children().Append(MakeText(hstring{meta}, 11, MutedBrush(), true));
+  return row;
+}
+
+std::wstring DnsEditorSheet::LookupSourceLabel(DnsLookupItem const& lookup) const {
+  // a preset by its name, with its adblock provider's
+  if (*dnspresets::Known(lookup.sourceKey, dnspresets::kNameKeys) != '\0') {
+    return DnsPresetName(lookup.sourceKey, lookup.sourceNameProvider);
+  }
+  // URnetwork's default, Custom, or a regional pick with its country's name,
+  // as the pick's label
+  if (const char* label = dnspresets::Known(lookup.sourceKey, dnspresets::kPickLabelKeys);
+      *label != '\0') {
+    return std::wstring{DnsKeyText(label, CountryDisplayName(lookup.sourceCountryCode))};
+  }
+  // the backup, Fast DNS on connect, the ad blocker or the device itself
+  return std::wstring{
+      DnsKeyText(dnspresets::Known(lookup.sourceKey, dnspresets::kLookupSourceKeys))};
 }
 
 void DnsEditorSheet::RenderListRows(ListUi& list) {

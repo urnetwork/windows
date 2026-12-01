@@ -1,12 +1,13 @@
 // The DNS screen's provider picker (connect ADBLOCK3RD.md F1, F2; sdk
-// dns_presets_ui.go): the localization keys the sdk hands the screens, by what
-// each one labels. The sdk names the key; the app shows it only when this build
-// knows it, and so knows the arguments it takes, and otherwise shows nothing in
-// its place (an error id reads as something_went_wrong), never the bare id. The
-// lists mirror the store keys the sdk returns (its
-// dns_presets_localization_test.go holds the sdk to the same store), and being
-// literals of the app they are what tests/catalog_lookup_test.go reads as keys
-// this app looks up.
+// dns_presets_ui.go) and its live lookup rows (sdk
+// dns_lookup_view_controller.go): the localization keys the sdk hands the
+// screens, by what each one labels. The sdk names the key; the app shows it
+// only when this build knows it, and so knows the arguments it takes, and
+// otherwise shows nothing in its place (an error id reads as
+// something_went_wrong), never the bare id. The lists mirror the store keys the
+// sdk returns (its dns_presets_localization_test.go holds the sdk to the same
+// store), and being literals of the app they are what
+// tests/catalog_lookup_test.go reads as keys this app looks up.
 //
 // Every rule of the picker -- which picks, their order and copy, the pill, the
 // status, what to verify, when the blocked count shows -- is the sdk's; this
@@ -154,6 +155,25 @@ inline constexpr const char* kPersonalIdErrorKeys[] = {
 // The message of anything else an error-id call answers: an id this build
 // does not know (a newer sdk) and the sdk's internal_error (SdkErrorId.h).
 inline constexpr const char* kUnknownErrorKey = "something_went_wrong";
+
+// A live lookup row's result while it shows no addresses
+// (DnsLookupSummary.ResultKey): no arguments.
+inline constexpr const char* kLookupResultKeys[] = {
+    "dns_lookup_no_records",
+    "dns_lookup_blocked",
+    "dns_lookup_failed",
+    "dns_lookup_truncated",
+};
+
+// Who answered a lookup (DnsLookupSummary.SourceKey) when it is not a
+// selection, which names it by a preset's name (kNameKeys) or by its pick's
+// label (kPickLabelKeys): no arguments.
+inline constexpr const char* kLookupSourceKeys[] = {
+    "dns_lookup_source_failover",
+    "fast_dns_on_connect",
+    "dns_builtin_blocker_label",
+    "dns_lookup_source_local",
+};
 
 // The pills the sdk puts over the summary (DnsSelectionSummary.PillKey), by
 // the sdk's ids. The recommendation pill shows the store's text of its own id
