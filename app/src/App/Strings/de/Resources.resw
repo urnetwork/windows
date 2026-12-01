@@ -5209,7 +5209,11 @@ richtig auf</value>
   </data>
   <data name="hotspot_proxy" xml:space="preserve">
     <value>Hotspot-Proxy</value>
-    <comment>The hotspot proxy: its row in Settings and the title of its screen. The android app runs an HTTP and a SOCKS5 proxy on the phone so the devices on its Wi-Fi hotspot or USB tethering can use URnetwork.</comment>
+    <comment>The hotspot proxy: its row in Settings and the title of its screen. The app runs an HTTP and a SOCKS5 proxy on the device so the devices on its hotspot (a phone's Wi-Fi hotspot or USB tethering, iOS Personal Hotspot, a computer's mobile hotspot or Internet sharing) can use URnetwork.</comment>
+  </data>
+  <data name="hotspot_proxy_connect_to_share" xml:space="preserve">
+    <value>Verbinde URnetwork, um mit dem Teilen zu beginnen.</value>
+    <comment>Status on the Hotspot proxy screen while the proxy is on and the part of the app that runs it is not running: on iPhone, iPad and Mac the proxy runs with the VPN, so it starts once URnetwork is connected; on Windows and Linux the URnetwork service cannot be reached.</comment>
   </data>
   <data name="hotspot_proxy_copy_details" xml:space="preserve">
     <value>Verbindungsdaten kopieren</value>
@@ -5218,6 +5222,14 @@ richtig auf</value>
   <data name="hotspot_proxy_description" xml:space="preserve">
     <value>Geräte in deinem WLAN-Hotspot oder per USB-Tethering können URnetwork über einen HTTP- oder SOCKS5-Proxy auf diesem Telefon nutzen. Ihr Datenverkehr läuft nur über URnetwork, daher wird nichts geteilt, solange du nicht verbunden bist.</value>
     <comment>Muted text under the switch on the Hotspot proxy screen: who can use the proxy, how, and that their traffic only goes through the tunnel.</comment>
+  </data>
+  <data name="hotspot_proxy_description_computer" xml:space="preserve">
+    <value>Geräte im Hotspot oder in der Internetfreigabe dieses Computers können URnetwork über einen HTTP- oder SOCKS5-Proxy auf diesem Computer nutzen. Ihr Datenverkehr läuft nur über URnetwork, daher wird nichts geteilt, solange du nicht verbunden bist.</value>
+    <comment>Muted text under the switch on the Hotspot proxy screen on a computer (macOS, Windows, Linux): who can use the proxy, how, and that their traffic only goes through the tunnel. The hotspot is the computer's own Wi-Fi hotspot (the Windows mobile hotspot, a Linux hotspot) or its Internet sharing (macOS Internet Sharing, a shared connection).</comment>
+  </data>
+  <data name="hotspot_proxy_description_personal_hotspot" xml:space="preserve">
+    <value>Geräte in deinem persönlichen Hotspot können URnetwork über einen HTTP- oder SOCKS5-Proxy auf diesem Gerät nutzen. Ihr Datenverkehr läuft nur über URnetwork, daher wird nichts geteilt, solange du nicht verbunden bist.</value>
+    <comment>Muted text under the switch on the Hotspot proxy screen on iPhone and iPad: who can use the proxy, how, and that their traffic only goes through the tunnel. Personal Hotspot is the iOS feature's name; use the name iOS shows in the language.</comment>
   </data>
   <data name="hotspot_proxy_http" xml:space="preserve">
     <value>HTTP-Proxy</value>
@@ -5251,9 +5263,17 @@ richtig auf</value>
     <value>Benutzername</value>
     <comment>Label of the generated user name a shared device signs in to the hotspot proxy with.</comment>
   </data>
+  <data name="hotspot_proxy_waiting_for_computer_hotspot" xml:space="preserve">
+    <value>Schalte auf diesem Computer einen Hotspot oder die Internetfreigabe ein, um mit dem Teilen zu beginnen.</value>
+    <comment>Status on the Hotspot proxy screen on a computer (macOS, Windows, Linux) while the proxy is on and the computer shares no connection to listen on: no Windows mobile hotspot, no macOS Internet Sharing, no Linux hotspot or shared connection.</comment>
+  </data>
   <data name="hotspot_proxy_waiting_for_hotspot" xml:space="preserve">
     <value>Schalte deinen WLAN-Hotspot oder USB-Tethering ein, um mit dem Teilen zu beginnen.</value>
     <comment>Status on the Hotspot proxy screen while the proxy is on and the phone has no Wi-Fi hotspot or USB tethering to listen on.</comment>
+  </data>
+  <data name="hotspot_proxy_waiting_for_personal_hotspot" xml:space="preserve">
+    <value>Schalte den persönlichen Hotspot ein und verbinde ein Gerät, um mit dem Teilen zu beginnen.</value>
+    <comment>Status on the Hotspot proxy screen on iPhone and iPad while the proxy is on and there is no Personal Hotspot to listen on. iOS makes the hotspot's address only once a device joins, so the line asks for both. Use the name iOS shows for Personal Hotspot in the language.</comment>
   </data>
   <data name="hours_ago_abbrev" xml:space="preserve">
     <value>vor {} Std.</value>

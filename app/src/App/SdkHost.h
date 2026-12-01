@@ -623,6 +623,14 @@ class SdkHost {
   // drawer subscribes; nullopt once the session ends.
   using ProvideShareStatusHandler =
       std::function<void(std::optional<urnet::ProvideShareStatus>)>;
+  // The hotspot proxy's feed (sdk hotspot_proxy.go; Settings > Hotspot proxy):
+  // the status of the proxy the service runs beside the session's device, read
+  // through the device at each change its listener signals (the service coming
+  // and going among them) and once as the drawer subscribes; nullopt once the
+  // session ends. Pushed with hotspotProxyMutex_ held, so pushes arrive in the
+  // order of their reads: the handler only marshals.
+  using HotspotProxyStatusHandler =
+      std::function<void(std::optional<urnet::HotspotProxyStatus>)>;
   // RequestDnsBlockedCount's answer, on the reader's thread.
   using DnsBlockedCountHandler = std::function<void(int64_t)>;
   using BlockerEnabledHandler = std::function<void(bool)>;
@@ -1443,6 +1451,9 @@ class SdkHost {
   void SetProvideShareStatusHandler(ProvideShareStatusHandler h) {
     onProvideShareStatus_ = std::move(h);
   }
+  void SetHotspotProxyStatusHandler(HotspotProxyStatusHandler h) {
+    onHotspotProxyStatus_ = std::move(h);
+  }
   // The DNS editor's blocked lookups count (connect ADBLOCK3RD I3), read while
   // the editor shows it: off the caller's thread, by the session's device
   // handle through the c abi, and answered through the handler. Requests
@@ -1864,6 +1875,17 @@ class SdkHost {
   // session's status.
   void SetProvideShareLimits(std::optional<int64_t> maxBytesPerSecond,
                              std::optional<int64_t> monthlyByteCount);
+  // The hotspot proxy's switch (sdk hotspot_proxy.go; Settings > Hotspot
+  // proxy): written through the session's device to the service's, which keeps
+  // the choice in its space and binds or closes the proxy's listeners at once;
+  // while the service is out of contact the DeviceRemote queues it for the next
+  // sync. What it changes comes back through the status handler. With no
+  // session nothing is written: the switch is disabled then.
+  void SetHotspotProxyEnabled(bool enabled);
+  // New proxy credentials, which disconnect the devices signed in with the old
+  // ones. Never queued: the DeviceRemote drops it while the service is out of
+  // contact, and the sheet offers it only while the proxy is running.
+  void RegenerateHotspotProxyCredentials();
   // The DNS editor's Update: written only while the device's settings are
   // still `opened`, the reading the editor opened on (EditorApply.h); the
   // views take the device's reading either way.
@@ -2731,6 +2753,12 @@ class SdkHost {
   // read beside it, mapped and pushed when it changed. Called on an SDK callback
   // thread.
   void PublishExtenderProvideStatus(std::optional<urnet::ExtenderProvideStatus> status);
+  // The hotspot proxy's status, read through the device and pushed, while the
+  // drawer is subscribed (hotspotProxyFeedOpen_). Its listener carries no
+  // status, so this is what it runs, on an SDK callback thread or, for a choice
+  // the DeviceRemote queued, on the write worker with mutex_ held; the seed
+  // runs it with mutex_ held. It never takes mutex_ itself.
+  void PublishHotspotProxyStatus();
   // Push one mapped view when it changed: a session's device's
   // (PublishExtenderProvideStatus) or, with no session, the provider-only
   // device's as get_provider_stats reported it (ShowProviderOnlyStatsLocked).
@@ -2836,6 +2864,20 @@ class SdkHost {
   std::vector<urnet::Sub> subs_;
   std::vector<urnet::Sub> presentationSubs_;
   bool presentationActive_ = false;
+
+  // ---- the hotspot proxy feed (PublishHotspotProxyStatus) -------------------
+  //
+  // Held across one read of the device and its push, so the pushes arrive in
+  // the order of their reads, and by ClearDrawer as it closes the feed, so a
+  // read in flight is waited out and none reaches device_ after the drawer is
+  // cleared (TeardownSessionLocked drops the device after that). A leaf lock:
+  // nothing is taken while it is held but the device's own lock, inside the
+  // read, and it comes after mutex_ when both are held (the seed, the clear,
+  // and a queued choice's push on the write worker).
+  std::mutex hotspotProxyMutex_;
+  // Open from SubscribeDrawer to ClearDrawer: reads only while the drawer is
+  // subscribed to the device.
+  bool hotspotProxyFeedOpen_ = false;
 
   // ---- provider locations with NO service session (class A) -----------------
   //
@@ -3549,6 +3591,7 @@ class SdkHost {
   DnsSettingsHandler onDnsSettings_;
   DnsStatusHandler onDnsStatus_;
   ProvideShareStatusHandler onProvideShareStatus_;
+  HotspotProxyStatusHandler onHotspotProxyStatus_;
   BlockerEnabledHandler onBlockerEnabled_;
   TransportDistributionHandler onTransportDistribution_;
   ExtenderStatusHandler onExtenderStatus_;

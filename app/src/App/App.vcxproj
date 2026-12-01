@@ -358,6 +358,8 @@
          that draws them uses the pch. -->
     <ClCompile Include="VlessPresentation.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
     <ClCompile Include="VlessSheet.cpp" />
+    <!-- Settings > Hotspot proxy; its decisions are HotspotProxyPresentation.h. -->
+    <ClCompile Include="HotspotProxySheet.cpp" />
     <!-- The vendored QR ENCODER (third_party/qrcodegen, MIT). Two dependency-free
          files compiled straight into the app: no pch (it is plain C++17 with no
          WinRT), and it is also compiled by tools/extender-tests.cpp, which is
@@ -596,6 +598,9 @@
     <ClInclude Include="ProviderStatusPresentation.h" />
     <!-- header-only and WinRT-free: tools/provide-share-tests.cpp runs it -->
     <ClInclude Include="ProvideSharePresentation.h" />
+    <!-- header-only and WinRT-free: tools/hotspot-proxy-tests.cpp runs it -->
+    <ClInclude Include="HotspotProxyPresentation.h" />
+    <ClInclude Include="HotspotProxySheet.h" />
     <ClInclude Include="UrComponents.h" />
     <ClInclude Include="WalletConnect.h" />
     <!-- header-only and WinRT-free: tools/feedback-send-tests.cpp runs it -->

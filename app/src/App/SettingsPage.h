@@ -3,9 +3,9 @@
 //
 // Settings is macOS SettingsForm parity: account (client id, referral code,
 // referral network, auth codes, sign-in methods), device (name, spec),
-// connections (kill switch, blocked locations, VLESS), post-quantum identity,
-// preferences (product updates), subscription, logs, community links, version,
-// licenses (LicensesPage),
+// connections (kill switch, blocked locations, VLESS, hotspot proxy),
+// post-quantum identity, preferences (product updates), subscription, logs,
+// community links, version, licenses (LicensesPage),
 // and — below sign out — delete account.
 //
 // The sections above the split rules are BUILT IN CODE, into the three empty
@@ -24,6 +24,7 @@
 #include <winrt/Microsoft.UI.Xaml.h>
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 
+#include "HotspotProxySheet.h"
 #include "ServiceSetup.h"
 #include "SettingsSheets.h"
 #include "StatsSheets.h"
@@ -79,6 +80,10 @@ class SettingsPage {
   // Subscription, each exactly while the state has one, whatever the plan and
   // its store.
   void ApplySubscriptionState(substate::SubscriptionStateView const& state);
+  // The hotspot proxy's status as SdkHost pushed it, on the UI thread (the
+  // page's constructor binds the push): kept for the Hotspot proxy sheet that
+  // opens on it, and drawn by the one that shows. nullopt is no session.
+  void ApplyHotspotProxyStatus(std::optional<urnet::HotspotProxyStatus> const& status);
 
   // The update checker's snapshot changed (beta spec §5): the "Update" value
   // row in the Device pane's version section reads the running build plus the
@@ -250,6 +255,9 @@ class SettingsPage {
   // Connections > VLESS: the active space's VLESS server (VlessSheet.h). The
   // login screen's network sheet opens the same sheet before sign-in.
   winrt::fire_and_forget ShowVlessSheet();
+  // Connections > Hotspot proxy: the proxy the service runs for the devices on
+  // this computer's hotspot (HotspotProxySheet.h), opened on the last status.
+  winrt::fire_and_forget ShowHotspotProxySheet();
   // About > App version: the release note the app bundles.
   winrt::fire_and_forget ShowReleaseNotesSheet();
 
@@ -386,7 +394,10 @@ class SettingsPage {
   std::shared_ptr<urnw::PostQuantumIdentitySheet> identitySheet_;
   std::shared_ptr<urnw::DeleteAccountSheet> deleteSheet_;
   std::shared_ptr<urnw::VlessSheet> vlessSheet_;
+  std::shared_ptr<urnw::HotspotProxySheet> hotspotProxySheet_;
   std::shared_ptr<urnw::ReleaseNotesSheet> releaseNotesSheet_;
+  // the last hotspot proxy status SdkHost pushed (ApplyHotspotProxyStatus)
+  std::optional<urnet::HotspotProxyStatus> hotspotProxyStatus_;
 };
 
 }  // namespace urnw

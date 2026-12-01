@@ -4926,6 +4926,21 @@ void SdkHost::SubscribeDrawer() {
       [this](std::optional<urnet::ProvideShareStatus> status) {
         if (onProvideShareStatus_) onProvideShareStatus_(std::move(status));
       }));
+  // The hotspot proxy the service runs beside its device (sdk hotspot_proxy.go;
+  // Settings > Hotspot proxy). Relayed by the DeviceRemote through the rpc
+  // listener registry, and signal-only: the listener carries no status, so each
+  // change is read back through the device (PublishHotspotProxyStatus). The
+  // DeviceRemote also fires it as the service comes and goes, and for a choice
+  // it queued while the service was out of contact; never on registration, so
+  // the seed below is the first reading. A device process too old to have the
+  // proxy keeps its session and answers an unavailable status, which disables
+  // the switch.
+  {
+    std::scoped_lock lock(hotspotProxyMutex_);
+    hotspotProxyFeedOpen_ = true;
+  }
+  presentationSubs_.push_back(device_->addHotspotProxyStatusChangeListener(
+      [this] { PublishHotspotProxyStatus(); }));
   // The view controller behind the account section (K6, K7). Opened with the
   // rest of the drawer so its lifetime is the session's, and deliberately NOT
   // started: start() only subscribes it to the device's extender status -- a
@@ -4973,6 +4988,22 @@ void SdkHost::SubscribeDrawer() {
     onProvideShareStatus_(ReadSdkList(loggedProvideShareStatus, "getProvideShareStatus",
                                       [&] { return device_->getProvideShareStatus(); }));
   }
+  PublishHotspotProxyStatus();
+}
+
+void SdkHost::PublishHotspotProxyStatus() {
+  // One read and its push at a time, and none once ClearDrawer closed the
+  // feed: it waits a read in flight out before the session's device goes.
+  std::scoped_lock lock(hotspotProxyMutex_);
+  if (!hotspotProxyFeedOpen_ || !device_ || !onHotspotProxyStatus_) return;
+  // A remote whose service cannot be reached answers without an rpc: the last
+  // status, not listening, with the not-running error while the choice is on.
+  // Struct-shaped, so a null document reads as an empty status; ReadSdkList
+  // turns a malformed one into nullopt rather than a throw on the listener's
+  // thread.
+  static std::atomic<bool> loggedHotspotProxyStatus{false};
+  onHotspotProxyStatus_(ReadSdkList(loggedHotspotProxyStatus, "getHotspotProxyStatus",
+                                    [&] { return device_->getHotspotProxyStatus(); }));
 }
 
 namespace {
@@ -5907,6 +5938,14 @@ void SdkHost::ClearDrawer(bool sessionEnding) {
   // read or write them, and a window that only hid keeps the last status until
   // the next presentation's seed replaces it.
   if (sessionEnding && onProvideShareStatus_) onProvideShareStatus_(std::nullopt);
+  // The hotspot proxy's the same way. Its feed closes either way, a read in
+  // flight waited out, so no read reaches the session's device after this: a
+  // teardown drops the device next.
+  {
+    std::scoped_lock lock(hotspotProxyMutex_);
+    hotspotProxyFeedOpen_ = false;
+    if (sessionEnding && onHotspotProxyStatus_) onHotspotProxyStatus_(std::nullopt);
+  }
   if (onProviderThroughput_) {
     ProviderThroughputSnapshot empty;
     empty.providerDistribution = TransportDistributionSnapshot{};
@@ -6855,6 +6894,41 @@ void SdkHost::SetProvideShareLimits(std::optional<int64_t> maxBytesPerSecond,
               limits->max_bytes_per_second, limits->monthly_byte_count);
     } catch (const std::exception& e) {
       LogWarn("sdkhost: set provide share limits failed: {}", e.what());
+    }
+  });
+}
+
+void SdkHost::SetHotspotProxyEnabled(bool enabled) {
+  PostWrite("set hotspot proxy enabled", [this, enabled] {
+    std::scoped_lock lock(mutex_);
+    // no session, no device to keep it: the switch is disabled then
+    if (!device_) return;
+    try {
+      // The service's device keeps the choice in its space and binds or closes
+      // the proxy's listeners at once, and its status listener tells the sheet;
+      // detached, the DeviceRemote queues it for the next sync and tells the
+      // listener itself, on this worker (PublishHotspotProxyStatus takes no
+      // mutex_).
+      device_->setHotspotProxyEnabled(enabled);
+      LogInfo("sdkhost: hotspot proxy turned {}", enabled ? "on" : "off");
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: set hotspot proxy enabled failed: {}", e.what());
+    }
+  });
+}
+
+void SdkHost::RegenerateHotspotProxyCredentials() {
+  PostWrite("regenerate hotspot proxy credentials", [this] {
+    std::scoped_lock lock(mutex_);
+    if (!device_) return;
+    try {
+      // The proxy disconnects the devices signed in with the old credentials,
+      // and its status listener brings the new ones to the sheet. The
+      // DeviceRemote drops it while the service is out of contact.
+      device_->regenerateHotspotProxyCredentials();
+      LogInfo("sdkhost: hotspot proxy credentials renewed");
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: regenerate hotspot proxy credentials failed: {}", e.what());
     }
   });
 }
