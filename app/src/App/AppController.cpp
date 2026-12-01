@@ -139,6 +139,14 @@ substate::TrialReminderKept TrialReminderFromPrefs(nlohmann::json const& prefs) 
   }
 }
 
+// The tray's network rows' words (NetworkMenuPresentation.h).
+networkmenu::Text NetworkMenuText() {
+  networkmenu::Text text;
+  text.loc = [](const char* key) { return Narrow(Localized(key)); };
+  text.plural = [](const char* key, int64_t count) { return Narrow(Plural(key, count)); };
+  return text;
+}
+
 }  // namespace
 
 AppController& App() { return *g_app; }
@@ -251,6 +259,13 @@ void AppController::Start() {
     LogInfo("app: tray -> turn the kill switch off");
     sdk_.SetKillSwitch(false);
   };
+  // The network rows (owner, 2026-12-01): this device, the Devices and
+  // Listeners submenus, from the sdk's NetworkMenuViewController, which reads
+  // the devices only while the menu shows. Each returns at once and takes no
+  // lock a session pass holds (SdkHost::NetworkMenuOpened).
+  cb.networkMenu = [this] { return networkmenu::MenuOf(sdk_.NetworkMenu(), NetworkMenuText()); };
+  cb.onMenuOpened = [this] { sdk_.NetworkMenuOpened(); };
+  cb.onMenuClosed = [this] { sdk_.NetworkMenuClosed(); };
   // The user's Quit stops the tunnel and the provider with the app; a close
   // from outside the app only ends the app (AppLifetime.h).
   cb.onQuit = [this] {

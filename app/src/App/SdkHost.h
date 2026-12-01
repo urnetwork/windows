@@ -33,6 +33,7 @@
 #include "ExtenderPresentation.h"
 #include "ExtenderReset.h"
 #include "MobileBroadband.h"
+#include "NetworkMenuPresentation.h"
 #include "FeedbackLogUpload.h"
 #include "IngressDnsSync.h"
 #include "NetworkCountryWatch.h"
@@ -1535,6 +1536,18 @@ class SdkHost {
   // The sheet closed: the open list is closed, and its handler hears nothing
   // more.
   void CloseManageDevices();
+  // ---- the tray menu's network rows (NetworkMenuPresentation.h) ------------
+  //
+  // The sdk's NetworkMenuViewController on the account api (owner,
+  // 2026-12-01): this device, the network's other devices and its listeners,
+  // which it reads only while the menu shows, at most once a minute. It opens
+  // at a signed-in menu's first opening, again for a new Api, and closes at
+  // the sign-out. These take networkMenuMutex_ alone, never mutex_, which a
+  // session pass holds through its rpcs: the tray calls them on the UI thread.
+  void NetworkMenuOpened();
+  void NetworkMenuClosed();
+  // The newest snapshot in plain values; inactive signed out.
+  networkmenu::Snapshot NetworkMenu();
   // A sign-in the network's client limit refused is kept, so its device list
   // can run its registration again after a removal (RegisterNetworkClient):
   // true while there is one. A sign-in that goes through, another sign-in and
@@ -2754,6 +2767,12 @@ class SdkHost {
   std::string DeviceDescription();
 
   std::mutex mutex_;
+  // the tray menu's network controller and the Api handle it was opened on;
+  // never held with mutex_ (NetworkMenuOpened)
+  std::mutex networkMenuMutex_;
+  std::optional<urnet::NetworkMenuViewController> networkMenuVc_;
+  uint64_t networkMenuApi_ = 0;
+  void CloseNetworkMenu();
   std::optional<urnet::NetworkSpaceManager> spaceManager_;
   std::optional<urnet::NetworkSpace> networkSpace_;
   std::optional<urnet::Api> api_;

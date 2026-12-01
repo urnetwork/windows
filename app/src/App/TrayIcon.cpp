@@ -7,6 +7,7 @@
 
 #include <windowsx.h>  // GET_X_LPARAM / GET_Y_LPARAM
 
+#include <cstring>
 #include <exception>
 
 #include "Ids.h"
@@ -29,7 +30,65 @@ constexpr UINT kMenuConnect = 2;
 constexpr UINT kMenuQuit = 3;
 constexpr UINT kMenuStopTunnel = 4;
 constexpr UINT kMenuLiftKillSwitch = 5;
+// "Review in app" in the network rows: opens the window
+constexpr UINT kMenuOpenApp = 6;
+// The network rows' copy items, each range as long as kMenuCopyRangeSize: an
+// item's id less its range's first is its place in that range's copy texts.
+constexpr UINT kMenuCopyRangeSize = 1000;
+constexpr UINT kMenuTopCopyFirst = 1000;
+constexpr UINT kMenuDevicesCopyFirst = 2000;
+constexpr UINT kMenuListenersCopyFirst = 3000;
 constexpr wchar_t kWindowClass[] = L"URnetworkTrayWindow";
+
+// A network row's text as a menu item shows it. The names are other devices'
+// words: a control or bidirectional-override character is dropped, so a name
+// can't break the line or reorder what follows it, and an ampersand is
+// doubled, so it shows rather than underlining the next letter.
+std::wstring MenuItemText(const std::string& text) {
+  std::wstring item;
+  for (const wchar_t c : Widen(text)) {
+    if (c < 0x20 || c == 0x7f || (0x202a <= c && c <= 0x202e) || (0x2066 <= c && c <= 0x2069)) {
+      continue;
+    }
+    if (c == L'&') item += L'&';
+    item += c;
+  }
+  return item;
+}
+
+// Appends the rows to a menu, the copy rows from `copyFirst`, and records what
+// each copies in `copyTexts` (cleared first). Rows past the range are left out.
+void AppendNetworkMenuRows(HMENU menu, const std::vector<networkmenu::Row>& rows, UINT copyFirst,
+                           std::vector<std::wstring>& copyTexts) {
+  copyTexts.clear();
+  for (const networkmenu::Row& row : rows) {
+    switch (row.kind) {
+      case networkmenu::RowKind::Separator:
+        ::AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+        break;
+      case networkmenu::RowKind::Label:
+        ::AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, MenuItemText(row.label).c_str());
+        break;
+      case networkmenu::RowKind::OpenApp:
+        ::AppendMenuW(menu, MF_STRING, kMenuOpenApp, MenuItemText(row.label).c_str());
+        break;
+      case networkmenu::RowKind::Copy:
+        if (copyTexts.size() < kMenuCopyRangeSize) {
+          ::AppendMenuW(menu, MF_STRING, copyFirst + static_cast<UINT>(copyTexts.size()),
+                        MenuItemText(row.label).c_str());
+          copyTexts.push_back(Widen(row.copyText));
+        }
+        break;
+    }
+  }
+}
+
+// The copy text of command `cmd` when it is in the range from `copyFirst`.
+const std::wstring* CopyTextOf(UINT cmd, UINT copyFirst, const std::vector<std::wstring>& copyTexts) {
+  if (cmd < copyFirst || copyFirst + kMenuCopyRangeSize <= cmd) return nullptr;
+  const size_t i = cmd - copyFirst;
+  return i < copyTexts.size() ? &copyTexts[i] : nullptr;
+}
 
 // Read the taskbar theme: SystemUsesLightTheme == 0 => dark taskbar.
 bool IsDarkTaskbar() {
@@ -252,7 +311,68 @@ void TrayIcon::OnThemeChanged() {
   }
 }
 
+void TrayIcon::AppendNetworkRows(HMENU menu) {
+  if (!cb_.networkMenu) return;
+  const networkmenu::Menu network = cb_.networkMenu();
+  if (!network.active) return;
+  ::AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+  AppendNetworkMenuRows(menu, network.top, kMenuTopCopyFirst, topCopyTexts_);
+  devicesMenu_ = ::CreatePopupMenu();
+  if (devicesMenu_) {
+    AppendNetworkMenuRows(devicesMenu_, network.devices, kMenuDevicesCopyFirst, devicesCopyTexts_);
+    ::AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(devicesMenu_),
+                  MenuItemText(network.devicesTitle).c_str());
+  }
+  if (network.showsListeners) {
+    listenersMenu_ = ::CreatePopupMenu();
+    if (listenersMenu_) {
+      AppendNetworkMenuRows(listenersMenu_, network.listeners, kMenuListenersCopyFirst,
+                            listenersCopyTexts_);
+      ::AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(listenersMenu_),
+                    MenuItemText(network.listenersTitle).c_str());
+    }
+  }
+}
+
+void TrayIcon::OnInitMenuPopup(HMENU popup) {
+  if (!popup || (popup != devicesMenu_ && popup != listenersMenu_) || !cb_.networkMenu) return;
+  const networkmenu::Menu network = cb_.networkMenu();
+  // signed out while the menu shows: the rows it has stay until it closes
+  if (!network.active) return;
+  while (0 < ::GetMenuItemCount(popup)) ::DeleteMenu(popup, 0, MF_BYPOSITION);
+  if (popup == devicesMenu_) {
+    AppendNetworkMenuRows(popup, network.devices, kMenuDevicesCopyFirst, devicesCopyTexts_);
+  } else {
+    AppendNetworkMenuRows(popup, network.listeners, kMenuListenersCopyFirst, listenersCopyTexts_);
+  }
+}
+
+bool TrayIcon::CopyToClipboard(const std::wstring& text) {
+  if (text.empty() || !::OpenClipboard(hwnd_)) {
+    LogDebug("tray: the clipboard could not be opened for a copy");
+    return false;
+  }
+  bool copied = false;
+  if (::EmptyClipboard()) {
+    const size_t bytes = (text.size() + 1) * sizeof(wchar_t);
+    if (HGLOBAL memory = ::GlobalAlloc(GMEM_MOVEABLE, bytes)) {
+      if (void* target = ::GlobalLock(memory)) {
+        std::memcpy(target, text.c_str(), bytes);
+        ::GlobalUnlock(memory);
+        // the clipboard owns the memory once this succeeds
+        copied = ::SetClipboardData(CF_UNICODETEXT, memory) != nullptr;
+      }
+      if (!copied) ::GlobalFree(memory);
+    }
+  }
+  ::CloseClipboard();
+  if (!copied) LogDebug("tray: the copy did not reach the clipboard");
+  return copied;
+}
+
 void TrayIcon::ShowContextMenu(POINT pt) {
+  // the sdk reads the network's devices only while the menu shows
+  if (cb_.onMenuOpened) cb_.onMenuOpened();
   // AppendMenuW copies the item text, so the temporaries are fine.
   HMENU menu = ::CreatePopupMenu();
   ::AppendMenuW(menu, MF_STRING, kMenuOpen, Localized("open_urnetwork").c_str());
@@ -264,6 +384,10 @@ void TrayIcon::ShowContextMenu(POINT pt) {
                   Localized(action == tray::Action::Disconnect ? "disconnect" : "connect")
                       .c_str());
   }
+
+  // This device, the Devices and Listeners submenus (owner, 2026-12-01): a
+  // quick look at the network, as Tailscale's menu has it. Each row copies.
+  AppendNetworkRows(menu);
 
   // The escapes, each shown only while it is the answer to something. See the
   // note on Callbacks: this menu is the only surface that exists when the window
@@ -299,7 +423,20 @@ void TrayIcon::ShowContextMenu(POINT pt) {
   ::SetForegroundWindow(hwnd_);
   UINT cmd = ::TrackPopupMenu(menu, TPM_RIGHTBUTTON | TPM_RETURNCMD, pt.x, pt.y, 0,
                               hwnd_, nullptr);
+  // the submenus go with the menu
+  devicesMenu_ = nullptr;
+  listenersMenu_ = nullptr;
   ::DestroyMenu(menu);
+  if (cb_.onMenuClosed) cb_.onMenuClosed();
+
+  if (const std::wstring* copyText = CopyTextOf(cmd, kMenuTopCopyFirst, topCopyTexts_)) {
+    CopyToClipboard(*copyText);
+  } else if (const std::wstring* copyText = CopyTextOf(cmd, kMenuDevicesCopyFirst, devicesCopyTexts_)) {
+    CopyToClipboard(*copyText);
+  } else if (const std::wstring* copyText =
+                 CopyTextOf(cmd, kMenuListenersCopyFirst, listenersCopyTexts_)) {
+    CopyToClipboard(*copyText);
+  }
 
   switch (cmd) {
     case kMenuOpen: if (cb_.onShowWindow) cb_.onShowWindow(); break;
@@ -309,6 +446,7 @@ void TrayIcon::ShowContextMenu(POINT pt) {
       if (cb_.onLiftKillSwitch) cb_.onLiftKillSwitch();
       break;
     case kMenuQuit: if (cb_.onQuit) cb_.onQuit(); break;
+    case kMenuOpenApp: if (cb_.onShowWindow) cb_.onShowWindow(); break;
   }
 }
 
@@ -356,6 +494,10 @@ LRESULT CALLBACK TrayIcon::WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
         }
         return 0;
       }
+      case WM_INITMENUPOPUP:
+        // a network submenu about to show takes the newest snapshot's rows
+        self->OnInitMenuPopup(reinterpret_cast<HMENU>(wParam));
+        return 0;
       case WM_SETTINGCHANGE:
         if (lParam && wcscmp(reinterpret_cast<const wchar_t*>(lParam), L"ImmersiveColorSet") == 0)
           self->OnThemeChanged();

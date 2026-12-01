@@ -3750,7 +3750,7 @@ właściwy sposób</value>
   </data>
   <data name="devices" xml:space="preserve">
     <value>Urządzenia</value>
-    <comment>Provider list group title for devices</comment>
+    <comment>Provider list group title for devices; also the desktop menu bar and tray menu's submenu that lists the network's devices</comment>
   </data>
   <data name="direct_update_allow" xml:space="preserve">
     <value>Pozwól</value>
@@ -6287,6 +6287,50 @@ który wysłaliśmy, aby zweryfikować twoją tożsamość.</value>
   <data name="network_earnings" xml:space="preserve">
     <value>Zarobki sieci</value>
     <comment>Used in Main/Account/AccountRootView.swift.</comment>
+  </data>
+  <data name="network_menu_badge_no_address" xml:space="preserve">
+    <value>Brak adresu</value>
+    <comment>Desktop menu bar and tray menu: a listener's badge. Its device has no address on the network yet, so nothing can reach it.</comment>
+  </data>
+  <data name="network_menu_badge_not_from_here" xml:space="preserve">
+    <value>Niedostępne stąd</value>
+    <comment>Desktop menu bar and tray menu: a listener's badge. This device can't send into the network's private addresses right now, so it can't reach the listener from here.</comment>
+  </data>
+  <data name="network_menu_badge_shared_port" xml:space="preserve">
+    <value>Współdzielony port</value>
+    <comment>Desktop menu bar and tray menu: a listener's badge. Another program listens on the same port on a narrower address, so the network can't reach this one.</comment>
+  </data>
+  <data name="network_menu_badge_waiting" xml:space="preserve">
+    <value>Oczekuje</value>
+    <comment>Desktop menu bar and tray menu: a device's badge in the Listeners submenu. It lists nothing to the network yet, because its person hasn't reviewed what it shares, or hasn't confirmed that computer's first list.</comment>
+  </data>
+  <data name="network_menu_listeners" xml:space="preserve">
+    <value>Usługi nasłuchujące</value>
+    <comment>Desktop menu bar and tray menu: the submenu that lists the services the network's devices listen on, each as its address and port with a description.</comment>
+  </data>
+  <data name="network_menu_more.one" xml:space="preserve">
+    <value>jeszcze {}</value>
+    <comment>Desktop menu bar and tray menu: the last line of a long Devices or Listeners submenu, how many more there are than the menu lists. {count} is that number, never 0.</comment>
+  </data>
+  <data name="network_menu_more.few" xml:space="preserve">
+    <value>jeszcze {}</value>
+    <comment>Desktop menu bar and tray menu: the last line of a long Devices or Listeners submenu, how many more there are than the menu lists. {count} is that number, never 0.</comment>
+  </data>
+  <data name="network_menu_more.many" xml:space="preserve">
+    <value>jeszcze {}</value>
+    <comment>Desktop menu bar and tray menu: the last line of a long Devices or Listeners submenu, how many more there are than the menu lists. {count} is that number, never 0.</comment>
+  </data>
+  <data name="network_menu_more.other" xml:space="preserve">
+    <value>jeszcze {}</value>
+    <comment>Desktop menu bar and tray menu: the last line of a long Devices or Listeners submenu, how many more there are than the menu lists. {count} is that number, never 0.</comment>
+  </data>
+  <data name="network_menu_offline" xml:space="preserve">
+    <value>Offline</value>
+    <comment>Desktop menu bar and tray menu: the header above the network's devices that are not connected now, in the Devices submenu; also a listener's badge, when its device's list is old and the device does not answer.</comment>
+  </data>
+  <data name="network_menu_review_in_app" xml:space="preserve">
+    <value>Sprawdź w aplikacji</value>
+    <comment>Desktop menu bar and tray menu, in the Listeners submenu: opens the app's window, where the person reviews what their devices list to the network, or confirms this computer's first list. The menu never does either itself.</comment>
   </data>
   <data name="network_name_changed_to_n" xml:space="preserve">
     <value>Nazwa sieci została zmieniona na {}</value>
