@@ -101,8 +101,8 @@ class SettingsPage {
   void OnSendFeedback(winrt::Windows::Foundation::IInspectable const&,
                       winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   // urnetwork://onboarding/feedback?token=&r=&why=: records the click for the
-  // campaign (GET /onboarding/feedback/{token}) and pre-fills the form with
-  // the rating and the reason the email button carried.
+  // campaign (GET /onboarding/feedback/{token}), pre-fills the form with the
+  // rating, and keeps the reason the email button carried for the send.
   void PrefillFromCampaign(std::string const& token, int rating, std::string const& reason);
 
   // --preview-ui only (Startup.h): raise the feedback acknowledgement, the
@@ -265,6 +265,10 @@ class SettingsPage {
   bool built_ = false;
   // a feedback send is out (FeedbackSendState.h)
   bool feedbackSending_ = false;
+  // the why= of the email link that opened the form (PrefillFromCampaign),
+  // sent with the next feedback as its email reason and cleared once one is
+  // sent; the sdk sends only the emails' reason ids, never free text
+  std::string feedbackEmailReason_;
 
   // ---- the code-built controls the loads write into ----
   winrt::Microsoft::UI::Xaml::Controls::TextBlock clientIdValue_{nullptr};
