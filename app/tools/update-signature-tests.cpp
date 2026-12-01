@@ -108,6 +108,53 @@ void Rfc8032() {
     carry = sum >> 8;
   }
   Check(!VerifyEd25519(pk2, malleated, FromHexString("72")), "S + L is refused");
+  auto sEqualsL = sig2;
+  for (int i = 0; i < 32; ++i) sEqualsL[32 + i] = sig_detail::kL[i];
+  Check(!VerifyEd25519(pk2, sEqualsL, FromHexString("72")), "S = L is refused");
+  auto flippedS = sig2;
+  flippedS[40] ^= 1;
+  Check(!VerifyEd25519(pk2, flippedS, FromHexString("72")), "a flipped S bit does not");
+  auto flippedKey = pk2;
+  flippedKey[3] ^= 1;
+  Check(!VerifyEd25519(flippedKey, sig2, FromHexString("72")), "a flipped key bit does not");
+  Check(!VerifyEd25519(pk2, sig2, FromHexString("73")), "a flipped message bit does not");
+
+  const auto pk3 = FromHex<32>("fc51cd8e6218a1a38da47ed00230f0580816ed13ba3303ac5deb911548908025");
+  const auto sig3 = FromHex<64>(
+      "6291d657deec24024827e69c3abe01a30ce548a284743a445e3680d7db5ac3ac18ff9b538d16f290ae67f760984dc6594a7c15e9716ed28dc027beceea1ec40a");
+  Check(VerifyEd25519(pk3, sig3, FromHexString("af82")), "RFC 8032 test 3 verifies");
+  Check(!VerifyEd25519(pk3, sig3, FromHexString("af83")), "RFC 8032 test 3 on a flipped message bit does not");
+
+  // Non-canonical encodings (RFC 8032 5.1.3: y >= p fails; x = 0 with the
+  // sign bit set fails). A key that decodes to the identity makes [S]B = R
+  // the whole check, so S = 1 and R = B "verify" under it unless the
+  // encoding is refused.
+  std::array<std::uint8_t, 64> baseSig{};
+  baseSig[0] = 0x58;
+  for (int i = 1; i < 32; ++i) baseSig[i] = 0x66;
+  baseSig[32] = 1;
+  std::array<std::uint8_t, 32> identity{};
+  identity[0] = 1;
+  Check(VerifyEd25519(identity, baseSig, "m"), "control: the canonical identity key accepts R = B, S = 1");
+  std::array<std::uint8_t, 32> yPlusP{};  // y = p + 1
+  yPlusP[0] = 0xee;
+  for (int i = 1; i < 31; ++i) yPlusP[i] = 0xff;
+  yPlusP[31] = 0x7f;
+  Check(!VerifyEd25519(yPlusP, baseSig, "m"), "a key with y >= p is refused");
+  auto negZero = identity;  // x = 0, sign bit 1
+  negZero[31] |= 0x80;
+  Check(!VerifyEd25519(negZero, baseSig, "m"), "a key with x = 0 and the sign bit set is refused");
+  auto nonCanonicalR = baseSig;  // R = B's y + p: same point, other bytes
+  {
+    int carry = 0;
+    for (int i = 0; i < 32; ++i) {
+      const int pByte = i == 0 ? 0xed : i == 31 ? 0x7f : 0xff;
+      const int sum = nonCanonicalR[i] + pByte + carry;
+      nonCanonicalR[i] = static_cast<std::uint8_t>(sum);
+      carry = sum >> 8;
+    }
+  }
+  Check(!VerifyEd25519(identity, nonCanonicalR, "m"), "a non-canonical R is refused");
 }
 
 void Base64() {
