@@ -638,14 +638,18 @@ struct MainWindow : MainWindowT<MainWindow> {
   // A notice's Get Pro: the client limit notice's, the Pro features notice's
   // and the device list's. The upgrade sheet, after the in-place conversion
   // for a guest: the balance banner's upgrade path, which changes the plan and
-  // never the provide mode.
-  void OpenNoticeUpgrade();
+  // never the provide mode. entryPoint and feature are the sheet's
+  // paywall.shown (ShowUpgradeSheet).
+  void OpenNoticeUpgrade(std::string entryPoint, std::string feature);
   // A sign-in the client limit refused (ApplyAuthState): its device list, or,
   // with that list open, what a retry of the sign-in answered.
   void OfferSignInManageDevices(std::string const& error);
   // the open device list, or none
   std::shared_ptr<urnw::ManageDevicesSheet> manageDevicesSheet_;
-  winrt::fire_and_forget ShowUpgradeSheet();
+  // The upgrade sheet, opened from entryPoint (URNET_PAYWALL_ENTRY_POINT_*)
+  // and, for a Pro feature gate, about feature (URNET_PAYWALL_FEATURE_*,
+  // else ""): its paywall.shown, once per opening.
+  winrt::fire_and_forget ShowUpgradeSheet(std::string entryPoint, std::string feature);
   // A guest's purchase entry: the in-place conversion first, then `checkout`
   // once it is done and the network no longer reads as a guest
   // (GuestUpgradeContinuation).
