@@ -369,6 +369,42 @@ inline bool operator!=(const BlockActionItem& a, const BlockActionItem& b) {
   return !(a == b);
 }
 
+// One dns lookup of the DNS editor's live list (sdk DnsLookup), with the sdk's
+// summary of what its row shows (urnet::describeDnsLookup). A lookup never
+// changes once the device makes it. Shown only: never logged, saved or sent.
+struct DnsLookupItem {
+  std::string id;
+  int64_t timeMillis = 0;  // unix ms when the result reached the app
+  std::string name;
+  std::string type;    // the record type's mnemonic: A, AAAA, HTTPS, TYPE<n>
+  std::string result;  // urnet::DnsLookupResult*
+  std::string rcode;
+  std::vector<std::string> addrs;
+  std::string server;  // the DoH host that answered now, or ""
+  bool cached = false;
+  bool stale = false;
+  int64_t latencyMillis = 0;
+  // urnet::DnsLookupSummary: the result's and the source's key ids, and the
+  // source's arguments
+  std::string resultKey;
+  std::string sourceKey;
+  std::string sourceNameProvider;
+  std::string sourceCountryCode;
+};
+
+inline bool operator==(const DnsLookupItem& a, const DnsLookupItem& b) {
+  return a.id == b.id && a.timeMillis == b.timeMillis && a.name == b.name &&
+         a.type == b.type && a.result == b.result && a.rcode == b.rcode &&
+         a.addrs == b.addrs && a.server == b.server && a.cached == b.cached &&
+         a.stale == b.stale && a.latencyMillis == b.latencyMillis &&
+         a.resultKey == b.resultKey && a.sourceKey == b.sourceKey &&
+         a.sourceNameProvider == b.sourceNameProvider &&
+         a.sourceCountryCode == b.sourceCountryCode;
+}
+inline bool operator!=(const DnsLookupItem& a, const DnsLookupItem& b) {
+  return !(a == b);
+}
+
 // A block action override ("split rule"): forces the host cluster local.
 struct SplitRule {
   std::string overrideId;
@@ -624,6 +660,8 @@ class SdkHost {
       std::function<void(std::optional<urnet::ProvideShareStatus>)>;
   // RequestDnsBlockedCount's answer, on the reader's thread.
   using DnsBlockedCountHandler = std::function<void(int64_t)>;
+  // The DNS editor's live lookups, newest first (SetDnsLookupsShown).
+  using DnsLookupsHandler = std::function<void(std::vector<DnsLookupItem>)>;
   using BlockerEnabledHandler = std::function<void(bool)>;
   // The transport bar's feed: the client (remote) distribution, published from
   // the SAME throughput tick as the points and only when it changed.
@@ -1448,6 +1486,15 @@ class SdkHost {
   // coalesce into one read; with no session nothing is read.
   void SetDnsBlockedCountHandler(DnsBlockedCountHandler h) { onDnsBlockedCount_ = std::move(h); }
   void RequestDnsBlockedCount() { dnsBlockedCountReader_.Request(); }
+  // The DNS editor's live lookups (sdk DnsLookupViewController), the twin of
+  // the local traffic list's block actions: the view controller is open while
+  // the editor shows and the window presents with a session, opened beside the
+  // block action view controller and closed with it, and its lookups are
+  // pushed through the handler as the block actions are. Returns at once: the
+  // open and the close run off the caller's thread. A close pushes an empty
+  // list.
+  void SetDnsLookupsHandler(DnsLookupsHandler h) { onDnsLookups_ = std::move(h); }
+  void SetDnsLookupsShown(bool shown);
   void SetBlockerEnabledHandler(BlockerEnabledHandler h) { onBlockerEnabled_ = std::move(h); }
   // RequestDrawerSeed's answer, on the seed reader's thread; it only marshals.
   using DrawerSeedHandler = std::function<void(DrawerSeed)>;
@@ -3103,6 +3150,33 @@ class SdkHost {
   DnsBlockedCountHandler onDnsBlockedCount_;
   void ReadDnsBlockedCountOnWorker();
   CoalescedWorker dnsBlockedCountReader_{[this] { ReadDnsBlockedCountOnWorker(); }};
+  // ---- the DNS editor's live lookups (SetDnsLookupsShown) ----
+  // Whether the editor shows: written on the UI thread, read under mutex_.
+  std::atomic<bool> dnsLookupsShown_{false};
+  // The open view controller and its listener, under mutex_. The listener
+  // holds the controller weakly, so a close never releases it under a read.
+  std::shared_ptr<urnet::DnsLookupViewController> dnsLookupVc_;
+  std::optional<urnet::Sub> dnsLookupsSub_;
+  // Under drawerMutex_: the open controller's generation, which drops a read
+  // of a closed one, and the last list pushed.
+  std::uint64_t dnsLookupsGeneration_ = 0;
+  std::vector<DnsLookupItem> lastDnsLookups_;
+  DnsLookupsHandler onDnsLookups_;
+  // Opens or closes the view controller for dnsLookupsShown_, under mutex_, as
+  // dnsLookupsOpener_'s job: a throw is logged, not propagated.
+  void ApplyDnsLookupsShownOnWorker();
+  // While the editor shows, from the job and SubscribeDrawer; seeds its own
+  // list. Caller holds mutex_.
+  void OpenDnsLookupsLocked();
+  // From the job and ClosePresentationLocked; pushes an empty list, and never
+  // throws. Caller holds mutex_.
+  void CloseDnsLookupsLocked();
+  // The controller's lookups, newest first, pushed when they changed: on an
+  // sdk callback thread, or for the seed with mutex_ held.
+  void PublishDnsLookups(urnet::DnsLookupViewController const& controller,
+                         std::uint64_t generation);
+  // Stopped with statsPublisher_ for the same reason: its job takes mutex_.
+  CoalescedWorker dnsLookupsOpener_{[this] { ApplyDnsLookupsShownOnWorker(); }};
   // ---- the slow-internet feed (SetTransportDelayHandler) ----
   // The session's device handle, the session it belongs to, the last reading
   // and whether the remote is connected, behind their own leaf lock: never

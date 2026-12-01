@@ -292,7 +292,8 @@ std::wstring DnsPresetName(std::string const& nameKey, std::string const& namePr
 // resolver's status with its actions, the verification and the blocked
 // lookups count (C6, C8, I3); under Custom, today's resolver switches,
 // suggested servers and server lists. Then Fast DNS on connect, with the
-// preset note (C7), and the footnote.
+// preset note (C7), and the footnote. Last, the device's recent lookups, live
+// while the sheet shows, as the split rules sheet lists the routing activity.
 //
 // The draft is an sdk DnsResolverSettings, changed only through the sdk's
 // helpers -- urnet::dnsResolverSettingsWithPreset for a pick,
@@ -320,6 +321,9 @@ class DnsEditorSheet : public std::enable_shared_from_this<DnsEditorSheet> {
   void SetStatus(std::optional<urnet::DnsResolverStatus> status);
   // A blocked count read (SdkHost::RequestDnsBlockedCount) while it is open.
   void SetBlockedCount(int64_t count);
+  // A live lookups push while it is open, newest first
+  // (SdkHost::SetDnsLookupsShown).
+  void SetLookups(std::vector<DnsLookupItem> const& lookups);
   // Whether the blocked count shows, so the page reads it on its clock while
   // the sheet is open (I3).
   bool ShowsBlockedCount() const { return static_cast<bool>(blockedCountText_); }
@@ -372,6 +376,15 @@ class DnsEditorSheet : public std::enable_shared_from_this<DnsEditorSheet> {
                     ListMember member);
   void BuildPersonalIdField(winrt::Microsoft::UI::Xaml::Controls::StackPanel const& parent,
                             urnet::DnsPreset const& preset);
+  // The recent lookups: the title, the privacy note, and the rows, or the line
+  // shown while there are none.
+  void BuildLookupsSection(winrt::Microsoft::UI::Xaml::Controls::StackPanel const& parent);
+  // A lookup's three lines, built once: a lookup never changes.
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel BuildLookupRow(
+      DnsLookupItem const& lookup) const;
+  // Who answered a lookup, named as the picker names it; empty for a key this
+  // build does not know.
+  std::wstring LookupSourceLabel(DnsLookupItem const& lookup) const;
   // A pick was chosen: the draft takes it through the sdk, a Use my account
   // pick once its id validates (OnPersonalIdChanged).
   void SelectPick(size_t index);
@@ -425,6 +438,12 @@ class DnsEditorSheet : public std::enable_shared_from_this<DnsEditorSheet> {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock blockedCountText_{nullptr};
   // the preset's name the blocked count names
   std::wstring blockedCountPresetName_;
+  // the recent lookups' rows, newest first, each kept by its lookup's id for
+  // as long as the lookup is listed; the line shown while there are none
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel lookupsList_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock lookupsEmpty_{nullptr};
+  std::unordered_map<std::string, winrt::Microsoft::UI::Xaml::Controls::StackPanel>
+      lookupRows_;
 
   // an sdk-edited copy of the reading, what Update applies
   std::optional<urnet::DnsResolverSettings> draft_;

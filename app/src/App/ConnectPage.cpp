@@ -1978,6 +1978,16 @@ void ConnectPage::WireDrawerFeeds() {
       }
     });
   });
+  // The open editor's live lookups, newest first, pushed like the block
+  // actions while it shows (ShowDnsSheet, SdkHost::SetDnsLookupsShown).
+  sdk.SetDnsLookupsHandler([queue, weak](std::vector<urnw::DnsLookupItem> lookups) {
+    queue.TryEnqueue([weak, lookups = std::move(lookups)] {
+      if (auto self = weak.get()) {
+        auto& page = self->connect();
+        if (page.dnsSheet_) page.dnsSheet_->SetLookups(lookups);
+      }
+    });
+  });
   // the transport distribution: SdkHost reads it on the same throughput tick as
   // the points and pushes only when it changed, so this can apply every push
   sdk.SetTransportDistributionHandler([queue, weak](urnw::TransportDistributionSnapshot d) {
@@ -4804,6 +4814,9 @@ winrt::fire_and_forget ConnectPage::ShowDnsSheet() {
     // open editor (macOS parity), while status pushes reach it (SetStatus)
     dnsSheet_ = urnw::DnsEditorSheet::Create(self->Content().XamlRoot(), Sdk(), dnsSettings_,
                                              dnsStatus_, countryCode_, countryName_);
+    // its live lookups while it shows, which reach it through
+    // SetDnsLookupsHandler once dnsSheet_ is set
+    Sdk().SetDnsLookupsShown(true);
     co_await dnsSheet_->Dialog().ShowAsync();
     // "Change location" under a provider that isn't answering closed the
     // editor for the location chooser, which opens once it is gone
@@ -4811,6 +4824,7 @@ winrt::fire_and_forget ConnectPage::ShowDnsSheet() {
   } catch (...) {
   }
   dnsSheet_.reset();
+  Sdk().SetDnsLookupsShown(false);
   w_.SetSheetOpen(false);
   if (changeLocation) ShowLocationChooserSheet();
 }
