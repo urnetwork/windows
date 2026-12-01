@@ -246,9 +246,11 @@ void SubscriptionBalanceStore::ReportCardPayment(uint64_t attempt, std::string c
   }
   const uint32_t generation = generation_;
   auto queue = queue_;
+  const std::string reportedId = !subscriptionId.empty() ? subscriptionId : sessionId;
   sdk_.api().reportStripePurchase(
-      args, [this, queue, generation, attempt](std::optional<urnet::VerifyStorePurchaseResult> result,
-                                               std::optional<std::string> err) {
+      args, [this, queue, generation, attempt, reportedId](
+                std::optional<urnet::VerifyStorePurchaseResult> result,
+                std::optional<std::string> err) {
         // an sdk thread, once, after the sdk's retries (about 21 minutes for a
         // pending hosted checkout): only marshal (the store lives for the
         // process, owned by AppController)
@@ -267,8 +269,16 @@ void SubscriptionBalanceStore::ReportCardPayment(uint64_t attempt, std::string c
         } else if (!status.empty()) {
           LogInfo("balance: card payment report: {}", status);
         }
-        queue.TryEnqueue([this, generation, attempt, credited, text, code] {
+        // what the attempt's purchase events end with: the invoice the answer
+        // names (the server's ledgers key the credit on it), else reportedId
+        const std::string storeId =
+            result ? urnet::purchaseReportStoreId(result, reportedId) : std::string();
+        queue.TryEnqueue([this, generation, attempt, credited, text, code, storeId] {
           if (generation != generation_) return;  // a sign-out superseded the attempt
+          if (!storeId.empty()) {
+            cardReportAttempt_ = attempt;
+            cardReportStoreId_ = storeId;
+          }
           switch (CardReportOutcomeFor(credited, text.has_value())) {
             case CardReportOutcome::Credited:
               // the server holds the credit: read the balance now, which also

@@ -1109,8 +1109,12 @@ void UpgradeSheet::EmitPurchase(const char* outcome, std::string const& errorCla
   }
   // the end carries what the purchase charged: an invoice's quote
   events.SetPurchaseTerms(trial, price, currency);
+  // a card's: the invoice its report's answer names, else the id the sheet
+  // reported it by
+  const std::string answeredId = balance_.CardReportStoreId(cardAttempt_);
+  const std::string reportedId = paySheetActive_ ? paySheetSubscriptionId_ : checkoutSessionId_;
   const std::string storeId =
-      coin ? std::string() : (paySheetActive_ ? paySheetSubscriptionId_ : checkoutSessionId_);
+      coin ? std::string() : (answeredId.empty() ? reportedId : answeredId);
   if (out == "completed") {
     events.CompletePurchase(storeId);
   } else if (out == "cancelled") {
