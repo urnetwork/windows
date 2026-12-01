@@ -2118,7 +2118,9 @@ void SettingsPage::ShowPreviewSnackbar() {
 void SettingsPage::PrefillFromCampaign(std::string const& token, int rating,
                                        std::string const& reason) {
   if (1 <= rating && rating <= 5) w_.FeedbackRating().Value(static_cast<double>(rating));
-  if (!reason.empty()) w_.FeedbackText().Text(winrt::to_hstring(reason));
+  // the reason goes with the send as the feedback's email reason; the text
+  // stays the user's own words (it used to get the raw reason id)
+  feedbackEmailReason_ = reason;
   if (token.empty() || !Sdk().IsLoggedIn()) return;
   Sdk().api().onboardingFeedbackToken(
       token, rating, reason,
@@ -2162,6 +2164,8 @@ void SettingsPage::OnSendFeedback(IInspectable const&, RoutedEventArgs const&) {
     needs.other = text;
     args.needs = needs;
   }
+  const std::string sentEmailReason = feedbackEmailReason_;
+  if (!sentEmailReason.empty()) args.email_reason = sentEmailReason;
   const bool attachLogs =
       w_.FeedbackIncludeLogs().IsChecked() && w_.FeedbackIncludeLogs().IsChecked().Value();
   const int64_t sentRating = args.star_count;  // for feedback.submitted
@@ -2171,7 +2175,7 @@ void SettingsPage::OnSendFeedback(IInspectable const&, RoutedEventArgs const&) {
   auto queue = w_.DispatcherQueue();
   auto weak = w_.get_weak();
   Sdk().api().sendFeedback(
-      args, [queue, weak, attachLogs, sentRating, sentText](
+      args, [queue, weak, attachLogs, sentRating, sentText, sentEmailReason](
                 std::optional<urnet::FeedbackSendResult> result, std::optional<std::string> err) {
         // FeedbackSendResult carries NO error field - only feedback_id - so a
         // result plus no transport error is the whole success test. Reporting
@@ -2184,7 +2188,8 @@ void SettingsPage::OnSendFeedback(IInspectable const&, RoutedEventArgs const&) {
         // will actually read. A client-minted id correlates with nothing.
         std::string feedbackId;
         if (ok && result->feedback_id) feedbackId = *result->feedback_id;
-        queue.TryEnqueue([weak, ok, error, attachLogs, feedbackId, sentRating, sentText] {
+        queue.TryEnqueue([weak, ok, error, attachLogs, feedbackId, sentRating, sentText,
+                          sentEmailReason] {
           auto self = weak.get();
           if (!self) return;
           auto& page = self->settings();
@@ -2195,7 +2200,11 @@ void SettingsPage::OnSendFeedback(IInspectable const&, RoutedEventArgs const&) {
                 InfoBarSeverity::Error);
             return;
           }
-          if (Sdk().eventsReady()) Sdk().events().FeedbackSubmitted(sentRating, "", sentText);
+          // the email's answer went with this feedback; a later one is not the email's
+          if (page.feedbackEmailReason_ == sentEmailReason) page.feedbackEmailReason_.clear();
+          if (Sdk().eventsReady()) {
+            Sdk().events().FeedbackSubmitted(sentRating, sentEmailReason, sentText);
+          }
           page.settingsSnackbar().Show(Loc("thanks_for_the_feedback"),
                                        InfoBarSeverity::Success);
           self->FeedbackText().Text(L"");
