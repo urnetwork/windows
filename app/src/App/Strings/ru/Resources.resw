@@ -10255,6 +10255,10 @@
     <value>Создано {0} из {1}.</value>
     <comment>Create proxy: a batch stopped early; how many of the requested proxies were created</comment>
   </data>
+  <data name="site_unique_exit_pending" xml:space="preserve">
+    <value>Выход ещё не подтверждён. Трафик пойдёт после первой проверки.</value>
+    <comment>Proxies list: a strict-mode unique exit proxy's new exit, after a create or a rotate, is not confirmed yet (exit.state pending); the proxy carries no traffic until its first check through its own tunnel, which runs on its first use</comment>
+  </data>
   <data name="site_unique_exit_pro_note" xml:space="preserve">
     <value>Уникальные IP выхода входят в UR Pro.</value>
     <comment>Create proxy: why choosing a unique exit IP opens the Pro upgrade</comment>
@@ -10266,6 +10270,18 @@
   <data name="site_unique_exit_reason_manual" xml:space="preserve">
     <value>Выход потерян. Нажмите «Сменить выход», чтобы выбрать новый.</value>
     <comment>Proxies list: a manual-mode unique exit proxy lost its exit and waits for the customer to rotate it (state_reason manual)</comment>
+  </data>
+  <data name="site_unique_exit_reason_strict_exit_class" xml:space="preserve">
+    <value>Выход больше не резидентный. Трафик приостановлен. Нажмите «Сменить выход», чтобы выбрать новый.</value>
+    <comment>Proxies list: a strict-mode unique exit proxy with the residential lock holds its traffic because its exit no longer counts as residential (state_reason exit_class); the customer rotates it to a new residential exit</comment>
+  </data>
+  <data name="site_unique_exit_reason_strict_ip_changed" xml:space="preserve">
+    <value>IP выхода изменился. Трафик приостановлен, пока не вернётся исходный IP. Нажмите «Сменить выход», чтобы выбрать новый.</value>
+    <comment>Proxies list: a strict-mode unique exit proxy holds its traffic because its exit answered from another IP address than the one it was pinned to (state_reason ip_changed); traffic resumes if the original address comes back, or the customer rotates it</comment>
+  </data>
+  <data name="site_unique_exit_reason_strict_offline" xml:space="preserve">
+    <value>Выход недоступен. Трафик приостановлен, пока он не вернётся. Нажмите «Сменить выход», чтобы выбрать новый.</value>
+    <comment>Proxies list: a strict-mode unique exit proxy holds its traffic because its exit is offline or unreachable (state_reason offline or unreachable, replace_mode strict); traffic resumes when the pinned address answers again, or the customer rotates it</comment>
   </data>
   <data name="site_unique_exit_replacing" xml:space="preserve">
     <value>Замена выхода…</value>
