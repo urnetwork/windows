@@ -529,6 +529,8 @@
     <ClInclude Include="OrderedWorker.h" />
     <!-- header-only and WinRT-free: tools/app-rule-rows-tests.cpp runs it -->
     <ClInclude Include="AppRuleRows.h" />
+    <!-- header-only and WinRT-free: tools/section-at-top-tests.cpp runs it -->
+    <ClInclude Include="SectionAtTop.h" />
     <ClInclude Include="Startup.h" />
     <ClInclude Include="SubscriptionBalance.h" />
     <ClInclude Include="SupportContact.h" />

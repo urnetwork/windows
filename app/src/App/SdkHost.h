@@ -670,8 +670,11 @@ class SdkHost {
       std::function<void(std::optional<urnet::HotspotProxyStatus>)>;
   // RequestDnsBlockedCount's answer, on the reader's thread.
   using DnsBlockedCountHandler = std::function<void(int64_t)>;
-  // The DNS editor's live lookups, newest first (SetDnsLookupsShown).
-  using DnsLookupsHandler = std::function<void(std::vector<DnsLookupItem>)>;
+  // The DNS editor's live lookups, newest first, and the count of the newer
+  // ones they hold back away from the list's top (SetDnsLookupsShown,
+  // SetDnsLookupsAtTop).
+  using DnsLookupsHandler =
+      std::function<void(std::vector<DnsLookupItem>, int64_t pendingCount)>;
   using BlockerEnabledHandler = std::function<void(bool)>;
   // The transport bar's feed: the client (remote) distribution, published from
   // the SAME throughput tick as the points and only when it changed.
@@ -1508,6 +1511,12 @@ class SdkHost {
   // list.
   void SetDnsLookupsHandler(DnsLookupsHandler h) { onDnsLookups_ = std::move(h); }
   void SetDnsLookupsShown(bool shown);
+  // Whether the editor's list is at the top of its lookups, which the view
+  // controller is told: away from the top it holds the list still and counts
+  // the newer lookups, which the pushes carry as the pending count, and back
+  // at the top it shows them all. The editor reports it as it opens, at the
+  // top, and at each change. Returns at once, as above.
+  void SetDnsLookupsAtTop(bool atTop);
   void SetBlockerEnabledHandler(BlockerEnabledHandler h) { onBlockerEnabled_ = std::move(h); }
   // RequestDrawerSeed's answer, on the seed reader's thread; it only marshals.
   using DrawerSeedHandler = std::function<void(DrawerSeed)>;
@@ -3228,19 +3237,29 @@ class SdkHost {
   void ReadDnsBlockedCountOnWorker();
   CoalescedWorker dnsBlockedCountReader_{[this] { ReadDnsBlockedCountOnWorker(); }};
   // ---- the DNS editor's live lookups (SetDnsLookupsShown) ----
-  // Whether the editor shows: written on the UI thread, read under mutex_.
+  // Whether the editor shows, and whether its list is at the top of its
+  // lookups: written on the UI thread, read under mutex_.
   std::atomic<bool> dnsLookupsShown_{false};
+  std::atomic<bool> dnsLookupsAtTop_{true};
   // The open view controller and its listener, under mutex_. The listener
   // holds the controller weakly, so a close never releases it under a read.
   std::shared_ptr<urnet::DnsLookupViewController> dnsLookupVc_;
   std::optional<urnet::Sub> dnsLookupsSub_;
+  // Held across one read of the controller and its push, so the pushes arrive
+  // in the order of their reads: a new lookup and a moved top are told on
+  // different threads, and an older read pushed last would hide the rows the
+  // top just showed. Only drawerMutex_ is taken while it is held, and it comes
+  // after mutex_ when both are held (the seed).
+  std::mutex dnsLookupsPublishMutex_;
   // Under drawerMutex_: the open controller's generation, which drops a read
-  // of a closed one, and the last list pushed.
+  // of a closed one, and the last list and pending count pushed.
   std::uint64_t dnsLookupsGeneration_ = 0;
   std::vector<DnsLookupItem> lastDnsLookups_;
+  int64_t lastDnsLookupsPendingCount_ = 0;
   DnsLookupsHandler onDnsLookups_;
-  // Opens or closes the view controller for dnsLookupsShown_, under mutex_, as
-  // dnsLookupsOpener_'s job: a throw is logged, not propagated.
+  // Opens or closes the view controller for dnsLookupsShown_ and tells an open
+  // one dnsLookupsAtTop_, under mutex_, as dnsLookupsOpener_'s job: a throw is
+  // logged, not propagated.
   void ApplyDnsLookupsShownOnWorker();
   // While the editor shows, from the job and SubscribeDrawer; seeds its own
   // list. Caller holds mutex_.
@@ -3248,8 +3267,8 @@ class SdkHost {
   // From the job and ClosePresentationLocked; pushes an empty list, and never
   // throws. Caller holds mutex_.
   void CloseDnsLookupsLocked();
-  // The controller's lookups, newest first, pushed when they changed: on an
-  // sdk callback thread, or for the seed with mutex_ held.
+  // The controller's lookups, newest first, and its pending count, pushed when
+  // either changed: on an sdk callback thread, or for the seed with mutex_ held.
   void PublishDnsLookups(urnet::DnsLookupViewController const& controller,
                          std::uint64_t generation);
   // Stopped with statsPublisher_ for the same reason: its job takes mutex_.
