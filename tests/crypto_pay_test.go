@@ -372,8 +372,9 @@ func TestCryptoPayUpgradeSheetWiring(t *testing.T) {
 		"conststd::stringproduct=coinProduct.empty()?std::string(PlanProduct(yearly)):coinProduct;",
 		"constbooltrial=cryptopay::PurchaseHasTrial(purchaseMethod_,yearly);",
 		"if(coin&&0<purchasePriceUsd_)price=purchasePriceUsd_;",
-		"events.PurchaseStarted(store,product,", "events.PurchaseCompleted(store,product,",
-		"events.PurchaseCancelled(store,product,", "events.PurchaseFailed(store,product,")
+		"events.StartPurchase(store,product,", "events.SetPurchaseTerms(trial,price,currency);",
+		"events.CompletePurchase(storeId);", "events.CancelPurchase();",
+		"events.FailPurchase(errorClass,storeId);")
 	if strings.Contains(emit, "(store,PlanProduct(") {
 		t.Error("UpgradeSheet::EmitPurchase names the plan's product for every method; a coin's purchase names the sdk's pro_yearly_<ticker>")
 	}
@@ -711,7 +712,7 @@ func TestCryptoPayHidesTrialAndRenewalWordingForACoin(t *testing.T) {
 	emit := cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", sheets, "void UpgradeSheet::EmitPurchase("))
 	requireCryptoPay(t, "UpgradeSheet::EmitPurchase", emit,
 		"constboolyearly=coin||plans_.Yearly();",
-		"events.PurchaseStarted(store,product,PlanName(yearly),")
+		"events.StartPurchase(store,product,PlanName(yearly),")
 	checkout := cryptoPayCode(definitionBody(t, "Onboarding.cpp", onboarding, "void Onboarding::StartCheckout("))
 	for name, code := range map[string]string{"UpgradeSheet::EmitPurchase": emit, "Onboarding::StartCheckout": checkout} {
 		for _, plan := range []string{"CryptoPlanFor(", "kPlanYearlyOnboarding", `"yearly_onboarding"`} {

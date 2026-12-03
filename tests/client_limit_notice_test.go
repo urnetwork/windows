@@ -209,12 +209,13 @@ func TestClientLimitNoticeWindowWiring(t *testing.T) {
 		"ClientLimitNotice().Content(actions);")
 	upgrade := source[strings.Index(source, "clientLimitUpgrade_.Click("):]
 	upgrade = upgrade[:strings.Index(upgrade, "});")]
-	provideRequire(t, "the notice's Get Pro", upgrade, "self->OpenNoticeUpgrade();")
+	provideRequire(t, "the notice's Get Pro", upgrade,
+		"self->OpenNoticeUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_CLIENT_LIMIT);")
 	// a guest converts first and then gets the sheet; anyone else gets it at once
-	flow := definitionBody(t, "MainWindow.xaml.cpp", source, "void MainWindow::OpenNoticeUpgrade() {")
+	flow := definitionBody(t, "MainWindow.xaml.cpp", source, "void MainWindow::OpenNoticeUpgrade(std::string entryPoint, std::string feature) {")
 	provideRequireOrder(t, "OpenNoticeUpgrade", flow, "if (balance_.guest) {", "DivertGuestToConversion(")
-	provideRequireOrder(t, "OpenNoticeUpgrade", flow, "DivertGuestToConversion(", "self->ShowUpgradeSheet();")
-	provideRequireOrder(t, "OpenNoticeUpgrade", flow, "return;", "ShowUpgradeSheet();\n}")
+	provideRequireOrder(t, "OpenNoticeUpgrade", flow, "DivertGuestToConversion(", "self->ShowUpgradeSheet(entryPoint, feature);")
+	provideRequireOrder(t, "OpenNoticeUpgrade", flow, "return;", "ShowUpgradeSheet(entryPoint, feature);\n}")
 
 	ids := xamlAutomationIds(t, filepath.Join(repositoryRoot(t), "app", "src", "App", "MainWindow.xaml"))
 	if got := ids["ClientLimitNotice"]; got != "acceptance.client-limit.notice" {
