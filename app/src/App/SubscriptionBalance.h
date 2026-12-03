@@ -243,6 +243,13 @@ class SubscriptionBalanceStore {
   // The kept refusal's purchase.failed event was sent, by whichever sheet
   // showed it first.
   void MarkCardRefusalEventSent(uint64_t attempt);
+  // The Stripe id `attempt`'s purchase events end with, from its card payment
+  // report's answer (urnet::purchaseReportStoreId): the invoice the answer
+  // names, which the server's ledgers key the credit on, else the id it was
+  // reported by. "" until that report answers, and for any other attempt.
+  std::string CardReportStoreId(uint64_t attempt) const {
+    return attempt != 0 && attempt == cardReportAttempt_ ? cardReportStoreId_ : std::string();
+  }
 
   BalanceSnapshot Current() const { return snapshot_; }
   BalancePollState CurrentPoll() const {
@@ -363,6 +370,10 @@ class SubscriptionBalanceStore {
   uint32_t generation_ = 0;      // drops fetch results from a superseded session
   // the purchase attempts, and the newest one's refused card payment
   CardRefusalKeeper cardRefusals_;
+  // the attempt whose card payment report answered last, and the Stripe id
+  // its purchase events end with (CardReportStoreId)
+  uint64_t cardReportAttempt_ = 0;
+  std::string cardReportStoreId_;
   // the session's subscription state tracker and its listener's subscription
   // (urnet::Sub unsubscribes when it goes); none signed out
   urnet::SubscriptionStateTracker subscriptionState_;

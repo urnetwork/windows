@@ -18,6 +18,7 @@
 #include "AppController.h"
 #include "ClientEvents.h"
 #include "DataInfo.h"
+#include <urnetwork_sdk.h>
 #include "GuestConversion.h"
 #include "Log.h"
 #include "OnboardingRouting.h"
@@ -267,7 +268,7 @@ MainWindow::MainWindow() {
   cryptoAccount_ = std::make_unique<urnw::CryptoAccountRows>();
   AccountPlanExtraHost().Children().InsertAt(0, cryptoAccount_->Build());
   cryptoAccount_->onRenew = [weak = get_weak()] {
-    if (auto self = weak.get()) self->ShowUpgradeSheet();
+    if (auto self = weak.get()) self->ShowUpgradeSheet(URNET_PAYWALL_ENTRY_POINT_GET_PRO, "");
   };
   cryptoAccount_->onOpenInvoice = [weak = get_weak()] {
     if (auto self = weak.get()) self->ShowCryptoInvoice();
@@ -318,10 +319,10 @@ MainWindow::MainWindow() {
       if (!self) return;
       if (self->balance_.guest) {
         self->DivertGuestToConversion([weak] {
-          if (auto self = weak.get()) self->ShowUpgradeSheet();
+          if (auto self = weak.get()) self->ShowUpgradeSheet(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, "");
         });
       } else {
-        self->ShowUpgradeSheet();
+        self->ShowUpgradeSheet(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, "");
       }
     });
     BalanceWarning().ActionButton(getPro);
@@ -379,7 +380,8 @@ MainWindow::MainWindow() {
     Automation::AutomationProperties::SetAutomationId(clientLimitUpgrade_,
                                                       L"acceptance.client-limit.upgrade");
     clientLimitUpgrade_.Click([weak = get_weak()](auto const&, auto const&) {
-      if (auto self = weak.get()) self->OpenNoticeUpgrade();
+      if (auto self = weak.get())
+        self->OpenNoticeUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_CLIENT_LIMIT);
     });
     ClientLimitNotice().ActionButton(clientLimitUpgrade_);
     // A plan already at its most devices: the device list, where a removal
@@ -421,7 +423,8 @@ MainWindow::MainWindow() {
     upgrade.Content(LocBox("get_pro"));
     Automation::AutomationProperties::SetAutomationId(upgrade, L"acceptance.pro-features.upgrade");
     upgrade.Click([weak = get_weak()](auto const&, auto const&) {
-      if (auto self = weak.get()) self->OpenNoticeUpgrade();
+      if (auto self = weak.get())
+        self->OpenNoticeUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_PROXY_PROTOCOL);
     });
     ProFeaturesNotice().ActionButton(upgrade);
     Button manage;
@@ -457,7 +460,7 @@ MainWindow::MainWindow() {
     solidBannerAction(lowDataWarningUpgrade_);
     lowDataWarningUpgrade_.Content(LocBox("get_pro"));
     lowDataWarningUpgrade_.Click([weak = get_weak()](auto const&, auto const&) {
-      if (auto self = weak.get()) self->OpenNoticeUpgrade();
+      if (auto self = weak.get()) self->OpenNoticeUpgrade(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, "");
     });
     LowDataWarningNotice().ActionButton(lowDataWarningUpgrade_);
     LowDataWarningNotice().Closed(
@@ -2478,7 +2481,7 @@ void MainWindow::HandleOnboardingLink(std::string const& url) {
         if (!onboarding_) ShowOnboarding();  // builds it (and shows page 1)
         if (onboarding_) onboarding_->ShowOffer();
       } else {
-        ShowUpgradeSheet();
+        ShowUpgradeSheet(URNET_PAYWALL_ENTRY_POINT_EMAIL_LINK, "");
       }
       break;
     case urnw::OnboardingLink::Feedback: {
@@ -2654,7 +2657,7 @@ winrt::fire_and_forget MainWindow::ShowCryptoInvoice() {
   self->sheetOpen_ = false;
   if (guestSignInRequired) {
     self->DivertGuestToConversion([weak = self->get_weak()] {
-      if (auto self = weak.get()) self->ShowUpgradeSheet();
+      if (auto self = weak.get()) self->ShowUpgradeSheet(URNET_PAYWALL_ENTRY_POINT_OTHER, "");
     });
   }
 }
@@ -2857,15 +2860,15 @@ void MainWindow::ApplyClientLimitNotice() {
   bar.IsOpen(true);
 }
 
-void MainWindow::OpenNoticeUpgrade() {
+void MainWindow::OpenNoticeUpgrade(std::string entryPoint, std::string feature) {
   // a guest first creates a full account, then the sheet (GuestUpgradeContinuation)
   if (balance_.guest) {
-    DivertGuestToConversion([weak = get_weak()] {
-      if (auto self = weak.get()) self->ShowUpgradeSheet();
+    DivertGuestToConversion([weak = get_weak(), entryPoint, feature] {
+      if (auto self = weak.get()) self->ShowUpgradeSheet(entryPoint, feature);
     });
     return;
   }
-  ShowUpgradeSheet();
+  ShowUpgradeSheet(entryPoint, feature);
 }
 
 // ---- the Pro features notice (ProFeaturesNotice.h) ------------------------------
@@ -2962,7 +2965,8 @@ winrt::fire_and_forget MainWindow::ShowManageDevicesSheet(bool forSignIn, hstrin
   // a proxy removed there changes what the Pro features notice says
   urnw::App().RefreshProFeatures();
   // its Pro features notice's Get Pro, now that no sheet is open
-  if (upgrade) self->OpenNoticeUpgrade();
+  if (upgrade)
+    self->OpenNoticeUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_PROXY_PROTOCOL);
 }
 
 void MainWindow::OfferSignInManageDevices(std::string const& error) {
@@ -3206,7 +3210,11 @@ void MainWindow::OnOpenUpgrade(IInspectable const&, RoutedEventArgs const&) {
     login_->OpenGuestConversion();
     return;
   }
-  ShowUpgradeSheet();
+  // a blocked connect's sheet (OpenUpgradeForBlockedConnect) is the balance's;
+  // the plan card's and the menus' are a Get Pro
+  ShowUpgradeSheet(upgradeForBlockedConnect_ ? URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA
+                                             : URNET_PAYWALL_ENTRY_POINT_GET_PRO,
+                   "");
 }
 
 void MainWindow::DivertGuestToConversion(std::function<void()> checkout) {
@@ -3246,12 +3254,12 @@ void MainWindow::OnRetryPlan(IInspectable const&, RoutedEventArgs const&) {
   Balance().Refresh();
 }
 
-winrt::fire_and_forget MainWindow::ShowUpgradeSheet() {
+winrt::fire_and_forget MainWindow::ShowUpgradeSheet(std::string entryPoint, std::string feature) {
   // No purchase for a legacy guest network: whatever was bought would stay
   // on a network with no login (every entry point lands here or checks first)
   if (balance_.guest) {
-    DivertGuestToConversion([weak = get_weak()] {
-      if (auto self = weak.get()) self->ShowUpgradeSheet();
+    DivertGuestToConversion([weak = get_weak(), entryPoint, feature] {
+      if (auto self = weak.get()) self->ShowUpgradeSheet(entryPoint, feature);
     });
     co_return;
   }
@@ -3265,6 +3273,8 @@ winrt::fire_and_forget MainWindow::ShowUpgradeSheet() {
         urnw::datainfo::UpgradeShowsFreeRefresh(upgradeForBlockedConnect_, balance_.isPro);
     self->upgradeSheet_ = urnw::UpgradeSheet::Create(Content().XamlRoot(), Sdk(), Balance(),
                                                      urnw::pages::CryptoInvoice(), freeRefresh);
+    // the paywall impression, once for this opening
+    if (Sdk().eventsReady()) Sdk().events().PaywallShown(entryPoint, feature, self->balance_.offer.active);
     co_await self->upgradeSheet_->Dialog().ShowAsync();
     guestSignInRequired = self->upgradeSheet_->GuestSignInRequired();
   } catch (...) {
@@ -3274,8 +3284,8 @@ winrt::fire_and_forget MainWindow::ShowUpgradeSheet() {
   // the server refused the checkout for a guest network the balance had not
   // reported yet: the conversion, then the upgrade once it is done
   if (guestSignInRequired) {
-    self->DivertGuestToConversion([weak = self->get_weak()] {
-      if (auto self = weak.get()) self->ShowUpgradeSheet();
+    self->DivertGuestToConversion([weak = self->get_weak(), entryPoint, feature] {
+      if (auto self = weak.get()) self->ShowUpgradeSheet(entryPoint, feature);
     });
   }
 }

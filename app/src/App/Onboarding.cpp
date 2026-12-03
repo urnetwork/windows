@@ -13,6 +13,7 @@
 #include <winrt/Windows.UI.ViewManagement.h>
 
 #include "ClientEvents.h"
+#include <urnetwork_sdk.h>
 #include "CryptoInvoice.h"
 #include "CryptoPaySdk.h"
 #include "Localization.h"
@@ -180,11 +181,15 @@ void Onboarding::Show() {
   standalone_ = false;
   offerIssued_ = false;
   introOfferShown_ = false;
+  planPaywallShown_ = false;
+  offerPaywallShown_ = false;
+  offerDecisionRecorded_ = false;
   step_ = 0;  // no page yet: the first ShowStep completes nothing
   balance_ = Balance().Current();
   // the in-app offer experiment: the holdout gets the four-page flow with the
   // regular picker and never the issue call
   offerEnabled_ = OfferPageEnabled(balance_.offerVariant);
+  RecordOfferDecision();
   if (referralDone_) {
     referralDone_.Content(winrt::box_value(offerEnabled_ ? Loc("next") : Loc("get_connected")));
   }
@@ -200,6 +205,8 @@ void Onboarding::ShowOffer() {
   standalone_ = true;
   offerEnabled_ = true;
   offerIssued_ = true;  // the link's offer already exists: never re-issued
+  planPaywallShown_ = false;
+  offerPaywallShown_ = false;
   step_ = 0;
   balance_ = Balance().Current();
   ApplyPrices();
@@ -275,6 +282,18 @@ void Onboarding::ApplyPrices() {
                                     balance_.offerVariant, tier.name, offer.firstYear,
                                     offer.currency, OfferExpiresInSeconds(offer));
   }
+}
+
+void Onboarding::RecordOfferDecision() {
+  // the flow's own decision (ShowOffer's email link makes none), once the
+  // plan response has given the in-app offer's arm, in either arm; the
+  // event's shows prop is the SDK's rule (urnet_welcome_offer_shows), which
+  // OfferPageEnabled is for a platform that can always show the offer
+  if (offerDecisionRecorded_ || standalone_ || !visible_ || !balance_.loaded) return;
+  if (!Sdk().eventsReady()) return;
+  offerDecisionRecorded_ = true;
+  Sdk().events().OfferScreenEligible("intro_step", balance_.offerExperimentId,
+                                     balance_.offerVariant, true);
 }
 
 void Onboarding::IssueOffer() {
@@ -388,6 +407,7 @@ void Onboarding::OnBalance(BalanceSnapshot const& snapshot) {
     if (referralDone_) referralDone_.Content(winrt::box_value(Loc("get_connected")));
     ApplyTopBar();
   }
+  RecordOfferDecision();
   if (offerEnabled_ && !offerIssued_) IssueOffer();
   ApplyPrices();
 }
@@ -533,6 +553,19 @@ void Onboarding::ShowStep(int step) {
   ApplyTopBar();
   if (step_ == kOnboardingStepBandwidth) ApplyBandwidth();
   if (step_ == kOnboardingStepReferral) ApplyReferral();
+  // the paywall impressions, once per presentation: the plan page is the
+  // onboarding's first paywall, the offer page its last (or, on its own, where
+  // an email's offer link lands)
+  if (step_ == kOnboardingStepWelcome && !planPaywallShown_ && Sdk().eventsReady()) {
+    planPaywallShown_ = true;
+    Sdk().events().PaywallShown(URNET_PAYWALL_ENTRY_POINT_ONBOARDING_PLAN, "", balance_.offer.active);
+  }
+  if (step_ == kOnboardingStepOffer && !offerPaywallShown_ && Sdk().eventsReady()) {
+    offerPaywallShown_ = true;
+    Sdk().events().PaywallShown(standalone_ ? URNET_PAYWALL_ENTRY_POINT_EMAIL_LINK
+                                            : URNET_PAYWALL_ENTRY_POINT_ONBOARDING_OFFER,
+                                "", balance_.offer.active);
+  }
   if (step_ == kOnboardingStepOffer) {
     ApplyPrices();
     if (Sdk().eventsReady()) {
