@@ -1978,16 +1978,18 @@ void ConnectPage::WireDrawerFeeds() {
       }
     });
   });
-  // The open editor's live lookups, newest first, pushed like the block
-  // actions while it shows (ShowDnsSheet, SdkHost::SetDnsLookupsShown).
-  sdk.SetDnsLookupsHandler([queue, weak](std::vector<urnw::DnsLookupItem> lookups) {
-    queue.TryEnqueue([weak, lookups = std::move(lookups)] {
-      if (auto self = weak.get()) {
-        auto& page = self->connect();
-        if (page.dnsSheet_) page.dnsSheet_->SetLookups(lookups);
-      }
-    });
-  });
+  // The open editor's live lookups, newest first, with their pending count,
+  // pushed like the block actions while it shows (ShowDnsSheet,
+  // SdkHost::SetDnsLookupsShown).
+  sdk.SetDnsLookupsHandler(
+      [queue, weak](std::vector<urnw::DnsLookupItem> lookups, int64_t pendingCount) {
+        queue.TryEnqueue([weak, lookups = std::move(lookups), pendingCount] {
+          if (auto self = weak.get()) {
+            auto& page = self->connect();
+            if (page.dnsSheet_) page.dnsSheet_->SetLookups(lookups, pendingCount);
+          }
+        });
+      });
   // the transport distribution: SdkHost reads it on the same throughput tick as
   // the points and pushes only when it changed, so this can apply every push
   sdk.SetTransportDistributionHandler([queue, weak](urnw::TransportDistributionSnapshot d) {

@@ -6177,11 +6177,18 @@ void SdkHost::ReadDnsBlockedCountOnWorker() {
 // ---- the DNS editor's live lookups -------------------------------------------
 // The routing decisions' twin (SubscribeDrawer, PublishBlockActions): one
 // DnsLookupViewController with the sdk's window, open while the editor shows
-// and the window presents with a session. A lookup never reaches the log: a
-// failed read or summary is logged without its message, which could quote one.
+// and the window presents with a session. While the editor's list is scrolled
+// away from its top the controller holds it still and counts the newer lookups
+// (SetDnsLookupsAtTop). A lookup never reaches the log: a failed read or
+// summary is logged without its message, which could quote one.
 
 void SdkHost::SetDnsLookupsShown(bool shown) {
   dnsLookupsShown_.store(shown);
+  dnsLookupsOpener_.Request();
+}
+
+void SdkHost::SetDnsLookupsAtTop(bool atTop) {
+  if (dnsLookupsAtTop_.exchange(atTop) == atTop) return;
   dnsLookupsOpener_.Request();
 }
 
@@ -6191,6 +6198,8 @@ void SdkHost::ApplyDnsLookupsShownOnWorker() {
     // the block actions' gate: a presenting window with a session
     if (dnsLookupsShown_.load() && presentationActive_ && device_) {
       OpenDnsLookupsLocked();
+      // one that was open already is told of the list's top here
+      if (dnsLookupVc_) dnsLookupVc_->setAtTop(dnsLookupsAtTop_.load());
     } else {
       CloseDnsLookupsLocked();
     }
@@ -6212,6 +6221,9 @@ void SdkHost::OpenDnsLookupsLocked() {
         device_->openDnsLookupViewController());
     // held before anything else can throw, so a close always finds it
     dnsLookupVc_ = controller;
+    // a new one starts at the top, which the list may have left before: the
+    // window hid and shows again over the open editor
+    controller->setAtTop(dnsLookupsAtTop_.load());
     std::weak_ptr<urnet::DnsLookupViewController> weak = controller;
     dnsLookupsSub_ = controller->addDnsLookupsListener([this, weak, generation] {
       if (auto live = weak.lock()) PublishDnsLookups(*live, generation);
@@ -6242,10 +6254,11 @@ void SdkHost::CloseDnsLookupsLocked() {
   {
     std::scoped_lock lock(drawerMutex_);
     ++dnsLookupsGeneration_;
-    cleared = !lastDnsLookups_.empty();
+    cleared = !lastDnsLookups_.empty() || lastDnsLookupsPendingCount_ != 0;
     lastDnsLookups_.clear();
+    lastDnsLookupsPendingCount_ = 0;
   }
-  if (cleared && onDnsLookups_) onDnsLookups_({});
+  if (cleared && onDnsLookups_) onDnsLookups_({}, 0);
 }
 
 namespace {
@@ -6284,9 +6297,14 @@ DnsLookupItem MapDnsLookup(urnet::DnsLookup const& lookup) {
 
 void SdkHost::PublishDnsLookups(urnet::DnsLookupViewController const& controller,
                                 std::uint64_t generation) {
+  // one read and its push at a time
+  std::scoped_lock publishLock(dnsLookupsPublishMutex_);
   std::optional<urnet::DnsLookupList> list;
+  int64_t pendingCount = 0;
   try {
     list = controller.getDnsLookups();
+    // the newer ones the list holds back away from its top
+    pendingCount = controller.pendingCount();
   } catch (const std::exception&) {
     // ReadSdkList's rule without its message
     static std::atomic<bool> logged{false};
@@ -6303,13 +6321,16 @@ void SdkHost::PublishDnsLookups(urnet::DnsLookupViewController const& controller
   bool changed = false;
   {
     // a read of a controller closed since is dropped, and as for the block
-    // actions only a changed list is pushed
+    // actions only a changed list, or a changed pending count, is pushed
     std::scoped_lock lock(drawerMutex_);
     if (generation != dnsLookupsGeneration_) return;
-    changed = items != lastDnsLookups_;
-    if (changed) lastDnsLookups_ = items;
+    changed = items != lastDnsLookups_ || pendingCount != lastDnsLookupsPendingCount_;
+    if (changed) {
+      lastDnsLookups_ = items;
+      lastDnsLookupsPendingCount_ = pendingCount;
+    }
   }
-  if (changed && onDnsLookups_) onDnsLookups_(std::move(items));
+  if (changed && onDnsLookups_) onDnsLookups_(std::move(items), pendingCount);
 }
 
 bool SdkHost::CurrentBlockerEnabled() {

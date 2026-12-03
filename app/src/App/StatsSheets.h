@@ -294,6 +294,9 @@ std::wstring DnsPresetName(std::string const& nameKey, std::string const& namePr
 // suggested servers and server lists. Then Fast DNS on connect, with the
 // preset note (C7), and the footnote. Last, the device's recent lookups, live
 // while the sheet shows, as the split rules sheet lists the routing activity.
+// While their title is scrolled out above, the sdk's view controller holds them
+// still and counts the newer ones, which the contracts sheet's "N new" chip
+// shows; its tap scrolls back to their title.
 //
 // The draft is an sdk DnsResolverSettings, changed only through the sdk's
 // helpers -- urnet::dnsResolverSettingsWithPreset for a pick,
@@ -321,9 +324,9 @@ class DnsEditorSheet : public std::enable_shared_from_this<DnsEditorSheet> {
   void SetStatus(std::optional<urnet::DnsResolverStatus> status);
   // A blocked count read (SdkHost::RequestDnsBlockedCount) while it is open.
   void SetBlockedCount(int64_t count);
-  // A live lookups push while it is open, newest first
-  // (SdkHost::SetDnsLookupsShown).
-  void SetLookups(std::vector<DnsLookupItem> const& lookups);
+  // A live lookups push while it is open, newest first, with the count of the
+  // newer ones held back (SdkHost::SetDnsLookupsShown, SetDnsLookupsAtTop).
+  void SetLookups(std::vector<DnsLookupItem> const& lookups, int64_t pendingCount);
   // Whether the blocked count shows, so the page reads it on its clock while
   // the sheet is open (I3).
   bool ShowsBlockedCount() const { return static_cast<bool>(blockedCountText_); }
@@ -385,6 +388,14 @@ class DnsEditorSheet : public std::enable_shared_from_this<DnsEditorSheet> {
   // Who answered a lookup, named as the picker names it; empty for a key this
   // build does not know.
   std::wstring LookupSourceLabel(DnsLookupItem const& lookup) const;
+  // ---- the lookups' top + "N new" chip (the contracts sheet's) ----
+  // where their title starts in the scrolled content; none when that cannot be
+  // told
+  std::optional<double> LookupsTop() const;
+  void OnScrollViewChanged(bool settled);
+  void UpdateLookupsAtTop();  // report a change of at-top to the SDK VC
+  void UpdateLookupsChip();   // drive from the last push's pending count
+  void ScrollToLookups();     // chip tap: report at-top + scroll to the title
   // A pick was chosen: the draft takes it through the sdk, a Use my account
   // pick once its id validates (OnPersonalIdChanged).
   void SelectPick(size_t index);
@@ -417,6 +428,7 @@ class DnsEditorSheet : public std::enable_shared_from_this<DnsEditorSheet> {
 
   SdkHost& sdk_;
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::ScrollViewer scroll_{nullptr};
   // the connection region, above the Traffic DNS controls (saves on its own)
   std::shared_ptr<ConnectionRegionBlock> regionBlock_;
   std::vector<PickUi> picks_;
@@ -438,12 +450,20 @@ class DnsEditorSheet : public std::enable_shared_from_this<DnsEditorSheet> {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock blockedCountText_{nullptr};
   // the preset's name the blocked count names
   std::wstring blockedCountPresetName_;
-  // the recent lookups' rows, newest first, each kept by its lookup's id for
-  // as long as the lookup is listed; the line shown while there are none
+  // the recent lookups' title, and their rows, newest first, each kept by its
+  // lookup's id for as long as the lookup is listed; the line shown while there
+  // are none
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock lookupsTitle_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel lookupsList_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock lookupsEmpty_{nullptr};
   std::unordered_map<std::string, winrt::Microsoft::UI::Xaml::Controls::StackPanel>
       lookupRows_;
+  // the "N new" chip over the sheet, and what it shows by
+  winrt::Microsoft::UI::Xaml::Controls::Button lookupsChip_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock lookupsChipText_{nullptr};
+  int64_t lookupsPendingCount_ = 0;  // the last push's
+  bool lookupsAtTop_ = true;         // last reported to the SDK VC
+  bool scrollingToLookups_ = false;  // the chip's scroll is on its way
 
   // an sdk-edited copy of the reading, what Update applies
   std::optional<urnet::DnsResolverSettings> draft_;
