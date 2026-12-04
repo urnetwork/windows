@@ -148,21 +148,33 @@ class RegionSelection {
 // lists drifted. The prompt only opens the picker; it never changes the
 // region.
 
-// When the prompt is over: URnetwork was reached. A sign-in that landed says so
-// (MainWindow::ApplyAuthState), and so does a connection, each time it turns
-// connected with its window's diagnosis no longer the platform being
+// When the prompt is over. A prompt that the window's diagnosis raised goes when
+// the diagnosis turns to anything else, which the end of the connection does too
+// (Android's CantReachPrompt has the same rule). Any prompt goes once URnetwork
+// was reached: a sign-in landed (MainWindow::ApplyAuthState), or a connection
+// turned connected with its window's diagnosis not the platform being
 // unreachable. It stayed open over a working connection, and hid the slow
 // internet pill, until it was closed by hand.
 class PromptEnd {
  public:
+  // The prompt is raised, by the window's diagnosis or by a call that failed.
+  // `open`: it showed already.
+  void NoteRaised(bool byDiagnosis, bool open) {
+    if (!byDiagnosis || !open) byDiagnosis_ = byDiagnosis;
+  }
+
   // A stats snapshot. True when the prompt is over now.
   bool NoteConnection(bool connected, bool platformUnreachable) {
     const bool wasReached = reached_;
     reached_ = connected && !platformUnreachable;
-    return reached_ && !wasReached;
+    const bool ends = (reached_ && !wasReached) || (byDiagnosis_ && !platformUnreachable);
+    if (ends) byDiagnosis_ = false;
+    return ends;
   }
 
  private:
+  // the window's diagnosis alone raised the prompt
+  bool byDiagnosis_ = false;
   bool reached_ = false;
 };
 

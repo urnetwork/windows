@@ -230,6 +230,30 @@ int main(int argc, char** argv) {
     Fail("App.vcxproj does not build the region sources");
   }
 
+  Case("the prompt that the window's diagnosis raised goes once it says otherwise");
+  {
+    urnw::connection_region::PromptEnd end;
+    end.NoteRaised(/*byDiagnosis=*/true, /*open=*/false);
+    if (end.NoteConnection(false, true)) Fail("ended while the platform is unreachable");
+    if (!end.NoteConnection(false, false)) Fail("stays open after the diagnosis turned away");
+    if (end.NoteConnection(false, false)) Fail("ended twice");
+    // and a failed call's does not, before or after the diagnosis
+    end.NoteRaised(/*byDiagnosis=*/false, /*open=*/false);
+    end.NoteRaised(/*byDiagnosis=*/true, /*open=*/true);
+    if (end.NoteConnection(false, true) || end.NoteConnection(false, false)) {
+      Fail("a failed call's prompt ended with the diagnosis");
+    }
+    end.NoteRaised(/*byDiagnosis=*/true, /*open=*/false);
+    end.NoteRaised(/*byDiagnosis=*/false, /*open=*/true);
+    if (end.NoteConnection(false, true) || end.NoteConnection(false, false)) {
+      Fail("a prompt that a failed call raised too ended with the diagnosis");
+    }
+  }
+  if (!Contains(connect, "w_.ShowCantReachPrompt(/*byDiagnosis=*/true);") ||
+      !Contains(window, "regionPromptEnd_.NoteRaised(byDiagnosis, bar.IsOpen());")) {
+    Fail("the prompt does not say what raised it");
+  }
+
   Case("the prompt is over each time the connection reaches URnetwork");
   {
     urnw::connection_region::PromptEnd end;

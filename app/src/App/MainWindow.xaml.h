@@ -89,9 +89,10 @@ struct MainWindow : MainWindowT<MainWindow> {
   // reach URnetwork at all (the sdk's urnet::isCantReachError), not for an
   // answer the server gave. Never changes the region.
   void NoteReachFailure(std::string const& error);
-  void ShowCantReachPrompt();
-  // A stats snapshot's connection: closes the prompt when it shows that
-  // URnetwork was reached (connection_region::PromptEnd).
+  // `byDiagnosis`: raised by the connect window's diagnosis, not a failed call.
+  void ShowCantReachPrompt(bool byDiagnosis = false);
+  // A stats snapshot's connection: closes the prompt when it is over
+  // (connection_region::PromptEnd).
   void NoteConnection(bool connected, bool platformUnreachable);
   // the Pro celebration flight (ProCelebration.h): the free -> Pro flip, the
   // Account plan label while Pro, and the connect page's easter egg play it

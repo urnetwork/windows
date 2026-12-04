@@ -3741,8 +3741,9 @@ void MainWindow::NoteReachFailure(std::string const& error) {
   if (urnet::isCantReachError(error)) ShowCantReachPrompt();
 }
 
-void MainWindow::ShowCantReachPrompt() {
+void MainWindow::ShowCantReachPrompt(bool byDiagnosis) {
   auto bar = RegionPromptBar();
+  regionPromptEnd_.NoteRaised(byDiagnosis, bar.IsOpen());
   if (!regionPromptWired_) {
     regionPromptWired_ = true;
     Button action;
