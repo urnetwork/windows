@@ -522,6 +522,10 @@ class AppController {
   urnw::balance::DataLimitGate dataLimitGate_;
   urnw::balance::GateNoticeTracker dataLimitNotice_;
   bool dataLimit_ = false;
+  // The sdk's quiet time for both notices (BalanceGate.h ApplyNoticeStep): one
+  // back within 10 minutes of the last one ending posts no new balloon. Built
+  // at Start, driven from this thread only.
+  urnet::InsufficientBalanceNoticeQuietTime refusalNoticeQuietTime_;
   // a connect the balance blocked, retried by itself once data is back: the
   // refused gesture, or the connection held out of balance (a destination is
   // set: LiveStats.connected from the last push)

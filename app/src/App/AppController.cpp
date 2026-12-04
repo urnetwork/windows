@@ -370,6 +370,9 @@ void AppController::Start() {
   sdk_.SetTunnelStateHandler([this](const proto::TunnelStatus& st) {
     OnUi([this, st] { OnTunnelState(st); });
   });
+  // The sdk's quiet time for the refusal notices (ReactToBalance), driven from
+  // this thread only, built before the first stats push.
+  refusalNoticeQuietTime_ = urnet::newInsufficientBalanceNoticeQuietTime();
   sdk_.SetStatsHandler([this](const LiveStats& s) {
     OnUi([this, s] { OnStats(s); });
   });
@@ -1151,6 +1154,13 @@ void AppController::ReactToBalance() {
       LogInfo("app: data limit notice posted");
       app.ShowRefusalNotice(/*dataLimit=*/true);
     }
+    // the sdk's quiet time, one for both notices
+    bool QuietTimeAlerts() {
+      const bool alerts = app.refusalNoticeQuietTime_.post();
+      if (!alerts) LogInfo("app: refusal notice back within the quiet time: no balloon");
+      return alerts;
+    }
+    void NoticeEnded() { app.refusalNoticeQuietTime_.remove(); }
     void Disconnect() { app.sdk_.Disconnect(); }
   } sinks{*this};
   const BalanceSnapshot balance = balance_.Current();

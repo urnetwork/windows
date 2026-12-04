@@ -526,6 +526,21 @@ func TestRefusalAlertsAskTheServiceWhatTheTrafficIsDoing(t *testing.T) {
 	provideRequire(t, "ReactToBalance", react, `LogInfo("app: insufficient balance notice posted");`)
 }
 
+// Both tray notices ask the sdk's quiet time (BalanceGate.h ApplyNoticeStep):
+// one back within 10 minutes of the last one ending posts no balloon. The
+// quiet time is built before the first stats push can reach ReactToBalance.
+func TestRefusalNoticesUseTheSdksQuietTime(t *testing.T) {
+	app := stripComments(readAppSource(t, "AppController.cpp"))
+	react := definitionBody(t, "AppController.cpp", app, "void AppController::ReactToBalance()")
+	provideRequire(t, "ReactToBalance", react,
+		"const bool alerts = app.refusalNoticeQuietTime_.post();",
+		"return alerts;",
+		"void NoticeEnded() { app.refusalNoticeQuietTime_.remove(); }")
+	provideRequireOrder(t, "AppController.cpp", app,
+		"refusalNoticeQuietTime_ = urnet::newInsufficientBalanceNoticeQuietTime();",
+		"sdk_.SetStatsHandler(")
+}
+
 // A paying account refused gets the alert: the gate reads the raw status, the
 // banner opens for it with nothing to buy on it, the hero shows the error, and a
 // session's own Disconnect is untouched.
