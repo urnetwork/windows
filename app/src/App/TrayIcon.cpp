@@ -160,7 +160,8 @@ bool TrayIcon::AddIcon() {
     nid.uFlags = NIF_ICON | NIF_TIP | NIF_MESSAGE | NIF_SHOWTIP;
     nid.uCallbackMessage = kTrayCallbackMsg;
     nid.hIcon = CurrentIcon();
-    wcsncpy_s(nid.szTip, Localized("app_name").c_str(), _TRUNCATE);
+    // the tooltip as it was last set: Explorer restarted says what it said
+    wcsncpy_s(nid.szTip, (tip_.empty() ? Localized("app_name") : tip_).c_str(), _TRUNCATE);
     FillIdentity(nid);
 
     // If a stale registration from a previous run lingers, clear it.
@@ -227,6 +228,7 @@ void TrayIcon::SetState(TrayState state, int slowIcon) {
 }
 
 void TrayIcon::SetTooltip(const std::wstring& tip) {
+  tip_ = tip;
   NOTIFYICONDATAW nid{};
   nid.cbSize = sizeof(nid);
   nid.uFlags = NIF_TIP | NIF_SHOWTIP;

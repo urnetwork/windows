@@ -386,3 +386,20 @@ func TestTrayPostQuantumNoticeWhileHidden(t *testing.T) {
 		regexp.QuoteMeta("trayPostQuantumUnavailable_ = false;"),
 		regexp.QuoteMeta("UpdateTray();"))
 }
+
+// Explorer restarted takes every icon down, and AddIcon puts this one back: with
+// the tooltip it had, not the app's name alone until the next change.
+func TestTrayTooltipSurvivesAnExplorerRestart(t *testing.T) {
+	source := stripComments(readAppSource(t, "TrayIcon.cpp"))
+	set := definitionBody(t, "TrayIcon.cpp", source, "void TrayIcon::SetTooltip(const std::wstring& tip) {")
+	quitRequireSequence(t, "TrayIcon::SetTooltip", set,
+		regexp.QuoteMeta("tip_ = tip;"),
+		regexp.QuoteMeta("::Shell_NotifyIconW(NIM_MODIFY, &nid)"))
+	add := definitionBody(t, "TrayIcon.cpp", source, "bool TrayIcon::AddIcon() {")
+	quitRequireSequence(t, "TrayIcon::AddIcon", add,
+		regexp.QuoteMeta(`wcsncpy_s(nid.szTip, (tip_.empty() ? Localized("app_name") : tip_).c_str(), _TRUNCATE);`),
+		regexp.QuoteMeta("::Shell_NotifyIconW(NIM_ADD, &nid)"))
+	wndProc := definitionBody(t, "TrayIcon.cpp", source, "LRESULT CALLBACK TrayIcon::WndProc(")
+	quitRequireSequence(t, "TrayIcon::WndProc", wndProc,
+		regexp.QuoteMeta("wmTaskbarCreated_"), regexp.QuoteMeta("AddIcon()"))
+}
