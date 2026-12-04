@@ -716,7 +716,8 @@ void AppController::DismissAccountSignInNotice() {
 }
 
 void AppController::OnAuthState(AuthState state, const std::string& error) {
-  const bool wasLoggedIn = (authState_ == AuthState::LoggedIn);
+  const AuthState previous = authState_;
+  const bool wasLoggedIn = (previous == AuthState::LoggedIn);
   authState_ = state;
   authError_ = error;
   authErrorUndelivered_ = !error.empty();
@@ -832,7 +833,11 @@ void AppController::OnAuthState(AuthState state, const std::string& error) {
       authErrorUndelivered_ = false;  // a presented window has it now
     }
   }
-  if (state == AuthState::LoggedIn) {
+  // "Signed in" only after a real sign-in (owner, 2026-12-04): one that was
+  // signing in, or a refused one that the device list let through. Not the
+  // stored sign-in each start reports, nor a server switch into one.
+  if (state == AuthState::LoggedIn &&
+      (previous == AuthState::Authenticating || previous == AuthState::Error)) {
     tray_.ShowBalloon(Localized("app_name"), Localized("signed_in"));
   }
   // a window already on screen when the sign-in lands
