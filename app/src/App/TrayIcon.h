@@ -149,6 +149,8 @@ class TrayIcon {
   TrayState state_ = TrayState::NoProvideNoConnect;
   // 1 to 4 while slow; 0 for the state's own art
   int slowIcon_ = 0;
+  // the tooltip last set, which AddIcon gives the icon again
+  std::wstring tip_;
   bool darkTaskbar_ = false;
   UINT wmTaskbarCreated_ = 0;  // re-add the icon if Explorer restarts
   // A NIF_GUID registration is bound to the executable's PATH: run the same

@@ -18,6 +18,7 @@
 #include "AuthLogoutNotice.h"
 #include "BalanceGate.h"
 #include "CryptoInvoice.h"
+#include "FailsafeNotice.h"
 #include "InstanceHandover.h"
 #include "ReengageReminders.h"
 #include "SdkHost.h"
@@ -461,6 +462,8 @@ class AppController {
   std::optional<slow::Reading> transportDelay_;
   // The tray's dwell over it, and this episode's balloon moment.
   slow::TrayEpisode slowTray_;
+  // The computer's sleep between two observations, which is not slow time.
+  slow::SleepMeter slowSleep_;
   // Settings > General's "Notify me when my internet is slow"
   // (SetSlowInternetNotify)
   bool slowNotify_ = true;
@@ -505,6 +508,8 @@ class AppController {
   // which stats snapshots OnStats still applies: the newest read wins
   urnw::StatsReadOrder statsReadOrder_;
   std::optional<proto::TunnelStatus> lastTunnelStatus_;
+  // whether the service's last failsafe stop has been said (OnTunnelState)
+  FailsafeNotice failsafeNotice_;
   // the out-of-balance state, latched (OutOfBalanceLatch) because the contract
   // status is reset with the destination and the raw push alone forgets it on
   // Disconnect; the last raw push; and the once-per-episode notice

@@ -563,6 +563,11 @@
     <ClInclude Include="WelcomeBackSheet.h" />
     <!-- header-only, WinRT-free: tools/client-limit-notice-tests.cpp runs it -->
     <ClInclude Include="ClientLimitNotice.h" />
+    <ClInclude Include="SleepClock.h" />
+    <!-- header-only, WinRT-free: tools/remote-feed-tests.cpp runs it -->
+    <ClInclude Include="RemoteFeed.h" />
+    <!-- header-only, WinRT-free: tools/failsafe-notice-tests.cpp runs it -->
+    <ClInclude Include="FailsafeNotice.h" />
     <!-- header-only, WinRT-free: tools/sessions-tests.cpp runs it -->
     <ClInclude Include="SessionLimitNotice.h" />
     <!-- header-only, WinRT-free: tools/pro-features-notice-tests.cpp runs it -->

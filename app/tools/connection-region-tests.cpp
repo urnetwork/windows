@@ -230,6 +230,53 @@ int main(int argc, char** argv) {
     Fail("App.vcxproj does not build the region sources");
   }
 
+  Case("the prompt that the window's diagnosis raised goes once it says otherwise");
+  {
+    urnw::connection_region::PromptEnd end;
+    end.NoteRaised(/*byDiagnosis=*/true, /*open=*/false);
+    if (end.NoteConnection(false, true)) Fail("ended while the platform is unreachable");
+    if (!end.NoteConnection(false, false)) Fail("stays open after the diagnosis turned away");
+    if (end.NoteConnection(false, false)) Fail("ended twice");
+    // and a failed call's does not, before or after the diagnosis
+    end.NoteRaised(/*byDiagnosis=*/false, /*open=*/false);
+    end.NoteRaised(/*byDiagnosis=*/true, /*open=*/true);
+    if (end.NoteConnection(false, true) || end.NoteConnection(false, false)) {
+      Fail("a failed call's prompt ended with the diagnosis");
+    }
+    end.NoteRaised(/*byDiagnosis=*/true, /*open=*/false);
+    end.NoteRaised(/*byDiagnosis=*/false, /*open=*/true);
+    if (end.NoteConnection(false, true) || end.NoteConnection(false, false)) {
+      Fail("a prompt that a failed call raised too ended with the diagnosis");
+    }
+  }
+  if (!Contains(connect, "w_.ShowCantReachPrompt(/*byDiagnosis=*/true);") ||
+      !Contains(window, "regionPromptEnd_.NoteRaised(byDiagnosis, bar.IsOpen());")) {
+    Fail("the prompt does not say what raised it");
+  }
+
+  Case("the prompt is over each time the connection reaches URnetwork");
+  {
+    urnw::connection_region::PromptEnd end;
+    if (end.NoteConnection(false, true)) Fail("ended while the platform is unreachable");
+    if (!end.NoteConnection(true, false)) Fail("stays open over a working connection");
+    if (end.NoteConnection(true, false)) Fail("ended by a connection that was already there");
+    if (end.NoteConnection(true, true)) Fail("ended as the diagnosis turns to unreachable");
+    if (!end.NoteConnection(true, false)) Fail("stays open after the diagnosis turned away");
+    if (end.NoteConnection(false, false)) Fail("ended by a disconnect");
+    if (!end.NoteConnection(true, false)) Fail("stays open after a reconnect");
+  }
+  if (!Contains(connect, "w_.NoteConnection(reportedHealth_ == urnw::health::State::Connected,") ||
+      !Contains(connect, "urnet::cantReachOnStall(\"\", windowStallReason_));")) {
+    Fail("a connection that reached URnetwork does not end the prompt");
+  }
+  if (!Contains(window, "if (regionPromptEnd_.NoteConnection(connected, platformUnreachable)) "
+                        "RegionPromptBar().IsOpen(false);")) {
+    Fail("the window does not end the prompt by PromptEnd");
+  }
+  if (!Contains(window, "if (loggedIn && !identityLoggedIn_) RegionPromptBar().IsOpen(false);")) {
+    Fail("a sign-in does not end the prompt");
+  }
+
   Case("the DNS editor heads the egress controls Traffic DNS, below the region");
   {
     // the provider picker leads the traffic controls (connect ADBLOCK3RD F2),

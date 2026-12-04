@@ -1425,11 +1425,15 @@ void ConnectPage::ApplyStats(urnw::LiveStats const& stats) {
   // (urnet::cantReachOnStall). The prompt only opens the picker; the region is
   // never changed here (ConnectionRegion.h).
   if (urnet::cantReachOnStall(previousStallReason, windowStallReason_)) {
-    w_.ShowCantReachPrompt();
+    w_.ShowCantReachPrompt(/*byDiagnosis=*/true);
   }
   // #27: the aggregate health, derived in the SAME ReadStats as every other
   // field of this snapshot — the status line renders THIS, not the raw status.
   reportedHealth_ = stats.health;
+  // and the prompt's end: the diagnosis is another one, or the connection
+  // turned connected, so URnetwork was reached
+  w_.NoteConnection(reportedHealth_ == urnw::health::State::Connected,
+                    urnet::cantReachOnStall("", windowStallReason_));
   ShowTapState();
   healthReevalAtMillis_ = stats.healthReevalAtMillis;
   // The provider grid, into the hero. This is the first consumer

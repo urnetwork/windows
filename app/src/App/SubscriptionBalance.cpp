@@ -84,7 +84,7 @@ void SubscriptionBalanceStore::Initialize(
   confirmTimer_.Tick([this](auto const&, auto const&) {
     // the server never confirmed within the window: stop hammering the api and
     // tell the user, rather than spinning for the rest of the session
-    if (gate_.ExpiredAt(NowMillis())) {
+    if (gate_.Tick(NowMillis())) {
       StopConfirmation(/*timedOut=*/true);
       EnsureBackgroundPolling();
       Publish();

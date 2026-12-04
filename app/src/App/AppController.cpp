@@ -29,6 +29,7 @@
 #include "ProFeaturesNotice.h"
 #include "ProtocolHandler.h"
 #include "SingleInstance.h"
+#include "SleepClock.h"  // the slow internet dwell's sleep
 #include "Startup.h"
 #include "StatsFormat.h"  // FormatByteCountCompact — the low-data warning's amount
 #include "Strings.h"
@@ -120,8 +121,12 @@ constexpr char kSlowInternetNotifyPrefKey[] = "notify_slow_internet";
 // sdk's scheduledReminderId at the next start.
 constexpr char kTrialReminderPrefKey[] = "trial_reminder";
 constexpr char kTrialReminderShownIdPrefKey[] = "trial_reminder_shown_id";
+// The service's last failsafe stop was said (FailsafeNotice.h), in
+// app_prefs.json: a restart of the app does not say it again.
+constexpr char kFailsafeAnnouncedPrefKey[] = "failsafe_announced";
 
-// The dwell's clock (SlowInternet.h): monotonic, in milliseconds.
+// The dwell's clock (SlowInternet.h): monotonic, in milliseconds. It runs
+// through a sleep (QueryPerformanceCounter).
 int64_t SteadyMillis() {
   return std::chrono::duration_cast<std::chrono::milliseconds>(
              std::chrono::steady_clock::now().time_since_epoch())
@@ -381,6 +386,7 @@ void AppController::Start() {
     OnUi([this, reading] { OnClientLimit(reading); });
   });
   slowNotify_ = LoadAppPrefs().value(kSlowInternetNotifyPrefKey, true);
+  failsafeNotice_ = FailsafeNotice(LoadAppPrefs().value(kFailsafeAnnouncedPrefKey, false));
   // The trial reminder's switch (on by default) and the id of the one that
   // showed (SubscriptionState.h). Its plan is applied with each session
   // (OnAuthState) and kept by the connection reminders' timer (reminders_).
@@ -492,11 +498,16 @@ void AppController::Start() {
       UpdateTray();
     });
     // While the tray says slow, fresh numbers for its tooltip, at most every
-    // 30 s (apple/DELAY.md §5.5): the read comes back through the handler.
+    // 30 s (apple/DELAY.md §5.5): the read comes back through the handler. The
+    // words move with time too: what most of the last minute was.
     slowRefreshTimer_ = uiThread_.CreateTimer();
     slowRefreshTimer_.Interval(std::chrono::milliseconds(slow::kNumbersRefreshMillis));
     slowRefreshTimer_.IsRepeating(true);
-    slowRefreshTimer_.Tick([this](auto const&, auto const&) { sdk_.RefreshTransportDelay(); });
+    slowRefreshTimer_.Tick([this](auto const&, auto const&) {
+      sdk_.RefreshTransportDelay();
+      ObserveSlowInternet();
+      UpdateTray();
+    });
   }
 
   // The connection reminder (ReengageReminders.h): the sdk's plan kept pending
@@ -848,18 +859,22 @@ void AppController::OnTunnelState(const proto::TunnelStatus& status) {
   // --- #41: the service turned the tunnel off BY ITSELF ----------------------
   //
   // The one transition the user did not ask for, and therefore the only one that
-  // has to announce itself. It is announced ON THE EDGE — the first status that
-  // carries a failsafe reason this session — because the reason persists in
-  // every subsequent status until the next start, and a balloon per poll would
-  // be worse than silence.
+  // has to announce itself. It is announced ONCE A STOP (FailsafeNotice.h),
+  // because the reason persists in every subsequent status until the next start
+  // — through a restart of this app and a reconnect of the pipe too — and a
+  // balloon per poll would be worse than silence.
   //
   // The balloon is deliberately the channel: this fires when the window may not
   // exist (closed to tray), and it is exactly then that the owner is looking at
   // a machine whose internet just changed with no explanation on screen.
-  const bool failsafe = proto::IsFailsafeStop(status.stop_reason);
-  const bool wasFailsafe =
-      lastTunnelStatus_ && proto::IsFailsafeStop(lastTunnelStatus_->stop_reason);
-  if (failsafe && !wasFailsafe) {
+  // Only the service's own status carries a reason, and its protocol version.
+  const bool wasAnnounced = failsafeNotice_.announced();
+  const bool announce = failsafeNotice_.Observe(0 < status.protocol_version,
+                                                proto::IsFailsafeStop(status.stop_reason));
+  if (failsafeNotice_.announced() != wasAnnounced) {
+    SaveAppPref(kFailsafeAnnouncedPrefKey, failsafeNotice_.announced());
+  }
+  if (announce) {
     const bool stillBlocked = status.wfp_state != "off";
     LogWarn("app: the service stopped the tunnel by itself ({}); the machine is "
             "{}",
@@ -924,12 +939,14 @@ void AppController::ObserveSlowInternet() {
   // Signed in with the tunnel up, or nothing to say: no tunnel, no slow
   // internet to report, and a level from before it is stale.
   const tray::Facts facts = CurrentTrayFacts();
-  std::optional<int> depth;
-  if (transportDelay_ && facts.signedIn && facts.statusKnown && facts.tunnel == tray::Tunnel::Up) {
-    depth = slow::DepthOf(*transportDelay_);
+  std::optional<slow::Reading> reading;
+  if (facts.signedIn && facts.statusKnown && facts.tunnel == tray::Tunnel::Up) {
+    reading = transportDelay_;
   }
   const int64_t now = SteadyMillis();
-  const slow::Presentation presentation = slowTray_.Observe(depth, now);
+  // first the sleep since the last time, which was not slow time
+  slowTray_.Slept(slowSleep_.Take(CountingMillis(), StoppingMillis()), now);
+  const slow::Presentation presentation = slowTray_.Observe(reading, now);
   if (slowTimer_) {
     slowTimer_.Stop();
     if (0 <= presentation.nextMillis) {
@@ -1574,14 +1591,14 @@ void AppController::UpdateTray() {
   std::wstring tip = Localized("app_name");
   // "URnetwork — Slow internet (↑ 640 ms · ↓ 1.2 s)": the words, and the
   // numbers while the shell's 127 characters have room for them
-  const bool fallback = transportDelay_ && transportDelay_->fallback;
+  const bool fallback = slowTray_.presentation().fallback;
   switch (slowView.tip) {
     case slow::Tip::Status:
       break;
     case slow::Tip::Slow:
       status = slow::SlowStatus(
           Localized(fallback ? "slow_internet_fallback_title" : "slow_internet"),
-          transportDelay_.value_or(slow::Reading{}), tip.size() + 3);
+          slowTray_.slowReading(), tip.size() + 3);
       break;
     case slow::Tip::Recovered:
       status = Localized("slow_internet_recovered");
