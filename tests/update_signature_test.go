@@ -245,6 +245,16 @@ func TestReleaseSignaturesBuiltInKeys(t *testing.T) {
 			t.Fatalf("%s key %s is not the ceremony's", m[1], m[2])
 		}
 	}
+	// the build machine's key signs only the builder's own list: never trusted here
+	build := ""
+	for _, line := range strings.Split(string(ceremony), "\n") {
+		if fields := strings.Fields(line); len(fields) == 4 && fields[0] == "build" {
+			build = fields[3]
+		}
+	}
+	if build == "" || strings.Contains(string(header), build) || !strings.Contains(string(ceremony), "\nbuild ml-dsa-87 f16e7e1d7bd53451 ") {
+		t.Fatal("testdata/public-keys.txt must have the build key f16e7e1d7bd53451, and the helper must not trust it")
+	}
 	today, _ := base64.StdEncoding.DecodeString("Qm4V/UTZcuIRMFJuAzDhxf2CK6ycwxF0HFOcFhXBIYQ=")
 	if releaseKeyId("ed25519", today) != "77c9bf1d670fbaf9" {
 		t.Fatal("today's Ed25519 key id")
