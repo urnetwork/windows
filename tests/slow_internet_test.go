@@ -261,8 +261,10 @@ func TestSlowInternetSdkHostWiring(t *testing.T) {
 	reading := functionBody(host, "slow::Reading ReadingOf(const urnet::TransportDelay& delay) {")
 	provideRequire(t, "SdkHost.cpp ReadingOf", reading, "reading.noNetwork = delay.NoNetwork;")
 	publish := functionBody(host, "void SdkHost::PublishTransportDelayLocked() {")
-	provideRequire(t, "SdkHost::PublishTransportDelayLocked", publish,
-		"std::optional<slow::Reading> value = slow::ShownReading(transportDelayFeed_.Current());")
+	provideRequireOrder(t, "SdkHost::PublishTransportDelayLocked", publish,
+		"value = transportDelayFeed_.Current();", "value = slow::ShownReading(value);")
+	provideRequireOrder(t, "SdkHost::PublishTransportDelayLocked", publish,
+		"value = slow::ShownReading(value);", "if (value == transportDelayPublished_) return;")
 
 	reader := functionBody(host, "void SdkHost::ReadTransportDelayOnWorker(")
 	quitRequireSequence(t, "SdkHost::ReadTransportDelayOnWorker", reader,

@@ -3239,8 +3239,9 @@ void SdkHost::NoteTransportDelayRemote(std::uint64_t generation, bool remoteConn
 }
 
 void SdkHost::PublishTransportDelayLocked() {
+  std::optional<slow::Reading> value = transportDelayFeed_.Current();
   // nothing shows while the computer has no network (SlowInternet.h)
-  std::optional<slow::Reading> value = slow::ShownReading(transportDelayFeed_.Current());
+  value = slow::ShownReading(value);
   if (value == transportDelayPublished_) return;
   transportDelayPublished_ = value;
   if (onTransportDelay_) onTransportDelay_(std::move(value));
