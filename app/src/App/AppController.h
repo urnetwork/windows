@@ -461,6 +461,8 @@ class AppController {
   std::optional<slow::Reading> transportDelay_;
   // The tray's dwell over it, and this episode's balloon moment.
   slow::TrayEpisode slowTray_;
+  // The computer's sleep between two observations, which is not slow time.
+  slow::SleepMeter slowSleep_;
   // Settings > General's "Notify me when my internet is slow"
   // (SetSlowInternetNotify)
   bool slowNotify_ = true;

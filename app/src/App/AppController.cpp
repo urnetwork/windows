@@ -121,11 +121,21 @@ constexpr char kSlowInternetNotifyPrefKey[] = "notify_slow_internet";
 constexpr char kTrialReminderPrefKey[] = "trial_reminder";
 constexpr char kTrialReminderShownIdPrefKey[] = "trial_reminder_shown_id";
 
-// The dwell's clock (SlowInternet.h): monotonic, in milliseconds.
+// The dwell's clock (SlowInternet.h): monotonic, in milliseconds. It runs
+// through a sleep (QueryPerformanceCounter).
 int64_t SteadyMillis() {
   return std::chrono::duration_cast<std::chrono::milliseconds>(
              std::chrono::steady_clock::now().time_since_epoch())
       .count();
+}
+
+// The two clocks that tell the computer's sleep (slow::SleepMeter), in
+// milliseconds since it started: one counts the time asleep, the other does not.
+int64_t CountingMillis() { return static_cast<int64_t>(::GetTickCount64()); }
+int64_t StoppingMillis() {
+  ULONGLONG hundredNanos = 0;
+  ::QueryUnbiasedInterruptTime(&hundredNanos);
+  return static_cast<int64_t>(hundredNanos / 10'000);
 }
 
 // What the app kept for the trial reminder from an earlier run: the id of the
@@ -492,11 +502,16 @@ void AppController::Start() {
       UpdateTray();
     });
     // While the tray says slow, fresh numbers for its tooltip, at most every
-    // 30 s (apple/DELAY.md §5.5): the read comes back through the handler.
+    // 30 s (apple/DELAY.md §5.5): the read comes back through the handler. The
+    // words move with time too: what most of the last minute was.
     slowRefreshTimer_ = uiThread_.CreateTimer();
     slowRefreshTimer_.Interval(std::chrono::milliseconds(slow::kNumbersRefreshMillis));
     slowRefreshTimer_.IsRepeating(true);
-    slowRefreshTimer_.Tick([this](auto const&, auto const&) { sdk_.RefreshTransportDelay(); });
+    slowRefreshTimer_.Tick([this](auto const&, auto const&) {
+      sdk_.RefreshTransportDelay();
+      ObserveSlowInternet();
+      UpdateTray();
+    });
   }
 
   // The connection reminder (ReengageReminders.h): the sdk's plan kept pending
@@ -924,12 +939,14 @@ void AppController::ObserveSlowInternet() {
   // Signed in with the tunnel up, or nothing to say: no tunnel, no slow
   // internet to report, and a level from before it is stale.
   const tray::Facts facts = CurrentTrayFacts();
-  std::optional<int> depth;
-  if (transportDelay_ && facts.signedIn && facts.statusKnown && facts.tunnel == tray::Tunnel::Up) {
-    depth = slow::DepthOf(*transportDelay_);
+  std::optional<slow::Reading> reading;
+  if (facts.signedIn && facts.statusKnown && facts.tunnel == tray::Tunnel::Up) {
+    reading = transportDelay_;
   }
   const int64_t now = SteadyMillis();
-  const slow::Presentation presentation = slowTray_.Observe(depth, now);
+  // first the sleep since the last time, which was not slow time
+  slowTray_.Slept(slowSleep_.Take(CountingMillis(), StoppingMillis()), now);
+  const slow::Presentation presentation = slowTray_.Observe(reading, now);
   if (slowTimer_) {
     slowTimer_.Stop();
     if (0 <= presentation.nextMillis) {
@@ -1574,14 +1591,14 @@ void AppController::UpdateTray() {
   std::wstring tip = Localized("app_name");
   // "URnetwork — Slow internet (↑ 640 ms · ↓ 1.2 s)": the words, and the
   // numbers while the shell's 127 characters have room for them
-  const bool fallback = transportDelay_ && transportDelay_->fallback;
+  const bool fallback = slowTray_.presentation().fallback;
   switch (slowView.tip) {
     case slow::Tip::Status:
       break;
     case slow::Tip::Slow:
       status = slow::SlowStatus(
           Localized(fallback ? "slow_internet_fallback_title" : "slow_internet"),
-          transportDelay_.value_or(slow::Reading{}), tip.size() + 3);
+          slowTray_.slowReading(), tip.size() + 3);
       break;
     case slow::Tip::Recovered:
       status = Localized("slow_internet_recovered");

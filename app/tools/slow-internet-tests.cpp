@@ -1,9 +1,10 @@
 // Executable spec for what the app says about a slow internet connection
 // (App/SlowInternet.h): the numbers' formats, what the connect page's pill
 // says and when it says "Internet back to normal", the dwell the tray follows
-// so it does not flap, the tray's decision for the slow states, and one balloon
-// per slow episode. Run against the header the app compiles, on any host with a
-// C++20 compiler.
+// so it does not flap, the tray's decision for the slow states, one balloon
+// per slow episode, words from the whole minute, and the computer's sleep,
+// which is not slow time. Run against the header the app compiles, on any host
+// with a C++20 compiler.
 //
 //   c++ -std=c++20 -I ../src/App slow-internet-tests.cpp -o /tmp/slow-tests && /tmp/slow-tests
 //
@@ -425,7 +426,11 @@ void TestThePillReadsAsOneName() {
 
 std::string Describe(const slow::Presentation& p) {
   std::string text = std::string(Name(p.phase));
-  if (p.phase == Phase::Slow) text += " " + std::to_string(p.depth);
+  if (p.phase == Phase::Slow) {
+    text += " " + std::to_string(p.depth);
+    text += p.fallback ? " fallback" : "";
+    text += p.slowNow ? "" : " held";
+  }
   text += p.nextMillis < 0 ? ", no timer" : ", next " + std::to_string(p.nextMillis);
   return text;
 }
@@ -435,6 +440,8 @@ void Expect(const slow::Presentation& got, Phase phase, int depth, int64_t next,
   slow::Presentation want;
   want.phase = phase;
   want.depth = phase == Phase::Slow ? depth : 0;
+  // only the minimum stay, which has a timer, shows a level that is back to 0
+  want.slowNow = phase == Phase::Slow && next < 0;
   want.nextMillis = next;
   Check(got == want, what + ": " + Describe(got) + ", not " + Describe(want));
 }
@@ -537,29 +544,35 @@ void TestTheTrayDecision() {
       for (bool connected : {false, true}) {
         for (bool notify : {false, true}) {
           for (bool notified : {false, true}) {
-            slow::TrayFacts facts;
-            facts.presentation.phase = phase;
-            facts.presentation.depth = depth;
-            facts.connected = connected;
-            facts.notify = notify;
-            facts.notified = notified;
-            const slow::TrayView view = slow::DecideTray(facts);
-            const std::string where = std::string(Name(phase)) + " " + std::to_string(depth) +
-                                      (connected ? ", connected" : ", not connected") +
-                                      (notify ? ", notify" : ", quiet") +
-                                      (notified ? ", notified" : "") + ": ";
-            const bool slowShows = connected && phase == Phase::Slow;
-            Check(view.icon == (slowShows ? urnw::tunnel::IconLevelForDepth(depth) : 0),
-                  where + "icon " + std::to_string(view.icon));
-            const Tip tip = !connected                 ? Tip::Status
-                            : phase == Phase::Slow      ? Tip::Slow
-                            : phase == Phase::Recovered ? Tip::Recovered
-                                                        : Tip::Status;
-            Check(view.tip == tip, where + "the tooltip says " + Name(view.tip) + ", not " +
-                                       Name(tip));
-            Check(view.balloonDue == (slowShows && !notified), where + "the balloon moment");
-            Check(view.postBalloon == (slowShows && !notified && notify),
-                  where + (view.postBalloon ? "posts the balloon" : "posts nothing"));
+            for (bool slowNow : {false, true}) {
+              slow::TrayFacts facts;
+              facts.presentation.phase = phase;
+              facts.presentation.depth = depth;
+              facts.presentation.slowNow = phase == Phase::Slow && slowNow;
+              facts.connected = connected;
+              facts.notify = notify;
+              facts.notified = notified;
+              const slow::TrayView view = slow::DecideTray(facts);
+              const std::string where = std::string(Name(phase)) + " " + std::to_string(depth) +
+                                        (connected ? ", connected" : ", not connected") +
+                                        (notify ? ", notify" : ", quiet") +
+                                        (notified ? ", notified" : "") +
+                                        (slowNow ? "" : ", held") + ": ";
+              const bool slowShows = connected && phase == Phase::Slow;
+              Check(view.icon == (slowShows ? urnw::tunnel::IconLevelForDepth(depth) : 0),
+                    where + "icon " + std::to_string(view.icon));
+              const Tip tip = !connected                 ? Tip::Status
+                              : phase == Phase::Slow      ? Tip::Slow
+                              : phase == Phase::Recovered ? Tip::Recovered
+                                                          : Tip::Status;
+              Check(view.tip == tip, where + "the tooltip says " + Name(view.tip) + ", not " +
+                                         Name(tip));
+              // never of a level that is back to normal and only held
+              const bool due = slowShows && slowNow && !notified;
+              Check(view.balloonDue == due, where + "the balloon moment");
+              Check(view.postBalloon == (due && notify),
+                    where + (view.postBalloon ? "posts the balloon" : "posts nothing"));
+            }
           }
         }
       }
@@ -581,7 +594,20 @@ struct Step {
   int64_t millis;
   // nullopt: unavailable
   std::optional<int> depth;
+  bool fallback = false;
 };
+
+// A reading that draws `depth` squares.
+slow::Reading OfDepth(int depth, bool fallback = false) {
+  slow::Reading reading;
+  reading.downQuality = depth <= 0   ? 0
+                        : depth == 1 ? 0.25
+                        : depth == 2 ? 0.5
+                        : depth <= 4 ? 0.75
+                                     : 1;
+  reading.fallback = fallback;
+  return reading;
+}
 
 Run Simulate(const std::vector<Step>& steps, int64_t endMillis, bool connected = true,
              bool notify = true) {
@@ -595,19 +621,20 @@ Run Simulate(const std::vector<Step>& steps, int64_t endMillis, bool connected =
     if (view.tip == Tip::Recovered) run.everRecovered = true;
     run.last = episode.presentation().phase;
   };
-  std::optional<int> depth;
+  std::optional<slow::Reading> reading;
   int64_t next = -1;
   for (size_t i = 0; i <= steps.size(); ++i) {
     const int64_t until = i < steps.size() ? steps[i].millis : endMillis;
     // the timer fires before the next reading
     while (0 <= next && next < until) {
-      const slow::Presentation p = episode.Observe(depth, next);
+      const slow::Presentation p = episode.Observe(reading, next);
       settle(p);
       next = p.nextMillis;
     }
     if (i == steps.size()) break;
-    depth = steps[i].depth;
-    const slow::Presentation p = episode.Observe(depth, steps[i].millis);
+    reading.reset();
+    if (steps[i].depth) reading = OfDepth(*steps[i].depth, steps[i].fallback);
+    const slow::Presentation p = episode.Observe(reading, steps[i].millis);
     settle(p);
     next = p.nextMillis;
   }
@@ -659,6 +686,163 @@ void TestTheBalloonsConditions() {
             std::to_string(interrupted.balloons) + " balloons)");
 }
 
+// A connection that comes and goes is one episode, however long it does: its
+// balloon is posted once. A minute of normal time with nothing shown ends it.
+void TestAConnectionThatComesAndGoesIsOneEpisode() {
+  std::vector<Step> comesAndGoes;
+  // slow for 70 s, normal for 50 s, for half an hour
+  for (int64_t t = 0; t < 1'800'000; t += 120'000) {
+    comesAndGoes.push_back({t, 4});
+    comesAndGoes.push_back({t + 70'000, 0});
+  }
+  const Run one = Simulate(comesAndGoes, 2'000'000);
+  Check(one.balloons == 1, "one episode posts one balloon (" + std::to_string(one.balloons) + ")");
+
+  // shown at 30 s, normal from 100 s: hidden at 103 s, quiet at 160 s
+  const Run quiet = Simulate({{0, 4}, {100'000, 0}, {160'000, 4}, {260'000, 0}}, 400'000);
+  Check(quiet.balloons == 2, "a quiet minute ends the episode (" + std::to_string(quiet.balloons) + " balloons)");
+  const Run notYet = Simulate({{0, 4}, {100'000, 0}, {159'000, 4}, {260'000, 0}}, 400'000);
+  Check(notYet.balloons == 1, "a second less does not (" + std::to_string(notYet.balloons) + " balloons)");
+}
+
+// The level back to normal, and held through its minute, is no news: a tray
+// that reads Connected only then posts no balloon. Slow again in the episode,
+// it does.
+void TestNoBalloonForALevelThatIsOnlyHeld() {
+  slow::TrayEpisode episode;
+  int balloons = 0;
+  const auto step = [&](int depth, int64_t millis, bool connected) {
+    episode.Observe(OfDepth(depth), millis);
+    if (episode.Decide(connected, /*notify=*/true).postBalloon) ++balloons;
+  };
+  step(4, 0, false);
+  step(4, 30'000, false);
+  step(0, 40'000, false);
+  step(0, 50'000, true);
+  Check(balloons == 0 && episode.presentation().phase == Phase::Slow,
+        "normal again as the tray reads Connected posts nothing (" + std::to_string(balloons) + ")");
+  step(4, 60'000, true);
+  Check(balloons == 1, "slow again in the episode posts its balloon (" + std::to_string(balloons) + ")");
+}
+
+// Slow or fallback by what most of the slow time in the last minute was, not
+// by the reading the balloon falls on; the tooltip's numbers are of the last
+// slow reading, and both hold through the minimum stay.
+void TestTheWordsAreOfTheWholeMinute() {
+  const auto says = [](const std::vector<Step>& steps, int64_t at) {
+    slow::TrayEpisode episode;
+    for (const Step& step : steps) episode.Observe(OfDepth(*step.depth, step.fallback), step.millis);
+    const Step& last = steps.back();
+    return episode.Observe(OfDepth(*last.depth, last.fallback), at).fallback;
+  };
+  Check(says({{0, 4, true}, {28'000, 4, false}}, 30'000), "28 s fallback and 2 s slow say fallback");
+  Check(!says({{0, 4, false}, {28'000, 4, true}}, 30'000), "28 s slow and 2 s fallback say slow");
+  Check(!says({{0, 4, true}, {15'000, 4, false}}, 30'000), "equal times: the last reading");
+  Check(says({{0, 4, true}, {20'000, 0}, {30'000, 4, false}}, 40'000), "normal time does not count");
+  Check(!says({{0, 4, true}, {30'000, 4, false}}, 61'000), "the minute moves on with no new reading");
+
+  slow::TrayEpisode episode;
+  slow::Reading reading = OfDepth(4, true);
+  reading.downQueueDelayMillis = 1900;
+  episode.Observe(reading, 0);
+  episode.Observe(reading, 30'000);
+  slow::Reading normal;
+  normal.downQueueDelayMillis = 100;
+  const slow::Presentation held = episode.Observe(normal, 40'000);
+  Check(held.phase == Phase::Slow && held.fallback && !held.slowNow,
+        "held through its minute it says what it said: " + Describe(held));
+  Check(episode.slowReading() == reading, "and the numbers are the slow reading's");
+}
+
+// Slow for 5 s, ten minutes asleep, then a slow reading: nothing. Asleep,
+// nothing is measured. Awake and slow, the 30 s count from the wake.
+void TestSleepIsNotSlowTime() {
+  slow::Dwell dwell;
+  dwell.Observe(4, 0);
+  dwell.Slept(600'000, 605'000);
+  Expect(dwell.Observe(4, 605'000), Phase::Hidden, 0, 635'000, "as it wakes");
+  Expect(dwell.Observe(4, 634'999), Phase::Hidden, 0, 635'000, "29.999 s after the wake");
+  Expect(dwell.Observe(4, 635'000), Phase::Slow, 4, -1, "30 s after the wake");
+
+  slow::Dwell nap;
+  nap.Observe(4, 0);
+  nap.Slept(15'000, 35'000);
+  Expect(nap.Observe(4, 35'000), Phase::Hidden, 0, 45'000, "20 s slow before a 15 s nap");
+  Expect(nap.Observe(4, 45'000), Phase::Slow, 4, -1, "and 10 s after it");
+
+  // asleep at the fallback says neither slow nor fallback
+  slow::Dwell words;
+  words.Observe(4, 0, false);
+  words.Observe(4, 20'000, true);
+  words.Slept(30'000, 52'000);
+  words.Observe(4, 52'000, true);
+  const slow::Presentation said = words.Observe(4, 60'000, true);
+  Check(said.phase == Phase::Slow && !said.fallback, "20 s slow and 10 s fallback say slow: " + Describe(said));
+
+  // normal as it fell asleep, the minimum stay passes while it sleeps
+  slow::Dwell shown;
+  shown.Observe(4, 0);
+  shown.Observe(4, 30'000);
+  shown.Observe(0, 35'000);
+  shown.Slept(600'000, 640'000);
+  Expect(shown.Observe(0, 640'000), Phase::Recovered, 0, 643'000, "back to normal as it wakes");
+}
+
+// Windows can freeze the app in modern standby without counting it as sleep.
+// An observation long after the one the dwell asked for says so: the time since
+// the last is not slow time.
+void TestAFrozenAppIsNotSlowTime() {
+  slow::Dwell dwell;
+  Expect(dwell.Observe(4, 0), Phase::Hidden, 0, 30'000, "slow from 0");
+  Expect(dwell.Observe(4, 5'000), Phase::Hidden, 0, 30'000, "5 s slow");
+  Expect(dwell.Observe(4, 600'000), Phase::Hidden, 0, 630'000, "ten minutes frozen");
+  Expect(dwell.Observe(4, 630'000), Phase::Slow, 4, -1, "30 s after it");
+
+  // a timer a little late is no freeze
+  slow::Dwell late;
+  late.Observe(4, 0);
+  Expect(late.Observe(4, 34'999), Phase::Slow, 4, -1, "4.999 s late");
+}
+
+// A quiet minute asleep ends an episode that does not show, and 59 s do not.
+void TestAQuietMinuteAsleepEndsTheEpisode() {
+  for (const int64_t slept : {int64_t{59'000}, int64_t{60'000}}) {
+    slow::Dwell dwell;
+    dwell.Observe(4, 0);
+    dwell.Observe(4, 30'000);
+    dwell.Observe(0, 100'000);
+    dwell.Observe(0, 103'000);
+    // slow again, with 10 s of the last minute slow before it: not shown yet
+    dwell.Observe(4, 150'000);
+    dwell.Slept(slept, 155'000 + slept);
+    dwell.Observe(4, 155'000 + slept);
+    Check(dwell.episodeOpen() == (slept < 60'000),
+          std::to_string(slept) + " ms asleep " + (dwell.episodeOpen() ? "keeps" : "ends") + " the episode");
+  }
+  // normal as it fell asleep: the sleep is normal time
+  slow::Dwell normal;
+  normal.Observe(4, 0);
+  normal.Observe(4, 30'000);
+  normal.Observe(0, 100'000);
+  normal.Observe(0, 103'000);
+  normal.Slept(600'000, 710'000);
+  normal.Observe(4, 710'000);
+  Check(!normal.episodeOpen(), "ten minutes asleep while normal end it");
+}
+
+// Each sleep is taken once, from a second up; what was slept before the first
+// observation is not.
+void TestTheSleepIsTakenOnce() {
+  slow::SleepMeter sleep;
+  Check(sleep.Take(9'000, 2'000) == 0, "the first observation");
+  Check(sleep.Take(19'000, 12'000) == 0, "awake");
+  Check(sleep.Take(20'900, 13'000) == 0, "900 ms wait for the next time");
+  Check(sleep.Take(21'500, 13'000) == 1'500, "1.5 s");
+  Check(sleep.Take(21'500, 13'000) == 0, "once");
+  Check(sleep.Take(622'500, 14'000) == 600'000, "ten minutes");
+  Check(sleep.Take(622'500, 14'001) == 0, "the clocks are read a moment apart");
+}
+
 }  // namespace
 
 int main() {
@@ -694,6 +878,13 @@ int main() {
       {"the tray decision", TestTheTrayDecision},
       {"one balloon per episode", TestOneBalloonPerEpisode},
       {"the balloon's conditions", TestTheBalloonsConditions},
+      {"a connection that comes and goes is one episode", TestAConnectionThatComesAndGoesIsOneEpisode},
+      {"no balloon for a level that is only held", TestNoBalloonForALevelThatIsOnlyHeld},
+      {"the words are of the whole minute", TestTheWordsAreOfTheWholeMinute},
+      {"sleep is not slow time", TestSleepIsNotSlowTime},
+      {"a frozen app is not slow time", TestAFrozenAppIsNotSlowTime},
+      {"a quiet minute asleep ends the episode", TestAQuietMinuteAsleepEndsTheEpisode},
+      {"the sleep is taken once", TestTheSleepIsTakenOnce},
   };
   for (const auto& test : tests) {
     const int before = gFailures;
