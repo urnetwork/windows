@@ -28,6 +28,7 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <thread>
 
 namespace urnw {
@@ -275,6 +276,38 @@ class EgressChangeFilter {
 
   EgressSignature last_;
   bool seeded_ = false;
+};
+
+// ---------------------------------------------------------------------------
+// whether there is any network (pure)
+// ---------------------------------------------------------------------------
+//
+// The sdk wants to know when the computer has no network at all (a cable out
+// with no Wi-Fi, airplane mode): it hides the slow internet notice then, and
+// the app's connect screen retries a failed connect when the network comes
+// back (owner, 2026-12-04). A reading has a network when a socket of either
+// family can leave on it (EgressFamilySignature::usable).
+inline bool HasNetwork(const EgressSignature& signature) {
+  return signature.v4.usable || signature.v6.usable;
+}
+
+// What the sdk thread tells a device: its first reading of the network, then
+// each change, and nothing before the monitor has read it. `networkAvailable`
+// is the monitor's last reading: 1 a network, 0 none, below 0 not read yet.
+// Not synchronised: the one thread that calls the device owns it.
+class OfflineReport {
+ public:
+  // The offline value to tell the device now, if any.
+  std::optional<bool> Take(int networkAvailable) {
+    if (networkAvailable < 0) return std::nullopt;
+    const bool offline = networkAvailable == 0;
+    if (told_ && *told_ == offline) return std::nullopt;
+    told_ = offline;
+    return offline;
+  }
+
+ private:
+  std::optional<bool> told_;
 };
 
 // ---------------------------------------------------------------------------

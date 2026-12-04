@@ -383,6 +383,32 @@ void TestAReadingThatGoesAwayIsNoRecovery() {
 
 // Nothing shown, a normal reading shows nothing: no recovered state without a
 // slow spell on screen (the pill appearing, or one that left).
+// No network at all (airplane mode, a cable out with no Wi-Fi): nothing to
+// call slow (owner, 2026-12-04). Nothing shows, nothing says "back to
+// normal", and the tray's dwell starts over.
+void TestNoNetworkShowsNothing() {
+  slow::Reading noNetwork = Slow();
+  noNetwork.noNetwork = true;
+  Check(!slow::ShownReading(noNetwork).has_value(), "no network shows no reading");
+  Check(!slow::ShownReading(std::nullopt).has_value(), "no reading stays none");
+  Check(slow::ShownReading(Slow()) == std::optional<slow::Reading>(Slow()),
+        "a reading with a network shows as it is");
+
+  const Content slowShown = slow::PillContentFor(Slow());
+  ExpectContent(slow::NextPillContent(slowShown, slow::ShownReading(noNetwork), false), std::nullopt,
+                "the pill with no network");
+
+  slow::TrayEpisode episode;
+  episode.Observe(Slow(), 0);
+  episode.Observe(Slow(), 30'000);
+  Check(episode.presentation().phase == Phase::Slow, "the tray shows a steady slow level after 30 s");
+  episode.Observe(slow::ShownReading(noNetwork), 31'000);
+  Check(episode.presentation().phase == Phase::Hidden, "the tray hides at once with no network");
+  // back on a slow network: a new 30 s first
+  episode.Observe(Slow(), 32'000);
+  Check(episode.presentation().phase == Phase::Hidden, "the slow time before no network does not count");
+}
+
 void TestNormalWithNothingShownShowsNothing() {
   ExpectContent(slow::NextPillContent(std::nullopt, Live(slow::Reading{}), false), std::nullopt,
                 "a normal reading with nothing shown");
@@ -865,6 +891,7 @@ int main() {
       {"a slow level during the hold returns to the slow content",
        TestASlowLevelDuringTheHoldReturnsToTheSlowContent},
       {"a reading that goes away is no recovery", TestAReadingThatGoesAwayIsNoRecovery},
+      {"no network shows nothing", TestNoNetworkShowsNothing},
       {"normal with nothing shown shows nothing", TestNormalWithNothingShownShowsNothing},
       {"the pill refreshes while it shows the numbers", TestThePillRefreshesWhileItShowsTheNumbers},
       {"the pill reads as one name", TestThePillReadsAsOneName},

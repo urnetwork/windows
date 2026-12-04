@@ -198,6 +198,12 @@ func TestSlowInternetRejectsARecoveryWhenTheReadingGoesAway(t *testing.T) {
 		"FAIL a reading that goes away is no recovery")
 }
 
+// With no network the slow content stayed up, or said "back to normal".
+func TestSlowInternetRejectsShowingWithNoNetwork(t *testing.T) {
+	requireSlowInternetFailure(t, "  if (reading && reading->noNetwork) return std::nullopt;\n", "",
+		"FAIL no network shows nothing")
+}
+
 // The pill stayed up under the can't-reach banner.
 func TestSlowInternetRejectsThePillOverTheBanner(t *testing.T) {
 	requireSlowInternetFailure(t, "  if (hidden) return std::nullopt;\n",
@@ -249,6 +255,16 @@ func TestSlowInternetSdkHostWiring(t *testing.T) {
 		quitRequireSequence(t, signature, functionBody(host, signature),
 			regexp.QuoteMeta("transportDelayReader_.Stop();"), regexp.QuoteMeta("std::scoped_lock lock(mutex_);"))
 	}
+
+	// the sdk's word that the computer has no network reaches every surface:
+	// the reading carries it, and the feed publishes nothing then
+	reading := functionBody(host, "slow::Reading ReadingOf(const urnet::TransportDelay& delay) {")
+	provideRequire(t, "SdkHost.cpp ReadingOf", reading, "reading.noNetwork = delay.NoNetwork;")
+	publish := functionBody(host, "void SdkHost::PublishTransportDelayLocked() {")
+	provideRequireOrder(t, "SdkHost::PublishTransportDelayLocked", publish,
+		"value = transportDelayFeed_.Current();", "value = slow::ShownReading(value);")
+	provideRequireOrder(t, "SdkHost::PublishTransportDelayLocked", publish,
+		"value = slow::ShownReading(value);", "if (value == transportDelayPublished_) return;")
 
 	reader := functionBody(host, "void SdkHost::ReadTransportDelayOnWorker(")
 	quitRequireSequence(t, "SdkHost::ReadTransportDelayOnWorker", reader,
