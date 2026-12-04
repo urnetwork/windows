@@ -3201,6 +3201,7 @@ slow::Reading ReadingOf(const urnet::TransportDelay& delay) {
   reading.upQueueDelayMillis = delay.UpQueueDelayMillis;
   reading.downQueueDelayMillis = delay.DownQueueDelayMillis;
   reading.fallback = delay.Fallback;
+  reading.noNetwork = delay.NoNetwork;
   return reading;
 }
 }  // namespace
@@ -3238,7 +3239,8 @@ void SdkHost::NoteTransportDelayRemote(std::uint64_t generation, bool remoteConn
 }
 
 void SdkHost::PublishTransportDelayLocked() {
-  std::optional<slow::Reading> value = transportDelayFeed_.Current();
+  // nothing shows while the computer has no network (SlowInternet.h)
+  std::optional<slow::Reading> value = slow::ShownReading(transportDelayFeed_.Current());
   if (value == transportDelayPublished_) return;
   transportDelayPublished_ = value;
   if (onTransportDelay_) onTransportDelay_(std::move(value));

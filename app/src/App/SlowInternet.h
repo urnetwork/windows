@@ -20,7 +20,8 @@
 //
 // Nothing shows while the reading is unavailable: no session, the service's
 // device remote down, or no tunnel up. A level kept from before would be stale
-// (the device-remote stat rule), so the dwell starts over instead.
+// (the device-remote stat rule), so the dwell starts over instead. The same
+// goes while the computer has no network at all (ShownReading).
 //
 // Pure standard C++: no WinRT, no sdk header, so tools/slow-internet-tests.cpp
 // runs it on any host. SdkHost maps the sdk's TransportDelay onto Reading;
@@ -57,9 +58,21 @@ struct Reading {
   // the worst reading came from a DNS-carried fallback transport: the copy
   // says URnetwork is using a slower fallback connection
   bool fallback = false;
+  // the computer has no network at all (ShownReading)
+  bool noNetwork = false;
 
   bool operator==(const Reading&) const = default;
 };
+
+// What every surface follows: nothing while the computer has no network at
+// all, as the service reports it to the sdk (Reading::noNetwork). With no
+// network there is no connection to call slow, so nothing shows, nothing says
+// "Internet back to normal", and the tray's dwell starts over, as when the
+// reading goes away (owner, 2026-12-04).
+inline std::optional<Reading> ShownReading(const std::optional<Reading>& reading) {
+  if (reading && reading->noNetwork) return std::nullopt;
+  return reading;
+}
 
 // The squares the indicator draws: the worse direction's.
 inline int DepthOf(const Reading& reading) {
