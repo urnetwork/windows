@@ -23,6 +23,13 @@ namespace {
 int gFailures = 0;
 int gCases = 0;
 
+// Where urnetwork/windows serves a release's file. Its stable releases are
+// the official feed since 2026-11-30 (owner; update-release-tests.cpp); the
+// lists below were recorded from urnetwork/build's nightlies before that.
+std::string WindowsReleaseUrl(const std::string& tag, const std::string& name) {
+  return "https://github.com/urnetwork/windows/releases/download/" + tag + "/" + name;
+}
+
 void Check(bool condition, const std::string& what) {
   ++gCases;
   if (!condition) {
@@ -226,8 +233,10 @@ void ReleaseList() {
 
   const Selection s = SelectRelease(*releases, "x64", kOfficialFeed, 1791244800);
   Check(s.code == 1060587890 && s.tag == "v2026.10.1-1060587890", "the published release is offered");
-  Check(IsFeedAssetUrl(kOfficialFeed, s.tag, s.assetName, s.assetUrl),
-        "its URL is the official feed's own");
+  Check(!IsFeedAssetUrl(kOfficialFeed, s.tag, s.assetName, s.assetUrl),
+        "a nightly's URL on urnetwork/build is not the official feed's: " + s.assetUrl);
+  Check(IsFeedAssetUrl(kOfficialFeed, s.tag, s.assetName, WindowsReleaseUrl(s.tag, s.assetName)),
+        "the same MSI at urnetwork/windows's URL is the official feed's own");
   // 2026-10-02T00:00:00Z: it had been out 9 hours when that day began
   const Selection soaking = SelectRelease(*releases, "x64", kOfficialFeed, 1790899200);
   Check(soaking.code == 0 && soaking.waitingCode == 1060587890,
@@ -266,8 +275,10 @@ void ReleaseList() {
   Check(none && none->empty(), "an empty list is a list of nothing");
 }
 
-// The official feed's own page, read and judged as the tray app and the
-// update helper do, against the Date header it came with.
+// A page of urnetwork/build's nightlies, recorded when they were the official
+// feed, read and judged as the tray app and the update helper do, against the
+// Date header it came with. The feed is urnetwork/windows's stable releases
+// now, so the URLs it names are urnetwork/windows's.
 void TheFeedAsListed() {
   const auto releases = ParseReleaseList(kFeedPage);
   Check(releases.has_value() && releases->size() == 4, "the feed's page parses");
@@ -287,8 +298,10 @@ void TheFeedAsListed() {
         "on 2026-10-09 the feed offers the release published on 2026-10-07: " + s.tag);
   Check(s.digestHex == "32a36e2e12454d49f792f77675cbe9630fd4ea4d07f6468d477eee7a5280af33",
         "with GitHub's SHA-256 of its x64 MSI");
-  Check(IsFeedAssetUrl(kOfficialFeed, s.tag, s.assetName, s.assetUrl),
-        "at the URL the official feed names for it: " + s.assetUrl);
+  Check(!IsFeedAssetUrl(kOfficialFeed, s.tag, s.assetName, s.assetUrl),
+        "a nightly's URL on urnetwork/build is not the official feed's: " + s.assetUrl);
+  Check(IsFeedAssetUrl(kOfficialFeed, s.tag, s.assetName, WindowsReleaseUrl(s.tag, s.assetName)),
+        "at the URL the official feed names for it, on urnetwork/windows");
   Check(s.waitingCode == 1066946420 && s.waitingFromUnixSeconds == 1791590400,
         "and holds the release published two hours before that list back until 2026-10-10");
   const Selection arm = SelectRelease(*releases, "arm64", kOfficialFeed, 1791509041);
