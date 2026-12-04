@@ -263,36 +263,70 @@ constexpr void RouteConnectGesture(bool actionIsDisconnect, bool outOfBalance, S
   }
 }
 
+// What a push does to the notice.
+enum class NoticeStep {
+  None,
+  // post the notice
+  Post,
+  // the episode that posted it ended
+  Ended,
+};
+
 // Posts the out-of-balance notice once per episode. An episode is the span in
 // which the contract reports insufficient balance; only its end re-arms the
 // notice. A supporter or a running confirmation poll suppresses the notice
 // until the gate actually holds within the same episode.
 class GateNoticeTracker {
  public:
-  // True exactly when the notice should be posted for this push.
-  constexpr bool Update(bool insufficientBalance, bool supporter, bool confirming) {
+  // Post exactly when the notice should be posted for this push, and Ended at
+  // the end of an episode that posted it.
+  constexpr NoticeStep Update(bool insufficientBalance, bool supporter, bool confirming) {
     if (!insufficientBalance) {
+      const bool posted = posted_;
       posted_ = false;
-      return false;
+      return posted ? NoticeStep::Ended : NoticeStep::None;
     }
-    if (posted_ || !OutOfBalance(insufficientBalance, supporter, confirming)) return false;
+    if (posted_ || !OutOfBalance(insufficientBalance, supporter, confirming)) return NoticeStep::None;
     posted_ = true;
-    return true;
+    return NoticeStep::Post;
   }
 
  private:
   bool posted_ = false;
 };
 
+// The sdk's quiet time (InsufficientBalanceNoticeQuietTime, owner 2026-12-04):
+// near the end of the data, episodes come and go, and a notice back within 10
+// minutes of the last one ending posts no new balloon. The banner shows it, and
+// the balloon from before stays in the notification centre. sinks provides
+// QuietTimeAlerts(), which asks the quiet time whether a new notice alerts, and
+// NoticeEnded(), which tells it the notice is over; post() is the one to call
+// when the step is Post.
+template <class Sinks, class Post>
+constexpr void ApplyNoticeStep(NoticeStep step, Sinks& sinks, Post post) {
+  switch (step) {
+    case NoticeStep::Post:
+      if (sinks.QuietTimeAlerts()) post();
+      break;
+    case NoticeStep::Ended:
+      sinks.NoticeEnded();
+      break;
+    case NoticeStep::None:
+      break;
+  }
+}
+
 // The app's whole reaction to a balance or stats push. sinks provides
-// Notice(), which posts the out-of-balance notice, and Disconnect(), the user
-// Disconnect path. Disconnect is never called from here: capture stays until
-// the user disconnects (see the file comment). It is part of the contract so
-// the tests can pin that.
+// Notice(), which posts the out-of-balance notice, the quiet time's
+// QuietTimeAlerts() and NoticeEnded() (ApplyNoticeStep), and Disconnect(), the
+// user Disconnect path. Disconnect is never called from here: capture stays
+// until the user disconnects (see the file comment). It is part of the contract
+// so the tests can pin that.
 template <class Sinks>
 constexpr void ReactToBalancePush(GateNoticeTracker& tracker, bool insufficientBalance,
                                   bool supporter, bool confirming, Sinks& sinks) {
-  if (tracker.Update(insufficientBalance, supporter, confirming)) sinks.Notice();
+  ApplyNoticeStep(tracker.Update(insufficientBalance, supporter, confirming), sinks,
+                  [&sinks] { sinks.Notice(); });
 }
 
 // ---- what the traffic is doing while refused ---------------------------------
@@ -377,12 +411,14 @@ class DataLimitGate {
 };
 
 // The notice for a data limit, once per episode of the raw status. sinks provides
-// DataLimitNotice() and, as for ReactToBalancePush, a Disconnect() that is never
+// DataLimitNotice(), the quiet time's calls (ApplyNoticeStep, one quiet time for
+// both notices) and, as for ReactToBalancePush, a Disconnect() that is never
 // called from here.
 template <class Sinks>
 constexpr void ReactToDataLimitPush(GateNoticeTracker& tracker, bool insufficientBalance,
                                     bool dataLimit, Sinks& sinks) {
-  if (tracker.Update(insufficientBalance, !dataLimit, false)) sinks.DataLimitNotice();
+  ApplyNoticeStep(tracker.Update(insufficientBalance, !dataLimit, false), sinks,
+                  [&sinks] { sinks.DataLimitNotice(); });
 }
 
 // Get Pro and Why? explain a balance to refill. A paying account at a limit has

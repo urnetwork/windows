@@ -439,10 +439,13 @@ void TestTheVerdictAlone() {
 }
 
 // The notice's sinks. Disconnect is here only to prove it is never asked for.
+// The sdk's quiet time lets every notice alert.
 struct Sinks {
   int notices = 0;
   int disconnects = 0;
   void Notice() { ++notices; }
+  bool QuietTimeAlerts() { return true; }
+  void NoticeEnded() {}
   void Disconnect() { ++disconnects; }
 };
 
