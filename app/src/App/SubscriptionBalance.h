@@ -157,6 +157,7 @@ class SubscriptionBalanceStore {
       std::function<void(BalanceSnapshot const&, BalancePollState const&)>;
   using ReferralCelebrationHandler = std::function<void(ReferralCelebration const&)>;
   using LowDataWarningHandler = std::function<void(urnet::LowDataWarning const&)>;
+  using LowDataWarningEndedHandler = std::function<void()>;
 
   explicit SubscriptionBalanceStore(SdkHost& sdk) : sdk_(sdk) {}
   ~SubscriptionBalanceStore();
@@ -169,6 +170,12 @@ class SubscriptionBalanceStore {
   // threshold per balance period, SdkHost::LowDataWarningForBalance). Fires on
   // the UI thread, after the change handler of the same balance.
   void SetLowDataWarningHandler(LowDataWarningHandler h) { onLowDataWarning_ = std::move(h); }
+  // A loaded balance with new data since the last warning showed: the warning
+  // is over (SdkHost::LowDataWarningEndedForBalance). Fires on the UI thread
+  // with each such balance, after the change handler of the same balance.
+  void SetLowDataWarningEndedHandler(LowDataWarningEndedHandler h) {
+    onLowDataWarningEnded_ = std::move(h);
+  }
   // Stop/start every timer with window visibility (shown and not minimized).
   // A confirmation pauses with the window, and showing it again fires an
   // immediate poll with the banked budget. Re-showing also always fetches
@@ -347,6 +354,7 @@ class SubscriptionBalanceStore {
   ChangeHandler onChange_;
   ReferralCelebrationHandler onReferralCelebration_;
   LowDataWarningHandler onLowDataWarning_;
+  LowDataWarningEndedHandler onLowDataWarningEnded_;
   ReferralCodeFetch referral_;
   ReferralTotalsFetch totals_;
   urnw::ReferralTerms terms_;

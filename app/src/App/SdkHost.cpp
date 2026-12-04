@@ -1832,6 +1832,17 @@ std::optional<urnet::LowDataWarning> SdkHost::LowDataWarningForBalance(
   }
 }
 
+bool SdkHost::LowDataWarningEndedForBalance(urnet::SubscriptionBalanceResult const& result) {
+  std::scoped_lock lock(mutex_);
+  if (!localState_) return false;
+  try {
+    return urnet::lowDataWarningEndedForBalance(*localState_, result);
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: low data warning end failed: {}", e.what());
+    return false;
+  }
+}
+
 void SdkHost::RefreshJwt() {
   std::scoped_lock lock(mutex_);
   if (!device_) return;

@@ -496,8 +496,9 @@ void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& res
 
   // little data left: the sdk says when, once per threshold per balance
   // period, and remembers it in the LocalState. It only informs; nothing
-  // disconnects
+  // disconnects. And the warning that showed is over once new data arrived.
   const std::optional<urnet::LowDataWarning> lowDataWarning = sdk_.LowDataWarningForBalance(result);
+  const bool lowDataWarningEnded = sdk_.LowDataWarningEndedForBalance(result);
 
   if (IsSupporterWithBalance()) {
     // nothing left to poll for
@@ -507,7 +508,11 @@ void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& res
     EnsureBackgroundPolling();
   }
   Publish();
-  if (lowDataWarning && onLowDataWarning_) onLowDataWarning_(*lowDataWarning);
+  if (lowDataWarning) {
+    if (onLowDataWarning_) onLowDataWarning_(*lowDataWarning);
+  } else if (lowDataWarningEnded && onLowDataWarningEnded_) {
+    onLowDataWarningEnded_();
+  }
 }
 
 void SubscriptionBalanceStore::EnsureBackgroundPolling() {
