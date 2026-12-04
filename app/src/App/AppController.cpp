@@ -120,6 +120,9 @@ constexpr char kSlowInternetNotifyPrefKey[] = "notify_slow_internet";
 // sdk's scheduledReminderId at the next start.
 constexpr char kTrialReminderPrefKey[] = "trial_reminder";
 constexpr char kTrialReminderShownIdPrefKey[] = "trial_reminder_shown_id";
+// The service's last failsafe stop was said (FailsafeNotice.h), in
+// app_prefs.json: a restart of the app does not say it again.
+constexpr char kFailsafeAnnouncedPrefKey[] = "failsafe_announced";
 
 // The dwell's clock (SlowInternet.h): monotonic, in milliseconds. It runs
 // through a sleep (QueryPerformanceCounter).
@@ -391,6 +394,7 @@ void AppController::Start() {
     OnUi([this, reading] { OnClientLimit(reading); });
   });
   slowNotify_ = LoadAppPrefs().value(kSlowInternetNotifyPrefKey, true);
+  failsafeNotice_ = FailsafeNotice(LoadAppPrefs().value(kFailsafeAnnouncedPrefKey, false));
   // The trial reminder's switch (on by default) and the id of the one that
   // showed (SubscriptionState.h). Its plan is applied with each session
   // (OnAuthState) and kept by the connection reminders' timer (reminders_).
@@ -863,18 +867,22 @@ void AppController::OnTunnelState(const proto::TunnelStatus& status) {
   // --- #41: the service turned the tunnel off BY ITSELF ----------------------
   //
   // The one transition the user did not ask for, and therefore the only one that
-  // has to announce itself. It is announced ON THE EDGE — the first status that
-  // carries a failsafe reason this session — because the reason persists in
-  // every subsequent status until the next start, and a balloon per poll would
-  // be worse than silence.
+  // has to announce itself. It is announced ONCE A STOP (FailsafeNotice.h),
+  // because the reason persists in every subsequent status until the next start
+  // — through a restart of this app and a reconnect of the pipe too — and a
+  // balloon per poll would be worse than silence.
   //
   // The balloon is deliberately the channel: this fires when the window may not
   // exist (closed to tray), and it is exactly then that the owner is looking at
   // a machine whose internet just changed with no explanation on screen.
-  const bool failsafe = proto::IsFailsafeStop(status.stop_reason);
-  const bool wasFailsafe =
-      lastTunnelStatus_ && proto::IsFailsafeStop(lastTunnelStatus_->stop_reason);
-  if (failsafe && !wasFailsafe) {
+  // Only the service's own status carries a reason, and its protocol version.
+  const bool wasAnnounced = failsafeNotice_.announced();
+  const bool announce = failsafeNotice_.Observe(0 < status.protocol_version,
+                                                proto::IsFailsafeStop(status.stop_reason));
+  if (failsafeNotice_.announced() != wasAnnounced) {
+    SaveAppPref(kFailsafeAnnouncedPrefKey, failsafeNotice_.announced());
+  }
+  if (announce) {
     const bool stillBlocked = status.wfp_state != "off";
     LogWarn("app: the service stopped the tunnel by itself ({}); the machine is "
             "{}",
