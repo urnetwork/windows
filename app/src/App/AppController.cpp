@@ -717,7 +717,7 @@ void AppController::DismissAccountSignInNotice() {
 
 void AppController::OnAuthState(AuthState state, const std::string& error) {
   const AuthState previous = authState_;
-  const bool wasLoggedIn = (previous == AuthState::LoggedIn);
+  const bool wasLoggedIn = (authState_ == AuthState::LoggedIn);
   authState_ = state;
   authError_ = error;
   authErrorUndelivered_ = !error.empty();
