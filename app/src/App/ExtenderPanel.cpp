@@ -211,8 +211,8 @@ void ExtenderPanel::SetStatus(ExtenderStatusView const& status) {
   Rebuild();
 }
 
-void ExtenderPanel::SeedAlwaysUseExtenders(std::optional<bool> deviceValue) {
-  alwaysUseExtenders_ = alwaysUseExtenders_.Seeded(deviceValue);
+void ExtenderPanel::SeedAlwaysUseExtenders(bool value) {
+  alwaysUseExtenders_ = alwaysUseExtenders_.Seeded(value);
   ApplyAlwaysUseExtenders();
 }
 
@@ -231,7 +231,6 @@ void ExtenderPanel::ApplyAlwaysUseExtenders() {
     alwaysToggle_.IsOn(alwaysUseExtenders_.on);
     applyingAlwaysUseExtenders_ = false;
   }
-  alwaysToggle_.IsEnabled(alwaysUseExtenders_.enabled);
   unreachableText_.Visibility(
       alwaysUseExtenders_.NoExtenderReachableShown(model_.noExtenderReachable)
           ? Visibility::Visible

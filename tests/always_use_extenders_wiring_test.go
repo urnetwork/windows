@@ -3,6 +3,7 @@
 package tests
 
 import (
+	"strings"
 	"testing"
 )
 
@@ -10,10 +11,12 @@ import (
 // owner 2026-12-04): the switch in the extender panel, its first value the
 // device's answer when the drawer seeds or a session subscribes, then the
 // extender status, a tap written through SdkHost off the UI thread, and the
-// "No extender reachable" line. The switch's rules are pure and run in
-// extender-tests.cpp (TestExtenderPresentation); these read the WinRT and SDK
-// halves, which need Windows, with comments stripped so prose cannot satisfy a
-// contract.
+// "No extender reachable" line. It is always available: with no session it
+// reads and writes the account's saved setting (LocalState), which the next
+// session's DeviceRemote queues for its device. The switch's rules are pure
+// and run in extender-tests.cpp (TestExtenderPresentation); these read the
+// WinRT and SDK halves, which need Windows, with comments stripped so prose
+// cannot satisfy a contract.
 
 func TestAlwaysUseExtendersSdkHostWiring(t *testing.T) {
 	host := stripComments(readAppSource(t, "SdkHost.cpp"))
@@ -25,17 +28,25 @@ func TestAlwaysUseExtendersSdkHostWiring(t *testing.T) {
 		"view.alwaysUseExtenders = status->AlwaysUseExtenders;",
 		"view.noExtenderReachable = status->NoExtenderReachable;")
 
-	// a tap is a write on the write worker, through the session's device, and
-	// nothing with no session
+	// a tap is a write on the write worker under mutex_, which a session's
+	// bootstrap holds: to the session's device, or with no session to the
+	// account's saved setting, which the next session's DeviceRemote queues
 	write := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SetAlwaysUseExtenders(bool on)")
 	provideRequireOrder(t, "SetAlwaysUseExtenders", write, "PostWrite(", "std::scoped_lock lock(mutex_);")
-	provideRequireOrder(t, "SetAlwaysUseExtenders", write, "if (!device_) return;",
+	provideRequireOrder(t, "SetAlwaysUseExtenders", write, "if (device_) {",
 		"device_->setAlwaysUseExtenders(on);")
+	provideRequireOrder(t, "SetAlwaysUseExtenders", write, "} else if (localState_) {",
+		"localState_->setAlwaysUseExtenders(on);")
 
-	// the device's answer: nullopt with no session
-	current := definitionBody(t, "SdkHost.cpp", host, "std::optional<bool> SdkHost::CurrentAlwaysUseExtenders()")
-	provideRequireOrder(t, "CurrentAlwaysUseExtenders", current, "if (!device_) return std::nullopt;",
+	// the device's answer, else the saved setting, which is read with no rpc
+	current := definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::CurrentAlwaysUseExtenders()")
+	provideRequireOrder(t, "CurrentAlwaysUseExtenders", current, "if (!device_) return StoredAlwaysUseExtenders();",
 		"return device_->getAlwaysUseExtenders();")
+	stored := definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::StoredAlwaysUseExtenders()")
+	provideRequire(t, "StoredAlwaysUseExtenders", stored, "return localState_->getAlwaysUseExtenders();")
+	if strings.Contains(stored, "device_") || strings.Contains(stored, "mutex_") {
+		t.Errorf("StoredAlwaysUseExtenders must read only the local state, with no rpc and no lock:\n%s", stored)
+	}
 
 	// the drawer seed reads it off the UI thread
 	seed := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::ReadDrawerSeedOnWorker()")
@@ -47,10 +58,20 @@ func TestAlwaysUseExtendersSdkHostWiring(t *testing.T) {
 	provideRequireOrder(t, "SubscribeDrawer", subscribe,
 		"onAlwaysUseExtenders_(CurrentAlwaysUseExtenders());", "PublishExtenderStatus(ReadSdkList(")
 
-	// the session's end disables the switch
+	// the saved setting reaches the next session's device: the local state the
+	// switch writes is the network space's, and the session's DeviceRemote is
+	// built on that space, so it queues the saved setting for its device
+	// (sdk device_remote_saved_settings.go)
+	provideRequireOrder(t, "SdkHost.cpp", host, "asyncLocalState_ = networkSpace_->getAsyncLocalState();",
+		"localState_ = asyncLocalState_->getLocalState();")
+	provideRequire(t, "SdkHost.cpp", host,
+		"device_ = urnet::newDeviceRemoteWithDefaults(*networkSpace_, clientJwt, instanceId);")
+
+	// the session's end shows the saved setting, which the switch writes
+	// until the next session
 	clear := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::ClearDrawer(bool sessionEnding)")
 	provideRequire(t, "ClearDrawer", clear,
-		"if (sessionEnding && onAlwaysUseExtenders_) onAlwaysUseExtenders_(std::nullopt);")
+		"if (sessionEnding && onAlwaysUseExtenders_) onAlwaysUseExtenders_(StoredAlwaysUseExtenders());")
 }
 
 func TestAlwaysUseExtendersPageWiring(t *testing.T) {
@@ -101,12 +122,15 @@ func TestAlwaysUseExtendersPanelWiring(t *testing.T) {
 	provideRequireOrder(t, "OnAlwaysUseExtendersToggled", toggled,
 		"alwaysUseExtenders_.Tapped(on)", "onAlwaysUseExtenders_(on)")
 
-	// the switch draws the model: its position under the echo guard, enabled
-	// only with a session's device, and the line only with the switch on
+	// the switch draws the model: its position under the echo guard, and the
+	// line only with the switch on. It is never disabled: with no session it
+	// writes the saved setting
 	apply := definitionBody(t, "ExtenderPanel.cpp", panel, "void ExtenderPanel::ApplyAlwaysUseExtenders()")
 	provideRequireOrder(t, "ApplyAlwaysUseExtenders", apply,
 		"applyingAlwaysUseExtenders_ = true;", "alwaysToggle_.IsOn(alwaysUseExtenders_.on);")
 	provideRequire(t, "ApplyAlwaysUseExtenders", apply,
-		"alwaysToggle_.IsEnabled(alwaysUseExtenders_.enabled);",
 		"alwaysUseExtenders_.NoExtenderReachableShown(model_.noExtenderReachable)")
+	if strings.Contains(panel, "alwaysToggle_.IsEnabled(") {
+		t.Errorf("ExtenderPanel.cpp disables the always use extenders switch; it is always available")
+	}
 }

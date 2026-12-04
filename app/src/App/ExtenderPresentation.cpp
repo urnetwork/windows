@@ -67,19 +67,17 @@ ExtenderPanelModel ExtenderPanelModelFor(const ExtenderStatusView& status) {
 
 // ---- the always use extenders switch ----------------------------------------
 
-AlwaysUseExtendersToggle AlwaysUseExtendersToggle::Seeded(std::optional<bool> deviceValue) const {
-  if (!deviceValue) return AlwaysUseExtendersToggle{};
-  return AlwaysUseExtendersToggle{.on = *deviceValue, .held = *deviceValue, .enabled = true};
+AlwaysUseExtendersToggle AlwaysUseExtendersToggle::Seeded(bool value) const {
+  return AlwaysUseExtendersToggle{.on = value, .held = value};
 }
 
 AlwaysUseExtendersToggle AlwaysUseExtendersToggle::Tapped(bool value) const {
-  return AlwaysUseExtendersToggle{.on = value, .held = value, .enabled = enabled};
+  return AlwaysUseExtendersToggle{.on = value, .held = value};
 }
 
 AlwaysUseExtendersToggle AlwaysUseExtendersToggle::WithStatus(bool statusValue) const {
-  if (!held) return AlwaysUseExtendersToggle{.on = statusValue, .held = std::nullopt, .enabled = enabled};
-  if (*held == statusValue) {
-    return AlwaysUseExtendersToggle{.on = statusValue, .held = std::nullopt, .enabled = enabled};
+  if (!held || *held == statusValue) {
+    return AlwaysUseExtendersToggle{.on = statusValue, .held = std::nullopt};
   }
   return *this;
 }

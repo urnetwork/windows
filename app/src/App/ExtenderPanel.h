@@ -52,10 +52,10 @@ class ExtenderPanel {
   // Re-render the fixed labels after a language change.
   void ApplyStrings();
 
-  // The device's always use extenders setting, read when the drawer seeds or a
-  // session starts; nullopt with no session, which turns the switch off and
-  // disables it.
-  void SeedAlwaysUseExtenders(std::optional<bool> deviceValue);
+  // The always use extenders setting, read when the drawer seeds and when a
+  // session starts or ends: the session's device's, else the account's saved
+  // setting, which the switch writes with no session.
+  void SeedAlwaysUseExtenders(bool value);
 
   // Where a tap on the switch goes: the page writes it through SdkHost. Set
   // once, by the page.

@@ -125,28 +125,27 @@ ExtenderPanelModel ExtenderPanelModelFor(const ExtenderStatusView& status);
 // The switch under the panel's rows (owner 2026-12-04): while it is on the
 // device connects only through extenders, never directly. The setting is the
 // device's, which saves it and applies it, so this only shows it and passes a
-// tap on.
+// tap on. It is always available: with no session it reads and writes the
+// account's saved setting, which the next session's device starts with
+// (sdk LocalState.SetAlwaysUseExtenders), so it can be set before the first
+// Connect.
 //
-// It reads the device when the drawer seeds and when a session starts, then
-// each extender status, which carries the setting in force. A status can be
-// older than what the switch already knows: one computed before a tap landed,
-// or the last one a remote knew before a queued write reached the service. So
-// the device's answer and a tap are held until a status agrees with them, and
-// a status that disagrees meanwhile is the older value and is not shown. With
-// no session there is no device to take a write: the switch is off and
-// disabled.
+// It reads the device, or the saved setting with no session, when the drawer
+// seeds, when a session starts and when it ends, then each extender status,
+// which carries the setting in force. A status can be older than what the
+// switch already knows: one computed before a tap landed, or the last one a
+// remote knew before a queued write reached the service. So the device's
+// answer and a tap are held until a status agrees with them, and a status
+// that disagrees meanwhile is the older value and is not shown.
 struct AlwaysUseExtendersToggle {
   // what the switch shows
   bool on = false;
   // the device's answer or the tap that no status has agreed with yet
   std::optional<bool> held;
-  // whether a session's device takes the switch's write
-  bool enabled = false;
 
-  // The device's answer, when the drawer seeds or a session starts; nullopt
-  // with no session.
-  AlwaysUseExtendersToggle Seeded(std::optional<bool> deviceValue) const;
-  // A tap, which the device is told.
+  // The device's answer, or the saved setting with no session.
+  AlwaysUseExtendersToggle Seeded(bool value) const;
+  // A tap, which the device, or the saved setting, is told.
   AlwaysUseExtendersToggle Tapped(bool value) const;
   // One extender status, with the setting the device has in force.
   AlwaysUseExtendersToggle WithStatus(bool statusValue) const;
@@ -157,7 +156,7 @@ struct AlwaysUseExtendersToggle {
   }
 
   bool operator==(const AlwaysUseExtendersToggle& o) const {
-    return on == o.on && held == o.held && enabled == o.enabled;
+    return on == o.on && held == o.held;
   }
   bool operator!=(const AlwaysUseExtendersToggle& o) const { return !(*this == o); }
 };

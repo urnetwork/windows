@@ -2021,8 +2021,9 @@ void ConnectPage::WireDrawerFeeds() {
     });
   });
   // the always use extenders switch's device answer when a session's drawer
-  // subscribes, before that session's first status; nullopt when it ends
-  sdk.SetAlwaysUseExtendersHandler([queue, weak](std::optional<bool> on) {
+  // subscribes, before that session's first status, and the account's saved
+  // setting when it ends
+  sdk.SetAlwaysUseExtendersHandler([queue, weak](bool on) {
     queue.TryEnqueue([weak, on] {
       if (auto self = weak.get()) {
         auto& page = self->connect();

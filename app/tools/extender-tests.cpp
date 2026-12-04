@@ -512,17 +512,17 @@ void PanelModelTests() {
 void AlwaysUseExtendersTests() {
   const AlwaysUseExtendersToggle none;
   {
-    TEST_CASE("withNoSessionTheSwitchIsOffAndDisabled");
+    TEST_CASE("theSwitchIsOffUntilTheSettingIsRead");
     Check(!none.on, "off");
-    Check(!none.enabled, "disabled: no device takes the write");
-    const auto ended = none.Seeded(true).Seeded(std::nullopt);
-    Check(!ended.on && !ended.enabled, "a session's end turns it off and disables it");
+    Check(!none.held, "nothing held");
   }
   {
-    TEST_CASE("theDevicesAnswerIsShownAndEnablesTheSwitch");
-    const auto seeded = none.Seeded(true);
-    Check(seeded.on, "on");
-    Check(seeded.enabled, "enabled");
+    TEST_CASE("theSettingIsShownWithOrWithoutASession");
+    // the session's device's answer, or with no session the account's saved
+    // setting: either way the switch shows it and can be flipped
+    Check(none.Seeded(true).on, "on");
+    Check(!none.Seeded(true).Seeded(false).on, "a session's end shows the saved setting");
+    Check(none.Seeded(false).Tapped(true).on, "flipped with no session");
   }
   {
     TEST_CASE("withNothingHeldEachStatusIsShown");
@@ -543,7 +543,7 @@ void AlwaysUseExtendersTests() {
   {
     TEST_CASE("aStatusFromBeforeATapDoesNotTurnTheSwitchBack");
     const auto tapped = none.Seeded(false).WithStatus(false).Tapped(true);
-    Check(tapped.on && tapped.enabled, "shown at once, still enabled");
+    Check(tapped.on, "shown at once");
     Check(tapped.WithStatus(false).on, "the status in flight is older");
     Check(!tapped.WithStatus(true).held, "the device's agreeing status releases it");
     Check(!tapped.Tapped(false).WithStatus(true).on, "the latest tap wins");

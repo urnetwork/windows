@@ -6055,8 +6055,9 @@ void SdkHost::ClearDrawer(bool sessionEnding) {
   // an empty status, not a stale one: with no session the panel says 0 of 0
   // with a red dot, which is the truth
   if (onExtenderStatus_) onExtenderStatus_({});
-  // with no session there is no device to write the switch to
-  if (sessionEnding && onAlwaysUseExtenders_) onAlwaysUseExtenders_(std::nullopt);
+  // with no session the switch shows the account's saved setting, which it
+  // writes until the next session
+  if (sessionEnding && onAlwaysUseExtenders_) onAlwaysUseExtenders_(StoredAlwaysUseExtenders());
   // With no session there is no role and no provider to report (N1, O8). A
   // window that only hid keeps both: its rows and groups stay as they were, and
   // the next presentation's reads confirm them. The charts and the bar empty
@@ -6356,15 +6357,24 @@ bool SdkHost::CurrentBlockerEnabled() {
   }
 }
 
-std::optional<bool> SdkHost::CurrentAlwaysUseExtenders() {
-  if (!device_) return std::nullopt;
+bool SdkHost::CurrentAlwaysUseExtenders() {
+  if (!device_) return StoredAlwaysUseExtenders();
   try {
     // a write queued while the service is out of contact is the answer here
     return device_->getAlwaysUseExtenders();
   } catch (const std::exception& e) {
     LogWarn("sdkhost: get always use extenders failed: {}", e.what());
-    return std::nullopt;
+    return StoredAlwaysUseExtenders();
   }
+}
+
+bool SdkHost::StoredAlwaysUseExtenders() {
+  try {
+    if (localState_) return localState_->getAlwaysUseExtenders();
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: get the stored always use extenders failed: {}", e.what());
+  }
+  return false;  // no account: the sdk's default, off
 }
 
 TransportDistributionSnapshot SdkHost::CurrentTransportDistribution() {
@@ -6992,12 +7002,20 @@ void SdkHost::SetBlockerEnabled(bool on) {
 
 void SdkHost::SetAlwaysUseExtenders(bool on) {
   PostWrite("set always use extenders", [this, on] {
+    // under mutex_, which a session's bootstrap holds throughout: the write
+    // lands before the session's DeviceRemote reads the saved setting, or
+    // after, on its device
     std::scoped_lock lock(mutex_);
-    if (!device_) return;
     try {
-      // the device applies it; the DeviceRemote keeps it in this app's local
-      // state and replays it to the next session's device
-      device_->setAlwaysUseExtenders(on);
+      if (device_) {
+        // the device applies it; the DeviceRemote keeps it in this app's local
+        // state and replays it to the next session's device
+        device_->setAlwaysUseExtenders(on);
+      } else if (localState_) {
+        // no session: saved with the account, and the next session's
+        // DeviceRemote queues it for its device
+        localState_->setAlwaysUseExtenders(on);
+      }
     } catch (const std::exception& e) {
       LogWarn("sdkhost: set always use extenders failed: {}", e.what());
     }
