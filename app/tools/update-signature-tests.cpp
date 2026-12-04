@@ -10,14 +10,19 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+#include <algorithm>
 #include <array>
 #include <cctype>
 #include <cstdint>
+#include <fstream>
 #include <iostream>
 #include <optional>
+#include <sstream>
 #include <string>
 #include <string_view>
+#include <vector>
 
+#include "ReleaseSignatures.h"
 #include "UpdateSignature.h"
 
 using namespace urnw::update;
@@ -230,12 +235,104 @@ void Decisions() {
 
 }  // namespace
 
-int main() {
+// ReleaseSignatures.h: what is built in, and the strict reading of
+// SHA256SUMS.sigs and of release versions.
+void ReleaseSignaturesBasics() {
+  Check(kSigState == SigState::State0, "the helper is in State0 (ML-DSA-87 only logged) until a release moves it");
+  Check(kRequireBothFrom.empty(), "RequireBothFrom is set only after release A");
+  const auto& keys = ReleaseKeys();
+  Check(keys.size() == 4, "four built-in keys: a daily key and a spare of each kind");
+  Check(keys[0].kind == "ed25519" && keys[0].publicKey.size() == 32 &&
+            std::equal(keys[0].publicKey.begin(), keys[0].publicKey.end(), ReleasePublicKey().begin()),
+        "today's Ed25519 key comes first");
+  for (const auto& key : keys) {
+    Check(key.publicKey.size() == (key.kind == "ed25519" ? 32u : 2592u), "built-in key " + key.keyId + " decodes");
+  }
+  Check(ParseReleaseVersion("2026.12.4-1112000000").has_value(), "a release version parses");
+  Check(ParseReleaseVersion("v2026.12.4").has_value(), "a date version parses");
+  Check(!ParseReleaseVersion("2026.12").has_value(), "a version needs a day");
+  Check(!ParseReleaseVersion("2026.12.4-").has_value(), "a dash needs a number");
+  Check(!ParseReleaseVersion("26.12.4").has_value(), "a year has four digits");
+  std::string error;
+  Check(ParseSigs("urnetwork-signatures 1\n", error).has_value(), "a header alone is a readable, empty file");
+  for (std::string_view bad : {"", "urnetwork-signatures 1", "urnetwork-signatures 2\n", "urnetwork-signatures 1\n\n",
+                               "urnetwork-signatures 1\nED25519 0011223344556677 AAAA\n",
+                               "urnetwork-signatures 1\ned25519 00112233445566 AAAA\n",
+                               "urnetwork-signatures 1\ned25519 0011223344556677 AA AA\n",
+                               "urnetwork-signatures 1\ned25519 0011223344556677 A\n",
+                               "urnetwork-signatures 1\ned25519 0011223344556677 AAAA\ned25519 0011223344556677 AAAA\n"}) {
+    Check(!ParseSigs(bad, error).has_value(), "unreadable: " + std::string(bad));
+  }
+}
+
+// The shared cases of connect/releasesig, as tests/update_signature_test.go
+// writes them: "key <kind> <id> <base64>" lines, then per case "case <name>",
+// "version", "file", "require", "actual", "sums"/"sig"/"sigs" (base64, "-"
+// for a file the release does not have, "=" for an empty one)
+// and "want <state 0> <state 1> <state 2> <state 3>".
+void SharedCases(const char* path) {
+  std::ifstream in(path);
+  Check(in.good(), std::string("read the shared cases ") + path);
+  std::vector<TrustedKey> keys;
+  int cases = 0;
+  std::string line;
+  std::string name, version, file, require, actual;
+  std::optional<std::string> files[3];
+  const auto field = [](const std::string& value) -> std::optional<std::string> {
+    if (value == "-") return std::nullopt;
+    if (value == "=") return std::string();  // there, and empty
+    const auto bytes = DecodeBase64(value);
+    return bytes ? std::optional(std::string(bytes->begin(), bytes->end())) : std::optional<std::string>("(bad base64)");
+  };
+  while (std::getline(in, line)) {
+    std::istringstream words(line);
+    std::string kind;
+    words >> kind;
+    if (kind == "key") {
+      std::string keyKind, keyId, base64;
+      words >> keyKind >> keyId >> base64;
+      keys.push_back({keyKind, keyId, DecodeBase64(base64).value_or(std::vector<std::uint8_t>{})});
+    } else if (kind == "case") {
+      std::getline(words >> std::ws, name);
+      files[0] = files[1] = files[2] = std::nullopt;
+    } else if (kind == "version") {
+      words >> version;
+    } else if (kind == "file") {
+      words >> file;
+    } else if (kind == "require") {
+      words >> require;
+      if (require == "-") require.clear();
+    } else if (kind == "actual") {
+      words >> actual;
+    } else if (kind == "sums" || kind == "sig" || kind == "sigs") {
+      std::string value;
+      words >> value;
+      files[kind == "sums" ? 0 : kind == "sig" ? 1 : 2] = field(value);
+    } else if (kind == "want") {
+      ++cases;
+      for (int state = 0; state < 4; ++state) {
+        std::string want;
+        words >> want;
+        const ReleaseSignaturesCheck check = CheckReleaseSignatures(
+            keys, static_cast<SigState>(state), require, version, files[0], files[1], files[2], file, actual);
+        const std::string got = check.verdict == SignatureVerdict::Verified   ? "accept"
+                                : check.verdict == SignatureVerdict::Unsigned ? "accept-unsigned"
+                                                                              : "refuse";
+        Check(got == want, name + ", state " + std::to_string(state) + ": " + got + " (" + check.reason + "), want " + want);
+      }
+    }
+  }
+  Check(cases >= 25, "the shared cases ran: " + std::to_string(cases));
+}
+
+int main(int argc, char** argv) {
   Sha512KnownAnswers();
   Rfc8032();
   Base64();
   Sums();
   Decisions();
+  ReleaseSignaturesBasics();
+  if (argc > 1) SharedCases(argv[1]);
   std::cout << (gFailures == 0 ? "PASS" : "FAIL") << " update-signature-tests: " << gCases << " checks, "
             << gFailures << " failures\n";
   return gFailures == 0 ? 0 : 1;

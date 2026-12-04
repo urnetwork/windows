@@ -415,6 +415,16 @@ void WindowsStableReleases() {
     CheckEq("72e89d60be8db67c398936862536960f6c74dec433d4055468f28545a6e94bcb", s.digestHex,
             "the digest GitHub lists for it");
     Check(!s.sumsUrl.empty() && !s.sumsSignatureUrl.empty(), "with its SHA256SUMS and signature");
+    Check(s.sumsSignaturesUrl.empty(), "a release from before SHA256SUMS.sigs has none");
+    std::vector<Release> withSigs = releases;
+    withSigs[0].assets.push_back(
+        {.name = "SHA256SUMS.sigs",
+         .url = "https://github.com/urnetwork/windows/releases/download/v2026.11.28-1111074470/SHA256SUMS.sigs",
+         .digest = "sha256:" + std::string(64, 'a'),
+         .updatedAt = "2026-11-29T04:42:49Z"});
+    CheckEq("https://github.com/urnetwork/windows/releases/download/v2026.11.28-1111074470/SHA256SUMS.sigs",
+            SelectRelease(withSigs, "x64", kOfficialFeed, dec1).sumsSignaturesUrl,
+            "and its SHA256SUMS.sigs when it has one");
     // what the update helper installs (SelectionOffers): a newer release only
     Check(SelectionOffers(s, s.tag, 1105365180), "an install of v2026.11.22 is offered v2026.11.28");
     Check(!SelectionOffers(s, s.tag, 1111074470), "an install of v2026.11.28 is offered nothing");
