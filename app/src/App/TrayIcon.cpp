@@ -160,7 +160,7 @@ bool TrayIcon::AddIcon() {
     nid.uFlags = NIF_ICON | NIF_TIP | NIF_MESSAGE | NIF_SHOWTIP;
     nid.uCallbackMessage = kTrayCallbackMsg;
     nid.hIcon = CurrentIcon();
-    // the tooltip as it was last set: Explorer restarted says what it said
+    // the tooltip it had, when Explorer restarted
     wcsncpy_s(nid.szTip, (tip_.empty() ? Localized("app_name") : tip_).c_str(), _TRUNCATE);
     FillIdentity(nid);
 

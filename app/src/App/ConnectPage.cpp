@@ -1430,7 +1430,8 @@ void ConnectPage::ApplyStats(urnw::LiveStats const& stats) {
   // #27: the aggregate health, derived in the SAME ReadStats as every other
   // field of this snapshot — the status line renders THIS, not the raw status.
   reportedHealth_ = stats.health;
-  // and its end: the diagnosis turned away, or connected, URnetwork was reached
+  // and the prompt's end: the diagnosis is another one, or the connection
+  // turned connected, so URnetwork was reached
   w_.NoteConnection(reportedHealth_ == urnw::health::State::Connected,
                     urnet::cantReachOnStall("", windowStallReason_));
   ShowTapState();

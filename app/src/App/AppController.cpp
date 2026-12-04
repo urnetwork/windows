@@ -29,6 +29,7 @@
 #include "ProFeaturesNotice.h"
 #include "ProtocolHandler.h"
 #include "SingleInstance.h"
+#include "SleepClock.h"  // the slow internet dwell's sleep
 #include "Startup.h"
 #include "StatsFormat.h"  // FormatByteCountCompact — the low-data warning's amount
 #include "Strings.h"
@@ -130,15 +131,6 @@ int64_t SteadyMillis() {
   return std::chrono::duration_cast<std::chrono::milliseconds>(
              std::chrono::steady_clock::now().time_since_epoch())
       .count();
-}
-
-// The two clocks that tell the computer's sleep (slow::SleepMeter), in
-// milliseconds since it started: one counts the time asleep, the other does not.
-int64_t CountingMillis() { return static_cast<int64_t>(::GetTickCount64()); }
-int64_t StoppingMillis() {
-  ULONGLONG hundredNanos = 0;
-  ::QueryUnbiasedInterruptTime(&hundredNanos);
-  return static_cast<int64_t>(hundredNanos / 10'000);
 }
 
 // What the app kept for the trial reminder from an earlier run: the id of the

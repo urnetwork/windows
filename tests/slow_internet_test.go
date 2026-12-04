@@ -22,6 +22,7 @@ func TestSlowInternet(t *testing.T) {
 	project := readAppSource(t, "App.vcxproj")
 	for _, item := range []string{
 		`<ClInclude Include="SlowInternet.h" />`,
+		`<ClInclude Include="SleepClock.h" />`,
 		`<ClInclude Include="SlowInternetPill.h" />`,
 		`<ClCompile Include="SlowInternetPill.cpp" />`,
 	} {
@@ -298,7 +299,7 @@ func TestSlowInternetAppControllerWiring(t *testing.T) {
 		regexp.QuoteMeta("if (0 <= presentation.nextMillis) {"),
 		regexp.QuoteMeta("const bool refreshing = presentation.phase == slow::Phase::Slow;"))
 	// the clock that counts through a sleep, and the one that stops in it
-	provideRequire(t, "AppController.cpp", app,
+	provideRequire(t, "SleepClock.h", stripComments(readAppSource(t, "SleepClock.h")),
 		"int64_t CountingMillis() { return static_cast<int64_t>(::GetTickCount64()); }",
 		"::QueryUnbiasedInterruptTime(&hundredNanos);",
 		"return static_cast<int64_t>(hundredNanos / 10'000);")
