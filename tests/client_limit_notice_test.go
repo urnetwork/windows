@@ -105,8 +105,8 @@ func TestClientLimitFeedWiring(t *testing.T) {
 		provideRequireOrder(t, "BootstrapSession", bootstrap, order[i], order[i+1])
 	}
 	publish := definitionBody(t, "SdkHost.cpp", source, "void SdkHost::PublishClientLimitLocked() {")
+	// what the feed keeps and shows is RemoteFeed's (remote_feed_test.go)
 	provideRequire(t, "PublishClientLimitLocked", publish,
-		"if (clientLimitRemote_) value = clientLimitReading_;",
 		"if (value == clientLimitPublished_) return;",
 		"onClientLimit_(std::move(value));")
 	read := definitionBody(t, "SdkHost.cpp", source, "void SdkHost::ReadClientLimitOnWorker() {")

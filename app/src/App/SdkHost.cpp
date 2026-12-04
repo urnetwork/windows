@@ -3207,35 +3207,28 @@ slow::Reading ReadingOf(const urnet::TransportDelay& delay) {
 
 void SdkHost::BeginTransportDelay(std::uint64_t generation, std::uint64_t device) {
   std::scoped_lock lock(transportDelayMutex_);
-  transportDelayGeneration_ = generation;
   transportDelayDevice_ = device;
-  transportDelayReading_.reset();
-  transportDelayRemote_ = false;
+  transportDelayFeed_.Begin(generation);
   PublishTransportDelayLocked();
 }
 
 void SdkHost::EndTransportDelay() {
   std::scoped_lock lock(transportDelayMutex_);
-  transportDelayGeneration_ = 0;
   transportDelayDevice_ = 0;
-  transportDelayReading_.reset();
-  transportDelayRemote_ = false;
+  transportDelayFeed_.Begin(0);
   PublishTransportDelayLocked();
 }
 
-void SdkHost::NoteTransportDelay(std::uint64_t generation, std::optional<slow::Reading> reading) {
+void SdkHost::NoteTransportDelay(std::uint64_t generation, slow::Reading reading) {
   std::scoped_lock lock(transportDelayMutex_);
-  if (generation == 0 || generation != transportDelayGeneration_) return;
-  transportDelayReading_ = std::move(reading);
+  if (!transportDelayFeed_.Note(generation, std::move(reading))) return;
   PublishTransportDelayLocked();
 }
 
 void SdkHost::NoteTransportDelayRemote(std::uint64_t generation, bool remoteConnected) {
   {
     std::scoped_lock lock(transportDelayMutex_);
-    if (generation == 0 || generation != transportDelayGeneration_) return;
-    const bool reconnected = remoteConnected && !transportDelayRemote_;
-    transportDelayRemote_ = remoteConnected;
+    const bool reconnected = transportDelayFeed_.NoteRemote(generation, remoteConnected);
     PublishTransportDelayLocked();
     if (!reconnected) return;
   }
@@ -3245,8 +3238,7 @@ void SdkHost::NoteTransportDelayRemote(std::uint64_t generation, bool remoteConn
 }
 
 void SdkHost::PublishTransportDelayLocked() {
-  std::optional<slow::Reading> value;
-  if (transportDelayRemote_) value = transportDelayReading_;
+  std::optional<slow::Reading> value = transportDelayFeed_.Current();
   if (value == transportDelayPublished_) return;
   transportDelayPublished_ = value;
   if (onTransportDelay_) onTransportDelay_(std::move(value));
@@ -3255,10 +3247,12 @@ void SdkHost::PublishTransportDelayLocked() {
 void SdkHost::ReadTransportDelayOnWorker() {
   std::uint64_t device = 0;
   std::uint64_t generation = 0;
+  std::uint64_t revision = 0;
   {
     std::scoped_lock lock(transportDelayMutex_);
     device = transportDelayDevice_;
-    generation = transportDelayGeneration_;
+    generation = transportDelayFeed_.Generation();
+    revision = transportDelayFeed_.Revision();
   }
   if (device == 0) return;
   // Device::getTransportDelay by the handle (see the header): never nil in Go;
@@ -3272,7 +3266,10 @@ void SdkHost::ReadTransportDelayOnWorker() {
     LogWarn("sdkhost: reading the transport delay failed: {}", e.what());
   }
   urnet_free_string(json);
-  if (reading) NoteTransportDelay(generation, std::move(reading));
+  if (!reading) return;
+  std::scoped_lock lock(transportDelayMutex_);
+  if (!transportDelayFeed_.NoteRead(generation, revision, std::move(*reading))) return;
+  PublishTransportDelayLocked();
 }
 
 // ---- the client limit feed (ClientLimitNotice.h) --------------------------------
@@ -3293,36 +3290,28 @@ clientlimit::Reading ClientLimitReadingOf(const urnet::ClientLimitStatus& status
 
 void SdkHost::BeginClientLimit(std::uint64_t generation, std::uint64_t device) {
   std::scoped_lock lock(clientLimitMutex_);
-  clientLimitGeneration_ = generation;
   clientLimitDevice_ = device;
-  clientLimitReading_.reset();
-  clientLimitRemote_ = false;
+  clientLimitFeed_.Begin(generation);
   PublishClientLimitLocked();
 }
 
 void SdkHost::EndClientLimit() {
   std::scoped_lock lock(clientLimitMutex_);
-  clientLimitGeneration_ = 0;
   clientLimitDevice_ = 0;
-  clientLimitReading_.reset();
-  clientLimitRemote_ = false;
+  clientLimitFeed_.Begin(0);
   PublishClientLimitLocked();
 }
 
-void SdkHost::NoteClientLimit(std::uint64_t generation,
-                              std::optional<clientlimit::Reading> reading) {
+void SdkHost::NoteClientLimit(std::uint64_t generation, clientlimit::Reading reading) {
   std::scoped_lock lock(clientLimitMutex_);
-  if (generation == 0 || generation != clientLimitGeneration_) return;
-  clientLimitReading_ = std::move(reading);
+  if (!clientLimitFeed_.Note(generation, std::move(reading))) return;
   PublishClientLimitLocked();
 }
 
 void SdkHost::NoteClientLimitRemote(std::uint64_t generation, bool remoteConnected) {
   {
     std::scoped_lock lock(clientLimitMutex_);
-    if (generation == 0 || generation != clientLimitGeneration_) return;
-    const bool reconnected = remoteConnected && !clientLimitRemote_;
-    clientLimitRemote_ = remoteConnected;
+    const bool reconnected = clientLimitFeed_.NoteRemote(generation, remoteConnected);
     PublishClientLimitLocked();
     if (!reconnected) return;
   }
@@ -3332,8 +3321,7 @@ void SdkHost::NoteClientLimitRemote(std::uint64_t generation, bool remoteConnect
 }
 
 void SdkHost::PublishClientLimitLocked() {
-  std::optional<clientlimit::Reading> value;
-  if (clientLimitRemote_) value = clientLimitReading_;
+  std::optional<clientlimit::Reading> value = clientLimitFeed_.Current();
   if (value == clientLimitPublished_) return;
   clientLimitPublished_ = value;
   if (onClientLimit_) onClientLimit_(std::move(value));
@@ -3342,10 +3330,12 @@ void SdkHost::PublishClientLimitLocked() {
 void SdkHost::ReadClientLimitOnWorker() {
   std::uint64_t device = 0;
   std::uint64_t generation = 0;
+  std::uint64_t revision = 0;
   {
     std::scoped_lock lock(clientLimitMutex_);
     device = clientLimitDevice_;
-    generation = clientLimitGeneration_;
+    generation = clientLimitFeed_.Generation();
+    revision = clientLimitFeed_.Revision();
   }
   if (device == 0) return;
   // Device::GetClientLimitStatus by the handle: never nil in Go; a released
@@ -3359,7 +3349,10 @@ void SdkHost::ReadClientLimitOnWorker() {
     LogWarn("sdkhost: reading the client limit status failed: {}", e.what());
   }
   urnet_free_string(json);
-  if (reading) NoteClientLimit(generation, std::move(reading));
+  if (!reading) return;
+  std::scoped_lock lock(clientLimitMutex_);
+  if (!clientLimitFeed_.NoteRead(generation, revision, std::move(*reading))) return;
+  PublishClientLimitLocked();
 }
 
 void SdkHost::RetryClientLimitOnWorker() {

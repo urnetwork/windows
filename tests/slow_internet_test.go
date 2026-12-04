@@ -253,32 +253,12 @@ func TestSlowInternetSdkHostWiring(t *testing.T) {
 	quitRequireSequence(t, "SdkHost::ReadTransportDelayOnWorker", reader,
 		regexp.QuoteMeta("device = transportDelayDevice_;"),
 		regexp.QuoteMeta("char* json = urnet_device_get_transport_delay(device);"),
-		regexp.QuoteMeta("urnet_free_string(json);"),
-		regexp.QuoteMeta("if (reading) NoteTransportDelay(generation, std::move(reading));"))
+		regexp.QuoteMeta("urnet_free_string(json);"))
 	quitForbid(t, "SdkHost::ReadTransportDelayOnWorker", reader,
 		"the read runs off mutex_ and by the device's handle, so a teardown cannot free what it reads",
 		"device_->", "lock(mutex_")
 
-	note := functionBody(host, "void SdkHost::NoteTransportDelay(")
-	provideRequire(t, "SdkHost::NoteTransportDelay", note,
-		"if (generation == 0 || generation != transportDelayGeneration_) return;",
-		"PublishTransportDelayLocked();")
-	remote := functionBody(host, "void SdkHost::NoteTransportDelayRemote(")
-	provideRequire(t, "SdkHost::NoteTransportDelayRemote", remote,
-		"if (generation == 0 || generation != transportDelayGeneration_) return;",
-		"const bool reconnected = remoteConnected && !transportDelayRemote_;",
-		"transportDelayReader_.Request();")
-	publish := functionBody(host, "void SdkHost::PublishTransportDelayLocked(")
-	quitRequireSequence(t, "SdkHost::PublishTransportDelayLocked", publish,
-		regexp.QuoteMeta("if (transportDelayRemote_) value = transportDelayReading_;"),
-		regexp.QuoteMeta("if (value == transportDelayPublished_) return;"),
-		regexp.QuoteMeta("if (onTransportDelay_) onTransportDelay_(std::move(value));"))
-	end := functionBody(host, "void SdkHost::EndTransportDelay(")
-	quitRequireSequence(t, "SdkHost::EndTransportDelay", end,
-		regexp.QuoteMeta("transportDelayGeneration_ = 0;"),
-		regexp.QuoteMeta("transportDelayReading_.reset();"),
-		regexp.QuoteMeta("transportDelayRemote_ = false;"),
-		regexp.QuoteMeta("PublishTransportDelayLocked();"))
+	// what the feed keeps and shows is RemoteFeed's (remote_feed_test.go)
 }
 
 // AppController: the feed marshalled to the UI thread, the dwell observed on

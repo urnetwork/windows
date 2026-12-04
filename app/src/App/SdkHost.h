@@ -42,6 +42,7 @@
 #include "ProviderLocations.h"
 #include "ProviderStatusPresentation.h"
 #include "ReengageInApp.h"
+#include "RemoteFeed.h"
 #include "Sdk.h"
 #include "ServiceClient.h"
 #include "ServiceRecoveryPolicy.h"
@@ -3282,17 +3283,16 @@ class SdkHost {
   // of device_; a handle a teardown has released since answers nothing.
   mutable std::mutex transportDelayMutex_;
   std::uint64_t transportDelayDevice_ = 0;
-  // the sessionGeneration_ the listener and the reading belong to; 0: none
-  std::uint64_t transportDelayGeneration_ = 0;
-  std::optional<slow::Reading> transportDelayReading_;
-  bool transportDelayRemote_ = false;
+  // the last reading and the remote's presence, for the sessionGeneration_ they
+  // belong to
+  RemoteFeed<slow::Reading> transportDelayFeed_;
   // what the handler was last told: nullopt, unavailable, until a session
   // has a reading over a connected remote
   std::optional<slow::Reading> transportDelayPublished_;
   TransportDelayHandler onTransportDelay_;
-  // A reading (the listener's or the reader's) or the remote's presence, for
-  // the session `generation`; a stale session's is dropped.
-  void NoteTransportDelay(std::uint64_t generation, std::optional<slow::Reading> reading);
+  // The listener's reading or the remote's presence, for the session
+  // `generation`; a stale session's is dropped.
+  void NoteTransportDelay(std::uint64_t generation, slow::Reading reading);
   void NoteTransportDelayRemote(std::uint64_t generation, bool remoteConnected);
   // Starts the session's feed (BootstrapSession, mutex_ held) and ends it
   // (TeardownSessionLocked): the ended feed publishes unavailable.
@@ -3311,17 +3311,16 @@ class SdkHost {
   // the device by its handle through the c abi, never through device_.
   mutable std::mutex clientLimitMutex_;
   std::uint64_t clientLimitDevice_ = 0;
-  // the sessionGeneration_ the listener and the reading belong to; 0: none
-  std::uint64_t clientLimitGeneration_ = 0;
-  std::optional<clientlimit::Reading> clientLimitReading_;
-  bool clientLimitRemote_ = false;
+  // the last reading and the remote's presence, for the sessionGeneration_ they
+  // belong to
+  RemoteFeed<clientlimit::Reading> clientLimitFeed_;
   // what the handler was last told: nullopt until a session has a reading over
   // a connected remote
   std::optional<clientlimit::Reading> clientLimitPublished_;
   ClientLimitHandler onClientLimit_;
-  // A reading (the listener's or the reader's) or the remote's presence, for
-  // the session `generation`; a stale session's is dropped.
-  void NoteClientLimit(std::uint64_t generation, std::optional<clientlimit::Reading> reading);
+  // The listener's reading or the remote's presence, for the session
+  // `generation`; a stale session's is dropped.
+  void NoteClientLimit(std::uint64_t generation, clientlimit::Reading reading);
   void NoteClientLimitRemote(std::uint64_t generation, bool remoteConnected);
   // Starts the session's feed (BootstrapSession, mutex_ held) and ends it
   // (TeardownSessionLocked): the ended feed publishes nullopt.
