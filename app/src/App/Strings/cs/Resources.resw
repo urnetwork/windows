@@ -590,6 +590,14 @@
     <value>Vždy</value>
     <comment>Call to action</comment>
   </data>
+  <data name="always_use_extenders" xml:space="preserve">
+    <value>Vždy používat extendery</value>
+    <comment>Connect drawer, the Extenders section: the label of the switch that makes this device connect to the network only through extenders (relays that forward the connection when the network is blocked), never directly.</comment>
+  </data>
+  <data name="always_use_extenders_help" xml:space="preserve">
+    <value>Připojovat se jen přes extendery, nikdy přímo.</value>
+    <comment>Connect drawer, the Extenders section: the help line under the Always use extenders switch. While the switch is on, the device reaches the network only through extenders and never connects directly, even when no extender answers.</comment>
+  </data>
   <data name="amount" xml:space="preserve">
     <value>Částka</value>
     <comment>Call to action</comment>
@@ -6534,6 +6542,10 @@ Získejte svůj bonus vytvořením sítě!</value>
   <data name="no_excluded_exit_locations" xml:space="preserve">
     <value>Zatím žádná vyloučená místa. Vyhledejte zemi, region nebo město, které chcete vyloučit.</value>
     <comment>Empty state of the Excluded exit locations screen, above its search field.</comment>
+  </data>
+  <data name="no_extender_reachable" xml:space="preserve">
+    <value>Žádný extender není dostupný</value>
+    <comment>Connect drawer, the Extenders section: a warning line shown while Always use extenders is on and the device could not reach the network through any extender, so it is not connected. The device keeps trying; turning the switch off connects directly again.</comment>
   </data>
   <data name="no_installed_apps_found" xml:space="preserve">
     <value>Nebyly nalezeny žádné nainstalované aplikace. (Aplikace ze Store se nezobrazují.)</value>

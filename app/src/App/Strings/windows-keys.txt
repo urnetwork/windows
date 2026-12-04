@@ -109,6 +109,8 @@ advanced
 allowed
 allowed_blocked_counts
 always
+always_use_extenders
+always_use_extenders_help
 anonymous
 anything_else
 api_keys_copied
@@ -1042,6 +1044,7 @@ no_balance_codes_found
 no_blocked_locations
 no_claims_yet_linux
 no_excluded_exit_locations
+no_extender_reachable
 no_installed_apps_found
 no_locations_found
 no_log_files_found

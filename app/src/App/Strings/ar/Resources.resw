@@ -598,6 +598,14 @@
     <value>دائمًا</value>
     <comment>Call to action</comment>
   </data>
+  <data name="always_use_extenders" xml:space="preserve">
+    <value>استخدام الموسّعات دائمًا</value>
+    <comment>Connect drawer, the Extenders section: the label of the switch that makes this device connect to the network only through extenders (relays that forward the connection when the network is blocked), never directly.</comment>
+  </data>
+  <data name="always_use_extenders_help" xml:space="preserve">
+    <value>الاتصال عبر الموسّعات فقط، وليس مباشرةً أبدًا.</value>
+    <comment>Connect drawer, the Extenders section: the help line under the Always use extenders switch. While the switch is on, the device reaches the network only through extenders and never connects directly, even when no extender answers.</comment>
+  </data>
   <data name="amount" xml:space="preserve">
     <value>المبلغ</value>
     <comment>Call to action</comment>
@@ -6742,6 +6750,10 @@
   <data name="no_excluded_exit_locations" xml:space="preserve">
     <value>لا توجد مواقع مستبعدة بعد. ابحث عن بلد أو منطقة أو مدينة لاستبعادها.</value>
     <comment>Empty state of the Excluded exit locations screen, above its search field.</comment>
+  </data>
+  <data name="no_extender_reachable" xml:space="preserve">
+    <value>لا يمكن الوصول إلى أي موسّع</value>
+    <comment>Connect drawer, the Extenders section: a warning line shown while Always use extenders is on and the device could not reach the network through any extender, so it is not connected. The device keeps trying; turning the switch off connects directly again.</comment>
   </data>
   <data name="no_installed_apps_found" xml:space="preserve">
     <value>لم يتم العثور على تطبيقات مثبّتة. (لا تُدرج تطبيقات Store.)</value>

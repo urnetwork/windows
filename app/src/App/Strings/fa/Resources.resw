@@ -582,6 +582,14 @@
     <value>همیشه</value>
     <comment>Call to action</comment>
   </data>
+  <data name="always_use_extenders" xml:space="preserve">
+    <value>همیشه از گسترش‌دهنده‌ها استفاده شود</value>
+    <comment>Connect drawer, the Extenders section: the label of the switch that makes this device connect to the network only through extenders (relays that forward the connection when the network is blocked), never directly.</comment>
+  </data>
+  <data name="always_use_extenders_help" xml:space="preserve">
+    <value>فقط از طریق گسترش‌دهنده‌ها متصل شوید، هرگز مستقیم.</value>
+    <comment>Connect drawer, the Extenders section: the help line under the Always use extenders switch. While the switch is on, the device reaches the network only through extenders and never connects directly, even when no extender answers.</comment>
+  </data>
   <data name="amount" xml:space="preserve">
     <value>مبلغ</value>
     <comment>Call to action</comment>
@@ -6400,6 +6408,10 @@
   <data name="no_excluded_exit_locations" xml:space="preserve">
     <value>هنوز مکانی مستثنا نشده است. برای مستثنا کردن، یک کشور، منطقه یا شهر را جست‌وجو کنید.</value>
     <comment>Empty state of the Excluded exit locations screen, above its search field.</comment>
+  </data>
+  <data name="no_extender_reachable" xml:space="preserve">
+    <value>هیچ گسترش‌دهنده‌ای در دسترس نیست</value>
+    <comment>Connect drawer, the Extenders section: a warning line shown while Always use extenders is on and the device could not reach the network through any extender, so it is not connected. The device keeps trying; turning the switch off connects directly again.</comment>
   </data>
   <data name="no_installed_apps_found" xml:space="preserve">
     <value>هیچ برنامهٔ نصب‌شده‌ای یافت نشد. (برنامه‌های Store فهرست نمی‌شوند.)</value>
