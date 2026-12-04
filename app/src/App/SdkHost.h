@@ -954,6 +954,10 @@ class SdkHost {
   // for CreateNetwork{useWalletAuth}.
   bool HasPendingWalletAuth();
 
+  // the stored account's reads below take no mutex_: they read through
+  // LocalStateForRead, so the ui thread gets an answer while a pass holds
+  // mutex_ through a bring-up
+
   // The claims baked into the stored network jwt (Pro, GuestMode, network
   // name) — readable offline. Empty when logged out.
   std::optional<urnet::ByJwt> ParsedJwt();
@@ -2038,6 +2042,7 @@ class SdkHost {
   // has a rule updates it; RemoveAppRule clears it (back to the default = tunneled).
   void SetAppRule(const std::string& imagePath, bool includeInTunnel);
   void RemoveAppRule(const std::string& imagePath);
+  // the stored rules, through LocalStateForRead: no mutex_
   std::vector<AppRule> CurrentAppRules();
 
   // ---- reliability / developer surface -------------------------------------
@@ -2751,6 +2756,12 @@ class SdkHost {
   // use now (events_), told the device's region; it replaces the last space's.
   // Caller holds mutex_.
   void OpenReengageLocked();
+  // sets the read handle to the state localState_ now names; called right
+  // after each write of localState_, with mutex_ held
+  void PublishLocalStateReadLocked();
+  // the read handle, copied out under its own lock; null before Initialize.
+  // the sdk call that follows runs after the lock
+  std::shared_ptr<const urnet::LocalState> LocalStateForRead() const;
   void SetupWalletCallbacks();
   void RequestWalletChallenge(
       const std::string& blockchain, const std::string& walletAddress,
@@ -2930,6 +2941,15 @@ class SdkHost {
                                    urnet::AuthNetworkClientCallback callback);
   std::optional<urnet::AsyncLocalState> asyncLocalState_;
   std::optional<urnet::LocalState> localState_;
+  // a second handle on the state localState_ names, for the stored account's
+  // reads, under a lock of its own: a pass holds mutex_ through a whole
+  // bring-up, and the ui thread must not wait that out. the sdk's
+  // AsyncLocalState has one LocalState, so what a sign-in, a sign-out or the
+  // sdk stores reads here at once. set with localState_ (Initialize,
+  // ApplyNetworkServer), as loggedIn_ is. lock order is mutex_ ->
+  // localStateReadMutex_, never the reverse; no sdk call runs under it
+  mutable std::mutex localStateReadMutex_;
+  std::shared_ptr<const urnet::LocalState> localStateRead_;
   std::optional<urnet::DeviceRemote> device_;
   // whether a network-visible provide key exists, pushed by
   // addProvideSecretKeysListener (DeviceRemote has no secret-keys getter --
