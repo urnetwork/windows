@@ -148,6 +148,11 @@ void EgressMonitor::SetOnNetworkQualityEvent(NetworkQualityEventHandler handler)
   onNetworkQualityEvent_ = std::move(handler);
 }
 
+void EgressMonitor::SetOnNetworkAvailable(NetworkAvailableHandler handler) {
+  std::scoped_lock lock(mutex_);
+  onNetworkAvailable_ = std::move(handler);
+}
+
 void EgressMonitor::Refresh() { Update(Reading::Observation); }
 
 void EgressMonitor::Update(Reading reading) {
@@ -174,6 +179,9 @@ void EgressMonitor::Update(Reading reading) {
 
   ChangeHandler handler;
   NetworkEventHandler networkEvent;
+  NetworkAvailableHandler networkAvailable;
+  // whether there is any network, when this reading is the first or changes it
+  std::optional<bool> available;
   EgressInterfaces egress;
   EgressChange change;
 
@@ -237,6 +245,10 @@ void EgressMonitor::Update(Reading reading) {
     // baseline only seeds the comparison, and reports to SetOnChange the
     // binding it starts from.
     const EgressSignature signature = NetworkConfig::ObserveEgress(egress);
+    if (const bool hasNetwork = HasNetwork(signature); networkAvailable_ != hasNetwork) {
+      networkAvailable_ = hasNetwork;
+      available = hasNetwork;
+    }
     if (reading == Reading::Baseline) {
       filter_.Seed(signature);
       change.binding = indexMoved;
@@ -276,11 +288,15 @@ void EgressMonitor::Update(Reading reading) {
     }
     handler = onChange_;
     networkEvent = onNetworkEvent_;
+    networkAvailable = onNetworkAvailable_;
   }
 
   // Deliberately outside the lock: the handler takes locks of its own, and
   // Stop() blocks on this callback while its caller holds one of them.
   if (change.binding && handler) handler(egress);
+  // Before the network event, so the sdk thread that wakes for that event
+  // reads the network as this reading found it.
+  if (available && networkAvailable) networkAvailable(*available);
   // On what moved the network, not on what moved the binding: the dominant
   // failure (the cable out under a retained index) moves no binding, and is a
   // network change here because the interface became unusable. See the note on

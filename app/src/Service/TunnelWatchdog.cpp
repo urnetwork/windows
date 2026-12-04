@@ -89,6 +89,8 @@ void TunnelWatchdog::Start(urnet::DeviceLocal* device,
     std::scoped_lock lock(stateMutex_);
     channel_ = channel;
     windowStatusSub_ = std::move(windowStatusSub);
+    // the network as the monitor last read it, before this session began
+    channel->networkAvailable.store(networkAvailable_);
   }
   ReplayCaptureNetworkEvent(channel->sessionReadiness,
       [this](const auto& session, int64_t eventMillis) {
@@ -317,6 +319,18 @@ void TunnelWatchdog::NoteNetworkQualityEvent() {
   channel->wake.notify_all();
 }
 
+void TunnelWatchdog::NoteNetworkAvailable(bool available) {
+  std::shared_ptr<WatchdogChannel> channel;
+  {
+    std::scoped_lock lock(stateMutex_);
+    networkAvailable_ = available ? 1 : 0;
+    channel = channel_;
+  }
+  if (!channel || channel->cancelled.load()) return;
+  channel->networkAvailable.store(available ? 1 : 0);
+  channel->wake.notify_all();
+}
+
 void TunnelWatchdog::Fire(const std::shared_ptr<WatchdogChannel>& channel,
                           DeadTunnelReason reason) {
   DeadHandler handler;
@@ -370,6 +384,7 @@ void TunnelWatchdog::RunSampler(std::shared_ptr<WatchdogChannel> channel) {
   int64_t reportedAdded = -1;
   int64_t reportedUsable = -1;
   std::string reportedReason;
+  OfflineReport offlineReport;
 
   int64_t nextSampleMillis = NowMillis();
   for (;;) {
@@ -404,6 +419,23 @@ void TunnelWatchdog::RunSampler(std::shared_ptr<WatchdogChannel> channel) {
 
     urnet::DeviceLocal* device = channel->device.load();
     if (device == nullptr) return;
+
+    // Whether there is any network at all, first and on each change, before
+    // the change it may come with: the sdk hides the slow internet notice
+    // while there is none, and the app's connect screen retries a failed
+    // connect when it comes back.
+    if (const std::optional<bool> offline = offlineReport.Take(channel->networkAvailable.load())) {
+      LogInfo("watchdog: telling the sdk the computer {} a network",
+              *offline ? "has no" : "has");
+      try {
+        device->setOffline(*offline);
+      } catch (const std::exception& e) {
+        LogWarn("watchdog: the sdk network-availability notification failed: {}", e.what());
+      }
+      if (channel->cancelled.load()) return;
+      device = channel->device.load();
+      if (device == nullptr) return;
+    }
 
     if (notifyDue) {
       LogInfo("watchdog: the os reported an ip/route change ({} event(s) "

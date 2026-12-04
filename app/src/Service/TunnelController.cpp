@@ -915,6 +915,12 @@ proto::TunnelStatus TunnelController::StartLocked(const proto::StartTunnel& conf
         }));
     egress_->SetOnNetworkQualityEvent(
         [this] { deadTunnelWatchdog_.NoteNetworkQualityEvent(); });
+    // Whether there is any network at all, from Start()'s reading on: the
+    // watchdog's sdk thread tells the device, which hides the slow internet
+    // notice while there is none and lets the app retry a failed connect when
+    // it comes back. Recorded only, as the two above.
+    egress_->SetOnNetworkAvailable(
+        [this](bool available) { deadTunnelWatchdog_.NoteNetworkAvailable(available); });
     egress_->Start();  // logs the chosen interface; keeps it current on change
     // The binding Status() reports, from the monitor that owns it (see
     // liveEgressIndex4_). Start() has reported it already when there is one;
@@ -1722,6 +1728,7 @@ bool TunnelController::TearDownSessionLocked(bool keepDevice, KeptSessionDevice*
     egress_->SetOnChange(nullptr);
     egress_->SetOnNetworkEvent(nullptr);
     egress_->SetOnNetworkQualityEvent(nullptr);
+    egress_->SetOnNetworkAvailable(nullptr);
   }
 
   // Take splitMutex_ only to MOVE the client out, never across the close. The
