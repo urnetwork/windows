@@ -622,6 +622,9 @@ class ConnectPage {
   urnw::SeedOrder clientTransportOrder_;
   urnw::SeedOrder providerTransportOrder_;
   urnw::SeedOrder blockerOrder_;
+  // the extender panel's always use extenders switch: the device's answer
+  // against the extender status, which carries the setting
+  urnw::SeedOrder alwaysUseExtendersOrder_;
 
   winrt::URnetwork::implementation::MainWindow& w_;
 

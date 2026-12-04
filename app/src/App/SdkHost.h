@@ -281,6 +281,9 @@ struct DrawerSeed {
   std::optional<urnet::TransportSettings> clientTransport;
   std::optional<urnet::TransportSettings> providerTransport;
   bool blockerEnabled = false;
+  // the always use extenders setting (sdk EXTENDER-ALWAYS.md): the device's
+  // answer, nullopt with no session
+  std::optional<bool> alwaysUseExtenders;
 };
 
 // One contract, un-aggregated: its own used/total byte counts and bit rate.
@@ -686,6 +689,11 @@ class SdkHost {
   // nothing. A default-constructed view means "no session / nothing known",
   // which the panel draws as a red dot and 0 of 0.
   using ExtenderStatusHandler = std::function<void(ExtenderStatusView)>;
+  // The extender panel's always use extenders switch (sdk EXTENDER-ALWAYS.md):
+  // the device's answer when a session's drawer subscribes, and nullopt when
+  // the session ends, which disables the switch. Its later changes ride the
+  // extender status.
+  using AlwaysUseExtendersHandler = std::function<void(std::optional<bool>)>;
   // The provider extender rows' feed (EXTENDER.md N2, N7): the device's status
   // mapped to the plain view both rows draw, with the setting read beside it,
   // published only when the view changed. A default-constructed view is "no
@@ -1542,6 +1550,9 @@ class SdkHost {
   void SetExtenderStatusHandler(ExtenderStatusHandler h) {
     onExtenderStatus_ = std::move(h);
   }
+  void SetAlwaysUseExtendersHandler(AlwaysUseExtendersHandler h) {
+    onAlwaysUseExtenders_ = std::move(h);
+  }
   void SetExtenderProvideStatusHandler(ExtenderProvideStatusHandler h) {
     onExtenderProvideStatus_ = std::move(h);
   }
@@ -1701,6 +1712,8 @@ class SdkHost {
   std::optional<urnet::DnsResolverSettings> CurrentDnsSettings();
   std::optional<urnet::DnsResolverStatus> CurrentDnsStatus();
   bool CurrentBlockerEnabled();
+  // the device's always use extenders setting; nullopt with no session
+  std::optional<bool> CurrentAlwaysUseExtenders();
   // The last published transport distribution (TRANSPORTSTATS). A cache read
   // like CurrentSplitRules, no rpc: the value is refreshed by PublishThroughput
   // on every throughput tick.
@@ -1888,6 +1901,12 @@ class SdkHost {
   void SetPerformanceSettings(const PerformanceSettings& settings);
   // Ad/tracker blocker: the device applies and persists it; the app stores nothing.
   void SetBlockerEnabled(bool on);
+  // Always use extenders (sdk EXTENDER-ALWAYS.md), the extender panel's
+  // switch: while it is on the device connects only through extenders. The
+  // device applies it, and the DeviceRemote keeps it in the app's local state
+  // and replays it to every session's device, so the app stores nothing. With
+  // no session nothing is written: the switch is disabled then.
+  void SetAlwaysUseExtenders(bool on);
   // Kill switch (settings). The SDK stores the INVERSE: routeLocal=true means
   // "when the tunnel is down, let traffic route out the local interface", so the
   // kill switch is on exactly when routeLocal is off. Kept as the inversion here
@@ -3711,6 +3730,7 @@ class SdkHost {
   BlockerEnabledHandler onBlockerEnabled_;
   TransportDistributionHandler onTransportDistribution_;
   ExtenderStatusHandler onExtenderStatus_;
+  AlwaysUseExtendersHandler onAlwaysUseExtenders_;
   ExtenderProvideStatusHandler onExtenderProvideStatus_;
   ProviderThroughputHandler onProviderThroughput_;
   ProviderOnlyStatusHandler onProviderOnlyStatus_;

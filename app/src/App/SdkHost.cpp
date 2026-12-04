@@ -5089,6 +5089,10 @@ void SdkHost::SubscribeDrawer() {
   if (onDnsSettings_) onDnsSettings_(device_->getDnsResolverSettings());
   if (onDnsStatus_) onDnsStatus_(device_->getDnsResolverStatus());
   if (onBlockerEnabled_) onBlockerEnabled_(device_->getBlockerEnabled());
+  // the always use extenders switch's first value, before the status below:
+  // the device's answer holds a write the remote queued until the service
+  // took it (AlwaysUseExtendersToggle)
+  if (onAlwaysUseExtenders_) onAlwaysUseExtenders_(CurrentAlwaysUseExtenders());
   if (onTransportSettings_) {
     onTransportSettings_(TransportSettingsKind::Client, device_->getTransportSettings());
     onTransportSettings_(TransportSettingsKind::Provider,
@@ -6051,6 +6055,8 @@ void SdkHost::ClearDrawer(bool sessionEnding) {
   // an empty status, not a stale one: with no session the panel says 0 of 0
   // with a red dot, which is the truth
   if (onExtenderStatus_) onExtenderStatus_({});
+  // with no session there is no device to write the switch to
+  if (sessionEnding && onAlwaysUseExtenders_) onAlwaysUseExtenders_(std::nullopt);
   // With no session there is no role and no provider to report (N1, O8). A
   // window that only hid keeps both: its rows and groups stay as they were, and
   // the next presentation's reads confirm them. The charts and the bar empty
@@ -6350,6 +6356,17 @@ bool SdkHost::CurrentBlockerEnabled() {
   }
 }
 
+std::optional<bool> SdkHost::CurrentAlwaysUseExtenders() {
+  if (!device_) return std::nullopt;
+  try {
+    // a write queued while the service is out of contact is the answer here
+    return device_->getAlwaysUseExtenders();
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: get always use extenders failed: {}", e.what());
+    return std::nullopt;
+  }
+}
+
 TransportDistributionSnapshot SdkHost::CurrentTransportDistribution() {
   std::scoped_lock lock(drawerMutex_);
   return lastTransportDistribution_;
@@ -6366,6 +6383,8 @@ ExtenderStatusView MapExtenderStatus(std::optional<urnet::ExtenderStatus> const&
   view.activeCount = status->ActiveCount;
   view.reserveCount = status->ReserveCount;
   view.eventCountLastMinute = status->EventCountLastMinute;
+  view.alwaysUseExtenders = status->AlwaysUseExtenders;
+  view.noExtenderReachable = status->NoExtenderReachable;
   if (status->Extenders) {
     view.extenders.reserve(status->Extenders->size());
     for (urnet::ExtenderInfo const& extenderInfo : *status->Extenders) {
@@ -6922,6 +6941,7 @@ void SdkHost::ReadDrawerSeedOnWorker() {
     seed.clientTransport = CurrentTransportSettings(TransportSettingsKind::Client);
     seed.providerTransport = CurrentTransportSettings(TransportSettingsKind::Provider);
     seed.blockerEnabled = CurrentBlockerEnabled();
+    seed.alwaysUseExtenders = CurrentAlwaysUseExtenders();
     if (onDrawerSeed_) onDrawerSeed_(std::move(seed));
   } catch (const std::exception& e) {
     LogWarn("sdkhost: reading the drawer's settings failed: {}", e.what());
@@ -6966,6 +6986,20 @@ void SdkHost::SetBlockerEnabled(bool on) {
       device_->setBlockerEnabled(on);  // the device persists and restores this
     } catch (const std::exception& e) {
       LogWarn("sdkhost: set blocker failed: {}", e.what());
+    }
+  });
+}
+
+void SdkHost::SetAlwaysUseExtenders(bool on) {
+  PostWrite("set always use extenders", [this, on] {
+    std::scoped_lock lock(mutex_);
+    if (!device_) return;
+    try {
+      // the device applies it; the DeviceRemote keeps it in this app's local
+      // state and replays it to the next session's device
+      device_->setAlwaysUseExtenders(on);
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: set always use extenders failed: {}", e.what());
     }
   });
 }
