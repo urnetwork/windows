@@ -4,10 +4,12 @@
 #include "ExtenderPanel.h"
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
+#include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
 #include <winrt/Microsoft.UI.Xaml.Shapes.h>
 
 #include "ExtenderRingGeometry.h"
-#include "PageContext.h"  // pages::Loc
+#include "PageContext.h"     // pages::Loc
+#include "SettingsSheets.h"  // rows::Lookup
 #include "UrColors.h"
 
 using namespace winrt;
@@ -23,6 +25,7 @@ namespace {
 // the using-directives stays unambiguous (ConnectCanvas.cpp does the same)
 using ShapeEllipse = winrt::Microsoft::UI::Xaml::Shapes::Ellipse;
 namespace automation = winrt::Microsoft::UI::Xaml::Automation;
+namespace peers = winrt::Microsoft::UI::Xaml::Automation::Peers;
 
 // The panel's rings are NOT the hero's dots: there is no grid cell here to
 // inherit a size from, and a ring at the hero's ~18px cell would be a smudge in
@@ -122,6 +125,52 @@ void ExtenderPanel::BuildVisuals(Grid const& host) {
 
   root_.Children().Append(line);
 
+  // The always use extenders switch (sdk EXTENDER-ALWAYS.md) under the rows:
+  // the label over its help line on the left and the switch on the right, as
+  // the connect options' switch rows are laid out. Unlike the rows above, the
+  // switch is pressable; nothing else here is.
+  Grid alwaysRow;
+  alwaysRow.Margin(Thickness{0, 6, 0, 0});
+  alwaysRow.ColumnSpacing(10);
+  ColumnDefinition a0, a1;
+  a0.Width(GridLength{1, GridUnitType::Star});
+  a1.Width(GridLength{0, GridUnitType::Auto});
+  alwaysRow.ColumnDefinitions().Append(a0);
+  alwaysRow.ColumnDefinitions().Append(a1);
+  StackPanel alwaysText;
+  alwaysText.Spacing(1);
+  alwaysText.VerticalAlignment(VerticalAlignment::Center);
+  alwaysLabel_ = TextBlock();
+  alwaysLabel_.Style(rows::Lookup(L"UrRowTitleStyle"));
+  alwaysText.Children().Append(alwaysLabel_);
+  alwaysHelp_ = TextBlock();
+  alwaysHelp_.Style(rows::Lookup(L"UrRowNoteStyle"));
+  // the help line wraps rather than trims, as Fixed IP's note does
+  alwaysHelp_.TextWrapping(TextWrapping::Wrap);
+  alwaysHelp_.TextTrimming(TextTrimming::None);
+  alwaysText.Children().Append(alwaysHelp_);
+  Grid::SetColumn(alwaysText, 0);
+  alwaysRow.Children().Append(alwaysText);
+  alwaysToggle_ = ToggleSwitch();
+  alwaysToggle_.Style(rows::Lookup(L"UrSwitchToggleStyle"));
+  alwaysToggle_.Width(44);
+  alwaysToggle_.Toggled([this](IInspectable const&, RoutedEventArgs const&) {
+    OnAlwaysUseExtendersToggled();
+  });
+  Grid::SetColumn(alwaysToggle_, 1);
+  alwaysRow.Children().Append(alwaysToggle_);
+  root_.Children().Append(alwaysRow);
+
+  // While the switch is on and no extender answers, nothing connects: the line
+  // says why, in the colour of a disconnected gossip network, and a screen
+  // reader hears it when it appears.
+  unreachableText_ = MakeLabel(12, SolidColorBrush(ColorForTone(GossipTone::Red)));
+  unreachableText_.TextWrapping(TextWrapping::Wrap);
+  unreachableText_.Visibility(Visibility::Collapsed);
+  automation::AutomationProperties::SetLiveSetting(unreachableText_,
+                                                   peers::AutomationLiveSetting::Polite);
+  root_.Children().Append(unreachableText_);
+
   host.Children().Append(root_);
   built_ = true;
   ApplyStrings();  // which also runs the first Rebuild
@@ -136,14 +185,56 @@ void ExtenderPanel::ApplyStrings() {
   // reader reads in their place
   automation::AutomationProperties::SetName(ringRow_, pages::Loc("active_extenders"));
   automation::AutomationProperties::SetName(gossipRow_, pages::Loc("gossip_network"));
+  alwaysLabel_.Text(pages::Loc("always_use_extenders"));
+  alwaysHelp_.Text(pages::Loc("always_use_extenders_help"));
+  // a UrSwitchToggleStyle switch has empty On/Off content, so it is named here
+  automation::AutomationProperties::SetName(alwaysToggle_, pages::Loc("always_use_extenders"));
+  automation::AutomationProperties::SetHelpText(alwaysToggle_,
+                                                pages::Loc("always_use_extenders_help"));
+  unreachableText_.Text(pages::Loc("no_extender_reachable"));
   Rebuild();
 }
 
 void ExtenderPanel::SetStatus(ExtenderStatusView const& status) {
+  // every status, even one the rows would not redraw for, can agree with what
+  // the switch holds
+  const AlwaysUseExtendersToggle toggle =
+      alwaysUseExtenders_.WithStatus(status.alwaysUseExtenders);
+  const bool toggleChanged = toggle != alwaysUseExtenders_;
+  alwaysUseExtenders_ = toggle;
   ExtenderPanelModel model = ExtenderPanelModelFor(status);
-  if (model == model_) return;
+  if (model == model_) {
+    if (toggleChanged) ApplyAlwaysUseExtenders();
+    return;
+  }
   model_ = std::move(model);
   Rebuild();
+}
+
+void ExtenderPanel::SeedAlwaysUseExtenders(bool value) {
+  alwaysUseExtenders_ = alwaysUseExtenders_.Seeded(value);
+  ApplyAlwaysUseExtenders();
+}
+
+void ExtenderPanel::OnAlwaysUseExtendersToggled() {
+  if (applyingAlwaysUseExtenders_) return;
+  const bool on = alwaysToggle_.IsOn();
+  alwaysUseExtenders_ = alwaysUseExtenders_.Tapped(on);
+  ApplyAlwaysUseExtenders();
+  if (onAlwaysUseExtenders_) onAlwaysUseExtenders_(on);
+}
+
+void ExtenderPanel::ApplyAlwaysUseExtenders() {
+  if (!built_) return;
+  if (alwaysToggle_.IsOn() != alwaysUseExtenders_.on) {
+    applyingAlwaysUseExtenders_ = true;
+    alwaysToggle_.IsOn(alwaysUseExtenders_.on);
+    applyingAlwaysUseExtenders_ = false;
+  }
+  unreachableText_.Visibility(
+      alwaysUseExtenders_.NoExtenderReachableShown(model_.noExtenderReachable)
+          ? Visibility::Visible
+          : Visibility::Collapsed);
 }
 
 void ExtenderPanel::Rebuild() {
@@ -161,6 +252,7 @@ void ExtenderPanel::Rebuild() {
   gossipText_.Text(pages::Loc(model_.stateKey));
   eventsText_.Text(
       hstring{urnw::Plural("gossip_events_per_minute", model_.eventCountLastMinute)});
+  ApplyAlwaysUseExtenders();
 }
 
 void ExtenderPanel::RebuildRings() {

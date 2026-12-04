@@ -1747,6 +1747,9 @@ void ConnectPage::BuildCharts() {
   // listener rather than by the stats tick -- it is a property of the network,
   // not of this window's traffic.
   extenderPanel_ = std::make_unique<urnw::ExtenderPanel>(w_.ExtenderPanelHost());
+  // its always use extenders switch (sdk EXTENDER-ALWAYS.md) writes through
+  // SdkHost, off this thread
+  extenderPanel_->SetAlwaysUseExtendersHandler([](bool on) { Sdk().SetAlwaysUseExtenders(on); });
 }
 
 // ---- the fold-gated sheet doors (the fold rule) -----------------------------
@@ -2011,7 +2014,21 @@ void ConnectPage::WireDrawerFeeds() {
     queue.TryEnqueue([weak, status = std::move(status)] {
       if (auto self = weak.get()) {
         auto& page = self->connect();
+        // the status carries the always use extenders setting too
+        page.alwaysUseExtendersOrder_.Pushed();
         if (page.extenderPanel_) page.extenderPanel_->SetStatus(status);
+      }
+    });
+  });
+  // the always use extenders switch's device answer when a session's drawer
+  // subscribes, before that session's first status, and the account's saved
+  // setting when it ends
+  sdk.SetAlwaysUseExtendersHandler([queue, weak](bool on) {
+    queue.TryEnqueue([weak, on] {
+      if (auto self = weak.get()) {
+        auto& page = self->connect();
+        page.alwaysUseExtendersOrder_.Pushed();
+        if (page.extenderPanel_) page.extenderPanel_->SeedAlwaysUseExtenders(on);
       }
     });
   });
@@ -2078,6 +2095,9 @@ void ConnectPage::WireDrawerFeeds() {
         page.providerTransportSettings_ = seed.providerTransport;
       }
       if (page.blockerOrder_.Admits()) page.ApplyBlockerUi(seed.blockerEnabled);
+      if (page.alwaysUseExtendersOrder_.Admits() && page.extenderPanel_) {
+        page.extenderPanel_->SeedAlwaysUseExtenders(seed.alwaysUseExtenders);
+      }
     });
   });
   // location/provider chooser: the bucketed locations feed the open sheet; the
@@ -2198,6 +2218,7 @@ void ConnectPage::ResyncDrawer() {
   clientTransportOrder_.Asked();
   providerTransportOrder_.Asked();
   blockerOrder_.Asked();
+  alwaysUseExtendersOrder_.Asked();
   sdk.RequestDrawerSeed();
   if (transportBar_) transportBar_->SetDistribution(sdk.CurrentTransportDistribution());
   if (extenderPanel_) extenderPanel_->SetStatus(sdk.CurrentExtenderStatus());

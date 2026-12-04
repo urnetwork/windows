@@ -578,6 +578,14 @@
     <value>항상</value>
     <comment>Call to action</comment>
   </data>
+  <data name="always_use_extenders" xml:space="preserve">
+    <value>항상 익스텐더 사용</value>
+    <comment>Connect drawer, the Extenders section: the label of the switch that makes this device connect to the network only through extenders (relays that forward the connection when the network is blocked), never directly.</comment>
+  </data>
+  <data name="always_use_extenders_help" xml:space="preserve">
+    <value>익스텐더를 통해서만 연결하고 직접 연결하지 않습니다.</value>
+    <comment>Connect drawer, the Extenders section: the help line under the Always use extenders switch. While the switch is on, the device reaches the network only through extenders and never connects directly, even when no extender answers.</comment>
+  </data>
   <data name="amount" xml:space="preserve">
     <value>금액</value>
     <comment>Call to action</comment>
@@ -6331,6 +6339,10 @@
   <data name="no_excluded_exit_locations" xml:space="preserve">
     <value>아직 제외된 위치가 없습니다. 제외할 국가, 지역 또는 도시를 검색하세요.</value>
     <comment>Empty state of the Excluded exit locations screen, above its search field.</comment>
+  </data>
+  <data name="no_extender_reachable" xml:space="preserve">
+    <value>연결할 수 있는 익스텐더 없음</value>
+    <comment>Connect drawer, the Extenders section: a warning line shown while Always use extenders is on and the device could not reach the network through any extender, so it is not connected. The device keeps trying; turning the switch off connects directly again.</comment>
   </data>
   <data name="no_installed_apps_found" xml:space="preserve">
     <value>설치된 앱을 찾을 수 없습니다. (Store 앱은 표시되지 않습니다.)</value>

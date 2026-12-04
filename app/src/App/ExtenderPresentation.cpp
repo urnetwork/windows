@@ -61,7 +61,25 @@ ExtenderPanelModel ExtenderPanelModelFor(const ExtenderStatusView& status) {
     mark.colorHex = extenderInfo.colorHex;
     model.activeMarks.push_back(std::move(mark));
   }
+  model.noExtenderReachable = status.noExtenderReachable;
   return model;
+}
+
+// ---- the always use extenders switch ----------------------------------------
+
+AlwaysUseExtendersToggle AlwaysUseExtendersToggle::Seeded(bool value) const {
+  return AlwaysUseExtendersToggle{.on = value, .held = value};
+}
+
+AlwaysUseExtendersToggle AlwaysUseExtendersToggle::Tapped(bool value) const {
+  return AlwaysUseExtendersToggle{.on = value, .held = value};
+}
+
+AlwaysUseExtendersToggle AlwaysUseExtendersToggle::WithStatus(bool statusValue) const {
+  if (!held || *held == statusValue) {
+    return AlwaysUseExtendersToggle{.on = statusValue, .held = std::nullopt};
+  }
+  return *this;
 }
 
 // ---- the settings form ------------------------------------------------------

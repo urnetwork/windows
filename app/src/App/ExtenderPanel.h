@@ -10,6 +10,11 @@
 // status row beside it and unlike the transport bar above it, which does open
 // something.
 //
+// Under the rows, the always use extenders switch (sdk EXTENDER-ALWAYS.md) with
+// its help line, and while no extender is reachable with it on, a line that
+// says so. The switch's rules are AlwaysUseExtendersToggle's; a tap goes to the
+// handler the page sets, which writes it through SdkHost.
+//
 // Every decision is ExtenderPresentation.h (pure, tested off-Windows) and every
 // number in the rings is ExtenderRingGeometry.h (the same file the hero's dots
 // use); this class converts, keeps the last model so an unchanged push costs
@@ -19,6 +24,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <functional>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -45,6 +52,17 @@ class ExtenderPanel {
   // Re-render the fixed labels after a language change.
   void ApplyStrings();
 
+  // The always use extenders setting, read when the drawer seeds and when a
+  // session starts or ends: the session's device's, else the account's saved
+  // setting, which the switch writes with no session.
+  void SeedAlwaysUseExtenders(bool value);
+
+  // Where a tap on the switch goes: the page writes it through SdkHost. Set
+  // once, by the page.
+  void SetAlwaysUseExtendersHandler(std::function<void(bool)> handler) {
+    onAlwaysUseExtenders_ = std::move(handler);
+  }
+
   // the current model, for the page's own bookkeeping and the preview build
   const ExtenderPanelModel& Model() const { return model_; }
 
@@ -52,8 +70,14 @@ class ExtenderPanel {
   void BuildVisuals(winrt::Microsoft::UI::Xaml::Controls::Grid const& host);
   void Rebuild();
   void RebuildRings();
+  void ApplyAlwaysUseExtenders();
+  void OnAlwaysUseExtendersToggled();
 
   ExtenderPanelModel model_;
+  AlwaysUseExtendersToggle alwaysUseExtenders_;
+  std::function<void(bool)> onAlwaysUseExtenders_;
+  // writing IsOn raises Toggled; only the user's own change is a write
+  bool applyingAlwaysUseExtenders_ = false;
   bool built_ = false;
 
   winrt::Microsoft::UI::Xaml::Controls::StackPanel root_{nullptr};
@@ -67,6 +91,12 @@ class ExtenderPanel {
   winrt::Microsoft::UI::Xaml::Media::SolidColorBrush gossipBrush_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock gossipText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock eventsText_{nullptr};
+  // the always use extenders switch: its label, its help line, the switch, and
+  // the line shown while no extender is reachable with it on
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock alwaysLabel_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock alwaysHelp_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch alwaysToggle_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock unreachableText_{nullptr};
 
   winrt::Microsoft::UI::Xaml::Media::Brush mutedBrush_{nullptr};
   winrt::Microsoft::UI::Xaml::Media::Brush faintBrush_{nullptr};
