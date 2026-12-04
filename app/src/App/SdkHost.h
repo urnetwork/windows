@@ -959,6 +959,11 @@ class SdkHost {
   // none, and while logged out.
   std::optional<urnet::LowDataWarning> LowDataWarningForBalance(
       urnet::SubscriptionBalanceResult const& result);
+  // Whether the warning that showed last is over for a balance just loaded:
+  // new data arrived since (urnet::lowDataWarningEndedForBalance, the one rule
+  // every app uses). Asked after LowDataWarningForBalance with the same
+  // balance; false while logged out.
+  bool LowDataWarningEndedForBalance(urnet::SubscriptionBalanceResult const& result);
   // Refresh the device token when the sdk's Pro decision asks for it (macOS
   // device.refreshToken(0)). It renews the client token, not the stored jwt.
   void RefreshJwt();

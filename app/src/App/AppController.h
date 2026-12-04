@@ -268,6 +268,9 @@ class AppController {
   // and the tray's notification while the window is in the background. It
   // only informs; never a disconnect.
   void OnLowDataWarning(urnet::LowDataWarning const& warning);
+  // New data arrived since the warning showed: it is over, in the window and
+  // in the tray.
+  void OnLowDataWarningEnded();
   // The window's copy of the notice (visible window only; resynced on show).
   void PublishLowDataWarning();
   // ---- the trial reminder (SubscriptionState.h) ----

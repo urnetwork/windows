@@ -443,6 +443,8 @@ void AppController::Start() {
   // window is in the background. Nothing disconnects.
   balance_.SetLowDataWarningHandler(
       [this](const urnet::LowDataWarning& warning) { OnLowDataWarning(warning); });
+  // and it goes as soon as new data arrives (owner, 2026-12-04)
+  balance_.SetLowDataWarningEndedHandler([this] { OnLowDataWarningEnded(); });
   // The subscription state changed (SubscriptionState.h): the window took the
   // notice and the trial's line with the change handler above, while it
   // presents; the trial reminder applies the sdk's plan, window or not.
@@ -1333,6 +1335,15 @@ void AppController::OnLowDataWarning(const urnet::LowDataWarning& warning) {
     tray_.ShowBalloon(Localized("low_data_warning_title"), lowDataWarningMessage_,
                       kBalloonLowDataWarning);
   }
+  PublishLowDataWarning();
+}
+
+void AppController::OnLowDataWarningEnded() {
+  // the tray's notification, if it is still on screen
+  tray_.HideBalloon(kBalloonLowDataWarning);
+  if (lowDataWarningMessage_.empty()) return;
+  LogInfo("app: low data warning -> over, new data arrived");
+  lowDataWarningMessage_.clear();
   PublishLowDataWarning();
 }
 
