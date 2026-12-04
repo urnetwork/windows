@@ -303,10 +303,11 @@ struct Selection {
   std::string assetName;
   std::string assetUrl;
   std::string digestHex;  // lowercase
-  // The same release's SHA256SUMS and SHA256SUMS.sig (UpdateSignature.h),
-  // empty when it has none.
+  // The same release's SHA256SUMS, SHA256SUMS.sig and SHA256SUMS.sigs
+  // (ReleaseSignatures.h), empty when it has none.
   std::string sumsUrl;
   std::string sumsSignatureUrl;
+  std::string sumsSignaturesUrl;
 
   // Releases that parsed but could not be offered, with why, for the log.
   struct Skip {
@@ -447,9 +448,11 @@ inline Selection SelectRelease(std::vector<Release> const& releases, std::string
     s.digestHex = std::move(digestHex);
     s.sumsUrl.clear();
     s.sumsSignatureUrl.clear();
+    s.sumsSignaturesUrl.clear();
     for (auto const& asset : rel.assets) {
       if (asset.name == "SHA256SUMS") s.sumsUrl = asset.url;
       if (asset.name == "SHA256SUMS.sig") s.sumsSignatureUrl = asset.url;
+      if (asset.name == "SHA256SUMS.sigs") s.sumsSignaturesUrl = asset.url;
     }
   }
   return s;
