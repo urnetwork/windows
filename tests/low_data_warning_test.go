@@ -17,9 +17,9 @@ func TestLowDataWarningEndsWhenNewDataArrives(t *testing.T) {
 	host := sdkHostSource(t)
 	ended := definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::LowDataWarningEndedForBalance(")
 	quitRequireSequence(t, "SdkHost::LowDataWarningEndedForBalance", ended,
-		regexp.QuoteMeta("std::scoped_lock lock(mutex_);"),
-		regexp.QuoteMeta("if (!localState_) return false;"),
-		regexp.QuoteMeta("return urnet::lowDataWarningEndedForBalance(*localState_, result);"))
+		regexp.QuoteMeta("LocalStateForRead();"),
+		regexp.QuoteMeta("if (!localState) return false;"),
+		regexp.QuoteMeta("return urnet::lowDataWarningEndedForBalance(*localState, result);"))
 
 	// asked after the warning, with the same balance: a warning that balance
 	// returned is not over

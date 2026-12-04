@@ -682,6 +682,7 @@ bool SdkHost::Initialize() {
     BindApiLocked();
     asyncLocalState_ = networkSpace_->getAsyncLocalState();
     localState_ = asyncLocalState_->getLocalState();
+    PublishLocalStateReadLocked();
     // the SDK's client event queue over this network space: it persists,
     // batches and sends the product events (ClientEvents.h)
     events_ = std::make_unique<ClientEventQueue>(networkSpace_->handle(), appVersion_,
@@ -1719,6 +1720,7 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
       BindApiLocked();
       asyncLocalState_ = networkSpace_->getAsyncLocalState();
       localState_ = asyncLocalState_->getLocalState();
+      PublishLocalStateReadLocked();
       events_ = std::make_unique<ClientEventQueue>(networkSpace_->handle(), appVersion_,
                                                    ClientEventLocale());
       // the new space's re-engagement state, in its own local state dir: the
@@ -1798,11 +1800,27 @@ bool SdkHost::HasPendingWalletAuth() {
   return pendingWalletAuth_.has_value();
 }
 
+void SdkHost::PublishLocalStateReadLocked() {
+  // caller holds mutex_. the new handle is made before the lock and the old
+  // one is released after it, as `read` goes
+  std::shared_ptr<const urnet::LocalState> read;
+  if (asyncLocalState_) {
+    read = std::make_shared<const urnet::LocalState>(asyncLocalState_->getLocalState());
+  }
+  std::scoped_lock lock(localStateReadMutex_);
+  localStateRead_.swap(read);
+}
+
+std::shared_ptr<const urnet::LocalState> SdkHost::LocalStateForRead() const {
+  std::scoped_lock lock(localStateReadMutex_);
+  return localStateRead_;
+}
+
 std::optional<urnet::ByJwt> SdkHost::ParsedJwt() {
-  std::scoped_lock lock(mutex_);
-  if (!localState_) return std::nullopt;
+  const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
+  if (!localState) return std::nullopt;
   try {
-    return localState_->parseByJwt();
+    return localState->parseByJwt();
   } catch (const std::exception& e) {
     LogWarn("sdkhost: parse jwt failed: {}", e.what());
     return std::nullopt;
@@ -1810,10 +1828,10 @@ std::optional<urnet::ByJwt> SdkHost::ParsedJwt() {
 }
 
 std::string SdkHost::StoredByJwt() {
-  std::scoped_lock lock(mutex_);
-  if (!localState_) return std::string();
+  const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
+  if (!localState) return std::string();
   try {
-    return localState_->getByJwt();
+    return localState->getByJwt();
   } catch (const std::exception& e) {
     LogWarn("sdkhost: read stored jwt failed: {}", e.what());
     return std::string();
@@ -1822,10 +1840,10 @@ std::string SdkHost::StoredByJwt() {
 
 std::optional<urnet::LowDataWarning> SdkHost::LowDataWarningForBalance(
     urnet::SubscriptionBalanceResult const& result) {
-  std::scoped_lock lock(mutex_);
-  if (!localState_) return std::nullopt;
+  const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
+  if (!localState) return std::nullopt;
   try {
-    return urnet::lowDataWarningForBalance(*localState_, result);
+    return urnet::lowDataWarningForBalance(*localState, result);
   } catch (const std::exception& e) {
     LogWarn("sdkhost: low data warning failed: {}", e.what());
     return std::nullopt;
@@ -1833,10 +1851,10 @@ std::optional<urnet::LowDataWarning> SdkHost::LowDataWarningForBalance(
 }
 
 bool SdkHost::LowDataWarningEndedForBalance(urnet::SubscriptionBalanceResult const& result) {
-  std::scoped_lock lock(mutex_);
-  if (!localState_) return false;
+  const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
+  if (!localState) return false;
   try {
-    return urnet::lowDataWarningEndedForBalance(*localState_, result);
+    return urnet::lowDataWarningEndedForBalance(*localState, result);
   } catch (const std::exception& e) {
     LogWarn("sdkhost: low data warning end failed: {}", e.what());
     return false;
@@ -7578,12 +7596,12 @@ void SdkHost::RemoveAppRule(const std::string& imagePath) {
 }
 
 std::vector<AppRule> SdkHost::CurrentAppRules() {
-  std::scoped_lock lock(mutex_);
+  const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
   std::vector<AppRule> rules;
   try {
     // Read the offline source of truth so the sheet works while disconnected.
     std::optional<urnet::BlockActionOverrideList> list;
-    if (localState_) list = localState_->getBlockActionOverrides();
+    if (localState) list = localState->getBlockActionOverrides();
     if (list) {
       for (const auto& over : *list) {
         if (!over.AppIds || over.AppIds->empty()) continue;  // app rules only
