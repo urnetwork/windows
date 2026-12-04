@@ -1430,6 +1430,9 @@ void ConnectPage::ApplyStats(urnw::LiveStats const& stats) {
   // #27: the aggregate health, derived in the SAME ReadStats as every other
   // field of this snapshot — the status line renders THIS, not the raw status.
   reportedHealth_ = stats.health;
+  // connected, URnetwork was reached: that prompt is over
+  w_.NoteConnection(reportedHealth_ == urnw::health::State::Connected,
+                    urnet::cantReachOnStall("", windowStallReason_));
   ShowTapState();
   healthReevalAtMillis_ = stats.healthReevalAtMillis;
   // The provider grid, into the hero. This is the first consumer

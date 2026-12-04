@@ -3409,6 +3409,8 @@ void MainWindow::ApplyAuthState(urnw::AuthState state, std::string const& error)
       (manageDevicesSheet_->ForSignIn() ? loggedIn : state == urnw::AuthState::LoggedOut)) {
     manageDevicesSheet_->Dismiss();
   }
+  // a sign-in landed: URnetwork was reached, so its can't-reach prompt is over
+  if (loggedIn && !identityLoggedIn_) RegionPromptBar().IsOpen(false);
   // The network name behind the idle "{name} is ready to connect" copy. Read
   // from the stored jwt once per auth change (ParsedJwt re-parses on every
   // call, and the status line is rewritten on every stats push).
@@ -3753,6 +3755,10 @@ void MainWindow::ShowCantReachPrompt() {
       winrt::box_value(Loc(urnw::connection_region::kTitleKey)));
   bar.Message(Loc(urnw::connection_region::kCantReachKey));
   bar.IsOpen(true);
+}
+
+void MainWindow::NoteConnection(bool connected, bool platformUnreachable) {
+  if (regionPromptEnd_.NoteConnection(connected, platformUnreachable)) RegionPromptBar().IsOpen(false);
 }
 void MainWindow::OnAccountMenu(IInspectable const& s, RoutedEventArgs const& e) {
   login_->OnAccountMenu(s, e);

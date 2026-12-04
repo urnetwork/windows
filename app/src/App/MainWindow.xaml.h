@@ -90,6 +90,9 @@ struct MainWindow : MainWindowT<MainWindow> {
   // answer the server gave. Never changes the region.
   void NoteReachFailure(std::string const& error);
   void ShowCantReachPrompt();
+  // A stats snapshot's connection: closes the prompt when it shows that
+  // URnetwork was reached (connection_region::PromptEnd).
+  void NoteConnection(bool connected, bool platformUnreachable);
   // the Pro celebration flight (ProCelebration.h): the free -> Pro flip, the
   // Account plan label while Pro, and the connect page's easter egg play it
   void LaunchProCelebration();
@@ -740,6 +743,7 @@ struct MainWindow : MainWindowT<MainWindow> {
 
   bool sheetOpen_ = false;  // only one ContentDialog can show at a time
   std::shared_ptr<urnw::ConnectionRegionSheet> connectionRegionSheet_;
+  urnw::connection_region::PromptEnd regionPromptEnd_;
   bool regionPromptWired_ = false;
   // --preview-ui: the home view is pinned regardless of auth state
   bool previewUi_ = false;

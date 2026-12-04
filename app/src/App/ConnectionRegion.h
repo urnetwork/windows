@@ -148,4 +148,22 @@ class RegionSelection {
 // lists drifted. The prompt only opens the picker; it never changes the
 // region.
 
+// When the prompt is over: URnetwork was reached. A sign-in that landed says so
+// (MainWindow::ApplyAuthState), and so does a connection, each time it turns
+// connected with its window's diagnosis no longer the platform being
+// unreachable. It stayed open over a working connection, and hid the slow
+// internet pill, until it was closed by hand.
+class PromptEnd {
+ public:
+  // A stats snapshot. True when the prompt is over now.
+  bool NoteConnection(bool connected, bool platformUnreachable) {
+    const bool wasReached = reached_;
+    reached_ = connected && !platformUnreachable;
+    return reached_ && !wasReached;
+  }
+
+ private:
+  bool reached_ = false;
+};
+
 }  // namespace urnw::connection_region

@@ -230,6 +230,29 @@ int main(int argc, char** argv) {
     Fail("App.vcxproj does not build the region sources");
   }
 
+  Case("the prompt is over each time the connection reaches URnetwork");
+  {
+    urnw::connection_region::PromptEnd end;
+    if (end.NoteConnection(false, true)) Fail("ended while the platform is unreachable");
+    if (!end.NoteConnection(true, false)) Fail("stays open over a working connection");
+    if (end.NoteConnection(true, false)) Fail("ended by a connection that was already there");
+    if (end.NoteConnection(true, true)) Fail("ended as the diagnosis turns to unreachable");
+    if (!end.NoteConnection(true, false)) Fail("stays open after the diagnosis turned away");
+    if (end.NoteConnection(false, false)) Fail("ended by a disconnect");
+    if (!end.NoteConnection(true, false)) Fail("stays open after a reconnect");
+  }
+  if (!Contains(connect, "w_.NoteConnection(reportedHealth_ == urnw::health::State::Connected,") ||
+      !Contains(connect, "urnet::cantReachOnStall(\"\", windowStallReason_));")) {
+    Fail("a connection that reached URnetwork does not end the prompt");
+  }
+  if (!Contains(window, "if (regionPromptEnd_.NoteConnection(connected, platformUnreachable)) "
+                        "RegionPromptBar().IsOpen(false);")) {
+    Fail("the window does not end the prompt by PromptEnd");
+  }
+  if (!Contains(window, "if (loggedIn && !identityLoggedIn_) RegionPromptBar().IsOpen(false);")) {
+    Fail("a sign-in does not end the prompt");
+  }
+
   Case("the DNS editor heads the egress controls Traffic DNS, below the region");
   {
     // the provider picker leads the traffic controls (connect ADBLOCK3RD F2),
