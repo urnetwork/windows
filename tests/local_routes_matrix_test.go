@@ -125,12 +125,11 @@ func localRoutesPhysical(probe localRoutesProbe) wfpPacket {
 }
 
 // The full matrix: every mode, both families, a probe in every local range,
-// public destinations and the DNS. In every mode the local destinations are
-// off the tunnel and reachable on the LAN (but local IPv6 with the kill switch
-// on and no tunnel, the pinned exception below); while a tunnel is up the
-// default route takes every public destination into it and nothing public
-// leaves the physical adapter; and DNS goes to the tunnel's resolver over the
-// tun and nowhere else.
+// public destinations and the DNS. In every mode the local destinations of
+// both families are off the tunnel and reachable on the LAN; while a tunnel is
+// up the default route takes every public destination into it and nothing
+// public leaves the physical adapter; and DNS goes to the tunnel's resolver
+// over the tun and nowhere else.
 func TestLocalRoutesMatrix(t *testing.T) {
 	policy := localRoutes(t)
 	for _, mode := range localRoutesModes {
@@ -138,8 +137,6 @@ func TestLocalRoutesMatrix(t *testing.T) {
 		floored := mode.scenario != "off"
 		tunnelUp := mode.routesV4
 		floorV6 := mode.scenario == "armed" || mode.scenario == "connecting" || mode.routesV6
-		// TestLocalRoutesKillSwitchWithoutATunnelKeepsLocalIpv6Blocked
-		localV6Blocked := mode.scenario == "armed" || mode.scenario == "connecting"
 
 		for _, probe := range localRoutesLocalProbesV4 {
 			addr := netip.MustParseAddr(probe.addr)
@@ -162,10 +159,15 @@ func TestLocalRoutesMatrix(t *testing.T) {
 			if policy.captured(addr, mode.routesV4, mode.routesV6) {
 				t.Errorf("%s: local %s is captured by the tun's routes", mode.name, probe.addr)
 			}
-			discovery := slices.Contains(localRoutesDiscoveryProbes, probe)
-			want := !localV6Blocked || discovery
-			if got := policy.permits(t, mode.scenario, policy.outbound(mode, probe)); got != want {
-				t.Errorf("%s (%s): local %s port %d permitted = %t, want %t", mode.name, state, probe.addr, probe.port, got, want)
+			if !policy.permits(t, mode.scenario, policy.outbound(mode, probe)) {
+				t.Errorf("%s (%s): local %s port %d is blocked on the LAN", mode.name, state, probe.addr, probe.port)
+			}
+			if !addr.IsMulticast() {
+				answer := wfpPacket{inbound: true, protocol: probe.protocol, remote: addr, localPort: 50000,
+					remotePort: probe.port, iface: localRoutesPhysicalLuid, app: localRoutesOtherAppPath}
+				if !policy.permits(t, mode.scenario, answer) {
+					t.Errorf("%s (%s): a flow from local %s is blocked on the LAN", mode.name, state, probe.addr)
+				}
 			}
 		}
 
@@ -361,7 +363,7 @@ func TestLocalDiscoveryReachesTheLanInEveryState(t *testing.T) {
 func TestLocalDiscoveryKeepsUnicastDnsOnTheTunnel(t *testing.T) {
 	policy := localRoutes(t)
 	queries := []localRoutesProbe{}
-	for _, resolver := range []string{localRoutesHostResolverV4, "198.51.100.53", "fe80::1", "2001:db8::53"} {
+	for _, resolver := range []string{localRoutesHostResolverV4, "192.168.1.53", "198.51.100.53", "fe80::1", "fd00::53", "2001:db8::53"} {
 		queries = append(queries,
 			localRoutesProbe{protocol: localRoutesUdp, addr: resolver, port: 53},
 			localRoutesProbe{protocol: localRoutesTcp, addr: resolver, port: 53})
@@ -412,23 +414,61 @@ func TestLocalDiscoveryKeepsNetbiosBlocked(t *testing.T) {
 }
 
 // With the kill switch on and no tunnel (Armed, and Connecting while an attempt
-// runs) local IPv6 stays blocked but for neighbor discovery, DHCPv6 and local
-// discovery (TestLocalDiscoveryReachesTheLanInEveryState): a link-local or
-// unique local host and other multicast groups cannot be reached over IPv6,
-// while IPv4 reaches the whole LAN. Pinned as today's intended behavior; an
-// open owner question (2026-12-05) asks whether the kill switch should leave
-// the LAN's IPv6 reachable as it does its IPv4. Change this test with that
-// decision.
-func TestLocalRoutesKillSwitchWithoutATunnelKeepsLocalIpv6Blocked(t *testing.T) {
+// runs) the LAN's IPv6 is reachable as its IPv4 is: a link-local or unique
+// local host, the other multicast groups and their flows back (owner decision,
+// 2026-12-05, Question 50: allow local IPv6 too). Before, the v6 LAN permit
+// (filter 4b) existed only for a connected dual-stack tunnel, so in these
+// states the IPv6 floor blocked the LAN but for neighbor discovery, DHCPv6 and
+// local discovery. The internet's IPv6 stays blocked by the floor, and the DNS
+// sublayer keeps blocking DNS to a LAN resolver and NetBIOS
+// (TestLocalDiscoveryKeepsUnicastDnsOnTheTunnel,
+// TestLocalDiscoveryKeepsNetbiosBlocked).
+func TestLocalRoutesKillSwitchWithoutATunnelReachesLocalIpv6(t *testing.T) {
 	policy := localRoutes(t)
 	for _, scenario := range []string{"armed", "connecting"} {
+		// the v6 LAN permit is the v6 table, prefix for prefix, at both layers
+		for _, name := range []string{"urnetwork-permit-lan-v6-out", "urnetwork-permit-lan-v6-in"} {
+			lan := policy.filter(scenario, name)
+			if lan == nil {
+				t.Errorf("%s: no %s", scenario, name)
+				continue
+			}
+			prefixes := []string{}
+			for _, c := range lan.conditions {
+				prefixes = append(prefixes, c.field+" "+c.v6.String())
+			}
+			want := []string{}
+			for _, prefix := range wantLocalBypassV6 {
+				want = append(want, "RemoteAddrV6 "+prefix)
+			}
+			if !slices.Equal(prefixes, want) {
+				t.Errorf("%s: %s permits %v, want %v", scenario, name, prefixes, want)
+			}
+		}
 		for _, probe := range []localRoutesProbe{
 			{protocol: localRoutesTcp, addr: "fe80::1", port: 445},
 			{protocol: localRoutesTcp, addr: "fd00::1", port: 445},
+			{protocol: localRoutesUdp, addr: "fdff:ffff::1", port: 631},
 			{protocol: localRoutesUdp, addr: "ff02::c", port: 1900},
 		} {
+			if !policy.permits(t, scenario, localRoutesPhysical(probe)) {
+				t.Errorf("%s: local IPv6 %s port %d is blocked", scenario, probe.addr, probe.port)
+			}
+		}
+		for _, peer := range []string{"fe80::20", "fd00::20"} {
+			answer := wfpPacket{inbound: true, protocol: localRoutesTcp, remote: netip.MustParseAddr(peer), remotePort: 50000,
+				localPort: 445, iface: localRoutesPhysicalLuid, app: localRoutesOtherAppPath}
+			if !policy.permits(t, scenario, answer) {
+				t.Errorf("%s: a flow from local IPv6 %s is blocked", scenario, peer)
+			}
+		}
+		// the control: the internet's IPv6 stays behind the floor
+		for _, probe := range []localRoutesProbe{
+			{protocol: localRoutesTcp, addr: "2001:db8::1", port: 443},
+			{protocol: localRoutesUdp, addr: "2001:db8:ffff::1", port: 443},
+		} {
 			if policy.permits(t, scenario, localRoutesPhysical(probe)) {
-				t.Errorf("%s: local IPv6 %s port %d is permitted", scenario, probe.addr, probe.port)
+				t.Errorf("%s: public IPv6 %s port %d is permitted", scenario, probe.addr, probe.port)
 			}
 		}
 		// neighbor discovery: a solicitation to a solicited-node group
@@ -436,6 +476,68 @@ func TestLocalRoutesKillSwitchWithoutATunnelKeepsLocalIpv6Blocked(t *testing.T) 
 			iface: localRoutesPhysicalLuid}
 		if !policy.permits(t, scenario, solicit) {
 			t.Errorf("%s: neighbor solicitation is blocked", scenario)
+		}
+	}
+}
+
+// The kill switch with no tunnel (Armed, and Connecting while an attempt runs)
+// resolves only for the service, as the Linux daemon's armed floor does (owner,
+// 2026-12-05, Question 49): an ordinary program's DNS to a LAN resolver and
+// its NetBIOS are blocked while local discovery passes, and the service's own
+// DNS (filter 9, matched by its image) and its API connections (filter 1)
+// pass. The same packets from an ordinary program are the control: they are
+// blocked, so the permits are the service's identity and not the destination.
+// Connecting's window for the host's own resolver (filter 9b) is the one
+// documented exception, and only that resolver.
+func TestLocalRoutesKillSwitchWithoutATunnelResolvesOnlyForTheService(t *testing.T) {
+	policy := localRoutes(t)
+	service := func(probe localRoutesProbe) wfpPacket {
+		packet := localRoutesPhysical(probe)
+		packet.app = localRoutesServicePath
+		return packet
+	}
+	for _, scenario := range []string{"armed", "connecting"} {
+		for _, protocol := range []uint8{localRoutesUdp, localRoutesTcp} {
+			// a resolver on the LAN that is not the host's own
+			lanResolver := localRoutesProbe{protocol: protocol, addr: "192.168.1.53", port: 53}
+			if policy.permits(t, scenario, localRoutesPhysical(lanResolver)) {
+				t.Errorf("%s: a program's DNS to the LAN resolver %s is permitted", scenario, lanResolver.addr)
+			}
+			hostResolver := localRoutesProbe{protocol: protocol, addr: localRoutesHostResolverV4, port: 53}
+			if got, want := policy.permits(t, scenario, localRoutesPhysical(hostResolver)), scenario == "connecting"; got != want {
+				t.Errorf("%s: a program's DNS to the host's resolver permitted = %t, want %t", scenario, got, want)
+			}
+			for _, resolver := range []string{"198.51.100.53", "2001:db8::53"} {
+				query := localRoutesProbe{protocol: protocol, addr: resolver, port: 53}
+				if !policy.permits(t, scenario, service(query)) {
+					t.Errorf("%s: the service's DNS to %s is blocked", scenario, resolver)
+				}
+				if policy.permits(t, scenario, localRoutesPhysical(query)) {
+					t.Errorf("%s: a program's DNS to %s is permitted", scenario, resolver)
+				}
+			}
+		}
+		for _, platform := range []string{"192.0.2.10", "2001:db8::10"} {
+			connect := localRoutesProbe{protocol: localRoutesTcp, addr: platform, port: 443}
+			if !policy.permits(t, scenario, service(connect)) {
+				t.Errorf("%s: the service's connection to %s is blocked", scenario, platform)
+			}
+			if policy.permits(t, scenario, localRoutesPhysical(connect)) {
+				t.Errorf("%s: a program's connection to %s is permitted", scenario, platform)
+			}
+		}
+		for _, probe := range []localRoutesProbe{
+			{protocol: localRoutesUdp, addr: "192.168.1.20", port: 137},
+			{protocol: localRoutesTcp, addr: "192.168.1.20", port: 139},
+		} {
+			if policy.permits(t, scenario, localRoutesPhysical(probe)) {
+				t.Errorf("%s: NetBIOS to %s port %d is permitted", scenario, probe.addr, probe.port)
+			}
+		}
+		for _, probe := range localRoutesDiscoveryProbes {
+			if !policy.permits(t, scenario, localRoutesPhysical(probe)) {
+				t.Errorf("%s: discovery to %s is blocked", scenario, probe.addr)
+			}
 		}
 	}
 }

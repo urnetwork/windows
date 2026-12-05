@@ -217,10 +217,11 @@ struct V6Prefix {
 };
 
 // ---------------------------------------------------------------------------
-// THE IPv6 TABLE. These bypass the tunnel and are permitted by the firewall
-// while connected: the sdk's tunnelExcludedRoutesIpv6 (sdk
-// tunnel_local_routes.go), which Android and Apple read at run time, and
-// tests/local_bypass_test.go holds this copy to it.
+// THE IPv6 TABLE. These bypass the tunnel and are permitted by the firewall in
+// every state, the kill switch with no tunnel included, as the IPv4 table is
+// (owner decision, 2026-12-05, Question 50): the sdk's
+// tunnelExcludedRoutesIpv6 (sdk tunnel_local_routes.go), which Android and
+// Apple read at run time, and tests/local_bypass_test.go holds this copy to it.
 //
 // In the sdk's order, like the v4 table; the derived capture set below is in
 // address order whatever this order is.

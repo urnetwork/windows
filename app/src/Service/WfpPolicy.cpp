@@ -229,12 +229,13 @@ std::vector<WfpFilterSpec> BuildFilterSet(WfpState state, const WfpConfig& cfg) 
   // Armed, byte for byte — which is what makes the superset relation checkable.
   const bool connecting = state == WfpState::Connecting;
   // A connected DUAL-STACK tunnel: the tun carries v6, so v6 gets the full v4
-  // shape — the floor, the tun permit, the bypass permit, the resolver permit.
-  // A connected v4-only tunnel mirrors the pre-dual-stack clients: Wintun has
-  // no IPv6 configuration, and host IPv6 remains on the underlying network
-  // instead of being captured or blackholed. Armed and Connecting use the v6
-  // floor either way because there is no connected tunnel and the kill switch
-  // is the controlling policy in those states.
+  // shape — the floor, the tun permit, the resolver permit, and the bypass
+  // permit every state carries (4b). A connected v4-only tunnel mirrors the
+  // pre-dual-stack clients: Wintun has no IPv6 configuration, and host IPv6
+  // remains on the underlying network instead of being captured or blackholed.
+  // Armed and Connecting use the v6 floor either way because there is no
+  // connected tunnel and the kill switch is the controlling policy in those
+  // states; the bypass permit lifts the local ranges through it there too.
   const bool tunnelV6 = connected && cfg.tunnel_ipv6 && cfg.tun_luid != 0;
   const bool blockV6 = (cfg.block_ipv6_when_disconnected && !connected) || tunnelV6;
 
@@ -318,11 +319,8 @@ std::vector<WfpFilterSpec> BuildFilterSet(WfpState state, const WfpConfig& cfg) 
   //    permit, so permitting multicast here does not reopen them; filter 13a
   //    lifts only mDNS and LLMNR to their discovery groups out of them.
   //
-  //    The v6 LAN permit (4b) exists only for a connected dual-stack tunnel,
-  //    where net::kLocalBypassV6 is what the v6 routes leave to the physical
-  //    NIC. Armed and Connecting apply the address-family floor as before, with
-  //    fe80::/10 maintenance covered by NDP and DHCPv6 below, and a connected
-  //    v4-only tunnel leaves IPv6 to the host's existing routes.
+  //    The v6 LAN permit (4b) is the same permit for the v6 table, in the same
+  //    states.
   if (cfg.allow_lan) {
     std::vector<WfpCondition> lan;
     for (const auto& p : net::kLocalBypassV4)
@@ -333,12 +331,19 @@ std::vector<WfpFilterSpec> BuildFilterSet(WfpState state, const WfpConfig& cfg) 
                      WfpSublayer::Baseline, false, kWeightExempt, lan));
   }
   // 4b. The v6 bypass ranges — link-local, ULA, multicast — permitted on the
-  //     physical NIC while the dual-stack tun captures everything else. Same
-  //     coupling as filter 4: the conditions ARE the table the routes come
-  //     from. The name-resolution blocks (filter 13) are port-scoped in the
-  //     DNS sublayer, where block beats permit, so permitting ff00::/8 here
-  //     does not reopen them; filter 13a lifts only the discovery groups.
-  if (cfg.allow_lan && tunnelV6) {
+  //     physical NIC in every state, gated like filter 4. Same coupling: the
+  //     conditions ARE net::kLocalBypassV6, the table the v6 routes come from,
+  //     so the firewall permits what a dual-stack tun leaves to the LAN. With
+  //     the kill switch on and no tunnel (Armed, Connecting) it lifts local
+  //     IPv6 through the v6 floor the way filter 4 lifts local IPv4 through the
+  //     v4 floor (owner decision, 2026-12-05, Question 50: allow local IPv6
+  //     too); every other IPv6 destination stays blocked by the floor. A
+  //     connected v4-only tunnel has no v6 floor, so there it changes nothing.
+  //     The name-resolution blocks (filter 13) are port-scoped in the DNS
+  //     sublayer, where block beats permit, so permitting fe80::/10, fc00::/7
+  //     and ff00::/8 here reopens neither DNS to a LAN resolver nor NetBIOS;
+  //     filter 13a lifts only the discovery groups.
+  if (cfg.allow_lan) {
     std::vector<WfpCondition> lan6;
     for (const auto& p : net::kLocalBypassV6) lan6.push_back(CondRemoteV6Prefix(p));
     f.push_back(Spec("urnetwork-permit-lan-v6-out", WfpLayer::ConnectV6,
@@ -364,11 +369,12 @@ std::vector<WfpFilterSpec> BuildFilterSet(WfpState state, const WfpConfig& cfg) 
                    {CondProtocol(kProtoUdp), CondLocalPort(kPortDhcpClient),
                     CondRemotePort(kPortDhcpServer)}));
 
-  // 6. DHCPv6 + NDP. Kept while the disconnected kill-switch states block
-  //    other v6: rank-4 says the v6 link never comes up cleanly without NDP,
-  //    DAD fails, and on some
+  // 6. DHCPv6 + NDP. Kept while the v6 floor blocks other v6: rank-4 says the
+  //    v6 link never comes up cleanly without NDP, DAD fails, and on some
   //    drivers that stalls interface init and slows the WHOLE stack, v4
   //    included. Every address here is link-scoped and cannot leave the link.
+  //    The v6 LAN permit (4b) covers these too; they stay on their own so the
+  //    link keeps working with allow_lan off, as DHCPv4 does.
   //
   //    ICMPv6 type is expressed on the ALE layers through IP_LOCAL_PORT
   //    (fwpmu.h literally #defines FWPM_CONDITION_ICMP_TYPE to it). It is only
@@ -421,13 +427,14 @@ std::vector<WfpFilterSpec> BuildFilterSet(WfpState state, const WfpConfig& cfg) 
   //     the kill switch included, as it is on iOS, macOS and Android (owner
   //     decision, 2026-12-05): mDNS to ff02::fb and LLMNR to ff02::1:3, UDP,
   //     and their answers from link-local peers (mDNS to its own port, LLMNR
-  //     from the responder's port). The v6 floor needs these in Armed and
-  //     Connecting; elsewhere they permit what the v6 LAN permit or the absent
-  //     floor already does, so they are emitted in every state, like the NDP
-  //     permits above. Every address here is link-scoped and cannot leave the
-  //     link. IPv4 discovery needs no permit of its own here: 224.0.0.0/4 and
-  //     the LAN hosts that answer are in the LAN permit (filter 4). Filter 13a
-  //     lifts the same groups out of the name-resolution blocks.
+  //     from the responder's port). The v6 LAN permit (4b) covers all of it in
+  //     every state while allow_lan is on; these keep the discovery groups open
+  //     through the v6 floor on their own, as the NDP permits above keep the
+  //     link, and are emitted in every state like them. Every address here is
+  //     link-scoped and cannot leave the link. IPv4 discovery needs no permit
+  //     of its own here: 224.0.0.0/4 and the LAN hosts that answer are in the
+  //     LAN permit (filter 4). Filter 13a lifts the same groups out of the
+  //     name-resolution blocks.
   f.push_back(Spec("urnetwork-permit-mdns-v6-out", WfpLayer::ConnectV6,
                    WfpSublayer::Baseline, false, kWeightExempt,
                    {CondProtocol(kProtoUdp), CondRemotePort(kPortMdns),
