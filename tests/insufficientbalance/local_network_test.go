@@ -80,7 +80,7 @@ func TestLocalNetworkHealthyGuestPassesExceptUnanswerableDiscovery(t *testing.T)
 	// user networking has no multicast peer: a skip with its reason, never a pass
 	row := rowFor(t, rows, caseLanDiscovery)
 	if row.Status != "SKIP" || !strings.Contains(row.Detail, capabilityPrefix) ||
-		!strings.Contains(row.Detail, "queries leave the guest in every firewall state") {
+		!strings.Contains(row.Detail, "sends are not refused in any firewall state") {
 		t.Fatalf("lan-discovery %+v", row)
 	}
 }

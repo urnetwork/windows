@@ -26,7 +26,8 @@ package main
 // A check the harness cannot exercise is a SKIP with a "capability: " reason.
 // User networking carries no multicast and has no second host on the guest's
 // segment, so no peer can answer mDNS or LLMNR: what the harness still proves
-// is that their queries leave the guest in every firewall state.
+// is that the firewall never refuses their sends (a refused send fails); a
+// send dropped in silence looks the same as one nobody answered.
 
 import (
 	"context"
@@ -246,7 +247,8 @@ func lanDiscoveryVerdict(states localNetworkStates) localNetworkRow {
 		if answered {
 			findings.passes = append(findings.passes, "mDNS and LLMNR are answered in every firewall state")
 		} else {
-			findings.passes = append(findings.passes, "mDNS and LLMNR queries leave the guest in every firewall state")
+			// a send the firewall drops in silence looks the same: only a peer's answer proves more
+			findings.passes = append(findings.passes, "mDNS and LLMNR sends are not refused in any firewall state")
 			findings.skips = append(findings.skips, capabilityPrefix+
 				"the VM's QEMU user networking carries no multicast and the harness has no lan peer that answers "+
 				"mDNS (224.0.0.251:5353) or LLMNR (224.0.0.252:5355); discovery needs a second host on a layer-2 "+
