@@ -85,6 +85,10 @@ class SettingsPage {
   // shows. nullopt is no session. Nothing is kept: the controller is open only
   // while the sheet shows, and the sheet's first snapshot is its own open's.
   void ApplyProxyDevices(std::optional<SdkHost::ProxyDevicesSnapshot> const& snapshot);
+  // The Hotspot proxy sheet, as its row opens it: the join notification's
+  // click, once the window shows Settings (MainWindow::OpenHotspotProxySheet).
+  // Nothing while another sheet shows: one ContentDialog at a time.
+  void OpenHotspotProxySheet() { ShowHotspotProxySheet(); }
 
   // The update checker's snapshot changed (beta spec §5): the "Update" value
   // row in the Device pane's version section reads the running build plus the

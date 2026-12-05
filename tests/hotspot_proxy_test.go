@@ -311,7 +311,25 @@ func TestHotspotProxyJoinNotificationWiring(t *testing.T) {
 		regexp.QuoteMeta("sdk_.SetProxyDeviceJoinedHandler([this](hotspotproxy::JoinNotice notice) {"),
 		regexp.QuoteMeta("OnUi([this, notice = std::move(notice)] { OnProxyDeviceJoined(notice); });"))
 	provideRequire(t, "AppController::Start", start,
-		"if (tag == kBalloonHotspotProxyDeviceJoined) ShowWindow(nullptr);")
+		"if (tag == kBalloonHotspotProxyDeviceJoined) OpenHotspotProxySheet();")
+	// the click: the window, on Settings, with the Hotspot proxy sheet shown
+	// once the window's content has a XamlRoot
+	quitRequireSequence(t, "AppController::OpenHotspotProxySheet",
+		definitionBody(t, "AppController.cpp", app, "void AppController::OpenHotspotProxySheet() {"),
+		regexp.QuoteMeta("ShowWindow(nullptr);"),
+		regexp.QuoteMeta("self->OpenHotspotProxySheet();"))
+	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
+	openSheet := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OpenHotspotProxySheet() {")
+	quitRequireSequence(t, "MainWindow::OpenHotspotProxySheet", openSheet,
+		regexp.QuoteMeta("if (!Sdk().IsLoggedIn() || previewUi_) return;"),
+		regexp.QuoteMeta("HomeNav().SelectedItem(SettingsNavItem());"),
+		regexp.QuoteMeta("if (content && !content.XamlRoot()) {"),
+		regexp.QuoteMeta("content.Loaded("),
+		regexp.QuoteMeta("element.Loaded(*loaded);"),
+		regexp.QuoteMeta("self->settings().OpenHotspotProxySheet();"),
+		`(?m)^\s+settings\(\)\.OpenHotspotProxySheet\(\);`)
+	provideRequire(t, "SettingsPage.h", stripComments(readAppSource(t, "SettingsPage.h")),
+		"void OpenHotspotProxySheet() { ShowHotspotProxySheet(); }")
 	joined := definitionBody(t, "AppController.cpp", app, "void AppController::OnProxyDeviceJoined(")
 	quitRequireSequence(t, "AppController::OnProxyDeviceJoined", joined,
 		regexp.QuoteMeta(`Format("hotspot_proxy_device_joined_body",`),
@@ -519,7 +537,29 @@ func TestHotspotProxySettingsWiring(t *testing.T) {
 		`MakeText(Loc("hotspot_proxy_blocked_devices"), 14, colors::TextBrush());`,
 		`Supporting(blockedPanel_, Loc("hotspot_proxy_blocked_note"));`,
 		`Row(devicesPanel_, Loc("hotspot_proxy_notify_on_join"), hstring{}, notifyToggle_);`,
-		`Supporting(devicesPanel_, Loc("hotspot_proxy_notify_on_join_help"));`)
+		`Supporting(devicesPanel_, Loc("hotspot_proxy_notify_on_join_help"));`,
+		`MakeText(Loc("hotspot_proxy_notifications_blocked"), 12, colors::MutedBrush());`,
+		`notificationSettingsButton_.Content(winrt::box_value(Loc("hotspot_proxy_notification_settings")));`,
+		"self->OnNotificationSettings();")
+
+	// Windows blocks the app's notifications: the line and Notification
+	// settings, from the presentation's rule over Windows' switches for the
+	// app's toasts (the tray's), read at each snapshot and each tick
+	quitRequireSequence(t, "HotspotProxySheet::RenderNotificationsBlocked",
+		body("void HotspotProxySheet::RenderNotificationsBlocked() {"),
+		regexp.QuoteMeta("hotspotproxy::NotificationsBlockedShown(devices_, ReengageNotificationsPermitted())"),
+		regexp.QuoteMeta("notificationsBlockedText_.Visibility(visibility);"),
+		regexp.QuoteMeta("notificationSettingsButton_.Visibility(visibility);"))
+	provideRequire(t, "HotspotProxySheet::RenderDevices", body("void HotspotProxySheet::RenderDevices() {"),
+		"RenderNotificationsBlocked();")
+	quitRequireSequence(t, "the sheet's tick", body("void HotspotProxySheet::Build("),
+		regexp.QuoteMeta("durationTimer_.Tick("),
+		regexp.QuoteMeta("self->RenderDeviceRows();"),
+		regexp.QuoteMeta("self->RenderNotificationsBlocked();"))
+	quitRequireSequence(t, "HotspotProxySheet::OnNotificationSettings",
+		body("void HotspotProxySheet::OnNotificationSettings() {"),
+		regexp.QuoteMeta("winrt::Windows::System::Launcher::LaunchUriAsync("),
+		regexp.QuoteMeta(`winrt::Windows::Foundation::Uri(L"ms-settings:notifications")`))
 
 	project := readAppSource(t, "App.vcxproj")
 	for _, item := range []string{`<ClCompile Include="HotspotProxySheet.cpp" />`,
@@ -553,6 +593,8 @@ func TestHotspotProxySettingsWiring(t *testing.T) {
 		"hotspot_proxy_notify_on_join_help":          "Get a notification when a device starts using your proxy.",
 		"hotspot_proxy_device_joined_title":          "Device joined your proxy",
 		"hotspot_proxy_device_joined_body":           "{} is using your hotspot proxy.",
+		"hotspot_proxy_notifications_blocked":        "Notifications are off for URnetwork, so you won't see when a device joins.",
+		"hotspot_proxy_notification_settings":        "Notification settings",
 		"provider_connected_duration_seconds":        "{}s",
 		"provider_connected_duration_minutes":        "{}m",
 		"provider_connected_duration_hours":          "{0}h {1}m",

@@ -587,6 +587,17 @@ int main() {
     Check(held.shown && !held.notifyEnabled && !held.actionsEnabled,
           "on without a proxy: nothing can change it");
 
+    // the blocked line and Notification settings: the switch on, the
+    // notifications blocked, and nothing else
+    Check(proxy::NotificationsBlockedShown(view, false), "blocked: notify on and blocked, the line shows");
+    Check(!proxy::NotificationsBlockedShown(view, true), "blocked: notify on and permitted, no line");
+    const proxy::Devices quiet = proxy::DevicesFor(on, MakeDevices({}, {}));
+    Check(!proxy::NotificationsBlockedShown(quiet, false), "blocked: notify off, no line though blocked");
+    Check(!proxy::NotificationsBlockedShown(proxy::DevicesFor(MakeStatus(true, false, false, "", {}), notifying),
+                                            false),
+          "blocked: the proxy off, no sections and no line");
+    Check(!proxy::NotificationsBlockedShown(proxy::Devices{}, false), "blocked: no session, no line");
+
     DeviceSet listless = MakeDevices({}, {});
     listless.connected.reset();
     listless.blocked.reset();

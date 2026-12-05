@@ -3856,7 +3856,7 @@ správným způsobem</value>
     <comment>Hint under the Ignore battery optimizations row in builds that can ask for the exemption directly. Once the exemption is on, tapping the row opens Android's system battery optimization list, which by default shows only apps that are not optimized; the quoted labels are Android's own labels for the list filter and the per-app choice.</comment>
   </data>
   <data name="disconnect" xml:space="preserve">
-    <value>Odpojení</value>
+    <value>Odpojit</value>
     <comment>Disconnect VPN button text</comment>
   </data>
   <data name="disconnect_urnetwork_vpn" xml:space="preserve">
@@ -4932,7 +4932,7 @@ správným způsobem</value>
     <comment>Browser extension popup, under the button: a connect failed and the server gave no reason of its own (when it gives one, the popup shows that instead).</comment>
   </data>
   <data name="extension_data_limit_disconnect_first" xml:space="preserve">
-    <value>Pro nákup dat nejprve zvolte „Odpojení“. Do té doby platba neprojde.</value>
+    <value>Pro nákup dat nejprve zvolte „Odpojit“. Do té doby platba neprojde.</value>
     <comment>Browser extension popup, out-of-balance alert for a Pro account at its plan's data, while the extension holds the browser's traffic: ur.io's data packs (the Buy data button) can't load through URnetwork until the user disconnects, and nothing disconnects for them. Disconnect is the button above this line; name it by its own label (the disconnect key). The free plan's counterpart is insufficient_balance_disconnect_first.</comment>
   </data>
   <data name="extension_ip_checking" xml:space="preserve">
@@ -5354,6 +5354,14 @@ správným způsobem</value>
     <value>Nejsou připojena žádná zařízení</value>
     <comment>Hotspot proxy screen: the empty state of the Connected devices list, while the proxy is on and no device uses it.</comment>
   </data>
+  <data name="hotspot_proxy_notification_settings" xml:space="preserve">
+    <value>Nastavení oznámení</value>
+    <comment>Hotspot proxy screen: the button under the line that says notifications are off; it opens the system's notification settings for this app (Android's app notification settings, iOS Settings, macOS System Settings &gt; Notifications, Windows Settings &gt; Notifications, the desktop's notification settings on Linux).</comment>
+  </data>
+  <data name="hotspot_proxy_notifications_blocked" xml:space="preserve">
+    <value>Oznámení pro URnetwork jsou vypnutá, takže neuvidíte, když se připojí zařízení.</value>
+    <comment>Hotspot proxy screen: a muted line under the Notify when a device joins switch, shown while the switch is on and the system blocks this app's notifications, above a button that opens the system's notification settings. URnetwork is the app's name.</comment>
+  </data>
   <data name="hotspot_proxy_notify_on_join" xml:space="preserve">
     <value>Upozornit, když se připojí zařízení</value>
     <comment>Hotspot proxy screen: the switch that turns on a notification each time a device starts using the proxy. Off until the owner turns it on.</comment>
@@ -5507,11 +5515,11 @@ správným způsobem</value>
     <comment>Connection status shown when the network has no data balance left.</comment>
   </data>
   <data name="insufficient_balance_disconnect_first" xml:space="preserve">
-    <value>Pro přechod na vyšší tarif nejprve zvolte „Odpojení“. Do té doby platba neprojde.</value>
+    <value>Pro přechod na vyšší tarif nejprve zvolte „Odpojit“. Do té doby platba neprojde.</value>
     <comment>Out-of-balance alert, on the desktop builds whose checkout has to go through the tunnel (Windows, Linux), while the tunnel holds or blocks traffic. Their Disconnect lifts the kill switch too; apple and android say more (insufficient_balance_disconnect_first_kill_switch). Payment cannot reach the store until the user disconnects, and nothing disconnects for them; Disconnect is the button beside this line. Each translation names that button by its own label (the disconnect key).</comment>
   </data>
   <data name="insufficient_balance_disconnect_first_kill_switch" xml:space="preserve">
-    <value>Pro přechod na vyšší tarif nejprve zvolte „Odpojení“ a vypněte Kill switch, pokud je zapnutý. Do té doby platba neprojde.</value>
+    <value>Pro přechod na vyšší tarif nejprve zvolte „Odpojit“ a vypněte Kill switch, pokud je zapnutý. Do té doby platba neprojde.</value>
     <comment>Out-of-balance alert, on the apple and android builds whose checkout has to go through the tunnel (the macOS direct download, the Android Play flavor), while the tunnel holds traffic. Payment cannot reach the store until the user disconnects, and nothing disconnects for them; Disconnect is the button beside this line. On these apps a kill switch that is on keeps the tunnel up after a Disconnect and still stops the payment, so the line also says to turn it off. Each translation names Disconnect by its own label (the disconnect key) and the kill switch by the label of its setting (the kill_switch key).</comment>
   </data>
   <data name="insufficient_balance_exhausted" xml:space="preserve">

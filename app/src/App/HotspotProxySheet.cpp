@@ -17,6 +17,7 @@
 
 #include "Localization.h"
 #include "Log.h"
+#include "ReengageInApp.h"  // ReengageNotificationsPermitted: Windows' switches for the app's toasts
 #include "SettingsSheets.h"  // the row kit: MakeSheet / Row / ValueActionRow / ValueRow / Supporting / Lookup
 #include "SheetFit.h"
 #include "StatsFormat.h"  // FormatByteCountCompact, FormatByteRate, FormatLocalCount
@@ -230,7 +231,10 @@ void HotspotProxySheet::Build(XamlRoot const& root) {
   durationTimer_.Interval(kDurationTick);
   durationTimer_.IsRepeating(true);
   durationTimer_.Tick([weak = weak_from_this()](auto const&, auto const&) {
-    if (auto self = weak.lock(); self && self->devices_.shown) self->RenderDeviceRows();
+    if (auto self = weak.lock(); self && self->devices_.shown) {
+      self->RenderDeviceRows();
+      self->RenderNotificationsBlocked();
+    }
   });
   durationTimer_.Start();
   // closed by any route: the timers stop with the sheet
@@ -280,6 +284,21 @@ void HotspotProxySheet::BuildDevices(StackPanel const& form) {
     if (auto self = weak.lock()) self->OnNotifyToggled();
   });
   Supporting(devicesPanel_, Loc("hotspot_proxy_notify_on_join_help"));
+  // Windows blocks the app's notifications: the joins will not show, and the
+  // way to its settings, where the owner turns them back on
+  notificationsBlockedText_ =
+      MakeText(Loc("hotspot_proxy_notifications_blocked"), 12, colors::MutedBrush());
+  notificationsBlockedText_.Visibility(Visibility::Collapsed);
+  automation::AutomationProperties::SetLiveSetting(notificationsBlockedText_,
+                                                   peers::AutomationLiveSetting::Polite);
+  devicesPanel_.Children().Append(notificationsBlockedText_);
+  notificationSettingsButton_ = Button();
+  notificationSettingsButton_.Content(winrt::box_value(Loc("hotspot_proxy_notification_settings")));
+  notificationSettingsButton_.Visibility(Visibility::Collapsed);
+  notificationSettingsButton_.Click([weak = weak_from_this()](auto const&, auto const&) {
+    if (auto self = weak.lock()) self->OnNotificationSettings();
+  });
+  devicesPanel_.Children().Append(notificationSettingsButton_);
 
   form.Children().Append(devicesPanel_);
 }
@@ -433,6 +452,19 @@ void HotspotProxySheet::RenderDevices() {
   notifyToggle_.IsOn(devices_.notifyOn);
   applying_ = false;
   notifyToggle_.IsEnabled(devices_.notifyEnabled);
+  RenderNotificationsBlocked();
+}
+
+void HotspotProxySheet::RenderNotificationsBlocked() {
+  // Windows' two switches for the app's toasts, which the tray's notification
+  // is: two registry reads, so cheap enough for the UI thread at each tick
+  const bool shown =
+      hotspotproxy::NotificationsBlockedShown(devices_, ReengageNotificationsPermitted());
+  const Visibility visibility = Shown(shown);
+  if (notificationsBlockedText_.Visibility() == visibility) return;
+  notificationsBlockedText_.Visibility(visibility);
+  notificationSettingsButton_.Visibility(visibility);
+  if (shown) Announce(notificationsBlockedText_);
 }
 
 void HotspotProxySheet::RenderDeviceRows() {
@@ -650,6 +682,14 @@ void HotspotProxySheet::OnBack() {
 void HotspotProxySheet::OnAllow(std::string const& deviceId) {
   if (!devices_.actionsEnabled) return;
   sdk_.AllowHotspotProxyDevice(deviceId);
+}
+
+void HotspotProxySheet::OnNotificationSettings() {
+  // The general page: an unpackaged app has no page of its own to open, and
+  // its switch is on that page's list of senders. The sheet reads the answer
+  // again at its next tick.
+  winrt::Windows::System::Launcher::LaunchUriAsync(
+      winrt::Windows::Foundation::Uri(L"ms-settings:notifications"));
 }
 
 void HotspotProxySheet::Copy(std::string const& text) {

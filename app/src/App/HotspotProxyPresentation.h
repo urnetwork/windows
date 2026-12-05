@@ -360,6 +360,15 @@ Devices DevicesFor(const Status& status, const DeviceSet& devices) {
   return view;
 }
 
+// Under the notify switch while it is on and Windows blocks the app's
+// notifications (the tray's notification is a toast): the line that says
+// joins will not show, and Notification settings, which opens Windows'
+// notification settings. `notificationsPermitted` is Windows' answer
+// (ReengageNotificationsPermitted).
+inline bool NotificationsBlockedShown(const Devices& devices, bool notificationsPermitted) {
+  return devices.shown && devices.notifyOn && !notificationsPermitted;
+}
+
 // The row of `deviceId`, or null when it is not connected.
 inline const DeviceRow* RowOf(const Devices& devices, std::string_view deviceId) {
   for (const DeviceRow& row : devices.connected) {

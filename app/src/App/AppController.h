@@ -275,9 +275,20 @@ class AppController {
   void PublishLowDataWarning();
   // ---- the hotspot proxy's join notification (sdk PROXY-DEVICES.md) ----
   // A device joined the proxy with Notify when a device joins on: the tray's
-  // notification, window or not, naming the device. Windows shows one tray
+  // notification, window or not, naming the device; its click opens Settings
+  // with the Hotspot proxy sheet (OpenHotspotProxySheet).
+  //
+  // The tray's, as every notification of this app is. Windows shows one tray
   // notification at a time and gives it no id of its own, so a device that
-  // joins again posts a new one rather than replacing its last.
+  // joins again posts a new one rather than replacing its last, as the
+  // interface's per-device tag asks. A toast with a Tag and a Group (the
+  // Windows App SDK's AppNotificationManager) would replace it, but in this
+  // unpackaged, self-contained app that means registering a COM activator and
+  // an app user model id at run time, a second sender beside the tray's in
+  // Windows' notification settings with a switch of its own, and a click that
+  // starts the app through the single-instance redirect as an AppNotification
+  // activation; none of it can be verified off Windows, and the blocked line
+  // reads the tray's switches (ReengageNotificationsPermitted).
   void OnProxyDeviceJoined(hotspotproxy::JoinNotice const& notice);
   // ---- the trial reminder (SubscriptionState.h) ----
   // One family of the app's local notifications: the sdk's plan
@@ -301,6 +312,9 @@ class AppController {
   void KeepTrialReminder(substate::TrialReminderKept const& kept);
   // The reminder's click: the window, at Account's plan pane.
   void OpenAccountPlan();
+  // The join notification's click: the window, on Settings with the Hotspot
+  // proxy sheet shown.
+  void OpenHotspotProxySheet();
   // ---- the network's Pro features in use (ProFeaturesNotice.h) ----
   // Opens the sdk's ProFeaturesViewController on the Api for this sign-in, its
   // listener first, then starts it (the first read of the proxies). One per

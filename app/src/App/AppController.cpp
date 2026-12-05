@@ -60,7 +60,7 @@ constexpr int kBalloonTrialReminder = 5;
 // the reminder opened, and opens the window, one tap from Connect.
 constexpr int kBalloonReengageReminder = 4;
 // A device joined the hotspot proxy (sdk PROXY-DEVICES.md): its click opens
-// the window.
+// the window on Settings with the Hotspot proxy sheet shown.
 constexpr int kBalloonHotspotProxyDeviceJoined = 6;
 std::unique_ptr<AppController> g_app;
 
@@ -199,7 +199,7 @@ void AppController::Start() {
     if (tag == kBalloonTrialReminder) OpenAccountPlan();
     if (tag == kBalloonClientLimit) ShowWindow(nullptr);
     if (tag == kBalloonLowDataWarning) ShowWindow(nullptr);
-    if (tag == kBalloonHotspotProxyDeviceJoined) ShowWindow(nullptr);
+    if (tag == kBalloonHotspotProxyDeviceJoined) OpenHotspotProxySheet();
     if (tag == kBalloonReengageReminder) {
       reminders_.Opened();
       ShowWindow(nullptr);
@@ -1090,6 +1090,13 @@ void AppController::KeepTrialReminder(substate::TrialReminderKept const& kept) {
   trialReminder_ = kept;
   const std::string after = substate::KeptIdAcrossRuns(trialReminder_);
   if (after != before) SaveAppPref(kTrialReminderShownIdPrefKey, after);
+}
+
+void AppController::OpenHotspotProxySheet() {
+  ShowWindow(nullptr);
+  if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
+    self->OpenHotspotProxySheet();
+  }
 }
 
 void AppController::OpenAccountPlan() {
