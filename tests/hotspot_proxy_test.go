@@ -143,7 +143,20 @@ func TestHotspotProxySdkHostWiring(t *testing.T) {
 	shown := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SetProxyDevicesShown(bool shown) {")
 	quitRequireSequence(t, "SdkHost::SetProxyDevicesShown", shown,
 		regexp.QuoteMeta("proxyDevicesShown_.store(shown);"),
+		regexp.QuoteMeta("if (!shown) TakeProxyDevicesLink();"),
 		regexp.QuoteMeta("proxyDevicesOpener_.Request();"))
+	// a link waits for the controller, which the opener hands it to
+	quitRequireSequence(t, "SdkHost::OpenHotspotProxyLink",
+		definitionBody(t, "SdkHost.cpp", host, "void SdkHost::OpenHotspotProxyLink(const std::string& link) {"),
+		regexp.QuoteMeta("std::scoped_lock lock(proxyDevicesLinkMutex_);"),
+		regexp.QuoteMeta("proxyDevicesLink_ = link;"),
+		regexp.QuoteMeta("proxyDevicesOpener_.Request();"))
+	// Windows' answer for the app's toasts, to the controller, which decides
+	quitRequireSequence(t, "SdkHost::ReportHotspotProxyNotificationsAllowed",
+		definitionBody(t, "SdkHost.cpp", host, "void SdkHost::ReportHotspotProxyNotificationsAllowed() {"),
+		regexp.QuoteMeta("const bool allowed = ReengageNotificationsPermitted();"),
+		regexp.QuoteMeta("PostProxyWrite("),
+		regexp.QuoteMeta("controller.setSystemNotificationsAllowed(allowed);"))
 	quitForbid(t, "SdkHost::SetProxyDevicesShown", shown,
 		"the UI thread calls it, and a bring-up holds mutex_ for seconds", "mutex_")
 
@@ -157,7 +170,11 @@ func TestHotspotProxySdkHostWiring(t *testing.T) {
 	open := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::OpenProxyDevicesLocked() {")
 	quitRequireSequence(t, "SdkHost::OpenProxyDevicesLocked", open,
 		regexp.QuoteMeta("if (!device_) return;"),
+		regexp.QuoteMeta("const bool notificationsAllowed = ReengageNotificationsPermitted();"),
+		regexp.QuoteMeta("const std::string link = TakeProxyDevicesLink();"),
 		regexp.QuoteMeta("if (const auto open = ProxyController()) {"),
+		regexp.QuoteMeta("open->setSystemNotificationsAllowed(notificationsAllowed);"),
+		regexp.QuoteMeta("if (!link.empty()) open->openLink(link);"),
 		regexp.QuoteMeta("PublishProxyDevices(*open, proxyDevicesGeneration_.load());"),
 		regexp.QuoteMeta("const std::uint64_t generation = proxyDevicesGeneration_.fetch_add(1) + 1;"),
 		regexp.QuoteMeta("std::make_shared<urnet::ProxyViewController>(device_->openProxyViewController());"),
@@ -165,6 +182,8 @@ func TestHotspotProxySdkHostWiring(t *testing.T) {
 		regexp.QuoteMeta("proxyDevicesSub_ = controller->addProxyDevicesListener([this, weak, generation] {"),
 		regexp.QuoteMeta("if (auto live = weak.lock()) PublishProxyDevices(*live, generation);"),
 		regexp.QuoteMeta("controller->start();"),
+		regexp.QuoteMeta("controller->setSystemNotificationsAllowed(notificationsAllowed);"),
+		regexp.QuoteMeta("if (!link.empty()) controller->openLink(link);"),
 		regexp.QuoteMeta("PublishProxyDevices(*controller, generation);"))
 
 	closeBody := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::CloseProxyDevicesLocked(bool noSession) {")
@@ -190,6 +209,8 @@ func TestHotspotProxySdkHostWiring(t *testing.T) {
 		regexp.QuoteMeta("snapshot.devices.total_bytes_down = controller.getTotalBytesDown();"),
 		regexp.QuoteMeta("snapshot.devices.max_device_count = controller.getMaxDeviceCount();"),
 		regexp.QuoteMeta("snapshot.devices.notify_on_join = controller.getNotifyOnJoin();"),
+		regexp.QuoteMeta("snapshot.focusDeviceId = controller.getFocusDeviceId();"),
+		regexp.QuoteMeta("snapshot.notificationsBlocked = controller.getNotificationsBlocked();"),
 		regexp.QuoteMeta("if (onProxyDevices_) onProxyDevices_(std::move(snapshot));"))
 	// read at the start and again after the read: a controller closed meanwhile
 	// pushes nothing
@@ -234,6 +255,7 @@ func TestHotspotProxySdkHostWiring(t *testing.T) {
 		"void SdkHost::DisconnectHotspotProxyDevice(":      "controller.disconnectDevice(deviceId);",
 		"void SdkHost::AllowHotspotProxyDevice(":           "controller.allowDevice(deviceId);",
 		"void SdkHost::SetHotspotProxyDeviceLabel(":        "controller.setDeviceLabel(deviceId, label);",
+		"void SdkHost::SetHotspotProxyFocusDeviceId(":      "controller.setFocusDeviceId(deviceId);",
 	} {
 		body := functionBody(host, signature)
 		if body == "" {
@@ -260,7 +282,12 @@ func TestHotspotProxySdkHostWiring(t *testing.T) {
 		"void SetHotspotProxyNotifyOnJoin(bool notifyOnJoin);",
 		"void DisconnectHotspotProxyDevice(const std::string& deviceId);",
 		"void AllowHotspotProxyDevice(const std::string& deviceId);",
-		"void SetHotspotProxyDeviceLabel(const std::string& deviceId, const std::string& label);")
+		"void SetHotspotProxyDeviceLabel(const std::string& deviceId, const std::string& label);",
+		"void SetHotspotProxyFocusDeviceId(const std::string& deviceId);",
+		"void OpenHotspotProxyLink(const std::string& link);",
+		"void ReportHotspotProxyNotificationsAllowed();",
+		"std::string focusDeviceId;",
+		"bool notificationsBlocked = false;")
 	requireNone(t, "SdkHost.h", header, "HotspotProxyStatusHandler", "hotspotProxyFeedOpen_",
 		"PublishHotspotProxyStatus")
 }
@@ -310,30 +337,67 @@ func TestHotspotProxyJoinNotificationWiring(t *testing.T) {
 	quitRequireSequence(t, "AppController::Start", start,
 		regexp.QuoteMeta("sdk_.SetProxyDeviceJoinedHandler([this](hotspotproxy::JoinNotice notice) {"),
 		regexp.QuoteMeta("OnUi([this, notice = std::move(notice)] { OnProxyDeviceJoined(notice); });"))
+	// one route for the link: a protocol activation's (the router, after the
+	// auth gate and before the sdk's hosts) and the notification's click
 	provideRequire(t, "AppController::Start", start,
-		"if (tag == kBalloonHotspotProxyDeviceJoined) OpenHotspotProxySheet();")
-	// the click: the window, on Settings, with the Hotspot proxy sheet shown
-	// once the window's content has a XamlRoot
-	quitRequireSequence(t, "AppController::OpenHotspotProxySheet",
-		definitionBody(t, "AppController.cpp", app, "void AppController::OpenHotspotProxySheet() {"),
+		"OpenHotspotProxyLink(proxyJoinLink_.empty() ? std::string(urnet::HotspotProxyDevicesLink) : proxyJoinLink_);")
+	deepLink := definitionBody(t, "AppController.cpp", app, "void AppController::HandleDeepLink(const std::string& url) {")
+	quitRequireSequence(t, "AppController::HandleDeepLink", deepLink,
+		regexp.QuoteMeta("if (authlink::IsAuthHost(url)) {"),
 		regexp.QuoteMeta("ShowWindow(nullptr);"),
-		regexp.QuoteMeta("self->OpenHotspotProxySheet();"))
+		regexp.QuoteMeta("if (OpenHotspotProxyLink(url)) return;"),
+		regexp.QuoteMeta("sdk_.HandleDeepLink(url);"))
+	quitRequireSequence(t, "AppController::OpenHotspotProxyLink",
+		definitionBody(t, "AppController.cpp", app, "bool AppController::OpenHotspotProxyLink(const std::string& link) {"),
+		regexp.QuoteMeta("hotspotProxyLink = urnet::parseHotspotProxyDevicesLink(link).has_value();"),
+		regexp.QuoteMeta("if (!hotspotProxyLink) return false;"),
+		regexp.QuoteMeta("OpenHotspotProxySheet(link);"),
+		regexp.QuoteMeta("return true;"))
+	if count := strings.Count(app, "OpenHotspotProxyLink("); count != 3 {
+		t.Errorf("AppController.cpp names OpenHotspotProxyLink %d times, want 3: the router's call, the click's and the definition", count)
+	}
+	// the window, on Settings, with the sheet shown once the window's content
+	// has a XamlRoot, and the link handed to the sheet's controller
+	quitRequireSequence(t, "AppController::OpenHotspotProxySheet",
+		definitionBody(t, "AppController.cpp", app, "void AppController::OpenHotspotProxySheet(const std::string& link) {"),
+		regexp.QuoteMeta("ShowWindow(nullptr);"),
+		regexp.QuoteMeta("self->OpenHotspotProxySheet(link);"))
 	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
-	openSheet := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OpenHotspotProxySheet() {")
+	openSheet := definitionBody(t, "MainWindow.xaml.cpp", window,
+		"void MainWindow::OpenHotspotProxySheet(std::string const& link) {")
 	quitRequireSequence(t, "MainWindow::OpenHotspotProxySheet", openSheet,
 		regexp.QuoteMeta("if (!Sdk().IsLoggedIn() || previewUi_) return;"),
 		regexp.QuoteMeta("HomeNav().SelectedItem(SettingsNavItem());"),
 		regexp.QuoteMeta("if (content && !content.XamlRoot()) {"),
 		regexp.QuoteMeta("content.Loaded("),
 		regexp.QuoteMeta("element.Loaded(*loaded);"),
-		regexp.QuoteMeta("self->settings().OpenHotspotProxySheet();"),
-		`(?m)^\s+settings\(\)\.OpenHotspotProxySheet\(\);`)
-	provideRequire(t, "SettingsPage.h", stripComments(readAppSource(t, "SettingsPage.h")),
-		"void OpenHotspotProxySheet() { ShowHotspotProxySheet(); }")
+		regexp.QuoteMeta("self->settings().OpenHotspotProxySheet(link);"),
+		`(?m)^\s+settings\(\)\.OpenHotspotProxySheet\(link\);`)
+	page := stripComments(readAppSource(t, "SettingsPage.cpp"))
+	quitRequireSequence(t, "SettingsPage::OpenHotspotProxySheet",
+		definitionBody(t, "SettingsPage.cpp", page, "void SettingsPage::OpenHotspotProxySheet(std::string const& link) {"),
+		regexp.QuoteMeta("if (w_.sheetOpen() && !hotspotProxySheet_) return;"),
+		regexp.QuoteMeta("Sdk().OpenHotspotProxyLink(link);"),
+		regexp.QuoteMeta("if (!hotspotProxySheet_) ShowHotspotProxySheet();"))
+	// back at the front, the sheet's controller hears Windows' answer again
+	provideRequire(t, "AppController::ShowWindowImpl",
+		definitionBody(t, "AppController.cpp", app, "void AppController::ShowWindowImpl("),
+		"if (windowFocused_) sdk_.ReportHotspotProxyNotificationsAllowed();")
+	// the notification is the sdk's to decide: exactly a join whose notify is
+	// true, never from rejoin or the setting here
+	for _, name := range []string{"AppController.cpp", "SdkHost.cpp", "HotspotProxyPresentation.h"} {
+		requireNone(t, name, stripComments(readAppSource(t, name)), ".rejoin")
+	}
+	noticeFor := functionBody(stripComments(readAppSource(t, "HotspotProxyPresentation.h")),
+		"std::optional<JoinNotice> JoinNoticeFor(const Event& event)")
+	provideRequire(t, "hotspotproxy::JoinNoticeFor", noticeFor,
+		"event.event_type != kDeviceEventJoined || !event.notify")
+	requireNone(t, "hotspotproxy::JoinNoticeFor", noticeFor, "rejoin", "notify_on_join")
 	joined := definitionBody(t, "AppController.cpp", app, "void AppController::OnProxyDeviceJoined(")
 	quitRequireSequence(t, "AppController::OnProxyDeviceJoined", joined,
 		regexp.QuoteMeta(`Format("hotspot_proxy_device_joined_body",`),
 		regexp.QuoteMeta("Widen(kit::SanitizeExternalDisplayText(notice.name))"),
+		regexp.QuoteMeta("proxyJoinLink_ = notice.link;"),
 		regexp.QuoteMeta(`tray_.ShowBalloon(Localized("hotspot_proxy_device_joined_title"), body, kBalloonHotspotProxyDeviceJoined);`))
 	// posted whether the window shows or not, as a phone posts it
 	requireNone(t, "AppController::OnProxyDeviceJoined", joined, "InBackground()", "windowVisible_")
@@ -396,12 +460,23 @@ func TestHotspotProxySettingsWiring(t *testing.T) {
 		return definitionBody(t, "HotspotProxySheet.cpp", sheet, signature)
 	}
 	quitRequireSequence(t, "HotspotProxySheet::Apply", body("void HotspotProxySheet::Apply("),
+		regexp.QuoteMeta("const bool focusTold = snapshot && !snapshot->focusDeviceId.empty();"),
+		regexp.QuoteMeta("focusDeviceId_ = snapshot->focusDeviceId;"),
+		regexp.QuoteMeta("flow_ = hotspotproxy::Flow{};"),
 		regexp.QuoteMeta("view_ = hotspotproxy::ViewFor(std::optional<urnet::HotspotProxyStatus>(snapshot->status));"),
-		regexp.QuoteMeta("devices_ = hotspotproxy::DevicesFor(snapshot->status, snapshot->devices);"),
+		regexp.QuoteMeta("devices_ = hotspotproxy::DevicesFor(snapshot->status, snapshot->devices, focusDeviceId_,"),
+		regexp.QuoteMeta("snapshot->notificationsBlocked);"),
 		regexp.QuoteMeta("view_ = hotspotproxy::ViewFor<urnet::HotspotProxyStatus>(std::nullopt);"),
 		regexp.QuoteMeta("devices_ = hotspotproxy::Devices{};"),
 		regexp.QuoteMeta("flow_ = hotspotproxy::Follow(flow_, devices_);"),
-		regexp.QuoteMeta("Render();"))
+		regexp.QuoteMeta("Render();"),
+		regexp.QuoteMeta("if (focusTold) FocusSeen();"))
+	// drawn: the controller's focus is cleared, once
+	provideRequire(t, "HotspotProxySheet::FocusSeen", body("void HotspotProxySheet::FocusSeen() {"),
+		`sdk_.SetHotspotProxyFocusDeviceId("");`)
+	quitRequireSequence(t, "HotspotProxySheet::WriteDeviceRow", body("void HotspotProxySheet::WriteDeviceRow("),
+		regexp.QuoteMeta("if (row.focused) {"),
+		regexp.QuoteMeta("drawn.button.BorderBrush(colors::AccentBrush());"))
 	quitRequireSequence(t, "HotspotProxySheet::Render", body("void HotspotProxySheet::Render() {"),
 		regexp.QuoteMeta("applying_ = true;"),
 		regexp.QuoteMeta("shareToggle_.IsOn(view_.switchOn);"),
@@ -539,15 +614,15 @@ func TestHotspotProxySettingsWiring(t *testing.T) {
 		`Row(devicesPanel_, Loc("hotspot_proxy_notify_on_join"), hstring{}, notifyToggle_);`,
 		`Supporting(devicesPanel_, Loc("hotspot_proxy_notify_on_join_help"));`,
 		`MakeText(Loc("hotspot_proxy_notifications_blocked"), 12, colors::MutedBrush());`,
-		`notificationSettingsButton_.Content(winrt::box_value(Loc("hotspot_proxy_notification_settings")));`,
+		`notificationSettingsButton_.Content(winrt::box_value(Loc("hotspot_proxy_open_notification_settings")));`,
 		"self->OnNotificationSettings();")
 
-	// Windows blocks the app's notifications: the line and Notification
-	// settings, from the presentation's rule over Windows' switches for the
-	// app's toasts (the tray's), read at each snapshot and each tick
+	// Windows blocks the app's notifications: the line and Open Settings, from
+	// the controller's warning only; the sheet reports Windows' answer again at
+	// each tick, and decides nothing of it
 	quitRequireSequence(t, "HotspotProxySheet::RenderNotificationsBlocked",
 		body("void HotspotProxySheet::RenderNotificationsBlocked() {"),
-		regexp.QuoteMeta("hotspotproxy::NotificationsBlockedShown(devices_, ReengageNotificationsPermitted())"),
+		regexp.QuoteMeta("const bool shown = devices_.notificationsBlockedShown;"),
 		regexp.QuoteMeta("notificationsBlockedText_.Visibility(visibility);"),
 		regexp.QuoteMeta("notificationSettingsButton_.Visibility(visibility);"))
 	provideRequire(t, "HotspotProxySheet::RenderDevices", body("void HotspotProxySheet::RenderDevices() {"),
@@ -555,7 +630,8 @@ func TestHotspotProxySettingsWiring(t *testing.T) {
 	quitRequireSequence(t, "the sheet's tick", body("void HotspotProxySheet::Build("),
 		regexp.QuoteMeta("durationTimer_.Tick("),
 		regexp.QuoteMeta("self->RenderDeviceRows();"),
-		regexp.QuoteMeta("self->RenderNotificationsBlocked();"))
+		regexp.QuoteMeta("self->sdk_.ReportHotspotProxyNotificationsAllowed();"))
+	requireNone(t, "HotspotProxySheet.cpp", sheet, "ReengageNotificationsPermitted", "NotificationsBlockedShown(")
 	quitRequireSequence(t, "HotspotProxySheet::OnNotificationSettings",
 		body("void HotspotProxySheet::OnNotificationSettings() {"),
 		regexp.QuoteMeta("winrt::Windows::System::Launcher::LaunchUriAsync("),
@@ -593,8 +669,8 @@ func TestHotspotProxySettingsWiring(t *testing.T) {
 		"hotspot_proxy_notify_on_join_help":          "Get a notification when a device starts using your proxy.",
 		"hotspot_proxy_device_joined_title":          "Device joined your proxy",
 		"hotspot_proxy_device_joined_body":           "{} is using your hotspot proxy.",
-		"hotspot_proxy_notifications_blocked":        "Notifications are off for URnetwork, so you won't see when a device joins.",
-		"hotspot_proxy_notification_settings":        "Notification settings",
+		"hotspot_proxy_notifications_blocked":        "Notifications are off for URnetwork. Turn them on in Settings to be told when a device joins.",
+		"hotspot_proxy_open_notification_settings":   "Open Settings",
 		"provider_connected_duration_seconds":        "{}s",
 		"provider_connected_duration_minutes":        "{}m",
 		"provider_connected_duration_hours":          "{0}h {1}m",

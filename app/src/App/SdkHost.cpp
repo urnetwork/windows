@@ -7276,7 +7276,32 @@ void SdkHost::SetProvideShareLimits(std::optional<int64_t> maxBytesPerSecond,
 
 void SdkHost::SetProxyDevicesShown(bool shown) {
   proxyDevicesShown_.store(shown);
+  // a link waits only for the sheet it opens
+  if (!shown) TakeProxyDevicesLink();
   proxyDevicesOpener_.Request();
+}
+
+void SdkHost::OpenHotspotProxyLink(const std::string& link) {
+  {
+    std::scoped_lock lock(proxyDevicesLinkMutex_);
+    proxyDevicesLink_ = link;
+  }
+  // the opener hands it over, to the controller it opens or the open one
+  proxyDevicesOpener_.Request();
+}
+
+std::string SdkHost::TakeProxyDevicesLink() {
+  std::scoped_lock lock(proxyDevicesLinkMutex_);
+  return std::exchange(proxyDevicesLink_, std::string());
+}
+
+void SdkHost::ReportHotspotProxyNotificationsAllowed() {
+  // two registry reads: the switches Windows keeps for the app's toasts
+  const bool allowed = ReengageNotificationsPermitted();
+  PostProxyWrite("report the hotspot proxy's notification permission",
+                 [allowed](urnet::ProxyViewController& controller) {
+                   controller.setSystemNotificationsAllowed(allowed);
+                 });
 }
 
 void SdkHost::ApplyProxyDevicesShownOnWorker() {
@@ -7296,7 +7321,13 @@ void SdkHost::ApplyProxyDevicesShownOnWorker() {
 void SdkHost::OpenProxyDevicesLocked() {
   // caller holds mutex_
   if (!device_) return;
+  // Windows' answer for the app's toasts, and a link the sheet waits on, to
+  // the controller before its snapshot: each tells its listener of a change
+  const bool notificationsAllowed = ReengageNotificationsPermitted();
+  const std::string link = TakeProxyDevicesLink();
   if (const auto open = ProxyController()) {
+    open->setSystemNotificationsAllowed(notificationsAllowed);
+    if (!link.empty()) open->openLink(link);
     // the sheet shows again over the open controller: its snapshot again
     PublishProxyDevices(*open, proxyDevicesGeneration_.load());
     return;
@@ -7316,6 +7347,9 @@ void SdkHost::OpenProxyDevicesLocked() {
     });
     // live usage: the device pushes it about once a second while started
     controller->start();
+    controller->setSystemNotificationsAllowed(notificationsAllowed);
+    // a join notification's link: its device first (GetFocusDeviceId)
+    if (!link.empty()) controller->openLink(link);
     // the listener fires on later changes only
     PublishProxyDevices(*controller, generation);
   } catch (const std::exception& e) {
@@ -7367,6 +7401,8 @@ void SdkHost::PublishProxyDevices(urnet::ProxyViewController const& controller,
     snapshot.devices.total_rate_down = controller.getTotalRateDown();
     snapshot.devices.max_device_count = controller.getMaxDeviceCount();
     snapshot.devices.notify_on_join = controller.getNotifyOnJoin();
+    snapshot.focusDeviceId = controller.getFocusDeviceId();
+    snapshot.notificationsBlocked = controller.getNotificationsBlocked();
   } catch (const std::exception& e) {
     // ReadSdkList's rule: a malformed answer never takes the listener's thread
     // down; logged once
@@ -7443,6 +7479,12 @@ void SdkHost::AllowHotspotProxyDevice(const std::string& deviceId) {
   PostProxyWrite("allow hotspot proxy device", [deviceId](urnet::ProxyViewController& controller) {
     controller.allowDevice(deviceId);
     LogInfo("sdkhost: a blocked hotspot proxy device was allowed");
+  });
+}
+
+void SdkHost::SetHotspotProxyFocusDeviceId(const std::string& deviceId) {
+  PostProxyWrite("set hotspot proxy focus device", [deviceId](urnet::ProxyViewController& controller) {
+    controller.setFocusDeviceId(deviceId);
   });
 }
 

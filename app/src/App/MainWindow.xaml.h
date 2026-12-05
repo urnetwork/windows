@@ -521,11 +521,12 @@ struct MainWindow : MainWindowT<MainWindow> {
   // Account's plan pane, with no page up in its place: the trial reminder's
   // notification. Dropped while signed out. Public: AppController invokes it.
   void OpenAccountPlan();
-  // Settings with the Hotspot proxy sheet shown: the join notification's click
-  // (sdk PROXY-DEVICES.md). A window the click made opens the sheet once its
+  // Settings with the Hotspot proxy sheet shown, on a hotspot proxy devices
+  // link's device: the join notification's click and a protocol activation
+  // (sdk PROXY-DEVICES.md). A window the link made opens the sheet once its
   // content has loaded, since a ContentDialog needs its XamlRoot. Dropped while
   // signed out. Public: AppController invokes it.
-  void OpenHotspotProxySheet();
+  void OpenHotspotProxySheet(std::string const& link);
   // The payment failed notice's Pay with crypto: the upgrade sheet's products
   // on the yearly plan with a coin selected (UpgradeSheet::CreateForCrypto),
   // nothing started until its button. Public: SettingsPage, which builds the

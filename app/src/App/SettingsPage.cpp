@@ -2044,6 +2044,12 @@ void SettingsPage::ApplyProxyDevices(std::optional<SdkHost::ProxyDevicesSnapshot
   if (hotspotProxySheet_) hotspotProxySheet_->Apply(snapshot);
 }
 
+void SettingsPage::OpenHotspotProxySheet(std::string const& link) {
+  if (w_.sheetOpen() && !hotspotProxySheet_) return;
+  Sdk().OpenHotspotProxyLink(link);
+  if (!hotspotProxySheet_) ShowHotspotProxySheet();
+}
+
 winrt::fire_and_forget SettingsPage::ShowReleaseNotesSheet() {
   if (w_.sheetOpen()) co_return;
   // the row only opens this with a note to show (BuildAppVersionRow)

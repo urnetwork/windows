@@ -678,6 +678,12 @@ class SdkHost {
     // the controller's devices, blocked devices, totals, limit and notify
     // setting, gathered in the sdk's own shape
     urnet::HotspotProxyDevices devices;
+    // the device a join notification's link opened the sheet on, "" for none
+    // (GetFocusDeviceId)
+    std::string focusDeviceId;
+    // the notify setting is on and Windows blocks the app's notifications
+    // (GetNotificationsBlocked)
+    bool notificationsBlocked = false;
   };
   using ProxyDevicesHandler = std::function<void(std::optional<ProxyDevicesSnapshot>)>;
   // A device joined the proxy with Notify when a device joins on: the
@@ -1532,6 +1538,19 @@ class SdkHost {
   // open and the close run off the caller's thread.
   void SetProxyDevicesHandler(ProxyDevicesHandler h) { onProxyDevices_ = std::move(h); }
   void SetProxyDevicesShown(bool shown);
+  // A join notification's link (urnetwork://hotspot-proxy/devices, with a
+  // device or without), from the tray's notification or protocol activation:
+  // kept for the sheet's controller and handed to it (OpenLink) as it opens,
+  // or at once while it is open, which brings the link's device first. A
+  // sheet that closes first drops it. It only opens the screen and names a
+  // device; it never acts on one. Returns at once.
+  void OpenHotspotProxyLink(const std::string& link);
+  // Windows' answer for the app's notifications (the tray's are toasts),
+  // read now and told to the sheet's controller (SetSystemNotificationsAllowed),
+  // which decides the warning: as it opens, as the window comes to the front,
+  // and at the sheet's re-reads, since Windows tells no change of its switches.
+  // Nothing with no controller open. Returns at once.
+  void ReportHotspotProxyNotificationsAllowed();
   // The join notification's feed: session-scoped, so it follows joins while the
   // window is hidden; the app posts it (AppController).
   void SetProxyDeviceJoinedHandler(ProxyDeviceJoinedHandler h) {
@@ -2038,6 +2057,8 @@ class SdkHost {
   // Names a device, or with an empty label removes its name; the sdk trims the
   // label and cuts it to 64 characters.
   void SetHotspotProxyDeviceLabel(const std::string& deviceId, const std::string& label);
+  // The focus device (a link's), or "" once the sheet has shown it.
+  void SetHotspotProxyFocusDeviceId(const std::string& deviceId);
   // The DNS editor's Update: written only while the device's settings are
   // still `opened`, the reading the editor opened on (EditorApply.h); the
   // views take the device's reading either way.
@@ -3060,6 +3081,12 @@ class SdkHost {
   // Moved by every open and close: a read of a controller closed since, or of
   // an older open, is dropped.
   std::atomic<std::uint64_t> proxyDevicesGeneration_{0};
+  // A link waiting for the controller (OpenHotspotProxyLink), behind its own
+  // leaf lock: set on the UI thread, taken by the opener's job.
+  std::mutex proxyDevicesLinkMutex_;
+  std::string proxyDevicesLink_;
+  // The waiting link, cleared; "" for none.
+  std::string TakeProxyDevicesLink();
   // Held across one read of the controller and its push, so the pushes arrive
   // in the order of their reads; takes no other lock, so the controller may
   // call its listener from anywhere, inside start() included.

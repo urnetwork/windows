@@ -5,7 +5,10 @@
 // connection details and New password show and work, and the connection
 // details they copy; under them, while the proxy is on, the devices using it,
 // as a phone's hotspot screen lists them (DevicesFor), the pages a device's
-// tap opens (Flow), and the join notification (JoinNotices).
+// tap opens (Flow), and the join notification (JoinNotices). The sdk decides
+// which join notifies (a rejoin does not), which device a notification's link
+// brings first, and whether to warn that Windows blocks the notifications;
+// this draws its answers.
 //
 // The data is the sheet's ProxyViewController (sdk proxy_view_controller.go),
 // which SdkHost opens on the session's device while the sheet shows: its
@@ -273,6 +276,9 @@ struct DeviceRow {
   bool rateShown = false;
   int64_t rateUp = 0;
   int64_t rateDown = 0;
+  // the device a join notification's link opened the sheet on: first, and
+  // marked
+  bool focused = false;
 
   bool operator==(const DeviceRow&) const = default;
 };
@@ -309,18 +315,28 @@ struct Devices {
   // A row's page, Rename, Disconnect and Allow need a running proxy, as New
   // password does: the remote drops them while the service cannot be reached.
   bool actionsEnabled = false;
+  // Under the notify switch: the line that says Windows blocks the app's
+  // notifications, with Open Settings. The controller's answer
+  // (GetNotificationsBlocked: the switch on and Windows blocking them), shown
+  // with the sections.
+  bool notificationsBlockedShown = false;
 
   bool operator==(const Devices&) const = default;
 };
 
 // The device sections of a snapshot. Status is urnet::HotspotProxyStatus and
 // DeviceSet urnet::HotspotProxyDevices, or types with their fields (the tests'
-// mirrors). No snapshot (no session) draws Devices{}: nothing.
+// mirrors). `focusDeviceId` is the device a join notification's link opened the
+// sheet on (the controller's GetFocusDeviceId, "" for none), and
+// `notificationsBlocked` the controller's GetNotificationsBlocked. No snapshot
+// (no session) draws Devices{}: nothing.
 template <typename Status, typename DeviceSet>
-Devices DevicesFor(const Status& status, const DeviceSet& devices) {
+Devices DevicesFor(const Status& status, const DeviceSet& devices, std::string_view focusDeviceId = {},
+                   bool notificationsBlocked = false) {
   Devices view;
   view.shown = status.enabled;
   if (!view.shown) return view;
+  view.notificationsBlockedShown = notificationsBlocked;
   view.actionsEnabled = status.available && status.error_id != kErrorNotRunning;
   view.notifyEnabled = status.available;
   view.notifyOn = devices.notify_on_join;
@@ -343,6 +359,17 @@ Devices DevicesFor(const Status& status, const DeviceSet& devices) {
       view.connected.push_back(std::move(row));
     }
   }
+  // the focus device first, the others in the order they joined
+  if (!focusDeviceId.empty()) {
+    for (std::size_t i = 0; i < view.connected.size(); ++i) {
+      if (view.connected[i].deviceId != focusDeviceId) continue;
+      DeviceRow focused = std::move(view.connected[i]);
+      focused.focused = true;
+      view.connected.erase(view.connected.begin() + static_cast<std::ptrdiff_t>(i));
+      view.connected.insert(view.connected.begin(), std::move(focused));
+      break;
+    }
+  }
   view.count = CountFor(static_cast<int64_t>(view.connected.size()), devices.max_device_count);
   view.emptyShown = view.connected.empty();
   view.totalBytesUp = devices.total_bytes_up;
@@ -358,15 +385,6 @@ Devices DevicesFor(const Status& status, const DeviceSet& devices) {
   }
   view.blockedShown = !view.blocked.empty();
   return view;
-}
-
-// Under the notify switch while it is on and Windows blocks the app's
-// notifications (the tray's notification is a toast): the line that says
-// joins will not show, and Notification settings, which opens Windows'
-// notification settings. `notificationsPermitted` is Windows' answer
-// (ReengageNotificationsPermitted).
-inline bool NotificationsBlockedShown(const Devices& devices, bool notificationsPermitted) {
-  return devices.shown && devices.notifyOn && !notificationsPermitted;
 }
 
 // The row of `deviceId`, or null when it is not connected.
@@ -474,12 +492,20 @@ inline std::string NamePlaceholder(const DeviceRow& row) {
 struct JoinNotice {
   std::string deviceId;
   std::string name;
+  // what a click opens: the sheet on this device (the event's Link,
+  // urnetwork://hotspot-proxy/devices?device_id=<id>)
+  std::string link;
+  // one per device, so its next join replaces it where a notification can be
+  // replaced (the event's NotificationTag); the tray's cannot
+  std::string tag;
 
   bool operator==(const JoinNotice&) const = default;
 };
 
-// The notice of an event: a join with the setting on, of a device with an id.
-// Event is urnet::HotspotProxyDeviceEvent, or a type with its fields.
+// The notice of an event: exactly a join whose Notify is true, which the sdk
+// sets from the setting at the join and leaves false for a rejoin (after a
+// proxy restart or new credentials). Never decided from Rejoin or the setting
+// here. Event is urnet::HotspotProxyDeviceEvent, or a type with its fields.
 template <typename Event>
 std::optional<JoinNotice> JoinNoticeFor(const Event& event) {
   if (event.event_type != kDeviceEventJoined || !event.notify || !event.device) {
@@ -487,7 +513,9 @@ std::optional<JoinNotice> JoinNoticeFor(const Event& event) {
   }
   if (event.device->device_id.empty()) return std::nullopt;
   return JoinNotice{.deviceId = event.device->device_id,
-                    .name = NameOf(event.device->display_name, event.device->address)};
+                    .name = NameOf(event.device->display_name, event.device->address),
+                    .link = event.link,
+                    .tag = event.notification_tag};
 }
 
 // The joins a session has posted, so each is posted once: a join told twice (a

@@ -5235,13 +5235,9 @@ cách đúng đắn</value>
     <value>Không có thiết bị nào được kết nối</value>
     <comment>Hotspot proxy screen: the empty state of the Connected devices list, while the proxy is on and no device uses it.</comment>
   </data>
-  <data name="hotspot_proxy_notification_settings" xml:space="preserve">
-    <value>Cài đặt thông báo</value>
-    <comment>Hotspot proxy screen: the button under the line that says notifications are off; it opens the system's notification settings for this app (Android's app notification settings, iOS Settings, macOS System Settings &gt; Notifications, Windows Settings &gt; Notifications, the desktop's notification settings on Linux).</comment>
-  </data>
   <data name="hotspot_proxy_notifications_blocked" xml:space="preserve">
-    <value>Thông báo của URnetwork đang tắt, nên bạn sẽ không thấy khi có thiết bị kết nối.</value>
-    <comment>Hotspot proxy screen: a muted line under the Notify when a device joins switch, shown while the switch is on and the system blocks this app's notifications, above a button that opens the system's notification settings. URnetwork is the app's name.</comment>
+    <value>Thông báo của URnetwork đang tắt. Hãy bật trong Cài đặt để biết khi có thiết bị kết nối.</value>
+    <comment>Hotspot proxy screen: a warning line under the Notify when a device joins switch, shown while the switch is on and the system blocks this app's notifications, over the Open Settings button. Settings is the system's settings, where the app's notifications are turned on (Android Settings, iOS Settings, macOS System Settings, Windows Settings, the Linux desktop's settings). URnetwork is the app's name.</comment>
   </data>
   <data name="hotspot_proxy_notify_on_join" xml:space="preserve">
     <value>Thông báo khi có thiết bị kết nối</value>
@@ -5250,6 +5246,10 @@ cách đúng đắn</value>
   <data name="hotspot_proxy_notify_on_join_help" xml:space="preserve">
     <value>Nhận thông báo khi có thiết bị bắt đầu dùng proxy của bạn.</value>
     <comment>Hotspot proxy screen: the help line under the Notify when a device joins switch.</comment>
+  </data>
+  <data name="hotspot_proxy_open_notification_settings" xml:space="preserve">
+    <value>Mở Cài đặt</value>
+    <comment>Hotspot proxy screen: the button under the line that says notifications are off; it opens the system's notification settings for this app (Android's app notification settings, iOS Settings, macOS System Settings &gt; Notifications, Windows Settings &gt; Notifications, the Linux desktop's notification settings).</comment>
   </data>
   <data name="hotspot_proxy_rename_device" xml:space="preserve">
     <value>Đổi tên</value>

@@ -5542,13 +5542,9 @@ right way</value>
     <value>No devices connected</value>
     <comment>Hotspot proxy screen: the empty state of the Connected devices list, while the proxy is on and no device uses it.</comment>
   </data>
-  <data name="hotspot_proxy_notification_settings" xml:space="preserve">
-    <value>Notification settings</value>
-    <comment>Hotspot proxy screen: the button under the line that says notifications are off; it opens the system's notification settings for this app (Android's app notification settings, iOS Settings, macOS System Settings &gt; Notifications, Windows Settings &gt; Notifications, the desktop's notification settings on Linux).</comment>
-  </data>
   <data name="hotspot_proxy_notifications_blocked" xml:space="preserve">
-    <value>Notifications are off for URnetwork, so you won't see when a device joins.</value>
-    <comment>Hotspot proxy screen: a muted line under the Notify when a device joins switch, shown while the switch is on and the system blocks this app's notifications, above a button that opens the system's notification settings. URnetwork is the app's name.</comment>
+    <value>Notifications are off for URnetwork. Turn them on in Settings to be told when a device joins.</value>
+    <comment>Hotspot proxy screen: a warning line under the Notify when a device joins switch, shown while the switch is on and the system blocks this app's notifications, over the Open Settings button. Settings is the system's settings, where the app's notifications are turned on (Android Settings, iOS Settings, macOS System Settings, Windows Settings, the Linux desktop's settings). URnetwork is the app's name.</comment>
   </data>
   <data name="hotspot_proxy_notify_on_join" xml:space="preserve">
     <value>Notify when a device joins</value>
@@ -5557,6 +5553,10 @@ right way</value>
   <data name="hotspot_proxy_notify_on_join_help" xml:space="preserve">
     <value>Get a notification when a device starts using your proxy.</value>
     <comment>Hotspot proxy screen: the help line under the Notify when a device joins switch.</comment>
+  </data>
+  <data name="hotspot_proxy_open_notification_settings" xml:space="preserve">
+    <value>Open Settings</value>
+    <comment>Hotspot proxy screen: the button under the line that says notifications are off; it opens the system's notification settings for this app (Android's app notification settings, iOS Settings, macOS System Settings &gt; Notifications, Windows Settings &gt; Notifications, the Linux desktop's notification settings).</comment>
   </data>
   <data name="hotspot_proxy_rename_device" xml:space="preserve">
     <value>Rename</value>

@@ -78,9 +78,10 @@ class HotspotProxySheet : public std::enable_shared_from_this<HotspotProxySheet>
   void WriteDeviceRow(std::size_t index);
   void RenderBlockedRows();
   void RenderPages();
-  // The blocked line and Notification settings, from Windows' answer read
-  // again now: the owner may have changed it in Settings meanwhile.
+  // The blocked line and Open Settings, from the controller's warning.
   void RenderNotificationsBlocked();
+  // A link's device has been drawn: the controller's focus is cleared.
+  void FocusSeen();
   // One address row, its label and its host:port with Copy.
   void AddAddressRow(winrt::hstring const& label, std::string const& address);
   void OnToggled();
@@ -92,8 +93,8 @@ class HotspotProxySheet : public std::enable_shared_from_this<HotspotProxySheet>
   void OnConfirmDisconnect();
   void OnBack();
   void OnAllow(std::string const& deviceId);
-  // Windows' notification settings (ms-settings:notifications), where the
-  // owner lets the app's notifications show again.
+  // Open Settings: Windows' notification settings (ms-settings:notifications),
+  // where the owner lets the app's notifications show again.
   void OnNotificationSettings();
   // Puts `text` on the clipboard, out of Clipboard History and off the cloud
   // clipboard, and says Copied for a moment. A refused copy says nothing.
@@ -106,6 +107,9 @@ class HotspotProxySheet : public std::enable_shared_from_this<HotspotProxySheet>
   hotspotproxy::View view_;
   hotspotproxy::Devices devices_;
   hotspotproxy::Flow flow_;
+  // the device a join notification's link opened the sheet on, kept first
+  // and marked while the sheet shows; "" for none
+  std::string focusDeviceId_;
   // set while Render writes a switch, whose Toggled it raises
   bool applying_ = false;
 
@@ -151,9 +155,10 @@ class HotspotProxySheet : public std::enable_shared_from_this<HotspotProxySheet>
   // under it while it is on and Windows blocks the app's notifications
   winrt::Microsoft::UI::Xaml::Controls::TextBlock notificationsBlockedText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button notificationSettingsButton_{nullptr};
-  // How long each device has been connected, and whether Windows blocks the
-  // app's notifications, read again while the sheet shows: a device that moves
-  // no data brings no snapshot, and Windows tells no change of its switches.
+  // How long each device has been connected, written again, and Windows'
+  // answer for the app's notifications, reported again, while the sheet shows:
+  // a device that moves no data brings no snapshot, and Windows tells no change
+  // of its switches.
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer durationTimer_{nullptr};
 
   // ---- a device's page and its confirmation (flow_) ----

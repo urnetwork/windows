@@ -114,6 +114,9 @@ struct DeviceEvent {
   std::string reason;
   std::optional<Device> device;
   bool notify = false;
+  bool rejoin = false;
+  std::string link;
+  std::string notification_tag;
   int64_t time = 0;
 };
 struct StatusEndpoint {
@@ -209,11 +212,20 @@ DeviceSet MakeDevices(std::vector<Device> connected, std::vector<BlockedDevice> 
   return devices;
 }
 
+// The sdk's link and tag for a device (HotspotProxyDeviceLink,
+// HotspotProxyDeviceNotificationTag), spelled out for the mirror.
+std::string LinkOf(std::string_view deviceId) {
+  return "urnetwork://hotspot-proxy/devices?device_id=" + std::string(deviceId);
+}
+std::string TagOf(std::string_view deviceId) { return "hotspot-proxy-device-" + std::string(deviceId); }
+
 DeviceEvent MakeEvent(std::string_view type, bool notify, const Device& device) {
   DeviceEvent event;
   event.event_type = std::string(type);
   event.notify = notify;
   event.device = device;
+  event.link = LinkOf(device.device_id);
+  event.notification_tag = TagOf(device.device_id);
   event.time = kNowMillis;
   return event;
 }
@@ -252,6 +264,13 @@ DeviceEvent MakeEvent(std::string_view type, bool notify, const Device& device) 
   writer.disconnectDevice(deviceId);
   writer.allowDevice(deviceId);
   writer.setDeviceLabel(deviceId, label);
+  // a join notification's link, the focus it sets and its clearing once seen,
+  // and Windows' answer for the app's toasts, with the warning it decides
+  const bool opened = writer.openLink(urnet::hotspotProxyDeviceLink(deviceId));
+  const std::string focus = controller->getFocusDeviceId();
+  writer.setFocusDeviceId("");
+  writer.setSystemNotificationsAllowed(opened && focus.empty());
+  (void)proxy::DevicesFor(status, devices, controller->getFocusDeviceId(), controller->getNotificationsBlocked());
   sub.reset();
   device.closeProxyViewController(*controller);
   proxy::JoinNotices joins;
@@ -259,6 +278,13 @@ DeviceEvent MakeEvent(std::string_view type, bool notify, const Device& device) 
       [&joins](std::optional<urnet::HotspotProxyDeviceEvent> event) {
         if (event) (void)joins.Take(*event);
       });
+}
+
+// AppController.cpp's route of a urnetwork:// link to the sheet: the sdk's
+// parser, compiled against the header and never run.
+[[maybe_unused]] bool AppControllerCalls(const std::string& url) {
+  const std::optional<urnet::HotspotProxyDevicesLinkTarget> target = urnet::parseHotspotProxyDevicesLink(url);
+  return target.has_value() && !target->device_id.empty();
 }
 #endif
 
@@ -543,6 +569,30 @@ int main() {
     }
   }
 
+  // ---- a join notification's link: its device first, and marked ----
+  {
+    const Device first = MakeDevice("192.0.2.20", "laptop", "192.0.2.20", 3 * kMinute);
+    const Device second = MakeDevice("192.0.2.21", "phone", "192.0.2.21", 2 * kMinute);
+    const Device third = MakeDevice("192.0.2.22", "tablet", "192.0.2.22", kMinute);
+    const DeviceSet three = MakeDevices({first, second, third}, {});
+    const proxy::Devices focused = proxy::DevicesFor(on, three, "192.0.2.22");
+    Check(focused.connected.size() == 3, "focus: every device still listed");
+    if (focused.connected.size() == 3) {
+      Check(focused.connected[0].deviceId == "192.0.2.22" && focused.connected[0].focused,
+            "focus: the link's device first, marked");
+      Check(focused.connected[1].deviceId == "192.0.2.20" && !focused.connected[1].focused &&
+                focused.connected[2].deviceId == "192.0.2.21" && !focused.connected[2].focused,
+            "focus: the others in the order they joined, unmarked");
+    }
+    Check(focused.count == proxy::Count{3, 64, false}, "focus: the count is unchanged");
+    const proxy::Devices plain = proxy::DevicesFor(on, three, "");
+    Check(plain.connected.size() == 3 && plain.connected[0].deviceId == "192.0.2.20" &&
+              !plain.connected[0].focused && !plain.connected[2].focused,
+          "focus: none, the order they joined and nothing marked");
+    const proxy::Devices gone = proxy::DevicesFor(on, three, "192.0.2.99");
+    Check(gone.connected == plain.connected, "focus: a device no longer connected changes nothing");
+  }
+
   // ---- full: N of 64 ----
   {
     std::vector<Device> many;
@@ -587,16 +637,16 @@ int main() {
     Check(held.shown && !held.notifyEnabled && !held.actionsEnabled,
           "on without a proxy: nothing can change it");
 
-    // the blocked line and Notification settings: the switch on, the
-    // notifications blocked, and nothing else
-    Check(proxy::NotificationsBlockedShown(view, false), "blocked: notify on and blocked, the line shows");
-    Check(!proxy::NotificationsBlockedShown(view, true), "blocked: notify on and permitted, no line");
-    const proxy::Devices quiet = proxy::DevicesFor(on, MakeDevices({}, {}));
-    Check(!proxy::NotificationsBlockedShown(quiet, false), "blocked: notify off, no line though blocked");
-    Check(!proxy::NotificationsBlockedShown(proxy::DevicesFor(MakeStatus(true, false, false, "", {}), notifying),
-                                            false),
+    // the blocked line and Open Settings: the controller's answer only, shown
+    // with the sections
+    Check(proxy::DevicesFor(on, notifying, "", true).notificationsBlockedShown,
+          "blocked: the controller warns, the line shows");
+    Check(!view.notificationsBlockedShown, "blocked: the controller does not warn, no line");
+    Check(proxy::DevicesFor(on, MakeDevices({}, {}), "", true).notificationsBlockedShown,
+          "blocked: the line is the controller's, not decided here from the switch");
+    Check(!proxy::DevicesFor(MakeStatus(true, false, false, "", {}), notifying, "", true).notificationsBlockedShown,
           "blocked: the proxy off, no sections and no line");
-    Check(!proxy::NotificationsBlockedShown(proxy::Devices{}, false), "blocked: no session, no line");
+    Check(!proxy::Devices{}.notificationsBlockedShown, "blocked: no session, no line");
 
     DeviceSet listless = MakeDevices({}, {});
     listless.connected.reset();
@@ -673,18 +723,29 @@ int main() {
   {
     const Device laptop = MakeDevice("192.0.2.20", "Work laptop", "192.0.2.20", 0);
     const std::optional<proxy::JoinNotice> notice = proxy::JoinNoticeFor(MakeEvent("joined", true, laptop));
-    Check(notice == proxy::JoinNotice{"192.0.2.20", "Work laptop"}, "notice: a join with the setting on");
+    Check(notice == proxy::JoinNotice{"192.0.2.20", "Work laptop", LinkOf("192.0.2.20"), TagOf("192.0.2.20")},
+          "notice: a join whose notify is true, with the event's link and tag");
     Check(!proxy::JoinNoticeFor(MakeEvent("joined", false, laptop)), "notice: none with the setting off");
     Check(!proxy::JoinNoticeFor(MakeEvent("left", true, laptop)), "notice: none for a leave");
+    // a rejoin after a restart or new credentials comes with notify false: the
+    // sdk's decision, and only notify is read
+    DeviceEvent rejoin = MakeEvent("joined", false, laptop);
+    rejoin.rejoin = true;
+    Check(!proxy::JoinNoticeFor(rejoin), "notice: a rejoin, notify false, posts nothing");
+    DeviceEvent told = MakeEvent("joined", true, laptop);
+    told.rejoin = true;
+    Check(proxy::JoinNoticeFor(told).has_value(), "notice: never decided from rejoin, only from notify");
     DeviceEvent bare = MakeEvent("joined", true, laptop);
     bare.device.reset();
     Check(!proxy::JoinNoticeFor(bare), "notice: none without a device");
     const Device nameless = MakeDevice("192.0.2.21", "", "192.0.2.21", 0);
-    Check(proxy::JoinNoticeFor(MakeEvent("joined", true, nameless)) == proxy::JoinNotice{"192.0.2.21", "192.0.2.21"},
+    Check(proxy::JoinNoticeFor(MakeEvent("joined", true, nameless)) ==
+              proxy::JoinNotice{"192.0.2.21", "192.0.2.21", LinkOf("192.0.2.21"), TagOf("192.0.2.21")},
           "notice: a device without a display name is named by its address");
 
     proxy::JoinNotices joins;
     Check(joins.Take(MakeEvent("joined", true, laptop)) == notice, "once: the join is posted");
+    Check(!joins.Take(rejoin), "once: the sdk's rejoin is not posted");
     Check(!joins.Take(MakeEvent("joined", true, laptop)), "once: the same join told again is not");
     Check(!joins.Take(MakeEvent("left", true, laptop)), "once: its leave posts nothing");
     Device again = laptop;
@@ -856,9 +917,20 @@ int main() {
         "connection_count": 1
       },
       "notify": true,
+      "rejoin": false,
+      "link": "urnetwork://hotspot-proxy/devices?device_id=192.0.2.20",
+      "notification_tag": "hotspot-proxy-device-192.0.2.20",
       "time": 1000000000000
     })").get<urnet::HotspotProxyDeviceEvent>();
-    Check(proxy::JoinNoticeFor(joined) == proxy::JoinNotice{"192.0.2.20", "Work laptop"}, "sdk: a join's notice");
+    Check(proxy::JoinNoticeFor(joined) ==
+              proxy::JoinNotice{"192.0.2.20", "Work laptop", "urnetwork://hotspot-proxy/devices?device_id=192.0.2.20",
+                                "hotspot-proxy-device-192.0.2.20"},
+          "sdk: a join's notice, with its link and tag");
+    CheckText("urnetwork://hotspot-proxy/devices", urnet::HotspotProxyDevicesLink, "sdk: the screen's link");
+    urnet::HotspotProxyDeviceEvent rejoined = joined;
+    rejoined.notify = false;
+    rejoined.rejoin = true;
+    Check(!proxy::JoinNoticeFor(rejoined), "sdk: a rejoin posts nothing");
     proxy::JoinNotices joins;
     Check(joins.Take(joined).has_value() && !joins.Take(joined).has_value(), "sdk: once per join");
   }

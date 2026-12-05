@@ -5235,13 +5235,9 @@
     <value>연결된 기기 없음</value>
     <comment>Hotspot proxy screen: the empty state of the Connected devices list, while the proxy is on and no device uses it.</comment>
   </data>
-  <data name="hotspot_proxy_notification_settings" xml:space="preserve">
-    <value>알림 설정</value>
-    <comment>Hotspot proxy screen: the button under the line that says notifications are off; it opens the system's notification settings for this app (Android's app notification settings, iOS Settings, macOS System Settings &gt; Notifications, Windows Settings &gt; Notifications, the desktop's notification settings on Linux).</comment>
-  </data>
   <data name="hotspot_proxy_notifications_blocked" xml:space="preserve">
-    <value>URnetwork 알림이 꺼져 있어 기기가 연결되어도 알 수 없습니다.</value>
-    <comment>Hotspot proxy screen: a muted line under the Notify when a device joins switch, shown while the switch is on and the system blocks this app's notifications, above a button that opens the system's notification settings. URnetwork is the app's name.</comment>
+    <value>URnetwork 알림이 꺼져 있습니다. 기기가 연결될 때 알림을 받으려면 설정에서 알림을 켜세요.</value>
+    <comment>Hotspot proxy screen: a warning line under the Notify when a device joins switch, shown while the switch is on and the system blocks this app's notifications, over the Open Settings button. Settings is the system's settings, where the app's notifications are turned on (Android Settings, iOS Settings, macOS System Settings, Windows Settings, the Linux desktop's settings). URnetwork is the app's name.</comment>
   </data>
   <data name="hotspot_proxy_notify_on_join" xml:space="preserve">
     <value>기기 연결 시 알림</value>
@@ -5250,6 +5246,10 @@
   <data name="hotspot_proxy_notify_on_join_help" xml:space="preserve">
     <value>기기가 프록시를 사용하기 시작하면 알림을 받습니다.</value>
     <comment>Hotspot proxy screen: the help line under the Notify when a device joins switch.</comment>
+  </data>
+  <data name="hotspot_proxy_open_notification_settings" xml:space="preserve">
+    <value>설정 열기</value>
+    <comment>Hotspot proxy screen: the button under the line that says notifications are off; it opens the system's notification settings for this app (Android's app notification settings, iOS Settings, macOS System Settings &gt; Notifications, Windows Settings &gt; Notifications, the Linux desktop's notification settings).</comment>
   </data>
   <data name="hotspot_proxy_rename_device" xml:space="preserve">
     <value>이름 변경</value>

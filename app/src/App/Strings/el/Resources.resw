@@ -5275,13 +5275,9 @@
     <value>Δεν υπάρχουν συνδεδεμένες συσκευές</value>
     <comment>Hotspot proxy screen: the empty state of the Connected devices list, while the proxy is on and no device uses it.</comment>
   </data>
-  <data name="hotspot_proxy_notification_settings" xml:space="preserve">
-    <value>Ρυθμίσεις ειδοποιήσεων</value>
-    <comment>Hotspot proxy screen: the button under the line that says notifications are off; it opens the system's notification settings for this app (Android's app notification settings, iOS Settings, macOS System Settings &gt; Notifications, Windows Settings &gt; Notifications, the desktop's notification settings on Linux).</comment>
-  </data>
   <data name="hotspot_proxy_notifications_blocked" xml:space="preserve">
-    <value>Οι ειδοποιήσεις για το URnetwork είναι απενεργοποιημένες, οπότε δεν θα βλέπετε πότε συνδέεται μια συσκευή.</value>
-    <comment>Hotspot proxy screen: a muted line under the Notify when a device joins switch, shown while the switch is on and the system blocks this app's notifications, above a button that opens the system's notification settings. URnetwork is the app's name.</comment>
+    <value>Οι ειδοποιήσεις για το URnetwork είναι απενεργοποιημένες. Ενεργοποιήστε τες στις Ρυθμίσεις για να ειδοποιείστε όταν συνδέεται μια συσκευή.</value>
+    <comment>Hotspot proxy screen: a warning line under the Notify when a device joins switch, shown while the switch is on and the system blocks this app's notifications, over the Open Settings button. Settings is the system's settings, where the app's notifications are turned on (Android Settings, iOS Settings, macOS System Settings, Windows Settings, the Linux desktop's settings). URnetwork is the app's name.</comment>
   </data>
   <data name="hotspot_proxy_notify_on_join" xml:space="preserve">
     <value>Ειδοποίηση όταν συνδέεται συσκευή</value>
@@ -5290,6 +5286,10 @@
   <data name="hotspot_proxy_notify_on_join_help" xml:space="preserve">
     <value>Λάβετε ειδοποίηση όταν μια συσκευή αρχίζει να χρησιμοποιεί τον διακομιστή μεσολάβησής σας.</value>
     <comment>Hotspot proxy screen: the help line under the Notify when a device joins switch.</comment>
+  </data>
+  <data name="hotspot_proxy_open_notification_settings" xml:space="preserve">
+    <value>Άνοιγμα Ρυθμίσεων</value>
+    <comment>Hotspot proxy screen: the button under the line that says notifications are off; it opens the system's notification settings for this app (Android's app notification settings, iOS Settings, macOS System Settings &gt; Notifications, Windows Settings &gt; Notifications, the Linux desktop's notification settings).</comment>
   </data>
   <data name="hotspot_proxy_rename_device" xml:space="preserve">
     <value>Μετονομασία</value>

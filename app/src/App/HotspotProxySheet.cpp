@@ -17,7 +17,6 @@
 
 #include "Localization.h"
 #include "Log.h"
-#include "ReengageInApp.h"  // ReengageNotificationsPermitted: Windows' switches for the app's toasts
 #include "SettingsSheets.h"  // the row kit: MakeSheet / Row / ValueActionRow / ValueRow / Supporting / Lookup
 #include "SheetFit.h"
 #include "StatsFormat.h"  // FormatByteCountCompact, FormatByteRate, FormatLocalCount
@@ -233,7 +232,9 @@ void HotspotProxySheet::Build(XamlRoot const& root) {
   durationTimer_.Tick([weak = weak_from_this()](auto const&, auto const&) {
     if (auto self = weak.lock(); self && self->devices_.shown) {
       self->RenderDeviceRows();
-      self->RenderNotificationsBlocked();
+      // Windows' answer again: the controller decides the warning, and its
+      // change comes back as the next snapshot
+      self->sdk_.ReportHotspotProxyNotificationsAllowed();
     }
   });
   durationTimer_.Start();
@@ -293,7 +294,7 @@ void HotspotProxySheet::BuildDevices(StackPanel const& form) {
                                                    peers::AutomationLiveSetting::Polite);
   devicesPanel_.Children().Append(notificationsBlockedText_);
   notificationSettingsButton_ = Button();
-  notificationSettingsButton_.Content(winrt::box_value(Loc("hotspot_proxy_notification_settings")));
+  notificationSettingsButton_.Content(winrt::box_value(Loc("hotspot_proxy_open_notification_settings")));
   notificationSettingsButton_.Visibility(Visibility::Collapsed);
   notificationSettingsButton_.Click([weak = weak_from_this()](auto const&, auto const&) {
     if (auto self = weak.lock()) self->OnNotificationSettings();
@@ -385,9 +386,17 @@ void HotspotProxySheet::BuildConfirmPage(StackPanel const& content) {
 
 void HotspotProxySheet::Apply(std::optional<SdkHost::ProxyDevicesSnapshot> const& snapshot) {
   const hotspotproxy::Line previousLine = view_.line;
+  // A join notification's link opened the sheet on a device: the list, with
+  // that device first and marked for as long as the sheet shows.
+  const bool focusTold = snapshot && !snapshot->focusDeviceId.empty();
+  if (focusTold) {
+    focusDeviceId_ = snapshot->focusDeviceId;
+    flow_ = hotspotproxy::Flow{};
+  }
   if (snapshot) {
     view_ = hotspotproxy::ViewFor(std::optional<urnet::HotspotProxyStatus>(snapshot->status));
-    devices_ = hotspotproxy::DevicesFor(snapshot->status, snapshot->devices);
+    devices_ = hotspotproxy::DevicesFor(snapshot->status, snapshot->devices, focusDeviceId_,
+                                        snapshot->notificationsBlocked);
   } else {
     view_ = hotspotproxy::ViewFor<urnet::HotspotProxyStatus>(std::nullopt);
     devices_ = hotspotproxy::Devices{};
@@ -396,6 +405,12 @@ void HotspotProxySheet::Apply(std::optional<SdkHost::ProxyDevicesSnapshot> const
   flow_ = hotspotproxy::Follow(flow_, devices_);
   Render();
   if (view_.line != previousLine && !hotspotproxy::LineKey(view_.line).empty()) Announce(lineText_);
+  if (focusTold) FocusSeen();
+}
+
+void HotspotProxySheet::FocusSeen() {
+  // drawn: the controller's focus is cleared, and the sheet keeps its own
+  sdk_.SetHotspotProxyFocusDeviceId("");
 }
 
 void HotspotProxySheet::Render() {
@@ -456,10 +471,9 @@ void HotspotProxySheet::RenderDevices() {
 }
 
 void HotspotProxySheet::RenderNotificationsBlocked() {
-  // Windows' two switches for the app's toasts, which the tray's notification
-  // is: two registry reads, so cheap enough for the UI thread at each tick
-  const bool shown =
-      hotspotproxy::NotificationsBlockedShown(devices_, ReengageNotificationsPermitted());
+  // the controller's warning (GetNotificationsBlocked), from Windows' answer
+  // SdkHost reports to it
+  const bool shown = devices_.notificationsBlockedShown;
   const Visibility visibility = Shown(shown);
   if (notificationsBlockedText_.Visibility() == visibility) return;
   notificationsBlockedText_.Visibility(visibility);
@@ -527,6 +541,15 @@ void HotspotProxySheet::WriteDeviceRow(std::size_t index) {
   drawn.rate.Visibility(Shown(row.rateShown));
   // the page opens only while the proxy can act on it
   drawn.button.IsEnabled(devices_.actionsEnabled);
+  // the device a join notification's link opened the sheet on: marked with
+  // the accent border; the others keep the button's own
+  if (row.focused) {
+    drawn.button.BorderBrush(colors::AccentBrush());
+    drawn.button.BorderThickness(ThicknessHelper::FromUniformLength(2));
+  } else {
+    drawn.button.ClearValue(Control::BorderBrushProperty());
+    drawn.button.ClearValue(Control::BorderThicknessProperty());
+  }
   // Named by what does not move: a usage push once a second would have a
   // screen reader read a focused row again each time. The usage is the row's
   // own text, read inside it.
