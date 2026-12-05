@@ -738,9 +738,10 @@ class SdkHost {
   // The providers with a verified e2e session (the provider-locations badge).
   using ProviderIdentitiesHandler = std::function<void(std::vector<ProviderIdentityRow>)>;
   // The globe's selection changed. SIGNAL ONLY, like the locations feed: the
-  // SDK fires it on the calling thread (a Set/Step call re-enters here), so the
-  // handler must marshal onto the UI thread and re-read
-  // SelectedProviderClientId() there rather than read it under our lock.
+  // SDK fires it on the thread that moved the selection (a Set/Step call on the
+  // UI thread re-enters here, a removal on the write worker, a window change on
+  // the sdk's), so the handler must marshal onto the UI thread and re-read
+  // SelectedProviderClientId() there rather than read it in the callback.
   using ProviderSelectionHandler = std::function<void()>;
 
   SdkHost() = default;
@@ -1686,7 +1687,10 @@ class SdkHost {
   // Same signal-only-listener + value-compare discipline as the locations feed.
   std::vector<ProviderIdentityRow> CurrentProviderIdentities();
   // Drop a provider by its EGRESS client id and stop it being re-discovered for
-  // the rest of this connection.
+  // the rest of this connection. Returns at once, as the drawer mutations do:
+  // the removal is an rpc to the service, so it runs on the write worker
+  // (OrderedWorker.h), after every write made before it. A removed selection
+  // moves there, and comes back through SetProviderSelectionHandler.
   void RemoveConnectedProvider(const std::string& clientId);
 
   // ---- the globe's selection and scroll wheel ------------------------------
@@ -1697,6 +1701,11 @@ class SdkHost {
   // sticks there instead of cycling round the globe. Removing the selected
   // provider hands the selection to the NEAREST one left. Changes arrive
   // through SetProviderSelectionHandler; "" means nothing is selected.
+  //
+  // Safe on the UI thread: they reach the view controller through
+  // ProviderLocationsController(), never under mutex_, which a session pass
+  // holds through a whole bring-up, and the selection is the controller's own
+  // state, so they make no rpc.
   std::string SelectedProviderClientId();
   void SetSelectedProviderClientId(const std::string& clientId);
   void StepProviderSelection(int steps);
@@ -2983,8 +2992,18 @@ class SdkHost {
   std::optional<urnet::BlockActionViewController> blockVc_;  // block actions + stats
   std::optional<urnet::LocationsViewController> locationsVc_;  // provider chooser feed
   std::optional<urnet::PeerViewController> peerVc_;  // connected provide-enabled peers
-  // the provider globe's selection + scroll wheel, shared across every app
-  std::optional<urnet::ProviderLocationsViewController> providerLocationsVc_;
+  // the provider globe's selection + scroll wheel, shared across every app.
+  // shared_ptr under drawerMutex_, as extenderVc_ is: the provider-locations
+  // sheet calls it on the UI thread, which must not wait on mutex_, the sdk's
+  // thread reads its window (PublishProviderLocations), and the write worker
+  // removes through it. Set and reset with mutex_ held too, so the session code
+  // reads it under mutex_ alone; everyone else takes a reference through
+  // ProviderLocationsController(), which keeps the C handle registered for the
+  // call while a teardown drops the host's.
+  std::shared_ptr<urnet::ProviderLocationsViewController> providerLocationsVc_;
+  // A reference to providerLocationsVc_, null with no presented session; holds
+  // drawerMutex_ only for the copy.
+  std::shared_ptr<urnet::ProviderLocationsViewController> ProviderLocationsController();
   // network-name availability at sign-up; api-scoped, so it survives logout
   std::optional<urnet::NetworkNameValidationViewController> networkNameVc_;
   std::vector<urnet::Sub> subs_;

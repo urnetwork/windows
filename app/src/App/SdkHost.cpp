@@ -5015,10 +5015,21 @@ void SdkHost::SubscribeDrawer() {
   // is opened, callbacks fire in subscription order, and PublishProviderLocations
   // reads the controller's ordered window. Registering first would read a window
   // one notify behind.
-  providerLocationsVc_ = device_->openProviderLocationsViewController();
-  // signal only: this fires from inside SetSelectedProviderClientId /
-  // StepProviderSelection, on the thread that is already holding mutex_, so it
-  // must not read the selection back here -- the handler marshals first
+  //
+  // Published under drawerMutex_ (ProviderLocationsController) before its
+  // selection listener is added, so a selection the listener tells is read back
+  // from this controller.
+  {
+    auto providerLocations = std::make_shared<urnet::ProviderLocationsViewController>(
+        device_->openProviderLocationsViewController());
+    std::scoped_lock drawerLock(drawerMutex_);
+    providerLocationsVc_ = std::move(providerLocations);
+  }
+  // signal only: this fires on the thread that moved the selection -- the UI
+  // thread's tap or wheel step (SetSelectedProviderClientId,
+  // StepProviderSelection), the write worker's removal, the sdk's own as the
+  // window drops the selected provider -- so it reads nothing here: the handler
+  // marshals first and reads the selection back on the UI thread
   presentationSubs_.push_back(providerLocationsVc_->addSelectedProviderLocationChangeListener(
       [this] {
         if (onProviderSelection_) onProviderSelection_();
@@ -5889,13 +5900,16 @@ void SdkHost::PublishSplitRules() {
 }
 
 void SdkHost::PublishProviderLocations() {
-  if (!providerLocationsVc_) return;
+  // on the sdk's thread, which holds no mutex_: through a reference, so a
+  // teardown that drops the host's cannot release the handle under the read
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return;
   std::vector<ProviderLocationRow> rows;
   try {
     // the view controller's window, not the device's: same providers, in the
     // shared display order, and read from the controller so the rows and the
     // selection always come from one snapshot
-    if (auto locations = providerLocationsVc_->getProviderLocations()) {
+    if (auto locations = providerLocations->getProviderLocations()) {
       rows.reserve(locations->size());
       for (const auto& location : *locations) {
         ProviderLocationRow row;
@@ -5970,29 +5984,50 @@ std::vector<ProviderIdentityRow> SdkHost::CurrentProviderIdentities() {
   return lastProviderIdentities_;
 }
 
+std::shared_ptr<urnet::ProviderLocationsViewController> SdkHost::ProviderLocationsController() {
+  std::scoped_lock lock(drawerMutex_);
+  return providerLocationsVc_;
+}
+
 void SdkHost::RemoveConnectedProvider(const std::string& clientId) {
-  std::scoped_lock lock(mutex_);
-  if (!device_ || clientId.empty()) return;
-  try {
-    if (providerLocationsVc_) {
-      // through the view controller: it hands the selection to the next older
-      // provider when the removed one is selected, the same as every other app
-      providerLocationsVc_->removeProvider(clientId);
-    } else {
-      device_->removeConnectedProvider(clientId);
+  if (clientId.empty()) return;
+  // The removal is an rpc to the service (DeviceRemote.RemoveConnectedProvider
+  // answers once the service does) and its fallback takes mutex_, so it runs on
+  // the write worker, after the writes made before it, never on the UI thread
+  // that taps the row.
+  PostWrite("remove connected provider", [this, clientId] {
+    if (const auto providerLocations = ProviderLocationsController()) {
+      try {
+        // through the view controller: it hands the selection to the nearest
+        // other provider when the removed one is selected, the same as every
+        // other app, and its selection listener tells the sheet
+        providerLocations->removeProvider(clientId);
+      } catch (const std::exception& e) {
+        LogWarn("sdkhost: remove connected provider failed: {}", e.what());
+      }
+      return;
     }
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: remove connected provider failed: {}", e.what());
-  }
+    std::scoped_lock lock(mutex_);
+    if (!device_) return;
+    try {
+      device_->removeConnectedProvider(clientId);
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: remove connected provider failed: {}", e.what());
+    }
+  });
   // the window takes a moment to drop the client; the monitor's change event
   // publishes the trimmed list when it does
 }
 
+// The selection calls below are the provider-locations sheet's, on the UI
+// thread: through ProviderLocationsController, never under mutex_, which a
+// session pass holds through a whole bring-up. The selection is the view
+// controller's own state, so they make no rpc.
 std::string SdkHost::SelectedProviderClientId() {
-  std::scoped_lock lock(mutex_);
-  if (!providerLocationsVc_) return std::string();
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return std::string();
   try {
-    return providerLocationsVc_->getSelectedClientId();
+    return providerLocations->getSelectedClientId();
   } catch (const std::exception& e) {
     LogWarn("sdkhost: read selected provider failed: {}", e.what());
     return std::string();
@@ -6000,20 +6035,21 @@ std::string SdkHost::SelectedProviderClientId() {
 }
 
 void SdkHost::SetSelectedProviderClientId(const std::string& clientId) {
-  std::scoped_lock lock(mutex_);
-  if (!providerLocationsVc_) return;
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return;
   try {
-    providerLocationsVc_->setSelectedClientId(clientId);
+    providerLocations->setSelectedClientId(clientId);
   } catch (const std::exception& e) {
     LogWarn("sdkhost: select provider failed: {}", e.what());
   }
 }
 
 void SdkHost::StepProviderSelection(int steps) {
-  std::scoped_lock lock(mutex_);
-  if (!providerLocationsVc_ || steps == 0) return;
+  if (steps == 0) return;
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return;
   try {
-    providerLocationsVc_->stepSelection(steps);
+    providerLocations->stepSelection(steps);
   } catch (const std::exception& e) {
     LogWarn("sdkhost: step provider selection failed: {}", e.what());
   }
@@ -9586,9 +9622,9 @@ void SdkHost::ClosePresentationLocked(bool sessionEnding) {
     blockVc_.reset();
     locationsVc_.reset();
     peerVc_.reset();
-    providerLocationsVc_.reset();
     {
       std::scoped_lock drawerLock(drawerMutex_);
+      providerLocationsVc_.reset();
       extenderVc_.reset();
     }
     return;
@@ -9630,8 +9666,13 @@ void SdkHost::ClosePresentationLocked(bool sessionEnding) {
   }
   // ...but the handles drop UNCONDITIONALLY, whether or not the courtesy was
   // paid. That asymmetry is the D4 contract, and the provider controller joins
-  // it rather than being reset early inside the branch.
-  providerLocationsVc_.reset();
+  // it rather than being reset early inside the branch. A UI-thread call or the
+  // write worker's removal that still holds a reference keeps its handle until
+  // it returns (ProviderLocationsController).
+  {
+    std::scoped_lock drawerLock(drawerMutex_);
+    providerLocationsVc_.reset();
+  }
   peerVc_.reset();
   locationsVc_.reset();
   contractDetailsVc_.reset();

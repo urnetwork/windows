@@ -605,11 +605,12 @@ void ProviderLocationsSheet::Remove(const std::string& clientId) {
   // trim locally first so the row does not linger through the SDK round trip;
   // the SDK reports the window change a moment later and confirms it
   removing_.insert(clientId);
-  // the view controller moves the selection to the next older provider when
-  // the removed one is selected, so this reads the result back rather than
-  // clearing it
+  // returns at once: the removal is an rpc to the service, made on SdkHost's
+  // write worker. The view controller moves the selection to the nearest other
+  // provider there when the removed one is selected, and its selection handler
+  // lands that in RefreshSelection, as a wheel step's does, so this neither
+  // clears the selection nor reads it back
   sdk_.RemoveConnectedProvider(clientId);
-  selectedClientId_ = sdk_.SelectedProviderClientId();
   Render();
 }
 
