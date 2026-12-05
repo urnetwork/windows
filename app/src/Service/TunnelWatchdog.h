@@ -20,7 +20,7 @@
 //     index, so `changed` was false and the one handler that existed never ran.
 //   * The SDK was never told the network moved, so its transports died on
 //     timeouts against an epoch nothing rebased.
-//   * The 31 capture routes stayed installed and the WFP policy stayed in its
+//   * The capture routes stayed installed and the WFP policy stayed in its
 //     Connected state — which blocks every non-tun path — over a tunnel whose
 //     transports were dead.
 //
@@ -40,13 +40,13 @@
 // WHY THE DECISION IS A PURE FUNCTION IN A HEADER
 //
 // The I/O cannot be tested on this box: it needs an elevated service, a wintun
-// adapter, 31 routes, 47 filters and a network you can physically unplug. The
-// DECISION can be, and it is the part that must never be wrong — a false
-// positive tears down a working VPN, a false negative leaves the owner with no
-// internet. So Evaluate() reads a struct and a clock and returns a verdict,
-// exactly as ConnectionHealth::Tracker, DecideConsoleStop and the NetPolicy
-// table already do. It lives in DeadTunnelVerdict.h, with no Windows or SDK
-// header, so tools/dead-tunnel-verdict-tests.cpp runs it on any host, and
+// adapter, its capture routes, 47 filters and a network you can physically
+// unplug. The DECISION can be, and it is the part that must never be wrong — a
+// false positive tears down a working VPN, a false negative leaves the owner
+// with no internet. So Evaluate() reads a struct and a clock and returns a
+// verdict, exactly as ConnectionHealth::Tracker, DecideConsoleStop and the
+// NetPolicy table already do. It lives in DeadTunnelVerdict.h, with no Windows
+// or SDK header, so tools/dead-tunnel-verdict-tests.cpp runs it on any host, and
 // `urnetworkd selftest` pins the whole table on this one.
 //
 // ---------------------------------------------------------------------------

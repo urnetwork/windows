@@ -184,12 +184,12 @@ class EgressMonitor {
   // notifications answer the same question and both must feed Refresh.
   //
   // FILTERED, and the filter is load-bearing rather than an optimisation: the
-  // tun carries 31 capture routes (NetPolicy.h) that are installed and reverted
-  // in a burst at every bring-up and teardown, and an unfiltered subscription
-  // would turn each of those bursts into 31 notifications and 31 SDK
-  // network-change kicks — during the exact sequences that must not be
-  // perturbed. Only prefix-length-0 routes on interfaces other than our tun get
-  // through.
+  // tun carries dozens of capture routes (NetPolicy.h kTunCaptureV4) that are
+  // installed and reverted in a burst at every bring-up and teardown, and an
+  // unfiltered subscription would turn each of those bursts into one
+  // notification and one SDK network-change kick per route — during the exact
+  // sequences that must not be perturbed. Only prefix-length-0 routes on
+  // interfaces other than our tun get through.
   static void __stdcall OnRouteChange(void* context, MIB_IPFORWARD_ROW2* row,
                                       MIB_NOTIFICATION_TYPE type);
   // The ADDRESS half. A lease that hands the same adapter another address, and

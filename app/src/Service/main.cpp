@@ -1214,7 +1214,7 @@ int UninstallService() {
 // It REFUSES while a urnetworkd is running, and that refusal is the whole
 // safety of the command. SweepOrphanedTunnel resolves the pinned GUID against
 // the LIVE interface table, so a healthy tunnel matches it exactly as an
-// orphan does: running this against a live tunnel deletes all 31 routes and
+// orphan does: running this against a live tunnel deletes all its routes and
 // clears the tun DNS underneath it, and nothing notices. The controller still
 // reports Up, the pump keeps pumping, the tray still says Connected — and every
 // packet leaves in the clear. A command the owner reaches for while confused

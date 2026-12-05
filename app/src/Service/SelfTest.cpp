@@ -59,20 +59,29 @@ void Check(bool ok, const std::string& what, const std::string& detail = {}) {
 
 void Section(const char* name) { std::printf("\n== %s ==\n", name); }
 
-// The route set exactly as it was written by hand before NetPolicy.h derived
-// it. Kept ONLY as a test fixture: it is the arithmetically-validated datapath
-// the P7 gates were written against, so if the derivation ever stops producing
-// it, that is a change to the machine's routing table and it must be a
-// deliberate one.
-constexpr net::V4Prefix kHistoricalCaptureSet[] = {
+// The capture set the sdk pins for every platform (sdk
+// tunnel_local_routes_test.go): the complement of the local destinations
+// (owner decision, 2026-12-05). Kept only as a test fixture, so if the
+// derivation ever stops producing it, that is a change to the machine's routing
+// table and it must be a deliberate one.
+constexpr net::V4Prefix kValidatedCaptureSet[] = {
     {0x00000000u, 5},  {0x08000000u, 7},  {0x0B000000u, 8},  {0x0C000000u, 6},
     {0x10000000u, 4},  {0x20000000u, 3},  {0x40000000u, 2},  {0x80000000u, 3},
-    {0xA0000000u, 5},  {0xA8000000u, 6},  {0xAC000000u, 12}, {0xAC200000u, 11},
-    {0xAC400000u, 10}, {0xAC800000u, 9},  {0xAD000000u, 8},  {0xAE000000u, 7},
-    {0xB0000000u, 4},  {0xC0000000u, 9},  {0xC0800000u, 11}, {0xC0A00000u, 13},
-    {0xC0A90000u, 16}, {0xC0AA0000u, 15}, {0xC0AC0000u, 14}, {0xC0B00000u, 12},
-    {0xC0C00000u, 10}, {0xC1000000u, 8},  {0xC2000000u, 7},  {0xC4000000u, 6},
-    {0xC8000000u, 5},  {0xD0000000u, 4},  {0xE0000000u, 3},
+    {0xA0000000u, 5},  {0xA8000000u, 8},  {0xA9000000u, 9},  {0xA9800000u, 10},
+    {0xA9C00000u, 11}, {0xA9E00000u, 12}, {0xA9F00000u, 13}, {0xA9F80000u, 14},
+    {0xA9FC0000u, 15}, {0xA9FF0000u, 16}, {0xAA000000u, 7},  {0xAC000000u, 12},
+    {0xAC200000u, 11}, {0xAC400000u, 10}, {0xAC800000u, 9},  {0xAD000000u, 8},
+    {0xAE000000u, 7},  {0xB0000000u, 4},  {0xC0000000u, 9},  {0xC0800000u, 11},
+    {0xC0A00000u, 13}, {0xC0A90000u, 16}, {0xC0AA0000u, 15}, {0xC0AC0000u, 14},
+    {0xC0B00000u, 12}, {0xC0C00000u, 10}, {0xC1000000u, 8},  {0xC2000000u, 7},
+    {0xC4000000u, 6},  {0xC8000000u, 5},  {0xD0000000u, 4},  {0xF0000000u, 5},
+    {0xF8000000u, 6},  {0xFC000000u, 7},  {0xFE000000u, 8},  {0xFF000000u, 9},
+    {0xFF800000u, 10}, {0xFFC00000u, 11}, {0xFFE00000u, 12}, {0xFFF00000u, 13},
+    {0xFFF80000u, 14}, {0xFFFC0000u, 15}, {0xFFFE0000u, 16}, {0xFFFF0000u, 17},
+    {0xFFFF8000u, 18}, {0xFFFFC000u, 19}, {0xFFFFE000u, 20}, {0xFFFFF000u, 21},
+    {0xFFFFF800u, 22}, {0xFFFFFC00u, 23}, {0xFFFFFE00u, 24}, {0xFFFFFF00u, 25},
+    {0xFFFFFF80u, 26}, {0xFFFFFFC0u, 27}, {0xFFFFFFE0u, 28}, {0xFFFFFFF0u, 29},
+    {0xFFFFFFF8u, 30}, {0xFFFFFFFCu, 31}, {0xFFFFFFFEu, 32},
 };
 
 std::string PrefixText(const net::V4Prefix& p) {
@@ -86,19 +95,19 @@ std::string PrefixText(const net::V4Prefix& p) {
 void TestNetPolicyTable() {
   Section("NetPolicy — one table for the route set and the firewall's LAN permit");
 
-  Check(net::kTunCaptureV4Count == 31,
-        "the derived capture set has 31 prefixes",
+  Check(net::kTunCaptureV4Count == 67,
+        "the derived capture set has 67 prefixes",
         std::format("got {}", net::kTunCaptureV4Count));
 
-  bool same = net::kTunCaptureV4Count == std::size(kHistoricalCaptureSet);
+  bool same = net::kTunCaptureV4Count == std::size(kValidatedCaptureSet);
   std::string firstDiff;
   if (same) {
     for (size_t i = 0; i < net::kTunCaptureV4Count; ++i) {
-      if (!(net::kTunCaptureV4[i] == kHistoricalCaptureSet[i])) {
+      if (!(net::kTunCaptureV4[i] == kValidatedCaptureSet[i])) {
         same = false;
         firstDiff = std::format("index {}: derived {} vs validated {}", i,
                                 PrefixText(net::kTunCaptureV4[i]),
-                                PrefixText(kHistoricalCaptureSet[i]));
+                                PrefixText(kValidatedCaptureSet[i]));
         break;
       }
     }
@@ -158,8 +167,18 @@ void TestNetPolicyTable() {
       {0xAC0FFFFFu, false, "172.15.255.255 (just below 172.16/12)"},
       {0xAC200000u, false, "172.32.0.0 (just above 172.16/12)"},
       {0x08080808u, false, "8.8.8.8"},
-      {0xA9FE0201u, false, "169.254.2.1 (our own tun address — CAPTURED)"},
-      {0xE00000FBu, false, "224.0.0.251 (mDNS — CAPTURED, see NetPolicy.h)"},
+      {0xA9FE0201u, true,
+       "169.254.2.1 (our own fallback tun address — bypassed; its on-link /24 "
+       "wins)"},
+      {0xA9FEA9FEu, true, "169.254.169.254 (link-local)"},
+      {0xE00000FBu, true,
+       "224.0.0.251 (mDNS — multicast bypasses; the DNS sublayer still blocks "
+       "the port)"},
+      {0xEFFFFFFAu, true, "239.255.255.250 (SSDP)"},
+      {0xFFFFFFFFu, true, "255.255.255.255 (limited broadcast)"},
+      {0xFFFFFFFEu, false, "255.255.255.254 (reserved, just below broadcast)"},
+      {0x64400001u, false, "100.64.0.1 (shared address space)"},
+      {0x41314641u, false, "65.49.70.65 (the SDK's tunnel DNS stand-in)"},
   };
   bool probesOk = true;
   std::string probeDetail;
@@ -169,12 +188,12 @@ void TestNetPolicyTable() {
       probeDetail = p.label;
     }
   }
-  Check(probesOk, "IsLocalBypassV4 agrees with the table on 8 probe addresses",
+  Check(probesOk, "IsLocalBypassV4 agrees with the table on 14 probe addresses",
         probeDetail);
 }
 
 // The v6 capture set as validated by hand (connect/IPV6.md C2), the same
-// fixture role kHistoricalCaptureSet plays for v4.
+// fixture role kValidatedCaptureSet plays for v4.
 constexpr net::V6Prefix kHistoricalCaptureSetV6[] = {
     {0x0000'0000'0000'0000ull, 0, 1},   // ::/1
     {0x8000'0000'0000'0000ull, 0, 2},   // 8000::/2
@@ -3851,11 +3870,11 @@ void TestRpcSessionBlob() {
 // --- the dead-tunnel failsafe (task #41) -------------------------------------
 //
 // WHY THE DECISION IS TESTED HERE AND THE I/O IS NOT. Reproducing the bug needs
-// an elevated service, a wintun adapter, 31 routes, 47 filters and a network
-// somebody can physically unplug. What CAN be pinned without any of that is the
-// only part that must never be wrong: a false positive tears down a working VPN,
-// and a false negative leaves the owner with no internet and no explanation —
-// which is the report this whole area exists to answer.
+// an elevated service, a wintun adapter, its capture routes, 47 filters and a
+// network somebody can physically unplug. What CAN be pinned without any of that
+// is the only part that must never be wrong: a false positive tears down a
+// working VPN, and a false negative leaves the owner with no internet and no
+// explanation — which is the report this whole area exists to answer.
 //
 // So Evaluate() is a pure function over a struct and a clock, exactly as
 // ConnectionHealth::Tracker and DecideConsoleStop already are, and the table
@@ -4665,7 +4684,7 @@ void TestConnectGesture() {
     const Plan p = Decide(Gesture::Disconnect, tunnelUp(), app(true));
     Check(p.stopTunnel,
           "DISCONNECT over a live tunnel sends stop_tunnel — bug A: it used to "
-          "drive only the SDK and leave 31 capture routes on the machine");
+          "drive only the SDK and leave the capture routes on the machine");
     Check(p.tearDownDevice,
           "…and drops the DeviceRemote, because the stop destroys the "
           "service-side listener it points at");

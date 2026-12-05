@@ -215,7 +215,8 @@ std::atomic<uint64_t> g_armedTunLuid{0};
 // from net::kLocalBypassV4, which is also what the WFP LAN permit is built
 // from, so the route table and the firewall cannot disagree about which
 // addresses are local. See NetPolicy.h for why that coupling matters and for
-// the 169.254/16 + 224.0.0.0/3 decisions.
+// the local destinations it bypasses: the sdk's list, link-local, multicast and
+// broadcast included.
 constexpr const auto& kIncludedV4Routes = net::kTunCaptureV4;
 // The IPv6 half, derived the same way from net::kLocalBypassV6; installed only
 // when the settings carry a v6 address.
@@ -526,7 +527,7 @@ bool NetworkConfig::Apply(const TunnelNetworkSettings& settings) {
     Revert();
     return false;
   }
-  LogInfo("netcfg: installed {} tun routes (private ranges excluded)",
+  LogInfo("netcfg: installed {} tun routes (local ranges excluded)",
           std::size(kIncludedV4Routes));
 
   // The IPv6 half: ::/0 minus link-local, ULA and multicast (net::kLocalBypassV6),
