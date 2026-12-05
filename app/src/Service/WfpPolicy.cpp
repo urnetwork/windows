@@ -173,6 +173,16 @@ constexpr uint8_t kV6DhcpAllServers[16] = {
 constexpr uint8_t kV6AllRouters[16] = {
     0xff, 0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x02};  // ff02::2
 
+// The local discovery groups (owner decision, 2026-12-05): mDNS (RFC 6762) and
+// LLMNR (RFC 4795), each family's link-scope group. Multicast to them never
+// leaves the link.
+constexpr uint32_t kV4MdnsGroup = 0xE00000FBu;   // 224.0.0.251, host order
+constexpr uint32_t kV4LlmnrGroup = 0xE00000FCu;  // 224.0.0.252, host order
+constexpr uint8_t kV6MdnsGroup[16] = {
+    0xff, 0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xfb};  // ff02::fb
+constexpr uint8_t kV6LlmnrGroup[16] = {
+    0xff, 0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x01, 0, 0x03};  // ff02::1:3
+
 // --- the two "UDP or TCP" conditions, kept adjacent -------------------------
 // Consecutive conditions on the SAME field are OR'd by WFP; different fields
 // are AND'd. That adjacency is the only way to express "UDP or TCP" in one
@@ -301,11 +311,12 @@ std::vector<WfpFilterSpec> BuildFilterSet(WfpState state, const WfpConfig& cfg) 
   //    sends out the physical NIC, no more and no less. Writing this list a
   //    second time is the bug NetPolicy.h exists to prevent.
   //
-  //    The table holds link-local, multicast (224.0.0.0/4) and the limited
-  //    broadcast address as well as the private networks (owner decision,
-  //    2026-12-05). The mDNS/LLMNR/NetBIOS blocks (filter 13) are port-scoped
-  //    in the DNS sublayer, where block beats permit, so permitting multicast
-  //    here does not reopen them.
+  //    The table holds the shared address space (100.64.0.0/10), link-local,
+  //    multicast (224.0.0.0/4) and the limited broadcast address as well as the
+  //    private networks (owner decisions, 2026-12-05). The name-resolution
+  //    blocks (filter 13) are port-scoped in the DNS sublayer, where block beats
+  //    permit, so permitting multicast here does not reopen them; filter 13a
+  //    lifts only mDNS and LLMNR to their discovery groups out of them.
   //
   //    The v6 LAN permit (4b) exists only for a connected dual-stack tunnel,
   //    where net::kLocalBypassV6 is what the v6 routes leave to the physical
@@ -324,9 +335,9 @@ std::vector<WfpFilterSpec> BuildFilterSet(WfpState state, const WfpConfig& cfg) 
   // 4b. The v6 bypass ranges — link-local, ULA, multicast — permitted on the
   //     physical NIC while the dual-stack tun captures everything else. Same
   //     coupling as filter 4: the conditions ARE the table the routes come
-  //     from. The mDNS/LLMNR blocks (filter 13) are port-scoped in the DNS
-  //     sublayer, where block beats permit, so permitting ff00::/8 here does
-  //     not reopen them.
+  //     from. The name-resolution blocks (filter 13) are port-scoped in the
+  //     DNS sublayer, where block beats permit, so permitting ff00::/8 here
+  //     does not reopen them; filter 13a lifts only the discovery groups.
   if (cfg.allow_lan && tunnelV6) {
     std::vector<WfpCondition> lan6;
     for (const auto& p : net::kLocalBypassV6) lan6.push_back(CondRemoteV6Prefix(p));
@@ -405,6 +416,34 @@ std::vector<WfpFilterSpec> BuildFilterSet(WfpState state, const WfpConfig& cfg) 
                         CondV6(WfpField::RemoteAddrV6, kV6LinkLocalMcast, 16)}));
     }
   }
+
+  // 6b. LOCAL DISCOVERY OVER IPv6. Local discovery stays open in every state,
+  //     the kill switch included, as it is on iOS, macOS and Android (owner
+  //     decision, 2026-12-05): mDNS to ff02::fb and LLMNR to ff02::1:3, UDP,
+  //     and their answers from link-local peers (mDNS to its own port, LLMNR
+  //     from the responder's port). The v6 floor needs these in Armed and
+  //     Connecting; elsewhere they permit what the v6 LAN permit or the absent
+  //     floor already does, so they are emitted in every state, like the NDP
+  //     permits above. Every address here is link-scoped and cannot leave the
+  //     link. IPv4 discovery needs no permit of its own here: 224.0.0.0/4 and
+  //     the LAN hosts that answer are in the LAN permit (filter 4). Filter 13a
+  //     lifts the same groups out of the name-resolution blocks.
+  f.push_back(Spec("urnetwork-permit-mdns-v6-out", WfpLayer::ConnectV6,
+                   WfpSublayer::Baseline, false, kWeightExempt,
+                   {CondProtocol(kProtoUdp), CondRemotePort(kPortMdns),
+                    CondV6(WfpField::RemoteAddrV6, kV6MdnsGroup, 128)}));
+  f.push_back(Spec("urnetwork-permit-llmnr-v6-out", WfpLayer::ConnectV6,
+                   WfpSublayer::Baseline, false, kWeightExempt,
+                   {CondProtocol(kProtoUdp), CondRemotePort(kPortLlmnr),
+                    CondV6(WfpField::RemoteAddrV6, kV6LlmnrGroup, 128)}));
+  f.push_back(Spec("urnetwork-permit-mdns-v6-in", WfpLayer::RecvAcceptV6,
+                   WfpSublayer::Baseline, false, kWeightExempt,
+                   {CondProtocol(kProtoUdp), CondLocalPort(kPortMdns),
+                    CondV6(WfpField::RemoteAddrV6, kV6LinkLocal, 10)}));
+  f.push_back(Spec("urnetwork-permit-llmnr-v6-in", WfpLayer::RecvAcceptV6,
+                   WfpSublayer::Baseline, false, kWeightExempt,
+                   {CondProtocol(kProtoUdp), CondRemotePort(kPortLlmnr),
+                    CondV6(WfpField::RemoteAddrV6, kV6LinkLocal, 10)}));
 
   // 7. THE DNS LIFTING RULE. Rank-5, and the subtle one: it is not a breakage
   //    when missing, it is a SILENT LEAK. Without it the LAN permit above (a
@@ -677,7 +716,8 @@ std::vector<WfpFilterSpec> BuildFilterSet(WfpState state, const WfpConfig& cfg) 
   //     to a weight-7 permit in the BASELINE sublayer, so with no block here
   //     plaintext DNS to ANY server is permitted, from any process, for as long
   //     as that state lasts. Everything that is not port 53 stays blocked by the
-  //     floor, and LLMNR/mDNS/NetBIOS stay hard-blocked below. That is a
+  //     floor, and LLMNR/mDNS/NetBIOS stay hard-blocked below, but for local
+  //     discovery to its two groups (13a). That is a
   //     deliberately narrower failure than an attempt that can never succeed. It
   //     is only reachable when the host has no usable IPv4 resolver at all — no
   //     adapter DNS, or loopback-only — and the log line in Apply() names it so
@@ -694,17 +734,46 @@ std::vector<WfpFilterSpec> BuildFilterSet(WfpState state, const WfpConfig& cfg) 
   }
 
   // 13. The other name-resolution channels. Port 53 is not the only way a name
-  //     becomes an address, and LLMNR fires on ANY DNS failure — which is the
-  //     state this policy creates, so leaving it open turns every blocked query
-  //     into a broadcast of the requested hostname to every device on the LAN.
-  //     Mullvad's published design does not cover these; that is a gap, not a
-  //     precedent.
+  //     becomes an address. NetBIOS name service is blocked outright, and every
+  //     use of the mDNS and LLMNR ports but local discovery (13a): a unicast
+  //     query to some host's 5353 or 5355 is a name lookup around the tunnel
+  //     resolver. Mullvad's published design does not cover these; that is a
+  //     gap, not a precedent.
   //
   //     NetBIOS is one filter over three ports rather than three: the OR groups
   //     are per-field, so (UDP|TCP) x (137|138|139) also covers TCP/137 and
   //     UDP/139, which are not real services. Blocking strictly more here is
   //     free.
+  //
+  // 13a. LOCAL DISCOVERY, lifted out of those blocks: mDNS to 224.0.0.251 and
+  //     ff02::fb, LLMNR to 224.0.0.252 and ff02::1:3, UDP, in every state, the
+  //     kill switch included, as iOS, macOS and Android allow it (owner
+  //     decision, 2026-12-05: allow local discovery). LLMNR can carry a
+  //     single-label name, or one the tunnel resolver did not answer, to the
+  //     LAN: link scope only, never past the router. A permit that outweighs
+  //     the blocks inside this sublayer is how the groups are carved out, the
+  //     way filter 10 is carved out of filter 12. Only the link-scope groups
+  //     match: the routes leave 224.0.0.0/4 and ff00::/8 to the physical NIC
+  //     (NetPolicy.h), the baseline permits them (filters 4 and 6b), and
+  //     multicast to them never leaves the link. Ordinary DNS is untouched:
+  //     port 53 is filters 9-12.
   if (cfg.block_local_name_resolution) {
+    f.push_back(Spec("urnetwork-permit-mdns-group-v4", WfpLayer::ConnectV4,
+                     WfpSublayer::Dns, false, kWeightMedium,
+                     {CondProtocol(kProtoUdp), CondRemotePort(kPortMdns),
+                      CondRemoteV4(kV4MdnsGroup, 32)}));
+    f.push_back(Spec("urnetwork-permit-mdns-group-v6", WfpLayer::ConnectV6,
+                     WfpSublayer::Dns, false, kWeightMedium,
+                     {CondProtocol(kProtoUdp), CondRemotePort(kPortMdns),
+                      CondV6(WfpField::RemoteAddrV6, kV6MdnsGroup, 128)}));
+    f.push_back(Spec("urnetwork-permit-llmnr-group-v4", WfpLayer::ConnectV4,
+                     WfpSublayer::Dns, false, kWeightMedium,
+                     {CondProtocol(kProtoUdp), CondRemotePort(kPortLlmnr),
+                      CondRemoteV4(kV4LlmnrGroup, 32)}));
+    f.push_back(Spec("urnetwork-permit-llmnr-group-v6", WfpLayer::ConnectV6,
+                     WfpSublayer::Dns, false, kWeightMedium,
+                     {CondProtocol(kProtoUdp), CondRemotePort(kPortLlmnr),
+                      CondV6(WfpField::RemoteAddrV6, kV6LlmnrGroup, 128)}));
     struct { const char* name; uint16_t ports[3]; int count; } sets[] = {
         {"urnetwork-block-llmnr", {kPortLlmnr}, 1},
         {"urnetwork-block-mdns", {kPortMdns}, 1},
