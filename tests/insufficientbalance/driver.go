@@ -12,6 +12,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -67,6 +68,19 @@ func (self *driver) run(ctx context.Context, args []string) (any, error) {
 			return nil, errors.New("usage: setup <credentials-file>")
 		}
 		return self.setup(ctx, args[1])
+	}
+	if verb == "local-network" {
+		repetitions := 1
+		if len(args) == 3 {
+			parsed, err := strconv.Atoi(args[2])
+			if err != nil || parsed < 1 {
+				return nil, errors.New("local-network repetitions must be a positive integer")
+			}
+			repetitions = parsed
+		} else if len(args) != 2 {
+			return nil, errors.New("usage: local-network <credentials-file> [repetitions]")
+		}
+		return self.localNetwork(ctx, args[1], repetitions)
 	}
 	if len(args) != 1 {
 		return nil, fmt.Errorf("%s takes no arguments", verb)
