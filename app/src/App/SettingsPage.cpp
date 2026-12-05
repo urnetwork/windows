@@ -147,14 +147,14 @@ SettingsPage::SettingsPage(winrt::URnetwork::implementation::MainWindow& window)
     : w_(window),
       snackbar_(window.SupportInfo(), window.DispatcherQueue()),
       accountSnackbar_(window.AccountSnackbar(), window.DispatcherQueue()) {
-  // The hotspot proxy's status, which SdkHost pushes on an sdk thread or on
-  // the thread of a seed or a write: it hops through the dispatcher like every
-  // SdkHost push, and resolves the window only on the UI side.
-  Sdk().SetHotspotProxyStatusHandler(
+  // The Hotspot proxy sheet's snapshots, which SdkHost pushes on the
+  // controller's thread or on its opener's: they hop through the dispatcher
+  // like every SdkHost push, and resolve the window only on the UI side.
+  Sdk().SetProxyDevicesHandler(
       [queue = window.DispatcherQueue(),
-       weak = window.get_weak()](std::optional<urnet::HotspotProxyStatus> status) {
-        queue.TryEnqueue([weak, status = std::move(status)] {
-          if (auto self = weak.get()) self->settings().ApplyHotspotProxyStatus(status);
+       weak = window.get_weak()](std::optional<SdkHost::ProxyDevicesSnapshot> snapshot) {
+        queue.TryEnqueue([weak, snapshot = std::move(snapshot)] {
+          if (auto self = weak.get()) self->settings().ApplyProxyDevices(snapshot);
         });
       });
 }
@@ -1123,9 +1123,10 @@ void SettingsPage::ResetForSignOut() {
   applyingPreference_ = false;
   productUpdates_.IsEnabled(false);
   ApplyFieldState(productUpdatesState_, FieldState::NoSession);
-  // The hotspot proxy's credentials belong to the space that just left. The
-  // session's end pushes no status as well; this does not wait for it.
-  ApplyHotspotProxyStatus(std::nullopt);
+  // The hotspot proxy's credentials and devices belong to the space that just
+  // left. The session's end pushes no session as well; this does not wait for
+  // it.
+  ApplyProxyDevices(std::nullopt);
 }
 
 void SettingsPage::LoadSettings() {
@@ -2025,20 +2026,22 @@ winrt::fire_and_forget SettingsPage::ShowHotspotProxySheet() {
   auto self = w_.get_strong();
   w_.SetSheetOpen(true);
   try {
-    // on the last status pushed, and each one pushed while it shows
-    // (ApplyHotspotProxyStatus): nothing is read on this thread
-    hotspotProxySheet_ =
-        urnw::HotspotProxySheet::Create(self->Content().XamlRoot(), Sdk(), hotspotProxyStatus_);
+    // Waiting for its first snapshot, which the controller opened below pushes
+    // (ApplyProxyDevices), and each one after while it shows: nothing is read
+    // on this thread. The pushes hop through the dispatcher, so the first runs
+    // after the sheet is held here.
+    hotspotProxySheet_ = urnw::HotspotProxySheet::Create(self->Content().XamlRoot(), Sdk());
+    Sdk().SetProxyDevicesShown(true);
     co_await hotspotProxySheet_->Dialog().ShowAsync();
   } catch (...) {
   }
+  Sdk().SetProxyDevicesShown(false);
   hotspotProxySheet_.reset();
   w_.SetSheetOpen(false);
 }
 
-void SettingsPage::ApplyHotspotProxyStatus(std::optional<urnet::HotspotProxyStatus> const& status) {
-  hotspotProxyStatus_ = status;
-  if (hotspotProxySheet_) hotspotProxySheet_->Apply(hotspotProxyStatus_);
+void SettingsPage::ApplyProxyDevices(std::optional<SdkHost::ProxyDevicesSnapshot> const& snapshot) {
+  if (hotspotProxySheet_) hotspotProxySheet_->Apply(snapshot);
 }
 
 winrt::fire_and_forget SettingsPage::ShowReleaseNotesSheet() {

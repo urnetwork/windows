@@ -371,6 +371,8 @@ SdkHost::~SdkHost() {
   dnsBlockedCountReader_.Stop();
   // The live lookups' open or close takes mutex_.
   dnsLookupsOpener_.Stop();
+  // So does the Hotspot proxy sheet's controller's.
+  proxyDevicesOpener_.Stop();
   // A transport delay read in flight is a call into the sdk as well.
   transportDelayReader_.Stop();
   // So are a client limit read and a retry.
@@ -4314,6 +4316,8 @@ bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {
     // presence listener below reports on it. So does the client limit feed.
     BeginTransportDelay(generation, device_->handle());
     BeginClientLimit(generation, device_->handle());
+    // and the hotspot proxy's join notification (its listener is below)
+    BeginProxyDeviceEvents(generation);
     // and the DNS editor's blocked count reads by this handle, for this session
     {
       std::scoped_lock lock(dnsBlockedCountMutex_);
@@ -4426,6 +4430,16 @@ bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {
           if (status) NoteClientLimit(generation, ClientLimitReadingOf(*status));
         }));
     clientLimitReader_.Request();
+    // The hotspot proxy's join notification (sdk PROXY-DEVICES.md), functional
+    // for the same reason: a device joins while the window is hidden, and on
+    // Windows the app posts it, since the service has no screen. The one
+    // listener of the session: the service's device tells each join and leave
+    // once, in order, with the notify setting as it was at the join, and joins
+    // from while this app was away are not replayed, so there is nothing to read.
+    subs_.push_back(device_->addHotspotProxyDeviceEventListener(
+        [this, generation](std::optional<urnet::HotspotProxyDeviceEvent> event) {
+          if (event) NoteProxyDeviceEvent(generation, *event);
+        }));
     // Re-apply the persisted performance profile onto the (re)created device
     // (macOS DeviceManager parity: LocalState is the profile's persistence).
     try {
@@ -4966,6 +4980,10 @@ void SdkHost::SubscribeDrawer() {
   // the DNS editor's live lookups, the routing decisions' twin, while the
   // editor shows (SetDnsLookupsShown); the open seeds its own list
   if (dnsLookupsShown_.load()) OpenDnsLookupsLocked();
+  // the Hotspot proxy sheet's controller the same way, while the sheet shows
+  // (SetProxyDevicesShown): this session's device, or the window back from a
+  // hide, under the sheet; the open pushes its own first snapshot
+  if (proxyDevicesShown_.load()) OpenProxyDevicesLocked();
   // dns resolver settings + ad/tracker blocker
   presentationSubs_.push_back(device_->addDnsResolverSettingsChangeListener(
       [this](std::optional<urnet::DnsResolverSettings> settings) {
@@ -5077,21 +5095,6 @@ void SdkHost::SubscribeDrawer() {
       [this](std::optional<urnet::ProvideShareStatus> status) {
         if (onProvideShareStatus_) onProvideShareStatus_(std::move(status));
       }));
-  // The hotspot proxy the service runs beside its device (sdk hotspot_proxy.go;
-  // Settings > Hotspot proxy). Relayed by the DeviceRemote through the rpc
-  // listener registry, and signal-only: the listener carries no status, so each
-  // change is read back through the device (PublishHotspotProxyStatus). The
-  // DeviceRemote also fires it as the service comes and goes, and for a choice
-  // it queued while the service was out of contact; never on registration, so
-  // the seed below is the first reading. A device process too old to have the
-  // proxy keeps its session and answers an unavailable status, which disables
-  // the switch.
-  {
-    std::scoped_lock lock(hotspotProxyMutex_);
-    hotspotProxyFeedOpen_ = true;
-  }
-  presentationSubs_.push_back(device_->addHotspotProxyStatusChangeListener(
-      [this] { PublishHotspotProxyStatus(); }));
   // The view controller behind the account section (K6, K7). Opened with the
   // rest of the drawer so its lifetime is the session's, and deliberately NOT
   // started: start() only subscribes it to the device's extender status -- a
@@ -5143,22 +5146,6 @@ void SdkHost::SubscribeDrawer() {
     onProvideShareStatus_(ReadSdkList(loggedProvideShareStatus, "getProvideShareStatus",
                                       [&] { return device_->getProvideShareStatus(); }));
   }
-  PublishHotspotProxyStatus();
-}
-
-void SdkHost::PublishHotspotProxyStatus() {
-  // One read and its push at a time, and none once ClearDrawer closed the
-  // feed: it waits a read in flight out before the session's device goes.
-  std::scoped_lock lock(hotspotProxyMutex_);
-  if (!hotspotProxyFeedOpen_ || !device_ || !onHotspotProxyStatus_) return;
-  // A remote whose service cannot be reached answers without an rpc: the last
-  // status, not listening, with the not-running error while the choice is on.
-  // Struct-shaped, so a null document reads as an empty status; ReadSdkList
-  // turns a malformed one into nullopt rather than a throw on the listener's
-  // thread.
-  static std::atomic<bool> loggedHotspotProxyStatus{false};
-  onHotspotProxyStatus_(ReadSdkList(loggedHotspotProxyStatus, "getHotspotProxyStatus",
-                                    [&] { return device_->getHotspotProxyStatus(); }));
 }
 
 namespace {
@@ -6121,14 +6108,6 @@ void SdkHost::ClearDrawer(bool sessionEnding) {
   // read or write them, and a window that only hid keeps the last status until
   // the next presentation's seed replaces it.
   if (sessionEnding && onProvideShareStatus_) onProvideShareStatus_(std::nullopt);
-  // The hotspot proxy's the same way. Its feed closes either way, a read in
-  // flight waited out, so no read reaches the session's device after this: a
-  // teardown drops the device next.
-  {
-    std::scoped_lock lock(hotspotProxyMutex_);
-    hotspotProxyFeedOpen_ = false;
-    if (sessionEnding && onHotspotProxyStatus_) onHotspotProxyStatus_(std::nullopt);
-  }
   if (onProviderThroughput_) {
     ProviderThroughputSnapshot empty;
     empty.providerDistribution = TransportDistributionSnapshot{};
@@ -7285,39 +7264,222 @@ void SdkHost::SetProvideShareLimits(std::optional<int64_t> maxBytesPerSecond,
   });
 }
 
-void SdkHost::SetHotspotProxyEnabled(bool enabled) {
-  PostWrite("set hotspot proxy enabled", [this, enabled] {
+// ---- the Hotspot proxy sheet (sdk hotspot_proxy.go, PROXY-DEVICES.md) -------
+//
+// The sheet's ProxyViewController, the DNS editor's lookups' twin: open while
+// the sheet shows and the window presents with a session (SetProxyDevicesShown,
+// SubscribeDrawer), closed with the sheet, a hide (ClosePresentationLocked) or
+// the session. Every decision is the sdk's: the devices, their order and
+// usage, the blocks, the labels and the setting. This opens it, hands its
+// snapshots to the sheet, and passes the sheet's writes to it on the write
+// worker. Nothing here logs a device's address or name.
+
+void SdkHost::SetProxyDevicesShown(bool shown) {
+  proxyDevicesShown_.store(shown);
+  proxyDevicesOpener_.Request();
+}
+
+void SdkHost::ApplyProxyDevicesShownOnWorker() {
+  try {
     std::scoped_lock lock(mutex_);
-    // no session, no device to keep it: the switch is disabled then
-    if (!device_) return;
+    // the DNS editor's gate: a presenting window with a session
+    if (proxyDevicesShown_.load() && presentationActive_ && device_) {
+      OpenProxyDevicesLocked();
+    } else {
+      CloseProxyDevicesLocked(/*noSession=*/!device_);
+    }
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: the hotspot proxy devices feed failed: {}", e.what());
+  }
+}
+
+void SdkHost::OpenProxyDevicesLocked() {
+  // caller holds mutex_
+  if (!device_) return;
+  if (const auto open = ProxyController()) {
+    // the sheet shows again over the open controller: its snapshot again
+    PublishProxyDevices(*open, proxyDevicesGeneration_.load());
+    return;
+  }
+  const std::uint64_t generation = proxyDevicesGeneration_.fetch_add(1) + 1;
+  try {
+    auto controller =
+        std::make_shared<urnet::ProxyViewController>(device_->openProxyViewController());
+    // held before anything else can throw, so a close always finds it
+    {
+      std::scoped_lock lock(drawerMutex_);
+      proxyVc_ = controller;
+    }
+    std::weak_ptr<urnet::ProxyViewController> weak = controller;
+    proxyDevicesSub_ = controller->addProxyDevicesListener([this, weak, generation] {
+      if (auto live = weak.lock()) PublishProxyDevices(*live, generation);
+    });
+    // live usage: the device pushes it about once a second while started
+    controller->start();
+    // the listener fires on later changes only
+    PublishProxyDevices(*controller, generation);
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: opening the hotspot proxy devices feed failed: {}", e.what());
+  }
+}
+
+void SdkHost::CloseProxyDevicesLocked(bool noSession) {
+  // caller holds mutex_
+  // a read in flight of the controller closing here is not pushed
+  proxyDevicesGeneration_.fetch_add(1);
+  proxyDevicesSub_.reset();
+  std::shared_ptr<urnet::ProxyViewController> controller;
+  {
+    std::scoped_lock lock(drawerMutex_);
+    controller = std::move(proxyVc_);
+    proxyVc_.reset();
+  }
+  // D4: the close is a courtesy to the service, paid only while its control
+  // channel is up; the handle drops either way, and a write still holding a
+  // reference keeps it until it returns (ProxyController)
+  if (controller && device_ && service_.IsConnected()) {
     try {
-      // The service's device keeps the choice in its space and binds or closes
-      // the proxy's listeners at once, and its status listener tells the sheet;
-      // detached, the DeviceRemote queues it for the next sync and tells the
-      // listener itself, on this worker (PublishHotspotProxyStatus takes no
-      // mutex_).
-      device_->setHotspotProxyEnabled(enabled);
-      LogInfo("sdkhost: hotspot proxy turned {}", enabled ? "on" : "off");
+      device_->closeProxyViewController(*controller);
     } catch (const std::exception& e) {
-      LogWarn("sdkhost: set hotspot proxy enabled failed: {}", e.what());
+      LogWarn("sdkhost: closing the hotspot proxy devices feed failed: {}", e.what());
+    }
+  }
+  if (!noSession || !proxyDevicesShown_.load()) return;
+  // the sheet shows with no session: no device to run a proxy
+  std::scoped_lock publishLock(proxyDevicesPublishMutex_);
+  if (onProxyDevices_) onProxyDevices_(std::nullopt);
+}
+
+void SdkHost::PublishProxyDevices(urnet::ProxyViewController const& controller,
+                                  std::uint64_t generation) {
+  // one read and its push at a time
+  std::scoped_lock publishLock(proxyDevicesPublishMutex_);
+  if (generation != proxyDevicesGeneration_.load()) return;
+  ProxyDevicesSnapshot snapshot;
+  try {
+    // the controller's copy: none of these is a call into the device
+    if (auto status = controller.getStatus()) snapshot.status = std::move(*status);
+    snapshot.devices.connected = controller.getDevices();
+    snapshot.devices.blocked = controller.getBlockedDevices();
+    snapshot.devices.total_bytes_up = controller.getTotalBytesUp();
+    snapshot.devices.total_bytes_down = controller.getTotalBytesDown();
+    snapshot.devices.total_rate_up = controller.getTotalRateUp();
+    snapshot.devices.total_rate_down = controller.getTotalRateDown();
+    snapshot.devices.max_device_count = controller.getMaxDeviceCount();
+    snapshot.devices.notify_on_join = controller.getNotifyOnJoin();
+  } catch (const std::exception& e) {
+    // ReadSdkList's rule: a malformed answer never takes the listener's thread
+    // down; logged once
+    static std::atomic<bool> logged{false};
+    if (!logged.exchange(true)) {
+      LogWarn("sdkhost: reading the hotspot proxy devices failed (logged once): {}", e.what());
+    }
+    return;
+  }
+  // closed while it was read
+  if (generation != proxyDevicesGeneration_.load()) return;
+  if (onProxyDevices_) onProxyDevices_(std::move(snapshot));
+}
+
+std::shared_ptr<urnet::ProxyViewController> SdkHost::ProxyController() {
+  std::scoped_lock lock(drawerMutex_);
+  return proxyVc_;
+}
+
+void SdkHost::PostProxyWrite(const char* what,
+                             std::function<void(urnet::ProxyViewController&)> write) {
+  PostWrite(what, [this, what, write = std::move(write)] {
+    // through a reference, so a close that drops the host's cannot release the
+    // handle under the call; the controller returns at once and runs its
+    // actions in call order
+    const auto controller = ProxyController();
+    if (!controller) {
+      LogInfo("sdkhost: '{}' dropped: the hotspot proxy sheet's controller is closed", what);
+      return;
+    }
+    try {
+      write(*controller);
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: {} failed: {}", what, e.what());
     }
   });
 }
 
-void SdkHost::RegenerateHotspotProxyCredentials() {
-  PostWrite("regenerate hotspot proxy credentials", [this] {
-    std::scoped_lock lock(mutex_);
-    if (!device_) return;
-    try {
-      // The proxy disconnects the devices signed in with the old credentials,
-      // and its status listener brings the new ones to the sheet. The
-      // DeviceRemote drops it while the service is out of contact.
-      device_->regenerateHotspotProxyCredentials();
-      LogInfo("sdkhost: hotspot proxy credentials renewed");
-    } catch (const std::exception& e) {
-      LogWarn("sdkhost: regenerate hotspot proxy credentials failed: {}", e.what());
-    }
+void SdkHost::SetHotspotProxyEnabled(bool enabled) {
+  PostProxyWrite("set hotspot proxy enabled", [enabled](urnet::ProxyViewController& controller) {
+    controller.setEnabled(enabled);
+    LogInfo("sdkhost: hotspot proxy turned {}", enabled ? "on" : "off");
   });
+}
+
+void SdkHost::RegenerateHotspotProxyCredentials() {
+  PostProxyWrite("regenerate hotspot proxy credentials", [](urnet::ProxyViewController& controller) {
+    // the devices signed in with the old credentials are disconnected
+    controller.regenerateCredentials();
+    LogInfo("sdkhost: hotspot proxy credentials renewed");
+  });
+}
+
+void SdkHost::SetHotspotProxyNotifyOnJoin(bool notifyOnJoin) {
+  PostProxyWrite("set hotspot proxy notify on join",
+                 [notifyOnJoin](urnet::ProxyViewController& controller) {
+                   controller.setNotifyOnJoin(notifyOnJoin);
+                   LogInfo("sdkhost: hotspot proxy join notifications turned {}",
+                           notifyOnJoin ? "on" : "off");
+                 });
+}
+
+void SdkHost::DisconnectHotspotProxyDevice(const std::string& deviceId) {
+  if (deviceId.empty()) return;
+  PostProxyWrite("disconnect hotspot proxy device", [deviceId](urnet::ProxyViewController& controller) {
+    // its connections close and its address is blocked until Allow
+    controller.disconnectDevice(deviceId);
+    LogInfo("sdkhost: a hotspot proxy device was disconnected and blocked");
+  });
+}
+
+void SdkHost::AllowHotspotProxyDevice(const std::string& deviceId) {
+  if (deviceId.empty()) return;
+  PostProxyWrite("allow hotspot proxy device", [deviceId](urnet::ProxyViewController& controller) {
+    controller.allowDevice(deviceId);
+    LogInfo("sdkhost: a blocked hotspot proxy device was allowed");
+  });
+}
+
+void SdkHost::SetHotspotProxyDeviceLabel(const std::string& deviceId, const std::string& label) {
+  if (deviceId.empty()) return;
+  PostProxyWrite("set hotspot proxy device label",
+                 [deviceId, label](urnet::ProxyViewController& controller) {
+                   controller.setDeviceLabel(deviceId, label);
+                   LogInfo("sdkhost: a hotspot proxy device was {}",
+                           label.empty() ? "unnamed" : "named");
+                 });
+}
+
+// ---- the hotspot proxy's join notification (SetProxyDeviceJoinedHandler) ----
+
+void SdkHost::BeginProxyDeviceEvents(std::uint64_t generation) {
+  std::scoped_lock lock(proxyDeviceEventMutex_);
+  proxyDeviceEventGeneration_ = generation;
+  proxyDeviceJoins_.Reset();
+}
+
+void SdkHost::EndProxyDeviceEvents() {
+  std::scoped_lock lock(proxyDeviceEventMutex_);
+  proxyDeviceEventGeneration_ = 0;
+  proxyDeviceJoins_.Reset();
+}
+
+void SdkHost::NoteProxyDeviceEvent(std::uint64_t generation,
+                                   urnet::HotspotProxyDeviceEvent const& event) {
+  std::scoped_lock lock(proxyDeviceEventMutex_);
+  // a session that ended or was replaced since tells nothing
+  if (generation == 0 || generation != proxyDeviceEventGeneration_) return;
+  // a join with the setting on, once: a leave, the setting off, or a join told
+  // again posts nothing
+  std::optional<hotspotproxy::JoinNotice> notice = proxyDeviceJoins_.Take(event);
+  if (!notice) return;
+  if (onProxyDeviceJoined_) onProxyDeviceJoined_(std::move(*notice));
 }
 
 void SdkHost::ApplyDnsSettings(const std::optional<urnet::DnsResolverSettings>& opened,
@@ -9609,6 +9771,10 @@ void SdkHost::ClosePresentationLocked(bool sessionEnding) {
   // The DNS editor's live lookups close with the block actions, on both exit
   // paths below; SubscribeDrawer reopens them while the editor still shows.
   CloseDnsLookupsLocked();
+  // The Hotspot proxy sheet's controller the same way, before the session's
+  // device goes (a teardown drops it after this); a sheet still showing at the
+  // session's end is told there is no session.
+  CloseProxyDevicesLocked(/*noSession=*/sessionEnding || !device_);
   // A hide keeps the selection for the window that comes back; the session's
   // end takes it with the session.
   if (sessionEnding || !device_) KeepSelectedLocation(std::nullopt);
@@ -9847,6 +10013,8 @@ void SdkHost::TeardownSessionLocked(bool stopTunnel) {
   EndTransportDelay();
   // The client limit feed the same way: no session, no hold to show.
   EndClientLimit();
+  // and the join notification: a join still in flight finds its session gone
+  EndProxyDeviceEvents();
   // and the device's no post-quantum exits notice: a listener still in flight
   // finds its session gone
   {
@@ -10295,6 +10463,7 @@ void SdkHost::QuitInOrder(std::chrono::steady_clock::time_point start) {
   drawerSeedReader_.Stop();
   dnsBlockedCountReader_.Stop();
   dnsLookupsOpener_.Stop();
+  proxyDevicesOpener_.Stop();
   transportDelayReader_.Stop();
   clientLimitReader_.Stop();
   clientLimitRetrier_.Stop();

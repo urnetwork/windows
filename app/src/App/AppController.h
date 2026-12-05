@@ -273,6 +273,12 @@ class AppController {
   void OnLowDataWarningEnded();
   // The window's copy of the notice (visible window only; resynced on show).
   void PublishLowDataWarning();
+  // ---- the hotspot proxy's join notification (sdk PROXY-DEVICES.md) ----
+  // A device joined the proxy with Notify when a device joins on: the tray's
+  // notification, window or not, naming the device. Windows shows one tray
+  // notification at a time and gives it no id of its own, so a device that
+  // joins again posts a new one rather than replacing its last.
+  void OnProxyDeviceJoined(hotspotproxy::JoinNotice const& notice);
   // ---- the trial reminder (SubscriptionState.h) ----
   // One family of the app's local notifications: the sdk's plan
   // (SubscriptionBalanceStore::TrialReminderPlan) is kept pending by the
