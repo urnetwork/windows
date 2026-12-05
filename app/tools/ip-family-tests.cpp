@@ -422,8 +422,10 @@ void NetPolicyV6Tests() {
     Check(same, "Bytes() reproduces the input");
   }
   {
-    TEST_CASE("v4TableUnchanged");
-    Check(net::kTunCaptureV4Count == 31, "the v4 capture set still has 31 prefixes");
+    TEST_CASE("v4TableIsTheSdkComplement");
+    // the complement of the sdk's six local IPv4 prefixes (NetPolicy.h); the
+    // v4 table itself is pinned by tests/local_bypass_test.go
+    Check(net::kTunCaptureV4Count == 67, "the v4 capture set has 67 prefixes");
   }
 }
 

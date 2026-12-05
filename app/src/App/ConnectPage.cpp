@@ -1108,7 +1108,7 @@ void ConnectPage::ApplyConnectStatus() {
       //
       // ...UNLESS THE MACHINE IS STILL CAPTURED. This is the row that did not
       // exist, and its absence is the whole of the owner's bug A: the SDK had
-      // stopped, so the page printed "Disconnected" — while 31 capture routes
+      // stopped, so the page printed "Disconnected" — while the capture routes
       // and a firewall policy were still in force and the machine had no
       // internet at all. After the fix this state is the fraction of a second
       // in which the stop is in flight, so the word is a transient one; if it

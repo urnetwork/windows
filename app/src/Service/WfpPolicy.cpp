@@ -301,6 +301,12 @@ std::vector<WfpFilterSpec> BuildFilterSet(WfpState state, const WfpConfig& cfg) 
   //    sends out the physical NIC, no more and no less. Writing this list a
   //    second time is the bug NetPolicy.h exists to prevent.
   //
+  //    The table holds link-local, multicast (224.0.0.0/4) and the limited
+  //    broadcast address as well as the private networks (owner decision,
+  //    2026-12-05). The mDNS/LLMNR/NetBIOS blocks (filter 13) are port-scoped
+  //    in the DNS sublayer, where block beats permit, so permitting multicast
+  //    here does not reopen them.
+  //
   //    The v6 LAN permit (4b) exists only for a connected dual-stack tunnel,
   //    where net::kLocalBypassV6 is what the v6 routes leave to the physical
   //    NIC. Armed and Connecting apply the address-family floor as before, with
@@ -335,7 +341,8 @@ std::vector<WfpFilterSpec> BuildFilterSet(WfpState state, const WfpConfig& cfg) 
   //    attributes to the VPN. Outbound is scoped to the broadcast address
   //    (Mullvad's shape); a UNICAST renew to a server inside the LAN ranges is
   //    covered by the LAN permit above, which is another place the two tables
-  //    have to agree.
+  //    have to agree. The LAN permit holds 255.255.255.255/32 too; this filter
+  //    keeps the DHCP exchange permitted on its own, with allow_lan off.
   f.push_back(Spec("urnetwork-permit-dhcpv4-out", WfpLayer::ConnectV4,
                    WfpSublayer::Baseline, false, kWeightExempt,
                    {CondProtocol(kProtoUdp), CondLocalPort(kPortDhcpClient),
