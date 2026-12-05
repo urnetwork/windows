@@ -2161,9 +2161,9 @@ void ConnectPage::WireDrawerFeeds() {
           }
         });
       });
-  // the globe's selection, owned by the SDK view controller (a wheel step lands
-  // here). Signal-only and fired under the host's lock, so the selection is
-  // read back on the UI thread, never in the callback.
+  // the globe's selection, owned by the SDK view controller (a wheel step and a
+  // removed selection land here). Signal-only and fired on the thread that moved
+  // it, so the selection is read back on the UI thread, never in the callback.
   sdk.SetProviderSelectionHandler([queue, weak] {
     queue.TryEnqueue([weak] {
       if (auto self = weak.get()) {
