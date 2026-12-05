@@ -167,13 +167,17 @@ struct WfpConfig {
   // notification path.
   std::vector<std::string> host_resolvers_v4;
 
-  // Permit the ranges in NetPolicy.h's kLocalBypassV4. Must stay true while the
-  // route set excludes them, or the firewall and the routing table disagree and
-  // the LAN silently stops working. Present as a field so the coupling is
-  // visible, not so it can be flipped casually.
+  // Permit the ranges in NetPolicy.h's kLocalBypassV4 and kLocalBypassV6, in
+  // every state. Must stay true while the route set excludes them, or the
+  // firewall and the routing table disagree and the LAN silently stops working.
+  // Present as a field so the coupling is visible, not so it can be flipped
+  // casually.
   bool allow_lan = true;
 
-  // Block IPv6 at the two v6 ALE layers while Armed or Connecting. A Connected
+  // Block IPv6 at the two v6 ALE layers while Armed or Connecting, but for the
+  // local ranges (net::kLocalBypassV6, lifted through it by the LAN permit, as
+  // local IPv4 is through the v4 floor; owner decision, 2026-12-05, Question
+  // 50), NDP, DHCPv6 and local discovery. A Connected
   // v4-only tunnel (tunnel_ipv6 false) deliberately leaves host IPv6 on the
   // physical network: Wintun received no IPv6 address, route, or DNS server,
   // and we do not turn that absence into a blackhole. A dual-stack tunnel

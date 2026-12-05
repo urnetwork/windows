@@ -611,7 +611,9 @@ void TestFilterSet() {
 
   // The legacy v4-only tunnel (an SDK reporting no v6 address): Connected
   // leaves IPv6 on the underlying network, as every release before dual-stack
-  // did, and advertises no v6 tunnel path at all.
+  // did, and advertises no v6 tunnel path at all. Its v6 LAN permit, which
+  // every state carries, changes nothing there: there is no v6 floor to lift
+  // it through.
   WfpConfig legacy = cfg;
   legacy.tunnel_ipv6 = false;
   legacy.tunnel_resolvers_v6.clear();
@@ -619,8 +621,6 @@ void TestFilterSet() {
   Check(!HasName(connectedLegacy, "urnetwork-block-all-v6-out") &&
             !HasName(connectedLegacy, "urnetwork-block-all-v6-in") &&
             !HasName(connectedLegacy, "urnetwork-permit-tun-v6") &&
-            !HasName(connectedLegacy, "urnetwork-permit-lan-v6-out") &&
-            !HasName(connectedLegacy, "urnetwork-permit-lan-v6-in") &&
             !HasName(connectedLegacy, "urnetwork-permit-dns-tunnel-resolver-v6"),
         "a connected v4-only tunnel does not capture or blackhole IPv6; it "
         "remains on the underlying network outside the IPv4-only Wintun interface");
@@ -640,16 +640,23 @@ void TestFilterSet() {
 
   Check(!HasName(armed, "urnetwork-permit-tun-v4") &&
             !HasName(armed, "urnetwork-permit-tun-v6") &&
-            !HasName(armed, "urnetwork-permit-lan-v6-out") &&
             !HasName(armed, "urnetwork-permit-dns-tunnel-resolver") &&
             !HasName(armed, "urnetwork-permit-dns-tunnel-resolver-v6") &&
             !HasName(connecting, "urnetwork-permit-tun-v4") &&
             !HasName(connecting, "urnetwork-permit-tun-v6") &&
-            !HasName(connecting, "urnetwork-permit-lan-v6-out") &&
             !HasName(connecting, "urnetwork-permit-dns-tunnel-resolver") &&
             !HasName(connecting, "urnetwork-permit-dns-tunnel-resolver-v6"),
-        "neither Armed nor Connecting has a tun permit, a v6 bypass permit or a "
-        "tunnel-resolver DNS permit (there is no tun in either)");
+        "neither Armed nor Connecting has a tun permit or a tunnel-resolver DNS "
+        "permit (there is no tun in either)");
+  // Local IPv6 is lifted through the v6 floor in Armed and Connecting the way
+  // local IPv4 is through the v4 floor (owner decision, 2026-12-05, Question
+  // 50): the v6 LAN permit is in every state, at both ALE layers.
+  Check(CountName(armed, "urnetwork-permit-lan-v6-out") == 1 &&
+            CountName(armed, "urnetwork-permit-lan-v6-in") == 1 &&
+            CountName(connecting, "urnetwork-permit-lan-v6-out") == 1 &&
+            CountName(connecting, "urnetwork-permit-lan-v6-in") == 1,
+        "Armed and Connecting permit the v6 bypass ranges through the IPv6 "
+        "kill-switch floor, as they permit the v4 ones");
   Check(CountName(connected, "urnetwork-permit-tun-v4") == 2 &&
             CountName(connected, "urnetwork-permit-tun-v6") == 2,
         "Connected permits both families on the Wintun LUID at both ALE layers "
@@ -822,9 +829,8 @@ void TestFilterSet() {
                       onlyInArmed.empty() ? std::string("none")
                                           : *onlyInArmed.begin()));
     Check(c.size() > a.size(),
-          "…and strictly less: Armed drops the tun permits, the v6 bypass "
-          "permit, the UI app permit and the tunnel-resolver DNS permits that "
-          "Connected carries",
+          "…and strictly less: Armed drops the tun permits, the UI app permit "
+          "and the tunnel-resolver DNS permits that Connected carries",
           std::format("armed={} connected={}", a.size(), c.size()));
   }
   // The legacy v4-only tunnel keeps its historical exception: Connected removes
@@ -913,23 +919,28 @@ void TestFilterSet() {
   Check(lanMatches,
         "the LAN permit's conditions ARE net::kLocalBypassV4, prefix for "
         "prefix — the firewall and the route table cannot disagree");
-  const WfpFilterSpec* lan6 = Find(connected, "urnetwork-permit-lan-v6-out");
-  bool lan6Matches = lan6 != nullptr &&
-                     lan6->conditions.size() == std::size(net::kLocalBypassV6);
-  if (lan6Matches) {
-    for (size_t i = 0; i < lan6->conditions.size(); ++i) {
-      const auto& c = lan6->conditions[i];
-      const auto bytes = net::kLocalBypassV6[i].Bytes();
-      if (c.field != WfpField::RemoteAddrV6 ||
-          std::memcmp(c.v6_addr, bytes.data(), 16) != 0 ||
-          c.v6_prefix != net::kLocalBypassV6[i].prefix) {
+  bool lan6Matches = true;
+  for (const Specs* set : {&armed, &connecting, &connected, &connectedLegacy}) {
+    for (const char* name : {"urnetwork-permit-lan-v6-out", "urnetwork-permit-lan-v6-in"}) {
+      const WfpFilterSpec* lan6 = Find(*set, name);
+      if (lan6 == nullptr || lan6->conditions.size() != std::size(net::kLocalBypassV6)) {
         lan6Matches = false;
+        continue;
+      }
+      for (size_t i = 0; i < lan6->conditions.size(); ++i) {
+        const auto& c = lan6->conditions[i];
+        const auto bytes = net::kLocalBypassV6[i].Bytes();
+        if (c.field != WfpField::RemoteAddrV6 ||
+            std::memcmp(c.v6_addr, bytes.data(), 16) != 0 ||
+            c.v6_prefix != net::kLocalBypassV6[i].prefix) {
+          lan6Matches = false;
+        }
       }
     }
   }
   Check(lan6Matches,
         "the v6 bypass permit's conditions ARE net::kLocalBypassV6, prefix for "
-        "prefix — the same coupling for the v6 routes");
+        "prefix, in every state — the same coupling for the v6 routes");
 
   // --- weights --------------------------------------------------------------
   bool weightsValid = true;
@@ -1134,9 +1145,15 @@ void TestFilterSet() {
 
   WfpConfig noLan = cfg;
   noLan.allow_lan = false;
+  WfpConfig noLanArmed = NoTunnelConfig(cfg);
+  noLanArmed.allow_lan = false;
   Check(!HasName(BuildFilterSet(WfpState::Connected, noLan),
-                 "urnetwork-permit-lan-out"),
-        "allow_lan=false removes the LAN permit");
+                 "urnetwork-permit-lan-out") &&
+            !HasName(BuildFilterSet(WfpState::Connected, noLan),
+                     "urnetwork-permit-lan-v6-out") &&
+            !HasName(BuildFilterSet(WfpState::Armed, noLanArmed),
+                     "urnetwork-permit-lan-v6-out"),
+        "allow_lan=false removes the LAN permits of both families");
 
   WfpConfig noService = cfg;
   noService.service_image_path.clear();
