@@ -18,28 +18,33 @@ import (
 )
 
 // The local destinations the tunnel never captures, in the sdk's order
-// (sdk/tunnel_local_routes.go, owner request 2026-12-05). Before, the table
+// (sdk/tunnel_local_routes.go, owner requests 2026-12-05). Before, the table
 // held only the three private networks, so link-local, multicast and the
 // limited broadcast address were routed into the tun, and local discovery and
-// self-assigned links stopped working while connected.
+// self-assigned links stopped working while connected. The shared address
+// space joined them the same day, on a finding of the Cure53 audit.
 var wantLocalBypassV4 = []string{
-	"10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16",
+	"10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10",
 	"169.254.0.0/16", "224.0.0.0/4", "255.255.255.255/32",
 }
 
-// The capture set those six leave, in address order: the complement the sdk
+// The IPv6 local destinations, in the sdk's order.
+var wantLocalBypassV6 = []string{"fe80::/10", "fc00::/7", "ff00::/8"}
+
+// The capture set those seven leave, in address order: the complement the sdk
 // pins for every platform (sdk/tunnel_local_routes_test.go).
 var wantTunCaptureV4 = []string{
 	"0.0.0.0/5", "8.0.0.0/7", "11.0.0.0/8", "12.0.0.0/6", "16.0.0.0/4", "32.0.0.0/3",
-	"64.0.0.0/2", "128.0.0.0/3", "160.0.0.0/5", "168.0.0.0/8", "169.0.0.0/9",
-	"169.128.0.0/10", "169.192.0.0/11", "169.224.0.0/12", "169.240.0.0/13",
-	"169.248.0.0/14", "169.252.0.0/15", "169.255.0.0/16", "170.0.0.0/7", "172.0.0.0/12",
-	"172.32.0.0/11", "172.64.0.0/10", "172.128.0.0/9", "173.0.0.0/8", "174.0.0.0/7",
-	"176.0.0.0/4", "192.0.0.0/9", "192.128.0.0/11", "192.160.0.0/13", "192.169.0.0/16",
-	"192.170.0.0/15", "192.172.0.0/14", "192.176.0.0/12", "192.192.0.0/10", "193.0.0.0/8",
-	"194.0.0.0/7", "196.0.0.0/6", "200.0.0.0/5", "208.0.0.0/4", "240.0.0.0/5",
-	"248.0.0.0/6", "252.0.0.0/7", "254.0.0.0/8", "255.0.0.0/9", "255.128.0.0/10",
-	"255.192.0.0/11", "255.224.0.0/12", "255.240.0.0/13", "255.248.0.0/14",
+	"64.0.0.0/3", "96.0.0.0/6", "100.0.0.0/10", "100.128.0.0/9", "101.0.0.0/8",
+	"102.0.0.0/7", "104.0.0.0/5", "112.0.0.0/4", "128.0.0.0/3", "160.0.0.0/5",
+	"168.0.0.0/8", "169.0.0.0/9", "169.128.0.0/10", "169.192.0.0/11", "169.224.0.0/12",
+	"169.240.0.0/13", "169.248.0.0/14", "169.252.0.0/15", "169.255.0.0/16", "170.0.0.0/7",
+	"172.0.0.0/12", "172.32.0.0/11", "172.64.0.0/10", "172.128.0.0/9", "173.0.0.0/8",
+	"174.0.0.0/7", "176.0.0.0/4", "192.0.0.0/9", "192.128.0.0/11", "192.160.0.0/13",
+	"192.169.0.0/16", "192.170.0.0/15", "192.172.0.0/14", "192.176.0.0/12", "192.192.0.0/10",
+	"193.0.0.0/8", "194.0.0.0/7", "196.0.0.0/6", "200.0.0.0/5", "208.0.0.0/4",
+	"240.0.0.0/5", "248.0.0.0/6", "252.0.0.0/7", "254.0.0.0/8", "255.0.0.0/9",
+	"255.128.0.0/10", "255.192.0.0/11", "255.224.0.0/12", "255.240.0.0/13", "255.248.0.0/14",
 	"255.252.0.0/15", "255.254.0.0/16", "255.255.0.0/17", "255.255.128.0/18",
 	"255.255.192.0/19", "255.255.224.0/20", "255.255.240.0/21", "255.255.248.0/22",
 	"255.255.252.0/23", "255.255.254.0/24", "255.255.255.0/25", "255.255.255.128/26",
@@ -48,7 +53,9 @@ var wantTunCaptureV4 = []string{
 }
 
 // What IsLocalBypassV4 answers for an address: true sends it out the physical
-// adapter, false into the tun.
+// adapter, false into the tun. The bypassed probes are the local ranges' own
+// addresses; the captured ones are documentation addresses, the neighbors of
+// each range and the sdk's DNS stand-in.
 var localBypassV4Probes = []struct {
 	addr   string
 	bypass bool
@@ -57,6 +64,9 @@ var localBypassV4Probes = []struct {
 	{"172.16.0.1", true},
 	{"172.31.255.254", true},
 	{"192.168.1.1", true},
+	// the shared address space (carrier nat, overlay vpns)
+	{"100.64.0.1", true},
+	{"100.127.255.254", true},
 	{"169.254.1.1", true},
 	// the cloud metadata address goes to the physical adapter like the rest
 	// of link-local
@@ -64,23 +74,29 @@ var localBypassV4Probes = []struct {
 	// the tun's own fallback address: bypassed by the table, still reached
 	// through the tun's on-link /24, the longer prefix
 	{"169.254.2.1", true},
+	// mdns, llmnr and ssdp
 	{"224.0.0.251", true},
 	{"224.0.0.252", true},
 	{"239.255.255.250", true},
 	{"255.255.255.255", true},
-	{"8.8.8.8", false},
-	// shared address space (carrier nat) is not local
-	{"100.64.0.1", false},
+	{"192.0.2.1", false},
+	{"198.51.100.1", false},
+	{"203.0.113.1", false},
 	// the sdk's in-tunnel DNS stand-in: DNS stays in the tunnel
 	{"65.49.70.65", false},
-	{"255.255.255.254", false},
-	{"240.0.0.1", false},
-	{"192.0.2.1", false},
+	{"9.255.255.255", false},
+	{"11.0.0.0", false},
+	{"100.63.255.255", false},
+	{"100.128.0.0", false},
 	{"172.15.255.255", false},
 	{"172.32.0.0", false},
 	{"169.253.255.255", false},
 	{"169.255.0.0", false},
+	{"192.167.255.255", false},
+	{"192.169.0.0", false},
 	{"223.255.255.255", false},
+	{"240.0.0.1", false},
+	{"255.255.255.254", false},
 }
 
 // The NetPolicy.h tables as the compiler sees them, in canonical prefix text,
@@ -194,14 +210,17 @@ int main() {
 }
 
 // The route set and the WFP LAN permit are both built from kLocalBypassV4, so
-// it must name every local destination: the private networks, link-local,
-// multicast and the limited broadcast address. Everything else, the shared
-// address space and the tunnel's own DNS stand-in included, stays captured, and
+// it must name every local destination: the private networks, the shared
+// address space, link-local, multicast and the limited broadcast address.
+// Everything else, the tunnel's own DNS stand-in included, stays captured, and
 // the capture set is the exact complement the sdk pins.
 func TestLocalBypassKeepsLocalDestinationsOffTheTunnel(t *testing.T) {
 	tables := readNetPolicyTables(t)
 	if !slices.Equal(tables.localBypassV4, wantLocalBypassV4) {
 		t.Errorf("kLocalBypassV4 = %v, want %v", tables.localBypassV4, wantLocalBypassV4)
+	}
+	if !slices.Equal(tables.localBypassV6, wantLocalBypassV6) {
+		t.Errorf("kLocalBypassV6 = %v, want %v", tables.localBypassV6, wantLocalBypassV6)
 	}
 	for _, probe := range localBypassV4Probes {
 		bypass, ok := tables.probeBypassV4[probe.addr]
@@ -241,8 +260,11 @@ func TestLocalBypassKeepsLocalDestinationsOffTheTunnel(t *testing.T) {
 
 // kLocalBypassV4 and kLocalBypassV6 are the sdk's one list of local
 // destinations (tunnelExcludedRoutesIpv4/Ipv6 in tunnel_local_routes.go, which
-// Android and Apple read at run time). Read from the sdk beside this
-// repository (URNETWORK_SDK_SOURCE); skipped without one.
+// Android and Apple read at run time), in the sdk's order, and the capture sets
+// NetPolicy.h derives from them are the exact complements the sdk exports
+// (GetTunnelCaptureRoutesIpv4/Ipv6), computed here from the sdk's list. Read
+// from the sdk beside this repository (URNETWORK_SDK_SOURCE); skipped without
+// one.
 func TestLocalBypassAgreesWithTheSdk(t *testing.T) {
 	root := repositoryRoot(t)
 	sdkFile := filepath.Join(filepath.Dir(root), "sdk", "tunnel_local_routes.go")
@@ -254,36 +276,84 @@ func TestLocalBypassAgreesWithTheSdk(t *testing.T) {
 		t.Skipf("no sdk tunnel_local_routes.go beside this repository (set URNETWORK_SDK_SOURCE): %v", err)
 	}
 	sdk := string(data)
-	sdkPrefixes := func(name string) []string {
+	sdkPrefixes := func(name string) []netip.Prefix {
 		block := regexp.MustCompile(`(?s)\nvar ` + name + ` = \[\]netip\.Prefix\{(.*?)\n\}`).FindStringSubmatch(sdk)
 		if block == nil {
 			t.Fatalf("%s: no %s list; update this contract", sdkFile, name)
 		}
-		prefixes := []string{}
+		prefixes := []netip.Prefix{}
 		for _, match := range regexp.MustCompile(`netip\.MustParsePrefix\("([^"]+)"\)`).FindAllStringSubmatch(block[1], -1) {
 			prefix, err := netip.ParsePrefix(match[1])
 			if err != nil {
 				t.Fatalf("%s: %s holds %q: %v", sdkFile, name, match[1], err)
 			}
-			prefixes = append(prefixes, prefix.String())
+			prefixes = append(prefixes, prefix)
 		}
 		if len(prefixes) == 0 {
 			t.Fatalf("%s: %s holds no prefixes; update this contract", sdkFile, name)
 		}
-		slices.Sort(prefixes)
 		return prefixes
 	}
-	sorted := func(prefixes []string) []string {
-		prefixes = slices.Clone(prefixes)
-		slices.Sort(prefixes)
-		return prefixes
+	texts := func(prefixes []netip.Prefix) []string {
+		out := []string{}
+		for _, prefix := range prefixes {
+			out = append(out, prefix.String())
+		}
+		return out
 	}
 
 	tables := readNetPolicyTables(t)
-	if sdkV4, appV4 := sdkPrefixes("tunnelExcludedRoutesIpv4"), sorted(tables.localBypassV4); !slices.Equal(appV4, sdkV4) {
-		t.Errorf("NetPolicy.h kLocalBypassV4 %v is not the sdk's tunnelExcludedRoutesIpv4 %v", appV4, sdkV4)
+	sdkV4 := sdkPrefixes("tunnelExcludedRoutesIpv4")
+	sdkV6 := sdkPrefixes("tunnelExcludedRoutesIpv6")
+	if want := texts(sdkV4); !slices.Equal(tables.localBypassV4, want) {
+		t.Errorf("NetPolicy.h kLocalBypassV4 %v is not the sdk's tunnelExcludedRoutesIpv4 %v, in order", tables.localBypassV4, want)
 	}
-	if sdkV6, appV6 := sdkPrefixes("tunnelExcludedRoutesIpv6"), sorted(tables.localBypassV6); !slices.Equal(appV6, sdkV6) {
-		t.Errorf("NetPolicy.h kLocalBypassV6 %v is not the sdk's tunnelExcludedRoutesIpv6 %v", appV6, sdkV6)
+	if want := texts(sdkV6); !slices.Equal(tables.localBypassV6, want) {
+		t.Errorf("NetPolicy.h kLocalBypassV6 %v is not the sdk's tunnelExcludedRoutesIpv6 %v, in order", tables.localBypassV6, want)
 	}
+	if want := texts(localRoutesComplement(netip.MustParsePrefix("0.0.0.0/0"), sdkV4)); !slices.Equal(tables.tunCaptureV4, want) {
+		t.Errorf("kTunCaptureV4 %v is not the complement of the sdk's list %v", tables.tunCaptureV4, want)
+	}
+	if want := texts(localRoutesComplement(netip.MustParsePrefix("::/0"), sdkV6)); !slices.Equal(tables.tunCaptureV6, want) {
+		t.Errorf("kTunCaptureV6 %v is not the complement of the sdk's list %v", tables.tunCaptureV6, want)
+	}
+	// the fixtures this file pins the tables to are the sdk's too
+	if want := texts(sdkV4); !slices.Equal(wantLocalBypassV4, want) {
+		t.Errorf("wantLocalBypassV4 %v is not the sdk's list %v", wantLocalBypassV4, want)
+	}
+	if want := texts(sdkV6); !slices.Equal(wantLocalBypassV6, want) {
+		t.Errorf("wantLocalBypassV6 %v is not the sdk's list %v", wantLocalBypassV6, want)
+	}
+}
+
+// `all` minus `excluded` as the fewest aligned prefixes, in address order: a
+// prefix that overlaps no exclusion is kept whole, one an exclusion covers is
+// dropped, and one that strictly contains an exclusion is split in half. The
+// same arithmetic as the sdk's tunnelCaptureRoutes, written again here so the
+// compiled tables are checked against an independent derivation.
+func localRoutesComplement(all netip.Prefix, excluded []netip.Prefix) []netip.Prefix {
+	out := []netip.Prefix{}
+	var split func(prefix netip.Prefix)
+	split = func(prefix netip.Prefix) {
+		straddles := false
+		for _, exclusion := range excluded {
+			if exclusion.Bits() <= prefix.Bits() && exclusion.Contains(prefix.Addr()) {
+				return
+			}
+			if prefix.Bits() < exclusion.Bits() && prefix.Contains(exclusion.Addr()) {
+				straddles = true
+			}
+		}
+		if !straddles {
+			out = append(out, prefix)
+			return
+		}
+		high := prefix.Addr().AsSlice()
+		high[prefix.Bits()/8] |= 0x80 >> (prefix.Bits() % 8)
+		highAddr, _ := netip.AddrFromSlice(high)
+		split(netip.PrefixFrom(prefix.Addr(), prefix.Bits()+1))
+		split(netip.PrefixFrom(highAddr, prefix.Bits()+1))
+	}
+	split(all.Masked())
+	return out
 }

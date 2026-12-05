@@ -371,8 +371,8 @@ void NetPolicyV6Tests() {
     struct { uint8_t addr[16]; bool bypass; const char* label; } probes[] = {
         {{0x20, 0x01, 0x0d, 0xb8, 0, 0, 0, 0, 0, 0x65, 0, 0x49, 0, 0x70, 0, 0x65}, false,
          "2001:db8::65:49:70:65 (the SDK's in-tunnel resolver) is captured"},
-        {{0x26, 0x06, 0x47, 0x00, 0x47, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0x11, 0x11}, false,
-         "2606:4700:4700::1111 is captured"},
+        {{0x20, 0x01, 0x0d, 0xb8, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, false,
+         "2001:db8:ffff::1 (a public destination, documentation range) is captured"},
         {{0xfe, 0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, true, "fe80::1 bypasses"},
         {{0xfe, 0xbf, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, true,
          "febf::1 (top of fe80::/10) bypasses"},
@@ -423,9 +423,9 @@ void NetPolicyV6Tests() {
   }
   {
     TEST_CASE("v4TableIsTheSdkComplement");
-    // the complement of the sdk's six local IPv4 prefixes (NetPolicy.h); the
+    // the complement of the sdk's seven local IPv4 prefixes (NetPolicy.h); the
     // v4 table itself is pinned by tests/local_bypass_test.go
-    Check(net::kTunCaptureV4Count == 67, "the v4 capture set has 67 prefixes");
+    Check(net::kTunCaptureV4Count == 74, "the v4 capture set has 74 prefixes");
   }
 }
 

@@ -188,11 +188,14 @@ struct WfpConfig {
   // fallback happens in milliseconds.
   bool block_ipv6_when_disconnected = true;
 
-  // Block LLMNR (5355), mDNS (5353) and NetBIOS name service (137/138/139).
-  // Port 53 is not the only way a name becomes an address, and LLMNR in
-  // particular fires on ANY DNS failure — which is precisely the state this
-  // policy creates. Costs local device discovery (printers, casting) while
-  // connected; that is the trade, and it is why this is a field.
+  // Block LLMNR (5355), mDNS (5353) and NetBIOS name service (137/138/139),
+  // all but local discovery. Port 53 is not the only way a name becomes an
+  // address: a unicast query to a host's 5353 or 5355, or NetBIOS, would
+  // resolve around the tunnel resolver. Local discovery stays open in every
+  // state, the kill switch included (owner decision, 2026-12-05), as on iOS,
+  // macOS and Android: mDNS to 224.0.0.251 and ff02::fb and LLMNR to
+  // 224.0.0.252 and ff02::1:3, UDP, are lifted out of the blocks (WfpPolicy.cpp
+  // filter 13a), so printers, casting and the LAN's names keep working.
   bool block_local_name_resolution = true;
 
   // Full path to urnetworkd.exe. The single most important exemption: without

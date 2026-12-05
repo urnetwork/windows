@@ -48,9 +48,15 @@ struct V4Prefix {
 // it.
 //
 // Every local destination stays off the tunnel, in every mode (owner decision,
-// 2026-12-05): the private networks, link-local, multicast and the limited
-// broadcast address. Before that, link-local and all of 224.0.0.0/3 were
-// captured on purpose. What that protected is kept another way:
+// 2026-12-05): the private networks, the shared address space, link-local,
+// multicast and the limited broadcast address. Before that, link-local, the
+// shared address space and all of 224.0.0.0/3 were captured on purpose. What
+// that protected is kept another way:
+//
+//   100.64.0.0/10 — the shared address space (RFC 6598): a carrier's NAT and
+//     the other overlay VPNs on this machine, never a public destination. The
+//     Cure53 audit found the tunnel capturing it, and the owner decided it must
+//     bypass (2026-12-05). The default tun address is never drawn from it.
 //
 //   169.254.0.0/16 — link-local. The tun's own fallback address
 //     (169.254.2.1/24, TunnelController) stays reachable: its address
@@ -59,10 +65,12 @@ struct V4Prefix {
 //     same way. The cloud metadata address, 169.254.169.254, now goes to the
 //     physical adapter like the rest of link-local.
 //
-//   224.0.0.0/4 and 255.255.255.255/32 — multicast discovery (SSDP, mDNS) and
-//     broadcast reach the LAN, as they do without the tunnel. The name channels
-//     among them stay closed while connected: WfpPolicy blocks mDNS, LLMNR and
-//     NetBIOS by port in the DNS sublayer, where a block beats this table's
+//   224.0.0.0/4 and 255.255.255.255/32 — multicast discovery (SSDP, mDNS,
+//     LLMNR) and broadcast reach the LAN, as they do without the tunnel. Local
+//     discovery stays open in every state (owner decision, 2026-12-05):
+//     WfpPolicy lifts mDNS to 224.0.0.251 and LLMNR to 224.0.0.252 out of its
+//     name-resolution blocks, and still blocks NetBIOS and every other use of
+//     those ports by port in the DNS sublayer, where a block beats this table's
 //     permit (block_local_name_resolution). The rest of the reserved
 //     240.0.0.0/4 stays captured.
 //
@@ -74,6 +82,7 @@ inline constexpr V4Prefix kLocalBypassV4[] = {
     {0x0A000000u, 8},   // 10.0.0.0/8
     {0xAC100000u, 12},  // 172.16.0.0/12
     {0xC0A80000u, 16},  // 192.168.0.0/16
+    {0x64400000u, 10},  // 100.64.0.0/10
     {0xA9FE0000u, 16},  // 169.254.0.0/16
     {0xE0000000u, 4},   // 224.0.0.0/4
     {0xFFFFFFFFu, 32},  // 255.255.255.255/32
@@ -156,7 +165,7 @@ inline constexpr std::array<V4Prefix, kTunCaptureV4Count> kTunCaptureV4 = [] {
 // tunnel_local_routes_test.go), and what p7-gates.ps1 asserts against
 // ($P7RouteCnt). A change here is a change to the machine's routing table, so
 // it fails the build rather than surprising a gate.
-static_assert(kTunCaptureV4Count == 67,
+static_assert(kTunCaptureV4Count == 74,
               "the tun capture set changed size; update SelfTest.cpp's validated "
               "set and p7-gates.ps1's $P7RouteCnt, and re-run gate D before "
               "shipping this");
@@ -213,20 +222,24 @@ struct V6Prefix {
 // tunnel_local_routes.go), which Android and Apple read at run time, and
 // tests/local_bypass_test.go holds this copy to it.
 //
+// In the sdk's order, like the v4 table; the derived capture set below is in
+// address order whatever this order is.
+//
+//   fe80::/10 — link-local. Not routable off the link; carving it out keeps
+//     NDP-adjacent link traffic (printers, mDNS peers) on the physical link.
 //   fc00::/7  — unique local. The tun's OWN address is a ULA (the SDK draws it
 //     from fd00:7572:6e65::/48, DeviceLocal.tunnelLocalAddressIpv6), and it is
 //     still reachable while the range bypasses: the address assignment installs
 //     the tun's on-link /64, which wins on longest prefix over anything the
 //     physical adapter has for fc00::/7. Every OTHER ULA — a home router's
 //     fd00:: LAN — stays on the LAN, which is what the v4 RFC1918 bypass does.
-//   fe80::/10 — link-local. Not routable off the link; carving it out keeps
-//     NDP-adjacent link traffic (printers, mDNS peers) on the physical link.
 //   ff00::/8  — multicast, bypassed like 224.0.0.0/4 for v4: v6 depends on
 //     link-scope multicast (NDP, MLD, DHCPv6) to keep the physical link's own
-//     v6 up, and none of it is routable off the link. The mDNS/LLMNR blocks
-//     live in the DNS sublayer, where block beats permit, and match on port,
-//     so a multicast permit in Baseline cannot reopen them (the selftest
-//     asserts the blocks are present in every state).
+//     v6 up, and none of it is routable off the link. The name-resolution
+//     blocks live in the DNS sublayer, where block beats permit, and match on
+//     port, so a multicast permit in Baseline cannot reopen them; only mDNS to
+//     ff02::fb and LLMNR to ff02::1:3 are lifted out of them, for local
+//     discovery (the selftest asserts the blocks are present in every state).
 //
 //   ::1/128 is NOT in this table, and does not need to be: the loopback
 //     interface's own /128 route is the longest possible match and beats every
@@ -240,8 +253,8 @@ struct V6Prefix {
 // below has to move with it, on purpose.
 // ---------------------------------------------------------------------------
 inline constexpr V6Prefix kLocalBypassV6[] = {
-    {0xFC00'0000'0000'0000ull, 0, 7},   // fc00::/7
     {0xFE80'0000'0000'0000ull, 0, 10},  // fe80::/10
+    {0xFC00'0000'0000'0000ull, 0, 7},   // fc00::/7
     {0xFF00'0000'0000'0000ull, 0, 8},   // ff00::/8
 };
 

@@ -66,22 +66,24 @@ void Section(const char* name) { std::printf("\n== %s ==\n", name); }
 // table and it must be a deliberate one.
 constexpr net::V4Prefix kValidatedCaptureSet[] = {
     {0x00000000u, 5},  {0x08000000u, 7},  {0x0B000000u, 8},  {0x0C000000u, 6},
-    {0x10000000u, 4},  {0x20000000u, 3},  {0x40000000u, 2},  {0x80000000u, 3},
-    {0xA0000000u, 5},  {0xA8000000u, 8},  {0xA9000000u, 9},  {0xA9800000u, 10},
-    {0xA9C00000u, 11}, {0xA9E00000u, 12}, {0xA9F00000u, 13}, {0xA9F80000u, 14},
-    {0xA9FC0000u, 15}, {0xA9FF0000u, 16}, {0xAA000000u, 7},  {0xAC000000u, 12},
-    {0xAC200000u, 11}, {0xAC400000u, 10}, {0xAC800000u, 9},  {0xAD000000u, 8},
-    {0xAE000000u, 7},  {0xB0000000u, 4},  {0xC0000000u, 9},  {0xC0800000u, 11},
-    {0xC0A00000u, 13}, {0xC0A90000u, 16}, {0xC0AA0000u, 15}, {0xC0AC0000u, 14},
-    {0xC0B00000u, 12}, {0xC0C00000u, 10}, {0xC1000000u, 8},  {0xC2000000u, 7},
-    {0xC4000000u, 6},  {0xC8000000u, 5},  {0xD0000000u, 4},  {0xF0000000u, 5},
-    {0xF8000000u, 6},  {0xFC000000u, 7},  {0xFE000000u, 8},  {0xFF000000u, 9},
-    {0xFF800000u, 10}, {0xFFC00000u, 11}, {0xFFE00000u, 12}, {0xFFF00000u, 13},
-    {0xFFF80000u, 14}, {0xFFFC0000u, 15}, {0xFFFE0000u, 16}, {0xFFFF0000u, 17},
-    {0xFFFF8000u, 18}, {0xFFFFC000u, 19}, {0xFFFFE000u, 20}, {0xFFFFF000u, 21},
-    {0xFFFFF800u, 22}, {0xFFFFFC00u, 23}, {0xFFFFFE00u, 24}, {0xFFFFFF00u, 25},
-    {0xFFFFFF80u, 26}, {0xFFFFFFC0u, 27}, {0xFFFFFFE0u, 28}, {0xFFFFFFF0u, 29},
-    {0xFFFFFFF8u, 30}, {0xFFFFFFFCu, 31}, {0xFFFFFFFEu, 32},
+    {0x10000000u, 4},  {0x20000000u, 3},  {0x40000000u, 3},  {0x60000000u, 6},
+    {0x64000000u, 10}, {0x64800000u, 9},  {0x65000000u, 8},  {0x66000000u, 7},
+    {0x68000000u, 5},  {0x70000000u, 4},  {0x80000000u, 3},  {0xA0000000u, 5},
+    {0xA8000000u, 8},  {0xA9000000u, 9},  {0xA9800000u, 10}, {0xA9C00000u, 11},
+    {0xA9E00000u, 12}, {0xA9F00000u, 13}, {0xA9F80000u, 14}, {0xA9FC0000u, 15},
+    {0xA9FF0000u, 16}, {0xAA000000u, 7},  {0xAC000000u, 12}, {0xAC200000u, 11},
+    {0xAC400000u, 10}, {0xAC800000u, 9},  {0xAD000000u, 8},  {0xAE000000u, 7},
+    {0xB0000000u, 4},  {0xC0000000u, 9},  {0xC0800000u, 11}, {0xC0A00000u, 13},
+    {0xC0A90000u, 16}, {0xC0AA0000u, 15}, {0xC0AC0000u, 14}, {0xC0B00000u, 12},
+    {0xC0C00000u, 10}, {0xC1000000u, 8},  {0xC2000000u, 7},  {0xC4000000u, 6},
+    {0xC8000000u, 5},  {0xD0000000u, 4},  {0xF0000000u, 5},  {0xF8000000u, 6},
+    {0xFC000000u, 7},  {0xFE000000u, 8},  {0xFF000000u, 9},  {0xFF800000u, 10},
+    {0xFFC00000u, 11}, {0xFFE00000u, 12}, {0xFFF00000u, 13}, {0xFFF80000u, 14},
+    {0xFFFC0000u, 15}, {0xFFFE0000u, 16}, {0xFFFF0000u, 17}, {0xFFFF8000u, 18},
+    {0xFFFFC000u, 19}, {0xFFFFE000u, 20}, {0xFFFFF000u, 21}, {0xFFFFF800u, 22},
+    {0xFFFFFC00u, 23}, {0xFFFFFE00u, 24}, {0xFFFFFF00u, 25}, {0xFFFFFF80u, 26},
+    {0xFFFFFFC0u, 27}, {0xFFFFFFE0u, 28}, {0xFFFFFFF0u, 29}, {0xFFFFFFF8u, 30},
+    {0xFFFFFFFCu, 31}, {0xFFFFFFFEu, 32},
 };
 
 std::string PrefixText(const net::V4Prefix& p) {
@@ -95,8 +97,8 @@ std::string PrefixText(const net::V4Prefix& p) {
 void TestNetPolicyTable() {
   Section("NetPolicy — one table for the route set and the firewall's LAN permit");
 
-  Check(net::kTunCaptureV4Count == 67,
-        "the derived capture set has 67 prefixes",
+  Check(net::kTunCaptureV4Count == 74,
+        "the derived capture set has 74 prefixes",
         std::format("got {}", net::kTunCaptureV4Count));
 
   bool same = net::kTunCaptureV4Count == std::size(kValidatedCaptureSet);
@@ -166,18 +168,22 @@ void TestNetPolicyTable() {
       {0xC0A80001u, true, "192.168.0.1"},
       {0xAC0FFFFFu, false, "172.15.255.255 (just below 172.16/12)"},
       {0xAC200000u, false, "172.32.0.0 (just above 172.16/12)"},
-      {0x08080808u, false, "8.8.8.8"},
+      {0xC6336401u, false, "198.51.100.1 (a public destination, documentation range)"},
       {0xA9FE0201u, true,
        "169.254.2.1 (our own fallback tun address — bypassed; its on-link /24 "
        "wins)"},
       {0xA9FEA9FEu, true, "169.254.169.254 (link-local)"},
       {0xE00000FBu, true,
-       "224.0.0.251 (mDNS — multicast bypasses; the DNS sublayer still blocks "
-       "the port)"},
+       "224.0.0.251 (mDNS — multicast bypasses, and filter 13a lifts the group "
+       "out of the port blocks)"},
       {0xEFFFFFFAu, true, "239.255.255.250 (SSDP)"},
       {0xFFFFFFFFu, true, "255.255.255.255 (limited broadcast)"},
       {0xFFFFFFFEu, false, "255.255.255.254 (reserved, just below broadcast)"},
-      {0x64400001u, false, "100.64.0.1 (shared address space)"},
+      {0x64400001u, true,
+       "100.64.0.1 (shared address space — bypasses, owner decision 2026-12-05)"},
+      {0x647FFFFEu, true, "100.127.255.254 (top of the shared address space)"},
+      {0x643FFFFFu, false, "100.63.255.255 (just below 100.64/10)"},
+      {0x64800000u, false, "100.128.0.0 (just above 100.64/10)"},
       {0x41314641u, false, "65.49.70.65 (the SDK's tunnel DNS stand-in)"},
   };
   bool probesOk = true;
@@ -188,7 +194,7 @@ void TestNetPolicyTable() {
       probeDetail = p.label;
     }
   }
-  Check(probesOk, "IsLocalBypassV4 agrees with the table on 14 probe addresses",
+  Check(probesOk, "IsLocalBypassV4 agrees with the table on 17 probe addresses",
         probeDetail);
 }
 
@@ -255,8 +261,8 @@ void TestNetPolicyTableV6() {
 
   struct { uint8_t addr[16]; bool bypass; const char* label; } probes[] = {
       {{0x20, 0x01, 0x0d, 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, false, "2001:db8::1"},
-      {{0x26, 0x06, 0x47, 0x00, 0x47, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0x11, 0x11}, false,
-       "2606:4700:4700::1111"},
+      {{0x20, 0x01, 0x0d, 0xb8, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, false,
+       "2001:db8:ffff::1"},
       {{0xfe, 0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, true, "fe80::1"},
       {{0xfc, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, true, "fc00::1"},
       {{0xfd, 0x00, 0x75, 0x72, 0x6e, 0x65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, true,
@@ -282,8 +288,8 @@ void TestNetPolicyTableV6() {
   // the byte form round-trips, because the route and filter APIs take bytes
   const uint8_t linkLocal[16] = {0xfe, 0x80};
   const net::V6Prefix fromBytes = net::V6Prefix::FromBytes(linkLocal, 10);
-  Check(fromBytes == net::kLocalBypassV6[1] &&
-            fromBytes.Bytes() == net::kLocalBypassV6[1].Bytes(),
+  Check(fromBytes == net::kLocalBypassV6[0] &&
+            fromBytes.Bytes() == net::kLocalBypassV6[0].Bytes(),
         "V6Prefix::Bytes / FromBytes round-trip fe80::/10");
 }
 
@@ -1046,10 +1052,85 @@ void TestFilterSet() {
   Check(HasName(connected, "urnetwork-block-llmnr-v4") &&
             HasName(connected, "urnetwork-block-mdns-v4") &&
             HasName(connected, "urnetwork-block-netbios-v4"),
-        "LLMNR, mDNS and NetBIOS are blocked by default (LLMNR fires on every "
-        "DNS failure, which is the state this policy creates)");
-  Check(!HasName(nameOpen, "urnetwork-block-llmnr-v4"),
-        "block_local_name_resolution=false removes those three");
+        "LLMNR, mDNS and NetBIOS are blocked by default, all but local "
+        "discovery to the mDNS and LLMNR groups (filter 13a)");
+  Check(!HasName(nameOpen, "urnetwork-block-llmnr-v4") &&
+            !HasName(nameOpen, "urnetwork-permit-mdns-group-v4"),
+        "block_local_name_resolution=false removes those three, and the "
+        "discovery permits carved out of them");
+
+  // --- local discovery (owner decision, 2026-12-05) -------------------------
+  // mDNS to 224.0.0.251 and ff02::fb and LLMNR to 224.0.0.252 and ff02::1:3
+  // are lifted out of the name-resolution blocks in every state, the kill
+  // switch included: UDP, the group's port and the group's address only, at a
+  // weight above the blocks in the DNS sublayer. Over IPv6 the baseline also
+  // permits them and their link-local answers, for the states with the v6
+  // floor. NetBIOS stays blocked (the checks above).
+  {
+    struct Group {
+      const char* name;
+      bool v6;
+      uint16_t port;
+      uint32_t v4;
+      uint8_t v6Addr[16];
+    };
+    const Group groups[] = {
+        {"urnetwork-permit-mdns-group-v4", false, 5353, 0xE00000FBu, {}},
+        {"urnetwork-permit-llmnr-group-v4", false, 5355, 0xE00000FCu, {}},
+        {"urnetwork-permit-mdns-group-v6", true, 5353, 0,
+         {0xff, 0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xfb}},
+        {"urnetwork-permit-llmnr-group-v6", true, 5355, 0,
+         {0xff, 0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x01, 0, 0x03}},
+    };
+    const WfpFilterSpec* mdnsBlock = Find(connected, "urnetwork-block-mdns-v4");
+    bool exact = mdnsBlock != nullptr;
+    std::string detail;
+    for (const auto& [label, set] :
+         {std::pair<const char*, const Specs&>{"armed", armed},
+          {"connecting", connecting},
+          {"connected", connected},
+          {"connected v4-only", connectedLegacy}}) {
+      for (const auto& g : groups) {
+        const WfpFilterSpec* permit = Find(set, g.name);
+        bool udp = false, port = false, group = false;
+        if (permit) {
+          for (const auto& c : permit->conditions) {
+            if (c.field == WfpField::Protocol && c.number == 17) udp = true;
+            if (c.field == WfpField::RemotePort && c.number == g.port) port = true;
+            if (!g.v6 && c.field == WfpField::RemoteAddrV4 && c.v4_addr == g.v4 &&
+                c.v4_prefix == 32)
+              group = true;
+            if (g.v6 && c.field == WfpField::RemoteAddrV6 &&
+                std::memcmp(c.v6_addr, g.v6Addr, 16) == 0 && c.v6_prefix == 128)
+              group = true;
+          }
+        }
+        if (permit == nullptr || CountName(set, g.name) != 1 || permit->block ||
+            permit->sublayer != WfpSublayer::Dns ||
+            permit->layer != (g.v6 ? WfpLayer::ConnectV6 : WfpLayer::ConnectV4) ||
+            permit->conditions.size() != 3 || !udp || !port || !group ||
+            mdnsBlock == nullptr || permit->weight <= mdnsBlock->weight) {
+          exact = false;
+          detail = std::format("{}: {}", label, g.name);
+        }
+      }
+      for (const char* name : {"urnetwork-permit-mdns-v6-out", "urnetwork-permit-mdns-v6-in",
+                               "urnetwork-permit-llmnr-v6-out", "urnetwork-permit-llmnr-v6-in"}) {
+        const WfpFilterSpec* permit = Find(set, name);
+        if (permit == nullptr || CountName(set, name) != 1 || permit->block ||
+            permit->sublayer != WfpSublayer::Baseline || permit->conditions.size() != 3) {
+          exact = false;
+          detail = std::format("{}: {}", label, name);
+        }
+      }
+    }
+    Check(exact,
+          "every state lifts exactly mDNS and LLMNR to their groups (UDP, the "
+          "group's port and address) out of the name-resolution blocks, and "
+          "permits them over the IPv6 floor — local discovery reaches the LAN, "
+          "the kill switch included",
+          detail);
+  }
 
   WfpConfig noLan = cfg;
   noLan.allow_lan = false;
