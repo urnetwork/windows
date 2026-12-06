@@ -273,6 +273,24 @@ class AppController {
   void OnLowDataWarningEnded();
   // The window's copy of the notice (visible window only; resynced on show).
   void PublishLowDataWarning();
+  // ---- the hotspot proxy's join notification (sdk PROXY-DEVICES.md) ----
+  // A join the sdk says to notify (Notify: the setting on, and not a rejoin):
+  // the tray's notification, window or not, naming the device. Its click
+  // routes the event's link as a protocol activation's is (HandleDeepLink):
+  // Settings with the Hotspot proxy sheet, on the device.
+  //
+  // The tray's, as every notification of this app is. Windows shows one tray
+  // notification at a time and gives it no id of its own, so the event's
+  // NotificationTag cannot be applied: a device that joins again posts a new
+  // one rather than replacing its last. A toast with a Tag and a Group (the
+  // Windows App SDK's AppNotificationManager) would replace it, but in this
+  // unpackaged, self-contained app that means registering a COM activator and
+  // an app user model id at run time, a second sender beside the tray's in
+  // Windows' notification settings with a switch of its own, and a click that
+  // starts the app through the single-instance redirect as an AppNotification
+  // activation; none of it can be verified off Windows, and the blocked line
+  // reads the tray's switches (ReengageNotificationsPermitted).
+  void OnProxyDeviceJoined(hotspotproxy::JoinNotice const& notice);
   // ---- the trial reminder (SubscriptionState.h) ----
   // One family of the app's local notifications: the sdk's plan
   // (SubscriptionBalanceStore::TrialReminderPlan) is kept pending by the
@@ -295,6 +313,14 @@ class AppController {
   void KeepTrialReminder(substate::TrialReminderKept const& kept);
   // The reminder's click: the window, at Account's plan pane.
   void OpenAccountPlan();
+  // A hotspot proxy devices link (sdk PROXY-DEVICES.md), the one route of a
+  // protocol activation's (HandleDeepLink) and of the join notification's
+  // click: when the sdk's parser takes it, the window on Settings with the
+  // Hotspot proxy sheet shown on the link's device, and true; else nothing. A
+  // link only opens the screen; it never acts on a device. UI thread.
+  bool OpenHotspotProxyLink(const std::string& link);
+  // The window, on Settings with the Hotspot proxy sheet and the link.
+  void OpenHotspotProxySheet(const std::string& link);
   // ---- the network's Pro features in use (ProFeaturesNotice.h) ----
   // Opens the sdk's ProFeaturesViewController on the Api for this sign-in, its
   // listener first, then starts it (the first read of the proxies). One per
@@ -436,6 +462,11 @@ class AppController {
   // what the main window's low-data warning says, "" for nothing: until its
   // close, the next warning, or the next sign-in or sign-out
   std::wstring lowDataWarningMessage_;
+  // The link of the last join notification the tray showed, which its click
+  // opens: the tray tells a click with the tag it last showed and nothing of
+  // which notification it was, so a click on an older one in the notification
+  // centre opens the sheet on the latest join's device.
+  std::string proxyJoinLink_;
   bool connected_ = false;
   // #27: the last aggregate connection health a stats push carried, so the
   // tray can say Evaluating/Degraded instead of a false Connected. nullopt is

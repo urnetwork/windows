@@ -2516,6 +2516,23 @@ void MainWindow::OpenEarningsKeyScreen() {
   wallet_->OpenKeyScreenWhenReady();
 }
 
+void MainWindow::OpenHotspotProxySheet(std::string const& link) {
+  if (!Sdk().IsLoggedIn() || previewUi_) return;
+  HomeNav().SelectedItem(SettingsNavItem());
+  auto content = Content().try_as<FrameworkElement>();
+  if (content && !content.XamlRoot()) {
+    // a window made for this link: the sheet opens when its content loads,
+    // once
+    auto loaded = std::make_shared<winrt::event_token>();
+    *loaded = content.Loaded([weak = get_weak(), loaded, link](auto const& sender, auto const&) {
+      if (auto element = sender.try_as<FrameworkElement>()) element.Loaded(*loaded);
+      if (auto self = weak.get()) self->settings().OpenHotspotProxySheet(link);
+    });
+    return;
+  }
+  settings().OpenHotspotProxySheet(link);
+}
+
 void MainWindow::OpenAccountPlan() {
   if (!Sdk().IsLoggedIn() || previewUi_) return;
   // Account already selected raises no navigation, which would close a page up

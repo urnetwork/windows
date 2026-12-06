@@ -80,10 +80,18 @@ class SettingsPage {
   // Subscription, each exactly while the state has one, whatever the plan and
   // its store.
   void ApplySubscriptionState(substate::SubscriptionStateView const& state);
-  // The hotspot proxy's status as SdkHost pushed it, on the UI thread (the
-  // page's constructor binds the push): kept for the Hotspot proxy sheet that
-  // opens on it, and drawn by the one that shows. nullopt is no session.
-  void ApplyHotspotProxyStatus(std::optional<urnet::HotspotProxyStatus> const& status);
+  // The Hotspot proxy sheet's controller's snapshot as SdkHost pushed it, on the
+  // UI thread (the page's constructor binds the push), drawn by the sheet that
+  // shows. nullopt is no session. Nothing is kept: the controller is open only
+  // while the sheet shows, and the sheet's first snapshot is its own open's.
+  void ApplyProxyDevices(std::optional<SdkHost::ProxyDevicesSnapshot> const& snapshot);
+  // The Hotspot proxy sheet on a hotspot proxy devices link's device: the join
+  // notification's click or a protocol activation, once the window shows
+  // Settings (MainWindow::OpenHotspotProxySheet). The link goes to the sheet's
+  // controller (SdkHost::OpenHotspotProxyLink), which brings its device first;
+  // a sheet already showing takes it as it is. Nothing while another sheet
+  // shows: one ContentDialog at a time, and the link waits for no later open.
+  void OpenHotspotProxySheet(std::string const& link);
 
   // The update checker's snapshot changed (beta spec §5): the "Update" value
   // row in the Device pane's version section reads the running build plus the
@@ -256,7 +264,8 @@ class SettingsPage {
   // login screen's network sheet opens the same sheet before sign-in.
   winrt::fire_and_forget ShowVlessSheet();
   // Connections > Hotspot proxy: the proxy the service runs for the devices on
-  // this computer's hotspot (HotspotProxySheet.h), opened on the last status.
+  // this computer's hotspot and the devices using it (HotspotProxySheet.h), with
+  // its controller open while it shows (SdkHost::SetProxyDevicesShown).
   winrt::fire_and_forget ShowHotspotProxySheet();
   // About > App version: the release note the app bundles.
   winrt::fire_and_forget ShowReleaseNotesSheet();
@@ -400,8 +409,6 @@ class SettingsPage {
   std::shared_ptr<urnw::VlessSheet> vlessSheet_;
   std::shared_ptr<urnw::HotspotProxySheet> hotspotProxySheet_;
   std::shared_ptr<urnw::ReleaseNotesSheet> releaseNotesSheet_;
-  // the last hotspot proxy status SdkHost pushed (ApplyHotspotProxyStatus)
-  std::optional<urnet::HotspotProxyStatus> hotspotProxyStatus_;
 };
 
 }  // namespace urnw

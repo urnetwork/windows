@@ -3856,7 +3856,7 @@ správným způsobem</value>
     <comment>Hint under the Ignore battery optimizations row in builds that can ask for the exemption directly. Once the exemption is on, tapping the row opens Android's system battery optimization list, which by default shows only apps that are not optimized; the quoted labels are Android's own labels for the list filter and the per-app choice.</comment>
   </data>
   <data name="disconnect" xml:space="preserve">
-    <value>Odpojení</value>
+    <value>Odpojit</value>
     <comment>Disconnect VPN button text</comment>
   </data>
   <data name="disconnect_urnetwork_vpn" xml:space="preserve">
@@ -4932,7 +4932,7 @@ správným způsobem</value>
     <comment>Browser extension popup, under the button: a connect failed and the server gave no reason of its own (when it gives one, the popup shows that instead).</comment>
   </data>
   <data name="extension_data_limit_disconnect_first" xml:space="preserve">
-    <value>Pro nákup dat nejprve zvolte „Odpojení“. Do té doby platba neprojde.</value>
+    <value>Pro nákup dat nejprve zvolte „Odpojit“. Do té doby platba neprojde.</value>
     <comment>Browser extension popup, out-of-balance alert for a Pro account at its plan's data, while the extension holds the browser's traffic: ur.io's data packs (the Buy data button) can't load through URnetwork until the user disconnects, and nothing disconnects for them. Disconnect is the button above this line; name it by its own label (the disconnect key). The free plan's counterpart is insufficient_balance_disconnect_first.</comment>
   </data>
   <data name="extension_ip_checking" xml:space="preserve">
@@ -5274,13 +5274,33 @@ správným způsobem</value>
     <value>Proxy pro hotspot</value>
     <comment>The hotspot proxy: its row in Settings and the title of its screen. The app runs an HTTP and a SOCKS5 proxy on the device so the devices on its hotspot (a phone's Wi-Fi hotspot or USB tethering, iOS Personal Hotspot, a computer's mobile hotspot or Internet sharing) can use URnetwork.</comment>
   </data>
+  <data name="hotspot_proxy_allow" xml:space="preserve">
+    <value>Povolit</value>
+    <comment>Hotspot proxy screen: the button on a row of Blocked devices that lifts the block, so the device can connect again. Not tagged apple: there the same source text is the direct_update_allow key.</comment>
+  </data>
+  <data name="hotspot_proxy_blocked_devices" xml:space="preserve">
+    <value>Blokovaná zařízení</value>
+    <comment>Hotspot proxy screen, section heading over the devices the owner disconnected: each is kept from connecting until the owner taps Allow. Shown while the list is not empty.</comment>
+  </data>
+  <data name="hotspot_proxy_blocked_note" xml:space="preserve">
+    <value>Blokované zařízení, které získá novou adresu, se může znovu připojit.</value>
+    <comment>Hotspot proxy screen: the muted note under Blocked devices. A block is on the device's address, so a blocked device that the hotspot gives another address (or that changes its hardware address) is not blocked.</comment>
+  </data>
   <data name="hotspot_proxy_connect_to_share" xml:space="preserve">
     <value>Pro zahájení sdílení se připojte k URnetwork.</value>
     <comment>Status on the Hotspot proxy screen while the proxy is on and the part of the app that runs it is not running: on iPhone, iPad and Mac the proxy runs with the VPN, so it starts once URnetwork is connected; on Windows and Linux the URnetwork service cannot be reached.</comment>
   </data>
+  <data name="hotspot_proxy_connected_devices" xml:space="preserve">
+    <value>Připojená zařízení</value>
+    <comment>Hotspot proxy screen, section heading over the devices using the proxy now (like a phone's hotspot screen), with their count beside it. Shown while the proxy is on.</comment>
+  </data>
   <data name="hotspot_proxy_copy_details" xml:space="preserve">
     <value>Kopírovat údaje pro připojení</value>
     <comment>Button on the Hotspot proxy screen that copies the proxy addresses with their credentials, as HTTP and SOCKS5 proxy URLs, for another device.</comment>
+  </data>
+  <data name="hotspot_proxy_data_usage" xml:space="preserve">
+    <value>Využití dat</value>
+    <comment>Hotspot proxy screen, label of the session's data total: the bytes every device sent and received through the proxy since it was turned on, shown as an up and a down amount.</comment>
   </data>
   <data name="hotspot_proxy_description" xml:space="preserve">
     <value>Zařízení na vašem Wi-Fi hotspotu nebo připojená přes USB tethering mohou používat URnetwork přes proxy HTTP nebo SOCKS5 v tomto telefonu. Jejich provoz jde pouze přes URnetwork, takže když jste odpojeni, nic se nesdílí.</value>
@@ -5293,6 +5313,26 @@ správným způsobem</value>
   <data name="hotspot_proxy_description_personal_hotspot" xml:space="preserve">
     <value>Zařízení připojená k vašemu osobnímu hotspotu mohou používat URnetwork přes proxy HTTP nebo SOCKS5 v tomto zařízení. Jejich provoz jde pouze přes URnetwork, takže když jste odpojeni, nic se nesdílí.</value>
     <comment>Muted text under the switch on the Hotspot proxy screen on iPhone and iPad: who can use the proxy, how, and that their traffic only goes through the tunnel. Personal Hotspot is the iOS feature's name; use the name iOS shows in the language.</comment>
+  </data>
+  <data name="hotspot_proxy_device_count_full" xml:space="preserve">
+    <value>Zařízení: {0} z {1}</value>
+    <comment>Hotspot proxy screen: beside the Connected devices heading in place of the plain count, only while the list is full (the proxy takes at most {max} devices at once, today 64). {count} is the devices connected, {max} the limit. Not a plural: worded so it reads right for any count, since {count} and {max} are both shown.</comment>
+  </data>
+  <data name="hotspot_proxy_device_joined_body" xml:space="preserve">
+    <value>Zařízení {} používá vaši proxy pro hotspot.</value>
+    <comment>The notification's text when a device starts using the hotspot proxy. {name} is the device's name as the screen shows it: the owner's label, its host name, or its address (e.g. 192.168.43.20).</comment>
+  </data>
+  <data name="hotspot_proxy_device_joined_title" xml:space="preserve">
+    <value>K vaší proxy se připojilo zařízení</value>
+    <comment>The notification's title when a device starts using the hotspot proxy, posted only while Notify when a device joins is on.</comment>
+  </data>
+  <data name="hotspot_proxy_disconnect" xml:space="preserve">
+    <value>Odpojit</value>
+    <comment>Hotspot proxy screen: the button that disconnects a connected device and blocks it until the owner allows it, on the device's sheet and on its confirmation. Not tagged apple: there the same source text is the disconnect key.</comment>
+  </data>
+  <data name="hotspot_proxy_disconnect_confirm" xml:space="preserve">
+    <value>Odpojit zařízení {}? Nebude se moct znovu připojit, dokud ho nepovolíte.</value>
+    <comment>Hotspot proxy screen: the confirmation before Disconnect. {name} is the device's name as the list shows it: the owner's label, its host name, or its address (e.g. 192.168.43.20). A disconnected device is blocked until the owner taps Allow in Blocked devices.</comment>
   </data>
   <data name="hotspot_proxy_http" xml:space="preserve">
     <value>Proxy HTTP</value>
@@ -5309,6 +5349,30 @@ správným způsobem</value>
   <data name="hotspot_proxy_new_password_note" xml:space="preserve">
     <value>Nové heslo odpojí zařízení, která používají staré.</value>
     <comment>Muted note under the New password button on the Hotspot proxy screen: new credentials disconnect the devices signed in with the old ones.</comment>
+  </data>
+  <data name="hotspot_proxy_no_devices" xml:space="preserve">
+    <value>Nejsou připojena žádná zařízení</value>
+    <comment>Hotspot proxy screen: the empty state of the Connected devices list, while the proxy is on and no device uses it.</comment>
+  </data>
+  <data name="hotspot_proxy_notifications_blocked" xml:space="preserve">
+    <value>Oznámení pro URnetwork jsou vypnutá. Zapněte je v Nastavení, abyste věděli, kdy se připojí zařízení.</value>
+    <comment>Hotspot proxy screen: a warning line under the Notify when a device joins switch, shown while the switch is on and the system blocks this app's notifications, over the Open Settings button. Settings is the system's settings, where the app's notifications are turned on (Android Settings, iOS Settings, macOS System Settings, Windows Settings, the Linux desktop's settings). URnetwork is the app's name.</comment>
+  </data>
+  <data name="hotspot_proxy_notify_on_join" xml:space="preserve">
+    <value>Upozornit, když se připojí zařízení</value>
+    <comment>Hotspot proxy screen: the switch that turns on a notification each time a device starts using the proxy. Off until the owner turns it on.</comment>
+  </data>
+  <data name="hotspot_proxy_notify_on_join_help" xml:space="preserve">
+    <value>Dostanete upozornění, když zařízení začne používat vaši proxy.</value>
+    <comment>Hotspot proxy screen: the help line under the Notify when a device joins switch.</comment>
+  </data>
+  <data name="hotspot_proxy_open_notification_settings" xml:space="preserve">
+    <value>Otevřít Nastavení</value>
+    <comment>Hotspot proxy screen: the button under the line that says notifications are off; it opens the system's notification settings for this app (Android's app notification settings, iOS Settings, macOS System Settings &gt; Notifications, Windows Settings &gt; Notifications, the Linux desktop's notification settings).</comment>
+  </data>
+  <data name="hotspot_proxy_rename_device" xml:space="preserve">
+    <value>Přejmenovat</value>
+    <comment>Hotspot proxy screen: on a connected device's sheet, the button that saves the name the owner typed for the device (its label; an empty name returns to its host name or address).</comment>
   </data>
   <data name="hotspot_proxy_row_note" xml:space="preserve">
     <value>Sdílejte URnetwork se zařízeními na svém hotspotu.</value>
@@ -5451,11 +5515,11 @@ správným způsobem</value>
     <comment>Connection status shown when the network has no data balance left.</comment>
   </data>
   <data name="insufficient_balance_disconnect_first" xml:space="preserve">
-    <value>Pro přechod na vyšší tarif nejprve zvolte „Odpojení“. Do té doby platba neprojde.</value>
+    <value>Pro přechod na vyšší tarif nejprve zvolte „Odpojit“. Do té doby platba neprojde.</value>
     <comment>Out-of-balance alert, on the desktop builds whose checkout has to go through the tunnel (Windows, Linux), while the tunnel holds or blocks traffic. Their Disconnect lifts the kill switch too; apple and android say more (insufficient_balance_disconnect_first_kill_switch). Payment cannot reach the store until the user disconnects, and nothing disconnects for them; Disconnect is the button beside this line. Each translation names that button by its own label (the disconnect key).</comment>
   </data>
   <data name="insufficient_balance_disconnect_first_kill_switch" xml:space="preserve">
-    <value>Pro přechod na vyšší tarif nejprve zvolte „Odpojení“ a vypněte Kill switch, pokud je zapnutý. Do té doby platba neprojde.</value>
+    <value>Pro přechod na vyšší tarif nejprve zvolte „Odpojit“ a vypněte Kill switch, pokud je zapnutý. Do té doby platba neprojde.</value>
     <comment>Out-of-balance alert, on the apple and android builds whose checkout has to go through the tunnel (the macOS direct download, the Android Play flavor), while the tunnel holds traffic. Payment cannot reach the store until the user disconnects, and nothing disconnects for them; Disconnect is the button beside this line. On these apps a kill switch that is on keeps the tunnel up after a Disconnect and still stops the payment, so the line also says to turn it off. Each translation names Disconnect by its own label (the disconnect key) and the kill switch by the label of its setting (the kill_switch key).</comment>
   </data>
   <data name="insufficient_balance_exhausted" xml:space="preserve">

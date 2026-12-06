@@ -32,6 +32,7 @@
 #include "ExitDrain.h"
 #include "ExtenderPresentation.h"
 #include "ExtenderReset.h"
+#include "HotspotProxyPresentation.h"
 #include "MobileBroadband.h"
 #include "NetworkMenuPresentation.h"
 #include "FeedbackLogUpload.h"
@@ -664,14 +665,30 @@ class SdkHost {
   // drawer subscribes; nullopt once the session ends.
   using ProvideShareStatusHandler =
       std::function<void(std::optional<urnet::ProvideShareStatus>)>;
-  // The hotspot proxy's feed (sdk hotspot_proxy.go; Settings > Hotspot proxy):
-  // the status of the proxy the service runs beside the session's device, read
-  // through the device at each change its listener signals (the service coming
-  // and going among them) and once as the drawer subscribes; nullopt once the
-  // session ends. Pushed with hotspotProxyMutex_ held, so pushes arrive in the
-  // order of their reads: the handler only marshals.
-  using HotspotProxyStatusHandler =
-      std::function<void(std::optional<urnet::HotspotProxyStatus>)>;
+  // The Hotspot proxy sheet's feed (sdk hotspot_proxy.go, PROXY-DEVICES.md;
+  // Settings > Hotspot proxy): what the sheet's ProxyViewController holds of
+  // the proxy the service runs beside the session's device, its status and its
+  // devices, read whole from the controller's copy (never an rpc) as it opens
+  // and at each change its listener signals; nullopt while the sheet shows with
+  // no session, so no device to run a proxy. Pushed under
+  // proxyDevicesPublishMutex_, so pushes arrive in the order of their reads:
+  // the handler only marshals.
+  struct ProxyDevicesSnapshot {
+    urnet::HotspotProxyStatus status;
+    // the controller's devices, blocked devices, totals, limit and notify
+    // setting, gathered in the sdk's own shape
+    urnet::HotspotProxyDevices devices;
+    // the device a join notification's link opened the sheet on, "" for none
+    // (GetFocusDeviceId)
+    std::string focusDeviceId;
+    // the notify setting is on and Windows blocks the app's notifications
+    // (GetNotificationsBlocked)
+    bool notificationsBlocked = false;
+  };
+  using ProxyDevicesHandler = std::function<void(std::optional<ProxyDevicesSnapshot>)>;
+  // A device joined the proxy with Notify when a device joins on: the
+  // session's device told it, once per join (hotspotproxy::JoinNotices).
+  using ProxyDeviceJoinedHandler = std::function<void(hotspotproxy::JoinNotice)>;
   // RequestDnsBlockedCount's answer, on the reader's thread.
   using DnsBlockedCountHandler = std::function<void(int64_t)>;
   // The DNS editor's live lookups, newest first, and the count of the newer
@@ -1512,8 +1529,32 @@ class SdkHost {
   void SetProvideShareStatusHandler(ProvideShareStatusHandler h) {
     onProvideShareStatus_ = std::move(h);
   }
-  void SetHotspotProxyStatusHandler(HotspotProxyStatusHandler h) {
-    onHotspotProxyStatus_ = std::move(h);
+  // The Hotspot proxy sheet's ProxyViewController (sdk proxy_view_controller.go):
+  // open, and started, so the device pushes the usage about once a second,
+  // while the sheet shows and the window presents with a session, the DNS
+  // editor's lookups' twin; closed with the sheet, a hide or the session, and
+  // opened again on the next session's device while the sheet still shows. Each
+  // change is read whole and pushed through the handler. Returns at once: the
+  // open and the close run off the caller's thread.
+  void SetProxyDevicesHandler(ProxyDevicesHandler h) { onProxyDevices_ = std::move(h); }
+  void SetProxyDevicesShown(bool shown);
+  // A join notification's link (urnetwork://hotspot-proxy/devices, with a
+  // device or without), from the tray's notification or protocol activation:
+  // kept for the sheet's controller and handed to it (OpenLink) as it opens,
+  // or at once while it is open, which brings the link's device first. A
+  // sheet that closes first drops it. It only opens the screen and names a
+  // device; it never acts on one. Returns at once.
+  void OpenHotspotProxyLink(const std::string& link);
+  // Windows' answer for the app's notifications (the tray's are toasts),
+  // read now and told to the sheet's controller (SetSystemNotificationsAllowed),
+  // which decides the warning: as it opens, as the window comes to the front,
+  // and at the sheet's re-reads, since Windows tells no change of its switches.
+  // Nothing with no controller open. Returns at once.
+  void ReportHotspotProxyNotificationsAllowed();
+  // The join notification's feed: session-scoped, so it follows joins while the
+  // window is hidden; the app posts it (AppController).
+  void SetProxyDeviceJoinedHandler(ProxyDeviceJoinedHandler h) {
+    onProxyDeviceJoined_ = std::move(h);
   }
   // The DNS editor's blocked lookups count (connect ADBLOCK3RD I3), read while
   // the editor shows it: off the caller's thread, by the session's device
@@ -1988,17 +2029,36 @@ class SdkHost {
   // session's status.
   void SetProvideShareLimits(std::optional<int64_t> maxBytesPerSecond,
                              std::optional<int64_t> monthlyByteCount);
-  // The hotspot proxy's switch (sdk hotspot_proxy.go; Settings > Hotspot
-  // proxy): written through the session's device to the service's, which keeps
-  // the choice in its space and binds or closes the proxy's listeners at once;
-  // while the service is out of contact the DeviceRemote queues it for the next
-  // sync. What it changes comes back through the status handler. With no
-  // session nothing is written: the switch is disabled then.
+  // The Hotspot proxy sheet's writes (sdk hotspot_proxy.go, PROXY-DEVICES.md),
+  // each through the sheet's ProxyViewController, which runs its actions in
+  // call order and returns at once; they run on the write worker, in the order
+  // asked, after every write made before them. The controller passes each to
+  // the session's device and the service's, and what it changes comes back as
+  // the next snapshot. With no controller open (no session, or the sheet
+  // closed) nothing is written: the sheet's controls are disabled then.
+  //
+  // The switch: the service's device keeps the choice in its space and binds or
+  // closes the proxy's listeners at once; while the service is out of contact
+  // the DeviceRemote queues it for the next sync.
   void SetHotspotProxyEnabled(bool enabled);
   // New proxy credentials, which disconnect the devices signed in with the old
   // ones. Never queued: the DeviceRemote drops it while the service is out of
   // contact, and the sheet offers it only while the proxy is running.
   void RegenerateHotspotProxyCredentials();
+  // Notify when a device joins, off until turned on: kept in the space with the
+  // blocks and the labels; queued, as the switch, while the service is away.
+  void SetHotspotProxyNotifyOnJoin(bool notifyOnJoin);
+  // Closes every connection of the device and blocks its address until Allow;
+  // the sheet asks first. Dropped while the service is out of contact, as New
+  // password is.
+  void DisconnectHotspotProxyDevice(const std::string& deviceId);
+  // Lifts a block: the device can connect again, and joins as new.
+  void AllowHotspotProxyDevice(const std::string& deviceId);
+  // Names a device, or with an empty label removes its name; the sdk trims the
+  // label and cuts it to 64 characters.
+  void SetHotspotProxyDeviceLabel(const std::string& deviceId, const std::string& label);
+  // The focus device (a link's), or "" once the sheet has shown it.
+  void SetHotspotProxyFocusDeviceId(const std::string& deviceId);
   // The DNS editor's Update: written only while the device's settings are
   // still `opened`, the reading the editor opened on (EditorApply.h); the
   // views take the device's reading either way.
@@ -2873,12 +2933,6 @@ class SdkHost {
   // read beside it, mapped and pushed when it changed. Called on an SDK callback
   // thread.
   void PublishExtenderProvideStatus(std::optional<urnet::ExtenderProvideStatus> status);
-  // The hotspot proxy's status, read through the device and pushed, while the
-  // drawer is subscribed (hotspotProxyFeedOpen_). Its listener carries no
-  // status, so this is what it runs, on an SDK callback thread or, for a choice
-  // the DeviceRemote queued, on the write worker with mutex_ held; the seed
-  // runs it with mutex_ held. It never takes mutex_ itself.
-  void PublishHotspotProxyStatus();
   // Push one mapped view when it changed: a session's device's
   // (PublishExtenderProvideStatus) or, with no session, the provider-only
   // device's as get_provider_stats reported it (ShowProviderOnlyStatsLocked).
@@ -3010,19 +3064,71 @@ class SdkHost {
   std::vector<urnet::Sub> presentationSubs_;
   bool presentationActive_ = false;
 
-  // ---- the hotspot proxy feed (PublishHotspotProxyStatus) -------------------
+  // ---- the Hotspot proxy sheet's controller (SetProxyDevicesShown) ----------
   //
-  // Held across one read of the device and its push, so the pushes arrive in
-  // the order of their reads, and by ClearDrawer as it closes the feed, so a
-  // read in flight is waited out and none reaches device_ after the drawer is
-  // cleared (TeardownSessionLocked drops the device after that). A leaf lock:
-  // nothing is taken while it is held but the device's own lock, inside the
-  // read, and it comes after mutex_ when both are held (the seed, the clear,
-  // and a queued choice's push on the write worker).
-  std::mutex hotspotProxyMutex_;
-  // Open from SubscribeDrawer to ClearDrawer: reads only while the drawer is
-  // subscribed to the device.
-  bool hotspotProxyFeedOpen_ = false;
+  // Whether the sheet shows: written on the UI thread, read under mutex_.
+  std::atomic<bool> proxyDevicesShown_{false};
+  // The open controller, set and reset with mutex_ held (the opener's job, the
+  // presentation's open and close) and under drawerMutex_ too, so the write
+  // worker reaches it through ProxyController() without mutex_, which a
+  // bring-up holds for seconds. The listener holds it weakly, so a close never
+  // releases it under a read.
+  std::shared_ptr<urnet::ProxyViewController> proxyVc_;
+  // the session it was opened on, to close it through that session's device
+  std::uint64_t proxyVcSession_ = 0;
+  // its listener, under mutex_
+  std::optional<urnet::Sub> proxyDevicesSub_;
+  // Moved by every open and close: a read of a controller closed since, or of
+  // an older open, is dropped.
+  std::atomic<std::uint64_t> proxyDevicesGeneration_{0};
+  // A link waiting for the controller (OpenHotspotProxyLink), behind its own
+  // leaf lock: set on the UI thread, taken by the opener's job.
+  std::mutex proxyDevicesLinkMutex_;
+  std::string proxyDevicesLink_;
+  // The waiting link, cleared; "" for none.
+  std::string TakeProxyDevicesLink();
+  // Held across one read of the controller and its push, so the pushes arrive
+  // in the order of their reads; takes no other lock, so the controller may
+  // call its listener from anywhere, inside start() included.
+  std::mutex proxyDevicesPublishMutex_;
+  ProxyDevicesHandler onProxyDevices_;
+  // Opens or closes the controller for proxyDevicesShown_, under mutex_, as
+  // proxyDevicesOpener_'s job: a throw is logged, not propagated.
+  void ApplyProxyDevicesShownOnWorker();
+  // While the sheet shows, from the job and SubscribeDrawer; pushes the first
+  // snapshot itself. Caller holds mutex_.
+  void OpenProxyDevicesLocked();
+  // From the job and ClosePresentationLocked; never throws. With the sheet
+  // showing and no session left (`noSession`), pushes nullopt. Caller holds
+  // mutex_.
+  void CloseProxyDevicesLocked(bool noSession);
+  // The controller's status and devices, pushed: on the controller's thread, or
+  // for the first snapshot with mutex_ held.
+  void PublishProxyDevices(urnet::ProxyViewController const& controller, std::uint64_t generation);
+  // A reference to proxyVc_, null with none open; holds drawerMutex_ only for
+  // the copy.
+  std::shared_ptr<urnet::ProxyViewController> ProxyController();
+  // Runs `write` on the write worker with the open controller, if any.
+  void PostProxyWrite(const char* what, std::function<void(urnet::ProxyViewController&)> write);
+  // Stopped with statsPublisher_ for the same reason: its job takes mutex_.
+  CoalescedWorker proxyDevicesOpener_{[this] { ApplyProxyDevicesShownOnWorker(); }};
+
+  // ---- the hotspot proxy's join notification (SetProxyDeviceJoinedHandler) --
+  //
+  // The session whose joins are told and the joins it has told, behind their
+  // own leaf lock: never mutex_, because the listener runs on an sdk thread
+  // while a bootstrap holds mutex_ for seconds. Begun by BootstrapSession with
+  // the listener, ended by TeardownSessionLocked; a join of a session that
+  // ended or was replaced is dropped. The handler only marshals, so it runs
+  // under the lock, and no join of an ended session is told after the end.
+  std::mutex proxyDeviceEventMutex_;
+  // the sessionGeneration_ the listener belongs to; 0: none
+  std::uint64_t proxyDeviceEventGeneration_ = 0;
+  hotspotproxy::JoinNotices proxyDeviceJoins_;
+  ProxyDeviceJoinedHandler onProxyDeviceJoined_;
+  void BeginProxyDeviceEvents(std::uint64_t generation);
+  void EndProxyDeviceEvents();
+  void NoteProxyDeviceEvent(std::uint64_t generation, urnet::HotspotProxyDeviceEvent const& event);
 
   // ---- provider locations with NO service session (class A) -----------------
   //
@@ -3771,7 +3877,6 @@ class SdkHost {
   DnsSettingsHandler onDnsSettings_;
   DnsStatusHandler onDnsStatus_;
   ProvideShareStatusHandler onProvideShareStatus_;
-  HotspotProxyStatusHandler onHotspotProxyStatus_;
   BlockerEnabledHandler onBlockerEnabled_;
   TransportDistributionHandler onTransportDistribution_;
   ExtenderStatusHandler onExtenderStatus_;

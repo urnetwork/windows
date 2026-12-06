@@ -5275,13 +5275,33 @@ właściwy sposób</value>
     <value>Proxy hotspotu</value>
     <comment>The hotspot proxy: its row in Settings and the title of its screen. The app runs an HTTP and a SOCKS5 proxy on the device so the devices on its hotspot (a phone's Wi-Fi hotspot or USB tethering, iOS Personal Hotspot, a computer's mobile hotspot or Internet sharing) can use URnetwork.</comment>
   </data>
+  <data name="hotspot_proxy_allow" xml:space="preserve">
+    <value>Zezwól</value>
+    <comment>Hotspot proxy screen: the button on a row of Blocked devices that lifts the block, so the device can connect again. Not tagged apple: there the same source text is the direct_update_allow key.</comment>
+  </data>
+  <data name="hotspot_proxy_blocked_devices" xml:space="preserve">
+    <value>Zablokowane urządzenia</value>
+    <comment>Hotspot proxy screen, section heading over the devices the owner disconnected: each is kept from connecting until the owner taps Allow. Shown while the list is not empty.</comment>
+  </data>
+  <data name="hotspot_proxy_blocked_note" xml:space="preserve">
+    <value>Zablokowane urządzenie, które otrzyma nowy adres, może połączyć się ponownie.</value>
+    <comment>Hotspot proxy screen: the muted note under Blocked devices. A block is on the device's address, so a blocked device that the hotspot gives another address (or that changes its hardware address) is not blocked.</comment>
+  </data>
   <data name="hotspot_proxy_connect_to_share" xml:space="preserve">
     <value>Aby zacząć udostępniać, połącz się z URnetwork.</value>
     <comment>Status on the Hotspot proxy screen while the proxy is on and the part of the app that runs it is not running: on iPhone, iPad and Mac the proxy runs with the VPN, so it starts once URnetwork is connected; on Windows and Linux the URnetwork service cannot be reached.</comment>
   </data>
+  <data name="hotspot_proxy_connected_devices" xml:space="preserve">
+    <value>Połączone urządzenia</value>
+    <comment>Hotspot proxy screen, section heading over the devices using the proxy now (like a phone's hotspot screen), with their count beside it. Shown while the proxy is on.</comment>
+  </data>
   <data name="hotspot_proxy_copy_details" xml:space="preserve">
     <value>Kopiuj dane połączenia</value>
     <comment>Button on the Hotspot proxy screen that copies the proxy addresses with their credentials, as HTTP and SOCKS5 proxy URLs, for another device.</comment>
+  </data>
+  <data name="hotspot_proxy_data_usage" xml:space="preserve">
+    <value>Zużycie danych</value>
+    <comment>Hotspot proxy screen, label of the session's data total: the bytes every device sent and received through the proxy since it was turned on, shown as an up and a down amount.</comment>
   </data>
   <data name="hotspot_proxy_description" xml:space="preserve">
     <value>Urządzenia w Twoim hotspocie Wi-Fi lub podłączone przez USB mogą korzystać z URnetwork przez serwer proxy HTTP lub SOCKS5 w tym telefonie. Ich ruch przechodzi wyłącznie przez URnetwork, więc gdy nie masz połączenia, nic nie jest udostępniane.</value>
@@ -5294,6 +5314,26 @@ właściwy sposób</value>
   <data name="hotspot_proxy_description_personal_hotspot" xml:space="preserve">
     <value>Urządzenia w Twoim hotspocie osobistym mogą korzystać z URnetwork przez serwer proxy HTTP lub SOCKS5 na tym urządzeniu. Ich ruch przechodzi wyłącznie przez URnetwork, więc gdy nie masz połączenia, nic nie jest udostępniane.</value>
     <comment>Muted text under the switch on the Hotspot proxy screen on iPhone and iPad: who can use the proxy, how, and that their traffic only goes through the tunnel. Personal Hotspot is the iOS feature's name; use the name iOS shows in the language.</comment>
+  </data>
+  <data name="hotspot_proxy_device_count_full" xml:space="preserve">
+    <value>Urządzenia: {0} z {1}</value>
+    <comment>Hotspot proxy screen: beside the Connected devices heading in place of the plain count, only while the list is full (the proxy takes at most {max} devices at once, today 64). {count} is the devices connected, {max} the limit. Not a plural: worded so it reads right for any count, since {count} and {max} are both shown.</comment>
+  </data>
+  <data name="hotspot_proxy_device_joined_body" xml:space="preserve">
+    <value>{} korzysta z Twojego proxy hotspotu.</value>
+    <comment>The notification's text when a device starts using the hotspot proxy. {name} is the device's name as the screen shows it: the owner's label, its host name, or its address (e.g. 192.168.43.20).</comment>
+  </data>
+  <data name="hotspot_proxy_device_joined_title" xml:space="preserve">
+    <value>Urządzenie dołączyło do Twojego proxy</value>
+    <comment>The notification's title when a device starts using the hotspot proxy, posted only while Notify when a device joins is on.</comment>
+  </data>
+  <data name="hotspot_proxy_disconnect" xml:space="preserve">
+    <value>Rozłącz</value>
+    <comment>Hotspot proxy screen: the button that disconnects a connected device and blocks it until the owner allows it, on the device's sheet and on its confirmation. Not tagged apple: there the same source text is the disconnect key.</comment>
+  </data>
+  <data name="hotspot_proxy_disconnect_confirm" xml:space="preserve">
+    <value>Rozłączyć {}? Urządzenie nie połączy się ponownie, dopóki na to nie pozwolisz.</value>
+    <comment>Hotspot proxy screen: the confirmation before Disconnect. {name} is the device's name as the list shows it: the owner's label, its host name, or its address (e.g. 192.168.43.20). A disconnected device is blocked until the owner taps Allow in Blocked devices.</comment>
   </data>
   <data name="hotspot_proxy_http" xml:space="preserve">
     <value>Proxy HTTP</value>
@@ -5310,6 +5350,30 @@ właściwy sposób</value>
   <data name="hotspot_proxy_new_password_note" xml:space="preserve">
     <value>Nowe hasło rozłącza urządzenia, które używają starego.</value>
     <comment>Muted note under the New password button on the Hotspot proxy screen: new credentials disconnect the devices signed in with the old ones.</comment>
+  </data>
+  <data name="hotspot_proxy_no_devices" xml:space="preserve">
+    <value>Brak połączonych urządzeń</value>
+    <comment>Hotspot proxy screen: the empty state of the Connected devices list, while the proxy is on and no device uses it.</comment>
+  </data>
+  <data name="hotspot_proxy_notifications_blocked" xml:space="preserve">
+    <value>Powiadomienia URnetwork są wyłączone. Włącz je w Ustawieniach, aby wiedzieć, kiedy dołącza urządzenie.</value>
+    <comment>Hotspot proxy screen: a warning line under the Notify when a device joins switch, shown while the switch is on and the system blocks this app's notifications, over the Open Settings button. Settings is the system's settings, where the app's notifications are turned on (Android Settings, iOS Settings, macOS System Settings, Windows Settings, the Linux desktop's settings). URnetwork is the app's name.</comment>
+  </data>
+  <data name="hotspot_proxy_notify_on_join" xml:space="preserve">
+    <value>Powiadamiaj, gdy urządzenie dołączy</value>
+    <comment>Hotspot proxy screen: the switch that turns on a notification each time a device starts using the proxy. Off until the owner turns it on.</comment>
+  </data>
+  <data name="hotspot_proxy_notify_on_join_help" xml:space="preserve">
+    <value>Otrzymuj powiadomienie, gdy urządzenie zacznie korzystać z Twojego proxy.</value>
+    <comment>Hotspot proxy screen: the help line under the Notify when a device joins switch.</comment>
+  </data>
+  <data name="hotspot_proxy_open_notification_settings" xml:space="preserve">
+    <value>Otwórz Ustawienia</value>
+    <comment>Hotspot proxy screen: the button under the line that says notifications are off; it opens the system's notification settings for this app (Android's app notification settings, iOS Settings, macOS System Settings &gt; Notifications, Windows Settings &gt; Notifications, the Linux desktop's notification settings).</comment>
+  </data>
+  <data name="hotspot_proxy_rename_device" xml:space="preserve">
+    <value>Zmień nazwę</value>
+    <comment>Hotspot proxy screen: on a connected device's sheet, the button that saves the name the owner typed for the device (its label; an empty name returns to its host name or address).</comment>
   </data>
   <data name="hotspot_proxy_row_note" xml:space="preserve">
     <value>Udostępnij URnetwork urządzeniom w swoim hotspocie.</value>

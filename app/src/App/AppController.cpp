@@ -59,6 +59,9 @@ constexpr int kBalloonTrialReminder = 5;
 // The connection reminder's (ReengageReminders.h): its click is recorded as
 // the reminder opened, and opens the window, one tap from Connect.
 constexpr int kBalloonReengageReminder = 4;
+// A device joined the hotspot proxy (sdk PROXY-DEVICES.md): its click opens
+// the window on Settings with the Hotspot proxy sheet shown.
+constexpr int kBalloonHotspotProxyDeviceJoined = 6;
 std::unique_ptr<AppController> g_app;
 
 // The controller, and the SdkHost in it, outlive a thread still running inside
@@ -196,6 +199,10 @@ void AppController::Start() {
     if (tag == kBalloonTrialReminder) OpenAccountPlan();
     if (tag == kBalloonClientLimit) ShowWindow(nullptr);
     if (tag == kBalloonLowDataWarning) ShowWindow(nullptr);
+    // the notification's link, by the route a protocol activation's takes
+    if (tag == kBalloonHotspotProxyDeviceJoined) {
+      OpenHotspotProxyLink(proxyJoinLink_.empty() ? std::string(urnet::HotspotProxyDevicesLink) : proxyJoinLink_);
+    }
     if (tag == kBalloonReengageReminder) {
       reminders_.Opened();
       ShowWindow(nullptr);
@@ -387,6 +394,13 @@ void AppController::Start() {
   clientLimitTracker_ = urnet::newClientLimitNoticeTracker();
   sdk_.SetClientLimitHandler([this](std::optional<clientlimit::Reading> reading) {
     OnUi([this, reading] { OnClientLimit(reading); });
+  });
+  // A device joined the hotspot proxy with Notify when a device joins on
+  // (sdk PROXY-DEVICES.md): session-scoped too, so the tray posts it while
+  // the window is hidden. Windows has no screen in the service, so the app
+  // posts it; SdkHost tells each join once.
+  sdk_.SetProxyDeviceJoinedHandler([this](hotspotproxy::JoinNotice notice) {
+    OnUi([this, notice = std::move(notice)] { OnProxyDeviceJoined(notice); });
   });
   slowNotify_ = LoadAppPrefs().value(kSlowInternetNotifyPrefKey, true);
   failsafeNotice_ = FailsafeNotice(LoadAppPrefs().value(kFailsafeAnnouncedPrefKey, false));
@@ -1081,6 +1095,27 @@ void AppController::KeepTrialReminder(substate::TrialReminderKept const& kept) {
   if (after != before) SaveAppPref(kTrialReminderShownIdPrefKey, after);
 }
 
+bool AppController::OpenHotspotProxyLink(const std::string& link) {
+  // the sdk's parser decides what is one; the link is not logged
+  bool hotspotProxyLink = false;
+  try {
+    hotspotProxyLink = urnet::parseHotspotProxyDevicesLink(link).has_value();
+  } catch (const std::exception&) {
+    LogWarn("app: a link could not be read as a hotspot proxy link");
+  }
+  if (!hotspotProxyLink) return false;
+  LogInfo("app: a hotspot proxy link opens the devices sheet");
+  OpenHotspotProxySheet(link);
+  return true;
+}
+
+void AppController::OpenHotspotProxySheet(const std::string& link) {
+  ShowWindow(nullptr);
+  if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
+    self->OpenHotspotProxySheet(link);
+  }
+}
+
 void AppController::OpenAccountPlan() {
   ShowWindow(nullptr);
   if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
@@ -1360,6 +1395,21 @@ void AppController::OnLowDataWarningEnded() {
   LogInfo("app: low data warning -> over, new data arrived");
   lowDataWarningMessage_.clear();
   PublishLowDataWarning();
+}
+
+// ---- the hotspot proxy's join notification (sdk PROXY-DEVICES.md) ----------
+
+void AppController::OnProxyDeviceJoined(hotspotproxy::JoinNotice const& notice) {
+  // A device names itself to the hotspot: its name is external text, filtered
+  // as the window filters a network's name. One line per join, as the other
+  // notices log, without the device's name or address.
+  const std::wstring body = Format("hotspot_proxy_device_joined_body",
+                                   Widen(kit::SanitizeExternalDisplayText(notice.name)));
+  // what its click opens (the tray's click names no notification of its own)
+  proxyJoinLink_ = notice.link;
+  const bool posted =
+      tray_.ShowBalloon(Localized("hotspot_proxy_device_joined_title"), body, kBalloonHotspotProxyDeviceJoined);
+  LogInfo("app: a device joined the hotspot proxy: notification {}", posted ? "posted" : "refused");
 }
 
 void AppController::PublishLowDataWarning() {
@@ -1747,6 +1797,9 @@ void AppController::ShowWindowImpl(const POINT* anchor) {
       windowFocused_ = args.WindowActivationState() != WindowActivationState::Deactivated;
       balance_.SetFocused(windowFocused_);
       if (windowFocused_) RefreshProFeatures();
+      // back from Windows' notification settings, say: the Hotspot proxy
+      // sheet's controller hears Windows' answer again (nothing while closed)
+      if (windowFocused_) sdk_.ReportHotspotProxyNotificationsAllowed();
     });
   }
 
@@ -2024,6 +2077,8 @@ void AppController::HandleDeepLink(const std::string& url) {
     }
     return;
   }
+  // a join notification's link, from any program: the Hotspot proxy sheet
+  if (OpenHotspotProxyLink(url)) return;
   // the ur.io Top 200 page's "Open in the app": the sign sheet, pre-filled only
   if (top200sign::ParseSignLink(url).sign) {
     if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
