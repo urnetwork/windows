@@ -69,6 +69,7 @@ struct AuthLoginResult {
   std::optional<Network> network;
   std::optional<std::string> user_auth;
   std::optional<std::vector<std::string>> auth_allowed;
+  std::optional<std::string> network_name = {};
 };
 struct AuthLoginWithPasswordResult {
   std::optional<Error> error;
@@ -107,6 +108,7 @@ struct AuthResult {
   std::string error;
   int verify_send = 0;
   bool auth_needs_network = false, wallet_needs_network = false;
+  std::string network_name = {};
 };
 int VerifySendNoticeOf(const std::optional<urnet::Error>&) { return 0; }
 std::string NormalizeSeedphrase(const std::string& value) { return value; }
