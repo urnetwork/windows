@@ -402,9 +402,9 @@ void BittensorKeySheet::BuildMain() {
       keep.Click([weak = weak_from_this()](auto const&, auto const&) {
         auto self = weak.lock();
         if (!self) return;
-        // the sdk hides the words before it asks for two of them
-        self->flow_->confirmKeep();
-        self->Refresh();
+        // the sdk hides the words before it asks for two of them, which it
+        // reads from the store: off this thread (StepOffUi)
+        self->StepOffUi("keep", [](urnet::BittensorLocalKeyFlow& flow) { flow.confirmKeep(); });
       });
       saved.Children().Append(keep);
     }
@@ -531,7 +531,8 @@ UIElement BittensorKeySheet::BuildWords() {
 }
 
 // Tap to reveal: Windows Hello first for a stored key, then the sdk's Reveal,
-// which shows nothing to an answer that isn't authenticated.
+// which shows nothing to an answer that isn't authenticated, and reads a
+// stored key's phrase from its store: off this thread (StepOffUi).
 winrt::fire_and_forget BittensorKeySheet::TapToReveal() {
   auto self = shared_from_this();
   if (authenticating_ || closed_) co_return;
@@ -542,12 +543,24 @@ winrt::fire_and_forget BittensorKeySheet::TapToReveal() {
     authenticating_ = false;
   }
   if (closed_) co_return;
-  try {
-    flow_->reveal(authenticated);
-  } catch (std::exception const& e) {
-    LogWarn("bittensor key: reveal failed: {}", e.what());
-  }
-  Refresh();
+  StepOffUi("reveal", [authenticated](urnet::BittensorLocalKeyFlow& flow) { flow.reveal(authenticated); });
+}
+
+void BittensorKeySheet::StepOffUi(const char* what,
+                                  std::function<void(urnet::BittensorLocalKeyFlow&)> step) {
+  std::weak_ptr<BittensorKeySheet> weak = weak_from_this();
+  auto queue = queue_;
+  Sdk().PostFileWork("a Bittensor key step", [what, step = std::move(step), flow = flow_, queue, weak] {
+    try {
+      step(*flow);
+    } catch (std::exception const& e) {
+      LogWarn("bittensor key: {} failed: {}", what, e.what());
+    }
+    // the file worker's thread: the sheet is touched on the UI thread only
+    queue.TryEnqueue([weak] {
+      if (auto self = weak.lock()) self->Refresh();
+    });
+  });
 }
 
 // The explicit Copy. The sdk answers only while the words show, so there is no
@@ -633,8 +646,8 @@ void BittensorKeySheet::BuildDeleteExplained() {
     auto self = weak.lock();
     if (!self) return;
     self->deleteExplained_ = false;
-    self->flow_->confirmDelete();
-    self->Refresh();
+    // the two words are read from the store: off this thread (StepOffUi)
+    self->StepOffUi("delete", [](urnet::BittensorLocalKeyFlow& flow) { flow.confirmDelete(); });
   });
   children.Append(proceed);
 }

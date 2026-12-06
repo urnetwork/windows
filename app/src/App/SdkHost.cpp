@@ -375,8 +375,12 @@ SdkHost::~SdkHost() {
   proxyDevicesOpener_.Stop();
   // A transport delay read in flight is a call into the sdk as well.
   transportDelayReader_.Stop();
-  // So is a read of the stored sign-in.
+  // So is a read of the stored sign-in, and of the stored settings.
   storedSignInReader_.Stop();
+  storedSettingsReader_.Stop();
+  // The small files' jobs still posted run first (a preference a flow wrote
+  // is saved): they read and write files and call into the sdk.
+  fileWorker_.Stop();
   // So are a client limit read and a retry.
   clientLimitReader_.Stop();
   clientLimitRetrier_.Stop();
@@ -794,6 +798,13 @@ bool SdkHost::Initialize() {
 
     loggedIn_.store(!stored.byClientJwt.empty(), std::memory_order_release);
     PublishStoredSignIn(storedRevision, std::move(stored));
+    // The saved settings the window's pages show (StoredSettings), read here
+    // with the stored sign-in and for its reasons: the pages built right after
+    // this returns read them at once, and nothing else writes them yet.
+    {
+      const std::uint64_t settingsRevision = BeginStoredSettingsRead();
+      PublishStoredSettings(settingsRevision, ReadStoredSettingsFrom(*localState_));
+    }
     if (loggedIn_.load(std::memory_order_acquire)) {
       SetAuthState(AuthState::LoggedIn);
       // Resume the session off the UI path.
@@ -1456,20 +1467,25 @@ void SdkHost::CreateInstantAccount(std::function<void(InstantAccount)> done) {
 }
 
 void SdkHost::ConfirmInstantAccount(std::function<void(AuthResult)> done) {
-  std::string jwt;
-  std::uint64_t authEpoch = 0;
-  {
-    std::scoped_lock lock(mutex_);
-    if (!pendingInstantJwt_) {
-      if (done) done({false, false, "no instant account is pending"});
-      return;
+  // the confirm takes mutex_, which a pass holds through a bring-up, and the
+  // registration takes it again: on the write worker, after the writes asked
+  // before it, never on the ui thread that asks
+  PostWrite("confirm the instant account", [this, done = std::move(done)] {
+    std::string jwt;
+    std::uint64_t authEpoch = 0;
+    {
+      std::scoped_lock lock(mutex_);
+      if (!pendingInstantJwt_) {
+        if (done) done({false, false, "no instant account is pending"});
+        return;
+      }
+      jwt = *pendingInstantJwt_;
+      authEpoch = pendingInstantEpoch_;
+      pendingInstantJwt_.reset();
     }
-    jwt = *pendingInstantJwt_;
-    authEpoch = pendingInstantEpoch_;
-    pendingInstantJwt_.reset();
-  }
-  SetRegistrationAuthState(authEpoch, AuthState::Authenticating);
-  RegisterNetworkClient(jwt, done, authEpoch);
+    SetRegistrationAuthState(authEpoch, AuthState::Authenticating);
+    RegisterNetworkClient(jwt, done, authEpoch);
+  });
 }
 
 void SdkHost::DiscardInstantAccount() {
@@ -1774,6 +1790,11 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
         api_->setByJwt(stored.byJwt);
       }
       PublishStoredSignIn(storedRevision, std::move(stored));
+      // and the new space's saved settings, as Initialize() reads them
+      {
+        const std::uint64_t settingsRevision = BeginStoredSettingsRead();
+        PublishStoredSettings(settingsRevision, ReadStoredSettingsFrom(*localState_));
+      }
       ok = true;
     } catch (const std::exception& e) {
       LogError("sdkhost: switch network space to '{}' failed: {}", hostName, e.what());
@@ -7116,33 +7137,77 @@ PerformanceSettings SdkHost::CurrentPerformanceSettings() {
   return PerformanceSettingsFrom(profile);
 }
 
-PerformanceSettings SdkHost::StoredPerformanceSettings() {
-  std::optional<urnet::PerformanceProfile> profile;
+SdkHost::StoredSettings SdkHost::ReadStoredSettingsFrom(const urnet::LocalState& localState) {
+  // each as its getter read it, a failure as its getter answered one
+  StoredSettings read;
   try {
-    if (localState_) profile = localState_->getPerformanceProfile();
+    // kill switch == !routeLocal (SdkHost.h)
+    read.killSwitch = !localState.getRouteLocal();
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: get the stored route local failed: {}", e.what());
+  }
+  try {
+    read.provideControlMode = localState.getProvideControlMode();
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: get the stored provide control mode failed: {}", e.what());
+  }
+  try {
+    read.performanceProfile = localState.getPerformanceProfile();
   } catch (const std::exception& e) {
     LogWarn("sdkhost: get the stored performance profile failed: {}", e.what());
+  }
+  try {
+    read.blockActionOverrides = localState.getBlockActionOverrides();
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: current app rules failed: {}", e.what());
+  }
+  return read;
+}
+
+std::uint64_t SdkHost::BeginStoredSettingsRead() {
+  std::scoped_lock lock(storedSettingsMutex_);
+  return ++storedSettingsBegun_;
+}
+
+void SdkHost::PublishStoredSettings(std::uint64_t revision, StoredSettings read) {
+  std::scoped_lock lock(storedSettingsMutex_);
+  // a read begun after this one has shown what it found: this one is older
+  if (revision <= storedSettingsPublished_) return;
+  storedSettingsPublished_ = revision;
+  // the value it replaces goes with `read`, after the lock
+  std::swap(storedSettings_, read);
+}
+
+void SdkHost::ReadStoredSettings() {
+  // the revision before the handle (BeginStoredSettingsRead)
+  const std::uint64_t revision = BeginStoredSettingsRead();
+  StoredSettings read;
+  if (const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead()) {
+    read = ReadStoredSettingsFrom(*localState);
+  }
+  PublishStoredSettings(revision, std::move(read));
+}
+
+PerformanceSettings SdkHost::StoredPerformanceSettings() {
+  storedSettingsReader_.Request();
+  std::optional<urnet::PerformanceProfile> profile;
+  {
+    std::scoped_lock lock(storedSettingsMutex_);
+    profile = storedSettings_.performanceProfile;
   }
   return PerformanceSettingsFrom(profile);
 }
 
 bool SdkHost::StoredKillSwitch() {
-  try {
-    // kill switch == !routeLocal (SdkHost.h)
-    if (localState_) return !localState_->getRouteLocal();
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: get the stored route local failed: {}", e.what());
-  }
-  return false;  // no state at all: claim the permissive default, not the strict one
+  storedSettingsReader_.Request();
+  std::scoped_lock lock(storedSettingsMutex_);
+  return storedSettings_.killSwitch;
 }
 
 std::string SdkHost::StoredProvideControlMode() {
-  try {
-    if (localState_) return localState_->getProvideControlMode();
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: get the stored provide control mode failed: {}", e.what());
-  }
-  return "never";
+  storedSettingsReader_.Request();
+  std::scoped_lock lock(storedSettingsMutex_);
+  return storedSettings_.provideControlMode;
 }
 
 void SdkHost::ReadDrawerSeedOnWorker() {
@@ -7187,6 +7252,8 @@ void SdkHost::SetPerformanceSettings(const PerformanceSettings& settings) {
     } catch (const std::exception& e) {
       LogWarn("sdkhost: set performance profile failed: {}", e.what());
     }
+    // what StoredPerformanceSettings shows now
+    ReadStoredSettings();
   });
 }
 
@@ -7258,6 +7325,8 @@ void SdkHost::SetKillSwitch(bool on, std::function<void(bool applied, bool actua
         LogWarn("sdkhost: persist route local failed: {}", e.what());
         ok = false;
       }
+      // what StoredKillSwitch shows now
+      ReadStoredSettings();
       try {
         if (device_) device_->setRouteLocal(!on);
       } catch (const std::exception& e) {
@@ -7310,6 +7379,8 @@ void SdkHost::SetProvideControlMode(const std::string& mode) {
     } catch (const std::exception& e) {
       LogWarn("sdkhost: set provide control mode failed: {}", e.what());
     }
+    // what StoredProvideControlMode shows now
+    ReadStoredSettings();
     // No session: the provider-only device follows the new mode — started for a
     // mode that provides while disconnected, stopped for one that does not. On
     // the session worker: starting one builds a DeviceLocal in the service.
@@ -7873,6 +7944,11 @@ void SdkHost::PostWrite(const char* what, std::function<void()> job) {
   if (!writer_.Post(std::move(job))) LogInfo("sdkhost: '{}' dropped: the app is quitting", what);
 }
 
+void SdkHost::PostFileWork(const char* what, std::function<void()> job) {
+  // refused only once the quit or the destructor stopped the worker
+  if (!fileWorker_.Post(std::move(job))) LogInfo("sdkhost: '{}' dropped: the app is quitting", what);
+}
+
 std::string SdkHost::PostRuleCreate(const char* what, const std::vector<std::string>& hosts,
                                     std::function<void(urnet::BlockActionOverride&)> shape) {
   // The id is the caller's at once, for its undo, which removes by id: it is
@@ -7978,6 +8054,8 @@ void SdkHost::SetAppRule(const std::string& imagePath, bool includeInTunnel) {
     } catch (const std::exception& e) {
       LogWarn("sdkhost: set app rule failed: {}", e.what());
     }
+    // what CurrentAppRules shows now
+    ReadStoredSettings();
   });
 }
 
@@ -8001,27 +8079,29 @@ void SdkHost::RemoveAppRule(const std::string& imagePath) {
     } catch (const std::exception& e) {
       LogWarn("sdkhost: remove app rule failed: {}", e.what());
     }
+    // what CurrentAppRules shows now
+    ReadStoredSettings();
   });
 }
 
 std::vector<AppRule> SdkHost::CurrentAppRules() {
-  const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
+  storedSettingsReader_.Request();
+  // the offline source of truth, so the sheet works while disconnected, as
+  // the stored settings last read it
+  std::optional<urnet::BlockActionOverrideList> list;
+  {
+    std::scoped_lock lock(storedSettingsMutex_);
+    list = storedSettings_.blockActionOverrides;
+  }
   std::vector<AppRule> rules;
-  try {
-    // Read the offline source of truth so the sheet works while disconnected.
-    std::optional<urnet::BlockActionOverrideList> list;
-    if (localState) list = localState->getBlockActionOverrides();
-    if (list) {
-      for (const auto& over : *list) {
-        if (!over.AppIds || over.AppIds->empty()) continue;  // app rules only
-        AppRule rule;
-        rule.imagePath = over.AppIds->front();
-        rule.includeInTunnel = !(over.RouteOverride && over.RouteOverride->Local);
-        rules.push_back(std::move(rule));
-      }
+  if (list) {
+    for (const auto& over : *list) {
+      if (!over.AppIds || over.AppIds->empty()) continue;  // app rules only
+      AppRule rule;
+      rule.imagePath = over.AppIds->front();
+      rule.includeInTunnel = !(over.RouteOverride && over.RouteOverride->Local);
+      rules.push_back(std::move(rule));
     }
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: current app rules failed: {}", e.what());
   }
   return rules;
 }
@@ -10420,6 +10500,9 @@ void SdkHost::SignOutTailLocked() {
     // the wiped sign-in, shown before the LoggedOut push below; a read begun
     // before the wipe that lands after this one is dropped
     ReadStoredSignIn();
+    // the wipe took the account's saved settings too: their defaults, shown
+    // the same way
+    ReadStoredSettings();
     // and the credential the api attaches to its calls, which the next
     // sign-in's own calls would otherwise carry until it installs its own
     if (api_) api_->setByJwt("");
@@ -10682,6 +10765,9 @@ void SdkHost::QuitInOrder(std::chrono::steady_clock::time_point start) {
   proxyDevicesOpener_.Stop();
   transportDelayReader_.Stop();
   storedSignInReader_.Stop();
+  storedSettingsReader_.Stop();
+  // the small files' jobs still posted run first
+  fileWorker_.Stop();
   clientLimitReader_.Stop();
   clientLimitRetrier_.Stop();
   clientLimitChangeRetrier_.Stop();

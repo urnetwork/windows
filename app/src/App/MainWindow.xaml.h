@@ -828,6 +828,9 @@ struct MainWindow : MainWindowT<MainWindow> {
   bool identityPro_ = false;
   bool statusSignedIn_ = false;
   bool statusConnected_ = false;
+  // the connect.first memory key NoteConnected last asked about: every stats
+  // push while connected comes there, and one ask a network is enough
+  std::string firstConnectAsked_;
   std::string statusLocationName_;
   int64_t statusDownBps_ = 0;
   int64_t statusUpBps_ = 0;

@@ -275,12 +275,15 @@ func TestReengageSdkHostWiring(t *testing.T) {
 	provideRequire(t, "ClientEvents.h", stripComments(readAppSource(t, "ClientEvents.h")),
 		"uint64_t Handle() const { return handle_; }")
 
-	// every plan response the app reads
+	// every plan response the app reads, handed to the sdk off the UI thread, in
+	// order (SdkHost::PostFileWork; ui_thread_files_test.go)
 	balance := stripComments(readAppSource(t, "SubscriptionBalance.cpp"))
 	apply := definitionBody(t, "SubscriptionBalance.cpp", balance,
 		"void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& result) {")
 	provideRequire(t, "SubscriptionBalanceStore::Apply", apply,
-		"if (const std::shared_ptr<ReengageInApp> reengage = sdk_.Reengage()) reengage->SetPlan(result);")
+		"if (std::shared_ptr<ReengageInApp> reengage = sdk_.Reengage()) {",
+		`sdk_.PostFileWork("the re-engagement plan", [reengage = std::move(reengage), result] {`,
+		"reengage->SetPlan(result);")
 }
 
 // The reminder: the sdk's plan kept on the UI thread's timers, a moment that

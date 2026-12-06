@@ -2581,9 +2581,20 @@ void MainWindow::NoteConnected() {
   const std::string networkId = byJwt->NetworkId ? *byJwt->NetworkId : byJwt->NetworkName;
   if (networkId.empty()) return;
   const std::string key = "connect_first_" + networkId;
-  if (urnw::LoadAppPrefs().value(key, false)) return;
-  urnw::SaveAppPref(key.c_str(), true);
-  Sdk().events().ConnectFirst();
+  // every stats push while connected comes here: the memory is asked once a
+  // network (firstConnectAsked_)
+  if (key == firstConnectAsked_) return;
+  firstConnectAsked_ = key;
+  // The memory is the app prefs file: read and written off this thread
+  // (SdkHost::PostFileWork), and the event sent back on this one, as before.
+  auto queue = DispatcherQueue();
+  Sdk().PostFileWork("a network's first connect", [queue, key] {
+    if (urnw::LoadAppPrefs().value(key, false)) return;
+    urnw::SaveAppPref(key.c_str(), true);
+    queue.TryEnqueue([] {
+      if (Sdk().eventsReady()) Sdk().events().ConnectFirst();
+    });
+  });
 }
 
 // The upgrade sheet opened straight on the checkout for the plan the

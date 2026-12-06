@@ -79,6 +79,12 @@ class BittensorKeySheet : public std::enable_shared_from_this<BittensorKeySheet>
   void UpdateConfirm();
   winrt::Microsoft::UI::Xaml::UIElement BuildWords();
   winrt::fire_and_forget TapToReveal();
+  // A flow step that reads the stored phrase (a reveal, the two words a keep
+  // or a delete asks): the sdk asks the key store (BittensorKeyStore: the key
+  // file and DPAPI's unprotect) on the caller's thread, so the step runs off
+  // the UI thread, after the steps asked before it (SdkHost::PostFileWork), and
+  // the sheet refreshes back on it. `what` names it in the log.
+  void StepOffUi(const char* what, std::function<void(urnet::BittensorLocalKeyFlow&)> step);
   void Copy();
   void ExplainDelete();
   void OnWordsTyped();
