@@ -356,11 +356,12 @@ void WalletConnect::OpenGoogleOAuth(const std::string& apiUrl, const std::string
   OpenUrl(url);
 }
 
-void WalletConnect::OpenMicrosoftOAuth(const std::string& startUrl) {
+void WalletConnect::OpenApiSignIn(const std::string& provider, const std::string& startUrl,
+                                  const std::string& failure) {
   if (!startUrl.empty() && TryOpenUrl(startUrl)) return;
   // no attempt to start, or no browser started: the sign-in's own error line
-  LogError("wallet bridge: the Microsoft sign-in did not open in the browser");
-  if (on_error) on_error(Narrow(Localized("error_signing_in_with_microsoft")));
+  LogError("wallet bridge: the {} sign-in did not open in the browser", provider);
+  if (on_error) on_error(failure);
 }
 
 void WalletConnect::OpenAppleOAuth(const std::string& apiUrl, const std::string& state,
@@ -403,10 +404,15 @@ void WalletConnect::HandleOAuthReturn(const std::string& url) {
 }
 
 bool WalletConnect::HandleDeepLink(const std::string& url) {
-  // a Microsoft return is the sdk attempt's to read, whole: the sdk says which
-  // urls are one (urnetwork://oauth/microsoft)
+  // a Microsoft or X return is the sdk attempt's to read, whole: the sdk says
+  // which urls are one (urnetwork://oauth/microsoft, urnetwork://oauth/x), so
+  // neither reaches HandleOAuthReturn, which knows only Apple and Google
   if (urnet::isMicrosoftSignInReturnUrl(url)) {
     if (on_microsoft_return) on_microsoft_return(url);
+    return true;
+  }
+  if (urnet::isXSignInReturnUrl(url)) {
+    if (on_x_return) on_x_return(url);
     return true;
   }
   std::string host, query;

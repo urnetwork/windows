@@ -1,15 +1,18 @@
 // Executable spec for adding a sign-in method (App/AddSignIn.h): Settings'
-// add sheet offers the same options as ur.io and the other apps (Apple,
-// Google, Microsoft, a Solana or Bittensor wallet, email or phone), and adding one only
-// ever posts the credential to addAuth on the current network; it never signs
-// in as the added identity. Run against the SAME header the app compiles, on
-// any host with a C++20 compiler, with a fake session that holds each answer
-// until the test releases it.
+// add sheet offers the same options as ur.io and the other apps (the single
+// sign-on stack's Google, Apple, Microsoft and X, a Solana or Bittensor wallet,
+// email or phone), a provider only while the sign-on stack lists it (the
+// stack's rules, App/SsoStack.h, are here too), and adding one only ever posts
+// the credential to addAuth on the current network; it never signs in as the
+// added identity. Run against the SAME headers the app compiles, on any host
+// with a C++20 compiler, with a fake session that holds each answer until the
+// test releases it.
 //
 //   c++ -std=c++20 -I ../src/App add-sign-in-tests.cpp -o /tmp/add-sign-in-tests && /tmp/add-sign-in-tests
 //
 // SPDX-License-Identifier: MPL-2.0
 
+#include <algorithm>
 #include <functional>
 #include <iostream>
 #include <string>
@@ -18,8 +21,10 @@
 
 #include "AddSignIn.h"
 #include "BittensorWalletFlow.h"
+#include "SsoStack.h"
 
 namespace asi = urnw::add_sign_in;
+namespace sso = urnw::sso;
 
 namespace {
 
@@ -64,13 +69,14 @@ class FakeSession : public asi::AddSignInSession {
 };
 
 void TestOptions() {
-  // every app's option set, in ur.io's order
-  Expect("five methods", asi::kMethodCount == 5);
-  Expect("apple first", asi::kMethods[0] == asi::Method::Apple);
-  Expect("google second", asi::kMethods[1] == asi::Method::Google);
+  // every option, in the sign-on stack's order, then a wallet and an email
+  Expect("six methods", asi::kMethodCount == 6);
+  Expect("google first", asi::kMethods[0] == asi::Method::Google);
+  Expect("apple second", asi::kMethods[1] == asi::Method::Apple);
   Expect("microsoft third", asi::kMethods[2] == asi::Method::Microsoft);
-  Expect("wallet fourth", asi::kMethods[3] == asi::Method::Wallet);
-  Expect("email last", asi::kMethods[4] == asi::Method::Email);
+  Expect("x fourth", asi::kMethods[3] == asi::Method::X);
+  Expect("wallet fifth", asi::kMethods[4] == asi::Method::Wallet);
+  Expect("email last", asi::kMethods[5] == asi::Method::Email);
   Expect("opens on email", asi::kDefaultMethod == asi::Method::Email);
   Expect("two wallet chains", asi::kWalletChainCount == 2);
   Expect("solana first", asi::kWalletChains[0] == asi::WalletChain::Solana);
@@ -78,17 +84,22 @@ void TestOptions() {
   Expect("labels", asi::MethodLabelKey(asi::Method::Apple) == "apple" &&
                        asi::MethodLabelKey(asi::Method::Google) == "google" &&
                        asi::MethodLabelKey(asi::Method::Microsoft) == "microsoft" &&
+                       asi::MethodLabelKey(asi::Method::X) == "x" &&
                        asi::MethodLabelKey(asi::Method::Wallet) == "wallet" &&
                        asi::MethodLabelKey(asi::Method::Email) == "site_app_email");
+  // the sign-in screen's labels: one button, one label, on both screens
   Expect("provider buttons", asi::ProviderButtonKey(asi::Method::Apple) == "sign_in_with_apple" &&
                                  asi::ProviderButtonKey(asi::Method::Google) == "sign_in_with_google" &&
                                  asi::ProviderButtonKey(asi::Method::Microsoft) == "sign_in_with_microsoft" &&
-                                 asi::ProviderButtonKey(asi::Method::Wallet).empty());
+                                 asi::ProviderButtonKey(asi::Method::X) == "sign_in_with_x" &&
+                                 asi::ProviderButtonKey(asi::Method::Wallet).empty() &&
+                                 asi::ProviderButtonKey(asi::Method::Email).empty());
   // the auth_jwt_type each provider's token is added with (the sdk's
-  // AuthJwtTypeMicrosoft for Microsoft)
+  // AuthJwtTypeMicrosoft for Microsoft and AuthJwtTypeX for X)
   Expect("providers", asi::SsoProvider(asi::Method::Apple) == "apple" &&
                           asi::SsoProvider(asi::Method::Google) == "google" &&
                           asi::SsoProvider(asi::Method::Microsoft) == "microsoft" &&
+                          asi::SsoProvider(asi::Method::X) == "x" &&
                           asi::SsoProvider(asi::Method::Wallet).empty() &&
                           asi::SsoProvider(asi::Method::Email).empty());
   Expect("chain labels", asi::WalletChainLabelKey(asi::WalletChain::Solana) == "solana_wallet" &&
@@ -100,19 +111,106 @@ void TestOptions() {
   Expect("provider hints", asi::MethodHintKey(asi::Method::Apple) == "sign_in_with_your_apple_id_to" &&
                                asi::MethodHintKey(asi::Method::Google) == "sign_in_with_google_to_add_it" &&
                                asi::MethodHintKey(asi::Method::Microsoft) ==
-                                   "sign_in_with_microsoft_to_add_it");
+                                   "sign_in_with_microsoft_to_add_it" &&
+                               asi::MethodHintKey(asi::Method::X) == "sign_in_with_x_to_add_it" &&
+                               asi::MethodHintKey(asi::Method::Wallet).empty());
   Expect("only email has a code", asi::NeedsVerification(asi::Method::Email) &&
                                       !asi::NeedsVerification(asi::Method::Apple) &&
                                       !asi::NeedsVerification(asi::Method::Google) &&
                                       !asi::NeedsVerification(asi::Method::Microsoft) &&
+                                      !asi::NeedsVerification(asi::Method::X) &&
                                       !asi::NeedsVerification(asi::Method::Wallet));
   Expect("added lines", asi::AddedMessageKey(asi::Method::Apple) == "apple_sign_in_method_added" &&
                             asi::AddedMessageKey(asi::Method::Google) == "google_sign_in_method_added" &&
                             asi::AddedMessageKey(asi::Method::Microsoft) == "microsoft_sign_in_method_added" &&
+                            asi::AddedMessageKey(asi::Method::X) == "x_sign_in_method_added" &&
                             asi::AddedMessageKey(asi::Method::Wallet) == "wallet_sign_in_method_added");
   // the shared chooser's wallets are the Bittensor option's wallets
   Expect("bittensor add purpose", asi::kBittensorPurpose == "add" &&
                                       urnw::bittensor::kPurposeAdd == asi::kBittensorPurpose);
+}
+
+// The single sign-on stack: the sdk's order, the providers' names in the api,
+// the build's list (every provider: each runs in the browser), the same
+// label on both screens, and the sdk's SignInStack answer as the buttons to
+// show, in its order.
+void TestSsoStack() {
+  Expect("four providers", sso::kProviderCount == 4);
+  Expect("stack order: google, apple, microsoft, x",
+         sso::kProviders[0] == sso::Provider::Google && sso::kProviders[1] == sso::Provider::Apple &&
+             sso::kProviders[2] == sso::Provider::Microsoft && sso::kProviders[3] == sso::Provider::X);
+  // the sdk's SignInMethod* names, also the auth_jwt_type (AuthJwtTypeX for X)
+  Expect("method names", sso::MethodName(sso::Provider::Google) == "google" &&
+                             sso::MethodName(sso::Provider::Apple) == "apple" &&
+                             sso::MethodName(sso::Provider::Microsoft) == "microsoft" &&
+                             sso::MethodName(sso::Provider::X) == "x");
+  bool roundTrip = true;
+  for (sso::Provider provider : sso::kProviders) {
+    roundTrip = roundTrip && sso::ProviderFor(sso::MethodName(provider)) == provider;
+  }
+  Expect("names round trip", roundTrip);
+  Expect("an unknown name is no provider",
+         !sso::ProviderFor("facebook") && !sso::ProviderFor("") && !sso::ProviderFor("wallet"));
+  Expect("button labels", sso::ButtonKey(sso::Provider::Google) == "sign_in_with_google" &&
+                              sso::ButtonKey(sso::Provider::Apple) == "sign_in_with_apple" &&
+                              sso::ButtonKey(sso::Provider::Microsoft) == "sign_in_with_microsoft" &&
+                              sso::ButtonKey(sso::Provider::X) == "sign_in_with_x");
+  Expect("the build runs every provider, in order",
+         sso::BuildMethods() == std::vector<std::string>{"google", "apple", "microsoft", "x"});
+  Expect("the full stack",
+         sso::StackProviders({"google", "apple", "microsoft", "x"}) ==
+             std::vector<sso::Provider>{sso::Provider::Google, sso::Provider::Apple,
+                                        sso::Provider::Microsoft, sso::Provider::X});
+  // the sdk's default before the api answers: Microsoft and X have no button
+  Expect("the default stack",
+         sso::StackProviders({"google", "apple"}) ==
+             std::vector<sso::Provider>{sso::Provider::Google, sso::Provider::Apple});
+  // exactly the sdk's answer, in its order: nothing is added or reordered
+  Expect("the sdk's order is kept",
+         sso::StackProviders({"x", "google"}) ==
+             std::vector<sso::Provider>{sso::Provider::X, sso::Provider::Google});
+  Expect("an unknown or repeated name draws no button",
+         sso::StackProviders({"google", "facebook", "google", "x"}) ==
+             std::vector<sso::Provider>{sso::Provider::Google, sso::Provider::X});
+  Expect("an empty stack", sso::StackProviders({}).empty());
+}
+
+// The add sheet offers a provider only while the sign-on stack lists it, in
+// the stack's order, and always a wallet and an email after them.
+void TestSheetMethodsFollowTheStack() {
+  using M = asi::Method;
+  // the sdk's default (before the api answers, or an api that does not list
+  // them): Microsoft and X are not offered
+  const auto defaults = asi::SheetMethods({sso::Provider::Google, sso::Provider::Apple});
+  Expect("default stack: google, apple, wallet, email",
+         defaults == std::vector<M>{M::Google, M::Apple, M::Wallet, M::Email});
+  // an api that completes all four
+  Expect("full stack", asi::SheetMethods({sso::Provider::Google, sso::Provider::Apple,
+                                          sso::Provider::Microsoft, sso::Provider::X}) ==
+                           std::vector<M>{M::Google, M::Apple, M::Microsoft, M::X, M::Wallet, M::Email});
+  // an api that completes X but has no Microsoft client
+  Expect("x without microsoft",
+         asi::SheetMethods({sso::Provider::Google, sso::Provider::Apple, sso::Provider::X}) ==
+             std::vector<M>{M::Google, M::Apple, M::X, M::Wallet, M::Email});
+  // Microsoft configured, X not yet
+  Expect("microsoft without x",
+         asi::SheetMethods({sso::Provider::Google, sso::Provider::Apple, sso::Provider::Microsoft}) ==
+             std::vector<M>{M::Google, M::Apple, M::Microsoft, M::Wallet, M::Email});
+  // an api that completes none: a wallet and an email are still offered, and
+  // the sheet's default with them
+  const auto none = asi::SheetMethods({});
+  Expect("empty stack", none == std::vector<M>{M::Wallet, M::Email});
+  Expect("the default method is always offered",
+         std::find(none.begin(), none.end(), asi::kDefaultMethod) != none.end() &&
+             std::find(defaults.begin(), defaults.end(), asi::kDefaultMethod) != defaults.end());
+  // a provider's option and back
+  bool roundTrip = true;
+  for (sso::Provider provider : sso::kProviders) {
+    roundTrip = roundTrip && asi::ProviderOf(asi::MethodFor(provider)) == provider;
+  }
+  Expect("provider options round trip", roundTrip);
+  Expect("a wallet and an email have no provider",
+         !asi::ProviderOf(M::Wallet) && !asi::ProviderOf(M::Email));
 }
 
 // A return from an add-owned browser attempt goes to addAuth, never authLogin.
@@ -186,6 +284,37 @@ void TestErrors() {
     Expect("provider cancel: starts again", flow.Busy() && session.calls.size() == 2);
   }
   {
+    // the same on X's page
+    FakeSession session;
+    asi::AddSignInFlow flow(session);
+    flow.StartProvider(asi::Method::X);
+    session.pendingToken("", std::string(asi::kProviderCancelled));
+    Expect("x cancel shows nothing",
+           flow.Error().empty() && flow.ErrorKey().empty() && !flow.Busy() && !flow.Added());
+    flow.StartProvider(asi::Method::X);
+    Expect("x cancel: starts again", flow.Busy() && session.calls.size() == 2 &&
+                                         session.calls[1] == "providerToken x");
+  }
+  {
+    // X's sign-in is not configured on the server: its line is shown, nothing
+    // is added
+    FakeSession session;
+    asi::AddSignInFlow flow(session);
+    flow.StartProvider(asi::Method::X);
+    session.pendingToken("", "Sign in with X isn't available yet. Try another way to sign in.");
+    Expect("x unavailable shown, not added",
+           flow.Error() == "Sign in with X isn't available yet. Try another way to sign in." &&
+               !flow.Added() && !flow.Busy() && session.calls.size() == 1);
+  }
+  {
+    // a wallet or an email has no provider step
+    FakeSession session;
+    asi::AddSignInFlow flow(session);
+    flow.StartProvider(asi::Method::Wallet);
+    flow.StartProvider(asi::Method::Email);
+    Expect("no provider step for a wallet or an email", session.calls.empty() && !flow.Busy());
+  }
+  {
     FakeSession session;
     asi::AddSignInFlow flow(session);
     flow.StartWallet(asi::WalletChain::Bittensor, "talisman");
@@ -244,10 +373,13 @@ void TestBodies() {
 
 int main() {
   TestOptions();
+  TestSsoStack();
+  TestSheetMethodsFollowTheStack();
   TestSsoReturnRoute();
-  TestProvider(asi::Method::Apple, "apple");
   TestProvider(asi::Method::Google, "google");
+  TestProvider(asi::Method::Apple, "apple");
   TestProvider(asi::Method::Microsoft, "microsoft");
+  TestProvider(asi::Method::X, "x");
   TestWallet(asi::WalletChain::Solana, asi::kSolanaPhantom, "SOL");
   TestWallet(asi::WalletChain::Solana, asi::kSolanaSolflare, "SOL");
   for (int i = 0; i < urnw::bittensor::kChooserWalletCount; ++i) {

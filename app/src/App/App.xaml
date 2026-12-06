@@ -446,6 +446,19 @@
                 <Setter Property="Foreground" Value="Black" />
             </Style>
 
+            <!-- The single sign-on button (SsoButton.h): Google, Apple, Microsoft
+                 and X on the sign-in screen and in Add sign-in method, one look
+                 for all four. The secondary pill's shape, height, font and
+                 states from the template above (corner 12, 48 tall, PP NeueBit
+                 Bold 24, the 0.08 hover and 0.12 pressed layer, 0.38 opacity
+                 disabled), white, with the label in the inverse text colour.
+                 SsoButton builds the content: the provider's logo in a fixed box
+                 left of the label, the two centred together. -->
+            <Style x:Key="UrSsoButtonStyle" TargetType="Button" BasedOn="{StaticResource UrButtonBaseStyle}">
+                <Setter Property="Background" Value="White" />
+                <Setter Property="Foreground" Value="{StaticResource UrInverseTextBrush}" />
+            </Style>
+
             <!-- The login stack's small square icon tiles (ur.io ConnectDialog
                  .iconBtn; every app): the secondary pill's surface at a fixed
                  64px, no side padding, an icon over an 11px caption. The row

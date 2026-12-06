@@ -309,6 +309,7 @@ constexpr const char* KindLabelKey(std::string_view kind) {
   if (kind == "apple") return "sessions_kind_apple";
   if (kind == "google") return "sessions_kind_google";
   if (kind == "microsoft") return "sessions_kind_microsoft";
+  if (kind == "x") return "sessions_kind_x";
   if (kind == "sso") return "sessions_kind_sso";
   if (kind == "wallet") return "sessions_kind_wallet";
   if (kind == "seedphrase") return "sessions_kind_seedphrase";

@@ -565,6 +565,7 @@ void NetworkServerSheet::Apply(std::string const& host, std::string const& apiUr
   const std::string normalizedConnect = netserver::NormalizeConnectUrl(connectUrl);
 
   if (sdk_.ApplyNetworkServer(normalizedHost, normalizedApi, normalizedConnect)) {
+    switched_ = true;
     kit::ApplySupportingText(
         statusText_,
         hstring{urnw::Format("network_api_switched_to", urnw::Widen(normalizedHost))},

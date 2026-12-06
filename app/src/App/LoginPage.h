@@ -1,6 +1,7 @@
 // The signed-out surface: account discovery, password, create-network, verify,
-// password reset, the wallet / auth-code sign-in options and the guest-mode
-// sheet. macOS Authenticate/** parity.
+// password reset, the single sign-on stack (Google, Apple, Microsoft and X as
+// the providers the api completes, SsoStack.h), the wallet / auth-code sign-in
+// options and the guest-mode sheet. macOS Authenticate/** parity.
 //
 // Split out of MainWindow.xaml.cpp. The page owns its own state and drives the
 // x:Name elements of the login panels through the window reference; MainWindow
@@ -10,9 +11,12 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <cstdint>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
+#include <vector>
 
 #include <winrt/Microsoft.UI.Dispatching.h>
 #include <winrt/Microsoft.UI.Xaml.h>
@@ -26,6 +30,8 @@
 #include "NetworkNameCheck.h"
 #include "SdkHost.h"
 #include "SettingsSheets.h"
+#include "SsoButton.h"
+#include "SsoStack.h"
 #include "UrComponents.h"
 #include "UrIoApproval.h"
 #include "VlessSheet.h"
@@ -186,14 +192,6 @@ class LoginPage {
   // gates Get started on a non-empty field (iOS/android parity)
   void OnUserAuthChanged(winrt::Windows::Foundation::IInspectable const&,
                          winrt::Microsoft::UI::Xaml::Controls::TextChangedEventArgs const&);
-  // Google / Apple / Microsoft through the provider's web flow
-  // (SdkHost::SignInWithSso)
-  void OnSignInWithGoogle(winrt::Windows::Foundation::IInspectable const&,
-                          winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
-  void OnSignInWithApple(winrt::Windows::Foundation::IInspectable const&,
-                         winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
-  void OnSignInWithMicrosoft(winrt::Windows::Foundation::IInspectable const&,
-                             winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   // seedphrase sign-in step
   void OnSignInWithSeedphrase(winrt::Windows::Foundation::IInspectable const&,
                               winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
@@ -230,7 +228,10 @@ class LoginPage {
 
   void ShowLoginStep(LoginStep step);
   void ApplyLoginRouting(urnw::LoginRouting const& routing);
-  void EnterCreateStep(std::string const& userAuth, CreateMode mode);
+  // `suggestedName` is the name the name field starts with: the server's for a
+  // new X account (AuthResult::network_name), "" otherwise. It stays editable.
+  void EnterCreateStep(std::string const& userAuth, CreateMode mode,
+                       std::string const& suggestedName = std::string());
   void EnterVerifyStep(std::string const& userAuth);
   void ShowLoginErrorFor(LoginStep step, winrt::hstring const& message);
   // A code the server did not send, on the verify step; false when it was sent
@@ -263,10 +264,27 @@ class LoginPage {
   // sign_in_oauth; the raw token reads as a broken app on the login screen.
   // Every other error passes through as-is.
   winrt::hstring MapAuthErrorForDisplay(std::string const& error);
-  // Google, Apple or Microsoft: open the provider's sign-in page and wait for
-  // the api's urnetwork://oauth/<provider> answer; `provider` is "google",
-  // "apple" or "microsoft" (urnet::AuthJwtTypeMicrosoft).
-  void StartSsoSignIn(const char* provider);
+  // Google, Apple, Microsoft or X, a button of the single sign-on stack: open
+  // the provider's sign-in page and wait for the api's
+  // urnetwork://oauth/<provider> answer, with the button's spinner in its
+  // logo's place.
+  void StartSsoSignIn(sso::Provider provider);
+  // ---- the single sign-on stack (SsoStack.h) ----
+  // Ask the api which providers it completes (SdkHost::GetSignInMethods): when
+  // the sign-in screen comes up, comes back on screen, starts over, or talks
+  // to another api. Until the answer, and when the request fails, the stack
+  // stays what it shows.
+  void RefreshSignInMethods();
+  // Another api (Change Network API): what the last one listed is not its
+  // answer, so the stack is the sdk's default until it answers.
+  void ForgetSignInMethods();
+  // The api's answer; nullopt is a request that failed. One from before the
+  // api changed (`epoch`) is dropped.
+  void ApplySignInMethods(uint32_t epoch, std::optional<std::vector<std::string>> methods);
+  // The stack's buttons for the sdk's SignInStack over the api's list, in its
+  // order, with the enabled and in-flight state they had; unchanged buttons
+  // are kept.
+  void RenderSsoStack();
   // seedphrase step: word count -> the warning line + the submit gate
   void ValidateSeedphrase();
   // Empty the seedphrase field. It is UIA-readable (and writable) by any
@@ -317,6 +335,16 @@ class LoginPage {
   // one. OnWindowReactivated is the re-enable of last resort for exactly this
   // state, so no other path may set it.
   bool walletSignInInFlight_ = false;
+  // The single sign-on stack's buttons, in the order shown, and what the api
+  // said it completes (nullopt until it answers: the sdk's default list). The
+  // epoch moves when the api changes, so an older api's answer is dropped.
+  std::vector<kit::SsoButton> ssoButtons_;
+  std::optional<std::vector<std::string>> apiSignInMethods_;
+  uint32_t signInMethodsEpoch_ = 0;
+  // the stack's enabled state (SetWalletSignInEnabled) and the provider whose
+  // flow is in flight, which a rebuilt stack keeps
+  bool ssoEnabled_ = true;
+  std::optional<sso::Provider> ssoInFlight_;
   // create-network name availability (debounced; the generation drops stale checks)
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer nameCheckTimer_{nullptr};
   // re-runs a check that errored (see NetworkNameCheck.h)
