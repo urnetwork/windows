@@ -7161,6 +7161,16 @@ SdkHost::StoredSettings SdkHost::ReadStoredSettingsFrom(const urnet::LocalState&
   } catch (const std::exception& e) {
     LogWarn("sdkhost: current app rules failed: {}", e.what());
   }
+  try {
+    if (auto favorites = localState.getFavoriteLocations()) read.favoriteLocations = *favorites;
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: read favorites failed: {}", e.what());
+  }
+  try {
+    if (auto excluded = localState.getExcludedExitLocations()) read.excludedExitLocations = *excluded;
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: read excluded exit locations failed: {}", e.what());
+  }
   return read;
 }
 
@@ -7169,13 +7179,50 @@ std::uint64_t SdkHost::BeginStoredSettingsRead() {
   return ++storedSettingsBegun_;
 }
 
+namespace {
+
+// Whether a read found the places a page shows already: the same ids, names
+// and kinds, in the same order (SetExitLocationPreferencesHandler).
+bool SamePlaces(std::vector<urnet::ConnectLocation> const& a,
+                std::vector<urnet::ConnectLocation> const& b) {
+  return std::equal(a.begin(), a.end(), b.begin(), b.end(),
+                    [](urnet::ConnectLocation const& x, urnet::ConnectLocation const& y) {
+                      if (x.name != y.name || x.location_type != y.location_type) return false;
+                      if (x.connect_location_id.has_value() != y.connect_location_id.has_value()) {
+                        return false;
+                      }
+                      if (!x.connect_location_id) return true;
+                      auto const& p = *x.connect_location_id;
+                      auto const& q = *y.connect_location_id;
+                      return p.client_id == q.client_id && p.location_id == q.location_id &&
+                             p.location_group_id == q.location_group_id &&
+                             p.best_available == q.best_available;
+                    });
+}
+
+}  // namespace
+
 void SdkHost::PublishStoredSettings(std::uint64_t revision, StoredSettings read) {
+  std::function<void()> changed;
+  {
+    std::scoped_lock lock(storedSettingsMutex_);
+    // a read begun after this one has shown what it found: this one is older
+    if (revision <= storedSettingsPublished_) return;
+    storedSettingsPublished_ = revision;
+    if (!SamePlaces(read.favoriteLocations, storedSettings_.favoriteLocations) ||
+        !SamePlaces(read.excludedExitLocations, storedSettings_.excludedExitLocations)) {
+      changed = onExitLocationPreferences_;
+    }
+    // the value it replaces goes with `read`, after the lock
+    std::swap(storedSettings_, read);
+  }
+  // the page marshals; never under the leaf lock
+  if (changed) changed();
+}
+
+void SdkHost::SetExitLocationPreferencesHandler(std::function<void()> handler) {
   std::scoped_lock lock(storedSettingsMutex_);
-  // a read begun after this one has shown what it found: this one is older
-  if (revision <= storedSettingsPublished_) return;
-  storedSettingsPublished_ = revision;
-  // the value it replaces goes with `read`, after the lock
-  std::swap(storedSettings_, read);
+  onExitLocationPreferences_ = std::move(handler);
 }
 
 void SdkHost::ReadStoredSettings() {
@@ -8724,65 +8771,75 @@ void SdkHost::KeepSelectedLocation(std::optional<urnet::ConnectLocation> locatio
 // ---- exit location preferences ---------------------------------------------
 
 std::vector<urnet::ConnectLocation> SdkHost::FavoriteLocations() {
-  try {
-    if (localState_) {
-      if (auto favorites = localState_->getFavoriteLocations()) return *favorites;
-    }
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: read favorites failed: {}", e.what());
-  }
-  return {};
+  storedSettingsReader_.Request();
+  std::scoped_lock lock(storedSettingsMutex_);
+  return storedSettings_.favoriteLocations;
 }
 
 std::vector<urnet::ConnectLocation> SdkHost::ExcludedExitLocations() {
-  try {
-    if (localState_) {
-      if (auto excluded = localState_->getExcludedExitLocations()) return *excluded;
-    }
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: read excluded exit locations failed: {}", e.what());
-  }
-  return {};
+  storedSettingsReader_.Request();
+  std::scoped_lock lock(storedSettingsMutex_);
+  return storedSettings_.excludedExitLocations;
 }
 
-bool SdkHost::SetFavoriteLocation(const urnet::ConnectLocation& location, bool favorite) {
-  try {
-    if (!localState_) return false;
-    if (favorite) {
-      localState_->addFavoriteLocation(location);
-    } else {
-      localState_->removeFavoriteLocation(location);
-    }
-    return true;
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: change a favorite failed: {}", e.what());
-    return false;
-  }
-}
-
-bool SdkHost::SetExcludedExitLocation(const urnet::ConnectLocation& location, bool excluded) {
-  try {
-    if (!localState_) return false;
-    if (excluded) {
-      localState_->addExcludedExitLocation(location);
-    } else {
-      localState_->removeExcludedExitLocation(location);
-    }
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: change an excluded exit location failed: {}", e.what());
-    return false;
-  }
-  // a connection the change affects reconnects with the new list; the
-  // controller's device calls run off the UI thread, behind the session's lock
-  PostWrite("excluded exit locations changed", [this] {
-    std::scoped_lock lock(mutex_);
+void SdkHost::SetFavoriteLocation(const urnet::ConnectLocation& location, bool favorite,
+                                  std::function<void()> done) {
+  // the sdk writes the favorites under its auth lock: on the file worker,
+  // through the LocalState in use as this is asked
+  const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
+  PostFileWork("change a favorite", [this, localState, location, favorite, done = std::move(done)] {
     try {
-      if (connectVc_) connectVc_->excludedExitLocationsChanged();
+      if (localState) {
+        if (favorite) {
+          localState->addFavoriteLocation(location);
+        } else {
+          localState->removeFavoriteLocation(location);
+        }
+      }
     } catch (const std::exception& e) {
-      LogWarn("sdkhost: apply the excluded exit locations failed: {}", e.what());
+      LogWarn("sdkhost: change a favorite failed: {}", e.what());
     }
+    // what FavoriteLocations shows now
+    ReadStoredSettings();
+    if (done) done();
   });
-  return true;
+}
+
+void SdkHost::SetExcludedExitLocation(const urnet::ConnectLocation& location, bool excluded,
+                                      std::function<void()> done) {
+  // as SetFavoriteLocation
+  const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
+  PostFileWork("change an excluded exit location",
+               [this, localState, location, excluded, done = std::move(done)] {
+    bool changed = false;
+    try {
+      if (localState) {
+        if (excluded) {
+          localState->addExcludedExitLocation(location);
+        } else {
+          localState->removeExcludedExitLocation(location);
+        }
+        changed = true;
+      }
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: change an excluded exit location failed: {}", e.what());
+    }
+    // what ExcludedExitLocations shows now
+    ReadStoredSettings();
+    if (done) done();
+    if (!changed) return;
+    // a connection the change affects reconnects with the new list; the
+    // controller's device calls run behind the session's lock, on writer_,
+    // after the write (the file worker stops before writer_ does)
+    PostWrite("excluded exit locations changed", [this] {
+      std::scoped_lock lock(mutex_);
+      try {
+        if (connectVc_) connectVc_->excludedExitLocationsChanged();
+      } catch (const std::exception& e) {
+        LogWarn("sdkhost: apply the excluded exit locations failed: {}", e.what());
+      }
+    });
+  });
 }
 
 // ---- selection identity (shared: sheet, Network pane, row coalescer) -------
