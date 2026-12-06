@@ -134,12 +134,23 @@ func TestShowPathReadsNoDeviceOnTheUiThread(t *testing.T) {
 	}
 
 	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	// The stored value is the LocalState's, read off the UI thread into the
+	// stored settings the getters answer from (ui_thread_files_test.go).
+	stored := functionBody(host, "SdkHost::StoredSettings SdkHost::ReadStoredSettingsFrom(")
+	for _, read := range []string{
+		"localState.getRouteLocal()", "localState.getProvideControlMode()", "localState.getPerformanceProfile()",
+	} {
+		if !strings.Contains(stored, read) {
+			t.Errorf("SdkHost::ReadStoredSettingsFrom does not read %s", read)
+		}
+	}
+	quitForbid(t, "SdkHost::ReadStoredSettingsFrom", stored, "it must not reach the device", "device_", "mutex_)")
 	for _, signature := range []string{
 		"bool SdkHost::StoredKillSwitch(", "std::string SdkHost::StoredProvideControlMode(",
 		"PerformanceSettings SdkHost::StoredPerformanceSettings(",
 	} {
 		body := functionBody(host, signature)
-		if body == "" || !strings.Contains(body, "localState_") {
+		if body == "" || !strings.Contains(body, "storedSettings_") {
 			t.Errorf("%s does not read the stored value", signature)
 		}
 		quitForbid(t, signature, body, "it must not reach the device", "device_", "mutex_)")
