@@ -12,8 +12,9 @@ import (
 
 // Settings' "Add sign-in method" sheet offered only an email or phone, while
 // ur.io and the other apps offer Apple, Google, a Solana or Bittensor wallet,
-// and an email or phone. The option set and the add flow are App/AddSignIn.h,
-// compiled and run here (app/tools/add-sign-in-tests.cpp).
+// and an email or phone. The option set, the single sign-on stack that gates
+// the providers (Google, Apple, Microsoft, X; App/SsoStack.h) and the add flow
+// are App/AddSignIn.h, compiled and run here (app/tools/add-sign-in-tests.cpp).
 func TestAddSignInOptionsAndFlow(t *testing.T) {
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
@@ -37,21 +38,43 @@ func TestAddSignInOptionsAndFlow(t *testing.T) {
 	}
 }
 
-// The sheet lists the shared option set, and its Apple, Google and wallet legs
-// go through the add flow.
+// The sheet lists the shared option set, its providers the ones the sign-on
+// stack lists for the api's answer (asked as the sheet opens), each on the
+// sign-in screen's single sign-on button, and its provider and wallet legs go
+// through the add flow.
 func TestAddAuthSheetOffersEveryMethod(t *testing.T) {
 	sheets := stripLineComments(readAppSource(t, "SettingsSheets.cpp"))
 	build := functionBody(sheets, "void AddAuthSheet::Build(XamlRoot const& root)")
 	for _, want := range []string{
-		"add_sign_in::kMethods[i]",
+		"self->SelectMethod(self->methods_[index]);",
+		"for (sso::Provider provider : sso::kProviders)",
+		"kit::SsoButton button(provider);",
 		"add_sign_in::kWalletChains[c]",
 		"bittensor::kChooserWallets[i]",
 		"std::make_unique<add_sign_in::AddSignInFlow>(*addSession_)",
 		"self->add_->StartProvider(self->method_)",
+		"RenderMethods();",
+		"sdk_.GetSignInMethods(",
 	} {
 		if !strings.Contains(build, want) {
 			t.Errorf("AddAuthSheet::Build: missing %s", want)
 		}
+	}
+	if strings.Contains(build, `Lookup(L"UrPrimaryButtonStyle")`) {
+		t.Error("AddAuthSheet::Build: a provider's button has its own look again; it is the sign-in screen's SsoButton")
+	}
+	methods := functionBody(sheets, "void AddAuthSheet::RenderMethods()")
+	for _, want := range []string{
+		"add_sign_in::SheetMethods(SdkHost::SignInStack(apiSignInMethods_))",
+		"method_ = add_sign_in::kDefaultMethod;",
+	} {
+		if !strings.Contains(methods, want) {
+			t.Errorf("AddAuthSheet::RenderMethods: missing %s", want)
+		}
+	}
+	// a failed request leaves the sheet's options as they are
+	if !strings.Contains(functionBody(sheets, "void AddAuthSheet::ApplySignInMethods("), "if (!methods || done_) return;") {
+		t.Error("AddAuthSheet::ApplySignInMethods: a failed request must not change the options")
 	}
 	if !strings.Contains(functionBody(sheets, "void AddAuthSheet::StartWallet("), "add_->StartWallet(chain, walletId)") {
 		t.Error("AddAuthSheet::StartWallet: the wallet leg does not go through the add flow")

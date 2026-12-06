@@ -123,8 +123,9 @@ https://github.com/Templarian/MaterialDesign
 URnetwork draws nine of these icons, each one path, unmodified, embedded as
 path data (app/src/App/SessionGlyphs.h): head-outline on the Account Sessions
 row, and android, apple, microsoft-windows, linux, web, console, server and help
-as the device logos on the Sessions page. The icons are licensed under the
-Apache License, Version 2.0. The collection's license:
+as the device logos on the Sessions page; apple is also the mark of the Sign in
+with Apple button. The icons are licensed under the Apache License, Version
+2.0. The collection's license:
 
   Pictogrammers Free License
   --------------------------

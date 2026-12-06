@@ -86,6 +86,9 @@ class NetworkServerSheet : public std::enable_shared_from_this<NetworkServerShee
   bool VlessRequested() const { return vlessRequested_; }
   // the sheet closed through its bootstrap DNS-over-HTTPS servers button
   bool ControlDohRequested() const { return controlDohRequested_; }
+  // the sheet pointed the client at a network server (ApplyNetworkServer
+  // succeeded): the api is another one, with its own sign-in methods
+  bool Switched() const { return switched_; }
 
  private:
   explicit NetworkServerSheet(SdkHost& sdk) : sdk_(sdk) {}
@@ -104,6 +107,7 @@ class NetworkServerSheet : public std::enable_shared_from_this<NetworkServerShee
   SdkHost::NetworkServer current_;
   bool vlessRequested_ = false;
   bool controlDohRequested_ = false;
+  bool switched_ = false;
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBox hostBox_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBox apiBox_{nullptr};

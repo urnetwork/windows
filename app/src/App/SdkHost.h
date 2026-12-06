@@ -51,6 +51,7 @@
 #include "SignOutConnectFence.h"
 #include "SignOutRun.h"
 #include "SlowInternet.h"
+#include "SsoStack.h"
 #include "StartConnectWait.h"
 #include "TapHold.h"
 #include "VerifySendNotice.h"
@@ -78,6 +79,11 @@ struct AuthResult {
   bool auth_needs_network = false;
   // With verification_required: whether the server sent the code (send_error).
   VerifySendNotice verify_send;
+  // With auth_needs_network: the network name the sign-up's name field starts
+  // with, the server's (AuthLoginResult.network_name): for a new X account its
+  // handle, or the closest free name to it. "" for every other provider, and
+  // from an api before 2026-12-06.
+  std::string network_name;
 };
 
 // Outcome of the authLogin account discovery (macOS LoginInitialViewModel
@@ -911,26 +917,47 @@ class SdkHost {
   // SDK: the UI thread can ask.
   approval::Network CurrentApprovalNetwork() const;
 
-  // ---- Google / Apple / Microsoft SSO (the provider's web flow, the api's callback)
+  // ---- Google / Apple / Microsoft / X SSO (the provider's web flow, the api's callback)
   // No identity provider has a native desktop flow here, so each runs in the
   // default browser. Google and Apple run against the provider itself:
   // Google's authorize page (code flow) or Apple's, with
-  // <api>/auth/<provider>/callback as the redirect. Microsoft runs through the
-  // api (<api>/auth/microsoft/start), whose own client and secret talk to
-  // Microsoft; the sdk's attempt (urnet::MicrosoftSignInAttempt, platform
-  // "windows") holds its state and nonce, builds the start url and checks the
-  // return. The api hands the identity token back on
+  // <api>/auth/<provider>/callback as the redirect. Microsoft and X run through
+  // the api (<api>/auth/microsoft/start, <api>/auth/x/start), whose own client
+  // and secret talk to the provider; the sdk's attempt
+  // (urnet::MicrosoftSignInAttempt, urnet::XSignInAttempt, platform "windows")
+  // holds its state and nonce, builds the start url and checks the return. X
+  // issues no identity token of its own, so the api's X callback hands back one
+  // the server signs. The api hands the identity token back on
   // urnetwork://oauth/<provider>, which HandleDeepLink routes here (the same
   // client ids the ur.io login dialog uses, so the server accepts the token
   // exactly as it does for the web). The attempt's `state` must be echoed and
   // the token must carry the attempt's `nonce` claim before the token goes to
   // authLogin{auth_jwt_type:<provider>}; an identity with no network yet routes
-  // to the create-network step the same way a wallet does. `provider` is
-  // "google", "apple" or "microsoft" (urnet::AuthJwtTypeMicrosoft).
+  // to the create-network step the same way a wallet does, with the name the
+  // server has for a new X account (AuthResult::network_name). `provider` is a
+  // single sign-on stack name (sso::MethodName): "google", "apple",
+  // "microsoft" (urnet::AuthJwtTypeMicrosoft) or "x" (urnet::AuthJwtTypeX).
   void SignInWithSso(const std::string& provider, std::function<void(AuthResult)> done);
   // An SSO identity authenticated but has no network: the id token is retained
   // for CreateNetwork (name + terms, no password), like a wallet.
   bool HasPendingAuthJwt();
+
+  // ---- the single sign-on stack (SsoStack.h, sdk sso_sign_in_methods.go) ----
+  // The providers the api completes, in the stack's order (Api.GetSignInMethods,
+  // GET /auth/sign-in-methods; an api without the route answers the sdk's
+  // default, Google and Apple). `done` runs on an SDK thread with the list,
+  // empty for an api that completes none, or with nullopt when the request
+  // failed: the caller keeps what it shows. UI thread, as the sign-in screen's
+  // other calls (StartLogin): api_ is replaced only there (Initialize,
+  // ApplyNetworkServer).
+  void GetSignInMethods(std::function<void(std::optional<std::vector<std::string>> methods)> done);
+  // The stack a screen shows (urnet::signInStack): the providers `apiMethods`
+  // lists that this build runs (sso::BuildMethods), in the stack's order.
+  // nullopt for `apiMethods` is the sdk's DefaultSignInMethods, what a screen
+  // shows before the api answers. Empty if the sdk answers nothing (logged
+  // once).
+  static std::vector<sso::Provider> SignInStack(
+      const std::optional<std::vector<std::string>>& apiMethods);
 
   // ---- network server (iOS NetworkServerSheet parity) ----------------------
   // Which network API this client talks to. On a fork this is the difference
@@ -1034,7 +1061,7 @@ class SdkHost {
   // The provider's identity token from its web flow, like SignInWithSso, but
   // the attempt is owned by the add sheet (add_sign_in::SsoPurpose::Add): its
   // urnetwork://oauth/<provider> return is answered here and never reaches
-  // authLogin. `provider` is "google", "apple" or "microsoft".
+  // authLogin. `provider` is "google", "apple", "microsoft" or "x".
   void SsoTokenForAdd(const std::string& provider,
                       std::function<void(std::string idToken, std::string error)> done);
   // A fresh SOL /auth/wallet-challenge signed by the Solana wallet through the
@@ -3798,14 +3825,14 @@ class SdkHost {
   void SetApprovalNetwork(approval::Network network);
   // an SSO identity token whose identity has no network yet, held for the
   // create-network step (the auth-jwt analogue of pendingWalletAuth_), with
-  // the provider it came from ("google" | "apple" | "microsoft") for
+  // the provider it came from ("google" | "apple" | "microsoft" | "x") for
   // auth_jwt_type
   std::optional<std::string> pendingAuthJwt_;
   std::uint64_t pendingAuthEpoch_ = 0;
   std::string pendingAuthJwtType_;
-  // The Google / Apple / Microsoft sign-in attempt in flight: its provider,
-  // the state the api's callback must echo and the nonce the returned token
-  // must carry. Cleared by its answer or by a superseding flow
+  // The Google / Apple / Microsoft / X sign-in attempt in flight: its
+  // provider, the state the api's callback must echo and the nonce the
+  // returned token must carry. Cleared by its answer or by a superseding flow
   // (CancelPendingWalletFlows).
   struct SsoAttempt {
     std::string provider;
@@ -3814,9 +3841,11 @@ class SdkHost {
     std::string nonce;
     // who started it: a login (authLogin) or the add sheet (addAuth)
     add_sign_in::SsoPurpose purpose = add_sign_in::SsoPurpose::SignIn;
-    // Microsoft: the sdk's attempt, which holds its own state and nonce and
-    // checks the return itself (HandleMicrosoftReturn)
+    // Microsoft and X: the sdk's attempt, which holds its own state and nonce
+    // and checks the return itself (HandleBrowserSignInReturn); the one of
+    // `provider` is set
     std::shared_ptr<urnet::MicrosoftSignInAttempt> microsoft;
+    std::shared_ptr<urnet::XSignInAttempt> x;
   };
   std::optional<SsoAttempt> ssoAttempt_;
   // An add-owned sso attempt's answer (SsoTokenForAdd): the identity token or
@@ -3825,12 +3854,15 @@ class SdkHost {
   std::function<void(std::string, std::string)> ssoAddDone_;
   // Open the provider's web flow for a fresh attempt (state + nonce).
   void OpenSsoAttempt(const std::string& provider, add_sign_in::SsoPurpose purpose);
-  // The urnetwork://oauth/microsoft hand-back (WalletConnect): the attempt in
-  // flight reads it (urnet::MicrosoftSignInAttempt::finish). A return of
-  // another attempt is ignored and the attempt keeps waiting; any other
-  // answer ends it: the token goes where on_sso sends a Google or Apple one,
-  // and a refusal is answered in the app's words (a cancel quietly).
-  void HandleMicrosoftReturn(const std::string& url);
+  // The urnetwork://oauth/microsoft or urnetwork://oauth/x hand-back
+  // (WalletConnect), `provider` "microsoft" or "x": the attempt in flight for
+  // that provider reads it (urnet::MicrosoftSignInAttempt::finish,
+  // urnet::XSignInAttempt::finish), so a Microsoft return never answers an X
+  // attempt or the reverse. A return of another attempt is ignored and the
+  // attempt keeps waiting; any other answer ends it: the token goes where
+  // on_sso sends a Google or Apple one, and a refusal is answered in the
+  // app's words (a cancel quietly).
+  void HandleBrowserSignInReturn(const std::string& provider, const std::string& url);
   // Identity of a wallet that has no network yet. The discovery signature has
   // already been consumed; create-network always requests a fresh bound
   // challenge before this value can be submitted.

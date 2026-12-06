@@ -321,6 +321,10 @@ func TestSessionsPresentationRejectsBrokenReadings(t *testing.T) {
 			"  if (kind == \"api_key_client\") return \"sessions_kind_api_key_client\";\n  return \"\";",
 			"  if (kind == \"api_key_client\") return \"sessions_kind_api_key_client\";\n  return \"sessions_kind_password\";", 1)
 	}, "kind \"legacy\"")
+	// a session signed in with X names its method, as one with Microsoft does
+	requireSessionsFailure(t, "SessionsPresentation.h", func(source string) string {
+		return strings.Replace(source, "  if (kind == \"x\") return \"sessions_kind_x\";\n", "", 1)
+	}, "kind \"x\": method label")
 	requireSessionsFailure(t, "SessionsPresentation.h", func(source string) string {
 		return strings.Replace(source, "view.bulkShown = current && snapshot.otherSessionCount > 0;",
 			"view.bulkShown = snapshot.otherSessionCount > 0 || current;", 1)

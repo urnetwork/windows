@@ -116,6 +116,7 @@ const std::map<std::string, std::string, std::less<>> kEnglish = {
     {"sessions_kind_apple", "Apple"},
     {"sessions_kind_google", "Google"},
     {"sessions_kind_microsoft", "Microsoft"},
+    {"sessions_kind_x", "X"},
     {"sessions_kind_sso", "Single sign-on"},
     {"sessions_kind_wallet", "Wallet"},
     {"sessions_kind_seedphrase", "Recovery phrase"},
@@ -901,6 +902,10 @@ void TestLabels() {
       {"apple", "Apple"},
       {"google", "Google"},
       {"microsoft", "Microsoft"},
+      // a session signed in with X (auth_jwt_type x)
+      {"x", "X"},
+      // the kind is the server's lowercase name: another spelling is unknown
+      {"X", ""},
       {"sso", "Single sign-on"},
       {"wallet", "Wallet"},
       {"seedphrase", "Recovery phrase"},
