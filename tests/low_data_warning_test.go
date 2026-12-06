@@ -22,17 +22,22 @@ func TestLowDataWarningEndsWhenNewDataArrives(t *testing.T) {
 		regexp.QuoteMeta("return urnet::lowDataWarningEndedForBalance(*localState, result);"))
 
 	// asked after the warning, with the same balance: a warning that balance
-	// returned is not over
+	// returned is not over. Both are decided off the ui thread and land on it
+	// after the balance's publish (low_data_warning_decision_test.go)
+	decide := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::DecideLowDataWarning(")
+	quitRequireSequence(t, "SdkHost::DecideLowDataWarning", decide,
+		regexp.QuoteMeta("const std::optional<urnet::LowDataWarning> warning = LowDataWarningForBalance(result);"),
+		regexp.QuoteMeta("const bool ended = LowDataWarningEndedForBalance(result);"),
+		regexp.QuoteMeta("if (done) done(warning, ended);"))
 	balance := definitionBody(t, "SubscriptionBalance.cpp", stripComments(readAppSource(t, "SubscriptionBalance.cpp")),
 		"void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& result) {")
 	quitRequireSequence(t, "SubscriptionBalanceStore::Apply", balance,
-		regexp.QuoteMeta("sdk_.LowDataWarningForBalance(result);"),
-		regexp.QuoteMeta("const bool lowDataWarningEnded = sdk_.LowDataWarningEndedForBalance(result);"),
-		regexp.QuoteMeta("Publish();"),
+		regexp.QuoteMeta("sdk_.DecideLowDataWarning("),
 		regexp.QuoteMeta("if (lowDataWarning) {"),
 		regexp.QuoteMeta("if (onLowDataWarning_) onLowDataWarning_(*lowDataWarning);"),
 		regexp.QuoteMeta("} else if (lowDataWarningEnded && onLowDataWarningEnded_) {"),
-		regexp.QuoteMeta("onLowDataWarningEnded_();"))
+		regexp.QuoteMeta("onLowDataWarningEnded_();"),
+		regexp.QuoteMeta("Publish();"))
 
 	app := appControllerSource(t)
 	start := definitionBody(t, "AppController.cpp", app, "void AppController::Start() {")
