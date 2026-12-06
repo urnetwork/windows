@@ -502,8 +502,27 @@ void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& res
   // little data left: the sdk says when, once per threshold per balance
   // period, and remembers it in the LocalState. It only informs; nothing
   // disconnects. And the warning that showed is over once new data arrived.
-  const std::optional<urnet::LowDataWarning> lowDataWarning = sdk_.LowDataWarningForBalance(result);
-  const bool lowDataWarningEnded = sdk_.LowDataWarningEndedForBalance(result);
+  // The sdk decides under the LocalState's auth lock, which a write of the
+  // stored sign-in holds through its sync to disk, so the decision is made off
+  // this thread (SdkHost::DecideLowDataWarning) and lands here after this
+  // balance's publish below; a sign-out or a new session since drops it, as
+  // it drops a fetch.
+  const uint32_t generation = generation_;
+  auto queue = queue_;
+  sdk_.DecideLowDataWarning(
+      result, [this, queue, generation](std::optional<urnet::LowDataWarning> lowDataWarning,
+                                        bool lowDataWarningEnded) {
+        // the decider's thread: only marshal (the store lives for the process,
+        // owned by AppController)
+        queue.TryEnqueue([this, generation, lowDataWarning, lowDataWarningEnded] {
+          if (generation != generation_) return;
+          if (lowDataWarning) {
+            if (onLowDataWarning_) onLowDataWarning_(*lowDataWarning);
+          } else if (lowDataWarningEnded && onLowDataWarningEnded_) {
+            onLowDataWarningEnded_();
+          }
+        });
+      });
 
   if (IsSupporterWithBalance()) {
     // nothing left to poll for
@@ -513,11 +532,6 @@ void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& res
     EnsureBackgroundPolling();
   }
   Publish();
-  if (lowDataWarning) {
-    if (onLowDataWarning_) onLowDataWarning_(*lowDataWarning);
-  } else if (lowDataWarningEnded && onLowDataWarningEnded_) {
-    onLowDataWarningEnded_();
-  }
 }
 
 void SubscriptionBalanceStore::EnsureBackgroundPolling() {

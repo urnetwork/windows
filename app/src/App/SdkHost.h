@@ -1009,8 +1009,8 @@ class SdkHost {
   // under the auth lock, which every write of it (a sign-in, a jwt refresh, a
   // sign-out's wipe) holds through its sync to disk. Each asks the reader to
   // read it again, so a change nothing reports (the api's renewal of the
-  // network jwt) is in a later answer. The low data warnings read through
-  // LocalStateForRead.
+  // network jwt) is in a later answer. The low data warnings are decided off
+  // the ui thread (DecideLowDataWarning).
 
   // The claims baked into the stored network jwt (Pro, GuestMode, network
   // name) — readable offline. Empty when logged out.
@@ -1019,17 +1019,18 @@ class SdkHost {
   // claim from (urnet::SubscriptionProTracker); "" when logged out. Never
   // logged.
   std::string StoredByJwt();
-  // The low-data warning to show for a balance just loaded, from the sdk's
-  // decision (urnet::lowDataWarningForBalance over this sign-in's LocalState,
-  // where it remembers each threshold once per balance period); nullopt for
-  // none, and while logged out.
-  std::optional<urnet::LowDataWarning> LowDataWarningForBalance(
-      urnet::SubscriptionBalanceResult const& result);
-  // Whether the warning that showed last is over for a balance just loaded:
-  // new data arrived since (urnet::lowDataWarningEndedForBalance, the one rule
-  // every app uses). Asked after LowDataWarningForBalance with the same
-  // balance; false while logged out.
-  bool LowDataWarningEndedForBalance(urnet::SubscriptionBalanceResult const& result);
+  // The low-data warning's two decisions for a balance just loaded, asked in
+  // this order for the same balance: the warning to show (nullopt for none,
+  // and while logged out; LowDataWarningForBalance) and whether the warning
+  // that showed last is over (false while logged out;
+  // LowDataWarningEndedForBalance). Returns at once: the sdk decides and
+  // stores them under the LocalState's auth lock, which every write of the
+  // stored sign-in holds through its sync to disk, so they are made on a
+  // worker of their own (lowDataDecider_), one balance at a time in the order
+  // asked. `done` runs on that worker and only marshals.
+  using LowDataWarningDecided =
+      std::function<void(std::optional<urnet::LowDataWarning> warning, bool ended)>;
+  void DecideLowDataWarning(urnet::SubscriptionBalanceResult result, LowDataWarningDecided done);
   // Refresh the device token when the sdk's Pro decision asks for it (macOS
   // device.refreshToken(0)). It renews the client token, not the stored jwt.
   // Returns at once: the ask runs on the write worker, under mutex_, which a
@@ -2913,6 +2914,18 @@ class SdkHost {
   // a rejected sign-in, the account's sign-in required), and as the reader's
   // job (storedSignInReader_).
   void ReadStoredSignIn();
+  // ---- the low-data warning (DecideLowDataWarning) ----
+  // The warning to show for a balance just loaded, from the sdk's decision
+  // (urnet::lowDataWarningForBalance over this sign-in's LocalState, where it
+  // remembers each threshold once per balance period); nullopt for none, and
+  // while logged out. On lowDataDecider_ only: it waits on the sdk's auth lock.
+  std::optional<urnet::LowDataWarning> LowDataWarningForBalance(
+      urnet::SubscriptionBalanceResult const& result);
+  // Whether the warning that showed last is over for a balance just loaded:
+  // new data arrived since (urnet::lowDataWarningEndedForBalance, the one rule
+  // every app uses). Asked after LowDataWarningForBalance with the same
+  // balance; false while logged out. On lowDataDecider_ only, as above.
+  bool LowDataWarningEndedForBalance(urnet::SubscriptionBalanceResult const& result);
   // ---- the stored settings (StoredKillSwitch, StoredProvideControlMode,
   // StoredPerformanceSettings, CurrentAppRules) ----
   // What the UI reads of the LocalState's saved settings, each a file the sdk
@@ -3137,6 +3150,11 @@ class SdkHost {
   // (CoalescedWorker.h). Stopped with statsPublisher_: its read is a call into
   // the sdk.
   CoalescedWorker storedSignInReader_{[this] { ReadStoredSignIn(); }};
+  // DecideLowDataWarning's worker (OrderedWorker.h): every balance asked is
+  // decided, one at a time, in the order asked, so the sdk's once per threshold
+  // holds as it did on the caller's thread. Stopped with statsPublisher_: its
+  // jobs call into the sdk.
+  OrderedWorker lowDataDecider_;
   // The stored settings as the newest read shown found them
   // (PublishStoredSettings), and the revisions of the reads begun and of the
   // read shown. A leaf lock, as storedSignInMutex_.
