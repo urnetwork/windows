@@ -3916,6 +3916,12 @@ class SdkHost {
   // on_sso sends a Google or Apple one, and a refusal is answered in the
   // app's words (a cancel quietly).
   void HandleBrowserSignInReturn(const std::string& provider, const std::string& url);
+  // The words a refused single sign-on shows (owner 2026-12-06, Question 90: a
+  // refusal says what to do): the server's, urnet::signInRefusalText of its
+  // message, else the provider's own line (sso::RefusalLineKey) for a message
+  // with none a person can read (a bare code, a status). The session cap's
+  // token is not one: callers keep it.
+  static std::string SignInRefusalWords(const std::string& provider, const std::string& message);
   // Identity of a wallet that has no network yet. The discovery signature has
   // already been consumed; create-network always requests a fresh bound
   // challenge before this value can be submitted.

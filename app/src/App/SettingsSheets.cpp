@@ -929,6 +929,10 @@ class SdkAddSignInSession : public add_sign_in::AddSignInSession {
 
   void Cancel() override { sdk_.CancelAddSignIn(); }
 
+  std::string RefusalText(std::string const& message) override {
+    return urnet::signInRefusalText(message);
+  }
+
  private:
   SdkHost& sdk_;
   winrt::Microsoft::UI::Dispatching::DispatcherQueue queue_;

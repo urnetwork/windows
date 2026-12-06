@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cctype>
 #include <condition_variable>
 #include <cstdint>
 #include <functional>
@@ -17,17 +18,22 @@
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <vector>
 
+#include "AddSignIn.h"
 #include "ClientLimitNotice.h"
 #include "SessionLimitNotice.h"
 #include "SignOutRun.h"
+#include "SsoStack.h"
 
 namespace {
+namespace add_sign_in = urnw::add_sign_in;
 namespace clientlimit = urnw::clientlimit;
 namespace sessionlimit = urnw::sessionlimit;
+namespace sso = urnw::sso;
 int failures = 0;
 int checks = 0;
 void Check(bool ok, const std::string& message) {
@@ -100,6 +106,105 @@ struct RemoveNetworkClientArgs { std::optional<std::string> client_id; };
 struct RemoveNetworkClientResult { std::optional<Error> error; };
 using AuthNetworkClientCallback = std::function<void(std::optional<AuthNetworkClientResult>,
                                                     std::optional<std::string>)>;
+
+// The browser sign-in's names (sdk oauth_browser_sign_in.go, oauth_x.go).
+[[maybe_unused]] inline constexpr const char* AuthJwtTypeMicrosoft = "microsoft";
+[[maybe_unused]] inline constexpr const char* AuthJwtTypeX = "x";
+[[maybe_unused]] inline constexpr const char* BrowserSignInErrorCodeCancelled = "cancelled";
+[[maybe_unused]] inline constexpr const char* BrowserSignInErrorCodeNotConfigured = "not_configured";
+[[maybe_unused]] inline constexpr const char* BrowserSignInErrorCodeFailed = "failed";
+[[maybe_unused]] inline constexpr const char* BrowserSignInErrorCodeNoToken = "no_token";
+[[maybe_unused]] inline constexpr const char* BrowserSignInErrorCodeNonceMismatch = "nonce_mismatch";
+[[maybe_unused]] inline constexpr const char* BrowserSignInErrorCodeExpired = "expired";
+[[maybe_unused]] inline constexpr const char* BrowserSignInErrorCodeNotThisAttempt = "not_this_attempt";
+
+// The code a Finish error's message starts with ("<code>: <message>"), "" for
+// any other message (sdk BrowserSignInErrorCodeOf).
+[[maybe_unused]] inline std::string browserSignInErrorCodeOf(const std::string& errorMessage) {
+  const auto colon = errorMessage.find(": ");
+  if (colon == std::string::npos) return std::string();
+  const std::string code = errorMessage.substr(0, colon);
+  for (const char* known : {BrowserSignInErrorCodeCancelled, BrowserSignInErrorCodeNotConfigured,
+                            BrowserSignInErrorCodeFailed, BrowserSignInErrorCodeNoToken,
+                            BrowserSignInErrorCodeNonceMismatch, BrowserSignInErrorCodeExpired,
+                            BrowserSignInErrorCodeNotThisAttempt}) {
+    if (code == known) return code;
+  }
+  return std::string();
+}
+
+// The words of a refused sign-in as the sdk answers them (sdk
+// sign_in_refusal_text.go SignInRefusalText): the server's sentence, trimmed
+// and with a leading HTTP status dropped, or "" for an empty message or a
+// single protocol code.
+[[maybe_unused]] inline std::string signInRefusalText(const std::string& message) {
+  const auto trim = [](std::string const& value) {
+    const auto first = value.find_first_not_of(" \t\r\n");
+    if (first == std::string::npos) return std::string();
+    return value.substr(first, value.find_last_not_of(" \t\r\n") - first + 1);
+  };
+  std::string text = trim(message);
+  const auto digit = [&text](std::size_t at) {
+    return at < text.size() && std::isdigit(static_cast<unsigned char>(text[at]));
+  };
+  if (digit(0) && text[0] >= '1' && text[0] <= '5' && digit(1) && digit(2) && text.size() > 3 &&
+      text[3] == ' ') {
+    text = trim(text.substr(3));
+  }
+  const bool code = std::all_of(text.begin(), text.end(), [](unsigned char c) {
+    return std::isalnum(c) || c == '_' || c == '.' || c == ':' || c == '/' || c == '-';
+  });
+  return text.empty() || code ? std::string() : text;
+}
+
+// The words of a browser return the server refused, a Finish error whose code
+// is failed; "" for any other (sdk BrowserSignInRefusalText).
+[[maybe_unused]] inline std::string browserSignInRefusalText(const std::string& errorMessage) {
+  const auto colon = errorMessage.find(": ");
+  if (colon == std::string::npos || errorMessage.substr(0, colon) != BrowserSignInErrorCodeFailed) {
+    return std::string();
+  }
+  return signInRefusalText(errorMessage.substr(colon + 2));
+}
+
+// The sdk's Microsoft or X attempt (MicrosoftSignInAttempt, XSignInAttempt):
+// its answer to the return is the test's, the identity token or the error
+// Finish throws, "<code>: <message>".
+struct BrowserSignInResult { std::string IdToken; };
+struct BrowserSignInAttempt {
+  std::string idToken;
+  std::string error;
+  std::optional<BrowserSignInResult> finish(const std::string&) const {
+    if (!error.empty()) throw std::runtime_error(error);
+    return BrowserSignInResult{idToken};
+  }
+};
+using MicrosoftSignInAttempt = BrowserSignInAttempt;
+using XSignInAttempt = BrowserSignInAttempt;
+}
+
+// The store's English for the lines the sign-in bodies look up
+// (Strings/en/Resources.resw); a key it lacks renders as itself, as a missing
+// store key does.
+[[maybe_unused]] inline std::wstring Localized(std::string_view key) {
+  static const std::pair<std::string_view, std::wstring_view> kEnglish[] = {
+      {"error_signing_in_with_microsoft", L"Error signing in with Microsoft"},
+      {"error_signing_in_with_x", L"Error signing in with X"},
+      {"microsoft_sign_in_unavailable",
+       L"Sign in with Microsoft isn't available yet. Try another way to sign in."},
+      {"x_sign_in_unavailable", L"Sign in with X isn't available yet. Try another way to sign in."},
+      {"there_was_an_error_logging_in", L"There was an error logging in"},
+  };
+  for (auto const& [id, english] : kEnglish) {
+    if (id == key) return std::wstring(english);
+  }
+  return std::wstring(key.begin(), key.end());
+}
+// the lines above are ASCII
+[[maybe_unused]] inline std::string Narrow(std::wstring_view text) {
+  std::string narrow;
+  for (wchar_t c : text) narrow.push_back(static_cast<char>(c));
+  return narrow;
 }
 enum class AuthState { LoggedOut, Authenticating, LoggedIn, Error };
 struct AuthResult {
@@ -298,6 +403,18 @@ struct SdkHost {
     bool IsCurrent(std::uint64_t value) const { return current == value; }
   } walletFlows_;
   std::function<void(AuthResult)> walletAuthDone_;
+  // the Microsoft or X sign-in attempt in flight (SdkHost.h SsoAttempt), the
+  // epoch of the sign-in waiting on it, and the add sheet's answer for one the
+  // add sheet owns
+  struct SsoAttempt {
+    std::string provider, state, nonce;
+    add_sign_in::SsoPurpose purpose = add_sign_in::SsoPurpose::SignIn;
+    std::shared_ptr<urnet::MicrosoftSignInAttempt> microsoft;
+    std::shared_ptr<urnet::XSignInAttempt> x;
+  };
+  std::optional<SsoAttempt> ssoAttempt_;
+  std::uint64_t walletAuthEpoch_ = 0;
+  std::function<void(std::string, std::string)> ssoAddDone_;
   std::atomic<std::uint64_t> approvalFlow_{1};
   std::string pendingAuthJwtType_, sessionFailure_;
   SessionRequest pending_;
@@ -348,6 +465,8 @@ struct SdkHost {
   void ConfirmApprovedNetwork(std::function<void(AuthResult)>);
   void RedeemApprovedCode(const std::string&, std::function<void(ApprovedNetwork)>);
   void AuthLoginWithSso(const std::string&, const std::string&, std::function<void(AuthResult)>, std::uint64_t);
+  void HandleBrowserSignInReturn(const std::string&, const std::string&);
+  static std::string SignInRefusalWords(const std::string&, const std::string&);
   void AuthLoginWithWallet(const std::string&, const std::string&, const std::string&,
                            WalletConnect::Provider, std::uint64_t);
   void ApplySignupPreferences(urnet::NetworkCreateArgs&) const {}
@@ -948,6 +1067,119 @@ void TestASessionCapRefusalAnswersItsToken() {
   Check(host.requests.size() == 1, "and does not register again");
 }
 
+// A refused single sign-on shows the server's words (the sdk's
+// SignInRefusalText and BrowserSignInRefusalText), and the app's own line only
+// when there are none (owner 2026-12-06, Question 90): X's refusal of an
+// account without a confirmed email says what to do, where "Error signing in
+// with X" did not. Through the browser return the server refused (signing in
+// and adding X), authLogin's refusal and the sign-up's. A code, an expired
+// attempt, a back-out and an unconfigured api keep the app's lines, and the
+// session cap's refusal stays its token. The strings are synthetic.
+const std::string kNoEmailRefusal =
+    "Your X account has no confirmed email address. Add one in X's settings and try again, or "
+    "sign in another way.";
+
+// What the person is shown for a Microsoft or X browser return that ended in
+// `error` ("<code>: <message>", as Finish throws it): the sign-in's error, or
+// the add sheet's when the attempt is the add sheet's.
+std::string BrowserReturnShown(const std::string& provider, add_sign_in::SsoPurpose purpose,
+                               const std::string& error) {
+  SdkHost host;
+  std::string shown = "<no answer>";
+  host.walletAuthEpoch_ = host.signOutRun_.Epoch();
+  host.walletAuthDone_ = [&shown](AuthResult result) { shown = result.error; };
+  host.ssoAddDone_ = [&shown](std::string, std::string addError) { shown = addError; };
+  SdkHost::SsoAttempt attempt;
+  attempt.provider = provider;
+  attempt.purpose = purpose;
+  auto answer = std::make_shared<urnet::BrowserSignInAttempt>(urnet::BrowserSignInAttempt{"", error});
+  if (provider == urnet::AuthJwtTypeX) {
+    attempt.x = answer;
+  } else {
+    attempt.microsoft = answer;
+  }
+  host.ssoAttempt_ = attempt;
+  host.HandleBrowserSignInReturn(provider, "urnetwork://oauth/" + provider + "?state=synthetic");
+  return shown;
+}
+
+// What the person is shown for authLogin's refusal of `provider`'s token.
+std::string AuthLoginShown(const std::string& provider, const urnet::Error& error) {
+  SdkHost host;
+  std::string shown = "<no answer>";
+  host.AuthLoginWithSso(provider, "synthetic-token",
+                        [&shown](AuthResult result) { shown = result.error; },
+                        host.signOutRun_.Epoch());
+  urnet::AuthLoginResult result;
+  result.error = error;
+  host.api.logins.at(0)(result, std::nullopt);
+  return shown;
+}
+
+// What the person is shown for networkCreate's refusal of the sign-up of a
+// new account with `provider`'s token.
+std::string SsoSignUpShown(const std::string& provider, const urnet::Error& error) {
+  SdkHost host;
+  host.pendingAuthJwt_ = "synthetic-token";
+  host.pendingAuthJwtType_ = provider;
+  host.pendingAuthEpoch_ = host.signOutRun_.Epoch();
+  SdkHost::CreateNetworkParams params;
+  params.useAuthJwt = true;
+  params.networkName = "synthetic-name";
+  std::string shown = "<no answer>";
+  host.CreateNetwork(params, [&shown](AuthResult result) { shown = result.error; });
+  urnet::NetworkCreateResult result;
+  result.error = error;
+  host.api.creates.at(0)(result, std::nullopt);
+  return shown;
+}
+
+void TestARefusedSignInShowsTheServersWords() {
+  const auto signIn = add_sign_in::SsoPurpose::SignIn;
+  const auto add = add_sign_in::SsoPurpose::Add;
+  const auto check = [](const std::string& got, const std::string& want, const std::string& what) {
+    Check(got == want, what + ": want \"" + want + "\", got \"" + got + "\"");
+  };
+  // the browser return the server refused
+  check(BrowserReturnShown("x", signIn, "failed: " + kNoEmailRefusal), kNoEmailRefusal,
+        "X's return refused for no confirmed email: the server's words");
+  check(BrowserReturnShown("x", add, "failed: " + kNoEmailRefusal), kNoEmailRefusal,
+        "adding X, its return refused for no confirmed email: the server's words");
+  check(BrowserReturnShown("microsoft", signIn, "failed: Your Microsoft account is not allowed here."),
+        "Your Microsoft account is not allowed here.", "Microsoft's return refused: the server's words");
+  check(BrowserReturnShown("x", signIn, "failed: invalid_request"), "Error signing in with X",
+        "X's return refused with a code: X's own line");
+  check(BrowserReturnShown("x", add, "failed: invalid_request"), "Error signing in with X",
+        "adding X, its return refused with a code: X's own line");
+  check(BrowserReturnShown("x", signIn, "expired: the sign-in took too long; try again"),
+        "Error signing in with X", "an expired X attempt: X's own line");
+  check(BrowserReturnShown("x", signIn, "not_configured: Sign in with X is not available yet"),
+        "Sign in with X isn't available yet. Try another way to sign in.",
+        "an api without X's sign-in: the unavailable line");
+  check(BrowserReturnShown("x", signIn, "cancelled: the sign-in was cancelled"), "",
+        "a back-out on X's page: nothing");
+  check(BrowserReturnShown("x", add, "cancelled: the sign-in was cancelled"),
+        std::string(add_sign_in::kProviderCancelled), "adding X, a back-out: the quiet cancel");
+
+  // authLogin's refusal of the identity token
+  check(AuthLoginShown("x", urnet::Error{kNoEmailRefusal}), kNoEmailRefusal,
+        "authLogin refused X's token: the server's words");
+  check(AuthLoginShown("x", urnet::Error{"invalid_request"}), "Error signing in with X",
+        "authLogin refused X's token with a code: X's own line");
+  check(AuthLoginShown("google", urnet::Error{"401 invalid_grant"}), "There was an error logging in",
+        "authLogin refused Google's token with a code: the sign-in screen's line");
+  check(AuthLoginShown("x", SessionCapRefusal()), sessionlimit::kSignInRefused,
+        "authLogin's session cap refusal stays its token");
+
+  // the sign-up of a new account with the identity token
+  check(SsoSignUpShown("x", urnet::Error{kNoEmailRefusal}), kNoEmailRefusal,
+        "networkCreate refused X's sign-up: the server's words");
+  check(SsoSignUpShown("x", urnet::Error{"invalid_request"}), "Error signing in with X",
+        "networkCreate refused X's sign-up with a code: X's own line");
+  check(SsoSignUpShown("x", SessionCapRefusal()), sessionlimit::kSignInRefused,
+        "networkCreate's session cap refusal stays its token");
+}
+
 // The ui's reads of the stored sign-in answer from what a read off the ui
 // thread published (SdkHost::ReadStoredSignIn), so each change the app makes
 // is read after it is stored and before the auth state it brings is published:
@@ -993,6 +1225,7 @@ int main(int argc, char** argv) {
     const std::string mode = argv[1];
     if (mode == "server-cleanup") TestCurrentServerCleanupDependencies();
     else if (mode == "abandoned-client") TestCurrentAbandonedClientDependency();
+    else if (mode == "sign-in-refusal") TestARefusedSignInShowsTheServersWords();
     else { std::cerr << "unknown synthetic test mode\n"; return 2; }
     return failures ? 1 : 0;
   }
@@ -1020,6 +1253,7 @@ int main(int argc, char** argv) {
   TestAClientLimitRefusalKeepsTheSignInForItsDeviceList();
   TestASessionCapRefusalAnswersItsToken();
   TestTheStoredSignInIsReadBeforeTheUiIsTold();
+  TestARefusedSignInShowsTheServersWords();
   std::cout << (checks - failures) << '/' << checks << " registration/logout checks passed\n";
   return failures ? 1 : 0;
 }

@@ -13,6 +13,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 #include <algorithm>
+#include <cctype>
 #include <functional>
 #include <iostream>
 #include <string>
@@ -37,6 +38,30 @@ void Expect(const char* name, bool ok) {
     ++gFailures;
     std::cerr << "FAIL " << name << "\n";
   }
+}
+
+// The words of a refused sign-in as the sdk answers them (sdk
+// sign_in_refusal_text.go SignInRefusalText): the server's sentence, trimmed
+// and with a leading HTTP status dropped, or "" for an empty message or a
+// single protocol code.
+std::string SdkRefusalText(std::string const& message) {
+  const auto trim = [](std::string const& value) {
+    const auto first = value.find_first_not_of(" \t\r\n");
+    if (first == std::string::npos) return std::string();
+    return value.substr(first, value.find_last_not_of(" \t\r\n") - first + 1);
+  };
+  std::string text = trim(message);
+  const auto digit = [&text](std::size_t at) {
+    return at < text.size() && std::isdigit(static_cast<unsigned char>(text[at]));
+  };
+  if (digit(0) && text[0] >= '1' && text[0] <= '5' && digit(1) && digit(2) && text.size() > 3 &&
+      text[3] == ' ') {
+    text = trim(text.substr(3));
+  }
+  const bool code = std::all_of(text.begin(), text.end(), [](unsigned char c) {
+    return std::isalnum(c) || c == '_' || c == '.' || c == ':' || c == '/' || c == '-';
+  });
+  return text.empty() || code ? std::string() : text;
 }
 
 // Records every call. The session has no way to sign in or to install a jwt,
@@ -66,6 +91,8 @@ class FakeSession : public asi::AddSignInSession {
     pendingAdd = std::move(done);
   }
   void Cancel() override { calls.push_back("cancel"); }
+  // the sdk's rule; not a call: it asks nothing of the server
+  std::string RefusalText(std::string const& message) override { return SdkRefusalText(message); }
 };
 
 void TestOptions() {
@@ -155,6 +182,12 @@ void TestSsoStack() {
                               sso::ButtonKey(sso::Provider::Apple) == "sign_in_with_apple" &&
                               sso::ButtonKey(sso::Provider::Microsoft) == "sign_in_with_microsoft" &&
                               sso::ButtonKey(sso::Provider::X) == "sign_in_with_x");
+  // the app's own line for a refusal that came with no words a person can read
+  Expect("refusal lines", sso::RefusalLineKey("x") == "error_signing_in_with_x" &&
+                              sso::RefusalLineKey("microsoft") == "error_signing_in_with_microsoft" &&
+                              sso::RefusalLineKey("google") == "there_was_an_error_logging_in" &&
+                              sso::RefusalLineKey("apple") == "there_was_an_error_logging_in" &&
+                              sso::RefusalLineKey("") == "there_was_an_error_logging_in");
   Expect("the build runs every provider, in order",
          sso::BuildMethods() == std::vector<std::string>{"google", "apple", "microsoft", "x"});
   Expect("the full stack",
@@ -359,6 +392,41 @@ void TestErrors() {
   }
 }
 
+// A refused add shows the server's words (the session's RefusalText, the sdk's
+// SignInRefusalText), and the sheet's generic line only when there are none
+// (owner 2026-12-06, Question 90): a bare code is no words for a person.
+void TestAddRefusalShowsTheServersWords() {
+  const std::string noEmail =
+      "Your X account has no confirmed email address. Add one in X's settings and try again, or "
+      "sign in another way.";
+  const auto refusedWith = [](asi::Method method, std::string const& refusal) {
+    struct Outcome {
+      std::string error;
+      std::string errorKey;
+      bool added = false;
+      bool busy = false;
+    };
+    FakeSession session;
+    asi::AddSignInFlow flow(session);
+    flow.StartProvider(method);
+    session.pendingToken("synthetic.id.token", "");
+    session.pendingAdd(refusal);
+    return Outcome{flow.Error(), flow.ErrorKey(), flow.Added().has_value(), flow.Busy()};
+  };
+  const auto words = refusedWith(asi::Method::X, noEmail);
+  Expect("addAuth refused X for no confirmed email: the server's words",
+         words.error == noEmail && words.errorKey.empty() && !words.added && !words.busy);
+  const auto code = refusedWith(asi::Method::X, "invalid_request");
+  Expect("addAuth refused X with a code: the generic line",
+         code.error.empty() && code.errorKey == asi::AddSignInFlow::kGenericErrorKey && !code.added);
+  const auto status = refusedWith(asi::Method::Google, " 401 invalid_grant ");
+  Expect("addAuth refused with a status and a code: the generic line",
+         status.error.empty() && status.errorKey == asi::AddSignInFlow::kGenericErrorKey && !status.added);
+  const auto sentence = refusedWith(asi::Method::Microsoft, "401 This sign-in is already used by another network");
+  Expect("addAuth refused with a status and a sentence: the sentence",
+         sentence.error == "This sign-in is already used by another network" && !sentence.added);
+}
+
 void TestBodies() {
   Expect("sso body supplies", asi::SuppliesMethod(asi::SsoBody("google", "t")));
   Expect("empty token does not", !asi::SuppliesMethod(asi::SsoBody("google", "")));
@@ -386,6 +454,7 @@ int main() {
     TestWallet(asi::WalletChain::Bittensor, urnw::bittensor::kChooserWallets[i], "TAO");
   }
   TestErrors();
+  TestAddRefusalShowsTheServersWords();
   TestBodies();
   if (gFailures) {
     std::cerr << gFailures << " of " << gCases << " add sign-in checks failed\n";

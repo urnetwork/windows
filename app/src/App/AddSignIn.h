@@ -277,6 +277,10 @@ class AddSignInSession {
                           std::function<void(WalletSignature signature, std::string error)> done) = 0;
   // Api addAuth on the current network; "" on success, else the message.
   virtual void AddAuth(AddAuthBody const& body, std::function<void(std::string error)> done) = 0;
+  // The server's words for a refused add, the sdk's SignInRefusalText of its
+  // message: "" for none a person can read (a bare code, a status), when the
+  // sheet shows its generic line (owner 2026-12-06, Question 90).
+  virtual std::string RefusalText(std::string const& message) = 0;
   // abandon the provider or wallet step in flight
   virtual void Cancel() = 0;
 };
@@ -371,7 +375,8 @@ class AddSignInFlow {
     }
     session_.AddAuth(body, Guard([this, method](std::string error) {
       if (!error.empty()) {
-        Fail(error);
+        // the server's words for the refusal, else the generic line
+        Fail(session_.RefusalText(error));
         return;
       }
       busy_ = false;
