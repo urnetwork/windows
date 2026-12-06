@@ -437,6 +437,17 @@ struct SdkHost {
   };
   std::vector<StoredSignInRead> storedSignInReads;
   void ReadStoredSignIn() { storedSignInReads.push_back({local.networkJwt, authEvents.size()}); }
+  // the stored settings' reads (ReadStoredSettings), as the sign-out tail makes
+  // one after its wipe: the auth states published before each
+  std::vector<std::size_t> storedSettingsReads;
+  void ReadStoredSettings() { storedSettingsReads.push_back(authEvents.size()); }
+  // the write worker (PostWrite), which the confirms run on: here at once, in
+  // order, so each scenario reads as the confirm's own steps
+  std::vector<std::string> writes;
+  void PostWrite(const char* what, std::function<void()> job) {
+    writes.push_back(what);
+    if (job) job();
+  }
 
   SdkHost() {
     onAuth_.callback = [this](AuthState state, const std::string&, std::uint64_t) { authEvents.push_back(state); };
@@ -1207,6 +1218,10 @@ void TestTheStoredSignInIsReadBeforeTheUiIsTold() {
             host.authEvents.back() == AuthState::LoggedOut &&
             host.storedSignInReads.back().authEventsBefore == host.authEvents.size() - 1,
         "a sign-out's tail reads the stored sign-in before its LoggedOut is published");
+  // the wipe took the saved settings too (StoredKillSwitch and its siblings)
+  Check(host.storedSettingsReads.size() == 1 && !host.authEvents.empty() &&
+            host.storedSettingsReads.back() == host.authEvents.size() - 1,
+        "a sign-out's tail reads the stored settings once its wipe is stored, before its LoggedOut");
 
   SdkHost failed;
   failed.local.logout();

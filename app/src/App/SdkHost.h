@@ -859,7 +859,10 @@ class SdkHost {
   };
   void CreateInstantAccount(std::function<void(InstantAccount)> done);
   // Register this device under the instant network. Fails with a clear error if
-  // no instant account is pending.
+  // no instant account is pending. Returns at once: the confirm takes mutex_,
+  // which a pass holds through a bring-up, and starts the registration, which
+  // takes it again, so it runs on the write worker; `done` is called there or
+  // on an SDK thread, as the registration's.
   void ConfirmInstantAccount(std::function<void(AuthResult)> done);
   // Drop the pending instant network jwt without registering (sheet dismissed).
   void DiscardInstantAccount();
@@ -1628,7 +1631,10 @@ class SdkHost {
   // session bootstrap restores the device from it, so a window that shows
   // reads them here instead of from the device (CurrentKillSwitch and its
   // siblings ask the DeviceRemote, which a held command keeps for the rpc
-  // timeout). No rpc, no mutex_: safe on the UI thread.
+  // timeout). No rpc, no mutex_ and no file read: each answers from the
+  // stored settings as a read off the UI thread last found them
+  // (StoredSettings), and asks that read again, so a change no read follows is
+  // in a later answer. Safe on the UI thread.
   bool StoredKillSwitch();
   std::string StoredProvideControlMode();
   PerformanceSettings StoredPerformanceSettings();
@@ -2150,7 +2156,7 @@ class SdkHost {
   // has a rule updates it; RemoveAppRule clears it (back to the default = tunneled).
   void SetAppRule(const std::string& imagePath, bool includeInTunnel);
   void RemoveAppRule(const std::string& imagePath);
-  // the stored rules, through LocalStateForRead: no mutex_
+  // the stored rules, answered as StoredKillSwitch is: no mutex_, no file read
   std::vector<AppRule> CurrentAppRules();
 
   // ---- reliability / developer surface -------------------------------------
@@ -2240,6 +2246,14 @@ class SdkHost {
   // ask while a pass holds the session lock, and the object is the sdk's,
   // safe for concurrent use.
   std::shared_ptr<ReengageInApp> Reengage() const;
+  // Runs `job` off the caller's thread, on a worker of its own, after every job
+  // posted before it: the small files the UI's flows read and write, the app
+  // preferences' read-modify-writes (LoadAppPrefs, SaveAppPref: a network's
+  // first connect, the referral celebration's count) and the re-engagement
+  // plan (ReengageInApp::SetPlan). A job takes no lock of this host's and
+  // touches none of its state; what it decides goes back to the UI thread
+  // through the caller's queue. `what` names it in the log.
+  void PostFileWork(const char* what, std::function<void()> job);
   // The sign-up pages' "Periodic product updates" box, read at submit: the
   // next network create carries product_updates=false when it is off (absent
   // = opted in), and signup.optout_changed records the opt-out.
@@ -2912,6 +2926,36 @@ class SdkHost {
   // every app uses). Asked after LowDataWarningForBalance with the same
   // balance; false while logged out. On lowDataDecider_ only, as above.
   bool LowDataWarningEndedForBalance(urnet::SubscriptionBalanceResult const& result);
+  // ---- the stored settings (StoredKillSwitch, StoredProvideControlMode,
+  // StoredPerformanceSettings, CurrentAppRules) ----
+  // What the UI reads of the LocalState's saved settings, each a file the sdk
+  // reads on the caller's thread. One that cannot be read, or no LocalState,
+  // is what its getter answered then: the kill switch off, the provide control
+  // mode "never", no profile, no rules.
+  struct StoredSettings {
+    // !routeLocal
+    bool killSwitch = false;
+    std::string provideControlMode = "never";
+    std::optional<urnet::PerformanceProfile> performanceProfile;
+    std::optional<urnet::BlockActionOverrideList> blockActionOverrides;
+  };
+  // One read of each. It reads files: never on the UI thread, but at
+  // Initialize and ApplyNetworkServer, which read the stored sign-in there too
+  // (see there).
+  static StoredSettings ReadStoredSettingsFrom(const urnet::LocalState& localState);
+  // A read of the stored settings begins: its revision, taken before the read
+  // takes its LocalState, as BeginStoredSignInRead's.
+  std::uint64_t BeginStoredSettingsRead();
+  // Shows `read` to the getters, unless a read begun after it has shown its
+  // own: a read that lands after a newer one is dropped.
+  void PublishStoredSettings(std::uint64_t revision, StoredSettings read);
+  // Reads them through LocalStateForRead and publishes them, on the caller's
+  // thread, which is never the UI thread: after each of the app's own writes
+  // of them (SetKillSwitch, SetProvideControlMode, SetPerformanceSettings,
+  // SetAppRule, RemoveAppRule, on the write worker), after a sign-out's wipe,
+  // and as the reader's job (storedSettingsReader_). Nothing else in this
+  // process writes them.
+  void ReadStoredSettings();
   void SetupWalletCallbacks();
   void RequestWalletChallenge(
       const std::string& blockchain, const std::string& walletAddress,
@@ -3111,6 +3155,18 @@ class SdkHost {
   // holds as it did on the caller's thread. Stopped with statsPublisher_: its
   // jobs call into the sdk.
   OrderedWorker lowDataDecider_;
+  // The stored settings as the newest read shown found them
+  // (PublishStoredSettings), and the revisions of the reads begun and of the
+  // read shown. A leaf lock, as storedSignInMutex_.
+  mutable std::mutex storedSettingsMutex_;
+  StoredSettings storedSettings_;
+  std::uint64_t storedSettingsBegun_ = 0;
+  std::uint64_t storedSettingsPublished_ = 0;
+  // The getters' read again, off the UI thread. Stopped with statsPublisher_.
+  CoalescedWorker storedSettingsReader_{[this] { ReadStoredSettings(); }};
+  // PostFileWork's worker (OrderedWorker.h). Stopped with statsPublisher_; the
+  // jobs posted still run first, so a preference a flow wrote is saved.
+  OrderedWorker fileWorker_;
   std::optional<urnet::DeviceRemote> device_;
   // whether a network-visible provide key exists, pushed by
   // addProvideSecretKeysListener (DeviceRemote has no secret-keys getter --

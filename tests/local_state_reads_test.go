@@ -13,14 +13,15 @@ import (
 	"time"
 )
 
-// the stored account's reads: the low data warning and the app rules. the ui
-// thread asks them (the balance store, the app rules sheet). they took mutex_,
-// which a session pass holds through a whole bring-up (the DeviceRemote, its
-// rpc session, the listeners and the view controllers), so each froze the
-// window for that long. they read through a handle of their own now
-// (LocalStateForRead). the jwt and its claims, which read the same way then,
-// answer from the stored sign-in a read off the ui thread published now, which
-// waits on neither mutex_ nor the sdk's auth lock (stored_sign_in_reads_test.go)
+// the stored account's reads: the low data warning. the ui thread asks it (the
+// balance store). it took mutex_, which a session pass holds through a whole
+// bring-up (the DeviceRemote, its rpc session, the listeners and the view
+// controllers), so it froze the window for that long. it reads through a handle
+// of its own now (LocalStateForRead). the jwt and its claims, which read the
+// same way then, answer from the stored sign-in a read off the ui thread
+// published now, which waits on neither mutex_ nor the sdk's auth lock
+// (stored_sign_in_reads_test.go), and the app rules from the stored settings,
+// read the same way (ui_thread_files_test.go)
 type localStateRead struct {
 	name        string
 	declaration *regexp.Regexp
@@ -37,11 +38,6 @@ var localStateReads = []localStateRead{
 		name:        "LowDataWarningEndedForBalance",
 		declaration: regexp.MustCompile(`bool LowDataWarningEndedForBalance\([^;{]*;`),
 		definition:  "bool SdkHost::LowDataWarningEndedForBalance(",
-	},
-	{
-		name:        "CurrentAppRules",
-		declaration: regexp.MustCompile(`std::vector<AppRule> CurrentAppRules\(\)[^;{]*;`),
-		definition:  "std::vector<AppRule> SdkHost::CurrentAppRules(",
 	},
 }
 
@@ -189,12 +185,6 @@ int main() {
        }},
       {"LowDataWarningEndedForBalance",
        [&refilled](SdkHost& h) { return h.LowDataWarningEndedForBalance(refilled); }},
-      {"CurrentAppRules",
-       [](SdkHost& h) {
-         const std::vector<AppRule> rules = h.CurrentAppRules();
-         return rules.size() == 1 && rules[0].imagePath == "C:\\Example\\example.exe" &&
-                !rules[0].includeInTunnel;
-       }},
   };
 
   int failures = 0;

@@ -463,8 +463,13 @@ void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& res
   }
   // The in-app re-engagement reads every plan response too (ReengageInApp.h):
   // the reminder test's arm and the dated "what changed" items. The sdk writes
-  // only what changed, so a poll costs a file read.
-  if (const std::shared_ptr<ReengageInApp> reengage = sdk_.Reengage()) reengage->SetPlan(result);
+  // only what changed, so a poll costs a file read: off this thread, in the
+  // order the responses came (SdkHost::PostFileWork).
+  if (std::shared_ptr<ReengageInApp> reengage = sdk_.Reengage()) {
+    sdk_.PostFileWork("the re-engagement plan", [reengage = std::move(reengage), result] {
+      reengage->SetPlan(result);
+    });
+  }
 
   // The server is the source of truth for Pro, and current_subscription is
   // set exactly when the network is Pro. The jwt's Pro claim is baked in when
@@ -687,30 +692,42 @@ void SubscriptionBalanceStore::FetchReferral() {
 
 // The celebration baseline is the count the last celebration (or the first
 // observation) left behind, persisted per network in the app prefs so an
-// increment observed on this machine celebrates exactly once.
+// increment observed on this machine celebrates exactly once. The prefs are a
+// file: read and written off this thread, in the order the counts came
+// (SdkHost::PostFileWork), and a celebration comes back to this thread unless a
+// sign-out or a new session came first, as a fetch's answer does.
 void SubscriptionBalanceStore::MaybeCelebrateReferrals(std::string const& code,
                                                        int64_t count) {
   auto jwt = sdk_.ParsedJwt();
   if (!jwt || !jwt->NetworkId) return;
   const std::string key = "referral_celebrated_count_" + *jwt->NetworkId;
+  const uint32_t generation = generation_;
+  auto queue = queue_;
 
-  nlohmann::json prefs = LoadAppPrefs();
-  if (!prefs.contains(key)) {
-    // first observation for this network on this machine: baseline only --
-    // pre-existing referrals are old news, not a surprise
-    SaveAppPref(key.c_str(), count);
-    return;
-  }
+  sdk_.PostFileWork("the referral celebration", [this, queue, generation, key, count] {
+    nlohmann::json prefs = LoadAppPrefs();
+    if (!prefs.contains(key)) {
+      // first observation for this network on this machine: baseline only --
+      // pre-existing referrals are old news, not a surprise
+      SaveAppPref(key.c_str(), count);
+      return;
+    }
 
-  const int64_t previous = prefs.value(key, int64_t{0});
-  if (count > previous) {
-    ReferralCelebration celebration{count - previous, previous == 0};
-    SaveAppPref(key.c_str(), count);
-    if (onReferralCelebration_) onReferralCelebration_(celebration);
-  } else if (count < previous) {
-    // referrals can be unlinked; re-baseline quietly
-    SaveAppPref(key.c_str(), count);
-  }
+    const int64_t previous = prefs.value(key, int64_t{0});
+    if (count > previous) {
+      ReferralCelebration celebration{count - previous, previous == 0};
+      SaveAppPref(key.c_str(), count);
+      // the file worker's thread: only marshal (the store lives for the
+      // process, owned by AppController)
+      queue.TryEnqueue([this, generation, celebration] {
+        if (generation != generation_) return;
+        if (onReferralCelebration_) onReferralCelebration_(celebration);
+      });
+    } else if (count < previous) {
+      // referrals can be unlinked; re-baseline quietly
+      SaveAppPref(key.c_str(), count);
+    }
+  });
 }
 
 void SubscriptionBalanceStore::RetryReferral() {

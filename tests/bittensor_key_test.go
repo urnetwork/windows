@@ -518,7 +518,8 @@ func TestBittensorKeyAuthenticationWhereTheSdkAsks(t *testing.T) {
 	requireBittensorKeyOrder(t, "BittensorKeySheet::TapToReveal", bittensorKeyBody(t, "BittensorKeySheets.cpp", sheets, "winrt::fire_and_forget BittensorKeySheet::TapToReveal("),
 		"bool authenticated = false;", "if (screen_.needs_authentication) {",
 		`authenticated = co_await btkeyplatform::Authenticate(window_, Loc("bittensor_key_auth_reason"));`,
-		"flow_->reveal(authenticated);")
+		// the reveal reads the stored phrase off the UI thread (ui_thread_files_test.go)
+		`StepOffUi("reveal", [authenticated](urnet::BittensorLocalKeyFlow& flow) { flow.reveal(authenticated); });`)
 	requireBittensorKeyOrder(t, "BittensorKeySheet::Submit", bittensorKeyBody(t, "BittensorKeySheets.cpp", sheets, "winrt::fire_and_forget BittensorKeySheet::Submit("),
 		"if (screen_.confirm_needs_authentication) {",
 		`authenticated = co_await btkeyplatform::Authenticate(window_, Loc("bittensor_key_auth_reason"));`,
@@ -526,7 +527,8 @@ func TestBittensorKeyAuthenticationWhereTheSdkAsks(t *testing.T) {
 	requireBittensorKeyOrder(t, "BittensorKeySheet::ExplainDelete", bittensorKeyBody(t, "BittensorKeySheets.cpp", sheets, "void BittensorKeySheet::ExplainDelete("),
 		"flow_->hide();", "deleteExplained_ = true;")
 	main := bittensorKeyBody(t, "BittensorKeySheets.cpp", sheets, "void BittensorKeySheet::BuildMain(")
-	requireBittensorKeyOrder(t, "BittensorKeySheet::BuildMain", main, "if (screen_.offers_keep) {", "self->flow_->confirmKeep();")
+	requireBittensorKeyOrder(t, "BittensorKeySheet::BuildMain", main, "if (screen_.offers_keep) {",
+		`self->StepOffUi("keep", [](urnet::BittensorLocalKeyFlow& flow) { flow.confirmKeep(); });`)
 	if strings.Count(sheets, "btkeyplatform::Authenticate(") != 2 {
 		t.Error("BittensorKeySheets.cpp asks Windows Hello outside Tap to reveal and Delete's button")
 	}
