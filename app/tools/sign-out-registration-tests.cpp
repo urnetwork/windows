@@ -310,6 +310,14 @@ struct SdkHost {
   std::vector<AuthState> authEvents;
   int reconciles = 0;
   mutable std::function<void()> afterCurrentCheck;
+  // the stored sign-in's reads the ui's reads answer from (ReadStoredSignIn):
+  // the network jwt each found stored, and the auth states published before it
+  struct StoredSignInRead {
+    std::string networkJwt;
+    std::size_t authEventsBefore = 0;
+  };
+  std::vector<StoredSignInRead> storedSignInReads;
+  void ReadStoredSignIn() { storedSignInReads.push_back({local.networkJwt, authEvents.size()}); }
 
   SdkHost() {
     onAuth_.callback = [this](AuthState state, const std::string&, std::uint64_t) { authEvents.push_back(state); };
@@ -937,6 +945,45 @@ void TestASessionCapRefusalAnswersItsToken() {
   Check(!host.refusedSignIn_, "and keeps no sign-in for a device list to run again");
   Check(host.requests.size() == 1, "and does not register again");
 }
+
+// The ui's reads of the stored sign-in answer from what a read off the ui
+// thread published (SdkHost::ReadStoredSignIn), so each change the app makes
+// is read after it is stored and before the auth state it brings is published:
+// the screen a LoggedIn brings up reads the account that signed in, and the
+// one a LoggedOut brings up reads none. A credential write that fails halfway
+// is read too, as what it left stored.
+void TestTheStoredSignInIsReadBeforeTheUiIsTold() {
+  SdkHost host;
+  host.local.logout();
+  host.loggedIn_ = false;
+  host.authState_ = AuthState::LoggedOut;
+  host.SignIn("new-network");
+  Check(!host.storedSignInReads.empty() && host.storedSignInReads.back().networkJwt == "new-network",
+        "a sign-in reads the stored sign-in once its credentials are stored");
+  Check(!host.storedSignInReads.empty() && host.authEvents == std::vector<AuthState>{AuthState::LoggedIn} &&
+            host.storedSignInReads.back().authEventsBefore == 0,
+        "a sign-in reads the stored sign-in before its LoggedIn is published");
+
+  const std::size_t reads = host.storedSignInReads.size();
+  host.Logout();
+  host.SignOutTail();
+  Check(host.storedSignInReads.size() == reads + 1 && host.storedSignInReads.back().networkJwt.empty(),
+        "a sign-out's tail reads the stored sign-in once its wipe is stored");
+  Check(host.storedSignInReads.size() == reads + 1 && !host.authEvents.empty() &&
+            host.authEvents.back() == AuthState::LoggedOut &&
+            host.storedSignInReads.back().authEventsBefore == host.authEvents.size() - 1,
+        "a sign-out's tail reads the stored sign-in before its LoggedOut is published");
+
+  SdkHost failed;
+  failed.local.logout();
+  failed.loggedIn_ = false;
+  failed.authState_ = AuthState::LoggedOut;
+  failed.local.failClientWrite = true;
+  failed.SignIn("half-network");
+  Check(!failed.storedSignInReads.empty() && failed.storedSignInReads.back().networkJwt == "half-network" &&
+            failed.storedSignInReads.back().authEventsBefore == 0,
+        "a credential write that fails halfway is read as it left the stored sign-in, before its Error");
+}
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -970,6 +1017,7 @@ int main(int argc, char** argv) {
   TestQueuedSignOutProgressReadsTheCurrentTail();
   TestAClientLimitRefusalKeepsTheSignInForItsDeviceList();
   TestASessionCapRefusalAnswersItsToken();
+  TestTheStoredSignInIsReadBeforeTheUiIsTold();
   std::cout << (checks - failures) << '/' << checks << " registration/logout checks passed\n";
   return failures ? 1 : 0;
 }
