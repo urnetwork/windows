@@ -377,6 +377,8 @@ SdkHost::~SdkHost() {
   transportDelayReader_.Stop();
   // So is a read of the stored sign-in.
   storedSignInReader_.Stop();
+  // So are the low data warning's decisions: the ones asked still run.
+  lowDataDecider_.Stop();
   // So are a client limit read and a retry.
   clientLimitReader_.Stop();
   clientLimitRetrier_.Stop();
@@ -1934,6 +1936,18 @@ bool SdkHost::LowDataWarningEndedForBalance(urnet::SubscriptionBalanceResult con
     LogWarn("sdkhost: low data warning end failed: {}", e.what());
     return false;
   }
+}
+
+void SdkHost::DecideLowDataWarning(urnet::SubscriptionBalanceResult result,
+                                   LowDataWarningDecided done) {
+  // the two decisions in the order the caller made them, for the same balance
+  const bool posted = lowDataDecider_.Post([this, result = std::move(result), done = std::move(done)] {
+    const std::optional<urnet::LowDataWarning> warning = LowDataWarningForBalance(result);
+    const bool ended = LowDataWarningEndedForBalance(result);
+    if (done) done(warning, ended);
+  });
+  // refused only once the quit or the destructor stopped the worker
+  if (!posted) LogInfo("sdkhost: a low data warning decision dropped: the app is quitting");
 }
 
 void SdkHost::RefreshJwt() {
@@ -10682,6 +10696,7 @@ void SdkHost::QuitInOrder(std::chrono::steady_clock::time_point start) {
   proxyDevicesOpener_.Stop();
   transportDelayReader_.Stop();
   storedSignInReader_.Stop();
+  lowDataDecider_.Stop();
   clientLimitReader_.Stop();
   clientLimitRetrier_.Stop();
   clientLimitChangeRetrier_.Stop();
