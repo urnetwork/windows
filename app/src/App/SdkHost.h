@@ -972,9 +972,15 @@ class SdkHost {
   // for CreateNetwork{useWalletAuth}.
   bool HasPendingWalletAuth();
 
-  // the stored account's reads below take no mutex_: they read through
-  // LocalStateForRead, so the ui thread gets an answer while a pass holds
-  // mutex_ through a bring-up
+  // the stored account's reads below take no mutex_, so the ui thread gets an
+  // answer while a pass holds mutex_ through a bring-up. The jwt's two answer
+  // from the stored sign-in as a read off the ui thread last found it
+  // (StoredSignIn), never from the LocalState: the sdk reads its auth state
+  // under the auth lock, which every write of it (a sign-in, a jwt refresh, a
+  // sign-out's wipe) holds through its sync to disk. Each asks the reader to
+  // read it again, so a change nothing reports (the api's renewal of the
+  // network jwt) is in a later answer. The low data warnings read through
+  // LocalStateForRead.
 
   // The claims baked into the stored network jwt (Pro, GuestMode, network
   // name) — readable offline. Empty when logged out.
@@ -996,6 +1002,8 @@ class SdkHost {
   bool LowDataWarningEndedForBalance(urnet::SubscriptionBalanceResult const& result);
   // Refresh the device token when the sdk's Pro decision asks for it (macOS
   // device.refreshToken(0)). It renews the client token, not the stored jwt.
+  // Returns at once: the ask runs on the write worker, under mutex_, which a
+  // pass holds through a bring-up. The ui thread asks it.
   void RefreshJwt();
 
   // Sign in with a Solana wallet (Phantom/Solflare) via the ur.io/wallet-connect
@@ -1126,7 +1134,10 @@ class SdkHost {
   void Logout();
   // The user closed the account sign-in notice: the sdk keeps the notice in
   // the device's local state, and reports it again after a restart, until this
-  // ends it there (Api::dismissAccountSignInNotice). UI thread.
+  // ends it there (Api::dismissAccountSignInNotice). Asked on the UI thread and
+  // returns at once: the sdk writes the dismissal into the stored sign-in under
+  // its auth lock, through a sync to disk, so it runs on the write worker, under
+  // mutex_.
   void DismissAccountSignInNotice();
   // Told true as a sign-out begins and false once its tail has ended, after
   // LoggedOut; on the clicking thread or the tail's, and it only marshals.
@@ -2831,6 +2842,36 @@ class SdkHost {
   // the read handle, copied out under its own lock; null before Initialize.
   // the sdk call that follows runs after the lock
   std::shared_ptr<const urnet::LocalState> LocalStateForRead() const;
+  // ---- the stored sign-in (ParsedJwt, StoredByJwt) ----
+  // What the ui reads of the LocalState's stored sign-in, from one read of its
+  // auth state. An unreadable state reads as none, as the sdk's getters answer.
+  struct StoredSignIn {
+    // the network jwt; "" for none
+    std::string byJwt;
+    // the device's client jwt, which says this device is signed in; "" for none
+    std::string byClientJwt;
+    // byJwt's claims; nullopt for none, or a jwt they cannot be read from
+    std::optional<urnet::ByJwt> parsedJwt;
+  };
+  // One snapshot of the auth state (LocalState::getAuthStateSnapshot), so the
+  // three agree. It waits on the sdk's auth lock: never on the ui thread, but
+  // at Initialize and ApplyNetworkServer (see there).
+  static StoredSignIn ReadStoredSignInFrom(const urnet::LocalState& localState);
+  // A read of the stored sign-in begins: its revision. Taken before the read
+  // takes its LocalState, so a read that begins after a network switch
+  // published its handle reads the new space.
+  std::uint64_t BeginStoredSignInRead();
+  // Shows `read` to ParsedJwt and StoredByJwt, unless a read begun after it
+  // has shown its own: a read that lands after a newer one, a sign-out's among
+  // them, is dropped.
+  void PublishStoredSignIn(std::uint64_t revision, StoredSignIn read);
+  // Reads the stored sign-in through LocalStateForRead and publishes it, on
+  // the caller's thread, which is never the ui thread: where the stored sign-in
+  // changes, before the ui is told (a sign-in's credentials stored, a
+  // sign-out's wipe, and what the sdk's listeners report: a device jwt refresh,
+  // a rejected sign-in, the account's sign-in required), and as the reader's
+  // job (storedSignInReader_).
+  void ReadStoredSignIn();
   void SetupWalletCallbacks();
   void RequestWalletChallenge(
       const std::string& blockchain, const std::string& walletAddress,
@@ -3005,14 +3046,26 @@ class SdkHost {
   std::optional<urnet::AsyncLocalState> asyncLocalState_;
   std::optional<urnet::LocalState> localState_;
   // a second handle on the state localState_ names, for the stored account's
-  // reads, under a lock of its own: a pass holds mutex_ through a whole
-  // bring-up, and the ui thread must not wait that out. the sdk's
+  // reads (the low data warnings, the app rules) and the stored sign-in's
+  // (ReadStoredSignIn), under a lock of its own: a pass holds mutex_ through a
+  // whole bring-up, and the ui thread must not wait that out. the sdk's
   // AsyncLocalState has one LocalState, so what a sign-in, a sign-out or the
   // sdk stores reads here at once. set with localState_ (Initialize,
   // ApplyNetworkServer), as loggedIn_ is. lock order is mutex_ ->
   // localStateReadMutex_, never the reverse; no sdk call runs under it
   mutable std::mutex localStateReadMutex_;
   std::shared_ptr<const urnet::LocalState> localStateRead_;
+  // The stored sign-in as the newest read shown found it (PublishStoredSignIn),
+  // and the revisions of the reads begun and of the read shown. A leaf lock:
+  // nothing else is taken and no sdk call runs under it.
+  mutable std::mutex storedSignInMutex_;
+  StoredSignIn storedSignIn_;
+  std::uint64_t storedSignInBegun_ = 0;
+  std::uint64_t storedSignInPublished_ = 0;
+  // ParsedJwt's and StoredByJwt's read again, off the ui thread
+  // (CoalescedWorker.h). Stopped with statsPublisher_: its read is a call into
+  // the sdk.
+  CoalescedWorker storedSignInReader_{[this] { ReadStoredSignIn(); }};
   std::optional<urnet::DeviceRemote> device_;
   // whether a network-visible provide key exists, pushed by
   // addProvideSecretKeysListener (DeviceRemote has no secret-keys getter --

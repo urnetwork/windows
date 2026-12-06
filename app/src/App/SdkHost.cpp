@@ -375,6 +375,8 @@ SdkHost::~SdkHost() {
   proxyDevicesOpener_.Stop();
   // A transport delay read in flight is a call into the sdk as well.
   transportDelayReader_.Stop();
+  // So is a read of the stored sign-in.
+  storedSignInReader_.Stop();
   // So are a client limit read and a retry.
   clientLimitReader_.Stop();
   clientLimitRetrier_.Stop();
@@ -595,6 +597,9 @@ void SdkHost::BindApiLocked() {
   // (AppController, AuthLogoutNotice.h).
   apiLogoutSub_.reset();
   apiLogoutSub_.emplace(api_->addAuthLogoutListener([this, api = api_->handle()] {
+    // a rejected network credential is dropped from the stored sign-in before
+    // the listeners run: read it again before anyone is told (ReadStoredSignIn)
+    ReadStoredSignIn();
     if (!loggedIn_.load(std::memory_order_acquire) || !onAuthInvalid_) return;
     onAuthInvalid_(authlogout::ApiCause(api));
   }));
@@ -612,6 +617,9 @@ void SdkHost::BindApiLocked() {
   // applies (AccountSignInStepFor with IsLoggedIn), so none is dropped here.
   apiAccountSignInSub_.reset();
   apiAccountSignInSub_.emplace(api_->addAccountSignInRequiredListener([this, api = api_->handle()] {
+    // the sdk dropped the account's credential from the stored sign-in before
+    // it reports: read it again before anyone is told (ReadStoredSignIn)
+    ReadStoredSignIn();
     if (!onAccountSignInRequired_) return;
     onAccountSignInRequired_(authlogout::AccountSignInCause(api));
   }));
@@ -766,14 +774,26 @@ bool SdkHost::Initialize() {
     // ever rendered a 200 - every Class A surface was being judged against
     // "empty states" that were really auth failures.
     //
-    // getByJwt() is the USER jwt, which is what the Api authorizes with;
-    // getByClientJwt() is the device credential the tunnel session needs.
-    if (const std::string byJwt = localState_->getByJwt(); !byJwt.empty()) {
-      api_->setByJwt(byJwt);
+    // byJwt is the USER jwt, which is what the Api authorizes with;
+    // byClientJwt is the device credential the tunnel session needs.
+    //
+    // Both from one snapshot of the stored sign-in, published with its claims
+    // before the auth push below (PublishStoredSignIn): the window built right
+    // after this returns reads them (ParsedJwt) and IsLoggedIn at once. Read
+    // here, on the ui thread, unlike every later read of it, because nothing
+    // else in this process writes the auth state yet (the space was built just
+    // above; no device, sign-in or renewal exists), so the read waits on no
+    // other write's sync to disk; and moving the decision off this thread
+    // would show the sign-in screen at every launch until it landed.
+    const std::uint64_t storedRevision = BeginStoredSignInRead();
+    StoredSignIn stored = ReadStoredSignInFrom(*localState_);
+    if (!stored.byJwt.empty()) {
+      api_->setByJwt(stored.byJwt);
       LogInfo("sdkhost: restored the api session from local state");
     }
 
-    loggedIn_.store(!localState_->getByClientJwt().empty(), std::memory_order_release);
+    loggedIn_.store(!stored.byClientJwt.empty(), std::memory_order_release);
+    PublishStoredSignIn(storedRevision, std::move(stored));
     if (loggedIn_.load(std::memory_order_acquire)) {
       SetAuthState(AuthState::LoggedIn);
       // Resume the session off the UI path.
@@ -1730,13 +1750,20 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
       OpenReengageLocked();
       networkNameVc_ = urnet::newNetworkNameValidationViewController(*api_);
       networkNameVc_->start();
-      loggedIn = !localState_->getByClientJwt().empty();
+      // The new space's stored sign-in, from one snapshot and published before
+      // the auth push below, as Initialize() reads it and for its reasons: the
+      // sheet that asks is on the signed-out screen, and a space signed out has
+      // no device, sign-in or renewal writing its auth state.
+      const std::uint64_t storedRevision = BeginStoredSignInRead();
+      StoredSignIn stored = ReadStoredSignInFrom(*localState_);
+      loggedIn = !stored.byClientJwt.empty();
       loggedIn_.store(loggedIn, std::memory_order_release);
       // the new space's Api needs the new space's jwt, for the same reason
       // Initialize() does (see the note there)
-      if (const std::string byJwt = localState_->getByJwt(); !byJwt.empty()) {
-        api_->setByJwt(byJwt);
+      if (!stored.byJwt.empty()) {
+        api_->setByJwt(stored.byJwt);
       }
+      PublishStoredSignIn(storedRevision, std::move(stored));
       ok = true;
     } catch (const std::exception& e) {
       LogError("sdkhost: switch network space to '{}' failed: {}", hostName, e.what());
@@ -1818,26 +1845,62 @@ std::shared_ptr<const urnet::LocalState> SdkHost::LocalStateForRead() const {
   return localStateRead_;
 }
 
-std::optional<urnet::ByJwt> SdkHost::ParsedJwt() {
-  const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
-  if (!localState) return std::nullopt;
+SdkHost::StoredSignIn SdkHost::ReadStoredSignInFrom(const urnet::LocalState& localState) {
+  StoredSignIn read;
   try {
-    return localState->parseByJwt();
+    // one read of the auth state; the snapshot's getters read the snapshot
+    const urnet::LocalAuthStateSnapshot snapshot = localState.getAuthStateSnapshot();
+    read.byJwt = snapshot.getByJwt();
+    read.byClientJwt = snapshot.getByClientJwt();
+    if (!read.byJwt.empty()) {
+      try {
+        read.parsedJwt = snapshot.parseByJwt();
+      } catch (const std::exception& e) {
+        LogWarn("sdkhost: parse jwt failed: {}", e.what());
+      }
+    }
   } catch (const std::exception& e) {
-    LogWarn("sdkhost: parse jwt failed: {}", e.what());
-    return std::nullopt;
+    // unreadable is none, as the sdk's getByJwt and getByClientJwt answer it
+    LogWarn("sdkhost: read the stored sign-in failed: {}", e.what());
+    read = StoredSignIn{};
   }
+  return read;
+}
+
+std::uint64_t SdkHost::BeginStoredSignInRead() {
+  std::scoped_lock lock(storedSignInMutex_);
+  return ++storedSignInBegun_;
+}
+
+void SdkHost::PublishStoredSignIn(std::uint64_t revision, StoredSignIn read) {
+  std::scoped_lock lock(storedSignInMutex_);
+  // a read begun after this one has shown what it found: this one is older
+  if (revision <= storedSignInPublished_) return;
+  storedSignInPublished_ = revision;
+  // the value it replaces goes with `read`, after the lock
+  std::swap(storedSignIn_, read);
+}
+
+void SdkHost::ReadStoredSignIn() {
+  // the revision before the handle (BeginStoredSignInRead)
+  const std::uint64_t revision = BeginStoredSignInRead();
+  StoredSignIn read;
+  if (const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead()) {
+    read = ReadStoredSignInFrom(*localState);
+  }
+  PublishStoredSignIn(revision, std::move(read));
+}
+
+std::optional<urnet::ByJwt> SdkHost::ParsedJwt() {
+  storedSignInReader_.Request();
+  std::scoped_lock lock(storedSignInMutex_);
+  return storedSignIn_.parsedJwt;
 }
 
 std::string SdkHost::StoredByJwt() {
-  const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
-  if (!localState) return std::string();
-  try {
-    return localState->getByJwt();
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: read stored jwt failed: {}", e.what());
-    return std::string();
-  }
+  storedSignInReader_.Request();
+  std::scoped_lock lock(storedSignInMutex_);
+  return storedSignIn_.byJwt;
 }
 
 std::optional<urnet::LowDataWarning> SdkHost::LowDataWarningForBalance(
@@ -1864,13 +1927,17 @@ bool SdkHost::LowDataWarningEndedForBalance(urnet::SubscriptionBalanceResult con
 }
 
 void SdkHost::RefreshJwt() {
-  std::scoped_lock lock(mutex_);
-  if (!device_) return;
-  try {
-    device_->refreshToken(0);
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: refresh token failed: {}", e.what());
-  }
+  // the sdk refreshes in the background either way; only the ask waits here,
+  // for mutex_, so it waits on the write worker
+  PostWrite("refresh the device token", [this] {
+    std::scoped_lock lock(mutex_);
+    if (!device_) return;
+    try {
+      device_->refreshToken(0);
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: refresh token failed: {}", e.what());
+    }
+  });
 }
 
 void SdkHost::RegisterNetworkClient(const std::string& byJwt,
@@ -2000,6 +2067,9 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt,
             LogWarn("sdkhost: persist jwt failed: {}", e.what());
             persistenceError = "could not store the device credentials";
           }
+          // what the setters left stored, the new jwt or the half one a failed
+          // second setter leaves, shown before the auth push that follows
+          ReadStoredSignIn();
         }
         // A client this sign-in will not install goes now, under the lock the
         // tail takes, while the network credential it needs is still set:
@@ -4399,10 +4469,16 @@ bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {
     // that came back over the rpc included. It reads the device's cause by the
     // device's handle before the hop (AuthLogoutCause.h), and the app signs
     // out once for the two reports (AppController, AuthLogoutNotice.h).
+    // Each reads the stored sign-in again first (ReadStoredSignIn), so the ui
+    // the handler tells reads what the sdk stored: the device removes its
+    // sign-in before it reports a logout, and stores a refreshed jwt before it
+    // reports the refresh.
     subs_.push_back(device_->addAuthLogoutListener([this, device = device_->handle()] {
+      ReadStoredSignIn();
       if (onAuthInvalid_) onAuthInvalid_(authlogout::DeviceCause(device));
     }));
     subs_.push_back(device_->addJwtRefreshListener([this](std::string) {
+      ReadStoredSignIn();
       if (onJwtRefreshed_) onJwtRefreshed_();
     }));
     subs_.push_back(device_->addConnectLocationChangeListener(
@@ -10155,8 +10231,10 @@ void SdkHost::RemoveAbandonedClientLocked(const std::optional<std::string>& clie
 
 // See the contract in the header.
 void SdkHost::DismissAccountSignInNotice() {
-  std::lock_guard<std::mutex> lock(mutex_);
-  if (api_) api_->dismissAccountSignInNotice();
+  PostWrite("dismiss the account sign-in notice", [this] {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (api_) api_->dismissAccountSignInNotice();
+  });
 }
 
 void SdkHost::Logout() {
@@ -10246,6 +10324,9 @@ void SdkHost::SignOutTailLocked() {
     // write would let Finish release a new sign-in before the old logout
     // erased its freshly stored credentials.
     if (localState_) localState_->logout();
+    // the wiped sign-in, shown before the LoggedOut push below; a read begun
+    // before the wipe that lands after this one is dropped
+    ReadStoredSignIn();
     // and the credential the api attaches to its calls, which the next
     // sign-in's own calls would otherwise carry until it installs its own
     if (api_) api_->setByJwt("");
@@ -10507,6 +10588,7 @@ void SdkHost::QuitInOrder(std::chrono::steady_clock::time_point start) {
   dnsLookupsOpener_.Stop();
   proxyDevicesOpener_.Stop();
   transportDelayReader_.Stop();
+  storedSignInReader_.Stop();
   clientLimitReader_.Stop();
   clientLimitRetrier_.Stop();
   clientLimitChangeRetrier_.Stop();

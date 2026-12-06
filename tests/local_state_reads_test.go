@@ -13,13 +13,14 @@ import (
 	"time"
 )
 
-// the stored account's reads: the jwt and its claims, the low data warning
-// and the app rules. the ui thread asks them (the main window's identity and
-// first connect, the balance store, the wallet and settings pages, the app
-// rules sheet). they took mutex_, which a session pass holds through a whole
-// bring-up (the DeviceRemote, its rpc session, the listeners and the view
-// controllers), so each froze the window for that long. they read through a
-// handle of their own now (LocalStateForRead)
+// the stored account's reads: the low data warning and the app rules. the ui
+// thread asks them (the balance store, the app rules sheet). they took mutex_,
+// which a session pass holds through a whole bring-up (the DeviceRemote, its
+// rpc session, the listeners and the view controllers), so each froze the
+// window for that long. they read through a handle of their own now
+// (LocalStateForRead). the jwt and its claims, which read the same way then,
+// answer from the stored sign-in a read off the ui thread published now, which
+// waits on neither mutex_ nor the sdk's auth lock (stored_sign_in_reads_test.go)
 type localStateRead struct {
 	name        string
 	declaration *regexp.Regexp
@@ -27,16 +28,6 @@ type localStateRead struct {
 }
 
 var localStateReads = []localStateRead{
-	{
-		name:        "ParsedJwt",
-		declaration: regexp.MustCompile(`std::optional<urnet::ByJwt> ParsedJwt\(\)[^;{]*;`),
-		definition:  "std::optional<urnet::ByJwt> SdkHost::ParsedJwt(",
-	},
-	{
-		name:        "StoredByJwt",
-		declaration: regexp.MustCompile(`std::string StoredByJwt\(\)[^;{]*;`),
-		definition:  "std::string SdkHost::StoredByJwt(",
-	},
 	{
 		name:        "LowDataWarningForBalance",
 		declaration: regexp.MustCompile(`std::optional<urnet::LowDataWarning> LowDataWarningForBalance\([^;{]*;`),
@@ -85,10 +76,6 @@ template <typename... Args>
 void LogWarn(const char*, Args&&...) {}
 
 namespace urnet {
-struct ByJwt {
-  std::string NetworkName;
-  bool GuestMode = false;
-};
 struct SubscriptionBalanceResult {
   int32_t availablePercent = 100;
   bool newData = false;
@@ -108,7 +95,6 @@ using BlockActionOverrideList = std::vector<BlockActionOverride>;
 // one account's stored state
 struct StoredState {
   std::string byJwt;
-  std::string networkName;
   BlockActionOverrideList overrides;
 };
 
@@ -116,11 +102,6 @@ struct StoredState {
 class LocalState {
  public:
   explicit LocalState(std::shared_ptr<StoredState> state) : state_(std::move(state)) {}
-  std::string getByJwt() const { return state_->byJwt; }
-  std::optional<ByJwt> parseByJwt() const {
-    if (state_->byJwt.empty()) return std::nullopt;
-    return ByJwt{state_->networkName, false};
-  }
   std::optional<BlockActionOverrideList> getBlockActionOverrides() const {
     return state_->overrides;
   }
@@ -191,7 +172,6 @@ int main() {
   // handle are two handles on one state
   auto state = std::make_shared<urnet::StoredState>();
   state->byJwt = "example-jwt";
-  state->networkName = "example";
   urnet::BlockActionOverride rule;
   rule.AppIds = std::vector<std::string>{"C:\\Example\\example.exe"};
   rule.RouteOverride = urnet::BlockActionOverride::Route{true};
@@ -202,12 +182,6 @@ int main() {
   const urnet::SubscriptionBalanceResult low{5, false};
   const urnet::SubscriptionBalanceResult refilled{100, true};
   const std::vector<Read> reads = {
-      {"ParsedJwt",
-       [](SdkHost& h) {
-         const std::optional<urnet::ByJwt> jwt = h.ParsedJwt();
-         return jwt && jwt->NetworkName == "example";
-       }},
-      {"StoredByJwt", [](SdkHost& h) { return h.StoredByJwt() == "example-jwt"; }},
       {"LowDataWarningForBalance",
        [&low](SdkHost& h) {
          const std::optional<urnet::LowDataWarning> warning = h.LowDataWarningForBalance(low);
