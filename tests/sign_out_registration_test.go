@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -227,5 +228,33 @@ func TestSignOutRegistrationRemovesTheAbandonedResultClient(t *testing.T) {
 		t.Fatalf("production abandoned-client cleanup: %v\n%s", err, output)
 	} else if !strings.Contains(string(output), "abandoned-client dependency checks passed") {
 		t.Fatalf("abandoned-client control did not run: %s", output)
+	}
+}
+
+// The ui's reads of the stored sign-in answer from what a read published
+// (stored_sign_in_reads_test.go), so a sign-in and a sign-out's tail each read
+// it after their write and before their auth push. A registration or a tail
+// that no longer reads it is caught at its runtime assertion.
+func TestSignOutRegistrationReadsTheStoredSignInBeforeTheUiIsTold(t *testing.T) {
+	for _, control := range []struct {
+		name, after, want string
+	}{
+		{"the registration", `persistenceError = "could not store the device credentials";\s*\}\s*`,
+			"a sign-in reads the stored sign-in once its credentials are stored"},
+		{"the sign-out tail", `if \(localState_\) localState_->logout\(\);\s*`,
+			"a sign-out's tail reads the stored sign-in once its wipe is stored"},
+	} {
+		read := regexp.MustCompile("(" + control.after + `)ReadStoredSignIn\(\);`)
+		program := signOutRegistrationProgram(t, func(source string) string {
+			if count := len(read.FindAllStringIndex(source, -1)); count != 1 {
+				t.Fatalf("SdkHost.cpp has %d reads of the stored sign-in after %s's write; update this control",
+					count, control.name)
+			}
+			return read.ReplaceAllString(source, "$1")
+		})
+		output, err := exec.Command(program).CombinedOutput()
+		if err == nil || !strings.Contains(string(output), control.want) {
+			t.Errorf("%s without its read of the stored sign-in was not caught: %v\n%s", control.name, err, output)
+		}
 	}
 }
