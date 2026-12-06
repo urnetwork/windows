@@ -136,7 +136,8 @@ func TestXReturnRoutesLikeMicrosofts(t *testing.T) {
 		"urnet::browserSignInErrorCodeOf(e.what())",
 		"failure == urnet::BrowserSignInErrorCodeNotThisAttempt",
 		`"x_sign_in_unavailable"`,
-		`"error_signing_in_with_x"`,
+		"urnet::browserSignInRefusalText(e.what())",
+		"sso::RefusalLineKey(provider)",
 	} {
 		if !strings.Contains(handle, want) {
 			t.Errorf("SdkHost::HandleBrowserSignInReturn: missing %s", want)

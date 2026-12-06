@@ -75,6 +75,17 @@ constexpr std::string_view ButtonKey(Provider provider) {
   return "";
 }
 
+// The app's own line for a refused sign-in with `provider` (an api name)
+// whose server sent no words a person can read (the sdk's SignInRefusalText
+// answered ""): Microsoft's and X's own, the sign-in screen's for Google,
+// Apple and any other. The server's words come first (owner 2026-12-06,
+// Question 90: a refusal says what to do).
+constexpr std::string_view RefusalLineKey(std::string_view provider) {
+  if (provider == MethodName(Provider::Microsoft)) return "error_signing_in_with_microsoft";
+  if (provider == MethodName(Provider::X)) return "error_signing_in_with_x";
+  return "there_was_an_error_logging_in";
+}
+
 // The providers this build runs, SignInStack's build list: every one.
 inline std::vector<std::string> BuildMethods() {
   std::vector<std::string> methods;

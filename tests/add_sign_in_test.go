@@ -38,6 +38,42 @@ func TestAddSignInOptionsAndFlow(t *testing.T) {
 	}
 }
 
+// The negative control: a sheet that shows addAuth's refusal as the server
+// sent it, a bare code included, is caught (owner 2026-12-06, Question 90: the
+// server's words, else the generic line).
+func TestAddSignInRefusalRejectsTheMessageAsSent(t *testing.T) {
+	compiler, err := exec.LookPath("c++")
+	if err != nil {
+		t.Fatal("add sign-in tests require a C++20 compiler: ", err)
+	}
+	root := repositoryRoot(t)
+	header, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "AddSignIn.h"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const fixed = "Fail(session_.RefusalText(error));"
+	if strings.Count(string(header), fixed) != 1 {
+		t.Fatalf("AddSignIn.h no longer has exactly one %q; update this control", fixed)
+	}
+	dir := t.TempDir()
+	mutated := strings.Replace(string(header), fixed, "Fail(error);", 1)
+	if err := os.WriteFile(filepath.Join(dir, "AddSignIn.h"), []byte(mutated), 0600); err != nil {
+		t.Fatal(err)
+	}
+	program := filepath.Join(dir, "add-sign-in-tests")
+	// -iquote: the spec's quoted include finds the mutated header ahead of the app's -I
+	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror", "-iquote", dir,
+		"-I"+filepath.Join(root, "app", "src", "App"),
+		filepath.Join(root, "app", "tools", "add-sign-in-tests.cpp"), "-o", program)
+	if output, err := build.CombinedOutput(); err != nil {
+		t.Fatalf("build the control: %v\n%s", err, output)
+	}
+	output, err := exec.Command(program).CombinedOutput()
+	if err == nil || !strings.Contains(string(output), "FAIL addAuth refused X with a code: the generic line") {
+		t.Fatalf("a refusal shown as sent was not caught: %v\n%s", err, output)
+	}
+}
+
 // The sheet lists the shared option set, its providers the ones the sign-on
 // stack lists for the api's answer (asked as the sheet opens), each on the
 // sign-in screen's single sign-on button, and its provider and wallet legs go
