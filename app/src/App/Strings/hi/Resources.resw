@@ -4667,6 +4667,10 @@
     <value>Microsoft से साइन इन करने में त्रुटि</value>
     <comment>Sign-in screen and the add sign-in method sheet: Microsoft sign-in failed (not a cancel, which shows nothing).</comment>
   </data>
+  <data name="error_signing_in_with_x" xml:space="preserve">
+    <value>X से साइन इन करने में त्रुटि</value>
+    <comment>Sign-in screen and the add sign-in method sheet: X sign-in failed (not a cancel, which shows nothing).</comment>
+  </data>
   <data name="error_updating_device_name" xml:space="preserve">
     <value>डिवाइस का नाम अपडेट करते समय त्रुटि हुई।</value>
     <comment>Snackbar shown when saving the device name fails. Used in Main/Account/Settings/SettingsView.swift.</comment>
@@ -8250,6 +8254,10 @@
     <value>वॉलेट</value>
     <comment>Sessions screen (Account &gt; Sessions), row line 3, after the sign-in date: the sign-in method of a session created by signing in with a wallet's signature. Not tagged apple: Apple's catalog is keyed by the English source, and wallet already carries "Wallet" there, so the apple screen reads that entry. Translated as wallet is, so every platform shows the same words.</comment>
   </data>
+  <data name="sessions_kind_x" xml:space="preserve">
+    <value>X</value>
+    <comment>Sessions screen (Account &gt; Sessions), row line 3, after the sign-in date: the sign-in method of a session created with Sign in with X. Not tagged apple: Apple's catalog is keyed by the English source, and x already carries "X" there, so the apple screen reads that entry.</comment>
+  </data>
   <data name="sessions_last_use_unavailable" xml:space="preserve">
     <value>पिछले उपयोग की जानकारी उपलब्ध नहीं</value>
     <comment>Sessions screen (Account &gt; Sessions), row line 2: shown instead of the Last used time when the server has no record of the session being used.</comment>
@@ -8483,6 +8491,14 @@
   </data>
   <data name="sign_in_with_seedphrase" xml:space="preserve">
     <value>सीड फ़्रेज़ से साइन इन करें</value>
+  </data>
+  <data name="sign_in_with_x" xml:space="preserve">
+    <value>X से साइन इन करें</value>
+    <comment>Sign-in screen and the add sign-in method sheet: the Sign in with X button.</comment>
+  </data>
+  <data name="sign_in_with_x_to_add_it" xml:space="preserve">
+    <value>X से साइन इन करें और उसे साइन-इन विधि के रूप में जोड़ें।</value>
+    <comment>Add sign-in method sheet: how to add X as a sign-in method.</comment>
   </data>
   <data name="sign_in_with_your_apple_id_to" xml:space="preserve">
     <value>अपने Apple ID से साइन इन करें और उसे साइन-इन विधि के रूप में जोड़ें।</value>
@@ -10695,6 +10711,18 @@
   <data name="write_it_down_and_store_it_somewhere" xml:space="preserve">
     <value>इसे लिखकर किसी सुरक्षित जगह पर रखें। अगर यह खो गया, तो आप अपने खाते तक पहुंच खो देंगे।</value>
     <comment>A warning message that instructs the user to write down their seedphrase and store it in a secure location.</comment>
+  </data>
+  <data name="x" xml:space="preserve">
+    <value>X</value>
+    <comment>A label for X sign-in: the sign-in method in the account's list, and (apple) the Sessions screen's sign-in method of a session created with Sign in with X.</comment>
+  </data>
+  <data name="x_sign_in_method_added" xml:space="preserve">
+    <value>X साइन-इन विधि जोड़ी गई</value>
+    <comment>Snackbar message displayed when an X sign-in method is successfully added.</comment>
+  </data>
+  <data name="x_sign_in_unavailable" xml:space="preserve">
+    <value>X से साइन इन अभी उपलब्ध नहीं है। साइन इन करने का कोई और तरीका आज़माएँ।</value>
+    <comment>Sign-in screen and the add sign-in method sheet: the server has no X sign-in configured yet (not_configured).</comment>
   </data>
   <data name="yearly" xml:space="preserve">
     <value>वार्षिक</value>

@@ -100,13 +100,12 @@
                      pills, then the remaining ways in as small square icon
                      tiles, four per row with each row filled and the rows
                      exactly as wide as the pills, then the "or" divider and the
-                     email / phone field. Windows offers Google, Microsoft, Apple
-                     and Create Instant Account as the pills (Sign in with
-                     Microsoft sits beside Google's, which makes the pills four
-                     where they were three) and Secret key, Auth code,
-                     Bittensor and Solana as the tiles; nothing else is in the
-                     stack. The column is widthIn(max = 512.dp) inside a centred
-                     Row, as on android.
+                     email / phone field. Windows offers the single sign-on stack
+                     (Google, Apple, Microsoft and X, in that order, each only
+                     while the api completes it) and Create Instant Account as
+                     the pills, and Secret key, Auth code, Bittensor and Solana
+                     as the tiles; nothing else is in the stack. The column is
+                     widthIn(max = 512.dp) inside a centred Row, as on android.
 
                      There is deliberately NO "Sign in" heading here: android has none
                      on the initial screen, the carousel above supplies the headline.
@@ -166,70 +165,23 @@
                     <Grid x:Name="LoginCarouselHost" Height="200" MinHeight="0"
                           Margin="0,0,0,4" />
 
-                    <!-- Sign in with Google, through Google's own web flow in the
-                         default browser (SdkHost::SignInWithSso): the api's
-                         callback exchanges the code and hands the identity token
-                         back on urnetwork://oauth/google. No OAuth secret has to
-                         be compiled in, so the pill is always offered - the
-                         loopback flow that used to gate it is gone. -->
-                    <Button x:Name="GoogleSignInButton"
-                            Style="{StaticResource UrSecondaryButtonStyle}"
-                            Click="OnSignInWithGoogle">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <!-- the Google "G", drawn in its four brand colours;
-                                 the mark may not be recoloured -->
-                            <Viewbox Width="18" Height="18" VerticalAlignment="Center">
-                                <Canvas Width="24" Height="24">
-                                    <Path Fill="#4285F4" Data="M23.49,12.27C23.49,11.48 23.42,10.73 23.3,10H12V14.51H18.47C18.18,15.99 17.33,17.24 16.07,18.09V21.09H19.93C22.19,19 23.49,15.92 23.49,12.27Z" />
-                                    <Path Fill="#34A853" Data="M12,24C15.24,24 17.95,22.92 19.93,21.09L16.07,18.09C14.99,18.81 13.62,19.25 12,19.25C8.87,19.25 6.22,17.14 5.27,14.29H1.29V17.38C3.26,21.3 7.31,24 12,24Z" />
-                                    <Path Fill="#FBBC05" Data="M5.27,14.29C5.02,13.57 4.89,12.8 4.89,12C4.89,11.2 5.03,10.43 5.27,9.71V6.62H1.29C0.47,8.24 0,10.06 0,12C0,13.94 0.47,15.76 1.29,17.38L5.27,14.29Z" />
-                                    <Path Fill="#EA4335" Data="M12,4.75C13.77,4.75 15.35,5.36 16.6,6.55L20.02,3.13C17.95,1.19 15.24,0 12,0C7.31,0 3.26,2.7 1.29,6.62L5.27,9.71C6.22,6.86 8.87,4.75 12,4.75Z" />
-                                </Canvas>
-                            </Viewbox>
-                            <TextBlock x:Name="GoogleSignInText" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Button>
-
-                    <!-- Sign in with Microsoft, through the api's own web flow in
-                         the default browser (SdkHost::SignInWithSso and the
-                         sdk's MicrosoftSignInAttempt): the api talks to Microsoft
-                         with its own client and hands the identity token back
-                         on urnetwork://oauth/microsoft. -->
-                    <Button x:Name="MicrosoftSignInButton"
-                            Style="{StaticResource UrSecondaryButtonStyle}"
-                            Click="OnSignInWithMicrosoft">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <!-- the Microsoft mark, four squares in its four brand
-                                 colours; the mark may not be recoloured -->
-                            <Viewbox Width="16" Height="16" VerticalAlignment="Center">
-                                <Canvas Width="21" Height="21">
-                                    <Path Fill="#F25022" Data="M0,0H10V10H0Z" />
-                                    <Path Fill="#7FBA00" Data="M11,0H21V10H11Z" />
-                                    <Path Fill="#00A4EF" Data="M0,11H10V21H0Z" />
-                                    <Path Fill="#FFB900" Data="M11,11H21V21H11Z" />
-                                </Canvas>
-                            </Viewbox>
-                            <TextBlock x:Name="MicrosoftSignInText" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Button>
-
-                    <!-- Sign in with Apple, through the same bridge (Apple JS on
-                         ur.io); the mark is the one the ur.io dialog draws. -->
-                    <Button x:Name="AppleSignInButton"
-                            Style="{StaticResource UrSecondaryButtonStyle}"
-                            Click="OnSignInWithApple">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Viewbox Width="16" Height="16" VerticalAlignment="Center">
-                                <Canvas Width="24" Height="24">
-                                    <Path Fill="Black" Data="M18.71,19.5c-0.83,1.24 -1.71,2.45 -3.05,2.47c-1.34,0.03 -1.77,-0.79 -3.29,-0.79c-1.53,0 -2,0.77 -3.27,0.82c-1.31,0.05 -2.3,-1.32 -3.14,-2.53C4.25,17 2.94,12.45 4.7,9.39c0.87,-1.52 2.43,-2.48 4.12,-2.51c1.28,-0.02 2.5,0.87 3.29,0.87c0.78,0 2.26,-1.07 3.8,-0.91c0.65,0.03 2.47,0.26 3.64,1.98c-0.09,0.06 -2.17,1.28 -2.15,3.81c0.03,3.02 2.65,4.03 2.68,4.04c-0.03,0.07 -0.42,1.44 -1.38,2.83M13,3.5c0.73,-0.83 1.94,-1.46 2.94,-1.5c0.13,1.17 -0.34,2.35 -1.04,3.19c-0.69,0.85 -1.83,1.51 -2.95,1.42c-0.15,-1.15 0.41,-2.35 1.05,-3.11z" />
-                                </Canvas>
-                            </Viewbox>
-                            <TextBlock x:Name="AppleSignInText" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Button>
+                    <!-- The single sign-on stack (SsoStack.h): Google, Apple,
+                         Microsoft and X, in that order, each one SsoButton of the
+                         one look they share with Add sign-in method. Each runs its
+                         flow in the default browser (SdkHost::SignInWithSso):
+                         Google's and Apple's own with the api's callback,
+                         Microsoft's and X's through the api's start url, and the
+                         identity token comes back on urnetwork://oauth/<provider>.
+                         A provider shows only while the sdk's SignInStack lists
+                         it: the api completes it (GET /auth/sign-in-methods) and
+                         this build runs it. LoginPage::RenderSsoStack fills this
+                         panel; its spacing is the column's, so the pills sit as
+                         the column's own rows would. -->
+                    <StackPanel x:Name="SsoStackPanel" Spacing="12" />
 
                     <!-- Create Instant Account: mints a seedphrase-only network
-                         (macOS CreateNetworkInstant). The third and last pill. -->
+                         (macOS CreateNetworkInstant). The pill after the single
+                         sign-on stack. -->
                     <Button x:Name="InstantAccountButton"
                             Style="{StaticResource UrSecondaryButtonStyle}"
                             Click="OnCreateInstantAccount" />

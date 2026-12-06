@@ -1160,6 +1160,10 @@ void SdkHost::SubmitCreateNetwork(const CreateNetworkParams& params,
                                   std::uint64_t authEpoch) {
   if (!ContinueAuthAttempt(authEpoch, done)) return;
   urnet::NetworkCreateArgs args;
+  // the provider of a sign-up with an identity token, whose refusal shows the
+  // server's words or the provider's own line (SignInRefusalWords); "" for a
+  // sign-up with an email or a wallet, whose refusal is the server's message
+  std::string ssoProvider;
   ApplySignupPreferences(args);
   args.user_name = std::string();
   args.network_name = params.networkName;
@@ -1184,7 +1188,8 @@ void SdkHost::SubmitCreateNetwork(const CreateNetworkParams& params,
       if (done) done(r);
       return;
     }
-    args.auth_jwt_type = pendingAuthJwtType_.empty() ? std::string("google") : pendingAuthJwtType_;
+    ssoProvider = pendingAuthJwtType_.empty() ? std::string("google") : pendingAuthJwtType_;
+    args.auth_jwt_type = ssoProvider;
     args.auth_jwt = *pendingAuthJwt_;
   } else {
     args.user_auth = params.userAuth;
@@ -1192,7 +1197,7 @@ void SdkHost::SubmitCreateNetwork(const CreateNetworkParams& params,
   }
   if (!params.referralCode.empty()) args.referral_code = params.referralCode;
 
-  api_->networkCreate(args, [this, done, authEpoch](
+  api_->networkCreate(args, [this, done, authEpoch, ssoProvider](
                                 std::optional<urnet::NetworkCreateResult> result,
                                 std::optional<std::string> err) {
     if (!ContinueAuthAttempt(authEpoch, done)) return;
@@ -1202,9 +1207,14 @@ void SdkHost::SubmitCreateNetwork(const CreateNetworkParams& params,
       if (done) done(r);
       return;
     }
-    // the session cap's refusal as its token, else the server's message
+    // the session cap's refusal as its token, else the server's message: for a
+    // sign-up with an identity token its words or the provider's own line
+    // (SignInRefusalWords)
     if (const std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {
-      AuthResult r{false, false, error};
+      AuthResult r{false, false,
+                   ssoProvider.empty() || error == sessionlimit::kSignInRefused
+                       ? error
+                       : SignInRefusalWords(ssoProvider, error)};
       SetRegistrationAuthState(authEpoch, AuthState::LoggedOut);  // a form error, not a session error
       if (done) done(r);
       return;
@@ -2230,7 +2240,15 @@ void SdkHost::SetupWalletCallbacks() {
     LogInfo("sdkhost: an sso callback matched the {} sign-in in flight{}", provider,
             error.empty() ? "" : "; it carried an error: " + error);
     if (!error.empty() || authJwt.empty()) {
-      if (wallet_.on_error) wallet_.on_error(error.empty() ? "sign-in returned no identity token" : error);
+      // The api's callback refused: its words, else the provider's own line
+      // (SignInRefusalWords). not_configured stays the code, which the sign-in
+      // screen words as unavailable (LoginPage::MapAuthErrorForDisplay).
+      const std::string refusal =
+          error.empty() ? std::string("sign-in returned no identity token") : error;
+      if (wallet_.on_error) {
+        wallet_.on_error(refusal == "not_configured" ? refusal
+                                                     : SignInRefusalWords(provider, refusal));
+      }
       return;
     }
     // The token must be the one this attempt asked for: the provider put the
@@ -2255,9 +2273,14 @@ void SdkHost::SetupWalletCallbacks() {
   // Bittensor hand-backs go to the session helper, never through the routes
   // above: it decides whether the link belongs to the proof in flight.
   wallet_.on_bittensor_return = [this](std::string url) { HandleBittensorReturn(url); };
-  // Microsoft's return goes to the sdk's attempt in flight, which checks the
-  // echoed state and the token's nonce itself.
-  wallet_.on_microsoft_return = [this](std::string url) { HandleMicrosoftReturn(url); };
+  // Microsoft's and X's returns go to the sdk's attempt in flight for that
+  // provider, which checks the echoed state and the token's nonce itself.
+  wallet_.on_microsoft_return = [this](std::string url) {
+    HandleBrowserSignInReturn(urnet::AuthJwtTypeMicrosoft, url);
+  };
+  wallet_.on_x_return = [this](std::string url) {
+    HandleBrowserSignInReturn(urnet::AuthJwtTypeX, url);
+  };
   wallet_.on_error = [this](std::string err) {
     // The browser could not open for a Bittensor proof: answer that proof.
     {
@@ -2666,7 +2689,8 @@ void SdkHost::HandleDeepLink(const std::string& url) {
   }
   // Every browser round trip answers here: the wallet bridge hosts and the
   // urnetwork://oauth/<provider> return of the api's Google / Apple callbacks
-  // (on_sso below) and of its Microsoft callback (HandleMicrosoftReturn).
+  // (on_sso below) and of its Microsoft and X callbacks
+  // (HandleBrowserSignInReturn).
   wallet_.HandleDeepLink(url);
 }
 
@@ -2694,7 +2718,7 @@ void SdkHost::AuthNetworkClientWithLocale(const urnet::AuthNetworkClientArgs& ar
                                 &urnet::detail::oneshot_auth_network_client, fn);
 }
 
-// ---- Sign in with Google / Apple / Microsoft (the provider's web flow, the api's callback) ---
+// ---- Sign in with Google / Apple / Microsoft / X (the provider's web flow, the api's callback)
 
 
 bool SdkHost::HasPendingAuthJwt() {
@@ -2702,8 +2726,38 @@ bool SdkHost::HasPendingAuthJwt() {
   return pendingAuthJwt_.has_value();
 }
 
+// ---- the single sign-on stack (SsoStack.h) ---------------------------------
+
+void SdkHost::GetSignInMethods(
+    std::function<void(std::optional<std::vector<std::string>> methods)> done) {
+  if (!api_) {
+    if (done) done(std::nullopt);
+    return;
+  }
+  api_->getSignInMethods([done](std::optional<urnet::SignInMethodsResult> result,
+                                std::optional<std::string> err) {
+    if (err || !result) {
+      LogWarn("sdkhost: the api's sign-in methods could not be read: {}",
+              err ? *err : std::string("no result"));
+      if (done) done(std::nullopt);
+      return;
+    }
+    // no list is an api that completes none of them
+    if (done) done(result->methods.value_or(std::vector<std::string>{}));
+  });
+}
+
+std::vector<sso::Provider> SdkHost::SignInStack(
+    const std::optional<std::vector<std::string>>& apiMethods) {
+  static std::atomic<bool> logged{false};
+  const auto stack = ReadSdkList(logged, "signInStack", [&apiMethods] {
+    return urnet::signInStack(apiMethods, sso::BuildMethods());
+  });
+  return stack ? sso::StackProviders(*stack) : std::vector<sso::Provider>{};
+}
+
 void SdkHost::SignInWithSso(const std::string& provider, std::function<void(AuthResult)> done) {
-  if (provider != "google" && provider != "apple" && provider != urnet::AuthJwtTypeMicrosoft) {
+  if (!sso::ProviderFor(provider)) {
     if (done) done({false, false, "unknown sign-in provider"});
     return;
   }
@@ -2736,25 +2790,36 @@ void SdkHost::OpenSsoAttempt(const std::string& provider, add_sign_in::SsoPurpos
   // through AuthLoginWithSso -> /auth/login, which verifies signature +
   // audience with no provider config of its own.
   const std::string apiUrl = ids::kOperatorApiUrl;
-  if (provider == urnet::AuthJwtTypeMicrosoft) {
-    // Microsoft's attempt is the sdk's: the state (with this platform's claim)
-    // and the nonce, the start url on the same operator's api, and the check
-    // of the return (HandleMicrosoftReturn). No attempt or no url opens no
-    // browser, which on_error answers as one that would not open.
-    std::shared_ptr<urnet::MicrosoftSignInAttempt> attempt;
+  if (provider == urnet::AuthJwtTypeMicrosoft || provider == urnet::AuthJwtTypeX) {
+    // Microsoft's and X's attempts are the sdk's (oauth_browser_sign_in.go):
+    // the state (with this platform's claim) and the nonce, the start url on
+    // the same operator's api, and the check of the return
+    // (HandleBrowserSignInReturn). No attempt or no url opens no browser,
+    // which on_error answers as one that would not open.
+    const bool x = provider == urnet::AuthJwtTypeX;
+    SsoAttempt attempt{.provider = provider, .purpose = purpose};
     std::string startUrl;
     try {
-      attempt = std::make_shared<urnet::MicrosoftSignInAttempt>(
-          urnet::newMicrosoftSignInAttempt(urnet::OAuthPlatformWindows));
-      startUrl = attempt->startUrl(apiUrl);
+      if (x) {
+        attempt.x = std::make_shared<urnet::XSignInAttempt>(
+            urnet::newXSignInAttempt(urnet::OAuthPlatformWindows));
+        startUrl = attempt.x->startUrl(apiUrl);
+      } else {
+        attempt.microsoft = std::make_shared<urnet::MicrosoftSignInAttempt>(
+            urnet::newMicrosoftSignInAttempt(urnet::OAuthPlatformWindows));
+        startUrl = attempt.microsoft->startUrl(apiUrl);
+      }
     } catch (const std::exception& e) {
-      LogError("sdkhost: no Microsoft sign-in attempt: {}", e.what());
+      LogError("sdkhost: no {} sign-in attempt: {}", provider, e.what());
+      startUrl.clear();
     }
-    ssoAttempt_ = SsoAttempt{.provider = provider, .purpose = purpose, .microsoft = attempt};
+    ssoAttempt_ = attempt;
     LogInfo("sdkhost: {} sign-in armed{}", provider,
             purpose == add_sign_in::SsoPurpose::Add ? " (adding a sign-in method)" : "");
     // opens the browser; the rest continues on the deep-link callback
-    wallet_.OpenMicrosoftOAuth(attempt ? startUrl : std::string());
+    wallet_.OpenApiSignIn(provider, startUrl,
+                          Narrow(Localized(x ? "error_signing_in_with_x"
+                                             : "error_signing_in_with_microsoft")));
     return;
   }
   const std::string state = WalletConnect::OAuthState(urnet::generateNonce());
@@ -2772,49 +2837,67 @@ void SdkHost::OpenSsoAttempt(const std::string& provider, add_sign_in::SsoPurpos
   }
 }
 
-void SdkHost::HandleMicrosoftReturn(const std::string& url) {
-  // NO MICROSOFT ATTEMPT IN FLIGHT: as for a Google or Apple return (on_sso), a
-  // late or replayed one must not move the auth state.
-  if (!ssoAttempt_ || !ssoAttempt_->microsoft) {
-    LogWarn("sdkhost: a Microsoft sign-in return arrived with no Microsoft sign-in in flight, ignoring it");
+void SdkHost::HandleBrowserSignInReturn(const std::string& provider, const std::string& url) {
+  const bool x = provider == urnet::AuthJwtTypeX;
+  // NO ATTEMPT OF THIS PROVIDER IN FLIGHT: as for a Google or Apple return
+  // (on_sso), a late or replayed one must not move the auth state, and a
+  // Microsoft return is no answer to an X attempt, nor the reverse.
+  if (!ssoAttempt_ || ssoAttempt_->provider != provider ||
+      !(x ? static_cast<bool>(ssoAttempt_->x) : static_cast<bool>(ssoAttempt_->microsoft))) {
+    LogWarn("sdkhost: a {} sign-in return arrived with no {} sign-in in flight, ignoring it",
+            provider, provider);
     return;
   }
   // The sdk checks the echoed state and the token's nonce. A return that
   // cannot be used comes back as an error whose message starts with its code
-  // (urnet::MicrosoftSignInErrorCode*): only that closed code is kept, since
-  // the rest of the message can quote the link, which any program can fire.
+  // (urnet::BrowserSignInErrorCode*, the same for both providers). The code is
+  // kept, and for a return the server refused (failed) its words
+  // (urnet::browserSignInRefusalText), which say what to do (owner 2026-12-06,
+  // Question 90): only a return with this attempt's state fails, so they are
+  // the server's. The rest of any other message can quote the link, which any
+  // program can fire.
   std::string idToken;
   std::string failure;
+  std::string refusal;
   try {
-    if (auto result = ssoAttempt_->microsoft->finish(url)) idToken = result->IdToken;
-    if (idToken.empty()) failure = urnet::MicrosoftSignInErrorCodeNoToken;
+    if (x) {
+      if (auto result = ssoAttempt_->x->finish(url)) idToken = result->IdToken;
+    } else {
+      if (auto result = ssoAttempt_->microsoft->finish(url)) idToken = result->IdToken;
+    }
+    if (idToken.empty()) failure = urnet::BrowserSignInErrorCodeNoToken;
   } catch (const std::exception& e) {
-    failure = urnet::microsoftSignInErrorCodeOf(e.what());
-    if (failure.empty()) failure = urnet::MicrosoftSignInErrorCodeFailed;
+    failure = urnet::browserSignInErrorCodeOf(e.what());
+    if (failure.empty()) failure = urnet::BrowserSignInErrorCodeFailed;
+    refusal = urnet::browserSignInRefusalText(e.what());
   }
   // another attempt's return (a stale tab, a replayed link): this one keeps
   // waiting for its own
-  if (failure == urnet::MicrosoftSignInErrorCodeNotThisAttempt) {
-    LogWarn("sdkhost: a Microsoft sign-in return did not match the sign-in in flight, ignoring it");
+  if (failure == urnet::BrowserSignInErrorCodeNotThisAttempt) {
+    LogWarn("sdkhost: a {} sign-in return did not match the sign-in in flight, ignoring it",
+            provider);
     return;
   }
   const SsoAttempt attempt = *ssoAttempt_;
   const std::uint64_t authEpoch = walletAuthEpoch_;
   ssoAttempt_.reset();
-  LogInfo("sdkhost: a Microsoft sign-in return matched the sign-in in flight{}",
+  LogInfo("sdkhost: a {} sign-in return matched the sign-in in flight{}", provider,
           failure.empty() ? std::string() : "; it carried " + failure);
   const bool add =
       add_sign_in::RouteSsoReturn(attempt.purpose) == add_sign_in::SsoReturnRoute::AddAuth;
   if (!failure.empty()) {
-    // What the person sees: nothing for a cancel on Microsoft's page, the
-    // unavailable line while the server has no Microsoft sign-in configured,
-    // and the sign-in's error line for anything else.
-    const bool cancelled = failure == urnet::MicrosoftSignInErrorCodeCancelled;
-    const std::string message =
-        cancelled ? std::string()
-                  : Narrow(Localized(failure == urnet::MicrosoftSignInErrorCodeNotConfigured
-                                         ? "microsoft_sign_in_unavailable"
-                                         : "error_signing_in_with_microsoft"));
+    // What the person sees: nothing for a cancel on the provider's page, the
+    // unavailable line while the server has no sign-in configured for it, the
+    // server's words for a return it refused in words, and the provider's own
+    // line for anything else.
+    const bool cancelled = failure == urnet::BrowserSignInErrorCodeCancelled;
+    const bool unavailable = failure == urnet::BrowserSignInErrorCodeNotConfigured;
+    std::string message;
+    if (unavailable) {
+      message = Narrow(Localized(x ? "x_sign_in_unavailable" : "microsoft_sign_in_unavailable"));
+    } else if (!cancelled) {
+      message = refusal.empty() ? Narrow(Localized(sso::RefusalLineKey(provider))) : refusal;
+    }
     if (add) {
       if (auto addDone = std::exchange(ssoAddDone_, nullptr)) {
         addDone(std::string(),
@@ -2841,13 +2924,19 @@ void SdkHost::HandleMicrosoftReturn(const std::string& url) {
   AuthLoginWithSso(attempt.provider, idToken, done ? done : [](AuthResult) {}, authEpoch);
 }
 
+std::string SdkHost::SignInRefusalWords(const std::string& provider, const std::string& message) {
+  std::string words = urnet::signInRefusalText(message);
+  if (words.empty()) words = Narrow(Localized(sso::RefusalLineKey(provider)));
+  return words;
+}
+
 // ---- adding a sign-in method (AddSignIn.h) ---------------------------------
 // None of these touch the auth state, the pending sign-in auth or the jwt:
 // the add sheet posts what they return to addAuth on the current network.
 
 void SdkHost::SsoTokenForAdd(const std::string& provider,
                              std::function<void(std::string, std::string)> done) {
-  if (provider != "google" && provider != "apple" && provider != urnet::AuthJwtTypeMicrosoft) {
+  if (!sso::ProviderFor(provider)) {
     if (done) done(std::string(), "unknown sign-in provider");
     return;
   }
@@ -2937,9 +3026,11 @@ void SdkHost::AuthLoginWithSso(const std::string& provider, const std::string& i
       if (done) done(r);
       return;
     }
-    // the session cap's refusal as its token, else the server's message
+    // the session cap's refusal as its token, else the server's words for
+    // the refusal or the provider's own line (SignInRefusalWords)
     if (const std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {
-      AuthResult r{false, false, error};
+      AuthResult r{false, false,
+                   error == sessionlimit::kSignInRefused ? error : SignInRefusalWords(provider, error)};
       SetRegistrationAuthState(authEpoch, AuthState::LoggedOut);
       if (done) done(r);
       return;
@@ -2968,6 +3059,8 @@ void SdkHost::AuthLoginWithSso(const std::string& provider, const std::string& i
     }
     AuthResult r;
     r.auth_needs_network = true;
+    // a new X account's sign-up starts with the server's name for it
+    r.network_name = result->network_name.value_or(std::string());
     SetRegistrationAuthState(authEpoch, AuthState::LoggedOut);
     if (done) done(r);
   });

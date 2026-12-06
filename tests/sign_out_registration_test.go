@@ -71,6 +71,8 @@ func signOutRegistrationProgramWithUi(t *testing.T, mutate, mutateUi func(string
 		"void SdkHost::RedeemApprovedCode(",
 		"void SdkHost::AuthLoginWithSso(",
 		"void SdkHost::AuthLoginWithWallet(",
+		"void SdkHost::HandleBrowserSignInReturn(",
+		"std::string SdkHost::SignInRefusalWords(",
 	} {
 		bodies = append(bodies, definitionBody(t, "SdkHost.cpp", host, signature))
 	}
@@ -117,6 +119,38 @@ func TestSignOutRegistrationUsesTheOwningGeneration(t *testing.T) {
 	} else {
 		t.Logf("%s", output)
 	}
+}
+
+// A refused single sign-on shows the server's words, and the app's own line
+// only when there are none (owner 2026-12-06, Question 90): the production
+// browser return, authLogin and sign-up bodies over the sdk's rule
+// (SignInRefusalText, BrowserSignInRefusalText). X's refusal of an account
+// without a confirmed email showed "Error signing in with X", and a refusal by
+// code showed the code.
+func TestSignInRefusalShowsTheServersWords(t *testing.T) {
+	program := signOutRegistrationProgram(t, nil)
+	if output, err := exec.Command(program, "sign-in-refusal").CombinedOutput(); err != nil {
+		t.Fatalf("a refused sign-in's words: %v\n%s", err, output)
+	} else {
+		t.Logf("%s", output)
+	}
+}
+
+// The negative controls: a refusal shown as the server sent it, a bare code
+// included, and a refused browser return shown as the provider's line in place
+// of the server's words, are both caught.
+func TestSignInRefusalRejectsTheMessageAsSent(t *testing.T) {
+	requireSignOutRegistrationFailure(t,
+		"std::string words = urnet::signInRefusalText(message);",
+		"std::string words = message;",
+		"authLogin refused X's token with a code: X's own line")
+}
+
+func TestSignInRefusalRejectsTheProviderLineOverTheServersWords(t *testing.T) {
+	requireSignOutRegistrationFailure(t,
+		"refusal = urnet::browserSignInRefusalText(e.what());",
+		"(void)refusal;",
+		"X's return refused for no confirmed email: the server's words")
 }
 
 // The old catch logged the storage exception and continued with a successful

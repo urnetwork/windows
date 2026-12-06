@@ -4796,6 +4796,10 @@
     <value>Ошибка входа через Microsoft</value>
     <comment>Sign-in screen and the add sign-in method sheet: Microsoft sign-in failed (not a cancel, which shows nothing).</comment>
   </data>
+  <data name="error_signing_in_with_x" xml:space="preserve">
+    <value>Ошибка входа через X</value>
+    <comment>Sign-in screen and the add sign-in method sheet: X sign-in failed (not a cancel, which shows nothing).</comment>
+  </data>
   <data name="error_updating_device_name" xml:space="preserve">
     <value>Произошла ошибка при обновлении имени устройства.</value>
     <comment>Snackbar shown when saving the device name fails. Used in Main/Account/Settings/SettingsView.swift.</comment>
@@ -8565,6 +8569,10 @@
     <value>Кошелек</value>
     <comment>Sessions screen (Account &gt; Sessions), row line 3, after the sign-in date: the sign-in method of a session created by signing in with a wallet's signature. Not tagged apple: Apple's catalog is keyed by the English source, and wallet already carries "Wallet" there, so the apple screen reads that entry. Translated as wallet is, so every platform shows the same words.</comment>
   </data>
+  <data name="sessions_kind_x" xml:space="preserve">
+    <value>X</value>
+    <comment>Sessions screen (Account &gt; Sessions), row line 3, after the sign-in date: the sign-in method of a session created with Sign in with X. Not tagged apple: Apple's catalog is keyed by the English source, and x already carries "X" there, so the apple screen reads that entry.</comment>
+  </data>
   <data name="sessions_last_use_unavailable" xml:space="preserve">
     <value>Нет данных о последнем использовании</value>
     <comment>Sessions screen (Account &gt; Sessions), row line 2: shown instead of the Last used time when the server has no record of the session being used.</comment>
@@ -8806,6 +8814,14 @@
   </data>
   <data name="sign_in_with_seedphrase" xml:space="preserve">
     <value>Войти по сид-фразе</value>
+  </data>
+  <data name="sign_in_with_x" xml:space="preserve">
+    <value>Войти через X</value>
+    <comment>Sign-in screen and the add sign-in method sheet: the Sign in with X button.</comment>
+  </data>
+  <data name="sign_in_with_x_to_add_it" xml:space="preserve">
+    <value>Войдите через X, чтобы добавить этот способ входа.</value>
+    <comment>Add sign-in method sheet: how to add X as a sign-in method.</comment>
   </data>
   <data name="sign_in_with_your_apple_id_to" xml:space="preserve">
     <value>Войдите с помощью Apple ID, чтобы добавить этот способ входа.</value>
@@ -12271,6 +12287,18 @@
   <data name="write_it_down_and_store_it_somewhere" xml:space="preserve">
     <value>Запишите её и храните в надёжном месте. Если вы её потеряете, то потеряете доступ к аккаунту.</value>
     <comment>A warning message that instructs the user to write down their seedphrase and store it in a secure location.</comment>
+  </data>
+  <data name="x" xml:space="preserve">
+    <value>X</value>
+    <comment>A label for X sign-in: the sign-in method in the account's list, and (apple) the Sessions screen's sign-in method of a session created with Sign in with X.</comment>
+  </data>
+  <data name="x_sign_in_method_added" xml:space="preserve">
+    <value>Способ входа через X добавлен</value>
+    <comment>Snackbar message displayed when an X sign-in method is successfully added.</comment>
+  </data>
+  <data name="x_sign_in_unavailable" xml:space="preserve">
+    <value>Вход через X пока недоступен. Попробуйте другой способ входа.</value>
+    <comment>Sign-in screen and the add sign-in method sheet: the server has no X sign-in configured yet (not_configured).</comment>
   </data>
   <data name="yearly" xml:space="preserve">
     <value>Ежегодно</value>

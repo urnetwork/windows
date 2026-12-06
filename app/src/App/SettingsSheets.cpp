@@ -861,7 +861,7 @@ class SdkGuestConversionSession : public GuestConversionSession {
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
 };
 
-// The SDK side of adding Apple, Google, Microsoft or a wallet (AddSignIn.h).
+// The SDK side of adding Google, Apple, Microsoft, X or a wallet (AddSignIn.h).
 // SdkHost produces the credential under an add-owned flow; this posts it to addAuth on
 // the current network. Nothing here signs in, refreshes or replaces the jwt.
 // Every answer is marshalled onto the dialog's queue; one that arrives after
@@ -928,6 +928,10 @@ class SdkAddSignInSession : public add_sign_in::AddSignInSession {
   }
 
   void Cancel() override { sdk_.CancelAddSignIn(); }
+
+  std::string RefusalText(std::string const& message) override {
+    return urnet::signInRefusalText(message);
+  }
 
  private:
   SdkHost& sdk_;
@@ -1080,43 +1084,42 @@ void AddAuthSheet::Build(XamlRoot const& root) {
   content.Spacing(12);
 
   // ---- the method: the same options and order as every app and ur.io ----
+  // The options are RenderMethods': the single sign-on stack's providers, then
+  // a wallet and an email (add_sign_in::kMethods are every one of them).
   methodPicker_ = RadioButtons();
   methodPicker_.Header(winrt::box_value(Loc("method")));
-  // Five options do not fit one row of radio buttons (each at least 120 wide)
-  // in the sheet. Two columns, filled down: the three providers, then a wallet
+  // Up to six options do not fit one row of radio buttons (each at least 120
+  // wide) in the sheet. Two columns, filled down: the providers, then a wallet
   // and an email.
   methodPicker_.MaxColumns(2);
-  int selected = 0;
-  for (int i = 0; i < add_sign_in::kMethodCount; ++i) {
-    methodPicker_.Items().Append(
-        winrt::box_value(Loc(std::string(add_sign_in::MethodLabelKey(add_sign_in::kMethods[i])))));
-    if (add_sign_in::kMethods[i] == method_) selected = i;
-  }
-  methodPicker_.SelectedIndex(selected);
   methodPicker_.SelectionChanged([weak = weak_from_this()](IInspectable const&,
                                                            SelectionChangedEventArgs const&) {
     auto self = weak.lock();
     if (!self) return;
     const int index = self->methodPicker_.SelectedIndex();
-    if (index < 0 || add_sign_in::kMethodCount <= index) return;
-    self->SelectMethod(add_sign_in::kMethods[index]);
+    if (index < 0 || static_cast<int>(self->methods_.size()) <= index) return;
+    self->SelectMethod(self->methods_[index]);
   });
   content.Children().Append(methodPicker_);
 
-  // ---- Apple / Google / Microsoft: the provider's web flow in the browser ----
+  // ---- Google / Apple / Microsoft / X: the provider's web flow in the browser ----
   providerPanel_ = StackPanel();
   providerPanel_.Spacing(12);
   providerHint_ = Supporting(providerPanel_, hstring{});
-  providerButton_ = Button();
-  providerButton_.Style(Lookup(L"UrPrimaryButtonStyle"));
-  providerButton_.HorizontalAlignment(HorizontalAlignment::Stretch);
-  providerButton_.Click([weak = weak_from_this()](auto const&, auto const&) {
-    auto self = weak.lock();
-    if (!self || !self->sdk_.IsLoggedIn()) return;
-    self->browserHint_ = hstring{};
-    self->add_->StartProvider(self->method_);
-  });
-  providerPanel_.Children().Append(providerButton_);
+  // the sign-in screen's single sign-on button for each provider (SsoButton.h),
+  // of the one look they share; Render shows the selected method's
+  for (sso::Provider provider : sso::kProviders) {
+    kit::SsoButton button(provider);
+    button.Root().Click([weak = weak_from_this()](auto const&, auto const&) {
+      auto self = weak.lock();
+      if (!self || !self->sdk_.IsLoggedIn()) return;
+      self->browserHint_ = hstring{};
+      self->add_->StartProvider(self->method_);
+    });
+    button.Root().Visibility(Visibility::Collapsed);
+    providerPanel_.Children().Append(button.Root());
+    providerButtons_.push_back(button);
+  }
   content.Children().Append(providerPanel_);
 
   // ---- a wallet: Solana (Phantom / Solflare) or Bittensor (the chooser) ----
@@ -1253,6 +1256,47 @@ void AddAuthSheet::Build(XamlRoot const& root) {
     if (!self->add_->Busy()) self->browserHint_ = hstring{};
     self->Render();
   };
+  RenderMethods();
+  Render();
+
+  // The providers the api completes (GET /auth/sign-in-methods), asked as the
+  // sheet opens: until the answer, and when there is none, the sheet offers
+  // the sdk's default (Google and Apple), as the sign-in screen does.
+  sdk_.GetSignInMethods([queue = dialog_.DispatcherQueue(), weak = weak_from_this()](
+                            std::optional<std::vector<std::string>> methods) {
+    queue.TryEnqueue([weak, methods] {
+      if (auto self = weak.lock()) self->ApplySignInMethods(methods);
+    });
+  });
+}
+
+void AddAuthSheet::RenderMethods() {
+  std::vector<add_sign_in::Method> methods =
+      add_sign_in::SheetMethods(SdkHost::SignInStack(apiSignInMethods_));
+  if (methods == methods_) return;
+  methods_ = std::move(methods);
+  // A provider the api does not complete is not offered: a step of it still
+  // open is abandoned, and the sheet is back on its default method.
+  if (std::find(methods_.begin(), methods_.end(), method_) == methods_.end()) {
+    if (add_->Busy()) add_->Cancel();
+    browserHint_ = hstring{};
+    method_ = add_sign_in::kDefaultMethod;
+  }
+  methodPicker_.Items().Clear();
+  int selected = 0;
+  for (size_t i = 0; i < methods_.size(); ++i) {
+    methodPicker_.Items().Append(
+        winrt::box_value(Loc(std::string(add_sign_in::MethodLabelKey(methods_[i])))));
+    if (methods_[i] == method_) selected = static_cast<int>(i);
+  }
+  methodPicker_.SelectedIndex(selected);
+}
+
+void AddAuthSheet::ApplySignInMethods(std::optional<std::vector<std::string>> methods) {
+  // a failed request changes nothing, and a sheet that has added is closing
+  if (!methods || done_) return;
+  apiSignInMethods_ = std::move(methods);
+  RenderMethods();
   Render();
 }
 
@@ -1283,8 +1327,8 @@ void AddAuthSheet::StartWallet(add_sign_in::WalletChain chain, std::string const
 }
 
 void AddAuthSheet::Render() {
-  // Apple, Google, Microsoft and a wallet are added once addAuth accepts them
-  // (no code); an email or phone once its code is verified
+  // Google, Apple, Microsoft, X and a wallet are added once addAuth accepts
+  // them (no code); an email or phone once its code is verified
   const GuestConversionStep step =
       add_->Added() ? GuestConversionStep::Done : conversion_->Step();
   const bool busy = conversion_->Busy() || add_->Busy();
@@ -1313,8 +1357,15 @@ void AddAuthSheet::Render() {
   walletPanel_.Visibility(signIn && wallet ? Visibility::Visible : Visibility::Collapsed);
   if (provider) {
     providerHint_.Text(Loc(std::string(add_sign_in::MethodHintKey(method_))));
-    providerButton_.Content(winrt::box_value(Loc(std::string(add_sign_in::ProviderButtonKey(method_)))));
-    providerButton_.IsEnabled(!busy && sdk_.IsLoggedIn());
+  }
+  // the selected provider's button, with its spinner while its step is in
+  // flight (the browser is open, or addAuth is on its way)
+  const std::optional<sso::Provider> selectedProvider = add_sign_in::ProviderOf(method_);
+  for (auto& button : providerButtons_) {
+    const bool shown = selectedProvider == button.provider();
+    button.Root().Visibility(shown ? Visibility::Visible : Visibility::Collapsed);
+    button.Root().IsEnabled(!busy && sdk_.IsLoggedIn());
+    button.SetInFlight(shown && add_->Busy());
   }
   for (auto const& button : walletButtons_) button.IsEnabled(!busy && sdk_.IsLoggedIn());
   const bool showHint = signIn && !email && add_->Busy() && !browserHint_.empty();
@@ -1342,7 +1393,7 @@ void AddAuthSheet::Render() {
   if (signIn) {
     // apple AddAuthSheet formValid for the email leg: an auth AND a 12-char
     // password. The server is the real validator; this only gates the button.
-    // Apple, Google and the wallets have their own buttons and no Add.
+    // The providers and the wallets have their own buttons and no Add.
     dialog_.PrimaryButtonText(email ? Loc("add") : hstring{});
     dialog_.SecondaryButtonText(hstring{});
     authBox_.IsEnabled(!busy && sdk_.IsLoggedIn());

@@ -3692,15 +3692,6 @@ void MainWindow::OnSignInWithSolana(IInspectable const& s, RoutedEventArgs const
 void MainWindow::OnUserAuthChanged(IInspectable const& s, TextChangedEventArgs const& e) {
   login_->OnUserAuthChanged(s, e);
 }
-void MainWindow::OnSignInWithGoogle(IInspectable const& s, RoutedEventArgs const& e) {
-  login_->OnSignInWithGoogle(s, e);
-}
-void MainWindow::OnSignInWithApple(IInspectable const& s, RoutedEventArgs const& e) {
-  login_->OnSignInWithApple(s, e);
-}
-void MainWindow::OnSignInWithMicrosoft(IInspectable const& s, RoutedEventArgs const& e) {
-  login_->OnSignInWithMicrosoft(s, e);
-}
 void MainWindow::OnSignInWithSeedphrase(IInspectable const& s, RoutedEventArgs const& e) {
   login_->OnSignInWithSeedphrase(s, e);
 }
