@@ -153,6 +153,13 @@ void LoginCarousel::Build() {
   nextImage_.Opacity(0);
   host_.Children().Append(currentImage_);
   host_.Children().Append(nextImage_);
+  // The same globe over both, under the words: clear on the dark theme, and on
+  // the light one dark enough that the pink words read over the brightest part
+  // of every photograph (kOnImageScrim).
+  scrim_ = makeImage();
+  scrim_.Fill(colors::MakeBrush(colors::kOnImageScrim));
+  scrim_.IsHitTestVisible(false);
+  host_.Children().Append(scrim_);
   // The globe and the type are sized from the slot, not from constants: the
   // slot itself is now elastic (LoginPage::ApplyLoginLayout gives the carousel
   // whatever height is left after the sign-in affordances have theirs), and a
@@ -160,8 +167,10 @@ void LoginCarousel::Build() {
   // the words well outside the mask they are supposed to sit inside.
   host_.SizeChanged([this](auto const&, auto const&) { ApplyMetrics(); });
 
-  // The headline sits OVER the globe, as on iOS. Pure white and the display
-  // face: these are the only headlines on the signed-out screen.
+  // The headline sits OVER the globe, as on iOS, in the display face: these
+  // are the only headlines on the signed-out screen. White on the dark theme
+  // and the brand pink on the light one (kOnImageText): words over a
+  // photograph never take the light theme's black.
   StackPanel text;
   text.VerticalAlignment(VerticalAlignment::Center);
   text.HorizontalAlignment(HorizontalAlignment::Center);
@@ -177,7 +186,7 @@ void LoginCarousel::Build() {
   headline_.MaxWidth(kGlobeMaxSide * kHeadlineWidthRatio);
   headline_.FontSize(kHeadlineMaxSize);
   headline_.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
-  headline_.Foreground(colors::MakeBrush(winrt::Windows::UI::Color{255, 0xFF, 0xFF, 0xFF}));
+  headline_.Foreground(colors::MakeBrush(colors::kOnImageText));
   if (auto family = Application::Current()
                         .Resources()
                         .TryLookup(winrt::box_value(L"UrHeadingFontFamily"))
@@ -195,7 +204,7 @@ void LoginCarousel::Build() {
   bottomLine_.MaxWidth(kGlobeMaxSide * kHeadlineWidthRatio);
   bottomLine_.FontSize(kHeadlineMaxSize);
   bottomLine_.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
-  bottomLine_.Foreground(colors::MakeBrush(winrt::Windows::UI::Color{255, 0xFF, 0xFF, 0xFF}));
+  bottomLine_.Foreground(colors::MakeBrush(colors::kOnImageText));
   if (auto family = Application::Current()
                         .Resources()
                         .TryLookup(winrt::box_value(L"UrHeadingCondensedFontFamily"))
@@ -241,6 +250,8 @@ void LoginCarousel::ApplyMetrics() {
   currentImage_.Height(side);
   nextImage_.Width(side);
   nextImage_.Height(side);
+  scrim_.Width(side);
+  scrim_.Height(side);
   const double font =
       std::clamp(side / kHeadlineSizeDivisor, kHeadlineMinSize, kHeadlineMaxSize);
   headline_.FontSize(font);
