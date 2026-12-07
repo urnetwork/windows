@@ -66,6 +66,9 @@ class LoginCarousel {
   // the two stacked globe-clipped images the crossfade runs between
   winrt::Microsoft::UI::Xaml::Shapes::Path currentImage_{nullptr};
   winrt::Microsoft::UI::Xaml::Shapes::Path nextImage_{nullptr};
+  // over both images, under the words: the light theme's darkening of the
+  // photograph (UrColors.h kOnImageScrim)
+  winrt::Microsoft::UI::Xaml::Shapes::Path scrim_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock headline_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock bottomLine_{nullptr};
   winrt::Microsoft::UI::Xaml::Media::TranslateTransform headlineShift_{nullptr};
