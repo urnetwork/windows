@@ -394,7 +394,8 @@
          runs on any host. -->
     <ClCompile Include="ProtocolHandler.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
     <!-- The checks before "Continue in browser" is offered: the approval page's
-         descriptor (one WinHTTP GET) and this process's elevation. Plain Win32, no
+         descriptor (one GET through the sdk's Go TLS, which speaks TLS 1.3 where
+         Windows 10's WinHTTP doesn't) and this process's elevation. Plain Win32, no
          WinRT, so no pch. The judgment of the descriptor is ApprovalDescriptor.h,
          which tools/approval-descriptor-tests.cpp runs on any host. -->
     <ClCompile Include="ApprovalCheck.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
