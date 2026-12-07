@@ -2292,6 +2292,7 @@ void SdkHost::ReadSpeedCheck() {
   SpeedCheck check;
   if (vc) {
     try {
+      check.connected = vc->getConnected();
       check.running = vc->getRunning();
       check.tested = vc->getTested();
       check.hasSlowProviders = vc->getHasSlowProviders();
@@ -2340,6 +2341,24 @@ void SdkHost::RemoveSlowProviders(std::function<void(int64_t removed)> done) {
     }
     speedCheckReader_.Request();
     if (done) done(removed);
+  });
+}
+
+void SdkHost::RemoveProvider(std::string clientId) {
+  PostWrite("remove a provider", [this, clientId = std::move(clientId)] {
+    std::shared_ptr<urnet::ProviderSpeedCheckViewController> vc;
+    {
+      std::scoped_lock lock(speedCheckMutex_);
+      vc = speedCheckVc_;
+    }
+    if (vc) {
+      try {
+        vc->removeProvider(clientId);
+      } catch (const std::exception& e) {
+        LogWarn("sdkhost: removing a provider failed: {}", e.what());
+      }
+    }
+    speedCheckReader_.Request();
   });
 }
 

@@ -703,6 +703,10 @@
     <value>מדדו השהיה ומהירות דרך כל ספק מחובר, ואז הסירו את האיטיים.</value>
     <comment>Advanced provider settings: the note under the Speed check heading.</comment>
   </data>
+  <data name="advanced_speed_connect_first" xml:space="preserve">
+    <value>התחברו כדי לבדוק את הספקים שלכם.</value>
+    <comment>Advanced provider settings, speed check: shown in place of the provider rows while the device is not connected, when there are no providers to test and the test button is disabled.</comment>
+  </data>
   <data name="advanced_speed_no_answer" xml:space="preserve">
     <value>אין תגובה</value>
     <comment>Advanced provider settings, speed check: a provider row's status when the provider answered none of the test's pings.</comment>

@@ -1729,11 +1729,17 @@ class SdkHost {
 
   // ---- the speed check (sdk Device.OpenProviderSpeedCheckViewController) ----
   // One check, open while the Advanced editor is: on the session's device, on
-  // the write worker. Its listener asks a read (speedCheckReader_), and each
-  // read hands the editor a snapshot, on the reader's thread. A session that
-  // ends closes it, and the editor hears a snapshot that is not open.
+  // the write worker. Its results are a row for every connected provider from
+  // the start, in a stable order, each with its state and its figures as they
+  // are measured. Its listener fires on every row change and asks a read
+  // (speedCheckReader_), and each read hands the editor a snapshot, on the
+  // reader's thread. A session that ends closes it, and the editor hears a
+  // snapshot that is not open.
   struct SpeedCheck {
     bool open = false;
+    // the session is connected: the check has providers to test (its listener
+    // fires as the connection comes or goes; a disconnect ends a test)
+    bool connected = false;
     bool running = false;
     bool tested = false;
     bool hasSlowProviders = false;
@@ -1745,6 +1751,9 @@ class SdkHost {
   void TestConnectedProviders();
   // `done` hears how many it removed, on the write worker
   void RemoveSlowProviders(std::function<void(int64_t removed)> done);
+  // drops one provider, by its row's ClientId: the sdk drops the row at once
+  // and skips the rest of its test; on the write worker
+  void RemoveProvider(std::string clientId);
   std::string StoredProvideControlMode();
   PerformanceSettings StoredPerformanceSettings();
   void SetExtenderStatusHandler(ExtenderStatusHandler h) {

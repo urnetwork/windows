@@ -17,6 +17,7 @@ using urnw::advanced::ChipFor;
 using urnw::advanced::ChipForm;
 using urnw::advanced::LatencyMillis;
 using urnw::advanced::SpeedMbps;
+using urnw::advanced::SpeedStatusFor;
 using urnw::advanced::StatusLineFor;
 using urnw::advanced::SummaryItem;
 
@@ -95,6 +96,19 @@ int main() {
         "unique_rate_limited: its line, no Get Pro");
   Check(!StatusLineFor("").has_value(), "no status: no line");
   Check(!StatusLineFor("speed_limited").has_value(), "an unknown status: no line");
+
+  // a speed check row's status while its test runs, none once it is done
+  Check(SpeedStatusFor("waiting") == std::optional<std::string_view>{"advanced_speed_waiting"},
+        "waiting: advanced_speed_waiting");
+  Check(SpeedStatusFor("testing_latency") == std::optional<std::string_view>{"advanced_speed_testing_latency"},
+        "testing_latency: advanced_speed_testing_latency");
+  Check(SpeedStatusFor("testing_speed") == std::optional<std::string_view>{"advanced_speed_testing_speed"},
+        "testing_speed: advanced_speed_testing_speed");
+  Check(SpeedStatusFor("no_answer") == std::optional<std::string_view>{"advanced_speed_no_answer"},
+        "no_answer: advanced_speed_no_answer");
+  Check(!SpeedStatusFor("done").has_value(), "done: no status, the figures");
+  Check(SpeedStatusFor("") == std::optional<std::string_view>{"advanced_speed_waiting"},
+        "an unknown state reads as waiting");
 
   // a row's latency and speed
   Check(LatencyMillis(42.4) == 42, "42.4 ms reads 42");

@@ -687,6 +687,10 @@
     <value>हर कनेक्टेड प्रदाता के ज़रिए लेटेंसी और स्पीड मापें, फिर धीमे प्रदाता हटाएँ।</value>
     <comment>Advanced provider settings: the note under the Speed check heading.</comment>
   </data>
+  <data name="advanced_speed_connect_first" xml:space="preserve">
+    <value>अपने प्रदाताओं का टेस्ट करने के लिए कनेक्ट करें।</value>
+    <comment>Advanced provider settings, speed check: shown in place of the provider rows while the device is not connected, when there are no providers to test and the test button is disabled.</comment>
+  </data>
   <data name="advanced_speed_no_answer" xml:space="preserve">
     <value>कोई जवाब नहीं</value>
     <comment>Advanced provider settings, speed check: a provider row's status when the provider answered none of the test's pings.</comment>

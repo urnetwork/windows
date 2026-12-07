@@ -679,6 +679,10 @@
     <value>通过每个已连接的提供商测量延迟和速度，然后移除较慢的提供商。</value>
     <comment>Advanced provider settings: the note under the Speed check heading.</comment>
   </data>
+  <data name="advanced_speed_connect_first" xml:space="preserve">
+    <value>连接后即可测试你的提供商。</value>
+    <comment>Advanced provider settings, speed check: shown in place of the provider rows while the device is not connected, when there are no providers to test and the test button is disabled.</comment>
+  </data>
   <data name="advanced_speed_no_answer" xml:space="preserve">
     <value>无响应</value>
     <comment>Advanced provider settings, speed check: a provider row's status when the provider answered none of the test's pings.</comment>
