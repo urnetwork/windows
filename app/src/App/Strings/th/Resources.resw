@@ -5595,6 +5595,10 @@
     <value>เมื่อปิดสวิตช์หยุดการเชื่อมต่อ ทราฟฟิกที่กฎความปลอดภัยของ URnetwork กันไว้นอกเครือข่าย เช่น โปรโตคอลเข้ารหัสที่ไม่รู้จัก จะข้าม VPN และใช้ IP สาธารณะในพื้นที่ของคุณ เมื่อเปิดสวิตช์หยุดการเชื่อมต่อ ทราฟฟิกนั้นจะถูกบล็อก</value>
     <comment>Explains that, with the kill switch off, traffic URnetwork safety rules keep off the network (such as unrecognized encrypted protocols) bypasses the VPN.</comment>
   </data>
+  <data name="kill_switch_notice" xml:space="preserve">
+    <value>สวิตช์หยุดการเชื่อมต่อเปิดอยู่</value>
+    <comment>Label in the small square notice at the top right of the connect screen on iPhone, iPad, Mac, Android, Windows and Linux, shown while the kill switch is on and the VPN is disconnected. It sits in amber in a black box with square corners, under the poor signal notice when both show. It states the setting only. Use the same name for the kill switch as the Kill switch setting, and keep it short: the notice has very little room.</comment>
+  </data>
   <data name="launch" xml:space="preserve">
     <value>เปิดใช้งาน</value>
     <comment>Button text for entering the one-time authentication code and entering the app</comment>

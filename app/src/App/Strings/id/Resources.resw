@@ -5595,6 +5595,10 @@ cara yang benar</value>
     <value>Saat Kill switch nonaktif, lalu lintas yang dijauhkan dari jaringan oleh aturan keamanan URnetwork, seperti protokol terenkripsi yang tidak dikenali, melewati VPN dan memakai IP publik lokal Anda. Dengan Kill switch aktif, lalu lintas itu diblokir.</value>
     <comment>Explains that, with the kill switch off, traffic URnetwork safety rules keep off the network (such as unrecognized encrypted protocols) bypasses the VPN.</comment>
   </data>
+  <data name="kill_switch_notice" xml:space="preserve">
+    <value>Kill switch aktif</value>
+    <comment>Label in the small square notice at the top right of the connect screen on iPhone, iPad, Mac, Android, Windows and Linux, shown while the kill switch is on and the VPN is disconnected. It sits in amber in a black box with square corners, under the poor signal notice when both show. It states the setting only. Use the same name for the kill switch as the Kill switch setting, and keep it short: the notice has very little room.</comment>
+  </data>
   <data name="launch" xml:space="preserve">
     <value>Luncurkan</value>
     <comment>Button text for entering the one-time authentication code and entering the app</comment>

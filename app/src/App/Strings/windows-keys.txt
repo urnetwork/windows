@@ -926,6 +926,7 @@ kill_switch
 kill_switch_exception
 kill_switch_exception_smtp_detail
 kill_switch_exception_unrecognized_encrypted
+kill_switch_notice
 launch_urnetwork_on_system_startup
 leaderboard
 leaderboard_description

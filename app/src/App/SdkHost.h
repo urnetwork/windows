@@ -1650,6 +1650,12 @@ class SdkHost {
   // (StoredSettings), and asks that read again, so a change no read follows is
   // in a later answer. Safe on the UI thread.
   bool StoredKillSwitch();
+  // Tells the connect page's kill switch notice the stored kill switch a read
+  // published, when it differs from the one before: after the app's own write
+  // (SetKillSwitch: the Settings toggle, the tray's lift), a sign-out's wipe,
+  // or a read again that found it changed. Called on the thread that
+  // published, under no lock of this host's: the page marshals to its own.
+  void SetStoredKillSwitchHandler(std::function<void(bool killSwitch)> handler);
   std::string StoredProvideControlMode();
   PerformanceSettings StoredPerformanceSettings();
   void SetExtenderStatusHandler(ExtenderStatusHandler h) {
@@ -3185,6 +3191,8 @@ class SdkHost {
   // SetExitLocationPreferencesHandler's, under storedSettingsMutex_: it is set
   // on the UI thread while a reader may publish
   std::function<void()> onExitLocationPreferences_;
+  // SetStoredKillSwitchHandler's, under storedSettingsMutex_ as the one above
+  std::function<void(bool killSwitch)> storedSettingsKillSwitchHandler_;
   // The getters' read again, off the UI thread. Stopped with statsPublisher_.
   CoalescedWorker storedSettingsReader_{[this] { ReadStoredSettings(); }};
   // PostFileWork's worker (OrderedWorker.h). Stopped with statsPublisher_; the

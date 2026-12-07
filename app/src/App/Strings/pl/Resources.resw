@@ -5763,6 +5763,10 @@ właściwy sposób</value>
     <value>Gdy Kill switch jest wyłączony, ruch, który reguły bezpieczeństwa URnetwork trzymają poza siecią, na przykład nierozpoznane szyfrowane protokoły, omija VPN i używa twojego lokalnego publicznego adresu IP. Przy włączonym Kill switchu ten ruch jest blokowany.</value>
     <comment>Explains that, with the kill switch off, traffic URnetwork safety rules keep off the network (such as unrecognized encrypted protocols) bypasses the VPN.</comment>
   </data>
+  <data name="kill_switch_notice" xml:space="preserve">
+    <value>Kill switch włączony</value>
+    <comment>Label in the small square notice at the top right of the connect screen on iPhone, iPad, Mac, Android, Windows and Linux, shown while the kill switch is on and the VPN is disconnected. It sits in amber in a black box with square corners, under the poor signal notice when both show. It states the setting only. Use the same name for the kill switch as the Kill switch setting, and keep it short: the notice has very little room.</comment>
+  </data>
   <data name="launch" xml:space="preserve">
     <value>Uruchom</value>
     <comment>Button text for entering the one-time authentication code and entering the app</comment>
