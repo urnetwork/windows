@@ -546,6 +546,8 @@
     <ClInclude Include="PaymentRefusal.h" />
     <!-- header-only and WinRT-free: tools/payment-window-tests.cpp runs it -->
     <ClInclude Include="PaymentWindow.h" />
+    <!-- header-only and WinRT-free: tools/checkout-page-fit-tests.cpp runs it -->
+    <ClInclude Include="CheckoutPageFit.h" />
     <!-- header-only and WinRT-free: tools/card-payment-report-tests.cpp runs it -->
     <ClInclude Include="CardPaymentReport.h" />
     <!-- header-only and WinRT-free: tools/payment-past-due-tests.cpp runs it -->
