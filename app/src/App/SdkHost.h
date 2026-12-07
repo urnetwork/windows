@@ -1472,17 +1472,31 @@ class SdkHost {
   // ---- exit location preferences (sdk exit_location_preferences.go) ----
   // The favorite places, collections and exits, and the excluded exit
   // locations (countries, regions and cities a connection's picks avoid), the
-  // newest first; empty while signed out. A LocalState file, not a device
-  // call: read on the UI thread, as StoredProvideControlMode is.
+  // newest first; empty while signed out. LocalState files the sdk reads and
+  // writes under its auth lock, which every write of the stored sign-in holds
+  // through its sync to disk: the reads answer as StoredProvideControlMode does,
+  // from the stored settings a read off the UI thread published.
   std::vector<urnet::ConnectLocation> FavoriteLocations();
   std::vector<urnet::ConnectLocation> ExcludedExitLocations();
-  // Keeps or forgets a favorite; false when the sdk refused it (best
-  // available, or past its bound).
-  bool SetFavoriteLocation(const urnet::ConnectLocation& location, bool favorite);
-  // Excludes or includes a place, then has the connect controller apply the
-  // change to a connection in place, on writer_ (excludedExitLocationsChanged).
-  // False when the sdk refused it.
-  bool SetExcludedExitLocation(const urnet::ConnectLocation& location, bool excluded);
+  // Keeps or forgets a favorite. Returns at once: the write runs on the file
+  // worker (PostFileWork), the lists are read again there, and `done` follows
+  // on that worker, for the caller to marshal its redraw. A favorite the sdk
+  // refuses (best available, or past its bound) is not kept, as before.
+  void SetFavoriteLocation(const urnet::ConnectLocation& location, bool favorite,
+                           std::function<void()> done);
+  // Excludes or includes a place, the same way, then has the connect
+  // controller apply the change to a connection in place, on writer_
+  // (excludedExitLocationsChanged), unless the sdk refused it.
+  void SetExcludedExitLocation(const urnet::ConnectLocation& location, bool excluded,
+                               std::function<void()> done);
+  // Tells the page that shows them (ConnectPage: the star, the chooser's
+  // favorites) that a read published other favorites or excluded exit
+  // locations than the last: after a write of either, a sign-out's wipe, a
+  // server switch, or a read again that found them changed. Called on the
+  // thread that published, under no lock of this host's: the page marshals to
+  // its own. A read that finds them as they were tells no one, so a render,
+  // which reads them again, does not set off another.
+  void SetExitLocationPreferencesHandler(std::function<void()> handler);
   // Connect to a chosen provider location as-is: the chooser holds the typed
   // ConnectLocation (an SDK one, or one it built from a peer), so skip the json
   // round-trip that Connect(const std::string&) does.
@@ -2250,9 +2264,10 @@ class SdkHost {
   // posted before it: the small files the UI's flows read and write, the app
   // preferences' read-modify-writes (LoadAppPrefs, SaveAppPref: a network's
   // first connect, the referral celebration's count) and the re-engagement
-  // plan (ReengageInApp::SetPlan). A job takes no lock of this host's and
-  // touches none of its state; what it decides goes back to the UI thread
-  // through the caller's queue. `what` names it in the log.
+  // plan (ReengageInApp::SetPlan), the exit location preferences' writes. A
+  // job takes no lock of this host's but the leaf locks of what it publishes
+  // (the stored settings); what it decides goes back to the UI thread through
+  // the caller's queue. `what` names it in the log.
   void PostFileWork(const char* what, std::function<void()> job);
   // The sign-up pages' "Periodic product updates" box, read at submit: the
   // next network create carries product_updates=false when it is off (absent
@@ -2927,17 +2942,21 @@ class SdkHost {
   // balance; false while logged out. On lowDataDecider_ only, as above.
   bool LowDataWarningEndedForBalance(urnet::SubscriptionBalanceResult const& result);
   // ---- the stored settings (StoredKillSwitch, StoredProvideControlMode,
-  // StoredPerformanceSettings, CurrentAppRules) ----
+  // StoredPerformanceSettings, CurrentAppRules, FavoriteLocations,
+  // ExcludedExitLocations) ----
   // What the UI reads of the LocalState's saved settings, each a file the sdk
-  // reads on the caller's thread. One that cannot be read, or no LocalState,
-  // is what its getter answered then: the kill switch off, the provide control
-  // mode "never", no profile, no rules.
+  // reads on the caller's thread (the exit location preferences under its auth
+  // lock). One that cannot be read, or no LocalState, is what its getter
+  // answered then: the kill switch off, the provide control mode "never", no
+  // profile, no rules, no favorites, nothing excluded.
   struct StoredSettings {
     // !routeLocal
     bool killSwitch = false;
     std::string provideControlMode = "never";
     std::optional<urnet::PerformanceProfile> performanceProfile;
     std::optional<urnet::BlockActionOverrideList> blockActionOverrides;
+    std::vector<urnet::ConnectLocation> favoriteLocations;
+    std::vector<urnet::ConnectLocation> excludedExitLocations;
   };
   // One read of each. It reads files: never on the UI thread, but at
   // Initialize and ApplyNetworkServer, which read the stored sign-in there too
@@ -2952,9 +2971,10 @@ class SdkHost {
   // Reads them through LocalStateForRead and publishes them, on the caller's
   // thread, which is never the UI thread: after each of the app's own writes
   // of them (SetKillSwitch, SetProvideControlMode, SetPerformanceSettings,
-  // SetAppRule, RemoveAppRule, on the write worker), after a sign-out's wipe,
-  // and as the reader's job (storedSettingsReader_). Nothing else in this
-  // process writes them.
+  // SetAppRule, RemoveAppRule, on the write worker; SetFavoriteLocation and
+  // SetExcludedExitLocation, on the file worker), after a sign-out's wipe, and
+  // as the reader's job (storedSettingsReader_). Nothing else in this process
+  // writes them.
   void ReadStoredSettings();
   void SetupWalletCallbacks();
   void RequestWalletChallenge(
@@ -3162,6 +3182,9 @@ class SdkHost {
   StoredSettings storedSettings_;
   std::uint64_t storedSettingsBegun_ = 0;
   std::uint64_t storedSettingsPublished_ = 0;
+  // SetExitLocationPreferencesHandler's, under storedSettingsMutex_: it is set
+  // on the UI thread while a reader may publish
+  std::function<void()> onExitLocationPreferences_;
   // The getters' read again, off the UI thread. Stopped with statsPublisher_.
   CoalescedWorker storedSettingsReader_{[this] { ReadStoredSettings(); }};
   // PostFileWork's worker (OrderedWorker.h). Stopped with statsPublisher_; the

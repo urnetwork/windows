@@ -2189,6 +2189,19 @@ void ConnectPage::WireDrawerFeeds() {
       }
     });
   });
+  // The favorites and the excluded exit locations are read off this thread
+  // (SdkHost::FavoriteLocations answers from the last read): one that found
+  // them changed, a write's or a sign-out's, redraws the star and an open
+  // chooser's favorites.
+  sdk.SetExitLocationPreferencesHandler([queue, weak] {
+    queue.TryEnqueue([weak] {
+      if (auto self = weak.get()) {
+        auto& page = self->connect();
+        page.ApplyFavoriteStar();
+        if (page.locationSheet_) page.locationSheet_->Update(page.locations_, page.peers_);
+      }
+    });
+  });
 }
 
 void ConnectPage::ResyncDrawer() {
@@ -4200,8 +4213,11 @@ void ConnectPage::ApplyFavoriteStar() {
 
 void ConnectPage::ToggleFavorite() {
   if (!starLocation_) return;
-  Sdk().SetFavoriteLocation(*starLocation_, !favoriteShown_);
-  ApplyFavoriteStar();
+  // The sdk keeps the favorites in a file it writes under its auth lock: off
+  // this thread (SdkHost::SetFavoriteLocation). The star follows when the read
+  // after the write lands (SetExitLocationPreferencesHandler, WireDrawerFeeds);
+  // a favorite the sdk refuses changes nothing, and the star stays as it was.
+  Sdk().SetFavoriteLocation(*starLocation_, !favoriteShown_, nullptr);
 }
 
 // "Selected provider, Berlin". Naming the row after its LABEL alone left a
