@@ -5,7 +5,9 @@
 // the facts (each connection, the Settings switch, each plan response, the
 // device's region, whether the app may notify, its offset from UTC) and shows
 // what it decides: the reminder (ReengageReminders.h), the sheet
-// (WelcomeBackSheet.h) and the Settings switch (SettingsPage.cpp).
+// (WelcomeBackSheet.h) and the Settings switch (SettingsPage.cpp). It also
+// holds the one-time prompt after the first good week that points to the
+// product-updates email field in Settings (ProductUpdatesPromptSheet.h).
 //
 // The sdk's third part, the offer of the platform's auto-connect after a
 // successful connection, is not made on Windows: connections here are
@@ -16,7 +18,8 @@
 // The C ABI, the way ClientEvents.h wraps the event queue: SdkHost makes one
 // beside each network space's ClientEventQueue, which carries the events the
 // sdk records (reengage.reminder.*, reengage.welcome_back.*,
-// reengage.reason.submitted), and the handle is released with this object. A
+// reengage.reason.submitted, product_updates.prompt.*), and the handle is
+// released with this object. A
 // JSON answer is read into the generated structs of urnetwork_sdk.hpp and
 // freed with urnet_free_string; a missing or unreadable answer is nothing
 // (nullopt), never an exception.
@@ -83,6 +86,18 @@ class ReengageInApp {
   void WelcomeBackDismissed();
   // A "why did you stop" answer; false for one outside the sdk's list.
   bool SubmitStopReason(const std::string& reason);
+
+  // The one-time product-updates prompt (ProductUpdatesPromptSheet.h): due
+  // from this device's own record, asked at a start or a return to the
+  // foreground before the preferences are read; whether to show it for the
+  // network's ProductUpdatesView.PromptEligible (an ineligible network settles
+  // it for good); and what became of it. Shown settles it: it never shows
+  // again, whatever the answer.
+  bool ProductUpdatesPromptDue();
+  bool ShouldShowProductUpdatesPrompt(bool eligible);
+  void ProductUpdatesPromptShown();
+  void ProductUpdatesPromptOpened();
+  void ProductUpdatesPromptDismissed();
 
  private:
   uint64_t handle_ = 0;

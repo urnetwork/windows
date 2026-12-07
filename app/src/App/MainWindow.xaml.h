@@ -30,6 +30,7 @@
 #include "Onboarding.h"
 #include "ProCelebration.h"
 #include "ProFeaturesNotice.h"
+#include "ProductUpdatesPromptSheet.h"
 #include "Protocol.h"
 #include "ReferralsPage.h"
 #include "SdkHost.h"
@@ -531,6 +532,15 @@ struct MainWindow : MainWindowT<MainWindow> {
   // true once this run's chance is spent, including when another sheet was up.
   // UI thread; AppController invokes it once per run.
   bool OfferWelcomeBack();
+  // ---- the product-updates email opt-in's prompt (ProductUpdatesPromptSheet.h) ----
+  // At a start the welcome back did not take (OfferWelcomeBack) and at each
+  // later return to the foreground (AppController): when the sdk says it may
+  // be due, the preferences are read and the sheet shown when the sdk says so
+  // for the network. Never in a start the welcome back showed in, never over
+  // another sheet; a failed read does nothing, and a later start asks again.
+  // A start is a presentation of the window: a launch, or a return from the
+  // tray or a minimize. UI thread.
+  void OfferProductUpdatesPrompt();
 
  private:
   // ---- referral crowning overlay ----
@@ -664,6 +674,18 @@ struct MainWindow : MainWindowT<MainWindow> {
   // the app's one-tap connect and its Something else the feedback page.
   winrt::fire_and_forget ShowWelcomeBackSheet(urnet::ReengageWelcomeBack welcomeBack);
   std::shared_ptr<urnw::WelcomeBackSheet> welcomeBackSheet_;
+  // the welcome back opened in this presentation of the window: the
+  // product-updates prompt waits for the next (SetPresentationActive resets it)
+  bool welcomeBackShown_ = false;
+  // ---- the product-updates prompt (ProductUpdatesPromptSheet.h) ----
+  // The sheet, in the single-sheet gate; once it has closed, its Open Settings
+  // is Settings at the product-updates row (OpenProductUpdatesSettings).
+  winrt::fire_and_forget ShowProductUpdatesPrompt();
+  // Settings, with the prompt's visit begun (SettingsPage::BeginProductUpdatesPromptVisit).
+  void OpenProductUpdatesSettings();
+  std::shared_ptr<urnw::ProductUpdatesPromptSheet> productUpdatesPromptSheet_;
+  // the prompt's preferences read is out
+  bool productUpdatesPromptAsking_ = false;
 
   // ---- the in-app service manager (beta spec §3) ----
   // The window owns the ONE snapshot every service-setup surface reads —

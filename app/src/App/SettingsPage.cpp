@@ -8,8 +8,10 @@
 #include <filesystem>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
+#include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
 #include <winrt/Windows.Storage.h>
 #include <winrt/Windows.Storage.Pickers.h>
 
@@ -27,6 +29,7 @@
 #include "PageContext.h"
 #include "PaymentPastDueSdk.h"
 #include "PaymentRefusal.h"
+#include "ProductUpdatesPresentation.h"
 #include "ReleaseNotes.h"  // the App version row's note (ReleaseNotesSheet)
 #include "BittensorKeySheets.h"  // the sign-out warning while the key isn't backed up
 #include "Strings.h"
@@ -48,6 +51,16 @@ namespace urnw {
 // implementation type, which is why MainWindow could name it unqualified. A
 // plain class outside that hierarchy has to bring it in.
 using winrt::Windows::Foundation::IInspectable;
+
+// ProductUpdatesPresentation.h spells the sdk's codes so its spec needs no sdk
+// header; they are the sdk's.
+static_assert(std::string_view(urnet::ProductUpdatesEmailErrorEmpty) == productupdates::kErrorEmpty);
+static_assert(std::string_view(urnet::ProductUpdatesEmailErrorInvalid) == productupdates::kErrorInvalid);
+static_assert(std::string_view(urnet::ProductUpdatesEmailErrorRateLimited) ==
+              productupdates::kErrorRateLimited);
+static_assert(std::string_view(urnet::ProductUpdatesEmailErrorEmailLogin) ==
+              productupdates::kErrorEmailLogin);
+static_assert(std::string_view(urnet::ProductUpdatesEmailErrorFailed) == productupdates::kErrorFailed);
 
 namespace {
 
@@ -140,6 +153,26 @@ class PaneModeScope {
  private:
   bool previous_;
 };
+
+// A screen reader hears a live region only when its peer says it changed, and
+// a peer exists only while assistive technology is asking (CryptoPayViews.cpp).
+void Announce(FrameworkElement const& line) {
+  namespace peers = winrt::Microsoft::UI::Xaml::Automation::Peers;
+  if (!line) return;
+  if (auto peer = peers::FrameworkElementAutomationPeer::FromElement(line)) {
+    peer.RaiseAutomationEvent(peers::AutomationEvents::LiveRegionChanged);
+  }
+}
+
+// An address set into a line of the user's language, isolated (FSI ... PDI)
+// so an Arabic, Persian or Hebrew line keeps it whole and in its own order.
+std::wstring IsolatedAddress(std::string const& email) {
+  return L"\u2068" + Widen(email) + L"\u2069";
+}
+
+// A line by its store key from ProductUpdatesPresentation.h, which answers
+// nullptr when there is nothing to say.
+hstring OptionalLine(const char* line) { return line ? Loc(line) : hstring{}; }
 
 }  // namespace
 
@@ -378,17 +411,25 @@ void SettingsPage::BuildGeneralSection(Panel const& host) {
   // leaderboard has no panel heading under its destination title.
   auto card = Card(host);
 
+  // The product-updates row in a panel of its own, so the prompt's Open
+  // Settings can bring all of it into view (RevealProductUpdates).
+  productUpdatesRows_ = StackPanel();
+  card.Children().Append(productUpdatesRows_);
   productUpdatesState_ = TextBlock();
   productUpdatesState_.FontSize(12);
   productUpdatesState_.TextWrapping(TextWrapping::Wrap);
-  productUpdates_ = ToggleRow(card, Loc("send_product_updates"), hstring{});
+  productUpdates_ = ToggleRow(productUpdatesRows_, Loc("send_product_updates"), hstring{});
   productUpdates_.IsEnabled(false);  // until the current value has been read
   productUpdates_.Toggled([this](auto const&, auto const&) { OnProductUpdatesToggled(); });
   // This was the ONE async field with no FieldState: a failed read left the
   // toggle disabled, byte-identical on screen to "no session" and to "still
   // loading". The line under it says which.
-  rows::StatusLine(card, productUpdatesState_);
+  rows::StatusLine(productUpdatesRows_, productUpdatesState_);
   ApplyFieldState(productUpdatesState_, FieldState::NoSession);
+  // A network that signs in with a seed phrase, a wallet or as a guest has
+  // nowhere to send product updates: the email field under the toggle (owner,
+  // 2026-11-30). Hidden until a read says so.
+  BuildProductUpdatesEmail(productUpdatesRows_);
 
   // Check for updates automatically (beta spec §5). A LOCAL preference, unlike
   // the account row above it: persisted in app_prefs.json beside Advanced Mode
@@ -443,6 +484,91 @@ void SettingsPage::BuildGeneralSection(Panel const& host) {
   launchAtStartup_ = ToggleRow(card, Loc("launch_urnetwork_on_system_startup"), hstring{});
   ApplyLaunchAtStartup();
   launchAtStartup_.Toggled([this](auto const&, auto const&) { OnLaunchAtStartupToggled(); });
+}
+
+// The email block under the product-updates toggle, on the pane's rhythm: the
+// 12px inset and one bottom hairline for the whole block, the field under its
+// caption (AccountPage's field rows). The consent line is, with the toggle's
+// label, the consent text the server keeps with the address
+// (product_updates_email_1), so it always shows with the field, wraps and is
+// never trimmed. Then the confirmation's status, Send the link again while the
+// confirmation waits, and the refusal line.
+void SettingsPage::BuildProductUpdatesEmail(Panel const& host) {
+  StackPanel column;
+  column.Spacing(6);
+
+  TextBlock caption;
+  caption.Text(Loc("site_app_email"));
+  caption.FontSize(12);
+  caption.Foreground(colors::MutedBrush());
+  // the field carries the same name; the caption is not a second item to read
+  Automation::AutomationProperties::SetAccessibilityView(
+      caption, Automation::Peers::AccessibilityView::Raw);
+  column.Children().Append(caption);
+
+  productUpdatesEmail_ = TextBox();
+  productUpdatesEmail_.Style(Lookup(L"UrTextInputStyle"));
+  {
+    // the email keyboard, which also leaves the first letter as typed
+    winrt::Microsoft::UI::Xaml::Input::InputScope scope;
+    winrt::Microsoft::UI::Xaml::Input::InputScopeName email;
+    email.NameValue(winrt::Microsoft::UI::Xaml::Input::InputScopeNameValue::EmailSmtpAddress);
+    scope.Names().Append(email);
+    productUpdatesEmail_.InputScope(scope);
+  }
+  // an address: no spelling marks, no suggested words
+  productUpdatesEmail_.IsSpellCheckEnabled(false);
+  productUpdatesEmail_.IsTextPredictionEnabled(false);
+  Automation::AutomationProperties::SetName(productUpdatesEmail_, Loc("site_app_email"));
+  Automation::AutomationProperties::SetAutomationId(productUpdatesEmail_,
+                                                    L"acceptance.settings.product-updates-email");
+  productUpdatesEmail_.TextChanged([this](auto const&, auto const&) { OnProductUpdatesEmailEdited(); });
+  column.Children().Append(productUpdatesEmail_);
+
+  TextBlock consent;
+  consent.Text(Loc("product_updates_email_consent"));
+  consent.FontSize(12);
+  consent.TextWrapping(TextWrapping::Wrap);
+  consent.Foreground(colors::MutedBrush());
+  column.Children().Append(consent);
+  // a screen reader hears what the address is for at the field
+  Automation::AutomationProperties::SetFullDescription(productUpdatesEmail_, consent.Text());
+
+  // a polite live region: the confirmation lands while the page may show
+  productUpdatesStatus_ = TextBlock();
+  productUpdatesStatus_.FontSize(12);
+  productUpdatesStatus_.TextWrapping(TextWrapping::Wrap);
+  productUpdatesStatus_.Foreground(colors::TextBrush());
+  productUpdatesStatus_.Visibility(Visibility::Collapsed);
+  Automation::AutomationProperties::SetLiveSetting(
+      productUpdatesStatus_, Automation::Peers::AutomationLiveSetting::Polite);
+  column.Children().Append(productUpdatesStatus_);
+
+  productUpdatesResend_ = HyperlinkButton();
+  productUpdatesResend_.Content(winrt::box_value(Loc("product_updates_email_resend")));
+  productUpdatesResend_.Padding(ThicknessHelper::FromLengths(0, 0, 0, 0));
+  productUpdatesResend_.Visibility(Visibility::Collapsed);
+  productUpdatesResend_.Click([this](auto const&, auto const&) { OnProductUpdatesResend(); });
+  column.Children().Append(productUpdatesResend_);
+
+  // assertive: a refusal answers after the toggle moved, and says why it is
+  // back where it was
+  productUpdatesError_ = TextBlock();
+  productUpdatesError_.FontSize(12);
+  productUpdatesError_.TextWrapping(TextWrapping::Wrap);
+  productUpdatesError_.Foreground(colors::DangerBrush());
+  productUpdatesError_.Visibility(Visibility::Collapsed);
+  Automation::AutomationProperties::SetLiveSetting(
+      productUpdatesError_, Automation::Peers::AutomationLiveSetting::Assertive);
+  column.Children().Append(productUpdatesError_);
+
+  productUpdatesEmailBlock_ = Border();
+  productUpdatesEmailBlock_.Padding(ThicknessHelper::FromLengths(12, 10, 12, 10));
+  productUpdatesEmailBlock_.BorderBrush(colors::BorderBrush());
+  productUpdatesEmailBlock_.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
+  productUpdatesEmailBlock_.Child(column);
+  productUpdatesEmailBlock_.Visibility(Visibility::Collapsed);
+  host.Children().Append(productUpdatesEmailBlock_);
 }
 
 // ADVANCED. The home the Advanced Mode toggle drops into, and export logs.
@@ -1123,6 +1249,22 @@ void SettingsPage::ResetForSignOut() {
   applyingPreference_ = false;
   productUpdates_.IsEnabled(false);
   ApplyFieldState(productUpdatesState_, FieldState::NoSession);
+  // The product-updates email row: an answer still out is the departed
+  // account's and is dropped, and its address leaves the field.
+  ++productUpdatesGeneration_;
+  productUpdatesChanging_ = false;
+  productUpdatesView_ = urnet::ProductUpdatesView{};
+  productUpdatesEmailShown_ = hstring{};
+  EndProductUpdatesPromptVisit();
+  if (productUpdatesEmailBlock_) {
+    productUpdatesEmail_.Text(hstring{});
+    productUpdatesStatus_.Text(hstring{});
+    productUpdatesStatus_.Visibility(Visibility::Collapsed);
+    productUpdatesResend_.Visibility(Visibility::Collapsed);
+    ShowProductUpdatesError(hstring{});
+    productUpdatesEmailBlock_.Visibility(Visibility::Collapsed);
+  }
+  Automation::AutomationProperties::SetFullDescription(productUpdates_, hstring{});
   // The hotspot proxy's credentials and devices belong to the space that just
   // left. The session's end pushes no session as well; this does not wait for
   // it.
@@ -1147,6 +1289,8 @@ void SettingsPage::LoadSettings() {
   LoadNetworkUser();
   LoadDeviceInfo();
   LoadReferral();
+  // a refusal answered a change of an earlier visit: this read is the row now
+  ShowProductUpdatesError(hstring{});
   LoadPreferences();
 }
 
@@ -1343,39 +1487,54 @@ void SettingsPage::LoadReferral() {
 }
 
 void SettingsPage::LoadPreferences() {
+  // A change of the email row is out: its answer carries the row, and a read
+  // answered meanwhile could show the state from before it.
+  if (productUpdatesChanging_) return;
   ApplyFieldState(productUpdatesState_, FieldState::Loading);
+  const uint64_t generation = ++productUpdatesGeneration_;
   auto queue = w_.DispatcherQueue();
   auto weak = w_.get_weak();
   Sdk().api().accountPreferencesGet(
-      [queue, weak](std::optional<urnet::AccountPreferencesGetResult> result,
-                    std::optional<std::string> err) {
+      [queue, weak, generation](std::optional<urnet::AccountPreferencesGetResult> result,
+                                std::optional<std::string> err) {
         const bool failed = !result || err.has_value();
         if (failed) {
           // The toggle stays disabled, which is honest - we do not know what
           // the server holds, so offering to change it would be a guess - but
           // it now SAYS that rather than looking like it is still loading.
           LogWarn("settings: accountPreferencesGet failed: {}", err ? *err : std::string());
-          queue.TryEnqueue([weak] {
+          queue.TryEnqueue([weak, generation] {
             auto self = weak.get();
             if (!self) return;
-            ApplyFieldState(self->settings().productUpdatesState_, FieldState::Failed);
+            auto& page = self->settings();
+            if (generation != page.productUpdatesGeneration_) return;
+            ApplyFieldState(page.productUpdatesState_, FieldState::Failed);
+            if (page.revealProductUpdates_) page.RevealProductUpdates();
           });
           return;
         }
-        const bool allow = result->product_updates && *result->product_updates;
-        queue.TryEnqueue([weak, allow] {
+        // The sdk's row for the answer: the plain tick, or for a network with
+        // no email login the tick with its address. An answer the sdk cannot
+        // read shows the plain tick it always was.
+        std::optional<urnet::ProductUpdatesView> view;
+        try {
+          view = urnet::newProductUpdatesView(result);
+        } catch (const std::exception& e) {
+          LogWarn("settings: the product updates row did not read: {}", e.what());
+        }
+        if (!view) {
+          view = urnet::ProductUpdatesView{};
+          view->Checked = result->product_updates && *result->product_updates;
+        }
+        queue.TryEnqueue([weak, generation, view = *view] {
           auto self = weak.get();
           if (!self) return;
           auto& page = self->settings();
-          // Write the loaded value WITHOUT letting the Toggled echo post it
-          // straight back (apple AccountPreferencesViewModel's three-flag
-          // suppression, minus the flag we do not need).
-          page.applyingPreference_ = true;
-          page.productUpdates_.IsOn(allow);
-          page.applyingPreference_ = false;
-          page.preferencesLoaded_ = true;
-          page.productUpdates_.IsEnabled(true);
+          // a newer read, a change or a sign-out since: the answer is stale
+          if (generation != page.productUpdatesGeneration_) return;
+          page.ApplyProductUpdatesView(view);
           page.productUpdatesState_.Text(L"");  // the toggle itself is the state now
+          if (page.revealProductUpdates_) page.RevealProductUpdates();
         });
       });
 }
@@ -1590,6 +1749,12 @@ void SettingsPage::OnLaunchAtStartupToggled() {
 
 void SettingsPage::OnProductUpdatesToggled() {
   if (applyingPreference_ || !preferencesLoaded_) return;
+  // A network with no email login: the tick goes with an address.
+  if (productUpdatesView_.ShowsEmail) {
+    OnProductUpdatesEmailToggled(productUpdates_.IsOn());
+    return;
+  }
+  // The plain tick, as it always was.
   const bool allow = productUpdates_.IsOn();
   productUpdates_.IsEnabled(false);
 
@@ -1600,15 +1765,18 @@ void SettingsPage::OnProductUpdatesToggled() {
   Sdk().api().accountPreferencesUpdate(
       args, [queue, weak, allow](std::optional<urnet::AccountPreferencesSetResult> result,
                                  std::optional<std::string> err) {
-        // AccountPreferencesSetResult is empty, so a result with no transport
-        // error is the whole success test.
+        // The plain tick's change is refused only by a transport failure, so a
+        // result with no transport error is the whole success test.
         const bool ok = !err && result.has_value();
         queue.TryEnqueue([weak, ok, allow] {
           auto self = weak.get();
           if (!self) return;
           auto& page = self->settings();
           page.productUpdates_.IsEnabled(true);
-          if (ok) return;
+          if (ok) {
+            page.productUpdatesView_.Checked = allow;
+            return;
+          }
           // Snap back to what the server still holds, and SAY WHY: a toggle
           // that silently returns to its old position reads as a broken
           // control rather than as a failed write.
@@ -1619,6 +1787,210 @@ void SettingsPage::OnProductUpdatesToggled() {
                                        InfoBarSeverity::Error);
         });
       });
+}
+
+// ---- the product-updates email row -------------------------------------------
+// The sdk holds every rule (sdk product_updates_email.go); these put its view
+// on screen and send what the user chose (ProductUpdatesPresentation.h).
+
+// The row for the sdk's view. A network that signs in with an email, and a
+// server that predates the email opt-in, keep exactly the plain tick. By value:
+// the row as it was is rebuilt from the member itself.
+void SettingsPage::ApplyProductUpdatesView(urnet::ProductUpdatesView view) {
+  if (!productUpdates_) return;  // the section is not built yet
+  productUpdatesView_ = view;
+  preferencesLoaded_ = true;
+  // Write the value WITHOUT letting the Toggled echo post it straight back
+  // (apple AccountPreferencesViewModel's three-flag suppression, minus the
+  // flag we do not need).
+  applyingPreference_ = true;
+  productUpdates_.IsOn(view.Checked);
+  applyingPreference_ = false;
+  if (!view.ShowsEmail) {
+    productUpdatesEmailBlock_.Visibility(Visibility::Collapsed);
+    ShowProductUpdatesError(hstring{});
+    ApplyProductUpdatesControls();
+    return;
+  }
+  // the address on file, unless the user is typing one while the tick is off
+  const bool edited = productUpdatesEmail_.Text() != productUpdatesEmailShown_;
+  if (!productupdates::KeepsTypedEmail(view.Checked, edited)) {
+    productUpdatesEmailShown_ = winrt::to_hstring(view.Email);
+    productUpdatesEmail_.Text(productUpdatesEmailShown_);
+  }
+  hstring status;
+  if (const char* statusKey = productupdates::StatusKeyFor(view.PendingConfirmation, view.Confirmed)) {
+    try {
+      status = hstring{Format(statusKey, IsolatedAddress(view.Email))};
+    } catch (const std::exception& e) {
+      LogWarn("settings: the product updates status did not format: {}", e.what());
+    }
+  }
+  const bool statusChanged = status != productUpdatesStatus_.Text();
+  productUpdatesStatus_.Text(status);
+  productUpdatesStatus_.Visibility(status.empty() ? Visibility::Collapsed : Visibility::Visible);
+  productUpdatesEmailBlock_.Visibility(Visibility::Visible);
+  ApplyProductUpdatesControls();
+  if (statusChanged && !status.empty()) Announce(productUpdatesStatus_);
+}
+
+void SettingsPage::ApplyProductUpdatesControls() {
+  if (!productUpdates_) return;  // the section is not built yet
+  const urnet::ProductUpdatesView& view = productUpdatesView_;
+  productUpdates_.IsEnabled(preferencesLoaded_ && !productUpdatesChanging_);
+  // to change the address: turn the tick off, edit, and turn it on again
+  productUpdatesEmail_.IsReadOnly(!productupdates::EmailEditable(view.Checked, productUpdatesChanging_));
+  productUpdatesResend_.Visibility(view.ShowsEmail && view.PendingConfirmation ? Visibility::Visible
+                                                                               : Visibility::Collapsed);
+  productUpdatesResend_.IsEnabled(!productUpdatesChanging_);
+  // the toggle is where the consent is given, so it carries the consent line
+  Automation::AutomationProperties::SetFullDescription(
+      productUpdates_, view.ShowsEmail ? Loc("product_updates_email_consent") : hstring{});
+}
+
+void SettingsPage::OnProductUpdatesEmailToggled(bool on) {
+  ShowProductUpdatesError(hstring{});
+  if (!on) {
+    SendProductUpdatesEmail(false, std::string());
+    return;
+  }
+  // The sdk's rule, which the server applies too: an address, and one that
+  // can be. Without one the toggle stays off and the line says what to do.
+  const std::string email = Narrow(productUpdatesEmail_.Text());
+  const std::string problem = urnet::productUpdatesEmailProblem(email);
+  if (!problem.empty()) {
+    applyingPreference_ = true;
+    productUpdates_.IsOn(false);
+    applyingPreference_ = false;
+    productUpdatesEmail_.Focus(FocusState::Programmatic);
+    ShowProductUpdatesError(OptionalLine(productupdates::ErrorKeyFor(problem)));
+    return;
+  }
+  SendProductUpdatesEmail(true, email);
+}
+
+void SettingsPage::OnProductUpdatesEmailEdited() {
+  // the user's typing, not a rebuild's: the refusal of the last try goes
+  if (productUpdatesEmail_.Text() != productUpdatesEmailShown_) ShowProductUpdatesError(hstring{});
+}
+
+void SettingsPage::OnProductUpdatesResend() {
+  if (productUpdatesChanging_ || !productUpdatesView_.PendingConfirmation) return;
+  ShowProductUpdatesError(hstring{});
+  // The address that waits for its confirmation, turned on again: the server
+  // sends the link again, as often as it allows (rate_limited otherwise).
+  SendProductUpdatesEmail(true, productUpdatesView_.Email);
+}
+
+void SettingsPage::SendProductUpdatesEmail(bool checked, std::string const& email) {
+  // The consent records the platform and the version and language the app's
+  // client events carry (SdkHost's ClientEventQueue), and where it was turned
+  // on: Settings, or the prompt during the visit it opened.
+  std::optional<urnet::AccountPreferencesSetArgs> args;
+  try {
+    args = urnet::newProductUpdatesSetArgs(checked, email, productUpdatesSurface_,
+                                           urnet::EventPlatformWindows, Sdk().appVersion(),
+                                           ClientEventLocale());
+  } catch (const std::exception& e) {
+    LogWarn("settings: the product updates change could not be made: {}", e.what());
+  }
+  if (!args) {
+    // nothing went: the toggle back where it was, and why
+    ApplyProductUpdatesView(productUpdatesView_);
+    ShowProductUpdatesError(OptionalLine(productupdates::ErrorKeyFor(productupdates::kErrorFailed)));
+    return;
+  }
+  productUpdatesChanging_ = true;
+  const uint64_t generation = ++productUpdatesGeneration_;
+  ApplyProductUpdatesControls();
+  auto queue = w_.DispatcherQueue();
+  auto weak = w_.get_weak();
+  Sdk().api().accountPreferencesUpdate(
+      args, [queue, weak, generation](std::optional<urnet::AccountPreferencesSetResult> result,
+                                      std::optional<std::string> err) {
+        const bool reached = !err && result.has_value();
+        if (!reached) {
+          LogWarn("settings: accountPreferencesUpdate failed: {}", err ? *err : std::string("no result"));
+        }
+        std::string code;
+        std::optional<urnet::ProductUpdatesView> view;
+        if (reached) {
+          try {
+            code = urnet::productUpdatesSetResultError(result);
+            if (result->preferences) view = urnet::newProductUpdatesView(result->preferences);
+          } catch (const std::exception& e) {
+            LogWarn("settings: the product updates answer did not read: {}", e.what());
+          }
+          if (!code.empty()) LogInfo("settings: the product updates change was refused: {}", code);
+        }
+        const productupdates::ChangeAnswer answer =
+            productupdates::AnswerFor(reached, view.has_value(), code);
+        queue.TryEnqueue([weak, generation, answer, view] {
+          auto self = weak.get();
+          if (!self) return;
+          auto& page = self->settings();
+          // a sign-out since: the answer is the departed account's
+          if (generation != page.productUpdatesGeneration_) return;
+          page.productUpdatesChanging_ = false;
+          switch (answer.rebuild) {
+            case productupdates::Rebuild::FromAnswer:
+              page.ApplyProductUpdatesView(*view);
+              break;
+            case productupdates::Rebuild::AsItWas:
+              page.ApplyProductUpdatesView(page.productUpdatesView_);
+              break;
+            case productupdates::Rebuild::Keep:
+              page.ApplyProductUpdatesControls();
+              break;
+          }
+          page.ShowProductUpdatesError(OptionalLine(answer.errorKey));
+          // the prompt's visit began while the change was out, so no read ran
+          if (page.revealProductUpdates_) page.RevealProductUpdates();
+          if (answer.reread) page.LoadPreferences();
+        });
+      });
+}
+
+void SettingsPage::ShowProductUpdatesError(hstring const& text) {
+  if (!productUpdatesError_) return;
+  productUpdatesError_.Text(text);
+  productUpdatesError_.Visibility(text.empty() ? Visibility::Collapsed : Visibility::Visible);
+  if (!text.empty()) Announce(productUpdatesError_);
+}
+
+void SettingsPage::BeginProductUpdatesPromptVisit() {
+  productUpdatesSurface_ = urnet::ProductUpdatesSurfacePrompt;
+  revealProductUpdates_ = true;
+}
+
+void SettingsPage::EndProductUpdatesPromptVisit() {
+  productUpdatesSurface_ = urnet::ProductUpdatesSurfaceSettings;
+  revealProductUpdates_ = false;
+}
+
+void SettingsPage::RefreshProductUpdates() {
+  if (!built_ || !Sdk().IsLoggedIn()) return;
+  // a refusal answered an earlier change: this read is the row now (a
+  // change's own re-read keeps its line, and calls LoadPreferences itself)
+  ShowProductUpdatesError(hstring{});
+  LoadPreferences();
+}
+
+void SettingsPage::RevealProductUpdates() {
+  revealProductUpdates_ = false;
+  if (!productUpdatesRows_) return;
+  // the field the prompt points to, when it takes an address now
+  const bool focusEmail = productUpdatesView_.ShowsEmail &&
+                          productupdates::EmailEditable(productUpdatesView_.Checked,
+                                                        productUpdatesChanging_);
+  // Deferred: the email block may have been shown this tick and has no layout
+  // yet, so a bring-into-view now would have nothing to measure.
+  auto queue = w_.DispatcherQueue();
+  if (!queue) return;
+  queue.TryEnqueue([rows = productUpdatesRows_, email = productUpdatesEmail_, focusEmail] {
+    rows.StartBringIntoView();
+    if (focusEmail) email.Focus(FocusState::Programmatic);
+  });
 }
 
 void SettingsPage::RemoveAuth(std::string const& authType) {

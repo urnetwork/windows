@@ -732,6 +732,12 @@ void MainWindow::SetPresentationActive(bool active) {
   // the crypto invoice's changes are pushed only while the window presents:
   // back on screen, it reads the current one (the balance replays the same way)
   if (active) OnCryptoInvoiceChanged(urnw::pages::CryptoInvoice().Current());
+  // A product-updates address confirms from the link in its email, outside
+  // the app: back on screen with Settings showing, the row is read again.
+  if (active && currentTag_ == L"settings" && !previewUi_) settings_->RefreshProductUpdates();
+  // the next return to the foreground is a new start for the prompt, which
+  // waits only while the welcome back is this start's sheet
+  if (!active) welcomeBackShown_ = false;
 }
 
 // ---- strings -------------------------------------------------------------
@@ -2011,6 +2017,8 @@ void MainWindow::OnNavSelectionChanged(NavigationView const&,
   const bool wasConnectVisible = ConnectView().Visibility() == Visibility::Visible;
   const hstring previousTag = currentTag_;
   currentTag_ = tag;
+  // leaving Settings ends the visit the product-updates prompt opened
+  if (previousTag == L"settings" && tag != L"settings") settings_->EndProductUpdatesPromptVisit();
   // a rail navigation always lands on the destination itself, never on the
   // Refer and earn page that may have been open in Account's place
   referralsOpen_ = false;
@@ -3374,6 +3382,8 @@ bool MainWindow::OfferWelcomeBack() {
   }
   const std::optional<urnet::ReengageWelcomeBack> welcomeBack = reengage->GetWelcomeBack();
   if (welcomeBack) ShowWelcomeBackSheet(*welcomeBack);
+  // a start the welcome back did not take may show the product-updates prompt
+  if (!welcomeBack) OfferProductUpdatesPrompt();
   return true;
 }
 
@@ -3381,6 +3391,10 @@ winrt::fire_and_forget MainWindow::ShowWelcomeBackSheet(urnet::ReengageWelcomeBa
   if (sheetOpen_) co_return;  // only one ContentDialog can show at a time
   auto self = get_strong();
   self->sheetOpen_ = true;
+  // This start's re-engagement sheet: the product-updates prompt waits for the
+  // next. Set as it goes up, before a hide to the tray resets it, since the
+  // close that hide causes is settled only after the reset.
+  self->welcomeBackShown_ = true;
   auto outcome = urnw::WelcomeBackSheet::Outcome::None;
   try {
     self->welcomeBackSheet_ =
@@ -3408,6 +3422,85 @@ winrt::fire_and_forget MainWindow::ShowWelcomeBackSheet(urnet::ReengageWelcomeBa
     case urnw::WelcomeBackSheet::Outcome::Dismissed:
       break;
   }
+}
+
+// ---- the product-updates email opt-in's prompt (ProductUpdatesPromptSheet.h) ----
+
+void MainWindow::OfferProductUpdatesPrompt() {
+  // the shell with no session: there is no account to point to
+  if (previewUi_ || !Sdk().IsLoggedIn()) return;
+  // One re-engagement sheet per start, never over another sheet, one read at
+  // a time. Nothing is recorded, so a later start or return asks again.
+  if (welcomeBackShown_ || sheetOpen_ || productUpdatesPromptAsking_) return;
+  const std::shared_ptr<urnw::ReengageInApp> reengage = Sdk().Reengage();
+  // from this device alone: the preferences are read only when it may be due
+  if (!reengage || !reengage->ProductUpdatesPromptDue()) return;
+  productUpdatesPromptAsking_ = true;
+  auto queue = DispatcherQueue();
+  Sdk().api().accountPreferencesGet(
+      [queue, weak = get_weak()](std::optional<urnet::AccountPreferencesGetResult> result,
+                                 std::optional<std::string> err) {
+        // a read that failed shows nothing: a later start asks again
+        std::optional<urnet::ProductUpdatesView> view;
+        if (result && !err) {
+          try {
+            view = urnet::newProductUpdatesView(result);
+          } catch (const std::exception& e) {
+            urnw::LogWarn("product updates: the prompt's preferences did not read: {}", e.what());
+          }
+        } else {
+          urnw::LogWarn("product updates: the prompt's preferences read failed: {}",
+                        err ? *err : std::string("no result"));
+        }
+        queue.TryEnqueue([weak, view] {
+          auto self = weak.get();
+          if (!self) return;
+          self->productUpdatesPromptAsking_ = false;
+          if (!view || !Sdk().IsLoggedIn()) return;
+          const std::shared_ptr<urnw::ReengageInApp> reengage = Sdk().Reengage();
+          // A network that signs in with an email, or has an address on file,
+          // is settled by the sdk for good.
+          if (!reengage || !reengage->ShouldShowProductUpdatesPrompt(view->PromptEligible)) return;
+          if (self->sheetOpen_ || self->welcomeBackShown_) {
+            urnw::LogInfo("product updates: another sheet is open: no prompt now");
+            return;
+          }
+          self->ShowProductUpdatesPrompt();
+        });
+      });
+}
+
+winrt::fire_and_forget MainWindow::ShowProductUpdatesPrompt() {
+  if (sheetOpen_) co_return;  // only one ContentDialog can show at a time
+  auto self = get_strong();
+  self->sheetOpen_ = true;
+  auto outcome = urnw::ProductUpdatesPromptSheet::Outcome::None;
+  try {
+    self->productUpdatesPromptSheet_ =
+        urnw::ProductUpdatesPromptSheet::Create(Content().XamlRoot(), Sdk().Reengage());
+    const ContentDialogResult result =
+        co_await self->productUpdatesPromptSheet_->Dialog().ShowAsync();
+    outcome = self->productUpdatesPromptSheet_->Settle(result);
+  } catch (...) {
+  }
+  self->productUpdatesPromptSheet_.reset();
+  self->sheetOpen_ = false;
+  if (outcome == urnw::ProductUpdatesPromptSheet::Outcome::OpenSettings) {
+    self->OpenProductUpdatesSettings();
+  }
+}
+
+void MainWindow::OpenProductUpdatesSettings() {
+  // a tick turned on during this visit is the prompt's, and the row comes
+  // into view once the preferences are read
+  settings_->BeginProductUpdatesPromptVisit();
+  if (currentTag_ != L"settings") {
+    HomeNav().SelectedItem(SettingsNavItem());  // the SelectionChanged relay shows and loads it
+    return;
+  }
+  // already on Settings: no selection change to show it or read the row
+  if (LicensesView().Visibility() == Visibility::Visible) CloseLicenses();
+  settings_->RefreshProductUpdates();
 }
 
 // ---- state relay ---------------------------------------------------------

@@ -333,6 +333,12 @@
     <ClCompile Include="ReengageInApp.cpp" />
     <ClCompile Include="ReengageReminders.cpp" />
     <ClCompile Include="WelcomeBackSheet.cpp" />
+    <!-- The product-updates email opt-in's one-time prompt (owner,
+         2026-11-30), in the welcome back's single-sheet gate. The Settings
+         row's words and its answer to a change are
+         ProductUpdatesPresentation.h, which tools/product-updates-tests.cpp
+         runs on any host. -->
+    <ClCompile Include="ProductUpdatesPromptSheet.cpp" />
     <ClCompile Include="OfferCard.cpp" />
     <ClCompile Include="TransferChart.cpp" />
     <ClCompile Include="TransportBar.cpp" />
@@ -569,6 +575,9 @@
     <ClInclude Include="ReengagePresentation.h" />
     <ClInclude Include="ReengageReminders.h" />
     <ClInclude Include="WelcomeBackSheet.h" />
+    <!-- header-only, WinRT-free: tools/product-updates-tests.cpp runs it -->
+    <ClInclude Include="ProductUpdatesPresentation.h" />
+    <ClInclude Include="ProductUpdatesPromptSheet.h" />
     <!-- header-only, WinRT-free: tools/client-limit-notice-tests.cpp runs it -->
     <ClInclude Include="ClientLimitNotice.h" />
     <ClInclude Include="SleepClock.h" />

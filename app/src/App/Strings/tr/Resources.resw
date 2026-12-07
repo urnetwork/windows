@@ -7014,6 +7014,46 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
     <value>Abonelik bakiyesi işleniyor...</value>
     <comment>Used in Main/Connect/ConnectButton/StatusIndicator/ConnectStatusIndicator.swift.</comment>
   </data>
+  <data name="product_updates_email_confirmed" xml:space="preserve">
+    <value>Ürün güncellemeleri {} adresine gider.</value>
+    <comment>Account settings, under the email field: the address is confirmed and product updates go there. The placeholder is the email address; keep it as it is.</comment>
+  </data>
+  <data name="product_updates_email_consent" xml:space="preserve">
+    <value>Gönderdiğimiz bağlantıyla bu adresi onayladığında ürün haberlerini ve ipuçlarını bu adrese e-postayla göndereceğiz. Aboneliğini istediğin zaman iptal edebilirsin.</value>
+    <comment>Account settings, under the "Send me product updates" tick and its email field, shown only to accounts with no email login (seed phrase, wallet, guest). It is part of the consent the tick records (consent text version product_updates_email_1): say plainly that it is product news and tips, by email, to the typed address, only after the address is confirmed from a link we send, and that unsubscribing is always possible. Changing the English needs a new consent text version (sdk ProductUpdatesConsentTextVersion).</comment>
+  </data>
+  <data name="product_updates_email_empty" xml:space="preserve">
+    <value>Açmak için e-posta adresini gir.</value>
+    <comment>Account settings: shown under the email field when the "Send me product updates" tick is turned on with the field empty (accounts with no email login). The tick stays off.</comment>
+  </data>
+  <data name="product_updates_email_failed" xml:space="preserve">
+    <value>Kaydedilemedi. Bağlantını kontrol edip yeniden dene.</value>
+    <comment>Account settings: the product-updates change did not reach the server, so nothing changed.</comment>
+  </data>
+  <data name="product_updates_email_pending" xml:space="preserve">
+    <value>{} adresini kontrol et ve onaylamak için bağlantıya dokun. O zamana kadar hiçbir şey gönderilmez.</value>
+    <comment>Account settings, under the email field: the "Send me product updates" tick is on and the confirmation email waits for its link to be tapped. Nothing is mailed until then. The placeholder is the typed email address; keep it as it is.</comment>
+  </data>
+  <data name="product_updates_email_rate_limited" xml:space="preserve">
+    <value>Zaten birkaç bağlantı gönderdik. Daha sonra yeniden dene.</value>
+    <comment>Account settings: the confirmation email was sent several times lately, so no new one went out now. The address stays on file.</comment>
+  </data>
+  <data name="product_updates_email_resend" xml:space="preserve">
+    <value>Bağlantıyı yeniden gönder</value>
+    <comment>Account settings: a link under the pending line that sends the confirmation email again (limited to a few a day).</comment>
+  </data>
+  <data name="product_updates_prompt_body" xml:space="preserve">
+    <value>Hesabında e-posta adresi yok. Ürün haberlerini ve ipuçlarını almak için Ayarlar'dan bir adres ekle. Sen seçmedikçe hiçbir şey açılmaz.</value>
+    <comment>Body of the one-time prompt (see product_updates_prompt_title). "Settings" is the app's Settings screen: use the same word as the key settings. Say that nothing is turned on unless the user does it.</comment>
+  </data>
+  <data name="product_updates_prompt_open" xml:space="preserve">
+    <value>Ayarlar'ı aç</value>
+    <comment>Button of the one-time prompt (see product_updates_prompt_title) that opens the app's Settings at the product-updates setting. Use the same word for Settings as the key settings. Apple reads this English from the hotspot_proxy_open_notification_settings entry (one catalog entry per English text), so this key is not tagged apple.</comment>
+  </data>
+  <data name="product_updates_prompt_title" xml:space="preserve">
+    <value>Ürün haberlerini e-postayla almak ister misin?</value>
+    <comment>Title of the one-time prompt, shown once after a week with connections to an account with no email login. It only points to the product-updates setting; nothing turns on from it.</comment>
+  </data>
   <data name="profile" xml:space="preserve">
     <value>Profil</value>
     <comment>Account Screen</comment>

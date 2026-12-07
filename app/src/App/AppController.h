@@ -256,6 +256,10 @@ class AppController {
   // is up (a tunnel up at the start is recorded as a connection first, which
   // the sdk reads as no absence at all).
   void ObserveWelcomeBack();
+  // The product-updates prompt at each return of the signed-in window to the
+  // foreground. The run's first presentation asks through the welcome back,
+  // which offers the prompt when it shows nothing (MainWindow::OfferWelcomeBack).
+  void ObserveProductUpdatesPrompt();
   // What the tray does for one of the tracker's actions.
   void ApplyClientLimitTray(const std::string& action);
   // The window's copy of the notice (visible window only; resynced on show).

@@ -6934,6 +6934,46 @@
     <value>正在處理訂閱餘額...</value>
     <comment>Used in Main/Connect/ConnectButton/StatusIndicator/ConnectStatusIndicator.swift.</comment>
   </data>
+  <data name="product_updates_email_confirmed" xml:space="preserve">
+    <value>產品更新會傳送至 {}。</value>
+    <comment>Account settings, under the email field: the address is confirmed and product updates go there. The placeholder is the email address; keep it as it is.</comment>
+  </data>
+  <data name="product_updates_email_consent" xml:space="preserve">
+    <value>你透過我們傳送的連結確認此地址後，我們會將產品消息和使用貼士傳送到這裡。你可以隨時取消訂閱。</value>
+    <comment>Account settings, under the "Send me product updates" tick and its email field, shown only to accounts with no email login (seed phrase, wallet, guest). It is part of the consent the tick records (consent text version product_updates_email_1): say plainly that it is product news and tips, by email, to the typed address, only after the address is confirmed from a link we send, and that unsubscribing is always possible. Changing the English needs a new consent text version (sdk ProductUpdatesConsentTextVersion).</comment>
+  </data>
+  <data name="product_updates_email_empty" xml:space="preserve">
+    <value>輸入你的電郵地址即可開啟。</value>
+    <comment>Account settings: shown under the email field when the "Send me product updates" tick is turned on with the field empty (accounts with no email login). The tick stays off.</comment>
+  </data>
+  <data name="product_updates_email_failed" xml:space="preserve">
+    <value>無法儲存。請檢查網絡連線後再試。</value>
+    <comment>Account settings: the product-updates change did not reach the server, so nothing changed.</comment>
+  </data>
+  <data name="product_updates_email_pending" xml:space="preserve">
+    <value>請查看 {} 的郵件並點按連結確認。確認前我們不會傳送任何內容。</value>
+    <comment>Account settings, under the email field: the "Send me product updates" tick is on and the confirmation email waits for its link to be tapped. Nothing is mailed until then. The placeholder is the typed email address; keep it as it is.</comment>
+  </data>
+  <data name="product_updates_email_rate_limited" xml:space="preserve">
+    <value>我們已傳送多條連結，請稍後再試。</value>
+    <comment>Account settings: the confirmation email was sent several times lately, so no new one went out now. The address stays on file.</comment>
+  </data>
+  <data name="product_updates_email_resend" xml:space="preserve">
+    <value>重新傳送連結</value>
+    <comment>Account settings: a link under the pending line that sends the confirmation email again (limited to a few a day).</comment>
+  </data>
+  <data name="product_updates_prompt_body" xml:space="preserve">
+    <value>你的帳戶沒有電郵地址。在設定中加入一個，即可接收產品消息和使用貼士。除非你自行選擇，否則不會開啟任何內容。</value>
+    <comment>Body of the one-time prompt (see product_updates_prompt_title). "Settings" is the app's Settings screen: use the same word as the key settings. Say that nothing is turned on unless the user does it.</comment>
+  </data>
+  <data name="product_updates_prompt_open" xml:space="preserve">
+    <value>開啟設定</value>
+    <comment>Button of the one-time prompt (see product_updates_prompt_title) that opens the app's Settings at the product-updates setting. Use the same word for Settings as the key settings. Apple reads this English from the hotspot_proxy_open_notification_settings entry (one catalog entry per English text), so this key is not tagged apple.</comment>
+  </data>
+  <data name="product_updates_prompt_title" xml:space="preserve">
+    <value>透過電郵接收產品消息？</value>
+    <comment>Title of the one-time prompt, shown once after a week with connections to an account with no email login. It only points to the product-updates setting; nothing turns on from it.</comment>
+  </data>
   <data name="profile" xml:space="preserve">
     <value>個人資料</value>
     <comment>Account Screen</comment>

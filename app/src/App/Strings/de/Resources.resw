@@ -7085,6 +7085,46 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <value>Abonnementguthaben wird verarbeitet...</value>
     <comment>Used in Main/Connect/ConnectButton/StatusIndicator/ConnectStatusIndicator.swift.</comment>
   </data>
+  <data name="product_updates_email_confirmed" xml:space="preserve">
+    <value>Produkt-Updates gehen an {}.</value>
+    <comment>Account settings, under the email field: the address is confirmed and product updates go there. The placeholder is the email address; keep it as it is.</comment>
+  </data>
+  <data name="product_updates_email_consent" xml:space="preserve">
+    <value>Wir senden Produktneuigkeiten und Tipps an diese Adresse, sobald du sie über den Link bestätigst, den wir dir schicken. Du kannst dich jederzeit abmelden.</value>
+    <comment>Account settings, under the "Send me product updates" tick and its email field, shown only to accounts with no email login (seed phrase, wallet, guest). It is part of the consent the tick records (consent text version product_updates_email_1): say plainly that it is product news and tips, by email, to the typed address, only after the address is confirmed from a link we send, and that unsubscribing is always possible. Changing the English needs a new consent text version (sdk ProductUpdatesConsentTextVersion).</comment>
+  </data>
+  <data name="product_updates_email_empty" xml:space="preserve">
+    <value>Gib deine E-Mail-Adresse ein, um das einzuschalten.</value>
+    <comment>Account settings: shown under the email field when the "Send me product updates" tick is turned on with the field empty (accounts with no email login). The tick stays off.</comment>
+  </data>
+  <data name="product_updates_email_failed" xml:space="preserve">
+    <value>Speichern fehlgeschlagen. Prüfe deine Verbindung und versuch es noch einmal.</value>
+    <comment>Account settings: the product-updates change did not reach the server, so nothing changed.</comment>
+  </data>
+  <data name="product_updates_email_pending" xml:space="preserve">
+    <value>Sieh in {} nach und tippe auf den Link, um zu bestätigen. Bis dahin senden wir nichts.</value>
+    <comment>Account settings, under the email field: the "Send me product updates" tick is on and the confirmation email waits for its link to be tapped. Nothing is mailed until then. The placeholder is the typed email address; keep it as it is.</comment>
+  </data>
+  <data name="product_updates_email_rate_limited" xml:space="preserve">
+    <value>Wir haben schon mehrere Links gesendet. Versuch es später noch einmal.</value>
+    <comment>Account settings: the confirmation email was sent several times lately, so no new one went out now. The address stays on file.</comment>
+  </data>
+  <data name="product_updates_email_resend" xml:space="preserve">
+    <value>Link erneut senden</value>
+    <comment>Account settings: a link under the pending line that sends the confirmation email again (limited to a few a day).</comment>
+  </data>
+  <data name="product_updates_prompt_body" xml:space="preserve">
+    <value>Dein Konto hat keine E-Mail-Adresse. Füge in den Einstellungen eine hinzu, um Produktneuigkeiten und Tipps zu bekommen. Nichts wird eingeschaltet, wenn du es nicht auswählst.</value>
+    <comment>Body of the one-time prompt (see product_updates_prompt_title). "Settings" is the app's Settings screen: use the same word as the key settings. Say that nothing is turned on unless the user does it.</comment>
+  </data>
+  <data name="product_updates_prompt_open" xml:space="preserve">
+    <value>Einstellungen öffnen</value>
+    <comment>Button of the one-time prompt (see product_updates_prompt_title) that opens the app's Settings at the product-updates setting. Use the same word for Settings as the key settings. Apple reads this English from the hotspot_proxy_open_notification_settings entry (one catalog entry per English text), so this key is not tagged apple.</comment>
+  </data>
+  <data name="product_updates_prompt_title" xml:space="preserve">
+    <value>Produktneuigkeiten per E-Mail?</value>
+    <comment>Title of the one-time prompt, shown once after a week with connections to an account with no email login. It only points to the product-updates setting; nothing turns on from it.</comment>
+  </data>
   <data name="profile" xml:space="preserve">
     <value>Profil</value>
     <comment>Account Screen</comment>
@@ -9458,6 +9498,26 @@ der Welt</value>
   <data name="site_download_wg_config" xml:space="preserve">
     <value>WireGuard-Konfiguration herunterladen</value>
     <comment>Account panel: download WireGuard config (created card)</comment>
+  </data>
+  <data name="site_email_confirm_body" xml:space="preserve">
+    <value>Bestätige diese Adresse, um Neuigkeiten und Tipps zu URnetwork per E-Mail zu bekommen.</value>
+    <comment>ur.io confirmation page: what the button does. Nothing is mailed to the address before it.</comment>
+  </data>
+  <data name="site_email_confirm_button" xml:space="preserve">
+    <value>E-Mail-Adresse bestätigen</value>
+    <comment>ur.io confirmation page: the button that confirms the address.</comment>
+  </data>
+  <data name="site_email_confirm_done" xml:space="preserve">
+    <value>Deine E-Mail-Adresse ist bestätigt. Produktneuigkeiten und Tipps kommen an diese Adresse, und jede E-Mail enthält einen Link zum Abmelden.</value>
+    <comment>ur.io confirmation page, after the button: the address is confirmed.</comment>
+  </data>
+  <data name="site_email_confirm_expired" xml:space="preserve">
+    <value>Dieser Link funktioniert nicht mehr. Für einen neuen schalte Produkt-Updates in den Kontoeinstellungen der URnetwork-App wieder ein.</value>
+    <comment>ur.io confirmation page: the link expired, was replaced by a newer one, or the product-updates setting was turned off since. Tell the reader how to get a new link.</comment>
+  </data>
+  <data name="site_email_confirm_title" xml:space="preserve">
+    <value>Bestätige deine E-Mail-Adresse</value>
+    <comment>ur.io page the confirmation email links to, for the product-updates email of an account with no email login: its title.</comment>
   </data>
   <data name="site_ext_current_network" xml:space="preserve">
     <value>Derzeit eingerichtet für</value>
