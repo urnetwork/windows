@@ -179,6 +179,14 @@ MainWindow::MainWindow() {
   ExtendsContentIntoTitleBar(true);
   SetTitleBar(AppTitleBar());
 
+  // The theme (Theme.h): the root carries it to everything in the window, and
+  // the few surfaces that bake a color follow it from here.
+  if (auto root = Content().try_as<FrameworkElement>()) urnw::theme::Track(root);
+  ApplyThemeSurfaces();
+  themeSurfaces_ = urnw::theme::Subscribe([weak = get_weak()] {
+    if (auto self = weak.get()) self->ApplyThemeSurfaces();
+  });
+
   // Each destination owns its own translation unit; the window keeps navigation,
   // the auth + balance relays, and the shared sheet guard. Constructed before
   // ApplyStrings because every page paints its own labels from there.
@@ -284,11 +292,11 @@ MainWindow::MainWindow() {
   // is the same mechanism ConnectHero uses in MainWindow.xaml; the shared
   // primary/secondary styles are untouched.
   const auto solidBannerAction = [](Button const& b) {
-    namespace media = winrt::Microsoft::UI::Xaml::Media;
     auto res = b.Resources();
+    // the tokens' live brushes, so the banner's actions follow the theme
     const auto put = [&res](winrt::hstring const& key,
-                            winrt::Windows::UI::Color const& color) {
-      res.Insert(winrt::box_value(key), media::SolidColorBrush(color));
+                            urnw::colors::ThemeColor const& color) {
+      res.Insert(winrt::box_value(key), urnw::colors::MakeBrush(color));
     };
     using namespace urnw::colors;
     put(L"ButtonBackground", kBackground);
@@ -1393,7 +1401,7 @@ void MainWindow::BuildStatusStrip() {
           hstring{}, /*withDot=*/false, Adv("adv_advanced_mode", L"Advanced mode"));
       urnw::kit::SetStatusFieldValue(statusAdvancedPill_, Loc("advanced"));
       statusAdvancedPill_.value.Foreground(
-          urnw::colors::MakeBrush(urnw::colors::kToggleAccent));
+          urnw::colors::MakeBrush(urnw::colors::kActionText));
       fields.Children().Append(statusAdvancedPill_.root);
       statusSessionParts_.push_back(rule);
       statusSessionParts_.push_back(statusAdvancedPill_.root);
@@ -1416,8 +1424,24 @@ void MainWindow::BuildStatusStrip() {
   if (!statusStateText_.empty()) RenderStatusState(statusStateText_, statusStateDot_);
 }
 
+void MainWindow::ApplyThemeSurfaces() {
+  // the peers list's fade: the pane's page color, from clear to solid
+  winrt::Microsoft::UI::Xaml::Media::LinearGradientBrush fade;
+  fade.StartPoint(winrt::Windows::Foundation::Point{0, 0});
+  fade.EndPoint(winrt::Windows::Foundation::Point{0, 1});
+  winrt::Microsoft::UI::Xaml::Media::GradientStop clear;
+  clear.Offset(0);
+  clear.Color(urnw::colors::WithAlpha(urnw::colors::kBackground, 0));
+  fade.GradientStops().Append(clear);
+  winrt::Microsoft::UI::Xaml::Media::GradientStop solid;
+  solid.Offset(1);
+  solid.Color(urnw::colors::kBackground);
+  fade.GradientStops().Append(solid);
+  PaneAScrollFade().Background(fade);
+}
+
 void MainWindow::RenderStatusState(hstring const& text,
-                                   winrt::Windows::UI::Color dot) {
+                                   urnw::colors::ThemeColor dot) {
   // Recorded before the null check, so a rebuild can replay it even if the very
   // first push landed before the strip existed.
   statusStateText_ = text;
@@ -1431,7 +1455,7 @@ void MainWindow::RenderStatusState(hstring const& text,
 }
 
 void MainWindow::ApplyStatusStripConnection(hstring const& text,
-                                            winrt::Windows::UI::Color dot) {
+                                            urnw::colors::ThemeColor dot) {
   if (statusSamplePinned_) return;
   // With no session the connect page still has a status line, and its idle
   // wording is "Ready to connect" - which on the strip would be a standing

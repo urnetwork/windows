@@ -67,6 +67,14 @@ constexpr const wchar_t* kConnector = L"ms-appx:///Assets/app.ico";
 
 constexpr winrt::Windows::UI::Color kTransparent{0, 0, 0, 0};
 
+// The route's two ends, at their 90% alpha. Light: "you" in the light blue at
+// full strength (at 90% it would read under 4.5:1 on the light page), and
+// "internet" in the ink.
+constexpr colors::ThemeColor kRouteYou{{0xE6, 0xD6, 0xE6, 0xF4}, {255, 0x2C, 0x5F, 0x8F}};
+constexpr colors::ThemeColor kRouteInternet = colors::WithAlpha(colors::kOffWhite, 0xE6);
+// the walker's soft glow: white at 25%, a glow on either page
+constexpr colors::ThemeColor kWalkerGlow{{0x40, 0xF8, 0xF8, 0xF8}, {0x40, 0xFF, 0xFF, 0xFF}};
+
 TimeSpan Millis(int millis) {
   return std::chrono::duration_cast<TimeSpan>(std::chrono::milliseconds(millis));
 }
@@ -417,6 +425,10 @@ void Onboarding::OnBalance(BalanceSnapshot const& snapshot) {
 void Onboarding::Build() {
   built_ = true;
   animations_ = winrt::Windows::UI::ViewManagement::UISettings().AnimationsEnabled();
+  // what does not follow the theme by itself, again at each change (Theme.h)
+  themeChanged_ = theme::Subscribe([weak = weak_from_this()] {
+    if (auto self = weak.lock()) self->ApplyTheme();
+  });
 
   host_.Children().Clear();
   host_.RowDefinitions().Clear();
@@ -619,6 +631,13 @@ void Onboarding::ApplyTopBar() {
   ApplyBubbles();
 }
 
+void Onboarding::ApplyTheme() {
+  // the glow's stops are colors, not brushes
+  if (!walkerGlow_ || walkerGlow_.GradientStops().Size() < 2) return;
+  walkerGlow_.GradientStops().GetAt(0).Color(kWalkerGlow);
+  walkerGlow_.GradientStops().GetAt(1).Color(colors::WithAlpha(kWalkerGlow, 0));
+}
+
 void Onboarding::ApplyBubbles() {
   bubbles_.Children().Clear();
   for (int index = 1; index <= StepCount(); ++index) {
@@ -734,8 +753,8 @@ FrameworkElement Onboarding::BuildRoute() {
   route.ColumnDefinitions().Append(lineB);
   route.ColumnDefinitions().Append(internet);
 
-  auto stop = [&](hstring const& text, winrt::Windows::UI::Color color, int column) {
-    auto label = MakeText(text, 13, colors::MakeBrush(colors::WithAlpha(color, 0xE6)));
+  auto stop = [&](hstring const& text, colors::ThemeColor color, int column) {
+    auto label = MakeText(text, 13, colors::MakeBrush(color));
     label.FontFamily(FontFamily{L"Cascadia Mono, Consolas"});
     label.VerticalAlignment(VerticalAlignment::Center);
     label.Padding(
@@ -762,10 +781,10 @@ FrameworkElement Onboarding::BuildRoute() {
     Grid::SetColumn(line, column);
     route.Children().Append(line);
   };
-  stop(Loc("route_you"), colors::kUrLightBlue, 0);
+  stop(Loc("route_you"), kRouteYou, 0);
   dash(1);
   dash(3);
-  stop(Loc("route_internet"), colors::kOffWhite, 4);
+  stop(Loc("route_internet"), kRouteInternet, 4);
 
   // the connector: the page draws it here; the host flies it into the header
   // on leaving this page
@@ -794,16 +813,15 @@ FrameworkElement Onboarding::BuildRoute() {
   // a soft white glow, then the tile on top
   ShapeEllipse glow;
   glow.Margin(Thickness{-8, -8, -8, -8});
-  RadialGradientBrush glowBrush;
+  walkerGlow_ = RadialGradientBrush();
   GradientStop glowCentre;
-  glowCentre.Color(colors::WithAlpha(colors::kOffWhite, 0x40));
   glowCentre.Offset(0.45);
-  glowBrush.GradientStops().Append(glowCentre);
+  walkerGlow_.GradientStops().Append(glowCentre);
   GradientStop glowEdge;
-  glowEdge.Color(colors::WithAlpha(colors::kOffWhite, 0));
   glowEdge.Offset(1);
-  glowBrush.GradientStops().Append(glowEdge);
-  glow.Fill(glowBrush);
+  walkerGlow_.GradientStops().Append(glowEdge);
+  ApplyTheme();
+  glow.Fill(walkerGlow_);
   walker_.Children().Append(glow);
   walkerImage_ = Image();
   walkerImage_.Width(kWalkerDip);
@@ -1077,7 +1095,9 @@ StackPanel Onboarding::BuildProviding() {
   // does; Never needs none
   Border card;
   card.CornerRadius(CornerRadius{12, 12, 12, 12});
-  card.Background(colors::CardBrush());
+  // a fill step off the page in both themes: the light theme's card is the
+  // page's color, and this one has no edge
+  card.Background(colors::MakeBrush(colors::kRowFill));
   card.Padding(Thickness{16, 16, 16, 16});
   card.Margin(Thickness{0, 16, 0, 0});
   StackPanel body;

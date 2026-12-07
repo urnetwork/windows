@@ -29,6 +29,18 @@ namespace {
 
 constexpr winrt::Windows::UI::Color kTransparent{0, 0, 0, 0};
 
+// The Best value pill's rim: off-white here; white on the light theme's page,
+// so it stays a light rim on the gold.
+constexpr colors::ThemeColor kPillRim{{0x73, 0xF8, 0xF8, 0xF8}, {0x73, 0xFF, 0xFF, 0xFF}};
+
+// the halos' alpha at their centre
+constexpr uint8_t kHaloAlpha = 0x5C;
+
+// The yearly card's trial line: the light Pro gold here; in the light theme a
+// gold dark enough to read on the selected card's gold wash and pink tint
+// (5.1:1; the shared light gold is 4.2:1 there).
+constexpr colors::ThemeColor kTrialText{{255, 0xFF, 0xE0, 0x82}, {255, 0x6A, 0x4A, 0x00}};
+
 // The onboarding flow's text/gold helpers, carried here so the picker is
 // self-contained (Onboarding.cpp keeps its own copies for its other pages).
 FontFamily FontResource(std::wstring_view key) {
@@ -76,23 +88,21 @@ LinearGradientBrush GoldGradient(winrt::Windows::UI::Color light,
   return brush;
 }
 
-// An even mix of two colours, channel by channel: the selected yearly card's
-// gold-purple border.
-winrt::Windows::UI::Color Mix(winrt::Windows::UI::Color a, winrt::Windows::UI::Color b) {
-  return winrt::Windows::UI::Color{static_cast<uint8_t>((a.A + b.A) / 2), static_cast<uint8_t>((a.R + b.R) / 2),
-                                   static_cast<uint8_t>((a.G + b.G) / 2), static_cast<uint8_t>((a.B + b.B) / 2)};
+// An even mix of two colours, channel by channel, in each theme: the selected
+// yearly card's gold-purple border.
+colors::ThemeColor Mix(colors::ThemeColor a, colors::ThemeColor b) {
+  auto mix = [](winrt::Windows::UI::Color x, winrt::Windows::UI::Color y) {
+    return winrt::Windows::UI::Color{static_cast<uint8_t>((x.A + y.A) / 2), static_cast<uint8_t>((x.R + y.R) / 2),
+                                     static_cast<uint8_t>((x.G + y.G) / 2), static_cast<uint8_t>((x.B + y.B) / 2)};
+  };
+  return colors::ThemeColor{mix(a.dark, b.dark), mix(a.light, b.light)};
 }
 
-// A soft halo behind a box: a rounded rectangle filled with a radial gradient
-// that reaches zero alpha well inside its own edge, so it never draws a hard
-// box (measured on Android: a gradient that stops at the edge reads as a
-// brown rectangle).
-ShapeRectangle MakeHalo(winrt::Windows::UI::Color color, uint8_t alpha, double spill) {
-  ShapeRectangle halo;
-  halo.Margin(Thickness{-spill, -spill, -spill, -spill});
-  halo.RadiusX(24);
-  halo.RadiusY(24);
-  halo.IsHitTestVisible(false);
+// A halo's fill: a radial gradient that reaches zero alpha well inside its own
+// edge, so it never draws a hard box (measured on Android: a gradient that
+// stops at the edge reads as a brown rectangle). Its stops are colors, not
+// brushes, so a halo whose color differs by theme is filled again at a change.
+RadialGradientBrush HaloFill(winrt::Windows::UI::Color color, uint8_t alpha) {
   RadialGradientBrush brush;
   GradientStop centre;
   centre.Color(colors::WithAlpha(color, alpha));
@@ -106,7 +116,17 @@ ShapeRectangle MakeHalo(winrt::Windows::UI::Color color, uint8_t alpha, double s
   edge.Color(colors::WithAlpha(color, 0));
   edge.Offset(0.92);
   brush.GradientStops().Append(edge);
-  halo.Fill(brush);
+  return brush;
+}
+
+// A soft halo behind a box: a rounded rectangle wearing HaloFill.
+ShapeRectangle MakeHalo(winrt::Windows::UI::Color color, uint8_t alpha, double spill) {
+  ShapeRectangle halo;
+  halo.Margin(Thickness{-spill, -spill, -spill, -spill});
+  halo.RadiusX(24);
+  halo.RadiusY(24);
+  halo.IsHitTestVisible(false);
+  halo.Fill(HaloFill(color, alpha));
   return halo;
 }
 
@@ -150,7 +170,7 @@ Border PlanPicker::BuildCard(std::shared_ptr<State> const& state, bool yearly) {
     auto price = MakeLead(hstring{}, 22);
     auto secondary = MakeText(hstring{}, 13, colors::MutedBrush());
     auto equivalent = MakeText(hstring{}, 13, colors::MutedBrush());
-    auto trial = MakeText(hstring{}, 13, colors::MakeBrush(colors::kProGoldLight));
+    auto trial = MakeText(hstring{}, 13, colors::MakeBrush(kTrialText));
     lines.Children().Append(price);
     lines.Children().Append(secondary);
     lines.Children().Append(equivalent);
@@ -189,10 +209,11 @@ Border PlanPicker::BuildCard(std::shared_ptr<State> const& state, bool yearly) {
 
   if (yearly) {
     state->yearlyDot = dot;
-    // the gold wash inside the black ground, under the row
+    // the gold wash inside the ground, under the row: the bright gold in both
+    // themes
     Border wash;
     wash.CornerRadius(CornerRadius{10, 10, 10, 10});
-    wash.Background(colors::MakeBrush(colors::WithAlpha(colors::kProGold, 0x14)));
+    wash.Background(colors::MakeBrush(colors::WithAlpha(colors::kProGoldFill, 0x14)));
     wash.Margin(Thickness{-20, -27, -20, -27});
     wash.IsHitTestVisible(false);
     // a slight purple tint over the gold wash while selected (Apply toggles it)
@@ -256,17 +277,24 @@ Grid PlanPicker::Build() {
 
   // the plans: room for the halo and the pill is the host's margin to give
   Grid plans;
-  auto halo = MakeHalo(colors::kProGold, 0x5C, 28);
+  // the gold glow is the bright gold in both themes
+  auto halo = MakeHalo(colors::kProGoldFill, kHaloAlpha, 28);
   halo.VerticalAlignment(VerticalAlignment::Top);
   plans.Children().Append(halo);
   state_->halo = halo;
   // the same halo in the selection pink, laid over the gold one at the same
   // alpha while the yearly card is selected: the glow reads as gold and
   // purple mixed instead of only the dot changing
-  auto haloSelected = MakeHalo(colors::kUrPink, 0x5C, 28);
+  auto haloSelected = MakeHalo(colors::kUrPink, kHaloAlpha, 28);
   haloSelected.VerticalAlignment(VerticalAlignment::Top);
   plans.Children().Append(haloSelected);
   state_->haloSelected = haloSelected;
+  // the pink is the theme's: the pass is filled again at a change of theme
+  themeSubscription_ = theme::Subscribe([weak = std::weak_ptr<State>(state_)] {
+    if (auto self = weak.lock()) {
+      if (self->haloSelected) self->haloSelected.Fill(HaloFill(colors::kUrPink, kHaloAlpha));
+    }
+  });
 
   StackPanel cards;
   cards.Spacing(16);
@@ -279,9 +307,10 @@ Grid PlanPicker::Build() {
   pill.HorizontalAlignment(HorizontalAlignment::Right);
   pill.VerticalAlignment(VerticalAlignment::Top);
   pill.Margin(Thickness{0, -16, 12, 0});
-  pill.Background(GoldGradient(colors::kProGoldLight, colors::kProGold));
+  // a fill under the ink: the bright golds in both themes
+  pill.Background(GoldGradient(colors::kProGoldLightFill, colors::kProGoldFill));
   pill.BorderThickness(Thickness{1, 1, 1, 1});
-  pill.BorderBrush(colors::MakeBrush(colors::WithAlpha(colors::kOffWhite, 0x73)));
+  pill.BorderBrush(colors::MakeBrush(kPillRim));
   auto pillText = MakeLead(Loc("best_value"), 20);
   pillText.Foreground(colors::MakeBrush(colors::kInverseText));
   pill.Child(pillText);

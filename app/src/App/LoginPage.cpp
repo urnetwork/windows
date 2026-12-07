@@ -20,6 +20,7 @@
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
 #include "SubscriptionBalance.h"
 #include "Strings.h"
+#include "Theme.h"
 #include "UrColors.h"
 #include "UrComponents.h"
 #include "UrIoApproval.h"
@@ -1197,6 +1198,7 @@ winrt::fire_and_forget LoginPage::OnUseCode(IInspectable const&, RoutedEventArgs
 
   ContentDialog dialog;
   dialog.XamlRoot(self->Content().XamlRoot());
+  theme::Track(dialog);
   dialog.Title(winrt::box_value(Loc("auth_code_login_sheet_header")));
   dialog.Content(field);
   dialog.PrimaryButtonText(Loc("auth_code_login_button_text"));
@@ -1415,6 +1417,7 @@ winrt::fire_and_forget LoginPage::OnSignInWithSolana(IInspectable const&,
 
   ContentDialog dialog;
   dialog.XamlRoot(self->Content().XamlRoot());
+  theme::Track(dialog);
   dialog.Title(winrt::box_value(Loc("solana_sign_in")));
   dialog.PrimaryButtonText(Loc("phantom"));
   dialog.SecondaryButtonText(Loc("solflare"));

@@ -12,6 +12,7 @@
 #include "Log.h"
 #include "ReengagePresentation.h"
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
+#include "Theme.h"
 #include "UrColors.h"
 
 using namespace winrt;
@@ -58,6 +59,7 @@ void WelcomeBackSheet::Build(XamlRoot const& root, urnet::ReengageWelcomeBack co
   dialog_.DefaultButton(ContentDialogButton::Primary);
   dialog_.CloseButtonText(Loc("not_now"));
   dialog_.Background(colors::SheetBrush());
+  theme::Track(dialog_);
   automation::AutomationProperties::SetAutomationId(dialog_, L"acceptance.reengage.welcome-back");
   dialog_.Opened([weak = weak_from_this()](auto const&, auto const&) {
     if (auto self = weak.lock()) self->OnOpened();

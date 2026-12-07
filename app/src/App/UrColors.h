@@ -1,9 +1,24 @@
 // URnetwork brand palette (single source for code; App.xaml mirrors these for
-// markup). Values match the macOS/iOS theme: dark background system, pale
-// yellow accent, and the chart/series semantic colors.
+// markup). Every UI color is a theme token: its value in the dark theme, which
+// matches the macOS/iOS theme byte for byte, and its value in the light (dim)
+// theme (owner, 2026-12-07: Palette.dc.html's dim column). The light theme
+// changes colors only; no layout, shape or size depends on the theme.
+//
+// A token converts to its color in the theme the app shows now. A brush made
+// from a token (MakeBrush, TextBrush, ...) is the token's live brush: one
+// brush per token, shared by every element that wears it and recolored in
+// place when the theme changes (Theme.h), so nothing is rebuilt. A brush made
+// from a plain color keeps that color. Light values the map does not give are
+// derived: text at least 4.5:1 and icons at least 3:1 on the light page
+// (#DCDFE4), and on its 14% tint where a token is a chip's text.
+// tests/theme_tokens_test.go holds the dark values to the ones the app
+// shipped and checks the light values' contrast.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
+
+#include <atomic>
+#include <cstdint>
 
 #include <winrt/Windows.UI.h>
 #include <winrt/Microsoft.UI.Xaml.Media.h>
@@ -11,80 +26,157 @@
 namespace urnw {
 namespace colors {
 
+namespace detail {
+// Whether the app shows its light theme. Written by the theme (Theme.cpp) on
+// the UI thread; read by every token conversion, on any thread.
+inline std::atomic<bool> lightShown{false};
+}  // namespace detail
+
+// Whether the app shows its light theme now.
+inline bool LightShown() noexcept { return detail::lightShown.load(std::memory_order_acquire); }
+
+// A UI color with its value in each theme. A plain color converts to a token
+// that is the same in both.
+struct ThemeColor {
+  winrt::Windows::UI::Color dark{};
+  winrt::Windows::UI::Color light{};
+
+  constexpr ThemeColor() noexcept = default;
+  constexpr ThemeColor(winrt::Windows::UI::Color both) noexcept : dark(both), light(both) {}
+  constexpr ThemeColor(winrt::Windows::UI::Color darkValue, winrt::Windows::UI::Color lightValue) noexcept
+      : dark(darkValue), light(lightValue) {}
+
+  // the value in the theme the app shows now
+  operator winrt::Windows::UI::Color() const noexcept { return LightShown() ? light : dark; }
+};
+
 // ---- surfaces ----
-// app background
-inline constexpr winrt::Windows::UI::Color kBackground{255, 0x10, 0x10, 0x10};
+// app background; light: the page
+inline constexpr ThemeColor kBackground{{255, 0x10, 0x10, 0x10}, {255, 0xDC, 0xDF, 0xE4}};
 // sheet background (android SheetBlack = Black.lighten(0.03)). Sheets must sit
 // ABOVE the page, not flush with it: dialogs drawn in kBackground lose their
 // edge against the window behind them. Compose's lighten() lerps in Oklab, so
-// the 0.03 lift off #101010 lands on #151515, not the naive #171717.
-inline constexpr winrt::Windows::UI::Color kSheet{255, 0x15, 0x15, 0x15};
-// card background (tintedBackgroundBase)
-inline constexpr winrt::Windows::UI::Color kCard{255, 0x1C, 0x1C, 0x1C};
+// the 0.03 lift off #101010 lands on #151515, not the naive #171717. Light:
+// the raised surface, as android's drawer and bottom bar are.
+inline constexpr ThemeColor kSheet{{255, 0x15, 0x15, 0x15}, {255, 0xE9, 0xEB, 0xEF}};
+// card background (tintedBackgroundBase); light: android's card in the drawer
+inline constexpr ThemeColor kCard{{255, 0x1C, 0x1C, 0x1C}, {255, 0xDC, 0xDF, 0xE4}};
 // card hover / pressed (desktop affordance). Spent by the UrCardButton template
 // in App.xaml (UrCardHoverBrush / UrCardPressedBrush) rather than by code:
-// hover and press are control states, so the platform draws them.
-inline constexpr winrt::Windows::UI::Color kCardHover{255, 0x24, 0x24, 0x24};
-inline constexpr winrt::Windows::UI::Color kCardPressed{255, 0x2A, 0x2A, 0x2A};
-// border / chart axis: white at 12% alpha
-inline constexpr winrt::Windows::UI::Color kBorder{0x1F, 0xFF, 0xFF, 0xFF};
+// hover and press are control states, so the platform draws them. Light: steps
+// down from the card.
+inline constexpr ThemeColor kCardHover{{255, 0x24, 0x24, 0x24}, {255, 0xD3, 0xD6, 0xDC}};
+inline constexpr ThemeColor kCardPressed{{255, 0x2A, 0x2A, 0x2A}, {255, 0xCA, 0xCE, 0xD5}};
+// a pane row's hover and selection fill: the card's color in the dark theme.
+// The light card is the page's color, so there the fill is the hover step.
+inline constexpr ThemeColor kRowFill{{255, 0x1C, 0x1C, 0x1C}, {255, 0xD3, 0xD6, 0xDC}};
+// border / chart axis: white at 12% alpha; light: ink at 12%
+inline constexpr ThemeColor kBorder{{0x1F, 0xFF, 0xFF, 0xFF}, {0x1F, 0x10, 0x10, 0x10}};
+// the same edge a step up, for a card under the pointer
+inline constexpr ThemeColor kBorderStrong{{0x38, 0xFF, 0xFF, 0xFF}, {0x38, 0x10, 0x10, 0x10}};
+// a placeholder's bar (UrSkeletonStyle) and the hero's orbits: white at 8%
+inline constexpr ThemeColor kSkeleton{{0x14, 0xFF, 0xFF, 0xFF}, {0x14, 0x10, 0x10, 0x10}};
+// the faint wash over a surface (the hero's connector layer): white at 4%
+inline constexpr ThemeColor kWash{{0x0A, 0xFF, 0xFF, 0xFF}, {0x0A, 0x10, 0x10, 0x10}};
+// the cover of a full-window celebration
+inline constexpr ThemeColor kScrim{{0xF5, 0x10, 0x10, 0x10}, {0xF5, 0xDC, 0xDF, 0xE4}};
+// a well in that cover (the celebration's code box)
+inline constexpr ThemeColor kScrimWell{{0x59, 0x00, 0x00, 0x00}, {0x59, 0xFF, 0xFF, 0xFF}};
+// a readout pill's fill (the slow pill, the kill switch notice): black under
+// the dark page, white over the light one
+inline constexpr ThemeColor kPillFill{{255, 0x00, 0x00, 0x00}, {255, 0xFF, 0xFF, 0xFF}};
 
 // ---- text ----
 // Android's onBackground / onPrimary is OFF-white, not pure white (OffWhite in
 // theme/Color.kt): body copy and the code-built rows all land here. Pure white
-// is reserved for the ABC Gravity headlines, which set it explicitly.
-inline constexpr winrt::Windows::UI::Color kOffWhite{255, 0xF8, 0xF8, 0xF8};
-inline constexpr winrt::Windows::UI::Color kText = kOffWhite;
-inline constexpr winrt::Windows::UI::Color kTextMuted{255, 0x98, 0x98, 0x98};
-inline constexpr winrt::Windows::UI::Color kTextFaint{255, 0x5A, 0x5A, 0x5A};
-inline constexpr winrt::Windows::UI::Color kDanger{255, 0xF8, 0x52, 0x3B};
-// text on the pale accent / bright chips
-inline constexpr winrt::Windows::UI::Color kInverseText{255, 0x10, 0x10, 0x10};
+// is reserved for the ABC Gravity headlines, which set it explicitly. Light:
+// the primary text.
+inline constexpr ThemeColor kOffWhite{{255, 0xF8, 0xF8, 0xF8}, {255, 0x10, 0x10, 0x10}};
+inline constexpr ThemeColor kText = kOffWhite;
+// secondary text; light: android's inactive tab color
+inline constexpr ThemeColor kTextMuted{{255, 0x98, 0x98, 0x98}, {255, 0x4A, 0x4D, 0x52}};
+inline constexpr ThemeColor kTextFaint{{255, 0x5A, 0x5A, 0x5A}, {255, 0x5C, 0x60, 0x66}};
+inline constexpr ThemeColor kDanger{{255, 0xF8, 0x52, 0x3B}, {255, 0xA0, 0x22, 0x1A}};
+// text on the pale accent and the bright fills, which stay bright in the
+// light theme
+inline constexpr ThemeColor kInverseText{{255, 0x10, 0x10, 0x10}, {255, 0x10, 0x10, 0x10}};
+// text on the action blue: the dark ink on #638BFC, and white on the light
+// theme's #2A60FF (5.0:1, where the ink is 3.8:1)
+inline constexpr ThemeColor kOnAction{{255, 0x10, 0x10, 0x10}, {255, 0xFF, 0xFF, 0xFF}};
+// text on a status fill (a chip, a pill, a tick or a button filled with green,
+// amber, coral, the danger fill or a muted grey): the dark ink on the dark
+// theme's bright fills, white on the light theme's deep ones
+inline constexpr ThemeColor kOnStatusFill{{255, 0x10, 0x10, 0x10}, {255, 0xFF, 0xFF, 0xFF}};
+// the coral as a filled destructive action under kOnStatusFill; light: a red
+// white reads on (5.7:1)
+inline constexpr ThemeColor kDangerFill{{255, 0xFF, 0x6C, 0x58}, {255, 0xC4, 0x2B, 0x1C}};
 
 // ---- accents ----
-// pale yellow: primary buttons, highlight chips
-inline constexpr winrt::Windows::UI::Color kAccent{255, 0xEF, 0xF7, 0xBB};
-// toggle/switch on-state blue
-inline constexpr winrt::Windows::UI::Color kToggleAccent{255, 0x63, 0x8B, 0xFC};
+// pale yellow: highlight marks, strokes and figures. Light: the lime as ink,
+// dark enough to read as text.
+inline constexpr ThemeColor kAccent{{255, 0xEF, 0xF7, 0xBB}, {255, 0x4F, 0x5C, 0x00}};
+// the pale yellow as a fill under kInverseText (the earnings action, a
+// highlighted chip, dialog primaries): a pale lime in the light theme too
+inline constexpr ThemeColor kAccentFill{{255, 0xEF, 0xF7, 0xBB}, {255, 0xE2, 0xEE, 0x8A}};
+// toggle/switch on-state blue, the action blue: buttons, switches, checks.
+// Light: the button blue.
+inline constexpr ThemeColor kToggleAccent{{255, 0x63, 0x8B, 0xFC}, {255, 0x2A, 0x60, 0xFF}};
+// the action blue as text; light: a step darker than the button blue
+inline constexpr ThemeColor kActionText{{255, 0x63, 0x8B, 0xFC}, {255, 0x1F, 0x4F, 0xE0}};
 
 // ---- entitlement ----
 // Pro gold. Android reserves this for the Pro entitlement across the whole
 // product -- the profile ring, the network-name button on ur.io -- and for
 // NOTHING else, so that gold reads as "this account is Pro" rather than as
 // decoration. Do not reuse it for warnings, highlights or chrome; kAccent /
-// kUrAmber cover those.
-inline constexpr winrt::Windows::UI::Color kProGold{255, 0xFF, 0xC4, 0x00};
-inline constexpr winrt::Windows::UI::Color kProGoldLight{255, 0xFF, 0xE0, 0x82};
+// kUrAmber cover those. Light: a dark gold, since it is also the plan's words.
+inline constexpr ThemeColor kProGold{{255, 0xFF, 0xC4, 0x00}, {255, 0x7A, 0x59, 0x00}};
+inline constexpr ThemeColor kProGoldLight{{255, 0xFF, 0xE0, 0x82}, {255, 0x7A, 0x56, 0x00}};
+// the golds as fills under kInverseText (the plan picker's pill): bright in
+// both themes
+inline constexpr ThemeColor kProGoldFill{{255, 0xFF, 0xC4, 0x00}, {255, 0xFF, 0xC4, 0x00}};
+inline constexpr ThemeColor kProGoldLightFill{{255, 0xFF, 0xE0, 0x82}, {255, 0xFF, 0xE0, 0x82}};
 
 // ---- referral royalty ----
 // Referral gold. The ur.io referral-panel palette (#F5B93C family), used only
 // for the referral king-frog moments -- deliberately a warmer gold than
 // kProGold so the Pro ring keeps its meaning while referral royalty gets its
-// own. (Also distinct from kUrAmber #F5C242, which is a status color.)
-inline constexpr winrt::Windows::UI::Color kReferralGold{255, 0xF5, 0xB9, 0x3C};
-inline constexpr winrt::Windows::UI::Color kReferralGoldLight{255, 0xFF, 0xD7, 0x6A};
-inline constexpr winrt::Windows::UI::Color kReferralGoldPale{255, 0xFF, 0xE3, 0x8A};
+// own. (Also distinct from kUrAmber #F5C242, which is a status color.) These
+// are its ink, edges and glows; light: a dark gold.
+inline constexpr ThemeColor kReferralGold{{255, 0xF5, 0xB9, 0x3C}, {255, 0x7A, 0x56, 0x00}};
+inline constexpr ThemeColor kReferralGoldLight{{255, 0xFF, 0xD7, 0x6A}, {255, 0x7A, 0x56, 0x00}};
+inline constexpr ThemeColor kReferralGoldPale{{255, 0xFF, 0xE3, 0x8A}, {255, 0x7A, 0x56, 0x00}};
+// the golds as fills under kReferralGoldInk: bright in both themes
+inline constexpr ThemeColor kReferralGoldFill{{255, 0xF5, 0xB9, 0x3C}, {255, 0xF5, 0xB9, 0x3C}};
+inline constexpr ThemeColor kReferralGoldPaleFill{{255, 0xFF, 0xE3, 0x8A}, {255, 0xFF, 0xE3, 0x8A}};
 // text on gold surfaces (the site's ink)
-inline constexpr winrt::Windows::UI::Color kReferralGoldInk{255, 0x24, 0x1A, 0x05};
+inline constexpr ThemeColor kReferralGoldInk{{255, 0x24, 0x1A, 0x05}, {255, 0x24, 0x1A, 0x05}};
 
 // ---- connect status ----
 // The dot beside the connect status line, from android's
 // circle_indicator_{green,yellow,blue} drawables. The connecting yellow is
 // Yellow400 (NOT the pale kAccent) and the idle blue is Blue500 (neither
 // kToggleAccent/Blue400 nor kUrElectricBlue/Blue600) -- both are ramp steps
-// nothing else on windows uses yet.
-inline constexpr winrt::Windows::UI::Color kStatusConnecting{255, 0xE6, 0xEA, 0x23};
-inline constexpr winrt::Windows::UI::Color kStatusIdle{255, 0x2A, 0x60, 0xFF};
+// nothing else on windows uses yet. Light: the idle blue stays (3.7:1, an
+// icon), the yellow darkens to a gold an icon reads in.
+inline constexpr ThemeColor kStatusConnecting{{255, 0xE6, 0xEA, 0x23}, {255, 0x9C, 0x70, 0x00}};
+inline constexpr ThemeColor kStatusIdle{{255, 0x2A, 0x60, 0xFF}, {255, 0x2A, 0x60, 0xFF}};
 
 // ---- chart / series semantics ----
 // bytes / contract / local / "on"
-inline constexpr winrt::Windows::UI::Color kUrGreen{255, 0x87, 0xFB, 0x67};
-// packets / companion
-inline constexpr winrt::Windows::UI::Color kUrPink{255, 0xED, 0x8F, 0xFF};
-// blocked bytes
-inline constexpr winrt::Windows::UI::Color kUrCoral{255, 0xFF, 0x6C, 0x58};
+inline constexpr ThemeColor kUrGreen{{255, 0x87, 0xFB, 0x67}, {255, 0x14, 0x5F, 0x28}};
+// packets / companion; light: the link pink
+inline constexpr ThemeColor kUrPink{{255, 0xED, 0x8F, 0xFF}, {255, 0xA4, 0x17, 0xB4}};
+// blocked bytes; light: the location globe's coral (3.2:1, an icon color, so
+// never text: kErrorText is the coral as text)
+inline constexpr ThemeColor kUrCoral{{255, 0xFF, 0x6C, 0x58}, {255, 0xE5, 0x35, 0x1D}};
+// the coral as text (URInlineErrorText, a blocked chip); light: a red that reads
+inline constexpr ThemeColor kErrorText{{255, 0xFF, 0x6C, 0x58}, {255, 0xA0, 0x22, 0x1A}};
 // used balance (usage bar); the P2P transport segment
-inline constexpr winrt::Windows::UI::Color kUrElectricBlue{255, 0x00, 0x39, 0xDE};
+inline constexpr ThemeColor kUrElectricBlue{{255, 0x00, 0x39, 0xDE}, {255, 0x00, 0x39, 0xDE}};
+// the connect hero's disc, ring, pulse and halo: the electric blue in the dark
+// theme, android's connect circle blue in the light one
+inline constexpr ThemeColor kConnectCore{{255, 0x00, 0x39, 0xDE}, {255, 0x2A, 0x60, 0xFF}};
 // ---- transport bar (TRANSPORTSTATS) ----
 // The two brand tokens the transport distribution bar needs that nothing else on
 // windows used yet: urLightBlue (H1) and urYellow (whodis pump), byte-matched to
@@ -92,22 +184,34 @@ inline constexpr winrt::Windows::UI::Color kUrElectricBlue{255, 0x00, 0x39, 0xDE
 // whodis kUrPink, P2P kUrElectricBlue, queued kTextFaint (dark, so it cannot be
 // confused with the pale H1 blue). Coral is deliberately NOT a transport color
 // -- the Blocked chart next to the bar is coral.
-inline constexpr winrt::Windows::UI::Color kUrLightBlue{255, 0xD6, 0xE6, 0xF4};
-inline constexpr winrt::Windows::UI::Color kUrYellow{255, 0xE6, 0xEA, 0x23};
+inline constexpr ThemeColor kUrLightBlue{{255, 0xD6, 0xE6, 0xF4}, {255, 0x2C, 0x5F, 0x8F}};
+inline constexpr ThemeColor kUrYellow{{255, 0xE6, 0xEA, 0x23}, {255, 0x9C, 0x70, 0x00}};
 // blocked packets (maroon reads as near-black against the dark background)
-inline constexpr winrt::Windows::UI::Color kUrMutedCoral{255, 0xC8, 0x60, 0x4F};
+inline constexpr ThemeColor kUrMutedCoral{{255, 0xC8, 0x60, 0x4F}, {255, 0xA0, 0x40, 0x30}};
 // idle / none status (0 network peers): amber
-inline constexpr winrt::Windows::UI::Color kUrAmber{255, 0xF5, 0xC2, 0x42};
+inline constexpr ThemeColor kUrAmber{{255, 0xF5, 0xC2, 0x42}, {255, 0x73, 0x4A, 0x00}};
 
-inline winrt::Windows::UI::Color WithAlpha(winrt::Windows::UI::Color c, uint8_t a) {
+constexpr winrt::Windows::UI::Color WithAlpha(winrt::Windows::UI::Color c, uint8_t a) {
   c.A = a;
   return c;
 }
+// the token at alpha `a` in both themes
+constexpr ThemeColor WithAlpha(ThemeColor c, uint8_t a) {
+  c.dark.A = a;
+  c.light.A = a;
+  return c;
+}
 
+// A brush of one color, never shared: its owner may recolor it.
 inline winrt::Microsoft::UI::Xaml::Media::SolidColorBrush MakeBrush(
     winrt::Windows::UI::Color c) {
   return winrt::Microsoft::UI::Xaml::Media::SolidColorBrush(c);
 }
+
+// The token's live brush (Theme.cpp), on the UI thread. It is shared and the
+// theme recolors it, so its users never recolor it. A token that is the same
+// in both themes gets a brush of its own.
+winrt::Microsoft::UI::Xaml::Media::SolidColorBrush MakeBrush(ThemeColor c);
 
 inline winrt::Microsoft::UI::Xaml::Media::SolidColorBrush TextBrush() {
   return MakeBrush(kText);

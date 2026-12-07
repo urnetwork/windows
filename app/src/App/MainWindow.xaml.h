@@ -38,7 +38,9 @@
 #include "SessionsPage.h"
 #include "SettingsPage.h"
 #include "SubscriptionBalance.h"
+#include "Theme.h"
 #include "UpdateChecker.h"
+#include "UrColors.h"
 #include "UrComponents.h"
 #include "UsageBar.h"
 #include "WalletPage.h"
@@ -186,7 +188,7 @@ struct MainWindow : MainWindowT<MainWindow> {
   // second switch over LiveStats.connectionStatus in this file would be a
   // second place for the strip and the connect screen to disagree.
   void ApplyStatusStripConnection(winrt::hstring const& text,
-                                  winrt::Windows::UI::Color dot);
+                                  urnw::colors::ThemeColor dot);
   // The hero canvas's two non-connection states (iOS ConnectButtonView parity).
   // Deliberately the SAME two expressions UpdateBalanceWarning gates the InfoBar
   // on, read from here rather than recomputed in ConnectPage, so the hero and
@@ -601,7 +603,7 @@ struct MainWindow : MainWindowT<MainWindow> {
   // whether they are ALLOWED to write it (ApplyStatusStripConnection refuses a
   // signed-out push; the preview sample refuses nothing); this just renders.
   void RenderStatusState(winrt::hstring const& text,
-                         winrt::Windows::UI::Color dot);
+                         urnw::colors::ThemeColor dot);
   // Re-renders the fields the strip owns itself (network, provider, traffic)
   // and gates the whole strip on there being a session to describe.
   void ApplyStatusStrip();
@@ -710,6 +712,12 @@ struct MainWindow : MainWindowT<MainWindow> {
   // UI-thread copy the render reads.
   void ApplyUpdateChecker();  // fan the snapshot out to the pages
   void OnUpdateBannerAction();  // Update / retry, or re-reveal the manual zip
+
+  // The window's surfaces that bake a color where no live brush reaches (the
+  // peers list's fade, a gradient), drawn again at each change of theme
+  // (Theme.h) through themeSurfaces_.
+  void ApplyThemeSurfaces();
+  urnw::theme::Subscription themeSurfaces_;
 
   std::unique_ptr<urnw::LoginPage> login_;
   std::unique_ptr<urnw::ConnectPage> connect_;
@@ -825,7 +833,7 @@ struct MainWindow : MainWindowT<MainWindow> {
   // until the next push — which under a pinned preview sample never comes. Same
   // lesson as sessionFailure_, one layer up.
   winrt::hstring statusStateText_;
-  winrt::Windows::UI::Color statusStateDot_{};
+  urnw::colors::ThemeColor statusStateDot_{};
   // Everything after the state field, hidden as a group when there is no
   // session: three captions over three blanks says less than one honest line.
   std::vector<winrt::Microsoft::UI::Xaml::UIElement> statusSessionParts_;

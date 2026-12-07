@@ -140,6 +140,10 @@ app_split_active_none
 app_split_precedence_note
 app_split_rules
 app_version
+appearance
+appearance_auto_note
+appearance_dark
+appearance_light
 apple
 apple_sign_in_method_added
 apps

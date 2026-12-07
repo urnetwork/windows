@@ -465,9 +465,10 @@ func TestSlowInternetPillWiring(t *testing.T) {
 		definitionBody(t, "SlowInternetPill.cpp", pill, "bool SlowInternetPill::AnimationsEnabled() const {"),
 		"UISettings().AnimationsEnabled()")
 
-	// the look: 0x59 of 0xFF is the 35% outline
+	// the look: 0x59 of 0xFF is the 35% outline; the fill is the readout
+	// pill's token, black on the dark page (and white on the light one)
 	provideRequire(t, "SlowInternetPill.cpp", pill,
-		"constexpr winrt::Windows::UI::Color kPillFill{255, 0, 0, 0};",
+		"constexpr colors::ThemeColor kPillFill = colors::kPillFill;",
 		"constexpr uint8_t kOutlineAlpha = 0x59;",
 		"constexpr double kPillHeight = 30;")
 	provideRequire(t, "SlowInternetPill::SlowInternetPill",

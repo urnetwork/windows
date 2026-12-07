@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- URnetwork app resources. The app runs the brand dark theme (macOS parity):
-     #101010 background, #1C1C1C cards, pale yellow accent for primary actions,
-     brand blue for switch on-states. The Ur* brushes mirror UrColors.h - keep
-     the two in sync.
+<!-- URnetwork app resources. The brand dark theme (macOS parity): #101010
+     background, #1C1C1C cards, pale yellow accent for primary actions, brand
+     blue for switch on-states; and its light (dim) theme, colors only (Theme.h,
+     owner 2026-12-07). The Ur* brushes mirror UrColors.h's tokens in their dark
+     values - keep the two in sync (tests/theme_tokens_test.go) - and the theme
+     recolors them in place for the light one (Theme.cpp kXamlBrushes), so a
+     StaticResource that names one follows the theme. Application.RequestedTheme
+     stays Dark: the window's root and each dialog carry the theme shown.
      SPDX-License-Identifier: MPL-2.0 -->
 <Application
     x:Class="URnetwork.App"
@@ -25,7 +29,8 @@
                      the lookup a control template actually reaches. -->
                 <ResourceDictionary>
                     <ResourceDictionary.ThemeDictionaries>
-                        <!-- "Default" is the dark dictionary; the app requests Dark. -->
+                        <!-- "Default" is the dark dictionary; "Light" below is the
+                             light theme's. -->
                         <ResourceDictionary x:Key="Default">
                             <!-- pale yellow accent for primary buttons (Connect, dialog
                                  primaries), with dark text for contrast. NOTE: the login
@@ -209,6 +214,89 @@
                             <SolidColorBrush x:Key="SelectorBarItemPillFill" Color="#638BFC" />
                             <SolidColorBrush x:Key="SelectorBarItemBackgroundSelected" Color="#26638BFC" />
                         </ResourceDictionary>
+
+                        <!-- The light (dim) theme (owner, 2026-12-07; Theme.h):
+                             every key above, with the light values of the tokens
+                             they mirror in UrColors.h. The same keys, so no control
+                             falls back to WinUI's stock light colors or faces; the
+                             window's root and each dialog switch between the two
+                             dictionaries with RequestedTheme. The page #DCDFE4, the
+                             raised surface #E9EBEF (the nav pane, as android's
+                             bottom bar), text #101010 and #4A4D52, the button blue
+                             #2A60FF and the active tab #C320D9 (the selection
+                             indicator, as android's active tab icon) are the map's;
+                             the hover, pressed and selected steps are derived from
+                             them. -->
+                        <ResourceDictionary x:Key="Light">
+                            <SolidColorBrush x:Key="AccentButtonBackground" Color="#E2EE8A" />
+                            <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#D8E57A" />
+                            <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#CDDB6C" />
+                            <SolidColorBrush x:Key="AccentButtonBackgroundDisabled" Color="#33E2EE8A" />
+                            <SolidColorBrush x:Key="AccentButtonForeground" Color="#101010" />
+                            <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#101010" />
+                            <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#101010" />
+                            <SolidColorBrush x:Key="AccentButtonForegroundDisabled" Color="#66101010" />
+                            <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="Transparent" />
+                            <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="Transparent" />
+                            <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="Transparent" />
+                            <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#2A60FF" />
+                            <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#4A78FF" />
+                            <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#2350D6" />
+                            <SolidColorBrush x:Key="ToggleSwitchFillOnDisabled" Color="#332A60FF" />
+                            <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#2A60FF" />
+                            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#4A78FF" />
+                            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#2350D6" />
+                            <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#101010" />
+                            <FontFamily x:Key="ContentControlThemeFontFamily">ms-appx:///Assets/Fonts/pp_neue_montreal_regular.ttf#PP Neue Montreal</FontFamily>
+                            <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
+                            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+                            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+                            <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="Transparent" />
+                            <SolidColorBrush x:Key="TextControlBorderBrush" Color="#5C6066" />
+                            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#5C6066" />
+                            <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#2A60FF" />
+                            <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="Transparent" />
+                            <SolidColorBrush x:Key="TextControlForeground" Color="#101010" />
+                            <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#101010" />
+                            <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#101010" />
+                            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#5C6066" />
+                            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#5C6066" />
+                            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#5C6066" />
+                            <Thickness x:Key="TextControlBorderThemeThickness">0,0,0,1</Thickness>
+                            <Thickness x:Key="TextControlBorderThemeThicknessFocused">0,0,0,1</Thickness>
+                            <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
+                            <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
+                            <Thickness x:Key="NavigationViewContentGridBorderThickness">0</Thickness>
+                            <CornerRadius x:Key="NavigationViewContentGridCornerRadius">0</CornerRadius>
+                            <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#E9EBEF" />
+                            <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#E9EBEF" />
+                            <SolidColorBrush x:Key="NavigationViewTopPaneBackground" Color="#E9EBEF" />
+                            <SolidColorBrush x:Key="SplitViewPaneBackground" Color="#E9EBEF" />
+                            <SolidColorBrush x:Key="NavigationViewItemSeparatorForeground" Color="#1F101010" />
+                            <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#C320D9" />
+                            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="#DCDFE4" />
+                            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="#D3D6DC" />
+                            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPressed" Color="#D3D6DC" />
+                            <SolidColorBrush x:Key="NavigationViewItemBackgroundPointerOver" Color="#DCDFE4" />
+                            <SolidColorBrush x:Key="NavigationViewItemBackgroundPressed" Color="#D3D6DC" />
+                            <SolidColorBrush x:Key="NavigationViewItemForeground" Color="#4A4D52" />
+                            <SolidColorBrush x:Key="NavigationViewItemForegroundSelected" Color="#101010" />
+                            <SolidColorBrush x:Key="NavigationViewItemForegroundPointerOver" Color="#101010" />
+                            <SolidColorBrush x:Key="NavigationViewItemForegroundPressed" Color="#101010" />
+                            <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPointerOver" Color="#101010" />
+                            <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPressed" Color="#101010" />
+                            <!-- the bar on the raised surface, its icons in the
+                                 tokens' light values under WinUI's light
+                                 TextFillColorInverse glyph, which is white -->
+                            <SolidColorBrush x:Key="InfoBarSuccessSeverityBackgroundBrush" Color="#E9EBEF" />
+                            <SolidColorBrush x:Key="InfoBarSuccessSeverityIconBackground" Color="#145F28" />
+                            <SolidColorBrush x:Key="InfoBarErrorSeverityBackgroundBrush" Color="#E9EBEF" />
+                            <SolidColorBrush x:Key="InfoBarErrorSeverityIconBackground" Color="#E5351D" />
+                            <SolidColorBrush x:Key="InfoBarWarningSeverityBackgroundBrush" Color="#E9EBEF" />
+                            <SolidColorBrush x:Key="InfoBarWarningSeverityIconBackground" Color="#734A00" />
+                            <SolidColorBrush x:Key="SelectorBarItemPillFill" Color="#2A60FF" />
+                            <SolidColorBrush x:Key="SelectorBarItemBackgroundSelected" Color="#262A60FF" />
+                        </ResourceDictionary>
                     </ResourceDictionary.ThemeDictionaries>
                 </ResourceDictionary>
             </ResourceDictionary.MergedDictionaries>
@@ -305,11 +393,20 @@
                  spends them. -->
             <SolidColorBrush x:Key="UrCardHoverBrush" Color="#242424" />
             <SolidColorBrush x:Key="UrCardPressedBrush" Color="#2A2A2A" />
+            <!-- a pane row's hover and selection fill: the card's color here,
+                 the hover step in the light theme, where the card is the
+                 page's color (kRowFill) -->
+            <SolidColorBrush x:Key="UrRowFillBrush" Color="#1C1C1C" />
             <SolidColorBrush x:Key="UrBorderBrush" Color="#1FFFFFFF" />
             <!-- the same edge, one step up, for a card the pointer is over: the
                  hover fill alone moves #1C1C1C to #242424, which is under the
                  just-noticeable difference on most panels. -->
             <SolidColorBrush x:Key="UrBorderStrongBrush" Color="#38FFFFFF" />
+            <!-- a placeholder's bar (UrSkeletonStyle) -->
+            <SolidColorBrush x:Key="UrSkeletonBrush" Color="#14FFFFFF" />
+            <!-- the referral crowning's cover, and the well its code sits in -->
+            <SolidColorBrush x:Key="UrScrimBrush" Color="#F5101010" />
+            <SolidColorBrush x:Key="UrScrimWellBrush" Color="#59000000" />
             <SolidColorBrush x:Key="UrTextBrush" Color="#F8F8F8" />
             <SolidColorBrush x:Key="UrTextMutedBrush" Color="#989898" />
             <SolidColorBrush x:Key="UrTextFaintBrush" Color="#5A5A5A" />
@@ -317,6 +414,9 @@
                  primary action's label, which needs 4.5:1 on #638BFC at 14sp and
                  gets 5.9:1 here against white's 3.0:1. -->
             <SolidColorBrush x:Key="UrInverseTextBrush" Color="#101010" />
+            <!-- text on the action blue (kOnAction): the same ink here, white on
+                 the light theme's #2A60FF, where the ink is 3.8:1 -->
+            <SolidColorBrush x:Key="UrOnActionBrush" Color="#101010" />
             <SolidColorBrush x:Key="UrDangerBrush" Color="#F8523B" />
             <SolidColorBrush x:Key="UrAccentBrush" Color="#EFF7BB" />
             <SolidColorBrush x:Key="UrGreenBrush" Color="#87FB67" />
@@ -337,6 +437,9 @@
                  than the Pro gold so the Pro ring keeps its meaning while
                  referral royalty gets its own. Ink is the site's text-on-gold. -->
             <SolidColorBrush x:Key="UrReferralGoldBrush" Color="#F5B93C" />
+            <!-- the gold as a fill under the ink: bright in both themes, where
+                 UrReferralGoldBrush (edges) darkens in the light one -->
+            <SolidColorBrush x:Key="UrReferralGoldFillBrush" Color="#F5B93C" />
             <SolidColorBrush x:Key="UrReferralGoldLightBrush" Color="#FFD76A" />
             <SolidColorBrush x:Key="UrReferralGoldPaleBrush" Color="#FFE38A" />
             <SolidColorBrush x:Key="UrReferralGoldInkBrush" Color="#241A05" />
@@ -671,7 +774,7 @@
                  hairline along its top edge, so it reads as chrome belonging to
                  the window rather than as one more module on the page. -->
             <Style x:Key="UrStatusStripStyle" TargetType="Border">
-                <Setter Property="Background" Value="#151515" />
+                <Setter Property="Background" Value="{StaticResource UrSheetBrush}" />
                 <Setter Property="BorderBrush" Value="{StaticResource UrBorderBrush}" />
                 <Setter Property="BorderThickness" Value="0,1,0,0" />
                 <Setter Property="Padding" Value="16,7" />
@@ -981,7 +1084,7 @@
                  rendered transparent). The shimmer is a slow opacity breath the
                  kit begins only while UISettings.AnimationsEnabled. -->
             <Style x:Key="UrSkeletonStyle" TargetType="Border">
-                <Setter Property="Background" Value="#14FFFFFF" />
+                <Setter Property="Background" Value="{StaticResource UrSkeletonBrush}" />
                 <Setter Property="CornerRadius" Value="4" />
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
                 <Setter Property="VerticalAlignment" Value="Stretch" />
@@ -1036,7 +1139,7 @@
                                         <VisualState x:Name="Normal" />
                                         <VisualState x:Name="PointerOver">
                                             <VisualState.Setters>
-                                                <Setter Target="Root.Background" Value="{StaticResource UrCardBrush}" />
+                                                <Setter Target="Root.Background" Value="{StaticResource UrRowFillBrush}" />
                                             </VisualState.Setters>
                                         </VisualState>
                                         <VisualState x:Name="Pressed">
@@ -1188,7 +1291,9 @@
                    3.0:1. That passes AA for URButton's 24sp NeueBit Bold (large
                    text, 3:1) and FAILS for this button's 14sp SemiBold, which
                    needs 4.5:1. #101010 on #638BFC is 5.9:1. Contrast decides
-                   the foreground; the hue still says "action".
+                   the foreground; the hue still says "action". The same rule
+                   makes it white in the light theme (UrOnActionBrush): on the
+                   button blue #2A60FF white is 5.0:1 and #101010 3.8:1.
 
                  The template is UrButtonBaseStyle's — the Material state layer,
                  a translucent wash of the CONTENT colour — so one template
@@ -1196,7 +1301,7 @@
                  has to set Background/Foreground/BorderBrush. -->
             <Style x:Key="UrPaneActionPrimaryStyle" TargetType="Button" BasedOn="{StaticResource UrButtonBaseStyle}">
                 <Setter Property="Background" Value="{StaticResource UrBlueMediumBrush}" />
-                <Setter Property="Foreground" Value="{StaticResource UrInverseTextBrush}" />
+                <Setter Property="Foreground" Value="{StaticResource UrOnActionBrush}" />
                 <Setter Property="BorderBrush" Value="Transparent" />
                 <Setter Property="BorderThickness" Value="0" />
                 <Setter Property="CornerRadius" Value="4" />
@@ -1220,6 +1325,9 @@
                  the dark wash works on lime unchanged. -->
             <Style x:Key="UrPaneActionEarningsStyle" TargetType="Button" BasedOn="{StaticResource UrPaneActionPrimaryStyle}">
                 <Setter Property="Background" Value="{StaticResource UrAccentBrush}" />
+                <!-- the dark ink on the lime in both themes: the primary's words
+                     turn white on the light theme's blue -->
+                <Setter Property="Foreground" Value="{StaticResource UrInverseTextBrush}" />
             </Style>
 
             <!-- The same control, de-emphasised: same geometry, same position,

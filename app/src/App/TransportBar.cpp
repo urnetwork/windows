@@ -75,22 +75,22 @@ TextBlock MakeLabel(hstring const& text, double fontSize, Brush const& brush) {
   return tb;
 }
 
-ShapeEllipse MakeDot(winrt::Windows::UI::Color color) {
+ShapeEllipse MakeDot(colors::ThemeColor color) {
   ShapeEllipse dot;
   dot.Width(kDotSize);
   dot.Height(kDotSize);
-  dot.Fill(SolidColorBrush(color));
+  dot.Fill(colors::MakeBrush(color));
   dot.VerticalAlignment(VerticalAlignment::Center);
   return dot;
 }
 
 // a hollow dot in the transport's color: the color mapping stays legible while
 // the transport is idle (the unused footer)
-ShapeEllipse MakeHollowDot(winrt::Windows::UI::Color color) {
+ShapeEllipse MakeHollowDot(colors::ThemeColor color) {
   ShapeEllipse dot;
   dot.Width(kDotSize);
   dot.Height(kDotSize);
-  dot.Stroke(SolidColorBrush(colors::WithAlpha(color, 153)));  // 0.6 alpha
+  dot.Stroke(colors::MakeBrush(colors::WithAlpha(color, 153)));  // 0.6 alpha
   dot.StrokeThickness(1);
   dot.VerticalAlignment(VerticalAlignment::Center);
   return dot;
@@ -236,7 +236,7 @@ hstring TransportDetail(std::string const& transportType) {
   return hstring{};
 }
 
-winrt::Windows::UI::Color TransportColor(std::string const& transportType) {
+colors::ThemeColor TransportColor(std::string const& transportType) {
   if (transportType == urnet::TransportTypeH3) return colors::kUrGreen;
   if (transportType == urnet::TransportTypeH1) return colors::kUrLightBlue;
   if (transportType == urnet::TransportTypeDns) return colors::kUrPink;
@@ -397,7 +397,7 @@ void TransportBar::EnsureSegments(size_t count) {
     const std::string& type = distribution_.shares[i].transportType;
     if (segmentTypes_[i] != type) {
       segmentTypes_[i] = type;
-      segments_[i].Fill(SolidColorBrush(TransportColor(type)));
+      segments_[i].Fill(colors::MakeBrush(TransportColor(type)));
     }
   }
 }

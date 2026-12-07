@@ -16,6 +16,7 @@
 #include "PageContext.h"  // pages::AdvW — the two recovery items' labels
 #include "Startup.h"  // FailVisible, at the window-procedure boundary
 #include "Strings.h"
+#include "Theme.h"    // the menus follow the app's theme; Auto follows Windows's mode
 #include "resource.h"
 
 namespace urnw {
@@ -138,6 +139,8 @@ bool TrayIcon::Create(HINSTANCE instance, Callbacks callbacks) {
     LogError("tray: CreateWindow failed: {}", ::GetLastError());
     return false;
   }
+  // this window's menus wear the app's theme (Theme.h)
+  theme::SetMenuOwner(hwnd_);
 
   return AddIcon();
 }
@@ -501,8 +504,12 @@ LRESULT CALLBACK TrayIcon::WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
         self->OnInitMenuPopup(reinterpret_cast<HMENU>(wParam));
         return 0;
       case WM_SETTINGCHANGE:
-        if (lParam && wcscmp(reinterpret_cast<const wchar_t*>(lParam), L"ImmersiveColorSet") == 0)
+        // Windows's colors changed: the taskbar's mode picks the icon, and
+        // the apps' mode is what the Auto appearance follows (Theme.h)
+        if (lParam && wcscmp(reinterpret_cast<const wchar_t*>(lParam), L"ImmersiveColorSet") == 0) {
           self->OnThemeChanged();
+          theme::OnSystemColorsChanged();
+        }
         return 0;
       case WM_SYSCOMMAND:
         // Alt+F4 while this hidden window still holds the foreground after the

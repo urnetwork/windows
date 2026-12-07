@@ -960,8 +960,11 @@ func settlementV2ClaimStyleMisses(mainWindow, appXaml string) []string {
 			misses = append(misses, "MainWindow.xaml: settlement v2's Claim sets a "+own+" of its own")
 		}
 	}
+	// the fill, then the dark ink on it in both themes (the primary's words are
+	// white on the light theme's blue), and nothing of its own besides
 	if !regexp.MustCompile(`<Style x:Key="UrPaneActionEarningsStyle" TargetType="Button" BasedOn="\{StaticResource UrPaneActionPrimaryStyle\}">\s*` +
-		`<Setter Property="Background" Value="\{StaticResource UrAccentBrush\}" />\s*</Style>`).MatchString(appXaml) {
+		`<Setter Property="Background" Value="\{StaticResource UrAccentBrush\}" />\s*(?:<!--(?s:.*?)-->\s*)?` +
+		`<Setter Property="Foreground" Value="\{StaticResource UrInverseTextBrush\}" />\s*</Style>`).MatchString(appXaml) {
 		misses = append(misses, "App.xaml: the earnings action is no longer the primary action filled with the UrAccentBrush resource")
 	}
 	return misses

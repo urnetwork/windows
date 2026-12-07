@@ -1656,6 +1656,22 @@ class SdkHost {
   // or a read again that found it changed. Called on the thread that
   // published, under no lock of this host's: the page marshals to its own.
   void SetStoredKillSwitchHandler(std::function<void(bool killSwitch)> handler);
+  // ---- the Appearance setting (Theme.h) ----
+  // The appearance the local state keeps (urnet::AppearanceAuto, Dark or
+  // Light), across a sign-out and signed out too; Auto before Initialize or
+  // when it does not read. The sdk reads one small file and takes no lock for
+  // it, and this host takes only the read handle's, so the UI thread asks it,
+  // once, before the window is built.
+  std::string StoredAppearance() const;
+  // Stores the appearance on the file worker (PostFileWork): the sdk's write
+  // takes its auth state lock, which a sign-in's write holds through its sync
+  // to disk, so the UI thread never waits for it.
+  void SetAppearance(std::string appearance);
+  // Tells the theme the appearance the local state keeps when it changes under
+  // the app: the sdk's listener (on the writer's thread; the app's own writes
+  // are not told back), and the local state a new network space brings
+  // (ApplyNetworkServer). Under no lock of this host's; the caller marshals.
+  void SetAppearanceHandler(std::function<void(std::string appearance)> handler);
   std::string StoredProvideControlMode();
   PerformanceSettings StoredPerformanceSettings();
   void SetExtenderStatusHandler(ExtenderStatusHandler h) {
@@ -3165,6 +3181,17 @@ class SdkHost {
   // localStateReadMutex_, never the reverse; no sdk call runs under it
   mutable std::mutex localStateReadMutex_;
   std::shared_ptr<const urnet::LocalState> localStateRead_;
+  // SetAppearanceHandler's, and the sdk's appearance listener on the state
+  // localState_ names (WatchAppearanceLocked, set with it), under a leaf lock:
+  // no sdk call runs under it.
+  mutable std::mutex appearanceMutex_;
+  std::function<void(std::string appearance)> appearanceHandler_;
+  std::optional<urnet::Sub> appearanceSub_;
+  // listens for the appearance on the state localState_ names; called right
+  // after each PublishLocalStateReadLocked, with mutex_ held
+  void WatchAppearanceLocked();
+  // hands `appearance` to SetAppearanceHandler's handler, under no lock
+  void TellAppearance(std::string appearance);
   // The stored sign-in as the newest read shown found it (PublishStoredSignIn),
   // and the revisions of the reads begun and of the read shown. A leaf lock:
   // nothing else is taken and no sdk call runs under it.

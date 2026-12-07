@@ -17,6 +17,7 @@
 #include "PageContext.h"
 #include "SnConsentPresentation.h"
 #include "Strings.h"
+#include "Theme.h"
 #include "UrColors.h"
 
 using namespace winrt;
@@ -37,6 +38,7 @@ winrt::fire_and_forget ChooseBittensorWallet(
   dialog.Title(winrt::box_value(Loc("bittensor_choose_wallet")));
   dialog.CloseButtonText(Loc("cancel"));
   dialog.Background(colors::SheetBrush());
+  theme::Track(dialog);
 
   auto choice = std::make_shared<int>(-1);
   StackPanel list;
@@ -158,6 +160,7 @@ winrt::fire_and_forget EnterConsentColdkey(
   dialog.CloseButtonText(Loc("cancel"));
   dialog.DefaultButton(ContentDialogButton::Primary);
   dialog.Background(colors::SheetBrush());
+  theme::Track(dialog);
 
   // the SDK's own ss58 rule, before any request is made for the address
   auto coldkey = std::make_shared<std::string>();

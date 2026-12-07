@@ -411,6 +411,9 @@ void SettingsPage::BuildGeneralSection(Panel const& host) {
   // leaderboard has no panel heading under its destination title.
   auto card = Card(host);
 
+  // Appearance first: what every other row here is drawn in.
+  BuildAppearanceRow(card);
+
   // The product-updates row in a panel of its own, so the prompt's Open
   // Settings can bring all of it into view (RevealProductUpdates).
   productUpdatesRows_ = StackPanel();
@@ -484,6 +487,86 @@ void SettingsPage::BuildGeneralSection(Panel const& host) {
   launchAtStartup_ = ToggleRow(card, Loc("launch_urnetwork_on_system_startup"), hstring{});
   ApplyLaunchAtStartup();
   launchAtStartup_.Toggled([this](auto const&, auto const&) { OnLaunchAtStartupToggled(); });
+}
+
+// Appearance (owner, 2026-12-07): Dark, Light or Auto in the app's segmented
+// control (the SelectorBar Connect options' window type is), Auto by default,
+// and the line that says what Auto does, as the mock draws it: the title, the
+// three choices, the note. The choice is the sdk's (Theme.h): this row shows
+// the theme's and hands a tap to it, which stores it and recolors the app at
+// once. A pane row of its own, with the 12px inset and the bottom hairline.
+void SettingsPage::BuildAppearanceRow(Panel const& host) {
+  StackPanel column;
+  column.Spacing(6);
+
+  TextBlock title;
+  title.Style(Lookup(L"UrRowTitleStyle"));
+  title.Text(Loc("appearance"));
+  // the bar carries the same name; the title is not a second item to read
+  Automation::AutomationProperties::SetAccessibilityView(title, Automation::Peers::AccessibilityView::Raw);
+  column.Children().Append(title);
+
+  appearanceBar_ = SelectorBar();
+  appearanceBar_.HorizontalAlignment(HorizontalAlignment::Left);
+  Automation::AutomationProperties::SetName(appearanceBar_, Loc("appearance"));
+  Automation::AutomationProperties::SetAutomationId(appearanceBar_, L"acceptance.settings.appearance");
+  appearanceDark_ = SelectorBarItem();
+  appearanceDark_.Text(Loc("appearance_dark"));
+  appearanceLight_ = SelectorBarItem();
+  appearanceLight_.Text(Loc("appearance_light"));
+  // "Auto" is the store's window_type_auto, the same word in every language
+  appearanceAuto_ = SelectorBarItem();
+  appearanceAuto_.Text(Loc("window_type_auto"));
+  appearanceBar_.Items().Append(appearanceDark_);
+  appearanceBar_.Items().Append(appearanceLight_);
+  appearanceBar_.Items().Append(appearanceAuto_);
+  appearanceBar_.SelectionChanged(
+      [this](SelectorBar const&, SelectorBarSelectionChangedEventArgs const&) { OnAppearanceChanged(); });
+  column.Children().Append(appearanceBar_);
+
+  TextBlock note;
+  note.Style(Lookup(L"UrRowNoteStyle"));
+  note.Text(Loc("appearance_auto_note"));
+  note.TextWrapping(TextWrapping::Wrap);
+  note.TextTrimming(TextTrimming::None);
+  column.Children().Append(note);
+  Automation::AutomationProperties::SetFullDescription(appearanceBar_, note.Text());
+
+  Border row;
+  row.Padding(ThicknessHelper::FromLengths(12, 10, 12, 10));
+  row.BorderBrush(colors::BorderBrush());
+  row.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
+  row.Child(column);
+  host.Children().Append(row);
+
+  ApplyAppearanceChoice();
+  // the choice can change under the page (the sdk's listener, a new network
+  // space); the bar follows
+  appearanceSubscription_ = theme::Subscribe([this] { ApplyAppearanceChoice(); });
+}
+
+void SettingsPage::ApplyAppearanceChoice() {
+  if (!appearanceBar_) return;
+  SelectorBarItem item = appearanceAuto_;
+  switch (theme::CurrentChoice()) {
+    case appearance::Choice::Dark: item = appearanceDark_; break;
+    case appearance::Choice::Light: item = appearanceLight_; break;
+    case appearance::Choice::Auto: break;
+  }
+  if (appearanceBar_.SelectedItem() == item) return;
+  applyingAppearance_ = true;
+  appearanceBar_.SelectedItem(item);
+  applyingAppearance_ = false;
+}
+
+void SettingsPage::OnAppearanceChanged() {
+  if (applyingAppearance_) return;
+  const SelectorBarItem item = appearanceBar_.SelectedItem();
+  if (!item) return;
+  appearance::Choice choice = appearance::Choice::Auto;
+  if (item == appearanceDark_) choice = appearance::Choice::Dark;
+  if (item == appearanceLight_) choice = appearance::Choice::Light;
+  theme::SetChoice(choice);
 }
 
 // The email block under the product-updates toggle, on the pane's rhythm: the

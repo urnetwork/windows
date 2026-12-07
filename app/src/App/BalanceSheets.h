@@ -25,6 +25,7 @@
 #include "FreeRefreshTicker.h"
 #include "CryptoInvoice.h"
 #include "CryptoPayViews.h"
+#include "Theme.h"
 
 namespace urnw {
 
@@ -352,6 +353,8 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   // it is created per attempt (a closed WebView2 cannot be revived)
   winrt::Microsoft::UI::Xaml::Controls::Grid webviewSlot_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::WebView2 webview_{nullptr};
+  // sets webview_'s backdrop color again when the theme changes (Theme.h)
+  theme::Subscription themeBackdrop_;
   winrt::Microsoft::UI::Xaml::Controls::ProgressRing checkoutRing_{nullptr};
   // the plan cards: the picker the onboarding welcome page shows (yearly in
   // the gold dress with the trial, selected by default; monthly plain, no trial)

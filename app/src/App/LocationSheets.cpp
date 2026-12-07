@@ -18,6 +18,7 @@
 #include "PageContext.h"
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
 #include "Strings.h"  // Narrow: the utf-16 search box into the sdk's utf-8 filter
+#include "Theme.h"    // the sheet's dialog takes the app's theme
 #include "UrColors.h"
 #include "UrComponents.h"
 
@@ -40,8 +41,9 @@ namespace {
 using ShapeEllipse = winrt::Microsoft::UI::Xaml::Shapes::Ellipse;
 
 constexpr winrt::Windows::UI::Color kTransparent{0, 0, 0, 0};
-// amber "unstable location" glyph (no brand yellow; danger red reads too strong)
-constexpr winrt::Windows::UI::Color kUnstable{255, 0xF5, 0xC2, 0x42};
+// amber "unstable location" glyph and line (no brand yellow; danger red reads
+// too strong): the amber token, which the light theme darkens to read as text
+constexpr colors::ThemeColor kUnstable = colors::kUrAmber;
 
 // trailing status glyphs (Segoe Fluent Icons, the FontIcon default font)
 constexpr std::wstring_view kCheckGlyph = L"\uE73E";      // CheckMark (selected)
@@ -103,34 +105,35 @@ void AddDetailNote(Panel const& host, hstring const& text) {
   host.Children().Append(box);
 }
 
-// "AABBCC" / "#AABBCC" / "AARRGGBB" -> Color (fallback muted gray)
-winrt::Windows::UI::Color ColorFromHex(std::string hex) {
+// "AABBCC" / "#AABBCC" / "AARRGGBB" -> Color (fallback muted gray). A token, so
+// the fallback follows the theme; a place's own color is the same in both.
+colors::ThemeColor ColorFromHex(std::string hex) {
   if (!hex.empty() && hex[0] == '#') hex = hex.substr(1);
   auto parse = [&](size_t offset) {
     return static_cast<uint8_t>(std::stoul(hex.substr(offset, 2), nullptr, 16));
   };
   try {
-    if (hex.size() == 6) return {255, parse(0), parse(2), parse(4)};
-    if (hex.size() == 8) return {parse(0), parse(2), parse(4), parse(6)};
+    if (hex.size() == 6) return winrt::Windows::UI::Color{255, parse(0), parse(2), parse(4)};
+    if (hex.size() == 8) return winrt::Windows::UI::Color{parse(0), parse(2), parse(4), parse(6)};
   } catch (...) {
   }
   return colors::kTextMuted;
 }
 
-ShapeEllipse MakeDot(winrt::Windows::UI::Color color, double size) {
+ShapeEllipse MakeDot(colors::ThemeColor color, double size) {
   ShapeEllipse dot;
   dot.Width(size);
   dot.Height(size);
-  dot.Fill(SolidColorBrush(color));
+  dot.Fill(colors::MakeBrush(color));
   dot.VerticalAlignment(VerticalAlignment::Center);
   return dot;
 }
 
-FontIcon MakeGlyph(std::wstring_view glyph, winrt::Windows::UI::Color color) {
+FontIcon MakeGlyph(std::wstring_view glyph, colors::ThemeColor color) {
   FontIcon icon;
   icon.Glyph(hstring{glyph});
   icon.FontSize(14);
-  icon.Foreground(SolidColorBrush(color));
+  icon.Foreground(colors::MakeBrush(color));
   icon.VerticalAlignment(VerticalAlignment::Center);
   return icon;
 }
@@ -142,6 +145,8 @@ ContentDialog MakeDialog(XamlRoot const& root, hstring const& title) {
   dialog.CloseButtonText(Loc("close"));
   // brand sheet surface (android SheetBlack: a sheet sits ABOVE the page)
   dialog.Background(colors::SheetBrush());
+  // a dialog is hosted outside the window's tree: it takes the theme itself
+  theme::Track(dialog);
   return dialog;
 }
 
@@ -165,7 +170,7 @@ Grid MakeRowGrid() {
 // The dot color for a location row: countries key on the country code,
 // everything else on its location/client/group id (mobile parity: solid
 // colors, no flags).
-winrt::Windows::UI::Color LocationColor(const urnet::ConnectLocation& loc) {
+colors::ThemeColor LocationColor(const urnet::ConnectLocation& loc) {
   std::string code;
   if (loc.location_type && *loc.location_type == urnet::LocationTypeCountry &&
       loc.country_code && !loc.country_code->empty()) {
@@ -521,6 +526,11 @@ bool SameColor(winrt::Windows::UI::Color a, winrt::Windows::UI::Color b) {
   return a.A == b.A && a.R == b.R && a.G == b.G && a.B == b.B;
 }
 
+// Two dot tokens are the same in both themes, not only in the one shown.
+bool SameColor(colors::ThemeColor const& a, colors::ThemeColor const& b) {
+  return SameColor(a.dark, b.dark) && SameColor(a.light, b.light);
+}
+
 // The SDK's own state strings (sdk/locations_view_controller.go). Compared by
 // value rather than parsed: they are the wire, and an unrecognised one falls
 // through to "loading", which is the honest answer for "the feed is open and it
@@ -661,7 +671,7 @@ void NetworkPage::OnPeers(std::optional<urnet::NetworkPeerList> peers) {
 }
 
 NetworkPage::LocationRowEntry NetworkPage::MakeRow(
-    hstring const& title, hstring const& meta, winrt::Windows::UI::Color dotColor, bool selected,
+    hstring const& title, hstring const& meta, colors::ThemeColor dotColor, bool selected,
     bool unstable, bool strongPrivacy, bool providing) {
   LocationRowEntry entry;
   Button row;
@@ -747,7 +757,7 @@ void NetworkPage::UpdateListEntry(LocationRowEntry& entry, LocationListSpec cons
     return;
   }
   if (entry.kind != LocationRowKind::Row) return;
-  entry.dot.Fill(SolidColorBrush(spec.dotColor));
+  entry.dot.Fill(colors::MakeBrush(spec.dotColor));
   entry.title.Text(spec.title);
   // The state glyphs, in the row's one fixed order, rebuilt inside the
   // standing row: glyph membership is the rewrite's only shape change.
@@ -1211,7 +1221,7 @@ void NetworkPage::RenderDetail() {
       // (36/40/44) has no 34.
       auto warning = kit::MakePaneRow(36);
       auto text = MakeText(Loc("unstable_providers_warning"), 12,
-                           SolidColorBrush(kUnstable));
+                           colors::MakeBrush(kUnstable));
       text.VerticalAlignment(VerticalAlignment::Center);
       warning.Child(text);
       host.Children().Append(warning);

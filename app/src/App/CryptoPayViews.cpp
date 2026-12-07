@@ -54,11 +54,11 @@ constexpr winrt::Windows::UI::Color kQrLight{255, 0xFF, 0xFF, 0xFF};
 constexpr winrt::Windows::UI::Color kTransparent{0, 0, 0, 0};
 // how long a Copy button says Copied
 constexpr auto kCopiedFor = std::chrono::seconds(2);
-// A coin's mark at full contrast: black on a light theme, white on a dark
-// one, so white on this app's (App.xaml RequestedTheme Dark). Never dimmed,
-// not even for a coin that cannot be paid with now: Solana's and Bittensor's
-// brand rules allow their marks only in black or white (mmm/BTCPAY.md §17.6).
-constexpr winrt::Windows::UI::Color kMarkOnDark{255, 0xFF, 0xFF, 0xFF};
+// A coin's mark at full contrast: white on the dark theme, black on the light
+// one (Theme.h). Never dimmed, not even for a coin that cannot be paid with
+// now: Solana's and Bittensor's brand rules allow their marks only in black or
+// white (mmm/BTCPAY.md §17.6).
+constexpr colors::ThemeColor kMark{{255, 0xFF, 0xFF, 0xFF}, {255, 0x00, 0x00, 0x00}};
 // a mark on the More coins tab, and beside a coin in its list
 constexpr double kTabMarkSize = 16;
 constexpr double kCoinMarkSize = 20;
@@ -145,7 +145,7 @@ std::wstring const& MarkPathData(std::string const& iconKey) {
   return read.emplace(iconKey, std::move(data)).first->second;
 }
 
-// The coin's mark, `size` square at full contrast (kMarkOnDark), or nullptr
+// The coin's mark, `size` square at full contrast (kMark), or nullptr
 // when there is none: the label beside it names the coin either way. Path
 // data (kit::MakeRowPathIcon fills it nonzero, the svg's rule: XAML's default
 // even-odd would hollow out ETH's facets and TAO's stem).
@@ -153,7 +153,7 @@ PathIcon CoinMark(std::string const& iconKey, double size) {
   std::wstring const& data = MarkPathData(iconKey);
   if (data.empty()) return nullptr;
   try {
-    return kit::MakeRowPathIcon(data, cryptopay::kMarkViewBox, size, colors::MakeBrush(kMarkOnDark));
+    return kit::MakeRowPathIcon(data, cryptopay::kMarkViewBox, size, colors::MakeBrush(kMark));
   } catch (...) {
     // markup the reader refused: no mark
     LogWarn("crypto pay: the mark for {} did not load", iconKey);

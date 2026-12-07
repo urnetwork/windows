@@ -19,6 +19,7 @@
 #include "SessionLimitNotice.h"  // a sign-in the account's session cap refused
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
 #include "Strings.h"
+#include "Theme.h"
 #include "UrColors.h"
 #include "UrComponents.h"
 #include "UrIoApproval.h"
@@ -141,6 +142,7 @@ void BrowserApprovalSheet::Build(XamlRoot const& root) {
   dialog_ = ContentDialog();
   dialog_.XamlRoot(root);
   dialog_.Background(colors::SheetBrush());
+  theme::Track(dialog_);
 
   // One cell, every page in it, one visible at a time (UpgradeSheet's pages share a Grid the same way).
   Grid content;

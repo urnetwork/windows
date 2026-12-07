@@ -23,9 +23,10 @@ namespace urnw {
 // it no longer spends coral (red is reserved for danger). ProvideMode is a bit
 // set (0 none, 1 network, 2 friends-and-family, 3 public) — per-case only. One
 // rule shared by the Connect page's provide group and the Earnings page's
-// provide-mode row, so they never disagree.
+// provide-mode row, so they never disagree. The color is a theme token, so a
+// brush made from it follows the theme (UrColors.h).
 struct ProvideModeVisual {
-  winrt::Windows::UI::Color color;
+  urnw::colors::ThemeColor color;
   bool ring;
 };
 
@@ -51,7 +52,7 @@ inline ProvideModeVisual ProvideModeVisualFor(int64_t provideMode, bool paused) 
 // colour. Grey is the muted text colour, green and coral the provide glyph's
 // own, and the yellow is its paused amber, so the extender row and the provide
 // indicator never show two different yellows.
-inline winrt::Windows::UI::Color ExtenderProvideToneColor(ExtenderProvideTone tone) {
+inline urnw::colors::ThemeColor ExtenderProvideToneColor(ExtenderProvideTone tone) {
   switch (tone) {
     case ExtenderProvideTone::Green: return urnw::colors::kUrGreen;
     case ExtenderProvideTone::Yellow: return urnw::colors::kUrAmber;
@@ -63,8 +64,9 @@ inline winrt::Windows::UI::Color ExtenderProvideToneColor(ExtenderProvideTone to
 
 // The state line's colour: UrErrorTextBrush (#FF6C58) in the error state, the
 // muted brush of UrRowNoteStyle otherwise. The error brush comes from the app
-// dictionary so the line follows App.xaml, with its own value standing in if the
-// key is ever missing.
+// dictionary so the line follows App.xaml, with its own token standing in if
+// the key is ever missing (kErrorText: the coral as text, which the light
+// theme darkens to read).
 inline winrt::Microsoft::UI::Xaml::Media::Brush ExtenderProvideNoteBrush(
     ExtenderProvideTone tone) {
   if (tone != ExtenderProvideTone::Red) return urnw::colors::MutedBrush();
@@ -77,7 +79,7 @@ inline winrt::Microsoft::UI::Xaml::Media::Brush ExtenderProvideNoteBrush(
       }
     }
   }
-  return urnw::colors::MakeBrush(urnw::colors::kUrCoral);
+  return urnw::colors::MakeBrush(urnw::colors::kErrorText);
 }
 
 // The one line of state text, from the store: the model's keys through

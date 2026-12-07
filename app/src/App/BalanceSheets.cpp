@@ -34,6 +34,7 @@
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
 #include "StatsFormat.h"
 #include "Strings.h"
+#include "Theme.h"
 #include "UrColors.h"
 #include "UrComponents.h"  // kit::kIconFontFamily
 #include "UrlQuery.h"
@@ -168,6 +169,8 @@ ContentDialog MakeDialog(XamlRoot const& root, hstring const& title) {
   dialog.CloseButtonText(Loc("close"));
   // brand sheet surface (android SheetBlack: a sheet sits ABOVE the page)
   dialog.Background(colors::SheetBrush());
+  // hosted outside the window's tree, so it takes the theme itself
+  theme::Track(dialog);
   return dialog;
 }
 
@@ -537,7 +540,7 @@ namespace {
 
 // One amount: the usage bar's dot and name with the amount at the right, and
 // what it means under them.
-StackPanel MakeDataInfoRow(hstring const& name, winrt::Windows::UI::Color const& dot,
+StackPanel MakeDataInfoRow(hstring const& name, colors::ThemeColor const& dot,
                            std::wstring const& amount, hstring const& explanation) {
   StackPanel row;
   row.Spacing(4);
@@ -556,7 +559,7 @@ StackPanel MakeDataInfoRow(hstring const& name, winrt::Windows::UI::Color const&
   mark.Width(8);
   mark.Height(8);
   mark.VerticalAlignment(VerticalAlignment::Center);
-  mark.Fill(SolidColorBrush(dot));
+  mark.Fill(colors::MakeBrush(dot));
   key.Children().Append(mark);
   key.Children().Append(MakeText(name, 14, colors::MutedBrush()));
   line.Children().Append(key);
@@ -633,6 +636,11 @@ std::shared_ptr<UpgradeSheet> UpgradeSheet::Make(XamlRoot const& root, SdkHost& 
   auto sheet = std::shared_ptr<UpgradeSheet>(new UpgradeSheet(sdk, balance, invoice));
   sheet->freeRefresh_ = freeRefresh;
   sheet->Build(root);
+  // the checkout's backdrop is a color, not a brush: set again at each theme
+  sheet->themeBackdrop_ = theme::Subscribe([weak = std::weak_ptr<UpgradeSheet>(sheet)] {
+    auto self = weak.lock();
+    if (self && self->webview_) self->webview_.DefaultBackgroundColor(colors::kBackground);
+  });
   return sheet;
 }
 
@@ -974,7 +982,8 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   Border successCard;
   successCard.CornerRadius(CornerRadius{12, 12, 12, 12});
   successCard.Padding(Thickness{24, 24, 24, 24});
-  successCard.Background(colors::AccentBrush());
+  // the pale lime under the dark ink, in both themes
+  successCard.Background(colors::MakeBrush(colors::kAccentFill));
   StackPanel successBody;
   successBody.Spacing(8);
   auto premium = MakeText(Loc("you_re_premium"), 22, colors::MakeBrush(colors::kInverseText));

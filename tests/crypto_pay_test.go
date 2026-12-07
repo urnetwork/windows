@@ -928,12 +928,14 @@ func TestCryptoPayMoreCoinsRowWiring(t *testing.T) {
 		"coin.button.IsChecked(coin.asset==state.selected);",
 		"state.coinsPanel.Visibility(coins?Visibility::Visible:Visibility::Collapsed);")
 
-	// the marks: white on this dark app, whatever the coin's state
+	// the marks, whatever the coin's state: white on the dark theme, black on
+	// the light one (the brands allow only those two), as the token's live
+	// brush, so they follow a change of theme
 	requireCryptoPay(t, "CryptoPayViews.cpp", cryptoPayCode(views),
-		"constexprwinrt::Windows::UI::ColorkMarkOnDark{255,0xFF,0xFF,0xFF};")
+		"constexprcolors::ThemeColorkMark{{255,0xFF,0xFF,0xFF},{255,0x00,0x00,0x00}};")
 	requireCryptoPay(t, "CoinMark", body("PathIcon CoinMark("),
 		"PathIconCoinMark(std::stringconst&iconKey,doublesize){",
-		"returnkit::MakeRowPathIcon(data,cryptopay::kMarkViewBox,size,colors::MakeBrush(kMarkOnDark));")
+		"returnkit::MakeRowPathIcon(data,cryptopay::kMarkViewBox,size,colors::MakeBrush(kMark));")
 	requireCryptoPayOrder(t, "MarkPathData", body("std::wstring const& MarkPathData("),
 		"if(cryptopay::IsMarkKey(iconKey)){",
 		`std::ifstreamin(dir/L"Assets"/(Widen(iconKey)+L".svg"),std::ios::binary);`,
@@ -943,9 +945,6 @@ func TestCryptoPayMoreCoinsRowWiring(t *testing.T) {
 	components := stripComments(readAppSource(t, "UrComponents.cpp"))
 	if !strings.Contains(components, `Data='F1 " +`) {
 		t.Error("kit::MakeRowPathIcon no longer prefixes the path data with F1: XAML fills even-odd by default")
-	}
-	if !strings.Contains(stripComments(readAppSource(t, "App.xaml")), `RequestedTheme="Dark"`) {
-		t.Error(`App.xaml is no longer RequestedTheme="Dark": the marks' white (kMarkOnDark) is for a dark theme only`)
 	}
 }
 

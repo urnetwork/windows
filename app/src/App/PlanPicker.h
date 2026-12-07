@@ -19,6 +19,7 @@
 
 #include "OfferCard.h"  // PlanCardTexts
 #include "PricePresentation.h"
+#include "Theme.h"
 
 namespace urnw {
 
@@ -106,6 +107,9 @@ class PlanPicker {
   static void ApplyHitTest(State const& state);
 
   std::shared_ptr<State> state_ = std::make_shared<State>();
+  // fills the pink halo again at a change of theme: a gradient's stops do not
+  // follow the theme by themselves (Build)
+  theme::Subscription themeSubscription_;
 };
 
 }  // namespace urnw

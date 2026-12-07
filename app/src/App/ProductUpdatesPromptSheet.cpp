@@ -10,6 +10,7 @@
 #include "Localization.h"
 #include "Log.h"
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
+#include "Theme.h"
 #include "UrColors.h"
 
 using namespace winrt;
@@ -46,6 +47,7 @@ void ProductUpdatesPromptSheet::Build(XamlRoot const& root) {
   dialog_.DefaultButton(ContentDialogButton::Primary);
   dialog_.CloseButtonText(Loc("not_now"));
   dialog_.Background(colors::SheetBrush());
+  theme::Track(dialog_);
   automation::AutomationProperties::SetAutomationId(dialog_, L"acceptance.product-updates.prompt");
   dialog_.Opened([weak = weak_from_this()](auto const&, auto const&) {
     if (auto self = weak.lock()) self->OnOpened();

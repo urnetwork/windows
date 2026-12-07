@@ -179,6 +179,10 @@ Brush ToneBrush(pb::Tone tone) {
 // the faint accent tint the rows above the line wear
 Brush InsideTint() { return colors::MakeBrush(colors::WithAlpha(colors::kAccent, 0x10)); }
 
+// A uid badge's fill, under its action-blue words: the card here; the raised
+// surface in the light theme, where the words need it to read (5.4:1).
+constexpr colors::ThemeColor kBadgeFill{{255, 0x1C, 0x1C, 0x1C}, {255, 0xE9, 0xEB, 0xEF}};
+
 }  // namespace
 
 FrameworkElement MakeProtocolChip(std::string const& text, pb::Tone tone) {
@@ -578,7 +582,8 @@ void ProtocolBoard::RenderCard(pb::State const& state) {
         Border chart;
         chart.Height(kChartHeight);
         chart.CornerRadius(CornerRadiusHelper::FromUniformRadius(4));
-        chart.Background(colors::CardBrush());
+        // a fill step off the page in both themes
+        chart.Background(colors::MakeBrush(colors::kRowFill));
         body.Children().Append(chart);
       }
       return;
@@ -1029,8 +1034,8 @@ UIElement ProtocolBoard::MakeRow(pb::ListRow const& row) {
       Border badge;
       badge.CornerRadius(CornerRadiusHelper::FromUniformRadius(4));
       badge.Padding(ThicknessHelper::FromLengths(6, 1, 6, 1));
-      badge.Background(colors::CardBrush());
-      TextBlock words = MakeText(Utf8(uid), 11, colors::MakeBrush(colors::kToggleAccent));
+      badge.Background(colors::MakeBrush(kBadgeFill));
+      TextBlock words = MakeText(Utf8(uid), 11, colors::MakeBrush(colors::kActionText));
       words.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
       badge.Child(words);
       badges.Children().Append(badge);
@@ -1062,7 +1067,8 @@ UIElement ProtocolBoard::MakeRow(pb::ListRow const& row) {
 
   // the caller's row: a fill step and the "You" mark, never colour alone;
   // the rows at or above the line wear the faint accent tint
-  Brush background = row.isMe ? colors::CardBrush() : (row.insideLine ? InsideTint() : nullptr);
+  Brush background =
+      row.isMe ? colors::MakeBrush(colors::kRowFill) : (row.insideLine ? InsideTint() : nullptr);
   if (row.claimed) {
     Button button;
     button.Style(rows::Lookup(L"UrPaneRowButtonStyle"));
@@ -1165,7 +1171,7 @@ void ProtocolBoard::RenderYouBar() {
   button.Height(44);
   button.HorizontalAlignment(HorizontalAlignment::Stretch);
   button.HorizontalContentAlignment(HorizontalAlignment::Stretch);
-  button.Background(colors::CardBrush());
+  button.Background(colors::MakeBrush(colors::kRowFill));
   Grid grid;
   grid.ColumnSpacing(10);
   grid.ColumnDefinitions().Append(Column(GridLengthHelper::Auto()));

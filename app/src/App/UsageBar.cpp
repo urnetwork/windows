@@ -26,8 +26,9 @@ constexpr double kBarRadius = 12.0;
 // minNonZeroValue)
 constexpr double kMinFraction = 0.015;
 
-// legend entry: a colored dot + a muted label
-StackPanel MakeLegendEntry(winrt::Windows::UI::Color color, hstring const& label) {
+// legend entry: a colored dot + a muted label; the dot's brush is the token's
+// live one, so it follows the theme
+StackPanel MakeLegendEntry(colors::ThemeColor color, hstring const& label) {
   StackPanel entry;
   entry.Orientation(Orientation::Horizontal);
   entry.Spacing(6);
@@ -72,7 +73,7 @@ void UsageBar::Update(int64_t usedByteCount, int64_t pendingByteCount,
 
   struct Segment {
     double weight;
-    winrt::Windows::UI::Color color;
+    colors::ThemeColor color;
   };
   const double total = static_cast<double>(std::max<int64_t>(usedByteCount, 0)) +
                        static_cast<double>(std::max<int64_t>(pendingByteCount, 0)) +
