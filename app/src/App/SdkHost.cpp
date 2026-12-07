@@ -1222,10 +1222,12 @@ void SdkHost::SubmitCreateNetwork(const CreateNetworkParams& params,
     // sign-up with an identity token its words or the provider's own line
     // (SignInRefusalWords)
     if (const std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {
-      AuthResult r{false, false,
-                   ssoProvider.empty() || error == sessionlimit::kSignInRefused
-                       ? error
-                       : SignInRefusalWords(ssoProvider, error)};
+      AuthResult r{false, false, error};
+      // a sign-up with an identity token: the server's words or the
+      // provider's own line; an email or wallet sign-up keeps the message
+      if (!ssoProvider.empty() && error != sessionlimit::kSignInRefused) {
+        r.error = SignInRefusalWords(ssoProvider, error);
+      }
       SetRegistrationAuthState(authEpoch, AuthState::LoggedOut);  // a form error, not a session error
       if (done) done(r);
       return;

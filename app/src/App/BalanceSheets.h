@@ -343,6 +343,11 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock waitingBodyText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button subscribeButton_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::ProgressRing subscribeRing_{nullptr};
+  // the sheet's pages scroll in this, at most sheetScrollHeight_ high, the
+  // checkout page's checkoutScrollHeight_ (ShowPage, CheckoutPageFit.h)
+  winrt::Microsoft::UI::Xaml::Controls::ScrollViewer scroll_{nullptr};
+  double sheetScrollHeight_ = 0;
+  double checkoutScrollHeight_ = 0;
   // embedded checkout: the webview lives in this slot, under a loading ring;
   // it is created per attempt (a closed WebView2 cannot be revived)
   winrt::Microsoft::UI::Xaml::Controls::Grid webviewSlot_{nullptr};

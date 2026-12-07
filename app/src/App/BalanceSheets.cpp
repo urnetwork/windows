@@ -5,6 +5,7 @@
 
 #include "BalanceCodeRedeem.h"
 #include "CheckoutBridgeError.h"
+#include "CheckoutPageFit.h"
 #include "CheckoutSessionMode.h"
 #include "PaymentRefusal.h"
 #include "PaymentWindow.h"
@@ -927,9 +928,11 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   webviewSlot_ = Grid();
   // sized from the window at open, not fixed: a 440x480 slot inside a 400x480
   // window pushes the sheet -- and the checkout page's own controls -- past the
-  // glass (sheetfit; the extra height reserve is this page's header row)
+  // glass (sheetfit). Its height is all the dialog can give below the header,
+  // not 480: the payment page's own button ends a form taller than that
+  // (CheckoutPageFit.h)
   webviewSlot_.MinWidth(sheetfit::Width(root, 440));
-  webviewSlot_.Height(sheetfit::Height(root, 480, 120));
+  webviewSlot_.Height(checkoutfit::ViewHeight(root.Size().Height));
   webviewSlot_.Background(colors::BackgroundBrush());
   checkoutRing_ = ProgressRing();
   checkoutRing_.Width(36);
@@ -1028,10 +1031,14 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   };
   content.Children().Append(invoicePanel_);
 
-  ScrollViewer scroll;
-  scroll.Content(content);
-  scroll.MaxHeight(sheetfit::Height(root, 560));
-  dialog_.Content(scroll);
+  // the checkout page's height is its own (CheckoutPageFit.h); ShowPage
+  // switches between the two
+  sheetScrollHeight_ = sheetfit::Height(root, 560);
+  checkoutScrollHeight_ = checkoutfit::ScrollHeight(root.Size().Height);
+  scroll_ = ScrollViewer();
+  scroll_.Content(content);
+  scroll_.MaxHeight(sheetScrollHeight_);
+  dialog_.Content(scroll_);
 
   dialog_.Opened([weak = weak_from_this()](auto const&, auto const&) {
     auto self = weak.lock();
@@ -1133,6 +1140,12 @@ void UpgradeSheet::ShowPage(Page page) {
     EmitPurchase("completed");
   }
   page_ = page;
+  // over a payment page its own button is the way on: the dialog shows no
+  // Close of its own (the header's X and Escape stay), and the page has the
+  // height the window gives the sheet (CheckoutPageFit.h)
+  const bool paymentPage = page == Page::Checkout;
+  dialog_.CloseButtonText(checkoutfit::ShowsDialogButton(paymentPage) ? Loc("close") : hstring{});
+  scroll_.MaxHeight(paymentPage ? checkoutScrollHeight_ : sheetScrollHeight_);
   productsPanel_.Visibility(page == Page::Products ? Visibility::Visible
                                                    : Visibility::Collapsed);
   checkoutPanel_.Visibility(page == Page::Checkout ? Visibility::Visible
