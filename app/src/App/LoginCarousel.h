@@ -23,10 +23,13 @@
 
 #include <vector>
 
+#include <winrt/Microsoft.UI.Composition.h>
 #include <winrt/Microsoft.UI.Dispatching.h>
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 #include <winrt/Microsoft.UI.Xaml.Media.h>
 #include <winrt/Microsoft.UI.Xaml.Media.Animation.h>
+
+#include "Theme.h"
 
 namespace urnw {
 
@@ -60,17 +63,35 @@ class LoginCarousel {
   // Completed callback past this point
   void StopAnimations();
 
+  // The light theme's shadow behind a line of words: drop shadows cast by the
+  // words' own alpha mask, under them, in `host` (kHalo* in the .cpp). Shown
+  // on the light theme only; the photograph is not darkened.
+  struct Halo {
+    winrt::Microsoft::UI::Composition::ContainerVisual root{nullptr};
+    std::vector<winrt::Microsoft::UI::Composition::SpriteVisual> sprites;
+    std::vector<winrt::Microsoft::UI::Composition::DropShadow> shadows;
+  };
+  void AttachHalo(winrt::Microsoft::UI::Xaml::Controls::TextBlock const& text,
+                  winrt::Microsoft::UI::Xaml::Controls::Grid const& host, Halo& halo);
+  // the words' mask and size again: their text or their size changed
+  static void RefreshHalo(winrt::Microsoft::UI::Xaml::Controls::TextBlock const& text, Halo& halo);
+  // on the light theme only
+  void ApplyHaloTheme();
+
   winrt::Microsoft::UI::Xaml::Controls::Grid host_{nullptr};
   winrt::Microsoft::UI::Dispatching::DispatcherQueue queue_{nullptr};
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer timer_{nullptr};
   // the two stacked globe-clipped images the crossfade runs between
   winrt::Microsoft::UI::Xaml::Shapes::Path currentImage_{nullptr};
   winrt::Microsoft::UI::Xaml::Shapes::Path nextImage_{nullptr};
-  // over both images, under the words: the light theme's darkening of the
-  // photograph (UrColors.h kOnImageScrim)
-  winrt::Microsoft::UI::Xaml::Shapes::Path scrim_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock headline_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock bottomLine_{nullptr};
+  // each line with its shadow under it, moved and faded as one
+  winrt::Microsoft::UI::Xaml::Controls::Grid headlineCell_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Grid bottomCell_{nullptr};
+  Halo headlineHalo_;
+  Halo bottomHalo_;
+  theme::Subscription haloTheme_;
   winrt::Microsoft::UI::Xaml::Media::TranslateTransform headlineShift_{nullptr};
   winrt::Microsoft::UI::Xaml::Media::TranslateTransform bottomShift_{nullptr};
   // one TEXT storyboard at a time; a new phase stops the previous one so a slow

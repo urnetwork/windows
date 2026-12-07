@@ -194,12 +194,9 @@ inline constexpr ThemeColor kUrAmber{{255, 0xF5, 0xC2, 0x42}, {255, 0x73, 0x4A, 
 // Words over a photograph or an illustration that stays dark (the sign-in
 // carousel's): white on the dark theme, the brand pink on the light one, never
 // the light theme's black (owner, 2026-12-07: "if there was white text and it
-// is over a dark image, use pink not black").
+// is over a dark image, use pink not black"). On the light theme a dark shadow
+// behind the letters makes them read (LoginCarousel.cpp kHalo*).
 inline constexpr ThemeColor kOnImageText{{255, 0xFF, 0xFF, 0xFF}, {255, 0xED, 0x8F, 0xFF}};
-// Laid over such an image under those words: none on the dark theme, as it
-// shipped; on the light one, 70% black, so the pink reads at 4.5:1 over every
-// part of the image the words cover (tests/on_image_text_test.go).
-inline constexpr ThemeColor kOnImageScrim{{0x00, 0x00, 0x00, 0x00}, {0xB3, 0x00, 0x00, 0x00}};
 
 constexpr winrt::Windows::UI::Color WithAlpha(winrt::Windows::UI::Color c, uint8_t a) {
   c.A = a;

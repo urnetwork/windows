@@ -184,10 +184,9 @@ var themeShippedDark = map[string]string{
 	"kProGoldLightFill":     "#FFE082",
 	"kReferralGoldFill":     "#F5B93C",
 	"kReferralGoldPaleFill": "#FFE38A",
-	"kErrorText":            "#FF6C58",   // UrErrorTextBrush, coral as words
-	"kConnectCore":          "#0039DE",   // the hero's electric blue
-	"kOnImageText":          "#FFFFFF",   // the sign-in carousel's words over its photographs
-	"kOnImageScrim":         "#00000000", // nothing over the photographs: they shipped bare
+	"kErrorText":            "#FF6C58", // UrErrorTextBrush, coral as words
+	"kConnectCore":          "#0039DE", // the hero's electric blue
+	"kOnImageText":          "#FFFFFF", // the sign-in carousel's words over its photographs
 }
 
 // The light theme's surfaces (Palette.dc.html, dim): the page, the raised
@@ -808,6 +807,8 @@ var themeLocalTokens = map[string]struct {
 }{
 	"ConnectCanvas.cpp:kGlobeOnPage":      {"#1C1C1C", "fill"},   // the page lifted 0x0C
 	"ConnectCanvas.cpp:kGlobeOnPageHover": {"#242424", "fill"},   // the page lifted 0x14
+	"ConnectCanvas.cpp:kGridGroove":       {"#101010", "fill"},   // the page's color, cut into the globe
+	"ConnectCanvas.cpp:kGridDot":          {"#EFF7BB", "fill"},   // kAccent, a dot under evaluation
 	"CryptoPayViews.cpp:kMark":            {"#FFFFFF", "mark"},   // kMarkOnDark
 	"PlanPicker.cpp:kPillRim":             {"#73F8F8F8", "fill"}, // WithAlpha(kOffWhite, 0x73)
 	"PlanPicker.cpp:kTrialText":           {"#FFE082", "text"},   // kProGoldLight
@@ -820,6 +821,70 @@ var themeLocalTokens = map[string]struct {
 	"ReferralCard.cpp:kPanelNoteText":     {"#B3D6E6F4", "text"}, // WithAlpha(kUrLightBlue, 0xB3)
 	"ReferralCard.cpp:kPanelLabelText":    {"#99D6E6F4", "text"}, // WithAlpha(kUrLightBlue, 0x99)
 	"WalletPage.cpp:kSortedTileWash":      {"#2E87FB67", "fill"}, // kUrGreen at 46
+}
+
+// The light connect screen as the owner approved it (2026-12-07): the connect
+// shape is the brand light yellow (Yellow200, #EFF7BB), a step lighter under
+// the pointer, on the #DCDFE4 page; everything brand-colored inside it is its
+// real color, the dark theme's ("use the real non dim brand colors for the
+// connect shape"): the disconnected circle and its ring, the provider dots'
+// states and the connected circles; the globe's grid inside it is light grey
+// ("use light gray grid not dark"). Outside the shape the light theme's values
+// stand. The words on the shape (kText) read at 4.5:1 and the circle at 3:1.
+func TestConnectShapeOnTheLightTheme(t *testing.T) {
+	canvas := stripComments(readAppSource(t, "ConnectCanvas.cpp"))
+	shapes := map[string]themeToken{}
+	for _, match := range themeLocalTokenPattern.FindAllStringSubmatch(canvas, -1) {
+		shapes[match[1]] = themeToken{parseColorParts(t, match[2]), parseColorParts(t, match[3])}
+	}
+	tokens := themeTokens(t)
+	for name, want := range map[string]string{
+		"kGlobeOnPage":      "#EFF7BB",
+		"kGlobeOnPageHover": "#F7FFC3",
+		"kGridGroove":       "#C9CCD1",
+		"kGridDot":          "#C9CCD1",
+	} {
+		token, ok := shapes[name]
+		if !ok {
+			t.Fatalf("ConnectCanvas.cpp no longer declares %s; update this contract", name)
+		}
+		if token.light != parseHexColor(t, want) {
+			t.Errorf("ConnectCanvas.cpp: %s's light value is %s, want %s", name, token.light, want)
+		}
+	}
+	for _, name := range []string{"kGlobeOnPage", "kGlobeOnPageHover"} {
+		shape := shapes[name].light
+		if ratio := themeContrast(tokens["kText"].light, shape); ratio < 4.5 {
+			t.Errorf("kText on %s's light value is %.2f:1, words need 4.5:1", name, ratio)
+		}
+		// the circle is the dark theme's on the shape (InShape)
+		if ratio := themeContrast(tokens["kConnectCore"].dark, shape); ratio < 3 {
+			t.Errorf("kConnectCore's real color on %s's light value is %.2f:1, the circle needs 3:1", name, ratio)
+		}
+	}
+	provideRequire(t, "ConnectCanvas.cpp InShape", canvas,
+		"return colors::ThemeColor{brand.dark, brand.dark};")
+	build := definitionBody(t, "ConnectCanvas.cpp", canvas, "void ConnectCanvas::BuildVisuals(Grid const& host) {")
+	provideRequire(t, "ConnectCanvas::BuildVisuals", build,
+		"equator_.Fill(colors::MakeBrush(kGridGroove));",
+		"meridian_.Stroke(colors::MakeBrush(kGridGroove));",
+		"coreHalo_.Stroke(colors::MakeBrush(colors::WithAlpha(InShape(colors::kConnectCore), 0x59)));",
+		"pulse_.Fill(colors::MakeBrush(InShape(colors::kConnectCore)));",
+		"coreRing_.Stroke(colors::MakeBrush(InShape(colors::kConnectCore)));",
+		"core_.Fill(colors::MakeBrush(InShape(colors::kConnectCore)));")
+	states := definitionBody(t, "ConnectCanvas.cpp", canvas,
+		"winrt::Windows::UI::Color ConnectCanvas::ColorForPointState(PointState state) {")
+	provideRequire(t, "ConnectCanvas::ColorForPointState", states,
+		"case PointState::InEvaluation: return kGridDot;",
+		"case PointState::EvaluationFailed: return InShape(colors::kUrCoral);",
+		"case PointState::NotAdded: return InShape(colors::kUrCoral);",
+		"case PointState::Added: return InShape(colors::kUrGreen);")
+	blobs := definitionBody(t, "ConnectCanvas.cpp", canvas, "void ConnectCanvas::ShuffleBlobs() {")
+	for _, brand := range []string{"kUrCoral", "kUrGreen", "kUrLightBlue", "kAccent", "kUrPink"} {
+		if !strings.Contains(blobs, "InShape(colors::"+brand+")") {
+			t.Errorf("ConnectCanvas::ShuffleBlobs: the connected circles' %s is not its real color (InShape)", brand)
+		}
+	}
 }
 
 // A file's own tokens keep their shipped dark values, and their light ones
@@ -872,6 +937,7 @@ var themeInvariantColors = map[string]string{
 	"CryptoPayViews.cpp #FFFFFF":         "a QR code's light modules",
 	"ExtenderSheets.cpp #101010":         "a QR code's dark modules",
 	"ExtenderSheets.cpp #FFFFFF":         "a QR code's light modules",
+	"LoginCarousel.cpp #000000":          "the shadow behind the carousel's words, shown on the light theme only",
 	"SessionsPage.cpp #FFFFFF":           "a device's logo on its own colored dot",
 	"SsoButton.cpp #000000":              "the Apple and X logos, on the white sign-in buttons",
 	"ProviderGlobe.cpp #0099FF":          "a provider with no country's dot, a data color (mobile parity)",
