@@ -3214,30 +3214,11 @@ bool SdkHost::HasPendingAuthJwt() {
 
 // ---- the single sign-on stack (SsoStack.h) ---------------------------------
 
-void SdkHost::GetSignInMethods(
-    std::function<void(std::optional<std::vector<std::string>> methods)> done) {
-  if (!api_) {
-    if (done) done(std::nullopt);
-    return;
-  }
-  api_->getSignInMethods([done](std::optional<urnet::SignInMethodsResult> result,
-                                std::optional<std::string> err) {
-    if (err || !result) {
-      LogWarn("sdkhost: the api's sign-in methods could not be read: {}",
-              err ? *err : std::string("no result"));
-      if (done) done(std::nullopt);
-      return;
-    }
-    // no list is an api that completes none of them
-    if (done) done(result->methods.value_or(std::vector<std::string>{}));
-  });
-}
-
-std::vector<sso::Provider> SdkHost::SignInStack(
-    const std::optional<std::vector<std::string>>& apiMethods) {
+std::vector<sso::Provider> SdkHost::SignInStack() {
   static std::atomic<bool> logged{false};
-  const auto stack = ReadSdkList(logged, "signInStack", [&apiMethods] {
-    return urnet::signInStack(apiMethods, sso::BuildMethods());
+  // no api list: the sdk's default stack, with nothing asked of the api
+  const auto stack = ReadSdkList(logged, "signInStack", [] {
+    return urnet::signInStack(std::nullopt, sso::BuildMethods());
   });
   return stack ? sso::StackProviders(*stack) : std::vector<sso::Provider>{};
 }

@@ -3,7 +3,8 @@
 // AddAuthSheet), in the order of the sign-in screen's single sign-on stack
 // (SsoStack.h): Google, Apple, Microsoft and X, then a wallet (Solana or
 // Bittensor), and an email or phone. A provider is offered only when the sdk's
-// SignInStack lists it, as on the sign-in screen (SheetMethods).
+// SignInStack lists it, as on the sign-in screen (SheetMethods): its default
+// stack, with nothing asked of the api.
 //
 // - Email or phone + password: GuestConversion.h (addAuth, then the emailed
 //   code; added once the code is verified).
@@ -85,8 +86,8 @@ constexpr std::optional<sso::Provider> ProviderOf(Method method) {
 
 // The options the sheet offers for the sign-on stack `stack` (the sdk's
 // SignInStack, SdkHost::SignInStack): its providers in its order, then a
-// wallet and an email, which every api completes. A provider the api does not
-// list (Microsoft or X before its server part is configured) is not offered.
+// wallet and an email, which every api completes. A provider the stack does
+// not list is not offered.
 inline std::vector<Method> SheetMethods(std::vector<sso::Provider> const& stack) {
   std::vector<Method> methods;
   for (sso::Provider provider : stack) methods.push_back(MethodFor(provider));

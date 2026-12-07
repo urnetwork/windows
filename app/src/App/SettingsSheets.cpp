@@ -1259,26 +1259,18 @@ void AddAuthSheet::Build(XamlRoot const& root) {
     if (!self->add_->Busy()) self->browserHint_ = hstring{};
     self->Render();
   };
+  // the sign-on stack is the sdk's default, as on the sign-in screen: the
+  // sheet asks the api nothing when it opens
   RenderMethods();
   Render();
-
-  // The providers the api completes (GET /auth/sign-in-methods), asked as the
-  // sheet opens: until the answer, and when there is none, the sheet offers
-  // the sdk's default (Google and Apple), as the sign-in screen does.
-  sdk_.GetSignInMethods([queue = dialog_.DispatcherQueue(), weak = weak_from_this()](
-                            std::optional<std::vector<std::string>> methods) {
-    queue.TryEnqueue([weak, methods] {
-      if (auto self = weak.lock()) self->ApplySignInMethods(methods);
-    });
-  });
 }
 
 void AddAuthSheet::RenderMethods() {
   std::vector<add_sign_in::Method> methods =
-      add_sign_in::SheetMethods(SdkHost::SignInStack(apiSignInMethods_));
+      add_sign_in::SheetMethods(SdkHost::SignInStack());
   if (methods == methods_) return;
   methods_ = std::move(methods);
-  // A provider the api does not complete is not offered: a step of it still
+  // A provider the stack does not list is not offered: a step of it still
   // open is abandoned, and the sheet is back on its default method.
   if (std::find(methods_.begin(), methods_.end(), method_) == methods_.end()) {
     if (add_->Busy()) add_->Cancel();
@@ -1293,14 +1285,6 @@ void AddAuthSheet::RenderMethods() {
     if (methods_[i] == method_) selected = static_cast<int>(i);
   }
   methodPicker_.SelectedIndex(selected);
-}
-
-void AddAuthSheet::ApplySignInMethods(std::optional<std::vector<std::string>> methods) {
-  // a failed request changes nothing, and a sheet that has added is closing
-  if (!methods || done_) return;
-  apiSignInMethods_ = std::move(methods);
-  RenderMethods();
-  Render();
 }
 
 void AddAuthSheet::SelectMethod(add_sign_in::Method method) {

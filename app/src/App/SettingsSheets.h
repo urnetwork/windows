@@ -258,9 +258,9 @@ class AuthCodeSheet : public std::enable_shared_from_this<AuthCodeSheet> {
 // ---- Add auth method (apple AddAuthSheet, ur.io AddSignInSheet) -------------
 //
 // The options every app offers (AddSignIn.h), in order: the sign-in screen's
-// single sign-on stack (Google, Apple, Microsoft, X: the ones the api
-// completes, SdkHost::GetSignInMethods, asked when the sheet opens), a Solana
-// or Bittensor wallet, and an email or phone.
+// single sign-on stack (Google, Apple, Microsoft, X: the sdk's default stack,
+// SdkHost::SignInStack, with nothing asked of the api), a Solana or Bittensor
+// wallet, and an email or phone.
 // - Email/phone + password, then the emailed code: added (onChanged reloads
 //   the methods, the dialog closes) only once the code is verified
 //   (GuestConversion, the flow the guest conversion uses).
@@ -289,12 +289,10 @@ class AddAuthSheet : public std::enable_shared_from_this<AddAuthSheet> {
       : sdk_(sdk), onChanged_(std::move(onChanged)) {}
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
   void Render();
-  // The picker's options for the providers the api completes (nullopt until
-  // it answers: the sdk's default). A provider no longer offered gives the
-  // sheet back its default method, its step abandoned.
+  // The picker's options for the sdk's sign-on stack (SdkHost::SignInStack).
+  // A provider no longer offered gives the sheet back its default method, its
+  // step abandoned.
   void RenderMethods();
-  // the api's answer; nullopt is a request that failed, and changes nothing
-  void ApplySignInMethods(std::optional<std::vector<std::string>> methods);
   void SelectMethod(add_sign_in::Method method);
   void StartWallet(add_sign_in::WalletChain chain, std::string const& walletId);
 
@@ -305,10 +303,8 @@ class AddAuthSheet : public std::enable_shared_from_this<AddAuthSheet> {
   std::unique_ptr<add_sign_in::AddSignInSession> addSession_;
   std::unique_ptr<add_sign_in::AddSignInFlow> add_;
   add_sign_in::Method method_ = add_sign_in::kDefaultMethod;
-  // the picker's options, in its order (add_sign_in::SheetMethods), and the
-  // providers the api said it completes
+  // the picker's options, in its order (add_sign_in::SheetMethods)
   std::vector<add_sign_in::Method> methods_;
-  std::optional<std::vector<std::string>> apiSignInMethods_;
   // the status line while the browser is open ("" for none)
   winrt::hstring browserHint_;
   std::string addedMessageKey_;
