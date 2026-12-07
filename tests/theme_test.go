@@ -599,7 +599,7 @@ func TestThemeReachesTheWindowAndTheTray(t *testing.T) {
 		regexp.QuoteMeta("themeSurfaces_ = urnw::theme::Subscribe("))
 
 	shell := stripComments(readAppSource(t, "WindowShell.cpp"))
-	quitRequireSequence(t, "shell::ApplyNativeShell",
+	signOutRequireInOrder(t, "shell::ApplyNativeShell",
 		definitionBody(t, "WindowShell.cpp", shell, "bool ApplyNativeShell("),
 		regexp.QuoteMeta("ApplyCaptionButtonColors(appWindow);"),
 		regexp.QuoteMeta("ApplyFrameTheme(hwnd);"),
@@ -649,13 +649,13 @@ func TestAutoFollowsWindowsAppMode(t *testing.T) {
 		definitionBody(t, "Theme.cpp", theme, "void OnSystemColorsChanged() {"),
 		regexp.QuoteMeta("const bool systemLight = SystemPrefersLight();"),
 		regexp.QuoteMeta("state.systemLight = systemLight;"),
-		regexp.QuoteMeta("Apply(/*force=*/false);"))
+		`Apply\(\s*false\);`)
 	quitRequireSequence(t, "theme::Start",
 		definitionBody(t, "Theme.cpp", theme, "void Start(Store store) {"),
 		regexp.QuoteMeta("state.choice = state.store.read();"),
 		regexp.QuoteMeta("state.systemLight = SystemPrefersLight();"),
 		regexp.QuoteMeta("AdoptXamlBrushes();"),
-		regexp.QuoteMeta("Apply(/*force=*/true);"))
+		`Apply\(\s*true\);`)
 	provideRequire(t, "theme::Apply", definitionBody(t, "Theme.cpp", theme, "void Apply(bool force) {"),
 		"appearance::ShowsLight(state.choice, state.systemLight)")
 }
@@ -791,7 +791,7 @@ func TestAppearanceSettingsRow(t *testing.T) {
 	quitRequireSequence(t, "theme::SetChoice", definitionBody(t, "Theme.cpp", theme, "void SetChoice(appearance::Choice choice) {"),
 		regexp.QuoteMeta("state.choice = choice;"),
 		regexp.QuoteMeta("if (state.store.write) state.store.write(choice);"),
-		regexp.QuoteMeta("Apply(/*force=*/false);"))
+		`Apply\(\s*false\);`)
 }
 
 var themeLocalTokenPattern = regexp.MustCompile(
