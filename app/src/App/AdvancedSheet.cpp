@@ -441,11 +441,14 @@ FrameworkElement AdvancedSheet::BuildCarrier() {
   StackPanel section;
   section.Spacing(8);
   section.Children().Append(SectionTitle(Loc("advanced_mobile_carrier")));
-  Button row = ValueRow(Loc("advanced_carrier"), carrierValue_);
-  row.Click([weak = weak_from_this()](auto const&, auto const&) {
+  carrierRow_ = ValueRow(Loc("advanced_carrier"), carrierValue_);
+  carrierRow_.Click([weak = weak_from_this()](auto const&, auto const&) {
     if (auto self = weak.lock()) self->ShowCarriers();
   });
-  section.Children().Append(row);
+  section.Children().Append(carrierRow_);
+  // while Unique IP sets the carrier aside
+  carrierUnused_ = Note(Loc("advanced_unused_with_unique_ip"));
+  section.Children().Append(carrierUnused_);
   carrierNote_ = Note(Loc("advanced_carrier_note"));
   section.Children().Append(carrierNote_);
   return section;
@@ -468,11 +471,14 @@ FrameworkElement AdvancedSheet::BuildBackup() {
   StackPanel section;
   section.Spacing(8);
   section.Children().Append(SectionTitle(Loc("advanced_fixed_ip_backup")));
-  Button row = ValueRow(Loc("advanced_backup_exit"), backupValue_);
-  row.Click([weak = weak_from_this()](auto const&, auto const&) {
+  backupRow_ = ValueRow(Loc("advanced_backup_exit"), backupValue_);
+  backupRow_.Click([weak = weak_from_this()](auto const&, auto const&) {
     if (auto self = weak.lock()) self->ShowBackups();
   });
-  section.Children().Append(row);
+  section.Children().Append(backupRow_);
+  // while Unique IP sets the backup aside
+  backupUnused_ = Note(Loc("advanced_unused_with_unique_ip"));
+  section.Children().Append(backupUnused_);
   section.Children().Append(Note(Loc("advanced_fixed_ip_backup_note")));
   return section;
 }
@@ -521,6 +527,14 @@ void AdvancedSheet::Render() {
   carrierNote_.Foreground(carrierStatus ? Media::Brush(colors::MakeBrush(colors::kUrAmber))
                                         : Media::Brush(colors::MutedBrush()));
 
+  // the sdk sets the carrier and Fixed IP's backup aside while Unique IP is
+  // on: their rows grey out (the row style's disabled state)
+  carrierRow_.IsEnabled(read && !settings_.uniqueIp);
+  backupRow_.IsEnabled(read && !settings_.uniqueIp);
+  // and say why, under each
+  const Visibility unused = read && settings_.uniqueIp ? Visibility::Visible : Visibility::Collapsed;
+  carrierUnused_.Visibility(unused);
+  backupUnused_.Visibility(unused);
   carrierValue_.Text(settings_.carrierId.empty() ? Loc("advanced_carrier_any") : H(settings_.carrierName));
   // the published read of the list (SdkHost::ExcludedExitLocations): no wait
   excludedValue_.Text(hstring{std::to_wstring(sdk_.ExcludedExitLocations().size())});
@@ -585,6 +599,9 @@ void AdvancedSheet::OnProSetting(bool on, bool residential) {
     settings_.uniqueIp = on;
     sdk_.SetUniqueIp(on);
   }
+  // shown at once (the carrier's and the backup's rows with Unique IP); the
+  // sdk's read follows
+  Render();
 }
 
 void AdvancedSheet::CloseFor(Next next, std::string feature) {

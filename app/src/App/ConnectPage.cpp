@@ -61,6 +61,8 @@ static_assert(std::string_view(urnet::ExitFilterStatusNone) == advanced::kStatus
 static_assert(std::string_view(urnet::ExitFilterStatusUpgradeRequired) == advanced::kStatusUpgradeRequired);
 static_assert(std::string_view(urnet::ExitFilterStatusNoResidentialSupply) == advanced::kStatusNoResidentialSupply);
 static_assert(std::string_view(urnet::ExitFilterStatusCarrierUnsupported) == advanced::kStatusCarrierUnsupported);
+static_assert(std::string_view(urnet::ExitFilterStatusNoUniqueSupply) == advanced::kStatusNoUniqueSupply);
+static_assert(std::string_view(urnet::ExitFilterStatusUniqueRateLimited) == advanced::kStatusUniqueRateLimited);
 
 namespace {
 // country-code case folding for the dns pill: the sdk recommendation/color

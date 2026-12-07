@@ -15,6 +15,8 @@
 //   Excluded locations the Settings list, which the page opens in its own sheet
 //   Fixed IP backup    None or a place Fixed IP falls back to (a page of its
 //                      own, the places the sdk allows)
+//   (the carrier's and the backup's rows grey out while Unique IP is on, with
+//   "Not used while Unique IP is on." under each: the sdk sets both aside then)
 //   Reset to defaults, and Done
 //
 // One ContentDialog shows at a time, so a sub-list that is a sheet of its own
@@ -120,9 +122,13 @@ class AdvancedSheet : public std::enable_shared_from_this<AdvancedSheet> {
   winrt::Microsoft::UI::Xaml::Controls::StackPanel speedRows_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock speedEmpty_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::HyperlinkButton removeSlow_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button carrierRow_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock carrierUnused_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock carrierValue_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock carrierNote_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock excludedValue_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button backupRow_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock backupUnused_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock backupValue_{nullptr};
 
   // the carriers page

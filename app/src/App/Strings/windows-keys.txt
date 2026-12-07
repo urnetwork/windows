@@ -126,6 +126,7 @@ advanced_min_providers
 advanced_mobile_carrier
 advanced_more
 advanced_no_residential_supply
+advanced_no_unique_supply
 advanced_providers_note
 advanced_remove_slow_providers
 advanced_reset_defaults
@@ -140,6 +141,8 @@ advanced_test_providers
 advanced_testing_providers
 advanced_unique_ip
 advanced_unique_ip_note
+advanced_unique_rate_limited
+advanced_unused_with_unique_ip
 allowed
 allowed_blocked_counts
 always

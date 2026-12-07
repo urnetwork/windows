@@ -49,7 +49,8 @@ func TestAdvancedWords(t *testing.T) {
 	for _, name := range []string{"AdvancedSummaryKindProviders", "AdvancedSummaryKindResidentialOnly",
 		"AdvancedSummaryKindUniqueIp", "AdvancedSummaryKindCarrier", "AdvancedSummaryKindExcludedLocations",
 		"AdvancedSummaryKindFixedIpBackup", "ExitFilterStatusNone", "ExitFilterStatusUpgradeRequired",
-		"ExitFilterStatusNoResidentialSupply", "ExitFilterStatusCarrierUnsupported"} {
+		"ExitFilterStatusNoResidentialSupply", "ExitFilterStatusCarrierUnsupported",
+		"ExitFilterStatusNoUniqueSupply", "ExitFilterStatusUniqueRateLimited"} {
 		if !regexp.MustCompile(`static_assert\(std::string_view\(urnet::` + name + `\) == advanced::k\w+\);`).MatchString(page) {
 			t.Errorf("ConnectPage.cpp does not hold advanced:: to urnet::%s", name)
 		}
@@ -279,7 +280,14 @@ func TestAdvancedRowAndEditor(t *testing.T) {
 		"self->sdk_.RemoveSlowProviders(",
 		"sdk_.FindProviderCarriers(sdk_.SelectedLocation(),",
 		"urnet::canBeFixedIpBackup(place)",
-		"CloseFor(Next::ExcludedLocations);")
+		"CloseFor(Next::ExcludedLocations);",
+		// the sdk sets the carrier and the backup aside while Unique IP is on
+		"carrierRow_.IsEnabled(read && !settings_.uniqueIp);",
+		"backupRow_.IsEnabled(read && !settings_.uniqueIp);",
+		"carrierUnused_ = Note(Loc(\"advanced_unused_with_unique_ip\"));",
+		"backupUnused_ = Note(Loc(\"advanced_unused_with_unique_ip\"));",
+		"carrierUnused_.Visibility(unused);",
+		"backupUnused_.Visibility(unused);")
 	pro := definitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::OnProSetting(bool on, bool residential) {")
 	quitRequireSequence(t, "AdvancedSheet::OnProSetting", pro,
 		regexp.QuoteMeta("if (on && !pro) {"),

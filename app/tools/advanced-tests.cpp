@@ -87,8 +87,14 @@ int main() {
   const auto unsupported = StatusLineFor("carrier_unsupported");
   Check(unsupported && unsupported->key == "advanced_carrier_note" && !unsupported->getPro,
         "carrier_unsupported: the carrier's note");
+  const auto unique = StatusLineFor("no_unique_supply");
+  Check(unique && unique->key == "advanced_no_unique_supply" && !unique->getPro,
+        "no_unique_supply: its line, no Get Pro");
+  const auto limited = StatusLineFor("unique_rate_limited");
+  Check(limited && limited->key == "advanced_unique_rate_limited" && !limited->getPro,
+        "unique_rate_limited: its line, no Get Pro");
   Check(!StatusLineFor("").has_value(), "no status: no line");
-  Check(!StatusLineFor("no_unique_supply").has_value(), "an unknown status: no line");
+  Check(!StatusLineFor("speed_limited").has_value(), "an unknown status: no line");
 
   // a row's latency and speed
   Check(LatencyMillis(42.4) == 42, "42.4 ms reads 42");

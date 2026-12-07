@@ -9,8 +9,10 @@
 //     regions excluded"; "Fixed IP backup". A kind this build does not know
 //     shows nothing.
 //   * the exit filter status's line: upgrade_required is the Pro line (with
-//     the Get Pro flow beside it), no_residential_supply its own, and
-//     carrier_unsupported the carrier's note; "" and anything else nothing.
+//     the Get Pro flow beside it), no_residential_supply, no_unique_supply and
+//     unique_rate_limited their own, and carrier_unsupported the carrier's
+//     note; "" and anything else nothing. The device names one status, a
+//     Unique IP one first (sdk e51de52c): nothing here ranks them.
 //   * a speed check row's latency in whole milliseconds and its speed in whole
 //     Mbps (bytes per second × 8 / 1e6), a speed under one Mbps as one.
 //
@@ -40,6 +42,8 @@ inline constexpr std::string_view kStatusNone = "";
 inline constexpr std::string_view kStatusUpgradeRequired = "upgrade_required";
 inline constexpr std::string_view kStatusNoResidentialSupply = "no_residential_supply";
 inline constexpr std::string_view kStatusCarrierUnsupported = "carrier_unsupported";
+inline constexpr std::string_view kStatusNoUniqueSupply = "no_unique_supply";
+inline constexpr std::string_view kStatusUniqueRateLimited = "unique_rate_limited";
 
 // One summary item, as the sdk gives it (urnet::AdvancedSummaryItem).
 struct SummaryItem {
@@ -115,6 +119,10 @@ inline std::optional<StatusLine> StatusLineFor(std::string_view status) {
     line.key = "advanced_no_residential_supply";
   } else if (status == kStatusCarrierUnsupported) {
     line.key = "advanced_carrier_note";
+  } else if (status == kStatusNoUniqueSupply) {
+    line.key = "advanced_no_unique_supply";
+  } else if (status == kStatusUniqueRateLimited) {
+    line.key = "advanced_unique_rate_limited";
   } else {
     return std::nullopt;
   }
