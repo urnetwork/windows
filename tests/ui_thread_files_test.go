@@ -35,7 +35,13 @@ import (
 //     hold the preferences' lock (Paths.cpp AppPrefsLock);
 //   - the Bittensor key sheet's reveal, and the two words a keep or a delete
 //     asks, read the stored phrase (BittensorKeyStore: the key file and DPAPI's
-//     unprotect) on the UI thread; they run on the file worker (StepOffUi).
+//     unprotect) on the UI thread; they run on the file worker (StepOffUi);
+//   - the favorites and the excluded exit locations (FavoriteLocations,
+//     ExcludedExitLocations: the star and the chooser on every locations push,
+//     the excluded-locations sheet) were read, and written, on the UI thread
+//     under the sdk's auth lock; the reads answer from the stored settings, the
+//     writes run on the file worker, and a read that changed them tells the
+//     page (SetExitLocationPreferencesHandler).
 
 // A fixture's part: its declaration in a header, and the signature its
 // definition starts with.
@@ -292,6 +298,10 @@ var storedSettingsGetters = []uiWaitPart{
 		"PerformanceSettings SdkHost::StoredPerformanceSettings("},
 	{"CurrentAppRules", regexp.MustCompile(`std::vector<AppRule> CurrentAppRules\(\)[^;{]*;`),
 		"std::vector<AppRule> SdkHost::CurrentAppRules("},
+	{"FavoriteLocations", regexp.MustCompile(`std::vector<urnet::ConnectLocation> FavoriteLocations\(\)[^;{]*;`),
+		"std::vector<urnet::ConnectLocation> SdkHost::FavoriteLocations("},
+	{"ExcludedExitLocations", regexp.MustCompile(`std::vector<urnet::ConnectLocation> ExcludedExitLocations\(\)[^;{]*;`),
+		"std::vector<urnet::ConnectLocation> SdkHost::ExcludedExitLocations("},
 }
 
 var storedSettingsUsed = uiWaitPart{"LocalStateForRead",
@@ -309,9 +319,22 @@ var storedSettingsReader = []uiWaitPart{
 	{"ReadStoredSettings", regexp.MustCompile(`void ReadStoredSettings\(\)[^;{]*;`), "void SdkHost::ReadStoredSettings("},
 }
 
+// the exit location preferences' writes and the page's notice, which the
+// fixture takes when SdkHost.h declares the notice
+var exitLocationSetters = []uiWaitPart{
+	{"PostFileWork", regexp.MustCompile(`void PostFileWork\([^;{]*;`), "void SdkHost::PostFileWork("},
+	{"SetFavoriteLocation", regexp.MustCompile(`void SetFavoriteLocation\([^;{]*;`), "void SdkHost::SetFavoriteLocation("},
+	{"SetExcludedExitLocation", regexp.MustCompile(`void SetExcludedExitLocation\([^;{]*;`),
+		"void SdkHost::SetExcludedExitLocation("},
+	{"SetExitLocationPreferencesHandler", regexp.MustCompile(`void SetExitLocationPreferencesHandler\([^;{]*;`),
+		"void SdkHost::SetExitLocationPreferencesHandler("},
+}
+
+const samePlacesSignature = "bool SamePlaces("
+
 var (
 	storedSettingsType    = regexp.MustCompile(`(?s)\n  struct StoredSettings \{.*?\n  \};`)
-	storedSettingsMembers = regexp.MustCompile(`(?m)^  [^\n]*\bstoredSettings\w*_[^\n]*;[ \t]*$`)
+	storedSettingsMembers = regexp.MustCompile(`(?m)^  [^\n]*\b(storedSettings\w*|onExitLocationPreferences)_[^\n]*;[ \t]*$`)
 	settingsTypes         = []*regexp.Regexp{
 		regexp.MustCompile(`enum class ConnectionMode \{[^}]*\};`),
 		regexp.MustCompile(`(?s)\nstruct PerformanceSettings \{.*?\n\};`),
@@ -356,6 +379,18 @@ struct BlockActionOverride {
   std::optional<Route> RouteOverride;
 };
 using BlockActionOverrideList = std::vector<BlockActionOverride>;
+struct ConnectLocationId {
+  std::optional<std::string> client_id;
+  std::optional<std::string> location_id;
+  std::optional<std::string> location_group_id;
+  std::optional<bool> best_available;
+};
+struct ConnectLocation {
+  std::optional<ConnectLocationId> connect_location_id;
+  std::optional<std::string> name;
+  std::optional<std::string> location_type;
+};
+using ConnectLocationList = std::vector<ConnectLocation>;
 
 // the space's saved settings, each a file. A read can be held after it read,
 // as the scheduler can park a reader between its read and its publish
@@ -365,6 +400,10 @@ struct SettingsStore {
   std::string provideControlMode = "auto";
   std::optional<PerformanceProfile> profile;
   std::optional<BlockActionOverrideList> overrides;
+  std::optional<ConnectLocationList> favorites;
+  std::optional<ConnectLocationList> excluded;
+  // the excluded places the connection found each time it was told
+  std::vector<size_t> connectionSaw;
 
   std::mutex gateLock;
   std::condition_variable gateChanged;
@@ -426,6 +465,49 @@ class LocalState {
     store_->AfterRead();
     return overrides;
   }
+  std::optional<ConnectLocationList> getFavoriteLocations() const { return Read(store_->favorites); }
+  std::optional<ConnectLocationList> getExcludedExitLocations() const { return Read(store_->excluded); }
+  void addFavoriteLocation(const std::optional<ConnectLocation>& location) const { Add(store_->favorites, location); }
+  void removeFavoriteLocation(const std::optional<ConnectLocation>& location) const {
+    Remove(store_->favorites, location);
+  }
+  void addExcludedExitLocation(const std::optional<ConnectLocation>& location) const {
+    Add(store_->excluded, location);
+  }
+  void removeExcludedExitLocation(const std::optional<ConnectLocation>& location) const {
+    Remove(store_->excluded, location);
+  }
+
+ private:
+  std::optional<ConnectLocationList> Read(const std::optional<ConnectLocationList>& list) const {
+    disk.Use();
+    std::lock_guard<std::mutex> guard(store_->lock);
+    return list;
+  }
+  // the newest first
+  void Add(std::optional<ConnectLocationList>& list, const std::optional<ConnectLocation>& location) const {
+    disk.Use();
+    std::lock_guard<std::mutex> guard(store_->lock);
+    if (!list) list = ConnectLocationList{};
+    list->insert(list->begin(), *location);
+  }
+  void Remove(std::optional<ConnectLocationList>& list, const std::optional<ConnectLocation>& location) const {
+    disk.Use();
+    std::lock_guard<std::mutex> guard(store_->lock);
+    if (!list) return;
+    std::erase_if(*list, [&](const ConnectLocation& kept) { return kept.name == location->name; });
+  }
+  std::shared_ptr<SettingsStore> store_;
+};
+
+// what a connection makes of the excluded places when it is told
+class ConnectViewController {
+ public:
+  explicit ConnectViewController(std::shared_ptr<SettingsStore> store) : store_(std::move(store)) {}
+  void excludedExitLocationsChanged() {
+    std::lock_guard<std::mutex> guard(store_->lock);
+    store_->connectionSaw.push_back(store_->excluded ? store_->excluded->size() : 0);
+  }
 
  private:
   std::shared_ptr<SettingsStore> store_;
@@ -444,11 +526,19 @@ struct SdkHost {
   mutable std::mutex localStateReadMutex_;
   std::shared_ptr<const urnet::LocalState> localStateRead_;
 /*members*/
+/*setterMembers*/
 };
 
 /*definitions*/
 
 namespace {
+urnet::ConnectLocation Place(const std::string& id, const std::string& name) {
+  urnet::ConnectLocation place;
+  place.connect_location_id = urnet::ConnectLocationId{std::nullopt, id, std::nullopt, std::nullopt};
+  place.name = name;
+  place.location_type = "country";
+  return place;
+}
 // the account's settings as the getters show them
 [[maybe_unused]] std::string Shown(SdkHost& host) {
   const PerformanceSettings settings = host.StoredPerformanceSettings();
@@ -481,8 +571,11 @@ void Save(urnet::SettingsStore& store, bool killSwitch, const std::string& provi
 int main() {
   auto store = std::make_shared<urnet::SettingsStore>();
   // the account's saved settings: the kill switch on, providing always, the
-  // web mode with post-quantum, one app bypassing the tunnel
+  // web mode with post-quantum, one app bypassing the tunnel, a favorite and
+  // an excluded place
   Save(*store, true, "always", true, true);
+  store->favorites = urnet::ConnectLocationList{Place("example-favorite", "Example favorite")};
+  store->excluded = urnet::ConnectLocationList{Place("example-excluded", "Example excluded")};
   int failures = 0;
   {
     SdkHost host;
@@ -504,6 +597,16 @@ int main() {
            return rules.size() == 1 && rules[0].imagePath == "C:\\Example\\example.exe" &&
                   !rules[0].includeInTunnel;
          }},
+        {"FavoriteLocations",
+         [&host] {
+           const std::vector<urnet::ConnectLocation> favorites = host.FavoriteLocations();
+           return favorites.size() == 1 && favorites[0].name == "Example favorite";
+         }},
+        {"ExcludedExitLocations",
+         [&host] {
+           const std::vector<urnet::ConnectLocation> excluded = host.ExcludedExitLocations();
+           return excluded.size() == 1 && excluded[0].name == "Example excluded";
+         }},
     };
     for (auto const& [name, call] : reads) {
       Holder slowDisk(disk.held);
@@ -512,6 +615,7 @@ int main() {
       }
     }
 /*phases*/
+/*setters*/
   }
   return failures == 0 ? 0 : 1;
 }
@@ -557,11 +661,109 @@ const storedSettingsPhases = `
     }
 `
 
+// what the host takes for the exit location preferences' writes: the file
+// worker, and as much of the write worker, mutex_ and the connection as the
+// excluded places' change uses
+const exitLocationSetterMembers = `  SessionLock mutex_;
+  std::optional<urnet::ConnectViewController> connectVc_;
+  std::vector<std::string> writes;
+  // the write worker, run there and then: the change's job takes mutex_
+  void PostWrite(const char* what, std::function<void()> job) {
+    writes.push_back(what);
+    job();
+  }
+  OrderedWorker fileWorker_;`
+
+// A favorite kept and a place excluded while a slow disk holds the files: each
+// answers, and the write and the read after it land on the file worker before
+// done; the page is told once for each, and not for a read that found the
+// places as they were; the connection applies the excluded place after its
+// write.
+const exitLocationSetterPhases = `
+    host.connectVc_.emplace(store);
+    std::mutex toldLock;
+    int told = 0;
+    host.SetExitLocationPreferencesHandler([&] {
+      std::lock_guard<std::mutex> guard(toldLock);
+      ++told;
+    });
+    const auto toldCount = [&] {
+      std::lock_guard<std::mutex> guard(toldLock);
+      return told;
+    };
+    std::promise<void> favorited;
+    {
+      Holder slowDisk(disk.held);
+      if (!Answers("SetFavoriteLocation",
+                   [&] {
+                     host.SetFavoriteLocation(Place("example-second", "Example second"), true,
+                                              [&] { favorited.set_value(); });
+                     return true;
+                   },
+                   "while a slow disk holds the settings' files", [&] { slowDisk.Release(); })) {
+        ++failures;
+      }
+    }
+    if (favorited.get_future().wait_for(std::chrono::seconds(30)) != std::future_status::ready) {
+      std::printf("SetFavoriteLocation: its done never came\n");
+      ++failures;
+    } else if (host.FavoriteLocations().size() != 2) {
+      std::printf("SetFavoriteLocation: its done came before the favorite showed\n");
+      ++failures;
+    } else if (toldCount() != 1) {
+      std::printf("the page was told %d times of a favorite kept, not once\n", toldCount());
+      ++failures;
+    }
+    // a render reads them again: a read that found them as they were tells no
+    // one, or each render would set off another
+    host.ReadStoredSettings();
+    if (toldCount() != 1) {
+      std::printf("a read that found the places as they were told the page\n");
+      ++failures;
+    }
+    std::promise<void> excludedDone;
+    {
+      Holder slowDisk(disk.held);
+      if (!Answers("SetExcludedExitLocation",
+                   [&] {
+                     host.SetExcludedExitLocation(Place("example-second", "Example second"), true,
+                                                  [&] { excludedDone.set_value(); });
+                     return true;
+                   },
+                   "while a slow disk holds the settings' files", [&] { slowDisk.Release(); })) {
+        ++failures;
+      }
+    }
+    if (excludedDone.get_future().wait_for(std::chrono::seconds(30)) != std::future_status::ready) {
+      std::printf("SetExcludedExitLocation: its done never came\n");
+      ++failures;
+    } else if (host.ExcludedExitLocations().size() != 2) {
+      std::printf("SetExcludedExitLocation: its done came before the place showed excluded\n");
+      ++failures;
+    } else if (toldCount() != 2) {
+      std::printf("the page was told %d times of a favorite kept and a place excluded, not twice\n", toldCount());
+      ++failures;
+    }
+    // the file worker's jobs end, and with them the change they posted
+    host.fileWorker_.Stop();
+    {
+      std::lock_guard<std::mutex> guard(store->lock);
+      if (host.writes != std::vector<std::string>{"excluded exit locations changed"} ||
+          store->connectionSaw != std::vector<size_t>{2}) {
+        std::printf("the excluded place reached the connection %zu times, through %zu writes\n",
+                    store->connectionSaw.size(), host.writes.size());
+        ++failures;
+      }
+    }
+`
+
 type storedSettingsSources struct {
-	parts  map[string]string
-	used   []string
-	calls  []string
-	reader bool
+	parts   map[string]string
+	used    []string
+	calls   []string
+	setters []string
+	reader  bool
+	notice  bool
 }
 
 func readStoredSettingsSources(t *testing.T) storedSettingsSources {
@@ -586,7 +788,11 @@ func readStoredSettingsSources(t *testing.T) storedSettingsSources {
 		types = append(types, found)
 	}
 	sources.parts["/*types*/"] = strings.Join(types, "\n")
-	sources.parts["/*free*/"] = definitionBody(t, "SdkHost.cpp", host, "PerformanceSettings PerformanceSettingsFrom(")
+	free := []string{definitionBody(t, "SdkHost.cpp", host, "PerformanceSettings PerformanceSettingsFrom(")}
+	if strings.Contains(host, samePlacesSignature) {
+		free = append(free, definitionBody(t, "SdkHost.cpp", host, samePlacesSignature))
+	}
+	sources.parts["/*free*/"] = strings.Join(free, "\n")
 	declare(storedSettingsUsed)
 	sources.used = append(sources.used, definitionBody(t, "SdkHost.cpp", host, storedSettingsUsed.definition))
 	for _, part := range storedSettingsGetters {
@@ -613,6 +819,17 @@ func readStoredSettingsSources(t *testing.T) storedSettingsSources {
 			}
 		}
 	}
+	sources.notice = sources.reader && exitLocationSetters[len(exitLocationSetters)-1].declaration.MatchString(header)
+	if sources.notice {
+		for _, part := range exitLocationSetters {
+			declare(part)
+			sources.setters = append(sources.setters, definitionBody(t, "SdkHost.cpp", host, part.definition))
+		}
+		if !regexp.MustCompile(`\bonExitLocationPreferences_\b`).MatchString(strings.Join(members, "\n")) {
+			t.Fatal("SdkHost.h declares SetExitLocationPreferencesHandler but not onExitLocationPreferences_")
+		}
+		sources.parts["/*setterMembers*/"] = exitLocationSetterMembers
+	}
 	sources.parts["/*nested*/"] = nested
 	sources.parts["/*declarations*/"] = strings.Join(declarations, "\n")
 	sources.parts["/*members*/"] = strings.Join(members, "\n")
@@ -621,13 +838,22 @@ func readStoredSettingsSources(t *testing.T) storedSettingsSources {
 
 func runStoredSettings(t *testing.T, sources storedSettingsSources, used, calls []string) (string, error) {
 	t.Helper()
-	parts := map[string]string{"/*definitions*/": strings.Join(append(append([]string{}, used...), calls...), "\n"),
-		"/*seed*/": "", "/*phases*/": ""}
+	return runStoredSettingsWith(t, sources, used, calls, sources.setters)
+}
+
+func runStoredSettingsWith(t *testing.T, sources storedSettingsSources, used, calls, setters []string) (string, error) {
+	t.Helper()
+	definitions := append(append(append([]string{}, used...), calls...), setters...)
+	parts := map[string]string{"/*definitions*/": strings.Join(definitions, "\n"),
+		"/*seed*/": "", "/*phases*/": "", "/*setters*/": "", "/*setterMembers*/": ""}
 	for placeholder, text := range sources.parts {
 		parts[placeholder] = text
 	}
 	if sources.reader {
 		parts["/*seed*/"], parts["/*phases*/"] = storedSettingsSeed, storedSettingsPhases
+	}
+	if sources.notice {
+		parts["/*setters*/"] = exitLocationSetterPhases
 	}
 	return runUiWaitFixture(t, "stored-settings", fillFixture(storedSettingsFixture, parts))
 }
@@ -636,6 +862,10 @@ func TestStoredSettingsReadsDoNotWaitOnTheDisk(t *testing.T) {
 	sources := readStoredSettingsSources(t)
 	if !sources.reader {
 		t.Error("SdkHost.h does not declare ReadStoredSettings: the pages' saved settings have no reader off the UI thread")
+	}
+	if !sources.notice {
+		t.Error("SdkHost.h does not declare SetExitLocationPreferencesHandler: the favorites' and the excluded places' " +
+			"writes are not off the UI thread, and no page is told when a read changes them")
 	}
 	output, err := runStoredSettings(t, sources, sources.used, sources.calls)
 	if err != nil {
@@ -662,6 +892,12 @@ func TestStoredSettingsReadsDoNotWaitOnTheDisk(t *testing.T) {
 			"        if (!over.AppIds || over.AppIds->empty()) continue;\n" +
 			"        rules.push_back(AppRule{over.AppIds->front(), !(over.RouteOverride && over.RouteOverride->Local)});\n" +
 			"      }\n    }\n  }\n  return rules;\n}\n",
+		"FavoriteLocations": "std::vector<urnet::ConnectLocation> SdkHost::FavoriteLocations() {\n" +
+			"  if (localState_) {\n    if (auto favorites = localState_->getFavoriteLocations()) return *favorites;\n  }\n" +
+			"  return {};\n}\n",
+		"ExcludedExitLocations": "std::vector<urnet::ConnectLocation> SdkHost::ExcludedExitLocations() {\n" +
+			"  if (localState_) {\n    if (auto excluded = localState_->getExcludedExitLocations()) return *excluded;\n  }\n" +
+			"  return {};\n}\n",
 	}
 	calls := []string{}
 	for _, getter := range storedSettingsGetters {
@@ -699,6 +935,58 @@ func TestStoredSettingsReadsDoNotWaitOnTheDisk(t *testing.T) {
 	}
 	if !strings.Contains(output, "a read that landed after a newer one showed what it read") {
 		t.Errorf("the control did not catch the stale read\n%s", output)
+	}
+
+	if !sources.notice {
+		return
+	}
+	// the control: a favorite written on the ui thread, as it was, is caught
+	// waiting on the disk
+	inline := append([]string{}, sources.setters...)
+	replaced := 0
+	for i, definition := range inline {
+		if strings.Contains(definition, "SdkHost::SetFavoriteLocation(") {
+			inline[i] = "void SdkHost::SetFavoriteLocation(const urnet::ConnectLocation& location, bool favorite,\n" +
+				"                                  std::function<void()> done) {\n" +
+				"  if (localState_) {\n" +
+				"    if (favorite) {\n      localState_->addFavoriteLocation(location);\n" +
+				"    } else {\n      localState_->removeFavoriteLocation(location);\n    }\n  }\n" +
+				"  ReadStoredSettings();\n  if (done) done();\n}\n"
+			replaced++
+		}
+	}
+	if replaced != 1 {
+		t.Fatalf("found SdkHost::SetFavoriteLocation %d times: update this control", replaced)
+	}
+	output, err = runStoredSettingsWith(t, sources, sources.used, sources.calls, inline)
+	if err == nil {
+		t.Fatalf("a favorite written on the ui thread passed: the fixture no longer catches the wait\n%s", output)
+	}
+	if !strings.Contains(output, "SetFavoriteLocation: waits on the disk while a slow disk holds the settings' files") {
+		t.Errorf("the control did not catch the favorite's write waiting on the disk\n%s", output)
+	}
+
+	// the control: a publish that tells the page of every read is caught
+	// telling it of one that found the places as they were (a render, which
+	// reads them again, would set off another)
+	free := sources.parts["/*free*/"]
+	samePlaces := strings.Index(free, samePlacesSignature)
+	if samePlaces < 0 {
+		t.Fatal("SdkHost.cpp declares SetExitLocationPreferencesHandler but not SamePlaces: update this control")
+	}
+	always := sources
+	always.parts = map[string]string{}
+	for placeholder, text := range sources.parts {
+		always.parts[placeholder] = text
+	}
+	always.parts["/*free*/"] = free[:samePlaces] + "bool SamePlaces(std::vector<urnet::ConnectLocation> const&,\n" +
+		"                std::vector<urnet::ConnectLocation> const&) {\n  return false;\n}\n"
+	output, err = runStoredSettings(t, always, always.used, always.calls)
+	if err == nil {
+		t.Fatalf("a publish that tells of every read passed: the fixture no longer catches it\n%s", output)
+	}
+	if !strings.Contains(output, "a read that found the places as they were told the page") {
+		t.Errorf("the control did not catch the page told of an unchanged read\n%s", output)
 	}
 }
 
@@ -1414,10 +1702,12 @@ func TestBittensorKeyStoreReadsAreOffTheUiThread(t *testing.T) {
 // ---- where the stored settings are read, and the file worker's work ---------
 
 // Each of the app's own writes of the saved settings reads them again after
-// its write, on the write worker; a sign-out's wipe the same; Initialize and
-// ApplyNetworkServer publish them with the stored sign-in, before any page
-// asks; the readers and the file worker stop before mutex_; and the balance
-// store hands its plan response to the re-engagement's file off the UI thread.
+// its write, on the write worker (the exit location preferences on the file
+// worker); a sign-out's wipe the same; Initialize and ApplyNetworkServer
+// publish them with the stored sign-in, before any page asks; the readers and
+// the file worker stop before mutex_; the pages that show the favorites and
+// the excluded places redraw when a read changes them; and the balance store
+// hands its plan response to the re-engagement's file off the UI thread.
 func TestUiThreadFileWorkWiring(t *testing.T) {
 	host := stripComments(readAppSource(t, "SdkHost.cpp"))
 	body := func(signature string) string { return definitionBody(t, "SdkHost.cpp", host, signature) }
@@ -1451,11 +1741,53 @@ func TestUiThreadFileWorkWiring(t *testing.T) {
 	header := stripComments(readAppSource(t, "SdkHost.h"))
 	provideRequire(t, "SdkHost.h", header,
 		"CoalescedWorker storedSettingsReader_{[this] { ReadStoredSettings(); }};", "OrderedWorker fileWorker_;")
+	// the file worker before the write worker: an excluded place's change,
+	// posted from a file job, still reaches the connection
 	for _, signature := range []string{"SdkHost::~SdkHost() {", "void SdkHost::QuitInOrder("} {
 		quitRequireSequence(t, signature, body(signature),
-			quote("storedSettingsReader_.Stop();"), quote("fileWorker_.Stop();"), quote("std::scoped_lock lock(mutex_);"))
+			quote("storedSettingsReader_.Stop();"), quote("fileWorker_.Stop();"), quote("writer_.Stop();"),
+			quote("std::scoped_lock lock(mutex_);"))
 	}
 	provideRequire(t, "SdkHost::PostFileWork", body("void SdkHost::PostFileWork("), "fileWorker_.Post(std::move(job))")
+
+	for _, write := range []struct{ signature, written string }{
+		{"void SdkHost::SetFavoriteLocation(", "localState->addFavoriteLocation(location);"},
+		{"void SdkHost::SetExcludedExitLocation(", "localState->addExcludedExitLocation(location);"},
+	} {
+		quitRequireSequence(t, write.signature, body(write.signature),
+			quote("LocalStateForRead();"), quote("PostFileWork("), quote(write.written),
+			quote("ReadStoredSettings();"), quote("if (done) done();"))
+	}
+	quitRequireSequence(t, "SdkHost::SetExcludedExitLocation", body("void SdkHost::SetExcludedExitLocation("),
+		quote("if (done) done();"), quote(`PostWrite("excluded exit locations changed", [this] {`),
+		quote("std::scoped_lock lock(mutex_);"), quote("connectVc_->excludedExitLocationsChanged();"))
+	quitRequireSequence(t, "SdkHost::PublishStoredSettings", body("void SdkHost::PublishStoredSettings("),
+		quote("std::function<void()> changed;"), quote("changed = onExitLocationPreferences_;"),
+		quote("std::swap(storedSettings_, read);"), `\}\s*if \(changed\) changed\(\);`)
+	connect := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	feeds := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::WireDrawerFeeds() {")
+	quitRequireSequence(t, "ConnectPage::WireDrawerFeeds's SetExitLocationPreferencesHandler",
+		handlerSource(t, "ConnectPage::WireDrawerFeeds", feeds, "sdk.SetExitLocationPreferencesHandler([queue, weak] {"),
+		quote("queue.TryEnqueue([weak] {"), quote("page.ApplyFavoriteStar();"),
+		quote("page.locationSheet_->Update(page.locations_, page.peers_);"))
+	toggle := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ToggleFavorite() {")
+	provideRequire(t, "ConnectPage::ToggleFavorite", toggle,
+		"Sdk().SetFavoriteLocation(*starLocation_, !favoriteShown_, nullptr);")
+	quitForbid(t, "ConnectPage::ToggleFavorite", toggle, "the star follows the read after the write", "ApplyFavoriteStar")
+	sheets := stripComments(readAppSource(t, "SettingsSheets.cpp"))
+	quitRequireSequence(t, "ExcludedExitLocationsSheet::SetExcluded",
+		definitionBody(t, "SettingsSheets.cpp", sheets, "void ExcludedExitLocationsSheet::SetExcluded("),
+		quote("sdk_.SetExcludedExitLocation(location, excluded, [queue, weak] {"), quote("queue.TryEnqueue([weak] {"),
+		quote("self->RenderExcluded();"), quote("self->RenderResults();"))
+	// nothing else reads or writes them through a LocalState
+	app := stripComments(strings.Join(appSourceFilesList(t), "\n"))
+	for _, call := range []string{"getFavoriteLocations(", "getExcludedExitLocations(", "addFavoriteLocation(",
+		"removeFavoriteLocation(", "addExcludedExitLocation(", "removeExcludedExitLocation("} {
+		if count := strings.Count(app, call); count != 1 {
+			t.Errorf("the app calls the sdk's %s %d times; SdkHost's read off the UI thread or its file job alone does",
+				call, count)
+		}
+	}
 
 	balance := stripComments(readAppSource(t, "SubscriptionBalance.cpp"))
 	apply := definitionBody(t, "SubscriptionBalance.cpp", balance,

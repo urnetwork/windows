@@ -2710,9 +2710,19 @@ void ExcludedExitLocationsSheet::Search() {
 
 void ExcludedExitLocationsSheet::SetExcluded(urnet::ConnectLocation const& location,
                                              bool excluded) {
-  sdk_.SetExcludedExitLocation(location, excluded);
-  RenderExcluded();
-  RenderResults();
+  // The sdk keeps the list in a file it writes under its auth lock: off this
+  // thread (SdkHost::SetExcludedExitLocation), and the sheet redraws when the
+  // read after the write lands, back on this thread.
+  auto queue = dialog_.DispatcherQueue();
+  std::weak_ptr<ExcludedExitLocationsSheet> weak = weak_from_this();
+  sdk_.SetExcludedExitLocation(location, excluded, [queue, weak] {
+    queue.TryEnqueue([weak] {
+      if (auto self = weak.lock()) {
+        self->RenderExcluded();
+        self->RenderResults();
+      }
+    });
+  });
 }
 
 // ---- PostQuantumIdentitySheet ----------------------------------------------
