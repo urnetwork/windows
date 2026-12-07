@@ -639,6 +639,10 @@
     <value>'웹'과 '스트리밍'은 둘 다 사용하고, '자동'은 최대 수만 사용합니다.</value>
     <comment>Advanced provider settings: the note under the Fewest providers and Most providers steppers. Web, Streaming and Auto are the connection modes of the connect drawer: use exactly the translations their buttons show (the window_type_quality, window_type_speed and window_type_auto keys). 'The most' means the Most providers setting.</comment>
   </data>
+  <data name="advanced_remove_provider" xml:space="preserve">
+    <value>제공자 제거</value>
+    <comment>Advanced provider settings, speed check: the accessibility label of the remove icon next to a provider row, which disconnects that provider.</comment>
+  </data>
   <data name="advanced_remove_slow_providers" xml:space="preserve">
     <value>느린 제공자 제거</value>
     <comment>Advanced provider settings: a link-style button that disconnects the providers the speed check found slow compared with the others; the connection keeps at least its fewest providers.</comment>
@@ -674,6 +678,22 @@
   <data name="advanced_speed_check_note" xml:space="preserve">
     <value>연결된 각 제공자를 통해 지연 시간과 속도를 측정한 다음 느린 제공자를 제외합니다.</value>
     <comment>Advanced provider settings: the note under the Speed check heading.</comment>
+  </data>
+  <data name="advanced_speed_no_answer" xml:space="preserve">
+    <value>응답 없음</value>
+    <comment>Advanced provider settings, speed check: a provider row's status when the provider answered none of the test's pings.</comment>
+  </data>
+  <data name="advanced_speed_testing_latency" xml:space="preserve">
+    <value>지연 시간 테스트 중…</value>
+    <comment>Advanced provider settings, speed check: a provider row's status while its latency (round trip time) is being measured.</comment>
+  </data>
+  <data name="advanced_speed_testing_speed" xml:space="preserve">
+    <value>속도 테스트 중…</value>
+    <comment>Advanced provider settings, speed check: a provider row's status while its download speed is being measured.</comment>
+  </data>
+  <data name="advanced_speed_waiting" xml:space="preserve">
+    <value>대기 중</value>
+    <comment>Advanced provider settings, speed check: a provider row's status while the test has not reached it yet, or while it waits for its speed test.</comment>
   </data>
   <data name="advanced_test_providers" xml:space="preserve">
     <value>연결된 제공자 테스트</value>
