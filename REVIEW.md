@@ -2,11 +2,38 @@
 
 Branch `fix/exit-location-prefs-off-ui-1206`, on top of `fix/ui-thread-waits-1206`
 (the stored settings' published read and the file worker, merged to main).
-**Do not merge until a Windows build compiles it.** The owner asked for it on a
-branch (2026-12-06, Question 99) because it changes WinRT page code
-(`ConnectPage.cpp`, `SettingsSheets.cpp`) that nothing here compiles. The
-SdkHost half is compiled and run by the Go harness; the page half is checked
-only as text.
+
+**Merged on the owner's go, 2026-12-07 ("Now, in the crash-fix nightly"),
+before any Windows build compiled it.** This note held it until a Windows build
+compiled it; the owner lifted that hold and accepts the risk that the nightly's
+Windows build fails on it. Its first compile is the next nightly's Windows
+build: check that build against "What to check on the Windows build" below.
+
+The owner asked for it on a branch (2026-12-06, Question 99) because it changes
+WinRT page code (`ConnectPage.cpp`, `SettingsSheets.cpp`) that nothing here
+compiles. The SdkHost half is compiled and run by the Go harness; the page half
+is checked only as text. Before the merge it was read again for what the text
+checks cannot catch, and nothing needed a change:
+
+- the four LocalState calls the file worker makes through
+  `std::shared_ptr<const urnet::LocalState>` (`addFavoriteLocation`,
+  `removeFavoriteLocation`, `addExcludedExitLocation`,
+  `removeExcludedExitLocation`) and the two reads in `ReadStoredSettingsFrom`
+  are `const` members in the sdk's `urnetwork_sdk.hpp`, and
+  `ConnectLocationList` is `std::vector<ConnectLocation>`;
+- the setters' and the handler's declarations in `SdkHost.h` match their
+  definitions; the handler is public, its member and the two lists are
+  declared; `SamePlaces` compares `std::optional` fields only, and
+  `SdkHost.cpp` includes `<algorithm>` for `std::equal`;
+- the page's handler in `WireDrawerFeeds` captures and calls what the other
+  drawer handlers there do (`queue`, `weak`, `self->connect()`,
+  `locationSheet_->Update(locations_, peers_)`); `ToggleFavorite` passes
+  `nullptr` for `done`;
+- the sheet's `SetExcluded` uses `dialog_.DispatcherQueue()` and
+  `weak_from_this()` as its `Search()` does (the sheet is an
+  `enable_shared_from_this`, made by `Create` in a `shared_ptr`);
+- no `co_await` is added, and the signatures in `ConnectPage.h` and
+  `SettingsSheets.h` are unchanged.
 
 ## The wait it removes
 
