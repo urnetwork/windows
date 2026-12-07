@@ -639,6 +639,10 @@
     <value>โหมดเว็บและสตรีมมิงใช้ทั้งสองค่า โหมดอัตโนมัติใช้เฉพาะค่าสูงสุด</value>
     <comment>Advanced provider settings: the note under the Fewest providers and Most providers steppers. Web, Streaming and Auto are the connection modes of the connect drawer: use exactly the translations their buttons show (the window_type_quality, window_type_speed and window_type_auto keys). 'The most' means the Most providers setting.</comment>
   </data>
+  <data name="advanced_remove_provider" xml:space="preserve">
+    <value>นำผู้ให้บริการออก</value>
+    <comment>Advanced provider settings, speed check: the accessibility label of the remove icon next to a provider row, which disconnects that provider.</comment>
+  </data>
   <data name="advanced_remove_slow_providers" xml:space="preserve">
     <value>นำผู้ให้บริการที่ช้าออก</value>
     <comment>Advanced provider settings: a link-style button that disconnects the providers the speed check found slow compared with the others; the connection keeps at least its fewest providers.</comment>
@@ -674,6 +678,22 @@
   <data name="advanced_speed_check_note" xml:space="preserve">
     <value>วัดความหน่วงและความเร็วผ่านผู้ให้บริการแต่ละรายที่เชื่อมต่ออยู่ แล้วตัดรายที่ช้าออก</value>
     <comment>Advanced provider settings: the note under the Speed check heading.</comment>
+  </data>
+  <data name="advanced_speed_no_answer" xml:space="preserve">
+    <value>ไม่มีการตอบสนอง</value>
+    <comment>Advanced provider settings, speed check: a provider row's status when the provider answered none of the test's pings.</comment>
+  </data>
+  <data name="advanced_speed_testing_latency" xml:space="preserve">
+    <value>กำลังทดสอบความหน่วง…</value>
+    <comment>Advanced provider settings, speed check: a provider row's status while its latency (round trip time) is being measured.</comment>
+  </data>
+  <data name="advanced_speed_testing_speed" xml:space="preserve">
+    <value>กำลังทดสอบความเร็ว…</value>
+    <comment>Advanced provider settings, speed check: a provider row's status while its download speed is being measured.</comment>
+  </data>
+  <data name="advanced_speed_waiting" xml:space="preserve">
+    <value>กำลังรอ</value>
+    <comment>Advanced provider settings, speed check: a provider row's status while the test has not reached it yet, or while it waits for its speed test.</comment>
   </data>
   <data name="advanced_test_providers" xml:space="preserve">
     <value>ทดสอบผู้ให้บริการที่เชื่อมต่ออยู่</value>
