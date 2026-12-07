@@ -1,0 +1,149 @@
+// The Advanced editor (owner, 2026-12-07; AdvancedEditor.dc.html), opened from
+// the connect pane's Advanced row. Every setting, its bounds and every status
+// is the sdk's (SdkHost's Advanced settings, exit filter status, carriers and
+// speed check); the editor shows them and hands each change straight to the
+// sdk, which applies it at once. Sections, in the mock's order:
+//
+//   Providers          the fewest and the most providers, two steppers in the
+//                      sdk's bounds, and what each mode keeps of them
+//   Exit type (Pro)    residential exits only and unique IP; a network that is
+//                      not Pro is offered the existing upgrade flow instead
+//   Speed check        Test connected providers, the last test's rows
+//                      (latency, speed, slow ones marked), Remove slow
+//                      providers
+//   Mobile carrier     Any or a carrier the providers report (a page of its own)
+//   Excluded locations the Settings list, which the page opens in its own sheet
+//   Fixed IP backup    None or a place Fixed IP falls back to (a page of its
+//                      own, the places the sdk allows)
+//   (the carrier's and the backup's rows grey out while Unique IP is on, with
+//   "Not used while Unique IP is on." under each: the sdk sets both aside then)
+//   Reset to defaults, and Done
+//
+// One ContentDialog shows at a time, so a sub-list that is a sheet of its own
+// (the excluded locations, the upgrade flow) closes this one and says what for
+// (Next); the page opens it, and opens this editor again after the excluded
+// locations. The carrier and the backup lists are pages inside this dialog.
+//
+// UI thread only; the sdk's answers arrive through the page, which marshals.
+//
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include <winrt/Microsoft.UI.Dispatching.h>
+#include <winrt/Microsoft.UI.Xaml.h>
+#include <winrt/Microsoft.UI.Xaml.Controls.h>
+
+#include "SdkHost.h"
+
+namespace urnw {
+
+class AdvancedSheet : public std::enable_shared_from_this<AdvancedSheet> {
+ public:
+  // what the editor asks of the page that opened it
+  struct Actions {
+    // whether the network is Pro: the exit type is
+    std::function<bool()> isPro;
+  };
+  // what the editor closed for
+  enum class Next { Nothing, ExcludedLocations, GetPro };
+
+  static std::shared_ptr<AdvancedSheet> Create(winrt::Microsoft::UI::Xaml::XamlRoot const& root,
+                                               SdkHost& sdk, Actions actions);
+
+  winrt::Microsoft::UI::Xaml::Controls::ContentDialog Dialog() const { return dialog_; }
+  Next NextAfterClose() const { return next_; }
+  // the Pro feature the upgrade flow is for (URNET_PAYWALL_FEATURE_*, or "")
+  std::string const& NextFeature() const { return nextFeature_; }
+
+  // The sdk's pushes, on the UI thread.
+  void ApplySettings(SdkHost::AdvancedSettings const& settings);
+  void ApplyExitFilterStatus(std::string const& status);
+  void ApplySpeedCheck(SdkHost::SpeedCheck const& check);
+
+ private:
+  AdvancedSheet(SdkHost& sdk, Actions actions) : sdk_(sdk), actions_(std::move(actions)) {}
+  void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
+  winrt::Microsoft::UI::Xaml::FrameworkElement BuildEditor();
+  winrt::Microsoft::UI::Xaml::FrameworkElement BuildProviders();
+  winrt::Microsoft::UI::Xaml::FrameworkElement BuildExitType();
+  winrt::Microsoft::UI::Xaml::FrameworkElement BuildSpeedCheck();
+  winrt::Microsoft::UI::Xaml::FrameworkElement BuildCarrier();
+  winrt::Microsoft::UI::Xaml::FrameworkElement BuildExcluded();
+  winrt::Microsoft::UI::Xaml::FrameworkElement BuildBackup();
+  // the pages inside the dialog: the editor, the carriers, the backup places
+  void ShowEditor();
+  void ShowCarriers();
+  void ShowBackups();
+  void RenderCarriers();
+  void SearchBackups();
+  void RenderBackups();
+  // the editor's controls from settings_, with no write
+  void Render();
+  void RenderSpeedCheck();
+  // closes the editor for `next`
+  void CloseFor(Next next, std::string feature = {});
+  // a Pro setting the user turned on: the upgrade flow for a network that is
+  // not Pro, else the write
+  void OnProSetting(bool on, bool residential);
+
+  SdkHost& sdk_;
+  Actions actions_;
+  Next next_ = Next::Nothing;
+  std::string nextFeature_;
+  winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
+  // the page the dialog shows
+  winrt::Microsoft::UI::Xaml::Controls::Grid host_{nullptr};
+  winrt::Microsoft::UI::Xaml::FrameworkElement editor_{nullptr};
+
+  SdkHost::AdvancedSettings settings_;
+  std::string exitFilterStatus_;
+  SdkHost::SpeedCheck speedCheck_;
+  // a setting's control set from settings_, not by the user: no write
+  bool applying_ = false;
+
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock minValue_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock maxValue_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button minFewer_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button minMore_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button maxFewer_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button maxMore_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch residential_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch uniqueIp_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock statusText_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::HyperlinkButton statusGetPro_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button testButton_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel speedRows_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock speedEmpty_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::HyperlinkButton removeSlow_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button carrierRow_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock carrierUnused_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock carrierValue_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock carrierNote_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock excludedValue_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button backupRow_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock backupUnused_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock backupValue_{nullptr};
+
+  // the carriers page
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel carrierRows_{nullptr};
+  std::vector<urnet::ProviderCarrier> carriers_;
+  bool carriersLoading_ = false;
+  // a newer request drops an older answer
+  uint64_t carriersSequence_ = 0;
+
+  // the backup page
+  winrt::Microsoft::UI::Xaml::Controls::TextBox backupSearch_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel backupRows_{nullptr};
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer backupTimer_{nullptr};
+  std::vector<urnet::ConnectLocation> backups_;
+  uint64_t backupSequence_ = 0;
+};
+
+}  // namespace urnw

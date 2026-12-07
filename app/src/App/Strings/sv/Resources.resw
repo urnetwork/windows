@@ -699,6 +699,14 @@
     <value>En utgång som ingen annan enhet i ditt nätverk använder.</value>
     <comment>Advanced provider settings: the note under the Unique IP switch. 'Your network' is the user's account and its devices.</comment>
   </data>
+  <data name="advanced_unique_rate_limited" xml:space="preserve">
+    <value>För många byten av unik utgång. Försök igen senare.</value>
+    <comment>Connect screen and Advanced provider settings: a status shown when Unique IP is on and the network refuses the device a new unique exit for now, because it changed exits (by changing location or asking for a new IP) too often. The device keeps the exit it has.</comment>
+  </data>
+  <data name="advanced_unused_with_unique_ip" xml:space="preserve">
+    <value>Används inte medan Unik IP är på.</value>
+    <comment>Advanced provider settings: the note under the Carrier row and under the Fixed IP backup row while Unique IP is on, when both rows are greyed out: the network gives a unique exit by its own rules and ignores the carrier and the backup exit. Use the same name for Unique IP as the Unique IP switch.</comment>
+  </data>
   <data name="all_the_content_in_the_world_from_urnetwork" xml:space="preserve">
     <value>Allt innehåll i världen från URnetwork</value>
   </data>

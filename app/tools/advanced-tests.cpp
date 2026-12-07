@@ -1,0 +1,111 @@
+// Executable spec for the Advanced row's and editor's words
+// (App/AdvancedPresentation.h; owner, 2026-12-07): a chip per summary item,
+// the exit filter status's line, and a speed check row's latency and speed.
+//
+//   c++ -std=c++20 -I ../src/App advanced-tests.cpp -o /tmp/advanced-tests && /tmp/advanced-tests
+//
+// SPDX-License-Identifier: MPL-2.0
+
+#include <iostream>
+#include <string>
+#include <string_view>
+
+#include "AdvancedPresentation.h"
+
+using urnw::advanced::Chip;
+using urnw::advanced::ChipFor;
+using urnw::advanced::ChipForm;
+using urnw::advanced::LatencyMillis;
+using urnw::advanced::SpeedMbps;
+using urnw::advanced::StatusLineFor;
+using urnw::advanced::SummaryItem;
+
+namespace {
+
+int gFailures = 0;
+int gCases = 0;
+
+void Check(bool condition, const std::string& what) {
+  ++gCases;
+  if (!condition) {
+    ++gFailures;
+    std::cout << "  FAIL " << what << "\n";
+  }
+}
+
+SummaryItem Item(std::string kind) {
+  SummaryItem item;
+  item.kind = std::move(kind);
+  return item;
+}
+
+void CheckChip(SummaryItem const& item, std::string_view key, ChipForm form, int64_t first, int64_t second,
+               std::string const& text, std::string const& what) {
+  const auto chip = ChipFor(item);
+  Check(chip.has_value(), what + ": a chip");
+  if (!chip) return;
+  Check(chip->key == key, what + ": key " + std::string(chip->key));
+  Check(chip->form == form, what + ": form");
+  Check(chip->first == first, what + ": first " + std::to_string(chip->first));
+  Check(chip->second == second, what + ": second " + std::to_string(chip->second));
+  Check(chip->text == text, what + ": text '" + chip->text + "'");
+}
+
+}  // namespace
+
+int main() {
+  // providers: a range, or one count when the fewest and the most agree
+  SummaryItem range = Item("providers");
+  range.minProviders = 3;
+  range.maxProviders = 6;
+  CheckChip(range, "advanced_chip_providers", ChipForm::Range, 3, 6, "", "3 to 6 providers");
+  SummaryItem one = Item("providers");
+  one.minProviders = 4;
+  one.maxProviders = 4;
+  CheckChip(one, "widget_provider_count", ChipForm::Count, 4, 0, "", "exactly 4 providers");
+
+  CheckChip(Item("residential_only"), "advanced_chip_residential_only", ChipForm::Plain, 0, 0, "", "residential");
+  CheckChip(Item("unique_ip"), "advanced_unique_ip", ChipForm::Plain, 0, 0, "", "unique ip");
+  SummaryItem carrier = Item("carrier");
+  carrier.carrierName = "Example Mobile";
+  CheckChip(carrier, "advanced_chip_carrier", ChipForm::Carrier, 0, 0, "Example Mobile", "carrier");
+  SummaryItem excluded = Item("excluded_locations");
+  excluded.count = 2;
+  CheckChip(excluded, "advanced_chip_excluded_locations", ChipForm::Count, 2, 0, "", "2 regions excluded");
+  CheckChip(Item("fixed_ip_backup"), "advanced_fixed_ip_backup", ChipForm::Plain, 0, 0, "", "fixed ip backup");
+  // a kind this build does not know shows nothing
+  Check(!ChipFor(Item("")).has_value(), "no chip for an empty kind");
+  Check(!ChipFor(Item("speed_limit")).has_value(), "no chip for an unknown kind");
+
+  // the exit filter status
+  const auto pro = StatusLineFor("upgrade_required");
+  Check(pro && pro->key == "advanced_residential_requires_pro" && pro->getPro,
+        "upgrade_required: the Pro line with Get Pro");
+  const auto supply = StatusLineFor("no_residential_supply");
+  Check(supply && supply->key == "advanced_no_residential_supply" && !supply->getPro,
+        "no_residential_supply: its line, no Get Pro");
+  const auto unsupported = StatusLineFor("carrier_unsupported");
+  Check(unsupported && unsupported->key == "advanced_carrier_note" && !unsupported->getPro,
+        "carrier_unsupported: the carrier's note");
+  const auto unique = StatusLineFor("no_unique_supply");
+  Check(unique && unique->key == "advanced_no_unique_supply" && !unique->getPro,
+        "no_unique_supply: its line, no Get Pro");
+  const auto limited = StatusLineFor("unique_rate_limited");
+  Check(limited && limited->key == "advanced_unique_rate_limited" && !limited->getPro,
+        "unique_rate_limited: its line, no Get Pro");
+  Check(!StatusLineFor("").has_value(), "no status: no line");
+  Check(!StatusLineFor("speed_limited").has_value(), "an unknown status: no line");
+
+  // a row's latency and speed
+  Check(LatencyMillis(42.4) == 42, "42.4 ms reads 42");
+  Check(LatencyMillis(42.5) == 43, "42.5 ms reads 43");
+  Check(LatencyMillis(0) == 0, "no latency reads 0");
+  Check(SpeedMbps(1'250'000) == 10, "1,250,000 bytes per second is 10 Mbps");
+  Check(SpeedMbps(12'500'000) == 100, "12,500,000 bytes per second is 100 Mbps");
+  Check(SpeedMbps(60'000) == 1, "under one Mbps reads one");
+  Check(SpeedMbps(0) == 0, "no speed reads 0");
+  Check(SpeedMbps(-5) == 0, "a negative speed reads 0");
+
+  std::cout << gCases << " cases, " << gFailures << " failures\n";
+  return gFailures == 0 ? 0 : 1;
+}

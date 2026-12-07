@@ -3967,6 +3967,12 @@ void MainWindow::OnPeersLineClick(IInspectable const& s,
                                    RoutedEventArgs const& e) {
   connect_->OnPeersLineClick(s, e);
 }
+void MainWindow::OnAdvancedRowClick(IInspectable const& s, RoutedEventArgs const& e) {
+  connect_->OnAdvancedRowClick(s, e);
+}
+void MainWindow::OnAdvancedGetPro(IInspectable const& s, RoutedEventArgs const& e) {
+  connect_->OnAdvancedGetPro(s, e);
+}
 void MainWindow::OnProviderCountClick(IInspectable const& s,
                                        RoutedEventArgs const& e) {
   connect_->OnProviderCountClick(s, e);

@@ -1377,6 +1377,45 @@
                                                       Toggled="OnPostQuantumToggled" />
                                     </Grid>
                                 </Border>
+                                <!-- the Advanced settings (AdvancedSheet.h; owner, 2026-12-07):
+                                     the sdk's chips for the ones that are not the
+                                     default, opening the editor, and the exit
+                                     filter status's line under it. One writer:
+                                     ConnectPage::ApplyAdvancedRow. -->
+                                <Button x:Name="AdvancedRow" MinHeight="44"
+                                        Style="{StaticResource UrPaneRowButtonStyle}"
+                                        AutomationProperties.AutomationId="acceptance.connect.advanced"
+                                        Click="OnAdvancedRowClick">
+                                    <Grid ColumnSpacing="10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <FontIcon Glyph="&#xE713;" FontSize="14"
+                                                  Style="{StaticResource UrRowIconStyle}" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center"
+                                                    Spacing="4" Padding="0,6">
+                                            <TextBlock x:Name="AdvancedLabel"
+                                                       Style="{StaticResource UrRowTitleStyle}" />
+                                            <RichTextBlock x:Name="AdvancedChips" TextWrapping="Wrap"
+                                                           IsTextSelectionEnabled="False"
+                                                           AutomationProperties.AccessibilityView="Raw" />
+                                        </StackPanel>
+                                        <FontIcon Grid.Column="2" Glyph="&#xE76C;"
+                                                  Style="{StaticResource UrChevronIconStyle}" />
+                                    </Grid>
+                                </Button>
+                                <Border x:Name="AdvancedStatusRow" Style="{StaticResource UrPaneRowStyle}"
+                                        MinHeight="0" Padding="12,6" Visibility="Collapsed">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock x:Name="AdvancedStatusText" TextWrapping="Wrap"
+                                                   Style="{StaticResource UrRowNoteStyle}"
+                                                   TextTrimming="None" />
+                                        <HyperlinkButton x:Name="AdvancedGetProButton" Padding="0"
+                                                         Visibility="Collapsed" Click="OnAdvancedGetPro" />
+                                    </StackPanel>
+                                </Border>
                                 <!-- URnetwork's own blocker, named as its own with a line
                                      under it, so it is not taken for the DNS providers
                                      that block ads (connect ADBLOCK3RD F1 item 6) -->

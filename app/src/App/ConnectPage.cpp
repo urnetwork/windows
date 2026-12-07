@@ -6,6 +6,7 @@
 #include "DataInfo.h"
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
+#include <winrt/Microsoft.UI.Xaml.Documents.h>  // the Advanced row's chip flow
 #include <winrt/Microsoft.UI.Xaml.Media.Animation.h>
 #include <winrt/Microsoft.UI.Xaml.Shapes.h>  // PeerDot Ellipse.Fill
 #include <winrt/Windows.ApplicationModel.DataTransfer.h>  // copy-details DataPackage
@@ -20,6 +21,7 @@
 #include <utility>
 #include <vector>
 
+#include "AdvancedPresentation.h"  // the Advanced row's chips and status line
 #include "BalanceGate.h"
 #include "DnsPresetPresentation.h"  // the dns card's sdk keys and pills
 #include "FastDnsOnConnect.h"
@@ -27,6 +29,7 @@
 #include "MainWindow.xaml.h"
 #include "PageContext.h"
 #include "ProvideSharePresentation.h"  // the sharing limits' pickers and line
+#include "SettingsSheets.h"  // ExcludedExitLocationsSheet, from the Advanced editor
 #include "Strings.h"
 #include "StatsFormat.h"
 #include "UpdateResult.h"
@@ -45,6 +48,21 @@ namespace urnw {
 // implementation type, which is why MainWindow could name it unqualified. A
 // plain class outside that hierarchy has to bring it in.
 using winrt::Windows::Foundation::IInspectable;
+
+// the summary's kinds and the exit filter statuses AdvancedPresentation.h
+// reads, as the sdk names them
+static_assert(std::string_view(urnet::AdvancedSummaryKindProviders) == advanced::kKindProviders);
+static_assert(std::string_view(urnet::AdvancedSummaryKindResidentialOnly) == advanced::kKindResidentialOnly);
+static_assert(std::string_view(urnet::AdvancedSummaryKindUniqueIp) == advanced::kKindUniqueIp);
+static_assert(std::string_view(urnet::AdvancedSummaryKindCarrier) == advanced::kKindCarrier);
+static_assert(std::string_view(urnet::AdvancedSummaryKindExcludedLocations) == advanced::kKindExcludedLocations);
+static_assert(std::string_view(urnet::AdvancedSummaryKindFixedIpBackup) == advanced::kKindFixedIpBackup);
+static_assert(std::string_view(urnet::ExitFilterStatusNone) == advanced::kStatusNone);
+static_assert(std::string_view(urnet::ExitFilterStatusUpgradeRequired) == advanced::kStatusUpgradeRequired);
+static_assert(std::string_view(urnet::ExitFilterStatusNoResidentialSupply) == advanced::kStatusNoResidentialSupply);
+static_assert(std::string_view(urnet::ExitFilterStatusCarrierUnsupported) == advanced::kStatusCarrierUnsupported);
+static_assert(std::string_view(urnet::ExitFilterStatusNoUniqueSupply) == advanced::kStatusNoUniqueSupply);
+static_assert(std::string_view(urnet::ExitFilterStatusUniqueRateLimited) == advanced::kStatusUniqueRateLimited);
 
 namespace {
 // country-code case folding for the dns pill: the sdk recommendation/color
@@ -91,6 +109,7 @@ void ConnectPage::Initialize() {
   WireDrawerFeeds();
   BuildSlowPill();
   BuildKillSwitchNotice();
+  BuildAdvancedRow();
 
   // the '?' at the end of the provide group's header: what providing is
   w_.ProvideHeaderRow().Children().Append(
@@ -326,6 +345,9 @@ void ConnectPage::ApplyStrings() {
   w_.FixedIpNote().Text(Loc("fixed_ip_subtitle"));
   w_.StrongAnonLabel().Text(Loc("strong_anonymization"));
   w_.PostQuantumLabel().Text(Loc("post_quantum_encryption"));
+  w_.AdvancedLabel().Text(Loc("advanced"));
+  w_.AdvancedGetProButton().Content(LocBox("get_pro"));
+  ApplyAdvancedRow();
   // R3: these three are the STATISTICS pane's group headers now, not three
   // cards. Their old card bodies became the rows under each group; the card
   // itself survives only as the group's trailing action, which still opens the
@@ -4977,6 +4999,15 @@ void ConnectPage::OnPeersLineClick(IInspectable const&, RoutedEventArgs const&) 
   ShowLocationChooserSheet();
 }
 
+void ConnectPage::OnAdvancedRowClick(IInspectable const&, RoutedEventArgs const&) {
+  ShowAdvancedSheet();
+}
+
+void ConnectPage::OnAdvancedGetPro(IInspectable const&, RoutedEventArgs const&) {
+  // the existing upgrade flow, as the notices' Get Pro opens it
+  w_.OpenProFeatureUpgrade(std::string());
+}
+
 void ConnectPage::OnProviderCountClick(IInspectable const&, RoutedEventArgs const&) {
   // LiveStatsGroup is already collapsed while disconnected, so this guard is
   // belt-and-braces — the sheet has nothing to draw without a session. While
@@ -5146,6 +5177,172 @@ void ConnectPage::ApplyPeerCount(std::optional<urnet::NetworkPeerList> const& pe
                                                                        peerText);
   w_.PeerDot().Fill(urnw::colors::MakeBrush(0 < count ? urnw::colors::kUrGreen
                                                       : urnw::colors::kUrAmber));
+}
+
+// ---- the Advanced row ------------------------------------------------------
+
+namespace {
+
+namespace documents = winrt::Microsoft::UI::Xaml::Documents;
+
+// A chip's words from its store key and the summary's numbers.
+std::wstring AdvancedChipText(advanced::Chip const& chip) {
+  switch (chip.form) {
+    case advanced::ChipForm::Range:
+      return urnw::Format(chip.key, chip.first, chip.second);
+    case advanced::ChipForm::Count:
+      return urnw::Plural(chip.key, chip.first);
+    case advanced::ChipForm::Carrier: {
+      const std::wstring carrier{winrt::to_hstring(chip.text)};
+      return urnw::Format(chip.key, carrier);
+    }
+    case advanced::ChipForm::Plain:
+      break;
+  }
+  return std::wstring{Loc(chip.key)};
+}
+
+// the mock's chip: 12 px words in light blue on a raised fill, rounded
+Controls::Border AdvancedChip(hstring const& text) {
+  Controls::Border chip;
+  chip.CornerRadius(CornerRadiusHelper::FromUniformRadius(10));
+  chip.Padding(ThicknessHelper::FromLengths(8, 3, 8, 3));
+  chip.Margin(ThicknessHelper::FromLengths(0, 0, 6, 6));
+  chip.Background(colors::MakeBrush(colors::kCardHover));
+  Controls::TextBlock words;
+  words.Text(text);
+  words.FontSize(12);
+  words.Foreground(colors::MakeBrush(colors::kUrLightBlue));
+  chip.Child(words);
+  return chip;
+}
+
+}  // namespace
+
+void ConnectPage::BuildAdvancedRow() {
+  w_.AdvancedChips().Blocks().Append(documents::Paragraph());
+  // the published reads and each change after them (SdkHost's Advanced
+  // settings and exit filter status handlers): the handlers first, so a change
+  // between the two is not missed
+  auto queue = w_.DispatcherQueue();
+  Sdk().SetAdvancedSettingsHandler([queue, weak = w_.get_weak()](SdkHost::AdvancedSettings settings) {
+    queue.TryEnqueue([weak, settings = std::move(settings)] {
+      if (auto self = weak.get()) {
+        auto& page = self->connect();
+        page.advanced_ = settings;
+        page.ApplyAdvancedRow();
+        if (page.advancedSheet_) page.advancedSheet_->ApplySettings(settings);
+      }
+    });
+  });
+  Sdk().SetExitFilterStatusHandler([queue, weak = w_.get_weak()](std::string status) {
+    queue.TryEnqueue([weak, status = std::move(status)] {
+      if (auto self = weak.get()) {
+        auto& page = self->connect();
+        page.exitFilterStatus_ = status;
+        page.ApplyAdvancedRow();
+        if (page.advancedSheet_) page.advancedSheet_->ApplyExitFilterStatus(status);
+      }
+    });
+  });
+  advanced_ = Sdk().StoredAdvancedSettings();
+  exitFilterStatus_ = Sdk().ExitFilterStatus();
+  ApplyAdvancedRow();
+}
+
+void ConnectPage::ApplyAdvancedRow() {
+  auto paragraphs = w_.AdvancedChips().Blocks();
+  if (paragraphs.Size() == 0) return;
+  auto inlines = paragraphs.GetAt(0).as<documents::Paragraph>().Inlines();
+  inlines.Clear();
+  // the sdk's summary, in its order: a chip for each setting that is not the
+  // default
+  std::wstring spoken{Loc("advanced")};
+  for (urnet::AdvancedSummaryItem const& item : advanced_.summary) {
+    advanced::SummaryItem summary;
+    summary.kind = item.kind;
+    summary.minProviders = item.min_providers.value_or(0);
+    summary.maxProviders = item.max_providers.value_or(0);
+    summary.count = item.count.value_or(0);
+    summary.carrierName = item.carrier_name.value_or(std::string());
+    const auto chip = advanced::ChipFor(summary);
+    if (!chip) continue;
+    const hstring text{AdvancedChipText(*chip)};
+    documents::InlineUIContainer container;
+    container.Child(AdvancedChip(text));
+    inlines.Append(container);
+    spoken += L", ";
+    spoken += text;
+  }
+  w_.AdvancedChips().Visibility(inlines.Size() == 0 ? Visibility::Collapsed : Visibility::Visible);
+  // the chips are drawn, not read: the row says them in its name
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(w_.AdvancedRow(), hstring{spoken});
+
+  // the exit filter status's line, and Get Pro when it asks for it
+  const auto line = advanced::StatusLineFor(exitFilterStatus_);
+  w_.AdvancedStatusRow().Visibility(line ? Visibility::Visible : Visibility::Collapsed);
+  w_.AdvancedStatusText().Text(line ? Loc(line->key) : hstring{});
+  w_.AdvancedStatusText().Foreground(colors::MakeBrush(colors::kUrAmber));
+  w_.AdvancedGetProButton().Visibility(line && line->getPro && !w_.isPro() ? Visibility::Visible
+                                                                            : Visibility::Collapsed);
+}
+
+winrt::fire_and_forget ConnectPage::ShowAdvancedSheet() {
+  if (w_.sheetOpen()) co_return;  // only one ContentDialog can show at a time
+  auto self = w_.get_strong();
+  w_.SetSheetOpen(true);
+  urnw::AdvancedSheet::Next next = urnw::AdvancedSheet::Next::Nothing;
+  std::string feature;
+  try {
+    urnw::AdvancedSheet::Actions actions;
+    actions.isPro = [weak = w_.get_weak()] {
+      auto window = weak.get();
+      return window && window->isPro();
+    };
+    advancedSheet_ = urnw::AdvancedSheet::Create(self->Content().XamlRoot(), Sdk(), std::move(actions));
+    // the speed check is the editor's while it is open (SdkHost::OpenSpeedCheck)
+    auto queue = w_.DispatcherQueue();
+    Sdk().OpenSpeedCheck([queue, weak = w_.get_weak()](SdkHost::SpeedCheck check) {
+      queue.TryEnqueue([weak, check = std::move(check)] {
+        if (auto window = weak.get()) {
+          auto& page = window->connect();
+          if (page.advancedSheet_) page.advancedSheet_->ApplySpeedCheck(check);
+        }
+      });
+    });
+    co_await advancedSheet_->Dialog().ShowAsync();
+    next = advancedSheet_->NextAfterClose();
+    feature = advancedSheet_->NextFeature();
+  } catch (...) {
+  }
+  Sdk().CloseSpeedCheck();
+  advancedSheet_.reset();
+  w_.SetSheetOpen(false);
+  switch (next) {
+    case urnw::AdvancedSheet::Next::ExcludedLocations:
+      ShowExcludedFromAdvanced();
+      break;
+    case urnw::AdvancedSheet::Next::GetPro:
+      w_.OpenProFeatureUpgrade(std::move(feature));
+      break;
+    case urnw::AdvancedSheet::Next::Nothing:
+      break;
+  }
+}
+
+winrt::fire_and_forget ConnectPage::ShowExcludedFromAdvanced() {
+  if (w_.sheetOpen()) co_return;
+  auto self = w_.get_strong();
+  w_.SetSheetOpen(true);
+  try {
+    advancedExcludedSheet_ = urnw::ExcludedExitLocationsSheet::Create(self->Content().XamlRoot(), Sdk());
+    co_await advancedExcludedSheet_->Dialog().ShowAsync();
+  } catch (...) {
+  }
+  advancedExcludedSheet_.reset();
+  w_.SetSheetOpen(false);
+  // back to the editor the list was opened from
+  ShowAdvancedSheet();
 }
 
 }  // namespace urnw

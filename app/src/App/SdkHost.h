@@ -1672,6 +1672,86 @@ class SdkHost {
   // are not told back), and the local state a new network space brings
   // (ApplyNetworkServer). Under no lock of this host's; the caller marshals.
   void SetAppearanceHandler(std::function<void(std::string appearance)> handler);
+
+  // ---- the Advanced provider settings (AdvancedSheet.h) ----
+  // The sdk keeps them in the local state for the account (a sign-out clears
+  // them): the fewest and the most providers with their steppers' bounds,
+  // residential exits only, unique IP, the carrier, Fixed IP's backup, and the
+  // summary of the ones that are not the default, which the Advanced row's
+  // chips show. The sdk's getters take its auth state lock, which a sign-in's
+  // write holds through its sync to disk, so they are read off the UI thread
+  // (advancedReader_) and the pages ask the read that published last. The
+  // sdk's listener reads them again after every change, and the performance
+  // profile, which carries them, is built and set again
+  // (urnet::LocalState::buildPerformanceProfile).
+  struct AdvancedSettings {
+    // a read has published: until then the editor shows nothing to change
+    bool read = false;
+    int64_t minProviders = 0;
+    int64_t maxProviders = 0;
+    int64_t minProvidersLowerBound = 0;
+    int64_t minProvidersUpperBound = 0;
+    int64_t maxProvidersLowerBound = 0;
+    int64_t maxProvidersUpperBound = 0;
+    bool residentialOnly = false;
+    bool uniqueIp = false;
+    // "" is Any
+    std::string carrierId;
+    std::string carrierName;
+    std::optional<urnet::ConnectLocation> fixedIpBackup;
+    std::vector<urnet::AdvancedSummaryItem> summary;
+  };
+  // The settings as the newest read published them, and a read again. Safe on
+  // the UI thread. Not from the handler: its read would tell the handler again.
+  AdvancedSettings StoredAdvancedSettings();
+  // Told each read that publishes, with what it read, on the reader's thread,
+  // under no lock of this host's: the page marshals.
+  void SetAdvancedSettingsHandler(std::function<void(AdvancedSettings)> handler);
+  // The writes, on the file worker (the sdk's take its auth state lock). The
+  // sdk moves a number inside its bounds; its listener reads them again.
+  void SetMinProviders(int64_t minProviders);
+  void SetMaxProviders(int64_t maxProviders);
+  void SetResidentialOnly(bool on);
+  void SetUniqueIp(bool on);
+  // "" and "" is Any
+  void SetCarrier(std::string carrierId, std::string carrierName);
+  // nullopt is None
+  void SetFixedIpBackup(std::optional<urnet::ConnectLocation> location);
+  void ResetAdvancedToDefaults();
+
+  // ---- the exit filter status (sdk Device.GetExitFilterStatus) ----
+  // What the session's device says of the exits the Advanced settings allow
+  // (urnet::ExitFilterStatus*): "" with no session, read when a session starts
+  // (off its pass: the getter is an rpc) and kept by the device's listener.
+  std::string ExitFilterStatus() const;
+  // Told each change, on the thread that saw it, under no lock of this host's.
+  void SetExitFilterStatusHandler(std::function<void(std::string status)> handler);
+
+  // ---- carriers (sdk Api.FindProviderCarriers) ----
+  // The carriers the providers of `location` report (Best available with
+  // none), most providers first as the api answers them. `done` runs on the
+  // sdk's thread with failed set when the call failed.
+  void FindProviderCarriers(std::optional<urnet::ConnectLocation> location,
+                            std::function<void(std::vector<urnet::ProviderCarrier> carriers, bool failed)> done);
+
+  // ---- the speed check (sdk Device.OpenProviderSpeedCheckViewController) ----
+  // One check, open while the Advanced editor is: on the session's device, on
+  // the write worker. Its listener asks a read (speedCheckReader_), and each
+  // read hands the editor a snapshot, on the reader's thread. A session that
+  // ends closes it, and the editor hears a snapshot that is not open.
+  struct SpeedCheck {
+    bool open = false;
+    bool running = false;
+    bool tested = false;
+    bool hasSlowProviders = false;
+    std::vector<urnet::ProviderSpeedResult> results;
+  };
+  void OpenSpeedCheck(std::function<void(SpeedCheck)> changed);
+  void CloseSpeedCheck();
+  // starts a test unless one runs (the sdk's: results come all together)
+  void TestConnectedProviders();
+  // `done` hears how many it removed, on the write worker
+  void RemoveSlowProviders(std::function<void(int64_t removed)> done);
   std::string StoredProvideControlMode();
   PerformanceSettings StoredPerformanceSettings();
   void SetExtenderStatusHandler(ExtenderStatusHandler h) {
@@ -3192,6 +3272,50 @@ class SdkHost {
   void WatchAppearanceLocked();
   // hands `appearance` to SetAppearanceHandler's handler, under no lock
   void TellAppearance(std::string appearance);
+  // The Advanced settings as the newest read published them, and the page's
+  // handler, under a leaf lock: no sdk call runs under it. The sdk's listener
+  // on the state localState_ names is set with it (WatchAdvancedLocked).
+  mutable std::mutex advancedSettingsMutex_;
+  AdvancedSettings advanced_;
+  std::function<void(AdvancedSettings)> advancedHandler_;
+  std::optional<urnet::Sub> advancedSub_;
+  // listens for the Advanced settings on the state localState_ names; called
+  // right after each WatchAppearanceLocked, with mutex_ held
+  void WatchAdvancedLocked();
+  // reads them through LocalStateForRead and publishes them (advancedReader_)
+  void ReadAdvancedSettings();
+  // builds the performance profile again from the stored one, on the write
+  // worker: the Advanced settings it carries changed
+  void RebuildPerformanceProfile();
+  // builds the profile for `settings` with the Advanced settings and sets it
+  // on the local state and the device; caller holds mutex_
+  void WritePerformanceProfileLocked(const PerformanceSettings& settings);
+  // The exit filter status, the session device's handle the reader asks, and
+  // its session, under a leaf lock: no sdk call runs under it.
+  mutable std::mutex exitFilterMutex_;
+  std::string exitFilterStatus_;
+  std::uint64_t exitFilterDevice_ = 0;
+  std::uint64_t exitFilterGeneration_ = 0;
+  std::function<void(std::string status)> exitFilterHandler_;
+  // a session's device: its status is read; the session ended: ""
+  void BeginExitFilterStatus(std::uint64_t generation, std::uint64_t device);
+  void EndExitFilterStatus();
+  // `status` from session `generation`, published unless that session ended
+  void NoteExitFilterStatus(std::uint64_t generation, std::string status);
+  // Device::getExitFilterStatus by the handle, off the pass and off mutex_
+  void ReadExitFilterStatusOnWorker();
+  // The open speed check and the editor's handler, under a leaf lock: no sdk
+  // call runs under it.
+  std::mutex speedCheckMutex_;
+  std::shared_ptr<urnet::ProviderSpeedCheckViewController> speedCheckVc_;
+  std::optional<urnet::Sub> speedCheckSub_;
+  std::function<void(SpeedCheck)> speedCheckHandler_;
+  // opens it on the session's device, closing one before it; caller holds mutex_
+  void OpenSpeedCheckLocked();
+  // closes the open one; caller holds mutex_ (the session teardown, the editor)
+  void CloseSpeedCheckLocked();
+  // reads the open one and hands the editor the snapshot (speedCheckReader_)
+  void ReadSpeedCheck();
   // The stored sign-in as the newest read shown found it (PublishStoredSignIn),
   // and the revisions of the reads begun and of the read shown. A leaf lock:
   // nothing else is taken and no sdk call runs under it.
@@ -3691,6 +3815,12 @@ class SdkHost {
   // reason.
   void ReadTransportDelayOnWorker();
   CoalescedWorker transportDelayReader_{[this] { ReadTransportDelayOnWorker(); }};
+  // The Advanced settings' read, the exit filter status's and the speed
+  // check's, each off the UI thread and off mutex_: their getters wait on the
+  // sdk's auth state lock, or are rpcs. Stopped with statsPublisher_.
+  CoalescedWorker advancedReader_{[this] { ReadAdvancedSettings(); }};
+  CoalescedWorker exitFilterReader_{[this] { ReadExitFilterStatusOnWorker(); }};
+  CoalescedWorker speedCheckReader_{[this] { ReadSpeedCheck(); }};
   // ---- the client limit feed (SetClientLimitHandler) ----
   // The slow-internet feed's shape, for the same reasons: the session's device
   // handle, the session it belongs to, the last reading and whether the remote

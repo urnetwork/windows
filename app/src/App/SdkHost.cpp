@@ -378,6 +378,24 @@ SdkHost::~SdkHost() {
   // So is a read of the stored sign-in, and of the stored settings.
   storedSignInReader_.Stop();
   storedSettingsReader_.Stop();
+  // and the Advanced settings', the exit filter status's and the speed
+  // check's: their listeners first, which ask these readers
+  {
+    std::optional<urnet::Sub> advanced;
+    {
+      std::scoped_lock lock(advancedSettingsMutex_);
+      advanced.swap(advancedSub_);
+    }
+    std::optional<urnet::Sub> speedCheck;
+    {
+      std::scoped_lock lock(speedCheckMutex_);
+      speedCheck.swap(speedCheckSub_);
+      speedCheckHandler_ = nullptr;
+    }
+  }
+  advancedReader_.Stop();
+  exitFilterReader_.Stop();
+  speedCheckReader_.Stop();
   // So are the low data warning's decisions: the ones asked still run.
   lowDataDecider_.Stop();
   // The small files' jobs still posted run first (a preference a flow wrote
@@ -700,6 +718,7 @@ bool SdkHost::Initialize() {
     localState_ = asyncLocalState_->getLocalState();
     PublishLocalStateReadLocked();
     WatchAppearanceLocked();
+    WatchAdvancedLocked();
     // the SDK's client event queue over this network space: it persists,
     // batches and sends the product events (ClientEvents.h)
     events_ = std::make_unique<ClientEventQueue>(networkSpace_->handle(), appVersion_,
@@ -1775,6 +1794,7 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
       localState_ = asyncLocalState_->getLocalState();
       PublishLocalStateReadLocked();
       WatchAppearanceLocked();
+      WatchAdvancedLocked();
       events_ = std::make_unique<ClientEventQueue>(networkSpace_->handle(), appVersion_,
                                                    ClientEventLocale());
       // the new space's re-engagement state, in its own local state dir: the
@@ -1944,6 +1964,383 @@ void SdkHost::TellAppearance(std::string appearance) {
     handler = appearanceHandler_;
   }
   if (handler) handler(std::move(appearance));
+}
+
+// ---- the Advanced provider settings (AdvancedSheet.h) -----------------------
+
+SdkHost::AdvancedSettings SdkHost::StoredAdvancedSettings() {
+  advancedReader_.Request();
+  std::scoped_lock lock(advancedSettingsMutex_);
+  return advanced_;
+}
+
+void SdkHost::SetAdvancedSettingsHandler(std::function<void(AdvancedSettings)> handler) {
+  std::scoped_lock lock(advancedSettingsMutex_);
+  advancedHandler_ = std::move(handler);
+}
+
+void SdkHost::ReadAdvancedSettings() {
+  const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
+  if (!localState) return;
+  AdvancedSettings read;
+  try {
+    read.minProviders = localState->getMinProviders();
+    read.maxProviders = localState->getMaxProviders();
+    read.minProvidersLowerBound = localState->getMinProvidersLowerBound();
+    read.minProvidersUpperBound = localState->getMinProvidersUpperBound();
+    read.maxProvidersLowerBound = localState->getMaxProvidersLowerBound();
+    read.maxProvidersUpperBound = localState->getMaxProvidersUpperBound();
+    read.residentialOnly = localState->getResidentialOnly();
+    read.uniqueIp = localState->getUniqueIp();
+    read.carrierId = localState->getCarrierId();
+    read.carrierName = localState->getCarrierName();
+    read.fixedIpBackup = localState->getFixedIpBackup();
+    if (auto summary = localState->getAdvancedSummary()) read.summary = std::move(*summary);
+    read.read = true;
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: reading the advanced settings failed: {}", e.what());
+    return;
+  }
+  std::function<void(AdvancedSettings)> handler;
+  {
+    std::scoped_lock lock(advancedSettingsMutex_);
+    advanced_ = read;
+    handler = advancedHandler_;
+  }
+  if (handler) handler(std::move(read));
+}
+
+void SdkHost::WatchAdvancedLocked() {
+  // caller holds mutex_. the old listener is closed after the leaf lock
+  std::optional<urnet::Sub> old;
+  std::optional<urnet::Sub> sub;
+  if (localState_) {
+    // a signal: read them again, and build the profile that carries them again
+    sub = localState_->addAdvancedProviderSettingsChangeListener([this] {
+      advancedReader_.Request();
+      RebuildPerformanceProfile();
+    });
+  }
+  {
+    std::scoped_lock lock(advancedSettingsMutex_);
+    old.swap(advancedSub_);
+    advancedSub_.swap(sub);
+  }
+  advancedReader_.Request();
+}
+
+void SdkHost::SetMinProviders(int64_t minProviders) {
+  PostFileWork("the fewest providers", [this, minProviders] {
+    const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
+    if (!localState) return;
+    try {
+      localState->setMinProviders(minProviders);
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: setting the fewest providers failed: {}", e.what());
+    }
+  });
+}
+
+void SdkHost::SetMaxProviders(int64_t maxProviders) {
+  PostFileWork("the most providers", [this, maxProviders] {
+    const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
+    if (!localState) return;
+    try {
+      localState->setMaxProviders(maxProviders);
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: setting the most providers failed: {}", e.what());
+    }
+  });
+}
+
+void SdkHost::SetResidentialOnly(bool on) {
+  PostFileWork("residential exits only", [this, on] {
+    const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
+    if (!localState) return;
+    try {
+      localState->setResidentialOnly(on);
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: setting residential exits only failed: {}", e.what());
+    }
+  });
+}
+
+void SdkHost::SetUniqueIp(bool on) {
+  PostFileWork("unique ip", [this, on] {
+    const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
+    if (!localState) return;
+    try {
+      localState->setUniqueIp(on);
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: setting unique ip failed: {}", e.what());
+    }
+  });
+}
+
+void SdkHost::SetCarrier(std::string carrierId, std::string carrierName) {
+  PostFileWork("the carrier", [this, carrierId = std::move(carrierId), carrierName = std::move(carrierName)] {
+    const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
+    if (!localState) return;
+    try {
+      localState->setCarrier(carrierId, carrierName);
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: setting the carrier failed: {}", e.what());
+    }
+  });
+}
+
+void SdkHost::SetFixedIpBackup(std::optional<urnet::ConnectLocation> location) {
+  PostFileWork("the fixed ip backup", [this, location = std::move(location)] {
+    const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
+    if (!localState) return;
+    try {
+      localState->setFixedIpBackup(location);
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: setting the fixed ip backup failed: {}", e.what());
+    }
+  });
+}
+
+void SdkHost::ResetAdvancedToDefaults() {
+  PostFileWork("the advanced defaults", [this] {
+    const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
+    if (!localState) return;
+    try {
+      localState->resetAdvancedToDefaults();
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: resetting the advanced settings failed: {}", e.what());
+    }
+  });
+}
+
+// ---- the exit filter status (sdk Device.GetExitFilterStatus) -----------------
+
+std::string SdkHost::ExitFilterStatus() const {
+  std::scoped_lock lock(exitFilterMutex_);
+  return exitFilterStatus_;
+}
+
+void SdkHost::SetExitFilterStatusHandler(std::function<void(std::string status)> handler) {
+  std::scoped_lock lock(exitFilterMutex_);
+  exitFilterHandler_ = std::move(handler);
+}
+
+void SdkHost::BeginExitFilterStatus(std::uint64_t generation, std::uint64_t device) {
+  {
+    std::scoped_lock lock(exitFilterMutex_);
+    exitFilterDevice_ = device;
+    exitFilterGeneration_ = generation;
+  }
+  exitFilterReader_.Request();
+}
+
+void SdkHost::EndExitFilterStatus() {
+  std::function<void(std::string status)> handler;
+  {
+    std::scoped_lock lock(exitFilterMutex_);
+    exitFilterDevice_ = 0;
+    exitFilterGeneration_ = 0;
+    if (exitFilterStatus_.empty()) return;
+    exitFilterStatus_.clear();
+    handler = exitFilterHandler_;
+  }
+  if (handler) handler(std::string());
+}
+
+void SdkHost::NoteExitFilterStatus(std::uint64_t generation, std::string status) {
+  std::function<void(std::string status)> handler;
+  {
+    std::scoped_lock lock(exitFilterMutex_);
+    // a session that ended or was replaced since says nothing
+    if (generation == 0 || generation != exitFilterGeneration_) return;
+    if (status == exitFilterStatus_) return;
+    exitFilterStatus_ = status;
+    handler = exitFilterHandler_;
+  }
+  if (handler) handler(std::move(status));
+}
+
+void SdkHost::ReadExitFilterStatusOnWorker() {
+  std::uint64_t device = 0;
+  std::uint64_t generation = 0;
+  {
+    std::scoped_lock lock(exitFilterMutex_);
+    device = exitFilterDevice_;
+    generation = exitFilterGeneration_;
+  }
+  if (device == 0) return;
+  // Device::getExitFilterStatus by the handle, as the transport delay's read:
+  // never nil in Go; a released handle answers null
+  char* status = urnet_device_get_exit_filter_status(device);
+  if (status == nullptr) return;
+  std::string read(status);
+  urnet_free_string(status);
+  NoteExitFilterStatus(generation, std::move(read));
+}
+
+// ---- carriers (sdk Api.FindProviderCarriers) ----------------------------------
+
+void SdkHost::FindProviderCarriers(
+    std::optional<urnet::ConnectLocation> location,
+    std::function<void(std::vector<urnet::ProviderCarrier> carriers, bool failed)> done) {
+  std::shared_ptr<std::function<void(std::vector<urnet::ProviderCarrier>, bool)>> answer =
+      std::make_shared<std::function<void(std::vector<urnet::ProviderCarrier>, bool)>>(std::move(done));
+  if (!api_) {
+    (*answer)({}, true);
+    return;
+  }
+  try {
+    api_->findProviderCarriers(
+        urnet::findProviderCarriersArgsForLocation(location),
+        [answer](std::optional<urnet::FindProviderCarriersResult> result, std::optional<std::string> err) {
+          if (err || !result) {
+            if (err) LogWarn("sdkhost: finding the providers' carriers failed: {}", *err);
+            (*answer)({}, true);
+            return;
+          }
+          std::vector<urnet::ProviderCarrier> carriers;
+          if (result->carriers) carriers = *result->carriers;
+          (*answer)(std::move(carriers), false);
+        });
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: finding the providers' carriers failed: {}", e.what());
+    (*answer)({}, true);
+  }
+}
+
+// ---- the speed check (sdk Device.OpenProviderSpeedCheckViewController) ------
+
+void SdkHost::OpenSpeedCheck(std::function<void(SpeedCheck)> changed) {
+  {
+    std::scoped_lock lock(speedCheckMutex_);
+    speedCheckHandler_ = std::move(changed);
+  }
+  PostWrite("open the speed check", [this] {
+    std::scoped_lock lock(mutex_);
+    OpenSpeedCheckLocked();
+  });
+}
+
+void SdkHost::OpenSpeedCheckLocked() {
+  // caller holds mutex_
+  CloseSpeedCheckLocked();
+  std::shared_ptr<urnet::ProviderSpeedCheckViewController> vc;
+  std::optional<urnet::Sub> sub;
+  if (device_) {
+    try {
+      vc = std::make_shared<urnet::ProviderSpeedCheckViewController>(
+          device_->openProviderSpeedCheckViewController());
+      // a signal: read again
+      sub = vc->addListener([this] { speedCheckReader_.Request(); });
+      vc->start();
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: opening the speed check failed: {}", e.what());
+      sub.reset();
+      vc.reset();
+    }
+  }
+  {
+    std::scoped_lock lock(speedCheckMutex_);
+    speedCheckVc_ = std::move(vc);
+    speedCheckSub_.swap(sub);
+  }
+  speedCheckReader_.Request();
+}
+
+void SdkHost::CloseSpeedCheck() {
+  {
+    std::scoped_lock lock(speedCheckMutex_);
+    speedCheckHandler_ = nullptr;
+  }
+  PostWrite("close the speed check", [this] {
+    std::scoped_lock lock(mutex_);
+    CloseSpeedCheckLocked();
+  });
+}
+
+void SdkHost::CloseSpeedCheckLocked() {
+  // caller holds mutex_. the listener and the controller go after the leaf lock
+  std::shared_ptr<urnet::ProviderSpeedCheckViewController> vc;
+  std::optional<urnet::Sub> sub;
+  {
+    std::scoped_lock lock(speedCheckMutex_);
+    vc.swap(speedCheckVc_);
+    sub.swap(speedCheckSub_);
+  }
+  sub.reset();
+  if (vc) {
+    try {
+      vc->stop();
+      vc->close();
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: closing the speed check failed: {}", e.what());
+    }
+    // the editor, if it is still open, hears that there is no check now
+    speedCheckReader_.Request();
+  }
+}
+
+void SdkHost::ReadSpeedCheck() {
+  std::shared_ptr<urnet::ProviderSpeedCheckViewController> vc;
+  std::function<void(SpeedCheck)> handler;
+  {
+    std::scoped_lock lock(speedCheckMutex_);
+    vc = speedCheckVc_;
+    handler = speedCheckHandler_;
+  }
+  if (!handler) return;
+  SpeedCheck check;
+  if (vc) {
+    try {
+      check.running = vc->getRunning();
+      check.tested = vc->getTested();
+      check.hasSlowProviders = vc->getHasSlowProviders();
+      if (auto results = vc->getResults()) check.results = std::move(*results);
+      check.open = true;
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: reading the speed check failed: {}", e.what());
+      check = SpeedCheck{};
+    }
+  }
+  handler(std::move(check));
+}
+
+void SdkHost::TestConnectedProviders() {
+  PostWrite("test the connected providers", [this] {
+    std::shared_ptr<urnet::ProviderSpeedCheckViewController> vc;
+    {
+      std::scoped_lock lock(speedCheckMutex_);
+      vc = speedCheckVc_;
+    }
+    if (!vc) return;
+    try {
+      // starts the test and returns; the results come all together
+      vc->testConnectedProviders();
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: testing the connected providers failed: {}", e.what());
+    }
+    speedCheckReader_.Request();
+  });
+}
+
+void SdkHost::RemoveSlowProviders(std::function<void(int64_t removed)> done) {
+  PostWrite("remove the slow providers", [this, done = std::move(done)] {
+    std::shared_ptr<urnet::ProviderSpeedCheckViewController> vc;
+    {
+      std::scoped_lock lock(speedCheckMutex_);
+      vc = speedCheckVc_;
+    }
+    int64_t removed = 0;
+    if (vc) {
+      try {
+        removed = vc->removeSlowProviders();
+      } catch (const std::exception& e) {
+        LogWarn("sdkhost: removing the slow providers failed: {}", e.what());
+      }
+    }
+    speedCheckReader_.Request();
+    if (done) done(removed);
+  });
 }
 
 SdkHost::StoredSignIn SdkHost::ReadStoredSignInFrom(const urnet::LocalState& localState) {
@@ -4582,6 +4979,8 @@ bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {
     // presence listener below reports on it. So does the client limit feed.
     BeginTransportDelay(generation, device_->handle());
     BeginClientLimit(generation, device_->handle());
+    // and the exit filter status (the Advanced settings' word on the exits)
+    BeginExitFilterStatus(generation, device_->handle());
     // and the hotspot proxy's join notification (its listener is below)
     BeginProxyDeviceEvents(generation);
     // and the DNS editor's blocked count reads by this handle, for this session
@@ -4623,6 +5022,13 @@ bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {
       if (onRemoteChanged_) onRemoteChanged_(remoteConnected);
     };
     subs_.push_back(device_->addRemoteChangeListener(remoteChanged));
+    // The exit filter status (AdvancedSheet.h), functional like the notice
+    // below: the Advanced row says it whatever the window shows. Registered
+    // here, and read once off this pass (BeginExitFilterStatus above): the
+    // getter is an rpc, and registration does not replay the current value.
+    subs_.push_back(device_->addExitFilterStatusChangeListener([this, generation](std::string status) {
+      NoteExitFilterStatus(generation, std::move(status));
+    }));
     // The device's notice that the selected location has no post-quantum exits
     // right now (owner, 2026-11-24), functional like the session listeners
     // below: kept here and carried by the stats push each change asks for, so
@@ -7199,8 +7605,9 @@ PerformanceSettings PerformanceSettingsFrom(
   }
   s.allowDirect = profile->allow_direct;
   s.postQuantum = profile->post_quantum_encryption;
-  s.fixedIp = profile->window_size && profile->window_size->window_size_min == 1 &&
-              profile->window_size->window_size_max == 1;
+  // the sdk's reading of its own profile: a fewest above one no longer reads
+  // as a window pinned to one
+  s.fixedIp = urnet::isFixedIpPerformanceProfile(profile);
   return s;
 }
 }  // namespace
@@ -7370,32 +7777,45 @@ void SdkHost::ReadDrawerSeedOnWorker() {
 void SdkHost::SetPerformanceSettings(const PerformanceSettings& settings) {
   PostWrite("set performance settings", [this, settings] {
     std::scoped_lock lock(mutex_);
-    // always a profile, even for window type auto, so the orthogonal settings
-    // (allow direct, post quantum encryption) persist and apply in every mode
-    // (macOS DeviceManager createPerformanceProfile parity)
-    urnet::PerformanceProfile p;
-    p.allow_direct = settings.allowDirect;
-    p.post_quantum_encryption = settings.postQuantum;
-    if (settings.mode == ConnectionMode::Auto) {
-      // no fixed window type or size
-      p.window_type = urnet::WindowTypeAuto;
-    } else {
-      p.window_type = settings.mode == ConnectionMode::Web ? urnet::WindowTypeQuality
-                                                           : urnet::WindowTypeSpeed;
-      urnet::WindowSizeSettings ws;
-      ws.window_size_min = settings.fixedIp ? 1 : 2;
-      ws.window_size_max = settings.fixedIp ? 1 : 4;
-      p.window_size = ws;
-    }
-    const std::optional<urnet::PerformanceProfile> profile = std::move(p);
+    WritePerformanceProfileLocked(settings);
+  });
+}
+
+void SdkHost::WritePerformanceProfileLocked(const PerformanceSettings& settings) {
+  // caller holds mutex_. Always a profile, even for window type auto, so the
+  // orthogonal settings (allow direct, post quantum encryption) persist and
+  // apply in every mode (macOS DeviceManager createPerformanceProfile parity).
+  // The sdk builds it: the window's sizes, Auto's most, residential exits only,
+  // the carrier and Fixed IP's backup come from the Advanced settings it keeps.
+  if (!localState_) return;
+  const std::string windowType = settings.mode == ConnectionMode::Web         ? urnet::WindowTypeQuality
+                                 : settings.mode == ConnectionMode::Streaming ? urnet::WindowTypeSpeed
+                                                                              : urnet::WindowTypeAuto;
+  try {
+    const std::optional<urnet::PerformanceProfile> profile = localState_->buildPerformanceProfile(
+        windowType, settings.fixedIp, settings.allowDirect, settings.postQuantum);
+    localState_->setPerformanceProfile(profile);   // persistence
+    if (device_) device_->setPerformanceProfile(profile);  // live device
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: set performance profile failed: {}", e.what());
+  }
+  // what StoredPerformanceSettings shows now
+  ReadStoredSettings();
+}
+
+void SdkHost::RebuildPerformanceProfile() {
+  PostWrite("rebuild the performance profile", [this] {
+    std::scoped_lock lock(mutex_);
+    if (!localState_) return;
+    std::optional<urnet::PerformanceProfile> stored;
     try {
-      if (localState_) localState_->setPerformanceProfile(profile);  // persistence
-      if (device_) device_->setPerformanceProfile(profile);          // live device
+      stored = localState_->getPerformanceProfile();
     } catch (const std::exception& e) {
-      LogWarn("sdkhost: set performance profile failed: {}", e.what());
+      LogWarn("sdkhost: get the stored performance profile failed: {}", e.what());
+      return;
     }
-    // what StoredPerformanceSettings shows now
-    ReadStoredSettings();
+    // the same choices, built again with the Advanced settings as they are now
+    WritePerformanceProfileLocked(PerformanceSettingsFrom(stored));
   });
 }
 
@@ -10456,6 +10876,10 @@ void SdkHost::TeardownSessionLocked(bool stopTunnel) {
   EndTransportDelay();
   // The client limit feed the same way: no session, no hold to show.
   EndClientLimit();
+  // the exit filter status the same: no session, nothing to say of its exits
+  EndExitFilterStatus();
+  // and the speed check, open on the session's device: the editor hears it closed
+  CloseSpeedCheckLocked();
   // and the join notification: a join still in flight finds its session gone
   EndProxyDeviceEvents();
   // and the device's no post-quantum exits notice: a listener still in flight
@@ -10919,6 +11343,11 @@ void SdkHost::QuitInOrder(std::chrono::steady_clock::time_point start) {
   storedSignInReader_.Stop();
   lowDataDecider_.Stop();
   storedSettingsReader_.Stop();
+  // the Advanced settings', the exit filter status's and the speed check's
+  // readers: they read the sdk the teardown below closes
+  advancedReader_.Stop();
+  exitFilterReader_.Stop();
+  speedCheckReader_.Stop();
   // the small files' jobs still posted run first
   fileWorker_.Stop();
   clientLimitReader_.Stop();

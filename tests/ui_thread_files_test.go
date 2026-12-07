@@ -371,6 +371,11 @@ inline std::optional<PerformanceProfile> defaultPerformanceProfile() {
   profile.post_quantum_encryption = true;
   return profile;
 }
+// the sdk's reading of a profile as Fixed IP's, as it reads its own
+inline bool isFixedIpPerformanceProfile(std::optional<PerformanceProfile> const& profile) {
+  return profile && profile->window_size && profile->window_size->window_size_min == 1 &&
+         profile->window_size->window_size_max == 1;
+}
 struct BlockActionOverride {
   struct Route {
     bool Local = false;
@@ -1715,13 +1720,20 @@ func TestUiThreadFileWorkWiring(t *testing.T) {
 	for _, write := range []struct{ signature, written string }{
 		{"void SdkHost::SetKillSwitch(", "if (localState_) localState_->setRouteLocal(!on);"},
 		{"void SdkHost::SetProvideControlMode(", "if (localState_) localState_->setProvideControlMode(mode);"},
-		{"void SdkHost::SetPerformanceSettings(", "if (localState_) localState_->setPerformanceProfile(profile);"},
 		{"void SdkHost::SetAppRule(", "localState_->setBlockActionOverrides(list);"},
 		{"void SdkHost::RemoveAppRule(", "localState_->setBlockActionOverrides(list);"},
 	} {
 		quitRequireSequence(t, write.signature, body(write.signature),
 			quote("PostWrite("), quote(write.written), quote("ReadStoredSettings();"))
 	}
+	// the performance profile's write is the sdk's build of it (the Advanced
+	// settings it carries), from the settings and again when those change
+	quitRequireSequence(t, "SdkHost::SetPerformanceSettings", body("void SdkHost::SetPerformanceSettings("),
+		quote("PostWrite("), quote("WritePerformanceProfileLocked(settings);"))
+	quitRequireSequence(t, "SdkHost::WritePerformanceProfileLocked",
+		body("void SdkHost::WritePerformanceProfileLocked(const PerformanceSettings& settings) {"),
+		quote("localState_->buildPerformanceProfile("),
+		quote("localState_->setPerformanceProfile(profile);"), quote("ReadStoredSettings();"))
 	quitRequireSequence(t, "SdkHost::SignOutTailLocked", body("void SdkHost::SignOutTailLocked() {"),
 		quote("if (localState_) localState_->logout();"), quote("ReadStoredSettings();"), quote("SetAuthState(AuthState::LoggedOut);"))
 	for _, signature := range []string{"bool SdkHost::Initialize() {", "bool SdkHost::ApplyNetworkServer("} {
