@@ -191,9 +191,26 @@ bool SameColor(winrt::Windows::UI::Color a, winrt::Windows::UI::Color b) {
 
 // The globe on the page: in the dark theme iOS's tintedBackgroundBase, the
 // page lifted 0x0C (#1C1C1C), and 0x14 under the pointer; in the light theme
-// the light mock's connect shape (#E9EBEF), a step lighter under the pointer.
-constexpr colors::ThemeColor kGlobeOnPage{{255, 0x1C, 0x1C, 0x1C}, {255, 0xE9, 0xEB, 0xEF}};
-constexpr colors::ThemeColor kGlobeOnPageHover{{255, 0x24, 0x24, 0x24}, {255, 0xF1, 0xF3, 0xF7}};
+// the brand light yellow (Yellow200, #EFF7BB; owner, 2026-12-07, the approved
+// light connect screen), a step (0x08) lighter under the pointer.
+constexpr colors::ThemeColor kGlobeOnPage{{255, 0x1C, 0x1C, 0x1C}, {255, 0xEF, 0xF7, 0xBB}};
+constexpr colors::ThemeColor kGlobeOnPageHover{{255, 0x24, 0x24, 0x24}, {255, 0xF7, 0xFF, 0xC3}};
+
+// Inside the connect shape a brand color is its real value in both themes,
+// the dark theme's, never the light theme's dimmed one (owner, 2026-12-07:
+// "use the real non dim brand colors for the connect shape"): the
+// disconnected circle and its ring, the provider dots' states and the
+// connected circles. Words on the shape keep the theme's text.
+constexpr colors::ThemeColor InShape(colors::ThemeColor brand) {
+  return colors::ThemeColor{brand.dark, brand.dark};
+}
+
+// The globe's grid, light grey on the light theme (owner, 2026-12-07: "use
+// light gray grid not dark"): the connector's grooves, which the dark theme
+// cuts in the page's color, and the provider dots under evaluation, which the
+// dark theme draws in the light yellow that is the light theme's shape.
+constexpr colors::ThemeColor kGridGroove{{255, 0x10, 0x10, 0x10}, {255, 0xC9, 0xCC, 0xD1}};
+constexpr colors::ThemeColor kGridDot{{255, 0xEF, 0xF7, 0xBB}, {255, 0xC9, 0xCC, 0xD1}};
 
 // The globe's surface over `ground`: the page's own step when the hero sits on
 // the page, and otherwise the ground lifted, as iOS derives it.
@@ -265,14 +282,14 @@ void ConnectCanvas::BuildVisuals(Grid const& host) {
   // GlobeConnector.svg they are stroke="#101010" over the 4% white wash, so they
   // read as grooves cut out of the globe rather than as lines laid on it.
   equator_ = shapes::Rectangle();
-  equator_.Fill(colors::BackgroundBrush());
+  equator_.Fill(colors::MakeBrush(kGridGroove));
   equator_.HorizontalAlignment(HorizontalAlignment::Stretch);
   equator_.VerticalAlignment(VerticalAlignment::Top);
   equator_.IsHitTestVisible(false);
   gridLayer_.Children().Append(equator_);
 
   meridian_ = MakeEllipse();
-  meridian_.Stroke(colors::BackgroundBrush());
+  meridian_.Stroke(colors::MakeBrush(kGridGroove));
   gridLayer_.Children().Append(meridian_);
 
   pointCanvas_ = Canvas();
@@ -292,7 +309,7 @@ void ConnectCanvas::BuildVisuals(Grid const& host) {
     Blob blob;
     blob.shape = MakeEllipse();
     // its own brush: ShuffleBlobs recolors it, so it is never a token's live one
-    blob.fill = SolidColorBrush(colors::kUrCoral);
+    blob.fill = SolidColorBrush(InShape(colors::kUrCoral));
     blob.shape.Fill(blob.fill);
     blob.shift = TranslateTransform();
     blob.shape.RenderTransform(blob.shift);
@@ -326,11 +343,11 @@ void ConnectCanvas::BuildVisuals(Grid const& host) {
 
   coreHalo_ = MakeEllipse();
   coreHalo_.Fill(nullptr);
-  coreHalo_.Stroke(colors::MakeBrush(colors::WithAlpha(colors::kConnectCore, 0x59)));  // ~35%
+  coreHalo_.Stroke(colors::MakeBrush(colors::WithAlpha(InShape(colors::kConnectCore), 0x59)));  // ~35%
   idleLayer_.Children().Append(coreHalo_);
 
   pulse_ = MakeEllipse();
-  pulse_.Fill(colors::MakeBrush(colors::kConnectCore));
+  pulse_.Fill(colors::MakeBrush(InShape(colors::kConnectCore)));
   pulseScale_ = ScaleTransform();
   pulseScale_.ScaleX(1);
   pulseScale_.ScaleY(1);
@@ -343,7 +360,7 @@ void ConnectCanvas::BuildVisuals(Grid const& host) {
   // the middle one is what puts a hairline of background between the disc and
   // its ring. Three elements because iOS draws three.
   coreRing_ = MakeEllipse();
-  coreRing_.Stroke(colors::MakeBrush(colors::kConnectCore));
+  coreRing_.Stroke(colors::MakeBrush(InShape(colors::kConnectCore)));
   idleLayer_.Children().Append(coreRing_);
 
   coreGap_ = MakeEllipse();
@@ -351,7 +368,7 @@ void ConnectCanvas::BuildVisuals(Grid const& host) {
   idleLayer_.Children().Append(coreGap_);
 
   core_ = MakeEllipse();
-  core_.Fill(colors::MakeBrush(colors::kConnectCore));
+  core_.Fill(colors::MakeBrush(InShape(colors::kConnectCore)));
   idleLayer_.Children().Append(core_);
 
   // ---- error / processing --------------------------------------------------
@@ -648,15 +665,16 @@ winrt::Windows::UI::Color ConnectCanvas::ColorForPointState(PointState state) {
   // EvaluationFailed really are the same coral on iOS: the grid says "this cell
   // is not carrying traffic", not why.
   switch (state) {
-    case PointState::InEvaluation: return colors::kAccent;  // urLightYellow #EFF7BB
-    case PointState::EvaluationFailed: return colors::kUrCoral;
-    case PointState::NotAdded: return colors::kUrCoral;
-    case PointState::Added: return colors::kUrGreen;
+    // urLightYellow #EFF7BB on the dark theme; the light theme's grid grey
+    case PointState::InEvaluation: return kGridDot;
+    case PointState::EvaluationFailed: return InShape(colors::kUrCoral);
+    case PointState::NotAdded: return InShape(colors::kUrCoral);
+    case PointState::Added: return InShape(colors::kUrGreen);
     // .urBlack.opacity(0) — the RGB matters, because the blend runs through
     // it: the page's, so the light theme's blends through its light page
     case PointState::Removed: return colors::WithAlpha(colors::kBackground, 0);
   }
-  return colors::kAccent;
+  return kGridDot;
 }
 
 winrt::Windows::UI::Color ConnectCanvas::Blend(winrt::Windows::UI::Color from,
@@ -864,15 +882,16 @@ void ConnectCanvas::ShuffleBlobs() {
   // offset pairs, both shuffled, so the overlaps differ on every connect. The
   // offsets are in canvas widths, which is how the Swift writes them
   // (canvasWidth / 3.5 and so on).
+  // the real brand colors on both themes (InShape)
   std::array<colors::ThemeColor, 5> palette = {
-      colors::kUrCoral,
-      colors::kUrGreen,
+      InShape(colors::kUrCoral),
+      InShape(colors::kUrGreen),
       // urLightBlue (#D6E6F4). This used to be a blend of two other tokens
       // (#D9E1F8) because the palette had no entry for it; the transport bar
       // needed the real token (H1's color), so the blob uses it too.
-      colors::kUrLightBlue,
-      colors::kAccent,  // urLightYellow
-      colors::kUrPink,  // .accent (#ED8FFF)
+      InShape(colors::kUrLightBlue),
+      InShape(colors::kAccent),  // urLightYellow
+      InShape(colors::kUrPink),  // .accent (#ED8FFF)
   };
   std::array<std::pair<double, double>, 5> initials = {
       std::pair{-1.0, -1.0}, std::pair{1.0, -1.0}, std::pair{-1.0, 1.0}, std::pair{1.0, 1.0},
