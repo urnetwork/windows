@@ -194,6 +194,14 @@ struct MainWindow : MainWindowT<MainWindow> {
   // on, read from here rather than recomputed in ConnectPage, so the hero and
   // the InfoBar cannot end up disagreeing about the account's state.
   bool balanceConfirming() const { return balancePoll_.confirming; }
+  // whether the network is Pro, as the balance relay last read it: the
+  // Advanced editor's exit type is
+  bool isPro() const { return balance_.isPro; }
+  // the existing upgrade flow for a Pro feature (URNET_PAYWALL_FEATURE_*, or
+  // ""), a guest's conversion first, as the notices' Get Pro opens it
+  void OpenProFeatureUpgrade(std::string feature) {
+    OpenNoticeUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, std::move(feature));
+  }
   // The insufficient-balance gate (BalanceGate.h): out of balance, not Pro,
   // and no confirmation poll running.
   bool outOfBalance() const {
@@ -469,6 +477,11 @@ struct MainWindow : MainWindowT<MainWindow> {
                         winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnPeersLineClick(winrt::Windows::Foundation::IInspectable const&,
                          winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  // the Advanced row -> its editor, and the Get Pro under its status line
+  void OnAdvancedRowClick(winrt::Windows::Foundation::IInspectable const&,
+                          winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  void OnAdvancedGetPro(winrt::Windows::Foundation::IInspectable const&,
+                        winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   // "Connected to N providers" -> the globe sheet.
   void OnProviderCountClick(winrt::Windows::Foundation::IInspectable const&,
                              winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);

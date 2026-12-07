@@ -24,6 +24,7 @@
 #include <winrt/Microsoft.UI.Xaml.Input.h>
 #include <winrt/Microsoft.UI.Xaml.Shapes.h>  // ConnectionRowEntry's Ellipse
 
+#include "AdvancedSheet.h"
 #include "ConnectCanvas.h"
 #include "ExtenderPanel.h"
 #include "FreeRefreshTicker.h"
@@ -46,6 +47,8 @@ struct MainWindow;
 }
 
 namespace urnw {
+
+class ExcludedExitLocationsSheet;  // SettingsSheets.h: the Advanced row opens it
 
 class ConnectPage {
  public:
@@ -206,6 +209,12 @@ class ConnectPage {
                            winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnPeersLineClick(winrt::Windows::Foundation::IInspectable const&,
                          winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  // the Advanced row -> its editor (AdvancedSheet.h); the Get Pro under the
+  // row's exit filter status -> the upgrade flow
+  void OnAdvancedRowClick(winrt::Windows::Foundation::IInspectable const&,
+                          winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  void OnAdvancedGetPro(winrt::Windows::Foundation::IInspectable const&,
+                        winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   // "Connected to N providers" -> the globe sheet.
   void OnProviderCountClick(winrt::Windows::Foundation::IInspectable const&,
                              winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
@@ -885,6 +894,22 @@ class ConnectPage {
   std::shared_ptr<urnw::TransportSettingsSheet> transportSheet_;
   std::shared_ptr<urnw::LocationChooserSheet> locationSheet_;
   std::shared_ptr<urnw::ProviderLocationsSheet> providerLocationsSheet_;
+
+  // ---- the Advanced row (owner, 2026-12-07; AdvancedSheet.h) ----
+  // The row under the provider controls: the sdk's summary of the Advanced
+  // settings that are not the default, as chips, opening the editor; and the
+  // exit filter status's line under it, with Get Pro when the status asks for
+  // it. Both from SdkHost's published reads (StoredAdvancedSettings,
+  // ExitFilterStatus) and their handlers; nothing here decides a setting.
+  void BuildAdvancedRow();
+  // The row's chips and its status line from the state below. UI thread.
+  void ApplyAdvancedRow();
+  winrt::fire_and_forget ShowAdvancedSheet();
+  winrt::fire_and_forget ShowExcludedFromAdvanced();
+  SdkHost::AdvancedSettings advanced_;
+  std::string exitFilterStatus_;
+  std::shared_ptr<urnw::AdvancedSheet> advancedSheet_;
+  std::shared_ptr<urnw::ExcludedExitLocationsSheet> advancedExcludedSheet_;
 };
 
 }  // namespace urnw

@@ -1,0 +1,138 @@
+// The Advanced row's and editor's words (owner, 2026-12-07; the mocks
+// Drawer.dc.html and AdvancedEditor.dc.html). The settings, their summary, the
+// exit filter status and the speed check's rows are all the sdk's; this only
+// says which store key shows each and with what numbers.
+//
+//   * a chip per summary item, in the sdk's (the editor's) order: providers
+//     "{min}–{max} providers", or "{count} providers" when the two are one
+//     number; "Residential only"; "Unique IP"; "Carrier: {carrier}"; "{count}
+//     regions excluded"; "Fixed IP backup". A kind this build does not know
+//     shows nothing.
+//   * the exit filter status's line: upgrade_required is the Pro line (with
+//     the Get Pro flow beside it), no_residential_supply its own, and
+//     carrier_unsupported the carrier's note; "" and anything else nothing.
+//   * a speed check row's latency in whole milliseconds and its speed in whole
+//     Mbps (bytes per second × 8 / 1e6), a speed under one Mbps as one.
+//
+// WinRT-free, so tools/advanced-tests.cpp runs it on any host.
+//
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <cmath>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+
+namespace urnw::advanced {
+
+// the summary's kinds (sdk AdvancedSummaryKind*)
+inline constexpr std::string_view kKindProviders = "providers";
+inline constexpr std::string_view kKindResidentialOnly = "residential_only";
+inline constexpr std::string_view kKindUniqueIp = "unique_ip";
+inline constexpr std::string_view kKindCarrier = "carrier";
+inline constexpr std::string_view kKindExcludedLocations = "excluded_locations";
+inline constexpr std::string_view kKindFixedIpBackup = "fixed_ip_backup";
+
+// the exit filter statuses (sdk ExitFilterStatus*)
+inline constexpr std::string_view kStatusNone = "";
+inline constexpr std::string_view kStatusUpgradeRequired = "upgrade_required";
+inline constexpr std::string_view kStatusNoResidentialSupply = "no_residential_supply";
+inline constexpr std::string_view kStatusCarrierUnsupported = "carrier_unsupported";
+
+// One summary item, as the sdk gives it (urnet::AdvancedSummaryItem).
+struct SummaryItem {
+  std::string kind;
+  int64_t minProviders = 0;
+  int64_t maxProviders = 0;
+  int64_t count = 0;
+  std::string carrierName;
+};
+
+// How a chip's words are made from its store key.
+enum class ChipForm {
+  Plain,     // the key as it is
+  Range,     // the key with {min} and {max}
+  Count,     // a plural key with {count}
+  Carrier,   // the key with {carrier}
+};
+
+struct Chip {
+  std::string_view key;
+  ChipForm form = ChipForm::Plain;
+  int64_t first = 0;   // {min} or {count}
+  int64_t second = 0;  // {max}
+  std::string text;    // {carrier}
+};
+
+inline std::optional<Chip> ChipFor(SummaryItem const& item) {
+  Chip chip;
+  if (item.kind == kKindProviders) {
+    if (item.minProviders == item.maxProviders) {
+      chip.key = "widget_provider_count";
+      chip.form = ChipForm::Count;
+      chip.first = item.maxProviders;
+    } else {
+      chip.key = "advanced_chip_providers";
+      chip.form = ChipForm::Range;
+      chip.first = item.minProviders;
+      chip.second = item.maxProviders;
+    }
+  } else if (item.kind == kKindResidentialOnly) {
+    chip.key = "advanced_chip_residential_only";
+  } else if (item.kind == kKindUniqueIp) {
+    chip.key = "advanced_unique_ip";
+  } else if (item.kind == kKindCarrier) {
+    chip.key = "advanced_chip_carrier";
+    chip.form = ChipForm::Carrier;
+    chip.text = item.carrierName;
+  } else if (item.kind == kKindExcludedLocations) {
+    chip.key = "advanced_chip_excluded_locations";
+    chip.form = ChipForm::Count;
+    chip.first = item.count;
+  } else if (item.kind == kKindFixedIpBackup) {
+    chip.key = "advanced_fixed_ip_backup";
+  } else {
+    return std::nullopt;
+  }
+  return chip;
+}
+
+// The line the exit filter status puts under the Advanced row and in the
+// editor, and whether it offers the Get Pro flow beside it.
+struct StatusLine {
+  std::string_view key;
+  bool getPro = false;
+};
+
+inline std::optional<StatusLine> StatusLineFor(std::string_view status) {
+  StatusLine line;
+  if (status == kStatusUpgradeRequired) {
+    line.key = "advanced_residential_requires_pro";
+    line.getPro = true;
+  } else if (status == kStatusNoResidentialSupply) {
+    line.key = "advanced_no_residential_supply";
+  } else if (status == kStatusCarrierUnsupported) {
+    line.key = "advanced_carrier_note";
+  } else {
+    return std::nullopt;
+  }
+  return line;
+}
+
+// whole milliseconds, for dns_lookup_latency's {ms}
+inline int64_t LatencyMillis(double millis) {
+  if (!(millis > 0)) return 0;
+  return static_cast<int64_t>(std::llround(millis));
+}
+
+// whole Mbps, for provide_share_speed_mbps's {count}: a speed under one Mbps
+// reads as one rather than as none
+inline int64_t SpeedMbps(int64_t bytesPerSecond) {
+  if (bytesPerSecond <= 0) return 0;
+  const int64_t mbps = static_cast<int64_t>(std::llround(static_cast<double>(bytesPerSecond) * 8.0 / 1e6));
+  return mbps < 1 ? 1 : mbps;
+}
+
+}  // namespace urnw::advanced
