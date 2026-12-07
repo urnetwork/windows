@@ -59,20 +59,31 @@ void Check(bool ok, const std::string& what, const std::string& detail = {}) {
 
 void Section(const char* name) { std::printf("\n== %s ==\n", name); }
 
-// The route set exactly as it was written by hand before NetPolicy.h derived
-// it. Kept ONLY as a test fixture: it is the arithmetically-validated datapath
-// the P7 gates were written against, so if the derivation ever stops producing
-// it, that is a change to the machine's routing table and it must be a
-// deliberate one.
-constexpr net::V4Prefix kHistoricalCaptureSet[] = {
+// The capture set the sdk pins for every platform (sdk
+// tunnel_local_routes_test.go): the complement of the local destinations
+// (owner decision, 2026-12-05). Kept only as a test fixture, so if the
+// derivation ever stops producing it, that is a change to the machine's routing
+// table and it must be a deliberate one.
+constexpr net::V4Prefix kValidatedCaptureSet[] = {
     {0x00000000u, 5},  {0x08000000u, 7},  {0x0B000000u, 8},  {0x0C000000u, 6},
-    {0x10000000u, 4},  {0x20000000u, 3},  {0x40000000u, 2},  {0x80000000u, 3},
-    {0xA0000000u, 5},  {0xA8000000u, 6},  {0xAC000000u, 12}, {0xAC200000u, 11},
+    {0x10000000u, 4},  {0x20000000u, 3},  {0x40000000u, 3},  {0x60000000u, 6},
+    {0x64000000u, 10}, {0x64800000u, 9},  {0x65000000u, 8},  {0x66000000u, 7},
+    {0x68000000u, 5},  {0x70000000u, 4},  {0x80000000u, 3},  {0xA0000000u, 5},
+    {0xA8000000u, 8},  {0xA9000000u, 9},  {0xA9800000u, 10}, {0xA9C00000u, 11},
+    {0xA9E00000u, 12}, {0xA9F00000u, 13}, {0xA9F80000u, 14}, {0xA9FC0000u, 15},
+    {0xA9FF0000u, 16}, {0xAA000000u, 7},  {0xAC000000u, 12}, {0xAC200000u, 11},
     {0xAC400000u, 10}, {0xAC800000u, 9},  {0xAD000000u, 8},  {0xAE000000u, 7},
     {0xB0000000u, 4},  {0xC0000000u, 9},  {0xC0800000u, 11}, {0xC0A00000u, 13},
     {0xC0A90000u, 16}, {0xC0AA0000u, 15}, {0xC0AC0000u, 14}, {0xC0B00000u, 12},
     {0xC0C00000u, 10}, {0xC1000000u, 8},  {0xC2000000u, 7},  {0xC4000000u, 6},
-    {0xC8000000u, 5},  {0xD0000000u, 4},  {0xE0000000u, 3},
+    {0xC8000000u, 5},  {0xD0000000u, 4},  {0xF0000000u, 5},  {0xF8000000u, 6},
+    {0xFC000000u, 7},  {0xFE000000u, 8},  {0xFF000000u, 9},  {0xFF800000u, 10},
+    {0xFFC00000u, 11}, {0xFFE00000u, 12}, {0xFFF00000u, 13}, {0xFFF80000u, 14},
+    {0xFFFC0000u, 15}, {0xFFFE0000u, 16}, {0xFFFF0000u, 17}, {0xFFFF8000u, 18},
+    {0xFFFFC000u, 19}, {0xFFFFE000u, 20}, {0xFFFFF000u, 21}, {0xFFFFF800u, 22},
+    {0xFFFFFC00u, 23}, {0xFFFFFE00u, 24}, {0xFFFFFF00u, 25}, {0xFFFFFF80u, 26},
+    {0xFFFFFFC0u, 27}, {0xFFFFFFE0u, 28}, {0xFFFFFFF0u, 29}, {0xFFFFFFF8u, 30},
+    {0xFFFFFFFCu, 31}, {0xFFFFFFFEu, 32},
 };
 
 std::string PrefixText(const net::V4Prefix& p) {
@@ -86,19 +97,19 @@ std::string PrefixText(const net::V4Prefix& p) {
 void TestNetPolicyTable() {
   Section("NetPolicy — one table for the route set and the firewall's LAN permit");
 
-  Check(net::kTunCaptureV4Count == 31,
-        "the derived capture set has 31 prefixes",
+  Check(net::kTunCaptureV4Count == 74,
+        "the derived capture set has 74 prefixes",
         std::format("got {}", net::kTunCaptureV4Count));
 
-  bool same = net::kTunCaptureV4Count == std::size(kHistoricalCaptureSet);
+  bool same = net::kTunCaptureV4Count == std::size(kValidatedCaptureSet);
   std::string firstDiff;
   if (same) {
     for (size_t i = 0; i < net::kTunCaptureV4Count; ++i) {
-      if (!(net::kTunCaptureV4[i] == kHistoricalCaptureSet[i])) {
+      if (!(net::kTunCaptureV4[i] == kValidatedCaptureSet[i])) {
         same = false;
         firstDiff = std::format("index {}: derived {} vs validated {}", i,
                                 PrefixText(net::kTunCaptureV4[i]),
-                                PrefixText(kHistoricalCaptureSet[i]));
+                                PrefixText(kValidatedCaptureSet[i]));
         break;
       }
     }
@@ -157,9 +168,23 @@ void TestNetPolicyTable() {
       {0xC0A80001u, true, "192.168.0.1"},
       {0xAC0FFFFFu, false, "172.15.255.255 (just below 172.16/12)"},
       {0xAC200000u, false, "172.32.0.0 (just above 172.16/12)"},
-      {0x08080808u, false, "8.8.8.8"},
-      {0xA9FE0201u, false, "169.254.2.1 (our own tun address — CAPTURED)"},
-      {0xE00000FBu, false, "224.0.0.251 (mDNS — CAPTURED, see NetPolicy.h)"},
+      {0xC6336401u, false, "198.51.100.1 (a public destination, documentation range)"},
+      {0xA9FE0201u, true,
+       "169.254.2.1 (our own fallback tun address — bypassed; its on-link /24 "
+       "wins)"},
+      {0xA9FEA9FEu, true, "169.254.169.254 (link-local)"},
+      {0xE00000FBu, true,
+       "224.0.0.251 (mDNS — multicast bypasses, and filter 13a lifts the group "
+       "out of the port blocks)"},
+      {0xEFFFFFFAu, true, "239.255.255.250 (SSDP)"},
+      {0xFFFFFFFFu, true, "255.255.255.255 (limited broadcast)"},
+      {0xFFFFFFFEu, false, "255.255.255.254 (reserved, just below broadcast)"},
+      {0x64400001u, true,
+       "100.64.0.1 (shared address space — bypasses, owner decision 2026-12-05)"},
+      {0x647FFFFEu, true, "100.127.255.254 (top of the shared address space)"},
+      {0x643FFFFFu, false, "100.63.255.255 (just below 100.64/10)"},
+      {0x64800000u, false, "100.128.0.0 (just above 100.64/10)"},
+      {0x41314641u, false, "65.49.70.65 (the SDK's tunnel DNS stand-in)"},
   };
   bool probesOk = true;
   std::string probeDetail;
@@ -169,12 +194,12 @@ void TestNetPolicyTable() {
       probeDetail = p.label;
     }
   }
-  Check(probesOk, "IsLocalBypassV4 agrees with the table on 8 probe addresses",
+  Check(probesOk, "IsLocalBypassV4 agrees with the table on 17 probe addresses",
         probeDetail);
 }
 
 // The v6 capture set as validated by hand (connect/IPV6.md C2), the same
-// fixture role kHistoricalCaptureSet plays for v4.
+// fixture role kValidatedCaptureSet plays for v4.
 constexpr net::V6Prefix kHistoricalCaptureSetV6[] = {
     {0x0000'0000'0000'0000ull, 0, 1},   // ::/1
     {0x8000'0000'0000'0000ull, 0, 2},   // 8000::/2
@@ -236,8 +261,8 @@ void TestNetPolicyTableV6() {
 
   struct { uint8_t addr[16]; bool bypass; const char* label; } probes[] = {
       {{0x20, 0x01, 0x0d, 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, false, "2001:db8::1"},
-      {{0x26, 0x06, 0x47, 0x00, 0x47, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0x11, 0x11}, false,
-       "2606:4700:4700::1111"},
+      {{0x20, 0x01, 0x0d, 0xb8, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, false,
+       "2001:db8:ffff::1"},
       {{0xfe, 0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, true, "fe80::1"},
       {{0xfc, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, true, "fc00::1"},
       {{0xfd, 0x00, 0x75, 0x72, 0x6e, 0x65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, true,
@@ -263,8 +288,8 @@ void TestNetPolicyTableV6() {
   // the byte form round-trips, because the route and filter APIs take bytes
   const uint8_t linkLocal[16] = {0xfe, 0x80};
   const net::V6Prefix fromBytes = net::V6Prefix::FromBytes(linkLocal, 10);
-  Check(fromBytes == net::kLocalBypassV6[1] &&
-            fromBytes.Bytes() == net::kLocalBypassV6[1].Bytes(),
+  Check(fromBytes == net::kLocalBypassV6[0] &&
+            fromBytes.Bytes() == net::kLocalBypassV6[0].Bytes(),
         "V6Prefix::Bytes / FromBytes round-trip fe80::/10");
 }
 
@@ -586,7 +611,9 @@ void TestFilterSet() {
 
   // The legacy v4-only tunnel (an SDK reporting no v6 address): Connected
   // leaves IPv6 on the underlying network, as every release before dual-stack
-  // did, and advertises no v6 tunnel path at all.
+  // did, and advertises no v6 tunnel path at all. Its v6 LAN permit, which
+  // every state carries, changes nothing there: there is no v6 floor to lift
+  // it through.
   WfpConfig legacy = cfg;
   legacy.tunnel_ipv6 = false;
   legacy.tunnel_resolvers_v6.clear();
@@ -594,8 +621,6 @@ void TestFilterSet() {
   Check(!HasName(connectedLegacy, "urnetwork-block-all-v6-out") &&
             !HasName(connectedLegacy, "urnetwork-block-all-v6-in") &&
             !HasName(connectedLegacy, "urnetwork-permit-tun-v6") &&
-            !HasName(connectedLegacy, "urnetwork-permit-lan-v6-out") &&
-            !HasName(connectedLegacy, "urnetwork-permit-lan-v6-in") &&
             !HasName(connectedLegacy, "urnetwork-permit-dns-tunnel-resolver-v6"),
         "a connected v4-only tunnel does not capture or blackhole IPv6; it "
         "remains on the underlying network outside the IPv4-only Wintun interface");
@@ -615,16 +640,23 @@ void TestFilterSet() {
 
   Check(!HasName(armed, "urnetwork-permit-tun-v4") &&
             !HasName(armed, "urnetwork-permit-tun-v6") &&
-            !HasName(armed, "urnetwork-permit-lan-v6-out") &&
             !HasName(armed, "urnetwork-permit-dns-tunnel-resolver") &&
             !HasName(armed, "urnetwork-permit-dns-tunnel-resolver-v6") &&
             !HasName(connecting, "urnetwork-permit-tun-v4") &&
             !HasName(connecting, "urnetwork-permit-tun-v6") &&
-            !HasName(connecting, "urnetwork-permit-lan-v6-out") &&
             !HasName(connecting, "urnetwork-permit-dns-tunnel-resolver") &&
             !HasName(connecting, "urnetwork-permit-dns-tunnel-resolver-v6"),
-        "neither Armed nor Connecting has a tun permit, a v6 bypass permit or a "
-        "tunnel-resolver DNS permit (there is no tun in either)");
+        "neither Armed nor Connecting has a tun permit or a tunnel-resolver DNS "
+        "permit (there is no tun in either)");
+  // Local IPv6 is lifted through the v6 floor in Armed and Connecting the way
+  // local IPv4 is through the v4 floor (owner decision, 2026-12-05, Question
+  // 50): the v6 LAN permit is in every state, at both ALE layers.
+  Check(CountName(armed, "urnetwork-permit-lan-v6-out") == 1 &&
+            CountName(armed, "urnetwork-permit-lan-v6-in") == 1 &&
+            CountName(connecting, "urnetwork-permit-lan-v6-out") == 1 &&
+            CountName(connecting, "urnetwork-permit-lan-v6-in") == 1,
+        "Armed and Connecting permit the v6 bypass ranges through the IPv6 "
+        "kill-switch floor, as they permit the v4 ones");
   Check(CountName(connected, "urnetwork-permit-tun-v4") == 2 &&
             CountName(connected, "urnetwork-permit-tun-v6") == 2,
         "Connected permits both families on the Wintun LUID at both ALE layers "
@@ -797,9 +829,8 @@ void TestFilterSet() {
                       onlyInArmed.empty() ? std::string("none")
                                           : *onlyInArmed.begin()));
     Check(c.size() > a.size(),
-          "…and strictly less: Armed drops the tun permits, the v6 bypass "
-          "permit, the UI app permit and the tunnel-resolver DNS permits that "
-          "Connected carries",
+          "…and strictly less: Armed drops the tun permits, the UI app permit "
+          "and the tunnel-resolver DNS permits that Connected carries",
           std::format("armed={} connected={}", a.size(), c.size()));
   }
   // The legacy v4-only tunnel keeps its historical exception: Connected removes
@@ -888,23 +919,28 @@ void TestFilterSet() {
   Check(lanMatches,
         "the LAN permit's conditions ARE net::kLocalBypassV4, prefix for "
         "prefix — the firewall and the route table cannot disagree");
-  const WfpFilterSpec* lan6 = Find(connected, "urnetwork-permit-lan-v6-out");
-  bool lan6Matches = lan6 != nullptr &&
-                     lan6->conditions.size() == std::size(net::kLocalBypassV6);
-  if (lan6Matches) {
-    for (size_t i = 0; i < lan6->conditions.size(); ++i) {
-      const auto& c = lan6->conditions[i];
-      const auto bytes = net::kLocalBypassV6[i].Bytes();
-      if (c.field != WfpField::RemoteAddrV6 ||
-          std::memcmp(c.v6_addr, bytes.data(), 16) != 0 ||
-          c.v6_prefix != net::kLocalBypassV6[i].prefix) {
+  bool lan6Matches = true;
+  for (const Specs* set : {&armed, &connecting, &connected, &connectedLegacy}) {
+    for (const char* name : {"urnetwork-permit-lan-v6-out", "urnetwork-permit-lan-v6-in"}) {
+      const WfpFilterSpec* lan6 = Find(*set, name);
+      if (lan6 == nullptr || lan6->conditions.size() != std::size(net::kLocalBypassV6)) {
         lan6Matches = false;
+        continue;
+      }
+      for (size_t i = 0; i < lan6->conditions.size(); ++i) {
+        const auto& c = lan6->conditions[i];
+        const auto bytes = net::kLocalBypassV6[i].Bytes();
+        if (c.field != WfpField::RemoteAddrV6 ||
+            std::memcmp(c.v6_addr, bytes.data(), 16) != 0 ||
+            c.v6_prefix != net::kLocalBypassV6[i].prefix) {
+          lan6Matches = false;
+        }
       }
     }
   }
   Check(lan6Matches,
         "the v6 bypass permit's conditions ARE net::kLocalBypassV6, prefix for "
-        "prefix — the same coupling for the v6 routes");
+        "prefix, in every state — the same coupling for the v6 routes");
 
   // --- weights --------------------------------------------------------------
   bool weightsValid = true;
@@ -1027,16 +1063,97 @@ void TestFilterSet() {
   Check(HasName(connected, "urnetwork-block-llmnr-v4") &&
             HasName(connected, "urnetwork-block-mdns-v4") &&
             HasName(connected, "urnetwork-block-netbios-v4"),
-        "LLMNR, mDNS and NetBIOS are blocked by default (LLMNR fires on every "
-        "DNS failure, which is the state this policy creates)");
-  Check(!HasName(nameOpen, "urnetwork-block-llmnr-v4"),
-        "block_local_name_resolution=false removes those three");
+        "LLMNR, mDNS and NetBIOS are blocked by default, all but local "
+        "discovery to the mDNS and LLMNR groups (filter 13a)");
+  Check(!HasName(nameOpen, "urnetwork-block-llmnr-v4") &&
+            !HasName(nameOpen, "urnetwork-permit-mdns-group-v4"),
+        "block_local_name_resolution=false removes those three, and the "
+        "discovery permits carved out of them");
+
+  // --- local discovery (owner decision, 2026-12-05) -------------------------
+  // mDNS to 224.0.0.251 and ff02::fb and LLMNR to 224.0.0.252 and ff02::1:3
+  // are lifted out of the name-resolution blocks in every state, the kill
+  // switch included: UDP, the group's port and the group's address only, at a
+  // weight above the blocks in the DNS sublayer. Over IPv6 the baseline also
+  // permits them and their link-local answers, for the states with the v6
+  // floor. NetBIOS stays blocked (the checks above).
+  {
+    struct Group {
+      const char* name;
+      bool v6;
+      uint16_t port;
+      uint32_t v4;
+      uint8_t v6Addr[16];
+    };
+    const Group groups[] = {
+        {"urnetwork-permit-mdns-group-v4", false, 5353, 0xE00000FBu, {}},
+        {"urnetwork-permit-llmnr-group-v4", false, 5355, 0xE00000FCu, {}},
+        {"urnetwork-permit-mdns-group-v6", true, 5353, 0,
+         {0xff, 0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xfb}},
+        {"urnetwork-permit-llmnr-group-v6", true, 5355, 0,
+         {0xff, 0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x01, 0, 0x03}},
+    };
+    const WfpFilterSpec* mdnsBlock = Find(connected, "urnetwork-block-mdns-v4");
+    bool exact = mdnsBlock != nullptr;
+    std::string detail;
+    for (const auto& [label, set] :
+         {std::pair<const char*, const Specs&>{"armed", armed},
+          {"connecting", connecting},
+          {"connected", connected},
+          {"connected v4-only", connectedLegacy}}) {
+      for (const auto& g : groups) {
+        const WfpFilterSpec* permit = Find(set, g.name);
+        bool udp = false, port = false, group = false;
+        if (permit) {
+          for (const auto& c : permit->conditions) {
+            if (c.field == WfpField::Protocol && c.number == 17) udp = true;
+            if (c.field == WfpField::RemotePort && c.number == g.port) port = true;
+            if (!g.v6 && c.field == WfpField::RemoteAddrV4 && c.v4_addr == g.v4 &&
+                c.v4_prefix == 32)
+              group = true;
+            if (g.v6 && c.field == WfpField::RemoteAddrV6 &&
+                std::memcmp(c.v6_addr, g.v6Addr, 16) == 0 && c.v6_prefix == 128)
+              group = true;
+          }
+        }
+        if (permit == nullptr || CountName(set, g.name) != 1 || permit->block ||
+            permit->sublayer != WfpSublayer::Dns ||
+            permit->layer != (g.v6 ? WfpLayer::ConnectV6 : WfpLayer::ConnectV4) ||
+            permit->conditions.size() != 3 || !udp || !port || !group ||
+            mdnsBlock == nullptr || permit->weight <= mdnsBlock->weight) {
+          exact = false;
+          detail = std::format("{}: {}", label, g.name);
+        }
+      }
+      for (const char* name : {"urnetwork-permit-mdns-v6-out", "urnetwork-permit-mdns-v6-in",
+                               "urnetwork-permit-llmnr-v6-out", "urnetwork-permit-llmnr-v6-in"}) {
+        const WfpFilterSpec* permit = Find(set, name);
+        if (permit == nullptr || CountName(set, name) != 1 || permit->block ||
+            permit->sublayer != WfpSublayer::Baseline || permit->conditions.size() != 3) {
+          exact = false;
+          detail = std::format("{}: {}", label, name);
+        }
+      }
+    }
+    Check(exact,
+          "every state lifts exactly mDNS and LLMNR to their groups (UDP, the "
+          "group's port and address) out of the name-resolution blocks, and "
+          "permits them over the IPv6 floor — local discovery reaches the LAN, "
+          "the kill switch included",
+          detail);
+  }
 
   WfpConfig noLan = cfg;
   noLan.allow_lan = false;
+  WfpConfig noLanArmed = NoTunnelConfig(cfg);
+  noLanArmed.allow_lan = false;
   Check(!HasName(BuildFilterSet(WfpState::Connected, noLan),
-                 "urnetwork-permit-lan-out"),
-        "allow_lan=false removes the LAN permit");
+                 "urnetwork-permit-lan-out") &&
+            !HasName(BuildFilterSet(WfpState::Connected, noLan),
+                     "urnetwork-permit-lan-v6-out") &&
+            !HasName(BuildFilterSet(WfpState::Armed, noLanArmed),
+                     "urnetwork-permit-lan-v6-out"),
+        "allow_lan=false removes the LAN permits of both families");
 
   WfpConfig noService = cfg;
   noService.service_image_path.clear();
@@ -3851,11 +3968,11 @@ void TestRpcSessionBlob() {
 // --- the dead-tunnel failsafe (task #41) -------------------------------------
 //
 // WHY THE DECISION IS TESTED HERE AND THE I/O IS NOT. Reproducing the bug needs
-// an elevated service, a wintun adapter, 31 routes, 47 filters and a network
-// somebody can physically unplug. What CAN be pinned without any of that is the
-// only part that must never be wrong: a false positive tears down a working VPN,
-// and a false negative leaves the owner with no internet and no explanation —
-// which is the report this whole area exists to answer.
+// an elevated service, a wintun adapter, its capture routes, 47 filters and a
+// network somebody can physically unplug. What CAN be pinned without any of that
+// is the only part that must never be wrong: a false positive tears down a
+// working VPN, and a false negative leaves the owner with no internet and no
+// explanation — which is the report this whole area exists to answer.
 //
 // So Evaluate() is a pure function over a struct and a clock, exactly as
 // ConnectionHealth::Tracker and DecideConsoleStop already are, and the table
@@ -4665,7 +4782,7 @@ void TestConnectGesture() {
     const Plan p = Decide(Gesture::Disconnect, tunnelUp(), app(true));
     Check(p.stopTunnel,
           "DISCONNECT over a live tunnel sends stop_tunnel — bug A: it used to "
-          "drive only the SDK and leave 31 capture routes on the machine");
+          "drive only the SDK and leave the capture routes on the machine");
     Check(p.tearDownDevice,
           "…and drops the DeviceRemote, because the stop destroys the "
           "service-side listener it points at");

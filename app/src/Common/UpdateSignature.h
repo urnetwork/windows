@@ -350,8 +350,19 @@ inline void Reduce(u8 r[32], const u8 h[64]) {
   ModL(r, x);
 }
 
-// -A from the encoding of A; false when it is not a point.
+// Whether the 255-bit y in an encoded point is below p = 2^255 - 19.
+inline bool CanonicalY(const u8 p[32]) {
+  if ((p[31] & 0x7f) != 0x7f) return true;
+  for (int i = 30; i >= 1; --i) {
+    if (p[i] != 0xff) return true;
+  }
+  return p[0] < 0xed;
+}
+
+// -A from the encoding of A; false when it is not a point or is not its
+// canonical encoding (RFC 8032 5.1.3: y >= p, or x = 0 with the sign bit set).
 inline bool UnpackNegative(gf r[4], const u8 p[32]) {
+  if (!CanonicalY(p)) return false;
   gf t, chk, num, den, den2, den4, den6;
   Set(r[2], kGf1);
   Unpack(r[1], p);
@@ -375,6 +386,7 @@ inline bool UnpackNegative(gf r[4], const u8 p[32]) {
   Square(chk, r[0]);
   Mul(chk, chk, den);
   if (Differ(chk, num)) return false;
+  if (!Differ(r[0], kGf0) && (p[31] >> 7)) return false;
   if (Parity(r[0]) == (p[31] >> 7)) Sub(r[0], kGf0, r[0]);
   Mul(r[3], r[0], r[1]);
   return true;

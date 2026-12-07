@@ -3,9 +3,15 @@
 package tests
 
 import (
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -18,37 +24,131 @@ import (
 
 func updateSignatureRun(t *testing.T, mutate func(string) string) ([]byte, error) {
 	t.Helper()
+	return updateSignatureRunFile(t, "UpdateSignature.h", mutate)
+}
+
+// updateSignatureRunFile builds and runs the tests with one header of
+// Common/ (UpdateSignature.h or ReleaseSignatures.h) rewritten by mutate, and
+// the shared signature cases of connect/releasesig.
+func updateSignatureRunFile(t *testing.T, header string, mutate func(string) string) ([]byte, error) {
+	t.Helper()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("update signature tests require a C++20 compiler: ", err)
 	}
+	ccompiler, err := exec.LookPath("cc")
+	if err != nil {
+		t.Fatal("update signature tests require a C compiler for mldsa-native: ", err)
+	}
 	root := repositoryRoot(t)
 	common := filepath.Join(root, "app", "src", "Common")
+	mldsa := filepath.Join(root, "app", "third_party", "mldsa-native")
 	dir := t.TempDir()
 	if mutate != nil {
-		data, err := os.ReadFile(filepath.Join(common, "UpdateSignature.h"))
-		if err != nil {
+		copied := filepath.Join(dir, "Common")
+		if err := os.Mkdir(copied, 0700); err != nil {
 			t.Fatal(err)
 		}
-		changed := mutate(string(data))
-		if changed == string(data) {
-			t.Fatal("negative control did not change UpdateSignature.h")
+		for _, name := range []string{"UpdateSignature.h", "ReleaseSignatures.h"} {
+			data, err := os.ReadFile(filepath.Join(common, name))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if name == header {
+				changed := mutate(string(data))
+				if changed == string(data) {
+					t.Fatalf("negative control did not change %s", name)
+				}
+				data = []byte(changed)
+			}
+			if err := os.WriteFile(filepath.Join(copied, name), data, 0600); err != nil {
+				t.Fatal(err)
+			}
 		}
-		common = filepath.Join(dir, "Common")
-		if err := os.Mkdir(common, 0700); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(filepath.Join(common, "UpdateSignature.h"), []byte(changed), 0600); err != nil {
-			t.Fatal(err)
-		}
+		common = copied
+	}
+	object := filepath.Join(dir, "urnw_mldsa87.o")
+	buildC := exec.Command(ccompiler, "-std=c99", "-O2", "-Wall", "-Wextra", "-Werror", "-I", filepath.Join(mldsa, "mldsa"),
+		"-c", filepath.Join(mldsa, "urnw_mldsa87.c"), "-o", object)
+	if output, err := buildC.CombinedOutput(); err != nil {
+		t.Fatalf("build mldsa-native: %v\n%s", err, output)
 	}
 	program := filepath.Join(dir, "update-signature-tests")
-	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror", "-I"+common,
-		filepath.Join(root, "app", "tools", "update-signature-tests.cpp"), "-o", program)
+	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror", "-I"+common, "-I"+mldsa,
+		filepath.Join(root, "app", "tools", "update-signature-tests.cpp"), object, "-o", program)
 	if output, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build update signature tests: %v\n%s", err, output)
 	}
-	return exec.Command(program).CombinedOutput()
+	return exec.Command(program, writeSharedCases(t, dir)).CombinedOutput()
+}
+
+// writeSharedCases turns connect/releasesig's shared cases
+// (testdata/releasesig-vectors.json) into the plain lines
+// update-signature-tests.cpp reads, and returns the file's path.
+func writeSharedCases(t *testing.T, dir string) string {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join(repositoryRoot(t), "tests", "testdata", "releasesig-vectors.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var vectors struct {
+		Keys  map[string][]string `json:"keys"`
+		Cases []struct {
+			Name            string            `json:"name"`
+			Version         string            `json:"version"`
+			File            string            `json:"file"`
+			RequireBothFrom string            `json:"require_both_from"`
+			Sha256Sums      *string           `json:"sha256sums"`
+			Sig             *string           `json:"sig"`
+			Sigs            *string           `json:"sigs"`
+			Want            map[string]string `json:"want"`
+		} `json:"cases"`
+	}
+	if err := json.Unmarshal(raw, &vectors); err != nil {
+		t.Fatal(err)
+	}
+	var out strings.Builder
+	for _, kind := range []string{"ed25519", "ml-dsa-87"} {
+		for _, key := range vectors.Keys[kind] {
+			public, err := base64.StdEncoding.DecodeString(key)
+			if err != nil {
+				t.Fatal(err)
+			}
+			fmt.Fprintf(&out, "key %s %s %s\n", kind, releaseKeyId(kind, public), key)
+		}
+	}
+	// the file the cases are about holds "linux build"
+	actual := sha256.Sum256([]byte("linux build"))
+	field := func(s *string) string {
+		if s == nil {
+			return "-"
+		}
+		if *s == "" {
+			return "="
+		}
+		return *s
+	}
+	for _, c := range vectors.Cases {
+		require := c.RequireBothFrom
+		if require == "" {
+			require = "-"
+		}
+		fmt.Fprintf(&out, "case %s\nversion %s\nfile %s\nrequire %s\nactual %x\nsums %s\nsig %s\nsigs %s\nwant %s %s %s %s\n",
+			c.Name, c.Version, c.File, require, actual, field(c.Sha256Sums), field(c.Sig), field(c.Sigs),
+			c.Want["0"], c.Want["1"], c.Want["2"], c.Want["3"])
+	}
+	path := filepath.Join(dir, "shared-cases.txt")
+	if err := os.WriteFile(path, []byte(out.String()), 0600); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+// releaseKeyId is connect/releasesig's: the first 8 bytes of SHA-256(kind, a
+// zero byte, public key), hex.
+func releaseKeyId(kind string, public []byte) string {
+	sum := sha256.Sum256(append(append([]byte(kind), 0), public...))
+	return hex.EncodeToString(sum[:8])
 }
 
 func TestUpdateSignature(t *testing.T) {
@@ -83,5 +183,80 @@ func TestUpdateSignatureNegativeControls(t *testing.T) {
 				t.Fatalf("passed with the check broken:\n%s", output)
 			}
 		})
+	}
+}
+
+// Breaking ReleaseSignatures.h must fail the shared cases.
+func TestReleaseSignaturesNegativeControls(t *testing.T) {
+	controls := map[string]func(string) string{
+		"any ML-DSA-87 signature passes": func(s string) string {
+			return strings.Replace(s, "key.publicKey.data(), key.publicKey.size()) == 1;", "key.publicKey.data(), key.publicKey.size()) >= 0;", 1)
+		},
+		"both are never demanded": func(s string) string {
+			return strings.Replace(s, "if (out.ed25519 != SigOutcome::Good || out.mlDsa87 != SigOutcome::Good) {", "if (false) {", 1)
+		},
+		"the release version is not pinned": func(s string) string {
+			return strings.Replace(s, "if (!(*releaseVersion < *from)) {", "if (false) {", 1)
+		},
+	}
+	for name, mutate := range controls {
+		t.Run(name, func(t *testing.T) {
+			output, err := updateSignatureRunFile(t, "ReleaseSignatures.h", mutate)
+			if err == nil {
+				t.Fatalf("passed with the check broken:\n%s", output)
+			}
+		})
+	}
+}
+
+// The helper's built-in keys are the key ceremony's (testdata/public-keys.txt,
+// a copy of connect/releasesig's), each under its own key id, today's Ed25519
+// key first.
+func TestReleaseSignaturesBuiltInKeys(t *testing.T) {
+	header, err := os.ReadFile(filepath.Join(repositoryRoot(t), "app", "src", "Common", "ReleaseSignatures.h"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ceremony, err := os.ReadFile(filepath.Join(repositoryRoot(t), "tests", "testdata", "public-keys.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{}
+	for _, line := range strings.Split(strings.TrimSpace(string(ceremony)), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) == 4 && (fields[0] == "daily" || fields[0] == "spare") {
+			want[fields[1]+" "+fields[2]] = fields[3]
+		}
+	}
+	keyPattern := regexp.MustCompile(`key\("(ed25519|ml-dsa-87)", "([0-9a-f]{16})",\s*"([A-Za-z0-9+/=]+)"\)`)
+	found := keyPattern.FindAllStringSubmatch(string(header), -1)
+	if len(found) != 3 || !strings.Contains(string(header), `key("ed25519", "77c9bf1d670fbaf9", kReleasePublicKeyBase64)`) {
+		t.Fatalf("want today's Ed25519 key and three ceremony keys built in, found %d", len(found))
+	}
+	for _, m := range found {
+		public, err := base64.StdEncoding.DecodeString(m[3])
+		if err != nil {
+			t.Fatal(err)
+		}
+		if releaseKeyId(m[1], public) != m[2] {
+			t.Fatalf("%s key %s: the key id is not its key's", m[1], m[2])
+		}
+		if want[m[1]+" "+m[2]] != m[3] {
+			t.Fatalf("%s key %s is not the ceremony's", m[1], m[2])
+		}
+	}
+	// the build machine's key signs only the builder's own list: never trusted here
+	build := ""
+	for _, line := range strings.Split(string(ceremony), "\n") {
+		if fields := strings.Fields(line); len(fields) == 4 && fields[0] == "build" {
+			build = fields[3]
+		}
+	}
+	if build == "" || strings.Contains(string(header), build) || !strings.Contains(string(ceremony), "\nbuild ml-dsa-87 f16e7e1d7bd53451 ") {
+		t.Fatal("testdata/public-keys.txt must have the build key f16e7e1d7bd53451, and the helper must not trust it")
+	}
+	today, _ := base64.StdEncoding.DecodeString("Qm4V/UTZcuIRMFJuAzDhxf2CK6ycwxF0HFOcFhXBIYQ=")
+	if releaseKeyId("ed25519", today) != "77c9bf1d670fbaf9" {
+		t.Fatal("today's Ed25519 key id")
 	}
 }

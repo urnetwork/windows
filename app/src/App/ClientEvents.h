@@ -18,6 +18,7 @@
 #pragma once
 
 #include <cstdint>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -51,24 +52,41 @@ class ClientEventQueue {
   void OnboardingStepSkipped(const std::string& step, int64_t index, int64_t elapsedMs);
   void ConnectFirst();
   void FeedbackSubmitted(int64_t rating, const std::string& reason, const std::string& text);
-  void PurchaseStarted(const std::string& store, const std::string& product,
-                       const std::string& plan, bool trial, double price,
-                       const std::string& currency);
-  void PurchaseCompleted(const std::string& store, const std::string& product,
-                         const std::string& plan, bool trial, double price,
-                         const std::string& currency);
-  void PurchaseCancelled(const std::string& store, const std::string& product,
-                         const std::string& plan, bool trial, double price,
-                         const std::string& currency);
-  void PurchaseFailed(const std::string& store, const std::string& product,
-                      const std::string& plan, bool trial, double price,
-                      const std::string& currency, const std::string& errorClass);
+  // paywall.shown: a surface that sells Pro was presented, opened from
+  // entryPoint (URNET_PAYWALL_ENTRY_POINT_*), about feature for a feature
+  // gate (URNET_PAYWALL_FEATURE_*), with the welcome offer on it or not.
+  // Once per presentation: the caller guards it.
+  void PaywallShown(const std::string& entryPoint, const std::string& feature, bool offer);
+
+  // ---- the purchase attempt (the sdk's PurchaseAttempt) -------------------
+  // One purchase at a time: its purchase.started, then exactly one end, all
+  // with the attempt's purchase_id; the sdk builds nothing for a second end
+  // or an end with no attempt. StartPurchase first ends the attempt an earlier
+  // purchase left open as abandoned, so every start gets its end.
+  void StartPurchase(const std::string& store, const std::string& product,
+                     const std::string& plan, bool trial, double price,
+                     const std::string& currency);
+  // What the store will actually charge, once it says so: the end carries it.
+  void SetPurchaseTerms(bool trial, double price, const std::string& currency);
+  // storeId: the store's id of the purchase (a Stripe subscription or checkout
+  // session id; the sdk cuts a client secret to its id and sends none for a
+  // coin), "" when there is none.
+  void CompletePurchase(const std::string& storeId);
+  void CancelPurchase();
+  void FailPurchase(const std::string& errorClass, const std::string& storeId);
   void OfferScreenShown(const std::string& surface, const std::string& experiment,
                         const std::string& variant, const std::string& tier, double priceShown,
                         const std::string& currency, int64_t expiresInS);
   void OfferCardTapped(const std::string& plan);
   void OfferCtaTapped(const std::string& plan, const std::string& store);
   void OfferDeclined(const std::string& control, int64_t elapsedMs);
+  // The onboarding's welcome offer decision, sent in every arm (the holdout
+  // where it would have seen the offer) so the in-app offer experiments count
+  // the networks that reached it: the SDK's urnet_new_offer_screen_eligible_event,
+  // whose shows prop is urnet_welcome_offer_shows. None when the offer cannot
+  // be shown here in any arm (available false).
+  void OfferScreenEligible(const std::string& surface, const std::string& experiment,
+                           const std::string& variant, bool available);
   void SignupOptoutChanged(bool productUpdates);
   void WidgetAdded(const std::string& kind);
 
@@ -76,8 +94,15 @@ class ClientEventQueue {
   // Hands the SDK constructor's JSON to the SDK queue (ownership: freed with
   // urnet_free_string).
   void Add(char* sdkEventJson);
+  // Ends the open attempt with the event `end` builds from its handle, and
+  // releases it.
+  template <typename End>
+  void EndPurchase(End end);
 
   uint64_t handle_ = 0;
+  std::mutex purchaseLock_;
+  // the open purchase attempt's handle, 0 when none
+  uint64_t purchaseAttempt_ = 0;
 };
 
 // The locale tag the events carry ("en-US", BCP 47), from the app's primary

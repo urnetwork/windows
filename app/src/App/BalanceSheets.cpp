@@ -5,6 +5,7 @@
 
 #include "BalanceCodeRedeem.h"
 #include "CheckoutBridgeError.h"
+#include "CheckoutPageFit.h"
 #include "CheckoutSessionMode.h"
 #include "PaymentRefusal.h"
 #include "PaymentWindow.h"
@@ -50,10 +51,15 @@ using namespace winrt::Microsoft::UI::Xaml::Media;
 
 namespace urnw {
 
-// BalanceCodeRedeem.h reads a gift code's kind by its text
+// BalanceCodeRedeem.h reads a gift code's kind by its text, and a discounted
+// gift pack's two refusals by the sdk's outcomes
 static_assert(std::string_view(urnet::BalanceCodeKindProGift) == kBalanceCodeKindProGift);
-// ...and PaymentRefusal.h the refused trial card's code
+static_assert(std::string_view(urnet::BalanceCodeRedeemOutcomeOwnGift) == kBalanceCodeRedeemOutcomeOwnGift);
+static_assert(std::string_view(urnet::BalanceCodeRedeemOutcomeWelcomeOffer) ==
+              kBalanceCodeRedeemOutcomeWelcomeOffer);
+// ...and PaymentRefusal.h the refused trial card's codes
 static_assert(std::string_view(urnet::PurchaseErrorCodeIncorrectCvc) == kPurchaseErrorCodeIncorrectCvc);
+static_assert(std::string_view(urnet::PurchaseErrorCodeCardDeclined) == kPurchaseErrorCodeCardDeclined);
 
 namespace {
 
@@ -505,6 +511,17 @@ void RedeemCodeSheet::ApplyResult(BalanceCodeRedeemNotice notice,
                           ? H(result->error->message)
                           : Loc("invalid_balance_code"));
       break;
+    case BalanceCodeRedeemNotice::OwnGift:
+      // a discounted gift pack's year on the account that bought it (owner
+      // 2026-11-30): refused with nothing used up, so the code can go to
+      // someone else. The app's words, never the server's or invalid's.
+      errorText_.Text(Loc("gift_redeem_error_own_gift"));
+      break;
+    case BalanceCodeRedeemNotice::WelcomeOffer:
+      // a discounted gift pack's year on an account that got the welcome
+      // offer: the same, in its own words
+      errorText_.Text(Loc("gift_redeem_error_welcome_offer"));
+      break;
     default:
       // No answer (or an empty one) is NOT "invalid": the code may already be
       // applied, so the copy says to check the balance before trying again.
@@ -679,6 +696,36 @@ std::shared_ptr<UpgradeSheet> UpgradeSheet::CreateForInvoice(XamlRoot const& roo
   const cryptopay::CryptoInvoiceView view = invoice.Current();
   if (cryptopay::IsCoin(view.asset)) sheet->purchaseMethod_ = view.asset;
   sheet->ShowInvoice();
+  return sheet;
+}
+
+std::shared_ptr<UpgradeSheet> UpgradeSheet::CreateForCrypto(XamlRoot const& root, SdkHost& sdk,
+                                                            SubscriptionBalanceStore& balance,
+                                                            CryptoInvoiceStore& invoice) {
+  auto sheet = Make(root, sdk, balance, invoice, /*freeRefresh=*/false);
+  // the payment failed notice asked for a coin: an earlier card payment's
+  // refusal is not the one to show
+  balance.ClearCardRefusal();
+  const BalanceSnapshot snapshot = balance.Current();
+  const std::vector<cryptopay::PaymentTabView> tabs = cryptopay::PaymentTabsFor(
+      snapshot.cryptoAssets, snapshot.cryptoUnavailableAssets, snapshot.offer.active);
+  const std::string remembered = invoice.PaymentMethod();
+  std::string coin;
+  if (cryptopay::IsCoin(remembered) && cryptopay::MethodOffered(tabs, remembered)) {
+    coin = remembered;
+  } else {
+    for (const cryptopay::PaymentTabView& tab : tabs) {
+      if (!tab.available) continue;
+      coin = cryptopay::TabCoinFor(tab, std::string(), remembered);
+      if (!coin.empty()) break;
+    }
+  }
+  if (!cryptopay::IsCoin(coin) || !cryptopay::MethodOffered(tabs, coin)) return sheet;
+  // as a tap on the coin would, less remembering it: its row, the yearly plan
+  // (a coin locks monthly), the coin's button and fine print
+  sheet->wantedMethod_ = coin;
+  sheet->methods_.Select(coin);
+  sheet->ApplyMethod(sheet->methods_.Method());
   return sheet;
 }
 
@@ -881,9 +928,11 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   webviewSlot_ = Grid();
   // sized from the window at open, not fixed: a 440x480 slot inside a 400x480
   // window pushes the sheet -- and the checkout page's own controls -- past the
-  // glass (sheetfit; the extra height reserve is this page's header row)
+  // glass (sheetfit). Its height is all the dialog can give below the header,
+  // not 480: the payment page's own button ends a form taller than that
+  // (CheckoutPageFit.h)
   webviewSlot_.MinWidth(sheetfit::Width(root, 440));
-  webviewSlot_.Height(sheetfit::Height(root, 480, 120));
+  webviewSlot_.Height(checkoutfit::ViewHeight(root.Size().Height));
   webviewSlot_.Background(colors::BackgroundBrush());
   checkoutRing_ = ProgressRing();
   checkoutRing_.Width(36);
@@ -982,10 +1031,14 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   };
   content.Children().Append(invoicePanel_);
 
-  ScrollViewer scroll;
-  scroll.Content(content);
-  scroll.MaxHeight(sheetfit::Height(root, 560));
-  dialog_.Content(scroll);
+  // the checkout page's height is its own (CheckoutPageFit.h); ShowPage
+  // switches between the two
+  sheetScrollHeight_ = sheetfit::Height(root, 560);
+  checkoutScrollHeight_ = checkoutfit::ScrollHeight(root.Size().Height);
+  scroll_ = ScrollViewer();
+  scroll_.Content(content);
+  scroll_.MaxHeight(sheetScrollHeight_);
+  dialog_.Content(scroll_);
 
   dialog_.Opened([weak = weak_from_this()](auto const&, auto const&) {
     auto self = weak.lock();
@@ -1052,15 +1105,29 @@ void UpgradeSheet::EmitPurchase(const char* outcome, std::string const& errorCla
   const std::string product = coinProduct.empty() ? std::string(PlanProduct(yearly)) : coinProduct;
   const bool trial = cryptopay::PurchaseHasTrial(purchaseMethod_, yearly);
   const std::string out(outcome);
+  // one purchase attempt (the sdk's PurchaseAttempt): its start and exactly one
+  // end carry its purchase_id. A card purchase's end names its Stripe
+  // subscription (the payment sheet) or checkout session, so it joins the
+  // server's records; a coin's names none
   ClientEventQueue& events = sdk_.events();
   if (out == "started") {
-    events.PurchaseStarted(store, product, PlanName(yearly), trial, price, currency);
-  } else if (out == "completed") {
-    events.PurchaseCompleted(store, product, PlanName(yearly), trial, price, currency);
+    events.StartPurchase(store, product, PlanName(yearly), trial, price, currency);
+    return;
+  }
+  // the end carries what the purchase charged: an invoice's quote
+  events.SetPurchaseTerms(trial, price, currency);
+  // a card's: the invoice its report's answer names, else the id the sheet
+  // reported it by
+  const std::string answeredId = balance_.CardReportStoreId(cardAttempt_);
+  const std::string reportedId = paySheetActive_ ? paySheetSubscriptionId_ : checkoutSessionId_;
+  const std::string storeId =
+      coin ? std::string() : (answeredId.empty() ? reportedId : answeredId);
+  if (out == "completed") {
+    events.CompletePurchase(storeId);
   } else if (out == "cancelled") {
-    events.PurchaseCancelled(store, product, PlanName(yearly), trial, price, currency);
+    events.CancelPurchase();
   } else {
-    events.PurchaseFailed(store, product, PlanName(yearly), trial, price, currency, errorClass);
+    events.FailPurchase(errorClass, storeId);
   }
 }
 
@@ -1073,6 +1140,12 @@ void UpgradeSheet::ShowPage(Page page) {
     EmitPurchase("completed");
   }
   page_ = page;
+  // over a payment page its own button is the way on: the dialog shows no
+  // Close of its own (the header's X and Escape stay), and the page has the
+  // height the window gives the sheet (CheckoutPageFit.h)
+  const bool paymentPage = page == Page::Checkout;
+  dialog_.CloseButtonText(checkoutfit::ShowsDialogButton(paymentPage) ? Loc("close") : hstring{});
+  scroll_.MaxHeight(paymentPage ? checkoutScrollHeight_ : sheetScrollHeight_);
   productsPanel_.Visibility(page == Page::Products ? Visibility::Visible
                                                    : Visibility::Collapsed);
   checkoutPanel_.Visibility(page == Page::Checkout ? Visibility::Visible

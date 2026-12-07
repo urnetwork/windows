@@ -13,6 +13,13 @@
 // past the upgrade sheet (CardPaymentReport.h), so a refusal that lands after
 // the buyer closed the sheet shows the next time Get Pro opens.
 //
+// And it keeps the session's subscription state (SubscriptionState.h): the
+// sdk's urnet::SubscriptionStateTracker, made at Start with the session's Api,
+// fed every balance a fetch reads, and closed at Stop. Its state rides the
+// snapshot (BalanceSnapshot::subscriptionState): the payment failed notice and
+// the free trial's line. Each change fires the subscription state handler,
+// which applies the trial reminder's plan (AppController).
+//
 // Pro is the sdk's decision (urnet::SubscriptionProTracker): readable OFFLINE
 // from the stored jwt's claim, which seeds the snapshot at login, and the
 // server's answer from the first fetch on. When the two disagree (an upgrade
@@ -44,12 +51,12 @@
 #include "CardPaymentReport.h"
 #include "ConfirmationPollGate.h"
 #include "CryptoPayPresentation.h"
-#include "PaymentPastDue.h"
 #include "PlanView.h"
 #include "PricePresentation.h"
 #include "ReferralCodeState.h"
 #include "ReferralTotalsState.h"
 #include "SdkHost.h"
+#include "SubscriptionState.h"
 
 namespace urnw {
 
@@ -93,10 +100,11 @@ struct BalanceSnapshot {
   // The network's latest one-time crypto credit still in its grace
   // (crypto_term): the renewal notice's dates. Empty when there is none.
   cryptopay::CryptoTermView cryptoTerm;
-  // A Stripe renewal that did not go through and is still being retried
-  // (payment_past_due): the past-due notice shows exactly while it is
-  // present. Absent from an older server.
-  pastdue::PaymentPastDueView paymentPastDue;
+  // The sdk's subscription state (SubscriptionState.h): the payment failed
+  // notice while a store retries a payment, and the free trial's status. Not
+  // the raw balance: the tracker decides both, from every balance and the
+  // details it reads. Nothing until it has.
+  substate::SubscriptionStateView subscriptionState;
 };
 
 // Confirmation-poll state, for the upgrade flow UI.
@@ -149,6 +157,7 @@ class SubscriptionBalanceStore {
       std::function<void(BalanceSnapshot const&, BalancePollState const&)>;
   using ReferralCelebrationHandler = std::function<void(ReferralCelebration const&)>;
   using LowDataWarningHandler = std::function<void(urnet::LowDataWarning const&)>;
+  using LowDataWarningEndedHandler = std::function<void()>;
 
   explicit SubscriptionBalanceStore(SdkHost& sdk) : sdk_(sdk) {}
   ~SubscriptionBalanceStore();
@@ -161,6 +170,12 @@ class SubscriptionBalanceStore {
   // threshold per balance period, SdkHost::LowDataWarningForBalance). Fires on
   // the UI thread, after the change handler of the same balance.
   void SetLowDataWarningHandler(LowDataWarningHandler h) { onLowDataWarning_ = std::move(h); }
+  // A loaded balance with new data since the last warning showed: the warning
+  // is over (SdkHost::LowDataWarningEndedForBalance). Fires on the UI thread
+  // with each such balance, after the change handler of the same balance.
+  void SetLowDataWarningEndedHandler(LowDataWarningEndedHandler h) {
+    onLowDataWarningEnded_ = std::move(h);
+  }
   // Stop/start every timer with window visibility (shown and not minimized).
   // A confirmation pauses with the window, and showing it again fires an
   // immediate poll with the banked budget. Re-showing also always fetches
@@ -235,6 +250,13 @@ class SubscriptionBalanceStore {
   // The kept refusal's purchase.failed event was sent, by whichever sheet
   // showed it first.
   void MarkCardRefusalEventSent(uint64_t attempt);
+  // The Stripe id `attempt`'s purchase events end with, from its card payment
+  // report's answer (urnet::purchaseReportStoreId): the invoice the answer
+  // names, which the server's ledgers key the credit on, else the id it was
+  // reported by. "" until that report answers, and for any other attempt.
+  std::string CardReportStoreId(uint64_t attempt) const {
+    return attempt != 0 && attempt == cardReportAttempt_ ? cardReportStoreId_ : std::string();
+  }
 
   BalanceSnapshot Current() const { return snapshot_; }
   BalancePollState CurrentPoll() const {
@@ -243,6 +265,28 @@ class SubscriptionBalanceStore {
   // A freshly issued offer (POST /onboarding/offer/issue) lands here so every
   // plan surface prints it before the next poll. Publishes.
   void SetOffer(urnet::OnboardingOffer const& offer);
+
+  // ---- the subscription state (SubscriptionState.h) ---------------------------
+  // The tracker's state changed: fires on the UI thread, after the change
+  // handler of the same state, while the session that made it lasts.
+  void SetSubscriptionStateHandler(std::function<void()> h) { onSubscriptionState_ = std::move(h); }
+  // The tracker's state as the snapshot has it: what the last change reported.
+  substate::SubscriptionStateView CurrentSubscriptionState() const { return snapshot_.subscriptionState; }
+  // The Account plan pane opened: the tracker reads the subscription details
+  // again (urnet::SubscriptionStateTracker::refresh). Nothing signed out.
+  void RefreshSubscriptionState();
+  // The tracker's plan for the trial reminder now (its trialReminderPlan):
+  // `enabled` is Settings' switch, `scheduledReminderId` the id scheduled
+  // last ("" for none). It leaves the reminder as it is (none) while the trial
+  // is not known (BalanceSnapshot::subscriptionState.trialKnown). With it, the
+  // same plan as the trial family's local notifications (the sdk's
+  // TrialReminderNotificationPlan; nullopt for none), which the app's one
+  // timer keeps (ReengageReminders::ApplyPlan). nullopt signed out.
+  struct TrialReminderPlans {
+    substate::ReminderPlanView plan;
+    std::optional<urnet::LocalNotificationPlan> notifications;
+  };
+  std::optional<TrialReminderPlans> TrialReminderPlan(bool enabled, std::string const& scheduledReminderId) const;
 
   // ---- referrals (the king-frog gold celebrations) --------------------------
   // The network's referral code + total, refreshed on its own 30s poll while
@@ -292,6 +336,12 @@ class SubscriptionBalanceStore {
   void Publish();
   // a fetch settled: run the FetchThen waiters
   void Settle();
+  // the session's tracker: made by Start with the session's Api (a repeated
+  // Start makes a new one), closed by Stop
+  void StartSubscriptionState();
+  void StopSubscriptionState();
+  // the tracker's listener, on the UI thread: its state into the snapshot
+  void ApplySubscriptionState();
 
   SdkHost& sdk_;
   winrt::Microsoft::UI::Dispatching::DispatcherQueue queue_{nullptr};
@@ -304,6 +354,7 @@ class SubscriptionBalanceStore {
   ChangeHandler onChange_;
   ReferralCelebrationHandler onReferralCelebration_;
   LowDataWarningHandler onLowDataWarning_;
+  LowDataWarningEndedHandler onLowDataWarningEnded_;
   ReferralCodeFetch referral_;
   ReferralTotalsFetch totals_;
   urnw::ReferralTerms terms_;
@@ -327,6 +378,15 @@ class SubscriptionBalanceStore {
   uint32_t generation_ = 0;      // drops fetch results from a superseded session
   // the purchase attempts, and the newest one's refused card payment
   CardRefusalKeeper cardRefusals_;
+  // the attempt whose card payment report answered last, and the Stripe id
+  // its purchase events end with (CardReportStoreId)
+  uint64_t cardReportAttempt_ = 0;
+  std::string cardReportStoreId_;
+  // the session's subscription state tracker and its listener's subscription
+  // (urnet::Sub unsubscribes when it goes); none signed out
+  urnet::SubscriptionStateTracker subscriptionState_;
+  urnet::Sub subscriptionStateSub_;
+  std::function<void()> onSubscriptionState_;
 };
 
 }  // namespace urnw

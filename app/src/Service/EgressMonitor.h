@@ -148,6 +148,14 @@ class EgressMonitor {
   using NetworkQualityEventHandler = std::function<void()>;
   void SetOnNetworkQualityEvent(NetworkQualityEventHandler handler);
 
+  // Whether there is any network at all (HasNetwork): Start()'s reading, then
+  // each reading that changes it. Same contract as SetOnNetworkEvent: a system
+  // worker thread, no lock of this monitor held, and the handler must not call
+  // into the sdk; it records the value for the thread that does
+  // (TunnelWatchdog::NoteNetworkAvailable).
+  using NetworkAvailableHandler = std::function<void(bool)>;
+  void SetOnNetworkAvailable(NetworkAvailableHandler handler);
+
   // Compute the current egress interfaces, push them to the SDK, and register
   // for change notifications to keep them current. Returns false if the
   // notification could not be registered; the initial binding is still applied,
@@ -176,12 +184,12 @@ class EgressMonitor {
   // notifications answer the same question and both must feed Refresh.
   //
   // FILTERED, and the filter is load-bearing rather than an optimisation: the
-  // tun carries 31 capture routes (NetPolicy.h) that are installed and reverted
-  // in a burst at every bring-up and teardown, and an unfiltered subscription
-  // would turn each of those bursts into 31 notifications and 31 SDK
-  // network-change kicks — during the exact sequences that must not be
-  // perturbed. Only prefix-length-0 routes on interfaces other than our tun get
-  // through.
+  // tun carries dozens of capture routes (NetPolicy.h kTunCaptureV4) that are
+  // installed and reverted in a burst at every bring-up and teardown, and an
+  // unfiltered subscription would turn each of those bursts into one
+  // notification and one SDK network-change kick per route — during the exact
+  // sequences that must not be perturbed. Only prefix-length-0 routes on
+  // interfaces other than our tun get through.
   static void __stdcall OnRouteChange(void* context, MIB_IPFORWARD_ROW2* row,
                                       MIB_NOTIFICATION_TYPE type);
   // The ADDRESS half. A lease that hands the same adapter another address, and
@@ -219,6 +227,9 @@ class EgressMonitor {
   ChangeHandler onChange_;
   NetworkEventHandler onNetworkEvent_;
   NetworkQualityEventHandler onNetworkQualityEvent_;
+  NetworkAvailableHandler onNetworkAvailable_;
+  // the last reading of the network that was reported to onNetworkAvailable_
+  std::optional<bool> networkAvailable_;
   WifiSignalLevelTracker wlanSignalLevelTracker_;
 };
 

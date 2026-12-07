@@ -29,7 +29,7 @@
 #include "UpdateFormats.h"
 #include "UpdateResult.h"
 #include "UpdateResultJson.h"
-#include "UpdateSignature.h"
+#include "ReleaseSignatures.h"
 #include "Version.h"
 
 namespace urnw::updater {
@@ -688,7 +688,7 @@ int ApplyUpdate(std::wstring_view tagArgument) {
   }
   log.Line("SHA-256 {} matches GitHub's for {}", actual, selection.assetName);
 
-  // ---- 6b. the release's signed SHA256SUMS (UpdateSignature.h) -----------------
+  // ---- 6b. the release's signed SHA256SUMS (ReleaseSignatures.h) --------------
   // Fetched from the same release object, the same way as the package: its
   // feed's URL, one redirect to GitHub's asset storage, then the bytes.
   enum class Fetch { Got, Failed };
@@ -720,11 +720,15 @@ int ApplyUpdate(std::wstring_view tagArgument) {
     }
     return Fetch::Got;
   };
+  // A file the release lists but that cannot be fetched refuses the update:
+  // dropping a signature must not make the release look unsigned.
   std::optional<std::string> sums;
   std::optional<std::string> sumsSignature;
+  std::optional<std::string> sumsSignatures;
   for (auto [name, url, into] :
        {std::tuple{update::kSumsAssetName, &selection.sumsUrl, &sums},
-        std::tuple{update::kSumsSignatureAssetName, &selection.sumsSignatureUrl, &sumsSignature}}) {
+        std::tuple{update::kSumsSignatureAssetName, &selection.sumsSignatureUrl, &sumsSignature},
+        std::tuple{update::kSumsSignaturesAssetName, &selection.sumsSignaturesUrl, &sumsSignatures}}) {
     if (url->empty()) continue;
     std::string bytes;
     if (fetchSmallAsset(name, *url, bytes) != Fetch::Got) {
@@ -734,9 +738,10 @@ int ApplyUpdate(std::wstring_view tagArgument) {
     }
     *into = std::move(bytes);
   }
-  const update::SignatureCheck signature =
-      update::CheckReleaseSignature(sums, sumsSignature, selection.assetName, actual,
-                                    update::kRequireUpdateSignature, update::ReleasePublicKey());
+  const update::ReleaseSignaturesCheck signature = update::CheckReleaseSignatures(
+      update::ReleaseKeys(), update::kSigState, update::kRequireBothFrom, selection.version, sums, sumsSignature,
+      sumsSignatures, selection.assetName, actual);
+  log.Line("{}", signature.log);
   switch (signature.verdict) {
     case update::SignatureVerdict::Verified:
       log.Line("signature: {}", signature.reason);

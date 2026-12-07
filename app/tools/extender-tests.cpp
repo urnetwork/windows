@@ -3,10 +3,11 @@
 // (App/ExtenderRingGeometry.h), the status mapping, settings form, QR
 // placement and import decision the panel and the sheets act on, the provider
 // extender row's reading and its switch guess, the router port mapping
-// switch's status line, and which statistics sections the Earnings page shows
-// (App/ExtenderPresentation.h), and a build+encode of
-// the vendored Nayuki encoder the share screen renders with — run against the
-// SAME sources the app compiles, on any host with a C++20 compiler.
+// switch's status line, which statistics sections the Earnings page shows and
+// the always use extenders switch (App/ExtenderPresentation.h), and a
+// build+encode of the vendored Nayuki encoder the share screen renders with —
+// run against the SAME sources the app compiles, on any host with a C++20
+// compiler.
 //
 // The WinUI halves (ExtenderPanel, ExtenderSheets, the ConnectCanvas drawing,
 // the IpFamilyStatusRow, the two extender rows and the statistics groups)
@@ -488,6 +489,72 @@ void PanelModelTests() {
     ExtenderStatusView recoloured = status;
     recoloured.extenders[0].colorHex = "ffffff";
     Check(a != ExtenderPanelModelFor(recoloured), "so is a colour");
+  }
+  {
+    TEST_CASE("theAlwaysUseExtendersFieldsAreChangesTheFeedPushes");
+    // SdkHost drops a repeat on the view's comparison, so the setting and the
+    // reachability must be part of it or a change of either never reaches
+    // the switch
+    ExtenderStatusView on = status;
+    on.alwaysUseExtenders = true;
+    Check(on != status, "the setting turning on is a change");
+    ExtenderStatusView unreachable = on;
+    unreachable.noExtenderReachable = true;
+    Check(unreachable != on, "no extender reachable is a change");
+    Check(ExtenderPanelModelFor(unreachable).noExtenderReachable, "the model carries it");
+    Check(ExtenderPanelModelFor(unreachable) != ExtenderPanelModelFor(on),
+          "and redraws for it");
+  }
+}
+
+// ---- ExtenderPresentation.h: the always use extenders switch ----------------
+
+void AlwaysUseExtendersTests() {
+  const AlwaysUseExtendersToggle none;
+  {
+    TEST_CASE("theSwitchIsOffUntilTheSettingIsRead");
+    Check(!none.on, "off");
+    Check(!none.held, "nothing held");
+  }
+  {
+    TEST_CASE("theSettingIsShownWithOrWithoutASession");
+    // the session's device's answer, or with no session the account's saved
+    // setting: either way the switch shows it and can be flipped
+    Check(none.Seeded(true).on, "on");
+    Check(!none.Seeded(true).Seeded(false).on, "a session's end shows the saved setting");
+    Check(none.Seeded(false).Tapped(true).on, "flipped with no session");
+  }
+  {
+    TEST_CASE("withNothingHeldEachStatusIsShown");
+    const auto followed = none.Seeded(false).WithStatus(false).WithStatus(true);
+    Check(followed.on, "on with the status");
+    Check(!followed.WithStatus(false).on, "and off with the next");
+  }
+  {
+    TEST_CASE("aQueuedWriteHoldsOverTheLastKnownStatus");
+    // a remote out of contact answers with the queued write while its status
+    // is the last one it knew
+    const auto seeded = none.Seeded(true);
+    Check(seeded.WithStatus(false).on, "the older status does not turn it off");
+    const auto agreed = seeded.WithStatus(false).WithStatus(true);
+    Check(agreed.on && !agreed.held, "an agreeing status releases it");
+    Check(!agreed.WithStatus(false).on, "and statuses are followed again");
+  }
+  {
+    TEST_CASE("aStatusFromBeforeATapDoesNotTurnTheSwitchBack");
+    const auto tapped = none.Seeded(false).WithStatus(false).Tapped(true);
+    Check(tapped.on, "shown at once");
+    Check(tapped.WithStatus(false).on, "the status in flight is older");
+    Check(!tapped.WithStatus(true).held, "the device's agreeing status releases it");
+    Check(!tapped.Tapped(false).WithStatus(true).on, "the latest tap wins");
+  }
+  {
+    TEST_CASE("noExtenderReachableShowsOnlyWithTheSwitchOn");
+    Check(none.Seeded(true).NoExtenderReachableShown(true), "on and unreachable");
+    Check(!none.Seeded(true).NoExtenderReachableShown(false), "not while extenders answer");
+    Check(!none.Seeded(true).Tapped(false).NoExtenderReachableShown(true),
+          "turned off, the line goes at once");
+    Check(!none.NoExtenderReachableShown(true), "never with the switch off");
   }
 }
 
@@ -2295,6 +2362,8 @@ int main() {
   GossipStateTests();
   std::cout << "extender panel model\n";
   PanelModelTests();
+  std::cout << "always use extenders switch\n";
+  AlwaysUseExtendersTests();
   std::cout << "extender settings form\n";
   SettingsFormTests();
   std::cout << "bootstrap DNS-over-HTTPS servers\n";

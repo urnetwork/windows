@@ -33,6 +33,7 @@
 #include "ReleaseNotes.h"  // the App version row's note (ReleaseNotesSheet)
 #include "BittensorKeySheets.h"  // the sign-out warning while the key isn't backed up
 #include "Strings.h"
+#include "SubscriptionStateText.h"
 #include "SupportContact.h"
 #include "UpdateChecker.h"
 #include "UrColors.h"
@@ -178,7 +179,18 @@ hstring OptionalLine(const char* line) { return line ? Loc(line) : hstring{}; }
 SettingsPage::SettingsPage(winrt::URnetwork::implementation::MainWindow& window)
     : w_(window),
       snackbar_(window.SupportInfo(), window.DispatcherQueue()),
-      accountSnackbar_(window.AccountSnackbar(), window.DispatcherQueue()) {}
+      accountSnackbar_(window.AccountSnackbar(), window.DispatcherQueue()) {
+  // The Hotspot proxy sheet's snapshots, which SdkHost pushes on the
+  // controller's thread or on its opener's: they hop through the dispatcher
+  // like every SdkHost push, and resolve the window only on the UI side.
+  Sdk().SetProxyDevicesHandler(
+      [queue = window.DispatcherQueue(),
+       weak = window.get_weak()](std::optional<SdkHost::ProxyDevicesSnapshot> snapshot) {
+        queue.TryEnqueue([weak, snapshot = std::move(snapshot)] {
+          if (auto self = weak.get()) self->settings().ApplyProxyDevices(snapshot);
+        });
+      });
+}
 
 void SettingsPage::ApplyStrings() {
   BuildSections();  // idempotent
@@ -445,6 +457,15 @@ void SettingsPage::BuildGeneralSection(Panel const& host) {
     urnw::pages::SetSlowInternetNotify(slowInternetNotify_.IsOn());
   });
 
+  // Trial reminder (SubscriptionState.h): whether the app posts its
+  // notification 2 days before a free trial ends, at the sdk's moment. A local
+  // preference like the one above, in app_prefs.json, on by default; a change
+  // applies the sdk's plan for the reminder at once (AppController).
+  trialReminder_ = ToggleRow(card, Loc("settings_trial_reminder"), Loc("settings_trial_reminder_description"));
+  trialReminder_.IsOn(urnw::pages::TrialReminderOn());
+  trialReminder_.Toggled([this](auto const&, auto const&) {
+    urnw::pages::SetTrialReminderOn(trialReminder_.IsOn());
+  });
   // Connection reminders (owner's go, 2026-11-30): the tray's notification
   // after 14 and 30 days without a connection (ReengageReminders.h). The
   // switch is the sdk's, kept with the network space and on until the user
@@ -776,6 +797,16 @@ void SettingsPage::BuildConnectionsSection(Panel const& host) {
   splitButton.Click(
       [this](auto const& sender, auto const& args) { OnManageAppSplitTunnel(sender, args); });
 
+  // Hotspot proxy (sdk hotspot_proxy.go): the devices on this computer's mobile
+  // hotspot or shared connection use URnetwork through an HTTP and a SOCKS5
+  // proxy the service runs, as android's Settings offers on a phone, and in its
+  // place there: right above the cloud proxies. The sheet draws the status
+  // SdkHost pushes, so the row shows none.
+  auto hotspotProxy =
+      kit::MakePaneTwoLineRowButton(Loc("hotspot_proxy"), Loc("hotspot_proxy_row_note"));
+  hotspotProxy.root.Click([this](auto const&, auto const&) { ShowHotspotProxySheet(); });
+  card.Children().Append(hotspotProxy.root);
+
   // Cloud proxies. The app has no protocol switch, so WireGuard, SOCKS and
   // HTTPS proxies are created on ur.io, and this row opens that page in the
   // browser (CloudProxyLink.h).
@@ -917,25 +948,61 @@ void SettingsPage::BuildSupportContactSection(Panel const& host, bool withGroupH
 
 void SettingsPage::BuildSubscriptionSection(Panel const& host) {
   auto card = Card(host);
-  // The past-due notice (PaymentPastDue.h): a Stripe renewal did not go
-  // through and Stripe is still retrying it. An in-app notice, never a system
-  // notification, in the crypto term notice's shape (CryptoAccountRows): a
-  // warning bar the user cannot close, with its one action. Above Manage
-  // Subscription, and independent of it: the balance's payment_past_due is
-  // the notice's only rule, whatever the plan and its store say.
+  // The free trial's line (SubscriptionState.h): while the network is in a
+  // store's free trial, when it ends and what the store charges then, or that
+  // it won't renew. One line in the sdk's words, in a status row that hides
+  // while the line is empty (ApplySubscriptionState).
+  trialStatusText_ = TextBlock();
+  trialStatusText_.FontSize(13);
+  trialStatusText_.TextWrapping(TextWrapping::Wrap);
+  trialStatusText_.Foreground(colors::MutedBrush());
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
+      trialStatusText_, L"acceptance.account.trial-status");
+  rows::StatusLine(card, trialStatusText_);
+
+  // The payment failed notice (SubscriptionState.h): a Stripe payment did not
+  // go through, a renewal or a free trial's first charge, and Stripe is still
+  // retrying it. An in-app notice, never a system notification, in the crypto
+  // term notice's shape (CryptoAccountRows): a warning bar the user cannot
+  // close, with its actions. Above Manage Subscription, and independent of it:
+  // the sdk's state is the notice's only rule, whatever the plan and its store
+  // say.
   pastDueNotice_ = InfoBar();
   pastDueNotice_.Severity(InfoBarSeverity::Warning);
   pastDueNotice_.IsClosable(false);
   pastDueNotice_.IsOpen(false);
   pastDueNotice_.Margin(ThicknessHelper::FromLengths(12, 8, 12, 8));
   pastDueNotice_.Message(Loc("payment_past_due_notice"));
+  // The actions in one row, in substate::PaymentFailedActionsFor's order, so
+  // the primary leads: Retry payment while the failing invoice's page is on
+  // file, Update payment method, and Pay with crypto while the sdk offers it.
+  // ApplyPaymentFailedActions shows the ones the state has; a button never
+  // moves, so none ever has two parents.
+  pastDueActions_ = StackPanel();
+  pastDueActions_.Orientation(winrt::Microsoft::UI::Xaml::Controls::Orientation::Horizontal);
+  pastDueActions_.Spacing(8);
+  pastDueRetry_ = Button();
+  pastDueRetry_.Content(winrt::box_value(Loc("payment_failed_retry")));
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
+      pastDueRetry_, L"acceptance.account.payment-failed-retry");
+  pastDueRetry_.Click([this](auto const&, auto const&) { OpenRetryPayment(pastDueRetryUrl_); });
+  pastDueRetry_.Visibility(Visibility::Collapsed);
+  pastDueActions_.Children().Append(pastDueRetry_);
   pastDueUpdate_ = Button();
   pastDueUpdate_.Content(winrt::box_value(Loc("payment_past_due_update_payment")));
   winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
       pastDueUpdate_, L"acceptance.account.payment-past-due-update");
   pastDueUpdate_.Click([this](auto const&, auto const&) { OpenUpdatePayment(); });
-  pastDueNotice_.ActionButton(pastDueUpdate_);
-  // hidden until the balance carries payment_past_due (ApplyPaymentPastDue)
+  pastDueActions_.Children().Append(pastDueUpdate_);
+  pastDueCrypto_ = Button();
+  pastDueCrypto_.Content(winrt::box_value(Loc("payment_failed_pay_with_crypto")));
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
+      pastDueCrypto_, L"acceptance.account.payment-failed-crypto");
+  pastDueCrypto_.Click([this](auto const&, auto const&) { w_.ShowCryptoPayment(); });
+  pastDueCrypto_.Visibility(Visibility::Collapsed);
+  pastDueActions_.Children().Append(pastDueCrypto_);
+  pastDueNotice_.Content(pastDueActions_);
+  // hidden until the sdk's state has the notice (ApplySubscriptionState)
   pastDueNotice_.Visibility(Visibility::Collapsed);
   card.Children().Append(pastDueNotice_);
 
@@ -954,11 +1021,43 @@ void SettingsPage::ApplySubscriptionStore(std::string const& storeFamily) {
                                                                             : Visibility::Collapsed);
 }
 
-void SettingsPage::ApplyPaymentPastDue(pastdue::PaymentPastDueView const& view) {
+void SettingsPage::ApplySubscriptionState(substate::SubscriptionStateView const& state) {
+  // the free trial's line; its row hides while it is empty (rows::StatusLine)
+  if (trialStatusText_) {
+    trialStatusText_.Text(state.trial ? hstring{substate::TrialStatusText(*state.trial)} : hstring{});
+  }
   if (!pastDueNotice_) return;
-  const bool notice = pastdue::NoticeShows(view);
+  const bool notice = state.paymentFailed.has_value();
+  if (notice) {
+    // the sdk's words: a renewal's, or a free trial's first charge's
+    pastDueNotice_.Message(Loc(state.paymentFailed->messageKey));
+    ApplyPaymentFailedActions(*state.paymentFailed);
+  }
   pastDueNotice_.IsOpen(notice);
   pastDueNotice_.Visibility(notice ? Visibility::Visible : Visibility::Collapsed);
+}
+
+void SettingsPage::ApplyPaymentFailedActions(substate::PaymentFailedView const& notice) {
+  pastDueRetryUrl_ = notice.retryUrl;
+  bool retry = false;
+  bool update = false;
+  bool crypto = false;
+  for (const substate::PaymentFailedAction action : substate::PaymentFailedActionsFor(notice)) {
+    switch (action) {
+      case substate::PaymentFailedAction::Retry:
+        retry = true;
+        break;
+      case substate::PaymentFailedAction::UpdatePayment:
+        update = true;
+        break;
+      case substate::PaymentFailedAction::PayWithCrypto:
+        crypto = true;
+        break;
+    }
+  }
+  pastDueRetry_.Visibility(retry ? Visibility::Visible : Visibility::Collapsed);
+  pastDueUpdate_.Visibility(update ? Visibility::Visible : Visibility::Collapsed);
+  pastDueCrypto_.Visibility(crypto ? Visibility::Visible : Visibility::Collapsed);
 }
 
 void SettingsPage::BuildVersionSection(Panel const& host) {
@@ -1166,6 +1265,10 @@ void SettingsPage::ResetForSignOut() {
     productUpdatesEmailBlock_.Visibility(Visibility::Collapsed);
   }
   Automation::AutomationProperties::SetFullDescription(productUpdates_, hstring{});
+  // The hotspot proxy's credentials and devices belong to the space that just
+  // left. The session's end pushes no session as well; this does not wait for
+  // it.
+  ApplyProxyDevices(std::nullopt);
 }
 
 void SettingsPage::LoadSettings() {
@@ -2032,6 +2135,27 @@ winrt::fire_and_forget SettingsPage::LaunchUpdatePayment(std::string url) {
   accountSnackbar_.Show(Loc("site_billing_portal_error"), InfoBarSeverity::Error);
 }
 
+winrt::fire_and_forget SettingsPage::OpenRetryPayment(std::string url) {
+  auto self = w_.get_strong();  // keep the window alive across the launch
+  // shown only with a page on file; a state that lost it meanwhile opens nothing
+  if (url.empty()) co_return;
+  // The url pays the failing invoice: it goes to the launcher and nowhere
+  // else, the log included.
+  bool launched = false;
+  try {
+    launched = co_await winrt::Windows::System::Launcher::LaunchUriAsync(
+        winrt::Windows::Foundation::Uri(winrt::to_hstring(url)));
+  } catch (winrt::hresult_error const& e) {
+    LogWarn("settings: Retry payment launch failed: {}", urnw::Narrow(std::wstring{e.message()}));
+    launched = false;
+  } catch (...) {
+    launched = false;
+  }
+  if (launched) co_return;
+  LogWarn("settings: the failing invoice's page did not open");
+  accountSnackbar_.Show(Loc("something_went_wrong"), InfoBarSeverity::Error);
+}
+
 winrt::fire_and_forget SettingsPage::OpenCloudProxies() {
   auto self = w_.get_strong();  // keep the window alive across the launch
   bool launched = false;
@@ -2269,6 +2393,35 @@ winrt::fire_and_forget SettingsPage::ShowVlessSheet() {
   w_.SetSheetOpen(false);
 }
 
+winrt::fire_and_forget SettingsPage::ShowHotspotProxySheet() {
+  if (w_.sheetOpen()) co_return;
+  auto self = w_.get_strong();
+  w_.SetSheetOpen(true);
+  try {
+    // Waiting for its first snapshot, which the controller opened below pushes
+    // (ApplyProxyDevices), and each one after while it shows: nothing is read
+    // on this thread. The pushes hop through the dispatcher, so the first runs
+    // after the sheet is held here.
+    hotspotProxySheet_ = urnw::HotspotProxySheet::Create(self->Content().XamlRoot(), Sdk());
+    Sdk().SetProxyDevicesShown(true);
+    co_await hotspotProxySheet_->Dialog().ShowAsync();
+  } catch (...) {
+  }
+  Sdk().SetProxyDevicesShown(false);
+  hotspotProxySheet_.reset();
+  w_.SetSheetOpen(false);
+}
+
+void SettingsPage::ApplyProxyDevices(std::optional<SdkHost::ProxyDevicesSnapshot> const& snapshot) {
+  if (hotspotProxySheet_) hotspotProxySheet_->Apply(snapshot);
+}
+
+void SettingsPage::OpenHotspotProxySheet(std::string const& link) {
+  if (w_.sheetOpen() && !hotspotProxySheet_) return;
+  Sdk().OpenHotspotProxyLink(link);
+  if (!hotspotProxySheet_) ShowHotspotProxySheet();
+}
+
 winrt::fire_and_forget SettingsPage::ShowReleaseNotesSheet() {
   if (w_.sheetOpen()) co_return;
   // the row only opens this with a note to show (BuildAppVersionRow)
@@ -2346,7 +2499,9 @@ void SettingsPage::ShowPreviewSnackbar() {
 void SettingsPage::PrefillFromCampaign(std::string const& token, int rating,
                                        std::string const& reason) {
   if (1 <= rating && rating <= 5) w_.FeedbackRating().Value(static_cast<double>(rating));
-  if (!reason.empty()) w_.FeedbackText().Text(winrt::to_hstring(reason));
+  // the reason goes with the send as the feedback's email reason; the text
+  // stays the user's own words (it used to get the raw reason id)
+  feedbackEmailReason_ = reason;
   if (token.empty() || !Sdk().IsLoggedIn()) return;
   Sdk().api().onboardingFeedbackToken(
       token, rating, reason,
@@ -2390,6 +2545,8 @@ void SettingsPage::OnSendFeedback(IInspectable const&, RoutedEventArgs const&) {
     needs.other = text;
     args.needs = needs;
   }
+  const std::string sentEmailReason = feedbackEmailReason_;
+  if (!sentEmailReason.empty()) args.email_reason = sentEmailReason;
   const bool attachLogs =
       w_.FeedbackIncludeLogs().IsChecked() && w_.FeedbackIncludeLogs().IsChecked().Value();
   const int64_t sentRating = args.star_count;  // for feedback.submitted
@@ -2399,7 +2556,7 @@ void SettingsPage::OnSendFeedback(IInspectable const&, RoutedEventArgs const&) {
   auto queue = w_.DispatcherQueue();
   auto weak = w_.get_weak();
   Sdk().api().sendFeedback(
-      args, [queue, weak, attachLogs, sentRating, sentText](
+      args, [queue, weak, attachLogs, sentRating, sentText, sentEmailReason](
                 std::optional<urnet::FeedbackSendResult> result, std::optional<std::string> err) {
         // FeedbackSendResult carries NO error field - only feedback_id - so a
         // result plus no transport error is the whole success test. Reporting
@@ -2412,7 +2569,8 @@ void SettingsPage::OnSendFeedback(IInspectable const&, RoutedEventArgs const&) {
         // will actually read. A client-minted id correlates with nothing.
         std::string feedbackId;
         if (ok && result->feedback_id) feedbackId = *result->feedback_id;
-        queue.TryEnqueue([weak, ok, error, attachLogs, feedbackId, sentRating, sentText] {
+        queue.TryEnqueue([weak, ok, error, attachLogs, feedbackId, sentRating, sentText,
+                          sentEmailReason] {
           auto self = weak.get();
           if (!self) return;
           auto& page = self->settings();
@@ -2423,7 +2581,11 @@ void SettingsPage::OnSendFeedback(IInspectable const&, RoutedEventArgs const&) {
                 InfoBarSeverity::Error);
             return;
           }
-          if (Sdk().eventsReady()) Sdk().events().FeedbackSubmitted(sentRating, "", sentText);
+          // the email's answer went with this feedback; a later one is not the email's
+          if (page.feedbackEmailReason_ == sentEmailReason) page.feedbackEmailReason_.clear();
+          if (Sdk().eventsReady()) {
+            Sdk().events().FeedbackSubmitted(sentRating, sentEmailReason, sentText);
+          }
           page.settingsSnackbar().Show(Loc("thanks_for_the_feedback"),
                                        InfoBarSeverity::Success);
           self->FeedbackText().Text(L"");

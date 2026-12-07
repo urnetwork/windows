@@ -12,7 +12,10 @@
 //
 // The budget counts running time only: it resumes when the gate opens and
 // banks what is left when it closes, on a monotonic clock in milliseconds
-// passed in by the caller.
+// passed in by the caller. That clock runs through a sleep, so the poll says
+// each time it ticks, and the time between two ticks counts as no more than
+// kConfirmationStepMillis: a computer that slept with the window in front was
+// not polling, and wakes with the budget it had.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -24,6 +27,9 @@ namespace urnw {
 
 // Give up confirming after this much ACTIVE polling (macOS maxPollingDuration).
 inline constexpr int64_t kConfirmationBudgetMillis = 120 * 1000;
+// The most that one step of the 5-second poll spends: two of them, for a tick
+// that comes late.
+inline constexpr int64_t kConfirmationStepMillis = 10 * 1000;
 
 class ConfirmationPollGate {
  public:
@@ -56,6 +62,14 @@ class ConfirmationPollGate {
     return Apply(nowMillis);
   }
 
+  // The poll ticked: the time since the last tick is spent. True when the
+  // budget is, and the caller gives up.
+  bool Tick(int64_t nowMillis) {
+    remainingMillis_ = RemainingAt(nowMillis);
+    runningSinceMillis_ = nowMillis;
+    return ExpiredAt(nowMillis);
+  }
+
   bool Confirming() const { return confirming_; }
   // confirming, and the poll should be ticking
   bool Running() const { return running_; }
@@ -64,7 +78,8 @@ class ConfirmationPollGate {
 
   int64_t RemainingAt(int64_t nowMillis) const {
     if (!running_) return remainingMillis_;
-    return std::max<int64_t>(0, remainingMillis_ - std::max<int64_t>(0, nowMillis - runningSinceMillis_));
+    const int64_t step = std::clamp<int64_t>(nowMillis - runningSinceMillis_, 0, kConfirmationStepMillis);
+    return std::max<int64_t>(0, remainingMillis_ - step);
   }
   bool ExpiredAt(int64_t nowMillis) const { return confirming_ && RemainingAt(nowMillis) <= 0; }
 

@@ -1,6 +1,7 @@
 // Everything the extender surfaces decide BEFORE they touch a XAML object
 // (connect/EXTENDER.md E7, K4, K6, K7, N7, O8): the gossip status dot's colour
-// and word, the panel's "N of M" and event rate, the settings form's text and
+// and word, the panel's "N of M" and event rate, its always use extenders
+// switch (sdk EXTENDER-ALWAYS.md), the settings form's text and
 // placeholders, whether the form's reset is live, the bootstrap DNS-over-HTTPS
 // servers box and its messages, the share screen's QR placement, whether an
 // import may proceed, the provider extender row's dot, text and switch, the
@@ -76,13 +77,20 @@ struct ExtenderStatusView {
   std::int64_t reserveCount = 0;
   std::int64_t eventCountLastMinute = 0;
   std::vector<ExtenderInfoView> extenders;
+  // the always use extenders setting the device has in force, and whether the
+  // setting is on and the device's last full attempt reached no extender
+  // (sdk EXTENDER-ALWAYS.md)
+  bool alwaysUseExtenders = false;
+  bool noExtenderReachable = false;
 
   // The SDK fires once a second whether or not anything moved, so the feed
   // dedups on this before it reaches the UI thread.
   bool operator==(const ExtenderStatusView& o) const {
     return gossipState == o.gossipState && activeCount == o.activeCount &&
            reserveCount == o.reserveCount &&
-           eventCountLastMinute == o.eventCountLastMinute && extenders == o.extenders;
+           eventCountLastMinute == o.eventCountLastMinute && extenders == o.extenders &&
+           alwaysUseExtenders == o.alwaysUseExtenders &&
+           noExtenderReachable == o.noExtenderReachable;
   }
   bool operator!=(const ExtenderStatusView& o) const { return !(*this == o); }
 };
@@ -97,16 +105,61 @@ struct ExtenderPanelModel {
   std::int64_t eventCountLastMinute = 0;
   // one hollow ring per ACTIVE extender, in status order, in its colour
   std::vector<ExtenderMark> activeMarks;
+  // the status's word that no extender is reachable; whether the line shows
+  // is the switch's to say (AlwaysUseExtendersToggle)
+  bool noExtenderReachable = false;
 
   bool operator==(const ExtenderPanelModel& o) const {
     return tone == o.tone && stateKey == o.stateKey && activeCount == o.activeCount &&
            reserveCount == o.reserveCount &&
-           eventCountLastMinute == o.eventCountLastMinute && activeMarks == o.activeMarks;
+           eventCountLastMinute == o.eventCountLastMinute && activeMarks == o.activeMarks &&
+           noExtenderReachable == o.noExtenderReachable;
   }
   bool operator!=(const ExtenderPanelModel& o) const { return !(*this == o); }
 };
 
 ExtenderPanelModel ExtenderPanelModelFor(const ExtenderStatusView& status);
+
+// ---- the always use extenders switch (sdk EXTENDER-ALWAYS.md) ---------------
+
+// The switch under the panel's rows (owner 2026-12-04): while it is on the
+// device connects only through extenders, never directly. The setting is the
+// device's, which saves it and applies it, so this only shows it and passes a
+// tap on. It is always available: with no session it reads and writes the
+// account's saved setting, which the next session's device starts with
+// (sdk LocalState.SetAlwaysUseExtenders), so it can be set before the first
+// Connect.
+//
+// It reads the device, or the saved setting with no session, when the drawer
+// seeds, when a session starts and when it ends, then each extender status,
+// which carries the setting in force. A status can be older than what the
+// switch already knows: one computed before a tap landed, or the last one a
+// remote knew before a queued write reached the service. So the device's
+// answer and a tap are held until a status agrees with them, and a status
+// that disagrees meanwhile is the older value and is not shown.
+struct AlwaysUseExtendersToggle {
+  // what the switch shows
+  bool on = false;
+  // the device's answer or the tap that no status has agreed with yet
+  std::optional<bool> held;
+
+  // The device's answer, or the saved setting with no session.
+  AlwaysUseExtendersToggle Seeded(bool value) const;
+  // A tap, which the device, or the saved setting, is told.
+  AlwaysUseExtendersToggle Tapped(bool value) const;
+  // One extender status, with the setting the device has in force.
+  AlwaysUseExtendersToggle WithStatus(bool statusValue) const;
+  // Whether "No extender reachable" shows: the status says so and the switch
+  // is on. A switch just turned off drops the line at once.
+  bool NoExtenderReachableShown(bool statusNoExtenderReachable) const {
+    return on && statusNoExtenderReachable;
+  }
+
+  bool operator==(const AlwaysUseExtendersToggle& o) const {
+    return on == o.on && held == o.held;
+  }
+  bool operator!=(const AlwaysUseExtendersToggle& o) const { return !(*this == o); }
+};
 
 // ---- the settings form (K6) -------------------------------------------------
 

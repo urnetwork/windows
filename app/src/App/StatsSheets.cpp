@@ -24,6 +24,7 @@
 #include "PageContext.h"   // pages::Adv: the sheets' not-yet-in-store strings
 #include "Sdk.h"   // ReadSdkList: the list-getter null-unwrap guard
 #include "SdkErrorId.h"  // kSdkErrorIdInternal: a personal id check that could not run
+#include "SectionAtTop.h"  // whether the DNS editor's recent lookups are at their top
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
 #include "StatsFormat.h"
 #include "Strings.h"  // Widen: the sdk's utf-8 data into the utf-16 ui
@@ -264,6 +265,47 @@ ToggleSwitch MakeBareToggle() {
   return toggle;
 }
 
+// The "N new" chip of a live list: it floats over the top of the scrolled area
+// while the list is scrolled away from its top and newer rows wait there.
+// `text` takes its label.
+Button MakeNewItemsChip(TextBlock& text) {
+  Button chip;
+  chip.Visibility(Visibility::Collapsed);
+  chip.HorizontalAlignment(HorizontalAlignment::Center);
+  chip.VerticalAlignment(VerticalAlignment::Top);
+  chip.Margin(Thickness{0, 8, 0, 0});
+  chip.Padding(Thickness{10, 6, 10, 6});
+  chip.Background(colors::AccentBrush());
+  chip.BorderThickness(Thickness{0, 0, 0, 0});
+  chip.CornerRadius(CornerRadius{12, 12, 12, 12});
+  StackPanel content;
+  content.Orientation(Orientation::Horizontal);
+  content.Spacing(4);
+  auto up = MakeText(L"↑", 10, SolidColorBrush(colors::kInverseText));
+  up.FontWeight(winrt::Windows::UI::Text::FontWeight{600});
+  up.VerticalAlignment(VerticalAlignment::Center);
+  content.Children().Append(up);
+  text = MakeText(L"", 12, SolidColorBrush(colors::kInverseText));
+  text.FontFamily(FontFamily(L"Consolas"));
+  text.FontWeight(winrt::Windows::UI::Text::FontWeight{500});
+  content.Children().Append(text);
+  chip.Content(content);
+  return chip;
+}
+
+// Shows the chip with the count of newer rows, or hides it for none. Its name
+// is the label: a button whose content is a panel gets none of its own.
+void SetNewItemsChip(Button const& chip, TextBlock const& text, int64_t count) {
+  if (count <= 0) {
+    chip.Visibility(Visibility::Collapsed);
+    return;
+  }
+  const hstring label{Plural("new_items_count", count)};
+  text.Text(label);
+  Automation::AutomationProperties::SetName(chip, label);
+  chip.Visibility(Visibility::Visible);
+}
+
 }  // namespace
 
 // ---- ClientContractsSheet --------------------------------------------------
@@ -322,29 +364,7 @@ void ClientContractsSheet::Build(XamlRoot const& root) {
 
   // the "N new" chip: floats over the top of the list while scrolled away, and
   // collects newly prepended rows; tapping it merges + resorts + scrolls to top
-  chip_ = Button();
-  chip_.Visibility(Visibility::Collapsed);
-  chip_.HorizontalAlignment(HorizontalAlignment::Center);
-  chip_.VerticalAlignment(VerticalAlignment::Top);
-  chip_.Margin(Thickness{0, 8, 0, 0});
-  chip_.Padding(Thickness{10, 6, 10, 6});
-  chip_.Background(colors::AccentBrush());
-  chip_.BorderThickness(Thickness{0, 0, 0, 0});
-  chip_.CornerRadius(CornerRadius{12, 12, 12, 12});
-  {
-    StackPanel chipContent;
-    chipContent.Orientation(Orientation::Horizontal);
-    chipContent.Spacing(4);
-    auto up = MakeText(L"↑", 10, SolidColorBrush(colors::kInverseText));
-    up.FontWeight(winrt::Windows::UI::Text::FontWeight{600});
-    up.VerticalAlignment(VerticalAlignment::Center);
-    chipContent.Children().Append(up);
-    chipText_ = MakeText(L"", 12, SolidColorBrush(colors::kInverseText));
-    chipText_.FontFamily(FontFamily(L"Consolas"));
-    chipText_.FontWeight(winrt::Windows::UI::Text::FontWeight{500});
-    chipContent.Children().Append(chipText_);
-    chip_.Content(chipContent);
-  }
+  chip_ = MakeNewItemsChip(chipText_);
   {
     std::weak_ptr<ClientContractsSheet> weak = weak_from_this();
     chip_.Click([weak](IInspectable const&, RoutedEventArgs const&) {
@@ -801,12 +821,7 @@ void ClientContractsSheet::RenderList() {
 void ClientContractsSheet::UpdateChip() {
   // the SDK owns the "N new" count (rows that arrived while scrolled away)
   const int64_t pending = sdk_.ContractsPendingCount();
-  if (!atTop_ && 0 < pending) {
-    chipText_.Text(hstring{Plural("new_items_count", pending)});
-    chip_.Visibility(Visibility::Visible);
-  } else {
-    chip_.Visibility(Visibility::Collapsed);
-  }
+  SetNewItemsChip(chip_, chipText_, atTop_ ? 0 : pending);
 }
 
 void ClientContractsSheet::ScrollToTop() {
@@ -1391,9 +1406,35 @@ void DnsEditorSheet::Build(XamlRoot const& root) {
       body.Children().Append(help);
     }
   }
+  // last, the device's recent lookups, which the page pushes while the sheet
+  // shows (SetLookups)
+  BuildLookupsSection(body);
 
-  dialog_.Content(MakeSheetScroll(root, body));
+  scroll_ = MakeSheetScroll(root, body);
+  lookupsChip_ = MakeNewItemsChip(lookupsChipText_);
+  {
+    std::weak_ptr<DnsEditorSheet> weak = weak_from_this();
+    scroll_.ViewChanged([weak](IInspectable const&, ScrollViewerViewChangedEventArgs const& args) {
+      if (auto self = weak.lock()) self->OnScrollViewChanged(!args.IsIntermediate());
+    });
+    // what is above the lookups also moves their title as it grows and shrinks
+    body.SizeChanged([weak](IInspectable const&, SizeChangedEventArgs const&) {
+      if (auto self = weak.lock()) self->UpdateLookupsAtTop();
+    });
+    lookupsChip_.Click([weak](IInspectable const&, RoutedEventArgs const&) {
+      if (auto self = weak.lock()) self->ScrollToLookups();
+    });
+  }
+  // overlay the chip on top of the sheet (single-cell grid)
+  Grid overlay;
+  overlay.Children().Append(scroll_);
+  overlay.Children().Append(lookupsChip_);
+  dialog_.Content(overlay);
   SyncFromDraft();
+
+  // a fresh dialog opens with the lookups at their top; report it, as the
+  // editor before this one may have closed away from it
+  sdk_.SetDnsLookupsAtTop(lookupsAtTop_);
 }
 
 std::wstring DnsPresetName(std::string const& nameKey, std::string const& nameProvider) {
@@ -2122,6 +2163,189 @@ void DnsEditorSheet::SetBlockedCount(int64_t count) {
     blockedCountText_.Text(
         hstring{PluralFormat("dns_blocked_count", count, count, blockedCountPresetName_)});
   }
+}
+
+void DnsEditorSheet::BuildLookupsSection(StackPanel const& parent) {
+  lookupsTitle_ = SectionHeader(Loc("dns_lookups_title"));
+  parent.Children().Append(lookupsTitle_);
+  // the lookups stay on this device, in memory, for the routing activity's
+  // few minutes
+  parent.Children().Append(MakeText(Loc("dns_lookups_note"), 12, MutedBrush(), true));
+  lookupsEmpty_ = MakeText(Loc("dns_lookups_empty"), 12, FaintBrush(), true);
+  parent.Children().Append(lookupsEmpty_);
+  lookupsList_ = StackPanel();
+  lookupsList_.Spacing(4);
+  parent.Children().Append(lookupsList_);
+}
+
+void DnsEditorSheet::SetLookups(std::vector<DnsLookupItem> const& lookups,
+                                int64_t pendingCount) {
+  if (!lookupsList_) return;
+  // each listed lookup's row, built when the lookup arrives and kept while it
+  // is listed, and wanted once: a row wanted twice is one the reconcile below
+  // cannot place
+  std::unordered_map<std::string, StackPanel> rows;
+  std::vector<UIElement> want;
+  rows.reserve(lookups.size());
+  want.reserve(lookups.size());
+  for (auto const& lookup : lookups) {
+    if (rows.count(lookup.id) != 0) continue;
+    auto kept = lookupRows_.find(lookup.id);
+    StackPanel row = kept != lookupRows_.end() ? kept->second : BuildLookupRow(lookup);
+    rows.emplace(lookup.id, row);
+    want.push_back(row);
+  }
+  // new lookups go in at the top and the rest keep their rows, so a push
+  // rebuilds nothing on screen (AppRuleRows.h)
+  apprules::Reconcile(lookupsList_.Children(), want, [](UIElement const& a, UIElement const& b) {
+    return winrt::get_abi(a) == winrt::get_abi(b);
+  });
+  lookupRows_ = std::move(rows);
+  lookupsEmpty_.Visibility(want.empty() ? Visibility::Visible : Visibility::Collapsed);
+  lookupsPendingCount_ = pendingCount;
+  UpdateLookupsChip();
+}
+
+std::optional<double> DnsEditorSheet::LookupsTop() const {
+  try {
+    const auto point =
+        lookupsTitle_.TransformToVisual(scroll_.Content().as<UIElement>())
+            .TransformPoint(winrt::Windows::Foundation::Point{0, 0});
+    return static_cast<double>(point.Y);
+  } catch (...) {
+    return std::nullopt;  // not in the tree
+  }
+}
+
+void DnsEditorSheet::OnScrollViewChanged(bool settled) {
+  // the chip's scroll ends where the view comes to rest: at the title, or short
+  // of it when the user took the scroll over
+  if (settled) scrollingToLookups_ = false;
+  UpdateLookupsAtTop();
+}
+
+void DnsEditorSheet::UpdateLookupsAtTop() {
+  // the chip's tap reported the top its scroll has yet to reach
+  if (scrollingToLookups_) return;
+  const auto top = LookupsTop();
+  if (!top) return;
+  const bool atTop = SectionAtTop(*top, lookupsTitle_.ActualHeight(), scroll_.VerticalOffset());
+  if (atTop == lookupsAtTop_) return;
+  lookupsAtTop_ = atTop;
+  // the SDK VC holds the list still away from its top, collecting the newer
+  // lookups into the pending count, and shows them all at the top. A push
+  // follows when either changed.
+  sdk_.SetDnsLookupsAtTop(atTop);
+  UpdateLookupsChip();
+}
+
+void DnsEditorSheet::UpdateLookupsChip() {
+  SetNewItemsChip(lookupsChip_, lookupsChipText_, lookupsAtTop_ ? 0 : lookupsPendingCount_);
+}
+
+void DnsEditorSheet::ScrollToLookups() {
+  const auto top = LookupsTop();
+  if (!top) return;
+  // chip tap: report we're back at the top (the VC shows every lookup and
+  // resets the pending count), then scroll until the title is at the top of the
+  // visible area
+  lookupsAtTop_ = true;
+  sdk_.SetDnsLookupsAtTop(true);
+  UpdateLookupsChip();
+  scrollingToLookups_ = true;
+  if (!scroll_.ChangeView(nullptr, winrt::Windows::Foundation::IReference<double>{*top}, nullptr)) {
+    scrollingToLookups_ = false;  // nothing to scroll
+  }
+}
+
+StackPanel DnsEditorSheet::BuildLookupRow(DnsLookupItem const& lookup) const {
+  StackPanel row;
+  row.Spacing(2);
+  row.Padding(Thickness{0, 4, 0, 4});
+
+  // the name on one line, its type as the routing activity's pill, and the
+  // local time of its result
+  Grid head;
+  ColumnDefinition nameColumn, typeColumn, timeColumn;
+  nameColumn.Width(GridLength{1, GridUnitType::Star});
+  typeColumn.Width(GridLength{0, GridUnitType::Auto});
+  timeColumn.Width(GridLength{0, GridUnitType::Auto});
+  head.ColumnDefinitions().Append(nameColumn);
+  head.ColumnDefinitions().Append(typeColumn);
+  head.ColumnDefinitions().Append(timeColumn);
+  head.ColumnSpacing(8);
+  const hstring name = H(lookup.name);
+  auto nameText = MakeText(name, 13);
+  nameText.TextTrimming(TextTrimming::CharacterEllipsis);
+  nameText.VerticalAlignment(VerticalAlignment::Center);
+  ToolTipService::SetToolTip(nameText, winrt::box_value(name));
+  Grid::SetColumn(nameText, 0);
+  head.Children().Append(nameText);
+  if (!lookup.type.empty()) {
+    auto typeChip = MakeChip(H(lookup.type), colors::kTextMuted, false);
+    Grid::SetColumn(typeChip, 1);
+    head.Children().Append(typeChip);
+  }
+  auto timeText = MakeText(H(FormatLocalTime(lookup.timeMillis)), 11, FaintBrush());
+  timeText.FontFamily(FontFamily(L"Consolas"));
+  timeText.VerticalAlignment(VerticalAlignment::Center);
+  Grid::SetColumn(timeText, 2);
+  head.Children().Append(timeText);
+  row.Children().Append(head);
+
+  // the result: the sdk's word for it, else what the answer carried, its
+  // addresses or its response code
+  hstring result =
+      DnsKeyText(dnspresets::Known(lookup.resultKey, dnspresets::kLookupResultKeys));
+  if (result.empty()) {
+    std::string carried;
+    for (auto const& addr : lookup.addrs) {
+      if (!carried.empty()) carried += ", ";
+      carried += addr;
+    }
+    result = H(carried.empty() ? lookup.rcode : carried);
+  }
+  if (!result.empty()) {
+    // a block in the routing activity's blocked color, a failure muted
+    Brush brush{nullptr};
+    if (lookup.result == urnet::DnsLookupResultBlocked) {
+      brush = SolidColorBrush(colors::kUrCoral);
+    } else if (lookup.result == urnet::DnsLookupResultFailed) {
+      brush = MutedBrush();
+    }
+    row.Children().Append(MakeText(result, 12, brush, true));
+  }
+
+  // who answered, a cached or stale answer, how long it took, and the DoH
+  // server that answered now
+  std::wstring meta = LookupSourceLabel(lookup);
+  auto add = [&meta](std::wstring_view part) {
+    if (part.empty()) return;
+    if (!meta.empty()) meta += L" · ";
+    meta += part;
+  };
+  if (lookup.cached) add(Localized("dns_lookup_cached"));
+  if (lookup.stale) add(Localized("dns_lookup_stale"));
+  add(DnsKeyText("dns_lookup_latency", lookup.latencyMillis));
+  add(Widen(lookup.server));
+  if (!meta.empty()) row.Children().Append(MakeText(hstring{meta}, 11, MutedBrush(), true));
+  return row;
+}
+
+std::wstring DnsEditorSheet::LookupSourceLabel(DnsLookupItem const& lookup) const {
+  // a preset by its name, with its adblock provider's
+  if (*dnspresets::Known(lookup.sourceKey, dnspresets::kNameKeys) != '\0') {
+    return DnsPresetName(lookup.sourceKey, lookup.sourceNameProvider);
+  }
+  // URnetwork's default, Custom, or a regional pick with its country's name,
+  // as the pick's label
+  if (const char* label = dnspresets::Known(lookup.sourceKey, dnspresets::kPickLabelKeys);
+      *label != '\0') {
+    return std::wstring{DnsKeyText(label, CountryDisplayName(lookup.sourceCountryCode))};
+  }
+  // the backup, Fast DNS on connect, the ad blocker or the device itself
+  return std::wstring{
+      DnsKeyText(dnspresets::Known(lookup.sourceKey, dnspresets::kLookupSourceKeys))};
 }
 
 void DnsEditorSheet::RenderListRows(ListUi& list) {

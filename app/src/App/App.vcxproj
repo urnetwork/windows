@@ -19,10 +19,10 @@
        machine, and a major.minor mismatch has no symptom of its own, so the
        version the app was built against has to be readable FROM the app. -->
   <PropertyGroup>
-    <UrnWindowsAppSdkVersion>2.2.0</UrnWindowsAppSdkVersion>
+    <UrnWindowsAppSdkVersion>2.7.0</UrnWindowsAppSdkVersion>
   </PropertyGroup>
 
-  <!-- SELF-CONTAINED (supported since WinAppSDK 1.1; we are on 2.2): the SDK
+  <!-- SELF-CONTAINED (supported since WinAppSDK 1.1; we are on 2.7): the SDK
        targets copy the WindowsAppRuntime binaries next to the exe and switch
        the auto-initializer from the bootstrapper (which looks for a
        machine-wide runtime and dies with a dialog when there is none) to the
@@ -35,10 +35,10 @@
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.Windows.CppWinRT" Version="3.0.260520.1" />
+    <PackageReference Include="Microsoft.Windows.CppWinRT" Version="3.0.260818.1" />
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="$(UrnWindowsAppSdkVersion)" />
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4078.44" />
-    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.2270" GeneratePathProperty="true" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.2957" GeneratePathProperty="true" />
   </ItemGroup>
 
   <!-- C++ vcxproj + PackageReference: disable the LEGACY managed NuGet asset resolver
@@ -322,6 +322,7 @@
     <ClCompile Include="StatsSheets.cpp" />
     <ClCompile Include="Startup.cpp" />
     <ClCompile Include="SubscriptionBalance.cpp" />
+    <ClCompile Include="SubscriptionStateText.cpp" />
     <ClCompile Include="ClientEvents.cpp" />
     <!-- The in-app re-engagement (owner's go, 2026-11-30): the sdk's
          ReengageInApp beside the event queue, the connection reminder kept on
@@ -363,6 +364,8 @@
          that draws them uses the pch. -->
     <ClCompile Include="VlessPresentation.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
     <ClCompile Include="VlessSheet.cpp" />
+    <!-- Settings > Hotspot proxy; its decisions are HotspotProxyPresentation.h. -->
+    <ClCompile Include="HotspotProxySheet.cpp" />
     <!-- The vendored QR ENCODER (third_party/qrcodegen, MIT). Two dependency-free
          files compiled straight into the app: no pch (it is plain C++17 with no
          WinRT), and it is also compiled by tools/extender-tests.cpp, which is
@@ -407,6 +410,8 @@
     <ClCompile Include="TrayIcon.cpp" />
     <ClCompile Include="UpdateChecker.cpp" />
     <ClCompile Include="UrComponents.cpp" />
+    <!-- the single sign-on button the sign-in screen and Add sign-in method share -->
+    <ClCompile Include="SsoButton.cpp" />
     <ClCompile Include="WindowShell.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -488,6 +493,9 @@
     <ClInclude Include="DataInfo.h" />
     <ClInclude Include="FreeRefreshTicker.h" />
     <ClInclude Include="AddSignIn.h" />
+    <ClInclude Include="SsoButton.h" />
+    <!-- header-only and WinRT-free: tools/add-sign-in-tests.cpp runs it -->
+    <ClInclude Include="SsoStack.h" />
     <ClInclude Include="BittensorWalletDialogs.h" />
     <ClInclude Include="BittensorKeyStore.h" />
     <ClInclude Include="BittensorKeyStoreFormat.h" />
@@ -499,6 +507,7 @@
     <ClInclude Include="Config.h" />
     <ClInclude Include="BalanceCodeRedeem.h" />
     <ClInclude Include="LoginCarousel.h" />
+    <ClInclude Include="NetworkMenuPresentation.h" />
     <ClInclude Include="NetworkNameCheck.h" />
     <ClInclude Include="Localization.h" />
     <ClInclude Include="LocationSheets.h" />
@@ -531,6 +540,8 @@
     <ClInclude Include="OrderedWorker.h" />
     <!-- header-only and WinRT-free: tools/app-rule-rows-tests.cpp runs it -->
     <ClInclude Include="AppRuleRows.h" />
+    <!-- header-only and WinRT-free: tools/section-at-top-tests.cpp runs it -->
+    <ClInclude Include="SectionAtTop.h" />
     <ClInclude Include="Startup.h" />
     <ClInclude Include="SubscriptionBalance.h" />
     <ClInclude Include="SupportContact.h" />
@@ -541,12 +552,19 @@
     <ClInclude Include="PaymentRefusal.h" />
     <!-- header-only and WinRT-free: tools/payment-window-tests.cpp runs it -->
     <ClInclude Include="PaymentWindow.h" />
+    <!-- header-only and WinRT-free: tools/checkout-page-fit-tests.cpp runs it -->
+    <ClInclude Include="CheckoutPageFit.h" />
     <!-- header-only and WinRT-free: tools/card-payment-report-tests.cpp runs it -->
     <ClInclude Include="CardPaymentReport.h" />
     <!-- header-only and WinRT-free: tools/payment-past-due-tests.cpp runs it -->
     <ClInclude Include="PaymentPastDue.h" />
     <!-- header-only, WinRT-free, needs the sdk: tools/payment-past-due-tests.cpp builds it against the generated header -->
     <ClInclude Include="PaymentPastDueSdk.h" />
+    <!-- header-only and WinRT-free: tools/subscription-state-tests.cpp runs it -->
+    <ClInclude Include="SubscriptionState.h" />
+    <!-- header-only, WinRT-free, needs the sdk: tools/subscription-state-tests.cpp builds it against the generated header -->
+    <ClInclude Include="SubscriptionStateSdk.h" />
+    <ClInclude Include="SubscriptionStateText.h" />
     <ClInclude Include="ConfirmationPollGate.h" />
     <!-- header-only and WinRT-free: tools/plan-view-tests.cpp runs it -->
     <ClInclude Include="PlanView.h" />
@@ -561,6 +579,11 @@
     <ClInclude Include="ProductUpdatesPromptSheet.h" />
     <!-- header-only, WinRT-free: tools/client-limit-notice-tests.cpp runs it -->
     <ClInclude Include="ClientLimitNotice.h" />
+    <ClInclude Include="SleepClock.h" />
+    <!-- header-only, WinRT-free: tools/remote-feed-tests.cpp runs it -->
+    <ClInclude Include="RemoteFeed.h" />
+    <!-- header-only, WinRT-free: tools/failsafe-notice-tests.cpp runs it -->
+    <ClInclude Include="FailsafeNotice.h" />
     <!-- header-only, WinRT-free: tools/sessions-tests.cpp runs it -->
     <ClInclude Include="SessionLimitNotice.h" />
     <!-- header-only, WinRT-free: tools/pro-features-notice-tests.cpp runs it -->
@@ -599,6 +622,9 @@
     <ClInclude Include="ProviderStatusPresentation.h" />
     <!-- header-only and WinRT-free: tools/provide-share-tests.cpp runs it -->
     <ClInclude Include="ProvideSharePresentation.h" />
+    <!-- header-only and WinRT-free: tools/hotspot-proxy-tests.cpp runs it -->
+    <ClInclude Include="HotspotProxyPresentation.h" />
+    <ClInclude Include="HotspotProxySheet.h" />
     <ClInclude Include="UrComponents.h" />
     <ClInclude Include="WalletConnect.h" />
     <!-- header-only and WinRT-free: tools/feedback-send-tests.cpp runs it -->

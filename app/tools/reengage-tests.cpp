@@ -169,6 +169,34 @@ void TestTheScheduleKeepsAPlan() {
   Check(schedule.Empty(), "plan: another kind of notification is left out");
 }
 
+// The trial reminder is the timer's other family (SubscriptionState.h): kept
+// under its own key, never cancelled by a connection reminders' plan nor taken
+// as one of their days, and handed back on its own at its moment.
+void TestTheTrialReminderSharesTheSchedule() {
+  const std::int64_t day = 24LL * 60 * 60 * 1000;
+  const ReminderTimerSettings settings = DefaultReminderTimerSettings();
+  const std::vector<std::string> trialKeys = {"trial.reminder"};
+  const Reminder trial{.key = "trial.reminder", .kind = kKindTrialReminder, .fireAtMillis = 12 * day};
+  ReminderSchedule schedule;
+  schedule.Apply(trialKeys, {trial});
+  schedule.Apply(kReminderKeys, {ReminderFor(14, 14 * day), ReminderFor(30, 30 * day)});
+  Check(schedule.Pending().size() == 3, "trial: kept beside the connection reminders");
+  schedule.Apply(kReminderKeys, {ReminderFor(14, 17 * day), ReminderFor(30, 33 * day)});
+  Check(schedule.Pending().size() == 3, "trial: a connection reminders' plan leaves it pending");
+  Check(schedule.WaitMillis(12 * day - 1000, settings) == 1000, "trial: its moment is waited for too");
+  Check(schedule.TakeDue(12 * day).empty() && schedule.Pending().size() == 3,
+        "trial: never taken as a connection reminder's day");
+  Check(!schedule.TakeDueOf(kKindTrialReminder, 12 * day - 1), "trial: nothing before its moment");
+  Check(schedule.TakeDueOf(kKindTrialReminder, 12 * day) && schedule.Pending().size() == 2,
+        "trial: handed back at its moment");
+  Check(!schedule.TakeDueOf(kKindTrialReminder, 12 * day), "trial: due once");
+  schedule.Apply(trialKeys, {Reminder{.key = "trial.reminder", .kind = kKindTrialReminder, .fireAtMillis = 13 * day}});
+  schedule.Apply(trialKeys, {});
+  Check(schedule.Pending().size() == 2, "trial: its own cancel leaves the connection reminders");
+  schedule.Clear();
+  Check(schedule.Empty(), "trial: a sign-out clears both families");
+}
+
 void TestTheLatestDueDayComesFirst() {
   const std::int64_t day = 24LL * 60 * 60 * 1000;
   ReminderSchedule schedule;
@@ -203,6 +231,7 @@ int main() {
   TestTheWelcomeBackWords();
   TestThePlatformFacts();
   TestTheScheduleKeepsAPlan();
+  TestTheTrialReminderSharesTheSchedule();
   TestTheLatestDueDayComesFirst();
   TestTheKeysNameTheDays();
   std::cout << (gCases - gFailures) << "/" << gCases << " re-engagement checks passed\n";

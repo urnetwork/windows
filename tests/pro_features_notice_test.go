@@ -234,7 +234,7 @@ func TestProFeaturesNoticeWindowWiring(t *testing.T) {
 	provideRequire(t, "the Pro features notice's buttons", block,
 		`upgrade.Content(LocBox("get_pro"));`,
 		`L"acceptance.pro-features.upgrade"`,
-		"self->OpenNoticeUpgrade();",
+		"self->OpenNoticeUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_PROXY_PROTOCOL);",
 		"ProFeaturesNotice().ActionButton(upgrade);",
 		`manage.Content(LocBox("manage_devices"));`,
 		"self->ShowManageDevicesSheet(false);",
@@ -245,7 +245,8 @@ func TestProFeaturesNoticeWindowWiring(t *testing.T) {
 	// the client limit notice's Get Pro and this one are the same function
 	limit := source[strings.Index(source, "clientLimitUpgrade_.Click("):]
 	limit = limit[:strings.Index(limit, "});")]
-	provideRequire(t, "the client limit notice's Get Pro", limit, "self->OpenNoticeUpgrade();")
+	provideRequire(t, "the client limit notice's Get Pro", limit,
+		"self->OpenNoticeUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_CLIENT_LIMIT);")
 
 	ids := xamlAutomationIds(t, filepath.Join(repositoryRoot(t), "app", "src", "App", "MainWindow.xaml"))
 	if got := ids["ProFeaturesNotice"]; got != "acceptance.pro-features.notice" {
@@ -267,7 +268,7 @@ func TestProFeaturesNoticeWindowWiring(t *testing.T) {
 	provideRequireOrder(t, "ShowManageDevicesSheet", show, "self->sheetOpen_ = false;",
 		"urnw::App().RefreshProFeatures();")
 	provideRequireOrder(t, "ShowManageDevicesSheet", show, "self->sheetOpen_ = false;",
-		"if (upgrade) self->OpenNoticeUpgrade();")
+		"if (upgrade)\n    self->OpenNoticeUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_PROXY_PROTOCOL);")
 }
 
 // The device list: its snapshot's ProFeatures.Prompt, worded by the header,

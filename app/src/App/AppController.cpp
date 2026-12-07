@@ -29,9 +29,11 @@
 #include "ProFeaturesNotice.h"
 #include "ProtocolHandler.h"
 #include "SingleInstance.h"
+#include "SleepClock.h"  // the slow internet dwell's sleep
 #include "Startup.h"
 #include "StatsFormat.h"  // FormatByteCountCompact — the low-data warning's amount
 #include "Strings.h"
+#include "SubscriptionStateText.h"  // the trial reminder's title and body
 #include "Top200Binding.h"
 #include "UrComponents.h"  // kit::SanitizeExternalDisplayText — the tray's post-quantum notice
 #include "WindowShell.h"
@@ -51,9 +53,15 @@ constexpr int kBalloonClientLimit = 2;
 // The low-data warning's (sdk LowDataWarningForBalance): its click opens the
 // window, whose connect screen says it.
 constexpr int kBalloonLowDataWarning = 3;
+// The trial reminder's (SubscriptionState.h): its click opens Account's plan
+// pane, where the trial's line is.
+constexpr int kBalloonTrialReminder = 5;
 // The connection reminder's (ReengageReminders.h): its click is recorded as
 // the reminder opened, and opens the window, one tap from Connect.
 constexpr int kBalloonReengageReminder = 4;
+// A device joined the hotspot proxy (sdk PROXY-DEVICES.md): its click opens
+// the window on Settings with the Hotspot proxy sheet shown.
+constexpr int kBalloonHotspotProxyDeviceJoined = 6;
 std::unique_ptr<AppController> g_app;
 
 // The controller, and the SdkHost in it, outlive a thread still running inside
@@ -111,12 +119,40 @@ bool RandomBytes(unsigned char* out, std::size_t length) {
 
 // "Notify me when my internet is slow" in app_prefs.json (AppController::SlowInternetNotify).
 constexpr char kSlowInternetNotifyPrefKey[] = "notify_slow_internet";
+// "Trial reminder" in app_prefs.json (AppController::TrialReminderOn), and
+// the id of the trial reminder that showed (substate::KeptIdAcrossRuns): the
+// sdk's scheduledReminderId at the next start.
+constexpr char kTrialReminderPrefKey[] = "trial_reminder";
+constexpr char kTrialReminderShownIdPrefKey[] = "trial_reminder_shown_id";
+// The service's last failsafe stop was said (FailsafeNotice.h), in
+// app_prefs.json: a restart of the app does not say it again.
+constexpr char kFailsafeAnnouncedPrefKey[] = "failsafe_announced";
 
-// The dwell's clock (SlowInternet.h): monotonic, in milliseconds.
+// The dwell's clock (SlowInternet.h): monotonic, in milliseconds. It runs
+// through a sleep (QueryPerformanceCounter).
 int64_t SteadyMillis() {
   return std::chrono::duration_cast<std::chrono::milliseconds>(
              std::chrono::steady_clock::now().time_since_epoch())
       .count();
+}
+
+// What the app kept for the trial reminder from an earlier run: the id of the
+// one that showed, "" when none did or it does not read.
+substate::TrialReminderKept TrialReminderFromPrefs(nlohmann::json const& prefs) {
+  try {
+    return substate::TrialReminderKept{.scheduledId = prefs.value(kTrialReminderShownIdPrefKey, std::string())};
+  } catch (std::exception const& e) {
+    LogWarn("app: the trial reminder's id did not read: {}", e.what());
+    return substate::TrialReminderKept{};
+  }
+}
+
+// The tray's network rows' words (NetworkMenuPresentation.h).
+networkmenu::Text NetworkMenuText() {
+  networkmenu::Text text;
+  text.loc = [](const char* key) { return Narrow(Localized(key)); };
+  text.plural = [](const char* key, int64_t count) { return Narrow(Plural(key, count)); };
+  return text;
 }
 
 }  // namespace
@@ -155,13 +191,18 @@ void AppController::Start() {
   TrayIcon::Callbacks cb;
   cb.onLeftClick = [this](POINT anchor) { ShowWindow(&anchor); };
   cb.onShowWindow = [this] { ShowWindow(nullptr); };
-  // the one-tap key's reminder opens Earnings with the Key screen, and the
-  // client limit notice and the low-data warning the window; the other
-  // notifications open nothing, as before
+  // the one-tap key's reminder opens Earnings with the Key screen, the trial
+  // reminder Account's plan pane, and the client limit notice and the low-data
+  // warning the window; the other notifications open nothing, as before
   cb.onBalloonClick = [this](int tag) {
     if (tag == kBalloonBittensorKey) OpenEarningsKeyScreen();
+    if (tag == kBalloonTrialReminder) OpenAccountPlan();
     if (tag == kBalloonClientLimit) ShowWindow(nullptr);
     if (tag == kBalloonLowDataWarning) ShowWindow(nullptr);
+    // the notification's link, by the route a protocol activation's takes
+    if (tag == kBalloonHotspotProxyDeviceJoined) {
+      OpenHotspotProxyLink(proxyJoinLink_.empty() ? std::string(urnet::HotspotProxyDevicesLink) : proxyJoinLink_);
+    }
     if (tag == kBalloonReengageReminder) {
       reminders_.Opened();
       ShowWindow(nullptr);
@@ -230,6 +271,13 @@ void AppController::Start() {
     LogInfo("app: tray -> turn the kill switch off");
     sdk_.SetKillSwitch(false);
   };
+  // The network rows (owner, 2026-12-01): this device, the Devices and
+  // Listeners submenus, from the sdk's NetworkMenuViewController, which reads
+  // the devices only while the menu shows. Each returns at once and takes no
+  // lock a session pass holds (SdkHost::NetworkMenuOpened).
+  cb.networkMenu = [this] { return networkmenu::MenuOf(sdk_.NetworkMenu(), NetworkMenuText()); };
+  cb.onMenuOpened = [this] { sdk_.NetworkMenuOpened(); };
+  cb.onMenuClosed = [this] { sdk_.NetworkMenuClosed(); };
   // The user's Quit stops the tunnel and the provider with the app; a close
   // from outside the app only ends the app (AppLifetime.h).
   cb.onQuit = [this] {
@@ -329,6 +377,9 @@ void AppController::Start() {
   sdk_.SetTunnelStateHandler([this](const proto::TunnelStatus& st) {
     OnUi([this, st] { OnTunnelState(st); });
   });
+  // The sdk's quiet time for the refusal notices (ReactToBalance), driven from
+  // this thread only, built before the first stats push.
+  refusalNoticeQuietTime_ = urnet::newInsufficientBalanceNoticeQuietTime();
   sdk_.SetStatsHandler([this](const LiveStats& s) {
     OnUi([this, s] { OnStats(s); });
   });
@@ -344,7 +395,23 @@ void AppController::Start() {
   sdk_.SetClientLimitHandler([this](std::optional<clientlimit::Reading> reading) {
     OnUi([this, reading] { OnClientLimit(reading); });
   });
+  // A device joined the hotspot proxy with Notify when a device joins on
+  // (sdk PROXY-DEVICES.md): session-scoped too, so the tray posts it while
+  // the window is hidden. Windows has no screen in the service, so the app
+  // posts it; SdkHost tells each join once.
+  sdk_.SetProxyDeviceJoinedHandler([this](hotspotproxy::JoinNotice notice) {
+    OnUi([this, notice = std::move(notice)] { OnProxyDeviceJoined(notice); });
+  });
   slowNotify_ = LoadAppPrefs().value(kSlowInternetNotifyPrefKey, true);
+  failsafeNotice_ = FailsafeNotice(LoadAppPrefs().value(kFailsafeAnnouncedPrefKey, false));
+  // The trial reminder's switch (on by default) and the id of the one that
+  // showed (SubscriptionState.h). Its plan is applied with each session
+  // (OnAuthState) and kept by the connection reminders' timer (reminders_).
+  {
+    const nlohmann::json prefs = LoadAppPrefs();
+    trialReminderOn_ = prefs.value(kTrialReminderPrefKey, true);
+    trialReminder_ = TrialReminderFromPrefs(prefs);
+  }
 
   // Subscription balance / plan store (Api::subscriptionBalance + polling).
   // Its timers live on this (UI) thread; its change handler already runs here.
@@ -393,6 +460,12 @@ void AppController::Start() {
   // window is in the background. Nothing disconnects.
   balance_.SetLowDataWarningHandler(
       [this](const urnet::LowDataWarning& warning) { OnLowDataWarning(warning); });
+  // and it goes as soon as new data arrives (owner, 2026-12-04)
+  balance_.SetLowDataWarningEndedHandler([this] { OnLowDataWarningEnded(); });
+  // The subscription state changed (SubscriptionState.h): the window took the
+  // notice and the trial's line with the change handler above, while it
+  // presents; the trial reminder applies the sdk's plan, window or not.
+  balance_.SetSubscriptionStateHandler([this] { ApplyTrialReminder(); });
   // Referral celebrations (the king-frog gold moments). The store only polls
   // while the window is visible, so a celebration always has a window to land
   // in; the visibility check is belt-and-suspenders.
@@ -444,11 +517,16 @@ void AppController::Start() {
       UpdateTray();
     });
     // While the tray says slow, fresh numbers for its tooltip, at most every
-    // 30 s (apple/DELAY.md §5.5): the read comes back through the handler.
+    // 30 s (apple/DELAY.md §5.5): the read comes back through the handler. The
+    // words move with time too: what most of the last minute was.
     slowRefreshTimer_ = uiThread_.CreateTimer();
     slowRefreshTimer_.Interval(std::chrono::milliseconds(slow::kNumbersRefreshMillis));
     slowRefreshTimer_.IsRepeating(true);
-    slowRefreshTimer_.Tick([this](auto const&, auto const&) { sdk_.RefreshTransportDelay(); });
+    slowRefreshTimer_.Tick([this](auto const&, auto const&) {
+      sdk_.RefreshTransportDelay();
+      ObserveSlowInternet();
+      UpdateTray();
+    });
   }
 
   // The connection reminder (ReengageReminders.h): the sdk's plan kept pending
@@ -463,6 +541,9 @@ void AppController::Start() {
   reminderCallbacks.signedIn = [this] {
     return authState_ == AuthState::LoggedIn && sdk_.IsLoggedIn();
   };
+  // the same timer keeps the trial reminder (SubscriptionState.h), and hands
+  // it back here at its moment
+  reminderCallbacks.trialDue = [this] { OnTrialReminderDue(); };
   reminders_.Start(uiThread_, sdk_, std::move(reminderCallbacks));
 
   // The update checker (beta spec §5): its worker owns the launch-delay check
@@ -560,7 +641,8 @@ void AppController::Shutdown(lifetime::Ending ending) {
   // the slow-internet dwell and its numbers' refresh
   if (slowTimer_) slowTimer_.Stop();
   if (slowRefreshTimer_) slowRefreshTimer_.Stop();
-  // The connection reminder's timers. A tunnel up as the app ends was
+  // The connection reminder's timers, which keep the trial reminder too: a
+  // trial reminder that has not shown is planned again at the next launch. A tunnel up as the app ends was
   // connected until now, and the tunnel's stop that follows reaches no handler
   // any more: the quiet stretch starts from here (a small file write, bounded).
   if (connected_) reminders_.RecordConnected();
@@ -651,6 +733,7 @@ void AppController::DismissAccountSignInNotice() {
 }
 
 void AppController::OnAuthState(AuthState state, const std::string& error) {
+  const AuthState previous = authState_;
   const bool wasLoggedIn = (authState_ == AuthState::LoggedIn);
   authState_ = state;
   authError_ = error;
@@ -707,6 +790,17 @@ void AppController::OnAuthState(AuthState state, const std::string& error) {
   } else if (state == AuthState::LoggedOut && wasLoggedIn) {
     cryptoInvoice_.Stop(/*signedOut=*/true);
   }
+  // The trial reminder follows the session too (SubscriptionState.h). At
+  // sign-in (at launch too) the plan is applied (none while the balance
+  // store's new tracker does not know the trial; a switch turned off cancels).
+  // A sign-out drops it, pending (the timer's Cancel below drops both
+  // families) or on screen, and keeps no id.
+  if (state == AuthState::LoggedIn) {
+    ApplyTrialReminder();
+  } else if (state == AuthState::LoggedOut && wasLoggedIn) {
+    tray_.HideBalloon(kBalloonTrialReminder);
+    KeepTrialReminder(substate::TrialReminderKept{});
+  }
   // The network's Pro features in use follow the sign-in as well
   // (ProFeaturesNotice.h): one controller per sign-in, so its notice alerts
   // once per sign-in and a dismissal ends with it. Opened at sign-in (at launch
@@ -756,7 +850,11 @@ void AppController::OnAuthState(AuthState state, const std::string& error) {
       authErrorUndelivered_ = false;  // a presented window has it now
     }
   }
-  if (state == AuthState::LoggedIn) {
+  // "Signed in" only after a real sign-in (owner, 2026-12-04): one that was
+  // signing in, or a refused one that the device list let through. Not the
+  // stored sign-in each start reports, nor a server switch into one.
+  if (state == AuthState::LoggedIn &&
+      (previous == AuthState::Authenticating || previous == AuthState::Error)) {
     tray_.ShowBalloon(Localized("app_name"), Localized("signed_in"));
   }
   // a window already on screen when the sign-in lands
@@ -785,18 +883,22 @@ void AppController::OnTunnelState(const proto::TunnelStatus& status) {
   // --- #41: the service turned the tunnel off BY ITSELF ----------------------
   //
   // The one transition the user did not ask for, and therefore the only one that
-  // has to announce itself. It is announced ON THE EDGE — the first status that
-  // carries a failsafe reason this session — because the reason persists in
-  // every subsequent status until the next start, and a balloon per poll would
-  // be worse than silence.
+  // has to announce itself. It is announced ONCE A STOP (FailsafeNotice.h),
+  // because the reason persists in every subsequent status until the next start
+  // — through a restart of this app and a reconnect of the pipe too — and a
+  // balloon per poll would be worse than silence.
   //
   // The balloon is deliberately the channel: this fires when the window may not
   // exist (closed to tray), and it is exactly then that the owner is looking at
   // a machine whose internet just changed with no explanation on screen.
-  const bool failsafe = proto::IsFailsafeStop(status.stop_reason);
-  const bool wasFailsafe =
-      lastTunnelStatus_ && proto::IsFailsafeStop(lastTunnelStatus_->stop_reason);
-  if (failsafe && !wasFailsafe) {
+  // Only the service's own status carries a reason, and its protocol version.
+  const bool wasAnnounced = failsafeNotice_.announced();
+  const bool announce = failsafeNotice_.Observe(0 < status.protocol_version,
+                                                proto::IsFailsafeStop(status.stop_reason));
+  if (failsafeNotice_.announced() != wasAnnounced) {
+    SaveAppPref(kFailsafeAnnouncedPrefKey, failsafeNotice_.announced());
+  }
+  if (announce) {
     const bool stillBlocked = status.wfp_state != "off";
     LogWarn("app: the service stopped the tunnel by itself ({}); the machine is "
             "{}",
@@ -861,12 +963,14 @@ void AppController::ObserveSlowInternet() {
   // Signed in with the tunnel up, or nothing to say: no tunnel, no slow
   // internet to report, and a level from before it is stale.
   const tray::Facts facts = CurrentTrayFacts();
-  std::optional<int> depth;
-  if (transportDelay_ && facts.signedIn && facts.statusKnown && facts.tunnel == tray::Tunnel::Up) {
-    depth = slow::DepthOf(*transportDelay_);
+  std::optional<slow::Reading> reading;
+  if (facts.signedIn && facts.statusKnown && facts.tunnel == tray::Tunnel::Up) {
+    reading = transportDelay_;
   }
   const int64_t now = SteadyMillis();
-  const slow::Presentation presentation = slowTray_.Observe(depth, now);
+  // first the sleep since the last time, which was not slow time
+  slowTray_.Slept(slowSleep_.Take(CountingMillis(), StoppingMillis()), now);
+  const slow::Presentation presentation = slowTray_.Observe(reading, now);
   if (slowTimer_) {
     slowTimer_.Stop();
     if (0 <= presentation.nextMillis) {
@@ -943,6 +1047,96 @@ void AppController::OpenEarningsKeyScreen() {
   }
 }
 
+// ---- the trial reminder (SubscriptionState.h) -----------------------------------
+
+void AppController::SetTrialReminderOn(bool on) {
+  trialReminderOn_ = on;
+  SaveAppPref(kTrialReminderPrefKey, on);
+  ApplyTrialReminder();
+}
+
+void AppController::ApplyTrialReminder() {
+  // Safe at any time: while the tracker does not know the trial yet (right
+  // after a launch) its plan leaves the reminder as it is.
+  const std::optional<SubscriptionBalanceStore::TrialReminderPlans> plans =
+      balance_.TrialReminderPlan(trialReminderOn_, trialReminder_.scheduledId);
+  if (!plans) return;  // signed out
+  // The plan as the trial family's local notifications, kept by the
+  // connection reminders' timer under the family's own key: a schedule
+  // replaces what is pending there, a cancel withdraws it, none leaves it.
+  reminders_.ApplyPlan(plans->notifications);
+  // a reminder the plan cancels or replaces goes from the screen too
+  if (!plans->plan.cancelId.empty()) tray_.HideBalloon(kBalloonTrialReminder);
+  KeepTrialReminder(substate::KeptAfterPlan(trialReminder_, plans->plan));
+  // A reminder whose moment came posts now if the plan keeps it for a trial
+  // the tracker knows. Not known yet, it waits for the details: the state
+  // change that brings them applies the plan again.
+  if (substate::ReminderPostsNow(trialReminder_, plans->plan, balance_.CurrentSubscriptionState().trialKnown)) {
+    PostTrialReminder();
+  }
+}
+
+void AppController::OnTrialReminderDue() {
+  const substate::TrialReminderKept kept = substate::KeptAtMoment(trialReminder_);
+  if (!kept.due) return;  // canceled since, or shown
+  trialReminder_ = kept;
+  // With the window hidden nothing reads the balance, so this read makes the
+  // tracker's state the account's now, and the plan is applied once it
+  // settles: it posts the reminder while it keeps it (ApplyTrialReminder).
+  balance_.FetchThen([this] { ApplyTrialReminder(); });
+}
+
+void AppController::PostTrialReminder() {
+  if (!trialReminder_.pending) return;
+  // Its words now, in the reader's language. The tray's notification, which
+  // Windows shows as a toast while the app's notifications are allowed, and
+  // drops quietly while they are not: there is no permission to ask for. Its
+  // click opens Account's plan pane.
+  const bool posted = tray_.ShowBalloon(substate::TrialReminderTitleText(*trialReminder_.pending),
+                                        substate::TrialReminderBodyText(*trialReminder_.pending),
+                                        kBalloonTrialReminder);
+  LogInfo("app: the trial reminder {}", posted ? "was posted" : "could not be posted");
+  // only one that went out is shown; the shell's refusal is tried again at
+  // the next plan
+  if (!posted) return;
+  KeepTrialReminder(substate::KeptAfterShown(trialReminder_));
+}
+
+void AppController::KeepTrialReminder(substate::TrialReminderKept const& kept) {
+  const std::string before = substate::KeptIdAcrossRuns(trialReminder_);
+  trialReminder_ = kept;
+  const std::string after = substate::KeptIdAcrossRuns(trialReminder_);
+  if (after != before) SaveAppPref(kTrialReminderShownIdPrefKey, after);
+}
+
+bool AppController::OpenHotspotProxyLink(const std::string& link) {
+  // the sdk's parser decides what is one; the link is not logged
+  bool hotspotProxyLink = false;
+  try {
+    hotspotProxyLink = urnet::parseHotspotProxyDevicesLink(link).has_value();
+  } catch (const std::exception&) {
+    LogWarn("app: a link could not be read as a hotspot proxy link");
+  }
+  if (!hotspotProxyLink) return false;
+  LogInfo("app: a hotspot proxy link opens the devices sheet");
+  OpenHotspotProxySheet(link);
+  return true;
+}
+
+void AppController::OpenHotspotProxySheet(const std::string& link) {
+  ShowWindow(nullptr);
+  if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
+    self->OpenHotspotProxySheet(link);
+  }
+}
+
+void AppController::OpenAccountPlan() {
+  ShowWindow(nullptr);
+  if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
+    self->OpenAccountPlan();
+  }
+}
+
 void AppController::OnStats(const LiveStats& stats) {
   // Reads on different threads finish out of order: one older than a snapshot
   // already applied would roll the tray and the window back (StatsReadOrder.h).
@@ -1016,6 +1210,13 @@ void AppController::ReactToBalance() {
       LogInfo("app: data limit notice posted");
       app.ShowRefusalNotice(/*dataLimit=*/true);
     }
+    // the sdk's quiet time, one for both notices
+    bool QuietTimeAlerts() {
+      const bool alerts = app.refusalNoticeQuietTime_.post();
+      if (!alerts) LogInfo("app: refusal notice back within the quiet time: no balloon");
+      return alerts;
+    }
+    void NoticeEnded() { app.refusalNoticeQuietTime_.remove(); }
     void Disconnect() { app.sdk_.Disconnect(); }
   } sinks{*this};
   const BalanceSnapshot balance = balance_.Current();
@@ -1199,6 +1400,30 @@ void AppController::OnLowDataWarning(const urnet::LowDataWarning& warning) {
                       kBalloonLowDataWarning);
   }
   PublishLowDataWarning();
+}
+
+void AppController::OnLowDataWarningEnded() {
+  // the tray's notification, if it is still on screen
+  tray_.HideBalloon(kBalloonLowDataWarning);
+  if (lowDataWarningMessage_.empty()) return;
+  LogInfo("app: low data warning -> over, new data arrived");
+  lowDataWarningMessage_.clear();
+  PublishLowDataWarning();
+}
+
+// ---- the hotspot proxy's join notification (sdk PROXY-DEVICES.md) ----------
+
+void AppController::OnProxyDeviceJoined(hotspotproxy::JoinNotice const& notice) {
+  // A device names itself to the hotspot: its name is external text, filtered
+  // as the window filters a network's name. One line per join, as the other
+  // notices log, without the device's name or address.
+  const std::wstring body = Format("hotspot_proxy_device_joined_body",
+                                   Widen(kit::SanitizeExternalDisplayText(notice.name)));
+  // what its click opens (the tray's click names no notification of its own)
+  proxyJoinLink_ = notice.link;
+  const bool posted =
+      tray_.ShowBalloon(Localized("hotspot_proxy_device_joined_title"), body, kBalloonHotspotProxyDeviceJoined);
+  LogInfo("app: a device joined the hotspot proxy: notification {}", posted ? "posted" : "refused");
 }
 
 void AppController::PublishLowDataWarning() {
@@ -1456,14 +1681,14 @@ void AppController::UpdateTray() {
   std::wstring tip = Localized("app_name");
   // "URnetwork — Slow internet (↑ 640 ms · ↓ 1.2 s)": the words, and the
   // numbers while the shell's 127 characters have room for them
-  const bool fallback = transportDelay_ && transportDelay_->fallback;
+  const bool fallback = slowTray_.presentation().fallback;
   switch (slowView.tip) {
     case slow::Tip::Status:
       break;
     case slow::Tip::Slow:
       status = slow::SlowStatus(
           Localized(fallback ? "slow_internet_fallback_title" : "slow_internet"),
-          transportDelay_.value_or(slow::Reading{}), tip.size() + 3);
+          slowTray_.slowReading(), tip.size() + 3);
       break;
     case slow::Tip::Recovered:
       status = Localized("slow_internet_recovered");
@@ -1586,6 +1811,9 @@ void AppController::ShowWindowImpl(const POINT* anchor) {
       windowFocused_ = args.WindowActivationState() != WindowActivationState::Deactivated;
       balance_.SetFocused(windowFocused_);
       if (windowFocused_) RefreshProFeatures();
+      // back from Windows' notification settings, say: the Hotspot proxy
+      // sheet's controller hears Windows' answer again (nothing while closed)
+      if (windowFocused_) sdk_.ReportHotspotProxyNotificationsAllowed();
     });
   }
 
@@ -1865,6 +2093,8 @@ void AppController::HandleDeepLink(const std::string& url) {
     }
     return;
   }
+  // a join notification's link, from any program: the Hotspot proxy sheet
+  if (OpenHotspotProxyLink(url)) return;
   // the ur.io Top 200 page's "Open in the app": the sign sheet, pre-filled only
   if (top200sign::ParseSignLink(url).sign) {
     if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {

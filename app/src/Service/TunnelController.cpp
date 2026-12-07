@@ -915,6 +915,12 @@ proto::TunnelStatus TunnelController::StartLocked(const proto::StartTunnel& conf
         }));
     egress_->SetOnNetworkQualityEvent(
         [this] { deadTunnelWatchdog_.NoteNetworkQualityEvent(); });
+    // Whether there is any network at all, from Start()'s reading on: the
+    // watchdog's sdk thread tells the device, which hides the slow internet
+    // notice while there is none and lets the app retry a failed connect when
+    // it comes back. Recorded only, as the two above.
+    egress_->SetOnNetworkAvailable(
+        [this](bool available) { deadTunnelWatchdog_.NoteNetworkAvailable(available); });
     egress_->Start();  // logs the chosen interface; keeps it current on change
     // The binding Status() reports, from the monitor that owns it (see
     // liveEgressIndex4_). Start() has reported it already when there is one;
@@ -972,7 +978,9 @@ proto::TunnelStatus TunnelController::StartLocked(const proto::StartTunnel& conf
       // The provider-only device, by pointer (its address never moves). Every
       // one of its sockets was bound to the physical interface from the first
       // (StartProviderEgressLocked) and the binding is in force now (step 2/8),
-      // so none of them follows step 6/8's routes into the tun.
+      // so none of them follows step 6/8's routes into the tun. Its hotspot
+      // proxy comes with it: StartProvider started one as it made the device,
+      // and a device a disconnect kept runs the one its session started.
       device_ = std::move(handedOff.device);
       handedOff.device.reset();
       LogInfo("tunnel: [4/8] the provider-only device becomes this session's device "
@@ -986,6 +994,14 @@ proto::TunnelStatus TunnelController::StartLocked(const proto::StartTunnel& conf
           *networkSpace_, config.by_jwt, config.device_description, config.device_spec,
           config.app_version, config.instance_id, "tunnel: [4/8]"));
       LogInfo("tunnel: [4/8] device client_id={}", device_->getClientId());
+      // The device's hotspot proxy (sdk hotspot_proxy.go, Settings > Hotspot
+      // proxy), which lives as long as the device. Started before the rpc
+      // listener (step 5/8), so a choice the app's DeviceRemote queued finds it
+      // at the first sync. Nothing listens until the owner turns it on; then it
+      // binds only the address of this computer's mobile hotspot or shared
+      // connection, admits only that subnet, asks every request for its
+      // credentials, and dials only through the tunnel.
+      device_->startHotspotProxy();
     }
 
     // Per-flow app attribution — "which program owns this connection" — fed to
@@ -1712,6 +1728,7 @@ bool TunnelController::TearDownSessionLocked(bool keepDevice, KeptSessionDevice*
     egress_->SetOnChange(nullptr);
     egress_->SetOnNetworkEvent(nullptr);
     egress_->SetOnNetworkQualityEvent(nullptr);
+    egress_->SetOnNetworkAvailable(nullptr);
   }
 
   // Take splitMutex_ only to MOVE the client out, never across the close. The
@@ -2251,6 +2268,12 @@ bool TunnelController::StartProvider(const proto::StartProvider& request,
         NewDeviceLocked(*providerSpace_, request.by_jwt, request.device_description,
                         request.device_spec, request.app_version, request.instance_id,
                         "provide:"));
+    // Its hotspot proxy, started where the device is made, as a session's is
+    // (StartLocked step 4/8): a device has one for its life, and this one
+    // becomes the next session's, whose rpc listener is how the app reaches
+    // the proxy. While the device only provides it has no tunnel, so the proxy
+    // refuses every request; it listens only once the owner turned it on.
+    providerDevice_->startHotspotProxy();
     step = "provider transport policy";
     if (!request.provider_transport_settings_json.empty()) {
       providerDevice_->setProviderTransportSettings(

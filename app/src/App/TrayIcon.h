@@ -9,6 +9,7 @@
 
 #include <functional>
 #include <string>
+#include <vector>
 
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -16,6 +17,7 @@
 #include <windows.h>
 #include <shellapi.h>
 
+#include "NetworkMenuPresentation.h"
 #include "TrayConnectionState.h"
 
 namespace urnw {
@@ -71,6 +73,19 @@ class TrayIcon {
     // it immediately rather than at the next transition.
     std::function<bool()> canLiftKillSwitch;
     std::function<void()> onLiftKillSwitch;
+
+    // --- the network rows (NetworkMenuPresentation.h; owner, 2026-12-01) ---
+    //
+    // This device, the Devices submenu and the Listeners submenu, as
+    // Tailscale's menu shows a network. Read when the menu opens, and again as
+    // each submenu opens, so a read the opening started shows once it lands.
+    // A row's click copies its text; "Review in app" opens the window
+    // (onShowWindow). Unset, the menu has no network rows.
+    std::function<networkmenu::Menu()> networkMenu;
+    // The menu opened, and closed: the sdk reads the network's devices only
+    // while it is open (NetworkMenuViewController).
+    std::function<void()> onMenuOpened;
+    std::function<void()> onMenuClosed;
   };
 
   TrayIcon() = default;
@@ -116,6 +131,16 @@ class TrayIcon {
   void OnThemeChanged();
   void UpdateIcon();
   void ShowContextMenu(POINT pt);
+  // Appends the network rows to the menu: a separator, this device, and the
+  // Devices and Listeners submenus, each kept in devicesMenu_ and
+  // listenersMenu_ while the menu shows.
+  void AppendNetworkRows(HMENU menu);
+  // A network submenu is about to show (WM_INITMENUPOPUP): its rows again,
+  // from the newest snapshot.
+  void OnInitMenuPopup(HMENU popup);
+  // Puts text on the clipboard as Unicode text. False when the clipboard was
+  // not ours to set.
+  bool CopyToClipboard(const std::wstring& text);
   HICON CurrentIcon();
 
   HWND hwnd_ = nullptr;
@@ -124,6 +149,8 @@ class TrayIcon {
   TrayState state_ = TrayState::NoProvideNoConnect;
   // 1 to 4 while slow; 0 for the state's own art
   int slowIcon_ = 0;
+  // the tooltip last set, which AddIcon gives the icon again
+  std::wstring tip_;
   bool darkTaskbar_ = false;
   UINT wmTaskbarCreated_ = 0;  // re-add the icon if Explorer restarts
   // A NIF_GUID registration is bound to the executable's PATH: run the same
@@ -133,6 +160,15 @@ class TrayIcon {
   bool useGuid_ = true;
   // the tag of the notification shown last
   int balloonTag_ = 0;
+  // the network submenus of the menu showing, null while none shows; the menu
+  // owns them
+  HMENU devicesMenu_ = nullptr;
+  HMENU listenersMenu_ = nullptr;
+  // what each copy row of the menu showing copies, by its command id's place
+  // in its range; refilled with the rows
+  std::vector<std::wstring> topCopyTexts_;
+  std::vector<std::wstring> devicesCopyTexts_;
+  std::vector<std::wstring> listenersCopyTexts_;
 };
 
 }  // namespace urnw

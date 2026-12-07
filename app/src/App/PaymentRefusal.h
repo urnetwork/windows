@@ -8,8 +8,8 @@
 //
 // - a code with a line of its own reads that line alone, in the reader's
 //   language (already_subscribed, plan_unavailable and checkout_unavailable
-//   from a checkout; incorrect_cvc from the card payment report; no_customer
-//   and store_unavailable from the billing portal)
+//   from a checkout; incorrect_cvc and card_declined from the card payment
+//   report; no_customer and store_unavailable from the billing portal)
 // - invalid_request (a defect of this app's request) and start_failed (a start
 //   to try again) read the screen's own line alone
 // - any other code, or none (an older server), reads the screen's own line
@@ -38,6 +38,11 @@ namespace urnw {
 // (the sdk's urnet::PurchaseErrorCodeIncorrectCvc): no trial, no Pro, and the
 // card was detached, so it is never charged. A new payment form tries again.
 inline constexpr std::string_view kPurchaseErrorCodeIncorrectCvc = "incorrect_cvc";
+// A Stripe trial whose card the bank declined at the trial's card check (a
+// temporary authorization, released at once; owner 2026-11-30; the sdk's
+// urnet::PurchaseErrorCodeCardDeclined): no trial, no Pro, nothing charged.
+// Another card tries again, as for incorrect_cvc.
+inline constexpr std::string_view kPurchaseErrorCodeCardDeclined = "card_declined";
 
 // The words for a refusal: the store key of the line, and the server's words
 // to show under it ("" for none).
@@ -54,6 +59,7 @@ inline PaymentRefusalText PaymentRefusalTextFor(std::string_view code,
   if (code == "plan_unavailable") return {"site_payment_error_plan_unavailable", ""};
   if (code == "checkout_unavailable") return {"checkout_error_unavailable", ""};
   if (code == kPurchaseErrorCodeIncorrectCvc) return {"checkout_error_incorrect_cvc", ""};
+  if (code == kPurchaseErrorCodeCardDeclined) return {"checkout_error_card_declined", ""};
   if (code == "no_customer") return {"site_subscription_error_no_customer", ""};
   if (code == "store_unavailable") return {"site_subscription_error_store_unavailable", ""};
   if (code == "invalid_request" || code == "start_failed") return {std::string(screenKey), ""};
@@ -82,9 +88,9 @@ inline std::wstring PaymentRefusalMessage(std::wstring line, std::wstring_view d
 // last answer. An answer that carries an error is a refusal unless it is a
 // credit, whatever its status (CardPaymentReport.h CardReportOutcomeFor, the
 // Linux app's rule; the sdk stops asking at such an answer): the server will
-// never credit the purchase, and says why (incorrect_cvc today, beside status
-// invalid). incorrect_cvc reads its own line; any other code reads the
-// screen's own line with the server's words under it.
+// never credit the purchase, and says why (incorrect_cvc or card_declined
+// today, beside status invalid). Each of those reads its own line; any other
+// code reads the screen's own line with the server's words under it.
 //
 // The words for the error the sdk's answer carries (a
 // urnet::VerifyStorePurchaseResult, with an optional urnet::OnboardingError
@@ -100,10 +106,10 @@ std::optional<PaymentRefusalText> PurchaseReportRefusalFor(const SdkResult& resu
 // sheet shows it with Try again instead of falling through to its next
 // checkout stage (payment sheet, then embedded checkout, then hosted), which
 // would only ask for a card again without saying why. Only the card payment
-// report answers one today; the payment sheet and checkout session read it
-// too, so a stage never swallows it.
+// report answers one today (incorrect_cvc, card_declined); the payment sheet
+// and checkout session read it too, so a stage never swallows it.
 inline bool PaymentRefusalEndsAttempt(std::string_view code) {
-  return code == kPurchaseErrorCodeIncorrectCvc;
+  return code == kPurchaseErrorCodeIncorrectCvc || code == kPurchaseErrorCodeCardDeclined;
 }
 
 }  // namespace urnw

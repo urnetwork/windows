@@ -582,6 +582,14 @@
     <value>हमेशा</value>
     <comment>Call to action</comment>
   </data>
+  <data name="always_use_extenders" xml:space="preserve">
+    <value>हमेशा एक्सटेंडर का उपयोग करें</value>
+    <comment>Connect drawer, the Extenders section: the label of the switch that makes this device connect to the network only through extenders (relays that forward the connection when the network is blocked), never directly.</comment>
+  </data>
+  <data name="always_use_extenders_help" xml:space="preserve">
+    <value>केवल एक्सटेंडर के ज़रिए कनेक्ट करें, कभी सीधे नहीं।</value>
+    <comment>Connect drawer, the Extenders section: the help line under the Always use extenders switch. While the switch is on, the device reaches the network only through extenders and never connects directly, even when no extender answers.</comment>
+  </data>
   <data name="amount" xml:space="preserve">
     <value>राशि</value>
     <comment>Call to action</comment>
@@ -1522,6 +1530,10 @@
   <data name="checkout_confirming_purchase" xml:space="preserve">
     <value>हम आपकी खरीद की पुष्टि कर रहे हैं। आपका प्लान अपने आप अपडेट हो जाएगा।</value>
     <comment>Purchase confirmation message while the app waits for the payment to be confirmed.</comment>
+  </data>
+  <data name="checkout_error_card_declined" xml:space="preserve">
+    <value>जब हमने आपके बैंक से आपके कार्ड की जाँच की, तो उसे अस्वीकार कर दिया गया, इसलिए मुफ़्त ट्रायल शुरू नहीं हुआ। कोई दूसरा कार्ड आज़माएँ।</value>
+    <comment>Shown when the server refuses a Stripe card for the free trial because the card's bank declined a temporary authorization of it (verify-stripe-checkout answers error.code card_declined). The authorization is released at once and nothing was or will be charged; the trial did not start. "Free trial" is the plan's state, as in offer_timeline_trial_starts. Shown with a Try again action that opens a new payment form, as checkout_error_incorrect_cvc is. Apps: the Android builds outside Google Play, the macOS direct download, Windows and Linux; the site: the checkout return page.</comment>
   </data>
   <data name="checkout_error_incorrect_cvc" xml:space="preserve">
     <value>आपके कार्ड का सुरक्षा कोड (CVC) मेल नहीं खाया। कार्ड की जानकारी जाँचें और फिर से कोशिश करें।</value>
@@ -3697,7 +3709,7 @@
   </data>
   <data name="devices" xml:space="preserve">
     <value>डिवाइस</value>
-    <comment>Provider list group title for devices</comment>
+    <comment>Provider list group title for devices; also the desktop menu bar and tray menu's submenu that lists the network's devices</comment>
   </data>
   <data name="direct_update_allow" xml:space="preserve">
     <value>अनुमति दें</value>
@@ -3862,6 +3874,54 @@
   <data name="dns_group_no_filtering" xml:space="preserve">
     <value>बिना फ़िल्टरिंग</value>
     <comment>DNS settings, adblock provider picker: heading of the group of the adblock providers' picks that resolve every name and block nothing.</comment>
+  </data>
+  <data name="dns_lookup_blocked" xml:space="preserve">
+    <value>लुकअप ब्लॉक किया गया</value>
+    <comment>DNS settings, recent lookups: the result of a lookup that was blocked, by the selected adblock provider or by URnetwork's ad blocker. The row names which one beside it.</comment>
+  </data>
+  <data name="dns_lookup_cached" xml:space="preserve">
+    <value>कैश से</value>
+    <comment>DNS settings, recent lookups: a tag on a lookup answered from the DNS cache on this device, without asking the DNS server again.</comment>
+  </data>
+  <data name="dns_lookup_failed" xml:space="preserve">
+    <value>लुकअप विफल रहा</value>
+    <comment>DNS settings, recent lookups: the result of a lookup that got no usable answer: an error from the DNS server, or no answer at all, so the app tries again.</comment>
+  </data>
+  <data name="dns_lookup_latency" xml:space="preserve">
+    <value>{} मिलीसेकंड</value>
+    <comment>DNS settings, recent lookups: how long a lookup took, in milliseconds. {ms} is the number.</comment>
+  </data>
+  <data name="dns_lookup_no_records" xml:space="preserve">
+    <value>कोई रिकॉर्ड नहीं</value>
+    <comment>DNS settings, recent lookups: the result of a lookup whose name has no records of the asked type, or does not exist.</comment>
+  </data>
+  <data name="dns_lookup_source_failover" xml:space="preserve">
+    <value>URnetwork DNS (बैकअप)</value>
+    <comment>DNS settings, recent lookups: who answered a lookup: URnetwork's own DNS, standing in while the selected adblock provider isn't answering. URnetwork is the product name.</comment>
+  </data>
+  <data name="dns_lookup_source_local" xml:space="preserve">
+    <value>इसी डिवाइस पर जवाब दिया गया</value>
+    <comment>DNS settings, recent lookups: who answered a lookup: URnetwork answered it on this device without asking a DNS server, for example for a name reserved for the network.</comment>
+  </data>
+  <data name="dns_lookup_stale" xml:space="preserve">
+    <value>पुराना</value>
+    <comment>DNS settings, recent lookups: a tag on a lookup answered with an expired cached answer, because the DNS server did not answer in time.</comment>
+  </data>
+  <data name="dns_lookup_truncated" xml:space="preserve">
+    <value>बहुत बड़ा, TCP पर दोबारा कोशिश की गई</value>
+    <comment>DNS settings, recent lookups: the result of a lookup whose answer was too large for a UDP reply, so the app asked again over TCP, which shows as its own lookup. UDP and TCP are protocol names, written as is.</comment>
+  </data>
+  <data name="dns_lookups_empty" xml:space="preserve">
+    <value>कनेक्ट होने पर DNS लुकअप यहाँ दिखाई देंगे।</value>
+    <comment>DNS settings: shown in place of the recent lookups list while it is empty. Like split_rules_activity_hint ("Routing activity appears here while connected."). DNS is a protocol name, written as is.</comment>
+  </data>
+  <data name="dns_lookups_note" xml:space="preserve">
+    <value>केवल इसी डिवाइस पर कुछ मिनटों के लिए रखे जाते हैं। कहीं भी भेजे नहीं जाते।</value>
+    <comment>DNS settings: privacy note under the recent lookups heading. The list lives only in memory on this device, each lookup leaves it after a few minutes, and nothing in it is ever uploaded, saved or shared.</comment>
+  </data>
+  <data name="dns_lookups_title" xml:space="preserve">
+    <value>हाल के लुकअप</value>
+    <comment>DNS settings: heading of the live list of the DNS lookups this device made in the last few minutes, with their results, like the routing activity list of the split rules screen. A lookup is one DNS question an app asked, such as the address of a website.</comment>
   </data>
   <data name="dns_over_https" xml:space="preserve">
     <value>HTTPS पर DNS</value>
@@ -4607,6 +4667,10 @@
     <value>Microsoft से साइन इन करने में त्रुटि</value>
     <comment>Sign-in screen and the add sign-in method sheet: Microsoft sign-in failed (not a cancel, which shows nothing).</comment>
   </data>
+  <data name="error_signing_in_with_x" xml:space="preserve">
+    <value>X से साइन इन करने में त्रुटि</value>
+    <comment>Sign-in screen and the add sign-in method sheet: X sign-in failed (not a cancel, which shows nothing).</comment>
+  </data>
   <data name="error_updating_device_name" xml:space="preserve">
     <value>डिवाइस का नाम अपडेट करते समय त्रुटि हुई।</value>
     <comment>Snackbar shown when saving the device name fails. Used in Main/Account/Settings/SettingsView.swift.</comment>
@@ -5028,6 +5092,14 @@
     <value>उपहार में मिला Pro का साल आपकी मौजूदा Pro अवधि खत्म होने के बाद, {} से शुरू होगा।</value>
     <comment>Confirmation shown after a Pro gift code is redeemed by someone who already has Pro: the gift's year of Pro is queued after the current Pro period. {date} is the day it starts, formatted by the app for the reader's locale.</comment>
   </data>
+  <data name="gift_redeem_error_own_gift" xml:space="preserve">
+    <value>जिस खाते से यह उपहार खरीदा गया था, उससे इसे रिडीम नहीं किया जा सकता। इसे किसी और के साथ शेयर करें।</value>
+    <comment>Shown when a code from a discounted gift pack (2 or more gift years bought in one order, at the lower per-gift price) is redeemed on the account that bought it. The server refuses it and nothing was used up: the code can still be redeemed by someone else. In the redeem flow of the apps and ur.io. Share = pass the code on to someone else.</comment>
+  </data>
+  <data name="gift_redeem_error_welcome_offer" xml:space="preserve">
+    <value>जिस खाते को पहले ही स्वागत ऑफ़र मिल चुका है, उससे यह छूट वाला उपहार रिडीम नहीं किया जा सकता। इसे किसी और के साथ शेयर करें।</value>
+    <comment>Shown when a code from a discounted gift pack (2 or more gift years bought in one order, at the lower per-gift price) is redeemed on an account that already got the welcome offer (the discounted first year of Pro for new members; use the words of welcome_offer_eyebrow). The server refuses it and nothing was used up: the code can still be redeemed by someone else. In the redeem flow of the apps and ur.io. Share = pass the code on to someone else.</comment>
+  </data>
   <data name="go_back" xml:space="preserve">
     <value>वापस जाएँ</value>
     <comment>Confirmation button that leaves the seedphrase screen after the warning.</comment>
@@ -5124,15 +5196,67 @@
   </data>
   <data name="hotspot_proxy" xml:space="preserve">
     <value>हॉटस्पॉट प्रॉक्सी</value>
-    <comment>The hotspot proxy: its row in Settings and the title of its screen. The android app runs an HTTP and a SOCKS5 proxy on the phone so the devices on its Wi-Fi hotspot or USB tethering can use URnetwork.</comment>
+    <comment>The hotspot proxy: its row in Settings and the title of its screen. The app runs an HTTP and a SOCKS5 proxy on the device so the devices on its hotspot (a phone's Wi-Fi hotspot or USB tethering, iOS Personal Hotspot, a computer's mobile hotspot or Internet sharing) can use URnetwork.</comment>
+  </data>
+  <data name="hotspot_proxy_allow" xml:space="preserve">
+    <value>अनुमति दें</value>
+    <comment>Hotspot proxy screen: the button on a row of Blocked devices that lifts the block, so the device can connect again. Not tagged apple: there the same source text is the direct_update_allow key.</comment>
+  </data>
+  <data name="hotspot_proxy_blocked_devices" xml:space="preserve">
+    <value>ब्लॉक किए गए डिवाइस</value>
+    <comment>Hotspot proxy screen, section heading over the devices the owner disconnected: each is kept from connecting until the owner taps Allow. Shown while the list is not empty.</comment>
+  </data>
+  <data name="hotspot_proxy_blocked_note" xml:space="preserve">
+    <value>ब्लॉक किया गया डिवाइस नया पता मिलने पर फिर से कनेक्ट हो सकता है।</value>
+    <comment>Hotspot proxy screen: the muted note under Blocked devices. A block is on the device's address, so a blocked device that the hotspot gives another address (or that changes its hardware address) is not blocked.</comment>
+  </data>
+  <data name="hotspot_proxy_connect_to_share" xml:space="preserve">
+    <value>शेयर करना शुरू करने के लिए URnetwork कनेक्ट करें।</value>
+    <comment>Status on the Hotspot proxy screen while the proxy is on and the part of the app that runs it is not running: on iPhone, iPad and Mac the proxy runs with the VPN, so it starts once URnetwork is connected; on Windows and Linux the URnetwork service cannot be reached.</comment>
+  </data>
+  <data name="hotspot_proxy_connected_devices" xml:space="preserve">
+    <value>कनेक्ट किए गए डिवाइस</value>
+    <comment>Hotspot proxy screen, section heading over the devices using the proxy now (like a phone's hotspot screen), with their count beside it. Shown while the proxy is on.</comment>
   </data>
   <data name="hotspot_proxy_copy_details" xml:space="preserve">
     <value>कनेक्शन विवरण कॉपी करें</value>
     <comment>Button on the Hotspot proxy screen that copies the proxy addresses with their credentials, as HTTP and SOCKS5 proxy URLs, for another device.</comment>
   </data>
+  <data name="hotspot_proxy_data_usage" xml:space="preserve">
+    <value>डेटा उपयोग</value>
+    <comment>Hotspot proxy screen, label of the session's data total: the bytes every device sent and received through the proxy since it was turned on, shown as an up and a down amount.</comment>
+  </data>
   <data name="hotspot_proxy_description" xml:space="preserve">
     <value>आपके Wi-Fi हॉटस्पॉट या USB टेदरिंग से जुड़े डिवाइस इस फ़ोन पर HTTP या SOCKS5 प्रॉक्सी के ज़रिए URnetwork का उपयोग कर सकते हैं। उनका ट्रैफ़िक सिर्फ़ URnetwork से होकर जाता है, इसलिए डिस्कनेक्ट रहने पर कुछ भी शेयर नहीं होता।</value>
     <comment>Muted text under the switch on the Hotspot proxy screen: who can use the proxy, how, and that their traffic only goes through the tunnel.</comment>
+  </data>
+  <data name="hotspot_proxy_description_computer" xml:space="preserve">
+    <value>इस कंप्यूटर के हॉटस्पॉट या इंटरनेट शेयरिंग से जुड़े डिवाइस इस कंप्यूटर पर HTTP या SOCKS5 प्रॉक्सी के ज़रिए URnetwork का उपयोग कर सकते हैं। उनका ट्रैफ़िक सिर्फ़ URnetwork से होकर जाता है, इसलिए डिस्कनेक्ट रहने पर कुछ भी शेयर नहीं होता।</value>
+    <comment>Muted text under the switch on the Hotspot proxy screen on a computer (macOS, Windows, Linux): who can use the proxy, how, and that their traffic only goes through the tunnel. The hotspot is the computer's own Wi-Fi hotspot (the Windows mobile hotspot, a Linux hotspot) or its Internet sharing (macOS Internet Sharing, a shared connection).</comment>
+  </data>
+  <data name="hotspot_proxy_description_personal_hotspot" xml:space="preserve">
+    <value>आपके पर्सनल हॉटस्पॉट से जुड़े डिवाइस इस डिवाइस पर HTTP या SOCKS5 प्रॉक्सी के ज़रिए URnetwork का उपयोग कर सकते हैं। उनका ट्रैफ़िक सिर्फ़ URnetwork से होकर जाता है, इसलिए डिस्कनेक्ट रहने पर कुछ भी शेयर नहीं होता।</value>
+    <comment>Muted text under the switch on the Hotspot proxy screen on iPhone and iPad: who can use the proxy, how, and that their traffic only goes through the tunnel. Personal Hotspot is the iOS feature's name; use the name iOS shows in the language.</comment>
+  </data>
+  <data name="hotspot_proxy_device_count_full" xml:space="preserve">
+    <value>{1} में से {0} डिवाइस</value>
+    <comment>Hotspot proxy screen: beside the Connected devices heading in place of the plain count, only while the list is full (the proxy takes at most {max} devices at once, today 64). {count} is the devices connected, {max} the limit. Not a plural: worded so it reads right for any count, since {count} and {max} are both shown.</comment>
+  </data>
+  <data name="hotspot_proxy_device_joined_body" xml:space="preserve">
+    <value>{} आपकी हॉटस्पॉट प्रॉक्सी का उपयोग कर रहा है।</value>
+    <comment>The notification's text when a device starts using the hotspot proxy. {name} is the device's name as the screen shows it: the owner's label, its host name, or its address (e.g. 192.168.43.20).</comment>
+  </data>
+  <data name="hotspot_proxy_device_joined_title" xml:space="preserve">
+    <value>आपकी प्रॉक्सी से एक डिवाइस जुड़ा</value>
+    <comment>The notification's title when a device starts using the hotspot proxy, posted only while Notify when a device joins is on.</comment>
+  </data>
+  <data name="hotspot_proxy_disconnect" xml:space="preserve">
+    <value>डिस्कनेक्ट करें</value>
+    <comment>Hotspot proxy screen: the button that disconnects a connected device and blocks it until the owner allows it, on the device's sheet and on its confirmation. Not tagged apple: there the same source text is the disconnect key.</comment>
+  </data>
+  <data name="hotspot_proxy_disconnect_confirm" xml:space="preserve">
+    <value>{} को डिस्कनेक्ट करें? जब तक आप अनुमति नहीं देते, यह फिर से कनेक्ट नहीं हो पाएगा।</value>
+    <comment>Hotspot proxy screen: the confirmation before Disconnect. {name} is the device's name as the list shows it: the owner's label, its host name, or its address (e.g. 192.168.43.20). A disconnected device is blocked until the owner taps Allow in Blocked devices.</comment>
   </data>
   <data name="hotspot_proxy_http" xml:space="preserve">
     <value>HTTP प्रॉक्सी</value>
@@ -5150,6 +5274,30 @@
     <value>नया पासवर्ड पुराने पासवर्ड वाले डिवाइस को डिस्कनेक्ट कर देता है।</value>
     <comment>Muted note under the New password button on the Hotspot proxy screen: new credentials disconnect the devices signed in with the old ones.</comment>
   </data>
+  <data name="hotspot_proxy_no_devices" xml:space="preserve">
+    <value>कोई डिवाइस कनेक्ट नहीं है</value>
+    <comment>Hotspot proxy screen: the empty state of the Connected devices list, while the proxy is on and no device uses it.</comment>
+  </data>
+  <data name="hotspot_proxy_notifications_blocked" xml:space="preserve">
+    <value>URnetwork की सूचनाएं बंद हैं। कोई डिवाइस जुड़ने पर पता चलने के लिए उन्हें सेटिंग में चालू करें।</value>
+    <comment>Hotspot proxy screen: a warning line under the Notify when a device joins switch, shown while the switch is on and the system blocks this app's notifications, over the Open Settings button. Settings is the system's settings, where the app's notifications are turned on (Android Settings, iOS Settings, macOS System Settings, Windows Settings, the Linux desktop's settings). URnetwork is the app's name.</comment>
+  </data>
+  <data name="hotspot_proxy_notify_on_join" xml:space="preserve">
+    <value>डिवाइस जुड़ने पर सूचना दें</value>
+    <comment>Hotspot proxy screen: the switch that turns on a notification each time a device starts using the proxy. Off until the owner turns it on.</comment>
+  </data>
+  <data name="hotspot_proxy_notify_on_join_help" xml:space="preserve">
+    <value>जब कोई डिवाइस आपकी प्रॉक्सी का उपयोग शुरू करे, तो सूचना पाएं।</value>
+    <comment>Hotspot proxy screen: the help line under the Notify when a device joins switch.</comment>
+  </data>
+  <data name="hotspot_proxy_open_notification_settings" xml:space="preserve">
+    <value>सेटिंग खोलें</value>
+    <comment>Hotspot proxy screen: the button under the line that says notifications are off; it opens the system's notification settings for this app (Android's app notification settings, iOS Settings, macOS System Settings &gt; Notifications, Windows Settings &gt; Notifications, the Linux desktop's notification settings).</comment>
+  </data>
+  <data name="hotspot_proxy_rename_device" xml:space="preserve">
+    <value>नाम बदलें</value>
+    <comment>Hotspot proxy screen: on a connected device's sheet, the button that saves the name the owner typed for the device (its label; an empty name returns to its host name or address).</comment>
+  </data>
   <data name="hotspot_proxy_row_note" xml:space="preserve">
     <value>अपने हॉटस्पॉट से जुड़े डिवाइस के साथ URnetwork शेयर करें।</value>
     <comment>Muted note under the Hotspot proxy row in Settings: what the screen it opens does.</comment>
@@ -5166,9 +5314,17 @@
     <value>उपयोगकर्ता नाम</value>
     <comment>Label of the generated user name a shared device signs in to the hotspot proxy with.</comment>
   </data>
+  <data name="hotspot_proxy_waiting_for_computer_hotspot" xml:space="preserve">
+    <value>शेयर करना शुरू करने के लिए इस कंप्यूटर पर हॉटस्पॉट या इंटरनेट शेयरिंग चालू करें।</value>
+    <comment>Status on the Hotspot proxy screen on a computer (macOS, Windows, Linux) while the proxy is on and the computer shares no connection to listen on: no Windows mobile hotspot, no macOS Internet Sharing, no Linux hotspot or shared connection.</comment>
+  </data>
   <data name="hotspot_proxy_waiting_for_hotspot" xml:space="preserve">
     <value>शेयर करना शुरू करने के लिए अपना Wi-Fi हॉटस्पॉट या USB टेदरिंग चालू करें।</value>
     <comment>Status on the Hotspot proxy screen while the proxy is on and the phone has no Wi-Fi hotspot or USB tethering to listen on.</comment>
+  </data>
+  <data name="hotspot_proxy_waiting_for_personal_hotspot" xml:space="preserve">
+    <value>शेयर करना शुरू करने के लिए पर्सनल हॉटस्पॉट चालू करें और कोई डिवाइस कनेक्ट करें।</value>
+    <comment>Status on the Hotspot proxy screen on iPhone and iPad while the proxy is on and there is no Personal Hotspot to listen on. iOS makes the hotspot's address only once a device joins, so the line asks for both. Use the name iOS shows for Personal Hotspot in the language.</comment>
   </data>
   <data name="hours_ago_abbrev" xml:space="preserve">
     <value>{} घं. पहले</value>
@@ -6162,6 +6318,42 @@
     <value>नेटवर्क आय</value>
     <comment>Used in Main/Account/AccountRootView.swift.</comment>
   </data>
+  <data name="network_menu_badge_no_address" xml:space="preserve">
+    <value>कोई पता नहीं</value>
+    <comment>Desktop menu bar and tray menu: a listener's badge. Its device has no address on the network yet, so nothing can reach it.</comment>
+  </data>
+  <data name="network_menu_badge_not_from_here" xml:space="preserve">
+    <value>यहाँ से उपलब्ध नहीं</value>
+    <comment>Desktop menu bar and tray menu: a listener's badge. This device can't send into the network's private addresses right now, so it can't reach the listener from here.</comment>
+  </data>
+  <data name="network_menu_badge_shared_port" xml:space="preserve">
+    <value>साझा पोर्ट</value>
+    <comment>Desktop menu bar and tray menu: a listener's badge. Another program listens on the same port on a narrower address, so the network can't reach this one.</comment>
+  </data>
+  <data name="network_menu_badge_waiting" xml:space="preserve">
+    <value>प्रतीक्षा में</value>
+    <comment>Desktop menu bar and tray menu: a device's badge in the Listeners submenu. It lists nothing to the network yet, because its person hasn't reviewed what it shares, or hasn't confirmed that computer's first list.</comment>
+  </data>
+  <data name="network_menu_listeners" xml:space="preserve">
+    <value>लिसनर</value>
+    <comment>Desktop menu bar and tray menu: the submenu that lists the services the network's devices listen on, each as its address and port with a description.</comment>
+  </data>
+  <data name="network_menu_more.one" xml:space="preserve">
+    <value>{} और</value>
+    <comment>Desktop menu bar and tray menu: the last line of a long Devices or Listeners submenu, how many more there are than the menu lists. {count} is that number, never 0.</comment>
+  </data>
+  <data name="network_menu_more.other" xml:space="preserve">
+    <value>{} और</value>
+    <comment>Desktop menu bar and tray menu: the last line of a long Devices or Listeners submenu, how many more there are than the menu lists. {count} is that number, never 0.</comment>
+  </data>
+  <data name="network_menu_offline" xml:space="preserve">
+    <value>ऑफ़लाइन</value>
+    <comment>Desktop menu bar and tray menu: the header above the network's devices that are not connected now, in the Devices submenu; also a listener's badge, when its device's list is old and the device does not answer.</comment>
+  </data>
+  <data name="network_menu_review_in_app" xml:space="preserve">
+    <value>ऐप में देखें</value>
+    <comment>Desktop menu bar and tray menu, in the Listeners submenu: opens the app's window, where the person reviews what their devices list to the network, or confirms this computer's first list. The menu never does either itself.</comment>
+  </data>
   <data name="network_name_changed_to_n" xml:space="preserve">
     <value>नेटवर्क का नाम बदलकर {} कर दिया गया</value>
     <comment>A message that is displayed in a snackbar when the user changes the network name. The argument is the new network name.</comment>
@@ -6282,6 +6474,10 @@
     <value>अभी कोई स्थान बाहर नहीं रखा गया है। किसी देश, क्षेत्र या शहर को बाहर रखने के लिए उसे खोजें।</value>
     <comment>Empty state of the Excluded exit locations screen, above its search field.</comment>
   </data>
+  <data name="no_extender_reachable" xml:space="preserve">
+    <value>कोई एक्सटेंडर पहुँच में नहीं है</value>
+    <comment>Connect drawer, the Extenders section: a warning line shown while Always use extenders is on and the device could not reach the network through any extender, so it is not connected. The device keeps trying; turning the switch off connects directly again.</comment>
+  </data>
   <data name="no_installed_apps_found" xml:space="preserve">
     <value>कोई इंस्टॉल किया गया ऐप्लिकेशन नहीं मिला। (Store के ऐप्लिकेशन सूची में नहीं आते।)</value>
     <comment>App split rules: empty state when no installed apps were enumerated.</comment>
@@ -6337,6 +6533,10 @@
   <data name="not_now" xml:space="preserve">
     <value>अभी नहीं</value>
     <comment>macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer.</comment>
+  </data>
+  <data name="notification_channel_trial_reminders" xml:space="preserve">
+    <value>ट्रायल रिमाइंडर</value>
+    <comment>Android: the name of the notification channel of the trial reminder notification (trial_reminder_title), as the system's notification settings for the app list it. Trial = the free trial, the plan's state (offer_timeline_trial_starts).</comment>
   </data>
   <data name="notifications_label" xml:space="preserve">
     <value>सूचनाएं</value>
@@ -6550,6 +6750,18 @@
   <data name="payment_confirmation_processing" xml:space="preserve">
     <value>हम अभी आपके भुगतान की पुष्टि कर रहे हैं। आपका प्लान अपने-आप अपडेट हो जाएगा — आपको कुछ करने की ज़रूरत नहीं है।</value>
     <comment>Body of the post-purchase overlay while the server has not yet confirmed the subscription. Replaces the optimistic 'You're premium.' claim until currentSubscription actually confirms.</comment>
+  </data>
+  <data name="payment_failed_pay_with_crypto" xml:space="preserve">
+    <value>क्रिप्टो से भुगतान करें</value>
+    <comment>Button on the payment failed notice (payment_failed_trial_notice): opens the app's crypto payment, to pay with a coin instead of the card. Crypto = cryptocurrency; name no coin.</comment>
+  </data>
+  <data name="payment_failed_retry" xml:space="preserve">
+    <value>भुगतान का पुनः प्रयास करें</value>
+    <comment>Button on the payment failed notice (payment_failed_trial_notice): opens the payment page of the failing invoice, where the same card or another one pays it.</comment>
+  </data>
+  <data name="payment_failed_trial_notice" xml:space="preserve">
+    <value>आपका मुफ़्त ट्रायल खत्म हो गया है, लेकिन पहला भुगतान पूरा नहीं हो सका। Pro बनाए रखने के लिए फिर से भुगतान करने की कोशिश करें।</value>
+    <comment>In-app notice while the first payment after a free trial has failed (a declined card, for example) and the store is retrying it. Its actions are payment_failed_retry and payment_failed_pay_with_crypto. A failed renewal of a paid plan shows payment_past_due_notice instead. "Free trial" is the plan's state, as in offer_timeline_trial_starts. Keep Pro (the plan's name) unchanged. Didn't go through = failed.</comment>
   </data>
   <data name="payment_not_completed" xml:space="preserve">
     <value>आपका भुगतान पूरा नहीं हो सका।</value>
@@ -6833,7 +7045,7 @@
   </data>
   <data name="product_updates_prompt_open" xml:space="preserve">
     <value>सेटिंग खोलें</value>
-    <comment>Button of the one-time prompt (see product_updates_prompt_title) that opens the app's Settings at the product-updates setting. Use the same word for Settings as the key settings.</comment>
+    <comment>Button of the one-time prompt (see product_updates_prompt_title) that opens the app's Settings at the product-updates setting. Use the same word for Settings as the key settings. Apple reads this English from the hotspot_proxy_open_notification_settings entry (one catalog entry per English text), so this key is not tagged apple.</comment>
   </data>
   <data name="product_updates_prompt_title" xml:space="preserve">
     <value>प्रोडक्ट की खबरें ईमेल पर चाहिए?</value>
@@ -8082,6 +8294,10 @@
     <value>वॉलेट</value>
     <comment>Sessions screen (Account &gt; Sessions), row line 3, after the sign-in date: the sign-in method of a session created by signing in with a wallet's signature. Not tagged apple: Apple's catalog is keyed by the English source, and wallet already carries "Wallet" there, so the apple screen reads that entry. Translated as wallet is, so every platform shows the same words.</comment>
   </data>
+  <data name="sessions_kind_x" xml:space="preserve">
+    <value>X</value>
+    <comment>Sessions screen (Account &gt; Sessions), row line 3, after the sign-in date: the sign-in method of a session created with Sign in with X. Not tagged apple: Apple's catalog is keyed by the English source, and x already carries "X" there, so the apple screen reads that entry.</comment>
+  </data>
   <data name="sessions_last_use_unavailable" xml:space="preserve">
     <value>पिछले उपयोग की जानकारी उपलब्ध नहीं</value>
     <comment>Sessions screen (Account &gt; Sessions), row line 2: shown instead of the Last used time when the server has no record of the session being used.</comment>
@@ -8189,6 +8405,14 @@
   <data name="settings_add_widgets_description" xml:space="preserve">
     <value>क्विक कनेक्ट, डेटा बैलेंस, ग्लोब पर प्रदाता और आपके शीर्ष कॉन्ट्रैक्ट।</value>
     <comment>Description under the add-widgets settings row.</comment>
+  </data>
+  <data name="settings_trial_reminder" xml:space="preserve">
+    <value>ट्रायल रिमाइंडर</value>
+    <comment>A switch in Settings, on by default: while it is on, the app sends a local notification 2 days before a free trial ends (trial_reminder_title). Trial = the free trial, the plan's state (offer_timeline_trial_starts). The line under it is settings_trial_reminder_description.</comment>
+  </data>
+  <data name="settings_trial_reminder_description" xml:space="preserve">
+    <value>मेरा मुफ़्त ट्रायल खत्म होने से 2 दिन पहले मुझे सूचित करें</value>
+    <comment>The line under the Trial reminder switch in Settings (settings_trial_reminder, on by default): what the switch does. "Free trial" is the plan's state, as in offer_timeline_trial_starts.</comment>
   </data>
   <data name="share" xml:space="preserve">
     <value>शेयर करें</value>
@@ -8307,6 +8531,14 @@
   </data>
   <data name="sign_in_with_seedphrase" xml:space="preserve">
     <value>सीड फ़्रेज़ से साइन इन करें</value>
+  </data>
+  <data name="sign_in_with_x" xml:space="preserve">
+    <value>X से साइन इन करें</value>
+    <comment>Sign-in screen and the add sign-in method sheet: the Sign in with X button.</comment>
+  </data>
+  <data name="sign_in_with_x_to_add_it" xml:space="preserve">
+    <value>X से साइन इन करें और उसे साइन-इन विधि के रूप में जोड़ें।</value>
+    <comment>Add sign-in method sheet: how to add X as a sign-in method.</comment>
   </data>
   <data name="sign_in_with_your_apple_id_to" xml:space="preserve">
     <value>अपने Apple ID से साइन इन करें और उसे साइन-इन विधि के रूप में जोड़ें।</value>
@@ -8519,6 +8751,10 @@
   <data name="site_ext_setting_up" xml:space="preserve">
     <value>सेट किया जा रहा है…</value>
     <comment>Extension status: setup in flight</comment>
+  </data>
+  <data name="site_gift_discount_redeem_rule" xml:space="preserve">
+    <value>2 या उससे ज़्यादा उपहार वर्षों वाले छूट पैक आपके अपने खाते से, या स्वागत ऑफ़र पा चुके किसी खाते से रिडीम नहीं किए जा सकते।</value>
+    <comment>ur.io gift page (/gift): one line on the gift purchase page, the rule for discounted packs. A pack of 2 or more gift years bought in one order costs less per gift; its codes can't be redeemed by the buyer's own account or by an account that got the welcome offer (the discounted first year of Pro for new members; use the words of welcome_offer_eyebrow). The refusals are gift_redeem_error_own_gift and gift_redeem_error_welcome_offer. Keep the number 2.</comment>
   </data>
   <data name="site_install_app" xml:space="preserve">
     <value>ऐप इंस्टॉल करें</value>
@@ -9662,6 +9898,38 @@
     <value>ट्रांसपोर्ट</value>
     <comment>Title of the transport distribution bar under the client statistics chart and of the transport settings editor.</comment>
   </data>
+  <data name="trial_reminder_body" xml:space="preserve">
+    <value>तब UR Pro नवीनीकृत होगा। आप उससे पहले कभी भी रद्द कर सकते हैं।</value>
+    <comment>Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the price charged after the trial is not known. Then = when the trial ends (the title has the date). Keep UR Pro (the plan's name) unchanged.</comment>
+  </data>
+  <data name="trial_reminder_body_monthly" xml:space="preserve">
+    <value>उसके बाद UR Pro हर महीने {} पर नवीनीकृत होगा। आप उससे पहले कभी भी रद्द कर सकते हैं।</value>
+    <comment>Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the plan after the trial is monthly. Then = when the trial ends. {price} is the monthly price charged then, with its currency. Keep UR Pro (the plan's name) unchanged.</comment>
+  </data>
+  <data name="trial_reminder_body_yearly" xml:space="preserve">
+    <value>उसके बाद UR Pro हर साल {} पर नवीनीकृत होगा। आप उससे पहले कभी भी रद्द कर सकते हैं।</value>
+    <comment>Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the plan after the trial is yearly. Then = when the trial ends. {price} is the yearly price charged then, with its currency (for example $39.99). Keep UR Pro (the plan's name) unchanged.</comment>
+  </data>
+  <data name="trial_reminder_title" xml:space="preserve">
+    <value>आपका मुफ़्त ट्रायल {} को खत्म होगा</value>
+    <comment>Title of the local notification the app sends 2 days before a free trial ends (on by default; the Settings switch settings_trial_reminder turns it off, and on Android it is posted to the notification_channel_trial_reminders channel). "Free trial" is the plan's state, as in offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. The body is trial_reminder_body_yearly, trial_reminder_body_monthly or trial_reminder_body.</comment>
+  </data>
+  <data name="trial_status_no_renew" xml:space="preserve">
+    <value>मुफ़्त ट्रायल {} को खत्म होगा। आपकी योजना नवीनीकृत नहीं होगी, इसलिए आपसे कोई शुल्क नहीं लिया जाएगा।</value>
+    <comment>Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the customer has turned off renewal: the plan ends with the trial and nothing is charged. "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. It = the plan.</comment>
+  </data>
+  <data name="trial_status_renews" xml:space="preserve">
+    <value>मुफ़्त ट्रायल {} को खत्म होगा। तब आपकी योजना नवीनीकृत हो जाएगी।</value>
+    <comment>Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the price charged after the trial is not known (otherwise trial_status_then_yearly or trial_status_then_monthly). "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. Then = on that day.</comment>
+  </data>
+  <data name="trial_status_then_monthly" xml:space="preserve">
+    <value>मुफ़्त ट्रायल {0} को खत्म होगा। उसके बाद हर महीने {1}।</value>
+    <comment>Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the plan it turns into is monthly (trial_status_then_yearly is the yearly plan's). "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. {price} is the monthly price charged then, with its currency.</comment>
+  </data>
+  <data name="trial_status_then_yearly" xml:space="preserve">
+    <value>मुफ़्त ट्रायल {0} को खत्म होगा। उसके बाद हर साल {1}।</value>
+    <comment>Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the plan it turns into is yearly (trial_status_then_monthly is the monthly plan's). "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. {price} is the yearly price charged then, with its currency (for example $39.99).</comment>
+  </data>
   <data name="trusted_by_over_100_000_private_networks" xml:space="preserve">
     <value>100,000 से अधिक निजी नेटवर्क द्वारा विश्वसनीय</value>
     <comment>Used in Shared/Views/Introduction/IntroductionView.swift.</comment>
@@ -10483,6 +10751,18 @@
   <data name="write_it_down_and_store_it_somewhere" xml:space="preserve">
     <value>इसे लिखकर किसी सुरक्षित जगह पर रखें। अगर यह खो गया, तो आप अपने खाते तक पहुंच खो देंगे।</value>
     <comment>A warning message that instructs the user to write down their seedphrase and store it in a secure location.</comment>
+  </data>
+  <data name="x" xml:space="preserve">
+    <value>X</value>
+    <comment>A label for X sign-in: the sign-in method in the account's list, and (apple) the Sessions screen's sign-in method of a session created with Sign in with X.</comment>
+  </data>
+  <data name="x_sign_in_method_added" xml:space="preserve">
+    <value>X साइन-इन विधि जोड़ी गई</value>
+    <comment>Snackbar message displayed when an X sign-in method is successfully added.</comment>
+  </data>
+  <data name="x_sign_in_unavailable" xml:space="preserve">
+    <value>X से साइन इन अभी उपलब्ध नहीं है। साइन इन करने का कोई और तरीका आज़माएँ।</value>
+    <comment>Sign-in screen and the add sign-in method sheet: the server has no X sign-in configured yet (not_configured).</comment>
   </data>
   <data name="yearly" xml:space="preserve">
     <value>वार्षिक</value>

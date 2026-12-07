@@ -22,10 +22,17 @@
 // them to the sdk's at compile time, and tests/reengage_in_app_test.go to the
 // sdk header when one is around.
 //
+// The same timer keeps the trial reminder (SubscriptionState.h), the sdk's
+// other family of local notifications, under its own key: a connection
+// reminders' plan never cancels it, it is never taken as one of their days,
+// and when its moment comes it is handed back to the trial's code
+// (TakeDueOf), which posts it.
+//
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <optional>
@@ -52,6 +59,13 @@ inline constexpr const char* kReasonOther = "other";
 
 // A reminder notification's kind (LocalNotificationKindReengageReminder).
 inline constexpr const char* kKindReminder = "reengage.reminder";
+// The trial reminder's kind (LocalNotificationKindTrialReminder, sdk
+// subscription_state.go): the other family the timer keeps.
+inline constexpr const char* kKindTrialReminder = "trial.reminder";
+
+// The kinds of local notification the app's one timer keeps: the connection
+// reminders and the trial reminder.
+inline bool KeepsKind(std::string_view kind) { return kind == kKindReminder || kind == kKindTrialReminder; }
 
 // The platform's product name, which the connection fixes line names.
 inline constexpr const wchar_t* kPlatformName = L"Windows";
@@ -175,13 +189,15 @@ class ReminderSchedule {
  public:
   // A plan: every key in `cancelKeys` is cancelled, then each reminder is kept
   // under its key, a later one with the same key replacing an earlier one. A
-  // notification of another kind is not this app's to show: it is left out.
+  // notification of a kind the timer does not keep (KeepsKind) is not this
+  // app's to show: it is left out. A family's plan names only its own keys, so
+  // it never cancels the other family's reminder.
   void Apply(const std::vector<std::string>& cancelKeys, const std::vector<Reminder>& reminders) {
     std::erase_if(pending_, [&](const Reminder& pending) {
       return std::find(cancelKeys.begin(), cancelKeys.end(), pending.key) != cancelKeys.end();
     });
     for (const Reminder& reminder : reminders) {
-      if (reminder.kind != kKindReminder || reminder.key.empty()) continue;
+      if (!KeepsKind(reminder.kind) || reminder.key.empty()) continue;
       std::erase_if(pending_, [&](const Reminder& pending) { return pending.key == reminder.key; });
       pending_.push_back(reminder);
     }
@@ -193,19 +209,30 @@ class ReminderSchedule {
 
   const std::vector<Reminder>& Pending() const { return pending_; }
 
-  // The days of the reminders whose moment has come at `nowMillis`, latest day
-  // first, taken out of the pending set: the app asks the sdk for each in turn
-  // until it hands one out.
+  // The days of the connection reminders whose moment has come at
+  // `nowMillis`, latest day first, taken out of the pending set: the app asks
+  // the sdk for each in turn until it hands one out. The trial reminder stays
+  // (TakeDueOf).
   std::vector<std::int64_t> TakeDue(std::int64_t nowMillis) {
     std::vector<std::int64_t> days;
     std::erase_if(pending_, [&](const Reminder& pending) {
-      if (nowMillis < pending.fireAtMillis) return false;
+      if (pending.kind != kKindReminder || nowMillis < pending.fireAtMillis) return false;
       days.push_back(pending.day);
       return true;
     });
     std::sort(days.begin(), days.end(), std::greater<>());
     days.erase(std::unique(days.begin(), days.end()), days.end());
     return days;
+  }
+
+  // Whether a reminder of `kind` (the trial reminder's) came due at
+  // `nowMillis`, taken out of the pending set: its family's code posts it.
+  bool TakeDueOf(std::string_view kind, std::int64_t nowMillis) {
+    const std::size_t before = pending_.size();
+    std::erase_if(pending_, [&](const Reminder& pending) {
+      return pending.kind == kind && pending.fireAtMillis <= nowMillis;
+    });
+    return pending_.size() != before;
   }
 
   // How long to wait before looking again, in milliseconds, at most the

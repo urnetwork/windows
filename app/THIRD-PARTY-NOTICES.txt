@@ -123,8 +123,9 @@ https://github.com/Templarian/MaterialDesign
 URnetwork draws nine of these icons, each one path, unmodified, embedded as
 path data (app/src/App/SessionGlyphs.h): head-outline on the Account Sessions
 row, and android, apple, microsoft-windows, linux, web, console, server and help
-as the device logos on the Sessions page. The icons are licensed under the
-Apache License, Version 2.0. The collection's license:
+as the device logos on the Sessions page; apple is also the mark of the Sign in
+with Apple button. The icons are licensed under the Apache License, Version
+2.0. The collection's license:
 
   Pictogrammers Free License
   --------------------------
@@ -400,6 +401,39 @@ The Bittensor logo, the symbol of the TAO currency, is the Opentensor
 Foundation's, shown as its graphic standards allow: unaltered, in black or
 white. It comes from the Bittensor media kit:
   https://github.com/latent-to/developer-docs/tree/main/static/bittensor-media-assets
+
+===============================================================================
+mldsa-native - Post-Quantum Cryptography Alliance
+https://github.com/pq-code-package/mldsa-native
+
+Copyright (c) The mldsa-native project authors
+Copyright (c) The mlkem-native project authors
+Copyright (c) 2020 Dougall Johnson
+Copyright (c) 2022 Arm Limited
+
+URnetwork vendors the v2.1.0 C sources (mldsa/, without the assembly backends)
+under app/third_party/mldsa-native and compiles them into the update helper
+(URnetworkUpdate.exe), which uses them only to verify the ML-DSA-87 signature
+of a release. Offered under Apache-2.0 OR ISC OR MIT; used under the MIT
+License:
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in
+  all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
 
 ===============================================================================
 Note: URnetworkSdk.dll (the Go/cgo SDK) statically links additional open-source

@@ -167,13 +167,17 @@ struct WfpConfig {
   // notification path.
   std::vector<std::string> host_resolvers_v4;
 
-  // Permit the ranges in NetPolicy.h's kLocalBypassV4. Must stay true while the
-  // route set excludes them, or the firewall and the routing table disagree and
-  // the LAN silently stops working. Present as a field so the coupling is
-  // visible, not so it can be flipped casually.
+  // Permit the ranges in NetPolicy.h's kLocalBypassV4 and kLocalBypassV6, in
+  // every state. Must stay true while the route set excludes them, or the
+  // firewall and the routing table disagree and the LAN silently stops working.
+  // Present as a field so the coupling is visible, not so it can be flipped
+  // casually.
   bool allow_lan = true;
 
-  // Block IPv6 at the two v6 ALE layers while Armed or Connecting. A Connected
+  // Block IPv6 at the two v6 ALE layers while Armed or Connecting, but for the
+  // local ranges (net::kLocalBypassV6, lifted through it by the LAN permit, as
+  // local IPv4 is through the v4 floor; owner decision, 2026-12-05, Question
+  // 50), NDP, DHCPv6 and local discovery. A Connected
   // v4-only tunnel (tunnel_ipv6 false) deliberately leaves host IPv6 on the
   // physical network: Wintun received no IPv6 address, route, or DNS server,
   // and we do not turn that absence into a blackhole. A dual-stack tunnel
@@ -188,11 +192,14 @@ struct WfpConfig {
   // fallback happens in milliseconds.
   bool block_ipv6_when_disconnected = true;
 
-  // Block LLMNR (5355), mDNS (5353) and NetBIOS name service (137/138/139).
-  // Port 53 is not the only way a name becomes an address, and LLMNR in
-  // particular fires on ANY DNS failure — which is precisely the state this
-  // policy creates. Costs local device discovery (printers, casting) while
-  // connected; that is the trade, and it is why this is a field.
+  // Block LLMNR (5355), mDNS (5353) and NetBIOS name service (137/138/139),
+  // all but local discovery. Port 53 is not the only way a name becomes an
+  // address: a unicast query to a host's 5353 or 5355, or NetBIOS, would
+  // resolve around the tunnel resolver. Local discovery stays open in every
+  // state, the kill switch included (owner decision, 2026-12-05), as on iOS,
+  // macOS and Android: mDNS to 224.0.0.251 and ff02::fb and LLMNR to
+  // 224.0.0.252 and ff02::1:3, UDP, are lifted out of the blocks (WfpPolicy.cpp
+  // filter 13a), so printers, casting and the LAN's names keep working.
   bool block_local_name_resolution = true;
 
   // Full path to urnetworkd.exe. The single most important exemption: without

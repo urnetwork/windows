@@ -34,6 +34,7 @@
 #include "AddSignIn.h"
 #include "GuestConversion.h"
 #include "SdkHost.h"
+#include "SsoButton.h"
 
 namespace urnw {
 
@@ -256,13 +257,16 @@ class AuthCodeSheet : public std::enable_shared_from_this<AuthCodeSheet> {
 
 // ---- Add auth method (apple AddAuthSheet, ur.io AddSignInSheet) -------------
 //
-// The options every app offers (AddSignIn.h), in order: Apple, Google,
-// Microsoft, a Solana or Bittensor wallet, and an email or phone.
+// The options every app offers (AddSignIn.h), in order: the sign-in screen's
+// single sign-on stack (Google, Apple, Microsoft, X: the ones the api
+// completes, SdkHost::GetSignInMethods, asked when the sheet opens), a Solana
+// or Bittensor wallet, and an email or phone.
 // - Email/phone + password, then the emailed code: added (onChanged reloads
 //   the methods, the dialog closes) only once the code is verified
 //   (GuestConversion, the flow the guest conversion uses).
-// - Apple / Google / Microsoft: the provider's web flow in the browser under
-//   an add-owned attempt (SdkHost::SsoTokenForAdd), then addAuth{auth_jwt}.
+// - Google / Apple / Microsoft / X: the provider's web flow in the browser
+//   under an add-owned attempt (SdkHost::SsoTokenForAdd), then
+//   addAuth{auth_jwt}, from the sign-in screen's button (SsoButton.h).
 // - Solana: Phantom or Solflare through the ur.io bridge signs a fresh
 //   challenge (SdkHost::SignSolanaForAdd), then addAuth{wallet_auth}.
 // - Bittensor: the shared chooser's wallets (BittensorWalletFlow.h) through the
@@ -285,6 +289,12 @@ class AddAuthSheet : public std::enable_shared_from_this<AddAuthSheet> {
       : sdk_(sdk), onChanged_(std::move(onChanged)) {}
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
   void Render();
+  // The picker's options for the providers the api completes (nullopt until
+  // it answers: the sdk's default). A provider no longer offered gives the
+  // sheet back its default method, its step abandoned.
+  void RenderMethods();
+  // the api's answer; nullopt is a request that failed, and changes nothing
+  void ApplySignInMethods(std::optional<std::vector<std::string>> methods);
   void SelectMethod(add_sign_in::Method method);
   void StartWallet(add_sign_in::WalletChain chain, std::string const& walletId);
 
@@ -295,6 +305,10 @@ class AddAuthSheet : public std::enable_shared_from_this<AddAuthSheet> {
   std::unique_ptr<add_sign_in::AddSignInSession> addSession_;
   std::unique_ptr<add_sign_in::AddSignInFlow> add_;
   add_sign_in::Method method_ = add_sign_in::kDefaultMethod;
+  // the picker's options, in its order (add_sign_in::SheetMethods), and the
+  // providers the api said it completes
+  std::vector<add_sign_in::Method> methods_;
+  std::optional<std::vector<std::string>> apiSignInMethods_;
   // the status line while the browser is open ("" for none)
   winrt::hstring browserHint_;
   std::string addedMessageKey_;
@@ -303,7 +317,9 @@ class AddAuthSheet : public std::enable_shared_from_this<AddAuthSheet> {
   winrt::Microsoft::UI::Xaml::Controls::RadioButtons methodPicker_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel providerPanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock providerHint_{nullptr};
-  winrt::Microsoft::UI::Xaml::Controls::Button providerButton_{nullptr};
+  // one single sign-on button per provider, the sign-in screen's look; the
+  // selected method's shows
+  std::vector<kit::SsoButton> providerButtons_;
   winrt::Microsoft::UI::Xaml::Controls::StackPanel walletPanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock statusText_{nullptr};
   std::vector<winrt::Microsoft::UI::Xaml::Controls::Button> walletButtons_;

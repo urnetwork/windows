@@ -10,14 +10,19 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+#include <algorithm>
 #include <array>
 #include <cctype>
 #include <cstdint>
+#include <fstream>
 #include <iostream>
 #include <optional>
+#include <sstream>
 #include <string>
 #include <string_view>
+#include <vector>
 
+#include "ReleaseSignatures.h"
 #include "UpdateSignature.h"
 
 using namespace urnw::update;
@@ -108,6 +113,53 @@ void Rfc8032() {
     carry = sum >> 8;
   }
   Check(!VerifyEd25519(pk2, malleated, FromHexString("72")), "S + L is refused");
+  auto sEqualsL = sig2;
+  for (int i = 0; i < 32; ++i) sEqualsL[32 + i] = sig_detail::kL[i];
+  Check(!VerifyEd25519(pk2, sEqualsL, FromHexString("72")), "S = L is refused");
+  auto flippedS = sig2;
+  flippedS[40] ^= 1;
+  Check(!VerifyEd25519(pk2, flippedS, FromHexString("72")), "a flipped S bit does not");
+  auto flippedKey = pk2;
+  flippedKey[3] ^= 1;
+  Check(!VerifyEd25519(flippedKey, sig2, FromHexString("72")), "a flipped key bit does not");
+  Check(!VerifyEd25519(pk2, sig2, FromHexString("73")), "a flipped message bit does not");
+
+  const auto pk3 = FromHex<32>("fc51cd8e6218a1a38da47ed00230f0580816ed13ba3303ac5deb911548908025");
+  const auto sig3 = FromHex<64>(
+      "6291d657deec24024827e69c3abe01a30ce548a284743a445e3680d7db5ac3ac18ff9b538d16f290ae67f760984dc6594a7c15e9716ed28dc027beceea1ec40a");
+  Check(VerifyEd25519(pk3, sig3, FromHexString("af82")), "RFC 8032 test 3 verifies");
+  Check(!VerifyEd25519(pk3, sig3, FromHexString("af83")), "RFC 8032 test 3 on a flipped message bit does not");
+
+  // Non-canonical encodings (RFC 8032 5.1.3: y >= p fails; x = 0 with the
+  // sign bit set fails). A key that decodes to the identity makes [S]B = R
+  // the whole check, so S = 1 and R = B "verify" under it unless the
+  // encoding is refused.
+  std::array<std::uint8_t, 64> baseSig{};
+  baseSig[0] = 0x58;
+  for (int i = 1; i < 32; ++i) baseSig[i] = 0x66;
+  baseSig[32] = 1;
+  std::array<std::uint8_t, 32> identity{};
+  identity[0] = 1;
+  Check(VerifyEd25519(identity, baseSig, "m"), "control: the canonical identity key accepts R = B, S = 1");
+  std::array<std::uint8_t, 32> yPlusP{};  // y = p + 1
+  yPlusP[0] = 0xee;
+  for (int i = 1; i < 31; ++i) yPlusP[i] = 0xff;
+  yPlusP[31] = 0x7f;
+  Check(!VerifyEd25519(yPlusP, baseSig, "m"), "a key with y >= p is refused");
+  auto negZero = identity;  // x = 0, sign bit 1
+  negZero[31] |= 0x80;
+  Check(!VerifyEd25519(negZero, baseSig, "m"), "a key with x = 0 and the sign bit set is refused");
+  auto nonCanonicalR = baseSig;  // R = B's y + p: same point, other bytes
+  {
+    int carry = 0;
+    for (int i = 0; i < 32; ++i) {
+      const int pByte = i == 0 ? 0xed : i == 31 ? 0x7f : 0xff;
+      const int sum = nonCanonicalR[i] + pByte + carry;
+      nonCanonicalR[i] = static_cast<std::uint8_t>(sum);
+      carry = sum >> 8;
+    }
+  }
+  Check(!VerifyEd25519(identity, nonCanonicalR, "m"), "a non-canonical R is refused");
 }
 
 void Base64() {
@@ -183,12 +235,104 @@ void Decisions() {
 
 }  // namespace
 
-int main() {
+// ReleaseSignatures.h: what is built in, and the strict reading of
+// SHA256SUMS.sigs and of release versions.
+void ReleaseSignaturesBasics() {
+  Check(kSigState == SigState::State0, "the helper is in State0 (ML-DSA-87 only logged) until a release moves it");
+  Check(kRequireBothFrom.empty(), "RequireBothFrom is set only after release A");
+  const auto& keys = ReleaseKeys();
+  Check(keys.size() == 4, "four built-in keys: a daily key and a spare of each kind");
+  Check(keys[0].kind == "ed25519" && keys[0].publicKey.size() == 32 &&
+            std::equal(keys[0].publicKey.begin(), keys[0].publicKey.end(), ReleasePublicKey().begin()),
+        "today's Ed25519 key comes first");
+  for (const auto& key : keys) {
+    Check(key.publicKey.size() == (key.kind == "ed25519" ? 32u : 2592u), "built-in key " + key.keyId + " decodes");
+  }
+  Check(ParseReleaseVersion("2026.12.4-1112000000").has_value(), "a release version parses");
+  Check(ParseReleaseVersion("v2026.12.4").has_value(), "a date version parses");
+  Check(!ParseReleaseVersion("2026.12").has_value(), "a version needs a day");
+  Check(!ParseReleaseVersion("2026.12.4-").has_value(), "a dash needs a number");
+  Check(!ParseReleaseVersion("26.12.4").has_value(), "a year has four digits");
+  std::string error;
+  Check(ParseSigs("urnetwork-signatures 1\n", error).has_value(), "a header alone is a readable, empty file");
+  for (std::string_view bad : {"", "urnetwork-signatures 1", "urnetwork-signatures 2\n", "urnetwork-signatures 1\n\n",
+                               "urnetwork-signatures 1\nED25519 0011223344556677 AAAA\n",
+                               "urnetwork-signatures 1\ned25519 00112233445566 AAAA\n",
+                               "urnetwork-signatures 1\ned25519 0011223344556677 AA AA\n",
+                               "urnetwork-signatures 1\ned25519 0011223344556677 A\n",
+                               "urnetwork-signatures 1\ned25519 0011223344556677 AAAA\ned25519 0011223344556677 AAAA\n"}) {
+    Check(!ParseSigs(bad, error).has_value(), "unreadable: " + std::string(bad));
+  }
+}
+
+// The shared cases of connect/releasesig, as tests/update_signature_test.go
+// writes them: "key <kind> <id> <base64>" lines, then per case "case <name>",
+// "version", "file", "require", "actual", "sums"/"sig"/"sigs" (base64, "-"
+// for a file the release does not have, "=" for an empty one)
+// and "want <state 0> <state 1> <state 2> <state 3>".
+void SharedCases(const char* path) {
+  std::ifstream in(path);
+  Check(in.good(), std::string("read the shared cases ") + path);
+  std::vector<TrustedKey> keys;
+  int cases = 0;
+  std::string line;
+  std::string name, version, file, require, actual;
+  std::optional<std::string> files[3];
+  const auto field = [](const std::string& value) -> std::optional<std::string> {
+    if (value == "-") return std::nullopt;
+    if (value == "=") return std::string();  // there, and empty
+    const auto bytes = DecodeBase64(value);
+    return bytes ? std::optional(std::string(bytes->begin(), bytes->end())) : std::optional<std::string>("(bad base64)");
+  };
+  while (std::getline(in, line)) {
+    std::istringstream words(line);
+    std::string kind;
+    words >> kind;
+    if (kind == "key") {
+      std::string keyKind, keyId, base64;
+      words >> keyKind >> keyId >> base64;
+      keys.push_back({keyKind, keyId, DecodeBase64(base64).value_or(std::vector<std::uint8_t>{})});
+    } else if (kind == "case") {
+      std::getline(words >> std::ws, name);
+      files[0] = files[1] = files[2] = std::nullopt;
+    } else if (kind == "version") {
+      words >> version;
+    } else if (kind == "file") {
+      words >> file;
+    } else if (kind == "require") {
+      words >> require;
+      if (require == "-") require.clear();
+    } else if (kind == "actual") {
+      words >> actual;
+    } else if (kind == "sums" || kind == "sig" || kind == "sigs") {
+      std::string value;
+      words >> value;
+      files[kind == "sums" ? 0 : kind == "sig" ? 1 : 2] = field(value);
+    } else if (kind == "want") {
+      ++cases;
+      for (int state = 0; state < 4; ++state) {
+        std::string want;
+        words >> want;
+        const ReleaseSignaturesCheck check = CheckReleaseSignatures(
+            keys, static_cast<SigState>(state), require, version, files[0], files[1], files[2], file, actual);
+        const std::string got = check.verdict == SignatureVerdict::Verified   ? "accept"
+                                : check.verdict == SignatureVerdict::Unsigned ? "accept-unsigned"
+                                                                              : "refuse";
+        Check(got == want, name + ", state " + std::to_string(state) + ": " + got + " (" + check.reason + "), want " + want);
+      }
+    }
+  }
+  Check(cases >= 25, "the shared cases ran: " + std::to_string(cases));
+}
+
+int main(int argc, char** argv) {
   Sha512KnownAnswers();
   Rfc8032();
   Base64();
   Sums();
   Decisions();
+  ReleaseSignaturesBasics();
+  if (argc > 1) SharedCases(argv[1]);
   std::cout << (gFailures == 0 ? "PASS" : "FAIL") << " update-signature-tests: " << gCases << " checks, "
             << gFailures << " failures\n";
   return gFailures == 0 ? 0 : 1;

@@ -23,6 +23,7 @@
 #include <iostream>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "BalanceGate.h"
 #include "DataInfo.h"
@@ -63,8 +64,18 @@ struct FakeSinks {
   int connects = 0;
   int upgrades = 0;
   int dataLimitNotices = 0;
+  // the sdk's quiet time: how often it was asked and told, and its answers in
+  // turn, then that the notice alerts
+  int quietTimeAsks = 0;
+  int noticesEnded = 0;
+  std::vector<bool> quietTimeAnswers;
   void Notice() { ++notices; }
   void DataLimitNotice() { ++dataLimitNotices; }
+  bool QuietTimeAlerts() {
+    const size_t at = static_cast<size_t>(quietTimeAsks++);
+    return at < quietTimeAnswers.size() ? quietTimeAnswers[at] : true;
+  }
+  void NoticeEnded() { ++noticesEnded; }
   void Disconnect() { ++disconnects; }
   void Connect() { ++connects; }
   void Upgrade() { ++upgrades; }
@@ -276,6 +287,47 @@ void TestNotice() {
     ReactToBalancePush(tracker, false, false, false, sinks);
     ReactToBalancePush(tracker, false, true, true, sinks);
     Check(sinks.notices == 0, "notice: never for a funded account");
+  }
+}
+
+// (c2) the sdk's quiet time: near the end of the data, episodes come and go,
+// and each new one popped up a balloon. A new notice asks the quiet time, and
+// one it says is back too soon posts no balloon; the end of an episode that
+// posted tells it. One quiet time serves both notices.
+void TestNoticeQuietTime() {
+  {
+    GateNoticeTracker tracker;
+    FakeSinks sinks;
+    sinks.quietTimeAnswers = {true, false};
+    ReactToBalancePush(tracker, true, false, false, sinks);
+    ReactToBalancePush(tracker, true, false, false, sinks);
+    Check(sinks.notices == 1 && sinks.quietTimeAsks == 1, "quiet time: asked once for the first notice");
+    ReactToBalancePush(tracker, false, false, false, sinks);
+    ReactToBalancePush(tracker, false, false, false, sinks);
+    Check(sinks.noticesEnded == 1, "quiet time: told once when the episode ended");
+    ReactToBalancePush(tracker, true, false, false, sinks);
+    Check(sinks.quietTimeAsks == 2, "quiet time: asked for the next episode's notice");
+    Check(sinks.notices == 1, "quiet time: a notice back too soon posts no balloon");
+  }
+  {
+    // an episode that posted nothing ends without telling it
+    GateNoticeTracker tracker;
+    FakeSinks sinks;
+    ReactToBalancePush(tracker, true, true, false, sinks);
+    ReactToBalancePush(tracker, false, true, false, sinks);
+    Check(sinks.quietTimeAsks == 0 && sinks.noticesEnded == 0,
+          "quiet time: a supporter's episode neither asks nor tells");
+  }
+  {
+    // the data limit notice asks and tells the same way
+    GateNoticeTracker tracker;
+    FakeSinks sinks;
+    sinks.quietTimeAnswers = {false};
+    ReactToDataLimitPush(tracker, true, true, sinks);
+    Check(sinks.quietTimeAsks == 1 && sinks.dataLimitNotices == 0,
+          "quiet time: a data limit notice back too soon posts no balloon");
+    ReactToDataLimitPush(tracker, false, false, sinks);
+    Check(sinks.noticesEnded == 1, "quiet time: told when the data limit episode ended");
   }
 }
 
@@ -1009,6 +1061,7 @@ int main() {
   TestFailedOffersDisconnectBesideRetry();
   TestNoAutoDisconnect();
   TestNotice();
+  TestNoticeQuietTime();
   TestTrayConnectBlockedOutOfBalance();
   TestStartConnectBlockedOutOfBalance();
   TestAlreadyConnectedKept();

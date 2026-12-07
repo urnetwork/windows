@@ -182,6 +182,10 @@ void LoginPage::Initialize() {
     if (auto self = weak.get()) self->login().ApplyLoginLayout();
   });
   ApplyLoginLayout();
+
+  // the single sign-on stack shows the sdk's default (ApplyStrings) until the
+  // api says which providers it completes
+  RefreshSignInMethods();
 }
 
 // THE THREE AFFORDANCES THE OWNER ASKED FOR BY NAME — Sign in with Seedphrase,
@@ -259,6 +263,9 @@ void LoginPage::ApplyLoginLayout() {
 void LoginPage::SetPresentationActive(bool active) {
   presentationActive_ = active;
   UpdateCarouselRunning();
+  // The sign-in screen came back on screen: the api may complete another
+  // provider since it was last asked (the owner configures one on the server).
+  if (active && w_.LoginRoot().Visibility() == Visibility::Visible) RefreshSignInMethods();
 }
 
 // Only the initial step shows the carousel; the later steps collapse the whole
@@ -276,13 +283,14 @@ void LoginPage::UpdateCarouselRunning() {
 
 void LoginPage::ApplyStrings() {
   // sign in — initial. The login stack rule every app follows (ur.io
-  // ConnectDialog is the reference): the full-width pills (Microsoft beside
-  // Google), then the other ways in as square icon tiles four per row, then a
-  // bare centred "or" and the email / phone field with its URTextInputLabel
-  // above it.
-  w_.GoogleSignInText().Text(Loc("sign_in_with_google"));
-  w_.MicrosoftSignInText().Text(Loc("sign_in_with_microsoft"));
-  w_.AppleSignInText().Text(Loc("sign_in_with_apple"));
+  // ConnectDialog is the reference): the full-width pills (the single sign-on
+  // stack, Google, Apple, Microsoft and X, then Create Instant Account), then
+  // the other ways in as square icon tiles four per row, then a bare centred
+  // "or" and the email / phone field with its URTextInputLabel above it. The
+  // stack is the sdk's default until the api answers (Initialize asks it); its
+  // buttons carry their own labels and names (SsoButton).
+  for (auto& button : ssoButtons_) button.ApplyStrings();
+  RenderSsoStack();
   w_.InstantAccountButton().Content(LocBox("create_instant_account"));
   // The tiles carry a one-word caption; the sentence each stands for is their
   // UIA name (ApplySignInAutomationNames). Secret key is the seedphrase sign-in
@@ -367,17 +375,11 @@ void LoginPage::ApplyStrings() {
   w_.SendResetButton().Content(LocBox("send_reset_link_2"));
 }
 
-// The pills' content is a Viewbox + a TextBlock inside a StackPanel and the
-// tiles' an icon over a caption, not a string, so ContentControl derives NO
-// name from them and UIA announced each as an unnamed button. A tile's caption
-// is deliberately one word ("Bittensor"); the name is the whole sentence.
+// The tiles' content is an icon over a caption, not a string, so
+// ContentControl derives NO name from it and UIA announced each as an unnamed
+// button. A tile's caption is deliberately one word ("Bittensor"); the name is
+// the whole sentence. The single sign-on pills name themselves (SsoButton).
 void LoginPage::ApplySignInAutomationNames() {
-  Automation::AutomationProperties::SetName(w_.GoogleSignInButton(),
-                                            Loc("sign_in_with_google"));
-  Automation::AutomationProperties::SetName(w_.MicrosoftSignInButton(),
-                                            Loc("sign_in_with_microsoft"));
-  Automation::AutomationProperties::SetName(w_.AppleSignInButton(),
-                                            Loc("sign_in_with_apple"));
   Automation::AutomationProperties::SetName(w_.SeedphraseSignInButton(),
                                             Loc("sign_in_with_seedphrase"));
   Automation::AutomationProperties::SetName(w_.AuthCodeButton(),
@@ -411,6 +413,8 @@ void LoginPage::ResetToInitialStep() {
   ShowLoginStep(LoginStep::Initial);
   // a server switch is another space, with its own connection region
   RefreshConnectingFrom();
+  // and the sign-in screen is up again: the providers the api completes now
+  RefreshSignInMethods();
 }
 
 // An InfoBar at the top of the initial step, in the page's Informational
@@ -778,7 +782,8 @@ bool LoginPage::ShowPasswordResetError(urnw::VerifySendNotice const& notice) {
 
 // ---- create network (sign-up) ----
 
-void LoginPage::EnterCreateStep(std::string const& userAuth, CreateMode mode) {
+void LoginPage::EnterCreateStep(std::string const& userAuth, CreateMode mode,
+                                std::string const& suggestedName) {
   loginUserAuth_ = userAuth;
   createMode_ = mode;
   // wallet auth and an SSO id token are the same shape on this step: the
@@ -794,7 +799,7 @@ void LoginPage::EnterCreateStep(std::string const& userAuth, CreateMode mode) {
   w_.CreatePasswordHint().Visibility(walletMode ? Visibility::Collapsed : Visibility::Visible);
   w_.BonusAppliedChip().Visibility(Visibility::Collapsed);
 
-  w_.CreateNameBox().Text(L"");
+  w_.CreateNameBox().Text(H(suggestedName));
   w_.CreatePasswordBox().Password(L"");
   w_.TermsCheck().IsChecked(false);
   w_.BonusCodeBox().Text(L"");
@@ -802,6 +807,14 @@ void LoginPage::EnterCreateStep(std::string const& userAuth, CreateMode mode) {
   kit::ApplySupportingText(w_.CreateNameStatusText(), Loc("network_name_length_error"),
                            kit::ValidationState::NotChecked);
   if (nameCheck_) nameCheck_->Reset();
+  // A new X account's sign-up starts with the server's name for it (its
+  // handle, or the closest free name): checked at once, as a typed name is,
+  // and still the person's to change. The field's own edit, raised later,
+  // only checks it again.
+  if (nameCheck_ && !suggestedName.empty()) {
+    nameCheck_->Edited(kMinNetworkNameLength <= TrimWhitespace(suggestedName).size());
+    ShowNameCheck();
+  }
   bonusValid_ = false;
   bonusCapped_ = false;
   ++bonusCheckGeneration_;
@@ -1445,9 +1458,14 @@ void LoginPage::SetWalletSignInEnabled(bool enabled) {
   w_.BittensorSignInButton().IsEnabled(enabled);
   w_.SolanaSignInButton().IsEnabled(enabled);
   w_.AuthCodeButton().IsEnabled(enabled);
-  w_.GoogleSignInButton().IsEnabled(enabled);
-  w_.MicrosoftSignInButton().IsEnabled(enabled);
-  w_.AppleSignInButton().IsEnabled(enabled);
+  // the single sign-on stack, which a rebuild keeps (RenderSsoStack); a flow
+  // over takes its spinner with it
+  ssoEnabled_ = enabled;
+  if (enabled) ssoInFlight_.reset();
+  for (auto& button : ssoButtons_) {
+    button.Root().IsEnabled(enabled);
+    if (enabled) button.SetInFlight(false);
+  }
   w_.SeedphraseSignInButton().IsEnabled(enabled);
   w_.InstantAccountButton().IsEnabled(enabled);
   w_.BrowserSignInLink().IsEnabled(enabled);
@@ -1470,9 +1488,10 @@ void LoginPage::ApplyWalletSignInResult(urnw::AuthResult const& result) {
     EnterCreateStep(std::string(), CreateMode::Wallet);
     return;
   }
-  // the same shape for an SSO identity, with the retained id token instead
+  // the same shape for an SSO identity, with the retained id token instead,
+  // and X's name for the new network in the name field
   if (result.auth_needs_network) {
-    EnterCreateStep(std::string(), CreateMode::AuthJwt);
+    EnterCreateStep(std::string(), CreateMode::AuthJwt, result.network_name);
     return;
   }
   // on success ApplyAuthState swaps the panel for the home view; only an error
@@ -1523,25 +1542,30 @@ void LoginPage::OnWindowReactivated() {
   SetWalletSignInEnabled(true);
 }
 
-// ---- Sign in with Google / Apple / Microsoft (the provider's web flow) ------
+// ---- Sign in with Google / Apple / Microsoft / X (the provider's web flow) --
 // None has a native desktop flow here, so each opens a sign-in page in the
 // default browser: Google's and Apple's own with the api's callback as the
-// redirect, Microsoft's through the api's start endpoint; the api returns the
-// identity token on urnetwork://oauth/<provider>, which protocol activation
-// routes back into SdkHost (SdkHost::SignInWithSso checks the attempt's state
-// and nonce before authLogin, through the sdk's attempt for Microsoft).
-// Everything here does is disable the sign-in affordances while that is
-// happening and surface whatever comes back: SdkHost answers a Microsoft
-// cancel with no error, so nothing shows, and its other refusals in the
-// store's words.
+// redirect, Microsoft's and X's through the api's start endpoint; the api
+// returns the identity token on urnetwork://oauth/<provider>, which protocol
+// activation routes back into SdkHost (SdkHost::SignInWithSso checks the
+// attempt's state and nonce before authLogin, through the sdk's attempt for
+// Microsoft and X). All this page does is disable the sign-in affordances
+// while that is happening, with the clicked button's spinner, and surface
+// whatever comes back: SdkHost answers a cancel on Microsoft's or X's page
+// with no error, so nothing shows, and its other refusals in the store's
+// words.
 
-void LoginPage::StartSsoSignIn(const char* provider) {
+void LoginPage::StartSsoSignIn(sso::Provider provider) {
   SetInitialLoginError(hstring());
   SetWalletSignInEnabled(false);
   walletSignInInFlight_ = true;
+  // the clicked button's spinner, until the flow answers or the window comes
+  // back (SetWalletSignInEnabled(true) takes it)
+  ssoInFlight_ = provider;
+  for (auto& button : ssoButtons_) button.SetInFlight(button.provider() == provider);
   auto queue = w_.DispatcherQueue();
   auto weak = w_.get_weak();
-  Sdk().SignInWithSso(provider, [queue, weak](urnw::AuthResult r) {
+  Sdk().SignInWithSso(std::string(sso::MethodName(provider)), [queue, weak](urnw::AuthResult r) {
     queue.TryEnqueue([weak, r] {
       // ApplyWalletSignInResult already handles "authenticated but no network
       // yet" for both credentials and re-enables the buttons. A stale answer
@@ -1554,16 +1578,57 @@ void LoginPage::StartSsoSignIn(const char* provider) {
   });
 }
 
-void LoginPage::OnSignInWithGoogle(IInspectable const&, RoutedEventArgs const&) {
-  StartSsoSignIn("google");
+// ---- the single sign-on stack (SsoStack.h) ----------------------------------
+
+void LoginPage::RefreshSignInMethods() {
+  auto queue = w_.DispatcherQueue();
+  auto weak = w_.get_weak();
+  Sdk().GetSignInMethods([queue, weak, epoch = signInMethodsEpoch_](
+                             std::optional<std::vector<std::string>> methods) {
+    queue.TryEnqueue([weak, epoch, methods] {
+      if (auto self = weak.get()) self->login().ApplySignInMethods(epoch, methods);
+    });
+  });
 }
 
-void LoginPage::OnSignInWithApple(IInspectable const&, RoutedEventArgs const&) {
-  StartSsoSignIn("apple");
+void LoginPage::ForgetSignInMethods() {
+  ++signInMethodsEpoch_;
+  apiSignInMethods_.reset();
+  RenderSsoStack();
 }
 
-void LoginPage::OnSignInWithMicrosoft(IInspectable const&, RoutedEventArgs const&) {
-  StartSsoSignIn(urnet::AuthJwtTypeMicrosoft);
+void LoginPage::ApplySignInMethods(uint32_t epoch,
+                                   std::optional<std::vector<std::string>> methods) {
+  // a failed request keeps what shows (the sdk's default until a first
+  // answer), and an answer of the api before a Change Network API is not this
+  // api's
+  if (epoch != signInMethodsEpoch_ || !methods) return;
+  apiSignInMethods_ = std::move(methods);
+  RenderSsoStack();
+}
+
+void LoginPage::RenderSsoStack() {
+  const std::vector<sso::Provider> providers = SdkHost::SignInStack(apiSignInMethods_);
+  auto panel = w_.SsoStackPanel();
+  // an api that completes none of them: no row, and no gap for one
+  panel.Visibility(providers.empty() ? Visibility::Collapsed : Visibility::Visible);
+  bool unchanged = providers.size() == ssoButtons_.size();
+  for (size_t i = 0; unchanged && i < providers.size(); ++i) {
+    unchanged = ssoButtons_[i].provider() == providers[i];
+  }
+  if (unchanged) return;
+  panel.Children().Clear();
+  ssoButtons_.clear();
+  for (sso::Provider provider : providers) {
+    kit::SsoButton button(provider);
+    button.Root().Click([weak = w_.get_weak(), provider](auto const&, auto const&) {
+      if (auto self = weak.get()) self->login().StartSsoSignIn(provider);
+    });
+    button.Root().IsEnabled(ssoEnabled_);
+    button.SetInFlight(ssoInFlight_ == provider);
+    panel.Children().Append(button.Root());
+    ssoButtons_.push_back(button);
+  }
 }
 
 // ---- Sign in with a seedphrase (macOS LoginSeedphraseView) -----------------
@@ -1814,6 +1879,8 @@ winrt::fire_and_forget LoginPage::OnChangeNetworkServer(IInspectable const&,
   } catch (std::exception const& e) {
     urnw::LogError("network server sheet: {}", e.what());
   }
+  // a switch talks to another api, which lists its own providers
+  const bool switched = networkServerSheet_ && networkServerSheet_->Switched();
   networkServerSheet_.reset();
   // The sheet's VLESS button: the VLESS sheet in its place, for the space that
   // is active now, still under the one-sheet gate. A hide to the tray closes
@@ -1846,9 +1913,10 @@ winrt::fire_and_forget LoginPage::OnChangeNetworkServer(IInspectable const&,
   }
   w_.SetSheetOpen(false);
   // A switch re-derives the Api and the LocalState, so the flow starts over on
-  // whatever the new server says about this client. (The sign-in pills do not
-  // depend on the server: Google and Apple open the provider's own web flow,
-  // which needs only the api url for its callback.)
+  // whatever the new server says about this client, the single sign-on stack
+  // with it: the sdk's default until the new api says which providers it
+  // completes (ResetToInitialStep asks it).
+  if (switched) ForgetSignInMethods();
   ResetToInitialStep();
 }
 

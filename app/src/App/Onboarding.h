@@ -85,6 +85,10 @@ class Onboarding : public std::enable_shared_from_this<Onboarding> {
   void ApplyPrices();
   // POST /onboarding/offer/issue from the plan page (once per showing)
   void IssueOffer();
+  // The welcome offer decision, recorded once per showing in every arm as
+  // soon as the balance has loaded (offer.screen.eligible), keyed on the
+  // balance, never on whether the offer shows, so neither arm records it later
+  void RecordOfferDecision();
   void StartCheckout(bool yearly);
   int64_t StepElapsedMs() const;
 
@@ -130,7 +134,12 @@ class Onboarding : public std::enable_shared_from_this<Onboarding> {
   bool offerEnabled_ = true;      // not the offer.in_app holdout
   bool offerIssued_ = false;      // the issue call went out this showing
   bool introOfferShown_ = false;  // offer.screen.shown(intro_step) emitted
+  // paywall.shown went out for this presentation's plan page, offer page
+  bool planPaywallShown_ = false;
+  bool offerPaywallShown_ = false;
   bool standalone_ = false;       // ShowOffer: the offer page alone
+  // offer.screen.eligible(intro_step) sent this showing
+  bool offerDecisionRecorded_ = false;
   std::chrono::steady_clock::time_point stepShownAt_{};
 
   // top bar

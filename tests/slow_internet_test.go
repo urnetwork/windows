@@ -22,6 +22,7 @@ func TestSlowInternet(t *testing.T) {
 	project := readAppSource(t, "App.vcxproj")
 	for _, item := range []string{
 		`<ClInclude Include="SlowInternet.h" />`,
+		`<ClInclude Include="SleepClock.h" />`,
 		`<ClInclude Include="SlowInternetPill.h" />`,
 		`<ClCompile Include="SlowInternetPill.cpp" />`,
 	} {
@@ -67,9 +68,58 @@ func TestSlowInternetRejectsSkippingTheRecoveredState(t *testing.T) {
 
 // A balloon on every tray update rather than once an episode.
 func TestSlowInternetRejectsABalloonPerUpdate(t *testing.T) {
-	requireSlowInternetFailure(t, "      view.balloonDue = !facts.notified;\n",
-		"      view.balloonDue = true;\n",
+	requireSlowInternetFailure(t, "      view.balloonDue = !facts.notified && facts.presentation.slowNow;\n",
+		"      view.balloonDue = facts.presentation.slowNow;\n",
 		"FAIL the tray decision", "FAIL one balloon per episode")
+}
+
+// A balloon for a level that was back to normal, and only held.
+func TestSlowInternetRejectsABalloonForAHeldLevel(t *testing.T) {
+	requireSlowInternetFailure(t, "      view.balloonDue = !facts.notified && facts.presentation.slowNow;\n",
+		"      view.balloonDue = !facts.notified;\n",
+		"FAIL the tray decision", "FAIL no balloon for a level that is only held")
+}
+
+// An episode that ended as soon as nothing showed posted a balloon for each
+// return of a connection that comes and goes.
+func TestSlowInternetRejectsAnEpisodePerShowing(t *testing.T) {
+	requireSlowInternetFailure(t, "    if (!dwell_.episodeOpen()) notified_ = false;\n",
+		"    if (presentation_.phase == Phase::Hidden) notified_ = false;\n",
+		"FAIL a connection that comes and goes is one episode")
+}
+
+// Words from the last reading rather than the whole minute.
+func TestSlowInternetRejectsWordsFromTheLastReading(t *testing.T) {
+	requireSlowInternetFailure(t, "      saysFallback_ = SaysFallback(nowMillis, fallback);\n",
+		"      saysFallback_ = fallback;\n",
+		"FAIL the words are of the whole minute", "FAIL sleep is not slow time")
+}
+
+// The words and the numbers of the normal reading through the minimum stay.
+func TestSlowInternetRejectsTheNormalReadingsNumbers(t *testing.T) {
+	requireSlowInternetFailure(t, "      if (0 < depth) slowReading_ = *reading;\n",
+		"      slowReading_ = *reading;\n",
+		"FAIL the words are of the whole minute")
+}
+
+// Time asleep counted as slow: the first slow reading after a sleep showed.
+func TestSlowInternetRejectsSleepAsSlowTime(t *testing.T) {
+	requireSlowInternetFailure(t, "    if (sleptMillis <= 0 || !slow_) return;\n",
+		"    if (true || sleptMillis <= 0 || !slow_) return;\n",
+		"FAIL sleep is not slow time", "FAIL a quiet minute asleep ends the episode")
+}
+
+// Time the app was frozen counted as slow.
+func TestSlowInternetRejectsAFreezeAsSlowTime(t *testing.T) {
+	requireSlowInternetFailure(t, "    if (0 <= nextMillis_ && kFrozenMillis <= nowMillis - nextMillis_) {\n",
+		"    if (false && 0 <= nextMillis_) {\n",
+		"FAIL a frozen app is not slow time")
+}
+
+// The same sleep returned at every observation.
+func TestSlowInternetRejectsASleepTakenTwice(t *testing.T) {
+	requireSlowInternetFailure(t, "    taken_ = total;\n    return slept;\n", "    return slept;\n",
+		"FAIL the sleep is taken once")
 }
 
 // The slow state over a status that says something more urgent.
@@ -80,7 +130,7 @@ func TestSlowInternetRejectsTheSlowStateOverOtherStatuses(t *testing.T) {
 
 // An episode that never ends posts one balloon for good.
 func TestSlowInternetRejectsAnEpisodeThatNeverEnds(t *testing.T) {
-	requireSlowInternetFailure(t, "    if (presentation_.phase == Phase::Hidden) notified_ = false;\n", "",
+	requireSlowInternetFailure(t, "    if (!dwell_.episodeOpen()) notified_ = false;\n", "",
 		"FAIL one balloon per episode", "two episodes post two balloons (1)")
 }
 
@@ -91,12 +141,12 @@ func TestSlowInternetRejectsTheWholeHistory(t *testing.T) {
 		"FAIL the history ages out")
 }
 
-// Slow again while recovering began another episode, and another balloon.
-func TestSlowInternetRejectsANewEpisodeWhileRecovering(t *testing.T) {
+// Slow again while recovering hid the slow state first.
+func TestSlowInternetRejectsHidingWhileRecovering(t *testing.T) {
 	requireSlowInternetFailure(t,
 		"          Enter(Phase::Slow, nowMillis);\n        } else if (kRecoveredMillis <= nowMillis - since_) {",
 		"          Enter(Phase::Hidden, nowMillis);\n        } else if (kRecoveredMillis <= nowMillis - since_) {",
-		"FAIL slow again during the recovered state", "FAIL one balloon per episode")
+		"FAIL slow again during the recovered state")
 }
 
 // 9,950 ms rounded into the one-decimal form read "10.0 s".
@@ -146,6 +196,12 @@ func TestSlowInternetRejectsARecoveryWhenTheReadingGoesAway(t *testing.T) {
 	requireSlowInternetFailure(t, "  if (!reading || !shown) return std::nullopt;",
 		"  if (!shown) return std::nullopt;",
 		"FAIL a reading that goes away is no recovery")
+}
+
+// With no network the slow content stayed up, or said "back to normal".
+func TestSlowInternetRejectsShowingWithNoNetwork(t *testing.T) {
+	requireSlowInternetFailure(t, "  if (reading && reading->noNetwork) return std::nullopt;\n", "",
+		"FAIL no network shows nothing")
 }
 
 // The pill stayed up under the can't-reach banner.
@@ -200,36 +256,26 @@ func TestSlowInternetSdkHostWiring(t *testing.T) {
 			regexp.QuoteMeta("transportDelayReader_.Stop();"), regexp.QuoteMeta("std::scoped_lock lock(mutex_);"))
 	}
 
+	// the sdk's word that the computer has no network reaches every surface:
+	// the reading carries it, and the feed publishes nothing then
+	reading := functionBody(host, "slow::Reading ReadingOf(const urnet::TransportDelay& delay) {")
+	provideRequire(t, "SdkHost.cpp ReadingOf", reading, "reading.noNetwork = delay.NoNetwork;")
+	publish := functionBody(host, "void SdkHost::PublishTransportDelayLocked() {")
+	provideRequireOrder(t, "SdkHost::PublishTransportDelayLocked", publish,
+		"value = transportDelayFeed_.Current();", "value = slow::ShownReading(value);")
+	provideRequireOrder(t, "SdkHost::PublishTransportDelayLocked", publish,
+		"value = slow::ShownReading(value);", "if (value == transportDelayPublished_) return;")
+
 	reader := functionBody(host, "void SdkHost::ReadTransportDelayOnWorker(")
 	quitRequireSequence(t, "SdkHost::ReadTransportDelayOnWorker", reader,
 		regexp.QuoteMeta("device = transportDelayDevice_;"),
 		regexp.QuoteMeta("char* json = urnet_device_get_transport_delay(device);"),
-		regexp.QuoteMeta("urnet_free_string(json);"),
-		regexp.QuoteMeta("if (reading) NoteTransportDelay(generation, std::move(reading));"))
+		regexp.QuoteMeta("urnet_free_string(json);"))
 	quitForbid(t, "SdkHost::ReadTransportDelayOnWorker", reader,
 		"the read runs off mutex_ and by the device's handle, so a teardown cannot free what it reads",
 		"device_->", "lock(mutex_")
 
-	note := functionBody(host, "void SdkHost::NoteTransportDelay(")
-	provideRequire(t, "SdkHost::NoteTransportDelay", note,
-		"if (generation == 0 || generation != transportDelayGeneration_) return;",
-		"PublishTransportDelayLocked();")
-	remote := functionBody(host, "void SdkHost::NoteTransportDelayRemote(")
-	provideRequire(t, "SdkHost::NoteTransportDelayRemote", remote,
-		"if (generation == 0 || generation != transportDelayGeneration_) return;",
-		"const bool reconnected = remoteConnected && !transportDelayRemote_;",
-		"transportDelayReader_.Request();")
-	publish := functionBody(host, "void SdkHost::PublishTransportDelayLocked(")
-	quitRequireSequence(t, "SdkHost::PublishTransportDelayLocked", publish,
-		regexp.QuoteMeta("if (transportDelayRemote_) value = transportDelayReading_;"),
-		regexp.QuoteMeta("if (value == transportDelayPublished_) return;"),
-		regexp.QuoteMeta("if (onTransportDelay_) onTransportDelay_(std::move(value));"))
-	end := functionBody(host, "void SdkHost::EndTransportDelay(")
-	quitRequireSequence(t, "SdkHost::EndTransportDelay", end,
-		regexp.QuoteMeta("transportDelayGeneration_ = 0;"),
-		regexp.QuoteMeta("transportDelayReading_.reset();"),
-		regexp.QuoteMeta("transportDelayRemote_ = false;"),
-		regexp.QuoteMeta("PublishTransportDelayLocked();"))
+	// what the feed keeps and shows is RemoteFeed's (remote_feed_test.go)
 }
 
 // AppController: the feed marshalled to the UI thread, the dwell observed on
@@ -245,7 +291,13 @@ func TestSlowInternetAppControllerWiring(t *testing.T) {
 		"slowNotify_ = LoadAppPrefs().value(kSlowInternetNotifyPrefKey, true);",
 		"slowTimer_.IsRepeating(false);",
 		"slowRefreshTimer_.Interval(std::chrono::milliseconds(slow::kNumbersRefreshMillis));",
-		"slowRefreshTimer_.Tick([this](auto const&, auto const&) { sdk_.RefreshTransportDelay(); });")
+		"slowRefreshTimer_.Tick([this](auto const&, auto const&) {")
+	// the words move with time as the numbers do
+	refresh := quitSourceFrom(t, "AppController::Start", start, "slowRefreshTimer_.Tick(", "});")
+	quitRequireSequence(t, "the slow refresh", refresh,
+		regexp.QuoteMeta("sdk_.RefreshTransportDelay();"),
+		regexp.QuoteMeta("ObserveSlowInternet();"),
+		regexp.QuoteMeta("UpdateTray();"))
 	provideRequireOrder(t, "AppController::Start", start, "sdk_.SetTransportDelayHandler(", "sdk_.Initialize()")
 	provideRequire(t, "AppController.cpp", app, `constexpr char kSlowInternetNotifyPrefKey[] = "notify_slow_internet";`)
 	notify := definitionBody(t, "AppController.cpp", app, "void AppController::SetSlowInternetNotify(bool on) {")
@@ -253,12 +305,20 @@ func TestSlowInternetAppControllerWiring(t *testing.T) {
 		"slowNotify_ = on;", "SaveAppPref(kSlowInternetNotifyPrefKey, on);")
 
 	observe := definitionBody(t, "AppController.cpp", app, "void AppController::ObserveSlowInternet() {")
-	provideRequire(t, "AppController::ObserveSlowInternet", observe,
-		"if (transportDelay_ && facts.signedIn && facts.statusKnown && facts.tunnel == tray::Tunnel::Up) {",
-		"depth = slow::DepthOf(*transportDelay_);",
-		"const slow::Presentation presentation = slowTray_.Observe(depth, now);",
-		"if (0 <= presentation.nextMillis) {",
-		"const bool refreshing = presentation.phase == slow::Phase::Slow;")
+	quitRequireSequence(t, "AppController::ObserveSlowInternet", observe,
+		regexp.QuoteMeta("if (facts.signedIn && facts.statusKnown && facts.tunnel == tray::Tunnel::Up) {"),
+		regexp.QuoteMeta("reading = transportDelay_;"),
+		// first the sleep since the last time, on the same clock
+		regexp.QuoteMeta("const int64_t now = SteadyMillis();"),
+		regexp.QuoteMeta("slowTray_.Slept(slowSleep_.Take(CountingMillis(), StoppingMillis()), now);"),
+		regexp.QuoteMeta("const slow::Presentation presentation = slowTray_.Observe(reading, now);"),
+		regexp.QuoteMeta("if (0 <= presentation.nextMillis) {"),
+		regexp.QuoteMeta("const bool refreshing = presentation.phase == slow::Phase::Slow;"))
+	// the clock that counts through a sleep, and the one that stops in it
+	provideRequire(t, "SleepClock.h", stripComments(readAppSource(t, "SleepClock.h")),
+		"int64_t CountingMillis() { return static_cast<int64_t>(::GetTickCount64()); }",
+		"::QueryUnbiasedInterruptTime(&hundredNanos);",
+		"return static_cast<int64_t>(hundredNanos / 10'000);")
 	tunnel := definitionBody(t, "AppController.cpp", app, "void AppController::OnTunnelState(const proto::TunnelStatus& status) {")
 	quitRequireSequence(t, "AppController::OnTunnelState", tunnel,
 		regexp.QuoteMeta("lastTunnelStatus_ = status;"),
@@ -284,10 +344,16 @@ func TestSlowInternetAppControllerWiring(t *testing.T) {
 		regexp.QuoteMeta("if (slowView.postBalloon) {"),
 		regexp.QuoteMeta(`LogInfo("app: slow internet notice posted");`),
 		regexp.QuoteMeta("tray_.ShowBalloon("))
+	// the words and the numbers are the dwell's, never the last reading's
+	provideRequire(t, "AppController::UpdateTray", update,
+		"const bool fallback = slowTray_.presentation().fallback;")
+	if strings.Contains(update, "transportDelay_") {
+		t.Error("AppController::UpdateTray reads the last reading, not what the dwell says")
+	}
 	slowTip := quitSourceFrom(t, "AppController::UpdateTray", update, "case slow::Tip::Slow:", "break;")
 	provideRequire(t, "the tray's slow tooltip", slowTip,
 		`Localized(fallback ? "slow_internet_fallback_title" : "slow_internet")`,
-		"slow::SlowStatus(", "transportDelay_.value_or(slow::Reading{}), tip.size() + 3)")
+		"slow::SlowStatus(", "slowTray_.slowReading(), tip.size() + 3)")
 	recoveredTip := quitSourceFrom(t, "AppController::UpdateTray", update, "case slow::Tip::Recovered:", "break;")
 	provideRequire(t, "the tray's recovered tooltip", recoveredTip, `Localized("slow_internet_recovered")`)
 	balloon := quitSourceFrom(t, "AppController::UpdateTray", update, "if (slowView.postBalloon) {", "}")

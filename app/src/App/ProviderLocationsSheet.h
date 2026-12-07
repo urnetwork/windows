@@ -79,7 +79,8 @@ class ProviderLocationsSheet : public std::enable_shared_from_this<ProviderLocat
   // Re-read the selection from the SDK view controller (which owns it and
   // drops one whose provider left the window) and re-render. Called on the UI
   // thread from SdkHost's signal-only selection handler -- a wheel step lands
-  // through here.
+  // through here, and so does the selection a removal hands on, which SdkHost
+  // makes off this thread.
   void RefreshSelection();
 
  private:

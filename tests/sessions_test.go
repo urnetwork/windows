@@ -321,6 +321,10 @@ func TestSessionsPresentationRejectsBrokenReadings(t *testing.T) {
 			"  if (kind == \"api_key_client\") return \"sessions_kind_api_key_client\";\n  return \"\";",
 			"  if (kind == \"api_key_client\") return \"sessions_kind_api_key_client\";\n  return \"sessions_kind_password\";", 1)
 	}, "kind \"legacy\"")
+	// a session signed in with X names its method, as one with Microsoft does
+	requireSessionsFailure(t, "SessionsPresentation.h", func(source string) string {
+		return strings.Replace(source, "  if (kind == \"x\") return \"sessions_kind_x\";\n", "", 1)
+	}, "kind \"x\": method label")
 	requireSessionsFailure(t, "SessionsPresentation.h", func(source string) string {
 		return strings.Replace(source, "view.bulkShown = current && snapshot.otherSessionCount > 0;",
 			"view.bulkShown = snapshot.otherSessionCount > 0 || current;", 1)
@@ -1064,18 +1068,22 @@ func TestSignedOutRemotelyReachesTheSignInPage(t *testing.T) {
 	}
 
 	// both listeners read their own object's cause, synchronously, as the
-	// argument of the one call that marshals; they read nothing of SdkHost
+	// argument of the one call that marshals; before it they read the stored
+	// sign-in again, which the rejection changed (ReadStoredSignIn,
+	// stored_sign_in_reads_test.go), and nothing else of SdkHost
 	host := stripComments(readAppSource(t, "SdkHost.cpp"))
 	requireSessionsOrder(t, "SdkHost::BindApiLocked",
 		sessionsCode(definitionBody(t, "SdkHost.cpp", host, "void SdkHost::BindApiLocked() {")),
 		"apiLogoutSub_.reset();",
 		"apiLogoutSub_.emplace(api_->addAuthLogoutListener([this,api=api_->handle()]{"+
+			"ReadStoredSignIn();"+
 			"if(!loggedIn_.load(std::memory_order_acquire)||!onAuthInvalid_)return;"+
 			"onAuthInvalid_(authlogout::ApiCause(api));}));")
 	requireSessionsOrder(t, "SdkHost::BootstrapSession",
 		sessionsCode(definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {")),
 		"device_=urnet::newDeviceRemoteWithDefaults(*networkSpace_,clientJwt,instanceId);",
 		"subs_.push_back(device_->addAuthLogoutListener([this,device=device_->handle()]{"+
+			"ReadStoredSignIn();"+
 			"if(onAuthInvalid_)onAuthInvalid_(authlogout::DeviceCause(device));}));")
 	if count := strings.Count(host, "onAuthInvalid_("); count != 2 {
 		t.Errorf("SdkHost.cpp reports a rejection from %d places; only the Api's and the device's logout listeners may, each with the cause it read", count)
@@ -1302,6 +1310,7 @@ func TestAccountSignInRequiredKeepsTheDeviceAndShowsTheNotice(t *testing.T) {
 		"apiLogoutSub_.emplace(",
 		"apiAccountSignInSub_.reset();",
 		"apiAccountSignInSub_.emplace(api_->addAccountSignInRequiredListener([this,api=api_->handle()]{"+
+			"ReadStoredSignIn();"+
 			"if(!onAccountSignInRequired_)return;"+
 			"onAccountSignInRequired_(authlogout::AccountSignInCause(api));}));")
 	// the sdk's report of a notice kept across a restart comes as the listener

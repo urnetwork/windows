@@ -1108,7 +1108,7 @@ void ConnectPage::ApplyConnectStatus() {
       //
       // ...UNLESS THE MACHINE IS STILL CAPTURED. This is the row that did not
       // exist, and its absence is the whole of the owner's bug A: the SDK had
-      // stopped, so the page printed "Disconnected" — while 31 capture routes
+      // stopped, so the page printed "Disconnected" — while the capture routes
       // and a firewall policy were still in force and the machine had no
       // internet at all. After the fix this state is the fraction of a second
       // in which the stop is in flight, so the word is a transient one; if it
@@ -1425,11 +1425,15 @@ void ConnectPage::ApplyStats(urnw::LiveStats const& stats) {
   // (urnet::cantReachOnStall). The prompt only opens the picker; the region is
   // never changed here (ConnectionRegion.h).
   if (urnet::cantReachOnStall(previousStallReason, windowStallReason_)) {
-    w_.ShowCantReachPrompt();
+    w_.ShowCantReachPrompt(/*byDiagnosis=*/true);
   }
   // #27: the aggregate health, derived in the SAME ReadStats as every other
   // field of this snapshot — the status line renders THIS, not the raw status.
   reportedHealth_ = stats.health;
+  // and the prompt's end: the diagnosis is another one, or the connection
+  // turned connected, so URnetwork was reached
+  w_.NoteConnection(reportedHealth_ == urnw::health::State::Connected,
+                    urnet::cantReachOnStall("", windowStallReason_));
   ShowTapState();
   healthReevalAtMillis_ = stats.healthReevalAtMillis;
   // The provider grid, into the hero. This is the first consumer
@@ -1743,6 +1747,9 @@ void ConnectPage::BuildCharts() {
   // listener rather than by the stats tick -- it is a property of the network,
   // not of this window's traffic.
   extenderPanel_ = std::make_unique<urnw::ExtenderPanel>(w_.ExtenderPanelHost());
+  // its always use extenders switch (sdk EXTENDER-ALWAYS.md) writes through
+  // SdkHost, off this thread
+  extenderPanel_->SetAlwaysUseExtendersHandler([](bool on) { Sdk().SetAlwaysUseExtenders(on); });
 }
 
 // ---- the fold-gated sheet doors (the fold rule) -----------------------------
@@ -1978,6 +1985,18 @@ void ConnectPage::WireDrawerFeeds() {
       }
     });
   });
+  // The open editor's live lookups, newest first, with their pending count,
+  // pushed like the block actions while it shows (ShowDnsSheet,
+  // SdkHost::SetDnsLookupsShown).
+  sdk.SetDnsLookupsHandler(
+      [queue, weak](std::vector<urnw::DnsLookupItem> lookups, int64_t pendingCount) {
+        queue.TryEnqueue([weak, lookups = std::move(lookups), pendingCount] {
+          if (auto self = weak.get()) {
+            auto& page = self->connect();
+            if (page.dnsSheet_) page.dnsSheet_->SetLookups(lookups, pendingCount);
+          }
+        });
+      });
   // the transport distribution: SdkHost reads it on the same throughput tick as
   // the points and pushes only when it changed, so this can apply every push
   sdk.SetTransportDistributionHandler([queue, weak](urnw::TransportDistributionSnapshot d) {
@@ -1995,7 +2014,21 @@ void ConnectPage::WireDrawerFeeds() {
     queue.TryEnqueue([weak, status = std::move(status)] {
       if (auto self = weak.get()) {
         auto& page = self->connect();
+        // the status carries the always use extenders setting too
+        page.alwaysUseExtendersOrder_.Pushed();
         if (page.extenderPanel_) page.extenderPanel_->SetStatus(status);
+      }
+    });
+  });
+  // the always use extenders switch's device answer when a session's drawer
+  // subscribes, before that session's first status, and the account's saved
+  // setting when it ends
+  sdk.SetAlwaysUseExtendersHandler([queue, weak](bool on) {
+    queue.TryEnqueue([weak, on] {
+      if (auto self = weak.get()) {
+        auto& page = self->connect();
+        page.alwaysUseExtendersOrder_.Pushed();
+        if (page.extenderPanel_) page.extenderPanel_->SeedAlwaysUseExtenders(on);
       }
     });
   });
@@ -2062,6 +2095,9 @@ void ConnectPage::WireDrawerFeeds() {
         page.providerTransportSettings_ = seed.providerTransport;
       }
       if (page.blockerOrder_.Admits()) page.ApplyBlockerUi(seed.blockerEnabled);
+      if (page.alwaysUseExtendersOrder_.Admits() && page.extenderPanel_) {
+        page.extenderPanel_->SeedAlwaysUseExtenders(seed.alwaysUseExtenders);
+      }
     });
   });
   // location/provider chooser: the bucketed locations feed the open sheet; the
@@ -2125,9 +2161,9 @@ void ConnectPage::WireDrawerFeeds() {
           }
         });
       });
-  // the globe's selection, owned by the SDK view controller (a wheel step lands
-  // here). Signal-only and fired under the host's lock, so the selection is
-  // read back on the UI thread, never in the callback.
+  // the globe's selection, owned by the SDK view controller (a wheel step and a
+  // removed selection land here). Signal-only and fired on the thread that moved
+  // it, so the selection is read back on the UI thread, never in the callback.
   sdk.SetProviderSelectionHandler([queue, weak] {
     queue.TryEnqueue([weak] {
       if (auto self = weak.get()) {
@@ -2182,6 +2218,7 @@ void ConnectPage::ResyncDrawer() {
   clientTransportOrder_.Asked();
   providerTransportOrder_.Asked();
   blockerOrder_.Asked();
+  alwaysUseExtendersOrder_.Asked();
   sdk.RequestDrawerSeed();
   if (transportBar_) transportBar_->SetDistribution(sdk.CurrentTransportDistribution());
   if (extenderPanel_) extenderPanel_->SetStatus(sdk.CurrentExtenderStatus());
@@ -4804,6 +4841,9 @@ winrt::fire_and_forget ConnectPage::ShowDnsSheet() {
     // open editor (macOS parity), while status pushes reach it (SetStatus)
     dnsSheet_ = urnw::DnsEditorSheet::Create(self->Content().XamlRoot(), Sdk(), dnsSettings_,
                                              dnsStatus_, countryCode_, countryName_);
+    // its live lookups while it shows, which reach it through
+    // SetDnsLookupsHandler once dnsSheet_ is set
+    Sdk().SetDnsLookupsShown(true);
     co_await dnsSheet_->Dialog().ShowAsync();
     // "Change location" under a provider that isn't answering closed the
     // editor for the location chooser, which opens once it is gone
@@ -4811,6 +4851,7 @@ winrt::fire_and_forget ConnectPage::ShowDnsSheet() {
   } catch (...) {
   }
   dnsSheet_.reset();
+  Sdk().SetDnsLookupsShown(false);
   w_.SetSheetOpen(false);
   if (changeLocation) ShowLocationChooserSheet();
 }

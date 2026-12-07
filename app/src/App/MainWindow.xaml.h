@@ -90,7 +90,11 @@ struct MainWindow : MainWindowT<MainWindow> {
   // reach URnetwork at all (the sdk's urnet::isCantReachError), not for an
   // answer the server gave. Never changes the region.
   void NoteReachFailure(std::string const& error);
-  void ShowCantReachPrompt();
+  // `byDiagnosis`: raised by the connect window's diagnosis, not a failed call.
+  void ShowCantReachPrompt(bool byDiagnosis = false);
+  // A stats snapshot's connection: closes the prompt when it is over
+  // (connection_region::PromptEnd).
+  void NoteConnection(bool connected, bool platformUnreachable);
   // the Pro celebration flight (ProCelebration.h): the free -> Pro flip, the
   // Account plan label while Pro, and the connect page's easter egg play it
   void LaunchProCelebration();
@@ -296,14 +300,6 @@ struct MainWindow : MainWindowT<MainWindow> {
   // gates Get started on a non-empty field
   void OnUserAuthChanged(winrt::Windows::Foundation::IInspectable const&,
                          winrt::Microsoft::UI::Xaml::Controls::TextChangedEventArgs const&);
-  // Google / Apple / Microsoft through the provider's web flow
-  // (SdkHost::SignInWithSso)
-  void OnSignInWithGoogle(winrt::Windows::Foundation::IInspectable const&,
-                          winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
-  void OnSignInWithApple(winrt::Windows::Foundation::IInspectable const&,
-                         winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
-  void OnSignInWithMicrosoft(winrt::Windows::Foundation::IInspectable const&,
-                             winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   // seedphrase sign-in, and the instant (seedphrase-only) account
   void OnSignInWithSeedphrase(winrt::Windows::Foundation::IInspectable const&,
                               winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
@@ -515,6 +511,20 @@ struct MainWindow : MainWindowT<MainWindow> {
   // Sign out and Delete account, and the key reminder's notification. Dropped
   // while signed out. Public: AppController invokes it.
   void OpenEarningsKeyScreen();
+  // Account's plan pane, with no page up in its place: the trial reminder's
+  // notification. Dropped while signed out. Public: AppController invokes it.
+  void OpenAccountPlan();
+  // Settings with the Hotspot proxy sheet shown, on a hotspot proxy devices
+  // link's device: the join notification's click and a protocol activation
+  // (sdk PROXY-DEVICES.md). A window the link made opens the sheet once its
+  // content has loaded, since a ContentDialog needs its XamlRoot. Dropped while
+  // signed out. Public: AppController invokes it.
+  void OpenHotspotProxySheet(std::string const& link);
+  // The payment failed notice's Pay with crypto: the upgrade sheet's products
+  // on the yearly plan with a coin selected (UpgradeSheet::CreateForCrypto),
+  // nothing started until its button. Public: SettingsPage, which builds the
+  // notice, invokes it.
+  winrt::fire_and_forget ShowCryptoPayment();
   // ---- the in-app re-engagement's welcome back (WelcomeBackSheet.h) ----
   // The welcome back at this start: the sdk is asked (GetWelcomeBack) and its
   // sheet shown when it has one. False when it could not ask yet (signed out,
@@ -640,14 +650,18 @@ struct MainWindow : MainWindowT<MainWindow> {
   // A notice's Get Pro: the client limit notice's, the Pro features notice's
   // and the device list's. The upgrade sheet, after the in-place conversion
   // for a guest: the balance banner's upgrade path, which changes the plan and
-  // never the provide mode.
-  void OpenNoticeUpgrade();
+  // never the provide mode. entryPoint and feature are the sheet's
+  // paywall.shown (ShowUpgradeSheet).
+  void OpenNoticeUpgrade(std::string entryPoint, std::string feature);
   // A sign-in the client limit refused (ApplyAuthState): its device list, or,
   // with that list open, what a retry of the sign-in answered.
   void OfferSignInManageDevices(std::string const& error);
   // the open device list, or none
   std::shared_ptr<urnw::ManageDevicesSheet> manageDevicesSheet_;
-  winrt::fire_and_forget ShowUpgradeSheet();
+  // The upgrade sheet, opened from entryPoint (URNET_PAYWALL_ENTRY_POINT_*)
+  // and, for a Pro feature gate, about feature (URNET_PAYWALL_FEATURE_*,
+  // else ""): its paywall.shown, once per opening.
+  winrt::fire_and_forget ShowUpgradeSheet(std::string entryPoint, std::string feature);
   // A guest's purchase entry: the in-place conversion first, then `checkout`
   // once it is done and the network no longer reads as a guest
   // (GuestUpgradeContinuation).
@@ -750,6 +764,7 @@ struct MainWindow : MainWindowT<MainWindow> {
 
   bool sheetOpen_ = false;  // only one ContentDialog can show at a time
   std::shared_ptr<urnw::ConnectionRegionSheet> connectionRegionSheet_;
+  urnw::connection_region::PromptEnd regionPromptEnd_;
   bool regionPromptWired_ = false;
   // --preview-ui: the home view is pinned regardless of auth state
   bool previewUi_ = false;
@@ -835,6 +850,9 @@ struct MainWindow : MainWindowT<MainWindow> {
   bool identityPro_ = false;
   bool statusSignedIn_ = false;
   bool statusConnected_ = false;
+  // the connect.first memory key NoteConnected last asked about: every stats
+  // push while connected comes there, and one ask a network is enough
+  std::string firstConnectAsked_;
   std::string statusLocationName_;
   int64_t statusDownBps_ = 0;
   int64_t statusUpBps_ = 0;

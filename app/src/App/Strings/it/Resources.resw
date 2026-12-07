@@ -582,6 +582,14 @@
     <value>Sempre</value>
     <comment>Call to action</comment>
   </data>
+  <data name="always_use_extenders" xml:space="preserve">
+    <value>Usa sempre gli extender</value>
+    <comment>Connect drawer, the Extenders section: the label of the switch that makes this device connect to the network only through extenders (relays that forward the connection when the network is blocked), never directly.</comment>
+  </data>
+  <data name="always_use_extenders_help" xml:space="preserve">
+    <value>Connettiti solo tramite extender, mai direttamente.</value>
+    <comment>Connect drawer, the Extenders section: the help line under the Always use extenders switch. While the switch is on, the device reaches the network only through extenders and never connects directly, even when no extender answers.</comment>
+  </data>
   <data name="amount" xml:space="preserve">
     <value>Importo</value>
     <comment>Call to action</comment>
@@ -1523,6 +1531,10 @@ modo giusto</value>
   <data name="checkout_confirming_purchase" xml:space="preserve">
     <value>Stiamo confermando il tuo acquisto. Il tuo piano si aggiornerà automaticamente.</value>
     <comment>Purchase confirmation message while the app waits for the payment to be confirmed.</comment>
+  </data>
+  <data name="checkout_error_card_declined" xml:space="preserve">
+    <value>La tua carta è stata rifiutata durante la verifica con la tua banca, quindi la prova gratuita non è iniziata. Prova con un’altra carta.</value>
+    <comment>Shown when the server refuses a Stripe card for the free trial because the card's bank declined a temporary authorization of it (verify-stripe-checkout answers error.code card_declined). The authorization is released at once and nothing was or will be charged; the trial did not start. "Free trial" is the plan's state, as in offer_timeline_trial_starts. Shown with a Try again action that opens a new payment form, as checkout_error_incorrect_cvc is. Apps: the Android builds outside Google Play, the macOS direct download, Windows and Linux; the site: the checkout return page.</comment>
   </data>
   <data name="checkout_error_incorrect_cvc" xml:space="preserve">
     <value>Il codice di sicurezza (CVC) della tua carta non corrisponde. Controlla i dati della carta e riprova.</value>
@@ -3698,7 +3710,7 @@ modo giusto</value>
   </data>
   <data name="devices" xml:space="preserve">
     <value>Dispositivi</value>
-    <comment>Provider list group title for devices</comment>
+    <comment>Provider list group title for devices; also the desktop menu bar and tray menu's submenu that lists the network's devices</comment>
   </data>
   <data name="direct_update_allow" xml:space="preserve">
     <value>Consenti</value>
@@ -3863,6 +3875,54 @@ modo giusto</value>
   <data name="dns_group_no_filtering" xml:space="preserve">
     <value>Nessun filtro</value>
     <comment>DNS settings, adblock provider picker: heading of the group of the adblock providers' picks that resolve every name and block nothing.</comment>
+  </data>
+  <data name="dns_lookup_blocked" xml:space="preserve">
+    <value>Richiesta bloccata</value>
+    <comment>DNS settings, recent lookups: the result of a lookup that was blocked, by the selected adblock provider or by URnetwork's ad blocker. The row names which one beside it.</comment>
+  </data>
+  <data name="dns_lookup_cached" xml:space="preserve">
+    <value>Dalla cache</value>
+    <comment>DNS settings, recent lookups: a tag on a lookup answered from the DNS cache on this device, without asking the DNS server again.</comment>
+  </data>
+  <data name="dns_lookup_failed" xml:space="preserve">
+    <value>Richiesta non riuscita</value>
+    <comment>DNS settings, recent lookups: the result of a lookup that got no usable answer: an error from the DNS server, or no answer at all, so the app tries again.</comment>
+  </data>
+  <data name="dns_lookup_latency" xml:space="preserve">
+    <value>{} ms</value>
+    <comment>DNS settings, recent lookups: how long a lookup took, in milliseconds. {ms} is the number.</comment>
+  </data>
+  <data name="dns_lookup_no_records" xml:space="preserve">
+    <value>Nessun record</value>
+    <comment>DNS settings, recent lookups: the result of a lookup whose name has no records of the asked type, or does not exist.</comment>
+  </data>
+  <data name="dns_lookup_source_failover" xml:space="preserve">
+    <value>DNS di URnetwork (riserva)</value>
+    <comment>DNS settings, recent lookups: who answered a lookup: URnetwork's own DNS, standing in while the selected adblock provider isn't answering. URnetwork is the product name.</comment>
+  </data>
+  <data name="dns_lookup_source_local" xml:space="preserve">
+    <value>Risposta su questo dispositivo</value>
+    <comment>DNS settings, recent lookups: who answered a lookup: URnetwork answered it on this device without asking a DNS server, for example for a name reserved for the network.</comment>
+  </data>
+  <data name="dns_lookup_stale" xml:space="preserve">
+    <value>Scaduta</value>
+    <comment>DNS settings, recent lookups: a tag on a lookup answered with an expired cached answer, because the DNS server did not answer in time.</comment>
+  </data>
+  <data name="dns_lookup_truncated" xml:space="preserve">
+    <value>Troppo grande, ripetuta via TCP</value>
+    <comment>DNS settings, recent lookups: the result of a lookup whose answer was too large for a UDP reply, so the app asked again over TCP, which shows as its own lookup. UDP and TCP are protocol names, written as is.</comment>
+  </data>
+  <data name="dns_lookups_empty" xml:space="preserve">
+    <value>Le richieste DNS appaiono qui mentre sei connesso.</value>
+    <comment>DNS settings: shown in place of the recent lookups list while it is empty. Like split_rules_activity_hint ("Routing activity appears here while connected."). DNS is a protocol name, written as is.</comment>
+  </data>
+  <data name="dns_lookups_note" xml:space="preserve">
+    <value>Conservate solo su questo dispositivo per pochi minuti. Mai inviate altrove.</value>
+    <comment>DNS settings: privacy note under the recent lookups heading. The list lives only in memory on this device, each lookup leaves it after a few minutes, and nothing in it is ever uploaded, saved or shared.</comment>
+  </data>
+  <data name="dns_lookups_title" xml:space="preserve">
+    <value>Richieste recenti</value>
+    <comment>DNS settings: heading of the live list of the DNS lookups this device made in the last few minutes, with their results, like the routing activity list of the split rules screen. A lookup is one DNS question an app asked, such as the address of a website.</comment>
   </data>
   <data name="dns_over_https" xml:space="preserve">
     <value>DNS su HTTPS</value>
@@ -4608,6 +4668,10 @@ modo giusto</value>
     <value>Errore durante l'accesso con Microsoft</value>
     <comment>Sign-in screen and the add sign-in method sheet: Microsoft sign-in failed (not a cancel, which shows nothing).</comment>
   </data>
+  <data name="error_signing_in_with_x" xml:space="preserve">
+    <value>Errore durante l'accesso con X</value>
+    <comment>Sign-in screen and the add sign-in method sheet: X sign-in failed (not a cancel, which shows nothing).</comment>
+  </data>
   <data name="error_updating_device_name" xml:space="preserve">
     <value>Si è verificato un errore durante l'aggiornamento del nome del dispositivo.</value>
     <comment>Snackbar shown when saving the device name fails. Used in Main/Account/Settings/SettingsView.swift.</comment>
@@ -5029,6 +5093,14 @@ modo giusto</value>
     <value>Il tuo anno di Pro in regalo inizia il {}, al termine del tuo periodo Pro attuale.</value>
     <comment>Confirmation shown after a Pro gift code is redeemed by someone who already has Pro: the gift's year of Pro is queued after the current Pro period. {date} is the day it starts, formatted by the app for the reader's locale.</comment>
   </data>
+  <data name="gift_redeem_error_own_gift" xml:space="preserve">
+    <value>Questo regalo non può essere riscattato dall’account che l’ha acquistato. Regalalo a qualcun altro.</value>
+    <comment>Shown when a code from a discounted gift pack (2 or more gift years bought in one order, at the lower per-gift price) is redeemed on the account that bought it. The server refuses it and nothing was used up: the code can still be redeemed by someone else. In the redeem flow of the apps and ur.io. Share = pass the code on to someone else.</comment>
+  </data>
+  <data name="gift_redeem_error_welcome_offer" xml:space="preserve">
+    <value>Questo regalo scontato non può essere riscattato da un account che ha già ricevuto l’offerta di benvenuto. Regalalo a qualcun altro.</value>
+    <comment>Shown when a code from a discounted gift pack (2 or more gift years bought in one order, at the lower per-gift price) is redeemed on an account that already got the welcome offer (the discounted first year of Pro for new members; use the words of welcome_offer_eyebrow). The server refuses it and nothing was used up: the code can still be redeemed by someone else. In the redeem flow of the apps and ur.io. Share = pass the code on to someone else.</comment>
+  </data>
   <data name="go_back" xml:space="preserve">
     <value>Torna indietro</value>
     <comment>Confirmation button that leaves the seedphrase screen after the warning.</comment>
@@ -5125,15 +5197,67 @@ modo giusto</value>
   </data>
   <data name="hotspot_proxy" xml:space="preserve">
     <value>Proxy dell'hotspot</value>
-    <comment>The hotspot proxy: its row in Settings and the title of its screen. The android app runs an HTTP and a SOCKS5 proxy on the phone so the devices on its Wi-Fi hotspot or USB tethering can use URnetwork.</comment>
+    <comment>The hotspot proxy: its row in Settings and the title of its screen. The app runs an HTTP and a SOCKS5 proxy on the device so the devices on its hotspot (a phone's Wi-Fi hotspot or USB tethering, iOS Personal Hotspot, a computer's mobile hotspot or Internet sharing) can use URnetwork.</comment>
+  </data>
+  <data name="hotspot_proxy_allow" xml:space="preserve">
+    <value>Consenti</value>
+    <comment>Hotspot proxy screen: the button on a row of Blocked devices that lifts the block, so the device can connect again. Not tagged apple: there the same source text is the direct_update_allow key.</comment>
+  </data>
+  <data name="hotspot_proxy_blocked_devices" xml:space="preserve">
+    <value>Dispositivi bloccati</value>
+    <comment>Hotspot proxy screen, section heading over the devices the owner disconnected: each is kept from connecting until the owner taps Allow. Shown while the list is not empty.</comment>
+  </data>
+  <data name="hotspot_proxy_blocked_note" xml:space="preserve">
+    <value>Un dispositivo bloccato che ottiene un nuovo indirizzo può riconnettersi.</value>
+    <comment>Hotspot proxy screen: the muted note under Blocked devices. A block is on the device's address, so a blocked device that the hotspot gives another address (or that changes its hardware address) is not blocked.</comment>
+  </data>
+  <data name="hotspot_proxy_connect_to_share" xml:space="preserve">
+    <value>Connetti URnetwork per iniziare a condividere.</value>
+    <comment>Status on the Hotspot proxy screen while the proxy is on and the part of the app that runs it is not running: on iPhone, iPad and Mac the proxy runs with the VPN, so it starts once URnetwork is connected; on Windows and Linux the URnetwork service cannot be reached.</comment>
+  </data>
+  <data name="hotspot_proxy_connected_devices" xml:space="preserve">
+    <value>Dispositivi connessi</value>
+    <comment>Hotspot proxy screen, section heading over the devices using the proxy now (like a phone's hotspot screen), with their count beside it. Shown while the proxy is on.</comment>
   </data>
   <data name="hotspot_proxy_copy_details" xml:space="preserve">
     <value>Copia i dati di connessione</value>
     <comment>Button on the Hotspot proxy screen that copies the proxy addresses with their credentials, as HTTP and SOCKS5 proxy URLs, for another device.</comment>
   </data>
+  <data name="hotspot_proxy_data_usage" xml:space="preserve">
+    <value>Utilizzo dati</value>
+    <comment>Hotspot proxy screen, label of the session's data total: the bytes every device sent and received through the proxy since it was turned on, shown as an up and a down amount.</comment>
+  </data>
   <data name="hotspot_proxy_description" xml:space="preserve">
     <value>I dispositivi collegati al tuo hotspot Wi-Fi o tramite tethering USB possono usare URnetwork tramite un proxy HTTP o SOCKS5 su questo telefono. Il loro traffico passa solo attraverso URnetwork, quindi non viene condiviso nulla mentre sei disconnesso.</value>
     <comment>Muted text under the switch on the Hotspot proxy screen: who can use the proxy, how, and that their traffic only goes through the tunnel.</comment>
+  </data>
+  <data name="hotspot_proxy_description_computer" xml:space="preserve">
+    <value>I dispositivi collegati all'hotspot o alla condivisione Internet di questo computer possono usare URnetwork tramite un proxy HTTP o SOCKS5 su questo computer. Il loro traffico passa solo attraverso URnetwork, quindi non viene condiviso nulla mentre sei disconnesso.</value>
+    <comment>Muted text under the switch on the Hotspot proxy screen on a computer (macOS, Windows, Linux): who can use the proxy, how, and that their traffic only goes through the tunnel. The hotspot is the computer's own Wi-Fi hotspot (the Windows mobile hotspot, a Linux hotspot) or its Internet sharing (macOS Internet Sharing, a shared connection).</comment>
+  </data>
+  <data name="hotspot_proxy_description_personal_hotspot" xml:space="preserve">
+    <value>I dispositivi collegati al tuo hotspot personale possono usare URnetwork tramite un proxy HTTP o SOCKS5 su questo dispositivo. Il loro traffico passa solo attraverso URnetwork, quindi non viene condiviso nulla mentre sei disconnesso.</value>
+    <comment>Muted text under the switch on the Hotspot proxy screen on iPhone and iPad: who can use the proxy, how, and that their traffic only goes through the tunnel. Personal Hotspot is the iOS feature's name; use the name iOS shows in the language.</comment>
+  </data>
+  <data name="hotspot_proxy_device_count_full" xml:space="preserve">
+    <value>{0} di {1} dispositivi</value>
+    <comment>Hotspot proxy screen: beside the Connected devices heading in place of the plain count, only while the list is full (the proxy takes at most {max} devices at once, today 64). {count} is the devices connected, {max} the limit. Not a plural: worded so it reads right for any count, since {count} and {max} are both shown.</comment>
+  </data>
+  <data name="hotspot_proxy_device_joined_body" xml:space="preserve">
+    <value>{} sta usando il tuo proxy dell'hotspot.</value>
+    <comment>The notification's text when a device starts using the hotspot proxy. {name} is the device's name as the screen shows it: the owner's label, its host name, or its address (e.g. 192.168.43.20).</comment>
+  </data>
+  <data name="hotspot_proxy_device_joined_title" xml:space="preserve">
+    <value>Un dispositivo si è connesso al tuo proxy</value>
+    <comment>The notification's title when a device starts using the hotspot proxy, posted only while Notify when a device joins is on.</comment>
+  </data>
+  <data name="hotspot_proxy_disconnect" xml:space="preserve">
+    <value>Disconnetti</value>
+    <comment>Hotspot proxy screen: the button that disconnects a connected device and blocks it until the owner allows it, on the device's sheet and on its confirmation. Not tagged apple: there the same source text is the disconnect key.</comment>
+  </data>
+  <data name="hotspot_proxy_disconnect_confirm" xml:space="preserve">
+    <value>Disconnettere {}? Non potrà riconnettersi finché non lo consenti.</value>
+    <comment>Hotspot proxy screen: the confirmation before Disconnect. {name} is the device's name as the list shows it: the owner's label, its host name, or its address (e.g. 192.168.43.20). A disconnected device is blocked until the owner taps Allow in Blocked devices.</comment>
   </data>
   <data name="hotspot_proxy_http" xml:space="preserve">
     <value>Proxy HTTP</value>
@@ -5151,6 +5275,30 @@ modo giusto</value>
     <value>Una nuova password disconnette i dispositivi che usano quella vecchia.</value>
     <comment>Muted note under the New password button on the Hotspot proxy screen: new credentials disconnect the devices signed in with the old ones.</comment>
   </data>
+  <data name="hotspot_proxy_no_devices" xml:space="preserve">
+    <value>Nessun dispositivo connesso</value>
+    <comment>Hotspot proxy screen: the empty state of the Connected devices list, while the proxy is on and no device uses it.</comment>
+  </data>
+  <data name="hotspot_proxy_notifications_blocked" xml:space="preserve">
+    <value>Le notifiche di URnetwork sono disattivate. Attivale in Impostazioni per sapere quando si connette un dispositivo.</value>
+    <comment>Hotspot proxy screen: a warning line under the Notify when a device joins switch, shown while the switch is on and the system blocks this app's notifications, over the Open Settings button. Settings is the system's settings, where the app's notifications are turned on (Android Settings, iOS Settings, macOS System Settings, Windows Settings, the Linux desktop's settings). URnetwork is the app's name.</comment>
+  </data>
+  <data name="hotspot_proxy_notify_on_join" xml:space="preserve">
+    <value>Avvisa quando si connette un dispositivo</value>
+    <comment>Hotspot proxy screen: the switch that turns on a notification each time a device starts using the proxy. Off until the owner turns it on.</comment>
+  </data>
+  <data name="hotspot_proxy_notify_on_join_help" xml:space="preserve">
+    <value>Ricevi una notifica quando un dispositivo inizia a usare il tuo proxy.</value>
+    <comment>Hotspot proxy screen: the help line under the Notify when a device joins switch.</comment>
+  </data>
+  <data name="hotspot_proxy_open_notification_settings" xml:space="preserve">
+    <value>Apri Impostazioni</value>
+    <comment>Hotspot proxy screen: the button under the line that says notifications are off; it opens the system's notification settings for this app (Android's app notification settings, iOS Settings, macOS System Settings &gt; Notifications, Windows Settings &gt; Notifications, the Linux desktop's notification settings).</comment>
+  </data>
+  <data name="hotspot_proxy_rename_device" xml:space="preserve">
+    <value>Rinomina</value>
+    <comment>Hotspot proxy screen: on a connected device's sheet, the button that saves the name the owner typed for the device (its label; an empty name returns to its host name or address).</comment>
+  </data>
   <data name="hotspot_proxy_row_note" xml:space="preserve">
     <value>Condividi URnetwork con i dispositivi del tuo hotspot.</value>
     <comment>Muted note under the Hotspot proxy row in Settings: what the screen it opens does.</comment>
@@ -5167,9 +5315,17 @@ modo giusto</value>
     <value>Nome utente</value>
     <comment>Label of the generated user name a shared device signs in to the hotspot proxy with.</comment>
   </data>
+  <data name="hotspot_proxy_waiting_for_computer_hotspot" xml:space="preserve">
+    <value>Attiva un hotspot o la condivisione Internet su questo computer per iniziare a condividere.</value>
+    <comment>Status on the Hotspot proxy screen on a computer (macOS, Windows, Linux) while the proxy is on and the computer shares no connection to listen on: no Windows mobile hotspot, no macOS Internet Sharing, no Linux hotspot or shared connection.</comment>
+  </data>
   <data name="hotspot_proxy_waiting_for_hotspot" xml:space="preserve">
     <value>Attiva l'hotspot Wi-Fi o il tethering USB per iniziare a condividere.</value>
     <comment>Status on the Hotspot proxy screen while the proxy is on and the phone has no Wi-Fi hotspot or USB tethering to listen on.</comment>
+  </data>
+  <data name="hotspot_proxy_waiting_for_personal_hotspot" xml:space="preserve">
+    <value>Attiva l'hotspot personale e collega un dispositivo per iniziare a condividere.</value>
+    <comment>Status on the Hotspot proxy screen on iPhone and iPad while the proxy is on and there is no Personal Hotspot to listen on. iOS makes the hotspot's address only once a device joins, so the line asks for both. Use the name iOS shows for Personal Hotspot in the language.</comment>
   </data>
   <data name="hours_ago_abbrev" xml:space="preserve">
     <value>{} h fa</value>
@@ -6165,6 +6321,42 @@ Richiedi il tuo bonus creando una rete!</value>
     <value>Guadagni della rete</value>
     <comment>Used in Main/Account/AccountRootView.swift.</comment>
   </data>
+  <data name="network_menu_badge_no_address" xml:space="preserve">
+    <value>Nessun indirizzo</value>
+    <comment>Desktop menu bar and tray menu: a listener's badge. Its device has no address on the network yet, so nothing can reach it.</comment>
+  </data>
+  <data name="network_menu_badge_not_from_here" xml:space="preserve">
+    <value>Non raggiungibile da qui</value>
+    <comment>Desktop menu bar and tray menu: a listener's badge. This device can't send into the network's private addresses right now, so it can't reach the listener from here.</comment>
+  </data>
+  <data name="network_menu_badge_shared_port" xml:space="preserve">
+    <value>Porta condivisa</value>
+    <comment>Desktop menu bar and tray menu: a listener's badge. Another program listens on the same port on a narrower address, so the network can't reach this one.</comment>
+  </data>
+  <data name="network_menu_badge_waiting" xml:space="preserve">
+    <value>In attesa</value>
+    <comment>Desktop menu bar and tray menu: a device's badge in the Listeners submenu. It lists nothing to the network yet, because its person hasn't reviewed what it shares, or hasn't confirmed that computer's first list.</comment>
+  </data>
+  <data name="network_menu_listeners" xml:space="preserve">
+    <value>Servizi in ascolto</value>
+    <comment>Desktop menu bar and tray menu: the submenu that lists the services the network's devices listen on, each as its address and port with a description.</comment>
+  </data>
+  <data name="network_menu_more.one" xml:space="preserve">
+    <value>{} altro</value>
+    <comment>Desktop menu bar and tray menu: the last line of a long Devices or Listeners submenu, how many more there are than the menu lists. {count} is that number, never 0.</comment>
+  </data>
+  <data name="network_menu_more.other" xml:space="preserve">
+    <value>altri {}</value>
+    <comment>Desktop menu bar and tray menu: the last line of a long Devices or Listeners submenu, how many more there are than the menu lists. {count} is that number, never 0.</comment>
+  </data>
+  <data name="network_menu_offline" xml:space="preserve">
+    <value>Offline</value>
+    <comment>Desktop menu bar and tray menu: the header above the network's devices that are not connected now, in the Devices submenu; also a listener's badge, when its device's list is old and the device does not answer.</comment>
+  </data>
+  <data name="network_menu_review_in_app" xml:space="preserve">
+    <value>Rivedi nell’app</value>
+    <comment>Desktop menu bar and tray menu, in the Listeners submenu: opens the app's window, where the person reviews what their devices list to the network, or confirms this computer's first list. The menu never does either itself.</comment>
+  </data>
   <data name="network_name_changed_to_n" xml:space="preserve">
     <value>Nome della rete modificato in {}</value>
     <comment>A message that is displayed in a snackbar when the user changes the network name. The argument is the new network name.</comment>
@@ -6285,6 +6477,10 @@ Richiedi il tuo bonus creando una rete!</value>
     <value>Ancora nessuna località esclusa. Cerca un paese, una regione o una città per escluderla.</value>
     <comment>Empty state of the Excluded exit locations screen, above its search field.</comment>
   </data>
+  <data name="no_extender_reachable" xml:space="preserve">
+    <value>Nessun extender raggiungibile</value>
+    <comment>Connect drawer, the Extenders section: a warning line shown while Always use extenders is on and the device could not reach the network through any extender, so it is not connected. The device keeps trying; turning the switch off connects directly again.</comment>
+  </data>
   <data name="no_installed_apps_found" xml:space="preserve">
     <value>Nessuna app installata trovata. (Le app dello Store non sono elencate.)</value>
     <comment>App split rules: empty state when no installed apps were enumerated.</comment>
@@ -6340,6 +6536,10 @@ Richiedi il tuo bonus creando una rete!</value>
   <data name="not_now" xml:space="preserve">
     <value>Non ora</value>
     <comment>macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer.</comment>
+  </data>
+  <data name="notification_channel_trial_reminders" xml:space="preserve">
+    <value>Promemoria della prova gratuita</value>
+    <comment>Android: the name of the notification channel of the trial reminder notification (trial_reminder_title), as the system's notification settings for the app list it. Trial = the free trial, the plan's state (offer_timeline_trial_starts).</comment>
   </data>
   <data name="notifications_label" xml:space="preserve">
     <value>Notifiche</value>
@@ -6553,6 +6753,18 @@ eseguito sui dispositivi della community in un'ampia scelta di paesi.</value>
   <data name="payment_confirmation_processing" xml:space="preserve">
     <value>Stiamo confermando il tuo pagamento. Il tuo piano si aggiornerà automaticamente — non devi fare nulla.</value>
     <comment>Body of the post-purchase overlay while the server has not yet confirmed the subscription. Replaces the optimistic 'You're premium.' claim until currentSubscription actually confirms.</comment>
+  </data>
+  <data name="payment_failed_pay_with_crypto" xml:space="preserve">
+    <value>Paga con criptovalute</value>
+    <comment>Button on the payment failed notice (payment_failed_trial_notice): opens the app's crypto payment, to pay with a coin instead of the card. Crypto = cryptocurrency; name no coin.</comment>
+  </data>
+  <data name="payment_failed_retry" xml:space="preserve">
+    <value>Riprova il pagamento</value>
+    <comment>Button on the payment failed notice (payment_failed_trial_notice): opens the payment page of the failing invoice, where the same card or another one pays it.</comment>
+  </data>
+  <data name="payment_failed_trial_notice" xml:space="preserve">
+    <value>La tua prova gratuita è terminata, ma il primo pagamento non è andato a buon fine. Riprova il pagamento per mantenere Pro.</value>
+    <comment>In-app notice while the first payment after a free trial has failed (a declined card, for example) and the store is retrying it. Its actions are payment_failed_retry and payment_failed_pay_with_crypto. A failed renewal of a paid plan shows payment_past_due_notice instead. "Free trial" is the plan's state, as in offer_timeline_trial_starts. Keep Pro (the plan's name) unchanged. Didn't go through = failed.</comment>
   </data>
   <data name="payment_not_completed" xml:space="preserve">
     <value>Non è stato possibile completare il pagamento.</value>
@@ -6836,7 +7048,7 @@ eseguito sui dispositivi della community in un'ampia scelta di paesi.</value>
   </data>
   <data name="product_updates_prompt_open" xml:space="preserve">
     <value>Apri Impostazioni</value>
-    <comment>Button of the one-time prompt (see product_updates_prompt_title) that opens the app's Settings at the product-updates setting. Use the same word for Settings as the key settings.</comment>
+    <comment>Button of the one-time prompt (see product_updates_prompt_title) that opens the app's Settings at the product-updates setting. Use the same word for Settings as the key settings. Apple reads this English from the hotspot_proxy_open_notification_settings entry (one catalog entry per English text), so this key is not tagged apple.</comment>
   </data>
   <data name="product_updates_prompt_title" xml:space="preserve">
     <value>Vuoi le novità sul prodotto via email?</value>
@@ -8085,6 +8297,10 @@ contenuti del mondo</value>
     <value>Portafoglio</value>
     <comment>Sessions screen (Account &gt; Sessions), row line 3, after the sign-in date: the sign-in method of a session created by signing in with a wallet's signature. Not tagged apple: Apple's catalog is keyed by the English source, and wallet already carries "Wallet" there, so the apple screen reads that entry. Translated as wallet is, so every platform shows the same words.</comment>
   </data>
+  <data name="sessions_kind_x" xml:space="preserve">
+    <value>X</value>
+    <comment>Sessions screen (Account &gt; Sessions), row line 3, after the sign-in date: the sign-in method of a session created with Sign in with X. Not tagged apple: Apple's catalog is keyed by the English source, and x already carries "X" there, so the apple screen reads that entry.</comment>
+  </data>
   <data name="sessions_last_use_unavailable" xml:space="preserve">
     <value>Ultimo utilizzo non disponibile</value>
     <comment>Sessions screen (Account &gt; Sessions), row line 2: shown instead of the Last used time when the server has no record of the session being used.</comment>
@@ -8192,6 +8408,14 @@ contenuti del mondo</value>
   <data name="settings_add_widgets_description" xml:space="preserve">
     <value>Connessione rapida, saldo dati, provider sul globo e i tuoi contratti principali.</value>
     <comment>Description under the add-widgets settings row.</comment>
+  </data>
+  <data name="settings_trial_reminder" xml:space="preserve">
+    <value>Promemoria della prova gratuita</value>
+    <comment>A switch in Settings, on by default: while it is on, the app sends a local notification 2 days before a free trial ends (trial_reminder_title). Trial = the free trial, the plan's state (offer_timeline_trial_starts). The line under it is settings_trial_reminder_description.</comment>
+  </data>
+  <data name="settings_trial_reminder_description" xml:space="preserve">
+    <value>Avvisami 2 giorni prima della fine della mia prova gratuita</value>
+    <comment>The line under the Trial reminder switch in Settings (settings_trial_reminder, on by default): what the switch does. "Free trial" is the plan's state, as in offer_timeline_trial_starts.</comment>
   </data>
   <data name="share" xml:space="preserve">
     <value>Condividi</value>
@@ -8310,6 +8534,14 @@ contenuti del mondo</value>
   </data>
   <data name="sign_in_with_seedphrase" xml:space="preserve">
     <value>Accedi con la frase seed</value>
+  </data>
+  <data name="sign_in_with_x" xml:space="preserve">
+    <value>Accedi con X</value>
+    <comment>Sign-in screen and the add sign-in method sheet: the Sign in with X button.</comment>
+  </data>
+  <data name="sign_in_with_x_to_add_it" xml:space="preserve">
+    <value>Accedi con X per aggiungerlo come metodo di accesso.</value>
+    <comment>Add sign-in method sheet: how to add X as a sign-in method.</comment>
   </data>
   <data name="sign_in_with_your_apple_id_to" xml:space="preserve">
     <value>Accedi con il tuo Apple ID per aggiungerlo come metodo di accesso.</value>
@@ -8522,6 +8754,10 @@ contenuti del mondo</value>
   <data name="site_ext_setting_up" xml:space="preserve">
     <value>Configurazione…</value>
     <comment>Extension status: setup in flight</comment>
+  </data>
+  <data name="site_gift_discount_redeem_rule" xml:space="preserve">
+    <value>I pacchetti scontati da 2 o più anni regalo non possono essere riscattati dal tuo stesso account, né da un account che ha ricevuto l’offerta di benvenuto.</value>
+    <comment>ur.io gift page (/gift): one line on the gift purchase page, the rule for discounted packs. A pack of 2 or more gift years bought in one order costs less per gift; its codes can't be redeemed by the buyer's own account or by an account that got the welcome offer (the discounted first year of Pro for new members; use the words of welcome_offer_eyebrow). The refusals are gift_redeem_error_own_gift and gift_redeem_error_welcome_offer. Keep the number 2.</comment>
   </data>
   <data name="site_install_app" xml:space="preserve">
     <value>Installa l'app</value>
@@ -9666,6 +9902,38 @@ come dovrebbe essere.</value>
     <value>Trasporti</value>
     <comment>Title of the transport distribution bar under the client statistics chart and of the transport settings editor.</comment>
   </data>
+  <data name="trial_reminder_body" xml:space="preserve">
+    <value>A quel punto UR Pro si rinnova. Puoi annullare quando vuoi prima di allora.</value>
+    <comment>Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the price charged after the trial is not known. Then = when the trial ends (the title has the date). Keep UR Pro (the plan's name) unchanged.</comment>
+  </data>
+  <data name="trial_reminder_body_monthly" xml:space="preserve">
+    <value>Poi UR Pro si rinnova a {} al mese. Puoi annullare quando vuoi prima di allora.</value>
+    <comment>Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the plan after the trial is monthly. Then = when the trial ends. {price} is the monthly price charged then, with its currency. Keep UR Pro (the plan's name) unchanged.</comment>
+  </data>
+  <data name="trial_reminder_body_yearly" xml:space="preserve">
+    <value>Poi UR Pro si rinnova a {} all’anno. Puoi annullare quando vuoi prima di allora.</value>
+    <comment>Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the plan after the trial is yearly. Then = when the trial ends. {price} is the yearly price charged then, with its currency (for example $39.99). Keep UR Pro (the plan's name) unchanged.</comment>
+  </data>
+  <data name="trial_reminder_title" xml:space="preserve">
+    <value>La tua prova gratuita termina il {}</value>
+    <comment>Title of the local notification the app sends 2 days before a free trial ends (on by default; the Settings switch settings_trial_reminder turns it off, and on Android it is posted to the notification_channel_trial_reminders channel). "Free trial" is the plan's state, as in offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. The body is trial_reminder_body_yearly, trial_reminder_body_monthly or trial_reminder_body.</comment>
+  </data>
+  <data name="trial_status_no_renew" xml:space="preserve">
+    <value>La prova gratuita termina il {}. Il tuo piano non si rinnoverà, quindi non ti verrà addebitato nulla.</value>
+    <comment>Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the customer has turned off renewal: the plan ends with the trial and nothing is charged. "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. It = the plan.</comment>
+  </data>
+  <data name="trial_status_renews" xml:space="preserve">
+    <value>La prova gratuita termina il {}. A quel punto il tuo piano si rinnoverà.</value>
+    <comment>Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the price charged after the trial is not known (otherwise trial_status_then_yearly or trial_status_then_monthly). "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. Then = on that day.</comment>
+  </data>
+  <data name="trial_status_then_monthly" xml:space="preserve">
+    <value>La prova gratuita termina il {0}. Poi {1} al mese.</value>
+    <comment>Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the plan it turns into is monthly (trial_status_then_yearly is the yearly plan's). "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. {price} is the monthly price charged then, with its currency.</comment>
+  </data>
+  <data name="trial_status_then_yearly" xml:space="preserve">
+    <value>La prova gratuita termina il {0}. Poi {1} all’anno.</value>
+    <comment>Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the plan it turns into is yearly (trial_status_then_monthly is the monthly plan's). "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. {price} is the yearly price charged then, with its currency (for example $39.99).</comment>
+  </data>
   <data name="trusted_by_over_100_000_private_networks" xml:space="preserve">
     <value>Fidato da oltre 100.000 reti private</value>
     <comment>Used in Shared/Views/Introduction/IntroductionView.swift.</comment>
@@ -10487,6 +10755,18 @@ come dovrebbe essere.</value>
   <data name="write_it_down_and_store_it_somewhere" xml:space="preserve">
     <value>Annotala e conservala in un luogo sicuro. Se la perdi, perderai l’accesso al tuo account.</value>
     <comment>A warning message that instructs the user to write down their seedphrase and store it in a secure location.</comment>
+  </data>
+  <data name="x" xml:space="preserve">
+    <value>X</value>
+    <comment>A label for X sign-in: the sign-in method in the account's list, and (apple) the Sessions screen's sign-in method of a session created with Sign in with X.</comment>
+  </data>
+  <data name="x_sign_in_method_added" xml:space="preserve">
+    <value>Metodo di accesso X aggiunto</value>
+    <comment>Snackbar message displayed when an X sign-in method is successfully added.</comment>
+  </data>
+  <data name="x_sign_in_unavailable" xml:space="preserve">
+    <value>L'accesso con X non è ancora disponibile. Prova un altro modo per accedere.</value>
+    <comment>Sign-in screen and the add sign-in method sheet: the server has no X sign-in configured yet (not_configured).</comment>
   </data>
   <data name="yearly" xml:space="preserve">
     <value>Annuale</value>

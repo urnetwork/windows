@@ -66,10 +66,11 @@ func TestUpdateJson(t *testing.T) {
 }
 
 // A reader that trusts a field's type, takes one time for another, reads a
-// mark that is not there as false, or skips a check of the report, fails a
-// named check.
+// mark that is not there as false, skips a check of the report, or a feed that
+// is not urnetwork/windows's releases, fails a named check. Each control builds
+// from its own copy of the headers, one after another.
 func TestUpdateJsonRejectsLooserReaders(t *testing.T) {
-	for _, tc := range []struct {
+	cases := []struct {
 		name, header, old, replacement, want string
 	}{
 		{"immutable from any value", "ReleaseJson.h",
@@ -126,23 +127,23 @@ func TestUpdateJsonRejectsLooserReaders(t *testing.T) {
 			"a release without the two marks reads as a draft and a prerelease"},
 		{"report code from a string", "UpdateResultJson.h",
 			"!code->is_number_unsigned() ||", "", `not a report: {"tag":"v2026.10.1-1060587890","code":"1060587890"`},
+		{"the official feed back on urnetwork/build's nightlies", "ReleaseSelection.h",
+			`.repo = "windows",`, `.repo = "build",`,
+			"a nightly's URL on urnetwork/build is not the official feed's"},
 		{"report not checked", "UpdateResultJson.h",
 			"if (!IsWellFormed(result, tagPrefix)) return std::nullopt;", "(void)tagPrefix;",
 			"not a report: {\"tag\":\"latest\""},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			// each control builds from its own copy of the headers
-			t.Parallel()
-			program := updateJsonTestProgram(t, tc.header, func(source string) string {
-				if strings.Count(source, tc.old) != 1 {
-					return source
-				}
-				return strings.Replace(source, tc.old, tc.replacement, 1)
-			})
-			output, err := exec.Command(program).CombinedOutput()
-			if err == nil || !strings.Contains(string(output), tc.want) {
-				t.Fatalf("negative control was not detected (want %q): %v\n%s", tc.want, err, output)
+	}
+	for _, c := range cases {
+		program := updateJsonTestProgram(t, c.header, func(source string) string {
+			if strings.Count(source, c.old) != 1 {
+				return source
 			}
+			return strings.Replace(source, c.old, c.replacement, 1)
 		})
+		output, err := exec.Command(program).CombinedOutput()
+		if err == nil || !strings.Contains(string(output), c.want) {
+			t.Errorf("%s: negative control was not detected (want %q): %v\n%s", c.name, c.want, err, output)
+		}
 	}
 }

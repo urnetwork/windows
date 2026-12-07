@@ -14,6 +14,8 @@ CryptoInvoiceStore& CryptoInvoice() { return urnw::App().cryptoInvoice(); }
 UpdateChecker& Updates() { return urnw::App().updates(); }
 bool SlowInternetNotify() { return urnw::App().SlowInternetNotify(); }
 void SetSlowInternetNotify(bool on) { urnw::App().SetSlowInternetNotify(on); }
+bool TrialReminderOn() { return urnw::App().TrialReminderOn(); }
+void SetTrialReminderOn(bool on) { urnw::App().SetTrialReminderOn(on); }
 bool ConnectionRemindersEnabled() { return urnw::App().ConnectionRemindersEnabled(); }
 void SetConnectionRemindersEnabled(bool on) { urnw::App().SetConnectionRemindersEnabled(on); }
 bool PostBittensorKeyReminder() { return urnw::App().PostBittensorKeyReminder(); }
