@@ -14,6 +14,7 @@
 
 #include "AdvancedPresentation.h"
 #include "Localization.h"
+#include "ProviderLocations.h"  // PlaceLabel: a provider named as the provider list names it
 #include "LocationFeed.h"  // TrimLocationQuery
 #include "Log.h"
 #include "PageContext.h"
@@ -46,6 +47,7 @@ constexpr wchar_t kMoreGlyph[] = L"\uE710";     // Add
 constexpr wchar_t kChevronGlyph[] = L"\uE76C";  // ChevronRight
 constexpr wchar_t kBackGlyph[] = L"\uE72B";     // Back
 constexpr wchar_t kCheckGlyph[] = L"\uE73E";    // CheckMark
+constexpr wchar_t kRemoveGlyph[] = L"\uE711";   // Cancel
 
 TextBlock Text(hstring const& text, double size, Media::Brush const& brush, bool wrap = false) {
   TextBlock block;
@@ -178,11 +180,31 @@ bool SamePlace(urnet::ConnectLocation const& a, urnet::ConnectLocation const& b)
          p.location_group_id == q.location_group_id && p.best_available == q.best_available;
 }
 
-// A speed check row's place: its city, else its region, else its country.
+// A speed check row's provider, named as the provider list names it: "City,
+// Region, Country" of what is known (ProviderLocations.h PlaceLabel), or the
+// list's unknown-location words.
 hstring ResultPlace(urnet::ProviderSpeedResult const& result) {
-  std::string place = !result.City.empty() ? result.City : !result.Region.empty() ? result.Region : result.Country;
-  if (!result.Country.empty() && place != result.Country) place += ", " + result.Country;
-  return H(place);
+  ProviderLocationRow row;
+  row.city = result.City;
+  row.region = result.Region;
+  row.country = result.Country;
+  const std::string place = PlaceLabel(row);
+  return place.empty() ? Loc("provider_location_unknown") : H(place);
+}
+
+// the speed check table's columns: the provider, its latency, its speed, and
+// the row's remove button
+void SpeedColumns(Grid const& grid) {
+  grid.ColumnSpacing(8);
+  grid.ColumnDefinitions().Append(ColumnDefinition());
+  for (int i = 0; i < 2; ++i) {
+    ColumnDefinition column;
+    column.Width(GridLength{72, GridUnitType::Pixel});
+    grid.ColumnDefinitions().Append(column);
+  }
+  ColumnDefinition remove;
+  remove.Width(GridLength{28, GridUnitType::Pixel});
+  grid.ColumnDefinitions().Append(remove);
 }
 
 // a page's back button and title, for the lists inside the dialog
@@ -405,26 +427,21 @@ FrameworkElement AdvancedSheet::BuildSpeedCheck() {
   section.Children().Append(testButton_);
 
   // the table: provider, latency, speed
-  Grid header;
-  header.ColumnSpacing(8);
-  header.ColumnDefinitions().Append(ColumnDefinition());
-  for (int i = 0; i < 2; ++i) {
-    ColumnDefinition column;
-    column.Width(GridLength{72, GridUnitType::Pixel});
-    header.ColumnDefinitions().Append(column);
-  }
+  speedHeader_ = Grid();
+  SpeedColumns(speedHeader_);
   int column = 0;
   for (hstring const& title : {Loc("widget_provider"), Loc("advanced_latency"), Loc("advanced_speed")}) {
     TextBlock name = Text(title, 11, colors::MutedBrush());
     if (column > 0) name.TextAlignment(TextAlignment::Right);
     Grid::SetColumn(name, column++);
-    header.Children().Append(name);
+    speedHeader_.Children().Append(name);
   }
-  section.Children().Append(header);
+  section.Children().Append(speedHeader_);
   speedRows_ = StackPanel();
-  speedRows_.Spacing(4);
+  speedRows_.Spacing(6);
   section.Children().Append(speedRows_);
-  speedEmpty_ = Text(Loc("advanced_speed_check_empty"), 12, colors::FaintBrush(), true);
+  // the line in the list's place (RenderSpeedCheck says which)
+  speedEmpty_ = Text(hstring{}, 12, colors::MutedBrush(), true);
   section.Children().Append(speedEmpty_);
 
   removeSlow_ = HyperlinkButton();
@@ -544,42 +561,110 @@ void AdvancedSheet::Render() {
 
 void AdvancedSheet::RenderSpeedCheck() {
   if (!testButton_) return;
-  // "Testing…" for as long as the sdk runs one; the results come together
+  // the list from the start; in its place, with Test off, the line that says
+  // why there is none: not connected, or connected with no providers yet
+  const bool connected = speedCheck_.open && speedCheck_.connected;
+  const bool listed = connected && !speedCheck_.results.empty();
+  // "Testing…" for as long as the sdk runs one
   testButton_.Content(box_value(Loc(speedCheck_.running ? "advanced_testing_providers" : "advanced_test_providers")));
-  testButton_.IsEnabled(speedCheck_.open && !speedCheck_.running);
-  removeSlow_.IsEnabled(speedCheck_.open && !speedCheck_.running && speedCheck_.hasSlowProviders);
-  speedEmpty_.Visibility(speedCheck_.tested ? Visibility::Collapsed : Visibility::Visible);
+  testButton_.IsEnabled(listed && !speedCheck_.running);
+  removeSlow_.IsEnabled(listed && !speedCheck_.running && speedCheck_.hasSlowProviders);
+  speedHeader_.Visibility(listed ? Visibility::Visible : Visibility::Collapsed);
+  speedRows_.Visibility(listed ? Visibility::Visible : Visibility::Collapsed);
+  speedEmpty_.Visibility(listed ? Visibility::Collapsed : Visibility::Visible);
+  speedEmpty_.Text(Loc(connected ? "conn_finding_providers" : "advanced_speed_connect_first"));
 
-  speedRows_.Children().Clear();
-  for (urnet::ProviderSpeedResult const& result : speedCheck_.results) {
-    Grid row;
-    row.ColumnSpacing(8);
-    row.ColumnDefinitions().Append(ColumnDefinition());
-    for (int i = 0; i < 2; ++i) {
-      ColumnDefinition column;
-      column.Width(GridLength{72, GridUnitType::Pixel});
-      row.ColumnDefinitions().Append(column);
+  // the rows in the sdk's order, each kept by its provider: a row updates in
+  // place and never moves; a provider gone leaves, a new one takes its place
+  std::vector<SpeedRow> rows;
+  if (listed) {
+    for (urnet::ProviderSpeedResult const& result : speedCheck_.results) {
+      const std::string clientId = result.ClientId.value_or(std::string());
+      auto kept = std::find_if(speedRowList_.begin(), speedRowList_.end(), [&clientId](SpeedRow const& row) {
+        return !clientId.empty() && row.clientId == clientId;
+      });
+      SpeedRow row = kept != speedRowList_.end() ? *kept : MakeSpeedRow(clientId);
+      UpdateSpeedRow(row, result);
+      rows.push_back(row);
     }
-    // a slow provider's figures in amber: Remove slow providers takes it
-    Media::Brush figures = result.Slow ? Media::Brush(colors::MakeBrush(colors::kUrAmber))
-                                       : Media::Brush(colors::TextBrush());
-    row.Children().Append(Text(ResultPlace(result), 13, colors::TextBrush()));
-    TextBlock latency = Text(result.HasLatency ? hstring{urnw::Format("dns_lookup_latency",
-                                                                       advanced::LatencyMillis(result.LatencyMillis))}
-                                               : hstring{},
-                             13, figures);
-    latency.TextAlignment(TextAlignment::Right);
-    Grid::SetColumn(latency, 1);
-    row.Children().Append(latency);
-    TextBlock speed = Text(result.HasSpeed ? hstring{urnw::Format("provide_share_speed_mbps",
-                                                                   advanced::SpeedMbps(result.SpeedBytesPerSecond))}
-                                           : hstring{},
-                           13, figures);
-    speed.TextAlignment(TextAlignment::Right);
-    Grid::SetColumn(speed, 2);
-    row.Children().Append(speed);
-    speedRows_.Children().Append(row);
   }
+  const bool sameRows = std::equal(rows.begin(), rows.end(), speedRowList_.begin(), speedRowList_.end(),
+                                   [](SpeedRow const& a, SpeedRow const& b) { return a.root == b.root; });
+  if (!sameRows) {
+    speedRows_.Children().Clear();
+    for (SpeedRow const& row : rows) speedRows_.Children().Append(row.root);
+  }
+  speedRowList_ = std::move(rows);
+}
+
+AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(std::string const& clientId) {
+  SpeedRow row;
+  row.clientId = clientId;
+  row.root = Grid();
+  SpeedColumns(row.root);
+  StackPanel words;
+  words.Spacing(1);
+  words.VerticalAlignment(VerticalAlignment::Center);
+  row.place = Text(hstring{}, 13, colors::TextBrush());
+  row.status = Text(hstring{}, 11, colors::MutedBrush());
+  words.Children().Append(row.place);
+  words.Children().Append(row.status);
+  row.root.Children().Append(words);
+  row.latency = Text(hstring{}, 13, colors::TextBrush());
+  row.latency.TextAlignment(TextAlignment::Right);
+  Grid::SetColumn(row.latency, 1);
+  row.root.Children().Append(row.latency);
+  row.speed = Text(hstring{}, 13, colors::TextBrush());
+  row.speed.TextAlignment(TextAlignment::Right);
+  Grid::SetColumn(row.speed, 2);
+  row.root.Children().Append(row.speed);
+
+  // the row's remove button: a tab stop, named for a screen reader, its
+  // tooltip the same words (owner: "a remove icon next to each result")
+  row.remove = Button();
+  row.remove.Width(28);
+  row.remove.Height(28);
+  row.remove.Padding(Thickness{0, 0, 0, 0});
+  row.remove.Background(nullptr);
+  row.remove.BorderThickness(Thickness{0, 0, 0, 0});
+  row.remove.VerticalAlignment(VerticalAlignment::Center);
+  row.remove.Content(Glyph(kRemoveGlyph, 12, colors::MutedBrush()));
+  AutomationProperties::SetName(row.remove, Loc("advanced_remove_provider"));
+  ToolTipService::SetToolTip(row.remove, box_value(Loc("advanced_remove_provider")));
+  row.remove.IsEnabled(!clientId.empty());
+  // weakly: the button is the row's own child
+  row.remove.Click([weak = weak_from_this(), clientId, root = winrt::make_weak(row.root)](auto const&, auto const&) {
+    auto self = weak.lock();
+    if (!self || clientId.empty()) return;
+    // gone at once; the sdk drops the row and its next read agrees
+    if (auto shown = root.get()) shown.Visibility(Visibility::Collapsed);
+    self->sdk_.RemoveProvider(clientId);
+  });
+  Grid::SetColumn(row.remove, 3);
+  row.root.Children().Append(row.remove);
+  return row;
+}
+
+void AdvancedSheet::UpdateSpeedRow(SpeedRow const& row, urnet::ProviderSpeedResult const& result) {
+  const hstring place = ResultPlace(result);
+  row.place.Text(place);
+  // its state while its test runs; none once it is done
+  const auto status = advanced::SpeedStatusFor(result.State);
+  row.status.Text(status ? Loc(*status) : hstring{});
+  row.status.Visibility(status ? Visibility::Visible : Visibility::Collapsed);
+  // the figures as they are measured; a slow provider's in amber once its
+  // test is done (Remove slow providers takes it)
+  Media::Brush figures = result.Slow ? Media::Brush(colors::MakeBrush(colors::kUrAmber))
+                                     : Media::Brush(colors::TextBrush());
+  row.latency.Text(result.HasLatency
+                       ? hstring{urnw::Format("dns_lookup_latency", advanced::LatencyMillis(result.LatencyMillis))}
+                       : hstring{});
+  row.speed.Text(result.HasSpeed
+                     ? hstring{urnw::Format("provide_share_speed_mbps", advanced::SpeedMbps(result.SpeedBytesPerSecond))}
+                     : hstring{});
+  row.latency.Foreground(figures);
+  row.speed.Foreground(figures);
+  AutomationProperties::SetName(row.root, place);
 }
 
 void AdvancedSheet::OnProSetting(bool on, bool residential) {

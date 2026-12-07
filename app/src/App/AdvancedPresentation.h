@@ -13,8 +13,10 @@
 //     unique_rate_limited their own, and carrier_unsupported the carrier's
 //     note; "" and anything else nothing. The device names one status, a
 //     Unique IP one first (sdk e51de52c): nothing here ranks them.
-//   * a speed check row's latency in whole milliseconds and its speed in whole
-//     Mbps (bytes per second × 8 / 1e6), a speed under one Mbps as one.
+//   * a speed check row's status while its test runs: waiting, testing
+//     latency, testing speed or no answer, and none once it is done; and its
+//     latency in whole milliseconds and its speed in whole Mbps (bytes per
+//     second × 8 / 1e6), a speed under one Mbps as one, as they come in.
 //
 // WinRT-free, so tools/advanced-tests.cpp runs it on any host.
 //
@@ -44,6 +46,13 @@ inline constexpr std::string_view kStatusNoResidentialSupply = "no_residential_s
 inline constexpr std::string_view kStatusCarrierUnsupported = "carrier_unsupported";
 inline constexpr std::string_view kStatusNoUniqueSupply = "no_unique_supply";
 inline constexpr std::string_view kStatusUniqueRateLimited = "unique_rate_limited";
+
+// a speed check row's states (sdk ProviderSpeedState*)
+inline constexpr std::string_view kSpeedWaiting = "waiting";
+inline constexpr std::string_view kSpeedTestingLatency = "testing_latency";
+inline constexpr std::string_view kSpeedTestingSpeed = "testing_speed";
+inline constexpr std::string_view kSpeedDone = "done";
+inline constexpr std::string_view kSpeedNoAnswer = "no_answer";
 
 // One summary item, as the sdk gives it (urnet::AdvancedSummaryItem).
 struct SummaryItem {
@@ -127,6 +136,18 @@ inline std::optional<StatusLine> StatusLineFor(std::string_view status) {
     return std::nullopt;
   }
   return line;
+}
+
+// The words a speed check row shows under its provider while its test runs
+// (owner, 2026-12-07: "status updates in real time as the checks are
+// running"), and none once the test is done, when the row shows its latency
+// and speed. A state this build does not know reads as waiting.
+inline std::optional<std::string_view> SpeedStatusFor(std::string_view state) {
+  if (state == kSpeedDone) return std::nullopt;
+  if (state == kSpeedTestingLatency) return std::string_view{"advanced_speed_testing_latency"};
+  if (state == kSpeedTestingSpeed) return std::string_view{"advanced_speed_testing_speed"};
+  if (state == kSpeedNoAnswer) return std::string_view{"advanced_speed_no_answer"};
+  return std::string_view{"advanced_speed_waiting"};
 }
 
 // whole milliseconds, for dns_lookup_latency's {ms}

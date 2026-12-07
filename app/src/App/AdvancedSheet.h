@@ -86,7 +86,24 @@ class AdvancedSheet : public std::enable_shared_from_this<AdvancedSheet> {
   void RenderBackups();
   // the editor's controls from settings_, with no write
   void Render();
+  // The speed check's rows (owner, 2026-12-07: "a list of all the providers,
+  // and status updates in real time as the checks are running"): one per
+  // provider in the sdk's order, kept across reads by its provider so a row
+  // updates in place and never moves, its status while its test runs, its
+  // latency and speed as they are measured, and its remove button.
   void RenderSpeedCheck();
+  struct SpeedRow {
+    // the provider's ClientId, or "" for a row the sdk gave none
+    std::string clientId;
+    winrt::Microsoft::UI::Xaml::Controls::Grid root{nullptr};
+    winrt::Microsoft::UI::Xaml::Controls::TextBlock place{nullptr};
+    winrt::Microsoft::UI::Xaml::Controls::TextBlock status{nullptr};
+    winrt::Microsoft::UI::Xaml::Controls::TextBlock latency{nullptr};
+    winrt::Microsoft::UI::Xaml::Controls::TextBlock speed{nullptr};
+    winrt::Microsoft::UI::Xaml::Controls::Button remove{nullptr};
+  };
+  SpeedRow MakeSpeedRow(std::string const& clientId);
+  static void UpdateSpeedRow(SpeedRow const& row, urnet::ProviderSpeedResult const& result);
   // closes the editor for `next`
   void CloseFor(Next next, std::string feature = {});
   // a Pro setting the user turned on: the upgrade flow for a network that is
@@ -119,7 +136,10 @@ class AdvancedSheet : public std::enable_shared_from_this<AdvancedSheet> {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock statusText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::HyperlinkButton statusGetPro_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button testButton_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Grid speedHeader_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel speedRows_{nullptr};
+  // the rows shown, in the order shown
+  std::vector<SpeedRow> speedRowList_;
   winrt::Microsoft::UI::Xaml::Controls::TextBlock speedEmpty_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::HyperlinkButton removeSlow_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button carrierRow_{nullptr};

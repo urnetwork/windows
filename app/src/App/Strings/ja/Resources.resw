@@ -679,6 +679,10 @@
     <value>接続中の各プロバイダー経由でレイテンシと速度を測定し、遅いものを外します。</value>
     <comment>Advanced provider settings: the note under the Speed check heading.</comment>
   </data>
+  <data name="advanced_speed_connect_first" xml:space="preserve">
+    <value>プロバイダーをテストするには接続してください。</value>
+    <comment>Advanced provider settings, speed check: shown in place of the provider rows while the device is not connected, when there are no providers to test and the test button is disabled.</comment>
+  </data>
   <data name="advanced_speed_no_answer" xml:space="preserve">
     <value>応答なし</value>
     <comment>Advanced provider settings, speed check: a provider row's status when the provider answered none of the test's pings.</comment>

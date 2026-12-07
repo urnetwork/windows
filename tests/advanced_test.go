@@ -50,7 +50,9 @@ func TestAdvancedWords(t *testing.T) {
 		"AdvancedSummaryKindUniqueIp", "AdvancedSummaryKindCarrier", "AdvancedSummaryKindExcludedLocations",
 		"AdvancedSummaryKindFixedIpBackup", "ExitFilterStatusNone", "ExitFilterStatusUpgradeRequired",
 		"ExitFilterStatusNoResidentialSupply", "ExitFilterStatusCarrierUnsupported",
-		"ExitFilterStatusNoUniqueSupply", "ExitFilterStatusUniqueRateLimited"} {
+		"ExitFilterStatusNoUniqueSupply", "ExitFilterStatusUniqueRateLimited",
+		"ProviderSpeedStateWaiting", "ProviderSpeedStateTestingLatency", "ProviderSpeedStateTestingSpeed",
+		"ProviderSpeedStateDone", "ProviderSpeedStateNoAnswer"} {
 		if !regexp.MustCompile(`static_assert\(std::string_view\(urnet::` + name + `\) == advanced::k\w+\);`).MatchString(page) {
 			t.Errorf("ConnectPage.cpp does not hold advanced:: to urnet::%s", name)
 		}
@@ -301,4 +303,66 @@ func TestAdvancedRowAndEditor(t *testing.T) {
 		quitForbid(t, name, source, "the settings and the profile are the sdk's, through SdkHost",
 			"LocalState", "localState", "PerformanceProfile")
 	}
+}
+
+// The speed check's list is live (owner, 2026-12-07: "we need to see a list of
+// all the providers, and status updates in real time as the checks are
+// running. there should be a remove icon next to each result to remove that
+// provider"): a row for every connected provider from the sdk's results the
+// moment the editor opens, each kept by its provider so it updates in place
+// and never moves, its state's words while its test runs
+// (advanced::SpeedStatusFor, run by TestAdvancedWords), its figures as they
+// are measured, named as the provider list names a provider, and a remove
+// button, a tab stop with its accessible name, that drops the provider by its
+// ClientId through the sdk. Not connected, the list's place says to connect
+// (advanced_speed_connect_first); connected with no providers yet, that they
+// are being found (conn_finding_providers); Test is off in both.
+func TestSpeedCheckListIsLive(t *testing.T) {
+	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	remove := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::RemoveProvider(std::string clientId) {")
+	quitRequireSequence(t, "SdkHost::RemoveProvider", remove,
+		regexp.QuoteMeta("PostWrite("),
+		regexp.QuoteMeta("vc = speedCheckVc_;"),
+		regexp.QuoteMeta("vc->removeProvider(clientId);"),
+		regexp.QuoteMeta("speedCheckReader_.Request();"))
+
+	provideRequire(t, "SdkHost::ReadSpeedCheck", definitionBody(t, "SdkHost.cpp", host, "void SdkHost::ReadSpeedCheck() {"),
+		"check.connected = vc->getConnected();")
+
+	sheet := stripComments(readAppSource(t, "AdvancedSheet.cpp"))
+	render := definitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::RenderSpeedCheck() {")
+	quitRequireSequence(t, "AdvancedSheet::RenderSpeedCheck", render,
+		regexp.QuoteMeta("const bool connected = speedCheck_.open && speedCheck_.connected;"),
+		regexp.QuoteMeta("const bool listed = connected && !speedCheck_.results.empty();"),
+		regexp.QuoteMeta("testButton_.IsEnabled(listed && !speedCheck_.running);"),
+		regexp.QuoteMeta(`speedEmpty_.Text(Loc(connected ? "conn_finding_providers" : "advanced_speed_connect_first"));`),
+		regexp.QuoteMeta("for (urnet::ProviderSpeedResult const& result : speedCheck_.results) {"),
+		regexp.QuoteMeta("row.clientId == clientId;"),
+		regexp.QuoteMeta("SpeedRow row = kept != speedRowList_.end() ? *kept : MakeSpeedRow(clientId);"),
+		regexp.QuoteMeta("UpdateSpeedRow(row, result);"),
+		regexp.QuoteMeta("if (!sameRows) {"),
+		regexp.QuoteMeta("speedRowList_ = std::move(rows);"))
+	// rows are rebuilt only when the set of rows changes, never on a read
+	if strings.Index(render, "speedRows_.Children().Clear();") < strings.Index(render, "if (!sameRows) {") {
+		t.Error("AdvancedSheet::RenderSpeedCheck clears the rows on every read: a row updates in place")
+	}
+	update := definitionBody(t, "AdvancedSheet.cpp", sheet,
+		"void AdvancedSheet::UpdateSpeedRow(SpeedRow const& row, urnet::ProviderSpeedResult const& result) {")
+	provideRequire(t, "AdvancedSheet::UpdateSpeedRow", update,
+		"ResultPlace(result);",
+		"advanced::SpeedStatusFor(result.State);",
+		"result.HasLatency",
+		"advanced::LatencyMillis(result.LatencyMillis)",
+		"result.HasSpeed",
+		"advanced::SpeedMbps(result.SpeedBytesPerSecond)")
+	place := definitionBody(t, "AdvancedSheet.cpp", sheet, "hstring ResultPlace(urnet::ProviderSpeedResult const& result) {")
+	provideRequire(t, "ResultPlace", place, "PlaceLabel(row);", `Loc("provider_location_unknown")`)
+	row := definitionBody(t, "AdvancedSheet.cpp", sheet, "AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(std::string const& clientId) {")
+	provideRequire(t, "AdvancedSheet::MakeSpeedRow", row,
+		`AutomationProperties::SetName(row.remove, Loc("advanced_remove_provider"));`,
+		`ToolTipService::SetToolTip(row.remove, box_value(Loc("advanced_remove_provider")));`,
+		"self->sdk_.RemoveProvider(clientId);")
+	quitForbid(t, "AdvancedSheet::MakeSpeedRow", row, "the remove button is a tab stop", "IsTabStop(false)")
+	// Remove slow providers stays
+	provideRequire(t, "AdvancedSheet.cpp", sheet, "self->sdk_.RemoveSlowProviders(nullptr);")
 }
