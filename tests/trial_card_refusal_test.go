@@ -134,8 +134,8 @@ func TestUpgradeSheetCardRefusalNeverFallsThrough(t *testing.T) {
 		"PaymentRefusalEndsAttempt(refusalCode)?std::optional<PaymentRefusalText>(PaymentRefusalTextFor(*result->error,\"something_went_wrong\")):std::nullopt;",
 		"self->RefuseForGuest();return;}",
 		"if(endsAttempt){self->RefuseCardAtStage(refusalCode,*endsAttempt);return;}",
-		"if(clientSecret.empty()||publishableKey.empty()){self->RequestSession(true);return;}",
-		"self->OpenPaySheet(clientSecret,publishableKey);")
+		"if(clientSecret.empty()||publishableKey.empty()||payUrl.empty()){self->RequestSession(true);return;}",
+		"self->OpenPaySheet(payUrl);")
 
 	session := trialCardSheetBody(t, "void UpgradeSheet::RequestSession(")
 	requireCryptoPayOrder(t, "UpgradeSheet::RequestSession", session,
