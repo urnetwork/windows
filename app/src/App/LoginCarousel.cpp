@@ -6,7 +6,11 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cmath>
+#include <numbers>
 
+#include <winrt/Microsoft.UI.Xaml.Hosting.h>  // ElementCompositionPreview: the words' shadow
+#include <winrt/Windows.Foundation.Numerics.h>
 #include <winrt/Microsoft.UI.Xaml.Markup.h>
 #include <winrt/Microsoft.UI.Xaml.Media.Imaging.h>
 #include <winrt/Microsoft.UI.Xaml.Shapes.h>
@@ -58,6 +62,19 @@ constexpr double kHeadlineWidthRatio = 0.86;
 constexpr double kHeadlineSizeDivisor = 9.0;
 constexpr double kHeadlineMinSize = 12;
 constexpr double kHeadlineMaxSize = 26;
+
+// The light theme's shadow behind the letters (owner, 2026-12-07: "Shadow
+// behind the letters", Apple's approach), so the pink words read at 4.5:1 or
+// more over the bright parts of the photographs too: black drop shadows cast
+// by the words' own alpha mask under them, at 90%: eight tight ones
+// kHaloTightOffset out in the eight compass directions, which ring every
+// letter, and the soft ones, which spread it. The photograph is not darkened.
+// Three soft shadows alone left the words' edges at 1.8:1 over the brightest
+// sky; tests/on_image_text_test.go measures these over every photograph.
+constexpr float kHaloOpacity = 0.9f;
+constexpr float kHaloTightBlur = 2.0f;
+constexpr float kHaloTightOffset = 2.0f;
+constexpr std::array<float, 2> kHaloSoftBlurs{6.0f, 12.0f};
 
 // iOS timings, kept in the same units so the two can be diffed.
 constexpr int kSlideIntervalMs = 5000;
@@ -153,13 +170,6 @@ void LoginCarousel::Build() {
   nextImage_.Opacity(0);
   host_.Children().Append(currentImage_);
   host_.Children().Append(nextImage_);
-  // The same globe over both, under the words: clear on the dark theme, and on
-  // the light one dark enough that the pink words read over the brightest part
-  // of every photograph (kOnImageScrim).
-  scrim_ = makeImage();
-  scrim_.Fill(colors::MakeBrush(colors::kOnImageScrim));
-  scrim_.IsHitTestVisible(false);
-  host_.Children().Append(scrim_);
   // The globe and the type are sized from the slot, not from constants: the
   // slot itself is now elastic (LoginPage::ApplyLoginLayout gives the carousel
   // whatever height is left after the sign-in affordances have theirs), and a
@@ -193,9 +203,17 @@ void LoginCarousel::Build() {
                         .try_as<FontFamily>()) {
     headline_.FontFamily(family);
   }
+  // the headline over its shadow, in a cell that moves and fades both
+  headlineCell_ = Grid();
+  headlineCell_.HorizontalAlignment(HorizontalAlignment::Center);
+  Grid headlineHaloHost;
+  headlineHaloHost.IsHitTestVisible(false);
+  headlineCell_.Children().Append(headlineHaloHost);
+  headlineCell_.Children().Append(headline_);
   headlineShift_ = TranslateTransform();
-  headline_.RenderTransform(headlineShift_);
-  text.Children().Append(headline_);
+  headlineCell_.RenderTransform(headlineShift_);
+  text.Children().Append(headlineCell_);
+  AttachHalo(headline_, headlineHaloHost, headlineHalo_);
 
   bottomLine_ = TextBlock();
   bottomLine_.TextAlignment(TextAlignment::Center);
@@ -211,11 +229,20 @@ void LoginCarousel::Build() {
                         .try_as<FontFamily>()) {
     bottomLine_.FontFamily(family);
   }
+  bottomCell_ = Grid();
+  bottomCell_.HorizontalAlignment(HorizontalAlignment::Center);
+  Grid bottomHaloHost;
+  bottomHaloHost.IsHitTestVisible(false);
+  bottomCell_.Children().Append(bottomHaloHost);
+  bottomCell_.Children().Append(bottomLine_);
   bottomShift_ = TranslateTransform();
-  bottomLine_.RenderTransform(bottomShift_);
-  text.Children().Append(bottomLine_);
+  bottomCell_.RenderTransform(bottomShift_);
+  text.Children().Append(bottomCell_);
+  AttachHalo(bottomLine_, bottomHaloHost, bottomHalo_);
 
   host_.Children().Append(text);
+  ApplyHaloTheme();
+  haloTheme_ = theme::Subscribe([this] { ApplyHaloTheme(); });
 
   timer_ = queue_.CreateTimer();
   timer_.Interval(std::chrono::milliseconds(kSlideIntervalMs));
@@ -223,8 +250,67 @@ void LoginCarousel::Build() {
   timer_.Tick([this](auto const&, auto const&) { Advance(); });
 }
 
+void LoginCarousel::AttachHalo(TextBlock const& text, Grid const& host, Halo& halo) {
+  using winrt::Microsoft::UI::Xaml::Hosting::ElementCompositionPreview;
+  try {
+    auto compositor = ElementCompositionPreview::GetElementVisual(host).Compositor();
+    halo.root = compositor.CreateContainerVisual();
+    auto add = [&](float blur, float dx, float dy) {
+      auto shadow = compositor.CreateDropShadow();
+      shadow.BlurRadius(blur);
+      shadow.Offset(winrt::Windows::Foundation::Numerics::float3{dx, dy, 0.0f});
+      shadow.Color(winrt::Windows::UI::Color{255, 0, 0, 0});
+      shadow.Opacity(kHaloOpacity);
+      // no brush of its own: a sprite that casts only the mask's shadow
+      auto sprite = compositor.CreateSpriteVisual();
+      sprite.Shadow(shadow);
+      halo.root.Children().InsertAtTop(sprite);
+      halo.sprites.push_back(sprite);
+      halo.shadows.push_back(shadow);
+    };
+    for (int i = 0; i < 8; ++i) {
+      const double angle = i * std::numbers::pi / 4;
+      add(kHaloTightBlur, static_cast<float>(kHaloTightOffset * std::cos(angle)),
+          static_cast<float>(kHaloTightOffset * std::sin(angle)));
+    }
+    for (float blur : kHaloSoftBlurs) add(blur, 0.0f, 0.0f);
+    RefreshHalo(text, halo);
+    ElementCompositionPreview::SetElementChildVisual(host, halo.root);
+  } catch (winrt::hresult_error const& e) {
+    // the words still show, without their shadow
+    LogWarn("carousel: the words' shadow could not be set up: {}", Narrow(std::wstring{e.message()}));
+    halo = Halo{};
+    return;
+  }
+  // the host is the cell the words size: the shadows take the words' size
+  text.SizeChanged([weak = winrt::make_weak(text), &halo](auto const&, auto const&) {
+    if (auto words = weak.get()) RefreshHalo(words, halo);
+  });
+}
+
+void LoginCarousel::RefreshHalo(TextBlock const& text, Halo& halo) {
+  if (!halo.root) return;
+  try {
+    const auto mask = text.GetAlphaMask();
+    const winrt::Windows::Foundation::Numerics::float2 size{static_cast<float>(text.ActualWidth()),
+                                                             static_cast<float>(text.ActualHeight())};
+    for (auto& shadow : halo.shadows) shadow.Mask(mask);
+    for (auto& sprite : halo.sprites) sprite.Size(size);
+  } catch (winrt::hresult_error const& e) {
+    LogWarn("carousel: the words' shadow could not follow them: {}", Narrow(std::wstring{e.message()}));
+  }
+}
+
+void LoginCarousel::ApplyHaloTheme() {
+  // the dark theme's words are white over the bare photographs, as shipped
+  const float shown = colors::LightShown() ? 1.0f : 0.0f;
+  if (headlineHalo_.root) headlineHalo_.root.Opacity(shown);
+  if (bottomHalo_.root) bottomHalo_.root.Opacity(shown);
+}
+
 void LoginCarousel::ApplyStrings() {
   bottomLine_.Text(winrt::hstring{Localized("with_urnetwork")});
+  RefreshHalo(bottomLine_, bottomHalo_);
   ShowSlide(index_);
 }
 
@@ -250,8 +336,6 @@ void LoginCarousel::ApplyMetrics() {
   currentImage_.Height(side);
   nextImage_.Width(side);
   nextImage_.Height(side);
-  scrim_.Width(side);
-  scrim_.Height(side);
   const double font =
       std::clamp(side / kHeadlineSizeDivisor, kHeadlineMinSize, kHeadlineMaxSize);
   headline_.FontSize(font);
@@ -268,8 +352,9 @@ void LoginCarousel::ShowSlide(size_t index) {
   nextImage_.Opacity(0);
   headlineShift_.Y(0);
   bottomShift_.Y(0);
-  headline_.Opacity(1);
-  bottomLine_.Opacity(1);
+  headlineCell_.Opacity(1);
+  bottomCell_.Opacity(1);
+  RefreshHalo(headline_, headlineHalo_);
 }
 
 void LoginCarousel::SetActive(bool active) {
@@ -303,9 +388,9 @@ void LoginCarousel::AnimateTextOut() {
   if (running_) running_.Stop();
   Storyboard board;
   board.Children().Append(Anim(headlineShift_, L"Y", 0, -100, kTextOutMs));
-  board.Children().Append(Anim(headline_, L"Opacity", 1, 0, kTextOutMs));
+  board.Children().Append(Anim(headlineCell_, L"Opacity", 1, 0, kTextOutMs));
   board.Children().Append(Anim(bottomShift_, L"Y", 0, -70, kTextOutMs, 100));
-  board.Children().Append(Anim(bottomLine_, L"Opacity", 1, 0, kTextOutMs, 100));
+  board.Children().Append(Anim(bottomCell_, L"Opacity", 1, 0, kTextOutMs, 100));
   running_ = board;
   board.Begin();
 }
@@ -329,6 +414,7 @@ void LoginCarousel::CrossfadeTo(size_t index) {
     currentImage_.Opacity(1);
     nextImage_.Opacity(0);
     headline_.Text(winrt::hstring{Localized(kSlides[index_].headlineKey)});
+    RefreshHalo(headline_, headlineHalo_);
     AnimateTextIn();
   });
   crossfade_ = board;
@@ -341,15 +427,15 @@ void LoginCarousel::AnimateTextIn() {
   // and a storyboard that has been Stop()ed leaves the property wherever the
   // last frame put it.
   headlineShift_.Y(100);
-  headline_.Opacity(0);
+  headlineCell_.Opacity(0);
   bottomShift_.Y(40);
-  bottomLine_.Opacity(0);
+  bottomCell_.Opacity(0);
 
   Storyboard board;
   board.Children().Append(Anim(headlineShift_, L"Y", 100, 0, kTextInMs));
-  board.Children().Append(Anim(headline_, L"Opacity", 0, 1, kTextInMs));
+  board.Children().Append(Anim(headlineCell_, L"Opacity", 0, 1, kTextInMs));
   board.Children().Append(Anim(bottomShift_, L"Y", 40, 0, kTextInMs, kBottomDelayMs));
-  board.Children().Append(Anim(bottomLine_, L"Opacity", 0, 1, kTextInMs, kBottomDelayMs));
+  board.Children().Append(Anim(bottomCell_, L"Opacity", 0, 1, kTextInMs, kBottomDelayMs));
   running_ = board;
   board.Begin();
 }

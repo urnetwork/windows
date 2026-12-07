@@ -184,10 +184,9 @@ var themeShippedDark = map[string]string{
 	"kProGoldLightFill":     "#FFE082",
 	"kReferralGoldFill":     "#F5B93C",
 	"kReferralGoldPaleFill": "#FFE38A",
-	"kErrorText":            "#FF6C58",   // UrErrorTextBrush, coral as words
-	"kConnectCore":          "#0039DE",   // the hero's electric blue
-	"kOnImageText":          "#FFFFFF",   // the sign-in carousel's words over its photographs
-	"kOnImageScrim":         "#00000000", // nothing over the photographs: they shipped bare
+	"kErrorText":            "#FF6C58", // UrErrorTextBrush, coral as words
+	"kConnectCore":          "#0039DE", // the hero's electric blue
+	"kOnImageText":          "#FFFFFF", // the sign-in carousel's words over its photographs
 }
 
 // The light theme's surfaces (Palette.dc.html, dim): the page, the raised
@@ -872,6 +871,7 @@ var themeInvariantColors = map[string]string{
 	"CryptoPayViews.cpp #FFFFFF":         "a QR code's light modules",
 	"ExtenderSheets.cpp #101010":         "a QR code's dark modules",
 	"ExtenderSheets.cpp #FFFFFF":         "a QR code's light modules",
+	"LoginCarousel.cpp #000000":          "the shadow behind the carousel's words, shown on the light theme only",
 	"SessionsPage.cpp #FFFFFF":           "a device's logo on its own colored dot",
 	"SsoButton.cpp #000000":              "the Apple and X logos, on the white sign-in buttons",
 	"ProviderGlobe.cpp #0099FF":          "a provider with no country's dot, a data color (mobile parity)",
