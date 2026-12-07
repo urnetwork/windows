@@ -9,32 +9,29 @@ import (
 
 // The single sign-on stack (App/SsoStack.h): Google, Apple, Microsoft and X, in
 // that order, each a button of one look (App/SsoButton.h) on the sign-in screen
-// and in Settings' Add sign-in method sheet, and shown only while the sdk's
-// SignInStack lists it: the api completes it (GET /auth/sign-in-methods) and
-// this build runs it. On 2026-12-06 the sign-in screen showed Sign in with
-// Microsoft while the api had no Microsoft client, and every attempt ended in
-// not_configured. The stack's and the sheet's rules run in
+// and in Settings' Add sign-in method sheet, and shown while the sdk's
+// SignInStack lists it: its default stack, with no api list, that this build
+// runs. The stack's and the sheet's rules run in
 // app/tools/add-sign-in-tests.cpp (TestAddSignInOptionsAndFlow); these hold the
 // WinUI half, which only a Windows build compiles, to them.
 
-// Both screens render exactly the sdk's SignInStack over the api's answer, the
-// sdk's default until it arrives, and ask the api when they appear.
+// Both screens render exactly the sdk's SignInStack with no api list: the
+// sdk's default, Google, Apple, Microsoft and X once its default lists all
+// four (owner, 2026-12-07: "assume microsoft and x will be there on the next
+// app release. we can't ping the api when the app opens").
 func TestSsoStackIsTheSdksOnBothScreens(t *testing.T) {
 	host := stripLineComments(readAppSource(t, "SdkHost.cpp"))
-	stack := functionBody(host, "std::vector<sso::Provider> SdkHost::SignInStack(")
-	for _, want := range []string{"urnet::signInStack(apiMethods, sso::BuildMethods())", "sso::StackProviders(*stack)"} {
+	stack := functionBody(host, "std::vector<sso::Provider> SdkHost::SignInStack()")
+	for _, want := range []string{"urnet::signInStack(std::nullopt, sso::BuildMethods())", "sso::StackProviders(*stack)"} {
 		if !strings.Contains(stack, want) {
 			t.Errorf("SdkHost::SignInStack: missing %s", want)
 		}
-	}
-	if !strings.Contains(functionBody(host, "void SdkHost::GetSignInMethods("), "api_->getSignInMethods(") {
-		t.Error("SdkHost::GetSignInMethods does not ask the api (Api.GetSignInMethods)")
 	}
 
 	login := stripLineComments(readAppSource(t, "LoginPage.cpp"))
 	render := functionBody(login, "void LoginPage::RenderSsoStack()")
 	for _, want := range []string{
-		"SdkHost::SignInStack(apiSignInMethods_)",
+		"SdkHost::SignInStack();",
 		"w_.SsoStackPanel()",
 		"kit::SsoButton button(provider);",
 		"self->login().StartSsoSignIn(provider);",
@@ -43,31 +40,51 @@ func TestSsoStackIsTheSdksOnBothScreens(t *testing.T) {
 			t.Errorf("LoginPage::RenderSsoStack: missing %s", want)
 		}
 	}
-	// asked when the screen comes up, comes back on screen and starts over
-	for _, signature := range []string{
-		"void LoginPage::Initialize()",
-		"void LoginPage::SetPresentationActive(bool active)",
-		"void LoginPage::ResetToInitialStep()",
-	} {
-		if !strings.Contains(functionBody(login, signature), "RefreshSignInMethods();") {
-			t.Errorf("%s does not ask the api which providers it completes", signature)
-		}
-	}
-	// another api starts from the sdk's default, and an older api's answer or
-	// a failed request changes nothing
-	if !strings.Contains(functionBody(login, "winrt::fire_and_forget LoginPage::OnChangeNetworkServer("),
-		"if (switched) ForgetSignInMethods();") {
-		t.Error("LoginPage::OnChangeNetworkServer keeps the last api's providers after a switch")
-	}
-	if !strings.Contains(functionBody(login, "void LoginPage::ApplySignInMethods("),
-		"if (epoch != signInMethodsEpoch_ || !methods) return;") {
-		t.Error("LoginPage::ApplySignInMethods applies a failed request or an older api's answer")
+	if !strings.Contains(functionBody(login, "void LoginPage::ApplyStrings()"), "RenderSsoStack();") {
+		t.Error("LoginPage::ApplyStrings does not draw the sign-on stack")
 	}
 
 	sheets := stripLineComments(readAppSource(t, "SettingsSheets.cpp"))
 	if !strings.Contains(functionBody(sheets, "void AddAuthSheet::RenderMethods()"),
-		"add_sign_in::SheetMethods(SdkHost::SignInStack(apiSignInMethods_))") {
+		"add_sign_in::SheetMethods(SdkHost::SignInStack())") {
 		t.Error("AddAuthSheet::RenderMethods does not offer the sign-on stack's providers")
+	}
+}
+
+// No api call when a sign-in screen opens: neither the sign-in screen (when it
+// is built, comes back on screen, starts over or follows a Change Network API)
+// nor the Add sign-in method sheet asks the api which providers it completes,
+// and nothing in the app makes the GET /auth/sign-in-methods request.
+func TestSignInScreensAskTheApiNothingWhenTheyOpen(t *testing.T) {
+	for name, source := range appSourceFiles(t, ".cpp", ".h") {
+		code := stripComments(source)
+		for _, call := range []string{"getSignInMethods", "GetSignInMethods", "sign-in-methods", "SignInMethodsResult"} {
+			if strings.Contains(code, call) {
+				t.Errorf("%s has %s: a sign-in screen asks the api nothing when it opens", name, call)
+			}
+		}
+	}
+	login := stripLineComments(readAppSource(t, "LoginPage.cpp"))
+	sheets := stripLineComments(readAppSource(t, "SettingsSheets.cpp"))
+	opening := map[string]string{
+		"LoginPage::Initialize":            functionBody(login, "void LoginPage::Initialize()"),
+		"LoginPage::ApplyStrings":          functionBody(login, "void LoginPage::ApplyStrings()"),
+		"LoginPage::SetPresentationActive": functionBody(login, "void LoginPage::SetPresentationActive(bool active)"),
+		"LoginPage::ResetToInitialStep":    functionBody(login, "void LoginPage::ResetToInitialStep()"),
+		"LoginPage::RenderSsoStack":        functionBody(login, "void LoginPage::RenderSsoStack()"),
+		"LoginPage::OnChangeNetworkServer": functionBody(login, "winrt::fire_and_forget LoginPage::OnChangeNetworkServer("),
+		"AddAuthSheet::Build":              functionBody(sheets, "void AddAuthSheet::Build(XamlRoot const& root)"),
+		"AddAuthSheet::RenderMethods":      functionBody(sheets, "void AddAuthSheet::RenderMethods()"),
+	}
+	for name, body := range opening {
+		if body == "" {
+			t.Fatalf("%s is gone; update this contract", name)
+		}
+		for _, call := range []string{"SignInMethods", "api_->", ".api()", "SignInStack(api", "apiSignInMethods"} {
+			if strings.Contains(body, call) {
+				t.Errorf("%s has %s: opening a sign-in screen asks the api nothing", name, call)
+			}
+		}
 	}
 }
 

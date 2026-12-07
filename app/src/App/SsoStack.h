@@ -1,14 +1,12 @@
 // The single sign-on stack of the sign-in screen and of Settings' Add sign-in
 // method sheet: Google, Apple, Microsoft and X, in that order, as buttons of
 // one look (SsoButton.h). The sdk decides which of them show
-// (sso_sign_in_methods.go): its SignInStack is the providers the api completes
-// (GET /auth/sign-in-methods) that this build runs, in the stack's order, and
-// both screens render exactly that (SdkHost::SignInStack). Before the api
-// answers, and when the request fails, the api's list is the sdk's
-// DefaultSignInMethods, Google and Apple. So a provider whose server part is
-// not configured (Microsoft on 2026-12-06, every attempt ending in
-// not_configured) shows no button that can only fail, and X's button ships
-// before the server's X part is live.
+// (sso_sign_in_methods.go): both screens render its SignInStack with no api
+// list (SdkHost::SignInStack), its DefaultSignInMethods that this build runs,
+// in the stack's order: Google, Apple, Microsoft and X once the sdk's default
+// lists all four. Neither screen asks the api which providers it completes
+// (owner, 2026-12-07: "assume microsoft and x will be there on the next app
+// release. we can't ping the api when the app opens").
 //
 // This build runs all four, each in the default browser: Google's and Apple's
 // own web flows with the api's callback, Microsoft's and X's through the api's

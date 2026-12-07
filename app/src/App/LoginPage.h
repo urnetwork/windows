@@ -270,20 +270,9 @@ class LoginPage {
   // logo's place.
   void StartSsoSignIn(sso::Provider provider);
   // ---- the single sign-on stack (SsoStack.h) ----
-  // Ask the api which providers it completes (SdkHost::GetSignInMethods): when
-  // the sign-in screen comes up, comes back on screen, starts over, or talks
-  // to another api. Until the answer, and when the request fails, the stack
-  // stays what it shows.
-  void RefreshSignInMethods();
-  // Another api (Change Network API): what the last one listed is not its
-  // answer, so the stack is the sdk's default until it answers.
-  void ForgetSignInMethods();
-  // The api's answer; nullopt is a request that failed. One from before the
-  // api changed (`epoch`) is dropped.
-  void ApplySignInMethods(uint32_t epoch, std::optional<std::vector<std::string>> methods);
-  // The stack's buttons for the sdk's SignInStack over the api's list, in its
-  // order, with the enabled and in-flight state they had; unchanged buttons
-  // are kept.
+  // The stack's buttons for the sdk's SignInStack (SdkHost::SignInStack: its
+  // default, nothing asked of the api), in its order, with the enabled and
+  // in-flight state they had; unchanged buttons are kept.
   void RenderSsoStack();
   // seedphrase step: word count -> the warning line + the submit gate
   void ValidateSeedphrase();
@@ -335,12 +324,8 @@ class LoginPage {
   // one. OnWindowReactivated is the re-enable of last resort for exactly this
   // state, so no other path may set it.
   bool walletSignInInFlight_ = false;
-  // The single sign-on stack's buttons, in the order shown, and what the api
-  // said it completes (nullopt until it answers: the sdk's default list). The
-  // epoch moves when the api changes, so an older api's answer is dropped.
+  // The single sign-on stack's buttons, in the order shown.
   std::vector<kit::SsoButton> ssoButtons_;
-  std::optional<std::vector<std::string>> apiSignInMethods_;
-  uint32_t signInMethodsEpoch_ = 0;
   // the stack's enabled state (SetWalletSignInEnabled) and the provider whose
   // flow is in flight, which a rebuilt stack keeps
   bool ssoEnabled_ = true;

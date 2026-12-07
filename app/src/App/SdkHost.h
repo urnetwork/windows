@@ -946,21 +946,14 @@ class SdkHost {
   bool HasPendingAuthJwt();
 
   // ---- the single sign-on stack (SsoStack.h, sdk sso_sign_in_methods.go) ----
-  // The providers the api completes, in the stack's order (Api.GetSignInMethods,
-  // GET /auth/sign-in-methods; an api without the route answers the sdk's
-  // default, Google and Apple). `done` runs on an SDK thread with the list,
-  // empty for an api that completes none, or with nullopt when the request
-  // failed: the caller keeps what it shows. UI thread, as the sign-in screen's
-  // other calls (StartLogin): api_ is replaced only there (Initialize,
-  // ApplyNetworkServer).
-  void GetSignInMethods(std::function<void(std::optional<std::vector<std::string>> methods)> done);
-  // The stack a screen shows (urnet::signInStack): the providers `apiMethods`
-  // lists that this build runs (sso::BuildMethods), in the stack's order.
-  // nullopt for `apiMethods` is the sdk's DefaultSignInMethods, what a screen
-  // shows before the api answers. Empty if the sdk answers nothing (logged
-  // once).
-  static std::vector<sso::Provider> SignInStack(
-      const std::optional<std::vector<std::string>>& apiMethods);
+  // The stack both screens show: the sdk's SignInStack with no api list
+  // (urnet::signInStack(nullopt, ...)), its default providers that this build
+  // runs (sso::BuildMethods), in the stack's order: Google, Apple, Microsoft
+  // and X once the sdk's default lists all four. No screen asks the api which
+  // providers it completes (owner, 2026-12-07: "assume microsoft and x will be
+  // there on the next app release. we can't ping the api when the app
+  // opens"). Empty if the sdk answers nothing (logged once).
+  static std::vector<sso::Provider> SignInStack();
 
   // ---- network server (iOS NetworkServerSheet parity) ----------------------
   // Which network API this client talks to. On a fork this is the difference

@@ -90,7 +90,6 @@ func TestAddAuthSheetOffersEveryMethod(t *testing.T) {
 		"std::make_unique<add_sign_in::AddSignInFlow>(*addSession_)",
 		"self->add_->StartProvider(self->method_)",
 		"RenderMethods();",
-		"sdk_.GetSignInMethods(",
 	} {
 		if !strings.Contains(build, want) {
 			t.Errorf("AddAuthSheet::Build: missing %s", want)
@@ -101,16 +100,12 @@ func TestAddAuthSheetOffersEveryMethod(t *testing.T) {
 	}
 	methods := functionBody(sheets, "void AddAuthSheet::RenderMethods()")
 	for _, want := range []string{
-		"add_sign_in::SheetMethods(SdkHost::SignInStack(apiSignInMethods_))",
+		"add_sign_in::SheetMethods(SdkHost::SignInStack())",
 		"method_ = add_sign_in::kDefaultMethod;",
 	} {
 		if !strings.Contains(methods, want) {
 			t.Errorf("AddAuthSheet::RenderMethods: missing %s", want)
 		}
-	}
-	// a failed request leaves the sheet's options as they are
-	if !strings.Contains(functionBody(sheets, "void AddAuthSheet::ApplySignInMethods("), "if (!methods || done_) return;") {
-		t.Error("AddAuthSheet::ApplySignInMethods: a failed request must not change the options")
 	}
 	if !strings.Contains(functionBody(sheets, "void AddAuthSheet::StartWallet("), "add_->StartWallet(chain, walletId)") {
 		t.Error("AddAuthSheet::StartWallet: the wallet leg does not go through the add flow")

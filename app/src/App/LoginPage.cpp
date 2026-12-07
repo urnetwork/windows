@@ -183,10 +183,8 @@ void LoginPage::Initialize() {
     if (auto self = weak.get()) self->login().ApplyLoginLayout();
   });
   ApplyLoginLayout();
-
-  // the single sign-on stack shows the sdk's default (ApplyStrings) until the
-  // api says which providers it completes
-  RefreshSignInMethods();
+  // the single sign-on stack is the sdk's default (ApplyStrings): the screen
+  // asks the api nothing when it opens
 }
 
 // THE THREE AFFORDANCES THE OWNER ASKED FOR BY NAME — Sign in with Seedphrase,
@@ -264,9 +262,6 @@ void LoginPage::ApplyLoginLayout() {
 void LoginPage::SetPresentationActive(bool active) {
   presentationActive_ = active;
   UpdateCarouselRunning();
-  // The sign-in screen came back on screen: the api may complete another
-  // provider since it was last asked (the owner configures one on the server).
-  if (active && w_.LoginRoot().Visibility() == Visibility::Visible) RefreshSignInMethods();
 }
 
 // Only the initial step shows the carousel; the later steps collapse the whole
@@ -414,8 +409,6 @@ void LoginPage::ResetToInitialStep() {
   ShowLoginStep(LoginStep::Initial);
   // a server switch is another space, with its own connection region
   RefreshConnectingFrom();
-  // and the sign-in screen is up again: the providers the api completes now
-  RefreshSignInMethods();
 }
 
 // An InfoBar at the top of the initial step, in the page's Informational
@@ -1583,37 +1576,10 @@ void LoginPage::StartSsoSignIn(sso::Provider provider) {
 
 // ---- the single sign-on stack (SsoStack.h) ----------------------------------
 
-void LoginPage::RefreshSignInMethods() {
-  auto queue = w_.DispatcherQueue();
-  auto weak = w_.get_weak();
-  Sdk().GetSignInMethods([queue, weak, epoch = signInMethodsEpoch_](
-                             std::optional<std::vector<std::string>> methods) {
-    queue.TryEnqueue([weak, epoch, methods] {
-      if (auto self = weak.get()) self->login().ApplySignInMethods(epoch, methods);
-    });
-  });
-}
-
-void LoginPage::ForgetSignInMethods() {
-  ++signInMethodsEpoch_;
-  apiSignInMethods_.reset();
-  RenderSsoStack();
-}
-
-void LoginPage::ApplySignInMethods(uint32_t epoch,
-                                   std::optional<std::vector<std::string>> methods) {
-  // a failed request keeps what shows (the sdk's default until a first
-  // answer), and an answer of the api before a Change Network API is not this
-  // api's
-  if (epoch != signInMethodsEpoch_ || !methods) return;
-  apiSignInMethods_ = std::move(methods);
-  RenderSsoStack();
-}
-
 void LoginPage::RenderSsoStack() {
-  const std::vector<sso::Provider> providers = SdkHost::SignInStack(apiSignInMethods_);
+  const std::vector<sso::Provider> providers = SdkHost::SignInStack();
   auto panel = w_.SsoStackPanel();
-  // an api that completes none of them: no row, and no gap for one
+  // a stack with none of them: no row, and no gap for one
   panel.Visibility(providers.empty() ? Visibility::Collapsed : Visibility::Visible);
   bool unchanged = providers.size() == ssoButtons_.size();
   for (size_t i = 0; unchanged && i < providers.size(); ++i) {
@@ -1916,10 +1882,8 @@ winrt::fire_and_forget LoginPage::OnChangeNetworkServer(IInspectable const&,
   }
   w_.SetSheetOpen(false);
   // A switch re-derives the Api and the LocalState, so the flow starts over on
-  // whatever the new server says about this client, the single sign-on stack
-  // with it: the sdk's default until the new api says which providers it
-  // completes (ResetToInitialStep asks it).
-  if (switched) ForgetSignInMethods();
+  // whatever the new server says about this client. The single sign-on stack
+  // stays the sdk's default: no api is asked which providers it completes.
   ResetToInitialStep();
 }
 
