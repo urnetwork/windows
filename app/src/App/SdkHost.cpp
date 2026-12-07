@@ -383,7 +383,7 @@ SdkHost::~SdkHost() {
   {
     std::optional<urnet::Sub> advanced;
     {
-      std::scoped_lock lock(advancedMutex_);
+      std::scoped_lock lock(advancedSettingsMutex_);
       advanced.swap(advancedSub_);
     }
     std::optional<urnet::Sub> speedCheck;
@@ -1970,12 +1970,12 @@ void SdkHost::TellAppearance(std::string appearance) {
 
 SdkHost::AdvancedSettings SdkHost::StoredAdvancedSettings() {
   advancedReader_.Request();
-  std::scoped_lock lock(advancedMutex_);
+  std::scoped_lock lock(advancedSettingsMutex_);
   return advanced_;
 }
 
 void SdkHost::SetAdvancedSettingsHandler(std::function<void(AdvancedSettings)> handler) {
-  std::scoped_lock lock(advancedMutex_);
+  std::scoped_lock lock(advancedSettingsMutex_);
   advancedHandler_ = std::move(handler);
 }
 
@@ -2003,7 +2003,7 @@ void SdkHost::ReadAdvancedSettings() {
   }
   std::function<void(AdvancedSettings)> handler;
   {
-    std::scoped_lock lock(advancedMutex_);
+    std::scoped_lock lock(advancedSettingsMutex_);
     advanced_ = read;
     handler = advancedHandler_;
   }
@@ -2022,7 +2022,7 @@ void SdkHost::WatchAdvancedLocked() {
     });
   }
   {
-    std::scoped_lock lock(advancedMutex_);
+    std::scoped_lock lock(advancedSettingsMutex_);
     old.swap(advancedSub_);
     advancedSub_.swap(sub);
   }

@@ -70,7 +70,7 @@ func TestAdvancedSettingsAreTheSdks(t *testing.T) {
 	stored := definitionBody(t, "SdkHost.cpp", host, "SdkHost::AdvancedSettings SdkHost::StoredAdvancedSettings() {")
 	quitRequireSequence(t, "SdkHost::StoredAdvancedSettings", stored,
 		regexp.QuoteMeta("advancedReader_.Request();"),
-		regexp.QuoteMeta("std::scoped_lock lock(advancedMutex_);"),
+		regexp.QuoteMeta("std::scoped_lock lock(advancedSettingsMutex_);"),
 		regexp.QuoteMeta("return advanced_;"))
 	quitForbid(t, "SdkHost::StoredAdvancedSettings", stored, pass, "lock(mutex_)")
 

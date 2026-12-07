@@ -3275,7 +3275,7 @@ class SdkHost {
   // The Advanced settings as the newest read published them, and the page's
   // handler, under a leaf lock: no sdk call runs under it. The sdk's listener
   // on the state localState_ names is set with it (WatchAdvancedLocked).
-  mutable std::mutex advancedMutex_;
+  mutable std::mutex advancedSettingsMutex_;
   AdvancedSettings advanced_;
   std::function<void(AdvancedSettings)> advancedHandler_;
   std::optional<urnet::Sub> advancedSub_;
