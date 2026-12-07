@@ -7220,6 +7220,9 @@ bool SamePlaces(std::vector<urnet::ConnectLocation> const& a,
 
 void SdkHost::PublishStoredSettings(std::uint64_t revision, StoredSettings read) {
   std::function<void()> changed;
+  // the kill switch notice's, with the kill switch read, when it changed
+  std::function<void(bool killSwitch)> killSwitchChanged;
+  bool killSwitch = false;
   {
     std::scoped_lock lock(storedSettingsMutex_);
     // a read begun after this one has shown what it found: this one is older
@@ -7229,16 +7232,26 @@ void SdkHost::PublishStoredSettings(std::uint64_t revision, StoredSettings read)
         !SamePlaces(read.excludedExitLocations, storedSettings_.excludedExitLocations)) {
       changed = onExitLocationPreferences_;
     }
+    if (read.killSwitch != storedSettings_.killSwitch) {
+      killSwitchChanged = storedSettingsKillSwitchHandler_;
+      killSwitch = read.killSwitch;
+    }
     // the value it replaces goes with `read`, after the lock
     std::swap(storedSettings_, read);
   }
   // the page marshals; never under the leaf lock
   if (changed) changed();
+  if (killSwitchChanged) killSwitchChanged(killSwitch);
 }
 
 void SdkHost::SetExitLocationPreferencesHandler(std::function<void()> handler) {
   std::scoped_lock lock(storedSettingsMutex_);
   onExitLocationPreferences_ = std::move(handler);
+}
+
+void SdkHost::SetStoredKillSwitchHandler(std::function<void(bool killSwitch)> handler) {
+  std::scoped_lock lock(storedSettingsMutex_);
+  storedSettingsKillSwitchHandler_ = std::move(handler);
 }
 
 void SdkHost::ReadStoredSettings() {

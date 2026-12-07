@@ -89,6 +89,7 @@ void ConnectPage::Initialize() {
   BuildHero();
   WireDrawerFeeds();
   BuildSlowPill();
+  BuildKillSwitchNotice();
 
   // the '?' at the end of the provide group's header: what providing is
   w_.ProvideHeaderRow().Children().Append(
@@ -234,6 +235,12 @@ void ConnectPage::ApplyStrings() {
   w_.PaneBTitle().Text(Loc("activity"));
   w_.PaneCTitle().Text(Loc("client_statistics"));
   if (slowPill_) slowPill_->ApplyStrings();
+  if (killSwitchNoticeText_) {
+    const hstring killSwitchNotice = Loc("kill_switch_notice");
+    killSwitchNoticeText_.Text(killSwitchNotice);
+    winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(killSwitchNoticeText_,
+                                                                         killSwitchNotice);
+  }
   w_.ConnectionsLabel().Text(Loc("connections"));
   w_.DataUsageLabel().Text(Loc("data_usage"));
   w_.PeersGroupLabel().Text(Loc("network_peers"));
@@ -1357,6 +1364,9 @@ void ConnectPage::ApplyConnectStatus() {
                                    connectWatchdogFired_)
                                    .enabled);
   w_.ConnectHero().IsEnabled(enabled);
+
+  // the kill switch notice reads the state this render shows
+  ApplyKillSwitchNotice();
 }
 
 // Swap the connect action between its filled and outlined forms. Looked up by
@@ -1835,6 +1845,8 @@ void ConnectPage::BuildSlowPill() {
         if (auto self = weak.get()) {
           auto& page = self->connect();
           if (page.slowPill_) page.slowPill_->SetSuppressed(self->RegionPromptBar().IsOpen());
+          // the kill switch notice hides with the pill
+          page.ApplyKillSwitchNotice();
         }
       });
   slowPill_->SetSuppressed(w_.RegionPromptBar().IsOpen());
@@ -1856,6 +1868,8 @@ void ConnectPage::PlaceSlowPill() {
                       : paneCount_ == 2 ? w_.PaneBTitle()
                                         : w_.PaneATitle());
   slowPillPanes_ = paneCount_;
+  // the kill switch notice goes with the pill
+  PlaceKillSwitchNotice();
 }
 
 void ConnectPage::ApplyPaneCount(int panes) {
@@ -1865,6 +1879,157 @@ void ConnectPage::ApplyPaneCount(int panes) {
 
 void ConnectPage::ApplyTransportDelay(std::optional<urnw::slow::Reading> const& reading) {
   if (slowPill_) slowPill_->Apply(reading);
+}
+
+// ---- the kill switch notice (owner, 2026-12-07) ------------------------------
+
+// The notice in the pill's frame (SlowInternetPill.cpp): 30 tall, black, in a
+// 1 px outline of amber at 35%, with square corners. With no tunnel before its
+// words, they sit 10 from each side and 4 from the top and the bottom, the
+// outline included, and it keeps the pill's 10 after the header's title.
+constexpr double kKillSwitchNoticeHeight = 30;
+constexpr double kKillSwitchNoticeOutline = 1;
+constexpr double kKillSwitchNoticePaddingX = 9;
+constexpr double kKillSwitchNoticePaddingY = 3;
+constexpr double kKillSwitchNoticeMargin = 10;
+constexpr winrt::Windows::UI::Color kKillSwitchNoticeFill{255, 0, 0, 0};
+constexpr uint8_t kKillSwitchNoticeOutlineAlpha = 0x59;
+// Under the pill, 8 below it, at the header's right padding. The pill is
+// centred in the pane header (UrPaneHeaderHeight 40, padding 12; App.xaml), so
+// its bottom is (40 - its height) / 2 above the pane's body.
+constexpr double kKillSwitchNoticeGap = 8;
+constexpr double kKillSwitchNoticeHeaderHeight = 40;
+constexpr double kKillSwitchNoticeHeaderPadding = 12;
+
+std::string ConnectPage::RenderedConnectionStatus() const {
+  using Health = urnw::health::State;
+  const Health render = RenderHealth();
+  if (render == Health::Disconnected || render == Health::NoService) return urnet::Disconnected;
+  switch (connectStatus_) {
+    case ConnectStatus::Connected:
+      return urnet::Connected;
+    case ConnectStatus::DestinationSet:
+      return urnet::DestinationSet;
+    case ConnectStatus::Failed:
+      return urnet::ConnectFailed;
+    case ConnectStatus::Connecting:
+    case ConnectStatus::Disconnected:
+      break;
+  }
+  // an active render over an idle status is a connection on its way
+  return urnet::Connecting;
+}
+
+void ConnectPage::BuildKillSwitchNotice() {
+  killSwitchNoticeText_ = Controls::TextBlock();
+  // the pill label's face: the brand body font, 14, semibold, in amber
+  {
+    auto key = winrt::box_value(hstring{L"UrBodyFontFamily"});
+    if (auto app = Application::Current(); app && app.Resources().HasKey(key)) {
+      if (auto family =
+              app.Resources().Lookup(key).try_as<winrt::Microsoft::UI::Xaml::Media::FontFamily>()) {
+        killSwitchNoticeText_.FontFamily(family);
+      }
+    }
+  }
+  killSwitchNoticeText_.FontSize(14);
+  killSwitchNoticeText_.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
+  killSwitchNoticeText_.Foreground(colors::MakeBrush(colors::kUrAmber));
+  killSwitchNoticeText_.VerticalAlignment(VerticalAlignment::Center);
+  killSwitchNoticeText_.TextWrapping(TextWrapping::NoWrap);
+  // a readout: its words are its one element, as the pill's are
+  const hstring label = Loc("kill_switch_notice");
+  killSwitchNoticeText_.Text(label);
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(killSwitchNoticeText_, label);
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
+      killSwitchNoticeText_, L"acceptance.connect.kill-switch-notice");
+
+  killSwitchNotice_ = Controls::Border();
+  killSwitchNotice_.Child(killSwitchNoticeText_);
+  // grows past 30 with Windows' text size, as the pill does
+  killSwitchNotice_.MinHeight(kKillSwitchNoticeHeight);
+  killSwitchNotice_.Padding(ThicknessHelper::FromLengths(
+      kKillSwitchNoticePaddingX, kKillSwitchNoticePaddingY, kKillSwitchNoticePaddingX,
+      kKillSwitchNoticePaddingY));
+  killSwitchNotice_.Background(colors::MakeBrush(kKillSwitchNoticeFill));
+  killSwitchNotice_.BorderBrush(
+      colors::MakeBrush(colors::WithAlpha(colors::kUrAmber, kKillSwitchNoticeOutlineAlpha)));
+  killSwitchNotice_.BorderThickness(ThicknessHelper::FromUniformLength(kKillSwitchNoticeOutline));
+  // square corners, like the pill's
+  killSwitchNotice_.CornerRadius(CornerRadiusHelper::FromUniformRadius(0));
+  killSwitchNotice_.HorizontalAlignment(HorizontalAlignment::Right);
+  killSwitchNotice_.Visibility(Visibility::Collapsed);
+
+  // it moves between the pill's slot and under the pill as the pill shows
+  if (slowPill_) {
+    slowPill_->Root().RegisterPropertyChangedCallback(
+        UIElement::VisibilityProperty(), [weak = w_.get_weak()](auto const&, auto const&) {
+          if (auto self = weak.get()) self->connect().PlaceKillSwitchNotice();
+        });
+  }
+  // the stored kill switch, and each change a read publishes after
+  // (SdkHost::SetStoredKillSwitchHandler): the handler first, so a change
+  // between the two is not missed
+  auto queue = w_.DispatcherQueue();
+  Sdk().SetStoredKillSwitchHandler([queue, weak = w_.get_weak()](bool killSwitch) {
+    queue.TryEnqueue([weak, killSwitch] {
+      if (auto self = weak.get()) {
+        auto& page = self->connect();
+        page.killSwitchOn_ = killSwitch;
+        page.ApplyKillSwitchNotice();
+      }
+    });
+  });
+  killSwitchOn_ = Sdk().StoredKillSwitch();
+  ApplyKillSwitchNotice();
+}
+
+void ConnectPage::ApplyKillSwitchNotice() {
+  if (!killSwitchNotice_) return;
+  // the SDK's rule, over the stored kill switch and the status this page
+  // renders; hidden with the pill while the can't-reach banner is open
+  const bool visible = urnet::killSwitchNoticeVisible(killSwitchOn_, RenderedConnectionStatus()) &&
+                       !w_.RegionPromptBar().IsOpen();
+  killSwitchNotice_.Visibility(visible ? Visibility::Visible : Visibility::Collapsed);
+  PlaceKillSwitchNotice();
+}
+
+void ConnectPage::PlaceKillSwitchNotice() {
+  if (!killSwitchNotice_ || !slowPill_) return;
+  const int panes = slowPillPanes_ != 0 ? slowPillPanes_ : paneCount_;
+  Controls::Grid pane = 3 <= panes    ? w_.ConnectPaneC()
+                        : panes == 2 ? w_.ConnectPaneB()
+                                     : w_.ConnectPaneA();
+  // the 40 px header holds one of the two: under the pill while it is up,
+  // in its slot while it is not
+  const bool underPill = slowPill_->Root().Visibility() == Visibility::Visible;
+  Controls::Panel host = underPill ? Controls::Panel{pane} : SlowPillHost(panes);
+  if (auto parent = killSwitchNotice_.Parent().try_as<Controls::Panel>(); parent != host) {
+    if (parent) {
+      uint32_t index = 0;
+      if (parent.Children().IndexOf(killSwitchNotice_, index)) parent.Children().RemoveAt(index);
+    }
+    host.Children().Append(killSwitchNotice_);
+  }
+  if (underPill) {
+    // the pane's body rows, over its content, 8 under the pill
+    Controls::Grid::SetRow(killSwitchNotice_, 1);
+    Controls::Grid::SetRowSpan(
+        killSwitchNotice_,
+        std::max<int32_t>(1, static_cast<int32_t>(pane.RowDefinitions().Size()) - 1));
+    Controls::Canvas::SetZIndex(killSwitchNotice_, 1);
+    killSwitchNotice_.VerticalAlignment(VerticalAlignment::Top);
+    const double pillHeight = std::max(kKillSwitchNoticeHeight, slowPill_->Root().ActualHeight());
+    const double top =
+        std::max(0.0, kKillSwitchNoticeGap - (kKillSwitchNoticeHeaderHeight - pillHeight) / 2);
+    killSwitchNotice_.Margin(ThicknessHelper::FromLengths(0, top, kKillSwitchNoticeHeaderPadding, 0));
+  } else {
+    // the pill's slot in the header, after the title as the pill sits
+    Controls::Grid::SetRow(killSwitchNotice_, 0);
+    Controls::Grid::SetRowSpan(killSwitchNotice_, 1);
+    killSwitchNotice_.VerticalAlignment(VerticalAlignment::Center);
+    killSwitchNotice_.Margin(ThicknessHelper::FromLengths(kKillSwitchNoticeMargin, 0, 0, 0));
+  }
 }
 
 void ConnectPage::WireDrawerFeeds() {

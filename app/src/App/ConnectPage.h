@@ -240,6 +240,12 @@ class ConnectPage {
   // the button label and the status line cannot be computed from two different
   // readings of the same instant.
   urnw::health::State RenderHealth() const;
+  // The SDK's connection status as this page renders it, for the SDK's rules
+  // that read one (the kill switch notice): Disconnected while the page renders
+  // the disconnected state (RenderHealth Disconnected or NoService, the armed
+  // "Blocked - kill switch on" line included), else the controller's status it
+  // holds (connectStatus_).
+  std::string RenderedConnectionStatus() const;
   // The connect action's two forms (App.xaml UrPaneActionPrimaryStyle /
   // ...SecondaryStyle): filled blue while there is something to do, outlined
   // once the tunnel is up. Called only from ApplyConnectStatus, which is the
@@ -841,9 +847,10 @@ class ConnectPage {
   winrt::Microsoft::UI::Xaml::Controls::Button foldDoorGlobeRow_{nullptr};
   // ---- the slow-internet pill (SlowInternetPill.h) ----
   // Built once, in the header of the rightmost pane on screen: pane A's alone,
-  // pane B's beside it, or pane C's. Each host holds the pill and nothing
-  // else, so moving it is a Clear and an Append, and the pill fits itself
-  // beside that header's title.
+  // pane B's beside it, or pane C's. Each host holds the pill, and the kill
+  // switch notice while the pill is not up, so moving it is a Clear and an
+  // Append (the notice follows, PlaceKillSwitchNotice), and the pill fits
+  // itself beside that header's title.
   void BuildSlowPill();
   void PlaceSlowPill();
   winrt::Microsoft::UI::Xaml::Controls::Panel SlowPillHost(int panes);
@@ -851,6 +858,27 @@ class ConnectPage {
   // the pane count ApplyPaneCount last pushed, and the one the pill is in
   int paneCount_ = 1;
   int slowPillPanes_ = 0;
+  // ---- the kill switch notice (owner, 2026-12-07) ----
+  // "Kill switch is on" while the kill switch is on and this page renders the
+  // disconnected state: the SDK's one rule (urnet::killSwitchNoticeVisible)
+  // over the stored kill switch and RenderedConnectionStatus. A readout in the
+  // pill's frame: black, square corners, the 35% amber outline, its words in
+  // the pill label's amber. It takes the pill's slot in the rightmost pane
+  // header while the pill is not up, and sits under the pill, under that
+  // header, while it is: the 40 px header holds one of the two. It hides with
+  // the pill while the can't-reach banner is open. The kill switch blocks this
+  // machine only after an unexpected drop (TunnelController), so it says only
+  // that the switch is on.
+  void BuildKillSwitchNotice();
+  // Shows or hides it, and places it, from the state above. UI thread.
+  void ApplyKillSwitchNotice();
+  // Moves it to the pill's slot or under the pill, as the pill shows.
+  void PlaceKillSwitchNotice();
+  winrt::Microsoft::UI::Xaml::Controls::Border killSwitchNotice_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock killSwitchNoticeText_{nullptr};
+  // the stored kill switch as SdkHost last published it (StoredKillSwitch,
+  // SetStoredKillSwitchHandler): never the device's, which can take an rpc
+  bool killSwitchOn_ = false;
   std::shared_ptr<urnw::ClientContractsSheet> contractsSheet_;
   std::shared_ptr<urnw::SplitRulesSheet> splitRulesSheet_;
   std::shared_ptr<urnw::DnsEditorSheet> dnsSheet_;
