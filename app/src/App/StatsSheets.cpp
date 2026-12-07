@@ -28,6 +28,7 @@
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
 #include "StatsFormat.h"
 #include "Strings.h"  // Widen: the sdk's utf-8 data into the utf-16 ui
+#include "Theme.h"  // every sheet here takes the app's theme (MakeDialog)
 #include "TransportBar.h"  // TransportName / TransportDetail / TransportColor
 #include "TransportStatusPresentation.h"
 #include "UrColors.h"
@@ -159,39 +160,43 @@ TextBlock SectionHeader(hstring const& text) {
   return tb;
 }
 
-// "AABBCC" / "#AABBCC" / "AARRGGBB" -> Color (fallback muted gray)
-winrt::Windows::UI::Color ColorFromHex(std::string hex) {
+// "AABBCC" / "#AABBCC" / "AARRGGBB" -> a country's color, the same in both
+// themes (fallback the muted gray, which follows the theme)
+colors::ThemeColor ColorFromHex(std::string hex) {
   if (!hex.empty() && hex[0] == '#') hex = hex.substr(1);
   auto parse = [&](size_t offset) {
     return static_cast<uint8_t>(std::stoul(hex.substr(offset, 2), nullptr, 16));
   };
   try {
-    if (hex.size() == 6) return {255, parse(0), parse(2), parse(4)};
-    if (hex.size() == 8) return {parse(0), parse(2), parse(4), parse(6)};
+    if (hex.size() == 6) return winrt::Windows::UI::Color{255, parse(0), parse(2), parse(4)};
+    if (hex.size() == 8) return winrt::Windows::UI::Color{parse(0), parse(2), parse(4), parse(6)};
   } catch (...) {
   }
   return colors::kTextMuted;
 }
 
-ShapeEllipse MakeDot(winrt::Windows::UI::Color color, double size) {
+ShapeEllipse MakeDot(colors::ThemeColor color, double size) {
   ShapeEllipse dot;
   dot.Width(size);
   dot.Height(size);
-  dot.Fill(SolidColorBrush(color));
+  dot.Fill(colors::MakeBrush(color));
   dot.VerticalAlignment(VerticalAlignment::Center);
   return dot;
 }
 
 // A small capsule state chip; highlighted fills with the color, idle tints it.
-Border MakeChip(hstring const& text, winrt::Windows::UI::Color color, bool highlighted) {
+// Idle, its words are the color on its own 14% tint, so the color must read
+// as text (kErrorText, not kUrCoral); highlighted, they go on the full color
+// in kOnStatusFill (white on the light theme's deep fills).
+Border MakeChip(hstring const& text, colors::ThemeColor color, bool highlighted) {
   Border chip;
   chip.CornerRadius(CornerRadius{9, 9, 9, 9});
   chip.Padding(Thickness{7, 3, 7, 3});
   chip.VerticalAlignment(VerticalAlignment::Center);
-  chip.Background(SolidColorBrush(highlighted ? color : colors::WithAlpha(color, 36)));
+  chip.Background(colors::MakeBrush(highlighted ? color : colors::WithAlpha(color, 36)));
   TextBlock label = MakeText(text, 10);
   label.FontWeight(winrt::Windows::UI::Text::FontWeight{500});
-  label.Foreground(SolidColorBrush(highlighted ? colors::kInverseText : color));
+  label.Foreground(colors::MakeBrush(highlighted ? colors::kOnStatusFill : color));
   chip.Child(label);
   return chip;
 }
@@ -231,6 +236,8 @@ ContentDialog MakeDialog(XamlRoot const& root, hstring const& title) {
   dialog.CloseButtonText(Loc("close"));
   // brand sheet surface (android SheetBlack: a sheet sits ABOVE the page)
   dialog.Background(colors::SheetBrush());
+  // hosted outside the window's tree: it takes the theme itself
+  theme::Track(dialog);
   return dialog;
 }
 
@@ -275,17 +282,18 @@ Button MakeNewItemsChip(TextBlock& text) {
   chip.VerticalAlignment(VerticalAlignment::Top);
   chip.Margin(Thickness{0, 8, 0, 0});
   chip.Padding(Thickness{10, 6, 10, 6});
-  chip.Background(colors::AccentBrush());
+  // the pale accent as a fill, under the dark ink in both themes
+  chip.Background(colors::MakeBrush(colors::kAccentFill));
   chip.BorderThickness(Thickness{0, 0, 0, 0});
   chip.CornerRadius(CornerRadius{12, 12, 12, 12});
   StackPanel content;
   content.Orientation(Orientation::Horizontal);
   content.Spacing(4);
-  auto up = MakeText(L"↑", 10, SolidColorBrush(colors::kInverseText));
+  auto up = MakeText(L"↑", 10, colors::MakeBrush(colors::kInverseText));
   up.FontWeight(winrt::Windows::UI::Text::FontWeight{600});
   up.VerticalAlignment(VerticalAlignment::Center);
   content.Children().Append(up);
-  text = MakeText(L"", 12, SolidColorBrush(colors::kInverseText));
+  text = MakeText(L"", 12, colors::MakeBrush(colors::kInverseText));
   text.FontFamily(FontFamily(L"Consolas"));
   text.FontWeight(winrt::Windows::UI::Text::FontWeight{500});
   content.Children().Append(text);
@@ -440,7 +448,7 @@ ClientContractsSheet::RowUi ClientContractsSheet::BuildRow(const std::string& cl
 }
 
 ClientContractsSheet::StackUi ClientContractsSheet::BuildStack(bool mirrored, hstring const& title,
-                                                               winrt::Windows::UI::Color color) {
+                                                               colors::ThemeColor color) {
   StackUi stack;
   stack.color = color;
   stack.mirrored = mirrored;
@@ -459,10 +467,10 @@ ClientContractsSheet::StackUi ClientContractsSheet::BuildStack(bool mirrored, hs
   header.HorizontalAlignment(side);
   auto titleText = MakeText(title, 11, MutedBrush());
   titleText.VerticalAlignment(VerticalAlignment::Center);
-  auto arrow = MakeText(mirrored ? L"→" : L"←", 9, SolidColorBrush(color));  // -> / <-
+  auto arrow = MakeText(mirrored ? L"→" : L"←", 9, colors::MakeBrush(color));  // -> / <-
   arrow.FontWeight(winrt::Windows::UI::Text::FontWeight{600});
   arrow.VerticalAlignment(VerticalAlignment::Center);
-  stack.rate = MakeText(L" ", 9, SolidColorBrush(color));
+  stack.rate = MakeText(L" ", 9, colors::MakeBrush(color));
   stack.rate.FontFamily(FontFamily(L"Consolas"));
   stack.rate.FontWeight(winrt::Windows::UI::Text::FontWeight{500});
   stack.rate.VerticalAlignment(VerticalAlignment::Center);
@@ -527,7 +535,7 @@ ClientContractsSheet::BlockUi ClientContractsSheet::BuildBlock(StackUi const& st
   // diameter and stroke in step with the main ring.
   if (entry.hasStream) {
     block.streamRing = ShapeEllipse();
-    block.streamRing.Stroke(SolidColorBrush(colors::WithAlpha(stack.color, 140)));
+    block.streamRing.Stroke(colors::MakeBrush(colors::WithAlpha(stack.color, 140)));
     block.streamRing.StrokeThickness(1);
     block.streamRing.Width(kMinDiameter + 2 * kStreamRingGap);
     block.streamRing.Height(kMinDiameter + 2 * kStreamRingGap);
@@ -536,7 +544,7 @@ ClientContractsSheet::BlockUi ClientContractsSheet::BuildBlock(StackUi const& st
     circle.Children().Append(block.streamRing);
   }
   block.ring = ShapeEllipse();
-  block.ring.Stroke(SolidColorBrush(colors::WithAlpha(stack.color, 140)));
+  block.ring.Stroke(colors::MakeBrush(colors::WithAlpha(stack.color, 140)));
   block.ring.StrokeThickness(1);
   block.ring.Width(kMinDiameter);
   block.ring.Height(kMinDiameter);
@@ -544,8 +552,8 @@ ClientContractsSheet::BlockUi ClientContractsSheet::BuildBlock(StackUi const& st
   block.ring.VerticalAlignment(VerticalAlignment::Center);
   circle.Children().Append(block.ring);
   block.inner = ShapeEllipse();
-  block.inner.Fill(SolidColorBrush(colors::WithAlpha(stack.color, 77)));     // 0.3
-  block.inner.Stroke(SolidColorBrush(colors::WithAlpha(stack.color, 153)));  // 0.6
+  block.inner.Fill(colors::MakeBrush(colors::WithAlpha(stack.color, 77)));     // 0.3
+  block.inner.Stroke(colors::MakeBrush(colors::WithAlpha(stack.color, 153)));  // 0.6
   block.inner.StrokeThickness(0.5);
   block.inner.Width(0);
   block.inner.Height(0);
@@ -689,7 +697,7 @@ void ClientContractsSheet::AnimateStack(StackUi& stack, double now) {
 
     // a contract moving bytes brightens its ring
     const bool active = 0 < block.bitRate;
-    block.ring.Stroke(SolidColorBrush(colors::WithAlpha(stack.color, active ? 255 : 140)));
+    block.ring.Stroke(colors::MakeBrush(colors::WithAlpha(stack.color, active ? 255 : 140)));
     block.ring.StrokeThickness(active ? 1.5 : 1);
 
     // a stream contract's second ring tracks the main ring: same color + width,
@@ -697,7 +705,7 @@ void ClientContractsSheet::AnimateStack(StackUi& stack, double now) {
     if (block.streamRing) {
       block.streamRing.Width(dia + 2 * kStreamRingGap);
       block.streamRing.Height(dia + 2 * kStreamRingGap);
-      block.streamRing.Stroke(SolidColorBrush(colors::WithAlpha(stack.color, active ? 255 : 140)));
+      block.streamRing.Stroke(colors::MakeBrush(colors::WithAlpha(stack.color, active ? 255 : 140)));
       block.streamRing.StrokeThickness(active ? 1.5 : 1);
     }
 
@@ -1122,8 +1130,9 @@ void SplitRulesSheet::RenderActivity() {
     chips.Orientation(Orientation::Horizontal);
     chips.Spacing(4);
     chips.VerticalAlignment(VerticalAlignment::Center);
+    // the coral as text: the chip's words are its color (MakeChip)
     chips.Children().Append(MakeChip(action.block ? Loc("blocked") : Loc("allowed"),
-                                     action.block ? colors::kUrCoral : colors::kTextMuted,
+                                     action.block ? colors::kErrorText : colors::kTextMuted,
                                      action.hasBlockOverride));
     // Local chip amber for the same reason as the rule rows above: bypassed,
     // not protected; green is reserved for tunnelled/allowed readings.
@@ -1140,7 +1149,7 @@ void SplitRulesSheet::RenderActivity() {
       routeLocal.FontSize(11);
       routeLocal.Padding(Thickness{6, 2, 6, 2});
       routeLocal.VerticalAlignment(VerticalAlignment::Center);
-      routeLocal.Foreground(SolidColorBrush(colors::kUrGreen));
+      routeLocal.Foreground(colors::MakeBrush(colors::kUrGreen));
       BlockActionItem target = action;
       routeLocal.Click([weak, target](IInspectable const&, RoutedEventArgs const&) {
         if (auto self = weak.lock()) self->OpenEditorForAction(target, true);
@@ -1460,7 +1469,7 @@ void DnsEditorSheet::BuildDroppedNotice(StackPanel const& parent) {
           ? Loc("dns_preset_error_unknown")
           : hstring{Format("dns_preset_dropped",
                            DnsPresetName(summary->DroppedNameKey, summary->DroppedNameProvider))};
-  notice.Children().Append(MakeText(text, 13, SolidColorBrush(colors::kUrAmber), true));
+  notice.Children().Append(MakeText(text, 13, colors::MakeBrush(colors::kUrAmber), true));
   std::weak_ptr<DnsEditorSheet> weak = weak_from_this();
   HyperlinkButton choose;
   choose.Content(LocBox("dns_preset_dropped_choose"));
@@ -2067,7 +2076,7 @@ void DnsEditorSheet::RenderStatus() {
   // and its link name the adblock provider
   const std::wstring presetName = DnsPresetName(summary->NameKey, summary->NameProvider);
   const std::wstring provider = Widen(summary->ProviderName);
-  const Brush amber = SolidColorBrush(colors::kUrAmber);
+  const Brush amber = colors::MakeBrush(colors::kUrAmber);
   // the status line (C8), amber while the preset is not answering, and the
   // line under it
   const hstring status =
@@ -2306,10 +2315,11 @@ StackPanel DnsEditorSheet::BuildLookupRow(DnsLookupItem const& lookup) const {
     result = H(carried.empty() ? lookup.rcode : carried);
   }
   if (!result.empty()) {
-    // a block in the routing activity's blocked color, a failure muted
+    // a block in the routing activity's blocked color (the coral as text), a
+    // failure muted
     Brush brush{nullptr};
     if (lookup.result == urnet::DnsLookupResultBlocked) {
-      brush = SolidColorBrush(colors::kUrCoral);
+      brush = colors::MakeBrush(colors::kErrorText);
     } else if (lookup.result == urnet::DnsLookupResultFailed) {
       brush = MutedBrush();
     }
@@ -2576,7 +2586,7 @@ void TransportSettingsSheet::Build(XamlRoot const& root) {
       TransportText("transport_auto_degraded_memory",
                     L"Auto is degraded because system memory limits prevent some enabled "
                     L"transports from running."),
-      12, SolidColorBrush(colors::kUrAmber), true);
+      12, colors::MakeBrush(colors::kUrAmber), true);
   autoSection_.Children().Append(degradedNotice_);
   StackPanel autoList;
   autoList.Spacing(2);
@@ -2647,7 +2657,7 @@ void TransportSettingsSheet::BuildModeRow(StackPanel const& parent, std::string 
   FontIcon check;
   check.Glyph(L"\uE73E");  // CheckMark, as the location rows use
   check.FontSize(14);
-  check.Foreground(SolidColorBrush(colors::kUrGreen));
+  check.Foreground(colors::MakeBrush(colors::kUrGreen));
   check.VerticalAlignment(VerticalAlignment::Center);
   check.Opacity(0);
   Grid::SetColumn(check, 2);
@@ -2679,7 +2689,7 @@ void TransportSettingsSheet::BuildAutoRow(StackPanel const& parent, std::string 
   FontIcon constrained;
   constrained.Glyph(L"\uE7BA");  // Segoe Fluent Warning
   constrained.FontSize(14);
-  constrained.Foreground(SolidColorBrush(colors::kUrAmber));
+  constrained.Foreground(colors::MakeBrush(colors::kUrAmber));
   constrained.Visibility(Visibility::Collapsed);
   const hstring constraintLabel = TransportText("transport_unavailable_system_constraints",
                                                 L"Unavailable due to system constraints");
@@ -3035,9 +3045,9 @@ void AppRulesSheet::RefreshRuleState() {
 
   // palette rule for the whole sheet: urGreen = included in the tunnel
   // (protected series), amber = excluded / local bypass; muted = none
-  statusDot_.Background(SolidColorBrush(includeMode   ? colors::kUrGreen
-                                        : excludeMode ? colors::kUrAmber
-                                                      : colors::kTextMuted));
+  statusDot_.Background(colors::MakeBrush(includeMode   ? colors::kUrGreen
+                                          : excludeMode ? colors::kUrAmber
+                                                        : colors::kTextMuted));
   statusText_.Text(Loc(includeMode   ? "app_split_active_include"
                        : excludeMode ? "app_split_active_exclude"
                                      : "app_split_active_none"));

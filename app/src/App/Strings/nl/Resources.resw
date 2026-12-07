@@ -555,6 +555,150 @@
     <value>Geavanceerd</value>
     <comment>Settings: heading of the advanced section.</comment>
   </data>
+  <data name="advanced_backup_exit" xml:space="preserve">
+    <value>Back-upexit</value>
+    <comment>Advanced provider settings: the label of the row that picks the backup exit (a provider or a location) Fixed IP uses if its own exit goes offline; its value is None or the backup's name.</comment>
+  </data>
+  <data name="advanced_carrier" xml:space="preserve">
+    <value>Operator</value>
+    <comment>Advanced provider settings: the label of the row that picks one mobile carrier (cellular network operator) for exits; its value is Any or the carrier's name.</comment>
+  </data>
+  <data name="advanced_carrier_any" xml:space="preserve">
+    <value>Alle</value>
+    <comment>Advanced provider settings: the value of the Carrier row when no carrier is chosen: exits on any carrier.</comment>
+  </data>
+  <data name="advanced_carrier_note" xml:space="preserve">
+    <value>Vereist eerst operatorgegevens van elke provider.</value>
+    <comment>Advanced provider settings: the note under the Carrier row: the filter works only once the network knows each provider's carrier.</comment>
+  </data>
+  <data name="advanced_chip_carrier" xml:space="preserve">
+    <value>Operator: {}</value>
+    <comment>Connect drawer, the Advanced row: a small chip shown when the user chose one mobile carrier for their exits. {carrier} is the carrier's name as the carrier list shows it.</comment>
+  </data>
+  <data name="advanced_chip_excluded_locations.one" xml:space="preserve">
+    <value>{} regio uitgesloten</value>
+    <comment>Connect drawer, the Advanced row: a small chip that counts the places (countries, regions, cities) in the user's Excluded exit locations list, as in '2 regions excluded'. Keep it short.</comment>
+  </data>
+  <data name="advanced_chip_excluded_locations.other" xml:space="preserve">
+    <value>{} regio's uitgesloten</value>
+    <comment>Connect drawer, the Advanced row: a small chip that counts the places (countries, regions, cities) in the user's Excluded exit locations list, as in '2 regions excluded'. Keep it short.</comment>
+  </data>
+  <data name="advanced_chip_providers" xml:space="preserve">
+    <value>{0}–{1} providers</value>
+    <comment>Connect drawer, the Advanced row: a small chip that summarizes the provider range the user chose, as in '3–6 providers': {min} is the fewest and {max} the most providers the connection keeps; {max} is always 2 to 10. Not a plural key, since Apple would pick the form by {min}: where the noun must agree with a number, write it as a label before the range ('Providers: 3–6'). Keep it short: it sits in a small pill beside other chips.</comment>
+  </data>
+  <data name="advanced_chip_residential_only" xml:space="preserve">
+    <value>Alleen residentieel</value>
+    <comment>Connect drawer, the Advanced row: a small chip shown when the user turned on Residential exits only (exits on home internet connections only). Keep it short.</comment>
+  </data>
+  <data name="advanced_excluded_locations" xml:space="preserve">
+    <value>Uitgesloten locaties</value>
+    <comment>Advanced provider settings: the heading of the section that links to the Excluded exit locations list.</comment>
+  </data>
+  <data name="advanced_excluded_locations_note" xml:space="preserve">
+    <value>Dezelfde lijst als bij Instellingen → Uitgesloten exitlocaties.</value>
+    <comment>Advanced provider settings: the note under the Excluded exit locations row: it is the same list the Settings screen edits. Use exactly the app's translations of the Settings screen title and of the excluded_exit_locations key, with the arrow → between them.</comment>
+  </data>
+  <data name="advanced_exit_type" xml:space="preserve">
+    <value>Type exit</value>
+    <comment>Advanced provider settings: the heading of the section with the Residential exits only and Unique IP switches, which choose what kind of exit (the provider whose internet connection the traffic leaves from) the connection uses.</comment>
+  </data>
+  <data name="advanced_fewer" xml:space="preserve">
+    <value>Minder</value>
+    <comment>Advanced provider settings: the accessibility label of a stepper's − button, read by screen readers: one provider fewer.</comment>
+  </data>
+  <data name="advanced_fixed_ip_backup" xml:space="preserve">
+    <value>Back-up voor Vast IP-adres</value>
+    <comment>Advanced provider settings: the heading of the section that picks a backup exit for Fixed IP, used only if the fixed exit goes offline; also the chip on the Advanced row while a backup is set. Use the same name for Fixed IP as the Fixed IP switch of the connect drawer (the fixed_ip key).</comment>
+  </data>
+  <data name="advanced_fixed_ip_backup_note" xml:space="preserve">
+    <value>Alleen gebruikt als de vaste exit offline gaat. Werkt als Vast IP-adres aan staat.</value>
+    <comment>Advanced provider settings: the note under the Backup exit row. Use the same name for Fixed IP as the Fixed IP switch (the fixed_ip key).</comment>
+  </data>
+  <data name="advanced_latency" xml:space="preserve">
+    <value>Latentie</value>
+    <comment>Advanced provider settings, speed check table: the column heading for each provider's measured latency (round-trip time, in milliseconds).</comment>
+  </data>
+  <data name="advanced_max_providers" xml:space="preserve">
+    <value>Maximaal aantal providers</value>
+    <comment>Advanced provider settings: the label beside a − / + stepper that sets the most providers (exits) the connection uses. Auto mode uses only this one.</comment>
+  </data>
+  <data name="advanced_min_providers" xml:space="preserve">
+    <value>Minimaal aantal providers</value>
+    <comment>Advanced provider settings: the label beside a − / + stepper that sets the fewest providers (exits) the connection keeps connected in Web and Streaming mode.</comment>
+  </data>
+  <data name="advanced_mobile_carrier" xml:space="preserve">
+    <value>Mobiele operator</value>
+    <comment>Advanced provider settings: the heading of the section that limits exits to one mobile network operator (cellular carrier).</comment>
+  </data>
+  <data name="advanced_more" xml:space="preserve">
+    <value>Meer</value>
+    <comment>Advanced provider settings: the accessibility label of a stepper's + button, read by screen readers: one provider more.</comment>
+  </data>
+  <data name="advanced_no_residential_supply" xml:space="preserve">
+    <value>Er zijn hier nu geen residentiële exits beschikbaar.</value>
+    <comment>Connect screen and Advanced provider settings: a status shown when Residential exits only is on and the network has no residential exit for the chosen location, so the connection has no exit. It never falls back to other exits.</comment>
+  </data>
+  <data name="advanced_no_unique_supply" xml:space="preserve">
+    <value>Er is hier nu geen unieke exit beschikbaar.</value>
+    <comment>Connect screen and Advanced provider settings: a status shown when Unique IP is on and the network has no exit for the chosen location that no other device in the user's network uses.</comment>
+  </data>
+  <data name="advanced_providers_note" xml:space="preserve">
+    <value>Web en Streamen gebruiken beide. Automatisch gebruikt alleen het maximum.</value>
+    <comment>Advanced provider settings: the note under the Fewest providers and Most providers steppers. Web, Streaming and Auto are the connection modes of the connect drawer: use exactly the translations their buttons show (the window_type_quality, window_type_speed and window_type_auto keys). 'The most' means the Most providers setting.</comment>
+  </data>
+  <data name="advanced_remove_slow_providers" xml:space="preserve">
+    <value>Trage providers verwijderen</value>
+    <comment>Advanced provider settings: a link-style button that disconnects the providers the speed check found slow compared with the others; the connection keeps at least its fewest providers.</comment>
+  </data>
+  <data name="advanced_reset_defaults" xml:space="preserve">
+    <value>Standaardwaarden herstellen</value>
+    <comment>Advanced provider settings: a link-style button at the bottom that puts every advanced setting back to its default.</comment>
+  </data>
+  <data name="advanced_residential_only" xml:space="preserve">
+    <value>Alleen residentiële exits</value>
+    <comment>Advanced provider settings: the label of a Pro switch that keeps the connection on exits that are home internet connections, never data centers or hosting.</comment>
+  </data>
+  <data name="advanced_residential_only_note" xml:space="preserve">
+    <value>Thuisinternetverbindingen, gecontroleerd in de afgelopen dag. Dezelfde regel als bij gehoste proxy's.</value>
+    <comment>Advanced provider settings: the note under the Residential exits only switch: each exit was checked to be a home internet connection within the last day, the same rule as the residential option of the app's hosted proxies. Use the app's word for hosted proxies.</comment>
+  </data>
+  <data name="advanced_residential_requires_pro" xml:space="preserve">
+    <value>‘Alleen residentiële exits’ hoort bij Pro.</value>
+    <comment>Advanced provider settings and connect screen: shown when an account not on Pro turns on Residential exits only, beside the app's Get Pro button. Keep Pro as it is.</comment>
+  </data>
+  <data name="advanced_speed" xml:space="preserve">
+    <value>Snelheid</value>
+    <comment>Advanced provider settings, speed check table: the column heading for each provider's measured download speed (in Mbps).</comment>
+  </data>
+  <data name="advanced_speed_check" xml:space="preserve">
+    <value>Snelheidscontrole</value>
+    <comment>Advanced provider settings: the heading of the section that measures each connected provider's latency and speed.</comment>
+  </data>
+  <data name="advanced_speed_check_empty" xml:space="preserve">
+    <value>Voer een test uit om hier elke provider te zien.</value>
+    <comment>Advanced provider settings, speed check table: shown in place of the rows before any test has run.</comment>
+  </data>
+  <data name="advanced_speed_check_note" xml:space="preserve">
+    <value>Meet latentie en snelheid via elke verbonden provider en verwijder daarna de trage.</value>
+    <comment>Advanced provider settings: the note under the Speed check heading.</comment>
+  </data>
+  <data name="advanced_test_providers" xml:space="preserve">
+    <value>Verbonden providers testen</value>
+    <comment>Advanced provider settings: the button that starts a latency and speed measurement through each provider the connection uses now.</comment>
+  </data>
+  <data name="advanced_testing_providers" xml:space="preserve">
+    <value>Testen…</value>
+    <comment>Advanced provider settings: the label of the Test connected providers button while the measurement runs. Use the ellipsis character.</comment>
+  </data>
+  <data name="advanced_unique_ip" xml:space="preserve">
+    <value>Uniek IP-adres</value>
+    <comment>Advanced provider settings (a screen opened from the connect drawer): the label of a Pro switch that asks for an exit IP address no other device in the user's network uses; also the chip on the Advanced row while it is on. Keep the term IP.</comment>
+  </data>
+  <data name="advanced_unique_ip_note" xml:space="preserve">
+    <value>Een exit die geen ander apparaat in je netwerk gebruikt.</value>
+    <comment>Advanced provider settings: the note under the Unique IP switch. 'Your network' is the user's account and its devices.</comment>
+  </data>
   <data name="all_the_content_in_the_world_from_urnetwork" xml:space="preserve">
     <value>Alle content ter wereld, van URnetwork</value>
   </data>
@@ -744,6 +888,26 @@
   <data name="app_version" xml:space="preserve">
     <value>App-versie</value>
     <comment>Settings, about: label of the app version row.</comment>
+  </data>
+  <data name="appearance" xml:space="preserve">
+    <value>Weergave</value>
+    <comment>Title of the Appearance setting in Settings, above a three-part control with Dark, Light and Auto. It chooses whether the app uses its dark colors, its light colors, or follows the device's light or dark setting.</comment>
+  </data>
+  <data name="appearance_auto" xml:space="preserve">
+    <value>Automatisch</value>
+    <comment>One of the three choices of the Appearance setting in Settings (Dark, Light and Auto, side by side in one row), and the default: the app follows the device's light or dark setting. Keep it short: the three choices share one row.</comment>
+  </data>
+  <data name="appearance_auto_note" xml:space="preserve">
+    <value>Automatisch volgt de lichte of donkere instelling van je apparaat.</value>
+    <comment>Line under the Appearance setting's three choices (Dark, Light and Auto) in Settings, saying what Auto does: the app's colors follow the device's light or dark setting (on a computer, the desktop's). Call Auto by the same word as the Auto choice.</comment>
+  </data>
+  <data name="appearance_dark" xml:space="preserve">
+    <value>Donker</value>
+    <comment>One of the three choices of the Appearance setting in Settings (Dark, Light and Auto, side by side in one row): the app always uses its dark colors. Keep it short: the three choices share one row.</comment>
+  </data>
+  <data name="appearance_light" xml:space="preserve">
+    <value>Licht</value>
+    <comment>One of the three choices of the Appearance setting in Settings (Dark, Light and Auto, side by side in one row): the app always uses its light colors. Keep it short: the three choices share one row.</comment>
   </data>
   <data name="apple" xml:space="preserve">
     <value>Apple</value>

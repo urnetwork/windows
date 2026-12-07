@@ -22,6 +22,7 @@
 #include "SheetFit.h"
 #include "SnPayoutPresentation.h"  // the claim sheet's total
 #include "Strings.h"
+#include "Theme.h"
 #include "UrColors.h"
 #include "UrComponents.h"
 
@@ -79,7 +80,7 @@ FontIcon Glyph(wchar_t const* glyph, double size, Brush const& brush) {
 }
 
 // A notice in a tinted box: an icon or a spinner, then its content.
-Border Notice(winrt::Windows::UI::Color tint, wchar_t const* glyph, bool spinner, UIElement const& content) {
+Border Notice(colors::ThemeColor tint, wchar_t const* glyph, bool spinner, UIElement const& content) {
   Grid grid;
   grid.ColumnSpacing(10);
   ColumnDefinition lead;
@@ -125,27 +126,29 @@ Button SheetButton(hstring const& text, bool accent) {
 // The destructive action: coral with dark text for contrast (white on coral is
 // 2.8:1, dark 6.8:1), or a coral outline where it sits beside the safe choice.
 // The template's own states read these resources first, so hover and press
-// stay coral.
+// stay coral. Light theme: the fill is the danger red under white words, the
+// outline keeps the coral edge with words in the text-grade red.
 void MakeCoral(Button const& button, bool filled) {
   auto resources = button.Resources();
-  auto put = [&resources](wchar_t const* key, winrt::Windows::UI::Color const& color) {
-    resources.Insert(winrt::box_value(hstring{key}), SolidColorBrush(color));
+  // the tokens' live brushes, so every state follows the theme
+  auto put = [&resources](wchar_t const* key, colors::ThemeColor const& color) {
+    resources.Insert(winrt::box_value(hstring{key}), colors::MakeBrush(color));
   };
-  const auto coral = colors::kUrCoral;
-  const auto clear = winrt::Windows::UI::Color{0, 0, 0, 0};
-  const auto ink = filled ? colors::kInverseText : coral;
-  put(L"ButtonBackground", filled ? coral : clear);
-  put(L"ButtonBackgroundPointerOver", filled ? colors::WithAlpha(coral, 0xE0) : colors::WithAlpha(coral, 0x1F));
-  put(L"ButtonBackgroundPressed", filled ? colors::WithAlpha(coral, 0xC0) : colors::WithAlpha(coral, 0x33));
-  put(L"ButtonBackgroundDisabled", filled ? colors::WithAlpha(coral, 0x66) : clear);
+  const colors::ThemeColor edge = filled ? colors::kDangerFill : colors::kUrCoral;
+  const colors::ThemeColor ink = filled ? colors::kOnStatusFill : colors::kErrorText;
+  const colors::ThemeColor clear{winrt::Windows::UI::Color{0, 0, 0, 0}};
+  put(L"ButtonBackground", filled ? edge : clear);
+  put(L"ButtonBackgroundPointerOver", filled ? colors::WithAlpha(edge, 0xE0) : colors::WithAlpha(edge, 0x1F));
+  put(L"ButtonBackgroundPressed", filled ? colors::WithAlpha(edge, 0xC0) : colors::WithAlpha(edge, 0x33));
+  put(L"ButtonBackgroundDisabled", filled ? colors::WithAlpha(edge, 0x66) : clear);
   put(L"ButtonForeground", ink);
   put(L"ButtonForegroundPointerOver", ink);
   put(L"ButtonForegroundPressed", ink);
   put(L"ButtonForegroundDisabled", colors::WithAlpha(ink, 0x99));
-  put(L"ButtonBorderBrush", coral);
-  put(L"ButtonBorderBrushPointerOver", coral);
-  put(L"ButtonBorderBrushPressed", coral);
-  put(L"ButtonBorderBrushDisabled", colors::WithAlpha(coral, 0x66));
+  put(L"ButtonBorderBrush", edge);
+  put(L"ButtonBorderBrushPointerOver", edge);
+  put(L"ButtonBorderBrushPressed", edge);
+  put(L"ButtonBorderBrushDisabled", colors::WithAlpha(edge, 0x66));
   button.BorderThickness(Thickness{1, 1, 1, 1});
 }
 
@@ -214,6 +217,7 @@ void BittensorKeySheet::Build(XamlRoot const& root) {
   dialog_ = ContentDialog();
   dialog_.XamlRoot(root);
   dialog_.Background(colors::SheetBrush());
+  theme::Track(dialog_);
   content_ = StackPanel();
   content_.Spacing(12);
   content_.MinWidth(sheetfit::Width(root, 480));
@@ -796,6 +800,7 @@ void ClaimRelaySheet::Build(XamlRoot const& root) {
   dialog_.Title(winrt::box_value(Loc("claim_alpha_title")));
   dialog_.CloseButtonText(Loc("close"));
   dialog_.Background(colors::SheetBrush());
+  theme::Track(dialog_);
 
   StackPanel content;
   content.Spacing(12);
@@ -970,6 +975,7 @@ winrt::Windows::Foundation::IAsyncOperation<bool> ConfirmReplacePayoutWallet(
   ContentDialog dialog;
   dialog.XamlRoot(window->Content().XamlRoot());
   dialog.Background(colors::SheetBrush());
+  theme::Track(dialog);
   dialog.Title(winrt::box_value(Loc("bittensor_key_replace_title")));
   TextBlock message;
   message.Text(hstring{urnw::Format("bittensor_key_replace_message_2", ShortAddress(oldAddress))});
@@ -1004,6 +1010,7 @@ winrt::fire_and_forget RequestSignOut(winrt::com_ptr<winrt::URnetwork::implement
   ContentDialog dialog;
   dialog.XamlRoot(window->Content().XamlRoot());
   dialog.Background(colors::SheetBrush());
+  theme::Track(dialog);
   dialog.Title(winrt::box_value(Loc("bittensor_key_sign_out_title_2")));
   TextBlock message;
   message.Text(Loc("bittensor_key_sign_out_message_2"));

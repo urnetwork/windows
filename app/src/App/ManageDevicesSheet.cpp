@@ -14,6 +14,7 @@
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
 #include "StatsFormat.h"  // RelativeTime, the sessions screen's "Last used" words
 #include "Strings.h"
+#include "Theme.h"
 #include "UrColors.h"
 #include "UrComponents.h"  // kit::SanitizeExternalDisplayText
 
@@ -100,6 +101,7 @@ void ManageDevicesSheet::Build(XamlRoot const& root, hstring const& message) {
   dialog_.Title(winrt::box_value(Loc(managedevices::kTitleKey)));
   dialog_.CloseButtonText(Loc("done"));
   dialog_.Background(colors::SheetBrush());
+  theme::Track(dialog_);
   winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
       dialog_, L"acceptance.manage-devices");
 

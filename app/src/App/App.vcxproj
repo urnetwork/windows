@@ -413,6 +413,8 @@
     <ClCompile Include="UrComponents.cpp" />
     <!-- the single sign-on button the sign-in screen and Add sign-in method share -->
     <ClCompile Include="SsoButton.cpp" />
+    <!-- the theme: dark, light, or Windows's mode (Appearance.h) -->
+    <ClCompile Include="Theme.cpp" />
     <ClCompile Include="WindowShell.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -616,6 +618,9 @@
     <ClInclude Include="TransportStatusPresentation.h" />
     <ClInclude Include="UsageBar.h" />
     <ClInclude Include="UrColors.h" />
+    <ClInclude Include="Theme.h" />
+    <!-- header-only and WinRT-free: tools/appearance-tests.cpp runs it -->
+    <ClInclude Include="Appearance.h" />
     <ClInclude Include="ProvideModeVisual.h" />
     <!-- header-only and WinRT-free: tools/provider-idle-tests.cpp runs it -->
     <ClInclude Include="ProviderIdleReason.h" />

@@ -17,6 +17,7 @@
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 
 #include "ReferralCodeState.h"
+#include "Theme.h"
 
 namespace urnw {
 
@@ -39,6 +40,8 @@ class ReferralCard {
   int64_t shownReferralTotal_ = -1;
   int64_t shownReferralMax_ = -1;
   ReferralCodeView shownReferralView_ = ReferralCodeView::Loading;
+  // draws the panel again at a change of theme (Build)
+  theme::Subscription themeSubscription_;
 };
 
 }  // namespace urnw

@@ -412,7 +412,9 @@ PaneListRowButton MakePaneListRowButton(double height) {
 
 void SetPaneListRowSelected(PaneListRowButton const& row, bool selected) {
   if (!row.root) return;
-  row.root.Background(selected ? urnw::colors::CardBrush()
+  // the row fill: the card's color in the dark theme, the hover step in the
+  // light one, where the card is the page's color (kRowFill)
+  row.root.Background(selected ? urnw::colors::MakeBrush(urnw::colors::kRowFill)
                                : urnw::colors::MakeBrush({0, 0, 0, 0}));
   if (row.marker) {
     row.marker.Background(urnw::colors::AccentBrush());

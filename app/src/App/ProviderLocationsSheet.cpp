@@ -18,6 +18,7 @@
 #include "Sdk.h"
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
 #include "Strings.h"  // Widen: the utf-8 sdk ids into the wide localized text
+#include "Theme.h"    // the sheet's dialog takes the app's theme
 #include "UrColors.h"
 
 using namespace winrt;
@@ -96,18 +97,21 @@ ContentDialog MakeDialog(XamlRoot const& root, hstring const& title) {
   dialog.CloseButtonText(Loc("close"));
   // brand sheet surface (macOS sheet background)
   dialog.Background(colors::BackgroundBrush());
+  // a dialog is hosted outside the window's tree: it takes the theme itself
+  theme::Track(dialog);
   return dialog;
 }
 
-// "AABBCC" / "#AABBCC" / "AARRGGBB" -> Color (fallback muted gray)
-winrt::Windows::UI::Color ColorFromHex(std::string hex) {
+// "AABBCC" / "#AABBCC" / "AARRGGBB" -> Color (fallback muted gray). A token, so
+// the fallback follows the theme; a country's own color is the same in both.
+colors::ThemeColor ColorFromHex(std::string hex) {
   if (!hex.empty() && hex[0] == '#') hex = hex.substr(1);
   auto parse = [&](size_t offset) {
     return static_cast<uint8_t>(std::stoul(hex.substr(offset, 2), nullptr, 16));
   };
   try {
-    if (hex.size() == 6) return {255, parse(0), parse(2), parse(4)};
-    if (hex.size() == 8) return {parse(0), parse(2), parse(4), parse(6)};
+    if (hex.size() == 6) return winrt::Windows::UI::Color{255, parse(0), parse(2), parse(4)};
+    if (hex.size() == 8) return winrt::Windows::UI::Color{parse(0), parse(2), parse(4), parse(6)};
   } catch (...) {
   }
   return colors::kTextMuted;
@@ -116,14 +120,14 @@ winrt::Windows::UI::Color ColorFromHex(std::string hex) {
 // The row dot color: the provider's country color (the same palette the
 // location chooser uses), falling back to the web globe's neutral blue when the
 // country is unknown -- so an unlocated provider still reads as a provider.
-winrt::Windows::UI::Color RowColor(const ProviderLocationRow& row) {
+colors::ThemeColor RowColor(const ProviderLocationRow& row) {
   if (row.countryCode.empty()) return winrt::Windows::UI::Color{255, 0x00, 0x99, 0xFF};
   return ColorFromHex(urnet::getColorHex(row.countryCode));
 }
 
 // An extender's color (EXTENDER.md K3) as the SDK gave it. One it gave no color
 // is muted, as on the connect hero, rather than painted a hue this app invented.
-winrt::Windows::UI::Color ExtenderColor(std::string const& colorHex) {
+colors::ThemeColor ExtenderColor(std::string const& colorHex) {
   ExtenderRgb rgb{};
   if (!ParseExtenderColorHex(colorHex, rgb)) return colors::kTextMuted;
   return winrt::Windows::UI::Color{255, rgb.r, rgb.g, rgb.b};
@@ -135,7 +139,7 @@ ShapeEllipse MakeDotRing(const ExtenderRing& spec) {
   ShapeEllipse ring;
   ring.Width(spec.diameter);
   ring.Height(spec.diameter);
-  ring.Stroke(SolidColorBrush(ExtenderColor(spec.colorHex)));
+  ring.Stroke(colors::MakeBrush(ExtenderColor(spec.colorHex)));
   ring.StrokeThickness(spec.stroke);
   if (spec.dashed) {
     DoubleCollection dashes;
@@ -322,7 +326,7 @@ void ProviderLocationsSheet::Render() {
 Grid ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
   std::weak_ptr<ProviderLocationsSheet> weak = weak_from_this();
   const bool selected = row.clientId == selectedClientId_;
-  const winrt::Windows::UI::Color color = RowColor(row);
+  const colors::ThemeColor color = RowColor(row);
 
   Grid grid;
   ColumnDefinition dotColumn, textColumn, actionColumn;
@@ -350,7 +354,7 @@ Grid ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
   ShapeEllipse dot;
   dot.Width(glyph.dotDiameter);
   dot.Height(glyph.dotDiameter);
-  dot.Fill(SolidColorBrush(color));
+  dot.Fill(colors::MakeBrush(color));
   dot.HorizontalAlignment(HorizontalAlignment::Center);
   dot.VerticalAlignment(VerticalAlignment::Center);
   dotBox.Children().Append(dot);
@@ -362,7 +366,7 @@ Grid ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
     const double ringDiameter = kDotDiameter + (kDotRingGap + kDotRingStroke / 2) * 2;
     ring.Width(ringDiameter);
     ring.Height(ringDiameter);
-    ring.Stroke(SolidColorBrush(color));
+    ring.Stroke(colors::MakeBrush(color));
     ring.StrokeThickness(kDotRingStroke);
     ring.HorizontalAlignment(HorizontalAlignment::Center);
     ring.VerticalAlignment(VerticalAlignment::Center);
@@ -558,7 +562,7 @@ Grid ProviderLocationsSheet::MakeExtenderLine(const ExtenderMark& extender, bool
   ring.Width(kExtenderLineRingDiameter - kExtenderRingStroke);
   ring.Height(kExtenderLineRingDiameter - kExtenderRingStroke);
   ring.StrokeThickness(kExtenderRingStroke);
-  ring.Stroke(SolidColorBrush(ExtenderColor(extender.colorHex)));
+  ring.Stroke(colors::MakeBrush(ExtenderColor(extender.colorHex)));
   ring.VerticalAlignment(VerticalAlignment::Center);
   Grid::SetColumn(ring, 0);
   line.Children().Append(ring);

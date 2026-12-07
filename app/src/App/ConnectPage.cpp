@@ -62,15 +62,16 @@ std::string ToUpper(std::string s) {
 }
 
 // "AABBCC" / "#AABBCC" / "AARRGGBB" -> Color (fallback muted gray). Mirrors the
-// StatsSheets helper; used to fill the dns pill's country-color dot.
-winrt::Windows::UI::Color ColorFromHex(std::string hex) {
+// StatsSheets helper; used to fill the dns pill's country-color dot. A token,
+// so the fallback follows the theme; a country's own color is the same in both.
+urnw::colors::ThemeColor ColorFromHex(std::string hex) {
   if (!hex.empty() && hex[0] == '#') hex = hex.substr(1);
   auto parse = [&](size_t offset) {
     return static_cast<uint8_t>(std::stoul(hex.substr(offset, 2), nullptr, 16));
   };
   try {
-    if (hex.size() == 6) return {255, parse(0), parse(2), parse(4)};
-    if (hex.size() == 8) return {parse(0), parse(2), parse(4), parse(6)};
+    if (hex.size() == 6) return winrt::Windows::UI::Color{255, parse(0), parse(2), parse(4)};
+    if (hex.size() == 8) return winrt::Windows::UI::Color{parse(0), parse(2), parse(4), parse(6)};
   } catch (...) {
   }
   return urnw::colors::kTextMuted;
@@ -1038,7 +1039,8 @@ void ConnectPage::ApplyConnectStatus() {
   const bool captured = w_.statusRoutesInstalled();
 
   hstring text;
-  winrt::Windows::UI::Color dot = urnw::colors::kStatusIdle;
+  // a token, so the dot and the status strip's follow the theme
+  urnw::colors::ThemeColor dot = urnw::colors::kStatusIdle;
   auto heroConnection = urnw::ConnectCanvas::State::Disconnected;
   // The two balance states iOS's ConnectButtonView layers OVER the connection
   // state, read from the same two fields MainWindow::UpdateBalanceWarning gates
@@ -1723,9 +1725,11 @@ void ConnectPage::BuildCharts() {
   remoteChart_ = std::make_unique<urnw::TransferChart>(
       w_.RemoteChartHost(), urnw::Localized("remote"), urnw::ThroughputRoute::Remote,
       urnw::colors::kUrGreen, urnw::colors::kUrPink);
+  // the byte series is also the average's words (kErrorText: the same coral
+  // here, a red that reads in the light theme), as on Earnings
   blockedChart_ = std::make_unique<urnw::TransferChart>(
       w_.BlockedChartHost(), urnw::Localized("blocked"), urnw::ThroughputRoute::Block,
-      urnw::colors::kUrCoral, urnw::colors::kUrMutedCoral);
+      urnw::colors::kErrorText, urnw::colors::kUrMutedCoral);
   localChart_ = std::make_unique<urnw::TransferChart>(
       w_.LocalChartHost(), urnw::Localized("local"), urnw::ThroughputRoute::Local,
       urnw::colors::kUrGreen, urnw::colors::kUrPink);
@@ -1883,16 +1887,17 @@ void ConnectPage::ApplyTransportDelay(std::optional<urnw::slow::Reading> const& 
 
 // ---- the kill switch notice (owner, 2026-12-07) ------------------------------
 
-// The notice in the pill's frame (SlowInternetPill.cpp): 30 tall, black, in a
-// 1 px outline of amber at 35%, with square corners. With no tunnel before its
-// words, they sit 10 from each side and 4 from the top and the bottom, the
-// outline included, and it keeps the pill's 10 after the header's title.
+// The notice in the pill's frame (SlowInternetPill.cpp): 30 tall, the pill's
+// fill (black; white in the light theme), in a 1 px outline of amber at 35%,
+// with square corners. With no tunnel before its words, they sit 10 from each
+// side and 4 from the top and the bottom, the outline included, and it keeps
+// the pill's 10 after the header's title.
 constexpr double kKillSwitchNoticeHeight = 30;
 constexpr double kKillSwitchNoticeOutline = 1;
 constexpr double kKillSwitchNoticePaddingX = 9;
 constexpr double kKillSwitchNoticePaddingY = 3;
 constexpr double kKillSwitchNoticeMargin = 10;
-constexpr winrt::Windows::UI::Color kKillSwitchNoticeFill{255, 0, 0, 0};
+constexpr colors::ThemeColor kKillSwitchNoticeFill = colors::kPillFill;
 constexpr uint8_t kKillSwitchNoticeOutlineAlpha = 0x59;
 // Under the pill, 8 below it, at the header's right padding. The pill is
 // centred in the pane header (UrPaneHeaderHeight 40, padding 12; App.xaml), so
@@ -3945,7 +3950,8 @@ void ConnectPage::ApplyQuickActionButton(Button const& button,
   button.IsEnabled(state.enabled);
   if (state.active) {
     button.Background(urnw::colors::MakeBrush(urnw::colors::kToggleAccent));
-    button.Foreground(urnw::colors::MakeBrush(urnw::colors::kInverseText));
+    // the ink on the action blue; white on the light theme's
+    button.Foreground(urnw::colors::MakeBrush(urnw::colors::kOnAction));
     button.BorderBrush(urnw::colors::MakeBrush(urnw::colors::kToggleAccent));
   } else {
     // CLEAR the on-state's local values so the style's rest shows through -

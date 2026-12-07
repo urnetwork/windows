@@ -163,7 +163,7 @@ void OpenTransaction(std::string const& url) {
 }
 
 // Where the key is: a coloured dot, or a glyph, beside the words.
-Grid StatusRow(winrt::Windows::UI::Color const* dot, wchar_t const* glyph, hstring const& text) {
+Grid StatusRow(colors::ThemeColor const* dot, wchar_t const* glyph, hstring const& text) {
   Grid row;
   row.ColumnSpacing(8);
   ColumnDefinition lead;
@@ -216,8 +216,8 @@ void DrawCard(StackPanel const& host, btkey::CardLayout const& layout,
                      actions.changeWallet));
     add(Body(Loc("sn_consent_change_note")));
   };
-  const winrt::Windows::UI::Color green = colors::kUrGreen;
-  const winrt::Windows::UI::Color amber = colors::kUrAmber;
+  const colors::ThemeColor green = colors::kUrGreen;
+  const colors::ThemeColor amber = colors::kUrAmber;
 
   switch (layout.body) {
     case btkey::CardBody::SetUp:
@@ -371,7 +371,9 @@ FrameworkElement MakeFundsDisclaimer(std::string_view disclaimer, bool boxed) {
   winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(grid, Loc(key));
   if (!boxed) return grid;
   Border box;
-  box.Background(colors::CardBrush());
+  // a fill step off the page in both themes (the light theme's card is the
+  // page's color, and this box has no edge)
+  box.Background(colors::MakeBrush(colors::kRowFill));
   box.CornerRadius(CornerRadius{8, 8, 8, 8});
   box.Padding(Thickness{12, 12, 12, 12});
   box.Child(grid);

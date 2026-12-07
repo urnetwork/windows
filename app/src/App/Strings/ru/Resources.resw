@@ -563,6 +563,158 @@
     <value>Дополнительно</value>
     <comment>Settings: heading of the advanced section.</comment>
   </data>
+  <data name="advanced_backup_exit" xml:space="preserve">
+    <value>Резервный выход</value>
+    <comment>Advanced provider settings: the label of the row that picks the backup exit (a provider or a location) Fixed IP uses if its own exit goes offline; its value is None or the backup's name.</comment>
+  </data>
+  <data name="advanced_carrier" xml:space="preserve">
+    <value>Оператор</value>
+    <comment>Advanced provider settings: the label of the row that picks one mobile carrier (cellular network operator) for exits; its value is Any or the carrier's name.</comment>
+  </data>
+  <data name="advanced_carrier_any" xml:space="preserve">
+    <value>Любой</value>
+    <comment>Advanced provider settings: the value of the Carrier row when no carrier is chosen: exits on any carrier.</comment>
+  </data>
+  <data name="advanced_carrier_note" xml:space="preserve">
+    <value>Сначала нужны данные об операторе каждого провайдера.</value>
+    <comment>Advanced provider settings: the note under the Carrier row: the filter works only once the network knows each provider's carrier.</comment>
+  </data>
+  <data name="advanced_chip_carrier" xml:space="preserve">
+    <value>Оператор: {}</value>
+    <comment>Connect drawer, the Advanced row: a small chip shown when the user chose one mobile carrier for their exits. {carrier} is the carrier's name as the carrier list shows it.</comment>
+  </data>
+  <data name="advanced_chip_excluded_locations.one" xml:space="preserve">
+    <value>{} регион исключён</value>
+    <comment>Connect drawer, the Advanced row: a small chip that counts the places (countries, regions, cities) in the user's Excluded exit locations list, as in '2 regions excluded'. Keep it short.</comment>
+  </data>
+  <data name="advanced_chip_excluded_locations.few" xml:space="preserve">
+    <value>{} региона исключены</value>
+    <comment>Connect drawer, the Advanced row: a small chip that counts the places (countries, regions, cities) in the user's Excluded exit locations list, as in '2 regions excluded'. Keep it short.</comment>
+  </data>
+  <data name="advanced_chip_excluded_locations.many" xml:space="preserve">
+    <value>{} регионов исключено</value>
+    <comment>Connect drawer, the Advanced row: a small chip that counts the places (countries, regions, cities) in the user's Excluded exit locations list, as in '2 regions excluded'. Keep it short.</comment>
+  </data>
+  <data name="advanced_chip_excluded_locations.other" xml:space="preserve">
+    <value>Исключено регионов: {}</value>
+    <comment>Connect drawer, the Advanced row: a small chip that counts the places (countries, regions, cities) in the user's Excluded exit locations list, as in '2 regions excluded'. Keep it short.</comment>
+  </data>
+  <data name="advanced_chip_providers" xml:space="preserve">
+    <value>Провайдеры: {0}–{1}</value>
+    <comment>Connect drawer, the Advanced row: a small chip that summarizes the provider range the user chose, as in '3–6 providers': {min} is the fewest and {max} the most providers the connection keeps; {max} is always 2 to 10. Not a plural key, since Apple would pick the form by {min}: where the noun must agree with a number, write it as a label before the range ('Providers: 3–6'). Keep it short: it sits in a small pill beside other chips.</comment>
+  </data>
+  <data name="advanced_chip_residential_only" xml:space="preserve">
+    <value>Только резидентные</value>
+    <comment>Connect drawer, the Advanced row: a small chip shown when the user turned on Residential exits only (exits on home internet connections only). Keep it short.</comment>
+  </data>
+  <data name="advanced_excluded_locations" xml:space="preserve">
+    <value>Исключённые места</value>
+    <comment>Advanced provider settings: the heading of the section that links to the Excluded exit locations list.</comment>
+  </data>
+  <data name="advanced_excluded_locations_note" xml:space="preserve">
+    <value>Тот же список, что и в разделе Настройки → Исключённые места выхода.</value>
+    <comment>Advanced provider settings: the note under the Excluded exit locations row: it is the same list the Settings screen edits. Use exactly the app's translations of the Settings screen title and of the excluded_exit_locations key, with the arrow → between them.</comment>
+  </data>
+  <data name="advanced_exit_type" xml:space="preserve">
+    <value>Тип выхода</value>
+    <comment>Advanced provider settings: the heading of the section with the Residential exits only and Unique IP switches, which choose what kind of exit (the provider whose internet connection the traffic leaves from) the connection uses.</comment>
+  </data>
+  <data name="advanced_fewer" xml:space="preserve">
+    <value>Меньше</value>
+    <comment>Advanced provider settings: the accessibility label of a stepper's − button, read by screen readers: one provider fewer.</comment>
+  </data>
+  <data name="advanced_fixed_ip_backup" xml:space="preserve">
+    <value>Резерв для фиксированного IP</value>
+    <comment>Advanced provider settings: the heading of the section that picks a backup exit for Fixed IP, used only if the fixed exit goes offline; also the chip on the Advanced row while a backup is set. Use the same name for Fixed IP as the Fixed IP switch of the connect drawer (the fixed_ip key).</comment>
+  </data>
+  <data name="advanced_fixed_ip_backup_note" xml:space="preserve">
+    <value>Используется, только если фиксированный выход отключится. Работает, когда включён «Фиксированный IP».</value>
+    <comment>Advanced provider settings: the note under the Backup exit row. Use the same name for Fixed IP as the Fixed IP switch (the fixed_ip key).</comment>
+  </data>
+  <data name="advanced_latency" xml:space="preserve">
+    <value>Задержка</value>
+    <comment>Advanced provider settings, speed check table: the column heading for each provider's measured latency (round-trip time, in milliseconds).</comment>
+  </data>
+  <data name="advanced_max_providers" xml:space="preserve">
+    <value>Максимум провайдеров</value>
+    <comment>Advanced provider settings: the label beside a − / + stepper that sets the most providers (exits) the connection uses. Auto mode uses only this one.</comment>
+  </data>
+  <data name="advanced_min_providers" xml:space="preserve">
+    <value>Минимум провайдеров</value>
+    <comment>Advanced provider settings: the label beside a − / + stepper that sets the fewest providers (exits) the connection keeps connected in Web and Streaming mode.</comment>
+  </data>
+  <data name="advanced_mobile_carrier" xml:space="preserve">
+    <value>Мобильный оператор</value>
+    <comment>Advanced provider settings: the heading of the section that limits exits to one mobile network operator (cellular carrier).</comment>
+  </data>
+  <data name="advanced_more" xml:space="preserve">
+    <value>Больше</value>
+    <comment>Advanced provider settings: the accessibility label of a stepper's + button, read by screen readers: one provider more.</comment>
+  </data>
+  <data name="advanced_no_residential_supply" xml:space="preserve">
+    <value>Сейчас здесь нет доступных резидентных выходов.</value>
+    <comment>Connect screen and Advanced provider settings: a status shown when Residential exits only is on and the network has no residential exit for the chosen location, so the connection has no exit. It never falls back to other exits.</comment>
+  </data>
+  <data name="advanced_no_unique_supply" xml:space="preserve">
+    <value>Сейчас здесь нет свободного уникального выхода.</value>
+    <comment>Connect screen and Advanced provider settings: a status shown when Unique IP is on and the network has no exit for the chosen location that no other device in the user's network uses.</comment>
+  </data>
+  <data name="advanced_providers_note" xml:space="preserve">
+    <value>Режимы «Веб» и «Стриминг» используют оба значения, «Авто» — только максимум.</value>
+    <comment>Advanced provider settings: the note under the Fewest providers and Most providers steppers. Web, Streaming and Auto are the connection modes of the connect drawer: use exactly the translations their buttons show (the window_type_quality, window_type_speed and window_type_auto keys). 'The most' means the Most providers setting.</comment>
+  </data>
+  <data name="advanced_remove_slow_providers" xml:space="preserve">
+    <value>Убрать медленных провайдеров</value>
+    <comment>Advanced provider settings: a link-style button that disconnects the providers the speed check found slow compared with the others; the connection keeps at least its fewest providers.</comment>
+  </data>
+  <data name="advanced_reset_defaults" xml:space="preserve">
+    <value>Вернуть значения по умолчанию</value>
+    <comment>Advanced provider settings: a link-style button at the bottom that puts every advanced setting back to its default.</comment>
+  </data>
+  <data name="advanced_residential_only" xml:space="preserve">
+    <value>Только резидентные выходы</value>
+    <comment>Advanced provider settings: the label of a Pro switch that keeps the connection on exits that are home internet connections, never data centers or hosting.</comment>
+  </data>
+  <data name="advanced_residential_only_note" xml:space="preserve">
+    <value>Домашние интернет-подключения, проверенные за последние сутки. То же правило, что и для размещённых прокси.</value>
+    <comment>Advanced provider settings: the note under the Residential exits only switch: each exit was checked to be a home internet connection within the last day, the same rule as the residential option of the app's hosted proxies. Use the app's word for hosted proxies.</comment>
+  </data>
+  <data name="advanced_residential_requires_pro" xml:space="preserve">
+    <value>Функция «Только резидентные выходы» входит в Pro.</value>
+    <comment>Advanced provider settings and connect screen: shown when an account not on Pro turns on Residential exits only, beside the app's Get Pro button. Keep Pro as it is.</comment>
+  </data>
+  <data name="advanced_speed" xml:space="preserve">
+    <value>Скорость</value>
+    <comment>Advanced provider settings, speed check table: the column heading for each provider's measured download speed (in Mbps).</comment>
+  </data>
+  <data name="advanced_speed_check" xml:space="preserve">
+    <value>Проверка скорости</value>
+    <comment>Advanced provider settings: the heading of the section that measures each connected provider's latency and speed.</comment>
+  </data>
+  <data name="advanced_speed_check_empty" xml:space="preserve">
+    <value>Запустите проверку, чтобы увидеть здесь каждого провайдера.</value>
+    <comment>Advanced provider settings, speed check table: shown in place of the rows before any test has run.</comment>
+  </data>
+  <data name="advanced_speed_check_note" xml:space="preserve">
+    <value>Измерьте задержку и скорость через каждого подключённого провайдера, затем уберите медленных.</value>
+    <comment>Advanced provider settings: the note under the Speed check heading.</comment>
+  </data>
+  <data name="advanced_test_providers" xml:space="preserve">
+    <value>Проверить подключённых провайдеров</value>
+    <comment>Advanced provider settings: the button that starts a latency and speed measurement through each provider the connection uses now.</comment>
+  </data>
+  <data name="advanced_testing_providers" xml:space="preserve">
+    <value>Проверка…</value>
+    <comment>Advanced provider settings: the label of the Test connected providers button while the measurement runs. Use the ellipsis character.</comment>
+  </data>
+  <data name="advanced_unique_ip" xml:space="preserve">
+    <value>Уникальный IP</value>
+    <comment>Advanced provider settings (a screen opened from the connect drawer): the label of a Pro switch that asks for an exit IP address no other device in the user's network uses; also the chip on the Advanced row while it is on. Keep the term IP.</comment>
+  </data>
+  <data name="advanced_unique_ip_note" xml:space="preserve">
+    <value>Выход, который не использует ни одно другое устройство в вашей сети.</value>
+    <comment>Advanced provider settings: the note under the Unique IP switch. 'Your network' is the user's account and its devices.</comment>
+  </data>
   <data name="all_the_content_in_the_world_from_urnetwork" xml:space="preserve">
     <value>Весь контент мира от URnetwork</value>
   </data>
@@ -752,6 +904,26 @@
   <data name="app_version" xml:space="preserve">
     <value>Версия приложения</value>
     <comment>Settings, about: label of the app version row.</comment>
+  </data>
+  <data name="appearance" xml:space="preserve">
+    <value>Оформление</value>
+    <comment>Title of the Appearance setting in Settings, above a three-part control with Dark, Light and Auto. It chooses whether the app uses its dark colors, its light colors, or follows the device's light or dark setting.</comment>
+  </data>
+  <data name="appearance_auto" xml:space="preserve">
+    <value>Авто</value>
+    <comment>One of the three choices of the Appearance setting in Settings (Dark, Light and Auto, side by side in one row), and the default: the app follows the device's light or dark setting. Keep it short: the three choices share one row.</comment>
+  </data>
+  <data name="appearance_auto_note" xml:space="preserve">
+    <value>«Авто» повторяет светлое или тёмное оформление вашего устройства.</value>
+    <comment>Line under the Appearance setting's three choices (Dark, Light and Auto) in Settings, saying what Auto does: the app's colors follow the device's light or dark setting (on a computer, the desktop's). Call Auto by the same word as the Auto choice.</comment>
+  </data>
+  <data name="appearance_dark" xml:space="preserve">
+    <value>Тёмное</value>
+    <comment>One of the three choices of the Appearance setting in Settings (Dark, Light and Auto, side by side in one row): the app always uses its dark colors. Keep it short: the three choices share one row.</comment>
+  </data>
+  <data name="appearance_light" xml:space="preserve">
+    <value>Светлое</value>
+    <comment>One of the three choices of the Appearance setting in Settings (Dark, Light and Auto, side by side in one row): the app always uses its light colors. Keep it short: the three choices share one row.</comment>
   </data>
   <data name="apple" xml:space="preserve">
     <value>Apple</value>

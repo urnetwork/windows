@@ -34,6 +34,7 @@
 #include "StatsFormat.h"  // FormatByteCountCompact — the low-data warning's amount
 #include "Strings.h"
 #include "SubscriptionStateText.h"  // the trial reminder's title and body
+#include "Theme.h"
 #include "Top200Binding.h"
 #include "UrComponents.h"  // kit::SanitizeExternalDisplayText — the tray's post-quantum notice
 #include "WindowShell.h"
@@ -42,6 +43,13 @@ using namespace winrt;
 using namespace winrt::Microsoft::UI::Xaml;
 
 namespace urnw {
+
+// Appearance.h spells the sdk's appearance words so its spec needs no sdk
+// header; they are the sdk's (LocalState.GetAppearance).
+static_assert(std::string_view(urnet::AppearanceDark) == appearance::NameOf(appearance::Choice::Dark));
+static_assert(std::string_view(urnet::AppearanceLight) == appearance::NameOf(appearance::Choice::Light));
+static_assert(std::string_view(urnet::AppearanceAuto) == appearance::NameOf(appearance::Choice::Auto));
+
 namespace {
 
 // The tag of the one-tap Bittensor key's reminder among the tray's
@@ -586,6 +594,18 @@ void AppController::Start() {
         L"notification area — quit it from there.",
         L"SdkHost::Initialize returned false; the SDK's own error is in the log.");
   }
+  // The theme (Theme.h), from the appearance the sdk's local state keeps, before
+  // any window exists; with no local state it reads Auto. A change the sdk
+  // reports (its listener, a new network space) comes back to this thread.
+  sdk_.SetAppearanceHandler([this](std::string stored) {
+    OnUi([stored = std::move(stored)] { theme::OnStoredChoice(appearance::FromName(stored)); });
+  });
+  theme::Start(theme::Store{
+      .read = [this] { return appearance::FromName(sdk_.StoredAppearance()); },
+      .write = [this](appearance::Choice choice) {
+        sdk_.SetAppearance(std::string(appearance::NameOf(choice)));
+      },
+  });
   UpdateTray();
   // A build that points the approval at a page of its own says so, whatever the flag is: the override is
   // defined on a compiler's command line (Config.h), where an environment variable left set can reach a build

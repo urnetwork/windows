@@ -30,6 +30,7 @@
 #include "SettingsSheets.h"
 #include "StatsSheets.h"
 #include "SubscriptionState.h"
+#include "Theme.h"
 #include "UpdateChecker.h"
 #include "UrComponents.h"
 #include "VlessSheet.h"
@@ -214,6 +215,20 @@ class SettingsPage {
   // in use (ReengageInApp.h), and written back with the reminders rescheduled
   void ApplyConnectionReminders();
   void OnConnectionRemindersToggled();
+
+  // ---- Appearance (Theme.h) ----
+  // Dark, Light or Auto in the app's segmented control, the note under it.
+  void BuildAppearanceRow(winrt::Microsoft::UI::Xaml::Controls::Panel const& host);
+  // the control shows the theme's choice, with no write
+  void ApplyAppearanceChoice();
+  // a tap hands the choice to the theme, which stores and applies it
+  void OnAppearanceChanged();
+  winrt::Microsoft::UI::Xaml::Controls::SelectorBar appearanceBar_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::SelectorBarItem appearanceDark_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::SelectorBarItem appearanceLight_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::SelectorBarItem appearanceAuto_{nullptr};
+  bool applyingAppearance_ = false;
+  urnw::theme::Subscription appearanceSubscription_;
 
   // ---- the product-updates row (ProductUpdatesPresentation.h) ----
   // For a network with no email login: the email field under the toggle, the

@@ -38,9 +38,12 @@ constexpr winrt::Windows::UI::Color kTransparent{0, 0, 0, 0};
 
 // Visual constants matching the /ip globe on ur.io and the android port (see
 // sdk/PROVIDERLOCATIONS.md). All lengths are in the 600-unit virtual space.
-constexpr winrt::Windows::UI::Color kGraticuleColor{0x60, 0xCC, 0xCC, 0xCC};
-// the web/android land fill; the brand kText white is a shade brighter
-constexpr winrt::Windows::UI::Color kLandColor{255, 0xF8, 0xF8, 0xF8};
+// Light: the muted ink at the same alpha over the light sphere, as faint a
+// grid as the dark one's.
+constexpr colors::ThemeColor kGraticuleColor{{0x60, 0xCC, 0xCC, 0xCC}, {0x60, 0x4A, 0x4D, 0x52}};
+// the web/android land fill; the brand kText white is a shade brighter. Light:
+// a grey land on the light sphere (3.6:1 on #DCDFE4), the dark globe inverted.
+constexpr colors::ThemeColor kLandColor{{255, 0xF8, 0xF8, 0xF8}, {255, 0x6E, 0x73, 0x7B}};
 constexpr double kLandStrokeWidth = 0.3;
 constexpr double kGraticuleStrokeWidth = 0.5;
 // ProviderLocations.h, where ProviderGlobeDotRings lays a dot's extender rings
@@ -101,15 +104,16 @@ double NowSeconds() {
   return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
 }
 
-// "AABBCC" / "#AABBCC" / "AARRGGBB" -> Color (fallback muted gray)
-winrt::Windows::UI::Color ColorFromHex(std::string hex) {
+// "AABBCC" / "#AABBCC" / "AARRGGBB" -> Color (fallback muted gray). A token, so
+// the fallback follows the theme; a country's own color is the same in both.
+colors::ThemeColor ColorFromHex(std::string hex) {
   if (!hex.empty() && hex[0] == '#') hex = hex.substr(1);
   auto parse = [&](size_t offset) {
     return static_cast<uint8_t>(std::stoul(hex.substr(offset, 2), nullptr, 16));
   };
   try {
-    if (hex.size() == 6) return {255, parse(0), parse(2), parse(4)};
-    if (hex.size() == 8) return {parse(0), parse(2), parse(4), parse(6)};
+    if (hex.size() == 6) return winrt::Windows::UI::Color{255, parse(0), parse(2), parse(4)};
+    if (hex.size() == 8) return winrt::Windows::UI::Color{parse(0), parse(2), parse(4), parse(6)};
   } catch (...) {
   }
   return colors::kTextMuted;
@@ -174,7 +178,7 @@ bool TopologyDone() {
 // The dot color is the provider's country color (the same palette the location
 // list uses). Providers whose country is unknown fall back to the web globe's
 // neutral blue.
-winrt::Windows::UI::Color ProviderColor(const ProviderLocationRow& row) {
+colors::ThemeColor ProviderColor(const ProviderLocationRow& row) {
   if (row.countryCode.empty()) return kUnknownCountryColor;
   return ColorFromHex(urnet::getColorHex(row.countryCode));
 }
@@ -209,13 +213,14 @@ void AppendExtenderRings(Canvas const& layer, ExtenderRingLayout const& glyph, G
   for (const ExtenderRing& spec : glyph.rings) {
     // K3: the SDK's color as given; an extender it gave none is muted, as on
     // the connect hero, rather than painted a hue this app invented
-    const winrt::Windows::UI::Color color =
-        spec.hasColor ? winrt::Windows::UI::Color{255, spec.color.r, spec.color.g, spec.color.b}
+    const colors::ThemeColor color =
+        spec.hasColor ? colors::ThemeColor{winrt::Windows::UI::Color{255, spec.color.r, spec.color.g,
+                                                                     spec.color.b}}
                       : colors::kTextMuted;
     ShapeEllipse ring;
     ring.Width(spec.diameter);
     ring.Height(spec.diameter);
-    ring.Stroke(SolidColorBrush(color));
+    ring.Stroke(colors::MakeBrush(color));
     ring.StrokeThickness(spec.stroke);
     if (spec.dashed) {
       DoubleCollection dashes;
@@ -248,7 +253,11 @@ PathFigure MakeFigure(const std::vector<Point>& points, bool closed) {
 
 }  // namespace
 
-ProviderGlobe::ProviderGlobe(Grid const& host) { BuildVisuals(host); }
+ProviderGlobe::ProviderGlobe(Grid const& host) {
+  BuildVisuals(host);
+  // the dots are drawn per redraw from the theme's values (Theme.h)
+  themeChanged_ = theme::Subscribe([this] { Redraw(); });
+}
 
 ProviderGlobe::~ProviderGlobe() = default;
 
@@ -496,7 +505,7 @@ void ProviderGlobe::RedrawDots(float width, float height, float unit) {
   // more extenders than fit dash it (ProviderGlobeDotRings).
   bool hasSelected = false;
   GlobePoint selectedCenter{};
-  winrt::Windows::UI::Color selectedColor{};
+  colors::ThemeColor selectedColor{};
   ExtenderRingLayout selectedGlyph;
   for (const auto& row : plottable_) {
     const auto projected =
@@ -504,7 +513,7 @@ void ProviderGlobe::RedrawDots(float width, float height, float unit) {
                                rotation_.lambda, rotation_.phi, kGlobeScale);
     if (!projected) continue;  // back hemisphere
     const GlobePoint center = GlobeGeometry::ToCanvas(*projected, width, height);
-    const winrt::Windows::UI::Color color = ProviderColor(row);
+    const colors::ThemeColor color = ProviderColor(row);
     ExtenderRingLayout glyph = ProviderGlobeDotRings(row, unit);
 
     if (row.clientId == selectedClientId_) {
@@ -519,7 +528,7 @@ void ProviderGlobe::RedrawDots(float width, float height, float unit) {
     const double diameter = glyph.dotDiameter;
     dot.Width(diameter);
     dot.Height(diameter);
-    dot.Fill(SolidColorBrush(color));
+    dot.Fill(colors::MakeBrush(color));
     dot.IsHitTestVisible(false);
     Canvas::SetLeft(dot, center.x - diameter / 2.0);
     Canvas::SetTop(dot, center.y - diameter / 2.0);
@@ -529,7 +538,7 @@ void ProviderGlobe::RedrawDots(float width, float height, float unit) {
 
   if (hasSelected) {
     const GlobePoint center = selectedCenter;
-    const winrt::Windows::UI::Color color = selectedColor;
+    const colors::ThemeColor color = selectedColor;
     // a darker core inside its own full-strength ring: the selection reads at a
     // glance without changing which country color it is. The extender rings
     // keep their own colors.
@@ -548,7 +557,7 @@ void ProviderGlobe::RedrawDots(float width, float height, float unit) {
     const double ringDiameter = 2.0 * kSelectedRingRadius * unit;
     ring.Width(ringDiameter);
     ring.Height(ringDiameter);
-    ring.Stroke(SolidColorBrush(color));
+    ring.Stroke(colors::MakeBrush(color));
     ring.StrokeThickness(kSelectedRingStroke * unit);
     ring.IsHitTestVisible(false);
     Canvas::SetLeft(ring, center.x - ringDiameter / 2.0);

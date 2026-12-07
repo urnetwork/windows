@@ -40,6 +40,7 @@
 
 #include "GlobeGeometry.h"
 #include "ProviderLocations.h"
+#include "Theme.h"
 #include "WorldTopology.h"
 
 namespace urnw {
@@ -154,6 +155,9 @@ class ProviderGlobe {
   float wheelTravel_ = 0;  // accumulated mouse-wheel delta
 
   bool dirty_ = true;
+
+  // Redraw at each change of theme, for as long as the globe lives
+  theme::Subscription themeChanged_;
 };
 
 }  // namespace urnw

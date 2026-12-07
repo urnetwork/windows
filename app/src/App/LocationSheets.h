@@ -29,6 +29,7 @@
 
 #include "PeerLocation.h"  // PeerDisplayName, PeerConnectLocation
 #include "SdkHost.h"
+#include "UrColors.h"
 
 namespace winrt::URnetwork::implementation {
 struct MainWindow;
@@ -166,7 +167,8 @@ class NetworkPage {
     std::string key;
     winrt::hstring title;  // group caption, row name, or the empty line's text
     winrt::hstring meta;   // group count or row figure
-    winrt::Windows::UI::Color dotColor{0, 0, 0, 0};
+    // a token, so the row's dot follows the theme
+    colors::ThemeColor dotColor{};
     bool selected = false;
     bool unstable = false;
     bool strongPrivacy = false;
@@ -206,7 +208,7 @@ class NetworkPage {
   // reconcile rewrites a standing row in place (UpdateListEntry); the detail
   // pane's callers use .button and ignore the rest.
   LocationRowEntry MakeRow(winrt::hstring const& title, winrt::hstring const& meta,
-                           winrt::Windows::UI::Color dotColor, bool selected, bool unstable,
+                           colors::ThemeColor dotColor, bool selected, bool unstable,
                            bool strongPrivacy, bool providing);
   // The spec emitters: what AppendGroup / AppendLocationSection were, except
   // they now describe the section instead of appending it, so Render can diff

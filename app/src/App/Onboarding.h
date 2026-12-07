@@ -28,6 +28,7 @@
 
 #include <winrt/Microsoft.UI.Dispatching.h>
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
+#include <winrt/Microsoft.UI.Xaml.Media.h>
 #include <winrt/Microsoft.UI.Xaml.Media.Animation.h>
 #include <winrt/Microsoft.UI.Xaml.Shapes.h>
 
@@ -37,6 +38,7 @@
 #include "PlanPicker.h"
 #include "ReferralCard.h"
 #include "SubscriptionBalance.h"
+#include "Theme.h"
 
 namespace urnw {
 
@@ -77,6 +79,8 @@ class Onboarding : public std::enable_shared_from_this<Onboarding> {
   int StepCount() const { return OnboardingStepCount(offerEnabled_); }
 
   void Build();
+  // draws again what does not follow the theme by itself: the walker's glow
+  void ApplyTheme();
   void ShowStep(int step);
   void Skip();
   void ApplyTopBar();
@@ -161,6 +165,8 @@ class Onboarding : public std::enable_shared_from_this<Onboarding> {
   winrt::Microsoft::UI::Xaml::Controls::Canvas walkerCanvas_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Grid walker_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Image walkerImage_{nullptr};
+  // the walker's glow, whose stops ApplyTheme colors
+  winrt::Microsoft::UI::Xaml::Media::RadialGradientBrush walkerGlow_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Border heroSlot_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Image routeConnector_{nullptr};
   winrt::Microsoft::UI::Xaml::Media::Animation::Storyboard trip_{nullptr};
@@ -206,6 +212,9 @@ class Onboarding : public std::enable_shared_from_this<Onboarding> {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock offerFinePrint_{nullptr};
   std::string method_ = cryptopay::kMethodCard;  // the selection
   std::string wantedMethod_;  // picked here; "" until then (the remembered one)
+
+  // ApplyTheme at each change of theme, for as long as the flow lives
+  theme::Subscription themeChanged_;
 };
 
 }  // namespace urnw

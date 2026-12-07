@@ -61,6 +61,11 @@ using winrt::Windows::Foundation::IInspectable;
 
 namespace {
 
+// The green wash behind the points tile of the sorted dimension, under that
+// rank's green words: 18% of the green here; 12% in the light theme, where the
+// deep green's words need the lighter wash to read (4.9:1; 18% gives 4.48:1).
+constexpr colors::ThemeColor kSortedTileWash{{46, 0x87, 0xFB, 0x67}, {30, 0x14, 0x5F, 0x28}};
+
 // The wallet bridge opens a browser and the user may take a while (signing by
 // hand on its page included); a plain api call does not. The challenge itself
 // lives five minutes, so waiting longer cannot succeed.
@@ -201,7 +206,7 @@ std::wstring FormatMiB(float mib) {
 // A polyline over `values`, scaled to `host` and normalised against `scaleMax`.
 // Returns an empty (invisible) line when there is nothing to draw, so the
 // caller never has to special-case a missing series.
-ShapePolyline MakeSeries(winrt::Windows::UI::Color color, double thickness, bool dashed) {
+ShapePolyline MakeSeries(colors::ThemeColor color, double thickness, bool dashed) {
   ShapePolyline line;
   line.Stroke(colors::MakeBrush(color));
   line.StrokeThickness(thickness);
@@ -227,7 +232,7 @@ void PlotSeries(ShapePolyline const& line, std::vector<double> const& values, do
 }
 
 // One legend entry: a coloured dot and the series name.
-StackPanel LegendItem(winrt::Windows::UI::Color color, hstring const& name) {
+StackPanel LegendItem(colors::ThemeColor color, hstring const& name) {
   StackPanel item;
   item.Orientation(Orientation::Horizontal);
   item.Spacing(6);
@@ -3949,7 +3954,7 @@ void WalletPage::ApplyLeaderboard(urnet::LeaderboardEarnersList const& earners, 
     if (isOwn) {
       auto own = colors::MakeBrush(colors::kUrGreen);
       for (auto const& cell : row.cells) cell.Foreground(own);
-      row.root.Background(colors::CardBrush());
+      row.root.Background(colors::MakeBrush(colors::kRowFill));
     } else if (masked) {
       for (auto const& cell : row.cells) cell.Foreground(colors::MutedBrush());
     }
@@ -4330,7 +4335,8 @@ void WalletPage::BuildPointsNetworkHost() {
       chip.CornerRadius(CornerRadiusHelper::FromUniformRadius(4));
       chip.Padding(ThicknessHelper::FromLengths(6, 1, 6, 1));
       chip.HorizontalAlignment(HorizontalAlignment::Left);
-      chip.Background(colors::CardBrush());
+      // a fill step off the page in both themes (the light card is the page)
+      chip.Background(colors::MakeBrush(colors::kRowFill));
       pointsTiles_[i].rank = MakeText(hstring{L"-"}, 11, colors::MutedBrush());
       pointsTiles_[i].rank.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
       chip.Child(pointsTiles_[i].rank);
@@ -4661,7 +4667,7 @@ UIElement WalletPage::MakePointsRow(PointsRow const& r, std::string const& ownId
   if (isOwn) {
     auto own = colors::MakeBrush(colors::kUrGreen);
     for (auto const& cell : row.cells) cell.Foreground(own);
-    row.root.Background(colors::CardBrush());
+    row.root.Background(colors::MakeBrush(colors::kRowFill));
   }
   return row.root;
 }
@@ -4703,15 +4709,14 @@ void WalletPage::RenderPointsHeader() {
   const bool emphasized[3] = {pointsSort_ == urnet::PointsLeaderboardSortPoints,
                               pointsSort_ == urnet::PointsLeaderboardSortBlocks,
                               pointsSort_ == urnet::PointsLeaderboardSortStreak};
-  winrt::Windows::UI::Color tint = colors::kUrGreen;
-  tint.A = 46;  // the chip's green wash behind the sorted dimension
   for (int i = 0; i < 3; ++i) {
     SetStatValue(pointsTiles_[i].value, values[i].empty() ? hstring{L"-"} : Utf8(values[i]),
                  !values[i].empty());
     pointsTiles_[i].rank.Text(ranks[i].empty() ? hstring{L"-"} : Utf8(ranks[i]));
     pointsTiles_[i].rank.Foreground(emphasized[i] ? colors::MakeBrush(colors::kUrGreen)
                                                   : colors::MutedBrush());
-    pointsTiles_[i].chip.Background(emphasized[i] ? colors::MakeBrush(tint) : colors::CardBrush());
+    pointsTiles_[i].chip.Background(emphasized[i] ? colors::MakeBrush(kSortedTileWash)
+                                                  : colors::MakeBrush(colors::kRowFill));
   }
   kit::SetTextOrCollapse(pointsLongestText_,
                          hasMe ? hstring{std::wstring{Loc("longest_streak")} + L": " +
@@ -5412,9 +5417,11 @@ void WalletPage::BuildCharts() {
       w_.WalletProviderTransportBarHost(), [weak = w_.get_weak()] {
         if (auto self = weak.get()) self->wallet().ShowProviderTransportSettingsSheet();
       });
+  // The coral is the words of its average too, so it is the coral as text
+  // (kErrorText: the same coral here, a red that reads in the light theme).
   providerBlockedChart_ = std::make_unique<urnw::TransferChart>(
       w_.WalletProviderBlockedChartHost(), urnw::Localized("blocked"),
-      urnw::ThroughputRoute::Block, urnw::colors::kUrCoral, urnw::colors::kUrMutedCoral);
+      urnw::ThroughputRoute::Block, urnw::colors::kErrorText, urnw::colors::kUrMutedCoral);
   urnw::kit::ClipToBounds(w_.WalletExtenderChartHost());
   urnw::kit::ClipToBounds(w_.WalletProviderLocalChartHost());
   urnw::kit::ClipToBounds(w_.WalletProviderBlockedChartHost());

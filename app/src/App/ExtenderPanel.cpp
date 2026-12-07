@@ -37,8 +37,9 @@ constexpr double kRingGap = 4.0;
 constexpr double kStatusDot = 8.0;
 
 // The connect status line's own triple (ConnectPage::ApplyStatus), so a green
-// dot means the same thing everywhere in this window.
-winrt::Windows::UI::Color ColorForTone(GossipTone tone) {
+// dot means the same thing everywhere in this window. Tokens, so the dot's
+// brush follows the theme.
+colors::ThemeColor ColorForTone(GossipTone tone) {
   switch (tone) {
     case GossipTone::Green: return colors::kUrGreen;
     case GossipTone::Yellow: return colors::kStatusConnecting;
@@ -113,8 +114,7 @@ void ExtenderPanel::BuildVisuals(Grid const& host) {
   gossipDot_.Height(kStatusDot);
   gossipDot_.VerticalAlignment(VerticalAlignment::Center);
   gossipDot_.IsHitTestVisible(false);
-  gossipBrush_ = SolidColorBrush(colors::kUrCoral);
-  gossipDot_.Fill(gossipBrush_);
+  gossipDot_.Fill(colors::MakeBrush(ColorForTone(GossipTone::Red)));
   gossipRow_.Children().Append(gossipDot_);
   gossipText_ = MakeLabel(12, mutedBrush_);
   gossipRow_.Children().Append(gossipText_);
@@ -162,9 +162,10 @@ void ExtenderPanel::BuildVisuals(Grid const& host) {
   root_.Children().Append(alwaysRow);
 
   // While the switch is on and no extender answers, nothing connects: the line
-  // says why, in the colour of a disconnected gossip network, and a screen
-  // reader hears it when it appears.
-  unreachableText_ = MakeLabel(12, SolidColorBrush(ColorForTone(GossipTone::Red)));
+  // says why, in the colour of a disconnected gossip network (its coral as
+  // text, which the light theme darkens to read), and a screen reader hears it
+  // when it appears.
+  unreachableText_ = MakeLabel(12, colors::MakeBrush(colors::kErrorText));
   unreachableText_.TextWrapping(TextWrapping::Wrap);
   unreachableText_.Visibility(Visibility::Collapsed);
   automation::AutomationProperties::SetLiveSetting(unreachableText_,
@@ -248,7 +249,7 @@ void ExtenderPanel::Rebuild() {
                                        model_.reserveCount)});
   countText_.Foreground(0 < model_.reserveCount ? mutedBrush_ : faintBrush_);
 
-  gossipBrush_.Color(ColorForTone(model_.tone));
+  gossipDot_.Fill(colors::MakeBrush(ColorForTone(model_.tone)));
   gossipText_.Text(pages::Loc(model_.stateKey));
   eventsText_.Text(
       hstring{urnw::Plural("gossip_events_per_minute", model_.eventCountLastMinute)});

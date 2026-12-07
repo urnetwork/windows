@@ -24,6 +24,7 @@
 #include "Sdk.h"
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
 #include "Strings.h"
+#include "Theme.h"  // every sheet here takes the app's theme (MakeDialog)
 #include "UrColors.h"
 #include "UrComponents.h"
 
@@ -76,6 +77,8 @@ ContentDialog MakeDialog(XamlRoot const& root, hstring const& title) {
   if (!title.empty()) dialog.Title(winrt::box_value(title));
   dialog.CloseButtonText(Loc("close"));
   dialog.Background(colors::SheetBrush());
+  // hosted outside the window's tree: it takes the theme itself
+  theme::Track(dialog);
   return dialog;
 }
 

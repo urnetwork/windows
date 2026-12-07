@@ -1,0 +1,910 @@
+// SPDX-License-Identifier: MPL-2.0
+
+package tests
+
+import (
+	"fmt"
+	"math"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strconv"
+	"strings"
+	"testing"
+)
+
+// The light theme and the Appearance setting (owner, 2026-12-07: "All the
+// mocks look good. Go ahead and fully implement on all apps"). The light theme
+// changes colors only: every UI color is a token with a dark and a light value
+// (UrColors.h), the dark ones the app shipped, byte for byte. These read the
+// sources, with comments blanked so prose cannot satisfy a contract:
+//   - the dark values of the tokens, of App.xaml's brushes and of its dark
+//     theme dictionary are the shipped ones;
+//   - the light values the map gives (Palette.dc.html's dim column) are the
+//     map's, and the derived ones read: text at least 4.5:1 and icons at least
+//     3:1 on the light page, chip text on its tint, words on their fills;
+//   - App.xaml's light dictionary has every key of the dark one, and every Ur*
+//     brush is one the theme recolors;
+//   - every ContentDialog takes the theme, the window's root carries it, and
+//     the tray's menus and the window's frame follow it;
+//   - Auto follows Windows's app mode, live on WM_SETTINGCHANGE
+//     "ImmersiveColorSet"; the choice is the sdk's (LocalState appearance), Auto
+//     by default, written off the UI thread;
+//   - the Settings page's Appearance row is Dark | Light | Auto in the app's
+//     segmented control, with the note under it, in the store's words.
+
+// themeColor is an ARGB color.
+type themeColor struct{ a, r, g, b uint8 }
+
+func (c themeColor) String() string {
+	if c.a == 0xFF {
+		return fmt.Sprintf("#%02X%02X%02X", c.r, c.g, c.b)
+	}
+	return fmt.Sprintf("#%02X%02X%02X%02X", c.a, c.r, c.g, c.b)
+}
+
+// parseHexColor reads #RRGGBB or #AARRGGBB.
+func parseHexColor(t *testing.T, hex string) themeColor {
+	t.Helper()
+	digits := strings.TrimPrefix(hex, "#")
+	value, err := strconv.ParseUint(digits, 16, 32)
+	if err != nil || (len(digits) != 6 && len(digits) != 8) {
+		t.Fatalf("%q is not a #RRGGBB or #AARRGGBB color", hex)
+	}
+	if len(digits) == 6 {
+		value |= 0xFF000000
+	}
+	return themeColor{uint8(value >> 24), uint8(value >> 16), uint8(value >> 8), uint8(value)}
+}
+
+// parseColorParts reads "255, 0x10, 0x10, 0x10", a winrt::Windows::UI::Color's
+// A, R, G, B.
+func parseColorParts(t *testing.T, parts string) themeColor {
+	t.Helper()
+	fields := strings.Split(parts, ",")
+	if len(fields) != 4 {
+		t.Fatalf("%q is not four color channels", parts)
+	}
+	var channels [4]uint8
+	for i, field := range fields {
+		value, err := strconv.ParseUint(strings.TrimSpace(field), 0, 8)
+		if err != nil {
+			t.Fatalf("%q: channel %q: %v", parts, field, err)
+		}
+		channels[i] = uint8(value)
+	}
+	return themeColor{channels[0], channels[1], channels[2], channels[3]}
+}
+
+type themeToken struct{ dark, light themeColor }
+
+var themeTokenPattern = regexp.MustCompile(
+	`inline constexpr ThemeColor (k\w+)\{\{([^}]*)\}, \{([^}]*)\}\};`)
+var themeTokenAliasPattern = regexp.MustCompile(`inline constexpr ThemeColor (k\w+) = (k\w+);`)
+
+// UrColors.h's tokens by name.
+func themeTokens(t *testing.T) map[string]themeToken {
+	t.Helper()
+	header := stripComments(readAppSource(t, "UrColors.h"))
+	tokens := map[string]themeToken{}
+	for _, match := range themeTokenPattern.FindAllStringSubmatch(header, -1) {
+		tokens[match[1]] = themeToken{parseColorParts(t, match[2]), parseColorParts(t, match[3])}
+	}
+	for _, match := range themeTokenAliasPattern.FindAllStringSubmatch(header, -1) {
+		target, ok := tokens[match[2]]
+		if !ok {
+			t.Fatalf("UrColors.h: %s names %s, which is not a token", match[1], match[2])
+		}
+		tokens[match[1]] = target
+	}
+	if len(tokens) == 0 {
+		t.Fatal("UrColors.h declares no ThemeColor tokens; update this contract")
+	}
+	return tokens
+}
+
+// WCAG 2 relative luminance and contrast, over opaque colors.
+func themeLuminance(c themeColor) float64 {
+	channel := func(v uint8) float64 {
+		x := float64(v) / 255
+		if x <= 0.04045 {
+			return x / 12.92
+		}
+		return math.Pow((x+0.055)/1.055, 2.4)
+	}
+	return 0.2126*channel(c.r) + 0.7152*channel(c.g) + 0.0722*channel(c.b)
+}
+
+func themeContrast(a, b themeColor) float64 {
+	la, lb := themeLuminance(a), themeLuminance(b)
+	if la < lb {
+		la, lb = lb, la
+	}
+	return (la + 0.05) / (lb + 0.05)
+}
+
+// over composes c, at its own alpha, over the opaque surface.
+func themeOver(c, surface themeColor) themeColor {
+	mix := func(x, y uint8) uint8 {
+		return uint8((uint32(x)*uint32(c.a) + uint32(y)*uint32(255-c.a) + 127) / 255)
+	}
+	return themeColor{0xFF, mix(c.r, surface.r), mix(c.g, surface.g), mix(c.b, surface.b)}
+}
+
+// The dark values the app shipped before the light theme (UrColors.h and
+// App.xaml at 258a8444), and the dark value of each token added for a role the
+// light theme splits off: the value of the color that role wore. A token not
+// listed here fails, so a new one is checked against what it replaces.
+var themeShippedDark = map[string]string{
+	"kBackground":        "#101010",
+	"kSheet":             "#151515",
+	"kCard":              "#1C1C1C",
+	"kCardHover":         "#242424",
+	"kCardPressed":       "#2A2A2A",
+	"kBorder":            "#1FFFFFFF",
+	"kOffWhite":          "#F8F8F8",
+	"kText":              "#F8F8F8",
+	"kTextMuted":         "#989898",
+	"kTextFaint":         "#5A5A5A",
+	"kDanger":            "#F8523B",
+	"kInverseText":       "#101010",
+	"kAccent":            "#EFF7BB",
+	"kToggleAccent":      "#638BFC",
+	"kProGold":           "#FFC400",
+	"kProGoldLight":      "#FFE082",
+	"kReferralGold":      "#F5B93C",
+	"kReferralGoldLight": "#FFD76A",
+	"kReferralGoldPale":  "#FFE38A",
+	"kReferralGoldInk":   "#241A05",
+	"kStatusConnecting":  "#E6EA23",
+	"kStatusIdle":        "#2A60FF",
+	"kUrGreen":           "#87FB67",
+	"kUrPink":            "#ED8FFF",
+	"kUrCoral":           "#FF6C58",
+	"kUrElectricBlue":    "#0039DE",
+	"kUrLightBlue":       "#D6E6F4",
+	"kUrYellow":          "#E6EA23",
+	"kUrMutedCoral":      "#C8604F",
+	"kUrAmber":           "#F5C242",
+	// roles split off for the light theme, at the dark value they wore
+	"kRowFill":              "#1C1C1C",   // UrPaneRowButtonStyle's hover, UrCardBrush
+	"kBorderStrong":         "#38FFFFFF", // UrBorderStrongBrush
+	"kSkeleton":             "#14FFFFFF", // UrSkeletonStyle, the hero's orbits
+	"kWash":                 "#0AFFFFFF", // the hero's connector wash
+	"kScrim":                "#F5101010", // the referral crowning's cover
+	"kScrimWell":            "#59000000", // its code box
+	"kPillFill":             "#000000",   // the slow pill, the kill switch notice
+	"kOnAction":             "#101010",   // UrPaneActionPrimaryStyle's words
+	"kOnStatusFill":         "#101010",   // kInverseText on a status fill
+	"kDangerFill":           "#FF6C58",   // the filled coral destructive button
+	"kAccentFill":           "#EFF7BB",   // UrAccentBrush, AccentBrush as a fill
+	"kActionText":           "#638BFC",   // kToggleAccent as words
+	"kProGoldFill":          "#FFC400",
+	"kProGoldLightFill":     "#FFE082",
+	"kReferralGoldFill":     "#F5B93C",
+	"kReferralGoldPaleFill": "#FFE38A",
+	"kErrorText":            "#FF6C58", // UrErrorTextBrush, coral as words
+	"kConnectCore":          "#0039DE", // the hero's electric blue
+}
+
+// The light theme's surfaces (Palette.dc.html, dim): the page, the raised
+// surface (the sheet, the nav pane, a pane's header) and the card.
+var (
+	themeLightPage   = themeColor{0xFF, 0xDC, 0xDF, 0xE4}
+	themeLightRaised = themeColor{0xFF, 0xE9, 0xEB, 0xEF}
+)
+
+// Dark stays identical: every token's dark value is the shipped one.
+func TestThemeTokensKeepTheShippedDarkValues(t *testing.T) {
+	tokens := themeTokens(t)
+	for _, name := range sortedThemeTokenNames(tokens) {
+		want, ok := themeShippedDark[name]
+		if !ok {
+			t.Errorf("UrColors.h: %s has no shipped dark value in this contract: add it with the dark value of the color it replaces", name)
+			continue
+		}
+		if got := tokens[name].dark; got != parseHexColor(t, want) {
+			t.Errorf("UrColors.h: %s's dark value is %s, the app shipped %s: the dark theme must not change", name, got, want)
+		}
+	}
+	for name := range themeShippedDark {
+		if _, ok := tokens[name]; !ok {
+			t.Errorf("UrColors.h no longer declares %s; update this contract", name)
+		}
+	}
+}
+
+func sortedThemeTokenNames(tokens map[string]themeToken) []string {
+	names := make([]string, 0, len(tokens))
+	for name := range tokens {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	return names
+}
+
+// The light values the map gives are the map's: the page #DCDFE4, the raised
+// surfaces #E9EBEF, cards #DCDFE4, primary text #101010, secondary #4A4D52, the
+// button blue #2A60FF, the link pink #A417B4, the coral #E5351D, and the
+// connect circle and the status dot in the button blue.
+func TestThemeTokensTakeTheMapsLightValues(t *testing.T) {
+	tokens := themeTokens(t)
+	for name, want := range map[string]string{
+		"kBackground":   "#DCDFE4",
+		"kSheet":        "#E9EBEF",
+		"kCard":         "#DCDFE4",
+		"kText":         "#101010",
+		"kTextMuted":    "#4A4D52",
+		"kToggleAccent": "#2A60FF",
+		"kStatusIdle":   "#2A60FF",
+		"kConnectCore":  "#2A60FF",
+		"kUrPink":       "#A417B4",
+		"kUrCoral":      "#E5351D",
+	} {
+		if got := tokens[name].light; got != parseHexColor(t, want) {
+			t.Errorf("UrColors.h: %s's light value is %s, the map's is %s", name, got, want)
+		}
+	}
+}
+
+// The derived light values read: text at least 4.5:1 on the light page and
+// the raised surface, the text of a chip on its 14% tint as well; icons and
+// graphics at least 3:1; and words on a fill at least 4.5:1 on that fill.
+func TestThemeTokensLightContrast(t *testing.T) {
+	tokens := themeTokens(t)
+	light := func(name string) themeColor {
+		token, ok := tokens[name]
+		if !ok {
+			t.Fatalf("UrColors.h no longer declares %s; update this contract", name)
+		}
+		return token.light
+	}
+	text := []string{"kText", "kTextMuted", "kTextFaint", "kDanger", "kErrorText", "kAccent", "kActionText",
+		"kProGold", "kProGoldLight", "kReferralGold", "kReferralGoldLight", "kReferralGoldPale", "kUrGreen",
+		"kUrPink", "kUrAmber", "kUrLightBlue", "kUrElectricBlue", "kUrMutedCoral"}
+	for _, name := range text {
+		for _, surface := range []themeColor{themeLightPage, themeLightRaised} {
+			if ratio := themeContrast(light(name), surface); ratio < 4.5 {
+				t.Errorf("%s's light value %s is %.2f:1 on %s, text needs 4.5:1", name, light(name), ratio, surface)
+			}
+		}
+	}
+	// a chip's words are its color on 36/255 of it (StatsSheets MakeChip)
+	for _, name := range []string{"kUrGreen", "kUrAmber", "kTextMuted", "kErrorText", "kAccent"} {
+		tint := light(name)
+		tint.a = 36
+		if ratio := themeContrast(light(name), themeOver(tint, themeLightPage)); ratio < 4.5 {
+			t.Errorf("%s's light value %s is %.2f:1 on its chip's tint, chip text needs 4.5:1", name, light(name), ratio)
+		}
+	}
+	for _, name := range []string{"kUrCoral", "kStatusConnecting", "kStatusIdle", "kToggleAccent", "kUrYellow",
+		"kConnectCore", "kTextFaint"} {
+		if ratio := themeContrast(light(name), themeLightPage); ratio < 3 {
+			t.Errorf("%s's light value %s is %.2f:1 on the light page, an icon needs 3:1", name, light(name), ratio)
+		}
+	}
+	for _, pair := range [][2]string{
+		{"kOnAction", "kToggleAccent"},
+		{"kInverseText", "kAccentFill"},
+		{"kOnStatusFill", "kUrGreen"},
+		{"kOnStatusFill", "kUrAmber"},
+		{"kOnStatusFill", "kDangerFill"},
+		{"kOnStatusFill", "kTextMuted"},
+		{"kInverseText", "kProGoldFill"},
+		{"kInverseText", "kProGoldLightFill"},
+		{"kReferralGoldInk", "kReferralGoldFill"},
+		{"kReferralGoldInk", "kReferralGoldPaleFill"},
+	} {
+		if ratio := themeContrast(light(pair[0]), light(pair[1])); ratio < 4.5 {
+			t.Errorf("%s on %s is %.2f:1 in the light theme, words need 4.5:1", pair[0], pair[1], ratio)
+		}
+	}
+}
+
+// The ResourceDictionary at `key` inside App.xaml's theme dictionaries.
+func themeDictionary(t *testing.T, appXaml, key string) string {
+	t.Helper()
+	open := `<ResourceDictionary x:Key="` + key + `">`
+	start := strings.Index(appXaml, open)
+	if start < 0 {
+		t.Fatalf("App.xaml has no %s theme dictionary", key)
+	}
+	end := strings.Index(appXaml[start:], "</ResourceDictionary>")
+	if end < 0 {
+		t.Fatalf("App.xaml's %s theme dictionary does not end", key)
+	}
+	return appXaml[start : start+end]
+}
+
+var themeBrushPattern = regexp.MustCompile(`<SolidColorBrush x:Key="(\w+)" Color="([^"]+)" />`)
+var themeKeyPattern = regexp.MustCompile(`x:Key="(\w+)"`)
+
+// The dark theme dictionary is the shipped one, and the light one has every
+// key of it (a key it lacked would fall back to WinUI's stock light value), in
+// the light values of the tokens those keys mirror.
+func TestThemeDictionariesAreTheDarkOneAndItsLightTwin(t *testing.T) {
+	appXaml := stripXamlComments(readAppSource(t, "App.xaml"))
+	dark := themeDictionary(t, appXaml, "Default")
+	light := themeDictionary(t, appXaml, "Light")
+
+	shipped := map[string]string{
+		"AccentButtonBackground":                          "#EFF7BB",
+		"AccentButtonBackgroundPointerOver":               "#F5FBD1",
+		"AccentButtonBackgroundPressed":                   "#D9E3A3",
+		"AccentButtonBackgroundDisabled":                  "#33EFF7BB",
+		"AccentButtonForeground":                          "#101010",
+		"AccentButtonForegroundPointerOver":               "#101010",
+		"AccentButtonForegroundPressed":                   "#101010",
+		"AccentButtonForegroundDisabled":                  "#66101010",
+		"AccentButtonBorderBrush":                         "Transparent",
+		"AccentButtonBorderBrushPointerOver":              "Transparent",
+		"AccentButtonBorderBrushPressed":                  "Transparent",
+		"ToggleSwitchFillOn":                              "#638BFC",
+		"ToggleSwitchFillOnPointerOver":                   "#7FA0FC",
+		"ToggleSwitchFillOnPressed":                       "#5378E0",
+		"ToggleSwitchFillOnDisabled":                      "#33638BFC",
+		"ToggleSwitchStrokeOn":                            "#638BFC",
+		"ToggleSwitchStrokeOnPointerOver":                 "#7FA0FC",
+		"ToggleSwitchStrokeOnPressed":                     "#5378E0",
+		"TextFillColorPrimaryBrush":                       "#F8F8F8",
+		"TextControlBackground":                           "Transparent",
+		"TextControlBackgroundPointerOver":                "Transparent",
+		"TextControlBackgroundFocused":                    "Transparent",
+		"TextControlBackgroundDisabled":                   "Transparent",
+		"TextControlBorderBrush":                          "#5A5A5A",
+		"TextControlBorderBrushPointerOver":               "#5A5A5A",
+		"TextControlBorderBrushFocused":                   "#638BFC",
+		"TextControlBorderBrushDisabled":                  "Transparent",
+		"TextControlForeground":                           "#D3D3D3",
+		"TextControlForegroundPointerOver":                "#D3D3D3",
+		"TextControlForegroundFocused":                    "#D3D3D3",
+		"TextControlPlaceholderForeground":                "#5A5A5A",
+		"TextControlPlaceholderForegroundPointerOver":     "#5A5A5A",
+		"TextControlPlaceholderForegroundFocused":         "#5A5A5A",
+		"NavigationViewContentBackground":                 "Transparent",
+		"NavigationViewContentGridBorderBrush":            "Transparent",
+		"NavigationViewDefaultPaneBackground":             "#151515",
+		"NavigationViewExpandedPaneBackground":            "#151515",
+		"NavigationViewTopPaneBackground":                 "#151515",
+		"SplitViewPaneBackground":                         "#151515",
+		"NavigationViewItemSeparatorForeground":           "#1FFFFFFF",
+		"NavigationViewSelectionIndicatorForeground":      "#EFF7BB",
+		"NavigationViewItemBackgroundSelected":            "#242424",
+		"NavigationViewItemBackgroundSelectedPointerOver": "#2A2A2A",
+		"NavigationViewItemBackgroundSelectedPressed":     "#2A2A2A",
+		"NavigationViewItemBackgroundPointerOver":         "#1C1C1C",
+		"NavigationViewItemBackgroundPressed":             "#242424",
+		"NavigationViewItemForeground":                    "#989898",
+		"NavigationViewItemForegroundSelected":            "#F8F8F8",
+		"NavigationViewItemForegroundPointerOver":         "#F8F8F8",
+		"NavigationViewItemForegroundPressed":             "#F8F8F8",
+		"NavigationViewItemForegroundSelectedPointerOver": "#F8F8F8",
+		"NavigationViewItemForegroundSelectedPressed":     "#F8F8F8",
+		"InfoBarSuccessSeverityBackgroundBrush":           "#1C1C1C",
+		"InfoBarSuccessSeverityIconBackground":            "#87FB67",
+		"InfoBarErrorSeverityBackgroundBrush":             "#1C1C1C",
+		"InfoBarErrorSeverityIconBackground":              "#FF6C58",
+		"InfoBarWarningSeverityBackgroundBrush":           "#1C1C1C",
+		"InfoBarWarningSeverityIconBackground":            "#F5C242",
+		"SelectorBarItemPillFill":                         "#638BFC",
+		"SelectorBarItemBackgroundSelected":               "#26638BFC",
+	}
+	darkBrushes := map[string]string{}
+	for _, match := range themeBrushPattern.FindAllStringSubmatch(dark, -1) {
+		darkBrushes[match[1]] = match[2]
+	}
+	for key, want := range shipped {
+		if got := darkBrushes[key]; got != want {
+			t.Errorf("App.xaml's dark theme dictionary has %s = %q, the app shipped %q", key, got, want)
+		}
+	}
+	if len(darkBrushes) != len(shipped) {
+		t.Errorf("App.xaml's dark theme dictionary has %d brushes, the app shipped %d", len(darkBrushes), len(shipped))
+	}
+
+	keys := func(dictionary string) []string {
+		found := []string{}
+		for _, match := range themeKeyPattern.FindAllStringSubmatch(dictionary, -1) {
+			found = append(found, match[1])
+		}
+		sort.Strings(found)
+		return found
+	}
+	darkKeys, lightKeys := keys(dark), keys(light)
+	// the dictionaries' own keys ("Default", "Light") lead each block
+	if strings.Join(darkKeys, ",") != strings.Join(replaceThemeKey(lightKeys, "Light", "Default"), ",") {
+		t.Errorf("App.xaml's light theme dictionary does not have the dark one's keys:\n dark  %v\n light %v", darkKeys, lightKeys)
+	}
+
+	lightBrushes := map[string]string{}
+	for _, match := range themeBrushPattern.FindAllStringSubmatch(light, -1) {
+		lightBrushes[match[1]] = match[2]
+	}
+	for key, want := range map[string]string{
+		// the map's: the raised surface, the inactive and active tab, text
+		"NavigationViewDefaultPaneBackground":        "#E9EBEF",
+		"NavigationViewExpandedPaneBackground":       "#E9EBEF",
+		"NavigationViewTopPaneBackground":            "#E9EBEF",
+		"SplitViewPaneBackground":                    "#E9EBEF",
+		"NavigationViewItemForeground":               "#4A4D52",
+		"NavigationViewSelectionIndicatorForeground": "#C320D9",
+		"NavigationViewItemForegroundSelected":       "#101010",
+		"TextFillColorPrimaryBrush":                  "#101010",
+		"TextControlForeground":                      "#101010",
+		"ToggleSwitchFillOn":                         "#2A60FF",
+		"TextControlBorderBrushFocused":              "#2A60FF",
+		"SelectorBarItemPillFill":                    "#2A60FF",
+		"InfoBarWarningSeverityBackgroundBrush":      "#E9EBEF",
+	} {
+		if got := lightBrushes[key]; got != want {
+			t.Errorf("App.xaml's light theme dictionary has %s = %q, want %q", key, got, want)
+		}
+	}
+	// what a light control's text reads on: the light page
+	for _, key := range []string{"TextFillColorPrimaryBrush", "TextControlForeground", "TextControlPlaceholderForeground",
+		"NavigationViewItemForeground", "NavigationViewItemForegroundSelected"} {
+		if ratio := themeContrast(parseHexColor(t, lightBrushes[key]), themeLightPage); ratio < 4.5 {
+			t.Errorf("App.xaml's light %s is %.2f:1 on the light page, text needs 4.5:1", key, ratio)
+		}
+	}
+	if ratio := themeContrast(parseHexColor(t, lightBrushes["NavigationViewSelectionIndicatorForeground"]), themeLightRaised); ratio < 3 {
+		t.Errorf("the light selection indicator is %.2f:1 on the nav pane, an icon needs 3:1", ratio)
+	}
+}
+
+func replaceThemeKey(keys []string, from, to string) []string {
+	out := []string{}
+	for _, key := range keys {
+		if key == from {
+			key = to
+		}
+		out = append(out, key)
+	}
+	sort.Strings(out)
+	return out
+}
+
+var xamlCommentPattern = regexp.MustCompile(`(?s)<!--.*?-->`)
+
+func stripXamlComments(source string) string {
+	return xamlCommentPattern.ReplaceAllStringFunc(source, func(comment string) string {
+		return strings.Repeat("\n", strings.Count(comment, "\n"))
+	})
+}
+
+var themeXamlBrushEntryPattern = regexp.MustCompile(
+	`\{L"(Ur\w+)", colors::(?:(k\w+)|WithAlpha\(colors::(k\w+), (0x[0-9A-Fa-f]+)\))\}`)
+
+// Every Ur* brush of App.xaml's palette is a token the theme recolors in place
+// (Theme.cpp kXamlBrushes), written in its token's dark value, so a
+// StaticResource that names one follows the theme and the dark theme is the
+// shipped one.
+func TestAppXamlBrushesAreTokensTheThemeRecolors(t *testing.T) {
+	tokens := themeTokens(t)
+	appXaml := stripXamlComments(readAppSource(t, "App.xaml"))
+	paletteStart := strings.Index(appXaml, "</ResourceDictionary.MergedDictionaries>")
+	if paletteStart < 0 {
+		t.Fatal("App.xaml no longer merges its dictionaries before the palette; update this contract")
+	}
+	palette := map[string]themeColor{}
+	for _, match := range themeBrushPattern.FindAllStringSubmatch(appXaml[paletteStart:], -1) {
+		if strings.HasPrefix(match[1], "Ur") {
+			palette[match[1]] = parseHexColor(t, match[2])
+		}
+	}
+	theme := stripComments(readAppSource(t, "Theme.cpp"))
+	table := map[string]themeToken{}
+	for _, match := range themeXamlBrushEntryPattern.FindAllStringSubmatch(theme, -1) {
+		name := match[2]
+		if name == "" {
+			name = match[3]
+		}
+		token, ok := tokens[name]
+		if !ok {
+			t.Errorf("Theme.cpp gives %s the token %s, which UrColors.h does not declare", match[1], name)
+			continue
+		}
+		if match[4] != "" {
+			alpha, err := strconv.ParseUint(match[4], 0, 8)
+			if err != nil {
+				t.Fatalf("Theme.cpp %s: %v", match[1], err)
+			}
+			token.dark.a, token.light.a = uint8(alpha), uint8(alpha)
+		}
+		table[match[1]] = token
+	}
+	for key, color := range palette {
+		token, ok := table[key]
+		if !ok {
+			t.Errorf("App.xaml's %s is not in Theme.cpp's kXamlBrushes: it would keep its dark color in the light theme", key)
+			continue
+		}
+		if color != token.dark {
+			t.Errorf("App.xaml's %s is %s, its token's dark value is %s", key, color, token.dark)
+		}
+	}
+	for key := range table {
+		if _, ok := palette[key]; !ok {
+			t.Errorf("Theme.cpp's kXamlBrushes names %s, which App.xaml does not define", key)
+		}
+	}
+	// the styles spend the palette: no literal color outside it and the
+	// theme dictionaries but the invariant white and black of URButton and
+	// the sign-in buttons
+	styles := appXaml[paletteStart:]
+	for _, match := range regexp.MustCompile(`Value="(#[0-9A-Fa-f]{6,8})"`).FindAllStringSubmatch(styles, -1) {
+		t.Errorf("App.xaml sets the literal color %s in a style; name a palette brush", match[1])
+	}
+}
+
+// The light theme's words where they sit on a color of their own: the
+// primary action's on the button blue, the earnings action's on the lime.
+func TestThemeActionWordsReadOnTheirFills(t *testing.T) {
+	appXaml := stripXamlComments(readAppSource(t, "App.xaml"))
+	primary := regexp.MustCompile(`(?s)<Style x:Key="UrPaneActionPrimaryStyle".*?</Style>`).FindString(appXaml)
+	provideRequire(t, "App.xaml UrPaneActionPrimaryStyle", primary,
+		`<Setter Property="Background" Value="{StaticResource UrBlueMediumBrush}" />`,
+		`<Setter Property="Foreground" Value="{StaticResource UrOnActionBrush}" />`)
+	earnings := regexp.MustCompile(`(?s)<Style x:Key="UrPaneActionEarningsStyle".*?</Style>`).FindString(appXaml)
+	provideRequire(t, "App.xaml UrPaneActionEarningsStyle", earnings,
+		`<Setter Property="Background" Value="{StaticResource UrAccentBrush}" />`,
+		`<Setter Property="Foreground" Value="{StaticResource UrInverseTextBrush}" />`)
+	rowButton := regexp.MustCompile(`(?s)<Style x:Key="UrPaneRowButtonStyle".*?</Style>`).FindString(appXaml)
+	provideRequire(t, "App.xaml UrPaneRowButtonStyle", rowButton,
+		`<Setter Target="Root.Background" Value="{StaticResource UrRowFillBrush}" />`)
+}
+
+var themeDialogConstructionPattern = regexp.MustCompile(
+	`\bContentDialog\s+\w+\s*;|\bContentDialog\(\)|\bContentDialog\s+\w+\s*\{\s*\}`)
+
+// A ContentDialog is hosted in a popup outside the window's tree and does not
+// inherit the root's theme: every one the app makes takes it from the theme
+// (theme::Track) in the function that makes it.
+func TestEveryContentDialogTakesTheTheme(t *testing.T) {
+	made := 0
+	for name, source := range appSourceFiles(t, ".cpp") {
+		code := stripComments(source)
+		for _, match := range themeDialogConstructionPattern.FindAllStringIndex(code, -1) {
+			made++
+			end := definitionEnd.FindStringIndex(code[match[0]:])
+			body := code[match[0]:]
+			if end != nil {
+				body = code[match[0] : match[0]+end[0]]
+			}
+			if !strings.Contains(body, "theme::Track(") {
+				line := strings.Count(code[:match[0]], "\n") + 1
+				t.Errorf("%s:%d makes a ContentDialog that never takes the theme (theme::Track)", name, line)
+			}
+		}
+	}
+	if made == 0 {
+		t.Fatal("no ContentDialog constructions found; update this contract")
+	}
+	settings := stripComments(readAppSource(t, "SettingsSheets.cpp"))
+	quitRequireSequence(t, "rows::MakeSheet",
+		definitionBody(t, "SettingsSheets.cpp", settings, "ContentDialog MakeSheet(XamlRoot const& root, hstring const& title) {"),
+		regexp.QuoteMeta("ContentDialog dialog;"), regexp.QuoteMeta("theme::Track(dialog);"), regexp.QuoteMeta("return dialog;"))
+}
+
+// The window's root carries the theme to everything in the window; the
+// frame, the caption buttons and the tray's menus follow it.
+func TestThemeReachesTheWindowAndTheTray(t *testing.T) {
+	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
+	quitRequireSequence(t, "MainWindow::MainWindow",
+		definitionBody(t, "MainWindow.xaml.cpp", window, "MainWindow::MainWindow() {"),
+		regexp.QuoteMeta("InitializeComponent();"),
+		regexp.QuoteMeta("urnw::theme::Track(root);"),
+		regexp.QuoteMeta("ApplyThemeSurfaces();"),
+		regexp.QuoteMeta("themeSurfaces_ = urnw::theme::Subscribe("))
+
+	shell := stripComments(readAppSource(t, "WindowShell.cpp"))
+	quitRequireSequence(t, "shell::ApplyNativeShell",
+		definitionBody(t, "WindowShell.cpp", shell, "bool ApplyNativeShell("),
+		regexp.QuoteMeta("ApplyCaptionButtonColors(appWindow);"),
+		regexp.QuoteMeta("ApplyFrameTheme(hwnd);"),
+		regexp.QuoteMeta("chromeTheme = urnw::theme::Subscribe("),
+		regexp.QuoteMeta("ApplyCaptionButtonColors(window);"),
+		regexp.QuoteMeta("ApplyFrameTheme(hwnd);"))
+	provideRequire(t, "WindowShell.cpp ApplyFrameTheme", shell,
+		"constexpr DWORD kUseImmersiveDarkMode = 20;",
+		"::DwmSetWindowAttribute(hwnd, kUseImmersiveDarkMode, &dark, sizeof(dark));")
+
+	tray := stripComments(readAppSource(t, "TrayIcon.cpp"))
+	provideRequire(t, "TrayIcon::Create", definitionBody(t, "TrayIcon.cpp", tray, "bool TrayIcon::Create("),
+		"theme::SetMenuOwner(hwnd_);")
+
+	theme := stripComments(readAppSource(t, "Theme.cpp"))
+	menus := definitionBody(t, "Theme.cpp", theme, "void ApplyMenuTheme(bool light, HWND owner) {")
+	quitRequireSequence(t, "ApplyMenuTheme", menus,
+		regexp.QuoteMeta("api.setPreferredAppMode(light ? PreferredAppMode::ForceLight : PreferredAppMode::ForceDark);"),
+		regexp.QuoteMeta("api.flushMenuThemes();"))
+	provideRequire(t, "Theme.cpp MenuTheme", theme,
+		"MAKEINTRESOURCEA(135)", "MAKEINTRESOURCEA(136)", "constexpr uint32_t kFirstBuildWithAppMode = 18362;")
+	colors := definitionBody(t, "Theme.cpp", theme, "void ApplyColors(bool light) {")
+	quitRequireSequence(t, "ApplyColors", colors,
+		regexp.QuoteMeta("colors::detail::lightShown.store(light, std::memory_order_release);"),
+		regexp.QuoteMeta("brush.Color(ColorOf(key, light));"),
+		regexp.QuoteMeta("element.RequestedTheme(requested);"),
+		regexp.QuoteMeta("ApplyMenuTheme(light, state.menuOwner);"))
+}
+
+// Auto follows Windows's app mode: read at start and again, live, on each
+// WM_SETTINGCHANGE "ImmersiveColorSet" the tray's window receives.
+func TestAutoFollowsWindowsAppMode(t *testing.T) {
+	tray := stripComments(readAppSource(t, "TrayIcon.cpp"))
+	quitRequireSequence(t, "TrayIcon::WndProc", tray,
+		regexp.QuoteMeta("case WM_SETTINGCHANGE:"),
+		regexp.QuoteMeta(`L"ImmersiveColorSet") == 0) {`),
+		regexp.QuoteMeta("theme::OnSystemColorsChanged();"))
+
+	theme := stripComments(readAppSource(t, "Theme.cpp"))
+	provideRequire(t, "theme::SystemPrefersLight",
+		definitionBody(t, "Theme.cpp", theme, "bool SystemPrefersLight() {"),
+		`L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize"`,
+		`L"AppsUseLightTheme"`,
+		"if (read != ERROR_SUCCESS) return true;",
+		"return value != 0;")
+	quitRequireSequence(t, "theme::OnSystemColorsChanged",
+		definitionBody(t, "Theme.cpp", theme, "void OnSystemColorsChanged() {"),
+		regexp.QuoteMeta("const bool systemLight = SystemPrefersLight();"),
+		regexp.QuoteMeta("state.systemLight = systemLight;"),
+		regexp.QuoteMeta("Apply(/*force=*/false);"))
+	quitRequireSequence(t, "theme::Start",
+		definitionBody(t, "Theme.cpp", theme, "void Start(Store store) {"),
+		regexp.QuoteMeta("state.choice = state.store.read();"),
+		regexp.QuoteMeta("state.systemLight = SystemPrefersLight();"),
+		regexp.QuoteMeta("AdoptXamlBrushes();"),
+		regexp.QuoteMeta("Apply(/*force=*/true);"))
+	provideRequire(t, "theme::Apply", definitionBody(t, "Theme.cpp", theme, "void Apply(bool force) {"),
+		"appearance::ShowsLight(state.choice, state.systemLight)")
+}
+
+// The rule and the stored words, compiled and run (tools/appearance-tests.cpp):
+// Auto by default, Light and Auto-under-a-light-Windows light, Dark dark, and
+// a word this build does not know read as Auto.
+func TestAppearanceRule(t *testing.T) {
+	compiler, err := exec.LookPath("c++")
+	if err != nil {
+		t.Fatal("the appearance tests require a C++20 compiler: ", err)
+	}
+	root := repositoryRoot(t)
+	program := filepath.Join(t.TempDir(), "appearance-tests")
+	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
+		"-I"+filepath.Join(root, "app", "src", "App"),
+		filepath.Join(root, "app", "tools", "appearance-tests.cpp"), "-o", program)
+	if output, err := build.CombinedOutput(); err != nil {
+		t.Fatalf("build the appearance tests: %v\n%s", err, output)
+	}
+	if output, err := exec.Command(program).CombinedOutput(); err != nil {
+		t.Fatalf("appearance: %v\n%s", err, output)
+	} else {
+		t.Logf("%s", output)
+	}
+	project := readAppSource(t, "App.vcxproj")
+	for _, item := range []string{`<ClCompile Include="Theme.cpp" />`, `<ClInclude Include="Theme.h" />`,
+		`<ClInclude Include="Appearance.h" />`} {
+		if !strings.Contains(project, item) {
+			t.Errorf("App.vcxproj is missing %s", item)
+		}
+	}
+}
+
+// The choice is the sdk's (LocalState appearance, kept across a sign-out): read
+// once at start through the read handle, which waits on no pass, and written
+// on the file worker, because the sdk's write takes its auth lock. The sdk's
+// listener follows the local state, and a choice the app stored itself is not
+// told back.
+func TestAppearanceIsTheSdks(t *testing.T) {
+	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	read := definitionBody(t, "SdkHost.cpp", host, "std::string SdkHost::StoredAppearance() const {")
+	quitRequireSequence(t, "SdkHost::StoredAppearance", read,
+		regexp.QuoteMeta("LocalStateForRead();"),
+		regexp.QuoteMeta("if (!localState) return urnet::AppearanceAuto;"),
+		regexp.QuoteMeta("return localState->getAppearance();"))
+	quitForbid(t, "SdkHost::StoredAppearance", read, "a pass holds mutex_ through a whole bring-up", "mutex_")
+
+	write := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SetAppearance(std::string appearance) {")
+	quitRequireSequence(t, "SdkHost::SetAppearance", write,
+		regexp.QuoteMeta(`PostFileWork("the appearance", [this, appearance = std::move(appearance)] {`),
+		regexp.QuoteMeta("storingAppearance = true;"),
+		regexp.QuoteMeta("localState->setAppearance(appearance);"),
+		regexp.QuoteMeta("storingAppearance = false;"))
+	if strings.Count(host, "setAppearance(") != 1 {
+		t.Error("SdkHost.cpp writes the appearance outside SetAppearance's file worker job")
+	}
+
+	watch := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::WatchAppearanceLocked() {")
+	quitRequireSequence(t, "SdkHost::WatchAppearanceLocked", watch,
+		regexp.QuoteMeta("localState_->addAppearanceChangeListener("),
+		regexp.QuoteMeta("if (storingAppearance) return;"),
+		regexp.QuoteMeta("TellAppearance(std::move(appearance));"),
+		regexp.QuoteMeta("std::scoped_lock lock(appearanceMutex_);"))
+	published := regexp.MustCompile(`PublishLocalStateReadLocked\(\);\s*WatchAppearanceLocked\(\);`).FindAllStringIndex(host, -1)
+	if publishes := strings.Count(host, "PublishLocalStateReadLocked();"); len(published) != publishes {
+		t.Errorf("SdkHost.cpp publishes the local state %d times and watches its appearance after %d of them", publishes, len(published))
+	}
+	provideRequire(t, "SdkHost::ApplyNetworkServer",
+		definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::ApplyNetworkServer("),
+		"TellAppearance(StoredAppearance());")
+
+	controller := stripComments(readAppSource(t, "AppController.cpp"))
+	start := definitionBody(t, "AppController.cpp", controller, "void AppController::Start() {")
+	quitRequireSequence(t, "AppController::Start", start,
+		regexp.QuoteMeta("if (!sdk_.Initialize()) {"),
+		regexp.QuoteMeta("sdk_.SetAppearanceHandler("),
+		regexp.QuoteMeta("theme::OnStoredChoice(appearance::FromName(stored));"),
+		regexp.QuoteMeta("theme::Start(theme::Store{"),
+		regexp.QuoteMeta(".read = [this] { return appearance::FromName(sdk_.StoredAppearance()); },"),
+		regexp.QuoteMeta("sdk_.SetAppearance(std::string(appearance::NameOf(choice)));"))
+	for _, word := range []string{"Dark", "Light", "Auto"} {
+		provideRequire(t, "AppController.cpp", controller,
+			"static_assert(std::string_view(urnet::Appearance"+word+") == appearance::NameOf(appearance::Choice::"+word+"));")
+	}
+}
+
+// Settings > General: Appearance, Dark | Light | Auto in the app's segmented
+// control (a SelectorBar, as Connect options' window type), Auto by default,
+// the note saying what Auto does, in the store's words. A tap goes to the
+// theme, which stores it and applies it; the bar follows the theme's choice
+// without echoing it back as a tap.
+func TestAppearanceSettingsRow(t *testing.T) {
+	settings := stripComments(readAppSource(t, "SettingsPage.cpp"))
+	general := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::BuildGeneralSection(Panel const& host) {")
+	quitRequireSequence(t, "SettingsPage::BuildGeneralSection", general,
+		regexp.QuoteMeta("auto card = Card(host);"),
+		regexp.QuoteMeta("BuildAppearanceRow(card);"),
+		regexp.QuoteMeta("productUpdatesRows_ = StackPanel();"))
+
+	row := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::BuildAppearanceRow(Panel const& host) {")
+	quitRequireSequence(t, "SettingsPage::BuildAppearanceRow", row,
+		regexp.QuoteMeta(`title.Text(Loc("appearance"));`),
+		regexp.QuoteMeta("appearanceBar_ = SelectorBar();"),
+		regexp.QuoteMeta(`appearanceDark_.Text(Loc("appearance_dark"));`),
+		regexp.QuoteMeta(`appearanceLight_.Text(Loc("appearance_light"));`),
+		regexp.QuoteMeta(`appearanceAuto_.Text(Loc("window_type_auto"));`),
+		regexp.QuoteMeta("appearanceBar_.Items().Append(appearanceDark_);"),
+		regexp.QuoteMeta("appearanceBar_.Items().Append(appearanceLight_);"),
+		regexp.QuoteMeta("appearanceBar_.Items().Append(appearanceAuto_);"),
+		regexp.QuoteMeta("OnAppearanceChanged();"),
+		regexp.QuoteMeta(`note.Text(Loc("appearance_auto_note"));`),
+		regexp.QuoteMeta("ApplyAppearanceChoice();"),
+		regexp.QuoteMeta("appearanceSubscription_ = theme::Subscribe("))
+
+	apply := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::ApplyAppearanceChoice() {")
+	quitRequireSequence(t, "SettingsPage::ApplyAppearanceChoice", apply,
+		regexp.QuoteMeta("SelectorBarItem item = appearanceAuto_;"),
+		regexp.QuoteMeta("switch (theme::CurrentChoice()) {"),
+		regexp.QuoteMeta("applyingAppearance_ = true;"),
+		regexp.QuoteMeta("appearanceBar_.SelectedItem(item);"),
+		regexp.QuoteMeta("applyingAppearance_ = false;"))
+	changed := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::OnAppearanceChanged() {")
+	quitRequireSequence(t, "SettingsPage::OnAppearanceChanged", changed,
+		regexp.QuoteMeta("if (applyingAppearance_) return;"),
+		regexp.QuoteMeta("appearance::Choice choice = appearance::Choice::Auto;"),
+		regexp.QuoteMeta("theme::SetChoice(choice);"))
+
+	appearance := stripComments(readAppSource(t, "Appearance.h"))
+	provideRequire(t, "Appearance.h", appearance, "inline constexpr Choice kDefault = Choice::Auto;")
+	theme := stripComments(readAppSource(t, "Theme.cpp"))
+	provideRequire(t, "Theme.cpp State", theme, "appearance::Choice choice = appearance::kDefault;")
+	quitRequireSequence(t, "theme::SetChoice", definitionBody(t, "Theme.cpp", theme, "void SetChoice(appearance::Choice choice) {"),
+		regexp.QuoteMeta("state.choice = choice;"),
+		regexp.QuoteMeta("if (state.store.write) state.store.write(choice);"),
+		regexp.QuoteMeta("Apply(/*force=*/false);"))
+}
+
+var themeLocalTokenPattern = regexp.MustCompile(
+	`constexpr (?:urnw::)?colors::ThemeColor (k\w+)\{\{([^}]*)\}, \{([^}]*)\}\};`)
+
+// The tokens a file keeps for a role of its own: the dark value each had
+// before the light theme, and whether its light value is words (4.5:1 on the
+// light page), a mark (3:1) or a fill or wash (none).
+var themeLocalTokens = map[string]struct {
+	dark string
+	role string
+}{
+	"ConnectCanvas.cpp:kGlobeOnPage":      {"#1C1C1C", "fill"},   // the page lifted 0x0C
+	"ConnectCanvas.cpp:kGlobeOnPageHover": {"#242424", "fill"},   // the page lifted 0x14
+	"CryptoPayViews.cpp:kMark":            {"#FFFFFF", "mark"},   // kMarkOnDark
+	"PlanPicker.cpp:kPillRim":             {"#73F8F8F8", "fill"}, // WithAlpha(kOffWhite, 0x73)
+	"PlanPicker.cpp:kTrialText":           {"#FFE082", "text"},   // kProGoldLight
+	"ProtocolBoard.cpp:kBadgeFill":        {"#1C1C1C", "fill"},   // CardBrush
+	"Onboarding.cpp:kRouteYou":            {"#E6D6E6F4", "text"}, // WithAlpha(kUrLightBlue, 0xE6)
+	"Onboarding.cpp:kWalkerGlow":          {"#40F8F8F8", "fill"}, // WithAlpha(kOffWhite, 0x40)
+	"ProviderGlobe.cpp:kGraticuleColor":   {"#60CCCCCC", "fill"},
+	"ProviderGlobe.cpp:kLandColor":        {"#F8F8F8", "mark"},
+	"ReferralCard.cpp:kPanelDetailText":   {"#D9D6E6F4", "text"}, // WithAlpha(kUrLightBlue, 0xD9)
+	"ReferralCard.cpp:kPanelNoteText":     {"#B3D6E6F4", "text"}, // WithAlpha(kUrLightBlue, 0xB3)
+	"ReferralCard.cpp:kPanelLabelText":    {"#99D6E6F4", "text"}, // WithAlpha(kUrLightBlue, 0x99)
+	"WalletPage.cpp:kSortedTileWash":      {"#2E87FB67", "fill"}, // kUrGreen at 46
+}
+
+// A file's own tokens keep their shipped dark values, and their light ones
+// read as what they are.
+func TestThemeFileTokensKeepTheShippedDarkValues(t *testing.T) {
+	seen := map[string]bool{}
+	for name, source := range appSourceFiles(t, ".cpp", ".h") {
+		if name == "UrColors.h" {
+			continue
+		}
+		for _, match := range themeLocalTokenPattern.FindAllStringSubmatch(stripComments(source), -1) {
+			id := name + ":" + match[1]
+			seen[id] = true
+			want, ok := themeLocalTokens[id]
+			if !ok {
+				t.Errorf("%s is a theme token this contract does not know: add its shipped dark value and its role", id)
+				continue
+			}
+			dark, light := parseColorParts(t, match[2]), parseColorParts(t, match[3])
+			if dark != parseHexColor(t, want.dark) {
+				t.Errorf("%s's dark value is %s, the app shipped %s", id, dark, want.dark)
+			}
+			over := themeOver(light, themeLightPage)
+			switch want.role {
+			case "text":
+				if ratio := themeContrast(over, themeLightPage); ratio < 4.5 {
+					t.Errorf("%s's light value %s is %.2f:1 on the light page, text needs 4.5:1", id, light, ratio)
+				}
+			case "mark":
+				if ratio := themeContrast(over, themeLightPage); ratio < 3 {
+					t.Errorf("%s's light value %s is %.2f:1 on the light page, a mark needs 3:1", id, light, ratio)
+				}
+			}
+		}
+	}
+	for id := range themeLocalTokens {
+		if !seen[id] {
+			t.Errorf("%s is no longer declared; update this contract", id)
+		}
+	}
+}
+
+var themePlainColorPattern = regexp.MustCompile(
+	`Windows::UI::Color(?:\s+\w+)?\s*\{\s*(0x[0-9A-Fa-f]+|\d+)\s*,\s*(0x[0-9A-Fa-f]+|\d+)\s*,\s*(0x[0-9A-Fa-f]+|\d+)\s*,\s*(0x[0-9A-Fa-f]+|\d+)\s*\}`)
+
+// Every UI color in the code is a token. A plain color written out is
+// transparent, or one of these, which are the same in both themes on purpose.
+var themeInvariantColors = map[string]string{
+	"CryptoPayViews.cpp #101010":         "a QR code's dark modules: scanned, so black on white in both themes",
+	"CryptoPayViews.cpp #FFFFFF":         "a QR code's light modules",
+	"ExtenderSheets.cpp #101010":         "a QR code's dark modules",
+	"ExtenderSheets.cpp #FFFFFF":         "a QR code's light modules",
+	"LoginCarousel.cpp #FFFFFF":          "the carousel's words, over its photographs",
+	"SessionsPage.cpp #FFFFFF":           "a device's logo on its own colored dot",
+	"SsoButton.cpp #000000":              "the Apple and X logos, on the white sign-in buttons",
+	"ProviderGlobe.cpp #0099FF":          "a provider with no country's dot, a data color (mobile parity)",
+	"ProviderLocationsSheet.cpp #0099FF": "a provider with no country's dot, a data color (mobile parity)",
+}
+
+func TestUiColorsAreThemeTokens(t *testing.T) {
+	for name, source := range appSourceFiles(t, ".cpp", ".h") {
+		if name == "UrColors.h" {
+			continue
+		}
+		for _, match := range themePlainColorPattern.FindAllStringSubmatch(stripComments(source), -1) {
+			color := parseColorParts(t, strings.Join(match[1:], ","))
+			if color.a == 0 {
+				continue
+			}
+			if _, ok := themeInvariantColors[name+" "+color.String()]; !ok {
+				t.Errorf("%s writes out the color %s: a UI color is a theme token (UrColors.h), or a deliberate "+
+					"constant listed in this contract", name, color)
+			}
+		}
+	}
+	// the markup: the palette's brushes, and only the Solana mark's gradient,
+	// the crowning's gold glow and the black marks on the white sign-in tiles
+	// written out
+	window := stripXamlComments(readAppSource(t, "MainWindow.xaml"))
+	allowed := map[string]bool{"#FF9945FF": true, "#FF8752F3": true, "#FF5497D5": true, "#FF43B4CA": true,
+		"#FF28E0B9": true, "#FF19FB9B": true, "#47F5B93C": true, "#00F5B93C": true}
+	for _, match := range regexp.MustCompile(`"(#[0-9A-Fa-f]{6,8})"`).FindAllStringSubmatch(window, -1) {
+		if !allowed[match[1]] {
+			t.Errorf("MainWindow.xaml writes out the color %s: name a palette brush", match[1])
+		}
+	}
+	if blacks := strings.Count(window, `Fill="Black"`); blacks != 2 {
+		t.Errorf("MainWindow.xaml fills %d marks black, the two sign-in tiles' marks on their white", blacks)
+	}
+}

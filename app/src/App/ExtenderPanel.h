@@ -88,7 +88,6 @@ class ExtenderPanel {
   // the gossip group: the dot, its state word, and the event rate
   winrt::Microsoft::UI::Xaml::Controls::StackPanel gossipRow_{nullptr};
   winrt::Microsoft::UI::Xaml::Shapes::Ellipse gossipDot_{nullptr};
-  winrt::Microsoft::UI::Xaml::Media::SolidColorBrush gossipBrush_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock gossipText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock eventsText_{nullptr};
   // the always use extenders switch: its label, its help line, the switch, and

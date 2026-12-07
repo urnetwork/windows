@@ -699,6 +699,7 @@ bool SdkHost::Initialize() {
     asyncLocalState_ = networkSpace_->getAsyncLocalState();
     localState_ = asyncLocalState_->getLocalState();
     PublishLocalStateReadLocked();
+    WatchAppearanceLocked();
     // the SDK's client event queue over this network space: it persists,
     // batches and sends the product events (ClientEvents.h)
     events_ = std::make_unique<ClientEventQueue>(networkSpace_->handle(), appVersion_,
@@ -1773,6 +1774,7 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
       asyncLocalState_ = networkSpace_->getAsyncLocalState();
       localState_ = asyncLocalState_->getLocalState();
       PublishLocalStateReadLocked();
+      WatchAppearanceLocked();
       events_ = std::make_unique<ClientEventQueue>(networkSpace_->handle(), appVersion_,
                                                    ClientEventLocale());
       // the new space's re-engagement state, in its own local state dir: the
@@ -1819,6 +1821,8 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
   // always LoggedOut — a fresh server has no jwt — and saying so is the point:
   // the old session is genuinely gone.
   SetAuthState(loggedIn ? AuthState::LoggedIn : AuthState::LoggedOut);
+  // the new space's local state keeps an appearance of its own (Theme.h)
+  TellAppearance(StoredAppearance());
   // ...and when it is NOT LoggedOut, the app is now signed in with NO SESSION,
   // which is the state Connect could not recover from.
   //
@@ -1878,6 +1882,68 @@ void SdkHost::PublishLocalStateReadLocked() {
 std::shared_ptr<const urnet::LocalState> SdkHost::LocalStateForRead() const {
   std::scoped_lock lock(localStateReadMutex_);
   return localStateRead_;
+}
+
+namespace {
+// Set on the file worker while it stores the app's own appearance. The sdk's
+// listener answers on the writer's thread, inside the write, and the theme
+// already shows what the app stored: an answer told back late could undo a
+// newer choice for a moment.
+thread_local bool storingAppearance = false;
+}  // namespace
+
+std::string SdkHost::StoredAppearance() const {
+  const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
+  if (!localState) return urnet::AppearanceAuto;
+  try {
+    return localState->getAppearance();
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: the stored appearance did not read: {}", e.what());
+    return urnet::AppearanceAuto;
+  }
+}
+
+void SdkHost::SetAppearance(std::string appearance) {
+  PostFileWork("the appearance", [this, appearance = std::move(appearance)] {
+    const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
+    if (!localState) return;
+    storingAppearance = true;
+    try {
+      localState->setAppearance(appearance);
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: the appearance '{}' was not stored: {}", appearance, e.what());
+    }
+    storingAppearance = false;
+  });
+}
+
+void SdkHost::SetAppearanceHandler(std::function<void(std::string appearance)> handler) {
+  std::scoped_lock lock(appearanceMutex_);
+  appearanceHandler_ = std::move(handler);
+}
+
+void SdkHost::WatchAppearanceLocked() {
+  // caller holds mutex_. the old listener is closed after the leaf lock
+  std::optional<urnet::Sub> old;
+  std::optional<urnet::Sub> sub;
+  if (localState_) {
+    sub = localState_->addAppearanceChangeListener([this](std::string appearance) {
+      if (storingAppearance) return;
+      TellAppearance(std::move(appearance));
+    });
+  }
+  std::scoped_lock lock(appearanceMutex_);
+  old.swap(appearanceSub_);
+  appearanceSub_.swap(sub);
+}
+
+void SdkHost::TellAppearance(std::string appearance) {
+  std::function<void(std::string appearance)> handler;
+  {
+    std::scoped_lock lock(appearanceMutex_);
+    handler = appearanceHandler_;
+  }
+  if (handler) handler(std::move(appearance));
 }
 
 SdkHost::StoredSignIn SdkHost::ReadStoredSignInFrom(const urnet::LocalState& localState) {

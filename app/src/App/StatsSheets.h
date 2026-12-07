@@ -25,6 +25,7 @@
 #include "InstalledApps.h"
 #include "Localization.h"  // DnsKeyText: the store's text of an sdk key
 #include "SdkHost.h"
+#include "UrColors.h"
 
 namespace urnw {
 
@@ -94,7 +95,7 @@ class ClientContractsSheet : public std::enable_shared_from_this<ClientContracts
     winrt::Microsoft::UI::Xaml::Controls::TextBlock rate{nullptr};   // header bit rate
     winrt::Microsoft::UI::Xaml::Controls::StackPanel pile{nullptr};  // the circles
     winrt::Microsoft::UI::Xaml::Controls::TextBlock maxLabel{nullptr};
-    winrt::Windows::UI::Color color{};
+    colors::ThemeColor color{};  // a token, so its brushes follow the theme
     bool mirrored = false;        // send: stats outside, circle toward the row center
     bool removalLeading = false;  // slide-off direction (send=left, receive=right)
     std::vector<BlockUi> blocks;  // on-screen, newest first; leavers hold their slot
@@ -109,7 +110,7 @@ class ClientContractsSheet : public std::enable_shared_from_this<ClientContracts
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
   RowUi BuildRow(const std::string& clientId);
   StackUi BuildStack(bool mirrored, winrt::hstring const& title,
-                     winrt::Windows::UI::Color color);
+                     colors::ThemeColor color);
   BlockUi BuildBlock(StackUi const& stack, const ContractEntry& entry);
   // reconcile a stack's circles with the truth: update values live, admit
   // arrivals at the top, mark departures leaving

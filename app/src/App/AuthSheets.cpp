@@ -19,6 +19,7 @@
 #include "Log.h"
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
 #include "Strings.h"
+#include "Theme.h"
 #include "UrColors.h"
 #include "UrComponents.h"
 
@@ -77,6 +78,7 @@ void SeedphraseDisplaySheet::Build(XamlRoot const& root) {
   dialog_.XamlRoot(root);
   dialog_.Title(winrt::box_value(Loc("secure_your_account")));
   dialog_.Background(colors::SheetBrush());
+  theme::Track(dialog_);
   // Leaving CloseButtonText unset is NOT a dismissal guard. ContentDialog binds
   // Esc to its own close regardless of whether a close button exists, and the
   // Esc that resulted dropped a network the server had ALREADY minted — the
@@ -360,6 +362,7 @@ void NetworkServerSheet::Build(XamlRoot const& root) {
   dialog_.XamlRoot(root);
   dialog_.Title(winrt::box_value(Loc("change_network_api_title")));
   dialog_.Background(colors::SheetBrush());
+  theme::Track(dialog_);
   // Close is the ONLY command-bar button. ContentDialog splits that bar evenly
   // between however many buttons it has, and with three the middle one rendered
   // as "Use default networl" - clipped mid-word. Both actions therefore live in
