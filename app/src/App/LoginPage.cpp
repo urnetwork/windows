@@ -41,8 +41,6 @@ namespace urnw {
 using winrt::Windows::Foundation::IInspectable;
 
 namespace {
-// passwords must be at least 12 characters (macOS CreateNetworkViewModel)
-constexpr size_t kMinPasswordLength = 12;
 // a verification code is 6 digits (macOS CreateNetworkVerifyViewModel)
 constexpr size_t kVerifyCodeLength = 6;
 
@@ -930,7 +928,8 @@ void LoginPage::ValidateCreateForm() {
   const std::string password = urnw::Narrow(w_.CreatePasswordBox().Password().c_str());
   const bool passwordOk = createMode_ == CreateMode::Wallet ||
                           createMode_ == CreateMode::AuthJwt ||
-                          password.size() >= kMinPasswordLength;
+                          // 12 characters, by the sdk's one rule on every app
+                          urnet::passwordLongEnough(password);
   const bool termsOk = w_.TermsCheck().IsChecked() && w_.TermsCheck().IsChecked().Value();
   w_.CreateButton().IsEnabled(Sdk().CreateNetworkNameCheck().allows_create && passwordOk &&
                               termsOk && !creatingNetwork_);

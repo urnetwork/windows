@@ -1237,7 +1237,8 @@ void AddAuthSheet::Build(XamlRoot const& root) {
           // only the email method has the Add button
           if (self->method_ != add_sign_in::Method::Email || !self->sdk_.IsLoggedIn()) return;
           self->conversion_->SubmitSignIn(Narrow(self->authBox_.Text().c_str()),
-                                          Narrow(self->passwordBox_.Password().c_str()));
+                                          Narrow(self->passwordBox_.Password().c_str()),
+              urnet::passwordLongEnough(Narrow(self->passwordBox_.Password().c_str())));
         } else {
           self->conversion_->SubmitCode(Narrow(self->codeBox_.Text().c_str()));
         }
@@ -1389,7 +1390,7 @@ void AddAuthSheet::Render() {
     dialog_.IsPrimaryButtonEnabled(
         email && !busy && sdk_.IsLoggedIn() &&
         GuestConversion::CanSubmitSignIn(Narrow(authBox_.Text().c_str()),
-                                         Narrow(passwordBox_.Password().c_str())));
+                                         urnet::passwordLongEnough(Narrow(passwordBox_.Password().c_str()))));
     return;
   }
   dialog_.PrimaryButtonText(Loc("verify"));
@@ -1946,7 +1947,8 @@ void GuestConversionSheet::Build(XamlRoot const& root, SubscriptionBalanceStore&
         if (!self) return;
         if (self->conversion_->Step() == GuestConversionStep::EnterSignIn) {
           self->conversion_->SubmitSignIn(Narrow(self->authBox_.Text().c_str()),
-                                          Narrow(self->passwordBox_.Password().c_str()));
+                                          Narrow(self->passwordBox_.Password().c_str()),
+              urnet::passwordLongEnough(Narrow(self->passwordBox_.Password().c_str())));
         } else {
           self->conversion_->SubmitCode(Narrow(self->codeBox_.Text().c_str()));
         }
@@ -1991,7 +1993,7 @@ void GuestConversionSheet::Render() {
     dialog_.IsPrimaryButtonEnabled(
         !busy && sdk_.IsLoggedIn() &&
         GuestConversion::CanSubmitSignIn(Narrow(authBox_.Text().c_str()),
-                                         Narrow(passwordBox_.Password().c_str())));
+                                         urnet::passwordLongEnough(Narrow(passwordBox_.Password().c_str()))));
     return;
   }
   dialog_.PrimaryButtonText(Loc("verify"));
