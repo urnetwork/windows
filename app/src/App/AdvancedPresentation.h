@@ -142,6 +142,23 @@ inline std::optional<StatusLine> StatusLineFor(std::string_view status) {
   return line;
 }
 
+// The speed check's button (owner, 2026-12-08: ""speed check" testing button
+// needs to turn into a "stop testing" when testing is running. There needs to
+// be a way to stop testing."): Test while no test runs, on with providers
+// to test; while one runs Stop testing, in the secondary style, always on, so
+// a test can always be stopped.
+struct SpeedTestButton {
+  std::string_view key;
+  bool enabled = false;
+  // a click stops the test, and the button takes the secondary style
+  bool stops = false;
+};
+
+inline SpeedTestButton SpeedTestButtonFor(bool running, bool listed) {
+  if (running) return SpeedTestButton{"advanced_speed_stop", true, true};
+  return SpeedTestButton{"advanced_test_providers", listed, false};
+}
+
 // The Fixed IP backup's row (owner, 2026-12-08: the section shows in every
 // mode, not only with Fixed IP on): on once the settings are read, with Fixed
 // IP on and Unique IP off (the sdk sets the backup aside under Unique IP). Off,

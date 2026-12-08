@@ -219,6 +219,23 @@ ProgressRing MakeSpeedRing() {
   return ring;
 }
 
+// clear: the secondary button's fill
+constexpr winrt::Windows::UI::Color kTransparent{0, 0, 0, 0};
+
+// The speed check's button in the secondary style while it reads Stop testing:
+// the app's secondary, as Disconnect is to Connect, the same control in the
+// same place at the same size with no fill and the control's outline; the
+// standard button again while it reads Test.
+void ApplySpeedTestStyle(Button const& button, bool secondary) {
+  if (secondary) {
+    button.Background(colors::MakeBrush(kTransparent));
+    button.BorderBrush(colors::MakeBrush(colors::kControlOutline));
+  } else {
+    button.ClearValue(Control::BackgroundProperty());
+    button.ClearValue(Control::BorderBrushProperty());
+  }
+}
+
 // The ring as its SpeedIndicator says: filling with the measured metric's
 // progress, spinning, or empty in its kept box; named with the ring's words.
 void ApplySpeedRing(ProgressRing const& ring, advanced::SpeedIndicator indicator, int percent,
@@ -457,10 +474,32 @@ FrameworkElement AdvancedSheet::BuildSpeedCheck() {
   section.Children().Append(SectionTitle(Loc("advanced_speed_check")));
   section.Children().Append(Note(Loc("advanced_speed_check_note")));
 
+  // Test, or while a test runs Stop testing (RenderSpeedCheck): both labels in
+  // one cell, the one not shown clear, so the button keeps its size and place
+  // whichever it reads; it carries the shown one as its name
   testButton_ = Button();
-  testButton_.Content(box_value(Loc("advanced_test_providers")));
+  Grid labels;
+  testLabel_ = TextBlock();
+  testLabel_.Text(Loc("advanced_test_providers"));
+  stopLabel_ = TextBlock();
+  stopLabel_.Text(Loc("advanced_speed_stop"));
+  stopLabel_.Opacity(0);
+  for (TextBlock const& label : {testLabel_, stopLabel_}) {
+    label.HorizontalAlignment(HorizontalAlignment::Center);
+    AutomationProperties::SetAccessibilityView(label, Automation::Peers::AccessibilityView::Raw);
+    labels.Children().Append(label);
+  }
+  testButton_.Content(labels);
+  AutomationProperties::SetName(testButton_, Loc("advanced_test_providers"));
   testButton_.Click([weak = weak_from_this()](auto const&, auto const&) {
-    if (auto self = weak.lock()) self->sdk_.TestConnectedProviders();
+    auto self = weak.lock();
+    if (!self) return;
+    // Stop testing while a test runs, else Test
+    if (self->speedCheck_.running) {
+      self->sdk_.StopTest();
+    } else {
+      self->sdk_.TestConnectedProviders();
+    }
   });
   section.Children().Append(testButton_);
 
@@ -597,9 +636,15 @@ void AdvancedSheet::RenderSpeedCheck() {
   // why there is none: not connected, or connected with no providers yet
   const bool connected = speedCheck_.open && speedCheck_.connected;
   const bool listed = connected && !speedCheck_.results.empty();
-  // "Testing…" for as long as the sdk runs one
-  testButton_.Content(box_value(Loc(speedCheck_.running ? "advanced_testing_providers" : "advanced_test_providers")));
-  testButton_.IsEnabled(listed && !speedCheck_.running);
+  // Test, off with nothing to test; while a test runs Stop testing (owner,
+  // 2026-12-08: "There needs to be a way to stop testing"), on, in the
+  // secondary style, in the same place at the same size
+  const advanced::SpeedTestButton button = advanced::SpeedTestButtonFor(speedCheck_.running, listed);
+  testLabel_.Opacity(button.stops ? 0 : 1);
+  stopLabel_.Opacity(button.stops ? 1 : 0);
+  AutomationProperties::SetName(testButton_, Loc(button.key));
+  ApplySpeedTestStyle(testButton_, button.stops);
+  testButton_.IsEnabled(button.enabled);
   removeSlow_.IsEnabled(listed && !speedCheck_.running && speedCheck_.hasSlowProviders);
   speedRows_.Visibility(listed ? Visibility::Visible : Visibility::Collapsed);
   speedEmpty_.Visibility(listed ? Visibility::Collapsed : Visibility::Visible);

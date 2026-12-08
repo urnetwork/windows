@@ -138,11 +138,11 @@ advanced_speed_check_note
 advanced_speed_connect_first
 advanced_speed_no_answer
 advanced_speed_slow
+advanced_speed_stop
 advanced_speed_testing_latency
 advanced_speed_testing_speed
 advanced_speed_waiting
 advanced_test_providers
-advanced_testing_providers
 advanced_unique_ip
 advanced_unique_ip_note
 advanced_unique_rate_limited
