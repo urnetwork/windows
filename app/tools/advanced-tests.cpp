@@ -15,8 +15,8 @@
 #include "AdvancedPresentation.h"
 
 using urnw::advanced::BackupNoteKey;
-using urnw::advanced::CarrierReasonKey;
 using urnw::advanced::Chip;
+using urnw::advanced::RowReasonKey;
 using urnw::advanced::ChipFor;
 using urnw::advanced::ChipForm;
 using urnw::advanced::kLineSeparator;
@@ -192,18 +192,18 @@ int main() {
   Check(unknown.key == "advanced_test_providers" && !unknown.enabled && !unknown.stops,
         "a value this build does not know: Test, off");
 
-  // the notes under the carrier and the backup rows, by the sdk's reason for
-  // greying them (owner, 2026-12-08: "with the existing note ... The Unique IP
-  // case keeps its own note")
-  Check(CarrierReasonKey("unique_ip") == std::optional<std::string_view>{"advanced_unused_with_unique_ip"},
-        "the carrier row greyed by Unique IP: its words");
-  Check(!CarrierReasonKey("").has_value(), "the carrier row picks: no note of its own");
-  Check(!CarrierReasonKey("fixed_ip_off").has_value() && !CarrierReasonKey("paused").has_value(),
-        "a reason that is not the carrier's, or one this build does not know: no note");
-  Check(BackupNoteKey("unique_ip") == "advanced_unused_with_unique_ip",
-        "the backup row greyed by Unique IP: its own words");
-  Check(BackupNoteKey("fixed_ip_off") == "advanced_fixed_ip_backup_note",
-        "the backup row greyed by Fixed IP off: the section's note, \"... Works with Fixed IP on.\"");
+  // the note under a greyed row, by the sdk's reason (owner, 2026-12-08):
+  // Unique IP's words, which win, or Fixed IP's; none while the row picks
+  using Key = std::optional<std::string_view>;
+  Check(RowReasonKey("unique_ip") == Key{"advanced_unused_with_unique_ip"}, "greyed by Unique IP: its words");
+  Check(RowReasonKey("fixed_ip_off") == Key{"advanced_works_with_fixed_ip_on"},
+        "greyed by Fixed IP off: \"Works with Fixed IP on.\"");
+  Check(!RowReasonKey("").has_value(), "the row picks: no reason note");
+  Check(!RowReasonKey("paused").has_value(), "a reason this build does not know: no note");
+  // the backup row's one note: the reason, or while it picks the section's
+  Check(BackupNoteKey("unique_ip") == "advanced_unused_with_unique_ip", "the backup greyed by Unique IP: its words");
+  Check(BackupNoteKey("fixed_ip_off") == "advanced_works_with_fixed_ip_on",
+        "the backup greyed by Fixed IP off: \"Works with Fixed IP on.\"");
   Check(BackupNoteKey("") == "advanced_fixed_ip_backup_note", "the backup row picks: the section's note");
   Check(BackupNoteKey("paused") == "advanced_fixed_ip_backup_note",
         "a reason this build does not know: the section's note");

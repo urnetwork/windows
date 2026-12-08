@@ -735,6 +735,10 @@
     <value>Benzersiz IP açıkken kullanılmaz.</value>
     <comment>Advanced provider settings: the note under the Carrier row and under the Fixed IP backup row while Unique IP is on, when both rows are greyed out: the network gives a unique exit by its own rules and ignores the carrier and the backup exit. Use the same name for Unique IP as the Unique IP switch.</comment>
   </data>
+  <data name="advanced_works_with_fixed_ip_on" xml:space="preserve">
+    <value>Sabit IP açıkken çalışır.</value>
+    <comment>Advanced provider settings: the note under the Backup exit row while it is greyed out because Fixed IP is off (the sdk's AdvancedRowReasonFixedIpOff; Unique IP's own note, advanced_unused_with_unique_ip, wins when both apply). The backup exit is only Fixed IP's. The same words as the second sentence of advanced_fixed_ip_backup_note; use the same name for Fixed IP as the Fixed IP switch (the fixed_ip key).</comment>
+  </data>
   <data name="all_the_content_in_the_world_from_urnetwork" xml:space="preserve">
     <value>URnetwork'ten dünyadaki tüm içerikler</value>
   </data>

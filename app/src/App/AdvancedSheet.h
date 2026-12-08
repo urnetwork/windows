@@ -23,8 +23,8 @@
 //                      row greyed while Fixed IP is off (owner, 2026-12-08)
 //   (each row picks and is greyed as the sdk says, CarrierEnabled and
 //   FixedIpBackupEnabled, with the note its reason names under it: "Not used
-//   while Unique IP is on.", or for the backup the section's note, which ends
-//   "Works with Fixed IP on.")
+//   while Unique IP is on." or "Works with Fixed IP on."; the backup's note,
+//   while it picks, is the section's)
 //   Reset to defaults, and Done
 //
 // One ContentDialog shows at a time, so a sub-list that is a sheet of its own
@@ -89,11 +89,10 @@ class AdvancedSheet : public std::enable_shared_from_this<AdvancedSheet> {
   winrt::Microsoft::UI::Xaml::FrameworkElement BuildBackup();
   // the pages inside the dialog: the editor, the carriers, the backup places
   void ShowEditor();
+  // the carrier picker: the controller asks for carriers while it shows
+  // (SdkHost::SetAdvancedCarriersWanted)
   void ShowCarriers();
   void ShowBackups();
-  // whether the controller asks for the carriers: while the picker shows
-  // (sdk SetCarriersWanted), posted only when it changes
-  void WantCarriers(bool wanted);
   void RenderCarriers();
   void SearchBackups();
   void RenderBackups();
@@ -168,13 +167,12 @@ class AdvancedSheet : public std::enable_shared_from_this<AdvancedSheet> {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock carrierNote_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock excludedValue_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button backupRow_{nullptr};
-  // the backup section's note, or Unique IP's own, as the sdk's reason says
+  // the reason the backup row is greyed, or the section's note
   winrt::Microsoft::UI::Xaml::Controls::TextBlock backupNote_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock backupValue_{nullptr};
 
-  // the carriers page, and whether the controller is asked to want carriers
+  // the carriers page
   winrt::Microsoft::UI::Xaml::Controls::StackPanel carrierRows_{nullptr};
-  bool carriersWanted_ = false;
 
   // the backup page
   winrt::Microsoft::UI::Xaml::Controls::TextBox backupSearch_{nullptr};

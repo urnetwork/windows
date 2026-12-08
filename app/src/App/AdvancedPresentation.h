@@ -183,25 +183,22 @@ inline SpeedTestButton SpeedTestButtonFor(std::string_view button) {
   return SpeedTestButton{"advanced_test_providers", false, false};
 }
 
-// The note under the carrier row, by the reason the sdk gives for greying it:
-// Unique IP's words while the sdk does not use the carrier; none while the
-// row picks (the section's own note stays). A reason this build does not know
-// has none.
-inline std::optional<std::string_view> CarrierReasonKey(std::string_view reason) {
+// The note under a greyed row, by the reason the sdk gives for greying it
+// (AdvancedRowReason*): Unique IP's words, which win; Fixed IP's for the
+// backup row while Fixed IP is off. None for a row that picks, or for a reason
+// this build does not know.
+inline std::optional<std::string_view> RowReasonKey(std::string_view reason) {
   if (reason == kReasonUniqueIp) return std::string_view{"advanced_unused_with_unique_ip"};
+  if (reason == kReasonFixedIpOff) return std::string_view{"advanced_works_with_fixed_ip_on"};
   return std::nullopt;
 }
 
-// The note under the Fixed IP backup row, by the sdk's reason (owner,
-// 2026-12-08: "with the existing note ("Used only if the fixed exit goes
-// offline. Works with Fixed IP on."). The Unique IP case keeps its own
-// note."): Unique IP's words while the sdk does not use the backup; else the
-// section's note, which says what the backup is for and, with Fixed IP off,
-// why the row is greyed ("Works with Fixed IP on."). The row's own state,
-// greyed or not, is the sdk's (FixedIpBackupEnabled).
+// The one note under the Fixed IP backup row (owner, 2026-12-08): the reason
+// it is greyed, or while it picks the section's own note ("Used only if the
+// fixed exit goes offline. ..."). The row's own state, greyed or not, is the
+// sdk's (FixedIpBackupEnabled).
 inline std::string_view BackupNoteKey(std::string_view reason) {
-  if (reason == kReasonUniqueIp) return "advanced_unused_with_unique_ip";
-  return "advanced_fixed_ip_backup_note";
+  return RowReasonKey(reason).value_or("advanced_fixed_ip_backup_note");
 }
 
 // A speed check row (owner, 2026-12-08: "the latency and speed should be

@@ -2138,6 +2138,9 @@ void SdkHost::OpenAdvancedSettingsLocked() {
       if (snapshot) PushAdvancedSettings(generation, std::move(*snapshot), /*heard=*/true);
     });
     vc->start();
+    // read after the controller is held: a change after this read posts to
+    // it (SetAdvancedCarriersWanted). Under the picker, so it asks for them
+    if (advancedCarriersWanted_.load()) vc->setCarriersWanted(true);
   } catch (const std::exception& e) {
     LogWarn("sdkhost: opening the advanced settings failed: {}", e.what());
   }
@@ -2207,6 +2210,13 @@ void SdkHost::PushAdvancedSettings(std::uint64_t generation, urnet::AdvancedSett
   }
   advancedSnapshot_ = snapshot;
   if (handler) handler(std::move(snapshot));
+}
+
+void SdkHost::SetAdvancedCarriersWanted(bool wanted) {
+  // once per change: the picker's open, its back, the editor's close
+  if (advancedCarriersWanted_.exchange(wanted) == wanted) return;
+  PostAdvancedAction(wanted ? "want the carriers" : "stop wanting the carriers",
+                     [wanted](urnet::AdvancedSettingsViewController const& vc) { vc.setCarriersWanted(wanted); });
 }
 
 std::shared_ptr<urnet::AdvancedSettingsViewController> SdkHost::AdvancedController() {

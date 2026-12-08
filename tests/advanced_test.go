@@ -292,7 +292,7 @@ func TestAdvancedRowAndEditor(t *testing.T) {
 		"CloseFor(Next::ExcludedLocations);",
 		// each row picks as the sdk says, its note by the sdk's reason
 		"carrierRow_.IsEnabled(read && snapshot.CarrierEnabled);",
-		"const auto carrierReason = advanced::CarrierReasonKey(snapshot.CarrierReason);",
+		"const auto carrierReason = advanced::RowReasonKey(snapshot.CarrierReason);",
 		"carrierReason_.Visibility(carrierReason ? Visibility::Visible : Visibility::Collapsed);")
 	pro := definitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::OnProSetting(bool on, bool residential) {")
 	quitRequireSequence(t, "AdvancedSheet::OnProSetting", pro,
@@ -362,9 +362,9 @@ func TestSpeedCheckStopsWhileTesting(t *testing.T) {
 // The Fixed IP backup section shows in every mode (owner, 2026-12-08: always,
 // not only when Fixed IP is on). Its row picks as the sdk says
 // (FixedIpBackupEnabled), greyed while Fixed IP is off or Unique IP on, and
-// still shows the backup or None; the note under it is the one the sdk's
-// reason names (advanced::BackupNoteKey, run by TestAdvancedWords): the
-// section's note ("... Works with Fixed IP on."), or under Unique IP its own.
+// still shows the backup or None; the one note under it is the one the sdk's
+// reason names (advanced::BackupNoteKey, run by TestAdvancedWords): "Works
+// with Fixed IP on." or Unique IP's, and while it picks the section's note.
 // The app keeps no Fixed IP or Unique IP rule of its own.
 func TestFixedIpBackupShowsInEveryMode(t *testing.T) {
 	sheet := stripComments(readAppSource(t, "AdvancedSheet.cpp"))
@@ -576,7 +576,8 @@ func TestAdvancedSheetReadsOnlyTheController(t *testing.T) {
 	sheet := stripComments(readAppSource(t, "AdvancedSheet.cpp"))
 	sheetHeader := stripComments(readAppSource(t, "AdvancedSheet.h"))
 	// the host calls the sheet makes
-	allowed := map[string]bool{"PostAdvancedAction": true, "ExcludedExitLocations": true, "api": true}
+	allowed := map[string]bool{"PostAdvancedAction": true, "SetAdvancedCarriersWanted": true,
+		"ExcludedExitLocations": true, "api": true}
 	calls := map[string]int{}
 	for _, match := range regexp.MustCompile(`\bsdk_\.(\w+)\(`).FindAllStringSubmatch(sheet, -1) {
 		calls[match[1]]++
@@ -590,7 +591,7 @@ func TestAdvancedSheetReadsOnlyTheController(t *testing.T) {
 	for _, action := range []string{"vc.stepMinProviders(by);", "vc.stepMaxProviders(by);", "vc.setResidentialOnly(on);",
 		"vc.setUniqueIp(on);", "vc.setCarrier(id, name);", "vc.setFixedIpBackup(place);", "vc.resetToDefaults();",
 		"vc.testConnectedProviders();", "vc.stopTest();", "vc.removeProvider(clientId);", "vc.removeSlowProviders();",
-		"vc.reloadCarriers();", "vc.setCarriersWanted(wanted);"} {
+		"vc.reloadCarriers();"} {
 		if !strings.Contains(sheet, action) {
 			t.Errorf("AdvancedSheet.cpp does not call the controller's %s", action)
 		}
@@ -654,9 +655,11 @@ func TestAdvancedSheetReadsOnlyTheController(t *testing.T) {
 // the Fixed IP backup rows pick as the sdk says (CarrierEnabled,
 // FixedIpBackupEnabled), the note under each by the sdk's reason, and the app
 // keeps no Unique IP rule of its own (the snapshot's UniqueIp is the switch's
-// state, nothing else). The controller asks for carriers only while the picker
-// shows (SetCarriersWanted: true as it opens, false as it goes back or the
-// editor closes). The connect pane's Advanced row draws the controller's chips:
+// state, nothing else); "fixed_ip_off" reads "Works with Fixed IP on." The
+// controller asks for carriers only while the picker shows (SetCarriersWanted:
+// true as it opens, false as it goes back or the editor closes, kept by the
+// host for a controller opened again under the picker). The connect pane's
+// Advanced row draws the controller's chips:
 // the controller stays open with the connect screen, asking the api nothing,
 // and its first snapshot is loaded.
 func TestAdvancedRowsAndChipsFollowTheController(t *testing.T) {
@@ -668,31 +671,41 @@ func TestAdvancedRowsAndChipsFollowTheController(t *testing.T) {
 	quitRequireSequence(t, "AdvancedSheet::Render", render,
 		regexp.QuoteMeta("carrierRow_.IsEnabled(read && snapshot.CarrierEnabled);"),
 		regexp.QuoteMeta("backupRow_.IsEnabled(read && snapshot.FixedIpBackupEnabled);"),
-		regexp.QuoteMeta("const auto carrierReason = advanced::CarrierReasonKey(snapshot.CarrierReason);"),
+		regexp.QuoteMeta("const auto carrierReason = advanced::RowReasonKey(snapshot.CarrierReason);"),
 		regexp.QuoteMeta("carrierReason_.Text(carrierReason ? Loc(*carrierReason) : hstring{});"),
 		regexp.QuoteMeta("backupNote_.Text(Loc(advanced::BackupNoteKey(snapshot.FixedIpBackupReason)));"))
-	// the picker wants carriers while it shows
+	// the picker wants carriers while it shows: the host keeps it, posts each
+	// change, and tells a controller opened under the picker
 	signOutRequireInOrder(t, "AdvancedSheet::ShowCarriers",
 		definitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::ShowCarriers() {"),
-		regexp.QuoteMeta("WantCarriers(true);"), regexp.QuoteMeta("RenderCarriers();"))
+		regexp.QuoteMeta("sdk_.SetAdvancedCarriersWanted(true);"), regexp.QuoteMeta("RenderCarriers();"))
 	signOutRequireInOrder(t, "AdvancedSheet::ShowEditor",
 		definitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::ShowEditor() {"),
-		regexp.QuoteMeta("WantCarriers(false);"), regexp.QuoteMeta("host_.Children().Clear();"))
+		regexp.QuoteMeta("sdk_.SetAdvancedCarriersWanted(false);"), regexp.QuoteMeta("host_.Children().Clear();"))
 	provideRequire(t, "AdvancedSheet::Build", definitionBody(t, "AdvancedSheet.cpp", sheet,
 		"void AdvancedSheet::Build(XamlRoot const& root) {"),
-		"dialog_.Closed([weak = weak_from_this()](auto const&, auto const&) {", "self->WantCarriers(false);")
-	quitRequireSequence(t, "AdvancedSheet::WantCarriers",
-		definitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::WantCarriers(bool wanted) {"),
-		regexp.QuoteMeta("if (carriersWanted_ == wanted) return;"),
-		regexp.QuoteMeta("carriersWanted_ = wanted;"),
+		"dialog_.Closed([weak = weak_from_this()](auto const&, auto const&) {",
+		"self->sdk_.SetAdvancedCarriersWanted(false);")
+	provideRequire(t, "AdvancedSheet.cpp", sheet,
+		"AdvancedSheet::~AdvancedSheet() { sdk_.SetAdvancedCarriersWanted(false); }")
+	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	quitRequireSequence(t, "SdkHost::SetAdvancedCarriersWanted",
+		definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SetAdvancedCarriersWanted(bool wanted) {"),
+		regexp.QuoteMeta("if (advancedCarriersWanted_.exchange(wanted) == wanted) return;"),
+		regexp.QuoteMeta("PostAdvancedAction("),
 		regexp.QuoteMeta("vc.setCarriersWanted(wanted);"))
 	// the row's chips: the controller's snapshot, kept with the page
 	pageHeader := stripComments(readAppSource(t, "ConnectPage.h"))
 	provideRequire(t, "ConnectPage.h", pageHeader, "urnet::AdvancedSettingsSnapshot advanced_;")
 	quitForbid(t, "ConnectPage.h", pageHeader, "the row's chips are the controller's", "SdkHost::AdvancedSettings")
-	// the controller stays open with the connect screen, whatever shows
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	// the controller stays open with the connect screen, whatever shows; an
+	// open under the picker wants carriers before its first snapshot is read
 	open := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::OpenAdvancedSettingsLocked() {")
+	quitRequireSequence(t, "SdkHost::OpenAdvancedSettingsLocked", open,
+		regexp.QuoteMeta("advancedVc_ = vc;"),
+		regexp.QuoteMeta("vc->start();"),
+		regexp.QuoteMeta("if (advancedCarriersWanted_.load()) vc->setCarriersWanted(true);"),
+		regexp.QuoteMeta("vc->getSnapshot()"))
 	quitForbid(t, "SdkHost::OpenAdvancedSettingsLocked", open, "the controller is open with the connect screen, not with the editor",
 		"advancedVcHandler_")
 	quitForbid(t, "SdkHost.cpp", host, "the controller is open with the connect screen, not with the editor",

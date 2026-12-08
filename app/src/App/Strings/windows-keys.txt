@@ -147,6 +147,7 @@ advanced_unique_ip
 advanced_unique_ip_note
 advanced_unique_rate_limited
 advanced_unused_with_unique_ip
+advanced_works_with_fixed_ip_on
 allowed
 allowed_blocked_counts
 always

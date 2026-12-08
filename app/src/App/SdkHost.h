@@ -1723,6 +1723,11 @@ class SdkHost {
   // at once and runs on the controller's own goroutine; its snapshot follows.
   void PostAdvancedAction(const char* what,
                           std::function<void(urnet::AdvancedSettingsViewController const&)> action);
+  // Whether the panel's carrier picker shows: the controller asks for the
+  // carriers only then (sdk SetCarriersWanted). Kept here, so a controller
+  // opened again under the picker (the drawer's bring-up, a new session)
+  // wants them too. Posted only when it changes. Any thread.
+  void SetAdvancedCarriersWanted(bool wanted);
   std::string StoredProvideControlMode();
   PerformanceSettings StoredPerformanceSettings();
   void SetExtenderStatusHandler(ExtenderStatusHandler h) {
@@ -3282,6 +3287,9 @@ class SdkHost {
   std::uint64_t advancedVcGeneration_ = 0;
   bool advancedVcHeard_ = false;
   urnet::AdvancedSettingsSnapshot advancedSnapshot_;
+  // whether the carrier picker shows (SetAdvancedCarriersWanted): an open
+  // tells its controller
+  std::atomic<bool> advancedCarriersWanted_{false};
   // opens it on the session's device, closing one before it; caller holds
   // mutex_ (SubscribeDrawer)
   void OpenAdvancedSettingsLocked();
