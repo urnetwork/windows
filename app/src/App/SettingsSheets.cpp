@@ -58,11 +58,6 @@ std::string Trim(std::string const& s) {
   return s.substr(b, s.find_last_not_of(" \t\r\n") - b + 1);
 }
 
-std::string LowerAscii(std::string s) {
-  for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-  return s;
-}
-
 // The two error channels every Api call has: the transport `err` and the
 // server's own `result->error->message`. Collapsing them here keeps each call
 // site from forgetting the second one, which is the channel that carries every
@@ -2266,9 +2261,13 @@ std::shared_ptr<BlockedLocationsSheet> BlockedLocationsSheet::Create(XamlRoot co
                                                                      SdkHost& sdk) {
   auto sheet = std::shared_ptr<BlockedLocationsSheet>(new BlockedLocationsSheet(sdk));
   sheet->Build(root);
-  sheet->LoadBlocked();
-  sheet->LoadCountries();
+  sheet->Open();
   return sheet;
+}
+
+BlockedLocationsSheet::~BlockedLocationsSheet() {
+  controllerSub_.reset();
+  if (controller_) controller_->close();
 }
 
 void BlockedLocationsSheet::Build(XamlRoot const& root) {
@@ -2290,7 +2289,7 @@ void BlockedLocationsSheet::Build(XamlRoot const& root) {
 
   Divider(content);
 
-  // Add: the country picker, searched client-side over the provider countries.
+  // Add: the countries the sdk offers, matched by the search.
   TextBlock addLabel;
   addLabel.Text(Loc("select_country_to_block"));
   addLabel.Style(Lookup(L"UrLabelStyle"));
@@ -2300,7 +2299,9 @@ void BlockedLocationsSheet::Build(XamlRoot const& root) {
   search_.Style(Lookup(L"UrTextInputStyle"));
   search_.PlaceholderText(Loc("search_placeholder"));
   search_.TextChanged([weak = weak_from_this()](auto const&, auto const&) {
-    if (auto self = weak.lock()) self->RenderCountries();
+    auto self = weak.lock();
+    if (!self || !self->controller_) return;
+    self->controller_->setCandidateQuery(Narrow(self->search_.Text().c_str()));
   });
   content.Children().Append(search_);
 
@@ -2312,8 +2313,7 @@ void BlockedLocationsSheet::Build(XamlRoot const& root) {
   scroll.Content(countryPanel_);
   content.Children().Append(scroll);
 
-  // iOS assigns a message on a block/unblock failure and never renders it, so
-  // the only sign is the row silently reappearing. This line is that sign.
+  // A failed add or remove: the sdk names it, and the sheet says it here.
   errorText_ = TextBlock();
   errorText_.FontSize(12);
   errorText_.TextWrapping(TextWrapping::Wrap);
@@ -2324,128 +2324,85 @@ void BlockedLocationsSheet::Build(XamlRoot const& root) {
   dialog_.Content(content);
 }
 
-void BlockedLocationsSheet::LoadBlocked() {
+void BlockedLocationsSheet::Open() {
   // apiReady() is NOT a session check - it is api_.has_value(), set at SDK
   // INIT, not at login (Startup.h says so about the preview switch, and this
   // sheet proved it: opened with no session it fired a real unauthenticated
   // request at production and rendered the 401 as "No blocked locations").
   if (!sdk_.IsLoggedIn()) {
-    blockedState_ = FieldState::NoSession;
+    noSession_ = true;
     RenderBlocked();
-    return;
-  }
-  blockedState_ = FieldState::Loading;
-  RenderBlocked();
-  auto queue = dialog_.DispatcherQueue();
-  auto weak = weak_from_this();
-  sdk_.api().getNetworkBlockedLocations(
-      [queue, weak](std::optional<urnet::GetNetworkBlockedLocationsResult> result,
-                    std::optional<std::string> err) {
-        // The server never sets GetNetworkBlockedLocationsResult.error, so a
-        // missing result or a transport error is the only failure signal there
-        // is - and without this check a 401 arrived as an empty list and
-        // rendered as the reassuring "No blocked locations".
-        const bool failed = !result || err.has_value();
-        if (failed) {
-          LogWarn("settings: getNetworkBlockedLocations failed: {}",
-                  err ? *err : std::string("no result"));
-        }
-        std::vector<urnet::BlockedLocation> list;
-        if (!failed && result->blocked_locations) list = *result->blocked_locations;
-        std::sort(list.begin(), list.end(),
-                  [](urnet::BlockedLocation const& a, urnet::BlockedLocation const& b) {
-                    return a.location_name < b.location_name;
-                  });
-        queue.TryEnqueue([weak, failed, list = std::move(list)]() mutable {
-          auto self = weak.lock();
-          if (!self) return;
-          self->blocked_ = std::move(list);
-          self->blockedState_ = failed ? FieldState::Failed
-                                       : (self->blocked_.empty() ? FieldState::Empty
-                                                                 : FieldState::Loaded);
-          self->RenderBlocked();
-          self->RenderCountries();  // already-blocked countries drop out of the picker
-        });
-      });
-}
-
-void BlockedLocationsSheet::LoadCountries() {
-  // Same session gate as the blocked list. getProviderLocations happens to be
-  // an UNAUTHENTICATED endpoint - opened with no session it really did return
-  // the full country list - but a development switch must not talk to
-  // production either way, so it is gated with the rest.
-  if (!sdk_.IsLoggedIn()) {
-    countriesState_ = FieldState::NoSession;
     RenderCountries();
     return;
   }
-  if (loadingCountries_) return;
-  loadingCountries_ = true;
-  countriesState_ = FieldState::Loading;
+  controller_ = sdk_.api().openBlockedLocationsViewController();
   auto queue = dialog_.DispatcherQueue();
   auto weak = weak_from_this();
-  // getProviderLocations is the provider-country list iOS's add sheet is handed
-  // (it passes `providerCountries` in). Countries only: the sheet blocks
-  // countries, not cities or regions.
-  sdk_.api().getProviderLocations([queue, weak](std::optional<urnet::FindLocationsResult> result,
-                                                std::optional<std::string> err) {
-    const bool failed = !result || err.has_value();
-    if (failed) {
-      LogWarn("settings: getProviderLocations failed: {}",
-              err ? *err : std::string("no result"));
-    }
-    std::vector<std::pair<std::string, std::string>> countries;
-    if (result && result->locations) {
-      for (auto const& location : *result->locations) {
-        if (location.location_type != urnet::LocationTypeCountry) continue;
-        const std::string id =
-            location.location_id ? *location.location_id
-                                 : (location.country_location_id ? *location.country_location_id
-                                                                 : std::string());
-        if (id.empty() || location.name.empty()) continue;
-        countries.emplace_back(id, location.name);
-      }
-    }
-    std::sort(countries.begin(), countries.end(),
-              [](auto const& a, auto const& b) { return a.second < b.second; });
-    queue.TryEnqueue([weak, failed, countries = std::move(countries)]() mutable {
-      auto self = weak.lock();
-      if (!self) return;
-      self->loadingCountries_ = false;
-      self->countries_ = std::move(countries);
-      self->countriesState_ = failed ? FieldState::Failed
-                                     : (self->countries_.empty() ? FieldState::Empty
-                                                                 : FieldState::Loaded);
-      self->RenderCountries();
+  // On an sdk thread, or this one inside an action: the snapshot is read
+  // back on the UI thread.
+  controllerSub_.emplace(controller_->addBlockedLocationsListener([queue, weak] {
+    queue.TryEnqueue([weak] {
+      if (auto self = weak.lock()) self->Publish();
     });
-  });
+  }));
+  controller_->start();
+  Publish();
+}
+
+void BlockedLocationsSheet::Publish() {
+  if (!controller_) return;
+  static std::atomic<bool> logged{false};
+  snapshot_ = ReadSdkList(logged, "blocked locations getSnapshot",
+                          [&] { return controller_->getSnapshot(); });
+  if (snapshot_) {
+    // the sdk's error, said once here
+    if (snapshot_->Error == urnet::BlockedLocationsErrorBlockFailed) {
+      ShowError(Loc("blocked_location_could_not_be_added_please_try"));
+      controller_->clearError();
+    } else if (snapshot_->Error == urnet::BlockedLocationsErrorUnblockFailed) {
+      ShowError(Loc("blocked_location_could_not_be_removed_please_try"));
+      controller_->clearError();
+    }
+  }
+  RenderBlocked();
+  RenderCountries();
 }
 
 void BlockedLocationsSheet::RenderBlocked() {
   blockedPanel_.Children().Clear();
-  // Four outcomes, four different lines. "No blocked locations" is reserved for
-  // the one case where the server actually said so.
-  if (blockedState_ != FieldState::Loaded || blocked_.empty()) {
+  std::vector<urnet::BlockedLocation> blocked;
+  if (snapshot_ && snapshot_->BlockedLocations) blocked = *snapshot_->BlockedLocations;
+  // Four outcomes, four different lines. "No blocked locations" is reserved
+  // for the one case where the server actually said so.
+  rows::FieldState state = rows::FieldState::Loading;
+  if (noSession_) {
+    state = rows::FieldState::NoSession;
+  } else if (snapshot_ && snapshot_->BlockedState == urnet::BlockedLocationsStateFailed) {
+    state = rows::FieldState::Failed;
+  } else if (snapshot_ && snapshot_->BlockedState == urnet::BlockedLocationsStateLoaded) {
+    state = blocked.empty() ? rows::FieldState::Empty : rows::FieldState::Loaded;
+  }
+  if (state != rows::FieldState::Loaded || blocked.empty()) {
     blockedEmpty_.Visibility(Visibility::Visible);
-    ApplyFieldState(blockedEmpty_,
-                    blockedState_ == FieldState::Loaded ? FieldState::Empty : blockedState_);
-    if (blockedState_ == FieldState::Empty ||
-        (blockedState_ == FieldState::Loaded && blocked_.empty())) {
+    ApplyFieldState(blockedEmpty_, state);
+    if (state == rows::FieldState::Empty) {
       // the shipped, specific empty line beats the generic "None"
       blockedEmpty_.Text(Loc("no_blocked_locations"));
     }
-    if (blocked_.empty()) return;
+    if (blocked.empty()) return;
   } else {
     blockedEmpty_.Visibility(Visibility::Collapsed);
   }
-  for (auto const& location : blocked_) {
-    const std::string id = location.location_id ? *location.location_id : std::string();
+  for (auto const& location : blocked) {
     Button remove;
     remove.Content(winrt::box_value(Loc("remove")));
     remove.Foreground(colors::DangerBrush());
-    remove.IsEnabled(!id.empty());
-    remove.Click([weak = weak_from_this(), id](auto const&, auto const&) {
-      if (auto self = weak.lock()) self->Unblock(id);
+    remove.IsEnabled(location.location_id.has_value() && !snapshot_->Processing);
+    remove.Click([weak = weak_from_this(), location](auto const&, auto const&) {
+      auto self = weak.lock();
+      if (!self || !self->controller_) return;
+      self->errorText_.Visibility(Visibility::Collapsed);
+      self->controller_->unblock(location);
     });
     Row(blockedPanel_, H(location.location_name), hstring{}, remove);
   }
@@ -2453,91 +2410,41 @@ void BlockedLocationsSheet::RenderBlocked() {
 
 void BlockedLocationsSheet::RenderCountries() {
   countryPanel_.Children().Clear();
-  const std::string query = LowerAscii(Trim(Narrow(search_.Text().c_str())));
-  int shown = 0;
-  for (auto const& [id, name] : countries_) {
-    if (!query.empty() && LowerAscii(name).find(query) == std::string::npos) continue;
-    // already blocked: not offered again (iOS dedupes in blockLocation)
-    const bool alreadyBlocked =
-        std::any_of(blocked_.begin(), blocked_.end(), [&](urnet::BlockedLocation const& b) {
-          return b.location_id && *b.location_id == id;
-        });
-    if (alreadyBlocked) continue;
-
-    Button row;
-    row.Style(Lookup(L"UrCardRowButtonStyle"));
-    row.HorizontalAlignment(HorizontalAlignment::Stretch);
-    row.HorizontalContentAlignment(HorizontalAlignment::Left);
-    row.Content(winrt::box_value(H(name)));
-    row.Click([weak = weak_from_this(), id](auto const&, auto const&) {
-      if (auto self = weak.lock()) self->Block(id);
-    });
-    countryPanel_.Children().Append(row);
-    ++shown;
-  }
-  if (shown == 0) {
-    // Distinguish "still loading", "no session", "the fetch failed" and "your
-    // search matched nothing" - one blank panel for all four is the bug the
-    // leaderboard already had on this project.
-    TextBlock note;
-    note.FontSize(12);
-    note.TextWrapping(TextWrapping::Wrap);
-    if (countriesState_ == FieldState::Loaded && !countries_.empty()) {
-      note.Text(Loc("no_locations_found"));  // loaded, but the search matched none
-      note.Foreground(colors::FaintBrush());
-    } else {
-      ApplyFieldState(note, countriesState_ == FieldState::Loaded ? FieldState::Empty
-                                                                 : countriesState_);
+  if (snapshot_ && snapshot_->Candidates) {
+    for (auto const& country : *snapshot_->Candidates) {
+      Button row;
+      row.Style(Lookup(L"UrCardRowButtonStyle"));
+      row.HorizontalAlignment(HorizontalAlignment::Stretch);
+      row.HorizontalContentAlignment(HorizontalAlignment::Left);
+      row.Content(winrt::box_value(H(country.name.value_or(std::string()))));
+      row.IsEnabled(!snapshot_->Processing);
+      row.Click([weak = weak_from_this(), country](auto const&, auto const&) {
+        auto self = weak.lock();
+        if (!self || !self->controller_) return;
+        self->errorText_.Visibility(Visibility::Collapsed);
+        self->controller_->block(country);
+      });
+      countryPanel_.Children().Append(row);
     }
-    countryPanel_.Children().Append(note);
   }
-}
-
-void BlockedLocationsSheet::Block(std::string const& locationId) {
-  if (!sdk_.IsLoggedIn() || locationId.empty()) return;
-  errorText_.Visibility(Visibility::Collapsed);
-  urnet::NetworkBlockLocationArgs args;
-  args.location_id = locationId;
-  auto queue = dialog_.DispatcherQueue();
-  auto weak = weak_from_this();
-  sdk_.api().networkBlockLocation(
-      args, [queue, weak](std::optional<urnet::NetworkBlockLocationResult> result,
-                          std::optional<std::string> err) {
-        const std::string error = ServerError(result, err);
-        queue.TryEnqueue([weak, error] {
-          auto self = weak.lock();
-          if (!self) return;
-          if (!error.empty()) {
-            self->ShowError(Loc("blocked_location_could_not_be_added_please_try"));
-            return;
-          }
-          // Re-read rather than inserting a locally-built row: the server owns
-          // the name and type, and a refetch cannot drift from it.
-          self->LoadBlocked();
-        });
-      });
-}
-
-void BlockedLocationsSheet::Unblock(std::string const& locationId) {
-  if (!sdk_.IsLoggedIn() || locationId.empty()) return;
-  errorText_.Visibility(Visibility::Collapsed);
-  urnet::NetworkUnblockLocationArgs args;
-  args.location_id = locationId;
-  auto queue = dialog_.DispatcherQueue();
-  auto weak = weak_from_this();
-  sdk_.api().networkUnblockLocation(
-      args, [queue, weak](std::optional<urnet::NetworkUnblockLocationResult> result,
-                          std::optional<std::string> err) {
-        const std::string error = ServerError(result, err);
-        queue.TryEnqueue([weak, error] {
-          auto self = weak.lock();
-          if (!self) return;
-          if (!error.empty()) {
-            self->ShowError(Loc("blocked_location_could_not_be_removed_please_try"));
-          }
-          self->LoadBlocked();  // re-sync either way
-        });
-      });
+  // What the candidate list says, the sdk's: loading, failed, or no country
+  // matching the search. "No session" is this sheet's own.
+  TextBlock note;
+  note.FontSize(12);
+  note.TextWrapping(TextWrapping::Wrap);
+  if (noSession_) {
+    ApplyFieldState(note, rows::FieldState::NoSession);
+  } else if (!snapshot_ || snapshot_->CandidatesNotice == urnet::LocationsFeedNoticeLoading) {
+    ApplyFieldState(note, rows::FieldState::Loading);
+  } else if (snapshot_->CandidatesNotice == urnet::LocationsFeedNoticeFailed) {
+    ApplyFieldState(note, rows::FieldState::Failed);
+  } else if (snapshot_->CandidatesNotice == urnet::LocationsFeedNoticeNoResults) {
+    note.Text(Loc("no_locations_found"));
+    note.Foreground(colors::FaintBrush());
+  } else {
+    return;
+  }
+  countryPanel_.Children().Append(note);
 }
 
 void BlockedLocationsSheet::ShowError(hstring const& message) {
