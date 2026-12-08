@@ -164,6 +164,19 @@ using AuthNetworkClientCallback = std::function<void(std::optional<AuthNetworkCl
   return callError.empty() ? signInRefusalText(refusal) : std::string();
 }
 
+// A failed verify's kind (sdk VerifyRefusalKindFor).
+[[maybe_unused]] inline constexpr const char* VerifyRefusalKindCode = "code";
+[[maybe_unused]] inline constexpr const char* VerifyRefusalKindSessionLimit = "session_limit";
+[[maybe_unused]] inline constexpr const char* VerifyRefusalKindFailed = "failed";
+[[maybe_unused]] inline std::string verifyRefusalKindFor(const std::string& callError, bool hasResult,
+                                                         const std::string& refusalCode,
+                                                         const std::string& refusalMessage) {
+  if (!callError.empty() || !hasResult) return VerifyRefusalKindFailed;
+  if (refusalCode == "session_limit_reached") return VerifyRefusalKindSessionLimit;
+  if (!refusalCode.empty() || !refusalMessage.empty()) return VerifyRefusalKindCode;
+  return std::string();
+}
+
 // The words of a browser return the server refused, a Finish error whose code
 // is failed; "" for any other (sdk BrowserSignInRefusalText).
 [[maybe_unused]] inline std::string browserSignInRefusalText(const std::string& errorMessage) {
@@ -223,6 +236,7 @@ struct AuthResult {
   std::string network_name = {};
   bool apiFailed = false;
   std::string refusalText = {};
+  std::string verifyRefusalKind = {};
 };
 int VerifySendNoticeOf(const std::optional<urnet::Error>&) { return 0; }
 std::string NormalizeSeedphrase(const std::string& value) { return value; }
@@ -1212,6 +1226,7 @@ struct FailedSignIn {
   std::string refusalText;
   bool apiFailed = false;
   std::string relayed = "<no error relayed>";
+  std::string verifyRefusalKind;
 };
 
 template <class Start, class Answer>
@@ -1225,6 +1240,7 @@ FailedSignIn FailSignIn(Start start, Answer answer) {
     shown.error = result.error;
     shown.refusalText = result.refusalText;
     shown.apiFailed = result.apiFailed;
+    shown.verifyRefusalKind = result.verifyRefusalKind;
   });
   answer(host);
   return shown;
@@ -1327,8 +1343,11 @@ void TestAFailedSignInShowsTheSdksWords() {
   check(CodeSignInFailed(urnet::Error{"This code has expired. Create a new one."}, std::nullopt),
         "This code has expired. Create a new one.", "This code has expired. Create a new one.",
         "This code has expired. Create a new one.", "a refused code shows the server's words");
+  // the verify step words the sdk's kind, never the server's English
   const FailedSignIn verify = VerifyFailed(urnet::Error{"Invalid code."}, std::nullopt);
-  Check(verify.refusalText == "Invalid code.", "a refused verify code shows the server's words");
+  Check(verify.verifyRefusalKind == urnet::VerifyRefusalKindCode, "a refused verify code is the code's kind");
+  Check(VerifyFailed(std::nullopt, offline).verifyRefusalKind == urnet::VerifyRefusalKindFailed,
+        "a verify offline is the failed kind");
   const FailedSignIn phrase = SeedphraseSignInFailed(urnet::Error{"server_error"}, std::nullopt);
   Check(phrase.apiFailed && phrase.refusalText.empty(),
         "a recovery phrase refused with a bare code shows the screen's own line");

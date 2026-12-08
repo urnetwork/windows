@@ -1053,12 +1053,15 @@ void LoginPage::SubmitVerifyCode() {
         self->VerifyCodeBox().Text(L"");
         // A sign-in the session cap or the client limit refused after the
         // code says what to do instead: the code was right, and "invalid"
-        // would send the user to retype it. A refused code says why in the
-        // server's words, and any other failure in this step's line
-        // (SignInFailureLine).
-        page.ShowLoginErrorFor(LoginStep::Verify,
-                               page.SignInFailureLine(r.error, r.refusalText,
-                                                      Loc("verify_input_invalid")));
+        // would send the user to retype it. Otherwise the sdk's kind of the
+        // failed verify (urnet::verifyRefusalKindFor) in this app's words: a
+        // refused code, or any other failure. Never the server's English.
+        const bool token = urnw::sessionlimit::SignInRefusalKey(r.error) != nullptr;
+        page.ShowLoginErrorFor(
+            LoginStep::Verify,
+            token ? page.MapAuthErrorForDisplay(r.error)
+            : r.verifyRefusalKind == urnet::VerifyRefusalKindCode ? Loc("verify_input_invalid")
+                                                                  : Loc("there_was_an_error_logging_in"));
       } else if (page.verifyIsNewNetwork_) {
         page.verifyIsNewNetwork_ = false;
         page.newNetworkPending_ = true;
