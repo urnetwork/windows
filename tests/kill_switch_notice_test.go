@@ -173,7 +173,7 @@ func TestKillSwitchNoticeAppliesTheSdkRule(t *testing.T) {
 	quitRequireSequence(t, "ConnectPage::ApplyConnectStatus",
 		definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyConnectStatus() {"),
 		regexp.QuoteMeta("const Health render = RenderHealth();"),
-		regexp.QuoteMeta("w_.ConnectHero().IsEnabled(enabled);"),
+		regexp.QuoteMeta("w_.ConnectHero().IsEnabled(control.Enabled);"),
 		regexp.QuoteMeta("ApplyKillSwitchNotice();"))
 	// it hides with the pill under the can't-reach banner
 	quitRequireSequence(t, "ConnectPage::BuildSlowPill",
