@@ -1142,6 +1142,9 @@ void WalletPage::LoadClaims() {
   w_.ClaimsStatusText().Text(Loc("loading"));
   w_.ClaimsStatusText().Visibility(Visibility::Visible);
   const uint32_t read = v1Reads_.Start();
+  // the read out keeps the last known total, the sdk's rule (owner,
+  // 2026-12-08, through the coordinator: no app blanks it during a re-read)
+  claimsTotal_ = urnet::snClaimsTotalReadStarted(claimsTotal_).value_or(urnet::SnClaimsTotal{});
   Sdk().device().snClaims([queue, weak, read](std::optional<urnet::SnClaimsResult> result,
                                               std::optional<std::string> err) {
     std::optional<urnet::SnError> error;

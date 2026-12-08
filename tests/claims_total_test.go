@@ -44,3 +44,16 @@ func TestClaimsTotalIsTheSdks(t *testing.T) {
 		}
 	}
 }
+
+// A claims read out keeps the last known total (owner, 2026-12-08, through the
+// coordinator: no app blanks it during a re-read; the sdk's
+// SnClaimsTotalReadStarted)
+func TestClaimsTotalRereadKeepsTheTotal(t *testing.T) {
+	page := stripComments(readAppSource(t, "WalletPage.cpp"))
+	load := functionBody(page, "void WalletPage::LoadClaims(")
+	started := strings.Index(load, "const uint32_t read = v1Reads_.Start();")
+	kept := strings.Index(load, "claimsTotal_ = urnet::snClaimsTotalReadStarted(claimsTotal_).value_or(urnet::SnClaimsTotal{});")
+	if started < 0 || kept < started {
+		t.Error("WalletPage::LoadClaims does not keep the total through the sdk while the read is out")
+	}
+}
