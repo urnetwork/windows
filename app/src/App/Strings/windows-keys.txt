@@ -120,7 +120,6 @@ advanced_exit_type
 advanced_fewer
 advanced_fixed_ip_backup
 advanced_fixed_ip_backup_note
-advanced_latency
 advanced_max_providers
 advanced_min_providers
 advanced_mobile_carrier
@@ -134,7 +133,6 @@ advanced_reset_defaults
 advanced_residential_only
 advanced_residential_only_note
 advanced_residential_requires_pro
-advanced_speed
 advanced_speed_check
 advanced_speed_check_note
 advanced_speed_connect_first
@@ -1782,7 +1780,6 @@ welcome_to_urnetwork
 when_unlinking_your_referral_network_you_will_no
 when_you_refer_a_friend
 where_are_you_connecting_from
-widget_provider
 widget_provider_count
 window_type_auto
 window_type_quality
