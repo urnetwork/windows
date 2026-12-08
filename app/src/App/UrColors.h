@@ -123,14 +123,14 @@ inline constexpr ThemeColor kSnackbarText{{255, 0xFF, 0xFF, 0xFF}, {255, 0xE9, 0
 inline constexpr ThemeColor kText{{255, 0xFF, 0xFF, 0xFF}, {255, 0x10, 0x10, 0x10}};
 // secondary text and inactive icons; light: android's inactive tab color
 inline constexpr ThemeColor kTextMuted{{255, 0x98, 0x98, 0x98}, {255, 0x4A, 0x4D, 0x52}};
-// faint text, placeholders and the icons that carry meaning: in the dark theme
+// faint text, placeholders, a row's arrow (its chevron; owner, 2026-12-08:
+// "Readable gray on all") and the icons that carry meaning: in the dark theme
 // the secondary #989898 (the dark review: #5A5A5A was 2.5:1 on a card, so it
 // is decoration only, kDecoration); light: 4.7:1 on the page
 inline constexpr ThemeColor kTextFaint{{255, 0x98, 0x98, 0x98}, {255, 0x5C, 0x60, 0x66}};
 // decoration, never text nor a mark that carries meaning: disabled content,
-// progress tracks, a placeholder's dots, a quiet affordance (a row's chevron,
-// an empty state's glyph). #5A5A5A in the dark theme, 2.5:1 on a card; light:
-// the faint grey
+// progress tracks, a placeholder's dots, an empty state's glyph. #5A5A5A in
+// the dark theme, 2.5:1 on a card; light: the faint grey
 inline constexpr ThemeColor kDecoration{{255, 0x5A, 0x5A, 0x5A}, {255, 0x5C, 0x60, 0x66}};
 // danger and error words: the one red of the dark theme, the coral (the dark
 // review: 6.8:1 on the page, where #F8523B was 4.3:1 on its own tint)

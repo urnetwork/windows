@@ -640,7 +640,8 @@ PaneTwoLineRowButton MakePaneTwoLineRowButton(IconElement const& leading,
   chevron.FontFamily(IconFont());
   chevron.Glyph(L"");
   chevron.FontSize(11);
-  chevron.Foreground(urnw::colors::MutedBrush());
+  // a row's arrow: the readable faint text (UrChevronIconStyle)
+  chevron.Foreground(urnw::colors::FaintBrush());
   chevron.VerticalAlignment(VerticalAlignment::Center);
   Automation::AutomationProperties::SetAccessibilityView(
       chevron, Automation::Peers::AccessibilityView::Raw);

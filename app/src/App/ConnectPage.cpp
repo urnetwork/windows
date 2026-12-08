@@ -3826,7 +3826,7 @@ void ConnectPage::ApplyInspector() {
       Controls::FontIcon caret;
       caret.Glyph(L"\uE76C");
       caret.FontSize(12);
-      caret.Foreground(urnw::colors::DecorationBrush());
+      caret.Foreground(urnw::colors::FaintBrush());
       caret.VerticalAlignment(VerticalAlignment::Center);
       linkContent.Children().Append(caret);
       link.Content(linkContent);

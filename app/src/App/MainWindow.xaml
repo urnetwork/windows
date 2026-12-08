@@ -1927,7 +1927,7 @@
                                                        VerticalAlignment="Center" />
                                             <FontIcon Glyph="&#xE76C;" FontSize="12"
                                                       FontFamily="{StaticResource UrIconFontFamily}"
-                                                      Foreground="{StaticResource UrTextMutedBrush}"
+                                                      Foreground="{StaticResource UrTextFaintBrush}"
                                                       VerticalAlignment="Center"
                                                       AutomationProperties.AccessibilityView="Raw" />
                                         </StackPanel>
@@ -3654,7 +3654,8 @@
                                                        Style="{StaticResource UrKeyTextStyle}"
                                                        Margin="0,0,6,0" />
                                             <FontIcon Grid.Column="3" Glyph="&#xE76C;" FontSize="12"
-                                                      Style="{StaticResource UrRowIconStyle}" />
+                                                      Style="{StaticResource UrRowIconStyle}"
+                                                      Foreground="{StaticResource UrTextFaintBrush}" />
                                         </Grid>
                                     </Button>
                                 </Border>
@@ -3753,7 +3754,8 @@
                                                            AutomationProperties.AccessibilityView="Raw" />
                                             </StackPanel>
                                             <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="12"
-                                                      Style="{StaticResource UrRowIconStyle}" />
+                                                      Style="{StaticResource UrRowIconStyle}"
+                                                      Foreground="{StaticResource UrTextFaintBrush}" />
                                         </Grid>
                                     </Button>
                                 </Border>
@@ -3849,7 +3851,8 @@
                                                            AutomationProperties.AccessibilityView="Raw" />
                                                 <FontIcon x:Name="WalletProviderWhyChevron" Grid.Column="1"
                                                           Glyph="&#xE70D;" FontSize="12"
-                                                          Style="{StaticResource UrRowIconStyle}" />
+                                                          Style="{StaticResource UrRowIconStyle}"
+                                                          Foreground="{StaticResource UrTextFaintBrush}" />
                                             </Grid>
                                         </Button>
                                         <StackPanel x:Name="WalletProviderWhyPanel" Visibility="Collapsed"
