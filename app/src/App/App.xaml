@@ -457,9 +457,9 @@
             <SolidColorBrush x:Key="UrScrimWellBrush" Color="#59000000" />
             <SolidColorBrush x:Key="UrTextBrush" Color="#FFFFFF" />
             <SolidColorBrush x:Key="UrTextMutedBrush" Color="#989898" />
-            <!-- faint text is the secondary's grey in the dark theme (kTextFaint);
-                 #5A5A5A is decoration only (kDecoration): a quiet affordance,
-                 an empty state's glyph, a track -->
+            <!-- faint text is the secondary's grey in the dark theme (kTextFaint),
+                 and a row's arrow takes it too; #5A5A5A is decoration only
+                 (kDecoration): an empty state's glyph, a track -->
             <SolidColorBrush x:Key="UrTextFaintBrush" Color="#989898" />
             <SolidColorBrush x:Key="UrDecorationBrush" Color="#5A5A5A" />
             <!-- text ON a bright fill (kInverseText in UrColors.h). Added for the
@@ -839,11 +839,12 @@
                 <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
             </Style>
 
-            <!-- the trailing "this row opens something" chevron. Quieter than a
-                 leading mark on purpose: it is an affordance, not information. -->
+            <!-- the trailing "this row opens something" chevron: smaller than a
+                 leading mark, in the readable faint text in both themes (owner,
+                 2026-12-08: "Readable gray on all"). -->
             <Style x:Key="UrChevronIconStyle" TargetType="FontIcon" BasedOn="{StaticResource UrRowIconStyle}">
                 <Setter Property="FontSize" Value="14" />
-                <Setter Property="Foreground" Value="{StaticResource UrDecorationBrush}" />
+                <Setter Property="Foreground" Value="{StaticResource UrTextFaintBrush}" />
                 <Setter Property="HorizontalAlignment" Value="Right" />
             </Style>
 

@@ -419,7 +419,8 @@ Button NavRow(Panel const& host, IconElement const& leading, hstring const& labe
   chevron.Glyph(L"\uE76C");  // ChevronRight, as the markup rows use
   chevron.FontSize(12);
   chevron.VerticalAlignment(VerticalAlignment::Center);
-  chevron.Foreground(colors::MutedBrush());
+  // a row's arrow: the readable faint text (UrChevronIconStyle)
+  chevron.Foreground(colors::FaintBrush());
   Grid::SetColumn(chevron, first + 2);
   content.Children().Append(chevron);
 

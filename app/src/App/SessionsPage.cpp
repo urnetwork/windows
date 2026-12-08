@@ -566,7 +566,8 @@ void SessionsPage::AppendGroup(Panel const& host, sessions::GroupView const& gro
   chevron.FontFamily(Media::FontFamily(kit::kIconFontFamily));
   chevron.Glyph(group.expanded ? kChevronUpGlyph : kChevronDownGlyph);
   chevron.FontSize(12);
-  chevron.Foreground(colors::MutedBrush());
+  // a row's arrow: the readable faint text (UrChevronIconStyle)
+  chevron.Foreground(colors::FaintBrush());
   chevron.VerticalAlignment(VerticalAlignment::Center);
   Automation::AutomationProperties::SetAccessibilityView(
       chevron, Automation::Peers::AccessibilityView::Raw);

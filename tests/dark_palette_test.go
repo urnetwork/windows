@@ -20,8 +20,9 @@ var (
 // The dark palette as the dark theme review decided it (owner, 2026-12-08:
 // "All of it"; theme-review-dark-1208.md, section 3; DESIGNSTYLE.md at mmm
 // c8d8df713): the primary text white, faint text the secondary's grey #989898
-// with #5A5A5A left to decoration (disabled content, tracks, a quiet
-// affordance), one danger red, the coral; the chip on #2B2B2B, off the hover
+// with #5A5A5A left to decoration (disabled content, tracks, an empty state's
+// glyph; a row's arrow is faint text, TestRowArrowsAreReadable), one danger
+// red, the coral; the chip on #2B2B2B, off the hover
 // color; a control's outline and a field's resting edge white at 35%; blue
 // series in the status dot's #2A60FF, the electric blue #0039DE a fill only
 // (the connect circle the owner's exception); the rail the page's #101010
@@ -225,9 +226,8 @@ func TestDarkPaletteAsReviewed(t *testing.T) {
 		}
 	}
 
-	// the styles: a quiet affordance and an empty state's glyph are
-	// decoration; a status field's label and a table's column heading are
-	// faint text
+	// the styles: an empty state's glyph is decoration; a row's arrow, a
+	// status field's label and a table's column heading are faint text
 	style := func(key string) string {
 		start := strings.Index(appXaml, `<Style x:Key="`+key+`"`)
 		if start < 0 {
@@ -237,7 +237,7 @@ func TestDarkPaletteAsReviewed(t *testing.T) {
 		return appXaml[start : start+end]
 	}
 	for key, want := range map[string]string{
-		"UrChevronIconStyle":      `<Setter Property="Foreground" Value="{StaticResource UrDecorationBrush}" />`,
+		"UrChevronIconStyle":      `<Setter Property="Foreground" Value="{StaticResource UrTextFaintBrush}" />`,
 		"UrEmptyGlyphStyle":       `<Setter Property="Foreground" Value="{StaticResource UrDecorationBrush}" />`,
 		"UrStatusFieldLabelStyle": `<Setter Property="Foreground" Value="{StaticResource UrTextFaintBrush}" />`,
 		"UrPaneColumnTextStyle":   `<Setter Property="Foreground" Value="{StaticResource UrTextFaintBrush}" />`,
@@ -255,17 +255,15 @@ func TestDarkPaletteAsReviewed(t *testing.T) {
 		"BalanceSheets.cpp": {`MakeDataInfoRow(Loc("used_data_key"), colors::kSeriesBlue,`,
 			`MakeDataInfoRow(Loc("available_data_key"), colors::kDecoration,`},
 		"TransportBar.cpp": {"if (transportType == urnet::TransportTypeP2p) return colors::kSeriesBlue;",
-			"return colors::kDecoration;", "chevron.Foreground(colors::DecorationBrush());"},
+			"return colors::kDecoration;"},
 		"WalletPage.cpp":     {"pointsTrack_.Fill(colors::DecorationBrush());"},
 		"ProtocolBoard.cpp":  {"track_.Fill(colors::DecorationBrush());"},
-		"AdvancedSheet.cpp":  {"FontIcon icon = Glyph(kChevronGlyph, 12, colors::DecorationBrush());"},
 		"UrComponents.cpp":   {"icon.Foreground(urnw::colors::DecorationBrush());"},
 		"CryptoPayViews.cpp": {"coin.available ? colors::TextBrush() : colors::DecorationBrush()"},
 		"Onboarding.cpp":     {": colors::MakeBrush(colors::kDecoration));"},
-		"ConnectPage.cpp": {"caret.Foreground(urnw::colors::DecorationBrush());",
-			"urnw::colors::WithAlpha(urnw::colors::kDecoration, 102)"},
-		"ConnectCanvas.cpp": {"case PointState::NotAdded: return kNotAddedDot;"},
-		"Theme.cpp":         {`{L"UrDecorationBrush", colors::kDecoration},`},
+		"ConnectPage.cpp":    {"urnw::colors::WithAlpha(urnw::colors::kDecoration, 102)"},
+		"ConnectCanvas.cpp":  {"case PointState::NotAdded: return kNotAddedDot;"},
+		"Theme.cpp":          {`{L"UrDecorationBrush", colors::kDecoration},`},
 	} {
 		code := stripComments(readAppSource(t, file))
 		for _, want := range wants {
@@ -280,7 +278,7 @@ func TestDarkPaletteAsReviewed(t *testing.T) {
 		"WalletPage.cpp":    {"pointsTrack_.Fill(colors::FaintBrush());"},
 		"ProtocolBoard.cpp": {"track_.Fill(colors::FaintBrush());"},
 		"UsageBar.cpp":      {"kTextFaint", "kUrElectricBlue"},
-		"TransportBar.cpp":  {"chevron.Foreground(faintBrush_);", "kUrElectricBlue"},
+		"TransportBar.cpp":  {"kUrElectricBlue"},
 	} {
 		code := stripComments(readAppSource(t, file))
 		for _, gone := range gones {
@@ -291,5 +289,71 @@ func TestDarkPaletteAsReviewed(t *testing.T) {
 	}
 	if regexp.MustCompile(`\bkOffWhite\b`).MatchString(stripComments(readAppSource(t, "UrColors.h"))) {
 		t.Error("UrColors.h still has kOffWhite: the primary text is kText, white")
+	}
+}
+
+// A row's arrow reads (owner, 2026-12-08: "Readable gray on all"): every
+// chevron the app draws, in the markup's UrChevronIconStyle or in code, is the
+// faint text, #989898 in the dark theme and #5C6066 in the light one, never
+// the decoration grey; an empty state's glyph stays decoration.
+func TestRowArrowsAreReadable(t *testing.T) {
+	appXaml := stripXamlComments(readAppSource(t, "App.xaml"))
+	style := func(key string) string {
+		start := strings.Index(appXaml, `<Style x:Key="`+key+`"`)
+		if start < 0 {
+			t.Fatalf("App.xaml no longer has %s; update this contract", key)
+		}
+		end := strings.Index(appXaml[start:], "</Style>")
+		return appXaml[start : start+end]
+	}
+	if body := style("UrChevronIconStyle"); !strings.Contains(body,
+		`<Setter Property="Foreground" Value="{StaticResource UrTextFaintBrush}" />`) {
+		t.Errorf("App.xaml's UrChevronIconStyle is not the faint text:\n%s", body)
+	}
+	if body := style("UrEmptyGlyphStyle"); !strings.Contains(body,
+		`<Setter Property="Foreground" Value="{StaticResource UrDecorationBrush}" />`) {
+		t.Errorf("App.xaml's UrEmptyGlyphStyle is not decoration:\n%s", body)
+	}
+	for file, want := range map[string]string{
+		"AdvancedSheet.cpp":     "FontIcon icon = Glyph(kChevronGlyph, 12, colors::FaintBrush());",
+		"BittensorKeyViews.cpp": "auto chevron = Glyph(kChevronGlyph, 12, colors::FaintBrush());",
+		"SettingsSheets.cpp":    "chevron.Foreground(colors::FaintBrush());",
+		"ConnectPage.cpp":       "caret.Foreground(urnw::colors::FaintBrush());",
+		"TransportBar.cpp":      "chevron.Foreground(faintBrush_);",
+		"UrComponents.cpp":      "icon.Foreground(urnw::colors::DecorationBrush());",
+	} {
+		if !strings.Contains(stripComments(readAppSource(t, file)), want) {
+			t.Errorf("%s is missing %s", file, want)
+		}
+	}
+	// the markup's chevrons: the style, or the faint text set on the icon
+	window := stripXamlComments(readAppSource(t, "MainWindow.xaml"))
+	chevrons := 0
+	for _, icon := range regexp.MustCompile(`(?s)<FontIcon\b[^>]*>`).FindAllString(window, -1) {
+		if !regexp.MustCompile(`Glyph="&#x(E76C|E70D|E70E);"`).MatchString(icon) {
+			continue
+		}
+		chevrons++
+		if !strings.Contains(icon, `Style="{StaticResource UrChevronIconStyle}"`) &&
+			!strings.Contains(icon, `Foreground="{StaticResource UrTextFaintBrush}"`) {
+			t.Errorf("MainWindow.xaml draws a row's arrow that is not the faint text: %s", strings.Join(strings.Fields(icon), " "))
+		}
+	}
+	if chevrons < 7 {
+		t.Errorf("MainWindow.xaml has %d chevrons, want the 7 rows' arrows; update this contract", chevrons)
+	}
+	// no chevron anywhere on another grey
+	arrow := regexp.MustCompile(`(?:Glyph\(kChevronGlyph, \d+, ([^)]*\)?)\)|(?:chevron|caret)\.Foreground\(([^;]*)\);)`)
+	for name, source := range appSourceFiles(t, ".cpp") {
+		for _, match := range arrow.FindAllStringSubmatch(stripComments(source), -1) {
+			brush := match[1] + match[2]
+			if !strings.Contains(brush, "FaintBrush()") && brush != "faintBrush_" {
+				t.Errorf("%s draws a row's arrow in %s, not the faint text", name, brush)
+			}
+		}
+	}
+	tokens := themeTokens(t)
+	if faint := tokens["kTextFaint"]; faint.dark != parseHexColor(t, "#989898") || faint.light != parseHexColor(t, "#5C6066") {
+		t.Errorf("UrColors.h: kTextFaint is %s / %s, the readable faint text is #989898 / #5C6066", faint.dark, faint.light)
 	}
 }

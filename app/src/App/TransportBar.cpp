@@ -298,8 +298,8 @@ void TransportBar::BuildVisuals(Grid const& host) {
     FontIcon chevron;
     chevron.Glyph(L"\uE76C");  // ChevronRight, as the markup rows use
     chevron.FontSize(10);
-    // a quiet affordance, as the markup rows' chevron (UrChevronIconStyle)
-    chevron.Foreground(colors::DecorationBrush());
+    // the readable faint text, as the markup rows' chevron (UrChevronIconStyle)
+    chevron.Foreground(faintBrush_);
     chevron.VerticalAlignment(VerticalAlignment::Center);
     chevron.HorizontalAlignment(HorizontalAlignment::Right);
     Grid::SetColumn(chevron, 1);

@@ -338,7 +338,8 @@ FrameworkElement MakeBackupBanner(std::function<void()> open) {
   words.Children().Append(Body(Loc("bittensor_key_banner_body")));
   Grid::SetColumn(words, 1);
   grid.Children().Append(words);
-  auto chevron = Glyph(kChevronGlyph, 12, colors::MutedBrush());
+  // a row's arrow: the readable faint text (UrChevronIconStyle)
+  auto chevron = Glyph(kChevronGlyph, 12, colors::FaintBrush());
   chevron.VerticalAlignment(VerticalAlignment::Center);
   Grid::SetColumn(chevron, 2);
   grid.Children().Append(chevron);
