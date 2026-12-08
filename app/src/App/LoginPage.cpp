@@ -119,9 +119,12 @@ void LoginPage::Initialize() {
     });
   });
 
-  // resend-code cooldown: re-enable the resend button after 15s (macOS parity)
+  // resend-code hold: re-enable the resend button after the sdk's hold, the
+  // same on every app (urnet::defaultVerifyResendSettings)
   resendCooldownTimer_ = queue.CreateTimer();
-  resendCooldownTimer_.Interval(std::chrono::seconds(15));
+  const auto resend = urnet::defaultVerifyResendSettings();
+  resendCooldownTimer_.Interval(
+      std::chrono::milliseconds(resend ? resend->resend_hold_millis : 0));
   resendCooldownTimer_.IsRepeating(false);
   resendCooldownTimer_.Tick([weak = w_.get_weak()](auto const&, auto const&) {
     if (auto self = weak.get()) self->ResendCodeButton().IsEnabled(true);
@@ -1102,7 +1105,7 @@ void LoginPage::OnResendCode(IInspectable const&, RoutedEventArgs const&) {
       self->VerifyInfo().Severity(InfoBarSeverity::Success);
       self->VerifyInfo().Message(Loc("verification_code_sent"));
       self->VerifyInfo().IsOpen(true);
-      // 15s cooldown before another resend (macOS parity)
+      // the sdk's hold before another resend (urnet::defaultVerifyResendSettings)
       if (page.resendCooldownTimer_) page.resendCooldownTimer_.Start();
     });
   });
