@@ -17,13 +17,11 @@ using urnw::advanced::ChipFor;
 using urnw::advanced::ChipForm;
 using urnw::advanced::LatencyMillis;
 using urnw::advanced::SpeedMbps;
-using urnw::advanced::LatencyProgressOf;
 using urnw::advanced::LatencySlotFor;
 using urnw::advanced::MetricSlot;
 using urnw::advanced::ProgressPercent;
 using urnw::advanced::SlotNameKey;
 using urnw::advanced::SpeedLineFor;
-using urnw::advanced::SpeedProgressOf;
 using urnw::advanced::SpeedSlotFor;
 using urnw::advanced::SpeedStatusFor;
 using urnw::advanced::StatusLineFor;
@@ -153,17 +151,7 @@ int main() {
   Check(ProgressPercent(0) == 0 && ProgressPercent(0.404) == 40 && ProgressPercent(1) == 100 &&
             ProgressPercent(1.7) == 100 && ProgressPercent(-1) == 0,
         "progress reads as a whole percentage, 0 to 100");
-  struct WithProgress {
-    double LatencyProgress = 0.25;
-    float SpeedProgress = 0.5f;
-  };
-  struct WithoutProgress {
-    double LatencyMillis = 12;
-  };
-  Check(LatencyProgressOf(WithProgress{}) == 0.25 && SpeedProgressOf(WithProgress{}) == 0.5,
-        "the sdk's progress, where it gives it");
-  Check(LatencyProgressOf(WithoutProgress{}) == 0 && SpeedProgressOf(WithoutProgress{}) == 0,
-        "no progress from an sdk that does not give it");
+
 
   // a row's latency and speed
   Check(LatencyMillis(42.4) == 42, "42.4 ms reads 42");

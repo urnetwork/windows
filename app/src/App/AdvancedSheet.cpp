@@ -720,10 +720,10 @@ void AdvancedSheet::UpdateSpeedRow(SpeedRow const& row, urnet::ProviderSpeedResu
                                      : Media::Brush(colors::TextBrush());
   ApplySlot(row.latency, row.latencyRing, /*latency=*/true,
             advanced::LatencySlotFor(result.State, result.HasLatency, running),
-            advanced::LatencyProgressOf(result),
+            result.LatencyProgress,
             hstring{urnw::Format("dns_lookup_latency", advanced::LatencyMillis(result.LatencyMillis))}, figures);
   ApplySlot(row.speed, row.speedRing, /*latency=*/false,
-            advanced::SpeedSlotFor(result.State, result.HasSpeed, running), advanced::SpeedProgressOf(result),
+            advanced::SpeedSlotFor(result.State, result.HasSpeed, running), result.SpeedProgress,
             hstring{urnw::Format("provide_share_speed_mbps", advanced::SpeedMbps(result.SpeedBytesPerSecond))},
             figures);
   AutomationProperties::SetName(row.root, place);

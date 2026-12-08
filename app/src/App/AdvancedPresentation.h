@@ -206,7 +206,8 @@ inline std::optional<std::string_view> SlotNameKey(MetricSlot slot, bool latency
   return std::nullopt;
 }
 
-// a measuring slot's progress as a whole percentage, 0 to 100
+// a measuring slot's progress (sdk ProviderSpeedResult.LatencyProgress or
+// SpeedProgress, 0 to 1, only rising) as a whole percentage, 0 to 100
 inline int ProgressPercent(double progress) {
   if (!(progress > 0)) return 0;
   return static_cast<int>(std::lround(std::min(progress, 1.0) * 100.0));
@@ -214,26 +215,6 @@ inline int ProgressPercent(double progress) {
 
 // the dash a slot shows that was never measured, with no test running (UTF-8)
 inline constexpr std::string_view kNotMeasured = "\xE2\x80\x94";
-
-// A row's latency and speed progress (sdk ProviderSpeedResult.LatencyProgress
-// and SpeedProgress, 0 to 1), or none from an sdk that does not give them.
-template <typename Result>
-double LatencyProgressOf(Result const& result) {
-  if constexpr (requires(Result const& r) { r.LatencyProgress; }) {
-    return static_cast<double>(result.LatencyProgress);
-  } else {
-    return 0.0;
-  }
-}
-
-template <typename Result>
-double SpeedProgressOf(Result const& result) {
-  if constexpr (requires(Result const& r) { r.SpeedProgress; }) {
-    return static_cast<double>(result.SpeedProgress);
-  } else {
-    return 0.0;
-  }
-}
 
 // whole milliseconds, for dns_lookup_latency's {ms}
 inline int64_t LatencyMillis(double millis) {

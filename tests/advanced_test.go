@@ -382,9 +382,9 @@ func TestSpeedCheckSlotsShowTheirProgress(t *testing.T) {
 		"void AdvancedSheet::UpdateSpeedRow(SpeedRow const& row, urnet::ProviderSpeedResult const& result, bool running) {")
 	provideRequire(t, "AdvancedSheet::UpdateSpeedRow", update,
 		"advanced::LatencySlotFor(result.State, result.HasLatency, running)",
-		"advanced::LatencyProgressOf(result)",
+		"result.LatencyProgress,",
 		"advanced::SpeedSlotFor(result.State, result.HasSpeed, running)",
-		"advanced::SpeedProgressOf(result)",
+		"result.SpeedProgress,",
 		"ApplySlot(row.latency, row.latencyRing,",
 		"ApplySlot(row.speed, row.speedRing,")
 	ring := definitionBody(t, "AdvancedSheet.cpp", sheet, "ProgressRing MakeSlotRing() {")
@@ -404,9 +404,4 @@ func TestSpeedCheckSlotsShowTheirProgress(t *testing.T) {
 	row := definitionBody(t, "AdvancedSheet.cpp", sheet, "AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(std::string const& clientId) {")
 	provideRequire(t, "AdvancedSheet::MakeSpeedRow", row,
 		"slot(row.latency, row.latencyRing, 1);", "slot(row.speed, row.speedRing, 2);")
-	// the waiting and testing words are the rings' names now, not a line
-	presentation := stripComments(readAppSource(t, "AdvancedPresentation.h"))
-	provideRequire(t, "AdvancedPresentation.h", presentation,
-		"if constexpr (requires(Result const& r) { r.LatencyProgress; }) {",
-		"if constexpr (requires(Result const& r) { r.SpeedProgress; }) {")
 }
