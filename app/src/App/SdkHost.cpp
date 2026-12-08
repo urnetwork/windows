@@ -5660,10 +5660,21 @@ void SdkHost::SubscribeDrawer() {
   // getter and publish only when the rows actually changed
   presentationSubs_.push_back(device_->addConnectedProviderLocationChangeListener(
       [this] { PublishProviderLocations(); }));
-  // provider identities (the e2e-verified set behind the locations badge):
-  // signal-only, same as the locations feed -- re-read and value-compare
-  presentationSubs_.push_back(device_->addProviderIdentityChangeListener(
-      [this] { PublishProviderIdentities(); }));
+  // provider identities (the e2e-verified set behind the locations badge, and
+  // Settings > Post-quantum identity): the sdk's
+  // PostQuantumIdentityViewController, whose rows carry the canonical hash in
+  // the forms the screens show. start() attaches it to the device's identity
+  // feed and seeds it; signal-only, same as the locations feed -- re-read and
+  // value-compare
+  {
+    auto identities = std::make_shared<urnet::PostQuantumIdentityViewController>(
+        device_->openPostQuantumIdentityViewController());
+    std::scoped_lock drawerLock(drawerMutex_);
+    pqiVc_ = std::move(identities);
+  }
+  presentationSubs_.push_back(
+      pqiVc_->addPostQuantumIdentityListener([this] { PublishProviderIdentities(); }));
+  pqiVc_->start();
 
   // The extender network (EXTENDER.md K4, K5). The status listener is on the
   // DEVICE, not the space: DeviceRemote answers it over the rpc with the last
@@ -6550,10 +6561,11 @@ std::vector<ProviderLocationRow> SdkHost::CurrentProviderLocations() {
 }
 
 void SdkHost::PublishProviderIdentities() {
-  if (!device_) return;
+  const auto controller = PostQuantumIdentityController();
+  if (!controller) return;
   std::vector<ProviderIdentityRow> rows;
   try {
-    rows = ReadProviderIdentityRows(device_->getProviderIdentities());
+    rows = ReadProviderIdentityRows(controller->getProviderIdentityRows());
   } catch (const std::exception& e) {
     LogWarn("sdkhost: read provider identities failed: {}", e.what());
     return;
@@ -6572,6 +6584,11 @@ void SdkHost::PublishProviderIdentities() {
 std::vector<ProviderIdentityRow> SdkHost::CurrentProviderIdentities() {
   std::scoped_lock lock(drawerMutex_);
   return lastProviderIdentities_;
+}
+
+std::shared_ptr<urnet::PostQuantumIdentityViewController> SdkHost::PostQuantumIdentityController() {
+  std::scoped_lock lock(drawerMutex_);
+  return pqiVc_;
 }
 
 std::shared_ptr<urnet::ProviderLocationsViewController> SdkHost::ProviderLocationsController() {
@@ -10521,6 +10538,7 @@ void SdkHost::ClosePresentationLocked(bool sessionEnding) {
       std::scoped_lock drawerLock(drawerMutex_);
       providerLocationsVc_.reset();
       extenderVc_.reset();
+      pqiVc_.reset();
     }
     return;
   }
@@ -10549,6 +10567,7 @@ void SdkHost::ClosePresentationLocked(bool sessionEnding) {
       device_->closeContractDetailsViewController(*contractDetailsVc_);
     }
     if (blockVc_) device_->closeBlockActionViewController(*blockVc_);
+    if (pqiVc_) device_->closePostQuantumIdentityViewController(*pqiVc_);
     if (contractVc_) device_->closeContractViewController(*contractVc_);
     if (connectVc_) device_->closeConnectViewController(*connectVc_);
     // The extender controller closes ITSELF (the SDK gives it no
@@ -10577,6 +10596,7 @@ void SdkHost::ClosePresentationLocked(bool sessionEnding) {
   {
     std::scoped_lock drawerLock(drawerMutex_);
     extenderVc_.reset();
+    pqiVc_.reset();
   }
   ClearDrawer(sessionEnding);
 }
