@@ -137,16 +137,22 @@ void ApplyCaptionButtonColors(windowing::AppWindow const& appWindow) {
   }
   auto bar = appWindow.TitleBar();
   const auto transparent = winrt::Windows::UI::Colors::Transparent();
+  // Resolve the active theme colors before WinRT boxes them for the nullable setters.
+  using winrt::Windows::UI::Color;
+  const Color text = urnw::colors::kText;
+  const Color inactiveText = urnw::colors::kTextMuted;
+  const Color hoverBackground = urnw::colors::kCardHover;
+  const Color pressedBackground = urnw::colors::kCardPressed;
   bar.ButtonBackgroundColor(transparent);
   bar.ButtonInactiveBackgroundColor(transparent);
-  bar.ButtonForegroundColor(urnw::colors::kText);
-  bar.ButtonInactiveForegroundColor(urnw::colors::kTextMuted);
+  bar.ButtonForegroundColor(text);
+  bar.ButtonInactiveForegroundColor(inactiveText);
   // the same hover/press steps the card kit uses, so the chrome and the content
   // move together
-  bar.ButtonHoverBackgroundColor(urnw::colors::kCardHover);
-  bar.ButtonHoverForegroundColor(urnw::colors::kText);
-  bar.ButtonPressedBackgroundColor(urnw::colors::kCardPressed);
-  bar.ButtonPressedForegroundColor(urnw::colors::kText);
+  bar.ButtonHoverBackgroundColor(hoverBackground);
+  bar.ButtonHoverForegroundColor(text);
+  bar.ButtonPressedBackgroundColor(pressedBackground);
+  bar.ButtonPressedForegroundColor(text);
 }
 
 // DWMWA_USE_IMMERSIVE_DARK_MODE (Windows 10 20H1 and later; dwmapi.h names it
