@@ -496,22 +496,40 @@ class GuestConversionSheet : public std::enable_shared_from_this<GuestConversion
 // ---- Referral network (apple UpdateReferralNetworkSheet) -------------------
 //
 // Shows the network this one was referred by, lets it be set from a code, and
-// lets it be unlinked. Unlink is destructive in the "you lose future points"
-// sense, so it takes the second confirmation the store's string describes.
+// lets it be unlinked, all through the sdk's ReferralCodeViewController, which
+// the balance store holds (owner 2026-12-08: "Fix now, through the SDK"): the
+// sheet draws its snapshot's referral network and whether a link or unlink is
+// in flight, and words each change's outcome. The sdk reads the referral
+// network and the counts again after a change. Unlink is destructive in the
+// "you lose future points" sense, so it takes the second confirmation the
+// store's string describes.
 class ReferralNetworkSheet : public std::enable_shared_from_this<ReferralNetworkSheet> {
  public:
   static std::shared_ptr<ReferralNetworkSheet> Create(
-      winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk,
-      std::function<void()> onChanged);
+      winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk);
 
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog Dialog() const { return dialog_; }
+  // The balance store published: the referral network and the in-flight
+  // change, as the sdk's snapshot has them now.
+  void OnReferral();
 
  private:
-  ReferralNetworkSheet(SdkHost& sdk, std::function<void()> onChanged)
-      : sdk_(sdk), onChanged_(std::move(onChanged)) {}
+  explicit ReferralNetworkSheet(SdkHost& sdk) : sdk_(sdk) {}
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
+  // Asks the controller to look the referral network up (as the sheet opens)
+  // and draws what it holds meanwhile.
   void Load();
-  void ApplyCurrent(rows::FieldState state, std::string const& name);
+  // The snapshot's referral network: loading, none, linked (with Unlink) or a
+  // failed lookup (never "none", and never offered for unlinking). An
+  // unchanged network leaves the sheet as it is, an armed unlink included.
+  void ApplyCurrent();
+  // Update: a complete code (urnet::referralCodeComplete), nothing in flight,
+  // and a session; while an unlink is armed, its commit until it is sent.
+  void ApplyGate();
+  // a link or an unlink is in flight (the snapshot's referral_network_updating)
+  bool Updating() const;
+  // the words for a link's or an unlink's outcome (urnet::ReferralNetworkUpdateOutcome*)
+  void ApplyOutcome(std::string const& outcome);
   void Submit();
   // Unlink is a two-step on DIFFERENT controls: the inline button arms, the
   // dialog's primary commits, the dialog's close button cancels. One control
@@ -525,17 +543,17 @@ class ReferralNetworkSheet : public std::enable_shared_from_this<ReferralNetwork
   void ShowError(winrt::hstring const& message);
 
   SdkHost& sdk_;
-  std::function<void()> onChanged_;
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock currentText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBox codeBox_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button unlinkButton_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock errorText_{nullptr};
+  // the referral network drawn (ApplyCurrent); none before the first draw
+  std::optional<rows::FieldState> currentState_;
   // the unlink warning names the network being unlinked, so the confirmation
   // step needs the name that was loaded
   std::string currentName_;
   bool unlinkArmed_ = false;
-  bool busy_ = false;
   // holds the royal-welcome auto-dismiss so it cannot leak through a cycle
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer royalTimer_{nullptr};
 };

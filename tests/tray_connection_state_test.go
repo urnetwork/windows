@@ -322,7 +322,9 @@ func TestTrayConnectionStateWiring(t *testing.T) {
 	quitRequireSequence(t, "the tray's connect toggle", toggle,
 		regexp.QuoteMeta("const tray::Action action = tray::ActionFor(CurrentTrayFacts());"),
 		regexp.QuoteMeta("if (action == tray::Action::None) return;"),
-		regexp.QuoteMeta("urnw::balance::RouteConnectGesture(action == tray::Action::Disconnect,"))
+		regexp.QuoteMeta("if (action == tray::Action::Disconnect) {"),
+		regexp.QuoteMeta("sdk_.Disconnect();"),
+		regexp.QuoteMeta("sdk_.ConnectBestAvailable();"))
 	if !strings.Contains(app, "cb.connectAction = [this] { return tray::ActionFor(CurrentTrayFacts()); };") {
 		t.Error("AppController.cpp: the menu's item is not the tray decision's")
 	}
@@ -371,8 +373,8 @@ func TestTrayPostQuantumNoticeWhileHidden(t *testing.T) {
 		`\} else if \(device_ && serviceUp\) \{`,
 		regexp.QuoteMeta("if (devicePostQuantumUnavailable_) {"),
 		regexp.QuoteMeta(`s.connectionStatus = "RPC_ONLY";`),
-		regexp.QuoteMeta("s.health = healthTracker_.Update(hs, nowMillis);"),
-		regexp.QuoteMeta("if (!hs.gridKnown && s.postQuantumUnavailable && s.health == health::State::Connected) {"),
+		regexp.QuoteMeta("s.health = healthTracker_.Update(hs);"),
+		regexp.QuoteMeta("if (!hs.displayKnown && s.postQuantumUnavailable && s.health == health::State::Connected) {"),
 		regexp.QuoteMeta("s.health = health::State::Connecting;"))
 	teardown := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::TeardownSessionLocked(bool stopTunnel) {")
 	provideRequireOrder(t, "SdkHost::TeardownSessionLocked", teardown,

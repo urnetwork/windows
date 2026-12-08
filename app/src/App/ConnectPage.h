@@ -249,6 +249,13 @@ class ConnectPage {
   // the button label and the status line cannot be computed from two different
   // readings of the same instant.
   urnw::health::State RenderHealth() const;
+  // The main control for this instant: the SDK's rule
+  // (urnet::connectMainControlFor; owner, 2026-12-08: "Fix now, through the
+  // SDK"), asked with what this page renders and this platform's facts — the
+  // failed state (RenderHealth), the gesture predicate (a session or a
+  // captured machine to stop) and the balance states. The button, the hero and
+  // a press read this one value.
+  urnet::ConnectMainControl MainControl() const;
   // The SDK's connection status as this page renders it, for the SDK's rules
   // that read one (the kill switch notice): Disconnected while the page renders
   // the disconnected state (RenderHealth Disconnected or NoService, the armed
@@ -670,15 +677,12 @@ class ConnectPage {
   TapSequenceGate connectedIconTaps_;
   // ---- #27: the aggregate connection health ----
   // What the status line/dot/strip/hero actually render now. Derived in
-  // SdkHost::ReadStats (ConnectionHealth.h owns the transition table) and
-  // carried on the same LiveStats as connectStatus_, so the two can only
-  // disagree across the OPTIMISTIC local write a connect press makes — which
-  // ApplyConnectStatus reconciles explicitly. NoService claims least.
+  // SdkHost::ReadStats from the SDK's display state and this platform's facts
+  // (ConnectionHealth.h) and carried on the same LiveStats as connectStatus_,
+  // so the two can only disagree across the OPTIMISTIC local write a connect
+  // press makes — which ApplyConnectStatus reconciles explicitly. NoService
+  // claims least.
   urnw::health::State health_ = urnw::health::State::NoService;
-  // Non-zero while a degrade hold is pending: the steady-millis deadline at
-  // which the clock alone changes health_. OnChartTick asks SdkHost to
-  // republish then — no SDK event is coming; see LiveStats::healthReevalAtMillis.
-  int64_t healthReevalAtMillis_ = 0;
   // DESIGNSTYLE "Placeholders, not pop-in": the sections whose data arrives
   // after first paint (the dns readings, the transport legend) hold a skeleton
   // of their settled box until it lands. `dnsSettled_` is "a reading has been
@@ -700,12 +704,6 @@ class ConnectPage {
 
   // the hero canvas (UI thread only; stepped from chartTimer_)
   std::unique_ptr<urnw::ConnectCanvas> canvas_;
-  // When the SDK reports CONNECTING the connect action is disabled: the press
-  // has been accepted and a second one would fire a duplicate connect. It is a
-  // WATCHDOG, not a latch — see ApplyConnectStatus — so a connect that hangs
-  // re-enables the control instead of trapping the user in a dead screen.
-  std::chrono::steady_clock::time_point connectingSince_{};
-  bool connectWatchdogFired_ = false;
 
   // drawer state (UI thread only)
   std::unique_ptr<urnw::TransferChart> remoteChart_;
@@ -896,17 +894,19 @@ class ConnectPage {
   std::shared_ptr<urnw::ProviderLocationsSheet> providerLocationsSheet_;
 
   // ---- the Advanced row (owner, 2026-12-07; AdvancedSheet.h) ----
-  // The row under the provider controls: the sdk's summary of the Advanced
-  // settings that are not the default, as chips, opening the editor; and the
+  // The row under the provider controls: the Advanced settings that are not
+  // the default, as chips, from the sdk's Advanced settings view controller
+  // kept open with the connect screen (SdkHost::SetAdvancedSettingsHandler),
+  // opening the editor, which draws the same controller's snapshot; and the
   // exit filter status's line under it, with Get Pro when the status asks for
-  // it. Both from SdkHost's published reads (StoredAdvancedSettings,
-  // ExitFilterStatus) and their handlers; nothing here decides a setting.
+  // it (SdkHost::ExitFilterStatus). Nothing here decides a setting.
   void BuildAdvancedRow();
   // The row's chips and its status line from the state below. UI thread.
   void ApplyAdvancedRow();
   winrt::fire_and_forget ShowAdvancedSheet();
   winrt::fire_and_forget ShowExcludedFromAdvanced();
-  SdkHost::AdvancedSettings advanced_;
+  // the controller's newest snapshot: empty (not Loaded) with none open
+  urnet::AdvancedSettingsSnapshot advanced_;
   std::string exitFilterStatus_;
   std::shared_ptr<urnw::AdvancedSheet> advancedSheet_;
   std::shared_ptr<urnw::ExcludedExitLocationsSheet> advancedExcludedSheet_;

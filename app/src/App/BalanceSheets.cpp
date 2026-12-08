@@ -319,12 +319,11 @@ std::wstring LocalDateText(std::string const& rfc3339) {
 
 // The gift confirmation (BalanceCodeRedeem.h ShowsQueuedGiftLine): the day a
 // year queued after the network's paid Pro period starts, or "A year of Pro is
-// yours." `result` is a credited redeem's answer, or nothing for a gift found
-// in the redeemed list, which does not say whether its year was queued.
-hstring GiftRedeemedText(std::optional<urnet::RedeemBalanceCodeResult> const& result) {
-  const bool queued = result && result->pro && result->pro->queued;
-  const std::wstring date =
-      queued && result->pro->start_time ? LocalDateText(*result->pro->start_time) : std::wstring();
+// yours." `pro` is the sdk classification's: a gift found in the redeemed list
+// has only its end, and is never queued.
+hstring GiftRedeemedText(urnet::RedeemBalanceCodePro const& pro) {
+  const bool queued = pro.queued;
+  const std::wstring date = queued && pro.start_time ? LocalDateText(*pro.start_time) : std::wstring();
   return ShowsQueuedGiftLine(queued, !date.empty()) ? hstring{Format("gift_pro_redeemed_queued", date)}
                                                     : Loc("gift_pro_redeemed");
 }
@@ -416,82 +415,42 @@ void RedeemCodeSheet::Submit() {
   dialog_.IsPrimaryButtonEnabled(false);
   codeBox_.IsEnabled(false);
 
-  urnet::RedeemBalanceCodeArgs args;
-  args.secret = secret;
+  // what the redeem did is the sdk's: the redeem sent as typed, the network's
+  // redeemed-code list when it did not credit, and the classification (a lost
+  // answer is its unknown outcome, never an error)
   auto queue = dialog_.DispatcherQueue();
   auto weak = weak_from_this();
-  sdk_.api().redeemBalanceCode(
-      args, [queue, weak, secret](std::optional<urnet::RedeemBalanceCodeResult> result,
-                                  std::optional<std::string> err) {
-        // a transport failure has no result to classify: the outcome is unknown
-        if (err) result.reset();
-        queue.TryEnqueue([weak, secret, result = std::move(result)] {
-          if (auto self = weak.lock()) self->Classify(secret, result);
+  sdk_.api().redeemBalanceCodeAndClassify(
+      secret, [queue, weak](std::optional<urnet::BalanceCodeRedeemClassification> classification,
+                            std::optional<std::string> /*err*/) {
+        queue.TryEnqueue([weak, classification = std::move(classification)] {
+          if (auto self = weak.lock()) self->ApplyResult(classification);
         });
       });
 }
 
-void RedeemCodeSheet::Classify(std::string const& secret,
-                               std::optional<urnet::RedeemBalanceCodeResult> const& result) {
-  const std::string outcome = urnet::classifyBalanceCodeRedeem(result, std::nullopt, secret);
-  if (!BalanceCodeRedeemNeedsCodeList(outcome)) {
-    ApplyResult(BalanceCodeRedeemNoticeFor(outcome), result);
-    return;
-  }
-  // Not credited by this call. The server's refusal is the same for an
-  // unknown data code and one this network already redeemed, and a lost
-  // response may have committed: ask the network's redeemed-code list before
-  // saying anything. A gift code found there confirms as the gift.
-  auto queue = dialog_.DispatcherQueue();
-  auto weak = weak_from_this();
-  sdk_.api().getNetworkRedeemedBalanceCodes(
-      [queue, weak, secret, result](std::optional<urnet::GetNetworkRedeemedBalanceCodesResult> list,
-                                    std::optional<std::string> listErr) {
-        std::optional<urnet::RedeemedBalanceCodeList> codes;
-        if (!listErr && list && !list->error) {
-          codes = list->balance_codes.value_or(urnet::RedeemedBalanceCodeList{});
-        }
-        queue.TryEnqueue([weak, secret, result, codes = std::move(codes)] {
-          if (auto self = weak.lock()) {
-            // the code in the list, read as the server reads a typed code, and
-            // a refusal saying the code is redeemed (by any network)
-            const std::optional<std::string> listedKind =
-                codes ? RedeemedCodeKind(secret, *codes) : std::nullopt;
-            const bool refusalSaysRedeemed =
-                result && result->error && RefusalSaysAlreadyRedeemed(result->error->message);
-            self->ApplyResult(
-                BalanceCodeRedeemNoticeAfterList(urnet::classifyBalanceCodeRedeem(result, codes, secret),
-                                                 listedKind, refusalSaysRedeemed),
-                result);
-          }
-        });
-      });
-}
-
-void RedeemCodeSheet::ApplyResult(BalanceCodeRedeemNotice notice,
-                                  std::optional<urnet::RedeemBalanceCodeResult> const& result) {
+void RedeemCodeSheet::ApplyResult(
+    std::optional<urnet::BalanceCodeRedeemClassification> const& classification) {
   redeeming_ = false;
-  if (notice == BalanceCodeRedeemNotice::Redeemed ||
-      notice == BalanceCodeRedeemNotice::GiftRedeemed) {
+  // no classification is no answer
+  const BalanceCodeRedeemNotice notice =
+      BalanceCodeRedeemNoticeFor(classification ? classification->outcome : std::string());
+  if (notice == BalanceCodeRedeemNotice::Redeemed) {
     formPanel_.Visibility(Visibility::Collapsed);
     successPanel_.Visibility(Visibility::Visible);
-    if (notice == BalanceCodeRedeemNotice::GiftRedeemed || (result && result->pro)) {
+    if (classification->pro) {
       // a gift code: its year of Pro as a sentence under the title, never the
-      // 0-byte transfer balance that comes with it. A gift found in the
-      // redeemed list has no answer to read a queued year from.
-      successAmountText_.Text(
-          GiftRedeemedText(notice == BalanceCodeRedeemNotice::Redeemed ? result : std::nullopt));
+      // 0-byte transfer balance that comes with it
+      successAmountText_.Text(GiftRedeemedText(*classification->pro));
       successAmountText_.FontSize(15);
       successAmountText_.TextWrapping(TextWrapping::Wrap);
       successAmountText_.TextAlignment(TextAlignment::Center);
     } else {
-      const int64_t bytes =
-          result && result->transfer_balance ? result->transfer_balance->balance_byte_count : 0;
-      successAmountText_.Text(H("+" + FormatByteCountCompact(bytes)));
+      successAmountText_.Text(H("+" + FormatByteCountCompact(classification->added_byte_count)));
     }
     dialog_.PrimaryButtonText(hstring{L""});  // nothing left to submit
     // the balance and the plan are read again, and the redeemed-code list
-    if (onRedeemed_) onRedeemed_(/*credited=*/notice == BalanceCodeRedeemNotice::Redeemed);
+    if (onRedeemed_) onRedeemed_(/*credited=*/true);
     return;
   }
   codeBox_.IsEnabled(true);
@@ -500,8 +459,8 @@ void RedeemCodeSheet::ApplyResult(BalanceCodeRedeemNotice notice,
   switch (notice) {
     case BalanceCodeRedeemNotice::AlreadyRedeemed:
       // this network has the data code: the data is on the balance (a retry
-      // after a lost-but-credited response lands here); or the server says
-      // the code is redeemed and it is not this network's. Not an error.
+      // after a lost-but-credited response lands here); or another network
+      // holds the code. Not an error.
       errorText_.Text(Loc("balance_code_already_redeemed_message"));
       errorText_.Foreground(colors::TextBrush());
       if (onRedeemed_) onRedeemed_(/*credited=*/false);
@@ -510,8 +469,9 @@ void RedeemCodeSheet::ApplyResult(BalanceCodeRedeemNotice notice,
       // A rejection of a code this network never redeemed — surface the
       // server's own reason when it sent one (not localizable), else the
       // generic invalid-code line.
-      errorText_.Text(result && result->error && !result->error->message.empty()
-                          ? H(result->error->message)
+      errorText_.Text(classification && classification->refusal_message &&
+                              !classification->refusal_message->empty()
+                          ? H(*classification->refusal_message)
                           : Loc("invalid_balance_code"));
       break;
     case BalanceCodeRedeemNotice::OwnGift:

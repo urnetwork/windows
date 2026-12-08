@@ -59,33 +59,38 @@ struct Row {
   std::wstring label;
 };
 
-// The picker's rows: Other / Undisclosed first, then exactly the regions the
-// sdk has a recommendation for (sdk IngressCountryCodes), by display name.
-// `nameOf` is the platform's localized country name for a code (the app passes
-// Windows.Globalization.GeographicRegion); an empty name falls back to the
-// upper-case code. A repeated or empty sdk code is listed once / not at all.
-inline std::vector<Row> PickerRows(const std::vector<std::string>& sdkCodes,
+// A region's name in the picker: `nameOf` its code, the platform's localized
+// country name (the app passes Windows.Globalization.GeographicRegion), or the
+// upper-case code when the platform has none.
+inline std::wstring RegionRowLabel(const std::string& code,
+                                   const std::function<std::wstring(const std::string&)>& nameOf) {
+  std::wstring label = nameOf ? nameOf(code) : std::wstring{};
+  if (label.empty()) {
+    for (char c : code) label.push_back(static_cast<wchar_t>(std::toupper(static_cast<unsigned char>(c))));
+  }
+  return label;
+}
+
+// The picker's rows in the sdk's order (sdk ConnectionRegionOrder over the
+// regions with a recommendation, IngressCountryCodes, and their RegionRowLabel
+// names): Other / Undisclosed first, then the regions by name, collated for
+// the app's language. Other / Undisclosed leads even when the sdk answered
+// nothing; a repeated or empty code is listed once / not at all.
+inline std::vector<Row> PickerRows(const std::vector<std::string>& sdkOrder,
                                    const std::wstring& undisclosedLabel,
                                    const std::function<std::wstring(const std::string&)>& nameOf) {
-  std::vector<Row> regions;
-  for (const auto& raw : sdkCodes) {
+  std::vector<Row> rows;
+  rows.push_back({std::string(kUndisclosed), undisclosedLabel});
+  for (const auto& raw : sdkOrder) {
     std::string code = Lower(raw);
     if (code.empty()) continue;
-    if (std::any_of(regions.begin(), regions.end(),
+    if (std::any_of(rows.begin(), rows.end(),
                     [&code](const Row& row) { return row.code == code; })) {
       continue;
     }
-    std::wstring label = nameOf ? nameOf(code) : std::wstring{};
-    if (label.empty()) {
-      for (char c : code) label.push_back(static_cast<wchar_t>(std::toupper(static_cast<unsigned char>(c))));
-    }
-    regions.push_back({std::move(code), std::move(label)});
+    std::wstring label = RegionRowLabel(code, nameOf);
+    rows.push_back({std::move(code), std::move(label)});
   }
-  std::stable_sort(regions.begin(), regions.end(),
-                   [](const Row& a, const Row& b) { return a.label < b.label; });
-  std::vector<Row> rows;
-  rows.push_back({std::string(kUndisclosed), undisclosedLabel});
-  rows.insert(rows.end(), regions.begin(), regions.end());
   return rows;
 }
 

@@ -15,15 +15,16 @@
 //                      (latency, speed, slow ones marked), Remove slow
 //                      providers
 //   Mobile carrier     Any or a carrier the providers report, as the controller
-//                      asked for them (a page of its own: loading, or failed
-//                      with Try again)
+//                      asked for them while the page shows (a page of its
+//                      own: loading, or failed with Try again)
 //   Excluded locations the Settings list, which the page opens in its own sheet
 //   Fixed IP backup    None or a place Fixed IP falls back to (a page of its
 //                      own, the places the sdk allows); in every mode, its
-//                      row off where Fixed IP does not apply (the snapshot's
-//                      FixedIpBackupAvailable; owner, 2026-12-08)
-//   (the carrier's and the backup's rows grey out while Unique IP is on, with
-//   "Not used while Unique IP is on." under each: the sdk sets both aside then)
+//                      row greyed while Fixed IP is off (owner, 2026-12-08)
+//   (each row picks and is greyed as the sdk says, CarrierEnabled and
+//   FixedIpBackupEnabled, with the note its reason names under it: "Not used
+//   while Unique IP is on." or "Works with Fixed IP on."; the backup's note,
+//   while it picks, is the section's)
 //   Reset to defaults, and Done
 //
 // One ContentDialog shows at a time, so a sub-list that is a sheet of its own
@@ -64,6 +65,8 @@ class AdvancedSheet : public std::enable_shared_from_this<AdvancedSheet> {
 
   static std::shared_ptr<AdvancedSheet> Create(winrt::Microsoft::UI::Xaml::XamlRoot const& root,
                                                SdkHost& sdk, Actions actions);
+  // gone while the carrier picker showed: carriers are not wanted
+  ~AdvancedSheet();
 
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog Dialog() const { return dialog_; }
   Next NextAfterClose() const { return next_; }
@@ -86,6 +89,8 @@ class AdvancedSheet : public std::enable_shared_from_this<AdvancedSheet> {
   winrt::Microsoft::UI::Xaml::FrameworkElement BuildBackup();
   // the pages inside the dialog: the editor, the carriers, the backup places
   void ShowEditor();
+  // the carrier picker: the controller asks for carriers while it shows
+  // (SdkHost::SetAdvancedCarriersWanted)
   void ShowCarriers();
   void ShowBackups();
   void RenderCarriers();
@@ -156,12 +161,14 @@ class AdvancedSheet : public std::enable_shared_from_this<AdvancedSheet> {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock speedEmpty_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::HyperlinkButton removeSlow_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button carrierRow_{nullptr};
-  winrt::Microsoft::UI::Xaml::Controls::TextBlock carrierUnused_{nullptr};
+  // why the carrier row is greyed, as the sdk's reason says; collapsed with none
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock carrierReason_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock carrierValue_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock carrierNote_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock excludedValue_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button backupRow_{nullptr};
-  winrt::Microsoft::UI::Xaml::Controls::TextBlock backupUnused_{nullptr};
+  // the reason the backup row is greyed, or the section's note
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock backupNote_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock backupValue_{nullptr};
 
   // the carriers page

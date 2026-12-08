@@ -363,7 +363,9 @@ func TestProviderOnlyStatusWiring(t *testing.T) {
 // Saving a value of the network space the provider-only device was built from
 // rebuilds it: with no session every writer queues the reconcile, whose
 // start_provider carries the saved space, and the service builds a new device
-// for a changed request. A writer added later without it fails here.
+// for a changed request. A writer added later without it fails here. The
+// private extender is saved through the session's ExtenderViewController
+// (AccountPage), which only a session has, so it is no writer of SdkHost's.
 func TestProviderOnlyRebuiltOnNetworkSpaceSave(t *testing.T) {
 	source := sdkHostSource(t)
 	for _, writer := range []struct{ signature, write, reason string }{
@@ -371,8 +373,6 @@ func TestProviderOnlyRebuiltOnNetworkSpaceSave(t *testing.T) {
 			reason: `if (!device_) RequestProviderReconcile("bootstrap doh servers saved");`},
 		{signature: "std::optional<std::string> SdkHost::SetVlessSettings(", write: "networkSpace_->setVlessSettings(",
 			reason: `if (!device_) RequestProviderReconcile("vless settings saved");`},
-		{signature: "bool SdkHost::SetNetExtender(", write: "spaceManager_->updateNetworkSpaceValues(key, values);",
-			reason: `if (!device_) RequestProviderReconcile("private extender saved");`},
 	} {
 		body := definitionBody(t, "SdkHost.cpp", source, writer.signature)
 		provideRequireOrder(t, writer.signature, body, writer.write, writer.reason)
@@ -408,7 +408,7 @@ func TestProviderOnlyRebuiltOnNetworkSpaceSave(t *testing.T) {
 				"(RequestProviderReconcile)", name)
 		}
 	}
-	if writers < 5 {
+	if writers < 4 {
 		t.Fatalf("found only %d network-space writers in SdkHost.cpp; update this contract", writers)
 	}
 	initialize := definitionBody(t, "SdkHost.cpp", source, "bool SdkHost::Initialize()")
