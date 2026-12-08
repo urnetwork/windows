@@ -1995,18 +1995,11 @@ class SdkHost {
   // Null with no session -- the controller is opened from the device, and the
   // account section shows the NoDevice state rather than an editable form
   // backed by nothing.
-  std::shared_ptr<urnet::ExtenderViewController> ExtenderController();
   // The LEGACY single private extender (K6: "stays as an advanced field with
-  // its exclusive override"). It is a network-space VALUE, not one of the three
-  // the view controller edits, so it is read and written here.
-  //
-  // The write is safe against a live session: the space manager applies a
-  // change confined to the EXTENDER values -- and NetExtender is one of them --
-  // in place, restarting the space's network client and node rather than
-  // rebuilding the space, so the DeviceRemote bound to it and everything
-  // derived from it stay valid. An empty ip clears the override.
-  std::optional<urnet::NetExtender> CurrentNetExtender();
-  bool SetNetExtender(const std::optional<urnet::NetExtender>& value);
+  // its exclusive override") is read and saved through this controller too
+  // (getPrivateExtender, setPrivateExtender): the sdk's one save, in place on
+  // the device's space, with nothing written for an unchanged value.
+  std::shared_ptr<urnet::ExtenderViewController> ExtenderController();
   // "Reset extenders" (Account > Extenders; connect EXTENDER.md E7): this
   // installation's extender state back to a fresh install's. The app's own
   // space resets first (NetworkSpace::resetExtenders): everything it learned

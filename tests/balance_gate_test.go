@@ -198,8 +198,11 @@ func TestStartConnectGateAsksTheSdk(t *testing.T) {
 	if !strings.Contains(renew, "networkSpace_->getConnectStartGate()") {
 		t.Errorf("SdkHost::RenewStartGateLocked: does not take the space's gate")
 	}
-	if n := strings.Count(host, "RenewStartGateLocked();"); n != 3 {
-		t.Errorf("SdkHost.cpp: the start gate is taken at %d places, want the 3 where the space is set", n)
+	// the space is set at launch and by a network server change; the private
+	// extender saves in place through the ExtenderViewController, which keeps
+	// the space and so its gate
+	if n := strings.Count(host, "RenewStartGateLocked();"); n != 2 {
+		t.Errorf("SdkHost.cpp: the start gate is taken at %d places, want the 2 where the space is set", n)
 	}
 
 	store := stripLineComments(readAppSource(t, "SubscriptionBalance.cpp"))
