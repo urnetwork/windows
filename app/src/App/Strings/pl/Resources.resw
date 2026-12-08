@@ -8145,6 +8145,10 @@ działającym na urządzeniach społeczności w wielu krajach.</value>
     <value>Ten kod został już wykorzystany</value>
     <comment>Call to action</comment>
   </data>
+  <data name="referral_code_check_failed" xml:space="preserve">
+    <value>Nie udało się sprawdzić tego kodu. Zostanie sprawdzony podczas tworzenia sieci.</value>
+    <comment>Sign-up: the neutral note under the optional referral code field when its check could not reach the server (the sdk's ReferralCodeVerdictCheckFailed). Not an error and not a verdict on the code: the code still goes with network create, and the server checks it there.</comment>
+  </data>
   <data name="referral_code_load_failed" xml:space="preserve">
     <value>Nie udało się wczytać Twojego kodu polecającego.</value>
     <comment>Shown in the referral panel in place of the code when fetching the referral code failed; a Retry button follows.</comment>

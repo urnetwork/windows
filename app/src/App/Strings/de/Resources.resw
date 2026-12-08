@@ -8001,6 +8001,10 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <value>Dieser Code wurde bereits verwendet</value>
     <comment>Call to action</comment>
   </data>
+  <data name="referral_code_check_failed" xml:space="preserve">
+    <value>Dieser Code konnte nicht geprüft werden. Er wird geprüft, wenn du dein Netzwerk erstellst.</value>
+    <comment>Sign-up: the neutral note under the optional referral code field when its check could not reach the server (the sdk's ReferralCodeVerdictCheckFailed). Not an error and not a verdict on the code: the code still goes with network create, and the server checks it there.</comment>
+  </data>
   <data name="referral_code_load_failed" xml:space="preserve">
     <value>Dein Empfehlungscode konnte nicht geladen werden.</value>
     <comment>Shown in the referral panel in place of the code when fetching the referral code failed; a Retry button follows.</comment>

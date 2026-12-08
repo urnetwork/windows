@@ -8144,6 +8144,10 @@ který běží na zařízeních komunity ve velkém výběru zemí.</value>
     <value>Tento kód byl již vyčerpán</value>
     <comment>Call to action</comment>
   </data>
+  <data name="referral_code_check_failed" xml:space="preserve">
+    <value>Tento kód se nepodařilo ověřit. Ověří se při vytvoření vaší sítě.</value>
+    <comment>Sign-up: the neutral note under the optional referral code field when its check could not reach the server (the sdk's ReferralCodeVerdictCheckFailed). Not an error and not a verdict on the code: the code still goes with network create, and the server checks it there.</comment>
+  </data>
   <data name="referral_code_load_failed" xml:space="preserve">
     <value>Váš doporučující kód se nepodařilo načíst.</value>
     <comment>Shown in the referral panel in place of the code when fetching the referral code failed; a Retry button follows.</comment>
