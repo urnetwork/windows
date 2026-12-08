@@ -20,20 +20,18 @@ using urnw::advanced::ChipFor;
 using urnw::advanced::ChipForm;
 using urnw::advanced::kLineSeparator;
 using urnw::advanced::kNotMeasured;
-using urnw::advanced::LatencyMillis;
 using urnw::advanced::ProgressPercent;
 using urnw::advanced::SpeedIndicator;
 using urnw::advanced::SpeedIndicatorFor;
 using urnw::advanced::SpeedIndicatorKey;
-using urnw::advanced::SpeedIndicatorPercent;
 using urnw::advanced::SpeedLineText;
-using urnw::advanced::SpeedMbps;
 using urnw::advanced::SpeedRowLine;
 using urnw::advanced::SpeedRowLineFor;
 using urnw::advanced::SpeedRowName;
 using urnw::advanced::SpeedTestButton;
 using urnw::advanced::SpeedTestButtonFor;
 using urnw::advanced::SpeedTone;
+using urnw::advanced::SpeedToneFor;
 using urnw::advanced::StatusLineFor;
 using urnw::advanced::SummaryItem;
 
@@ -69,9 +67,10 @@ std::string Utf8(std::wstring_view text) {
   return out;
 }
 
-// A speed check row as the sheet shows it (AdvancedSheet::UpdateSpeedRow), with
-// the English store's words: dns_lookup_latency "{} ms",
-// provide_share_speed_mbps "{} Mbps", the figures 42 ms and 24 Mbps.
+// A speed check row as the sheet draws the sdk's (AdvancedSheet::UpdateSpeedRow:
+// its state, values, Slow, tone, indicator and progress), with the English
+// store's words: dns_lookup_latency "{} ms", provide_share_speed_mbps
+// "{} Mbps", the figures 42 ms and 24 Mbps.
 struct ShownRow {
   SpeedRowLine line;
   SpeedIndicator indicator = SpeedIndicator::None;
@@ -90,17 +89,17 @@ std::wstring English(std::optional<std::string_view> key) {
   return L"?" + std::wstring(key->begin(), key->end());
 }
 
-ShownRow Shown(std::string_view state, bool hasLatency, bool hasSpeed, bool slow, bool running,
-               double latencyProgress = 0, double speedProgress = 0) {
+ShownRow Shown(std::string_view state, bool hasLatency, bool hasSpeed, bool slow, std::string_view tone,
+               std::string_view indicator, double progress = 0) {
   ShownRow shown;
-  shown.line = SpeedRowLineFor(state, hasLatency, hasSpeed, slow, running);
-  shown.indicator = SpeedIndicatorFor(state, hasLatency, hasSpeed, running);
-  shown.percent = SpeedIndicatorPercent(shown.indicator, latencyProgress, speedProgress);
+  shown.line = SpeedRowLineFor(state, hasLatency, hasSpeed, slow, tone);
+  shown.indicator = SpeedIndicatorFor(indicator);
+  shown.percent = ProgressPercent(progress);
   const std::wstring dash{kNotMeasured};
   const std::wstring latency = (shown.line.latencyPending ? dash : std::wstring{L"42"}) + L" ms";
   const std::wstring speed = (shown.line.speedPending ? dash : std::wstring{L"24"}) + L" Mbps";
   const std::wstring word = English(shown.line.wordKey);
-  const std::wstring ringWords = English(SpeedIndicatorKey(shown.indicator));
+  const std::wstring ringWords = English(SpeedIndicatorKey(shown.indicator, state));
   shown.text = SpeedLineText(shown.line, latency, speed, word);
   shown.name = SpeedRowName(L"Berlin, Germany", shown.line, latency, speed, word, ringWords);
   return shown;
@@ -177,113 +176,101 @@ int main() {
   Check(!StatusLineFor("").has_value(), "no status: no line");
   Check(!StatusLineFor("speed_limited").has_value(), "an unknown status: no line");
 
-  // the speed check's button (owner, 2026-12-08): Test while no test runs, off
-  // with nothing to test; Stop testing while one runs, always on, secondary
-  const SpeedTestButton idle = SpeedTestButtonFor(false, true);
-  Check(idle.key == "advanced_test_providers" && idle.enabled && !idle.stops,
-        "no test running, providers listed: Test, on");
-  const SpeedTestButton nothing = SpeedTestButtonFor(false, false);
-  Check(nothing.key == "advanced_test_providers" && !nothing.enabled && !nothing.stops,
-        "no test running, nothing to test: Test, off as before");
-  const SpeedTestButton running = SpeedTestButtonFor(true, true);
-  Check(running.key == "advanced_speed_stop" && running.enabled && running.stops,
-        "a test running: Stop testing, on, stops it in the secondary style");
-  const SpeedTestButton emptied = SpeedTestButtonFor(true, false);
-  Check(emptied.key == "advanced_speed_stop" && emptied.enabled && emptied.stops,
-        "a test running with its list emptied: Stop testing, still on, so it can always be stopped");
+  // the speed check's button (owner, 2026-12-08), as the sdk's button value
+  // says: Test; Stop testing while a test runs, secondary; Test, off, with
+  // nothing to test; a value this build does not know, that off Test
+  const SpeedTestButton test = SpeedTestButtonFor("test");
+  Check(test.key == "advanced_test_providers" && test.enabled && !test.stops, "test: Test, on");
+  const SpeedTestButton stop = SpeedTestButtonFor("stop");
+  Check(stop.key == "advanced_speed_stop" && stop.enabled && stop.stops,
+        "stop: Stop testing, on, stops the test in the secondary style");
+  const SpeedTestButton disabled = SpeedTestButtonFor("disabled");
+  Check(disabled.key == "advanced_test_providers" && !disabled.enabled && !disabled.stops,
+        "disabled: Test, off");
+  const SpeedTestButton unknown = SpeedTestButtonFor("paused");
+  Check(unknown.key == "advanced_test_providers" && !unknown.enabled && !unknown.stops,
+        "a value this build does not know: Test, off");
 
-  // the Fixed IP backup's row, in every mode (owner, 2026-12-08): on with Fixed
-  // IP on and Unique IP off once the settings are read; off otherwise
-  Check(BackupRowEnabled(true, true, false), "Fixed IP on, Unique IP off: the backup row is on");
-  Check(!BackupRowEnabled(true, false, false), "Fixed IP off: the backup row is off");
+  // the Fixed IP backup's row, in every mode (owner, 2026-12-08): on where the
+  // sdk says Fixed IP applies and Unique IP is off, once the snapshot is
+  // loaded; off otherwise
+  Check(BackupRowEnabled(true, true, false), "available, Unique IP off: the backup row is on");
+  Check(!BackupRowEnabled(true, false, false), "Fixed IP does not apply: the backup row is off");
   Check(!BackupRowEnabled(true, true, true), "Unique IP on: the backup row is off (the sdk sets it aside)");
-  Check(!BackupRowEnabled(true, false, true), "Fixed IP off and Unique IP on: the backup row is off");
-  Check(!BackupRowEnabled(false, true, false), "the settings not read yet: the backup row is off");
+  Check(!BackupRowEnabled(true, false, true), "neither: the backup row is off");
+  Check(!BackupRowEnabled(false, true, false), "the snapshot not loaded yet: the backup row is off");
 
-  // A speed check row, one component (owner, 2026-12-08): the place, under it
-  // one metrics line, "42 ms · 24 Mbps", and one ring at the row's right edge.
+  // the sdk's tone as a text role
+  Check(SpeedToneFor("normal") == SpeedTone::Secondary && SpeedToneFor("faint") == SpeedTone::Faint &&
+            SpeedToneFor("warning") == SpeedTone::Warning && SpeedToneFor("loud") == SpeedTone::Secondary,
+        "normal, faint and warning are their text roles; a tone this build does not know is the secondary text");
+  // the sdk's indicator as drawn
+  Check(SpeedIndicatorFor("none") == SpeedIndicator::None && SpeedIndicatorFor("ring") == SpeedIndicator::Ring &&
+            SpeedIndicatorFor("spinner") == SpeedIndicator::Spinner &&
+            SpeedIndicatorFor("dash") == SpeedIndicator::Dash && SpeedIndicatorFor("glow") == SpeedIndicator::None,
+        "none, ring, spinner and dash are drawn as they say; an indicator this build does not know is nothing");
+
+  // A speed check row, one component (owner, 2026-12-08), as the sdk draws it:
+  // the place, under it one metrics line, "42 ms · 24 Mbps", in the sdk's
+  // tone, and the sdk's indicator at the row's right edge.
   const std::wstring kDashes = L"\u2014 ms \u00B7 \u2014 Mbps";
   Check(std::wstring{kNotMeasured} == L"\u2014" && std::wstring{kLineSeparator} == L" \u00B7 ",
         "a pending figure is an em dash; the line's parts are apart by a middle dot");
-  // never tested, no test running: the dashes, faint; no ring; read by its place
-  CheckRow(Shown("waiting", false, false, false, false), kDashes, SpeedTone::Faint, SpeedIndicator::None,
-           L"Berlin, Germany", "never tested, no test running");
-  CheckRow(Shown("", false, false, false, false), kDashes, SpeedTone::Faint, SpeedIndicator::None,
-           L"Berlin, Germany", "an unknown state, never tested, no test running");
-  // waiting in a running test: the dashes in the secondary text, the
-  // indeterminate ring, read as waiting
-  CheckRow(Shown("waiting", false, false, false, true), kDashes, SpeedTone::Secondary,
-           SpeedIndicator::Indeterminate, L"Berlin, Germany, Waiting", "waiting in a running test");
-  CheckRow(Shown("", false, false, false, true), kDashes, SpeedTone::Secondary, SpeedIndicator::Indeterminate,
-           L"Berlin, Germany, Waiting", "an unknown state in a running test reads as waiting");
-  // its latency being measured: the ring fills with the latency's progress,
-  // never the speed's
-  const ShownRow latency = Shown("testing_latency", false, false, false, true, 0.404, 0.9);
-  CheckRow(latency, kDashes, SpeedTone::Secondary, SpeedIndicator::Latency,
-           L"Berlin, Germany, Testing latency\u2026", "testing latency");
-  Check(latency.percent == 40, "testing latency: the ring at the latency's 40%, not the speed's");
-  // its speed being measured: the latency in, the speed's dash; the ring fills
-  // with the speed's progress
-  const ShownRow speed = Shown("testing_speed", true, false, false, true, 1, 0.75);
-  CheckRow(speed, L"42 ms \u00B7 \u2014 Mbps", SpeedTone::Secondary, SpeedIndicator::Speed,
+  // never tested: the dashes in the faint tone, no indicator; read by its place
+  CheckRow(Shown("waiting", false, false, false, "faint", "none"), kDashes, SpeedTone::Faint, SpeedIndicator::None,
+           L"Berlin, Germany", "never tested");
+  // waiting in a running test: the dashes, the spinner, read as waiting
+  CheckRow(Shown("waiting", false, false, false, "normal", "spinner"), kDashes, SpeedTone::Secondary,
+           SpeedIndicator::Spinner, L"Berlin, Germany, Waiting", "waiting in a running test");
+  // not in the running test: the dash, and no words for it
+  CheckRow(Shown("waiting", false, false, false, "faint", "dash"), kDashes, SpeedTone::Faint, SpeedIndicator::Dash,
+           L"Berlin, Germany", "not in the running test");
+  // its latency being measured: the ring at the sdk's progress, the latency's
+  // words
+  const ShownRow latency = Shown("testing_latency", false, false, false, "normal", "ring", 0.404);
+  CheckRow(latency, kDashes, SpeedTone::Secondary, SpeedIndicator::Ring, L"Berlin, Germany, Testing latency\u2026",
+           "testing latency");
+  Check(latency.percent == 40, "testing latency: the ring at 40% of the sdk's progress");
+  // its speed being measured: the latency in, the speed's dash; the speed's
+  // words
+  const ShownRow speed = Shown("testing_speed", true, false, false, "normal", "ring", 0.75);
+  CheckRow(speed, L"42 ms \u00B7 \u2014 Mbps", SpeedTone::Secondary, SpeedIndicator::Ring,
            L"Berlin, Germany, 42 ms, Testing speed\u2026", "testing speed");
-  Check(speed.percent == 75, "testing speed: the ring at the speed's 75%, not the latency's");
-  // waiting with a value still to come and nothing measured: the spinner
-  CheckRow(Shown("waiting", true, false, false, true), L"42 ms \u00B7 \u2014 Mbps", SpeedTone::Secondary,
-           SpeedIndicator::Indeterminate, L"Berlin, Germany, 42 ms, Waiting",
-           "waiting in a running test with the speed still to come");
-  // waiting with both values in from an earlier test: nothing to come, no ring
-  CheckRow(Shown("waiting", true, true, false, true), L"42 ms \u00B7 24 Mbps", SpeedTone::Secondary,
-           SpeedIndicator::None, L"Berlin, Germany, 42 ms, 24 Mbps",
-           "waiting in a running test with both values in");
-  CheckRow(Shown("waiting", true, true, false, false), L"42 ms \u00B7 24 Mbps", SpeedTone::Secondary,
-           SpeedIndicator::None, L"Berlin, Germany, 42 ms, 24 Mbps", "an earlier test's values, no test running");
-  // done: both values, no ring, while the test runs on and after
-  CheckRow(Shown("done", true, true, false, true), L"42 ms \u00B7 24 Mbps", SpeedTone::Secondary,
-           SpeedIndicator::None, L"Berlin, Germany, 42 ms, 24 Mbps", "done while the test runs on");
-  CheckRow(Shown("done", true, true, false, false), L"42 ms \u00B7 24 Mbps", SpeedTone::Secondary,
+  Check(speed.percent == 75, "testing speed: the ring at 75% of the sdk's progress");
+  // done: both values, nothing at the edge
+  CheckRow(Shown("done", true, true, false, "normal", "none"), L"42 ms \u00B7 24 Mbps", SpeedTone::Secondary,
            SpeedIndicator::None, L"Berlin, Germany, 42 ms, 24 Mbps", "done");
-  // done and slow: the whole line in the warning text with Slow after it
-  CheckRow(Shown("done", true, true, true, false), L"42 ms \u00B7 24 Mbps \u00B7 Slow", SpeedTone::Warning,
-           SpeedIndicator::None, L"Berlin, Germany, 42 ms, 24 Mbps, Slow", "done and slow");
-  // done with no speed (the download failed; the sdk judges it slow)
-  CheckRow(Shown("done", true, false, true, false), L"42 ms \u00B7 \u2014 Mbps \u00B7 Slow", SpeedTone::Warning,
-           SpeedIndicator::None, L"Berlin, Germany, 42 ms, Slow", "done with no speed");
+  // done and slow: the warning tone, Slow after the values
+  CheckRow(Shown("done", true, true, true, "warning", "none"), L"42 ms \u00B7 24 Mbps \u00B7 Slow",
+           SpeedTone::Warning, SpeedIndicator::None, L"Berlin, Germany, 42 ms, 24 Mbps, Slow", "done and slow");
+  // done with no speed: the speed's dash and Slow
+  CheckRow(Shown("done", true, false, true, "warning", "none"), L"42 ms \u00B7 \u2014 Mbps \u00B7 Slow",
+           SpeedTone::Warning, SpeedIndicator::None, L"Berlin, Germany, 42 ms, Slow", "done with no speed");
   // Slow only once the test is done
-  CheckRow(Shown("testing_speed", true, false, true, true), L"42 ms \u00B7 \u2014 Mbps", SpeedTone::Secondary,
-           SpeedIndicator::Speed, L"Berlin, Germany, 42 ms, Testing speed\u2026", "slow while still being tested");
-  // no answer: the words in place of the line, in the warning text; no ring
-  CheckRow(Shown("no_answer", false, false, true, true), L"No answer", SpeedTone::Warning, SpeedIndicator::None,
-           L"Berlin, Germany, No answer", "no answer while the test runs on");
-  CheckRow(Shown("no_answer", false, false, true, false), L"No answer", SpeedTone::Warning, SpeedIndicator::None,
-           L"Berlin, Germany, No answer", "no answer");
-  CheckRow(Shown("no_answer", true, false, true, false), L"No answer", SpeedTone::Warning, SpeedIndicator::None,
-           L"Berlin, Germany, No answer", "no answer after a latency");
-  // the ring's words and value
-  Check(SpeedIndicatorKey(SpeedIndicator::Indeterminate) == std::optional<std::string_view>{"advanced_speed_waiting"},
-        "the spinning ring reads the waiting words");
-  Check(SpeedIndicatorKey(SpeedIndicator::Latency) ==
+  CheckRow(Shown("testing_speed", true, false, true, "normal", "ring", 0.2), L"42 ms \u00B7 \u2014 Mbps",
+           SpeedTone::Secondary, SpeedIndicator::Ring, L"Berlin, Germany, 42 ms, Testing speed\u2026",
+           "slow while still being tested");
+  // no answer: the words in place of the line, in the warning tone
+  CheckRow(Shown("no_answer", false, false, true, "warning", "none"), L"No answer", SpeedTone::Warning,
+           SpeedIndicator::None, L"Berlin, Germany, No answer", "no answer");
+  CheckRow(Shown("no_answer", true, false, true, "warning", "none"), L"No answer", SpeedTone::Warning,
+           SpeedIndicator::None, L"Berlin, Germany, No answer", "no answer after a latency");
+  // the indicator's words
+  Check(SpeedIndicatorKey(SpeedIndicator::Spinner, "waiting") ==
+            std::optional<std::string_view>{"advanced_speed_waiting"},
+        "the spinner reads the waiting words");
+  Check(SpeedIndicatorKey(SpeedIndicator::Ring, "testing_latency") ==
             std::optional<std::string_view>{"advanced_speed_testing_latency"},
-        "the ring filling with the latency reads the testing latency words");
-  Check(SpeedIndicatorKey(SpeedIndicator::Speed) == std::optional<std::string_view>{"advanced_speed_testing_speed"},
-        "the ring filling with the speed reads the testing speed words");
-  Check(!SpeedIndicatorKey(SpeedIndicator::None).has_value(), "the empty ring has no words");
-  Check(SpeedIndicatorPercent(SpeedIndicator::Indeterminate, 0.5, 0.5) == 0 &&
-            SpeedIndicatorPercent(SpeedIndicator::None, 0.5, 0.5) == 0,
-        "only a filling ring has a value");
+        "the ring measuring the latency reads the testing latency words");
+  Check(SpeedIndicatorKey(SpeedIndicator::Ring, "testing_speed") ==
+            std::optional<std::string_view>{"advanced_speed_testing_speed"},
+        "the ring measuring the speed reads the testing speed words");
+  Check(!SpeedIndicatorKey(SpeedIndicator::Dash, "waiting").has_value() &&
+            !SpeedIndicatorKey(SpeedIndicator::None, "done").has_value(),
+        "the dash and nothing have no words");
   Check(ProgressPercent(0) == 0 && ProgressPercent(0.404) == 40 && ProgressPercent(1) == 100 &&
             ProgressPercent(1.7) == 100 && ProgressPercent(-1) == 0,
         "progress reads as a whole percentage, 0 to 100");
-
-  // a row's latency and speed
-  Check(LatencyMillis(42.4) == 42, "42.4 ms reads 42");
-  Check(LatencyMillis(42.5) == 43, "42.5 ms reads 43");
-  Check(LatencyMillis(0) == 0, "no latency reads 0");
-  Check(SpeedMbps(1'250'000) == 10, "1,250,000 bytes per second is 10 Mbps");
-  Check(SpeedMbps(12'500'000) == 100, "12,500,000 bytes per second is 100 Mbps");
-  Check(SpeedMbps(60'000) == 1, "under one Mbps reads one");
-  Check(SpeedMbps(0) == 0, "no speed reads 0");
-  Check(SpeedMbps(-5) == 0, "a negative speed reads 0");
 
   std::cout << gCases << " cases, " << gFailures << " failures\n";
   return gFailures == 0 ? 0 : 1;

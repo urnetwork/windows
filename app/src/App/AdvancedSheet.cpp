@@ -15,7 +15,6 @@
 
 #include "AdvancedPresentation.h"
 #include "Localization.h"
-#include "ProviderLocations.h"  // PlaceLabel: a provider named as the provider list names it
 #include "LocationFeed.h"  // TrimLocationQuery
 #include "Log.h"
 #include "PageContext.h"
@@ -181,18 +180,6 @@ bool SamePlace(urnet::ConnectLocation const& a, urnet::ConnectLocation const& b)
          p.location_group_id == q.location_group_id && p.best_available == q.best_available;
 }
 
-// A speed check row's provider, named as the provider list names it: "City,
-// Region, Country" of what is known (ProviderLocations.h PlaceLabel), or the
-// list's unknown-location words.
-hstring ResultPlace(urnet::ProviderSpeedResult const& result) {
-  ProviderLocationRow row;
-  row.city = result.City;
-  row.region = result.Region;
-  row.country = result.Country;
-  const std::string place = PlaceLabel(row);
-  return place.empty() ? Loc("provider_location_unknown") : H(place);
-}
-
 // A speed check row's ring box (owner, 2026-12-08: "a single progress
 // spinner ... aligned to the right side of the row"): kept when the ring is
 // empty, so the row never moves.
@@ -236,15 +223,17 @@ void ApplySpeedTestStyle(Button const& button, bool secondary) {
   }
 }
 
-// The ring as its SpeedIndicator says: filling with the measured metric's
-// progress, spinning, or empty in its kept box; named with the ring's words.
-void ApplySpeedRing(ProgressRing const& ring, advanced::SpeedIndicator indicator, int percent,
-                    std::wstring const& words) {
-  const bool shown = indicator != advanced::SpeedIndicator::None;
-  ring.Visibility(shown ? Visibility::Visible : Visibility::Collapsed);
-  ring.IsActive(shown);
-  if (!shown) return;
-  ring.IsIndeterminate(indicator == advanced::SpeedIndicator::Indeterminate);
+// The indicator as the sdk's says: the ring filling with the measured
+// metric's progress, or spinning; the dash; or its kept box empty. The ring is
+// named with its words.
+void ApplySpeedIndicator(ProgressRing const& ring, TextBlock const& dash, advanced::SpeedIndicator indicator,
+                         int percent, std::wstring const& words) {
+  const bool ringed = indicator == advanced::SpeedIndicator::Ring || indicator == advanced::SpeedIndicator::Spinner;
+  dash.Visibility(indicator == advanced::SpeedIndicator::Dash ? Visibility::Visible : Visibility::Collapsed);
+  ring.Visibility(ringed ? Visibility::Visible : Visibility::Collapsed);
+  ring.IsActive(ringed);
+  if (!ringed) return;
+  ring.IsIndeterminate(indicator == advanced::SpeedIndicator::Spinner);
   ring.Value(percent);
   AutomationProperties::SetName(ring, hstring{words});
 }
@@ -339,9 +328,8 @@ void AdvancedSheet::Build(XamlRoot const& root) {
     if (auto self = weak.lock()) self->SearchBackups();
   });
 
-  // the newest the sdk published; its next read comes as a push
-  settings_ = sdk_.StoredAdvancedSettings();
-  exitFilterStatus_ = sdk_.ExitFilterStatus();
+  // nothing to change until the controller's first snapshot, which the page
+  // hands on as soon as the controller opens (SdkHost::OpenAdvancedSettings)
   Render();
 }
 
@@ -360,7 +348,10 @@ FrameworkElement AdvancedSheet::BuildEditor() {
   reset.Content(box_value(Loc("advanced_reset_defaults")));
   reset.Padding(Thickness{0, 0, 0, 0});
   reset.Click([weak = weak_from_this()](auto const&, auto const&) {
-    if (auto self = weak.lock()) self->sdk_.ResetAdvancedToDefaults();
+    if (auto self = weak.lock()) {
+      self->sdk_.PostAdvancedAction("reset the advanced settings",
+                                    [](urnet::AdvancedSettingsViewController const& vc) { vc.resetToDefaults(); });
+    }
   });
   content.Children().Append(reset);
   return content;
@@ -394,28 +385,18 @@ FrameworkElement AdvancedSheet::BuildProviders() {
     more = StepButton(kMoreGlyph, Loc("advanced_more"));
     Grid::SetColumn(more, 3);
     row.Children().Append(more);
+    // the controller steps the count inside its bounds, and keeps the fewest
+    // at most the most; its snapshot shows what it did
     auto step = [weak = weak_from_this(), isMin](int64_t by) {
       auto self = weak.lock();
-      if (!self || !self->settings_.read) return;
-      // shown at once; the sdk moves it inside its bounds and its read follows
+      if (!self || !self->snapshot_.Loaded) return;
       if (isMin) {
-        self->settings_.minProviders = std::clamp(self->settings_.minProviders + by,
-                                                  self->settings_.minProvidersLowerBound,
-                                                  self->settings_.minProvidersUpperBound);
-        if (self->settings_.maxProviders < self->settings_.minProviders) {
-          self->settings_.maxProviders = self->settings_.minProviders;
-        }
-        self->sdk_.SetMinProviders(self->settings_.minProviders);
+        self->sdk_.PostAdvancedAction("step the fewest providers",
+                                      [by](urnet::AdvancedSettingsViewController const& vc) { vc.stepMinProviders(by); });
       } else {
-        self->settings_.maxProviders = std::clamp(self->settings_.maxProviders + by,
-                                                  self->settings_.maxProvidersLowerBound,
-                                                  self->settings_.maxProvidersUpperBound);
-        if (self->settings_.maxProviders < self->settings_.minProviders) {
-          self->settings_.minProviders = self->settings_.maxProviders;
-        }
-        self->sdk_.SetMaxProviders(self->settings_.maxProviders);
+        self->sdk_.PostAdvancedAction("step the most providers",
+                                      [by](urnet::AdvancedSettingsViewController const& vc) { vc.stepMaxProviders(by); });
       }
-      self->Render();
     };
     fewer.Click([step](auto const&, auto const&) { step(-1); });
     more.Click([step](auto const&, auto const&) { step(1); });
@@ -494,11 +475,15 @@ FrameworkElement AdvancedSheet::BuildSpeedCheck() {
   testButton_.Click([weak = weak_from_this()](auto const&, auto const&) {
     auto self = weak.lock();
     if (!self) return;
-    // Stop testing while a test runs, else Test
-    if (self->speedCheck_.running) {
-      self->sdk_.StopTest();
+    // Stop testing while the sdk's button says stop, else Test
+    if (advanced::SpeedTestButtonFor(self->snapshot_.SpeedButton).stops) {
+      self->sdk_.PostAdvancedAction("stop the speed test",
+                                    [](urnet::AdvancedSettingsViewController const& vc) { vc.stopTest(); });
     } else {
-      self->sdk_.TestConnectedProviders();
+      self->sdk_.PostAdvancedAction("test the connected providers",
+                                    [](urnet::AdvancedSettingsViewController const& vc) {
+                                      vc.testConnectedProviders();
+                                    });
     }
   });
   section.Children().Append(testButton_);
@@ -516,7 +501,10 @@ FrameworkElement AdvancedSheet::BuildSpeedCheck() {
   removeSlow_.Content(box_value(Loc("advanced_remove_slow_providers")));
   removeSlow_.Padding(Thickness{0, 0, 0, 0});
   removeSlow_.Click([weak = weak_from_this()](auto const&, auto const&) {
-    if (auto self = weak.lock()) self->sdk_.RemoveSlowProviders(nullptr);
+    if (auto self = weak.lock()) {
+      self->sdk_.PostAdvancedAction("remove the slow providers",
+                                    [](urnet::AdvancedSettingsViewController const& vc) { vc.removeSlowProviders(); });
+    }
   });
   section.Children().Append(removeSlow_);
   return section;
@@ -568,43 +556,35 @@ FrameworkElement AdvancedSheet::BuildBackup() {
   return section;
 }
 
-void AdvancedSheet::ApplySettings(SdkHost::AdvancedSettings const& settings) {
-  settings_ = settings;
+void AdvancedSheet::ApplySnapshot(urnet::AdvancedSettingsSnapshot snapshot) {
+  snapshot_ = std::move(snapshot);
   Render();
   if (carrierRows_) RenderCarriers();
   if (backupRows_) RenderBackups();
 }
 
-void AdvancedSheet::ApplyExitFilterStatus(std::string const& status) {
-  exitFilterStatus_ = status;
-  Render();
-}
-
-void AdvancedSheet::ApplySpeedCheck(SdkHost::SpeedCheck const& check) {
-  speedCheck_ = check;
-  RenderSpeedCheck();
-}
-
 void AdvancedSheet::Render() {
   if (!minValue_) return;
   applying_ = true;
-  const bool read = settings_.read;
-  minValue_.Text(read ? hstring{std::to_wstring(settings_.minProviders)} : hstring{});
-  maxValue_.Text(read ? hstring{std::to_wstring(settings_.maxProviders)} : hstring{});
-  minFewer_.IsEnabled(read && settings_.minProvidersLowerBound < settings_.minProviders);
-  minMore_.IsEnabled(read && settings_.minProviders < settings_.minProvidersUpperBound);
-  maxFewer_.IsEnabled(read && settings_.maxProvidersLowerBound < settings_.maxProviders);
-  maxMore_.IsEnabled(read && settings_.maxProviders < settings_.maxProvidersUpperBound);
+  const urnet::AdvancedSettingsSnapshot& snapshot = snapshot_;
+  const bool read = snapshot.Loaded;
+  // the counts in the controller's bounds: a stepper is off at its bound
+  minValue_.Text(read ? hstring{std::to_wstring(snapshot.MinProviders)} : hstring{});
+  maxValue_.Text(read ? hstring{std::to_wstring(snapshot.MaxProviders)} : hstring{});
+  minFewer_.IsEnabled(read && snapshot.MinProvidersLowerBound < snapshot.MinProviders);
+  minMore_.IsEnabled(read && snapshot.MinProviders < snapshot.MinProvidersUpperBound);
+  maxFewer_.IsEnabled(read && snapshot.MaxProvidersLowerBound < snapshot.MaxProviders);
+  maxMore_.IsEnabled(read && snapshot.MaxProviders < snapshot.MaxProvidersUpperBound);
   residential_.IsEnabled(read);
   uniqueIp_.IsEnabled(read);
-  residential_.IsOn(settings_.residentialOnly);
-  uniqueIp_.IsOn(settings_.uniqueIp);
+  residential_.IsOn(snapshot.ResidentialOnly);
+  uniqueIp_.IsOn(snapshot.UniqueIp);
   applying_ = false;
 
   // the exit filter status where it is about: the exit type's under the
   // switches; the carrier's is the carrier's note, which says it in amber
-  const bool carrierStatus = exitFilterStatus_ == advanced::kStatusCarrierUnsupported;
-  const auto line = carrierStatus ? std::nullopt : advanced::StatusLineFor(exitFilterStatus_);
+  const bool carrierStatus = snapshot.ExitFilterStatus == advanced::kStatusCarrierUnsupported;
+  const auto line = carrierStatus ? std::nullopt : advanced::StatusLineFor(snapshot.ExitFilterStatus);
   const bool pro = actions_.isPro && actions_.isPro();
   statusText_.Text(line ? Loc(line->key) : hstring{});
   statusText_.Visibility(line ? Visibility::Visible : Visibility::Collapsed);
@@ -614,38 +594,40 @@ void AdvancedSheet::Render() {
 
   // the sdk sets the carrier and Fixed IP's backup aside while Unique IP is
   // on: their rows grey out (the row style's disabled state); the backup's
-  // also while Fixed IP is off, still showing the backup or None, its note
-  // saying it works with Fixed IP on
-  const bool fixedIp = actions_.isFixedIp && actions_.isFixedIp();
-  carrierRow_.IsEnabled(read && !settings_.uniqueIp);
-  backupRow_.IsEnabled(advanced::BackupRowEnabled(read, fixedIp, settings_.uniqueIp));
+  // also where Fixed IP does not apply (the snapshot's FixedIpBackupAvailable),
+  // still showing the backup or None, its note saying it works with Fixed IP
+  // on. Until the sdk names each row's own state.
+  carrierRow_.IsEnabled(read && !snapshot.UniqueIp);
+  backupRow_.IsEnabled(advanced::BackupRowEnabled(read, snapshot.FixedIpBackupAvailable, snapshot.UniqueIp));
   // and say why, under each
-  const Visibility unused = read && settings_.uniqueIp ? Visibility::Visible : Visibility::Collapsed;
+  const Visibility unused = read && snapshot.UniqueIp ? Visibility::Visible : Visibility::Collapsed;
   carrierUnused_.Visibility(unused);
   backupUnused_.Visibility(unused);
-  carrierValue_.Text(settings_.carrierId.empty() ? Loc("advanced_carrier_any") : H(settings_.carrierName));
+  carrierValue_.Text(snapshot.CarrierId.empty() ? Loc("advanced_carrier_any") : H(snapshot.CarrierName));
   // the published read of the list (SdkHost::ExcludedExitLocations): no wait
   excludedValue_.Text(hstring{std::to_wstring(sdk_.ExcludedExitLocations().size())});
-  backupValue_.Text(settings_.fixedIpBackup ? PlaceName(*settings_.fixedIpBackup) : Loc("none"));
+  backupValue_.Text(snapshot.FixedIpBackup ? PlaceName(*snapshot.FixedIpBackup) : Loc("none"));
   RenderSpeedCheck();
 }
 
 void AdvancedSheet::RenderSpeedCheck() {
   if (!testButton_) return;
-  // the list from the start; in its place, with Test off, the line that says
-  // why there is none: not connected, or connected with no providers yet
-  const bool connected = speedCheck_.open && speedCheck_.connected;
-  const bool listed = connected && !speedCheck_.results.empty();
-  // Test, off with nothing to test; while a test runs Stop testing (owner,
-  // 2026-12-08: "There needs to be a way to stop testing"), on, in the
-  // secondary style, in the same place at the same size
-  const advanced::SpeedTestButton button = advanced::SpeedTestButtonFor(speedCheck_.running, listed);
+  // the list from the start; in its place, the line that says why there is
+  // none: not connected, or connected with no providers yet
+  static const urnet::AdvancedSpeedRowList kNoRows;
+  const urnet::AdvancedSpeedRowList& results = snapshot_.SpeedRows ? *snapshot_.SpeedRows : kNoRows;
+  const bool connected = snapshot_.Loaded && snapshot_.SpeedConnected;
+  const bool listed = connected && !results.empty();
+  // the sdk's button: Test, off with nothing to test; while a test runs Stop
+  // testing (owner, 2026-12-08: "There needs to be a way to stop testing"),
+  // in the secondary style, in the same place at the same size
+  const advanced::SpeedTestButton button = advanced::SpeedTestButtonFor(snapshot_.SpeedButton);
   testLabel_.Opacity(button.stops ? 0 : 1);
   stopLabel_.Opacity(button.stops ? 1 : 0);
   AutomationProperties::SetName(testButton_, Loc(button.key));
   ApplySpeedTestStyle(testButton_, button.stops);
   testButton_.IsEnabled(button.enabled);
-  removeSlow_.IsEnabled(listed && !speedCheck_.running && speedCheck_.hasSlowProviders);
+  removeSlow_.IsEnabled(listed && snapshot_.SpeedHasSlowProviders);
   speedRows_.Visibility(listed ? Visibility::Visible : Visibility::Collapsed);
   speedEmpty_.Visibility(listed ? Visibility::Collapsed : Visibility::Visible);
   speedEmpty_.Text(Loc(connected ? "conn_finding_providers" : "advanced_speed_connect_first"));
@@ -654,13 +636,13 @@ void AdvancedSheet::RenderSpeedCheck() {
   // place and never moves; a provider gone leaves, a new one takes its place
   std::vector<SpeedRow> rows;
   if (listed) {
-    for (urnet::ProviderSpeedResult const& result : speedCheck_.results) {
+    for (urnet::AdvancedSpeedRow const& result : results) {
       const std::string clientId = result.ClientId.value_or(std::string());
       auto kept = std::find_if(speedRowList_.begin(), speedRowList_.end(), [&clientId](SpeedRow const& row) {
         return !clientId.empty() && row.clientId == clientId;
       });
       SpeedRow row = kept != speedRowList_.end() ? *kept : MakeSpeedRow(clientId);
-      UpdateSpeedRow(row, result, speedCheck_.running);
+      UpdateSpeedRow(row, result);
       rows.push_back(row);
     }
   }
@@ -704,6 +686,13 @@ AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(std::string const& clientId)
   row.ring = MakeSpeedRing();
   Grid::SetColumn(row.ring, 1);
   row.root.Children().Append(row.ring);
+  // a row not in the running test: a dash in the ring's box
+  row.dash = Text(hstring{std::wstring{advanced::kNotMeasured}}, 12, colors::FaintBrush());
+  row.dash.HorizontalAlignment(HorizontalAlignment::Center);
+  row.dash.Visibility(Visibility::Collapsed);
+  AutomationProperties::SetAccessibilityView(row.dash, Automation::Peers::AccessibilityView::Raw);
+  Grid::SetColumn(row.dash, 1);
+  row.root.Children().Append(row.dash);
 
   // the row's remove button: a tab stop, named for a screen reader, its
   // tooltip the same words (owner: "a remove icon next to each result")
@@ -717,47 +706,48 @@ AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(std::string const& clientId)
   row.remove.Content(Glyph(kRemoveGlyph, 12, colors::MutedBrush()));
   AutomationProperties::SetName(row.remove, Loc("advanced_remove_provider"));
   ToolTipService::SetToolTip(row.remove, box_value(Loc("advanced_remove_provider")));
-  row.remove.IsEnabled(!clientId.empty());
+  row.remove.IsEnabled(false);
   // weakly: the button is the row's own child
   row.remove.Click([weak = weak_from_this(), clientId, root = winrt::make_weak(row.root)](auto const&, auto const&) {
     auto self = weak.lock();
     if (!self || clientId.empty()) return;
-    // gone at once; the sdk drops the row and its next read agrees
+    // gone at once; the controller drops the row and its next snapshot agrees
     if (auto shown = root.get()) shown.Visibility(Visibility::Collapsed);
-    self->sdk_.RemoveProvider(clientId);
+    self->sdk_.PostAdvancedAction("remove a provider", [clientId](urnet::AdvancedSettingsViewController const& vc) {
+      vc.removeProvider(clientId);
+    });
   });
   Grid::SetColumn(row.remove, 2);
   row.root.Children().Append(row.remove);
   return row;
 }
 
-void AdvancedSheet::UpdateSpeedRow(SpeedRow const& row, urnet::ProviderSpeedResult const& result, bool running) {
-  const hstring place = ResultPlace(result);
+void AdvancedSheet::UpdateSpeedRow(SpeedRow const& row, urnet::AdvancedSpeedRow const& result) {
+  // named as the provider list names it, by the sdk; its unknown-location
+  // words for none
+  const hstring place = result.Place.empty() ? Loc("provider_location_unknown") : H(result.Place);
   row.place.Text(place);
-  // the metrics line: each value with its unit, "—" for one not measured yet;
-  // the faint text for a row never tested while no test runs; Slow after a
-  // slow one's values once its test is done, and No answer in their place, in
-  // the warning text
+  // the metrics line: each value the sdk measured, with its unit, "—" for one
+  // not measured yet; Slow after a slow one's values once its test is done,
+  // and No answer in their place; in the text role of the sdk's tone
   const advanced::SpeedRowLine line =
-      advanced::SpeedRowLineFor(result.State, result.HasLatency, result.HasSpeed, result.Slow, running);
+      advanced::SpeedRowLineFor(result.State, result.HasLatency, result.HasSpeed, result.Slow, result.Tone);
   const std::wstring dash{advanced::kNotMeasured};
-  const std::wstring latency =
-      line.latencyPending ? urnw::Format("dns_lookup_latency", dash)
-                          : urnw::Format("dns_lookup_latency", advanced::LatencyMillis(result.LatencyMillis));
-  const std::wstring speed =
-      line.speedPending ? urnw::Format("provide_share_speed_mbps", dash)
-                        : urnw::Format("provide_share_speed_mbps", advanced::SpeedMbps(result.SpeedBytesPerSecond));
+  const std::wstring latency = line.latencyPending ? urnw::Format("dns_lookup_latency", dash)
+                                                   : urnw::Format("dns_lookup_latency", result.LatencyMillis);
+  const std::wstring speed = line.speedPending ? urnw::Format("provide_share_speed_mbps", dash)
+                                               : urnw::Format("provide_share_speed_mbps", result.SpeedMbps);
   const std::wstring word = line.wordKey ? std::wstring{Loc(*line.wordKey)} : std::wstring{};
   row.metrics.Text(hstring{advanced::SpeedLineText(line, latency, speed, word)});
   row.metrics.Foreground(SpeedToneBrush(line.tone));
-  // the ring: the measured metric's progress, a spinner while a value is
-  // still to come and nothing is measured, else empty
-  const advanced::SpeedIndicator indicator =
-      advanced::SpeedIndicatorFor(result.State, result.HasLatency, result.HasSpeed, running);
-  const auto ringKey = advanced::SpeedIndicatorKey(indicator);
+  // the indicator as the sdk's says, its progress a whole percentage
+  const advanced::SpeedIndicator indicator = advanced::SpeedIndicatorFor(result.Indicator);
+  const auto ringKey = advanced::SpeedIndicatorKey(indicator, result.State);
   const std::wstring ringWords = ringKey ? std::wstring{Loc(*ringKey)} : std::wstring{};
-  ApplySpeedRing(row.ring, indicator,
-                 advanced::SpeedIndicatorPercent(indicator, result.LatencyProgress, result.SpeedProgress), ringWords);
+  ApplySpeedIndicator(row.ring, row.dash, indicator, advanced::ProgressPercent(result.IndicatorProgress), ringWords);
+  // the remove button where the sdk says it applies: a provider of the
+  // connection
+  row.remove.IsEnabled(result.Removable && !row.clientId.empty());
   // read as one: the place, then the values or the state; the remove button,
   // the row's tab stop, says which row it removes
   const hstring name{advanced::SpeedRowName(place, line, latency, speed, word, ringWords)};
@@ -776,15 +766,14 @@ void AdvancedSheet::OnProSetting(bool on, bool residential) {
     return;
   }
   if (residential) {
-    settings_.residentialOnly = on;
-    sdk_.SetResidentialOnly(on);
+    sdk_.PostAdvancedAction("set residential exits only",
+                            [on](urnet::AdvancedSettingsViewController const& vc) { vc.setResidentialOnly(on); });
   } else {
-    settings_.uniqueIp = on;
-    sdk_.SetUniqueIp(on);
+    sdk_.PostAdvancedAction("set unique ip",
+                            [on](urnet::AdvancedSettingsViewController const& vc) { vc.setUniqueIp(on); });
   }
-  // shown at once (the carrier's and the backup's rows with Unique IP); the
-  // sdk's read follows
-  Render();
+  // the switch shows the user's choice until the controller's snapshot says
+  // what it applied
 }
 
 void AdvancedSheet::CloseFor(Next next, std::string feature) {
@@ -819,50 +808,37 @@ void AdvancedSheet::ShowCarriers() {
   page.Children().Append(scroll);
   host_.Children().Append(page);
 
-  // the carriers the providers of the place in use report
-  carriersLoading_ = true;
-  carriers_.clear();
+  // the carriers the controller asked for where the connection would draw
   RenderCarriers();
-  const uint64_t sequence = ++carriersSequence_;
-  auto queue = dialog_.DispatcherQueue();
-  std::weak_ptr<AdvancedSheet> weak = weak_from_this();
-  sdk_.FindProviderCarriers(sdk_.SelectedLocation(),
-                            [queue, weak, sequence](std::vector<urnet::ProviderCarrier> carriers, bool) {
-                              // a failed call leaves Any, the one choice that needs no data
-                              queue.TryEnqueue([weak, sequence, carriers = std::move(carriers)]() mutable {
-                                auto self = weak.lock();
-                                if (!self || self->carriersSequence_ != sequence) return;
-                                self->carriersLoading_ = false;
-                                self->carriers_ = std::move(carriers);
-                                self->RenderCarriers();
-                              });
-                            });
 }
 
 void AdvancedSheet::RenderCarriers() {
   if (!carrierRows_) return;
   carrierRows_.Children().Clear();
   auto choose = [this](std::string id, std::string name) {
-    settings_.carrierId = id;
-    settings_.carrierName = name;
-    sdk_.SetCarrier(std::move(id), std::move(name));
+    sdk_.PostAdvancedAction("set the carrier", [id, name](urnet::AdvancedSettingsViewController const& vc) {
+      vc.setCarrier(id, name);
+    });
     ShowEditor();
   };
   // Any first, always there
-  Button any = ChoiceRow(Loc("advanced_carrier_any"), hstring{}, settings_.carrierId.empty());
+  Button any = ChoiceRow(Loc("advanced_carrier_any"), hstring{}, snapshot_.CarrierId.empty());
   any.Click([weak = weak_from_this(), choose](auto const&, auto const&) {
     if (auto self = weak.lock()) choose(std::string(), std::string());
   });
   carrierRows_.Children().Append(any);
-  for (urnet::ProviderCarrier const& carrier : carriers_) {
-    Button row = ChoiceRow(H(carrier.name), hstring{urnw::Plural("widget_provider_count", carrier.provider_count)},
-                           carrier.carrier_id == settings_.carrierId);
-    row.Click([weak = weak_from_this(), choose, id = carrier.carrier_id, name = carrier.name](auto const&, auto const&) {
-      if (auto self = weak.lock()) choose(id, name);
-    });
-    carrierRows_.Children().Append(row);
+  if (snapshot_.Carriers) {
+    for (urnet::AdvancedCarrier const& carrier : *snapshot_.Carriers) {
+      Button row = ChoiceRow(H(carrier.Name), hstring{urnw::Plural("widget_provider_count", carrier.ProviderCount)},
+                             carrier.Selected);
+      row.Click([weak = weak_from_this(), choose, id = carrier.CarrierId, name = carrier.Name](auto const&,
+                                                                                              auto const&) {
+        if (auto self = weak.lock()) choose(id, name);
+      });
+      carrierRows_.Children().Append(row);
+    }
   }
-  if (carriersLoading_) {
+  if (snapshot_.CarriersLoading) {
     ProgressRing ring;
     ring.IsActive(true);
     ring.Width(20);
@@ -870,6 +846,22 @@ void AdvancedSheet::RenderCarriers() {
     ring.HorizontalAlignment(HorizontalAlignment::Left);
     ring.Margin(Thickness{12, 8, 0, 0});
     carrierRows_.Children().Append(ring);
+  } else if (snapshot_.CarriersFailed) {
+    // the ask failed: Any still applies, and Try again asks again
+    StackPanel failed;
+    failed.Spacing(6);
+    failed.Margin(Thickness{12, 8, 0, 0});
+    failed.Children().Append(Note(Loc("load_failed")));
+    Button retry;
+    retry.Content(box_value(Loc("try_again")));
+    retry.Click([weak = weak_from_this()](auto const&, auto const&) {
+      if (auto self = weak.lock()) {
+        self->sdk_.PostAdvancedAction("ask the carriers again",
+                                      [](urnet::AdvancedSettingsViewController const& vc) { vc.reloadCarriers(); });
+      }
+    });
+    failed.Children().Append(retry);
+    carrierRows_.Children().Append(failed);
   }
 }
 
@@ -948,24 +940,26 @@ void AdvancedSheet::RenderBackups() {
   if (!backupRows_) return;
   backupRows_.Children().Clear();
   auto choose = [this](std::optional<urnet::ConnectLocation> place) {
-    settings_.fixedIpBackup = place;
-    sdk_.SetFixedIpBackup(std::move(place));
+    sdk_.PostAdvancedAction("set the fixed ip backup", [place](urnet::AdvancedSettingsViewController const& vc) {
+      vc.setFixedIpBackup(place);
+    });
     ShowEditor();
   };
+  const std::optional<urnet::ConnectLocation>& backup = snapshot_.FixedIpBackup;
   // None first, always there
-  Button none = ChoiceRow(Loc("none"), hstring{}, !settings_.fixedIpBackup.has_value());
+  Button none = ChoiceRow(Loc("none"), hstring{}, !backup.has_value());
   none.Click([weak = weak_from_this(), choose](auto const&, auto const&) {
     if (auto self = weak.lock()) choose(std::nullopt);
   });
   backupRows_.Children().Append(none);
   // the backup kept, then the search's places
   std::vector<urnet::ConnectLocation> places;
-  if (settings_.fixedIpBackup) places.push_back(*settings_.fixedIpBackup);
+  if (backup) places.push_back(*backup);
   for (urnet::ConnectLocation const& place : backups_) {
-    if (!settings_.fixedIpBackup || !SamePlace(*settings_.fixedIpBackup, place)) places.push_back(place);
+    if (!backup || !SamePlace(*backup, place)) places.push_back(place);
   }
   for (urnet::ConnectLocation const& place : places) {
-    const bool chosen = settings_.fixedIpBackup && SamePlace(*settings_.fixedIpBackup, place);
+    const bool chosen = backup && SamePlace(*backup, place);
     Button row = ChoiceRow(PlaceName(place), hstring{}, chosen);
     row.Click([weak = weak_from_this(), choose, place](auto const&, auto const&) {
       if (auto self = weak.lock()) choose(place);

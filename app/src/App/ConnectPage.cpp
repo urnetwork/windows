@@ -68,6 +68,16 @@ static_assert(std::string_view(urnet::ProviderSpeedStateTestingLatency) == advan
 static_assert(std::string_view(urnet::ProviderSpeedStateTestingSpeed) == advanced::kSpeedTestingSpeed);
 static_assert(std::string_view(urnet::ProviderSpeedStateDone) == advanced::kSpeedDone);
 static_assert(std::string_view(urnet::ProviderSpeedStateNoAnswer) == advanced::kSpeedNoAnswer);
+static_assert(std::string_view(urnet::ProviderSpeedIndicatorNone) == advanced::kIndicatorNone);
+static_assert(std::string_view(urnet::ProviderSpeedIndicatorRing) == advanced::kIndicatorRing);
+static_assert(std::string_view(urnet::ProviderSpeedIndicatorSpinner) == advanced::kIndicatorSpinner);
+static_assert(std::string_view(urnet::ProviderSpeedIndicatorDash) == advanced::kIndicatorDash);
+static_assert(std::string_view(urnet::ProviderSpeedToneNormal) == advanced::kToneNormal);
+static_assert(std::string_view(urnet::ProviderSpeedToneFaint) == advanced::kToneFaint);
+static_assert(std::string_view(urnet::ProviderSpeedToneWarning) == advanced::kToneWarning);
+static_assert(std::string_view(urnet::ProviderSpeedButtonTest) == advanced::kButtonTest);
+static_assert(std::string_view(urnet::ProviderSpeedButtonStop) == advanced::kButtonStop);
+static_assert(std::string_view(urnet::ProviderSpeedButtonDisabled) == advanced::kButtonDisabled);
 
 namespace {
 // country-code case folding for the dns pill: the sdk recommendation/color
@@ -5244,7 +5254,6 @@ void ConnectPage::BuildAdvancedRow() {
         auto& page = self->connect();
         page.advanced_ = settings;
         page.ApplyAdvancedRow();
-        if (page.advancedSheet_) page.advancedSheet_->ApplySettings(settings);
       }
     });
   });
@@ -5254,7 +5263,6 @@ void ConnectPage::BuildAdvancedRow() {
         auto& page = self->connect();
         page.exitFilterStatus_ = status;
         page.ApplyAdvancedRow();
-        if (page.advancedSheet_) page.advancedSheet_->ApplyExitFilterStatus(status);
       }
     });
   });
@@ -5312,19 +5320,16 @@ winrt::fire_and_forget ConnectPage::ShowAdvancedSheet() {
       auto window = weak.get();
       return window && window->isPro();
     };
-    // the connect pane's switch, which the profile is pushed from
-    actions.isFixedIp = [weak = w_.get_weak()] {
-      auto window = weak.get();
-      return window && window->FixedIpToggle().IsOn();
-    };
     advancedSheet_ = urnw::AdvancedSheet::Create(self->Content().XamlRoot(), Sdk(), std::move(actions));
-    // the speed check is the editor's while it is open (SdkHost::OpenSpeedCheck)
+    // the sdk's Advanced settings view controller is the editor's while it
+    // shows (SdkHost::OpenAdvancedSettings): its snapshot at its open, then
+    // each change, marshalled here
     auto queue = w_.DispatcherQueue();
-    Sdk().OpenSpeedCheck([queue, weak = w_.get_weak()](SdkHost::SpeedCheck check) {
-      queue.TryEnqueue([weak, check = std::move(check)] {
+    Sdk().OpenAdvancedSettings([queue, weak = w_.get_weak()](urnet::AdvancedSettingsSnapshot snapshot) {
+      queue.TryEnqueue([weak, snapshot = std::move(snapshot)]() mutable {
         if (auto window = weak.get()) {
           auto& page = window->connect();
-          if (page.advancedSheet_) page.advancedSheet_->ApplySpeedCheck(check);
+          if (page.advancedSheet_) page.advancedSheet_->ApplySnapshot(std::move(snapshot));
         }
       });
     });
@@ -5333,7 +5338,7 @@ winrt::fire_and_forget ConnectPage::ShowAdvancedSheet() {
     feature = advancedSheet_->NextFeature();
   } catch (...) {
   }
-  Sdk().CloseSpeedCheck();
+  Sdk().CloseAdvancedSettings();
   advancedSheet_.reset();
   w_.SetSheetOpen(false);
   switch (next) {
