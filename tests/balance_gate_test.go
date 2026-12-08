@@ -176,12 +176,12 @@ func TestStartConnectGateAsksTheSdk(t *testing.T) {
 		}
 	}
 	for signature, gesture := range map[string]string{
-		"void SdkHost::ConnectBestAvailable()":                          "urnet::ConnectGestureTray",
-		"void SdkHost::ConnectSelected()":                               "urnet::ConnectGestureConnectButton",
-		"void SdkHost::Connect(const std::string& connectLocationJson)": "urnet::ConnectGestureLocation",
-		"void SdkHost::Connect(const urnet::ConnectLocation& location)": "urnet::ConnectGestureLocation",
+		"void SdkHost::ConnectBestAvailable()":                                 "urnet::ConnectGestureTray",
+		"void SdkHost::ConnectSelected()":                                      "urnet::ConnectGestureConnectButton",
+		"void SdkHost::Connect(const std::string& connectLocationJson)":        "urnet::ConnectGestureLocation",
+		"void SdkHost::Connect(const urnet::ConnectLocation& location)":        "urnet::ConnectGestureLocation",
 		"void SdkHost::ConnectFromRow(const urnet::ConnectLocation& location)": "urnet::ConnectGestureLocation",
-		"void SdkHost::ConnectBestAvailableFromRow()":                         "urnet::ConnectGestureLocation",
+		"void SdkHost::ConnectBestAvailableFromRow()":                          "urnet::ConnectGestureLocation",
 	} {
 		body := definitionBody(t, "SdkHost.cpp", host, signature)
 		if !strings.Contains(body, "AdmitStartConnect("+gesture+",") || !strings.Contains(body, "[this") {
@@ -619,4 +619,49 @@ func TestDataLimitAlertWiring(t *testing.T) {
 		"} else if (outOfBalance || w_.dataLimit()) {")
 	// a paying account's button stays what it was: the limit blocks no gesture
 	requireNone(t, "ApplyConnectStatus", status, "const bool blocked = processing || outOfBalance || w_.dataLimit();")
+}
+
+// With nothing connected, out of balance the connect control is the upgrade,
+// "Insufficient balance", where this app drew a disabled Connect (owner,
+// 2026-12-08: every app follows android's upgrade action, never a disabled
+// Connect). The rule is the sdk's main control, asked with the start gate's out
+// of balance and its word that the last balance read has nothing left; the
+// press opens the upgrade path and starts nothing.
+func TestOutOfBalanceUpgradeReplacesConnect(t *testing.T) {
+	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	control := functionBody(page, "urnet::ConnectMainControl ConnectPage::MainControl() const")
+	if !strings.Contains(control, "w_.outOfBalance() || w_.balanceExhausted(),") {
+		t.Errorf("ConnectPage::MainControl: the rule is not asked with the gate's exhausted balance")
+	}
+	status := functionBody(page, "void ConnectPage::ApplyConnectStatus()")
+	for _, want := range []string{
+		`const bool upgradeAction = control.Action == "UPGRADE";`,
+		`upgradeAction    ? LocBox("insufficient_balance")`,
+		"w_.ConnectButton().IsEnabled(control.Enabled);",
+		"w_.ConnectHero().IsEnabled(control.Enabled);",
+	} {
+		if !strings.Contains(status, want) {
+			t.Errorf("ConnectPage::ApplyConnectStatus: missing %s", want)
+		}
+	}
+	toggle := functionBody(page, "void ConnectPage::OnConnectToggle(")
+	upgrade := strings.Index(toggle, `if (control.Action == "UPGRADE") {`)
+	open := strings.Index(toggle, "w_.OpenUpgradeForBlockedConnect();")
+	admit := strings.Index(toggle, "Sdk().AdmitStartConnect(")
+	if upgrade < 0 || open < upgrade || admit < open {
+		t.Errorf("ConnectPage::OnConnectToggle: the upgrade does not open the upgrade path before any connect")
+	}
+
+	app := stripLineComments(readAppSource(t, "AppController.cpp"))
+	feed := definitionBody(t, "AppController.cpp", app, "void AppController::FeedStartGate()")
+	if !strings.Contains(feed, "balanceExhausted_ = gate->getBalanceExhausted();") {
+		t.Errorf("AppController::FeedStartGate: the exhausted balance is not the gate's")
+	}
+	if !strings.Contains(app, "self->SetBalanceExhausted(balanceExhausted_);") {
+		t.Errorf("AppController: the window is not told the gate's exhausted balance")
+	}
+	window := stripComments(readAppSource(t, "MainWindow.xaml.h"))
+	if !strings.Contains(window, "bool balanceExhausted() const { return balanceExhausted_; }") {
+		t.Errorf("MainWindow: the exhausted balance is not the gate's as pushed")
+	}
 }
