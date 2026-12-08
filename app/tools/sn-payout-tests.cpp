@@ -311,10 +311,11 @@ SdkCtfWin SdkWin(int64_t epoch, const std::string& role, const std::string& coun
   return win;
 }
 
-// a claim dialog over `accounts` with half a TAO of gas and the floor
+// a claim dialog over `accounts` whose gas key the sdk says pays for a claim,
+// and the floor
 LedgerClaimProgress Dialog(const std::vector<LedgerAccount>& accounts, int64_t transferFloorRao = 0,
                            const std::vector<UnavailablePool>& unavailable = {}) {
-  return LedgerClaimProgress(accounts, 0.5, unavailable, transferFloorRao);
+  return LedgerClaimProgress(accounts, false, unavailable, transferFloorRao);
 }
 
 void CheckRow(const LedgerClaimRow& row, int64_t noId, int64_t index, int64_t amountRao,
@@ -437,7 +438,7 @@ struct ClaimPage {
   // OnClaimV2
   void Open() {
     dialog = claim.Progress();
-    if (!dialog) dialog = std::make_shared<LedgerClaimProgress>(accounts, 0.5, unavailable, floor);
+    if (!dialog) dialog = std::make_shared<LedgerClaimProgress>(accounts, false, unavailable, floor);
   }
   void Close() { dialog.reset(); }
   // the dialog's Claim, held while a v1 claim is in flight (Held), which
@@ -580,11 +581,11 @@ struct ReadPage {
   // before the last Done
   std::optional<ClaimAlphaProgress> OpenV1() const {
     if (!v1Reads.Fresh()) return std::nullopt;
-    return ClaimAlphaProgress(claims, 1.0);
+    return ClaimAlphaProgress(claims, false);
   }
   std::optional<LedgerClaimProgress> OpenV2() const {
     if (!v2Reads.Fresh()) return std::nullopt;
-    return LedgerClaimProgress(accounts, 0.5);
+    return LedgerClaimProgress(accounts, false);
   }
 };
 
@@ -788,7 +789,7 @@ int main() {
     other.noId = 2;
     Check(Section(true, LedgerFetch::Ready, {huge, other}).claimEnabled,
           "Claim, without summing the accounts");
-    LedgerClaimProgress progress({huge, other}, 0.5);
+    LedgerClaimProgress progress({huge, other}, false);
     Check(progress.ClaimableRao() == kMax, "the dialog's total saturates");
     Check(progress.CanClaim(true) && progress.Start(), "and Claim still sends");
     progress.Confirmed(1, 42, "0xabc", kMax);
@@ -803,7 +804,7 @@ int main() {
     other.noId = 2;
     other.index = 3;
     other.claimableRao = 900'000'000;
-    const LedgerClaimProgress progress({Account(), paid, other}, 0.5);
+    const LedgerClaimProgress progress({Account(), paid, other}, false);
     Check(progress.rows().size() == 2, "two rows");
     CheckRow(progress.rows()[0], 1, 42, 3'241'000'000, LedgerClaimState::Idle, "", "", "pool 1");
     CheckRow(progress.rows()[1], 2, 3, 900'000'000, LedgerClaimState::Idle, "", "", "pool 2");
@@ -811,7 +812,7 @@ int main() {
     Check(!progress.sending() && !progress.needsGas() && progress.failure().empty(), "at rest");
     Check(progress.CanClaim(true), "Claim enabled");
     Check(!progress.CanClaim(false), "not without a device session");
-    Check(!LedgerClaimProgress({paid}, 0.5).CanClaim(true), "nothing to claim");
+    Check(!LedgerClaimProgress({paid}, false).CanClaim(true), "nothing to claim");
   }
   {
     TEST_CASE("v2 claim: Sent with the transaction, Confirmed with the Claimed amount, then Done");
@@ -819,7 +820,7 @@ int main() {
     other.noId = 2;
     other.index = 3;
     other.claimableRao = 900'000'000;
-    LedgerClaimProgress progress({Account(), other}, std::nullopt);
+    LedgerClaimProgress progress({Account(), other}, false);
     Check(progress.Start(), "Claim starts");
     Check(progress.sending() && !progress.CanClaim(true), "one claim at a time");
     Check(!progress.Start(), "a second press sends nothing");
@@ -842,7 +843,7 @@ int main() {
     LedgerAccount paidFirst = Account();
     paidFirst.claimableRao = 0;
     paidFirst.paidRao = paidFirst.finalizedRao;
-    LedgerClaimProgress again({paidFirst, other}, std::nullopt);
+    LedgerClaimProgress again({paidFirst, other}, false);
     Check(again.rows().size() == 1 && again.CanClaim(true) && again.Start(), "the dialog opened again: Claim");
     again.Confirmed(2, 3, "0xdef", 0);
     CheckRow(again.rows()[0], 2, 3, 900'000'000, LedgerClaimState::Confirmed, "0xdef", "",
@@ -857,9 +858,9 @@ int main() {
     const std::string needsGas =
         "needs_gas: this claim needs up to 0.0173 TAO of gas, the gas key 0x00aa has 0.0050 TAO; "
         "send TAO to 5GAS";
-    LedgerClaimProgress progress({Account()}, 0.005);
+    LedgerClaimProgress progress({Account()}, false);
     Check(!progress.needsGas() && progress.CanClaim(true),
-          "a key with some TAO tries: the SDK's preflight decides");
+          "a key the sdk says pays for a claim tries: the SDK's preflight decides");
     Check(progress.Start(), "Claim starts");
     progress.Failed(1, 42, needsGas);
     Check(progress.needsGas(), "the funding hint shows");
@@ -871,14 +872,16 @@ int main() {
     CheckRow(progress.rows()[0], 1, 42, 3'241'000'000, LedgerClaimState::Idle, "", "",
              "claimable after the claim");
     Check(!progress.CanClaim(true), "Claim waits for gas");
-    Check(LedgerClaimProgress({Account()}, 0.0).needsGas(), "a known empty gas key");
-    Check(!LedgerClaimProgress({Account()}, 0.0).CanClaim(true), "cannot claim");
-    Check(!LedgerClaimProgress({Account()}, std::nullopt).needsGas(),
-          "an unknown balance does not block");
+    // the page passes urnet::snClaimNeedsGas's word on the balance it read
+    // (owner, 2026-12-08: "Hold only if one claim can't be paid")
+    Check(LedgerClaimProgress({Account()}, true).needsGas(), "the sdk's word: the gas key pays for no claim");
+    Check(!LedgerClaimProgress({Account()}, true).CanClaim(true), "cannot claim");
+    Check(!LedgerClaimProgress({Account()}, false).needsGas(),
+          "the sdk's word: it pays for one, or its balance could not be read");
   }
   {
     TEST_CASE("v2 claim: already_claimed is the account's success");
-    LedgerClaimProgress progress({Account()}, 0.5);
+    LedgerClaimProgress progress({Account()}, false);
     Check(progress.Start(), "Claim starts");
     progress.Failed(1, 42, "already_claimed: NothingToClaim after a third party's claim");
     CheckRow(progress.rows()[0], 1, 42, 3'241'000'000, LedgerClaimState::Confirmed, "", "",
@@ -888,7 +891,7 @@ int main() {
   }
   {
     TEST_CASE("v2 claim: any other failure shows its message, and the retry is the dialog opened again");
-    LedgerClaimProgress progress({Account()}, 0.5);
+    LedgerClaimProgress progress({Account()}, false);
     Check(progress.Start(), "Claim starts");
     progress.Sent(1, 42, "0xabc");
     progress.Failed(1, 42, "claim_failed: TooManyStakingHotkeys");
@@ -901,13 +904,13 @@ int main() {
           "Failed, and left");
     Check(!progress.CanClaim(true) && !progress.Start(),
           "no Claim from the failed row after Done: its transaction may have landed all the same");
-    LedgerClaimProgress retry({Account()}, 0.5);
+    LedgerClaimProgress retry({Account()}, false);
     Check(retry.CanClaim(true) && retry.Start(), "the dialog opened again over the read after Done: Claim");
     CheckRow(retry.rows()[0], 1, 42, 3'241'000'000, LedgerClaimState::Sending, "", "", "sending, with no failure");
   }
   {
     TEST_CASE("v2 claim: a failure for no pool is the dialog's");
-    LedgerClaimProgress progress({Account()}, 0.5);
+    LedgerClaimProgress progress({Account()}, false);
     Check(progress.Start(), "Claim starts");
     progress.Failed(0, 0, "ledger_unavailable: the ledger answered 503");
     CheckEq("ledger_unavailable: the ledger answered 503", progress.failure(), "the dialog's line");
@@ -918,12 +921,12 @@ int main() {
     CheckRow(progress.rows()[0], 1, 42, 3'241'000'000, LedgerClaimState::Idle, "", "", "at rest");
     Check(!progress.failure().empty() && !progress.CanClaim(true) && !progress.Start(),
           "after Done the failure stays, with no Claim");
-    LedgerClaimProgress again({Account()}, 0.5);
+    LedgerClaimProgress again({Account()}, false);
     Check(again.failure().empty() && again.Start(), "the dialog opened again starts with none");
   }
   {
     TEST_CASE("v2 claim: an account the page did not list gets a row");
-    LedgerClaimProgress progress({Account()}, 0.5);
+    LedgerClaimProgress progress({Account()}, false);
     Check(progress.Start(), "Claim starts");
     progress.Sent(2, 7, "0xdef");
     Check(progress.rows().size() == 2, "a second row");
@@ -967,14 +970,19 @@ int main() {
     CheckEq("", ExplorerTxLink("https://evm.taostats.io/tx/%s", ""), "nothing sent yet: no link");
   }
   {
-    TEST_CASE("v2 claim: the top-up asks for what a v2 claim's preflight needs");
-    // the SDK's gas limit is eth_estimateGas (about 2.51M for a claim on runtime
-    // 475) plus a quarter, priced at 1.1 x the gas price (legacy, the mainnet
-    // default); at the plan's 5 gwei:
-    const double preflightTao = 2'510'000.0 * 1.25 * 1.1 * 5e9 / 1e18;
-    Check(preflightTao <= kLedgerClaimGasTao,
-          "covers one claim's " + std::to_string(preflightTao) + " TAO");
-    Check(kLedgerClaimGasTao == 0.02, "0.02 TAO, which the v1 dialog asks for too");
+    TEST_CASE("v2 claim: the top-up asks for each account the claim moves");
+    // a claim each, which the page asks urnet::snClaimGasTopUpTao for: the
+    // rows Claim moves, so never one confirmed, under the floor or unavailable
+    LedgerClaimProgress both = Dialog({Account(), CtfAccount()});
+    Check(both.ClaimCount() == 2, "the pool's account and capture the flag's: two claims");
+    both.Start();
+    both.Confirmed(1, 42, "0x1", 3'241'000'000);
+    Check(both.ClaimCount() == 1, "one confirmed: one claim left");
+    LedgerAccount small = CtfAccount();
+    small.claimableRao = 48'025'660;
+    Check(Dialog({Account(), small}, 100'000'000).ClaimCount() == 1, "one under the floor: no claim for it");
+    Check(Dialog({Account()}, 0, {Unavailable(kCtfNoId, PoolKind::Ctf)}).ClaimCount() == 1,
+          "a pool that could not be read: no claim for it");
   }
 
   // ---- capture the flag (CAPTURETHEFLAG.md §10) ------------------------------
@@ -1007,7 +1015,7 @@ int main() {
       Check(!one.poolTitles && one.accounts.size() == 1 && one.accounts[0].titleKey.empty(),
             "a lone account names no pool" + with);
       Check(one.showClaim && one.claimEnabled && !one.claimBoth, "Claim" + with);
-      LedgerClaimProgress progress({Account()}, 0.5, {}, floor);
+      LedgerClaimProgress progress({Account()}, false, {}, floor);
       CheckEq("sn_ledger_pool", progress.TitleKey(progress.rows()[0]), "Pool {} in the dialog" + with);
       Check(!progress.ClaimsBoth() && progress.ClaimableRao() == 3'241'000'000, "Claim with its amount" + with);
       // the claim sheet has a row per account, as Android's always had
@@ -1034,7 +1042,7 @@ int main() {
     const LedgerSectionView under = LedgerSectionFor(true, true, LedgerFetch::Ready, {small}, true, {}, kFloor);
     Check(under.accounts[0].underFloor && under.accounts[0].titleKey.empty(), "a lone account under the floor");
     Check(under.showClaim && !under.claimEnabled, "no claim the chain will refuse");
-    Check(LedgerClaimProgress({small}, 0.5, {}, kFloor).rows()[0].underFloor, "its dialog row");
+    Check(LedgerClaimProgress({small}, false, {}, kFloor).rows()[0].underFloor, "its dialog row");
     Check(RelayRowsFor({Relay(1, PoolKind::Pool, 50'000'000)}, {}, kFloor) ==
               std::vector<RelayRow>{Row(1, "sn_ledger_pool", RelayRowStatus::UnderFloor, 50'000'000)},
           "its claim sheet row");
@@ -1170,9 +1178,9 @@ int main() {
     Check(LedgerSectionFor(true, true, LedgerFetch::Ready, {small}, true, {}, 0).claimEnabled,
           "no floor known: Claim, and the SDK's preflight decides");
     // the dialog marks a row where the tile marks its block
-    const LedgerClaimProgress dialog({Account(), CtfAccount()}, 0.5, {}, kFloor);
+    const LedgerClaimProgress dialog({Account(), CtfAccount()}, false, {}, kFloor);
     Check(!dialog.rows()[0].underFloor && dialog.rows()[1].underFloor, "the dialog's rows");
-    Check(LedgerClaimProgress({smallPool}, 0.5, {Unavailable(kCtfNoId, PoolKind::Ctf)}, kFloor)
+    Check(LedgerClaimProgress({smallPool}, false, {Unavailable(kCtfNoId, PoolKind::Ctf)}, kFloor)
               .rows()[0]
               .underFloor,
           "beside an unavailable pool");
@@ -1183,7 +1191,7 @@ int main() {
   }
   {
     TEST_CASE("ctf claim: one Claim claims both pools, in one batch transaction");
-    LedgerClaimProgress progress({Account(), CtfAccount()}, 0.5);
+    LedgerClaimProgress progress({Account(), CtfAccount()}, false);
     Check(progress.rows().size() == 2, "a row for each pool");
     CheckEq("sn_ledger_provider_pool", progress.TitleKey(progress.rows()[0]), "Provider pool");
     CheckEq("sn_ctf_pool", progress.TitleKey(progress.rows()[1]), "Capture the flag");
@@ -1203,7 +1211,7 @@ int main() {
     Check(progress.ClaimableRao() == 0 && !progress.ClaimsBoth() && !progress.CanClaim(true),
           "both claimed");
     // one of them left: Claim with its amount
-    LedgerClaimProgress partly({Account(), CtfAccount()}, 0.5);
+    LedgerClaimProgress partly({Account(), CtfAccount()}, false);
     Check(partly.Start(), "Claim both");
     partly.Confirmed(1, 42, "0xbatch", 3'241'000'000);
     partly.Failed(kCtfNoId, 9, "claim_failed: reverted");
@@ -1213,7 +1221,7 @@ int main() {
     Check(!Dialog({CtfAccount()}).ClaimsBoth() && Dialog({CtfAccount()}).CanClaim(true),
           "the dialog opened again: capture the flag's alone");
     // an account the batch did not attempt is then claimed alone, with its own hash
-    LedgerClaimProgress alone({Account(), CtfAccount()}, 0.5);
+    LedgerClaimProgress alone({Account(), CtfAccount()}, false);
     Check(alone.Start(), "Claim both");
     alone.Sent(1, 42, "0xbatch");
     alone.Sent(kCtfNoId, 9, "0xbatch");
@@ -1228,19 +1236,19 @@ int main() {
     LedgerAccount ctfPaid = CtfAccount();
     ctfPaid.claimableRao = 0;
     ctfPaid.paidRao = ctfPaid.finalizedRao;
-    const LedgerClaimProgress paidCtf({Account(), ctfPaid}, 0.5);
+    const LedgerClaimProgress paidCtf({Account(), ctfPaid}, false);
     Check(paidCtf.rows().size() == 1, "one row");
     CheckEq("sn_ledger_provider_pool", paidCtf.TitleKey(paidCtf.rows()[0]), "the dialog's title");
     CheckEq("sn_ledger_provider_pool",
             Section(true, LedgerFetch::Ready, {Account(), ctfPaid}).accounts[0].titleKey,
             "the tile's title");
     Check(!paidCtf.ClaimsBoth(), "Claim with its amount");
-    const LedgerClaimProgress unavailableCtf({Account()}, 0.5, {Unavailable(kCtfNoId, PoolKind::Ctf)});
+    const LedgerClaimProgress unavailableCtf({Account()}, false, {Unavailable(kCtfNoId, PoolKind::Ctf)});
     CheckEq("sn_ledger_provider_pool", unavailableCtf.TitleKey(unavailableCtf.rows()[0]),
             "beside capture the flag unavailable");
     // under the relay's floor, capture the flag's is not Claim both, and the
     // claim's amount leaves it out: Claim moves the provider pool's
-    LedgerClaimProgress floor({Account(), CtfAccount()}, 0.5, {}, 100'000'000);
+    LedgerClaimProgress floor({Account(), CtfAccount()}, false, {}, 100'000'000);
     Check(!floor.rows()[0].underFloor && floor.rows()[1].underFloor, "under the floor");
     Check(!floor.ClaimsBoth() && floor.CanClaim(true), "Claim with its amount");
     Check(floor.ClaimableRao() == 3'241'000'000, "the amount leaves it out");
@@ -1253,7 +1261,7 @@ int main() {
   }
   {
     TEST_CASE("ctf claim: an unavailable pool is a row of its own, never a zero");
-    LedgerClaimProgress progress({Account()}, 0.5, {Unavailable(kCtfNoId, PoolKind::Ctf)});
+    LedgerClaimProgress progress({Account()}, false, {Unavailable(kCtfNoId, PoolKind::Ctf)});
     Check(progress.rows().size() == 2, "the account and the pool");
     const LedgerClaimRow pool = progress.rows()[1];
     Check(pool.noId == kCtfNoId && pool.index == 0 && pool.kind == PoolKind::Ctf &&
@@ -1277,7 +1285,7 @@ int main() {
     progress.Done();
     Check(!progress.CanClaim(true), "nothing left that the claim can send");
     // readable again by a later claim's read: its account takes the pool's row
-    LedgerClaimProgress back({Account()}, 0.5, {Unavailable(kCtfNoId, PoolKind::Ctf)});
+    LedgerClaimProgress back({Account()}, false, {Unavailable(kCtfNoId, PoolKind::Ctf)});
     Check(back.Start(), "Claim");
     back.Sent(1, 42, "0xbatch");
     back.Sent(kCtfNoId, 9, "0xbatch");
@@ -1324,7 +1332,7 @@ int main() {
   }
   {
     TEST_CASE("ctf claim: the claim's own read cannot read a pool the page listed");
-    LedgerClaimProgress progress({Account(), CtfAccount()}, 0.5);
+    LedgerClaimProgress progress({Account(), CtfAccount()}, false);
     Check(progress.Start(), "Claim both");
     progress.Failed(kCtfNoId, 0, "ledger_unavailable: 503");
     Check(progress.rows().size() == 2, "no new row");
@@ -1342,7 +1350,7 @@ int main() {
     Check(!progress.CanClaim(true), "the page reads the accounts again");
     Check(!progress.ClaimsBoth() && !progress.TotalKnown(), "after Done: no Claim both, and no figure");
     // a confirmed account's pool unavailable to a later claim stays claimed
-    LedgerClaimProgress claimed({Account(), CtfAccount()}, 0.5);
+    LedgerClaimProgress claimed({Account(), CtfAccount()}, false);
     Check(claimed.Start(), "Claim both");
     claimed.Confirmed(kCtfNoId, 9, "0xbatch", 50'000'000);
     claimed.Failed(kCtfNoId, 0, "ledger_unavailable: 503");
@@ -1364,13 +1372,13 @@ int main() {
     Check(refused.rows()[1].state == LedgerClaimState::Failed && !refused.rows()[1].unavailable,
           "failed, never unavailable");
     // a pool, or an account, the page never listed: its kind by its noId
-    LedgerClaimProgress unlisted({Account()}, 0.5);
+    LedgerClaimProgress unlisted({Account()}, false);
     Check(unlisted.Start(), "Claim");
     unlisted.Failed(kCtfNoId, 0, "ledger_unavailable: 503");
     Check(unlisted.rows().size() == 2 && unlisted.rows()[1].kind == PoolKind::Ctf &&
               unlisted.rows()[1].unavailable,
           "capture the flag, unavailable");
-    LedgerClaimProgress fresh({Account()}, 0.5);
+    LedgerClaimProgress fresh({Account()}, false);
     Check(fresh.Start(), "Claim");
     fresh.Sent(kCtfNoId, 3, "0xbatch");
     Check(fresh.rows().size() == 2 && fresh.rows()[1].kind == PoolKind::Ctf, "capture the flag's");
@@ -2057,7 +2065,7 @@ int main() {
     Check(page.dialog->sending() && !page.dialog->CanClaim(true), "Claim held");
     Check(!page.Press() && page.sdk.size() == 1, "no second claim from the dialog opened again");
     // nor from a dialog over the read
-    auto overTheRead = std::make_shared<LedgerClaimProgress>(std::vector<LedgerAccount>{CtfAccount()}, 0.5);
+    auto overTheRead = std::make_shared<LedgerClaimProgress>(std::vector<LedgerAccount>{CtfAccount()}, false);
     Check(!page.claim.Start(overTheRead) && !overTheRead->sending() && page.claim.Progress() == first,
           "no second claim while one is in flight");
 
@@ -2203,7 +2211,7 @@ int main() {
     };
     ClaimAlphaProgress dialog(
         {epoch(7, 1'000'000'000, "claimable"), epoch(9, 500'000'000, "claimable"), epoch(5, 2'000'000'000, "claimed")},
-        1.0);
+        false);
     Check(dialog.FigureRao() == 1'500'000'000 && dialog.CaptionCount() == 2, "between claims: what is claimable");
     Check(dialog.rows().size() == 3 && dialog.rows()[0].claim.epoch == 9, "newest epoch first");
     Check(dialog.Start() && dialog.sending() && dialog.epochs() == std::vector<int64_t>{9, 7},
@@ -2222,7 +2230,7 @@ int main() {
 
     // an epoch the gas key cannot pay for: the press's figure until Done,
     // with the funding hint, and after Done it is what is left
-    ClaimAlphaProgress gas({epoch(7, 1'000'000'000, "claimable"), epoch(9, 500'000'000, "claimable")}, 1.0);
+    ClaimAlphaProgress gas({epoch(7, 1'000'000'000, "claimable"), epoch(9, 500'000'000, "claimable")}, false);
     Check(gas.Start(), "Claim");
     gas.Confirmed(9, "0x9", 500'000'000);
     gas.Failed(7, "needs gas: the gas key cannot pay for the claim");
@@ -2231,15 +2239,16 @@ int main() {
     gas.Done();
     Check(gas.FigureRao() == 1'000'000'000 && gas.CaptionCount() == 1, "after Done: the epoch short of gas is left");
 
-    // an expired epoch's failure says so and leaves it out; a known empty gas
-    // key needs gas; nothing claimable starts nothing
-    ClaimAlphaProgress expired({epoch(4, 1'000'000'000, "claimable")}, 0.0);
-    Check(expired.needsGas(), "a known empty gas key");
+    // an expired epoch's failure says so and leaves it out; the sdk's word
+    // that the gas key pays for no claim needs gas; nothing claimable starts
+    // nothing
+    ClaimAlphaProgress expired({epoch(4, 1'000'000'000, "claimable")}, true);
+    Check(expired.needsGas(), "the sdk's word: the gas key pays for no claim");
     Check(expired.Start(), "Claim");
     expired.Failed(4, "claims for epoch 4 expired");
     expired.Done();
     Check(expired.rows()[0].claim.status == "expired" && expired.FigureRao() == 0, "an expired epoch is left out");
-    ClaimAlphaProgress none({epoch(3, 1'000'000'000, "claimed")}, 1.0);
+    ClaimAlphaProgress none({epoch(3, 1'000'000'000, "claimed")}, false);
     Check(!none.Start() && !none.sending() && none.FigureRao() == 0, "nothing claimable: no claim");
   }
   {
@@ -2251,7 +2260,7 @@ int main() {
     // again, over a read that started after the Done
     ClaimAlphaProgress dialog({Epoch(9, 500'000'000, "claimable"), Epoch(7, 1'000'000'000, "claimable"),
                                Epoch(5, 200'000'000, "claimable")},
-                              1.0);
+                              false);
     Check(dialog.CanClaim(true) && !dialog.CanClaim(false), "Claim, with a device to send from");
     Check(dialog.Start() && !dialog.CanClaim(true), "held while the claim runs");
     dialog.Confirmed(9, "0x9", 500'000'000);
@@ -2265,11 +2274,11 @@ int main() {
     // claimable, 9 and 5 are paid
     ClaimAlphaProgress reopened({Epoch(9, 500'000'000, "claimed"), Epoch(7, 1'000'000'000, "claimable"),
                                  Epoch(5, 200'000'000, "claimed")},
-                                1.0);
+                                false);
     Check(reopened.CanClaim(true) && reopened.Start() && reopened.epochs() == std::vector<int64_t>{7},
           "the dialog opened again claims what that read says is left");
     // short of gas: the funding hint, and no Claim after Done either
-    ClaimAlphaProgress gas({Epoch(7, 1'000'000'000, "claimable")}, 1.0);
+    ClaimAlphaProgress gas({Epoch(7, 1'000'000'000, "claimable")}, false);
     Check(gas.Start(), "Claim");
     gas.Failed(7, "needs gas: the gas key cannot pay for the claim");
     gas.Done();

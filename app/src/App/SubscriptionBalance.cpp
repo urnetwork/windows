@@ -99,6 +99,8 @@ void SubscriptionBalanceStore::Start() {
   ++generation_;
   loading_ = false;
   timedOut_ = false;
+  trialLoading_ = false;
+  trialRead_ = false;
   StopConfirmation(/*timedOut=*/false);
   snapshot_ = {};
   fetchSettledAtMillis_ = 0;
@@ -136,6 +138,8 @@ void SubscriptionBalanceStore::Stop() {
   started_ = false;
   ++generation_;  // any fetch still in flight is dropped
   loading_ = false;
+  trialLoading_ = false;
+  trialRead_ = false;
   StopConfirmation(/*timedOut=*/false);
   StopBackground();
   StopReferralPolling();
@@ -386,6 +390,8 @@ void SubscriptionBalanceStore::Fetch() {
   // site has a BACKGROUND POLLER behind it - so unguarded it was a repeating
   // unauthenticated request, not a one-off.
   if (loading_ || !sdk_.IsLoggedIn()) return;
+  // the plan cards' trial, until the server has stated it this session
+  FetchStripeTrial();
   loading_ = true;
   const uint32_t generation = generation_;
   auto queue = queue_;
@@ -413,6 +419,33 @@ void SubscriptionBalanceStore::Fetch() {
           }
           Apply(*result);
           Settle();
+        });
+      });
+}
+
+void SubscriptionBalanceStore::FetchStripeTrial() {
+  if (trialRead_ || trialLoading_ || !sdk_.IsLoggedIn()) return;
+  trialLoading_ = true;
+  const uint32_t generation = generation_;
+  auto queue = queue_;
+  // no storefront on the desktop: Stripe prices from the server's own reading
+  sdk_.api().stripePrices(
+      "", [this, queue, generation](std::optional<urnet::StripePricesResult> result,
+                                    std::optional<std::string> err) {
+        // sdk callback thread: only marshal
+        queue.TryEnqueue([this, generation, result = std::move(result), err = std::move(err)] {
+          if (generation != generation_) return;  // logout superseded this read
+          trialLoading_ = false;
+          if (err || !result) {
+            if (err) LogWarn("balance: stripe prices failed: {}", *err);
+            return;  // asked again with the next fetch
+          }
+          trialRead_ = true;
+          // the sdk's reading: 0 (no trial words) for refused prices or none
+          const int64_t trialDays = urnet::stripeYearlyTrialDays(result);
+          if (trialDays == snapshot_.tier.yearlyTrialDays) return;
+          snapshot_.tier.yearlyTrialDays = trialDays;
+          Publish();
         });
       });
 }

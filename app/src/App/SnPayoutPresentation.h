@@ -321,13 +321,6 @@ bool UnderTransferFloor(int64_t claimableRao, int64_t transferFloorRao);
 // claimed from the dialog opened again, which opens only over a read that
 // started after the Done (ClaimReads).
 
-// The TAO the funding hint asks for. The SDK sends a v2 claim only when the gas
-// key holds its gas limit (eth_estimateGas, about 2.51M on runtime 475 for
-// about 236k used, plus a quarter) times 1.1 x the gas price: about 0.017 TAO
-// at the plan's 5 gwei. The v1 dialog asks for the same. Whether the key can
-// pay stays the SDK's preflight (needs_gas), never this figure.
-inline constexpr double kLedgerClaimGasTao = 0.02;
-
 // The explorer page of a claim transaction: the chain settings' ExplorerTxUrl
 // with the hash in place of its "%s", else appended as a path segment; "" when
 // either is empty, and then no link shows.
@@ -370,16 +363,20 @@ class LedgerClaimProgress {
  public:
   // `accounts` as the page last read them: the claimable ones are the rows,
   // and each of the read's `unavailable` pools is a row of its own (its noId,
-  // index 0, no amount). `gasTao` is the gas key's balance when known: a known
-  // empty key needs gas before anything can be sent. `transferFloorRao` is the
-  // claim relay's transfer floor in rao of α, 0 when unknown; any row under it
-  // is marked, lone or beside others, as the tile marks it.
-  LedgerClaimProgress(const std::vector<LedgerAccount>& accounts, std::optional<double> gasTao,
+  // index 0, no amount). `gasShort` is the sdk's word that the gas key's
+  // balance, as the page read it, pays for no claim (urnet::snClaimNeedsGas
+  // before any claim: a known balance under one claim's gas, never one that
+  // could not be read); the funding hint shows and Claim waits.
+  // `transferFloorRao` is the claim relay's transfer floor in rao of α, 0 when
+  // unknown; any row under it is marked, lone or beside others, as the tile
+  // marks it.
+  LedgerClaimProgress(const std::vector<LedgerAccount>& accounts, bool gasShort,
                       const std::vector<UnavailablePool>& unavailable = {},
                       int64_t transferFloorRao = 0);
 
   const std::vector<LedgerClaimRow>& rows() const { return rows_; }
   bool sending() const { return sending_; }
+  // the sdk's word at the open (gasShort), or a claim that came back needs_gas
   bool needsGas() const { return needsGas_; }
   // a failure the SDK reported for no pool (pool 0): the claim as a whole
   const std::string& failure() const { return failure_; }
@@ -388,6 +385,9 @@ class LedgerClaimProgress {
   // the transfer floor: what Claim moves. Saturates rather than overflowing on
   // an absurd ledger answer (the endpoint is untrusted).
   int64_t ClaimableRao() const;
+  // The rows ClaimableRao counts, a claim each, which the funding hint asks
+  // gas for (urnet::snClaimGasTopUpTao).
+  size_t ClaimCount() const;
   // The dialog's figure, which Claim names too. Between claims it is what
   // Claim moves (ClaimableRao). During a claim it is what the claim moves
   // (owner, 2026-11-12): the rows its press took, an amount the dialog knows
@@ -624,13 +624,15 @@ class ClaimAlphaProgress {
 
   // `claims` is every epoch the SDK reported since the wallet was attached;
   // the dialog claims the "claimable" ones and lists the rest with their
-  // state, newest first. `gasTao` is the gas key's balance when known: a known
-  // empty key needs gas before anything can be sent.
-  ClaimAlphaProgress(std::vector<EpochClaim> claims, std::optional<double> gasTao);
+  // state, newest first. `gasShort` is the sdk's word that the gas key's
+  // balance, as the page read it, pays for no claim (urnet::snClaimNeedsGas
+  // before any claim: a known balance under one claim's gas, never one that
+  // could not be read).
+  ClaimAlphaProgress(std::vector<EpochClaim> claims, bool gasShort);
 
   const std::vector<Row>& rows() const { return rows_; }
   bool sending() const { return sending_; }
-  // set from a "needs gas" failure as well as a known empty gas key
+  // the sdk's word at the open (gasShort), or a "needs gas" failure since
   bool needsGas() const { return needsGas_; }
   // the epochs the last press claims (Start)
   const std::vector<int64_t>& epochs() const { return epochs_; }
