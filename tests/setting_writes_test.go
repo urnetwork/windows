@@ -136,6 +136,7 @@ func TestSettingWritesRunOffTheUiThread(t *testing.T) {
 	}
 	for _, signature := range []string{
 		"std::string SdkHost::CreateSplitRule(",
+		"std::string SdkHost::CreateRouteLocallyRule(",
 		"std::string SdkHost::CreateTunnelRule(",
 		"std::string SdkHost::CreateBlockRule(",
 	} {

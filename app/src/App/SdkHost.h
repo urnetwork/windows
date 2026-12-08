@@ -2265,6 +2265,12 @@ class SdkHost {
   // written - no device, empty hosts, or the rpc threw), because the caller's
   // undo deletes by override id and addBlockActionOverride does not echo it.
   std::string CreateSplitRule(const std::vector<std::string>& hosts);
+  // The rule the "Route locally" offer makes, as the sdk shapes it
+  // (urnet::newRouteLocallyOverride): the hosts routed locally AND allowed, so
+  // a safety drop the kill switch blocked leaves from this device's address as
+  // the offer says (owner 2026-12-08: "User's choice wins"). A split rule made
+  // any other way (CreateSplitRule) un-blocks nothing.
+  std::string CreateRouteLocallyRule(const std::vector<std::string>& hosts);
   void UpdateSplitRule(const std::string& overrideId, const std::vector<std::string>& hosts);
   void RemoveSplitRule(const std::string& overrideId);
   // The route pair's other half: RouteOverride{Local=false} forces the hosts
