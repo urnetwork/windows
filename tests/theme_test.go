@@ -878,6 +878,7 @@ var themeLocalTokens = map[string]struct {
 }{
 	"ConnectCanvas.cpp:kGlobeOnPage":      {"#1C1C1C", "fill"},   // the page lifted 0x0C
 	"ConnectCanvas.cpp:kGlobeOnPageHover": {"#242424", "fill"},   // the page lifted 0x14
+	"ConnectCanvas.cpp:kGlobeEdgeHover":   {"#1FFFFFFF", "fill"}, // kBorder: the shape's edge
 	"ConnectCanvas.cpp:kGridGroove":       {"#101010", "fill"},   // the page's color, cut into the globe
 	"ConnectCanvas.cpp:kGridDot":          {"#EFF7BB", "fill"},   // kAccent, a dot under evaluation
 	"ConnectCanvas.cpp:kNotAddedDot":      {"#FF6C58", "fill"},   // kUrCoral, a provider not added
@@ -967,6 +968,34 @@ func TestConnectShapeOnTheLightTheme(t *testing.T) {
 	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
 	if !regexp.MustCompile(`case Health::Connected:[^}]*?text = Loc\("connected"\);\s*dot = urnw::colors::kProviderGreen;`).MatchString(page) {
 		t.Error("ConnectPage.cpp: the connected status dot is not kProviderGreen, the connect globe's added dots' green")
+	}
+	// the shape's outer edge, after the mask so all of it shows, and only the
+	// silhouette: the hairline (kBorder, ink at 16%, a light grey on the page)
+	// at rest, the 24% edge under the pointer; the dark theme's stays its 12%
+	// white (owner, 2026-12-07: "a light gray outline around the connect
+	// shape")
+	signOutRequireInOrder(t, "ConnectCanvas::BuildVisuals", build,
+		regexp.QuoteMeta("globe_.Children().Append(mask_);"),
+		regexp.QuoteMeta("globeOutline_ = ParsePath(kGlobePath);"),
+		regexp.QuoteMeta("globeOutline_.Fill(nullptr);"),
+		regexp.QuoteMeta("globeOutline_.Stroke(colors::BorderBrush());"),
+		regexp.QuoteMeta("globeOutline_.StrokeThickness(1);"),
+		regexp.QuoteMeta("globe_.Children().Append(globeOutline_);"))
+	provideRequire(t, "ConnectCanvas::SetHovered",
+		definitionBody(t, "ConnectCanvas.cpp", canvas, "void ConnectCanvas::SetHovered(bool hovered) {"),
+		"globeOutline_.Stroke(colors::MakeBrush(hovered ? kGlobeEdgeHover : colors::kBorder));")
+	edge, ok := shapes["kGlobeEdgeHover"]
+	if !ok {
+		t.Fatal("ConnectCanvas.cpp no longer declares kGlobeEdgeHover; update this contract")
+	}
+	if edge.light != parseHexColor(t, "#3D101010") || edge.dark != tokens["kBorder"].dark {
+		t.Errorf("ConnectCanvas.cpp: kGlobeEdgeHover is %s / %s, want kBorder's dark value and #3D101010", edge.dark, edge.light)
+	}
+	if got := tokens["kBorder"].light; got != parseHexColor(t, "#29101010") {
+		t.Errorf("UrColors.h: kBorder's light value is %s, the shape's hairline is #29101010", got)
+	}
+	if rim := themeOver(tokens["kBorder"].light, themeLightPage); themeContrast(rim, themeLightPage) < 1.3 {
+		t.Errorf("the connect shape's light hairline %s does not read on the page", rim)
 	}
 	blobs := definitionBody(t, "ConnectCanvas.cpp", canvas, "void ConnectCanvas::ShuffleBlobs() {")
 	for _, brand := range []string{"kUrCoral", "kUrGreen", "kUrLightBlue", "kAccent", "kUrPink"} {
