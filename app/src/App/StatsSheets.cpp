@@ -160,16 +160,17 @@ TextBlock SectionHeader(hstring const& text) {
   return tb;
 }
 
-// "AABBCC" / "#AABBCC" / "AARRGGBB" -> a country's color, the same in both
-// themes (fallback the muted gray, which follows the theme)
+// "AABBCC" / "#AABBCC" / "AARRGGBB" -> a country's color, the sdk's, darkened
+// on the light theme (colors::DataColor; fallback the muted gray)
 colors::ThemeColor ColorFromHex(std::string hex) {
   if (!hex.empty() && hex[0] == '#') hex = hex.substr(1);
   auto parse = [&](size_t offset) {
     return static_cast<uint8_t>(std::stoul(hex.substr(offset, 2), nullptr, 16));
   };
   try {
-    if (hex.size() == 6) return winrt::Windows::UI::Color{255, parse(0), parse(2), parse(4)};
-    if (hex.size() == 8) return winrt::Windows::UI::Color{parse(0), parse(2), parse(4), parse(6)};
+    // the sdk's color on the dark theme, darkened to 3:1 on the light one
+    if (hex.size() == 6) return colors::DataColor(winrt::Windows::UI::Color{255, parse(0), parse(2), parse(4)});
+    if (hex.size() == 8) return colors::DataColor(winrt::Windows::UI::Color{parse(0), parse(2), parse(4), parse(6)});
   } catch (...) {
   }
   return colors::kTextMuted;
@@ -876,7 +877,8 @@ void SplitRulesSheet::Build(XamlRoot const& root) {
   Border banner;
   banner.CornerRadius(CornerRadius{12, 12, 12, 12});
   banner.Padding(Thickness{12, 12, 12, 12});
-  banner.Background(colors::CardBrush());
+  // a card inside the sheet
+  banner.Background(colors::SheetCardBrush());
   banner.Child(MakeText(Loc("split_rules_info_note"), 12, MutedBrush(), true));
   listBody.Children().Append(banner);
 
@@ -2839,7 +2841,8 @@ void AppRulesSheet::Build(XamlRoot const& root) {
   Border banner;
   banner.CornerRadius(CornerRadius{12, 12, 12, 12});
   banner.Padding(Thickness{12, 12, 12, 12});
-  banner.Background(colors::CardBrush());
+  // a card inside the sheet
+  banner.Background(colors::SheetCardBrush());
   {
     StackPanel summary;
     summary.Spacing(6);

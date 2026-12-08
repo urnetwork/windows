@@ -960,11 +960,15 @@ func settlementV2ClaimStyleMisses(mainWindow, appXaml string) []string {
 			misses = append(misses, "MainWindow.xaml: settlement v2's Claim sets a "+own+" of its own")
 		}
 	}
-	// the fill, then the dark ink on it in both themes (the primary's words are
-	// white on the light theme's blue), and nothing of its own besides
-	if !regexp.MustCompile(`<Style x:Key="UrPaneActionEarningsStyle" TargetType="Button" BasedOn="\{StaticResource UrPaneActionPrimaryStyle\}">\s*` +
+	// the content-colour wash's template, the fill, the dark ink on it in both
+	// themes (the primary's words are white on the light theme's blue), and the
+	// hairline lime carries (the light theme review), nothing of its own besides
+	if !regexp.MustCompile(`<Style x:Key="UrPaneActionEarningsStyle" TargetType="Button" BasedOn="\{StaticResource UrPaneActionPrimaryStyle\}">\s*(?:<!--(?s:.*?)-->\s*)?` +
+		`<Setter Property="Template" Value="\{StaticResource UrButtonBaseTemplate\}" />\s*` +
 		`<Setter Property="Background" Value="\{StaticResource UrAccentBrush\}" />\s*(?:<!--(?s:.*?)-->\s*)?` +
-		`<Setter Property="Foreground" Value="\{StaticResource UrInverseTextBrush\}" />\s*</Style>`).MatchString(appXaml) {
+		`<Setter Property="Foreground" Value="\{StaticResource UrInverseTextBrush\}" />\s*(?:<!--(?s:.*?)-->\s*)?` +
+		`<Setter Property="BorderBrush" Value="\{StaticResource UrBorderBrush\}" />\s*` +
+		`<Setter Property="BorderThickness" Value="1" />\s*</Style>`).MatchString(appXaml) {
 		misses = append(misses, "App.xaml: the earnings action is no longer the primary action filled with the UrAccentBrush resource")
 	}
 	return misses
@@ -1004,8 +1008,8 @@ func TestSettlementV2ClaimWearsTheEarningsActionCatchesEachRegression(t *testing
 		{"a colour of its own", "MainWindow.xaml", v2Button, v2Button + "\n                                                    Background=\"#EFF7BB\"",
 			"settlement v2's Claim sets a Background of its own"},
 		{"the earnings action's fill is written out", "App.xaml",
-			"BasedOn=\"{StaticResource UrPaneActionPrimaryStyle}\">\n                <Setter Property=\"Background\" Value=\"{StaticResource UrAccentBrush}\" />",
-			"BasedOn=\"{StaticResource UrPaneActionPrimaryStyle}\">\n                <Setter Property=\"Background\" Value=\"#EFF7BB\" />",
+			"                <Setter Property=\"Background\" Value=\"{StaticResource UrAccentBrush}\" />",
+			"                <Setter Property=\"Background\" Value=\"#EFF7BB\" />",
 			"the earnings action is no longer the primary action filled with the UrAccentBrush resource"},
 	} {
 		t.Run(control.name, func(t *testing.T) {

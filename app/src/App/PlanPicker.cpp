@@ -141,7 +141,8 @@ Border PlanPicker::BuildCard(std::shared_ptr<State> const& state, bool yearly) {
   // taller than wide: the plan lines get room to breathe (android
   // PlanOptionContainer went 24 -> 36; the same 1.5x here)
   card.Padding(Thickness{20, 27, 20, 27});
-  card.Background(yearly ? colors::MakeBrush(colors::kBackground) : colors::CardBrush());
+  // a card inside the upgrade sheet
+  card.Background(yearly ? colors::MakeBrush(colors::kBackground) : colors::SheetCardBrush());
 
   Grid row;
   ColumnDefinition c0, c1;

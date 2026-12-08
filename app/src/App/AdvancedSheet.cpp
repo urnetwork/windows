@@ -648,10 +648,14 @@ AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(std::string const& clientId)
 void AdvancedSheet::UpdateSpeedRow(SpeedRow const& row, urnet::ProviderSpeedResult const& result) {
   const hstring place = ResultPlace(result);
   row.place.Text(place);
-  // its state while its test runs; none once it is done
-  const auto status = advanced::SpeedStatusFor(result.State);
-  row.status.Text(status ? Loc(*status) : hstring{});
-  row.status.Visibility(status ? Visibility::Visible : Visibility::Collapsed);
+  // its state while its test runs; once it is done, "Slow" for a slow one,
+  // in amber, in both themes; none for one that is not
+  const auto line = advanced::SpeedLineFor(result.State, result.Slow);
+  const bool slowWord = line && !advanced::SpeedStatusFor(result.State);
+  row.status.Text(line ? Loc(*line) : hstring{});
+  row.status.Visibility(line ? Visibility::Visible : Visibility::Collapsed);
+  row.status.Foreground(slowWord ? Media::Brush(colors::MakeBrush(colors::kUrAmber))
+                                 : Media::Brush(colors::MutedBrush()));
   // the figures as they are measured; a slow provider's in amber once its
   // test is done (Remove slow providers takes it)
   Media::Brush figures = result.Slow ? Media::Brush(colors::MakeBrush(colors::kUrAmber))

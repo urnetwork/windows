@@ -900,7 +900,8 @@ UIElement EmojiTagSheet::BuildDraftRow() {
 
   // the draft: a read-only line, edited only through the keys
   Border field;
-  field.Background(colors::CardBrush());
+  // a card inside the sheet
+  field.Background(colors::SheetCardBrush());
   field.CornerRadius(CornerRadiusHelper::FromUniformRadius(8));
   field.Padding(ThicknessHelper::FromLengths(12, 6, 12, 6));
   field.MinHeight(52);
@@ -982,7 +983,7 @@ void EmojiTagSheet::ShowGroup(size_t index) {
   if (index >= groups.size()) return;
   group_ = index;
   for (size_t i = 0; i < groupButtons_.size(); ++i) {
-    groupButtons_[i].Background(i == index ? colors::CardBrush() : nullptr);
+    groupButtons_[i].Background(i == index ? colors::SheetCardBrush() : nullptr);
   }
   keysPanel_.Children().Clear();
   keys_.clear();

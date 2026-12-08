@@ -64,7 +64,7 @@ namespace {
 // The green wash behind the points tile of the sorted dimension, under that
 // rank's green words: 18% of the green here; 12% in the light theme, where the
 // deep green's words need the lighter wash to read (4.9:1; 18% gives 4.48:1).
-constexpr colors::ThemeColor kSortedTileWash{{46, 0x87, 0xFB, 0x67}, {30, 0x14, 0x5F, 0x28}};
+constexpr colors::ThemeColor kSortedTileWash{{46, 0x87, 0xFB, 0x67}, {30, 0x18, 0x57, 0x10}};
 
 // The wallet bridge opens a browser and the user may take a while (signing by
 // hand on its page included); a plain api call does not. The challenge itself

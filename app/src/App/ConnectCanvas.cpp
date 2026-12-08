@@ -206,10 +206,18 @@ constexpr colors::ThemeColor InShape(colors::ThemeColor brand) {
 
 // The globe's grid, light grey on the light theme (owner, 2026-12-07: "use
 // light gray grid not dark"): the connector's grooves, which the dark theme
-// cuts in the page's color, and the provider dots under evaluation, which the
-// dark theme draws in the light yellow that is the light theme's shape.
+// cuts in the page's color. The provider dots under evaluation, which the dark
+// theme draws in the light yellow, are a darker grey on the light theme, so
+// they read on the white shape (the light theme review: #A9AEB6, 1.87:1); and
+// the providers not added are that grey too (owner), where the dark theme
+// draws them coral.
 constexpr colors::ThemeColor kGridGroove{{255, 0x10, 0x10, 0x10}, {255, 0xC9, 0xCC, 0xD1}};
-constexpr colors::ThemeColor kGridDot{{255, 0xEF, 0xF7, 0xBB}, {255, 0xC9, 0xCC, 0xD1}};
+constexpr colors::ThemeColor kGridDot{{255, 0xEF, 0xF7, 0xBB}, {255, 0xA9, 0xAE, 0xB6}};
+constexpr colors::ThemeColor kNotAddedDot{{255, 0xFF, 0x6C, 0x58}, {255, 0xA9, 0xAE, 0xB6}};
+// a 1 px ring around each of the connected state's circles on the light
+// theme, so the pale brand colors keep their edge on the white shape (owner:
+// ink at 24%); none on the dark theme
+constexpr colors::ThemeColor kBlobRing{{0x00, 0x00, 0x00, 0x00}, {0x3D, 0x10, 0x10, 0x10}};
 
 // The globe's surface over `ground`: the page's own step when the hero sits on
 // the page, and otherwise the ground lifted, as iOS derives it.
@@ -311,6 +319,8 @@ void ConnectCanvas::BuildVisuals(Grid const& host) {
     // live one
     blob.fill = SolidColorBrush();
     blob.shape.Fill(blob.fill);
+    blob.shape.Stroke(colors::MakeBrush(kBlobRing));
+    blob.shape.StrokeThickness(1);
     blob.shift = TranslateTransform();
     blob.shape.RenderTransform(blob.shift);
     blob.shape.Visibility(Visibility::Collapsed);
@@ -403,7 +413,8 @@ void ConnectCanvas::BuildVisuals(Grid const& host) {
   // ---- keyboard focus, OUTSIDE the mask ------------------------------------
   focusRing_ = ParsePath(kGlobePath);
   focusRing_.Fill(nullptr);
-  focusRing_.Stroke(colors::MakeBrush(colors::kOffWhite));
+  // the app's focus ring (colors::kFocusRing), 2 px with a 2 px gap
+  focusRing_.Stroke(colors::MakeBrush(colors::kFocusRing));
   focusRing_.StrokeThickness(2);
   focusRing_.Visibility(Visibility::Collapsed);
   host_.Children().Append(focusRing_);
@@ -530,7 +541,8 @@ void ConnectCanvas::Layout() {
 
   glyph_.FontSize(kGlyphSize * s);
 
-  SizeSquare(focusRing_, side_ + 8);
+  // the 2 px stroke centred 3 px out: a 2 px gap off the shape
+  SizeSquare(focusRing_, side_ + 6);
   focusRing_.StrokeThickness(2);
 
   cols_ = 0 < gridWidth_ ? static_cast<int32_t>(gridWidth_) : 0;
@@ -668,7 +680,8 @@ winrt::Windows::UI::Color ConnectCanvas::ColorForPointState(PointState state) {
     // urLightYellow #EFF7BB on the dark theme; the light theme's grid grey
     case PointState::InEvaluation: return kGridDot;
     case PointState::EvaluationFailed: return colors::kUrCoral;
-    case PointState::NotAdded: return colors::kUrCoral;
+    // grey on the light theme (owner), coral on the dark one
+    case PointState::NotAdded: return kNotAddedDot;
     // the connected status dot's green (UrColors.h kProviderGreen)
     case PointState::Added: return colors::kProviderGreen;
     // .urBlack.opacity(0) — the RGB matters, because the blend runs through

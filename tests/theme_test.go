@@ -187,7 +187,16 @@ var themeShippedDark = map[string]string{
 	"kErrorText":            "#FF6C58", // UrErrorTextBrush, coral as words
 	"kConnectCore":          "#0039DE", // the hero's electric blue
 	"kProviderGreen":        "#87FB67", // kUrGreen: the added provider dots, the connected status dot
-	"kOnImageText":          "#FFFFFF", // the sign-in carousel's words over its photographs
+	// roles the light theme review split off (2026-12-07), at the dark value
+	// they wore, and the two it gives a dark value of its own
+	"kSheetCard":      "#1C1C1C",   // kCard: a card inside a sheet
+	"kChipFill":       "#242424",   // kCardHover: the Advanced row's chip
+	"kControlOutline": "#38FFFFFF", // kBorderStrong: the outlined pane action
+	"kSecondaryFill":  "#FFFFFF",   // UrSecondaryButtonStyle's White
+	"kSnackbarFill":   "#1C1C1C",   // the dark InfoBar's fill
+	"kSnackbarText":   "#F8F8F8",   // the dark theme's text
+	"kFocusRing":      "#D6E6F4",   // the review's dark focus ring
+	"kOnImageText":    "#FFFFFF",   // the sign-in carousel's words over its photographs
 }
 
 // The light theme's surfaces (Palette.dc.html, dim): the page, the raised
@@ -235,7 +244,7 @@ func TestThemeTokensTakeTheMapsLightValues(t *testing.T) {
 	for name, want := range map[string]string{
 		"kBackground":   "#DCDFE4",
 		"kSheet":        "#E9EBEF",
-		"kCard":         "#DCDFE4",
+		"kCard":         "#E9EBEF",
 		"kText":         "#101010",
 		"kTextMuted":    "#4A4D52",
 		"kToggleAccent": "#2A60FF",
@@ -331,10 +340,12 @@ func TestThemeDictionariesAreTheDarkOneAndItsLightTwin(t *testing.T) {
 	light := themeDictionary(t, appXaml, "Light")
 
 	shipped := map[string]string{
-		"AccentButtonBackground":                          "#EFF7BB",
-		"AccentButtonBackgroundPointerOver":               "#F5FBD1",
-		"AccentButtonBackgroundPressed":                   "#D9E3A3",
-		"AccentButtonBackgroundDisabled":                  "#33EFF7BB",
+		// the dialog primaries in the action blue (the light theme review;
+		// before it, the lime #EFF7BB, #F5FBD1, #D9E3A3, #33EFF7BB)
+		"AccentButtonBackground":                          "#638BFC",
+		"AccentButtonBackgroundPointerOver":               "#7FA0FC",
+		"AccentButtonBackgroundPressed":                   "#5378E0",
+		"AccentButtonBackgroundDisabled":                  "#33638BFC",
 		"AccentButtonForeground":                          "#101010",
 		"AccentButtonForegroundPointerOver":               "#101010",
 		"AccentButtonForegroundPressed":                   "#101010",
@@ -391,6 +402,15 @@ func TestThemeDictionariesAreTheDarkOneAndItsLightTwin(t *testing.T) {
 		"InfoBarWarningSeverityIconBackground":            "#F5C242",
 		"SelectorBarItemPillFill":                         "#638BFC",
 		"SelectorBarItemBackgroundSelected":               "#26638BFC",
+		// the action blue's hover and press: the fill stays, the wash lifts it
+		"UrActionHoverFill":   "#638BFC",
+		"UrActionPressedFill": "#638BFC",
+		// the review's dark focus ring and the floating surfaces' hairline
+		"SystemControlFocusVisualPrimaryBrush":   "#D6E6F4",
+		"SystemControlFocusVisualSecondaryBrush": "Transparent",
+		"FlyoutBorderThemeBrush":                 "#1FFFFFFF",
+		"MenuFlyoutPresenterBorderBrush":         "#1FFFFFFF",
+		"ContentDialogBorderBrush":               "#1FFFFFFF",
 	}
 	darkBrushes := map[string]string{}
 	for _, match := range themeBrushPattern.FindAllStringSubmatch(dark, -1) {
@@ -860,6 +880,8 @@ var themeLocalTokens = map[string]struct {
 	"ConnectCanvas.cpp:kGlobeOnPageHover": {"#242424", "fill"},   // the page lifted 0x14
 	"ConnectCanvas.cpp:kGridGroove":       {"#101010", "fill"},   // the page's color, cut into the globe
 	"ConnectCanvas.cpp:kGridDot":          {"#EFF7BB", "fill"},   // kAccent, a dot under evaluation
+	"ConnectCanvas.cpp:kNotAddedDot":      {"#FF6C58", "fill"},   // kUrCoral, a provider not added
+	"ConnectCanvas.cpp:kBlobRing":         {"#00000000", "fill"}, // nothing: the connected circles had no ring
 	"CryptoPayViews.cpp:kMark":            {"#FFFFFF", "mark"},   // kMarkOnDark
 	"PlanPicker.cpp:kPillRim":             {"#73F8F8F8", "fill"}, // WithAlpha(kOffWhite, 0x73)
 	"PlanPicker.cpp:kTrialText":           {"#FFE082", "text"},   // kProGoldLight
@@ -896,7 +918,9 @@ func TestConnectShapeOnTheLightTheme(t *testing.T) {
 		"kGlobeOnPage":      "#E9EBEF",
 		"kGlobeOnPageHover": "#F1F3F7",
 		"kGridGroove":       "#C9CCD1",
-		"kGridDot":          "#C9CCD1",
+		"kGridDot":          "#A9AEB6",
+		"kNotAddedDot":      "#A9AEB6",
+		"kBlobRing":         "#3D101010",
 	} {
 		token, ok := shapes[name]
 		if !ok {
@@ -935,7 +959,7 @@ func TestConnectShapeOnTheLightTheme(t *testing.T) {
 	provideRequire(t, "ConnectCanvas::ColorForPointState", states,
 		"case PointState::InEvaluation: return kGridDot;",
 		"case PointState::EvaluationFailed: return colors::kUrCoral;",
-		"case PointState::NotAdded: return colors::kUrCoral;",
+		"case PointState::NotAdded: return kNotAddedDot;",
 		"case PointState::Added: return colors::kProviderGreen;")
 	quitForbid(t, "ConnectCanvas::BuildVisuals and ColorForPointState", build+states,
 		"only the connected state's circles keep the undimmed brand colors", "InShape(")

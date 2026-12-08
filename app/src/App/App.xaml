@@ -32,14 +32,16 @@
                         <!-- "Default" is the dark dictionary; "Light" below is the
                              light theme's. -->
                         <ResourceDictionary x:Key="Default">
-                            <!-- pale yellow accent for primary buttons (Connect, dialog
-                                 primaries), with dark text for contrast. NOTE: the login
-                                 screen does NOT use this - android's URButton PRIMARY is
-                                 BlueMedium, see UrPrimaryButtonStyle below. -->
-                            <SolidColorBrush x:Key="AccentButtonBackground" Color="#EFF7BB" />
-                            <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#F5FBD1" />
-                            <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#D9E3A3" />
-                            <SolidColorBrush x:Key="AccentButtonBackgroundDisabled" Color="#33EFF7BB" />
+                            <!-- dialog and sheet primaries (AccentButtonStyle): the
+                                 action blue, as the guide's Button row and the app's
+                                 own primaries (UrPaneActionPrimaryStyle), with the
+                                 dark ink on it (5.9:1, where white is 3.0:1). Lime is
+                                 for earnings only (UrPaneActionEarningsStyle; the
+                                 light theme review). -->
+                            <SolidColorBrush x:Key="AccentButtonBackground" Color="#638BFC" />
+                            <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#7FA0FC" />
+                            <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#5378E0" />
+                            <SolidColorBrush x:Key="AccentButtonBackgroundDisabled" Color="#33638BFC" />
                             <SolidColorBrush x:Key="AccentButtonForeground" Color="#101010" />
                             <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#101010" />
                             <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#101010" />
@@ -213,6 +215,23 @@
                                  brush cannot be referenced from here. -->
                             <SolidColorBrush x:Key="SelectorBarItemPillFill" Color="#638BFC" />
                             <SolidColorBrush x:Key="SelectorBarItemBackgroundSelected" Color="#26638BFC" />
+                            <!-- the action blue's hover and press (UrActionButtonTemplate):
+                                 the fill stays and a wash of the content colour lifts it -->
+                            <SolidColorBrush x:Key="UrActionHoverFill" Color="#638BFC" />
+                            <SolidColorBrush x:Key="UrActionPressedFill" Color="#638BFC" />
+                            <x:Double x:Key="UrActionHoverLayerOpacity">0.08</x:Double>
+                            <x:Double x:Key="UrActionPressedLayerOpacity">0.12</x:Double>
+                            <!-- the keyboard focus ring, the review's: 2 px in the pale
+                                 blue, its inner line clear, a gap off the control -->
+                            <Color x:Key="FocusStrokeColorOuter">#D6E6F4</Color>
+                            <Color x:Key="FocusStrokeColorInner">#00000000</Color>
+                            <SolidColorBrush x:Key="SystemControlFocusVisualPrimaryBrush" Color="#D6E6F4" />
+                            <SolidColorBrush x:Key="SystemControlFocusVisualSecondaryBrush" Color="Transparent" />
+                            <!-- floating surfaces' one edge: the hairline (WinUI draws
+                                 their shadow) -->
+                            <SolidColorBrush x:Key="FlyoutBorderThemeBrush" Color="#1FFFFFFF" />
+                            <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#1FFFFFFF" />
+                            <SolidColorBrush x:Key="ContentDialogBorderBrush" Color="#1FFFFFFF" />
                         </ResourceDictionary>
 
                         <!-- The light (dim) theme (owner, 2026-12-07; Theme.h):
@@ -228,24 +247,24 @@
                              the hover, pressed and selected steps are derived from
                              them. -->
                         <ResourceDictionary x:Key="Light">
-                            <SolidColorBrush x:Key="AccentButtonBackground" Color="#E2EE8A" />
-                            <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#D8E57A" />
-                            <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#CDDB6C" />
-                            <SolidColorBrush x:Key="AccentButtonBackgroundDisabled" Color="#33E2EE8A" />
-                            <SolidColorBrush x:Key="AccentButtonForeground" Color="#101010" />
-                            <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#101010" />
-                            <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#101010" />
-                            <SolidColorBrush x:Key="AccentButtonForegroundDisabled" Color="#66101010" />
+                            <SolidColorBrush x:Key="AccentButtonBackground" Color="#2A60FF" />
+                            <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#2152E6" />
+                            <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#1A47CC" />
+                            <SolidColorBrush x:Key="AccentButtonBackgroundDisabled" Color="#612A60FF" />
+                            <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF" />
+                            <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF" />
+                            <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFF" />
+                            <SolidColorBrush x:Key="AccentButtonForegroundDisabled" Color="#61FFFFFF" />
                             <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="Transparent" />
                             <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="Transparent" />
                             <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="Transparent" />
                             <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#2A60FF" />
-                            <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#4A78FF" />
-                            <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#2350D6" />
+                            <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#2152E6" />
+                            <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#1A47CC" />
                             <SolidColorBrush x:Key="ToggleSwitchFillOnDisabled" Color="#332A60FF" />
                             <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#2A60FF" />
-                            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#4A78FF" />
-                            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#2350D6" />
+                            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#2152E6" />
+                            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#1A47CC" />
                             <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#101010" />
                             <FontFamily x:Key="ContentControlThemeFontFamily">ms-appx:///Assets/Fonts/pp_neue_montreal_regular.ttf#PP Neue Montreal</FontFamily>
                             <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
@@ -272,13 +291,13 @@
                             <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#E9EBEF" />
                             <SolidColorBrush x:Key="NavigationViewTopPaneBackground" Color="#E9EBEF" />
                             <SolidColorBrush x:Key="SplitViewPaneBackground" Color="#E9EBEF" />
-                            <SolidColorBrush x:Key="NavigationViewItemSeparatorForeground" Color="#1F101010" />
+                            <SolidColorBrush x:Key="NavigationViewItemSeparatorForeground" Color="#29101010" />
                             <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#C320D9" />
                             <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="#DCDFE4" />
-                            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="#D3D6DC" />
-                            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPressed" Color="#D3D6DC" />
-                            <SolidColorBrush x:Key="NavigationViewItemBackgroundPointerOver" Color="#DCDFE4" />
-                            <SolidColorBrush x:Key="NavigationViewItemBackgroundPressed" Color="#D3D6DC" />
+                            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="#E4E7EB" />
+                            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPressed" Color="#E4E7EB" />
+                            <SolidColorBrush x:Key="NavigationViewItemBackgroundPointerOver" Color="#F1F3F7" />
+                            <SolidColorBrush x:Key="NavigationViewItemBackgroundPressed" Color="#F1F3F7" />
                             <SolidColorBrush x:Key="NavigationViewItemForeground" Color="#4A4D52" />
                             <SolidColorBrush x:Key="NavigationViewItemForegroundSelected" Color="#101010" />
                             <SolidColorBrush x:Key="NavigationViewItemForegroundPointerOver" Color="#101010" />
@@ -289,13 +308,28 @@
                                  tokens' light values under WinUI's light
                                  TextFillColorInverse glyph, which is white -->
                             <SolidColorBrush x:Key="InfoBarSuccessSeverityBackgroundBrush" Color="#E9EBEF" />
-                            <SolidColorBrush x:Key="InfoBarSuccessSeverityIconBackground" Color="#145F28" />
+                            <SolidColorBrush x:Key="InfoBarSuccessSeverityIconBackground" Color="#185710" />
                             <SolidColorBrush x:Key="InfoBarErrorSeverityBackgroundBrush" Color="#E9EBEF" />
                             <SolidColorBrush x:Key="InfoBarErrorSeverityIconBackground" Color="#E5351D" />
                             <SolidColorBrush x:Key="InfoBarWarningSeverityBackgroundBrush" Color="#E9EBEF" />
                             <SolidColorBrush x:Key="InfoBarWarningSeverityIconBackground" Color="#734A00" />
                             <SolidColorBrush x:Key="SelectorBarItemPillFill" Color="#2A60FF" />
                             <SolidColorBrush x:Key="SelectorBarItemBackgroundSelected" Color="#262A60FF" />
+                            <!-- the action blue darkens under the pointer and the press,
+                                 under its white words (6.15:1, 7.45:1) -->
+                            <SolidColorBrush x:Key="UrActionHoverFill" Color="#2152E6" />
+                            <SolidColorBrush x:Key="UrActionPressedFill" Color="#1A47CC" />
+                            <x:Double x:Key="UrActionHoverLayerOpacity">0</x:Double>
+                            <x:Double x:Key="UrActionPressedLayerOpacity">0</x:Double>
+                            <!-- the focus ring in the electric blue (5.95:1) -->
+                            <Color x:Key="FocusStrokeColorOuter">#0039DE</Color>
+                            <Color x:Key="FocusStrokeColorInner">#00000000</Color>
+                            <SolidColorBrush x:Key="SystemControlFocusVisualPrimaryBrush" Color="#0039DE" />
+                            <SolidColorBrush x:Key="SystemControlFocusVisualSecondaryBrush" Color="Transparent" />
+                            <!-- the hairline, ink at 16% -->
+                            <SolidColorBrush x:Key="FlyoutBorderThemeBrush" Color="#29101010" />
+                            <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#29101010" />
+                            <SolidColorBrush x:Key="ContentDialogBorderBrush" Color="#29101010" />
                         </ResourceDictionary>
                     </ResourceDictionary.ThemeDictionaries>
                 </ResourceDictionary>
@@ -402,6 +436,10 @@
                  hover fill alone moves #1C1C1C to #242424, which is under the
                  just-noticeable difference on most panels. -->
             <SolidColorBrush x:Key="UrBorderStrongBrush" Color="#38FFFFFF" />
+            <!-- a control's outline (kControlOutline) -->
+            <SolidColorBrush x:Key="UrControlOutlineBrush" Color="#38FFFFFF" />
+            <!-- the app's own secondary button's fill (kSecondaryFill) -->
+            <SolidColorBrush x:Key="UrSecondaryFillBrush" Color="#FFFFFF" />
             <!-- a placeholder's bar (UrSkeletonStyle) -->
             <SolidColorBrush x:Key="UrSkeletonBrush" Color="#14FFFFFF" />
             <!-- the referral crowning's cover, and the well its code sits in -->
@@ -471,6 +509,114 @@
                  swapping the container brush. That is why one template covers both
                  styles and a Style only has to set Background/Foreground; swapping
                  brushes would need a separate set of per-state keys per style. -->
+            <ControlTemplate x:Key="UrButtonBaseTemplate" TargetType="Button">
+                <Grid x:Name="Root"
+                      CornerRadius="{TemplateBinding CornerRadius}"
+                      Background="{TemplateBinding Background}"
+                      BorderBrush="{TemplateBinding BorderBrush}"
+                      BorderThickness="{TemplateBinding BorderThickness}">
+                    <Grid x:Name="StateLayer"
+                          CornerRadius="{TemplateBinding CornerRadius}"
+                          Background="{TemplateBinding Foreground}"
+                          Opacity="0" />
+                    <!-- The font properties MUST be template-bound. ContentPresenter
+                         declares its own FontFamily/FontSize/FontWeight with
+                         defaults, so they do not inherit from the templated
+                         parent: without these three lines the Style's
+                         PP NeueBit setter never reaches the button's content
+                         and the label silently renders in the body face. -->
+                    <ContentPresenter x:Name="Presenter"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Padding="{TemplateBinding Padding}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      FontFamily="{TemplateBinding FontFamily}"
+                                      FontSize="{TemplateBinding FontSize}"
+                                      FontWeight="{TemplateBinding FontWeight}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                      AutomationProperties.AccessibilityView="Raw" />
+                    <VisualStateManager.VisualStateGroups>
+                        <VisualStateGroup x:Name="CommonStates">
+                            <VisualState x:Name="Normal" />
+                            <VisualState x:Name="PointerOver">
+                                <VisualState.Setters>
+                                    <Setter Target="StateLayer.Opacity" Value="0.08" />
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState x:Name="Pressed">
+                                <VisualState.Setters>
+                                    <Setter Target="StateLayer.Opacity" Value="0.12" />
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState x:Name="Disabled">
+                                <VisualState.Setters>
+                                    <Setter Target="Root.Opacity" Value="0.38" />
+                                </VisualState.Setters>
+                            </VisualState>
+                        </VisualStateGroup>
+                    </VisualStateManager.VisualStateGroups>
+                </Grid>
+            </ControlTemplate>
+
+            <!-- The action blue's template (UrPrimaryButtonStyle, UrPaneActionPrimaryStyle):
+                 the dark theme's hover and press are the template above, a wash of the
+                 content colour; the light theme's darken the fill instead, to #2152E6
+                 and #1A47CC under the white words (the light theme review: filled
+                 controls darken; a white wash made them #3B6DFF and #4473FF, 4.36:1
+                 and 4.08:1). UrActionHover* / UrActionPressed* are theme resources. -->
+            <ControlTemplate x:Key="UrActionButtonTemplate" TargetType="Button">
+                <Grid x:Name="Root"
+                      CornerRadius="{TemplateBinding CornerRadius}"
+                      Background="{TemplateBinding Background}"
+                      BorderBrush="{TemplateBinding BorderBrush}"
+                      BorderThickness="{TemplateBinding BorderThickness}">
+                    <Grid x:Name="StateLayer"
+                          CornerRadius="{TemplateBinding CornerRadius}"
+                          Background="{TemplateBinding Foreground}"
+                          Opacity="0" />
+                    <!-- The font properties MUST be template-bound. ContentPresenter
+                         declares its own FontFamily/FontSize/FontWeight with
+                         defaults, so they do not inherit from the templated
+                         parent: without these three lines the Style's
+                         PP NeueBit setter never reaches the button's content
+                         and the label silently renders in the body face. -->
+                    <ContentPresenter x:Name="Presenter"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Padding="{TemplateBinding Padding}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      FontFamily="{TemplateBinding FontFamily}"
+                                      FontSize="{TemplateBinding FontSize}"
+                                      FontWeight="{TemplateBinding FontWeight}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                      AutomationProperties.AccessibilityView="Raw" />
+                    <VisualStateManager.VisualStateGroups>
+                        <VisualStateGroup x:Name="CommonStates">
+                            <VisualState x:Name="Normal" />
+                            <VisualState x:Name="PointerOver">
+                                <VisualState.Setters>
+                                    <Setter Target="Root.Background" Value="{ThemeResource UrActionHoverFill}" />
+                                    <Setter Target="StateLayer.Opacity" Value="{ThemeResource UrActionHoverLayerOpacity}" />
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState x:Name="Pressed">
+                                <VisualState.Setters>
+                                    <Setter Target="Root.Background" Value="{ThemeResource UrActionPressedFill}" />
+                                    <Setter Target="StateLayer.Opacity" Value="{ThemeResource UrActionPressedLayerOpacity}" />
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState x:Name="Disabled">
+                                <VisualState.Setters>
+                                    <Setter Target="Root.Opacity" Value="0.38" />
+                                </VisualState.Setters>
+                            </VisualState>
+                        </VisualStateGroup>
+                    </VisualStateManager.VisualStateGroups>
+                </Grid>
+            </ControlTemplate>
+
             <Style x:Key="UrButtonBaseStyle" TargetType="Button">
                 <Setter Property="CornerRadius" Value="12" />
                 <Setter Property="MinHeight" Value="48" />
@@ -484,69 +630,23 @@
                      state the weight rather than leaving it to nearest-match -->
                 <Setter Property="FontWeight" Value="Bold" />
                 <Setter Property="BorderThickness" Value="0" />
-                <Setter Property="Template">
-                    <Setter.Value>
-                        <ControlTemplate TargetType="Button">
-                            <Grid x:Name="Root"
-                                  CornerRadius="{TemplateBinding CornerRadius}"
-                                  Background="{TemplateBinding Background}"
-                                  BorderBrush="{TemplateBinding BorderBrush}"
-                                  BorderThickness="{TemplateBinding BorderThickness}">
-                                <Grid x:Name="StateLayer"
-                                      CornerRadius="{TemplateBinding CornerRadius}"
-                                      Background="{TemplateBinding Foreground}"
-                                      Opacity="0" />
-                                <!-- The font properties MUST be template-bound. ContentPresenter
-                                     declares its own FontFamily/FontSize/FontWeight with
-                                     defaults, so they do not inherit from the templated
-                                     parent: without these three lines the Style's
-                                     PP NeueBit setter never reaches the button's content
-                                     and the label silently renders in the body face. -->
-                                <ContentPresenter x:Name="Presenter"
-                                                  Content="{TemplateBinding Content}"
-                                                  ContentTemplate="{TemplateBinding ContentTemplate}"
-                                                  Padding="{TemplateBinding Padding}"
-                                                  Foreground="{TemplateBinding Foreground}"
-                                                  FontFamily="{TemplateBinding FontFamily}"
-                                                  FontSize="{TemplateBinding FontSize}"
-                                                  FontWeight="{TemplateBinding FontWeight}"
-                                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                                  AutomationProperties.AccessibilityView="Raw" />
-                                <VisualStateManager.VisualStateGroups>
-                                    <VisualStateGroup x:Name="CommonStates">
-                                        <VisualState x:Name="Normal" />
-                                        <VisualState x:Name="PointerOver">
-                                            <VisualState.Setters>
-                                                <Setter Target="StateLayer.Opacity" Value="0.08" />
-                                            </VisualState.Setters>
-                                        </VisualState>
-                                        <VisualState x:Name="Pressed">
-                                            <VisualState.Setters>
-                                                <Setter Target="StateLayer.Opacity" Value="0.12" />
-                                            </VisualState.Setters>
-                                        </VisualState>
-                                        <VisualState x:Name="Disabled">
-                                            <VisualState.Setters>
-                                                <Setter Target="Root.Opacity" Value="0.38" />
-                                            </VisualState.Setters>
-                                        </VisualState>
-                                    </VisualStateGroup>
-                                </VisualStateManager.VisualStateGroups>
-                            </Grid>
-                        </ControlTemplate>
-                    </Setter.Value>
-                </Setter>
+                <Setter Property="Template" Value="{StaticResource UrButtonBaseTemplate}" />
             </Style>
 
             <Style x:Key="UrPrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource UrButtonBaseStyle}">
+                <Setter Property="Template" Value="{StaticResource UrActionButtonTemplate}" />
                 <Setter Property="Background" Value="{StaticResource UrBlueMediumBrush}" />
                 <Setter Property="Foreground" Value="White" />
             </Style>
 
+            <!-- the app's own secondary: white on the dark page; on the light one
+                 #F1F3F7 with the hairline, since white belongs to other brands
+                 (the light theme review). The provider sign-in buttons stay white. -->
             <Style x:Key="UrSecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource UrButtonBaseStyle}">
-                <Setter Property="Background" Value="White" />
+                <Setter Property="Background" Value="{StaticResource UrSecondaryFillBrush}" />
                 <Setter Property="Foreground" Value="Black" />
+                <Setter Property="BorderBrush" Value="{StaticResource UrBorderBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
             </Style>
 
             <!-- The single sign-on button (SsoButton.h): Google, Apple, Microsoft
@@ -1300,6 +1400,7 @@
                  covers the filled and the outlined form below and a style only
                  has to set Background/Foreground/BorderBrush. -->
             <Style x:Key="UrPaneActionPrimaryStyle" TargetType="Button" BasedOn="{StaticResource UrButtonBaseStyle}">
+                <Setter Property="Template" Value="{StaticResource UrActionButtonTemplate}" />
                 <Setter Property="Background" Value="{StaticResource UrBlueMediumBrush}" />
                 <Setter Property="Foreground" Value="{StaticResource UrOnActionBrush}" />
                 <Setter Property="BorderBrush" Value="Transparent" />
@@ -1324,10 +1425,16 @@
                  hover/press state layer is a wash of the FOREGROUND colour, so
                  the dark wash works on lime unchanged. -->
             <Style x:Key="UrPaneActionEarningsStyle" TargetType="Button" BasedOn="{StaticResource UrPaneActionPrimaryStyle}">
+                <!-- the content-colour wash, not the action blue's darker fills -->
+                <Setter Property="Template" Value="{StaticResource UrButtonBaseTemplate}" />
                 <Setter Property="Background" Value="{StaticResource UrAccentBrush}" />
                 <!-- the dark ink on the lime in both themes: the primary's words
                      turn white on the light theme's blue -->
                 <Setter Property="Foreground" Value="{StaticResource UrInverseTextBrush}" />
+                <!-- lime is for earnings, and it carries the hairline (the light
+                     theme review) -->
+                <Setter Property="BorderBrush" Value="{StaticResource UrBorderBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
             </Style>
 
             <!-- The same control, de-emphasised: same geometry, same position,
@@ -1347,9 +1454,12 @@
                  changes word, the status line above changes word, and the dot
                  changes colour. This changes FILL, which is a fourth channel. -->
             <Style x:Key="UrPaneActionSecondaryStyle" TargetType="Button" BasedOn="{StaticResource UrPaneActionPrimaryStyle}">
+                <!-- the content-colour wash, not the action blue's darker fills -->
+                <Setter Property="Template" Value="{StaticResource UrButtonBaseTemplate}" />
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="Foreground" Value="{StaticResource UrTextBrush}" />
-                <Setter Property="BorderBrush" Value="{StaticResource UrBorderStrongBrush}" />
+                <!-- a control's outline: ink at 35% on the light theme -->
+                <Setter Property="BorderBrush" Value="{StaticResource UrControlOutlineBrush}" />
                 <Setter Property="BorderThickness" Value="1" />
             </Style>
         </ResourceDictionary>
