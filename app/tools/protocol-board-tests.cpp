@@ -134,6 +134,7 @@ const std::map<std::string, std::string, std::less<>> kEnglish = {
     {"earnings_top200_claiming_soon_body",
      "We'll let you know when you can claim your spot. A claimed fleet that ranks 201 or lower earns nothing."},
     {"top200_bound_detail", "Emission is paid to your coldkey directly. Bindings renew per epoch."},
+    {"top200_demotion_warning", "Your score is close to the eviction floor. Add routable IPs to keep the spot."},
 };
 
 std::string English(std::string_view key) {
