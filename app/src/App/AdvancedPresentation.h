@@ -142,6 +142,13 @@ inline std::optional<StatusLine> StatusLineFor(std::string_view status) {
   return line;
 }
 
+// The Fixed IP backup's row (owner, 2026-12-08: the section shows in every
+// mode, not only with Fixed IP on): on once the settings are read, with Fixed
+// IP on and Unique IP off (the sdk sets the backup aside under Unique IP). Off,
+// it still shows the backup or None, and the section's note says the backup
+// works with Fixed IP on.
+inline bool BackupRowEnabled(bool read, bool fixedIp, bool uniqueIp) { return read && fixedIp && !uniqueIp; }
+
 // A speed check row (owner, 2026-12-08: "the latency and speed should be
 // combined into a single component with a single progress spinner ... the
 // spinner should be aligned to the right side of the row. i want a clean and
