@@ -453,8 +453,9 @@ void SubscriptionBalanceStore::FetchStripeTrial() {
 void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& result) {
   snapshot_.availableByteCount = result.balance_byte_count;
   snapshot_.pendingByteCount = result.open_transfer_byte_count;
-  snapshot_.usedByteCount = result.start_balance_byte_count - result.balance_byte_count -
-                            result.open_transfer_byte_count;
+  // the sdk's rule: never below 0 (the three counts are sampled on their own,
+  // and the raw difference showed "-N B" on Account)
+  snapshot_.usedByteCount = urnet::usedBalanceByteCount(result);
   snapshot_.startBalanceByteCount = result.start_balance_byte_count;
   snapshot_.loaded = true;
   snapshot_.fetchedAtMillis = NowMillis();
