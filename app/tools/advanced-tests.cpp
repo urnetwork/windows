@@ -14,7 +14,8 @@
 
 #include "AdvancedPresentation.h"
 
-using urnw::advanced::BackupRowEnabled;
+using urnw::advanced::BackupNoteKey;
+using urnw::advanced::CarrierReasonKey;
 using urnw::advanced::Chip;
 using urnw::advanced::ChipFor;
 using urnw::advanced::ChipForm;
@@ -191,14 +192,21 @@ int main() {
   Check(unknown.key == "advanced_test_providers" && !unknown.enabled && !unknown.stops,
         "a value this build does not know: Test, off");
 
-  // the Fixed IP backup's row, in every mode (owner, 2026-12-08): on where the
-  // sdk says Fixed IP applies and Unique IP is off, once the snapshot is
-  // loaded; off otherwise
-  Check(BackupRowEnabled(true, true, false), "available, Unique IP off: the backup row is on");
-  Check(!BackupRowEnabled(true, false, false), "Fixed IP does not apply: the backup row is off");
-  Check(!BackupRowEnabled(true, true, true), "Unique IP on: the backup row is off (the sdk sets it aside)");
-  Check(!BackupRowEnabled(true, false, true), "neither: the backup row is off");
-  Check(!BackupRowEnabled(false, true, false), "the snapshot not loaded yet: the backup row is off");
+  // the notes under the carrier and the backup rows, by the sdk's reason for
+  // greying them (owner, 2026-12-08: "with the existing note ... The Unique IP
+  // case keeps its own note")
+  Check(CarrierReasonKey("unique_ip") == std::optional<std::string_view>{"advanced_unused_with_unique_ip"},
+        "the carrier row greyed by Unique IP: its words");
+  Check(!CarrierReasonKey("").has_value(), "the carrier row picks: no note of its own");
+  Check(!CarrierReasonKey("fixed_ip_off").has_value() && !CarrierReasonKey("paused").has_value(),
+        "a reason that is not the carrier's, or one this build does not know: no note");
+  Check(BackupNoteKey("unique_ip") == "advanced_unused_with_unique_ip",
+        "the backup row greyed by Unique IP: its own words");
+  Check(BackupNoteKey("fixed_ip_off") == "advanced_fixed_ip_backup_note",
+        "the backup row greyed by Fixed IP off: the section's note, \"... Works with Fixed IP on.\"");
+  Check(BackupNoteKey("") == "advanced_fixed_ip_backup_note", "the backup row picks: the section's note");
+  Check(BackupNoteKey("paused") == "advanced_fixed_ip_backup_note",
+        "a reason this build does not know: the section's note");
 
   // the sdk's tone as a text role
   Check(SpeedToneFor("normal") == SpeedTone::Secondary && SpeedToneFor("faint") == SpeedTone::Faint &&

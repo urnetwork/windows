@@ -1691,28 +1691,6 @@ class SdkHost {
   // (ApplyNetworkServer). Under no lock of this host's; the caller marshals.
   void SetAppearanceHandler(std::function<void(std::string appearance)> handler);
 
-  // ---- the Advanced row's chips (ConnectPage) ----
-  // The summary of the Advanced settings that are not the default, which the
-  // connect pane's Advanced row shows as chips. The sdk keeps the settings in
-  // the local state for the account (a sign-out clears them); its getters take
-  // its auth state lock, which a sign-in's write holds through its sync to
-  // disk, so the summary is read off the UI thread (advancedReader_) and the
-  // row asks the read that published last. The sdk's listener reads it again
-  // after every change, and the performance profile, which carries the
-  // settings, is built and set again (urnet::LocalState::buildPerformanceProfile).
-  // The editor reads the Advanced settings view controller (OpenAdvancedSettings).
-  struct AdvancedSettings {
-    // a read has published
-    bool read = false;
-    std::vector<urnet::AdvancedSummaryItem> summary;
-  };
-  // The summary as the newest read published it, and a read again. Safe on
-  // the UI thread. Not from the handler: its read would tell the handler again.
-  AdvancedSettings StoredAdvancedSettings();
-  // Told each read that publishes, with what it read, on the reader's thread,
-  // under no lock of this host's: the page marshals.
-  void SetAdvancedSettingsHandler(std::function<void(AdvancedSettings)> handler);
-
   // ---- the exit filter status (sdk Device.GetExitFilterStatus) ----
   // What the session's device says of the exits the Advanced settings allow
   // (urnet::ExitFilterStatus*), for the Advanced row's line: "" with no
@@ -1722,21 +1700,24 @@ class SdkHost {
   // Told each change, on the thread that saw it, under no lock of this host's.
   void SetExitFilterStatusHandler(std::function<void(std::string status)> handler);
 
-  // ---- the Advanced editor (sdk Device.OpenAdvancedSettingsViewController) ----
-  // One controller, open while the Advanced editor shows, on the session's
-  // device. Every rule of the editor is the controller's: the settings with
-  // their steppers' bounds, the chips, the carriers (asked, loading, failed),
-  // Fixed IP's backup and whether it applies, the exit filter status, and the
-  // speed check with its button and its rows as they draw. The editor draws
-  // its snapshot and calls its actions; nothing here decides. It opens on the
-  // write worker (it needs the device, which mutex_ guards) and hands the
-  // editor its snapshot at once, so the editor's first frame is drawn, then
-  // each snapshot its listener hears, on the sdk's thread, under no lock of
-  // this host's: the editor marshals. It closes with the editor; a session
-  // that ends closes it too, and the editor hears an empty snapshot (not
-  // Loaded), until the next session's drawer opens it again.
-  void OpenAdvancedSettings(std::function<void(urnet::AdvancedSettingsSnapshot)> changed);
-  void CloseAdvancedSettings();
+  // ---- the Advanced panel (sdk Device.OpenAdvancedSettingsViewController) ----
+  // One controller, open while the window presents with a session, as the
+  // connect screen is (SubscribeDrawer, ClosePresentationLocked): the connect
+  // pane's Advanced row draws its chips from it, and the editor all of it while
+  // it shows. Every rule of the panel is the controller's: the settings with
+  // their steppers' bounds and the row's chips, which rows pick and why one is
+  // greyed, the carriers (asked only while the picker wants them), Fixed IP's
+  // backup, the exit filter status, and the speed check with its button and
+  // its rows as they draw; nothing here decides. Kept open it asks nothing of
+  // the api: the settings, their bounds and chips are local reads made as it
+  // opens, so its snapshot read right after is loaded, and goes to the page at
+  // once. Then each snapshot its listener hears, on the sdk's thread, under no
+  // lock of this host's: the page marshals. A session that ends closes it, and
+  // the page hears an empty snapshot (not Loaded).
+  void SetAdvancedSettingsHandler(std::function<void(urnet::AdvancedSettingsSnapshot)> handler);
+  // The newest snapshot handed on, empty (not Loaded) with none: a copy, safe
+  // on the UI thread, for a row or an editor built before the next push.
+  urnet::AdvancedSettingsSnapshot AdvancedSnapshot();
   // Runs `action` on the open controller on the write worker, in the order
   // posted; dropped, and logged by `what`, with none open. Each action returns
   // at once and runs on the controller's own goroutine; its snapshot follows.
@@ -3259,18 +3240,13 @@ class SdkHost {
   void WatchAppearanceLocked();
   // hands `appearance` to SetAppearanceHandler's handler, under no lock
   void TellAppearance(std::string appearance);
-  // The Advanced row's summary as the newest read published it, and the
-  // page's handler, under a leaf lock: no sdk call runs under it. The sdk's
-  // listener on the state localState_ names is set with it (WatchAdvancedLocked).
+  // The sdk's listener for the Advanced settings on the state localState_
+  // names (WatchAdvancedLocked), under a leaf lock: no sdk call runs under it.
   mutable std::mutex advancedSettingsMutex_;
-  AdvancedSettings advanced_;
-  std::function<void(AdvancedSettings)> advancedHandler_;
   std::optional<urnet::Sub> advancedSub_;
   // listens for the Advanced settings on the state localState_ names; called
   // right after each WatchAppearanceLocked, with mutex_ held
   void WatchAdvancedLocked();
-  // reads the summary through LocalStateForRead and publishes it (advancedReader_)
-  void ReadAdvancedSettings();
   // builds the performance profile again from the stored one, on the write
   // worker: the Advanced settings it carries changed
   void RebuildPerformanceProfile();
@@ -3291,7 +3267,7 @@ class SdkHost {
   void NoteExitFilterStatus(std::uint64_t generation, std::string status);
   // Device::getExitFilterStatus by the handle, off the pass and off mutex_
   void ReadExitFilterStatusOnWorker();
-  // The Advanced editor's controller, its listener and the editor's handler,
+  // The Advanced panel's controller, its listener and the page's handler,
   // under a leaf lock: no sdk call runs under it.
   std::mutex advancedVcMutex_;
   std::shared_ptr<urnet::AdvancedSettingsViewController> advancedVc_;
@@ -3299,19 +3275,20 @@ class SdkHost {
   std::function<void(urnet::AdvancedSettingsSnapshot)> advancedVcHandler_;
   // Each open takes the next: a snapshot of a controller closed since is not
   // handed on. And whether the open one's listener has handed one on, so the
-  // snapshot read at its open, which may be older, is not handed on after it.
-  // Under advancedVcPublishMutex_, which orders the pushes.
+  // snapshot read at its open, which may be older, is not handed on after it;
+  // and the newest handed on (AdvancedSnapshot). Under advancedVcPublishMutex_,
+  // which orders the pushes.
   std::mutex advancedVcPublishMutex_;
   std::uint64_t advancedVcGeneration_ = 0;
   bool advancedVcHeard_ = false;
-  // opens it on the session's device while the editor shows, closing one
-  // before it; caller holds mutex_
+  urnet::AdvancedSettingsSnapshot advancedSnapshot_;
+  // opens it on the session's device, closing one before it; caller holds
+  // mutex_ (SubscribeDrawer)
   void OpenAdvancedSettingsLocked();
-  // closes the open one, and with `tellEditor` hands the editor, if it still
-  // shows, an empty snapshot; caller holds mutex_ (the editor, the session's
-  // end, an open)
-  void CloseAdvancedSettingsLocked(bool tellEditor);
-  // hands the editor `snapshot` of the controller of `generation`, unless it
+  // closes the open one, and with `tellPage` hands the page an empty
+  // snapshot; caller holds mutex_ (ClosePresentationLocked, an open)
+  void CloseAdvancedSettingsLocked(bool tellPage);
+  // hands the page `snapshot` of the controller of `generation`, unless it
   // closed since; `heard` is the listener's, the open's read is not
   void PushAdvancedSettings(std::uint64_t generation, urnet::AdvancedSettingsSnapshot snapshot, bool heard);
   std::shared_ptr<urnet::AdvancedSettingsViewController> AdvancedController();
@@ -3801,10 +3778,8 @@ class SdkHost {
   // reason.
   void ReadTransportDelayOnWorker();
   CoalescedWorker transportDelayReader_{[this] { ReadTransportDelayOnWorker(); }};
-  // The Advanced row's summary read and the exit filter status's, each off
-  // the UI thread and off mutex_: their getters wait on the sdk's auth state
-  // lock, or are rpcs. Stopped with statsPublisher_.
-  CoalescedWorker advancedReader_{[this] { ReadAdvancedSettings(); }};
+  // The exit filter status's read, off the UI thread and off mutex_: its
+  // getter is an rpc. Stopped with statsPublisher_.
   CoalescedWorker exitFilterReader_{[this] { ReadExitFilterStatusOnWorker(); }};
   // ---- the client limit feed (SetClientLimitHandler) ----
   // The slow-internet feed's shape, for the same reasons: the session's device

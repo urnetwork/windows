@@ -412,23 +412,22 @@ SdkHost::~SdkHost() {
   // So is a read of the stored sign-in, and of the stored settings.
   storedSignInReader_.Stop();
   storedSettingsReader_.Stop();
-  // and the Advanced row's and the exit filter status's: their listeners
-  // first, which ask these readers; and the Advanced editor's controller's
-  // listener, which tells the editor
+  // and the Advanced settings' listener, which rebuilds the profile, and the
+  // Advanced panel's controller's, which tells the page; then the exit filter
+  // status's reader
   {
     std::optional<urnet::Sub> advanced;
     {
       std::scoped_lock lock(advancedSettingsMutex_);
       advanced.swap(advancedSub_);
     }
-    std::optional<urnet::Sub> editor;
+    std::optional<urnet::Sub> panel;
     {
       std::scoped_lock lock(advancedVcMutex_);
-      editor.swap(advancedVcSub_);
+      panel.swap(advancedVcSub_);
       advancedVcHandler_ = nullptr;
     }
   }
-  advancedReader_.Stop();
   exitFilterReader_.Stop();
   // So are the low data warning's decisions: the ones asked still run.
   lowDataDecider_.Stop();
@@ -2019,56 +2018,22 @@ void SdkHost::TellAppearance(std::string appearance) {
   if (handler) handler(std::move(appearance));
 }
 
-// ---- the Advanced row's chips (ConnectPage) ------------------------------------
-
-SdkHost::AdvancedSettings SdkHost::StoredAdvancedSettings() {
-  advancedReader_.Request();
-  std::scoped_lock lock(advancedSettingsMutex_);
-  return advanced_;
-}
-
-void SdkHost::SetAdvancedSettingsHandler(std::function<void(AdvancedSettings)> handler) {
-  std::scoped_lock lock(advancedSettingsMutex_);
-  advancedHandler_ = std::move(handler);
-}
-
-void SdkHost::ReadAdvancedSettings() {
-  const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
-  if (!localState) return;
-  AdvancedSettings read;
-  try {
-    if (auto summary = localState->getAdvancedSummary()) read.summary = std::move(*summary);
-    read.read = true;
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: reading the advanced summary failed: {}", e.what());
-    return;
-  }
-  std::function<void(AdvancedSettings)> handler;
-  {
-    std::scoped_lock lock(advancedSettingsMutex_);
-    advanced_ = read;
-    handler = advancedHandler_;
-  }
-  if (handler) handler(std::move(read));
-}
+// ---- the Advanced settings' profile (AdvancedSheet.h) ---------------------------
 
 void SdkHost::WatchAdvancedLocked() {
   // caller holds mutex_. the old listener is closed after the leaf lock
   std::optional<urnet::Sub> old;
   std::optional<urnet::Sub> sub;
   if (localState_) {
-    // a signal: read them again, and build the profile that carries them again
-    sub = localState_->addAdvancedProviderSettingsChangeListener([this] {
-      advancedReader_.Request();
-      RebuildPerformanceProfile();
-    });
+    // a signal: build the profile that carries them again (the panel's
+    // controller reads them itself)
+    sub = localState_->addAdvancedProviderSettingsChangeListener([this] { RebuildPerformanceProfile(); });
   }
   {
     std::scoped_lock lock(advancedSettingsMutex_);
     old.swap(advancedSub_);
     advancedSub_.swap(sub);
   }
-  advancedReader_.Request();
 }
 
 // ---- the exit filter status (sdk Device.GetExitFilterStatus) -----------------
@@ -2136,28 +2101,22 @@ void SdkHost::ReadExitFilterStatusOnWorker() {
   NoteExitFilterStatus(generation, std::move(read));
 }
 
-// ---- the Advanced editor (sdk Device.OpenAdvancedSettingsViewController) -----
+// ---- the Advanced panel (sdk Device.OpenAdvancedSettingsViewController) ------
 
-void SdkHost::OpenAdvancedSettings(std::function<void(urnet::AdvancedSettingsSnapshot)> changed) {
-  {
-    std::scoped_lock lock(advancedVcMutex_);
-    advancedVcHandler_ = std::move(changed);
-  }
-  PostWrite("open the advanced settings", [this] {
-    std::scoped_lock lock(mutex_);
-    OpenAdvancedSettingsLocked();
-  });
+void SdkHost::SetAdvancedSettingsHandler(std::function<void(urnet::AdvancedSettingsSnapshot)> handler) {
+  std::scoped_lock lock(advancedVcMutex_);
+  advancedVcHandler_ = std::move(handler);
+}
+
+urnet::AdvancedSettingsSnapshot SdkHost::AdvancedSnapshot() {
+  std::scoped_lock publishLock(advancedVcPublishMutex_);
+  return advancedSnapshot_;
 }
 
 void SdkHost::OpenAdvancedSettingsLocked() {
-  // caller holds mutex_. the editor keeps what it shows until the new one's
+  // caller holds mutex_. the page keeps what it shows until the new one's
   // snapshot comes
-  CloseAdvancedSettingsLocked(/*tellEditor=*/false);
-  {
-    std::scoped_lock lock(advancedVcMutex_);
-    // the editor closed before this ran
-    if (!advancedVcHandler_) return;
-  }
+  CloseAdvancedSettingsLocked(/*tellPage=*/false);
   if (!device_) return;
   std::uint64_t generation = 0;
   {
@@ -2188,8 +2147,9 @@ void SdkHost::OpenAdvancedSettingsLocked() {
   }
   sub.reset();
   if (!vc) return;
-  // the snapshot at once, so the editor's first frame is drawn: the listener
-  // tells the changes after it
+  // the snapshot at once, loaded (the settings, their bounds and chips are
+  // read as it opens), so the row and the editor draw it: the listener tells
+  // the changes after it
   try {
     if (auto snapshot = vc->getSnapshot()) PushAdvancedSettings(generation, std::move(*snapshot), /*heard=*/false);
   } catch (const std::exception& e) {
@@ -2197,18 +2157,7 @@ void SdkHost::OpenAdvancedSettingsLocked() {
   }
 }
 
-void SdkHost::CloseAdvancedSettings() {
-  {
-    std::scoped_lock lock(advancedVcMutex_);
-    advancedVcHandler_ = nullptr;
-  }
-  PostWrite("close the advanced settings", [this] {
-    std::scoped_lock lock(mutex_);
-    CloseAdvancedSettingsLocked(/*tellEditor=*/true);
-  });
-}
-
-void SdkHost::CloseAdvancedSettingsLocked(bool tellEditor) {
+void SdkHost::CloseAdvancedSettingsLocked(bool tellPage) {
   // caller holds mutex_. a snapshot in flight of the controller closing here
   // is not handed on
   {
@@ -2232,8 +2181,13 @@ void SdkHost::CloseAdvancedSettingsLocked(bool tellEditor) {
   } catch (const std::exception& e) {
     LogWarn("sdkhost: closing the advanced settings failed: {}", e.what());
   }
-  // the editor, if it still shows, hears there is no controller now
-  if (tellEditor && handler) handler(urnet::AdvancedSettingsSnapshot{});
+  // the page hears there is no controller now
+  if (!tellPage) return;
+  {
+    std::scoped_lock publishLock(advancedVcPublishMutex_);
+    advancedSnapshot_ = urnet::AdvancedSettingsSnapshot{};
+  }
+  if (handler) handler(urnet::AdvancedSettingsSnapshot{});
 }
 
 void SdkHost::PushAdvancedSettings(std::uint64_t generation, urnet::AdvancedSettingsSnapshot snapshot, bool heard) {
@@ -2251,6 +2205,7 @@ void SdkHost::PushAdvancedSettings(std::uint64_t generation, urnet::AdvancedSett
   } else if (advancedVcHeard_) {
     return;
   }
+  advancedSnapshot_ = snapshot;
   if (handler) handler(std::move(snapshot));
 }
 
@@ -5579,14 +5534,10 @@ void SdkHost::SubscribeDrawer() {
   // (SetProxyDevicesShown): this session's device, or the window back from a
   // hide, under the sheet; the open pushes its own first snapshot
   if (proxyDevicesShown_.load()) OpenProxyDevicesLocked();
-  // the Advanced editor's controller the same way, while the editor shows
-  // (OpenAdvancedSettings): a session's device that came up under it
-  bool advancedShown = false;
-  {
-    std::scoped_lock lock(advancedVcMutex_);
-    advancedShown = static_cast<bool>(advancedVcHandler_) && !advancedVc_;
-  }
-  if (advancedShown) OpenAdvancedSettingsLocked();
+  // the Advanced panel's controller, kept open with the connect screen: the
+  // row's chips and the editor (it asks the api nothing until the carrier
+  // picker wants carriers)
+  OpenAdvancedSettingsLocked();
   // dns resolver settings + ad/tracker blocker
   presentationSubs_.push_back(device_->addDnsResolverSettingsChangeListener(
       [this](std::optional<urnet::DnsResolverSettings> settings) {
@@ -10504,6 +10455,9 @@ void SdkHost::ClosePresentationLocked(bool sessionEnding) {
   // device goes (a teardown drops it after this); a sheet still showing at the
   // session's end is told there is no session.
   CloseProxyDevicesLocked(/*noSession=*/sessionEnding || !device_);
+  // And the Advanced panel's controller, which the drawer opens again; the
+  // page hears it gone with the session.
+  CloseAdvancedSettingsLocked(/*tellPage=*/sessionEnding || !device_);
   // A hide keeps the selection for the window that comes back; the session's
   // end takes it with the session.
   if (sessionEnding || !device_) KeepSelectedLocation(std::nullopt);
@@ -10744,9 +10698,6 @@ void SdkHost::TeardownSessionLocked(bool stopTunnel) {
   EndClientLimit();
   // the exit filter status the same: no session, nothing to say of its exits
   EndExitFilterStatus();
-  // and the Advanced editor's controller, open on the session's device: the
-  // editor hears it closed
-  CloseAdvancedSettingsLocked(/*tellEditor=*/true);
   // and the join notification: a join still in flight finds its session gone
   EndProxyDeviceEvents();
   // and the device's no post-quantum exits notice: a listener still in flight
@@ -11210,9 +11161,8 @@ void SdkHost::QuitInOrder(std::chrono::steady_clock::time_point start) {
   storedSignInReader_.Stop();
   lowDataDecider_.Stop();
   storedSettingsReader_.Stop();
-  // the Advanced row's and the exit filter status's readers: they read the
-  // sdk the teardown below closes
-  advancedReader_.Stop();
+  // the exit filter status's reader: it reads the sdk the teardown below
+  // closes
   exitFilterReader_.Stop();
   // the small files' jobs still posted run first
   fileWorker_.Stop();

@@ -308,9 +308,15 @@ std::shared_ptr<AdvancedSheet> AdvancedSheet::Create(XamlRoot const& root, SdkHo
   return sheet;
 }
 
+AdvancedSheet::~AdvancedSheet() { WantCarriers(false); }
+
 void AdvancedSheet::Build(XamlRoot const& root) {
   dialog_ = rows::MakeSheet(root, Loc("advanced"));
   dialog_.CloseButtonText(Loc("done"));
+  // closed on the carrier picker, the controller stops wanting carriers
+  dialog_.Closed([weak = weak_from_this()](auto const&, auto const&) {
+    if (auto self = weak.lock()) self->WantCarriers(false);
+  });
   host_ = Grid();
   host_.MinWidth(sheetfit::Width(root, 460));
   ScrollViewer scroll;
@@ -519,9 +525,9 @@ FrameworkElement AdvancedSheet::BuildCarrier() {
     if (auto self = weak.lock()) self->ShowCarriers();
   });
   section.Children().Append(carrierRow_);
-  // while Unique IP sets the carrier aside
-  carrierUnused_ = Note(Loc("advanced_unused_with_unique_ip"));
-  section.Children().Append(carrierUnused_);
+  // why the row is greyed, as the sdk's reason says (Render)
+  carrierReason_ = Note(hstring{});
+  section.Children().Append(carrierReason_);
   carrierNote_ = Note(Loc("advanced_carrier_note"));
   section.Children().Append(carrierNote_);
   return section;
@@ -549,10 +555,9 @@ FrameworkElement AdvancedSheet::BuildBackup() {
     if (auto self = weak.lock()) self->ShowBackups();
   });
   section.Children().Append(backupRow_);
-  // while Unique IP sets the backup aside
-  backupUnused_ = Note(Loc("advanced_unused_with_unique_ip"));
-  section.Children().Append(backupUnused_);
-  section.Children().Append(Note(Loc("advanced_fixed_ip_backup_note")));
+  // the section's note, or Unique IP's own, as the sdk's reason says (Render)
+  backupNote_ = Note(Loc(advanced::BackupNoteKey(advanced::kReasonNone)));
+  section.Children().Append(backupNote_);
   return section;
 }
 
@@ -592,17 +597,15 @@ void AdvancedSheet::Render() {
   carrierNote_.Foreground(carrierStatus ? Media::Brush(colors::MakeBrush(colors::kUrAmber))
                                         : Media::Brush(colors::MutedBrush()));
 
-  // the sdk sets the carrier and Fixed IP's backup aside while Unique IP is
-  // on: their rows grey out (the row style's disabled state); the backup's
-  // also where Fixed IP does not apply (the snapshot's FixedIpBackupAvailable),
-  // still showing the backup or None, its note saying it works with Fixed IP
-  // on. Until the sdk names each row's own state.
-  carrierRow_.IsEnabled(read && !snapshot.UniqueIp);
-  backupRow_.IsEnabled(advanced::BackupRowEnabled(read, snapshot.FixedIpBackupAvailable, snapshot.UniqueIp));
-  // and say why, under each
-  const Visibility unused = read && snapshot.UniqueIp ? Visibility::Visible : Visibility::Collapsed;
-  carrierUnused_.Visibility(unused);
-  backupUnused_.Visibility(unused);
+  // the rows pick as the sdk says (greyed in the row style's disabled state,
+  // still showing their choice), and the note under each says why one is
+  // greyed, by the sdk's reason
+  carrierRow_.IsEnabled(read && snapshot.CarrierEnabled);
+  backupRow_.IsEnabled(read && snapshot.FixedIpBackupEnabled);
+  const auto carrierReason = advanced::CarrierReasonKey(snapshot.CarrierReason);
+  carrierReason_.Text(carrierReason ? Loc(*carrierReason) : hstring{});
+  carrierReason_.Visibility(carrierReason ? Visibility::Visible : Visibility::Collapsed);
+  backupNote_.Text(Loc(advanced::BackupNoteKey(snapshot.FixedIpBackupReason)));
   carrierValue_.Text(snapshot.CarrierId.empty() ? Loc("advanced_carrier_any") : H(snapshot.CarrierName));
   // the published read of the list (SdkHost::ExcludedExitLocations): no wait
   excludedValue_.Text(hstring{std::to_wstring(sdk_.ExcludedExitLocations().size())});
@@ -783,6 +786,8 @@ void AdvancedSheet::CloseFor(Next next, std::string feature) {
 }
 
 void AdvancedSheet::ShowEditor() {
+  // back from the carrier picker: carriers are not wanted
+  WantCarriers(false);
   host_.Children().Clear();
   carrierRows_ = nullptr;
   backupRows_ = nullptr;
@@ -808,8 +813,17 @@ void AdvancedSheet::ShowCarriers() {
   page.Children().Append(scroll);
   host_.Children().Append(page);
 
-  // the carriers the controller asked for where the connection would draw
+  // wanted while the picker shows: the controller asks for them where the
+  // connection would draw, and again as the connect location changes
+  WantCarriers(true);
   RenderCarriers();
+}
+
+void AdvancedSheet::WantCarriers(bool wanted) {
+  if (carriersWanted_ == wanted) return;
+  carriersWanted_ = wanted;
+  sdk_.PostAdvancedAction(wanted ? "want the carriers" : "stop wanting the carriers",
+                          [wanted](urnet::AdvancedSettingsViewController const& vc) { vc.setCarriersWanted(wanted); });
 }
 
 void AdvancedSheet::RenderCarriers() {
