@@ -134,8 +134,12 @@ class SettingsPage {
   void LoadNetworkUser();
 
   // Re-read the referral network when MainWindow opens the dedicated
-  // referrals destination. The destination and Settings share this state.
+  // referrals destination. The destination and Settings share this state: the
+  // sdk controller's snapshot, which the balance store holds.
   void LoadReferral();
+  // The balance store published: the referral network row and the open update
+  // sheet draw the snapshot's referral network.
+  void OnReferral();
 
   // The product-updates prompt's Open Settings (MainWindow): during this visit
   // to Settings a tick turned on records the prompt as where it was turned on
@@ -301,6 +305,10 @@ class SettingsPage {
   void UploadLogs(std::string const& feedbackId);
   void SetFeedbackSending(bool sending);
   void ApplyFeedbackSendButton();
+  // The referral network row from the sdk's snapshot: the linked network's
+  // name, "None", the failure (a lookup that did not answer is never "None"),
+  // or loading.
+  void ApplyReferralNetwork();
 
   // ---- sheets (one at a time, through the window's sheetOpen_ guard) ----
   winrt::fire_and_forget ShowDeviceNameSheet();

@@ -48,7 +48,6 @@ constexpr auto kConfirmInterval = std::chrono::seconds(5);
 SubscriptionBalanceStore::~SubscriptionBalanceStore() {
   if (backgroundTimer_) backgroundTimer_.Stop();
   if (confirmTimer_) confirmTimer_.Stop();
-  if (referralTimer_) referralTimer_.Stop();
   if (settleTimer_) settleTimer_.Stop();
 }
 
@@ -63,19 +62,13 @@ void SubscriptionBalanceStore::Initialize(
     Fetch();
   });
 
-  referralTimer_ = queue_.CreateTimer();
-  referralTimer_.Interval(kBackgroundInterval);
-  referralTimer_.Tick([this](auto const&, auto const&) {
-    FetchReferral();
-  });
-
-  // a start connect waits this long for its balance fetch, then decides
-  // without it (BalanceGate.h: a failed fetch does not block)
+  // a FetchThen waiter (the trial reminder's read) waits this long for the
+  // fetch, then runs without it
   settleTimer_ = queue_.CreateTimer();
-  settleTimer_.Interval(std::chrono::milliseconds(balance::kStartConnectFetchTimeoutMs));
+  settleTimer_.Interval(kFetchSettleTimeout);
   settleTimer_.IsRepeating(false);
   settleTimer_.Tick([this](auto const&, auto const&) {
-    LogWarn("balance: start-connect fetch timed out");
+    LogWarn("balance: fetch for a waiter timed out");
     Settle();
   });
 
@@ -110,6 +103,8 @@ void SubscriptionBalanceStore::Start() {
   // (a repeated sign-in push may come with another server's), fed from the
   // first fetch on
   StartSubscriptionState();
+  // and the referral program's controller, on this session's Api
+  StartReferral();
 
   // Pro and guest are readable without any network call: they are claims baked
   // into the stored jwt. The sdk's decision reads the Pro claim until the
@@ -128,10 +123,8 @@ void SubscriptionBalanceStore::Start() {
 
   if (visible_) {
     Fetch();
-    FetchReferral();
   }
   EnsureBackgroundPolling();
-  EnsureReferralPolling();
 }
 
 void SubscriptionBalanceStore::Stop() {
@@ -142,10 +135,8 @@ void SubscriptionBalanceStore::Stop() {
   trialRead_ = false;
   StopConfirmation(/*timedOut=*/false);
   StopBackground();
-  StopReferralPolling();
-  referral_.Reset();
-  totals_.Reset();
-  referralLoading_ = false;
+  // the referral controller closes with the session, its snapshot with it
+  StopReferral();
   timedOut_ = false;
   snapshot_ = {};
   fetchSettledAtMillis_ = 0;
@@ -193,13 +184,16 @@ void SubscriptionBalanceStore::SetVisible(bool visible) {
   const bool resume = gate_.SetVisible(visible, NowMillis());
   if (!visible_) {
     StopBackground();
-    StopReferralPolling();
+    // the referral poll pauses with the window (a read out still lands), and
+    // so does a start connect's fetch timeout
+    if (referralVc_) referralVc_.stop();
+    if (settleTimer_) settleTimer_.Stop();
     if (confirmTimer_) confirmTimer_.Stop();
     return;
   }
   if (!started_) return;
-  FetchReferral();
-  EnsureReferralPolling();
+  // the referral poll: a read now, then every 30 s while shown
+  if (referralVc_) referralVc_.start();
   if (gate_.Confirming()) {
     if (resume) ResumeConfirmationPolling();
     return;
@@ -453,8 +447,9 @@ void SubscriptionBalanceStore::FetchStripeTrial() {
 void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& result) {
   snapshot_.availableByteCount = result.balance_byte_count;
   snapshot_.pendingByteCount = result.open_transfer_byte_count;
-  snapshot_.usedByteCount = result.start_balance_byte_count - result.balance_byte_count -
-                            result.open_transfer_byte_count;
+  // the sdk's rule: never below 0 (the three counts are sampled on their own,
+  // and the raw difference showed "-N B" on Account)
+  snapshot_.usedByteCount = urnet::usedBalanceByteCount(result);
   snapshot_.startBalanceByteCount = result.start_balance_byte_count;
   snapshot_.loaded = true;
   snapshot_.fetchedAtMillis = NowMillis();
@@ -646,81 +641,96 @@ std::optional<SubscriptionBalanceStore::TrialReminderPlans> SubscriptionBalanceS
 }
 
 // ---- referrals (the king-frog gold celebrations) ----------------------------
+//
+// The sdk's ReferralCodeViewController decides the referral program: the poll,
+// the load state (a failed poll keeps what is shown; only a failure with
+// nothing shown is failed), the terms with their display defaults, the counts
+// derived from them and the referral network. The store keeps its snapshot
+// and words nothing.
 
-// The SDK zip built after 2026-09-02 carries the referral terms on
-// GetNetworkReferralCodeResult (server pro.yml referral, via the api). Define
-// URNW_SDK_REFERRAL_TERMS=0 to build against an older zip, which leaves the
-// display defaults in force.
-#ifndef URNW_SDK_REFERRAL_TERMS
-#define URNW_SDK_REFERRAL_TERMS 1
-#endif
-
-namespace {
-
-// bytes granted per period -> whole GiB per day, the number the apps print;
-// 0 when either value is unknown
-int64_t GibPerDay(int64_t byteCount, int64_t periodSeconds) {
-  if (byteCount <= 0 || periodSeconds <= 0) return 0;
-  const double perDay = static_cast<double>(byteCount) * 86400.0 / static_cast<double>(periodSeconds);
-  return static_cast<int64_t>(perDay / (1024.0 * 1024.0 * 1024.0) + 0.5);
-}
-
-// The server's terms, keeping a default for any value the server left at zero
-// (no pro.yml: no cap, no grant).
-ReferralTerms TermsFromResult(urnet::GetNetworkReferralCodeResult const& result) {
-  ReferralTerms terms;
-#if URNW_SDK_REFERRAL_TERMS
-  if (0 < result.max_referrals) terms.maxReferrals = result.max_referrals;
-  const int64_t bonus = GibPerDay(result.bonus_per_referral_bytes, result.bonus_period_seconds);
-  if (0 < bonus) terms.bonusGibPerDay = bonus;
-  const int64_t referred = GibPerDay(result.referred_bonus_bytes, result.bonus_period_seconds);
-  if (0 < referred) terms.referredBonusGibPerDay = referred;
-#else
-  (void)result;
-#endif
-  return terms;
-}
-
-}  // namespace
-
-void SubscriptionBalanceStore::FetchReferral() {
-  // IsLoggedIn(), same reasoning as Fetch(): this sits behind a background
-  // poller and getNetworkReferralCode is authenticated.
-  if (referralLoading_ || !sdk_.IsLoggedIn()) return;
-  referralLoading_ = true;
+void SubscriptionBalanceStore::StartReferral() {
+  StopReferral();
+  // IsLoggedIn(), not apiReady() alone: apiReady is set at SDK init, not at
+  // sign-in, and the controller's poll reads authenticated endpoints
+  if (!sdk_.apiReady() || !sdk_.IsLoggedIn()) return;
   const uint32_t generation = generation_;
   auto queue = queue_;
-  sdk_.api().getNetworkReferralCode(
-      [this, queue, generation](
-          std::optional<urnet::GetNetworkReferralCodeResult> result,
-          std::optional<std::string> err) {
-        // sdk callback thread: only marshal (the store lives for the process,
-        // owned by AppController)
-        queue.TryEnqueue([this, generation, result = std::move(result),
-                          err = std::move(err)] {
-          if (generation != generation_) return;  // logout superseded this fetch
-          referralLoading_ = false;
-          if (err || !result || result->error) {
-            LogWarn("referral: fetch failed: {}",
-                    err ? *err
-                        : (result && result->error ? result->error->message
-                                                   : std::string("no result")));
-            // keep the last reading (the poll retries), but a card with no
-            // code says so rather than spinning
-            totals_.Fail();
-            if (referral_.Fail()) Publish();
-            return;
-          }
-          const bool repaint = referral_.Succeed(result->referral_code);
-          totals_.Succeed(result->total_referrals);
-          terms_ = TermsFromResult(*result);
-          if (result->referral_code) {
-            MaybeCelebrateReferrals(*result->referral_code, result->total_referrals);
-          }
-          // the referral card follows the store; this read is the one it waits on
-          if (repaint) Publish();
+  try {
+    referralVc_ = sdk_.api().openReferralCodeViewController();
+    referralSub_ = referralVc_.addSnapshotListener(
+        [this, queue, generation](std::optional<urnet::ReferralSnapshot> snapshot) {
+          // an sdk thread: only marshal (the store lives for the process,
+          // owned by AppController)
+          if (!snapshot) return;
+          queue.TryEnqueue([this, generation, snapshot = std::move(*snapshot)] {
+            if (generation != generation_) return;  // a sign-out or a new session superseded it
+            ApplyReferral(snapshot);
+          });
         });
-      });
+    // the state now: the listener hears only the changes after it was added
+    referral_ = referralVc_.getSnapshot();
+    if (visible_) referralVc_.start();
+  } catch (std::exception const& e) {
+    LogError("referral: the referral controller did not open: {}", e.what());
+    StopReferral();
+  }
+}
+
+void SubscriptionBalanceStore::StopReferral() {
+  // the listener goes first; then the controller stops its poll, and an
+  // answer still out changes nothing
+  referralSub_ = urnet::Sub{};
+  if (referralVc_) {
+    try {
+      referralVc_.close();
+    } catch (std::exception const& e) {
+      LogWarn("referral: closing the referral controller failed: {}", e.what());
+    }
+  }
+  referralVc_ = urnet::ReferralCodeViewController{};
+  referral_.reset();
+}
+
+void SubscriptionBalanceStore::ApplyReferral(urnet::ReferralSnapshot const& snapshot) {
+  referral_ = snapshot;
+  // a read landed: its count against this network's celebration baseline
+  if (snapshot.load_state == urnet::ReferralLoadLoaded) {
+    MaybeCelebrateReferrals(snapshot.referral_code, snapshot.total_referrals);
+  }
+  // the referral card, the rows and the update sheet follow the store
+  Publish();
+}
+
+void SubscriptionBalanceStore::RetryReferral() {
+  if (referralVc_) referralVc_.retry();
+}
+
+void SubscriptionBalanceStore::RefreshReferralNetwork() {
+  if (referralVc_) referralVc_.refreshReferralNetwork();
+}
+
+bool SubscriptionBalanceStore::UpdateReferralNetwork(std::string const& code,
+                                                     ReferralNetworkUpdateHandler done) {
+  if (!referralVc_) return false;
+  return referralVc_.updateReferralNetwork(code, ReferralOutcomeCallback(std::move(done)));
+}
+
+bool SubscriptionBalanceStore::UnlinkReferralNetwork(ReferralNetworkUpdateHandler done) {
+  if (!referralVc_) return false;
+  return referralVc_.unlinkReferralNetwork(ReferralOutcomeCallback(std::move(done)));
+}
+
+urnet::ReferralNetworkUpdateCallback SubscriptionBalanceStore::ReferralOutcomeCallback(
+    ReferralNetworkUpdateHandler done) {
+  const uint32_t generation = generation_;
+  auto queue = queue_;
+  return [this, queue, generation, done = std::move(done)](std::string outcome) {
+    // an sdk thread, once: only marshal
+    queue.TryEnqueue([this, generation, done, outcome = std::move(outcome)] {
+      if (generation != generation_) return;  // a sign-out superseded the change
+      if (done) done(outcome);
+    });
+  };
 }
 
 // The celebration baseline is the count the last celebration (or the first
@@ -761,24 +771,6 @@ void SubscriptionBalanceStore::MaybeCelebrateReferrals(std::string const& code,
       SaveAppPref(key.c_str(), count);
     }
   });
-}
-
-void SubscriptionBalanceStore::RetryReferral() {
-  if (!started_) return;
-  referral_.Retry();
-  totals_.Retry();
-  Publish();
-  FetchReferral();  // an in-flight read answers this retry instead
-}
-
-void SubscriptionBalanceStore::EnsureReferralPolling() {
-  if (!referralTimer_ || !started_ || !visible_) return;
-  if (!referralTimer_.IsRunning()) referralTimer_.Start();
-}
-
-void SubscriptionBalanceStore::StopReferralPolling() {
-  if (referralTimer_) referralTimer_.Stop();
-  if (settleTimer_) settleTimer_.Stop();
 }
 
 void SubscriptionBalanceStore::ApplyOffer(urnet::OnboardingOffer const& offer) {

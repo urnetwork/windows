@@ -735,6 +735,10 @@
     <value>تا وقتی IP منحصربه‌فرد روشن است، استفاده نمی‌شود.</value>
     <comment>Advanced provider settings: the note under the Carrier row and under the Fixed IP backup row while Unique IP is on, when both rows are greyed out: the network gives a unique exit by its own rules and ignores the carrier and the backup exit. Use the same name for Unique IP as the Unique IP switch.</comment>
   </data>
+  <data name="advanced_works_with_fixed_ip_on" xml:space="preserve">
+    <value>با روشن بودن IP ثابت کار می‌کند.</value>
+    <comment>Advanced provider settings: the note under the Backup exit row while it is greyed out because Fixed IP is off (the sdk's AdvancedRowReasonFixedIpOff; Unique IP's own note, advanced_unused_with_unique_ip, wins when both apply). The backup exit is only Fixed IP's. The same words as the second sentence of advanced_fixed_ip_backup_note; use the same name for Fixed IP as the Fixed IP switch (the fixed_ip key).</comment>
+  </data>
   <data name="all_the_content_in_the_world_from_urnetwork" xml:space="preserve">
     <value>همهٔ محتوای دنیا، از URnetwork</value>
   </data>
@@ -2287,6 +2291,10 @@
   <data name="country_multipliers" xml:space="preserve">
     <value>ضرایب کشورها</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="crash_report_prompt" xml:space="preserve">
+    <value>برنامه به‌طور غیرمنتظره بسته شد. گزارش خرابی ارسال شود تا به ما در رفع مشکل کمک کند؟</value>
+    <comment>The dialog the app shows when it starts after it closed unexpectedly (it crashed) and crash reports are stored on the device: asks whether to send them so the problem can be fixed. It is the dialog's only text, over two buttons: Send and Don't send (dont_send). Nothing is sent unless the user taps Send.</comment>
   </data>
   <data name="create" xml:space="preserve">
     <value>ایجاد</value>
@@ -4435,6 +4443,10 @@
   <data name="dont_see_it" xml:space="preserve">
     <value>آن را نمی‌بینید؟</value>
     <comment>Prompt shown when user doesn't see the verification email or SMS.</comment>
+  </data>
+  <data name="dont_send" xml:space="preserve">
+    <value>ارسال نشود</value>
+    <comment>Button of the crash report dialog (crash_report_prompt), beside Send (send): the crash reports are not sent, and are deleted from the device.</comment>
   </data>
   <data name="earn_more_bullet_stay_connected" xml:space="preserve">
     <value>هر روز متصل بمانید = تا {} GiB در روز کسب کنید</value>
@@ -7918,6 +7930,10 @@
     <value>ظرفیت استفاده از این کد به پایان رسیده است</value>
     <comment>Call to action</comment>
   </data>
+  <data name="referral_code_check_failed" xml:space="preserve">
+    <value>بررسی این کد ممکن نشد. هنگام ساختن شبکه‌تان بررسی می‌شود.</value>
+    <comment>Sign-up: the neutral note under the optional referral code field when its check could not reach the server (the sdk's ReferralCodeVerdictCheckFailed). Not an error and not a verdict on the code: the code still goes with network create, and the server checks it there.</comment>
+  </data>
   <data name="referral_code_load_failed" xml:space="preserve">
     <value>کد دعوت شما بارگذاری نشد.</value>
     <comment>Shown in the referral panel in place of the code when fetching the referral code failed; a Retry button follows.</comment>
@@ -7966,9 +7982,9 @@
     <value>استقبالی شاهانه!</value>
     <comment>Celebration headline shown the moment a referral code is accepted (signup bonus sheet and the settings referral sheet). Royal king-frog theme, matches the ur.io referral panel.</comment>
   </data>
-  <data name="referral_royal_welcome_detail" xml:space="preserve">
-    <value>دعوت تأیید شد — شما و دوستتان هر کدام روزانه +{} GiB دادهٔ رایگان دریافت می‌کنید، برای همیشه.</value>
-    <comment>Detail line under the royal-welcome headline when a referral code is accepted. {data} is the daily bonus in GiB each side earns (pro.yml referral, currently 3).</comment>
+  <data name="referral_royal_welcome_bonuses" xml:space="preserve">
+    <value>دعوت تأیید شد — شما روزانه +{0} GiB و دوستتان روزانه +{1} GiB دادهٔ رایگان دریافت می‌کنید، برای همیشه.</value>
+    <comment>Detail line under the royal-welcome headline when a referral code is accepted. {you} is the daily bonus in GiB the network that entered the code earns (pro.yml referred_bonus); {friend} is the daily bonus its referrer earns for the referral (pro.yml referral_bonus). Both come from the referral terms the server reports, currently 3 each.</comment>
   </data>
   <data name="referral_royalty" xml:space="preserve">
     <value>شما پادشاه دعوت هستید!</value>
@@ -9862,10 +9878,6 @@
   <data name="the_purchase_could_not_be_completed" xml:space="preserve">
     <value>خرید تکمیل نشد. لطفاً دوباره امتحان کنید.</value>
     <comment>Shown inline in the upgrade flow when a StoreKit purchase attempt throws (Shared/ViewModels/AppStoreSubscriptionManager.swift). Every purchase failure is shown to the user — a payment error they cannot see is one they will hit again. User cancellation is not an error and never shows this.</comment>
-  </data>
-  <data name="there_was_an_error_checking_the_network_name" xml:space="preserve">
-    <value>هنگام بررسی نام شبکه خطایی رخ داد</value>
-    <comment>Used in Authenticate/CreateNetwork/CreateNetworkViewModel.swift.</comment>
   </data>
   <data name="there_was_an_error_logging_in" xml:space="preserve">
     <value>هنگام ورود خطایی رخ داد</value>
