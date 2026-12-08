@@ -339,7 +339,7 @@ func TestSpeedCheckListIsLive(t *testing.T) {
 		regexp.QuoteMeta("for (urnet::ProviderSpeedResult const& result : speedCheck_.results) {"),
 		regexp.QuoteMeta("row.clientId == clientId;"),
 		regexp.QuoteMeta("SpeedRow row = kept != speedRowList_.end() ? *kept : MakeSpeedRow(clientId);"),
-		regexp.QuoteMeta("UpdateSpeedRow(row, result);"),
+		regexp.QuoteMeta("UpdateSpeedRow(row, result, speedCheck_.running);"),
 		regexp.QuoteMeta("if (!sameRows) {"),
 		regexp.QuoteMeta("speedRowList_ = std::move(rows);"))
 	// rows are rebuilt only when the set of rows changes, never on a read
@@ -347,7 +347,7 @@ func TestSpeedCheckListIsLive(t *testing.T) {
 		t.Error("AdvancedSheet::RenderSpeedCheck clears the rows on every read: a row updates in place")
 	}
 	update := definitionBody(t, "AdvancedSheet.cpp", sheet,
-		"void AdvancedSheet::UpdateSpeedRow(SpeedRow const& row, urnet::ProviderSpeedResult const& result) {")
+		"void AdvancedSheet::UpdateSpeedRow(SpeedRow const& row, urnet::ProviderSpeedResult const& result, bool running) {")
 	provideRequire(t, "AdvancedSheet::UpdateSpeedRow", update,
 		"ResultPlace(result);",
 		"advanced::SpeedLineFor(result.State, result.Slow);",
@@ -365,4 +365,43 @@ func TestSpeedCheckListIsLive(t *testing.T) {
 	quitForbid(t, "AdvancedSheet::MakeSpeedRow", row, "the remove button is a tab stop", "IsTabStop(false)")
 	// Remove slow providers stays
 	provideRequire(t, "AdvancedSheet.cpp", sheet, "self->sdk_.RemoveSlowProviders(nullptr);")
+}
+
+// The speed check rows' slots are an app store's download indicators (owner,
+// 2026-12-07: "a progress spinner next to latency and speed to show progress
+// of the test ... the same idea as app download indicators in the app
+// stores"): each of latency and speed shows an indeterminate ring while the
+// running test has not reached it, a ring filling with the sdk's progress
+// while it is measured, its figure once measured, and a dash when it never was
+// and no test runs (advanced::MetricSlot, run by TestAdvancedWords). The ring
+// is about the text's height, the action blue on a secondary track; it reads
+// the waiting or the testing words, its value the percentage.
+func TestSpeedCheckSlotsShowTheirProgress(t *testing.T) {
+	sheet := stripComments(readAppSource(t, "AdvancedSheet.cpp"))
+	update := definitionBody(t, "AdvancedSheet.cpp", sheet,
+		"void AdvancedSheet::UpdateSpeedRow(SpeedRow const& row, urnet::ProviderSpeedResult const& result, bool running) {")
+	provideRequire(t, "AdvancedSheet::UpdateSpeedRow", update,
+		"advanced::LatencySlotFor(result.State, result.HasLatency, running)",
+		"result.LatencyProgress,",
+		"advanced::SpeedSlotFor(result.State, result.HasSpeed, running)",
+		"result.SpeedProgress,",
+		"ApplySlot(row.latency, row.latencyRing,",
+		"ApplySlot(row.speed, row.speedRing,")
+	ring := definitionBody(t, "AdvancedSheet.cpp", sheet, "ProgressRing MakeSlotRing() {")
+	provideRequire(t, "MakeSlotRing", ring,
+		"ring.Width(14);", "ring.Height(14);",
+		"ring.Foreground(colors::MakeBrush(colors::kToggleAccent));",
+		"ring.Background(colors::MakeBrush(colors::kBorderStrong));",
+		"ring.Maximum(100);")
+	apply := definitionBody(t, "AdvancedSheet.cpp", sheet,
+		"void ApplySlot(TextBlock const& text, ProgressRing const& ring, bool latency, advanced::MetricSlot slot,")
+	provideRequire(t, "ApplySlot", apply,
+		"text.Text(H(std::string(advanced::kNotMeasured)));",
+		"ring.IsIndeterminate(slot == advanced::MetricSlot::Queued);",
+		"ring.Value(advanced::ProgressPercent(progress));",
+		"advanced::SlotNameKey(slot, latency)",
+		"AutomationProperties::SetName(ring, Loc(*name));")
+	row := definitionBody(t, "AdvancedSheet.cpp", sheet, "AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(std::string const& clientId) {")
+	provideRequire(t, "AdvancedSheet::MakeSpeedRow", row,
+		"slot(row.latency, row.latencyRing, 1);", "slot(row.speed, row.speedRing, 2);")
 }

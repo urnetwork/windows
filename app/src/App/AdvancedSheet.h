@@ -100,10 +100,13 @@ class AdvancedSheet : public std::enable_shared_from_this<AdvancedSheet> {
     winrt::Microsoft::UI::Xaml::Controls::TextBlock status{nullptr};
     winrt::Microsoft::UI::Xaml::Controls::TextBlock latency{nullptr};
     winrt::Microsoft::UI::Xaml::Controls::TextBlock speed{nullptr};
+    // each slot's ring: indeterminate while queued, filling while measured
+    winrt::Microsoft::UI::Xaml::Controls::ProgressRing latencyRing{nullptr};
+    winrt::Microsoft::UI::Xaml::Controls::ProgressRing speedRing{nullptr};
     winrt::Microsoft::UI::Xaml::Controls::Button remove{nullptr};
   };
   SpeedRow MakeSpeedRow(std::string const& clientId);
-  static void UpdateSpeedRow(SpeedRow const& row, urnet::ProviderSpeedResult const& result);
+  static void UpdateSpeedRow(SpeedRow const& row, urnet::ProviderSpeedResult const& result, bool running);
   // closes the editor for `next`
   void CloseFor(Next next, std::string feature = {});
   // a Pro setting the user turned on: the upgrade flow for a network that is
