@@ -53,11 +53,13 @@ using namespace winrt::Microsoft::UI::Xaml::Media;
 namespace urnw {
 
 // BalanceCodeRedeem.h reads a gift code's kind by its text, and a discounted
-// gift pack's two refusals by the sdk's outcomes
+// gift pack's two refusals and another network's code by the sdk's outcomes
 static_assert(std::string_view(urnet::BalanceCodeKindProGift) == kBalanceCodeKindProGift);
 static_assert(std::string_view(urnet::BalanceCodeRedeemOutcomeOwnGift) == kBalanceCodeRedeemOutcomeOwnGift);
 static_assert(std::string_view(urnet::BalanceCodeRedeemOutcomeWelcomeOffer) ==
               kBalanceCodeRedeemOutcomeWelcomeOffer);
+static_assert(std::string_view(urnet::BalanceCodeRedeemOutcomeRedeemedElsewhere) ==
+              kBalanceCodeRedeemOutcomeRedeemedElsewhere);
 // ...and PaymentRefusal.h the refused trial card's codes
 static_assert(std::string_view(urnet::PurchaseErrorCodeIncorrectCvc) == kPurchaseErrorCodeIncorrectCvc);
 static_assert(std::string_view(urnet::PurchaseErrorCodeCardDeclined) == kPurchaseErrorCodeCardDeclined);
@@ -459,20 +461,20 @@ void RedeemCodeSheet::ApplyResult(
   switch (notice) {
     case BalanceCodeRedeemNotice::AlreadyRedeemed:
       // this network has the data code: the data is on the balance (a retry
-      // after a lost-but-credited response lands here); or another network
-      // holds the code. Not an error.
+      // after a lost-but-credited response lands here). Not an error.
       errorText_.Text(Loc("balance_code_already_redeemed_message"));
       errorText_.Foreground(colors::TextBrush());
       if (onRedeemed_) onRedeemed_(/*credited=*/false);
       break;
+    case BalanceCodeRedeemNotice::RedeemedElsewhere:
+      // another network redeemed the code (a gift someone else used): its
+      // own line, never the data line above. Nothing changed here.
+      errorText_.Text(Loc("balance_code_redeemed_elsewhere_message"));
+      break;
     case BalanceCodeRedeemNotice::Invalid:
-      // A rejection of a code this network never redeemed — surface the
-      // server's own reason when it sent one (not localizable), else the
-      // generic invalid-code line.
-      errorText_.Text(classification && classification->refusal_message &&
-                              !classification->refusal_message->empty()
-                          ? H(*classification->refusal_message)
-                          : Loc("invalid_balance_code"));
+      // a rejection of a code this network never redeemed: the sdk's outcome
+      // in the reader's language, never the server's English words
+      errorText_.Text(Loc("invalid_balance_code"));
       break;
     case BalanceCodeRedeemNotice::OwnGift:
       // a discounted gift pack's year on the account that bought it (owner
