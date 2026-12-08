@@ -6645,6 +6645,43 @@ void SdkHost::StepProviderSelection(int steps) {
   }
 }
 
+SdkHost::StayOnExitView SdkHost::StayOnExitOf(const std::string& clientId) {
+  StayOnExitView view{urnet::StayOnExitNone, std::string()};
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return view;
+  try {
+    if (const auto stay = providerLocations->getStayOnExit(clientId)) {
+      view.state = stay->State;
+      view.extenderIp = stay->ExtenderIp;
+    }
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: read stay on exit failed: {}", e.what());
+  }
+  return view;
+}
+
+std::optional<urnet::ConnectLocation> SdkHost::StayOnExitLocation(const std::string& clientId) {
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return std::nullopt;
+  try {
+    return providerLocations->getStayOnExitLocation(clientId);
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: read stay on exit location failed: {}", e.what());
+    return std::nullopt;
+  }
+}
+
+std::string SdkHost::StayingExtenderIp() {
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return std::string();
+  try {
+    return providerLocations->getStayingExtenderIp();
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: read staying extender failed: {}", e.what());
+    return std::string();
+  }
+}
+
 void SdkHost::PushLocalOverrideAppsToDriver() {
   if (!device_) return;
   // getLocalOverrideAppIds() already inverts: Included = Local (bypass), Excluded =

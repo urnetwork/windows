@@ -1902,6 +1902,22 @@ class SdkHost {
   void SetSelectedProviderClientId(const std::string& clientId);
   void StepProviderSelection(int steps);
 
+  // ---- "Stay on this exit" (connect EXTENDER.md K10) ------------------------
+  // The SDK's decision, through the same controller and on the same terms as
+  // the selection calls above (the device getters they read answer at once):
+  // what the provider's row shows (urnet::StayOnExit*, and the extender the
+  // stay goes through), the location a stay connects to (the provider alone,
+  // by client id, as a public exit, through the extender the stay pins;
+  // nullopt when the connection already stays on it), and the extender the
+  // current location's stay pins ("" for none).
+  struct StayOnExitView {
+    std::string state;
+    std::string extenderIp;
+  };
+  StayOnExitView StayOnExitOf(const std::string& clientId);
+  std::optional<urnet::ConnectLocation> StayOnExitLocation(const std::string& clientId);
+  std::string StayingExtenderIp();
+
   // Snapshots on demand (seed / resync when the window shows).
   std::vector<urnet::ThroughputPoint> CurrentThroughputPoints(int64_t& windowSeconds);
   std::vector<ContractPeerRow> CurrentContractRows();
