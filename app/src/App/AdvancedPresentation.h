@@ -23,6 +23,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <optional>
@@ -150,14 +151,88 @@ inline std::optional<std::string_view> SpeedStatusFor(std::string_view state) {
   return std::string_view{"advanced_speed_waiting"};
 }
 
-// The words under a speed check row's provider: its state while its test
-// runs, and once it is done "Slow" for a slow provider, in both themes (the
-// light theme review: amber figures alone are 1.9 to 3.1:1 against the ink);
-// none for a provider that is not slow.
+// The words under a speed check row's provider: "No answer" for a provider
+// that gave none, and once its test is done "Slow" for a slow provider, in
+// both themes (the light theme review: amber figures alone are 1.9 to 3.1:1
+// against the ink); none otherwise. A row being tested or waiting says so in
+// its latency and speed slots instead (MetricSlot).
 inline std::optional<std::string_view> SpeedLineFor(std::string_view state, bool slow) {
-  if (auto status = SpeedStatusFor(state)) return status;
-  if (slow) return std::string_view{"advanced_speed_slow"};
+  if (state == kSpeedNoAnswer) return std::string_view{"advanced_speed_no_answer"};
+  if (state == kSpeedDone && slow) return std::string_view{"advanced_speed_slow"};
   return std::nullopt;
+}
+
+// A speed check row's latency or speed slot (owner, 2026-12-07: "a progress
+// spinner next to latency and speed to show progress of the test ... the same
+// idea as app download indicators in the app stores"):
+enum class MetricSlot {
+  Value,      // the figure, measured
+  Queued,     // an indeterminate ring: the test runs and has not reached it
+  Measuring,  // a determinate ring, the metric's progress from 0 to 1
+  None,       // a dash: never measured, and no test running
+};
+
+namespace detail {
+// a state the row is in before its latency: waiting, or one this build does
+// not know
+inline bool BeforeLatency(std::string_view state) {
+  return state != kSpeedTestingLatency && state != kSpeedTestingSpeed && state != kSpeedDone &&
+         state != kSpeedNoAnswer;
+}
+}  // namespace detail
+
+inline MetricSlot LatencySlotFor(std::string_view state, bool hasLatency, bool running) {
+  if (hasLatency) return MetricSlot::Value;
+  if (state == kSpeedTestingLatency) return MetricSlot::Measuring;
+  if (running && detail::BeforeLatency(state)) return MetricSlot::Queued;
+  return MetricSlot::None;
+}
+
+inline MetricSlot SpeedSlotFor(std::string_view state, bool hasSpeed, bool running) {
+  if (hasSpeed) return MetricSlot::Value;
+  if (state == kSpeedTestingSpeed) return MetricSlot::Measuring;
+  if (running && (detail::BeforeLatency(state) || state == kSpeedTestingLatency)) return MetricSlot::Queued;
+  return MetricSlot::None;
+}
+
+// The ring's accessible name: the waiting words for a queued slot, the
+// testing words for a measuring one (its percentage is the ring's value);
+// none for a slot without a ring.
+inline std::optional<std::string_view> SlotNameKey(MetricSlot slot, bool latency) {
+  if (slot == MetricSlot::Queued) return std::string_view{"advanced_speed_waiting"};
+  if (slot == MetricSlot::Measuring) {
+    return std::string_view{latency ? "advanced_speed_testing_latency" : "advanced_speed_testing_speed"};
+  }
+  return std::nullopt;
+}
+
+// a measuring slot's progress as a whole percentage, 0 to 100
+inline int ProgressPercent(double progress) {
+  if (!(progress > 0)) return 0;
+  return static_cast<int>(std::lround(std::min(progress, 1.0) * 100.0));
+}
+
+// the dash a slot shows that was never measured, with no test running (UTF-8)
+inline constexpr std::string_view kNotMeasured = "\xE2\x80\x94";
+
+// A row's latency and speed progress (sdk ProviderSpeedResult.LatencyProgress
+// and SpeedProgress, 0 to 1), or none from an sdk that does not give them.
+template <typename Result>
+double LatencyProgressOf(Result const& result) {
+  if constexpr (requires(Result const& r) { r.LatencyProgress; }) {
+    return static_cast<double>(result.LatencyProgress);
+  } else {
+    return 0.0;
+  }
+}
+
+template <typename Result>
+double SpeedProgressOf(Result const& result) {
+  if constexpr (requires(Result const& r) { r.SpeedProgress; }) {
+    return static_cast<double>(result.SpeedProgress);
+  } else {
+    return 0.0;
+  }
 }
 
 // whole milliseconds, for dns_lookup_latency's {ms}

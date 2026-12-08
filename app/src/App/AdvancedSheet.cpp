@@ -192,6 +192,57 @@ hstring ResultPlace(urnet::ProviderSpeedResult const& result) {
   return place.empty() ? Loc("provider_location_unknown") : H(place);
 }
 
+// A metric slot's ring (owner, 2026-12-07: "a progress spinner next to latency
+// and speed ... the same idea as app download indicators in the app stores"):
+// about the text's height, the action blue on a secondary track, at the
+// slot's right edge; hidden until the slot has a ring to show.
+ProgressRing MakeSlotRing() {
+  ProgressRing ring;
+  ring.Width(14);
+  ring.Height(14);
+  ring.MinWidth(14);
+  ring.MinHeight(14);
+  ring.HorizontalAlignment(HorizontalAlignment::Right);
+  ring.VerticalAlignment(VerticalAlignment::Center);
+  ring.Foreground(colors::MakeBrush(colors::kToggleAccent));
+  ring.Background(colors::MakeBrush(colors::kBorderStrong));
+  // a measuring slot's value is its percentage, which a screen reader reads
+  // with the ring's name
+  ring.Minimum(0);
+  ring.Maximum(100);
+  ring.IsActive(false);
+  ring.Visibility(Visibility::Collapsed);
+  return ring;
+}
+
+// A slot as its MetricSlot says: the figure; an indeterminate ring while
+// queued; a ring filling with the metric's progress while measured; or a dash.
+// The ring's name is the waiting or the testing words.
+void ApplySlot(TextBlock const& text, ProgressRing const& ring, bool latency, advanced::MetricSlot slot,
+               double progress, hstring const& figure, Media::Brush const& figures) {
+  const bool ringed = slot == advanced::MetricSlot::Queued || slot == advanced::MetricSlot::Measuring;
+  switch (slot) {
+    case advanced::MetricSlot::Value:
+      text.Text(figure);
+      text.Foreground(figures);
+      break;
+    case advanced::MetricSlot::None:
+      text.Text(H(std::string(advanced::kNotMeasured)));
+      text.Foreground(colors::FaintBrush());
+      break;
+    case advanced::MetricSlot::Queued:
+    case advanced::MetricSlot::Measuring:
+      text.Text(hstring{});
+      break;
+  }
+  ring.Visibility(ringed ? Visibility::Visible : Visibility::Collapsed);
+  ring.IsActive(ringed);
+  if (!ringed) return;
+  ring.IsIndeterminate(slot == advanced::MetricSlot::Queued);
+  if (slot == advanced::MetricSlot::Measuring) ring.Value(advanced::ProgressPercent(progress));
+  if (const auto name = advanced::SlotNameKey(slot, latency)) AutomationProperties::SetName(ring, Loc(*name));
+}
+
 // the speed check table's columns: the provider, its latency, its speed, and
 // the row's remove button
 void SpeedColumns(Grid const& grid) {
@@ -584,7 +635,7 @@ void AdvancedSheet::RenderSpeedCheck() {
         return !clientId.empty() && row.clientId == clientId;
       });
       SpeedRow row = kept != speedRowList_.end() ? *kept : MakeSpeedRow(clientId);
-      UpdateSpeedRow(row, result);
+      UpdateSpeedRow(row, result, speedCheck_.running);
       rows.push_back(row);
     }
   }
@@ -610,14 +661,21 @@ AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(std::string const& clientId)
   words.Children().Append(row.place);
   words.Children().Append(row.status);
   row.root.Children().Append(words);
-  row.latency = Text(hstring{}, 13, colors::TextBrush());
-  row.latency.TextAlignment(TextAlignment::Right);
-  Grid::SetColumn(row.latency, 1);
-  row.root.Children().Append(row.latency);
-  row.speed = Text(hstring{}, 13, colors::TextBrush());
-  row.speed.TextAlignment(TextAlignment::Right);
-  Grid::SetColumn(row.speed, 2);
-  row.root.Children().Append(row.speed);
+  // each metric's slot: its figure or dash, and over it its ring, about the
+  // text's height, at the slot's right edge
+  auto slot = [&row](TextBlock& text, ProgressRing& ring, int column) {
+    Grid cell;
+    text = Text(hstring{}, 13, colors::TextBrush());
+    text.TextAlignment(TextAlignment::Right);
+    text.HorizontalAlignment(HorizontalAlignment::Stretch);
+    cell.Children().Append(text);
+    ring = MakeSlotRing();
+    cell.Children().Append(ring);
+    Grid::SetColumn(cell, column);
+    row.root.Children().Append(cell);
+  };
+  slot(row.latency, row.latencyRing, 1);
+  slot(row.speed, row.speedRing, 2);
 
   // the row's remove button: a tab stop, named for a screen reader, its
   // tooltip the same words (owner: "a remove icon next to each result")
@@ -645,13 +703,13 @@ AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(std::string const& clientId)
   return row;
 }
 
-void AdvancedSheet::UpdateSpeedRow(SpeedRow const& row, urnet::ProviderSpeedResult const& result) {
+void AdvancedSheet::UpdateSpeedRow(SpeedRow const& row, urnet::ProviderSpeedResult const& result, bool running) {
   const hstring place = ResultPlace(result);
   row.place.Text(place);
-  // its state while its test runs; once it is done, "Slow" for a slow one,
-  // in amber, in both themes; none for one that is not
+  // "No answer", or once its test is done "Slow" for a slow one, in amber, in
+  // both themes; a row waiting or being tested says so in its slots
   const auto line = advanced::SpeedLineFor(result.State, result.Slow);
-  const bool slowWord = line && !advanced::SpeedStatusFor(result.State);
+  const bool slowWord = line && result.State == advanced::kSpeedDone;
   row.status.Text(line ? Loc(*line) : hstring{});
   row.status.Visibility(line ? Visibility::Visible : Visibility::Collapsed);
   row.status.Foreground(slowWord ? Media::Brush(colors::MakeBrush(colors::kUrAmber))
@@ -660,14 +718,14 @@ void AdvancedSheet::UpdateSpeedRow(SpeedRow const& row, urnet::ProviderSpeedResu
   // test is done (Remove slow providers takes it)
   Media::Brush figures = result.Slow ? Media::Brush(colors::MakeBrush(colors::kUrAmber))
                                      : Media::Brush(colors::TextBrush());
-  row.latency.Text(result.HasLatency
-                       ? hstring{urnw::Format("dns_lookup_latency", advanced::LatencyMillis(result.LatencyMillis))}
-                       : hstring{});
-  row.speed.Text(result.HasSpeed
-                     ? hstring{urnw::Format("provide_share_speed_mbps", advanced::SpeedMbps(result.SpeedBytesPerSecond))}
-                     : hstring{});
-  row.latency.Foreground(figures);
-  row.speed.Foreground(figures);
+  ApplySlot(row.latency, row.latencyRing, /*latency=*/true,
+            advanced::LatencySlotFor(result.State, result.HasLatency, running),
+            advanced::LatencyProgressOf(result),
+            hstring{urnw::Format("dns_lookup_latency", advanced::LatencyMillis(result.LatencyMillis))}, figures);
+  ApplySlot(row.speed, row.speedRing, /*latency=*/false,
+            advanced::SpeedSlotFor(result.State, result.HasSpeed, running), advanced::SpeedProgressOf(result),
+            hstring{urnw::Format("provide_share_speed_mbps", advanced::SpeedMbps(result.SpeedBytesPerSecond))},
+            figures);
   AutomationProperties::SetName(row.root, place);
 }
 

@@ -17,7 +17,14 @@ using urnw::advanced::ChipFor;
 using urnw::advanced::ChipForm;
 using urnw::advanced::LatencyMillis;
 using urnw::advanced::SpeedMbps;
+using urnw::advanced::LatencyProgressOf;
+using urnw::advanced::LatencySlotFor;
+using urnw::advanced::MetricSlot;
+using urnw::advanced::ProgressPercent;
+using urnw::advanced::SlotNameKey;
 using urnw::advanced::SpeedLineFor;
+using urnw::advanced::SpeedProgressOf;
+using urnw::advanced::SpeedSlotFor;
 using urnw::advanced::SpeedStatusFor;
 using urnw::advanced::StatusLineFor;
 using urnw::advanced::SummaryItem;
@@ -111,12 +118,52 @@ int main() {
   Check(SpeedStatusFor("") == std::optional<std::string_view>{"advanced_speed_waiting"},
         "an unknown state reads as waiting");
 
-  // the row's line: its state while it runs, "Slow" once a slow one is done
-  Check(SpeedLineFor("testing_speed", true) == std::optional<std::string_view>{"advanced_speed_testing_speed"},
-        "a slow provider still being tested says its state");
+  // the row's line: "No answer", or "Slow" once a slow one is done; a row
+  // being tested says so in its slots
+  Check(!SpeedLineFor("testing_speed", true).has_value(), "a provider being tested: its slots say so, no line");
+  Check(!SpeedLineFor("waiting", false).has_value(), "a provider waiting: its slots say so, no line");
+  Check(SpeedLineFor("no_answer", false) == std::optional<std::string_view>{"advanced_speed_no_answer"},
+        "a provider that gave no answer: No answer");
   Check(SpeedLineFor("done", true) == std::optional<std::string_view>{"advanced_speed_slow"},
         "a slow provider, done: Slow");
   Check(!SpeedLineFor("done", false).has_value(), "a provider that is not slow, done: no line");
+
+  // the slots, as an app store's downloads: queued, measuring, done, or a dash
+  Check(LatencySlotFor("waiting", false, true) == MetricSlot::Queued, "waiting in a running test: latency queued");
+  Check(SpeedSlotFor("waiting", false, true) == MetricSlot::Queued, "waiting in a running test: speed queued");
+  Check(LatencySlotFor("testing_latency", false, true) == MetricSlot::Measuring, "testing latency: latency measuring");
+  Check(SpeedSlotFor("testing_latency", false, true) == MetricSlot::Queued, "testing latency: speed queued");
+  Check(LatencySlotFor("testing_speed", true, true) == MetricSlot::Value, "testing speed: latency measured");
+  Check(SpeedSlotFor("testing_speed", false, true) == MetricSlot::Measuring, "testing speed: speed measuring");
+  Check(LatencySlotFor("done", true, false) == MetricSlot::Value && SpeedSlotFor("done", true, false) == MetricSlot::Value,
+        "done: both measured");
+  Check(LatencySlotFor("waiting", false, false) == MetricSlot::None && SpeedSlotFor("waiting", false, false) == MetricSlot::None,
+        "never measured, no test running: dashes");
+  Check(LatencySlotFor("no_answer", false, true) == MetricSlot::None && SpeedSlotFor("no_answer", false, true) == MetricSlot::None,
+        "no answer: dashes, the line says it");
+  Check(LatencySlotFor("", false, true) == MetricSlot::Queued, "an unknown state in a running test reads as waiting");
+  Check(SlotNameKey(MetricSlot::Queued, true) == std::optional<std::string_view>{"advanced_speed_waiting"},
+        "a queued ring reads the waiting words");
+  Check(SlotNameKey(MetricSlot::Measuring, true) == std::optional<std::string_view>{"advanced_speed_testing_latency"},
+        "the latency ring reads the testing latency words");
+  Check(SlotNameKey(MetricSlot::Measuring, false) == std::optional<std::string_view>{"advanced_speed_testing_speed"},
+        "the speed ring reads the testing speed words");
+  Check(!SlotNameKey(MetricSlot::Value, true).has_value() && !SlotNameKey(MetricSlot::None, false).has_value(),
+        "a slot with no ring has no ring name");
+  Check(ProgressPercent(0) == 0 && ProgressPercent(0.404) == 40 && ProgressPercent(1) == 100 &&
+            ProgressPercent(1.7) == 100 && ProgressPercent(-1) == 0,
+        "progress reads as a whole percentage, 0 to 100");
+  struct WithProgress {
+    double LatencyProgress = 0.25;
+    float SpeedProgress = 0.5f;
+  };
+  struct WithoutProgress {
+    double LatencyMillis = 12;
+  };
+  Check(LatencyProgressOf(WithProgress{}) == 0.25 && SpeedProgressOf(WithProgress{}) == 0.5,
+        "the sdk's progress, where it gives it");
+  Check(LatencyProgressOf(WithoutProgress{}) == 0 && SpeedProgressOf(WithoutProgress{}) == 0,
+        "no progress from an sdk that does not give it");
 
   // a row's latency and speed
   Check(LatencyMillis(42.4) == 42, "42.4 ms reads 42");
