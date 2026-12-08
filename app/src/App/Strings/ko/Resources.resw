@@ -2644,6 +2644,34 @@
     <value>계정 삭제</value>
     <comment>Used in Main/Account/Settings/SettingsForm-iOS.swift.</comment>
   </data>
+  <data name="delete_account_subscription_app_store" xml:space="preserve">
+    <value>App Store 구독이 {}에 갱신됩니다.</value>
+    <comment>Delete account sheet: the warning's line for an App Store subscription that will bill again. {date} is the end of its current period, already formatted by the app ("Jan 8, 2027"), inserted as is.</comment>
+  </data>
+  <data name="delete_account_subscription_cancelled" xml:space="preserve">
+    <value>계정을 삭제하면 이 구독이 취소되며 남은 기간은 사라집니다.</value>
+    <comment>Delete account sheet: under a subscription's line, for one that deleting the account cancels (the server cancels Google Play and Stripe subscriptions when it deletes the account; the sdk's deletion_cancels true).</comment>
+  </data>
+  <data name="delete_account_subscription_google_play" xml:space="preserve">
+    <value>Google Play 구독이 {}에 갱신됩니다.</value>
+    <comment>Delete account sheet: the warning's line for a Google Play subscription that will bill again. {date} is the end of its current period, already formatted by the app ("Jan 8, 2027"), inserted as is.</comment>
+  </data>
+  <data name="delete_account_subscription_not_cancelled" xml:space="preserve">
+    <value>계정을 삭제해도 이 구독은 취소되지 않습니다. 먼저 취소하지 않으면 계속 요금이 청구됩니다.</value>
+    <comment>Delete account sheet: under a subscription's line, for one that deleting the account does not cancel (an App Store subscription: only its customer can cancel it; the sdk's deletion_cancels false).</comment>
+  </data>
+  <data name="delete_account_subscription_stripe" xml:space="preserve">
+    <value>UR Pro 구독이 {}에 갱신됩니다.</value>
+    <comment>Delete account sheet: the warning's line for a UR Pro subscription billed by Stripe (bought on ur.io or with a card in the app) that will bill again. {date} is the end of its current period, already formatted by the app ("Jan 8, 2027"), inserted as is.</comment>
+  </data>
+  <data name="delete_account_subscriptions_check_failed" xml:space="preserve">
+    <value>구독을 확인할 수 없습니다. 계정을 삭제해도 App Store 구독은 취소되지 않으니, 구독 중이라면 먼저 취소하세요.</value>
+    <comment>Delete account sheet: shown when the app could not check the account's subscriptions (the sdk's AccountDeletionViewController, check_failed). Deleting the account cancels Google Play and Stripe subscriptions, but never an App Store one, so the caution names the App Store.</comment>
+  </data>
+  <data name="delete_account_subscriptions_checking" xml:space="preserve">
+    <value>구독을 확인하는 중…</value>
+    <comment>Delete account sheet: shown while the app checks whether the account has a store subscription that will bill again, before the delete confirmation (the sdk's AccountDeletionViewController, checking). The delete button waits meanwhile.</comment>
+  </data>
   <data name="delete_account_type_network_name" xml:space="preserve">
     <value>확인하려면 {}을(를) 입력하세요.</value>
     <comment>Delete account dialog: asks the user to type the network name back before the delete button enables. {network} is the account's network name.</comment>

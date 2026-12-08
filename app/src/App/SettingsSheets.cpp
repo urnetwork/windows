@@ -30,6 +30,7 @@
 #include "ReleaseNotes.h"
 #include "SessionLimitNotice.h"  // the session cap's refusal of a verification's session
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
+#include "StatsFormat.h"  // FormatLocalDate: a subscription's renewal day
 #include "SubscriptionBalance.h"
 #include "Strings.h"
 #include "Theme.h"  // every sheet takes the app's theme (MakeSheet)
@@ -2865,12 +2866,170 @@ winrt::fire_and_forget PostQuantumIdentitySheet::SetIdenticon(std::vector<uint8_
 
 // ---- DeleteAccountSheet ----------------------------------------------------
 
+namespace {
+
+// The delete-account warning's line for one store's subscription (the sdk's
+// SubscriptionStore*: the App Store, Google Play or Stripe), which takes the
+// day it renews.
+std::wstring DeleteAccountSubscriptionLine(std::string const& store, std::wstring const& date) {
+  if (store == urnet::SubscriptionStoreApple) {
+    return Format("delete_account_subscription_app_store", date);
+  }
+  if (store == urnet::SubscriptionStoreGoogle) {
+    return Format("delete_account_subscription_google_play", date);
+  }
+  return Format("delete_account_subscription_stripe", date);
+}
+
+}  // namespace
+
 std::shared_ptr<DeleteAccountSheet> DeleteAccountSheet::Create(XamlRoot const& root,
                                                                SdkHost& sdk) {
   auto sheet = std::shared_ptr<DeleteAccountSheet>(new DeleteAccountSheet(sdk));
   sheet->Build(root);
   sheet->LoadNetworkName();  // the gate arms only on a fresh read
+  sheet->OpenSubscriptions();  // the subscriptions' warning comes before the confirmation
   return sheet;
+}
+
+DeleteAccountSheet::~DeleteAccountSheet() { CloseSubscriptions(); }
+
+// The sdk's AccountDeletionViewController on the session's Api, which checks
+// the network's subscriptions (start). Without a session nothing can be
+// checked, so the sheet shows the general caution, as for a failed check.
+void DeleteAccountSheet::OpenSubscriptions() {
+  urnet::AccountDeletionSnapshot failed{};
+  failed.check_failed = true;
+  if (!sdk_.IsLoggedIn() || !sdk_.apiReady()) {
+    ApplySubscriptions(failed);
+    return;
+  }
+  try {
+    deletionVc_.emplace(sdk_.api().openAccountDeletionViewController());
+  } catch (std::exception const& e) {
+    LogError("settings: could not open the account deletion controller: {}", e.what());
+    deletionVc_.reset();
+    ApplySubscriptions(failed);
+    return;
+  }
+  auto queue = dialog_.DispatcherQueue();
+  auto weak = weak_from_this();
+  // the SDK calls from its own thread; the snapshot is drawn on the UI thread
+  deletionSub_.emplace(deletionVc_->addAccountDeletionListener(
+      [queue, weak](std::optional<urnet::AccountDeletionSnapshot> snapshot) {
+        if (!snapshot) return;
+        queue.TryEnqueue([weak, snapshot = std::move(*snapshot)] {
+          if (auto self = weak.lock()) self->ApplySubscriptions(snapshot);
+        });
+      }));
+  // the state now, checking until the controller says otherwise: the listener
+  // hears only the changes after it was added
+  urnet::AccountDeletionSnapshot checking{};
+  checking.checking = true;
+  ApplySubscriptions(deletionVc_->getSnapshot().value_or(checking));
+  deletionVc_->start();
+}
+
+void DeleteAccountSheet::CloseSubscriptions() {
+  deletionSub_.reset();  // unsubscribes
+  if (deletionVc_) {
+    try {
+      deletionVc_->close();
+    } catch (std::exception const& e) {
+      LogWarn("settings: closing the account deletion controller failed: {}", e.what());
+    }
+  }
+  deletionVc_.reset();
+}
+
+// Draws the controller's snapshot: "checking" while the primary waits, the
+// general caution when the check failed, and each subscription's lines with
+// its Cancel subscription link.
+void DeleteAccountSheet::ApplySubscriptions(urnet::AccountDeletionSnapshot const& snapshot) {
+  checking_ = snapshot.checking;
+  subscriptionPanel_.Children().Clear();
+  if (snapshot.checking) {
+    TextBlock line;
+    line.Text(Loc("delete_account_subscriptions_checking"));
+    line.FontSize(13);
+    line.TextWrapping(TextWrapping::Wrap);
+    line.Foreground(colors::MutedBrush());
+    subscriptionPanel_.Children().Append(line);
+  } else if (snapshot.check_failed) {
+    TextBlock caution;
+    caution.Text(Loc("delete_account_subscriptions_check_failed"));
+    caution.FontSize(13);
+    caution.TextWrapping(TextWrapping::Wrap);
+    caution.Foreground(colors::DangerBrush());
+    subscriptionPanel_.Children().Append(caution);
+  } else if (snapshot.show_warning && snapshot.subscriptions) {
+    for (auto const& subscription : *snapshot.subscriptions) {
+      const std::wstring date = 0 < subscription.period_end_time
+                                    ? Widen(FormatLocalDate(subscription.period_end_time))
+                                    : std::wstring(L"\u2014");
+      TextBlock line;
+      line.Text(hstring{DeleteAccountSubscriptionLine(subscription.store, date)});
+      line.FontSize(13);
+      line.TextWrapping(TextWrapping::Wrap);
+      subscriptionPanel_.Children().Append(line);
+      // whether deleting the account cancels it, the sdk's deletion_cancels
+      TextBlock effect;
+      effect.Text(subscription.deletion_cancels ? Loc("delete_account_subscription_cancelled")
+                                                : Loc("delete_account_subscription_not_cancelled"));
+      effect.FontSize(12);
+      effect.TextWrapping(TextWrapping::Wrap);
+      effect.Foreground(subscription.deletion_cancels ? colors::MutedBrush() : colors::DangerBrush());
+      subscriptionPanel_.Children().Append(effect);
+      HyperlinkButton cancelPage;
+      cancelPage.Content(winrt::box_value(Loc("site_sub_cancel")));
+      cancelPage.Padding(Thickness{0, 0, 0, 0});
+      cancelPage.Click([weak = weak_from_this(), store = subscription.store](auto const&, auto const&) {
+        if (auto self = weak.lock()) self->OpenCancelPage(store);
+      });
+      subscriptionPanel_.Children().Append(cancelPage);
+    }
+  }
+  UpdateGate();
+}
+
+// The page that cancels the store's subscription, the controller's CancelPage,
+// launched at once: a Stripe billing portal link expires minutes after it is
+// made. It carries a session, so it is never logged.
+void DeleteAccountSheet::OpenCancelPage(std::string store) {
+  if (!deletionVc_ || openingPage_) return;
+  openingPage_ = true;
+  pageError_.Visibility(Visibility::Collapsed);
+  auto queue = dialog_.DispatcherQueue();
+  auto weak = weak_from_this();
+  deletionVc_->cancelPage(store, [queue, weak](std::string url, std::string errorId) {
+    // no page: "" with the error's id (AccountDeletionCancelPageErrorFailed)
+    if (errorId != urnet::AccountDeletionCancelPageErrorNone) url.clear();
+    queue.TryEnqueue([weak, url] {
+      if (auto self = weak.lock()) self->LaunchCancelPage(url);
+    });
+  });
+}
+
+winrt::fire_and_forget DeleteAccountSheet::LaunchCancelPage(std::string url) {
+  auto self = shared_from_this();  // keep the sheet alive across the launch
+  // Await the launcher's verdict: a launch that failed must not look like a
+  // page that opened (SettingsPage's LaunchCustomerPortal).
+  bool launched = false;
+  if (!url.empty()) {
+    try {
+      launched = co_await winrt::Windows::System::Launcher::LaunchUriAsync(
+          winrt::Windows::Foundation::Uri(winrt::to_hstring(url)));
+    } catch (winrt::hresult_error const& e) {
+      LogWarn("settings: the cancel page launch failed: {}", Narrow(std::wstring{e.message()}));
+      launched = false;
+    } catch (...) {
+      launched = false;
+    }
+  }
+  openingPage_ = false;
+  if (launched) co_return;
+  pageError_.Text(Loc("subscription_portal_open_failed"));
+  pageError_.Visibility(Visibility::Visible);
 }
 
 // Read the network name of the session that is current RIGHT NOW. Nothing is
@@ -2915,7 +3074,8 @@ void DeleteAccountSheet::ApplyName(rows::FieldState state, std::string const& na
 // empty networkName_, which is the state after any failure and before any read.
 void DeleteAccountSheet::UpdateGate() {
   const std::string typed = Trim(Narrow(confirmBox_.Text().c_str()));
-  dialog_.IsPrimaryButtonEnabled(!deleting_ && !networkName_.empty() &&
+  // the subscriptions' warning comes before the confirmation
+  dialog_.IsPrimaryButtonEnabled(!deleting_ && !checking_ && !networkName_.empty() &&
                                  typed == networkName_);
 }
 
@@ -2938,6 +3098,18 @@ void DeleteAccountSheet::Build(XamlRoot const& root) {
   warning.TextWrapping(TextWrapping::Wrap);
   warning.Foreground(colors::DangerBrush());
   content.Children().Append(warning);
+
+  // the store subscriptions that will bill the network again, the sdk's
+  // (ApplySubscriptions), and a cancel page that did not open
+  subscriptionPanel_ = StackPanel();
+  subscriptionPanel_.Spacing(6);
+  content.Children().Append(subscriptionPanel_);
+  pageError_ = TextBlock();
+  pageError_.FontSize(12);
+  pageError_.TextWrapping(TextWrapping::Wrap);
+  pageError_.Foreground(colors::DangerBrush());
+  pageError_.Visibility(Visibility::Collapsed);
+  content.Children().Append(pageError_);
 
   // The network's one-tap Bittensor key goes with the account, and URnetwork
   // can't get it back: while its phrase isn't known to be saved, the sheet says
@@ -2992,7 +3164,7 @@ void DeleteAccountSheet::Build(XamlRoot const& root) {
 }
 
 void DeleteAccountSheet::Submit() {
-  if (deleting_ || !sdk_.IsLoggedIn()) return;
+  if (deleting_ || checking_ || !sdk_.IsLoggedIn()) return;
   const std::string typed = Trim(Narrow(confirmBox_.Text().c_str()));
   if (networkName_.empty() || typed != networkName_) return;  // belt and braces
   deleting_ = true;

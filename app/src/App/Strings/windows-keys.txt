@@ -503,6 +503,13 @@ days_ago_abbrev
 default_daily_data
 default_option
 delete_account_2
+delete_account_subscription_app_store
+delete_account_subscription_cancelled
+delete_account_subscription_google_play
+delete_account_subscription_not_cancelled
+delete_account_subscription_stripe
+delete_account_subscriptions_check_failed
+delete_account_subscriptions_checking
 dev_action_declined
 dev_actions_are_requests
 dev_app_version
@@ -1502,6 +1509,7 @@ site_billing_portal_error
 site_ext_setting_up
 site_payment_error_already_subscribed
 site_payment_error_plan_unavailable
+site_sub_cancel
 site_subscription_error_no_customer
 site_subscription_error_store_unavailable
 skip
@@ -1594,6 +1602,7 @@ staying_on_this_exit_through_extender
 streak
 strong_anonymization
 subscribe
+subscription_portal_open_failed
 suggested_remote_dns_servers
 suggested_remote_dns_servers_description
 support

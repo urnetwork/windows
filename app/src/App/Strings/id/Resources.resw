@@ -2644,6 +2644,34 @@ cara yang benar</value>
     <value>Hapus akun</value>
     <comment>Used in Main/Account/Settings/SettingsForm-iOS.swift.</comment>
   </data>
+  <data name="delete_account_subscription_app_store" xml:space="preserve">
+    <value>Langganan App Store Anda diperpanjang pada {}.</value>
+    <comment>Delete account sheet: the warning's line for an App Store subscription that will bill again. {date} is the end of its current period, already formatted by the app ("Jan 8, 2027"), inserted as is.</comment>
+  </data>
+  <data name="delete_account_subscription_cancelled" xml:space="preserve">
+    <value>Menghapus akun akan membatalkan langganan ini, dan sisa waktunya akan hilang.</value>
+    <comment>Delete account sheet: under a subscription's line, for one that deleting the account cancels (the server cancels Google Play and Stripe subscriptions when it deletes the account; the sdk's deletion_cancels true).</comment>
+  </data>
+  <data name="delete_account_subscription_google_play" xml:space="preserve">
+    <value>Langganan Google Play Anda diperpanjang pada {}.</value>
+    <comment>Delete account sheet: the warning's line for a Google Play subscription that will bill again. {date} is the end of its current period, already formatted by the app ("Jan 8, 2027"), inserted as is.</comment>
+  </data>
+  <data name="delete_account_subscription_not_cancelled" xml:space="preserve">
+    <value>Menghapus akun tidak membatalkan langganan ini. Batalkan terlebih dahulu, atau Anda akan terus ditagih.</value>
+    <comment>Delete account sheet: under a subscription's line, for one that deleting the account does not cancel (an App Store subscription: only its customer can cancel it; the sdk's deletion_cancels false).</comment>
+  </data>
+  <data name="delete_account_subscription_stripe" xml:space="preserve">
+    <value>Langganan UR Pro Anda diperpanjang pada {}.</value>
+    <comment>Delete account sheet: the warning's line for a UR Pro subscription billed by Stripe (bought on ur.io or with a card in the app) that will bill again. {date} is the end of its current period, already formatted by the app ("Jan 8, 2027"), inserted as is.</comment>
+  </data>
+  <data name="delete_account_subscriptions_check_failed" xml:space="preserve">
+    <value>Tidak dapat memeriksa langganan Anda. Menghapus akun tidak membatalkan langganan App Store, jadi jika Anda punya, batalkan terlebih dahulu.</value>
+    <comment>Delete account sheet: shown when the app could not check the account's subscriptions (the sdk's AccountDeletionViewController, check_failed). Deleting the account cancels Google Play and Stripe subscriptions, but never an App Store one, so the caution names the App Store.</comment>
+  </data>
+  <data name="delete_account_subscriptions_checking" xml:space="preserve">
+    <value>Memeriksa langganan Anda…</value>
+    <comment>Delete account sheet: shown while the app checks whether the account has a store subscription that will bill again, before the delete confirmation (the sdk's AccountDeletionViewController, checking). The delete button waits meanwhile.</comment>
+  </data>
   <data name="delete_account_type_network_name" xml:space="preserve">
     <value>Ketik {} untuk mengonfirmasi.</value>
     <comment>Delete account dialog: asks the user to type the network name back before the delete button enables. {network} is the account's network name.</comment>

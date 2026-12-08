@@ -2644,6 +2644,34 @@ cách đúng đắn</value>
     <value>Xóa tài khoản</value>
     <comment>Used in Main/Account/Settings/SettingsForm-iOS.swift.</comment>
   </data>
+  <data name="delete_account_subscription_app_store" xml:space="preserve">
+    <value>Gói đăng ký App Store của bạn sẽ gia hạn vào {}.</value>
+    <comment>Delete account sheet: the warning's line for an App Store subscription that will bill again. {date} is the end of its current period, already formatted by the app ("Jan 8, 2027"), inserted as is.</comment>
+  </data>
+  <data name="delete_account_subscription_cancelled" xml:space="preserve">
+    <value>Xóa tài khoản sẽ hủy gói đăng ký này, và thời gian còn lại sẽ mất.</value>
+    <comment>Delete account sheet: under a subscription's line, for one that deleting the account cancels (the server cancels Google Play and Stripe subscriptions when it deletes the account; the sdk's deletion_cancels true).</comment>
+  </data>
+  <data name="delete_account_subscription_google_play" xml:space="preserve">
+    <value>Gói đăng ký Google Play của bạn sẽ gia hạn vào {}.</value>
+    <comment>Delete account sheet: the warning's line for a Google Play subscription that will bill again. {date} is the end of its current period, already formatted by the app ("Jan 8, 2027"), inserted as is.</comment>
+  </data>
+  <data name="delete_account_subscription_not_cancelled" xml:space="preserve">
+    <value>Xóa tài khoản không hủy gói đăng ký này. Hãy hủy nó trước, nếu không bạn sẽ tiếp tục bị tính phí.</value>
+    <comment>Delete account sheet: under a subscription's line, for one that deleting the account does not cancel (an App Store subscription: only its customer can cancel it; the sdk's deletion_cancels false).</comment>
+  </data>
+  <data name="delete_account_subscription_stripe" xml:space="preserve">
+    <value>Gói đăng ký UR Pro của bạn sẽ gia hạn vào {}.</value>
+    <comment>Delete account sheet: the warning's line for a UR Pro subscription billed by Stripe (bought on ur.io or with a card in the app) that will bill again. {date} is the end of its current period, already formatted by the app ("Jan 8, 2027"), inserted as is.</comment>
+  </data>
+  <data name="delete_account_subscriptions_check_failed" xml:space="preserve">
+    <value>Không thể kiểm tra các gói đăng ký của bạn. Xóa tài khoản không hủy gói đăng ký App Store, vì vậy nếu bạn có, hãy hủy nó trước.</value>
+    <comment>Delete account sheet: shown when the app could not check the account's subscriptions (the sdk's AccountDeletionViewController, check_failed). Deleting the account cancels Google Play and Stripe subscriptions, but never an App Store one, so the caution names the App Store.</comment>
+  </data>
+  <data name="delete_account_subscriptions_checking" xml:space="preserve">
+    <value>Đang kiểm tra các gói đăng ký của bạn…</value>
+    <comment>Delete account sheet: shown while the app checks whether the account has a store subscription that will bill again, before the delete confirmation (the sdk's AccountDeletionViewController, checking). The delete button waits meanwhile.</comment>
+  </data>
   <data name="delete_account_type_network_name" xml:space="preserve">
     <value>Nhập {} để xác nhận.</value>
     <comment>Delete account dialog: asks the user to type the network name back before the delete button enables. {network} is the account's network name.</comment>

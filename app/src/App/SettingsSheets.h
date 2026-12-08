@@ -689,6 +689,15 @@ class PostQuantumIdentitySheet
 // the pattern the store's own string names ("Type your network name to
 // confirm"): the primary stays disabled until the typed text matches the network
 // name exactly.
+//
+// A subscription keeps billing after its account is deleted (owner 2026-12-08:
+// "Restore re-links + warn on delete"), so before the confirmation the sheet
+// draws the sdk's AccountDeletionViewController, opened on the session's Api
+// with the sheet and closed with it: the primary waits while it checks, a
+// failed check shows the general caution, and each subscription that will
+// bill the network again shows when it renews, whether deleting the account
+// cancels it (the App Store's never), and a Cancel subscription link to the
+// page the controller gives (a Stripe billing portal is made on click).
 class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountSheet> {
  public:
   // Takes NO network name. The sheet reads it itself, from the session that is
@@ -704,6 +713,8 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   // freshness rather than trusting a caller.
   static std::shared_ptr<DeleteAccountSheet> Create(
       winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk);
+  // closes the subscriptions' controller
+  ~DeleteAccountSheet();
 
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog Dialog() const { return dialog_; }
   // The network's one-tap Bittensor key isn't backed up, and the user chose
@@ -717,6 +728,12 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   void ApplyName(rows::FieldState state, std::string const& name);
   void UpdateGate();
   void Submit();
+  // the subscriptions' warning: the sdk's controller, opened with the sheet
+  void OpenSubscriptions();
+  void CloseSubscriptions();
+  void ApplySubscriptions(urnet::AccountDeletionSnapshot const& snapshot);
+  void OpenCancelPage(std::string store);
+  winrt::fire_and_forget LaunchCancelPage(std::string url);
 
   SdkHost& sdk_;
   // Empty until a fresh read of THIS session's network name lands. The gate
@@ -730,6 +747,15 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   // the network the sheet opened over, whose one-tap key goes with the account
   std::string networkId_;
   bool backUpFirstChosen_ = false;
+  // the sdk's AccountDeletionViewController and its listener while the sheet shows
+  std::optional<urnet::AccountDeletionViewController> deletionVc_;
+  std::optional<urnet::Sub> deletionSub_;
+  // the controller checks: the primary waits
+  bool checking_ = false;
+  // a cancel page is on its way
+  bool openingPage_ = false;
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel subscriptionPanel_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock pageError_{nullptr};
 };
 
 // ---- Release notes (the App version row in About) --------------------------
