@@ -135,8 +135,8 @@ std::string DerivedServiceUrl(std::string const& hostName, std::string const& mi
 
 // ---- Account menu -----------------------------------------------------------
 // iOS Shared/Views/AccountMenu.swift, as the native idiom: a MenuFlyout hung off
-// the title-bar avatar. Network name, "Create account" for a guest, sign out,
-// and the referral share.
+// the title-bar avatar. Network name, the appearance (Dark, Light or Auto),
+// "Create account" for a guest, sign out, and the referral share.
 //
 // The referral share is iOS's ReferralShareLink. Windows has no ShareLink, and
 // the honest desktop equivalent of "share this text" is the clipboard: the

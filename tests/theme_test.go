@@ -700,10 +700,13 @@ func TestAppearanceRule(t *testing.T) {
 func TestAppearanceIsTheSdks(t *testing.T) {
 	host := stripComments(readAppSource(t, "SdkHost.cpp"))
 	read := definitionBody(t, "SdkHost.cpp", host, "std::string SdkHost::StoredAppearance() const {")
-	quitRequireSequence(t, "SdkHost::StoredAppearance", read,
+	signOutRequireInOrder(t, "SdkHost::StoredAppearance", read,
 		regexp.QuoteMeta("LocalStateForRead();"),
-		regexp.QuoteMeta("if (!localState) return urnet::AppearanceAuto;"),
-		regexp.QuoteMeta("return localState->getAppearance();"))
+		regexp.QuoteMeta("if (!localState) return urnet::AppearanceDark;"),
+		regexp.QuoteMeta("return localState->getAppearance();"),
+		regexp.QuoteMeta("return urnet::AppearanceDark;"))
+	quitForbid(t, "SdkHost::StoredAppearance", read, "the app is dark until the user chooses (owner, 2026-12-07)",
+		"AppearanceAuto")
 	quitForbid(t, "SdkHost::StoredAppearance", read, "a pass holds mutex_ through a whole bring-up", "mutex_")
 
 	write := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SetAppearance(std::string appearance) {")
@@ -746,7 +749,7 @@ func TestAppearanceIsTheSdks(t *testing.T) {
 }
 
 // Settings > General: Appearance, Dark | Light | Auto in the app's segmented
-// control (a SelectorBar, as Connect options' window type), Auto by default,
+// control (a SelectorBar, as Connect options' window type), Dark by default,
 // the note saying what Auto does, in the store's words. A tap goes to the
 // theme, which stores it and applies it; the bar follows the theme's choice
 // without echoing it back as a tap.
@@ -787,13 +790,60 @@ func TestAppearanceSettingsRow(t *testing.T) {
 		regexp.QuoteMeta("theme::SetChoice(choice);"))
 
 	appearance := stripComments(readAppSource(t, "Appearance.h"))
-	provideRequire(t, "Appearance.h", appearance, "inline constexpr Choice kDefault = Choice::Auto;")
+	provideRequire(t, "Appearance.h", appearance, "inline constexpr Choice kDefault = Choice::Dark;",
+		`if (name == "auto") return Choice::Auto;`)
 	theme := stripComments(readAppSource(t, "Theme.cpp"))
 	provideRequire(t, "Theme.cpp State", theme, "appearance::Choice choice = appearance::kDefault;")
 	quitRequireSequence(t, "theme::SetChoice", definitionBody(t, "Theme.cpp", theme, "void SetChoice(appearance::Choice choice) {"),
 		regexp.QuoteMeta("state.choice = choice;"),
 		regexp.QuoteMeta("if (state.store.write) state.store.write(choice);"),
 		`Apply\(\s*false\);`)
+}
+
+// Dark from the very first frame (owner, 2026-12-07: "The default app should
+// be dark mode"): the application's theme is Dark before anything has read
+// the setting, the colors start on their dark values, and nothing stored reads
+// as Dark (Appearance.h kDefault, run by TestAppearanceRule), so a fresh
+// install never shows the light theme or follows Windows.
+func TestDarkFromTheFirstFrame(t *testing.T) {
+	appXaml := readAppSource(t, "App.xaml")
+	if !regexp.MustCompile(`<Application\s[^>]*RequestedTheme="Dark"`).MatchString(appXaml) {
+		t.Error(`App.xaml: the application's RequestedTheme is not "Dark": the first frame must be dark`)
+	}
+	colors := stripComments(readAppSource(t, "UrColors.h"))
+	provideRequire(t, "UrColors.h", colors, "inline std::atomic<bool> lightShown{false};")
+	theme := stripComments(readAppSource(t, "Theme.cpp"))
+	provideRequire(t, "Theme.cpp State", theme, "appearance::Choice choice = appearance::kDefault;")
+}
+
+// The appearance in the account menu (owner, 2026-12-07: "We need an easy
+// light mode/dark mode/auto toggle under the profile in the account screen.
+// it should be a simple toggle under profile image pull out menu"): right
+// under the profile in the avatar's menu, the setting's title and Dark, Light
+// and Auto as the menu's exclusive choice, the choice shown checked; a pick is
+// the same sdk setting as Settings' Appearance row (theme::SetChoice), stored
+// and applied at once.
+func TestAppearanceInTheAccountMenu(t *testing.T) {
+	sheets := stripComments(readAppSource(t, "AuthSheets.cpp"))
+	menu := definitionBody(t, "AuthSheets.cpp", sheets, "void ShowAccountMenu(FrameworkElement const& anchor, SdkHost& sdk,")
+	signOutRequireInOrder(t, "ShowAccountMenu", menu,
+		regexp.QuoteMeta("flyout.Items().Append(identity);"),
+		regexp.QuoteMeta("flyout.Items().Append(MenuFlyoutSeparator());"),
+		regexp.QuoteMeta(`appearanceTitle.Text(Loc("appearance"));`),
+		regexp.QuoteMeta("flyout.Items().Append(appearanceTitle);"),
+		regexp.QuoteMeta("const appearance::Choice shown = theme::CurrentChoice();"),
+		regexp.QuoteMeta(`{appearance::Choice::Dark, "appearance_dark"},`),
+		regexp.QuoteMeta(`{appearance::Choice::Light, "appearance_light"},`),
+		regexp.QuoteMeta(`{appearance::Choice::Auto, "window_type_auto"},`),
+		regexp.QuoteMeta("RadioMenuFlyoutItem item;"),
+		regexp.QuoteMeta("item.Text(Loc(key));"),
+		regexp.QuoteMeta(`item.GroupName(L"appearance");`),
+		regexp.QuoteMeta("item.IsChecked(choice == shown);"),
+		regexp.QuoteMeta("theme::SetChoice(choice);"),
+		regexp.QuoteMeta("flyout.Items().Append(item);"),
+		regexp.QuoteMeta("flyout.Items().Append(MenuFlyoutSeparator());"),
+		regexp.QuoteMeta(`share.Text(Loc("share_urnetwork"));`),
+		regexp.QuoteMeta(`signOut.Text(Loc("sign_out"));`))
 }
 
 var themeLocalTokenPattern = regexp.MustCompile(

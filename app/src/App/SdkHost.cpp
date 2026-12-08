@@ -1914,12 +1914,13 @@ thread_local bool storingAppearance = false;
 
 std::string SdkHost::StoredAppearance() const {
   const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
-  if (!localState) return urnet::AppearanceAuto;
+  // dark until the user chooses (Appearance.h kDefault), as the sdk answers
+  if (!localState) return urnet::AppearanceDark;
   try {
     return localState->getAppearance();
   } catch (const std::exception& e) {
     LogWarn("sdkhost: the stored appearance did not read: {}", e.what());
-    return urnet::AppearanceAuto;
+    return urnet::AppearanceDark;
   }
 }
 
