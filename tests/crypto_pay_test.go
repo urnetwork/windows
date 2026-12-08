@@ -672,7 +672,8 @@ func TestCryptoPayHidesTrialAndRenewalWordingForACoin(t *testing.T) {
 		"}else{")
 	terms := body("void OfferLines::SetCardTermsShown(")
 	requireCryptoPay(t, "OfferLines::SetCardTermsShown", terms,
-		"if(timeline_)timeline_.Visibility(visibility);",
+		"constVisibilityvisibility=cardTermsShown_?Visibility::Visible:Visibility::Collapsed;",
+		"if(timeline_)timeline_.Visibility(timelineVisibility);",
 		"if(terms_)terms_.Visibility(visibility);")
 	if strings.Contains(terms, "deadline_") {
 		t.Error("OfferLines::SetCardTermsShown hides the deadline: a coin pays the offer's price until then, so it stays")
@@ -688,7 +689,7 @@ func TestCryptoPayHidesTrialAndRenewalWordingForACoin(t *testing.T) {
 		`"includes_free_trial_days"`:    {"App/OfferCard.cpp", "App/Onboarding.cpp"},
 		`"offer_timeline_`:              {"App/OfferCard.cpp"},
 		`"plan_terms_yearly"`:           nil,
-		`"plan_terms_first_year_price"`: nil,
+		`"plan_terms_first_year_price"`: {"App/OfferCard.cpp"},
 	}
 	for name, code := range authLinkSourceFiles(t) {
 		code = stripComments(code)
