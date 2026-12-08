@@ -1341,7 +1341,11 @@ void SdkHost::VerifyCode(const std::string& userAuth, const std::string& code,
                                       std::optional<std::string> err) {
     if (!ContinueAuthAttempt(authEpoch, done)) return;
     if (err || !result) {
-      const AuthResult r = SignInCallFailed(err, "no result");
+      AuthResult r = SignInCallFailed(err, "no result");
+      // the sdk's kind of the failed verify, which the step words itself
+      r.verifyRefusalKind = urnet::verifyRefusalKindFor(err.value_or(std::string()),
+                                                        result.has_value(), std::string(),
+                                                        std::string());
       SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
       if (done) done(r);
       return;
@@ -1349,7 +1353,9 @@ void SdkHost::VerifyCode(const std::string& userAuth, const std::string& code,
     // the session cap's refusal as its token, else the server's message,
     // with its words for the screen (SignInRefused)
     if (const std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {
-      const AuthResult r = SignInRefused(error);
+      AuthResult r = SignInRefused(error);
+      r.verifyRefusalKind = urnet::verifyRefusalKindFor(
+          std::string(), true, result->error->code.value_or(std::string()), error);
       // a wrong code or the session cap, not a session error
       SetRegistrationAuthState(authEpoch, AuthState::LoggedOut);
       if (done) done(r);
@@ -1359,7 +1365,8 @@ void SdkHost::VerifyCode(const std::string& userAuth, const std::string& code,
       RegisterNetworkClient(result->network->by_jwt, done, authEpoch);
       return;
     }
-    const AuthResult r = SignInCallFailed(std::nullopt, "verify returned no network");
+    AuthResult r = SignInCallFailed(std::nullopt, "verify returned no network");
+    r.verifyRefusalKind = urnet::verifyRefusalKindFor(r.error, false, std::string(), std::string());
     SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
     if (done) done(r);
   });
