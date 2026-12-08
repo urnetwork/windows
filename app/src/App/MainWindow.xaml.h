@@ -139,6 +139,10 @@ struct MainWindow : MainWindowT<MainWindow> {
   void CloseLicenses();
   // last ContractStatus push (ConnectPage::ApplyStats) -> the warning InfoBar
   void SetInsufficientBalance(bool insufficient);
+  // the sdk start gate's word that the last balance read has nothing left
+  // (AppController::FeedStartGate): the connect control's upgrade with nothing
+  // connected
+  void SetBalanceExhausted(bool exhausted);
   // the balance recovery's state (AppController, BalanceGate.h) -> the warning
   // InfoBar: "You'll be reconnected when data is available again." and, for a
   // refused start, Cancel; a waiting start keeps the banner open on its own
@@ -208,6 +212,7 @@ struct MainWindow : MainWindowT<MainWindow> {
     return urnw::balance::OutOfBalance(insufficientBalance_, balance_.isPro,
                                        balancePoll_.confirming);
   }
+  bool balanceExhausted() const { return balanceExhausted_; }
   // The banner's recovery state (SetBalanceRecovery), and whether the missing
   // data is reserved or used up, with the reserved amount, from the same
   // balance the banner reads.
@@ -755,6 +760,7 @@ struct MainWindow : MainWindowT<MainWindow> {
   urnw::BalancePollState balancePoll_;
   std::unique_ptr<urnw::UsageBar> accountUsageBar_;
   bool insufficientBalance_ = false;  // last ContractStatus push
+  bool balanceExhausted_ = false;     // SetBalanceExhausted
   urnw::balance::RecoveryState balanceRecovery_;  // SetBalanceRecovery
   bool dataLimit_ = false;                        // SetDataLimit
   // the warning InfoBar's Cancel, shown while a refused start waits

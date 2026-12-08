@@ -454,6 +454,7 @@ void AppController::Start() {
     if (windowVisible_ && window_) {
       if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
         self->SetInsufficientBalance(insufficientBalance_);
+        self->SetBalanceExhausted(balanceExhausted_);
         self->OnBalanceChanged(snapshot, poll);
       }
     }
@@ -841,6 +842,7 @@ void AppController::OnAuthState(AuthState state, const std::string& error) {
   if (state == AuthState::LoggedIn || (state == AuthState::LoggedOut && wasLoggedIn)) {
     rawInsufficientBalance_ = false;
     insufficientBalance_ = false;
+    balanceExhausted_ = false;
     // a connect the previous session asked for must not start in this one
     connectRequested_ = false;
     ClearBalanceRecovery();
@@ -1204,6 +1206,7 @@ void AppController::FeedStartGate() {
   const std::shared_ptr<urnet::ConnectStartGate> gate = sdk_.StartGate();
   if (!gate) {
     insufficientBalance_ = rawInsufficientBalance_;
+    balanceExhausted_ = false;
     return;
   }
   const BalanceSnapshot balance = balance_.Current();
@@ -1217,6 +1220,7 @@ void AppController::FeedStartGate() {
                               std::max<long long>(0, NowMs() - balance.fetchedAtMillis));
     }
     insufficientBalance_ = gate->getInsufficientBalance();
+    balanceExhausted_ = gate->getBalanceExhausted();
   } catch (const std::exception& e) {
     LogWarn("app: the start gate could not be told the balance: {}", e.what());
   }

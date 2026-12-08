@@ -2855,6 +2855,13 @@ void MainWindow::SetInsufficientBalance(bool insufficient) {
   UpdateBalanceWarning();
 }
 
+void MainWindow::SetBalanceExhausted(bool exhausted) {
+  // pushed with every balance push; re-render only on a change
+  if (exhausted == balanceExhausted_) return;
+  balanceExhausted_ = exhausted;
+  UpdateBalanceWarning();
+}
+
 void MainWindow::SetBalanceRecovery(urnw::balance::RecoveryState state) {
   // pushed with every stats and balance push; re-render only on a change
   if (state == balanceRecovery_) return;

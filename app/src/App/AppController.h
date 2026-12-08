@@ -554,6 +554,10 @@ class AppController {
   // Disconnect); the last raw push; and the once-per-episode notice
   bool insufficientBalance_ = false;
   bool rawInsufficientBalance_ = false;
+  // the gate's word that the last balance read has nothing left
+  // (getBalanceExhausted): with nothing connected, the connect control is the
+  // upgrade on it too
+  bool balanceExhausted_ = false;
   urnw::balance::GateNoticeTracker balanceNotice_;
   // a paying account refused at a data limit, read from the raw status
   urnw::balance::DataLimitGate dataLimitGate_;
