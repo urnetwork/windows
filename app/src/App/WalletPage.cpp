@@ -696,7 +696,6 @@ void WalletPage::ApplyStrings() {
   w_.Top200Heading().Text(Loc("top200"));
   w_.Top200Button().Content(LocBox("claim_your_spot"));
   w_.Top200SignButton().Content(LocBox("top200_sign_binding"));
-  w_.Top200Warning().Text(Loc("top200_demotion_warning"));
   w_.Top200SeeBoardButton().Content(LocBox("earnings_top200_see_board"));
   w_.UpgradeButton().Content(LocBox("upgrade_with_stripe"));
 
@@ -2241,7 +2240,9 @@ void WalletPage::ApplyTop200(protocolboard::Tile const& tile) {
   }
   fleets.Visibility(tile.fleets.empty() ? Visibility::Collapsed : Visibility::Visible);
   kit::SetTextOrCollapse(w_.Top200BoundDetail(), H(tile.boundDetail));
-  w_.Top200Warning().Visibility(tile.nearLine ? Visibility::Visible : Visibility::Collapsed);
+  // close to the line, the sdk's word: the claim flow's line or the claimed
+  // fleet's warning (protocolboard::TileFor)
+  kit::SetTextOrCollapse(w_.Top200Warning(), H(tile.nearLine));
   const bool soon = !tile.soonTitle.empty();
   w_.Top200SoonPanel().Visibility(soon ? Visibility::Visible : Visibility::Collapsed);
   w_.Top200SoonTitle().Text(H(tile.soonTitle));

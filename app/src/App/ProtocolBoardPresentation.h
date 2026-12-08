@@ -51,7 +51,10 @@ inline constexpr int64_t kListDepth = 400;
 // API's largest page instead, so a drag to 400 is two requests.
 inline constexpr int64_t kPageSize = 50;
 inline constexpr int64_t kSeekPageSize = 200;
-// Q13: M, the margin either side of the line that reads as borderline.
+// Q13: M, the margin either side of the line that reads as borderline. The sdk
+// decides whether a network is close to the line (SnTopRow.close_to_line); a
+// claimed tile further below the line than M still warns, as it did before the
+// sdk decided, until the owner says whether it should (TileFor).
 inline constexpr double kNearLine = 0.20;
 // Q11: the progress chart's days.
 inline constexpr int64_t kChartDays = 90;
@@ -177,6 +180,9 @@ struct Row {
   Label label = Label::None;
   bool measurable = false;
   bool claimPrompt = false;
+  // close to the Top 200 line, the sdk's one rule (SnTopRow.close_to_line,
+  // SnTopCloseToLine; owner, 2026-12-08: "Fix now, through the SDK")
+  bool closeToLine = false;
   bool isMe = false;
   std::vector<Fleet> fleets;  // empty when unclaimed
 
@@ -193,6 +199,34 @@ struct HistoryPoint {
   bool operator==(const HistoryPoint&) const = default;
 };
 
+// The Earnings Top 200 tile as the sdk decides it (SnTopTile, on GET
+// /sn/top/me's answer; owner, 2026-12-08: "Fix now, through the SDK"): which
+// tile, what it offers, and whether the network is close to the line.
+enum class TileKind { None, Claim, Claimed };
+enum class TileAction { None, Claim, ClaimingSoon, Sign };
+
+// The sdk's SnTopTileKind* and SnTopTileAction* values; anything else is none.
+inline TileKind TileKindFrom(std::string_view wire) {
+  if (wire == "claim") return TileKind::Claim;
+  if (wire == "claimed") return TileKind::Claimed;
+  return TileKind::None;
+}
+
+inline TileAction TileActionFrom(std::string_view wire) {
+  if (wire == "claim") return TileAction::Claim;
+  if (wire == "claiming_soon") return TileAction::ClaimingSoon;
+  if (wire == "sign") return TileAction::Sign;
+  return TileAction::None;
+}
+
+struct SdkTile {
+  TileKind kind = TileKind::None;
+  TileAction action = TileAction::None;
+  bool closeToLine = false;
+
+  bool operator==(const SdkTile&) const = default;
+};
+
 // SnTopMe: the caller's network in detail.
 struct Me {
   std::optional<Row> row;  // none, or position 0, while the network is not ranked
@@ -202,6 +236,8 @@ struct Me {
   int64_t sharedWithUnits = 0;
   Reason reason = Reason::None;
   std::vector<HistoryPoint> history;  // oldest first, at most kChartDays
+  // the Earnings tile, the sdk's for this standing (SnTopMeResult.tile)
+  SdkTile tile;
 
   bool Ranked() const { return row && 0 < row->position; }
   bool operator==(const Me&) const = default;
@@ -336,6 +372,7 @@ Row RowFrom(const R& r) {
   out.label = LabelFrom(ValueOr<std::string>(r.label, std::string()));
   out.measurable = ValueOr<bool>(r.measurable, false);
   out.claimPrompt = ValueOr<bool>(r.claim_prompt, false);
+  out.closeToLine = ValueOr<bool>(r.close_to_line, false);
   out.isMe = ValueOr<bool>(r.is_me, false);
   if (const auto* fleets = Pointer(r.fleets)) {
     for (const auto& fleet : *fleets) {
@@ -344,6 +381,15 @@ Row RowFrom(const R& r) {
       out.fleets.push_back(std::move(read));
     }
   }
+  return out;
+}
+
+template <typename T>
+SdkTile TileFrom(const T& t) {
+  SdkTile out;
+  out.kind = TileKindFrom(ValueOr<std::string>(t.kind, std::string()));
+  out.action = TileActionFrom(ValueOr<std::string>(t.action, std::string()));
+  out.closeToLine = ValueOr<bool>(t.close_to_line, false);
   return out;
 }
 
@@ -444,6 +490,8 @@ MeOutcome MeOutcomeFrom(const std::optional<SdkResult>& result,
         read.history.push_back(std::move(day));
       }
     }
+    // the Earnings tile the sdk decided for this standing
+    if (const auto* tile = read::Pointer(result->tile)) read.tile = read::TileFrom(*tile);
     out.me = std::move(read);
   }
   return out;
@@ -679,25 +727,12 @@ struct ClaimPrompt {
   bool operator==(const ClaimPrompt&) const = default;
 };
 
-// Close to the line (M, Q13): the label says borderline, or, while every row
-// reads "estimate" (Q17), the margin is within M of the line.
-inline bool CloseToLine(const Row& row) {
-  switch (row.label) {
-    case Label::Borderline: return true;
-    case Label::Estimate:
-    case Label::None: return std::fabs(row.margin) < kNearLine;
-    case Label::Likely:
-    case Label::Unlikely:
-    case Label::NotMeasurable: break;
-  }
-  return false;
-}
-
 // Only when the server flags the row (claim_prompt: measurable, projected
 // inside the top 200, and not claimed already). CONTRACT.md, amended
 // 2026-10-29: apps use the flag and never compute it themselves. While binding
 // is closed a note takes the button's place and nothing invites registering
-// early. A network close to the line hears that rankings move every tempo.
+// early. A network close to the line, as the sdk decides (Row::closeToLine),
+// hears that rankings move every tempo.
 inline ClaimPrompt ClaimPromptFor(const Row& row, const Snapshot& snapshot, const Text& text) {
   ClaimPrompt prompt;
   if (!row.claimPrompt) return prompt;
@@ -706,7 +741,7 @@ inline ClaimPrompt ClaimPromptFor(const Row& row, const Snapshot& snapshot, cons
   prompt.inside = text.localized("leaderboard_protocol_claim_inside");
   prompt.action = text.localized(snapshot.bindingOpen ? "leaderboard_protocol_claim_button"
                                                       : "leaderboard_protocol_claim_soon");
-  if (CloseToLine(row)) prompt.borderline = text.localized("leaderboard_protocol_claim_borderline");
+  if (row.closeToLine) prompt.borderline = text.localized("leaderboard_protocol_claim_borderline");
   prompt.warning = text.localized("leaderboard_protocol_claim_warning");
   return prompt;
 }
@@ -924,7 +959,9 @@ struct Tile {
   // claimed: the fleet's UID, validator rank and selection, as the detail sheet
   std::vector<TileFleet> fleets;
   std::string boundDetail;
-  bool nearLine = false;  // a claimed fleet within M of the line, or below it
+  // close to the line: the claim flow's "close to the line" line, or a
+  // claimed fleet's warning that its spot is at risk; "" for none
+  std::string nearLine;
 
   bool operator==(const Tile&) const = default;
 };
@@ -934,44 +971,55 @@ inline Tile TileFor(const std::optional<Me>& me, const std::optional<Snapshot>& 
   Tile tile;
   if (!me || !me->Ranked() || !snapshot) return tile;
   const Row& row = *me->row;
-  const ClaimPrompt prompt = ClaimPromptFor(row, *snapshot, text);
-  if (!row.Claimed() && !prompt.shown) return tile;
-  tile.body = row.Claimed() ? TileBody::Claimed : TileBody::Claimable;
+  // which tile, what it offers and whether the network is close to the line
+  // are the sdk's (SnTopTile; owner, 2026-12-08: "Fix now, through the SDK"):
+  // a row the server prompts to claim is the claim flow whatever fleets it
+  // lists, and one with fleets is claimed
+  const SdkTile& sdk = me->tile;
+  if (sdk.kind == TileKind::None) return tile;
+  tile.body = sdk.kind == TileKind::Claimed ? TileBody::Claimed : TileBody::Claimable;
   tile.label = row.label;
   if (const char* key = LabelKey(row.label); *key) tile.labelText = text.localized(key);
   tile.tone = ToneOf(row.label);
   tile.position = PositionText(row.position, text);
   tile.projected = text.format("earnings_top200_projected", SignedMarginText(row.margin, text));
   tile.about = text.localized("earnings_top200_body");
-  if (snapshot->bindingOpen) {
-    tile.claimButton = tile.body == TileBody::Claimable;
-    tile.signButton = true;
-    if (tile.body == TileBody::Claimable) tile.warning = text.localized("leaderboard_protocol_claim_warning");
-  } else if (tile.body == TileBody::Claimable) {
-    tile.soonTitle = text.localized("earnings_top200_claiming_soon");
-    tile.soonBody = text.localized("earnings_top200_claiming_soon_body");
-  }
-  if (tile.body == TileBody::Claimed) {
-    for (const auto& fleet : row.fleets) {
-      TileFleet out;
-      out.uid = UidText(fleet.uid, text);
-      if (fleet.validatorRank && 0 < *fleet.validatorRank) {
-        const std::string rank = text.count(*fleet.validatorRank);
-        out.validatorRank = fleet.validatorRankOf && 0 < *fleet.validatorRankOf
-                                ? text.format2("leaderboard_protocol_detail_validator_rank_value", rank,
-                                               text.count(*fleet.validatorRankOf))
-                                : "#" + rank;
-      }
-      if (fleet.selected) {
-        out.isSelected = *fleet.selected;
-        out.selected = text.localized(*fleet.selected ? "leaderboard_protocol_detail_selected"
-                                                      : "leaderboard_protocol_detail_not_selected");
-      }
-      tile.fleets.push_back(std::move(out));
+  if (tile.body == TileBody::Claimable) {
+    if (sdk.action == TileAction::Claim) {
+      tile.claimButton = true;
+      tile.signButton = true;
+      tile.warning = text.localized("leaderboard_protocol_claim_warning");
+      // close to the line, as the Protocol card's prompt says
+      if (sdk.closeToLine) tile.nearLine = text.localized("leaderboard_protocol_claim_borderline");
+    } else {
+      tile.soonTitle = text.localized("earnings_top200_claiming_soon");
+      tile.soonBody = text.localized("earnings_top200_claiming_soon_body");
     }
-    tile.boundDetail = text.localized("top200_bound_detail");
-    tile.nearLine = row.margin < kNearLine;
+    return tile;
   }
+  tile.signButton = sdk.action == TileAction::Sign;
+  for (const auto& fleet : row.fleets) {
+    TileFleet out;
+    out.uid = UidText(fleet.uid, text);
+    if (fleet.validatorRank && 0 < *fleet.validatorRank) {
+      const std::string rank = text.count(*fleet.validatorRank);
+      out.validatorRank = fleet.validatorRankOf && 0 < *fleet.validatorRankOf
+                              ? text.format2("leaderboard_protocol_detail_validator_rank_value", rank,
+                                             text.count(*fleet.validatorRankOf))
+                              : "#" + rank;
+    }
+    if (fleet.selected) {
+      out.isSelected = *fleet.selected;
+      out.selected = text.localized(*fleet.selected ? "leaderboard_protocol_detail_selected"
+                                                    : "leaderboard_protocol_detail_not_selected");
+    }
+    tile.fleets.push_back(std::move(out));
+  }
+  tile.boundDetail = text.localized("top200_bound_detail");
+  // close to the line, the sdk's rule; and, as before the sdk decided it, a
+  // claimed fleet more than M below the line, until the owner says whether a
+  // tile below the line warns
+  if (sdk.closeToLine || row.margin <= -kNearLine) tile.nearLine = text.localized("top200_demotion_warning");
   return tile;
 }
 

@@ -134,6 +134,7 @@ const std::map<std::string, std::string, std::less<>> kEnglish = {
     {"earnings_top200_claiming_soon_body",
      "We'll let you know when you can claim your spot. A claimed fleet that ranks 201 or lower earns nothing."},
     {"top200_bound_detail", "Emission is paid to your coldkey directly. Bindings renew per epoch."},
+    {"top200_demotion_warning", "Your score is close to the eviction floor. Add routable IPs to keep the spot."},
 };
 
 std::string English(std::string_view key) {
@@ -230,6 +231,7 @@ struct SnTopRow {
   bool measurable{};
   bool verify_eligible{};
   bool claim_prompt{};
+  bool close_to_line{};
   bool is_me{};
   std::optional<SnTopFleetList> fleets;
 };
@@ -275,9 +277,15 @@ struct SnTopMe {
   std::string not_measurable_reason{};
   std::optional<SnTopHistoryPointList> history;
 };
+struct SnTopTile {
+  std::optional<std::string> kind;
+  std::optional<std::string> action;
+  std::optional<bool> close_to_line;
+};
 struct SnTopMeResult {
   std::optional<SnTopSnapshot> snapshot;
   std::optional<SnTopMe> me;
+  std::optional<SnTopTile> tile;
   std::optional<ApiError> error;
 };
 }  // namespace optional_shape
@@ -319,6 +327,7 @@ struct SnTopRow {
   bool measurable{};
   bool verify_eligible{};
   bool claim_prompt{};
+  bool close_to_line{};
   bool is_me{};
   std::optional<SnTopFleetList> fleets;
 };
@@ -366,9 +375,15 @@ struct SnTopMe {
   std::optional<std::string> not_measurable_reason;
   std::optional<SnTopHistoryPointList> history;
 };
+struct SnTopTile {
+  std::string kind{};
+  std::string action{};
+  bool close_to_line{};
+};
 struct SnTopMeResult {
   std::optional<SnTopSnapshot> snapshot;
   std::optional<SnTopMe> me;
+  std::optional<SnTopTile> tile;
   std::optional<ApiError> error;
 };
 }  // namespace flag_shape
@@ -382,6 +397,7 @@ struct OptionalTypes {
   using HistoryPoint = optional_shape::SnTopHistoryPoint;
   using Me = optional_shape::SnTopMe;
   using MeResult = optional_shape::SnTopMeResult;
+  using Tile = optional_shape::SnTopTile;
 };
 
 struct FlagTypes {
@@ -393,6 +409,7 @@ struct FlagTypes {
   using HistoryPoint = flag_shape::SnTopHistoryPoint;
   using Me = flag_shape::SnTopMe;
   using MeResult = flag_shape::SnTopMeResult;
+  using Tile = flag_shape::SnTopTile;
 };
 
 #if defined(URNW_PROTOCOL_BOARD_TESTS_SDK)
@@ -405,6 +422,7 @@ struct SdkTypes {
   using HistoryPoint = urnet::SnTopHistoryPoint;
   using Me = urnet::SnTopMe;
   using MeResult = urnet::SnTopMeResult;
+  using Tile = urnet::SnTopTile;
 };
 #endif
 
@@ -682,10 +700,19 @@ void TestReaders(const std::string& which) {
     day.rank = 173;
     history.push_back(day);
     me.history = std::move(history);
+    me.row->close_to_line = true;
     answer.me = me;
+    // the Earnings tile the sdk decided (SnTopMeResult.tile)
+    answer.tile = typename T::Tile{};
+    answer.tile->kind = std::string("claim");
+    answer.tile->action = std::string("claiming_soon");
+    answer.tile->close_to_line = true;
     const pb::MeOutcome read = pb::MeOutcomeFrom(std::optional<MeResult>{answer}, std::nullopt);
     Check(read.ok && read.me && read.me->Ranked() && read.me->row->position == 173 && read.me->row->isMe,
           which + ": the caller's row");
+    Check(read.me && read.me->row->closeToLine, which + ": close to the line, as the sdk decoded the row");
+    Check(read.me && read.me->tile == pb::SdkTile{pb::TileKind::Claim, pb::TileAction::ClaimingSoon, true},
+          which + ": the sdk's tile");
     Check(read.me && read.me->soloScore == 21.44 && read.me->distinctPrefixes == 18 &&
               read.me->sharedPrefixes == 3 && read.me->sharedWithUnits == 2 && read.me->reason == pb::Reason::None,
           which + ": why this score");
@@ -835,22 +862,18 @@ void TestClaimPrompt() {
   CheckText("Claim on Earnings", prompt.action, "the button's words");
   CheckText("A claimed fleet that ranks 201 or lower earns nothing.", prompt.warning, "and the warning");
 
+  // close to the line is the sdk's word on the row (SnTopRow.close_to_line, the
+  // sdk's one rule, with its tests in the sdk; owner, 2026-12-08: "Fix now,
+  // through the SDK"), whatever its label and margin say
   pb::Row close = MakeRow(196, "", 0.03);
-  close.label = pb::Label::Estimate;
+  close.closeToLine = true;
   prompt = pb::ClaimPromptFor(close, open, text);
   CheckText("You're close to the line, and rankings change every tempo.", prompt.borderline,
-            "within 20% of the line, even while labels are estimates (Q17)");
-  close.margin = 0.19999;
-  Check(!pb::ClaimPromptFor(close, open, text).borderline.empty(), "just inside M");
-  close.margin = 0.20;
-  Check(pb::ClaimPromptFor(close, open, text).borderline.empty(), "M itself is not close");
+            "close to the line, as the sdk says");
+  close.closeToLine = false;
+  Check(pb::ClaimPromptFor(close, open, text).borderline.empty(), "not close, as the sdk says, whatever the margin");
   close.label = pb::Label::Borderline;
-  Check(!pb::ClaimPromptFor(close, open, text).borderline.empty(), "the borderline label is close, whatever the margin");
-  close.label = pb::Label::Likely;
-  close.margin = 0.05;
-  Check(pb::ClaimPromptFor(close, open, text).borderline.empty(), "once labels are measured, likely is not close");
-  close.label = pb::Label::None;
-  Check(!pb::ClaimPromptFor(close, open, text).borderline.empty(), "no label reads by the margin, as an estimate");
+  Check(pb::ClaimPromptFor(close, open, text).borderline.empty(), "nor the label: the rule is the sdk's");
 
   pb::Row claimed = MakeRow(40, "", 0.5);
   claimed.fleets = {MakeFleet(81)};
@@ -1169,9 +1192,21 @@ void TestDetail() {
   Check(plain.fleets.size() == 1 && plain.fleets[0].selected.empty(), "no selection before the validator says");
 }
 
+// The tile draws the sdk's (SnTopTile; owner, 2026-12-08: "Fix now, through
+// the SDK"): its kind, what it offers and whether the network is close to the
+// line, with the row's position, margin, label and fleets.
+pb::SdkTile SdkTileOf(pb::TileKind kind, pb::TileAction action, bool closeToLine = false) {
+  pb::SdkTile tile;
+  tile.kind = kind;
+  tile.action = action;
+  tile.closeToLine = closeToLine;
+  return tile;
+}
+
 void TestTile() {
   const pb::Text text = EnglishText();
   pb::MeOutcome closed = MeAt(173, 0.12, false);
+  closed.me->tile = SdkTileOf(pb::TileKind::Claim, pb::TileAction::ClaimingSoon);
   Check(pb::TileFor(std::nullopt, closed.snapshot, text).body == pb::TileBody::Hidden, "no answer: hidden");
   Check(pb::TileFor(closed.me, std::nullopt, text).body == pb::TileBody::Hidden, "no snapshot: hidden");
   pb::Tile tile = pb::TileFor(closed.me, closed.snapshot, text);
@@ -1186,19 +1221,30 @@ void TestTile() {
   Check(tile.about.find("SN25") != std::string::npos, "what the rank is");
 
   pb::MeOutcome open = MeAt(173, 0.12, true);
+  open.me->tile = SdkTileOf(pb::TileKind::Claim, pb::TileAction::Claim);
   tile = pb::TileFor(open.me, open.snapshot, text);
   Check(tile.claimButton && tile.signButton, "binding open: the existing claim flow");
   CheckText("A claimed fleet that ranks 201 or lower earns nothing.", tile.warning, "with the warning");
   Check(tile.soonTitle.empty(), "and no note");
+  CheckText("", tile.nearLine, "not close to the line: no closeness line");
+  open.me->tile.closeToLine = true;
+  CheckText("You're close to the line, and rankings change every tempo.", pb::TileFor(open.me, open.snapshot, text).nearLine,
+            "close to the line, as the sdk says: the claim flow says so");
+  // the sdk puts a row the server prompts on the claim flow, whatever fleets it lists
+  open.me->row->fleets = {MakeFleet(81)};
+  Check(pb::TileFor(open.me, open.snapshot, text).body == pb::TileBody::Claimable, "prompted with fleets: the claim flow");
 
   pb::MeOutcome outside = MeAt(230, -0.1, true);
   Check(pb::TileFor(outside.me, outside.snapshot, text).body == pb::TileBody::Hidden,
-        "outside the top 200 and unclaimed: hidden");
+        "outside the top 200 and unclaimed: the sdk gives no tile");
   pb::MeOutcome unmeasured = MeAt(100, 0.6, true);
   unmeasured.me->row->measurable = false;
   unmeasured.me->row->claimPrompt = false;
   Check(pb::TileFor(unmeasured.me, unmeasured.snapshot, text).body == pb::TileBody::Hidden,
-        "not measurable and unclaimed: hidden");
+        "not measurable and unclaimed: the sdk gives no tile");
+  pb::MeOutcome unranked = MeAt(0, 0.0, true);
+  unranked.me->tile = SdkTileOf(pb::TileKind::Claim, pb::TileAction::Claim);
+  Check(pb::TileFor(unranked.me, unranked.snapshot, text).body == pb::TileBody::Hidden, "not ranked: hidden");
 
   // GET /sn/top/me failing (a 404 until the server ships the route, or any
   // error) hides the tile, as the old head read's failure did
@@ -1209,7 +1255,9 @@ void TestTile() {
   failing.ApplyMe(failing.BeginMe(), notFound);
   Check(pb::TileFor(failing.state().me, failing.state().meSnapshot, text).body == pb::TileBody::Hidden,
         "a failed card read hides the tile");
-  failing.ApplyMe(failing.BeginMe(), MeAt(173, 0.12, true));
+  pb::MeOutcome good = MeAt(173, 0.12, true);
+  good.me->tile = SdkTileOf(pb::TileKind::Claim, pb::TileAction::Claim);
+  failing.ApplyMe(failing.BeginMe(), std::move(good));
   failing.ApplyMe(failing.BeginMe(), notFound);
   Check(pb::TileFor(failing.state().me, failing.state().meSnapshot, text).body == pb::TileBody::Claimable,
         "a failed reread keeps the tile it had");
@@ -1220,6 +1268,7 @@ void TestTile() {
   fleet.validatorRankOf = 142;
   fleet.selected = false;
   claimed.me->row->fleets = {fleet};
+  claimed.me->tile = SdkTileOf(pb::TileKind::Claimed, pb::TileAction::Sign, /*closeToLine=*/true);
   tile = pb::TileFor(claimed.me, claimed.snapshot, text);
   Check(tile.body == pb::TileBody::Claimed, "a claimed network's tile, wherever it ranks");
   CheckText("projected \xC2\xB7 \xE2\x88\x92" "10%", tile.projected, "below the line, with a minus sign");
@@ -1228,15 +1277,24 @@ void TestTile() {
             !tile.fleets[0].isSelected,
         "its UID, validator rank and selection, as the detail sheet");
   Check(!tile.claimButton && tile.signButton, "binding open: sign, not claim");
-  Check(tile.nearLine, "below the line: the demotion warning");
+  CheckText("Your score is close to the eviction floor. Add routable IPs to keep the spot.", tile.nearLine,
+            "close to the line, as the sdk says: the demotion warning");
   CheckText("Emission is paid to your coldkey directly. Bindings renew per epoch.", tile.boundDetail,
             "how a claimed fleet is paid");
   claimed.snapshot->bindingOpen = false;
+  claimed.me->tile.action = pb::TileAction::None;
   tile = pb::TileFor(claimed.me, claimed.snapshot, text);
   Check(!tile.signButton && tile.soonTitle.empty(), "binding closed: nothing to sign, nothing to claim");
+  claimed.me->tile.closeToLine = false;
   claimed.me->row->margin = 0.4;
   claimed.me->row->position = 50;
-  Check(!pb::TileFor(claimed.me, claimed.snapshot, text).nearLine, "well inside: no warning");
+  CheckText("", pb::TileFor(claimed.me, claimed.snapshot, text).nearLine, "well inside: no warning");
+  // more than M below the line the tile still warns, as before the sdk decided,
+  // until the owner says whether a tile below the line warns
+  claimed.me->row->margin = -0.4;
+  claimed.me->row->position = 320;
+  CheckText("Your score is close to the eviction floor. Add routable IPs to keep the spot.",
+            pb::TileFor(claimed.me, claimed.snapshot, text).nearLine, "well below the line: the warning, as before");
 }
 
 void TestGeometry() {
