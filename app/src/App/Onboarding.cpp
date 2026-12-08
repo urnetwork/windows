@@ -1178,9 +1178,13 @@ StackPanel Onboarding::BuildReferral() {
   page.Children().Append(MakeTitle(Loc("refer_friends_header")));
   page.Children().Append(MakeLead(Loc("when_you_refer_a_friend")));
 
-  const auto terms = Balance().ReferralTerms();
-  const std::wstring bonus = std::to_wstring(terms.bonusGibPerDay);
-  const std::wstring referred = std::to_wstring(terms.referredBonusGibPerDay);
+  // the program's terms from the sdk's referral snapshot (its display
+  // defaults until the server's land; the store opens it at sign-in, before
+  // this flow shows), a dash with none
+  const std::optional<urnet::ReferralSnapshot> referral = Balance().Referral();
+  const std::wstring bonus = referral ? std::to_wstring(referral->bonus_gib_per_day) : L"—";
+  const std::wstring referred =
+      referral ? std::to_wstring(referral->referred_bonus_gib_per_day) : L"—";
   page.Children().Append(MakeBullet(hstring{Format("refer_friends_perks", bonus)}));
   page.Children().Append(MakeBullet(hstring{Format("refer_friends_they_get_data", referred)}));
 

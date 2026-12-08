@@ -477,11 +477,13 @@ void TestTheAlertAndNoticeStayForTheWholeHold() {
   Check(balance::TrafficLineFor(sessionUp, /*routesInstalled=*/true, /*firewallInForce=*/false) ==
             balance::TrafficLine::Held,
         "the banner says the traffic is held, while the capture stands");
-  const balance::ConnectButton button = balance::DecideConnectButton(
-      /*failed=*/false, /*actionIsDisconnect=*/sessionUp, /*confirming=*/false, outOfBalance,
-      /*transitional=*/false, /*watchdogFired=*/false);
-  Check(button.action == balance::ConnectButtonAction::Disconnect && button.enabled,
-        "the button offers a working Disconnect");
+  // the button's action, and that its press is taken, are the sdk's rule
+  // (urnet::connectMainControlFor: out of balance a press that disconnects is
+  // always taken; sdk TestConnectMainControlFor); the gesture it runs is the
+  // Disconnect
+  Check(balance::DecideConnectGesture(/*actionIsDisconnect=*/sessionUp, outOfBalance) ==
+            balance::ConnectGestureAction::Disconnect,
+        "the press offers a working Disconnect");
 }
 
 void TestTheHoldsTable() {
