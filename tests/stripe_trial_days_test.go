@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: MPL-2.0
+
+package tests
+
+import (
+	"strings"
+	"testing"
+)
+
+// The free trial the plan cards promise (owner 2026-12-08: "Fix now, through
+// the SDK"). The app printed kFreeTrialDays, a 14 of its own, on the yearly
+// card, the button, the offer timeline and the terms, while Apple's direct
+// download, reading the same server, promised none: for any account one of
+// them was wrong. The server states the trial in GET
+// /subscription/stripe/prices (yearly_trial_days) and the sdk reads it
+// (urnet::stripeYearlyTrialDays, 0 meaning no trial words). The balance store
+// asks for it and carries it on the price tier, and every surface draws the
+// tier's trial: no trial line, a plain Subscribe and no timeline or terms
+// while it is 0. C++/WinRT can't be compiled here, so this reads the sources.
+
+// No source keeps a trial number of its own.
+func TestNoTrialDaysOfTheAppsOwn(t *testing.T) {
+	for name, code := range authLinkSourceFiles(t) {
+		if strings.Contains(code, "kFreeTrialDays") {
+			t.Errorf("%s still prints kFreeTrialDays, a trial of the app's own", name)
+		}
+	}
+}
+
+// The balance store reads the server's trial through the sdk, with each fetch
+// until the server answered, and publishes it on the tier.
+func TestBalanceStoreReadsTheServersTrial(t *testing.T) {
+	source := readAppSource(t, "SubscriptionBalance.cpp")
+	body := func(signature string) string {
+		return cryptoPayCode(definitionBody(t, "SubscriptionBalance.cpp", source, signature))
+	}
+	requireCryptoPayOrder(t, "SubscriptionBalanceStore::FetchStripeTrial", body("void SubscriptionBalanceStore::FetchStripeTrial("),
+		"if(trialRead_||trialLoading_||!sdk_.IsLoggedIn())return;",
+		`sdk_.api().stripePrices(""`,
+		"if(generation!=generation_)return;",
+		"trialRead_=true;",
+		"constint64_ttrialDays=urnet::stripeYearlyTrialDays(result);",
+		"snapshot_.tier.yearlyTrialDays=trialDays;",
+		"Publish();")
+	requireCryptoPayOrder(t, "SubscriptionBalanceStore::Fetch", body("void SubscriptionBalanceStore::Fetch("),
+		"if(loading_||!sdk_.IsLoggedIn())return;",
+		"FetchStripeTrial();",
+		"sdk_.api().subscriptionBalanceForStorefront(")
+	for _, signature := range []string{"void SubscriptionBalanceStore::Start(", "void SubscriptionBalanceStore::Stop("} {
+		requireCryptoPay(t, signature, body(signature), "trialLoading_=false;trialRead_=false;")
+	}
+}
+
+// Every surface draws the tier's trial, and nothing of a trial while it is 0.
+func TestPlanSurfacesDrawTheTiersTrial(t *testing.T) {
+	picker := cryptoPayCode(readAppSource(t, "PlanPicker.cpp"))
+	requireCryptoPay(t, "PlanPicker", picker,
+		"state_->trialDays=tier.yearlyTrialDays;SetTexts(ComposePlanCardTexts(tier,offer));",
+		`returnyearly&&0<trialDays?Loc("start_free_trial"):Loc("subscribe");`)
+
+	card := stripComments(readAppSource(t, "OfferCard.cpp"))
+	cardBody := func(signature string) string {
+		return cryptoPayCode(definitionBody(t, "OfferCard.cpp", card, signature))
+	}
+	requireCryptoPay(t, "ComposePlanCardTexts", cardBody("PlanCardTexts ComposePlanCardTexts("),
+		`texts.yearlyTrial=0<tier.yearlyTrialDays?hstring{Format("includes_free_trial_days",tier.yearlyTrialDays)}:hstring{};`)
+	requireCryptoPayOrder(t, "OfferLines::Update", cardBody("void OfferLines::Update("),
+		"constint64_ttrialDays=tier.yearlyTrialDays;trialDays_=trialDays;",
+		`reminderDay_.Text(hstring{Format("offer_timeline_day",trialDays-kReminderDaysBeforeCharge)});`,
+		`chargeDay_.Text(hstring{Format("offer_timeline_day",trialDays)});`,
+		`terms_.Text(0<trialDays?hstring{PluralFormat("offer_terms_first_year",trialDays,trialDays,first,regular)}:hstring{});`,
+		"SetCardTermsShown(cardTermsShown_);")
+	requireCryptoPay(t, "OfferLines::SetCardTermsShown", cardBody("void OfferLines::SetCardTermsShown("),
+		"cardTermsShown_&&0<trialDays_?Visibility::Visible:Visibility::Collapsed;")
+
+	onboarding := stripComments(readAppSource(t, "Onboarding.cpp"))
+	onboardingBody := func(signature string) string {
+		return cryptoPayCode(definitionBody(t, "Onboarding.cpp", onboarding, signature))
+	}
+	requireCryptoPay(t, "Onboarding::ApplyPrices", onboardingBody("void Onboarding::ApplyPrices("),
+		"welcomeOffer_.Update(offer,tier);",
+		`offerTrial_.Text(0<tier.yearlyTrialDays?hstring{Format("includes_free_trial_days",tier.yearlyTrialDays)}:hstring{});`,
+		"offerLines_.Update(offer,tier);")
+	requireCryptoPay(t, "Onboarding::ApplyOfferCta", onboardingBody("void Onboarding::ApplyOfferCta("),
+		`if(balance_.tier.yearlyTrialDays<=0){offerCta_.Content(winrt::box_value(Loc("subscribe")));return;}`)
+	requireCryptoPay(t, "Onboarding::ApplyPlanCta", onboardingBody("void Onboarding::ApplyPlanCta("),
+		"PlanPicker::CtaLabel(yearly,plans_.TrialDays())")
+
+	sheets := stripComments(readAppSource(t, "BalanceSheets.cpp"))
+	requireCryptoPay(t, "UpgradeSheet::ApplyPrices", cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", sheets, "void UpgradeSheet::ApplyPrices(")),
+		"offerLine_.Update(snapshot.offer,snapshot.tier);")
+}

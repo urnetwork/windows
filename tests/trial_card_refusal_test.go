@@ -109,7 +109,7 @@ func TestUpgradeSheetRefusedCardGoesBackToTheProducts(t *testing.T) {
 	requireCryptoPayOrder(t, "UpgradeSheet::CtaLabel", cta,
 		`Format("crypto_pay_button",PaymentMethodName(method))`,
 		`if(cardRefused_)returnLoc("try_again");`,
-		"returnPlanPicker::CtaLabel(plans_.Yearly());")
+		"returnPlanPicker::CtaLabel(plans_.Yearly(),plans_.TrialDays());")
 
 	// Try again is the buy button's BeginCheckout: a new attempt, numbered by
 	// the store (which drops the kept refusal), with a new payment sheet or

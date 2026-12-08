@@ -357,7 +357,7 @@ func TestCryptoPayUpgradeSheetWiring(t *testing.T) {
 		"root.Visibility(snapshot.offer.active?Visibility::Visible:Visibility::Collapsed);")
 	requireCryptoPay(t, "UpgradeSheet::CtaLabel", body("hstring UpgradeSheet::CtaLabel("),
 		`Format("crypto_pay_button",PaymentMethodName(method))`,
-		"returnPlanPicker::CtaLabel(plans_.Yearly());")
+		"returnPlanPicker::CtaLabel(plans_.Yearly(),plans_.TrialDays());")
 	// the balance's two lists: a coin that cannot be quoted now greys out in its
 	// place instead of vanishing (with More coins, when all four are)
 	requireCryptoPay(t, "UpgradeSheet::ApplyMethods", body("void UpgradeSheet::ApplyMethods("),
@@ -611,7 +611,8 @@ func TestCryptoPayOnboardingWiring(t *testing.T) {
 		// no trial or renewal wording while a coin is selected (§6.1)
 		"constboolcardTerms=cryptopay::CardTermsShown(method);",
 		"plans_.SetCardTermsShown(cardTerms);welcomeOffer_.SetCardTermsShown(cardTerms);offerLines_.SetCardTermsShown(cardTerms);",
-		"if(offerThen_)offerThen_.Visibility(cardOnly);if(offerTrial_)offerTrial_.Visibility(cardOnly);",
+		// the trial line also needs a trial the server states (stripe_trial_days_test.go)
+		"if(offerThen_)offerThen_.Visibility(cardOnly);if(offerTrial_){offerTrial_.Visibility(cardTerms&&0<balance_.tier.yearlyTrialDays?Visibility::Visible:Visibility::Collapsed);}",
 		"if(welcomeFinePrint_)welcomeFinePrint_.Visibility(coinOnly);if(offerFinePrint_)offerFinePrint_.Visibility(coinOnly);")
 	// the offer's deadline stays for a coin: only its trial lines go
 	requireCryptoPay(t, "Onboarding::ApplyPrices", body("void Onboarding::ApplyPrices("),

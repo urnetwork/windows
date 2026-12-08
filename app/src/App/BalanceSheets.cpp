@@ -687,7 +687,8 @@ std::shared_ptr<UpgradeSheet> UpgradeSheet::CreateForCheckout(XamlRoot const& ro
     return sheet;
   }
   sheet->plans_.Select(yearly);
-  sheet->subscribeButton_.Content(winrt::box_value(PlanPicker::CtaLabel(yearly)));
+  sheet->subscribeButton_.Content(
+      winrt::box_value(PlanPicker::CtaLabel(yearly, sheet->plans_.TrialDays())));
   sheet->BeginCheckout();
   return sheet;
 }
@@ -858,7 +859,7 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   Grid subscribeRow;
   subscribeButton_ = Button();
   // only the yearly plan carries the trial: the button says what the click does
-  subscribeButton_.Content(winrt::box_value(PlanPicker::CtaLabel(plans_.Yearly())));
+  subscribeButton_.Content(winrt::box_value(PlanPicker::CtaLabel(plans_.Yearly(), plans_.TrialDays())));
   subscribeButton_.HorizontalAlignment(HorizontalAlignment::Stretch);
   if (auto style = AccentButtonStyle()) subscribeButton_.Style(*style);
   subscribeButton_.Click([weak = weak_from_this()](auto const&, auto const&) {
@@ -1089,7 +1090,7 @@ void UpgradeSheet::ApplyPrices() {
   if (auto root = offerLine_.Root()) {
     // while a coin is selected only its deadline stays (ApplyMethod)
     root.Visibility(snapshot.offer.active ? Visibility::Visible : Visibility::Collapsed);
-    if (snapshot.offer.active) offerLine_.Update(snapshot.offer, snapshot.tier, kFreeTrialDays);
+    if (snapshot.offer.active) offerLine_.Update(snapshot.offer, snapshot.tier);
   }
   ApplyMethods();
 }
@@ -1873,7 +1874,7 @@ hstring UpgradeSheet::CtaLabel() const {
   }
   // the card was refused: the click opens a new payment form (RefuseCard)
   if (cardRefused_) return Loc("try_again");
-  return PlanPicker::CtaLabel(plans_.Yearly());
+  return PlanPicker::CtaLabel(plans_.Yearly(), plans_.TrialDays());
 }
 
 void UpgradeSheet::ApplyMethods() {
