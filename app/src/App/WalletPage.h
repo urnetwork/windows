@@ -286,7 +286,11 @@ class WalletPage {
   void LoadV2Accounts();
 
   // ---- points
-  void ApplyPoints(std::vector<urnet::AccountPoint> const& points, Fetch state);
+  // The sdk's AccountPointsViewController, one per sign-in on the session's
+  // Api: opened on the first load, closed at sign-out
+  void OpenAccountPoints();
+  void CloseAccountPoints();
+  void ApplyPoints(urnet::AccountPointsSnapshot const& snapshot);
   void RebuildPointsRows();
 
   // ---- the coldkey
@@ -629,7 +633,13 @@ class WalletPage {
   bool providerWhyOpen_ = false;  // Why? starts collapsed
   // the Demand chart's 60 bars, oldest first (BuildCharts)
   std::vector<winrt::Microsoft::UI::Xaml::Shapes::Rectangle> demandBars_;
-  PointsBreakdown accountPoints_;
+  // the account points (owner, 2026-12-08, through the coordinator: account
+  // points join the earnings work in the sdk): the sdk's controller reads,
+  // sums and keeps them, a failed reload keeping the figures shown; its
+  // listener's subscription; and its last snapshot
+  std::optional<urnet::AccountPointsViewController> accountPointsVc_;
+  std::optional<urnet::Sub> accountPointsSub_;
+  urnet::AccountPointsSnapshot accountPoints_{};
   std::optional<urnet::ReliabilityWindow> reliability_;
 
   std::optional<SnWalletInfo> snWallet_;

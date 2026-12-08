@@ -41,15 +41,6 @@ namespace urnw {
 
 // ---- shared presentation -----------------------------------------------------
 
-// The account's points, summed per event kind (iOS AccountPointsBreakdown).
-struct PointsBreakdown {
-  double net = 0;
-  double payout = 0;       // providing
-  double referral = 0;
-  double multiplier = 0;   // the Seeker 2x, points only
-  double reliability = 0;
-};
-
 // A points value with thousands separators, dropping a zero fraction
 // (iOS `.number.grouping(.automatic)`).
 std::wstring FormatPointsValue(double points);
