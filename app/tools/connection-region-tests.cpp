@@ -78,29 +78,37 @@ int main(int argc, char** argv) {
   namespace region = urnw::connection_region;
   const std::vector<std::string> sdkCodes = {"ru", "cn", "tr", "ir", "kz"};
 
-  Case("the picker lists exactly the sdk regions plus Other / Undisclosed");
-  const auto rows = region::PickerRows(sdkCodes, L"Other / Undisclosed", NameOf);
-  if (rows.size() != sdkCodes.size() + 1) {
+  Case("the picker lists the sdk's order, Other / Undisclosed first");
+  // the sdk's ConnectionRegionOrder (sdk connection_region_order_test.go)
+  // orders the rows; the picker keeps its order, not by label here
+  const std::vector<std::string> sdkOrder = {"", "ru", "cn", "tr", "ir", "kz"};
+  const auto rows = region::PickerRows(sdkOrder, L"Other / Undisclosed", NameOf);
+  if (rows.size() != sdkOrder.size()) {
     Fail("row count " + std::to_string(rows.size()));
   } else {
     if (rows[0].code != "" || rows[0].label != L"Other / Undisclosed") {
       Fail("first row is not Other / Undisclosed");
     }
-    for (const auto& code : sdkCodes) {
-      int seen = 0;
-      for (const auto& row : rows) seen += row.code == code ? 1 : 0;
-      if (seen != 1) Fail("region " + code + " listed " + std::to_string(seen) + " times");
-    }
-    // by display name; a code the platform cannot name shows upper case
-    const std::vector<std::wstring> labels = {L"China", L"Iran", L"KZ", L"Russia", L"Türkiye"};
+    // a code the platform cannot name shows upper case
+    const std::vector<std::wstring> labels = {L"Russia", L"China", L"Türkiye", L"Iran", L"KZ"};
     for (size_t i = 0; i < labels.size(); ++i) {
-      if (rows[i + 1].label != labels[i]) Fail("row " + std::to_string(i + 1) + " out of order");
+      if (rows[i + 1].code != sdkOrder[i + 1] || rows[i + 1].label != labels[i]) {
+        Fail("row " + std::to_string(i + 1) + " is not the sdk's");
+      }
     }
   }
 
   Case("a repeated, upper-case or empty sdk code is listed once or not at all");
-  if (region::PickerRows({"CN", "cn", ""}, L"U", NameOf).size() != 2) {
+  if (region::PickerRows({"", "CN", "cn", ""}, L"U", NameOf).size() != 2) {
     Fail("duplicates or empties listed");
+  }
+
+  Case("Other / Undisclosed leads even when the sdk answered nothing");
+  {
+    const auto none = region::PickerRows({}, L"U", NameOf);
+    if (none.size() != 1 || none[0].code != "" || none[0].label != L"U") {
+      Fail("no Other / Undisclosed row without the sdk's order");
+    }
   }
 
   Case("a selection stores the row's code; Undisclosed stores \"\"");
@@ -182,8 +190,19 @@ int main(int argc, char** argv) {
     Fail("SdkHost does not go through NetworkSpace get/setIngressCountryCode");
   }
   for (const char* call : {"urnet::ingressCountryCodes()", "urnet::ingressDohUrls(",
-                           "urnet::ingressPlainDnsServers("}) {
+                           "urnet::ingressPlainDnsServers(", "urnet::connectionRegionOrder("}) {
     if (!Contains(sdkHost, call)) Fail(std::string("SdkHost does not call ") + call);
+  }
+
+  Case("the picker's order is the sdk's, over the platform's names");
+  // each app sorted the rows itself, four ways (owner 2026-12-08: "Fix now,
+  // through the SDK")
+  if (!Contains(block, "sdk->ConnectionRegionOrder(codes, names, PrimaryLanguage())") ||
+      !Contains(block, "region::RegionRowLabel(region::Lower(code), RegionDisplayName)")) {
+    Fail("the picker does not ask the sdk for its order over the platform's names");
+  }
+  if (Contains(ReadFile(src + "ConnectionRegion.h"), "sort(")) {
+    Fail("the picker rows still sort themselves: the order is the sdk's");
   }
 
   Case("the location list names its rows with the picker's country lookup");

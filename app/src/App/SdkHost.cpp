@@ -7542,6 +7542,14 @@ std::vector<std::string> SdkHost::IngressCountryCodes() {
   return ReadIngressList("ingress country codes", [] { return urnet::ingressCountryCodes(); });
 }
 
+std::vector<std::string> SdkHost::ConnectionRegionOrder(const std::vector<std::string>& codes,
+                                                        const std::vector<std::string>& names,
+                                                        const std::string& languageTag) {
+  return ReadIngressList("connection region order", [&] {
+    return urnet::connectionRegionOrder(codes, names, languageTag);
+  });
+}
+
 std::vector<std::string> SdkHost::IngressDohUrls(const std::string& code) {
   return ReadIngressList("ingress doh urls", [&code] { return urnet::ingressDohUrls(code); });
 }
