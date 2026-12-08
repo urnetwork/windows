@@ -41,8 +41,6 @@ namespace urnw {
 using winrt::Windows::Foundation::IInspectable;
 
 namespace {
-// network names must be 6 characters or more (macOS CreateNetworkViewModel)
-constexpr size_t kMinNetworkNameLength = 6;
 // passwords must be at least 12 characters (macOS CreateNetworkViewModel)
 constexpr size_t kMinPasswordLength = 12;
 // a verification code is 6 digits (macOS CreateNetworkVerifyViewModel)
@@ -94,8 +92,6 @@ LoginPage::LoginPage(winrt::URnetwork::implementation::MainWindow& window)
     : w_(window) {}
 
 LoginPage::~LoginPage() {
-  if (nameCheckTimer_) nameCheckTimer_.Stop();
-  if (nameRetryTimer_) nameRetryTimer_.Stop();
   if (bonusCheckTimer_) bonusCheckTimer_.Stop();
   if (resendCooldownTimer_) resendCooldownTimer_.Stop();
   if (rateLimitTimer_) rateLimitTimer_.Stop();
@@ -107,24 +103,17 @@ void LoginPage::Initialize() {
   auto queue = w_.DispatcherQueue();
   RefreshConnectingFrom();
 
-  // debounce the sign-up network-name availability check (macOS: 250ms)
-  nameCheckTimer_ = queue.CreateTimer();
-  nameCheckTimer_.Interval(std::chrono::milliseconds(300));
-  nameCheckTimer_.IsRepeating(false);
-  nameCheckTimer_.Tick([weak = w_.get_weak()](auto const&, auto const&) {
-    if (auto self = weak.get()) self->login().CheckCreateNameNow();
-  });
-  nameRetryTimer_ = queue.CreateTimer();
-  nameRetryTimer_.Interval(std::chrono::seconds(3));
-  nameRetryTimer_.IsRepeating(false);
-  nameRetryTimer_.Tick([weak = w_.get_weak()](auto const&, auto const&) {
-    if (auto self = weak.get()) self->login().CheckCreateNameNow();
-  });
-  nameCheck_ = std::make_unique<urnw::NetworkNameCheckFlow>(urnw::NetworkNameCheckTimers{
-      [timer = nameCheckTimer_] { timer.Start(); },
-      [timer = nameCheckTimer_] { timer.Stop(); },
-      [timer = nameRetryTimer_] { timer.Start(); },
-      [timer = nameRetryTimer_] { timer.Stop(); },
+  // The sign-up network name check is the sdk's (SdkHost::SetCreateNetworkName):
+  // it debounces, checks, times out and re-runs a failed check itself. Each
+  // change, heard on an sdk thread, redraws the line and the Create button
+  // from the state it is in by then.
+  Sdk().SetCreateNetworkNameListener([queue, weak = w_.get_weak()] {
+    queue.TryEnqueue([weak] {
+      if (auto self = weak.get()) {
+        self->login().ShowNameCheck();
+        self->login().ValidateCreateForm();
+      }
+    });
   });
 
   // debounce the bonus referral code validation
@@ -813,17 +802,14 @@ void LoginPage::EnterCreateStep(std::string const& userAuth, CreateMode mode,
   w_.TermsCheck().IsChecked(false);
   w_.BonusCodeBox().Text(L"");
   w_.BonusStatusText().Text(L"");
-  kit::ApplySupportingText(w_.CreateNameStatusText(), Loc("network_name_length_error"),
-                           kit::ValidationState::NotChecked);
-  if (nameCheck_) nameCheck_->Reset();
+  // the form starts over: a name checked on an earlier visit is checked again
+  Sdk().SetCreateNetworkName(std::string());
   // A new X account's sign-up starts with the server's name for it (its
   // handle, or the closest free name): checked at once, as a typed name is,
   // and still the person's to change. The field's own edit, raised later,
-  // only checks it again.
-  if (nameCheck_ && !suggestedName.empty()) {
-    nameCheck_->Edited(kMinNetworkNameLength <= TrimWhitespace(suggestedName).size());
-    ShowNameCheck();
-  }
+  // reports the same name, which keeps its check.
+  if (!suggestedName.empty()) Sdk().SetCreateNetworkName(suggestedName);
+  ShowNameCheck();
   bonusValid_ = false;
   bonusCapped_ = false;
   ++bonusCheckGeneration_;
@@ -835,67 +821,34 @@ void LoginPage::EnterCreateStep(std::string const& userAuth, CreateMode mode,
 
 void LoginPage::OnCreateNameChanged(IInspectable const&, TextChangedEventArgs const&) {
   w_.CreateError().IsOpen(false);
-  if (!nameCheck_) return;
-  const std::string name = TrimWhitespace(urnw::Narrow(w_.CreateNameBox().Text().c_str()));
-  // drops any check still in flight, then debounces the next one
-  nameCheck_->Edited(kMinNetworkNameLength <= name.size());
+  // the sdk trims the name, debounces its check, and drops a check in flight
+  // when the name changed
+  Sdk().SetCreateNetworkName(urnw::Narrow(w_.CreateNameBox().Text().c_str()));
   ShowNameCheck();
   ValidateCreateForm();
 }
 
-void LoginPage::CheckCreateNameNow() {
-  if (!nameCheck_) return;
-  const std::string name = TrimWhitespace(urnw::Narrow(w_.CreateNameBox().Text().c_str()));
-  // an api that is not ready is applied as a failed check (retried), not
-  // skipped with the line left validating
-  const auto generation =
-      nameCheck_->Fire(kMinNetworkNameLength <= name.size(), Sdk().apiReady());
-  if (!generation) {
-    ShowNameCheck();
-    ValidateCreateForm();
-    return;
-  }
-
-  auto queue = w_.DispatcherQueue();
-  auto weak = w_.get_weak();
-  Sdk().CheckNetworkName(name, [queue, weak, generation = *generation](bool ok,
-                                                                      bool available) {
-    queue.TryEnqueue([weak, generation, ok, available] {
-      if (auto self = weak.get()) self->login().ApplyNameCheck(generation, ok, available);
-    });
-  });
-}
-
-void LoginPage::ApplyNameCheck(uint32_t generation, bool ok, bool available) {
-  // false when a later edit superseded this answer
-  if (!nameCheck_ || !nameCheck_->Apply(generation, ok, available)) return;
-  ShowNameCheck();
-  ValidateCreateForm();
-}
-
+// The sdk's name check, drawn with this app's strings (sdk network_name_check.go
+// decides the state).
 void LoginPage::ShowNameCheck() {
   auto const line = w_.CreateNameStatusText();
-  switch (nameCheck_ ? nameCheck_->state() : urnw::NetworkNameCheck::TooShort) {
-    case urnw::NetworkNameCheck::TooShort:
-      kit::ApplySupportingText(line, Loc("network_name_length_error"),
-                               kit::ValidationState::NotChecked);
-      break;
-    case urnw::NetworkNameCheck::Checking:
-      kit::ApplySupportingText(line, hstring(), kit::ValidationState::Validating);
-      break;
-    case urnw::NetworkNameCheck::Failed:
-      // not a verdict on the name: Create stays usable (the server validates
-      // the name at create) and the check is retried a few times
-      kit::ApplySupportingText(line, Loc("there_was_an_error_checking_the_network_name"),
-                               kit::ValidationState::NotChecked);
-      break;
-    case urnw::NetworkNameCheck::Available:
-      kit::ApplySupportingText(line, Loc("nice_this_network_name_is_available"),
-                               kit::ValidationState::Valid);
-      break;
-    case urnw::NetworkNameCheck::Taken:
-      kit::ApplySupportingText(line, Loc("network_name_taken"), kit::ValidationState::Invalid);
-      break;
+  const std::string state = Sdk().CreateNetworkNameCheck().state;
+  if (state == urnet::NetworkNameCheckStateChecking) {
+    kit::ApplySupportingText(line, hstring(), kit::ValidationState::Validating);
+  } else if (state == urnet::NetworkNameCheckStateFailed) {
+    // not a verdict on the name: Create stays usable (the server validates the
+    // name at create) while the sdk re-runs the check
+    kit::ApplySupportingText(line, Loc("network_name_check_failed"),
+                             kit::ValidationState::NotChecked);
+  } else if (state == urnet::NetworkNameCheckStateAvailable) {
+    kit::ApplySupportingText(line, Loc("nice_this_network_name_is_available"),
+                             kit::ValidationState::Valid);
+  } else if (state == urnet::NetworkNameCheckStateUnavailable) {
+    kit::ApplySupportingText(line, Loc("network_name_taken"), kit::ValidationState::Invalid);
+  } else {
+    // empty or too short
+    kit::ApplySupportingText(line, Loc("network_name_length_error"),
+                             kit::ValidationState::NotChecked);
   }
 }
 
@@ -979,7 +932,7 @@ void LoginPage::ValidateCreateForm() {
                           createMode_ == CreateMode::AuthJwt ||
                           password.size() >= kMinPasswordLength;
   const bool termsOk = w_.TermsCheck().IsChecked() && w_.TermsCheck().IsChecked().Value();
-  w_.CreateButton().IsEnabled(nameCheck_ && nameCheck_->AllowsCreate() && passwordOk &&
+  w_.CreateButton().IsEnabled(Sdk().CreateNetworkNameCheck().allows_create && passwordOk &&
                               termsOk && !creatingNetwork_);
 }
 
