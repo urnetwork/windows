@@ -669,6 +669,10 @@ char* urnet_session_last_used_get_device_type(uint64_t self) {
   const auto* u = abi::Get<FakeLastUsed>(self, abi::Kind::LastUsed);
   return u ? abi::Copy(u->value.deviceType) : nullptr;
 }
+char* urnet_session_last_used_get_device_kind(uint64_t self) {
+  const auto* u = abi::Get<FakeLastUsed>(self, abi::Kind::LastUsed);
+  return u ? abi::Copy(u->deviceKind) : nullptr;
+}
 char* urnet_session_last_used_get_app_version(uint64_t self) {
   const auto* u = abi::Get<FakeLastUsed>(self, abi::Kind::LastUsed);
   return u ? abi::Copy(u->value.appVersion) : nullptr;
