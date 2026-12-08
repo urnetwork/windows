@@ -763,8 +763,7 @@ bool SdkHost::Initialize() {
     // (ReengageInApp.h)
     OpenReengageLocked();
     // sign-up network-name availability (bound once; api-scoped)
-    networkNameVc_ = urnet::newNetworkNameValidationViewController(*api_);
-    networkNameVc_->start();
+    OpenNetworkNameVcLocked();
     SetupWalletCallbacks();
 
     service_.SetStateHandler([this](const proto::TunnelStatus& st) {
@@ -1796,13 +1795,17 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
         LogWarn("sdkhost: teardown before network switch failed: {}", e.what());
       }
     }
-    if (networkNameVc_) {
-      try {
-        networkNameVc_->stop();
-        networkNameVc_->close();
-      } catch (...) {
+    {
+      std::scoped_lock nameLock(networkNameVcMutex_);
+      networkNameSub_.reset();
+      if (networkNameVc_) {
+        try {
+          networkNameVc_->stop();
+          networkNameVc_->close();
+        } catch (...) {
+        }
+        networkNameVc_.reset();
       }
-      networkNameVc_.reset();
     }
     pendingWalletAuth_.reset();
     pendingAuthJwt_.reset();
@@ -1852,8 +1855,7 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
       // the new space's re-engagement state, in its own local state dir: the
       // controller reschedules from it at the auth push below
       OpenReengageLocked();
-      networkNameVc_ = urnet::newNetworkNameValidationViewController(*api_);
-      networkNameVc_->start();
+      OpenNetworkNameVcLocked();
       // The new space's stored sign-in, from one snapshot and published before
       // the auth push below, as Initialize() reads it and for its reasons: the
       // sheet that asks is on the signed-out screen, and a space signed out has
@@ -1918,21 +1920,59 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
   return true;
 }
 
-void SdkHost::CheckNetworkName(const std::string& networkName,
-                               std::function<void(bool ok, bool available)> done) {
-  if (!networkNameVc_) {
-    if (done) done(false, false);
-    return;
-  }
-  networkNameVc_->networkCheck(
-      networkName, [done](std::optional<urnet::NetworkCheckResult> result,
-                          std::optional<std::string> err) {
-        if (err || !result) {
-          if (done) done(false, false);
-          return;
+void SdkHost::OpenNetworkNameVcLocked() {
+  auto vc = urnet::newNetworkNameValidationViewController(*api_);
+  vc.start();
+  // the form reads the state itself (CreateNetworkNameCheck) when it hears of
+  // a change; the listener reads only networkNameChanged_, under its own lock
+  auto sub = vc.addNetworkNameCheckListener(
+      [this](std::optional<urnet::NetworkNameCheckSnapshot>) {
+        std::function<void()> changed;
+        {
+          std::scoped_lock lock(networkNameListenerMutex_);
+          changed = networkNameChanged_;
         }
-        if (done) done(true, result->available);
+        if (changed) changed();
       });
+  std::scoped_lock nameLock(networkNameVcMutex_);
+  networkNameSub_.reset();
+  if (networkNameVc_) {
+    try {
+      networkNameVc_->close();
+    } catch (...) {
+    }
+  }
+  networkNameVc_ = std::move(vc);
+  networkNameSub_ = std::move(sub);
+}
+
+void SdkHost::SetCreateNetworkName(const std::string& networkName) {
+  std::scoped_lock nameLock(networkNameVcMutex_);
+  if (!networkNameVc_) return;
+  try {
+    networkNameVc_->setNetworkName(networkName);
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: network name check edit failed: {}", e.what());
+  }
+}
+
+urnet::NetworkNameCheckSnapshot SdkHost::CreateNetworkNameCheck() {
+  // before Initialize there is no check: the form shows an empty name
+  urnet::NetworkNameCheckSnapshot empty;
+  empty.state = urnet::NetworkNameCheckStateEmpty;
+  std::scoped_lock nameLock(networkNameVcMutex_);
+  if (!networkNameVc_) return empty;
+  try {
+    return networkNameVc_->getNetworkNameCheck().value_or(empty);
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: network name check read failed: {}", e.what());
+    return empty;
+  }
+}
+
+void SdkHost::SetCreateNetworkNameListener(std::function<void()> changed) {
+  std::scoped_lock lock(networkNameListenerMutex_);
+  networkNameChanged_ = std::move(changed);
 }
 
 bool SdkHost::HasPendingWalletAuth() {
