@@ -7631,6 +7631,23 @@ PerformanceSettings PerformanceSettingsFrom(
 }
 }  // namespace
 
+std::string WindowTypeFor(ConnectionMode mode) {
+  switch (mode) {
+    case ConnectionMode::Web:
+      return urnet::WindowTypeQuality;
+    case ConnectionMode::Streaming:
+      return urnet::WindowTypeSpeed;
+    case ConnectionMode::Auto:
+      break;
+  }
+  return urnet::WindowTypeAuto;
+}
+
+bool CanUseFixedIp(ConnectionMode mode) {
+  // a pure sdk function: no device, no lock, safe on the UI thread
+  return urnet::canUseFixedIp(WindowTypeFor(mode));
+}
+
 PerformanceSettings SdkHost::CurrentPerformanceSettings() {
   std::optional<urnet::PerformanceProfile> profile;
   try {
@@ -7807,9 +7824,7 @@ void SdkHost::WritePerformanceProfileLocked(const PerformanceSettings& settings)
   // The sdk builds it: the window's sizes, Auto's most, residential exits only,
   // the carrier and Fixed IP's backup come from the Advanced settings it keeps.
   if (!localState_) return;
-  const std::string windowType = settings.mode == ConnectionMode::Web         ? urnet::WindowTypeQuality
-                                 : settings.mode == ConnectionMode::Streaming ? urnet::WindowTypeSpeed
-                                                                              : urnet::WindowTypeAuto;
+  const std::string windowType = WindowTypeFor(settings.mode);
   try {
     const std::optional<urnet::PerformanceProfile> profile = localState_->buildPerformanceProfile(
         windowType, settings.fixedIp, settings.allowDirect, settings.postQuantum);
