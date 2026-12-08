@@ -2082,6 +2082,13 @@ class SdkHost {
   // Touch no host state: the regions with a recommendation, and a region's
   // encrypted (DoH) resolvers and unencrypted last resort. Empty on failure.
   std::vector<std::string> IngressCountryCodes();
+  // The connection region picker's codes in the sdk's order
+  // (ConnectionRegionOrder): "" (Other / Undisclosed) first, then `codes` by
+  // `names` (UTF-8, paired by index), collated for `languageTag`. Empty on
+  // failure.
+  std::vector<std::string> ConnectionRegionOrder(const std::vector<std::string>& codes,
+                                                 const std::vector<std::string>& names,
+                                                 const std::string& languageTag);
   std::vector<std::string> IngressDohUrls(const std::string& code);
   std::vector<std::string> IngressPlainDnsServers(const std::string& code);
   // The client / provider transport policy: the device's when there is a
