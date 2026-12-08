@@ -21,6 +21,8 @@
 #include "BittensorWalletFlow.h"
 #include "DeleteAccountOutcome.h"
 #include "Localization.h"
+#include "ConnectionRegion.h"      // LocationDisplayName: a country in the app's language
+#include "ConnectionRegionSheet.h"  // RegionDisplayName: a country's name in the reader's language
 #include "LocationFeed.h"  // TrimLocationQuery
 #include "Log.h"
 #include "PageContext.h"
@@ -2522,11 +2524,23 @@ void ExcludedExitLocationsSheet::Build(XamlRoot const& root) {
 
 namespace {
 
-// The country a region or a city is in, empty for a country: there is a
-// Georgia of each kind.
+// The name an excluded place's row shows, as the location list names it: a
+// country in the app's language, the server's name for a region or a city.
+hstring ExcludedLocationName(urnet::ConnectLocation const& location) {
+  const bool isCountry =
+      location.location_type && *location.location_type == urnet::LocationTypeCountry;
+  return hstring{connection_region::LocationDisplayName(
+      isCountry, location.country_code.value_or(std::string()),
+      Widen(location.name.value_or(std::string())), RegionDisplayName)};
+}
+
+// The country a region or a city is in, in the app's language, empty for a
+// country: there is a Georgia of each kind.
 hstring ExcludedLocationNote(urnet::ConnectLocation const& location) {
   if (location.location_type && *location.location_type == urnet::LocationTypeCountry) return {};
-  return H(location.country.value_or(std::string()));
+  return hstring{connection_region::LocationDisplayName(
+      true, location.country_code.value_or(std::string()),
+      Widen(location.country.value_or(std::string())), RegionDisplayName)};
 }
 
 }  // namespace
@@ -2542,7 +2556,7 @@ void ExcludedExitLocationsSheet::RenderExcluded() {
     remove.Click([weak = weak_from_this(), location](auto const&, auto const&) {
       if (auto self = weak.lock()) self->SetExcluded(location, false);
     });
-    Row(excludedPanel_, H(location.name.value_or(std::string())), ExcludedLocationNote(location),
+    Row(excludedPanel_, ExcludedLocationName(location), ExcludedLocationNote(location),
         remove);
   }
 }
@@ -2562,7 +2576,7 @@ void ExcludedExitLocationsSheet::RenderResults() {
     exclude.Click([weak = weak_from_this(), location](auto const&, auto const&) {
       if (auto self = weak.lock()) self->SetExcluded(location, true);
     });
-    Row(resultPanel_, H(location.name.value_or(std::string())), ExcludedLocationNote(location),
+    Row(resultPanel_, ExcludedLocationName(location), ExcludedLocationNote(location),
         exclude);
   }
 }
