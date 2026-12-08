@@ -2292,6 +2292,10 @@ bonne manière</value>
     <value>Multiplicateurs par pays</value>
     <comment>Call to action</comment>
   </data>
+  <data name="crash_report_prompt" xml:space="preserve">
+    <value>L’app s’est fermée de façon inattendue. Envoyer le rapport de plantage pour nous aider à corriger le problème ?</value>
+    <comment>The dialog the app shows when it starts after it closed unexpectedly (it crashed) and crash reports are stored on the device: asks whether to send them so the problem can be fixed. It is the dialog's only text, over two buttons: Send and Don't send (dont_send). Nothing is sent unless the user taps Send.</comment>
+  </data>
   <data name="create" xml:space="preserve">
     <value>Créer</value>
     <comment>Call to action</comment>
@@ -4439,6 +4443,10 @@ bonne manière</value>
   <data name="dont_see_it" xml:space="preserve">
     <value>Vous ne le voyez pas ?</value>
     <comment>Prompt shown when user doesn't see the verification email or SMS.</comment>
+  </data>
+  <data name="dont_send" xml:space="preserve">
+    <value>Ne pas envoyer</value>
+    <comment>Button of the crash report dialog (crash_report_prompt), beside Send (send): the crash reports are not sent, and are deleted from the device.</comment>
   </data>
   <data name="earn_more_bullet_stay_connected" xml:space="preserve">
     <value>Restez connecté chaque jour = Gagnez jusqu’à {} GiB/jour</value>
@@ -7969,9 +7977,9 @@ exécuté sur les appareils de la communauté dans un large choix de pays.</valu
     <value>Un accueil royal !</value>
     <comment>Celebration headline shown the moment a referral code is accepted (signup bonus sheet and the settings referral sheet). Royal king-frog theme, matches the ur.io referral panel.</comment>
   </data>
-  <data name="referral_royal_welcome_detail" xml:space="preserve">
-    <value>Parrainage confirmé — vous et votre ami recevez chacun +{} GiB/jour de données gratuites, à vie.</value>
-    <comment>Detail line under the royal-welcome headline when a referral code is accepted. {data} is the daily bonus in GiB each side earns (pro.yml referral, currently 3).</comment>
+  <data name="referral_royal_welcome_bonuses" xml:space="preserve">
+    <value>Parrainage confirmé — vous recevez +{0} GiB/jour et votre ami +{1} GiB/jour de données gratuites, à vie.</value>
+    <comment>Detail line under the royal-welcome headline when a referral code is accepted. {you} is the daily bonus in GiB the network that entered the code earns (pro.yml referred_bonus); {friend} is the daily bonus its referrer earns for the referral (pro.yml referral_bonus). Both come from the referral terms the server reports, currently 3 each.</comment>
   </data>
   <data name="referral_royalty" xml:space="preserve">
     <value>Vous êtes une star du parrainage !</value>

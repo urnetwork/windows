@@ -529,11 +529,13 @@ StackPanel MakeRoyalWelcomePanel(double minWidth) {
   title.Foreground(colors::ReferralGoldLightBrush());
   panel.Children().Append(title);
 
-  // the program's bonus from the sdk's referral snapshot (a link shows this,
-  // so there is one)
+  // what each side gets, from the sdk's referral snapshot (a link shows this,
+  // so there is one): this network the referred bonus, the friend the bonus
+  // per referral
   const std::optional<urnet::ReferralSnapshot> referral = urnw::pages::Balance().Referral();
   TextBlock detail;
-  detail.Text(hstring{urnw::Format("referral_royal_welcome_detail",
+  detail.Text(hstring{urnw::Format("referral_royal_welcome_bonuses",
+                                   referral ? referral->referred_bonus_gib_per_day : 0,
                                    referral ? referral->bonus_gib_per_day : 0)});
   detail.TextWrapping(TextWrapping::Wrap);
   detail.TextAlignment(TextAlignment::Center);
