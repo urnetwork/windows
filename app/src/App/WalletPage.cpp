@@ -170,12 +170,6 @@ urnet::SnError SetWalletError(urnet::SnSetWalletError const& source) {
   return error;
 }
 
-// The four account-point events the server emits (iOS AccountPointEvent).
-constexpr const char* kEventPayout = "payout";
-constexpr const char* kEventReferral = "payout_linked_account";
-constexpr const char* kEventMultiplier = "payout_multiplier";
-constexpr const char* kEventReliability = "payout_reliability";
-
 // A country multiplier at or above this reads as a standout (iOS
 // CountryMultiplierList.highlightThreshold).
 constexpr double kMultiplierHighlight = 2.0;
@@ -340,7 +334,8 @@ bool PreviewSample() {
   return on;
 }
 
-std::vector<urnet::AccountPoint> SamplePoints() {
+// The sample's points as the sdk sums them (urnet::accountPointsSumsOf).
+urnet::AccountPointsSnapshot SamplePoints() {
   auto make = [](const char* event, int64_t nanoPoints) {
     urnet::AccountPoint p;
     p.event = event;
@@ -349,11 +344,23 @@ std::vector<urnet::AccountPoint> SamplePoints() {
   };
   // urnet::nanoPointsToPoints divides by 1e6
   const int64_t nano = 1'000'000;
-  return {
-      make(kEventPayout, 12'340 * nano),      make(kEventReferral, 2'100 * nano),
-      make(kEventReliability, 860 * nano),    make(kEventMultiplier, 12'340 * nano),
-      make(kEventPayout, 8'900 * nano),       make(kEventReliability, 415 * nano),
+  const urnet::AccountPointsList points{
+      make(urnet::AccountPointEventPayout, 12'340 * nano),
+      make(urnet::AccountPointEventPayoutLinkedAccount, 2'100 * nano),
+      make(urnet::AccountPointEventPayoutReliability, 860 * nano),
+      make(urnet::AccountPointEventPayoutMultiplier, 12'340 * nano),
+      make(urnet::AccountPointEventPayout, 8'900 * nano),
+      make(urnet::AccountPointEventPayoutReliability, 415 * nano),
   };
+  const urnet::AccountPointsSums sums = urnet::accountPointsSumsOf(points).value_or(urnet::AccountPointsSums{});
+  urnet::AccountPointsSnapshot snapshot;
+  snapshot.load_state = urnet::AccountPointsLoadLoaded;
+  snapshot.net = sums.net;
+  snapshot.payout = sums.payout;
+  snapshot.linked_account = sums.linked_account;
+  snapshot.multiplier = sums.multiplier;
+  snapshot.reliability = sums.reliability;
+  return snapshot;
 }
 
 urnet::ReliabilityWindow SampleReliability() {
@@ -851,6 +858,9 @@ void WalletPage::ResetForSignOut() {
   SetStatValue(w_.LeaderboardRankValue(), dash, false);
   SetStatValue(w_.LeaderboardNetProvidedValue(), dash, false);
 
+  // the points were that account's: its controller closes, and the next
+  // sign-in's opens on its own Api
+  CloseAccountPoints();
   accountPoints_ = {};
   w_.AccountPointsPanel().Children().Clear();
   w_.AccountPointsStatusText().Text(loading);
@@ -915,23 +925,49 @@ void WalletPage::ResetForSignOut() {
 }
 
 void WalletPage::LoadPoints() {
+  // the sdk's controller reads the points (the load, a reload and the retry)
+  // and keeps the figures shown when a reload fails; ApplyPoints draws each
+  // snapshot it reports
+  OpenAccountPoints();
+  if (accountPointsVc_) accountPointsVc_->refresh();
+}
+
+void WalletPage::OpenAccountPoints() {
+  if (accountPointsVc_) return;  // open for this sign-in
+  if (!Sdk().IsLoggedIn() || !Sdk().apiReady()) return;
+  try {
+    accountPointsVc_.emplace(Sdk().api().openAccountPointsViewController());
+  } catch (std::exception const& e) {
+    urnw::LogError("earnings: could not open the account points controller: {}", e.what());
+    accountPointsVc_.reset();
+    return;
+  }
   auto queue = w_.DispatcherQueue();
   auto weak = w_.get_weak();
-  w_.AccountPointsStatusText().Text(Loc("loading"));
-  w_.AccountPointsStatusText().Visibility(Visibility::Visible);
-  Sdk().api().getAccountPoints([queue, weak](std::optional<urnet::AccountPointsResult> result,
-                                             std::optional<std::string> err) {
-    const bool ok = result && !err;
-    std::vector<urnet::AccountPoint> points;
-    if (ok && result->network_points) points = *result->network_points;
-    if (!ok) {
-      urnw::LogError("earnings: getAccountPoints failed{}", err ? (": " + *err) : std::string());
+  auto alive = alive_;
+  // the SDK calls from its own thread; the snapshot is drawn on the UI thread
+  accountPointsSub_.emplace(accountPointsVc_->addSnapshotListener(
+      [queue, weak, alive](std::optional<urnet::AccountPointsSnapshot> snapshot) {
+        if (!snapshot) return;
+        queue.TryEnqueue([weak, alive, snapshot = std::move(*snapshot)] {
+          if (!*alive) return;
+          if (auto self = weak.get()) self->wallet().ApplyPoints(snapshot);
+        });
+      }));
+  // the state now: the listener hears only the changes after it was added
+  if (auto snapshot = accountPointsVc_->getSnapshot()) ApplyPoints(*snapshot);
+}
+
+void WalletPage::CloseAccountPoints() {
+  accountPointsSub_.reset();  // unsubscribes
+  if (accountPointsVc_) {
+    try {
+      accountPointsVc_->close();
+    } catch (std::exception const& e) {
+      urnw::LogWarn("earnings: closing the account points controller failed: {}", e.what());
     }
-    queue.TryEnqueue([weak, points = std::move(points), ok] {
-      if (auto self = weak.get())
-        self->wallet().ApplyPoints(points, ok ? Fetch::Ready : Fetch::Failed);
-    });
-  });
+  }
+  accountPointsVc_.reset();
 }
 
 void WalletPage::LoadReliability() {
@@ -1373,19 +1409,14 @@ void WalletPage::OnCtfWinsTimer(uint32_t token) {
 
 // ---- points --------------------------------------------------------------
 
-void WalletPage::ApplyPoints(std::vector<urnet::AccountPoint> const& points, Fetch state) {
-  accountPoints_ = {};
-  for (auto const& point : points) {
-    const double value = urnet::nanoPointsToPoints(point.point_value);
-    accountPoints_.net += value;
-    if (point.event == kEventPayout) accountPoints_.payout += value;
-    else if (point.event == kEventReferral) accountPoints_.referral += value;
-    else if (point.event == kEventMultiplier) accountPoints_.multiplier += value;
-    else if (point.event == kEventReliability) accountPoints_.reliability += value;
-  }
-
-  if (state == Fetch::Failed) {
-    w_.AccountPointsStatusText().Text(Loc("something_went_wrong"));
+void WalletPage::ApplyPoints(urnet::AccountPointsSnapshot const& snapshot) {
+  accountPoints_ = snapshot;
+  // the sdk's load state: loaded keeps the figures through a reload and a
+  // failed one; only a failure with nothing shown says so, and only the first
+  // load shows "Loading..."
+  if (snapshot.load_state != urnet::AccountPointsLoadLoaded) {
+    const bool failed = snapshot.load_state == urnet::AccountPointsLoadFailed;
+    w_.AccountPointsStatusText().Text(Loc(failed ? "something_went_wrong" : "loading"));
     w_.AccountPointsStatusText().Visibility(Visibility::Visible);
     SetStatValue(w_.PointsHeadlineValue(), L"-", false);
     w_.AccountPointsPanel().Children().Clear();
@@ -1412,7 +1443,7 @@ void WalletPage::RebuildPointsRows() {
     panel.Children().Append(row.root);
   };
   add(Loc("providing"), accountPoints_.payout);
-  add(Loc("referral"), accountPoints_.referral);
+  add(Loc("referral"), accountPoints_.linked_account);
   add(Loc("reliability"), accountPoints_.reliability);
   if (accountPoints_.multiplier > 0) {
     auto row = kit::MakePaneKeyValueRow(
@@ -3848,7 +3879,7 @@ void WalletPage::ShowPreviewSnackbar() {
 // like. Settle them all on their empty state instead.
 void WalletPage::ShowPreviewWalletState() {
   if (PreviewSample()) {
-    ApplyPoints(SamplePoints(), Fetch::Ready);
+    ApplyPoints(SamplePoints());
     ApplyReliability(SampleReliability(), Fetch::Ready);
     std::vector<EpochRow> epochs;
     for (int i = 0; i < 4; ++i) {
@@ -3916,7 +3947,10 @@ void WalletPage::ShowPreviewWalletState() {
     ApplyTop200(protocolboard::TileFor(me, snapshot, protocol_->BoardText()));
     return;
   }
-  ApplyPoints({}, Fetch::Ready);
+  // no points yet: an answer, loaded, as the sdk would report it
+  urnet::AccountPointsSnapshot noPoints;
+  noPoints.load_state = urnet::AccountPointsLoadLoaded;
+  ApplyPoints(noPoints);
   ApplyReliability(std::nullopt, Fetch::Ready);
   ApplyEpochs({}, Fetch::Ready);
   ApplySnWallet(std::nullopt, Fetch::Ready);

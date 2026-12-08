@@ -29,9 +29,6 @@ using urnw::rows::FieldState;
 namespace urnw {
 namespace {
 
-// The points event the referral figure sums (server AccountPointEvent).
-constexpr const char* kEventReferral = "payout_linked_account";
-
 // A "Total referrals" figure in the field vocabulary, by the sdk's load state
 // (urnet::ReferralLoad*): the count once a read landed, the failure when the
 // reads failed with nothing shown, else loading.
@@ -144,12 +141,10 @@ void ReferralsPage::LoadPoints() {
   Sdk().api().getAccountPoints([queue, weak](std::optional<urnet::AccountPointsResult> result,
                                              std::optional<std::string> err) {
     const bool ok = result && !err;
-    double points = 0;
-    if (ok && result->network_points) {
-      for (auto const& point : *result->network_points) {
-        if (point.event == kEventReferral) points += urnet::nanoPointsToPoints(point.point_value);
-      }
-    }
+    // the referral points are the sdk's sum (payout_linked_account)
+    const double points =
+        ok ? urnet::accountPointsSumsOf(result->network_points).value_or(urnet::AccountPointsSums{}).linked_account
+           : 0;
     if (!ok) {
       urnw::LogError("referrals: getAccountPoints failed{}", err ? (": " + *err) : std::string());
     }
