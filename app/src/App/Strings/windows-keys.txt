@@ -1196,6 +1196,7 @@ pro_features_stopped
 pro_features_stopped_message
 pro_features_upgrade_message
 processing_payment
+processing_subscription_balance
 product_updates_email_confirmed
 product_updates_email_consent
 product_updates_email_empty

@@ -181,6 +181,18 @@ void TestTheControllersDisplayStateTakesOverWhenItShows() {
         "and its connecting, over a claim");
 }
 
+// The state this app renders, in the sdk's display vocabulary for the sdk's
+// dot tone, names every state the way FromDisplayState reads it back.
+void TestTheRenderedStateInTheSdksVocabulary() {
+  for (const char* displayState :
+       {"CONNECTED", "FINDING_PROVIDERS", "DEGRADED", "FAILED", "CONNECTING", "DISCONNECTED"}) {
+    Check(health::ToDisplayState(health::FromDisplayState(displayState)) == displayState,
+          std::string("the sdk's ") + displayState + " reads back as itself");
+  }
+  Check(health::ToDisplayState(State::NoService) == "DISCONNECTED",
+        "no service is disconnected in the sdk's vocabulary");
+}
+
 }  // namespace
 
 int main() {
@@ -192,6 +204,7 @@ int main() {
   TestNoLocationReadsDisconnected();
   TestATransitionalStatusNotFromTheLocationStillConnects();
   TestTheControllersDisplayStateTakesOverWhenItShows();
+  TestTheRenderedStateInTheSdksVocabulary();
   std::cout << (gCases - gFailures) << "/" << gCases << " hidden tunnel health checks passed\n";
   return gFailures == 0 ? 0 : 1;
 }
