@@ -2851,32 +2851,33 @@ void TestInstallVerb() {
 //
 // Pure logic in Common (ConnectionHealth.h), pinned here for the VersionGrammar
 // reason: the words the app says for a given set of facts are a contract with
-// the user, and the two failure modes this table exists to kill — "Connected
-// but nothing works" and "yellow forever" — were both silences of the OLD
-// derivation. Every row below is a claim about what the UI says.
+// the user. The verdict on the connection — Connected by the count-based rule,
+// finding providers, the degrade hold and degraded after it, failed — is the
+// SDK's display state (owner, 2026-12-08: "Extras for all apps"; the sdk's own
+// tests pin the hold on a manual clock); every row below is a claim about what
+// this app adds to it: the pipe, the clamps, and the hidden window.
 void TestConnectionHealth() {
-  Section("ConnectionHealth — status derivation + degrade hysteresis");
+  Section("ConnectionHealth — the SDK's display state + this platform's facts");
   using health::Activity;
   using health::ActivityFromStatus;
-  using health::CellOccupiesWindow;
-  using health::CellProven;
+  using health::FromDisplayState;
   using health::Signals;
   using health::State;
   using health::ToString;
   using health::Tracker;
 
-  constexpr int64_t kHold = Tracker::kDegradeHoldMillis;
-  Check(5000 <= kHold && kHold <= 10000,
-        "the degrade hold sits inside the 5-10s anti-flap band",
-        std::format("got {}ms", kHold));
-
-  auto sig = [](bool svc, Activity a, bool grid, int64_t window, int64_t proven) {
+  auto shown = [](Activity a, const char* displayState) {
+    Signals s;
+    s.serviceConnected = true;
+    s.activity = a;
+    s.displayKnown = true;
+    s.display = FromDisplayState(displayState);
+    return s;
+  };
+  auto hidden = [](bool svc, Activity a) {
     Signals s;
     s.serviceConnected = svc;
     s.activity = a;
-    s.gridKnown = grid;
-    s.windowSize = window;
-    s.provenCount = proven;
     return s;
   };
 
@@ -2898,142 +2899,81 @@ void TestConnectionHealth() {
             ActivityFromStatus("BANANA") == Activity::Inactive,
         "empty/unknown statuses are Inactive, never a claimed connection");
 
-  // Grid cell classification: "Added" is the app-side stand-in for the
-  // reliability heartbeat's proven count; Removed cells claim nothing.
-  Check(CellProven("Added") && !CellProven("InEvaluation") &&
-            !CellProven("EvaluationFailed") && !CellProven("NotAdded") &&
-            !CellProven("Removed"),
-        "only Added counts as proven");
-  Check(CellOccupiesWindow("Added") && CellOccupiesWindow("InEvaluation") &&
-            CellOccupiesWindow("EvaluationFailed") && CellOccupiesWindow("NotAdded"),
-        "live cells occupy the window whatever their verdict");
-  Check(!CellOccupiesWindow("Removed") && !CellOccupiesWindow(""),
-        "Removed/empty cells do not");
+  // The SDK's display states, named; anything else claims nothing.
+  Check(FromDisplayState("CONNECTED") == State::Connected &&
+            FromDisplayState("FINDING_PROVIDERS") == State::Evaluating &&
+            FromDisplayState("DEGRADED") == State::Degraded &&
+            FromDisplayState("FAILED") == State::Failed &&
+            FromDisplayState("CONNECTING") == State::Connecting,
+        "every SDK display state has its word");
+  Check(FromDisplayState("DISCONNECTED") == State::Disconnected &&
+            FromDisplayState("") == State::Disconnected &&
+            FromDisplayState("SOMETHING_NEW") == State::Disconnected,
+        "disconnected, empty and unknown display states claim nothing");
 
-  // ---- the transition table, as one connect lifetime ----
+  // ---- one connect lifetime, as the SDK shows it ----
   Tracker t;
-  Check(t.Update(sig(false, Activity::Inactive, false, 0, 0), 0) == State::NoService,
+  Check(t.Update(hidden(false, Activity::Inactive)) == State::NoService,
         "pipe down is NoService — the signed-out launch can never render Connected");
-  Check(t.Update(sig(true, Activity::Inactive, false, 0, 0), 1000) ==
-            State::Disconnected,
+  Check(t.Update(hidden(true, Activity::Inactive)) == State::Disconnected,
         "service up, nothing driving: Disconnected (rpc-only lands here too)");
-  Check(t.Update(sig(true, Activity::Connecting, true, 0, 0), 2000) ==
-            State::Connecting,
+  Check(t.Update(shown(Activity::Connecting, "CONNECTING")) == State::Connecting,
         "a connect begins: Connecting");
-  Check(t.Update(sig(true, Activity::Active, true, 0, 0), 3000) == State::Connecting,
-        "CONNECTED with an empty window is still Connecting, not a green lie");
-  Check(t.Update(sig(true, Activity::Active, true, 4, 0), 4000) == State::Evaluating,
-        "window populated, nothing proven: Evaluating — the honest all-yellow");
-  Check(t.Update(sig(true, Activity::Connecting, true, 4, 0), 4500) ==
-            State::Evaluating,
-        "…and a transitional SDK status does not un-say it");
-  Check(t.Update(sig(true, Activity::Active, true, 4, 1), 5000) == State::Connected,
-        "one proven provider is Connected");
-  Check(t.ReevalAtMillis() == 0, "a healthy Connected schedules no re-eval");
-
-  // A blip: proven drops and returns inside the hold. The status must not flap.
-  Check(t.Update(sig(true, Activity::Active, true, 4, 0), 6000) == State::Connected,
-        "proven drops to 0: Connected HOLDS through the blip window");
-  Check(t.ReevalAtMillis() == 6000 + kHold,
-        "…and the hold names the deadline the clock must re-ask at",
-        std::format("got {}", t.ReevalAtMillis()));
-  Check(t.Update(sig(true, Activity::Active, true, 4, 1), 6000 + kHold / 2) ==
-            State::Connected,
-        "proven back inside the hold: still Connected — no flap");
-  Check(t.ReevalAtMillis() == 0, "recovery clears the pending deadline");
-
-  // A real loss: the hold expires.
-  Check(t.Update(sig(true, Activity::Active, true, 4, 0), 10000) == State::Connected,
-        "loss again: the hold restarts from the new loss instant");
-  Check(t.Update(sig(true, Activity::Active, true, 4, 0), 10000 + kHold - 1) ==
-            State::Connected,
-        "one millisecond inside the hold is still Connected");
-  Check(t.Update(sig(true, Activity::Active, true, 4, 0), 10000 + kHold) ==
-            State::Degraded,
-        "the hold's own deadline is Degraded — the boundary the re-eval fires at");
-  Check(t.Update(sig(true, Activity::Active, true, 0, 0), 20000) == State::Degraded,
-        "…even if the whole window collapsed afterwards: was-connected wins over "
-        "looks-like-connecting");
-  Check(t.Update(sig(true, Activity::Active, true, 4, 2), 30000) == State::Connected,
-        "recovery is IMMEDIATE — hysteresis only guards the bad direction");
-
-  // A deliberate location change must read as a fresh attempt, not a loss
-  // (the session worker calls NoteNewAttempt when it applies the intent).
-  t.NoteNewAttempt();
-  Check(t.Update(sig(true, Activity::Active, true, 4, 0), 31000) == State::Evaluating,
-        "after NoteNewAttempt the rebuilding window is Evaluating, never Degraded");
-
-  // Disconnect resets the attempt; a fresh connect starts clean.
-  Check(t.Update(sig(true, Activity::Inactive, true, 0, 0), 32000) ==
-            State::Disconnected,
+  Check(t.Update(shown(Activity::Connecting, "FINDING_PROVIDERS")) == State::Evaluating,
+        "one provider active and the window short of its minimum: finding providers, "
+        "where this app said Connected at the first Added provider");
+  Check(t.Update(shown(Activity::Active, "CONNECTED")) == State::Connected,
+        "the SDK's connected is Connected");
+  Check(t.Update(shown(Activity::Connecting, "CONNECTED")) == State::Connected,
+        "the SDK's degrade hold: connected over a connecting status, no flap");
+  Check(t.Update(shown(Activity::Connecting, "DEGRADED")) == State::Degraded,
+        "the SDK's degraded once its hold has run out");
+  Check(t.Update(shown(Activity::Active, "CONNECTED")) == State::Connected,
+        "recovery is the SDK's word, at once");
+  Check(t.Update(shown(Activity::Inactive, "FAILED")) == State::Failed,
+        "the SDK's failed display is Failed, though CONNECT_FAILED folds to Inactive");
+  Check(t.Update(shown(Activity::Inactive, "DISCONNECTED")) == State::Disconnected,
         "disconnect lands in Disconnected");
-  Check(t.Update(sig(true, Activity::Active, true, 3, 0), 33000) == State::Evaluating,
-        "…and the next connect evaluates: the old attempt's proof is gone");
 
   // The service dying mid-session must not freeze a green light.
   Tracker t2;
-  t2.Update(sig(true, Activity::Active, true, 4, 1), 0);
-  Check(t2.Update(sig(false, Activity::Inactive, false, 0, 0), 1000) ==
-            State::NoService,
+  t2.Update(shown(Activity::Active, "CONNECTED"));
+  Check(t2.Update(hidden(false, Activity::Inactive)) == State::NoService,
         "pipe drop mid-Connected is NoService, not a frozen Connected");
-  Check(t2.Update(sig(true, Activity::Active, true, 4, 0), 2000) == State::Evaluating,
-        "…and the session after it starts unproven (attempt was reset)");
 
-  // The hidden-window rules: no grid feed means no fresh evidence, so an
-  // evidence-based claim HOLDS rather than sharpening from an empty snapshot.
+  // The hidden-window rules: no controller presented means no fresh word, so
+  // an evidence-based state the controller showed HOLDS.
   Tracker t3;
-  t3.Update(sig(true, Activity::Active, true, 4, 0), 0);  // Evaluating
-  Check(t3.Update(sig(true, Activity::Connecting, false, 0, 0), 1000) ==
-            State::Evaluating,
-        "window hidden (no grid feed): the last evidence-based claim holds");
+  t3.Update(shown(Activity::Connecting, "FINDING_PROVIDERS"));
+  Check(t3.Update(hidden(true, Activity::Connecting)) == State::Evaluating,
+        "window hidden: the last evidence-based state holds");
+  t3.NoteNewAttempt();
+  Signals fromLocation = hidden(true, Activity::Connecting);
+  fromLocation.statusFromLocation = true;
+  Check(t3.Update(fromLocation) == State::Connected,
+        "after a deliberate new attempt the hidden window holds nothing over the "
+        "location's claim");
 
-  // ...and with no evidence at ALL, the tunnel's own claim stands (the tray
-  // over a reattached session whose window was never opened), but it inherits
-  // the grace hold: once the feed opens, an empty grid has kHold to prove
-  // itself before the claim is withdrawn as Degraded.
+  // ...and with no word at ALL, the tunnel's own claim stands (the tray over a
+  // reattached session whose window was never opened).
   Tracker t4;
-  Check(t4.Update(sig(true, Activity::Active, false, 0, 0), 0) == State::Connected,
-        "no evidence at all + Active session: the unverified Connected claim");
-  Check(t4.Update(sig(true, Activity::Active, true, 3, 0), 1000) == State::Connected,
-        "the feed opening onto an unproven window holds (grace), no flap");
-  Check(t4.ReevalAtMillis() == 1000 + kHold,
-        "…with the grace deadline scheduled like any other hold");
-  Check(t4.Update(sig(true, Activity::Active, true, 3, 0), 1000 + kHold) ==
-            State::Degraded,
-        "an unverified claim that never proves out becomes Degraded, honestly");
+  Check(t4.Update(hidden(true, Activity::Active)) == State::Connected,
+        "no word at all + Active session: the unverified Connected claim");
+  Check(t4.Update(shown(Activity::Connecting, "CONNECTING")) == State::Connecting,
+        "the controller opening takes over from the claim: its word, not a grace hold");
 
-  // ---- track 2 window honesty: the SDK's terminal failed verdict ----
-  // Failed can only be entered on the SDK's explicit word (WindowStatus.Failed
-  // — zero Added past both outcome deadlines), never inferred locally, and it
-  // yields instantly to better evidence.
-  auto sigF = [&sig](bool svc, Activity a, bool grid, int64_t window,
-                     int64_t proven, bool failed) {
-    Signals s = sig(svc, a, grid, window, proven);
-    s.windowFailed = failed;
-    return s;
-  };
+  // The SDK's failed verdict over the device rpc, with no controller presented.
   Tracker t5;
-  Check(t5.Update(sigF(true, Activity::Connecting, true, 0, 0, true), 0) ==
-            State::Failed,
-        "the SDK's windowFailed verdict renders Failed — no infinite yellow");
-  Check(t5.Update(sigF(true, Activity::Active, true, 4, 0, true), 1000) ==
-            State::Failed,
-        "…whatever the SDK status claims, while nothing is proven");
-  Check(t5.Update(sigF(true, Activity::Active, true, 4, 1, true), 2000) ==
-            State::Connected,
-        "a proven provider beats a stale failed latch: recovery is immediate");
-  Check(t5.Update(sigF(true, Activity::Active, true, 4, 0, true), 2500) ==
-            State::Connected,
-        "…and a proven attempt never re-enters Failed — Degraded owns the "
-        "was-working-and-stopped story (the hold is still running here)");
-  Check(t5.Update(sigF(true, Activity::Inactive, true, 0, 0, false), 4000) ==
-            State::Disconnected,
-        "disconnect clears the failed claim like every other claim");
+  Signals failed = hidden(true, Activity::Connecting);
+  failed.windowFailed = true;
+  Check(t5.Update(failed) == State::Failed,
+        "hidden, the SDK's windowFailed verdict renders Failed — no infinite yellow");
   Tracker t6;
-  t6.Update(sigF(true, Activity::Connecting, true, 0, 0, true), 0);
-  Check(t6.Update(sigF(false, Activity::Inactive, false, 0, 0, true), 1000) ==
-            State::NoService,
-        "a dead pipe outranks a stale failed flag — NoService claims least");
+  t6.Update(shown(Activity::Active, "CONNECTED"));
+  Check(t6.Update(failed) == State::Connected,
+        "…but not over an attempt that connected: its connection holds");
+  Check(t6.Update(hidden(false, Activity::Inactive)) == State::NoService,
+        "a dead pipe outranks everything — NoService claims least");
 
   // ToString is total (log/test plumbing, never user-facing).
   Check(std::string(ToString(State::NoService)) == "no_service" &&

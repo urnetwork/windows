@@ -1,6 +1,5 @@
 // Executable spec for the insufficient-balance gate (Common/BalanceGate.h):
-// the explicit connect button keeps a working Disconnect while the account is
-// out of balance, the app never disconnects on its own, and the notice posts
+// the app never disconnects on its own, and the notice posts
 // once per out-of-balance episode, never for a supporter or during a
 // confirmation poll. A connect gesture from any entry point (the tray's
 // Connect, a location row, the connect button) starts nothing out of balance
@@ -13,7 +12,9 @@
 // once data is back (BalanceRecovery): once per recovery, at most three in a
 // row, never for a user who did not ask. Run against the same header the app
 // compiles, on any host with a C++20 compiler. No clocks: the time is an
-// explicit input.
+// explicit input. Whether the connect button takes a press, out of balance
+// included, is the sdk's rule (urnet::connectMainControlFor), pinned by the
+// sdk's TestConnectMainControlFor and by tests/connect_display_test.go.
 //
 //   c++ -std=c++20 -I ../src/Common -I ../src/App balance-gate-tests.cpp -o /tmp/balance-gate-tests && /tmp/balance-gate-tests
 //
@@ -43,18 +44,6 @@ void Check(bool condition, const std::string& what) {
     ++gFailures;
     std::cout << "  FAIL " << what << "\n";
   }
-}
-
-const char* Name(ConnectButtonAction a) {
-  switch (a) {
-    case ConnectButtonAction::Connect:
-      return "connect";
-    case ConnectButtonAction::Disconnect:
-      return "disconnect";
-    case ConnectButtonAction::Retry:
-      return "retry";
-  }
-  return "?";
 }
 
 // Counts what the reaction and the connect routing asked for.
@@ -145,91 +134,6 @@ void TestGate() {
   Check(!OutOfBalance(true, true, false), "gate: a supporter is never gated");
   Check(!OutOfBalance(true, false, true), "gate: a confirmation poll suspends the gate");
   Check(!OutOfBalance(false, false, false), "gate: a funded account is not gated");
-}
-
-// (a) the explicit Disconnect is offered and enabled in the gate
-void TestConnectButton() {
-  struct Case {
-    const char* what;
-    bool failed, actionIsDisconnect, confirming, outOfBalance, transitional, watchdogFired;
-    ConnectButtonAction action;
-    bool enabled;
-  };
-  const Case cases[] = {
-      {"button: out of balance, connected: disconnect enabled", false, true, false, true,
-       false, false, ConnectButtonAction::Disconnect, true},
-      {"button: out of balance, connecting: disconnect enabled", false, true, false, true,
-       true, false, ConnectButtonAction::Disconnect, true},
-      {"button: out of balance, failed: disconnect, not a retry that cannot succeed", true,
-       true, false, true, false, false, ConnectButtonAction::Disconnect, true},
-      {"button: out of balance, disconnected: connect stays blocked", false, false, false,
-       true, false, false, ConnectButtonAction::Connect, false},
-      {"button: confirming, connected: disconnect enabled", false, true, true, false, false,
-       false, ConnectButtonAction::Disconnect, true},
-      {"button: confirming, disconnected: connect stays blocked", false, false, true, false,
-       false, false, ConnectButtonAction::Connect, false},
-      {"button: confirming, failed: retry stays blocked", true, true, true, false, false,
-       false, ConnectButtonAction::Retry, false},
-      // unchanged outside the gate
-      {"button: funded, disconnected: connect", false, false, false, false, false, false,
-       ConnectButtonAction::Connect, true},
-      {"button: funded, connected: disconnect", false, true, false, false, false, false,
-       ConnectButtonAction::Disconnect, true},
-      {"button: funded, connecting: guarded until the watchdog", false, true, false, false,
-       true, false, ConnectButtonAction::Disconnect, false},
-      {"button: funded, connecting past the watchdog: enabled", false, true, false, false,
-       true, true, ConnectButtonAction::Disconnect, true},
-      {"button: funded, failed: retry", true, true, false, false, false, false,
-       ConnectButtonAction::Retry, true},
-  };
-  for (const auto& c : cases) {
-    const ConnectButton b = DecideConnectButton(c.failed, c.actionIsDisconnect, c.confirming,
-                                                c.outOfBalance, c.transitional,
-                                                c.watchdogFired);
-    Check(b.action == c.action,
-          std::string(c.what) + ": action " + Name(b.action) + ", want " + Name(c.action));
-    Check(b.enabled == c.enabled, std::string(c.what) + ": enabled " +
-                                      (b.enabled ? "true" : "false") + ", want " +
-                                      (c.enabled ? "true" : "false"));
-  }
-}
-
-// A failure over a standing session offers Disconnect beside Retry: Retry
-// holds the traffic again, so with Retry alone the tray was the only way out.
-void TestFailedOffersDisconnectBesideRetry() {
-  struct Case {
-    const char* what;
-    bool failed, actionIsDisconnect, confirming, outOfBalance;
-    ConnectButtonAction action;
-    bool disconnectBeside;
-  };
-  const Case cases[] = {
-      {"failed over a session: retry, disconnect beside", true, true, false, false,
-       ConnectButtonAction::Retry, true},
-      {"failed while confirming: retry waits, disconnect beside", true, true, true, false,
-       ConnectButtonAction::Retry, true},
-      {"failed with no destination: retry, nothing to disconnect", true, false, false, false,
-       ConnectButtonAction::Retry, false},
-      {"failed out of balance: the button disconnects, nothing beside", true, true, false,
-       true, ConnectButtonAction::Disconnect, false},
-      {"connected: the button disconnects, nothing beside", false, true, false, false,
-       ConnectButtonAction::Disconnect, false},
-      {"disconnected: connect, nothing beside", false, false, false, false,
-       ConnectButtonAction::Connect, false},
-  };
-  for (const auto& c : cases) {
-    for (const bool transitional : {false, true}) {
-      const ConnectButton b = DecideConnectButton(c.failed, c.actionIsDisconnect, c.confirming,
-                                                  c.outOfBalance, transitional, false);
-      const std::string what = std::string("failed state: ") + c.what +
-                               (transitional ? " (connecting)" : "");
-      Check(b.action == c.action,
-            what + ": action " + Name(b.action) + ", want " + Name(c.action));
-      Check(b.disconnectBeside == c.disconnectBeside,
-            what + ": disconnect beside " + (b.disconnectBeside ? "true" : "false") +
-                ", want " + (c.disconnectBeside ? "true" : "false"));
-    }
-  }
 }
 
 // (b) no automatic disconnect, however long the gate holds
@@ -1057,8 +961,6 @@ void TestBannerOffersDisconnect() {
 
 int main() {
   TestGate();
-  TestConnectButton();
-  TestFailedOffersDisconnectBesideRetry();
   TestNoAutoDisconnect();
   TestNotice();
   TestNoticeQuietTime();

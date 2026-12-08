@@ -658,35 +658,23 @@ void ShowAccountMenu(FrameworkElement const& anchor, SdkHost& sdk,
   MenuFlyoutItem share;
   share.Text(Loc("share_urnetwork"));
   auto onShared = actions.onShared;
-  auto queue = anchor.DispatcherQueue();
-  share.Click([&sdk, onShared, queue](auto const&, auto const&) {
+  share.Click([&sdk, onShared](auto const&, auto const&) {
     // IsLoggedIn(), NOT apiReady(). apiReady() is api_.has_value(), set at SDK
-    // INIT and true with no session at all, so guarding on it here would fire
-    // an unauthenticated getNetworkReferralCode at the production API from
-    // whatever machine this is — which is exactly what --preview-ui, now that
-    // it can reach this menu, would have done on every open.
+    // INIT and true with no session at all.
     if (!sdk.IsLoggedIn()) return;
-    sdk.api().getNetworkReferralCode(
-        [onShared, queue, linkHostName = sdk.linkHostName()](
-            std::optional<urnet::GetNetworkReferralCodeResult> result,
-            std::optional<std::string>) {
-          // SDK callback thread: build the message here, but touch the
-          // clipboard and the snackbar only on the UI thread.
-          std::string code;
-          if (result && result->referral_code) code = *result->referral_code;
-          queue.TryEnqueue([onShared, code, linkHostName] {
-            // The store's message takes the code; with no code yet there is
-            // nothing useful to share, so say nothing rather than share a
-            // sentence with a hole in it.
-            if (code.empty()) return;
-            winrt::Windows::ApplicationModel::DataTransfer::DataPackage package;
-            package.SetText(hstring{urnw::ReferralShareText(
-                urnw::Format("referral_share_message", urnw::Widen(code)),
-                urnw::Widen(urnw::ReferralLinkUrl(linkHostName, code)))});
-            winrt::Windows::ApplicationModel::DataTransfer::Clipboard::SetContent(package);
-            if (onShared) onShared();
-          });
-        });
+    // The code is the sdk's referral controller's, which the balance store
+    // holds (one poll for the whole app). The store's message takes the code;
+    // with no code yet there is nothing useful to share, so say nothing rather
+    // than share a sentence with a hole in it.
+    const std::optional<urnet::ReferralSnapshot> referral = urnw::pages::Balance().Referral();
+    if (!referral || referral->referral_code.empty()) return;
+    const std::string& code = referral->referral_code;
+    winrt::Windows::ApplicationModel::DataTransfer::DataPackage package;
+    package.SetText(hstring{urnw::ReferralShareText(
+        urnw::Format("referral_share_message", urnw::Widen(code)),
+        urnw::Widen(urnw::ReferralLinkUrl(sdk.linkHostName(), code)))});
+    winrt::Windows::ApplicationModel::DataTransfer::Clipboard::SetContent(package);
+    if (onShared) onShared();
   });
   flyout.Items().Append(share);
 

@@ -1539,39 +1539,34 @@ void SettingsPage::LoadDeviceInfo() {
 }
 
 void SettingsPage::LoadReferral() {
+  // the referral network is the sdk's (ReferralCodeViewController, which the
+  // balance store holds): a lookup now, drawn as its snapshot lands (OnReferral)
+  if (Sdk().IsLoggedIn()) Balance().RefreshReferralNetwork();
+  ApplyReferralNetwork();
+}
+
+void SettingsPage::OnReferral() {
+  ApplyReferralNetwork();
+  if (referralSheet_) referralSheet_->OnReferral();
+}
+
+void SettingsPage::ApplyReferralNetwork() {
   if (!Sdk().IsLoggedIn()) {
     ApplyFieldState(referralNetworkValue_, FieldState::NoSession);
     return;
   }
-  ApplyFieldState(referralNetworkValue_, FieldState::Loading);
-  auto queue = w_.DispatcherQueue();
-  auto weak = w_.get_weak();
-  Sdk().api().getReferralNetwork([queue, weak](
-                                     std::optional<urnet::GetReferralNetworkResult> result,
-                                     std::optional<std::string> err) {
-    // "No referral network found" is how the server says NONE - it answers on
-    // the error channel of a lookup that succeeded. Verified against the beta
-    // network: an account with no referral network returns exactly that, and
-    // rendering it as "Something went wrong." was wrong on screen. Only a
-    // TRANSPORT failure (err) is a real failure here; a structured response,
-    // error or not, means the server answered.
-    const bool failed = !result || err.has_value();
-    if (failed) {
-      LogWarn("settings: getReferralNetwork failed: {}", err ? *err : std::string("no result"));
-    }
-    std::string name;
-    if (!failed && result->network) name = result->network->name;
-    queue.TryEnqueue([weak, failed, name] {
-      auto self = weak.get();
-      if (!self) return;
-      auto& field = self->settings().referralNetworkValue_;
-      if (failed) {
-        ApplyFieldState(field, FieldState::Failed);
-        return;
-      }
-      ApplyValue(field, name);  // empty -> "None", which is the real answer
-    });
-  });
+  const std::optional<urnet::ReferralSnapshot> referral = Balance().Referral();
+  const std::string state = referral ? referral->referral_network_state : std::string();
+  if (state == urnet::ReferralNetworkStateLinked) {
+    ApplyValue(referralNetworkValue_, referral->referral_network_name);
+  } else if (state == urnet::ReferralNetworkStateNone) {
+    ApplyValue(referralNetworkValue_, std::string());  // "None", which is the real answer
+  } else if (state == urnet::ReferralNetworkStateFailed) {
+    // the lookup did not answer: never "None"
+    ApplyFieldState(referralNetworkValue_, FieldState::Failed);
+  } else {
+    ApplyFieldState(referralNetworkValue_, FieldState::Loading);
+  }
 }
 
 void SettingsPage::LoadPreferences() {
@@ -2417,10 +2412,9 @@ winrt::fire_and_forget SettingsPage::ShowReferralNetworkSheet() {
   auto self = w_.get_strong();
   w_.SetSheetOpen(true);
   try {
-    auto weak = w_.get_weak();
-    referralSheet_ = urnw::ReferralNetworkSheet::Create(self->Content().XamlRoot(), Sdk(), [weak] {
-      if (auto window = weak.get()) window->settings().LoadReferral();
-    });
+    // the sdk reads the referral network again after a link or an unlink; the
+    // row follows the store (OnReferral)
+    referralSheet_ = urnw::ReferralNetworkSheet::Create(self->Content().XamlRoot(), Sdk());
     co_await referralSheet_->Dialog().ShowAsync();
   } catch (...) {
   }
