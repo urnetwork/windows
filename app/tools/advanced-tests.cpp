@@ -14,6 +14,7 @@
 
 #include "AdvancedPresentation.h"
 
+using urnw::advanced::BackupRowEnabled;
 using urnw::advanced::Chip;
 using urnw::advanced::ChipFor;
 using urnw::advanced::ChipForm;
@@ -173,6 +174,14 @@ int main() {
         "unique_rate_limited: its line, no Get Pro");
   Check(!StatusLineFor("").has_value(), "no status: no line");
   Check(!StatusLineFor("speed_limited").has_value(), "an unknown status: no line");
+
+  // the Fixed IP backup's row, in every mode (owner, 2026-12-08): on with Fixed
+  // IP on and Unique IP off once the settings are read; off otherwise
+  Check(BackupRowEnabled(true, true, false), "Fixed IP on, Unique IP off: the backup row is on");
+  Check(!BackupRowEnabled(true, false, false), "Fixed IP off: the backup row is off");
+  Check(!BackupRowEnabled(true, true, true), "Unique IP on: the backup row is off (the sdk sets it aside)");
+  Check(!BackupRowEnabled(true, false, true), "Fixed IP off and Unique IP on: the backup row is off");
+  Check(!BackupRowEnabled(false, true, false), "the settings not read yet: the backup row is off");
 
   // A speed check row, one component (owner, 2026-12-08): the place, under it
   // one metrics line, "42 ms · 24 Mbps", and one ring at the row's right edge.

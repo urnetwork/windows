@@ -5308,6 +5308,11 @@ winrt::fire_and_forget ConnectPage::ShowAdvancedSheet() {
       auto window = weak.get();
       return window && window->isPro();
     };
+    // the connect pane's switch, which the profile is pushed from
+    actions.isFixedIp = [weak = w_.get_weak()] {
+      auto window = weak.get();
+      return window && window->FixedIpToggle().IsOn();
+    };
     advancedSheet_ = urnw::AdvancedSheet::Create(self->Content().XamlRoot(), Sdk(), std::move(actions));
     // the speed check is the editor's while it is open (SdkHost::OpenSpeedCheck)
     auto queue = w_.DispatcherQueue();

@@ -574,9 +574,12 @@ void AdvancedSheet::Render() {
                                         : Media::Brush(colors::MutedBrush()));
 
   // the sdk sets the carrier and Fixed IP's backup aside while Unique IP is
-  // on: their rows grey out (the row style's disabled state)
+  // on: their rows grey out (the row style's disabled state); the backup's
+  // also while Fixed IP is off, still showing the backup or None, its note
+  // saying it works with Fixed IP on
+  const bool fixedIp = actions_.isFixedIp && actions_.isFixedIp();
   carrierRow_.IsEnabled(read && !settings_.uniqueIp);
-  backupRow_.IsEnabled(read && !settings_.uniqueIp);
+  backupRow_.IsEnabled(advanced::BackupRowEnabled(read, fixedIp, settings_.uniqueIp));
   // and say why, under each
   const Visibility unused = read && settings_.uniqueIp ? Visibility::Visible : Visibility::Collapsed;
   carrierUnused_.Visibility(unused);

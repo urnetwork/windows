@@ -14,7 +14,8 @@
 //   Mobile carrier     Any or a carrier the providers report (a page of its own)
 //   Excluded locations the Settings list, which the page opens in its own sheet
 //   Fixed IP backup    None or a place Fixed IP falls back to (a page of its
-//                      own, the places the sdk allows)
+//                      own, the places the sdk allows); in every mode, its
+//                      row off while Fixed IP is off (owner, 2026-12-08)
 //   (the carrier's and the backup's rows grey out while Unique IP is on, with
 //   "Not used while Unique IP is on." under each: the sdk sets both aside then)
 //   Reset to defaults, and Done
@@ -50,6 +51,9 @@ class AdvancedSheet : public std::enable_shared_from_this<AdvancedSheet> {
   struct Actions {
     // whether the network is Pro: the exit type is
     std::function<bool()> isPro;
+    // whether Fixed IP is on (the connect pane's switch): the backup is Fixed
+    // IP's, so its row is off without it
+    std::function<bool()> isFixedIp;
   };
   // what the editor closed for
   enum class Next { Nothing, ExcludedLocations, GetPro };

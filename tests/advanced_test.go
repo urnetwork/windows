@@ -285,7 +285,6 @@ func TestAdvancedRowAndEditor(t *testing.T) {
 		"CloseFor(Next::ExcludedLocations);",
 		// the sdk sets the carrier and the backup aside while Unique IP is on
 		"carrierRow_.IsEnabled(read && !settings_.uniqueIp);",
-		"backupRow_.IsEnabled(read && !settings_.uniqueIp);",
 		"carrierUnused_ = Note(Loc(\"advanced_unused_with_unique_ip\"));",
 		"backupUnused_ = Note(Loc(\"advanced_unused_with_unique_ip\"));",
 		"carrierUnused_.Visibility(unused);",
@@ -303,6 +302,39 @@ func TestAdvancedRowAndEditor(t *testing.T) {
 		quitForbid(t, name, source, "the settings and the profile are the sdk's, through SdkHost",
 			"LocalState", "localState", "PerformanceProfile")
 	}
+}
+
+// The Fixed IP backup section shows in every mode (owner, 2026-12-08: always,
+// not only when Fixed IP is on). Its row is off while Fixed IP is off (the
+// connect pane's switch, through the page) as well as while Unique IP is on
+// (advanced::BackupRowEnabled, run by TestAdvancedWords); it still shows the
+// backup or None, with the section's note ("Works with Fixed IP on.") and,
+// under Unique IP, its own note.
+func TestFixedIpBackupShowsInEveryMode(t *testing.T) {
+	sheet := stripComments(readAppSource(t, "AdvancedSheet.cpp"))
+	editor := definitionBody(t, "AdvancedSheet.cpp", sheet, "FrameworkElement AdvancedSheet::BuildEditor() {")
+	provideRequire(t, "AdvancedSheet::BuildEditor", editor, "content.Children().Append(BuildBackup());")
+	backup := definitionBody(t, "AdvancedSheet.cpp", sheet, "FrameworkElement AdvancedSheet::BuildBackup() {")
+	provideRequire(t, "AdvancedSheet::BuildBackup", backup,
+		"section.Children().Append(backupRow_);",
+		`backupUnused_ = Note(Loc("advanced_unused_with_unique_ip"));`,
+		`section.Children().Append(Note(Loc("advanced_fixed_ip_backup_note")));`)
+	// nothing hides the section or its note
+	quitForbid(t, "AdvancedSheet::BuildBackup", backup, "the section shows in every mode", "Visibility(")
+	render := definitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::Render() {")
+	quitRequireSequence(t, "AdvancedSheet::Render", render,
+		regexp.QuoteMeta("const bool fixedIp = actions_.isFixedIp && actions_.isFixedIp();"),
+		regexp.QuoteMeta("backupRow_.IsEnabled(advanced::BackupRowEnabled(read, fixedIp, settings_.uniqueIp));"),
+		regexp.QuoteMeta("backupUnused_.Visibility(unused);"),
+		regexp.QuoteMeta(`backupValue_.Text(settings_.fixedIpBackup ? PlaceName(*settings_.fixedIpBackup) : Loc("none"));`))
+	header := stripComments(readAppSource(t, "AdvancedSheet.h"))
+	provideRequire(t, "AdvancedSheet::Actions", header, "std::function<bool()> isFixedIp;")
+	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	show := definitionBody(t, "ConnectPage.cpp", page, "winrt::fire_and_forget ConnectPage::ShowAdvancedSheet() {")
+	quitRequireSequence(t, "ConnectPage::ShowAdvancedSheet", show,
+		regexp.QuoteMeta("actions.isFixedIp = [weak = w_.get_weak()] {"),
+		regexp.QuoteMeta("return window && window->FixedIpToggle().IsOn();"),
+		regexp.QuoteMeta("urnw::AdvancedSheet::Create("))
 }
 
 // The speed check's list is live (owner, 2026-12-07: "we need to see a list of
