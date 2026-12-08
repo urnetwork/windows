@@ -96,11 +96,16 @@ LoginPage::LoginPage(winrt::URnetwork::implementation::MainWindow& window)
 LoginPage::~LoginPage() {
   if (nameCheckTimer_) nameCheckTimer_.Stop();
   if (nameRetryTimer_) nameRetryTimer_.Stop();
-  if (bonusCheckTimer_) bonusCheckTimer_.Stop();
   if (resendCooldownTimer_) resendCooldownTimer_.Stop();
   if (rateLimitTimer_) rateLimitTimer_.Stop();
   if (approvedCodeTimer_) approvedCodeTimer_.Stop();
   approval::Wipe(pendingApprovedCode_);
+  // the create form's referral code field goes with the page
+  try {
+    CloseBonusEntry();
+  } catch (...) {
+    // the sdk may already be shutting down at teardown; nothing left to close on
+  }
 }
 
 void LoginPage::Initialize() {
@@ -125,14 +130,6 @@ void LoginPage::Initialize() {
       [timer = nameCheckTimer_] { timer.Stop(); },
       [timer = nameRetryTimer_] { timer.Start(); },
       [timer = nameRetryTimer_] { timer.Stop(); },
-  });
-
-  // debounce the bonus referral code validation
-  bonusCheckTimer_ = queue.CreateTimer();
-  bonusCheckTimer_.Interval(std::chrono::milliseconds(400));
-  bonusCheckTimer_.IsRepeating(false);
-  bonusCheckTimer_.Tick([weak = w_.get_weak()](auto const&, auto const&) {
-    if (auto self = weak.get()) self->login().ValidateBonusCodeNow();
   });
 
   // resend-code cooldown: re-enable the resend button after 15s (macOS parity)
@@ -522,6 +519,8 @@ void LoginPage::ShowLoginStep(LoginStep step) {
                                                           : Visibility::Collapsed);
   UpdateCarouselRunning();
   if (step == LoginStep::Initial) ApplyLoginLayout();
+  // the create form's referral code field lives while the form shows
+  if (step != LoginStep::Create) CloseBonusEntry();
 }
 
 // The initial step shows android's URInlineErrorText - a line of Red400 body
@@ -824,9 +823,8 @@ void LoginPage::EnterCreateStep(std::string const& userAuth, CreateMode mode,
     nameCheck_->Edited(kMinNetworkNameLength <= TrimWhitespace(suggestedName).size());
     ShowNameCheck();
   }
-  bonusValid_ = false;
-  bonusCapped_ = false;
-  ++bonusCheckGeneration_;
+  // a fresh form: a new referral code field, empty
+  OpenBonusEntry();
   w_.CreateError().IsOpen(false);
   ValidateCreateForm();
   ShowLoginStep(LoginStep::Create);
@@ -910,66 +908,68 @@ void LoginPage::OnTermsChanged(IInspectable const&, RoutedEventArgs const&) {
 }
 
 void LoginPage::OnBonusCodeChanged(IInspectable const&, TextChangedEventArgs const&) {
-  ++bonusCheckGeneration_;  // drop any validation still in flight
-  bonusValid_ = false;
-  bonusCapped_ = false;
-  w_.BonusAppliedChip().Visibility(Visibility::Collapsed);
-  w_.BonusStatusText().Visibility(Visibility::Visible);
-  kit::ApplySupportingText(w_.BonusStatusText(), hstring(),
-                           kit::ValidationState::NotChecked);
-  if (bonusCheckTimer_) {
-    bonusCheckTimer_.Stop();
-    const std::string code = TrimWhitespace(urnw::Narrow(w_.BonusCodeBox().Text().c_str()));
-    if (!code.empty()) bonusCheckTimer_.Start();
+  // every edit goes to the sdk, which normalizes the code, waits out its check
+  // delay, checks it online and drops a stale answer; the line follows its
+  // snapshot (ApplyBonusEntry)
+  if (bonusEntry_) bonusEntry_.setCode(urnw::Narrow(w_.BonusCodeBox().Text().c_str()));
+}
+
+void LoginPage::OpenBonusEntry() {
+  CloseBonusEntry();
+  // the check needs no session (the form has none yet), only the Api
+  if (!Sdk().apiReady()) return;
+  const uint32_t generation = bonusEntryGeneration_;
+  auto queue = w_.DispatcherQueue();
+  auto weak = w_.get_weak();
+  try {
+    bonusEntry_ = urnet::newReferralCodeEntry(Sdk().api());
+    bonusEntrySub_ = bonusEntry_.addListener(
+        [queue, weak, generation](std::optional<urnet::ReferralCodeEntrySnapshot> entry) {
+          // an sdk thread: only marshal
+          if (!entry) return;
+          queue.TryEnqueue([weak, generation, entry = std::move(*entry)] {
+            auto self = weak.get();
+            if (!self) return;
+            auto& page = self->login();
+            if (generation != page.bonusEntryGeneration_) return;  // a closed form's
+            page.ApplyBonusEntry(entry);
+          });
+        });
+  } catch (std::exception const& e) {
+    LogWarn("login: the referral code field did not open: {}", e.what());
+    CloseBonusEntry();
   }
 }
 
-void LoginPage::ValidateBonusCodeNow() {
-  const std::string code = TrimWhitespace(urnw::Narrow(w_.BonusCodeBox().Text().c_str()));
-  if (code.empty() || !Sdk().apiReady()) return;
-  const uint32_t generation = bonusCheckGeneration_;
-
-  urnet::ValidateReferralCodeArgs args;
-  args.referral_code = code;
-  auto queue = w_.DispatcherQueue();
-  auto weak = w_.get_weak();
-  Sdk().api().validateReferralCode(
-      args, [queue, weak, generation](std::optional<urnet::ValidateReferralCodeResult> result,
-                                      std::optional<std::string> err) {
-        const bool ok = !err && result.has_value();
-        const bool valid = ok && result->is_valid;
-        const bool capped = ok && result->is_capped;
-        queue.TryEnqueue([weak, generation, ok, valid, capped] {
-          if (auto self = weak.get())
-            self->login().ApplyBonusValidation(generation, ok, valid, capped);
-        });
-      });
+void LoginPage::CloseBonusEntry() {
+  ++bonusEntryGeneration_;  // a snapshot already queued for it is dropped
+  bonusEntrySub_ = urnet::Sub{};
+  if (bonusEntry_) bonusEntry_.close();
+  bonusEntry_ = urnet::ReferralCodeEntry{};
 }
 
-void LoginPage::ApplyBonusValidation(uint32_t generation, bool ok, bool valid,
-                                     bool capped) {
-  if (generation != bonusCheckGeneration_) return;
-  bonusValid_ = ok && valid;
-  bonusCapped_ = ok && capped;
+void LoginPage::ApplyBonusEntry(urnet::ReferralCodeEntrySnapshot const& entry) {
   auto const line = w_.BonusStatusText();
-  if (!ok) {
-    w_.BonusAppliedChip().Visibility(Visibility::Collapsed);
-    line.Visibility(Visibility::Visible);
-    kit::ApplySupportingText(line, Loc("something_went_wrong"), kit::ValidationState::Invalid);
-  } else if (bonusValid_ && !bonusCapped_) {
+  if (entry.verdict == urnet::ReferralCodeVerdictValid) {
     // referral royalty: the gold king-frog chip replaces the supporting line
     // (the same moment android/apple celebrate with the royal welcome)
     w_.BonusAppliedText().Text(Loc("referral_bonus_applied_2"));
     w_.BonusAppliedChip().Visibility(Visibility::Visible);
     line.Visibility(Visibility::Collapsed);
-  } else if (bonusCapped_) {
-    w_.BonusAppliedChip().Visibility(Visibility::Collapsed);
-    line.Visibility(Visibility::Visible);
+    return;
+  }
+  w_.BonusAppliedChip().Visibility(Visibility::Collapsed);
+  line.Visibility(Visibility::Visible);
+  if (entry.verdict == urnet::ReferralCodeVerdictCapped) {
     kit::ApplySupportingText(line, Loc("referral_code_capped"), kit::ValidationState::Invalid);
-  } else {
-    w_.BonusAppliedChip().Visibility(Visibility::Collapsed);
-    line.Visibility(Visibility::Visible);
+  } else if (entry.verdict == urnet::ReferralCodeVerdictInvalid) {
     kit::ApplySupportingText(line, Loc("invalid_referral_code"), kit::ValidationState::Invalid);
+  } else if (entry.verdict == urnet::ReferralCodeVerdictCheckFailed) {
+    kit::ApplySupportingText(line, Loc("something_went_wrong"), kit::ValidationState::Invalid);
+  } else {
+    // unchecked (an empty field, or a code waiting out the check delay) or
+    // checking: nothing to say yet
+    kit::ApplySupportingText(line, hstring(), kit::ValidationState::NotChecked);
   }
 }
 
@@ -1036,8 +1036,15 @@ void LoginPage::OnCreateNetwork(IInspectable const&, RoutedEventArgs const&) {
     params.userAuth = loginUserAuth_;
     params.password = password;
   }
-  if (bonusValid_ && !bonusCapped_) {
-    params.referralCode = TrimWhitespace(urnw::Narrow(w_.BonusCodeBox().Text().c_str()));
+  // The code network create carries is the sdk's (create_code): the typed
+  // code, normalized, unless its check said it is invalid or capped. A code
+  // still waiting out its check, or whose check failed, goes along; the server
+  // checks it again. Only a passed check used to send it, so a code submitted
+  // within the check delay, or whose check failed, made an unreferred network.
+  if (bonusEntry_) {
+    if (const auto entry = bonusEntry_.getSnapshot(); entry && !entry->create_code.empty()) {
+      params.referralCode = entry->create_code;
+    }
   }
   Sdk().CreateNetwork(params, done);
 }
