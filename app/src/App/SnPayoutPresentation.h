@@ -561,6 +561,10 @@ class ClaimReads {
   // when a read that started after it has applied already, or when it started
   // before the last Reset.
   bool Apply(uint32_t read);
+  // Read `read`'s answer would apply, as Apply decides, but nothing changes: a
+  // read that failed says why while it is the newest word, without taking the
+  // place of the read whose answer the page keeps, so it makes nothing Fresh.
+  bool Applies(uint32_t read) const { return read > shown_; }
   // A claim of this kind is Done: every read started so far is from before it.
   void Done() { doneAt_ = started_; }
   // The page shows the answer of a read that started after this kind's last

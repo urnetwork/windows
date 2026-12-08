@@ -84,6 +84,18 @@ struct AuthResult {
   // handle, or the closest free name to it. "" for every other provider, and
   // from an api before 2026-12-06.
   std::string network_name;
+  // The api call failed or refused the sign-in (SdkHost's SignInCallFailed and
+  // SignInRefused): a screen shows refusalText, or its own line for "", never
+  // `error`, which keeps the raw words, Go's or the server's, for the log, the
+  // can't-reach check and the machine tokens. False for a failure of the app's
+  // own flow (a wallet bridge's, a browser return's), which carries its words.
+  bool apiFailed = false;
+  // With apiFailed: the server's words for its refusal, by the sdk's one rule
+  // for a failed sign-in's words on every app (urnet::signInErrorText); "" when
+  // it sent none a person can read and when the call itself failed (offline, a
+  // timeout, a refusal by HTTP status). A single sign-on's refusal carries the
+  // server's words or the provider's own line (SignInRefusalWords).
+  std::string refusalText;
 };
 
 // Outcome of the authLogin account discovery (macOS LoginInitialViewModel
@@ -102,7 +114,10 @@ struct LoginRouting {
   LoginRoute route = LoginRoute::Error;
   std::string userAuth;     // echoed user auth (password / create / verify)
   std::string authAllowed;  // comma-joined methods (IncorrectAuth)
-  std::string error;
+  std::string error;        // raw, never shown: for the log and the can't-reach check
+  // Error: the server's words for its refusal (AuthResult::refusalText), "" for
+  // the screen's own line
+  std::string refusalText;
 };
 
 // Everything the create-network form collects (macOS CreateNetworkView).
@@ -206,20 +221,21 @@ struct LiveStats {
   int64_t gridHeight = 0;  // grid rows
 
   // ---- aggregate connection health (#27) ----
+  // The presented controller's display state (ConnectSnapshot.DisplayState,
+  // a ConnectDisplay* value): the sdk's one verdict on the connection, which
+  // every app draws (owner, 2026-12-08: "Extras for all apps") — connected by
+  // the count-based rule, finding providers, the degrade hold and degraded
+  // after it, failed. Empty with no controller presented, and cleared by the
+  // rpc-only and service-down clamps.
+  std::string displayState;
   // THE state every user-facing surface renders — status line, strip, tray.
-  // Derived in ReadStats by the one Tracker in SdkHost (ConnectionHealth.h has
-  // the transition table and the reasons), so every snapshot carries a health
-  // reading consistent with the other fields in the SAME snapshot. Defaults to
-  // NoService, the state that claims least.
+  // Derived in ReadStats by the one Tracker in SdkHost from the display state
+  // and this platform's own facts (ConnectionHealth.h), so every snapshot
+  // carries a health reading consistent with the other fields in the SAME
+  // snapshot. Defaults to NoService, the state that claims least. The sdk's
+  // controller tells its snapshot listener when its degrade hold runs out, so
+  // no clock here has to ask again.
   urnw::health::State health = urnw::health::State::NoService;
-  // Grid cells in the Added state — the app-side "proven" count.
-  int64_t provenProviderCount = 0;
-  // Non-zero while a degrade hold is pending: the steady-clock millis at which
-  // the CLOCK (not a new SDK event) changes the answer. Whoever renders health
-  // must ask for a fresh snapshot then (ConnectPage does, from its 1s tick,
-  // via RepublishStats) — grid events stop arriving exactly when everything is
-  // stuck, so waiting for one would hold "Connected" over a dead window.
-  int64_t healthReevalAtMillis = 0;
 
   // ---- window honesty (connect-flow reliability, track 2) ----
   // The SDK's stall diagnosis for a still-forming window (WindowStatus.
@@ -862,7 +878,10 @@ class SdkHost {
   // Create; the pending jwt is dropped either way.
   struct InstantAccount {
     bool ok = false;
-    std::string error;
+    std::string error;  // raw, never shown: for the log
+    // the server's words for its refusal (AuthResult::refusalText), "" for the
+    // screen's own line
+    std::string refusalText;
     // shown once by the display sheet; never logged, never persisted here
     std::string seedphrase;
   };
@@ -1563,10 +1582,9 @@ class SdkHost {
   // publish worker, since its DeviceRemote getters wait on the device's state
   // lock, which a connect write holds through its rpc for up to the rpc
   // timeout. Requests while a read runs fold into one more read. For the
-  // window's resync when it shows, and for LiveStats::healthReevalAtMillis:
-  // the degrade hold expires on the clock, and this is the clock's way to reach
-  // every consumer (window AND tray) through the one existing path instead of a
-  // side-channel that could disagree with it. Any thread.
+  // window's resync when it shows, reaching every consumer (window AND tray)
+  // through the one existing path instead of a side-channel that could
+  // disagree with it. Any thread.
   void RepublishStats() { statsPublisher_.Request(); }
 
   // ---- connect drawer (stats cards + sheets) -------------------------------
@@ -3684,8 +3702,8 @@ class SdkHost {
   // mutex_ for seconds, and with mutex_ already held, for SubscribeStats' snapshot
   // and for the listeners ConnectLocked's write tells inline on the session
   // worker), and the tracker is folded in at the end of ReadStats. The
-  // lock covers Update/ReevalAtMillis as one unit and NoteNewAttempt from the
-  // session worker; it is held across nothing else.
+  // lock covers Update and NoteNewAttempt from the session worker; it is held
+  // across nothing else.
   mutable std::mutex healthMutex_;
   health::Tracker healthTracker_;
   // The last read sequence ReadStats handed out (LiveStats::readSequence).

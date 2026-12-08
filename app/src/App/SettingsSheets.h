@@ -560,25 +560,27 @@ class ReferralNetworkSheet : public std::enable_shared_from_this<ReferralNetwork
 
 // ---- Blocked locations (apple BlockedLocationsView + AddBlockedLocationSheet)
 //
-// The list and the add-a-country picker in one sheet: the picker is a search
-// over Api::getProviderLocations filtered to country rows, which is what iOS's
-// add sheet lists.
+// The list and the add-a-country picker in one sheet, drawn from the sdk's
+// BlockedLocationsViewController: the network's blocked locations, the
+// countries a block can add (every provider country not blocked yet, matched
+// by the search), and the blocks and unblocks with their errors.
 class BlockedLocationsSheet : public std::enable_shared_from_this<BlockedLocationsSheet> {
  public:
   static std::shared_ptr<BlockedLocationsSheet> Create(
       winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk);
+  ~BlockedLocationsSheet();
 
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog Dialog() const { return dialog_; }
 
  private:
   explicit BlockedLocationsSheet(SdkHost& sdk) : sdk_(sdk) {}
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
-  void LoadBlocked();
-  void LoadCountries();
+  // opens the controller; with no session nothing is asked
+  void Open();
+  // the controller's snapshot, read on the UI thread
+  void Publish();
   void RenderBlocked();
   void RenderCountries();
-  void Block(std::string const& locationId);
-  void Unblock(std::string const& locationId);
   void ShowError(winrt::hstring const& message);
 
   SdkHost& sdk_;
@@ -589,14 +591,11 @@ class BlockedLocationsSheet : public std::enable_shared_from_this<BlockedLocatio
   winrt::Microsoft::UI::Xaml::Controls::StackPanel countryPanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock errorText_{nullptr};
 
-  std::vector<urnet::BlockedLocation> blocked_;
-  // country_location_id -> display name, from getProviderLocations
-  std::vector<std::pair<std::string, std::string>> countries_;
-  bool loadingCountries_ = false;
-  // Both lists carry their own terminal state: without them a 401 arrived as an
-  // empty list and rendered as the reassuring "No blocked locations".
-  rows::FieldState blockedState_ = rows::FieldState::Loading;
-  rows::FieldState countriesState_ = rows::FieldState::Loading;
+  std::optional<urnet::BlockedLocationsViewController> controller_;
+  std::optional<urnet::Sub> controllerSub_;
+  // the controller's last snapshot; with no session there is none
+  std::optional<urnet::BlockedLocationsSnapshot> snapshot_;
+  bool noSession_ = false;
 };
 
 // ---- Excluded exit locations (sdk exit_location_preferences.go) ----------
