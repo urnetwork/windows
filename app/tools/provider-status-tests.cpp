@@ -1,8 +1,9 @@
 // Executable spec for the Earnings provider status
 // (App/ProviderStatusPresentation.h, support part P008, phase 2): the Demand
-// histogram's bars, total and empty state; the states table (loading,
-// unavailable, hidden, empty, bars, and when Why? and the server's reason
-// join); the line under the provide mode row, local reason first; every Why?
+// histogram's bars, total and empty state; the sdk's demand view mapped onto
+// the page's sections (loading, unavailable, empty, bars, and when Why? and
+// the server's reason join; the states themselves are the sdk's rule, tested
+// there); the line under the provide mode row, local reason first; every Why?
 // row's label, value, help and tint; the SN25 data, this device's lines and
 // when the network's unpaid data provided shows; the locale percent; and the
 // readings a status read on the api keeps for the provider-only device
@@ -12,9 +13,10 @@
 //
 // With URNW_PROVIDER_STATUS_TESTS_SDK the same cases run on the generated
 // header's own structs (urnet::ProviderStatus, ProviderRankingNumber,
-// ProviderStatusCountry), and a provider status parsed through the header's
-// json conversions goes through the whole page model; the sdk's reason and
-// number constants are checked against the presentation's keys. The header
+// ProviderStatusCountry), a provider status parsed through the header's json
+// conversions goes through the whole page model with the sdk's own demand
+// view (urnet::providerDemandViewFor); the sdk's reason and number constants
+// are checked against the presentation's keys. The header
 // needs nlohmann/json; both are system includes because the generated code
 // does not build with -Wextra -Werror:
 //
@@ -124,7 +126,14 @@ struct Status {
 #if defined(URNW_PROVIDER_STATUS_TESTS_SDK)
 using NetworkProvided = urnet::ProviderStatusNetworkProvided;
 using Result = urnet::GetProviderStatusResult;
+using Demand = urnet::ProviderDemandView;
 #else
+// The sdk's ProviderDemandView, by the generated wrapper's names and types.
+struct Demand {
+  std::string Area;
+  bool ShowsWhy = false;
+  bool OffersRetry = false;
+};
 struct NetworkProvided {
   int64_t epoch = 0;
   int64_t usage_byte_count = 0;
@@ -179,6 +188,14 @@ ReasonLine MakeReasonLine(const std::string& label, std::optional<int64_t> count
 Number WithReasonLines(Number number, std::vector<ReasonLine> lines) {
   number.reason_lines = std::move(lines);
   return number;
+}
+
+// a demand view as the sdk answers it
+Demand MakeDemand(const std::string& area, bool showsWhy) {
+  Demand demand;
+  demand.Area = area;
+  demand.ShowsWhy = showsWhy;
+  return demand;
 }
 
 Status MakeStatus(const std::string& reason, const std::string& reasonText) {
@@ -292,7 +309,6 @@ std::optional<ps::NumberRow<std::string>> Row(const Number& number) {
 
 const char* AreaName(ps::DemandArea area) {
   switch (area) {
-    case ps::DemandArea::Hidden: return "Hidden";
     case ps::DemandArea::Loading: return "Loading";
     case ps::DemandArea::Unavailable: return "Unavailable";
     case ps::DemandArea::Empty: return "Empty";
@@ -392,54 +408,53 @@ int main() {
     Check(clamped.fractions[3] == 0.0 && clamped.total == 5, "a negative count is 0");
   }
 
-  // ---- the states table ----
+  // ---- the sdk's demand view, mapped onto the sections ----
   {
     using ps::DemandArea;
-    CheckSections({DemandArea::Loading, false, false}, ps::SectionsFor(false, false, false, false, true),
-                  "not loaded, no error");
-    CheckSections({DemandArea::Unavailable, false, false}, ps::SectionsFor(false, true, false, false, true),
-                  "not loaded, error (the 404 before deploy)");
-    CheckSections({DemandArea::Hidden, false, false}, ps::SectionsFor(true, false, false, false, true),
-                  "loaded, no status for this device");
-    CheckSections({DemandArea::Unavailable, true, true}, ps::SectionsFor(true, false, true, false, true),
-                  "loaded, status without appearances");
-    CheckSections({DemandArea::Empty, true, true}, ps::SectionsFor(true, false, true, true, true),
-                  "loaded, all zero");
-    CheckSections({DemandArea::Bars, true, true}, ps::SectionsFor(true, false, true, true, false),
-                  "loaded");
-    // a later failed poll keeps the last snapshot
-    CheckSections({DemandArea::Bars, true, true}, ps::SectionsFor(true, true, true, true, false),
-                  "loaded, then a failed poll");
-    CheckSections({DemandArea::Hidden, false, false}, ps::SectionsFor(true, true, false, false, true),
-                  "loaded without a status, then a failed poll");
+    CheckText("loading", ps::kAreaLoading, "the sdk's loading");
+    CheckText("unavailable", ps::kAreaUnavailable, "the sdk's unavailable");
+    CheckText("empty", ps::kAreaEmpty, "the sdk's empty");
+    CheckText("bars", ps::kAreaBars, "the sdk's bars");
+    CheckSections({DemandArea::Loading, false, false}, ps::SectionsFor(ps::kAreaLoading, false),
+                  "loading");
+    // the sdk's answer for a poll with no status for this device: shown with
+    // the plots, never hidden, and nothing of a status follows
+    CheckSections({DemandArea::Unavailable, false, false},
+                  ps::SectionsFor(ps::kAreaUnavailable, false), "unavailable, no status");
+    CheckSections({DemandArea::Unavailable, true, true},
+                  ps::SectionsFor(ps::kAreaUnavailable, true),
+                  "unavailable with a status: Why? and the server's reason join");
+    CheckSections({DemandArea::Empty, true, true}, ps::SectionsFor(ps::kAreaEmpty, true), "empty");
+    CheckSections({DemandArea::Bars, true, true}, ps::SectionsFor(ps::kAreaBars, true), "bars");
+    CheckSections({DemandArea::Unavailable, true, true}, ps::SectionsFor("a_future_area", true),
+                  "an area this build does not know reads as unavailable");
   }
   {
-    // the same table from the controller's readings
+    // the view: the histogram from this device's status, the sections from
+    // the sdk's view of the same readings
     using ps::DemandArea;
     const std::optional<Status> none;
-    CheckSections({DemandArea::Loading, false, false}, ps::ViewFor(false, false, none).sections,
-                  "view: before the first poll");
-    CheckSections({DemandArea::Unavailable, false, false}, ps::ViewFor(false, true, none).sections,
-                  "view: no controller or a failed poll");
-    CheckSections({DemandArea::Hidden, false, false}, ps::ViewFor(true, false, none).sections,
-                  "view: no status for this device");
-    const std::optional<Status> bare = MakeStatus("none", "");
-    CheckSections({DemandArea::Unavailable, true, true}, ps::ViewFor(true, false, bare).sections,
-                  "view: a status without appearances");
-    const std::optional<Status> zero = WithCounts(MakeStatus("none", ""), Sixty(0));
-    CheckSections({DemandArea::Empty, true, true}, ps::ViewFor(true, false, zero).sections,
-                  "view: all zero");
+    CheckSections({DemandArea::Unavailable, false, false},
+                  ps::ViewFor(std::optional<Demand>{}, none).sections,
+                  "view: no demand view reads as unavailable");
+    CheckSections({DemandArea::Loading, false, false},
+                  ps::ViewFor(std::optional<Demand>(MakeDemand(ps::kAreaLoading, false)), none).sections,
+                  "view: loading");
     std::vector<int64_t> counts = Sixty(0);
     counts[59] = 3;
     const std::optional<Status> some = WithCounts(MakeStatus("none", ""), counts);
-    const ps::View view = ps::ViewFor(true, false, some);
+    const ps::View view =
+        ps::ViewFor(std::optional<Demand>(MakeDemand(ps::kAreaBars, true)), some);
     CheckSections({DemandArea::Bars, true, true}, view.sections, "view: counts");
     CheckEq(3, view.histogram.total, "view: the total");
-    // an appearances object without its list draws the empty chart
+    Check(view.histogram.fractions[59] == 1.0, "view: the bars are the status's counts");
+    // an appearances object without its list draws no bar
     Status listless = MakeStatus("none", "");
     listless.appearances = Appearances{};
-    CheckSections({DemandArea::Empty, true, true}, ps::ViewFor(true, false, std::optional<Status>(listless)).sections,
-                  "view: appearances without counts");
+    const ps::View empty = ps::ViewFor(std::optional<Demand>(MakeDemand(ps::kAreaEmpty, true)),
+                                       std::optional<Status>(listless));
+    CheckSections({DemandArea::Empty, true, true}, empty.sections, "view: appearances without counts");
+    Check(empty.histogram.empty, "view: no counts, no bars");
   }
 
   // ---- the reason codes ----
@@ -626,9 +641,6 @@ int main() {
       status.client_id = id;
       return status;
     };
-    const auto viewOf = [](const ps::Readings<Status>& readings) {
-      return ps::ViewFor(readings.loaded, !readings.error.empty(), readings.status);
-    };
     std::vector<int64_t> counts = Sixty(0);
     counts[59] = 3;
     Result result;
@@ -639,26 +651,19 @@ int main() {
     };
 
     ps::Readings<Status> readings;
-    CheckSections({ps::DemandArea::Loading, false, false}, viewOf(readings).sections,
-                  "api: before any answer");
+    Check(!readings.loaded && readings.error.empty() && !readings.status, "api: before any answer");
     readings.Answered(result, self);
     Check(readings.loaded && readings.error.empty(), "api: an answer loads and clears the error");
     Check(readings.status && readings.status->reason == "none",
           "api: the first row whose client id is this device's");
-    CheckSections({ps::DemandArea::Bars, true, true}, viewOf(readings).sections,
-                  "api: this device's histogram");
 
     readings.Failed("404 Not Found");
     Check(readings.loaded && readings.status && readings.status->reason == "none" &&
               readings.error == "404 Not Found",
           "api: a failed poll keeps the last snapshot and records the error");
-    CheckSections({ps::DemandArea::Bars, true, true}, viewOf(readings).sections,
-                  "api: the area keeps the snapshot after a failed poll");
 
     readings.Answered(result, "018f2b1e-0000-7000-8000-00000000ffff");
     Check(readings.loaded && !readings.status, "api: no row for this device is no status");
-    CheckSections({ps::DemandArea::Hidden, false, false}, viewOf(readings).sections,
-                  "api: no row for this device");
     readings.Answered(Result{}, self);
     Check(readings.loaded && !readings.status, "api: an answer with no list is no status");
     readings.Answered(result, "");
@@ -668,8 +673,6 @@ int main() {
     failed.Failed("");
     Check(!failed.loaded && failed.error == "no provider status",
           "api: a failure with no message still reads as one");
-    CheckSections({ps::DemandArea::Unavailable, false, false}, viewOf(failed).sections,
-                  "api: a failure before any answer is unavailable, never loading for good");
 
     ps::Readings<Status> fetched;
     fetched.Fetched(std::optional<Result>{}, std::optional<std::string>{"timeout"}, self);
@@ -790,7 +793,7 @@ int main() {
     document["appearances"]["appearances_per_minute"] = counts;
     const std::optional<urnet::ProviderStatus> status = document.get<urnet::ProviderStatus>();
 
-    const ps::View view = ps::ViewFor(true, false, status);
+    const ps::View view = ps::ViewFor(urnet::providerDemandViewFor(true, false, status), status);
     CheckSections({ps::DemandArea::Bars, true, true}, view.sections, "sdk: the area");
     CheckEq(5, view.histogram.total, "sdk: the total");
     Check(view.histogram.fractions[0] == 0.25 && view.histogram.fractions[59] == 1.0, "sdk: the bars");
@@ -815,8 +818,21 @@ int main() {
     // a status the server could not read the histogram for
     document.erase("appearances");
     const std::optional<urnet::ProviderStatus> without = document.get<urnet::ProviderStatus>();
-    CheckSections({ps::DemandArea::Unavailable, true, true}, ps::ViewFor(true, false, without).sections,
+    CheckSections({ps::DemandArea::Unavailable, true, true},
+                  ps::ViewFor(urnet::providerDemandViewFor(true, false, without), without).sections,
                   "sdk: no appearances");
+    // a poll with no status for this device: unavailable, not hidden
+    const std::optional<urnet::ProviderStatus> noStatus;
+    CheckSections({ps::DemandArea::Unavailable, false, false},
+                  ps::ViewFor(urnet::providerDemandViewFor(true, false, noStatus), noStatus).sections,
+                  "sdk: no status for this device");
+    CheckSections({ps::DemandArea::Loading, false, false},
+                  ps::ViewFor(urnet::providerDemandViewFor(false, false, noStatus), noStatus).sections,
+                  "sdk: before the first poll");
+    CheckText(urnet::ProviderDemandAreaLoading, ps::kAreaLoading, "sdk: loading's spelling");
+    CheckText(urnet::ProviderDemandAreaUnavailable, ps::kAreaUnavailable, "sdk: unavailable's spelling");
+    CheckText(urnet::ProviderDemandAreaEmpty, ps::kAreaEmpty, "sdk: empty's spelling");
+    CheckText(urnet::ProviderDemandAreaBars, ps::kAreaBars, "sdk: bars' spelling");
   }
   {
     // GET /network/provider-status as the api hands it over, read for the
@@ -836,7 +852,10 @@ int main() {
     Check(readings.loaded && readings.status && readings.status->reason == "egress_unprobed",
           "sdk: the provider-only device's row from the api's answer");
     CheckSections({ps::DemandArea::Empty, true, true},
-                  ps::ViewFor(readings.loaded, !readings.error.empty(), readings.status).sections,
+                  ps::ViewFor(urnet::providerDemandViewFor(readings.loaded, !readings.error.empty(),
+                                                           readings.status),
+                              readings.status)
+                      .sections,
                   "sdk: a row with an empty histogram");
   }
   {

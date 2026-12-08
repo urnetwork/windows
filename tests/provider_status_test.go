@@ -61,7 +61,8 @@ func TestProviderStatusPresentation(t *testing.T) {
 // presentation's. The header is git-ignored (fetch-deps unpacks it into
 // app/third_party/urnetwork-sdk/<arch>; URNETWORK_SDK_INCLUDE names another
 // directory) and needs nlohmann/json, so a host without them skips this, and
-// so does a copy from before the provider status API or its SN25 data.
+// so does a copy from before the provider status API, its SN25 data or its
+// demand view.
 func TestProviderStatusPresentationAgainstSdkHeader(t *testing.T) {
 	root := repositoryRoot(t)
 	sdkDir := providerStatusSdkHeaderDir(t, root)
@@ -82,7 +83,7 @@ func TestProviderStatusPresentationAgainstSdkHeader(t *testing.T) {
 }
 
 // The directory of a urnetwork_sdk.hpp that has the provider status API with
-// its SN25 data, or "".
+// its SN25 data and its demand view, or "".
 func providerStatusSdkHeaderDir(t *testing.T, root string) string {
 	t.Helper()
 	explicit := os.Getenv("URNETWORK_SDK_INCLUDE")
@@ -102,11 +103,12 @@ func providerStatusSdkHeaderDir(t *testing.T, root string) string {
 			continue
 		}
 		if !strings.Contains(string(header), "class ProviderStatusViewController final") ||
-			!strings.Contains(string(header), "struct ProviderStatusProvided {") {
+			!strings.Contains(string(header), "struct ProviderStatusProvided {") ||
+			!strings.Contains(string(header), "struct ProviderDemandView {") {
 			if dir == explicit {
-				t.Fatalf("URNETWORK_SDK_INCLUDE=%s: urnetwork_sdk.hpp has no provider status API with its SN25 data", explicit)
+				t.Fatalf("URNETWORK_SDK_INCLUDE=%s: urnetwork_sdk.hpp has no provider status API with its SN25 data and demand view", explicit)
 			}
-			t.Logf("%s: urnetwork_sdk.hpp predates the provider status API or its SN25 data", dir)
+			t.Logf("%s: urnetwork_sdk.hpp predates the provider status API, its SN25 data or its demand view", dir)
 			continue
 		}
 		return dir
@@ -208,13 +210,13 @@ func TestProviderStatusWiring(t *testing.T) {
 		"providerStatusVc_->getProviderStatus()",
 		"ApplyProviderStatus();")
 	requireAll("WalletPage::ProviderStatusView", body("providerstatus::View WalletPage::ProviderStatusView() const {"),
-		"providerstatus::ViewFor(providerStatusLoaded_",
-		"(!providerStatusVc_ && !providerOnlySource_) ||",
-		"!providerStatusError_.empty()")
+		"(!providerStatusVc_ && !providerOnlySource_) || !providerStatusError_.empty();",
+		"urnet::providerDemandViewFor(providerStatusLoaded_, fetchFailed, providerStatus_)",
+		"providerstatus::ViewFor(")
 	render := body("void WalletPage::ApplyProviderStatus() {")
 	requireAll("WalletPage::ApplyProviderStatus", render,
 		"statsSections_ && statsSections_->providerVisible",
-		"w_.WalletProviderDemandRow().Visibility(shown(plots && sections.area != DemandArea::Hidden));",
+		"w_.WalletProviderDemandRow().Visibility(shown(plots));",
 		"w_.WalletProviderWhyRow().Visibility(shown(plots && sections.why));",
 		`Loc("loading")`,
 		`Loc("provider_status_unavailable")`,
