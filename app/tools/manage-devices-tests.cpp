@@ -112,7 +112,7 @@ void TestTheListsState() {
   Check(StatusOf(snapshot, false).lineKey == std::string(kSignInRequiredKey),
         "no credential at all: the same");
 
-  snapshot.addRetryCount = 1;
+  snapshot.connectingThisDevice = true;
   status = StatusOf(snapshot, true);
   Check(status.lineKey == std::string(kConnectingKey) && !status.error,
         "a removal freed a slot: connecting this device");
@@ -120,6 +120,10 @@ void TestTheListsState() {
   Check(StatusOf(snapshot, true).lineKey == std::string(kLoadFailedKey),
         "a failure says more than the connecting line");
   snapshot.errorId.clear();
+  // the sdk's time passed: the line goes, with the sheet still open
+  snapshot.connectingThisDevice = false;
+  Check(StatusOf(snapshot, true).lineKey == nullptr,
+        "connecting ends when the sdk stops saying it");
 
   snapshot.removingClientId = "c1";
   Check(!StatusOf(snapshot, true).removeEnabled, "one removal at a time");

@@ -2268,6 +2268,10 @@ cách đúng đắn</value>
     <value>Hệ số quốc gia</value>
     <comment>Call to action</comment>
   </data>
+  <data name="crash_report_prompt" xml:space="preserve">
+    <value>Ứng dụng đã đóng bất ngờ. Gửi báo cáo sự cố để giúp chúng tôi khắc phục lỗi?</value>
+    <comment>The dialog the app shows when it starts after it closed unexpectedly (it crashed) and crash reports are stored on the device: asks whether to send them so the problem can be fixed. It is the dialog's only text, over two buttons: Send and Don't send (dont_send). Nothing is sent unless the user taps Send.</comment>
+  </data>
   <data name="create" xml:space="preserve">
     <value>Tạo</value>
     <comment>Call to action</comment>
@@ -4407,6 +4411,10 @@ cách đúng đắn</value>
   <data name="dont_see_it" xml:space="preserve">
     <value>Không thấy?</value>
     <comment>Prompt shown when user doesn't see the verification email or SMS.</comment>
+  </data>
+  <data name="dont_send" xml:space="preserve">
+    <value>Không gửi</value>
+    <comment>Button of the crash report dialog (crash_report_prompt), beside Send (send): the crash reports are not sent, and are deleted from the device.</comment>
   </data>
   <data name="earn_more_bullet_stay_connected" xml:space="preserve">
     <value>Kết nối hàng ngày = Kiếm tới {} GiB/ngày</value>
@@ -7814,6 +7822,10 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <value>Mã này đã được sử dụng hết</value>
     <comment>Call to action</comment>
   </data>
+  <data name="referral_code_check_failed" xml:space="preserve">
+    <value>Không thể kiểm tra mã này. Mã sẽ được kiểm tra khi bạn tạo mạng.</value>
+    <comment>Sign-up: the neutral note under the optional referral code field when its check could not reach the server (the sdk's ReferralCodeVerdictCheckFailed). Not an error and not a verdict on the code: the code still goes with network create, and the server checks it there.</comment>
+  </data>
   <data name="referral_code_load_failed" xml:space="preserve">
     <value>Không thể tải mã giới thiệu của bạn.</value>
     <comment>Shown in the referral panel in place of the code when fetching the referral code failed; a Retry button follows.</comment>
@@ -7858,9 +7870,9 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <value>Chào đón hoàng gia!</value>
     <comment>Celebration headline shown the moment a referral code is accepted (signup bonus sheet and the settings referral sheet). Royal king-frog theme, matches the ur.io referral panel.</comment>
   </data>
-  <data name="referral_royal_welcome_detail" xml:space="preserve">
-    <value>Đã xác nhận giới thiệu — bạn và bạn bè của bạn mỗi người nhận +{} GiB/ngày dữ liệu miễn phí, trọn đời.</value>
-    <comment>Detail line under the royal-welcome headline when a referral code is accepted. {data} is the daily bonus in GiB each side earns (pro.yml referral, currently 3).</comment>
+  <data name="referral_royal_welcome_bonuses" xml:space="preserve">
+    <value>Đã xác nhận giới thiệu — bạn nhận +{0} GiB/ngày và bạn bè của bạn nhận +{1} GiB/ngày dữ liệu miễn phí, trọn đời.</value>
+    <comment>Detail line under the royal-welcome headline when a referral code is accepted. {you} is the daily bonus in GiB the network that entered the code earns (pro.yml referred_bonus); {friend} is the daily bonus its referrer earns for the referral (pro.yml referral_bonus). Both come from the referral terms the server reports, currently 3 each.</comment>
   </data>
   <data name="referral_royalty" xml:space="preserve">
     <value>Bạn là bậc thầy giới thiệu!</value>

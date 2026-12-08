@@ -1303,21 +1303,25 @@ class SdkHost {
   // answered then.
   void ConnectSelected();
   void Disconnect();
-  // The start-connect gate. facts gives urnw::balance::StartConnectFacts for
-  // this instant; upgrade shows the upgrade path in place of a blocked
-  // connect, and is handed the refused gesture (the same gesture, asked anew)
-  // so the balance recovery can run it once data is back; fetchBalance fetches
-  // the subscription balance and calls its argument once the fetch settles
-  // (succeeded, failed or timed out). All are called on the caller's thread,
-  // which for every connect entry point is the UI thread. Unset, every connect
-  // is admitted.
-  void SetStartConnectGate(std::function<urnw::balance::StartConnectFacts()> facts,
-                           std::function<void(std::function<void()>)> upgrade,
-                           std::function<void(std::function<void()>)> fetchBalance) {
-    startConnectFacts_ = std::move(facts);
+  // The start-connect gate's app side; the decision is the sdk's (StartGate).
+  // upgrade shows the upgrade path in place of a blocked connect, and is
+  // handed the refused gesture (the same gesture, asked anew) so the balance
+  // recovery can run it once data is back; it is called on the UI thread.
+  // post runs a function on the UI thread: the sdk answers a gesture that
+  // waited on a stale balance on its own thread.
+  void SetStartConnectGate(std::function<void(std::function<void()>)> upgrade,
+                           std::function<void(std::function<void()>)> post) {
     startConnectUpgrade_ = std::move(upgrade);
-    startConnectFetchBalance_ = std::move(fetchBalance);
+    startConnectPost_ = std::move(post);
   }
+  // The network space's start gate (sdk connect_start_gate.go): whether a
+  // connect gesture may start, the out-of-balance latch that outlives a
+  // Disconnect and every session's DeviceRemote, and the start that waits on a
+  // stale balance. One per space, taken again wherever the space is replaced.
+  // Null before the sdk starts. The sdk object is safe for concurrent use;
+  // startGateMutex_ guards only which one is current, so the UI thread never
+  // waits on mutex_.
+  std::shared_ptr<urnet::ConnectStartGate> StartGate() const;
   // The user's connect gestures, for the balance recovery (BalanceGate.h,
   // BalanceRecovery): admitted runs when the gate lets a connect gesture
   // start (it replaces a connect still waiting on the balance), disconnected
@@ -1345,12 +1349,14 @@ class SdkHost {
   void SetGestureHandler(std::function<void(std::uint64_t, taphold::Kind)> handler) {
     onGesture_ = std::move(handler);
   }
-  // Whether a connect gesture may start now; when not, shows the upgrade path,
-  // or, on a stale balance, fetches it and runs `again` (the same gesture,
-  // asked anew) once the fetch settles, unless a newer tap, a disconnect or a
-  // sign-out came first (StartConnectWait.h). `what` names the entry point in
-  // the log.
-  bool AdmitStartConnect(const char* what, std::function<void()> again);
+  // Whether a connect gesture may start now, as the sdk's start gate answers
+  // for `gesture` (urnet::ConnectGesture*): when not, shows the upgrade path,
+  // or, while the sdk reads a stale balance, waits and runs `again` (the same
+  // gesture) past the gate once the answer admits it, unless a newer tap, a
+  // disconnect or a sign-out came first (StartConnectWait.h). A blocked
+  // gesture leaves the current connection as it is. `what` names the entry
+  // point in the log.
+  bool AdmitStartConnect(const char* gesture, const char* what, std::function<void()> again);
   // Runs a connect gesture the gate refused earlier (the one upgrade was
   // handed) past the gate, and not as a new gesture: the balance recovery
   // decided on a fresh balance that data is back. Also how it rebuilds a
@@ -1700,28 +1706,6 @@ class SdkHost {
   // (ApplyNetworkServer). Under no lock of this host's; the caller marshals.
   void SetAppearanceHandler(std::function<void(std::string appearance)> handler);
 
-  // ---- the Advanced row's chips (ConnectPage) ----
-  // The summary of the Advanced settings that are not the default, which the
-  // connect pane's Advanced row shows as chips. The sdk keeps the settings in
-  // the local state for the account (a sign-out clears them); its getters take
-  // its auth state lock, which a sign-in's write holds through its sync to
-  // disk, so the summary is read off the UI thread (advancedReader_) and the
-  // row asks the read that published last. The sdk's listener reads it again
-  // after every change, and the performance profile, which carries the
-  // settings, is built and set again (urnet::LocalState::buildPerformanceProfile).
-  // The editor reads the Advanced settings view controller (OpenAdvancedSettings).
-  struct AdvancedSettings {
-    // a read has published
-    bool read = false;
-    std::vector<urnet::AdvancedSummaryItem> summary;
-  };
-  // The summary as the newest read published it, and a read again. Safe on
-  // the UI thread. Not from the handler: its read would tell the handler again.
-  AdvancedSettings StoredAdvancedSettings();
-  // Told each read that publishes, with what it read, on the reader's thread,
-  // under no lock of this host's: the page marshals.
-  void SetAdvancedSettingsHandler(std::function<void(AdvancedSettings)> handler);
-
   // ---- the exit filter status (sdk Device.GetExitFilterStatus) ----
   // What the session's device says of the exits the Advanced settings allow
   // (urnet::ExitFilterStatus*), for the Advanced row's line: "" with no
@@ -1731,26 +1715,34 @@ class SdkHost {
   // Told each change, on the thread that saw it, under no lock of this host's.
   void SetExitFilterStatusHandler(std::function<void(std::string status)> handler);
 
-  // ---- the Advanced editor (sdk Device.OpenAdvancedSettingsViewController) ----
-  // One controller, open while the Advanced editor shows, on the session's
-  // device. Every rule of the editor is the controller's: the settings with
-  // their steppers' bounds, the chips, the carriers (asked, loading, failed),
-  // Fixed IP's backup and whether it applies, the exit filter status, and the
-  // speed check with its button and its rows as they draw. The editor draws
-  // its snapshot and calls its actions; nothing here decides. It opens on the
-  // write worker (it needs the device, which mutex_ guards) and hands the
-  // editor its snapshot at once, so the editor's first frame is drawn, then
-  // each snapshot its listener hears, on the sdk's thread, under no lock of
-  // this host's: the editor marshals. It closes with the editor; a session
-  // that ends closes it too, and the editor hears an empty snapshot (not
-  // Loaded), until the next session's drawer opens it again.
-  void OpenAdvancedSettings(std::function<void(urnet::AdvancedSettingsSnapshot)> changed);
-  void CloseAdvancedSettings();
+  // ---- the Advanced panel (sdk Device.OpenAdvancedSettingsViewController) ----
+  // One controller, open while the window presents with a session, as the
+  // connect screen is (SubscribeDrawer, ClosePresentationLocked): the connect
+  // pane's Advanced row draws its chips from it, and the editor all of it while
+  // it shows. Every rule of the panel is the controller's: the settings with
+  // their steppers' bounds and the row's chips, which rows pick and why one is
+  // greyed, the carriers (asked only while the picker wants them), Fixed IP's
+  // backup, the exit filter status, and the speed check with its button and
+  // its rows as they draw; nothing here decides. Kept open it asks nothing of
+  // the api: the settings, their bounds and chips are local reads made as it
+  // opens, so its snapshot read right after is loaded, and goes to the page at
+  // once. Then each snapshot its listener hears, on the sdk's thread, under no
+  // lock of this host's: the page marshals. A session that ends closes it, and
+  // the page hears an empty snapshot (not Loaded).
+  void SetAdvancedSettingsHandler(std::function<void(urnet::AdvancedSettingsSnapshot)> handler);
+  // The newest snapshot handed on, empty (not Loaded) with none: a copy, safe
+  // on the UI thread, for a row or an editor built before the next push.
+  urnet::AdvancedSettingsSnapshot AdvancedSnapshot();
   // Runs `action` on the open controller on the write worker, in the order
   // posted; dropped, and logged by `what`, with none open. Each action returns
   // at once and runs on the controller's own goroutine; its snapshot follows.
   void PostAdvancedAction(const char* what,
                           std::function<void(urnet::AdvancedSettingsViewController const&)> action);
+  // Whether the panel's carrier picker shows: the controller asks for the
+  // carriers only then (sdk SetCarriersWanted). Kept here, so a controller
+  // opened again under the picker (the drawer's bring-up, a new session)
+  // wants them too. Posted only when it changes. Any thread.
+  void SetAdvancedCarriersWanted(bool wanted);
   std::string StoredProvideControlMode();
   PerformanceSettings StoredPerformanceSettings();
   void SetExtenderStatusHandler(ExtenderStatusHandler h) {
@@ -1886,7 +1878,17 @@ class SdkHost {
   // The providers with an identity-verified e2e session, joined by egress
   // client id onto the provider-locations rows to badge the encrypted ones.
   // Same signal-only-listener + value-compare discipline as the locations feed.
+  // The rows are the sdk PostQuantumIdentityViewController's, with the
+  // canonical hash and its display forms.
   std::vector<ProviderIdentityRow> CurrentProviderIdentities();
+  // The SDK's PostQuantumIdentityViewController for this session: the device's
+  // own identity row and the providers' (getOwnIdentity,
+  // getProviderIdentityRows), whose hash forms every app draws as they are,
+  // and the listener Settings > Post-quantum identity follows while it shows.
+  // A SHARED reference, as ExtenderController's: its getters are DeviceRemote
+  // rpcs a caller makes off the UI thread, and the teardown may drop the
+  // host's reference meanwhile. Null with no presented session.
+  std::shared_ptr<urnet::PostQuantumIdentityViewController> PostQuantumIdentityController();
   // Drop a provider by its EGRESS client id and stop it being re-discovered for
   // the rest of this connection. Returns at once, as the drawer mutations do:
   // the removal is an rpc to the service, so it runs on the write worker
@@ -2003,18 +2005,11 @@ class SdkHost {
   // Null with no session -- the controller is opened from the device, and the
   // account section shows the NoDevice state rather than an editable form
   // backed by nothing.
-  std::shared_ptr<urnet::ExtenderViewController> ExtenderController();
   // The LEGACY single private extender (K6: "stays as an advanced field with
-  // its exclusive override"). It is a network-space VALUE, not one of the three
-  // the view controller edits, so it is read and written here.
-  //
-  // The write is safe against a live session: the space manager applies a
-  // change confined to the EXTENDER values -- and NetExtender is one of them --
-  // in place, restarting the space's network client and node rather than
-  // rebuilding the space, so the DeviceRemote bound to it and everything
-  // derived from it stay valid. An empty ip clears the override.
-  std::optional<urnet::NetExtender> CurrentNetExtender();
-  bool SetNetExtender(const std::optional<urnet::NetExtender>& value);
+  // its exclusive override") is read and saved through this controller too
+  // (getPrivateExtender, setPrivateExtender): the sdk's one save, in place on
+  // the device's space, with nothing written for an unchanged value.
+  std::shared_ptr<urnet::ExtenderViewController> ExtenderController();
   // "Reset extenders" (Account > Extenders; connect EXTENDER.md E7): this
   // installation's extender state back to a fresh install's. The app's own
   // space resets first (NetworkSpace::resetExtenders): everything it learned
@@ -3241,22 +3236,34 @@ class SdkHost {
   std::shared_ptr<ReengageInApp> reengage_;
   std::function<void(const std::string& url)> onOnboardingLink_;
   // SetStartConnectGate
-  std::function<urnw::balance::StartConnectFacts()> startConnectFacts_;
   std::function<void(std::function<void()>)> startConnectUpgrade_;
-  std::function<void(std::function<void()>)> startConnectFetchBalance_;
+  std::function<void(std::function<void()>)> startConnectPost_;
+  // StartGate(): the current space's gate, taken by RenewStartGateLocked,
+  // which requires mutex_ (it reads networkSpace_)
+  void RenewStartGateLocked();
+  mutable std::mutex startGateMutex_;
+  std::shared_ptr<urnet::ConnectStartGate> startGate_;
   // SetConnectGestureObserver (not userDisconnected_: that name is the session
   // worker's own fact, below)
   std::function<void()> connectAdmitted_;
   std::function<void()> onUserDisconnect_;
   // RetryRefusedConnect is running the refused gesture: the gate admits it
   bool retryingRefusedConnect_ = false;
-  // the one start waiting on its balance, and its handler (SetStartWaitHandler);
-  // UI thread only, as every connect entry point
+  // the one start waiting on its balance, its gesture and log name, and its
+  // handler (SetStartWaitHandler); UI thread only, as every connect entry point
   StartConnectWait startWait_;
+  std::function<void()> startWaitAgain_;
+  const char* startWaitWhat_ = "";
   std::function<void(StartWaitChange)> onStartWait_;
-  // The gate's FetchBalance: the start waits, and asks again once the fetch
-  // settles unless a newer tap, a disconnect or a sign-out came first.
-  void WaitForBalance(std::function<void()> again);
+  // The sdk reads a stale balance: the start waits, and its answer
+  // (StartGateAnswered) runs it, unless a newer tap, a disconnect or a
+  // sign-out came first. Returns the wait's token.
+  std::uint64_t WaitForGate(const char* what, std::function<void()> again);
+  // The sdk's answer to the start that waited with `token`, on the UI thread.
+  void StartGateAnswered(std::uint64_t token, const std::string& admission);
+  // A gesture the gate blocked: the views go back to the reported status, and
+  // the upgrade path opens with the refused gesture.
+  void BlockedByBalance(const char* what, std::function<void()> again);
   // Tells the views how a start that waited was answered (admitted or not),
   // when the gate answers it; nothing for a gesture that did not wait.
   void TellStartWaitOutcome(bool admitted);
@@ -3294,18 +3301,13 @@ class SdkHost {
   void WatchAppearanceLocked();
   // hands `appearance` to SetAppearanceHandler's handler, under no lock
   void TellAppearance(std::string appearance);
-  // The Advanced row's summary as the newest read published it, and the
-  // page's handler, under a leaf lock: no sdk call runs under it. The sdk's
-  // listener on the state localState_ names is set with it (WatchAdvancedLocked).
+  // The sdk's listener for the Advanced settings on the state localState_
+  // names (WatchAdvancedLocked), under a leaf lock: no sdk call runs under it.
   mutable std::mutex advancedSettingsMutex_;
-  AdvancedSettings advanced_;
-  std::function<void(AdvancedSettings)> advancedHandler_;
   std::optional<urnet::Sub> advancedSub_;
   // listens for the Advanced settings on the state localState_ names; called
   // right after each WatchAppearanceLocked, with mutex_ held
   void WatchAdvancedLocked();
-  // reads the summary through LocalStateForRead and publishes it (advancedReader_)
-  void ReadAdvancedSettings();
   // builds the performance profile again from the stored one, on the write
   // worker: the Advanced settings it carries changed
   void RebuildPerformanceProfile();
@@ -3326,7 +3328,7 @@ class SdkHost {
   void NoteExitFilterStatus(std::uint64_t generation, std::string status);
   // Device::getExitFilterStatus by the handle, off the pass and off mutex_
   void ReadExitFilterStatusOnWorker();
-  // The Advanced editor's controller, its listener and the editor's handler,
+  // The Advanced panel's controller, its listener and the page's handler,
   // under a leaf lock: no sdk call runs under it.
   std::mutex advancedVcMutex_;
   std::shared_ptr<urnet::AdvancedSettingsViewController> advancedVc_;
@@ -3334,19 +3336,23 @@ class SdkHost {
   std::function<void(urnet::AdvancedSettingsSnapshot)> advancedVcHandler_;
   // Each open takes the next: a snapshot of a controller closed since is not
   // handed on. And whether the open one's listener has handed one on, so the
-  // snapshot read at its open, which may be older, is not handed on after it.
-  // Under advancedVcPublishMutex_, which orders the pushes.
+  // snapshot read at its open, which may be older, is not handed on after it;
+  // and the newest handed on (AdvancedSnapshot). Under advancedVcPublishMutex_,
+  // which orders the pushes.
   std::mutex advancedVcPublishMutex_;
   std::uint64_t advancedVcGeneration_ = 0;
   bool advancedVcHeard_ = false;
-  // opens it on the session's device while the editor shows, closing one
-  // before it; caller holds mutex_
+  urnet::AdvancedSettingsSnapshot advancedSnapshot_;
+  // whether the carrier picker shows (SetAdvancedCarriersWanted): an open
+  // tells its controller
+  std::atomic<bool> advancedCarriersWanted_{false};
+  // opens it on the session's device, closing one before it; caller holds
+  // mutex_ (SubscribeDrawer)
   void OpenAdvancedSettingsLocked();
-  // closes the open one, and with `tellEditor` hands the editor, if it still
-  // shows, an empty snapshot; caller holds mutex_ (the editor, the session's
-  // end, an open)
-  void CloseAdvancedSettingsLocked(bool tellEditor);
-  // hands the editor `snapshot` of the controller of `generation`, unless it
+  // closes the open one, and with `tellPage` hands the page an empty
+  // snapshot; caller holds mutex_ (ClosePresentationLocked, an open)
+  void CloseAdvancedSettingsLocked(bool tellPage);
+  // hands the page `snapshot` of the controller of `generation`, unless it
   // closed since; `heard` is the listener's, the open's read is not
   void PushAdvancedSettings(std::uint64_t generation, urnet::AdvancedSettingsSnapshot snapshot, bool heard);
   std::shared_ptr<urnet::AdvancedSettingsViewController> AdvancedController();
@@ -3408,6 +3414,9 @@ class SdkHost {
   // takes for cache reads, and the ordering mutex_ -> drawerMutex_ is the one
   // every Publish* already uses, so this adds no new lock order.
   std::shared_ptr<urnet::ExtenderViewController> extenderVc_;
+  // the post quantum identity rows; shared_ptr under drawerMutex_, as
+  // extenderVc_ is: see PostQuantumIdentityController()
+  std::shared_ptr<urnet::PostQuantumIdentityViewController> pqiVc_;
   // per-peer contract rows: this single-feed VC (the client feed) owns the
   // egress+ingress coalescing, renewal atomicity, per-peer aggregation, the
   // closing/eject lifecycle, the at-top activity sort, the scrolled-away freeze,
@@ -3846,10 +3855,8 @@ class SdkHost {
   // reason.
   void ReadTransportDelayOnWorker();
   CoalescedWorker transportDelayReader_{[this] { ReadTransportDelayOnWorker(); }};
-  // The Advanced row's summary read and the exit filter status's, each off
-  // the UI thread and off mutex_: their getters wait on the sdk's auth state
-  // lock, or are rpcs. Stopped with statsPublisher_.
-  CoalescedWorker advancedReader_{[this] { ReadAdvancedSettings(); }};
+  // The exit filter status's read, off the UI thread and off mutex_: its
+  // getter is an rpc. Stopped with statsPublisher_.
   CoalescedWorker exitFilterReader_{[this] { ReadExitFilterStatusOnWorker(); }};
   // ---- the client limit feed (SetClientLimitHandler) ----
   // The slow-internet feed's shape, for the same reasons: the session's device

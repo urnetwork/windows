@@ -78,6 +78,9 @@ static_assert(std::string_view(urnet::ProviderSpeedToneWarning) == advanced::kTo
 static_assert(std::string_view(urnet::ProviderSpeedButtonTest) == advanced::kButtonTest);
 static_assert(std::string_view(urnet::ProviderSpeedButtonStop) == advanced::kButtonStop);
 static_assert(std::string_view(urnet::ProviderSpeedButtonDisabled) == advanced::kButtonDisabled);
+static_assert(std::string_view(urnet::AdvancedRowReasonNone) == advanced::kReasonNone);
+static_assert(std::string_view(urnet::AdvancedRowReasonUniqueIp) == advanced::kReasonUniqueIp);
+static_assert(std::string_view(urnet::AdvancedRowReasonFixedIpOff) == advanced::kReasonFixedIpOff);
 
 namespace {
 // country-code case folding for the dns pill: the sdk recommendation/color
@@ -461,19 +464,20 @@ void ConnectPage::OnConnectToggle(IInspectable const&, RoutedEventArgs const&) {
   // (a disconnect without the retry is the Disconnect beside it,
   // OnConnectFailedDisconnect)
   // Out of balance a connect starts nothing and the upgrade path shows instead
-  // (BalanceGate.h, start connect). Asked here, before the optimistic
-  // "Connecting" below, so a blocked press does not flash it; the button is
-  // disabled in that state, so this is the hero and a press racing the push.
+  // (the sdk's start gate, SdkHost::AdmitStartConnect). Asked here, before the
+  // optimistic "Connecting" below, so a blocked press does not flash it; the
+  // button is disabled in that state, so this is the hero and a press racing
+  // the push.
   //
-  // On a stale balance the gate fetches it first and then asks again; that
-  // second ask connects to the selection directly through the SdkHost entry
-  // points (process lifetime, and gated themselves), never through this page,
-  // which may be gone by then. The wait shows as connecting meanwhile
-  // (OnStartWaitChanged).
-  if (!Sdk().AdmitStartConnect("connect button", [retry] {
-        if (retry) Sdk().Disconnect();
-        Sdk().ConnectSelected();
-      })) {
+  // On a stale balance the sdk reads it first; once it admits the press, the
+  // press connects to the selection directly through the SdkHost entry points
+  // (process lifetime, past the gate), never through this page, which may be
+  // gone by then. The wait shows as connecting meanwhile (OnStartWaitChanged).
+  if (!Sdk().AdmitStartConnect(retry ? urnet::ConnectGestureRetry : urnet::ConnectGestureConnectButton,
+                               "connect button", [retry] {
+                                 if (retry) Sdk().Disconnect();
+                                 Sdk().ConnectSelected();
+                               })) {
     return;
   }
   // Connect to what the user PICKED. This button used to call
@@ -5200,16 +5204,18 @@ Controls::Border AdvancedChip(hstring const& text) {
 
 void ConnectPage::BuildAdvancedRow() {
   w_.AdvancedChips().Blocks().Append(documents::Paragraph());
-  // the published reads and each change after them (SdkHost's Advanced
-  // settings and exit filter status handlers): the handlers first, so a change
-  // between the two is not missed
+  // the Advanced panel's controller's snapshots (its newest, then each one
+  // after it) and the exit filter status's: the handlers first, so a change
+  // between the two is not missed. A snapshot draws the row and, while it
+  // shows, the editor
   auto queue = w_.DispatcherQueue();
-  Sdk().SetAdvancedSettingsHandler([queue, weak = w_.get_weak()](SdkHost::AdvancedSettings settings) {
-    queue.TryEnqueue([weak, settings = std::move(settings)] {
+  Sdk().SetAdvancedSettingsHandler([queue, weak = w_.get_weak()](urnet::AdvancedSettingsSnapshot snapshot) {
+    queue.TryEnqueue([weak, snapshot = std::move(snapshot)]() mutable {
       if (auto self = weak.get()) {
         auto& page = self->connect();
-        page.advanced_ = settings;
+        page.advanced_ = std::move(snapshot);
         page.ApplyAdvancedRow();
+        if (page.advancedSheet_) page.advancedSheet_->ApplySnapshot(page.advanced_);
       }
     });
   });
@@ -5222,7 +5228,7 @@ void ConnectPage::BuildAdvancedRow() {
       }
     });
   });
-  advanced_ = Sdk().StoredAdvancedSettings();
+  advanced_ = Sdk().AdvancedSnapshot();
   exitFilterStatus_ = Sdk().ExitFilterStatus();
   ApplyAdvancedRow();
 }
@@ -5232,10 +5238,11 @@ void ConnectPage::ApplyAdvancedRow() {
   if (paragraphs.Size() == 0) return;
   auto inlines = paragraphs.GetAt(0).as<documents::Paragraph>().Inlines();
   inlines.Clear();
-  // the sdk's summary, in its order: a chip for each setting that is not the
-  // default
+  // the controller's chips, in its order: one for each setting that is not
+  // the default
   std::wstring spoken{Loc("advanced")};
-  for (urnet::AdvancedSummaryItem const& item : advanced_.summary) {
+  static const urnet::AdvancedSummaryItemList kNoChips;
+  for (urnet::AdvancedSummaryItem const& item : advanced_.Chips ? *advanced_.Chips : kNoChips) {
     advanced::SummaryItem summary;
     summary.kind = item.kind;
     summary.minProviders = item.min_providers.value_or(0);
@@ -5277,24 +5284,15 @@ winrt::fire_and_forget ConnectPage::ShowAdvancedSheet() {
       return window && window->isPro();
     };
     advancedSheet_ = urnw::AdvancedSheet::Create(self->Content().XamlRoot(), Sdk(), std::move(actions));
-    // the sdk's Advanced settings view controller is the editor's while it
-    // shows (SdkHost::OpenAdvancedSettings): its snapshot at its open, then
-    // each change, marshalled here
-    auto queue = w_.DispatcherQueue();
-    Sdk().OpenAdvancedSettings([queue, weak = w_.get_weak()](urnet::AdvancedSettingsSnapshot snapshot) {
-      queue.TryEnqueue([weak, snapshot = std::move(snapshot)]() mutable {
-        if (auto window = weak.get()) {
-          auto& page = window->connect();
-          if (page.advancedSheet_) page.advancedSheet_->ApplySnapshot(std::move(snapshot));
-        }
-      });
-    });
+    // the panel's controller is open with the connect screen: the editor
+    // draws its newest snapshot at once, and the row's handler hands it each
+    // one after
+    advancedSheet_->ApplySnapshot(advanced_);
     co_await advancedSheet_->Dialog().ShowAsync();
     next = advancedSheet_->NextAfterClose();
     feature = advancedSheet_->NextFeature();
   } catch (...) {
   }
-  Sdk().CloseAdvancedSettings();
   advancedSheet_.reset();
   w_.SetSheetOpen(false);
   switch (next) {
