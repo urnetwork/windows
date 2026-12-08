@@ -152,6 +152,23 @@ inline constexpr State FromDisplayState(std::string_view display) {
   return State::Disconnected;
 }
 
+// The state this app renders in the sdk's display vocabulary, for the sdk's
+// rules that take one (urnet::connectDotToneFor): a state this platform
+// derives itself (a failed capture, a preparing tunnel, no service) reads as
+// the display state it looks like, so its dot is the sdk's tone for it.
+inline constexpr std::string_view ToDisplayState(State state) {
+  switch (state) {
+    case State::Connected: return "CONNECTED";
+    case State::Evaluating: return "FINDING_PROVIDERS";
+    case State::Degraded: return "DEGRADED";
+    case State::Failed: return "FAILED";
+    case State::Connecting: return "CONNECTING";
+    case State::NoService:
+    case State::Disconnected: return "DISCONNECTED";
+  }
+  return "DISCONNECTED";
+}
+
 // One snapshot of everything the derivation consumes. The caller (ReadStats)
 // fills it from facts it already holds; nothing here issues a call.
 struct Signals {

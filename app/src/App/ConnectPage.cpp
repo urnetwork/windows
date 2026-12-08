@@ -1076,6 +1076,21 @@ winrt::Microsoft::UI::Xaml::Controls::InfoBarSeverity ConnectPage::ApplyUpdateRe
   return InfoBarSeverity::Error;
 }
 
+namespace {
+
+// This page's colour for each of the sdk's dot tones (urnet::connectDotToneFor):
+// the connect globe's added provider dots' green for connected, the status
+// yellow while connecting or processing, the coral of a failure for degraded
+// and failed, and the idle blue.
+urnw::colors::ThemeColor DotForTone(const std::string& tone) {
+  if (tone == urnet::ConnectDotToneConnected) return urnw::colors::kProviderGreen;
+  if (tone == urnet::ConnectDotToneConnecting) return urnw::colors::kStatusConnecting;
+  if (tone == urnet::ConnectDotToneFailure) return urnw::colors::kUrCoral;
+  return urnw::colors::kStatusIdle;
+}
+
+}  // namespace
+
 // The connect status line, its dot, and the button label — android
 // ConnectStatusIndicator parity. Until now StatusText read the SERVICE tunnel
 // state and said only "Connected"/"Disconnected", while the SDK's four-state
@@ -1110,6 +1125,15 @@ void ConnectPage::ApplyConnectStatus() {
   // balance is mid-flight, and showing a warning for it would be wrong.
   const bool processing = w_.balanceConfirming();
   const bool outOfBalance = w_.outOfBalance();
+  // The status row's notice and the dot's tone are the sdk's (owner,
+  // 2026-12-08): the processing line every app shows while a purchase is
+  // confirmed, and the tone of the state this page renders, degraded and
+  // failed in the failure colour. This page keeps its colour for each tone
+  // (DotForTone) and its own platform states' colours below.
+  const std::string statusNotice = urnet::connectStatusNoticeFor(processing);
+  const bool processingLine = statusNotice == urnet::ConnectStatusNoticeProcessing;
+  const urnw::colors::ThemeColor toneDot = DotForTone(urnet::connectDotToneFor(
+      std::string(urnw::health::ToDisplayState(render)), statusNotice));
   // the banner's message, kept current while it is open (ApplyBalanceWarningMessage);
   // a refused start waiting on the balance keeps it open on its own
   if (urnw::balance::BannerOpen(outOfBalance || w_.dataLimit(), w_.balanceRecovery())) {
@@ -1126,8 +1150,7 @@ void ConnectPage::ApplyConnectStatus() {
       // the provider count lives in its own line below (ProviderCountText),
       // where android folds it into this string — desktop has room for both
       text = Loc("connected");
-      // the connect globe's added provider dots' green (kProviderGreen)
-      dot = urnw::colors::kProviderGreen;
+      dot = toneDot;
       heroConnection = urnw::ConnectCanvas::State::Connected;
       break;
     case Health::Evaluating:
@@ -1137,7 +1160,7 @@ void ConnectPage::ApplyConnectStatus() {
       // dots keep telling the same story instead of freezing mid-evaluation
       // under a green headline.
       text = Adv("conn_finding_providers", L"Finding providers…");
-      dot = urnw::colors::kStatusConnecting;
+      dot = toneDot;
       heroConnection = urnw::ConnectCanvas::State::Connecting;
       break;
     case Health::Degraded:
@@ -1146,13 +1169,13 @@ void ConnectPage::ApplyConnectStatus() {
       // click the recovery does not need. (Disconnect IS one click away — the
       // button below reads connectStatus_, which is still active here.)
       text = Adv("conn_degraded", L"Connection degraded — reconnecting");
-      dot = urnw::colors::kUrCoral;
+      dot = toneDot;
       heroConnection = urnw::ConnectCanvas::State::Connecting;
       break;
     case Health::Connecting:
       // android maps DESTINATION_SET and CONNECTING to one connecting state
       text = Loc("connecting_status_indicator");
-      dot = urnw::colors::kStatusConnecting;
+      dot = toneDot;
       heroConnection = urnw::ConnectCanvas::State::Connecting;
       break;
     case Health::Failed:
@@ -1162,7 +1185,7 @@ void ConnectPage::ApplyConnectStatus() {
       // its error form — this is a settled failure, not a transition, and the
       // climbing-dots animation would contradict the words.
       text = Adv("conn_failed", L"Couldn't connect");
-      dot = urnw::colors::kUrCoral;
+      dot = toneDot;
       heroConnection = urnw::ConnectCanvas::State::Error;
       break;
     case Health::NoService:
@@ -1205,7 +1228,7 @@ void ConnectPage::ApplyConnectStatus() {
         break;
       }
       text = Loc("disconnected");
-      dot = urnw::colors::kStatusIdle;
+      dot = toneDot;
       heroConnection = urnw::ConnectCanvas::State::Disconnected;
       break;
   }
@@ -1219,13 +1242,21 @@ void ConnectPage::ApplyConnectStatus() {
   // user picks one; the location and the setting stay as they are. The
   // decision is the SDK's (ConnectViewController.getPostQuantumUnavailable),
   // so this only renders it, never over a connection that has providers.
-  const bool postQuantumNotice = postQuantumUnavailable_ && render != Health::Connected;
+  // The processing line outranks it, as it does on every app.
+  const bool postQuantumNotice =
+      postQuantumUnavailable_ && render != Health::Connected && !processingLine;
   if (postQuantumNotice) {
     text = hstring{urnw::Format("post_quantum_no_exits",
                                 urnw::Widen(postQuantumUnavailableLocation_))};
     dot = urnw::colors::kUrCoral;
     // a settled state, not a transition: no climbing dots
     heroConnection = urnw::ConnectCanvas::State::Error;
+  }
+  // ---- a purchase being confirmed: the sdk's notice, the same line on every
+  // app, over the connection's words and this platform's own states ---------
+  if (processingLine) {
+    text = Loc("processing_subscription_balance");
+    dot = toneDot;
   }
   w_.PostQuantumNoticeActions().Visibility(postQuantumNotice ? Visibility::Visible
                                                              : Visibility::Collapsed);
@@ -1379,7 +1410,7 @@ void ConnectPage::ApplyConnectStatus() {
   // health switch above so it CANNOT disagree with the words; the two balance
   // states still layer over it, exactly as before.
   auto heroState = heroConnection;
-  if (processing) {
+  if (processingLine) {
     heroState = urnw::ConnectCanvas::State::Processing;
   } else if (outOfBalance || w_.dataLimit()) {
     heroState = urnw::ConnectCanvas::State::Error;

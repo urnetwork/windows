@@ -86,3 +86,44 @@ func TestConnectMainControlIsTheSdksRule(t *testing.T) {
 	requireNone(t, "BalanceGate.h", stripComments(readCommonSource(t, "BalanceGate.h")),
 		"DecideConnectButton", "watchdogFired", "ConnectButtonAction")
 }
+
+// The status row's processing line and its dot's tone are the sdk's (owner,
+// 2026-12-08: every app shows the same "Processing subscription balance..."
+// while a purchase is confirmed, and degraded takes the failure colour as
+// failed does): the page asks urnet::connectStatusNoticeFor and
+// urnet::connectDotToneFor with the state it renders, colours each tone, and
+// keeps its own colours only for this platform's states.
+func TestConnectStatusNoticeAndDotToneAreTheSdks(t *testing.T) {
+	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	status := functionBody(page, "void ConnectPage::ApplyConnectStatus()")
+	quitRequireSequence(t, "ConnectPage::ApplyConnectStatus", status,
+		regexp.QuoteMeta("const std::string statusNotice = urnet::connectStatusNoticeFor(processing);"),
+		regexp.QuoteMeta("const bool processingLine = statusNotice == urnet::ConnectStatusNoticeProcessing;"),
+		`const urnw::colors::ThemeColor toneDot = DotForTone\(urnet::connectDotToneFor\(\s*std::string\(urnw::health::ToDisplayState\(render\)\), statusNotice\)\);`,
+		`case Health::Connected:[^}]*?dot = toneDot;`,
+		`case Health::Evaluating:[^}]*?dot = toneDot;`,
+		`case Health::Degraded:[^}]*?dot = toneDot;`,
+		`case Health::Connecting:[^}]*?dot = toneDot;`,
+		`case Health::Failed:[^}]*?dot = toneDot;`,
+		`postQuantumUnavailable_ && render != Health::Connected && !processingLine;`,
+		`if \(processingLine\) \{\s*text = Loc\("processing_subscription_balance"\);\s*dot = toneDot;`,
+		`if \(processingLine\) \{\s*heroState = urnw::ConnectCanvas::State::Processing;`)
+	// the state-to-colour table is gone: the only colours left in the status
+	// switch are this platform's own states' (a capture still standing, the
+	// kill switch's floor) and the post-quantum notice's
+	switchBody := status[regexp.MustCompile(`switch \(render\) \{`).FindStringIndex(status)[0]:]
+	switchBody = switchBody[:regexp.MustCompile(`const bool postQuantumNotice =`).FindStringIndex(switchBody)[0]]
+	if n := regexp.MustCompile(`dot = urnw::colors::k`).FindAllStringIndex(switchBody, -1); len(n) != 2 {
+		t.Errorf("the status switch sets %d colours of its own, expected 2 (the capture and the kill switch's floor)", len(n))
+	}
+	toneColours := functionBody(page, "urnw::colors::ThemeColor DotForTone(const std::string& tone)")
+	quitRequireSequence(t, "DotForTone", toneColours,
+		regexp.QuoteMeta("if (tone == urnet::ConnectDotToneConnected) return urnw::colors::kProviderGreen;"),
+		regexp.QuoteMeta("if (tone == urnet::ConnectDotToneConnecting) return urnw::colors::kStatusConnecting;"),
+		regexp.QuoteMeta("if (tone == urnet::ConnectDotToneFailure) return urnw::colors::kUrCoral;"),
+		regexp.QuoteMeta("return urnw::colors::kStatusIdle;"))
+	keys := readAppSource(t, "Strings/windows-keys.txt")
+	if !regexp.MustCompile(`(?m)^processing_subscription_balance$`).MatchString(keys) {
+		t.Error("processing_subscription_balance is not tagged windows")
+	}
+}

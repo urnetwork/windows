@@ -975,9 +975,11 @@ func TestConnectShapeOnTheLightTheme(t *testing.T) {
 		"case PointState::Added: return colors::kProviderGreen;")
 	quitForbid(t, "ConnectCanvas::BuildVisuals and ColorForPointState", build+states,
 		"only the connected state's circles keep the undimmed brand colors", "InShape(")
-	// the connected status dot under the shape: the added dots' green
+	// the connected status dot under the shape: the added dots' green, this
+	// page's colour for the sdk's connected tone (owner, 2026-12-08)
 	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
-	if !regexp.MustCompile(`case Health::Connected:[^}]*?text = Loc\("connected"\);\s*dot = urnw::colors::kProviderGreen;`).MatchString(page) {
+	if !regexp.MustCompile(`case Health::Connected:[^}]*?text = Loc\("connected"\);\s*dot = toneDot;`).MatchString(page) ||
+		!regexp.MustCompile(`if \(tone == urnet::ConnectDotToneConnected\) return urnw::colors::kProviderGreen;`).MatchString(page) {
 		t.Error("ConnectPage.cpp: the connected status dot is not kProviderGreen, the connect globe's added dots' green")
 	}
 	// the shape's outer edge, after the mask so all of it shows, and only the
