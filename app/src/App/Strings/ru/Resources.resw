@@ -4040,6 +4040,10 @@
     <value>Устройства</value>
     <comment>Provider list group title for devices; also the desktop menu bar and tray menu's submenu that lists the network's devices</comment>
   </data>
+  <data name="dialog_pane_title" xml:space="preserve">
+    <value>Диалоговое окно</value>
+    <comment>Android: the name TalkBack announces when one of the app's own dialogs opens (the dialog's accessibility pane title), as it announces Material's dialogs. Each translation is Material's own for its dialogs, so every dialog in the app announces alike.</comment>
+  </data>
   <data name="direct_update_allow" xml:space="preserve">
     <value>Разрешить</value>
     <comment>macOS folder-access panel button that grants the app access to the Applications folder for the update.</comment>
