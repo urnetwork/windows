@@ -277,6 +277,14 @@ struct PerformanceSettings {
   bool postQuantum = false;   // "Post Quantum Encryption" toggle (not inverted)
 };
 
+// The sdk's window type for a mode: Web is quality, Streaming speed, Auto auto.
+std::string WindowTypeFor(ConnectionMode mode);
+// Whether the connect drawer's Fixed IP switch applies in a mode, as the sdk
+// says (urnet::canUseFixedIp; owner, 2026-12-08: "Allow it in Auto"). The app
+// keeps no mode rule of its own; until the sdk's Advanced settings view
+// controller gives the switch's state, this is the switch's enabling.
+bool CanUseFixedIp(ConnectionMode mode);
+
 // The connect drawer's settings that only the device knows, read off the UI
 // thread for a window that is built or signed in (SdkHost::RequestDrawerSeed):
 // each getter can wait on the device's state lock behind a held command for

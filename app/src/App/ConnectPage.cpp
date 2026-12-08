@@ -2503,7 +2503,9 @@ void ConnectPage::SeedConnectControls() {
       break;
   }
   w_.FixedIpToggle().IsOn(settings.fixedIp);
-  w_.FixedIpToggle().IsEnabled(settings.mode != urnw::ConnectionMode::Auto);
+  // the sdk says in which modes the switch applies (every mode since
+  // 2026-12-08, Auto too): no mode rule of the app's own
+  w_.FixedIpToggle().IsEnabled(urnw::CanUseFixedIp(settings.mode));
   // "Strong Anonymization" is the inverse of allowDirect
   w_.StrongAnonToggle().IsOn(!settings.allowDirect);
   w_.PostQuantumToggle().IsOn(settings.postQuantum);
@@ -2543,13 +2545,15 @@ void ConnectPage::OnConnectionModeChanged(SelectorBar const&,
                                           SelectorBarSelectionChangedEventArgs const&) {
   if (updatingControls_) return;
   const urnw::ConnectionMode mode = SelectedMode();
-  if (mode == urnw::ConnectionMode::Auto && w_.FixedIpToggle().IsOn()) {
-    // Auto forces Fixed IP off (macOS parity); update quietly, push once below
+  // a mode the switch does not apply in (urnet::canUseFixedIp) turns it off;
+  // update quietly, push once below
+  const bool fixedIpApplies = urnw::CanUseFixedIp(mode);
+  if (!fixedIpApplies && w_.FixedIpToggle().IsOn()) {
     updatingControls_ = true;
     w_.FixedIpToggle().IsOn(false);
     updatingControls_ = false;
   }
-  w_.FixedIpToggle().IsEnabled(mode != urnw::ConnectionMode::Auto);
+  w_.FixedIpToggle().IsEnabled(fixedIpApplies);
   PushPerformanceSettings();
 }
 
