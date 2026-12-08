@@ -167,11 +167,13 @@ class SplitRulesSheet : public std::enable_shared_from_this<SplitRulesSheet> {
   void RenderRules();
   void RenderActivity();
   void OpenEditorForRule(const SplitRule& rule);
-  // selectAll pre-checks every host value when creating a new rule (the
-  // "Route locally" offer); the row tap leaves them unchecked
-  void OpenEditorForAction(const BlockActionItem& action, bool selectAll = false);
+  // routeLocally is the "Route locally" offer: every host value pre-checked,
+  // and the rule it creates is the sdk's route-locally rule
+  // (SdkHost::CreateRouteLocallyRule); the row tap leaves them unchecked and
+  // creates a plain split rule
+  void OpenEditorForAction(const BlockActionItem& action, bool routeLocally = false);
   void OpenEditor(std::string ruleId, std::vector<std::string> candidates,
-                  std::set<std::string> selected);
+                  std::set<std::string> selected, bool routeLocally = false);
   void ShowList();
   void ApplyEditor();
 
@@ -202,6 +204,8 @@ class SplitRulesSheet : public std::enable_shared_from_this<SplitRulesSheet> {
       actionTimeLabels_;
   // editor state
   bool editing_ = false;
+  // a new rule from the "Route locally" offer (OpenEditorForAction)
+  bool routeLocally_ = false;
   std::string editRuleId_;
   std::vector<std::string> candidates_;
   std::set<std::string> selected_;

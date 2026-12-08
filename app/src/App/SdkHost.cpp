@@ -8436,6 +8436,15 @@ std::string SdkHost::CreateSplitRule(const std::vector<std::string>& hosts) {
   });
 }
 
+std::string SdkHost::CreateRouteLocallyRule(const std::vector<std::string>& hosts) {
+  // the sdk's shape for the offer's rule, on the id and hosts PostRuleCreate
+  // gives it; nothing here decides the route or the allow
+  return PostRuleCreate("create route locally rule", hosts, [](urnet::BlockActionOverride& over) {
+    if (!over.OverrideId) return;
+    if (auto rule = urnet::newRouteLocallyOverride(*over.OverrideId, over.Hosts)) over = *rule;
+  });
+}
+
 std::string SdkHost::CreateTunnelRule(const std::vector<std::string>& hosts) {
   // CreateSplitRule's mirror: Local=false keeps the hosts INSIDE the tunnel.
   // Pin=false, because a pin is exit placement, not membership (see the
