@@ -775,8 +775,9 @@ class SdkHost {
   using ClientLimitHandler = std::function<void(std::optional<clientlimit::Reading>)>;
   // Location/provider chooser feeds (invoked on SDK callback threads; payloads
   // by value so the UI can marshal them onto its thread).
-  using LocationsHandler =
-      std::function<void(std::optional<urnet::FilteredLocations>, std::string state)>;
+  // The locations feed pushes the controller's snapshot: the rows that show
+  // and the notice over them (sdk LocationsSnapshot).
+  using LocationsHandler = std::function<void(std::optional<urnet::LocationsSnapshot>)>;
   using PeersHandler = std::function<void(std::optional<urnet::NetworkPeerList>)>;
   using RemoteChangedHandler = std::function<void(bool remoteConnected)>;
   // The connected providers and where they are (the provider-locations sheet).
@@ -1469,10 +1470,8 @@ class SdkHost {
   //
   // then buckets whichever result came back with that same query.
   void SetLocationFilter(const std::string& query);
-  // The query the last SetLocationFilter asked for, trimmed.
+  // The query the last SetLocationFilter asked for.
   std::string WantedLocationQuery();
-  std::optional<urnet::FilteredLocations> CurrentFilteredLocations();
-  std::string CurrentFilteredLocationState();
   std::optional<urnet::NetworkPeerList> ConnectedProvidePeers();
   // count of ALL connected peers (online, provide or not)
   int64_t ConnectedPeerCount();
@@ -3182,10 +3181,9 @@ class SdkHost {
   // Closes the no-device controller, which belongs to the Api it was opened
   // on: a new Api opens its own at the next arming. Caller holds mutex_.
   void CloseApiLocationsLocked();
-  // Pushes a no-device controller's snapshot to both handler slots. Silent
-  // while the device's view-controller feed is open. Callable from any thread,
-  // holding no leaf lock: the listener calls it from filterLocations.
-  void PublishApiLocations(std::optional<urnet::FilteredLocations> locations, std::string state);
+  // Pushes a controller's snapshot to both handler slots. Callable from any
+  // thread, holding no leaf lock: a listener calls it from setQuery.
+  void PublishLocationsSnapshot(const urnet::LocationsViewController& controller);
   // `sessionEnding`: a teardown's close forgets the provider extender status and
   // the provider-stats reading; a hide's close keeps both, so a re-shown window
   // draws what it drew (EXTENDER.md O8).
@@ -3409,7 +3407,8 @@ class SdkHost {
   // and the pending count -- getContractRows() returns the FINAL ordered rows
   std::optional<urnet::ContractDetailsViewController> contractDetailsVc_;
   std::optional<urnet::BlockActionViewController> blockVc_;  // block actions + stats
-  std::optional<urnet::LocationsViewController> locationsVc_;  // provider chooser feed
+  // provider chooser feed; shared, so its listener holds it weakly
+  std::shared_ptr<urnet::LocationsViewController> locationsVc_;
   std::optional<urnet::PeerViewController> peerVc_;  // connected provide-enabled peers
   // the provider globe's selection + scroll wheel, shared across every app.
   // shared_ptr under drawerMutex_, as extenderVc_ is: the provider-locations
@@ -3508,10 +3507,8 @@ class SdkHost {
   // across a close (CloseApiLocationsLocked).
   std::shared_ptr<urnet::LocationsViewController> apiLocationsVc_;
   std::optional<urnet::Sub> apiLocationsSub_;
-  // What the user wants (the search box), trimmed: the query both feeds run.
+  // What the user wants (the search box): the query both feeds run.
   std::string apiLocationsQuery_;
-  // The query apiLocationsVc_ was last asked: an arming with another runs it.
-  std::string apiLocationsAskedQuery_;
   // THE SINGLE-WRITER GATE. True for exactly as long as locationsVc_ is open.
   // Atomic because the no-device controller's listener reads it from an SDK
   // thread while the view controller is opened and closed under mutex_ on
@@ -3520,8 +3517,6 @@ class SdkHost {
   // is live and it drives server-side search) and two writers into one UI state
   // is the bug this exists to prevent.
   std::atomic<bool> deviceFeedOpen_{false};
-  // The wanted query moved since an open view controller last ran it.
-  std::atomic<bool> locationsQueryDirty_{false};
 
   // Drawer caches (change detection + on-demand snapshots), guarded by
   // drawerMutex_ because the SDK listeners fire on their own threads.

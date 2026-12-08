@@ -2386,7 +2386,10 @@ winrt::fire_and_forget WalletPage::OnClaimAlpha(IInspectable const&, RoutedEvent
       Notify(Loc("loading"), InfoBarSeverity::Informational);
       co_return;
     }
-    progress = std::make_shared<ClaimAlphaProgress>(claims_, gas.tao);
+    // the sdk's word on the gas key's balance as read (owner, 2026-12-08:
+    // "Hold only if one claim can't be paid"): one that could not be read holds nothing
+    progress = std::make_shared<ClaimAlphaProgress>(
+        claims_, urnet::snClaimNeedsGas(false, gas.tao.has_value(), gas.tao.value_or(0.0)));
   }
   // and its Claim waits for a v2 claim in flight: the gas key sends one claim
   // at a time (StartV2Claim)
@@ -2738,8 +2741,10 @@ winrt::fire_and_forget WalletPage::OnClaimV2(IInspectable const&, RoutedEventArg
       Notify(Loc("loading"), InfoBarSeverity::Informational);
       co_return;
     }
-    progress = std::make_shared<snpayout::LedgerClaimProgress>(v2Accounts_, gas.tao, v2Unavailable_,
-                                                               TransferFloorRao());
+    // the sdk's word on the gas key's balance as read, as for v1
+    progress = std::make_shared<snpayout::LedgerClaimProgress>(
+        v2Accounts_, urnet::snClaimNeedsGas(false, gas.tao.has_value(), gas.tao.value_or(0.0)),
+        v2Unavailable_, TransferFloorRao());
   }
   // and its Claim waits for a v1 claim in flight: the gas key sends one claim
   // at a time (StartV2Claim)

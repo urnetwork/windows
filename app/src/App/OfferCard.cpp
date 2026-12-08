@@ -13,7 +13,6 @@
 
 #include "Localization.h"
 #include "PageContext.h"
-#include "PlanPicker.h"  // kFreeTrialDays
 #include "Strings.h"
 #include "UrColors.h"
 
@@ -40,7 +39,8 @@ TextBlock MakeLine(hstring const& text, Brush const& brush) {
   return block;
 }
 
-Grid MakeTimelineRow(hstring const& when, TextBlock& what) {
+// `whenOut`, when given, receives the day label, for a host that numbers it later
+Grid MakeTimelineRow(hstring const& when, TextBlock& what, TextBlock* whenOut = nullptr) {
   Grid row;
   ColumnDefinition c0, c1, c2;
   c0.Width(GridLength{0, GridUnitType::Auto});
@@ -61,6 +61,7 @@ Grid MakeTimelineRow(hstring const& when, TextBlock& what) {
   whenBlock.TextWrapping(TextWrapping::NoWrap);
   Grid::SetColumn(whenBlock, 1);
   row.Children().Append(whenBlock);
+  if (whenOut) *whenOut = whenBlock;
   what = MakeLine(hstring{}, colors::MutedBrush());
   Grid::SetColumn(what, 2);
   row.Children().Append(what);
@@ -101,8 +102,7 @@ std::optional<std::chrono::sys_seconds> ParseRfc3339(std::string const& text) {
 
 }  // namespace
 
-PlanCardTexts ComposePlanCardTexts(const PriceTierView& tier, const OfferView& offer,
-                                   int64_t trialDays) {
+PlanCardTexts ComposePlanCardTexts(const PriceTierView& tier, const OfferView& offer) {
   PlanCardTexts texts;
   PriceEquivalentView eq;
   if (auto computed = urnet::computePriceEquivalent(tier.yearly, tier.monthly, 2)) {
@@ -128,7 +128,10 @@ PlanCardTexts ComposePlanCardTexts(const PriceTierView& tier, const OfferView& o
           ? hstring{Format("plan_monthly_equivalent_line",
                            std::wstring{Money(eq.monthlyEquivalent, tier.currency)})}
           : hstring{};
-  texts.yearlyTrial = hstring{Format("includes_free_trial_days", trialDays)};
+  // the server's trial; no trial line while it states none
+  texts.yearlyTrial = 0 < tier.yearlyTrialDays
+                          ? hstring{Format("includes_free_trial_days", tier.yearlyTrialDays)}
+                          : hstring{};
   texts.monthlyPrice = hstring{Format("plan_price_per_month", monthly)};
   texts.monthlyLine = Loc("plan_billed_monthly_cancel_anytime");
   return texts;
@@ -170,13 +173,12 @@ StackPanel OfferLines::Build(bool compact) {
     TextBlock today{nullptr};
     timeline_.Children().Append(MakeTimelineRow(Loc("offer_timeline_today"), today));
     today.Text(Loc("offer_timeline_trial_starts"));
+    // the two days are numbered from the server's trial (Update)
     TextBlock reminder{nullptr};
-    timeline_.Children().Append(MakeTimelineRow(
-        hstring{Format("offer_timeline_day", kFreeTrialDays - kReminderDaysBeforeCharge)},
-        reminder));
+    reminderRow_ = MakeTimelineRow(hstring{}, reminder, &reminderDay_);
+    timeline_.Children().Append(reminderRow_);
     reminder.Text(Loc("offer_timeline_reminder"));
-    timeline_.Children().Append(
-        MakeTimelineRow(hstring{Format("offer_timeline_day", kFreeTrialDays)}, chargeLine_));
+    timeline_.Children().Append(MakeTimelineRow(hstring{}, chargeLine_, &chargeDay_));
     root_.Children().Append(timeline_);
   }
   terms_ = MakeLine(hstring{}, colors::MutedBrush());
@@ -186,13 +188,18 @@ StackPanel OfferLines::Build(bool compact) {
 }
 
 void OfferLines::SetCardTermsShown(bool shown) {
-  const Visibility visibility = shown ? Visibility::Visible : Visibility::Collapsed;
+  cardTermsShown_ = shown;
+  // a coin's card, and a tier that states no trial, describe no trial
+  const Visibility visibility =
+      cardTermsShown_ && 0 < trialDays_ ? Visibility::Visible : Visibility::Collapsed;
   if (timeline_) timeline_.Visibility(visibility);
   if (terms_) terms_.Visibility(visibility);
 }
 
-void OfferLines::Update(const OfferView& offer, const PriceTierView& tier, int64_t trialDays) {
+void OfferLines::Update(const OfferView& offer, const PriceTierView& tier) {
   if (!root_) return;
+  const int64_t trialDays = tier.yearlyTrialDays;
+  trialDays_ = trialDays;
   const std::wstring first = std::wstring{Money(offer.firstYear, offer.currency)};
   const std::wstring regular = std::wstring{
       Money(0 < offer.regularYear ? offer.regularYear : tier.yearly,
@@ -201,8 +208,20 @@ void OfferLines::Update(const OfferView& offer, const PriceTierView& tier, int64
   deadline_.Text(deadline);
   deadline_.Visibility(deadline.empty() ? Visibility::Collapsed : Visibility::Visible);
   if (chargeLine_) chargeLine_.Text(hstring{Format("offer_timeline_first_charge", first)});
+  if (reminderDay_) {
+    reminderDay_.Text(hstring{Format("offer_timeline_day", trialDays - kReminderDaysBeforeCharge)});
+  }
+  if (reminderRow_) {
+    reminderRow_.Visibility(kReminderDaysBeforeCharge < trialDays ? Visibility::Visible
+                                                                  : Visibility::Collapsed);
+  }
+  if (chargeDay_) chargeDay_.Text(hstring{Format("offer_timeline_day", trialDays)});
   // the trial length selects the plural form ("1 day", "14 days")
-  terms_.Text(hstring{PluralFormat("offer_terms_first_year", trialDays, trialDays, first, regular)});
+  terms_.Text(0 < trialDays
+                  ? hstring{PluralFormat("offer_terms_first_year", trialDays, trialDays, first, regular)}
+                  : hstring{});
+  // the timeline and the terms only while there is a trial to describe
+  SetCardTermsShown(cardTermsShown_);
 }
 
 }  // namespace urnw
