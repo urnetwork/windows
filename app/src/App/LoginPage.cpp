@@ -589,13 +589,16 @@ void LoginPage::ShowLoginErrorFor(LoginStep step, hstring const& message) {
   }
 }
 
-// Get started is gated on the field having something in it (iOS/android): an
-// enabled primary button over an empty field promises an action that cannot
-// happen. The shape check stays where it was — on submit — so a half-typed
-// address does not flicker the button on and off as it is entered.
+// Get started is enabled by the sdk's one rule for the field on every app
+// (urnet::classifyUserAuth): an email address, a phone number, or a phone
+// number in a format the login does not send, for which it says how to write
+// it. Empty or other text keeps it disabled. The app's own rule (an "@", or 7
+// digits) enabled it for "abc", and then Get started did nothing.
 void LoginPage::UpdateGetStartedEnabled() {
   const std::string value = TrimWhitespace(urnw::Narrow(w_.EmailBox().Text().c_str()));
-  w_.GetStartedButton().IsEnabled(!value.empty() && !discoveringLogin_);
+  const auto classification = urnet::classifyUserAuth(value);
+  w_.GetStartedButton().IsEnabled(classification && classification->can_continue &&
+                                  !discoveringLogin_);
 }
 
 void LoginPage::OnUserAuthChanged(IInspectable const&, TextChangedEventArgs const&) {
@@ -605,7 +608,14 @@ void LoginPage::OnUserAuthChanged(IInspectable const&, TextChangedEventArgs cons
 
 void LoginPage::OnGetStarted(IInspectable const&, RoutedEventArgs const&) {
   const std::string userAuth = TrimWhitespace(urnw::Narrow(w_.EmailBox().Text().c_str()));
-  if (discoveringLogin_ || !LooksLikeUserAuth(userAuth)) return;
+  const auto classification = urnet::classifyUserAuth(userAuth);
+  if (discoveringLogin_ || !classification || !classification->can_continue) return;
+  if (classification->continue_shows_phone_format) {
+    // a phone number in a format the login does not send, such as
+    // "(555) 123-4567": say how to write it instead of sending it
+    SetInitialLoginError(Loc("user_auth_phone_format"));
+    return;
+  }
   discoveringLogin_ = true;
   w_.GetStartedButton().IsEnabled(false);
   SetInitialLoginError(hstring());
@@ -1027,8 +1037,10 @@ void LoginPage::OnCreateNetwork(IInspectable const&, RoutedEventArgs const&) {
 
 void LoginPage::EnterVerifyStep(std::string const& userAuth) {
   loginUserAuth_ = userAuth;
-  // "You've got mail" for an email auth; "Check your phone" for a number
-  w_.VerifyHeading().Text(userAuth.find('@') != std::string::npos
+  // "You've got mail" for an email auth; "Check your phone" for a number, by
+  // the field's one rule (urnet::classifyUserAuth)
+  const auto classification = urnet::classifyUserAuth(userAuth);
+  w_.VerifyHeading().Text(classification && classification->kind == urnet::UserAuthKindEmail
                               ? Loc("login_verify_header")
                               : Loc("login_verify_check_phone"));
   w_.VerifyCodeBox().Text(L"");
