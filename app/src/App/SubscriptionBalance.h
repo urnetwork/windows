@@ -40,6 +40,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <chrono>
 #include <cstdint>
 #include <functional>
 #include <optional>
@@ -200,10 +201,14 @@ class SubscriptionBalanceStore {
   void Stop();
   // Fetch now (navigating to the account panel, window shown, redeem success).
   void Refresh();
-  // Fetch now for a start connect (BalanceGate.h, FetchBalance) and call
-  // `settled` once the fetch has settled: succeeded, failed, or not back
-  // within kStartConnectFetchTimeoutMs. Waiters share one fetch.
+  // Fetch now and call `settled` once the fetch has settled: succeeded,
+  // failed, or not back within kFetchSettleTimeout. Waiters share one fetch.
+  // (A start connect waits on the sdk's own read instead: its start gate,
+  // SdkHost::AdmitStartConnect.)
   void FetchThen(std::function<void()> settled);
+  // How long a FetchThen waiter waits for the fetch before it runs without it:
+  // 5 s, a read that is slower than that is not coming soon.
+  static constexpr std::chrono::milliseconds kFetchSettleTimeout{5'000};
   // steady clock, when a fetch last settled (0 = never this session)
   int64_t FetchSettledAtMillis() const { return fetchSettledAtMillis_; }
 

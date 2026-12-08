@@ -349,16 +349,17 @@ class AppController {
   void ShowRefusalNotice(bool dataLimit);
   // The window's copy of the data limit (DataLimitGate), pushed like the recovery.
   void PublishDataLimit();
-  // Feed the out-of-balance latch the last stats push and the current balance,
-  // and read insufficientBalance_ back from it.
-  void ObserveBalanceLatch();
-  // The start-connect gate's inputs for this instant (BalanceGate.h): out of
-  // balance, not Pro, and no confirmation poll bridging a purchase.
+  // Tell the sdk's start gate (SdkHost::StartGate) the last stats push's
+  // contract status and the current balance, plan and confirmation poll, and
+  // read insufficientBalance_ back from its latch.
+  void FeedStartGate();
+  // The sdk's start gate for this instant: out of balance (latched past a
+  // Disconnect), not Pro, and no confirmation poll bridging a purchase.
   bool OutOfBalance() const;
-  // Everything a start connect decides on (BalanceGate.h, DecideStartConnect):
-  // the gate above plus the subscription balance and when it was read, so the
-  // first connect after a launch on an empty account is blocked too.
-  urnw::balance::StartConnectFacts CurrentStartConnectFacts() const;
+  // The subscription balance as the store last read it, for the balance
+  // recovery (BalanceGate.h), and the monotonic clock it is stamped on.
+  urnw::balance::AccountBalance CurrentAccountBalance() const;
+  long long NowMs() const;
   // In place of a blocked connect: bring the window forward on its upgrade
   // path (the upgrade sheet, or guest conversion), the same one the in-app
   // banner's Get Pro opens.
@@ -548,13 +549,11 @@ class AppController {
   std::optional<proto::TunnelStatus> lastTunnelStatus_;
   // whether the service's last failsafe stop has been said (OnTunnelState)
   FailsafeNotice failsafeNotice_;
-  // the out-of-balance state, latched (OutOfBalanceLatch) because the contract
+  // the out-of-balance state as the sdk's start gate latches it (the contract
   // status is reset with the destination and the raw push alone forgets it on
-  // Disconnect; the last raw push; and the once-per-episode notice
+  // Disconnect); the last raw push; and the once-per-episode notice
   bool insufficientBalance_ = false;
   bool rawInsufficientBalance_ = false;
-  bool providersConnected_ = false;  // CONNECTED with providers in the window
-  urnw::balance::OutOfBalanceLatch balanceLatch_;
   urnw::balance::GateNoticeTracker balanceNotice_;
   // a paying account refused at a data limit, read from the raw status
   urnw::balance::DataLimitGate dataLimitGate_;

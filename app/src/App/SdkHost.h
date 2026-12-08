@@ -1275,21 +1275,25 @@ class SdkHost {
   // answered then.
   void ConnectSelected();
   void Disconnect();
-  // The start-connect gate. facts gives urnw::balance::StartConnectFacts for
-  // this instant; upgrade shows the upgrade path in place of a blocked
-  // connect, and is handed the refused gesture (the same gesture, asked anew)
-  // so the balance recovery can run it once data is back; fetchBalance fetches
-  // the subscription balance and calls its argument once the fetch settles
-  // (succeeded, failed or timed out). All are called on the caller's thread,
-  // which for every connect entry point is the UI thread. Unset, every connect
-  // is admitted.
-  void SetStartConnectGate(std::function<urnw::balance::StartConnectFacts()> facts,
-                           std::function<void(std::function<void()>)> upgrade,
-                           std::function<void(std::function<void()>)> fetchBalance) {
-    startConnectFacts_ = std::move(facts);
+  // The start-connect gate's app side; the decision is the sdk's (StartGate).
+  // upgrade shows the upgrade path in place of a blocked connect, and is
+  // handed the refused gesture (the same gesture, asked anew) so the balance
+  // recovery can run it once data is back; it is called on the UI thread.
+  // post runs a function on the UI thread: the sdk answers a gesture that
+  // waited on a stale balance on its own thread.
+  void SetStartConnectGate(std::function<void(std::function<void()>)> upgrade,
+                           std::function<void(std::function<void()>)> post) {
     startConnectUpgrade_ = std::move(upgrade);
-    startConnectFetchBalance_ = std::move(fetchBalance);
+    startConnectPost_ = std::move(post);
   }
+  // The network space's start gate (sdk connect_start_gate.go): whether a
+  // connect gesture may start, the out-of-balance latch that outlives a
+  // Disconnect and every session's DeviceRemote, and the start that waits on a
+  // stale balance. One per space, taken again wherever the space is replaced.
+  // Null before the sdk starts. The sdk object is safe for concurrent use;
+  // startGateMutex_ guards only which one is current, so the UI thread never
+  // waits on mutex_.
+  std::shared_ptr<urnet::ConnectStartGate> StartGate() const;
   // The user's connect gestures, for the balance recovery (BalanceGate.h,
   // BalanceRecovery): admitted runs when the gate lets a connect gesture
   // start (it replaces a connect still waiting on the balance), disconnected
@@ -1317,12 +1321,14 @@ class SdkHost {
   void SetGestureHandler(std::function<void(std::uint64_t, taphold::Kind)> handler) {
     onGesture_ = std::move(handler);
   }
-  // Whether a connect gesture may start now; when not, shows the upgrade path,
-  // or, on a stale balance, fetches it and runs `again` (the same gesture,
-  // asked anew) once the fetch settles, unless a newer tap, a disconnect or a
-  // sign-out came first (StartConnectWait.h). `what` names the entry point in
-  // the log.
-  bool AdmitStartConnect(const char* what, std::function<void()> again);
+  // Whether a connect gesture may start now, as the sdk's start gate answers
+  // for `gesture` (urnet::ConnectGesture*): when not, shows the upgrade path,
+  // or, while the sdk reads a stale balance, waits and runs `again` (the same
+  // gesture) past the gate once the answer admits it, unless a newer tap, a
+  // disconnect or a sign-out came first (StartConnectWait.h). A blocked
+  // gesture leaves the current connection as it is. `what` names the entry
+  // point in the log.
+  bool AdmitStartConnect(const char* gesture, const char* what, std::function<void()> again);
   // Runs a connect gesture the gate refused earlier (the one upgrade was
   // handed) past the gate, and not as a new gesture: the balance recovery
   // decided on a fresh balance that data is back. Also how it rebuilds a
@@ -3188,22 +3194,34 @@ class SdkHost {
   std::shared_ptr<ReengageInApp> reengage_;
   std::function<void(const std::string& url)> onOnboardingLink_;
   // SetStartConnectGate
-  std::function<urnw::balance::StartConnectFacts()> startConnectFacts_;
   std::function<void(std::function<void()>)> startConnectUpgrade_;
-  std::function<void(std::function<void()>)> startConnectFetchBalance_;
+  std::function<void(std::function<void()>)> startConnectPost_;
+  // StartGate(): the current space's gate, taken by RenewStartGateLocked,
+  // which requires mutex_ (it reads networkSpace_)
+  void RenewStartGateLocked();
+  mutable std::mutex startGateMutex_;
+  std::shared_ptr<urnet::ConnectStartGate> startGate_;
   // SetConnectGestureObserver (not userDisconnected_: that name is the session
   // worker's own fact, below)
   std::function<void()> connectAdmitted_;
   std::function<void()> onUserDisconnect_;
   // RetryRefusedConnect is running the refused gesture: the gate admits it
   bool retryingRefusedConnect_ = false;
-  // the one start waiting on its balance, and its handler (SetStartWaitHandler);
-  // UI thread only, as every connect entry point
+  // the one start waiting on its balance, its gesture and log name, and its
+  // handler (SetStartWaitHandler); UI thread only, as every connect entry point
   StartConnectWait startWait_;
+  std::function<void()> startWaitAgain_;
+  const char* startWaitWhat_ = "";
   std::function<void(StartWaitChange)> onStartWait_;
-  // The gate's FetchBalance: the start waits, and asks again once the fetch
-  // settles unless a newer tap, a disconnect or a sign-out came first.
-  void WaitForBalance(std::function<void()> again);
+  // The sdk reads a stale balance: the start waits, and its answer
+  // (StartGateAnswered) runs it, unless a newer tap, a disconnect or a
+  // sign-out came first. Returns the wait's token.
+  std::uint64_t WaitForGate(const char* what, std::function<void()> again);
+  // The sdk's answer to the start that waited with `token`, on the UI thread.
+  void StartGateAnswered(std::uint64_t token, const std::string& admission);
+  // A gesture the gate blocked: the views go back to the reported status, and
+  // the upgrade path opens with the refused gesture.
+  void BlockedByBalance(const char* what, std::function<void()> again);
   // Tells the views how a start that waited was answered (admitted or not),
   // when the gate answers it; nothing for a gesture that did not wait.
   void TellStartWaitOutcome(bool admitted);

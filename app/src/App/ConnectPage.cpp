@@ -462,19 +462,20 @@ void ConnectPage::OnConnectToggle(IInspectable const&, RoutedEventArgs const&) {
   // (a disconnect without the retry is the Disconnect beside it,
   // OnConnectFailedDisconnect)
   // Out of balance a connect starts nothing and the upgrade path shows instead
-  // (BalanceGate.h, start connect). Asked here, before the optimistic
-  // "Connecting" below, so a blocked press does not flash it; the button is
-  // disabled in that state, so this is the hero and a press racing the push.
+  // (the sdk's start gate, SdkHost::AdmitStartConnect). Asked here, before the
+  // optimistic "Connecting" below, so a blocked press does not flash it; the
+  // button is disabled in that state, so this is the hero and a press racing
+  // the push.
   //
-  // On a stale balance the gate fetches it first and then asks again; that
-  // second ask connects to the selection directly through the SdkHost entry
-  // points (process lifetime, and gated themselves), never through this page,
-  // which may be gone by then. The wait shows as connecting meanwhile
-  // (OnStartWaitChanged).
-  if (!Sdk().AdmitStartConnect("connect button", [retry] {
-        if (retry) Sdk().Disconnect();
-        Sdk().ConnectSelected();
-      })) {
+  // On a stale balance the sdk reads it first; once it admits the press, the
+  // press connects to the selection directly through the SdkHost entry points
+  // (process lifetime, past the gate), never through this page, which may be
+  // gone by then. The wait shows as connecting meanwhile (OnStartWaitChanged).
+  if (!Sdk().AdmitStartConnect(retry ? urnet::ConnectGestureRetry : urnet::ConnectGestureConnectButton,
+                               "connect button", [retry] {
+                                 if (retry) Sdk().Disconnect();
+                                 Sdk().ConnectSelected();
+                               })) {
     return;
   }
   // Connect to what the user PICKED. This button used to call
