@@ -84,6 +84,18 @@ struct AuthResult {
   // handle, or the closest free name to it. "" for every other provider, and
   // from an api before 2026-12-06.
   std::string network_name;
+  // The api call failed or refused the sign-in (SdkHost's SignInCallFailed and
+  // SignInRefused): a screen shows refusalText, or its own line for "", never
+  // `error`, which keeps the raw words, Go's or the server's, for the log, the
+  // can't-reach check and the machine tokens. False for a failure of the app's
+  // own flow (a wallet bridge's, a browser return's), which carries its words.
+  bool apiFailed = false;
+  // With apiFailed: the server's words for its refusal, by the sdk's one rule
+  // for a failed sign-in's words on every app (urnet::signInErrorText); "" when
+  // it sent none a person can read and when the call itself failed (offline, a
+  // timeout, a refusal by HTTP status). A single sign-on's refusal carries the
+  // server's words or the provider's own line (SignInRefusalWords).
+  std::string refusalText;
 };
 
 // Outcome of the authLogin account discovery (macOS LoginInitialViewModel
@@ -102,7 +114,10 @@ struct LoginRouting {
   LoginRoute route = LoginRoute::Error;
   std::string userAuth;     // echoed user auth (password / create / verify)
   std::string authAllowed;  // comma-joined methods (IncorrectAuth)
-  std::string error;
+  std::string error;        // raw, never shown: for the log and the can't-reach check
+  // Error: the server's words for its refusal (AuthResult::refusalText), "" for
+  // the screen's own line
+  std::string refusalText;
 };
 
 // Everything the create-network form collects (macOS CreateNetworkView).
@@ -861,7 +876,10 @@ class SdkHost {
   // Create; the pending jwt is dropped either way.
   struct InstantAccount {
     bool ok = false;
-    std::string error;
+    std::string error;  // raw, never shown: for the log
+    // the server's words for its refusal (AuthResult::refusalText), "" for the
+    // screen's own line
+    std::string refusalText;
     // shown once by the display sheet; never logged, never persisted here
     std::string seedphrase;
   };
