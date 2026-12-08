@@ -70,7 +70,7 @@ constexpr winrt::Windows::UI::Color kTransparent{0, 0, 0, 0};
 // The route's two ends, at their 90% alpha. Light: "you" in the light blue at
 // full strength (at 90% it would read under 4.5:1 on the light page), and
 // "internet" in the ink.
-constexpr colors::ThemeColor kRouteYou{{0xE6, 0xD6, 0xE6, 0xF4}, {255, 0x2C, 0x5F, 0x8F}};
+constexpr colors::ThemeColor kRouteYou{{0xE6, 0xD6, 0xE6, 0xF4}, {255, 0x24, 0x57, 0x85}};
 constexpr colors::ThemeColor kRouteInternet = colors::WithAlpha(colors::kOffWhite, 0xE6);
 // the walker's soft glow: white at 25%, a glow on either page
 constexpr colors::ThemeColor kWalkerGlow{{0x40, 0xF8, 0xF8, 0xF8}, {0x40, 0xFF, 0xFF, 0xFF}};
@@ -1095,8 +1095,7 @@ StackPanel Onboarding::BuildProviding() {
   // does; Never needs none
   Border card;
   card.CornerRadius(CornerRadius{12, 12, 12, 12});
-  // a fill step off the page in both themes: the light theme's card is the
-  // page's color, and this one has no edge
+  // a fill step off the page in both themes (kRowFill): this one has no edge
   card.Background(colors::MakeBrush(colors::kRowFill));
   card.Padding(Thickness{16, 16, 16, 16});
   card.Margin(Thickness{0, 16, 0, 0});

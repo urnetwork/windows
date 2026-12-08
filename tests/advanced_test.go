@@ -350,7 +350,7 @@ func TestSpeedCheckListIsLive(t *testing.T) {
 		"void AdvancedSheet::UpdateSpeedRow(SpeedRow const& row, urnet::ProviderSpeedResult const& result) {")
 	provideRequire(t, "AdvancedSheet::UpdateSpeedRow", update,
 		"ResultPlace(result);",
-		"advanced::SpeedStatusFor(result.State);",
+		"advanced::SpeedLineFor(result.State, result.Slow);",
 		"result.HasLatency",
 		"advanced::LatencyMillis(result.LatencyMillis)",
 		"result.HasSpeed",

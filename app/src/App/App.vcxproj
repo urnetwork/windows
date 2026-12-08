@@ -623,6 +623,8 @@
     <ClInclude Include="Theme.h" />
     <!-- header-only and WinRT-free: tools/appearance-tests.cpp runs it -->
     <ClInclude Include="Appearance.h" />
+    <!-- header-only and WinRT-free: tools/data-colors-tests.cpp runs it -->
+    <ClInclude Include="DataColors.h" />
     <ClInclude Include="AdvancedSheet.h" />
     <!-- header-only and WinRT-free: tools/advanced-tests.cpp runs it -->
     <ClInclude Include="AdvancedPresentation.h" />

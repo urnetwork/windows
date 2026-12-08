@@ -138,7 +138,8 @@ void SeedphraseDisplaySheet::Build(XamlRoot const& root) {
   for (size_t r = 0; r < rows; ++r) grid.RowDefinitions().Append(RowDefinition());
   for (size_t i = 0; i < words.size(); ++i) {
     Border cell;
-    cell.Background(colors::CardBrush());
+    // a card inside the sheet
+    cell.Background(colors::SheetCardBrush());
     cell.CornerRadius(CornerRadiusHelper::FromUniformRadius(6));
     cell.Padding(ThicknessHelper::FromLengths(8, 6, 8, 6));
 

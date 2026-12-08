@@ -707,6 +707,10 @@
     <value>Нет ответа</value>
     <comment>Advanced provider settings, speed check: a provider row's status when the provider answered none of the test's pings.</comment>
   </data>
+  <data name="advanced_speed_slow" xml:space="preserve">
+    <value>Медленный</value>
+    <comment>Advanced provider settings, speed check: shown on a provider's row once its test is done and it counts as slow, compared with the other providers or because its test did not work. It describes the provider (masculine where the language needs a gender).</comment>
+  </data>
   <data name="advanced_speed_testing_latency" xml:space="preserve">
     <value>Проверка задержки…</value>
     <comment>Advanced provider settings, speed check: a provider row's status while its latency (round trip time) is being measured.</comment>

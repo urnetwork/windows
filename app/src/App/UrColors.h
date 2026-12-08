@@ -20,6 +20,8 @@
 #include <atomic>
 #include <cstdint>
 
+#include "DataColors.h"
+
 #include <winrt/Windows.UI.h>
 #include <winrt/Microsoft.UI.Xaml.Media.h>
 
@@ -59,21 +61,35 @@ inline constexpr ThemeColor kBackground{{255, 0x10, 0x10, 0x10}, {255, 0xDC, 0xD
 // the 0.03 lift off #101010 lands on #151515, not the naive #171717. Light:
 // the raised surface, as android's drawer and bottom bar are.
 inline constexpr ThemeColor kSheet{{255, 0x15, 0x15, 0x15}, {255, 0xE9, 0xEB, 0xEF}};
-// card background (tintedBackgroundBase); light: android's card in the drawer
-inline constexpr ThemeColor kCard{{255, 0x1C, 0x1C, 0x1C}, {255, 0xDC, 0xDF, 0xE4}};
+// card background (tintedBackgroundBase); light: a card on the page is the
+// raised surface, the same step off the page as the dark theme's (owner,
+// 2026-12-07, the light theme review)
+inline constexpr ThemeColor kCard{{255, 0x1C, 0x1C, 0x1C}, {255, 0xE9, 0xEB, 0xEF}};
+// a card inside a sheet: the sheet is the raised surface, so the card is the
+// page's color in the light theme (the review's "modal sheet / its cards")
+inline constexpr ThemeColor kSheetCard{{255, 0x1C, 0x1C, 0x1C}, {255, 0xDC, 0xDF, 0xE4}};
 // card hover / pressed (desktop affordance). Spent by the UrCardButton template
 // in App.xaml (UrCardHoverBrush / UrCardPressedBrush) rather than by code:
-// hover and press are control states, so the platform draws them. Light: steps
-// down from the card.
-inline constexpr ThemeColor kCardHover{{255, 0x24, 0x24, 0x24}, {255, 0xD3, 0xD6, 0xDC}};
-inline constexpr ThemeColor kCardPressed{{255, 0x2A, 0x2A, 0x2A}, {255, 0xCA, 0xCE, 0xD5}};
-// a pane row's hover and selection fill: the card's color in the dark theme.
-// The light card is the page's color, so there the fill is the hover step.
-inline constexpr ThemeColor kRowFill{{255, 0x1C, 0x1C, 0x1C}, {255, 0xD3, 0xD6, 0xDC}};
-// border / chart axis: white at 12% alpha; light: ink at 12%
-inline constexpr ThemeColor kBorder{{0x1F, 0xFF, 0xFF, 0xFF}, {0x1F, 0x10, 0x10, 0x10}};
-// the same edge a step up, for a card under the pointer
-inline constexpr ThemeColor kBorderStrong{{0x38, 0xFF, 0xFF, 0xFF}, {0x38, 0x10, 0x10, 0x10}};
+// hover and press are control states, so the platform draws them. Light: a
+// neutral hover lightens one step up the ladder #DCDFE4 > #E4E7EB > #E9EBEF >
+// #F1F3F7 and never goes past #F1F3F7.
+inline constexpr ThemeColor kCardHover{{255, 0x24, 0x24, 0x24}, {255, 0xF1, 0xF3, 0xF7}};
+inline constexpr ThemeColor kCardPressed{{255, 0x2A, 0x2A, 0x2A}, {255, 0xF1, 0xF3, 0xF7}};
+// a pane row's hover and selection fill, and a box set a step off the page:
+// the card's color in the dark theme; light: the step up from the page
+inline constexpr ThemeColor kRowFill{{255, 0x1C, 0x1C, 0x1C}, {255, 0xE4, 0xE7, 0xEB}};
+// a chip at rest (the Advanced row's): a step off its surface, never the hover
+// color; light: the raised surface
+inline constexpr ThemeColor kChipFill{{255, 0x24, 0x24, 0x24}, {255, 0xE9, 0xEB, 0xEF}};
+// the hairline (border / chart axis): white at 12% alpha; light: ink at 16%
+inline constexpr ThemeColor kBorder{{0x1F, 0xFF, 0xFF, 0xFF}, {0x29, 0x10, 0x10, 0x10}};
+// the same edge a step up, for a card under the pointer; light: ink at 24%
+inline constexpr ThemeColor kBorderStrong{{0x38, 0xFF, 0xFF, 0xFF}, {0x3D, 0x10, 0x10, 0x10}};
+// a control's outline (the outlined pane action); light: ink at 35%
+inline constexpr ThemeColor kControlOutline{{0x38, 0xFF, 0xFF, 0xFF}, {0x59, 0x10, 0x10, 0x10}};
+// the keyboard focus ring: 2 px with a gap (the review: #0039DE in light,
+// #D6E6F4 in dark)
+inline constexpr ThemeColor kFocusRing{{255, 0xD6, 0xE6, 0xF4}, {255, 0x00, 0x39, 0xDE}};
 // a placeholder's bar (UrSkeletonStyle) and the hero's orbits: white at 8%
 inline constexpr ThemeColor kSkeleton{{0x14, 0xFF, 0xFF, 0xFF}, {0x14, 0x10, 0x10, 0x10}};
 // the faint wash over a surface (the hero's connector layer): white at 4%
@@ -83,8 +99,16 @@ inline constexpr ThemeColor kScrim{{0xF5, 0x10, 0x10, 0x10}, {0xF5, 0xDC, 0xDF, 
 // a well in that cover (the celebration's code box)
 inline constexpr ThemeColor kScrimWell{{0x59, 0x00, 0x00, 0x00}, {0x59, 0xFF, 0xFF, 0xFF}};
 // a readout pill's fill (the slow pill, the kill switch notice): black under
-// the dark page, white over the light one
-inline constexpr ThemeColor kPillFill{{255, 0x00, 0x00, 0x00}, {255, 0xFF, 0xFF, 0xFF}};
+// the dark page; light: the top of the ladder, with the hairline, since white
+// belongs to other brands (the review)
+inline constexpr ThemeColor kPillFill{{255, 0x00, 0x00, 0x00}, {255, 0xF1, 0xF3, 0xF7}};
+// the app's own secondary button: white on the dark page; light: #F1F3F7 with
+// the hairline (provider sign-in buttons stay white: they are other brands')
+inline constexpr ThemeColor kSecondaryFill{{255, 0xFF, 0xFF, 0xFF}, {255, 0xF1, 0xF3, 0xF7}};
+// the snackbar: one floating surface, dark with light words in the light theme
+// too (#101010 under #E9EBEF, 15.9:1)
+inline constexpr ThemeColor kSnackbarFill{{255, 0x1C, 0x1C, 0x1C}, {255, 0x10, 0x10, 0x10}};
+inline constexpr ThemeColor kSnackbarText{{255, 0xF8, 0xF8, 0xF8}, {255, 0xE9, 0xEB, 0xEF}};
 
 // ---- text ----
 // Android's onBackground / onPrimary is OFF-white, not pure white (OffWhite in
@@ -121,8 +145,8 @@ inline constexpr ThemeColor kAccentFill{{255, 0xEF, 0xF7, 0xBB}, {255, 0xE2, 0xE
 // toggle/switch on-state blue, the action blue: buttons, switches, checks.
 // Light: the button blue.
 inline constexpr ThemeColor kToggleAccent{{255, 0x63, 0x8B, 0xFC}, {255, 0x2A, 0x60, 0xFF}};
-// the action blue as text; light: a step darker than the button blue
-inline constexpr ThemeColor kActionText{{255, 0x63, 0x8B, 0xFC}, {255, 0x1F, 0x4F, 0xE0}};
+// the action blue as text and links; light: the electric blue (5.95:1)
+inline constexpr ThemeColor kActionText{{255, 0x63, 0x8B, 0xFC}, {255, 0x00, 0x39, 0xDE}};
 
 // ---- entitlement ----
 // Pro gold. Android reserves this for the Pro entitlement across the whole
@@ -130,8 +154,8 @@ inline constexpr ThemeColor kActionText{{255, 0x63, 0x8B, 0xFC}, {255, 0x1F, 0x4
 // NOTHING else, so that gold reads as "this account is Pro" rather than as
 // decoration. Do not reuse it for warnings, highlights or chrome; kAccent /
 // kUrAmber cover those. Light: a dark gold, since it is also the plan's words.
-inline constexpr ThemeColor kProGold{{255, 0xFF, 0xC4, 0x00}, {255, 0x7A, 0x59, 0x00}};
-inline constexpr ThemeColor kProGoldLight{{255, 0xFF, 0xE0, 0x82}, {255, 0x7A, 0x56, 0x00}};
+inline constexpr ThemeColor kProGold{{255, 0xFF, 0xC4, 0x00}, {255, 0x6A, 0x51, 0x00}};
+inline constexpr ThemeColor kProGoldLight{{255, 0xFF, 0xE0, 0x82}, {255, 0x6A, 0x51, 0x00}};
 // the golds as fills under kInverseText (the plan picker's pill): bright in
 // both themes
 inline constexpr ThemeColor kProGoldFill{{255, 0xFF, 0xC4, 0x00}, {255, 0xFF, 0xC4, 0x00}};
@@ -143,9 +167,9 @@ inline constexpr ThemeColor kProGoldLightFill{{255, 0xFF, 0xE0, 0x82}, {255, 0xF
 // kProGold so the Pro ring keeps its meaning while referral royalty gets its
 // own. (Also distinct from kUrAmber #F5C242, which is a status color.) These
 // are its ink, edges and glows; light: a dark gold.
-inline constexpr ThemeColor kReferralGold{{255, 0xF5, 0xB9, 0x3C}, {255, 0x7A, 0x56, 0x00}};
-inline constexpr ThemeColor kReferralGoldLight{{255, 0xFF, 0xD7, 0x6A}, {255, 0x7A, 0x56, 0x00}};
-inline constexpr ThemeColor kReferralGoldPale{{255, 0xFF, 0xE3, 0x8A}, {255, 0x7A, 0x56, 0x00}};
+inline constexpr ThemeColor kReferralGold{{255, 0xF5, 0xB9, 0x3C}, {255, 0x6A, 0x51, 0x00}};
+inline constexpr ThemeColor kReferralGoldLight{{255, 0xFF, 0xD7, 0x6A}, {255, 0x6A, 0x51, 0x00}};
+inline constexpr ThemeColor kReferralGoldPale{{255, 0xFF, 0xE3, 0x8A}, {255, 0x6A, 0x51, 0x00}};
 // the golds as fills under kReferralGoldInk: bright in both themes
 inline constexpr ThemeColor kReferralGoldFill{{255, 0xF5, 0xB9, 0x3C}, {255, 0xF5, 0xB9, 0x3C}};
 inline constexpr ThemeColor kReferralGoldPaleFill{{255, 0xFF, 0xE3, 0x8A}, {255, 0xFF, 0xE3, 0x8A}};
@@ -164,7 +188,8 @@ inline constexpr ThemeColor kStatusIdle{{255, 0x2A, 0x60, 0xFF}, {255, 0x2A, 0x6
 
 // ---- chart / series semantics ----
 // bytes / contract / local / "on"
-inline constexpr ThemeColor kUrGreen{{255, 0x87, 0xFB, 0x67}, {255, 0x14, 0x5F, 0x28}};
+// Light: the success text green (#185710, the review's one value)
+inline constexpr ThemeColor kUrGreen{{255, 0x87, 0xFB, 0x67}, {255, 0x18, 0x57, 0x10}};
 // A provider carrying traffic: the connect globe's added provider dots and the
 // connected status dot under it, one resource so the two cannot drift. The
 // brand green on the dark theme; on the light one a dim green that reads on
@@ -191,7 +216,8 @@ inline constexpr ThemeColor kConnectCore{{255, 0x00, 0x39, 0xDE}, {255, 0x2A, 0x
 // whodis kUrPink, P2P kUrElectricBlue, queued kTextFaint (dark, so it cannot be
 // confused with the pale H1 blue). Coral is deliberately NOT a transport color
 // -- the Blocked chart next to the bar is coral.
-inline constexpr ThemeColor kUrLightBlue{{255, 0xD6, 0xE6, 0xF4}, {255, 0x2C, 0x5F, 0x8F}};
+// light: the info blue (#245785, the review's one value for chip text and H1)
+inline constexpr ThemeColor kUrLightBlue{{255, 0xD6, 0xE6, 0xF4}, {255, 0x24, 0x57, 0x85}};
 inline constexpr ThemeColor kUrYellow{{255, 0xE6, 0xEA, 0x23}, {255, 0x9C, 0x70, 0x00}};
 // blocked packets (maroon reads as near-black against the dark background)
 inline constexpr ThemeColor kUrMutedCoral{{255, 0xC8, 0x60, 0x4F}, {255, 0xA0, 0x40, 0x30}};
@@ -244,6 +270,18 @@ inline winrt::Microsoft::UI::Xaml::Media::SolidColorBrush BorderBrush() {
 }
 inline winrt::Microsoft::UI::Xaml::Media::SolidColorBrush CardBrush() {
   return MakeBrush(kCard);
+}
+// a card inside a sheet (kSheetCard)
+inline winrt::Microsoft::UI::Xaml::Media::SolidColorBrush SheetCardBrush() {
+  return MakeBrush(kSheetCard);
+}
+
+// A data color, a country's from the sdk, as a theme color: the sdk's on the
+// dark theme, darkened until it is 3:1 on the light theme's surfaces on the
+// light one (DataColors.h). Read where it is drawn, as a token is.
+inline ThemeColor DataColor(winrt::Windows::UI::Color sdk) {
+  const datacolor::Rgb light = datacolor::DarkenedForLight(datacolor::Rgb{sdk.R, sdk.G, sdk.B});
+  return ThemeColor{sdk, winrt::Windows::UI::Color{sdk.A, light.r, light.g, light.b}};
 }
 inline winrt::Microsoft::UI::Xaml::Media::SolidColorBrush BackgroundBrush() {
   return MakeBrush(kBackground);

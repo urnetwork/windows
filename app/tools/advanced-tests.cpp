@@ -17,6 +17,7 @@ using urnw::advanced::ChipFor;
 using urnw::advanced::ChipForm;
 using urnw::advanced::LatencyMillis;
 using urnw::advanced::SpeedMbps;
+using urnw::advanced::SpeedLineFor;
 using urnw::advanced::SpeedStatusFor;
 using urnw::advanced::StatusLineFor;
 using urnw::advanced::SummaryItem;
@@ -109,6 +110,13 @@ int main() {
   Check(!SpeedStatusFor("done").has_value(), "done: no status, the figures");
   Check(SpeedStatusFor("") == std::optional<std::string_view>{"advanced_speed_waiting"},
         "an unknown state reads as waiting");
+
+  // the row's line: its state while it runs, "Slow" once a slow one is done
+  Check(SpeedLineFor("testing_speed", true) == std::optional<std::string_view>{"advanced_speed_testing_speed"},
+        "a slow provider still being tested says its state");
+  Check(SpeedLineFor("done", true) == std::optional<std::string_view>{"advanced_speed_slow"},
+        "a slow provider, done: Slow");
+  Check(!SpeedLineFor("done", false).has_value(), "a provider that is not slow, done: no line");
 
   // a row's latency and speed
   Check(LatencyMillis(42.4) == 42, "42.4 ms reads 42");

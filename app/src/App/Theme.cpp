@@ -57,6 +57,8 @@ constexpr XamlBrush kXamlBrushes[] = {
     {L"UrRowFillBrush", colors::kRowFill},
     {L"UrBorderBrush", colors::kBorder},
     {L"UrBorderStrongBrush", colors::kBorderStrong},
+    {L"UrControlOutlineBrush", colors::kControlOutline},
+    {L"UrSecondaryFillBrush", colors::kSecondaryFill},
     {L"UrSkeletonBrush", colors::kSkeleton},
     {L"UrScrimBrush", colors::kScrim},
     {L"UrScrimWellBrush", colors::kScrimWell},
@@ -284,7 +286,8 @@ void Start(Store store) {
     try {
       state.choice = state.store.read();
     } catch (std::exception const& e) {
-      LogWarn("theme: the stored appearance did not read ({}), Auto", e.what());
+      // the choice stays the default, Dark (Appearance.h kDefault)
+      LogWarn("theme: the stored appearance did not read ({}), Dark", e.what());
     }
   }
   state.systemLight = SystemPrefersLight();

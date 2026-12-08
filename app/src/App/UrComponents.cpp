@@ -412,8 +412,8 @@ PaneListRowButton MakePaneListRowButton(double height) {
 
 void SetPaneListRowSelected(PaneListRowButton const& row, bool selected) {
   if (!row.root) return;
-  // the row fill: the card's color in the dark theme, the hover step in the
-  // light one, where the card is the page's color (kRowFill)
+  // the row fill: the card's color in the dark theme, the step up from the
+  // page in the light one (kRowFill)
   row.root.Background(selected ? urnw::colors::MakeBrush(urnw::colors::kRowFill)
                                : urnw::colors::MakeBrush({0, 0, 0, 0}));
   if (row.marker) {
@@ -1133,6 +1133,49 @@ void ApplySupportingText(TextBlock const& line, winrt::hstring const& text,
   }
 }
 
+namespace {
+
+// The snackbar is one floating surface (the light theme review): on the light
+// theme it is dark with light words, #101010 under #E9EBEF (15.9:1), its icons
+// the dark theme's bright ones under the dark ink; the dark theme's is the
+// InfoBar's own. A Light theme dictionary on the bar itself, so no other
+// InfoBar changes; once per bar, though two pages share one.
+void ApplySnackbarSurface(InfoBar const& bar) {
+  auto resources = bar.Resources();
+  const auto marker = winrt::box_value(L"UrSnackbarSurface");
+  if (resources.HasKey(marker)) return;
+  resources.Insert(marker, winrt::box_value(true));
+  ResourceDictionary light;
+  auto put = [&light](wchar_t const* key, winrt::Windows::UI::Color color) {
+    light.Insert(winrt::box_value(key), Media::SolidColorBrush(color));
+  };
+  const winrt::Windows::UI::Color fill = urnw::colors::kSnackbarFill.light;
+  const winrt::Windows::UI::Color words = urnw::colors::kSnackbarText.light;
+  for (wchar_t const* key : {L"InfoBarInformationalSeverityBackgroundBrush", L"InfoBarSuccessSeverityBackgroundBrush",
+                             L"InfoBarWarningSeverityBackgroundBrush", L"InfoBarErrorSeverityBackgroundBrush"}) {
+    put(key, fill);
+  }
+  for (wchar_t const* key : {L"InfoBarTitleForeground", L"InfoBarMessageForeground", L"InfoBarCloseButtonForeground",
+                             L"InfoBarCloseButtonSymbolForeground"}) {
+    put(key, words);
+  }
+  put(L"InfoBarSuccessSeverityIconBackground", urnw::colors::kUrGreen.dark);
+  put(L"InfoBarErrorSeverityIconBackground", urnw::colors::kUrCoral.dark);
+  put(L"InfoBarWarningSeverityIconBackground", urnw::colors::kUrAmber.dark);
+  put(L"InfoBarInformationalSeverityIconBackground", urnw::colors::kToggleAccent.dark);
+  for (wchar_t const* key : {L"InfoBarSuccessSeverityIconForeground", L"InfoBarErrorSeverityIconForeground",
+                             L"InfoBarWarningSeverityIconForeground", L"InfoBarInformationalSeverityIconForeground"}) {
+    put(key, fill);
+  }
+  // the floating surfaces' edge, the hairline on the dark fill
+  put(L"InfoBarBorderBrush", urnw::colors::kBorder.dark);
+  ResourceDictionary themed;
+  themed.ThemeDictionaries().Insert(winrt::box_value(L"Light"), light);
+  resources.MergedDictionaries().Append(themed);
+}
+
+}  // namespace
+
 Snackbar::Snackbar(InfoBar bar,
                    winrt::Microsoft::UI::Dispatching::DispatcherQueue const& queue,
                    int durationMs)
@@ -1146,6 +1189,7 @@ Snackbar::Snackbar(InfoBar bar,
                    bar_ ? "a dispatcher queue" : "an InfoBar");
     return;
   }
+  ApplySnackbarSurface(bar_);
   timer_ = queue.CreateTimer();
   timer_.IsRepeating(false);
   // `self_` rather than a raw `this`: the destructor nulls it, so a tick that

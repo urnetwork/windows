@@ -86,15 +86,17 @@ std::string ToUpper(std::string s) {
 
 // "AABBCC" / "#AABBCC" / "AARRGGBB" -> Color (fallback muted gray). Mirrors the
 // StatsSheets helper; used to fill the dns pill's country-color dot. A token,
-// so the fallback follows the theme; a country's own color is the same in both.
+// so the fallback follows the theme; a country's own color is the sdk's,
+// darkened on the light theme (colors::DataColor).
 urnw::colors::ThemeColor ColorFromHex(std::string hex) {
   if (!hex.empty() && hex[0] == '#') hex = hex.substr(1);
   auto parse = [&](size_t offset) {
     return static_cast<uint8_t>(std::stoul(hex.substr(offset, 2), nullptr, 16));
   };
   try {
-    if (hex.size() == 6) return winrt::Windows::UI::Color{255, parse(0), parse(2), parse(4)};
-    if (hex.size() == 8) return winrt::Windows::UI::Color{parse(0), parse(2), parse(4), parse(6)};
+    // the sdk's color on the dark theme, darkened to 3:1 on the light one
+    if (hex.size() == 6) return urnw::colors::DataColor(winrt::Windows::UI::Color{255, parse(0), parse(2), parse(4)});
+    if (hex.size() == 8) return urnw::colors::DataColor(winrt::Windows::UI::Color{parse(0), parse(2), parse(4), parse(6)});
   } catch (...) {
   }
   return urnw::colors::kTextMuted;
@@ -5214,7 +5216,8 @@ Controls::Border AdvancedChip(hstring const& text) {
   chip.CornerRadius(CornerRadiusHelper::FromUniformRadius(10));
   chip.Padding(ThicknessHelper::FromLengths(8, 3, 8, 3));
   chip.Margin(ThicknessHelper::FromLengths(0, 0, 6, 6));
-  chip.Background(colors::MakeBrush(colors::kCardHover));
+  // a chip's own fill, never the hover color (the review's chip fill)
+  chip.Background(colors::MakeBrush(colors::kChipFill));
   Controls::TextBlock words;
   words.Text(text);
   words.FontSize(12);

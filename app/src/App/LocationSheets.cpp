@@ -106,15 +106,17 @@ void AddDetailNote(Panel const& host, hstring const& text) {
 }
 
 // "AABBCC" / "#AABBCC" / "AARRGGBB" -> Color (fallback muted gray). A token, so
-// the fallback follows the theme; a place's own color is the same in both.
+// the fallback follows the theme; a place's own color is the sdk's, darkened
+// on the light theme (colors::DataColor).
 colors::ThemeColor ColorFromHex(std::string hex) {
   if (!hex.empty() && hex[0] == '#') hex = hex.substr(1);
   auto parse = [&](size_t offset) {
     return static_cast<uint8_t>(std::stoul(hex.substr(offset, 2), nullptr, 16));
   };
   try {
-    if (hex.size() == 6) return winrt::Windows::UI::Color{255, parse(0), parse(2), parse(4)};
-    if (hex.size() == 8) return winrt::Windows::UI::Color{parse(0), parse(2), parse(4), parse(6)};
+    // the sdk's color on the dark theme, darkened to 3:1 on the light one
+    if (hex.size() == 6) return colors::DataColor(winrt::Windows::UI::Color{255, parse(0), parse(2), parse(4)});
+    if (hex.size() == 8) return colors::DataColor(winrt::Windows::UI::Color{parse(0), parse(2), parse(4), parse(6)});
   } catch (...) {
   }
   return colors::kTextMuted;

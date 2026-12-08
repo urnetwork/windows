@@ -480,7 +480,8 @@ UIElement BittensorKeySheet::BuildWords() {
   }
   for (size_t index = 0; index < words.size(); ++index) {
     Border cell;
-    cell.Background(colors::CardBrush());
+    // a card inside the sheet
+    cell.Background(colors::SheetCardBrush());
     cell.CornerRadius(CornerRadiusHelper::FromUniformRadius(6));
     cell.Padding(Thickness{8, 6, 8, 6});
     StackPanel pair;

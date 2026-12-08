@@ -103,15 +103,17 @@ ContentDialog MakeDialog(XamlRoot const& root, hstring const& title) {
 }
 
 // "AABBCC" / "#AABBCC" / "AARRGGBB" -> Color (fallback muted gray). A token, so
-// the fallback follows the theme; a country's own color is the same in both.
+// the fallback follows the theme; a country's own color is the sdk's, darkened
+// on the light theme (colors::DataColor).
 colors::ThemeColor ColorFromHex(std::string hex) {
   if (!hex.empty() && hex[0] == '#') hex = hex.substr(1);
   auto parse = [&](size_t offset) {
     return static_cast<uint8_t>(std::stoul(hex.substr(offset, 2), nullptr, 16));
   };
   try {
-    if (hex.size() == 6) return winrt::Windows::UI::Color{255, parse(0), parse(2), parse(4)};
-    if (hex.size() == 8) return winrt::Windows::UI::Color{parse(0), parse(2), parse(4), parse(6)};
+    // the sdk's color on the dark theme, darkened to 3:1 on the light one
+    if (hex.size() == 6) return colors::DataColor(winrt::Windows::UI::Color{255, parse(0), parse(2), parse(4)});
+    if (hex.size() == 8) return colors::DataColor(winrt::Windows::UI::Color{parse(0), parse(2), parse(4), parse(6)});
   } catch (...) {
   }
   return colors::kTextMuted;
@@ -121,7 +123,7 @@ colors::ThemeColor ColorFromHex(std::string hex) {
 // location chooser uses), falling back to the web globe's neutral blue when the
 // country is unknown -- so an unlocated provider still reads as a provider.
 colors::ThemeColor RowColor(const ProviderLocationRow& row) {
-  if (row.countryCode.empty()) return winrt::Windows::UI::Color{255, 0x00, 0x99, 0xFF};
+  if (row.countryCode.empty()) return colors::DataColor(winrt::Windows::UI::Color{255, 0x00, 0x99, 0xFF});
   return ColorFromHex(urnet::getColorHex(row.countryCode));
 }
 

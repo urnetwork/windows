@@ -371,8 +371,8 @@ FrameworkElement MakeFundsDisclaimer(std::string_view disclaimer, bool boxed) {
   winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(grid, Loc(key));
   if (!boxed) return grid;
   Border box;
-  // a fill step off the page in both themes (the light theme's card is the
-  // page's color, and this box has no edge)
+  // a fill step off its surface in both themes (kRowFill): this box has no
+  // edge
   box.Background(colors::MakeBrush(colors::kRowFill));
   box.CornerRadius(CornerRadius{8, 8, 8, 8});
   box.Padding(Thickness{12, 12, 12, 12});

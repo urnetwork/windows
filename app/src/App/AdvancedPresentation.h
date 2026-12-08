@@ -150,6 +150,16 @@ inline std::optional<std::string_view> SpeedStatusFor(std::string_view state) {
   return std::string_view{"advanced_speed_waiting"};
 }
 
+// The words under a speed check row's provider: its state while its test
+// runs, and once it is done "Slow" for a slow provider, in both themes (the
+// light theme review: amber figures alone are 1.9 to 3.1:1 against the ink);
+// none for a provider that is not slow.
+inline std::optional<std::string_view> SpeedLineFor(std::string_view state, bool slow) {
+  if (auto status = SpeedStatusFor(state)) return status;
+  if (slow) return std::string_view{"advanced_speed_slow"};
+  return std::nullopt;
+}
+
 // whole milliseconds, for dns_lookup_latency's {ms}
 inline int64_t LatencyMillis(double millis) {
   if (!(millis > 0)) return 0;
