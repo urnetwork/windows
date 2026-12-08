@@ -4,19 +4,19 @@
 // location alone as DESTINATION_SET, and a set location over a tunnel that is
 // up reads as connected, as connecting while the tunnel is still preparing;
 // the window's evidence holds across a hide, the SDK's failed verdict stands
-// while it lasts, and the window's own feed takes over when it shows again.
-// Run on any host with a C++20 compiler:
+// while it lasts, and the presented controller's display state takes over
+// when the window shows again (the sdk's verdict, owner 2026-12-08: "Extras
+// for all apps"). Run on any host with a C++20 compiler:
 //
 //   c++ -std=c++20 -I ../src/Common hidden-tunnel-health-tests.cpp -o /tmp/hth && /tmp/hth
 //
 // ReadStats' hidden branch and its fold into the tracker are pinned by
 // tests/hidden_tunnel_health_test.go. The tray reads the health this yields
-// (AppController::OnStats, TrayConnectionState.h). The clock is a plain
-// integer.
+// (AppController::OnStats, TrayConnectionState.h). There is no clock: the
+// degrade hold is the sdk's.
 //
 // SPDX-License-Identifier: MPL-2.0
 
-#include <cstdint>
 #include <iostream>
 #include <string>
 
@@ -44,25 +44,25 @@ void Check(bool condition, const std::string& what) {
 
 std::string Name(State state) { return health::ToString(state); }
 
-// A hidden snapshot: service up, no grid feed, the location set or not.
+// A hidden snapshot: service up, no controller presented, the location set or
+// not.
 Signals Hidden(bool locationSet, bool windowFailed = false) {
   Signals s;
   s.serviceConnected = true;
   s.activity = locationSet ? Activity::Connecting : Activity::Inactive;
-  s.gridKnown = false;
+  s.displayKnown = false;
   s.statusFromLocation = locationSet;
   s.windowFailed = windowFailed;
   return s;
 }
 
-// A presented snapshot with a live grid.
-Signals Shown(Activity activity, int64_t window, int64_t proven) {
+// A presented snapshot: the controller's status and its display state.
+Signals Shown(Activity activity, const char* displayState) {
   Signals s;
   s.serviceConnected = true;
   s.activity = activity;
-  s.gridKnown = true;
-  s.windowSize = window;
-  s.provenCount = proven;
+  s.displayKnown = true;
+  s.display = health::FromDisplayState(displayState);
   return s;
 }
 
@@ -76,7 +76,7 @@ constexpr CaptureSignals kTunnelDown{.serviceConnected = true, .preparing = fals
 void TestAReattachOverAnUpTunnelReadsConnected() {
   // an autostart, or a recovery, attaches to a session whose window never showed
   Tracker t;
-  const State tracked = t.Update(Hidden(true), 0);
+  const State tracked = t.Update(Hidden(true));
   Check(health::WithCapture(tracked, kTunnelUp) == State::Connected,
         "a location set while hidden reads connected once the tunnel is up: read " +
             Name(health::WithCapture(tracked, kTunnelUp)));
@@ -89,55 +89,71 @@ void TestAReattachOverAnUpTunnelReadsConnected() {
 void TestAConnectMadeWhileHiddenReadsConnectedOnceUp() {
   // the tray's Connect with the window hidden: a deliberate new attempt
   Tracker t;
-  t.Update(Hidden(false), 0);
+  t.Update(Hidden(false));
   t.NoteNewAttempt();
-  const State tracked = t.Update(Hidden(true), 1000);
+  const State tracked = t.Update(Hidden(true));
   Check(health::WithCapture(tracked, kPreparing) == State::Connecting,
         "a hidden connect reads connecting while its tunnel prepares");
-  Check(health::WithCapture(t.Update(Hidden(true), 2000), kTunnelUp) == State::Connected,
+  Check(health::WithCapture(t.Update(Hidden(true)), kTunnelUp) == State::Connected,
         "and connected once the tunnel is up");
 }
 
 void TestAConnectInProgressWhenTheWindowHidReadsConnectedOnceUp() {
   Tracker t;
-  t.Update(Shown(Activity::Connecting, 0, 0), 0);  // nothing proven yet
-  Check(health::WithCapture(t.Update(Hidden(true), 1000), kTunnelUp) == State::Connected,
+  t.Update(Shown(Activity::Connecting, "CONNECTING"));  // no provider active yet
+  Check(health::WithCapture(t.Update(Hidden(true)), kTunnelUp) == State::Connected,
         "connect in the window, then hide: connected once the tunnel is up");
 }
 
 void TestTheWindowsEvidenceHoldsAcrossAHide() {
   Tracker t;
-  t.Update(Shown(Activity::Active, 4, 0), 0);  // Evaluating
-  Check(t.Update(Hidden(true), 1000) == State::Evaluating,
+  Check(t.Update(Shown(Activity::Connecting, "FINDING_PROVIDERS")) == State::Evaluating,
+        "the sdk's finding providers is the evaluating state");
+  Check(t.Update(Hidden(true)) == State::Evaluating,
         "the window's last evidence-based claim holds while hidden");
   Tracker degraded;
-  degraded.Update(Shown(Activity::Active, 4, 1), 0);
-  degraded.Update(Shown(Activity::Active, 4, 0), 1000);
-  degraded.Update(Shown(Activity::Active, 4, 0), 1000 + Tracker::kDegradeHoldMillis);
-  Check(degraded.Update(Hidden(true), 20000) == State::Degraded,
+  degraded.Update(Shown(Activity::Active, "CONNECTED"));
+  Check(degraded.Update(Shown(Activity::Connecting, "DEGRADED")) == State::Degraded,
+        "the sdk's degraded, past its hold, is the degraded state");
+  Check(degraded.Update(Hidden(true)) == State::Degraded,
         "a degraded connection stays degraded while hidden, not connected");
+  Tracker held;
+  // the sdk's degrade hold: its status says connecting, its display connected
+  Check(held.Update(Shown(Activity::Connecting, "CONNECTED")) == State::Connected,
+        "the sdk's hold reads connected over a connecting status");
+  Check(held.Update(Hidden(true)) == State::Connected, "and stays connected while hidden");
 }
 
 void TestAFailedAttemptStaysFailedWhileHidden() {
   Tracker t;
-  Check(t.Update(Shown(Activity::Connecting, 0, 0), 0) == State::Connecting, "a connect begins");
-  t.Update([] {
-    Signals s = Shown(Activity::Connecting, 0, 0);
-    s.windowFailed = true;
-    return s;
-  }(), 1000);
-  const State hidden = t.Update(Hidden(true, /*windowFailed=*/true), 2000);
+  Check(t.Update(Shown(Activity::Connecting, "CONNECTING")) == State::Connecting,
+        "a connect begins");
+  // the controller's CONNECT_FAILED is no activity at all; its display says
+  // failed
+  Check(t.Update(Shown(Activity::Inactive, "FAILED")) == State::Failed,
+        "the sdk's failed display is the failed state, whatever the status folds to");
+  const State hidden = t.Update(Hidden(true, /*windowFailed=*/true));
   Check(hidden == State::Failed,
         "the SDK's failed verdict stands while hidden, not connected: read " + Name(hidden));
-  Check(t.Update(Hidden(true, /*windowFailed=*/false), 3000) == State::Connected,
+  Check(t.Update(Hidden(true, /*windowFailed=*/false)) == State::Connected,
         "once the SDK clears it, the set location reads as the connection again");
+  Tracker wasConnected;
+  wasConnected.Update(Shown(Activity::Active, "CONNECTED"));
+  Check(wasConnected.Update(Hidden(true, /*windowFailed=*/true)) == State::Connected,
+        "an attempt that connected is not failed while hidden: its connection holds");
 }
 
 void TestNoLocationReadsDisconnected() {
   Tracker t;
-  t.Update(Shown(Activity::Active, 4, 1), 0);
-  Check(t.Update(Hidden(false), 1000) == State::Disconnected,
+  t.Update(Shown(Activity::Active, "CONNECTED"));
+  Check(t.Update(Hidden(false)) == State::Disconnected,
         "no location while hidden is disconnected");
+  Tracker gone;
+  gone.Update(Shown(Activity::Active, "CONNECTED"));
+  Check(gone.Update(Shown(Activity::Inactive, "DISCONNECTED")) == State::Disconnected,
+        "the controller's disconnected is disconnected");
+  Check(gone.Update(Hidden(true)) == State::Connected,
+        "and keeps nothing for a hide: the next location is a claim of its own");
 }
 
 void TestATransitionalStatusNotFromTheLocationStillConnects() {
@@ -145,22 +161,24 @@ void TestATransitionalStatusNotFromTheLocationStillConnects() {
   Tracker t;
   Signals s = Hidden(true);
   s.statusFromLocation = false;
-  Check(t.Update(s, 0) == State::Connecting,
+  Check(t.Update(s) == State::Connecting,
         "a transitional status no location stands for still reads connecting");
 }
 
-void TestTheWindowsFeedTakesOverWhenItShows() {
+// The presented controller's display state is the answer the moment the
+// window shows: this app keeps no Connected rule and no hold of its own, so a
+// location claim never outranks the sdk's word.
+void TestTheControllersDisplayStateTakesOverWhenItShows() {
   Tracker t;
-  t.Update(Hidden(true), 0);  // connected from the location
-  Check(t.Update(Shown(Activity::Active, 3, 0), 1000) == State::Connected,
-        "the feed opening onto an unproven window holds (grace), no flap");
-  Check(t.Update(Shown(Activity::Active, 3, 0), 1000 + Tracker::kDegradeHoldMillis) ==
-            State::Degraded,
-        "a location claim the feed never proves becomes degraded, honestly");
-  Tracker proven;
-  proven.Update(Hidden(true), 0);
-  Check(proven.Update(Shown(Activity::Active, 3, 1), 1000) == State::Connected,
-        "and a proven window is connected on its own evidence");
+  t.Update(Hidden(true));  // connected from the location
+  Check(t.Update(Shown(Activity::Connecting, "FINDING_PROVIDERS")) == State::Evaluating,
+        "the controller's finding providers, not the location's claim");
+  Check(t.Update(Shown(Activity::Active, "CONNECTED")) == State::Connected,
+        "then its connected");
+  Tracker connecting;
+  connecting.Update(Hidden(true));
+  Check(connecting.Update(Shown(Activity::Connecting, "CONNECTING")) == State::Connecting,
+        "and its connecting, over a claim");
 }
 
 }  // namespace
@@ -173,7 +191,7 @@ int main() {
   TestAFailedAttemptStaysFailedWhileHidden();
   TestNoLocationReadsDisconnected();
   TestATransitionalStatusNotFromTheLocationStillConnects();
-  TestTheWindowsFeedTakesOverWhenItShows();
+  TestTheControllersDisplayStateTakesOverWhenItShows();
   std::cout << (gCases - gFailures) << "/" << gCases << " hidden tunnel health checks passed\n";
   return gFailures == 0 ? 0 : 1;
 }

@@ -53,8 +53,6 @@
 #include "CryptoPayPresentation.h"
 #include "PlanView.h"
 #include "PricePresentation.h"
-#include "ReferralCodeState.h"
-#include "ReferralTotalsState.h"
 #include "SdkHost.h"
 #include "SubscriptionState.h"
 
@@ -119,29 +117,6 @@ struct BalancePollState {
   // kept past the upgrade sheet: an open sheet shows it at once, and the next
   // Get Pro shows it on its products with Try again. Never for a Pro account.
   std::optional<CardRefusal> cardRefusal;
-};
-
-// The referral program's numbers. The server's pro.yml is the single source of
-// truth and GET /account/referral-code carries them with the code
-// (max_referrals, bonus_per_referral_bytes, referred_bonus_bytes,
-// bonus_period_seconds), so every app prints the same cap and bonus. The
-// defaults only cover the moment before the first fetch and a server that
-// reports no terms.
-struct ReferralTerms {
-  int64_t maxReferrals = 20;
-  int64_t bonusGibPerDay = 3;
-  int64_t referredBonusGibPerDay = 3;
-
-  // how many of the network's referrals it is paid for
-  int64_t PaidReferrals(int64_t totalReferrals) const {
-    if (totalReferrals <= 0) return 0;
-    if (0 < maxReferrals && maxReferrals < totalReferrals) return maxReferrals;
-    return totalReferrals;
-  }
-  // the GiB/day the network earns from its referrals
-  int64_t EarnedGibPerDay(int64_t totalReferrals) const {
-    return PaidReferrals(totalReferrals) * bonusGibPerDay;
-  }
 };
 
 // A batch of newly observed referrals for the local network. `isFirst` marks
@@ -290,25 +265,42 @@ class SubscriptionBalanceStore {
   std::optional<TrialReminderPlans> TrialReminderPlan(bool enabled, std::string const& scheduledReminderId) const;
 
   // ---- referrals (the king-frog gold celebrations) --------------------------
-  // The network's referral code + total, refreshed on its own 30s poll while
-  // the window is visible. Unlike the balance poll this never stops for Pro:
-  // referrals keep landing either way. An observed increment over the
-  // persisted per-network baseline fires the celebration handler exactly once
-  // (the first observation only records the baseline, so pre-existing
-  // referrals -- reinstall, second machine -- are old news, not a surprise).
+  // The referral program is the sdk's ReferralCodeViewController (owner
+  // 2026-12-08: "Fix now, through the SDK"): one per sign-in, opened at Start
+  // on the session's Api and closed at Stop. It opens on the Api, not the
+  // device, because this app holds a DeviceRemote only while a session is
+  // attached, and the figures must not wait for a Connect. Its poll runs while
+  // the window is visible (SetVisible): a read now, then every 30 s. Unlike
+  // the balance poll it never stops for Pro: referrals keep landing either
+  // way. Every snapshot it reports is published.
+  //
+  // A loaded snapshot's count over the persisted per-network baseline fires
+  // the celebration handler exactly once (the first observation only records
+  // the baseline, so pre-existing referrals -- reinstall, second machine --
+  // are old news, not a surprise).
   void SetReferralCelebrationHandler(ReferralCelebrationHandler h) {
     onReferralCelebration_ = std::move(h);
   }
-  std::optional<std::string> ReferralCode() const { return referral_.Code(); }
-  // what the referral card shows where the code goes
-  ReferralCodeView ReferralView() const { return referral_.View(); }
-  // Read the code again now (the card's Try again). Publishes.
+  // The controller's snapshot as it last reported, nullopt signed out: the
+  // code and its counts by their load state (urnet::ReferralLoad*), the
+  // program's terms (pro.yml, with the sdk's display defaults while the
+  // server reports none) and the referral network
+  // (urnet::ReferralNetworkState*).
+  std::optional<urnet::ReferralSnapshot> Referral() const { return referral_; }
+  // Try again after a failed read: loading again until the read lands.
   void RetryReferral();
-  int64_t TotalReferrals() const { return totals_.Total(); }
-  // what a "Total referrals" figure shows: the count, or an error until a read lands
-  ReferralTotalsView TotalsView() const { return totals_.View(); }
-  // the cap and bonus, from the server with the code (defaults until then)
-  urnw::ReferralTerms ReferralTerms() const { return terms_; }
+  // Looks the referral network up: as the Refer and earn page and the update
+  // sheet open, and as their Try again.
+  void RefreshReferralNetwork();
+  // Links the referral network of the typed code, or unlinks the linked one.
+  // False, and `done` is never called, when the controller refused (an
+  // incomplete code, a link or unlink in flight, no linked network to unlink,
+  // signed out). `done` gets the outcome (urnet::ReferralNetworkUpdateOutcome*)
+  // on the UI thread unless a sign-out came first. After a link or an unlink
+  // the sdk reads the referral network and the counts again itself.
+  using ReferralNetworkUpdateHandler = std::function<void(std::string const& outcome)>;
+  bool UpdateReferralNetwork(std::string const& code, ReferralNetworkUpdateHandler done);
+  bool UnlinkReferralNetwork(ReferralNetworkUpdateHandler done);
 
  private:
   void Fetch();
@@ -318,10 +310,17 @@ class SubscriptionBalanceStore {
   // server answers once per session (a failed call is asked again), then
   // published when it changed. The app keeps no trial number of its own.
   void FetchStripeTrial();
-  void FetchReferral();
   void MaybeCelebrateReferrals(std::string const& code, int64_t count);
-  void EnsureReferralPolling();
-  void StopReferralPolling();
+  // the session's referral controller: made by Start with the session's Api
+  // (a repeated Start makes a new one), closed by Stop
+  void StartReferral();
+  void StopReferral();
+  // the controller's listener, on the UI thread: the snapshot kept, a loaded
+  // count celebrated, then published
+  void ApplyReferral(urnet::ReferralSnapshot const& snapshot);
+  // the controller's outcome callback for `done`, marshalled to the UI thread
+  // for this session only
+  urnet::ReferralNetworkUpdateCallback ReferralOutcomeCallback(ReferralNetworkUpdateHandler done);
   void Apply(urnet::SubscriptionBalanceResult const& result);
   void ApplyOffer(urnet::OnboardingOffer const& offer);
   // Pro with a positive balance: nothing left to poll for (macOS
@@ -354,7 +353,6 @@ class SubscriptionBalanceStore {
   winrt::Microsoft::UI::Dispatching::DispatcherQueue queue_{nullptr};
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer backgroundTimer_{nullptr};
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer confirmTimer_{nullptr};
-  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer referralTimer_{nullptr};
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer settleTimer_{nullptr};
   std::vector<std::function<void()>> settleWaiters_;  // FetchThen
   int64_t fetchSettledAtMillis_ = 0;
@@ -362,10 +360,11 @@ class SubscriptionBalanceStore {
   ReferralCelebrationHandler onReferralCelebration_;
   LowDataWarningHandler onLowDataWarning_;
   LowDataWarningEndedHandler onLowDataWarningEnded_;
-  ReferralCodeFetch referral_;
-  ReferralTotalsFetch totals_;
-  urnw::ReferralTerms terms_;
-  bool referralLoading_ = false;
+  // the session's referral controller, its listener's subscription and its
+  // last snapshot; none signed out
+  urnet::ReferralCodeViewController referralVc_;
+  urnet::Sub referralSub_;
+  std::optional<urnet::ReferralSnapshot> referral_;
   BalanceSnapshot snapshot_;
   bool started_ = false;
   bool visible_ = false;

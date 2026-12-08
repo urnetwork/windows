@@ -763,8 +763,7 @@ bool SdkHost::Initialize() {
     // (ReengageInApp.h)
     OpenReengageLocked();
     // sign-up network-name availability (bound once; api-scoped)
-    networkNameVc_ = urnet::newNetworkNameValidationViewController(*api_);
-    networkNameVc_->start();
+    OpenNetworkNameVcLocked();
     SetupWalletCallbacks();
 
     service_.SetStateHandler([this](const proto::TunnelStatus& st) {
@@ -1796,13 +1795,17 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
         LogWarn("sdkhost: teardown before network switch failed: {}", e.what());
       }
     }
-    if (networkNameVc_) {
-      try {
-        networkNameVc_->stop();
-        networkNameVc_->close();
-      } catch (...) {
+    {
+      std::scoped_lock nameLock(networkNameVcMutex_);
+      networkNameSub_.reset();
+      if (networkNameVc_) {
+        try {
+          networkNameVc_->stop();
+          networkNameVc_->close();
+        } catch (...) {
+        }
+        networkNameVc_.reset();
       }
-      networkNameVc_.reset();
     }
     pendingWalletAuth_.reset();
     pendingAuthJwt_.reset();
@@ -1852,8 +1855,7 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
       // the new space's re-engagement state, in its own local state dir: the
       // controller reschedules from it at the auth push below
       OpenReengageLocked();
-      networkNameVc_ = urnet::newNetworkNameValidationViewController(*api_);
-      networkNameVc_->start();
+      OpenNetworkNameVcLocked();
       // The new space's stored sign-in, from one snapshot and published before
       // the auth push below, as Initialize() reads it and for its reasons: the
       // sheet that asks is on the signed-out screen, and a space signed out has
@@ -1918,21 +1920,59 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
   return true;
 }
 
-void SdkHost::CheckNetworkName(const std::string& networkName,
-                               std::function<void(bool ok, bool available)> done) {
-  if (!networkNameVc_) {
-    if (done) done(false, false);
-    return;
-  }
-  networkNameVc_->networkCheck(
-      networkName, [done](std::optional<urnet::NetworkCheckResult> result,
-                          std::optional<std::string> err) {
-        if (err || !result) {
-          if (done) done(false, false);
-          return;
+void SdkHost::OpenNetworkNameVcLocked() {
+  auto vc = urnet::newNetworkNameValidationViewController(*api_);
+  vc.start();
+  // the form reads the state itself (CreateNetworkNameCheck) when it hears of
+  // a change; the listener reads only networkNameChanged_, under its own lock
+  auto sub = vc.addNetworkNameCheckListener(
+      [this](std::optional<urnet::NetworkNameCheckSnapshot>) {
+        std::function<void()> changed;
+        {
+          std::scoped_lock lock(networkNameListenerMutex_);
+          changed = networkNameChanged_;
         }
-        if (done) done(true, result->available);
+        if (changed) changed();
       });
+  std::scoped_lock nameLock(networkNameVcMutex_);
+  networkNameSub_.reset();
+  if (networkNameVc_) {
+    try {
+      networkNameVc_->close();
+    } catch (...) {
+    }
+  }
+  networkNameVc_ = std::move(vc);
+  networkNameSub_ = std::move(sub);
+}
+
+void SdkHost::SetCreateNetworkName(const std::string& networkName) {
+  std::scoped_lock nameLock(networkNameVcMutex_);
+  if (!networkNameVc_) return;
+  try {
+    networkNameVc_->setNetworkName(networkName);
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: network name check edit failed: {}", e.what());
+  }
+}
+
+urnet::NetworkNameCheckSnapshot SdkHost::CreateNetworkNameCheck() {
+  // before Initialize there is no check: the form shows an empty name
+  urnet::NetworkNameCheckSnapshot empty;
+  empty.state = urnet::NetworkNameCheckStateEmpty;
+  std::scoped_lock nameLock(networkNameVcMutex_);
+  if (!networkNameVc_) return empty;
+  try {
+    return networkNameVc_->getNetworkNameCheck().value_or(empty);
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: network name check read failed: {}", e.what());
+    return empty;
+  }
+}
+
+void SdkHost::SetCreateNetworkNameListener(std::function<void()> changed) {
+  std::scoped_lock lock(networkNameListenerMutex_);
+  networkNameChanged_ = std::move(changed);
 }
 
 bool SdkHost::HasPendingWalletAuth() {
@@ -5132,6 +5172,11 @@ void SdkHost::SubscribeStats() {
   // ConnectViewController: status, provider grid/window size, selected location.
   presentationSubs_.push_back(connectVc_->addConnectionStatusListener(pub));
   presentationSubs_.push_back(connectVc_->addGridListener(pub));
+  // The controller's snapshot: its display state can change with no status or
+  // grid event, when its degrade hold runs out, and every surface has to hear
+  // it then
+  presentationSubs_.push_back(
+      connectVc_->addSnapshotListener([this](std::optional<urnet::ConnectSnapshot>) { PublishStats(); }));
   // the notice that the selected location has no post-quantum exits
   presentationSubs_.push_back(connectVc_->addPostQuantumUnavailableListener(pub));
   presentationSubs_.push_back(connectVc_->addSelectedLocationListener(
@@ -5203,6 +5248,10 @@ LiveStats SdkHost::ReadStats() {
   if (connectVc_) {
     s.connectionStatus = connectVc_->getConnectionStatus();
     s.connected = connectVc_->getConnected();
+    // The SDK's display state, the one every app draws: connected by its
+    // count-based rule, finding providers, its degrade hold and degraded after
+    // it, failed. A view-controller read like the two above, no rpc.
+    if (auto snapshot = connectVc_->getSnapshot()) s.displayState = snapshot->DisplayState;
     // The SDK decides the no-post-quantum-exits notice; this only carries it
     // to the page. A view-controller read like the two above, no rpc.
     if (auto notice = connectVc_->getPostQuantumUnavailable()) {
@@ -5356,6 +5405,7 @@ LiveStats SdkHost::ReadStats() {
     s.rawConnectionStatus = s.connectionStatus;
     s.rawConnected = s.connected;
     s.connectionStatus = "RPC_ONLY";
+    s.displayState.clear();
     s.statusFromLocation = false;
     s.connected = false;  // gates "Connected to N providers" and the rate line
     s.providerCount = 0;
@@ -5397,6 +5447,7 @@ LiveStats SdkHost::ReadStats() {
     s.rawConnectionStatus = s.connectionStatus;
     s.rawConnected = s.connected;
     s.connectionStatus = "SERVICE_DOWN";
+    s.displayState.clear();
     s.statusFromLocation = false;
     s.connected = false;
     s.providerCount = 0;
@@ -5415,47 +5466,32 @@ LiveStats SdkHost::ReadStats() {
   // LAST, after both clamps, so the tracker consumes exactly the fields the UI
   // will render: an rpc-only or service-down snapshot has already had its
   // status replaced with a sentinel ActivityFromStatus reads as Inactive and
-  // its grid zeroed. The derivation itself — the transition table, the degrade
-  // hold, why an absent grid feed holds rather than sharpens — lives in
-  // ConnectionHealth.h where the service selftest pins it.
+  // its display state cleared. The verdict on the connection is the SDK's
+  // display state; ConnectionHealth.h adds only this platform's facts, and
+  // what to say with no controller presented, where the service selftest pins
+  // it.
   {
     health::Signals hs;
     hs.serviceConnected = service_.IsConnected();
     hs.activity = health::ActivityFromStatus(s.connectionStatus);
-    // Evidence only counts as evidence while a live grid feed produced it.
+    // The display state only counts while a presented controller produced it.
     // connectVc_ is read lock-free here like every other field in this
     // function (see the function's own locking notes).
-    hs.gridKnown = !s.rpcOnly && connectVc_.has_value() && hs.serviceConnected;
-    int64_t cells = 0;
-    int64_t proven = 0;
-    for (const auto& point : s.gridPoints) {
-      if (health::CellOccupiesWindow(point.State)) ++cells;
-      if (health::CellProven(point.State)) ++proven;
-    }
-    // Whichever of the SDK's own window figure and the live cell count says
-    // the window is populated: the tracker only asks "is there a window", and
-    // the two figures bracket the answer whatever windowCurrentSize counts.
-    hs.windowSize = (std::max)(s.providerCount, cells);
-    hs.provenCount = proven;
+    hs.displayKnown = !s.rpcOnly && connectVc_.has_value() && hs.serviceConnected;
+    hs.display = health::FromDisplayState(s.displayState);
     // the SDK's terminal verdict (already clamped above with everything else)
     hs.windowFailed = s.windowFailed;
     // a hidden window's destination set from the location alone
     hs.statusFromLocation = s.statusFromLocation;
-    const int64_t nowMillis =
-        std::chrono::duration_cast<std::chrono::milliseconds>(
-            std::chrono::steady_clock::now().time_since_epoch())
-            .count();
     std::scoped_lock healthLock(healthMutex_);
-    s.health = healthTracker_.Update(hs, nowMillis);
-    // With no grid feed, Connected is the location's claim or a held one, and
-    // the device's no-post-quantum-exits notice is its word that its window has
-    // not connected (sdk device_local_post_quantum.go): the snapshot reads
-    // connecting, which the tray says the notice in place of.
-    if (!hs.gridKnown && s.postQuantumUnavailable && s.health == health::State::Connected) {
+    s.health = healthTracker_.Update(hs);
+    // With no controller presented, Connected is the location's claim or a
+    // held one, and the device's no-post-quantum-exits notice is its word that
+    // its window has not connected (sdk device_local_post_quantum.go): the
+    // snapshot reads connecting, which the tray says the notice in place of.
+    if (!hs.displayKnown && s.postQuantumUnavailable && s.health == health::State::Connected) {
       s.health = health::State::Connecting;
     }
-    s.provenProviderCount = proven;
-    s.healthReevalAtMillis = healthTracker_.ReevalAtMillis();
   }
   ClampCaptureStats(s);
   return s;
@@ -5478,7 +5514,6 @@ void SdkHost::ClampCaptureStats(LiveStats& stats) const {
     }
     stats.connected = false;
     stats.downBitsPerSecond = stats.upBitsPerSecond = 0;
-    stats.healthReevalAtMillis = 0;
     stats.connectionStatus = !capture.serviceConnected ? "SERVICE_DOWN"
         : stats.rpcOnly ? "RPC_ONLY"
         : stats.health == health::State::Failed ? "CONNECT_FAILED"
@@ -6412,7 +6447,10 @@ void SdkHost::PublishBlockActions() {
       if (it->OverrideId) item.overrideId = *it->OverrideId;
       item.hasBlockOverride = it->BlockOverride.has_value();
       item.hasRouteOverride = it->RouteOverride.has_value();
-      item.reason = it->Reason;
+      // the row's reading is the sdk's; methods do not cross the c abi, so it
+      // carries them as fields
+      item.safetyRule = it->SafetyRule;
+      item.offersRouteLocal = it->OffersRouteLocal;
       item.packetCount = it->PacketCount;
       item.byteCount = it->ByteCount;
       items.push_back(std::move(item));
@@ -6642,6 +6680,43 @@ void SdkHost::StepProviderSelection(int steps) {
     providerLocations->stepSelection(steps);
   } catch (const std::exception& e) {
     LogWarn("sdkhost: step provider selection failed: {}", e.what());
+  }
+}
+
+SdkHost::StayOnExitView SdkHost::StayOnExitOf(const std::string& clientId) {
+  StayOnExitView view{urnet::StayOnExitNone, std::string()};
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return view;
+  try {
+    if (const auto stay = providerLocations->getStayOnExit(clientId)) {
+      view.state = stay->State;
+      view.extenderIp = stay->ExtenderIp;
+    }
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: read stay on exit failed: {}", e.what());
+  }
+  return view;
+}
+
+std::optional<urnet::ConnectLocation> SdkHost::StayOnExitLocation(const std::string& clientId) {
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return std::nullopt;
+  try {
+    return providerLocations->getStayOnExitLocation(clientId);
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: read stay on exit location failed: {}", e.what());
+    return std::nullopt;
+  }
+}
+
+std::string SdkHost::StayingExtenderIp() {
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return std::string();
+  try {
+    return providerLocations->getStayingExtenderIp();
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: read staying extender failed: {}", e.what());
+    return std::string();
   }
 }
 
@@ -10145,13 +10220,14 @@ void SdkHost::ConnectLocked(const SessionRequest& requested) {
     }
   }
   //
-  // #27: a DELIBERATE connect/disconnect starts a new health attempt. Proof
-  // earned by the previous target must not survive into the new window, or a
-  // chosen location change renders as "Degraded" — the word for an involuntary
-  // loss — while the rebuild it caused settles (see Tracker::NoteNewAttempt).
-  // Here, at the single point every connect surface funnels through (button,
-  // tray, coalesced row clicks), not at the entry points, so a settling row
-  // intent that is superseded never resets anything.
+  // #27: a DELIBERATE connect/disconnect starts a new health attempt. What
+  // the controller showed for the previous target must not stand for the new
+  // one while the window is hidden (see Tracker::NoteNewAttempt); the SDK's
+  // controller starts its own degrade hold over for the same gesture, so a
+  // chosen location change never renders as "Degraded". Here, at the single
+  // point every connect surface funnels through (button, tray, coalesced row
+  // clicks), not at the entry points, so a settling row intent that is
+  // superseded never resets anything.
   {
     std::scoped_lock healthLock(healthMutex_);
     healthTracker_.NoteNewAttempt();

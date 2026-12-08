@@ -645,7 +645,6 @@ MainWindow::MainWindow() {
   ApplyAuthState(Sdk().IsLoggedIn() ? urnw::AuthState::LoggedIn
                                     : urnw::AuthState::LoggedOut,
                  "");
-  if (Sdk().IsLoggedIn() && Sdk().apiReady()) account_->LoadReferralInfo();
   connect_->ResyncDrawer();
 
   // THE MODE NOTICE CHANNEL HAD NO CONSUMER. SdkHost::SetModeNoticeHandler was
@@ -2215,10 +2214,9 @@ void MainWindow::OpenReferrals() {
   ReferralsView().Visibility(Visibility::Visible);
   // With no session (signed out, --preview-ui) Load settles every field on its
   // no-session state without a request; the referral-network row is
-  // SettingsPage's, so its load runs alongside.
+  // SettingsPage's, so its load (the sdk controller's lookup) runs alongside.
   referrals_->Load();
   if (!previewUi_ && Sdk().IsLoggedIn()) {
-    account_->LoadReferralInfo();
     settings_->LoadReferral();
     Balance().Refresh();  // the card paints from the store's referral figures
   }
@@ -2300,6 +2298,8 @@ void MainWindow::OnBalanceChanged(urnw::BalanceSnapshot const& snapshot,
                                   urnw::BalancePollState const& poll) {
   if (onboarding_ && onboarding_->Visible()) onboarding_->OnBalance(snapshot);
   if (referrals_) referrals_->OnBalance();  // the Refer and earn card follows the store
+  // ...and so do the referral network row and its update sheet
+  if (settings_) settings_->OnReferral();
   // The Pro celebration, once per purchase: the store confirms the free ->
   // Pro flip after checkout (the upgrade sheet's success page reads the same
   // snapshot), and the flight plays over whatever is on screen.
@@ -2344,22 +2344,24 @@ void MainWindow::OnReferralCelebration(urnw::ReferralCelebration const& celebrat
     referralSnackbar_ =
         std::make_unique<urnw::kit::Snackbar>(ReferralSnackbar(), DispatcherQueue());
   }
+  // a celebration comes from a loaded snapshot: its terms are the sdk's
+  const std::optional<urnet::ReferralSnapshot> referral = Balance().Referral();
   referralSnackbar_->Show(
-      hstring{urnw::PluralFormat("referral_toast_joined", celebration.joined,
-                                 celebration.joined, Balance().ReferralTerms().bonusGibPerDay)},
+      hstring{urnw::PluralFormat("referral_toast_joined", celebration.joined, celebration.joined,
+                                 referral ? referral->bonus_gib_per_day : 0)},
       InfoBarSeverity::Informational);
 }
 
 void MainWindow::ShowReferralCelebration(urnw::ReferralCelebration const& celebration) {
   namespace anim = Microsoft::UI::Xaml::Media::Animation;
 
+  const std::optional<urnet::ReferralSnapshot> referral = Balance().Referral();
   ReferralCelebrationTitle().Text(Loc("referral_royalty"));
   ReferralCelebrationDetail().Text(
-      hstring{urnw::PluralFormat("referral_celebration_detail", celebration.joined,
-                                 celebration.joined, Balance().ReferralTerms().bonusGibPerDay)});
+      hstring{urnw::PluralFormat("referral_celebration_detail", celebration.joined, celebration.joined,
+                                 referral ? referral->bonus_gib_per_day : 0)});
 
-  const auto code = Balance().ReferralCode();
-  ReferralCelebrationCode().Text(code ? H(*code) : L"");
+  ReferralCelebrationCode().Text(referral ? H(referral->referral_code) : L"");
   ReferralCelebrationCopy().Content(LocBox("copy"));
   ReferralCelebrationShare().Content(LocBox("share"));
 
@@ -2372,10 +2374,10 @@ void MainWindow::ShowReferralCelebration(urnw::ReferralCelebration const& celebr
     ReferralCelebrationCopy().Click([weak](auto const&, auto const&) {
       auto self = weak.get();
       if (!self) return;
-      const auto current = Balance().ReferralCode();
-      if (!current) return;
+      const auto current = Balance().Referral();
+      if (!current || current->referral_code.empty()) return;
       winrt::Windows::ApplicationModel::DataTransfer::DataPackage package;
-      package.SetText(H(*current));
+      package.SetText(H(current->referral_code));
       winrt::Windows::ApplicationModel::DataTransfer::Clipboard::SetContent(package);
       self->ReferralCelebrationCopy().Content(LocBox("copied"));
     });
@@ -2384,12 +2386,12 @@ void MainWindow::ShowReferralCelebration(urnw::ReferralCelebration const& celebr
     ReferralCelebrationShare().Click([weak](auto const&, auto const&) {
       auto self = weak.get();
       if (!self) return;
-      const auto current = Balance().ReferralCode();
-      if (!current) return;
+      const auto current = Balance().Referral();
+      if (!current || current->referral_code.empty()) return;
       winrt::Windows::ApplicationModel::DataTransfer::DataPackage package;
       package.SetText(hstring{urnw::ReferralShareText(
-          urnw::Format("referral_share_message", urnw::Widen(*current)),
-          urnw::Widen(urnw::ReferralLinkUrl(Sdk().linkHostName(), *current)))});
+          urnw::Format("referral_share_message", urnw::Widen(current->referral_code)),
+          urnw::Widen(urnw::ReferralLinkUrl(Sdk().linkHostName(), current->referral_code)))});
       winrt::Windows::ApplicationModel::DataTransfer::Clipboard::SetContent(package);
       self->HideReferralCelebration();
       if (!self->referralSnackbar_) {
@@ -2798,30 +2800,31 @@ void MainWindow::ApplyBalance() {
   AccountPendingValue().Text(H(urnw::FormatByteCountCompact(balance_.pendingByteCount)));
   AccountAvailableValue().Text(H(urnw::FormatByteCountCompact(balance_.availableByteCount)));
 
-  // referral rows: "Total Referrals: N" and "+N*3 GiB/Day" (the server grants
-  // 3 GiB per referral per 24h -- pro.yml referral; this row said GiB/Month)
-  // once the read lands; a failed read is not "0" but the error and Try again
-  const urnw::ReferralTotalsView totalsView =
-      account_ ? account_->referralTotals().View() : urnw::ReferralTotalsView::Loading;
-  if (totalsView == urnw::ReferralTotalsView::Count) {
-    const int64_t totalReferrals = account_->referralTotals().Total();
-    AccountReferralTotals().Text(hstring{urnw::Format("total_referrals_lld", totalReferrals)});
-    AccountReferralBonus().Text(hstring{urnw::Format(
-        "referral_bonus", Balance().ReferralTerms().EarnedGibPerDay(totalReferrals))});
+  // referral rows: "Total Referrals: N" and "+N GiB/Day" (the GiB per day the
+  // referrals earn, per day -- pro.yml referral; this row said GiB/Month), from
+  // the sdk's referral snapshot once its read lands; a failed read is not "0"
+  // but the error and Try again
+  const std::optional<urnet::ReferralSnapshot> referral = Balance().Referral();
+  const std::string referralLoad = referral ? referral->load_state : std::string();
+  if (referralLoad == urnet::ReferralLoadLoaded) {
+    AccountReferralTotals().Text(hstring{urnw::Format("total_referrals_lld", referral->total_referrals)});
+    AccountReferralBonus().Text(hstring{urnw::Format("referral_bonus", referral->earned_gib_per_day)});
   } else {
     AccountReferralTotals().Text(Loc("total_referrals"));
-    AccountReferralBonus().Text(Loc(totalsView == urnw::ReferralTotalsView::Unavailable
+    AccountReferralBonus().Text(Loc(referralLoad == urnet::ReferralLoadFailed
                                         ? "something_went_wrong"
                                         : "loading"));
   }
   AccountReferralRetry().Content(LocBox("try_again"));
-  AccountReferralRetry().Visibility(totalsView == urnw::ReferralTotalsView::Unavailable
+  AccountReferralRetry().Visibility(referralLoad == urnet::ReferralLoadFailed
                                         ? Visibility::Visible
                                         : Visibility::Collapsed);
   // the program's rule under its numbers, from the same terms the bonus figure
-  // above is computed with (pro.yml via ReferralTerms, not a hardcoded 3)
-  AccountReferralDetail().Text(hstring{urnw::Format(
-      "referral_panel_detail", Balance().ReferralTerms().bonusGibPerDay)});
+  // above is computed with (pro.yml through the sdk, not a hardcoded 3); none
+  // signed out
+  AccountReferralDetail().Text(
+      referral ? hstring{urnw::Format("referral_panel_detail", referral->bonus_gib_per_day)}
+               : hstring{});
 
   // "Does not renew" under a crypto year, and the term notice once it ended
   if (cryptoAccount_) cryptoAccount_->ApplyBalance(balance_);
@@ -3305,7 +3308,8 @@ void MainWindow::OpenUpgradeForBlockedConnect() {
 }
 
 void MainWindow::OnRetryReferralTotals(IInspectable const&, RoutedEventArgs const&) {
-  if (account_) account_->RetryReferralInfo();
+  // the rows' Try again: the sdk's controller reads again, loading meanwhile
+  Balance().RetryReferral();
 }
 
 void MainWindow::OnRetryPlan(IInspectable const&, RoutedEventArgs const&) {
@@ -3579,7 +3583,6 @@ void MainWindow::ApplyAuthState(urnw::AuthState state, std::string const& error)
   if (loggedIn && !wasVisible) {
     // the drawer just appeared: refresh its state and play the entrance
     connect_->ResyncDrawer();
-    if (Sdk().IsLoggedIn()) account_->LoadReferralInfo();  // usage-bar referral rows
     if (ConnectView().Visibility() == Visibility::Visible) connect_->AnimateDrawerIn();
     // Whatever destination is still selected from the PREVIOUS session is now
     // showing that session's data against this one's token. Re-read it.

@@ -16,7 +16,6 @@
 #include <unordered_set>
 
 #include "AppRuleRows.h"  // the app split rules sheet's list: one row per app
-#include "BlockActionReason.h"  // safety-rule chip + "Route locally" offer
 #include "ConnectionRegion.h"  // the DNS editor's region picker
 #include "DnsPresetPresentation.h"  // the DNS editor's sdk keys
 #include "FastDnsOnConnect.h"
@@ -1116,9 +1115,10 @@ void SplitRulesSheet::RenderActivity() {
       bytesLabel.FontFamily(FontFamily(L"Consolas"));
       caption.Children().Append(bytesLabel);
     }
-    // the URnetwork safety rules decided this action: say so, with the why on
-    // hover and for Narrator (iOS/Android BlockActionRow "Safety rule")
-    if (block_action_reason::IsSecurity(action.reason)) {
+    // the URnetwork safety rules decided this action (the sdk's row reading):
+    // say so, with the why on hover and for Narrator (iOS/Android
+    // BlockActionRow "Safety rule")
+    if (action.safetyRule) {
       auto safety = MakeChip(Loc("safety_rule"), colors::kUrAmber, false);
       ToolTipService::SetToolTip(safety, winrt::box_value(Loc("safety_rule_detail")));
       Automation::AutomationProperties::SetHelpText(safety, Loc("safety_rule_detail"));
@@ -1141,12 +1141,12 @@ void SplitRulesSheet::RenderActivity() {
     chips.Children().Append(MakeChip(action.local ? Loc("local") : Loc("remote"),
                                      action.local ? colors::kUrAmber : colors::kTextMuted,
                                      action.hasRouteOverride));
-    // a safety-ruled action a route-local rule can fix, and no rule decided it
-    // yet: offer the rule outright. It is the same editor the row tap opens,
-    // with the action's hosts pre-selected so Create is one click away.
-    const bool hasOverride = !action.overrideId.empty() || action.hasBlockOverride ||
-                             action.hasRouteOverride;
-    if (block_action_reason::OffersRouteLocal(action.reason, hasOverride)) {
+    // the sdk offers "Route locally" for a safety drop the kill switch blocked
+    // that no rule decided (with the kill switch off the same traffic is
+    // routed locally already): offer the rule outright. It is the same editor
+    // the row tap opens, with the action's hosts pre-selected so Create is
+    // one click away.
+    if (action.offersRouteLocal) {
       Button routeLocal = MakeSubtleButton(Loc("add_local_split_rule"));
       routeLocal.FontSize(11);
       routeLocal.Padding(Thickness{6, 2, 6, 2});
