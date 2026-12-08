@@ -3199,7 +3199,8 @@
                                             <TextBlock x:Name="Top200BoundDetail" TextWrapping="Wrap"
                                                        Style="{StaticResource UrRowNoteStyle}"
                                                        TextTrimming="None" Visibility="Collapsed" />
-                                            <!-- a claimed fleet near or under the line keeps
+                                            <!-- close to the line, the sdk's word: the claim
+                                                 flow's line, or a claimed fleet's warning, in
                                                  the amber-family reading -->
                                             <TextBlock x:Name="Top200Warning" TextWrapping="Wrap"
                                                        Style="{StaticResource UrRowNoteStyle}"

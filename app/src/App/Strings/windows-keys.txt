@@ -1092,6 +1092,7 @@ network_menu_listeners
 network_menu_more
 network_menu_offline
 network_menu_review_in_app
+network_name_check_failed
 network_name_label
 network_name_length_error
 network_name_taken
@@ -1580,9 +1581,11 @@ sso_sign_in_timed_out
 start_free_trial
 stay_in_touch
 stay_on_this_exit
+stay_on_this_exit_extender_note
 stay_on_this_exit_note
 stay_private
 staying_on_this_exit
+staying_on_this_exit_through_extender
 streak
 strong_anonymization
 subscribe
@@ -1607,7 +1610,6 @@ svc_update_title
 terms_checkbox
 thanks_for_building_the_new_internet_with_us
 thanks_for_the_feedback
-there_was_an_error_checking_the_network_name
 there_was_an_error_logging_in
 this_region
 top200
@@ -1759,6 +1761,7 @@ vless_short_id
 vless_user_id
 wait_for_refresh
 waiting_for_approval
+waiting_for_this_exit_through_extender
 wallet
 wallet_blocked
 wallet_connect_failed

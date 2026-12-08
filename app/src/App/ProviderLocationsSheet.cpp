@@ -167,11 +167,10 @@ int64_t NowMillis() {
       .count();
 }
 
-// The client id of the current location when it is a client id location (a
-// stayed exit or a network peer), else empty.
-std::string StayingClientId(std::optional<urnet::ConnectLocation> const& selected) {
-  if (!selected || !selected->connect_location_id) return std::string();
-  return selected->connect_location_id->client_id.value_or(std::string());
+// An extender address set inside a sentence: isolated, so an IPv6 address keeps
+// its order in a right-to-left translation.
+std::wstring IsolatedAddress(const std::string& address) {
+  return L"\u2068" + Widen(address) + L"\u2069";
 }
 
 // "2h 5m" / "3m" / "45s", or empty when the SDK has no connected-since stamp.
@@ -278,7 +277,6 @@ void ProviderLocationsSheet::UpdateIdentities(std::vector<ProviderIdentityRow> i
 void ProviderLocationsSheet::Render() {
   list_.Children().Clear();
   durationLabels_.clear();
-  stayingClientId_ = StayingClientId(sdk_.SelectedLocation());
 
   // the optimistic trim: a row being removed leaves the list immediately
   std::vector<ProviderLocationRow> visible;
@@ -316,7 +314,12 @@ void ProviderLocationsSheet::Render() {
     status_.Text(Loc("provider_locations_unavailable"));
     status_.Visibility(Visibility::Visible);
   } else if (visible.empty()) {
-    status_.Text(Loc("provider_locations_empty"));
+    // a stay pinned to an extender waits for the exit through it (K10)
+    const std::string waitingExtenderIp = sdk_.StayingExtenderIp();
+    status_.Text(waitingExtenderIp.empty()
+                     ? Loc("provider_locations_empty")
+                     : hstring{Format("waiting_for_this_exit_through_extender",
+                                      IsolatedAddress(waitingExtenderIp))});
     status_.Visibility(Visibility::Visible);
   } else {
     status_.Visibility(Visibility::Collapsed);
@@ -476,35 +479,38 @@ Grid ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
     text.Children().Append(MakeExtenderLine(extender, selected));
   }
 
-  // "Stay on this exit": the selected row offers it, and the provider the
-  // connection already stays on says so instead (StayOnExitStateFor)
-  switch (StayOnExitStateFor(row, selectedClientId_, stayingClientId_)) {
-    case StayOnExitState::Offer: {
-      TextBlock note = MakeText(Loc("stay_on_this_exit_note"), 12, colors::MutedBrush(), true);
+  // "Stay on this exit", the SDK's: the selected row offers it, through the
+  // row's extender when the device keeps a pin, and the provider the
+  // connection already stays on says so instead
+  const SdkHost::StayOnExitView stay = sdk_.StayOnExitOf(row.clientId);
+  if (stay.state == urnet::StayOnExitOffer) {
+    {
+      TextBlock note = MakeText(stay.extenderIp.empty() ? Loc("stay_on_this_exit_note")
+                                                        : Loc("stay_on_this_exit_extender_note"),
+                                12, colors::MutedBrush(), true);
       note.HorizontalAlignment(HorizontalAlignment::Left);
       note.Margin(Thickness{0, 4, 0, 0});
       text.Children().Append(note);
-      HyperlinkButton stay;
-      stay.Content(winrt::box_value(Loc("stay_on_this_exit")));
-      stay.FontSize(12);
-      stay.Padding(Thickness{0, 2, 0, 2});
-      stay.HorizontalAlignment(HorizontalAlignment::Left);
-      const ProviderLocationRow stayRow = row;
-      stay.Click([weak, stayRow](IInspectable const&, RoutedEventArgs const&) {
-        if (auto self = weak.lock()) self->StayOnExit(stayRow);
+      HyperlinkButton stayButton;
+      stayButton.Content(winrt::box_value(Loc("stay_on_this_exit")));
+      stayButton.FontSize(12);
+      stayButton.Padding(Thickness{0, 2, 0, 2});
+      stayButton.HorizontalAlignment(HorizontalAlignment::Left);
+      const std::string stayClientId = row.clientId;
+      stayButton.Click([weak, stayClientId](IInspectable const&, RoutedEventArgs const&) {
+        if (auto self = weak.lock()) self->StayOnExit(stayClientId);
       });
-      text.Children().Append(stay);
-      break;
+      text.Children().Append(stayButton);
     }
-    case StayOnExitState::Staying: {
-      TextBlock staying = MakeText(Loc("staying_on_this_exit"), 12, colors::MutedBrush(), true);
-      staying.HorizontalAlignment(HorizontalAlignment::Left);
-      staying.Margin(Thickness{0, 4, 0, 0});
-      text.Children().Append(staying);
-      break;
-    }
-    case StayOnExitState::None:
-      break;
+  } else if (stay.state == urnet::StayOnExitStaying) {
+    TextBlock staying = MakeText(
+        stay.extenderIp.empty()
+            ? Loc("staying_on_this_exit")
+            : hstring{Format("staying_on_this_exit_through_extender", IsolatedAddress(stay.extenderIp))},
+        12, colors::MutedBrush(), true);
+    staying.HorizontalAlignment(HorizontalAlignment::Left);
+    staying.Margin(Thickness{0, 4, 0, 0});
+    text.Children().Append(staying);
   }
 
   Grid::SetColumn(text, 1);
@@ -620,23 +626,13 @@ void ProviderLocationsSheet::Remove(const std::string& clientId) {
   Render();
 }
 
-void ProviderLocationsSheet::StayOnExit(const ProviderLocationRow& row) {
-  const std::optional<StayOnExitTarget> target = MakeStayOnExitTarget(row);
-  if (!target) return;
-  // the one provider, by its client id, as a public exit: network_peer false,
-  // so it keeps the public provide mode it carries the traffic under now
-  urnet::ConnectLocation location;
-  urnet::ConnectLocationId id;
-  id.client_id = target->clientId;
-  location.connect_location_id = id;
-  location.name = target->name;
-  location.city = target->city;
-  location.region = target->region;
-  location.country = target->country;
-  location.country_code = target->countryCode;
-  location.network_peer = false;
+void ProviderLocationsSheet::StayOnExit(const std::string& clientId) {
+  // the SDK's location: the one provider, by its client id, as a public exit,
+  // through the extender the stay pins (EXTENDER.md K10)
+  const std::optional<urnet::ConnectLocation> location = sdk_.StayOnExitLocation(clientId);
+  if (!location) return;
   // the same gated connect as a location pick, then back to the connect page
-  sdk_.Connect(location);
+  sdk_.Connect(*location);
   dialog_.Hide();
 }
 

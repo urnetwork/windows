@@ -425,9 +425,7 @@
     <ClInclude Include="MainWindow.xaml.h"><DependentUpon>MainWindow.xaml</DependentUpon></ClInclude>
     <ClInclude Include="AccountPage.h" />
     <ClInclude Include="ReferralCard.h" />
-    <ClInclude Include="ReferralCodeState.h" />
     <ClInclude Include="ReferralShare.h" />
-    <ClInclude Include="ReferralTotalsState.h" />
     <ClInclude Include="ReferralsPage.h" />
     <ClInclude Include="SessionsPage.h" />
     <ClInclude Include="ManageDevicesSheet.h" />
@@ -513,7 +511,6 @@
     <ClInclude Include="BalanceCodeRedeem.h" />
     <ClInclude Include="LoginCarousel.h" />
     <ClInclude Include="NetworkMenuPresentation.h" />
-    <ClInclude Include="NetworkNameCheck.h" />
     <ClInclude Include="Localization.h" />
     <ClInclude Include="LocationSheets.h" />
     <!-- header-only and WinRT-free: tools/peer-location-tests.cpp runs it -->
