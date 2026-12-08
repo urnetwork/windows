@@ -1092,7 +1092,8 @@ void ConnectPage::ApplyConnectStatus() {
       // the provider count lives in its own line below (ProviderCountText),
       // where android folds it into this string — desktop has room for both
       text = Loc("connected");
-      dot = urnw::colors::kUrGreen;
+      // the connect globe's added provider dots' green (kProviderGreen)
+      dot = urnw::colors::kProviderGreen;
       heroConnection = urnw::ConnectCanvas::State::Connected;
       break;
     case Health::Evaluating:

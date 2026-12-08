@@ -186,6 +186,7 @@ var themeShippedDark = map[string]string{
 	"kReferralGoldPaleFill": "#FFE38A",
 	"kErrorText":            "#FF6C58", // UrErrorTextBrush, coral as words
 	"kConnectCore":          "#0039DE", // the hero's electric blue
+	"kProviderGreen":        "#87FB67", // kUrGreen: the added provider dots, the connected status dot
 	"kOnImageText":          "#FFFFFF", // the sign-in carousel's words over its photographs
 }
 
@@ -280,7 +281,7 @@ func TestThemeTokensLightContrast(t *testing.T) {
 		}
 	}
 	for _, name := range []string{"kUrCoral", "kStatusConnecting", "kStatusIdle", "kToggleAccent", "kUrYellow",
-		"kConnectCore", "kTextFaint"} {
+		"kConnectCore", "kTextFaint", "kProviderGreen"} {
 		if ratio := themeContrast(light(name), themeLightPage); ratio < 3 {
 			t.Errorf("%s's light value %s is %.2f:1 on the light page, an icon needs 3:1", name, light(name), ratio)
 		}
@@ -823,14 +824,17 @@ var themeLocalTokens = map[string]struct {
 	"WalletPage.cpp:kSortedTileWash":      {"#2E87FB67", "fill"}, // kUrGreen at 46
 }
 
-// The light connect screen as the owner approved it (2026-12-07): the connect
-// shape is the brand light yellow (Yellow200, #EFF7BB), a step lighter under
-// the pointer, on the #DCDFE4 page; everything brand-colored inside it is its
-// real color, the dark theme's ("use the real non dim brand colors for the
-// connect shape"): the disconnected circle and its ring, the provider dots'
-// states and the connected circles; the globe's grid inside it is light grey
-// ("use light gray grid not dark"). Outside the shape the light theme's values
-// stand. The words on the shape (kText) read at 4.5:1 and the circle at 3:1.
+// The light connect screen as the owner settled it (2026-12-07: "actually use
+// a white connector shape, and use the dimmer dot colors. below it use the
+// green dot next to \"connected to N providers\" should match the dot color
+// in the connector shape, dim green. only the cover colors should remain the
+// undimmed brand colors"): the white connect shape #E9EBEF, a step lighter
+// under the pointer; on it the theme's colors: the connect circle #2A60FF,
+// the added provider dots in the dim green #1B8308, the failed ones in the
+// dim red #E5351D, and the grid (its grooves and the dots under evaluation)
+// light grey #C9CCD1; the connected status dot under the shape in the added
+// dots' own green; only the connected state's circles in the undimmed brand
+// colors. The words read at 4.5:1, the circle and the dots at 3:1.
 func TestConnectShapeOnTheLightTheme(t *testing.T) {
 	canvas := stripComments(readAppSource(t, "ConnectCanvas.cpp"))
 	shapes := map[string]themeToken{}
@@ -839,8 +843,8 @@ func TestConnectShapeOnTheLightTheme(t *testing.T) {
 	}
 	tokens := themeTokens(t)
 	for name, want := range map[string]string{
-		"kGlobeOnPage":      "#EFF7BB",
-		"kGlobeOnPageHover": "#F7FFC3",
+		"kGlobeOnPage":      "#E9EBEF",
+		"kGlobeOnPageHover": "#F1F3F7",
 		"kGridGroove":       "#C9CCD1",
 		"kGridDot":          "#C9CCD1",
 	} {
@@ -852,37 +856,48 @@ func TestConnectShapeOnTheLightTheme(t *testing.T) {
 			t.Errorf("ConnectCanvas.cpp: %s's light value is %s, want %s", name, token.light, want)
 		}
 	}
+	for name, want := range map[string]string{"kConnectCore": "#2A60FF", "kProviderGreen": "#1B8308", "kUrCoral": "#E5351D"} {
+		if got := tokens[name].light; got != parseHexColor(t, want) {
+			t.Errorf("UrColors.h: %s's light value is %s, want %s", name, got, want)
+		}
+	}
 	for _, name := range []string{"kGlobeOnPage", "kGlobeOnPageHover"} {
 		shape := shapes[name].light
 		if ratio := themeContrast(tokens["kText"].light, shape); ratio < 4.5 {
 			t.Errorf("kText on %s's light value is %.2f:1, words need 4.5:1", name, ratio)
 		}
-		// the circle is the dark theme's on the shape (InShape)
-		if ratio := themeContrast(tokens["kConnectCore"].dark, shape); ratio < 3 {
-			t.Errorf("kConnectCore's real color on %s's light value is %.2f:1, the circle needs 3:1", name, ratio)
+		for _, mark := range []string{"kConnectCore", "kProviderGreen", "kUrCoral"} {
+			if ratio := themeContrast(tokens[mark].light, shape); ratio < 3 {
+				t.Errorf("%s on %s's light value is %.2f:1, a mark needs 3:1", mark, name, ratio)
+			}
 		}
 	}
-	provideRequire(t, "ConnectCanvas.cpp InShape", canvas,
-		"return colors::ThemeColor{brand.dark, brand.dark};")
 	build := definitionBody(t, "ConnectCanvas.cpp", canvas, "void ConnectCanvas::BuildVisuals(Grid const& host) {")
 	provideRequire(t, "ConnectCanvas::BuildVisuals", build,
 		"equator_.Fill(colors::MakeBrush(kGridGroove));",
 		"meridian_.Stroke(colors::MakeBrush(kGridGroove));",
-		"coreHalo_.Stroke(colors::MakeBrush(colors::WithAlpha(InShape(colors::kConnectCore), 0x59)));",
-		"pulse_.Fill(colors::MakeBrush(InShape(colors::kConnectCore)));",
-		"coreRing_.Stroke(colors::MakeBrush(InShape(colors::kConnectCore)));",
-		"core_.Fill(colors::MakeBrush(InShape(colors::kConnectCore)));")
+		"coreHalo_.Stroke(colors::MakeBrush(colors::WithAlpha(colors::kConnectCore, 0x59)));",
+		"pulse_.Fill(colors::MakeBrush(colors::kConnectCore));",
+		"coreRing_.Stroke(colors::MakeBrush(colors::kConnectCore));",
+		"core_.Fill(colors::MakeBrush(colors::kConnectCore));")
 	states := definitionBody(t, "ConnectCanvas.cpp", canvas,
 		"winrt::Windows::UI::Color ConnectCanvas::ColorForPointState(PointState state) {")
 	provideRequire(t, "ConnectCanvas::ColorForPointState", states,
 		"case PointState::InEvaluation: return kGridDot;",
-		"case PointState::EvaluationFailed: return InShape(colors::kUrCoral);",
-		"case PointState::NotAdded: return InShape(colors::kUrCoral);",
-		"case PointState::Added: return InShape(colors::kUrGreen);")
+		"case PointState::EvaluationFailed: return colors::kUrCoral;",
+		"case PointState::NotAdded: return colors::kUrCoral;",
+		"case PointState::Added: return colors::kProviderGreen;")
+	quitForbid(t, "ConnectCanvas::BuildVisuals and ColorForPointState", build+states,
+		"only the connected state's circles keep the undimmed brand colors", "InShape(")
+	// the connected status dot under the shape: the added dots' green
+	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	if !regexp.MustCompile(`case Health::Connected:[^}]*?text = Loc\("connected"\);\s*dot = urnw::colors::kProviderGreen;`).MatchString(page) {
+		t.Error("ConnectPage.cpp: the connected status dot is not kProviderGreen, the connect globe's added dots' green")
+	}
 	blobs := definitionBody(t, "ConnectCanvas.cpp", canvas, "void ConnectCanvas::ShuffleBlobs() {")
 	for _, brand := range []string{"kUrCoral", "kUrGreen", "kUrLightBlue", "kAccent", "kUrPink"} {
 		if !strings.Contains(blobs, "InShape(colors::"+brand+")") {
-			t.Errorf("ConnectCanvas::ShuffleBlobs: the connected circles' %s is not its real color (InShape)", brand)
+			t.Errorf("ConnectCanvas::ShuffleBlobs: the connected circles' %s is not its undimmed brand color (InShape)", brand)
 		}
 	}
 }
