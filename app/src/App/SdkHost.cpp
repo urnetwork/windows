@@ -1841,9 +1841,9 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
 
       networkSpace_ = spaceManager_->updateNetworkSpaceValues(key, values);
       spaceReplaced = true;
+      spaceManager_->setActiveNetworkSpace(*networkSpace_);
       // and its start gate (StartGate)
       RenewStartGateLocked();
-      spaceManager_->setActiveNetworkSpace(*networkSpace_);
 
       // Everything derived from the space has to be re-derived: the Api talks
       // to the new host, and the LocalState holds the new host's jwt.
