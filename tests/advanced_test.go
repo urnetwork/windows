@@ -310,11 +310,10 @@ func TestAdvancedRowAndEditor(t *testing.T) {
 // running. there should be a remove icon next to each result to remove that
 // provider"): a row for every connected provider from the sdk's results the
 // moment the editor opens, each kept by its provider so it updates in place
-// and never moves, its state's words while its test runs
-// (advanced::SpeedStatusFor, run by TestAdvancedWords), its figures as they
-// are measured, named as the provider list names a provider, and a remove
-// button, a tab stop with its accessible name, that drops the provider by its
-// ClientId through the sdk. Not connected, the list's place says to connect
+// and never moves, its figures as they are measured (TestSpeedCheckRowIsOne
+// Component has the row), named as the provider list names a provider, and a
+// remove button, a tab stop with its accessible name, that drops the provider
+// by its ClientId through the sdk. Not connected, the list's place says to connect
 // (advanced_speed_connect_first); connected with no providers yet, that they
 // are being found (conn_finding_providers); Test is off in both.
 func TestSpeedCheckListIsLive(t *testing.T) {
@@ -350,7 +349,6 @@ func TestSpeedCheckListIsLive(t *testing.T) {
 		"void AdvancedSheet::UpdateSpeedRow(SpeedRow const& row, urnet::ProviderSpeedResult const& result, bool running) {")
 	provideRequire(t, "AdvancedSheet::UpdateSpeedRow", update,
 		"ResultPlace(result);",
-		"advanced::SpeedLineFor(result.State, result.Slow);",
 		"result.HasLatency",
 		"advanced::LatencyMillis(result.LatencyMillis)",
 		"result.HasSpeed",
@@ -367,41 +365,125 @@ func TestSpeedCheckListIsLive(t *testing.T) {
 	provideRequire(t, "AdvancedSheet.cpp", sheet, "self->sdk_.RemoveSlowProviders(nullptr);")
 }
 
-// The speed check rows' slots are an app store's download indicators (owner,
-// 2026-12-07: "a progress spinner next to latency and speed to show progress
-// of the test ... the same idea as app download indicators in the app
-// stores"): each of latency and speed shows an indeterminate ring while the
-// running test has not reached it, a ring filling with the sdk's progress
-// while it is measured, its figure once measured, and a dash when it never was
-// and no test runs (advanced::MetricSlot, run by TestAdvancedWords). The ring
-// is about the text's height, the action blue on a secondary track; it reads
-// the waiting or the testing words, its value the percentage.
-func TestSpeedCheckSlotsShowTheirProgress(t *testing.T) {
+// A speed check row is one component (owner, 2026-12-08: "the latency and
+// speed should be combined into a single component with a single progress
+// spinner. when any meausrement is in progress, show the spinner for that
+// measurement. when there is no active measurement and a pending value, show
+// the indefinite spinner. the spinner should be aligned to the right side of
+// the row. i want a clean and thoughtful complete layout for both values"):
+// the place on one line in the primary text; under it one metrics line in the
+// secondary text with tabular figures, "42 ms · 24 Mbps" in the store's
+// formats, a pending value's figure "—" with its unit kept, the faint text for
+// a row never tested while no test runs, " · Slow" after a slow one's values
+// once its test is done and "No answer" in their place, both in the warning
+// text; at the right edge one ring in a 20 DIP box kept when it is empty, the
+// action blue on a faint track, filling with the measured metric's progress
+// or spinning while a value is still to come and nothing is measured; then the
+// remove button, trailing-most. The row reads its place, then its values or
+// its state. Each state's line, ring and reading are run by TestAdvancedWords
+// (advanced::SpeedRowLineFor, SpeedIndicatorFor, SpeedLineText, SpeedRowName).
+// The per-slot rings and the table's column headings are gone.
+func TestSpeedCheckRowIsOneComponent(t *testing.T) {
+	// each needle after the one before it
+	inOrder := func(where, text string, needles ...string) {
+		t.Helper()
+		patterns := make([]string, len(needles))
+		for i, needle := range needles {
+			patterns[i] = regexp.QuoteMeta(needle)
+		}
+		signOutRequireInOrder(t, where, text, patterns...)
+	}
 	sheet := stripComments(readAppSource(t, "AdvancedSheet.cpp"))
+	provideRequire(t, "AdvancedSheet.cpp", sheet, "constexpr double kSpeedRingBox = 20;")
+
+	row := definitionBody(t, "AdvancedSheet.cpp", sheet, "AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(std::string const& clientId) {")
+	// the words, the ring's kept box, the remove button
+	inOrder("AdvancedSheet::MakeSpeedRow", row,
+		"row.root.ColumnDefinitions().Append(ColumnDefinition());",
+		"box.Width(GridLength{kSpeedRingBox, GridUnitType::Pixel});",
+		"row.root.ColumnDefinitions().Append(box);",
+		"button.Width(GridLength{28, GridUnitType::Pixel});",
+		"row.root.ColumnDefinitions().Append(button);",
+		"row.place = Text(hstring{}, 14, colors::TextBrush());",
+		"row.metrics = Text(hstring{}, 12, colors::MutedBrush());",
+		"winrt::Microsoft::UI::Xaml::FontNumeralAlignment::Tabular);",
+		"words.Children().Append(row.place);",
+		"words.Children().Append(row.metrics);",
+		"row.ring = MakeSpeedRing();",
+		"Grid::SetColumn(row.ring, 1);",
+		"Grid::SetColumn(row.remove, 2);")
+	provideRequire(t, "AdvancedSheet::MakeSpeedRow", row,
+		"winrt::Microsoft::UI::Xaml::Documents::Typography::SetNumeralAlignment(")
+	// one line each, trimmed with an ellipsis (the sheet's Text without wrap)
+	text := definitionBody(t, "AdvancedSheet.cpp", sheet,
+		"TextBlock Text(hstring const& text, double size, Media::Brush const& brush, bool wrap = false) {")
+	provideRequire(t, "Text", text, "block.TextWrapping(wrap ? TextWrapping::Wrap : TextWrapping::NoWrap);",
+		"if (!wrap) block.TextTrimming(TextTrimming::CharacterEllipsis);")
+
+	ring := definitionBody(t, "AdvancedSheet.cpp", sheet, "ProgressRing MakeSpeedRing() {")
+	provideRequire(t, "MakeSpeedRing", ring,
+		"ring.Width(kSpeedRingBox);", "ring.Height(kSpeedRingBox);",
+		"ring.VerticalAlignment(VerticalAlignment::Center);",
+		"ring.Foreground(colors::MakeBrush(colors::kToggleAccent));",
+		"ring.Background(colors::MakeBrush(colors::kBorder));",
+		"ring.Maximum(100);",
+		"ring.Visibility(Visibility::Collapsed);")
+	apply := definitionBody(t, "AdvancedSheet.cpp", sheet,
+		"void ApplySpeedRing(ProgressRing const& ring, advanced::SpeedIndicator indicator, int percent,")
+	inOrder("ApplySpeedRing", apply,
+		"const bool shown = indicator != advanced::SpeedIndicator::None;",
+		"ring.Visibility(shown ? Visibility::Visible : Visibility::Collapsed);",
+		"ring.IsActive(shown);",
+		"if (!shown) return;",
+		"ring.IsIndeterminate(indicator == advanced::SpeedIndicator::Indeterminate);",
+		"ring.Value(percent);",
+		"AutomationProperties::SetName(ring, hstring{words});")
+	tone := definitionBody(t, "AdvancedSheet.cpp", sheet, "Media::Brush SpeedToneBrush(advanced::SpeedTone tone) {")
+	inOrder("SpeedToneBrush", tone,
+		"case advanced::SpeedTone::Faint:", "return colors::FaintBrush();",
+		"case advanced::SpeedTone::Warning:", "return colors::MakeBrush(colors::kUrAmber);",
+		"return colors::MutedBrush();")
+
 	update := definitionBody(t, "AdvancedSheet.cpp", sheet,
 		"void AdvancedSheet::UpdateSpeedRow(SpeedRow const& row, urnet::ProviderSpeedResult const& result, bool running) {")
-	provideRequire(t, "AdvancedSheet::UpdateSpeedRow", update,
-		"advanced::LatencySlotFor(result.State, result.HasLatency, running)",
-		"result.LatencyProgress,",
-		"advanced::SpeedSlotFor(result.State, result.HasSpeed, running)",
-		"result.SpeedProgress,",
-		"ApplySlot(row.latency, row.latencyRing,",
-		"ApplySlot(row.speed, row.speedRing,")
-	ring := definitionBody(t, "AdvancedSheet.cpp", sheet, "ProgressRing MakeSlotRing() {")
-	provideRequire(t, "MakeSlotRing", ring,
-		"ring.Width(14);", "ring.Height(14);",
-		"ring.Foreground(colors::MakeBrush(colors::kToggleAccent));",
-		"ring.Background(colors::MakeBrush(colors::kBorderStrong));",
-		"ring.Maximum(100);")
-	apply := definitionBody(t, "AdvancedSheet.cpp", sheet,
-		"void ApplySlot(TextBlock const& text, ProgressRing const& ring, bool latency, advanced::MetricSlot slot,")
-	provideRequire(t, "ApplySlot", apply,
-		"text.Text(H(std::string(advanced::kNotMeasured)));",
-		"ring.IsIndeterminate(slot == advanced::MetricSlot::Queued);",
-		"ring.Value(advanced::ProgressPercent(progress));",
-		"advanced::SlotNameKey(slot, latency)",
-		"AutomationProperties::SetName(ring, Loc(*name));")
-	row := definitionBody(t, "AdvancedSheet.cpp", sheet, "AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(std::string const& clientId) {")
-	provideRequire(t, "AdvancedSheet::MakeSpeedRow", row,
-		"slot(row.latency, row.latencyRing, 1);", "slot(row.speed, row.speedRing, 2);")
+	inOrder("AdvancedSheet::UpdateSpeedRow", update,
+		"row.place.Text(place);",
+		"advanced::SpeedRowLineFor(result.State, result.HasLatency, result.HasSpeed, result.Slow, running);",
+		"const std::wstring dash{advanced::kNotMeasured};",
+		`line.latencyPending ? urnw::Format("dns_lookup_latency", dash)`,
+		`urnw::Format("dns_lookup_latency", advanced::LatencyMillis(result.LatencyMillis));`,
+		`line.speedPending ? urnw::Format("provide_share_speed_mbps", dash)`,
+		`urnw::Format("provide_share_speed_mbps", advanced::SpeedMbps(result.SpeedBytesPerSecond));`,
+		"const std::wstring word = line.wordKey ? std::wstring{Loc(*line.wordKey)} : std::wstring{};",
+		"row.metrics.Text(hstring{advanced::SpeedLineText(line, latency, speed, word)});",
+		"row.metrics.Foreground(SpeedToneBrush(line.tone));",
+		"advanced::SpeedIndicatorFor(result.State, result.HasLatency, result.HasSpeed, running);",
+		"const auto ringKey = advanced::SpeedIndicatorKey(indicator);",
+		"ApplySpeedRing(row.ring, indicator,",
+		"advanced::SpeedIndicatorPercent(indicator, result.LatencyProgress, result.SpeedProgress), ringWords);",
+		"const hstring name{advanced::SpeedRowName(place, line, latency, speed, word, ringWords)};",
+		"AutomationProperties::SetName(row.root, name);",
+		"AutomationProperties::SetHelpText(row.remove, name);")
+
+	// one ring a row, and no table: the per-slot rings and the column headings
+	// are gone
+	header := stripComments(readAppSource(t, "AdvancedSheet.h"))
+	start := strings.Index(header, "struct SpeedRow {")
+	if start < 0 {
+		t.Fatal("AdvancedSheet.h no longer declares struct SpeedRow; update this contract")
+	}
+	end := strings.Index(header[start:], "\n  };")
+	if end < 0 {
+		t.Fatal("cannot find the end of AdvancedSheet::SpeedRow")
+	}
+	if n := strings.Count(header[start:start+end], "ProgressRing "); n != 1 {
+		t.Errorf("AdvancedSheet::SpeedRow holds %d rings, not one", n)
+	}
+	presentation := stripComments(readAppSource(t, "AdvancedPresentation.h"))
+	for name, source := range map[string]string{"AdvancedSheet.cpp": sheet, "AdvancedSheet.h": header,
+		"AdvancedPresentation.h": presentation} {
+		quitForbid(t, name, source, "a speed check row has one ring and one metrics line, under no column headings",
+			"MakeSlotRing", "ApplySlot", "latencyRing", "speedRing", "MetricSlot", "SlotNameKey", "SpeedColumns",
+			"speedHeader_", "SpeedLineFor", "SpeedStatusFor", "row.status", "row.latency", "row.speed")
+	}
 }

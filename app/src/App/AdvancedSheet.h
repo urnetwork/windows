@@ -96,13 +96,13 @@ class AdvancedSheet : public std::enable_shared_from_this<AdvancedSheet> {
     // the provider's ClientId, or "" for a row the sdk gave none
     std::string clientId;
     winrt::Microsoft::UI::Xaml::Controls::Grid root{nullptr};
+    // the provider's place, and under it the metrics line: "42 ms · 24 Mbps"
     winrt::Microsoft::UI::Xaml::Controls::TextBlock place{nullptr};
-    winrt::Microsoft::UI::Xaml::Controls::TextBlock status{nullptr};
-    winrt::Microsoft::UI::Xaml::Controls::TextBlock latency{nullptr};
-    winrt::Microsoft::UI::Xaml::Controls::TextBlock speed{nullptr};
-    // each slot's ring: indeterminate while queued, filling while measured
-    winrt::Microsoft::UI::Xaml::Controls::ProgressRing latencyRing{nullptr};
-    winrt::Microsoft::UI::Xaml::Controls::ProgressRing speedRing{nullptr};
+    winrt::Microsoft::UI::Xaml::Controls::TextBlock metrics{nullptr};
+    // the row's one ring, at its right edge: filling with the metric being
+    // measured, spinning while a value is still to come, else empty
+    winrt::Microsoft::UI::Xaml::Controls::ProgressRing ring{nullptr};
+    // trailing-most
     winrt::Microsoft::UI::Xaml::Controls::Button remove{nullptr};
   };
   SpeedRow MakeSpeedRow(std::string const& clientId);
@@ -139,7 +139,6 @@ class AdvancedSheet : public std::enable_shared_from_this<AdvancedSheet> {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock statusText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::HyperlinkButton statusGetPro_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button testButton_{nullptr};
-  winrt::Microsoft::UI::Xaml::Controls::Grid speedHeader_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel speedRows_{nullptr};
   // the rows shown, in the order shown
   std::vector<SpeedRow> speedRowList_;

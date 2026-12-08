@@ -13,8 +13,11 @@
 //     unique_rate_limited their own, and carrier_unsupported the carrier's
 //     note; "" and anything else nothing. The device names one status, a
 //     Unique IP one first (sdk e51de52c): nothing here ranks them.
-//   * a speed check row's status while its test runs: waiting, testing
-//     latency, testing speed or no answer, and none once it is done; and its
+//   * a speed check row (owner, 2026-12-08), one component: its metrics line,
+//     "42 ms · 24 Mbps", a value not measured yet "—" with its unit, Slow
+//     after a slow one's values, No answer in their place, and the line's
+//     text role; its one ring, filling with the metric being measured or
+//     spinning while a value is still to come; and its accessible name. Its
 //     latency in whole milliseconds and its speed in whole Mbps (bytes per
 //     second × 8 / 1e6), a speed under one Mbps as one, as they come in.
 //
@@ -139,82 +142,138 @@ inline std::optional<StatusLine> StatusLineFor(std::string_view status) {
   return line;
 }
 
-// The words a speed check row shows under its provider while its test runs
-// (owner, 2026-12-07: "status updates in real time as the checks are
-// running"), and none once the test is done, when the row shows its latency
-// and speed. A state this build does not know reads as waiting.
-inline std::optional<std::string_view> SpeedStatusFor(std::string_view state) {
-  if (state == kSpeedDone) return std::nullopt;
-  if (state == kSpeedTestingLatency) return std::string_view{"advanced_speed_testing_latency"};
-  if (state == kSpeedTestingSpeed) return std::string_view{"advanced_speed_testing_speed"};
-  if (state == kSpeedNoAnswer) return std::string_view{"advanced_speed_no_answer"};
-  return std::string_view{"advanced_speed_waiting"};
-}
+// A speed check row (owner, 2026-12-08: "the latency and speed should be
+// combined into a single component with a single progress spinner ... the
+// spinner should be aligned to the right side of the row. i want a clean and
+// thoughtful complete layout for both values"): the place on its first line,
+// one metrics line under it, "42 ms · 24 Mbps", and at the row's right
+// edge one ring, its box kept when it is empty. A state this build does not
+// know reads as waiting.
 
-// The words under a speed check row's provider: "No answer" for a provider
-// that gave none, and once its test is done "Slow" for a slow provider, in
-// both themes (the light theme review: amber figures alone are 1.9 to 3.1:1
-// against the ink); none otherwise. A row being tested or waiting says so in
-// its latency and speed slots instead (MetricSlot).
-inline std::optional<std::string_view> SpeedLineFor(std::string_view state, bool slow) {
-  if (state == kSpeedNoAnswer) return std::string_view{"advanced_speed_no_answer"};
-  if (state == kSpeedDone && slow) return std::string_view{"advanced_speed_slow"};
-  return std::nullopt;
-}
+// The metrics line's text role: the secondary text; the faint text for a row
+// never tested while no test runs; the warning text for Slow and No answer.
+enum class SpeedTone { Secondary, Faint, Warning };
 
-// A speed check row's latency or speed slot (owner, 2026-12-07: "a progress
-// spinner next to latency and speed to show progress of the test ... the same
-// idea as app download indicators in the app stores"):
-enum class MetricSlot {
-  Value,      // the figure, measured
-  Queued,     // an indeterminate ring: the test runs and has not reached it
-  Measuring,  // a determinate ring, the metric's progress from 0 to 1
-  None,       // a dash: never measured, and no test running
+// The metrics line: both values with their units, "—" in place of the
+// figure of one not measured yet; " · Slow" after them once the test is
+// done with the provider slow; "No answer" alone in their place.
+struct SpeedRowLine {
+  // the values not measured yet, each read as "—" with its unit
+  bool latencyPending = false;
+  bool speedPending = false;
+  // the line's word: Slow after the values, or No answer in their place
+  // (wordOnly)
+  std::optional<std::string_view> wordKey;
+  bool wordOnly = false;
+  SpeedTone tone = SpeedTone::Secondary;
 };
 
-namespace detail {
-// a state the row is in before its latency: waiting, or one this build does
-// not know
-inline bool BeforeLatency(std::string_view state) {
-  return state != kSpeedTestingLatency && state != kSpeedTestingSpeed && state != kSpeedDone &&
-         state != kSpeedNoAnswer;
-}
-}  // namespace detail
-
-inline MetricSlot LatencySlotFor(std::string_view state, bool hasLatency, bool running) {
-  if (hasLatency) return MetricSlot::Value;
-  if (state == kSpeedTestingLatency) return MetricSlot::Measuring;
-  if (running && detail::BeforeLatency(state)) return MetricSlot::Queued;
-  return MetricSlot::None;
-}
-
-inline MetricSlot SpeedSlotFor(std::string_view state, bool hasSpeed, bool running) {
-  if (hasSpeed) return MetricSlot::Value;
-  if (state == kSpeedTestingSpeed) return MetricSlot::Measuring;
-  if (running && (detail::BeforeLatency(state) || state == kSpeedTestingLatency)) return MetricSlot::Queued;
-  return MetricSlot::None;
+inline SpeedRowLine SpeedRowLineFor(std::string_view state, bool hasLatency, bool hasSpeed, bool slow,
+                                    bool running) {
+  SpeedRowLine line;
+  if (state == kSpeedNoAnswer) {
+    line.wordKey = std::string_view{"advanced_speed_no_answer"};
+    line.wordOnly = true;
+    line.tone = SpeedTone::Warning;
+    return line;
+  }
+  line.latencyPending = !hasLatency;
+  line.speedPending = !hasSpeed;
+  if (state == kSpeedDone && slow) {
+    line.wordKey = std::string_view{"advanced_speed_slow"};
+    line.tone = SpeedTone::Warning;
+  } else if (!hasLatency && !hasSpeed && !running) {
+    line.tone = SpeedTone::Faint;
+  }
+  return line;
 }
 
-// The ring's accessible name: the waiting words for a queued slot, the
-// testing words for a measuring one (its percentage is the ring's value);
-// none for a slot without a ring.
-inline std::optional<std::string_view> SlotNameKey(MetricSlot slot, bool latency) {
-  if (slot == MetricSlot::Queued) return std::string_view{"advanced_speed_waiting"};
-  if (slot == MetricSlot::Measuring) {
-    return std::string_view{latency ? "advanced_speed_testing_latency" : "advanced_speed_testing_speed"};
+// The row's one ring: filling with the progress of the metric being measured;
+// spinning while the test runs and the row has a value still to come but
+// nothing being measured; empty otherwise.
+enum class SpeedIndicator { None, Indeterminate, Latency, Speed };
+
+inline SpeedIndicator SpeedIndicatorFor(std::string_view state, bool hasLatency, bool hasSpeed, bool running) {
+  if (state == kSpeedTestingLatency) return SpeedIndicator::Latency;
+  if (state == kSpeedTestingSpeed) return SpeedIndicator::Speed;
+  // a row done, or one that gave no answer, has nothing still to come
+  const bool toCome = state != kSpeedDone && state != kSpeedNoAnswer && (!hasLatency || !hasSpeed);
+  return running && toCome ? SpeedIndicator::Indeterminate : SpeedIndicator::None;
+}
+
+// The ring's words, its accessible name and the end of the row's: being
+// tested while it fills, waiting while it spins; none while it is empty.
+inline std::optional<std::string_view> SpeedIndicatorKey(SpeedIndicator indicator) {
+  switch (indicator) {
+    case SpeedIndicator::Latency:
+      return std::string_view{"advanced_speed_testing_latency"};
+    case SpeedIndicator::Speed:
+      return std::string_view{"advanced_speed_testing_speed"};
+    case SpeedIndicator::Indeterminate:
+      return std::string_view{"advanced_speed_waiting"};
+    case SpeedIndicator::None:
+      break;
   }
   return std::nullopt;
 }
 
-// a measuring slot's progress (sdk ProviderSpeedResult.LatencyProgress or
+// a measured metric's progress (sdk ProviderSpeedResult.LatencyProgress or
 // SpeedProgress, 0 to 1, only rising) as a whole percentage, 0 to 100
 inline int ProgressPercent(double progress) {
   if (!(progress > 0)) return 0;
   return static_cast<int>(std::lround(std::min(progress, 1.0) * 100.0));
 }
 
-// the dash a slot shows that was never measured, with no test running (UTF-8)
-inline constexpr std::string_view kNotMeasured = "\xE2\x80\x94";
+// The filling ring's value, 0 to 100: the progress of the metric it measures.
+inline int SpeedIndicatorPercent(SpeedIndicator indicator, double latencyProgress, double speedProgress) {
+  if (indicator == SpeedIndicator::Latency) return ProgressPercent(latencyProgress);
+  if (indicator == SpeedIndicator::Speed) return ProgressPercent(speedProgress);
+  return 0;
+}
+
+// the figure of a value not measured yet, its unit kept: "— ms"
+inline constexpr std::wstring_view kNotMeasured = L"\u2014";
+// between the metrics line's parts
+inline constexpr std::wstring_view kLineSeparator = L" \u00B7 ";
+// between the parts of the row's accessible name
+inline constexpr std::wstring_view kNameSeparator = L", ";
+
+// The metrics line from its parts as the store formats them: the latency's and
+// the speed's figures with their units ("42 ms", "— Mbps") and the line's
+// word, "42 ms · 24 Mbps · Slow"; the word alone in place of the
+// values.
+inline std::wstring SpeedLineText(SpeedRowLine const& line, std::wstring_view latency, std::wstring_view speed,
+                                  std::wstring_view word) {
+  if (line.wordOnly) return std::wstring{word};
+  std::wstring text{latency};
+  text += kLineSeparator;
+  text += speed;
+  if (line.wordKey) {
+    text += kLineSeparator;
+    text += word;
+  }
+  return text;
+}
+
+// The row's accessible name ("row reads place then values or state"): the
+// place, each measured value, then the state's words: the line's word (No
+// answer in place of the values, Slow after them) or else the ring's (being
+// tested, waiting). A pending value's dash is never read.
+inline std::wstring SpeedRowName(std::wstring_view place, SpeedRowLine const& line, std::wstring_view latency,
+                                 std::wstring_view speed, std::wstring_view word, std::wstring_view ringWords) {
+  std::wstring name{place};
+  const auto add = [&name](std::wstring_view part) {
+    if (part.empty()) return;
+    name += kNameSeparator;
+    name += part;
+  };
+  if (!line.wordOnly) {
+    if (!line.latencyPending) add(latency);
+    if (!line.speedPending) add(speed);
+  }
+  add(line.wordKey ? word : ringWords);
+  return name;
+}
 
 // whole milliseconds, for dns_lookup_latency's {ms}
 inline int64_t LatencyMillis(double millis) {
