@@ -55,51 +55,31 @@ func TestAdvancedWords(t *testing.T) {
 		"ProviderSpeedStateDone", "ProviderSpeedStateNoAnswer",
 		"ProviderSpeedIndicatorNone", "ProviderSpeedIndicatorRing", "ProviderSpeedIndicatorSpinner",
 		"ProviderSpeedIndicatorDash", "ProviderSpeedToneNormal", "ProviderSpeedToneFaint", "ProviderSpeedToneWarning",
-		"ProviderSpeedButtonTest", "ProviderSpeedButtonStop", "ProviderSpeedButtonDisabled"} {
+		"ProviderSpeedButtonTest", "ProviderSpeedButtonStop", "ProviderSpeedButtonDisabled",
+		"AdvancedRowReasonNone", "AdvancedRowReasonUniqueIp", "AdvancedRowReasonFixedIpOff"} {
 		if !regexp.MustCompile(`static_assert\(std::string_view\(urnet::` + name + `\) == advanced::k\w+\);`).MatchString(page) {
 			t.Errorf("ConnectPage.cpp does not hold advanced:: to urnet::%s", name)
 		}
 	}
 }
 
-// The settings live in the sdk's local state; the editor reads and writes them
-// through the Advanced settings view controller (TestAdvancedSheetReadsOnly
-// TheController). The connect pane's Advanced row reads only their summary,
-// for its chips: off the UI thread, because the getter takes the sdk's auth
-// state lock, which a sign-in's write holds through its sync to disk, and
-// never waiting on mutex_, which a pass holds through a whole bring-up. The
-// sdk's listener reads it again and builds the performance profile, which
-// carries the settings, again; the page hears each read with what it read,
-// so it never asks a read from inside the handler.
+// The settings live in the sdk's local state. The connect pane's Advanced row
+// and the editor read them through the Advanced settings view controller kept
+// open with the connect screen (TestAdvancedRowAndEditor, TestAdvancedSheet
+// ReadsOnlyTheController); the host reads no summary of its own. The sdk's
+// listener builds the performance profile, which carries the settings, again
+// on each change.
 func TestAdvancedSettingsAreTheSdks(t *testing.T) {
 	host := stripComments(readAppSource(t, "SdkHost.cpp"))
-	const pass = "a pass holds mutex_ through a whole bring-up"
-
-	stored := definitionBody(t, "SdkHost.cpp", host, "SdkHost::AdvancedSettings SdkHost::StoredAdvancedSettings() {")
-	quitRequireSequence(t, "SdkHost::StoredAdvancedSettings", stored,
-		regexp.QuoteMeta("advancedReader_.Request();"),
-		regexp.QuoteMeta("std::scoped_lock lock(advancedSettingsMutex_);"),
-		regexp.QuoteMeta("return advanced_;"))
-	quitForbid(t, "SdkHost::StoredAdvancedSettings", stored, pass, "lock(mutex_)")
-
-	read := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::ReadAdvancedSettings() {")
-	quitRequireSequence(t, "SdkHost::ReadAdvancedSettings", read,
-		regexp.QuoteMeta("LocalStateForRead();"),
-		regexp.QuoteMeta("localState->getAdvancedSummary()"),
-		regexp.QuoteMeta("handler = advancedHandler_;"),
-		regexp.QuoteMeta("handler(std::move(read));"))
-	quitForbid(t, "SdkHost::ReadAdvancedSettings", read, pass, "lock(mutex_)")
-	// the row reads only the summary: the settings and their bounds are the
-	// controller's
-	quitForbid(t, "SdkHost::ReadAdvancedSettings", read, "the editor's settings and bounds are the controller's",
-		"getMinProviders", "getMaxProviders", "LowerBound", "UpperBound", "getResidentialOnly", "getUniqueIp",
-		"getCarrierId", "getFixedIpBackup")
-
 	watch := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::WatchAdvancedLocked() {")
 	quitRequireSequence(t, "SdkHost::WatchAdvancedLocked", watch,
 		regexp.QuoteMeta("localState_->addAdvancedProviderSettingsChangeListener("),
-		regexp.QuoteMeta("advancedReader_.Request();"),
 		regexp.QuoteMeta("RebuildPerformanceProfile();"))
+	hostHeader := stripComments(readAppSource(t, "SdkHost.h"))
+	for name, source := range map[string]string{"SdkHost.cpp": host, "SdkHost.h": hostHeader} {
+		quitForbid(t, name, source, "the row's chips are the controller's (its snapshot's Chips)",
+			"getAdvancedSummary", "advancedReader_", "StoredAdvancedSettings", "ReadAdvancedSettings")
+	}
 	// set on the state of every network space, as the appearance's listener is
 	if got := strings.Count(host, "WatchAppearanceLocked();\n    WatchAdvancedLocked();") +
 		strings.Count(host, "WatchAppearanceLocked();\n      WatchAdvancedLocked();"); got != 2 {
@@ -156,15 +136,14 @@ func TestAdvancedStatusAndSpeedCheckFollowTheSession(t *testing.T) {
 	quitForbid(t, "SdkHost::ReadExitFilterStatusOnWorker", reader, "a pass holds mutex_ through a whole bring-up",
 		"lock(mutex_)")
 
-	// the editor's controller: opened on the session's device on the write
-	// worker while the editor shows, its snapshot handed on at once and then
-	// each change its listener hears, closed with the editor and with the
-	// session, and opened again by the drawer's bring-up while the editor shows
+	// the panel's controller: opened on the session's device by the drawer's
+	// bring-up and kept open with the connect screen, its loaded snapshot
+	// handed on at once and then each change its listener hears; closed with
+	// the presentation, the page told when the session ends
 	open := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::OpenAdvancedSettingsLocked() {")
 	quitRequireSequence(t, "SdkHost::OpenAdvancedSettingsLocked", open,
-		// the comments are blanked: tellEditor false
+		// the comments are blanked: tellPage false
 		`CloseAdvancedSettingsLocked\(\s*false\);`,
-		regexp.QuoteMeta("if (!advancedVcHandler_) return;"),
 		regexp.QuoteMeta("if (!device_) return;"),
 		regexp.QuoteMeta("generation = ++advancedVcGeneration_;"),
 		regexp.QuoteMeta("advancedVcHeard_ = false;"),
@@ -176,14 +155,16 @@ func TestAdvancedStatusAndSpeedCheckFollowTheSession(t *testing.T) {
 		regexp.QuoteMeta("vc->getSnapshot()"),
 		// not heard: the open's read
 		`PushAdvancedSettings\(generation, std::move\(\*snapshot\),\s*false\);`)
-	closeLocked := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::CloseAdvancedSettingsLocked(bool tellEditor) {")
+	closeLocked := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::CloseAdvancedSettingsLocked(bool tellPage) {")
 	quitRequireSequence(t, "SdkHost::CloseAdvancedSettingsLocked", closeLocked,
 		regexp.QuoteMeta("++advancedVcGeneration_;"),
 		regexp.QuoteMeta("vc.swap(advancedVc_);"),
 		regexp.QuoteMeta("sub.swap(advancedVcSub_);"),
 		regexp.QuoteMeta("sub.reset();"),
 		regexp.QuoteMeta("vc->close();"),
-		regexp.QuoteMeta("if (tellEditor && handler) handler(urnet::AdvancedSettingsSnapshot{});"))
+		regexp.QuoteMeta("if (!tellPage) return;"),
+		regexp.QuoteMeta("advancedSnapshot_ = urnet::AdvancedSettingsSnapshot{};"),
+		regexp.QuoteMeta("if (handler) handler(urnet::AdvancedSettingsSnapshot{});"))
 	// a push is of the open controller, in order, and the snapshot read at the
 	// open never lands after one the listener handed on
 	push := definitionBody(t, "SdkHost.cpp", host,
@@ -193,15 +174,15 @@ func TestAdvancedStatusAndSpeedCheckFollowTheSession(t *testing.T) {
 		regexp.QuoteMeta("if (generation != advancedVcGeneration_) return;"),
 		regexp.QuoteMeta("advancedVcHeard_ = true;"),
 		regexp.QuoteMeta("} else if (advancedVcHeard_) {"),
+		regexp.QuoteMeta("advancedSnapshot_ = snapshot;"),
 		regexp.QuoteMeta("if (handler) handler(std::move(snapshot));"))
-	for signature, call := range map[string]string{
-		"void SdkHost::OpenAdvancedSettings(std::function<void(urnet::AdvancedSettingsSnapshot)> changed) {": regexp.QuoteMeta("OpenAdvancedSettingsLocked();"),
-		"void SdkHost::CloseAdvancedSettings() {":                                                            `CloseAdvancedSettingsLocked\(\s*true\);`,
-	} {
-		body := definitionBody(t, "SdkHost.cpp", host, signature)
-		quitRequireSequence(t, signature, body, regexp.QuoteMeta("PostWrite("),
-			regexp.QuoteMeta("std::scoped_lock lock(mutex_);"), call)
-	}
+	provideRequire(t, "SdkHost::AdvancedSnapshot", definitionBody(t, "SdkHost.cpp", host,
+		"urnet::AdvancedSettingsSnapshot SdkHost::AdvancedSnapshot() {"),
+		"std::scoped_lock publishLock(advancedVcPublishMutex_);", "return advancedSnapshot_;")
+	presentation := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::ClosePresentationLocked(bool sessionEnding) {")
+	quitRequireSequence(t, "SdkHost::ClosePresentationLocked", presentation,
+		regexp.QuoteMeta("CloseProxyDevicesLocked("),
+		`CloseAdvancedSettingsLocked\(\s*sessionEnding \|\| !device_\);`)
 	action := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::PostAdvancedAction(const char* what,")
 	quitRequireSequence(t, "SdkHost::PostAdvancedAction", action,
 		regexp.QuoteMeta("PostWrite(what,"),
@@ -209,21 +190,21 @@ func TestAdvancedStatusAndSpeedCheckFollowTheSession(t *testing.T) {
 		regexp.QuoteMeta("action(*vc);"))
 	quitForbid(t, "SdkHost::PostAdvancedAction", action, "an action only queues on the controller's goroutine",
 		"lock(mutex_)")
-	signOutRequireInOrder(t, "SdkHost::TeardownSessionLocked", teardown,
-		regexp.QuoteMeta("EndExitFilterStatus();"),
-		`CloseAdvancedSettingsLocked\(\s*true\);`)
+	// the session's end closes the presentation, and the panel's controller
+	// with it (the comments are blanked: sessionEnding true)
+	signOutRequireInOrder(t, "SdkHost::TeardownSessionLocked", teardown, `ClosePresentationLocked\(\s*true\);`)
 	drawer := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SubscribeDrawer() {")
 	quitRequireSequence(t, "SdkHost::SubscribeDrawer", drawer,
-		regexp.QuoteMeta("advancedShown = static_cast<bool>(advancedVcHandler_) && !advancedVc_;"),
-		regexp.QuoteMeta("if (advancedShown) OpenAdvancedSettingsLocked();"))
-	// the readers stop with the host and at quit, their listeners first
-	for _, reader := range []string{"advancedReader_.Stop();", "exitFilterReader_.Stop();"} {
+		regexp.QuoteMeta("if (proxyDevicesShown_.load()) OpenProxyDevicesLocked();"),
+		regexp.QuoteMeta("OpenAdvancedSettingsLocked();"))
+	// the reader stops with the host and at quit, its listener first
+	for _, reader := range []string{"exitFilterReader_.Stop();"} {
 		if got := strings.Count(host, reader); got != 2 {
 			t.Errorf("SdkHost.cpp has %s %d times, want 2 (the destructor and the quit)", reader, got)
 		}
 	}
-	if !strings.Contains(host, "editor.swap(advancedVcSub_);") {
-		t.Error("SdkHost.cpp's destructor does not drop the editor controller's listener before its workers stop")
+	if !strings.Contains(host, "panel.swap(advancedVcSub_);") {
+		t.Error("SdkHost.cpp's destructor does not drop the panel controller's listener before its workers stop")
 	}
 }
 
@@ -265,25 +246,25 @@ func TestAdvancedRowAndEditor(t *testing.T) {
 	quitRequireSequence(t, "ConnectPage::BuildAdvancedRow", build,
 		regexp.QuoteMeta("Sdk().SetAdvancedSettingsHandler("),
 		regexp.QuoteMeta("Sdk().SetExitFilterStatusHandler("),
-		regexp.QuoteMeta("advanced_ = Sdk().StoredAdvancedSettings();"),
+		regexp.QuoteMeta("advanced_ = Sdk().AdvancedSnapshot();"),
 		regexp.QuoteMeta("exitFilterStatus_ = Sdk().ExitFilterStatus();"))
-	// a read's handler must not ask a read: StoredAdvancedSettings asks one
+	// each snapshot draws the row and, while it shows, the editor
 	handler := handlerSource(t, "ConnectPage.cpp", build, "Sdk().SetAdvancedSettingsHandler(")
-	quitForbid(t, "the Advanced settings handler", handler, "its read would tell the handler again",
-		"StoredAdvancedSettings")
+	quitRequireSequence(t, "the Advanced settings handler", handler,
+		regexp.QuoteMeta("page.advanced_ = std::move(snapshot);"),
+		regexp.QuoteMeta("page.ApplyAdvancedRow();"),
+		regexp.QuoteMeta("if (page.advancedSheet_) page.advancedSheet_->ApplySnapshot(page.advanced_);"))
 	apply := definitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplyAdvancedRow() {")
 	provideRequire(t, "ConnectPage::ApplyAdvancedRow", apply,
-		"for (urnet::AdvancedSummaryItem const& item : advanced_.summary) {",
+		"for (urnet::AdvancedSummaryItem const& item : advanced_.Chips ? *advanced_.Chips : kNoChips) {",
 		"advanced::ChipFor(summary);",
 		"advanced::StatusLineFor(exitFilterStatus_);")
 	show := definitionBody(t, "ConnectPage.cpp", page, "winrt::fire_and_forget ConnectPage::ShowAdvancedSheet() {")
 	quitRequireSequence(t, "ConnectPage::ShowAdvancedSheet", show,
 		regexp.QuoteMeta("if (w_.sheetOpen()) co_return;"),
 		regexp.QuoteMeta("urnw::AdvancedSheet::Create("),
-		regexp.QuoteMeta("Sdk().OpenAdvancedSettings("),
-		regexp.QuoteMeta("page.advancedSheet_->ApplySnapshot(std::move(snapshot));"),
+		regexp.QuoteMeta("advancedSheet_->ApplySnapshot(advanced_);"),
 		regexp.QuoteMeta("co_await advancedSheet_->Dialog().ShowAsync();"),
-		regexp.QuoteMeta("Sdk().CloseAdvancedSettings();"),
 		regexp.QuoteMeta("w_.SetSheetOpen(false);"),
 		regexp.QuoteMeta("ShowExcludedFromAdvanced();"),
 		regexp.QuoteMeta("w_.OpenProFeatureUpgrade(std::move(feature));"))
@@ -309,13 +290,10 @@ func TestAdvancedRowAndEditor(t *testing.T) {
 		"vc.reloadCarriers();",
 		"urnet::canBeFixedIpBackup(place)",
 		"CloseFor(Next::ExcludedLocations);",
-		// the sdk sets the carrier and the backup aside while Unique IP is on;
-		// until it names each row's own state
-		"carrierRow_.IsEnabled(read && !snapshot.UniqueIp);",
-		"carrierUnused_ = Note(Loc(\"advanced_unused_with_unique_ip\"));",
-		"backupUnused_ = Note(Loc(\"advanced_unused_with_unique_ip\"));",
-		"carrierUnused_.Visibility(unused);",
-		"backupUnused_.Visibility(unused);")
+		// each row picks as the sdk says, its note by the sdk's reason
+		"carrierRow_.IsEnabled(read && snapshot.CarrierEnabled);",
+		"const auto carrierReason = advanced::RowReasonKey(snapshot.CarrierReason);",
+		"carrierReason_.Visibility(carrierReason ? Visibility::Visible : Visibility::Collapsed);")
 	pro := definitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::OnProSetting(bool on, bool residential) {")
 	quitRequireSequence(t, "AdvancedSheet::OnProSetting", pro,
 		regexp.QuoteMeta("if (on && !pro) {"),
@@ -382,12 +360,12 @@ func TestSpeedCheckStopsWhileTesting(t *testing.T) {
 }
 
 // The Fixed IP backup section shows in every mode (owner, 2026-12-08: always,
-// not only when Fixed IP is on). Its row is off where Fixed IP does not apply,
-// as the controller's snapshot says (FixedIpBackupAvailable), as well as while
-// Unique IP is on (advanced::BackupRowEnabled, run by TestAdvancedWords); it
-// still shows the backup or None, with the section's note ("Works with Fixed
-// IP on.") and, under Unique IP, its own note. The app keeps no Fixed IP rule
-// of its own.
+// not only when Fixed IP is on). Its row picks as the sdk says
+// (FixedIpBackupEnabled), greyed while Fixed IP is off or Unique IP on, and
+// still shows the backup or None; the one note under it is the one the sdk's
+// reason names (advanced::BackupNoteKey, run by TestAdvancedWords): "Works
+// with Fixed IP on." or Unique IP's, and while it picks the section's note.
+// The app keeps no Fixed IP or Unique IP rule of its own.
 func TestFixedIpBackupShowsInEveryMode(t *testing.T) {
 	sheet := stripComments(readAppSource(t, "AdvancedSheet.cpp"))
 	editor := definitionBody(t, "AdvancedSheet.cpp", sheet, "FrameworkElement AdvancedSheet::BuildEditor() {")
@@ -395,20 +373,21 @@ func TestFixedIpBackupShowsInEveryMode(t *testing.T) {
 	backup := definitionBody(t, "AdvancedSheet.cpp", sheet, "FrameworkElement AdvancedSheet::BuildBackup() {")
 	provideRequire(t, "AdvancedSheet::BuildBackup", backup,
 		"section.Children().Append(backupRow_);",
-		`backupUnused_ = Note(Loc("advanced_unused_with_unique_ip"));`,
-		`section.Children().Append(Note(Loc("advanced_fixed_ip_backup_note")));`)
+		"backupNote_ = Note(Loc(advanced::BackupNoteKey(advanced::kReasonNone)));",
+		"section.Children().Append(backupNote_);")
 	// nothing hides the section or its note
 	quitForbid(t, "AdvancedSheet::BuildBackup", backup, "the section shows in every mode", "Visibility(")
 	render := definitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::Render() {")
 	quitRequireSequence(t, "AdvancedSheet::Render", render,
-		regexp.QuoteMeta("backupRow_.IsEnabled(advanced::BackupRowEnabled(read, snapshot.FixedIpBackupAvailable, snapshot.UniqueIp));"),
-		regexp.QuoteMeta("backupUnused_.Visibility(unused);"),
+		regexp.QuoteMeta("backupRow_.IsEnabled(read && snapshot.FixedIpBackupEnabled);"),
+		regexp.QuoteMeta("backupNote_.Text(Loc(advanced::BackupNoteKey(snapshot.FixedIpBackupReason)));"),
 		regexp.QuoteMeta(`backupValue_.Text(snapshot.FixedIpBackup ? PlaceName(*snapshot.FixedIpBackup) : Loc("none"));`))
 	header := stripComments(readAppSource(t, "AdvancedSheet.h"))
 	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
 	for name, source := range map[string]string{"AdvancedSheet.cpp": sheet, "AdvancedSheet.h": header,
 		"ConnectPage.cpp": page} {
-		quitForbid(t, name, source, "whether Fixed IP applies is the controller's (FixedIpBackupAvailable)", "isFixedIp")
+		quitForbid(t, name, source, "whether the backup row picks is the controller's (FixedIpBackupEnabled)",
+			"isFixedIp", "BackupRowEnabled", "FixedIpBackupAvailable")
 	}
 }
 
@@ -597,7 +576,8 @@ func TestAdvancedSheetReadsOnlyTheController(t *testing.T) {
 	sheet := stripComments(readAppSource(t, "AdvancedSheet.cpp"))
 	sheetHeader := stripComments(readAppSource(t, "AdvancedSheet.h"))
 	// the host calls the sheet makes
-	allowed := map[string]bool{"PostAdvancedAction": true, "ExcludedExitLocations": true, "api": true}
+	allowed := map[string]bool{"PostAdvancedAction": true, "SetAdvancedCarriersWanted": true,
+		"ExcludedExitLocations": true, "api": true}
 	calls := map[string]int{}
 	for _, match := range regexp.MustCompile(`\bsdk_\.(\w+)\(`).FindAllStringSubmatch(sheet, -1) {
 		calls[match[1]]++
@@ -666,7 +646,68 @@ func TestAdvancedSheetReadsOnlyTheController(t *testing.T) {
 			"TestConnectedProviders", "RemoveSlowProviders", "void StopTest", "void RemoveProvider")
 	}
 	provideRequire(t, "SdkHost.h", hostHeader,
-		"void OpenAdvancedSettings(std::function<void(urnet::AdvancedSettingsSnapshot)> changed);",
-		"void CloseAdvancedSettings();",
+		"void SetAdvancedSettingsHandler(std::function<void(urnet::AdvancedSettingsSnapshot)> handler);",
+		"urnet::AdvancedSettingsSnapshot AdvancedSnapshot();",
 		"std::shared_ptr<urnet::AdvancedSettingsViewController> advancedVc_;")
+}
+
+// The rows and the chips follow the controller (sdk 654649d9): the carrier and
+// the Fixed IP backup rows pick as the sdk says (CarrierEnabled,
+// FixedIpBackupEnabled), the note under each by the sdk's reason, and the app
+// keeps no Unique IP rule of its own (the snapshot's UniqueIp is the switch's
+// state, nothing else); "fixed_ip_off" reads "Works with Fixed IP on." The
+// controller asks for carriers only while the picker shows (SetCarriersWanted:
+// true as it opens, false as it goes back or the editor closes, kept by the
+// host for a controller opened again under the picker). The connect pane's
+// Advanced row draws the controller's chips:
+// the controller stays open with the connect screen, asking the api nothing,
+// and its first snapshot is loaded.
+func TestAdvancedRowsAndChipsFollowTheController(t *testing.T) {
+	sheet := stripComments(readAppSource(t, "AdvancedSheet.cpp"))
+	if n := strings.Count(sheet, "snapshot.UniqueIp") + strings.Count(sheet, "snapshot_.UniqueIp"); n != 1 {
+		t.Errorf("AdvancedSheet.cpp reads the snapshot's UniqueIp %d times; only the switch shows it, the rows' state is the sdk's", n)
+	}
+	render := definitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::Render() {")
+	quitRequireSequence(t, "AdvancedSheet::Render", render,
+		regexp.QuoteMeta("carrierRow_.IsEnabled(read && snapshot.CarrierEnabled);"),
+		regexp.QuoteMeta("backupRow_.IsEnabled(read && snapshot.FixedIpBackupEnabled);"),
+		regexp.QuoteMeta("const auto carrierReason = advanced::RowReasonKey(snapshot.CarrierReason);"),
+		regexp.QuoteMeta("carrierReason_.Text(carrierReason ? Loc(*carrierReason) : hstring{});"),
+		regexp.QuoteMeta("backupNote_.Text(Loc(advanced::BackupNoteKey(snapshot.FixedIpBackupReason)));"))
+	// the picker wants carriers while it shows: the host keeps it, posts each
+	// change, and tells a controller opened under the picker
+	signOutRequireInOrder(t, "AdvancedSheet::ShowCarriers",
+		definitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::ShowCarriers() {"),
+		regexp.QuoteMeta("sdk_.SetAdvancedCarriersWanted(true);"), regexp.QuoteMeta("RenderCarriers();"))
+	signOutRequireInOrder(t, "AdvancedSheet::ShowEditor",
+		definitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::ShowEditor() {"),
+		regexp.QuoteMeta("sdk_.SetAdvancedCarriersWanted(false);"), regexp.QuoteMeta("host_.Children().Clear();"))
+	provideRequire(t, "AdvancedSheet::Build", definitionBody(t, "AdvancedSheet.cpp", sheet,
+		"void AdvancedSheet::Build(XamlRoot const& root) {"),
+		"dialog_.Closed([weak = weak_from_this()](auto const&, auto const&) {",
+		"self->sdk_.SetAdvancedCarriersWanted(false);")
+	provideRequire(t, "AdvancedSheet.cpp", sheet,
+		"AdvancedSheet::~AdvancedSheet() { sdk_.SetAdvancedCarriersWanted(false); }")
+	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	quitRequireSequence(t, "SdkHost::SetAdvancedCarriersWanted",
+		definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SetAdvancedCarriersWanted(bool wanted) {"),
+		regexp.QuoteMeta("if (advancedCarriersWanted_.exchange(wanted) == wanted) return;"),
+		regexp.QuoteMeta("PostAdvancedAction("),
+		regexp.QuoteMeta("vc.setCarriersWanted(wanted);"))
+	// the row's chips: the controller's snapshot, kept with the page
+	pageHeader := stripComments(readAppSource(t, "ConnectPage.h"))
+	provideRequire(t, "ConnectPage.h", pageHeader, "urnet::AdvancedSettingsSnapshot advanced_;")
+	quitForbid(t, "ConnectPage.h", pageHeader, "the row's chips are the controller's", "SdkHost::AdvancedSettings")
+	// the controller stays open with the connect screen, whatever shows; an
+	// open under the picker wants carriers before its first snapshot is read
+	open := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::OpenAdvancedSettingsLocked() {")
+	quitRequireSequence(t, "SdkHost::OpenAdvancedSettingsLocked", open,
+		regexp.QuoteMeta("advancedVc_ = vc;"),
+		regexp.QuoteMeta("vc->start();"),
+		regexp.QuoteMeta("if (advancedCarriersWanted_.load()) vc->setCarriersWanted(true);"),
+		regexp.QuoteMeta("vc->getSnapshot()"))
+	quitForbid(t, "SdkHost::OpenAdvancedSettingsLocked", open, "the controller is open with the connect screen, not with the editor",
+		"advancedVcHandler_")
+	quitForbid(t, "SdkHost.cpp", host, "the controller is open with the connect screen, not with the editor",
+		"advancedShown", "void SdkHost::OpenAdvancedSettings(", "void SdkHost::CloseAdvancedSettings(")
 }

@@ -71,6 +71,11 @@ inline constexpr std::string_view kToneNormal = "normal";
 inline constexpr std::string_view kToneFaint = "faint";
 inline constexpr std::string_view kToneWarning = "warning";
 
+// why a row of the editor is greyed (sdk AdvancedRowReason*)
+inline constexpr std::string_view kReasonNone = "";
+inline constexpr std::string_view kReasonUniqueIp = "unique_ip";
+inline constexpr std::string_view kReasonFixedIpOff = "fixed_ip_off";
+
 // the speed check's button (sdk ProviderSpeedButton*)
 inline constexpr std::string_view kButtonTest = "test";
 inline constexpr std::string_view kButtonStop = "stop";
@@ -178,14 +183,22 @@ inline SpeedTestButton SpeedTestButtonFor(std::string_view button) {
   return SpeedTestButton{"advanced_test_providers", false, false};
 }
 
-// The Fixed IP backup's row (owner, 2026-12-08: the section shows in every
-// mode): on once the snapshot is loaded, where Fixed IP and so its backup
-// applies (the sdk's FixedIpBackupAvailable) and Unique IP is off (the sdk sets
-// the backup aside under Unique IP). Off, it still shows the backup or None,
-// and the section's note says the backup works with Fixed IP on. Until the
-// sdk names the row's own state.
-inline bool BackupRowEnabled(bool loaded, bool available, bool uniqueIp) {
-  return loaded && available && !uniqueIp;
+// The note under a greyed row, by the reason the sdk gives for greying it
+// (AdvancedRowReason*): Unique IP's words, which win; Fixed IP's for the
+// backup row while Fixed IP is off. None for a row that picks, or for a reason
+// this build does not know.
+inline std::optional<std::string_view> RowReasonKey(std::string_view reason) {
+  if (reason == kReasonUniqueIp) return std::string_view{"advanced_unused_with_unique_ip"};
+  if (reason == kReasonFixedIpOff) return std::string_view{"advanced_works_with_fixed_ip_on"};
+  return std::nullopt;
+}
+
+// The one note under the Fixed IP backup row (owner, 2026-12-08): the reason
+// it is greyed, or while it picks the section's own note ("Used only if the
+// fixed exit goes offline. ..."). The row's own state, greyed or not, is the
+// sdk's (FixedIpBackupEnabled).
+inline std::string_view BackupNoteKey(std::string_view reason) {
+  return RowReasonKey(reason).value_or("advanced_fixed_ip_backup_note");
 }
 
 // A speed check row (owner, 2026-12-08: "the latency and speed should be

@@ -412,23 +412,22 @@ SdkHost::~SdkHost() {
   // So is a read of the stored sign-in, and of the stored settings.
   storedSignInReader_.Stop();
   storedSettingsReader_.Stop();
-  // and the Advanced row's and the exit filter status's: their listeners
-  // first, which ask these readers; and the Advanced editor's controller's
-  // listener, which tells the editor
+  // and the Advanced settings' listener, which rebuilds the profile, and the
+  // Advanced panel's controller's, which tells the page; then the exit filter
+  // status's reader
   {
     std::optional<urnet::Sub> advanced;
     {
       std::scoped_lock lock(advancedSettingsMutex_);
       advanced.swap(advancedSub_);
     }
-    std::optional<urnet::Sub> editor;
+    std::optional<urnet::Sub> panel;
     {
       std::scoped_lock lock(advancedVcMutex_);
-      editor.swap(advancedVcSub_);
+      panel.swap(advancedVcSub_);
       advancedVcHandler_ = nullptr;
     }
   }
-  advancedReader_.Stop();
   exitFilterReader_.Stop();
   // So are the low data warning's decisions: the ones asked still run.
   lowDataDecider_.Stop();
@@ -748,6 +747,8 @@ bool SdkHost::Initialize() {
         },
         [this] { return BuildNetworkSpace(); });
     UpdateApprovalNetworkLocked();
+    // the space's start gate, which every connect entry point asks (StartGate)
+    RenewStartGateLocked();
     api_ = networkSpace_->getApi();
     BindApiLocked();
     asyncLocalState_ = networkSpace_->getAsyncLocalState();
@@ -763,8 +764,7 @@ bool SdkHost::Initialize() {
     // (ReengageInApp.h)
     OpenReengageLocked();
     // sign-up network-name availability (bound once; api-scoped)
-    networkNameVc_ = urnet::newNetworkNameValidationViewController(*api_);
-    networkNameVc_->start();
+    OpenNetworkNameVcLocked();
     SetupWalletCallbacks();
 
     service_.SetStateHandler([this](const proto::TunnelStatus& st) {
@@ -1796,13 +1796,17 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
         LogWarn("sdkhost: teardown before network switch failed: {}", e.what());
       }
     }
-    if (networkNameVc_) {
-      try {
-        networkNameVc_->stop();
-        networkNameVc_->close();
-      } catch (...) {
+    {
+      std::scoped_lock nameLock(networkNameVcMutex_);
+      networkNameSub_.reset();
+      if (networkNameVc_) {
+        try {
+          networkNameVc_->stop();
+          networkNameVc_->close();
+        } catch (...) {
+        }
+        networkNameVc_.reset();
       }
-      networkNameVc_.reset();
     }
     pendingWalletAuth_.reset();
     pendingAuthJwt_.reset();
@@ -1837,6 +1841,8 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
       networkSpace_ = spaceManager_->updateNetworkSpaceValues(key, values);
       spaceReplaced = true;
       spaceManager_->setActiveNetworkSpace(*networkSpace_);
+      // and its start gate (StartGate)
+      RenewStartGateLocked();
 
       // Everything derived from the space has to be re-derived: the Api talks
       // to the new host, and the LocalState holds the new host's jwt.
@@ -1852,8 +1858,7 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
       // the new space's re-engagement state, in its own local state dir: the
       // controller reschedules from it at the auth push below
       OpenReengageLocked();
-      networkNameVc_ = urnet::newNetworkNameValidationViewController(*api_);
-      networkNameVc_->start();
+      OpenNetworkNameVcLocked();
       // The new space's stored sign-in, from one snapshot and published before
       // the auth push below, as Initialize() reads it and for its reasons: the
       // sheet that asks is on the signed-out screen, and a space signed out has
@@ -1918,21 +1923,59 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
   return true;
 }
 
-void SdkHost::CheckNetworkName(const std::string& networkName,
-                               std::function<void(bool ok, bool available)> done) {
-  if (!networkNameVc_) {
-    if (done) done(false, false);
-    return;
-  }
-  networkNameVc_->networkCheck(
-      networkName, [done](std::optional<urnet::NetworkCheckResult> result,
-                          std::optional<std::string> err) {
-        if (err || !result) {
-          if (done) done(false, false);
-          return;
+void SdkHost::OpenNetworkNameVcLocked() {
+  auto vc = urnet::newNetworkNameValidationViewController(*api_);
+  vc.start();
+  // the form reads the state itself (CreateNetworkNameCheck) when it hears of
+  // a change; the listener reads only networkNameChanged_, under its own lock
+  auto sub = vc.addNetworkNameCheckListener(
+      [this](std::optional<urnet::NetworkNameCheckSnapshot>) {
+        std::function<void()> changed;
+        {
+          std::scoped_lock lock(networkNameListenerMutex_);
+          changed = networkNameChanged_;
         }
-        if (done) done(true, result->available);
+        if (changed) changed();
       });
+  std::scoped_lock nameLock(networkNameVcMutex_);
+  networkNameSub_.reset();
+  if (networkNameVc_) {
+    try {
+      networkNameVc_->close();
+    } catch (...) {
+    }
+  }
+  networkNameVc_ = std::move(vc);
+  networkNameSub_ = std::move(sub);
+}
+
+void SdkHost::SetCreateNetworkName(const std::string& networkName) {
+  std::scoped_lock nameLock(networkNameVcMutex_);
+  if (!networkNameVc_) return;
+  try {
+    networkNameVc_->setNetworkName(networkName);
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: network name check edit failed: {}", e.what());
+  }
+}
+
+urnet::NetworkNameCheckSnapshot SdkHost::CreateNetworkNameCheck() {
+  // before Initialize there is no check: the form shows an empty name
+  urnet::NetworkNameCheckSnapshot empty;
+  empty.state = urnet::NetworkNameCheckStateEmpty;
+  std::scoped_lock nameLock(networkNameVcMutex_);
+  if (!networkNameVc_) return empty;
+  try {
+    return networkNameVc_->getNetworkNameCheck().value_or(empty);
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: network name check read failed: {}", e.what());
+    return empty;
+  }
+}
+
+void SdkHost::SetCreateNetworkNameListener(std::function<void()> changed) {
+  std::scoped_lock lock(networkNameListenerMutex_);
+  networkNameChanged_ = std::move(changed);
 }
 
 bool SdkHost::HasPendingWalletAuth() {
@@ -2019,56 +2062,22 @@ void SdkHost::TellAppearance(std::string appearance) {
   if (handler) handler(std::move(appearance));
 }
 
-// ---- the Advanced row's chips (ConnectPage) ------------------------------------
-
-SdkHost::AdvancedSettings SdkHost::StoredAdvancedSettings() {
-  advancedReader_.Request();
-  std::scoped_lock lock(advancedSettingsMutex_);
-  return advanced_;
-}
-
-void SdkHost::SetAdvancedSettingsHandler(std::function<void(AdvancedSettings)> handler) {
-  std::scoped_lock lock(advancedSettingsMutex_);
-  advancedHandler_ = std::move(handler);
-}
-
-void SdkHost::ReadAdvancedSettings() {
-  const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
-  if (!localState) return;
-  AdvancedSettings read;
-  try {
-    if (auto summary = localState->getAdvancedSummary()) read.summary = std::move(*summary);
-    read.read = true;
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: reading the advanced summary failed: {}", e.what());
-    return;
-  }
-  std::function<void(AdvancedSettings)> handler;
-  {
-    std::scoped_lock lock(advancedSettingsMutex_);
-    advanced_ = read;
-    handler = advancedHandler_;
-  }
-  if (handler) handler(std::move(read));
-}
+// ---- the Advanced settings' profile (AdvancedSheet.h) ---------------------------
 
 void SdkHost::WatchAdvancedLocked() {
   // caller holds mutex_. the old listener is closed after the leaf lock
   std::optional<urnet::Sub> old;
   std::optional<urnet::Sub> sub;
   if (localState_) {
-    // a signal: read them again, and build the profile that carries them again
-    sub = localState_->addAdvancedProviderSettingsChangeListener([this] {
-      advancedReader_.Request();
-      RebuildPerformanceProfile();
-    });
+    // a signal: build the profile that carries them again (the panel's
+    // controller reads them itself)
+    sub = localState_->addAdvancedProviderSettingsChangeListener([this] { RebuildPerformanceProfile(); });
   }
   {
     std::scoped_lock lock(advancedSettingsMutex_);
     old.swap(advancedSub_);
     advancedSub_.swap(sub);
   }
-  advancedReader_.Request();
 }
 
 // ---- the exit filter status (sdk Device.GetExitFilterStatus) -----------------
@@ -2136,28 +2145,22 @@ void SdkHost::ReadExitFilterStatusOnWorker() {
   NoteExitFilterStatus(generation, std::move(read));
 }
 
-// ---- the Advanced editor (sdk Device.OpenAdvancedSettingsViewController) -----
+// ---- the Advanced panel (sdk Device.OpenAdvancedSettingsViewController) ------
 
-void SdkHost::OpenAdvancedSettings(std::function<void(urnet::AdvancedSettingsSnapshot)> changed) {
-  {
-    std::scoped_lock lock(advancedVcMutex_);
-    advancedVcHandler_ = std::move(changed);
-  }
-  PostWrite("open the advanced settings", [this] {
-    std::scoped_lock lock(mutex_);
-    OpenAdvancedSettingsLocked();
-  });
+void SdkHost::SetAdvancedSettingsHandler(std::function<void(urnet::AdvancedSettingsSnapshot)> handler) {
+  std::scoped_lock lock(advancedVcMutex_);
+  advancedVcHandler_ = std::move(handler);
+}
+
+urnet::AdvancedSettingsSnapshot SdkHost::AdvancedSnapshot() {
+  std::scoped_lock publishLock(advancedVcPublishMutex_);
+  return advancedSnapshot_;
 }
 
 void SdkHost::OpenAdvancedSettingsLocked() {
-  // caller holds mutex_. the editor keeps what it shows until the new one's
+  // caller holds mutex_. the page keeps what it shows until the new one's
   // snapshot comes
-  CloseAdvancedSettingsLocked(/*tellEditor=*/false);
-  {
-    std::scoped_lock lock(advancedVcMutex_);
-    // the editor closed before this ran
-    if (!advancedVcHandler_) return;
-  }
+  CloseAdvancedSettingsLocked(/*tellPage=*/false);
   if (!device_) return;
   std::uint64_t generation = 0;
   {
@@ -2179,6 +2182,9 @@ void SdkHost::OpenAdvancedSettingsLocked() {
       if (snapshot) PushAdvancedSettings(generation, std::move(*snapshot), /*heard=*/true);
     });
     vc->start();
+    // read after the controller is held: a change after this read posts to
+    // it (SetAdvancedCarriersWanted). Under the picker, so it asks for them
+    if (advancedCarriersWanted_.load()) vc->setCarriersWanted(true);
   } catch (const std::exception& e) {
     LogWarn("sdkhost: opening the advanced settings failed: {}", e.what());
   }
@@ -2188,8 +2194,9 @@ void SdkHost::OpenAdvancedSettingsLocked() {
   }
   sub.reset();
   if (!vc) return;
-  // the snapshot at once, so the editor's first frame is drawn: the listener
-  // tells the changes after it
+  // the snapshot at once, loaded (the settings, their bounds and chips are
+  // read as it opens), so the row and the editor draw it: the listener tells
+  // the changes after it
   try {
     if (auto snapshot = vc->getSnapshot()) PushAdvancedSettings(generation, std::move(*snapshot), /*heard=*/false);
   } catch (const std::exception& e) {
@@ -2197,18 +2204,7 @@ void SdkHost::OpenAdvancedSettingsLocked() {
   }
 }
 
-void SdkHost::CloseAdvancedSettings() {
-  {
-    std::scoped_lock lock(advancedVcMutex_);
-    advancedVcHandler_ = nullptr;
-  }
-  PostWrite("close the advanced settings", [this] {
-    std::scoped_lock lock(mutex_);
-    CloseAdvancedSettingsLocked(/*tellEditor=*/true);
-  });
-}
-
-void SdkHost::CloseAdvancedSettingsLocked(bool tellEditor) {
+void SdkHost::CloseAdvancedSettingsLocked(bool tellPage) {
   // caller holds mutex_. a snapshot in flight of the controller closing here
   // is not handed on
   {
@@ -2232,8 +2228,13 @@ void SdkHost::CloseAdvancedSettingsLocked(bool tellEditor) {
   } catch (const std::exception& e) {
     LogWarn("sdkhost: closing the advanced settings failed: {}", e.what());
   }
-  // the editor, if it still shows, hears there is no controller now
-  if (tellEditor && handler) handler(urnet::AdvancedSettingsSnapshot{});
+  // the page hears there is no controller now
+  if (!tellPage) return;
+  {
+    std::scoped_lock publishLock(advancedVcPublishMutex_);
+    advancedSnapshot_ = urnet::AdvancedSettingsSnapshot{};
+  }
+  if (handler) handler(urnet::AdvancedSettingsSnapshot{});
 }
 
 void SdkHost::PushAdvancedSettings(std::uint64_t generation, urnet::AdvancedSettingsSnapshot snapshot, bool heard) {
@@ -2251,7 +2252,15 @@ void SdkHost::PushAdvancedSettings(std::uint64_t generation, urnet::AdvancedSett
   } else if (advancedVcHeard_) {
     return;
   }
+  advancedSnapshot_ = snapshot;
   if (handler) handler(std::move(snapshot));
+}
+
+void SdkHost::SetAdvancedCarriersWanted(bool wanted) {
+  // once per change: the picker's open, its back, the editor's close
+  if (advancedCarriersWanted_.exchange(wanted) == wanted) return;
+  PostAdvancedAction(wanted ? "want the carriers" : "stop wanting the carriers",
+                     [wanted](urnet::AdvancedSettingsViewController const& vc) { vc.setCarriersWanted(wanted); });
 }
 
 std::shared_ptr<urnet::AdvancedSettingsViewController> SdkHost::AdvancedController() {
@@ -5132,6 +5141,11 @@ void SdkHost::SubscribeStats() {
   // ConnectViewController: status, provider grid/window size, selected location.
   presentationSubs_.push_back(connectVc_->addConnectionStatusListener(pub));
   presentationSubs_.push_back(connectVc_->addGridListener(pub));
+  // The controller's snapshot: its display state can change with no status or
+  // grid event, when its degrade hold runs out, and every surface has to hear
+  // it then
+  presentationSubs_.push_back(
+      connectVc_->addSnapshotListener([this](std::optional<urnet::ConnectSnapshot>) { PublishStats(); }));
   // the notice that the selected location has no post-quantum exits
   presentationSubs_.push_back(connectVc_->addPostQuantumUnavailableListener(pub));
   presentationSubs_.push_back(connectVc_->addSelectedLocationListener(
@@ -5203,6 +5217,10 @@ LiveStats SdkHost::ReadStats() {
   if (connectVc_) {
     s.connectionStatus = connectVc_->getConnectionStatus();
     s.connected = connectVc_->getConnected();
+    // The SDK's display state, the one every app draws: connected by its
+    // count-based rule, finding providers, its degrade hold and degraded after
+    // it, failed. A view-controller read like the two above, no rpc.
+    if (auto snapshot = connectVc_->getSnapshot()) s.displayState = snapshot->DisplayState;
     // The SDK decides the no-post-quantum-exits notice; this only carries it
     // to the page. A view-controller read like the two above, no rpc.
     if (auto notice = connectVc_->getPostQuantumUnavailable()) {
@@ -5356,6 +5374,7 @@ LiveStats SdkHost::ReadStats() {
     s.rawConnectionStatus = s.connectionStatus;
     s.rawConnected = s.connected;
     s.connectionStatus = "RPC_ONLY";
+    s.displayState.clear();
     s.statusFromLocation = false;
     s.connected = false;  // gates "Connected to N providers" and the rate line
     s.providerCount = 0;
@@ -5397,6 +5416,7 @@ LiveStats SdkHost::ReadStats() {
     s.rawConnectionStatus = s.connectionStatus;
     s.rawConnected = s.connected;
     s.connectionStatus = "SERVICE_DOWN";
+    s.displayState.clear();
     s.statusFromLocation = false;
     s.connected = false;
     s.providerCount = 0;
@@ -5415,47 +5435,32 @@ LiveStats SdkHost::ReadStats() {
   // LAST, after both clamps, so the tracker consumes exactly the fields the UI
   // will render: an rpc-only or service-down snapshot has already had its
   // status replaced with a sentinel ActivityFromStatus reads as Inactive and
-  // its grid zeroed. The derivation itself — the transition table, the degrade
-  // hold, why an absent grid feed holds rather than sharpens — lives in
-  // ConnectionHealth.h where the service selftest pins it.
+  // its display state cleared. The verdict on the connection is the SDK's
+  // display state; ConnectionHealth.h adds only this platform's facts, and
+  // what to say with no controller presented, where the service selftest pins
+  // it.
   {
     health::Signals hs;
     hs.serviceConnected = service_.IsConnected();
     hs.activity = health::ActivityFromStatus(s.connectionStatus);
-    // Evidence only counts as evidence while a live grid feed produced it.
+    // The display state only counts while a presented controller produced it.
     // connectVc_ is read lock-free here like every other field in this
     // function (see the function's own locking notes).
-    hs.gridKnown = !s.rpcOnly && connectVc_.has_value() && hs.serviceConnected;
-    int64_t cells = 0;
-    int64_t proven = 0;
-    for (const auto& point : s.gridPoints) {
-      if (health::CellOccupiesWindow(point.State)) ++cells;
-      if (health::CellProven(point.State)) ++proven;
-    }
-    // Whichever of the SDK's own window figure and the live cell count says
-    // the window is populated: the tracker only asks "is there a window", and
-    // the two figures bracket the answer whatever windowCurrentSize counts.
-    hs.windowSize = (std::max)(s.providerCount, cells);
-    hs.provenCount = proven;
+    hs.displayKnown = !s.rpcOnly && connectVc_.has_value() && hs.serviceConnected;
+    hs.display = health::FromDisplayState(s.displayState);
     // the SDK's terminal verdict (already clamped above with everything else)
     hs.windowFailed = s.windowFailed;
     // a hidden window's destination set from the location alone
     hs.statusFromLocation = s.statusFromLocation;
-    const int64_t nowMillis =
-        std::chrono::duration_cast<std::chrono::milliseconds>(
-            std::chrono::steady_clock::now().time_since_epoch())
-            .count();
     std::scoped_lock healthLock(healthMutex_);
-    s.health = healthTracker_.Update(hs, nowMillis);
-    // With no grid feed, Connected is the location's claim or a held one, and
-    // the device's no-post-quantum-exits notice is its word that its window has
-    // not connected (sdk device_local_post_quantum.go): the snapshot reads
-    // connecting, which the tray says the notice in place of.
-    if (!hs.gridKnown && s.postQuantumUnavailable && s.health == health::State::Connected) {
+    s.health = healthTracker_.Update(hs);
+    // With no controller presented, Connected is the location's claim or a
+    // held one, and the device's no-post-quantum-exits notice is its word that
+    // its window has not connected (sdk device_local_post_quantum.go): the
+    // snapshot reads connecting, which the tray says the notice in place of.
+    if (!hs.displayKnown && s.postQuantumUnavailable && s.health == health::State::Connected) {
       s.health = health::State::Connecting;
     }
-    s.provenProviderCount = proven;
-    s.healthReevalAtMillis = healthTracker_.ReevalAtMillis();
   }
   ClampCaptureStats(s);
   return s;
@@ -5478,7 +5483,6 @@ void SdkHost::ClampCaptureStats(LiveStats& stats) const {
     }
     stats.connected = false;
     stats.downBitsPerSecond = stats.upBitsPerSecond = 0;
-    stats.healthReevalAtMillis = 0;
     stats.connectionStatus = !capture.serviceConnected ? "SERVICE_DOWN"
         : stats.rpcOnly ? "RPC_ONLY"
         : stats.health == health::State::Failed ? "CONNECT_FAILED"
@@ -5579,14 +5583,10 @@ void SdkHost::SubscribeDrawer() {
   // (SetProxyDevicesShown): this session's device, or the window back from a
   // hide, under the sheet; the open pushes its own first snapshot
   if (proxyDevicesShown_.load()) OpenProxyDevicesLocked();
-  // the Advanced editor's controller the same way, while the editor shows
-  // (OpenAdvancedSettings): a session's device that came up under it
-  bool advancedShown = false;
-  {
-    std::scoped_lock lock(advancedVcMutex_);
-    advancedShown = static_cast<bool>(advancedVcHandler_) && !advancedVc_;
-  }
-  if (advancedShown) OpenAdvancedSettingsLocked();
+  // the Advanced panel's controller, kept open with the connect screen: the
+  // row's chips and the editor (it asks the api nothing until the carrier
+  // picker wants carriers)
+  OpenAdvancedSettingsLocked();
   // dns resolver settings + ad/tracker blocker
   presentationSubs_.push_back(device_->addDnsResolverSettingsChangeListener(
       [this](std::optional<urnet::DnsResolverSettings> settings) {
@@ -6412,7 +6412,10 @@ void SdkHost::PublishBlockActions() {
       if (it->OverrideId) item.overrideId = *it->OverrideId;
       item.hasBlockOverride = it->BlockOverride.has_value();
       item.hasRouteOverride = it->RouteOverride.has_value();
-      item.reason = it->Reason;
+      // the row's reading is the sdk's; methods do not cross the c abi, so it
+      // carries them as fields
+      item.safetyRule = it->SafetyRule;
+      item.offersRouteLocal = it->OffersRouteLocal;
       item.packetCount = it->PacketCount;
       item.byteCount = it->ByteCount;
       items.push_back(std::move(item));
@@ -6642,6 +6645,43 @@ void SdkHost::StepProviderSelection(int steps) {
     providerLocations->stepSelection(steps);
   } catch (const std::exception& e) {
     LogWarn("sdkhost: step provider selection failed: {}", e.what());
+  }
+}
+
+SdkHost::StayOnExitView SdkHost::StayOnExitOf(const std::string& clientId) {
+  StayOnExitView view{urnet::StayOnExitNone, std::string()};
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return view;
+  try {
+    if (const auto stay = providerLocations->getStayOnExit(clientId)) {
+      view.state = stay->State;
+      view.extenderIp = stay->ExtenderIp;
+    }
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: read stay on exit failed: {}", e.what());
+  }
+  return view;
+}
+
+std::optional<urnet::ConnectLocation> SdkHost::StayOnExitLocation(const std::string& clientId) {
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return std::nullopt;
+  try {
+    return providerLocations->getStayOnExitLocation(clientId);
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: read stay on exit location failed: {}", e.what());
+    return std::nullopt;
+  }
+}
+
+std::string SdkHost::StayingExtenderIp() {
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return std::string();
+  try {
+    return providerLocations->getStayingExtenderIp();
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: read staying extender failed: {}", e.what());
+    return std::string();
   }
 }
 
@@ -7412,6 +7452,14 @@ std::vector<std::string> ReadIngressList(const char* what, Read read) {
 
 std::vector<std::string> SdkHost::IngressCountryCodes() {
   return ReadIngressList("ingress country codes", [] { return urnet::ingressCountryCodes(); });
+}
+
+std::vector<std::string> SdkHost::ConnectionRegionOrder(const std::vector<std::string>& codes,
+                                                        const std::vector<std::string>& names,
+                                                        const std::string& languageTag) {
+  return ReadIngressList("connection region order", [&] {
+    return urnet::connectionRegionOrder(codes, names, languageTag);
+  });
 }
 
 std::vector<std::string> SdkHost::IngressDohUrls(const std::string& code) {
@@ -9197,60 +9245,113 @@ bool IsLocationSelected(std::optional<urnet::ConnectLocation> const& selected,
 // See the block on these three in SdkHost.h. Each records an intent and returns
 // immediately; the session worker below does the work.
 
-bool SdkHost::AdmitStartConnect(const char* what, std::function<void()> again) {
-  // the balance recovery's retry decided on a fresh balance already, and it is
-  // not a new gesture, so the observer is not told either
-  if (!startConnectFacts_ || retryingRefusedConnect_) {
+std::shared_ptr<urnet::ConnectStartGate> SdkHost::StartGate() const {
+  std::scoped_lock lock(startGateMutex_);
+  return startGate_;
+}
+
+void SdkHost::RenewStartGateLocked() {
+  // requires mutex_ (networkSpace_). The space keeps one gate for its life, so
+  // the same space gives the same gate back, and its latch outlives every
+  // session's DeviceRemote.
+  std::shared_ptr<urnet::ConnectStartGate> gate;
+  if (networkSpace_) {
+    try {
+      gate = std::make_shared<urnet::ConnectStartGate>(networkSpace_->getConnectStartGate());
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: the sdk gave no start gate for this network space: {}", e.what());
+    }
+  }
+  std::scoped_lock lock(startGateMutex_);
+  startGate_ = std::move(gate);
+}
+
+bool SdkHost::AdmitStartConnect(const char* gesture, const char* what,
+                                std::function<void()> again) {
+  // the balance recovery's retry decided on a fresh balance already, and a
+  // gesture the gate admitted after its balance read runs here: neither is a
+  // new gesture, so the observer is not told either
+  if (retryingRefusedConnect_) {
     TellStartWaitOutcome(/*admitted=*/true);
     return true;
   }
-  struct Sinks {
-    SdkHost& host;
-    const char* what;
-    std::function<void()>& again;
-    void Upgrade() {
-      LogInfo("sdkhost: '{}' blocked: out of balance, showing the upgrade path", what);
-      // a start that waited goes back to the reported status before the
-      // upgrade path opens
-      host.TellStartWaitOutcome(/*admitted=*/false);
-      // the refused gesture goes along: it waits on the balance to run again
-      if (host.startConnectUpgrade_) host.startConnectUpgrade_(again);
-    }
-    void FetchBalance() {
-      LogInfo("sdkhost: '{}' waits for a fresh balance", what);
-      host.WaitForBalance(std::move(again));
-    }
-  } sinks{*this, what, again};
-  const bool admitted = urnw::balance::AdmitStartConnect(startConnectFacts_(), sinks);
-  if (admitted) {
-    // a start that waited keeps its connecting state into the connect
+  const std::shared_ptr<urnet::ConnectStartGate> gate = StartGate();
+  // no network space yet: nothing to gate
+  if (!gate) {
     TellStartWaitOutcome(/*admitted=*/true);
-    if (connectAdmitted_) connectAdmitted_();
+    return true;
   }
-  return admitted;
+  // The sdk answers at once, or reads a stale balance and answers on its own
+  // thread, which runs on the UI thread for the start that waits. The token
+  // is set below, on this thread, before the posted answer can run.
+  auto token = std::make_shared<std::uint64_t>(0);
+  std::string admission;
+  try {
+    admission = gate->admitConnect(gesture, [this, token](std::string answer) {
+      if (!startConnectPost_) return;
+      startConnectPost_([this, token, answer] { StartGateAnswered(*token, answer); });
+    });
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: the start gate did not answer '{}' ({}); admitting", what, e.what());
+    admission = urnet::ConnectAdmissionAdmitted;
+  }
+  if (admission == urnet::ConnectAdmissionWaiting) {
+    LogInfo("sdkhost: '{}' waits for a fresh balance", what);
+    *token = WaitForGate(what, std::move(again));
+    return false;
+  }
+  if (admission == urnet::ConnectAdmissionBlocked) {
+    BlockedByBalance(what, std::move(again));
+    return false;
+  }
+  // a start that waited keeps its connecting state into the connect
+  TellStartWaitOutcome(/*admitted=*/true);
+  if (connectAdmitted_) connectAdmitted_();
+  return true;
 }
 
-void SdkHost::WaitForBalance(std::function<void()> again) {
-  // The store calls every settle it was handed, so a repeated tap's older
-  // wait, and one a disconnect or a sign-out ended, must not connect.
+std::uint64_t SdkHost::WaitForGate(const char* what, std::function<void()> again) {
+  // One wait at a time: a repeated tap's older wait, and one a disconnect or a
+  // sign-out ended, must not connect (the sdk ends it too).
   const std::uint64_t token = startWait_.Begin();
+  startWaitAgain_ = std::move(again);
+  startWaitWhat_ = what;
   if (onStartWait_) onStartWait_(StartWaitChange::Waiting);
-  std::function<void()> settled = [this, token, again = std::move(again)] {
-    if (!startWait_.Settle(token)) {
-      LogInfo("sdkhost: a start that waited for its balance was replaced or cancelled");
-      return;
-    }
-    // asks the gate again, which tells the views how it was answered
-    if (again) again();
-    // the gesture returned before the gate answered (a no-op re-click)
+  return token;
+}
+
+void SdkHost::StartGateAnswered(std::uint64_t token, const std::string& admission) {
+  if (!startWait_.Settle(token)) {
+    LogInfo("sdkhost: a start that waited for its balance was replaced or cancelled");
+    return;
+  }
+  std::function<void()> again = std::move(startWaitAgain_);
+  startWaitAgain_ = nullptr;
+  if (admission == urnet::ConnectAdmissionAdmitted) {
+    LogInfo("sdkhost: '{}' admitted after its balance read", startWaitWhat_);
+    if (connectAdmitted_) connectAdmitted_();
+    // past the gate, which has answered it; its entry point tells the views
+    RetryRefusedConnect(again);
+    // the gesture returned before the gate (a no-op re-click)
     StartWaitChange change = StartWaitChange::Ended;
     if (startWait_.TakeUnanswered(change) && onStartWait_) onStartWait_(change);
-  };
-  if (startConnectFetchBalance_) {
-    startConnectFetchBalance_(std::move(settled));
-  } else {
-    settled();
+    return;
   }
+  if (admission == urnet::ConnectAdmissionBlocked) {
+    BlockedByBalance(startWaitWhat_, std::move(again));
+    return;
+  }
+  // ended unanswered: back to the reported status
+  TellStartWaitOutcome(/*admitted=*/false);
+}
+
+void SdkHost::BlockedByBalance(const char* what, std::function<void()> again) {
+  LogInfo("sdkhost: '{}' blocked: out of balance, showing the upgrade path", what);
+  // a start that waited goes back to the reported status before the upgrade
+  // path opens
+  TellStartWaitOutcome(/*admitted=*/false);
+  // the refused gesture goes along: it waits on the balance to run again
+  if (startConnectUpgrade_) startConnectUpgrade_(std::move(again));
 }
 
 void SdkHost::TellStartWaitOutcome(bool admitted) {
@@ -9259,6 +9360,15 @@ void SdkHost::TellStartWaitOutcome(bool admitted) {
 }
 
 void SdkHost::CancelStartWait(const char* why) {
+  // the sdk's read goes on for the balance, and starts nothing
+  if (const std::shared_ptr<urnet::ConnectStartGate> gate = StartGate()) {
+    try {
+      gate->cancelStartWait();
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: the start gate could not end the wait: {}", e.what());
+    }
+  }
+  // an answer already posted is stopped by the wait's token (Settle)
   if (!startWait_.Cancel()) return;
   LogInfo("sdkhost: the start waiting for its balance is cancelled ({})", why);
   if (onStartWait_) onStartWait_(StartWaitChange::Ended);
@@ -9272,7 +9382,10 @@ void SdkHost::RetryRefusedConnect(const std::function<void()>& connect) {
 }
 
 void SdkHost::ConnectBestAvailable() {
-  if (!AdmitStartConnect("connect (best available)", [this] { ConnectBestAvailable(); })) return;
+  if (!AdmitStartConnect(urnet::ConnectGestureTray, "connect (best available)",
+                         [this] { ConnectBestAvailable(); })) {
+    return;
+  }
   SessionRequest r;
   r.kind = ConnectKind::BestAvailable;
   r.reason = "connect (best available)";
@@ -9280,7 +9393,10 @@ void SdkHost::ConnectBestAvailable() {
 }
 
 void SdkHost::ConnectSelected() {
-  if (!AdmitStartConnect("connect (selection)", [this] { ConnectSelected(); })) return;
+  if (!AdmitStartConnect(urnet::ConnectGestureConnectButton, "connect (selection)",
+                         [this] { ConnectSelected(); })) {
+    return;
+  }
   SessionRequest r;
   r.kind = HasSession() ? ConnectKind::Selected : ConnectKind::BestAvailable;
   r.reason = "connect (selection)";
@@ -9288,7 +9404,7 @@ void SdkHost::ConnectSelected() {
 }
 
 void SdkHost::Connect(const std::string& connectLocationJson) {
-  if (!AdmitStartConnect("connect (location)",
+  if (!AdmitStartConnect(urnet::ConnectGestureLocation, "connect (location)",
                          [this, connectLocationJson] { Connect(connectLocationJson); })) {
     return;
   }
@@ -9315,7 +9431,10 @@ void SdkHost::Connect(const std::string& connectLocationJson) {
 // Connect to an SDK-supplied ConnectLocation as-is (the chooser already holds
 // the typed struct; skip the json round-trip). connect() takes an optional.
 void SdkHost::Connect(const urnet::ConnectLocation& location) {
-  if (!AdmitStartConnect("connect (location)", [this, location] { Connect(location); })) return;
+  if (!AdmitStartConnect(urnet::ConnectGestureLocation, "connect (location)",
+                         [this, location] { Connect(location); })) {
+    return;
+  }
   SessionRequest r;
   r.kind = ConnectKind::Location;
   r.location = location;
@@ -9382,7 +9501,8 @@ void SdkHost::ConnectFromRow(const urnet::ConnectLocation& location) {
     CancelPendingRowConnect("re-selected the current location");
     return;
   }
-  if (!AdmitStartConnect("connect (row click)", [this, location] { ConnectFromRow(location); })) {
+  if (!AdmitStartConnect(urnet::ConnectGestureLocation, "connect (row click)",
+                         [this, location] { ConnectFromRow(location); })) {
     return;
   }
   SessionRequest r;
@@ -9401,7 +9521,7 @@ void SdkHost::ConnectBestAvailableFromRow() {
     CancelPendingRowConnect("re-selected best available");
     return;
   }
-  if (!AdmitStartConnect("connect (row click, best available)",
+  if (!AdmitStartConnect(urnet::ConnectGestureLocation, "connect (row click, best available)",
                          [this] { ConnectBestAvailableFromRow(); })) {
     return;
   }
@@ -10084,13 +10204,14 @@ void SdkHost::ConnectLocked(const SessionRequest& requested) {
     }
   }
   //
-  // #27: a DELIBERATE connect/disconnect starts a new health attempt. Proof
-  // earned by the previous target must not survive into the new window, or a
-  // chosen location change renders as "Degraded" — the word for an involuntary
-  // loss — while the rebuild it caused settles (see Tracker::NoteNewAttempt).
-  // Here, at the single point every connect surface funnels through (button,
-  // tray, coalesced row clicks), not at the entry points, so a settling row
-  // intent that is superseded never resets anything.
+  // #27: a DELIBERATE connect/disconnect starts a new health attempt. What
+  // the controller showed for the previous target must not stand for the new
+  // one while the window is hidden (see Tracker::NoteNewAttempt); the SDK's
+  // controller starts its own degrade hold over for the same gesture, so a
+  // chosen location change never renders as "Degraded". Here, at the single
+  // point every connect surface funnels through (button, tray, coalesced row
+  // clicks), not at the entry points, so a settling row intent that is
+  // superseded never resets anything.
   {
     std::scoped_lock healthLock(healthMutex_);
     healthTracker_.NoteNewAttempt();
@@ -10451,6 +10572,9 @@ void SdkHost::ClosePresentationLocked(bool sessionEnding) {
   // device goes (a teardown drops it after this); a sheet still showing at the
   // session's end is told there is no session.
   CloseProxyDevicesLocked(/*noSession=*/sessionEnding || !device_);
+  // And the Advanced panel's controller, which the drawer opens again; the
+  // page hears it gone with the session.
+  CloseAdvancedSettingsLocked(/*tellPage=*/sessionEnding || !device_);
   // A hide keeps the selection for the window that comes back; the session's
   // end takes it with the session.
   if (sessionEnding || !device_) KeepSelectedLocation(std::nullopt);
@@ -10691,9 +10815,6 @@ void SdkHost::TeardownSessionLocked(bool stopTunnel) {
   EndClientLimit();
   // the exit filter status the same: no session, nothing to say of its exits
   EndExitFilterStatus();
-  // and the Advanced editor's controller, open on the session's device: the
-  // editor hears it closed
-  CloseAdvancedSettingsLocked(/*tellEditor=*/true);
   // and the join notification: a join still in flight finds its session gone
   EndProxyDeviceEvents();
   // and the device's no post-quantum exits notice: a listener still in flight
@@ -11157,9 +11278,8 @@ void SdkHost::QuitInOrder(std::chrono::steady_clock::time_point start) {
   storedSignInReader_.Stop();
   lowDataDecider_.Stop();
   storedSettingsReader_.Stop();
-  // the Advanced row's and the exit filter status's readers: they read the
-  // sdk the teardown below closes
-  advancedReader_.Stop();
+  // the exit filter status's reader: it reads the sdk the teardown below
+  // closes
   exitFilterReader_.Stop();
   // the small files' jobs still posted run first
   fileWorker_.Stop();

@@ -144,23 +144,35 @@ func TestStartConnectWaitWiring(t *testing.T) {
 	if admit == "" {
 		t.Fatal("SdkHost::AdmitStartConnect is missing")
 	}
-	quitRequireSequence(t, "AdmitStartConnect's upgrade sink", admit,
-		`TellStartWaitOutcome\(\s*false\)`, `startConnectUpgrade_\(again\)`)
-	quitRequireSequence(t, "AdmitStartConnect's fetch sink", admit, `WaitForBalance\(std::move\(again\)\)`)
-	quitForbid(t, "AdmitStartConnect", admit,
-		"the store calls every settle it is handed, so the gesture must go through the wait's token",
-		"startConnectFetchBalance_(std::move(again))")
-	decided := admit[strings.Index(admit, "AdmitStartConnect(startConnectFacts_(), sinks)"):]
-	quitRequireSequence(t, "AdmitStartConnect's admission", decided,
-		`if \(admitted\) \{`, `TellStartWaitOutcome\(\s*true\)`, `connectAdmitted_\(\)`)
-
-	wait := functionBody(host, "void SdkHost::WaitForBalance(")
-	if wait == "" {
-		t.Fatal("SdkHost::WaitForBalance is missing")
+	// the sdk's start gate answers; one that waits on a stale balance answers
+	// on the sdk's thread, through the UI thread, with the wait's token
+	quitRequireSequence(t, "AdmitStartConnect", admit,
+		`gate->admitConnect\(gesture,`, `startConnectPost_\(`, `StartGateAnswered\(\*token, answer\)`)
+	quitRequireSequence(t, "AdmitStartConnect's wait", admit,
+		`admission == urnet::ConnectAdmissionWaiting`, `\*token = WaitForGate\(what, std::move\(again\)\)`)
+	// a refused gesture goes to the upgrade path; only an admitted one tells
+	// the observer
+	refused := strings.Index(admit, "admission == urnet::ConnectAdmissionBlocked")
+	if refused < 0 {
+		t.Fatal("SdkHost::AdmitStartConnect no longer refuses; update this contract")
 	}
-	quitRequireSequence(t, "WaitForBalance", wait,
-		`startWait_\.Begin\(\)`, `StartWaitChange::Waiting`, `startWait_\.Settle\(token\)`,
-		`again\(\)`, `startWait_\.TakeUnanswered\(change\)`, `startConnectFetchBalance_\(std::move\(settled\)\)`)
+	quitRequireSequence(t, "AdmitStartConnect's refusal and admission", admit[refused:],
+		`BlockedByBalance\(what, std::move\(again\)\)`, `TellStartWaitOutcome\(\s*true\)`,
+		`connectAdmitted_\(\)`)
+	blocked := functionBody(host, "void SdkHost::BlockedByBalance(")
+	quitRequireSequence(t, "BlockedByBalance", blocked,
+		`TellStartWaitOutcome\(\s*false\)`, `startConnectUpgrade_\(std::move\(again\)\)`)
+
+	wait := functionBody(host, "std::uint64_t SdkHost::WaitForGate(")
+	if wait == "" {
+		t.Fatal("SdkHost::WaitForGate is missing")
+	}
+	quitRequireSequence(t, "WaitForGate", wait, `startWait_\.Begin\(\)`, `StartWaitChange::Waiting`)
+	answered := functionBody(host, "void SdkHost::StartGateAnswered(")
+	quitRequireSequence(t, "StartGateAnswered", answered,
+		`if \(!startWait_\.Settle\(token\)\)`, `urnet::ConnectAdmissionAdmitted`,
+		`RetryRefusedConnect\(again\)`, `startWait_\.TakeUnanswered\(change\)`,
+		`urnet::ConnectAdmissionBlocked`, `BlockedByBalance\(`, `TellStartWaitOutcome\(\s*false\)`)
 
 	disconnect := functionBody(host, "void SdkHost::Disconnect(")
 	quitRequireSequence(t, "SdkHost::Disconnect", disconnect,
@@ -172,7 +184,7 @@ func TestStartConnectWaitWiring(t *testing.T) {
 
 	cancel := functionBody(host, "void SdkHost::CancelStartWait(")
 	quitRequireSequence(t, "SdkHost::CancelStartWait", cancel,
-		`if \(!startWait_\.Cancel\(\)\) return;`, `StartWaitChange::Ended`)
+		`gate->cancelStartWait\(\)`, `if \(!startWait_\.Cancel\(\)\) return;`, `StartWaitChange::Ended`)
 }
 
 // The views: the window hears every change through the UI queue, and a window
