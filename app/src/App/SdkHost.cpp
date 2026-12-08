@@ -613,7 +613,7 @@ std::optional<urnet::NetworkSpaceValues> SdkHost::StoredSpaceValuesLocked(
     const urnet::NetworkSpace stored = spaceManager_->getNetworkSpace(key);
     if (!stored) return std::nullopt;
     // The space's own json is the only reading of its stored values the C ABI
-    // offers (the getters return EFFECTIVE values), as SetNetExtender found.
+    // offers (the getters return EFFECTIVE values).
     return vless::StoredValuesFor<urnet::NetworkSpaceKey, urnet::NetworkSpaceValues>(
         key, nlohmann::json::parse(stored.toJson()));
   } catch (const std::exception& e) {
@@ -7145,59 +7145,6 @@ std::shared_ptr<urnet::ExtenderViewController> SdkHost::ExtenderController() {
   return extenderVc_;
 }
 
-std::optional<urnet::NetExtender> SdkHost::CurrentNetExtender() {
-  std::scoped_lock lock(mutex_);
-  if (!networkSpace_) return std::nullopt;
-  try {
-    return networkSpace_->getNetExtender();
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: get net extender failed: {}", e.what());
-    return std::nullopt;
-  }
-}
-
-bool SdkHost::SetNetExtender(const std::optional<urnet::NetExtender>& value) {
-  std::scoped_lock lock(mutex_);
-  if (!spaceManager_ || !networkSpace_) return false;
-  try {
-    // The values have to go back WHOLE (updateNetworkSpaceValues replaces
-    // them), and the space's own json is the only reading of them the C ABI
-    // offers -- the getters return EFFECTIVE values, and writing those back
-    // would pin every derived default as an explicit override.
-    const nlohmann::json document = nlohmann::json::parse(networkSpace_->toJson());
-    urnet::NetworkSpaceKey key{};
-    if (auto it = document.find("key"); it != document.end() && !it->is_null()) {
-      it->get_to(key);
-    }
-    if (!key.host_name || key.host_name->empty()) {
-      // A default-constructed key names a DIFFERENT space, so an unreadable
-      // one must refuse rather than write the private extender somewhere else.
-      LogWarn("sdkhost: set net extender refused: the space json carries no key");
-      return false;
-    }
-    urnet::NetworkSpaceValues values{};
-    if (auto it = document.find("values"); it != document.end() && !it->is_null()) {
-      it->get_to(values);
-    }
-    values.net_extender = value;
-    // Only the extender values changed, so the manager applies this in place
-    // (sdk network_space.go onlyExtenderValuesChanged) and hands back a handle
-    // to the SAME space; nothing derived from it is invalidated.
-    networkSpace_ = spaceManager_->updateNetworkSpaceValues(key, values);
-    // No session: the provider-only device runs on the space it was built
-    // from. The reconcile's request carries this one (start_provider's
-    // network_space_json), so the service builds the device again on it.
-    if (!device_) RequestProviderReconcile("private extender saved");
-    return true;
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: set net extender failed: {}", e.what());
-    return false;
-  } catch (...) {
-    LogWarn("sdkhost: set net extender failed");
-    return false;
-  }
-}
-
 bool SdkHost::ResetExtenders() {
   std::optional<proto::ResetExtenders> request;
   {
@@ -7217,7 +7164,7 @@ bool SdkHost::ResetExtenders() {
     }
   }
   LogInfo("sdkhost: extenders reset in the app's network space");
-  // No provider reconcile, unlike SetNetExtender and the other space saves:
+  // No provider reconcile, unlike the other space saves:
   // the verb resets the space the provider-only device runs in where it runs,
   // so there is nothing to rebuild it for now. The next reconcile's request
   // carries the reset space, and an applied reset is a no-op there.
@@ -7292,8 +7239,8 @@ std::optional<std::string> SdkHost::SetVlessSettings(const urnet::VlessSettings&
   try {
     // The sdk persists the change through the space's manager and applies it
     // in place (network_space.go updateInPlaceValues): the client strategy's
-    // VLESS dialer is replaced and this handle stays the same space, so unlike
-    // SetNetExtender there is nothing to re-take.
+    // VLESS dialer is replaced and this handle stays the same space, so there
+    // is nothing to re-take.
     std::string errorId = networkSpace_->setVlessSettings(settings);
     if (errorId.empty()) {
       LogInfo("sdkhost: vless settings saved (enabled={})", settings.enabled.value_or(false));
@@ -7365,8 +7312,8 @@ std::optional<std::string> SdkHost::SetControlDohUrls(const std::vector<std::str
   std::scoped_lock lock(mutex_);
   if (!networkSpace_) return std::nullopt;
   try {
-    // Through the space's own setter, not SetNetExtender's write of the values
-    // json: the setter validates each line (an https url on an ip literal),
+    // Through the space's own setter, not a write of the values json: the
+    // setter validates each line (an https url on an ip literal),
     // drops repeats, normalizes and answers the error id, which a whole-values
     // write would skip. It applies in place (network_space.go
     // updateInPlaceValues): the strategy's DoH cache is swapped and this handle

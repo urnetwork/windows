@@ -293,11 +293,11 @@ bool SameSpaceKey(Key const& a, Key const& b) {
 
 // The values a space's export (NetworkSpace::toJson: {"key": ..., "values":
 // ...}) holds for `key`, read with the json library's conversions for the SDK
-// types (SdkHost::SetNetExtender reads it the same way). nullopt when the export
-// is for another space, so another space's values are never written over. A
-// template over the document so this header needs no json library: SdkHost
-// hands it an nlohmann::json, as do the host tests when built against the SDK
-// header.
+// types (SdkHost::StoredSpaceValuesLocked reads it through this). nullopt when
+// the export is for another space, so another space's values are never written
+// over. A template over the document so this header needs no json library:
+// SdkHost hands it an nlohmann::json, as do the host tests when built against
+// the SDK header.
 template <class Key, class Values, class Json>
 std::optional<Values> StoredValuesFor(Key const& key, Json const& document) {
   if (!document.is_object()) return std::nullopt;
