@@ -1878,7 +1878,17 @@ class SdkHost {
   // The providers with an identity-verified e2e session, joined by egress
   // client id onto the provider-locations rows to badge the encrypted ones.
   // Same signal-only-listener + value-compare discipline as the locations feed.
+  // The rows are the sdk PostQuantumIdentityViewController's, with the
+  // canonical hash and its display forms.
   std::vector<ProviderIdentityRow> CurrentProviderIdentities();
+  // The SDK's PostQuantumIdentityViewController for this session: the device's
+  // own identity row and the providers' (getOwnIdentity,
+  // getProviderIdentityRows), whose hash forms every app draws as they are,
+  // and the listener Settings > Post-quantum identity follows while it shows.
+  // A SHARED reference, as ExtenderController's: its getters are DeviceRemote
+  // rpcs a caller makes off the UI thread, and the teardown may drop the
+  // host's reference meanwhile. Null with no presented session.
+  std::shared_ptr<urnet::PostQuantumIdentityViewController> PostQuantumIdentityController();
   // Drop a provider by its EGRESS client id and stop it being re-discovered for
   // the rest of this connection. Returns at once, as the drawer mutations do:
   // the removal is an rpc to the service, so it runs on the write worker
@@ -3404,6 +3414,9 @@ class SdkHost {
   // takes for cache reads, and the ordering mutex_ -> drawerMutex_ is the one
   // every Publish* already uses, so this adds no new lock order.
   std::shared_ptr<urnet::ExtenderViewController> extenderVc_;
+  // the post quantum identity rows; shared_ptr under drawerMutex_, as
+  // extenderVc_ is: see PostQuantumIdentityController()
+  std::shared_ptr<urnet::PostQuantumIdentityViewController> pqiVc_;
   // per-peer contract rows: this single-feed VC (the client feed) owns the
   // egress+ingress coalescing, renewal atomicity, per-peer aggregation, the
   // closing/eject lifecycle, the at-top activity sort, the scrolled-away freeze,

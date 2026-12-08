@@ -2636,32 +2636,6 @@ void ExcludedExitLocationsSheet::SetExcluded(urnet::ConnectLocation const& locat
 
 // ---- PostQuantumIdentitySheet ----------------------------------------------
 
-namespace {
-
-// The canonical display form the apple client uses for a 52-char identity key
-// hash: 4-char groups, space joined, and elided in the middle past 6 groups.
-// Copy always takes the raw hash, never this.
-std::string GroupHash(std::string const& hash, bool elide) {
-  std::vector<std::string> groups;
-  for (size_t i = 0; i < hash.size(); i += 4) groups.push_back(hash.substr(i, 4));
-  std::string out;
-  auto append = [&out](std::string const& part) {
-    if (!out.empty()) out += ' ';
-    out += part;
-  };
-  if (elide && 6 < groups.size()) {
-    for (size_t i = 0; i < 4; ++i) append(groups[i]);
-    append("...");  // middle elision
-    append(groups[groups.size() - 2]);
-    append(groups[groups.size() - 1]);
-    return out;
-  }
-  for (auto const& group : groups) append(group);
-  return out;
-}
-
-}  // namespace
-
 std::shared_ptr<PostQuantumIdentitySheet> PostQuantumIdentitySheet::Create(XamlRoot const& root,
                                                                            SdkHost& sdk) {
   auto sheet = std::shared_ptr<PostQuantumIdentitySheet>(new PostQuantumIdentitySheet(sdk));
@@ -2734,15 +2708,18 @@ void PostQuantumIdentitySheet::Build(XamlRoot const& root) {
   dialog_.Content(content);
 }
 
-// N3: these are three DeviceRemote calls, i.e. three synchronous RPCs to the
-// service, and they used to run on the UI thread BEFORE ShowAsync - so a wedged
-// or slow service froze the whole app with no dialog on screen to explain it.
-// The dialog now shows first and the reads happen on a background thread.
+// N3: the controller's reads are DeviceRemote calls, i.e. synchronous RPCs to
+// the service, and they used to run on the UI thread BEFORE ShowAsync - so a
+// wedged or slow service froze the whole app with no dialog on screen to
+// explain it. The dialog shows first and the reads happen on a background
+// thread, the first time and again on each change the controller tells.
 winrt::fire_and_forget PostQuantumIdentitySheet::Load() {
-  // DeviceRemote, so this needs a live service session. With none, say so:
-  // an empty provider list would otherwise read as "no peer has an identity",
-  // which is a claim about the network rather than about this app.
-  if (!sdk_.hasDevice()) {
+  // The session's controller (SdkHost::PostQuantumIdentityController), held
+  // for the whole read. With none, say so: an empty provider list would
+  // otherwise read as "no peer has an identity", which is a claim about the
+  // network rather than about this app.
+  const auto controller = sdk_.PostQuantumIdentityController();
+  if (!controller) {
     // Say it where the hash would be, not only under the provider list, and
     // leave Copy disabled - there is nothing to put on the clipboard.
     const FieldState state =
@@ -2751,22 +2728,31 @@ winrt::fire_and_forget PostQuantumIdentitySheet::Load() {
     ApplyFieldState(statusText_, state);
     co_return;
   }
-  ApplyFieldState(hashText_, FieldState::Loading);
-  ApplyFieldState(statusText_, FieldState::Loading);
-
   auto weak = weak_from_this();
   auto queue = dialog_.DispatcherQueue();
-  std::string hash;
-  std::vector<uint8_t> key;
-  std::optional<urnet::ProviderIdentityList> providers;
+  if (!identitySub_) {
+    // Live: each change of the identities reads the sheet again. The listener
+    // fires on an sdk thread, so it only queues the read for the UI thread.
+    identitySub_.emplace(controller->addPostQuantumIdentityListener([queue, weak] {
+      queue.TryEnqueue([weak] {
+        if (auto self = weak.lock()) self->Load();
+      });
+    }));
+  }
+  if (!loaded_) {
+    ApplyFieldState(hashText_, FieldState::Loading);
+    ApplyFieldState(statusText_, FieldState::Loading);
+  }
+
+  std::optional<ProviderIdentityRow> own;
+  std::vector<ProviderIdentityRow> providers;
   bool failed = false;
 
   co_await winrt::resume_background();
   try {
-    auto& device = sdk_.device();
-    hash = device.getPublicIdentityKeyHash();
-    key = device.getPublicIdentityKey();
-    providers = device.getProviderIdentities();
+    // the sdk's rows, with the canonical hash and the forms it is shown in
+    if (const auto row = controller->getOwnIdentity()) own = IdentityRowOf(*row);
+    providers = ReadProviderIdentityRows(controller->getProviderIdentityRows());
   } catch (const std::exception& e) {
     LogWarn("settings: post quantum identity read failed: {}", e.what());
     failed = true;
@@ -2776,64 +2762,75 @@ winrt::fire_and_forget PostQuantumIdentitySheet::Load() {
   }
   // Back to the UI thread the way every other callback in this file does it -
   // there is no resume_foreground overload for Microsoft.UI.Dispatching.
-  queue.TryEnqueue([weak, failed, hash, key, providers] {
+  queue.TryEnqueue([weak, failed, own, providers] {
     // The sheet may have been dismissed while the RPCs were in flight.
-    if (auto self = weak.lock()) self->ApplyIdentity(failed, hash, key, providers);
+    if (auto self = weak.lock()) self->ApplyIdentity(failed, own, providers);
   });
 }
 
-void PostQuantumIdentitySheet::ApplyIdentity(
-    bool failed, std::string const& hash, std::vector<uint8_t> const& key,
-    std::optional<urnet::ProviderIdentityList> const& providers) {
+void PostQuantumIdentitySheet::ApplyIdentity(bool failed,
+                                             std::optional<ProviderIdentityRow> const& own,
+                                             std::vector<ProviderIdentityRow> const& providers) {
   if (failed) {
-    ApplyFieldState(hashText_, FieldState::Failed);
-    ApplyFieldState(statusText_, FieldState::Failed);
+    // a later read that fails keeps what an earlier one showed
+    if (!loaded_) {
+      ApplyFieldState(hashText_, FieldState::Failed);
+      ApplyFieldState(statusText_, FieldState::Failed);
+    }
     return;
   }
+  loaded_ = true;
 
-  hash_ = hash;
+  // This device's hash, in every group as the sdk forms it (GroupedHash);
+  // Copy takes the canonical hash, never a grouped form.
+  hash_ = own ? own->hash : std::string();
   if (hash_.empty()) {
     ApplyFieldState(hashText_, FieldState::Empty);
+    copyHash_.IsEnabled(false);
   } else {
-    ApplyFieldState(hashText_, FieldState::Loaded, H(GroupHash(hash, /*elide=*/false)));
+    ApplyFieldState(hashText_, FieldState::Loaded, H(own->groupedHash));
     copyHash_.IsEnabled(true);
   }
 
   // The identicon is the point of the panel: it is byte-identical on every
   // platform for the same key, so two people can compare glyphs out of band.
-  // Rendered at 2x the display size, as apple does, so it stays crisp.
-  if (!key.empty()) {
+  // Rendered at 2x the display size, as apple does, so it stays crisp, and
+  // only when the key changed.
+  if (own && !own->key.empty() && own->hash != identiconHash_) {
     try {
-      auto png = urnet::renderIdenticonPng(key, 160);
-      if (!png.empty()) SetIdenticon(std::move(png));
+      auto png = urnet::renderIdenticonPng(own->key, 160);
+      if (!png.empty()) {
+        identiconHash_ = own->hash;
+        SetIdenticon(std::move(png));
+      }
     } catch (const std::exception& e) {
       LogWarn("settings: identicon render failed: {}", e.what());
     }
   }
 
+  // Each provider: its client id, and its canonical hash as a row shows it
+  // (the sdk's DisplayHash), never its raw public key.
   providerPanel_.Children().Clear();
-  const int64_t count = providers ? static_cast<int64_t>(providers->size()) : 0;
-  if (providers) {
-    for (auto const& identity : *providers) {
-      StackPanel row;
-      row.Spacing(2);
-      TextBlock client;
-      client.Text(H(identity.ClientId ? *identity.ClientId : std::string()));
-      client.FontSize(12);
-      client.FontFamily(Media::FontFamily(L"Consolas"));
-      client.TextTrimming(TextTrimming::CharacterEllipsis);
-      row.Children().Append(client);
-      TextBlock key2;
-      key2.Text(H(GroupHash(identity.PublicKey, /*elide=*/true)));
-      key2.FontSize(11);
-      key2.FontFamily(Media::FontFamily(L"Consolas"));
-      key2.Foreground(colors::FaintBrush());
-      key2.TextTrimming(TextTrimming::CharacterEllipsis);
-      row.Children().Append(key2);
-      providerPanel_.Children().Append(row);
-    }
+  for (auto const& identity : providers) {
+    StackPanel row;
+    row.Spacing(2);
+    TextBlock client;
+    client.Text(H(identity.clientId));
+    client.FontSize(12);
+    client.FontFamily(Media::FontFamily(L"Consolas"));
+    client.TextTrimming(TextTrimming::CharacterEllipsis);
+    row.Children().Append(client);
+    TextBlock hashLine;
+    hashLine.Text(H(identity.displayHash));
+    hashLine.FontSize(11);
+    hashLine.FontFamily(Media::FontFamily(L"Consolas"));
+    hashLine.Foreground(colors::FaintBrush());
+    hashLine.TextTrimming(TextTrimming::CharacterEllipsis);
+    row.Children().Append(hashLine);
+    providerPanel_.Children().Append(row);
   }
-  statusText_.Text(hstring{urnw::Plural("connected_provider_count", count)});
+  statusText_.Text(hstring{urnw::Plural("connected_provider_count",
+                                        static_cast<int64_t>(providers.size()))});
   statusText_.Foreground(colors::FaintBrush());
 }
 
