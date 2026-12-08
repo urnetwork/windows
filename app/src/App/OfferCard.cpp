@@ -189,10 +189,13 @@ StackPanel OfferLines::Build(bool compact) {
 
 void OfferLines::SetCardTermsShown(bool shown) {
   cardTermsShown_ = shown;
-  // a coin's card, and a tier that states no trial, describe no trial
-  const Visibility visibility =
+  // a coin's card describes no trial and no renewal: no timeline, no terms. A
+  // card whose tier states no trial keeps its terms (the first year, then the
+  // renewal; Update) without the trial's timeline.
+  const Visibility visibility = cardTermsShown_ ? Visibility::Visible : Visibility::Collapsed;
+  const Visibility timelineVisibility =
       cardTermsShown_ && 0 < trialDays_ ? Visibility::Visible : Visibility::Collapsed;
-  if (timeline_) timeline_.Visibility(visibility);
+  if (timeline_) timeline_.Visibility(timelineVisibility);
   if (terms_) terms_.Visibility(visibility);
 }
 
@@ -216,11 +219,12 @@ void OfferLines::Update(const OfferView& offer, const PriceTierView& tier) {
                                                                   : Visibility::Collapsed);
   }
   if (chargeDay_) chargeDay_.Text(hstring{Format("offer_timeline_day", trialDays)});
-  // the trial length selects the plural form ("1 day", "14 days")
+  // the trial length selects the plural form ("1 day", "14 days"); with no
+  // trial, the first year and the renewal alone
   terms_.Text(0 < trialDays
                   ? hstring{PluralFormat("offer_terms_first_year", trialDays, trialDays, first, regular)}
-                  : hstring{});
-  // the timeline and the terms only while there is a trial to describe
+                  : hstring{Format("plan_terms_first_year_price", first, regular)});
+  // the timeline only while there is a trial to describe
   SetCardTermsShown(cardTermsShown_);
 }
 

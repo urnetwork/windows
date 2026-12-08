@@ -1086,6 +1086,10 @@
     <value>Đã sử dụng mã số dư.</value>
     <comment>Confirmation shown after a balance code is redeemed.</comment>
   </data>
+  <data name="balance_code_redeemed_elsewhere_message" xml:space="preserve">
+    <value>Mã này đã được đổi bởi một tài khoản khác.</value>
+    <comment>Redeem balance code: the server answered that this code was already redeemed, and it is not on this account's list of redeemed codes, so another account redeemed it. In practice a gift code (a year of Pro), which someone else already used. Nothing changed on this account. Distinct from balance_code_already_redeemed_message, which is for a code this account redeemed. In the redeem flow of the apps and ur.io.</comment>
+  </data>
   <data name="balance_code_transport_error" xml:space="preserve">
     <value>Không thể kết nối tới máy chủ — hãy kiểm tra kết nối của bạn. Nếu bạn đã bị tính phí, mã có thể đã được áp dụng; hãy kiểm tra số dư trước khi thử lại.</value>
     <comment>Redeem balance code: the request never got a server answer (network failure). Must NOT be worded as 'bad code' -- the redeem may have committed server-side, so tell the user to check their balance before retrying.</comment>
@@ -7008,7 +7012,7 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
   </data>
   <data name="plan_terms_first_year_price" xml:space="preserve">
     <value>{0} cho năm đầu tiên, sau đó {1}/năm. Hủy bất cứ lúc nào.</value>
-    <comment>Plan picker terms line for the yearly plan with a first-year offer and no free trial. {first_year_price} and {yearly_price} are formatted prices, for example $39.99.</comment>
+    <comment>Plan picker terms line for the yearly plan with a first-year offer and no free trial (on Windows and Linux, the welcome offer's terms line when the plan has no trial). {first_year_price} and {yearly_price} are formatted prices, for example $39.99.</comment>
   </data>
   <data name="plan_terms_yearly.other" xml:space="preserve">
     <value>Miễn phí {0} ngày, sau đó {1}/năm. Hủy bất cứ lúc nào.</value>

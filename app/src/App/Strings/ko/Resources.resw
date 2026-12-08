@@ -1086,6 +1086,10 @@
     <value>잔액 코드를 사용했습니다.</value>
     <comment>Confirmation shown after a balance code is redeemed.</comment>
   </data>
+  <data name="balance_code_redeemed_elsewhere_message" xml:space="preserve">
+    <value>이 코드는 이미 다른 계정에서 사용되었습니다.</value>
+    <comment>Redeem balance code: the server answered that this code was already redeemed, and it is not on this account's list of redeemed codes, so another account redeemed it. In practice a gift code (a year of Pro), which someone else already used. Nothing changed on this account. Distinct from balance_code_already_redeemed_message, which is for a code this account redeemed. In the redeem flow of the apps and ur.io.</comment>
+  </data>
   <data name="balance_code_transport_error" xml:space="preserve">
     <value>서버에 연결할 수 없습니다. 연결을 확인하세요. 요금이 청구되었다면 코드가 이미 적용되었을 수 있으니 다시 시도하기 전에 잔액을 확인하세요.</value>
     <comment>Redeem balance code: the request never got a server answer (network failure). Must NOT be worded as 'bad code' -- the redeem may have committed server-side, so tell the user to check their balance before retrying.</comment>
@@ -7007,7 +7011,7 @@
   </data>
   <data name="plan_terms_first_year_price" xml:space="preserve">
     <value>첫해 {0}, 이후 {1}/년. 언제든지 취소할 수 있습니다.</value>
-    <comment>Plan picker terms line for the yearly plan with a first-year offer and no free trial. {first_year_price} and {yearly_price} are formatted prices, for example $39.99.</comment>
+    <comment>Plan picker terms line for the yearly plan with a first-year offer and no free trial (on Windows and Linux, the welcome offer's terms line when the plan has no trial). {first_year_price} and {yearly_price} are formatted prices, for example $39.99.</comment>
   </data>
   <data name="plan_terms_yearly.other" xml:space="preserve">
     <value>{0}일 무료, 이후 {1}/년. 언제든 취소 가능.</value>

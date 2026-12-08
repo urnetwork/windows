@@ -13,7 +13,10 @@
 // The compact form (the upgrade sheet) is the deadline line and the terms
 // only. All texts come from the store; the numbers from the offer and tier,
 // the trial's from the server (PriceTierView::yearlyTrialDays): with no trial
-// the timeline and the terms, which describe one, are not shown.
+// the timeline, which describes one, is not shown, and the terms are the
+// first year and the renewal alone (plan_terms_first_year_price):
+//
+//   $30 for your first year, then $40/year. Cancel anytime.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
@@ -57,7 +60,7 @@ class OfferLines {
   // The trial timeline and the terms describe the card subscription (a trial,
   // then a charge, then renewals); a coin buys one year once (crypto-pay
   // §6.1), so while one is selected they go and only the deadline stays.
-  // They also go while the tier states no trial (Update).
+  // The timeline also goes while the tier states no trial (Update).
   void SetCardTermsShown(bool shown);
 
  private:
