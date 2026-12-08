@@ -234,12 +234,11 @@ MainWindow::MainWindow() {
   {
     auto queue = DispatcherQueue();
     auto weak = get_weak();
-    Sdk().SetLocationsObserver(
-        [queue, weak](std::optional<urnet::FilteredLocations> locations, std::string state) {
-          queue.TryEnqueue([weak, locations = std::move(locations), state = std::move(state)] {
-            if (auto self = weak.get()) self->network().OnLocations(locations, state);
-          });
-        });
+    Sdk().SetLocationsObserver([queue, weak](std::optional<urnet::LocationsSnapshot> snapshot) {
+      queue.TryEnqueue([weak, snapshot = std::move(snapshot)] {
+        if (auto self = weak.get()) self->network().OnLocations(snapshot);
+      });
+    });
     Sdk().SetPeersObserver([queue, weak](std::optional<urnet::NetworkPeerList> peers) {
       queue.TryEnqueue([weak, peers = std::move(peers)] {
         if (auto self = weak.get()) self->network().OnPeers(peers);

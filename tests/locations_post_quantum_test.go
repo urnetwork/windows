@@ -30,7 +30,7 @@ func TestNoDeviceLocationListIsTheSdkControllerOnTheApi(t *testing.T) {
 		regexp.QuoteMeta("api_->openLocationsViewController()"),
 		regexp.QuoteMeta("controller->setPostQuantumEncryption(postQuantum);"),
 		regexp.QuoteMeta("controller->addFilteredLocationsListener("),
-		regexp.QuoteMeta("controller->filterLocations(query);"))
+		regexp.QuoteMeta("controller->setQuery(WantedLocationQuery());"))
 
 	// a change of the drawer's settings arms the list again, which tells it
 	set := functionBody(host, "void SdkHost::SetPerformanceSettings(")
