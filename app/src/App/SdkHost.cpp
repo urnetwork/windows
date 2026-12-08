@@ -6412,7 +6412,10 @@ void SdkHost::PublishBlockActions() {
       if (it->OverrideId) item.overrideId = *it->OverrideId;
       item.hasBlockOverride = it->BlockOverride.has_value();
       item.hasRouteOverride = it->RouteOverride.has_value();
-      item.reason = it->Reason;
+      // the row's reading is the sdk's; methods do not cross the c abi, so it
+      // carries them as fields
+      item.safetyRule = it->SafetyRule;
+      item.offersRouteLocal = it->OffersRouteLocal;
       item.packetCount = it->PacketCount;
       item.byteCount = it->ByteCount;
       items.push_back(std::move(item));

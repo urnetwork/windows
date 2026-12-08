@@ -537,7 +537,6 @@
     <ClInclude Include="VerifySendNotice.h" />
     <ClInclude Include="GuestConversion.h" />
     <ClInclude Include="StatsFormat.h" />
-    <ClInclude Include="BlockActionReason.h" />
     <ClInclude Include="StatsSheets.h" />
     <!-- header-only and WinRT-free: tools/stats-publish-tests.cpp runs it -->
     <ClInclude Include="StatsReadOrder.h" />
