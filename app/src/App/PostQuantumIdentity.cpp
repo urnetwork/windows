@@ -37,20 +37,26 @@ std::vector<uint8_t> DecodeBase64(const std::string& base64) {
 
 }  // namespace
 
+std::optional<ProviderIdentityRow> IdentityRowOf(const urnet::PostQuantumIdentityRow& row) {
+  std::vector<uint8_t> key = DecodeBase64(row.PublicKey);
+  if (key.empty()) return std::nullopt;
+  ProviderIdentityRow plain;
+  plain.clientId = row.ClientId.value_or(std::string());
+  plain.hash = row.PublicKeyHash;
+  plain.displayHash = row.DisplayHash;
+  plain.groupedHash = row.GroupedHash;
+  plain.key = std::move(key);
+  return plain;
+}
+
 std::vector<ProviderIdentityRow> ReadProviderIdentityRows(
-    const std::optional<urnet::ProviderIdentityList>& list) {
+    const std::optional<urnet::PostQuantumIdentityRowList>& list) {
   std::vector<ProviderIdentityRow> rows;
   if (!list) return rows;
   rows.reserve(list->size());
   for (const auto& identity : *list) {
     if (!identity.ClientId || identity.ClientId->empty()) continue;
-    std::vector<uint8_t> key = DecodeBase64(identity.PublicKey);
-    if (key.empty()) continue;
-    ProviderIdentityRow row;
-    row.clientId = *identity.ClientId;
-    row.hash = urnet::publicIdentityKeyHash(key.data(), static_cast<int32_t>(key.size()));
-    row.key = std::move(key);
-    rows.push_back(std::move(row));
+    if (auto row = IdentityRowOf(identity)) rows.push_back(std::move(*row));
   }
   return rows;
 }

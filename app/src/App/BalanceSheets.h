@@ -59,13 +59,13 @@ void PairTermsLabel(winrt::Microsoft::UI::Xaml::Controls::CheckBox const& box,
 // ---- Redeem balance code ----------------------------------------------------
 // Code entry (urnet::isBalanceCodeFormatValid: 26 characters as the server
 // reads a typed code, so a code in groups of four fits) with inline
-// validation, a where-to-get-codes note, and a success state. The answer comes
-// from the SDK's classification (BalanceCodeRedeem.h). The success state is
-// the data a data code added, or a gift code's year of Pro ("A year of Pro is
-// yours.", or the day a queued year starts). onRedeemed fires when this call
-// credited the code (credited=true) or when the network already had it
-// (credited=false); either way the owner reads the balance once and refreshes
-// the redeemed-codes list.
+// validation, a where-to-get-codes note, and a success state. The answer is
+// the SDK's (urnet::Api::redeemBalanceCodeAndClassify, BalanceCodeRedeem.h).
+// The success state is the data a data code added, or a gift code's year of
+// Pro ("A year of Pro is yours.", or the day a queued year starts). onRedeemed
+// fires when the code's data or year is this network's (credited=true) or
+// when the network already had the data code (credited=false); either way the
+// owner reads the balance once and refreshes the redeemed-codes list.
 class RedeemCodeSheet : public std::enable_shared_from_this<RedeemCodeSheet> {
  public:
   static std::shared_ptr<RedeemCodeSheet> Create(
@@ -80,14 +80,8 @@ class RedeemCodeSheet : public std::enable_shared_from_this<RedeemCodeSheet> {
 
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
   void Submit();
-  // urnet::classifyBalanceCodeRedeem on the redeem answer (nullopt for a
-  // transport failure); anything but "redeemed" is classified again with the
-  // network's redeemed-code list (BalanceCodeRedeemNoticeAfterList: a gift
-  // code found there confirms as the gift) before ApplyResult shows it.
-  void Classify(std::string const& secret,
-                std::optional<urnet::RedeemBalanceCodeResult> const& result);
-  void ApplyResult(BalanceCodeRedeemNotice notice,
-                   std::optional<urnet::RedeemBalanceCodeResult> const& result);
+  // Shows the sdk's classification of the redeem (nullopt is no answer).
+  void ApplyResult(std::optional<urnet::BalanceCodeRedeemClassification> const& classification);
 
   SdkHost& sdk_;
   std::function<void(bool)> onRedeemed_;

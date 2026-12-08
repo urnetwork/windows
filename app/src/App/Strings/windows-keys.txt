@@ -147,6 +147,7 @@ advanced_unique_ip
 advanced_unique_ip_note
 advanced_unique_rate_limited
 advanced_unused_with_unique_ip
+advanced_works_with_fixed_ip_on
 allowed
 allowed_blocked_counts
 always
@@ -206,6 +207,7 @@ balance_code
 balance_code_already_redeemed_message
 balance_code_pro_year
 balance_code_redeemed
+balance_code_redeemed_elsewhere_message
 balance_code_transport_error
 balance_code_where_to_buy
 balance_codes_title
@@ -1171,6 +1173,7 @@ plan_monthly_equivalent_line
 plan_price_per_month
 plan_price_per_year
 plan_save_percent
+plan_terms_first_year_price
 please_login_to_urnetwork
 plus_amount
 plus_n_more
@@ -1326,6 +1329,7 @@ referral_bonus
 referral_bonus_applied_2
 referral_celebration_detail
 referral_code_capped
+referral_code_check_failed
 referral_crowned_congrats
 referral_network
 referral_panel_detail
@@ -1333,7 +1337,7 @@ referral_panel_heading
 referral_panel_none
 referral_points
 referral_royal_welcome
-referral_royal_welcome_detail
+referral_royal_welcome_bonuses
 referral_royalty
 referral_share_message
 referral_toast_joined
@@ -1581,9 +1585,11 @@ sso_sign_in_timed_out
 start_free_trial
 stay_in_touch
 stay_on_this_exit
+stay_on_this_exit_extender_note
 stay_on_this_exit_note
 stay_private
 staying_on_this_exit
+staying_on_this_exit_through_extender
 streak
 strong_anonymization
 subscribe
@@ -1759,6 +1765,7 @@ vless_short_id
 vless_user_id
 wait_for_refresh
 waiting_for_approval
+waiting_for_this_exit_through_extender
 wallet
 wallet_blocked
 wallet_connect_failed

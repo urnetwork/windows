@@ -429,7 +429,8 @@
                         <CheckBox x:Name="ProductUpdatesCheck" MinWidth="0" IsChecked="True"
                                   Foreground="{StaticResource UrTextMutedBrush}" />
                         <TextBox x:Name="BonusCodeBox" Style="{StaticResource UrTextInputStyle}"
-                                 TextChanged="OnBonusCodeChanged" />
+                                 TextChanged="OnBonusCodeChanged"
+                                 KeyDown="OnBonusCodeKeyDown" />
                         <TextBlock x:Name="BonusStatusText" Style="{StaticResource UrSupportingTextStyle}"
                                    />
                         <!-- referral accepted: the gold king-frog chip (replaces the
@@ -3199,7 +3200,8 @@
                                             <TextBlock x:Name="Top200BoundDetail" TextWrapping="Wrap"
                                                        Style="{StaticResource UrRowNoteStyle}"
                                                        TextTrimming="None" Visibility="Collapsed" />
-                                            <!-- a claimed fleet near or under the line keeps
+                                            <!-- close to the line, the sdk's word: the claim
+                                                 flow's line, or a claimed fleet's warning, in
                                                  the amber-family reading -->
                                             <TextBlock x:Name="Top200Warning" TextWrapping="Wrap"
                                                        Style="{StaticResource UrRowNoteStyle}"
