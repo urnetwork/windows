@@ -886,7 +886,7 @@ void LoginPage::ShowNameCheck() {
     case urnw::NetworkNameCheck::Failed:
       // not a verdict on the name: Create stays usable (the server validates
       // the name at create) and the check is retried a few times
-      kit::ApplySupportingText(line, Loc("there_was_an_error_checking_the_network_name"),
+      kit::ApplySupportingText(line, Loc("network_name_check_failed"),
                                kit::ValidationState::NotChecked);
       break;
     case urnw::NetworkNameCheck::Available:
