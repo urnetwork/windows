@@ -496,22 +496,40 @@ class GuestConversionSheet : public std::enable_shared_from_this<GuestConversion
 // ---- Referral network (apple UpdateReferralNetworkSheet) -------------------
 //
 // Shows the network this one was referred by, lets it be set from a code, and
-// lets it be unlinked. Unlink is destructive in the "you lose future points"
-// sense, so it takes the second confirmation the store's string describes.
+// lets it be unlinked, all through the sdk's ReferralCodeViewController, which
+// the balance store holds (owner 2026-12-08: "Fix now, through the SDK"): the
+// sheet draws its snapshot's referral network and whether a link or unlink is
+// in flight, and words each change's outcome. The sdk reads the referral
+// network and the counts again after a change. Unlink is destructive in the
+// "you lose future points" sense, so it takes the second confirmation the
+// store's string describes.
 class ReferralNetworkSheet : public std::enable_shared_from_this<ReferralNetworkSheet> {
  public:
   static std::shared_ptr<ReferralNetworkSheet> Create(
-      winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk,
-      std::function<void()> onChanged);
+      winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk);
 
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog Dialog() const { return dialog_; }
+  // The balance store published: the referral network and the in-flight
+  // change, as the sdk's snapshot has them now.
+  void OnReferral();
 
  private:
-  ReferralNetworkSheet(SdkHost& sdk, std::function<void()> onChanged)
-      : sdk_(sdk), onChanged_(std::move(onChanged)) {}
+  explicit ReferralNetworkSheet(SdkHost& sdk) : sdk_(sdk) {}
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
+  // Asks the controller to look the referral network up (as the sheet opens)
+  // and draws what it holds meanwhile.
   void Load();
-  void ApplyCurrent(rows::FieldState state, std::string const& name);
+  // The snapshot's referral network: loading, none, linked (with Unlink) or a
+  // failed lookup (never "none", and never offered for unlinking). An
+  // unchanged network leaves the sheet as it is, an armed unlink included.
+  void ApplyCurrent();
+  // Update: a complete code (urnet::referralCodeComplete), nothing in flight,
+  // and a session; while an unlink is armed, its commit until it is sent.
+  void ApplyGate();
+  // a link or an unlink is in flight (the snapshot's referral_network_updating)
+  bool Updating() const;
+  // the words for a link's or an unlink's outcome (urnet::ReferralNetworkUpdateOutcome*)
+  void ApplyOutcome(std::string const& outcome);
   void Submit();
   // Unlink is a two-step on DIFFERENT controls: the inline button arms, the
   // dialog's primary commits, the dialog's close button cancels. One control
@@ -525,42 +543,44 @@ class ReferralNetworkSheet : public std::enable_shared_from_this<ReferralNetwork
   void ShowError(winrt::hstring const& message);
 
   SdkHost& sdk_;
-  std::function<void()> onChanged_;
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock currentText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBox codeBox_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button unlinkButton_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock errorText_{nullptr};
+  // the referral network drawn (ApplyCurrent); none before the first draw
+  std::optional<rows::FieldState> currentState_;
   // the unlink warning names the network being unlinked, so the confirmation
   // step needs the name that was loaded
   std::string currentName_;
   bool unlinkArmed_ = false;
-  bool busy_ = false;
   // holds the royal-welcome auto-dismiss so it cannot leak through a cycle
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer royalTimer_{nullptr};
 };
 
 // ---- Blocked locations (apple BlockedLocationsView + AddBlockedLocationSheet)
 //
-// The list and the add-a-country picker in one sheet: the picker is a search
-// over Api::getProviderLocations filtered to country rows, which is what iOS's
-// add sheet lists.
+// The list and the add-a-country picker in one sheet, drawn from the sdk's
+// BlockedLocationsViewController: the network's blocked locations, the
+// countries a block can add (every provider country not blocked yet, matched
+// by the search), and the blocks and unblocks with their errors.
 class BlockedLocationsSheet : public std::enable_shared_from_this<BlockedLocationsSheet> {
  public:
   static std::shared_ptr<BlockedLocationsSheet> Create(
       winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk);
+  ~BlockedLocationsSheet();
 
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog Dialog() const { return dialog_; }
 
  private:
   explicit BlockedLocationsSheet(SdkHost& sdk) : sdk_(sdk) {}
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
-  void LoadBlocked();
-  void LoadCountries();
+  // opens the controller; with no session nothing is asked
+  void Open();
+  // the controller's snapshot, read on the UI thread
+  void Publish();
   void RenderBlocked();
   void RenderCountries();
-  void Block(std::string const& locationId);
-  void Unblock(std::string const& locationId);
   void ShowError(winrt::hstring const& message);
 
   SdkHost& sdk_;
@@ -571,14 +591,11 @@ class BlockedLocationsSheet : public std::enable_shared_from_this<BlockedLocatio
   winrt::Microsoft::UI::Xaml::Controls::StackPanel countryPanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock errorText_{nullptr};
 
-  std::vector<urnet::BlockedLocation> blocked_;
-  // country_location_id -> display name, from getProviderLocations
-  std::vector<std::pair<std::string, std::string>> countries_;
-  bool loadingCountries_ = false;
-  // Both lists carry their own terminal state: without them a 401 arrived as an
-  // empty list and rendered as the reassuring "No blocked locations".
-  rows::FieldState blockedState_ = rows::FieldState::Loading;
-  rows::FieldState countriesState_ = rows::FieldState::Loading;
+  std::optional<urnet::BlockedLocationsViewController> controller_;
+  std::optional<urnet::Sub> controllerSub_;
+  // the controller's last snapshot; with no session there is none
+  std::optional<urnet::BlockedLocationsSnapshot> snapshot_;
+  bool noSession_ = false;
 };
 
 // ---- Excluded exit locations (sdk exit_location_preferences.go) ----------

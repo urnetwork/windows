@@ -84,6 +84,18 @@ struct AuthResult {
   // handle, or the closest free name to it. "" for every other provider, and
   // from an api before 2026-12-06.
   std::string network_name;
+  // The api call failed or refused the sign-in (SdkHost's SignInCallFailed and
+  // SignInRefused): a screen shows refusalText, or its own line for "", never
+  // `error`, which keeps the raw words, Go's or the server's, for the log, the
+  // can't-reach check and the machine tokens. False for a failure of the app's
+  // own flow (a wallet bridge's, a browser return's), which carries its words.
+  bool apiFailed = false;
+  // With apiFailed: the server's words for its refusal, by the sdk's one rule
+  // for a failed sign-in's words on every app (urnet::signInErrorText); "" when
+  // it sent none a person can read and when the call itself failed (offline, a
+  // timeout, a refusal by HTTP status). A single sign-on's refusal carries the
+  // server's words or the provider's own line (SignInRefusalWords).
+  std::string refusalText;
 };
 
 // Outcome of the authLogin account discovery (macOS LoginInitialViewModel
@@ -102,7 +114,10 @@ struct LoginRouting {
   LoginRoute route = LoginRoute::Error;
   std::string userAuth;     // echoed user auth (password / create / verify)
   std::string authAllowed;  // comma-joined methods (IncorrectAuth)
-  std::string error;
+  std::string error;        // raw, never shown: for the log and the can't-reach check
+  // Error: the server's words for its refusal (AuthResult::refusalText), "" for
+  // the screen's own line
+  std::string refusalText;
 };
 
 // Everything the create-network form collects (macOS CreateNetworkView).
@@ -206,20 +221,21 @@ struct LiveStats {
   int64_t gridHeight = 0;  // grid rows
 
   // ---- aggregate connection health (#27) ----
+  // The presented controller's display state (ConnectSnapshot.DisplayState,
+  // a ConnectDisplay* value): the sdk's one verdict on the connection, which
+  // every app draws (owner, 2026-12-08: "Extras for all apps") — connected by
+  // the count-based rule, finding providers, the degrade hold and degraded
+  // after it, failed. Empty with no controller presented, and cleared by the
+  // rpc-only and service-down clamps.
+  std::string displayState;
   // THE state every user-facing surface renders — status line, strip, tray.
-  // Derived in ReadStats by the one Tracker in SdkHost (ConnectionHealth.h has
-  // the transition table and the reasons), so every snapshot carries a health
-  // reading consistent with the other fields in the SAME snapshot. Defaults to
-  // NoService, the state that claims least.
+  // Derived in ReadStats by the one Tracker in SdkHost from the display state
+  // and this platform's own facts (ConnectionHealth.h), so every snapshot
+  // carries a health reading consistent with the other fields in the SAME
+  // snapshot. Defaults to NoService, the state that claims least. The sdk's
+  // controller tells its snapshot listener when its degrade hold runs out, so
+  // no clock here has to ask again.
   urnw::health::State health = urnw::health::State::NoService;
-  // Grid cells in the Added state — the app-side "proven" count.
-  int64_t provenProviderCount = 0;
-  // Non-zero while a degrade hold is pending: the steady-clock millis at which
-  // the CLOCK (not a new SDK event) changes the answer. Whoever renders health
-  // must ask for a fresh snapshot then (ConnectPage does, from its 1s tick,
-  // via RepublishStats) — grid events stop arriving exactly when everything is
-  // stuck, so waiting for one would hold "Connected" over a dead window.
-  int64_t healthReevalAtMillis = 0;
 
   // ---- window honesty (connect-flow reliability, track 2) ----
   // The SDK's stall diagnosis for a still-forming window (WindowStatus.
@@ -373,9 +389,12 @@ struct BlockActionItem {
   bool hasRouteOverride = false;
   int64_t packetCount = 0;
   int64_t byteCount = 0;
-  // what decided the action (sdk BlockAction.Reason, a BlockActionReason value;
-  // "" for ordinary provider-routed traffic). See BlockActionReason.h.
-  std::string reason;
+  // the split rules row's reading, the sdk's (BlockActionViewController rows'
+  // BlockAction.SafetyRule and .OffersRouteLocal): the URnetwork safety rules
+  // decided the action (the "Safety rule" chip), and the row offers "Route
+  // locally" (a safety drop the kill switch blocked, no override deciding it)
+  bool safetyRule = false;
+  bool offersRouteLocal = false;
 };
 
 inline bool operator==(const BlockActionItem& a, const BlockActionItem& b) {
@@ -384,7 +403,8 @@ inline bool operator==(const BlockActionItem& a, const BlockActionItem& b) {
          a.matchedIps == b.matchedIps && a.block == b.block && a.local == b.local &&
          a.overrideId == b.overrideId && a.hasBlockOverride == b.hasBlockOverride &&
          a.hasRouteOverride == b.hasRouteOverride && a.packetCount == b.packetCount &&
-         a.byteCount == b.byteCount && a.reason == b.reason;
+         a.byteCount == b.byteCount && a.safetyRule == b.safetyRule &&
+         a.offersRouteLocal == b.offersRouteLocal;
 }
 inline bool operator!=(const BlockActionItem& a, const BlockActionItem& b) {
   return !(a == b);
@@ -862,7 +882,10 @@ class SdkHost {
   // Create; the pending jwt is dropped either way.
   struct InstantAccount {
     bool ok = false;
-    std::string error;
+    std::string error;  // raw, never shown: for the log
+    // the server's words for its refusal (AuthResult::refusalText), "" for the
+    // screen's own line
+    std::string refusalText;
     // shown once by the display sheet; never logged, never persisted here
     std::string seedphrase;
   };
@@ -994,11 +1017,16 @@ class SdkHost {
   bool ApplyNetworkServer(const std::string& hostName, const std::string& apiUrl,
                           const std::string& connectUrl);
 
-  // Debounced-by-the-caller network name availability check, through the SDK's
-  // NetworkNameValidationViewController. done(ok, available): ok=false means
-  // the check itself failed.
-  void CheckNetworkName(const std::string& networkName,
-                        std::function<void(bool ok, bool available)> done);
+  // The sign-up form's network name check, which the sdk's
+  // NetworkNameValidationViewController runs: it debounces, checks, times out
+  // and re-runs a failed check, and decides whether the name allows create
+  // (sdk network_name_check.go). The form reports each edit of its name field
+  // (SetCreateNetworkName, "" to start the form over), draws
+  // CreateNetworkNameCheck, and hears each change through the one listener it
+  // sets, which runs on an sdk thread.
+  void SetCreateNetworkName(const std::string& networkName);
+  urnet::NetworkNameCheckSnapshot CreateNetworkNameCheck();
+  void SetCreateNetworkNameListener(std::function<void()> changed);
 
   // A wallet signed in without a linked network and its signed auth is waiting
   // for CreateNetwork{useWalletAuth}.
@@ -1569,10 +1597,9 @@ class SdkHost {
   // publish worker, since its DeviceRemote getters wait on the device's state
   // lock, which a connect write holds through its rpc for up to the rpc
   // timeout. Requests while a read runs fold into one more read. For the
-  // window's resync when it shows, and for LiveStats::healthReevalAtMillis:
-  // the degrade hold expires on the clock, and this is the clock's way to reach
-  // every consumer (window AND tray) through the one existing path instead of a
-  // side-channel that could disagree with it. Any thread.
+  // window's resync when it shows, reaching every consumer (window AND tray)
+  // through the one existing path instead of a side-channel that could
+  // disagree with it. Any thread.
   void RepublishStats() { statsPublisher_.Request(); }
 
   // ---- connect drawer (stats cards + sheets) -------------------------------
@@ -1889,6 +1916,22 @@ class SdkHost {
   std::string SelectedProviderClientId();
   void SetSelectedProviderClientId(const std::string& clientId);
   void StepProviderSelection(int steps);
+
+  // ---- "Stay on this exit" (connect EXTENDER.md K10) ------------------------
+  // The SDK's decision, through the same controller and on the same terms as
+  // the selection calls above (the device getters they read answer at once):
+  // what the provider's row shows (urnet::StayOnExit*, and the extender the
+  // stay goes through), the location a stay connects to (the provider alone,
+  // by client id, as a public exit, through the extender the stay pins;
+  // nullopt when the connection already stays on it), and the extender the
+  // current location's stay pins ("" for none).
+  struct StayOnExitView {
+    std::string state;
+    std::string extenderIp;
+  };
+  StayOnExitView StayOnExitOf(const std::string& clientId);
+  std::optional<urnet::ConnectLocation> StayOnExitLocation(const std::string& clientId);
+  std::string StayingExtenderIp();
 
   // Snapshots on demand (seed / resync when the window shows).
   std::vector<urnet::ThroughputPoint> CurrentThroughputPoints(int64_t& windowSeconds);
@@ -2973,6 +3016,9 @@ class SdkHost {
   // use now (events_), told the device's region; it replaces the last space's.
   // Caller holds mutex_.
   void OpenReengageLocked();
+  // The sign-up name check over the api in use now (api_), with the form's
+  // listener; it closes the last one. Caller holds mutex_.
+  void OpenNetworkNameVcLocked();
   // sets the read handle to the state localState_ now names; called right
   // after each write of localState_, with mutex_ held
   void PublishLocalStateReadLocked();
@@ -3394,8 +3440,18 @@ class SdkHost {
   // A reference to providerLocationsVc_, null with no presented session; holds
   // drawerMutex_ only for the copy.
   std::shared_ptr<urnet::ProviderLocationsViewController> ProviderLocationsController();
+  // the sign-up form's name check listener (SetCreateNetworkNameListener),
+  // copied out under its own lock by the sdk thread that calls it. Declared
+  // before the Sub below, so the Sub is destroyed first.
+  std::mutex networkNameListenerMutex_;
+  std::function<void()> networkNameChanged_;
+  // guards networkNameVc_ and networkNameSub_: the form calls the check on the
+  // UI thread, which must not wait on mutex_. Taken after mutex_, never before.
+  std::mutex networkNameVcMutex_;
   // network-name availability at sign-up; api-scoped, so it survives logout
   std::optional<urnet::NetworkNameValidationViewController> networkNameVc_;
+  // its listener, which calls the form's (networkNameChanged_)
+  std::optional<urnet::Sub> networkNameSub_;
   std::vector<urnet::Sub> subs_;
   std::vector<urnet::Sub> presentationSubs_;
   bool presentationActive_ = false;
@@ -3702,8 +3758,8 @@ class SdkHost {
   // mutex_ for seconds, and with mutex_ already held, for SubscribeStats' snapshot
   // and for the listeners ConnectLocked's write tells inline on the session
   // worker), and the tracker is folded in at the end of ReadStats. The
-  // lock covers Update/ReevalAtMillis as one unit and NoteNewAttempt from the
-  // session worker; it is held across nothing else.
+  // lock covers Update and NoteNewAttempt from the session worker; it is held
+  // across nothing else.
   mutable std::mutex healthMutex_;
   health::Tracker healthTracker_;
   // The last read sequence ReadStats handed out (LiveStats::readSequence).

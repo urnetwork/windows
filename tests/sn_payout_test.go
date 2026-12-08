@@ -808,7 +808,7 @@ func TestClaimReadOrder(t *testing.T) {
 		"queue.TryEnqueue([weak, read, claims = std::move(claims), total, ok, error, schedule] {",
 		"self->wallet().ApplyClaims(read, claims, total,")
 	requireOrder("WalletPage::ApplyClaims", body(page, "void WalletPage::ApplyClaims("),
-		"if (!v1Reads_.Apply(read)) return;", "claims_ = claims;")
+		"if (!v1Reads_.Applies(read)) return;", "if (!v1Reads_.Apply(read)) return;", "claims_ = claims;")
 	requireOrder("WalletPage::LoadV2Accounts", body(page, "void WalletPage::LoadV2Accounts("),
 		"ApplyV2Accounts(v2Reads_.Start(), snpayout::LedgerFetch::NoDevice, {}, {});",
 		"const uint32_t read = v2Reads_.Start();",

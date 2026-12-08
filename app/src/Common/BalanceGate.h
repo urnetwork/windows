@@ -13,7 +13,9 @@
 // as well, so the banner says to disconnect before paying and carries the Disconnect
 // that does it (BannerSaysDisconnectFirst, BannerOffersDisconnect).
 // It used to be disabled with the connect, which left the tray as the only
-// way out. The round hero button is unchanged. The service's dead-tunnel failsafe
+// way out. Whether the button and the round hero take a press is the sdk's rule
+// (urnet::connectMainControlFor, ConnectPage::MainControl), which reads
+// OutOfBalance below. The service's dead-tunnel failsafe
 // holds for the same state, read from the same status (Service/DeadTunnelVerdict.h
 // OutOfBalanceHold), so the capture stays there too.
 //
@@ -52,50 +54,6 @@ namespace urnw::balance {
 inline constexpr bool OutOfBalance(bool insufficientBalance, bool supporter,
                                    bool confirming) {
   return insufficientBalance && !supporter && !confirming;
-}
-
-enum class ConnectButtonAction { Connect, Disconnect, Retry };
-
-struct ConnectButton {
-  ConnectButtonAction action = ConnectButtonAction::Connect;
-  bool enabled = true;
-  // A second control beside Retry that only disconnects, always enabled (a
-  // Disconnect is always admitted).
-  bool disconnectBeside = false;
-};
-
-// The explicit connect button (not the hero).
-// failed: the rendered health is the terminal connect failure.
-// actionIsDisconnect: gesture::ActionIsDisconnect for this instant.
-// confirming / outOfBalance: the balance states layered over the connection.
-// transitional / watchdogFired: the connecting duplicate-press guard.
-//
-// A failure over a standing session offers Retry, and Disconnect beside it:
-// Retry rebuilds the session, which holds the traffic again, while the page
-// says to disconnect to get the normal connection back. With Retry alone the
-// tray was the only way out. Android and apple offer the same pair.
-inline constexpr ConnectButton DecideConnectButton(bool failed, bool actionIsDisconnect,
-                                                   bool confirming, bool outOfBalance,
-                                                   bool transitional,
-                                                   bool watchdogFired) {
-  ConnectButton b;
-  // a retry reconnects, which cannot succeed out of balance; offer the way out
-  if (failed && !outOfBalance) {
-    b.action = ConnectButtonAction::Retry;
-  } else if (actionIsDisconnect) {
-    b.action = ConnectButtonAction::Disconnect;
-  } else {
-    b.action = ConnectButtonAction::Connect;
-  }
-  b.disconnectBeside = b.action == ConnectButtonAction::Retry && actionIsDisconnect;
-  const bool blocked = confirming || outOfBalance;
-  if (blocked && b.action == ConnectButtonAction::Disconnect) {
-    // the connecting guard exists to stop a duplicate connect, not a disconnect
-    b.enabled = true;
-  } else {
-    b.enabled = !blocked && (!transitional || watchdogFired);
-  }
-  return b;
 }
 
 // The subscription balance as last fetched. Times are monotonic milliseconds.

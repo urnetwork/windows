@@ -215,8 +215,8 @@ class WalletPage {
   void ShowProtocolBoard();
   // The network's "Show my network name" switch (points_leaderboard_public,
   // Q12), one value behind two switches: the Points board's and the Protocol
-  // card's. Either asks for `requested` here; the answer, or a refusal, is
-  // written back to both.
+  // card's. Either asks for `requested` here, through the sdk's points
+  // controller (SetPublic), whose `me` is the one source of both switches.
   void RequestNamePublic(bool requested);
 
   // ---- the points board's row (public: built by a free helper in the .cpp)
@@ -554,9 +554,6 @@ class WalletPage {
   // ---- leaderboard
   void ApplyLeaderboard(urnet::LeaderboardEarnersList const& earners, Fetch state);
   void ApplyRanking(urnet::NetworkRanking const& ranking, bool ok);
-  // the ranking's points_leaderboard_public, read at `askedAt` on the
-  // own-flags clock: it loses to a local edit made after it was asked for
-  void ApplyRankingNamePublic(bool isPublic, uint64_t askedAt);
   void ApplyRankingPublicResult(uint32_t generation, bool ok, bool requested,
                                 std::string const& serverError);
   void SetRankingToggle(bool isPublic);
@@ -657,6 +654,9 @@ class WalletPage {
   std::vector<EpochClaim> claims_;
   int64_t totalClaimableRao_ = 0;
   Fetch claimsState_ = Fetch::Loading;
+  // a claims read answered since the coldkey was attached: a failed read
+  // keeps its claims (ApplyClaims)
+  bool claimsRead_ = false;
   std::optional<snpayout::EpochSchedule> schedule_;
   std::optional<GasKeyInfo> gas_;
   bool chainSynced_ = false;
@@ -749,11 +749,12 @@ class WalletPage {
   void InitializePointsBoard();  // wires the switch, the sort bar, the scroll, retry
   void ApplyPointsBoardStrings();
   void BuildPointsNetworkHost();  // pane C's block, built in code (rebuilt on strings)
-  // Opens the controller on the current device (or shows why it cannot);
-  // safe to call on every look: a controller on a device that is still the
-  // device is kept.
+  // Opens the controller on the session's Api, one per sign-in (or shows why
+  // it cannot); safe to call on every look: an open controller is kept. It
+  // needs no device, which this app holds only while a session is attached,
+  // so the board and both name switches work from sign-in.
   void EnsurePointsBoard();
-  void ClosePointsBoard(bool deviceAlive);
+  void ClosePointsBoard();
   // Mirrors the controller into the page: rows (value-compared, so a no-op
   // event does not re-render the table), sort, loading, end, error, `me`.
   void ReadPointsBoard();
@@ -783,8 +784,10 @@ class WalletPage {
   void SetPointsToggle(bool isPublic);
   // both name switches from pointsPublic_ and settingPointsPublic_
   void SyncNameSwitches();
-  void ApplyPointsPublicResult(uint32_t generation, bool ok, bool requested,
-                               std::string const& serverError);
+  // the api's answer to a SetPublic, after the controller's state changed:
+  // the Protocol board's rows are read again on success, the error shown
+  // otherwise
+  void ApplyPointsPublicResult(bool ok, std::string const& serverError);
   void SaveEmojiTag(std::string tag, std::function<void(std::string)> done);
   void SettlePointsBoardPreview();
 
@@ -793,7 +796,6 @@ class WalletPage {
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   std::optional<urnet::PointsLeaderboardViewController> pointsVc_;
   std::optional<urnet::Sub> pointsSub_;
-  uint64_t pointsVcDevice_ = 0;  // the device handle the controller was opened on
   Board board_ = Board::Protocol;
   bool pointsBoardShowing_ = false;  // board_ is Points
   // the Protocol board: built with the page, after alive_
@@ -838,18 +840,14 @@ class WalletPage {
   bool applyingPointsSlider_ = false;  // ECHO GUARD on the slider's value
   bool pointsSeekPending_ = false;     // a seek's window is on its way: scroll to its first row when it lands
   std::optional<PointsRow> pointsMe_;
-  bool pointsPublic_ = false;  // this network's opt-in, from `me`, updated locally on toggle
-  std::string emojiTag_;       // this network's tag, from `me`, updated locally on save
+  // this network's opt-in and tag as the controller's `me` has them (it holds
+  // a change from the tap until a page asked after it lands, and puts the
+  // server's value back on failure), and the controller's busy states
+  bool pointsPublic_ = false;
+  std::string emojiTag_;
   bool settingPointsPublic_ = false;
   bool applyingPointsToggle_ = false;  // ECHO GUARD on the opt-in switch
   bool savingEmojiTag_ = false;
-  // after a local toggle or save, `me` from an older in-flight page could
-  // briefly disagree with what the user just did; the local values win until
-  // a response newer than the edit lands
-  uint64_t ownFlagsClock_ = 0;
-  uint64_t ownFlagsEditedAt_ = 0;
-  uint64_t ownFlagsAppliedAt_ = 0;
-  Flow pointsPublicFlow_;
   std::shared_ptr<urnw::EmojiTagSheet> emojiSheet_;
   // the Top 200 sign sheet while it is open
   std::shared_ptr<urnw::Top200SignSheet> top200SignSheet_;

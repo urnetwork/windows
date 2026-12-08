@@ -91,6 +91,41 @@ VerifySendNotice VerifySendNoticeOf(std::optional<urnet::AuthVerifySendError> co
   return VerifySendNoticeFor(false, error->code, error->message,
                              error->retry_after_seconds.value_or(0));
 }
+
+// A sign-in call that failed: offline, a timeout, a refusal by HTTP status, or
+// an answer with no usable result (`what`). `error` keeps the call's own words
+// for the log and the can't-reach check; refusalText is what a screen may show,
+// by the sdk's one rule for a failed sign-in's words on every app
+// (urnet::signInErrorText): nothing, so the screen shows its own line, never
+// Go's words or a raw response body (owner 2026-12-08: "Fix now, through the
+// SDK").
+AuthResult SignInCallFailed(const std::optional<std::string>& err, const char* what) {
+  AuthResult r{false, false, err ? *err : std::string(what)};
+  r.apiFailed = true;
+  r.refusalText = urnet::signInErrorText(r.error, std::string());
+  return r;
+}
+
+// A sign-in route's refusal, `error` as sessionlimit::SignInErrorOf reads it
+// (the session cap's token, else the server's message): the server's words in
+// refusalText by the same rule, "" for a bare code or a token.
+AuthResult SignInRefused(const std::string& error) {
+  AuthResult r{false, false, error};
+  r.apiFailed = true;
+  if (!sessionlimit::SignInRefusalKey(error)) {
+    r.refusalText = urnet::signInErrorText(std::string(), error);
+  }
+  return r;
+}
+
+// What the auth state relay carries for a failed sign-in, which the window
+// shows on the step in view and again once a hidden window is back: the
+// machine tokens as they are (the session cap's, the client limit's), else
+// the words the step's own answer shows, "" for its own line. The two channels
+// then show the same thing.
+std::string RelayErrorOf(const AuthResult& r) {
+  return sessionlimit::SignInRefusalKey(r.error) ? r.error : r.refusalText;
+}
 }  // namespace
 namespace {
 
@@ -730,8 +765,7 @@ bool SdkHost::Initialize() {
     // (ReengageInApp.h)
     OpenReengageLocked();
     // sign-up network-name availability (bound once; api-scoped)
-    networkNameVc_ = urnet::newNetworkNameValidationViewController(*api_);
-    networkNameVc_->start();
+    OpenNetworkNameVcLocked();
     SetupWalletCallbacks();
 
     service_.SetStateHandler([this](const proto::TunnelStatus& st) {
@@ -946,15 +980,16 @@ void SdkHost::LoginWithPassword(const std::string& userAuth,
                          std::optional<std::string> err) {
         if (!ContinueAuthAttempt(authEpoch, done)) return;
         if (err || !result) {
-          AuthResult r{false, false, err ? *err : "no result"};
-          SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+          const AuthResult r = SignInCallFailed(err, "no result");
+          SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
           if (done) done(r);
           return;
         }
-        // the session cap's refusal as its token, else the server's message
+        // the session cap's refusal as its token, else the server's message,
+        // with its words for the screen (SignInRefused)
         if (const std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {
-          AuthResult r{false, false, error};
-          SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+          const AuthResult r = SignInRefused(error);
+          SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
           if (done) done(r);
           return;
         }
@@ -968,8 +1003,8 @@ void SdkHost::LoginWithPassword(const std::string& userAuth,
         if (result->network && result->network->by_jwt) {
           RegisterNetworkClient(*result->network->by_jwt, done, authEpoch);
         } else {
-          AuthResult r{false, false, "login returned no network"};
-          SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+          const AuthResult r = SignInCallFailed(std::nullopt, "login returned no network");
+          SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
           if (done) done(r);
         }
       });
@@ -985,23 +1020,24 @@ void SdkHost::LoginWithCode(const std::string& authCode,
                                          std::optional<std::string> err) {
     if (!ContinueAuthAttempt(authEpoch, done)) return;
     if (err || !result) {
-      AuthResult r{false, false, err ? *err : "no result"};
-      SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+      const AuthResult r = SignInCallFailed(err, "no result");
+      SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
       if (done) done(r);
       return;
     }
-    // the session cap's refusal as its token, else the server's message
+    // the session cap's refusal as its token, else the server's message,
+    // with its words for the screen (SignInRefused)
     if (const std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {
-      AuthResult r{false, false, error};
-      SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+      const AuthResult r = SignInRefused(error);
+      SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
       if (done) done(r);
       return;
     }
     if (!result->by_jwt.empty()) {
       RegisterNetworkClient(result->by_jwt, done, authEpoch);
     } else {
-      AuthResult r{false, false, "code login returned no jwt"};
-      SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+      const AuthResult r = SignInCallFailed(std::nullopt, "code login returned no jwt");
+      SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
       if (done) done(r);
     }
   });
@@ -1028,18 +1064,23 @@ void SdkHost::StartLogin(const std::string& userAuth,
     }
     routing.userAuth = userAuth;
     if (err || !result) {
+      const AuthResult failed = SignInCallFailed(err, "no result");
       routing.route = LoginRoute::Error;
-      routing.error = err ? *err : "no result";
+      routing.error = failed.error;
+      routing.refusalText = failed.refusalText;
       if (done) done(routing);
       return;
     }
     if (result->user_auth && !result->user_auth->empty()) {
       routing.userAuth = *result->user_auth;  // the normalized echo
     }
-    // the session cap's refusal as its token, else the server's message
+    // the session cap's refusal as its token, else the server's message,
+    // with its words for the screen (SignInRefused)
     if (std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {
+      const AuthResult refused = SignInRefused(error);
       routing.route = LoginRoute::Error;
-      routing.error = std::move(error);
+      routing.error = refused.error;
+      routing.refusalText = refused.refusalText;
       if (done) done(routing);
       return;
     }
@@ -1049,6 +1090,7 @@ void SdkHost::StartLogin(const std::string& userAuth,
         LoginRouting routed;
         routed.route = r.ok ? LoginRoute::Login : LoginRoute::Error;
         routed.error = r.error;
+        routed.refusalText = r.refusalText;
         if (done) done(routed);
       }, authEpoch);
       return;
@@ -1090,8 +1132,8 @@ void SdkHost::CreateNetwork(const CreateNetworkParams& params,
       identity = pendingWalletAuth_;
     }
     if (!identity) {
-      AuthResult r{false, false, "no wallet sign-in is pending"};
-      SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+      const AuthResult r = SignInCallFailed(std::nullopt, "no wallet sign-in is pending");
+      SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
       if (done) done(r);
       return;
     }
@@ -1205,8 +1247,8 @@ void SdkHost::SubmitCreateNetwork(const CreateNetworkParams& params,
   args.verify_use_numeric = true;
   if (params.useWalletAuth) {
     if (!walletAuth) {
-      AuthResult r{false, false, "no wallet sign-in is pending"};
-      SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+      const AuthResult r = SignInCallFailed(std::nullopt, "no wallet sign-in is pending");
+      SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
       if (done) done(r);
       return;
     }
@@ -1217,8 +1259,8 @@ void SdkHost::SubmitCreateNetwork(const CreateNetworkParams& params,
   } else if (params.useAuthJwt) {
     std::scoped_lock lock(mutex_);
     if (!pendingAuthJwt_) {
-      AuthResult r{false, false, "no SSO sign-in is pending"};
-      SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+      const AuthResult r = SignInCallFailed(std::nullopt, "no SSO sign-in is pending");
+      SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
       if (done) done(r);
       return;
     }
@@ -1236,8 +1278,8 @@ void SdkHost::SubmitCreateNetwork(const CreateNetworkParams& params,
                                 std::optional<std::string> err) {
     if (!ContinueAuthAttempt(authEpoch, done)) return;
     if (err || !result) {
-      AuthResult r{false, false, err ? *err : "no result"};
-      SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+      const AuthResult r = SignInCallFailed(err, "no result");
+      SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
       if (done) done(r);
       return;
     }
@@ -1245,11 +1287,12 @@ void SdkHost::SubmitCreateNetwork(const CreateNetworkParams& params,
     // sign-up with an identity token its words or the provider's own line
     // (SignInRefusalWords)
     if (const std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {
-      AuthResult r{false, false, error};
-      // a sign-up with an identity token: the server's words or the
-      // provider's own line; an email or wallet sign-up keeps the message
+      // the server's words for the screen (SignInRefused); a sign-up with an
+      // identity token shows the provider's own line for none
+      AuthResult r = SignInRefused(error);
       if (!ssoProvider.empty() && error != sessionlimit::kSignInRefused) {
         r.error = SignInRefusalWords(ssoProvider, error);
+        r.refusalText = r.error;
       }
       SetRegistrationAuthState(authEpoch, AuthState::LoggedOut);  // a form error, not a session error
       if (done) done(r);
@@ -1281,8 +1324,8 @@ void SdkHost::SubmitCreateNetwork(const CreateNetworkParams& params,
       RegisterNetworkClient(*result->network->by_jwt, done, authEpoch);
       return;
     }
-    AuthResult r{false, false, "create network returned no network"};
-    SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+    const AuthResult r = SignInCallFailed(std::nullopt, "create network returned no network");
+    SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
     if (done) done(r);
   });
 }
@@ -1299,14 +1342,15 @@ void SdkHost::VerifyCode(const std::string& userAuth, const std::string& code,
                                       std::optional<std::string> err) {
     if (!ContinueAuthAttempt(authEpoch, done)) return;
     if (err || !result) {
-      AuthResult r{false, false, err ? *err : "no result"};
-      SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+      const AuthResult r = SignInCallFailed(err, "no result");
+      SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
       if (done) done(r);
       return;
     }
-    // the session cap's refusal as its token, else the server's message
+    // the session cap's refusal as its token, else the server's message,
+    // with its words for the screen (SignInRefused)
     if (const std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {
-      AuthResult r{false, false, error};
+      const AuthResult r = SignInRefused(error);
       // a wrong code or the session cap, not a session error
       SetRegistrationAuthState(authEpoch, AuthState::LoggedOut);
       if (done) done(r);
@@ -1316,8 +1360,8 @@ void SdkHost::VerifyCode(const std::string& userAuth, const std::string& code,
       RegisterNetworkClient(result->network->by_jwt, done, authEpoch);
       return;
     }
-    AuthResult r{false, false, "verify returned no network"};
-    SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+    const AuthResult r = SignInCallFailed(std::nullopt, "verify returned no network");
+    SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
     if (done) done(r);
   });
 }
@@ -1403,15 +1447,16 @@ void SdkHost::LoginWithSeedphrase(const std::string& seedphrase,
                                      std::optional<std::string> err) {
     if (!ContinueAuthAttempt(authEpoch, done)) return;
     if (err || !result) {
-      AuthResult r{false, false, err ? *err : "no result"};
-      SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+      const AuthResult r = SignInCallFailed(err, "no result");
+      SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
       if (done) done(r);
       return;
     }
-    // the session cap's refusal as its token, else the server's message
+    // the session cap's refusal as its token, else the server's message,
+    // with its words for the screen (SignInRefused)
     if (const std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {
       // a wrong phrase is a form error, not a session error
-      AuthResult r{false, false, error};
+      const AuthResult r = SignInRefused(error);
       SetRegistrationAuthState(authEpoch, AuthState::LoggedOut);
       if (done) done(r);
       return;
@@ -1420,7 +1465,7 @@ void SdkHost::LoginWithSeedphrase(const std::string& seedphrase,
       RegisterNetworkClient(result->network->by_jwt, done, authEpoch);
       return;
     }
-    AuthResult r{false, false, "seedphrase login returned no network"};
+    const AuthResult r = SignInCallFailed(std::nullopt, "seedphrase login returned no network");
     SetRegistrationAuthState(authEpoch, AuthState::LoggedOut);
     if (done) done(r);
   });
@@ -1443,13 +1488,18 @@ void SdkHost::CreateInstantAccount(std::function<void(InstantAccount)> done) {
       return;
     }
     if (err || !result) {
-      out.error = err ? *err : "no result";
+      const AuthResult failed = SignInCallFailed(err, "no result");
+      out.error = failed.error;
+      out.refusalText = failed.refusalText;
       if (done) done(out);
       return;
     }
-    // the session cap's refusal as its token, else the server's message
+    // the session cap's refusal as its token, else the server's message,
+    // with its words for the screen (SignInRefused)
     if (std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {
-      out.error = std::move(error);
+      const AuthResult refused = SignInRefused(error);
+      out.error = refused.error;
+      out.refusalText = refused.refusalText;
       if (done) done(out);
       return;
     }
@@ -1747,13 +1797,17 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
         LogWarn("sdkhost: teardown before network switch failed: {}", e.what());
       }
     }
-    if (networkNameVc_) {
-      try {
-        networkNameVc_->stop();
-        networkNameVc_->close();
-      } catch (...) {
+    {
+      std::scoped_lock nameLock(networkNameVcMutex_);
+      networkNameSub_.reset();
+      if (networkNameVc_) {
+        try {
+          networkNameVc_->stop();
+          networkNameVc_->close();
+        } catch (...) {
+        }
+        networkNameVc_.reset();
       }
-      networkNameVc_.reset();
     }
     pendingWalletAuth_.reset();
     pendingAuthJwt_.reset();
@@ -1805,8 +1859,7 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
       // the new space's re-engagement state, in its own local state dir: the
       // controller reschedules from it at the auth push below
       OpenReengageLocked();
-      networkNameVc_ = urnet::newNetworkNameValidationViewController(*api_);
-      networkNameVc_->start();
+      OpenNetworkNameVcLocked();
       // The new space's stored sign-in, from one snapshot and published before
       // the auth push below, as Initialize() reads it and for its reasons: the
       // sheet that asks is on the signed-out screen, and a space signed out has
@@ -1871,21 +1924,59 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
   return true;
 }
 
-void SdkHost::CheckNetworkName(const std::string& networkName,
-                               std::function<void(bool ok, bool available)> done) {
-  if (!networkNameVc_) {
-    if (done) done(false, false);
-    return;
-  }
-  networkNameVc_->networkCheck(
-      networkName, [done](std::optional<urnet::NetworkCheckResult> result,
-                          std::optional<std::string> err) {
-        if (err || !result) {
-          if (done) done(false, false);
-          return;
+void SdkHost::OpenNetworkNameVcLocked() {
+  auto vc = urnet::newNetworkNameValidationViewController(*api_);
+  vc.start();
+  // the form reads the state itself (CreateNetworkNameCheck) when it hears of
+  // a change; the listener reads only networkNameChanged_, under its own lock
+  auto sub = vc.addNetworkNameCheckListener(
+      [this](std::optional<urnet::NetworkNameCheckSnapshot>) {
+        std::function<void()> changed;
+        {
+          std::scoped_lock lock(networkNameListenerMutex_);
+          changed = networkNameChanged_;
         }
-        if (done) done(true, result->available);
+        if (changed) changed();
       });
+  std::scoped_lock nameLock(networkNameVcMutex_);
+  networkNameSub_.reset();
+  if (networkNameVc_) {
+    try {
+      networkNameVc_->close();
+    } catch (...) {
+    }
+  }
+  networkNameVc_ = std::move(vc);
+  networkNameSub_ = std::move(sub);
+}
+
+void SdkHost::SetCreateNetworkName(const std::string& networkName) {
+  std::scoped_lock nameLock(networkNameVcMutex_);
+  if (!networkNameVc_) return;
+  try {
+    networkNameVc_->setNetworkName(networkName);
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: network name check edit failed: {}", e.what());
+  }
+}
+
+urnet::NetworkNameCheckSnapshot SdkHost::CreateNetworkNameCheck() {
+  // before Initialize there is no check: the form shows an empty name
+  urnet::NetworkNameCheckSnapshot empty;
+  empty.state = urnet::NetworkNameCheckStateEmpty;
+  std::scoped_lock nameLock(networkNameVcMutex_);
+  if (!networkNameVc_) return empty;
+  try {
+    return networkNameVc_->getNetworkNameCheck().value_or(empty);
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: network name check read failed: {}", e.what());
+    return empty;
+  }
+}
+
+void SdkHost::SetCreateNetworkNameListener(std::function<void()> changed) {
+  std::scoped_lock lock(networkNameListenerMutex_);
+  networkNameChanged_ = std::move(changed);
 }
 
 bool SdkHost::HasPendingWalletAuth() {
@@ -2392,7 +2483,7 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt,
                                         std::optional<std::string> err) {
     const auto complete = [this, done, signOutEpoch](AuthResult r) {
       if (!SetRegistrationAuthState(signOutEpoch, r.ok ? AuthState::LoggedIn : AuthState::Error,
-                                   r.error)) {
+                                   RelayErrorOf(r))) {
         r = AuthResult{false, false, "signed out while this sign-in registered"};
       } else if (r.ok) {
         RequestProviderReconcile("signed in");
@@ -2400,8 +2491,7 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt,
       if (done) done(r);
     };
     if (err || !result) {
-      AuthResult r{false, false, err ? *err : "no result"};
-      complete(r);
+      complete(SignInCallFailed(err, "no result"));
       return;
     }
     // The network's client limit refused this device. What that offers is the
@@ -2431,8 +2521,8 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt,
     // is empty): no device list frees a session, so nothing is kept to run
     // again.
     if (const std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {
-      AuthResult r{false, false, error};
-      complete(r);
+      // with the server's words for the screen (SignInRefused)
+      complete(SignInRefused(error));
       return;
     }
     if (result->by_client_jwt) {
@@ -2515,8 +2605,7 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt,
       AuthResult r{true, false, ""};
       complete(r);
     } else {
-      AuthResult r{false, false, "device registration returned no client jwt"};
-      complete(r);
+      complete(SignInCallFailed(std::nullopt, "device registration returned no client jwt"));
     }
   });
 }
@@ -3366,8 +3455,8 @@ void SdkHost::AuthLoginWithSso(const std::string& provider, const std::string& i
   // not re-enter.
   std::scoped_lock lock(mutex_);
   if (!api_) {
-    AuthResult r{false, false, "the network session went away during sign-in"};
-    SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+    const AuthResult r = SignInCallFailed(std::nullopt, "the network session went away during sign-in");
+    SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
     if (done) done(r);
     return;
   }
@@ -3376,8 +3465,8 @@ void SdkHost::AuthLoginWithSso(const std::string& provider, const std::string& i
                                                         std::optional<std::string> err) {
     if (!ContinueAuthAttempt(authEpoch, done)) return;
     if (err || !result) {
-      AuthResult r{false, false, err ? *err : "no result"};
-      SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+      const AuthResult r = SignInCallFailed(err, "no result");
+      SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
       if (done) done(r);
       return;
     }
@@ -3386,6 +3475,8 @@ void SdkHost::AuthLoginWithSso(const std::string& provider, const std::string& i
     if (const std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {
       AuthResult r{false, false,
                    error == sessionlimit::kSignInRefused ? error : SignInRefusalWords(provider, error)};
+      r.apiFailed = true;
+      if (error != sessionlimit::kSignInRefused) r.refusalText = r.error;
       SetRegistrationAuthState(authEpoch, AuthState::LoggedOut);
       if (done) done(r);
       return;
@@ -3447,15 +3538,16 @@ void SdkHost::AuthLoginWithWallet(const std::string& address, const std::string&
           if (walletFlows_.IsCurrent(flow)) done = std::exchange(walletAuthDone_, nullptr);
         }) || !done) return;
     if (err || !result) {
-      AuthResult r{false, false, err ? *err : "no result"};
-      SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+      const AuthResult r = SignInCallFailed(err, "no result");
+      SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
       if (done) done(r);
       return;
     }
-    // the session cap's refusal as its token, else the server's message
+    // the session cap's refusal as its token, else the server's message,
+    // with its words for the screen (SignInRefused)
     if (const std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {
-      AuthResult r{false, false, error};
-      SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+      const AuthResult r = SignInRefused(error);
+      SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
       if (done) done(r);
       return;
     }
@@ -5084,6 +5176,11 @@ void SdkHost::SubscribeStats() {
   // ConnectViewController: status, provider grid/window size, selected location.
   presentationSubs_.push_back(connectVc_->addConnectionStatusListener(pub));
   presentationSubs_.push_back(connectVc_->addGridListener(pub));
+  // The controller's snapshot: its display state can change with no status or
+  // grid event, when its degrade hold runs out, and every surface has to hear
+  // it then
+  presentationSubs_.push_back(
+      connectVc_->addSnapshotListener([this](std::optional<urnet::ConnectSnapshot>) { PublishStats(); }));
   // the notice that the selected location has no post-quantum exits
   presentationSubs_.push_back(connectVc_->addPostQuantumUnavailableListener(pub));
   presentationSubs_.push_back(connectVc_->addSelectedLocationListener(
@@ -5155,6 +5252,10 @@ LiveStats SdkHost::ReadStats() {
   if (connectVc_) {
     s.connectionStatus = connectVc_->getConnectionStatus();
     s.connected = connectVc_->getConnected();
+    // The SDK's display state, the one every app draws: connected by its
+    // count-based rule, finding providers, its degrade hold and degraded after
+    // it, failed. A view-controller read like the two above, no rpc.
+    if (auto snapshot = connectVc_->getSnapshot()) s.displayState = snapshot->DisplayState;
     // The SDK decides the no-post-quantum-exits notice; this only carries it
     // to the page. A view-controller read like the two above, no rpc.
     if (auto notice = connectVc_->getPostQuantumUnavailable()) {
@@ -5308,6 +5409,7 @@ LiveStats SdkHost::ReadStats() {
     s.rawConnectionStatus = s.connectionStatus;
     s.rawConnected = s.connected;
     s.connectionStatus = "RPC_ONLY";
+    s.displayState.clear();
     s.statusFromLocation = false;
     s.connected = false;  // gates "Connected to N providers" and the rate line
     s.providerCount = 0;
@@ -5349,6 +5451,7 @@ LiveStats SdkHost::ReadStats() {
     s.rawConnectionStatus = s.connectionStatus;
     s.rawConnected = s.connected;
     s.connectionStatus = "SERVICE_DOWN";
+    s.displayState.clear();
     s.statusFromLocation = false;
     s.connected = false;
     s.providerCount = 0;
@@ -5367,47 +5470,32 @@ LiveStats SdkHost::ReadStats() {
   // LAST, after both clamps, so the tracker consumes exactly the fields the UI
   // will render: an rpc-only or service-down snapshot has already had its
   // status replaced with a sentinel ActivityFromStatus reads as Inactive and
-  // its grid zeroed. The derivation itself — the transition table, the degrade
-  // hold, why an absent grid feed holds rather than sharpens — lives in
-  // ConnectionHealth.h where the service selftest pins it.
+  // its display state cleared. The verdict on the connection is the SDK's
+  // display state; ConnectionHealth.h adds only this platform's facts, and
+  // what to say with no controller presented, where the service selftest pins
+  // it.
   {
     health::Signals hs;
     hs.serviceConnected = service_.IsConnected();
     hs.activity = health::ActivityFromStatus(s.connectionStatus);
-    // Evidence only counts as evidence while a live grid feed produced it.
+    // The display state only counts while a presented controller produced it.
     // connectVc_ is read lock-free here like every other field in this
     // function (see the function's own locking notes).
-    hs.gridKnown = !s.rpcOnly && connectVc_.has_value() && hs.serviceConnected;
-    int64_t cells = 0;
-    int64_t proven = 0;
-    for (const auto& point : s.gridPoints) {
-      if (health::CellOccupiesWindow(point.State)) ++cells;
-      if (health::CellProven(point.State)) ++proven;
-    }
-    // Whichever of the SDK's own window figure and the live cell count says
-    // the window is populated: the tracker only asks "is there a window", and
-    // the two figures bracket the answer whatever windowCurrentSize counts.
-    hs.windowSize = (std::max)(s.providerCount, cells);
-    hs.provenCount = proven;
+    hs.displayKnown = !s.rpcOnly && connectVc_.has_value() && hs.serviceConnected;
+    hs.display = health::FromDisplayState(s.displayState);
     // the SDK's terminal verdict (already clamped above with everything else)
     hs.windowFailed = s.windowFailed;
     // a hidden window's destination set from the location alone
     hs.statusFromLocation = s.statusFromLocation;
-    const int64_t nowMillis =
-        std::chrono::duration_cast<std::chrono::milliseconds>(
-            std::chrono::steady_clock::now().time_since_epoch())
-            .count();
     std::scoped_lock healthLock(healthMutex_);
-    s.health = healthTracker_.Update(hs, nowMillis);
-    // With no grid feed, Connected is the location's claim or a held one, and
-    // the device's no-post-quantum-exits notice is its word that its window has
-    // not connected (sdk device_local_post_quantum.go): the snapshot reads
-    // connecting, which the tray says the notice in place of.
-    if (!hs.gridKnown && s.postQuantumUnavailable && s.health == health::State::Connected) {
+    s.health = healthTracker_.Update(hs);
+    // With no controller presented, Connected is the location's claim or a
+    // held one, and the device's no-post-quantum-exits notice is its word that
+    // its window has not connected (sdk device_local_post_quantum.go): the
+    // snapshot reads connecting, which the tray says the notice in place of.
+    if (!hs.displayKnown && s.postQuantumUnavailable && s.health == health::State::Connected) {
       s.health = health::State::Connecting;
     }
-    s.provenProviderCount = proven;
-    s.healthReevalAtMillis = healthTracker_.ReevalAtMillis();
   }
   ClampCaptureStats(s);
   return s;
@@ -5430,7 +5518,6 @@ void SdkHost::ClampCaptureStats(LiveStats& stats) const {
     }
     stats.connected = false;
     stats.downBitsPerSecond = stats.upBitsPerSecond = 0;
-    stats.healthReevalAtMillis = 0;
     stats.connectionStatus = !capture.serviceConnected ? "SERVICE_DOWN"
         : stats.rpcOnly ? "RPC_ONLY"
         : stats.health == health::State::Failed ? "CONNECT_FAILED"
@@ -6364,7 +6451,10 @@ void SdkHost::PublishBlockActions() {
       if (it->OverrideId) item.overrideId = *it->OverrideId;
       item.hasBlockOverride = it->BlockOverride.has_value();
       item.hasRouteOverride = it->RouteOverride.has_value();
-      item.reason = it->Reason;
+      // the row's reading is the sdk's; methods do not cross the c abi, so it
+      // carries them as fields
+      item.safetyRule = it->SafetyRule;
+      item.offersRouteLocal = it->OffersRouteLocal;
       item.packetCount = it->PacketCount;
       item.byteCount = it->ByteCount;
       items.push_back(std::move(item));
@@ -6594,6 +6684,43 @@ void SdkHost::StepProviderSelection(int steps) {
     providerLocations->stepSelection(steps);
   } catch (const std::exception& e) {
     LogWarn("sdkhost: step provider selection failed: {}", e.what());
+  }
+}
+
+SdkHost::StayOnExitView SdkHost::StayOnExitOf(const std::string& clientId) {
+  StayOnExitView view{urnet::StayOnExitNone, std::string()};
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return view;
+  try {
+    if (const auto stay = providerLocations->getStayOnExit(clientId)) {
+      view.state = stay->State;
+      view.extenderIp = stay->ExtenderIp;
+    }
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: read stay on exit failed: {}", e.what());
+  }
+  return view;
+}
+
+std::optional<urnet::ConnectLocation> SdkHost::StayOnExitLocation(const std::string& clientId) {
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return std::nullopt;
+  try {
+    return providerLocations->getStayOnExitLocation(clientId);
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: read stay on exit location failed: {}", e.what());
+    return std::nullopt;
+  }
+}
+
+std::string SdkHost::StayingExtenderIp() {
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return std::string();
+  try {
+    return providerLocations->getStayingExtenderIp();
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: read staying extender failed: {}", e.what());
+    return std::string();
   }
 }
 
@@ -10163,13 +10290,14 @@ void SdkHost::ConnectLocked(const SessionRequest& requested) {
     }
   }
   //
-  // #27: a DELIBERATE connect/disconnect starts a new health attempt. Proof
-  // earned by the previous target must not survive into the new window, or a
-  // chosen location change renders as "Degraded" — the word for an involuntary
-  // loss — while the rebuild it caused settles (see Tracker::NoteNewAttempt).
-  // Here, at the single point every connect surface funnels through (button,
-  // tray, coalesced row clicks), not at the entry points, so a settling row
-  // intent that is superseded never resets anything.
+  // #27: a DELIBERATE connect/disconnect starts a new health attempt. What
+  // the controller showed for the previous target must not stand for the new
+  // one while the window is hidden (see Tracker::NoteNewAttempt); the SDK's
+  // controller starts its own degrade hold over for the same gesture, so a
+  // chosen location change never renders as "Degraded". Here, at the single
+  // point every connect surface funnels through (button, tray, coalesced row
+  // clicks), not at the entry points, so a settling row intent that is
+  // superseded never resets anything.
   {
     std::scoped_lock healthLock(healthMutex_);
     healthTracker_.NoteNewAttempt();

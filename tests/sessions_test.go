@@ -1248,13 +1248,15 @@ func TestSessionLimitSignInWiring(t *testing.T) {
 	page := func(signature string) string { return definitionBody(t, "LoginPage.cpp", login, signature) }
 	for _, step := range []struct{ signature, want string }{
 		{"void LoginPage::ShowErrorOnCurrentStep(", "MapAuthErrorForDisplay(error)"},
-		{"void LoginPage::ApplyLoginRouting(", ": MapAuthErrorForDisplay(routing.error));"},
-		{"void LoginPage::OnSignIn(", "page.ShowLoginErrorFor(LoginStep::Password, page.MapAuthErrorForDisplay(r.error));"},
-		{"void LoginPage::OnCreateNetwork(", "page.ShowLoginErrorFor(LoginStep::Create, page.MapAuthErrorForDisplay(r.error));"},
-		{"void LoginPage::SignInWithAuthCode(", "page.ShowLoginErrorFor(LoginStep::Initial, page.MapAuthErrorForDisplay(r.error));"},
+		// the steps show their failures through SignInFailureLine, which words
+		// the tokens through MapAuthErrorForDisplay first (below)
+		{"void LoginPage::ApplyLoginRouting(", "SignInFailureLine(routing.error, routing.refusalText,"},
+		{"void LoginPage::OnSignIn(", "page.SignInFailureLine(r.error, r.refusalText,"},
+		{"void LoginPage::OnCreateNetwork(", "page.SignInFailureLine(r.error, r.refusalText,"},
+		{"void LoginPage::SignInWithAuthCode(", "page.SignInFailureLine(r.error, r.refusalText,"},
 		{"void LoginPage::ApplyWalletSignInResult(", "MapAuthErrorForDisplay(result.error)"},
-		{"void LoginPage::OnSeedphraseSubmit(", ": page.MapAuthErrorForDisplay(r.error));"},
-		{"void LoginPage::OnCreateInstantSubmit(", ": page.MapAuthErrorForDisplay(account.error));"},
+		{"void LoginPage::OnSeedphraseSubmit(", "page.SignInFailureLine(r.error, r.refusalText,"},
+		{"void LoginPage::OnCreateInstantSubmit(", "page.SignInFailureLine(account.error, account.refusalText,"},
 	} {
 		provideRequire(t, step.signature, page(step.signature), step.want)
 	}
@@ -1264,9 +1266,9 @@ func TestSessionLimitSignInWiring(t *testing.T) {
 	}
 	verify := page("void LoginPage::SubmitVerifyCode() {")
 	provideRequireOrder(t, "LoginPage::SubmitVerifyCode", verify,
-		"const bool refused = urnw::sessionlimit::SignInRefusalKey(r.error) != nullptr;",
-		"refused ? page.MapAuthErrorForDisplay(r.error)")
-	provideRequire(t, "LoginPage::SubmitVerifyCode", verify, `: Loc("verify_input_invalid"));`)
+		"page.SignInFailureLine(r.error, r.refusalText,", `Loc("verify_input_invalid")));`)
+	provideRequireOrder(t, "LoginPage::SignInFailureLine", page("hstring LoginPage::SignInFailureLine("),
+		"urnw::sessionlimit::SignInRefusalKey(error)", "return MapAuthErrorForDisplay(error);")
 	provideRequireOrder(t, "LoginPage::MapAuthErrorForDisplay", page("hstring LoginPage::MapAuthErrorForDisplay("),
 		"if (const char* key = urnw::sessionlimit::SignInRefusalKey(error)) {", "return H(error);")
 
@@ -1276,7 +1278,7 @@ func TestSessionLimitSignInWiring(t *testing.T) {
 		"sessionlimit::SignInRefusalMessageKey(answer.error)", `Loc("auth_code_error")`)
 	provideRequireOrder(t, "BrowserApprovalSheet::OnConfirmed",
 		definitionBody(t, "BrowserApprovalSheet.cpp", sheet, "void BrowserApprovalSheet::OnConfirmed("),
-		"sessionlimit::SignInRefusalKey(result.error)", "H(result.error)")
+		"sessionlimit::SignInRefusalKey(result.error)", "H(result.refusalText)")
 
 	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
 	provideRequire(t, "MainWindow::OfferSignInManageDevices",

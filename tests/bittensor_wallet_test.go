@@ -257,7 +257,8 @@ func TestBittensorProofHasNoFormInTheApp(t *testing.T) {
 // what is left when it could not. The words are read through
 // sessionlimit::SignInErrorOf, which keeps the server's message for every
 // refusal but the account's session cap (SessionLimitNotice.h; the sessions
-// spec holds it to that).
+// spec holds it to that), and SignInRefused, which carries the server's words
+// for the screen by the sdk's rule (SignInErrorText).
 func TestBittensorRefusedProofReadsInTheServersWords(t *testing.T) {
 	host := stripLineComments(readAppSource(t, "SdkHost.cpp"))
 	for _, signature := range []string{"void SdkHost::AuthLoginWithWallet(", "void SdkHost::SubmitCreateNetwork("} {
@@ -265,7 +266,7 @@ func TestBittensorRefusedProofReadsInTheServersWords(t *testing.T) {
 		for _, want := range []string{
 			"args.result_errors = true;",
 			"if (const std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {",
-			"AuthResult r{false, false, error};",
+			"AuthResult r = SignInRefused(error);",
 		} {
 			if !strings.Contains(body, want) {
 				t.Errorf("SdkHost.cpp: %s is missing %s", signature, want)

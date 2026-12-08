@@ -22,7 +22,6 @@
 
 #include "ControlDohSettings.h"  // the bootstrap DNS-over-HTTPS servers block
 #include "ExtenderSheets.h"   // the share + import sheets (EXTENDER.md K7)
-#include "ReferralTotalsState.h"
 #include "SettingsSheets.h"  // rows::FieldState + the row kit
 #include "UrComponents.h"
 #include "VerifySendNotice.h"
@@ -40,8 +39,6 @@ class AccountPage {
   void ApplyStrings();
 
   void LoadAccount();
-  void LoadReferralInfo();   // referral code + totals (pane A's usage-bar rows)
-  void RetryReferralInfo();  // the referral rows' Try again: back to Loading, read again
   void LoadBalanceCodes();   // redeemed-codes list (account panel)
   // Pane D (EXTENDER.md K6). Reads the effective settings through the SDK's
   // ExtenderViewController and the legacy private extender off the network
@@ -50,10 +47,6 @@ class AccountPage {
   // session: it renders the NoDevice state. The bootstrap DNS-over-HTTPS
   // servers are read too, session or not (ControlDohSettings.h).
   winrt::fire_and_forget LoadExtenderSettings();
-
-  // read by MainWindow::ApplyBalance for the "Total Referrals" / bonus rows on
-  // both plan cards: the count, or Loading / an error until a read lands
-  ReferralTotalsFetch const& referralTotals() const { return referralTotals_; }
 
   void OnSaveNetworkName(winrt::Windows::Foundation::IInspectable const&,
                          winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
@@ -138,8 +131,6 @@ class AccountPage {
 
   winrt::URnetwork::implementation::MainWindow& w_;
 
-  ReferralTotalsFetch referralTotals_;
-  std::string referralCode_;
   // the identity the account was created with, shown on the profile
   std::string userAuth_;
   // the address Change password mails a reset link to: a password sign-in's

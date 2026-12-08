@@ -41,8 +41,6 @@ namespace urnw {
 using winrt::Windows::Foundation::IInspectable;
 
 namespace {
-// network names must be 6 characters or more (macOS CreateNetworkViewModel)
-constexpr size_t kMinNetworkNameLength = 6;
 // passwords must be at least 12 characters (macOS CreateNetworkViewModel)
 constexpr size_t kMinPasswordLength = 12;
 // a verification code is 6 digits (macOS CreateNetworkVerifyViewModel)
@@ -94,45 +92,33 @@ LoginPage::LoginPage(winrt::URnetwork::implementation::MainWindow& window)
     : w_(window) {}
 
 LoginPage::~LoginPage() {
-  if (nameCheckTimer_) nameCheckTimer_.Stop();
-  if (nameRetryTimer_) nameRetryTimer_.Stop();
-  if (bonusCheckTimer_) bonusCheckTimer_.Stop();
   if (resendCooldownTimer_) resendCooldownTimer_.Stop();
   if (rateLimitTimer_) rateLimitTimer_.Stop();
   if (approvedCodeTimer_) approvedCodeTimer_.Stop();
   approval::Wipe(pendingApprovedCode_);
+  // the create form's referral code field goes with the page
+  try {
+    CloseBonusEntry();
+  } catch (...) {
+    // the sdk may already be shutting down at teardown; nothing left to close on
+  }
 }
 
 void LoginPage::Initialize() {
   auto queue = w_.DispatcherQueue();
   RefreshConnectingFrom();
 
-  // debounce the sign-up network-name availability check (macOS: 250ms)
-  nameCheckTimer_ = queue.CreateTimer();
-  nameCheckTimer_.Interval(std::chrono::milliseconds(300));
-  nameCheckTimer_.IsRepeating(false);
-  nameCheckTimer_.Tick([weak = w_.get_weak()](auto const&, auto const&) {
-    if (auto self = weak.get()) self->login().CheckCreateNameNow();
-  });
-  nameRetryTimer_ = queue.CreateTimer();
-  nameRetryTimer_.Interval(std::chrono::seconds(3));
-  nameRetryTimer_.IsRepeating(false);
-  nameRetryTimer_.Tick([weak = w_.get_weak()](auto const&, auto const&) {
-    if (auto self = weak.get()) self->login().CheckCreateNameNow();
-  });
-  nameCheck_ = std::make_unique<urnw::NetworkNameCheckFlow>(urnw::NetworkNameCheckTimers{
-      [timer = nameCheckTimer_] { timer.Start(); },
-      [timer = nameCheckTimer_] { timer.Stop(); },
-      [timer = nameRetryTimer_] { timer.Start(); },
-      [timer = nameRetryTimer_] { timer.Stop(); },
-  });
-
-  // debounce the bonus referral code validation
-  bonusCheckTimer_ = queue.CreateTimer();
-  bonusCheckTimer_.Interval(std::chrono::milliseconds(400));
-  bonusCheckTimer_.IsRepeating(false);
-  bonusCheckTimer_.Tick([weak = w_.get_weak()](auto const&, auto const&) {
-    if (auto self = weak.get()) self->login().ValidateBonusCodeNow();
+  // The sign-up network name check is the sdk's (SdkHost::SetCreateNetworkName):
+  // it debounces, checks, times out and re-runs a failed check itself. Each
+  // change, heard on an sdk thread, redraws the line and the Create button
+  // from the state it is in by then.
+  Sdk().SetCreateNetworkNameListener([queue, weak = w_.get_weak()] {
+    queue.TryEnqueue([weak] {
+      if (auto self = weak.get()) {
+        self->login().ShowNameCheck();
+        self->login().ValidateCreateForm();
+      }
+    });
   });
 
   // resend-code cooldown: re-enable the resend button after 15s (macOS parity)
@@ -522,6 +508,8 @@ void LoginPage::ShowLoginStep(LoginStep step) {
                                                           : Visibility::Collapsed);
   UpdateCarouselRunning();
   if (step == LoginStep::Initial) ApplyLoginLayout();
+  // the create form's referral code field lives while the form shows
+  if (step != LoginStep::Create) CloseBonusEntry();
 }
 
 // The initial step shows android's URInlineErrorText - a line of Red400 body
@@ -658,9 +646,11 @@ void LoginPage::ApplyLoginRouting(urnw::LoginRouting const& routing) {
       break;
     case urnw::LoginRoute::Error:
     default:
-      ShowLoginErrorFor(LoginStep::Initial, routing.error.empty()
-                                                ? Loc("there_was_an_error_logging_in")
-                                                : MapAuthErrorForDisplay(routing.error));
+      // the server's words for a refusal, else this step's line, never the
+      // call's own error (SignInFailureLine)
+      ShowLoginErrorFor(LoginStep::Initial,
+                        SignInFailureLine(routing.error, routing.refusalText,
+                                          Loc("there_was_an_error_logging_in")));
       w_.NoteReachFailure(routing.error);
       break;
   }
@@ -705,9 +695,12 @@ void LoginPage::OnSignIn(IInspectable const&, RoutedEventArgs const&) {
           self->VerifyInfo().IsOpen(true);
         }
       } else if (!r.ok && !r.error.empty()) {
-        // the relay's mapping: it showed the same error on this step just
-        // before, and a raw token here would replace its words
-        page.ShowLoginErrorFor(LoginStep::Password, page.MapAuthErrorForDisplay(r.error));
+        // the words the relay showed on this step just before
+        // (SdkHost::RelayErrorOf): the server's for a wrong password, else
+        // this step's line, never the call's own error
+        page.ShowLoginErrorFor(LoginStep::Password,
+                               page.SignInFailureLine(r.error, r.refusalText,
+                                                      Loc("there_was_an_error_logging_in")));
         self->NoteReachFailure(r.error);
       }
     });
@@ -808,20 +801,16 @@ void LoginPage::EnterCreateStep(std::string const& userAuth, CreateMode mode,
   w_.TermsCheck().IsChecked(false);
   w_.BonusCodeBox().Text(L"");
   w_.BonusStatusText().Text(L"");
-  kit::ApplySupportingText(w_.CreateNameStatusText(), Loc("network_name_length_error"),
-                           kit::ValidationState::NotChecked);
-  if (nameCheck_) nameCheck_->Reset();
+  // the form starts over: a name checked on an earlier visit is checked again
+  Sdk().SetCreateNetworkName(std::string());
   // A new X account's sign-up starts with the server's name for it (its
   // handle, or the closest free name): checked at once, as a typed name is,
   // and still the person's to change. The field's own edit, raised later,
-  // only checks it again.
-  if (nameCheck_ && !suggestedName.empty()) {
-    nameCheck_->Edited(kMinNetworkNameLength <= TrimWhitespace(suggestedName).size());
-    ShowNameCheck();
-  }
-  bonusValid_ = false;
-  bonusCapped_ = false;
-  ++bonusCheckGeneration_;
+  // reports the same name, which keeps its check.
+  if (!suggestedName.empty()) Sdk().SetCreateNetworkName(suggestedName);
+  ShowNameCheck();
+  // a fresh form: a new referral code field, empty
+  OpenBonusEntry();
   w_.CreateError().IsOpen(false);
   ValidateCreateForm();
   ShowLoginStep(LoginStep::Create);
@@ -830,67 +819,34 @@ void LoginPage::EnterCreateStep(std::string const& userAuth, CreateMode mode,
 
 void LoginPage::OnCreateNameChanged(IInspectable const&, TextChangedEventArgs const&) {
   w_.CreateError().IsOpen(false);
-  if (!nameCheck_) return;
-  const std::string name = TrimWhitespace(urnw::Narrow(w_.CreateNameBox().Text().c_str()));
-  // drops any check still in flight, then debounces the next one
-  nameCheck_->Edited(kMinNetworkNameLength <= name.size());
+  // the sdk trims the name, debounces its check, and drops a check in flight
+  // when the name changed
+  Sdk().SetCreateNetworkName(urnw::Narrow(w_.CreateNameBox().Text().c_str()));
   ShowNameCheck();
   ValidateCreateForm();
 }
 
-void LoginPage::CheckCreateNameNow() {
-  if (!nameCheck_) return;
-  const std::string name = TrimWhitespace(urnw::Narrow(w_.CreateNameBox().Text().c_str()));
-  // an api that is not ready is applied as a failed check (retried), not
-  // skipped with the line left validating
-  const auto generation =
-      nameCheck_->Fire(kMinNetworkNameLength <= name.size(), Sdk().apiReady());
-  if (!generation) {
-    ShowNameCheck();
-    ValidateCreateForm();
-    return;
-  }
-
-  auto queue = w_.DispatcherQueue();
-  auto weak = w_.get_weak();
-  Sdk().CheckNetworkName(name, [queue, weak, generation = *generation](bool ok,
-                                                                      bool available) {
-    queue.TryEnqueue([weak, generation, ok, available] {
-      if (auto self = weak.get()) self->login().ApplyNameCheck(generation, ok, available);
-    });
-  });
-}
-
-void LoginPage::ApplyNameCheck(uint32_t generation, bool ok, bool available) {
-  // false when a later edit superseded this answer
-  if (!nameCheck_ || !nameCheck_->Apply(generation, ok, available)) return;
-  ShowNameCheck();
-  ValidateCreateForm();
-}
-
+// The sdk's name check, drawn with this app's strings (sdk network_name_check.go
+// decides the state).
 void LoginPage::ShowNameCheck() {
   auto const line = w_.CreateNameStatusText();
-  switch (nameCheck_ ? nameCheck_->state() : urnw::NetworkNameCheck::TooShort) {
-    case urnw::NetworkNameCheck::TooShort:
-      kit::ApplySupportingText(line, Loc("network_name_length_error"),
-                               kit::ValidationState::NotChecked);
-      break;
-    case urnw::NetworkNameCheck::Checking:
-      kit::ApplySupportingText(line, hstring(), kit::ValidationState::Validating);
-      break;
-    case urnw::NetworkNameCheck::Failed:
-      // not a verdict on the name: Create stays usable (the server validates
-      // the name at create) and the check is retried a few times
-      kit::ApplySupportingText(line, Loc("there_was_an_error_checking_the_network_name"),
-                               kit::ValidationState::NotChecked);
-      break;
-    case urnw::NetworkNameCheck::Available:
-      kit::ApplySupportingText(line, Loc("nice_this_network_name_is_available"),
-                               kit::ValidationState::Valid);
-      break;
-    case urnw::NetworkNameCheck::Taken:
-      kit::ApplySupportingText(line, Loc("network_name_taken"), kit::ValidationState::Invalid);
-      break;
+  const std::string state = Sdk().CreateNetworkNameCheck().state;
+  if (state == urnet::NetworkNameCheckStateChecking) {
+    kit::ApplySupportingText(line, hstring(), kit::ValidationState::Validating);
+  } else if (state == urnet::NetworkNameCheckStateFailed) {
+    // not a verdict on the name: Create stays usable (the server validates the
+    // name at create) while the sdk re-runs the check
+    kit::ApplySupportingText(line, Loc("network_name_check_failed"),
+                             kit::ValidationState::NotChecked);
+  } else if (state == urnet::NetworkNameCheckStateAvailable) {
+    kit::ApplySupportingText(line, Loc("nice_this_network_name_is_available"),
+                             kit::ValidationState::Valid);
+  } else if (state == urnet::NetworkNameCheckStateUnavailable) {
+    kit::ApplySupportingText(line, Loc("network_name_taken"), kit::ValidationState::Invalid);
+  } else {
+    // empty or too short
+    kit::ApplySupportingText(line, Loc("network_name_length_error"),
+                             kit::ValidationState::NotChecked);
   }
 }
 
@@ -905,66 +861,68 @@ void LoginPage::OnTermsChanged(IInspectable const&, RoutedEventArgs const&) {
 }
 
 void LoginPage::OnBonusCodeChanged(IInspectable const&, TextChangedEventArgs const&) {
-  ++bonusCheckGeneration_;  // drop any validation still in flight
-  bonusValid_ = false;
-  bonusCapped_ = false;
-  w_.BonusAppliedChip().Visibility(Visibility::Collapsed);
-  w_.BonusStatusText().Visibility(Visibility::Visible);
-  kit::ApplySupportingText(w_.BonusStatusText(), hstring(),
-                           kit::ValidationState::NotChecked);
-  if (bonusCheckTimer_) {
-    bonusCheckTimer_.Stop();
-    const std::string code = TrimWhitespace(urnw::Narrow(w_.BonusCodeBox().Text().c_str()));
-    if (!code.empty()) bonusCheckTimer_.Start();
+  // every edit goes to the sdk, which normalizes the code, waits out its check
+  // delay, checks it online and drops a stale answer; the line follows its
+  // snapshot (ApplyBonusEntry)
+  if (bonusEntry_) bonusEntry_.setCode(urnw::Narrow(w_.BonusCodeBox().Text().c_str()));
+}
+
+void LoginPage::OpenBonusEntry() {
+  CloseBonusEntry();
+  // the check needs no session (the form has none yet), only the Api
+  if (!Sdk().apiReady()) return;
+  const uint32_t generation = bonusEntryGeneration_;
+  auto queue = w_.DispatcherQueue();
+  auto weak = w_.get_weak();
+  try {
+    bonusEntry_ = urnet::newReferralCodeEntry(Sdk().api());
+    bonusEntrySub_ = bonusEntry_.addListener(
+        [queue, weak, generation](std::optional<urnet::ReferralCodeEntrySnapshot> entry) {
+          // an sdk thread: only marshal
+          if (!entry) return;
+          queue.TryEnqueue([weak, generation, entry = std::move(*entry)] {
+            auto self = weak.get();
+            if (!self) return;
+            auto& page = self->login();
+            if (generation != page.bonusEntryGeneration_) return;  // a closed form's
+            page.ApplyBonusEntry(entry);
+          });
+        });
+  } catch (std::exception const& e) {
+    LogWarn("login: the referral code field did not open: {}", e.what());
+    CloseBonusEntry();
   }
 }
 
-void LoginPage::ValidateBonusCodeNow() {
-  const std::string code = TrimWhitespace(urnw::Narrow(w_.BonusCodeBox().Text().c_str()));
-  if (code.empty() || !Sdk().apiReady()) return;
-  const uint32_t generation = bonusCheckGeneration_;
-
-  urnet::ValidateReferralCodeArgs args;
-  args.referral_code = code;
-  auto queue = w_.DispatcherQueue();
-  auto weak = w_.get_weak();
-  Sdk().api().validateReferralCode(
-      args, [queue, weak, generation](std::optional<urnet::ValidateReferralCodeResult> result,
-                                      std::optional<std::string> err) {
-        const bool ok = !err && result.has_value();
-        const bool valid = ok && result->is_valid;
-        const bool capped = ok && result->is_capped;
-        queue.TryEnqueue([weak, generation, ok, valid, capped] {
-          if (auto self = weak.get())
-            self->login().ApplyBonusValidation(generation, ok, valid, capped);
-        });
-      });
+void LoginPage::CloseBonusEntry() {
+  ++bonusEntryGeneration_;  // a snapshot already queued for it is dropped
+  bonusEntrySub_ = urnet::Sub{};
+  if (bonusEntry_) bonusEntry_.close();
+  bonusEntry_ = urnet::ReferralCodeEntry{};
 }
 
-void LoginPage::ApplyBonusValidation(uint32_t generation, bool ok, bool valid,
-                                     bool capped) {
-  if (generation != bonusCheckGeneration_) return;
-  bonusValid_ = ok && valid;
-  bonusCapped_ = ok && capped;
+void LoginPage::ApplyBonusEntry(urnet::ReferralCodeEntrySnapshot const& entry) {
   auto const line = w_.BonusStatusText();
-  if (!ok) {
-    w_.BonusAppliedChip().Visibility(Visibility::Collapsed);
-    line.Visibility(Visibility::Visible);
-    kit::ApplySupportingText(line, Loc("something_went_wrong"), kit::ValidationState::Invalid);
-  } else if (bonusValid_ && !bonusCapped_) {
+  if (entry.verdict == urnet::ReferralCodeVerdictValid) {
     // referral royalty: the gold king-frog chip replaces the supporting line
     // (the same moment android/apple celebrate with the royal welcome)
     w_.BonusAppliedText().Text(Loc("referral_bonus_applied_2"));
     w_.BonusAppliedChip().Visibility(Visibility::Visible);
     line.Visibility(Visibility::Collapsed);
-  } else if (bonusCapped_) {
-    w_.BonusAppliedChip().Visibility(Visibility::Collapsed);
-    line.Visibility(Visibility::Visible);
+    return;
+  }
+  w_.BonusAppliedChip().Visibility(Visibility::Collapsed);
+  line.Visibility(Visibility::Visible);
+  if (entry.verdict == urnet::ReferralCodeVerdictCapped) {
     kit::ApplySupportingText(line, Loc("referral_code_capped"), kit::ValidationState::Invalid);
-  } else {
-    w_.BonusAppliedChip().Visibility(Visibility::Collapsed);
-    line.Visibility(Visibility::Visible);
+  } else if (entry.verdict == urnet::ReferralCodeVerdictInvalid) {
     kit::ApplySupportingText(line, Loc("invalid_referral_code"), kit::ValidationState::Invalid);
+  } else if (entry.verdict == urnet::ReferralCodeVerdictCheckFailed) {
+    kit::ApplySupportingText(line, Loc("something_went_wrong"), kit::ValidationState::Invalid);
+  } else {
+    // unchecked (an empty field, or a code waiting out the check delay) or
+    // checking: nothing to say yet
+    kit::ApplySupportingText(line, hstring(), kit::ValidationState::NotChecked);
   }
 }
 
@@ -974,7 +932,7 @@ void LoginPage::ValidateCreateForm() {
                           createMode_ == CreateMode::AuthJwt ||
                           password.size() >= kMinPasswordLength;
   const bool termsOk = w_.TermsCheck().IsChecked() && w_.TermsCheck().IsChecked().Value();
-  w_.CreateButton().IsEnabled(nameCheck_ && nameCheck_->AllowsCreate() && passwordOk &&
+  w_.CreateButton().IsEnabled(Sdk().CreateNetworkNameCheck().allows_create && passwordOk &&
                               termsOk && !creatingNetwork_);
 }
 
@@ -1002,7 +960,11 @@ void LoginPage::OnCreateNetwork(IInspectable const&, RoutedEventArgs const&) {
         page.EnterVerifyStep(page.loginUserAuth_);
         page.ShowVerifySendError(r.verify_send);
       } else if (!r.ok && !r.error.empty()) {
-        page.ShowLoginErrorFor(LoginStep::Create, page.MapAuthErrorForDisplay(r.error));
+        // the server's words for a refusal (a single sign-on's, or its
+        // provider's line), else this step's line (SignInFailureLine)
+        page.ShowLoginErrorFor(LoginStep::Create,
+                               page.SignInFailureLine(r.error, r.refusalText,
+                                                      Loc("error_creating_network")));
         self->NoteReachFailure(r.error);
       } else if (r.ok) {
         page.newNetworkPending_ = true;
@@ -1027,8 +989,15 @@ void LoginPage::OnCreateNetwork(IInspectable const&, RoutedEventArgs const&) {
     params.userAuth = loginUserAuth_;
     params.password = password;
   }
-  if (bonusValid_ && !bonusCapped_) {
-    params.referralCode = TrimWhitespace(urnw::Narrow(w_.BonusCodeBox().Text().c_str()));
+  // The code network create carries is the sdk's (create_code): the typed
+  // code, normalized, unless its check said it is invalid or capped. A code
+  // still waiting out its check, or whose check failed, goes along; the server
+  // checks it again. Only a passed check used to send it, so a code submitted
+  // within the check delay, or whose check failed, made an unreferred network.
+  if (bonusEntry_) {
+    if (const auto entry = bonusEntry_.getSnapshot(); entry && !entry->create_code.empty()) {
+      params.referralCode = entry->create_code;
+    }
   }
   Sdk().CreateNetwork(params, done);
 }
@@ -1085,10 +1054,12 @@ void LoginPage::SubmitVerifyCode() {
         self->VerifyCodeBox().Text(L"");
         // A sign-in the session cap or the client limit refused after the
         // code says what to do instead: the code was right, and "invalid"
-        // would send the user to retype it. Any other failure is the code's.
-        const bool refused = urnw::sessionlimit::SignInRefusalKey(r.error) != nullptr;
-        page.ShowLoginErrorFor(LoginStep::Verify, refused ? page.MapAuthErrorForDisplay(r.error)
-                                                          : Loc("verify_input_invalid"));
+        // would send the user to retype it. A refused code says why in the
+        // server's words, and any other failure in this step's line
+        // (SignInFailureLine).
+        page.ShowLoginErrorFor(LoginStep::Verify,
+                               page.SignInFailureLine(r.error, r.refusalText,
+                                                      Loc("verify_input_invalid")));
       } else if (page.verifyIsNewNetwork_) {
         page.verifyIsNewNetwork_ = false;
         page.newNetworkPending_ = true;
@@ -1250,7 +1221,11 @@ void LoginPage::SignInWithAuthCode(std::string code) {
       page.walletSignInInFlight_ = false;
       page.SetWalletSignInEnabled(true);
       if (!r.ok && !r.error.empty()) {
-        page.ShowLoginErrorFor(LoginStep::Initial, page.MapAuthErrorForDisplay(r.error));
+        // the server's words for a refused code, else the code's line
+        // (SignInFailureLine)
+        page.ShowLoginErrorFor(LoginStep::Initial,
+                               page.SignInFailureLine(r.error, r.refusalText,
+                                                      Loc("auth_code_error")));
         self->NoteReachFailure(r.error);
       }
     });
@@ -1505,7 +1480,13 @@ void LoginPage::ApplyWalletSignInResult(urnw::AuthResult const& result) {
   // on success ApplyAuthState swaps the panel for the home view; only an error
   // needs to be surfaced here
   if (result.ok || result.error.empty()) return;
-  ShowLoginErrorFor(LoginStep::Initial, MapAuthErrorForDisplay(result.error));
+  // an api call's failure in the sdk's words (SignInFailureLine); a failure of
+  // the wallet's or the browser's own flow in the words it carries
+  ShowLoginErrorFor(LoginStep::Initial,
+                    result.apiFailed
+                        ? SignInFailureLine(result.error, result.refusalText,
+                                            Loc("there_was_an_error_logging_in"))
+                        : MapAuthErrorForDisplay(result.error));
 }
 
 // The same bridge error reaches the screen through TWO channels: this flow's
@@ -1533,6 +1514,14 @@ hstring LoginPage::MapAuthErrorForDisplay(std::string const& error) {
     return Loc(key);
   }
   return H(error);
+}
+
+hstring LoginPage::SignInFailureLine(std::string const& error, std::string const& refusalText,
+                                     hstring const& generic) {
+  if (error == "not_configured" || urnw::sessionlimit::SignInRefusalKey(error)) {
+    return MapAuthErrorForDisplay(error);
+  }
+  return refusalText.empty() ? generic : H(refusalText);
 }
 
 // The SSO / wallet browser flows re-enable the affordances only from their
@@ -1679,9 +1668,11 @@ void LoginPage::OnSeedphraseSubmit(IInspectable const&, RoutedEventArgs const&) 
       page.seedphraseLoggingIn_ = false;
       page.ValidateSeedphrase();
       if (!r.ok) {
-        page.ShowLoginErrorFor(LoginStep::Seedphrase, r.error.empty()
-                                                          ? Loc("seedphrase_login_failed")
-                                                          : page.MapAuthErrorForDisplay(r.error));
+        // the server's words for a refused phrase, else this step's line
+        // (SignInFailureLine)
+        page.ShowLoginErrorFor(LoginStep::Seedphrase,
+                               page.SignInFailureLine(r.error, r.refusalText,
+                                                      Loc("seedphrase_login_failed")));
       }
       // success: the auth state relay swaps the panel for the home view
     });
@@ -1739,9 +1730,11 @@ void LoginPage::OnCreateInstantSubmit(IInspectable const&, RoutedEventArgs const
                           self->InstantTermsCheck().IsChecked().Value();
       self->InstantCreateButton().IsEnabled(agreed);
       if (!account.ok) {
-        page.ShowLoginErrorFor(LoginStep::Instant, account.error.empty()
-                                                       ? Loc("instant_account_failed")
-                                                       : page.MapAuthErrorForDisplay(account.error));
+        // the server's words for a refusal, else this step's line
+        // (SignInFailureLine)
+        page.ShowLoginErrorFor(LoginStep::Instant,
+                               page.SignInFailureLine(account.error, account.refusalText,
+                                                      Loc("instant_account_failed")));
         return;
       }
       page.ShowSeedphraseSheet(account.seedphrase);

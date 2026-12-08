@@ -373,8 +373,8 @@ func TestTrayPostQuantumNoticeWhileHidden(t *testing.T) {
 		`\} else if \(device_ && serviceUp\) \{`,
 		regexp.QuoteMeta("if (devicePostQuantumUnavailable_) {"),
 		regexp.QuoteMeta(`s.connectionStatus = "RPC_ONLY";`),
-		regexp.QuoteMeta("s.health = healthTracker_.Update(hs, nowMillis);"),
-		regexp.QuoteMeta("if (!hs.gridKnown && s.postQuantumUnavailable && s.health == health::State::Connected) {"),
+		regexp.QuoteMeta("s.health = healthTracker_.Update(hs);"),
+		regexp.QuoteMeta("if (!hs.displayKnown && s.postQuantumUnavailable && s.health == health::State::Connected) {"),
 		regexp.QuoteMeta("s.health = health::State::Connecting;"))
 	teardown := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::TeardownSessionLocked(bool stopTunnel) {")
 	provideRequireOrder(t, "SdkHost::TeardownSessionLocked", teardown,

@@ -446,16 +446,15 @@ void ConnectPage::ApplyStrings() {
 // ---- connect -------------------------------------------------------------
 
 void ConnectPage::OnConnectToggle(IInspectable const&, RoutedEventArgs const&) {
+  // The press does what the button says: the SDK's main control (MainControl).
   // The failure state's one action is Retry (track 2): rebuild the session.
-  // It must win over the disconnect rule below — in the failed state the SDK
-  // still holds a destination and the machine is still captured, so the
-  // gesture predicate reads Disconnect, but the button SAYS Retry and a press
-  // must do what the button says.
-  //
-  // Out of balance the press is Disconnect instead (BalanceGate.h): a retry
-  // reconnects, which cannot succeed there.
-  const bool retry = RenderHealth() == urnw::health::State::Failed && !w_.outOfBalance();
-  if (!retry && ConnectActionIsDisconnect()) {
+  // It wins over the disconnect rule — in the failed state the SDK still holds
+  // a destination and the machine is still captured, so the gesture predicate
+  // reads Disconnect, but the button SAYS Retry. Out of balance the action is
+  // Disconnect instead: a retry reconnects, which cannot succeed there.
+  const urnet::ConnectMainControl control = MainControl();
+  const bool retry = control.Action == "RETRY";
+  if (control.Action == "DISCONNECT") {
     Sdk().Disconnect();
     return;
   }
@@ -620,6 +619,16 @@ urnw::gesture::ServiceFacts ConnectPage::CurrentServiceFacts() const {
   f.state = connected_ ? urnw::proto::TunnelState::Up
                        : urnw::proto::TunnelState::Stopped;
   return f;
+}
+
+urnet::ConnectMainControl ConnectPage::MainControl() const {
+  // Windows reports no disconnect in flight: a Disconnect press leaves at once
+  // (the gesture predicate follows the service's capture)
+  return urnet::connectMainControlFor(RenderHealth() == urnw::health::State::Failed,
+                                      ConnectActionIsDisconnect(),
+                                      /*disconnect_requested=*/false, w_.outOfBalance(),
+                                      w_.balanceConfirming())
+      .value_or(urnet::ConnectMainControl{});
 }
 
 bool ConnectPage::ConnectActionIsDisconnect() const {
@@ -1322,21 +1331,20 @@ void ConnectPage::ApplyConnectStatus() {
   // and the tray was the only way out. So Disconnect shows beside it.
   //
   // Out of balance the button keeps its Disconnect and that press stays
-  // enabled (BalanceGate.h): it used to be disabled with the connect, which
-  // left a machine captured with no exit and no way out but the tray.
-  const urnw::balance::ConnectButton button = urnw::balance::DecideConnectButton(
-      render == Health::Failed, ConnectActionIsDisconnect(), processing, outOfBalance,
-      connectStatus_ == ConnectStatus::Connecting, connectWatchdogFired_);
-  const bool failedAction = button.action == urnw::balance::ConnectButtonAction::Retry;
-  const bool disconnectAction =
-      button.action == urnw::balance::ConnectButtonAction::Disconnect;
+  // enabled: it used to be disabled with the connect, which left a machine
+  // captured with no exit and no way out but the tray. The action, whether a
+  // press is taken and the Disconnect beside Retry are the SDK's rule
+  // (MainControl).
+  const urnet::ConnectMainControl control = MainControl();
+  const bool failedAction = control.Action == "RETRY";
+  const bool disconnectAction = control.Action == "DISCONNECT";
   w_.ConnectButton().Content(failedAction
                                  ? LocBox("retry")
                                  : (disconnectAction ? LocBox("disconnect")
                                                      : LocBox("connect")));
   // always enabled while shown: a Disconnect is never blocked
-  w_.ConnectFailedDisconnectButton().Visibility(button.disconnectBeside ? Visibility::Visible
-                                                                         : Visibility::Collapsed);
+  w_.ConnectFailedDisconnectButton().Visibility(control.DisconnectBeside ? Visibility::Visible
+                                                                          : Visibility::Collapsed);
   // ...and its WEIGHT. The state is carried on four channels — the word above,
   // the dot's colour, the hero, and now the button's FILL — so none of them is
   // carrying it alone and none of them is colour-alone. Filled blue while there
@@ -1373,40 +1381,16 @@ void ConnectPage::ApplyConnectStatus() {
   winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(w_.ConnectHero(),
                                                                        text);
 
-  // ---- the transition -----------------------------------------------------
-  // The connect action is disabled while the SDK reports CONNECTING: the press
-  // has been accepted, and a second one fires a duplicate connect (android
-  // gates on DISCONNECTED for the same reason). DESTINATION_SET and CONNECTED
-  // are settled — Disconnect is a legitimate action in both — so only the
-  // genuinely transitional state disables.
-  //
-  // It is a WATCHDOG, not a latch. The earlier code kept the button enabled
-  // throughout on the grounds that a connect which hangs must not leave a dead
-  // control, and that reasoning is right; it is preserved here by re-enabling
-  // after kConnectWatchdog rather than by never disabling at all.
-  constexpr auto kConnectWatchdog = std::chrono::seconds(8);
-  const bool transitional = connectStatus_ == ConnectStatus::Connecting;
-  if (!transitional) {
-    connectingSince_ = {};
-    connectWatchdogFired_ = false;
-  } else if (connectingSince_ == std::chrono::steady_clock::time_point{}) {
-    connectingSince_ = std::chrono::steady_clock::now();
-    connectWatchdogFired_ = false;
-  } else if (kConnectWatchdog < std::chrono::steady_clock::now() - connectingSince_) {
-    connectWatchdogFired_ = true;
-  }
-  // out of balance / mid-poll: there is nothing a connect press can do, and iOS
-  // blocks the tap in exactly these two cases. The explicit button's
-  // Disconnect is never blocked by balance (DecideConnectButton, with the
-  // watchdog state above); the hero keeps the plain rule.
-  const bool blocked = processing || outOfBalance;
-  const bool enabled = !blocked && (!transitional || connectWatchdogFired_);
-  w_.ConnectButton().IsEnabled(urnw::balance::DecideConnectButton(
-                                   render == Health::Failed, ConnectActionIsDisconnect(),
-                                   processing, outOfBalance, transitional,
-                                   connectWatchdogFired_)
-                                   .enabled);
-  w_.ConnectHero().IsEnabled(enabled);
+  // ---- whether a press is taken -----------------------------------------
+  // The SDK's rule (MainControl; owner, 2026-12-08): a press that disconnects
+  // is always taken — a connection still being made can be disconnected at
+  // once, where this page used to hold its Disconnect disabled for the first
+  // 8 s of every CONNECTING — and a press that connects, Retry included, is
+  // refused out of balance and while a purchase is being confirmed, the two
+  // cases in which there is nothing a connect press can do. The hero runs the
+  // same press (OnConnectToggle), so it follows the same rule.
+  w_.ConnectButton().IsEnabled(control.Enabled);
+  w_.ConnectHero().IsEnabled(control.Enabled);
 
   // the kill switch notice reads the state this render shows
   ApplyKillSwitchNotice();
@@ -1488,7 +1472,6 @@ void ConnectPage::ApplyStats(urnw::LiveStats const& stats) {
   w_.NoteConnection(reportedHealth_ == urnw::health::State::Connected,
                     urnet::cantReachOnStall("", windowStallReason_));
   ShowTapState();
-  healthReevalAtMillis_ = stats.healthReevalAtMillis;
   // The provider grid, into the hero. This is the first consumer
   // getProviderGridPointList() has ever had in this client. An empty list is
   // normal (no session, rpc-only, or a connection that has not placed a
@@ -4653,25 +4636,9 @@ void ConnectPage::ApplyBalanceWarningMessage() {
 void ConnectPage::OnChartTick() {
   // skip the redraw work while the window is hidden (tray) or on another tab
   if (!w_.Visible()) return;
-  // #27: a pending degrade hold expires on the CLOCK, not on an SDK event —
-  // grid pushes stop arriving exactly when the window is stuck, so waiting for
-  // one would hold "Connected" over a dead window forever. BEFORE the
-  // per-pane gate below on purpose: the status strip renders health on every
-  // destination, not only Home. One nudge per deadline (the push re-arms it if
-  // the hold is still running), through the ordinary stats path so the window
-  // AND the tray both hear the answer. The read runs on SdkHost's publish
-  // worker, not on this thread.
-  if (healthReevalAtMillis_ > 0) {
-    const int64_t nowMillis =
-        std::chrono::duration_cast<std::chrono::milliseconds>(
-            std::chrono::steady_clock::now().time_since_epoch())
-            .count();
-    if (nowMillis >= healthReevalAtMillis_) {
-      healthReevalAtMillis_ = 0;
-      Sdk().RepublishStats();
-    }
-  }
-  // the loading skeletons' ceiling is clock-driven for the same reason
+  // (the degrade hold's end is the SDK's: its controller tells the snapshot
+  // listener, and the stats push follows, so no clock here asks again)
+  // the loading skeletons' ceiling is clock-driven: nothing pushes it
   if (placeholdersSinceMillis_ != 0 &&
       SteadyMillis() - placeholdersSinceMillis_ > kPlaceholderCeilingMillis) {
     SettlePlaceholders();
@@ -4688,11 +4655,6 @@ void ConnectPage::OnChartTick() {
     // transition is in flight
     if (canvas_) canvas_->Tick();
     if (PreviewHeroActive()) PreviewHeroTick();
-    // the connect watchdog: re-render so a transition that has outlived
-    // kConnectWatchdog gives the control back
-    if (connectStatus_ == ConnectStatus::Connecting && !connectWatchdogFired_) {
-      ApplyConnectStatus();
-    }
   }
   if (contractsSheet_) contractsSheet_->Tick();  // ring/disc easing + slide animations
   // globe recenter animation + the 1s connected-duration retick (the sheet
