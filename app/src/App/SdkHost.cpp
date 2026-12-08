@@ -747,6 +747,8 @@ bool SdkHost::Initialize() {
         },
         [this] { return BuildNetworkSpace(); });
     UpdateApprovalNetworkLocked();
+    // the space's start gate, which every connect entry point asks (StartGate)
+    RenewStartGateLocked();
     api_ = networkSpace_->getApi();
     BindApiLocked();
     asyncLocalState_ = networkSpace_->getAsyncLocalState();
@@ -1839,6 +1841,8 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
       networkSpace_ = spaceManager_->updateNetworkSpaceValues(key, values);
       spaceReplaced = true;
       spaceManager_->setActiveNetworkSpace(*networkSpace_);
+      // and its start gate (StartGate)
+      RenewStartGateLocked();
 
       // Everything derived from the space has to be re-derived: the Api talks
       // to the new host, and the LocalState holds the new host's jwt.
@@ -7220,6 +7224,8 @@ bool SdkHost::SetNetExtender(const std::optional<urnet::NetExtender>& value) {
     // (sdk network_space.go onlyExtenderValuesChanged) and hands back a handle
     // to the SAME space; nothing derived from it is invalidated.
     networkSpace_ = spaceManager_->updateNetworkSpaceValues(key, values);
+    // the same space, so the same start gate (StartGate)
+    RenewStartGateLocked();
     // No session: the provider-only device runs on the space it was built
     // from. The reconcile's request carries this one (start_provider's
     // network_space_json), so the service builds the device again on it.
@@ -9294,60 +9300,113 @@ bool IsLocationSelected(std::optional<urnet::ConnectLocation> const& selected,
 // See the block on these three in SdkHost.h. Each records an intent and returns
 // immediately; the session worker below does the work.
 
-bool SdkHost::AdmitStartConnect(const char* what, std::function<void()> again) {
-  // the balance recovery's retry decided on a fresh balance already, and it is
-  // not a new gesture, so the observer is not told either
-  if (!startConnectFacts_ || retryingRefusedConnect_) {
+std::shared_ptr<urnet::ConnectStartGate> SdkHost::StartGate() const {
+  std::scoped_lock lock(startGateMutex_);
+  return startGate_;
+}
+
+void SdkHost::RenewStartGateLocked() {
+  // requires mutex_ (networkSpace_). The space keeps one gate for its life, so
+  // the same space gives the same gate back, and its latch outlives every
+  // session's DeviceRemote.
+  std::shared_ptr<urnet::ConnectStartGate> gate;
+  if (networkSpace_) {
+    try {
+      gate = std::make_shared<urnet::ConnectStartGate>(networkSpace_->getConnectStartGate());
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: the sdk gave no start gate for this network space: {}", e.what());
+    }
+  }
+  std::scoped_lock lock(startGateMutex_);
+  startGate_ = std::move(gate);
+}
+
+bool SdkHost::AdmitStartConnect(const char* gesture, const char* what,
+                                std::function<void()> again) {
+  // the balance recovery's retry decided on a fresh balance already, and a
+  // gesture the gate admitted after its balance read runs here: neither is a
+  // new gesture, so the observer is not told either
+  if (retryingRefusedConnect_) {
     TellStartWaitOutcome(/*admitted=*/true);
     return true;
   }
-  struct Sinks {
-    SdkHost& host;
-    const char* what;
-    std::function<void()>& again;
-    void Upgrade() {
-      LogInfo("sdkhost: '{}' blocked: out of balance, showing the upgrade path", what);
-      // a start that waited goes back to the reported status before the
-      // upgrade path opens
-      host.TellStartWaitOutcome(/*admitted=*/false);
-      // the refused gesture goes along: it waits on the balance to run again
-      if (host.startConnectUpgrade_) host.startConnectUpgrade_(again);
-    }
-    void FetchBalance() {
-      LogInfo("sdkhost: '{}' waits for a fresh balance", what);
-      host.WaitForBalance(std::move(again));
-    }
-  } sinks{*this, what, again};
-  const bool admitted = urnw::balance::AdmitStartConnect(startConnectFacts_(), sinks);
-  if (admitted) {
-    // a start that waited keeps its connecting state into the connect
+  const std::shared_ptr<urnet::ConnectStartGate> gate = StartGate();
+  // no network space yet: nothing to gate
+  if (!gate) {
     TellStartWaitOutcome(/*admitted=*/true);
-    if (connectAdmitted_) connectAdmitted_();
+    return true;
   }
-  return admitted;
+  // The sdk answers at once, or reads a stale balance and answers on its own
+  // thread, which runs on the UI thread for the start that waits. The token
+  // is set below, on this thread, before the posted answer can run.
+  auto token = std::make_shared<std::uint64_t>(0);
+  std::string admission;
+  try {
+    admission = gate->admitConnect(gesture, [this, token](std::string answer) {
+      if (!startConnectPost_) return;
+      startConnectPost_([this, token, answer] { StartGateAnswered(*token, answer); });
+    });
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: the start gate did not answer '{}' ({}); admitting", what, e.what());
+    admission = urnet::ConnectAdmissionAdmitted;
+  }
+  if (admission == urnet::ConnectAdmissionWaiting) {
+    LogInfo("sdkhost: '{}' waits for a fresh balance", what);
+    *token = WaitForGate(what, std::move(again));
+    return false;
+  }
+  if (admission == urnet::ConnectAdmissionBlocked) {
+    BlockedByBalance(what, std::move(again));
+    return false;
+  }
+  // a start that waited keeps its connecting state into the connect
+  TellStartWaitOutcome(/*admitted=*/true);
+  if (connectAdmitted_) connectAdmitted_();
+  return true;
 }
 
-void SdkHost::WaitForBalance(std::function<void()> again) {
-  // The store calls every settle it was handed, so a repeated tap's older
-  // wait, and one a disconnect or a sign-out ended, must not connect.
+std::uint64_t SdkHost::WaitForGate(const char* what, std::function<void()> again) {
+  // One wait at a time: a repeated tap's older wait, and one a disconnect or a
+  // sign-out ended, must not connect (the sdk ends it too).
   const std::uint64_t token = startWait_.Begin();
+  startWaitAgain_ = std::move(again);
+  startWaitWhat_ = what;
   if (onStartWait_) onStartWait_(StartWaitChange::Waiting);
-  std::function<void()> settled = [this, token, again = std::move(again)] {
-    if (!startWait_.Settle(token)) {
-      LogInfo("sdkhost: a start that waited for its balance was replaced or cancelled");
-      return;
-    }
-    // asks the gate again, which tells the views how it was answered
-    if (again) again();
-    // the gesture returned before the gate answered (a no-op re-click)
+  return token;
+}
+
+void SdkHost::StartGateAnswered(std::uint64_t token, const std::string& admission) {
+  if (!startWait_.Settle(token)) {
+    LogInfo("sdkhost: a start that waited for its balance was replaced or cancelled");
+    return;
+  }
+  std::function<void()> again = std::move(startWaitAgain_);
+  startWaitAgain_ = nullptr;
+  if (admission == urnet::ConnectAdmissionAdmitted) {
+    LogInfo("sdkhost: '{}' admitted after its balance read", startWaitWhat_);
+    if (connectAdmitted_) connectAdmitted_();
+    // past the gate, which has answered it; its entry point tells the views
+    RetryRefusedConnect(again);
+    // the gesture returned before the gate (a no-op re-click)
     StartWaitChange change = StartWaitChange::Ended;
     if (startWait_.TakeUnanswered(change) && onStartWait_) onStartWait_(change);
-  };
-  if (startConnectFetchBalance_) {
-    startConnectFetchBalance_(std::move(settled));
-  } else {
-    settled();
+    return;
   }
+  if (admission == urnet::ConnectAdmissionBlocked) {
+    BlockedByBalance(startWaitWhat_, std::move(again));
+    return;
+  }
+  // ended unanswered: back to the reported status
+  TellStartWaitOutcome(/*admitted=*/false);
+}
+
+void SdkHost::BlockedByBalance(const char* what, std::function<void()> again) {
+  LogInfo("sdkhost: '{}' blocked: out of balance, showing the upgrade path", what);
+  // a start that waited goes back to the reported status before the upgrade
+  // path opens
+  TellStartWaitOutcome(/*admitted=*/false);
+  // the refused gesture goes along: it waits on the balance to run again
+  if (startConnectUpgrade_) startConnectUpgrade_(std::move(again));
 }
 
 void SdkHost::TellStartWaitOutcome(bool admitted) {
@@ -9356,6 +9415,15 @@ void SdkHost::TellStartWaitOutcome(bool admitted) {
 }
 
 void SdkHost::CancelStartWait(const char* why) {
+  // the sdk's read goes on for the balance, and starts nothing
+  if (const std::shared_ptr<urnet::ConnectStartGate> gate = StartGate()) {
+    try {
+      gate->cancelStartWait();
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: the start gate could not end the wait: {}", e.what());
+    }
+  }
+  // an answer already posted is stopped by the wait's token (Settle)
   if (!startWait_.Cancel()) return;
   LogInfo("sdkhost: the start waiting for its balance is cancelled ({})", why);
   if (onStartWait_) onStartWait_(StartWaitChange::Ended);
@@ -9369,7 +9437,10 @@ void SdkHost::RetryRefusedConnect(const std::function<void()>& connect) {
 }
 
 void SdkHost::ConnectBestAvailable() {
-  if (!AdmitStartConnect("connect (best available)", [this] { ConnectBestAvailable(); })) return;
+  if (!AdmitStartConnect(urnet::ConnectGestureTray, "connect (best available)",
+                         [this] { ConnectBestAvailable(); })) {
+    return;
+  }
   SessionRequest r;
   r.kind = ConnectKind::BestAvailable;
   r.reason = "connect (best available)";
@@ -9377,7 +9448,10 @@ void SdkHost::ConnectBestAvailable() {
 }
 
 void SdkHost::ConnectSelected() {
-  if (!AdmitStartConnect("connect (selection)", [this] { ConnectSelected(); })) return;
+  if (!AdmitStartConnect(urnet::ConnectGestureConnectButton, "connect (selection)",
+                         [this] { ConnectSelected(); })) {
+    return;
+  }
   SessionRequest r;
   r.kind = HasSession() ? ConnectKind::Selected : ConnectKind::BestAvailable;
   r.reason = "connect (selection)";
@@ -9385,7 +9459,7 @@ void SdkHost::ConnectSelected() {
 }
 
 void SdkHost::Connect(const std::string& connectLocationJson) {
-  if (!AdmitStartConnect("connect (location)",
+  if (!AdmitStartConnect(urnet::ConnectGestureLocation, "connect (location)",
                          [this, connectLocationJson] { Connect(connectLocationJson); })) {
     return;
   }
@@ -9412,7 +9486,10 @@ void SdkHost::Connect(const std::string& connectLocationJson) {
 // Connect to an SDK-supplied ConnectLocation as-is (the chooser already holds
 // the typed struct; skip the json round-trip). connect() takes an optional.
 void SdkHost::Connect(const urnet::ConnectLocation& location) {
-  if (!AdmitStartConnect("connect (location)", [this, location] { Connect(location); })) return;
+  if (!AdmitStartConnect(urnet::ConnectGestureLocation, "connect (location)",
+                         [this, location] { Connect(location); })) {
+    return;
+  }
   SessionRequest r;
   r.kind = ConnectKind::Location;
   r.location = location;
@@ -9479,7 +9556,8 @@ void SdkHost::ConnectFromRow(const urnet::ConnectLocation& location) {
     CancelPendingRowConnect("re-selected the current location");
     return;
   }
-  if (!AdmitStartConnect("connect (row click)", [this, location] { ConnectFromRow(location); })) {
+  if (!AdmitStartConnect(urnet::ConnectGestureLocation, "connect (row click)",
+                         [this, location] { ConnectFromRow(location); })) {
     return;
   }
   SessionRequest r;
@@ -9498,7 +9576,7 @@ void SdkHost::ConnectBestAvailableFromRow() {
     CancelPendingRowConnect("re-selected best available");
     return;
   }
-  if (!AdmitStartConnect("connect (row click, best available)",
+  if (!AdmitStartConnect(urnet::ConnectGestureLocation, "connect (row click, best available)",
                          [this] { ConnectBestAvailableFromRow(); })) {
     return;
   }

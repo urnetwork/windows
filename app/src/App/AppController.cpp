@@ -224,26 +224,20 @@ void AppController::Start() {
   // predicate, which says Disconnect whenever there is anything for a disconnect
   // to DO.
   //
-  // Out of balance the tray's Connect starts nothing and opens the upgrade path
-  // (BalanceGate.h, start connect); its Disconnect always works. Neither is
-  // offered without a status to act on (TrayConnectionState.h), and a click
-  // that finds none since the menu opened does nothing.
+  // Out of balance the tray's Connect starts nothing and opens the upgrade path:
+  // ConnectBestAvailable asks the sdk's start gate (SdkHost::AdmitStartConnect),
+  // and the refused Connect waits on the balance (SetStartConnectGate). Its
+  // Disconnect always works. Neither is offered without a status to act on
+  // (TrayConnectionState.h), and a click that finds none since the menu
+  // opened does nothing.
   cb.onConnectToggle = [this] {
     const tray::Action action = tray::ActionFor(CurrentTrayFacts());
     if (action == tray::Action::None) return;
-    struct Sinks {
-      AppController& app;
-      void Connect() { app.sdk_.ConnectBestAvailable(); }
-      void Disconnect() { app.sdk_.Disconnect(); }
-      void Upgrade() {
-        LogInfo("app: tray connect blocked: out of balance");
-        // the refused Connect waits on the balance and runs again once it is back
-        app.WaitOnBalance([self = &app] { self->sdk_.ConnectBestAvailable(); });
-        app.ShowUpgradeForBlockedConnect();
-      }
-    } sinks{*this};
-    urnw::balance::RouteConnectGesture(action == tray::Action::Disconnect, OutOfBalance(),
-                                       sinks);
+    if (action == tray::Action::Disconnect) {
+      sdk_.Disconnect();
+    } else {
+      sdk_.ConnectBestAvailable();
+    }
   };
   cb.connectAction = [this] { return tray::ActionFor(CurrentTrayFacts()); };
   // The two recovery items. Both read the LAST STATUS THE SERVICE PUSHED rather
@@ -313,15 +307,16 @@ void AppController::Start() {
   }
 
   // Every connect entry point (button, hero, tray, location and peer rows)
-  // passes through this before it starts anything (BalanceGate.h).
-  sdk_.SetStartConnectGate([this] { return CurrentStartConnectFacts(); },
-                           [this](std::function<void()> refused) {
-                             WaitOnBalance(std::move(refused));
-                             ShowUpgradeForBlockedConnect();
-                           },
-                           [this](std::function<void()> settled) {
-                             balance_.FetchThen(std::move(settled));
-                           });
+  // asks the sdk's start gate before it starts anything (SdkHost::
+  // AdmitStartConnect): a refused gesture waits on the balance behind the
+  // upgrade path, and the gate's answer to one that waited on a stale balance
+  // comes back on the UI thread.
+  sdk_.SetStartConnectGate(
+      [this](std::function<void()> refused) {
+        WaitOnBalance(std::move(refused));
+        ShowUpgradeForBlockedConnect();
+      },
+      [this](std::function<void()> answered) { OnUi(std::move(answered)); });
   // another connect, or the user's Disconnect, ends any wait on the balance
   sdk_.SetConnectGestureObserver([this] { ClearBalanceRecovery(); },
                                  [this] { ClearBalanceRecovery(); });
@@ -427,8 +422,8 @@ void AppController::Start() {
   balance_.SetChangeHandler([this](const BalanceSnapshot& snapshot,
                                    const BalancePollState& poll) {
     // a plan flip or a confirmation poll changes the gate, and a balance that
-    // rose ends a latched out-of-balance state
-    ObserveBalanceLatch();
+    // rose ends a latched out-of-balance state (the sdk's start gate)
+    FeedStartGate();
     ReactToBalance();
     // and a balance that is back runs a connect the balance blocked
     ObserveBalanceRecovery();
@@ -841,11 +836,10 @@ void AppController::OnAuthState(AuthState state, const std::string& error) {
     reminders_.Cancel();
     reminders_.Reschedule();
   }
-  // a sign-in or sign-out ends the session the out-of-balance latch describes
+  // a sign-in or sign-out ends the session the out-of-balance state describes
+  // (the sdk's start gate starts over with the space's next sign-in)
   if (state == AuthState::LoggedIn || (state == AuthState::LoggedOut && wasLoggedIn)) {
-    balanceLatch_.Reset();
     rawInsufficientBalance_ = false;
-    providersConnected_ = false;
     insufficientBalance_ = false;
     // a connect the previous session asked for must not start in this one
     connectRequested_ = false;
@@ -1183,11 +1177,10 @@ void AppController::OnStats(const LiveStats& stats) {
     UpdateTray();
   }
   // The contract status is reset with the destination, the user's Disconnect
-  // included, so the gate reads the latch, not the raw push (BalanceGate.h).
+  // included, so the gate reads the sdk's latch, not the raw push (BalanceGate.h).
   rawInsufficientBalance_ = stats.insufficientBalance;
-  providersConnected_ = stats.connectionStatus == "CONNECTED" && 0 < stats.providerCount;
   connectRequested_ = stats.connected;
-  ObserveBalanceLatch();
+  FeedStartGate();
   ReactToBalance();
   ObserveBalanceRecovery();
   // the client limit notice follows the connection request
@@ -1203,15 +1196,30 @@ void AppController::OnStats(const LiveStats& stats) {
   }
 }
 
-void AppController::ObserveBalanceLatch() {
-  urnw::balance::OutOfBalanceLatch::Observation o;
-  o.insufficientBalance = rawInsufficientBalance_;
-  o.providersConnected = providersConnected_;
+void AppController::FeedStartGate() {
+  // The sdk's start gate (connect_start_gate.go) keeps the out-of-balance
+  // latch past the user's Disconnect; this tells it what the app reads: the
+  // raw contract status, the balance with its age, the plan and the
+  // confirmation poll. The notices and the window read its latched state.
+  const std::shared_ptr<urnet::ConnectStartGate> gate = sdk_.StartGate();
+  if (!gate) {
+    insufficientBalance_ = rawInsufficientBalance_;
+    return;
+  }
   const BalanceSnapshot balance = balance_.Current();
-  o.balanceKnown = balance.loaded;
-  o.availableBytes = balance.availableByteCount;
-  balanceLatch_.Observe(o);
-  insufficientBalance_ = balanceLatch_.InsufficientBalance();
+  try {
+    gate->setContractInsufficientBalance(rawInsufficientBalance_);
+    gate->setAccountPro(balance.isPro);
+    gate->setConfirmingPurchase(balance_.CurrentPoll().confirming);
+    if (balance.loaded) {
+      // the read as the store made it, with its age on the store's clock
+      gate->setAccountBalance(balance.availableByteCount, balance.pendingByteCount, balance.isPro,
+                              std::max<long long>(0, NowMs() - balance.fetchedAtMillis));
+    }
+    insufficientBalance_ = gate->getInsufficientBalance();
+  } catch (const std::exception& e) {
+    LogWarn("app: the start gate could not be told the balance: {}", e.what());
+  }
 }
 
 void AppController::ReactToBalance() {
@@ -1266,28 +1274,36 @@ void AppController::PublishDataLimit() {
 }
 
 bool AppController::OutOfBalance() const {
-  return urnw::balance::OutOfBalance(insufficientBalance_, balance_.Current().isPro,
-                                     balance_.CurrentPoll().confirming);
+  // the sdk's start gate: latched out of balance, not Pro, no purchase being
+  // confirmed
+  const std::shared_ptr<urnet::ConnectStartGate> gate = sdk_.StartGate();
+  if (!gate) {
+    return urnw::balance::OutOfBalance(insufficientBalance_, balance_.Current().isPro,
+                                       balance_.CurrentPoll().confirming);
+  }
+  try {
+    return gate->getOutOfBalance();
+  } catch (const std::exception&) {
+    return false;
+  }
 }
 
-urnw::balance::StartConnectFacts AppController::CurrentStartConnectFacts() const {
+urnw::balance::AccountBalance AppController::CurrentAccountBalance() const {
   const BalanceSnapshot balance = balance_.Current();
-  urnw::balance::StartConnectFacts f;
-  f.latched = insufficientBalance_;
-  f.supporter = balance.isPro;
-  f.confirming = balance_.CurrentPoll().confirming;
-  f.balance.known = balance.loaded;
-  f.balance.pro = balance.isPro;
-  f.balance.availableBytes = balance.availableByteCount;
-  f.balance.openTransferBytes = balance.pendingByteCount;
-  f.balance.fetchedAtMs = balance.fetchedAtMillis;
-  f.fetchSettled = balance_.FetchSettledAtMillis() != 0;
-  f.fetchSettledAtMs = balance_.FetchSettledAtMillis();
+  urnw::balance::AccountBalance b;
+  b.known = balance.loaded;
+  b.pro = balance.isPro;
+  b.availableBytes = balance.availableByteCount;
+  b.openTransferBytes = balance.pendingByteCount;
+  b.fetchedAtMs = balance.fetchedAtMillis;
+  return b;
+}
+
+long long AppController::NowMs() const {
   // the same monotonic clock the store stamps its fetches with
-  f.nowMs = std::chrono::duration_cast<std::chrono::milliseconds>(
-                std::chrono::steady_clock::now().time_since_epoch())
-                .count();
-  return f;
+  return std::chrono::duration_cast<std::chrono::milliseconds>(
+             std::chrono::steady_clock::now().time_since_epoch())
+      .count();
 }
 
 void AppController::ShowUpgradeForBlockedConnect() {
@@ -1302,7 +1318,7 @@ void AppController::ShowUpgradeForBlockedConnect() {
 
 void AppController::WaitOnBalance(std::function<void()> refused) {
   if (!refused) return;
-  balanceRecovery_.StartRefused(std::move(refused), CurrentStartConnectFacts().nowMs);
+  balanceRecovery_.StartRefused(std::move(refused), NowMs());
   PublishBalanceRecovery();
 }
 
@@ -1312,9 +1328,9 @@ void AppController::ClearBalanceRecovery() {
 }
 
 void AppController::ObserveBalanceRecovery() {
-  // the balance as the start-connect gate reads it, on the same monotonic clock
-  const urnw::balance::StartConnectFacts facts = CurrentStartConnectFacts();
-  auto step = balanceRecovery_.Observe(OutOfBalance(), connectRequested_, facts.balance, facts.nowMs);
+  // the balance as the store read it, on the same monotonic clock
+  auto step = balanceRecovery_.Observe(OutOfBalance(), connectRequested_, CurrentAccountBalance(),
+                                       NowMs());
   PublishBalanceRecovery();
   if (step.kind == urnw::balance::RecoveryStepKind::None) return;
   LogInfo("app: the balance is back: retrying the connect it blocked");
