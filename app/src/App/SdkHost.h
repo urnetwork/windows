@@ -2208,8 +2208,6 @@ class SdkHost {
   // Names a device, or with an empty label removes its name; the sdk trims the
   // label and cuts it to 64 characters.
   void SetHotspotProxyDeviceLabel(const std::string& deviceId, const std::string& label);
-  // The focus device (a link's), or "" once the sheet has shown it.
-  void SetHotspotProxyFocusDeviceId(const std::string& deviceId);
   // The DNS editor's Update: written only while the device's settings are
   // still `opened`, the reading the editor opened on (EditorApply.h); the
   // views take the device's reading either way.

@@ -386,13 +386,14 @@ void HotspotProxySheet::BuildConfirmPage(StackPanel const& content) {
 
 void HotspotProxySheet::Apply(std::optional<SdkHost::ProxyDevicesSnapshot> const& snapshot) {
   const hotspotproxy::Line previousLine = view_.line;
-  // A join notification's link opened the sheet on a device: the list, with
-  // that device first and marked for as long as the sheet shows.
-  const bool focusTold = snapshot && !snapshot->focusDeviceId.empty();
-  if (focusTold) {
-    focusDeviceId_ = snapshot->focusDeviceId;
-    flow_ = hotspotproxy::Flow{};
-  }
+  // A join notification's link opened the sheet on a device: that device
+  // first and marked. The focus is the controller's, which keeps it for the
+  // showing that showed it and clears it itself (sdk ProxyViewController), so
+  // the sheet draws the snapshot's; only a NEW focus brings the list back from
+  // a device's pages.
+  const std::string focusDeviceId = snapshot ? snapshot->focusDeviceId : std::string();
+  if (!focusDeviceId.empty() && focusDeviceId != focusDeviceId_) flow_ = hotspotproxy::Flow{};
+  focusDeviceId_ = focusDeviceId;
   if (snapshot) {
     view_ = hotspotproxy::ViewFor(std::optional<urnet::HotspotProxyStatus>(snapshot->status));
     devices_ = hotspotproxy::DevicesFor(snapshot->status, snapshot->devices, focusDeviceId_,
@@ -405,12 +406,6 @@ void HotspotProxySheet::Apply(std::optional<SdkHost::ProxyDevicesSnapshot> const
   flow_ = hotspotproxy::Follow(flow_, devices_);
   Render();
   if (view_.line != previousLine && !hotspotproxy::LineKey(view_.line).empty()) Announce(lineText_);
-  if (focusTold) FocusSeen();
-}
-
-void HotspotProxySheet::FocusSeen() {
-  // drawn: the controller's focus is cleared, and the sheet keeps its own
-  sdk_.SetHotspotProxyFocusDeviceId("");
 }
 
 void HotspotProxySheet::Render() {

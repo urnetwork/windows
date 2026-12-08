@@ -8227,12 +8227,6 @@ void SdkHost::AllowHotspotProxyDevice(const std::string& deviceId) {
   });
 }
 
-void SdkHost::SetHotspotProxyFocusDeviceId(const std::string& deviceId) {
-  PostProxyWrite("set hotspot proxy focus device", [deviceId](urnet::ProxyViewController& controller) {
-    controller.setFocusDeviceId(deviceId);
-  });
-}
-
 void SdkHost::SetHotspotProxyDeviceLabel(const std::string& deviceId, const std::string& label) {
   if (deviceId.empty()) return;
   PostProxyWrite("set hotspot proxy device label",
