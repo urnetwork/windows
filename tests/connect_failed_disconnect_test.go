@@ -49,9 +49,9 @@ func TestConnectFailedStateOffersDisconnectBesideRetry(t *testing.T) {
 	}
 
 	status := definitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplyConnectStatus()")
-	shown := regexp.MustCompile(`ConnectFailedDisconnectButton\(\)\.Visibility\(\s*button\.disconnectBeside\b`)
+	shown := regexp.MustCompile(`ConnectFailedDisconnectButton\(\)\.Visibility\(\s*control\.DisconnectBeside\b`)
 	if !shown.MatchString(status) {
-		t.Errorf("ConnectPage::ApplyConnectStatus: the Disconnect beside Retry does not follow DecideConnectButton's disconnectBeside")
+		t.Errorf("ConnectPage::ApplyConnectStatus: the Disconnect beside Retry does not follow the sdk main control's DisconnectBeside")
 	}
 
 	labels := definitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplyStrings()")

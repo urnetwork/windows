@@ -5132,6 +5132,11 @@ void SdkHost::SubscribeStats() {
   // ConnectViewController: status, provider grid/window size, selected location.
   presentationSubs_.push_back(connectVc_->addConnectionStatusListener(pub));
   presentationSubs_.push_back(connectVc_->addGridListener(pub));
+  // The controller's snapshot: its display state can change with no status or
+  // grid event, when its degrade hold runs out, and every surface has to hear
+  // it then
+  presentationSubs_.push_back(
+      connectVc_->addSnapshotListener([this](std::optional<urnet::ConnectSnapshot>) { PublishStats(); }));
   // the notice that the selected location has no post-quantum exits
   presentationSubs_.push_back(connectVc_->addPostQuantumUnavailableListener(pub));
   presentationSubs_.push_back(connectVc_->addSelectedLocationListener(
@@ -5203,6 +5208,10 @@ LiveStats SdkHost::ReadStats() {
   if (connectVc_) {
     s.connectionStatus = connectVc_->getConnectionStatus();
     s.connected = connectVc_->getConnected();
+    // The SDK's display state, the one every app draws: connected by its
+    // count-based rule, finding providers, its degrade hold and degraded after
+    // it, failed. A view-controller read like the two above, no rpc.
+    if (auto snapshot = connectVc_->getSnapshot()) s.displayState = snapshot->DisplayState;
     // The SDK decides the no-post-quantum-exits notice; this only carries it
     // to the page. A view-controller read like the two above, no rpc.
     if (auto notice = connectVc_->getPostQuantumUnavailable()) {
@@ -5356,6 +5365,7 @@ LiveStats SdkHost::ReadStats() {
     s.rawConnectionStatus = s.connectionStatus;
     s.rawConnected = s.connected;
     s.connectionStatus = "RPC_ONLY";
+    s.displayState.clear();
     s.statusFromLocation = false;
     s.connected = false;  // gates "Connected to N providers" and the rate line
     s.providerCount = 0;
@@ -5397,6 +5407,7 @@ LiveStats SdkHost::ReadStats() {
     s.rawConnectionStatus = s.connectionStatus;
     s.rawConnected = s.connected;
     s.connectionStatus = "SERVICE_DOWN";
+    s.displayState.clear();
     s.statusFromLocation = false;
     s.connected = false;
     s.providerCount = 0;
@@ -5415,47 +5426,32 @@ LiveStats SdkHost::ReadStats() {
   // LAST, after both clamps, so the tracker consumes exactly the fields the UI
   // will render: an rpc-only or service-down snapshot has already had its
   // status replaced with a sentinel ActivityFromStatus reads as Inactive and
-  // its grid zeroed. The derivation itself — the transition table, the degrade
-  // hold, why an absent grid feed holds rather than sharpens — lives in
-  // ConnectionHealth.h where the service selftest pins it.
+  // its display state cleared. The verdict on the connection is the SDK's
+  // display state; ConnectionHealth.h adds only this platform's facts, and
+  // what to say with no controller presented, where the service selftest pins
+  // it.
   {
     health::Signals hs;
     hs.serviceConnected = service_.IsConnected();
     hs.activity = health::ActivityFromStatus(s.connectionStatus);
-    // Evidence only counts as evidence while a live grid feed produced it.
+    // The display state only counts while a presented controller produced it.
     // connectVc_ is read lock-free here like every other field in this
     // function (see the function's own locking notes).
-    hs.gridKnown = !s.rpcOnly && connectVc_.has_value() && hs.serviceConnected;
-    int64_t cells = 0;
-    int64_t proven = 0;
-    for (const auto& point : s.gridPoints) {
-      if (health::CellOccupiesWindow(point.State)) ++cells;
-      if (health::CellProven(point.State)) ++proven;
-    }
-    // Whichever of the SDK's own window figure and the live cell count says
-    // the window is populated: the tracker only asks "is there a window", and
-    // the two figures bracket the answer whatever windowCurrentSize counts.
-    hs.windowSize = (std::max)(s.providerCount, cells);
-    hs.provenCount = proven;
+    hs.displayKnown = !s.rpcOnly && connectVc_.has_value() && hs.serviceConnected;
+    hs.display = health::FromDisplayState(s.displayState);
     // the SDK's terminal verdict (already clamped above with everything else)
     hs.windowFailed = s.windowFailed;
     // a hidden window's destination set from the location alone
     hs.statusFromLocation = s.statusFromLocation;
-    const int64_t nowMillis =
-        std::chrono::duration_cast<std::chrono::milliseconds>(
-            std::chrono::steady_clock::now().time_since_epoch())
-            .count();
     std::scoped_lock healthLock(healthMutex_);
-    s.health = healthTracker_.Update(hs, nowMillis);
-    // With no grid feed, Connected is the location's claim or a held one, and
-    // the device's no-post-quantum-exits notice is its word that its window has
-    // not connected (sdk device_local_post_quantum.go): the snapshot reads
-    // connecting, which the tray says the notice in place of.
-    if (!hs.gridKnown && s.postQuantumUnavailable && s.health == health::State::Connected) {
+    s.health = healthTracker_.Update(hs);
+    // With no controller presented, Connected is the location's claim or a
+    // held one, and the device's no-post-quantum-exits notice is its word that
+    // its window has not connected (sdk device_local_post_quantum.go): the
+    // snapshot reads connecting, which the tray says the notice in place of.
+    if (!hs.displayKnown && s.postQuantumUnavailable && s.health == health::State::Connected) {
       s.health = health::State::Connecting;
     }
-    s.provenProviderCount = proven;
-    s.healthReevalAtMillis = healthTracker_.ReevalAtMillis();
   }
   ClampCaptureStats(s);
   return s;
@@ -5478,7 +5474,6 @@ void SdkHost::ClampCaptureStats(LiveStats& stats) const {
     }
     stats.connected = false;
     stats.downBitsPerSecond = stats.upBitsPerSecond = 0;
-    stats.healthReevalAtMillis = 0;
     stats.connectionStatus = !capture.serviceConnected ? "SERVICE_DOWN"
         : stats.rpcOnly ? "RPC_ONLY"
         : stats.health == health::State::Failed ? "CONNECT_FAILED"
@@ -10137,13 +10132,14 @@ void SdkHost::ConnectLocked(const SessionRequest& requested) {
     }
   }
   //
-  // #27: a DELIBERATE connect/disconnect starts a new health attempt. Proof
-  // earned by the previous target must not survive into the new window, or a
-  // chosen location change renders as "Degraded" — the word for an involuntary
-  // loss — while the rebuild it caused settles (see Tracker::NoteNewAttempt).
-  // Here, at the single point every connect surface funnels through (button,
-  // tray, coalesced row clicks), not at the entry points, so a settling row
-  // intent that is superseded never resets anything.
+  // #27: a DELIBERATE connect/disconnect starts a new health attempt. What
+  // the controller showed for the previous target must not stand for the new
+  // one while the window is hidden (see Tracker::NoteNewAttempt); the SDK's
+  // controller starts its own degrade hold over for the same gesture, so a
+  // chosen location change never renders as "Degraded". Here, at the single
+  // point every connect surface funnels through (button, tray, coalesced row
+  // clicks), not at the entry points, so a settling row intent that is
+  // superseded never resets anything.
   {
     std::scoped_lock healthLock(healthMutex_);
     healthTracker_.NoteNewAttempt();
