@@ -165,6 +165,13 @@ inline constexpr ThemeColor kStatusIdle{{255, 0x2A, 0x60, 0xFF}, {255, 0x2A, 0x6
 // ---- chart / series semantics ----
 // bytes / contract / local / "on"
 inline constexpr ThemeColor kUrGreen{{255, 0x87, 0xFB, 0x67}, {255, 0x14, 0x5F, 0x28}};
+// A provider carrying traffic: the connect globe's added provider dots and the
+// connected status dot under it, one resource so the two cannot drift. The
+// brand green on the dark theme; on the light one a dim green that reads on
+// the white connect shape (4.1:1) and on the page (3.7:1) (owner, 2026-12-07:
+// "the green dot next to \"connected to N providers\" should match the dot
+// color in the connector shape, dim green").
+inline constexpr ThemeColor kProviderGreen{{255, 0x87, 0xFB, 0x67}, {255, 0x1B, 0x83, 0x08}};
 // packets / companion; light: the link pink
 inline constexpr ThemeColor kUrPink{{255, 0xED, 0x8F, 0xFF}, {255, 0xA4, 0x17, 0xB4}};
 // blocked bytes; light: the location globe's coral (3.2:1, an icon color, so

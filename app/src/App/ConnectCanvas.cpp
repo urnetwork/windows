@@ -191,16 +191,15 @@ bool SameColor(winrt::Windows::UI::Color a, winrt::Windows::UI::Color b) {
 
 // The globe on the page: in the dark theme iOS's tintedBackgroundBase, the
 // page lifted 0x0C (#1C1C1C), and 0x14 under the pointer; in the light theme
-// the brand light yellow (Yellow200, #EFF7BB; owner, 2026-12-07, the approved
-// light connect screen), a step (0x08) lighter under the pointer.
-constexpr colors::ThemeColor kGlobeOnPage{{255, 0x1C, 0x1C, 0x1C}, {255, 0xEF, 0xF7, 0xBB}};
-constexpr colors::ThemeColor kGlobeOnPageHover{{255, 0x24, 0x24, 0x24}, {255, 0xF7, 0xFF, 0xC3}};
+// the white connect shape (#E9EBEF; owner, 2026-12-07: "actually use a white
+// connector shape"), a step lighter under the pointer.
+constexpr colors::ThemeColor kGlobeOnPage{{255, 0x1C, 0x1C, 0x1C}, {255, 0xE9, 0xEB, 0xEF}};
+constexpr colors::ThemeColor kGlobeOnPageHover{{255, 0x24, 0x24, 0x24}, {255, 0xF1, 0xF3, 0xF7}};
 
-// Inside the connect shape a brand color is its real value in both themes,
-// the dark theme's, never the light theme's dimmed one (owner, 2026-12-07:
-// "use the real non dim brand colors for the connect shape"): the
-// disconnected circle and its ring, the provider dots' states and the
-// connected circles. Words on the shape keep the theme's text.
+// The connected state's circles are the real brand colors in both themes, the
+// dark theme's, never the light theme's dimmed ones (owner, 2026-12-07: "only
+// the cover colors should remain the undimmed brand colors"). Everything else
+// on the shape takes the theme: the circle, the dots, the words.
 constexpr colors::ThemeColor InShape(colors::ThemeColor brand) {
   return colors::ThemeColor{brand.dark, brand.dark};
 }
@@ -308,8 +307,9 @@ void ConnectCanvas::BuildVisuals(Grid const& host) {
   for (int i = 0; i < 5; ++i) {
     Blob blob;
     blob.shape = MakeEllipse();
-    // its own brush: ShuffleBlobs recolors it, so it is never a token's live one
-    blob.fill = SolidColorBrush(InShape(colors::kUrCoral));
+    // its own brush: ShuffleBlobs, below, colors it, so it is never a token's
+    // live one
+    blob.fill = SolidColorBrush();
     blob.shape.Fill(blob.fill);
     blob.shift = TranslateTransform();
     blob.shape.RenderTransform(blob.shift);
@@ -343,11 +343,11 @@ void ConnectCanvas::BuildVisuals(Grid const& host) {
 
   coreHalo_ = MakeEllipse();
   coreHalo_.Fill(nullptr);
-  coreHalo_.Stroke(colors::MakeBrush(colors::WithAlpha(InShape(colors::kConnectCore), 0x59)));  // ~35%
+  coreHalo_.Stroke(colors::MakeBrush(colors::WithAlpha(colors::kConnectCore, 0x59)));  // ~35%
   idleLayer_.Children().Append(coreHalo_);
 
   pulse_ = MakeEllipse();
-  pulse_.Fill(colors::MakeBrush(InShape(colors::kConnectCore)));
+  pulse_.Fill(colors::MakeBrush(colors::kConnectCore));
   pulseScale_ = ScaleTransform();
   pulseScale_.ScaleX(1);
   pulseScale_.ScaleY(1);
@@ -360,7 +360,7 @@ void ConnectCanvas::BuildVisuals(Grid const& host) {
   // the middle one is what puts a hairline of background between the disc and
   // its ring. Three elements because iOS draws three.
   coreRing_ = MakeEllipse();
-  coreRing_.Stroke(colors::MakeBrush(InShape(colors::kConnectCore)));
+  coreRing_.Stroke(colors::MakeBrush(colors::kConnectCore));
   idleLayer_.Children().Append(coreRing_);
 
   coreGap_ = MakeEllipse();
@@ -368,7 +368,7 @@ void ConnectCanvas::BuildVisuals(Grid const& host) {
   idleLayer_.Children().Append(coreGap_);
 
   core_ = MakeEllipse();
-  core_.Fill(colors::MakeBrush(InShape(colors::kConnectCore)));
+  core_.Fill(colors::MakeBrush(colors::kConnectCore));
   idleLayer_.Children().Append(core_);
 
   // ---- error / processing --------------------------------------------------
@@ -667,9 +667,10 @@ winrt::Windows::UI::Color ConnectCanvas::ColorForPointState(PointState state) {
   switch (state) {
     // urLightYellow #EFF7BB on the dark theme; the light theme's grid grey
     case PointState::InEvaluation: return kGridDot;
-    case PointState::EvaluationFailed: return InShape(colors::kUrCoral);
-    case PointState::NotAdded: return InShape(colors::kUrCoral);
-    case PointState::Added: return InShape(colors::kUrGreen);
+    case PointState::EvaluationFailed: return colors::kUrCoral;
+    case PointState::NotAdded: return colors::kUrCoral;
+    // the connected status dot's green (UrColors.h kProviderGreen)
+    case PointState::Added: return colors::kProviderGreen;
     // .urBlack.opacity(0) — the RGB matters, because the blend runs through
     // it: the page's, so the light theme's blends through its light page
     case PointState::Removed: return colors::WithAlpha(colors::kBackground, 0);
