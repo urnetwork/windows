@@ -629,8 +629,8 @@ class ConnectPage {
   PeerLineReading peerLine_;
   // The locations feed's last push, for the chooser sheet as it opens and for
   // a peers push (SdkHost's getter takes mutex_).
-  std::optional<urnet::FilteredLocations> locations_;
-  std::string locationsState_;  // the SDK's state for locations_
+  // the locations feed's last push: the rows that show and the notice over them
+  std::optional<urnet::LocationsSnapshot> locationsSnapshot_;
   // The drawer seed's reads against their listeners' pushes (SeedOrder.h).
   urnw::SeedOrder dnsOrder_;
   urnw::SeedOrder dnsStatusOrder_;

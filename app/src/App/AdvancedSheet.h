@@ -1,8 +1,11 @@
 // The Advanced editor (owner, 2026-12-07; AdvancedEditor.dc.html), opened from
-// the connect pane's Advanced row. Every setting, its bounds and every status
-// is the sdk's (SdkHost's Advanced settings, exit filter status, carriers and
-// speed check); the editor shows them and hands each change straight to the
-// sdk, which applies it at once. Sections, in the mock's order:
+// the connect pane's Advanced row. It reads one thing, the sdk's
+// AdvancedSettingsViewController (SdkHost::OpenAdvancedSettings; owner,
+// 2026-12-08: "Yes, one view controller"): every setting with its bounds, the
+// carriers, Fixed IP's backup and whether it applies, the exit filter status,
+// and the speed check with its button and its rows as they draw. The editor
+// draws the controller's snapshot and calls its actions; it decides nothing.
+// Sections, in the mock's order:
 //
 //   Providers          the fewest and the most providers, two steppers in the
 //                      sdk's bounds, and what each mode keeps of them
@@ -11,11 +14,14 @@
 //   Speed check        Test connected providers, the last test's rows
 //                      (latency, speed, slow ones marked), Remove slow
 //                      providers
-//   Mobile carrier     Any or a carrier the providers report (a page of its own)
+//   Mobile carrier     Any or a carrier the providers report, as the controller
+//                      asked for them (a page of its own: loading, or failed
+//                      with Try again)
 //   Excluded locations the Settings list, which the page opens in its own sheet
 //   Fixed IP backup    None or a place Fixed IP falls back to (a page of its
 //                      own, the places the sdk allows); in every mode, its
-//                      row off while Fixed IP is off (owner, 2026-12-08)
+//                      row off where Fixed IP does not apply (the snapshot's
+//                      FixedIpBackupAvailable; owner, 2026-12-08)
 //   (the carrier's and the backup's rows grey out while Unique IP is on, with
 //   "Not used while Unique IP is on." under each: the sdk sets both aside then)
 //   Reset to defaults, and Done
@@ -25,7 +31,8 @@
 // (Next); the page opens it, and opens this editor again after the excluded
 // locations. The carrier and the backup lists are pages inside this dialog.
 //
-// UI thread only; the sdk's answers arrive through the page, which marshals.
+// UI thread only; the controller's snapshots arrive through the page, which
+// marshals.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -51,9 +58,6 @@ class AdvancedSheet : public std::enable_shared_from_this<AdvancedSheet> {
   struct Actions {
     // whether the network is Pro: the exit type is
     std::function<bool()> isPro;
-    // whether Fixed IP is on (the connect pane's switch): the backup is Fixed
-    // IP's, so its row is off without it
-    std::function<bool()> isFixedIp;
   };
   // what the editor closed for
   enum class Next { Nothing, ExcludedLocations, GetPro };
@@ -66,10 +70,9 @@ class AdvancedSheet : public std::enable_shared_from_this<AdvancedSheet> {
   // the Pro feature the upgrade flow is for (URNET_PAYWALL_FEATURE_*, or "")
   std::string const& NextFeature() const { return nextFeature_; }
 
-  // The sdk's pushes, on the UI thread.
-  void ApplySettings(SdkHost::AdvancedSettings const& settings);
-  void ApplyExitFilterStatus(std::string const& status);
-  void ApplySpeedCheck(SdkHost::SpeedCheck const& check);
+  // The controller's snapshot, on the UI thread: the one read at its open,
+  // then each change; an empty one (not Loaded) when it closed.
+  void ApplySnapshot(urnet::AdvancedSettingsSnapshot snapshot);
 
  private:
   AdvancedSheet(SdkHost& sdk, Actions actions) : sdk_(sdk), actions_(std::move(actions)) {}
@@ -88,13 +91,13 @@ class AdvancedSheet : public std::enable_shared_from_this<AdvancedSheet> {
   void RenderCarriers();
   void SearchBackups();
   void RenderBackups();
-  // the editor's controls from settings_, with no write
+  // the editor's controls from snapshot_, with no write
   void Render();
   // The speed check's rows (owner, 2026-12-07: "a list of all the providers,
   // and status updates in real time as the checks are running"): one per
-  // provider in the sdk's order, kept across reads by its provider so a row
-  // updates in place and never moves, its status while its test runs, its
-  // latency and speed as they are measured, and its remove button.
+  // provider in the sdk's order, kept across snapshots by its provider so a
+  // row updates in place and never moves, drawn as the sdk's row says, and its
+  // remove button.
   void RenderSpeedCheck();
   struct SpeedRow {
     // the provider's ClientId, or "" for a row the sdk gave none
@@ -103,14 +106,15 @@ class AdvancedSheet : public std::enable_shared_from_this<AdvancedSheet> {
     // the provider's place, and under it the metrics line: "42 ms · 24 Mbps"
     winrt::Microsoft::UI::Xaml::Controls::TextBlock place{nullptr};
     winrt::Microsoft::UI::Xaml::Controls::TextBlock metrics{nullptr};
-    // the row's one ring, at its right edge: filling with the metric being
-    // measured, spinning while a value is still to come, else empty
+    // the row's one indicator, at its right edge, as the sdk's says: the ring,
+    // filling or spinning, or the dash; else its box empty
     winrt::Microsoft::UI::Xaml::Controls::ProgressRing ring{nullptr};
+    winrt::Microsoft::UI::Xaml::Controls::TextBlock dash{nullptr};
     // trailing-most
     winrt::Microsoft::UI::Xaml::Controls::Button remove{nullptr};
   };
   SpeedRow MakeSpeedRow(std::string const& clientId);
-  static void UpdateSpeedRow(SpeedRow const& row, urnet::ProviderSpeedResult const& result, bool running);
+  static void UpdateSpeedRow(SpeedRow const& row, urnet::AdvancedSpeedRow const& result);
   // closes the editor for `next`
   void CloseFor(Next next, std::string feature = {});
   // a Pro setting the user turned on: the upgrade flow for a network that is
@@ -126,10 +130,9 @@ class AdvancedSheet : public std::enable_shared_from_this<AdvancedSheet> {
   winrt::Microsoft::UI::Xaml::Controls::Grid host_{nullptr};
   winrt::Microsoft::UI::Xaml::FrameworkElement editor_{nullptr};
 
-  SdkHost::AdvancedSettings settings_;
-  std::string exitFilterStatus_;
-  SdkHost::SpeedCheck speedCheck_;
-  // a setting's control set from settings_, not by the user: no write
+  // the controller's newest snapshot: empty (not Loaded) until its first
+  urnet::AdvancedSettingsSnapshot snapshot_;
+  // a setting's control set from snapshot_, not by the user: no write
   bool applying_ = false;
 
   winrt::Microsoft::UI::Xaml::Controls::TextBlock minValue_{nullptr};
@@ -163,10 +166,6 @@ class AdvancedSheet : public std::enable_shared_from_this<AdvancedSheet> {
 
   // the carriers page
   winrt::Microsoft::UI::Xaml::Controls::StackPanel carrierRows_{nullptr};
-  std::vector<urnet::ProviderCarrier> carriers_;
-  bool carriersLoading_ = false;
-  // a newer request drops an older answer
-  uint64_t carriersSequence_ = 0;
 
   // the backup page
   winrt::Microsoft::UI::Xaml::Controls::TextBox backupSearch_{nullptr};

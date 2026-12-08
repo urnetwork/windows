@@ -49,6 +49,10 @@ func signOutRegistrationProgramWithUi(t *testing.T, mutate, mutateUi func(string
 	}
 	bodies := []string{host[waitStart : waitStart+waitEnd+1]}
 	for _, signature := range []string{
+		// the sign-in results' words, by the sdk's rule (SignInErrorText)
+		"AuthResult SignInCallFailed(",
+		"AuthResult SignInRefused(",
+		"std::string RelayErrorOf(",
 		"void SdkHost::RegisterNetworkClient(",
 		"void SdkHost::ServerSignOutLocked(",
 		"void SdkHost::RemoveAbandonedClientLocked(",
@@ -151,6 +155,37 @@ func TestSignInRefusalRejectsTheProviderLineOverTheServersWords(t *testing.T) {
 		"refusal = urnet::browserSignInRefusalText(e.what());",
 		"(void)refusal;",
 		"X's return refused for no confirmed email: the server's words")
+}
+
+// A failed sign-in hands its screen and the auth state relay the sdk's words
+// (SignInErrorText, owner 2026-12-08): the server's for a refusal, none for a
+// refusal by code or a call that failed, through the production password,
+// code, verify and recovery phrase bodies. They handed both the call's error
+// as Go wrote it ("Post ...: dial tcp ...", "400 Bad Request:
+// invalid_request") and a bare code as it came.
+func TestSignInErrorWordsAreTheSdks(t *testing.T) {
+	program := signOutRegistrationProgram(t, nil)
+	if output, err := exec.Command(program, "sign-in-error-words").CombinedOutput(); err != nil {
+		t.Fatalf("a failed sign-in's words: %v\n%s", err, output)
+	} else {
+		t.Logf("%s", output)
+	}
+}
+
+// The negative controls: the raw error relayed, and a refusal's words dropped,
+// are both caught.
+func TestSignInErrorWordsRejectTheRawErrorRelayed(t *testing.T) {
+	requireSignOutRegistrationFailure(t,
+		"return sessionlimit::SignInRefusalKey(r.error) ? r.error : r.refusalText;",
+		"return r.error;",
+		"a password sign-in offline shows the screen's own line: the relay's words")
+}
+
+func TestSignInErrorWordsRejectARefusalWithoutItsWords(t *testing.T) {
+	requireSignOutRegistrationFailure(t,
+		"r.refusalText = urnet::signInErrorText(std::string(), error);",
+		"(void)error;",
+		"a wrong password shows the server's words: the screen's words")
 }
 
 // The old catch logged the storage exception and continued with a successful

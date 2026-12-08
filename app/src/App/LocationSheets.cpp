@@ -248,20 +248,21 @@ void LocationChooserSheet::Build(XamlRoot const& root) {
   Render();
 }
 
-void LocationChooserSheet::Update(std::optional<urnet::FilteredLocations> locations,
+void LocationChooserSheet::Update(std::optional<urnet::LocationsSnapshot> snapshot,
                                   std::optional<urnet::NetworkPeerList> peers) {
-  locations_ = std::move(locations);
+  // the rows and the notice as the sdk decides them; none until a feed opens
+  locations_.reset();
+  feedNotice_ = urnet::LocationsFeedNoticeLoading;
+  if (snapshot) {
+    if (snapshot->ShowLocations) locations_ = std::move(snapshot->Locations);
+    feedNotice_ = std::move(snapshot->FeedNotice);
+  }
   peers_ = std::move(peers);
   Render();
 }
 
 void LocationChooserSheet::OnSearchChanged() {
-  std::string query = Narrow(search_.Text());
-  // Nothing is on its way when only surrounding spaces changed.
-  if (TrimLocationQuery(query) != TrimLocationQuery(query_)) {
-    feedState_ = std::string(kLocationFeedLoading);
-  }
-  query_ = std::move(query);
+  query_ = Narrow(search_.Text());
   sdk_.SetLocationFilter(query_);
   // The first push can wait behind a connect; the sections follow the box now.
   Render();
@@ -337,26 +338,14 @@ void LocationChooserSheet::Render() {
     AppendSection(Loc("devices"), locations_->Devices, selected);
   }
 
-  // The feed's state, when the sections do not answer the query: BestMatches
-  // only renders while searching, so it only counts then.
-  const bool anyLocation =
-      locations_ && ((searching && NonEmpty(locations_->BestMatches)) ||
-                     NonEmpty(locations_->Countries) || NonEmpty(locations_->Regions) ||
-                     NonEmpty(locations_->Cities) || NonEmpty(locations_->Devices));
+  // What the list says over its rows, the sdk's (LocationsSnapshot).
   hstring notice;
-  switch (ChooserFeedNotice(feedState_, locations_.has_value(), anyLocation || 0 < peerCount,
-                            searching)) {
-    case LocationFeedNotice::None:
-      break;
-    case LocationFeedNotice::Loading:
-      notice = Loc("loading");
-      break;
-    case LocationFeedNotice::Failed:
-      notice = pages::Adv("adv_providers_load_failed", L"Could not load the provider list.");
-      break;
-    case LocationFeedNotice::NoResults:
-      notice = Loc("no_providers_found");
-      break;
+  if (feedNotice_ == urnet::LocationsFeedNoticeLoading) {
+    notice = Loc("loading");
+  } else if (feedNotice_ == urnet::LocationsFeedNoticeFailed) {
+    notice = pages::Adv("adv_providers_load_failed", L"Could not load the provider list.");
+  } else if (feedNotice_ == urnet::LocationsFeedNoticeNoResults) {
+    notice = Loc("no_providers_found");
   }
   status_.Text(notice);
   status_.Visibility(notice.empty() ? Visibility::Collapsed : Visibility::Visible);
@@ -533,13 +522,6 @@ bool SameColor(colors::ThemeColor const& a, colors::ThemeColor const& b) {
   return SameColor(a.dark, b.dark) && SameColor(a.light, b.light);
 }
 
-// The SDK's own state strings (sdk/locations_view_controller.go). Compared by
-// value rather than parsed: they are the wire, and an unrecognised one falls
-// through to "loading", which is the honest answer for "the feed is open and it
-// has not said otherwise".
-constexpr std::string_view kLocationsLoading = "LOCATIONS_LOADING";
-constexpr std::string_view kLocationsError = "LOCATIONS_ERROR";
-
 // A synthetic location for --preview-ui. Every field is set explicitly so the
 // detail pane exercises all of them; nothing here reaches the network.
 urnet::ConnectLocation SampleLocation(std::string const& name, std::string const& type,
@@ -654,15 +636,18 @@ void NetworkPage::ReconcileFeeds() {
   if (selected_) Render();
 }
 
-void NetworkPage::OnLocations(std::optional<urnet::FilteredLocations> locations,
-                              std::string state) {
+void NetworkPage::OnLocations(std::optional<urnet::LocationsSnapshot> snapshot) {
   if (samplePinned_) return;
-  locations_ = std::move(locations);
-  // The state is the ONLY thing that separates "still loading", "the SDK gave
-  // up on this query" and "the answer is genuinely zero providers": all three
-  // arrive here as buckets with nothing in them. Dropping it (this used to be
-  // `(void)state;`) is what made the three render as one silent screen.
-  locationsState_ = std::move(state);
+  // The rows that show and the notice over them, as the sdk decides them: it
+  // alone separates "still loading", "the query failed" and "the answer is
+  // genuinely zero providers", which all have no rows. No snapshot (a feed
+  // closing) is loading: the next arming opens one.
+  locations_.reset();
+  feedNotice_ = urnet::LocationsFeedNoticeLoading;
+  if (snapshot) {
+    if (snapshot->ShowLocations) locations_ = std::move(snapshot->Locations);
+    feedNotice_ = std::move(snapshot->FeedNotice);
+  }
   Render();
 }
 
@@ -951,43 +936,31 @@ void NetworkPage::Render() {
   }
 
   // 3. the SDK's own buckets, in the SDK's own order
-  int64_t bucketRows = 0;
   if (locations_) {
     AppendLocationSpecs(specs, "h:countries", Loc("countries"), locations_->Countries, selected,
                         total);
     AppendLocationSpecs(specs, "h:regions", Loc("regions"), locations_->Regions, selected, total);
     AppendLocationSpecs(specs, "h:cities", Loc("cities"), locations_->Cities, selected, total);
     AppendLocationSpecs(specs, "h:devices", Loc("devices"), locations_->Devices, selected, total);
-    bucketRows = CountOf(locations_->Countries) + CountOf(locations_->Regions) +
-                 CountOf(locations_->Cities) + CountOf(locations_->Devices);
-    if (searching) bucketRows += CountOf(locations_->BestMatches);
   }
 
-  // 4. WHY the buckets are empty, when they are.
-  //
-  // The list is never structurally empty when idle - the synthetic "Best
-  // available provider" row is always in it - so the overlay below, which keys
-  // off `host.Children().Size() == 0`, could not fire for the case that
-  // actually matters. A feed still loading, a failed query and a network with
-  // genuinely no providers ALL rendered as that one row and nothing else, with
-  // no way for anyone (user or bug report) to tell them apart. This is that
-  // missing sentence, inline where the buckets would be.
-  const FeedState feed = CurrentFeedState();
-  if (bucketRows <= 0 && !samplePinned_) {
+  // 4. What the list says about its rows: the sdk's notice
+  // (LocationsSnapshot), whenever it says something - loading (over the rows
+  // of another query too), failed, or no results - inline where the buckets
+  // would be. The list is never structurally empty when idle (the synthetic
+  // best-available row), so without it a feed still loading, a failed query
+  // and a network with no providers would all render as that one row.
+  if (feedNotice_ != urnet::LocationsFeedNoticeNone && !samplePinned_) {
     hstring line;
-    switch (feed) {
-      case FeedState::Loading:
-        line = Loc("loading");
-        break;
-      case FeedState::Failed:
-        // No promise of a retry: the SDK does not schedule one. The list
-        // reloads when this destination is re-entered, when the window comes
-        // back, or on the next search - so say what is true and stop.
-        line = pages::Adv("adv_providers_load_failed", L"Could not load the provider list.");
-        break;
-      case FeedState::Loaded:
-        line = searching ? Loc("no_locations_found") : Loc("no_providers_found");
-        break;
+    if (feedNotice_ == urnet::LocationsFeedNoticeLoading) {
+      line = Loc("loading");
+    } else if (feedNotice_ == urnet::LocationsFeedNoticeFailed) {
+      // No promise of a retry: the SDK does not schedule one. The list
+      // reloads when this destination is re-entered, when the window comes
+      // back, or on the next search - so say what is true and stop.
+      line = pages::Adv("adv_providers_load_failed", L"Could not load the provider list.");
+    } else {
+      line = searching ? Loc("no_locations_found") : Loc("no_providers_found");
     }
     LocationListSpec spec;
     spec.kind = LocationRowKind::EmptyLine;
@@ -1101,29 +1074,6 @@ void NetworkPage::Render() {
 
   w_.NetworkPaneAMeta().Text(total <= 0 ? hstring{} : hstring{std::to_wstring(total)});
   RenderDetail();
-}
-
-// Which of the three indistinguishable empty screens this one is.
-//
-// THE STATE STRING IS CHECKED BEFORE THE SNAPSHOT, and that order is the whole
-// trick. A LOCATIONS_LOADING push carries the document `null`, which parses into
-// an ENGAGED optional whose six buckets are all nullopt - byte for byte the same
-// value as "loaded, and this network has no providers". Nothing below the state
-// string can tell those apart, so nothing below it is allowed to try.
-//
-// Only when the state says nothing useful (empty: no source has answered yet)
-// does an absent snapshot mean "loading". It always does at first - both the
-// view controller's initial load and the api fetch are async, so any snapshot
-// read taken right after arming is empty by construction.
-//
-// There is no longer a session check here. SdkHost serves this pane from the
-// in-process Api whenever there is no device, so "no service session" is not a
-// state of the provider list at all: it loads, or it is loading, or it failed.
-NetworkPage::FeedState NetworkPage::CurrentFeedState() const {
-  if (locationsState_ == kLocationsError) return FeedState::Failed;
-  if (locationsState_ == kLocationsLoading) return FeedState::Loading;
-  if (!locations_) return FeedState::Loading;
-  return FeedState::Loaded;
 }
 
 void NetworkPage::RenderDetail() {

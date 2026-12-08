@@ -1,7 +1,9 @@
 // The Advanced row's and editor's words (owner, 2026-12-07; the mocks
 // Drawer.dc.html and AdvancedEditor.dc.html). The settings, their summary, the
-// exit filter status and the speed check's rows are all the sdk's; this only
-// says which store key shows each and with what numbers.
+// exit filter status and the speed check's rows are all the sdk's, the editor's
+// from its AdvancedSettingsViewController (sdk 9f44b02a), which also decides
+// each row's indicator and tone and the speed check's button; this only says
+// which store key shows each and with what numbers, and nothing here decides.
 //
 //   * a chip per summary item, in the sdk's (the editor's) order: providers
 //     "{min}–{max} providers", or "{count} providers" when the two are one
@@ -15,11 +17,11 @@
 //     Unique IP one first (sdk e51de52c): nothing here ranks them.
 //   * a speed check row (owner, 2026-12-08), one component: its metrics line,
 //     "42 ms · 24 Mbps", a value not measured yet "—" with its unit, Slow
-//     after a slow one's values, No answer in their place, and the line's
-//     text role; its one ring, filling with the metric being measured or
-//     spinning while a value is still to come; and its accessible name. Its
-//     latency in whole milliseconds and its speed in whole Mbps (bytes per
-//     second × 8 / 1e6), a speed under one Mbps as one, as they come in.
+//     after a slow one's values, No answer in their place, in the text role
+//     of the sdk's tone; its ring as the sdk's indicator says, and the ring's
+//     words; and its accessible name. The sdk gives the latency in whole
+//     milliseconds and the speed in whole Mbps.
+//   * the speed check's button, as the sdk's button value says.
 //
 // WinRT-free, so tools/advanced-tests.cpp runs it on any host.
 //
@@ -57,6 +59,22 @@ inline constexpr std::string_view kSpeedTestingLatency = "testing_latency";
 inline constexpr std::string_view kSpeedTestingSpeed = "testing_speed";
 inline constexpr std::string_view kSpeedDone = "done";
 inline constexpr std::string_view kSpeedNoAnswer = "no_answer";
+
+// a speed check row's indicator (sdk ProviderSpeedIndicator*)
+inline constexpr std::string_view kIndicatorNone = "none";
+inline constexpr std::string_view kIndicatorRing = "ring";
+inline constexpr std::string_view kIndicatorSpinner = "spinner";
+inline constexpr std::string_view kIndicatorDash = "dash";
+
+// a speed check row's tone (sdk ProviderSpeedTone*)
+inline constexpr std::string_view kToneNormal = "normal";
+inline constexpr std::string_view kToneFaint = "faint";
+inline constexpr std::string_view kToneWarning = "warning";
+
+// the speed check's button (sdk ProviderSpeedButton*)
+inline constexpr std::string_view kButtonTest = "test";
+inline constexpr std::string_view kButtonStop = "stop";
+inline constexpr std::string_view kButtonDisabled = "disabled";
 
 // One summary item, as the sdk gives it (urnet::AdvancedSummaryItem).
 struct SummaryItem {
@@ -144,9 +162,9 @@ inline std::optional<StatusLine> StatusLineFor(std::string_view status) {
 
 // The speed check's button (owner, 2026-12-08: ""speed check" testing button
 // needs to turn into a "stop testing" when testing is running. There needs to
-// be a way to stop testing."): Test while no test runs, on with providers
-// to test; while one runs Stop testing, in the secondary style, always on, so
-// a test can always be stopped.
+// be a way to stop testing."), as the sdk's button value says: Test; Stop
+// testing while a test runs, in the secondary style; Test, off, with nothing
+// to test. A value this build does not know is that off Test.
 struct SpeedTestButton {
   std::string_view key;
   bool enabled = false;
@@ -154,29 +172,39 @@ struct SpeedTestButton {
   bool stops = false;
 };
 
-inline SpeedTestButton SpeedTestButtonFor(bool running, bool listed) {
-  if (running) return SpeedTestButton{"advanced_speed_stop", true, true};
-  return SpeedTestButton{"advanced_test_providers", listed, false};
+inline SpeedTestButton SpeedTestButtonFor(std::string_view button) {
+  if (button == kButtonStop) return SpeedTestButton{"advanced_speed_stop", true, true};
+  if (button == kButtonTest) return SpeedTestButton{"advanced_test_providers", true, false};
+  return SpeedTestButton{"advanced_test_providers", false, false};
 }
 
 // The Fixed IP backup's row (owner, 2026-12-08: the section shows in every
-// mode, not only with Fixed IP on): on once the settings are read, with Fixed
-// IP on and Unique IP off (the sdk sets the backup aside under Unique IP). Off,
-// it still shows the backup or None, and the section's note says the backup
-// works with Fixed IP on.
-inline bool BackupRowEnabled(bool read, bool fixedIp, bool uniqueIp) { return read && fixedIp && !uniqueIp; }
+// mode): on once the snapshot is loaded, where Fixed IP and so its backup
+// applies (the sdk's FixedIpBackupAvailable) and Unique IP is off (the sdk sets
+// the backup aside under Unique IP). Off, it still shows the backup or None,
+// and the section's note says the backup works with Fixed IP on. Until the
+// sdk names the row's own state.
+inline bool BackupRowEnabled(bool loaded, bool available, bool uniqueIp) {
+  return loaded && available && !uniqueIp;
+}
 
 // A speed check row (owner, 2026-12-08: "the latency and speed should be
 // combined into a single component with a single progress spinner ... the
 // spinner should be aligned to the right side of the row. i want a clean and
 // thoughtful complete layout for both values"): the place on its first line,
 // one metrics line under it, "42 ms · 24 Mbps", and at the row's right
-// edge one ring, its box kept when it is empty. A state this build does not
-// know reads as waiting.
+// edge one indicator, its box kept when it is empty.
 
-// The metrics line's text role: the secondary text; the faint text for a row
-// never tested while no test runs; the warning text for Slow and No answer.
+// The metrics line's text role, as the sdk's tone says: the secondary text;
+// the faint text; the warning text. A tone this build does not know is the
+// secondary text.
 enum class SpeedTone { Secondary, Faint, Warning };
+
+inline SpeedTone SpeedToneFor(std::string_view tone) {
+  if (tone == kToneWarning) return SpeedTone::Warning;
+  if (tone == kToneFaint) return SpeedTone::Faint;
+  return SpeedTone::Secondary;
+}
 
 // The metrics line: both values with their units, "—" in place of the
 // figure of one not measured yet; " · Slow" after them once the test is
@@ -193,66 +221,55 @@ struct SpeedRowLine {
 };
 
 inline SpeedRowLine SpeedRowLineFor(std::string_view state, bool hasLatency, bool hasSpeed, bool slow,
-                                    bool running) {
+                                    std::string_view tone) {
   SpeedRowLine line;
+  line.tone = SpeedToneFor(tone);
   if (state == kSpeedNoAnswer) {
     line.wordKey = std::string_view{"advanced_speed_no_answer"};
     line.wordOnly = true;
-    line.tone = SpeedTone::Warning;
     return line;
   }
   line.latencyPending = !hasLatency;
   line.speedPending = !hasSpeed;
-  if (state == kSpeedDone && slow) {
-    line.wordKey = std::string_view{"advanced_speed_slow"};
-    line.tone = SpeedTone::Warning;
-  } else if (!hasLatency && !hasSpeed && !running) {
-    line.tone = SpeedTone::Faint;
-  }
+  if (state == kSpeedDone && slow) line.wordKey = std::string_view{"advanced_speed_slow"};
   return line;
 }
 
-// The row's one ring: filling with the progress of the metric being measured;
-// spinning while the test runs and the row has a value still to come but
-// nothing being measured; empty otherwise.
-enum class SpeedIndicator { None, Indeterminate, Latency, Speed };
+// The row's indicator, as the sdk's says: a ring filling with the measured
+// metric's progress; a spinner while the row waits in a running test with a
+// value to come; a dash while a test runs that the row is not in; else
+// nothing. A value this build does not know is nothing.
+enum class SpeedIndicator { None, Ring, Spinner, Dash };
 
-inline SpeedIndicator SpeedIndicatorFor(std::string_view state, bool hasLatency, bool hasSpeed, bool running) {
-  if (state == kSpeedTestingLatency) return SpeedIndicator::Latency;
-  if (state == kSpeedTestingSpeed) return SpeedIndicator::Speed;
-  // a row done, or one that gave no answer, has nothing still to come
-  const bool toCome = state != kSpeedDone && state != kSpeedNoAnswer && (!hasLatency || !hasSpeed);
-  return running && toCome ? SpeedIndicator::Indeterminate : SpeedIndicator::None;
+inline SpeedIndicator SpeedIndicatorFor(std::string_view indicator) {
+  if (indicator == kIndicatorRing) return SpeedIndicator::Ring;
+  if (indicator == kIndicatorSpinner) return SpeedIndicator::Spinner;
+  if (indicator == kIndicatorDash) return SpeedIndicator::Dash;
+  return SpeedIndicator::None;
 }
 
-// The ring's words, its accessible name and the end of the row's: being
-// tested while it fills, waiting while it spins; none while it is empty.
-inline std::optional<std::string_view> SpeedIndicatorKey(SpeedIndicator indicator) {
+// The indicator's words, its accessible name and the end of the row's: the
+// ring's are the measurement it fills with, latency then speed, by the row's
+// state; the spinner's waiting; none for the dash and for nothing.
+inline std::optional<std::string_view> SpeedIndicatorKey(SpeedIndicator indicator, std::string_view state) {
   switch (indicator) {
-    case SpeedIndicator::Latency:
-      return std::string_view{"advanced_speed_testing_latency"};
-    case SpeedIndicator::Speed:
-      return std::string_view{"advanced_speed_testing_speed"};
-    case SpeedIndicator::Indeterminate:
+    case SpeedIndicator::Ring:
+      return state == kSpeedTestingSpeed ? std::string_view{"advanced_speed_testing_speed"}
+                                         : std::string_view{"advanced_speed_testing_latency"};
+    case SpeedIndicator::Spinner:
       return std::string_view{"advanced_speed_waiting"};
+    case SpeedIndicator::Dash:
     case SpeedIndicator::None:
       break;
   }
   return std::nullopt;
 }
 
-// a measured metric's progress (sdk ProviderSpeedResult.LatencyProgress or
-// SpeedProgress, 0 to 1, only rising) as a whole percentage, 0 to 100
+// the ring's progress (the sdk's IndicatorProgress, 0 to 1) as a whole
+// percentage, 0 to 100: display only
 inline int ProgressPercent(double progress) {
   if (!(progress > 0)) return 0;
   return static_cast<int>(std::lround(std::min(progress, 1.0) * 100.0));
-}
-
-// The filling ring's value, 0 to 100: the progress of the metric it measures.
-inline int SpeedIndicatorPercent(SpeedIndicator indicator, double latencyProgress, double speedProgress) {
-  if (indicator == SpeedIndicator::Latency) return ProgressPercent(latencyProgress);
-  if (indicator == SpeedIndicator::Speed) return ProgressPercent(speedProgress);
-  return 0;
 }
 
 // the figure of a value not measured yet, its unit kept: "— ms"
@@ -297,20 +314,6 @@ inline std::wstring SpeedRowName(std::wstring_view place, SpeedRowLine const& li
   }
   add(line.wordKey ? word : ringWords);
   return name;
-}
-
-// whole milliseconds, for dns_lookup_latency's {ms}
-inline int64_t LatencyMillis(double millis) {
-  if (!(millis > 0)) return 0;
-  return static_cast<int64_t>(std::llround(millis));
-}
-
-// whole Mbps, for provide_share_speed_mbps's {count}: a speed under one Mbps
-// reads as one rather than as none
-inline int64_t SpeedMbps(int64_t bytesPerSecond) {
-  if (bytesPerSecond <= 0) return 0;
-  const int64_t mbps = static_cast<int64_t>(std::llround(static_cast<double>(bytesPerSecond) * 8.0 / 1e6));
-  return mbps < 1 ? 1 : mbps;
 }
 
 }  // namespace urnw::advanced

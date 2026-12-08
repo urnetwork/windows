@@ -626,7 +626,7 @@ void BrowserApprovalSheet::OnConfirmed(AuthResult const& result) {
     Finish();
     return;
   }
-  // the server's own text, as every other sign-in failure shows it; the code is spent, so the
+  // the server's words, as every other sign-in failure shows them; the code is spent, so the
   // person starts again
   LogWarn("browser sign-in sheet: the device could not be registered");
   // a refusal the sign-in screens have words for (the account's session cap, the network's client
@@ -635,7 +635,9 @@ void BrowserApprovalSheet::OnConfirmed(AuthResult const& result) {
     ShowFailed(Loc(key));
     return;
   }
-  ShowFailed(result.error.empty() ? Loc("something_went_wrong") : H(result.error));
+  // the server's words for a refusal (AuthResult::refusalText, the sdk's
+  // SignInErrorText), else this sheet's line, never the call's own error
+  ShowFailed(result.refusalText.empty() ? Loc("something_went_wrong") : H(result.refusalText));
 }
 
 void BrowserApprovalSheet::SubmitPastedCode() {
