@@ -51,11 +51,6 @@ inline constexpr int64_t kListDepth = 400;
 // API's largest page instead, so a drag to 400 is two requests.
 inline constexpr int64_t kPageSize = 50;
 inline constexpr int64_t kSeekPageSize = 200;
-// Q13: M, the margin either side of the line that reads as borderline. The sdk
-// decides whether a network is close to the line (SnTopRow.close_to_line); a
-// claimed tile further below the line than M still warns, as it did before the
-// sdk decided, until the owner says whether it should (TileFor).
-inline constexpr double kNearLine = 0.20;
 // Q11: the progress chart's days.
 inline constexpr int64_t kChartDays = 90;
 // A board shown again after this long reloads from a fresh snapshot. A
@@ -223,6 +218,10 @@ struct SdkTile {
   TileKind kind = TileKind::None;
   TileAction action = TileAction::None;
   bool closeToLine = false;
+  // a claimed tile warns that its spot is at risk: close to the line, or 20%
+  // or more below it (SnTopTile.demotion_warning; owner, 2026-12-08: "Show the
+  // warning")
+  bool demotionWarning = false;
 
   bool operator==(const SdkTile&) const = default;
 };
@@ -390,6 +389,7 @@ SdkTile TileFrom(const T& t) {
   out.kind = TileKindFrom(ValueOr<std::string>(t.kind, std::string()));
   out.action = TileActionFrom(ValueOr<std::string>(t.action, std::string()));
   out.closeToLine = ValueOr<bool>(t.close_to_line, false);
+  out.demotionWarning = ValueOr<bool>(t.demotion_warning, false);
   return out;
 }
 
@@ -1016,10 +1016,9 @@ inline Tile TileFor(const std::optional<Me>& me, const std::optional<Snapshot>& 
     tile.fleets.push_back(std::move(out));
   }
   tile.boundDetail = text.localized("top200_bound_detail");
-  // close to the line, the sdk's rule; and, as before the sdk decided it, a
-  // claimed fleet more than M below the line, until the owner says whether a
-  // tile below the line warns
-  if (sdk.closeToLine || row.margin <= -kNearLine) tile.nearLine = text.localized("top200_demotion_warning");
+  // the spot is at risk, the sdk's word: close to the line, or 20% or more
+  // below it
+  if (sdk.demotionWarning) tile.nearLine = text.localized("top200_demotion_warning");
   return tile;
 }
 
