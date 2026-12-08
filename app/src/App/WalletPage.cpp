@@ -5696,10 +5696,14 @@ providerstatus::View WalletPage::ProviderStatusView() const {
   // neither a controller nor the provider-only source (signed out, providing
   // off, --preview-ui) reads as a failed poll: the status is unavailable,
   // never loading for good
-  return providerstatus::ViewFor(providerStatusLoaded_,
-                                 (!providerStatusVc_ && !providerOnlySource_) ||
-                                     !providerStatusError_.empty(),
-                                 providerStatus_);
+  const bool fetchFailed =
+      (!providerStatusVc_ && !providerOnlySource_) || !providerStatusError_.empty();
+  // What the area shows is the sdk's rule over the readings, whichever source
+  // the page took them from (urnet::providerDemandViewFor, the rule of the
+  // controller's getDemandView): no status for this device is unavailable.
+  return providerstatus::ViewFor(
+      urnet::providerDemandViewFor(providerStatusLoaded_, fetchFailed, providerStatus_),
+      providerStatus_);
 }
 
 void WalletPage::ApplyProviderStatus() {
@@ -5710,9 +5714,10 @@ void WalletPage::ApplyProviderStatus() {
     return visible ? Visibility::Visible : Visibility::Collapsed;
   };
   // Demand and Why? sit with the provider plots, under their gate (the owner's
-  // placement); while providing is disabled the plots' message covers them
+  // placement); while providing is disabled the plots' message covers them.
+  // Demand shows whenever the plots do, its area the sdk's.
   const bool plots = statsSections_ && statsSections_->providerVisible;
-  w_.WalletProviderDemandRow().Visibility(shown(plots && sections.area != DemandArea::Hidden));
+  w_.WalletProviderDemandRow().Visibility(shown(plots));
   w_.WalletProviderWhyRow().Visibility(shown(plots && sections.why));
   // loading or unavailable in place of the chart; the chart, its baseline and
   // its axis for the empty hour and the counted one

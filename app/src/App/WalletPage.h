@@ -533,8 +533,9 @@ class WalletPage {
   // readings into the same fields the controller fills.
   void ApplyProviderOnlyStatus(urnw::ProviderOnlyStatus const& status);
   void TakeProviderOnlyReadings(urnw::ProviderOnlyStatus const& status);
-  // The readings through providerstatus::ViewFor; neither a controller nor the
-  // provider-only source reads as a failed poll.
+  // The readings through the sdk's demand view (urnet::providerDemandViewFor)
+  // and providerstatus::ViewFor; neither a controller nor the provider-only
+  // source reads as a failed poll.
   providerstatus::View ProviderStatusView() const;
   // The Demand row and Why? under the provider plots' gate, and the line.
   void ApplyProviderStatus();

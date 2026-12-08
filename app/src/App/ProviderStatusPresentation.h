@@ -1,7 +1,8 @@
 // Everything the Earnings provider status decides before it touches a XAML
 // object (support part P008, phase 2): the Demand histogram's 60 bars, its
-// total and whether it is empty; which of loading, unavailable, empty and bars
-// the demand area shows and whether Why? does; the line under the provide mode
+// total and whether it is empty; the page's sections from the sdk's demand
+// view (which of loading, unavailable, empty and bars the demand area shows
+// and whether Why? does, the sdk's rule); the line under the provide mode
 // row, which merges the local idle reason (ProviderIdleReason.h) with the
 // server's; the Why? rows, each ranking number as a label, a value and a
 // help line, with the lines of the reason the network checks downgraded the
@@ -108,10 +109,19 @@ inline Histogram HistogramFor(const std::vector<int64_t>& countsOldestFirst) {
 
 // ---- the states --------------------------------------------------------------
 
+// The sdk's spellings of the demand area (urnet::ProviderDemandArea*), here so
+// this header needs no sdk header; tests/provider_status_test.go holds them to
+// urnetwork_sdk.hpp.
+inline constexpr const char* kAreaLoading = "loading";
+inline constexpr const char* kAreaUnavailable = "unavailable";
+inline constexpr const char* kAreaEmpty = "empty";
+inline constexpr const char* kAreaBars = "bars";
+
 enum class DemandArea {
-  Hidden,       // a poll succeeded, but it has no status for this device
   Loading,      // before the first poll finishes: `loading`
-  Unavailable,  // no poll succeeded and one failed, or the status has no histogram
+  Unavailable,  // `provider_status_unavailable`: no poll succeeded and one
+                // failed, the poll has no status for this device, or the
+                // status has no histogram
   Empty,        // every count is 0: the baseline, the axis and "not offered"
   Bars,         // the 60 bars and the total
 };
@@ -126,44 +136,49 @@ struct Sections {
   bool operator==(const Sections&) const = default;
 };
 
-// The states table: before a poll succeeds only the local line shows, with
-// `loading` (no error yet) or `provider_status_unavailable` (a poll failed, for
-// example the 404 before the route is deployed) in place of the chart. Once one
-// succeeds the last snapshot stays, whatever a later poll does: no status for
-// this device hides the area; a status without a histogram is unavailable;
-// otherwise all zero is the empty chart and anything else the bars. With a
-// status the line merges the server's reason and Why? shows.
-constexpr Sections SectionsFor(bool loaded, bool fetchFailed, bool hasStatus,
-                               bool hasAppearances, bool allZero) {
-  if (!loaded) return {fetchFailed ? DemandArea::Unavailable : DemandArea::Loading, false, false};
-  if (!hasStatus) return {DemandArea::Hidden, false, false};
-  if (!hasAppearances) return {DemandArea::Unavailable, true, true};
-  return {allZero ? DemandArea::Empty : DemandArea::Bars, true, true};
+// The sections from the sdk's demand view (urnet::ProviderDemandView, one rule
+// for every app; owner 2026-12-08: "Fix now, through the SDK"): its area, and
+// whether Why? and the server's reason join, which both follow this device
+// having a status (ShowsWhy). The area shows whenever the provider plots do,
+// so a poll with no status for this device is unavailable, never hidden. An
+// area this build does not know reads as unavailable.
+constexpr Sections SectionsFor(std::string_view area, bool showsWhy) {
+  DemandArea demand = DemandArea::Unavailable;
+  if (area == kAreaLoading) {
+    demand = DemandArea::Loading;
+  } else if (area == kAreaEmpty) {
+    demand = DemandArea::Empty;
+  } else if (area == kAreaBars) {
+    demand = DemandArea::Bars;
+  }
+  return {demand, showsWhy, showsWhy};
 }
 
-// The histogram and the sections from the controller's three readings
-// (getIsLoaded, a failed poll or no controller at all, getProviderStatus).
+// The histogram from this device's status, and the sections from the sdk's
+// demand view of the same readings (urnet::providerDemandViewFor, or a
+// controller's getDemandView); no view reads as unavailable. Templates over
+// the sdk's ProviderDemandView and ProviderStatus, so the tests run them on
+// plain mirrors.
 struct View {
   Histogram histogram;
   Sections sections;
 };
 
-template <typename Status>
-View ViewFor(bool loaded, bool fetchFailed, const std::optional<Status>& status) {
+template <typename Demand, typename Status>
+View ViewFor(const std::optional<Demand>& demand, const std::optional<Status>& status) {
   View view;
-  const bool hasAppearances = status && status->appearances.has_value();
-  if (hasAppearances && status->appearances->appearances_per_minute) {
+  if (status && status->appearances && status->appearances->appearances_per_minute) {
     view.histogram = HistogramFor(*status->appearances->appearances_per_minute);
   }
-  view.sections =
-      SectionsFor(loaded, fetchFailed, status.has_value(), hasAppearances, view.histogram.empty);
+  view.sections = demand ? SectionsFor(demand->Area, demand->ShowsWhy)
+                         : SectionsFor(kAreaUnavailable, false);
   return view;
 }
 
 // ---- a status read on the api ------------------------------------------------
 
-// The three readings ViewFor takes, for a device the sdk cannot open a
-// ProviderStatusViewController on. The sdk opens one only on a device, and
+// The three readings the sdk's demand view takes, for a device the sdk cannot
+// open a ProviderStatusViewController on. The sdk opens one only on a device, and
 // while disconnected the provider is the service's provider-only device, so
 // SdkHost reads the same GET /network/provider-status on the api and keeps the
 // readings here, applying each answer exactly as the controller applies a poll
