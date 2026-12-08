@@ -1705,6 +1705,7 @@ use_wireguard_socks_https_proxy_note
 used_data_key
 user_auth_input_placeholder
 user_auth_label
+user_auth_phone_format
 uses_ur_protocol
 verification_code_sent
 verified_project_on_depin_hub_https_depinhub_io

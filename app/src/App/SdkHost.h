@@ -3153,23 +3153,21 @@ class SdkHost {
   // together from BootstrapSession and SetPresentationActive. mutex_ is not
   // recursive, so the public EnsureLocations() cannot be called from either.
   void EnsureLocationsLocked();  // caller holds mutex_
-  // The no-device half of the above: bring the api cache into line with
-  // apiLocationsQuery_, kicking a fetch only if the cache does not already
-  // answer that exact query and no fetch for it is already in flight. Caller
-  // holds mutex_ and must NOT hold apiLocationsMutex_.
+  // The no-device half of the above: the sdk's LocationsViewController opened
+  // on api_ (apiLocationsVc_), told the stored profile's post-quantum setting,
+  // running its filter when the wanted query moved or its last answer failed,
+  // else pushing what it holds. Caller holds mutex_ and must NOT hold
+  // apiLocationsMutex_.
   void EnsureApiLocationsLocked();  // caller holds mutex_
-  // Re-bucket the cached api result at the current query and push it to both
-  // handler slots. Silent while the view-controller feed is open. Takes
-  // apiLocationsMutex_ internally and RELEASES it before invoking the handlers.
-  // Callable from any thread; must not be called holding apiLocationsMutex_.
-  void PublishApiLocations();
-  // urnet::getFilteredLocationsFromResult over the cache, ReadSdkList-guarded
-  // (FilteredLocations is struct-shaped but all six fields are `*List`; same
-  // rule as every sibling getter). nullopt when nothing has been fetched yet -
-  // deliberately NOT an engaged all-nullopt value, which is exactly the shape
-  // the LOCATIONS_LOADING push has and is indistinguishable from "loaded, zero
-  // providers" without the state string. Caller holds apiLocationsMutex_.
-  std::optional<urnet::FilteredLocations> FilteredApiLocationsLocked();
+  // apiLocationsVc_, read under apiLocationsMutex_; nullptr before it opens.
+  std::shared_ptr<urnet::LocationsViewController> ApiLocationsController();
+  // Closes the no-device controller, which belongs to the Api it was opened
+  // on: a new Api opens its own at the next arming. Caller holds mutex_.
+  void CloseApiLocationsLocked();
+  // Pushes a no-device controller's snapshot to both handler slots. Silent
+  // while the device's view-controller feed is open. Callable from any thread,
+  // holding no leaf lock: the listener calls it from filterLocations.
+  void PublishApiLocations(std::optional<urnet::FilteredLocations> locations, std::string state);
   // `sessionEnding`: a teardown's close forgets the provider extender status and
   // the provider-stats reading; a hide's close keeps both, so a re-shown window
   // draws what it drew (EXTENDER.md O8).
@@ -3481,35 +3479,25 @@ class SdkHost {
 
   // ---- provider locations with NO service session (class A) -----------------
   //
-  // Guarded by their OWN mutex, not mutex_, for two reasons. The completion
-  // fires on an SDK/Go thread and mutex_ is held across a whole BootstrapSession
-  // (service connect, hello, start_tunnel - seconds); and the fetch is kicked
-  // from EnsureLocationsLocked, i.e. WITH mutex_ already held, so an SDK that
-  // ever completed inline would self-deadlock on a non-recursive std::mutex.
-  // Lock order is mutex_ -> apiLocationsMutex_ and never the reverse.
+  // Guarded by their OWN mutex, not mutex_: the UI thread reads them
+  // (CurrentFilteredLocations), and mutex_ is held across a whole
+  // BootstrapSession (service connect, hello, start_tunnel - seconds). Lock
+  // order is mutex_ -> apiLocationsMutex_ and never the reverse, and no sdk call
+  // that can call back is made holding it.
   std::mutex apiLocationsMutex_;
-  // The raw get/findProviderLocations document currently on screen.
-  std::optional<urnet::FindLocationsResult> apiLocations_;
-  // urnet::LocationsLoading / LocationsLoaded / LocationsError for the cache
-  // above, so the pane can tell loading from failed from genuinely-zero. Empty
-  // until the first fetch is kicked.
-  std::string apiLocationsState_;
-  // Three queries, and they are NOT interchangeable. `Query` is what the user
-  // wants (the search box); `LoadedQuery` is what apiLocations_ actually answers
-  // and is therefore the one the buckets must be computed with; `PendingQuery`
-  // is what the in-flight fetch will answer, which is what stops a fetch already
-  // running for this exact query from being kicked a second time.
+  // The sdk's LocationsViewController on api_ (Api::openLocationsViewController),
+  // the list while there is no device feed. Shared, so a reader keeps its handle
+  // across a close (CloseApiLocationsLocked).
+  std::shared_ptr<urnet::LocationsViewController> apiLocationsVc_;
+  std::optional<urnet::Sub> apiLocationsSub_;
+  // What the user wants (the search box), trimmed: the query both feeds run.
   std::string apiLocationsQuery_;
-  std::string apiLocationsLoadedQuery_;
-  std::string apiLocationsPendingQuery_;
-  bool apiLocationsInFlight_ = false;
-  // Bumped on every kick; a completion whose generation no longer matches is a
-  // superseded fetch and is dropped rather than allowed to overwrite a newer
-  // answer.
-  uint64_t apiLocationsGeneration_ = 0;
+  // The query apiLocationsVc_ was last asked: an arming with another runs it.
+  std::string apiLocationsAskedQuery_;
   // THE SINGLE-WRITER GATE. True for exactly as long as locationsVc_ is open.
-  // Atomic because the api completion reads it from an SDK thread while the
-  // view controller is opened and closed under mutex_ on another. While it is
+  // Atomic because the no-device controller's listener reads it from an SDK
+  // thread while the view controller is opened and closed under mutex_ on
+  // another. While it is
   // set, the api path pushes NOTHING: the device feed is the better source (it
   // is live and it drives server-side search) and two writers into one UI state
   // is the bug this exists to prevent.

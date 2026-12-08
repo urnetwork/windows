@@ -190,6 +190,11 @@ SettingsPage::SettingsPage(winrt::URnetwork::implementation::MainWindow& window)
           if (auto self = weak.get()) self->settings().ApplyProxyDevices(snapshot);
         });
       });
+  // Send follows the sdk's rule for the form (ApplyFeedbackSendButton), so each
+  // edit of the text or the rating reads it again
+  window.FeedbackText().TextChanged([this](auto const&, auto const&) { ApplyFeedbackSendButton(); });
+  window.FeedbackRating().ValueChanged(
+      [this](auto const&, auto const&) { ApplyFeedbackSendButton(); });
 }
 
 void SettingsPage::ApplyStrings() {
@@ -2601,8 +2606,18 @@ void SettingsPage::SetFeedbackSending(bool sending) {
   ApplyFeedbackSendButton();
 }
 
+// The form's rating as the sdk reads it: the RatingControl's value, -1 when
+// cleared, which the sdk takes as no rating.
+static int64_t FeedbackRatingValue(winrt::URnetwork::implementation::MainWindow& w) {
+  return static_cast<int64_t>(w.FeedbackRating().Value());
+}
+
 void SettingsPage::ApplyFeedbackSendButton() {
-  const FeedbackSendButton button = FeedbackSendButtonFor(feedbackSending_);
+  // Send needs text or a rating (the sdk's rule): an empty form used to send
+  // feedback with no text and no stars
+  const bool formSendable = urnet::feedbackSendEnabled(
+      urnw::Narrow(w_.FeedbackText().Text().c_str()), FeedbackRatingValue(w_));
+  const FeedbackSendButton button = FeedbackSendButtonFor(feedbackSending_, formSendable);
   const winrt::hstring label = Loc(button.labelKey);
   w_.SendFeedbackButton().IsEnabled(button.enabled);
   // this pane's Send is a plain-content button (the pane model's, not the old
@@ -2620,19 +2635,17 @@ void SettingsPage::OnSendFeedback(IInspectable const&, RoutedEventArgs const&) {
     snackbar_.Show(Loc("please_login_to_urnetwork"), InfoBarSeverity::Warning);
     return;
   }
-  urnet::FeedbackSendArgs args;
-  args.star_count = static_cast<int64_t>(w_.FeedbackRating().Value());
+  // The sdk builds what goes out: the text, the rating with no rating as
+  // star_count 0 (the server's; the RatingControl's -1 used to go out as is),
+  // and the email reason. Nothing, when the form has nothing to send.
   const std::string text = urnw::Narrow(w_.FeedbackText().Text().c_str());
-  if (!text.empty()) {
-    urnet::FeedbackSendNeeds needs;
-    needs.other = text;
-    args.needs = needs;
-  }
   const std::string sentEmailReason = feedbackEmailReason_;
-  if (!sentEmailReason.empty()) args.email_reason = sentEmailReason;
+  const std::optional<urnet::FeedbackSendArgs> args =
+      urnet::feedbackSendArgsForForm(text, FeedbackRatingValue(w_), sentEmailReason);
+  if (!args) return;
   const bool attachLogs =
       w_.FeedbackIncludeLogs().IsChecked() && w_.FeedbackIncludeLogs().IsChecked().Value();
-  const int64_t sentRating = args.star_count;  // for feedback.submitted
+  const int64_t sentRating = args->star_count;  // for feedback.submitted
   const std::string sentText = text;
 
   SetFeedbackSending(true);
@@ -2641,31 +2654,33 @@ void SettingsPage::OnSendFeedback(IInspectable const&, RoutedEventArgs const&) {
   Sdk().api().sendFeedback(
       args, [queue, weak, attachLogs, sentRating, sentText, sentEmailReason](
                 std::optional<urnet::FeedbackSendResult> result, std::optional<std::string> err) {
-        // FeedbackSendResult carries NO error field - only feedback_id - so a
-        // result plus no transport error is the whole success test. Reporting
-        // success unconditionally, as this used to, turned a 401 into "Thanks
-        // for the feedback!".
-        const std::string error = err ? *err : std::string();
-        const bool ok = error.empty() && result.has_value();
-        if (!ok) LogWarn("settings: sendFeedback failed: {}", error);
+        // The sdk's rule for the answer: accepted is a result and no error
+        // (FeedbackSendResult carries only the feedback id), anything else a
+        // failure kind. Reporting success unconditionally, as this used to,
+        // turned a 401 into "Thanks for the feedback!".
+        const std::string errorKind = urnet::feedbackSendErrorKindFor(result, err.value_or(""));
+        const bool ok = errorKind.empty();
+        if (!ok) LogWarn("settings: sendFeedback failed: {} ({})", errorKind, err.value_or(""));
         // The SERVER's feedback id is what ties an upload to the report support
         // will actually read. A client-minted id correlates with nothing.
         std::string feedbackId;
         if (ok && result->feedback_id) feedbackId = *result->feedback_id;
-        queue.TryEnqueue([weak, ok, error, attachLogs, feedbackId, sentRating, sentText,
+        queue.TryEnqueue([weak, ok, attachLogs, feedbackId, sentRating, sentText,
                           sentEmailReason] {
           auto self = weak.get();
           if (!self) return;
           auto& page = self->settings();
           page.SetFeedbackSending(false);
           if (!ok) {
-            page.settingsSnackbar().Show(
-                error.empty() ? Loc("error_sending_feedback") : winrt::to_hstring(error),
-                InfoBarSeverity::Error);
+            // every failure kind reads as the app's own line, never the
+            // transport error's text (it used to show it raw)
+            page.settingsSnackbar().Show(Loc("error_sending_feedback"), InfoBarSeverity::Error);
             return;
           }
-          // the email's answer went with this feedback; a later one is not the email's
-          if (page.feedbackEmailReason_ == sentEmailReason) page.feedbackEmailReason_.clear();
+          // the email's answer went with this feedback; a reason a newer link
+          // set meanwhile stays for the next one (the sdk's rule)
+          page.feedbackEmailReason_ =
+              urnet::feedbackEmailReasonAfterSend(page.feedbackEmailReason_, sentEmailReason);
           if (Sdk().eventsReady()) {
             Sdk().events().FeedbackSubmitted(sentRating, sentEmailReason, sentText);
           }
