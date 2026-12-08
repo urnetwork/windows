@@ -82,5 +82,7 @@ func TestLocationFilterRunsOnTheFeedWorker(t *testing.T) {
 		regexp.QuoteMeta("if (seedLocations) {"))
 	api := functionBody(host, "void SdkHost::EnsureApiLocationsLocked(")
 	quitRequireSequence(t, "SdkHost::EnsureApiLocationsLocked", api,
-		`if \(cacheAnswers\) \{\s*PublishApiLocations\(\);\s*return;`)
+		regexp.QuoteMeta("LocationFilterRunNeeded(queryMoved, controller->getFilteredLocationState())"),
+		regexp.QuoteMeta("controller->filterLocations(query);"),
+		regexp.QuoteMeta("PublishApiLocations(std::move(locations), controller->getFilteredLocationState());"))
 }
