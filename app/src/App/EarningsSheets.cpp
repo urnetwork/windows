@@ -38,13 +38,12 @@ using namespace urnw::pages;
 namespace urnw {
 namespace {
 
-// The TAO the funding hint asks for, a v2 claim's (snpayout::kLedgerClaimGasTao).
-// The SDK signs a v1 claim with its estimate plus a quarter and at least
-// 2,700,000 gas (below that the vault defers the payment), and sends it only
-// when the gas key holds that limit at 1.1 x the gas price: about 0.0149 TAO at
-// 5 gwei. Whether the key can pay stays the SDK's preflight (needs_gas), never
-// this figure.
-constexpr double kSuggestedGasTao = 0.02;
+// The funding hint of both claim dialogs asks the sdk for the TAO the claims
+// still to send need (urnet::snClaimGasTopUpTao: 0.02 TAO a claim; owner,
+// 2026-12-08: "Hold only if one claim can't be paid"), and the page asks it
+// whether the gas key pays for one (urnet::snClaimNeedsGas,
+// WalletPage::OpenClaimDialog). Whether the key can pay for each claim stays
+// the sdk's preflight (needs_gas).
 
 TextBlock MakeText(hstring const& text, double fontSize, Brush const& brush = nullptr,
                    bool wrap = false) {
@@ -318,10 +317,9 @@ void ClaimAlphaSheet::Build(XamlRoot const& root) {
   needsGasPanel_.Spacing(6);
   needsGasPanel_.Margin(Thickness{0, 6, 0, 0});
   needsGasPanel_.Children().Append(MakeText(Loc("add_tao_for_gas"), 15, colors::TextBrush()));
-  needsGasPanel_.Children().Append(
-      MakeText(hstring{urnw::Format("send_tao_to_mirror", FormatTao(kSuggestedGasTao),
-                                    urnw::Widen(gas_.mirrorSs58))},
-               12, colors::MutedBrush(), true));
+  // what it asks for follows the epochs still to send (ApplyState)
+  gasHint_ = MakeText(hstring{}, 12, colors::MutedBrush(), true);
+  needsGasPanel_.Children().Append(gasHint_);
   auto mirror = MakeText(hstring{urnw::Widen(gas_.mirrorSs58)}, 13, colors::TextBrush(), true);
   mirror.IsTextSelectionEnabled(true);
   needsGasPanel_.Children().Append(mirror);
@@ -464,6 +462,11 @@ void ClaimAlphaSheet::ApplyState() {
       hstring{urnw::Format("claim_across_epochs", static_cast<int64_t>(progress_->CaptionCount()))});
   gasBalanceValue_.Text(gas_.tao ? hstring{FormatTao(*gas_.tao) + L" TAO"} : hstring{L"-"});
   needsGasPanel_.Visibility(progress_->needsGas() ? Visibility::Visible : Visibility::Collapsed);
+  // one claim's gas for each epoch still to send, the sdk's figure
+  gasHint_.Text(hstring{urnw::Format(
+      "send_tao_to_mirror",
+      FormatTao(urnet::snClaimGasTopUpTao(static_cast<int64_t>(progress_->ClaimableCount()))),
+      urnw::Widen(gas_.mirrorSs58))});
 
   rowsPanel_.Children().Clear();
   for (auto const& row : progress_->rows()) rowsPanel_.Children().Append(BuildRow(row));
@@ -591,15 +594,14 @@ void ClaimLedgerSheet::Build(XamlRoot const& root) {
   balanceRow.Children().Append(gasBalanceValue_);
   content.Children().Append(balanceRow);
 
-  // the v1 dialog's top-up, asking for what a v2 claim's gas limit needs
+  // the v1 dialog's top-up, asking for what the accounts still to claim need
   needsGasPanel_ = StackPanel();
   needsGasPanel_.Spacing(6);
   needsGasPanel_.Margin(Thickness{0, 6, 0, 0});
   needsGasPanel_.Children().Append(MakeText(Loc("add_tao_for_gas"), 15, colors::TextBrush()));
-  needsGasPanel_.Children().Append(
-      MakeText(hstring{urnw::Format("send_tao_to_mirror", FormatTao(snpayout::kLedgerClaimGasTao),
-                                    urnw::Widen(gas_.mirrorSs58))},
-               12, colors::MutedBrush(), true));
+  // what it asks for follows the accounts still to claim (ApplyState)
+  gasHint_ = MakeText(hstring{}, 12, colors::MutedBrush(), true);
+  needsGasPanel_.Children().Append(gasHint_);
   auto mirror = MakeText(hstring{urnw::Widen(gas_.mirrorSs58)}, 13, colors::TextBrush(), true);
   mirror.IsTextSelectionEnabled(true);
   needsGasPanel_.Children().Append(mirror);
@@ -749,6 +751,12 @@ void ClaimLedgerSheet::ApplyState() {
   totalValue_.Text(progress_->TotalKnown() ? hstring{FormatAlphaRao(total)} : hstring{});
   gasBalanceValue_.Text(gas_.tao ? hstring{FormatTao(*gas_.tao) + L" TAO"} : hstring{L"-"});
   needsGasPanel_.Visibility(progress_->needsGas() ? Visibility::Visible : Visibility::Collapsed);
+  // one claim's gas for each account still to claim, the sdk's figure: a gas
+  // key that cannot pay for their batch claims them one at a time
+  gasHint_.Text(hstring{urnw::Format(
+      "send_tao_to_mirror",
+      FormatTao(urnet::snClaimGasTopUpTao(static_cast<int64_t>(progress_->ClaimCount()))),
+      urnw::Widen(gas_.mirrorSs58))});
 
   rowsPanel_.Children().Clear();
   for (auto const& row : progress_->rows()) rowsPanel_.Children().Append(BuildRow(row));
