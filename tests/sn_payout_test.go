@@ -268,15 +268,17 @@ func TestSettlementV2Wiring(t *testing.T) {
 			t.Errorf("ClaimLedgerSheet::StartClaim: %s: the dialog moves the claim itself, and drops its events once dismissed", own)
 		}
 	}
-	// needs_gas opens the v1 dialog's funding hint, asking for a v2 claim's gas,
-	// and the dialog clamps to its window as the v1 dialog does (SheetFit.h)
+	// needs_gas opens the v1 dialog's funding hint, asking the sdk for the gas
+	// of the accounts still to claim (claim_gas_test.go), and the dialog clamps
+	// to its window as the v1 dialog does (SheetFit.h)
 	requireAll("ClaimLedgerSheet::Build", sheet("void ClaimLedgerSheet::Build("),
-		`urnw::Format("send_tao_to_mirror", FormatTao(snpayout::kLedgerClaimGasTao),`,
+		"gasHint_ = MakeText(hstring{}, 12, colors::MutedBrush(), true);",
 		"content.MinWidth(sheetfit::Width(root, 460));",
 		"scroll.MaxHeight(sheetfit::Height(root, 560));",
 	)
 	requireAll("ClaimLedgerSheet::ApplyState", sheet("void ClaimLedgerSheet::ApplyState("),
 		"needsGasPanel_.Visibility(progress_->needsGas() ? Visibility::Visible : Visibility::Collapsed);",
+		"FormatTao(urnet::snClaimGasTopUpTao(static_cast<int64_t>(progress_->ClaimCount()))),",
 		// and waits for a v1 claim in flight: the gas key sends one at a time
 		"claimButton_.IsEnabled(progress_->CanClaim(allowActions_) && !Held());",
 		"LedgerFailureText(progress_->failure())",
@@ -469,8 +471,8 @@ func TestCaptureTheFlagClaimFlow(t *testing.T) {
 	requireAll("WalletPage::OnClaimV2", openV2,
 		"std::shared_ptr<snpayout::LedgerClaimProgress> progress = v2Claim_.Progress();",
 		"if (!progress) {",
-		"progress = std::make_shared<snpayout::LedgerClaimProgress>(v2Accounts_, gas.tao, v2Unavailable_,",
-		"TransferFloorRao());",
+		"progress = std::make_shared<snpayout::LedgerClaimProgress>(",
+		"v2Unavailable_, TransferFloorRao());",
 		"urnw::ClaimLedgerSheet::Create(self->Content().XamlRoot(), std::move(progress), gas,",
 		"ExplorerTxUrl(), allowActions, MakeV2Claimer(), v1InFlight);",
 		"return window && window->wallet().v1Claim_.InFlight();")
@@ -697,7 +699,7 @@ func TestV1ClaimIsTheSessions(t *testing.T) {
 	open := body("WalletPage.cpp", page, "winrt::fire_and_forget WalletPage::OnClaimAlpha(")
 	requireAll("WalletPage::OnClaimAlpha", open,
 		"std::shared_ptr<ClaimAlphaProgress> progress = v1Claim_.Progress();",
-		"progress = std::make_shared<ClaimAlphaProgress>(claims_, gas.tao);",
+		"progress = std::make_shared<ClaimAlphaProgress>(",
 		"urnw::ClaimAlphaSheet::Create(self->Content().XamlRoot(), std::move(progress), gas,",
 		"ExplorerTxUrl(), allowActions, MakeClaimer(), v2InFlight);",
 		"return window && window->wallet().v2Claim_.InFlight();")
@@ -878,7 +880,7 @@ func TestClaimReadOrder(t *testing.T) {
 	requireOrder("WalletPage::OnClaimAlpha", body(page, "winrt::fire_and_forget WalletPage::OnClaimAlpha("),
 		"std::shared_ptr<ClaimAlphaProgress> progress = v1Claim_.Progress();", "if (!progress) {",
 		"if (!v1Reads_.Fresh()) {", `Notify(Loc("loading"), InfoBarSeverity::Informational);`, "co_return;", "}",
-		"progress = std::make_shared<ClaimAlphaProgress>(claims_, gas.tao);", "urnw::ClaimAlphaSheet::Create(")
+		"progress = std::make_shared<ClaimAlphaProgress>(", "urnw::ClaimAlphaSheet::Create(")
 	requireOrder("WalletPage::OnClaimV2", body(page, "winrt::fire_and_forget WalletPage::OnClaimV2("),
 		"std::shared_ptr<snpayout::LedgerClaimProgress> progress = v2Claim_.Progress();", "if (!progress) {",
 		"if (!v2Reads_.Fresh()) {", `Notify(Loc("loading"), InfoBarSeverity::Informational);`, "co_return;", "}",

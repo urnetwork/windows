@@ -82,7 +82,8 @@ struct BalanceSnapshot {
   // The plan response's price tier (standard/regional, from the storefront
   // country the server resolved), the network's welcome offer and the
   // in-app offer experiment's assignment (mmm/onboarding/PLAN.md). Defaults
-  // until fetched.
+  // until fetched. The tier's yearly trial is the Stripe prices' instead
+  // (FetchStripeTrial): 0 until they answer.
   PriceTierView tier;
   OfferView offer;
   std::string offerVariant;       // offer.in_app variant ("" when unassigned)
@@ -311,6 +312,12 @@ class SubscriptionBalanceStore {
 
  private:
   void Fetch();
+  // The yearly plan's free trial from the server's Stripe prices
+  // (Api::stripePrices, read by urnet::stripeYearlyTrialDays) into
+  // snapshot_.tier.yearlyTrialDays: asked with each balance fetch until the
+  // server answers once per session (a failed call is asked again), then
+  // published when it changed. The app keeps no trial number of its own.
+  void FetchStripeTrial();
   void FetchReferral();
   void MaybeCelebrateReferrals(std::string const& code, int64_t count);
   void EnsureReferralPolling();
@@ -373,6 +380,8 @@ class SubscriptionBalanceStore {
   bool serverGuest_ = false;
   bool loading_ = false;    // one fetch in flight at a time
   bool timedOut_ = false;
+  bool trialLoading_ = false;  // FetchStripeTrial in flight
+  bool trialRead_ = false;     // the server answered this session's FetchStripeTrial
   // whether a confirmation runs, and its give-up budget in ACTIVE polling time
   ConfirmationPollGate gate_{kConfirmationBudgetMillis};
   uint32_t generation_ = 0;      // drops fetch results from a superseded session

@@ -36,7 +36,6 @@
 #include "LogUpload.h"
 #include "NetworkSpaceStartup.h"
 #include "Paths.h"
-#include "LocationFeed.h"
 #include "PeerLocation.h"
 #include "RpcSessionBlob.h"
 #include "SdkErrorId.h"
@@ -378,24 +377,24 @@ SdkHost::~SdkHost() {
   // So is a read of the stored sign-in, and of the stored settings.
   storedSignInReader_.Stop();
   storedSettingsReader_.Stop();
-  // and the Advanced settings', the exit filter status's and the speed
-  // check's: their listeners first, which ask these readers
+  // and the Advanced row's and the exit filter status's: their listeners
+  // first, which ask these readers; and the Advanced editor's controller's
+  // listener, which tells the editor
   {
     std::optional<urnet::Sub> advanced;
     {
       std::scoped_lock lock(advancedSettingsMutex_);
       advanced.swap(advancedSub_);
     }
-    std::optional<urnet::Sub> speedCheck;
+    std::optional<urnet::Sub> editor;
     {
-      std::scoped_lock lock(speedCheckMutex_);
-      speedCheck.swap(speedCheckSub_);
-      speedCheckHandler_ = nullptr;
+      std::scoped_lock lock(advancedVcMutex_);
+      editor.swap(advancedVcSub_);
+      advancedVcHandler_ = nullptr;
     }
   }
   advancedReader_.Stop();
   exitFilterReader_.Stop();
-  speedCheckReader_.Stop();
   // So are the low data warning's decisions: the ones asked still run.
   lowDataDecider_.Stop();
   // The small files' jobs still posted run first (a preference a flow wrote
@@ -602,6 +601,8 @@ constexpr const char* kClientDistribution = urnet::ClientDistributionWindows;
 }  // namespace
 
 void SdkHost::BindApiLocked() {
+  // the no-device location list was opened on the Api this one replaces
+  CloseApiLocationsLocked();
   // Every request, renewal and connect auth this Api makes carries it; the
   // sdk fills in its own version.
   api_->setClientInfo(urnet::newClientInfoWithDistribution(kClientDeviceType, appVersion_, kClientDistribution));
@@ -1967,7 +1968,7 @@ void SdkHost::TellAppearance(std::string appearance) {
   if (handler) handler(std::move(appearance));
 }
 
-// ---- the Advanced provider settings (AdvancedSheet.h) -----------------------
+// ---- the Advanced row's chips (ConnectPage) ------------------------------------
 
 SdkHost::AdvancedSettings SdkHost::StoredAdvancedSettings() {
   advancedReader_.Request();
@@ -1985,21 +1986,10 @@ void SdkHost::ReadAdvancedSettings() {
   if (!localState) return;
   AdvancedSettings read;
   try {
-    read.minProviders = localState->getMinProviders();
-    read.maxProviders = localState->getMaxProviders();
-    read.minProvidersLowerBound = localState->getMinProvidersLowerBound();
-    read.minProvidersUpperBound = localState->getMinProvidersUpperBound();
-    read.maxProvidersLowerBound = localState->getMaxProvidersLowerBound();
-    read.maxProvidersUpperBound = localState->getMaxProvidersUpperBound();
-    read.residentialOnly = localState->getResidentialOnly();
-    read.uniqueIp = localState->getUniqueIp();
-    read.carrierId = localState->getCarrierId();
-    read.carrierName = localState->getCarrierName();
-    read.fixedIpBackup = localState->getFixedIpBackup();
     if (auto summary = localState->getAdvancedSummary()) read.summary = std::move(*summary);
     read.read = true;
   } catch (const std::exception& e) {
-    LogWarn("sdkhost: reading the advanced settings failed: {}", e.what());
+    LogWarn("sdkhost: reading the advanced summary failed: {}", e.what());
     return;
   }
   std::function<void(AdvancedSettings)> handler;
@@ -2028,90 +2018,6 @@ void SdkHost::WatchAdvancedLocked() {
     advancedSub_.swap(sub);
   }
   advancedReader_.Request();
-}
-
-void SdkHost::SetMinProviders(int64_t minProviders) {
-  PostFileWork("the fewest providers", [this, minProviders] {
-    const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
-    if (!localState) return;
-    try {
-      localState->setMinProviders(minProviders);
-    } catch (const std::exception& e) {
-      LogWarn("sdkhost: setting the fewest providers failed: {}", e.what());
-    }
-  });
-}
-
-void SdkHost::SetMaxProviders(int64_t maxProviders) {
-  PostFileWork("the most providers", [this, maxProviders] {
-    const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
-    if (!localState) return;
-    try {
-      localState->setMaxProviders(maxProviders);
-    } catch (const std::exception& e) {
-      LogWarn("sdkhost: setting the most providers failed: {}", e.what());
-    }
-  });
-}
-
-void SdkHost::SetResidentialOnly(bool on) {
-  PostFileWork("residential exits only", [this, on] {
-    const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
-    if (!localState) return;
-    try {
-      localState->setResidentialOnly(on);
-    } catch (const std::exception& e) {
-      LogWarn("sdkhost: setting residential exits only failed: {}", e.what());
-    }
-  });
-}
-
-void SdkHost::SetUniqueIp(bool on) {
-  PostFileWork("unique ip", [this, on] {
-    const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
-    if (!localState) return;
-    try {
-      localState->setUniqueIp(on);
-    } catch (const std::exception& e) {
-      LogWarn("sdkhost: setting unique ip failed: {}", e.what());
-    }
-  });
-}
-
-void SdkHost::SetCarrier(std::string carrierId, std::string carrierName) {
-  PostFileWork("the carrier", [this, carrierId = std::move(carrierId), carrierName = std::move(carrierName)] {
-    const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
-    if (!localState) return;
-    try {
-      localState->setCarrier(carrierId, carrierName);
-    } catch (const std::exception& e) {
-      LogWarn("sdkhost: setting the carrier failed: {}", e.what());
-    }
-  });
-}
-
-void SdkHost::SetFixedIpBackup(std::optional<urnet::ConnectLocation> location) {
-  PostFileWork("the fixed ip backup", [this, location = std::move(location)] {
-    const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
-    if (!localState) return;
-    try {
-      localState->setFixedIpBackup(location);
-    } catch (const std::exception& e) {
-      LogWarn("sdkhost: setting the fixed ip backup failed: {}", e.what());
-    }
-  });
-}
-
-void SdkHost::ResetAdvancedToDefaults() {
-  PostFileWork("the advanced defaults", [this] {
-    const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();
-    if (!localState) return;
-    try {
-      localState->resetAdvancedToDefaults();
-    } catch (const std::exception& e) {
-      LogWarn("sdkhost: resetting the advanced settings failed: {}", e.what());
-    }
-  });
 }
 
 // ---- the exit filter status (sdk Device.GetExitFilterStatus) -----------------
@@ -2179,205 +2085,145 @@ void SdkHost::ReadExitFilterStatusOnWorker() {
   NoteExitFilterStatus(generation, std::move(read));
 }
 
-// ---- carriers (sdk Api.FindProviderCarriers) ----------------------------------
+// ---- the Advanced editor (sdk Device.OpenAdvancedSettingsViewController) -----
 
-void SdkHost::FindProviderCarriers(
-    std::optional<urnet::ConnectLocation> location,
-    std::function<void(std::vector<urnet::ProviderCarrier> carriers, bool failed)> done) {
-  std::shared_ptr<std::function<void(std::vector<urnet::ProviderCarrier>, bool)>> answer =
-      std::make_shared<std::function<void(std::vector<urnet::ProviderCarrier>, bool)>>(std::move(done));
-  if (!api_) {
-    (*answer)({}, true);
-    return;
+void SdkHost::OpenAdvancedSettings(std::function<void(urnet::AdvancedSettingsSnapshot)> changed) {
+  {
+    std::scoped_lock lock(advancedVcMutex_);
+    advancedVcHandler_ = std::move(changed);
   }
+  PostWrite("open the advanced settings", [this] {
+    std::scoped_lock lock(mutex_);
+    OpenAdvancedSettingsLocked();
+  });
+}
+
+void SdkHost::OpenAdvancedSettingsLocked() {
+  // caller holds mutex_. the editor keeps what it shows until the new one's
+  // snapshot comes
+  CloseAdvancedSettingsLocked(/*tellEditor=*/false);
+  {
+    std::scoped_lock lock(advancedVcMutex_);
+    // the editor closed before this ran
+    if (!advancedVcHandler_) return;
+  }
+  if (!device_) return;
+  std::uint64_t generation = 0;
+  {
+    std::scoped_lock publishLock(advancedVcPublishMutex_);
+    generation = ++advancedVcGeneration_;
+    advancedVcHeard_ = false;
+  }
+  std::shared_ptr<urnet::AdvancedSettingsViewController> vc;
+  std::optional<urnet::Sub> sub;
   try {
-    api_->findProviderCarriers(
-        urnet::findProviderCarriersArgsForLocation(location),
-        [answer](std::optional<urnet::FindProviderCarriersResult> result, std::optional<std::string> err) {
-          if (err || !result) {
-            if (err) LogWarn("sdkhost: finding the providers' carriers failed: {}", *err);
-            (*answer)({}, true);
-            return;
-          }
-          std::vector<urnet::ProviderCarrier> carriers;
-          if (result->carriers) carriers = *result->carriers;
-          (*answer)(std::move(carriers), false);
-        });
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: finding the providers' carriers failed: {}", e.what());
-    (*answer)({}, true);
-  }
-}
-
-// ---- the speed check (sdk Device.OpenProviderSpeedCheckViewController) ------
-
-void SdkHost::OpenSpeedCheck(std::function<void(SpeedCheck)> changed) {
-  {
-    std::scoped_lock lock(speedCheckMutex_);
-    speedCheckHandler_ = std::move(changed);
-  }
-  PostWrite("open the speed check", [this] {
-    std::scoped_lock lock(mutex_);
-    OpenSpeedCheckLocked();
-  });
-}
-
-void SdkHost::OpenSpeedCheckLocked() {
-  // caller holds mutex_
-  CloseSpeedCheckLocked();
-  std::shared_ptr<urnet::ProviderSpeedCheckViewController> vc;
-  std::optional<urnet::Sub> sub;
-  if (device_) {
-    try {
-      vc = std::make_shared<urnet::ProviderSpeedCheckViewController>(
-          device_->openProviderSpeedCheckViewController());
-      // a signal: read again
-      sub = vc->addListener([this] { speedCheckReader_.Request(); });
-      vc->start();
-    } catch (const std::exception& e) {
-      LogWarn("sdkhost: opening the speed check failed: {}", e.what());
-      sub.reset();
-      vc.reset();
+    vc = std::make_shared<urnet::AdvancedSettingsViewController>(device_->openAdvancedSettingsViewController());
+    // held before anything else can throw, so a close always finds it
+    {
+      std::scoped_lock lock(advancedVcMutex_);
+      advancedVc_ = vc;
     }
+    // each snapshot that changes, on the controller's goroutine
+    sub = vc->addListener([this, generation](std::optional<urnet::AdvancedSettingsSnapshot> snapshot) {
+      if (snapshot) PushAdvancedSettings(generation, std::move(*snapshot), /*heard=*/true);
+    });
+    vc->start();
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: opening the advanced settings failed: {}", e.what());
   }
   {
-    std::scoped_lock lock(speedCheckMutex_);
-    speedCheckVc_ = std::move(vc);
-    speedCheckSub_.swap(sub);
-  }
-  speedCheckReader_.Request();
-}
-
-void SdkHost::CloseSpeedCheck() {
-  {
-    std::scoped_lock lock(speedCheckMutex_);
-    speedCheckHandler_ = nullptr;
-  }
-  PostWrite("close the speed check", [this] {
-    std::scoped_lock lock(mutex_);
-    CloseSpeedCheckLocked();
-  });
-}
-
-void SdkHost::CloseSpeedCheckLocked() {
-  // caller holds mutex_. the listener and the controller go after the leaf lock
-  std::shared_ptr<urnet::ProviderSpeedCheckViewController> vc;
-  std::optional<urnet::Sub> sub;
-  {
-    std::scoped_lock lock(speedCheckMutex_);
-    vc.swap(speedCheckVc_);
-    sub.swap(speedCheckSub_);
+    std::scoped_lock lock(advancedVcMutex_);
+    advancedVcSub_.swap(sub);
   }
   sub.reset();
-  if (vc) {
-    try {
-      vc->stop();
-      vc->close();
-    } catch (const std::exception& e) {
-      LogWarn("sdkhost: closing the speed check failed: {}", e.what());
-    }
-    // the editor, if it is still open, hears that there is no check now
-    speedCheckReader_.Request();
+  if (!vc) return;
+  // the snapshot at once, so the editor's first frame is drawn: the listener
+  // tells the changes after it
+  try {
+    if (auto snapshot = vc->getSnapshot()) PushAdvancedSettings(generation, std::move(*snapshot), /*heard=*/false);
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: reading the advanced settings failed: {}", e.what());
   }
 }
 
-void SdkHost::ReadSpeedCheck() {
-  std::shared_ptr<urnet::ProviderSpeedCheckViewController> vc;
-  std::function<void(SpeedCheck)> handler;
+void SdkHost::CloseAdvancedSettings() {
   {
-    std::scoped_lock lock(speedCheckMutex_);
-    vc = speedCheckVc_;
-    handler = speedCheckHandler_;
+    std::scoped_lock lock(advancedVcMutex_);
+    advancedVcHandler_ = nullptr;
   }
-  if (!handler) return;
-  SpeedCheck check;
-  if (vc) {
-    try {
-      check.connected = vc->getConnected();
-      check.running = vc->getRunning();
-      check.tested = vc->getTested();
-      check.hasSlowProviders = vc->getHasSlowProviders();
-      if (auto results = vc->getResults()) check.results = std::move(*results);
-      check.open = true;
-    } catch (const std::exception& e) {
-      LogWarn("sdkhost: reading the speed check failed: {}", e.what());
-      check = SpeedCheck{};
-    }
+  PostWrite("close the advanced settings", [this] {
+    std::scoped_lock lock(mutex_);
+    CloseAdvancedSettingsLocked(/*tellEditor=*/true);
+  });
+}
+
+void SdkHost::CloseAdvancedSettingsLocked(bool tellEditor) {
+  // caller holds mutex_. a snapshot in flight of the controller closing here
+  // is not handed on
+  {
+    std::scoped_lock publishLock(advancedVcPublishMutex_);
+    ++advancedVcGeneration_;
   }
-  handler(std::move(check));
+  std::shared_ptr<urnet::AdvancedSettingsViewController> vc;
+  std::optional<urnet::Sub> sub;
+  std::function<void(urnet::AdvancedSettingsSnapshot)> handler;
+  {
+    std::scoped_lock lock(advancedVcMutex_);
+    vc.swap(advancedVc_);
+    sub.swap(advancedVcSub_);
+    handler = advancedVcHandler_;
+  }
+  sub.reset();
+  if (!vc) return;
+  try {
+    vc->stop();
+    vc->close();
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: closing the advanced settings failed: {}", e.what());
+  }
+  // the editor, if it still shows, hears there is no controller now
+  if (tellEditor && handler) handler(urnet::AdvancedSettingsSnapshot{});
 }
 
-void SdkHost::TestConnectedProviders() {
-  PostWrite("test the connected providers", [this] {
-    std::shared_ptr<urnet::ProviderSpeedCheckViewController> vc;
-    {
-      std::scoped_lock lock(speedCheckMutex_);
-      vc = speedCheckVc_;
+void SdkHost::PushAdvancedSettings(std::uint64_t generation, urnet::AdvancedSettingsSnapshot snapshot, bool heard) {
+  std::function<void(urnet::AdvancedSettingsSnapshot)> handler;
+  {
+    std::scoped_lock lock(advancedVcMutex_);
+    handler = advancedVcHandler_;
+  }
+  // one push at a time, in order: the listener's are in the controller's
+  // order, and the open's read is dropped once the listener has spoken
+  std::scoped_lock publishLock(advancedVcPublishMutex_);
+  if (generation != advancedVcGeneration_) return;
+  if (heard) {
+    advancedVcHeard_ = true;
+  } else if (advancedVcHeard_) {
+    return;
+  }
+  if (handler) handler(std::move(snapshot));
+}
+
+std::shared_ptr<urnet::AdvancedSettingsViewController> SdkHost::AdvancedController() {
+  std::scoped_lock lock(advancedVcMutex_);
+  return advancedVc_;
+}
+
+void SdkHost::PostAdvancedAction(const char* what,
+                                 std::function<void(urnet::AdvancedSettingsViewController const&)> action) {
+  PostWrite(what, [this, what, action = std::move(action)] {
+    // through a reference, so a close that drops the host's cannot release
+    // the handle under the call; the controller returns at once and runs its
+    // actions in call order
+    const auto vc = AdvancedController();
+    if (!vc) {
+      LogInfo("sdkhost: '{}' dropped: the advanced settings are closed", what);
+      return;
     }
-    if (!vc) return;
     try {
-      // starts the test and returns; the results come all together
-      vc->testConnectedProviders();
+      action(*vc);
     } catch (const std::exception& e) {
-      LogWarn("sdkhost: testing the connected providers failed: {}", e.what());
+      LogWarn("sdkhost: {} failed: {}", what, e.what());
     }
-    speedCheckReader_.Request();
-  });
-}
-
-void SdkHost::StopTest() {
-  PostWrite("stop the speed test", [this] {
-    std::shared_ptr<urnet::ProviderSpeedCheckViewController> vc;
-    {
-      std::scoped_lock lock(speedCheckMutex_);
-      vc = speedCheckVc_;
-    }
-    if (!vc) return;
-    try {
-      // the device stops testing and the rows settle; its listener tells
-      vc->stopTest();
-    } catch (const std::exception& e) {
-      LogWarn("sdkhost: stopping the speed test failed: {}", e.what());
-    }
-    speedCheckReader_.Request();
-  });
-}
-
-void SdkHost::RemoveSlowProviders(std::function<void(int64_t removed)> done) {
-  PostWrite("remove the slow providers", [this, done = std::move(done)] {
-    std::shared_ptr<urnet::ProviderSpeedCheckViewController> vc;
-    {
-      std::scoped_lock lock(speedCheckMutex_);
-      vc = speedCheckVc_;
-    }
-    int64_t removed = 0;
-    if (vc) {
-      try {
-        removed = vc->removeSlowProviders();
-      } catch (const std::exception& e) {
-        LogWarn("sdkhost: removing the slow providers failed: {}", e.what());
-      }
-    }
-    speedCheckReader_.Request();
-    if (done) done(removed);
-  });
-}
-
-void SdkHost::RemoveProvider(std::string clientId) {
-  PostWrite("remove a provider", [this, clientId = std::move(clientId)] {
-    std::shared_ptr<urnet::ProviderSpeedCheckViewController> vc;
-    {
-      std::scoped_lock lock(speedCheckMutex_);
-      vc = speedCheckVc_;
-    }
-    if (vc) {
-      try {
-        vc->removeProvider(clientId);
-      } catch (const std::exception& e) {
-        LogWarn("sdkhost: removing a provider failed: {}", e.what());
-      }
-    }
-    speedCheckReader_.Request();
   });
 }
 
@@ -5676,6 +5522,14 @@ void SdkHost::SubscribeDrawer() {
   // (SetProxyDevicesShown): this session's device, or the window back from a
   // hide, under the sheet; the open pushes its own first snapshot
   if (proxyDevicesShown_.load()) OpenProxyDevicesLocked();
+  // the Advanced editor's controller the same way, while the editor shows
+  // (OpenAdvancedSettings): a session's device that came up under it
+  bool advancedShown = false;
+  {
+    std::scoped_lock lock(advancedVcMutex_);
+    advancedShown = static_cast<bool>(advancedVcHandler_) && !advancedVc_;
+  }
+  if (advancedShown) OpenAdvancedSettingsLocked();
   // dns resolver settings + ad/tracker blocker
   presentationSubs_.push_back(device_->addDnsResolverSettingsChangeListener(
       [this](std::optional<urnet::DnsResolverSettings> settings) {
@@ -6818,11 +6672,11 @@ void SdkHost::ClearDrawer(bool sessionEnding) {
   if (onDnsSettings_) onDnsSettings_(std::nullopt);
   if (onDnsStatus_) onDnsStatus_(std::nullopt);
   // clear the chooser's peer-count sub-label + any open sheet on logout
-  if (onLocations_) onLocations_(std::nullopt, std::string());
+  if (onLocations_) onLocations_(std::nullopt);
   if (onPeers_) onPeers_(std::nullopt);
   // R4: the Network destination observes the same two feeds as the chooser
   // sheet, so it has to be cleared with them.
-  if (onLocationsObserver_) onLocationsObserver_(std::nullopt, std::string());
+  if (onLocationsObserver_) onLocationsObserver_(std::nullopt);
   if (onPeersObserver_) onPeersObserver_(std::nullopt);
 }
 
@@ -7809,6 +7663,9 @@ void SdkHost::SetPerformanceSettings(const PerformanceSettings& settings) {
   PostWrite("set performance settings", [this, settings] {
     std::scoped_lock lock(mutex_);
     WritePerformanceProfileLocked(settings);
+    // the no-device location list lists under the stored post-quantum
+    // setting, which its arming tells it (EnsureApiLocationsLocked)
+    locationsOpener_.Request();
   });
 }
 
@@ -9034,16 +8891,12 @@ std::vector<urnet::ProbeResult> SdkHost::GetProbeResults() {
 //
 // So `!device_` is no longer a reason to stop; it is a reason to use the OTHER
 // source. api_ is built in Initialize() from the NetworkSpace and is alive from
-// launch whether or not anything else is, and the chain
+// launch whether or not anything else is, and the sdk opens the same
+// LocationsViewController on it (Api::openLocationsViewController), which
+// delivers the same FilteredLocations document through the same listener, so
+// the whole UI below is unchanged.
 //
-//     NetworkSpace -> Api -> getProviderLocations
-//         -> getFilteredLocationsFromResult(result, query)
-//
-// returns the same PascalCase FilteredLocations document the view controller's
-// listener delivers, so the whole UI below is unchanged.
-//
-// WHICH SOURCE WINS: the view controller, always, whenever it exists. It pushes
-// live updates and owns server-side search; the api path is a cold snapshot.
+// WHICH SOURCE WINS: the device's view controller, always, whenever it exists.
 // deviceFeedOpen_ is the gate, checked by the api path before every push.
 void SdkHost::EnsureLocations() { locationsOpener_.Request(); }
 
@@ -9065,31 +8918,26 @@ void SdkHost::EnsureLocationsLocked() {
     return;
   }
   if (locationsVc_) {
-    // Clear before the read: a query set after this runs the worker again.
-    const bool queryChanged = locationsQueryDirty_.exchange(false, std::memory_order_acq_rel);
-    if (LocationFilterRunNeeded(queryChanged, locationsVc_->getFilteredLocationState())) {
-      locationsVc_->filterLocations(WantedLocationQuery());
-    }
+    // The controller asks when the query moved or its last answer failed
+    // (setQuery): the sdk schedules no retry, so each arming is one.
+    locationsVc_->setQuery(WantedLocationQuery());
     return;
   }
-  locationsQueryDirty_.store(false, std::memory_order_release);
-  const std::string wantedQuery = WantedLocationQuery();
-  locationsVc_ = device_->openLocationsViewController();
-  // Before start(), so the very first listener push cannot be preceded by a
-  // stray api push landing on top of it.
+  locationsVc_ = std::make_shared<urnet::LocationsViewController>(
+      device_->openLocationsViewController());
+  // Before the first request, so the very first listener push cannot be
+  // preceded by a stray api push landing on top of it.
   deviceFeedOpen_.store(true, std::memory_order_release);
+  // Each push carries the controller's snapshot as it is then: the rows that
+  // show and the notice over them. A weak handle, as the push can run on an
+  // sdk thread while the presentation closes under mutex_.
   presentationSubs_.push_back(locationsVc_->addFilteredLocationsListener(
-      [this](std::optional<urnet::FilteredLocations> locations, std::string state) {
-        if (onLocationsObserver_) onLocationsObserver_(locations, state);
-        if (onLocations_) onLocations_(std::move(locations), std::move(state));
+      [this, controller = std::weak_ptr<urnet::LocationsViewController>(locationsVc_)](
+          std::optional<urnet::FilteredLocations>, std::string) {
+        if (auto vc = controller.lock()) PublishLocationsSnapshot(*vc);
       }));
-  // start() is a goroutine running filterLocations(""), which could land after
-  // and replace a query the box already holds, so a held query runs instead.
-  if (wantedQuery.empty()) {
-    locationsVc_->start();
-  } else {
-    locationsVc_->filterLocations(wantedQuery);
-  }
+  // The held query, asked at once: its LOADING push is the chooser's seed.
+  locationsVc_->setQuery(WantedLocationQuery());
   // PeerViewController: connected AND provide-enabled peers only (SDK filters).
   peerVc_ = device_->openPeerViewController();
   presentationSubs_.push_back(peerVc_->addPeersListener(
@@ -9098,28 +8946,8 @@ void SdkHost::EnsureLocationsLocked() {
         if (onPeers_) onPeers_(std::move(peers));
       }));
   peerVc_->start();
-  // seed the chooser + the drawer's peer-count sub-label (the listeners only
-  // fire on later changes)
-  if (onLocations_ || onLocationsObserver_) {
-    // FilteredLocations is struct-shaped, so by the Sdk.h rule it "cannot
-    // throw" - but every one of its six fields IS a `*List`, and the guard is
-    // the generated from_json's, not ours. Wrap it like every sibling getter
-    // rather than depend on a third party's null handling staying as it is: it
-    // was the ONLY list-bearing getter in this file left unguarded, and a throw
-    // here is indistinguishable from an empty pane.
-    static std::atomic<bool> logged{false};
-    auto seedLocations =
-        ReadSdkList(logged, "getFilteredLocations (seed)",
-                    [&] { return locationsVc_->getFilteredLocations(); });
-    // A fresh controller has no snapshot and reports LOCATIONS_ERROR until its
-    // load begins. Nothing to seed then, and pushing it could land after the
-    // listener's own pushes and put an empty, failed feed over them.
-    if (seedLocations) {
-      auto seedState = locationsVc_->getFilteredLocationState();
-      if (onLocationsObserver_) onLocationsObserver_(seedLocations, seedState);
-      if (onLocations_) onLocations_(std::move(seedLocations), std::move(seedState));
-    }
-  }
+  // seed the chooser's peers + the drawer's peer-count sub-label (the
+  // listener only fires on later changes)
   if (onPeers_ || onPeersObserver_) {
     static std::atomic<bool> logged{false};
     auto seedPeers = ReadSdkList(logged, "getPeers (seed)", [&] { return peerVc_->getPeers(); });
@@ -9130,123 +8958,97 @@ void SdkHost::EnsureLocationsLocked() {
 
 // ---- the no-device provider list ------------------------------------------
 //
-// A PORT OF LocationsViewController::FilterLocations onto the in-process Api.
-// That function is fifteen lines of Go (sdk/locations_view_controller.go:135-193)
-// and every one of them matters here, because the view controller is not doing
-// anything a device is required for: it trims the query, dispatches to one of
-// two Api endpoints on whether the query is empty, and buckets the answer with
-// GetFilteredLocationsFromResult. All three of those are available to this
-// process with no service running.
+// The sdk's LocationsViewController, opened on the in-process Api
+// (Api::openLocationsViewController): the same controller the device feed is,
+// with no device. It trims the query, fences the requests, keeps its rows
+// through a failed request and, while the stored profile has post-quantum
+// encryption on, lists only the locations with post-quantum supply, so the list
+// without a session is the list a session's connect can reach.
 //
-// The cache is deliberately NOT dropped when the presentation closes:
-// alt-tabbing away and back must not empty the pane, and re-arming then finds
-// the cache already good and does nothing at all.
+// It is deliberately NOT closed when the presentation closes: alt-tabbing away
+// and back must not empty the pane. Each arming tells it the stored profile's
+// post-quantum setting (a change asks again) and runs its filter when the query
+// moved or its last answer failed: the sdk schedules no retry, so the arming is
+// the retry.
 void SdkHost::EnsureApiLocationsLocked() {
   // caller holds mutex_ (and must not hold apiLocationsMutex_)
   if (!api_) return;
-  std::string query;
-  uint64_t generation = 0;
-  bool cacheAnswers = false;
+  // the profile a connect would apply (the device takes the stored one)
+  bool postQuantum = PerformanceSettingsFrom(std::nullopt).postQuantum;
+  try {
+    if (localState_) postQuantum = PerformanceSettingsFrom(localState_->getPerformanceProfile()).postQuantum;
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: get the stored performance profile failed: {}", e.what());
+  }
+  std::shared_ptr<urnet::LocationsViewController> controller;
+  bool opened = false;
   {
     std::scoped_lock lock(apiLocationsMutex_);
-    // A fetch for this exact query is already on its way.
-    if (apiLocationsInFlight_ && apiLocationsPendingQuery_ == apiLocationsQuery_) return;
-    // The cache already answers this exact query. A LOCATIONS_ERROR cache is
-    // deliberately NOT "good", so the next arming (re-entering the destination,
-    // or the window coming back) is the retry - the SDK schedules none.
-    cacheAnswers = apiLocations_ && apiLocationsState_ == urnet::LocationsLoaded &&
-                   apiLocationsLoadedQuery_ == apiLocationsQuery_;
-    if (!cacheAnswers) {
-      query = apiLocationsQuery_;
-      apiLocationsPendingQuery_ = query;
-      apiLocationsInFlight_ = true;
-      apiLocationsState_ = urnet::LocationsLoading;
-      generation = ++apiLocationsGeneration_;
+    if (!apiLocationsVc_) {
+      apiLocationsVc_ =
+          std::make_shared<urnet::LocationsViewController>(api_->openLocationsViewController());
+      opened = true;
     }
+    controller = apiLocationsVc_;
   }
+  // The sdk calls below run without the leaf lock: setQuery pushes its
+  // LOADING through the listener on this thread.
+  controller->setPostQuantumEncryption(postQuantum);
+  if (opened) {
+    // Before the first request, so its LOADING reaches the handlers.
+    auto sub = controller->addFilteredLocationsListener(
+        [this, weak = std::weak_ptr<urnet::LocationsViewController>(controller)](
+            std::optional<urnet::FilteredLocations>, std::string) {
+          if (deviceFeedOpen_.load(std::memory_order_acquire)) return;
+          if (auto vc = weak.lock()) PublishLocationsSnapshot(*vc);
+        });
+    std::scoped_lock lock(apiLocationsMutex_);
+    apiLocationsSub_.emplace(std::move(sub));
+  }
+  // The controller asks when the query moved or its last answer failed.
+  controller->setQuery(WantedLocationQuery());
   // Pushed, not assumed: a closing device feed pushed its consumers an empty
-  // feed (ClearDrawer) and this cache is the only thing that can refill them.
-  if (cacheAnswers) {
-    PublishApiLocations();
-    return;
-  }
-  // Say "loading" now rather than leave the pane in whatever state the last
-  // arming left it in. The PREVIOUS result stays on screen underneath, which is
-  // also what the view controller does - it pushes its existing snapshot with
-  // the LOADING state rather than blanking (locations_view_controller.go:153).
-  PublishApiLocations();
-  // `this` outlives every callback: SdkHost is owned by AppController for the
-  // life of the process, which is the same capture every other api_ call in
-  // this file makes.
-  auto done = [this, generation, query](std::optional<urnet::FindLocationsResult> result,
-                                        std::optional<std::string> err) {
-    {
-      std::scoped_lock lock(apiLocationsMutex_);
-      // A newer query superseded this one; its answer is the current one.
-      if (generation != apiLocationsGeneration_) return;
-      apiLocationsInFlight_ = false;
-      if ((err && !err->empty()) || !result) {
-        // Keep the last good cache if there is one - a failed search must not
-        // wipe a list that is still perfectly serviceable - and record the
-        // failure so an EMPTY pane can say why it is empty.
-        apiLocationsState_ = urnet::LocationsError;
-        LogWarn("sdkhost: provider locations fetch failed (query='{}'): {}", query,
-                err && !err->empty() ? *err : std::string("no result"));
-      } else {
-        apiLocations_ = std::move(result);
-        // The buckets must be computed with the query the RESULT answers, not
-        // with whatever the search box says now.
-        apiLocationsLoadedQuery_ = query;
-        apiLocationsState_ = urnet::LocationsLoaded;
-      }
-    }
-    PublishApiLocations();
-  };
-  if (query.empty()) {
-    api_->getProviderLocations(done);
-  } else {
-    urnet::FindLocationsArgs args;
-    args.query = query;
-    api_->findProviderLocations(args, done);
-  }
+  // feed (ClearDrawer) and this controller's rows are the only thing that can
+  // refill them.
+  if (!deviceFeedOpen_.load(std::memory_order_acquire)) PublishLocationsSnapshot(*controller);
 }
 
-std::optional<urnet::FilteredLocations> SdkHost::FilteredApiLocationsLocked() {
-  // caller holds apiLocationsMutex_
-  if (!apiLocations_) return std::nullopt;
-  static std::atomic<bool> logged{false};
-  return ReadSdkList(logged, "getFilteredLocationsFromResult", [&] {
-    return urnet::getFilteredLocationsFromResult(apiLocations_, apiLocationsLoadedQuery_);
-  });
+std::shared_ptr<urnet::LocationsViewController> SdkHost::ApiLocationsController() {
+  std::scoped_lock lock(apiLocationsMutex_);
+  return apiLocationsVc_;
 }
 
-void SdkHost::PublishApiLocations() {
-  // THE SINGLE-WRITER GATE. See the field comment: while the view controller is
-  // open it is the only writer, and this path says nothing.
-  if (deviceFeedOpen_.load(std::memory_order_acquire)) return;
-  std::optional<urnet::FilteredLocations> buckets;
-  std::string state;
+void SdkHost::CloseApiLocationsLocked() {
+  // caller holds mutex_
+  std::shared_ptr<urnet::LocationsViewController> controller;
+  std::optional<urnet::Sub> sub;
   {
     std::scoped_lock lock(apiLocationsMutex_);
-    state = apiLocationsState_;
-    buckets = FilteredApiLocationsLocked();
+    controller = std::move(apiLocationsVc_);
+    sub = std::move(apiLocationsSub_);
+    apiLocationsSub_.reset();
   }
-  // Handlers are invoked with NO lock held: they marshal to the UI thread, and
-  // the UI thread reaches back in through CurrentFilteredLocations().
-  if (onLocationsObserver_) onLocationsObserver_(buckets, state);
-  if (onLocations_) onLocations_(std::move(buckets), std::move(state));
+  sub.reset();
+  if (controller) controller->close();
+}
+
+void SdkHost::PublishLocationsSnapshot(const urnet::LocationsViewController& controller) {
+  // LocationsSnapshot is struct-shaped, but its rows are a FilteredLocations
+  // whose fields are `*List`s: guarded like every sibling getter.
+  static std::atomic<bool> logged{false};
+  auto snapshot = ReadSdkList(logged, "getSnapshot", [&] { return controller.getSnapshot(); });
+  // Handlers are invoked with no leaf lock held: they marshal to the UI thread.
+  if (onLocationsObserver_) onLocationsObserver_(snapshot);
+  if (onLocations_) onLocations_(std::move(snapshot));
 }
 
 void SdkHost::SetLocationFilter(const std::string& query) {
   // Called per keystroke on the UI thread, and mutex_ is held through a whole
-  // connect: record the query and let the worker run the latest one.
-  std::string trimmed = TrimLocationQuery(query);
+  // connect: record the query and let the worker run the latest one. The
+  // controller trims it and asks only when it moved (setQuery).
   {
     std::scoped_lock lock(apiLocationsMutex_);
-    if (apiLocationsQuery_ != trimmed) {
-      apiLocationsQuery_ = std::move(trimmed);
-      locationsQueryDirty_.store(true, std::memory_order_release);
-    }
+    apiLocationsQuery_ = query;
   }
   locationsOpener_.Request();
 }
@@ -9254,28 +9056,6 @@ void SdkHost::SetLocationFilter(const std::string& query) {
 std::string SdkHost::WantedLocationQuery() {
   std::scoped_lock lock(apiLocationsMutex_);
   return apiLocationsQuery_;
-}
-
-std::optional<urnet::FilteredLocations> SdkHost::CurrentFilteredLocations() {
-  {
-    std::scoped_lock lock(mutex_);
-    if (locationsVc_) {
-      static std::atomic<bool> logged{false};
-      return ReadSdkList(logged, "getFilteredLocations",
-                         [&] { return locationsVc_->getFilteredLocations(); });
-    }
-  }
-  std::scoped_lock lock(apiLocationsMutex_);
-  return FilteredApiLocationsLocked();
-}
-
-std::string SdkHost::CurrentFilteredLocationState() {
-  {
-    std::scoped_lock lock(mutex_);
-    if (locationsVc_) return locationsVc_->getFilteredLocationState();
-  }
-  std::scoped_lock lock(apiLocationsMutex_);
-  return apiLocationsState_;
 }
 
 std::optional<urnet::NetworkPeerList> SdkHost::ConnectedProvidePeers() {
@@ -10908,8 +10688,9 @@ void SdkHost::TeardownSessionLocked(bool stopTunnel) {
   EndClientLimit();
   // the exit filter status the same: no session, nothing to say of its exits
   EndExitFilterStatus();
-  // and the speed check, open on the session's device: the editor hears it closed
-  CloseSpeedCheckLocked();
+  // and the Advanced editor's controller, open on the session's device: the
+  // editor hears it closed
+  CloseAdvancedSettingsLocked(/*tellEditor=*/true);
   // and the join notification: a join still in flight finds its session gone
   EndProxyDeviceEvents();
   // and the device's no post-quantum exits notice: a listener still in flight
@@ -11373,11 +11154,10 @@ void SdkHost::QuitInOrder(std::chrono::steady_clock::time_point start) {
   storedSignInReader_.Stop();
   lowDataDecider_.Stop();
   storedSettingsReader_.Stop();
-  // the Advanced settings', the exit filter status's and the speed check's
-  // readers: they read the sdk the teardown below closes
+  // the Advanced row's and the exit filter status's readers: they read the
+  // sdk the teardown below closes
   advancedReader_.Stop();
   exitFilterReader_.Stop();
-  speedCheckReader_.Stop();
   // the small files' jobs still posted run first
   fileWorker_.Stop();
   clientLimitReader_.Stop();

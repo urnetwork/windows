@@ -183,6 +183,7 @@ class ClaimAlphaSheet : public std::enable_shared_from_this<ClaimAlphaSheet> {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock acrossText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock gasBalanceValue_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel needsGasPanel_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock gasHint_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel rowsPanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel progressRow_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock errorText_{nullptr};
@@ -249,6 +250,7 @@ class ClaimLedgerSheet : public std::enable_shared_from_this<ClaimLedgerSheet> {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock totalValue_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock gasBalanceValue_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel needsGasPanel_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock gasHint_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel rowsPanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel progressRow_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock errorText_{nullptr};

@@ -68,6 +68,16 @@ static_assert(std::string_view(urnet::ProviderSpeedStateTestingLatency) == advan
 static_assert(std::string_view(urnet::ProviderSpeedStateTestingSpeed) == advanced::kSpeedTestingSpeed);
 static_assert(std::string_view(urnet::ProviderSpeedStateDone) == advanced::kSpeedDone);
 static_assert(std::string_view(urnet::ProviderSpeedStateNoAnswer) == advanced::kSpeedNoAnswer);
+static_assert(std::string_view(urnet::ProviderSpeedIndicatorNone) == advanced::kIndicatorNone);
+static_assert(std::string_view(urnet::ProviderSpeedIndicatorRing) == advanced::kIndicatorRing);
+static_assert(std::string_view(urnet::ProviderSpeedIndicatorSpinner) == advanced::kIndicatorSpinner);
+static_assert(std::string_view(urnet::ProviderSpeedIndicatorDash) == advanced::kIndicatorDash);
+static_assert(std::string_view(urnet::ProviderSpeedToneNormal) == advanced::kToneNormal);
+static_assert(std::string_view(urnet::ProviderSpeedToneFaint) == advanced::kToneFaint);
+static_assert(std::string_view(urnet::ProviderSpeedToneWarning) == advanced::kToneWarning);
+static_assert(std::string_view(urnet::ProviderSpeedButtonTest) == advanced::kButtonTest);
+static_assert(std::string_view(urnet::ProviderSpeedButtonStop) == advanced::kButtonStop);
+static_assert(std::string_view(urnet::ProviderSpeedButtonDisabled) == advanced::kButtonDisabled);
 
 namespace {
 // country-code case folding for the dns pill: the sdk recommendation/color
@@ -2286,21 +2296,16 @@ void ConnectPage::WireDrawerFeeds() {
   // location/provider chooser: the bucketed locations feed the open sheet; the
   // peers feed both the sheet's pinned section and the drawer's peer-count label
   //
-  // Each push renders from what pushes carried (locations_, peers_, the
+  // Each push renders from what pushes carried (locationsSnapshot_, peers_, the
   // peers line's reading), never from SdkHost's getters: those take mutex_,
   // which the session worker holds through a whole connect, so a push behind
   // a held command froze the window.
-  sdk.SetLocationsHandler([queue, weak](std::optional<urnet::FilteredLocations> locations,
-                                        std::string state) {
-    queue.TryEnqueue([weak, locations = std::move(locations), state = std::move(state)] {
+  sdk.SetLocationsHandler([queue, weak](std::optional<urnet::LocationsSnapshot> snapshot) {
+    queue.TryEnqueue([weak, snapshot = std::move(snapshot)] {
       if (auto self = weak.get()) {
         auto& page = self->connect();
-        page.locations_ = locations;
-        page.locationsState_ = state;
-        if (page.locationSheet_) {
-          page.locationSheet_->SetFeedState(state);
-          page.locationSheet_->Update(locations, page.peers_);
-        }
+        page.locationsSnapshot_ = snapshot;
+        if (page.locationSheet_) page.locationSheet_->Update(snapshot, page.peers_);
       }
     });
   });
@@ -2312,7 +2317,7 @@ void ConnectPage::WireDrawerFeeds() {
         // the line's count of every connected device comes with the next
         // stats snapshot, read off this thread
         Sdk().RepublishStats();
-        if (page.locationSheet_) page.locationSheet_->Update(page.locations_, peers);
+        if (page.locationSheet_) page.locationSheet_->Update(page.locationsSnapshot_, peers);
       }
     });
   });
@@ -2381,7 +2386,7 @@ void ConnectPage::WireDrawerFeeds() {
       if (auto self = weak.get()) {
         auto& page = self->connect();
         page.ApplyFavoriteStar();
-        if (page.locationSheet_) page.locationSheet_->Update(page.locations_, page.peers_);
+        if (page.locationSheet_) page.locationSheet_->Update(page.locationsSnapshot_, page.peers_);
       }
     });
   });
@@ -5080,8 +5085,7 @@ winrt::fire_and_forget ConnectPage::ShowLocationChooserSheet() {
   try {
     locationSheet_ = urnw::LocationChooserSheet::Create(self->Content().XamlRoot(), Sdk());
     // what the feeds last pushed; EnsureLocations' own pushes follow
-    locationSheet_->SetFeedState(locationsState_);
-    locationSheet_->Update(locations_, peers_);
+    locationSheet_->Update(locationsSnapshot_, peers_);
     co_await locationSheet_->Dialog().ShowAsync();
   } catch (...) {
   }
@@ -5206,7 +5210,6 @@ void ConnectPage::BuildAdvancedRow() {
         auto& page = self->connect();
         page.advanced_ = settings;
         page.ApplyAdvancedRow();
-        if (page.advancedSheet_) page.advancedSheet_->ApplySettings(settings);
       }
     });
   });
@@ -5216,7 +5219,6 @@ void ConnectPage::BuildAdvancedRow() {
         auto& page = self->connect();
         page.exitFilterStatus_ = status;
         page.ApplyAdvancedRow();
-        if (page.advancedSheet_) page.advancedSheet_->ApplyExitFilterStatus(status);
       }
     });
   });
@@ -5274,19 +5276,16 @@ winrt::fire_and_forget ConnectPage::ShowAdvancedSheet() {
       auto window = weak.get();
       return window && window->isPro();
     };
-    // the connect pane's switch, which the profile is pushed from
-    actions.isFixedIp = [weak = w_.get_weak()] {
-      auto window = weak.get();
-      return window && window->FixedIpToggle().IsOn();
-    };
     advancedSheet_ = urnw::AdvancedSheet::Create(self->Content().XamlRoot(), Sdk(), std::move(actions));
-    // the speed check is the editor's while it is open (SdkHost::OpenSpeedCheck)
+    // the sdk's Advanced settings view controller is the editor's while it
+    // shows (SdkHost::OpenAdvancedSettings): its snapshot at its open, then
+    // each change, marshalled here
     auto queue = w_.DispatcherQueue();
-    Sdk().OpenSpeedCheck([queue, weak = w_.get_weak()](SdkHost::SpeedCheck check) {
-      queue.TryEnqueue([weak, check = std::move(check)] {
+    Sdk().OpenAdvancedSettings([queue, weak = w_.get_weak()](urnet::AdvancedSettingsSnapshot snapshot) {
+      queue.TryEnqueue([weak, snapshot = std::move(snapshot)]() mutable {
         if (auto window = weak.get()) {
           auto& page = window->connect();
-          if (page.advancedSheet_) page.advancedSheet_->ApplySpeedCheck(check);
+          if (page.advancedSheet_) page.advancedSheet_->ApplySnapshot(std::move(snapshot));
         }
       });
     });
@@ -5295,7 +5294,7 @@ winrt::fire_and_forget ConnectPage::ShowAdvancedSheet() {
     feature = advancedSheet_->NextFeature();
   } catch (...) {
   }
-  Sdk().CloseSpeedCheck();
+  Sdk().CloseAdvancedSettings();
   advancedSheet_.reset();
   w_.SetSheetOpen(false);
   switch (next) {

@@ -40,15 +40,6 @@ std::string TrimWhitespace(std::string const& value) {
   return value.substr(begin, end - begin + 1);
 }
 
-bool LooksLikeUserAuth(std::string const& value) {
-  if (value.find('@') != std::string::npos) return value.size() >= 3;
-  size_t digits = 0;
-  for (char c : value) {
-    if (c >= '0' && c <= '9') ++digits;
-  }
-  return digits >= 7;
-}
-
 winrt::hstring Upper(winrt::hstring const& text) {
   if (text.empty()) return text;
   const DWORD flags = LCMAP_UPPERCASE | LCMAP_LINGUISTIC_CASING;

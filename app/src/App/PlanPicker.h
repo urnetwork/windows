@@ -3,7 +3,8 @@
 // the Best value pill, the halo) selected by default, the monthly plan plain
 // below it with no trial. ONE implementation, so the two surfaces cannot
 // drift in order, default, copy or the CTA label rule (yearly -> "Start free
-// trial", monthly -> "Subscribe": only the yearly plan carries the trial).
+// trial", monthly -> "Subscribe": only the yearly plan carries the trial, and
+// only while the server states one, PriceTierView::yearlyTrialDays).
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -23,11 +24,6 @@
 
 namespace urnw {
 
-// The free trial the yearly plan starts with, in days, as printed on the plan
-// card. The trial itself is the server's Stripe checkout session setting
-// (subscription_stripe_controller: trial_period_days) and must match this.
-inline constexpr int64_t kFreeTrialDays = 14;
-
 class PlanPicker {
  public:
   // Builds the plans block (the halo, the yearly card with the Best value
@@ -38,12 +34,16 @@ class PlanPicker {
   // host sets its own CTA label from CtaLabel).
   void Select(bool yearly);
   void SetEnabled(bool enabled);
-  // The CTA label for a selection: only the yearly plan carries the trial.
-  static winrt::hstring CtaLabel(bool yearly);
+  // The CTA label for a selection: only the yearly plan carries the trial,
+  // and only a trial the server states (trialDays, 0 for none).
+  static winrt::hstring CtaLabel(bool yearly, int64_t trialDays);
+  // The yearly plan's trial the cards print, in days (SetPrices; 0 for none).
+  int64_t TrialDays() const { return state_->trialDays; }
   // Reprints both cards from the price tier and, while it is active, the
   // welcome offer (the yearly card becomes the offer card: first-year price,
-  // then the regular price, the trial line). Called by the host from the
-  // balance store's feed; the picker starts on the standard tier.
+  // then the regular price, the trial line while the tier states a trial).
+  // Called by the host from the balance store's feed; the picker starts on
+  // the standard tier, with no trial until the server states one.
   void SetPrices(const PriceTierView& tier, const OfferView& offer);
   void SetTexts(const PlanCardTexts& texts);
   // A coin is the payment method (crypto-pay CONTRACT §6.1: no coin sells
@@ -97,6 +97,7 @@ class PlanPicker {
     bool cardOnlyMonthly = false;  // SetCardOnlyMonthly
     bool cardTermsShown = true;    // SetCardTermsShown
     bool enabled = true;           // SetEnabled
+    int64_t trialDays = 0;         // SetPrices: the tier's yearly trial
   };
   static winrt::Microsoft::UI::Xaml::Controls::Border BuildCard(std::shared_ptr<State> const& state,
                                                                 bool yearly);

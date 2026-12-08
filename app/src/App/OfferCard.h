@@ -11,7 +11,9 @@
 //   14 days free, then $30 for your first year, then $40/year. Cancel anytime.
 //
 // The compact form (the upgrade sheet) is the deadline line and the terms
-// only. All texts come from the store; the numbers from the offer and tier.
+// only. All texts come from the store; the numbers from the offer and tier,
+// the trial's from the server (PriceTierView::yearlyTrialDays): with no trial
+// the timeline and the terms, which describe one, are not shown.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
@@ -33,12 +35,11 @@ struct PlanCardTexts {
   // coin's card does not print (crypto-pay §6.1)
   bool yearlySecondaryRenews = false;
   winrt::hstring yearlyEquivalent;  // "≈ $3.34/month · billed once a year" or ""
-  winrt::hstring yearlyTrial;       // "Includes 14 day free trial"
+  winrt::hstring yearlyTrial;       // "Includes 14 day free trial", "" with no trial
   winrt::hstring monthlyPrice;      // "$5/month"
   winrt::hstring monthlyLine;       // "Billed monthly · cancel anytime"
 };
-PlanCardTexts ComposePlanCardTexts(const PriceTierView& tier, const OfferView& offer,
-                                   int64_t trialDays);
+PlanCardTexts ComposePlanCardTexts(const PriceTierView& tier, const OfferView& offer);
 
 // The offer's deadline as the store's sentence, in the user's locale and
 // local time zone ("" when the offer has no usable expiry).
@@ -50,19 +51,28 @@ int64_t OfferExpiresInSeconds(const OfferView& offer);
 class OfferLines {
  public:
   winrt::Microsoft::UI::Xaml::Controls::StackPanel Build(bool compact);
-  void Update(const OfferView& offer, const PriceTierView& tier, int64_t trialDays);
+  // Reprints the lines; the trial is the tier's (yearlyTrialDays).
+  void Update(const OfferView& offer, const PriceTierView& tier);
   winrt::Microsoft::UI::Xaml::Controls::StackPanel Root() const { return root_; }
   // The trial timeline and the terms describe the card subscription (a trial,
   // then a charge, then renewals); a coin buys one year once (crypto-pay
   // §6.1), so while one is selected they go and only the deadline stays.
+  // They also go while the tier states no trial (Update).
   void SetCardTermsShown(bool shown);
 
  private:
   winrt::Microsoft::UI::Xaml::Controls::StackPanel root_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock deadline_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel timeline_{nullptr};  // the full form only
+  // the timeline's reminder row (only for a trial longer than the reminder's
+  // lead) and its two day labels, which Update numbers from the trial
+  winrt::Microsoft::UI::Xaml::Controls::Grid reminderRow_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock reminderDay_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock chargeDay_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock chargeLine_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock terms_{nullptr};
+  bool cardTermsShown_ = true;  // SetCardTermsShown
+  int64_t trialDays_ = 0;       // Update: the tier's yearly trial
 };
 
 }  // namespace urnw

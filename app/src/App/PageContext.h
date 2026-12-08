@@ -90,10 +90,6 @@ std::wstring AdvW(std::string_view key, const wchar_t* english);
 
 std::string TrimWhitespace(std::string const& value);
 
-// a user auth is an email or a phone number (light shape check; the server is
-// the real validator — macOS ValidationUtils parity in spirit)
-bool LooksLikeUserAuth(std::string const& value);
-
 // `text` in capitals for a chip or a kicker, cased for the user's language
 // (LCMapStringEx with linguistic casing). std::towupper maps ASCII only in the C
 // runtime's default "C" locale, which left the Russian, Ukrainian and Greek
