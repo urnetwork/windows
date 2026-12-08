@@ -1,4 +1,4 @@
-// The feedback form's Send button while a send is out, decided pure so
+// The feedback form's Send button, decided pure so
 // tools/feedback-send-tests.cpp can pin it on any host against the header the
 // app compiles.
 //
@@ -11,7 +11,8 @@ namespace urnw {
 
 // What the Send button shows.
 struct FeedbackSendButton {
-  // false while the request is out, so one press is one report
+  // false while the request is out, so one press is one report, and while the
+  // form has nothing to send
   bool enabled;
   // store key of the button label (and its automation name)
   std::string_view labelKey;
@@ -21,9 +22,13 @@ struct FeedbackSendButton {
 // "Send", so a slow send looked like a dead button. It reads "Sending…" until
 // the answer lands; either answer puts "Send" back (on a failure the text
 // stays, so Send is the retry).
-inline FeedbackSendButton FeedbackSendButtonFor(bool sending) {
+//
+// `formSendable` is the sdk's rule for the form (urnet::feedbackSendEnabled:
+// some text or a rating). The button used to be enabled for an empty form,
+// which sent feedback with no text and no stars.
+inline FeedbackSendButton FeedbackSendButtonFor(bool sending, bool formSendable) {
   if (sending) return {false, "feedback_sending"};
-  return {true, "send"};
+  return {formSendable, "send"};
 }
 
 }  // namespace urnw
