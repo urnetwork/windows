@@ -14,9 +14,10 @@
 // With URNW_PROVIDER_STATUS_TESTS_SDK the same cases run on the generated
 // header's own structs (urnet::ProviderStatus, ProviderRankingNumber,
 // ProviderStatusCountry), a provider status parsed through the header's json
-// conversions goes through the whole page model with the sdk's own demand
-// view (urnet::providerDemandViewFor); the sdk's reason and number constants
-// are checked against the presentation's keys. The header
+// conversions goes through the whole page model with a demand view parsed the
+// same way, WalletPage's urnet::providerDemandViewFor call is compiled (never
+// run: the spec links no sdk library), and the sdk's reason, number and demand
+// area constants are checked against the presentation's. The header
 // needs nlohmann/json; both are system includes because the generated code
 // does not build with -Wextra -Werror:
 //
@@ -348,6 +349,24 @@ const std::vector<std::string> kReasonCodes = {
 };
 
 std::vector<int64_t> Sixty(int64_t fill) { return std::vector<int64_t>(ps::kBarCount, fill); }
+
+#if defined(URNW_PROVIDER_STATUS_TESTS_SDK)
+// The sdk's demand view as it crosses the c abi, through the header's own
+// from_json: the header alone, since this spec links no sdk library.
+std::optional<urnet::ProviderDemandView> SdkDemand(const char* json) {
+  return nlohmann::json::parse(json).get<urnet::ProviderDemandView>();
+}
+
+// WalletPage::ProviderStatusView's call, with the types it hands the sdk and
+// reads back, compiled against the header and never run: the rule is the sdk
+// library's (tested there), which this spec does not link, and WalletPage
+// cannot be built off Windows. tests/provider_status_test.go holds
+// WalletPage.cpp to the same call.
+[[maybe_unused]] ps::View WalletPageCalls(bool loaded, bool fetchFailed,
+                                          const std::optional<urnet::ProviderStatus>& status) {
+  return ps::ViewFor(urnet::providerDemandViewFor(loaded, fetchFailed, status), status);
+}
+#endif
 
 }  // namespace
 
@@ -793,7 +812,8 @@ int main() {
     document["appearances"]["appearances_per_minute"] = counts;
     const std::optional<urnet::ProviderStatus> status = document.get<urnet::ProviderStatus>();
 
-    const ps::View view = ps::ViewFor(urnet::providerDemandViewFor(true, false, status), status);
+    const ps::View view = ps::ViewFor(
+        SdkDemand(R"({"Area": "bars", "ShowsWhy": true, "OffersRetry": false})"), status);
     CheckSections({ps::DemandArea::Bars, true, true}, view.sections, "sdk: the area");
     CheckEq(5, view.histogram.total, "sdk: the total");
     Check(view.histogram.fractions[0] == 0.25 && view.histogram.fractions[59] == 1.0, "sdk: the bars");
@@ -818,16 +838,23 @@ int main() {
     // a status the server could not read the histogram for
     document.erase("appearances");
     const std::optional<urnet::ProviderStatus> without = document.get<urnet::ProviderStatus>();
-    CheckSections({ps::DemandArea::Unavailable, true, true},
-                  ps::ViewFor(urnet::providerDemandViewFor(true, false, without), without).sections,
-                  "sdk: no appearances");
-    // a poll with no status for this device: unavailable, not hidden
+    CheckSections(
+        {ps::DemandArea::Unavailable, true, true},
+        ps::ViewFor(SdkDemand(R"({"Area": "unavailable", "ShowsWhy": true, "OffersRetry": true})"),
+                    without)
+            .sections,
+        "sdk: no appearances");
+    // the sdk's answer for a poll with no status for this device: unavailable,
+    // not hidden
     const std::optional<urnet::ProviderStatus> noStatus;
-    CheckSections({ps::DemandArea::Unavailable, false, false},
-                  ps::ViewFor(urnet::providerDemandViewFor(true, false, noStatus), noStatus).sections,
-                  "sdk: no status for this device");
+    CheckSections(
+        {ps::DemandArea::Unavailable, false, false},
+        ps::ViewFor(SdkDemand(R"({"Area": "unavailable", "ShowsWhy": false, "OffersRetry": false})"),
+                    noStatus)
+            .sections,
+        "sdk: no status for this device");
     CheckSections({ps::DemandArea::Loading, false, false},
-                  ps::ViewFor(urnet::providerDemandViewFor(false, false, noStatus), noStatus).sections,
+                  ps::ViewFor(SdkDemand(R"({"Area": "loading"})"), noStatus).sections,
                   "sdk: before the first poll");
     CheckText(urnet::ProviderDemandAreaLoading, ps::kAreaLoading, "sdk: loading's spelling");
     CheckText(urnet::ProviderDemandAreaUnavailable, ps::kAreaUnavailable, "sdk: unavailable's spelling");
@@ -851,12 +878,11 @@ int main() {
                      "018f2b1e-0000-7000-8000-00000000c0de");
     Check(readings.loaded && readings.status && readings.status->reason == "egress_unprobed",
           "sdk: the provider-only device's row from the api's answer");
-    CheckSections({ps::DemandArea::Empty, true, true},
-                  ps::ViewFor(urnet::providerDemandViewFor(readings.loaded, !readings.error.empty(),
-                                                           readings.status),
-                              readings.status)
-                      .sections,
+    const ps::View empty = ps::ViewFor(
+        SdkDemand(R"({"Area": "empty", "ShowsWhy": true, "OffersRetry": false})"), readings.status);
+    CheckSections({ps::DemandArea::Empty, true, true}, empty.sections,
                   "sdk: a row with an empty histogram");
+    Check(empty.histogram.empty, "sdk: the row's histogram draws no bar");
   }
   {
     // the SN25 data as the api hands it over, each row's and the network's,
