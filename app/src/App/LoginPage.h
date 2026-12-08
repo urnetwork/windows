@@ -350,7 +350,7 @@ class LoginPage {
   urnet::ReferralCodeEntry bonusEntry_;
   urnet::Sub bonusEntrySub_;
   uint32_t bonusEntryGeneration_ = 0;
-  // resend-code cooldown (15s, macOS parity)
+  // resend-code hold (the sdk's, urnet::defaultVerifyResendSettings)
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer resendCooldownTimer_{nullptr};
   // after the server refused a code / reset link for too many attempts:
   // Resend / Send stay off until the retry time, with a 1s tick counting the
