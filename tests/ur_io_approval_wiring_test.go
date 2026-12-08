@@ -615,9 +615,14 @@ func TestBrowserApprovalIsOffByDefaultAndItsOriginIsABuildConstant(t *testing.T)
 	}
 }
 
-// The page check is one GET of the descriptor build constant on a worker thread: three seconds, no redirect, one answer
-// for the run whichever way it goes, judged by the descriptor's own reader (ApprovalDescriptor.h), and the elevated-process
-// guard fails closed.
+// The page check is one GET of the descriptor build constant on a worker thread, made by the sdk over Go's TLS
+// (urnet_fetch_approval_page_descriptor, sdk FetchApprovalPageDescriptor; WinHTTP's Schannel has no TLS 1.3 on Windows
+// 10, and the page's name is to be TLS 1.3 only): the three-second budget for the whole exchange, in the milliseconds the
+// sdk takes, the body to one byte past the descriptor's limit, the app's user agent. The sdk follows no redirect, sends no
+// cookie or credential, asks for JSON and checks the page's certificate; its own tests hold the fetch to real TLS
+// servers, and it is read here when the sdk is checked out beside this repository. The answer is one closed word, or the
+// descriptor judged by its own reader (ApprovalDescriptor.h), one for the run whichever way it goes; and the
+// elevated-process guard fails closed.
 func TestApprovalCheckIsOneBoundedRequest(t *testing.T) {
 	raw := lf(readAppSource(t, "ApprovalCheck.cpp"))
 	check := stripComments(raw)
@@ -625,31 +630,72 @@ func TestApprovalCheckIsOneBoundedRequest(t *testing.T) {
 		t.Error("ApprovalCheck.cpp includes pch.h or uses WinRT: it is plain Win32 and built without the precompiled header")
 	}
 	provideRequire(t, "ApprovalCheck.cpp", check,
-		"Widen(config::kApprovalDescriptorUrl)",
-		"WINHTTP_OPTION_REDIRECT_POLICY_NEVER",
-		"::WinHttpSetTimeouts(session.h, static_cast<int>(budgetMs), static_cast<int>(budgetMs), static_cast<int>(budgetMs),",
-		"std::chrono::steady_clock::now() - started > approval::kCheckBudget",
-		"status != 200",
-		"WINHTTP_QUERY_CONTENT_TYPE",
-		"body.size() > approval::kMaxDescriptorBytes",
-		"approval::ReadDescriptor(Narrow(contentType), body)",
+		"#include <urnetwork_sdk.h>",
+		`const std::string userAgent = std::string("URnetwork-Windows/") + version::kString;`,
+		"urnet_fetch_approval_page_descriptor(config::kApprovalDescriptorUrl, userAgent.c_str(),",
+		"static_cast<std::int64_t>(approval::kCheckBudget.count()),",
+		"static_cast<std::int64_t>(approval::kMaxDescriptorBytes));",
 		"g_state.compare_exchange_strong(expected, static_cast<int>(ApprovalPage::Checking))",
 		"std::thread(Run).detach();",
 		"g_state.store(static_cast<int>(live ? ApprovalPage::Live : ApprovalPage::Down), std::memory_order_release);",
-		"g_contracts.store(live ? listed : 0U, std::memory_order_release);", "std::atomic<std::uint32_t> g_contracts{0};",
-		`WinHttpAddRequestHeaders(request.h, L"Accept: application/json"`,
-		// every WinHTTP handle is closed when it goes, once, and is not copied (the functions are pinned whole in ur_io_approval_exact_test.go)
-		"Handle(const Handle&) = delete;", "Handle& operator=(const Handle&) = delete;", "if (h) ::WinHttpCloseHandle(h);")
-	if count := strings.Count(check, "WinHttpOpenRequest("); count != 1 {
-		t.Errorf("ApprovalCheck.cpp opens %d requests; the check is one GET", count)
+		"g_contracts.store(live ? listed : 0U, std::memory_order_release);", "std::atomic<std::uint32_t> g_contracts{0};")
+	// one fetch, read, freed once, and only then judged: a fetch that did not get the descriptor is its closed word, and
+	// what the sdk answered is never anything else
+	if count := strings.Count(check, "urnet_fetch_approval_page_descriptor("); count != 1 {
+		t.Errorf("ApprovalCheck.cpp fetches %d times; the check is one GET", count)
 	}
-	quitForbid(t, "ApprovalCheck.cpp", check, "the check is one GET of the descriptor constant: no other url, no body sent, no retry",
-		`L"http`, `"http`, `L"POST"`, `L"PUT"`, "WinHttpSendRequest(request.h, WINHTTP_NO_ADDITIONAL_HEADERS, 0, \"", "WINHTTP_OPTION_REDIRECT_POLICY_ALWAYS",
-		"WINHTTP_OPTION_REDIRECT_POLICY_DISALLOW_HTTPS_TO_HTTP")
-	// the page is where the constant says and its certificate is checked as WinHTTP checks every one: the check can only
-	// show or hide the action, but a probe that accepts any certificate is a probe anyone on the path can answer for the page
-	quitForbid(t, "ApprovalCheck.cpp", check, "the page's certificate is validated as WinHTTP does by default, with no flag turned off",
-		"SECURITY_FLAG_IGNORE", "WINHTTP_OPTION_SECURITY_FLAGS")
+	if count := strings.Count(check, "urnet_free_string(fetchJson);"); count != 1 {
+		t.Errorf("ApprovalCheck.cpp frees the sdk's answer %d times; it is freed once, on every path that got one", count)
+	}
+	probe := definitionBody(t, "ApprovalCheck.cpp", check, "std::string_view Probe(std::uint32_t& listed) {")
+	signOutRequireInOrder(t, "Probe", probe,
+		regexp.QuoteMeta("char* fetchJson = urnet_fetch_approval_page_descriptor("),
+		regexp.QuoteMeta(`if (!fetchJson) return "no-connection";`),
+		regexp.QuoteMeta("const nlohmann::json fetch = nlohmann::json::parse(fetchJson);"),
+		regexp.QuoteMeta(`outcome = fetch.value("Outcome", std::string());`),
+		regexp.QuoteMeta("} catch (const nlohmann::json::exception&) {"),
+		regexp.QuoteMeta("outcome.clear();"),
+		regexp.QuoteMeta("urnet_free_string(fetchJson);"),
+		regexp.QuoteMeta(`if (outcome != "fetched") return FetchWord(outcome);`),
+		regexp.QuoteMeta("const approval::Listing answer = approval::ReadDescriptor(contentType, body);"),
+		regexp.QuoteMeta("listed = answer.contracts;"),
+		regexp.QuoteMeta("return approval::ToString(answer.verdict);"))
+	// the closed words are the sdk's outcomes, and one this build does not know reads as no-connection
+	words := definitionBody(t, "ApprovalCheck.cpp", check, "std::string_view FetchWord(const std::string& outcome) {")
+	provideRequire(t, "FetchWord", words,
+		`for (const std::string_view word : {"bad-url", "no-connection", "too-slow", "bad-status", "unreadable"}) {`,
+		`return "no-connection";`)
+	// the budget is milliseconds, the unit the sdk takes, and the body's limit is the descriptor reader's
+	descriptor := stripComments(lf(readAppSource(t, "ApprovalDescriptor.h")))
+	provideRequire(t, "ApprovalDescriptor.h", descriptor,
+		"inline constexpr std::chrono::milliseconds kCheckBudget{3000};",
+		"if (body.size() > kMaxDescriptorBytes) return DescriptorVerdict::TooLarge;")
+	// nothing of the WinHTTP fetch is left here, no other url and no body sent
+	quitForbid(t, "ApprovalCheck.cpp", check, "the check is the sdk's one GET of the descriptor constant over Go's TLS",
+		"WinHttp", "WINHTTP_", "winhttp.lib", `L"http`, `"http`, `L"POST"`, `"POST"`)
+	// the sdk's own fetch, when it is checked out beside this repository: a GET, no redirect followed, no cookie jar,
+	// the certificate checked, Accept application/json, the budget over the whole exchange and the body's limit
+	if fetch := approvalSdkSource(t, "approval_page.go"); fetch != "" {
+		provideRequire(t, "sdk approval_page.go", fetch,
+			"func FetchApprovalPageDescriptor(descriptorUrl string, userAgent string, timeoutMillis int64, maxBodyBytes int64) *ApprovalPageFetch {",
+			"context.WithTimeout(context.Background(), time.Duration(timeoutMillis)*time.Millisecond)",
+			"http.NewRequestWithContext(ctx, http.MethodGet, parsedUrl.String(), nil)",
+			`request.Header.Set("Accept", "application/json")`,
+			`request.Header.Set("User-Agent", settings.userAgent)`,
+			"return http.ErrUseLastResponse",
+			"if response.StatusCode != http.StatusOK {",
+			"io.LimitReader(response.Body, settings.maxBodyBytes+1)",
+			`ApprovalPageFetchFetched      = "fetched"`)
+		quitForbid(t, "sdk approval_page.go", fetch, "the page's certificate is checked, and the fetch carries no cookie",
+			"InsecureSkipVerify", "Jar:")
+	} else {
+		t.Log("no sdk checkout beside this repository: its fetch is held by its own tests")
+	}
+	// the generated header, when the build's sdk is here: the call this file makes, with the units it passes
+	if header := approvalSdkHeader(t); header != "" && !strings.Contains(header,
+		"char* urnet_fetch_approval_page_descriptor(const char* descriptor_url, const char* user_agent, int64_t timeout_millis, int64_t max_body_bytes);") {
+		t.Error("the build's urnetwork_sdk.h has no urnet_fetch_approval_page_descriptor(descriptor_url, user_agent, timeout_millis, max_body_bytes)")
+	}
 	// success and failure alike are kept: nothing sets the state back to NotChecked
 	if strings.Contains(check, "ApprovalPage::NotChecked)") && strings.Count(check, "ApprovalPage::NotChecked") != 2 {
 		t.Error("ApprovalCheck.cpp sets the state back to NotChecked: the answer is cached for the run, a failure too")
@@ -1490,4 +1536,40 @@ func TestApprovalAttemptForAnotherNetworkIsBoundToItsNetwork(t *testing.T) {
 	if strings.Contains(redeem, "ApplyNetworkServer") || strings.Contains(redeem, "CurrentApprovalNetwork") {
 		t.Error("RedeemApprovedCode asks the flow serial and nothing else whether its code is still for the network the app is on")
 	}
+}
+
+// The sdk's source file `name`, from URNETWORK_SDK_SOURCE or the sdk checked out beside this repository, or "" when
+// neither has it.
+func approvalSdkSource(t *testing.T, name string) string {
+	t.Helper()
+	dirs := []string{}
+	if explicit := os.Getenv("URNETWORK_SDK_SOURCE"); explicit != "" {
+		dirs = append(dirs, explicit)
+	}
+	dirs = append(dirs, filepath.Join(repositoryRoot(t), "..", "sdk"))
+	for _, dir := range dirs {
+		if source, err := os.ReadFile(filepath.Join(dir, name)); err == nil {
+			return lf(string(source))
+		}
+	}
+	return ""
+}
+
+// The build's urnetwork_sdk.h, from URNETWORK_SDK_INCLUDE or the sdk the build placed in app/third_party, or "" when
+// there is none.
+func approvalSdkHeader(t *testing.T) string {
+	t.Helper()
+	dirs := []string{}
+	if explicit := os.Getenv("URNETWORK_SDK_INCLUDE"); explicit != "" {
+		dirs = append(dirs, explicit)
+	}
+	for _, arch := range []string{"amd64", "arm64"} {
+		dirs = append(dirs, filepath.Join(repositoryRoot(t), "app", "third_party", "urnetwork-sdk", arch))
+	}
+	for _, dir := range dirs {
+		if header, err := os.ReadFile(filepath.Join(dir, "urnetwork_sdk.h")); err == nil {
+			return string(header)
+		}
+	}
+	return ""
 }
