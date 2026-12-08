@@ -3798,6 +3798,10 @@ void MainWindow::OnTermsChanged(IInspectable const& s, RoutedEventArgs const& e)
 void MainWindow::OnBonusCodeChanged(IInspectable const& s, TextChangedEventArgs const& e) {
   login_->OnBonusCodeChanged(s, e);
 }
+void MainWindow::OnBonusCodeKeyDown(IInspectable const& s,
+                                    Input::KeyRoutedEventArgs const& e) {
+  login_->OnBonusCodeKeyDown(s, e);
+}
 void MainWindow::OnCreateNetwork(IInspectable const& s, RoutedEventArgs const& e) {
   login_->OnCreateNetwork(s, e);
 }

@@ -1327,6 +1327,7 @@ referral_bonus
 referral_bonus_applied_2
 referral_celebration_detail
 referral_code_capped
+referral_code_check_failed
 referral_crowned_congrats
 referral_network
 referral_panel_detail
@@ -1334,7 +1335,7 @@ referral_panel_heading
 referral_panel_none
 referral_points
 referral_royal_welcome
-referral_royal_welcome_detail
+referral_royal_welcome_bonuses
 referral_royalty
 referral_share_message
 referral_toast_joined

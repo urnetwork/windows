@@ -865,6 +865,14 @@ void LoginPage::OnBonusCodeChanged(IInspectable const&, TextChangedEventArgs con
   if (bonusEntry_) bonusEntry_.setCode(urnw::Narrow(w_.BonusCodeBox().Text().c_str()));
 }
 
+void LoginPage::OnBonusCodeKeyDown(IInspectable const&, Input::KeyRoutedEventArgs const& args) {
+  // Enter checks the code now, without waiting out the check delay, as Done
+  // does on the other apps
+  if (args.Key() == winrt::Windows::System::VirtualKey::Enter && bonusEntry_) {
+    bonusEntry_.checkNow();
+  }
+}
+
 void LoginPage::OpenBonusEntry() {
   CloseBonusEntry();
   // the check needs no session (the form has none yet), only the Api
@@ -916,7 +924,10 @@ void LoginPage::ApplyBonusEntry(urnet::ReferralCodeEntrySnapshot const& entry) {
   } else if (entry.verdict == urnet::ReferralCodeVerdictInvalid) {
     kit::ApplySupportingText(line, Loc("invalid_referral_code"), kit::ValidationState::Invalid);
   } else if (entry.verdict == urnet::ReferralCodeVerdictCheckFailed) {
-    kit::ApplySupportingText(line, Loc("something_went_wrong"), kit::ValidationState::Invalid);
+    // no verdict: the code still goes with create, where the server checks it,
+    // so the line is a neutral note and not an error
+    kit::ApplySupportingText(line, Loc("referral_code_check_failed"),
+                             kit::ValidationState::NotChecked);
   } else {
     // unchecked (an empty field, or a code waiting out the check delay) or
     // checking: nothing to say yet
