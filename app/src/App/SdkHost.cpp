@@ -36,7 +36,6 @@
 #include "LogUpload.h"
 #include "NetworkSpaceStartup.h"
 #include "Paths.h"
-#include "LocationFeed.h"
 #include "PeerLocation.h"
 #include "RpcSessionBlob.h"
 #include "SdkErrorId.h"
@@ -6825,11 +6824,11 @@ void SdkHost::ClearDrawer(bool sessionEnding) {
   if (onDnsSettings_) onDnsSettings_(std::nullopt);
   if (onDnsStatus_) onDnsStatus_(std::nullopt);
   // clear the chooser's peer-count sub-label + any open sheet on logout
-  if (onLocations_) onLocations_(std::nullopt, std::string());
+  if (onLocations_) onLocations_(std::nullopt);
   if (onPeers_) onPeers_(std::nullopt);
   // R4: the Network destination observes the same two feeds as the chooser
   // sheet, so it has to be cleared with them.
-  if (onLocationsObserver_) onLocationsObserver_(std::nullopt, std::string());
+  if (onLocationsObserver_) onLocationsObserver_(std::nullopt);
   if (onPeersObserver_) onPeersObserver_(std::nullopt);
 }
 
@@ -9071,31 +9070,26 @@ void SdkHost::EnsureLocationsLocked() {
     return;
   }
   if (locationsVc_) {
-    // Clear before the read: a query set after this runs the worker again.
-    const bool queryChanged = locationsQueryDirty_.exchange(false, std::memory_order_acq_rel);
-    if (LocationFilterRunNeeded(queryChanged, locationsVc_->getFilteredLocationState())) {
-      locationsVc_->filterLocations(WantedLocationQuery());
-    }
+    // The controller asks when the query moved or its last answer failed
+    // (setQuery): the sdk schedules no retry, so each arming is one.
+    locationsVc_->setQuery(WantedLocationQuery());
     return;
   }
-  locationsQueryDirty_.store(false, std::memory_order_release);
-  const std::string wantedQuery = WantedLocationQuery();
-  locationsVc_ = device_->openLocationsViewController();
-  // Before start(), so the very first listener push cannot be preceded by a
-  // stray api push landing on top of it.
+  locationsVc_ = std::make_shared<urnet::LocationsViewController>(
+      device_->openLocationsViewController());
+  // Before the first request, so the very first listener push cannot be
+  // preceded by a stray api push landing on top of it.
   deviceFeedOpen_.store(true, std::memory_order_release);
+  // Each push carries the controller's snapshot as it is then: the rows that
+  // show and the notice over them. A weak handle, as the push can run on an
+  // sdk thread while the presentation closes under mutex_.
   presentationSubs_.push_back(locationsVc_->addFilteredLocationsListener(
-      [this](std::optional<urnet::FilteredLocations> locations, std::string state) {
-        if (onLocationsObserver_) onLocationsObserver_(locations, state);
-        if (onLocations_) onLocations_(std::move(locations), std::move(state));
+      [this, controller = std::weak_ptr<urnet::LocationsViewController>(locationsVc_)](
+          std::optional<urnet::FilteredLocations>, std::string) {
+        if (auto vc = controller.lock()) PublishLocationsSnapshot(*vc);
       }));
-  // start() is a goroutine running filterLocations(""), which could land after
-  // and replace a query the box already holds, so a held query runs instead.
-  if (wantedQuery.empty()) {
-    locationsVc_->start();
-  } else {
-    locationsVc_->filterLocations(wantedQuery);
-  }
+  // The held query, asked at once: its LOADING push is the chooser's seed.
+  locationsVc_->setQuery(WantedLocationQuery());
   // PeerViewController: connected AND provide-enabled peers only (SDK filters).
   peerVc_ = device_->openPeerViewController();
   presentationSubs_.push_back(peerVc_->addPeersListener(
@@ -9104,28 +9098,8 @@ void SdkHost::EnsureLocationsLocked() {
         if (onPeers_) onPeers_(std::move(peers));
       }));
   peerVc_->start();
-  // seed the chooser + the drawer's peer-count sub-label (the listeners only
-  // fire on later changes)
-  if (onLocations_ || onLocationsObserver_) {
-    // FilteredLocations is struct-shaped, so by the Sdk.h rule it "cannot
-    // throw" - but every one of its six fields IS a `*List`, and the guard is
-    // the generated from_json's, not ours. Wrap it like every sibling getter
-    // rather than depend on a third party's null handling staying as it is: it
-    // was the ONLY list-bearing getter in this file left unguarded, and a throw
-    // here is indistinguishable from an empty pane.
-    static std::atomic<bool> logged{false};
-    auto seedLocations =
-        ReadSdkList(logged, "getFilteredLocations (seed)",
-                    [&] { return locationsVc_->getFilteredLocations(); });
-    // A fresh controller has no snapshot and reports LOCATIONS_ERROR until its
-    // load begins. Nothing to seed then, and pushing it could land after the
-    // listener's own pushes and put an empty, failed feed over them.
-    if (seedLocations) {
-      auto seedState = locationsVc_->getFilteredLocationState();
-      if (onLocationsObserver_) onLocationsObserver_(seedLocations, seedState);
-      if (onLocations_) onLocations_(std::move(seedLocations), std::move(seedState));
-    }
-  }
+  // seed the chooser's peers + the drawer's peer-count sub-label (the
+  // listener only fires on later changes)
   if (onPeers_ || onPeersObserver_) {
     static std::atomic<bool> logged{false};
     auto seedPeers = ReadSdkList(logged, "getPeers (seed)", [&] { return peerVc_->getPeers(); });
@@ -9158,10 +9132,8 @@ void SdkHost::EnsureApiLocationsLocked() {
   } catch (const std::exception& e) {
     LogWarn("sdkhost: get the stored performance profile failed: {}", e.what());
   }
-  const std::string query = WantedLocationQuery();
   std::shared_ptr<urnet::LocationsViewController> controller;
   bool opened = false;
-  bool queryMoved = false;
   {
     std::scoped_lock lock(apiLocationsMutex_);
     if (!apiLocationsVc_) {
@@ -9170,32 +9142,27 @@ void SdkHost::EnsureApiLocationsLocked() {
       opened = true;
     }
     controller = apiLocationsVc_;
-    queryMoved = opened || apiLocationsAskedQuery_ != query;
-    apiLocationsAskedQuery_ = query;
   }
-  // The sdk calls below run without the leaf lock: filterLocations pushes its
+  // The sdk calls below run without the leaf lock: setQuery pushes its
   // LOADING through the listener on this thread.
   controller->setPostQuantumEncryption(postQuantum);
   if (opened) {
     // Before the first request, so its LOADING reaches the handlers.
     auto sub = controller->addFilteredLocationsListener(
-        [this](std::optional<urnet::FilteredLocations> locations, std::string state) {
-          PublishApiLocations(std::move(locations), std::move(state));
+        [this, weak = std::weak_ptr<urnet::LocationsViewController>(controller)](
+            std::optional<urnet::FilteredLocations>, std::string) {
+          if (deviceFeedOpen_.load(std::memory_order_acquire)) return;
+          if (auto vc = weak.lock()) PublishLocationsSnapshot(*vc);
         });
     std::scoped_lock lock(apiLocationsMutex_);
     apiLocationsSub_.emplace(std::move(sub));
   }
-  if (LocationFilterRunNeeded(queryMoved, controller->getFilteredLocationState())) {
-    controller->filterLocations(query);
-    return;
-  }
+  // The controller asks when the query moved or its last answer failed.
+  controller->setQuery(WantedLocationQuery());
   // Pushed, not assumed: a closing device feed pushed its consumers an empty
   // feed (ClearDrawer) and this controller's rows are the only thing that can
   // refill them.
-  static std::atomic<bool> logged{false};
-  auto locations = ReadSdkList(logged, "getFilteredLocations (api)",
-                               [&] { return controller->getFilteredLocations(); });
-  PublishApiLocations(std::move(locations), controller->getFilteredLocationState());
+  if (!deviceFeedOpen_.load(std::memory_order_acquire)) PublishLocationsSnapshot(*controller);
 }
 
 std::shared_ptr<urnet::LocationsViewController> SdkHost::ApiLocationsController() {
@@ -9212,33 +9179,28 @@ void SdkHost::CloseApiLocationsLocked() {
     controller = std::move(apiLocationsVc_);
     sub = std::move(apiLocationsSub_);
     apiLocationsSub_.reset();
-    apiLocationsAskedQuery_.clear();
   }
   sub.reset();
   if (controller) controller->close();
 }
 
-void SdkHost::PublishApiLocations(std::optional<urnet::FilteredLocations> locations,
-                                  std::string state) {
-  // THE SINGLE-WRITER GATE. See the field comment: while the device's view
-  // controller is open it is the only writer, and this path says nothing.
-  if (deviceFeedOpen_.load(std::memory_order_acquire)) return;
-  // Handlers are invoked with no leaf lock held: they marshal to the UI
-  // thread, and the UI thread reaches back in through CurrentFilteredLocations().
-  if (onLocationsObserver_) onLocationsObserver_(locations, state);
-  if (onLocations_) onLocations_(std::move(locations), std::move(state));
+void SdkHost::PublishLocationsSnapshot(const urnet::LocationsViewController& controller) {
+  // LocationsSnapshot is struct-shaped, but its rows are a FilteredLocations
+  // whose fields are `*List`s: guarded like every sibling getter.
+  static std::atomic<bool> logged{false};
+  auto snapshot = ReadSdkList(logged, "getSnapshot", [&] { return controller.getSnapshot(); });
+  // Handlers are invoked with no leaf lock held: they marshal to the UI thread.
+  if (onLocationsObserver_) onLocationsObserver_(snapshot);
+  if (onLocations_) onLocations_(std::move(snapshot));
 }
 
 void SdkHost::SetLocationFilter(const std::string& query) {
   // Called per keystroke on the UI thread, and mutex_ is held through a whole
-  // connect: record the query and let the worker run the latest one.
-  std::string trimmed = TrimLocationQuery(query);
+  // connect: record the query and let the worker run the latest one. The
+  // controller trims it and asks only when it moved (setQuery).
   {
     std::scoped_lock lock(apiLocationsMutex_);
-    if (apiLocationsQuery_ != trimmed) {
-      apiLocationsQuery_ = std::move(trimmed);
-      locationsQueryDirty_.store(true, std::memory_order_release);
-    }
+    apiLocationsQuery_ = query;
   }
   locationsOpener_.Request();
 }
@@ -9246,34 +9208,6 @@ void SdkHost::SetLocationFilter(const std::string& query) {
 std::string SdkHost::WantedLocationQuery() {
   std::scoped_lock lock(apiLocationsMutex_);
   return apiLocationsQuery_;
-}
-
-std::optional<urnet::FilteredLocations> SdkHost::CurrentFilteredLocations() {
-  {
-    std::scoped_lock lock(mutex_);
-    if (locationsVc_) {
-      static std::atomic<bool> logged{false};
-      return ReadSdkList(logged, "getFilteredLocations",
-                         [&] { return locationsVc_->getFilteredLocations(); });
-    }
-  }
-  // nullopt until the no-device controller has answered (or opened)
-  const auto controller = ApiLocationsController();
-  if (!controller) return std::nullopt;
-  static std::atomic<bool> logged{false};
-  return ReadSdkList(logged, "getFilteredLocations (api)",
-                     [&] { return controller->getFilteredLocations(); });
-}
-
-std::string SdkHost::CurrentFilteredLocationState() {
-  {
-    std::scoped_lock lock(mutex_);
-    if (locationsVc_) return locationsVc_->getFilteredLocationState();
-  }
-  // empty until the no-device controller opens
-  const auto controller = ApiLocationsController();
-  if (!controller) return {};
-  return controller->getFilteredLocationState();
 }
 
 std::optional<urnet::NetworkPeerList> SdkHost::ConnectedProvidePeers() {

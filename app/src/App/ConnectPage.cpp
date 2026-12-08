@@ -2303,21 +2303,16 @@ void ConnectPage::WireDrawerFeeds() {
   // location/provider chooser: the bucketed locations feed the open sheet; the
   // peers feed both the sheet's pinned section and the drawer's peer-count label
   //
-  // Each push renders from what pushes carried (locations_, peers_, the
+  // Each push renders from what pushes carried (locationsSnapshot_, peers_, the
   // peers line's reading), never from SdkHost's getters: those take mutex_,
   // which the session worker holds through a whole connect, so a push behind
   // a held command froze the window.
-  sdk.SetLocationsHandler([queue, weak](std::optional<urnet::FilteredLocations> locations,
-                                        std::string state) {
-    queue.TryEnqueue([weak, locations = std::move(locations), state = std::move(state)] {
+  sdk.SetLocationsHandler([queue, weak](std::optional<urnet::LocationsSnapshot> snapshot) {
+    queue.TryEnqueue([weak, snapshot = std::move(snapshot)] {
       if (auto self = weak.get()) {
         auto& page = self->connect();
-        page.locations_ = locations;
-        page.locationsState_ = state;
-        if (page.locationSheet_) {
-          page.locationSheet_->SetFeedState(state);
-          page.locationSheet_->Update(locations, page.peers_);
-        }
+        page.locationsSnapshot_ = snapshot;
+        if (page.locationSheet_) page.locationSheet_->Update(snapshot, page.peers_);
       }
     });
   });
@@ -2329,7 +2324,7 @@ void ConnectPage::WireDrawerFeeds() {
         // the line's count of every connected device comes with the next
         // stats snapshot, read off this thread
         Sdk().RepublishStats();
-        if (page.locationSheet_) page.locationSheet_->Update(page.locations_, peers);
+        if (page.locationSheet_) page.locationSheet_->Update(page.locationsSnapshot_, peers);
       }
     });
   });
@@ -2398,7 +2393,7 @@ void ConnectPage::WireDrawerFeeds() {
       if (auto self = weak.get()) {
         auto& page = self->connect();
         page.ApplyFavoriteStar();
-        if (page.locationSheet_) page.locationSheet_->Update(page.locations_, page.peers_);
+        if (page.locationSheet_) page.locationSheet_->Update(page.locationsSnapshot_, page.peers_);
       }
     });
   });
@@ -5118,8 +5113,7 @@ winrt::fire_and_forget ConnectPage::ShowLocationChooserSheet() {
   try {
     locationSheet_ = urnw::LocationChooserSheet::Create(self->Content().XamlRoot(), Sdk());
     // what the feeds last pushed; EnsureLocations' own pushes follow
-    locationSheet_->SetFeedState(locationsState_);
-    locationSheet_->Update(locations_, peers_);
+    locationSheet_->Update(locationsSnapshot_, peers_);
     co_await locationSheet_->Dialog().ShowAsync();
   } catch (...) {
   }
