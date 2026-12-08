@@ -255,7 +255,6 @@ func TestHotspotProxySdkHostWiring(t *testing.T) {
 		"void SdkHost::DisconnectHotspotProxyDevice(":      "controller.disconnectDevice(deviceId);",
 		"void SdkHost::AllowHotspotProxyDevice(":           "controller.allowDevice(deviceId);",
 		"void SdkHost::SetHotspotProxyDeviceLabel(":        "controller.setDeviceLabel(deviceId, label);",
-		"void SdkHost::SetHotspotProxyFocusDeviceId(":      "controller.setFocusDeviceId(deviceId);",
 	} {
 		body := functionBody(host, signature)
 		if body == "" {
@@ -283,7 +282,6 @@ func TestHotspotProxySdkHostWiring(t *testing.T) {
 		"void DisconnectHotspotProxyDevice(const std::string& deviceId);",
 		"void AllowHotspotProxyDevice(const std::string& deviceId);",
 		"void SetHotspotProxyDeviceLabel(const std::string& deviceId, const std::string& label);",
-		"void SetHotspotProxyFocusDeviceId(const std::string& deviceId);",
 		"void OpenHotspotProxyLink(const std::string& link);",
 		"void ReportHotspotProxyNotificationsAllowed();",
 		"std::string focusDeviceId;",
@@ -460,20 +458,18 @@ func TestHotspotProxySettingsWiring(t *testing.T) {
 		return definitionBody(t, "HotspotProxySheet.cpp", sheet, signature)
 	}
 	quitRequireSequence(t, "HotspotProxySheet::Apply", body("void HotspotProxySheet::Apply("),
-		regexp.QuoteMeta("const bool focusTold = snapshot && !snapshot->focusDeviceId.empty();"),
-		regexp.QuoteMeta("focusDeviceId_ = snapshot->focusDeviceId;"),
-		regexp.QuoteMeta("flow_ = hotspotproxy::Flow{};"),
+		regexp.QuoteMeta("const std::string focusDeviceId = snapshot ? snapshot->focusDeviceId : std::string();"),
+		regexp.QuoteMeta("if (!focusDeviceId.empty() && focusDeviceId != focusDeviceId_) flow_ = hotspotproxy::Flow{};"),
+		regexp.QuoteMeta("focusDeviceId_ = focusDeviceId;"),
 		regexp.QuoteMeta("view_ = hotspotproxy::ViewFor(std::optional<urnet::HotspotProxyStatus>(snapshot->status));"),
 		regexp.QuoteMeta("devices_ = hotspotproxy::DevicesFor(snapshot->status, snapshot->devices, focusDeviceId_,"),
 		regexp.QuoteMeta("snapshot->notificationsBlocked);"),
 		regexp.QuoteMeta("view_ = hotspotproxy::ViewFor<urnet::HotspotProxyStatus>(std::nullopt);"),
 		regexp.QuoteMeta("devices_ = hotspotproxy::Devices{};"),
 		regexp.QuoteMeta("flow_ = hotspotproxy::Follow(flow_, devices_);"),
-		regexp.QuoteMeta("Render();"),
-		regexp.QuoteMeta("if (focusTold) FocusSeen();"))
-	// drawn: the controller's focus is cleared, once
-	provideRequire(t, "HotspotProxySheet::FocusSeen", body("void HotspotProxySheet::FocusSeen() {"),
-		`sdk_.SetHotspotProxyFocusDeviceId("");`)
+		regexp.QuoteMeta("Render();"))
+	// the controller clears its focus itself (tests/proxy_focus_seen_test.go)
+	requireNone(t, "HotspotProxySheet.cpp", sheet, "FocusSeen", "SetHotspotProxyFocusDeviceId")
 	quitRequireSequence(t, "HotspotProxySheet::WriteDeviceRow", body("void HotspotProxySheet::WriteDeviceRow("),
 		regexp.QuoteMeta("if (row.focused) {"),
 		regexp.QuoteMeta("drawn.button.BorderBrush(colors::AccentBrush());"))

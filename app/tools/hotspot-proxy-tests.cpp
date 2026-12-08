@@ -264,11 +264,11 @@ DeviceEvent MakeEvent(std::string_view type, bool notify, const Device& device) 
   writer.disconnectDevice(deviceId);
   writer.allowDevice(deviceId);
   writer.setDeviceLabel(deviceId, label);
-  // a join notification's link, the focus it sets and its clearing once seen,
-  // and Windows' answer for the app's toasts, with the warning it decides
+  // a join notification's link and the focus it sets, which the controller
+  // clears itself once the showing that showed it ends, and Windows' answer
+  // for the app's toasts, with the warning it decides
   const bool opened = writer.openLink(urnet::hotspotProxyDeviceLink(deviceId));
   const std::string focus = controller->getFocusDeviceId();
-  writer.setFocusDeviceId("");
   writer.setSystemNotificationsAllowed(opened && focus.empty());
   (void)proxy::DevicesFor(status, devices, controller->getFocusDeviceId(), controller->getNotificationsBlocked());
   sub.reset();
