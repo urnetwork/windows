@@ -2317,6 +2317,24 @@ int main() {
     Check(reads.Apply(fourth) && !reads.Apply(third), "then the newer one");
   }
   {
+    TEST_CASE("reads: a failed claims read says why without taking a read's place");
+    // a failed read keeps the claims the last read listed (owner, 2026-12-08:
+    // "Fix now, through the SDK"): it is the newest word while no read that
+    // started after it has applied, and it makes nothing fresh, so Claim still
+    // waits for a read after the last claim's Done
+    ClaimReads reads;
+    Check(reads.Apply(reads.Start()) && reads.Fresh(), "a read answers before the claim");
+    reads.Done();
+    const uint32_t failed = reads.Start();
+    Check(reads.Applies(failed), "the failed read is the newest word");
+    Check(reads.Applies(failed) && !reads.Fresh(), "asking changes nothing: still nothing fresh");
+    const uint32_t next = reads.Start();
+    Check(reads.Apply(next) && reads.Fresh(), "the next read that answers is fresh");
+    Check(!reads.Applies(failed), "the failure is old news after it");
+    reads.Reset();
+    Check(!reads.Applies(next), "nor does any read from before a Reset say anything");
+  }
+  {
     TEST_CASE("reads: a v1 claims read from before the Done that answers after the read at Done");
     // the race: Earnings loads again during the claim, the vault still says
     // epoch 7 is claimable, the claim's Done reads again, the read at Done
