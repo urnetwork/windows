@@ -480,10 +480,9 @@ void TestTheAlertAndNoticeStayForTheWholeHold() {
   // the button's action, and that its press is taken, are the sdk's rule
   // (urnet::connectMainControlFor: out of balance a press that disconnects is
   // always taken; sdk TestConnectMainControlFor); the gesture it runs is the
-  // Disconnect
-  Check(balance::DecideConnectGesture(/*actionIsDisconnect=*/sessionUp, outOfBalance) ==
-            balance::ConnectGestureAction::Disconnect,
-        "the press offers a working Disconnect");
+  // Disconnect, which the sdk's start gate always admits (sdk
+  // TestConnectStartGateDisconnectAlwaysAdmitted; the tray's toggle,
+  // tests/tray_connection_state_test.go)
 }
 
 void TestTheHoldsTable() {

@@ -894,17 +894,19 @@ class ConnectPage {
   std::shared_ptr<urnw::ProviderLocationsSheet> providerLocationsSheet_;
 
   // ---- the Advanced row (owner, 2026-12-07; AdvancedSheet.h) ----
-  // The row under the provider controls: the sdk's summary of the Advanced
-  // settings that are not the default, as chips, opening the editor; and the
+  // The row under the provider controls: the Advanced settings that are not
+  // the default, as chips, from the sdk's Advanced settings view controller
+  // kept open with the connect screen (SdkHost::SetAdvancedSettingsHandler),
+  // opening the editor, which draws the same controller's snapshot; and the
   // exit filter status's line under it, with Get Pro when the status asks for
-  // it. Both from SdkHost's published reads (StoredAdvancedSettings,
-  // ExitFilterStatus) and their handlers; nothing here decides a setting.
+  // it (SdkHost::ExitFilterStatus). Nothing here decides a setting.
   void BuildAdvancedRow();
   // The row's chips and its status line from the state below. UI thread.
   void ApplyAdvancedRow();
   winrt::fire_and_forget ShowAdvancedSheet();
   winrt::fire_and_forget ShowExcludedFromAdvanced();
-  SdkHost::AdvancedSettings advanced_;
+  // the controller's newest snapshot: empty (not Loaded) with none open
+  urnet::AdvancedSettingsSnapshot advanced_;
   std::string exitFilterStatus_;
   std::shared_ptr<urnw::AdvancedSheet> advancedSheet_;
   std::shared_ptr<urnw::ExcludedExitLocationsSheet> advancedExcludedSheet_;

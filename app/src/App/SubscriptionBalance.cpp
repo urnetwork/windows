@@ -62,13 +62,13 @@ void SubscriptionBalanceStore::Initialize(
     Fetch();
   });
 
-  // a start connect waits this long for its balance fetch, then decides
-  // without it (BalanceGate.h: a failed fetch does not block)
+  // a FetchThen waiter (the trial reminder's read) waits this long for the
+  // fetch, then runs without it
   settleTimer_ = queue_.CreateTimer();
-  settleTimer_.Interval(std::chrono::milliseconds(balance::kStartConnectFetchTimeoutMs));
+  settleTimer_.Interval(kFetchSettleTimeout);
   settleTimer_.IsRepeating(false);
   settleTimer_.Tick([this](auto const&, auto const&) {
-    LogWarn("balance: start-connect fetch timed out");
+    LogWarn("balance: fetch for a waiter timed out");
     Settle();
   });
 

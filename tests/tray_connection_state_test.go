@@ -322,7 +322,9 @@ func TestTrayConnectionStateWiring(t *testing.T) {
 	quitRequireSequence(t, "the tray's connect toggle", toggle,
 		regexp.QuoteMeta("const tray::Action action = tray::ActionFor(CurrentTrayFacts());"),
 		regexp.QuoteMeta("if (action == tray::Action::None) return;"),
-		regexp.QuoteMeta("urnw::balance::RouteConnectGesture(action == tray::Action::Disconnect,"))
+		regexp.QuoteMeta("if (action == tray::Action::Disconnect) {"),
+		regexp.QuoteMeta("sdk_.Disconnect();"),
+		regexp.QuoteMeta("sdk_.ConnectBestAvailable();"))
 	if !strings.Contains(app, "cb.connectAction = [this] { return tray::ActionFor(CurrentTrayFacts()); };") {
 		t.Error("AppController.cpp: the menu's item is not the tray decision's")
 	}
