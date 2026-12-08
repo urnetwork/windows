@@ -592,11 +592,11 @@ void DataInfoSheet::Build(XamlRoot const& root, BalanceSnapshot const& balance) 
   const auto info = datainfo::DataInfoFrom(
       balance.startBalanceByteCount, balance.availableByteCount, balance.pendingByteCount,
       [](int64_t bytes) { return Widen(FormatByteCountCompact(bytes)); });
-  content.Children().Append(MakeDataInfoRow(Loc("used_data_key"), colors::kUrElectricBlue,
+  content.Children().Append(MakeDataInfoRow(Loc("used_data_key"), colors::kSeriesBlue,
                                             info.used, Loc("data_info_used")));
   content.Children().Append(MakeDataInfoRow(Loc("pending_data_key"), colors::kUrCoral,
                                             info.pending, Loc("data_info_pending")));
-  content.Children().Append(MakeDataInfoRow(Loc("available_data_key"), colors::kTextFaint,
+  content.Children().Append(MakeDataInfoRow(Loc("available_data_key"), colors::kDecoration,
                                             info.available, Loc("data_info_available")));
 
   // the daily balance, as the Account card's row prints it

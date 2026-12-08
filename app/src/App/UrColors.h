@@ -1,8 +1,9 @@
 // URnetwork brand palette (single source for code; App.xaml mirrors these for
-// markup). Every UI color is a theme token: its value in the dark theme, which
-// matches the macOS/iOS theme byte for byte, and its value in the light (dim)
-// theme (owner, 2026-12-07: Palette.dc.html's dim column). The light theme
-// changes colors only; no layout, shape or size depends on the theme.
+// markup). Every UI color is a theme token: its value in the dark theme and its
+// value in the light (dim) theme (owner, 2026-12-07: Palette.dc.html's dim
+// column), as mmm DESIGNSTYLE.md's role table gives them (the dark theme
+// review, owner 2026-12-08: "All of it"). The light theme changes colors only;
+// no layout, shape or size depends on the theme.
 //
 // A token converts to its color in the theme the app shows now. A brush made
 // from a token (MakeBrush, TextBrush, ...) is the token's live brush: one
@@ -10,9 +11,11 @@
 // place when the theme changes (Theme.h), so nothing is rebuilt. A brush made
 // from a plain color keeps that color. Light values the map does not give are
 // derived: text at least 4.5:1 and icons at least 3:1 on the light page
-// (#DCDFE4), and on its 14% tint where a token is a chip's text.
-// tests/theme_tokens_test.go holds the dark values to the ones the app
-// shipped and checks the light values' contrast.
+// (#DCDFE4), and on its 14% tint where a token is a chip's text. In the dark
+// theme text holds 4.5:1 and marks 3:1 on the page #101010, the sheet #151515,
+// a card #1C1C1C and a card under the pointer #242424. tests/theme_test.go,
+// light_palette_test.go and dark_palette_test.go pin both palettes and their
+// floors.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -79,14 +82,17 @@ inline constexpr ThemeColor kCardPressed{{255, 0x2A, 0x2A, 0x2A}, {255, 0xF1, 0x
 // the card's color in the dark theme; light: the step up from the page
 inline constexpr ThemeColor kRowFill{{255, 0x1C, 0x1C, 0x1C}, {255, 0xE4, 0xE7, 0xEB}};
 // a chip at rest (the Advanced row's): a step off its surface, never the hover
-// color; light: the raised surface
-inline constexpr ThemeColor kChipFill{{255, 0x24, 0x24, 0x24}, {255, 0xE9, 0xEB, 0xEF}};
+// color (the dark review: #2B2B2B, where it had rested on the card's hover
+// #242424); light: the raised surface
+inline constexpr ThemeColor kChipFill{{255, 0x2B, 0x2B, 0x2B}, {255, 0xE9, 0xEB, 0xEF}};
 // the hairline (border / chart axis): white at 12% alpha; light: ink at 16%
 inline constexpr ThemeColor kBorder{{0x1F, 0xFF, 0xFF, 0xFF}, {0x29, 0x10, 0x10, 0x10}};
 // the same edge a step up, for a card under the pointer; light: ink at 24%
 inline constexpr ThemeColor kBorderStrong{{0x38, 0xFF, 0xFF, 0xFF}, {0x3D, 0x10, 0x10, 0x10}};
-// a control's outline (the outlined pane action); light: ink at 35%
-inline constexpr ThemeColor kControlOutline{{0x38, 0xFF, 0xFF, 0xFF}, {0x59, 0x10, 0x10, 0x10}};
+// a control's outline (the outlined pane action) and a field's resting edge:
+// white at 35% (3.2:1 on the page; the dark review, where it had been the
+// hovered hairline at 22%); light: ink at 35%
+inline constexpr ThemeColor kControlOutline{{0x59, 0xFF, 0xFF, 0xFF}, {0x59, 0x10, 0x10, 0x10}};
 // the keyboard focus ring: 2 px with a gap (the review: #0039DE in light,
 // #D6E6F4 in dark)
 inline constexpr ThemeColor kFocusRing{{255, 0xD6, 0xE6, 0xF4}, {255, 0x00, 0x39, 0xDE}};
@@ -106,21 +112,29 @@ inline constexpr ThemeColor kPillFill{{255, 0x00, 0x00, 0x00}, {255, 0xF1, 0xF3,
 // the hairline (provider sign-in buttons stay white: they are other brands')
 inline constexpr ThemeColor kSecondaryFill{{255, 0xFF, 0xFF, 0xFF}, {255, 0xF1, 0xF3, 0xF7}};
 // the snackbar: one floating surface, dark with light words in the light theme
-// too (#101010 under #E9EBEF, 15.9:1)
+// too (#101010 under #E9EBEF, 15.9:1); the dark theme's words the primary
+// text's white (17.0:1)
 inline constexpr ThemeColor kSnackbarFill{{255, 0x1C, 0x1C, 0x1C}, {255, 0x10, 0x10, 0x10}};
-inline constexpr ThemeColor kSnackbarText{{255, 0xF8, 0xF8, 0xF8}, {255, 0xE9, 0xEB, 0xEF}};
+inline constexpr ThemeColor kSnackbarText{{255, 0xFF, 0xFF, 0xFF}, {255, 0xE9, 0xEB, 0xEF}};
 
 // ---- text ----
-// Android's onBackground / onPrimary is OFF-white, not pure white (OffWhite in
-// theme/Color.kt): body copy and the code-built rows all land here. Pure white
-// is reserved for the ABC Gravity headlines, which set it explicitly. Light:
-// the primary text.
-inline constexpr ThemeColor kOffWhite{{255, 0xF8, 0xF8, 0xF8}, {255, 0x10, 0x10, 0x10}};
-inline constexpr ThemeColor kText = kOffWhite;
-// secondary text; light: android's inactive tab color
+// the primary text: white (the dark review: 19.0:1 on the page, 17.0:1 on a
+// card, where it had been android's off-white #F8F8F8); light: #101010
+inline constexpr ThemeColor kText{{255, 0xFF, 0xFF, 0xFF}, {255, 0x10, 0x10, 0x10}};
+// secondary text and inactive icons; light: android's inactive tab color
 inline constexpr ThemeColor kTextMuted{{255, 0x98, 0x98, 0x98}, {255, 0x4A, 0x4D, 0x52}};
-inline constexpr ThemeColor kTextFaint{{255, 0x5A, 0x5A, 0x5A}, {255, 0x5C, 0x60, 0x66}};
-inline constexpr ThemeColor kDanger{{255, 0xF8, 0x52, 0x3B}, {255, 0xA0, 0x22, 0x1A}};
+// faint text, placeholders and the icons that carry meaning: in the dark theme
+// the secondary #989898 (the dark review: #5A5A5A was 2.5:1 on a card, so it
+// is decoration only, kDecoration); light: 4.7:1 on the page
+inline constexpr ThemeColor kTextFaint{{255, 0x98, 0x98, 0x98}, {255, 0x5C, 0x60, 0x66}};
+// decoration, never text nor a mark that carries meaning: disabled content,
+// progress tracks, a placeholder's dots, a quiet affordance (a row's chevron,
+// an empty state's glyph). #5A5A5A in the dark theme, 2.5:1 on a card; light:
+// the faint grey
+inline constexpr ThemeColor kDecoration{{255, 0x5A, 0x5A, 0x5A}, {255, 0x5C, 0x60, 0x66}};
+// danger and error words: the one red of the dark theme, the coral (the dark
+// review: 6.8:1 on the page, where #F8523B was 4.3:1 on its own tint)
+inline constexpr ThemeColor kDanger{{255, 0xFF, 0x6C, 0x58}, {255, 0xA0, 0x22, 0x1A}};
 // text on the pale accent and the bright fills, which stay bright in the
 // light theme
 inline constexpr ThemeColor kInverseText{{255, 0x10, 0x10, 0x10}, {255, 0x10, 0x10, 0x10}};
@@ -180,8 +194,8 @@ inline constexpr ThemeColor kReferralGoldInk{{255, 0x24, 0x1A, 0x05}, {255, 0x24
 // The dot beside the connect status line, from android's
 // circle_indicator_{green,yellow,blue} drawables. The connecting yellow is
 // Yellow400 (NOT the pale kAccent) and the idle blue is Blue500 (neither
-// kToggleAccent/Blue400 nor kUrElectricBlue/Blue600) -- both are ramp steps
-// nothing else on windows uses yet. Light: the idle blue stays (3.7:1, an
+// kToggleAccent/Blue400 nor the electric blue Blue600), which the dark theme's
+// blue series take too (kSeriesBlue). Light: the idle blue stays (3.7:1, an
 // icon), the yellow darkens to a gold an icon reads in.
 inline constexpr ThemeColor kStatusConnecting{{255, 0xE6, 0xEA, 0x23}, {255, 0x9C, 0x70, 0x00}};
 inline constexpr ThemeColor kStatusIdle{{255, 0x2A, 0x60, 0xFF}, {255, 0x2A, 0x60, 0xFF}};
@@ -204,16 +218,21 @@ inline constexpr ThemeColor kUrPink{{255, 0xED, 0x8F, 0xFF}, {255, 0xA4, 0x17, 0
 inline constexpr ThemeColor kUrCoral{{255, 0xFF, 0x6C, 0x58}, {255, 0xE5, 0x35, 0x1D}};
 // the coral as text (URInlineErrorText, a blocked chip); light: a red that reads
 inline constexpr ThemeColor kErrorText{{255, 0xFF, 0x6C, 0x58}, {255, 0xA0, 0x22, 0x1A}};
-// used balance (usage bar); the P2P transport segment
-inline constexpr ThemeColor kUrElectricBlue{{255, 0x00, 0x39, 0xDE}, {255, 0x00, 0x39, 0xDE}};
+// a blue chart series: used balance (the usage bar) and the P2P transport
+// segment. The status dot's #2A60FF in the dark theme, 3.4:1 on a card (the
+// dark review: the electric blue #0039DE is a fill only there, 2.1:1 on a
+// card); light: the electric blue
+inline constexpr ThemeColor kSeriesBlue{{255, 0x2A, 0x60, 0xFF}, {255, 0x00, 0x39, 0xDE}};
 // the connect hero's disc, ring, pulse and halo: the electric blue in the dark
-// theme, android's connect circle blue in the light one
+// theme, android's connect circle blue in the light one. The dark theme's one
+// use of #0039DE that is not a plain fill, 2.1:1 on the shape: the owner keeps
+// each app's blue for the connect circle (2026-12-08)
 inline constexpr ThemeColor kConnectCore{{255, 0x00, 0x39, 0xDE}, {255, 0x2A, 0x60, 0xFF}};
 // ---- transport bar (TRANSPORTSTATS) ----
 // The two brand tokens the transport distribution bar needs that nothing else on
 // windows used yet: urLightBlue (H1) and urYellow (whodis pump), byte-matched to
 // the apple/android assets. The other transports reuse tokens above: H3 kUrGreen,
-// whodis kUrPink, P2P kUrElectricBlue, queued kTextFaint (dark, so it cannot be
+// whodis kUrPink, P2P kSeriesBlue, queued kDecoration (dark, so it cannot be
 // confused with the pale H1 blue). Coral is deliberately NOT a transport color
 // -- the Blocked chart next to the bar is coral.
 // light: the info blue (#245785, the review's one value for chip text and H1)
@@ -262,6 +281,9 @@ inline winrt::Microsoft::UI::Xaml::Media::SolidColorBrush MutedBrush() {
 inline winrt::Microsoft::UI::Xaml::Media::SolidColorBrush FaintBrush() {
   return MakeBrush(kTextFaint);
 }
+inline winrt::Microsoft::UI::Xaml::Media::SolidColorBrush DecorationBrush() {
+  return MakeBrush(kDecoration);
+}
 inline winrt::Microsoft::UI::Xaml::Media::SolidColorBrush DangerBrush() {
   return MakeBrush(kDanger);
 }
@@ -276,12 +298,15 @@ inline winrt::Microsoft::UI::Xaml::Media::SolidColorBrush SheetCardBrush() {
   return MakeBrush(kSheetCard);
 }
 
-// A data color, a country's from the sdk, as a theme color: the sdk's on the
-// dark theme, darkened until it is 3:1 on the light theme's surfaces on the
-// light one (DataColors.h). Read where it is drawn, as a token is.
+// A data color, a country's from the sdk, as a theme color: lightened until it
+// is 3:1 on the dark theme's cards on the dark one, darkened until it is 3:1
+// on the light theme's surfaces on the light one (DataColors.h); a color that
+// passes stays the sdk's. Read where it is drawn, as a token is.
 inline ThemeColor DataColor(winrt::Windows::UI::Color sdk) {
+  const datacolor::Rgb dark = datacolor::LightenedForDark(datacolor::Rgb{sdk.R, sdk.G, sdk.B});
   const datacolor::Rgb light = datacolor::DarkenedForLight(datacolor::Rgb{sdk.R, sdk.G, sdk.B});
-  return ThemeColor{sdk, winrt::Windows::UI::Color{sdk.A, light.r, light.g, light.b}};
+  return ThemeColor{winrt::Windows::UI::Color{sdk.A, dark.r, dark.g, dark.b},
+                    winrt::Windows::UI::Color{sdk.A, light.r, light.g, light.b}};
 }
 inline winrt::Microsoft::UI::Xaml::Media::SolidColorBrush BackgroundBrush() {
   return MakeBrush(kBackground);

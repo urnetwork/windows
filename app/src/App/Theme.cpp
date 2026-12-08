@@ -65,6 +65,7 @@ constexpr XamlBrush kXamlBrushes[] = {
     {L"UrTextBrush", colors::kText},
     {L"UrTextMutedBrush", colors::kTextMuted},
     {L"UrTextFaintBrush", colors::kTextFaint},
+    {L"UrDecorationBrush", colors::kDecoration},
     {L"UrInverseTextBrush", colors::kInverseText},
     {L"UrOnActionBrush", colors::kOnAction},
     {L"UrDangerBrush", colors::kDanger},

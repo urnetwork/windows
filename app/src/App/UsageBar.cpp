@@ -53,14 +53,14 @@ UsageBar::UsageBar(Grid barHost, StackPanel legendHost) : barHost_(barHost) {
   if (legendHost) {
     legendHost.Children().Clear();
     legendHost.Children().Append(
-        MakeLegendEntry(colors::kUrElectricBlue, hstring{Localized("used_data_key")}));
+        MakeLegendEntry(colors::kSeriesBlue, hstring{Localized("used_data_key")}));
     legendHost.Children().Append(
         MakeLegendEntry(colors::kUrCoral, hstring{Localized("pending_data_key")}));
     // the '?' beside Pending's key: what Pending is
     legendHost.Children().Append(kit::MakeHelpButton(hstring{Localized("help_pending_title")},
                                                      hstring{Localized("help_pending_body")}));
     legendHost.Children().Append(
-        MakeLegendEntry(colors::kTextFaint, hstring{Localized("available_data_key")}));
+        MakeLegendEntry(colors::kDecoration, hstring{Localized("available_data_key")}));
   }
   Update(0, 0, 0);
 }
@@ -80,9 +80,9 @@ void UsageBar::Update(int64_t usedByteCount, int64_t pendingByteCount,
                        static_cast<double>(std::max<int64_t>(availableByteCount, 0));
 
   Segment segments[3] = {
-      {0, colors::kUrElectricBlue},  // used
+      {0, colors::kSeriesBlue},      // used
       {0, colors::kUrCoral},         // pending
-      {0, colors::kTextFaint},       // available
+      {0, colors::kDecoration},      // available: the bar's track
   };
   if (total <= 0) {
     // nothing to show yet: one faint full-width track

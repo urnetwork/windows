@@ -116,7 +116,7 @@ Button ValueRow(hstring const& label, TextBlock& outValue) {
   outValue = Text(hstring{}, 13, colors::MutedBrush());
   Grid::SetColumn(outValue, 1);
   grid.Children().Append(outValue);
-  FontIcon icon = Glyph(kChevronGlyph, 12, colors::FaintBrush());
+  FontIcon icon = Glyph(kChevronGlyph, 12, colors::DecorationBrush());
   Grid::SetColumn(icon, 2);
   grid.Children().Append(icon);
   row.Content(grid);

@@ -71,7 +71,7 @@ constexpr winrt::Windows::UI::Color kTransparent{0, 0, 0, 0};
 // full strength (at 90% it would read under 4.5:1 on the light page), and
 // "internet" in the ink.
 constexpr colors::ThemeColor kRouteYou{{0xE6, 0xD6, 0xE6, 0xF4}, {255, 0x24, 0x57, 0x85}};
-constexpr colors::ThemeColor kRouteInternet = colors::WithAlpha(colors::kOffWhite, 0xE6);
+constexpr colors::ThemeColor kRouteInternet = colors::WithAlpha(colors::kText, 0xE6);
 // the walker's soft glow: white at 25%, a glow on either page
 constexpr colors::ThemeColor kWalkerGlow{{0x40, 0xF8, 0xF8, 0xF8}, {0x40, 0xFF, 0xFF, 0xFF}};
 
@@ -647,9 +647,10 @@ void Onboarding::ApplyBubbles() {
     bubble.Height(8);
     bubble.RadiusX(4);
     bubble.RadiusY(4);
-    bubble.Fill(current   ? colors::MakeBrush(colors::kOffWhite)
-                : index < step_ ? colors::MakeBrush(colors::WithAlpha(colors::kOffWhite, 0x8C))
-                                : colors::MakeBrush(colors::kTextFaint));
+    // the steps to come are decoration: the step's own words say where it is
+    bubble.Fill(current   ? colors::MakeBrush(colors::kText)
+                : index < step_ ? colors::MakeBrush(colors::WithAlpha(colors::kText, 0x8C))
+                                : colors::MakeBrush(colors::kDecoration));
     bubbles_.Children().Append(bubble);
   }
   winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(

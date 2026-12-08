@@ -901,7 +901,8 @@ FrameworkElement MakeEmptyState(winrt::hstring const& glyph, winrt::hstring cons
   icon.FontFamily(IconFont());
   icon.Glyph(glyph);
   icon.FontSize(28);
-  icon.Foreground(urnw::colors::FaintBrush());
+  // decoration over the sentence, as UrEmptyGlyphStyle
+  icon.Foreground(urnw::colors::DecorationBrush());
   icon.HorizontalAlignment(HorizontalAlignment::Center);
   Automation::AutomationProperties::SetAccessibilityView(
       icon, Automation::Peers::AccessibilityView::Raw);

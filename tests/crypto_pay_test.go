@@ -874,9 +874,10 @@ func TestCryptoPayMoreCoinsRowWiring(t *testing.T) {
 		"card.Text(hstring{PaymentMethodName(cryptopay::kMethodCard)});",
 		"for(cryptopay::PaymentTabViewconst&tab:state.tabs){",
 		"consthstringtabName{PaymentLabel(tab.labelKey,tab.label)};",
-		// a coin's tab that cannot be paid with now: greyed, with the note
+		// a coin's tab that cannot be paid with now: greyed (disabled content
+		// is decoration, kDecoration), with the note
 		"if(!tab.available&&!cryptopay::TabOpensCoins(tab)){",
-		"lines.Children().Append(MakeText(tabName,14,colors::FaintBrush()));",
+		"lines.Children().Append(MakeText(tabName,14,colors::DecorationBrush()));",
 		`lines.Children().Append(MakeText(Loc("pay_method_unavailable"),11,colors::MutedBrush()));`,
 		"item.Child(lines);",
 		"item.Text(tabName);",
@@ -889,7 +890,7 @@ func TestCryptoPayMoreCoinsRowWiring(t *testing.T) {
 		"state.coinsPanel.Children().Append(MakeText(tabName,12,colors::MutedBrush()));",
 		"for(cryptopay::PaymentCoinViewconst&coin:tab.coins){",
 		"if(PathIconmark=CoinMark(coin.iconKey,kCoinMarkSize))content.Children().Append(mark);",
-		"coin.available?colors::TextBrush():colors::FaintBrush()",
+		"coin.available?colors::TextBrush():colors::DecorationBrush()",
 		"conststd::wstringnetwork=LineText(coin.networkLine);",
 		`consthstringunavailable=Loc("pay_method_unavailable");`,
 		"choice.IsEnabled(state.enabled&&coin.available);",

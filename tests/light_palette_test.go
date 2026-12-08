@@ -200,10 +200,13 @@ func TestLightPaletteAsReviewed(t *testing.T) {
 	}
 }
 
-// The country colors on the light theme, compiled and run
-// (tools/data-colors-tests.cpp): each sdk color's HSL lightness lowered 2% at
-// a time until it is 3:1 on the page and the raised surface, android's rule.
-func TestDataColorsOnTheLightTheme(t *testing.T) {
+// The country colors in both themes, compiled and run
+// (tools/data-colors-tests.cpp): on the light theme each sdk color's HSL
+// lightness lowered 2% at a time until it is 3:1 on the page and the raised
+// surface, android's rule; on the dark theme raised the same way until it is
+// 3:1 on a card #1C1C1C and a card under the pointer #242424 (the dark theme
+// review, 2026-12-08: Germany #663F46 becomes #985E69).
+func TestDataColorsOnBothThemes(t *testing.T) {
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("the data color tests require a C++20 compiler: ", err)
@@ -223,7 +226,9 @@ func TestDataColorsOnTheLightTheme(t *testing.T) {
 	}
 	colors := stripComments(readAppSource(t, "UrColors.h"))
 	provideRequire(t, "UrColors.h DataColor", colors, `#include "DataColors.h"`,
-		"datacolor::DarkenedForLight(datacolor::Rgb{sdk.R, sdk.G, sdk.B});")
+		"datacolor::LightenedForDark(datacolor::Rgb{sdk.R, sdk.G, sdk.B});",
+		"datacolor::DarkenedForLight(datacolor::Rgb{sdk.R, sdk.G, sdk.B});",
+		"return ThemeColor{winrt::Windows::UI::Color{sdk.A, dark.r, dark.g, dark.b},")
 	project := readAppSource(t, "App.vcxproj")
 	if !strings.Contains(project, `<ClInclude Include="DataColors.h" />`) {
 		t.Error("App.vcxproj is missing DataColors.h")

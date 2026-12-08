@@ -214,11 +214,12 @@ constexpr colors::ThemeColor InShape(colors::ThemeColor brand) {
 // cuts in the page's color. The provider dots under evaluation, which the dark
 // theme draws in the light yellow, are a darker grey on the light theme, so
 // they read on the white shape (the light theme review: #A9AEB6, 1.87:1); and
-// the providers not added are that grey too (owner), where the dark theme
-// draws them coral.
+// the providers not added are that grey too (owner). A provider not added did
+// not fail, so the dark theme draws it grey as well, never the failed coral
+// (the dark theme review: #6B7280, 3.5:1 on the shape).
 constexpr colors::ThemeColor kGridGroove{{255, 0x10, 0x10, 0x10}, {255, 0xC9, 0xCC, 0xD1}};
 constexpr colors::ThemeColor kGridDot{{255, 0xEF, 0xF7, 0xBB}, {255, 0xA9, 0xAE, 0xB6}};
-constexpr colors::ThemeColor kNotAddedDot{{255, 0xFF, 0x6C, 0x58}, {255, 0xA9, 0xAE, 0xB6}};
+constexpr colors::ThemeColor kNotAddedDot{{255, 0x6B, 0x72, 0x80}, {255, 0xA9, 0xAE, 0xB6}};
 // a 1 px ring around each of the connected state's circles on the light
 // theme, so the pale brand colors keep their edge on the white shape (owner:
 // ink at 24%); none on the dark theme
@@ -678,14 +679,14 @@ ConnectCanvas::PointState ConnectCanvas::ParsePointState(std::string const& valu
 }
 
 winrt::Windows::UI::Color ConnectCanvas::ColorForPointState(PointState state) {
-  // ConnectCanvasConnectingStateViewModel.colorForState, exactly. NotAdded and
-  // EvaluationFailed really are the same coral on iOS: the grid says "this cell
-  // is not carrying traffic", not why.
+  // ConnectCanvasConnectingStateViewModel.colorForState, but one state, one
+  // color (DESIGNSTYLE.md): a provider not added did not fail, so it is grey
+  // in both themes where the failed one is coral.
   switch (state) {
     // urLightYellow #EFF7BB on the dark theme; the light theme's grid grey
     case PointState::InEvaluation: return kGridDot;
     case PointState::EvaluationFailed: return colors::kUrCoral;
-    // grey on the light theme (owner), coral on the dark one
+    // grey in both themes (owner; the dark theme review)
     case PointState::NotAdded: return kNotAddedDot;
     // the connected status dot's green (UrColors.h kProviderGreen)
     case PointState::Added: return colors::kProviderGreen;
