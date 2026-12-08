@@ -679,10 +679,6 @@
     <value>Comprobación de velocidad</value>
     <comment>Advanced provider settings: the heading of the section that measures each connected provider's latency and speed.</comment>
   </data>
-  <data name="advanced_speed_check_empty" xml:space="preserve">
-    <value>Haz una prueba para ver aquí cada proveedor.</value>
-    <comment>Advanced provider settings, speed check table: shown in place of the rows before any test has run.</comment>
-  </data>
   <data name="advanced_speed_check_note" xml:space="preserve">
     <value>Mide la latencia y la velocidad a través de cada proveedor conectado y luego quita los lentos.</value>
     <comment>Advanced provider settings: the note under the Speed check heading.</comment>

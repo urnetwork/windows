@@ -671,10 +671,6 @@
     <value>速度檢查</value>
     <comment>Advanced provider settings: the heading of the section that measures each connected provider's latency and speed.</comment>
   </data>
-  <data name="advanced_speed_check_empty" xml:space="preserve">
-    <value>執行測試後，每個供應商都會在這裡顯示。</value>
-    <comment>Advanced provider settings, speed check table: shown in place of the rows before any test has run.</comment>
-  </data>
   <data name="advanced_speed_check_note" xml:space="preserve">
     <value>透過每個已連接的供應商測量延遲和速度，然後移除較慢的供應商。</value>
     <comment>Advanced provider settings: the note under the Speed check heading.</comment>

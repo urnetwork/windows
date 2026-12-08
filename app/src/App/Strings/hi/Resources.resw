@@ -679,10 +679,6 @@
     <value>स्पीड जाँच</value>
     <comment>Advanced provider settings: the heading of the section that measures each connected provider's latency and speed.</comment>
   </data>
-  <data name="advanced_speed_check_empty" xml:space="preserve">
-    <value>हर प्रदाता को यहाँ देखने के लिए टेस्ट चलाएँ।</value>
-    <comment>Advanced provider settings, speed check table: shown in place of the rows before any test has run.</comment>
-  </data>
   <data name="advanced_speed_check_note" xml:space="preserve">
     <value>हर कनेक्टेड प्रदाता के ज़रिए लेटेंसी और स्पीड मापें, फिर धीमे प्रदाता हटाएँ।</value>
     <comment>Advanced provider settings: the note under the Speed check heading.</comment>

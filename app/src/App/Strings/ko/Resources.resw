@@ -671,10 +671,6 @@
     <value>속도 확인</value>
     <comment>Advanced provider settings: the heading of the section that measures each connected provider's latency and speed.</comment>
   </data>
-  <data name="advanced_speed_check_empty" xml:space="preserve">
-    <value>테스트를 실행하면 여기에 각 제공자가 표시됩니다.</value>
-    <comment>Advanced provider settings, speed check table: shown in place of the rows before any test has run.</comment>
-  </data>
   <data name="advanced_speed_check_note" xml:space="preserve">
     <value>연결된 각 제공자를 통해 지연 시간과 속도를 측정한 다음 느린 제공자를 제외합니다.</value>
     <comment>Advanced provider settings: the note under the Speed check heading.</comment>
