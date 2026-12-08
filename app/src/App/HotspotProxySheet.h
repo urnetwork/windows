@@ -80,8 +80,6 @@ class HotspotProxySheet : public std::enable_shared_from_this<HotspotProxySheet>
   void RenderPages();
   // The blocked line and Open Settings, from the controller's warning.
   void RenderNotificationsBlocked();
-  // A link's device has been drawn: the controller's focus is cleared.
-  void FocusSeen();
   // One address row, its label and its host:port with Copy.
   void AddAddressRow(winrt::hstring const& label, std::string const& address);
   void OnToggled();
@@ -107,8 +105,8 @@ class HotspotProxySheet : public std::enable_shared_from_this<HotspotProxySheet>
   hotspotproxy::View view_;
   hotspotproxy::Devices devices_;
   hotspotproxy::Flow flow_;
-  // the device a join notification's link opened the sheet on, kept first
-  // and marked while the sheet shows; "" for none
+  // the controller's focus as the sheet last drew it (a join notification's
+  // device, first and marked), so only a new one resets the flow; "" for none
   std::string focusDeviceId_;
   // set while Render writes a switch, whose Toggled it raises
   bool applying_ = false;

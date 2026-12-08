@@ -1266,7 +1266,8 @@ func TestSessionLimitSignInWiring(t *testing.T) {
 	}
 	verify := page("void LoginPage::SubmitVerifyCode() {")
 	provideRequireOrder(t, "LoginPage::SubmitVerifyCode", verify,
-		"page.SignInFailureLine(r.error, r.refusalText,", `Loc("verify_input_invalid")));`)
+		"const bool token = urnw::sessionlimit::SignInRefusalKey(r.error) != nullptr;",
+		"token ? page.MapAuthErrorForDisplay(r.error)")
 	provideRequireOrder(t, "LoginPage::SignInFailureLine", page("hstring LoginPage::SignInFailureLine("),
 		"urnw::sessionlimit::SignInRefusalKey(error)", "return MapAuthErrorForDisplay(error);")
 	provideRequireOrder(t, "LoginPage::MapAuthErrorForDisplay", page("hstring LoginPage::MapAuthErrorForDisplay("),

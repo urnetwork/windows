@@ -429,7 +429,8 @@
                         <CheckBox x:Name="ProductUpdatesCheck" MinWidth="0" IsChecked="True"
                                   Foreground="{StaticResource UrTextMutedBrush}" />
                         <TextBox x:Name="BonusCodeBox" Style="{StaticResource UrTextInputStyle}"
-                                 TextChanged="OnBonusCodeChanged" />
+                                 TextChanged="OnBonusCodeChanged"
+                                 KeyDown="OnBonusCodeKeyDown" />
                         <TextBlock x:Name="BonusStatusText" Style="{StaticResource UrSupportingTextStyle}"
                                    />
                         <!-- referral accepted: the gold king-frog chip (replaces the

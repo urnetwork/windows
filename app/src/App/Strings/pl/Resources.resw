@@ -1134,6 +1134,10 @@
     <value>Kod salda zrealizowany.</value>
     <comment>Confirmation shown after a balance code is redeemed.</comment>
   </data>
+  <data name="balance_code_redeemed_elsewhere_message" xml:space="preserve">
+    <value>Ten kod został już wykorzystany na innym koncie.</value>
+    <comment>Redeem balance code: the server answered that this code was already redeemed, and it is not on this account's list of redeemed codes, so another account redeemed it. In practice a gift code (a year of Pro), which someone else already used. Nothing changed on this account. Distinct from balance_code_already_redeemed_message, which is for a code this account redeemed. In the redeem flow of the apps and ur.io.</comment>
+  </data>
   <data name="balance_code_transport_error" xml:space="preserve">
     <value>Nie udało się połączyć z serwerem — sprawdź połączenie. Jeśli pobrano opłatę, kod mógł już zostać zastosowany; sprawdź saldo, zanim spróbujesz ponownie.</value>
     <comment>Redeem balance code: the request never got a server answer (network failure). Must NOT be worded as 'bad code' -- the redeem may have committed server-side, so tell the user to check their balance before retrying.</comment>
@@ -2339,6 +2343,10 @@ właściwy sposób</value>
   <data name="country_multipliers" xml:space="preserve">
     <value>Mnożniki krajów</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="crash_report_prompt" xml:space="preserve">
+    <value>Aplikacja nieoczekiwanie się zamknęła. Wysłać raport o awarii, aby pomóc nam naprawić problem?</value>
+    <comment>The dialog the app shows when it starts after it closed unexpectedly (it crashed) and crash reports are stored on the device: asks whether to send them so the problem can be fixed. It is the dialog's only text, over two buttons: Send and Don't send (dont_send). Nothing is sent unless the user taps Send.</comment>
   </data>
   <data name="create" xml:space="preserve">
     <value>Utwórz</value>
@@ -4503,6 +4511,10 @@ właściwy sposób</value>
   <data name="dont_see_it" xml:space="preserve">
     <value>Nie widzisz go?</value>
     <comment>Prompt shown when user doesn't see the verification email or SMS.</comment>
+  </data>
+  <data name="dont_send" xml:space="preserve">
+    <value>Nie wysyłaj</value>
+    <comment>Button of the crash report dialog (crash_report_prompt), beside Send (send): the crash reports are not sent, and are deleted from the device.</comment>
   </data>
   <data name="earn_more_bullet_stay_connected" xml:space="preserve">
     <value>Pozostań połączony codziennie = Zarabiaj do {} GiB/dzień</value>
@@ -7227,7 +7239,7 @@ działającym na urządzeniach społeczności w wielu krajach.</value>
   </data>
   <data name="plan_terms_first_year_price" xml:space="preserve">
     <value>{0} za pierwszy rok, potem {1}/rok. Anuluj w dowolnym momencie.</value>
-    <comment>Plan picker terms line for the yearly plan with a first-year offer and no free trial. {first_year_price} and {yearly_price} are formatted prices, for example $39.99.</comment>
+    <comment>Plan picker terms line for the yearly plan with a first-year offer and no free trial (on Windows and Linux, the welcome offer's terms line when the plan has no trial). {first_year_price} and {yearly_price} are formatted prices, for example $39.99.</comment>
   </data>
   <data name="plan_terms_yearly.one" xml:space="preserve">
     <value>{0} dzień za darmo, potem {1}/rok. Anuluj w każdej chwili.</value>
@@ -8137,6 +8149,10 @@ działającym na urządzeniach społeczności w wielu krajach.</value>
     <value>Ten kod został już wykorzystany</value>
     <comment>Call to action</comment>
   </data>
+  <data name="referral_code_check_failed" xml:space="preserve">
+    <value>Nie udało się sprawdzić tego kodu. Zostanie sprawdzony podczas tworzenia sieci.</value>
+    <comment>Sign-up: the neutral note under the optional referral code field when its check could not reach the server (the sdk's ReferralCodeVerdictCheckFailed). Not an error and not a verdict on the code: the code still goes with network create, and the server checks it there.</comment>
+  </data>
   <data name="referral_code_load_failed" xml:space="preserve">
     <value>Nie udało się wczytać Twojego kodu polecającego.</value>
     <comment>Shown in the referral panel in place of the code when fetching the referral code failed; a Retry button follows.</comment>
@@ -8193,9 +8209,9 @@ działającym na urządzeniach społeczności w wielu krajach.</value>
     <value>Królewskie powitanie!</value>
     <comment>Celebration headline shown the moment a referral code is accepted (signup bonus sheet and the settings referral sheet). Royal king-frog theme, matches the ur.io referral panel.</comment>
   </data>
-  <data name="referral_royal_welcome_detail" xml:space="preserve">
-    <value>Polecenie potwierdzone — ty i twój znajomy otrzymujecie po +{} GiB dziennie darmowych danych, na całe życie.</value>
-    <comment>Detail line under the royal-welcome headline when a referral code is accepted. {data} is the daily bonus in GiB each side earns (pro.yml referral, currently 3).</comment>
+  <data name="referral_royal_welcome_bonuses" xml:space="preserve">
+    <value>Polecenie potwierdzone — otrzymujesz +{0} GiB dziennie, a twój znajomy +{1} GiB dziennie darmowych danych, na całe życie.</value>
+    <comment>Detail line under the royal-welcome headline when a referral code is accepted. {you} is the daily bonus in GiB the network that entered the code earns (pro.yml referred_bonus); {friend} is the daily bonus its referrer earns for the referral (pro.yml referral_bonus). Both come from the referral terms the server reports, currently 3 each.</comment>
   </data>
   <data name="referral_royalty" xml:space="preserve">
     <value>Polecasz po królewsku!</value>

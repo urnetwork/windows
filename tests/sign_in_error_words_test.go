@@ -98,7 +98,6 @@ func TestSignInErrorWordsLoginSteps(t *testing.T) {
 		`SignInFailureLine(routing.error, routing.refusalText,` + "\n" + `                                          Loc("there_was_an_error_logging_in"))`,
 		`page.SignInFailureLine(r.error, r.refusalText,` + "\n" + `                                                      Loc("there_was_an_error_logging_in"))`,
 		`page.SignInFailureLine(r.error, r.refusalText,` + "\n" + `                                                      Loc("error_creating_network"))`,
-		`page.SignInFailureLine(r.error, r.refusalText,` + "\n" + `                                                      Loc("verify_input_invalid"))`,
 		`page.SignInFailureLine(r.error, r.refusalText,` + "\n" + `                                                      Loc("auth_code_error"))`,
 		`page.SignInFailureLine(r.error, r.refusalText,` + "\n" + `                                                      Loc("seedphrase_login_failed"))`,
 		`page.SignInFailureLine(account.error, account.refusalText,` + "\n" + `                                                      Loc("instant_account_failed"))`,
@@ -107,8 +106,9 @@ func TestSignInErrorWordsLoginSteps(t *testing.T) {
 			t.Errorf("LoginPage.cpp has no %q", want)
 		}
 	}
+	// the verify step maps only a token through MapAuthErrorForDisplay
+	// (tests/verify_refusal_kind_test.go)
 	for _, raw := range []string{
-		"page.MapAuthErrorForDisplay(r.error)",
 		"page.MapAuthErrorForDisplay(account.error)",
 		"MapAuthErrorForDisplay(routing.error)",
 	} {

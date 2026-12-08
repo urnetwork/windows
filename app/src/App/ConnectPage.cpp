@@ -454,11 +454,17 @@ void ConnectPage::OnConnectToggle(IInspectable const&, RoutedEventArgs const&) {
   // It wins over the disconnect rule — in the failed state the SDK still holds
   // a destination and the machine is still captured, so the gesture predicate
   // reads Disconnect, but the button SAYS Retry. Out of balance the action is
-  // Disconnect instead: a retry reconnects, which cannot succeed there.
+  // Disconnect instead: a retry reconnects, which cannot succeed there. With
+  // nothing connected, out of balance it is the upgrade, which opens the
+  // upgrade path and starts nothing (owner, 2026-12-08).
   const urnet::ConnectMainControl control = MainControl();
   const bool retry = control.Action == "RETRY";
   if (control.Action == "DISCONNECT") {
     Sdk().Disconnect();
+    return;
+  }
+  if (control.Action == "UPGRADE") {
+    w_.OpenUpgradeForBlockedConnect();
     return;
   }
   // (a disconnect without the retry is the Disconnect beside it,
@@ -466,8 +472,8 @@ void ConnectPage::OnConnectToggle(IInspectable const&, RoutedEventArgs const&) {
   // Out of balance a connect starts nothing and the upgrade path shows instead
   // (the sdk's start gate, SdkHost::AdmitStartConnect). Asked here, before the
   // optimistic "Connecting" below, so a blocked press does not flash it; the
-  // button is disabled in that state, so this is the hero and a press racing
-  // the push.
+  // control is the upgrade in that state, so this is a press racing the
+  // push.
   //
   // On a stale balance the sdk reads it first; once it admits the press, the
   // press connects to the selection directly through the SdkHost entry points
@@ -626,10 +632,13 @@ urnw::gesture::ServiceFacts ConnectPage::CurrentServiceFacts() const {
 
 urnet::ConnectMainControl ConnectPage::MainControl() const {
   // Windows reports no disconnect in flight: a Disconnect press leaves at once
-  // (the gesture predicate follows the service's capture)
+  // (the gesture predicate follows the service's capture). Out of balance
+  // includes the last balance read with nothing left (the sdk start gate's
+  // getOutOfBalance and getBalanceExhausted, as the rule takes them).
   return urnet::connectMainControlFor(RenderHealth() == urnw::health::State::Failed,
                                       ConnectActionIsDisconnect(),
-                                      /*disconnect_requested=*/false, w_.outOfBalance(),
+                                      /*disconnect_requested=*/false,
+                                      w_.outOfBalance() || w_.balanceExhausted(),
                                       w_.balanceConfirming())
       .value_or(urnet::ConnectMainControl{});
 }
@@ -1366,16 +1375,18 @@ void ConnectPage::ApplyConnectStatus() {
   //
   // Out of balance the button keeps its Disconnect and that press stays
   // enabled: it used to be disabled with the connect, which left a machine
-  // captured with no exit and no way out but the tray. The action, whether a
-  // press is taken and the Disconnect beside Retry are the SDK's rule
-  // (MainControl).
+  // captured with no exit and no way out but the tray. With nothing connected,
+  // out of balance the button is the upgrade, "Insufficient balance", where it
+  // was a disabled Connect (owner, 2026-12-08). The action, whether a press is
+  // taken and the Disconnect beside Retry are the SDK's rule (MainControl).
   const urnet::ConnectMainControl control = MainControl();
   const bool failedAction = control.Action == "RETRY";
   const bool disconnectAction = control.Action == "DISCONNECT";
-  w_.ConnectButton().Content(failedAction
-                                 ? LocBox("retry")
-                                 : (disconnectAction ? LocBox("disconnect")
-                                                     : LocBox("connect")));
+  const bool upgradeAction = control.Action == "UPGRADE";
+  w_.ConnectButton().Content(failedAction       ? LocBox("retry")
+                             : disconnectAction ? LocBox("disconnect")
+                             : upgradeAction    ? LocBox("insufficient_balance")
+                                                : LocBox("connect"));
   // always enabled while shown: a Disconnect is never blocked
   w_.ConnectFailedDisconnectButton().Visibility(control.DisconnectBeside ? Visibility::Visible
                                                                           : Visibility::Collapsed);
@@ -1419,10 +1430,10 @@ void ConnectPage::ApplyConnectStatus() {
   // The SDK's rule (MainControl; owner, 2026-12-08): a press that disconnects
   // is always taken — a connection still being made can be disconnected at
   // once, where this page used to hold its Disconnect disabled for the first
-  // 8 s of every CONNECTING — and a press that connects, Retry included, is
-  // refused out of balance and while a purchase is being confirmed, the two
-  // cases in which there is nothing a connect press can do. The hero runs the
-  // same press (OnConnectToggle), so it follows the same rule.
+  // 8 s of every CONNECTING — the upgrade is always taken, and a press that
+  // connects, Retry included, is refused while a purchase is being confirmed.
+  // The hero runs the same press (OnConnectToggle), so it follows the same
+  // rule.
   w_.ConnectButton().IsEnabled(control.Enabled);
   w_.ConnectHero().IsEnabled(control.Enabled);
 

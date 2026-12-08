@@ -65,7 +65,7 @@ func TestConnectMainControlIsTheSdksRule(t *testing.T) {
 	quitRequireSequence(t, "ConnectPage::MainControl", control,
 		regexp.QuoteMeta("urnet::connectMainControlFor(RenderHealth() == urnw::health::State::Failed,"),
 		regexp.QuoteMeta("ConnectActionIsDisconnect(),"),
-		regexp.QuoteMeta("w_.outOfBalance(),"),
+		regexp.QuoteMeta("w_.outOfBalance() || w_.balanceExhausted(),"),
 		regexp.QuoteMeta("w_.balanceConfirming())"))
 	status := functionBody(page, "void ConnectPage::ApplyConnectStatus()")
 	quitRequireSequence(t, "ConnectPage::ApplyConnectStatus", status,
