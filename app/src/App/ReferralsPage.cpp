@@ -13,8 +13,8 @@
 #include "Localization.h"
 #include "MainWindow.xaml.h"
 #include "PageContext.h"
-#include "ReferralTotalsState.h"
 #include "SdkHost.h"
+#include "SubscriptionBalance.h"
 #include "UrColors.h"
 
 using namespace winrt;
@@ -32,13 +32,12 @@ namespace {
 // The points event the referral figure sums (server AccountPointEvent).
 constexpr const char* kEventReferral = "payout_linked_account";
 
-// A "Total referrals" figure in the field vocabulary.
-FieldState TotalsFieldState(ReferralTotalsView view) {
-  switch (view) {
-    case ReferralTotalsView::Count: return FieldState::Loaded;
-    case ReferralTotalsView::Unavailable: return FieldState::Failed;
-    case ReferralTotalsView::Loading: return FieldState::Loading;
-  }
+// A "Total referrals" figure in the field vocabulary, by the sdk's load state
+// (urnet::ReferralLoad*): the count once a read landed, the failure when the
+// reads failed with nothing shown, else loading.
+FieldState TotalsFieldState(std::optional<urnet::ReferralSnapshot> const& referral) {
+  if (referral && referral->load_state == urnet::ReferralLoadLoaded) return FieldState::Loaded;
+  if (referral && referral->load_state == urnet::ReferralLoadFailed) return FieldState::Failed;
   return FieldState::Loading;
 }
 
@@ -179,9 +178,11 @@ void ReferralsPage::ResetForSignOut() {
 // ---- painters ----------------------------------------------------------------
 
 void ReferralsPage::ApplyTotal() {
-  // the store's figure once its referral read lands; a failed read is not "0"
-  const auto state = TotalsFieldState(Balance().TotalsView());
-  ApplyFieldState(totalValue_, state, hstring{std::to_wstring(Balance().TotalReferrals())});
+  // the sdk's figure once its referral read lands; a failed read is not "0"
+  const std::optional<urnet::ReferralSnapshot> referral = Balance().Referral();
+  const auto state = TotalsFieldState(referral);
+  ApplyFieldState(totalValue_, state,
+                  hstring{std::to_wstring(referral ? referral->total_referrals : 0)});
   totalRetry_.Visibility(state == FieldState::Failed ? Visibility::Visible
                                                      : Visibility::Collapsed);
 }
