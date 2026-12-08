@@ -884,9 +884,10 @@ void WalletPage::ResetForSignOut() {
   v1Claim_.Drop();
   v2Claim_.Drop();
   // No read of that account's claims, accounts or gas still out applies, and
-  // the next account's Claim waits for its own reads (snpayout::ClaimReads).
+  // the next account's Claim waits for its own reads (snpayout::ClaimReads);
+  // its total is unknown until one answers.
   v1Reads_.Reset();
-  claimsRead_ = false;
+  claimsTotal_ = {};
   v2Reads_.Reset();
   gasReads_.Reset();
   RebuildClaimButton();
@@ -1449,7 +1450,7 @@ void WalletPage::ApplySnWallet(std::optional<SnWalletInfo> wallet, Fetch state) 
   w_.UnclaimedPanel().Visibility(connected ? Visibility::Visible : Visibility::Collapsed);
   if (!connected) {
     claims_.clear();
-    totalClaimableRao_ = 0;
+    claimsTotal_ = {};
     schedule_.reset();
     gas_.reset();
     v2Fetch_ = snpayout::LedgerFetch::Loading;
@@ -1457,7 +1458,6 @@ void WalletPage::ApplySnWallet(std::optional<SnWalletInfo> wallet, Fetch state) 
     v2Unavailable_.clear();
     // no read out for a coldkey puts its claims, accounts or gas back
     v1Reads_.Reset();
-    claimsRead_ = false;
     v2Reads_.Reset();
     gasReads_.Reset();
   }
@@ -2094,14 +2094,20 @@ void WalletPage::ApplyClaims(uint32_t read, std::vector<EpochClaim> const& claim
   const bool keep = state == Fetch::Failed && Sdk().hasDevice();
   if (keep) {
     if (!v1Reads_.Applies(read)) return;
+    // the total the last answer gave, unknown if none has: the sdk's rule
+    claimsTotal_ = urnet::snClaimsTotalAfterRead(claimsTotal_, false, 0).value_or(urnet::SnClaimsTotal{});
   } else {
     // the answer of a read that started before one that has applied already:
     // it may be from before a claim's Done, and put back the epochs it paid
     if (!v1Reads_.Apply(read)) return;
     claims_ = claims;
-    totalClaimableRao_ = totalClaimableRao;
+    // an answer's total, by the sdk's rule; with none to keep (no device) the
+    // total is unknown
+    claimsTotal_ = state == Fetch::Ready
+                       ? urnet::snClaimsTotalAfterRead(claimsTotal_, true, totalClaimableRao)
+                             .value_or(urnet::SnClaimsTotal{})
+                       : urnet::SnClaimsTotal{};
     schedule_ = schedule;
-    claimsRead_ = state == Fetch::Ready;
   }
   claimsState_ = state;
   RebuildPayoutLine();
@@ -2115,9 +2121,9 @@ void WalletPage::ApplyClaims(uint32_t read, std::vector<EpochClaim> const& claim
   }
 
   w_.ClaimsStatusText().Visibility(Visibility::Collapsed);
-  if (state == Fetch::Failed && (!keep || !claimsRead_)) {
-    // no claims to keep: without a device they need a session; else no read
-    // has answered yet, and the line says why
+  if (!claimsTotal_.known) {
+    // no total to show, the sdk's unknown: without a device the claims need a
+    // session; else no read has answered yet, and the line says why
     SetStatValue(w_.UnclaimedValue(), L"-", false);
     w_.UnclaimedNote().Text(keep ? ClaimsReadFailureText(error) : Loc("earnings_claims_need_session"));
     // nothing to claim; a claim in flight keeps Claim, which opens its dialog
@@ -2125,10 +2131,10 @@ void WalletPage::ApplyClaims(uint32_t read, std::vector<EpochClaim> const& claim
     RebuildHistory();
     return;
   }
-  SetStatValue(w_.UnclaimedValue(), hstring{FormatAlphaRao(totalClaimableRao_)}, true);
+  SetStatValue(w_.UnclaimedValue(), hstring{FormatAlphaRao(claimsTotal_.claimable_rao)}, true);
   // Lime is the earnings accent: the claimable figure is this page's reason
   // to exist. Behaviour identical (coloured only when claimable > 0).
-  if (totalClaimableRao_ > 0) w_.UnclaimedValue().Foreground(colors::AccentBrush());
+  if (claimsTotal_.claimable_rao > 0) w_.UnclaimedValue().Foreground(colors::AccentBrush());
   // a failed read says why under the last read's figure, in its note's place
   w_.UnclaimedNote().Text(
       state == Fetch::Failed ? ClaimsReadFailureText(error)
@@ -2147,7 +2153,7 @@ void WalletPage::RebuildClaimButton() {
   // be looked at.
   const bool previewSample = w_.previewUi() && PreviewSample() && !claims_.empty();
   w_.ClaimButton().IsEnabled(
-      snpayout::V1ClaimEnabled(v1Reads_.Fresh(), totalClaimableRao_, CanClaim(), v1Claim_.InFlight()) ||
+      snpayout::V1ClaimEnabled(v1Reads_.Fresh(), claimsTotal_.claimable_rao, CanClaim(), v1Claim_.InFlight()) ||
       previewSample);
 }
 
@@ -2162,7 +2168,7 @@ void WalletPage::RebuildPayoutLine() {
   // doesn't ask for one
   const bool hasColdkey = snWallet_.has_value() || KeyPaysThisDevice();
   const auto view = snpayout::PayoutLineFor(
-      walletKnown || hasColdkey, hasColdkey, totalClaimableRao_, schedule_, NowMillis(),
+      walletKnown || hasColdkey, hasColdkey, claimsTotal_.claimable_rao, schedule_, NowMillis(),
       [](int64_t millis) {
         return snpayout::FormatScheduleTime(millis, LocalUtcOffsetMinutes(millis));
       });
@@ -2182,7 +2188,7 @@ void WalletPage::RebuildPayoutLine() {
   // Done, or to open the claim in flight
   w_.SnPayoutClaimButton().IsEnabled(
       view.showClaim &&
-      snpayout::V1ClaimEnabled(v1Reads_.Fresh(), totalClaimableRao_, CanClaim(), v1Claim_.InFlight()));
+      snpayout::V1ClaimEnabled(v1Reads_.Fresh(), claimsTotal_.claimable_rao, CanClaim(), v1Claim_.InFlight()));
 }
 
 void WalletPage::ApplyGas(uint32_t read, std::optional<GasKeyInfo> gas) {
@@ -3532,7 +3538,7 @@ void WalletPage::ApplyKeyReminder() {
   for (auto const& account : v2Accounts_) {
     if (account.claimableRao > 0) ledgerClaimable += account.claimableRao;
   }
-  const bool claimable = totalClaimableRao_ > 0 || ledgerClaimable > 0 ||
+  const bool claimable = claimsTotal_.claimable_rao > 0 || ledgerClaimable > 0 ||
                          (claimStatus_ && !claimStatus_->error && claimStatus_->claimable_rao > 0);
   std::optional<urnet::BittensorLocalKeyReminder> reminder;
   try {

@@ -711,7 +711,7 @@ func TestV1ClaimIsTheSessions(t *testing.T) {
 		t.Error("WalletPage::ApplyClaims: the failed and the good answer do not each draw the tile's Claim")
 	}
 	requireAll("WalletPage::RebuildClaimButton", body("WalletPage.cpp", page, "void WalletPage::RebuildClaimButton("),
-		"snpayout::V1ClaimEnabled(v1Reads_.Fresh(), totalClaimableRao_, CanClaim(), v1Claim_.InFlight()) ||",
+		"snpayout::V1ClaimEnabled(v1Reads_.Fresh(), claimsTotal_.claimable_rao, CanClaim(), v1Claim_.InFlight()) ||",
 		"previewSample);")
 	requireAll("WalletPage::ResetForSignOut", body("WalletPage.cpp", page, "void WalletPage::ResetForSignOut("),
 		"v1Claim_.Drop();")
@@ -870,11 +870,11 @@ func TestClaimReadOrder(t *testing.T) {
 
 	// every Claim waits for a read since its kind's last Done
 	requireAll("WalletPage::RebuildClaimButton", body(page, "void WalletPage::RebuildClaimButton("),
-		"snpayout::V1ClaimEnabled(v1Reads_.Fresh(), totalClaimableRao_, CanClaim(), v1Claim_.InFlight())")
+		"snpayout::V1ClaimEnabled(v1Reads_.Fresh(), claimsTotal_.claimable_rao, CanClaim(), v1Claim_.InFlight())")
 	requireAll("WalletPage::RebuildPayoutLine", body(page, "void WalletPage::RebuildPayoutLine("),
 		"w_.SnPayoutClaimButton().IsEnabled(",
 		"view.showClaim &&",
-		"snpayout::V1ClaimEnabled(v1Reads_.Fresh(), totalClaimableRao_, CanClaim(), v1Claim_.InFlight()));")
+		"snpayout::V1ClaimEnabled(v1Reads_.Fresh(), claimsTotal_.claimable_rao, CanClaim(), v1Claim_.InFlight()));")
 	requireAll("WalletPage::RebuildV2Section", body(page, "void WalletPage::RebuildV2Section("),
 		"v2Claim_.InFlight(),", "v2Reads_.Fresh());")
 	requireOrder("WalletPage::OnClaimAlpha", body(page, "winrt::fire_and_forget WalletPage::OnClaimAlpha("),

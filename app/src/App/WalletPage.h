@@ -652,11 +652,11 @@ class WalletPage {
   std::vector<EpochRow> epochs_;
   Fetch epochsState_ = Fetch::Loading;
   std::vector<EpochClaim> claims_;
-  int64_t totalClaimableRao_ = 0;
+  // the v1 claims total: unknown until a claims read answers since the
+  // coldkey was attached (the sdk's SnClaimsTotal), drawn "-", never 0; a
+  // failed read keeps it, and its claims (ApplyClaims)
+  urnet::SnClaimsTotal claimsTotal_{};
   Fetch claimsState_ = Fetch::Loading;
-  // a claims read answered since the coldkey was attached: a failed read
-  // keeps its claims (ApplyClaims)
-  bool claimsRead_ = false;
   std::optional<snpayout::EpochSchedule> schedule_;
   std::optional<GasKeyInfo> gas_;
   bool chainSynced_ = false;

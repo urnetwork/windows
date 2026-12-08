@@ -49,7 +49,7 @@ func TestClaimsReadFailureKeepsTheClaims(t *testing.T) {
 	}
 	// the kept branch changes no claims and takes no read's place
 	kept := apply[keep:strings.Index(apply, "} else {")]
-	for _, changed := range []string{"claims_ =", "totalClaimableRao_ =", "schedule_ =", "v1Reads_.Apply("} {
+	for _, changed := range []string{"claims_ =", "snClaimsTotalAfterRead(claimsTotal_, true", "schedule_ =", "v1Reads_.Apply("} {
 		if strings.Contains(kept, changed) {
 			t.Errorf("ApplyClaims: a failed read changes what the last read listed, or takes its place: %s", changed)
 		}
@@ -68,8 +68,9 @@ func TestClaimsReadFailureKeepsTheClaims(t *testing.T) {
 	if strings.Contains(apply, "SnErrorText(error)") || strings.Contains(apply, `Loc("something_went_wrong")`) {
 		t.Error("ApplyClaims: a failed read says the app's own words")
 	}
-	// a new coldkey or account keeps none of the last one's claims
-	if strings.Count(page, "claimsRead_ = false;") != 2 {
+	// a new coldkey or account keeps none of the last one's claims, and its
+	// total is unknown again (TestClaimsTotalIsTheSdks)
+	if strings.Count(page, "claimsTotal_ = {};") != 2 {
 		t.Error("WalletPage.cpp: a reset does not forget that a claims read answered")
 	}
 }
