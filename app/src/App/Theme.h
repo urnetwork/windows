@@ -50,7 +50,7 @@ struct Store {
 // Ur* brushes to the theme. Once, before the window exists.
 void Start(Store store);
 
-// The user's choice, Auto until they make one.
+// The user's choice, Dark until they make one.
 appearance::Choice CurrentChoice();
 
 // The user chose: stores the choice and applies it.

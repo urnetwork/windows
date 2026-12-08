@@ -490,7 +490,7 @@ void SettingsPage::BuildGeneralSection(Panel const& host) {
 }
 
 // Appearance (owner, 2026-12-07): Dark, Light or Auto in the app's segmented
-// control (the SelectorBar Connect options' window type is), Auto by default,
+// control (the SelectorBar Connect options' window type is), Dark by default,
 // and the line that says what Auto does, as the mock draws it: the title, the
 // three choices, the note. The choice is the sdk's (Theme.h): this row shows
 // the theme's and hands a tap to it, which stores it and recolors the app at

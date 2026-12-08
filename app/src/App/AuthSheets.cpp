@@ -5,6 +5,8 @@
 
 #include <algorithm>
 #include <cctype>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 #include <winrt/Windows.ApplicationModel.DataTransfer.h>
@@ -612,6 +614,32 @@ void ShowAccountMenu(FrameworkElement const& anchor, SdkHost& sdk,
   identity.Text(networkName.empty() ? Loc("guest") : H(networkName));
   identity.IsEnabled(false);
   flyout.Items().Append(identity);
+  flyout.Items().Append(MenuFlyoutSeparator());
+
+  // The appearance, right under the profile (owner, 2026-12-07: "an easy
+  // light mode/dark mode/auto toggle under the profile ... a simple toggle
+  // under profile image pull out menu"). A menu holds no segmented bar, so the
+  // menu's own exclusive choice: three radio items under the setting's title,
+  // the choice shown checked. The same sdk setting as Settings' Appearance row
+  // (Theme.h): a pick stores it and recolors the app at once.
+  MenuFlyoutItem appearanceTitle;
+  appearanceTitle.Text(Loc("appearance"));
+  appearanceTitle.IsEnabled(false);
+  flyout.Items().Append(appearanceTitle);
+  const appearance::Choice shown = theme::CurrentChoice();
+  const std::pair<appearance::Choice, std::string_view> choices[] = {
+      {appearance::Choice::Dark, "appearance_dark"},
+      {appearance::Choice::Light, "appearance_light"},
+      {appearance::Choice::Auto, "window_type_auto"},
+  };
+  for (auto const& [choice, key] : choices) {
+    RadioMenuFlyoutItem item;
+    item.Text(Loc(key));
+    item.GroupName(L"appearance");
+    item.IsChecked(choice == shown);
+    item.Click([choice](auto const&, auto const&) { theme::SetChoice(choice); });
+    flyout.Items().Append(item);
+  }
   flyout.Items().Append(MenuFlyoutSeparator());
 
   if (guest && actions.onCreateAccount) {

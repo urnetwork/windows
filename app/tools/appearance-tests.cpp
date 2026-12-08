@@ -1,7 +1,8 @@
 // Executable spec for the Appearance setting's rule (App/Appearance.h; owner,
-// 2026-12-07): Auto by default, the light theme for Light and for Auto while
-// Windows asks for light, the dark one otherwise, and the stored words, where
-// a word this build does not know reads as Auto.
+// 2026-12-07): Dark by default ("The default app should be dark mode"), the
+// light theme for Light and for Auto while Windows asks for light, the dark
+// one otherwise, and the stored words, where nothing stored and a word this
+// build does not know read as Dark.
 //
 //   c++ -std=c++20 -I ../src/App appearance-tests.cpp -o /tmp/appearance-tests && /tmp/appearance-tests
 //
@@ -40,7 +41,8 @@ static_assert(FromName(NameOf(Choice::Auto)) == Choice::Auto);
 }  // namespace
 
 int main() {
-  Check(kDefault == Choice::Auto, "the default is Auto");
+  Check(kDefault == Choice::Dark, "the default is Dark");
+  Check(!ShowsLight(kDefault, true), "a fresh install is dark under a light Windows too");
 
   // every choice, under each of Windows's modes
   Check(!ShowsLight(Choice::Dark, false), "Dark under a dark Windows is dark");
@@ -58,10 +60,10 @@ int main() {
     Check(FromName(NameOf(choice)) == choice, std::string("the word for ") + std::string(NameOf(choice)) + " reads back");
   }
 
-  // a word this build does not know reads as Auto, never as a theme the user
-  // cannot see the way out of
-  for (const std::string_view unknown : {"", "Dark", "LIGHT", "sepia", "high_contrast", " dark"}) {
-    Check(FromName(unknown) == Choice::Auto, "'" + std::string(unknown) + "' reads as Auto");
+  // nothing stored, or a word this build does not know, reads as Dark, never
+  // as a theme the user cannot see the way out of, and never as Windows's mode
+  for (const std::string_view unknown : {"", "Dark", "LIGHT", "Auto", "sepia", "high_contrast", " dark"}) {
+    Check(FromName(unknown) == Choice::Dark, "'" + std::string(unknown) + "' reads as Dark");
   }
 
   std::cout << gCases << " cases, " << gFailures << " failures\n";
