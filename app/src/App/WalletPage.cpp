@@ -141,6 +141,18 @@ hstring SnErrorText(std::optional<urnet::SnError> const& error, int64_t epoch = 
   return code.empty() ? Loc("something_went_wrong") : H(code);
 }
 
+// A failed v1 claims read's line: the store's words for the sdk's kind of its
+// error (urnet::snClaimsReadErrorKind; owner, 2026-12-08: "Fix now, through
+// the SDK"), or the error's own words.
+hstring ClaimsReadFailureText(std::optional<urnet::SnError> const& error) {
+  const std::string code = error ? error->code.value_or(std::string()) : std::string();
+  const std::string message = error ? error->message : std::string();
+  const std::string kind = urnet::snClaimsReadErrorKind(code, message);
+  if (kind == urnet::SnClaimsReadErrorKindUnreachable) return Loc("chain_rpc_unreachable");
+  if (kind == urnet::SnClaimsReadErrorKindConnectWallet) return Loc("connect_wallet_first");
+  return H(message);
+}
+
 // A transport failure as an SnError, so one path renders both.
 urnet::SnError TransportError(std::string const& message) {
   urnet::SnError error;
@@ -881,6 +893,7 @@ void WalletPage::ResetForSignOut() {
   // No read of that account's claims, accounts or gas still out applies, and
   // the next account's Claim waits for its own reads (snpayout::ClaimReads).
   v1Reads_.Reset();
+  claimsRead_ = false;
   v2Reads_.Reset();
   gasReads_.Reset();
   RebuildClaimButton();
@@ -1451,6 +1464,7 @@ void WalletPage::ApplySnWallet(std::optional<SnWalletInfo> wallet, Fetch state) 
     v2Unavailable_.clear();
     // no read out for a coldkey puts its claims, accounts or gas back
     v1Reads_.Reset();
+    claimsRead_ = false;
     v2Reads_.Reset();
     gasReads_.Reset();
   }
@@ -2078,13 +2092,25 @@ void WalletPage::ApplyClaims(uint32_t read, std::vector<EpochClaim> const& claim
                              int64_t totalClaimableRao, Fetch state,
                              std::optional<urnet::SnError> const& error,
                              std::optional<snpayout::EpochSchedule> const& schedule) {
-  // the answer of a read that started before one that has applied already:
-  // it may be from before a claim's Done, and put back the epochs it paid
-  if (!v1Reads_.Apply(read)) return;
-  claims_ = claims;
-  totalClaimableRao_ = totalClaimableRao;
+  // A failed read keeps the claims the last read listed and says why, while
+  // no read that started after it has applied (owner, 2026-12-08: "Fix now,
+  // through the SDK"; Android's behaviour on every app). It takes no read's
+  // place, so Claim still waits for a read that started after the last v1
+  // claim's Done (ClaimReads::Fresh). Without a device there is nothing to
+  // keep: the claims need a session.
+  const bool keep = state == Fetch::Failed && Sdk().hasDevice();
+  if (keep) {
+    if (!v1Reads_.Applies(read)) return;
+  } else {
+    // the answer of a read that started before one that has applied already:
+    // it may be from before a claim's Done, and put back the epochs it paid
+    if (!v1Reads_.Apply(read)) return;
+    claims_ = claims;
+    totalClaimableRao_ = totalClaimableRao;
+    schedule_ = schedule;
+    claimsRead_ = state == Fetch::Ready;
+  }
   claimsState_ = state;
-  schedule_ = schedule;
   RebuildPayoutLine();
   // "Payouts start next epoch" reads the current epoch, and the one reminder
   // the schedule and whether anything is claimable
@@ -2095,26 +2121,26 @@ void WalletPage::ApplyClaims(uint32_t read, std::vector<EpochClaim> const& claim
     if (claim.status == "claimable") ++claimable;
   }
 
-  if (state == Fetch::Failed) {
-    const bool noDevice = !Sdk().hasDevice();
-    w_.ClaimsStatusText().Text(noDevice ? hstring{} : Loc("something_went_wrong"));
-    w_.ClaimsStatusText().Visibility(noDevice ? Visibility::Collapsed : Visibility::Visible);
+  w_.ClaimsStatusText().Visibility(Visibility::Collapsed);
+  if (state == Fetch::Failed && (!keep || !claimsRead_)) {
+    // no claims to keep: without a device they need a session; else no read
+    // has answered yet, and the line says why
     SetStatValue(w_.UnclaimedValue(), L"-", false);
-    w_.UnclaimedNote().Text(noDevice ? Loc("earnings_claims_need_session") : SnErrorText(error));
+    w_.UnclaimedNote().Text(keep ? ClaimsReadFailureText(error) : Loc("earnings_claims_need_session"));
     // nothing to claim; a claim in flight keeps Claim, which opens its dialog
     RebuildClaimButton();
     RebuildHistory();
     return;
   }
-  w_.ClaimsStatusText().Visibility(Visibility::Collapsed);
   SetStatValue(w_.UnclaimedValue(), hstring{FormatAlphaRao(totalClaimableRao_)}, true);
   // Lime is the earnings accent: the claimable figure is this page's reason
   // to exist. Behaviour identical (coloured only when claimable > 0).
   if (totalClaimableRao_ > 0) w_.UnclaimedValue().Foreground(colors::AccentBrush());
+  // a failed read says why under the last read's figure, in its note's place
   w_.UnclaimedNote().Text(
-      claimable > 0
-          ? hstring{urnw::Format("claim_across_epochs", static_cast<int64_t>(claimable))}
-          : Loc("wallet_connected_to_protocol"));
+      state == Fetch::Failed ? ClaimsReadFailureText(error)
+      : claimable > 0        ? hstring{urnw::Format("claim_across_epochs", static_cast<int64_t>(claimable))}
+                             : Loc("wallet_connected_to_protocol"));
   RebuildClaimButton();
   RebuildHistory();
 }
