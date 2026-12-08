@@ -186,8 +186,10 @@ func TestTop200SignWiring(t *testing.T) {
 	}
 	tile := definitionBody(t, "ProtocolBoardPresentation.h",
 		stripLineComments(readAppSource(t, "ProtocolBoardPresentation.h")), "inline Tile TileFor(")
-	openAt, signAt := strings.Index(tile, "if (snapshot->bindingOpen) {"), strings.Index(tile, "tile.signButton = true;")
-	if openAt < 0 || signAt < openAt {
+	// the sdk's action says binding is open: the claim flow, or a claimed
+	// fleet's Sign fleet binding (SnTopTileActionClaim, SnTopTileActionSign)
+	openAt, signAt := strings.Index(tile, "if (sdk.action == TileAction::Claim) {"), strings.Index(tile, "tile.signButton = true;")
+	if openAt < 0 || signAt < openAt || !strings.Contains(tile, "tile.signButton = sdk.action == TileAction::Sign;") {
 		t.Error("TileFor offers Sign fleet binding outside the binding-open branch: nothing invites registering early")
 	}
 	if !strings.Contains(wallet, `w_.Top200SignButton().Content(LocBox("top200_sign_binding"));`) {

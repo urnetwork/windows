@@ -54,8 +54,9 @@ struct Snapshot {
   std::string removingClientId;
   // a ManageDevicesError constant, "" after a success
   std::string errorId;
-  // removals that freed a slot and added this device again
-  int64_t addRetryCount = 0;
+  // a removal just added this device again: the sdk says so for its time
+  // (ManageDevicesSnapshot.ConnectingThisDevice, 10 s), then stops
+  bool connectingThisDevice = false;
   // the network's Pro features in use, from the same proxies list: its
   // ProFeatures.Prompt, "" for none (ProFeaturesNotice.h words it)
   std::string proFeaturesPrompt;
@@ -149,7 +150,7 @@ inline Status StatusOf(const Snapshot& snapshot, bool canManage) {
   } else if (snapshot.errorId == kErrorRemoveFailed) {
     status.lineKey = kRemoveFailedKey;
     status.error = true;
-  } else if (0 < snapshot.addRetryCount) {
+  } else if (snapshot.connectingThisDevice) {
     status.lineKey = kConnectingKey;
   }
   status.loading = !snapshot.loaded && snapshot.loading;

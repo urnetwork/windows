@@ -157,27 +157,30 @@ void ReferralCard::Build(Panel const& host, bool animations) {
 
 void ReferralCard::Apply() {
   if (!referralPanelHost_) return;
-  const auto terms = Balance().ReferralTerms();
-  const int64_t total = Balance().TotalReferrals();
-  const auto code = Balance().ReferralCode();
-  const std::string codeText = code ? *code : std::string();
-  const ReferralCodeView view = Balance().ReferralView();
-
-  // "n/max" — or, once the code's cap is reached, the sentence that says so
-  const bool capped = 0 < terms.maxReferrals && terms.maxReferrals <= total;
+  // the sdk's referral snapshot, nullopt signed out: the code and its counts
+  // by their load state (the sdk decides it: a failed poll after a read stays
+  // loaded with what was read), and the program's terms
+  const std::optional<urnet::ReferralSnapshot> referral = Balance().Referral();
+  const std::string loadState = referral ? referral->load_state : std::string();
+  const std::string codeText = referral ? referral->referral_code : std::string();
+  const int64_t total = referral ? referral->total_referrals : 0;
+  const int64_t maxReferrals = referral ? referral->max_referrals : 0;
 
   if (codeText == shownReferralCode_ && total == shownReferralTotal_ &&
-      terms.maxReferrals == shownReferralMax_ && view == shownReferralView_ &&
+      maxReferrals == shownReferralMax_ && loadState == shownLoadState_ &&
       referralPanelHost_.Children().Size() != 0) {
     return;
   }
-  shownReferralView_ = view;
+  shownLoadState_ = loadState;
   shownReferralCode_ = codeText;
   shownReferralTotal_ = total;
-  shownReferralMax_ = terms.maxReferrals;
+  shownReferralMax_ = maxReferrals;
   referralPanelHost_.Children().Clear();
 
-  const bool crowned = 0 < total;
+  // the counts show only once they were read: never "0" or "0 / 20" for a
+  // count that was not (loading, or a failed read with nothing shown)
+  const bool loaded = loadState == urnet::ReferralLoadLoaded;
+  const bool crowned = loaded && 0 < total;
 
   Grid panel;
   // the glow and the wash are the bright gold in both themes; the edges and
@@ -222,12 +225,15 @@ void ReferralCard::Apply() {
   heading.HorizontalAlignment(HorizontalAlignment::Center);
   content.Children().Append(heading);
 
-  auto detail = MakeText(hstring{Format("referral_panel_detail", terms.bonusGibPerDay)}, 14,
-                         colors::MakeBrush(kPanelDetailText), true);
-  detail.TextAlignment(TextAlignment::Center);
-  content.Children().Append(detail);
+  // the program's terms: the sdk's display defaults until the server's land
+  if (referral) {
+    auto detail = MakeText(hstring{Format("referral_panel_detail", referral->bonus_gib_per_day)}, 14,
+                           colors::MakeBrush(kPanelDetailText), true);
+    detail.TextAlignment(TextAlignment::Center);
+    content.Children().Append(detail);
+  }
 
-  if (view == ReferralCodeView::Code) {
+  if (loaded) {
     auto label = MakeText(Upper(Loc("your_referral_code")), 11, colors::MakeBrush(kPanelLabelText));
     label.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
     label.CharacterSpacing(80);
@@ -295,7 +301,7 @@ void ReferralCard::Apply() {
       sender.as<Button>().Content(winrt::box_value(Loc("copied")));
     });
     content.Children().Append(share);
-  } else if (view == ReferralCodeView::Unavailable) {
+  } else if (loadState == urnet::ReferralLoadFailed) {
     // the read failed with no code to show: say so, and offer the read again
     // instead of a ring that only a later background poll could end
     auto failed = MakeText(Loc("load_failed"), 14, colors::MakeBrush(kPanelDetailText), true);
@@ -321,10 +327,13 @@ void ReferralCard::Apply() {
   // android ReferralProgressBar: 16 under the share button, a 6px gold track
   // that fills per friend joined out of the code's cap, "joined / cap" 6
   // under it (or the used-up sentence once the cap is reached), 12 to the
-  // status line. The content stack's 6 spacing supplies the rest.
-  {
-    const int64_t cap = std::max<int64_t>(1, terms.maxReferrals);
-    const int64_t joined = std::clamp<int64_t>(total, 0, cap);
+  // status line. The content stack's 6 spacing supplies the rest. The friends
+  // joined are the ones the network is paid for, and the used-up sentence is
+  // the sdk's capped.
+  if (loaded) {
+    const int64_t cap = std::max<int64_t>(1, referral->max_referrals);
+    const int64_t joined = std::clamp<int64_t>(referral->paid_referrals, 0, cap);
+    const bool capped = referral->capped;
     Grid track;
     track.Height(6);
     track.Margin(Thickness{0, 10, 0, 0});
@@ -363,24 +372,24 @@ void ReferralCard::Apply() {
         true);
     count.TextAlignment(TextAlignment::Center);
     content.Children().Append(count);
-  }
 
-  TextBlock status;
-  if (crowned) {
-    status.Text(hstring{L"\U0001F451 " + PluralFormat("referral_crowned_congrats", total, total,
-                                                       terms.EarnedGibPerDay(total))});
-    status.Foreground(colors::ReferralGoldLightBrush());
-    status.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
-    status.FontSize(14);
-  } else {
-    status.Text(Loc("referral_panel_none"));
-    status.Foreground(colors::MakeBrush(kPanelNoteText));
-    status.FontSize(13);
+    TextBlock status;
+    if (crowned) {
+      status.Text(hstring{L"\U0001F451 " + PluralFormat("referral_crowned_congrats", total, total,
+                                                         referral->earned_gib_per_day)});
+      status.Foreground(colors::ReferralGoldLightBrush());
+      status.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
+      status.FontSize(14);
+    } else {
+      status.Text(Loc("referral_panel_none"));
+      status.Foreground(colors::MakeBrush(kPanelNoteText));
+      status.FontSize(13);
+    }
+    status.TextWrapping(TextWrapping::Wrap);
+    status.TextAlignment(TextAlignment::Center);
+    status.Margin(Thickness{0, 6, 0, 0});
+    content.Children().Append(status);
   }
-  status.TextWrapping(TextWrapping::Wrap);
-  status.TextAlignment(TextAlignment::Center);
-  status.Margin(Thickness{0, 6, 0, 0});
-  content.Children().Append(status);
 
   boxContent.Children().Append(content);
   box.Child(boxContent);

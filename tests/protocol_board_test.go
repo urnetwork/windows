@@ -170,8 +170,9 @@ func requireProtocolBoardFailureWith(t *testing.T, extra []string, mutate func(s
 // provider: a nullable number read as 0, rows past 400 listed, a claim prompt
 // the server did not flag or one the app reckons for itself (CONTRACT.md,
 // amended 2026-10-29: apps use claim_prompt), a claim button while binding is
-// closed, the closeness line keyed on the label while
-// labels are estimates, a prompt without the warning, the closed banner left
+// closed, the closeness line or the tile decided by the app rather than read
+// off the sdk's row and tile (owner, 2026-12-08: "Fix now, through the SDK"),
+// a prompt without the warning, the closed banner left
 // up once binding opens, a stale banner with no time, the line drawn in the
 // wrong place, an anonymous claimed row shown as Anonymous, a chip on every
 // row, a chart whose axis is not inverted, the tile's claim and sign while
@@ -200,8 +201,13 @@ func TestProtocolBoardPresentationRejectsBrokenReadings(t *testing.T) {
 			"the flag decides, the app does not compute it"},
 		{"  prompt.button = snapshot.bindingOpen;", "  prompt.button = true;",
 			"binding closed: a note, no button"},
-		{"    case Label::None: return std::fabs(row.margin) < kNearLine;", "    case Label::None: return false;",
-			"within 20% of the line, even while labels are estimates (Q17)"},
+		{"  if (row.closeToLine) prompt.borderline = text.localized(\"leaderboard_protocol_claim_borderline\");",
+			"  if (row.claimPrompt) prompt.borderline = text.localized(\"leaderboard_protocol_claim_borderline\");",
+			"not close, as the sdk says, whatever the margin"},
+		{"  out.closeToLine = ValueOr<bool>(r.close_to_line, false);\n", "",
+			"close to the line, as the sdk decoded the row"},
+		{"    if (const auto* tile = read::Pointer(result->tile)) read.tile = read::TileFrom(*tile);\n", "",
+			"the sdk's tile"},
 		{"  const bool underOne = 0 < size && size * 100 < 0.95;", "  const bool underOne = false;",
 			"under 1%, one decimal, never 0%"},
 		{"  prompt.warning = text.localized(\"leaderboard_protocol_claim_warning\");\n", "",
@@ -219,10 +225,14 @@ func TestProtocolBoardPresentationRejectsBrokenReadings(t *testing.T) {
 		{"  auto yOf = [&](int64_t rank) { return static_cast<double>(rank - best) / span; };",
 			"  auto yOf = [&](int64_t rank) { return static_cast<double>(worst - rank) / span; };",
 			"the best rank on the chart at the top"},
-		{"  if (snapshot->bindingOpen) {\n    tile.claimButton", "  if (true) {\n    tile.claimButton",
+		{"    if (sdk.action == TileAction::Claim) {\n      tile.claimButton", "    if (true) {\n      tile.claimButton",
 			"binding closed: no claim, no sign"},
-		{"    tile.nearLine = row.margin < kNearLine;", "    tile.nearLine = false;",
-			"below the line: the demotion warning"},
+		{"  if (sdk.closeToLine || row.margin <= -kNearLine) tile.nearLine",
+			"  if (row.margin <= -kNearLine) tile.nearLine",
+			"close to the line, as the sdk says: the demotion warning"},
+		{"  tile.body = sdk.kind == TileKind::Claimed ? TileBody::Claimed : TileBody::Claimable;",
+			"  tile.body = row.Claimed() ? TileBody::Claimed : TileBody::Claimable;",
+			"prompted with fleets: the claim flow"},
 		{"    if (request.load != lastLoad_) return Applied::Dropped;", "    if (request.load == 0) return Applied::Dropped;",
 			"an older one, answering after it, is dropped"},
 		{"    state_ = {};\n    ++lastLoad_;\n    ++lastMe_;\n    open_ = ++lastOpen_;",
@@ -525,20 +535,18 @@ func TestProtocolBoardWiring(t *testing.T) {
 		"w_.Top200Button().Visibility(tile.claimButton ? Visibility::Visible : Visibility::Collapsed);",
 		"w_.Top200SignButton().Visibility(tile.signButton ? Visibility::Visible : Visibility::Collapsed);",
 		"w_.Top200SoonPanel().Visibility(soon ? Visibility::Visible : Visibility::Collapsed);",
-		"w_.Top200Warning().Visibility(tile.nearLine ? Visibility::Visible : Visibility::Collapsed);")
+		"kit::SetTextOrCollapse(w_.Top200Warning(), H(tile.nearLine));")
 	requireAll("WalletPage::ShowProtocolBoard", walletBody("void WalletPage::ShowProtocolBoard() {"),
 		"w_.LeaderboardBoardBar().SelectedItem(w_.ProtocolBoardItem());",
 		"w_.EarningsTableBar().SelectedItem(w_.LeaderboardTabItem());")
-	// one name switch behind two toggles
+	// one name switch behind two toggles, through the sdk's points controller
+	// (tests/leaderboard_sdk_flags_test.go reads the rest of its wiring)
 	requireSessionsOrder(t, "WalletPage::RequestNamePublic", walletBody("void WalletPage::RequestNamePublic(bool requested) {"),
-		"if (settingPointsPublic_) {", "if (!CanCallApi()) {", "settingPointsPublic_ = true;", "SyncNameSwitches();",
-		"Sdk().api().setPointsLeaderboardPublic(")
+		"if (!CanCallApi()) {", "EnsurePointsBoard();", "pointsVc_->setPublic(", "ReadPointsBoard();")
 	requireAll("WalletPage::SyncNameSwitches", walletBody("void WalletPage::SyncNameSwitches() {"),
 		"SetPointsToggle(pointsPublic_);", "protocol_->ApplyNamePublic(pointsPublic_, settingPointsPublic_);")
 	requireAll("WalletPage::ApplyPointsPublicResult", walletBody("void WalletPage::ApplyPointsPublicResult("),
-		"protocol_->ReloadAfterNameChange();", "SyncNameSwitches();")
-	requireAll("WalletPage::ApplyRankingNamePublic", walletBody("void WalletPage::ApplyRankingNamePublic("),
-		"if (askedAt < ownFlagsEditedAt_) return;", "pointsPublic_ = isPublic;", "SyncNameSwitches();")
+		"protocol_->ReloadAfterNameChange();")
 	requireAll("WalletPage::OnPointsPublicToggled", walletBody("void WalletPage::OnPointsPublicToggled() {"),
 		"RequestNamePublic(pointsPublicToggle_.IsOn());")
 

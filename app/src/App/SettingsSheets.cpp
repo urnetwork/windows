@@ -529,9 +529,14 @@ StackPanel MakeRoyalWelcomePanel(double minWidth) {
   title.Foreground(colors::ReferralGoldLightBrush());
   panel.Children().Append(title);
 
+  // what each side gets, from the sdk's referral snapshot (a link shows this,
+  // so there is one): this network the referred bonus, the friend the bonus
+  // per referral
+  const std::optional<urnet::ReferralSnapshot> referral = urnw::pages::Balance().Referral();
   TextBlock detail;
-  detail.Text(hstring{urnw::Format("referral_royal_welcome_detail",
-                                   urnw::pages::Balance().ReferralTerms().bonusGibPerDay)});
+  detail.Text(hstring{urnw::Format("referral_royal_welcome_bonuses",
+                                   referral ? referral->referred_bonus_gib_per_day : 0,
+                                   referral ? referral->bonus_gib_per_day : 0)});
   detail.TextWrapping(TextWrapping::Wrap);
   detail.TextAlignment(TextAlignment::Center);
   panel.Children().Append(detail);
@@ -1234,7 +1239,8 @@ void AddAuthSheet::Build(XamlRoot const& root) {
           // only the email method has the Add button
           if (self->method_ != add_sign_in::Method::Email || !self->sdk_.IsLoggedIn()) return;
           self->conversion_->SubmitSignIn(Narrow(self->authBox_.Text().c_str()),
-                                          Narrow(self->passwordBox_.Password().c_str()));
+                                          Narrow(self->passwordBox_.Password().c_str()),
+              urnet::passwordLongEnough(Narrow(self->passwordBox_.Password().c_str())));
         } else {
           self->conversion_->SubmitCode(Narrow(self->codeBox_.Text().c_str()));
         }
@@ -1386,7 +1392,7 @@ void AddAuthSheet::Render() {
     dialog_.IsPrimaryButtonEnabled(
         email && !busy && sdk_.IsLoggedIn() &&
         GuestConversion::CanSubmitSignIn(Narrow(authBox_.Text().c_str()),
-                                         Narrow(passwordBox_.Password().c_str())));
+                                         urnet::passwordLongEnough(Narrow(passwordBox_.Password().c_str()))));
     return;
   }
   dialog_.PrimaryButtonText(Loc("verify"));
@@ -1943,7 +1949,8 @@ void GuestConversionSheet::Build(XamlRoot const& root, SubscriptionBalanceStore&
         if (!self) return;
         if (self->conversion_->Step() == GuestConversionStep::EnterSignIn) {
           self->conversion_->SubmitSignIn(Narrow(self->authBox_.Text().c_str()),
-                                          Narrow(self->passwordBox_.Password().c_str()));
+                                          Narrow(self->passwordBox_.Password().c_str()),
+              urnet::passwordLongEnough(Narrow(self->passwordBox_.Password().c_str())));
         } else {
           self->conversion_->SubmitCode(Narrow(self->codeBox_.Text().c_str()));
         }
@@ -1988,7 +1995,7 @@ void GuestConversionSheet::Render() {
     dialog_.IsPrimaryButtonEnabled(
         !busy && sdk_.IsLoggedIn() &&
         GuestConversion::CanSubmitSignIn(Narrow(authBox_.Text().c_str()),
-                                         Narrow(passwordBox_.Password().c_str())));
+                                         urnet::passwordLongEnough(Narrow(passwordBox_.Password().c_str()))));
     return;
   }
   dialog_.PrimaryButtonText(Loc("verify"));
@@ -2002,10 +2009,9 @@ void GuestConversionSheet::Render() {
 
 // ---- ReferralNetworkSheet --------------------------------------------------
 
-std::shared_ptr<ReferralNetworkSheet> ReferralNetworkSheet::Create(
-    XamlRoot const& root, SdkHost& sdk, std::function<void()> onChanged) {
-  auto sheet =
-      std::shared_ptr<ReferralNetworkSheet>(new ReferralNetworkSheet(sdk, std::move(onChanged)));
+std::shared_ptr<ReferralNetworkSheet> ReferralNetworkSheet::Create(XamlRoot const& root,
+                                                                   SdkHost& sdk) {
+  auto sheet = std::shared_ptr<ReferralNetworkSheet>(new ReferralNetworkSheet(sdk));
   sheet->Build(root);
   sheet->Load();
   return sheet;
@@ -2039,12 +2045,7 @@ void ReferralNetworkSheet::Build(XamlRoot const& root) {
   codeBox_.TextChanged([weak = weak_from_this()](auto const&, auto const&) {
     auto self = weak.lock();
     if (!self) return;
-    // apple UpdateReferralNetworkSheet gates Update on 6+ characters
-    const std::string code = Trim(Narrow(self->codeBox_.Text().c_str()));
-    // ...and a session. Without this the button armed at 6 characters with no
-    // token, and pressing it produced no request and no message whatsoever.
-    self->dialog_.IsPrimaryButtonEnabled(6 <= code.size() && !self->busy_ &&
-                                         self->sdk_.IsLoggedIn());
+    self->ApplyGate();
     if (self->sdk_.IsLoggedIn()) self->errorText_.Visibility(Visibility::Collapsed);
   });
   content.Children().Append(codeBox_);
@@ -2090,83 +2091,100 @@ void ReferralNetworkSheet::Build(XamlRoot const& root) {
 
 void ReferralNetworkSheet::Load() {
   // apiReady() is set at SDK INIT, not at login - it is not a session check.
-  if (!sdk_.IsLoggedIn()) {
-    ApplyCurrent(FieldState::NoSession, {});
-    return;
-  }
-  ApplyCurrent(FieldState::Loading, {});
-  auto queue = dialog_.DispatcherQueue();
-  auto weak = weak_from_this();
-  sdk_.api().getReferralNetwork([queue, weak](std::optional<urnet::GetReferralNetworkResult> result,
-                                              std::optional<std::string> err) {
-    // "No referral network found" is how the server says NONE - it answers on
-    // the error channel of a lookup that succeeded. Verified against the beta
-    // network: an account with no referral network returns exactly that, and
-    // rendering it as "Something went wrong." was wrong on screen. Only a
-    // TRANSPORT failure (err) is a real failure here; a structured response,
-    // error or not, means the server answered.
-    const bool failed = !result || err.has_value();
-    if (failed) {
-      LogWarn("settings: getReferralNetwork (sheet) failed: {}",
-              err ? *err : std::string("no result"));
-    }
-    std::string name;
-    if (!failed && result->network) name = result->network->name;
-    queue.TryEnqueue([weak, failed, name] {
-      auto self = weak.lock();
-      if (!self) return;
+  // The controller looks the referral network up (a lookup already out
+  // answers this one); its answer lands through OnReferral.
+  if (sdk_.IsLoggedIn()) urnw::pages::Balance().RefreshReferralNetwork();
+  ApplyCurrent();
+}
+
+void ReferralNetworkSheet::OnReferral() {
+  // the royal welcome took the sheet over until it closes
+  if (!dialog_ || royalTimer_) return;
+  ApplyCurrent();
+  ApplyGate();
+}
+
+void ReferralNetworkSheet::ApplyCurrent() {
+  FieldState state = FieldState::NoSession;
+  std::string name;
+  if (sdk_.IsLoggedIn()) {
+    const std::optional<urnet::ReferralSnapshot> referral = urnw::pages::Balance().Referral();
+    const std::string network = referral ? referral->referral_network_state : std::string();
+    if (network == urnet::ReferralNetworkStateLinked) {
+      state = FieldState::Loaded;
+      name = referral->referral_network_name;
+    } else if (network == urnet::ReferralNetworkStateNone) {
+      state = FieldState::Empty;
+    } else if (network == urnet::ReferralNetworkStateFailed) {
       // "You have no referral network" and "we could not find out" are
       // different answers, and unlink must only appear for the first: offering
       // to unlink something we failed to read is a destructive act on a guess.
-      self->ApplyCurrent(failed ? FieldState::Failed
-                                : (name.empty() ? FieldState::Empty : FieldState::Loaded),
-                         name);
-    });
-  });
-}
-
-void ReferralNetworkSheet::ApplyCurrent(rows::FieldState state, std::string const& name) {
-  currentName_ = state == FieldState::Loaded ? name : std::string();
+      state = FieldState::Failed;
+    } else {
+      state = FieldState::Loading;
+    }
+  }
+  if (currentState_ == state && currentName_ == name) return;
+  currentState_ = state;
+  currentName_ = name;
   ApplyFieldState(currentText_, state, H(name));
   unlinkButton_.Visibility(currentName_.empty() ? Visibility::Collapsed : Visibility::Visible);
   if (unlinkArmed_) DisarmUnlink();
   unlinkButton_.Content(winrt::box_value(Loc("unlink_referral_network")));
 }
 
+void ReferralNetworkSheet::ApplyGate() {
+  if (royalTimer_) return;  // the royal welcome took the sheet over
+  const bool updating = Updating();
+  if (unlinkArmed_) {
+    dialog_.IsPrimaryButtonEnabled(!updating);
+    return;
+  }
+  // the sdk's complete code (6 characters once trimmed and upper-cased), and a
+  // session: without one the button armed with no token, and pressing it
+  // produced no request and no message whatsoever
+  dialog_.IsPrimaryButtonEnabled(urnet::referralCodeComplete(Narrow(codeBox_.Text().c_str())) &&
+                                 !updating && sdk_.IsLoggedIn());
+}
+
+bool ReferralNetworkSheet::Updating() const {
+  const std::optional<urnet::ReferralSnapshot> referral = urnw::pages::Balance().Referral();
+  return referral && referral->referral_network_updating;
+}
+
+void ReferralNetworkSheet::ApplyOutcome(std::string const& outcome) {
+  if (outcome == urnet::ReferralNetworkUpdateOutcomeLinked) {
+    codeBox_.Text(L"");
+    // linking a referral network is the royal-welcome moment; the sheet
+    // dismisses itself after the beat (the sdk reads the network again)
+    ShowRoyalWelcome();
+    return;
+  }
+  if (outcome == urnet::ReferralNetworkUpdateOutcomeUnlinked) {
+    errorText_.Visibility(Visibility::Collapsed);
+    return;
+  }
+  // a code no network has (or this network's own), a used-up code, or no
+  // verdict at all: a request that failed is never worded as an invalid code
+  if (outcome == urnet::ReferralNetworkUpdateOutcomeInvalid) {
+    ShowError(Loc("invalid_referral_code_please_try_again"));
+  } else if (outcome == urnet::ReferralNetworkUpdateOutcomeCapped) {
+    ShowError(Loc("referral_code_capped"));
+  } else {
+    ShowError(Loc("something_went_wrong"));
+  }
+}
 
 void ReferralNetworkSheet::Submit() {
-  if (busy_ || !sdk_.IsLoggedIn()) return;
-  const std::string code = Trim(Narrow(codeBox_.Text().c_str()));
-  if (code.size() < 6) return;
-  busy_ = true;
-  dialog_.IsPrimaryButtonEnabled(false);
-  errorText_.Visibility(Visibility::Collapsed);
-
-  urnet::SetNetworkReferralArgs args;
-  args.referral_code = code;
-  auto queue = dialog_.DispatcherQueue();
+  if (!sdk_.IsLoggedIn()) return;
+  // the sdk trims and upper-cases the code, and refuses an incomplete one or a
+  // second change while one is in flight (false, and no answer)
   auto weak = weak_from_this();
-  sdk_.api().setNetworkReferral(
-      args, [queue, weak](std::optional<urnet::SetNetworkReferralResult> result,
-                          std::optional<std::string> err) {
-        const std::string error = ServerError(result, err);
-        queue.TryEnqueue([weak, error] {
-          auto self = weak.lock();
-          if (!self) return;
-          self->busy_ = false;
-          if (error.empty()) {
-            self->codeBox_.Text(L"");
-            if (self->onChanged_) self->onChanged_();
-            // linking a referral network is the royal-welcome moment; the
-            // sheet dismisses itself after the beat (reopening re-Loads)
-            self->ShowRoyalWelcome();
-            return;
-          }
-          // A rejected code is the common failure and has its own string; a
-          // transport failure falls back to the generic one.
-          self->ShowError(Loc("invalid_referral_code_please_try_again"));
-        });
+  const bool sent = urnw::pages::Balance().UpdateReferralNetwork(
+      Narrow(codeBox_.Text().c_str()), [weak](std::string const& outcome) {
+        if (auto self = weak.lock()) self->ApplyOutcome(outcome);
       });
+  if (sent) errorText_.Visibility(Visibility::Collapsed);
 }
 
 void ReferralNetworkSheet::ShowRoyalWelcome() {
@@ -2196,7 +2214,7 @@ void ReferralNetworkSheet::ShowRoyalWelcome() {
 // names what is being forfeited, the primary relabelled to the destructive
 // action, and the dialog's own close button as the explicit Cancel.
 void ReferralNetworkSheet::ArmUnlink() {
-  if (busy_ || currentName_.empty() || unlinkArmed_) return;
+  if (Updating() || currentName_.empty() || unlinkArmed_) return;
   unlinkArmed_ = true;
   ShowError(hstring{urnw::Format("when_unlinking_your_referral_network_you_will_no",
                                  urnw::Widen(currentName_))});
@@ -2216,39 +2234,21 @@ void ReferralNetworkSheet::DisarmUnlink() {
   unlinkButton_.IsEnabled(true);
   dialog_.PrimaryButtonText(Loc("update"));
   dialog_.DefaultButton(ContentDialogButton::None);
-  const std::string code = Trim(Narrow(codeBox_.Text().c_str()));
-  dialog_.IsPrimaryButtonEnabled(6 <= code.size() && !busy_ && sdk_.IsLoggedIn());
+  ApplyGate();
 }
 
 void ReferralNetworkSheet::Unlink() {
-  if (busy_ || currentName_.empty() || !unlinkArmed_ || !sdk_.IsLoggedIn()) return;
-  busy_ = true;
-  dialog_.IsPrimaryButtonEnabled(false);
-  unlinkButton_.IsEnabled(false);
-
-  auto queue = dialog_.DispatcherQueue();
+  if (currentName_.empty() || !unlinkArmed_ || !sdk_.IsLoggedIn()) return;
+  // the sdk unlinks only a linked network, one change at a time (false, and
+  // no answer, otherwise); the snapshot's in-flight change disables the
+  // commit meanwhile
   auto weak = weak_from_this();
-  sdk_.api().unlinkReferralNetwork(
-      [queue, weak](std::optional<urnet::UnlinkReferralNetworkResult> result,
-                    std::optional<std::string> err) {
-        // UnlinkReferralNetworkResult has no error field, so "a result arrived
-        // and the transport did not fail" is the whole success test.
-        const bool ok = !err && result.has_value();
-        const std::string error = err ? *err : std::string();
-        queue.TryEnqueue([weak, ok, error] {
-          auto self = weak.lock();
-          if (!self) return;
-          self->busy_ = false;
-          self->DisarmUnlink();  // back to the normal sheet either way
-          if (ok) {
-            self->errorText_.Visibility(Visibility::Collapsed);
-            self->Load();
-            if (self->onChanged_) self->onChanged_();
-            return;
-          }
-          self->ShowError(error.empty() ? Loc("something_went_wrong") : H(error));
-        });
-      });
+  urnw::pages::Balance().UnlinkReferralNetwork([weak](std::string const& outcome) {
+    auto self = weak.lock();
+    if (!self) return;
+    self->DisarmUnlink();  // back to the normal sheet either way
+    self->ApplyOutcome(outcome);
+  });
 }
 
 void ReferralNetworkSheet::ShowError(hstring const& message) {
@@ -2636,32 +2636,6 @@ void ExcludedExitLocationsSheet::SetExcluded(urnet::ConnectLocation const& locat
 
 // ---- PostQuantumIdentitySheet ----------------------------------------------
 
-namespace {
-
-// The canonical display form the apple client uses for a 52-char identity key
-// hash: 4-char groups, space joined, and elided in the middle past 6 groups.
-// Copy always takes the raw hash, never this.
-std::string GroupHash(std::string const& hash, bool elide) {
-  std::vector<std::string> groups;
-  for (size_t i = 0; i < hash.size(); i += 4) groups.push_back(hash.substr(i, 4));
-  std::string out;
-  auto append = [&out](std::string const& part) {
-    if (!out.empty()) out += ' ';
-    out += part;
-  };
-  if (elide && 6 < groups.size()) {
-    for (size_t i = 0; i < 4; ++i) append(groups[i]);
-    append("...");  // middle elision
-    append(groups[groups.size() - 2]);
-    append(groups[groups.size() - 1]);
-    return out;
-  }
-  for (auto const& group : groups) append(group);
-  return out;
-}
-
-}  // namespace
-
 std::shared_ptr<PostQuantumIdentitySheet> PostQuantumIdentitySheet::Create(XamlRoot const& root,
                                                                            SdkHost& sdk) {
   auto sheet = std::shared_ptr<PostQuantumIdentitySheet>(new PostQuantumIdentitySheet(sdk));
@@ -2734,15 +2708,18 @@ void PostQuantumIdentitySheet::Build(XamlRoot const& root) {
   dialog_.Content(content);
 }
 
-// N3: these are three DeviceRemote calls, i.e. three synchronous RPCs to the
-// service, and they used to run on the UI thread BEFORE ShowAsync - so a wedged
-// or slow service froze the whole app with no dialog on screen to explain it.
-// The dialog now shows first and the reads happen on a background thread.
+// N3: the controller's reads are DeviceRemote calls, i.e. synchronous RPCs to
+// the service, and they used to run on the UI thread BEFORE ShowAsync - so a
+// wedged or slow service froze the whole app with no dialog on screen to
+// explain it. The dialog shows first and the reads happen on a background
+// thread, the first time and again on each change the controller tells.
 winrt::fire_and_forget PostQuantumIdentitySheet::Load() {
-  // DeviceRemote, so this needs a live service session. With none, say so:
-  // an empty provider list would otherwise read as "no peer has an identity",
-  // which is a claim about the network rather than about this app.
-  if (!sdk_.hasDevice()) {
+  // The session's controller (SdkHost::PostQuantumIdentityController), held
+  // for the whole read. With none, say so: an empty provider list would
+  // otherwise read as "no peer has an identity", which is a claim about the
+  // network rather than about this app.
+  const auto controller = sdk_.PostQuantumIdentityController();
+  if (!controller) {
     // Say it where the hash would be, not only under the provider list, and
     // leave Copy disabled - there is nothing to put on the clipboard.
     const FieldState state =
@@ -2751,22 +2728,31 @@ winrt::fire_and_forget PostQuantumIdentitySheet::Load() {
     ApplyFieldState(statusText_, state);
     co_return;
   }
-  ApplyFieldState(hashText_, FieldState::Loading);
-  ApplyFieldState(statusText_, FieldState::Loading);
-
   auto weak = weak_from_this();
   auto queue = dialog_.DispatcherQueue();
-  std::string hash;
-  std::vector<uint8_t> key;
-  std::optional<urnet::ProviderIdentityList> providers;
+  if (!identitySub_) {
+    // Live: each change of the identities reads the sheet again. The listener
+    // fires on an sdk thread, so it only queues the read for the UI thread.
+    identitySub_.emplace(controller->addPostQuantumIdentityListener([queue, weak] {
+      queue.TryEnqueue([weak] {
+        if (auto self = weak.lock()) self->Load();
+      });
+    }));
+  }
+  if (!loaded_) {
+    ApplyFieldState(hashText_, FieldState::Loading);
+    ApplyFieldState(statusText_, FieldState::Loading);
+  }
+
+  std::optional<ProviderIdentityRow> own;
+  std::vector<ProviderIdentityRow> providers;
   bool failed = false;
 
   co_await winrt::resume_background();
   try {
-    auto& device = sdk_.device();
-    hash = device.getPublicIdentityKeyHash();
-    key = device.getPublicIdentityKey();
-    providers = device.getProviderIdentities();
+    // the sdk's rows, with the canonical hash and the forms it is shown in
+    if (const auto row = controller->getOwnIdentity()) own = IdentityRowOf(*row);
+    providers = ReadProviderIdentityRows(controller->getProviderIdentityRows());
   } catch (const std::exception& e) {
     LogWarn("settings: post quantum identity read failed: {}", e.what());
     failed = true;
@@ -2776,64 +2762,75 @@ winrt::fire_and_forget PostQuantumIdentitySheet::Load() {
   }
   // Back to the UI thread the way every other callback in this file does it -
   // there is no resume_foreground overload for Microsoft.UI.Dispatching.
-  queue.TryEnqueue([weak, failed, hash, key, providers] {
+  queue.TryEnqueue([weak, failed, own, providers] {
     // The sheet may have been dismissed while the RPCs were in flight.
-    if (auto self = weak.lock()) self->ApplyIdentity(failed, hash, key, providers);
+    if (auto self = weak.lock()) self->ApplyIdentity(failed, own, providers);
   });
 }
 
-void PostQuantumIdentitySheet::ApplyIdentity(
-    bool failed, std::string const& hash, std::vector<uint8_t> const& key,
-    std::optional<urnet::ProviderIdentityList> const& providers) {
+void PostQuantumIdentitySheet::ApplyIdentity(bool failed,
+                                             std::optional<ProviderIdentityRow> const& own,
+                                             std::vector<ProviderIdentityRow> const& providers) {
   if (failed) {
-    ApplyFieldState(hashText_, FieldState::Failed);
-    ApplyFieldState(statusText_, FieldState::Failed);
+    // a later read that fails keeps what an earlier one showed
+    if (!loaded_) {
+      ApplyFieldState(hashText_, FieldState::Failed);
+      ApplyFieldState(statusText_, FieldState::Failed);
+    }
     return;
   }
+  loaded_ = true;
 
-  hash_ = hash;
+  // This device's hash, in every group as the sdk forms it (GroupedHash);
+  // Copy takes the canonical hash, never a grouped form.
+  hash_ = own ? own->hash : std::string();
   if (hash_.empty()) {
     ApplyFieldState(hashText_, FieldState::Empty);
+    copyHash_.IsEnabled(false);
   } else {
-    ApplyFieldState(hashText_, FieldState::Loaded, H(GroupHash(hash, /*elide=*/false)));
+    ApplyFieldState(hashText_, FieldState::Loaded, H(own->groupedHash));
     copyHash_.IsEnabled(true);
   }
 
   // The identicon is the point of the panel: it is byte-identical on every
   // platform for the same key, so two people can compare glyphs out of band.
-  // Rendered at 2x the display size, as apple does, so it stays crisp.
-  if (!key.empty()) {
+  // Rendered at 2x the display size, as apple does, so it stays crisp, and
+  // only when the key changed.
+  if (own && !own->key.empty() && own->hash != identiconHash_) {
     try {
-      auto png = urnet::renderIdenticonPng(key, 160);
-      if (!png.empty()) SetIdenticon(std::move(png));
+      auto png = urnet::renderIdenticonPng(own->key, 160);
+      if (!png.empty()) {
+        identiconHash_ = own->hash;
+        SetIdenticon(std::move(png));
+      }
     } catch (const std::exception& e) {
       LogWarn("settings: identicon render failed: {}", e.what());
     }
   }
 
+  // Each provider: its client id, and its canonical hash as a row shows it
+  // (the sdk's DisplayHash), never its raw public key.
   providerPanel_.Children().Clear();
-  const int64_t count = providers ? static_cast<int64_t>(providers->size()) : 0;
-  if (providers) {
-    for (auto const& identity : *providers) {
-      StackPanel row;
-      row.Spacing(2);
-      TextBlock client;
-      client.Text(H(identity.ClientId ? *identity.ClientId : std::string()));
-      client.FontSize(12);
-      client.FontFamily(Media::FontFamily(L"Consolas"));
-      client.TextTrimming(TextTrimming::CharacterEllipsis);
-      row.Children().Append(client);
-      TextBlock key2;
-      key2.Text(H(GroupHash(identity.PublicKey, /*elide=*/true)));
-      key2.FontSize(11);
-      key2.FontFamily(Media::FontFamily(L"Consolas"));
-      key2.Foreground(colors::FaintBrush());
-      key2.TextTrimming(TextTrimming::CharacterEllipsis);
-      row.Children().Append(key2);
-      providerPanel_.Children().Append(row);
-    }
+  for (auto const& identity : providers) {
+    StackPanel row;
+    row.Spacing(2);
+    TextBlock client;
+    client.Text(H(identity.clientId));
+    client.FontSize(12);
+    client.FontFamily(Media::FontFamily(L"Consolas"));
+    client.TextTrimming(TextTrimming::CharacterEllipsis);
+    row.Children().Append(client);
+    TextBlock hashLine;
+    hashLine.Text(H(identity.displayHash));
+    hashLine.FontSize(11);
+    hashLine.FontFamily(Media::FontFamily(L"Consolas"));
+    hashLine.Foreground(colors::FaintBrush());
+    hashLine.TextTrimming(TextTrimming::CharacterEllipsis);
+    row.Children().Append(hashLine);
+    providerPanel_.Children().Append(row);
   }
-  statusText_.Text(hstring{urnw::Plural("connected_provider_count", count)});
+  statusText_.Text(hstring{urnw::Plural("connected_provider_count",
+                                        static_cast<int64_t>(providers.size()))});
   statusText_.Foreground(colors::FaintBrush());
 }
 

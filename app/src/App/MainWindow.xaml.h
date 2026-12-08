@@ -290,6 +290,8 @@ struct MainWindow : MainWindowT<MainWindow> {
                       winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnBonusCodeChanged(winrt::Windows::Foundation::IInspectable const&,
                           winrt::Microsoft::UI::Xaml::Controls::TextChangedEventArgs const&);
+  void OnBonusCodeKeyDown(winrt::Windows::Foundation::IInspectable const&,
+                          winrt::Microsoft::UI::Xaml::Input::KeyRoutedEventArgs const&);
   void OnCreateNetwork(winrt::Windows::Foundation::IInspectable const&,
                        winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnVerifyCodeChanged(winrt::Windows::Foundation::IInspectable const&,
