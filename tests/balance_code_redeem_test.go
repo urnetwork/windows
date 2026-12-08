@@ -11,8 +11,12 @@ import (
 )
 
 // Compile and execute the redeem sheet's answer spec (App/BalanceCodeRedeem.h),
-// and check the sheet classifies through the SDK with the network's
-// redeemed-code list instead of deciding from the raw answer.
+// and check the sheet redeems through the sdk's flow
+// (urnet::Api::redeemBalanceCodeAndClassify: the redeem, the network's
+// redeemed-code list when it did not credit, and the classification) instead
+// of running its own (owner 2026-12-08: "Fix now, through the SDK"). Its own
+// flow read the list, matched the code with a port of Go's unicode tables and
+// read the server's "already redeemed" words; all of that is the sdk's now.
 func TestBalanceCodeRedeem(t *testing.T) {
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
@@ -37,14 +41,13 @@ func TestBalanceCodeRedeem(t *testing.T) {
 		t.Fatal(err)
 	}
 	sheet := string(source)
-	// first without the list, then again with it
-	if n := strings.Count(sheet, "urnet::classifyBalanceCodeRedeem("); n != 2 {
-		t.Errorf("BalanceSheets.cpp: want 2 urnet::classifyBalanceCodeRedeem calls, got %d", n)
+	if n := strings.Count(sheet, "sdk_.api().redeemBalanceCodeAndClassify("); n != 1 {
+		t.Errorf("BalanceSheets.cpp: want 1 sdk_.api().redeemBalanceCodeAndClassify call, got %d", n)
 	}
 	for _, want := range []string{
-		"BalanceCodeRedeemNeedsCodeList(",
-		"getNetworkRedeemedBalanceCodes(",
+		"BalanceCodeRedeemNoticeFor(classification ? classification->outcome : std::string());",
 		`Loc("balance_code_already_redeemed_message")`,
+		`Loc("balance_code_transport_error")`,
 		"urnet::isBalanceCodeFormatValid(",
 		"urnet::BalanceCodeLength",
 	} {
@@ -52,10 +55,31 @@ func TestBalanceCodeRedeem(t *testing.T) {
 			t.Errorf("BalanceSheets.cpp: missing %s", want)
 		}
 	}
-	// the sheet no longer decides from the raw answer or a hardcoded length
-	for _, unwanted := range []string{"kBalanceCodeLength", "result->transfer_balance.has_value()"} {
+	// the sheet no longer runs its own flow, decides from the raw answer or
+	// keeps a hardcoded length
+	for _, unwanted := range []string{
+		"urnet::classifyBalanceCodeRedeem(",
+		"sdk_.api().redeemBalanceCode(",
+		"getNetworkRedeemedBalanceCodes(",
+		"RedeemedCodeKind(",
+		"RefusalSaysAlreadyRedeemed(",
+		"BalanceCodeRedeemNoticeAfterList(",
+		"kBalanceCodeLength",
+		"result->transfer_balance.has_value()",
+	} {
 		if strings.Contains(sheet, unwanted) {
 			t.Errorf("BalanceSheets.cpp: still has %s", unwanted)
+		}
+	}
+	// and no source keeps a port of the sdk's normalization or of its rules
+	for name, code := range authLinkSourceFiles(t) {
+		for _, unwanted := range []string{
+			"NormalizeBalanceCode(", "NextCodePoint(", "RefusalSaysAlreadyRedeemed(",
+			"BalanceCodeRedeemNoticeAfterList(", "BalanceCodeRedeemNeedsCodeList(",
+		} {
+			if strings.Contains(code, unwanted) {
+				t.Errorf("%s: still has %s", name, unwanted)
+			}
 		}
 	}
 }
@@ -92,14 +116,13 @@ func TestBalanceCodeRedeemReadsTheBalanceOnce(t *testing.T) {
 }
 
 // A gift code grants a year of Pro and a 0-byte transfer balance. The redeem
-// sheet confirms it as "A year of Pro is yours." or, for a year queued after a
-// paid Pro period, the day it starts in the user's locale. A gift this network
-// already holds, found in its redeemed-code list after a lost or refused
-// answer (searched for as the server reads a typed code), confirms with the
-// plain line; a code the server calls redeemed that the list lacks reads
-// "already redeemed". The field leaves room for a code in groups of four, as a
-// card prints it. The redeemed-code list shows a gift as "A year of Pro", never
-// "+0 B".
+// sheet confirms the sdk's redeemed outcome with a pro as "A year of Pro is
+// yours." or, for a year queued after a paid Pro period, the day it starts in
+// the user's locale. A gift this network already holds, which the sdk finds
+// in its redeemed-code list after a lost or refused answer, has only its end,
+// and confirms with the plain line. The field leaves room for a code in
+// groups of four, as a card prints it. The redeemed-code list shows a gift as
+// "A year of Pro", never "+0 B".
 func TestBalanceCodeRedeemShowsAGiftsYearOfPro(t *testing.T) {
 	sheets := stripComments(readAppSource(t, "BalanceSheets.cpp"))
 	inOrder := func(name, code string, wants ...string) {
@@ -115,24 +138,22 @@ func TestBalanceCodeRedeemShowsAGiftsYearOfPro(t *testing.T) {
 		}
 	}
 	inOrder("GiftRedeemedText", definitionBody(t, "BalanceSheets.cpp", sheets, "hstring GiftRedeemedText("),
-		"const bool queued = result && result->pro && result->pro->queued;",
-		"LocalDateText(*result->pro->start_time)",
+		"const bool queued = pro.queued;",
+		"LocalDateText(*pro.start_time)",
 		"ShowsQueuedGiftLine(queued, !date.empty())",
 		`Format("gift_pro_redeemed_queued", date)`,
 		`Loc("gift_pro_redeemed")`)
 	inOrder("LocalDateText", definitionBody(t, "BalanceSheets.cpp", sheets, "std::wstring LocalDateText("),
 		"cryptopay::ParseRfc3339(rfc3339)", `DateTimeFormatter formatter(L"shortdate")`)
-	inOrder("RedeemCodeSheet::Classify", definitionBody(t, "BalanceSheets.cpp", sheets, "void RedeemCodeSheet::Classify("),
-		"ApplyResult(BalanceCodeRedeemNoticeFor(outcome), result);",
-		"getNetworkRedeemedBalanceCodes(",
-		"codes ? RedeemedCodeKind(secret, *codes) : std::nullopt;",
-		"result && result->error && RefusalSaysAlreadyRedeemed(result->error->message);",
-		"BalanceCodeRedeemNoticeAfterList(urnet::classifyBalanceCodeRedeem(result, codes, secret),")
+	inOrder("RedeemCodeSheet::Submit", definitionBody(t, "BalanceSheets.cpp", sheets, "void RedeemCodeSheet::Submit("),
+		"sdk_.api().redeemBalanceCodeAndClassify(",
+		"if (auto self = weak.lock()) self->ApplyResult(classification);")
 	inOrder("RedeemCodeSheet::ApplyResult", definitionBody(t, "BalanceSheets.cpp", sheets, "void RedeemCodeSheet::ApplyResult("),
-		"notice == BalanceCodeRedeemNotice::GiftRedeemed) {",
-		"if (notice == BalanceCodeRedeemNotice::GiftRedeemed || (result && result->pro)) {",
-		"GiftRedeemedText(notice == BalanceCodeRedeemNotice::Redeemed ? result : std::nullopt)",
-		`successAmountText_.Text(H("+" + FormatByteCountCompact(bytes)));`,
+		"BalanceCodeRedeemNoticeFor(classification ? classification->outcome : std::string());",
+		"if (notice == BalanceCodeRedeemNotice::Redeemed) {",
+		"if (classification->pro) {",
+		"GiftRedeemedText(*classification->pro)",
+		`successAmountText_.Text(H("+" + FormatByteCountCompact(classification->added_byte_count)));`,
 		"if (onRedeemed_) onRedeemed_(")
 	for _, want := range []string{
 		"static_assert(std::string_view(urnet::BalanceCodeKindProGift) == kBalanceCodeKindProGift);",

@@ -5,8 +5,10 @@
 // and share, the crowned congratulations). ONE implementation, so the two
 // surfaces cannot drift in wording, numbers or the crowned state.
 //
-// Every figure comes from the balance store's ReferralTerms (the server's cap
-// and bonus GiB/day); nothing here hardcodes the bonus.
+// Every figure comes from the sdk's referral snapshot (the balance store's
+// Referral(): the code and its counts by their load state, the server's cap
+// and bonus GiB/day); nothing here hardcodes the bonus, and no count is drawn
+// before one was read.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -16,7 +18,6 @@
 
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 
-#include "ReferralCodeState.h"
 #include "Theme.h"
 
 namespace urnw {
@@ -28,8 +29,9 @@ class ReferralCard {
   // the onboarding step and the Referrals page both show it alone.
   // `animations` gates the halo pulse (UISettings().AnimationsEnabled()).
   void Build(winrt::Microsoft::UI::Xaml::Controls::Panel const& host, bool animations);
-  // Repaints from the balance store (terms, total referrals, code). The panel
-  // is rebuilt only when the code, its read state, the count or the cap changed.
+  // Repaints from the balance store's referral snapshot (terms, total
+  // referrals, code). The panel is rebuilt only when the code, its load state,
+  // the count or the cap changed.
   void Apply();
   bool built() const { return referralPanelHost_ != nullptr; }
 
@@ -39,7 +41,8 @@ class ReferralCard {
   std::string shownReferralCode_;
   int64_t shownReferralTotal_ = -1;
   int64_t shownReferralMax_ = -1;
-  ReferralCodeView shownReferralView_ = ReferralCodeView::Loading;
+  // the snapshot's load state (urnet::ReferralLoad*), "" with no snapshot
+  std::string shownLoadState_;
   // draws the panel again at a change of theme (Build)
   theme::Subscription themeSubscription_;
 };
