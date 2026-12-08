@@ -2733,11 +2733,11 @@ winrt::fire_and_forget PostQuantumIdentitySheet::Load() {
   if (!identitySub_) {
     // Live: each change of the identities reads the sheet again. The listener
     // fires on an sdk thread, so it only queues the read for the UI thread.
-    identitySub_ = controller->addPostQuantumIdentityListener([weak, queue] {
+    identitySub_.emplace(controller->addPostQuantumIdentityListener([queue, weak] {
       queue.TryEnqueue([weak] {
         if (auto self = weak.lock()) self->Load();
       });
-    });
+    }));
   }
   if (!loaded_) {
     ApplyFieldState(hashText_, FieldState::Loading);

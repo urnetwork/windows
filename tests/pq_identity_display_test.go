@@ -33,7 +33,7 @@ func TestPostQuantumIdentitySheetDrawsTheSdkRows(t *testing.T) {
 		"controller->getProviderIdentityRows()")
 	// live: the controller's listener reads the sheet again, on the UI thread
 	provideRequire(t, "PostQuantumIdentitySheet::Load", load,
-		"identitySub_ = controller->addPostQuantumIdentityListener(", "self->Load();")
+		"identitySub_.emplace(controller->addPostQuantumIdentityListener(", "self->Load();")
 	requireNone(t, "PostQuantumIdentitySheet::Load", load, "sdk_.device()", "getPublicIdentityKey",
 		"getProviderIdentities(")
 
