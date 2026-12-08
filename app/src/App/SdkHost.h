@@ -96,6 +96,10 @@ struct AuthResult {
   // timeout, a refusal by HTTP status). A single sign-on's refusal carries the
   // server's words or the provider's own line (SignInRefusalWords).
   std::string refusalText;
+  // A failed verify (SdkHost::VerifyCode): the sdk's kind for it
+  // (urnet::verifyRefusalKindFor), which the verify step words in this app's
+  // line, never the server's English (owner 2026-12-08). "" otherwise.
+  std::string verifyRefusalKind;
 };
 
 // Outcome of the authLogin account discovery (macOS LoginInitialViewModel
