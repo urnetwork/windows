@@ -4796,7 +4796,7 @@ void WalletPage::BuildPointsIndicator() {
   pointsTrack_.Width(kIndicatorTrackWidth);
   pointsTrack_.RadiusX(kIndicatorTrackWidth / 2);
   pointsTrack_.RadiusY(kIndicatorTrackWidth / 2);
-  pointsTrack_.Fill(colors::FaintBrush());
+  pointsTrack_.Fill(colors::DecorationBrush());
   Canvas::SetLeft(pointsTrack_, (kIndicatorWidth - kIndicatorTrackWidth) / 2);
   Canvas::SetTop(pointsTrack_, kIndicatorPad);
   pointsIndicator_.Children().Append(pointsTrack_);

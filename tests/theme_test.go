@@ -17,10 +17,12 @@ import (
 // The light theme and the Appearance setting (owner, 2026-12-07: "All the
 // mocks look good. Go ahead and fully implement on all apps"). The light theme
 // changes colors only: every UI color is a token with a dark and a light value
-// (UrColors.h), the dark ones the app shipped, byte for byte. These read the
-// sources, with comments blanked so prose cannot satisfy a contract:
+// (UrColors.h), the dark ones the app shipped as the dark theme review
+// (2026-12-08) amended them. These read the sources, with comments blanked so
+// prose cannot satisfy a contract:
 //   - the dark values of the tokens, of App.xaml's brushes and of its dark
-//     theme dictionary are the shipped ones;
+//     theme dictionary are the shipped ones, as the dark review amended them
+//     (dark_palette_test.go has its floors);
 //   - the light values the map gives (Palette.dc.html's dim column) are the
 //     map's, and the derived ones read: text at least 4.5:1 and icons at least
 //     3:1 on the light page, chip text on its tint, words on their fills;
@@ -133,21 +135,24 @@ func themeOver(c, surface themeColor) themeColor {
 }
 
 // The dark values the app shipped before the light theme (UrColors.h and
-// App.xaml at 258a8444), and the dark value of each token added for a role the
-// light theme splits off: the value of the color that role wore. A token not
-// listed here fails, so a new one is checked against what it replaces.
+// App.xaml at 258a8444), as the dark theme review (owner, 2026-12-08: "All of
+// it"; DESIGNSTYLE.md at mmm c8d8df713) amended them, and the dark value of
+// each token added for a role a review splits off: the value of the color that
+// role wore. A token not listed here fails, so a new one is checked against
+// what it replaces.
 var themeShippedDark = map[string]string{
-	"kBackground":        "#101010",
-	"kSheet":             "#151515",
-	"kCard":              "#1C1C1C",
-	"kCardHover":         "#242424",
-	"kCardPressed":       "#2A2A2A",
-	"kBorder":            "#1FFFFFFF",
-	"kOffWhite":          "#F8F8F8",
-	"kText":              "#F8F8F8",
+	"kBackground":  "#101010",
+	"kSheet":       "#151515",
+	"kCard":        "#1C1C1C",
+	"kCardHover":   "#242424",
+	"kCardPressed": "#2A2A2A",
+	"kBorder":      "#1FFFFFFF",
+	// the dark review: the primary text white, faint text the secondary's
+	// grey, the one danger red the coral
+	"kText":              "#FFFFFF",
 	"kTextMuted":         "#989898",
-	"kTextFaint":         "#5A5A5A",
-	"kDanger":            "#F8523B",
+	"kTextFaint":         "#989898",
+	"kDanger":            "#FF6C58",
 	"kInverseText":       "#101010",
 	"kAccent":            "#EFF7BB",
 	"kToggleAccent":      "#638BFC",
@@ -162,11 +167,12 @@ var themeShippedDark = map[string]string{
 	"kUrGreen":           "#87FB67",
 	"kUrPink":            "#ED8FFF",
 	"kUrCoral":           "#FF6C58",
-	"kUrElectricBlue":    "#0039DE",
-	"kUrLightBlue":       "#D6E6F4",
-	"kUrYellow":          "#E6EA23",
-	"kUrMutedCoral":      "#C8604F",
-	"kUrAmber":           "#F5C242",
+	// the dark review: blue series take the status dot's #2A60FF
+	"kSeriesBlue":   "#2A60FF",
+	"kUrLightBlue":  "#D6E6F4",
+	"kUrYellow":     "#E6EA23",
+	"kUrMutedCoral": "#C8604F",
+	"kUrAmber":      "#F5C242",
 	// roles split off for the light theme, at the dark value they wore
 	"kRowFill":              "#1C1C1C",   // UrPaneRowButtonStyle's hover, UrCardBrush
 	"kBorderStrong":         "#38FFFFFF", // UrBorderStrongBrush
@@ -190,13 +196,16 @@ var themeShippedDark = map[string]string{
 	// roles the light theme review split off (2026-12-07), at the dark value
 	// they wore, and the two it gives a dark value of its own
 	"kSheetCard":      "#1C1C1C",   // kCard: a card inside a sheet
-	"kChipFill":       "#242424",   // kCardHover: the Advanced row's chip
-	"kControlOutline": "#38FFFFFF", // kBorderStrong: the outlined pane action
+	"kChipFill":       "#2B2B2B",   // the dark review's chip fill, off the hover color
+	"kControlOutline": "#59FFFFFF", // the dark review's control outline, white at 35%
 	"kSecondaryFill":  "#FFFFFF",   // UrSecondaryButtonStyle's White
 	"kSnackbarFill":   "#1C1C1C",   // the dark InfoBar's fill
-	"kSnackbarText":   "#F8F8F8",   // the dark theme's text
+	"kSnackbarText":   "#FFFFFF",   // the dark theme's primary text
 	"kFocusRing":      "#D6E6F4",   // the review's dark focus ring
 	"kOnImageText":    "#FFFFFF",   // the sign-in carousel's words over its photographs
+	// the role the dark review split off faint text: decoration, at the
+	// faint grey it wore
+	"kDecoration": "#5A5A5A",
 }
 
 // The light theme's surfaces (Palette.dc.html, dim): the page, the raised
@@ -206,7 +215,7 @@ var (
 	themeLightRaised = themeColor{0xFF, 0xE9, 0xEB, 0xEF}
 )
 
-// Dark stays identical: every token's dark value is the shipped one.
+// Every token's dark value is the shipped one, as the dark review amended it.
 func TestThemeTokensKeepTheShippedDarkValues(t *testing.T) {
 	tokens := themeTokens(t)
 	for _, name := range sortedThemeTokenNames(tokens) {
@@ -216,7 +225,7 @@ func TestThemeTokensKeepTheShippedDarkValues(t *testing.T) {
 			continue
 		}
 		if got := tokens[name].dark; got != parseHexColor(t, want) {
-			t.Errorf("UrColors.h: %s's dark value is %s, the app shipped %s: the dark theme must not change", name, got, want)
+			t.Errorf("UrColors.h: %s's dark value is %s, the dark palette's is %s", name, got, want)
 		}
 	}
 	for name := range themeShippedDark {
@@ -273,7 +282,7 @@ func TestThemeTokensLightContrast(t *testing.T) {
 	}
 	text := []string{"kText", "kTextMuted", "kTextFaint", "kDanger", "kErrorText", "kAccent", "kActionText",
 		"kProGold", "kProGoldLight", "kReferralGold", "kReferralGoldLight", "kReferralGoldPale", "kUrGreen",
-		"kUrPink", "kUrAmber", "kUrLightBlue", "kUrElectricBlue", "kUrMutedCoral"}
+		"kUrPink", "kUrAmber", "kUrLightBlue", "kSeriesBlue", "kUrMutedCoral"}
 	for _, name := range text {
 		for _, surface := range []themeColor{themeLightPage, themeLightRaised} {
 			if ratio := themeContrast(light(name), surface); ratio < 4.5 {
@@ -341,10 +350,12 @@ func TestThemeDictionariesAreTheDarkOneAndItsLightTwin(t *testing.T) {
 
 	shipped := map[string]string{
 		// the dialog primaries in the action blue (the light theme review;
-		// before it, the lime #EFF7BB, #F5FBD1, #D9E3A3, #33EFF7BB)
+		// before it, the lime #EFF7BB, #F5FBD1, #D9E3A3, #33EFF7BB), darkening
+		// under the pointer and the press (the dark review; before it, the
+		// lighter #7FA0FC and #5378E0)
 		"AccentButtonBackground":                          "#638BFC",
-		"AccentButtonBackgroundPointerOver":               "#7FA0FC",
-		"AccentButtonBackgroundPressed":                   "#5378E0",
+		"AccentButtonBackgroundPointerOver":               "#5C81E9",
+		"AccentButtonBackgroundPressed":                   "#597CE0",
 		"AccentButtonBackgroundDisabled":                  "#33638BFC",
 		"AccentButtonForeground":                          "#101010",
 		"AccentButtonForegroundPointerOver":               "#101010",
@@ -354,46 +365,46 @@ func TestThemeDictionariesAreTheDarkOneAndItsLightTwin(t *testing.T) {
 		"AccentButtonBorderBrushPointerOver":              "Transparent",
 		"AccentButtonBorderBrushPressed":                  "Transparent",
 		"ToggleSwitchFillOn":                              "#638BFC",
-		"ToggleSwitchFillOnPointerOver":                   "#7FA0FC",
-		"ToggleSwitchFillOnPressed":                       "#5378E0",
+		"ToggleSwitchFillOnPointerOver":                   "#5C81E9",
+		"ToggleSwitchFillOnPressed":                       "#597CE0",
 		"ToggleSwitchFillOnDisabled":                      "#33638BFC",
 		"ToggleSwitchStrokeOn":                            "#638BFC",
-		"ToggleSwitchStrokeOnPointerOver":                 "#7FA0FC",
-		"ToggleSwitchStrokeOnPressed":                     "#5378E0",
-		"TextFillColorPrimaryBrush":                       "#F8F8F8",
+		"ToggleSwitchStrokeOnPointerOver":                 "#5C81E9",
+		"ToggleSwitchStrokeOnPressed":                     "#597CE0",
+		"TextFillColorPrimaryBrush":                       "#FFFFFF",
 		"TextControlBackground":                           "Transparent",
 		"TextControlBackgroundPointerOver":                "Transparent",
 		"TextControlBackgroundFocused":                    "Transparent",
 		"TextControlBackgroundDisabled":                   "Transparent",
-		"TextControlBorderBrush":                          "#5A5A5A",
-		"TextControlBorderBrushPointerOver":               "#5A5A5A",
+		"TextControlBorderBrush":                          "#59FFFFFF",
+		"TextControlBorderBrushPointerOver":               "#59FFFFFF",
 		"TextControlBorderBrushFocused":                   "#638BFC",
 		"TextControlBorderBrushDisabled":                  "Transparent",
 		"TextControlForeground":                           "#D3D3D3",
 		"TextControlForegroundPointerOver":                "#D3D3D3",
 		"TextControlForegroundFocused":                    "#D3D3D3",
-		"TextControlPlaceholderForeground":                "#5A5A5A",
-		"TextControlPlaceholderForegroundPointerOver":     "#5A5A5A",
-		"TextControlPlaceholderForegroundFocused":         "#5A5A5A",
+		"TextControlPlaceholderForeground":                "#989898",
+		"TextControlPlaceholderForegroundPointerOver":     "#989898",
+		"TextControlPlaceholderForegroundFocused":         "#989898",
 		"NavigationViewContentBackground":                 "Transparent",
-		"NavigationViewContentGridBorderBrush":            "Transparent",
-		"NavigationViewDefaultPaneBackground":             "#151515",
-		"NavigationViewExpandedPaneBackground":            "#151515",
-		"NavigationViewTopPaneBackground":                 "#151515",
-		"SplitViewPaneBackground":                         "#151515",
+		"NavigationViewContentGridBorderBrush":            "#1FFFFFFF",
+		"NavigationViewDefaultPaneBackground":             "#101010",
+		"NavigationViewExpandedPaneBackground":            "#101010",
+		"NavigationViewTopPaneBackground":                 "#101010",
+		"SplitViewPaneBackground":                         "#101010",
 		"NavigationViewItemSeparatorForeground":           "#1FFFFFFF",
-		"NavigationViewSelectionIndicatorForeground":      "#EFF7BB",
+		"NavigationViewSelectionIndicatorForeground":      "#ED8FFF",
 		"NavigationViewItemBackgroundSelected":            "#242424",
 		"NavigationViewItemBackgroundSelectedPointerOver": "#2A2A2A",
 		"NavigationViewItemBackgroundSelectedPressed":     "#2A2A2A",
 		"NavigationViewItemBackgroundPointerOver":         "#1C1C1C",
 		"NavigationViewItemBackgroundPressed":             "#242424",
 		"NavigationViewItemForeground":                    "#989898",
-		"NavigationViewItemForegroundSelected":            "#F8F8F8",
-		"NavigationViewItemForegroundPointerOver":         "#F8F8F8",
-		"NavigationViewItemForegroundPressed":             "#F8F8F8",
-		"NavigationViewItemForegroundSelectedPointerOver": "#F8F8F8",
-		"NavigationViewItemForegroundSelectedPressed":     "#F8F8F8",
+		"NavigationViewItemForegroundSelected":            "#FFFFFF",
+		"NavigationViewItemForegroundPointerOver":         "#FFFFFF",
+		"NavigationViewItemForegroundPressed":             "#FFFFFF",
+		"NavigationViewItemForegroundSelectedPointerOver": "#FFFFFF",
+		"NavigationViewItemForegroundSelectedPressed":     "#FFFFFF",
 		"InfoBarSuccessSeverityBackgroundBrush":           "#1C1C1C",
 		"InfoBarSuccessSeverityIconBackground":            "#87FB67",
 		"InfoBarErrorSeverityBackgroundBrush":             "#1C1C1C",
@@ -402,9 +413,9 @@ func TestThemeDictionariesAreTheDarkOneAndItsLightTwin(t *testing.T) {
 		"InfoBarWarningSeverityIconBackground":            "#F5C242",
 		"SelectorBarItemPillFill":                         "#638BFC",
 		"SelectorBarItemBackgroundSelected":               "#26638BFC",
-		// the action blue's hover and press: the fill stays, the wash lifts it
-		"UrActionHoverFill":   "#638BFC",
-		"UrActionPressedFill": "#638BFC",
+		// the action blue's hover and press: the fill darkens (the dark review)
+		"UrActionHoverFill":   "#5C81E9",
+		"UrActionPressedFill": "#597CE0",
 		// the review's dark focus ring and the floating surfaces' hairline
 		"SystemControlFocusVisualPrimaryBrush":   "#D6E6F4",
 		"SystemControlFocusVisualSecondaryBrush": "Transparent",
@@ -418,7 +429,7 @@ func TestThemeDictionariesAreTheDarkOneAndItsLightTwin(t *testing.T) {
 	}
 	for key, want := range shipped {
 		if got := darkBrushes[key]; got != want {
-			t.Errorf("App.xaml's dark theme dictionary has %s = %q, the app shipped %q", key, got, want)
+			t.Errorf("App.xaml's dark theme dictionary has %s = %q, the dark palette's is %q", key, got, want)
 		}
 	}
 	if len(darkBrushes) != len(shipped) {
@@ -881,14 +892,14 @@ var themeLocalTokens = map[string]struct {
 	"ConnectCanvas.cpp:kGlobeEdgeHover":   {"#1FFFFFFF", "fill"}, // kBorder: the shape's edge
 	"ConnectCanvas.cpp:kGridGroove":       {"#101010", "fill"},   // the page's color, cut into the globe
 	"ConnectCanvas.cpp:kGridDot":          {"#EFF7BB", "fill"},   // kAccent, a dot under evaluation
-	"ConnectCanvas.cpp:kNotAddedDot":      {"#FF6C58", "fill"},   // kUrCoral, a provider not added
+	"ConnectCanvas.cpp:kNotAddedDot":      {"#6B7280", "fill"},   // the dark review's grey: not added is not failed
 	"ConnectCanvas.cpp:kBlobRing":         {"#00000000", "fill"}, // nothing: the connected circles had no ring
 	"CryptoPayViews.cpp:kMark":            {"#FFFFFF", "mark"},   // kMarkOnDark
-	"PlanPicker.cpp:kPillRim":             {"#73F8F8F8", "fill"}, // WithAlpha(kOffWhite, 0x73)
+	"PlanPicker.cpp:kPillRim":             {"#73F8F8F8", "fill"}, // the off-white #F8F8F8 at 0x73
 	"PlanPicker.cpp:kTrialText":           {"#FFE082", "text"},   // kProGoldLight
 	"ProtocolBoard.cpp:kBadgeFill":        {"#1C1C1C", "fill"},   // CardBrush
 	"Onboarding.cpp:kRouteYou":            {"#E6D6E6F4", "text"}, // WithAlpha(kUrLightBlue, 0xE6)
-	"Onboarding.cpp:kWalkerGlow":          {"#40F8F8F8", "fill"}, // WithAlpha(kOffWhite, 0x40)
+	"Onboarding.cpp:kWalkerGlow":          {"#40F8F8F8", "fill"}, // the off-white #F8F8F8 at 0x40
 	"ProviderGlobe.cpp:kGraticuleColor":   {"#60CCCCCC", "fill"},
 	"ProviderGlobe.cpp:kLandColor":        {"#F8F8F8", "mark"},
 	"ReferralCard.cpp:kPanelDetailText":   {"#D9D6E6F4", "text"}, // WithAlpha(kUrLightBlue, 0xD9)

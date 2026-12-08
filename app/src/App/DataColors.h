@@ -1,11 +1,13 @@
-// A data color, a country's from the sdk (urnet::getColorHex), as the light
-// theme draws it as a mark on its page, sheets and cards (owner, 2026-12-07,
-// the light theme review: "darken the SDK's country colours", android's
-// DataColors rule). The dark theme draws the color as it is. The light theme
-// lowers its HSL lightness 2% at a time until it is at least 3:1 on both dim
-// surfaces, the page #DCDFE4 and the raised #E9EBEF: the sdk's bright colors
-// are made for the dark page. The HSL conversion is androidx ColorUtils', so
-// the apps darken a color to the same value.
+// A data color, a country's from the sdk (urnet::getColorHex), as each theme
+// draws it as a mark on its page, sheets and cards. The light theme lowers its
+// HSL lightness 2% at a time until it is at least 3:1 on both dim surfaces, the
+// page #DCDFE4 and the raised #E9EBEF (owner, 2026-12-07, the light theme
+// review: "darken the SDK's country colours", android's DataColors rule). The
+// dark theme raises it the same way until it is at least 3:1 on a card #1C1C1C
+// and a card under the pointer #242424 (the dark theme review, 2026-12-08:
+// Germany's #663F46 was 1.92:1 on a card). A color that passes stays as it is.
+// The HSL conversion is androidx ColorUtils', so the apps adjust a color to the
+// same value.
 //
 // A color drawn on a surface of its own keeps the sdk's: the provider globe's
 // marks, on its land.
@@ -31,9 +33,13 @@ struct Rgb {
 // the light theme's surfaces a data color reads on: the page and the raised
 // surface
 inline constexpr Rgb kLightSurfaces[] = {{0xDC, 0xDF, 0xE4}, {0xE9, 0xEB, 0xEF}};
+// the dark theme's surfaces a data color reads on: a card and a card under the
+// pointer (the page and the sheet are darker, so a color that reads on these
+// reads there too)
+inline constexpr Rgb kDarkSurfaces[] = {{0x1C, 0x1C, 0x1C}, {0x24, 0x24, 0x24}};
 // the least contrast a data color has on them: a mark's
 inline constexpr double kMinimumContrast = 3.0;
-// the HSL lightness each darkening step takes
+// the HSL lightness each step takes
 inline constexpr float kLightnessStep = 0.02f;
 
 inline double Luminance(Rgb c) {
@@ -52,6 +58,13 @@ inline double Contrast(Rgb a, Rgb b) {
 
 inline bool PassesOnLightSurfaces(Rgb c) {
   for (Rgb surface : kLightSurfaces) {
+    if (Contrast(c, surface) < kMinimumContrast) return false;
+  }
+  return true;
+}
+
+inline bool PassesOnDarkSurfaces(Rgb c) {
+  for (Rgb surface : kDarkSurfaces) {
     if (Contrast(c, surface) < kMinimumContrast) return false;
   }
   return true;
@@ -147,6 +160,21 @@ inline Rgb DarkenedForLight(Rgb color) {
   Rgb candidate = color;
   while (!PassesOnLightSurfaces(candidate) && 0.0f < hsl[2]) {
     hsl[2] = std::max(0.0f, hsl[2] - kLightnessStep);
+    candidate = FromHsl(hsl);
+  }
+  return candidate;
+}
+
+// `color` with its lightness raised until it passes on the dark theme's
+// surfaces; white, the last step, passes on both. A color that passes as it is
+// stays as it is.
+inline Rgb LightenedForDark(Rgb color) {
+  if (PassesOnDarkSurfaces(color)) return color;
+  float hsl[3];
+  ToHsl(color, hsl);
+  Rgb candidate = color;
+  while (!PassesOnDarkSurfaces(candidate) && hsl[2] < 1.0f) {
+    hsl[2] = std::min(1.0f, hsl[2] + kLightnessStep);
     candidate = FromHsl(hsl);
   }
   return candidate;

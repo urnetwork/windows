@@ -241,10 +241,10 @@ colors::ThemeColor TransportColor(std::string const& transportType) {
   if (transportType == urnet::TransportTypeH1) return colors::kUrLightBlue;
   if (transportType == urnet::TransportTypeDns) return colors::kUrPink;
   if (transportType == urnet::TransportTypeDnsPump) return colors::kUrYellow;
-  if (transportType == urnet::TransportTypeP2p) return colors::kUrElectricBlue;
-  // unknown (queued) and any newer vocabulary: a dark neutral -- muted gray
-  // read too close to the pale H1 blue in the bar
-  return colors::kTextFaint;
+  if (transportType == urnet::TransportTypeP2p) return colors::kSeriesBlue;
+  // unknown (queued) and any newer vocabulary: a dark neutral, the bar's
+  // decoration -- muted gray read too close to the pale H1 blue in the bar
+  return colors::kDecoration;
 }
 
 // ---- TransportBar -----------------------------------------------------------
@@ -298,7 +298,8 @@ void TransportBar::BuildVisuals(Grid const& host) {
     FontIcon chevron;
     chevron.Glyph(L"\uE76C");  // ChevronRight, as the markup rows use
     chevron.FontSize(10);
-    chevron.Foreground(faintBrush_);
+    // a quiet affordance, as the markup rows' chevron (UrChevronIconStyle)
+    chevron.Foreground(colors::DecorationBrush());
     chevron.VerticalAlignment(VerticalAlignment::Center);
     chevron.HorizontalAlignment(HorizontalAlignment::Right);
     Grid::SetColumn(chevron, 1);

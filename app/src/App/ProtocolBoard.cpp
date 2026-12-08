@@ -1312,7 +1312,7 @@ void ProtocolBoard::BuildIndicator() {
   track_.Width(kIndicatorTrackWidth);
   track_.RadiusX(kIndicatorTrackWidth / 2);
   track_.RadiusY(kIndicatorTrackWidth / 2);
-  track_.Fill(colors::FaintBrush());
+  track_.Fill(colors::DecorationBrush());
   Canvas::SetLeft(track_, (kIndicatorWidth - kIndicatorTrackWidth) / 2);
   Canvas::SetTop(track_, kIndicatorPad);
   indicator_.Children().Append(track_);

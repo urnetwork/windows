@@ -37,10 +37,12 @@
                                  own primaries (UrPaneActionPrimaryStyle), with the
                                  dark ink on it (5.9:1, where white is 3.0:1). Lime is
                                  for earnings only (UrPaneActionEarningsStyle; the
-                                 light theme review). -->
+                                 light theme review). Under the pointer and the press
+                                 the fill darkens, #101010 at 8% and 12% (the dark
+                                 theme review: a filled control never lightens). -->
                             <SolidColorBrush x:Key="AccentButtonBackground" Color="#638BFC" />
-                            <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#7FA0FC" />
-                            <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#5378E0" />
+                            <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#5C81E9" />
+                            <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#597CE0" />
                             <SolidColorBrush x:Key="AccentButtonBackgroundDisabled" Color="#33638BFC" />
                             <SolidColorBrush x:Key="AccentButtonForeground" Color="#101010" />
                             <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#101010" />
@@ -49,18 +51,18 @@
                             <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="Transparent" />
                             <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="Transparent" />
                             <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="Transparent" />
-                            <!-- brand blue switch on-state -->
+                            <!-- brand blue switch on-state, darkening as the buttons do -->
                             <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#638BFC" />
-                            <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#7FA0FC" />
-                            <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#5378E0" />
+                            <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#5C81E9" />
+                            <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#597CE0" />
                             <SolidColorBrush x:Key="ToggleSwitchFillOnDisabled" Color="#33638BFC" />
                             <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#638BFC" />
-                            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#7FA0FC" />
-                            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#5378E0" />
-                            <!-- android's onBackground is OFF-white (#F8F8F8), not pure
-                                 white: this is the default foreground every unstyled
-                                 TextBlock and control text in the app picks up -->
-                            <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#F8F8F8" />
+                            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#5C81E9" />
+                            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#597CE0" />
+                            <!-- the primary text, white (the dark theme review): the
+                                 default foreground every unstyled TextBlock and
+                                 control text in the app picks up -->
+                            <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#FFFFFF" />
                             <!-- the body face as the default for every TEMPLATED control
                                  (buttons, text boxes, list views, ContentDialog chrome).
                                  Those do not pick up a FontFamily set further up the tree
@@ -70,25 +72,27 @@
 
                             <!-- URTextInput (android ui/components/URTextInput.kt) is not
                                  a filled box: it is a transparent field over a 1dp
-                                 HorizontalDivider that is TextFaint at rest, BlueMedium
-                                 while focused and Transparent when disabled, with the
-                                 placeholder in TextFaint and the text itself LightGray.
-                                 Every text field in the app is that component, so these
-                                 go on the theme resources rather than a single style. -->
+                                 HorizontalDivider, at rest the control outline (white
+                                 at 35%, 3.2:1; the dark theme review), BlueMedium while
+                                 focused and Transparent when disabled, with the
+                                 placeholder in the faint text (#989898) and the text
+                                 itself LightGray. Every text field in the app is that
+                                 component, so these go on the theme resources rather
+                                 than a single style. -->
                             <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
                             <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
                             <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
                             <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="Transparent" />
-                            <SolidColorBrush x:Key="TextControlBorderBrush" Color="#5A5A5A" />
-                            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#5A5A5A" />
+                            <SolidColorBrush x:Key="TextControlBorderBrush" Color="#59FFFFFF" />
+                            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#59FFFFFF" />
                             <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#638BFC" />
                             <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="Transparent" />
                             <SolidColorBrush x:Key="TextControlForeground" Color="#D3D3D3" />
                             <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#D3D3D3" />
                             <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#D3D3D3" />
-                            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#5A5A5A" />
-                            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#5A5A5A" />
-                            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#5A5A5A" />
+                            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#989898" />
+                            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#989898" />
+                            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#989898" />
                             <!-- WinUI thickens the underline to 2px on focus; android
                                  keeps 1dp and only changes its colour -->
                             <Thickness x:Key="TextControlBorderThemeThickness">0,0,0,1</Thickness>
@@ -110,8 +114,10 @@
                                  Transparent lets the root grid's #101010 through,
                                  which is what the palette says the page is. -->
                             <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
-                            <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
-                            <Thickness x:Key="NavigationViewContentGridBorderThickness">0</Thickness>
+                            <!-- the content's left edge is the rail's: the hairline,
+                                 since the rail is the page's color (below) -->
+                            <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="#1FFFFFFF" />
+                            <Thickness x:Key="NavigationViewContentGridBorderThickness">1,0,0,0</Thickness>
                             <CornerRadius x:Key="NavigationViewContentGridCornerRadius">0</CornerRadius>
 
                             <!-- THE PANE. The line above only fixed the CONTENT
@@ -125,7 +131,9 @@
                                  cast off whatever was underneath. That is the
                                  owner's "bright white when I click on menu".
                                  The app is a solid-surface dark theme; the pane
-                                 is a surface, so it gets the card colour.
+                                 is a surface: the page's color behind a hairline
+                                 (the dark theme review: the bottom bar and the
+                                 rail are #101010 in every app).
                                  This survived review because PrintWindow does
                                  NOT composite acrylic - a PrintWindow capture
                                  shows a flat dark rectangle and lies. Verify
@@ -137,29 +145,28 @@
                                  All three, because the display mode adapts with
                                  the window width and only one of them was ever
                                  on screen at a time. -->
-                            <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#151515" />
-                            <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#151515" />
-                            <SolidColorBrush x:Key="NavigationViewTopPaneBackground" Color="#151515" />
+                            <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#101010" />
+                            <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#101010" />
+                            <SolidColorBrush x:Key="NavigationViewTopPaneBackground" Color="#101010" />
                             <!-- the SplitView the pane is hosted in has its own key -->
-                            <SolidColorBrush x:Key="SplitViewPaneBackground" Color="#151515" />
-                            <!-- the rail needs an EDGE against the page, or a
-                                 #151515 pane on a #101010 page is a difference
-                                 nobody can see -->
+                            <SolidColorBrush x:Key="SplitViewPaneBackground" Color="#101010" />
+                            <!-- the hairline between the rail's groups -->
                             <SolidColorBrush x:Key="NavigationViewItemSeparatorForeground" Color="#1FFFFFFF" />
-                            <!-- selected destination: the brand accent bar and a
-                                 card-coloured pill, rather than the system accent -->
-                            <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#EFF7BB" />
+                            <!-- selected destination: the active tab's pink bar (9.0:1
+                                 on the rail; lime is for earnings) and a card-coloured
+                                 pill, rather than the system accent -->
+                            <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#ED8FFF" />
                             <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="#242424" />
                             <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="#2A2A2A" />
                             <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPressed" Color="#2A2A2A" />
                             <SolidColorBrush x:Key="NavigationViewItemBackgroundPointerOver" Color="#1C1C1C" />
                             <SolidColorBrush x:Key="NavigationViewItemBackgroundPressed" Color="#242424" />
                             <SolidColorBrush x:Key="NavigationViewItemForeground" Color="#989898" />
-                            <SolidColorBrush x:Key="NavigationViewItemForegroundSelected" Color="#F8F8F8" />
-                            <SolidColorBrush x:Key="NavigationViewItemForegroundPointerOver" Color="#F8F8F8" />
-                            <SolidColorBrush x:Key="NavigationViewItemForegroundPressed" Color="#F8F8F8" />
-                            <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPointerOver" Color="#F8F8F8" />
-                            <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPressed" Color="#F8F8F8" />
+                            <SolidColorBrush x:Key="NavigationViewItemForegroundSelected" Color="#FFFFFF" />
+                            <SolidColorBrush x:Key="NavigationViewItemForegroundPointerOver" Color="#FFFFFF" />
+                            <SolidColorBrush x:Key="NavigationViewItemForegroundPressed" Color="#FFFFFF" />
+                            <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPointerOver" Color="#FFFFFF" />
+                            <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPressed" Color="#FFFFFF" />
 
                             <!-- InfoBar severities (kit::Snackbar: the support
                                  acknowledgement and the wallet errors). WinUI's
@@ -216,11 +223,14 @@
                             <SolidColorBrush x:Key="SelectorBarItemPillFill" Color="#638BFC" />
                             <SolidColorBrush x:Key="SelectorBarItemBackgroundSelected" Color="#26638BFC" />
                             <!-- the action blue's hover and press (UrActionButtonTemplate):
-                                 the fill stays and a wash of the content colour lifts it -->
-                            <SolidColorBrush x:Key="UrActionHoverFill" Color="#638BFC" />
-                            <SolidColorBrush x:Key="UrActionPressedFill" Color="#638BFC" />
-                            <x:Double x:Key="UrActionHoverLayerOpacity">0.08</x:Double>
-                            <x:Double x:Key="UrActionPressedLayerOpacity">0.12</x:Double>
+                                 the fill darkens, #101010 at 8% and 12% (the dark theme
+                                 review: a wash of a white label lightened it, 2.86:1
+                                 and 2.72:1 under the white words; darkened they are
+                                 3.6:1 and 3.9:1, and the ink 5.2:1 and 4.9:1) -->
+                            <SolidColorBrush x:Key="UrActionHoverFill" Color="#5C81E9" />
+                            <SolidColorBrush x:Key="UrActionPressedFill" Color="#597CE0" />
+                            <x:Double x:Key="UrActionHoverLayerOpacity">0</x:Double>
+                            <x:Double x:Key="UrActionPressedLayerOpacity">0</x:Double>
                             <!-- the keyboard focus ring, the review's: 2 px in the pale
                                  blue, its inner line clear, a gap off the control -->
                             <Color x:Key="FocusStrokeColorOuter">#D6E6F4</Color>
@@ -436,8 +446,8 @@
                  hover fill alone moves #1C1C1C to #242424, which is under the
                  just-noticeable difference on most panels. -->
             <SolidColorBrush x:Key="UrBorderStrongBrush" Color="#38FFFFFF" />
-            <!-- a control's outline (kControlOutline) -->
-            <SolidColorBrush x:Key="UrControlOutlineBrush" Color="#38FFFFFF" />
+            <!-- a control's outline (kControlOutline): white at 35% -->
+            <SolidColorBrush x:Key="UrControlOutlineBrush" Color="#59FFFFFF" />
             <!-- the app's own secondary button's fill (kSecondaryFill) -->
             <SolidColorBrush x:Key="UrSecondaryFillBrush" Color="#FFFFFF" />
             <!-- a placeholder's bar (UrSkeletonStyle) -->
@@ -445,9 +455,13 @@
             <!-- the referral crowning's cover, and the well its code sits in -->
             <SolidColorBrush x:Key="UrScrimBrush" Color="#F5101010" />
             <SolidColorBrush x:Key="UrScrimWellBrush" Color="#59000000" />
-            <SolidColorBrush x:Key="UrTextBrush" Color="#F8F8F8" />
+            <SolidColorBrush x:Key="UrTextBrush" Color="#FFFFFF" />
             <SolidColorBrush x:Key="UrTextMutedBrush" Color="#989898" />
-            <SolidColorBrush x:Key="UrTextFaintBrush" Color="#5A5A5A" />
+            <!-- faint text is the secondary's grey in the dark theme (kTextFaint);
+                 #5A5A5A is decoration only (kDecoration): a quiet affordance,
+                 an empty state's glyph, a track -->
+            <SolidColorBrush x:Key="UrTextFaintBrush" Color="#989898" />
+            <SolidColorBrush x:Key="UrDecorationBrush" Color="#5A5A5A" />
             <!-- text ON a bright fill (kInverseText in UrColors.h). Added for the
                  primary action's label, which needs 4.5:1 on #638BFC at 14sp and
                  gets 5.9:1 here against white's 3.0:1. -->
@@ -455,7 +469,7 @@
             <!-- text on the action blue (kOnAction): the same ink here, white on
                  the light theme's #2A60FF, where the ink is 3.8:1 -->
             <SolidColorBrush x:Key="UrOnActionBrush" Color="#101010" />
-            <SolidColorBrush x:Key="UrDangerBrush" Color="#F8523B" />
+            <SolidColorBrush x:Key="UrDangerBrush" Color="#FF6C58" />
             <SolidColorBrush x:Key="UrAccentBrush" Color="#EFF7BB" />
             <SolidColorBrush x:Key="UrGreenBrush" Color="#87FB67" />
             <SolidColorBrush x:Key="UrPinkBrush" Color="#ED8FFF" />
@@ -560,11 +574,12 @@
             </ControlTemplate>
 
             <!-- The action blue's template (UrPrimaryButtonStyle, UrPaneActionPrimaryStyle):
-                 the dark theme's hover and press are the template above, a wash of the
-                 content colour; the light theme's darken the fill instead, to #2152E6
-                 and #1A47CC under the white words (the light theme review: filled
-                 controls darken; a white wash made them #3B6DFF and #4473FF, 4.36:1
-                 and 4.08:1). UrActionHover* / UrActionPressed* are theme resources. -->
+                 hover and press darken the fill in both themes, never a wash of a
+                 white label (the theme reviews: filled controls darken): #5C81E9 and
+                 #597CE0 in the dark theme, #101010 at 8% and 12% over #638BFC; #2152E6
+                 and #1A47CC in the light one, where a white wash made them #3B6DFF and
+                 #4473FF, 4.36:1 and 4.08:1. UrActionHover* / UrActionPressed* are theme
+                 resources; their layer opacities stay for a theme that washes. -->
             <ControlTemplate x:Key="UrActionButtonTemplate" TargetType="Button">
                 <Grid x:Name="Root"
                       CornerRadius="{TemplateBinding CornerRadius}"
@@ -828,14 +843,14 @@
                  leading mark on purpose: it is an affordance, not information. -->
             <Style x:Key="UrChevronIconStyle" TargetType="FontIcon" BasedOn="{StaticResource UrRowIconStyle}">
                 <Setter Property="FontSize" Value="14" />
-                <Setter Property="Foreground" Value="{StaticResource UrTextFaintBrush}" />
+                <Setter Property="Foreground" Value="{StaticResource UrDecorationBrush}" />
                 <Setter Property="HorizontalAlignment" Value="Right" />
             </Style>
 
             <!-- the mark over an empty state's sentence -->
             <Style x:Key="UrEmptyGlyphStyle" TargetType="FontIcon" BasedOn="{StaticResource UrRowIconStyle}">
                 <Setter Property="FontSize" Value="28" />
-                <Setter Property="Foreground" Value="{StaticResource UrTextFaintBrush}" />
+                <Setter Property="Foreground" Value="{StaticResource UrDecorationBrush}" />
                 <Setter Property="HorizontalAlignment" Value="Center" />
             </Style>
 

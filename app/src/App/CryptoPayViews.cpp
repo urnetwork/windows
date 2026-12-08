@@ -319,7 +319,7 @@ void PaymentMethodRow::Rebuild(std::shared_ptr<State> const& shared) {
       // the template's own line collapses; the padding is the template's)
       StackPanel lines;
       lines.Margin(Thickness{12, 6, 12, 5});
-      lines.Children().Append(MakeText(tabName, 14, colors::FaintBrush()));
+      lines.Children().Append(MakeText(tabName, 14, colors::DecorationBrush()));
       lines.Children().Append(MakeText(Loc("pay_method_unavailable"), 11, colors::MutedBrush()));
       item.Child(lines);
       automation::AutomationProperties::SetName(item, tabName);
@@ -368,7 +368,7 @@ void PaymentMethodRow::Rebuild(std::shared_ptr<State> const& shared) {
         texts.Spacing(1);
         const std::wstring name = PaymentLabel(coin.labelKey, coin.label);
         texts.Children().Append(
-            MakeText(hstring{name}, 14, coin.available ? colors::TextBrush() : colors::FaintBrush()));
+            MakeText(hstring{name}, 14, coin.available ? colors::TextBrush() : colors::DecorationBrush()));
         std::wstring help;
         const std::wstring network = LineText(coin.networkLine);
         if (!network.empty()) {

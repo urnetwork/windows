@@ -3826,7 +3826,7 @@ void ConnectPage::ApplyInspector() {
       Controls::FontIcon caret;
       caret.Glyph(L"\uE76C");
       caret.FontSize(12);
-      caret.Foreground(urnw::colors::FaintBrush());
+      caret.Foreground(urnw::colors::DecorationBrush());
       caret.VerticalAlignment(VerticalAlignment::Center);
       linkContent.Children().Append(caret);
       link.Content(linkContent);
@@ -4469,7 +4469,7 @@ void ConnectPage::ApplyDnsCard(std::optional<urnet::DnsResolverSettings> const& 
                                             Border const& bar) {
       bar.Visibility(loading ? Visibility::Visible : Visibility::Collapsed);
       if (!loading) return;
-      dot.Fill(urnw::colors::MakeBrush(urnw::colors::WithAlpha(urnw::colors::kTextFaint, 102)));
+      dot.Fill(urnw::colors::MakeBrush(urnw::colors::WithAlpha(urnw::colors::kDecoration, 102)));
       state.Text(L"");
       winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(
           state, hstring{std::wstring{label.Text()} + L", " + std::wstring{loadingText}});
@@ -4493,7 +4493,7 @@ void ConnectPage::ApplyDnsCard(std::optional<urnet::DnsResolverSettings> const& 
                                       TextBlock const& state, bool on) {
     dot.Fill(urnw::colors::MakeBrush(
         on ? urnw::colors::kUrGreen
-           : urnw::colors::WithAlpha(urnw::colors::kTextFaint, 102)));
+           : urnw::colors::WithAlpha(urnw::colors::kDecoration, 102)));
     state.Text(on ? onText : offText);
     state.Foreground(on ? urnw::colors::MakeBrush(urnw::colors::kUrGreen)
                         : urnw::colors::MutedBrush());
