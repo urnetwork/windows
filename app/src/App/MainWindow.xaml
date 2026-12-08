@@ -290,9 +290,9 @@
                                  TextChanged="OnUserAuthChanged" />
                     </StackPanel>
 
-                    <!-- Disabled until the field has something in it, as on iOS
-                         and android: an enabled primary button over an empty
-                         field promises an action that cannot happen. -->
+                    <!-- Disabled until the field holds an email address or a
+                         phone number, by the sdk's one rule on every app
+                         (urnet::classifyUserAuth, LoginPage::UpdateGetStartedEnabled). -->
                     <Button x:Name="GetStartedButton" IsEnabled="False"
                             AutomationProperties.AutomationId="acceptance.password.next"
                             Style="{StaticResource UrPrimaryButtonStyle}"

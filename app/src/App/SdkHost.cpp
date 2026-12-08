@@ -602,6 +602,8 @@ constexpr const char* kClientDistribution = urnet::ClientDistributionWindows;
 }  // namespace
 
 void SdkHost::BindApiLocked() {
+  // the no-device location list was opened on the Api this one replaces
+  CloseApiLocationsLocked();
   // Every request, renewal and connect auth this Api makes carries it; the
   // sdk fills in its own version.
   api_->setClientInfo(urnet::newClientInfoWithDistribution(kClientDeviceType, appVersion_, kClientDistribution));
@@ -7814,6 +7816,9 @@ void SdkHost::SetPerformanceSettings(const PerformanceSettings& settings) {
   PostWrite("set performance settings", [this, settings] {
     std::scoped_lock lock(mutex_);
     WritePerformanceProfileLocked(settings);
+    // the no-device location list lists under the stored post-quantum
+    // setting, which its arming tells it (EnsureApiLocationsLocked)
+    locationsOpener_.Request();
   });
 }
 
@@ -9039,16 +9044,12 @@ std::vector<urnet::ProbeResult> SdkHost::GetProbeResults() {
 //
 // So `!device_` is no longer a reason to stop; it is a reason to use the OTHER
 // source. api_ is built in Initialize() from the NetworkSpace and is alive from
-// launch whether or not anything else is, and the chain
+// launch whether or not anything else is, and the sdk opens the same
+// LocationsViewController on it (Api::openLocationsViewController), which
+// delivers the same FilteredLocations document through the same listener, so
+// the whole UI below is unchanged.
 //
-//     NetworkSpace -> Api -> getProviderLocations
-//         -> getFilteredLocationsFromResult(result, query)
-//
-// returns the same PascalCase FilteredLocations document the view controller's
-// listener delivers, so the whole UI below is unchanged.
-//
-// WHICH SOURCE WINS: the view controller, always, whenever it exists. It pushes
-// live updates and owns server-side search; the api path is a cold snapshot.
+// WHICH SOURCE WINS: the device's view controller, always, whenever it exists.
 // deviceFeedOpen_ is the gate, checked by the api path before every push.
 void SdkHost::EnsureLocations() { locationsOpener_.Request(); }
 
@@ -9135,111 +9136,97 @@ void SdkHost::EnsureLocationsLocked() {
 
 // ---- the no-device provider list ------------------------------------------
 //
-// A PORT OF LocationsViewController::FilterLocations onto the in-process Api.
-// That function is fifteen lines of Go (sdk/locations_view_controller.go:135-193)
-// and every one of them matters here, because the view controller is not doing
-// anything a device is required for: it trims the query, dispatches to one of
-// two Api endpoints on whether the query is empty, and buckets the answer with
-// GetFilteredLocationsFromResult. All three of those are available to this
-// process with no service running.
+// The sdk's LocationsViewController, opened on the in-process Api
+// (Api::openLocationsViewController): the same controller the device feed is,
+// with no device. It trims the query, fences the requests, keeps its rows
+// through a failed request and, while the stored profile has post-quantum
+// encryption on, lists only the locations with post-quantum supply, so the list
+// without a session is the list a session's connect can reach.
 //
-// The cache is deliberately NOT dropped when the presentation closes:
-// alt-tabbing away and back must not empty the pane, and re-arming then finds
-// the cache already good and does nothing at all.
+// It is deliberately NOT closed when the presentation closes: alt-tabbing away
+// and back must not empty the pane. Each arming tells it the stored profile's
+// post-quantum setting (a change asks again) and runs its filter when the query
+// moved or its last answer failed: the sdk schedules no retry, so the arming is
+// the retry.
 void SdkHost::EnsureApiLocationsLocked() {
   // caller holds mutex_ (and must not hold apiLocationsMutex_)
   if (!api_) return;
-  std::string query;
-  uint64_t generation = 0;
-  bool cacheAnswers = false;
+  // the profile a connect would apply (the device takes the stored one)
+  bool postQuantum = PerformanceSettingsFrom(std::nullopt).postQuantum;
+  try {
+    if (localState_) postQuantum = PerformanceSettingsFrom(localState_->getPerformanceProfile()).postQuantum;
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: get the stored performance profile failed: {}", e.what());
+  }
+  const std::string query = WantedLocationQuery();
+  std::shared_ptr<urnet::LocationsViewController> controller;
+  bool opened = false;
+  bool queryMoved = false;
   {
     std::scoped_lock lock(apiLocationsMutex_);
-    // A fetch for this exact query is already on its way.
-    if (apiLocationsInFlight_ && apiLocationsPendingQuery_ == apiLocationsQuery_) return;
-    // The cache already answers this exact query. A LOCATIONS_ERROR cache is
-    // deliberately NOT "good", so the next arming (re-entering the destination,
-    // or the window coming back) is the retry - the SDK schedules none.
-    cacheAnswers = apiLocations_ && apiLocationsState_ == urnet::LocationsLoaded &&
-                   apiLocationsLoadedQuery_ == apiLocationsQuery_;
-    if (!cacheAnswers) {
-      query = apiLocationsQuery_;
-      apiLocationsPendingQuery_ = query;
-      apiLocationsInFlight_ = true;
-      apiLocationsState_ = urnet::LocationsLoading;
-      generation = ++apiLocationsGeneration_;
+    if (!apiLocationsVc_) {
+      apiLocationsVc_ =
+          std::make_shared<urnet::LocationsViewController>(api_->openLocationsViewController());
+      opened = true;
     }
+    controller = apiLocationsVc_;
+    queryMoved = opened || apiLocationsAskedQuery_ != query;
+    apiLocationsAskedQuery_ = query;
   }
-  // Pushed, not assumed: a closing device feed pushed its consumers an empty
-  // feed (ClearDrawer) and this cache is the only thing that can refill them.
-  if (cacheAnswers) {
-    PublishApiLocations();
+  // The sdk calls below run without the leaf lock: filterLocations pushes its
+  // LOADING through the listener on this thread.
+  controller->setPostQuantumEncryption(postQuantum);
+  if (opened) {
+    // Before the first request, so its LOADING reaches the handlers.
+    auto sub = controller->addFilteredLocationsListener(
+        [this](std::optional<urnet::FilteredLocations> locations, std::string state) {
+          PublishApiLocations(std::move(locations), std::move(state));
+        });
+    std::scoped_lock lock(apiLocationsMutex_);
+    apiLocationsSub_.emplace(std::move(sub));
+  }
+  if (LocationFilterRunNeeded(queryMoved, controller->getFilteredLocationState())) {
+    controller->filterLocations(query);
     return;
   }
-  // Say "loading" now rather than leave the pane in whatever state the last
-  // arming left it in. The PREVIOUS result stays on screen underneath, which is
-  // also what the view controller does - it pushes its existing snapshot with
-  // the LOADING state rather than blanking (locations_view_controller.go:153).
-  PublishApiLocations();
-  // `this` outlives every callback: SdkHost is owned by AppController for the
-  // life of the process, which is the same capture every other api_ call in
-  // this file makes.
-  auto done = [this, generation, query](std::optional<urnet::FindLocationsResult> result,
-                                        std::optional<std::string> err) {
-    {
-      std::scoped_lock lock(apiLocationsMutex_);
-      // A newer query superseded this one; its answer is the current one.
-      if (generation != apiLocationsGeneration_) return;
-      apiLocationsInFlight_ = false;
-      if ((err && !err->empty()) || !result) {
-        // Keep the last good cache if there is one - a failed search must not
-        // wipe a list that is still perfectly serviceable - and record the
-        // failure so an EMPTY pane can say why it is empty.
-        apiLocationsState_ = urnet::LocationsError;
-        LogWarn("sdkhost: provider locations fetch failed (query='{}'): {}", query,
-                err && !err->empty() ? *err : std::string("no result"));
-      } else {
-        apiLocations_ = std::move(result);
-        // The buckets must be computed with the query the RESULT answers, not
-        // with whatever the search box says now.
-        apiLocationsLoadedQuery_ = query;
-        apiLocationsState_ = urnet::LocationsLoaded;
-      }
-    }
-    PublishApiLocations();
-  };
-  if (query.empty()) {
-    api_->getProviderLocations(done);
-  } else {
-    urnet::FindLocationsArgs args;
-    args.query = query;
-    api_->findProviderLocations(args, done);
-  }
-}
-
-std::optional<urnet::FilteredLocations> SdkHost::FilteredApiLocationsLocked() {
-  // caller holds apiLocationsMutex_
-  if (!apiLocations_) return std::nullopt;
+  // Pushed, not assumed: a closing device feed pushed its consumers an empty
+  // feed (ClearDrawer) and this controller's rows are the only thing that can
+  // refill them.
   static std::atomic<bool> logged{false};
-  return ReadSdkList(logged, "getFilteredLocationsFromResult", [&] {
-    return urnet::getFilteredLocationsFromResult(apiLocations_, apiLocationsLoadedQuery_);
-  });
+  auto locations = ReadSdkList(logged, "getFilteredLocations (api)",
+                               [&] { return controller->getFilteredLocations(); });
+  PublishApiLocations(std::move(locations), controller->getFilteredLocationState());
 }
 
-void SdkHost::PublishApiLocations() {
-  // THE SINGLE-WRITER GATE. See the field comment: while the view controller is
-  // open it is the only writer, and this path says nothing.
-  if (deviceFeedOpen_.load(std::memory_order_acquire)) return;
-  std::optional<urnet::FilteredLocations> buckets;
-  std::string state;
+std::shared_ptr<urnet::LocationsViewController> SdkHost::ApiLocationsController() {
+  std::scoped_lock lock(apiLocationsMutex_);
+  return apiLocationsVc_;
+}
+
+void SdkHost::CloseApiLocationsLocked() {
+  // caller holds mutex_
+  std::shared_ptr<urnet::LocationsViewController> controller;
+  std::optional<urnet::Sub> sub;
   {
     std::scoped_lock lock(apiLocationsMutex_);
-    state = apiLocationsState_;
-    buckets = FilteredApiLocationsLocked();
+    controller = std::move(apiLocationsVc_);
+    sub = std::move(apiLocationsSub_);
+    apiLocationsSub_.reset();
+    apiLocationsAskedQuery_.clear();
   }
-  // Handlers are invoked with NO lock held: they marshal to the UI thread, and
-  // the UI thread reaches back in through CurrentFilteredLocations().
-  if (onLocationsObserver_) onLocationsObserver_(buckets, state);
-  if (onLocations_) onLocations_(std::move(buckets), std::move(state));
+  sub.reset();
+  if (controller) controller->close();
+}
+
+void SdkHost::PublishApiLocations(std::optional<urnet::FilteredLocations> locations,
+                                  std::string state) {
+  // THE SINGLE-WRITER GATE. See the field comment: while the device's view
+  // controller is open it is the only writer, and this path says nothing.
+  if (deviceFeedOpen_.load(std::memory_order_acquire)) return;
+  // Handlers are invoked with no leaf lock held: they marshal to the UI
+  // thread, and the UI thread reaches back in through CurrentFilteredLocations().
+  if (onLocationsObserver_) onLocationsObserver_(locations, state);
+  if (onLocations_) onLocations_(std::move(locations), std::move(state));
 }
 
 void SdkHost::SetLocationFilter(const std::string& query) {
@@ -9270,8 +9257,12 @@ std::optional<urnet::FilteredLocations> SdkHost::CurrentFilteredLocations() {
                          [&] { return locationsVc_->getFilteredLocations(); });
     }
   }
-  std::scoped_lock lock(apiLocationsMutex_);
-  return FilteredApiLocationsLocked();
+  // nullopt until the no-device controller has answered (or opened)
+  const auto controller = ApiLocationsController();
+  if (!controller) return std::nullopt;
+  static std::atomic<bool> logged{false};
+  return ReadSdkList(logged, "getFilteredLocations (api)",
+                     [&] { return controller->getFilteredLocations(); });
 }
 
 std::string SdkHost::CurrentFilteredLocationState() {
@@ -9279,8 +9270,10 @@ std::string SdkHost::CurrentFilteredLocationState() {
     std::scoped_lock lock(mutex_);
     if (locationsVc_) return locationsVc_->getFilteredLocationState();
   }
-  std::scoped_lock lock(apiLocationsMutex_);
-  return apiLocationsState_;
+  // empty until the no-device controller opens
+  const auto controller = ApiLocationsController();
+  if (!controller) return {};
+  return controller->getFilteredLocationState();
 }
 
 std::optional<urnet::NetworkPeerList> SdkHost::ConnectedProvidePeers() {
