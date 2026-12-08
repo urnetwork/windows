@@ -221,20 +221,21 @@ struct LiveStats {
   int64_t gridHeight = 0;  // grid rows
 
   // ---- aggregate connection health (#27) ----
+  // The presented controller's display state (ConnectSnapshot.DisplayState,
+  // a ConnectDisplay* value): the sdk's one verdict on the connection, which
+  // every app draws (owner, 2026-12-08: "Extras for all apps") — connected by
+  // the count-based rule, finding providers, the degrade hold and degraded
+  // after it, failed. Empty with no controller presented, and cleared by the
+  // rpc-only and service-down clamps.
+  std::string displayState;
   // THE state every user-facing surface renders — status line, strip, tray.
-  // Derived in ReadStats by the one Tracker in SdkHost (ConnectionHealth.h has
-  // the transition table and the reasons), so every snapshot carries a health
-  // reading consistent with the other fields in the SAME snapshot. Defaults to
-  // NoService, the state that claims least.
+  // Derived in ReadStats by the one Tracker in SdkHost from the display state
+  // and this platform's own facts (ConnectionHealth.h), so every snapshot
+  // carries a health reading consistent with the other fields in the SAME
+  // snapshot. Defaults to NoService, the state that claims least. The sdk's
+  // controller tells its snapshot listener when its degrade hold runs out, so
+  // no clock here has to ask again.
   urnw::health::State health = urnw::health::State::NoService;
-  // Grid cells in the Added state — the app-side "proven" count.
-  int64_t provenProviderCount = 0;
-  // Non-zero while a degrade hold is pending: the steady-clock millis at which
-  // the CLOCK (not a new SDK event) changes the answer. Whoever renders health
-  // must ask for a fresh snapshot then (ConnectPage does, from its 1s tick,
-  // via RepublishStats) — grid events stop arriving exactly when everything is
-  // stuck, so waiting for one would hold "Connected" over a dead window.
-  int64_t healthReevalAtMillis = 0;
 
   // ---- window honesty (connect-flow reliability, track 2) ----
   // The SDK's stall diagnosis for a still-forming window (WindowStatus.
@@ -1012,11 +1013,16 @@ class SdkHost {
   bool ApplyNetworkServer(const std::string& hostName, const std::string& apiUrl,
                           const std::string& connectUrl);
 
-  // Debounced-by-the-caller network name availability check, through the SDK's
-  // NetworkNameValidationViewController. done(ok, available): ok=false means
-  // the check itself failed.
-  void CheckNetworkName(const std::string& networkName,
-                        std::function<void(bool ok, bool available)> done);
+  // The sign-up form's network name check, which the sdk's
+  // NetworkNameValidationViewController runs: it debounces, checks, times out
+  // and re-runs a failed check, and decides whether the name allows create
+  // (sdk network_name_check.go). The form reports each edit of its name field
+  // (SetCreateNetworkName, "" to start the form over), draws
+  // CreateNetworkNameCheck, and hears each change through the one listener it
+  // sets, which runs on an sdk thread.
+  void SetCreateNetworkName(const std::string& networkName);
+  urnet::NetworkNameCheckSnapshot CreateNetworkNameCheck();
+  void SetCreateNetworkNameListener(std::function<void()> changed);
 
   // A wallet signed in without a linked network and its signed auth is waiting
   // for CreateNetwork{useWalletAuth}.
@@ -1581,10 +1587,9 @@ class SdkHost {
   // publish worker, since its DeviceRemote getters wait on the device's state
   // lock, which a connect write holds through its rpc for up to the rpc
   // timeout. Requests while a read runs fold into one more read. For the
-  // window's resync when it shows, and for LiveStats::healthReevalAtMillis:
-  // the degrade hold expires on the clock, and this is the clock's way to reach
-  // every consumer (window AND tray) through the one existing path instead of a
-  // side-channel that could disagree with it. Any thread.
+  // window's resync when it shows, reaching every consumer (window AND tray)
+  // through the one existing path instead of a side-channel that could
+  // disagree with it. Any thread.
   void RepublishStats() { statsPublisher_.Request(); }
 
   // ---- connect drawer (stats cards + sheets) -------------------------------
@@ -2985,6 +2990,9 @@ class SdkHost {
   // use now (events_), told the device's region; it replaces the last space's.
   // Caller holds mutex_.
   void OpenReengageLocked();
+  // The sign-up name check over the api in use now (api_), with the form's
+  // listener; it closes the last one. Caller holds mutex_.
+  void OpenNetworkNameVcLocked();
   // sets the read handle to the state localState_ now names; called right
   // after each write of localState_, with mutex_ held
   void PublishLocalStateReadLocked();
@@ -3394,8 +3402,18 @@ class SdkHost {
   // A reference to providerLocationsVc_, null with no presented session; holds
   // drawerMutex_ only for the copy.
   std::shared_ptr<urnet::ProviderLocationsViewController> ProviderLocationsController();
+  // the sign-up form's name check listener (SetCreateNetworkNameListener),
+  // copied out under its own lock by the sdk thread that calls it. Declared
+  // before the Sub below, so the Sub is destroyed first.
+  std::mutex networkNameListenerMutex_;
+  std::function<void()> networkNameChanged_;
+  // guards networkNameVc_ and networkNameSub_: the form calls the check on the
+  // UI thread, which must not wait on mutex_. Taken after mutex_, never before.
+  std::mutex networkNameVcMutex_;
   // network-name availability at sign-up; api-scoped, so it survives logout
   std::optional<urnet::NetworkNameValidationViewController> networkNameVc_;
+  // its listener, which calls the form's (networkNameChanged_)
+  std::optional<urnet::Sub> networkNameSub_;
   std::vector<urnet::Sub> subs_;
   std::vector<urnet::Sub> presentationSubs_;
   bool presentationActive_ = false;
@@ -3702,8 +3720,8 @@ class SdkHost {
   // mutex_ for seconds, and with mutex_ already held, for SubscribeStats' snapshot
   // and for the listeners ConnectLocked's write tells inline on the session
   // worker), and the tracker is folded in at the end of ReadStats. The
-  // lock covers Update/ReevalAtMillis as one unit and NoteNewAttempt from the
-  // session worker; it is held across nothing else.
+  // lock covers Update and NoteNewAttempt from the session worker; it is held
+  // across nothing else.
   mutable std::mutex healthMutex_;
   health::Tracker healthTracker_;
   // The last read sequence ReadStats handed out (LiveStats::readSequence).

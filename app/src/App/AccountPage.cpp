@@ -220,8 +220,6 @@ void AccountPage::ResetForSignOut() {
   // owner. needsNameClaim_ would likewise pick that account's save branch.
   userAuth_.clear();
   passwordResetUserAuth_.clear();
-  referralCode_.clear();
-  referralTotals_.Reset();
   needsNameClaim_ = false;
   w_.NetworkNameBox().Text(L"");
   ApplyNetworkName({});
@@ -321,7 +319,6 @@ void AccountPage::LoadAccount() {
     // it is not the session test - using it here would fire an unauthenticated
     // request and render the 401 as an empty account.
     ApplyAccountState(FieldState::NoSession);
-    LoadReferralInfo();
     LoadBalanceCodes();
     LoadExtenderSettings();
     return;
@@ -366,55 +363,13 @@ void AccountPage::LoadAccount() {
       self->account().nameStatus_.Text(L"");
     });
   });
-  LoadReferralInfo();
+  // pane A's referral rows draw the balance store's referral snapshot
+  // (MainWindow::ApplyBalance): the sdk's controller polls the code and its
+  // counts, so this page reads nothing of its own for them
   LoadBalanceCodes();
   // pane D (K6): a local read of the space through the view controller, not an
   // api call, so it runs on the same navigation as everything else here
   LoadExtenderSettings();
-}
-
-void AccountPage::LoadReferralInfo() {
-  if (!Sdk().IsLoggedIn()) return;
-  auto queue = w_.DispatcherQueue();
-  auto weak = w_.get_weak();
-  Sdk().api().getNetworkReferralCode(
-      [queue, weak](std::optional<urnet::GetNetworkReferralCodeResult> result,
-                    std::optional<std::string> err) {
-        std::string error;
-        if (result && result->error) error = result->error->message;
-        else if (err) error = *err;
-        if (!error.empty() || !result) {
-          LogWarn("account: getNetworkReferralCode failed: {}", error);
-          // the rows used to keep "Total referrals: 0" here; a count already
-          // shown stays, otherwise they say the read failed
-          queue.TryEnqueue([weak] {
-            auto self = weak.get();
-            if (!self) return;
-            self->account().referralTotals_.Fail();
-            self->ApplyBalance();
-          });
-          return;
-        }
-        std::string code = result->referral_code ? *result->referral_code : std::string();
-        int64_t total = result->total_referrals;
-        queue.TryEnqueue([weak, code, total] {
-          auto self = weak.get();
-          if (!self) return;
-          auto& page = self->account();
-          page.referralCode_ = code;
-          page.referralTotals_.Succeed(total);
-          // the code, the count and the crowned state show on the Refer and
-          // earn page (ReferralsPage); here they feed pane A's referral rows
-          self->ApplyBalance();  // the usage-bar referral rows
-        });
-      });
-}
-
-void AccountPage::RetryReferralInfo() {
-  if (!Sdk().IsLoggedIn()) return;
-  referralTotals_.Retry();
-  w_.ApplyBalance();
-  LoadReferralInfo();
 }
 
 void AccountPage::LoadBalanceCodes() {
