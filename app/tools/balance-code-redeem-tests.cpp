@@ -5,7 +5,9 @@
 // now, through the SDK"). The sheet maps the sdk's outcome to a notice: a
 // lost answer is never "invalid" (UPGRADE.md D2), a discounted gift pack's
 // year refused on its buyer's account or on a welcome-offer account has a
-// notice of its own (owner 2026-11-30), and a redeemed code of kind
+// notice of its own (owner 2026-11-30), so does a code another network
+// redeemed (never the data line of a code this network holds), and a
+// redeemed code of kind
 // "pro_gift" is a gift code's year of Pro, which the list shows instead of
 // its 0 bytes.
 //
@@ -43,7 +45,9 @@ int main() {
   Check(BalanceCodeRedeemNoticeFor("redeemed") == BalanceCodeRedeemNotice::Redeemed,
         "redeemed is the success state, a gift found on the list included");
   Check(BalanceCodeRedeemNoticeFor("already_redeemed") == BalanceCodeRedeemNotice::AlreadyRedeemed,
-        "already_redeemed says the data is on the balance, or another network has the code");
+        "already_redeemed says the data is on the balance");
+  Check(BalanceCodeRedeemNoticeFor("redeemed_elsewhere") == BalanceCodeRedeemNotice::RedeemedElsewhere,
+        "redeemed_elsewhere: another network has the code, its own line");
   Check(BalanceCodeRedeemNoticeFor("invalid") == BalanceCodeRedeemNotice::Invalid,
         "invalid is a refusal");
   Check(BalanceCodeRedeemNoticeFor("unknown") == BalanceCodeRedeemNotice::Unknown,

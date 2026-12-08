@@ -636,9 +636,13 @@ class ExcludedExitLocationsSheet
 // ---- Post quantum identity (apple PostQuantumIdentityPanel + Providers) ----
 //
 // This device's public identity key hash, with the identicon the SDK renders
-// for it, and the per-provider identities the device has seen. DeviceRemote,
-// so it needs a live session; with none it says so rather than showing an
-// empty list that would read as "no providers".
+// for it, and the per-provider identities the device has seen, all read from
+// the sdk's PostQuantumIdentityViewController (SdkHost::
+// PostQuantumIdentityController): the canonical hash in the forms the sdk gives
+// every app, never the providers' raw keys. Live: while the sheet is open it
+// follows the controller's listener and reads again on each change. The
+// controller is the session's; with none the sheet says so rather than showing
+// an empty list that would read as "no providers".
 class PostQuantumIdentitySheet
     : public std::enable_shared_from_this<PostQuantumIdentitySheet> {
  public:
@@ -650,15 +654,24 @@ class PostQuantumIdentitySheet
  private:
   explicit PostQuantumIdentitySheet(SdkHost& sdk) : sdk_(sdk) {}
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
-  // Three DeviceRemote RPCs; runs them off the UI thread (see the definition).
+  // The controller's reads are DeviceRemote rpcs; runs them off the UI thread
+  // (see the definition), the first time and on each change it tells.
   winrt::fire_and_forget Load();
-  // The UI half of Load, run back on the UI thread with what the RPCs returned.
-  void ApplyIdentity(bool failed, std::string const& hash, std::vector<uint8_t> const& key,
-                     std::optional<urnet::ProviderIdentityList> const& providers);
+  // The UI half of Load, run back on the UI thread with what the reads
+  // returned: this device's row, nullopt without a key, and the providers'.
+  void ApplyIdentity(bool failed, std::optional<ProviderIdentityRow> const& own,
+                     std::vector<ProviderIdentityRow> const& providers);
   // PNG bytes -> BitmapImage is async at every step; see the definition.
   winrt::fire_and_forget SetIdenticon(std::vector<uint8_t> png);
 
   SdkHost& sdk_;
+  // the controller's listener while the sheet is open, which makes it live;
+  // the sheet's owner drops the sheet as it closes, and the subscription with it
+  std::optional<urnet::Sub> identitySub_;
+  // a read has been shown, so a later one replaces it without "Loading"
+  bool loaded_ = false;
+  // the identicon drawn, so an unchanged key is not rendered again
+  std::string identiconHash_;
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock hashText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Image identicon_{nullptr};

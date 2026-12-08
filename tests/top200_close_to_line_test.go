@@ -14,8 +14,11 @@ import (
 // decodes GET /sn/top and /sn/top/me, with their tests in the sdk. Windows
 // kept the rule itself (CloseToLine over kNearLine), decided the tile from the
 // row, warned a claimed tile for any margin under 20% whatever its label, and
-// had no "close to the line" line on the claim flow. The header's decisions run
-// in tools/protocol-board-tests.cpp; this reads the wiring.
+// had no "close to the line" line on the claim flow. A claimed tile's warning
+// that its spot is at risk is the sdk's too (SnTopTile.DemotionWarning: close
+// to the line, or 20% or more below it; owner, 2026-12-08: "Show the
+// warning"): Windows reckoned it from the margin (kNearLine). The header's
+// decisions run in tools/protocol-board-tests.cpp; this reads the wiring.
 func TestTop200CloseToLineIsTheSdks(t *testing.T) {
 	header := stripComments(readAppSource(t, "ProtocolBoardPresentation.h"))
 	for _, want := range []string{
@@ -29,12 +32,14 @@ func TestTop200CloseToLineIsTheSdks(t *testing.T) {
 		"if (sdk.kind == TileKind::None) return tile;",
 		"tile.body = sdk.kind == TileKind::Claimed ? TileBody::Claimed : TileBody::Claimable;",
 		`if (sdk.closeToLine) tile.nearLine = text.localized("leaderboard_protocol_claim_borderline");`,
+		"out.demotionWarning = ValueOr<bool>(t.demotion_warning, false);",
+		`if (sdk.demotionWarning) tile.nearLine = text.localized("top200_demotion_warning");`,
 	} {
 		if !strings.Contains(header, want) {
 			t.Errorf("ProtocolBoardPresentation.h does not draw the sdk's answer: %s", want)
 		}
 	}
-	for _, gone := range []string{"inline bool CloseToLine(", "std::fabs(row.margin) < kNearLine", "row.margin < kNearLine;"} {
+	for _, gone := range []string{"inline bool CloseToLine(", "kNearLine", "row.margin <= -", "row.margin < "} {
 		if strings.Contains(header, gone) {
 			t.Errorf("ProtocolBoardPresentation.h keeps its own close-to-the-line rule: %s", gone)
 		}

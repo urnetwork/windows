@@ -281,6 +281,7 @@ struct SnTopTile {
   std::optional<std::string> kind;
   std::optional<std::string> action;
   std::optional<bool> close_to_line;
+  std::optional<bool> demotion_warning;
 };
 struct SnTopMeResult {
   std::optional<SnTopSnapshot> snapshot;
@@ -379,6 +380,7 @@ struct SnTopTile {
   std::string kind{};
   std::string action{};
   bool close_to_line{};
+  bool demotion_warning{};
 };
 struct SnTopMeResult {
   std::optional<SnTopSnapshot> snapshot;
@@ -720,6 +722,15 @@ void TestReaders(const std::string& which) {
               read.me->history[1].day == "2026-10-29",
           which + ": the history");
     Check(read.snapshot && read.snapshot->id == "snap-7", which + ": the card's snapshot");
+
+    // a claimed tile's demotion warning, as the sdk decided it
+    answer.tile->kind = std::string("claimed");
+    answer.tile->action = std::string("sign");
+    answer.tile->close_to_line = false;
+    answer.tile->demotion_warning = true;
+    const pb::MeOutcome claimedRead = pb::MeOutcomeFrom(std::optional<MeResult>{answer}, std::nullopt);
+    Check(claimedRead.me && claimedRead.me->tile == pb::SdkTile{pb::TileKind::Claimed, pb::TileAction::Sign, false, true},
+          which + ": the sdk's demotion warning");
 
     MeResult unranked{};
     typename T::Me away{};
@@ -1298,6 +1309,7 @@ void TestTile() {
   fleet.selected = false;
   claimed.me->row->fleets = {fleet};
   claimed.me->tile = SdkTileOf(pb::TileKind::Claimed, pb::TileAction::Sign, /*closeToLine=*/true);
+  claimed.me->tile.demotionWarning = true;
   tile = pb::TileFor(claimed.me, claimed.snapshot, text);
   Check(tile.body == pb::TileBody::Claimed, "a claimed network's tile, wherever it ranks");
   CheckText("projected \xC2\xB7 \xE2\x88\x92" "10%", tile.projected, "below the line, with a minus sign");
@@ -1307,7 +1319,7 @@ void TestTile() {
         "its UID, validator rank and selection, as the detail sheet");
   Check(!tile.claimButton && tile.signButton, "binding open: sign, not claim");
   CheckText("Your score is close to the eviction floor. Add routable IPs to keep the spot.", tile.nearLine,
-            "close to the line, as the sdk says: the demotion warning");
+            "the spot at risk, as the sdk says: the demotion warning");
   CheckText("Emission is paid to your coldkey directly. Bindings renew per epoch.", tile.boundDetail,
             "how a claimed fleet is paid");
   claimed.snapshot->bindingOpen = false;
@@ -1315,15 +1327,26 @@ void TestTile() {
   tile = pb::TileFor(claimed.me, claimed.snapshot, text);
   Check(!tile.signButton && tile.soonTitle.empty(), "binding closed: nothing to sign, nothing to claim");
   claimed.me->tile.closeToLine = false;
+  claimed.me->tile.demotionWarning = false;
   claimed.me->row->margin = 0.4;
   claimed.me->row->position = 50;
   CheckText("", pb::TileFor(claimed.me, claimed.snapshot, text).nearLine, "well inside: no warning");
-  // more than M below the line the tile still warns, as before the sdk decided,
-  // until the owner says whether a tile below the line warns
+  // the warning is the sdk's word, which also covers a fleet 20% or more below
+  // the line (owner, 2026-12-08: "Show the warning"); the app reckons none
+  // from the margin or closeness
   claimed.me->row->margin = -0.4;
   claimed.me->row->position = 320;
+  CheckText("", pb::TileFor(claimed.me, claimed.snapshot, text).nearLine,
+            "well below the line, without the sdk's word: no warning of the app's own");
+  claimed.me->tile.demotionWarning = true;
   CheckText("Your score is close to the eviction floor. Add routable IPs to keep the spot.",
-            pb::TileFor(claimed.me, claimed.snapshot, text).nearLine, "well below the line: the warning, as before");
+            pb::TileFor(claimed.me, claimed.snapshot, text).nearLine, "well below the line, as the sdk says: the warning");
+  claimed.me->tile.demotionWarning = false;
+  claimed.me->tile.closeToLine = true;
+  claimed.me->row->margin = 0.05;
+  claimed.me->row->position = 195;
+  CheckText("", pb::TileFor(claimed.me, claimed.snapshot, text).nearLine,
+            "close to the line without the sdk's word: no warning of the app's own");
 }
 
 void TestGeometry() {
