@@ -1345,6 +1345,10 @@ inline ListRow ListRowFor(const Row& row, bool isMe, int64_t seats, const Text& 
 
 // The list from what the board knows: the rows by position, the line between
 // the head's last seat and the next, the caller's row marked wherever it falls.
+// The caller's row is the one the sdk row marks (isMe), never one matched by
+// position against the caller's standing: the list and the card's standing
+// can come from different snapshots (the list reloads every 10 minutes), and
+// a stranger now holds the standing's old position (audit item 21).
 inline ListView ListFor(const State& state, const Text& text) {
   ListView view;
   if (!state.listLoaded) {
@@ -1361,11 +1365,9 @@ inline ListView ListFor(const State& state, const Text& text) {
   view.body = ListBody::Rows;
   const std::optional<Snapshot>& snapshot = state.snapshot;
   const int64_t seats = snapshot && 0 < snapshot->headSeats ? snapshot->headSeats : kHeadSeats;
-  const std::optional<Row> own = OwnRow(state);
   for (const auto& row : state.rows) {
-    const bool isMe = row.isMe || (own && own->position == row.position);
     ListItem item;
-    item.row = ListRowFor(row, isMe, seats, text);
+    item.row = ListRowFor(row, row.isMe, seats, text);
     view.items.push_back(std::move(item));
     if (row.position == seats) {
       const std::string score = text.score(snapshot ? snapshot->projectedCutoff : row.projectedScore);

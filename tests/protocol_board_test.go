@@ -539,16 +539,14 @@ func TestProtocolBoardWiring(t *testing.T) {
 	requireAll("WalletPage::ShowProtocolBoard", walletBody("void WalletPage::ShowProtocolBoard() {"),
 		"w_.LeaderboardBoardBar().SelectedItem(w_.ProtocolBoardItem());",
 		"w_.EarningsTableBar().SelectedItem(w_.LeaderboardTabItem());")
-	// one name switch behind two toggles
+	// one name switch behind two toggles, through the sdk's points controller
+	// (tests/leaderboard_sdk_flags_test.go reads the rest of its wiring)
 	requireSessionsOrder(t, "WalletPage::RequestNamePublic", walletBody("void WalletPage::RequestNamePublic(bool requested) {"),
-		"if (settingPointsPublic_) {", "if (!CanCallApi()) {", "settingPointsPublic_ = true;", "SyncNameSwitches();",
-		"Sdk().api().setPointsLeaderboardPublic(")
+		"if (!CanCallApi()) {", "EnsurePointsBoard();", "pointsVc_->setPublic(", "ReadPointsBoard();")
 	requireAll("WalletPage::SyncNameSwitches", walletBody("void WalletPage::SyncNameSwitches() {"),
 		"SetPointsToggle(pointsPublic_);", "protocol_->ApplyNamePublic(pointsPublic_, settingPointsPublic_);")
 	requireAll("WalletPage::ApplyPointsPublicResult", walletBody("void WalletPage::ApplyPointsPublicResult("),
-		"protocol_->ReloadAfterNameChange();", "SyncNameSwitches();")
-	requireAll("WalletPage::ApplyRankingNamePublic", walletBody("void WalletPage::ApplyRankingNamePublic("),
-		"if (askedAt < ownFlagsEditedAt_) return;", "pointsPublic_ = isPublic;", "SyncNameSwitches();")
+		"protocol_->ReloadAfterNameChange();")
 	requireAll("WalletPage::OnPointsPublicToggled", walletBody("void WalletPage::OnPointsPublicToggled() {"),
 		"RequestNamePublic(pointsPublicToggle_.IsOn());")
 

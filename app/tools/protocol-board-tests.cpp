@@ -1110,14 +1110,16 @@ void TestList() {
   CheckEq(400, view.total, "the indicator spans 1 to 400");
   Check(!view.paging && !view.pageFailed && !view.refreshFailed, "nothing out, nothing failed");
 
-  // the caller's row named by the list's me
-  pb::TopOutcome byMe = Page(Rows(1, 3), "");
+  // the caller's row as the sdk row marks it (the list's me names the same row)
+  std::vector<pb::Row> three = Rows(1, 3);
+  three[1].isMe = true;
+  pb::TopOutcome byMe = Page(three, "");
   byMe.me = MakeRow(2);
   request = model.BeginReload();
   model.ApplyPage(request, byMe, 3000);
   view = pb::ListFor(model.state(), text);
   Check(view.items.size() == 3 && view.items[1].row.isMe && !view.items[0].row.isMe,
-        "the caller's row found by its position");
+        "the caller's row is the one the sdk row marks");
   CheckEq(3, view.total, "a board of three spans three");
   Check(std::none_of(view.items.begin(), view.items.end(), [](const pb::ListItem& item) { return item.line; }),
         "a board that does not reach the line draws none");
@@ -1128,6 +1130,33 @@ void TestList() {
   view = pb::ListFor(model.state(), text);
   Check(view.body == pb::ListBody::Rows && view.refreshFailed && view.items.size() == 3,
         "a failed refresh keeps the rows and shows a notice");
+}
+
+// The caller's row in the list is the one the sdk row marks (isMe), never one
+// matched by position against the caller's standing: after the list's
+// 10-minute reload the card's standing can be an older snapshot's, and its
+// position can belong to a stranger in the newer list (audit item 21).
+void TestListYouIsTheRowsOwnMark() {
+  const pb::Text text = EnglishText();
+  pb::Model model;
+  model.Open();
+  // the card's standing, from the older snapshot: #2
+  model.ApplyMe(model.BeginMe(), MeAt(2));
+  // the newer list: the caller moved to #3, and #2 is a stranger
+  std::vector<pb::Row> rows = Rows(1, 3);
+  rows[2].isMe = true;
+  model.ApplyPage(model.BeginReload(), Page(rows, "", "snap-8"), 1000);
+  pb::ListView view = pb::ListFor(model.state(), text);
+  Check(view.items.size() == 3 && !view.items[1].row.isMe && view.items[1].row.you.empty(),
+        "a stranger at the standing's old position is not labelled You");
+  Check(view.items.size() == 3 && view.items[2].row.isMe && view.items[2].row.you == "You",
+        "the row the sdk marks is the caller's");
+  // a list whose rows mark no one marks no one, whatever the standing says
+  model.ApplyPage(model.BeginReload(), Page(Rows(1, 3), "", "snap-9"), 2000);
+  view = pb::ListFor(model.state(), text);
+  Check(std::none_of(view.items.begin(), view.items.end(),
+                     [](const pb::ListItem& item) { return item.row.isMe; }),
+        "no row is the caller's by its position alone");
 }
 
 void TestYouBar() {
@@ -1631,6 +1660,7 @@ int main() {
   TestClaimPrompt();
   TestCard();
   TestList();
+  TestListYouIsTheRowsOwnMark();
   TestYouBar();
   TestDetail();
   TestTile();
