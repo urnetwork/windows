@@ -143,6 +143,10 @@ class AdvancedSheet : public std::enable_shared_from_this<AdvancedSheet> {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock statusText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::HyperlinkButton statusGetPro_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button testButton_{nullptr};
+  // the button's two labels, Test and Stop testing, in one cell: the one not
+  // shown is clear, so the button keeps its size whichever it reads
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock testLabel_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock stopLabel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel speedRows_{nullptr};
   // the rows shown, in the order shown
   std::vector<SpeedRow> speedRowList_;

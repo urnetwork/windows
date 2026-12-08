@@ -31,6 +31,8 @@ using urnw::advanced::SpeedMbps;
 using urnw::advanced::SpeedRowLine;
 using urnw::advanced::SpeedRowLineFor;
 using urnw::advanced::SpeedRowName;
+using urnw::advanced::SpeedTestButton;
+using urnw::advanced::SpeedTestButtonFor;
 using urnw::advanced::SpeedTone;
 using urnw::advanced::StatusLineFor;
 using urnw::advanced::SummaryItem;
@@ -174,6 +176,21 @@ int main() {
         "unique_rate_limited: its line, no Get Pro");
   Check(!StatusLineFor("").has_value(), "no status: no line");
   Check(!StatusLineFor("speed_limited").has_value(), "an unknown status: no line");
+
+  // the speed check's button (owner, 2026-12-08): Test while no test runs, off
+  // with nothing to test; Stop testing while one runs, always on, secondary
+  const SpeedTestButton idle = SpeedTestButtonFor(false, true);
+  Check(idle.key == "advanced_test_providers" && idle.enabled && !idle.stops,
+        "no test running, providers listed: Test, on");
+  const SpeedTestButton nothing = SpeedTestButtonFor(false, false);
+  Check(nothing.key == "advanced_test_providers" && !nothing.enabled && !nothing.stops,
+        "no test running, nothing to test: Test, off as before");
+  const SpeedTestButton running = SpeedTestButtonFor(true, true);
+  Check(running.key == "advanced_speed_stop" && running.enabled && running.stops,
+        "a test running: Stop testing, on, stops it in the secondary style");
+  const SpeedTestButton emptied = SpeedTestButtonFor(true, false);
+  Check(emptied.key == "advanced_speed_stop" && emptied.enabled && emptied.stops,
+        "a test running with its list emptied: Stop testing, still on, so it can always be stopped");
 
   // the Fixed IP backup's row, in every mode (owner, 2026-12-08): on with Fixed
   // IP on and Unique IP off once the settings are read; off otherwise

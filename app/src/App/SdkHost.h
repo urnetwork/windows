@@ -1749,6 +1749,9 @@ class SdkHost {
   void CloseSpeedCheck();
   // starts a test unless one runs (the sdk's: results come all together)
   void TestConnectedProviders();
+  // stops the running test, keeping what it measured (the sdk's: a row it
+  // had not finished waits again); on the write worker
+  void StopTest();
   // `done` hears how many it removed, on the write worker
   void RemoveSlowProviders(std::function<void(int64_t removed)> done);
   // drops one provider, by its row's ClientId: the sdk drops the row at once

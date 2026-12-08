@@ -304,6 +304,65 @@ func TestAdvancedRowAndEditor(t *testing.T) {
 	}
 }
 
+// The speed check's button stops a running test (owner, 2026-12-08: ""speed
+// check" testing button needs to turn into a "stop testing" when testing is
+// running. There needs to be a way to stop testing."): while a test runs it
+// reads Stop testing (advanced_speed_stop), stays on, takes the secondary
+// style (no fill, the control's outline, as Disconnect is to Connect) and
+// calls the sdk's ProviderSpeedCheckViewController.StopTest on the write
+// worker; idle it is the usual Test button, off as before with nothing to
+// test (advanced::SpeedTestButtonFor, run by TestAdvancedWords). Both labels
+// sit in one cell, the one not shown clear, so the button keeps its size and
+// place; it is named with the shown one. "Testing…" is gone.
+func TestSpeedCheckStopsWhileTesting(t *testing.T) {
+	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	stop := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::StopTest() {")
+	quitRequireSequence(t, "SdkHost::StopTest", stop,
+		regexp.QuoteMeta("PostWrite("),
+		regexp.QuoteMeta("vc = speedCheckVc_;"),
+		regexp.QuoteMeta("vc->stopTest();"),
+		regexp.QuoteMeta("speedCheckReader_.Request();"))
+	provideRequire(t, "SdkHost.h", stripComments(readAppSource(t, "SdkHost.h")), "void StopTest();")
+
+	sheet := stripComments(readAppSource(t, "AdvancedSheet.cpp"))
+	build := definitionBody(t, "AdvancedSheet.cpp", sheet, "FrameworkElement AdvancedSheet::BuildSpeedCheck() {")
+	quitRequireSequence(t, "AdvancedSheet::BuildSpeedCheck", build,
+		regexp.QuoteMeta("testButton_ = Button();"),
+		regexp.QuoteMeta("Grid labels;"),
+		regexp.QuoteMeta(`testLabel_.Text(Loc("advanced_test_providers"));`),
+		regexp.QuoteMeta(`stopLabel_.Text(Loc("advanced_speed_stop"));`),
+		regexp.QuoteMeta("stopLabel_.Opacity(0);"),
+		regexp.QuoteMeta("for (TextBlock const& label : {testLabel_, stopLabel_}) {"),
+		regexp.QuoteMeta("AutomationProperties::SetAccessibilityView(label, Automation::Peers::AccessibilityView::Raw);"),
+		regexp.QuoteMeta("labels.Children().Append(label);"),
+		regexp.QuoteMeta("testButton_.Content(labels);"),
+		regexp.QuoteMeta("if (self->speedCheck_.running) {"),
+		regexp.QuoteMeta("self->sdk_.StopTest();"),
+		regexp.QuoteMeta("} else {"),
+		regexp.QuoteMeta("self->sdk_.TestConnectedProviders();"))
+	render := definitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::RenderSpeedCheck() {")
+	quitRequireSequence(t, "AdvancedSheet::RenderSpeedCheck", render,
+		regexp.QuoteMeta("const advanced::SpeedTestButton button = advanced::SpeedTestButtonFor(speedCheck_.running, listed);"),
+		regexp.QuoteMeta("testLabel_.Opacity(button.stops ? 0 : 1);"),
+		regexp.QuoteMeta("stopLabel_.Opacity(button.stops ? 1 : 0);"),
+		regexp.QuoteMeta("AutomationProperties::SetName(testButton_, Loc(button.key));"),
+		regexp.QuoteMeta("ApplySpeedTestStyle(testButton_, button.stops);"),
+		regexp.QuoteMeta("testButton_.IsEnabled(button.enabled);"))
+	style := definitionBody(t, "AdvancedSheet.cpp", sheet, "void ApplySpeedTestStyle(Button const& button, bool secondary) {")
+	quitRequireSequence(t, "ApplySpeedTestStyle", style,
+		regexp.QuoteMeta("if (secondary) {"),
+		regexp.QuoteMeta("button.Background(colors::MakeBrush(kTransparent));"),
+		regexp.QuoteMeta("button.BorderBrush(colors::MakeBrush(colors::kControlOutline));"),
+		regexp.QuoteMeta("} else {"),
+		regexp.QuoteMeta("button.ClearValue(Control::BackgroundProperty());"),
+		regexp.QuoteMeta("button.ClearValue(Control::BorderBrushProperty());"))
+	// the button's size never follows its words: no width or padding set
+	// between the two states, and no content swapped in
+	quitForbid(t, "AdvancedSheet::RenderSpeedCheck", render, "the button keeps its size and place",
+		"testButton_.Content(", "testButton_.Width(", "testButton_.Padding(", "testButton_.Style(")
+	quitForbid(t, "AdvancedSheet.cpp", sheet, "while a test runs the button reads Stop testing", "advanced_testing_providers")
+}
+
 // The Fixed IP backup section shows in every mode (owner, 2026-12-08: always,
 // not only when Fixed IP is on). Its row is off while Fixed IP is off (the
 // connect pane's switch, through the page) as well as while Unique IP is on
@@ -365,7 +424,8 @@ func TestSpeedCheckListIsLive(t *testing.T) {
 	quitRequireSequence(t, "AdvancedSheet::RenderSpeedCheck", render,
 		regexp.QuoteMeta("const bool connected = speedCheck_.open && speedCheck_.connected;"),
 		regexp.QuoteMeta("const bool listed = connected && !speedCheck_.results.empty();"),
-		regexp.QuoteMeta("testButton_.IsEnabled(listed && !speedCheck_.running);"),
+		regexp.QuoteMeta("advanced::SpeedTestButtonFor(speedCheck_.running, listed);"),
+		regexp.QuoteMeta("testButton_.IsEnabled(button.enabled);"),
 		regexp.QuoteMeta(`speedEmpty_.Text(Loc(connected ? "conn_finding_providers" : "advanced_speed_connect_first"));`),
 		regexp.QuoteMeta("for (urnet::ProviderSpeedResult const& result : speedCheck_.results) {"),
 		regexp.QuoteMeta("row.clientId == clientId;"),

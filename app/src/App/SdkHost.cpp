@@ -2325,6 +2325,24 @@ void SdkHost::TestConnectedProviders() {
   });
 }
 
+void SdkHost::StopTest() {
+  PostWrite("stop the speed test", [this] {
+    std::shared_ptr<urnet::ProviderSpeedCheckViewController> vc;
+    {
+      std::scoped_lock lock(speedCheckMutex_);
+      vc = speedCheckVc_;
+    }
+    if (!vc) return;
+    try {
+      // the device stops testing and the rows settle; its listener tells
+      vc->stopTest();
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: stopping the speed test failed: {}", e.what());
+    }
+    speedCheckReader_.Request();
+  });
+}
+
 void SdkHost::RemoveSlowProviders(std::function<void(int64_t removed)> done) {
   PostWrite("remove the slow providers", [this, done = std::move(done)] {
     std::shared_ptr<urnet::ProviderSpeedCheckViewController> vc;
