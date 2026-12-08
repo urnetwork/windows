@@ -1189,7 +1189,7 @@ void SplitRulesSheet::OpenEditorForRule(const SplitRule& rule) {
              std::set<std::string>(rule.hosts.begin(), rule.hosts.end()));
 }
 
-void SplitRulesSheet::OpenEditorForAction(const BlockActionItem& action, bool selectAll) {
+void SplitRulesSheet::OpenEditorForAction(const BlockActionItem& action, bool routeLocally) {
   // an action decided by a still-existing rule edits that rule
   const SplitRule* rule = nullptr;
   if (!action.overrideId.empty()) {
@@ -1214,16 +1214,17 @@ void SplitRulesSheet::OpenEditorForAction(const BlockActionItem& action, bool se
     // common case is picking one or a few server names, so pre-selecting
     // everything just makes the user uncheck the rest (iOS/Android parity).
     // "Route locally" on a safety-ruled row selects all: the user asked for
-    // exactly this traffic to go local.
+    // exactly this traffic to go local, and its rule is the sdk's.
     std::set<std::string> selected;
-    if (selectAll) selected.insert(hostValues.begin(), hostValues.end());
-    OpenEditor("", hostValues, std::move(selected));
+    if (routeLocally) selected.insert(hostValues.begin(), hostValues.end());
+    OpenEditor("", hostValues, std::move(selected), routeLocally);
   }
 }
 
 void SplitRulesSheet::OpenEditor(std::string ruleId, std::vector<std::string> candidates,
-                                 std::set<std::string> selected) {
+                                 std::set<std::string> selected, bool routeLocally) {
   editing_ = !ruleId.empty();
+  routeLocally_ = !editing_ && routeLocally;
   editRuleId_ = std::move(ruleId);
   candidates_ = std::move(candidates);
   selected_ = std::move(selected);
@@ -1276,6 +1277,8 @@ void SplitRulesSheet::ApplyEditor() {
   }
   if (editing_) {
     sdk_.UpdateSplitRule(editRuleId_, hosts);  // empty selection removes the rule
+  } else if (!hosts.empty() && routeLocally_) {
+    sdk_.CreateRouteLocallyRule(hosts);  // the offer's rule: routed locally and allowed
   } else if (!hosts.empty()) {
     sdk_.CreateSplitRule(hosts);
   }
