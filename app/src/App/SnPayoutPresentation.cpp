@@ -201,14 +201,13 @@ std::string ClaimFailureKey(const std::string& message) {
   return {};
 }
 
-LedgerClaimProgress::LedgerClaimProgress(const std::vector<LedgerAccount>& accounts,
-                                         std::optional<double> gasTao,
+LedgerClaimProgress::LedgerClaimProgress(const std::vector<LedgerAccount>& accounts, bool gasShort,
                                          const std::vector<UnavailablePool>& unavailable,
                                          int64_t transferFloorRao)
-    // A known-empty gas key cannot pay for anything; an unknown balance (the
-    // chain did not answer) does not block the attempt, and the SDK's
-    // preflight says needs_gas if it comes to that.
-    : transferFloorRao_(transferFloorRao), needsGas_(gasTao.has_value() && *gasTao <= 0.0) {
+    // the sdk's word on the balance as the page read it (owner, 2026-12-08:
+    // "Hold only if one claim can't be paid"); an unknown balance holds
+    // nothing, and the sdk's preflight says needs_gas if it comes to that
+    : transferFloorRao_(transferFloorRao), needsGas_(gasShort) {
   // the pools of the page's read, as the tile has them: every account,
   // claimable or not, and each pool it could not read and did not list (the
   // SDK refuses an answer with a pool in both)
@@ -248,6 +247,14 @@ LedgerClaimProgress::LedgerClaimProgress(const std::vector<LedgerAccount>& accou
 bool LedgerClaimProgress::Movable(const LedgerClaimRow& row) const {
   return row.state != LedgerClaimState::Confirmed && !row.unavailable && !row.underFloor && row.amountRao > 0 &&
          !UnderTransferFloor(row.amountRao, transferFloorRao_);
+}
+
+size_t LedgerClaimProgress::ClaimCount() const {
+  size_t count = 0;
+  for (const LedgerClaimRow& row : rows_) {
+    if (Movable(row)) ++count;
+  }
+  return count;
 }
 
 int64_t LedgerClaimProgress::ClaimableRao() const {
@@ -659,11 +666,11 @@ bool MentionsExpiry(std::string const& message) {
 
 // ---- the v1 claim dialog -------------------------------------------------------
 
-ClaimAlphaProgress::ClaimAlphaProgress(std::vector<EpochClaim> claims, std::optional<double> gasTao)
-    // A known-empty gas key cannot pay for anything; an unknown balance (the
-    // chain did not answer) does not block the attempt, the SDK reports the
-    // real reason if there is one.
-    : needsGas_(gasTao.has_value() && *gasTao <= 0.0) {
+ClaimAlphaProgress::ClaimAlphaProgress(std::vector<EpochClaim> claims, bool gasShort)
+    // the sdk's word on the balance as the page read it (owner, 2026-12-08:
+    // "Hold only if one claim can't be paid"); an unknown balance holds
+    // nothing, and the sdk reports the real reason if there is one
+    : needsGas_(gasShort) {
   // newest epoch first, as the history table orders them
   std::sort(claims.begin(), claims.end(),
             [](EpochClaim const& a, EpochClaim const& b) { return a.epoch > b.epoch; });
