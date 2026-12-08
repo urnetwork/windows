@@ -993,11 +993,16 @@ class SdkHost {
   bool ApplyNetworkServer(const std::string& hostName, const std::string& apiUrl,
                           const std::string& connectUrl);
 
-  // Debounced-by-the-caller network name availability check, through the SDK's
-  // NetworkNameValidationViewController. done(ok, available): ok=false means
-  // the check itself failed.
-  void CheckNetworkName(const std::string& networkName,
-                        std::function<void(bool ok, bool available)> done);
+  // The sign-up form's network name check, which the sdk's
+  // NetworkNameValidationViewController runs: it debounces, checks, times out
+  // and re-runs a failed check, and decides whether the name allows create
+  // (sdk network_name_check.go). The form reports each edit of its name field
+  // (SetCreateNetworkName, "" to start the form over), draws
+  // CreateNetworkNameCheck, and hears each change through the one listener it
+  // sets, which runs on an sdk thread.
+  void SetCreateNetworkName(const std::string& networkName);
+  urnet::NetworkNameCheckSnapshot CreateNetworkNameCheck();
+  void SetCreateNetworkNameListener(std::function<void()> changed);
 
   // A wallet signed in without a linked network and its signed auth is waiting
   // for CreateNetwork{useWalletAuth}.
@@ -3008,6 +3013,9 @@ class SdkHost {
   // use now (events_), told the device's region; it replaces the last space's.
   // Caller holds mutex_.
   void OpenReengageLocked();
+  // The sign-up name check over the api in use now (api_), with the form's
+  // listener; it closes the last one. Caller holds mutex_.
+  void OpenNetworkNameVcLocked();
   // sets the read handle to the state localState_ now names; called right
   // after each write of localState_, with mutex_ held
   void PublishLocalStateReadLocked();
@@ -3407,8 +3415,18 @@ class SdkHost {
   // A reference to providerLocationsVc_, null with no presented session; holds
   // drawerMutex_ only for the copy.
   std::shared_ptr<urnet::ProviderLocationsViewController> ProviderLocationsController();
+  // the sign-up form's name check listener (SetCreateNetworkNameListener),
+  // copied out under its own lock by the sdk thread that calls it. Declared
+  // before the Sub below, so the Sub is destroyed first.
+  std::mutex networkNameListenerMutex_;
+  std::function<void()> networkNameChanged_;
+  // guards networkNameVc_ and networkNameSub_: the form calls the check on the
+  // UI thread, which must not wait on mutex_. Taken after mutex_, never before.
+  std::mutex networkNameVcMutex_;
   // network-name availability at sign-up; api-scoped, so it survives logout
   std::optional<urnet::NetworkNameValidationViewController> networkNameVc_;
+  // its listener, which calls the form's (networkNameChanged_)
+  std::optional<urnet::Sub> networkNameSub_;
   std::vector<urnet::Sub> subs_;
   std::vector<urnet::Sub> presentationSubs_;
   bool presentationActive_ = false;
