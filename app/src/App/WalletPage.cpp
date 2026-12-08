@@ -482,7 +482,6 @@ WalletPage::~WalletPage() {
   if (connectFlow_.timer) connectFlow_.timer.Stop();
   if (rankingFlow_.timer) rankingFlow_.timer.Stop();
   if (consentFlow_.timer) consentFlow_.timer.Stop();
-  if (pointsPublicFlow_.timer) pointsPublicFlow_.timer.Stop();
   if (keyReminderTimer_) keyReminderTimer_.Stop();
   if (ctfWinsTimer_) ctfWinsTimer_.Stop();
   try {
@@ -494,7 +493,7 @@ WalletPage::~WalletPage() {
     // the sdk may already be gone at teardown
   }
   try {
-    ClosePointsBoard(/*deviceAlive=*/true);
+    ClosePointsBoard();
   } catch (...) {
     // the host may already be gone at teardown; nothing left to close on
   }
@@ -826,18 +825,13 @@ void WalletPage::ResetForSignOut() {
   leaderboardLoaded_ = false;
 
   // The points board's own-account facts are read straight into the header
-  // (RenderPointsHeader), so they clear ahead of the board's own reset; the
-  // edit markers go with them or the old session's local edit would outrank
-  // the next account's first `me`.
+  // (RenderPointsHeader), so they clear ahead of the board's own reset.
   pointsPublic_ = false;
   emojiTag_.clear();
-  ownFlagsClock_ = 0;
-  ownFlagsEditedAt_ = 0;
-  ownFlagsAppliedAt_ = 0;
-  // The controller was opened on this session's device; ClosePointsBoard
-  // closes it there, drops every row, page and `me` it holds, and re-renders
-  // the board empty.
-  ClosePointsBoard(/*deviceAlive=*/true);
+  // The controller was opened for this sign-in on its Api; ClosePointsBoard
+  // closes it, drops every row, page and `me` it holds, and re-renders the
+  // board empty.
+  ClosePointsBoard();
   // The Protocol board's rows, card and tile were this account's: every answer
   // still out for it is dropped, and the tile hides.
   protocol_->ResetForSignOut();
@@ -4015,14 +4009,6 @@ void WalletPage::ApplyRanking(urnet::NetworkRanking const& ranking, bool ok) {
   SetRankingToggle(rankingPublic_);
 }
 
-void WalletPage::ApplyRankingNamePublic(bool isPublic, uint64_t askedAt) {
-  // a local edit made after this was asked for wins until a newer answer
-  if (askedAt < ownFlagsEditedAt_) return;
-  pointsPublic_ = isPublic;
-  RenderPointsHeader();
-  SyncNameSwitches();
-}
-
 void WalletPage::SetRankingToggle(bool isPublic) {
   applyingRankingToggle_ = true;
   w_.LeaderboardPublicToggle().IsOn(isPublic);
@@ -4031,7 +4017,9 @@ void WalletPage::SetRankingToggle(bool isPublic) {
 
 void WalletPage::LoadLeaderboard() {
   if (!Sdk().IsLoggedIn()) return;  // the caller's guard is not the only one
-  if (pointsBoardShowing_) EnsurePointsBoard();
+  // the points controller on every board: its `me` is the one source of the
+  // "Show my network name" switch, the Protocol card's included
+  EnsurePointsBoard();
   w_.LeaderboardStatusText().Text(Loc("loading"));
   w_.LeaderboardStatusText().Visibility(Visibility::Visible);
 
@@ -4039,23 +4027,18 @@ void WalletPage::LoadLeaderboard() {
 
   auto queue = w_.DispatcherQueue();
   auto weak = w_.get_weak();
-  // the ranking also carries the shared name switch (points_leaderboard_public)
-  const uint64_t askedAt = ++ownFlagsClock_;
 
   Sdk().api().getNetworkLeaderboardRanking(
-      [queue, weak, askedAt](std::optional<urnet::GetNetworkRankingResult> result,
-                             std::optional<std::string> err) {
+      [queue, weak](std::optional<urnet::GetNetworkRankingResult> result,
+                    std::optional<std::string> err) {
         std::string error = err ? *err : std::string();
         if (error.empty() && result && result->error) error = result->error->message;
         const bool ok = result && result->network_ranking && error.empty();
         urnet::NetworkRanking ranking;
         if (ok) ranking = *result->network_ranking;
         if (!ok) urnw::LogError("leaderboard: ranking fetch failed: {}", error);
-        queue.TryEnqueue([weak, ranking, ok, askedAt] {
-          if (auto self = weak.get()) {
-            self->wallet().ApplyRanking(ranking, ok);
-            if (ok) self->wallet().ApplyRankingNamePublic(ranking.points_leaderboard_public, askedAt);
-          }
+        queue.TryEnqueue([weak, ranking, ok] {
+          if (auto self = weak.get()) self->wallet().ApplyRanking(ranking, ok);
         });
       });
 
@@ -4439,23 +4422,21 @@ void WalletPage::EnsurePointsBoard() {
     SettlePointsBoardPreview();
     return;
   }
-  // the controller lives on the device: no session or no device, no board
-  if (!Sdk().IsLoggedIn() || !Sdk().hasDevice()) {
-    ClosePointsBoard(/*deviceAlive=*/false);
+  // the controller lives on the session's Api, one per sign-in: no sign-in,
+  // no board. It needs no device (this app holds one only while a session is
+  // attached), so the board and both name switches work from sign-in.
+  if (!Sdk().IsLoggedIn() || !Sdk().apiReady()) {
+    ClosePointsBoard();
     w_.PointsStatusText().Text(Loc("please_login_to_urnetwork"));
     w_.PointsStatusText().Visibility(Visibility::Visible);
     return;
   }
-  const uint64_t device = Sdk().device().handle();
-  if (pointsVc_ && pointsVcDevice_ == device) return;  // still the device it was opened on
-  ClosePointsBoard(pointsVcDevice_ == device);
-  pointsVcDevice_ = device;
+  if (pointsVc_) return;  // open for this sign-in
   try {
-    pointsVc_.emplace(Sdk().device().openPointsLeaderboardViewController());
+    pointsVc_.emplace(Sdk().api().openPointsLeaderboardViewController());
   } catch (std::exception const& e) {
     urnw::LogError("points board: could not open the controller: {}", e.what());
     pointsVc_.reset();
-    pointsVcDevice_ = 0;
     w_.PointsStatusText().Text(Loc("something_went_wrong"));
     w_.PointsStatusText().Visibility(Visibility::Visible);
     return;
@@ -4478,17 +4459,17 @@ void WalletPage::EnsurePointsBoard() {
   ReadPointsBoard();
 }
 
-void WalletPage::ClosePointsBoard(bool deviceAlive) {
+void WalletPage::ClosePointsBoard() {
   pointsSub_.reset();  // unsubscribes
   if (pointsVc_) {
-    // the controller must be closed on the device that opened it; a device
-    // that is gone took its controllers with it
-    if (deviceAlive && Sdk().hasDevice() && Sdk().device().handle() == pointsVcDevice_) {
-      Sdk().device().closePointsLeaderboardViewController(*pointsVc_);
-    }
+    // opened on the Api, it closes on its own handle (an Api that is gone
+    // already ended it)
+    pointsVc_->close();
     pointsVc_.reset();
   }
-  pointsVcDevice_ = 0;
+  // the controller's busy states go with it
+  settingPointsPublic_ = false;
+  savingEmojiTag_ = false;
   pointsRows_.clear();
   pointsHasLoaded_ = false;
   pointsLoading_ = false;
@@ -4524,11 +4505,14 @@ void WalletPage::ReadPointsBoard() {
     pointsHasMoreBefore_ = pointsVc_->hasMoreBefore();
     if (auto me = pointsVc_->getMe()) {
       pointsMe_ = me->Row ? std::optional<PointsRow>(ToPointsRow(*me->Row)) : std::nullopt;
-      if (ownFlagsAppliedAt_ >= ownFlagsEditedAt_) {
-        pointsPublic_ = me->PointsLeaderboardPublic;
-        emojiTag_ = pointsMe_ ? pointsMe_->emojiTag : std::string();
-      }
+      // the switch and the tag are the controller's: it holds a change from
+      // the tap until a page asked after it lands, and puts the server's
+      // value back on failure
+      pointsPublic_ = me->PointsLeaderboardPublic;
+      emojiTag_ = pointsMe_ ? pointsMe_->emojiTag : std::string();
     }
+    settingPointsPublic_ = pointsVc_->isSettingPublic();
+    savingEmojiTag_ = pointsVc_->isSavingEmojiTag();
   } catch (std::exception const& e) {
     // a malformed document must never take the page down
     urnw::LogError("points board: reading the controller failed: {}", e.what());
@@ -5209,7 +5193,6 @@ void WalletPage::OnPointsRetry() {
     return;
   }
   if (pointsRows_.empty()) {
-    ownFlagsAppliedAt_ = ++ownFlagsClock_;  // the next `me` is newer than any local edit
     pointsVc_->refresh();
   } else {
     pointsVc_->loadMore();
@@ -5243,76 +5226,56 @@ void WalletPage::RequestNamePublic(bool requested) {
     SyncNameSwitches();
     return;
   }
-  if (settingPointsPublic_) {
-    SyncNameSwitches();  // one in flight: snap back
-    return;
-  }
   if (!CanCallApi()) {
     SyncNameSwitches();
     RefuseNoSession();
     return;
   }
-  settingPointsPublic_ = true;
-  SyncNameSwitches();
-
-  auto alive = alive_;
-  const uint32_t generation =
-      BeginFlow(pointsPublicFlow_, kApiTimeoutMs, [weak = w_.get_weak(), alive] {
-        if (!*alive) return;
-        if (auto self = weak.get()) {
-          auto& page = self->wallet();
-          page.settingPointsPublic_ = false;
-          page.SyncNameSwitches();
-          page.Notify(Loc("something_went_wrong"), InfoBarSeverity::Error);
-        }
-      });
-
-  urnet::SetPointsLeaderboardPublicArgs args;
-  args.public_ = requested;
+  EnsurePointsBoard();
+  if (!pointsVc_) {
+    SyncNameSwitches();
+    return;
+  }
+  // The sdk holds the new value in `me` from now on, reads the rows again on
+  // success and puts the server's value back on failure; it takes one change
+  // at a time (false, and no answer, while one is out). The answer only
+  // words a failure.
   auto queue = w_.DispatcherQueue();
   auto weak = w_.get_weak();
-  Sdk().api().setPointsLeaderboardPublic(
-      args, [queue, weak, alive, requested,
-             generation](std::optional<urnet::SetPointsLeaderboardPublicResult> result,
-                         std::optional<std::string> err) {
+  auto alive = alive_;
+  pointsVc_->setPublic(
+      requested, [queue, weak, alive](std::optional<urnet::SetPointsLeaderboardPublicResult> result,
+                                      std::optional<std::string> err) {
         std::string error = err ? *err : std::string();
         if (error.empty() && result && result->error) error = result->error->message;
         const bool ok = result && error.empty();
-        if (!ok) urnw::LogError("points board: setPointsLeaderboardPublic failed: {}", error);
-        queue.TryEnqueue([weak, alive, ok, requested, error, generation] {
+        if (!ok) urnw::LogError("points board: setPublic failed: {}", error);
+        queue.TryEnqueue([weak, alive, ok, error] {
           if (!*alive) return;
-          if (auto self = weak.get()) {
-            self->wallet().ApplyPointsPublicResult(generation, ok, requested, error);
-          }
+          if (auto self = weak.get()) self->wallet().ApplyPointsPublicResult(ok, error);
         });
       });
+  // both switches show the held value and the busy state now, or snap back
+  // when a change was already out
+  ReadPointsBoard();
 }
 
-void WalletPage::ApplyPointsPublicResult(uint32_t generation, bool ok, bool requested,
-                                         std::string const& serverError) {
-  if (!SettleFlow(pointsPublicFlow_, generation)) return;
-  settingPointsPublic_ = false;
+void WalletPage::ApplyPointsPublicResult(bool ok, std::string const& serverError) {
   if (ok) {
-    // the local value wins until a `me` newer than this edit lands
-    ownFlagsEditedAt_ = ++ownFlagsClock_;
-    pointsPublic_ = requested;
-    RenderPointsHeader();
-    SyncNameSwitches();
-    // both lists show or hide the own row's name; `me` is re-read too
-    if (pointsVc_) {
-      ownFlagsAppliedAt_ = ++ownFlagsClock_;
-      pointsVc_->refresh();
-    }
+    // the Protocol board's rows show or hide the own name too (the sdk reads
+    // the points rows and `me` again itself)
     protocol_->ReloadAfterNameChange();
     return;
   }
-  SyncNameSwitches();
   Notify(serverError.empty() ? Loc("something_went_wrong") : H(serverError),
          InfoBarSeverity::Error);
 }
 
 // Stores the tag (already normalized by the SDK), or an empty string to clear
-// it; `done` gets the server's message on failure, on the UI thread.
+// it, through the points controller (SetEmojiTag): it holds the new tag in
+// `me` from now on, reads the rows again on success and puts the server's tag
+// back on failure, one save at a time. `done` gets the server's message on
+// failure, on the UI thread.
 void WalletPage::SaveEmojiTag(std::string tag, std::function<void(std::string)> done) {
   if (savingEmojiTag_) return;
   if (!CanCallApi()) {
@@ -5320,39 +5283,27 @@ void WalletPage::SaveEmojiTag(std::string tag, std::function<void(std::string)> 
     done(urnw::Narrow(std::wstring{Loc("please_login_to_urnetwork")}));
     return;
   }
-  savingEmojiTag_ = true;
-  urnet::SetEmojiTagArgs args;
-  args.emoji_tag = tag;
+  EnsurePointsBoard();
+  if (!pointsVc_) {
+    done(urnw::Narrow(std::wstring{Loc("something_went_wrong")}));
+    return;
+  }
   auto queue = w_.DispatcherQueue();
-  auto weak = w_.get_weak();
   auto alive = alive_;
-  Sdk().api().setEmojiTag(
-      args, [queue, weak, alive, done](std::optional<urnet::SetEmojiTagResult> result,
-                                       std::optional<std::string> err) {
+  pointsVc_->setEmojiTag(
+      tag, [queue, alive, done](std::optional<urnet::SetEmojiTagResult> result,
+                                std::optional<std::string> err) {
         std::string error = err ? *err : std::string();
         if (error.empty() && result && result->error) error = result->error->message;
         if (error.empty() && !result) error = "set emoji tag: no result";
-        const std::string stored =
-            error.empty() && result && result->emoji_tag ? *result->emoji_tag : std::string();
         if (!error.empty()) urnw::LogError("points board: setEmojiTag failed: {}", error);
-        queue.TryEnqueue([weak, alive, done, error, stored] {
+        queue.TryEnqueue([alive, done, error] {
           if (!*alive) return;
-          auto self = weak.get();
-          if (!self) return;
-          auto& page = self->wallet();
-          page.savingEmojiTag_ = false;
-          if (error.empty()) {
-            page.ownFlagsEditedAt_ = ++page.ownFlagsClock_;
-            page.emojiTag_ = stored;
-            page.RenderPointsHeader();
-            if (page.pointsVc_) {
-              page.ownFlagsAppliedAt_ = ++page.ownFlagsClock_;
-              page.pointsVc_->refresh();
-            }
-          }
           if (done) done(error);
         });
       });
+  // the header shows the held tag and the busy state now
+  ReadPointsBoard();
 }
 
 winrt::fire_and_forget WalletPage::OnEditEmoji() {
@@ -5385,7 +5336,7 @@ winrt::fire_and_forget WalletPage::OnEditEmoji() {
 
 // --preview-ui: the board on its real empty state, with no controller
 void WalletPage::SettlePointsBoardPreview() {
-  ClosePointsBoard(/*deviceAlive=*/false);
+  ClosePointsBoard();
   pointsHasLoaded_ = true;
   w_.PointsStatusText().Text(Loc("points_leaderboard_empty"));
   w_.PointsStatusText().Visibility(Visibility::Visible);
