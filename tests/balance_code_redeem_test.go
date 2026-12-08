@@ -119,8 +119,8 @@ func TestBalanceCodeRedeemReadsTheBalanceOnce(t *testing.T) {
 // sheet confirms the sdk's redeemed outcome with a pro as "A year of Pro is
 // yours." or, for a year queued after a paid Pro period, the day it starts in
 // the user's locale. A gift this network already holds, which the sdk finds
-// in its redeemed-code list after a lost or refused answer, has only its end,
-// and confirms with the plain line. The field leaves room for a code in
+// in its redeemed-code list after a lost or refused answer, has the year the
+// list gives, and confirms the same way. The field leaves room for a code in
 // groups of four, as a card prints it. The redeemed-code list shows a gift as
 // "A year of Pro", never "+0 B".
 func TestBalanceCodeRedeemShowsAGiftsYearOfPro(t *testing.T) {
@@ -208,6 +208,48 @@ func TestBalanceCodeRedeemWordsTheDiscountedGiftRefusals(t *testing.T) {
 	}
 	taggedKeys := readCatalogTaggedKeys(string(tagged))
 	for _, key := range []string{"gift_redeem_error_own_gift", "gift_redeem_error_welcome_offer"} {
+		if reswValue(t, root, "en", key) == "" {
+			t.Errorf("en/Resources.resw has no %s", key)
+		}
+		if !taggedKeys[key] {
+			t.Errorf("%s is not tagged windows", key)
+		}
+	}
+}
+
+// Every outcome is worded from the sdk's kind, in the reader's language: a
+// code another network redeemed (redeemed_elsewhere, in practice a gift
+// someone else used) has its own line (balance_code_redeemed_elsewhere_message)
+// instead of the already-redeemed line, which says the data is on the
+// balance; and an invalid code is invalid_balance_code, never the server's
+// English words (the classification's refusal_message), which the sheet
+// showed before. Both lines are in the neutral catalog and tagged windows.
+func TestBalanceCodeRedeemWordsEveryOutcomeItself(t *testing.T) {
+	source := readAppSource(t, "BalanceSheets.cpp")
+	sheets := cryptoPayCode(source)
+	if want := "static_assert(std::string_view(urnet::BalanceCodeRedeemOutcomeRedeemedElsewhere)==kBalanceCodeRedeemOutcomeRedeemedElsewhere);"; !strings.Contains(sheets, want) {
+		t.Errorf("BalanceSheets.cpp: missing %s", want)
+	}
+	apply := cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", stripComments(source), "void RedeemCodeSheet::ApplyResult("))
+	for _, want := range []string{
+		`caseBalanceCodeRedeemNotice::RedeemedElsewhere:errorText_.Text(Loc("balance_code_redeemed_elsewhere_message"));break;`,
+		`caseBalanceCodeRedeemNotice::Invalid:errorText_.Text(Loc("invalid_balance_code"));break;`,
+	} {
+		if !strings.Contains(apply, want) {
+			t.Errorf("RedeemCodeSheet::ApplyResult: missing %s", want)
+		}
+	}
+	if strings.Contains(stripComments(source), "refusal_message") {
+		t.Error("BalanceSheets.cpp shows the server's words for a refused code")
+	}
+
+	root := repositoryRoot(t)
+	tagged, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "Strings", "windows-keys.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	taggedKeys := readCatalogTaggedKeys(string(tagged))
+	for _, key := range []string{"balance_code_redeemed_elsewhere_message", "invalid_balance_code"} {
 		if reswValue(t, root, "en", key) == "" {
 			t.Errorf("en/Resources.resw has no %s", key)
 		}

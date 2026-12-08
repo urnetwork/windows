@@ -3,6 +3,8 @@
 package tests
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -68,7 +70,7 @@ func TestPlanSurfacesDrawTheTiersTrial(t *testing.T) {
 		"constint64_ttrialDays=tier.yearlyTrialDays;trialDays_=trialDays;",
 		`reminderDay_.Text(hstring{Format("offer_timeline_day",trialDays-kReminderDaysBeforeCharge)});`,
 		`chargeDay_.Text(hstring{Format("offer_timeline_day",trialDays)});`,
-		`terms_.Text(0<trialDays?hstring{PluralFormat("offer_terms_first_year",trialDays,trialDays,first,regular)}:hstring{});`,
+		`terms_.Text(0<trialDays?hstring{PluralFormat("offer_terms_first_year",trialDays,trialDays,first,regular)}:hstring{Format("plan_terms_first_year_price",first,regular)});`,
 		"SetCardTermsShown(cardTermsShown_);")
 	requireCryptoPay(t, "OfferLines::SetCardTermsShown", cardBody("void OfferLines::SetCardTermsShown("),
 		"cardTermsShown_&&0<trialDays_?Visibility::Visible:Visibility::Collapsed;")
@@ -89,4 +91,36 @@ func TestPlanSurfacesDrawTheTiersTrial(t *testing.T) {
 	sheets := stripComments(readAppSource(t, "BalanceSheets.cpp"))
 	requireCryptoPay(t, "UpgradeSheet::ApplyPrices", cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", sheets, "void UpgradeSheet::ApplyPrices(")),
 		"offerLine_.Update(snapshot.offer,snapshot.tier);")
+}
+
+// With no trial the offer keeps its terms line: the first year, then the
+// renewal (plan_terms_first_year_price, as the mobile apps' plan picker says
+// it), without the trial's timeline; a coin's card still shows neither.
+// Before, the line was emptied and hidden whenever the trial was 0, so a
+// card offer stated no renewal price at all.
+func TestOfferTermsWithoutATrial(t *testing.T) {
+	card := stripComments(readAppSource(t, "OfferCard.cpp"))
+	cardBody := func(signature string) string {
+		return cryptoPayCode(definitionBody(t, "OfferCard.cpp", card, signature))
+	}
+	requireCryptoPay(t, "OfferLines::Update", cardBody("void OfferLines::Update("),
+		`:hstring{Format("plan_terms_first_year_price",first,regular)});`)
+	requireCryptoPayOrder(t, "OfferLines::SetCardTermsShown", cardBody("void OfferLines::SetCardTermsShown("),
+		"constVisibilityvisibility=cardTermsShown_?Visibility::Visible:Visibility::Collapsed;",
+		"constVisibilitytimelineVisibility=cardTermsShown_&&0<trialDays_?Visibility::Visible:Visibility::Collapsed;",
+		"if(timeline_)timeline_.Visibility(timelineVisibility);",
+		"if(terms_)terms_.Visibility(visibility);")
+
+	root := repositoryRoot(t)
+	tagged, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "Strings", "windows-keys.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !readCatalogTaggedKeys(string(tagged))["plan_terms_first_year_price"] {
+		t.Error("plan_terms_first_year_price is not tagged windows")
+	}
+	// two prices, in the order the line formats them
+	if value := reswValue(t, root, "en", "plan_terms_first_year_price"); !strings.Contains(value, "{0}") || !strings.Contains(value, "{1}") {
+		t.Errorf("en plan_terms_first_year_price = %q, want {0} and {1}", value)
+	}
 }

@@ -69,7 +69,7 @@ func TestSignUpReferralFieldIsTheSdksEntry(t *testing.T) {
 		"elseif(entry.verdict==urnet::ReferralCodeVerdictInvalid){",
 		`Loc("invalid_referral_code")`,
 		"elseif(entry.verdict==urnet::ReferralCodeVerdictCheckFailed){",
-		`Loc("something_went_wrong")`)
+		`Loc("referral_code_check_failed")`)
 
 	page := cryptoPayCode(readAppSource(t, "LoginPage.cpp"))
 	header := cryptoPayCode(readAppSource(t, "LoginPage.h"))

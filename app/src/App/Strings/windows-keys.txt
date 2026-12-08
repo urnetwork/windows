@@ -207,6 +207,7 @@ balance_code
 balance_code_already_redeemed_message
 balance_code_pro_year
 balance_code_redeemed
+balance_code_redeemed_elsewhere_message
 balance_code_transport_error
 balance_code_where_to_buy
 balance_codes_title
@@ -1172,6 +1173,7 @@ plan_monthly_equivalent_line
 plan_price_per_month
 plan_price_per_year
 plan_save_percent
+plan_terms_first_year_price
 please_login_to_urnetwork
 plus_amount
 plus_n_more
@@ -1197,6 +1199,7 @@ pro_features_stopped
 pro_features_stopped_message
 pro_features_upgrade_message
 processing_payment
+processing_subscription_balance
 product_updates_email_confirmed
 product_updates_email_consent
 product_updates_email_empty
@@ -1327,6 +1330,7 @@ referral_bonus
 referral_bonus_applied_2
 referral_celebration_detail
 referral_code_capped
+referral_code_check_failed
 referral_crowned_congrats
 referral_network
 referral_panel_detail
@@ -1334,7 +1338,7 @@ referral_panel_heading
 referral_panel_none
 referral_points
 referral_royal_welcome
-referral_royal_welcome_detail
+referral_royal_welcome_bonuses
 referral_royalty
 referral_share_message
 referral_toast_joined

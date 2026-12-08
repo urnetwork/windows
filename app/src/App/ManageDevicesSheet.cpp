@@ -78,7 +78,9 @@ managedevices::Snapshot PlainOf(urnet::ManageDevicesSnapshot const& snapshot) {
   plain.loading = snapshot.Loading;
   plain.removingClientId = snapshot.RemovingClientId.value_or("");
   plain.errorId = snapshot.ErrorId;
-  plain.addRetryCount = snapshot.AddRetryCount;
+  // the sdk times "Connecting this device…": a count above 0 kept it up until
+  // the sheet closed
+  plain.connectingThisDevice = snapshot.ConnectingThisDevice;
   // a device process on an older sdk sends none: no notice
   plain.proFeaturesPrompt = snapshot.ProFeatures ? snapshot.ProFeatures->Prompt : std::string();
   return plain;

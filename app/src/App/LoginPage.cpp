@@ -119,9 +119,12 @@ void LoginPage::Initialize() {
     });
   });
 
-  // resend-code cooldown: re-enable the resend button after 15s (macOS parity)
+  // resend-code hold: re-enable the resend button after the sdk's hold, the
+  // same on every app (urnet::defaultVerifyResendSettings)
   resendCooldownTimer_ = queue.CreateTimer();
-  resendCooldownTimer_.Interval(std::chrono::seconds(15));
+  const auto resend = urnet::defaultVerifyResendSettings();
+  resendCooldownTimer_.Interval(
+      std::chrono::milliseconds(resend ? resend->resend_hold_millis : 0));
   resendCooldownTimer_.IsRepeating(false);
   resendCooldownTimer_.Tick([weak = w_.get_weak()](auto const&, auto const&) {
     if (auto self = weak.get()) self->ResendCodeButton().IsEnabled(true);
@@ -865,6 +868,14 @@ void LoginPage::OnBonusCodeChanged(IInspectable const&, TextChangedEventArgs con
   if (bonusEntry_) bonusEntry_.setCode(urnw::Narrow(w_.BonusCodeBox().Text().c_str()));
 }
 
+void LoginPage::OnBonusCodeKeyDown(IInspectable const&, Input::KeyRoutedEventArgs const& args) {
+  // Enter checks the code now, without waiting out the check delay, as Done
+  // does on the other apps
+  if (args.Key() == winrt::Windows::System::VirtualKey::Enter && bonusEntry_) {
+    bonusEntry_.checkNow();
+  }
+}
+
 void LoginPage::OpenBonusEntry() {
   CloseBonusEntry();
   // the check needs no session (the form has none yet), only the Api
@@ -916,7 +927,10 @@ void LoginPage::ApplyBonusEntry(urnet::ReferralCodeEntrySnapshot const& entry) {
   } else if (entry.verdict == urnet::ReferralCodeVerdictInvalid) {
     kit::ApplySupportingText(line, Loc("invalid_referral_code"), kit::ValidationState::Invalid);
   } else if (entry.verdict == urnet::ReferralCodeVerdictCheckFailed) {
-    kit::ApplySupportingText(line, Loc("something_went_wrong"), kit::ValidationState::Invalid);
+    // no verdict: the code still goes with create, where the server checks it,
+    // so the line is a neutral note and not an error
+    kit::ApplySupportingText(line, Loc("referral_code_check_failed"),
+                             kit::ValidationState::NotChecked);
   } else {
     // unchecked (an empty field, or a code waiting out the check delay) or
     // checking: nothing to say yet
@@ -1053,12 +1067,15 @@ void LoginPage::SubmitVerifyCode() {
         self->VerifyCodeBox().Text(L"");
         // A sign-in the session cap or the client limit refused after the
         // code says what to do instead: the code was right, and "invalid"
-        // would send the user to retype it. A refused code says why in the
-        // server's words, and any other failure in this step's line
-        // (SignInFailureLine).
-        page.ShowLoginErrorFor(LoginStep::Verify,
-                               page.SignInFailureLine(r.error, r.refusalText,
-                                                      Loc("verify_input_invalid")));
+        // would send the user to retype it. Otherwise the sdk's kind of the
+        // failed verify (urnet::verifyRefusalKindFor) in this app's words: a
+        // refused code, or any other failure. Never the server's English.
+        const bool token = urnw::sessionlimit::SignInRefusalKey(r.error) != nullptr;
+        page.ShowLoginErrorFor(
+            LoginStep::Verify,
+            token ? page.MapAuthErrorForDisplay(r.error)
+            : r.verifyRefusalKind == urnet::VerifyRefusalKindCode ? Loc("verify_input_invalid")
+                                                                  : Loc("there_was_an_error_logging_in"));
       } else if (page.verifyIsNewNetwork_) {
         page.verifyIsNewNetwork_ = false;
         page.newNetworkPending_ = true;
@@ -1088,7 +1105,7 @@ void LoginPage::OnResendCode(IInspectable const&, RoutedEventArgs const&) {
       self->VerifyInfo().Severity(InfoBarSeverity::Success);
       self->VerifyInfo().Message(Loc("verification_code_sent"));
       self->VerifyInfo().IsOpen(true);
-      // 15s cooldown before another resend (macOS parity)
+      // the sdk's hold before another resend (urnet::defaultVerifyResendSettings)
       if (page.resendCooldownTimer_) page.resendCooldownTimer_.Start();
     });
   });

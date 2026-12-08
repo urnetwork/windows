@@ -454,11 +454,17 @@ void ConnectPage::OnConnectToggle(IInspectable const&, RoutedEventArgs const&) {
   // It wins over the disconnect rule — in the failed state the SDK still holds
   // a destination and the machine is still captured, so the gesture predicate
   // reads Disconnect, but the button SAYS Retry. Out of balance the action is
-  // Disconnect instead: a retry reconnects, which cannot succeed there.
+  // Disconnect instead: a retry reconnects, which cannot succeed there. With
+  // nothing connected, out of balance it is the upgrade, which opens the
+  // upgrade path and starts nothing (owner, 2026-12-08).
   const urnet::ConnectMainControl control = MainControl();
   const bool retry = control.Action == "RETRY";
   if (control.Action == "DISCONNECT") {
     Sdk().Disconnect();
+    return;
+  }
+  if (control.Action == "UPGRADE") {
+    w_.OpenUpgradeForBlockedConnect();
     return;
   }
   // (a disconnect without the retry is the Disconnect beside it,
@@ -466,8 +472,8 @@ void ConnectPage::OnConnectToggle(IInspectable const&, RoutedEventArgs const&) {
   // Out of balance a connect starts nothing and the upgrade path shows instead
   // (the sdk's start gate, SdkHost::AdmitStartConnect). Asked here, before the
   // optimistic "Connecting" below, so a blocked press does not flash it; the
-  // button is disabled in that state, so this is the hero and a press racing
-  // the push.
+  // control is the upgrade in that state, so this is a press racing the
+  // push.
   //
   // On a stale balance the sdk reads it first; once it admits the press, the
   // press connects to the selection directly through the SdkHost entry points
@@ -626,10 +632,13 @@ urnw::gesture::ServiceFacts ConnectPage::CurrentServiceFacts() const {
 
 urnet::ConnectMainControl ConnectPage::MainControl() const {
   // Windows reports no disconnect in flight: a Disconnect press leaves at once
-  // (the gesture predicate follows the service's capture)
+  // (the gesture predicate follows the service's capture). Out of balance
+  // includes the last balance read with nothing left (the sdk start gate's
+  // getOutOfBalance and getBalanceExhausted, as the rule takes them).
   return urnet::connectMainControlFor(RenderHealth() == urnw::health::State::Failed,
                                       ConnectActionIsDisconnect(),
-                                      /*disconnect_requested=*/false, w_.outOfBalance(),
+                                      /*disconnect_requested=*/false,
+                                      w_.outOfBalance() || w_.balanceExhausted(),
                                       w_.balanceConfirming())
       .value_or(urnet::ConnectMainControl{});
 }
@@ -1067,6 +1076,21 @@ winrt::Microsoft::UI::Xaml::Controls::InfoBarSeverity ConnectPage::ApplyUpdateRe
   return InfoBarSeverity::Error;
 }
 
+namespace {
+
+// This page's colour for each of the sdk's dot tones (urnet::connectDotToneFor):
+// the connect globe's added provider dots' green for connected, the status
+// yellow while connecting or processing, the coral of a failure for degraded
+// and failed, and the idle blue.
+urnw::colors::ThemeColor DotForTone(const std::string& tone) {
+  if (tone == urnet::ConnectDotToneConnected) return urnw::colors::kProviderGreen;
+  if (tone == urnet::ConnectDotToneConnecting) return urnw::colors::kStatusConnecting;
+  if (tone == urnet::ConnectDotToneFailure) return urnw::colors::kUrCoral;
+  return urnw::colors::kStatusIdle;
+}
+
+}  // namespace
+
 // The connect status line, its dot, and the button label — android
 // ConnectStatusIndicator parity. Until now StatusText read the SERVICE tunnel
 // state and said only "Connected"/"Disconnected", while the SDK's four-state
@@ -1101,6 +1125,15 @@ void ConnectPage::ApplyConnectStatus() {
   // balance is mid-flight, and showing a warning for it would be wrong.
   const bool processing = w_.balanceConfirming();
   const bool outOfBalance = w_.outOfBalance();
+  // The status row's notice and the dot's tone are the sdk's (owner,
+  // 2026-12-08): the processing line every app shows while a purchase is
+  // confirmed, and the tone of the state this page renders, degraded and
+  // failed in the failure colour. This page keeps its colour for each tone
+  // (DotForTone) and its own platform states' colours below.
+  const std::string statusNotice = urnet::connectStatusNoticeFor(processing);
+  const bool processingLine = statusNotice == urnet::ConnectStatusNoticeProcessing;
+  const urnw::colors::ThemeColor toneDot = DotForTone(urnet::connectDotToneFor(
+      std::string(urnw::health::ToDisplayState(render)), statusNotice));
   // the banner's message, kept current while it is open (ApplyBalanceWarningMessage);
   // a refused start waiting on the balance keeps it open on its own
   if (urnw::balance::BannerOpen(outOfBalance || w_.dataLimit(), w_.balanceRecovery())) {
@@ -1117,8 +1150,7 @@ void ConnectPage::ApplyConnectStatus() {
       // the provider count lives in its own line below (ProviderCountText),
       // where android folds it into this string — desktop has room for both
       text = Loc("connected");
-      // the connect globe's added provider dots' green (kProviderGreen)
-      dot = urnw::colors::kProviderGreen;
+      dot = toneDot;
       heroConnection = urnw::ConnectCanvas::State::Connected;
       break;
     case Health::Evaluating:
@@ -1128,7 +1160,7 @@ void ConnectPage::ApplyConnectStatus() {
       // dots keep telling the same story instead of freezing mid-evaluation
       // under a green headline.
       text = Adv("conn_finding_providers", L"Finding providers…");
-      dot = urnw::colors::kStatusConnecting;
+      dot = toneDot;
       heroConnection = urnw::ConnectCanvas::State::Connecting;
       break;
     case Health::Degraded:
@@ -1137,13 +1169,13 @@ void ConnectPage::ApplyConnectStatus() {
       // click the recovery does not need. (Disconnect IS one click away — the
       // button below reads connectStatus_, which is still active here.)
       text = Adv("conn_degraded", L"Connection degraded — reconnecting");
-      dot = urnw::colors::kUrCoral;
+      dot = toneDot;
       heroConnection = urnw::ConnectCanvas::State::Connecting;
       break;
     case Health::Connecting:
       // android maps DESTINATION_SET and CONNECTING to one connecting state
       text = Loc("connecting_status_indicator");
-      dot = urnw::colors::kStatusConnecting;
+      dot = toneDot;
       heroConnection = urnw::ConnectCanvas::State::Connecting;
       break;
     case Health::Failed:
@@ -1153,7 +1185,7 @@ void ConnectPage::ApplyConnectStatus() {
       // its error form — this is a settled failure, not a transition, and the
       // climbing-dots animation would contradict the words.
       text = Adv("conn_failed", L"Couldn't connect");
-      dot = urnw::colors::kUrCoral;
+      dot = toneDot;
       heroConnection = urnw::ConnectCanvas::State::Error;
       break;
     case Health::NoService:
@@ -1196,7 +1228,7 @@ void ConnectPage::ApplyConnectStatus() {
         break;
       }
       text = Loc("disconnected");
-      dot = urnw::colors::kStatusIdle;
+      dot = toneDot;
       heroConnection = urnw::ConnectCanvas::State::Disconnected;
       break;
   }
@@ -1210,13 +1242,21 @@ void ConnectPage::ApplyConnectStatus() {
   // user picks one; the location and the setting stay as they are. The
   // decision is the SDK's (ConnectViewController.getPostQuantumUnavailable),
   // so this only renders it, never over a connection that has providers.
-  const bool postQuantumNotice = postQuantumUnavailable_ && render != Health::Connected;
+  // The processing line outranks it, as it does on every app.
+  const bool postQuantumNotice =
+      postQuantumUnavailable_ && render != Health::Connected && !processingLine;
   if (postQuantumNotice) {
     text = hstring{urnw::Format("post_quantum_no_exits",
                                 urnw::Widen(postQuantumUnavailableLocation_))};
     dot = urnw::colors::kUrCoral;
     // a settled state, not a transition: no climbing dots
     heroConnection = urnw::ConnectCanvas::State::Error;
+  }
+  // ---- a purchase being confirmed: the sdk's notice, the same line on every
+  // app, over the connection's words and this platform's own states ---------
+  if (processingLine) {
+    text = Loc("processing_subscription_balance");
+    dot = toneDot;
   }
   w_.PostQuantumNoticeActions().Visibility(postQuantumNotice ? Visibility::Visible
                                                              : Visibility::Collapsed);
@@ -1335,16 +1375,18 @@ void ConnectPage::ApplyConnectStatus() {
   //
   // Out of balance the button keeps its Disconnect and that press stays
   // enabled: it used to be disabled with the connect, which left a machine
-  // captured with no exit and no way out but the tray. The action, whether a
-  // press is taken and the Disconnect beside Retry are the SDK's rule
-  // (MainControl).
+  // captured with no exit and no way out but the tray. With nothing connected,
+  // out of balance the button is the upgrade, "Insufficient balance", where it
+  // was a disabled Connect (owner, 2026-12-08). The action, whether a press is
+  // taken and the Disconnect beside Retry are the SDK's rule (MainControl).
   const urnet::ConnectMainControl control = MainControl();
   const bool failedAction = control.Action == "RETRY";
   const bool disconnectAction = control.Action == "DISCONNECT";
-  w_.ConnectButton().Content(failedAction
-                                 ? LocBox("retry")
-                                 : (disconnectAction ? LocBox("disconnect")
-                                                     : LocBox("connect")));
+  const bool upgradeAction = control.Action == "UPGRADE";
+  w_.ConnectButton().Content(failedAction       ? LocBox("retry")
+                             : disconnectAction ? LocBox("disconnect")
+                             : upgradeAction    ? LocBox("insufficient_balance")
+                                                : LocBox("connect"));
   // always enabled while shown: a Disconnect is never blocked
   w_.ConnectFailedDisconnectButton().Visibility(control.DisconnectBeside ? Visibility::Visible
                                                                           : Visibility::Collapsed);
@@ -1368,7 +1410,7 @@ void ConnectPage::ApplyConnectStatus() {
   // health switch above so it CANNOT disagree with the words; the two balance
   // states still layer over it, exactly as before.
   auto heroState = heroConnection;
-  if (processing) {
+  if (processingLine) {
     heroState = urnw::ConnectCanvas::State::Processing;
   } else if (outOfBalance || w_.dataLimit()) {
     heroState = urnw::ConnectCanvas::State::Error;
@@ -1388,10 +1430,10 @@ void ConnectPage::ApplyConnectStatus() {
   // The SDK's rule (MainControl; owner, 2026-12-08): a press that disconnects
   // is always taken — a connection still being made can be disconnected at
   // once, where this page used to hold its Disconnect disabled for the first
-  // 8 s of every CONNECTING — and a press that connects, Retry included, is
-  // refused out of balance and while a purchase is being confirmed, the two
-  // cases in which there is nothing a connect press can do. The hero runs the
-  // same press (OnConnectToggle), so it follows the same rule.
+  // 8 s of every CONNECTING — the upgrade is always taken, and a press that
+  // connects, Retry included, is refused while a purchase is being confirmed.
+  // The hero runs the same press (OnConnectToggle), so it follows the same
+  // rule.
   w_.ConnectButton().IsEnabled(control.Enabled);
   w_.ConnectHero().IsEnabled(control.Enabled);
 

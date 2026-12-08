@@ -1102,6 +1102,10 @@
     <value>Ο κωδικός υπολοίπου εξαργυρώθηκε.</value>
     <comment>Confirmation shown after a balance code is redeemed.</comment>
   </data>
+  <data name="balance_code_redeemed_elsewhere_message" xml:space="preserve">
+    <value>Αυτός ο κωδικός έχει ήδη εξαργυρωθεί από άλλον λογαριασμό.</value>
+    <comment>Redeem balance code: the server answered that this code was already redeemed, and it is not on this account's list of redeemed codes, so another account redeemed it. In practice a gift code (a year of Pro), which someone else already used. Nothing changed on this account. Distinct from balance_code_already_redeemed_message, which is for a code this account redeemed. In the redeem flow of the apps and ur.io.</comment>
+  </data>
   <data name="balance_code_transport_error" xml:space="preserve">
     <value>Δεν μπορέσαμε να επικοινωνήσουμε με τον διακομιστή — ελέγξτε τη σύνδεσή σας. Αν χρεωθήκατε, ο κωδικός ίσως έχει ήδη εφαρμοστεί· ελέγξτε το υπόλοιπό σας πριν δοκιμάσετε ξανά.</value>
     <comment>Redeem balance code: the request never got a server answer (network failure). Must NOT be worded as 'bad code' -- the redeem may have committed server-side, so tell the user to check their balance before retrying.</comment>
@@ -2291,6 +2295,10 @@
   <data name="country_multipliers" xml:space="preserve">
     <value>Πολλαπλασιαστές χώρας</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="crash_report_prompt" xml:space="preserve">
+    <value>Η εφαρμογή έκλεισε απροσδόκητα. Αποστολή της αναφοράς κατάρρευσης για να μας βοηθήσετε να διορθώσουμε το πρόβλημα;</value>
+    <comment>The dialog the app shows when it starts after it closed unexpectedly (it crashed) and crash reports are stored on the device: asks whether to send them so the problem can be fixed. It is the dialog's only text, over two buttons: Send and Don't send (dont_send). Nothing is sent unless the user taps Send.</comment>
   </data>
   <data name="create" xml:space="preserve">
     <value>Δημιουργία</value>
@@ -4439,6 +4447,10 @@
   <data name="dont_see_it" xml:space="preserve">
     <value>Δεν το βλέπεις;</value>
     <comment>Prompt shown when user doesn't see the verification email or SMS.</comment>
+  </data>
+  <data name="dont_send" xml:space="preserve">
+    <value>Μη αποστολή</value>
+    <comment>Button of the crash report dialog (crash_report_prompt), beside Send (send): the crash reports are not sent, and are deleted from the device.</comment>
   </data>
   <data name="earn_more_bullet_stay_connected" xml:space="preserve">
     <value>Μείνετε συνδεδεμένοι καθημερινά = Κερδίστε έως {} GiB/ημέρα</value>
@@ -7075,7 +7087,7 @@
   </data>
   <data name="plan_terms_first_year_price" xml:space="preserve">
     <value>{0} για τον πρώτο χρόνο, μετά {1}/έτος. Ακύρωση οποιαδήποτε στιγμή.</value>
-    <comment>Plan picker terms line for the yearly plan with a first-year offer and no free trial. {first_year_price} and {yearly_price} are formatted prices, for example $39.99.</comment>
+    <comment>Plan picker terms line for the yearly plan with a first-year offer and no free trial (on Windows and Linux, the welcome offer's terms line when the plan has no trial). {first_year_price} and {yearly_price} are formatted prices, for example $39.99.</comment>
   </data>
   <data name="plan_terms_yearly.one" xml:space="preserve">
     <value>{0} ημέρα δωρεάν, έπειτα {1}/έτος. Ακύρωση οποτεδήποτε.</value>
@@ -7921,6 +7933,10 @@
     <value>Αυτός ο κωδικός έχει εξαντληθεί</value>
     <comment>Call to action</comment>
   </data>
+  <data name="referral_code_check_failed" xml:space="preserve">
+    <value>Δεν ήταν δυνατός ο έλεγχος αυτού του κωδικού. Θα ελεγχθεί όταν δημιουργήσετε το δίκτυό σας.</value>
+    <comment>Sign-up: the neutral note under the optional referral code field when its check could not reach the server (the sdk's ReferralCodeVerdictCheckFailed). Not an error and not a verdict on the code: the code still goes with network create, and the server checks it there.</comment>
+  </data>
   <data name="referral_code_load_failed" xml:space="preserve">
     <value>Δεν ήταν δυνατή η φόρτωση του κωδικού παραπομπής σας.</value>
     <comment>Shown in the referral panel in place of the code when fetching the referral code failed; a Retry button follows.</comment>
@@ -7969,9 +7985,9 @@
     <value>Βασιλικό καλωσόρισμα!</value>
     <comment>Celebration headline shown the moment a referral code is accepted (signup bonus sheet and the settings referral sheet). Royal king-frog theme, matches the ur.io referral panel.</comment>
   </data>
-  <data name="referral_royal_welcome_detail" xml:space="preserve">
-    <value>Η παραπομπή επιβεβαιώθηκε — εσύ και ο φίλος σου παίρνετε από +{} GiB/ημέρα δωρεάν δεδομένα, για πάντα.</value>
-    <comment>Detail line under the royal-welcome headline when a referral code is accepted. {data} is the daily bonus in GiB each side earns (pro.yml referral, currently 3).</comment>
+  <data name="referral_royal_welcome_bonuses" xml:space="preserve">
+    <value>Η παραπομπή επιβεβαιώθηκε — παίρνεις +{0} GiB/ημέρα και ο φίλος σου +{1} GiB/ημέρα δωρεάν δεδομένα, για πάντα.</value>
+    <comment>Detail line under the royal-welcome headline when a referral code is accepted. {you} is the daily bonus in GiB the network that entered the code earns (pro.yml referred_bonus); {friend} is the daily bonus its referrer earns for the referral (pro.yml referral_bonus). Both come from the referral terms the server reports, currently 3 each.</comment>
   </data>
   <data name="referral_royalty" xml:space="preserve">
     <value>Είστε αστέρι στις παραπομπές!</value>

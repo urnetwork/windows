@@ -96,6 +96,10 @@ struct AuthResult {
   // timeout, a refusal by HTTP status). A single sign-on's refusal carries the
   // server's words or the provider's own line (SignInRefusalWords).
   std::string refusalText;
+  // A failed verify (SdkHost::VerifyCode): the sdk's kind for it
+  // (urnet::verifyRefusalKindFor), which the verify step words in this app's
+  // line, never the server's English (owner 2026-12-08). "" otherwise.
+  std::string verifyRefusalKind;
 };
 
 // Outcome of the authLogin account discovery (macOS LoginInitialViewModel
@@ -1878,7 +1882,17 @@ class SdkHost {
   // The providers with an identity-verified e2e session, joined by egress
   // client id onto the provider-locations rows to badge the encrypted ones.
   // Same signal-only-listener + value-compare discipline as the locations feed.
+  // The rows are the sdk PostQuantumIdentityViewController's, with the
+  // canonical hash and its display forms.
   std::vector<ProviderIdentityRow> CurrentProviderIdentities();
+  // The SDK's PostQuantumIdentityViewController for this session: the device's
+  // own identity row and the providers' (getOwnIdentity,
+  // getProviderIdentityRows), whose hash forms every app draws as they are,
+  // and the listener Settings > Post-quantum identity follows while it shows.
+  // A SHARED reference, as ExtenderController's: its getters are DeviceRemote
+  // rpcs a caller makes off the UI thread, and the teardown may drop the
+  // host's reference meanwhile. Null with no presented session.
+  std::shared_ptr<urnet::PostQuantumIdentityViewController> PostQuantumIdentityController();
   // Drop a provider by its EGRESS client id and stop it being re-discovered for
   // the rest of this connection. Returns at once, as the drawer mutations do:
   // the removal is an rpc to the service, so it runs on the write worker
@@ -1995,18 +2009,11 @@ class SdkHost {
   // Null with no session -- the controller is opened from the device, and the
   // account section shows the NoDevice state rather than an editable form
   // backed by nothing.
-  std::shared_ptr<urnet::ExtenderViewController> ExtenderController();
   // The LEGACY single private extender (K6: "stays as an advanced field with
-  // its exclusive override"). It is a network-space VALUE, not one of the three
-  // the view controller edits, so it is read and written here.
-  //
-  // The write is safe against a live session: the space manager applies a
-  // change confined to the EXTENDER values -- and NetExtender is one of them --
-  // in place, restarting the space's network client and node rather than
-  // rebuilding the space, so the DeviceRemote bound to it and everything
-  // derived from it stay valid. An empty ip clears the override.
-  std::optional<urnet::NetExtender> CurrentNetExtender();
-  bool SetNetExtender(const std::optional<urnet::NetExtender>& value);
+  // its exclusive override") is read and saved through this controller too
+  // (getPrivateExtender, setPrivateExtender): the sdk's one save, in place on
+  // the device's space, with nothing written for an unchanged value.
+  std::shared_ptr<urnet::ExtenderViewController> ExtenderController();
   // "Reset extenders" (Account > Extenders; connect EXTENDER.md E7): this
   // installation's extender state back to a fresh install's. The app's own
   // space resets first (NetworkSpace::resetExtenders): everything it learned
@@ -2232,8 +2239,6 @@ class SdkHost {
   // Names a device, or with an empty label removes its name; the sdk trims the
   // label and cuts it to 64 characters.
   void SetHotspotProxyDeviceLabel(const std::string& deviceId, const std::string& label);
-  // The focus device (a link's), or "" once the sheet has shown it.
-  void SetHotspotProxyFocusDeviceId(const std::string& deviceId);
   // The DNS editor's Update: written only while the device's settings are
   // still `opened`, the reading the editor opened on (EditorApply.h); the
   // views take the device's reading either way.
@@ -3411,6 +3416,9 @@ class SdkHost {
   // takes for cache reads, and the ordering mutex_ -> drawerMutex_ is the one
   // every Publish* already uses, so this adds no new lock order.
   std::shared_ptr<urnet::ExtenderViewController> extenderVc_;
+  // the post quantum identity rows; shared_ptr under drawerMutex_, as
+  // extenderVc_ is: see PostQuantumIdentityController()
+  std::shared_ptr<urnet::PostQuantumIdentityViewController> pqiVc_;
   // per-peer contract rows: this single-feed VC (the client feed) owns the
   // egress+ingress coalescing, renewal atomicity, per-peer aggregation, the
   // closing/eject lifecycle, the at-top activity sort, the scrolled-away freeze,
