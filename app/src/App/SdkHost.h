@@ -389,9 +389,12 @@ struct BlockActionItem {
   bool hasRouteOverride = false;
   int64_t packetCount = 0;
   int64_t byteCount = 0;
-  // what decided the action (sdk BlockAction.Reason, a BlockActionReason value;
-  // "" for ordinary provider-routed traffic). See BlockActionReason.h.
-  std::string reason;
+  // the split rules row's reading, the sdk's (BlockActionViewController rows'
+  // BlockAction.SafetyRule and .OffersRouteLocal): the URnetwork safety rules
+  // decided the action (the "Safety rule" chip), and the row offers "Route
+  // locally" (a safety drop the kill switch blocked, no override deciding it)
+  bool safetyRule = false;
+  bool offersRouteLocal = false;
 };
 
 inline bool operator==(const BlockActionItem& a, const BlockActionItem& b) {
@@ -400,7 +403,8 @@ inline bool operator==(const BlockActionItem& a, const BlockActionItem& b) {
          a.matchedIps == b.matchedIps && a.block == b.block && a.local == b.local &&
          a.overrideId == b.overrideId && a.hasBlockOverride == b.hasBlockOverride &&
          a.hasRouteOverride == b.hasRouteOverride && a.packetCount == b.packetCount &&
-         a.byteCount == b.byteCount && a.reason == b.reason;
+         a.byteCount == b.byteCount && a.safetyRule == b.safetyRule &&
+         a.offersRouteLocal == b.offersRouteLocal;
 }
 inline bool operator!=(const BlockActionItem& a, const BlockActionItem& b) {
   return !(a == b);
