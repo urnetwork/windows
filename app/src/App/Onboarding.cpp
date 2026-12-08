@@ -256,7 +256,7 @@ void Onboarding::ApplyPrices() {
   if (auto root = welcomeOffer_.Root()) {
     // while a coin is selected only its deadline stays (ApplyMethod)
     root.Visibility(showOffer ? Visibility::Visible : Visibility::Collapsed);
-    if (showOffer) welcomeOffer_.Update(offer, tier, kFreeTrialDays);
+    if (showOffer) welcomeOffer_.Update(offer, tier);
   }
   // the final page always prints the offer's numbers (a page the holdout never sees);
   // the headline states the offer itself, 25% off the first year ("3 months of
@@ -276,9 +276,12 @@ void Onboarding::ApplyPrices() {
         "offer_then_regular_price", Widen(FormatMoney(offer.regularYear, offer.currency)))});
   }
   if (offerTrial_) {
-    offerTrial_.Text(hstring{Format("includes_free_trial_days", kFreeTrialDays)});
+    // the server's trial; no trial line while it states none (ApplyMethod)
+    offerTrial_.Text(0 < tier.yearlyTrialDays
+                         ? hstring{Format("includes_free_trial_days", tier.yearlyTrialDays)}
+                         : hstring{});
   }
-  offerLines_.Update(offer, tier, kFreeTrialDays);
+  offerLines_.Update(offer, tier);
   ApplyOfferCta();
   // the payment-method rows from the same snapshot (their coins can come and
   // go with any fetch)
@@ -376,7 +379,10 @@ void Onboarding::ApplyMethod(std::string const& method) {
   offerLines_.SetCardTermsShown(cardTerms);
   const Visibility cardOnly = cardTerms ? Visibility::Visible : Visibility::Collapsed;
   if (offerThen_) offerThen_.Visibility(cardOnly);
-  if (offerTrial_) offerTrial_.Visibility(cardOnly);
+  if (offerTrial_) {
+    offerTrial_.Visibility(cardTerms && 0 < balance_.tier.yearlyTrialDays ? Visibility::Visible
+                                                                         : Visibility::Collapsed);
+  }
   ApplyPlanCta(plans_.Yearly());
   ApplyOfferCta();
   const Visibility coinOnly = coin ? Visibility::Visible : Visibility::Collapsed;
@@ -388,6 +394,11 @@ void Onboarding::ApplyOfferCta() {
   if (!offerCta_) return;
   if (cryptopay::IsCoin(method_)) {
     offerCta_.Content(winrt::box_value(hstring{Format("crypto_pay_button", PaymentMethodName(method_))}));
+    return;
+  }
+  // the trial only while the server states one
+  if (balance_.tier.yearlyTrialDays <= 0) {
+    offerCta_.Content(winrt::box_value(Loc("subscribe")));
     return;
   }
   const OfferView& offer = balance_.offer;
@@ -928,7 +939,7 @@ void Onboarding::ApplyPlanCta(bool yearly) {
     checkoutButton_.Content(winrt::box_value(hstring{Format("crypto_pay_button", PaymentMethodName(method_))}));
     return;
   }
-  checkoutButton_.Content(winrt::box_value(PlanPicker::CtaLabel(yearly)));
+  checkoutButton_.Content(winrt::box_value(PlanPicker::CtaLabel(yearly, plans_.TrialDays())));
 }
 
 StackPanel Onboarding::BuildWelcome() {
@@ -976,7 +987,7 @@ StackPanel Onboarding::BuildWelcome() {
     if (auto self = weak.lock()) self->ChooseMethod(method);
   };
 
-  checkoutButton_ = MakePrimaryButton(PlanPicker::CtaLabel(plans_.Yearly()));
+  checkoutButton_ = MakePrimaryButton(PlanPicker::CtaLabel(plans_.Yearly(), plans_.TrialDays()));
   checkoutButton_.Margin(Thickness{0, 16, 0, 0});
   checkoutButton_.Click([weak = weak_from_this()](auto const&, auto const&) {
     if (auto self = weak.lock()) self->StartCheckout(self->plans_.Yearly());

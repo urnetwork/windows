@@ -1781,7 +1781,7 @@ func TestUiThreadFileWorkWiring(t *testing.T) {
 	quitRequireSequence(t, "ConnectPage::WireDrawerFeeds's SetExitLocationPreferencesHandler",
 		handlerSource(t, "ConnectPage::WireDrawerFeeds", feeds, "sdk.SetExitLocationPreferencesHandler([queue, weak] {"),
 		quote("queue.TryEnqueue([weak] {"), quote("page.ApplyFavoriteStar();"),
-		quote("page.locationSheet_->Update(page.locations_, page.peers_);"))
+		quote("page.locationSheet_->Update(page.locationsSnapshot_, page.peers_);"))
 	toggle := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ToggleFavorite() {")
 	provideRequire(t, "ConnectPage::ToggleFavorite", toggle,
 		"Sdk().SetFavoriteLocation(*starLocation_, !favoriteShown_, nullptr);")

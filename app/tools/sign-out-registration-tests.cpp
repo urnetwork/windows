@@ -157,6 +157,13 @@ using AuthNetworkClientCallback = std::function<void(std::optional<AuthNetworkCl
   return text.empty() || code ? std::string() : text;
 }
 
+// The words a sign-in screen shows for a failed sign-in call (sdk
+// SignInErrorText): none for a call that failed, else the refusal's words.
+[[maybe_unused]] inline std::string signInErrorText(const std::string& callError,
+                                                    const std::string& refusal) {
+  return callError.empty() ? signInRefusalText(refusal) : std::string();
+}
+
 // The words of a browser return the server refused, a Finish error whose code
 // is failed; "" for any other (sdk BrowserSignInRefusalText).
 [[maybe_unused]] inline std::string browserSignInRefusalText(const std::string& errorMessage) {
@@ -214,6 +221,8 @@ struct AuthResult {
   int verify_send = 0;
   bool auth_needs_network = false, wallet_needs_network = false;
   std::string network_name = {};
+  bool apiFailed = false;
+  std::string refusalText = {};
 };
 int VerifySendNoticeOf(const std::optional<urnet::Error>&) { return 0; }
 std::string NormalizeSeedphrase(const std::string& value) { return value; }
@@ -358,12 +367,12 @@ struct AuthCallback {
 struct SdkHost {
   struct DeferredSignIn { std::string byJwt; std::function<void(AuthResult)> done; std::uint64_t epoch = 0; };
   enum class LoginRoute { Error, Login, Password, IncorrectAuth, Create };
-  struct LoginRouting { LoginRoute route = LoginRoute::Error; std::string userAuth, error, authAllowed; };
+  struct LoginRouting { LoginRoute route = LoginRoute::Error; std::string userAuth, error, authAllowed, refusalText; };
   struct CreateNetworkParams {
     bool useWalletAuth = false, useAuthJwt = false, terms = true;
     std::string networkName, userAuth, password, referralCode;
   };
-  struct InstantAccount { bool ok = false; std::string error, seedphrase; };
+  struct InstantAccount { bool ok = false; std::string error, seedphrase, refusalText; };
   struct ApprovedNetwork {
     enum class Failure { None, Transport, Refused };
     bool ok = false;
@@ -1191,6 +1200,143 @@ void TestARefusedSignInShowsTheServersWords() {
         "networkCreate's session cap refusal stays its token");
 }
 
+// What a failed sign-in's screen and the auth state relay are handed, through
+// the production password, code, verify and recovery phrase bodies over the
+// sdk's rule (SignInErrorText, owner 2026-12-08): the server's words for a
+// refusal, nothing for a refusal by code or for a call that failed, so the
+// screen shows its own line, and the call's raw words kept only for the log and
+// the can't-reach check. These paths handed the screen and the relay the call's
+// error as Go wrote it, and a bare code as it came.
+struct FailedSignIn {
+  std::string error;
+  std::string refusalText;
+  bool apiFailed = false;
+  std::string relayed = "<no error relayed>";
+};
+
+template <class Start, class Answer>
+FailedSignIn FailSignIn(Start start, Answer answer) {
+  SdkHost host;
+  FailedSignIn shown;
+  host.onAuth_ = AuthCallback{[&shown](AuthState state, const std::string& error, std::uint64_t) {
+    if (state == AuthState::Error) shown.relayed = error;
+  }};
+  start(host, [&shown](AuthResult result) {
+    shown.error = result.error;
+    shown.refusalText = result.refusalText;
+    shown.apiFailed = result.apiFailed;
+  });
+  answer(host);
+  return shown;
+}
+
+FailedSignIn PasswordSignInFailed(std::optional<urnet::Error> refusal, std::optional<std::string> callError) {
+  return FailSignIn(
+      [](SdkHost& host, std::function<void(AuthResult)> done) {
+        host.LoginWithPassword("person@example.com", "synthetic-password", std::move(done));
+      },
+      [&](SdkHost& host) {
+        if (callError) {
+          host.api.passwords.at(0)(std::nullopt, callError);
+          return;
+        }
+        urnet::AuthLoginWithPasswordResult result;
+        result.error = refusal;
+        host.api.passwords.at(0)(result, std::nullopt);
+      });
+}
+
+FailedSignIn CodeSignInFailed(std::optional<urnet::Error> refusal, std::optional<std::string> callError) {
+  return FailSignIn(
+      [](SdkHost& host, std::function<void(AuthResult)> done) {
+        host.LoginWithCode("synthetic-code", std::move(done));
+      },
+      [&](SdkHost& host) {
+        if (callError) {
+          host.api.codes.at(0)(std::nullopt, callError);
+          return;
+        }
+        urnet::AuthCodeLoginResult result;
+        result.error = refusal;
+        host.api.codes.at(0)(result, std::nullopt);
+      });
+}
+
+FailedSignIn VerifyFailed(std::optional<urnet::Error> refusal, std::optional<std::string> callError) {
+  return FailSignIn(
+      [](SdkHost& host, std::function<void(AuthResult)> done) {
+        host.VerifyCode("person@example.com", "123456", std::move(done));
+      },
+      [&](SdkHost& host) {
+        if (callError) {
+          host.api.verifies.at(0)(std::nullopt, callError);
+          return;
+        }
+        urnet::AuthVerifyResult result;
+        result.error = refusal;
+        host.api.verifies.at(0)(result, std::nullopt);
+      });
+}
+
+FailedSignIn SeedphraseSignInFailed(std::optional<urnet::Error> refusal, std::optional<std::string> callError) {
+  return FailSignIn(
+      [](SdkHost& host, std::function<void(AuthResult)> done) {
+        host.LoginWithSeedphrase("synthetic phrase", std::move(done));
+      },
+      [&](SdkHost& host) {
+        if (callError) {
+          host.api.logins.at(0)(std::nullopt, callError);
+          return;
+        }
+        urnet::AuthLoginResult result;
+        result.error = refusal;
+        host.api.logins.at(0)(result, std::nullopt);
+      });
+}
+
+void TestAFailedSignInShowsTheSdksWords() {
+  const std::string offline =
+      "Post \"https://api.example/auth/login-with-password\": dial tcp: lookup api.example: no such host";
+  const std::string byStatus = "400 Bad Request: invalid_request";
+  const std::string wrongPassword = "Invalid user or password.";
+  const auto check = [](const FailedSignIn& got, const std::string& error, const std::string& words,
+                        const std::string& relayed, const std::string& what) {
+    Check(got.apiFailed, what + ": an api failure");
+    Check(got.error == error, what + ": the raw error kept for the log, want \"" + error + "\", got \"" +
+                                  got.error + "\"");
+    Check(got.refusalText == words, what + ": the screen's words, want \"" + words + "\", got \"" +
+                                        got.refusalText + "\"");
+    Check(got.relayed == relayed, what + ": the relay's words, want \"" + relayed + "\", got \"" +
+                                      got.relayed + "\"");
+  };
+  // the call failed: no words, on the screen or through the relay
+  check(PasswordSignInFailed(std::nullopt, offline), offline, "", "",
+        "a password sign-in offline shows the screen's own line");
+  check(PasswordSignInFailed(std::nullopt, byStatus), byStatus, "", "",
+        "a password sign-in refused by HTTP status shows the screen's own line");
+  check(CodeSignInFailed(std::nullopt, offline), offline, "", "",
+        "a code sign-in offline shows the screen's own line");
+  check(SeedphraseSignInFailed(std::nullopt, offline), offline, "", "",
+        "a recovery phrase sign-in offline shows the screen's own line");
+  check(VerifyFailed(std::nullopt, offline), offline, "", "", "a verify offline shows the screen's own line");
+  // the server refused: its words when a person can read them
+  check(PasswordSignInFailed(urnet::Error{wrongPassword}, std::nullopt), wrongPassword, wrongPassword,
+        wrongPassword, "a wrong password shows the server's words");
+  check(PasswordSignInFailed(urnet::Error{"invalid_request"}, std::nullopt), "invalid_request", "", "",
+        "a password sign-in refused with a bare code shows the screen's own line");
+  check(CodeSignInFailed(urnet::Error{"This code has expired. Create a new one."}, std::nullopt),
+        "This code has expired. Create a new one.", "This code has expired. Create a new one.",
+        "This code has expired. Create a new one.", "a refused code shows the server's words");
+  const FailedSignIn verify = VerifyFailed(urnet::Error{"Invalid code."}, std::nullopt);
+  Check(verify.refusalText == "Invalid code.", "a refused verify code shows the server's words");
+  const FailedSignIn phrase = SeedphraseSignInFailed(urnet::Error{"server_error"}, std::nullopt);
+  Check(phrase.apiFailed && phrase.refusalText.empty(),
+        "a recovery phrase refused with a bare code shows the screen's own line");
+  // the session cap stays its token, on the screen and through the relay
+  check(PasswordSignInFailed(SessionCapRefusal(), std::nullopt), sessionlimit::kSignInRefused, "",
+        sessionlimit::kSignInRefused, "a password sign-in at the session cap stays its token");
+}
+
 // The ui's reads of the stored sign-in answer from what a read off the ui
 // thread published (SdkHost::ReadStoredSignIn), so each change the app makes
 // is read after it is stored and before the auth state it brings is published:
@@ -1241,11 +1387,13 @@ int main(int argc, char** argv) {
     if (mode == "server-cleanup") TestCurrentServerCleanupDependencies();
     else if (mode == "abandoned-client") TestCurrentAbandonedClientDependency();
     else if (mode == "sign-in-refusal") TestARefusedSignInShowsTheServersWords();
+    else if (mode == "sign-in-error-words") TestAFailedSignInShowsTheSdksWords();
     else { std::cerr << "unknown synthetic test mode\n"; return 2; }
     return failures ? 1 : 0;
   }
   TestCurrentServerCleanupDependencies();
   TestCurrentAbandonedClientDependency();
+  TestAFailedSignInShowsTheSdksWords();
   TestAdmissionAndEpochAreOneDecision();
   TestEveryStaleCompletionLeavesTheNextAccountAlone();
   TestLogoutFinishesItsCredentialWriteBeforeReleasingSignIn();

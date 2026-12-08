@@ -647,9 +647,11 @@ void LoginPage::ApplyLoginRouting(urnw::LoginRouting const& routing) {
       break;
     case urnw::LoginRoute::Error:
     default:
-      ShowLoginErrorFor(LoginStep::Initial, routing.error.empty()
-                                                ? Loc("there_was_an_error_logging_in")
-                                                : MapAuthErrorForDisplay(routing.error));
+      // the server's words for a refusal, else this step's line, never the
+      // call's own error (SignInFailureLine)
+      ShowLoginErrorFor(LoginStep::Initial,
+                        SignInFailureLine(routing.error, routing.refusalText,
+                                          Loc("there_was_an_error_logging_in")));
       w_.NoteReachFailure(routing.error);
       break;
   }
@@ -694,9 +696,12 @@ void LoginPage::OnSignIn(IInspectable const&, RoutedEventArgs const&) {
           self->VerifyInfo().IsOpen(true);
         }
       } else if (!r.ok && !r.error.empty()) {
-        // the relay's mapping: it showed the same error on this step just
-        // before, and a raw token here would replace its words
-        page.ShowLoginErrorFor(LoginStep::Password, page.MapAuthErrorForDisplay(r.error));
+        // the words the relay showed on this step just before
+        // (SdkHost::RelayErrorOf): the server's for a wrong password, else
+        // this step's line, never the call's own error
+        page.ShowLoginErrorFor(LoginStep::Password,
+                               page.SignInFailureLine(r.error, r.refusalText,
+                                                      Loc("there_was_an_error_logging_in")));
         self->NoteReachFailure(r.error);
       }
     });
@@ -955,7 +960,11 @@ void LoginPage::OnCreateNetwork(IInspectable const&, RoutedEventArgs const&) {
         page.EnterVerifyStep(page.loginUserAuth_);
         page.ShowVerifySendError(r.verify_send);
       } else if (!r.ok && !r.error.empty()) {
-        page.ShowLoginErrorFor(LoginStep::Create, page.MapAuthErrorForDisplay(r.error));
+        // the server's words for a refusal (a single sign-on's, or its
+        // provider's line), else this step's line (SignInFailureLine)
+        page.ShowLoginErrorFor(LoginStep::Create,
+                               page.SignInFailureLine(r.error, r.refusalText,
+                                                      Loc("error_creating_network")));
         self->NoteReachFailure(r.error);
       } else if (r.ok) {
         page.newNetworkPending_ = true;
@@ -1038,10 +1047,12 @@ void LoginPage::SubmitVerifyCode() {
         self->VerifyCodeBox().Text(L"");
         // A sign-in the session cap or the client limit refused after the
         // code says what to do instead: the code was right, and "invalid"
-        // would send the user to retype it. Any other failure is the code's.
-        const bool refused = urnw::sessionlimit::SignInRefusalKey(r.error) != nullptr;
-        page.ShowLoginErrorFor(LoginStep::Verify, refused ? page.MapAuthErrorForDisplay(r.error)
-                                                          : Loc("verify_input_invalid"));
+        // would send the user to retype it. A refused code says why in the
+        // server's words, and any other failure in this step's line
+        // (SignInFailureLine).
+        page.ShowLoginErrorFor(LoginStep::Verify,
+                               page.SignInFailureLine(r.error, r.refusalText,
+                                                      Loc("verify_input_invalid")));
       } else if (page.verifyIsNewNetwork_) {
         page.verifyIsNewNetwork_ = false;
         page.newNetworkPending_ = true;
@@ -1203,7 +1214,11 @@ void LoginPage::SignInWithAuthCode(std::string code) {
       page.walletSignInInFlight_ = false;
       page.SetWalletSignInEnabled(true);
       if (!r.ok && !r.error.empty()) {
-        page.ShowLoginErrorFor(LoginStep::Initial, page.MapAuthErrorForDisplay(r.error));
+        // the server's words for a refused code, else the code's line
+        // (SignInFailureLine)
+        page.ShowLoginErrorFor(LoginStep::Initial,
+                               page.SignInFailureLine(r.error, r.refusalText,
+                                                      Loc("auth_code_error")));
         self->NoteReachFailure(r.error);
       }
     });
@@ -1458,7 +1473,13 @@ void LoginPage::ApplyWalletSignInResult(urnw::AuthResult const& result) {
   // on success ApplyAuthState swaps the panel for the home view; only an error
   // needs to be surfaced here
   if (result.ok || result.error.empty()) return;
-  ShowLoginErrorFor(LoginStep::Initial, MapAuthErrorForDisplay(result.error));
+  // an api call's failure in the sdk's words (SignInFailureLine); a failure of
+  // the wallet's or the browser's own flow in the words it carries
+  ShowLoginErrorFor(LoginStep::Initial,
+                    result.apiFailed
+                        ? SignInFailureLine(result.error, result.refusalText,
+                                            Loc("there_was_an_error_logging_in"))
+                        : MapAuthErrorForDisplay(result.error));
 }
 
 // The same bridge error reaches the screen through TWO channels: this flow's
@@ -1486,6 +1507,14 @@ hstring LoginPage::MapAuthErrorForDisplay(std::string const& error) {
     return Loc(key);
   }
   return H(error);
+}
+
+hstring LoginPage::SignInFailureLine(std::string const& error, std::string const& refusalText,
+                                     hstring const& generic) {
+  if (error == "not_configured" || urnw::sessionlimit::SignInRefusalKey(error)) {
+    return MapAuthErrorForDisplay(error);
+  }
+  return refusalText.empty() ? generic : H(refusalText);
 }
 
 // The SSO / wallet browser flows re-enable the affordances only from their
@@ -1632,9 +1661,11 @@ void LoginPage::OnSeedphraseSubmit(IInspectable const&, RoutedEventArgs const&) 
       page.seedphraseLoggingIn_ = false;
       page.ValidateSeedphrase();
       if (!r.ok) {
-        page.ShowLoginErrorFor(LoginStep::Seedphrase, r.error.empty()
-                                                          ? Loc("seedphrase_login_failed")
-                                                          : page.MapAuthErrorForDisplay(r.error));
+        // the server's words for a refused phrase, else this step's line
+        // (SignInFailureLine)
+        page.ShowLoginErrorFor(LoginStep::Seedphrase,
+                               page.SignInFailureLine(r.error, r.refusalText,
+                                                      Loc("seedphrase_login_failed")));
       }
       // success: the auth state relay swaps the panel for the home view
     });
@@ -1692,9 +1723,11 @@ void LoginPage::OnCreateInstantSubmit(IInspectable const&, RoutedEventArgs const
                           self->InstantTermsCheck().IsChecked().Value();
       self->InstantCreateButton().IsEnabled(agreed);
       if (!account.ok) {
-        page.ShowLoginErrorFor(LoginStep::Instant, account.error.empty()
-                                                       ? Loc("instant_account_failed")
-                                                       : page.MapAuthErrorForDisplay(account.error));
+        // the server's words for a refusal, else this step's line
+        // (SignInFailureLine)
+        page.ShowLoginErrorFor(LoginStep::Instant,
+                               page.SignInFailureLine(account.error, account.refusalText,
+                                                      Loc("instant_account_failed")));
         return;
       }
       page.ShowSeedphraseSheet(account.seedphrase);

@@ -261,6 +261,14 @@ class LoginPage {
   // sign_in_oauth; the raw token reads as a broken app on the login screen.
   // Every other error passes through as-is.
   winrt::hstring MapAuthErrorForDisplay(std::string const& error);
+  // A failed sign-in step's line, by the sdk's one rule for a failed
+  // sign-in's words on every app (urnet::signInErrorText, which SdkHost
+  // applies into refusalText): the machine tokens' words
+  // (MapAuthErrorForDisplay), else the server's words for its refusal, else
+  // the step's own `generic` line. `error`, Go's words or a raw response body,
+  // is never shown.
+  winrt::hstring SignInFailureLine(std::string const& error, std::string const& refusalText,
+                                   winrt::hstring const& generic);
   // Google, Apple, Microsoft or X, a button of the single sign-on stack: open
   // the provider's sign-in page and wait for the api's
   // urnetwork://oauth/<provider> answer, with the button's spinner in its

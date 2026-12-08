@@ -810,6 +810,7 @@ enter_balance_code
 enter_network_referral_code
 epoch_history
 epoch_row_title
+error_creating_network
 error_deleting_account
 error_sending_feedback
 error_sending_password_reset_link

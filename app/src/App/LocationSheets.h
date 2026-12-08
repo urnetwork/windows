@@ -43,13 +43,11 @@ class LocationChooserSheet : public std::enable_shared_from_this<LocationChooser
       winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk);
 
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog Dialog() const { return dialog_; }
-  // Rebuild the sections from the latest filtered locations + connected peers.
-  // Cheap enough to run on every locations/peers change push.
-  void Update(std::optional<urnet::FilteredLocations> locations,
+  // Rebuild the sections from the latest locations snapshot (the rows that
+  // show and the notice over them, the sdk's) + connected peers. Cheap enough
+  // to run on every locations/peers change push.
+  void Update(std::optional<urnet::LocationsSnapshot> snapshot,
               std::optional<urnet::NetworkPeerList> peers);
-  // The SDK's state for the next Update's locations: only it separates loading
-  // from failed from no providers, which all arrive as empty buckets.
-  void SetFeedState(std::string state) { feedState_ = std::move(state); }
 
  private:
   explicit LocationChooserSheet(SdkHost& sdk) : sdk_(sdk) {}
@@ -73,10 +71,11 @@ class LocationChooserSheet : public std::enable_shared_from_this<LocationChooser
   winrt::Microsoft::UI::Xaml::Controls::TextBlock status_{nullptr};  // no-results
   winrt::Microsoft::UI::Xaml::Controls::StackPanel sections_{nullptr};
 
-  std::optional<urnet::FilteredLocations> locations_;
+  std::optional<urnet::FilteredLocations> locations_;  // the rows that show
   std::optional<urnet::NetworkPeerList> peers_;
   std::string query_;  // current search text (empty = idle)
-  std::string feedState_;  // the SDK state of locations_
+  // what the list says over its rows (urnet::LocationsFeedNotice*)
+  std::string feedNotice_ = urnet::LocationsFeedNoticeLoading;
 };
 
 // ---- the Network destination (R4) -----------------------------------------
@@ -107,7 +106,7 @@ class NetworkPage {
   void ApplyStrings();
 
   // The two SDK feeds, already marshalled onto the UI thread by the window.
-  void OnLocations(std::optional<urnet::FilteredLocations> locations, std::string state);
+  void OnLocations(std::optional<urnet::LocationsSnapshot> snapshot);
   void OnPeers(std::optional<urnet::NetworkPeerList> peers);
 
   // Selecting the destination opens the SDK's locations/peer view controllers
@@ -130,23 +129,6 @@ class NetworkPage {
   void ApplyPreviewSample();
 
  private:
-  // Why an empty provider list is empty. All three of these used to render as
-  // the SAME screen - a single "Best available provider" row and nothing else -
-  // which is how a torn-down feed passed for a working one for as long as it
-  // did. Every one of them now says which it is.
-  //
-  // There is deliberately no NoSession member any more. It said "Not connected
-  // to the URnetwork service, so the provider list is unavailable", which was an
-  // honest description of a wrong design rather than of reality: the provider
-  // list is public, and SdkHost now serves it from the in-process Api when there
-  // is no device. A state that cannot occur must not be representable.
-  enum class FeedState {
-    Loading,  // a fetch is in flight (view controller or api; both are async)
-    Failed,   // LOCATIONS_ERROR - the query failed, from either source
-    Loaded,   // answered; what is (or is not) in the buckets is real
-  };
-  FeedState CurrentFeedState() const;
-
   void Build();           // one-time: the search row
   void ReconcileFeeds();  // selection AND presentation -> open the feeds, render
   void Render();          // the list pane
@@ -232,11 +214,10 @@ class NetworkPage {
   // ConnectPage and the status strip carry, and for the same reason.
   bool samplePinned_ = false;
 
+  // the rows that show, and what the list says over them
+  // (urnet::LocationsFeedNotice*): both the sdk's locations snapshot's
   std::optional<urnet::FilteredLocations> locations_;
-  // The SDK's FilterLocationsState for the snapshot above. Kept because it is
-  // the ONLY thing separating "still loading" from "the query failed" from
-  // "there are genuinely no providers": all three arrive as empty buckets.
-  std::string locationsState_;
+  std::string feedNotice_ = urnet::LocationsFeedNoticeLoading;
   std::optional<urnet::NetworkPeerList> peers_;
   std::string query_;
 

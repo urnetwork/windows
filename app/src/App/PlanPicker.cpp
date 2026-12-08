@@ -333,7 +333,8 @@ Grid PlanPicker::Build() {
 }
 
 void PlanPicker::SetPrices(const PriceTierView& tier, const OfferView& offer) {
-  SetTexts(ComposePlanCardTexts(tier, offer, kFreeTrialDays));
+  state_->trialDays = tier.yearlyTrialDays;
+  SetTexts(ComposePlanCardTexts(tier, offer));
 }
 
 void PlanPicker::SetTexts(const PlanCardTexts& texts) {
@@ -409,8 +410,8 @@ void PlanPicker::SetCardTermsShown(bool shown) {
   Print(*state_);
 }
 
-hstring PlanPicker::CtaLabel(bool yearly) {
-  return yearly ? Loc("start_free_trial") : Loc("subscribe");
+hstring PlanPicker::CtaLabel(bool yearly, int64_t trialDays) {
+  return yearly && 0 < trialDays ? Loc("start_free_trial") : Loc("subscribe");
 }
 
 Storyboard PlanPicker::HaloPulse() const {
