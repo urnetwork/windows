@@ -195,6 +195,11 @@ bool SameColor(winrt::Windows::UI::Color a, winrt::Windows::UI::Color b) {
 // connector shape"), a step lighter under the pointer.
 constexpr colors::ThemeColor kGlobeOnPage{{255, 0x1C, 0x1C, 0x1C}, {255, 0xE9, 0xEB, 0xEF}};
 constexpr colors::ThemeColor kGlobeOnPageHover{{255, 0x24, 0x24, 0x24}, {255, 0xF1, 0xF3, 0xF7}};
+// The shape's outer edge (globeOutline_): the hairline, ink at 16% on the
+// light theme, a light grey on the page (owner, 2026-12-07: "i thought you
+// were putting a light gray outline around the connect shape"); under the
+// pointer the 24% edge a card takes. The dark theme's stays its 12% white.
+constexpr colors::ThemeColor kGlobeEdgeHover{{0x1F, 0xFF, 0xFF, 0xFF}, {0x3D, 0x10, 0x10, 0x10}};
 
 // The connected state's circles are the real brand colors in both themes, the
 // dark theme's, never the light theme's dimmed ones (owner, 2026-12-07: "only
@@ -1080,6 +1085,8 @@ void ConnectCanvas::SetHovered(bool hovered) {
   // inside the shape language: the globe warms one card step and lifts, rather
   // than growing chrome iOS does not have.
   globeFill_.Fill(colors::MakeBrush(GlobeBase(ground_, hovered)));
+  // and its edge: the hairline at rest, the 24% edge under the pointer
+  globeOutline_.Stroke(colors::MakeBrush(hovered ? kGlobeEdgeHover : colors::kBorder));
   // Replay the bounded idle burst on ARRIVAL only. Leaving is not a reason to
   // start one more round nobody asked for.
   StopAll();
