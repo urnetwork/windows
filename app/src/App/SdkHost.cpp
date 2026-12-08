@@ -91,6 +91,41 @@ VerifySendNotice VerifySendNoticeOf(std::optional<urnet::AuthVerifySendError> co
   return VerifySendNoticeFor(false, error->code, error->message,
                              error->retry_after_seconds.value_or(0));
 }
+
+// A sign-in call that failed: offline, a timeout, a refusal by HTTP status, or
+// an answer with no usable result (`what`). `error` keeps the call's own words
+// for the log and the can't-reach check; refusalText is what a screen may show,
+// by the sdk's one rule for a failed sign-in's words on every app
+// (urnet::signInErrorText): nothing, so the screen shows its own line, never
+// Go's words or a raw response body (owner 2026-12-08: "Fix now, through the
+// SDK").
+AuthResult SignInCallFailed(const std::optional<std::string>& err, const char* what) {
+  AuthResult r{false, false, err ? *err : std::string(what)};
+  r.apiFailed = true;
+  r.refusalText = urnet::signInErrorText(r.error, std::string());
+  return r;
+}
+
+// A sign-in route's refusal, `error` as sessionlimit::SignInErrorOf reads it
+// (the session cap's token, else the server's message): the server's words in
+// refusalText by the same rule, "" for a bare code or a token.
+AuthResult SignInRefused(const std::string& error) {
+  AuthResult r{false, false, error};
+  r.apiFailed = true;
+  if (!sessionlimit::SignInRefusalKey(error)) {
+    r.refusalText = urnet::signInErrorText(std::string(), error);
+  }
+  return r;
+}
+
+// What the auth state relay carries for a failed sign-in, which the window
+// shows on the step in view and again once a hidden window is back: the
+// machine tokens as they are (the session cap's, the client limit's), else
+// the words the step's own answer shows, "" for its own line. The two channels
+// then show the same thing.
+std::string RelayErrorOf(const AuthResult& r) {
+  return sessionlimit::SignInRefusalKey(r.error) ? r.error : r.refusalText;
+}
 }  // namespace
 namespace {
 
@@ -944,15 +979,16 @@ void SdkHost::LoginWithPassword(const std::string& userAuth,
                          std::optional<std::string> err) {
         if (!ContinueAuthAttempt(authEpoch, done)) return;
         if (err || !result) {
-          AuthResult r{false, false, err ? *err : "no result"};
-          SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+          const AuthResult r = SignInCallFailed(err, "no result");
+          SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
           if (done) done(r);
           return;
         }
-        // the session cap's refusal as its token, else the server's message
+        // the session cap's refusal as its token, else the server's message,
+        // with its words for the screen (SignInRefused)
         if (const std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {
-          AuthResult r{false, false, error};
-          SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+          const AuthResult r = SignInRefused(error);
+          SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
           if (done) done(r);
           return;
         }
@@ -966,8 +1002,8 @@ void SdkHost::LoginWithPassword(const std::string& userAuth,
         if (result->network && result->network->by_jwt) {
           RegisterNetworkClient(*result->network->by_jwt, done, authEpoch);
         } else {
-          AuthResult r{false, false, "login returned no network"};
-          SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+          const AuthResult r = SignInCallFailed(std::nullopt, "login returned no network");
+          SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
           if (done) done(r);
         }
       });
@@ -983,23 +1019,24 @@ void SdkHost::LoginWithCode(const std::string& authCode,
                                          std::optional<std::string> err) {
     if (!ContinueAuthAttempt(authEpoch, done)) return;
     if (err || !result) {
-      AuthResult r{false, false, err ? *err : "no result"};
-      SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+      const AuthResult r = SignInCallFailed(err, "no result");
+      SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
       if (done) done(r);
       return;
     }
-    // the session cap's refusal as its token, else the server's message
+    // the session cap's refusal as its token, else the server's message,
+    // with its words for the screen (SignInRefused)
     if (const std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {
-      AuthResult r{false, false, error};
-      SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+      const AuthResult r = SignInRefused(error);
+      SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
       if (done) done(r);
       return;
     }
     if (!result->by_jwt.empty()) {
       RegisterNetworkClient(result->by_jwt, done, authEpoch);
     } else {
-      AuthResult r{false, false, "code login returned no jwt"};
-      SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+      const AuthResult r = SignInCallFailed(std::nullopt, "code login returned no jwt");
+      SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
       if (done) done(r);
     }
   });
@@ -1026,18 +1063,23 @@ void SdkHost::StartLogin(const std::string& userAuth,
     }
     routing.userAuth = userAuth;
     if (err || !result) {
+      const AuthResult failed = SignInCallFailed(err, "no result");
       routing.route = LoginRoute::Error;
-      routing.error = err ? *err : "no result";
+      routing.error = failed.error;
+      routing.refusalText = failed.refusalText;
       if (done) done(routing);
       return;
     }
     if (result->user_auth && !result->user_auth->empty()) {
       routing.userAuth = *result->user_auth;  // the normalized echo
     }
-    // the session cap's refusal as its token, else the server's message
+    // the session cap's refusal as its token, else the server's message,
+    // with its words for the screen (SignInRefused)
     if (std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {
+      const AuthResult refused = SignInRefused(error);
       routing.route = LoginRoute::Error;
-      routing.error = std::move(error);
+      routing.error = refused.error;
+      routing.refusalText = refused.refusalText;
       if (done) done(routing);
       return;
     }
@@ -1047,6 +1089,7 @@ void SdkHost::StartLogin(const std::string& userAuth,
         LoginRouting routed;
         routed.route = r.ok ? LoginRoute::Login : LoginRoute::Error;
         routed.error = r.error;
+        routed.refusalText = r.refusalText;
         if (done) done(routed);
       }, authEpoch);
       return;
@@ -1088,8 +1131,8 @@ void SdkHost::CreateNetwork(const CreateNetworkParams& params,
       identity = pendingWalletAuth_;
     }
     if (!identity) {
-      AuthResult r{false, false, "no wallet sign-in is pending"};
-      SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+      const AuthResult r = SignInCallFailed(std::nullopt, "no wallet sign-in is pending");
+      SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
       if (done) done(r);
       return;
     }
@@ -1203,8 +1246,8 @@ void SdkHost::SubmitCreateNetwork(const CreateNetworkParams& params,
   args.verify_use_numeric = true;
   if (params.useWalletAuth) {
     if (!walletAuth) {
-      AuthResult r{false, false, "no wallet sign-in is pending"};
-      SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+      const AuthResult r = SignInCallFailed(std::nullopt, "no wallet sign-in is pending");
+      SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
       if (done) done(r);
       return;
     }
@@ -1215,8 +1258,8 @@ void SdkHost::SubmitCreateNetwork(const CreateNetworkParams& params,
   } else if (params.useAuthJwt) {
     std::scoped_lock lock(mutex_);
     if (!pendingAuthJwt_) {
-      AuthResult r{false, false, "no SSO sign-in is pending"};
-      SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+      const AuthResult r = SignInCallFailed(std::nullopt, "no SSO sign-in is pending");
+      SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
       if (done) done(r);
       return;
     }
@@ -1234,8 +1277,8 @@ void SdkHost::SubmitCreateNetwork(const CreateNetworkParams& params,
                                 std::optional<std::string> err) {
     if (!ContinueAuthAttempt(authEpoch, done)) return;
     if (err || !result) {
-      AuthResult r{false, false, err ? *err : "no result"};
-      SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+      const AuthResult r = SignInCallFailed(err, "no result");
+      SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
       if (done) done(r);
       return;
     }
@@ -1243,11 +1286,12 @@ void SdkHost::SubmitCreateNetwork(const CreateNetworkParams& params,
     // sign-up with an identity token its words or the provider's own line
     // (SignInRefusalWords)
     if (const std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {
-      AuthResult r{false, false, error};
-      // a sign-up with an identity token: the server's words or the
-      // provider's own line; an email or wallet sign-up keeps the message
+      // the server's words for the screen (SignInRefused); a sign-up with an
+      // identity token shows the provider's own line for none
+      AuthResult r = SignInRefused(error);
       if (!ssoProvider.empty() && error != sessionlimit::kSignInRefused) {
         r.error = SignInRefusalWords(ssoProvider, error);
+        r.refusalText = r.error;
       }
       SetRegistrationAuthState(authEpoch, AuthState::LoggedOut);  // a form error, not a session error
       if (done) done(r);
@@ -1279,8 +1323,8 @@ void SdkHost::SubmitCreateNetwork(const CreateNetworkParams& params,
       RegisterNetworkClient(*result->network->by_jwt, done, authEpoch);
       return;
     }
-    AuthResult r{false, false, "create network returned no network"};
-    SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+    const AuthResult r = SignInCallFailed(std::nullopt, "create network returned no network");
+    SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
     if (done) done(r);
   });
 }
@@ -1297,14 +1341,15 @@ void SdkHost::VerifyCode(const std::string& userAuth, const std::string& code,
                                       std::optional<std::string> err) {
     if (!ContinueAuthAttempt(authEpoch, done)) return;
     if (err || !result) {
-      AuthResult r{false, false, err ? *err : "no result"};
-      SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+      const AuthResult r = SignInCallFailed(err, "no result");
+      SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
       if (done) done(r);
       return;
     }
-    // the session cap's refusal as its token, else the server's message
+    // the session cap's refusal as its token, else the server's message,
+    // with its words for the screen (SignInRefused)
     if (const std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {
-      AuthResult r{false, false, error};
+      const AuthResult r = SignInRefused(error);
       // a wrong code or the session cap, not a session error
       SetRegistrationAuthState(authEpoch, AuthState::LoggedOut);
       if (done) done(r);
@@ -1314,8 +1359,8 @@ void SdkHost::VerifyCode(const std::string& userAuth, const std::string& code,
       RegisterNetworkClient(result->network->by_jwt, done, authEpoch);
       return;
     }
-    AuthResult r{false, false, "verify returned no network"};
-    SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+    const AuthResult r = SignInCallFailed(std::nullopt, "verify returned no network");
+    SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
     if (done) done(r);
   });
 }
@@ -1401,15 +1446,16 @@ void SdkHost::LoginWithSeedphrase(const std::string& seedphrase,
                                      std::optional<std::string> err) {
     if (!ContinueAuthAttempt(authEpoch, done)) return;
     if (err || !result) {
-      AuthResult r{false, false, err ? *err : "no result"};
-      SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+      const AuthResult r = SignInCallFailed(err, "no result");
+      SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
       if (done) done(r);
       return;
     }
-    // the session cap's refusal as its token, else the server's message
+    // the session cap's refusal as its token, else the server's message,
+    // with its words for the screen (SignInRefused)
     if (const std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {
       // a wrong phrase is a form error, not a session error
-      AuthResult r{false, false, error};
+      const AuthResult r = SignInRefused(error);
       SetRegistrationAuthState(authEpoch, AuthState::LoggedOut);
       if (done) done(r);
       return;
@@ -1418,7 +1464,7 @@ void SdkHost::LoginWithSeedphrase(const std::string& seedphrase,
       RegisterNetworkClient(result->network->by_jwt, done, authEpoch);
       return;
     }
-    AuthResult r{false, false, "seedphrase login returned no network"};
+    const AuthResult r = SignInCallFailed(std::nullopt, "seedphrase login returned no network");
     SetRegistrationAuthState(authEpoch, AuthState::LoggedOut);
     if (done) done(r);
   });
@@ -1441,13 +1487,18 @@ void SdkHost::CreateInstantAccount(std::function<void(InstantAccount)> done) {
       return;
     }
     if (err || !result) {
-      out.error = err ? *err : "no result";
+      const AuthResult failed = SignInCallFailed(err, "no result");
+      out.error = failed.error;
+      out.refusalText = failed.refusalText;
       if (done) done(out);
       return;
     }
-    // the session cap's refusal as its token, else the server's message
+    // the session cap's refusal as its token, else the server's message,
+    // with its words for the screen (SignInRefused)
     if (std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {
-      out.error = std::move(error);
+      const AuthResult refused = SignInRefused(error);
+      out.error = refused.error;
+      out.refusalText = refused.refusalText;
       if (done) done(out);
       return;
     }
@@ -2388,7 +2439,7 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt,
                                         std::optional<std::string> err) {
     const auto complete = [this, done, signOutEpoch](AuthResult r) {
       if (!SetRegistrationAuthState(signOutEpoch, r.ok ? AuthState::LoggedIn : AuthState::Error,
-                                   r.error)) {
+                                   RelayErrorOf(r))) {
         r = AuthResult{false, false, "signed out while this sign-in registered"};
       } else if (r.ok) {
         RequestProviderReconcile("signed in");
@@ -2396,8 +2447,7 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt,
       if (done) done(r);
     };
     if (err || !result) {
-      AuthResult r{false, false, err ? *err : "no result"};
-      complete(r);
+      complete(SignInCallFailed(err, "no result"));
       return;
     }
     // The network's client limit refused this device. What that offers is the
@@ -2427,8 +2477,8 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt,
     // is empty): no device list frees a session, so nothing is kept to run
     // again.
     if (const std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {
-      AuthResult r{false, false, error};
-      complete(r);
+      // with the server's words for the screen (SignInRefused)
+      complete(SignInRefused(error));
       return;
     }
     if (result->by_client_jwt) {
@@ -2511,8 +2561,7 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt,
       AuthResult r{true, false, ""};
       complete(r);
     } else {
-      AuthResult r{false, false, "device registration returned no client jwt"};
-      complete(r);
+      complete(SignInCallFailed(std::nullopt, "device registration returned no client jwt"));
     }
   });
 }
@@ -3362,8 +3411,8 @@ void SdkHost::AuthLoginWithSso(const std::string& provider, const std::string& i
   // not re-enter.
   std::scoped_lock lock(mutex_);
   if (!api_) {
-    AuthResult r{false, false, "the network session went away during sign-in"};
-    SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+    const AuthResult r = SignInCallFailed(std::nullopt, "the network session went away during sign-in");
+    SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
     if (done) done(r);
     return;
   }
@@ -3372,8 +3421,8 @@ void SdkHost::AuthLoginWithSso(const std::string& provider, const std::string& i
                                                         std::optional<std::string> err) {
     if (!ContinueAuthAttempt(authEpoch, done)) return;
     if (err || !result) {
-      AuthResult r{false, false, err ? *err : "no result"};
-      SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+      const AuthResult r = SignInCallFailed(err, "no result");
+      SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
       if (done) done(r);
       return;
     }
@@ -3382,6 +3431,8 @@ void SdkHost::AuthLoginWithSso(const std::string& provider, const std::string& i
     if (const std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {
       AuthResult r{false, false,
                    error == sessionlimit::kSignInRefused ? error : SignInRefusalWords(provider, error)};
+      r.apiFailed = true;
+      if (error != sessionlimit::kSignInRefused) r.refusalText = r.error;
       SetRegistrationAuthState(authEpoch, AuthState::LoggedOut);
       if (done) done(r);
       return;
@@ -3443,15 +3494,16 @@ void SdkHost::AuthLoginWithWallet(const std::string& address, const std::string&
           if (walletFlows_.IsCurrent(flow)) done = std::exchange(walletAuthDone_, nullptr);
         }) || !done) return;
     if (err || !result) {
-      AuthResult r{false, false, err ? *err : "no result"};
-      SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+      const AuthResult r = SignInCallFailed(err, "no result");
+      SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
       if (done) done(r);
       return;
     }
-    // the session cap's refusal as its token, else the server's message
+    // the session cap's refusal as its token, else the server's message,
+    // with its words for the screen (SignInRefused)
     if (const std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {
-      AuthResult r{false, false, error};
-      SetRegistrationAuthState(authEpoch, AuthState::Error, r.error);
+      const AuthResult r = SignInRefused(error);
+      SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
       if (done) done(r);
       return;
     }
