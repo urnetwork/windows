@@ -15,8 +15,10 @@ import (
 
 // the provider-locations sheet's calls into SdkHost, which it makes on the ui
 // thread: as it opens and on every push (the selection, read back), a row tap
-// (select), the globe's wheel (step), a row's remove and the current location
-// (Render). the selection calls took mutex_, which a session pass holds
+// (select), the globe's wheel (step), a row's remove, the current location
+// (Render), and the stay on a provider's row, its location on Stay and the
+// current location's pinned extender (connect EXTENDER.md K10). the selection
+// calls took mutex_, which a session pass holds
 // through a whole bring-up, so the sheet froze the window for that long: a
 // remote change or a locations push lands while a reconnect holds it. the
 // remove also waited for its rpc to the service on the ui thread
@@ -54,6 +56,21 @@ var providerSheetCalls = []providerSheetCall{
 		name:        "SelectedLocation",
 		declaration: regexp.MustCompile(`std::optional<urnet::ConnectLocation> SelectedLocation\(\)[^;{]*;`),
 		definition:  "std::optional<urnet::ConnectLocation> SdkHost::SelectedLocation(",
+	},
+	{
+		name:        "StayOnExitOf",
+		declaration: regexp.MustCompile(`struct StayOnExitView \{[^}]*\};\s*StayOnExitView StayOnExitOf\([^;{]*;`),
+		definition:  "SdkHost::StayOnExitView SdkHost::StayOnExitOf(",
+	},
+	{
+		name:        "StayOnExitLocation",
+		declaration: regexp.MustCompile(`std::optional<urnet::ConnectLocation> StayOnExitLocation\([^;{]*;`),
+		definition:  "std::optional<urnet::ConnectLocation> SdkHost::StayOnExitLocation(",
+	},
+	{
+		name:        "StayingExtenderIp",
+		declaration: regexp.MustCompile(`std::string StayingExtenderIp\(\)[^;{]*;`),
+		definition:  "std::string SdkHost::StayingExtenderIp(",
 	},
 }
 
@@ -145,6 +162,12 @@ struct ConnectLocation {
   std::string name;
 };
 
+inline constexpr const char* StayOnExitNone = "none";
+struct StayOnExit {
+  std::string State;
+  std::string ExtenderIp;
+};
+
 // the service's side of a removal: it takes them in order, and holds its
 // answer while held
 struct Service {
@@ -215,6 +238,15 @@ class ProviderLocationsViewController {
     std::lock_guard<std::mutex> guard(window_->lock);
     return window_->selected;
   }
+  // the stay on a provider's row, its location and the current location's
+  // pin: from state, as the device getters answer
+  std::optional<StayOnExit> getStayOnExit(const std::string&) const {
+    return StayOnExit{"offer", "192.0.2.10"};
+  }
+  std::optional<ConnectLocation> getStayOnExitLocation(const std::string& clientId) const {
+    return ConnectLocation{"stay " + clientId};
+  }
+  std::string getStayingExtenderIp() const { return "192.0.2.10"; }
   void setSelectedClientId(const std::string& clientId) const {
     std::lock_guard<std::mutex> guard(window_->lock);
     window_->calls.push_back("select " + clientId);
@@ -375,8 +407,9 @@ int main() {
     host.selectedLocation_ = urnet::ConnectLocation{"example exit"};
 
     // the sheet's calls in the order a user makes them: the selection read
-    // back, a row tap, a wheel step west, the selected row's remove, and the
-    // current location
+    // back, a row tap, a wheel step west, the selected row's remove, the
+    // current location, and a row's stay, its location and the current
+    // location's pin
     const std::vector<Call> bringUpCalls = {
         {"SelectedProviderClientId",
          [](SdkHost& h) { return h.SelectedProviderClientId() == "provider-middle"; }},
@@ -400,6 +433,17 @@ int main() {
            const std::optional<urnet::ConnectLocation> location = h.SelectedLocation();
            return location && location->name == "example exit";
          }},
+        {"StayOnExitOf",
+         [](SdkHost& h) {
+           const SdkHost::StayOnExitView stay = h.StayOnExitOf("provider-west");
+           return stay.state == "offer" && stay.extenderIp == "192.0.2.10";
+         }},
+        {"StayOnExitLocation",
+         [](SdkHost& h) {
+           const std::optional<urnet::ConnectLocation> location = h.StayOnExitLocation("provider-west");
+           return location && location->name == "stay provider-west";
+         }},
+        {"StayingExtenderIp", [](SdkHost& h) { return h.StayingExtenderIp() == "192.0.2.10"; }},
     };
     for (const Call& call : bringUpCalls) {
       std::promise<void> held;
