@@ -8440,7 +8440,8 @@ std::string SdkHost::CreateRouteLocallyRule(const std::vector<std::string>& host
   // the sdk's shape for the offer's rule, on the id and hosts PostRuleCreate
   // gives it; nothing here decides the route or the allow
   return PostRuleCreate("create route locally rule", hosts, [](urnet::BlockActionOverride& over) {
-    if (auto rule = urnet::newRouteLocallyOverride(over.OverrideId, over.Hosts)) over = *rule;
+    if (!over.OverrideId) return;
+    if (auto rule = urnet::newRouteLocallyOverride(*over.OverrideId, over.Hosts)) over = *rule;
   });
 }
 
