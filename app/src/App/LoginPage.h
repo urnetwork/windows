@@ -27,7 +27,6 @@
 #include "BrowserApprovalSheet.h"
 #include "ControlDohSettings.h"
 #include "LoginCarousel.h"
-#include "NetworkNameCheck.h"
 #include "SdkHost.h"
 #include "SettingsSheets.h"
 #include "SsoButton.h"
@@ -250,11 +249,15 @@ class LoginPage {
   // flight; several paths re-enable the sign-in affordances and all of them go
   // through here rather than writing `true`.
   void UpdateGetStartedEnabled();
-  void CheckCreateNameNow();   // debounce elapsed: run the availability check
-  void ApplyNameCheck(uint32_t generation, bool ok, bool available);
-  void ShowNameCheck();        // the name's supporting line for the flow's state
-  void ValidateBonusCodeNow();
-  void ApplyBonusValidation(uint32_t generation, bool ok, bool valid, bool capped);
+  void ShowNameCheck();        // the name's supporting line for the sdk's name check
+  // The create form's referral code field is the sdk's urnet::ReferralCodeEntry
+  // (owner 2026-12-08: "Fix now, through the SDK"): one per create form,
+  // opened as the form opens (EnterCreateStep) and closed when it goes away
+  // (another step, or the page).
+  void OpenBonusEntry();
+  void CloseBonusEntry();
+  // the entry's snapshot, on the UI thread: the chip or the line its verdict says
+  void ApplyBonusEntry(urnet::ReferralCodeEntrySnapshot const& entry);
   void ValidateCreateForm();   // gates the Continue button
   void SubmitVerifyCode();
   void SetWalletSignInEnabled(bool enabled);
@@ -338,17 +341,13 @@ class LoginPage {
   // flow is in flight, which a rebuilt stack keeps
   bool ssoEnabled_ = true;
   std::optional<sso::Provider> ssoInFlight_;
-  // create-network name availability (debounced; the generation drops stale checks)
-  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer nameCheckTimer_{nullptr};
-  // re-runs a check that errored (see NetworkNameCheck.h)
-  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer nameRetryTimer_{nullptr};
-  // the name state, debounce and retries; drives the two timers above
-  std::unique_ptr<urnw::NetworkNameCheckFlow> nameCheck_;
-  // bonus referral code validation (debounced)
-  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer bonusCheckTimer_{nullptr};
-  uint32_t bonusCheckGeneration_ = 0;
-  bool bonusValid_ = false;
-  bool bonusCapped_ = false;
+  // the create form's referral code field: the sdk normalizes the code,
+  // debounces and checks it, and decides what network create carries; none
+  // while no create form shows. The generation drops a closed field's late
+  // snapshots.
+  urnet::ReferralCodeEntry bonusEntry_;
+  urnet::Sub bonusEntrySub_;
+  uint32_t bonusEntryGeneration_ = 0;
   // resend-code cooldown (15s, macOS parity)
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer resendCooldownTimer_{nullptr};
   // after the server refused a code / reset link for too many attempts:

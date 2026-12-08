@@ -13,12 +13,20 @@
 // is the SDK accepting a provider the way the service log's `[rel] proven=M`
 // counts them — it was only ever rendered as decorative dots.
 //
+// WHO DECIDES NOW. Connected, "Finding providers…", the degrade hold and
+// "Connection degraded" are the sdk's: ConnectViewController's snapshot
+// carries one display state that android, apple, linux and this app all draw
+// (owner, 2026-12-08: "Extras for all apps"). Connected is the sdk's count-based
+// rule, no longer one Added provider; the 7 s hold is the sdk's setting, and
+// its controller tells its listeners when it runs out. What is left here is
+// this platform's own: the control pipe, the service's capture, the clamp
+// sentinels, and what to say while no controller is presented (the window is
+// hidden, so its presentation-scoped controller is closed).
+//
 // The derivation is PURE and lives here, in Common, for the VersionGrammar
-// reason: the service selftest links this header and pins the whole transition
-// table, so "which word does the UI say for these facts" is a tested claim,
-// not a hope. No Windows headers, no allocation, no clock of its own — time
-// comes in as an argument (steady-clock millis), which is what makes the
-// hysteresis testable.
+// reason: the service selftest links this header and pins the whole table, so
+// "which word does the UI say for these facts" is a tested claim, not a hope.
+// No Windows headers, no allocation, no clock.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -39,19 +47,20 @@ enum class State {
   // A service is reachable but nothing is connected or connecting — including
   // an rpc-only session, which deliberately carries nothing.
   Disconnected,
-  // A connect is in flight and the provider window is still empty.
+  // A connect is in flight and no provider is active yet (the sdk's
+  // CONNECTING).
   Connecting,
-  // The window has providers and NONE is proven yet — the honest name for
-  // "all yellow". With the tunnel up this is a fails-closed state: traffic is
-  // routed into the tunnel and held, and the UI must say so.
+  // Providers are active and the window is short of its minimum (the sdk's
+  // FINDING_PROVIDERS). With the tunnel up this is a fails-closed state:
+  // traffic is routed into the tunnel and held, and the UI must say so.
   Evaluating,
-  // At least one provider is proven (grid state "Added"), or — with no grid
-  // feed to consult — the tunnel's own unverified claim (see Tracker).
+  // The sdk says connected, its degrade hold included, or — with no
+  // controller presented — the tunnel's own unverified claim (see Tracker).
   Connected,
-  // Was Connected in this attempt and every proven provider has been gone for
-  // longer than the hold. Same fails-closed consequence as Evaluating; the
-  // different word is the difference between "still working on it" and "this
-  // was working and stopped", which is exactly what the owner could not see.
+  // Was connected and the sdk's degrade hold has run out (the sdk's
+  // DEGRADED). Same fails-closed consequence as Evaluating; the different word
+  // is the difference between "still working on it" and "this was working and
+  // stopped", which is exactly what the owner could not see.
   Degraded,
   // The SDK's window honesty layer declared the attempt failed: zero providers
   // Added past BOTH outcome deadlines (45s to an automatic silent window
@@ -130,15 +139,17 @@ inline constexpr Activity ActivityFromStatus(std::string_view status) {
   return Activity::Inactive;
 }
 
-// Provider-grid cell classification (ProviderGridPoint::State, the same five
-// strings ConnectCanvas::ParsePointState renders). "Added" is the SDK
-// accepting the provider — the app-side stand-in for the reliability
-// heartbeat's `proven` count, which does not itself cross the device RPC.
-inline constexpr bool CellProven(std::string_view state) { return state == "Added"; }
-// A cell that occupies the window at all: evaluation, accepted, or failed.
-// Removed (and empty/unknown) cells are on their way out and claim nothing.
-inline constexpr bool CellOccupiesWindow(std::string_view state) {
-  return !state.empty() && state != "Removed";
+// The sdk's display state (ConnectSnapshot.DisplayState, a ConnectDisplay*
+// value) as the state this app renders. The sdk decides it; this only names
+// it. DISCONNECTED, empty and a value this build does not know read as
+// Disconnected, for the ParseConnectStatus reason.
+inline constexpr State FromDisplayState(std::string_view display) {
+  if (display == "CONNECTED") return State::Connected;
+  if (display == "FINDING_PROVIDERS") return State::Evaluating;
+  if (display == "DEGRADED") return State::Degraded;
+  if (display == "FAILED") return State::Failed;
+  if (display == "CONNECTING") return State::Connecting;
+  return State::Disconnected;
 }
 
 // One snapshot of everything the derivation consumes. The caller (ReadStats)
@@ -149,119 +160,80 @@ struct Signals {
   // The SDK connection status, folded (ActivityFromStatus over the CLAMPED
   // LiveStats value, so rpc-only and service-down already read as Inactive).
   Activity activity = Activity::Inactive;
-  // A LIVE grid feed produced this snapshot (the ConnectViewController is
-  // open). False while the window is hidden — the presentation-scoped feed is
-  // closed then, so an empty grid is ABSENCE OF EVIDENCE, not evidence of an
-  // empty window, and the tracker must not sharpen a claim from it.
-  bool gridKnown = false;
-  // Provider cells occupying the window (CellOccupiesWindow), or the SDK's own
-  // window-size figure — whichever the caller trusts more; the tracker only
-  // asks "is the window populated".
-  int64_t windowSize = 0;
-  // Cells in the Added state (CellProven).
-  int64_t provenCount = 0;
+  // A presented controller's snapshot produced this reading (the
+  // ConnectViewController is open). False while the window is hidden — the
+  // presentation-scoped controller is closed then, so there is no display
+  // state, which is absence of evidence, not evidence of anything.
+  bool displayKnown = false;
+  // The presented controller's display state (FromDisplayState over
+  // ConnectSnapshot.DisplayState). Only meaningful with displayKnown.
+  State display = State::Disconnected;
   // The SDK's own terminal verdict on this attempt (WindowStatus.Failed over
   // the device RPC): zero Added past both of the window's outcome deadlines.
-  // Cleared by the rpc-only and service-down clamps like every other claim —
-  // a session that carries nothing cannot have failed to connect.
+  // Read here only while no controller is presented; a presented one says
+  // FAILED itself. Cleared by the rpc-only and service-down clamps like every
+  // other claim.
   bool windowFailed = false;
   // The status is the device's connect location alone (LiveStats::
   // statusFromLocation): no presented controller reports how far the
   // connection got, so a set location reads as the connection the user asked
-  // for. Only with no grid feed; WithCapture then holds it to the tunnel.
+  // for. Only with no controller; WithCapture then holds it to the tunnel.
   bool statusFromLocation = false;
 };
 
-// The stateful half: attempt identity and the degrade hold. One instance lives
-// in SdkHost behind its own small lock; everything else reads the result off
-// LiveStats.
+// What the app renders, from one snapshot. While a controller is presented
+// its display state is the answer, as it is on every other app: this adds no
+// Connected rule and no hold of its own. While none is (the window hidden),
+// there is no fresh word, so the last connected, finding-providers or degraded
+// state the controller showed this session stands, and otherwise the session's
+// own claim. One instance lives in SdkHost behind its own small lock;
+// everything else reads the result off LiveStats.
 class Tracker {
  public:
-  // How long proven may sit at zero, mid-attempt, before Connected becomes
-  // Degraded. The point is the owner's "blips must not flap": a provider
-  // migration or a probe cycle takes proven to zero for a second or two
-  // routinely, and a status line that flickers Degraded on every one would be
-  // noise nobody trusts. Chosen inside the task's 5–10s band; recovery in the
-  // other direction is IMMEDIATE (one proven exit is Connected, no wait).
-  static constexpr int64_t kDegradeHoldMillis = 7000;
-
-  // Fold one snapshot in. `nowMillis` is a monotonic clock in milliseconds
-  // (steady_clock in the app; a plain integer in tests).
-  State Update(const Signals& in, int64_t nowMillis) {
-    reevalAtMillis_ = 0;
+  State Update(const Signals& in) {
     if (!in.serviceConnected) {
       ResetAttempt();
       return state_ = State::NoService;
+    }
+    if (in.displayKnown) {
+      // the sdk's verdict, carried through; a controller that says
+      // disconnected leaves a hidden window nothing to keep
+      if (in.display == State::Disconnected) {
+        ResetAttempt();
+      } else {
+        shown_ = in.display;
+        if (in.display == State::Connected || in.display == State::Degraded) connected_ = true;
+      }
+      return state_ = in.display;
     }
     if (in.activity == Activity::Inactive) {
       ResetAttempt();
       return state_ = State::Disconnected;
     }
-    if (!in.gridKnown) {
-      // No live grid feed: no fresh evidence either way. An evidence-based
-      // claim HOLDS (understating on stale evidence beats overstating on
-      // none); with no evidence at all, report what the session itself says.
-      // The Connected branch marks the attempt proven so that when the feed
-      // opens (window shown) an empty first snapshot lands in the degrade
-      // hold below instead of flapping Connecting for one frame — and so
-      // that a reattach over a DEAD connection becomes Degraded after the
-      // hold rather than staying green forever, which is the honest reading
-      // of "the tunnel claims up and the evidence never arrived".
-      //
-      // The SDK's failed verdict reaches this process over the device rpc
-      // with no feed open too, and it stands while it lasts: a window that
-      // hid on a failed attempt does not read as connected meanwhile.
-      if (in.windowFailed && !proven_) return state_ = State::Failed;
-      if (state_ == State::Connected || state_ == State::Degraded ||
-          state_ == State::Evaluating) {
-        return state_;
-      }
-      // A destination set from the location alone, with no controller to
-      // report on it (a hidden window: an autostart reattach, a recovery, a
-      // tray connect, a connect still in progress when the window hid), is
-      // the connection the user asked for, as a CONNECTED session is; the
-      // capture clamp (WithCapture) keeps it connecting until the tunnel is
-      // up. Read as connecting, the tray said "Connecting" over a working
-      // tunnel for as long as the window stayed hidden.
-      if (in.activity == Activity::Active ||
-          (in.statusFromLocation && in.activity == Activity::Connecting)) {
-        proven_ = true;
-        provenLostAtMillis_ = -1;
-        return state_ = State::Connected;
-      }
-      return state_ = State::Connecting;
+    // No controller presented: no fresh word either way. The SDK's failed
+    // verdict reaches this process over the device rpc with no controller
+    // open, and it stands while it lasts for an attempt that has not
+    // connected: a window that hid on a failed attempt does not read as
+    // connected meanwhile.
+    if (in.windowFailed && !connected_) return state_ = State::Failed;
+    // An evidence-based state the controller showed HOLDS (understating on
+    // stale evidence beats overstating on none).
+    if (shown_ == State::Connected || shown_ == State::Evaluating ||
+        shown_ == State::Degraded) {
+      return state_ = shown_;
     }
-    if (in.provenCount >= 1) {
-      // Recovery is immediate and one-sided: hysteresis exists to keep a blip
-      // from flapping the GOOD state away, never to delay good news.
-      proven_ = true;
-      provenLostAtMillis_ = -1;
+    // A destination set from the location alone, with no controller to
+    // report on it (a hidden window: an autostart reattach, a recovery, a
+    // tray connect, a connect still in progress when the window hid), is the
+    // connection the user asked for, as a CONNECTED session is; the capture
+    // clamp (WithCapture) keeps it connecting until the tunnel is up. Read as
+    // connecting, the tray said "Connecting" over a working tunnel for as long
+    // as the window stayed hidden.
+    if (in.activity == Activity::Active ||
+        (in.statusFromLocation && in.activity == Activity::Connecting)) {
+      connected_ = true;
       return state_ = State::Connected;
     }
-    if (in.windowFailed && !proven_) {
-      // The SDK declared the attempt failed (zero Added past both outcome
-      // deadlines). Below the proven branch on purpose: a proven provider is
-      // stronger, newer evidence than a latch computed from the window's
-      // empty stretch, and the SDK clears the latch on the next Added anyway.
-      // The !proven_ guard is defensive symmetry — a failed latch can only
-      // exist on a never-proven window by construction, and if that invariant
-      // ever broke, Degraded (below) is the honest word for a session that
-      // WAS working, not Failed.
-      return state_ = State::Failed;
-    }
-    // proven == 0 from here down.
-    if (proven_) {
-      // This attempt WAS proven. Hold Connected through the blip window, then
-      // call it what it is. Window size deliberately does not matter here — a
-      // fully collapsed window after proof is the same loss.
-      if (provenLostAtMillis_ < 0) provenLostAtMillis_ = nowMillis;
-      if (nowMillis - provenLostAtMillis_ < kDegradeHoldMillis) {
-        reevalAtMillis_ = provenLostAtMillis_ + kDegradeHoldMillis;
-        return state_ = State::Connected;
-      }
-      return state_ = State::Degraded;
-    }
-    if (in.windowSize > 0) return state_ = State::Evaluating;
     return state_ = State::Connecting;
   }
 
@@ -271,19 +243,10 @@ class Tracker {
   // to render — those callers have no snapshot to fold and must not invent one.
   State Current() const { return state_; }
 
-  // When the CLOCK (not a new SDK event) will change the answer: the pending
-  // degrade hold's deadline, in the same clock as Update's nowMillis, or 0.
-  // Grid events stop arriving exactly when everything is stuck, so whoever
-  // renders this must re-ask at the deadline — the connect page does it from
-  // its existing 1s tick.
-  int64_t ReevalAtMillis() const { return reevalAtMillis_; }
-
   // A DELIBERATE new connect or disconnect (the session worker applying a
-  // user's intent). Proof earned by the previous target must not survive it:
-  // without this, changing location mid-session reads the rebuilding window
-  // as "was connected, dropped" and shows Degraded for a state the user
-  // chose. After this, the same facts read Connecting/Evaluating — which the
-  // row-click coalescer's settle window also relies on being the calm answer.
+  // user's intent). What the controller showed for the previous target must
+  // not stand for the new one while the window is hidden. The sdk starts its
+  // own degrade hold over for the same gesture.
   void NoteNewAttempt() {
     ResetAttempt();
     state_ = State::Connecting;
@@ -291,17 +254,16 @@ class Tracker {
 
  private:
   void ResetAttempt() {
-    proven_ = false;
-    provenLostAtMillis_ = -1;
-    reevalAtMillis_ = 0;
+    shown_ = State::Disconnected;
+    connected_ = false;
   }
 
   State state_ = State::NoService;
-  // This attempt has had a proven provider (or inherited the unverified
-  // tunnel claim — see the !gridKnown branch).
-  bool proven_ = false;
-  int64_t provenLostAtMillis_ = -1;
-  int64_t reevalAtMillis_ = 0;
+  // The last state a presented controller showed this attempt (Disconnected
+  // for none), and whether this attempt has been connected: shown connected or
+  // degraded, or claimed from the location.
+  State shown_ = State::Disconnected;
+  bool connected_ = false;
 };
 
 }  // namespace urnw::health

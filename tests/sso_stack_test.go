@@ -182,7 +182,8 @@ func TestXSignUpStartsWithTheServersName(t *testing.T) {
 		t.Error("LoginPage::ApplyWalletSignInResult does not start the sign-up with the server's network name")
 	}
 	create := functionBody(login, "void LoginPage::EnterCreateStep(")
-	for _, want := range []string{"w_.CreateNameBox().Text(H(suggestedName));", "nameCheck_->Edited("} {
+	// checked as a typed name is, by the sdk's name check (SetCreateNetworkName)
+	for _, want := range []string{"w_.CreateNameBox().Text(H(suggestedName));", "Sdk().SetCreateNetworkName(suggestedName);"} {
 		if !strings.Contains(create, want) {
 			t.Errorf("LoginPage::EnterCreateStep: missing %s", want)
 		}
