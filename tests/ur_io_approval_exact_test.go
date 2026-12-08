@@ -670,7 +670,7 @@ void BrowserApprovalSheet::OnConfirmed(AuthResult const& result) {
     ShowFailed(Loc(key));
     return;
   }
-  ShowFailed(result.error.empty() ? Loc("something_went_wrong") : H(result.error));
+  ShowFailed(result.refusalText.empty() ? Loc("something_went_wrong") : H(result.refusalText));
 }`},
 	// the paste flow: the one live path of a build with the approval off
 	{"BrowserApprovalSheet.cpp", urIoSheet, "BrowserApprovalSheet::SubmitPastedCode", "void BrowserApprovalSheet::SubmitPastedCode() {", `
