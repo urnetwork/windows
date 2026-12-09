@@ -20,7 +20,6 @@
 #include <vector>
 
 #include "AddSignIn.h"
-#include "ApprovalNetwork.h"
 #include "BalanceGate.h"
 #include "ClientEvents.h"
 #include "ClientLimitNotice.h"
@@ -902,59 +901,6 @@ class SdkHost {
   void ConfirmInstantAccount(std::function<void(AuthResult)> done);
   // Drop the pending instant network jwt without registering (sheet dismissed).
   void DiscardInstantAccount();
-
-  // ---- a sign-in approved on a web page (UrIoApproval.h) -----------------------
-  // The page that signs people in mints a one-time auth code with the person's own
-  // session and seals it to a key only this app holds; AppController::HandleAuthLink
-  // opens it, and the code is redeemed here. What comes back is HELD, not registered
-  // or stored, until the person has been shown which network this computer would
-  // join and said yes: the instant account's shape (above), redeem, then confirm or
-  // discard. A code is spent by its first redeem, so a redeem that failed is never
-  // tried again.
-  struct ApprovedNetwork {
-    enum class Failure {
-      None,
-      Transport,  // the call did not complete: the code may be unspent, and it is not retried
-      Refused,    // the server said no (an invalid, expired or spent code gets the same answer),
-                  // or the answer could not be used (no network name)
-    };
-    bool ok = false;
-    Failure failure = Failure::None;
-    // The credential's network_name claim, as received: show it through
-    // kit::SanitizeExternalDisplayText, never as it is.
-    std::string networkName;
-    std::string error;
-  };
-  // POST /auth/code-login with no authorization. On success the credential is held
-  // in pendingApprovedJwt_ and NO auth state is pushed. `done` runs on an SDK thread,
-  // except when the api is gone, or the approval was superseded, and there is nothing to
-  // call: then it runs before this returns. Nothing is sent, and the answer is a refusal,
-  // when another flow has begun since the approval did (a network change is one): the code
-  // is for the network the approval began in, and the api this handle talks to may no
-  // longer be that one's. What a redeem already out brings back is dropped the same way.
-  void RedeemApprovedCode(const std::string& code, std::function<void(ApprovedNetwork)> done);
-  // Register this device under the held network, persist it and push the auth state,
-  // as every sign-in does. Fails with a clear error if nothing is held. On a failure
-  // the credential the api was handed for the registration is taken off it again.
-  void ConfirmApprovedNetwork(std::function<void(AuthResult)> done);
-  // Drop the held credential without registering it (declined, or the sheet closed).
-  void DiscardApprovedNetwork();
-  // A browser approval is about to start: every browser or wallet flow still waiting
-  // is told it was superseded (CancelPendingWalletFlows), and an Authenticating that
-  // an abandoned one left behind is reset to LoggedOut. Returns the number of the
-  // flow it started, which the attempt belongs to until another flow takes the next,
-  // and which the redeem of its code is held to (RedeemApprovedCode).
-  std::uint64_t BeginBrowserApproval();
-  // The number of the flow that started last. Lock-free, any thread.
-  std::uint64_t CurrentBrowserFlow() const { return walletFlows_.Current(); }
-  // The network an approval would be for (ApprovalNetwork.h): the official one (the
-  // operator's host with no api or connect url of the user's own, and the operator's own
-  // API under it), another network whose API url the client really uses is
-  // https://host[:port], which a request can name, or none. A snapshot of the active
-  // space, written wherever it changes (Initialize, ApplyNetworkServer) and read here
-  // under its own small lock, never mutex_, which a switch holds across calls into the
-  // SDK: the UI thread can ask.
-  approval::Network CurrentApprovalNetwork() const;
 
   // ---- Google / Apple / Microsoft / X SSO (the provider's web flow, the api's callback)
   // No identity provider has a native desktop flow here, so each runs in the
@@ -4164,25 +4110,6 @@ class SdkHost {
   // ConfirmInstantAccount so the seedphrase is read before the session exists
   std::optional<std::string> pendingInstantJwt_;
   std::uint64_t pendingInstantEpoch_ = 0;
-  // the network a ur.io approval redeemed, held between RedeemApprovedCode and
-  // ConfirmApprovedNetwork so the person sees which network this computer would join
-  // before the device registers under it (guarded by mutex_)
-  std::optional<std::string> pendingApprovedJwt_;
-  std::uint64_t pendingApprovedEpoch_ = 0;
-  // the number of the flow the last browser approval began in (BeginBrowserApproval). Its code is for the network that was
-  // active then, and every flow that starts after it, a network change among them, takes the next number: so
-  // RedeemApprovedCode sends the code, and keeps what comes back, only while this is still the number of the flow that
-  // started last. Lock-free; 0 until an approval has begun, and then nothing is redeemed.
-  std::atomic<std::uint64_t> approvalFlow_{0};
-  // CurrentApprovalNetwork(): written wherever the network space changes (Initialize,
-  // ApplyNetworkServer) by a caller that holds mutex_, but held under a lock of its own
-  // for the copy only, so the UI thread reads it without waiting for mutex_. None until
-  // a space has been read, and None again for as long as a switch is in progress.
-  mutable std::mutex approvalNetworkMutex_;
-  approval::Network approvalNetwork_;
-  // Reads the active space and stores what it names (caller holds mutex_)
-  void UpdateApprovalNetworkLocked();
-  void SetApprovalNetwork(approval::Network network);
   // an SSO identity token whose identity has no network yet, held for the
   // create-network step (the auth-jwt analogue of pendingWalletAuth_), with
   // the provider it came from ("google" | "apple" | "microsoft" | "x") for
@@ -4292,7 +4219,7 @@ class SdkHost {
   ProviderLocationsHandler onProviderLocations_;
   ProviderIdentitiesHandler onProviderIdentities_;
   ProviderSelectionHandler onProviderSelection_;
-  // Written by SetAuthState from any thread, read by BeginBrowserApproval from the UI thread.
+  // Written by SetAuthState, from any thread.
   std::atomic<AuthState> authState_{AuthState::LoggedOut};
   // "Is there a stored device session?" — cached so IsLoggedIn() does not have
   // to take mutex_, which on a resume meant waiting out the whole tunnel

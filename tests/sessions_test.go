@@ -1204,13 +1204,13 @@ func TestSignedOutRemotelyReachesTheSignInPage(t *testing.T) {
 // route a sign-in calls reads its result's error through SignInErrorOf, which
 // hands the screens the session cap's token in place of the server's English:
 // the password, an auth code, the account discovery, a new network and an
-// instant account, a verify code, a recovery phrase, the browser sign-in's
-// approval, Google and Apple, a wallet, and the device's registration after
-// any of them. Every sign-in screen shows its errors through the lookup of
-// either refusal token (the relay showed a registration's refusal on the
-// step first, and the step's own answer lands after it), the verify step
-// shows a refusal's words instead of "invalid code", and the browser sign-in
-// sheet and a refused sign-in's device list show the words, never the token.
+// instant account, a verify code, a recovery phrase, Google and Apple, a
+// wallet, and the device's registration after any of them. Every sign-in
+// screen shows its errors through the lookup of either refusal token (the
+// relay showed a registration's refusal on the step first, and the step's own
+// answer lands after it), the verify step shows a refusal's words instead of
+// "invalid code", and a refused sign-in's device list shows the words, never
+// the token.
 // Read from the sources with comments blanked; the decisions are the spec's
 // (TestSessionsPresentation, TestSessionLimitSignIn there).
 func TestSessionLimitSignInWiring(t *testing.T) {
@@ -1223,7 +1223,6 @@ func TestSessionLimitSignInWiring(t *testing.T) {
 		{"void SdkHost::VerifyCode(", "api_->authVerify("},
 		{"void SdkHost::LoginWithSeedphrase(", "api_->authLogin("},
 		{"void SdkHost::CreateInstantAccount(", "api_->networkCreate("},
-		{"void SdkHost::RedeemApprovedCode(", "api_->authCodeLogin("},
 		{"void SdkHost::RegisterNetworkClient(", "AuthNetworkClientWithLocale(args,"},
 		{"void SdkHost::AuthLoginWithSso(", "api_->authLogin("},
 		{"void SdkHost::AuthLoginWithWallet(", "api_->authLogin("},
@@ -1236,7 +1235,7 @@ func TestSessionLimitSignInWiring(t *testing.T) {
 	}
 	// those are every call of the routes that can start a session
 	for call, want := range map[string]int{
-		"api_->authLoginWithPassword(": 1, "api_->authCodeLogin(": 2, "api_->authLogin(": 4,
+		"api_->authLoginWithPassword(": 1, "api_->authCodeLogin(": 1, "api_->authLogin(": 4,
 		"api_->networkCreate(": 2, "api_->authVerify(": 1, "AuthNetworkClientWithLocale(args,": 1,
 	} {
 		if got := strings.Count(host, call); got != want {
@@ -1272,14 +1271,6 @@ func TestSessionLimitSignInWiring(t *testing.T) {
 		"urnw::sessionlimit::SignInRefusalKey(error)", "return MapAuthErrorForDisplay(error);")
 	provideRequireOrder(t, "LoginPage::MapAuthErrorForDisplay", page("hstring LoginPage::MapAuthErrorForDisplay("),
 		"if (const char* key = urnw::sessionlimit::SignInRefusalKey(error)) {", "return H(error);")
-
-	sheet := stripComments(readAppSource(t, "BrowserApprovalSheet.cpp"))
-	provideRequireOrder(t, "BrowserApprovalSheet::OnRedeemed",
-		definitionBody(t, "BrowserApprovalSheet.cpp", sheet, "void BrowserApprovalSheet::OnRedeemed("),
-		"sessionlimit::SignInRefusalMessageKey(answer.error)", `Loc("auth_code_error")`)
-	provideRequireOrder(t, "BrowserApprovalSheet::OnConfirmed",
-		definitionBody(t, "BrowserApprovalSheet.cpp", sheet, "void BrowserApprovalSheet::OnConfirmed("),
-		"sessionlimit::SignInRefusalKey(result.error)", "H(result.refusalText)")
 
 	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
 	provideRequire(t, "MainWindow::OfferSignInManageDevices",

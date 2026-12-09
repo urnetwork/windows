@@ -217,6 +217,8 @@ var catalogRetiredTaggedKeyReasons = map[string]string{
 	"upd_manual_install_message": "it calls a download in the user's folder verified and tells the user " +
 		"to run it after a declined elevation; an installed copy now retries through the update helper, " +
 		"and a portable copy's download is described as checked against GitHub's SHA-256",
+	"sso_sign_in_timed_out": "the browser sign-in sheet said it when the browser approval's five minutes " +
+		"were up; the approval was removed (owner, 2026-12-09) and the sheet keeps only its paste flow",
 }
 
 // A narrow string literal of a source spelled like a key id, at its line.

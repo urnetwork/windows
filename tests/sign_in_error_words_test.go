@@ -122,16 +122,3 @@ func TestSignInErrorWordsLoginSteps(t *testing.T) {
 		t.Errorf("ApplyWalletSignInResult does not show an api failure in the sdk's words")
 	}
 }
-
-// The browser sign-in sheet's registration failure shows the server's words or
-// its own line, never the raw error.
-func TestSignInErrorWordsApprovalSheet(t *testing.T) {
-	sheet := stripComments(readAppSource(t, "BrowserApprovalSheet.cpp"))
-	confirmed := definitionBody(t, "BrowserApprovalSheet.cpp", sheet, "void BrowserApprovalSheet::OnConfirmed(")
-	if !strings.Contains(confirmed, `ShowFailed(result.refusalText.empty() ? Loc("something_went_wrong") : H(result.refusalText));`) {
-		t.Errorf("BrowserApprovalSheet::OnConfirmed does not show the sdk's words")
-	}
-	if strings.Contains(confirmed, "H(result.error)") {
-		t.Errorf("BrowserApprovalSheet::OnConfirmed still shows the raw error")
-	}
-}

@@ -70,7 +70,7 @@ struct ListOutcome {
 };
 
 // Overwrite, then empty: a key a string held is not left readable in the
-// buffer the string gives back to the allocator (approval::Wipe's idiom). The
+// buffer the string gives back to the allocator. The
 // sdk's own transient copies (its JSON and the C string it answers with) are
 // out of reach here.
 inline void Wipe(std::string& text) noexcept {

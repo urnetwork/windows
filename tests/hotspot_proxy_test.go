@@ -336,12 +336,11 @@ func TestHotspotProxyJoinNotificationWiring(t *testing.T) {
 		regexp.QuoteMeta("sdk_.SetProxyDeviceJoinedHandler([this](hotspotproxy::JoinNotice notice) {"),
 		regexp.QuoteMeta("OnUi([this, notice = std::move(notice)] { OnProxyDeviceJoined(notice); });"))
 	// one route for the link: a protocol activation's (the router, after the
-	// auth gate and before the sdk's hosts) and the notification's click
+	// window is raised and before the sdk's hosts) and the notification's click
 	provideRequire(t, "AppController::Start", start,
 		"OpenHotspotProxyLink(proxyJoinLink_.empty() ? std::string(urnet::HotspotProxyDevicesLink) : proxyJoinLink_);")
 	deepLink := definitionBody(t, "AppController.cpp", app, "void AppController::HandleDeepLink(const std::string& url) {")
 	quitRequireSequence(t, "AppController::HandleDeepLink", deepLink,
-		regexp.QuoteMeta("if (authlink::IsAuthHost(url)) {"),
 		regexp.QuoteMeta("ShowWindow(nullptr);"),
 		regexp.QuoteMeta("if (OpenHotspotProxyLink(url)) return;"),
 		regexp.QuoteMeta("sdk_.HandleDeepLink(url);"))

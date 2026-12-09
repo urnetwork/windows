@@ -1,12 +1,14 @@
 // The per-user registration of the urnetwork:// scheme, decided as data.
 //
-// A browser sign-in comes back to the app as a urnetwork:// link, and a link only
-// reaches this app if Windows has a handler for the scheme that starts it. The
+// A browser round trip comes back to the app as a urnetwork:// link, and a link
+// only reaches this app if Windows has a handler for the scheme that starts it. The
 // MSI registers one for the machine (installer/Package.wxs: HKLM, the quoted
 // URnetwork.exe, then a quoted "%1"); a portable copy and a development build
-// register nothing. So an attempt that is about to open the browser makes sure
-// the current user has one that starts THIS exe, under HKEY_CURRENT_USER only
-// (a per-user key shadows the machine's for that user and needs no elevation).
+// register nothing. So a flow that is about to open the browser can make sure the
+// current user has one that starts THIS exe (App/ProtocolHandler.h
+// EnsureProtocolHandler), under HKEY_CURRENT_USER only (a per-user key shadows the
+// machine's for that user and needs no elevation). The browser approval that did
+// was removed (2026-12-09); a launch still refreshes a key it wrote.
 //
 // The rules, the same as for "Launch URnetwork on system startup"
 // (StartupRegistration.h):
@@ -15,8 +17,8 @@
 //     is half written, or written by an older version, is still known to be ours
 //     and is completed, never taken for someone else's.
 //   * Only a key we marked is refreshed (it follows an exe that moved or updated),
-//     and a refresh never creates one: that is for an attempt to do, when the person
-//     clicks. Nothing here removes a key: the zip's README says how to by hand.
+//     and a refresh never creates one: that is EnsureProtocolHandler's, for a flow
+//     that asks. Nothing here removes a key: README.md says how to by hand.
 //   * A key we did not write is left alone unless it is ours in all but the
 //     marker: it already starts THIS exe the way the MSI's does (adopted: marked,
 //     and from then on followed), it names no handler at all (a hollow key,
@@ -76,7 +78,7 @@ enum class Decision {
   Create,            // no key: write it
   Repoint,           // ours, stale (the exe moved, a new version, a missing value): write it again
   Adopt,             // not marked, but ours in all but the marker: write it again, marker first
-  RefuseForeign,     // someone else's: leave it, the paste fallback stays
+  RefuseForeign,     // someone else's: leave it
   RefuseUnsafePath,  // this exe's path cannot be put in a quoted command
 };
 
@@ -192,7 +194,7 @@ inline std::vector<Write> AllWrites(std::wstring_view exe, std::wstring_view ver
 }
 
 // The writes that make the user's key start `exe`, for a launch that needs the
-// scheme (an attempt starts, before the browser opens).
+// scheme (EnsureProtocolHandler, before the browser opens).
 inline Plan PlanEnsure(const UserKey& key, std::wstring_view exe, std::wstring_view version,
                        const Policy& policy = {}) {
   Plan plan;
@@ -236,7 +238,7 @@ inline Plan PlanEnsure(const UserKey& key, std::wstring_view exe, std::wstring_v
 
 // At each launch: a key this app wrote follows the exe (it moved, it updated).
 // Nothing is created, and a key we did not write is left exactly as it is, even one
-// an attempt would adopt.
+// EnsureProtocolHandler would adopt.
 inline Plan PlanRefresh(const UserKey& key, std::wstring_view exe, std::wstring_view version) {
   Plan plan;
   if (!key.exists) return plan;

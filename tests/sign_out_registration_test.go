@@ -71,8 +71,6 @@ func signOutRegistrationProgramWithUi(t *testing.T, mutate, mutateUi func(string
 		"void SdkHost::CreateNetwork(",
 		"void SdkHost::CreateInstantAccount(",
 		"void SdkHost::ConfirmInstantAccount(",
-		"void SdkHost::ConfirmApprovedNetwork(",
-		"void SdkHost::RedeemApprovedCode(",
 		"void SdkHost::AuthLoginWithSso(",
 		"void SdkHost::AuthLoginWithWallet(",
 		"void SdkHost::HandleBrowserSignInReturn(",
@@ -230,13 +228,6 @@ func TestSignOutRegistrationRejectsAnOutstandingCredentialDelete(t *testing.T) {
 		"if (localState_) localState_->logout();",
 		"if (asyncLocalState_) asyncLocalState_->logout([](bool) {});",
 		"draining the old account's writes cannot erase the released sign-in")
-}
-
-func TestSignOutRegistrationRejectsOldApprovalCleanup(t *testing.T) {
-	requireSignOutRegistrationFailure(t,
-		`if (AuthEventIsCurrent(authEpoch) && api_) api_->setByJwt("");`,
-		`(void)authEpoch; if (api_) api_->setByJwt("");`,
-		"the old approval's failure cleanup cannot clear the next account's API credential")
 }
 
 func TestSignOutRegistrationRejectsDeferredReleaseUnderANewerEpoch(t *testing.T) {

@@ -1,8 +1,10 @@
 # URnetwork app approval contract, version 1
 
-Purpose. A signed-out URnetwork desktop app asks a web page to sign it in. A person who is already signed in on that page approves. The page mints a one-use auth code with that person's own session, seals it to a key only the app holds, and hands it back through a fixed custom-scheme address. The app redeems it with the existing `POST /auth/code-login`. No server change.
+Status. Withdrawn for the Windows app (owner, 2026-12-09). The approval page's host, `beta.app.ur.network`, is retired, and the Windows app no longer offers "Continue in browser": the request, the descriptor check, the sheet's approval pages, the `urnetwork://auth` gate, the attempt's keys and the build flag are removed, and so is the sdk's descriptor fetch (`urnet_fetch_approval_page_descriptor`). Nothing in the Windows app implements this contract. The text below is kept as the record of what was built (78da2631, 89ce5bef) and is not a live spec: its MUST, MUST NOT, SHOULD and MAY bind nothing. The browser sign-in sheet keeps its paste flow, which never used this contract: sign in at ur.io, then paste a one-time auth code (`POST /auth/code-login`).
 
-Status. Proposal for review, as of 2026-10-09. MUST, MUST NOT, SHOULD and MAY are normative. First implementers: the Windows app and the web manager route `/login-app`; second: the ur.io page `/app/approve`. The extension page `/login-extension` is a different contract and stays as it is.
+Purpose (as proposed). A signed-out URnetwork desktop app asks a web page to sign it in. A person who is already signed in on that page approves. The page mints a one-use auth code with that person's own session, seals it to a key only the app holds, and hands it back through a fixed custom-scheme address. The app redeems it with the existing `POST /auth/code-login`. No server change.
+
+Former status. Proposal for review, as of 2026-10-09. MUST, MUST NOT, SHOULD and MAY were normative. First implementers: the Windows app and the web manager route `/login-app`; second: the ur.io page `/app/approve`. The extension page `/login-extension` is a different contract and stays as it is.
 
 Versions. Version 1 (sections 1 to 10) is the official network. Version 2 (section 11, added 2026-10-11) is a request that names its network, so the same page can approve a sign-in for a beta or self-hosted network.
 
