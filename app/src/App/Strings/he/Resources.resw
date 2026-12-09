@@ -4580,6 +4580,10 @@
     <value>תאריך</value>
     <comment>Column header of the per-epoch history table: the date the epoch ended.</comment>
   </data>
+  <data name="earnings_emails_setting" xml:space="preserve">
+    <value>שלח לי הודעות דוא״ל על הרווחים שלי</value>
+    <comment>Account settings, a switch beside "Send me product updates": the email the account gets after each epoch it earned in, with its points, share, rank and claimable rewards. Off stops the email, as the unsubscribe link in it does; on sends it again. Shown only to accounts that sign in with an email.</comment>
+  </data>
   <data name="earnings_epoch_column" xml:space="preserve">
     <value>תקופה</value>
     <comment>Column header of the per-epoch history table.</comment>
@@ -7448,7 +7452,7 @@
   </data>
   <data name="product_updates_email_failed" xml:space="preserve">
     <value>השמירה נכשלה. בדקו את החיבור ונסו שוב.</value>
-    <comment>Account settings: the product-updates change did not reach the server, so nothing changed.</comment>
+    <comment>Account settings: a change of the product-updates row, or of the earnings emails switch beside it, did not reach the server, so nothing changed.</comment>
   </data>
   <data name="product_updates_email_pending" xml:space="preserve">
     <value>בדקו את {} והקישו על הקישור כדי לאשר. לא יישלח דבר עד אז.</value>

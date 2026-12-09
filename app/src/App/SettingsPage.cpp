@@ -190,6 +190,14 @@ SettingsPage::SettingsPage(winrt::URnetwork::implementation::MainWindow& window)
           if (auto self = weak.get()) self->settings().ApplyProxyDevices(snapshot);
         });
       });
+  // The earnings email row's pushes, told on whichever thread saw them: they
+  // hop through the dispatcher, and the row is read again there
+  // (ApplyEarningsEmail).
+  Sdk().SetEarningsEmailHandler([queue = window.DispatcherQueue(), weak = window.get_weak()] {
+    queue.TryEnqueue([weak] {
+      if (auto self = weak.get()) self->settings().ApplyEarningsEmail();
+    });
+  });
   // Send follows the sdk's rule for the form (ApplyFeedbackSendButton), so each
   // edit of the text or the rating reads it again
   window.FeedbackText().TextChanged([this](auto const&, auto const&) { ApplyFeedbackSendButton(); });
@@ -438,6 +446,29 @@ void SettingsPage::BuildGeneralSection(Panel const& host) {
   // nowhere to send product updates: the email field under the toggle (owner,
   // 2026-11-30). Hidden until a read says so.
   BuildProductUpdatesEmail(productUpdatesRows_);
+
+  // Send me earnings emails, below product updates (owner, 2026-12-09: "Keep
+  // it, add a toggle (Recommended)"): the email after each epoch, which its
+  // unsubscribe link stops, with support the only way back in until now. The
+  // sdk's controller draws it (ApplyEarningsEmail): hidden until a read says
+  // the network signs in with an email, and the failed line under the switch
+  // in the product-updates refusal's style.
+  earningsEmailRows_ = StackPanel();
+  earningsEmailRows_.Visibility(Visibility::Collapsed);
+  card.Children().Append(earningsEmailRows_);
+  earningsEmail_ = ToggleRow(earningsEmailRows_, Loc("earnings_emails_setting"), hstring{});
+  earningsEmail_.IsEnabled(false);  // until a read draws the row
+  earningsEmail_.Toggled([this](auto const&, auto const&) { OnEarningsEmailToggled(); });
+  // assertive: it says why the switch did not move
+  earningsEmailError_ = TextBlock();
+  earningsEmailError_.FontSize(12);
+  earningsEmailError_.TextWrapping(TextWrapping::Wrap);
+  earningsEmailError_.Foreground(colors::DangerBrush());
+  Automation::AutomationProperties::SetLiveSetting(
+      earningsEmailError_, Automation::Peers::AutomationLiveSetting::Assertive);
+  rows::StatusLine(earningsEmailRows_, earningsEmailError_);
+  // the row as the controller holds it: it may have read before this build
+  ApplyEarningsEmail();
 
   // Check for updates automatically (beta spec §5). A LOCAL preference, unlike
   // the account row above it: persisted in app_prefs.json beside Advanced Mode
@@ -1353,6 +1384,8 @@ void SettingsPage::ResetForSignOut() {
     productUpdatesEmailBlock_.Visibility(Visibility::Collapsed);
   }
   Automation::AutomationProperties::SetFullDescription(productUpdates_, hstring{});
+  // The earnings email row goes with the account: signed out, it is not drawn.
+  ApplyEarningsEmail();
   // The hotspot proxy's credentials and devices belong to the space that just
   // left. The session's end pushes no session as well; this does not wait for
   // it.
@@ -1372,6 +1405,7 @@ void SettingsPage::LoadSettings() {
     RenderAuthMethods(FieldState::NoSession);
     productUpdates_.IsEnabled(false);
     ApplyFieldState(productUpdatesState_, FieldState::NoSession);
+    ApplyEarningsEmail();
     return;
   }
   LoadNetworkUser();
@@ -1380,6 +1414,8 @@ void SettingsPage::LoadSettings() {
   // a refusal answered a change of an earlier visit: this read is the row now
   ShowProductUpdatesError(hstring{});
   LoadPreferences();
+  // and the earnings email row beside it, whose read clears its failed line
+  Sdk().RefreshEarningsEmail();
 }
 
 void SettingsPage::ApplyLocalDeviceState() {
@@ -2057,6 +2093,9 @@ void SettingsPage::RefreshProductUpdates() {
   // change's own re-read keeps its line, and calls LoadPreferences itself)
   ShowProductUpdatesError(hstring{});
   LoadPreferences();
+  // and the earnings email row beside it: its unsubscribe link is clicked
+  // outside the app too
+  Sdk().RefreshEarningsEmail();
 }
 
 void SettingsPage::RevealProductUpdates() {
@@ -2074,6 +2113,40 @@ void SettingsPage::RevealProductUpdates() {
     rows.StartBringIntoView();
     if (focusEmail) email.Focus(FocusState::Programmatic);
   });
+}
+
+// ---- the earnings email row ----------------------------------------------------
+// Every rule is the sdk's (sdk earnings_email.go and the account preferences
+// view controller); this draws its row and hands it the switch.
+
+void SettingsPage::ApplyEarningsEmail() {
+  if (!earningsEmailRows_) return;  // the section is not built yet
+  // signed out, no row: the controller closes with the sign-in
+  const SdkHost::EarningsEmailRow row =
+      Sdk().IsLoggedIn() ? Sdk().EarningsEmail() : SdkHost::EarningsEmailRow{};
+  earningsEmailRows_.Visibility(row.view.Shown ? Visibility::Visible : Visibility::Collapsed);
+  // the server's setting, never the tap: the switch moves with the answer
+  applyingEarningsEmail_ = true;
+  earningsEmail_.IsOn(row.view.Checked);
+  applyingEarningsEmail_ = false;
+  earningsEmail_.IsEnabled(row.view.Shown && !row.view.Updating);
+  // The failed line (urnet::EarningsEmailErrorFailed: nothing changed). None
+  // for no_email_login, which hides the row (Shown); a code this app has no
+  // words for did not save either, as on the product-updates row.
+  const bool failed = row.view.Shown && !row.error.empty() &&
+                      row.error != urnet::EarningsEmailErrorNoEmailLogin;
+  const hstring line = failed ? Loc("product_updates_email_failed") : hstring{};
+  if (line == earningsEmailError_.Text()) return;
+  earningsEmailError_.Text(line);
+  if (!line.empty()) Announce(earningsEmailError_);
+}
+
+void SettingsPage::OnEarningsEmailToggled() {
+  if (applyingEarningsEmail_) return;  // the row wrote it; not the user's
+  Sdk().UpdateEarningsEmail(earningsEmail_.IsOn());
+  // drawn again at once: the switch back at the server's setting and held
+  // while the change is on its way, or as it was when nothing changes
+  ApplyEarningsEmail();
 }
 
 void SettingsPage::RemoveAuth(std::string const& authType) {

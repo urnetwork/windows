@@ -413,8 +413,8 @@ SdkHost::~SdkHost() {
   storedSignInReader_.Stop();
   storedSettingsReader_.Stop();
   // and the Advanced settings' listener, which rebuilds the profile, and the
-  // Advanced panel's controller's, which tells the page; then the exit filter
-  // status's reader
+  // Advanced panel's controller's and the earnings email row's controller's,
+  // which tell the page; then the exit filter status's reader
   {
     std::optional<urnet::Sub> advanced;
     {
@@ -426,6 +426,12 @@ SdkHost::~SdkHost() {
       std::scoped_lock lock(advancedVcMutex_);
       panel.swap(advancedVcSub_);
       advancedVcHandler_ = nullptr;
+    }
+    std::optional<urnet::Sub> earningsEmail;
+    {
+      std::scoped_lock lock(earningsEmailMutex_);
+      earningsEmail.swap(earningsEmailSub_);
+      earningsEmailHandler_ = nullptr;
     }
   }
   exitFilterReader_.Stop();
@@ -637,6 +643,9 @@ constexpr const char* kClientDistribution = urnet::ClientDistributionWindows;
 void SdkHost::BindApiLocked() {
   // the no-device location list was opened on the Api this one replaces
   CloseApiLocationsLocked();
+  // and so was the earnings email row's controller, which the page's next read
+  // opens again on this one
+  CloseEarningsEmail();
   // Every request, renewal and connect auth this Api makes carries it; the
   // sdk fills in its own version.
   api_->setClientInfo(urnet::newClientInfoWithDistribution(kClientDeviceType, appVersion_, kClientDistribution));
@@ -2104,6 +2113,139 @@ void SdkHost::PostAdvancedAction(const char* what,
       LogWarn("sdkhost: {} failed: {}", what, e.what());
     }
   });
+}
+
+// ---- the earnings email row (sdk Api.OpenAccountPreferencesViewController) ----
+//
+// See SetEarningsEmailHandler in the header. The controller is the Api's, as
+// the tray menu's network rows are, so it reads whether or not a tunnel is up.
+
+void SdkHost::SetEarningsEmailHandler(std::function<void()> handler) {
+  std::scoped_lock lock(earningsEmailMutex_);
+  earningsEmailHandler_ = std::move(handler);
+}
+
+void SdkHost::OpenEarningsEmail(std::uint64_t apiHandle) {
+  CloseEarningsEmail();
+  std::shared_ptr<urnet::AccountPreferencesViewController> vc;
+  std::optional<urnet::Sub> sub;
+  try {
+    vc = std::make_shared<urnet::AccountPreferencesViewController>(api().openAccountPreferencesViewController());
+    if (!*vc) {
+      // a handle of 0: the sdk refused the Api
+      LogWarn("sdkhost: the sdk opened no account preferences controller");
+      return;
+    }
+    // held before anything else can throw, so a close always finds it
+    {
+      std::scoped_lock lock(earningsEmailMutex_);
+      earningsEmailVc_ = vc;
+      earningsEmailApi_ = apiHandle;
+    }
+    // a signal: the page reads the row back on its own thread
+    sub = vc->addEarningsEmailViewListener(
+        [this](std::optional<urnet::EarningsEmailView>, std::string) { TellEarningsEmail(); });
+    // reads the setting; the row is not drawn until the read lands
+    vc->start();
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: opening the account preferences failed: {}", e.what());
+  }
+  {
+    std::scoped_lock lock(earningsEmailMutex_);
+    // a close since took the controller, and its listener goes with it
+    if (earningsEmailVc_ == vc) earningsEmailSub_.swap(sub);
+  }
+  sub.reset();
+  if (vc) TellEarningsEmail();
+}
+
+void SdkHost::CloseEarningsEmail() {
+  std::shared_ptr<urnet::AccountPreferencesViewController> vc;
+  std::optional<urnet::Sub> sub;
+  {
+    std::scoped_lock lock(earningsEmailMutex_);
+    vc.swap(earningsEmailVc_);
+    sub.swap(earningsEmailSub_);
+    earningsEmailApi_ = 0;
+  }
+  sub.reset();
+  if (!vc) return;
+  try {
+    vc->stop();
+    vc->close();
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: closing the account preferences failed: {}", e.what());
+  }
+  // the page reads no row now
+  TellEarningsEmail();
+}
+
+void SdkHost::TellEarningsEmail() {
+  std::function<void()> handler;
+  {
+    std::scoped_lock lock(earningsEmailMutex_);
+    handler = earningsEmailHandler_;
+  }
+  if (handler) handler();
+}
+
+std::shared_ptr<urnet::AccountPreferencesViewController> SdkHost::EarningsEmailController() {
+  std::scoped_lock lock(earningsEmailMutex_);
+  return earningsEmailVc_;
+}
+
+SdkHost::EarningsEmailRow SdkHost::EarningsEmail() {
+  // through a reference, so a close that drops the host's cannot release the
+  // handle under the reads; the controller answers from its own state
+  const auto vc = EarningsEmailController();
+  if (!vc) return EarningsEmailRow{};
+  EarningsEmailRow row;
+  try {
+    if (auto view = vc->getEarningsEmailView()) row.view = *view;
+    row.error = vc->getEarningsEmailError();
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: reading the earnings email row failed: {}", e.what());
+    return EarningsEmailRow{};
+  }
+  return row;
+}
+
+void SdkHost::RefreshEarningsEmail() {
+  // signed out: no row, and no controller left from the last account
+  if (!IsLoggedIn() || !apiReady()) {
+    CloseEarningsEmail();
+    return;
+  }
+  const std::uint64_t apiHandle = api().handle();
+  std::shared_ptr<urnet::AccountPreferencesViewController> vc;
+  {
+    std::scoped_lock lock(earningsEmailMutex_);
+    if (earningsEmailApi_ == apiHandle) vc = earningsEmailVc_;
+  }
+  if (!vc) {
+    // none open yet, or one on an Api this one replaced: a controller on this
+    // Api, whose start reads
+    OpenEarningsEmail(apiHandle);
+    return;
+  }
+  try {
+    vc->refresh();
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: reading the earnings email setting again failed: {}", e.what());
+  }
+}
+
+void SdkHost::UpdateEarningsEmail(bool checked) {
+  // outside the leaf lock: the controller tells the change's first push from
+  // inside this call, and that push takes the lock
+  const auto vc = EarningsEmailController();
+  if (!vc) return;
+  LogInfo("sdkhost: the earnings email switch moved (send: {})", checked);
+  try {
+    vc->updateEarningsEmail(checked);
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: changing the earnings email failed: {}", e.what());
+  }
 }
 
 SdkHost::StoredSignIn SdkHost::ReadStoredSignInFrom(const urnet::LocalState& localState) {
@@ -10803,6 +10945,8 @@ void SdkHost::Logout() {
   // The tray menu's network rows go with the account. Their own lock, never
   // mutex_, so this does not wait on a pass.
   CloseNetworkMenu();
+  // So does the earnings email row's controller, the same way.
+  CloseEarningsEmail();
   // 3 and 4 wait on mutex_, which a pass in flight holds through its rpcs up to
   // the sdk's 60 s rpc timeout, and on the pipe: on the tail's own thread, with
   // the window showing the sign-out running until it ends.

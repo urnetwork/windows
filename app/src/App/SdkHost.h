@@ -1693,6 +1693,44 @@ class SdkHost {
   // opened again under the picker (the drawer's bring-up, a new session)
   // wants them too. Posted only when it changes. Any thread.
   void SetAdvancedCarriersWanted(bool wanted);
+
+  // ---- the earnings email row (sdk Api.OpenAccountPreferencesViewController) ----
+  // The account Settings switch for the epoch earnings email, beside product
+  // updates (owner, 2026-12-09: "Keep it, add a toggle (Recommended)"). One
+  // controller per sign-in, on the Api, not the device, so the row reads with
+  // no tunnel up: providers who run disconnected are the ones the email goes
+  // to. The page's first read while signed in opens and starts it, which reads
+  // the setting (RefreshEarningsEmail); a sign-out closes it, and so does a new
+  // Api (another network server), the next read opening one on that. Every
+  // rule is the controller's: whether the row is drawn, one change at a time,
+  // the switch moving only with the server's answer, a read that lands during
+  // a change dropped, and the error a change ends with; nothing here decides.
+  // Its calls return at once (the reads and changes run on its goroutines), so
+  // all of these are safe on the UI thread, where they run, as the opens and
+  // closes do.
+  //
+  // The handler is told each change of the row on the thread that saw it (an
+  // sdk goroutine, or the caller of UpdateEarningsEmail for the change's first
+  // push), and the controller's open and close on theirs, under no lock of
+  // this host's but the mutex_ a network switch holds. It only marshals, and
+  // the page reads the row back (EarningsEmail): the controller tells changes
+  // from more than one goroutine, so a push can land after a newer one, and a
+  // read draws the row as it is.
+  void SetEarningsEmailHandler(std::function<void()> handler);
+  // what the row draws, as the controller holds it
+  struct EarningsEmailRow {
+    urnet::EarningsEmailView view;
+    // the last change's error (urnet::EarningsEmailError*), "" for none
+    std::string error;
+  };
+  // the row now; not drawn before the first read lands, or signed out
+  EarningsEmailRow EarningsEmail();
+  // reads the setting again, opening the controller first when none is open
+  // on this Api; signed out, closes it
+  void RefreshEarningsEmail();
+  // the switch moved: nothing changes unless the row is drawn and no change is
+  // on its way
+  void UpdateEarningsEmail(bool checked);
   std::string StoredProvideControlMode();
   PerformanceSettings StoredPerformanceSettings();
   void SetExtenderStatusHandler(ExtenderStatusHandler h) {
@@ -3310,6 +3348,27 @@ class SdkHost {
   // closed since; `heard` is the listener's, the open's read is not
   void PushAdvancedSettings(std::uint64_t generation, urnet::AdvancedSettingsSnapshot snapshot, bool heard);
   std::shared_ptr<urnet::AdvancedSettingsViewController> AdvancedController();
+  // The earnings email row's controller, the Api it was opened on, its
+  // listener and the page's handler, under a leaf lock. No sdk call runs under
+  // it: the controller tells a change's first push on the caller's thread,
+  // inside the call.
+  std::mutex earningsEmailMutex_;
+  std::shared_ptr<urnet::AccountPreferencesViewController> earningsEmailVc_;
+  // api_'s handle when it opened: a different one is a new Api
+  std::uint64_t earningsEmailApi_ = 0;
+  std::optional<urnet::Sub> earningsEmailSub_;
+  std::function<void()> earningsEmailHandler_;
+  // opens it on api_ (whose handle is `apiHandle`) and starts it, closing one
+  // before it (RefreshEarningsEmail)
+  void OpenEarningsEmail(std::uint64_t apiHandle);
+  // closes the open one, and the page hears the row is gone (Logout,
+  // BindApiLocked, a read signed out, an open)
+  void CloseEarningsEmail();
+  // calls the page's handler, outside earningsEmailMutex_
+  void TellEarningsEmail();
+  // the open controller, or none; the reference keeps its handle through a
+  // call that a close overtakes
+  std::shared_ptr<urnet::AccountPreferencesViewController> EarningsEmailController();
   // The stored sign-in as the newest read shown found it (PublishStoredSignIn),
   // and the revisions of the reads begun and of the read shown. A leaf lock:
   // nothing else is taken and no sdk call runs under it.

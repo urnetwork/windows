@@ -758,6 +758,7 @@ earnings_claim_sending
 earnings_claims_need_session
 earnings_copy_address
 earnings_date_column
+earnings_emails_setting
 earnings_epoch_column
 earnings_gas_balance
 earnings_network_pane_title
