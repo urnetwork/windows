@@ -5597,7 +5597,7 @@ bonne manière</value>
   </data>
   <data name="identity_key_hash_copied" xml:space="preserve">
     <value>Empreinte de la clé d'identité du fournisseur copiée</value>
-    <comment>Post quantum identity: toast after tapping an identity key hash to copy it.</comment>
+    <comment>Identity key panel: toast after tapping an identity key hash to copy it.</comment>
   </data>
   <data name="if_the_problem_persists_contact_us_at_support_ur" xml:space="preserve">
     <value>Si le problème persiste, contactez-nous à [support@ur.io](mailto:support@ur.io) ou [rejoignez notre Discord](https://discord.com/invite/RUNZXMwPRK) pour une assistance directe.</value>
@@ -7047,11 +7047,11 @@ exécuté sur les appareils de la communauté dans un large choix de pays.</valu
   </data>
   <data name="peer_count_one" xml:space="preserve">
     <value>1 pair</value>
-    <comment>Post quantum identity panel: peer identity count indicator, singular.</comment>
+    <comment>Identity key panel: peer identity count indicator, singular.</comment>
   </data>
   <data name="peer_count_other" xml:space="preserve">
     <value>%d pairs</value>
-    <comment>Post quantum identity panel: peer identity count indicator. The argument is the number of peers with an identity-verified e2e session.</comment>
+    <comment>Identity key panel: peer identity count indicator. The argument is the number of peers with an identity-verified e2e session.</comment>
   </data>
   <data name="peer_discovery_disabled" xml:space="preserve">
     <value>Détection des pairs désactivée jusqu'à la connexion</value>
@@ -7194,12 +7194,12 @@ exécuté sur les appareils de la communauté dans un large choix de pays.</valu
     <comment>Connect drawer: note under the post quantum encryption toggle. Plaintext fallback applies when the provider does not support the e2e sessions.</comment>
   </data>
   <data name="post_quantum_identity" xml:space="preserve">
-    <value>Identité post-quantique du fournisseur</value>
-    <comment>Account tab: post quantum identity panel title.</comment>
+    <value>Clé d'identité</value>
+    <comment>Account tab: the identity key panel's title. The panel shows a fingerprint of this device's identity key, a classical key: name it plainly, never as post-quantum.</comment>
   </data>
   <data name="post_quantum_identity_explanation" xml:space="preserve">
     <value>Votre clé d'identité de fournisseur est stockée localement sur cet appareil. Si la clé d'un pair diffère de sa clé stockée localement, cela signifie que l'opérateur du réseau n'est pas digne de confiance.</value>
-    <comment>Account tab: explanation under the post quantum identity panel — what the identity key is and how verifying provider keys detects interception.</comment>
+    <comment>Account tab: explanation under the identity key panel — what the identity key is and how verifying provider keys detects interception.</comment>
   </data>
   <data name="post_quantum_no_exits" xml:space="preserve">
     <value>{} : aucune sortie post-quantique pour le moment</value>
@@ -7443,7 +7443,7 @@ exécuté sur les appareils de la communauté dans un large choix de pays.</valu
   </data>
   <data name="provider_identities" xml:space="preserve">
     <value>Identités des fournisseurs</value>
-    <comment>Post quantum identity: title of the connected provider identity key details view.</comment>
+    <comment>Identity key panel: title of the connected provider identity key details view.</comment>
   </data>
   <data name="provider_idle_auto_not_connected" xml:space="preserve">
     <value>Automatique ne partage avec tout le monde que lorsque vous êtes connecté. Choisissez Toujours pour gagner même quand vous n'êtes pas connecté.</value>

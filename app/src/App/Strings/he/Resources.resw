@@ -5685,7 +5685,7 @@
   </data>
   <data name="identity_key_hash_copied" xml:space="preserve">
     <value>גיבוב מפתח זהות הספק הועתק</value>
-    <comment>Post quantum identity: toast after tapping an identity key hash to copy it.</comment>
+    <comment>Identity key panel: toast after tapping an identity key hash to copy it.</comment>
   </data>
   <data name="if_the_problem_persists_contact_us_at_support_ur" xml:space="preserve">
     <value>אם הבעיה נמשכת, פנו אלינו בכתובת [support@ur.io](mailto:support@ur.io) או [הצטרפו ל-Discord שלנו](https://discord.com/invite/RUNZXMwPRK) לקבלת תמיכה ישירה.</value>
@@ -7200,11 +7200,11 @@
   </data>
   <data name="peer_count_one" xml:space="preserve">
     <value>עמית אחד</value>
-    <comment>Post quantum identity panel: peer identity count indicator, singular.</comment>
+    <comment>Identity key panel: peer identity count indicator, singular.</comment>
   </data>
   <data name="peer_count_other" xml:space="preserve">
     <value>%d עמיתים</value>
-    <comment>Post quantum identity panel: peer identity count indicator. The argument is the number of peers with an identity-verified e2e session.</comment>
+    <comment>Identity key panel: peer identity count indicator. The argument is the number of peers with an identity-verified e2e session.</comment>
   </data>
   <data name="peer_discovery_disabled" xml:space="preserve">
     <value>גילוי עמיתים מושבת עד להתחברות</value>
@@ -7363,12 +7363,12 @@
     <comment>Connect drawer: note under the post quantum encryption toggle. Plaintext fallback applies when the provider does not support the e2e sessions.</comment>
   </data>
   <data name="post_quantum_identity" xml:space="preserve">
-    <value>זהות ספק פוסט-קוונטית</value>
-    <comment>Account tab: post quantum identity panel title.</comment>
+    <value>מפתח זהות</value>
+    <comment>Account tab: the identity key panel's title. The panel shows a fingerprint of this device's identity key, a classical key: name it plainly, never as post-quantum.</comment>
   </data>
   <data name="post_quantum_identity_explanation" xml:space="preserve">
     <value>מפתח זהות הספק שלך מאוחסן מקומית במכשיר הזה. אם המפתח של עמית כלשהו נראה שונה מהמפתח השמור מקומית עבורו, המשמעות היא שלא ניתן לסמוך על מפעיל הרשת.</value>
-    <comment>Account tab: explanation under the post quantum identity panel — what the identity key is and how verifying provider keys detects interception.</comment>
+    <comment>Account tab: explanation under the identity key panel — what the identity key is and how verifying provider keys detects interception.</comment>
   </data>
   <data name="post_quantum_no_exits" xml:space="preserve">
     <value>{}: אין כרגע יציאות פוסט-קוונטיות</value>
@@ -7620,7 +7620,7 @@
   </data>
   <data name="provider_identities" xml:space="preserve">
     <value>זהויות ספקים</value>
-    <comment>Post quantum identity: title of the connected provider identity key details view.</comment>
+    <comment>Identity key panel: title of the connected provider identity key details view.</comment>
   </data>
   <data name="provider_idle_auto_not_connected" xml:space="preserve">
     <value>מצב אוטומטי משתף עם כולם רק בזמן שאתה מחובר. בחר תמיד כדי להרוויח גם כשאתה לא מחובר.</value>

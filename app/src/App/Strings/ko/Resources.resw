@@ -5553,7 +5553,7 @@
   </data>
   <data name="identity_key_hash_copied" xml:space="preserve">
     <value>제공업체 신원 키 해시가 복사되었습니다</value>
-    <comment>Post quantum identity: toast after tapping an identity key hash to copy it.</comment>
+    <comment>Identity key panel: toast after tapping an identity key hash to copy it.</comment>
   </data>
   <data name="if_the_problem_persists_contact_us_at_support_ur" xml:space="preserve">
     <value>문제가 지속되면 [support@ur.io](mailto:support@ur.io)로 연락하시거나 직접 지원을 위해 [Discord에 가입](https://discord.com/invite/RUNZXMwPRK)해 주세요.</value>
@@ -6971,11 +6971,11 @@
   </data>
   <data name="peer_count_one" xml:space="preserve">
     <value>피어 1개</value>
-    <comment>Post quantum identity panel: peer identity count indicator, singular.</comment>
+    <comment>Identity key panel: peer identity count indicator, singular.</comment>
   </data>
   <data name="peer_count_other" xml:space="preserve">
     <value>피어 %d개</value>
-    <comment>Post quantum identity panel: peer identity count indicator. The argument is the number of peers with an identity-verified e2e session.</comment>
+    <comment>Identity key panel: peer identity count indicator. The argument is the number of peers with an identity-verified e2e session.</comment>
   </data>
   <data name="peer_discovery_disabled" xml:space="preserve">
     <value>연결될 때까지 피어 검색이 비활성화됩니다</value>
@@ -7110,12 +7110,12 @@
     <comment>Connect drawer: note under the post quantum encryption toggle. Plaintext fallback applies when the provider does not support the e2e sessions.</comment>
   </data>
   <data name="post_quantum_identity" xml:space="preserve">
-    <value>포스트 양자 제공업체 신원</value>
-    <comment>Account tab: post quantum identity panel title.</comment>
+    <value>신원 키</value>
+    <comment>Account tab: the identity key panel's title. The panel shows a fingerprint of this device's identity key, a classical key: name it plainly, never as post-quantum.</comment>
   </data>
   <data name="post_quantum_identity_explanation" xml:space="preserve">
     <value>제공업체 신원 키는 이 기기에 로컬로 저장됩니다. 어떤 피어의 키가 로컬에 저장된 키와 다르게 표시되면 네트워크 운영자를 신뢰할 수 없다는 뜻입니다.</value>
-    <comment>Account tab: explanation under the post quantum identity panel — what the identity key is and how verifying provider keys detects interception.</comment>
+    <comment>Account tab: explanation under the identity key panel — what the identity key is and how verifying provider keys detects interception.</comment>
   </data>
   <data name="post_quantum_no_exits" xml:space="preserve">
     <value>현재 {}에는 포스트 양자 출구가 없습니다</value>
@@ -7355,7 +7355,7 @@
   </data>
   <data name="provider_identities" xml:space="preserve">
     <value>제공업체 신원</value>
-    <comment>Post quantum identity: title of the connected provider identity key details view.</comment>
+    <comment>Identity key panel: title of the connected provider identity key details view.</comment>
   </data>
   <data name="provider_idle_auto_not_connected" xml:space="preserve">
     <value>'자동'은 연결되어 있는 동안에만 모든 사람과 공유합니다. 연결하지 않을 때도 수익을 얻으려면 '항상'을 선택하세요.</value>
