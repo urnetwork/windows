@@ -203,15 +203,15 @@ func TestTop200SignWiring(t *testing.T) {
 		}
 	}
 
-	// the link: after the auth gate, before the sdk's handler; dropped while
-	// signed out; it only pre-fills
+	// the link: after the window is raised, before the sdk's handler; dropped
+	// while signed out; it only pre-fills
 	controller := stripLineComments(readAppSource(t, "AppController.cpp"))
 	handle := definitionBody(t, "AppController.cpp", controller, "void AppController::HandleDeepLink(")
-	auth := strings.Index(handle, "authlink::IsAuthHost(url)")
+	raised := strings.Index(handle, "ShowWindow(nullptr);")
 	route := strings.Index(handle, "top200sign::ParseSignLink(url).sign")
 	sdk := strings.Index(handle, "sdk_.HandleDeepLink(url)")
-	if auth < 0 || route < 0 || sdk < 0 || !(auth < route && route < sdk) {
-		t.Error("AppController::HandleDeepLink must route urnetwork://top200/sign after the auth gate and before the sdk's handler")
+	if raised < 0 || route < 0 || sdk < 0 || !(raised < route && route < sdk) {
+		t.Error("AppController::HandleDeepLink must route urnetwork://top200/sign after the window is raised and before the sdk's handler")
 	}
 	if !strings.Contains(handle, "self->HandleTop200SignLink(url);") {
 		t.Error("AppController::HandleDeepLink does not hand the sign link to the window")

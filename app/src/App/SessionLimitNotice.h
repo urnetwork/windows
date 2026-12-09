@@ -5,8 +5,7 @@
 // api_session_limit.go): authLogin (Google, Apple, a wallet, a recovery
 // phrase, and the account discovery), authLoginWithPassword, authVerify,
 // networkCreate (a new network and an instant account), authCodeLogin (an auth
-// code and the browser sign-in's approval), and the device registration's
-// authNetworkClient. This device is not signed in, so nothing on these screens
+// code, typed or pasted), and the device registration's authNetworkClient. This device is not signed in, so nothing on these screens
 // frees a session: the line sends the user to a device that is
 // (sessions_limit_reached_sign_in), in place of the server's message, a
 // generic error or a wrong one. Nothing retries and nothing signs out.
@@ -15,8 +14,8 @@
 // hands the screens a token in place of the server's message, the way the
 // client limit's refusal reaches them (ClientLimitNotice.h); the screens show
 // the words for either token through SignInRefusalKey (LoginPage's
-// MapAuthErrorForDisplay and its verify step, the browser sign-in sheet, and
-// the device list a refused sign-in opens). Pure, with no WinRT or sdk header,
+// MapAuthErrorForDisplay and its verify step, and the device list a refused
+// sign-in opens). Pure, with no WinRT or sdk header,
 // so tools/sessions-tests.cpp runs it on any host, and over the generated
 // header's own result structs when it has one.
 //

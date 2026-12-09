@@ -9,7 +9,6 @@
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include <winrt/Windows.System.h>
 
-#include "AppController.h"
 #include "BittensorWalletDialogs.h"
 #include "ClientLimitNotice.h"  // a sign-in the client limit refused
 #include "ConnectionRegionSheet.h"  // RegionLabel: the "Connecting from" control
@@ -23,7 +22,6 @@
 #include "Theme.h"
 #include "UrColors.h"
 #include "UrComponents.h"
-#include "UrIoApproval.h"
 #include "BittensorKeySheets.h"  // the sign-out warning while the key isn't backed up
 #include "WalletBridgeRoute.h"
 #include "WalletConnect.h"
@@ -92,8 +90,6 @@ LoginPage::LoginPage(winrt::URnetwork::implementation::MainWindow& window)
 LoginPage::~LoginPage() {
   if (resendCooldownTimer_) resendCooldownTimer_.Stop();
   if (rateLimitTimer_) rateLimitTimer_.Stop();
-  if (approvedCodeTimer_) approvedCodeTimer_.Stop();
-  approval::Wipe(pendingApprovedCode_);
   // the create form's referral code field goes with the page
   try {
     CloseBonusEntry();
@@ -136,14 +132,6 @@ void LoginPage::Initialize() {
   rateLimitTimer_.IsRepeating(true);
   rateLimitTimer_.Tick([weak = w_.get_weak()](auto const&, auto const&) {
     if (auto self = weak.get()) self->login().RefreshRateLimits();
-  });
-
-  // an approved answer that found another sheet open waits for it to close (ContinueApprovedCode)
-  approvedCodeTimer_ = queue.CreateTimer();
-  approvedCodeTimer_.Interval(std::chrono::milliseconds(50));
-  approvedCodeTimer_.IsRepeating(true);
-  approvedCodeTimer_.Tick([weak = w_.get_weak()](auto const&, auto const&) {
-    if (auto self = weak.get()) self->login().ContinueApprovedCode();
   });
 
   // window-level acknowledgements (the account menu's referral copy)
@@ -286,7 +274,7 @@ void LoginPage::ApplyStrings() {
   w_.EmailLabel().Text(Loc("user_auth_label"));
   w_.EmailBox().PlaceholderText(Loc("user_auth_input_placeholder"));
   w_.GetStartedButton().Content(LocBox("get_started"));
-  // bottom-left, quiet text: sign in through the browser bridge
+  // bottom-left, quiet text: sign in through the browser with a pasted code
   // (OnSignInWithBrowser), or point the client at another network API
   w_.BrowserSignInLink().Content(
       winrt::box_value(Adv("adv_sign_in_browser", L"Sign in with browser")));
@@ -1215,8 +1203,8 @@ winrt::fire_and_forget LoginPage::OnUseCode(IInspectable const&, RoutedEventArgs
 }
 
 // The submit half of the auth-code sheet, shared with the browser sign-in
-// bridge sheet's field: every path that holds a one-time code the person
-// entered ends here (a deep link never does). The SDK applies the auth state on
+// sheet's field: every path that holds a one-time code the person entered
+// ends here (a deep link never does). The SDK applies the auth state on
 // success and the auth-state relay swaps the panel for the home view; a failure
 // surfaces on the initial step, so make sure that is the step on screen (a
 // no-op for the sheets, which only open from it).
@@ -1248,124 +1236,40 @@ void LoginPage::SignInWithAuthCode(std::string code) {
   });
 }
 
-// ---- a sign-in approved on a web page (UrIoApproval.h) ----------------------
-// The hooks AppController::HandleAuthLink and the attempt's timer call once the gate has
-// decided. The person sees and answers all of it in the browser sign-in sheet
-// (BrowserApprovalSheet.h); these only hand the sheet what arrived, and open one when there
-// is none. Nothing here signs anyone in, redeems a code or registers a device.
-
-void LoginPage::OnApprovedCode(std::string code) {
-  // The sheet that is open was waiting for exactly this.
-  if (approvalSheet_ && approvalSheet_->Open()) {
-    approvalSheet_->BeginRedeem(std::move(code));
-    return;
-  }
-  // No sheet: a hide to the tray closed it while the browser was open (the attempt outlives it,
-  // AppController), or it was never open. The answer opens one, on the redeem. A sheet of
-  // another kind that is in the way is closed first, because the answer is the person's own
-  // action and the page they approved it on is waiting; it hides asynchronously, so the code
-  // waits for it (ContinueApprovedCode) and does not race its coroutine for the sheet gate.
-  approval::Wipe(pendingApprovedCode_);
-  pendingApprovedCode_ = std::move(code);
-  approvedCodeWaits_ = 0;
-  if (w_.sheetOpen()) w_.CloseSheetsForHide();
-  ContinueApprovedCode();
-}
-
-void LoginPage::ContinueApprovedCode() {
-  constexpr int kMaxWaits = 40;  // 50 ms each: two seconds for a sheet to close
-  if (w_.sheetOpen() && ++approvedCodeWaits_ <= kMaxWaits) {
-    if (!approvedCodeTimer_.IsRunning()) approvedCodeTimer_.Start();
-    return;
-  }
-  approvedCodeTimer_.Stop();
-  std::string code = std::move(pendingApprovedCode_);
-  pendingApprovedCode_.clear();
-  if (code.empty()) return;
-  if (w_.sheetOpen()) {
-    // A sheet that refuses to close keeps the screen (the seedphrase sheet shows the only copy of a
-    // new network's credential and closes for nothing but its confirm). The code is dropped, and
-    // the person approves again once that sheet is done.
-    approval::Wipe(code);
-    LogWarn("login: an approved sign-in arrived while a sheet that cannot be closed was open; it was dropped");
-    // The person saw "Approved" in the browser, so the app says that nothing came of it: the line a stray
-    // earns, informational like it, because no sheet is free to say anything.
-    if (snackbar_) snackbar_->Show(Loc("auth_code_error"), InfoBarSeverity::Informational, 15000);
-    return;
-  }
-  ShowApprovalSheet(std::move(code));
-}
-
-void LoginPage::OnApprovalDenied() {
-  LogInfo("login: the browser sign-in was cancelled in the browser");
-  if (approvalSheet_) approvalSheet_->ShowDenied();
-}
-
-void LoginPage::OnApprovalExpired() {
-  // told on every tick of the attempt's timer and whenever the gate finds one dead, whether or not
-  // the sheet was waiting on it, so the line that says it timed out is the sheet's (ShowTimedOut)
-  if (approvalSheet_) approvalSheet_->ShowTimedOut();
-}
-
-void LoginPage::ShowStrayNotice() {
-  // Informational and non-modal, like the mode notice: it never touches the step on screen,
-  // and never the red line under the buttons, which could be showing a real error. Only a
-  // signed-out window that is on screen says it, and not twice within half a minute (AppController
-  // asks as much of its own caller; this is the page's own say, for whoever calls it next).
-  if (!snackbar_ || w_.LoginRoot().Visibility() != Visibility::Visible) return;
-  if (!urnw::App().WindowShown()) return;
-  if (!strayLine_.Allow(std::chrono::steady_clock::now())) return;
-  snackbar_->Show(Loc("auth_code_error"), InfoBarSeverity::Informational, 15000);
-}
-
 // ---- sign in with browser (the browser sign-in sheet) ----------------------
-// The sheet's Start page leads with "Continue in browser" where the approval is offered (the
-// sign-in is approved on a web page the person is signed in to, and the app waits for its
-// answer), and is what it has always been where it is not: Google through the system browser
-// is blocked upstream for now (the production api vault lacks sign_in_oauth, so its callback
-// answers error=not_configured), Apple is NOT blocked (its callback needs no vault config and
-// the Services ID does carry the api's callback url; a real Apple sign-in completed end to end
-// on 2026-10-09), and a provider token can never be forwarded to a local page: the providers
-// pin their redirect uris to ur.io, and /auth/login pins the accepted token audiences to
-// URnetwork's own client ids. So what works for every provider is the api's one-time auth
-// codes (/auth/code-login): sign in at ur.io in the real browser, where password managers and
-// existing Google / Apple sessions live, then hand the app a code from any signed-in surface
-// (Account -> Create auth code).
+// Google through the system browser is blocked upstream for now (the production api vault
+// lacks sign_in_oauth, so its callback answers error=not_configured), Apple is NOT blocked (its
+// callback needs no vault config and the Services ID does carry the api's callback url; a real
+// Apple sign-in completed end to end on 2026-10-09), and a provider token can never be forwarded
+// to a local page: the providers pin their redirect uris to ur.io, and /auth/login pins the
+// accepted token audiences to URnetwork's own client ids. So what works for every provider is
+// the api's one-time auth codes (/auth/code-login): sign in at ur.io in the real browser, where
+// password managers and existing Google / Apple sessions live, then hand the app a code from any
+// signed-in surface (Account -> Create auth code).
 winrt::fire_and_forget LoginPage::OnSignInWithBrowser(IInspectable const&,
                                                       RoutedEventArgs const&) {
   SetInitialLoginError(hstring());
-  return ShowApprovalSheet(std::string());
+  return ShowBrowserSignInSheet();
 }
 
-// The one place the sheet is shown, for the click above and for an answer that finds it gone.
-winrt::fire_and_forget LoginPage::ShowApprovalSheet(std::string approvedCode) {
-  if (w_.sheetOpen()) {  // only one ContentDialog can show at a time
-    approval::Wipe(approvedCode);
-    co_return;
-  }
-  auto self = w_.get_strong();  // keeps the window — and so this page — alive
+winrt::fire_and_forget LoginPage::ShowBrowserSignInSheet() {
+  if (w_.sheetOpen()) co_return;  // only one ContentDialog can show at a time
+  auto self = w_.get_strong();    // keeps the window — and so this page — alive
   w_.SetSheetOpen(true);
   std::string pasted;
   try {
-    approvalSheet_ = urnw::BrowserApprovalSheet::Create(self->Content().XamlRoot());
-    // an approved answer opens the sheet on its redeem
-    if (!approvedCode.empty()) approvalSheet_->BeginRedeem(std::move(approvedCode));
-    co_await approvalSheet_->Dialog().ShowAsync();
-    pasted = approvalSheet_->TakePastedCode();
+    browserSignInSheet_ = urnw::BrowserSignInSheet::Create(self->Content().XamlRoot());
+    co_await browserSignInSheet_->Dialog().ShowAsync();
+    pasted = browserSignInSheet_->TakePastedCode();
   } catch (winrt::hresult_error const& e) {
     urnw::LogError("browser sign-in sheet: {} (0x{:08x})", urnw::Narrow(std::wstring{e.message()}),
                    static_cast<uint32_t>(e.code()));
   } catch (std::exception const& e) {
     urnw::LogError("browser sign-in sheet: {}", e.what());
   }
-  approvalSheet_.reset();
+  browserSignInSheet_.reset();
   w_.SetSheetOpen(false);
-  // An approved answer that came while this sheet was closing (a hide to the tray swept it) is waiting for
-  // the gate that has just been cleared: it goes on now, and the timer that polls for the gate stays as the
-  // backstop.
-  if (!pendingApprovedCode_.empty()) ContinueApprovedCode();
-  approval::Wipe(approvedCode);
-  // The paste flow, as ever: Sign in closed the sheet on the code in its field.
+  // Sign in closed the sheet on the code in its field.
   if (!pasted.empty()) SignInWithAuthCode(std::move(pasted));
 }
 

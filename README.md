@@ -32,11 +32,13 @@ v2026.10.9-1067985620, published on 2026-10-10. If yours was installed from an
 older release, install the newest release by hand once: it upgrades the
 installed copy in place, and updates itself from then on.
 
-A sign-in through the browser (the login sheet's "Continue in
-browser", built off until the approval page is live) registers the
-`urnetwork://` link for the current Windows user only (`HKCU`); a portable copy
-leaves it behind when it is deleted, and `reg delete HKCU\Software\Classes\urnetwork /f`
-removes it (an MSI uninstall does not).
+The `urnetwork://` links reach the app through the MSI's machine-wide
+registration. No build writes a per-user one: only a development build with the
+removed browser approval switched on (it was off in every release) registered
+the link for the current Windows user (`HKCU`), and each launch keeps such a key
+pointing at the app. A portable copy leaves it behind when it is deleted, and
+`reg delete HKCU\Software\Classes\urnetwork /f` removes it (an MSI uninstall
+does not).
 
 The Bittensor key Earnings can create for payouts ("Set up payouts") is kept
 for the current Windows user only, in `%LOCALAPPDATA%\URnetwork\app\bittensor_key`,

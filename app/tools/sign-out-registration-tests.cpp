@@ -240,7 +240,6 @@ struct AuthResult {
 };
 int VerifySendNoticeOf(const std::optional<urnet::Error>&) { return 0; }
 std::string NormalizeSeedphrase(const std::string& value) { return value; }
-std::optional<std::string> JwtClaimString(const std::string&, const std::string&) { return "synthetic network"; }
 struct WalletConnect { enum class Provider { Solana, Bittensor }; };
 namespace bittensor {
 inline constexpr const char* kWalletTalisman = "synthetic-wallet";
@@ -387,12 +386,6 @@ struct SdkHost {
     std::string networkName, userAuth, password, referralCode;
   };
   struct InstantAccount { bool ok = false; std::string error, seedphrase, refusalText; };
-  struct ApprovedNetwork {
-    enum class Failure { None, Transport, Refused };
-    bool ok = false;
-    Failure failure = Failure::None;
-    std::string networkName, error;
-  };
   struct Request { std::string networkJwt; urnet::AuthNetworkClientCallback callback; };
   struct SessionRequest {};
   // the sign-in the network's client limit refused, for its device list's retry
@@ -414,8 +407,8 @@ struct SdkHost {
   std::optional<Device> device_;
   std::optional<Events> events_;
   std::optional<urnet::WalletAuthArgs> pendingWalletAuth_;
-  std::optional<std::string> pendingAuthJwt_, pendingInstantJwt_, pendingApprovedJwt_;
-  std::uint64_t pendingInstantEpoch_ = 0, pendingApprovedEpoch_ = 0;
+  std::optional<std::string> pendingAuthJwt_, pendingInstantJwt_;
+  std::uint64_t pendingInstantEpoch_ = 0;
   std::uint64_t pendingAuthEpoch_ = 0, pendingWalletEpoch_ = 0;
   std::string pendingBittensorWalletId_, walletSignMessage_;
   std::function<void(bool, std::string, std::string, std::string)> walletSignDone_;
@@ -438,7 +431,6 @@ struct SdkHost {
   std::optional<SsoAttempt> ssoAttempt_;
   std::uint64_t walletAuthEpoch_ = 0;
   std::function<void(std::string, std::string)> ssoAddDone_;
-  std::atomic<std::uint64_t> approvalFlow_{1};
   std::string pendingAuthJwtType_, sessionFailure_;
   SessionRequest pending_;
   bool pendingRequested_ = false;
@@ -496,8 +488,6 @@ struct SdkHost {
                            std::function<void(AuthResult)>, std::uint64_t);
   void CreateInstantAccount(std::function<void(InstantAccount)>);
   void ConfirmInstantAccount(std::function<void(AuthResult)>);
-  void ConfirmApprovedNetwork(std::function<void(AuthResult)>);
-  void RedeemApprovedCode(const std::string&, std::function<void(ApprovedNetwork)>);
   void AuthLoginWithSso(const std::string&, const std::string&, std::function<void(AuthResult)>, std::uint64_t);
   void HandleBrowserSignInReturn(const std::string&, const std::string&);
   static std::string SignInRefusalWords(const std::string&, const std::string&);
@@ -829,29 +819,13 @@ void TestADeferredRegistrationKeepsItsEpochWhenTheTailReleasesIt() {
 }
 
 void TestPendingConfirmationsCannotReuseTokensFromBeforeLogout() {
-  for (bool approved : {false, true}) {
-    SdkHost host;
-    if (approved) host.pendingApprovedJwt_ = "old-network";
-    else host.pendingInstantJwt_ = "old-network";
-    host.Logout();
-    const auto done = [&](AuthResult result) { host.answers.push_back(result); };
-    if (approved) host.ConfirmApprovedNetwork(done);
-    else host.ConfirmInstantAccount(done);
-    host.SignOutTail();
-    Check(host.requests.empty() && host.local.clientJwt.empty(), "a confirmation during the tail preserves the held token's old epoch");
-    Check(host.answers.size() == 1 && !host.answers.front().ok, "the old held token is cancelled once");
-  }
-}
-
-void TestAnOldApprovedRegistrationFailureCannotClearTheNextApiCredential() {
   SdkHost host;
-  host.pendingApprovedJwt_ = "old-network";
-  host.ConfirmApprovedNetwork([&](AuthResult result) { host.answers.push_back(result); });
+  host.pendingInstantJwt_ = "old-network";
   host.Logout();
+  host.ConfirmInstantAccount([&](AuthResult result) { host.answers.push_back(result); });
   host.SignOutTail();
-  host.SignIn("next-network");
-  host.Answer(0, {}, "old transport failure");
-  Check(host.api.jwt == "next-network", "the old approval's failure cleanup cannot clear the next account's API credential");
+  Check(host.requests.empty() && host.local.clientJwt.empty(), "a confirmation during the tail preserves the held token's old epoch");
+  Check(host.answers.size() == 1 && !host.answers.front().ok, "the old held token is cancelled once");
 }
 
 void TestInstantCreationCannotRetainAnOldTokenAfterLogout() {
@@ -904,32 +878,20 @@ void TestCurrentAuthResponsesStillCompleteAfterLogout() {
 }
 
 void TestHeldConfirmationsRememberTheEpochInWhichTheyWereCreated() {
-  for (bool approved : {false, true}) {
-    SdkHost host;
-    host.Logout();
-    host.SignOutTail();
-    if (approved) {
-      host.approvalFlow_ = host.walletFlows_.Current();
-      host.RedeemApprovedCode("synthetic-code", [&](SdkHost::ApprovedNetwork result) {
-        Check(result.ok, "current approval is held for confirmation");
-      });
-      host.api.codes.at(0)(urnet::AuthCodeLoginResult{{}, "fresh-network"}, {});
-      Check(host.pendingApprovedEpoch_ == host.signOutRun_.Epoch(), "the approval records its originating logout epoch");
-      host.ConfirmApprovedNetwork([&](AuthResult result) { host.answers.push_back(result); });
-    } else {
-      host.CreateInstantAccount([&](SdkHost::InstantAccount result) {
-        Check(result.ok, "current instant account is held for confirmation");
-      });
-      urnet::NetworkCreateResult result;
-      result.network = urnet::OptionalNetwork{"fresh-network"};
-      result.seedphrase = "synthetic phrase";
-      host.api.creates.at(0)(result, {});
-      Check(host.pendingInstantEpoch_ == host.signOutRun_.Epoch(), "the instant account records its originating logout epoch");
-      host.ConfirmInstantAccount([&](AuthResult answer) { host.answers.push_back(answer); });
-    }
-    host.Answer(0, urnet::AuthNetworkClientResult{{}, "fresh-client"});
-    Check(host.answers.size() == 1 && host.answers.front().ok, "a current held confirmation succeeds after an earlier logout");
-  }
+  SdkHost host;
+  host.Logout();
+  host.SignOutTail();
+  host.CreateInstantAccount([&](SdkHost::InstantAccount result) {
+    Check(result.ok, "current instant account is held for confirmation");
+  });
+  urnet::NetworkCreateResult result;
+  result.network = urnet::OptionalNetwork{"fresh-network"};
+  result.seedphrase = "synthetic phrase";
+  host.api.creates.at(0)(result, {});
+  Check(host.pendingInstantEpoch_ == host.signOutRun_.Epoch(), "the instant account records its originating logout epoch");
+  host.ConfirmInstantAccount([&](AuthResult answer) { host.answers.push_back(answer); });
+  host.Answer(0, urnet::AuthNetworkClientResult{{}, "fresh-client"});
+  Check(host.answers.size() == 1 && host.answers.front().ok, "a current held confirmation succeeds after an earlier logout");
 }
 
 void TestRetainedIdentitiesRememberTheirCreationEpoch() {
@@ -1424,7 +1386,6 @@ int main(int argc, char** argv) {
   TestAnOldAuthResponseCannotWaitBehindTheLogoutThatInvalidatedIt();
   TestADeferredRegistrationKeepsItsEpochWhenTheTailReleasesIt();
   TestPendingConfirmationsCannotReuseTokensFromBeforeLogout();
-  TestAnOldApprovedRegistrationFailureCannotClearTheNextApiCredential();
   TestInstantCreationCannotRetainAnOldTokenAfterLogout();
   TestCreationCannotReuseAnOldWalletOrSsoIdentityDuringLogout();
   TestCurrentAuthResponsesStillCompleteAfterLogout();

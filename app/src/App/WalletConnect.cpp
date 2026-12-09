@@ -178,7 +178,7 @@ void WalletConnect::OpenUrl(const std::string& url) {
 void WalletConnect::OpenSolanaBridge(Provider p, const std::string& url) {
   if (TryOpenUrl(url)) return;
   // not the wallet's failure, so not the sdk's: the browser sign-in sheet's
-  // words for a browser that would not open (BrowserApprovalSheet.cpp)
+  // words for a browser that would not open (BrowserSignInSheet.cpp)
   LogError("wallet bridge: the browser would not open the {} bridge page", Host(p));
   ReportSolanaFailure(Narrow(Localized("sso_browser_open_failed")), std::string());
 }

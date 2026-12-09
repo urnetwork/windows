@@ -39,7 +39,8 @@ func TestSignedInNoticeOnlyAfterARealSignIn(t *testing.T) {
 	register := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::RegisterNetworkClient(")
 	provideRequire(t, "SdkHost::RegisterNetworkClient", register,
 		"SetRegistrationAuthState(signOutEpoch, r.ok ? AuthState::LoggedIn : AuthState::Error,")
-	if n := strings.Count(host, "SetRegistrationAuthState(authEpoch, AuthState::Authenticating);"); n < 10 {
-		t.Errorf("SdkHost.cpp reports signing in %d times, want every sign-in path (10 or more)", n)
+	// nine since the browser approval's confirm went with the approval (owner, 2026-12-09)
+	if n := strings.Count(host, "SetRegistrationAuthState(authEpoch, AuthState::Authenticating);"); n < 9 {
+		t.Errorf("SdkHost.cpp reports signing in %d times, want every sign-in path (9 or more)", n)
 	}
 }
