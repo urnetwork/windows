@@ -5,8 +5,8 @@
 // referral network, auth codes, sign-in methods), device (name, spec),
 // connections (kill switch, blocked locations, VLESS, hotspot proxy),
 // post-quantum identity, preferences (product updates, with an email field
-// for a network with no email login), subscription, logs, community links,
-// version, licenses (LicensesPage),
+// for a network with no email login, and earnings emails), subscription, logs,
+// community links, version, licenses (LicensesPage),
 // and — below sign out — delete account.
 //
 // The sections above the split rules are BUILT IN CODE, into the three empty
@@ -148,8 +148,9 @@ class SettingsPage {
   // Leaving Settings or signing out ends the visit.
   void BeginProductUpdatesPromptVisit();
   void EndProductUpdatesPromptVisit();
-  // Read the product-updates row again, when the window comes back with
-  // Settings showing: the confirmation link is clicked outside the app.
+  // Read the product-updates row again, and the earnings email row beside it,
+  // when the window comes back with Settings showing: the confirmation link
+  // and the earnings email's unsubscribe link are clicked outside the app.
   void RefreshProductUpdates();
 
   // Drop everything describing the account that just signed out, and put every
@@ -257,6 +258,16 @@ class SettingsPage {
   // The prompt's visit, once the preferences are read: the row into view, and
   // the field focused when it takes an address.
   void RevealProductUpdates();
+
+  // ---- the earnings email row (SdkHost::EarningsEmail) ----
+  // The row as the sdk's controller holds it now, read again at every call:
+  // drawn while Shown, the switch at Checked and held while Updating, and the
+  // failed line under it. On the UI thread: at the build, a load, a sign-out,
+  // a tap, and each push SdkHost tells.
+  void ApplyEarningsEmail();
+  // the user moved the switch: the controller asks the server, and the switch
+  // shows its answer
+  void OnEarningsEmailToggled();
 
   // ---- actions ----
   void OnKillSwitchToggled();
@@ -380,6 +391,14 @@ class SettingsPage {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock productUpdatesStatus_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::HyperlinkButton productUpdatesResend_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock productUpdatesError_{nullptr};
+  // the earnings email row below product updates: the switch and the failed
+  // line, collapsed together while the row is not drawn
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel earningsEmailRows_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch earningsEmail_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock earningsEmailError_{nullptr};
+  // the row's own writes of the switch raise Toggled too; they are not the
+  // user's
+  bool applyingEarningsEmail_ = false;
   // "Check for updates automatically" (beta spec §5). No applying_ guard like
   // its neighbours: nothing ever writes IsOn back — the pref has one writer
   // (this toggle) and one reader path (the checker), so there is no echo.
