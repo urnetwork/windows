@@ -676,6 +676,7 @@ dns_lookup_truncated
 dns_lookups_empty
 dns_lookups_note
 dns_lookups_title
+dns_not_post_quantum
 dns_over_https
 dns_personal_id_block_response
 dns_personal_id_dashboard_link

@@ -4168,6 +4168,10 @@ rätt sätt</value>
     <value>Senaste uppslag</value>
     <comment>DNS settings: heading of the live list of the DNS lookups this device made in the last few minutes, with their results, like the routing activity list of the split rules screen. A lookup is one DNS question an app asked, such as the address of a website.</comment>
   </data>
+  <data name="dns_not_post_quantum" xml:space="preserve">
+    <value>Utan postkvantkryptering</value>
+    <comment>DNS settings: the label under a DNS preset, or a DNS over HTTPS server the user entered, whose servers do not use a post-quantum key exchange. With Post Quantum Encryption on, lookups through it still go out with a classical key exchange.</comment>
+  </data>
   <data name="dns_over_https" xml:space="preserve">
     <value>DNS över HTTPS</value>
     <comment>A label displayed in a row of a custom dns settings.</comment>
