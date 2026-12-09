@@ -651,9 +651,9 @@
     <value>Remover fornecedor</value>
     <comment>Advanced provider settings, speed check: the accessibility label of the remove icon next to a provider row, which disconnects that provider.</comment>
   </data>
-  <data name="advanced_remove_slow_providers" xml:space="preserve">
-    <value>Remover fornecedores lentos</value>
-    <comment>Advanced provider settings: a link-style button that disconnects the providers the speed check found slow compared with the others; the connection keeps at least its fewest providers.</comment>
+  <data name="advanced_remove_slow_legacy_providers" xml:space="preserve">
+    <value>Remover fornecedores lentos e obsoletos</value>
+    <comment>Advanced provider settings: a link-style button that disconnects the providers the speed check found slow compared with the others, and the legacy ones, too old to answer its speed test.</comment>
   </data>
   <data name="advanced_reset_defaults" xml:space="preserve">
     <value>Repor predefinições</value>
@@ -690,6 +690,10 @@
   <data name="advanced_speed_no_answer" xml:space="preserve">
     <value>Sem resposta</value>
     <comment>Advanced provider settings, speed check: a provider row's status when the provider answered none of the test's pings.</comment>
+  </data>
+  <data name="advanced_speed_not_supported" xml:space="preserve">
+    <value>Teste de velocidade não suportado</value>
+    <comment>Advanced provider settings, speed check: in a provider row, in place of the speed after its latency, for a legacy provider, one running software too old to answer the speed test's download.</comment>
   </data>
   <data name="advanced_speed_slow" xml:space="preserve">
     <value>Lento</value>

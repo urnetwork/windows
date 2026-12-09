@@ -84,6 +84,7 @@ std::wstring English(std::optional<std::string_view> key) {
   if (!key) return {};
   if (*key == "advanced_speed_slow") return L"Slow";
   if (*key == "advanced_speed_no_answer") return L"No answer";
+  if (*key == "advanced_speed_not_supported") return L"Speed test not supported";
   if (*key == "advanced_speed_waiting") return L"Waiting";
   if (*key == "advanced_speed_testing_latency") return L"Testing latency\u2026";
   if (*key == "advanced_speed_testing_speed") return L"Testing speed\u2026";
@@ -91,14 +92,15 @@ std::wstring English(std::optional<std::string_view> key) {
 }
 
 ShownRow Shown(std::string_view state, bool hasLatency, bool hasSpeed, bool slow, std::string_view tone,
-               std::string_view indicator, double progress = 0) {
+               std::string_view indicator, double progress = 0, bool legacy = false) {
   ShownRow shown;
-  shown.line = SpeedRowLineFor(state, hasLatency, hasSpeed, slow, tone);
+  shown.line = SpeedRowLineFor(state, hasLatency, hasSpeed, slow, legacy, tone);
   shown.indicator = SpeedIndicatorFor(indicator);
   shown.percent = ProgressPercent(progress);
   const std::wstring dash{kNotMeasured};
   const std::wstring latency = (shown.line.latencyPending ? dash : std::wstring{L"42"}) + L" ms";
-  const std::wstring speed = (shown.line.speedPending ? dash : std::wstring{L"24"}) + L" Mbps";
+  const std::wstring speed = shown.line.speedKey ? English(shown.line.speedKey)
+                                                 : (shown.line.speedPending ? dash : std::wstring{L"24"}) + L" Mbps";
   const std::wstring word = English(shown.line.wordKey);
   const std::wstring ringWords = English(SpeedIndicatorKey(shown.indicator, state));
   shown.text = SpeedLineText(shown.line, latency, speed, word);
@@ -254,6 +256,11 @@ int main() {
   // done with no speed: the speed's dash and Slow
   CheckRow(Shown("done", true, false, true, "warning", "none"), L"42 ms \u00B7 \u2014 Mbps \u00B7 Slow",
            SpeedTone::Warning, SpeedIndicator::None, L"Berlin, Germany, 42 ms, Slow", "done with no speed");
+  // legacy (owner, 2026-12-09: "show them as speed test not supported"): its
+  // latency, then the words in place of its speed, in the warning tone, read
+  // the same
+  CheckRow(Shown("done", true, false, false, "warning", "none", 0, true), L"42 ms \u00B7 Speed test not supported",
+           SpeedTone::Warning, SpeedIndicator::None, L"Berlin, Germany, 42 ms, Speed test not supported", "legacy");
   // Slow only once the test is done
   CheckRow(Shown("testing_speed", true, false, true, "normal", "ring", 0.2), L"42 ms \u00B7 \u2014 Mbps",
            SpeedTone::Secondary, SpeedIndicator::Ring, L"Berlin, Germany, 42 ms, Testing speed\u2026",

@@ -524,10 +524,12 @@ func TestSpeedCheckRowIsOneComponent(t *testing.T) {
 		"void AdvancedSheet::UpdateSpeedRow(SpeedRow const& row, urnet::AdvancedSpeedRow const& result) {")
 	inOrder("AdvancedSheet::UpdateSpeedRow", update,
 		"row.place.Text(place);",
-		"advanced::SpeedRowLineFor(result.State, result.HasLatency, result.HasSpeed, result.Slow, result.Tone);",
+		"advanced::SpeedRowLineFor(result.State, result.HasLatency, result.HasSpeed,",
+		"result.Slow, result.Legacy, result.Tone);",
 		"const std::wstring dash{advanced::kNotMeasured};",
 		`line.latencyPending ? urnw::Format("dns_lookup_latency", dash)`,
 		`urnw::Format("dns_lookup_latency", result.LatencyMillis);`,
+		"line.speedKey ? std::wstring{Loc(*line.speedKey)}",
 		`line.speedPending ? urnw::Format("provide_share_speed_mbps", dash)`,
 		`urnw::Format("provide_share_speed_mbps", result.SpeedMbps);`,
 		"const std::wstring word = line.wordKey ? std::wstring{Loc(*line.wordKey)} : std::wstring{};",
