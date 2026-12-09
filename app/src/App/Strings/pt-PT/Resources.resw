@@ -4516,6 +4516,10 @@ maneira certa</value>
     <value>Data</value>
     <comment>Column header of the per-epoch history table: the date the epoch ended.</comment>
   </data>
+  <data name="earnings_emails_setting" xml:space="preserve">
+    <value>Enviar-me e-mails sobre os meus ganhos</value>
+    <comment>Account settings, a switch beside "Send me product updates": the email the account gets after each epoch it earned in, with its points, share, rank and claimable rewards. Off stops the email, as the unsubscribe link in it does; on sends it again. Shown only to accounts that sign in with an email.</comment>
+  </data>
   <data name="earnings_epoch_column" xml:space="preserve">
     <value>Época</value>
     <comment>Column header of the per-epoch history table.</comment>
@@ -7279,7 +7283,7 @@ executado em dispositivos da comunidade numa grande seleção de países.</value
   </data>
   <data name="product_updates_email_failed" xml:space="preserve">
     <value>Não foi possível guardar. Verifica a tua ligação e tenta novamente.</value>
-    <comment>Account settings: the product-updates change did not reach the server, so nothing changed.</comment>
+    <comment>Account settings: a change of the product-updates row, or of the earnings emails switch beside it, did not reach the server, so nothing changed.</comment>
   </data>
   <data name="product_updates_email_pending" xml:space="preserve">
     <value>Verifica {} e toca no link para confirmar. Não enviamos nada até lá.</value>

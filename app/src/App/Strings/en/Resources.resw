@@ -4747,6 +4747,10 @@ right way</value>
     <value>Date</value>
     <comment>Column header of the per-epoch history table: the date the epoch ended.</comment>
   </data>
+  <data name="earnings_emails_setting" xml:space="preserve">
+    <value>Send me earnings emails</value>
+    <comment>Account settings, a switch beside "Send me product updates": the email the account gets after each epoch it earned in, with its points, share, rank and claimable rewards. Off stops the email, as the unsubscribe link in it does; on sends it again. Shown only to accounts that sign in with an email.</comment>
+  </data>
   <data name="earnings_epoch_column" xml:space="preserve">
     <value>Epoch</value>
     <comment>Column header of the per-epoch history table.</comment>
@@ -7758,7 +7762,7 @@ run on community devices in a large selection of countries.</value>
   </data>
   <data name="product_updates_email_failed" xml:space="preserve">
     <value>Couldn't save. Check your connection and try again.</value>
-    <comment>Account settings: the product-updates change did not reach the server, so nothing changed.</comment>
+    <comment>Account settings: a change of the product-updates row, or of the earnings emails switch beside it, did not reach the server, so nothing changed.</comment>
   </data>
   <data name="product_updates_email_pending" xml:space="preserve">
     <value>Check {} and tap the link to confirm. Nothing is sent until you do.</value>
