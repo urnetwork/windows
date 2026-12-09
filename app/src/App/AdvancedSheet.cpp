@@ -504,7 +504,9 @@ FrameworkElement AdvancedSheet::BuildSpeedCheck() {
   section.Children().Append(speedEmpty_);
 
   removeSlow_ = HyperlinkButton();
-  removeSlow_.Content(box_value(Loc("advanced_remove_slow_providers")));
+  // the slow and the legacy providers (owner, 2026-12-09: "Call it remove
+  // slow and legacy providers"), as the sdk decides
+  removeSlow_.Content(box_value(Loc("advanced_remove_slow_legacy_providers")));
   removeSlow_.Padding(Thickness{0, 0, 0, 0});
   removeSlow_.Click([weak = weak_from_this()](auto const&, auto const&) {
     if (auto self = weak.lock()) {
@@ -731,15 +733,17 @@ void AdvancedSheet::UpdateSpeedRow(SpeedRow const& row, urnet::AdvancedSpeedRow 
   const hstring place = result.Place.empty() ? Loc("provider_location_unknown") : H(result.Place);
   row.place.Text(place);
   // the metrics line: each value the sdk measured, with its unit, "—" for one
-  // not measured yet; Slow after a slow one's values once its test is done,
+  // not measured yet; Speed test not supported in place of a legacy
+  // provider's speed; Slow after a slow one's values once its test is done,
   // and No answer in their place; in the text role of the sdk's tone
-  const advanced::SpeedRowLine line =
-      advanced::SpeedRowLineFor(result.State, result.HasLatency, result.HasSpeed, result.Slow, result.Tone);
+  const advanced::SpeedRowLine line = advanced::SpeedRowLineFor(result.State, result.HasLatency, result.HasSpeed,
+                                                                result.Slow, result.Legacy, result.Tone);
   const std::wstring dash{advanced::kNotMeasured};
   const std::wstring latency = line.latencyPending ? urnw::Format("dns_lookup_latency", dash)
                                                    : urnw::Format("dns_lookup_latency", result.LatencyMillis);
-  const std::wstring speed = line.speedPending ? urnw::Format("provide_share_speed_mbps", dash)
-                                               : urnw::Format("provide_share_speed_mbps", result.SpeedMbps);
+  const std::wstring speed = line.speedKey ? std::wstring{Loc(*line.speedKey)}
+                             : line.speedPending ? urnw::Format("provide_share_speed_mbps", dash)
+                                                 : urnw::Format("provide_share_speed_mbps", result.SpeedMbps);
   const std::wstring word = line.wordKey ? std::wstring{Loc(*line.wordKey)} : std::wstring{};
   row.metrics.Text(hstring{advanced::SpeedLineText(line, latency, speed, word)});
   row.metrics.Foreground(SpeedToneBrush(line.tone));

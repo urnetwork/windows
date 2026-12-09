@@ -220,12 +220,16 @@ inline SpeedTone SpeedToneFor(std::string_view tone) {
 }
 
 // The metrics line: both values with their units, "—" in place of the
-// figure of one not measured yet; " · Slow" after them once the test is
-// done with the provider slow; "No answer" alone in their place.
+// figure of one not measured yet; "Speed test not supported" in place of a
+// legacy provider's speed (owner, 2026-12-09: "show them as speed test not
+// supported"), after its latency; " · Slow" after them once the test is done
+// with the provider slow; "No answer" alone in their place.
 struct SpeedRowLine {
   // the values not measured yet, each read as "—" with its unit
   bool latencyPending = false;
   bool speedPending = false;
+  // the words in place of the speed: a legacy provider's
+  std::optional<std::string_view> speedKey;
   // the line's word: Slow after the values, or No answer in their place
   // (wordOnly)
   std::optional<std::string_view> wordKey;
@@ -233,7 +237,7 @@ struct SpeedRowLine {
   SpeedTone tone = SpeedTone::Secondary;
 };
 
-inline SpeedRowLine SpeedRowLineFor(std::string_view state, bool hasLatency, bool hasSpeed, bool slow,
+inline SpeedRowLine SpeedRowLineFor(std::string_view state, bool hasLatency, bool hasSpeed, bool slow, bool legacy,
                                     std::string_view tone) {
   SpeedRowLine line;
   line.tone = SpeedToneFor(tone);
@@ -243,7 +247,11 @@ inline SpeedRowLine SpeedRowLineFor(std::string_view state, bool hasLatency, boo
     return line;
   }
   line.latencyPending = !hasLatency;
-  line.speedPending = !hasSpeed;
+  if (legacy) {
+    line.speedKey = std::string_view{"advanced_speed_not_supported"};
+  } else {
+    line.speedPending = !hasSpeed;
+  }
   if (state == kSpeedDone && slow) line.wordKey = std::string_view{"advanced_speed_slow"};
   return line;
 }

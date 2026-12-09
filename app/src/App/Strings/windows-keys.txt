@@ -128,7 +128,7 @@ advanced_no_residential_supply
 advanced_no_unique_supply
 advanced_providers_note
 advanced_remove_provider
-advanced_remove_slow_providers
+advanced_remove_slow_legacy_providers
 advanced_reset_defaults
 advanced_residential_only
 advanced_residential_only_note
@@ -137,6 +137,7 @@ advanced_speed_check
 advanced_speed_check_note
 advanced_speed_connect_first
 advanced_speed_no_answer
+advanced_speed_not_supported
 advanced_speed_slow
 advanced_speed_stop
 advanced_speed_testing_latency
