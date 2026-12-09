@@ -5553,7 +5553,7 @@
   </data>
   <data name="identity_key_hash_copied" xml:space="preserve">
     <value>供應商身份密鑰雜湊已複製</value>
-    <comment>Post quantum identity: toast after tapping an identity key hash to copy it.</comment>
+    <comment>Identity key panel: toast after tapping an identity key hash to copy it.</comment>
   </data>
   <data name="if_the_problem_persists_contact_us_at_support_ur" xml:space="preserve">
     <value>若問題持續，請透過 [support@ur.io](mailto:support@ur.io) 與我們聯絡，或[加入我們的 Discord](https://discord.com/invite/RUNZXMwPRK) 以獲得直接支援。</value>
@@ -6972,11 +6972,11 @@
   </data>
   <data name="peer_count_one" xml:space="preserve">
     <value>1 個對等節點</value>
-    <comment>Post quantum identity panel: peer identity count indicator, singular.</comment>
+    <comment>Identity key panel: peer identity count indicator, singular.</comment>
   </data>
   <data name="peer_count_other" xml:space="preserve">
     <value>%d 個對等節點</value>
-    <comment>Post quantum identity panel: peer identity count indicator. The argument is the number of peers with an identity-verified e2e session.</comment>
+    <comment>Identity key panel: peer identity count indicator. The argument is the number of peers with an identity-verified e2e session.</comment>
   </data>
   <data name="peer_discovery_disabled" xml:space="preserve">
     <value>未連接時無法發現對等節點</value>
@@ -7111,12 +7111,12 @@
     <comment>Connect drawer: note under the post quantum encryption toggle. Plaintext fallback applies when the provider does not support the e2e sessions.</comment>
   </data>
   <data name="post_quantum_identity" xml:space="preserve">
-    <value>後量子供應商身份</value>
-    <comment>Account tab: post quantum identity panel title.</comment>
+    <value>身份密鑰</value>
+    <comment>Account tab: the identity key panel's title. The panel shows a fingerprint of this device's identity key, a classical key: name it plainly, never as post-quantum.</comment>
   </data>
   <data name="post_quantum_identity_explanation" xml:space="preserve">
     <value>你的供應商身份密鑰儲存在本裝置。如果任何對等節點的密鑰與本機儲存的密鑰不同，即表示網絡營運者不可信。</value>
-    <comment>Account tab: explanation under the post quantum identity panel — what the identity key is and how verifying provider keys detects interception.</comment>
+    <comment>Account tab: explanation under the identity key panel — what the identity key is and how verifying provider keys detects interception.</comment>
   </data>
   <data name="post_quantum_no_exits" xml:space="preserve">
     <value>{} 目前沒有後量子出口</value>
@@ -7356,7 +7356,7 @@
   </data>
   <data name="provider_identities" xml:space="preserve">
     <value>供應商身份</value>
-    <comment>Post quantum identity: title of the connected provider identity key details view.</comment>
+    <comment>Identity key panel: title of the connected provider identity key details view.</comment>
   </data>
   <data name="provider_idle_auto_not_connected" xml:space="preserve">
     <value>「自動」只會在你連接時與所有人分享。選擇「始終」，未連接時也能賺取收益。</value>

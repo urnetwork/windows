@@ -5596,7 +5596,7 @@
   </data>
   <data name="identity_key_hash_copied" xml:space="preserve">
     <value>प्रदाता पहचान कुंजी का हैश कॉपी किया गया</value>
-    <comment>Post quantum identity: toast after tapping an identity key hash to copy it.</comment>
+    <comment>Identity key panel: toast after tapping an identity key hash to copy it.</comment>
   </data>
   <data name="if_the_problem_persists_contact_us_at_support_ur" xml:space="preserve">
     <value>यदि समस्या बनी रहती है, तो [support@ur.io](mailto:support@ur.io) पर हमसे संपर्क करें या सीधे सहायता के लिए [हमारे Discord से जुड़ें](https://discord.com/invite/RUNZXMwPRK)।</value>
@@ -7045,11 +7045,11 @@
   </data>
   <data name="peer_count_one" xml:space="preserve">
     <value>1 पीयर</value>
-    <comment>Post quantum identity panel: peer identity count indicator, singular.</comment>
+    <comment>Identity key panel: peer identity count indicator, singular.</comment>
   </data>
   <data name="peer_count_other" xml:space="preserve">
     <value>%d पीयर</value>
-    <comment>Post quantum identity panel: peer identity count indicator. The argument is the number of peers with an identity-verified e2e session.</comment>
+    <comment>Identity key panel: peer identity count indicator. The argument is the number of peers with an identity-verified e2e session.</comment>
   </data>
   <data name="peer_discovery_disabled" xml:space="preserve">
     <value>कनेक्ट होने तक पीयर खोज बंद है</value>
@@ -7192,12 +7192,12 @@
     <comment>Connect drawer: note under the post quantum encryption toggle. Plaintext fallback applies when the provider does not support the e2e sessions.</comment>
   </data>
   <data name="post_quantum_identity" xml:space="preserve">
-    <value>पोस्ट-क्वांटम प्रदाता पहचान</value>
-    <comment>Account tab: post quantum identity panel title.</comment>
+    <value>पहचान कुंजी</value>
+    <comment>Account tab: the identity key panel's title. The panel shows a fingerprint of this device's identity key, a classical key: name it plainly, never as post-quantum.</comment>
   </data>
   <data name="post_quantum_identity_explanation" xml:space="preserve">
     <value>आपकी प्रदाता पहचान कुंजी इस डिवाइस पर स्थानीय रूप से संग्रहीत होती है। अगर किसी पीयर की कुंजी स्थानीय रूप से संग्रहीत कुंजी से अलग दिखती है, तो इसका मतलब है कि नेटवर्क ऑपरेटर पर भरोसा नहीं किया जा सकता।</value>
-    <comment>Account tab: explanation under the post quantum identity panel — what the identity key is and how verifying provider keys detects interception.</comment>
+    <comment>Account tab: explanation under the identity key panel — what the identity key is and how verifying provider keys detects interception.</comment>
   </data>
   <data name="post_quantum_no_exits" xml:space="preserve">
     <value>{} में अभी कोई पोस्ट-क्वांटम एग्ज़िट नहीं है</value>
@@ -7441,7 +7441,7 @@
   </data>
   <data name="provider_identities" xml:space="preserve">
     <value>प्रदाताओं की पहचान</value>
-    <comment>Post quantum identity: title of the connected provider identity key details view.</comment>
+    <comment>Identity key panel: title of the connected provider identity key details view.</comment>
   </data>
   <data name="provider_idle_auto_not_connected" xml:space="preserve">
     <value>स्वचालित केवल तभी सभी के साथ साझा करता है जब आप कनेक्ट हों। कनेक्ट न होने पर भी कमाने के लिए हमेशा चुनें।</value>

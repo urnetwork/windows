@@ -5597,7 +5597,7 @@ inşa edin</value>
   </data>
   <data name="identity_key_hash_copied" xml:space="preserve">
     <value>Sağlayıcı kimlik anahtarının hash değeri kopyalandı</value>
-    <comment>Post quantum identity: toast after tapping an identity key hash to copy it.</comment>
+    <comment>Identity key panel: toast after tapping an identity key hash to copy it.</comment>
   </data>
   <data name="if_the_problem_persists_contact_us_at_support_ur" xml:space="preserve">
     <value>Sorun devam ederse doğrudan destek için [support@ur.io](mailto:support@ur.io) adresinden bize ulaşın veya [Discord sunucumuza katılın](https://discord.com/invite/RUNZXMwPRK).</value>
@@ -7048,11 +7048,11 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
   </data>
   <data name="peer_count_one" xml:space="preserve">
     <value>1 eş</value>
-    <comment>Post quantum identity panel: peer identity count indicator, singular.</comment>
+    <comment>Identity key panel: peer identity count indicator, singular.</comment>
   </data>
   <data name="peer_count_other" xml:space="preserve">
     <value>%d eş</value>
-    <comment>Post quantum identity panel: peer identity count indicator. The argument is the number of peers with an identity-verified e2e session.</comment>
+    <comment>Identity key panel: peer identity count indicator. The argument is the number of peers with an identity-verified e2e session.</comment>
   </data>
   <data name="peer_discovery_disabled" xml:space="preserve">
     <value>Ağdaki cihazların keşfi bağlanana kadar devre dışı</value>
@@ -7195,12 +7195,12 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
     <comment>Connect drawer: note under the post quantum encryption toggle. Plaintext fallback applies when the provider does not support the e2e sessions.</comment>
   </data>
   <data name="post_quantum_identity" xml:space="preserve">
-    <value>Kuantum sonrası sağlayıcı kimliği</value>
-    <comment>Account tab: post quantum identity panel title.</comment>
+    <value>Kimlik anahtarı</value>
+    <comment>Account tab: the identity key panel's title. The panel shows a fingerprint of this device's identity key, a classical key: name it plainly, never as post-quantum.</comment>
   </data>
   <data name="post_quantum_identity_explanation" xml:space="preserve">
     <value>Sağlayıcı kimlik anahtarınız bu cihazda yerel olarak saklanır. Herhangi bir eşin anahtarı, yerel olarak saklanan anahtarından farklı görünürse bu, ağ operatörüne güvenilemeyeceği anlamına gelir.</value>
-    <comment>Account tab: explanation under the post quantum identity panel — what the identity key is and how verifying provider keys detects interception.</comment>
+    <comment>Account tab: explanation under the identity key panel — what the identity key is and how verifying provider keys detects interception.</comment>
   </data>
   <data name="post_quantum_no_exits" xml:space="preserve">
     <value>{} için şu anda kuantum sonrası çıkış noktası yok</value>
@@ -7444,7 +7444,7 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
   </data>
   <data name="provider_identities" xml:space="preserve">
     <value>Sağlayıcı kimlikleri</value>
-    <comment>Post quantum identity: title of the connected provider identity key details view.</comment>
+    <comment>Identity key panel: title of the connected provider identity key details view.</comment>
   </data>
   <data name="provider_idle_auto_not_connected" xml:space="preserve">
     <value>“Otomatik” modda yalnızca siz bağlıyken herkesle paylaşılır. Boştayken de kazanmak için “Her zaman” seçeneğini seçin.</value>
