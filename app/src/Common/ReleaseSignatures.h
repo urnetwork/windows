@@ -18,8 +18,10 @@
 //     hex. A line with an unknown kind or key is skipped.
 //   - A repeated line, a bad line, another first line, or a file over 64 KiB
 //     makes SHA256SUMS.sigs unreadable.
-//   - What the helper demands is built in (kSigState, kRequireBothFrom):
-//     State0 now, so a missing or bad ML-DSA-87 signature is only logged.
+//   - What the helper demands is built in (kSigState, kRequireBothFrom), the
+//     same as connect/releasesig's DefaultPolicy: since release A+1 a good
+//     Ed25519 signature (State1), with a missing or bad ML-DSA-87 one only
+//     logged, and both for a release dated kRequireBothFrom or later.
 //
 // ML-DSA-87 is mldsa-native's (third_party/mldsa-native, verify only).
 // Ed25519 is UpdateSignature.h's.
@@ -54,11 +56,12 @@ enum class SigState {
   State3 = 3,  // ML-DSA-87 demanded; Ed25519 not looked at
 };
 
-// Built in, one constant per release, the same as connect/releasesig's.
-// kRequireBothFrom: a release at or above this version (yyyy.m.d) needs both
-// signatures whatever kSigState says; empty until release A is out.
-inline constexpr SigState kSigState = SigState::State0;
-inline constexpr std::string_view kRequireBothFrom = "";
+// Built in, one constant per release, the same as connect/releasesig's
+// DefaultPolicy. kRequireBothFrom: a release at or above this version
+// (yyyy.m.d) needs both signatures whatever kSigState says; release A's date
+// (2026.12.10) plus 28 days.
+inline constexpr SigState kSigState = SigState::State1;
+inline constexpr std::string_view kRequireBothFrom = "2027.1.7";
 
 struct TrustedKey {
   std::string kind;   // "ed25519" or "ml-dsa-87"

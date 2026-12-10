@@ -238,8 +238,10 @@ void Decisions() {
 // ReleaseSignatures.h: what is built in, and the strict reading of
 // SHA256SUMS.sigs and of release versions.
 void ReleaseSignaturesBasics() {
-  Check(kSigState == SigState::State0, "the helper is in State0 (ML-DSA-87 only logged) until a release moves it");
-  Check(kRequireBothFrom.empty(), "RequireBothFrom is set only after release A");
+  Check(kSigState == SigState::State1,
+        "since release A+1 the helper demands Ed25519 (State1), as connect/releasesig's DefaultPolicy");
+  Check(kRequireBothFrom == "2027.1.7",
+        "both signatures from release A's date (2026.12.10) plus 28 days, as connect/releasesig's DefaultPolicy");
   const auto& keys = ReleaseKeys();
   Check(keys.size() == 4, "four built-in keys: a daily key and a spare of each kind");
   Check(keys[0].kind == "ed25519" && keys[0].publicKey.size() == 32 &&
@@ -262,6 +264,44 @@ void ReleaseSignaturesBasics() {
                                "urnetwork-signatures 1\ned25519 0011223344556677 A\n",
                                "urnetwork-signatures 1\ned25519 0011223344556677 AAAA\ned25519 0011223344556677 AAAA\n"}) {
     Check(!ParseSigs(bad, error).has_value(), "unreadable: " + std::string(bad));
+  }
+}
+
+// What the helper decides with its built-in kSigState and kRequireBothFrom,
+// as ApplyUpdate.cpp calls it: a release without a good Ed25519 signature is
+// refused (State0 let it through on GitHub's SHA-256), one signed with
+// Ed25519 alone installs before kRequireBothFrom, and from that date on the
+// state applied is State2, so ML-DSA-87 is demanded too.
+void BuiltInPolicy() {
+  using V = SignatureVerdict;
+  const auto decide = [](const std::vector<TrustedKey>& keys, std::string_view version,
+                         const std::optional<std::string>& sums, const std::optional<std::string>& sig,
+                         std::string_view file) {
+    return CheckReleaseSignatures(keys, kSigState, kRequireBothFrom, version, sums, sig, std::nullopt, file, kAssetSha);
+  };
+  const auto msi = [](std::string_view version) { return "URnetwork-" + std::string(version) + "-x64.msi"; };
+  const std::string version = "2026.12.24-1121000000";
+  const std::string sums = std::string(kAssetSha) + "  " + msi(version) + "\n";
+  Check(decide(ReleaseKeys(), version, std::nullopt, std::nullopt, msi(version)).verdict == V::Refused,
+        "built in: a release without SHA256SUMS is refused");
+  Check(decide(ReleaseKeys(), version, sums, std::nullopt, msi(version)).verdict == V::Refused,
+        "built in: SHA256SUMS without a signature is refused");
+
+  // the test key in place of the release key: Ed25519 alone, before the date
+  const std::vector<TrustedKey> testKeys{
+      {"ed25519", "0000000000000000", std::vector<std::uint8_t>(kTestKey.begin(), kTestKey.end())}};
+  const ReleaseSignaturesCheck signedBefore = decide(testKeys, "2026.11.25", kSums, kSig, kAsset);
+  Check(signedBefore.verdict == V::Verified && signedBefore.log.find("ed25519 good, ml-dsa-87 missing (state 1)") != std::string::npos,
+        "built in: Ed25519 alone installs before kRequireBothFrom: " + signedBefore.log);
+
+  const ReleaseSignaturesCheck dayBefore = decide(ReleaseKeys(), "2027.1.6-1130000000", std::nullopt, std::nullopt, msi("2027.1.6-1130000000"));
+  Check(dayBefore.log.find("(state 1)") != std::string::npos && dayBefore.log.find("at or above") == std::string::npos,
+        "built in: the day before kRequireBothFrom is State1: " + dayBefore.log);
+  for (std::string_view from : {"2027.1.7", "2027.1.7-1130100000", "2027.2.1-1133000000"}) {
+    const ReleaseSignaturesCheck check = decide(ReleaseKeys(), from, std::nullopt, std::nullopt, msi(from));
+    Check(check.verdict == V::Refused && check.log.find("at or above 2027.1.7") != std::string::npos &&
+              check.log.find("(state 2)") != std::string::npos,
+          "built in: " + std::string(from) + " is State2: " + check.log);
   }
 }
 
@@ -332,6 +372,7 @@ int main(int argc, char** argv) {
   Sums();
   Decisions();
   ReleaseSignaturesBasics();
+  BuiltInPolicy();
   if (argc > 1) SharedCases(argv[1]);
   std::cout << (gFailures == 0 ? "PASS" : "FAIL") << " update-signature-tests: " << gCases << " checks, "
             << gFailures << " failures\n";

@@ -198,6 +198,12 @@ func TestReleaseSignaturesNegativeControls(t *testing.T) {
 		"the release version is not pinned": func(s string) string {
 			return strings.Replace(s, "if (!(*releaseVersion < *from)) {", "if (false) {", 1)
 		},
+		"the helper back in State0": func(s string) string {
+			return strings.Replace(s, "kSigState = SigState::State1;", "kSigState = SigState::State0;", 1)
+		},
+		"no date from which both are demanded": func(s string) string {
+			return strings.Replace(s, `kRequireBothFrom = "2027.1.7";`, `kRequireBothFrom = "";`, 1)
+		},
 	}
 	for name, mutate := range controls {
 		t.Run(name, func(t *testing.T) {
