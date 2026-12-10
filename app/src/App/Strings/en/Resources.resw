@@ -4399,6 +4399,10 @@ right way</value>
     <value>Recent lookups</value>
     <comment>DNS settings: heading of the live list of the DNS lookups this device made in the last few minutes, with their results, like the routing activity list of the split rules screen. A lookup is one DNS question an app asked, such as the address of a website.</comment>
   </data>
+  <data name="dns_not_post_quantum" xml:space="preserve">
+    <value>Not post-quantum</value>
+    <comment>DNS settings: the label under a DNS preset, or a DNS over HTTPS server the user entered, whose servers do not use a post-quantum key exchange. With Post Quantum Encryption on, lookups through it still go out with a classical key exchange.</comment>
+  </data>
   <data name="dns_over_https" xml:space="preserve">
     <value>DNS over HTTPS</value>
     <comment>A label displayed in a row of a custom dns settings.</comment>
@@ -11072,6 +11076,42 @@ world's content</value>
   <data name="site_usdc_offer_term" xml:space="preserve">
     <value>{1} months plus {0} days of Pro</value>
     <comment>USDC panel: the term the welcome-offer payment buys.</comment>
+  </data>
+  <data name="site_wg_config_label" xml:space="preserve">
+    <value>WireGuard config</value>
+    <comment>Create proxy and proxies list: the label of the box that shows a WireGuard config's text</comment>
+  </data>
+  <data name="site_wg_config_list_note" xml:space="preserve">
+    <value>This config was shown only once, when it was made. If you need it again, make a new config. The old one keeps working for 30 days.</value>
+    <comment>Proxies list: under a WireGuard proxy whose config has a shared secret, so the list cannot show it again; a new config can be made, and the one in use keeps working 30 days</comment>
+  </data>
+  <data name="site_wg_config_previous_works" xml:space="preserve">
+    <value>The config you used before keeps working for 30 days.</value>
+    <comment>Proxies list: under a WireGuard proxy's new config; the config used until now keeps working 30 days</comment>
+  </data>
+  <data name="site_wg_config_shown_once" xml:space="preserve">
+    <value>Save this config now. It's shown only once, and we don't keep a copy. If you lose it, you can make a new one from your proxies list.</value>
+    <comment>Create proxy and proxies list: under a WireGuard config with a shared secret, which is shown only in the answer that makes it; a new one can be made from the proxies list</comment>
+  </data>
+  <data name="site_wg_new_config" xml:space="preserve">
+    <value>New config</value>
+    <comment>Proxies list: make this WireGuard proxy a new config, since its config was shown only once, when it was made</comment>
+  </data>
+  <data name="site_wg_new_config_error" xml:space="preserve">
+    <value>Couldn't make a new config. Try again in a minute.</value>
+    <comment>Proxies list: a new WireGuard config request failed without the server's own words</comment>
+  </data>
+  <data name="site_wg_new_config_limited" xml:space="preserve">
+    <value>A proxy can get one new config a minute and up to 20 a day. Try again later.</value>
+    <comment>Proxies list: a new WireGuard config was refused by the per-proxy limit (one a minute, 20 a day)</comment>
+  </data>
+  <data name="site_wg_new_config_title" xml:space="preserve">
+    <value>Your new WireGuard config</value>
+    <comment>Proxies list: the title over a WireGuard proxy's new config, shown this once</comment>
+  </data>
+  <data name="site_wg_new_config_unavailable" xml:space="preserve">
+    <value>A new config can't be made for this proxy right now. The config you have keeps working. Try again later, or create a new proxy.</value>
+    <comment>Proxies list: the proxy's host cannot set a shared secret right now, so no new WireGuard config was made; the config in use keeps working</comment>
   </data>
   <data name="site_winback_sheet_line" xml:space="preserve">
     <value>Welcome back: {0}% off your first month, until {1}</value>

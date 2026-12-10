@@ -3,11 +3,14 @@
 
 #include "ControlDohSettings.h"
 
+#include <algorithm>
+
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 
 #include "Localization.h"
 #include "Log.h"
 #include "SettingsSheets.h"  // the row kit: MakeSheet / Lookup
+#include "StatsSheets.h"     // DnsResolverPostQuantumText
 #include "UrColors.h"
 
 using namespace winrt;
@@ -83,6 +86,11 @@ void ControlDohBlock::Build() {
   automation::AutomationProperties::SetName(urlsBox_, Loc("control_doh_urls"));
   root_.Children().Append(urlsBox_);
   hint_ = MakeProse(root_, Loc("control_doh_urls_hint"), 11);
+  postQuantumText_ = MakeProse(root_, {}, 11);
+  postQuantumText_.Visibility(Visibility::Collapsed);
+  urlsBox_.TextChanged([weak = weak_from_this()](auto const&, auto const&) {
+    if (auto self = weak.lock()) self->UpdatePostQuantum();
+  });
 
   chinaButton_ = MakeAction(root_, "control_doh_use_china", /*primary=*/false);
   buttons_.emplace_back(chinaButton_, "control_doh_use_china");
@@ -228,9 +236,27 @@ void ControlDohBlock::ShowStatus(hstring const& text, kit::ValidationState state
   statusText_.Visibility(text.empty() ? Visibility::Collapsed : Visibility::Visible);
 }
 
+void ControlDohBlock::UpdatePostQuantum() {
+  // each server typed, once, in the order typed, with the label of one whose
+  // resolver is not post-quantum
+  std::wstring lines;
+  std::vector<std::string> shown;
+  for (auto const& dohUrl : ParseControlDohLines(winrt::to_string(urlsBox_.Text()))) {
+    if (std::find(shown.begin(), shown.end(), dohUrl) != shown.end()) continue;
+    shown.push_back(dohUrl);
+    const hstring postQuantum = DnsResolverPostQuantumText(dohUrl);
+    if (postQuantum.empty()) continue;
+    if (!lines.empty()) lines += L"\n";
+    lines += std::wstring{H(dohUrl)} + L" · " + std::wstring{postQuantum};
+  }
+  postQuantumText_.Text(hstring{lines});
+  postQuantumText_.Visibility(lines.empty() ? Visibility::Collapsed : Visibility::Visible);
+}
+
 void ControlDohBlock::ApplyStrings() {
   description_.Text(Loc("control_doh_urls_description"));
   hint_.Text(Loc("control_doh_urls_hint"));
+  UpdatePostQuantum();
   chinaHint_.Text(Loc("control_doh_use_china_hint"));
   nextConnectText_.Text(Loc("control_doh_urls_next_connect"));
   automation::AutomationProperties::SetName(urlsBox_, Loc("control_doh_urls"));

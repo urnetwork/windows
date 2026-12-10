@@ -4244,6 +4244,10 @@ richtig auf</value>
     <value>Letzte Abfragen</value>
     <comment>DNS settings: heading of the live list of the DNS lookups this device made in the last few minutes, with their results, like the routing activity list of the split rules screen. A lookup is one DNS question an app asked, such as the address of a website.</comment>
   </data>
+  <data name="dns_not_post_quantum" xml:space="preserve">
+    <value>Ohne Post-Quanten-Verschlüsselung</value>
+    <comment>DNS settings: the label under a DNS preset, or a DNS over HTTPS server the user entered, whose servers do not use a post-quantum key exchange. With Post Quantum Encryption on, lookups through it still go out with a classical key exchange.</comment>
+  </data>
   <data name="dns_over_https" xml:space="preserve">
     <value>DNS über HTTPS</value>
     <comment>A label displayed in a row of a custom dns settings.</comment>
@@ -10474,6 +10478,42 @@ der Welt</value>
   <data name="site_usdc_offer_term" xml:space="preserve">
     <value>{1} Monate plus {0} Tage Pro</value>
     <comment>USDC panel: the term the welcome-offer payment buys.</comment>
+  </data>
+  <data name="site_wg_config_label" xml:space="preserve">
+    <value>WireGuard-Konfiguration</value>
+    <comment>Create proxy and proxies list: the label of the box that shows a WireGuard config's text</comment>
+  </data>
+  <data name="site_wg_config_list_note" xml:space="preserve">
+    <value>Diese Konfiguration wurde nur einmal angezeigt, als sie erstellt wurde. Wenn du sie wieder brauchst, erstelle eine neue Konfiguration. Die alte funktioniert noch 30 Tage weiter.</value>
+    <comment>Proxies list: under a WireGuard proxy whose config has a shared secret, so the list cannot show it again; a new config can be made, and the one in use keeps working 30 days</comment>
+  </data>
+  <data name="site_wg_config_previous_works" xml:space="preserve">
+    <value>Die Konfiguration, die du bisher verwendet hast, funktioniert noch 30 Tage weiter.</value>
+    <comment>Proxies list: under a WireGuard proxy's new config; the config used until now keeps working 30 days</comment>
+  </data>
+  <data name="site_wg_config_shown_once" xml:space="preserve">
+    <value>Speichere diese Konfiguration jetzt. Sie wird nur einmal angezeigt, und wir bewahren keine Kopie auf. Wenn du sie verlierst, kannst du in deiner Proxy-Liste eine neue erstellen.</value>
+    <comment>Create proxy and proxies list: under a WireGuard config with a shared secret, which is shown only in the answer that makes it; a new one can be made from the proxies list</comment>
+  </data>
+  <data name="site_wg_new_config" xml:space="preserve">
+    <value>Neue Konfiguration</value>
+    <comment>Proxies list: make this WireGuard proxy a new config, since its config was shown only once, when it was made</comment>
+  </data>
+  <data name="site_wg_new_config_error" xml:space="preserve">
+    <value>Es konnte keine neue Konfiguration erstellt werden. Versuche es in einer Minute erneut.</value>
+    <comment>Proxies list: a new WireGuard config request failed without the server's own words</comment>
+  </data>
+  <data name="site_wg_new_config_limited" xml:space="preserve">
+    <value>Ein Proxy kann einmal pro Minute und bis zu 20-mal am Tag eine neue Konfiguration bekommen. Versuche es später erneut.</value>
+    <comment>Proxies list: a new WireGuard config was refused by the per-proxy limit (one a minute, 20 a day)</comment>
+  </data>
+  <data name="site_wg_new_config_title" xml:space="preserve">
+    <value>Deine neue WireGuard-Konfiguration</value>
+    <comment>Proxies list: the title over a WireGuard proxy's new config, shown this once</comment>
+  </data>
+  <data name="site_wg_new_config_unavailable" xml:space="preserve">
+    <value>Für diesen Proxy kann gerade keine neue Konfiguration erstellt werden. Deine aktuelle Konfiguration funktioniert weiter. Versuche es später erneut oder erstelle einen neuen Proxy.</value>
+    <comment>Proxies list: the proxy's host cannot set a shared secret right now, so no new WireGuard config was made; the config in use keeps working</comment>
   </data>
   <data name="site_winback_sheet_line" xml:space="preserve">
     <value>Willkommen zurück: {0}% Rabatt auf deinen ersten Monat, bis {1}</value>
