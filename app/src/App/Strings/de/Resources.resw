@@ -7327,19 +7327,19 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
   </data>
   <data name="pro_features_in_use" xml:space="preserve">
     <value>Pro-Funktionen werden genutzt</value>
-    <comment>Title of a notice on the app's main screen and above the list of proxies (the device list, ur.io's Proxies page), shown before the free plan loses SOCKS and WireGuard: the account is not on Pro, and its hosted proxies hold SOCKS or WireGuard, which are Pro features. pro_features_upgrade_message is the body, and Get Pro the button. Keep Pro as it is.</comment>
+    <comment>Title of a notice on the app's main screen and above the list of proxies (the device list, ur.io's Proxies page), shown before the free plan loses SOCKS, WireGuard and OpenVPN: the account is not on Pro, and its hosted proxies hold SOCKS or WireGuard, or connected over OpenVPN, which are Pro features. pro_features_upgrade_message is the body, and Get Pro the button. Keep Pro as it is.</comment>
   </data>
   <data name="pro_features_stopped" xml:space="preserve">
-    <value>SOCKS und WireGuard funktionieren nicht mehr</value>
-    <comment>Title of a notice on the app's main screen and above the list of proxies (the device list, ur.io's Proxies page), shown once the free plan no longer includes SOCKS and WireGuard: the account is not on Pro, and its hosted proxies stopped accepting SOCKS and WireGuard connections. pro_features_stopped_message is the body. Keep SOCKS and WireGuard as they are.</comment>
+    <value>SOCKS, WireGuard und OpenVPN funktionieren nicht mehr</value>
+    <comment>Title of a notice on the app's main screen and above the list of proxies (the device list, ur.io's Proxies page), shown once the free plan no longer includes SOCKS, WireGuard and OpenVPN: the account is not on Pro, and its hosted proxies stopped accepting SOCKS, WireGuard and OpenVPN connections. pro_features_stopped_message is the body. Keep SOCKS, WireGuard and OpenVPN as they are.</comment>
   </data>
   <data name="pro_features_stopped_message" xml:space="preserve">
-    <value>SOCKS und WireGuard sind Teil von Pro und funktionieren daher auf deinen Proxys nicht mehr. HTTP und HTTPS funktionieren weiterhin. Führe ein Upgrade durch, um sie wieder einzuschalten. WireGuard kann bis zu 30 Minuten brauchen, um sich wieder zu verbinden.</value>
-    <comment>Body under pro_features_stopped: SOCKS and WireGuard are Pro features, so the hosted proxies of an account on the free plan no longer accept SOCKS or WireGuard connections, while their HTTP and HTTPS proxies keep working. Upgrading to Pro turns them back on: SOCKS at once, WireGuard within 30 minutes. Get Pro is the button beside it. Keep SOCKS, WireGuard, HTTP, HTTPS and Pro as they are.</comment>
+    <value>SOCKS, WireGuard und OpenVPN sind Teil von Pro und funktionieren daher auf deinen Proxys nicht mehr. HTTP und HTTPS funktionieren weiterhin. Führe ein Upgrade durch, um sie wieder einzuschalten. WireGuard kann bis zu 30 Minuten brauchen, um sich wieder zu verbinden, und OpenVPN-Geräte musst du neu verbinden.</value>
+    <comment>Body under pro_features_stopped: SOCKS, WireGuard and OpenVPN are Pro features, so the hosted proxies of an account on the free plan no longer accept SOCKS, WireGuard or OpenVPN connections, while their HTTP and HTTPS proxies keep working. Upgrading to Pro turns them back on: SOCKS at once, WireGuard within 30 minutes, and OpenVPN once its devices connect again (an OpenVPN client stops when it is refused). Get Pro is the button beside it. Keep SOCKS, WireGuard, OpenVPN, HTTP, HTTPS and Pro as they are.</comment>
   </data>
   <data name="pro_features_upgrade_message" xml:space="preserve">
-    <value>SOCKS- und WireGuard-Proxys sind Teil von Pro. Führe ein Upgrade durch, um sie weiter zu nutzen.</value>
-    <comment>Body under pro_features_in_use, before the free plan loses SOCKS and WireGuard: the account's hosted proxies use SOCKS or WireGuard, which are part of the Pro plan, and upgrading keeps them working. Get Pro is the button beside it. Keep SOCKS, WireGuard and Pro as they are.</comment>
+    <value>SOCKS-, WireGuard- und OpenVPN-Proxys sind Teil von Pro. Führe ein Upgrade durch, um sie weiter zu nutzen.</value>
+    <comment>Body under pro_features_in_use, before the free plan loses SOCKS, WireGuard and OpenVPN: the account's hosted proxies use SOCKS, WireGuard or OpenVPN, which are part of the Pro plan, and upgrading keeps them working. Get Pro is the button beside it. Keep SOCKS, WireGuard, OpenVPN and Pro as they are.</comment>
   </data>
   <data name="processing_payment" xml:space="preserve">
     <value>Zahlung wird verarbeitet</value>
@@ -9731,6 +9731,10 @@ der Welt</value>
     <value>Kopiert</value>
     <comment>Account panel: a copy button after it copied</comment>
   </data>
+  <data name="site_copy_openvpn_profile" xml:space="preserve">
+    <value>Profil kopieren</value>
+    <comment>Create proxy and proxies list: copy a new OpenVPN profile's .ovpn text to the clipboard</comment>
+  </data>
   <data name="site_copy_seedphrase" xml:space="preserve">
     <value>Seedphrase kopieren</value>
     <comment>Instant account creation: button that copies the seedphrase to the clipboard.</comment>
@@ -9762,6 +9766,10 @@ der Welt</value>
   <data name="site_download_conf" xml:space="preserve">
     <value>.conf herunterladen</value>
     <comment>Account panel: download a WireGuard config file</comment>
+  </data>
+  <data name="site_download_openvpn_profile" xml:space="preserve">
+    <value>OpenVPN-Profil herunterladen</value>
+    <comment>Create proxy and proxies list: download a new OpenVPN profile as its .ovpn file</comment>
   </data>
   <data name="site_download_wg_config" xml:space="preserve">
     <value>WireGuard-Konfiguration herunterladen</value>
@@ -10010,6 +10018,134 @@ der Welt</value>
   <data name="site_open_client_manager" xml:space="preserve">
     <value>Client-Manager öffnen</value>
     <comment>Account panel: launch the client-manager app</comment>
+  </data>
+  <data name="site_openvpn_clients" xml:space="preserve">
+    <value>Funktioniert mit OpenVPN Connect und mit OpenSSL gebautem OpenVPN ab Version 2.6. IPv6-Verkehr läuft am Tunnel vorbei.</value>
+    <comment>Create proxy: under the OpenVPN choice, before a profile is made. The OpenVPN Connect app and OpenVPN 2.6 or later built with OpenSSL connect; 2.5 and older, and 2.6 on mbedTLS (no TLS 1.3), cannot. The tunnel carries IPv4 only, so a network's IPv6 traffic goes around it, neither carried nor blocked. Keep OpenVPN Connect, OpenVPN, OpenSSL, IPv6 and 2.6 as they are</comment>
+  </data>
+  <data name="site_openvpn_create_profile" xml:space="preserve">
+    <value>Profil erstellen</value>
+    <comment>Proxies list: make the new OpenVPN profile over the chosen transport, UDP or TCP</comment>
+  </data>
+  <data name="site_openvpn_field_ca_cert" xml:space="preserve">
+    <value>CA-Zertifikat</value>
+    <comment>OpenVPN router settings: the CA certificate (PEM)</comment>
+  </data>
+  <data name="site_openvpn_field_cipher" xml:space="preserve">
+    <value>Chiffre</value>
+    <comment>OpenVPN router settings: the data channel cipher (AES-256-GCM), locked by the server</comment>
+  </data>
+  <data name="site_openvpn_field_client_cert" xml:space="preserve">
+    <value>Zertifikat</value>
+    <comment>OpenVPN router settings: the client certificate (PEM)</comment>
+  </data>
+  <data name="site_openvpn_field_client_key" xml:space="preserve">
+    <value>Privater Schlüssel</value>
+    <comment>OpenVPN router settings: the client's private key (PEM), a secret</comment>
+  </data>
+  <data name="site_openvpn_field_port" xml:space="preserve">
+    <value>Port</value>
+    <comment>OpenVPN router settings: the proxy's OpenVPN port, the same number for UDP and TCP</comment>
+  </data>
+  <data name="site_openvpn_field_server" xml:space="preserve">
+    <value>Server</value>
+    <comment>OpenVPN router settings: the proxy host's DNS name (the profile's remote)</comment>
+  </data>
+  <data name="site_openvpn_field_tls_min" xml:space="preserve">
+    <value>TLS-Mindestversion</value>
+    <comment>OpenVPN router settings: the lowest TLS version the server accepts</comment>
+  </data>
+  <data name="site_openvpn_list_note" xml:space="preserve">
+    <value>Ein Profil wird nur einmal angezeigt, wenn es erstellt wird. Wenn du es wieder brauchst, erstelle ein neues Profil. Das alte funktioniert noch 30 Tage weiter, außer du widerrufst es.</value>
+    <comment>Proxies list: under an OpenVPN proxy's profiles; a profile is shown only when it is made, a new one can be made, and the one in use keeps working 30 days unless it is revoked</comment>
+  </data>
+  <data name="site_openvpn_needs_pro" xml:space="preserve">
+    <value>OpenVPN ist Teil von UR Pro. Führe ein Upgrade durch, um dich über OpenVPN zu verbinden und neue Profile zu erstellen.</value>
+    <comment>Proxies list: an OpenVPN proxy of a network without Pro, which keeps its profiles but cannot connect with them or make new ones until it has Pro again; also when a new profile is refused because the network has no Pro. Keep OpenVPN and UR Pro as they are</comment>
+  </data>
+  <data name="site_openvpn_new_profile" xml:space="preserve">
+    <value>Neues Profil</value>
+    <comment>Proxies list: make this OpenVPN proxy a new profile, for a lost file or a switch of transport, since a profile is shown only once, when it is made</comment>
+  </data>
+  <data name="site_openvpn_new_profile_error" xml:space="preserve">
+    <value>Es konnte kein neues Profil erstellt werden. Versuche es in einer Minute erneut.</value>
+    <comment>Proxies list: a new OpenVPN profile request failed without the server's own words</comment>
+  </data>
+  <data name="site_openvpn_new_profile_limited" xml:space="preserve">
+    <value>Ein Proxy kann einmal pro Minute und bis zu 20-mal am Tag ein neues Profil bekommen. Versuche es später erneut.</value>
+    <comment>Proxies list: a new OpenVPN profile was refused by the per-proxy limit (one a minute, 20 a day)</comment>
+  </data>
+  <data name="site_openvpn_new_profile_title" xml:space="preserve">
+    <value>Dein neues OpenVPN-Profil</value>
+    <comment>Proxies list: the title over an OpenVPN proxy's new profile, shown this once</comment>
+  </data>
+  <data name="site_openvpn_new_profile_unavailable" xml:space="preserve">
+    <value>Für diesen Proxy kann gerade kein neues Profil erstellt werden. Dein aktuelles Profil funktioniert weiter. Versuche es später erneut oder erstelle einen neuen Proxy.</value>
+    <comment>Proxies list: the proxy's host cannot serve OpenVPN right now, so no new profile was made; the profile in use keeps working</comment>
+  </data>
+  <data name="site_openvpn_no_profiles" xml:space="preserve">
+    <value>Dieser Proxy hat gerade kein Profil. Erstelle ein neues, um ein Gerät zu verbinden.</value>
+    <comment>Proxies list: an OpenVPN proxy whose profiles were all revoked; it keeps working for HTTP, HTTPS and SOCKS and can get a new profile</comment>
+  </data>
+  <data name="site_openvpn_no_seal" xml:space="preserve">
+    <value>OpenVPN hat keine versiegelte Sitzung: Der Tunnel endet auf unseren Servern. Wo ein Gerät die URnetwork-App ausführen kann, ist die App der privateste Weg.</value>
+    <comment>Create proxy and proxies list: under the OpenVPN choice and every new OpenVPN profile; the bridge's end of the tunnel runs inside the operator, so it has no sealed session, and the native apps are the most private path</comment>
+  </data>
+  <data name="site_openvpn_previous_works" xml:space="preserve">
+    <value>Das Profil, das du bisher verwendet hast, funktioniert noch 30 Tage weiter, außer du widerrufst es.</value>
+    <comment>Proxies list: under an OpenVPN proxy's new profile; the profile used until now keeps working 30 days unless it is revoked</comment>
+  </data>
+  <data name="site_openvpn_profile_label" xml:space="preserve">
+    <value>OpenVPN-Profil</value>
+    <comment>Create proxy and proxies list: the label of the box that shows a new OpenVPN profile's .ovpn text</comment>
+  </data>
+  <data name="site_openvpn_profile_name" xml:space="preserve">
+    <value>Profil {}</value>
+    <comment>Proxies list: one of an OpenVPN proxy's live profiles; id is the first 8 characters of its profile id, as its .ovpn file's name has them</comment>
+  </data>
+  <data name="site_openvpn_profile_stops" xml:space="preserve">
+    <value>endet am {}</value>
+    <comment>Proxies list: beside a replaced OpenVPN profile that still works; date is the formatted day it stops</comment>
+  </data>
+  <data name="site_openvpn_revoke" xml:space="preserve">
+    <value>Widerrufen</value>
+    <comment>Proxies list: revoke this OpenVPN profile (asks to confirm first)</comment>
+  </data>
+  <data name="site_openvpn_revoke_error" xml:space="preserve">
+    <value>Das Profil konnte nicht widerrufen werden. Versuche es erneut.</value>
+    <comment>Proxies list: revoking an OpenVPN profile failed without the server's own words</comment>
+  </data>
+  <data name="site_openvpn_revoke_note" xml:space="preserve">
+    <value>Ein Gerät, das dieses Profil nutzt, wird innerhalb von Sekunden getrennt.</value>
+    <comment>Proxies list: beside the confirm to revoke an OpenVPN profile; a device on it disconnects within seconds</comment>
+  </data>
+  <data name="site_openvpn_revoke_profile" xml:space="preserve">
+    <value>Profil widerrufen</value>
+    <comment>Proxies list: confirm revoking an OpenVPN profile</comment>
+  </data>
+  <data name="site_openvpn_router_settings" xml:space="preserve">
+    <value>Einstellungen für Router</value>
+    <comment>Create proxy and proxies list: the folded section under a new OpenVPN profile with its settings one by one, for routers that ask for them in fields of their own</comment>
+  </data>
+  <data name="site_openvpn_shown_once" xml:space="preserve">
+    <value>Speichere dieses Profil jetzt. Es wird nur einmal angezeigt, und wir bewahren keine Kopie auf. Wenn du es verlierst, kannst du in deiner Proxy-Liste ein neues erstellen.</value>
+    <comment>Create proxy and proxies list: under a new OpenVPN profile, which is shown only in the answer that makes it (the server keeps no copy of its keys); a new one can be made from the proxies list</comment>
+  </data>
+  <data name="site_openvpn_transport" xml:space="preserve">
+    <value>Transport</value>
+    <comment>Create proxy and proxies list: an OpenVPN profile's transport, UDP or TCP: the label of the choice when a profile is made, and of the router settings' field</comment>
+  </data>
+  <data name="site_openvpn_transport_tcp" xml:space="preserve">
+    <value>Für Netzwerke, die UDP blockieren</value>
+    <comment>Create proxy and proxies list: under TCP, the OpenVPN transport for networks that block UDP</comment>
+  </data>
+  <data name="site_openvpn_transport_udp" xml:space="preserve">
+    <value>Schneller</value>
+    <comment>Create proxy and proxies list: under UDP, the default transport of an OpenVPN profile</comment>
+  </data>
+  <data name="site_openvpn_unavailable" xml:space="preserve">
+    <value>OpenVPN ist gerade nicht verfügbar. Es wurde nichts erstellt. Versuche es in ein paar Minuten erneut.</value>
+    <comment>Create proxy: no proxy host can serve OpenVPN right now (openvpn_unavailable); nothing was created</comment>
   </data>
   <data name="site_operator_client_ui" xml:space="preserve">
     <value>Operator-Client-UI</value>
