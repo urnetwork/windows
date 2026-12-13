@@ -124,6 +124,10 @@ namespace urnw::proto {
 //    `ingress_dns_held` reads as a space not held, which claims less, and one
 //    that drops `ingress_dns_busy` as a refusal the app does not send again,
 //    which the next import covers as well.
+//
+//    Nor for TunnelStatus::app_split, app_split_reason and app_split_error
+//    (Common/AppSplit.h): a service too old to send them reads as unknown,
+//    which draws the App split rules sheet as before they existed.
 inline constexpr int kProtocolVersion = 4;
 
 // The first version that understands StartTunnel::mode. Below this, an absent
@@ -712,6 +716,19 @@ struct TunnelStatus {
   int64_t log_upload_id = 0;
   std::string log_upload_state;
   std::string log_upload_carrier;
+  // Per-app split tunneling's availability on this PC (Common/AppSplit.h):
+  // "available", "unavailable" or "unknown"; when unavailable, why
+  // ("driver_not_installed", "driver_not_signed", "driver_blocked",
+  // "driver_load_failed") and the Windows error of the step that failed. What
+  // the service's last load of the split-tunnel driver said, or before one
+  // whether the driver is installed; the app's App split rules sheet draws it.
+  // Written and read only through appsplit::ReportInto and appsplit::FromStatus,
+  // so the three fields keep one owner, and this header needs no AppSplit.h.
+  // No protocol bump: a peer too old to send them reads as unknown, which draws
+  // the sheet as before.
+  std::string app_split = "unknown";
+  std::string app_split_reason;
+  int64_t app_split_error = 0;
 };
 
 // get_provider_stats: what the provider-only device carries, for the screens a
@@ -1167,6 +1184,9 @@ inline void to_json(nlohmann::json& j, const TunnelStatus& v) {
       {"log_upload_id", v.log_upload_id},
       {"log_upload_state", v.log_upload_state},
       {"log_upload_carrier", v.log_upload_carrier},
+      {"app_split", v.app_split},
+      {"app_split_reason", v.app_split_reason},
+      {"app_split_error", v.app_split_error},
   };
 }
 
@@ -1202,6 +1222,9 @@ inline void from_json(const nlohmann::json& j, TunnelStatus& v) {
   get("log_upload_id", v.log_upload_id);
   get("log_upload_state", v.log_upload_state);
   get("log_upload_carrier", v.log_upload_carrier);
+  get("app_split", v.app_split);
+  get("app_split_reason", v.app_split_reason);
+  get("app_split_error", v.app_split_error);
 }
 
 // What one status says about the provider-only device, as the app's reconcile

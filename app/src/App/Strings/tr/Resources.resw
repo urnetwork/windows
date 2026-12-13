@@ -921,6 +921,18 @@
     <value>Bölünmüş tünelde 0 uygulama</value>
     <comment>Generic starter label on the app-split panel when no apps are included or excluded yet (shown instead of "0 apps excluded").</comment>
   </data>
+  <data name="app_split_unavailable" xml:space="preserve">
+    <value>Bu bilgisayarda kullanılamıyor</value>
+    <comment>Windows, App split rules: per-app split tunneling cannot work on this PC, because the driver it needs is not installed or Windows did not load it. Shown as the sheet's summary line and under the App split rules row in Settings. Keep PC as the usual word for the user's Windows computer.</comment>
+  </data>
+  <data name="app_split_unavailable_blocked_note" xml:space="preserve">
+    <value>Windows, uygulama bazlı bölünmüş tünelin ihtiyaç duyduğu sürücüyü yüklemedi; bu nedenle uygulama kuralları bu bilgisayarda uygulanmıyor. Uygulama kurallarınız korunur.</value>
+    <comment>Windows, App split rules sheet: the line under "Not available on this PC" when Windows did not load the driver per-app split tunneling needs for another reason than its signature (a security policy blocked it, or loading it failed). The user's app rules are kept. Keep Windows unchanged.</comment>
+  </data>
+  <data name="app_split_unavailable_unsigned_note" xml:space="preserve">
+    <value>Uygulama bazlı bölünmüş tünel, önce Microsoft'un imzalaması gereken bir Windows sürücüsüne ihtiyaç duyar. Sürücü imzalanır imzalanmaz kullanıma sunulacak. Uygulama kurallarınız korunur ve o zaman uygulanır.</value>
+    <comment>Windows, App split rules sheet: the line under "Not available on this PC" when per-app split tunneling cannot work yet because its Windows driver is not signed by Microsoft (the app does not install it until it is, or Windows refused it). It will work once Microsoft signs the driver; the user's app rules are kept until then. Keep Windows and Microsoft unchanged.</comment>
+  </data>
   <data name="app_start_failed_detail" xml:space="preserve">
     <value>URnetwork başlatılamadı. Günlükleri {} klasöründe bulunuyor.</value>
     <comment>Linux: the body of the dialog shown when the app cannot start (its SDK host failed to initialize, so there is no window and no tray), under the heading something_went_wrong. The argument is the folder that holds the app's log files. The raw error follows on its own lines, untranslated.</comment>

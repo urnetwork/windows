@@ -15,6 +15,7 @@
 #include <winrt/Windows.Storage.h>
 #include <winrt/Windows.Storage.Pickers.h>
 
+#include "AppSplitPresentation.h"  // the App split rules row's line
 #include "BalanceSheets.h"  // SetMarkdownLinkText, for the community link rows
 #include "ClientEvents.h"
 #include "CloudProxyLink.h"
@@ -196,6 +197,14 @@ SettingsPage::SettingsPage(winrt::URnetwork::implementation::MainWindow& window)
   Sdk().SetEarningsEmailHandler([queue = window.DispatcherQueue(), weak = window.get_weak()] {
     queue.TryEnqueue([weak] {
       if (auto self = weak.get()) self->settings().ApplyEarningsEmail();
+    });
+  });
+  // Per-app split tunneling's availability, told on whichever thread adopted
+  // the service's status: it hops through the dispatcher, and the App split
+  // rules row and sheet read it again there (ApplyAppSplit).
+  Sdk().SetAppSplitHandler([queue = window.DispatcherQueue(), weak = window.get_weak()] {
+    queue.TryEnqueue([weak] {
+      if (auto self = weak.get()) self->settings().ApplyAppSplit();
     });
   });
   // Send follows the sdk's rule for the form (ApplyFeedbackSendButton), so each
@@ -915,6 +924,13 @@ void SettingsPage::BuildConnectionsSection(Panel const& host) {
                                Loc("manage_apps"));
   splitButton.Click(
       [this](auto const& sender, auto const& args) { OnManageAppSplitTunnel(sender, args); });
+  // While per-app split tunneling is unavailable on this PC a line under the
+  // row says so; ApplyAppSplit is the only writer of its visibility. The row
+  // still opens the sheet, which says why and keeps the rules already set.
+  appSplitNoteHost_ = StackPanel();
+  card.Children().Append(appSplitNoteHost_);
+  appSplitNote_ = Supporting(appSplitNoteHost_, hstring{});
+  ApplyAppSplit();
 
   // Hotspot proxy (sdk hotspot_proxy.go): the devices on this computer's mobile
   // hotspot or shared connection use URnetwork through an HTTP and a SOCKS5
@@ -2631,6 +2647,17 @@ winrt::fire_and_forget SettingsPage::ShowAppRulesSheet() {
   }
   appRulesSheet_.reset();
   w_.SetSheetOpen(false);
+}
+
+void SettingsPage::ApplyAppSplit() {
+  // what the service last reported (SdkHost::CurrentAppSplit), drawn by the
+  // model the sheet draws it by (AppSplitPresentation.h)
+  const urnw::appsplit::Notice notice = urnw::appsplit::NoticeFor(Sdk().CurrentAppSplit());
+  if (appSplitNoteHost_) {
+    if (notice.shown) appSplitNote_.Text(Loc(notice.titleKey));
+    appSplitNoteHost_.Visibility(notice.shown ? Visibility::Visible : Visibility::Collapsed);
+  }
+  if (appRulesSheet_) appRulesSheet_->ApplyAvailability();
 }
 
 // ---- account ---------------------------------------------------------------

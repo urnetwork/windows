@@ -921,6 +921,18 @@
     <value>0 application séparée</value>
     <comment>Generic starter label on the app-split panel when no apps are included or excluded yet (shown instead of "0 apps excluded").</comment>
   </data>
+  <data name="app_split_unavailable" xml:space="preserve">
+    <value>Non disponible sur ce PC</value>
+    <comment>Windows, App split rules: per-app split tunneling cannot work on this PC, because the driver it needs is not installed or Windows did not load it. Shown as the sheet's summary line and under the App split rules row in Settings. Keep PC as the usual word for the user's Windows computer.</comment>
+  </data>
+  <data name="app_split_unavailable_blocked_note" xml:space="preserve">
+    <value>Windows n’a pas chargé le pilote dont le split tunneling par application a besoin : les règles d’application ne s’appliquent donc pas sur ce PC. Vos règles d’application sont conservées.</value>
+    <comment>Windows, App split rules sheet: the line under "Not available on this PC" when Windows did not load the driver per-app split tunneling needs for another reason than its signature (a security policy blocked it, or loading it failed). The user's app rules are kept. Keep Windows unchanged.</comment>
+  </data>
+  <data name="app_split_unavailable_unsigned_note" xml:space="preserve">
+    <value>Le split tunneling par application nécessite un pilote Windows que Microsoft doit d’abord signer. Il arrivera dès que le pilote sera signé. Vos règles d’application sont conservées et s’appliqueront alors.</value>
+    <comment>Windows, App split rules sheet: the line under "Not available on this PC" when per-app split tunneling cannot work yet because its Windows driver is not signed by Microsoft (the app does not install it until it is, or Windows refused it). It will work once Microsoft signs the driver; the user's app rules are kept until then. Keep Windows and Microsoft unchanged.</comment>
+  </data>
   <data name="app_start_failed_detail" xml:space="preserve">
     <value>Impossible de démarrer URnetwork. Ses journaux se trouvent dans {}.</value>
     <comment>Linux: the body of the dialog shown when the app cannot start (its SDK host failed to initialize, so there is no window and no tray), under the heading something_went_wrong. The argument is the folder that holds the app's log files. The raw error follows on its own lines, untranslated.</comment>

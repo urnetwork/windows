@@ -533,6 +533,8 @@
     <ClInclude Include="OrderedWorker.h" />
     <!-- header-only and WinRT-free: tools/app-rule-rows-tests.cpp runs it -->
     <ClInclude Include="AppRuleRows.h" />
+    <!-- header-only and WinRT-free: tools/app-split-presentation-tests.cpp runs it -->
+    <ClInclude Include="AppSplitPresentation.h" />
     <!-- header-only and WinRT-free: tools/section-at-top-tests.cpp runs it -->
     <ClInclude Include="SectionAtTop.h" />
     <ClInclude Include="Startup.h" />

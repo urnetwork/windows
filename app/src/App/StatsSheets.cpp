@@ -16,6 +16,7 @@
 #include <unordered_set>
 
 #include "AppRuleRows.h"  // the app split rules sheet's list: one row per app
+#include "AppSplitPresentation.h"  // the app split rules sheet where the driver does not load
 #include "ConnectionRegion.h"  // the DNS editor's region picker
 #include "DnsPresetPresentation.h"  // the DNS editor's sdk keys
 #include "FastDnsOnConnect.h"
@@ -2896,8 +2897,13 @@ void AppRulesSheet::Build(XamlRoot const& root) {
     statusRow.Children().Append(statusText_);
     summary.Children().Append(statusRow);
 
-    summary.Children().Append(
-        MakeText(Loc("app_split_precedence_note"), 12, MutedBrush(), true));
+    // why per-app split tunneling is not available on this PC, shown in the
+    // precedence note's place while it is not (RefreshRuleState)
+    unavailableNote_ = MakeText(L"", 12, MutedBrush(), true);
+    unavailableNote_.Visibility(Visibility::Collapsed);
+    summary.Children().Append(unavailableNote_);
+    precedenceNote_ = MakeText(Loc("app_split_precedence_note"), 12, MutedBrush(), true);
+    summary.Children().Append(precedenceNote_);
     banner.Child(summary);
   }
   body.Children().Append(banner);
@@ -3035,22 +3041,47 @@ Grid AppRulesSheet::BuildRow(const InstalledApp& app, int sel) {
   chipSlot.VerticalAlignment(VerticalAlignment::Center);
   Grid::SetColumn(chipSlot, 1);
   row.Children().Append(chipSlot);
-  chipSlots_.emplace_back(LowerAscii(app.exePath), chipSlot);
 
   ComboBox combo;
   combo.MinWidth(130);
   combo.VerticalAlignment(VerticalAlignment::Center);
-  combo.Items().Append(LocBox("default_option"));  // 0 = no rule
-  combo.Items().Append(LocBox("include_in_vpn"));  // 1 -> Local=false
-  combo.Items().Append(LocBox("bypass_vpn"));      // 2 -> Local=true
+  // items rather than bare strings, so RefreshRuleState can turn the two rule
+  // choices off one by one while per-app split tunneling is unavailable
+  ComboBoxItem defaultItem, includeItem, bypassItem;
+  defaultItem.Content(LocBox("default_option"));  // 0 = no rule
+  includeItem.Content(LocBox("include_in_vpn"));  // 1 -> Local=false
+  bypassItem.Content(LocBox("bypass_vpn"));       // 2 -> Local=true
+  combo.Items().Append(defaultItem);
+  combo.Items().Append(includeItem);
+  combo.Items().Append(bypassItem);
   combo.SelectedIndex(sel);
+  RowControlsUi controls;
+  controls.key = LowerAscii(app.exePath);
+  controls.chipSlot = chipSlot;
+  controls.combo = combo;
+  controls.includeItem = includeItem;
+  controls.bypassItem = bypassItem;
+  rowControls_.push_back(std::move(controls));
   std::string path = app.exePath;
   std::weak_ptr<AppRulesSheet> weak = weak_from_this();
   combo.SelectionChanged(
       [weak, path](IInspectable const& sender, SelectionChangedEventArgs const&) {
         auto self = weak.lock();
-        if (!self) return;
-        int idx = sender.as<ComboBox>().SelectedIndex();
+        if (!self || self->revertingChoice_) return;
+        ComboBox changed = sender.as<ComboBox>();
+        int idx = changed.SelectedIndex();
+        // A choice the availability does not offer writes nothing, however it
+        // reached the combo: no rule is added while per-app split tunneling is
+        // unavailable (AppSplitPresentation.h). The combo goes back to the
+        // stored rule.
+        const std::optional<bool> rule = self->RuleOf(path);
+        if (!appsplit::AllowsChoice(self->sdk_.CurrentAppSplit().availability, rule, idx)) {
+          self->revertingChoice_ = true;
+          changed.SelectedIndex(appsplit::ChoiceFor(rule));
+          self->revertingChoice_ = false;
+          self->RefreshRuleState();
+          return;
+        }
         if (idx <= 0) self->sdk_.RemoveAppRule(path);
         else self->sdk_.SetAppRule(path, idx == 1);  // 1 = include, 2 = bypass
         self->RefreshRuleState();
@@ -3060,8 +3091,20 @@ Grid AppRulesSheet::BuildRow(const InstalledApp& app, int sel) {
   return row;
 }
 
-// Re-derives the summary + row chips from the current rules. The chips and the
-// active-behavior summary track every combo change in place; group membership
+std::optional<bool> AppRulesSheet::RuleOf(const std::string& path) {
+  const std::string key = LowerAscii(path);
+  std::optional<bool> rule;
+  for (const auto& r : sdk_.CurrentAppRules()) {
+    if (LowerAscii(r.imagePath) == key) rule = r.includeInTunnel;
+  }
+  return rule;
+}
+
+void AppRulesSheet::ApplyAvailability() { RefreshRuleState(); }
+
+// Re-derives the summary, the row chips and the row combos from the current
+// rules and per-app split tunneling's availability. The chips and the summary
+// track every combo change and availability change in place; group membership
 // only re-sorts on the next open or search keystroke (rows keep position while
 // the user edits).
 void AppRulesSheet::RefreshRuleState() {
@@ -3075,29 +3118,50 @@ void AppRulesSheet::RefreshRuleState() {
   // inclusions take precedence: when any app is included the tunnel runs in
   // allowlist mode and the local rules have no distinct effect
   const bool excludeMode = !includeMode && !rules.empty();
+  // Whether the rules can take effect on this PC (AppSplitPresentation.h).
+  // While per-app split tunneling is unavailable the summary says so and why,
+  // nothing is drawn as applied and no rule can be added; the rules already set
+  // stay stored, apply once the driver loads, and can be cleared.
+  const appsplit::State availability = sdk_.CurrentAppSplit();
+  const appsplit::Notice notice = appsplit::NoticeFor(availability);
 
-  // palette rule for the whole sheet: urGreen = included in the tunnel
-  // (protected series), amber = excluded / local bypass; muted = none
-  statusDot_.Background(colors::MakeBrush(includeMode   ? colors::kUrGreen
-                                          : excludeMode ? colors::kUrAmber
-                                                        : colors::kTextMuted));
-  statusText_.Text(Loc(includeMode   ? "app_split_active_include"
-                       : excludeMode ? "app_split_active_exclude"
-                                     : "app_split_active_none"));
+  if (notice.shown) {
+    statusDot_.Background(colors::MakeBrush(colors::kTextMuted));
+    statusText_.Text(Loc(notice.titleKey));
+    unavailableNote_.Text(Loc(notice.noteKey));
+  } else {
+    // palette rule for the whole sheet: urGreen = included in the tunnel
+    // (protected series), amber = excluded / local bypass; muted = none
+    statusDot_.Background(colors::MakeBrush(includeMode   ? colors::kUrGreen
+                                            : excludeMode ? colors::kUrAmber
+                                                          : colors::kTextMuted));
+    statusText_.Text(Loc(includeMode   ? "app_split_active_include"
+                         : excludeMode ? "app_split_active_exclude"
+                                       : "app_split_active_none"));
+  }
+  unavailableNote_.Visibility(notice.shown ? Visibility::Visible : Visibility::Collapsed);
+  precedenceNote_.Visibility(notice.shown ? Visibility::Collapsed : Visibility::Visible);
 
-  for (auto& [path, slot] : chipSlots_) {
-    auto it = ruleFor.find(path);
-    if (it == ruleFor.end()) {
-      slot.Child(nullptr);
+  for (auto& row : rowControls_) {
+    std::optional<bool> rule;
+    if (auto it = ruleFor.find(row.key); it != ruleFor.end()) rule = it->second;
+    const appsplit::RowControls controls =
+        appsplit::RowControlsFor(availability.availability, rule);
+    row.combo.IsEnabled(controls.enabled);
+    row.includeItem.IsEnabled(controls.includeEnabled);
+    row.bypassItem.IsEnabled(controls.bypassEnabled);
+    if (!rule) {
+      row.chipSlot.Child(nullptr);
       continue;
     }
-    const bool included = it->second;
-    // a local rule has no effect while include mode is active: muted chip
-    const bool active = included || !includeMode;
-    slot.Child(MakeChip(included ? Loc("included") : Loc("local"),
-                        active ? (included ? colors::kUrGreen : colors::kUrAmber)
-                               : colors::kTextMuted,
-                        active));
+    const bool included = *rule;
+    // a local rule has no effect while include mode is active, and no rule has
+    // any while the driver does not load: muted chip
+    const bool active = appsplit::ChipActive(availability.availability, included, includeMode);
+    row.chipSlot.Child(MakeChip(included ? Loc("included") : Loc("local"),
+                                active ? (included ? colors::kUrGreen : colors::kUrAmber)
+                                       : colors::kTextMuted,
+                                active));
   }
 }
 

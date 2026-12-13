@@ -21,6 +21,7 @@
 #include <thread>
 
 #include "AppLogHandles.h"
+#include "AppSplit.h"
 #include "CoalescedWorker.h"
 #include "EgressMonitor.h"
 #include "FlowOwner.h"
@@ -965,6 +966,14 @@ class TunnelController {
   // interface it had left.
   std::atomic<int64_t> liveEgressIndex4_{0};
   std::atomic<int64_t> liveEgressIndex6_{0};
+  // Per-app split tunneling's availability (Common/AppSplit.h), one more
+  // lock-free publisher: whether the driver's image is installed, from the
+  // constructor, then what each capture's load of the driver said (written
+  // under mutex_). ComposeStatusLocked reports it and Status() overlays it live,
+  // so even a status served before the first publish, or while a connect holds
+  // mutex_, says whether the app's per-app rules can apply. Kept across
+  // sessions: the driver loads the same way at the next connect.
+  std::atomic<appsplit::State> appSplit_{};
 
   // The dead-tunnel failsafe. DECLARED LAST so that destruction order — members
   // die in reverse declaration order — stops its threads BEFORE device_ and the

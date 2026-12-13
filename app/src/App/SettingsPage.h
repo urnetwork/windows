@@ -94,6 +94,10 @@ class SettingsPage {
   // a sheet already showing takes it as it is. Nothing while another sheet
   // shows: one ContentDialog at a time, and the link waits for no later open.
   void OpenHotspotProxySheet(std::string const& link);
+  // Per-app split tunneling's availability on this PC changed, or the row was
+  // just built (SdkHost::CurrentAppSplit, read here on the UI thread): the line
+  // under the App split rules row and the sheet, if it shows, follow it.
+  void ApplyAppSplit();
 
   // The update checker's snapshot changed (beta spec §5): the "Update" value
   // row in the Device pane's version section reads the running build plus the
@@ -348,6 +352,11 @@ class SettingsPage {
   // bar, on the Support destination, is never on screen.
   urnw::kit::Snackbar accountSnackbar_;
   std::shared_ptr<urnw::AppRulesSheet> appRulesSheet_;
+  // the line under the App split rules row while per-app split tunneling is
+  // unavailable on this PC, in its own host so a pane row's box collapses with
+  // it; ApplyAppSplit is the only writer of both
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel appSplitNoteHost_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock appSplitNote_{nullptr};
 
   bool built_ = false;
   // a feedback send is out (FeedbackSendState.h)

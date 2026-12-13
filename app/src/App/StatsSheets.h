@@ -221,11 +221,19 @@ class SplitRulesSheet : public std::enable_shared_from_this<SplitRulesSheet> {
 // clears the rule via SdkHost::SetAppRule / RemoveAppRule, which persists a
 // BlockActionOverride and re-drives the split-tunnel driver from
 // getLocalOverrideAppIds.
+//
+// The rules take effect only where the driver loads (SdkHost::CurrentAppSplit,
+// Common/AppSplit.h). While it does not, the summary says per-app split
+// tunneling is not available on this PC and why, no rule can be added, and a
+// rule already set is kept and can only be cleared (AppSplitPresentation.h).
 class AppRulesSheet : public std::enable_shared_from_this<AppRulesSheet> {
  public:
   static std::shared_ptr<AppRulesSheet> Create(
       winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk);
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog Dialog() const { return dialog_; }
+  // The availability changed while the sheet shows (SettingsPage::ApplyAppSplit,
+  // on the UI thread): the summary, the chips and the combos follow it in place.
+  void ApplyAvailability();
 
  private:
   explicit AppRulesSheet(SdkHost& sdk) : sdk_(sdk) {}
@@ -235,19 +243,37 @@ class AppRulesSheet : public std::enable_shared_from_this<AppRulesSheet> {
   // one row (labels + state chip slot + rule combo); built once per app path
   // and cached, so search re-renders keep the row's combo state
   winrt::Microsoft::UI::Xaml::Controls::Grid BuildRow(const InstalledApp& app, int sel);
+  // the stored rule for the app at `path` (true: included), none without one;
+  // the last of several in different cases, as RefreshRuleState reads them
+  std::optional<bool> RuleOf(const std::string& path);
 
   SdkHost& sdk_;
+  // set while a combo is put back to its stored rule, so the selection change
+  // that raises writes nothing
+  bool revertingChoice_ = false;
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel appsList_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBox searchBox_{nullptr};
-  // summary card: the active app-split behavior (include / exclude / none)
+  // summary card: the active app-split behavior (include / exclude / none), or
+  // that it is not available on this PC with the reason's note in place of the
+  // include-precedence note
   winrt::Microsoft::UI::Xaml::Controls::Border statusDot_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock statusText_{nullptr};
-  // per-row state chip slot keyed by lowercased image path; RefreshRuleState
-  // re-fills the chips + summary in place after a combo change (pinned order
-  // only re-sorts on the next open)
-  std::vector<std::pair<std::string, winrt::Microsoft::UI::Xaml::Controls::Border>>
-      chipSlots_;
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock unavailableNote_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock precedenceNote_{nullptr};
+  // One built row's controls, keyed by its RowKey: its state chip slot, and its
+  // rule combo with the two rule items the availability gates.
+  // RefreshRuleState re-fills the chips + summary and gates the combos in place
+  // after a combo change or an availability change (pinned order only re-sorts
+  // on the next open)
+  struct RowControlsUi {
+    std::string key;
+    winrt::Microsoft::UI::Xaml::Controls::Border chipSlot{nullptr};
+    winrt::Microsoft::UI::Xaml::Controls::ComboBox combo{nullptr};
+    winrt::Microsoft::UI::Xaml::Controls::ComboBoxItem includeItem{nullptr};
+    winrt::Microsoft::UI::Xaml::Controls::ComboBoxItem bypassItem{nullptr};
+  };
+  std::vector<RowControlsUi> rowControls_;
   std::vector<InstalledApp> installed_;
   // built rows keyed by lowercased exe path; RenderList reconciles which of
   // them are on screen (the ClientContractsSheet move-in-place idiom) so the
