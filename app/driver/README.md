@@ -10,12 +10,21 @@ Controlled over IOCTL by `urnetworkd` (see `Ioctl.h`, the shared contract).
 ## Behavioral spec (the authority for the implementation)
 
 **Exclusion set.** A list of full image paths. A process is *excluded* if its
-main image path matches an entry, ignoring ASCII case (both sides are app ids
-Windows has normalized; the match runs at DISPATCH_LEVEL, where full Unicode
-case folding is not available, see HVCI.md), OR it is a descendant of an
+main image path matches an entry, OR it is a descendant of an
 excluded process (child-process inheritance, tracked via the create-process
 notify routine at launch time). Rationale: launchers/helpers of an excluded app
-should also bypass.
+should also bypass. Paths match in one form, the WFP app id: the lower-case
+device path (`FWPM_CONDITION_ALE_APP_ID`, `\device\harddiskvolume1\...`). The
+service sends app ids (`FwpmGetAppIdFromFileName0`) and the driver stores them
+lowercased; a bind's `ALE_APP_ID` is one; a new process's image is located with
+`SeLocateProcessImageName` and lowercased, because the name the create-process
+notification carries (`\??\C:\...`) never equals an app id. All of that runs at
+PASSIVE_LEVEL; the match itself, under the spin lock, compares ignoring ASCII
+case (HVCI.md).
+
+**Access.** Only SYSTEM (the service) and Administrators can open the device:
+`IoCreateDeviceSecure` with `SDDL_DEVOBJ_SYS_ALL_ADM_ALL` and a device class GUID
+of the driver's own.
 
 **What is redirected — the criterion is the process, never the destination.**
 At `ALE_BIND_REDIRECT` (v4 and v6), the owning process id is in the classify

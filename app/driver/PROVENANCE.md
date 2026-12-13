@@ -34,6 +34,11 @@ documented Windows platform capability. Implementation draws ONLY from:
      for Drivers", "Index of Windows Driver Kit Tools", `netsh wfp`, and the
      Download Center page for the memory integrity readiness scan tool
      (`hvciscan`).
+   - Device access and path matching (2026-12-13; `HVCI.md`):
+     `WdmlibIoCreateDeviceSecure` (`IoCreateDeviceSecure`), "SDDL for Device
+     Objects", "Controlling Device Access (WDM)", `SeLocateProcessImageName`,
+     `RtlDowncaseUnicodeChar`, and "Filtering condition identifiers"
+     (`FWPM_CONDITION_ALE_APP_ID`: the lower-case device path).
 2. **Microsoft Windows-driver-samples** (MIT-licensed, github.com/microsoft/Windows-driver-samples):
    - `network/trans/*` WFP callout samples (inspection/proxy/redirect) for the
      callout registration and classify/redirect mechanics.

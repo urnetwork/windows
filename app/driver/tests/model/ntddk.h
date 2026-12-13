@@ -60,6 +60,7 @@ typedef volatile LONG EX_SPIN_LOCK;
 #define STATUS_INSUFFICIENT_RESOURCES ((NTSTATUS)0xC000009AL)
 #define STATUS_INVALID_DEVICE_REQUEST ((NTSTATUS)0xC0000010L)
 #define STATUS_DEVICE_BUSY ((NTSTATUS)0x80000011L)
+#define STATUS_NOT_FOUND ((NTSTATUS)0xC0000225L)
 
 // CTL_CODE and friends, which wdm.h provides in kernel mode (Ioctl.h).
 // Unsigned here, so the vendor device type 0x8000 does not shift into the
@@ -158,6 +159,7 @@ VOID IoCompleteRequest(PIRP Irp, char PriorityBoost);
 
 PVOID ExAllocatePool2(POOL_FLAGS Flags, SIZE_T NumberOfBytes, ULONG Tag);
 VOID ExFreePoolWithTag(PVOID P, ULONG Tag);
+VOID ExFreePool(PVOID P);
 KIRQL ExAcquireSpinLockExclusive(EX_SPIN_LOCK* SpinLock);
 VOID ExReleaseSpinLockExclusive(EX_SPIN_LOCK* SpinLock, KIRQL OldIrql);
 KIRQL ExAcquireSpinLockShared(EX_SPIN_LOCK* SpinLock);
@@ -165,6 +167,7 @@ VOID ExReleaseSpinLockShared(EX_SPIN_LOCK* SpinLock, KIRQL OldIrql);
 VOID RtlInitUnicodeString(PUNICODE_STRING DestinationString, PCWSTR SourceString);
 BOOLEAN RtlEqualUnicodeString(PCUNICODE_STRING String1, PCUNICODE_STRING String2,
                               BOOLEAN CaseInSensitive);
+WCHAR RtlDowncaseUnicodeChar(WCHAR SourceCharacter);
 
 typedef struct _EPROCESS* PEPROCESS;
 typedef struct _CLIENT_ID {

@@ -36,9 +36,10 @@ The checks:
   `app/driver/tests/lifecycle-tests.c`, every host test run): `Driver.c` compiled on
   the host against a model of the kernel and WFP calls it makes, each call checked
   against its documented contract (IRQL, pool, spin locks, WFP object and callout
-  lifetime). It runs load and unload, three connect and disconnect cycles, failed
-  loads at every step, failed allocations, malformed and racing IOCTLs. Negative
-  controls put each fixed defect back and require the matching failure.
+  lifetime, device security). It runs load and unload, three connect and
+  disconnect cycles, failed loads at every step, failed allocations, malformed
+  and racing IOCTLs, opens by a standard user, and children of excluded apps.
+  Negative controls put each fixed defect back and require the matching failure.
 - **Image check** (`check-image.ps1`, run by `app/build.ps1` on every
   `-IncludeDriver` build, including the nightly): reads the built `SplitTunnel.sys`
   and fails the build on a writable and executable section, a section or
@@ -99,19 +100,37 @@ Fixed in the same pass:
   before the payload was checked. Two `SET_EXCLUDED_PATHS` calls racing could each
   install a set and leak one. Each is fixed, and unload resets everything it frees.
 
+Fixed in a second pass:
+
+- **Any user could open the device.** It was created with `IoCreateDevice`, whose
+  default security gives everyone read, write and execute access ("Controlling
+  Device Access"), so any user could send the write-access IOCTLs that `Ioctl.h`
+  assumed only the service could. A non-WDM driver must name a default security
+  descriptor and a class GUID of its own with `IoCreateDeviceSecure`, which now
+  uses `SDDL_DEVOBJ_SYS_ALL_ADM_ALL`: "the kernel, system, and administrator
+  complete control over the device. No other users may access the device" ("SDDL
+  for Device Objects"). The project links `wdmsec.lib`.
+- **Children of excluded apps were never excluded.** The process-create tracker
+  compared the image name the notification carries (the path it was opened by,
+  `\??\C:\...`) with app ids (`\device\harddiskvolume1\...`), which never match.
+  Paths now match in one form, the app id: "the lower-case fully qualified device
+  path" (`FWPM_CONDITION_ALE_APP_ID`). The driver stores the service's entries
+  lowercased, and takes a new process's image path from
+  `SeLocateProcessImageName` and lowercases it with `RtlDowncaseUnicodeChar`, all
+  at `PASSIVE_LEVEL` (both routines' documented IRQL) before the lock, so non-ASCII
+  paths match too.
+
+Both have lifecycle scenarios ("device access", "children of excluded apps"):
+the model applies `IoCreateDevice`'s documented default security and the SDDL
+given to `IoCreateDeviceSecure` to each open, and gives each new process a
+`\??\C:\...` notification name with a separate device path. Both failed before the
+fix, and negative controls put each defect back.
+
 Open, not changed here:
 
-- The device is created with `IoCreateDevice` and the default security descriptor.
-  `Ioctl.h` assumes only admin or SYSTEM handles can send its write-access IOCTLs:
-  confirm that, or use `IoCreateDeviceSecure` with an admin-only SDDL (driver
-  security checklist).
 - The classify path reads WFP's app id blob under the spin lock. WFP passes it to a
   classify that may run at `DISPATCH_LEVEL`, so it should be nonpaged. Force IRQL
   Checking in the Verifier run would catch it if it were not.
-- The process-create tracker compares the image name the kernel passes (a
-  `\??\C:\...` path) with app ids (`\device\harddiskvolumeN\...`), so it likely never
-  matches, and child processes of an excluded app are not excluded. The app itself
-  is still matched at each bind by its app id.
 
 ## The Driver Verifier run
 

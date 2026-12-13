@@ -206,9 +206,61 @@ func TestDriverLifecycleCatchesEachDefect(t *testing.T) {
 			forceIntegrity: false,
 			want:           "STATUS_ACCESS_DENIED unless the image is linked with /INTEGRITYCHECK",
 		},
+		{
+			name: "the device is created with IoCreateDevice's default security",
+			mutate: func(source string) string {
+				source = replace(source, "FALSE, &SDDL_DEVOBJ_SYS_ALL_ADM_ALL,\n                                         &URST_DEVICE_CLASS, &g_state.device);",
+					"FALSE, &g_state.device);")
+				return replace(source, "IoCreateDeviceSecure(", "IoCreateDevice(")
+			},
+			forceIntegrity: true,
+			want:           "a standard user opened the split-tunnel device",
+		},
+		{
+			name: "the device has no class GUID of its own",
+			mutate: func(source string) string {
+				return replace(source, "&URST_DEVICE_CLASS, &g_state.device);", "NULL, &g_state.device);")
+			},
+			forceIntegrity: true,
+			want:           "IoCreateDeviceSecure without a device class GUID",
+		},
+		{
+			name: "the tracker matches the name the image was opened by",
+			mutate: func(source string) string {
+				return replace(source, "    UrstProcessAppId(process, &image);\n",
+					"    if (info->ImageFileName && info->ImageFileName->Buffer && info->ImageFileName->Length) {\n"+
+						"      image.Buffer = ExAllocatePool2(POOL_FLAG_NON_PAGED, info->ImageFileName->Length, URST_POOL_TAG);\n"+
+						"      if (image.Buffer) {\n"+
+						"        RtlCopyMemory(image.Buffer, info->ImageFileName->Buffer, info->ImageFileName->Length);\n"+
+						"        image.Length = info->ImageFileName->Length;\n"+
+						"        image.MaximumLength = info->ImageFileName->Length;\n"+
+						"      }\n"+
+						"    }\n")
+			},
+			forceIntegrity: true,
+			want:           "a child of an excluded app was not rebound",
+		},
+		{
+			name: "the image's device path is compared without lowercasing",
+			mutate: func(source string) string {
+				return replace(source, "appId->Buffer[i] = RtlDowncaseUnicodeChar(name->Buffer[i]);",
+					"appId->Buffer[i] = name->Buffer[i];")
+			},
+			forceIntegrity: true,
+			want:           "a child of an excluded app under a non-ASCII path was not rebound",
+		},
+		{
+			name: "entries are stored as the service sent them",
+			mutate: func(source string) string {
+				return replace(source, "    for (UINT16 c = 0; c < chars; ++c) copy[c] = RtlDowncaseUnicodeChar(copy[c]);\n", "")
+			},
+			forceIntegrity: true,
+			want:           "an entry sent in another case did not match",
+		},
 	} {
-		// A control may leave a helper unused; that is not what it tests.
-		program := driverLifecycleProgram(t, c.mutate, c.forceIntegrity, "-Wno-unused-function")
+		// A control may leave a helper or a parameter unused; that is not what
+		// it tests.
+		program := driverLifecycleProgram(t, c.mutate, c.forceIntegrity, "-Wno-unused-function", "-Wno-unused-parameter")
 		output, err := exec.Command(program).CombinedOutput()
 		if err == nil || !strings.Contains(string(output), c.want) {
 			t.Errorf("negative control %q was not detected (want %q): %v\n%s", c.name, c.want, err, output)

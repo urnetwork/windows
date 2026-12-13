@@ -23,8 +23,9 @@
 // Device type in the vendor range.
 #define URST_DEVICE_TYPE 0x8000
 
-// FILE_WRITE_ACCESS on every control code so only an admin/SYSTEM handle (the
-// service) can drive the driver.
+// Only SYSTEM (the service) and Administrators can open the device: the driver
+// creates it with IoCreateDeviceSecure and SDDL_DEVOBJ_SYS_ALL_ADM_ALL. Every
+// control code also needs FILE_WRITE_ACCESS on the handle.
 #define URST_IOCTL(fn) \
   CTL_CODE(URST_DEVICE_TYPE, (fn), METHOD_BUFFERED, FILE_WRITE_ACCESS)
 

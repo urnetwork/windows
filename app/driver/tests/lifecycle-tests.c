@@ -30,6 +30,13 @@
 //   image has IMAGE_DLLCHARACTERISTICS_FORCE_INTEGRITY: the build defines
 //   URST_MODEL_FORCE_INTEGRITY from whether SplitTunnel.vcxproj links with
 //   /INTEGRITYCHECK.
+// - Device access. The I/O manager checks an open against the device's
+//   security: IoCreateDevice's default gives administrators all access and
+//   everyone else read, write and execute ("Controlling Device Access");
+//   IoCreateDeviceSecure applies the SDDL it is given, and needs a class GUID.
+// - Process images. PS_CREATE_NOTIFY_INFO names the image by the path it was
+//   opened by (\??\C:\...); SeLocateProcessImageName gives its device path in a
+//   buffer the caller frees with ExFreePool, which is pageable here.
 //
 // A broken contract prints a VIOLATION line, a wrong result a FAIL line; the
 // exit status is non-zero if either happened.
@@ -56,6 +63,10 @@
 #pragma GCC diagnostic error "-Wsign-conversion"
 #include "../Driver.c"
 #pragma GCC diagnostic pop
+
+// Every model header this file implements, whether or not Driver.c includes it.
+#include <ntifs.h>
+#include <wdmsec.h>
 
 #ifndef MAP_ANONYMOUS
 #define MAP_ANONYMOUS MAP_ANON
@@ -99,6 +110,7 @@ static KIRQL g_irql = PASSIVE_LEVEL;
 #define MAX_PAGEABLE 8
 static void* g_pageable[MAX_PAGEABLE];
 static size_t g_pageableSize[MAX_PAGEABLE];
+static int g_pageableDriverFrees[MAX_PAGEABLE];  // handed to the driver, which must free it
 
 static void ProtectPageable(int protection) {
   for (int i = 0; i < MAX_PAGEABLE; ++i) {
@@ -125,7 +137,7 @@ static void OnFault(int signal) {
   _exit(3);
 }
 
-static void* PageableAlloc(size_t bytes) {
+static void* PageableAlloc(size_t bytes, int driverFrees) {
   size_t page = (size_t)sysconf(_SC_PAGESIZE);
   size_t size = (bytes + page - 1) / page * page;
   for (int i = 0; i < MAX_PAGEABLE; ++i) {
@@ -137,6 +149,7 @@ static void* PageableAlloc(size_t bytes) {
       }
       g_pageable[i] = memory;
       g_pageableSize[i] = size;
+      g_pageableDriverFrees[i] = driverFrees;
       return memory;
     }
   }
@@ -149,9 +162,17 @@ static void PageableFree(void* memory) {
     if (g_pageable[i] == memory) {
       munmap(memory, g_pageableSize[i]);
       g_pageable[i] = NULL;
+      g_pageableDriverFrees[i] = 0;
       return;
     }
   }
+}
+
+// The pageable regions the driver was handed and has not freed.
+static int PageableTheDriverOwes(void) {
+  int count = 0;
+  for (int i = 0; i < MAX_PAGEABLE; ++i) count += g_pageable[i] != NULL && g_pageableDriverFrees[i];
+  return count;
 }
 
 static void RequirePassive(const char* routine) {
@@ -244,6 +265,26 @@ VOID ExFreePoolWithTag(PVOID memory, ULONG tag) {
   Violation("freed memory that is not allocated pool (a double free?)");
 }
 
+// Frees pool of any tag: the driver's own, or a buffer the system handed it.
+VOID ExFreePool(PVOID memory) {
+  for (int i = 0; i < MAX_PAGEABLE; ++i) {
+    if (g_pageable[i] == memory) {
+      if (!g_pageableDriverFrees[i]) Violation("freed system memory the driver was not given to free");
+      if (g_irql >= DISPATCH_LEVEL) Violation("freed pageable pool at DISPATCH_LEVEL");
+      PageableFree(memory);
+      return;
+    }
+  }
+  for (int i = 0; i < g_allocationCount; ++i) {
+    if (g_allocations[i].address == memory) {
+      free(memory);
+      g_allocations[i] = g_allocations[--g_allocationCount];
+      return;
+    }
+  }
+  Violation("ExFreePool of memory that is not pool (a double free?)");
+}
+
 // ---- spin lock ------------------------------------------------------------------
 
 // Runs once, after the next exclusive release: a second caller arriving in the
@@ -297,6 +338,14 @@ VOID RtlInitUnicodeString(PUNICODE_STRING destination, PCWSTR source) {
 
 static WCHAR AsciiLower(WCHAR c) { return (c >= 'A' && c <= 'Z') ? (WCHAR)(c + ('a' - 'A')) : c; }
 
+// Lowercases ASCII and the Latin-1 capitals, which is all the scenarios use.
+WCHAR RtlDowncaseUnicodeChar(WCHAR c) {
+  RequirePassive("RtlDowncaseUnicodeChar");
+  if (c >= 'A' && c <= 'Z') return (WCHAR)(c + ('a' - 'A'));
+  if (c >= 0xC0 && c <= 0xDE && c != 0xD7) return (WCHAR)(c + 0x20);
+  return c;
+}
+
 BOOLEAN RtlEqualUnicodeString(PCUNICODE_STRING a, PCUNICODE_STRING b, BOOLEAN caseInsensitive) {
   RequirePassive("RtlEqualUnicodeString");
   if (a->Length != b->Length) return FALSE;
@@ -313,11 +362,24 @@ BOOLEAN RtlEqualUnicodeString(PCUNICODE_STRING a, PCUNICODE_STRING b, BOOLEAN ca
 static DRIVER_OBJECT g_driver;
 static DEVICE_OBJECT* g_device;
 static int g_symbolicLinks;
+// The device's security, in SDDL.
+static char g_deviceSddl[256];
 
-NTSTATUS IoCreateDevice(PDRIVER_OBJECT driver, ULONG extensionSize, PUNICODE_STRING name,
-                        ULONG type, ULONG characteristics, BOOLEAN exclusive,
-                        PDEVICE_OBJECT* device) {
-  (void)extensionSize, (void)name, (void)type, (void)characteristics, (void)exclusive;
+// "For most device types and characteristics, the default security
+// descriptor gives full access (GENERIC_ALL) to administrators, and read,
+// write, and execute access (GENERIC_READ | GENERIC_WRITE | GENERIC_EXECUTE)
+// access to everyone else" (Controlling Device Access).
+#define DEFAULT_DEVICE_SDDL "D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GRGWGX;;;WD)"
+
+// The predefined SDDL strings ("SDDL for Device Objects").
+static const WCHAR kSysAllAdmAll[] = L"D:P(A;;GA;;;SY)(A;;GA;;;BA)";
+static const WCHAR kSysAllAdmRwxWorldR[] = L"D:P(A;;GA;;;SY)(A;;GRGWGX;;;BA)(A;;GR;;;WD)";
+const UNICODE_STRING SDDL_DEVOBJ_SYS_ALL_ADM_ALL = {
+    sizeof(kSysAllAdmAll) - sizeof(WCHAR), sizeof(kSysAllAdmAll), (PWCH)kSysAllAdmAll};
+const UNICODE_STRING SDDL_DEVOBJ_SYS_ALL_ADM_RWX_WORLD_R = {
+    sizeof(kSysAllAdmRwxWorldR) - sizeof(WCHAR), sizeof(kSysAllAdmRwxWorldR), (PWCH)kSysAllAdmRwxWorldR};
+
+static NTSTATUS CreateDevice(PDRIVER_OBJECT driver, PDEVICE_OBJECT* device, const char* sddl) {
   RequirePassive("IoCreateDevice");
   if (ShouldFail(FAIL_CREATE_DEVICE)) return STATUS_INSUFFICIENT_RESOURCES;
   if (g_device) Violation("a second device object");
@@ -325,7 +387,34 @@ NTSTATUS IoCreateDevice(PDRIVER_OBJECT driver, ULONG extensionSize, PUNICODE_STR
   g_device->DriverObject = driver;
   driver->DeviceObject = g_device;
   *device = g_device;
+  snprintf(g_deviceSddl, sizeof(g_deviceSddl), "%s", sddl);
   return STATUS_SUCCESS;
+}
+
+NTSTATUS IoCreateDevice(PDRIVER_OBJECT driver, ULONG extensionSize, PUNICODE_STRING name,
+                        ULONG type, ULONG characteristics, BOOLEAN exclusive,
+                        PDEVICE_OBJECT* device) {
+  (void)extensionSize, (void)name, (void)type, (void)characteristics, (void)exclusive;
+  return CreateDevice(driver, device, DEFAULT_DEVICE_SDDL);
+}
+
+NTSTATUS WdmlibIoCreateDeviceSecure(PDRIVER_OBJECT driver, ULONG extensionSize, PUNICODE_STRING name,
+                                    DEVICE_TYPE type, ULONG characteristics, BOOLEAN exclusive,
+                                    PCUNICODE_STRING sddl, LPCGUID classGuid, PDEVICE_OBJECT* device) {
+  (void)extensionSize, (void)name, (void)type, (void)characteristics, (void)exclusive;
+  // "Non-WDM drivers must specify a default security descriptor and class GUID
+  // for any named device objects they create" (Controlling Device Access).
+  if (!classGuid) Violation("IoCreateDeviceSecure without a device class GUID of the driver's own");
+  if (!sddl || !sddl->Buffer) {
+    Violation("IoCreateDeviceSecure without an SDDL string");
+    return STATUS_INVALID_PARAMETER;
+  }
+  char text[sizeof(g_deviceSddl)];
+  size_t length = sddl->Length / sizeof(WCHAR);
+  if (length >= sizeof(text)) length = sizeof(text) - 1;
+  for (size_t i = 0; i < length; ++i) text[i] = (char)sddl->Buffer[i];
+  text[length] = 0;
+  return CreateDevice(driver, device, text);
 }
 
 static int RegisteredCalloutCount(void);
@@ -394,6 +483,28 @@ NTSTATUS PsSetCreateProcessNotifyRoutineEx(PCREATE_PROCESS_NOTIFY_ROUTINE_EX rou
 }
 
 HANDLE PsGetCurrentProcessId(void) { return g_currentProcessId; }
+
+struct _EPROCESS {
+  const char* devicePath;
+};
+
+// One buffer, the UNICODE_STRING then the name, as SeLocateProcessImageName's
+// documentation describes it; pageable here, and the caller's to free.
+NTSTATUS SeLocateProcessImageName(PEPROCESS process, PUNICODE_STRING* imageFileName) {
+  RequirePassive("SeLocateProcessImageName");
+  if (!process || !process->devicePath) return STATUS_NOT_FOUND;
+  size_t length = strlen(process->devicePath);
+  unsigned char* buffer = PageableAlloc(sizeof(UNICODE_STRING) + (length + 1) * sizeof(WCHAR), 1);
+  UNICODE_STRING* name = (UNICODE_STRING*)buffer;
+  WCHAR* text = (WCHAR*)(buffer + sizeof(UNICODE_STRING));
+  for (size_t i = 0; i < length; ++i) text[i] = (WCHAR)(unsigned char)process->devicePath[i];
+  text[length] = 0;
+  name->Buffer = text;
+  name->Length = (USHORT)(length * sizeof(WCHAR));
+  name->MaximumLength = (USHORT)((length + 1) * sizeof(WCHAR));
+  *imageFileName = name;
+  return STATUS_SUCCESS;
+}
 
 // ---- filter engine ------------------------------------------------------------------
 
@@ -730,6 +841,9 @@ static void RequireNothingLeft(const char* after, int filterEngine) {
   if (g_device) Violation("device object left after %s", after);
   if (g_symbolicLinks) Violation("symbolic link left after %s", after);
   if (g_redirectHandles) Violation("redirect handle left after %s", after);
+  if (PageableTheDriverOwes()) {
+    Violation("%d SeLocateProcessImageName buffer(s) left unfreed after %s", PageableTheDriverOwes(), after);
+  }
 }
 
 static void Unload(int filterEngine) {
@@ -762,6 +876,69 @@ static void ResetModel(void) {
   g_failEngineClose = 0;
   g_afterExclusiveRelease = NULL;
   SetIrql(PASSIVE_LEVEL);
+  for (int i = 0; i < MAX_PAGEABLE; ++i) {
+    if (g_pageable[i]) PageableFree(g_pageable[i]);
+  }
+  g_deviceSddl[0] = 0;
+}
+
+typedef enum { CALLER_SYSTEM, CALLER_ADMIN, CALLER_USER } Caller;
+
+#define ACCESS_READ 1u
+#define ACCESS_WRITE 2u
+#define ACCESS_EXECUTE 4u
+#define ACCESS_ALL 8u
+
+// Whether the caller's token holds the SDDL SID: SYSTEM is in Administrators,
+// an elevated administrator is, a standard user is in neither.
+static int CallerHas(Caller caller, const char* sid) {
+  static const char* const kSystem[] = {"SY", "BA", "WD", "AU", NULL};
+  static const char* const kAdmin[] = {"BA", "WD", "AU", "BU", "IU", NULL};
+  static const char* const kUser[] = {"WD", "AU", "BU", "IU", NULL};
+  const char* const* sids = caller == CALLER_SYSTEM ? kSystem : caller == CALLER_ADMIN ? kAdmin : kUser;
+  for (int i = 0; sids[i]; ++i) {
+    if (strcmp(sids[i], sid) == 0) return 1;
+  }
+  return 0;
+}
+
+// The generic access the device's DACL gives the caller: the union of its
+// allow entries, "(A;;rights;;;SID)", for the SIDs the caller holds.
+static unsigned GrantedAccess(Caller caller) {
+  unsigned granted = 0;
+  for (const char* ace = strstr(g_deviceSddl, "(A;;"); ace; ace = strstr(ace + 1, "(A;;")) {
+    const char* rights = ace + 4;
+    const char* sidStart = strstr(rights, ";;;");
+    const char* end = sidStart ? strchr(sidStart, ')') : NULL;
+    if (!sidStart || !end) break;
+    char sid[8];
+    size_t sidLength = (size_t)(end - (sidStart + 3));
+    if (sidLength >= sizeof(sid)) continue;
+    memcpy(sid, sidStart + 3, sidLength);
+    sid[sidLength] = 0;
+    if (!CallerHas(caller, sid)) continue;
+    for (const char* code = rights; code + 1 < sidStart; code += 2) {
+      if (code[0] == 'G' && code[1] == 'A') granted |= ACCESS_ALL;
+      if (code[0] == 'G' && code[1] == 'R') granted |= ACCESS_READ;
+      if (code[0] == 'G' && code[1] == 'W') granted |= ACCESS_WRITE;
+      if (code[0] == 'G' && code[1] == 'X') granted |= ACCESS_EXECUTE;
+    }
+  }
+  return granted;
+}
+
+static NTSTATUS SendIrp(UCHAR major, ULONG code, const void* input, ULONG inputLength,
+                        uintptr_t processId);
+
+// An open of the device as the service makes it (GENERIC_READ |
+// GENERIC_WRITE), checked by the I/O manager against the device's security
+// before the driver sees it.
+static NTSTATUS OpenAs(Caller caller, uintptr_t processId) {
+  unsigned granted = GrantedAccess(caller);
+  if (!(granted & ACCESS_ALL) && (granted & (ACCESS_READ | ACCESS_WRITE)) != (ACCESS_READ | ACCESS_WRITE)) {
+    return STATUS_ACCESS_DENIED;
+  }
+  return SendIrp(IRP_MJ_CREATE, 0, NULL, 0, processId);
 }
 
 // METHOD_BUFFERED: the input is copied into a system buffer. The dispatch
@@ -928,14 +1105,17 @@ static Bind BindFrom(int v6, uintptr_t processId, const char* appId, KIRQL irql)
   return result;
 }
 
-// A process created by creatorId with parent parentId, its image named image.
-// Everything handed to the notify routine is pageable.
+// A process created by creatorId with parent parentId: image is the path its
+// image was opened by, as PS_CREATE_NOTIFY_INFO gives it (\??\C:\...), and
+// devicePath the one SeLocateProcessImageName gives. Everything handed to the
+// notify routine is pageable.
 static void ProcessCreated(uintptr_t processId, uintptr_t parentId, uintptr_t creatorId,
-                           const char* image) {
+                           const char* image, const char* devicePath) {
   if (!g_notifyRoutine) return;
+  struct _EPROCESS process = {devicePath};
   size_t length = strlen(image);
   size_t bytes = sizeof(PS_CREATE_NOTIFY_INFO) + sizeof(UNICODE_STRING) + (length + 1) * sizeof(WCHAR);
-  unsigned char* page = PageableAlloc(bytes);
+  unsigned char* page = PageableAlloc(bytes, 0);
   PS_CREATE_NOTIFY_INFO* info = (PS_CREATE_NOTIFY_INFO*)page;
   UNICODE_STRING* name = (UNICODE_STRING*)(page + sizeof(PS_CREATE_NOTIFY_INFO));
   WCHAR* text = (WCHAR*)(page + sizeof(PS_CREATE_NOTIFY_INFO) + sizeof(UNICODE_STRING));
@@ -949,7 +1129,7 @@ static void ProcessCreated(uintptr_t processId, uintptr_t parentId, uintptr_t cr
   info->CreatingThreadId.UniqueProcess = (HANDLE)creatorId;
   info->ImageFileName = name;
   SetIrql(PASSIVE_LEVEL);
-  g_notifyRoutine(NULL, (HANDLE)processId, info);
+  g_notifyRoutine(&process, (HANDLE)processId, info);
   CheckReturned("the process notify routine");
   PageableFree(page);
 }
@@ -970,6 +1150,18 @@ static void ProcessExited(uintptr_t processId) {
 static const char kExcluded[] = "\\device\\harddiskvolume3\\program files\\example\\excluded.exe";
 static const char kExcludedUpper[] = "\\Device\\HarddiskVolume3\\Program Files\\Example\\Excluded.exe";
 static const char kOther[] = "\\device\\harddiskvolume3\\program files\\example\\other.exe";
+// The same images as PS_CREATE_NOTIFY_INFO and SeLocateProcessImageName name them.
+static const char kExcludedOpened[] = "\\??\\C:\\Program Files\\Example\\Excluded.exe";
+static const char kExcludedDevice[] = "\\Device\\HarddiskVolume3\\Program Files\\Example\\Excluded.exe";
+static const char kOtherOpened[] = "\\??\\C:\\Program Files\\Example\\Other.exe";
+static const char kOtherDevice[] = "\\Device\\HarddiskVolume3\\Program Files\\Example\\Other.exe";
+// An image under a non-ASCII path (Latin-1 escapes, widened to UTF-16).
+static const char kLatinAppId[] = "\\device\\harddiskvolume3\\users\\\xf6laf\\app.exe";
+static const char kLatinOpened[] = "\\??\\C:\\Users\\\xd6laf\\App.exe";
+static const char kLatinDevice[] = "\\Device\\HarddiskVolume3\\Users\\\xd6laf\\App.exe";
+static const char kCmd[] = "\\device\\harddiskvolume3\\windows\\system32\\cmd.exe";
+static const char kCmdOpened[] = "\\??\\C:\\Windows\\System32\\cmd.exe";
+static const char kCmdDevice[] = "\\Device\\HarddiskVolume3\\Windows\\System32\\cmd.exe";
 
 static int Redirected(Bind bind, int v6, UINT8 last) {
   if (bind.action != FWP_ACTION_PERMIT || !bind.rewritten) return 0;
@@ -1014,7 +1206,7 @@ static void LoadAndUnload(void) {
 static void ConnectAndDisconnect(void) {
   for (int cycle = 0; cycle < 3; ++cycle) {
     if (!LoadOrFail()) return;
-    CHECK(SendIrp(IRP_MJ_CREATE, 0, NULL, 0, SERVICE) == STATUS_SUCCESS, "open failed");
+    CHECK(OpenAs(CALLER_SYSTEM, SERVICE) == STATUS_SUCCESS, "the service could not open the device");
     Uint32Ioctl(IOCTL_URST_SET_MODE, 0, SERVICE);
     const char* excluded[] = {kExcludedUpper};
     CHECK(SetPaths(excluded, 1, SERVICE) == STATUS_SUCCESS, "SET_EXCLUDED_PATHS failed");
@@ -1033,8 +1225,8 @@ static void ConnectAndDisconnect(void) {
           "the controlling service's bind was rewritten");
 
     // A child of an excluded app is excluded until it exits.
-    ProcessCreated(400, 1, 1, kExcluded);
-    ProcessCreated(401, 400, 400, kOther);
+    ProcessCreated(400, 1, 1, kExcludedOpened, kExcludedDevice);
+    ProcessCreated(401, 400, 400, kOtherOpened, kOtherDevice);
     CHECK(Redirected(BindFrom(0, 401, kOther, DISPATCH_LEVEL), 0, 10),
           "a child of an excluded app was not rebound");
     ProcessExited(401);
@@ -1079,7 +1271,7 @@ static void ConnectAndDisconnect(void) {
 // or leaked allocation.
 static void MalformedInput(void) {
   if (!LoadOrFail()) return;
-  CHECK(SendIrp(IRP_MJ_CREATE, 0, NULL, 0, SERVICE) == STATUS_SUCCESS, "open failed");
+  CHECK(OpenAs(CALLER_SYSTEM, SERVICE) == STATUS_SUCCESS, "the service could not open the device");
 
   unsigned char buffer[200000];
   UINT32 count = 0;
@@ -1192,7 +1384,7 @@ static void FailedLoads(void) {
 static void FailedAllocations(void) {
   for (long failAt = 0; failAt < 4; ++failAt) {
     if (!LoadOrFail()) return;
-    CHECK(SendIrp(IRP_MJ_CREATE, 0, NULL, 0, SERVICE) == STATUS_SUCCESS, "open failed");
+    CHECK(OpenAs(CALLER_SYSTEM, SERVICE) == STATUS_SUCCESS, "the service could not open the device");
     const char* three[] = {kExcluded, kOther, kExcludedUpper};
     g_failAllocationIn = failAt;
     NTSTATUS status = SetPaths(three, 3, SERVICE);
@@ -1201,8 +1393,8 @@ static void FailedAllocations(void) {
     g_failAllocationIn = -1;
     CHECK(SetPaths(three, 3, SERVICE) == STATUS_SUCCESS, "SET_EXCLUDED_PATHS failed");
     g_failAllocationIn = failAt;
-    ProcessCreated(500, 1, 1, kExcluded);
-    ProcessCreated(501, 500, 500, kOther);
+    ProcessCreated(500, 1, 1, kExcludedOpened, kExcludedDevice);
+    ProcessCreated(501, 500, 500, kOtherOpened, kOtherDevice);
     g_failAllocationIn = -1;
     ProcessExited(501);
     ProcessExited(500);
@@ -1221,7 +1413,7 @@ static void SecondCaller(void) {
 // critical sections - leave one set installed and none leaked.
 static void RacingPathSets(void) {
   if (!LoadOrFail()) return;
-  CHECK(SendIrp(IRP_MJ_CREATE, 0, NULL, 0, SERVICE) == STATUS_SUCCESS, "open failed");
+  CHECK(OpenAs(CALLER_SYSTEM, SERVICE) == STATUS_SUCCESS, "the service could not open the device");
   const char* first[] = {kExcluded};
   g_afterExclusiveRelease = SecondCaller;
   CHECK(SetPaths(first, 1, SERVICE) == STATUS_SUCCESS, "the first SET_EXCLUDED_PATHS failed");
@@ -1244,6 +1436,57 @@ static void FailedSessionCleanup(void) {
         "an IPv4 bind was blocked by a filter left behind");
   CHECK(BindFrom(1, OTHER_PROCESS, kOther, PASSIVE_LEVEL).action == FWP_ACTION_PERMIT,
         "an IPv6 bind was blocked by a filter left behind");
+}
+
+// Only SYSTEM (the service) and Administrators can open the device, as
+// Ioctl.h assumes: a standard user's open is refused before the driver sees it.
+static void DeviceAccess(void) {
+  if (!LoadOrFail()) return;
+  NTSTATUS status = OpenAs(CALLER_USER, OTHER_PROCESS);
+  CHECK(status == STATUS_ACCESS_DENIED,
+        "a standard user opened the split-tunnel device, so any user could arm the driver (0x%08x)",
+        (unsigned)status);
+  if (NT_SUCCESS(status)) SendIrp(IRP_MJ_CLOSE, 0, NULL, 0, OTHER_PROCESS);
+  CHECK(OpenAs(CALLER_ADMIN, 500) == STATUS_SUCCESS, "an administrator could not open the device");
+  CHECK(SendIrp(IRP_MJ_CLOSE, 0, NULL, 0, 500) == STATUS_SUCCESS, "close failed");
+  CHECK(OpenAs(CALLER_SYSTEM, SERVICE) == STATUS_SUCCESS, "SYSTEM, the service, could not open the device");
+  CHECK(SendIrp(IRP_MJ_CLOSE, 0, NULL, 0, SERVICE) == STATUS_SUCCESS, "close failed");
+  Unload(1);
+}
+
+// Paths match in one form, the app id. An excluded app launched as
+// \??\C:\... is matched by its image's device path, lowercased, so its children
+// are excluded too, under an ASCII path or not, until they exit; and an entry
+// the service sends in another case matches the app id of a bind.
+static void ChildrenOfExcludedApps(void) {
+  if (!LoadOrFail()) return;
+  CHECK(OpenAs(CALLER_SYSTEM, SERVICE) == STATUS_SUCCESS, "the service could not open the device");
+  const char* excluded[] = {kExcluded, kLatinAppId};
+  CHECK(SetPaths(excluded, 2, SERVICE) == STATUS_SUCCESS, "SET_EXCLUDED_PATHS failed");
+  SetPhysical(10, SERVICE);
+  Uint32Ioctl(IOCTL_URST_SET_ENABLED, 1, SERVICE);
+
+  ProcessCreated(700, 1, 1, kExcludedOpened, kExcludedDevice);
+  ProcessCreated(701, 700, 700, kCmdOpened, kCmdDevice);
+  CHECK(Redirected(BindFrom(0, 701, kCmd, DISPATCH_LEVEL), 0, 10), "a child of an excluded app was not rebound");
+  ProcessCreated(710, 1, 1, kLatinOpened, kLatinDevice);
+  ProcessCreated(711, 710, 710, kCmdOpened, kCmdDevice);
+  CHECK(Redirected(BindFrom(0, 711, kCmd, DISPATCH_LEVEL), 0, 10),
+        "a child of an excluded app under a non-ASCII path was not rebound");
+  ProcessExited(701);
+  ProcessExited(711);
+  ProcessExited(700);
+  ProcessExited(710);
+  CHECK(Untouched(BindFrom(0, 701, kCmd, DISPATCH_LEVEL)), "an exited child stayed excluded");
+
+  // An entry in another case: stored in the app id form, it matches a bind's.
+  const char* otherCase[] = {kLatinDevice};
+  CHECK(SetPaths(otherCase, 1, SERVICE) == STATUS_SUCCESS, "SET_EXCLUDED_PATHS failed");
+  Uint32Ioctl(IOCTL_URST_SET_ENABLED, 1, SERVICE);
+  CHECK(Redirected(BindFrom(0, 720, kLatinAppId, DISPATCH_LEVEL), 0, 10),
+        "an entry sent in another case did not match the app's app id");
+  CHECK(SendIrp(IRP_MJ_CLOSE, 0, NULL, 0, SERVICE) == STATUS_SUCCESS, "close failed");
+  Unload(1);
 }
 
 static void Run(const char* name, void (*scenario)(void)) {
@@ -1269,6 +1512,8 @@ int main(void) {
   Run("failed allocations", FailedAllocations);
   Run("racing path sets", RacingPathSets);
   Run("failed session cleanup", FailedSessionCleanup);
+  Run("device access", DeviceAccess);
+  Run("children of excluded apps", ChildrenOfExcludedApps);
 
   printf("%d failure(s), %d violation(s)\n", g_failures, g_violations);
   return (g_failures || g_violations) ? 1 : 0;

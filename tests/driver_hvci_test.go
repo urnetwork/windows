@@ -331,6 +331,30 @@ func TestDriverProjectHardening(t *testing.T) {
 			t.Errorf("SplitTunnel.vcxproj must link every configuration with %s", want)
 		}
 	}
+
+	// IoCreateDeviceSecure is not part of the operating system: it comes from
+	// Wdmsec.lib (WdmlibIoCreateDeviceSecure).
+	if strings.Contains(driverHvciCode(string(driverHvciRead(t, "Driver.c"))), "IoCreateDeviceSecure(") {
+		linked := false
+		for _, group := range driverHvciUnconditionedDefinitions(t) {
+			for _, dependencies := range group.descendants(msbuildNamespace, "AdditionalDependencies") {
+				linked = linked || strings.Contains(strings.ToLower(dependencies.Text), "wdmsec.lib")
+			}
+		}
+		if !linked {
+			t.Error("Driver.c calls IoCreateDeviceSecure, so SplitTunnel.vcxproj must link wdmsec.lib in every configuration")
+		}
+	}
+}
+
+// A file under app/driver.
+func driverHvciRead(t *testing.T, name string) []byte {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join(repositoryRoot(t), "app", "driver", name))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return data
 }
 
 // The build checks the built image before packaging it, and the check is the
@@ -431,7 +455,7 @@ func TestDriverVerifierScriptMatchesTheDriver(t *testing.T) {
 	}
 
 	var driverKeys []string
-	for _, match := range regexp.MustCompile(`DEFINE_GUID\(URST_\w+,([^)]*)\)`).FindAllStringSubmatch(read("app/driver/Driver.c"), -1) {
+	for _, match := range regexp.MustCompile(`DEFINE_GUID\(URST_(?:SUBLAYER|CALLOUT_\w+),([^)]*)\)`).FindAllStringSubmatch(read("app/driver/Driver.c"), -1) {
 		var parts []uint64
 		for _, field := range strings.Split(match[1], ",") {
 			parts = append(parts, hex(strings.TrimSpace(field)))

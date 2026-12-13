@@ -19,10 +19,20 @@
  * unload, or a failed DriverEntry, closes before unregistering the callouts,
  * and every allocation is freed.
  *
+ * Access: only SYSTEM (the service) and Administrators can open the device
+ * (IoCreateDeviceSecure, SDDL_DEVOBJ_SYS_ALL_ADM_ALL).
+ *
+ * Paths are matched in one form, the WFP app id: the lower-case device path
+ * (FWPM_CONDITION_ALE_APP_ID). The service sends app ids, stored lowercased; a
+ * bind's ALE_APP_ID is one; a new process's image path is made one
+ * (UrstProcessAppId).
+ *
  * SPDX-License-Identifier: MPL-2.0
  */
 
+#include <ntifs.h>  // SeLocateProcessImageName; before ntddk.h
 #include <ntddk.h>
+#include <wdmsec.h>  // IoCreateDeviceSecure, SDDL_DEVOBJ_SYS_ALL_ADM_ALL
 #define INITGUID
 #include <guiddef.h>
 #include <fwpsk.h>
@@ -46,6 +56,11 @@ DEFINE_GUID(URST_SUBLAYER, 0x2b3c4d5e, 0x6f70, 0x4811, 0x9a, 0x2b, 0x3c, 0x4d, 0
 DEFINE_GUID(URST_CALLOUT_BIND_V4, 0x3c4d5e6f, 0x7081, 0x4922, 0xab, 0x3c, 0x4d, 0x5e, 0x6f, 0x70, 0x81, 0x92);
 // {4D5E6F70-8192-4A33-BC4D-5E6F70819203}
 DEFINE_GUID(URST_CALLOUT_BIND_V6, 0x4d5e6f70, 0x8192, 0x4a33, 0xbc, 0x4d, 0x5e, 0x6f, 0x70, 0x81, 0x92, 0x03);
+// The device's setup class for IoCreateDeviceSecure: a class of its own, as
+// WdmlibIoCreateDeviceSecure's documentation requires, so an administrator's
+// registry override of the class's security applies to this device alone.
+// {55DDED85-9715-4AB6-AA28-BEA8AC8C4B0D}
+DEFINE_GUID(URST_DEVICE_CLASS, 0x55dded85, 0x9715, 0x4ab6, 0xaa, 0x28, 0xbe, 0xa8, 0xac, 0x8c, 0x4b, 0x0d);
 
 #define URST_DEVICE_NAME L"\\Device\\URnetworkSplitTunnel"
 #define URST_SYMLINK_NAME L"\\DosDevices\\URnetworkSplitTunnel"
@@ -129,8 +144,9 @@ static VOID UrstUntrackPid(HANDLE pid) {
 // Equal paths, ignoring ASCII case. It runs under the spin lock, at
 // DISPATCH_LEVEL, where RtlEqualUnicodeString (documented IRQL PASSIVE_LEVEL)
 // and RtlUpcaseUnicodeChar (<= APC_LEVEL) may not be called. Both sides are
-// app ids in the form Windows produces (FwpmGetAppIdFromFileName0 in the
-// service, ALE_APP_ID here), so only ASCII case can differ between them.
+// already in the one form paths are matched in (the file header), lowercased
+// at PASSIVE_LEVEL with RtlDowncaseUnicodeChar; the ASCII folding is only a
+// tolerance.
 static BOOLEAN UrstPathEqual(PCUNICODE_STRING a, PCUNICODE_STRING b) {
   if (a->Length != b->Length) return FALSE;
   USHORT count = (USHORT)(a->Length / sizeof(WCHAR));
@@ -186,26 +202,40 @@ static VOID UrstReplacePaths(UNICODE_STRING* paths, ULONG count) {
 // launches and their descendants; drop pids on exit. This is how "child of an
 // excluded app is also excluded" is implemented (README spec).
 
+// A new process's image as an app id - its full path, which
+// SeLocateProcessImageName gives as a device path, lowercased with
+// RtlDowncaseUnicodeChar (FWPM_CONDITION_ALE_APP_ID is "the lower-case fully
+// qualified device path") - copied to nonpaged pool, which the caller frees.
+// Left empty if there is none or no memory: then there is no direct match. Not
+// the name in PS_CREATE_NOTIFY_INFO: that is the path the image was opened by
+// (\??\C:\...), which never equals an app id. PASSIVE_LEVEL, as both routines
+// require.
+static VOID UrstProcessAppId(PEPROCESS process, UNICODE_STRING* appId) {
+  PUNICODE_STRING name = NULL;
+  if (!NT_SUCCESS(SeLocateProcessImageName(process, &name)) || !name) return;
+  if (name->Buffer && name->Length) {
+    appId->Buffer = ExAllocatePool2(POOL_FLAG_NON_PAGED, name->Length, URST_POOL_TAG);
+    if (appId->Buffer) {
+      USHORT count = (USHORT)(name->Length / sizeof(WCHAR));
+      for (USHORT i = 0; i < count; ++i) appId->Buffer[i] = RtlDowncaseUnicodeChar(name->Buffer[i]);
+      appId->Length = name->Length;
+      appId->MaximumLength = name->Length;
+    }
+  }
+  // The caller frees SeLocateProcessImageName's buffer (its Remarks).
+  ExFreePool(name);
+}
+
 static VOID UrstCreateProcessNotify(PEPROCESS process, HANDLE pid,
                                     PPS_CREATE_NOTIFY_INFO info) {
-  UNREFERENCED_PARAMETER(process);
   if (info) {
     // Process created. Nothing the system passes here is documented as
     // nonpaged, and the match runs under the spin lock at DISPATCH_LEVEL, so
-    // read it all first, here at PASSIVE_LEVEL (the notify routine's IRQL),
-    // copying the image name to nonpaged pool. No copy (out of memory) means
-    // no direct match.
+    // read it all first, here at PASSIVE_LEVEL (the notify routine's IRQL).
     HANDLE parent = info->ParentProcessId;
     HANDLE creator = info->CreatingThreadId.UniqueProcess;
     UNICODE_STRING image = {0};
-    if (info->ImageFileName && info->ImageFileName->Buffer && info->ImageFileName->Length) {
-      image.Buffer = ExAllocatePool2(POOL_FLAG_NON_PAGED, info->ImageFileName->Length, URST_POOL_TAG);
-      if (image.Buffer) {
-        RtlCopyMemory(image.Buffer, info->ImageFileName->Buffer, info->ImageFileName->Length);
-        image.Length = info->ImageFileName->Length;
-        image.MaximumLength = info->ImageFileName->Length;
-      }
-    }
+    UrstProcessAppId(process, &image);
     KIRQL irql = ExAcquireSpinLockExclusive(&g_state.lock);
     BOOLEAN excluded = (BOOLEAN)(image.Buffer != NULL && UrstImageInSet(&image));
     if (!excluded) {
@@ -464,6 +494,9 @@ static NTSTATUS UrstSetExcludedPaths(const UINT8* buf, ULONG len) {
     WCHAR* copy = ExAllocatePool2(POOL_FLAG_NON_PAGED, bytes, URST_POOL_TAG);
     if (!copy) break;
     RtlCopyMemory(copy, text, bytes);
+    // Stored in the one form paths are matched in, lowercased; IOCTLs arrive
+    // at PASSIVE_LEVEL, RtlDowncaseUnicodeChar's IRQL.
+    for (UINT16 c = 0; c < chars; ++c) copy[c] = RtlDowncaseUnicodeChar(copy[c]);
     paths[stored].Buffer = copy;
     paths[stored].Length = (USHORT)bytes;
     paths[stored].MaximumLength = (USHORT)bytes;
@@ -595,8 +628,17 @@ NTSTATUS DriverEntry(DRIVER_OBJECT* driver, UNICODE_STRING* registryPath) {
   RtlInitUnicodeString(&deviceName, URST_DEVICE_NAME);
   RtlInitUnicodeString(&symlink, URST_SYMLINK_NAME);
 
-  NTSTATUS status = IoCreateDevice(driver, 0, &deviceName, FILE_DEVICE_NETWORK,
-                                   FILE_DEVICE_SECURE_OPEN, FALSE, &g_state.device);
+  // Only SYSTEM (the service) and Administrators may open the device, which is
+  // what Ioctl.h assumes. IoCreateDevice's default security gives everyone
+  // else read, write and execute ("Controlling Device Access"); a non-WDM
+  // driver names its own with IoCreateDeviceSecure and a class GUID of its own.
+  // SDDL_DEVOBJ_SYS_ALL_ADM_ALL "allows the kernel, system, and administrator
+  // complete control over the device. No other users may access the device"
+  // ("SDDL for Device Objects"). FILE_DEVICE_SECURE_OPEN applies it to opens
+  // of names under the device too.
+  NTSTATUS status = IoCreateDeviceSecure(driver, 0, &deviceName, FILE_DEVICE_NETWORK,
+                                         FILE_DEVICE_SECURE_OPEN, FALSE, &SDDL_DEVOBJ_SYS_ALL_ADM_ALL,
+                                         &URST_DEVICE_CLASS, &g_state.device);
   if (!NT_SUCCESS(status)) return status;
   status = IoCreateSymbolicLink(&symlink, &deviceName);
   if (!NT_SUCCESS(status)) {

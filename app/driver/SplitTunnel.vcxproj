@@ -52,14 +52,16 @@
          Guard)"); memory integrity protects the kernel's CFG bitmap.
        - /INTEGRITYCHECK sets IMAGE_DLLCHARACTERISTICS_FORCE_INTEGRITY, without
          which PsSetCreateProcessNotifyRoutineEx returns STATUS_ACCESS_DENIED
-         and DriverEntry fails. -->
+         and DriverEntry fails.
+       - wdmsec.lib: IoCreateDeviceSecure is not part of the operating system;
+         drivers link it from Wdmsec.lib (WdmlibIoCreateDeviceSecure). -->
   <ItemDefinitionGroup>
     <ClCompile>
       <PreprocessorDefinitions>NDIS630=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ControlFlowGuard>Guard</ControlFlowGuard>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>$(DDK_LIB_PATH)fwpkclnt.lib;$(DDK_LIB_PATH)ndis.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>$(DDK_LIB_PATH)fwpkclnt.lib;$(DDK_LIB_PATH)ndis.lib;$(DDK_LIB_PATH)wdmsec.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalOptions>/GUARD:CF /INTEGRITYCHECK %(AdditionalOptions)</AdditionalOptions>
     </Link>
   </ItemDefinitionGroup>
