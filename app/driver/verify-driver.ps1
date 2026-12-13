@@ -372,7 +372,9 @@ function Invoke-SignInstalled {
     $executable = ($commandLine -split ' ')[0]
   }
   $installed = Join-Path (Split-Path -Parent $executable) $DriverFileName
-  if (-not (Test-Path $installed)) { throw "$installed is missing: install an MSI built with -IncludeDriver" }
+  if (-not (Test-Path $installed)) {
+    throw "$installed is missing: install an MSI built with -IncludeDriver (with INSTALLDRIVER=1 if the installer asks for it)"
+  }
   & (Join-Path $PSScriptRoot 'check-image.ps1') -Path $installed
   $test = Set-TestSignature $installed
   if ($test) {

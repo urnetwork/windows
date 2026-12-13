@@ -163,9 +163,10 @@ Run each step from an elevated Windows PowerShell in the folder with the scripts
 4. Optional, allocation failures: Enable again with `-LowResources`, restart, Run,
    Collect. Low Resources Simulation starts failing the driver's allocations 7
    minutes after boot, and Run waits for that.
-5. Optional, with the app: install an MSI built with `-IncludeDriver`, Enable with
-   `-DriverPath` set to the installed `SplitTunnel.sys` (next to `urnetworkd.exe`),
-   restart, then run `-Phase SignInstalled`. In the app: exclude an app, connect,
+5. Optional, with the app: install an MSI built with `-IncludeDriver`, with
+   `INSTALLDRIVER=1` if the installer installs the driver only on request. Enable
+   with `-DriverPath` set to the installed `SplitTunnel.sys` (next to
+   `urnetworkd.exe`), restart, then run `-Phase SignInstalled`. In the app: exclude an app, connect,
    use the excluded app, switch networks (for example Wi-Fi to Ethernet), disconnect,
    connect again, quit, and uninstall. Then Collect.
 6. `.\verify-driver.ps1 -Phase Disable`, then restart. This resets Verifier and

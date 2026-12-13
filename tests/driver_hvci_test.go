@@ -201,7 +201,7 @@ func driverHvciLinkOptions(t *testing.T) []string {
 
 // Windows PowerShell 5.1 reads a script without a byte order mark in the ANSI
 // code page, so the driver's scripts stay ASCII.
-func driverHvciRequireASCII(t *testing.T, name, text string) {
+func driverHvciRequireAscii(t *testing.T, name, text string) {
 	t.Helper()
 	for index, line := range strings.Split(text, "\n") {
 		for _, character := range line {
@@ -363,7 +363,7 @@ func TestDriverBuildChecksTheImage(t *testing.T) {
 	}
 
 	image := read("app/driver/check-image.ps1")
-	driverHvciRequireASCII(t, "app/driver/check-image.ps1", image)
+	driverHvciRequireAscii(t, "app/driver/check-image.ps1", image)
 	// The PE format's offsets and flags ("PE Format", Microsoft Learn).
 	for _, constant := range []string{
 		"Read-UInt32 0x3C", "-ne 0x00004550L", "$coffHeader + 2", "$coffHeader + 16", "$coffHeader + 20",
@@ -396,7 +396,7 @@ func TestDriverVerifierScriptMatchesTheDriver(t *testing.T) {
 		return string(data)
 	}
 	script := read("app/driver/verify-driver.ps1")
-	driverHvciRequireASCII(t, "app/driver/verify-driver.ps1", script)
+	driverHvciRequireAscii(t, "app/driver/verify-driver.ps1", script)
 
 	hex := func(text string) uint64 {
 		value, err := strconv.ParseUint(strings.TrimPrefix(strings.ToLower(text), "0x"), 16, 64)
