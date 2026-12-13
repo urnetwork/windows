@@ -10,7 +10,9 @@ Controlled over IOCTL by `urnetworkd` (see `Ioctl.h`, the shared contract).
 ## Behavioral spec (the authority for the implementation)
 
 **Exclusion set.** A list of full image paths. A process is *excluded* if its
-main image path matches (case-insensitive) an entry, OR it is a descendant of an
+main image path matches an entry, ignoring ASCII case (both sides are app ids
+Windows has normalized; the match runs at DISPATCH_LEVEL, where full Unicode
+case folding is not available, see HVCI.md), OR it is a descendant of an
 excluded process (child-process inheritance, tracked via the create-process
 notify routine at launch time). Rationale: launchers/helpers of an excluded app
 should also bypass.
@@ -62,6 +64,15 @@ never strand traffic.
 - `Ioctl.h` — the shared user/kernel IOCTL contract.
 - `SplitTunnel.inf` — install information.
 - `SplitTunnel.vcxproj` — WDK (KMDF/WDM) project.
+- `HVCI.md` — memory integrity (HVCI) compatibility: the rules, the checks, and
+  the Driver Verifier run.
+- `check-image.ps1` — the memory integrity image check `app/build.ps1` runs on
+  the built `.sys`.
+- `verify-driver.ps1` — the Driver Verifier run on a Windows test VM; its
+  Enable phase also test-signs a dev build, which test signing mode needs (an
+  unsigned driver does not load even then).
+- `tests/` — the lifecycle tests: `Driver.c` on the host against a model of the
+  kernel and WFP calls it makes (`tests/driver_lifecycle_test.go` runs them).
 
 ## Status
 
@@ -69,7 +80,8 @@ Skeleton + spec (plan M3.5). The device/IOCTL plumbing and WFP registration are
 laid out; the classify redirect and process-tree tracking are implemented to the
 spec above and must go through Driver Verifier + stress + leak testing before
 ship (plan R10 — the hardening burden is ours since this is clean-room, not a
-battle-tested upstream).
+battle-tested upstream). The memory integrity (HVCI) pass, its host tests and the
+Driver Verifier script are in `HVCI.md`; the Verifier run itself is still owed.
 
 ## Building & loading (dev)
 

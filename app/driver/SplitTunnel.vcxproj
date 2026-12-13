@@ -43,12 +43,24 @@
 
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
 
+  <!-- Memory integrity (HVCI) and hardening; HVCI.md has the rules and checks.
+       No /MERGE, /SECTION or /ALIGN anywhere: the WDK defaults keep code and
+       data in separate, page-aligned sections, which check-image.ps1 verifies
+       on the built image.
+       - Control Flow Guard: /guard:cf to the compiler (ControlFlowGuard) and
+         /GUARD:CF to the linker, which needs both ("/guard (Enable Control Flow
+         Guard)"); memory integrity protects the kernel's CFG bitmap.
+       - /INTEGRITYCHECK sets IMAGE_DLLCHARACTERISTICS_FORCE_INTEGRITY, without
+         which PsSetCreateProcessNotifyRoutineEx returns STATUS_ACCESS_DENIED
+         and DriverEntry fails. -->
   <ItemDefinitionGroup>
     <ClCompile>
       <PreprocessorDefinitions>NDIS630=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ControlFlowGuard>Guard</ControlFlowGuard>
     </ClCompile>
     <Link>
       <AdditionalDependencies>$(DDK_LIB_PATH)fwpkclnt.lib;$(DDK_LIB_PATH)ndis.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalOptions>/GUARD:CF /INTEGRITYCHECK %(AdditionalOptions)</AdditionalOptions>
     </Link>
   </ItemDefinitionGroup>
 

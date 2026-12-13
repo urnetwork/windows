@@ -201,6 +201,7 @@ this section becomes the fallback for loose builds.
     the source for local destinations — spec'd in `driver/README.md`, deferred).
   - Driver Verifier + stress + leak testing (the hardening burden is ours since
     this is clean-room, not upstream).
+    Memory integrity (HVCI) and the Verifier run: `app/driver/HVCI.md`.
   - Stand up attestation signing (`app/SIGNING.md`): EV cert + Partner Center
     Hardware Dev Center; per-arch `.cab` submission. **Start the cert/account
     enrollment now — lead times.**

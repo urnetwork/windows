@@ -5,6 +5,20 @@
  * binds to the physical interface, so those apps bypass the VPN tunnel.
  * Clean-room from Microsoft docs + MIT Windows-driver-samples (PROVENANCE.md).
  *
+ * Memory integrity (HVCI): every allocation is ExAllocatePool2 with
+ * POOL_FLAG_NON_PAGED, which is no-execute; there are no MDL mappings, no
+ * executable page protections, no dynamic code and no custom sections. HVCI.md
+ * lists the rules and how each is checked (guard test, image check, Driver
+ * Verifier).
+ *
+ * IRQL: the lock is an EX_SPIN_LOCK, so everything done under it runs at
+ * DISPATCH_LEVEL and touches only nonpaged memory, as does the classify path
+ * (classifyFn runs at IRQL <= DISPATCH_LEVEL).
+ *
+ * Unload leaves nothing behind: the WFP objects live in a dynamic session that
+ * unload, or a failed DriverEntry, closes before unregistering the callouts,
+ * and every allocation is freed.
+ *
  * SPDX-License-Identifier: MPL-2.0
  */
 
@@ -36,6 +50,17 @@ DEFINE_GUID(URST_CALLOUT_BIND_V6, 0x4d5e6f70, 0x8192, 0x4a33, 0xbc, 0x4d, 0x5e, 
 #define URST_DEVICE_NAME L"\\Device\\URnetworkSplitTunnel"
 #define URST_SYMLINK_NAME L"\\DosDevices\\URnetworkSplitTunnel"
 #define URST_POOL_TAG 'tSrU'
+// The longest path a UNICODE_STRING holds: its Length is a USHORT byte count.
+#define URST_MAX_PATH_BYTES 0xFFFEUL
+
+// Function role types (wdm.h), so Code Analysis for Drivers knows each entry
+// point's contract; see HVCI.md.
+DRIVER_INITIALIZE DriverEntry;
+static DRIVER_UNLOAD UrstUnload;
+_Dispatch_type_(IRP_MJ_CREATE) _Dispatch_type_(IRP_MJ_CLOSE)
+static DRIVER_DISPATCH UrstCreateClose;
+_Dispatch_type_(IRP_MJ_DEVICE_CONTROL)
+static DRIVER_DISPATCH UrstDeviceControl;
 
 // ---- state ---------------------------------------------------------------
 
@@ -101,14 +126,59 @@ static VOID UrstUntrackPid(HANDLE pid) {
   }
 }
 
-// Case-insensitive exact match of an image path against the current path set
-// (denylist: the bypass set; allowlist: the keep-on-tunnel set). Used by the
-// process-create tracker AND the classify direct-match on ALE_APP_ID.
+// Equal paths, ignoring ASCII case. It runs under the spin lock, at
+// DISPATCH_LEVEL, where RtlEqualUnicodeString (documented IRQL PASSIVE_LEVEL)
+// and RtlUpcaseUnicodeChar (<= APC_LEVEL) may not be called. Both sides are
+// app ids in the form Windows produces (FwpmGetAppIdFromFileName0 in the
+// service, ALE_APP_ID here), so only ASCII case can differ between them.
+static BOOLEAN UrstPathEqual(PCUNICODE_STRING a, PCUNICODE_STRING b) {
+  if (a->Length != b->Length) return FALSE;
+  USHORT count = (USHORT)(a->Length / sizeof(WCHAR));
+  for (USHORT i = 0; i < count; ++i) {
+    WCHAR x = a->Buffer[i];
+    WCHAR y = b->Buffer[i];
+    if (x >= L'A' && x <= L'Z') x = (WCHAR)(x + (L'a' - L'A'));
+    if (y >= L'A' && y <= L'Z') y = (WCHAR)(y + (L'a' - L'A'));
+    if (x != y) return FALSE;
+  }
+  return TRUE;
+}
+
+// Match of an image path against the current path set (denylist: the bypass
+// set; allowlist: the keep-on-tunnel set). Used by the process-create tracker
+// and the classify direct-match on ALE_APP_ID. Caller holds the lock, and the
+// image is in nonpaged memory.
 static BOOLEAN UrstImageInSet(PCUNICODE_STRING image) {
   for (ULONG i = 0; i < g_state.pathCount; ++i) {
-    if (RtlEqualUnicodeString(image, &g_state.paths[i], TRUE)) return TRUE;
+    if (UrstPathEqual(image, &g_state.paths[i])) return TRUE;
   }
   return FALSE;
+}
+
+// Frees a path set. Called with no lock held.
+static VOID UrstFreePaths(UNICODE_STRING* paths, ULONG count) {
+  if (!paths) return;
+  for (ULONG i = 0; i < count; ++i) {
+    if (paths[i].Buffer) ExFreePoolWithTag(paths[i].Buffer, URST_POOL_TAG);
+  }
+  ExFreePoolWithTag(paths, URST_POOL_TAG);
+}
+
+// Installs a new path set (NULL, 0 to clear) and disarms, as IOCTL_URST_CLEAR
+// always has: disabled, denylist, no tracked pids. The swap is one critical
+// section, so two concurrent callers can never drop a set without freeing it;
+// the old set is freed after the lock is released.
+static VOID UrstReplacePaths(UNICODE_STRING* paths, ULONG count) {
+  KIRQL irql = ExAcquireSpinLockExclusive(&g_state.lock);
+  UNICODE_STRING* oldPaths = g_state.paths;
+  ULONG oldCount = g_state.pathCount;
+  g_state.paths = paths;
+  g_state.pathCount = count;
+  g_state.trackedCount = 0;  // stop tracking; new launches re-evaluate
+  g_state.enabled = FALSE;
+  g_state.allowlist = FALSE;  // reset to denylist default
+  ExReleaseSpinLockExclusive(&g_state.lock, irql);
+  UrstFreePaths(oldPaths, oldCount);
 }
 
 // ---- process create/exit notify ------------------------------------------
@@ -119,24 +189,38 @@ static BOOLEAN UrstImageInSet(PCUNICODE_STRING image) {
 static VOID UrstCreateProcessNotify(PEPROCESS process, HANDLE pid,
                                     PPS_CREATE_NOTIFY_INFO info) {
   UNREFERENCED_PARAMETER(process);
-  KIRQL irql = ExAcquireSpinLockExclusive(&g_state.lock);
   if (info) {
-    // process created
-    BOOLEAN excluded = FALSE;
-    if (info->ImageFileName) {
-      excluded = UrstImageInSet(info->ImageFileName);
+    // Process created. Nothing the system passes here is documented as
+    // nonpaged, and the match runs under the spin lock at DISPATCH_LEVEL, so
+    // read it all first, here at PASSIVE_LEVEL (the notify routine's IRQL),
+    // copying the image name to nonpaged pool. No copy (out of memory) means
+    // no direct match.
+    HANDLE parent = info->ParentProcessId;
+    HANDLE creator = info->CreatingThreadId.UniqueProcess;
+    UNICODE_STRING image = {0};
+    if (info->ImageFileName && info->ImageFileName->Buffer && info->ImageFileName->Length) {
+      image.Buffer = ExAllocatePool2(POOL_FLAG_NON_PAGED, info->ImageFileName->Length, URST_POOL_TAG);
+      if (image.Buffer) {
+        RtlCopyMemory(image.Buffer, info->ImageFileName->Buffer, info->ImageFileName->Length);
+        image.Length = info->ImageFileName->Length;
+        image.MaximumLength = info->ImageFileName->Length;
+      }
     }
+    KIRQL irql = ExAcquireSpinLockExclusive(&g_state.lock);
+    BOOLEAN excluded = (BOOLEAN)(image.Buffer != NULL && UrstImageInSet(&image));
     if (!excluded) {
       // inherit exclusion from an excluded parent (child-process inheritance)
-      excluded = UrstIsPidTracked(info->ParentProcessId) ||
-                 UrstIsPidTracked(info->CreatingThreadId.UniqueProcess);
+      excluded = (BOOLEAN)(UrstIsPidTracked(parent) || UrstIsPidTracked(creator));
     }
     if (excluded) UrstTrackPid(pid);
+    ExReleaseSpinLockExclusive(&g_state.lock, irql);
+    if (image.Buffer) ExFreePoolWithTag(image.Buffer, URST_POOL_TAG);
   } else {
     // process exited
+    KIRQL irql = ExAcquireSpinLockExclusive(&g_state.lock);
     UrstUntrackPid(pid);
+    ExReleaseSpinLockExclusive(&g_state.lock, irql);
   }
-  ExReleaseSpinLockExclusive(&g_state.lock, irql);
 }
 
 // ---- WFP classify (the redirect) -----------------------------------------
@@ -193,6 +277,8 @@ static void NTAPI UrstClassify(const FWPS_INCOMING_VALUES* inFixedValues,
   // image is in the set (catches already-running apps) OR it is a tracked
   // descendant of a matched app. Denylist: redirect matches (the bypass set).
   // Allowlist: redirect everything EXCEPT matches (the keep-on-tunnel set).
+  // The app id is WFP's classify data, read here at DISPATCH_LEVEL; the Driver
+  // Verifier run's Force IRQL Checking would catch it being pageable (HVCI.md).
   URST_PHYSICAL_ADDRS physical;
   KIRQL irql = ExAcquireSpinLockShared(&g_state.lock);
   BOOLEAN match = (appId.Length != 0 && UrstImageInSet(&appId)) || UrstIsPidTracked(pid);
@@ -264,12 +350,17 @@ static NTSTATUS UrstAddFilter(const GUID* layerKey, const GUID* calloutKey,
   mCallout.calloutKey = *calloutKey;
   mCallout.displayData.name = (wchar_t*)name;
   mCallout.applicableLayer = *layerKey;
-  FwpmCalloutAdd(g_state.engine, &mCallout, NULL, NULL);
+  NTSTATUS status = FwpmCalloutAdd(g_state.engine, &mCallout, NULL, NULL);
+  if (!NT_SUCCESS(status)) return status;
 
   FWPM_FILTER filter = {0};
   filter.layerKey = *layerKey;
   filter.subLayerKey = URST_SUBLAYER;
   filter.displayData.name = (wchar_t*)name;
+  // Fail open if this filter ever outlives its callout: a filter whose callout
+  // is unregistered is otherwise treated as FWP_ACTION_BLOCK, for every bind on
+  // the machine (FwpsCalloutUnregisterById0 remarks; FWPM_FILTER0 flags).
+  filter.flags = FWPM_FILTER_FLAG_PERMIT_IF_CALLOUT_UNREGISTERED;
   filter.action.type = FWP_ACTION_CALLOUT_UNKNOWN;
   filter.action.calloutKey = *calloutKey;
   filter.weight.type = FWP_EMPTY;  // auto-weight
@@ -277,91 +368,113 @@ static NTSTATUS UrstAddFilter(const GUID* layerKey, const GUID* calloutKey,
   return FwpmFilterAdd(g_state.engine, &filter, NULL, NULL);
 }
 
+// Any failure fails DriverEntry, whose cleanup (UrstTeardownWfp) removes
+// whatever was added, so a driver that loads always has all of its filters.
 static NTSTATUS UrstSetupWfp(void) {
-  NTSTATUS status = FwpmEngineOpen(NULL, RPC_C_AUTHN_WINNT, NULL, NULL, &g_state.engine);
+  // A dynamic session: the objects added during it (the sublayer, callouts and
+  // filters below) are deleted when it ends (FWPM_SESSION0), so closing the
+  // engine handle at unload leaves nothing in the filter engine (MIT WFP
+  // inspect sample, TL_drv.c).
+  FWPM_SESSION session = {0};
+  session.flags = FWPM_SESSION_FLAG_DYNAMIC;
+  NTSTATUS status = FwpmEngineOpen(NULL, RPC_C_AUTHN_WINNT, NULL, &session, &g_state.engine);
   if (!NT_SUCCESS(status)) return status;
 
   FWPM_SUBLAYER sublayer = {0};
   sublayer.subLayerKey = URST_SUBLAYER;
   sublayer.displayData.name = L"URnetwork split tunnel";
   sublayer.weight = 0x8000;
-  FwpmSubLayerAdd(g_state.engine, &sublayer, NULL);
+  status = FwpmSubLayerAdd(g_state.engine, &sublayer, NULL);
 
-  status = UrstRegisterCallout(&URST_CALLOUT_BIND_V4, &g_state.calloutIdV4);
+  // Callouts are registered before the filters that name them are added.
+  if (NT_SUCCESS(status))
+    status = UrstRegisterCallout(&URST_CALLOUT_BIND_V4, &g_state.calloutIdV4);
   if (NT_SUCCESS(status))
     status = UrstRegisterCallout(&URST_CALLOUT_BIND_V6, &g_state.calloutIdV6);
+  if (NT_SUCCESS(status))
+    status = UrstAddFilter(&FWPM_LAYER_ALE_BIND_REDIRECT_V4, &URST_CALLOUT_BIND_V4, L"URnetwork bind v4");
+  if (NT_SUCCESS(status))
+    status = UrstAddFilter(&FWPM_LAYER_ALE_BIND_REDIRECT_V6, &URST_CALLOUT_BIND_V6, L"URnetwork bind v6");
   if (!NT_SUCCESS(status)) return status;
-
-  UrstAddFilter(&FWPM_LAYER_ALE_BIND_REDIRECT_V4, &URST_CALLOUT_BIND_V4, L"URnetwork bind v4");
-  UrstAddFilter(&FWPM_LAYER_ALE_BIND_REDIRECT_V6, &URST_CALLOUT_BIND_V6, L"URnetwork bind v6");
 
   FwpsRedirectHandleCreate(&URST_SUBLAYER, 0, &g_state.injectHandle);
   return STATUS_SUCCESS;
 }
 
+// Closes the dynamic session first, which deletes the filters (and the callout
+// and sublayer objects) this driver added, then unregisters the callouts, so no
+// filter names a callout when it is unregistered (the MIT inspect sample's
+// order). The driver associates no flow contexts, so unregistering cannot
+// return STATUS_DEVICE_BUSY. Safe after a partial setup: each step undoes only
+// what exists.
 static VOID UrstTeardownWfp(void) {
-  if (g_state.injectHandle) FwpsRedirectHandleDestroy(g_state.injectHandle);
-  if (g_state.calloutIdV4) FwpsCalloutUnregisterById(g_state.calloutIdV4);
-  if (g_state.calloutIdV6) FwpsCalloutUnregisterById(g_state.calloutIdV6);
   if (g_state.engine) {
-    FwpmSubLayerDeleteByKey(g_state.engine, &URST_SUBLAYER);
     FwpmEngineClose(g_state.engine);
     g_state.engine = NULL;
+  }
+  if (g_state.calloutIdV4) {
+    FwpsCalloutUnregisterById(g_state.calloutIdV4);
+    g_state.calloutIdV4 = 0;
+  }
+  if (g_state.calloutIdV6) {
+    FwpsCalloutUnregisterById(g_state.calloutIdV6);
+    g_state.calloutIdV6 = 0;
+  }
+  if (g_state.injectHandle) {
+    FwpsRedirectHandleDestroy(g_state.injectHandle);
+    g_state.injectHandle = NULL;
   }
 }
 
 // ---- IOCTL ---------------------------------------------------------------
 
-static VOID UrstClearExcluded(void) {
-  KIRQL irql = ExAcquireSpinLockExclusive(&g_state.lock);
-  if (g_state.paths) {
-    for (ULONG i = 0; i < g_state.pathCount; ++i) {
-      if (g_state.paths[i].Buffer) ExFreePoolWithTag(g_state.paths[i].Buffer, URST_POOL_TAG);
-    }
-    ExFreePoolWithTag(g_state.paths, URST_POOL_TAG);
-    g_state.paths = NULL;
-  }
-  g_state.pathCount = 0;
-  g_state.trackedCount = 0;  // stop tracking; new launches re-evaluate
-  g_state.enabled = FALSE;
-  g_state.allowlist = FALSE;  // reset to denylist default
-  ExReleaseSpinLockExclusive(&g_state.lock, irql);
-}
+static VOID UrstClearExcluded(void) { UrstReplacePaths(NULL, 0); }
 
-// Parse the packed URST_EXCLUDED_PATHS payload into owned UNICODE_STRINGs.
+// Parse the packed URST_EXCLUDED_PATHS payload into owned UNICODE_STRINGs. A
+// truncated payload keeps the entries before the cut, as it always has.
 static NTSTATUS UrstSetExcludedPaths(const UINT8* buf, ULONG len) {
   if (len < sizeof(URST_EXCLUDED_PATHS_HEADER)) return STATUS_BUFFER_TOO_SMALL;
   const URST_EXCLUDED_PATHS_HEADER* hdr = (const URST_EXCLUDED_PATHS_HEADER*)buf;
   ULONG count = hdr->Count;
-  const UINT8* p = buf + sizeof(URST_EXCLUDED_PATHS_HEADER);
-  const UINT8* end = buf + len;
+  ULONG offset = (ULONG)sizeof(URST_EXCLUDED_PATHS_HEADER);
+
+  // Every entry takes at least its UINT16 length, so a count the payload cannot
+  // hold is malformed: refuse it before sizing a nonpaged allocation by it.
+  if (count > (len - offset) / sizeof(UINT16)) return STATUS_INVALID_PARAMETER;
 
   UNICODE_STRING* paths = NULL;
   if (count) {
     paths = ExAllocatePool2(POOL_FLAG_NON_PAGED, count * sizeof(UNICODE_STRING), URST_POOL_TAG);
     if (!paths) return STATUS_INSUFFICIENT_RESOURCES;
   }
-  ULONG parsed = 0;
-  for (; parsed < count; ++parsed) {
-    if (p + sizeof(UINT16) > end) break;
-    UINT16 chars = *(const UINT16*)p;
-    p += sizeof(UINT16);
-    ULONG bytes = (ULONG)chars * sizeof(WCHAR);
-    if (p + bytes > end) break;
+  ULONG stored = 0;
+  for (ULONG entry = 0; entry < count; ++entry) {
+    if (len - offset < sizeof(UINT16)) break;
+    UINT16 chars = *(const UINT16*)(buf + offset);
+    offset += (ULONG)sizeof(UINT16);
+    ULONG bytes = (ULONG)(chars * sizeof(WCHAR));
+    if (len - offset < bytes) break;
+    const UINT8* text = buf + offset;
+    offset += bytes;
+    // An empty path matches nothing, and allocating it would be a zero-byte
+    // allocation, which ExAllocatePool2 does not allow and Driver Verifier
+    // stops with bug check 0xC4, parameter 0x00. A path longer than a
+    // UNICODE_STRING holds would be truncated into a different path. Skip both.
+    if (chars == 0 || bytes > URST_MAX_PATH_BYTES) continue;
     WCHAR* copy = ExAllocatePool2(POOL_FLAG_NON_PAGED, bytes, URST_POOL_TAG);
     if (!copy) break;
-    RtlCopyMemory(copy, p, bytes);
-    paths[parsed].Buffer = copy;
-    paths[parsed].Length = (USHORT)bytes;
-    paths[parsed].MaximumLength = (USHORT)bytes;
-    p += bytes;
+    RtlCopyMemory(copy, text, bytes);
+    paths[stored].Buffer = copy;
+    paths[stored].Length = (USHORT)bytes;
+    paths[stored].MaximumLength = (USHORT)bytes;
+    ++stored;
+  }
+  if (paths && stored == 0) {
+    ExFreePoolWithTag(paths, URST_POOL_TAG);
+    paths = NULL;
   }
 
-  UrstClearExcluded();
-  KIRQL irql = ExAcquireSpinLockExclusive(&g_state.lock);
-  g_state.paths = paths;
-  g_state.pathCount = parsed;
-  ExReleaseSpinLockExclusive(&g_state.lock, irql);
+  UrstReplacePaths(paths, stored);
   return STATUS_SUCCESS;
 }
 
@@ -453,13 +566,23 @@ static NTSTATUS UrstCreateClose(DEVICE_OBJECT* device, IRP* irp) {
 
 // ---- lifecycle -----------------------------------------------------------
 
+// Undoes DriverEntry in reverse: the notify routine (removal waits for
+// in-flight callbacks, PsSetCreateProcessNotifyRoutineEx), the WFP objects and
+// callouts, every allocation, then the symbolic link and the device, which is
+// deleted only after its callouts are unregistered ("Unloading a Callout
+// Driver"). Driver Verifier's pool tracking stops an unload that leaks pool
+// (bug check 0xC4, parameter 0x62).
 static VOID UrstUnload(DRIVER_OBJECT* driver) {
   UNICODE_STRING symlink;
   RtlInitUnicodeString(&symlink, URST_SYMLINK_NAME);
   PsSetCreateProcessNotifyRoutineEx(UrstCreateProcessNotify, TRUE /*remove*/);
   UrstTeardownWfp();
   UrstClearExcluded();
-  if (g_state.trackedPids) ExFreePoolWithTag(g_state.trackedPids, URST_POOL_TAG);
+  if (g_state.trackedPids) {
+    ExFreePoolWithTag(g_state.trackedPids, URST_POOL_TAG);
+    g_state.trackedPids = NULL;
+    g_state.trackedCapacity = 0;
+  }
   IoDeleteSymbolicLink(&symlink);
   if (driver->DeviceObject) IoDeleteDevice(driver->DeviceObject);
 }
@@ -486,6 +609,9 @@ NTSTATUS DriverEntry(DRIVER_OBJECT* driver, UNICODE_STRING* registryPath) {
   driver->MajorFunction[IRP_MJ_DEVICE_CONTROL] = UrstDeviceControl;
   driver->DriverUnload = UrstUnload;
 
+  // Returns STATUS_ACCESS_DENIED unless the image has
+  // IMAGE_DLLCHARACTERISTICS_FORCE_INTEGRITY, which SplitTunnel.vcxproj sets
+  // with /INTEGRITYCHECK (PsSetCreateProcessNotifyRoutineEx return values).
   status = PsSetCreateProcessNotifyRoutineEx(UrstCreateProcessNotify, FALSE);
   if (!NT_SUCCESS(status)) {
     IoDeleteSymbolicLink(&symlink);
@@ -495,6 +621,9 @@ NTSTATUS DriverEntry(DRIVER_OBJECT* driver, UNICODE_STRING* registryPath) {
 
   status = UrstSetupWfp();
   if (!NT_SUCCESS(status)) {
+    // Close the session and unregister the callouts before the device goes: a
+    // failed load leaves no WFP object, no callout and no notify routine.
+    UrstTeardownWfp();
     PsSetCreateProcessNotifyRoutineEx(UrstCreateProcessNotify, TRUE);
     IoDeleteSymbolicLink(&symlink);
     IoDeleteDevice(g_state.device);

@@ -11,6 +11,11 @@ param(
   [Parameter(Mandatory = $true)][string]$SdkZip,
   [ValidateSet("x64", "ARM64")][string[]]$Platforms = @("x64", "ARM64"),
   [string]$Configuration = "Release",
+  # With -IncludeDriver: also run Code Analysis for Drivers on the driver (the
+  # WDK's default driver rule set, which has the memory integrity warnings
+  # C30029-C30035); any finding fails the build. Opt-in until it has run clean
+  # on the build VM (driver\HVCI.md).
+  [switch]$DriverCodeAnalysis,
   # Build + package the WFP split-tunnel driver (needs the WDK). Off by default:
   # the MSI ships without split tunneling until the kernel-driver build is wired
   # into the solution (driver\SplitTunnel.vcxproj is not in URnetwork.sln's build).
@@ -229,8 +234,22 @@ foreach ($platform in $Platforms) {
     # not $bin. Copy it where the WiX installer harvests it ($(BinDir)\SplitTunnel.sys).
     $drvSys = "driver\$platform\$Configuration\SplitTunnel.sys"
     if (-not (Test-Path $drvSys)) { throw "driver .sys not produced at $drvSys" }
+    # Memory integrity (HVCI): no writable+executable section, page-aligned
+    # sections, the import address table outside executable sections, Control
+    # Flow Guard and /INTEGRITYCHECK on. Any finding throws and fails the build
+    # (driver\HVCI.md). Microsoft's hvciscan is not used here: it scans the
+    # drivers of the machine it runs on, not a file, so verify-driver.ps1 runs it
+    # on the test VM with the driver loaded.
+    & "$PSScriptRoot\driver\check-image.ps1" -Path $drvSys
     Copy-Item $drvSys $bin -Force
     Write-Host "== driver -> $bin\SplitTunnel.sys =="
+    if ($DriverCodeAnalysis) {
+      Write-Host "== Code Analysis for Drivers ($platform) =="
+      & $msbuild driver\SplitTunnel.vcxproj `
+        /p:Configuration=$Configuration /p:Platform=$platform `
+        /p:SpectreMitigation=false /p:RunCodeAnalysis=true /m /nologo /v:minimal
+      if ($LASTEXITCODE -ne 0) { throw "Code Analysis for Drivers reported findings for $platform (see above)" }
+    }
   }
 
   # 4. Sign the PE files (app + service + SDK dll + driver), if a cert is set.

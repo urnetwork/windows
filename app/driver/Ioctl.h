@@ -74,8 +74,9 @@ typedef struct _URST_PHYSICAL_ADDRS {
 
 // Excluded paths are packed as: UINT32 Count, then Count entries each of
 // { UINT16 LengthChars; WCHAR Path[LengthChars]; } with no null terminators.
-// Paths are full NT device or DOS image paths, compared case-insensitively
-// against the process image at bind time.
+// Paths are full NT device or DOS image paths, compared ignoring ASCII case
+// against the process image at bind time. A Count the payload cannot hold is
+// refused; empty paths, and paths over 32767 characters, are skipped.
 typedef struct _URST_EXCLUDED_PATHS_HEADER {
   UINT32 Count;
   // followed by Count packed entries

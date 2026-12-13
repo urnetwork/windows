@@ -58,6 +58,7 @@ Requirements (start in M0 — lead times):
   signing, not to sign the driver yourself).
 - Note: attestation-signed retail drivers are **not** distributed via Windows
   Update — that's fine, we ship the `.sys` inside our MSI.
+- Memory integrity (HVCI) compatibility before any submission: `driver/HVCI.md`.
 
 Pipeline:
 
