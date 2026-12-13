@@ -203,8 +203,24 @@ this section becomes the fallback for loose builds.
     this is clean-room, not upstream).
   - Stand up attestation signing (`app/SIGNING.md`): EV cert + Partner Center
     Hardware Dev Center; per-arch `.cab` submission. **Start the cert/account
-    enrollment now — lead times.**
+    enrollment now — lead times.** First send Microsoft the written question
+    (task #23), drafted in `app/MICROSOFT-QUESTION.md`: whether attestation is a
+    supported retail path for this driver at all.
   - Test load on clean Win10 + Win11 without test-signing mode.
+- **Until then the MSI does not install the driver (windows#28).** Windows refuses
+  our own `SplitTunnel.sys` (StartService 577, Code Integrity 3004), so
+  `Package.wxs` installs it by default only in a build made with
+  `build.ps1 -SignedDriverDir <dir>`, which stages the Microsoft-signed `.sys`
+  per platform, checks its signature and passes `-p:DriverMicrosoftSigned=true`
+  (`app/SIGNING.md`, "The installer's default"). Every other build packages the
+  driver for test-signing machines only: `msiexec /i <msi> INSTALLDRIVER=1`.
+  Without the driver the service reports per-app split tunneling unavailable
+  (`TunnelStatus.app_split`, `Common/AppSplit.h`), and the App split rules sheet
+  says so and takes no new rule; rules already set are kept for when the driver
+  loads. Route and site split rules don't need the driver.
+  - When the signed driver exists: pass `-SignedDriverDir` from the release
+    build (`urnetwork/build` `all/windows/build.sh`, which already passes
+    `-IncludeDriver`), then check the result on clean Win10 + Win11 VMs.
 
 ## 6. Service-assisted updater (Store won't auto-update EXE/MSI — STORE.md)
 

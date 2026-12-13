@@ -342,7 +342,9 @@
              urnetworkd service (LocalSystem) registers + starts it on demand and
              stops + deletes it on teardown (SplitTunnelClient). Windows Installer
              can't host a kernel-driver service (SERVICE_KERNEL_DRIVER is not a
-             valid ServiceInstall type). Attestation-signed in production.
+             valid ServiceInstall type). Installed by default only when the
+             package carries a Microsoft-signed build (INSTALLDRIVER, by the
+             SplitTunnel feature below).
              Compiled in only when the driver was built: -p:IncludeDriver=true on
              the .wixproj (build.ps1 -IncludeDriver) defines IncludeDriver. Without
              it the WFP driver / split tunneling is omitted and the .sys need not
@@ -489,7 +491,27 @@
       <ComponentRef Id="SplitTunnelDriver" />
     </Feature>
 
-    <Property Id="INSTALLDRIVER" Value="1" />
+    <!-- Whether SplitTunnel.sys is installed (the SplitTunnelDriver
+         component's condition). Windows loads only a Microsoft-signed kernel
+         driver (SIGNING.md), and refuses a build of our own on every PC
+         without test signing: StartService fails with 577 and Code Integrity
+         logs 3004 (windows#28). Installed anyway, it did nothing but leave
+         per-app rules unapplied while they looked applied.
+
+         So the default follows the build. DriverMicrosoftSigned, which
+         build.ps1 defines only after the signing pipeline staged a
+         Microsoft-signed SplitTunnel.sys (-SignedDriverDir), installs it by
+         default. Any other build installs it only when asked: INSTALLDRIVER=1
+         on the msiexec command line, the dev path for a test-signing machine.
+         Without the driver the service reports per-app split tunneling
+         unavailable (driver_not_installed) and the app says so; route and
+         site split rules do not need it. Secure, so a value given on the
+         command line reaches the elevated server side of the install. -->
+    <?ifdef DriverMicrosoftSigned ?>
+    <Property Id="INSTALLDRIVER" Value="1" Secure="yes" />
+    <?else?>
+    <Property Id="INSTALLDRIVER" Secure="yes" />
+    <?endif?>
     <?endif?>
   </Package>
 </Wix>
