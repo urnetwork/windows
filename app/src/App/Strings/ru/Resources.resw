@@ -8389,6 +8389,10 @@
     <value>+{} GiB/день</value>
     <comment>Call to action</comment>
   </data>
+  <data name="reliability_network_event_not_counted" xml:space="preserve">
+    <value>Событие во всей сети, не учитывается</value>
+    <comment>Network reliability chart: the legend entry beside a subtle shaded band, and the text a hover or tap on the band shows. The band marks a gap in the chart's lines: a stretch when the provider count of the whole network fell fast, so those minutes were set aside for every provider and count against no one. It is not an outage of the reader's own devices. Keep it short: it sits in the legend beside "Reliability Weight" and "Clients".</comment>
+  </data>
   <data name="reliability_settings" xml:space="preserve">
     <value>Поделиться пропускной способностью</value>
     <comment>Call to action</comment>

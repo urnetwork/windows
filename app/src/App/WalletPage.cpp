@@ -118,6 +118,7 @@ void SetStatValue(TextBlock const& value, hstring const& text, bool loaded) {
 
 using ShapeEllipse = winrt::Microsoft::UI::Xaml::Shapes::Ellipse;
 using ShapePolyline = winrt::Microsoft::UI::Xaml::Shapes::Polyline;
+using ShapePath = winrt::Microsoft::UI::Xaml::Shapes::Path;
 
 // The SDK's stable error codes (SnErrorCode*), in the store's words. A code
 // the store has no sentence for shows the SDK's message as it came, so a new
@@ -237,6 +238,93 @@ void PlotSeries(ShapePolyline const& line, std::vector<double> const& values, do
   }
 }
 
+// A stretch of a reliability chart's buckets (urnet::ReliabilityChartRun):
+// the first bucket and the one after the last.
+using ChartRun = std::pair<size_t, size_t>;
+
+std::vector<ChartRun> ChartRuns(std::optional<urnet::ReliabilityChartRunList> const& runs) {
+  std::vector<ChartRun> ranges;
+  if (!runs) return ranges;
+  for (auto const& run : *runs) {
+    if (run.start_index < 0 || run.end_index <= run.start_index) continue;
+    ranges.emplace_back(static_cast<size_t>(run.start_index), static_cast<size_t>(run.end_index));
+  }
+  return ranges;
+}
+
+// The narrowest band over an excused stretch, in DIPs: it shows even when the
+// buckets are a fraction of a pixel apart.
+constexpr double kExcusedBandMinWidth = 3.0;
+
+// A series drawn over a reliability chart's draw runs (PlotRunSeries).
+ShapePath MakeRunSeries(colors::ThemeColor color, double thickness) {
+  ShapePath line;
+  line.Stroke(colors::MakeBrush(color));
+  line.StrokeThickness(thickness);
+  line.StrokeLineJoin(PenLineJoin::Round);
+  line.StrokeStartLineCap(PenLineCap::Round);
+  line.StrokeEndLineCap(PenLineCap::Round);
+  return line;
+}
+
+// `values` as one figure per draw run, so an excused bucket is a gap and never
+// a point. A run of one bucket is a zero-length segment, which the round caps
+// draw as a dot. Empty when there is nothing to draw, as PlotSeries.
+void PlotRunSeries(ShapePath const& line, std::vector<double> const& values,
+                   std::vector<ChartRun> const& drawRuns, double scaleMax, double width,
+                   double height) {
+  PathGeometry geometry;
+  if (values.size() >= 2 && width > 0 && height > 0 && scaleMax > 0) {
+    const double step = width / static_cast<double>(values.size() - 1);
+    auto point = [&](size_t i) {
+      const double y = height - (std::clamp(values[i] / scaleMax, 0.0, 1.0) * height);
+      return winrt::Windows::Foundation::Point{static_cast<float>(i * step),
+                                               static_cast<float>(y)};
+    };
+    for (auto const& [first, end] : drawRuns) {
+      if (values.size() <= first) continue;
+      const size_t last = (std::min)(end, values.size()) - 1;
+      PathFigure figure;
+      figure.StartPoint(point(first));
+      PolyLineSegment segment;
+      if (last == first) segment.Points().Append(point(first));
+      for (size_t i = first + 1; i <= last; ++i) segment.Points().Append(point(i));
+      figure.Segments().Append(segment);
+      figure.IsClosed(false);
+      figure.IsFilled(false);
+      geometry.Figures().Append(figure);
+    }
+  }
+  line.Data(geometry);
+}
+
+// The excused stretches among `bucketCount` buckets, each a band that fills the
+// gap in the lines: from the last drawn bucket before it to the first after it,
+// and at least kExcusedBandMinWidth wide.
+void PlotExcusedBands(ShapePath const& bands, size_t bucketCount,
+                      std::vector<ChartRun> const& excusedRuns, double width, double height) {
+  GeometryGroup group;
+  // two bands that meet stay filled where they overlap
+  group.FillRule(FillRule::Nonzero);
+  if (bucketCount >= 2 && width > 0 && height > 0) {
+    const double step = width / static_cast<double>(bucketCount - 1);
+    for (auto const& [first, end] : excusedRuns) {
+      const double gapStart = static_cast<double>(0 < first ? first - 1 : 0) * step;
+      const double gapEnd = static_cast<double>((std::min)(end, bucketCount - 1)) * step;
+      const double bandWidth =
+          (std::min)((std::max)(gapEnd - gapStart, kExcusedBandMinWidth), width);
+      const double bandStart =
+          std::clamp((gapStart + gapEnd - bandWidth) / 2, 0.0, (std::max)(width - bandWidth, 0.0));
+      RectangleGeometry band;
+      band.Rect(winrt::Windows::Foundation::Rect{static_cast<float>(bandStart), 0.0f,
+                                                 static_cast<float>(bandWidth),
+                                                 static_cast<float>(height)});
+      group.Children().Append(band);
+    }
+  }
+  bands.Data(group);
+}
+
 // One legend entry: a coloured dot and the series name.
 StackPanel LegendItem(colors::ThemeColor color, hstring const& name) {
   StackPanel item;
@@ -257,35 +345,48 @@ StackPanel LegendItem(colors::ThemeColor color, hstring const& name) {
 // clients are on independent scales - they are different quantities and a
 // single axis would flatten whichever is smaller into the floor - which is why
 // each carries its own legend entry rather than a shared y-axis label.
+//
+// The weights and clients draw over the sdk's draw runs (urnet::ReliabilityChart):
+// an excused bucket, a network-wide event that counts against no one, is a gap
+// in both, under a band in the hairline colour that explains itself on hover.
+// The mean does not break.
 UIElement BuildReliabilityChart(std::vector<double> weights, std::vector<double> clients,
-                                double mean) {
+                                double mean, std::vector<ChartRun> drawRuns,
+                                std::vector<ChartRun> excusedRuns) {
   Grid host;
   host.Height(110);
 
   Canvas canvas;
   host.Children().Append(canvas);
 
+  ShapePath bands;
+  bands.Fill(colors::MakeBrush(colors::kBorder));
+  ToolTipService::SetToolTip(bands,
+                             winrt::box_value(Loc("reliability_network_event_not_counted")));
   auto meanLine = MakeSeries(colors::kTextMuted, 1.5, /*dashed=*/true);
-  auto weightLine = MakeSeries(colors::kUrPink, 2.0, false);
-  auto clientLine = MakeSeries(colors::kUrGreen, 2.0, false);
+  auto weightLine = MakeRunSeries(colors::kUrPink, 2.0);
+  auto clientLine = MakeRunSeries(colors::kUrGreen, 2.0);
+  canvas.Children().Append(bands);
   canvas.Children().Append(meanLine);
   canvas.Children().Append(clientLine);
   canvas.Children().Append(weightLine);
 
   // A Canvas has no layout size of its own, so the series can only be plotted
   // once the host has been measured - and again on every resize. The three
-  // lines are held WEAKLY: holding them by value made the handler own strong
-  // references to descendants of the very Grid raising the event, a cycle
-  // that leaked one chart per load for the life of the process.
+  // lines and the bands are held WEAKLY: holding them by value made the handler
+  // own strong references to descendants of the very Grid raising the event, a
+  // cycle that leaked one chart per load for the life of the process.
   auto weakMean = winrt::make_weak(meanLine);
   auto weakWeight = winrt::make_weak(weightLine);
   auto weakClient = winrt::make_weak(clientLine);
-  host.SizeChanged([weights, clients, mean, weakMean, weakWeight, weakClient](
-                       IInspectable const&, SizeChangedEventArgs const& args) {
+  auto weakBands = winrt::make_weak(bands);
+  host.SizeChanged([weights, clients, mean, drawRuns, excusedRuns, weakMean, weakWeight,
+                    weakClient, weakBands](IInspectable const&, SizeChangedEventArgs const& args) {
     auto meanShape = weakMean.get();
     auto weightShape = weakWeight.get();
     auto clientShape = weakClient.get();
-    if (!meanShape || !weightShape || !clientShape) return;  // the chart is gone
+    auto bandsShape = weakBands.get();
+    if (!meanShape || !weightShape || !clientShape || !bandsShape) return;  // the chart is gone
     const double width = args.NewSize().Width;
     const double height = args.NewSize().Height;
     double weightMax = mean;
@@ -293,9 +394,11 @@ UIElement BuildReliabilityChart(std::vector<double> weights, std::vector<double>
     double clientMax = 0;
     for (double v : clients) clientMax = (std::max)(clientMax, v);
     std::vector<double> meanSeries(weights.size(), mean);
+    PlotExcusedBands(bandsShape, (std::max)(weights.size(), clients.size()), excusedRuns, width,
+                     height);
     PlotSeries(meanShape, meanSeries, weightMax, width, height);
-    PlotSeries(weightShape, weights, weightMax, width, height);
-    PlotSeries(clientShape, clients, clientMax, width, height);
+    PlotRunSeries(weightShape, weights, drawRuns, weightMax, width, height);
+    PlotRunSeries(clientShape, clients, drawRuns, clientMax, width, height);
   });
 
   return host;
@@ -371,13 +474,24 @@ urnet::ReliabilityWindow SampleReliability() {
   rw.bucket_duration_seconds = 3600;
   std::vector<double> weights;
   std::vector<int64_t> totals;
+  urnet::BoolList excused;
   for (int i = 0; i < 24; ++i) {
+    // buckets 14 and 15: a network-wide event, filled from the bucket before
+    // as the server fills it, so the preview shows the band
+    const bool eventBucket = i == 14 || i == 15;
+    excused.push_back(eventBucket);
+    if (eventBucket) {
+      weights.push_back(weights.back());
+      totals.push_back(totals.back());
+      continue;
+    }
     weights.push_back(0.35 + 0.45 * std::sin(i * 0.5) * std::sin(i * 0.5) + 0.05 * (i % 3));
     totals.push_back(4 + (i * 7) % 15);
   }
   rw.reliability_weights = weights;
   rw.total_client_counts = totals;
   rw.client_counts = totals;
+  rw.excused = excused;
 
   urnet::CountryMultiplierList countries;
   auto country = [](const char* name, const char* code, double multiplier) {
@@ -3812,7 +3926,19 @@ void WalletPage::ApplyReliability(std::optional<urnet::ReliabilityWindow> window
     for (int64_t v : *rw.total_client_counts) clients.push_back(static_cast<double>(v));
   }
   if (weights.size() >= 2 || clients.size() >= 2) {
-    panel.Children().Append(BuildReliabilityChart(weights, clients, rw.mean_reliability_weight));
+    // how the window draws (urnet::ReliabilityChart): an excused bucket, a
+    // network-wide event that counts against no one, is a gap under a band.
+    // Without an answer every bucket draws, as before the flag.
+    std::vector<ChartRun> drawRuns{{0, (std::max)(weights.size(), clients.size())}};
+    std::vector<ChartRun> excusedRuns;
+    bool showExcusedLegend = false;
+    if (auto const chart = urnet::reliabilityChartOf(rw)) {
+      drawRuns = ChartRuns(chart->draw_runs);
+      excusedRuns = ChartRuns(chart->excused_runs);
+      showExcusedLegend = chart->show_excused_legend;
+    }
+    panel.Children().Append(BuildReliabilityChart(weights, clients, rw.mean_reliability_weight,
+                                                  drawRuns, excusedRuns));
     StackPanel legend;
     legend.Orientation(Orientation::Horizontal);
     legend.Spacing(16);
@@ -3820,6 +3946,11 @@ void WalletPage::ApplyReliability(std::optional<urnet::ReliabilityWindow> window
     legend.Children().Append(LegendItem(colors::kUrGreen, Loc("total_clients")));
     legend.Children().Append(LegendItem(colors::kTextMuted, Loc("average_reliability_2")));
     panel.Children().Append(legend);
+    // the band's meaning, on its own line, only while the chart has one
+    if (showExcusedLegend) {
+      panel.Children().Append(
+          LegendItem(colors::kBorder, Loc("reliability_network_event_not_counted")));
+    }
   }
 
   // Country multipliers, above 1.0 only (iOS NetworkReliabilityView): a
