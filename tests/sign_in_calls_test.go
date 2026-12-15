@@ -51,3 +51,28 @@ func TestSignInCallsCatchAnActivationThatIgnoresTheCall(t *testing.T) {
 			"return browserFlowArmed || keyedCallInFlight;")
 	}, "FAIL a keyed sign-in call that runs keeps the buttons off")
 }
+
+// The negative control: a wallet challenge that hands the call's text on
+// again is caught; and the challenge's callback never hands err itself on.
+func TestWalletChallengeCatchesTheCallsTextHandedOn(t *testing.T) {
+	requireApiSpecFailure(t, "sign-in-calls-tests.cpp", "SignInCalls.h", func(source string) string {
+		return replaceApiOnce(t, "SignInCalls.h", source,
+			"  (void)callText;  // for the log only, never handed on\n  return std::string(kWalletChallengeFailed)",
+			"  return callText + std::string(kWalletChallengeFailed)")
+	}, "never hands on the call's text")
+	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	challenge := functionBody(host, "void SdkHost::RequestWalletChallenge(")
+	if !strings.Contains(challenge, "signin::WalletChallengeError(*err, apierror::FailureOf(err).kind)") ||
+		strings.Contains(challenge, "done(std::nullopt, *err);") {
+		t.Error("SdkHost::RequestWalletChallenge hands the call's text on")
+	}
+	login := stripComments(readAppSource(t, "LoginPage.cpp"))
+	if !strings.Contains(functionBody(login, "hstring LoginPage::MapAuthErrorForDisplay("),
+		"if (const char* key = signin::WalletChallengeFailureKey(error)) {") {
+		t.Error("LoginPage::MapAuthErrorForDisplay does not word a wallet challenge's failure")
+	}
+	if !strings.Contains(functionBody(host, "void SdkHost::SignSolanaForAdd("),
+		"const char* key = signin::WalletChallengeFailureKey(error);") {
+		t.Error("SdkHost::SignSolanaForAdd hands the add sheet a wallet challenge's token as it is")
+	}
+}

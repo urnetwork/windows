@@ -3183,7 +3183,7 @@ void SdkHost::RequestWalletChallenge(
       return;
     }
     if (!result) {
-      done(std::nullopt, "wallet challenge returned no result");
+      done(std::nullopt, signin::WalletChallengeError(std::string(), apierror::kFailed));
       return;
     }
     if (result->error && !result->error->message.empty()) {
@@ -3191,7 +3191,7 @@ void SdkHost::RequestWalletChallenge(
       return;
     }
     if (!result->message_template || result->message_template->empty()) {
-      done(std::nullopt, "wallet challenge returned no message");
+      done(std::nullopt, signin::WalletChallengeError(std::string(), apierror::kFailed));
       return;
     }
     done(*result->message_template, std::string());
@@ -3522,8 +3522,12 @@ void SdkHost::SignSolanaForAdd(
       return;
     }
     if (!message) {
+      // the add sheet shows the error as it is: a failed call's token in
+      // words (SignInCalls.h), a refusal in the server's
+      const char* key = signin::WalletChallengeFailureKey(error);
       done(std::string(), std::string(), std::string(),
-           error.empty() ? std::string("could not fetch wallet challenge") : error);
+           key ? Narrow(Localized(key))
+               : error.empty() ? std::string("could not fetch wallet challenge") : error);
       return;
     }
     SignWithSolanaWallet(provider, *message,

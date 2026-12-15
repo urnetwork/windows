@@ -38,17 +38,25 @@ constexpr const char* CodeSignInFailureKey(std::string_view kind) {
 }
 
 // What a wallet challenge whose call failed hands on as its error (to the
-// wallet sign-in, the wallet sign-up and the add sheet's wallet), from the
-// call's text and the sdk's kind of it. As today: the call's own text.
+// wallet sign-in, the wallet sign-up and the add sheet's wallet): a token
+// that carries the sdk's kind of the call, never the call's text, which was
+// shown as it came (owner decision 5). The screens word the token by its kind
+// (WalletChallengeFailureKey).
+inline constexpr std::string_view kWalletChallengeFailed = "wallet_challenge_failed:";
+
 inline std::string WalletChallengeError(std::string const& callText, std::string_view kind) {
-  (void)kind;
-  return callText;
+  (void)callText;  // for the log only, never handed on
+  return std::string(kWalletChallengeFailed) + std::string(kind.empty() ? apierror::kFailed : kind);
 }
 
-// The line for an error WalletChallengeError made; nullptr for any other.
+// The line for an error WalletChallengeError made: busy, sign in again, else
+// the sign-in screen's own line; nullptr for any other error.
 constexpr const char* WalletChallengeFailureKey(std::string_view error) {
-  (void)error;
-  return nullptr;
+  if (error.substr(0, kWalletChallengeFailed.size()) != kWalletChallengeFailed) return nullptr;
+  if (const char* shared = apierror::SharedKeyFor(error.substr(kWalletChallengeFailed.size()))) {
+    return shared;
+  }
+  return "there_was_an_error_logging_in";
 }
 
 }  // namespace urnw::signin

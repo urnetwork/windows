@@ -63,6 +63,29 @@ void TestAWalletChallengeHandsOnSomething() {
   Check(!text.empty(), "a failed wallet challenge hands on an error");
 }
 
+// ...never the call's text, and the screens word it by its kind.
+void TestAWalletChallengeNeverHandsOnTheCallsText() {
+  const std::string callText = "Post \"https://api.example/auth/wallet-challenge\": synthetic failure";
+  for (const char* kind : {apierror::kFailed, apierror::kRetryShortly, apierror::kNotSent,
+                           apierror::kOutcomeUnknown}) {
+    const std::string error = WalletChallengeError(callText, kind);
+    Check(error.find("synthetic failure") == std::string::npos && error.find("https") == std::string::npos,
+          std::string("a wallet challenge that failed (") + kind + ") never hands on the call's text");
+  }
+  Check(KeyOf(WalletChallengeFailureKey(WalletChallengeError(callText, apierror::kFailed))) ==
+            "there_was_an_error_logging_in",
+        "a failed challenge: the sign-in screen's own line");
+  Check(KeyOf(WalletChallengeFailureKey(WalletChallengeError(callText, apierror::kRetryShortly))) ==
+            apierror::kBusyKey,
+        "a challenge the server couldn't take: busy");
+  Check(KeyOf(WalletChallengeFailureKey(WalletChallengeError(std::string(), ""))) ==
+            "there_was_an_error_logging_in",
+        "a challenge with no answer to read: the sign-in screen's own line");
+  Check(WalletChallengeFailureKey("wallet signing failed") == nullptr &&
+            WalletChallengeFailureKey("Signature does not match the wallet") == nullptr,
+        "any other error is not a challenge's");
+}
+
 }  // namespace
 
 int main() {
@@ -71,6 +94,7 @@ int main() {
   TestACodeSignInWhoseOutcomeIsUnknown();
   TestACodeSignInsPlainFailure();
   TestAWalletChallengeHandsOnSomething();
+  TestAWalletChallengeNeverHandsOnTheCallsText();
   std::cout << (gCases - gFailures) << "/" << gCases << " sign-in call checks passed\n";
   return gFailures == 0 ? 0 : 1;
 }
