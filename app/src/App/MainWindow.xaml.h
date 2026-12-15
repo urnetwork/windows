@@ -686,6 +686,10 @@ struct MainWindow : MainWindowT<MainWindow> {
   winrt::Microsoft::UI::Xaml::Controls::Button phraseShowButton_{nullptr};
   // Show recovery phrase's call runs
   bool regeneratingPhrase_ = false;
+  // the account read again after a regenerate whose outcome was unknown,
+  // before Show recovery phrase is offered again
+  bool phraseRereading_ = false;
+  void RereadAccountForPhrase();
   // the line its last failure left; "" for the notice's own
   winrt::hstring phraseNoticeLine_;
   winrt::Microsoft::UI::Xaml::Controls::Button lowDataWarningUpgrade_{nullptr};

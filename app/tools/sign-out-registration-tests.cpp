@@ -25,6 +25,7 @@
 
 #include "AddSignIn.h"
 #include "ApiErrorKind.h"
+#include "NewAccountSignIn.h"
 #include "ClientLimitNotice.h"
 #include "SessionLimitNotice.h"
 #include "SignOutRun.h"
@@ -35,6 +36,7 @@ namespace add_sign_in = urnw::add_sign_in;
 namespace clientlimit = urnw::clientlimit;
 namespace sessionlimit = urnw::sessionlimit;
 namespace sso = urnw::sso;
+namespace newaccount = urnw::newaccount;
 // The sdk's kind of a call's err (ApiErrorKindSdk.h FailureOf) for the bodies
 // here: a synthetic err names its kind as "kind:<kind>"; any other reads
 // failed, as an error the bridge never handed out does.
@@ -536,7 +538,7 @@ struct SdkHost {
   void LoginWithPassword(const std::string&, const std::string&, std::function<void(AuthResult)>);
   void LoginWithCode(const std::string&, std::function<void(AuthResult)>);
   void LoginWithSeedphrase(const std::string&, std::function<void(AuthResult)>);
-  void VerifyCode(const std::string&, const std::string&, std::function<void(AuthResult)>);
+  void VerifyCode(const std::string&, const std::string&, std::function<void(AuthResult)>, bool = false);
   void StartLogin(const std::string&, std::function<void(LoginRouting)>);
   void CreateNetwork(const CreateNetworkParams&, std::function<void(AuthResult)>);
   void SubmitCreateNetwork(const CreateNetworkParams&, std::optional<urnet::WalletAuthArgs>,

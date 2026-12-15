@@ -518,16 +518,22 @@ void LoginPage::OnFinishSignIn(IInspectable const&, RoutedEventArgs const&) {
   if (finishingSignIn_ || !finishSignInGate_.IsOpen(std::chrono::steady_clock::now())) return;
   finishingSignIn_ = true;
   finishSignInError_ = hstring();
+  // a new account's sign-in goes on to onboarding, as its sign-up would have:
+  // armed before the call, since the signed-in state can reach the window
+  // ahead of this answer (NewAccountSignIn.h)
+  const bool onboards = newaccount::OnboardsAfterFinish(Sdk().UnregisteredSignInIsNewAccount());
+  if (onboards) newNetworkPending_ = true;
   RenderFinishSignIn();
   auto queue = w_.DispatcherQueue();
   auto weak = w_.get_weak();
   // only the client step, with the kept token: never the sign-up again
-  Sdk().RetryRegistration([queue, weak](urnw::AuthResult r) {
-    queue.TryEnqueue([weak, r] {
+  Sdk().RetryRegistration([queue, weak, onboards](urnw::AuthResult r) {
+    queue.TryEnqueue([weak, r, onboards] {
       auto self = weak.get();
       if (!self) return;
       auto& page = self->login();
       page.finishingSignIn_ = false;
+      if (!r.ok && onboards) page.newNetworkPending_ = false;
       if (!r.ok) {
         // by the sdk's kind of the client step's failure, else a refusal's
         // words with the client step's line, never the call's text
@@ -1422,6 +1428,8 @@ void LoginPage::SubmitVerify(std::function<void(signup::Answer)> done) {
   const std::string code = TrimWhitespace(urnw::Narrow(w_.VerifyCodeBox().Text().c_str()));
   auto queue = w_.DispatcherQueue();
   auto weak = w_.get_weak();
+  // a code after a sign-up verifies a new account (NewAccountSignIn.h)
+  const bool newAccount = verifyIsNewNetwork_;
   Sdk().VerifyCode(loginUserAuth_, code, [queue, weak, done = std::move(done)](urnw::AuthResult r) {
     queue.TryEnqueue([weak, r, done] {
       auto self = weak.get();
@@ -1439,7 +1447,7 @@ void LoginPage::SubmitVerify(std::function<void(signup::Answer)> done) {
       // success: the auth state relay swaps the panel for the home view
       page.RenderVerifyStep();
     });
-  });
+  }, newAccount);
 }
 
 void LoginPage::RenderVerifyStep() {

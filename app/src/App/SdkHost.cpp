@@ -1478,14 +1478,14 @@ void SdkHost::SendNetworkCreate(KeptSignUp kept, std::function<void(AuthResult)>
 }
 
 void SdkHost::VerifyCode(const std::string& userAuth, const std::string& code,
-                         std::function<void(AuthResult)> done) {
+                         std::function<void(AuthResult)> done, bool newAccount) {
   const std::uint64_t authEpoch = signOutRun_.Epoch();
   SetRegistrationAuthState(authEpoch, AuthState::Authenticating);
   urnet::AuthVerifyArgs args;
   args.user_auth = userAuth;
   args.verify_code = code;
 
-  api_->authVerify(args, [this, done, authEpoch](std::optional<urnet::AuthVerifyResult> result,
+  api_->authVerify(args, [this, done, authEpoch, newAccount](std::optional<urnet::AuthVerifyResult> result,
                                       std::optional<std::string> err) {
     if (!ContinueAuthAttempt(authEpoch, done)) return;
     if (err || !result) {
@@ -1510,9 +1510,9 @@ void SdkHost::VerifyCode(const std::string& userAuth, const std::string& code,
       return;
     }
     if (result->network && !result->network->by_jwt.empty()) {
-      // the verified account's token is saved before the client step (owner
+      // a new account's token is saved before the client step (owner
       // decision 10)
-      SaveNewAccountSignIn(result->network->by_jwt, false);
+      if (newaccount::SavesOnVerify(newAccount)) SaveNewAccountSignIn(result->network->by_jwt, false);
       RegisterNetworkClient(result->network->by_jwt, done, authEpoch);
       return;
     }
@@ -1847,6 +1847,17 @@ void SdkHost::DiscoverKeptSignUp(std::function<void(signup::Discovery)> done) {
 bool SdkHost::HasUnregisteredSignIn() const {
   std::scoped_lock lock(refusedSignInMutex_);
   return unregisteredSignIn_.has_value();
+}
+
+bool SdkHost::UnregisteredSignInIsNewAccount() const {
+  std::string byJwt;
+  {
+    std::scoped_lock lock(refusedSignInMutex_);
+    if (!unregisteredSignIn_) return false;
+    byJwt = unregisteredSignIn_->byJwt;
+  }
+  std::scoped_lock lock(newAccountMutex_);
+  return newAccount_ && !byJwt.empty() && newAccount_->byJwt == byJwt;
 }
 
 void SdkHost::RetryRegistration(std::function<void(AuthResult)> done) {

@@ -207,4 +207,28 @@ inline const char* RegenerateLineKey(std::string_view kind) {
   return kRegenerateFailedKey;
 }
 
+// After Show recovery phrase's regenerate failed with `kind`: whether the
+// account is read again before Show recovery phrase is offered again. As
+// today: never.
+constexpr bool RereadBeforeOfferingAgain(std::string_view kind) {
+  (void)kind;
+  return false;
+}
+
+// Whether Finish signing in, for a kept sign-in whose account is new
+// (`newAccount`: the saved record's token), goes on to the onboarding flow
+// once it signs in, as the sign-up it finishes would have. As today: never.
+constexpr bool OnboardsAfterFinish(bool newAccount) {
+  (void)newAccount;
+  return false;
+}
+
+// Whether a verify that answered a network saves its token as a new
+// account's sign-in: a verify after a sign-up (`newAccount`), or one of an
+// existing unverified account. As today: always.
+constexpr bool SavesOnVerify(bool newAccount) {
+  (void)newAccount;
+  return true;
+}
+
 }  // namespace urnw::newaccount

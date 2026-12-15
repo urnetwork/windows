@@ -148,3 +148,43 @@ func TestNewAccountSignInPageWiring(t *testing.T) {
 		t.Error("MainWindow.xaml: no PhraseUnconfirmedNotice in the home column")
 	}
 }
+
+// Decision 10's follow-ups go through NewAccountSignIn.h: the regenerate's
+// re-read of the account, Finish signing in's onboarding, and the verify's
+// save.
+func TestNewAccountSignInFollowUpsWiring(t *testing.T) {
+	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
+	if !strings.Contains(functionBody(window, "winrt::fire_and_forget MainWindow::ShowRecoveryPhrase()"),
+		"if (urnw::newaccount::RereadBeforeOfferingAgain(failure.kind)) self->RereadAccountForPhrase();") {
+		t.Error("MainWindow::ShowRecoveryPhrase does not ask NewAccountSignIn.h whether to read the account again")
+	}
+	reread := functionBody(window, "void MainWindow::RereadAccountForPhrase()")
+	for _, want := range []string{"phraseRereading_ = true;", "Sdk().api().getNetworkUser(", "self->phraseRereading_ = false;"} {
+		if !strings.Contains(reread, want) {
+			t.Errorf("MainWindow::RereadAccountForPhrase: missing %s", want)
+		}
+	}
+	if !strings.Contains(functionBody(window, "void MainWindow::ApplyPhraseUnconfirmedNotice()"),
+		"phraseShowButton_.IsEnabled(!regeneratingPhrase_ && !phraseRereading_);") {
+		t.Error("MainWindow::ApplyPhraseUnconfirmedNotice offers Show recovery phrase while the account is read again")
+	}
+	login := stripComments(readAppSource(t, "LoginPage.cpp"))
+	finish := functionBody(login, "void LoginPage::OnFinishSignIn(")
+	for _, want := range []string{
+		"const bool onboards = newaccount::OnboardsAfterFinish(Sdk().UnregisteredSignInIsNewAccount());",
+		"if (onboards) newNetworkPending_ = true;",
+		"if (!r.ok && onboards) page.newNetworkPending_ = false;",
+	} {
+		if !strings.Contains(finish, want) {
+			t.Errorf("LoginPage::OnFinishSignIn: missing %s", want)
+		}
+	}
+	if !strings.Contains(functionBody(login, "void LoginPage::SubmitVerify("), "const bool newAccount = verifyIsNewNetwork_;") {
+		t.Error("LoginPage::SubmitVerify does not tell SdkHost whether the code verifies a new account")
+	}
+	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	if !strings.Contains(functionBody(host, "void SdkHost::VerifyCode("),
+		"if (newaccount::SavesOnVerify(newAccount)) SaveNewAccountSignIn(result->network->by_jwt, false);") {
+		t.Error("SdkHost::VerifyCode does not ask NewAccountSignIn.h whether to save the verified account")
+	}
+}

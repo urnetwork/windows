@@ -3662,7 +3662,7 @@ void MainWindow::ApplyPhraseUnconfirmedNotice() {
   bar.Message(phraseNoticeLine_.empty() ? Loc(urnw::newaccount::kPhraseUnconfirmedKey)
                                         : phraseNoticeLine_);
   phraseShowButton_.Content(winrt::box_value(Loc(urnw::newaccount::kShowPhraseKey)));
-  phraseShowButton_.IsEnabled(!regeneratingPhrase_);
+  phraseShowButton_.IsEnabled(!regeneratingPhrase_ && !phraseRereading_);
   bar.Visibility(Visibility::Visible);
   bar.IsOpen(true);
 }
@@ -3709,12 +3709,32 @@ winrt::fire_and_forget MainWindow::ShowRecoveryPhrase() {
       self->regeneratingPhrase_ = false;
       if (phrase.empty()) {
         // by the sdk's kind, never the call's text: an unknown outcome may
-        // have ended the old phrase, so a new one is offered again
+        // have ended the old phrase, so a new one is offered again, once the
+        // account was read again (NewAccountSignIn.h)
         self->phraseNoticeLine_ = Loc(urnw::newaccount::RegenerateLineKey(failure.kind));
+        if (urnw::newaccount::RereadBeforeOfferingAgain(failure.kind)) self->RereadAccountForPhrase();
         self->ApplyPhraseUnconfirmedNotice();
         return;
       }
       self->ShowRegeneratedPhrase(std::move(phrase));
+      self->ApplyPhraseUnconfirmedNotice();
+    });
+  });
+}
+
+void MainWindow::RereadAccountForPhrase() {
+  if (!Sdk().apiReady()) return;
+  phraseRereading_ = true;
+  auto queue = DispatcherQueue();
+  auto weak = get_weak();
+  Sdk().api().getNetworkUser([queue, weak](std::optional<urnet::GetNetworkUserResult>,
+                                           std::optional<std::string>) {
+    queue.TryEnqueue([weak] {
+      auto self = weak.get();
+      if (!self) return;
+      // Show recovery phrase again, whatever the read found: the account
+      // as it stands, and the settings page's sign-in methods, are read
+      self->phraseRereading_ = false;
       self->ApplyPhraseUnconfirmedNotice();
     });
   });

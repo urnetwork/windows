@@ -839,8 +839,10 @@ class SdkHost {
 
   // Verify-code entry + resend (authVerify / authVerifySend). A successful
   // verify yields the network jwt and registers this device.
+  // `newAccount`: the code follows a sign-up, so its network is a new
+  // account's (NewAccountSignIn.h SavesOnVerify).
   void VerifyCode(const std::string& userAuth, const std::string& code,
-                  std::function<void(AuthResult)> done);
+                  std::function<void(AuthResult)> done, bool newAccount = false);
   // The resend asks for result_errors, so a code the server did not send
   // arrives as AuthVerifySendResult.error rather than as a 200 that reads sent.
   void ResendVerifyCode(const std::string& userAuth,
@@ -960,6 +962,9 @@ class SdkHost {
   // is kept, in memory, until that step runs, another sign-in goes through, or
   // a sign-out: true while there is one.
   bool HasUnregisteredSignIn() const;
+  // The kept unregistered sign-in is the saved new account's (owner decision
+  // 10): Finish signing in finishes a sign-up.
+  bool UnregisteredSignInIsNewAccount() const;
   // A keyed sign-in call runs: an auth code's, an identity token's or a
   // wallet's authLogin, which the sdk may run for up to a minute. The sign-in
   // screen keeps its buttons off on a window activation while one may still
