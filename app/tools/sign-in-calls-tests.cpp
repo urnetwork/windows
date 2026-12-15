@@ -56,6 +56,13 @@ void TestACodeSignInsPlainFailure() {
   Check(CodeSignInFailureKey(apierror::kFailed) == nullptr, "failed: the page's words (auth_code_error)");
 }
 
+// A wallet challenge whose call failed: what it hands on is something the
+// screens word (a refusal's own words are the server's, apart from this).
+void TestAWalletChallengeHandsOnSomething() {
+  const std::string text = WalletChallengeError("synthetic call failure", apierror::kFailed);
+  Check(!text.empty(), "a failed wallet challenge hands on an error");
+}
+
 }  // namespace
 
 int main() {
@@ -63,6 +70,7 @@ int main() {
   TestAKeyedCallKeepsTheButtonsOff();
   TestACodeSignInWhoseOutcomeIsUnknown();
   TestACodeSignInsPlainFailure();
+  TestAWalletChallengeHandsOnSomething();
   std::cout << (gCases - gFailures) << "/" << gCases << " sign-in call checks passed\n";
   return gFailures == 0 ? 0 : 1;
 }

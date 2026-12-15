@@ -41,6 +41,7 @@
 #include "RpcSessionBlob.h"
 #include "SdkErrorId.h"
 #include "SessionLimitNotice.h"  // a sign-in the account's session cap refused
+#include "SignInCalls.h"  // a wallet challenge's failure, by its kind
 #include "SolanaWalletPresentation.h"
 #include "Strings.h"
 #include "SystemProxy.h"
@@ -3177,7 +3178,8 @@ void SdkHost::RequestWalletChallenge(
                                       std::optional<urnet::AuthWalletChallengeResult> result,
                                       std::optional<std::string> err) mutable {
     if (err) {
-      done(std::nullopt, *err);
+      // the call's failure by the sdk's kind, read here (SignInCalls.h)
+      done(std::nullopt, signin::WalletChallengeError(*err, apierror::FailureOf(err).kind));
       return;
     }
     if (!result) {

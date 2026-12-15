@@ -1751,6 +1751,10 @@ hstring LoginPage::MapAuthErrorForDisplay(std::string const& error) {
   if (const char* key = urnw::sessionlimit::SignInRefusalKey(error)) {
     return Loc(key);
   }
+  // a wallet challenge whose call failed, by its kind (SignInCalls.h)
+  if (const char* key = signin::WalletChallengeFailureKey(error)) {
+    return Loc(key);
+  }
   return H(error);
 }
 

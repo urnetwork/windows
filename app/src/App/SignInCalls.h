@@ -14,6 +14,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <string>
 #include <string_view>
 
 #include "ApiErrorKind.h"
@@ -34,6 +35,20 @@ constexpr const char* CodeSignInFailureKey(std::string_view kind) {
   if (apierror::MayHaveTakenEffect(kind)) return "auth_code_outcome_unknown";
   // busy, sign in again; else the page's words
   return apierror::SharedKeyFor(kind);
+}
+
+// What a wallet challenge whose call failed hands on as its error (to the
+// wallet sign-in, the wallet sign-up and the add sheet's wallet), from the
+// call's text and the sdk's kind of it. As today: the call's own text.
+inline std::string WalletChallengeError(std::string const& callText, std::string_view kind) {
+  (void)kind;
+  return callText;
+}
+
+// The line for an error WalletChallengeError made; nullptr for any other.
+constexpr const char* WalletChallengeFailureKey(std::string_view error) {
+  (void)error;
+  return nullptr;
 }
 
 }  // namespace urnw::signin
