@@ -2,9 +2,11 @@
 // an identity token's or a wallet's authLogin, each a keyed operation the sdk
 // may run for up to a minute (sdk API-FOR-APPS section 4).
 //
-// As the screen behaves today: coming back to the window enables the sign-in
-// buttons again whenever a browser flow had them off, and a code sign-in
-// that failed shows the page's words for its answer.
+// A window activation ends a browser flow from the person's side, but not a
+// keyed call that runs: enabling the buttons then let a second tap start
+// another sign-in, and so another session (windows audit WIN-11). A code
+// sign-in whose outcome is unknown may have used its single-use code, so it
+// asks for a new code rather than saying it failed (owner decision 2).
 //
 // SDK-free and WinRT-free, so tools/sign-in-calls-tests.cpp runs it on any
 // host.
@@ -23,15 +25,15 @@ namespace urnw::signin {
 // the person closed never answers. `keyedCallInFlight`: a keyed sign-in call
 // runs (SdkHost::KeyedSignInInFlight).
 constexpr bool ReenableOnActivation(bool browserFlowArmed, bool keyedCallInFlight) {
-  (void)keyedCallInFlight;
-  return browserFlowArmed;
+  return browserFlowArmed && !keyedCallInFlight;
 }
 
 // The line of a code sign-in whose call failed, by the sdk's kind; nullptr for
 // the page's words for its answer (SignInFailureLine with auth_code_error).
 constexpr const char* CodeSignInFailureKey(std::string_view kind) {
-  (void)kind;
-  return nullptr;
+  if (apierror::MayHaveTakenEffect(kind)) return "auth_code_outcome_unknown";
+  // busy, sign in again; else the page's words
+  return apierror::SharedKeyFor(kind);
 }
 
 }  // namespace urnw::signin

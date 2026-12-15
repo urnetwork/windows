@@ -41,3 +41,13 @@ func TestSignInCallsWiring(t *testing.T) {
 		t.Error(`App.vcxproj does not list <ClInclude Include="SignInCalls.h" />`)
 	}
 }
+
+// The negative control: a header that enables the buttons whatever runs is
+// caught.
+func TestSignInCallsCatchAnActivationThatIgnoresTheCall(t *testing.T) {
+	requireApiSpecFailure(t, "sign-in-calls-tests.cpp", "SignInCalls.h", func(source string) string {
+		return replaceApiOnce(t, "SignInCalls.h", source,
+			"return browserFlowArmed && !keyedCallInFlight;",
+			"return browserFlowArmed || keyedCallInFlight;")
+	}, "FAIL a keyed sign-in call that runs keeps the buttons off")
+}

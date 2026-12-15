@@ -34,6 +34,23 @@ void TestAnActivationEndsABrowserFlow() {
   Check(!ReenableOnActivation(false, false), "nothing turned them off: nothing to do");
 }
 
+std::string KeyOf(const char* key) { return key ? key : "(the page's words)"; }
+
+void TestAKeyedCallKeepsTheButtonsOff() {
+  Check(!ReenableOnActivation(true, true),
+        "a keyed sign-in call that runs keeps the buttons off when the window comes back");
+}
+
+void TestACodeSignInWhoseOutcomeIsUnknown() {
+  Check(KeyOf(CodeSignInFailureKey(apierror::kOutcomeUnknown)) == "auth_code_outcome_unknown",
+        "a code sign-in whose outcome is unknown asks for a new code");
+  Check(KeyOf(CodeSignInFailureKey(apierror::kInProgress)) == "auth_code_outcome_unknown",
+        "one in progress: the same");
+  Check(KeyOf(CodeSignInFailureKey(apierror::kRetryShortly)) == apierror::kBusyKey &&
+            KeyOf(CodeSignInFailureKey(apierror::kNotSent)) == apierror::kSignInAgainKey,
+        "busy, and sign in again");
+}
+
 void TestACodeSignInsPlainFailure() {
   Check(CodeSignInFailureKey("") == nullptr, "no failure: the page's words for the answer");
   Check(CodeSignInFailureKey(apierror::kFailed) == nullptr, "failed: the page's words (auth_code_error)");
@@ -43,6 +60,8 @@ void TestACodeSignInsPlainFailure() {
 
 int main() {
   TestAnActivationEndsABrowserFlow();
+  TestAKeyedCallKeepsTheButtonsOff();
+  TestACodeSignInWhoseOutcomeIsUnknown();
   TestACodeSignInsPlainFailure();
   std::cout << (gCases - gFailures) << "/" << gCases << " sign-in call checks passed\n";
   return gFailures == 0 ? 0 : 1;
