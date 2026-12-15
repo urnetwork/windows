@@ -11,6 +11,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <chrono>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -268,6 +269,14 @@ class LoginPage {
   // Continue (signUpTimer_), never their lines.
   void RefreshSignUpControls();
   void StartSignUpTimer();
+  // A step's progress while its flow's call runs: the ring, and "Still
+  // working" once it has run DefaultKeyedCallProgressSettings' while (owner
+  // decision 8; windows audit WIN-13). No timer here ends the call: the sdk's
+  // deadline does.
+  void RenderSignUpProgress(signup::SignUpFlow const& flow,
+                            std::optional<std::chrono::steady_clock::time_point>& startedAt,
+                            winrt::Microsoft::UI::Xaml::Controls::StackPanel const& progress,
+                            winrt::Microsoft::UI::Xaml::Controls::TextBlock const& stillWorking);
   // Draw a step from its flow and the last answer: the controls the flow holds
   // or allows, and the line it says.
   void RenderCreateStep();
@@ -387,6 +396,11 @@ class LoginPage {
   bool instantConfirmPending_ = false;
   // a 1 s tick while a sign-up step's call runs or a wait holds its Continue
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer signUpTimer_{nullptr};
+  // when the create and instant steps' running calls started, for "Still
+  // working"
+  std::optional<std::chrono::steady_clock::time_point> createCallStartedAt_;
+  std::optional<std::chrono::steady_clock::time_point> instantCallStartedAt_;
+  apierror::KeyedCallProgressSettings progressSettings_ = apierror::DefaultKeyedCallProgressSettings();
   // what the title-bar account menu should offer (pushed by ApplyAccountIdentity)
   bool accountGuest_ = false;
   std::string accountNetworkName_;

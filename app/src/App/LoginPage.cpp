@@ -1267,6 +1267,27 @@ void LoginPage::RefreshSignUpControls() {
   w_.VerifyButton().IsEnabled(verifyFlow_->CanContinue() &&
                               (verifyFlow_->FormHeld() || code.size() == kVerifyCodeLength));
   RenderInstantControls();
+  RenderSignUpProgress(*createFlow_, createCallStartedAt_, w_.CreateProgress(),
+                       w_.CreateStillWorkingText());
+  RenderSignUpProgress(*instantFlow_, instantCallStartedAt_, w_.InstantProgress(),
+                       w_.InstantStillWorkingText());
+}
+
+void LoginPage::RenderSignUpProgress(
+    signup::SignUpFlow const& flow, std::optional<std::chrono::steady_clock::time_point>& startedAt,
+    StackPanel const& progress, TextBlock const& stillWorking) {
+  if (!flow.Running()) {
+    startedAt.reset();
+    progress.Visibility(Visibility::Collapsed);
+    stillWorking.Text(hstring());
+    return;
+  }
+  const auto now = std::chrono::steady_clock::now();
+  if (!startedAt) startedAt = now;
+  progress.Visibility(Visibility::Visible);
+  stillWorking.Text(apierror::ShowStillWorking(true, *startedAt, now, progressSettings_)
+                        ? Loc(apierror::kStillWorkingKey)
+                        : hstring());
 }
 
 void LoginPage::StartSignUpTimer() {
@@ -1997,7 +2018,7 @@ void LoginPage::RenderInstantControls() {
 
 void LoginPage::RenderInstantStep() {
   const auto& flow = *instantFlow_;
-  RenderInstantControls();
+  RefreshSignUpControls();
   switch (flow.GetLine()) {
     case signup::Line::None: break;
     case signup::Line::AnswerWords: {

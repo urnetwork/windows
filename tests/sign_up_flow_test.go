@@ -201,3 +201,50 @@ func TestSignUpPageUsesSdkHostsResume(t *testing.T) {
 		t.Error("LoginPage.cpp drops the instant account's client step answer")
 	}
 }
+
+// The create and instant steps show a ring while their keyed call runs, and
+// "Still working" once it has run the setting's while (owner decision 8,
+// windows audit WIN-13); nothing on the page ends the call.
+func TestSignUpStepsShowProgressWhileTheirCallRuns(t *testing.T) {
+	login := stripComments(readAppSource(t, "LoginPage.cpp"))
+	progress := functionBody(login, "void LoginPage::RenderSignUpProgress(")
+	for _, want := range []string{
+		"if (!flow.Running()) {",
+		"progress.Visibility(Visibility::Visible);",
+		"stillWorking.Text(apierror::ShowStillWorking(true, *startedAt, now, progressSettings_)",
+		"? Loc(apierror::kStillWorkingKey)",
+	} {
+		if !strings.Contains(progress, want) {
+			t.Errorf("LoginPage::RenderSignUpProgress: missing %s", want)
+		}
+	}
+	refresh := functionBody(login, "void LoginPage::RefreshSignUpControls()")
+	for _, want := range []string{
+		"RenderSignUpProgress(*createFlow_, createCallStartedAt_, w_.CreateProgress(),",
+		"RenderSignUpProgress(*instantFlow_, instantCallStartedAt_, w_.InstantProgress(),",
+	} {
+		if !strings.Contains(refresh, want) {
+			t.Errorf("LoginPage::RefreshSignUpControls: missing %s", want)
+		}
+	}
+	if !strings.Contains(readAppSource(t, "LoginPage.h"),
+		"apierror::KeyedCallProgressSettings progressSettings_ = apierror::DefaultKeyedCallProgressSettings();") {
+		t.Error("LoginPage.h: the progress line's delay is not the setting's")
+	}
+	markup := readAppSource(t, "MainWindow.xaml")
+	for _, want := range []string{
+		`<StackPanel x:Name="CreateProgress"`, `<TextBlock x:Name="CreateStillWorkingText"`,
+		`<StackPanel x:Name="InstantProgress"`, `<TextBlock x:Name="InstantStillWorkingText"`,
+	} {
+		if !strings.Contains(markup, want) {
+			t.Errorf("MainWindow.xaml: missing %s", want)
+		}
+	}
+	// the sign-up's calls have no timer of the page's: the tick only draws
+	tick := functionBody(login, "void LoginPage::StartSignUpTimer()")
+	for _, forbidden := range []string{"Reset()", "Continue()", "Cancel"} {
+		if strings.Contains(tick, forbidden) {
+			t.Errorf("LoginPage::StartSignUpTimer: %s; a page timer must not end or repeat a keyed call", forbidden)
+		}
+	}
+}
