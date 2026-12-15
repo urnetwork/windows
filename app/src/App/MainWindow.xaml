@@ -4042,6 +4042,15 @@
                                             Style="{StaticResource UrPaneActionPrimaryStyle}"
                                             Click="OnSendFeedback" />
                                 </Grid>
+                                <!-- "Still working…" under Send while the feedback's
+                                     keyed call runs past the setting's while (owner
+                                     decision 8; SettingsPage::OnSendFeedback,
+                                     StillWorkingLine.h). The bar's 12px inset, and
+                                     no room taken until it shows. -->
+                                <TextBlock x:Name="FeedbackStillWorkingText"
+                                           Style="{StaticResource UrSupportingTextStyle}"
+                                           MaxWidth="616" HorizontalAlignment="Left"
+                                           Margin="12,0,12,8" Visibility="Collapsed" />
                                 <!-- KEEP this x:Name: SettingsPage's ctor builds
                                      its Snackbar on it ("thanks for the
                                      feedback" and the send-failure errors). The

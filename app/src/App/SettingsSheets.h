@@ -37,6 +37,7 @@
 #include "GuestConversion.h"
 #include "SdkHost.h"
 #include "SsoButton.h"
+#include "StillWorkingLine.h"  // "Still working" beside a keyed call's busy control
 #include "WalletDisconnectFlow.h"
 
 namespace urnw {
@@ -256,6 +257,9 @@ class AuthCodeSheet : public std::enable_shared_from_this<AuthCodeSheet> {
   winrt::Microsoft::UI::Xaml::Controls::StackPanel codePanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock codeText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock statusText_{nullptr};
+  // "Still working" under Create while the create runs past the setting's
+  // while (owner decision 8)
+  StillWorkingLine stillWorking_;
   std::string code_;
   bool creating_ = false;
 };
@@ -395,6 +399,9 @@ class EmailChangeSheet : public std::enable_shared_from_this<EmailChangeSheet> {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock doneText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock othersText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock errorText_{nullptr};
+  // "Still working" under the line while a step's call runs past the
+  // setting's while (owner decision 8)
+  StillWorkingLine stillWorking_;
 };
 
 // ---- Disconnect the payout wallet (sdk api_sn_wallet_disconnect.go) --------
@@ -452,6 +459,9 @@ class WalletDisconnectSheet : public std::enable_shared_from_this<WalletDisconne
   winrt::Microsoft::UI::Xaml::Controls::TextBlock sentText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBox codeBox_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock errorText_{nullptr};
+  // "Still working" under the line while the code request or the disconnect
+  // runs past the setting's while (owner decision 8)
+  StillWorkingLine stillWorking_;
 };
 
 // ---- Create an account, for a legacy guest network ------------------------

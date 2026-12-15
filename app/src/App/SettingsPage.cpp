@@ -187,7 +187,8 @@ hstring OptionalLine(const char* line) { return line ? Loc(line) : hstring{}; }
 SettingsPage::SettingsPage(winrt::URnetwork::implementation::MainWindow& window)
     : w_(window),
       snackbar_(window.SupportInfo(), window.DispatcherQueue()),
-      accountSnackbar_(window.AccountSnackbar(), window.DispatcherQueue()) {
+      accountSnackbar_(window.AccountSnackbar(), window.DispatcherQueue()),
+      feedbackStillWorking_(window.FeedbackStillWorkingText()) {
   // The Hotspot proxy sheet's snapshots, which SdkHost pushes on the
   // controller's thread or on its opener's: they hop through the dispatcher
   // like every SdkHost push, and resolve the window only on the UI side.
@@ -2797,6 +2798,9 @@ void SettingsPage::OnSendFeedback(IInspectable const&, RoutedEventArgs const&) {
   const std::string sentText = text;
 
   SetFeedbackSending(true);
+  // the send is keyed: the sdk retries it for up to a minute, and the form
+  // says it is still working after a while (owner decision 8)
+  feedbackStillWorking_.Start();
   auto queue = w_.DispatcherQueue();
   auto weak = w_.get_weak();
   Sdk().api().sendFeedback(
@@ -2826,6 +2830,7 @@ void SettingsPage::OnSendFeedback(IInspectable const&, RoutedEventArgs const&) {
           if (!self) return;
           auto& page = self->settings();
           page.SetFeedbackSending(false);
+          page.feedbackStillWorking_.Stop();
           if (!ok) {
             // every failure kind reads as the app's own line, never the
             // transport error's text (it used to show it raw)

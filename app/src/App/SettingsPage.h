@@ -29,6 +29,7 @@
 #include "ServiceSetup.h"
 #include "SettingsSheets.h"
 #include "StatsSheets.h"
+#include "StillWorkingLine.h"  // "Still working" under Send while a feedback send runs long
 #include "SubscriptionState.h"
 #include "Theme.h"
 #include "UpdateChecker.h"
@@ -358,6 +359,9 @@ class SettingsPage {
   bool built_ = false;
   // a feedback send is out (FeedbackSendState.h)
   bool feedbackSending_ = false;
+  // "Still working" under Send while the send runs past the setting's while
+  // (owner decision 8): the markup's FeedbackStillWorkingText
+  urnw::StillWorkingLine feedbackStillWorking_;
   // the why= of the email link that opened the form (PrefillFromCampaign),
   // sent with the next feedback as its email reason and cleared once one is
   // sent; the sdk sends only the emails' reason ids, never free text

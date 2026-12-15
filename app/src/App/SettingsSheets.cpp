@@ -686,6 +686,8 @@ void AuthCodeSheet::Build(XamlRoot const& root) {
   ring_.VerticalAlignment(VerticalAlignment::Center);
   actionRow.Children().Append(ring_);
   content.Children().Append(actionRow);
+  // "Still working" under Create while the create runs long
+  content.Children().Append(stillWorking_.Line());
 
   // The code itself, revealed only after a successful create.
   codePanel_ = StackPanel();
@@ -739,6 +741,9 @@ void AuthCodeSheet::Create() {
   ring_.IsActive(true);
   ring_.Visibility(Visibility::Visible);
   statusText_.Visibility(Visibility::Collapsed);
+  // the create is keyed: the sdk retries it for up to a minute, and the
+  // sheet says it is still working after a while (owner decision 8)
+  stillWorking_.Start();
 
   urnet::AuthCodeCreateArgs args;
   args.duration_minutes = 5;  // matches the "expire after 5 minutes" caption
@@ -770,6 +775,7 @@ void AuthCodeSheet::ApplyResult(std::string const& code, callwords::Words const&
   createButton_.IsEnabled(true);
   ring_.IsActive(false);
   ring_.Visibility(Visibility::Collapsed);
+  stillWorking_.Stop();
 
   if (status.failed) {
     statusText_.Text(status.text.empty() ? Loc(callwords::KeyOr(status, authcode::kScreenKey))
@@ -1647,6 +1653,8 @@ void EmailChangeSheet::Build(XamlRoot const& root) {
   errorText_.Foreground(colors::DangerBrush());
   errorText_.Visibility(Visibility::Collapsed);
   content.Children().Append(errorText_);
+  // "Still working" under the line while a step's call runs long
+  content.Children().Append(stillWorking_.Line());
 
   ScrollViewer scroller;
   scroller.Content(content);
@@ -1668,7 +1676,10 @@ void EmailChangeSheet::Build(XamlRoot const& root) {
   // Nothing waits on the cancel's answer: a change that ended already answers
   // no_change.
   dialog_.Closing([weak = weak_from_this()](auto const&, auto const&) {
-    if (auto self = weak.lock()) self->flow_->Close();
+    if (auto self = weak.lock()) {
+      self->stillWorking_.Stop();
+      self->flow_->Close();
+    }
   });
   Render();
 }
@@ -1691,6 +1702,10 @@ void EmailChangeSheet::SendCodes() {
     return;
   }
   flow_->Send(email);
+  // the request is keyed: the sdk retries it for up to a minute, and the sheet
+  // says it is still working after a while (owner decision 8); Render stops
+  // the line on its answer
+  if (flow_->Busy()) stillWorking_.Start();
   Render();
 }
 
@@ -1704,12 +1719,16 @@ void EmailChangeSheet::Confirm() {
   // the flow sends only the codes still to be entered
   flow_->Confirm(Trim(Narrow(currentCodeBox_.Text().c_str())),
                  Trim(Narrow(newCodeBox_.Text().c_str())));
+  // keyed too, the same line (owner decision 8)
+  if (flow_->Busy()) stillWorking_.Start();
   Render();
 }
 
 void EmailChangeSheet::Render() {
   const emailchange::Step step = flow_->step();
   const bool busy = flow_->Busy();
+  // the call answered: no "Still working"
+  if (!busy) stillWorking_.Stop();
   const bool newEmail = step == emailchange::Step::NewEmail;
   const bool codes = step == emailchange::Step::Codes;
   // a new codes step, or back to the address: the code fields start empty
@@ -1946,6 +1965,9 @@ void WalletDisconnectSheet::Build(XamlRoot const& root) {
   errorText_.Foreground(colors::DangerBrush());
   errorText_.Visibility(Visibility::Collapsed);
   content.Children().Append(errorText_);
+  // "Still working" under the line while the code request or the disconnect
+  // runs long
+  content.Children().Append(stillWorking_.Line());
 
   ScrollViewer scroller;
   scroller.Content(content);
@@ -1968,7 +1990,10 @@ void WalletDisconnectSheet::Build(XamlRoot const& root) {
         if (auto self = weak.lock()) self->SendCode();
       });
   dialog_.Closing([weak = weak_from_this()](auto const&, auto const&) {
-    if (auto self = weak.lock()) self->flow_->Close();
+    if (auto self = weak.lock()) {
+      self->stillWorking_.Stop();
+      self->flow_->Close();
+    }
   });
   Render();
 }
@@ -1988,6 +2013,10 @@ void WalletDisconnectSheet::SendCode() {
     return;
   }
   flow_->SendCode();
+  // the request is keyed: the sdk retries it for up to a minute, and the sheet
+  // says it is still working after a while (owner decision 8); Render stops
+  // the line on its answer
+  if (flow_->Busy()) stillWorking_.Start();
   Render();
 }
 
@@ -2006,12 +2035,16 @@ void WalletDisconnectSheet::Disconnect() {
     return;
   }
   flow_->Disconnect(typed);
+  // keyed too, the same line (owner decision 8)
+  if (flow_->Busy()) stillWorking_.Start();
   Render();
 }
 
 void WalletDisconnectSheet::Render() {
   const bool codeStep = flow_->step() == walletdisconnect::Step::Code;
   const bool busy = flow_->Busy();
+  // the call answered: no "Still working"
+  if (!busy) stillWorking_.Stop();
   // a new code step, or back to Email me a code: the code field starts empty
   if (renderedCode_ != flow_->CodeGeneration()) {
     renderedCode_ = flow_->CodeGeneration();

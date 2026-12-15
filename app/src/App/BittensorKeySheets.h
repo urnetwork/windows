@@ -39,6 +39,7 @@
 #include "BittensorKeyPlatform.h"
 #include "BittensorKeyPresentation.h"
 #include "Sdk.h"
+#include "StillWorkingLine.h"  // "Still working" under Claim now while it runs long
 
 namespace winrt::URnetwork::implementation {
 struct MainWindow;
@@ -186,6 +187,9 @@ class ClaimRelaySheet : public std::enable_shared_from_this<ClaimRelaySheet> {
 
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel actionHost_{nullptr};
+  // "Still working" under Claim now while the claim runs past the setting's
+  // while (owner decision 8)
+  StillWorkingLine stillWorking_;
 };
 
 namespace btkeysheets {

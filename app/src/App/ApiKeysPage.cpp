@@ -165,6 +165,8 @@ void ApiKeyCreateSheet::Build(XamlRoot const& root) {
   ring_.HorizontalAlignment(HorizontalAlignment::Left);
   Automation::AutomationProperties::SetName(ring_, Loc("loading"));
   namePanel_.Children().Append(ring_);
+  // "Still working" under the ring while the create runs long
+  namePanel_.Children().Append(stillWorking_.Line());
   failedText_ = TextBlock();
   failedText_.Text(Loc("api_keys_create_failed"));
   failedText_.FontSize(12);
@@ -279,6 +281,10 @@ void ApiKeyCreateSheet::Submit() {
   const std::optional<std::string> name = flow_.Begin(Narrow(nameBox_.Text().c_str()));
   if (!name) return;
   Render();
+  // the create is keyed: the sdk retries it for up to a minute, and the sheet
+  // says it is still working after a while (owner decision 8); started before
+  // the call, whose failure to start answers at once (Apply)
+  stillWorking_.Start();
   urnet::CreateApiKeyArgs args;
   args.name = *name;
   auto queue = dialog_.DispatcherQueue();
@@ -309,6 +315,7 @@ void ApiKeyCreateSheet::Submit() {
 }
 
 void ApiKeyCreateSheet::Apply(apikeys::CreateOutcome& outcome) {
+  stillWorking_.Stop();
   const bool reload = apikeys::ReloadsListAfter(outcome);
   // the flow takes the key to show it, or wipes it
   flow_.Apply(outcome);
@@ -363,6 +370,8 @@ void ApiKeyCreateSheet::Clear() {
   flow_.Close();
   if (keyText_) keyText_.Text(hstring{});
   if (copiedTimer_) copiedTimer_.Stop();
+  // a create still out answers into a closed sheet: no "Still working"
+  stillWorking_.Stop();
 }
 
 void ApiKeyCreateSheet::Dismiss() {

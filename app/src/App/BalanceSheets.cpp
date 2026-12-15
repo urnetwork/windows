@@ -376,6 +376,8 @@ void RedeemCodeSheet::Build(XamlRoot const& root) {
   errorText_ = MakeText(Loc("invalid_balance_code"), 12, colors::DangerBrush(), true);
   errorText_.Visibility(Visibility::Collapsed);
   formPanel_.Children().Append(errorText_);
+  // "Still working" under the code while the redeem runs long
+  formPanel_.Children().Append(stillWorking_.Line());
 
   // where codes come from: plain text, deliberately no link (macOS parity)
   auto note = MakeText(Loc("balance_code_where_to_buy"), 12, colors::MutedBrush(), true);
@@ -418,6 +420,9 @@ void RedeemCodeSheet::Submit() {
   redeeming_ = true;
   dialog_.IsPrimaryButtonEnabled(false);
   codeBox_.IsEnabled(false);
+  // the redeem is keyed: the sdk retries it for up to a minute, and the sheet
+  // says it is still working after a while (owner decision 8)
+  stillWorking_.Start();
 
   // what the redeem did is the sdk's: the redeem sent as typed, the network's
   // redeemed-code list when it did not credit, and the classification (a lost
@@ -436,6 +441,7 @@ void RedeemCodeSheet::Submit() {
 void RedeemCodeSheet::ApplyResult(
     std::optional<urnet::BalanceCodeRedeemClassification> const& classification) {
   redeeming_ = false;
+  stillWorking_.Stop();
   // no classification is no answer
   const BalanceCodeRedeemNotice notice =
       BalanceCodeRedeemNoticeFor(classification ? classification->outcome : std::string());

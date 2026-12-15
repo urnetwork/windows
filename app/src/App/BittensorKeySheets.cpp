@@ -913,6 +913,8 @@ void ClaimRelaySheet::ApplyState() {
           if (auto self = weak.lock()) self->StartClaimNow();
         });
         children.Append(claim);
+        // "Still working" under Claim now while the claim runs long
+        if (claiming_) children.Append(stillWorking_.Line());
         const hstring note = btkeyviews::ClaimNowNoteText(
             btkey::ClaimNowNoteFor(status.claim_now_available, status.claim_now_period_days,
                                    status.claim_now_reason.value_or(std::string()), status.transfer_floor_tao_rao,
@@ -945,11 +947,16 @@ void ClaimRelaySheet::StartClaimNow() {
   if (claiming_ || !status_ || !status_->claim_now_available || !claimNow_) return;
   claiming_ = true;
   ApplyState();
+  // the claim is keyed: the sdk retries it for up to a minute, and the sheet
+  // says it is still working after a while (owner decision 8); started before
+  // the call, which answers at once without a device
+  stillWorking_.Start();
   claimNow_(status_->coldkey_ss58.value_or(std::string()),
             [weak = weak_from_this()](std::optional<urnet::SnClaimNowResult> result, std::string errorKind) {
               auto self = weak.lock();
               if (!self) return;
               self->claiming_ = false;
+              self->stillWorking_.Stop();
               self->answered_ = true;
               if (!errorKind.empty() || !result) {
                 // the call failed: its kind reads as the sdk's code of that kind

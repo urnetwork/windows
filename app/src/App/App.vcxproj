@@ -611,6 +611,8 @@
     <ClInclude Include="ApiErrorKind.h" />
     <!-- header-only: the sdk's kind of a call's failure, held to the app's copies -->
     <ClInclude Include="ApiErrorKindSdk.h" />
+    <!-- header-only: "Still working…" beside a keyed call's busy control (owner decision 8) -->
+    <ClInclude Include="StillWorkingLine.h" />
     <!-- header-only and WinRT-free: tools/sign-up-flow-tests.cpp runs it -->
     <ClInclude Include="SignUpFlow.h" />
     <!-- header-only and WinRT-free: tools/sign-in-calls-tests.cpp runs it -->
