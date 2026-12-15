@@ -9,6 +9,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
@@ -1513,6 +1514,16 @@ void SettingsPage::LoadNetworkUser() {
       auto self = weak.get();
       if (!self) return;
       auto& page = self->settings();
+      // a remove whose call failed: said only when the list doesn't show it
+      // gone (SignInMethodChange.h)
+      if (auto unconfirmed = std::exchange(page.unconfirmedRemove_, std::nullopt)) {
+        const bool listed =
+            std::find(methods.begin(), methods.end(), *unconfirmed) != methods.end();
+        if (failed || !signinmethod::ListShowsChange(signinmethod::Change::Remove, listed)) {
+          page.settingsSnackbar().Show(Loc(signinmethod::kOutcomeUnknownKey),
+                                       InfoBarSeverity::Warning);
+        }
+      }
       if (failed) {
         page.authTypes_.clear();
         page.emailSignIn_.clear();
@@ -2225,7 +2236,10 @@ void SettingsPage::RemoveAuth(std::string const& authType) {
         // loud, because "the row is still there" is not a diagnosis.
         const signinmethod::Words words =
             signinmethod::WordsFor(signinmethod::Change::Remove, failure);
-        if (!words.text.empty()) {
+        if (words.recheck) {
+          // said once the list read again shows whether it went
+          page.unconfirmedRemove_ = authType;
+        } else if (!words.text.empty()) {
           page.settingsSnackbar().Show(winrt::to_hstring(words.text), InfoBarSeverity::Error);
         } else if (words.key) {
           page.settingsSnackbar().Show(Loc(words.key), InfoBarSeverity::Error);
@@ -2516,6 +2530,9 @@ winrt::fire_and_forget SettingsPage::ShowAddAuthSheet() {
     if (!addAuthSheet_->AddedMessageKey().empty()) {
       snackbar_.Show(Loc(addAuthSheet_->AddedMessageKey()), InfoBarSeverity::Success);
     }
+    // an add that may have gone through says to check the list: read it
+    // again either way
+    LoadNetworkUser();
   } catch (...) {
   }
   addAuthSheet_.reset();

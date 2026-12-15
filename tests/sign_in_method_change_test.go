@@ -42,3 +42,31 @@ func TestSignInMethodChangeWiring(t *testing.T) {
 		t.Error(`App.vcxproj does not list <ClInclude Include="SignInMethodChange.h" />`)
 	}
 }
+
+// The negative control: words that hand a call's failure on as its text
+// again are caught; and the page reads the list again before it says a
+// remove couldn't be confirmed.
+func TestSignInMethodChangeCatchesTheCallsText(t *testing.T) {
+	requireApiSpecFailure(t, "sign-in-method-change-tests.cpp", "SignInMethodChange.h", func(source string) string {
+		return replaceApiOnce(t, "SignInMethodChange.h", source,
+			"return Words{.text = {}, .key = kOutcomeUnknownKey, .recheck = true};",
+			"return Words{.text = failure.callText, .key = nullptr, .recheck = false};")
+	}, "reads the list again, and says it couldn't confirm, never the call's text")
+	settings := stripComments(readAppSource(t, "SettingsPage.cpp"))
+	load := functionBody(settings, "void SettingsPage::LoadNetworkUser()")
+	for _, want := range []string{
+		"if (auto unconfirmed = std::exchange(page.unconfirmedRemove_, std::nullopt)) {",
+		"if (failed || !signinmethod::ListShowsChange(signinmethod::Change::Remove, listed)) {",
+		"Loc(signinmethod::kOutcomeUnknownKey)",
+	} {
+		if !strings.Contains(load, want) {
+			t.Errorf("SettingsPage::LoadNetworkUser: missing %s", want)
+		}
+	}
+	if !strings.Contains(functionBody(settings, "void SettingsPage::RemoveAuth("), "page.unconfirmedRemove_ = authType;") {
+		t.Error("SettingsPage::RemoveAuth does not read the list again before saying a failed remove")
+	}
+	if strings.Contains(functionBody(settings, "void SettingsPage::RemoveAuth("), "failure.callText)") {
+		t.Error("SettingsPage::RemoveAuth shows the call's text")
+	}
+}

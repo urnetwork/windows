@@ -2,10 +2,14 @@
 // through: the add sheet's call (SettingsSheets.cpp SdkAddSignInSession) and
 // the remove's snackbar (SettingsPage::RemoveAuth).
 //
-// As they behave today: the add sheet shows the server's words for a refusal,
-// else busy or sign in again for a call that ran nothing, else "Something
-// went wrong."; the remove shows the refusal's message, else the call's own
-// text, as they came.
+// No call's own text is shown (owner decision 5): a refusal shows the
+// server's words when it wrote some a person can read, else the change's own
+// line; a call that ran nothing is busy or wants a sign-in. add-auth and
+// remove-auth are not keyed in the sdk, so a lost answer reads failed: any
+// other call failure may have made the change, so the list of sign-in methods
+// is read again, and only a list that does not show the change says it
+// couldn't confirm it, to check the list before trying again (owner decision
+// 2; the shared keys of localizations 6395fe3).
 //
 // SDK-free and WinRT-free, so tools/sign-in-method-change-tests.cpp runs it
 // on any host.
@@ -45,21 +49,24 @@ struct Words {
   bool recheck = false;
 };
 
+inline constexpr const char* kAddFailedKey = "sign_in_method_add_failed";
+inline constexpr const char* kRemoveFailedKey = "sign_in_method_remove_failed";
+inline constexpr const char* kOutcomeUnknownKey = "sign_in_method_outcome_unknown";
+
 inline Words WordsFor(Change change, Failure const& failure) {
-  if (change == Change::Remove) {
-    return Words{.text = failure.refused ? failure.refusalMessage : failure.callText,
-                 .key = nullptr,
-                 .recheck = false};
-  }
   if (failure.refused) {
+    // the server's words, else the change's own line; never a bare code
     return failure.refusalWords.empty()
-               ? Words{.text = {}, .key = "something_went_wrong", .recheck = false}
+               ? Words{.text = {},
+                       .key = change == Change::Add ? kAddFailedKey : kRemoveFailedKey,
+                       .recheck = false}
                : Words{.text = failure.refusalWords, .key = nullptr, .recheck = false};
   }
   if (const char* shared = apierror::SharedKeyFor(failure.kind)) {
     return Words{.text = {}, .key = shared, .recheck = false};
   }
-  return Words{.text = {}, .key = "something_went_wrong", .recheck = false};
+  // the call may have made the change: the list read again tells
+  return Words{.text = {}, .key = kOutcomeUnknownKey, .recheck = true};
 }
 
 // After the list was read again: whether it shows the change (the method

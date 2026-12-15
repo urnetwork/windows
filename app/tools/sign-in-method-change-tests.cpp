@@ -42,6 +42,39 @@ void TestARefusalWithWordsShowsThem() {
         "a remove the server refused in words: its words");
 }
 
+std::string KeyOf(Words const& words) { return words.key ? words.key : ""; }
+
+Failure CallFailed(const char* kind) {
+  return Failure{.refused = false, .refusalMessage = {}, .refusalWords = {}, .kind = kind,
+                 .callText = "Post \"https://api.example/auth/remove\": synthetic failure"};
+}
+
+void TestARefusalWithoutWordsIsTheChangesLine() {
+  const Words add = WordsFor(Change::Add, Refused("invalid_auth", ""));
+  Check(add.text.empty() && KeyOf(add) == "sign_in_method_add_failed",
+        "an add refused with no words: the add's line, never the code");
+  const Words remove = WordsFor(Change::Remove, Refused("401 Unauthorized", ""));
+  Check(remove.text.empty() && KeyOf(remove) == "sign_in_method_remove_failed",
+        "a remove refused with no words: the remove's line, never the code");
+}
+
+void TestACallFailureIsNeverItsText() {
+  for (Change change : {Change::Add, Change::Remove}) {
+    const std::string which = change == Change::Add ? "an add" : "a remove";
+    for (const char* kind : {apierror::kFailed, apierror::kOutcomeUnknown, apierror::kInProgress}) {
+      const Words words = WordsFor(change, CallFailed(kind));
+      Check(words.text.empty() && words.recheck && KeyOf(words) == "sign_in_method_outcome_unknown",
+            which + " whose call failed (" + kind +
+                ") reads the list again, and says it couldn't confirm, never the call's text");
+    }
+    Check(KeyOf(WordsFor(change, CallFailed(apierror::kRetryShortly))) == apierror::kBusyKey &&
+              !WordsFor(change, CallFailed(apierror::kRetryShortly)).recheck,
+          which + " the server couldn't take: busy");
+    Check(KeyOf(WordsFor(change, CallFailed(apierror::kNotSent))) == apierror::kSignInAgainKey,
+          which + " not sent: sign in again");
+  }
+}
+
 void TestTheListShowsTheChange() {
   Check(ListShowsChange(Change::Add, true) && !ListShowsChange(Change::Add, false),
         "an add shows as the method listed");
@@ -53,6 +86,8 @@ void TestTheListShowsTheChange() {
 
 int main() {
   TestARefusalWithWordsShowsThem();
+  TestARefusalWithoutWordsIsTheChangesLine();
+  TestACallFailureIsNeverItsText();
   TestTheListShowsTheChange();
   std::cout << (gCases - gFailures) << "/" << gCases << " sign-in method change checks passed\n";
   return gFailures == 0 ? 0 : 1;

@@ -473,6 +473,9 @@ class SettingsPage {
   std::string networkName_;
   std::string deviceName_;
   std::vector<std::string> authTypes_;
+  // a remove whose call failed, said once the list read again does not show
+  // it gone (SignInMethodChange.h)
+  std::optional<std::string> unconfirmedRemove_;
   // the account's email sign-in (urnet::networkUserEmailSignIn), "" for none:
   // the email row offers Change email only with one
   std::string emailSignIn_;
