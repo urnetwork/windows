@@ -43,9 +43,13 @@ struct FeedbackSendFailure {
 };
 
 // `callKind` is the sdk's kind of the call's failure (apierror::FailureOf),
-// "" when the server answered and refused it.
+// "" when the server answered and refused it. A send whose outcome is unknown
+// may have arrived, and a second is a second feedback: it says it couldn't
+// confirm, and to check before sending again (owner decision 2). One that ran
+// nothing says to sign in again or that the service is busy.
 inline FeedbackSendFailure FeedbackSendFailureFor(std::string_view callKind) {
-  static_cast<void>(callKind);
+  if (apierror::MayHaveTakenEffect(callKind)) return {"feedback_send_outcome_unknown", true};
+  if (const char* shared = apierror::SharedKeyFor(callKind)) return {shared, false};
   return {"error_sending_feedback", false};
 }
 
