@@ -247,6 +247,16 @@ int main() {
           std::string("the code \"") + code + "\" does not end the attempt");
   }
 
+  // the crypto invoice's start or requote: a refusal reads by the rule above,
+  // with something_went_wrong as the screen's own line
+  CheckText({screenKey, words}, urnw::CryptoInvoiceFailureTextFor("rate_limited", words),
+            "the crypto invoice's refusal without a line of its own");
+  CheckText({"site_payment_error_plan_unavailable", ""},
+            urnw::CryptoInvoiceFailureTextFor("plan_unavailable", words),
+            "the crypto invoice's refusal with a line of its own");
+  CheckText({screenKey, ""}, urnw::CryptoInvoiceFailureTextFor("", ""),
+            "the crypto invoice's failure with no code and no words");
+
 #if defined(URNW_PAYMENT_REFUSAL_TESTS_SDK)
   // the server's json, through the header's conversions
   {

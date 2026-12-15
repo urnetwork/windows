@@ -1986,8 +1986,7 @@ void UpgradeSheet::RefuseCryptoStart(cryptopay::CryptoInvoiceView const& view) {
   }
   // the surface's own refusal handling: rate limited, offer unavailable,
   // start failed, ... in this app's words (PaymentRefusal.h)
-  const PaymentRefusalText refusal =
-      PaymentRefusalTextFor(view.errorCode, view.errorMessage, "something_went_wrong");
+  const PaymentRefusalText refusal = CryptoInvoiceFailureTextFor(view.errorCode, view.errorMessage);
   ShowCheckoutError(hstring{PaymentRefusalMessage(Localized(refusal.key), Widen(refusal.detail))});
 }
 

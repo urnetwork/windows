@@ -102,6 +102,18 @@ std::optional<PaymentRefusalText> PurchaseReportRefusalFor(const SdkResult& resu
   return PaymentRefusalTextFor(*result.error, screenKey);
 }
 
+// ---- the crypto invoice ------------------------------------------------------
+// The sdk's crypto invoice controller ends a start or a requote that did not
+// go through with its state's error_code and error_message
+// (urnet::CryptoInvoiceState; CryptoPaySdk.h): the server's refusal, by the
+// rule above with the screen's own line, something_went_wrong. The upgrade
+// sheet shows it under the invoice (CryptoPayViews.cpp) and when a start
+// fails (BalanceSheets.cpp UpgradeSheet::RefuseCryptoStart).
+inline PaymentRefusalText CryptoInvoiceFailureTextFor(std::string_view code,
+                                                      const std::string& message) {
+  return PaymentRefusalTextFor(code, message, "something_went_wrong");
+}
+
 // A refusal of the card itself ends the attempt wherever it is answered: the
 // sheet shows it with Try again instead of falling through to its next
 // checkout stage (payment sheet, then embedded checkout, then hosted), which
