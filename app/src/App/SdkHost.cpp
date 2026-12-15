@@ -1027,8 +1027,10 @@ void SdkHost::LoginWithCode(const std::string& authCode,
   SetRegistrationAuthState(authEpoch, AuthState::Authenticating);
   urnet::AuthCodeLoginArgs args;
   args.auth_code = authCode;
+  keyedSignIns_.fetch_add(1, std::memory_order_acq_rel);
   api_->authCodeLogin(args, [this, done, authEpoch](std::optional<urnet::AuthCodeLoginResult> result,
                                          std::optional<std::string> err) {
+    keyedSignIns_.fetch_sub(1, std::memory_order_acq_rel);
     if (!ContinueAuthAttempt(authEpoch, done)) return;
     if (err || !result) {
       const AuthResult r = SignInCallFailed(err, "no result");
@@ -3575,8 +3577,10 @@ void SdkHost::AuthLoginWithSso(const std::string& provider, const std::string& i
     return;
   }
   // The identity token is a bearer credential; nothing below logs the args.
+  keyedSignIns_.fetch_add(1, std::memory_order_acq_rel);
   api_->authLogin(args, [this, provider, idToken, done, authEpoch](std::optional<urnet::AuthLoginResult> result,
                                                         std::optional<std::string> err) {
+    keyedSignIns_.fetch_sub(1, std::memory_order_acq_rel);
     if (!ContinueAuthAttempt(authEpoch, done)) return;
     if (err || !result) {
       const AuthResult r = SignInCallFailed(err, "no result");
@@ -3643,8 +3647,10 @@ void SdkHost::AuthLoginWithWallet(const std::string& address, const std::string&
   // a signature from another account than the address comes back as
   // result.error.code (a 401 error otherwise)
   args.result_errors = true;
+  keyedSignIns_.fetch_add(1, std::memory_order_acq_rel);
   api_->authLogin(args, [this, w, authEpoch, flow](std::optional<urnet::AuthLoginResult> result,
                                                      std::optional<std::string> err) {
+    keyedSignIns_.fetch_sub(1, std::memory_order_acq_rel);
     std::function<void(AuthResult)> done;
     // Logout invalidates the epoch before answering this slot. An older API
     // response must not take the callback of a newer wallet sign-in.

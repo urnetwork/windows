@@ -17,6 +17,7 @@
 #include "MainWindow.xaml.h"
 #include "PageContext.h"
 #include "SessionLimitNotice.h"  // a sign-in the account's session cap refused
+#include "SignInCalls.h"  // a keyed sign-in call's activation rule and code line
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
 #include "SubscriptionBalance.h"
 #include "Strings.h"
@@ -1537,11 +1538,16 @@ void LoginPage::SignInWithAuthCode(std::string code) {
       page.walletSignInInFlight_ = false;
       page.SetWalletSignInEnabled(true);
       if (!r.ok && !r.error.empty()) {
-        // the server's words for a refused code, else the code's line
+        // the sdk's kind of the call's failure (SignInCalls.h), else the
+        // server's words for a refused code, else the code's line
         // (SignInFailureLine)
-        page.ShowLoginErrorFor(LoginStep::Initial,
-                               page.SignInFailureLine(r.error, r.refusalText,
+        if (const char* key = signin::CodeSignInFailureKey(r.failure.kind)) {
+          page.ShowLoginErrorFor(LoginStep::Initial, Loc(key));
+        } else {
+          page.ShowLoginErrorFor(LoginStep::Initial,
+                                 page.SignInFailureLine(r.error, r.refusalText,
                                                       Loc("auth_code_error")));
+        }
         self->NoteReachFailure(r.error);
       }
     });
@@ -1766,7 +1772,9 @@ hstring LoginPage::SignInFailureLine(std::string const& error, std::string const
 // signal, so canceling here would only risk killing a flow still legitimately
 // open in another tab.
 void LoginPage::OnWindowReactivated() {
-  if (!walletSignInInFlight_) return;
+  // ...but not while the flow's keyed sign-in call runs: the browser came
+  // back, and the call may still answer (SignInCalls.h)
+  if (!signin::ReenableOnActivation(walletSignInInFlight_, Sdk().KeyedSignInInFlight())) return;
   walletSignInInFlight_ = false;
   SetWalletSignInEnabled(true);
 }

@@ -431,6 +431,8 @@ struct SdkHost {
   };
   std::optional<KeptSignUp> keptSignUp_;
   std::uint64_t keptSignUpSerial_ = 0;
+  // the keyed sign-in calls running
+  std::atomic<int> keyedSignIns_{0};
   ProbedSignOutRun<DeferredSignIn> signOutRun_;
   std::mutex mutex_, pendingMutex_;
   std::atomic<bool> loggedIn_{true};

@@ -959,6 +959,11 @@ class SdkHost {
   // is kept, in memory, until that step runs, another sign-in goes through, or
   // a sign-out: true while there is one.
   bool HasUnregisteredSignIn() const;
+  // A keyed sign-in call runs: an auth code's, an identity token's or a
+  // wallet's authLogin, which the sdk may run for up to a minute. The sign-in
+  // screen keeps its buttons off on a window activation while one may still
+  // answer (windows audit WIN-11).
+  bool KeyedSignInInFlight() const { return keyedSignIns_.load(std::memory_order_acquire) > 0; }
   // Its client step again, with the same token and epoch. `done` as the
   // first attempt's.
   void RetryRegistration(std::function<void(AuthResult)> done);
@@ -4023,6 +4028,9 @@ class SdkHost {
     std::uint64_t epoch = 0;
   };
   std::optional<UnregisteredSignIn> unregisteredSignIn_;
+  // the keyed sign-in calls running (KeyedSignInInFlight): each adds one as
+  // it is sent and takes it back first thing in its callback
+  std::atomic<int> keyedSignIns_{0};
   // ---- the create step's kept request (SendNetworkCreate) ----
   // The networkCreate args a create step sent, with what names its identity,
   // behind refusedSignInMutex_, until its sign-up has a definitive answer, a
