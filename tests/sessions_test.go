@@ -1219,7 +1219,7 @@ func TestSessionLimitSignInWiring(t *testing.T) {
 		{"void SdkHost::LoginWithPassword(", "api_->authLoginWithPassword("},
 		{"void SdkHost::LoginWithCode(", "api_->authCodeLogin("},
 		{"void SdkHost::StartLogin(", "api_->authLogin("},
-		{"void SdkHost::SubmitCreateNetwork(", "api_->networkCreate("},
+		{"void SdkHost::SendNetworkCreate(", "api_->networkCreate("},
 		{"void SdkHost::VerifyCode(", "api_->authVerify("},
 		{"void SdkHost::LoginWithSeedphrase(", "api_->authLogin("},
 		{"void SdkHost::CreateInstantAccount(", "api_->networkCreate("},

@@ -93,6 +93,18 @@ struct Harness {
   SignUpFlow flow;
 };
 
+Answer Failure(const char* kind, int64_t retryAfterMillis = 0) {
+  Answer answer;
+  answer.failure = apierror::ApiFailure{.kind = kind, .retryAfterMillis = retryAfterMillis};
+  return answer;
+}
+
+Answer DeviceFailure(const char* kind) {
+  Answer answer = Failure(kind);
+  answer.registrationPending = true;
+  return answer;
+}
+
 Answer Refused() {
   Answer answer;
   answer.refused = true;
@@ -143,6 +155,211 @@ void TestAPlainRefusalShowsItsWords() {
   Check(!h.flow.FormHeld(), "a refused form is free");
 }
 
+// ---- WIN-1: a network whose device step failed -----------------------------
+
+void TestASignUpWhoseDeviceStepFailedRegistersOnly() {
+  Harness h(Step::Create);
+  h.flow.Continue();
+  h.session.AnswerWith(DeviceFailure(apierror::kOutcomeUnknown));
+  Check(h.flow.GetState() == State::Registering, "a network whose client step failed: registering");
+  Check(h.flow.GetLine() == Line::DeviceUnconfirmed,
+        "the account exists; couldn't confirm this device signed in");
+  h.flow.Continue();
+  h.session.AnswerWith(Failure(apierror::kFailed));
+  Check(h.flow.GetLine() == Line::DeviceFailed, "a plain failure of the client step: its line");
+  h.flow.Continue();
+  Check(Calls(h.session) == "submit,register,register",
+        "a sign-up whose device step failed registers only, never creates the network again (" +
+            Calls(h.session) + ")");
+  Answer ok;
+  ok.ok = true;
+  h.session.AnswerWith(ok);
+  Check(h.flow.GetState() == State::Done, "the client step signed in: done");
+}
+
+void TestAVerifyWhoseDeviceStepFailedRegistersOnly() {
+  Harness h(Step::Verify);
+  h.flow.Continue();
+  h.session.AnswerWith(DeviceFailure(apierror::kRetryShortly));
+  Check(h.flow.GetLine() == Line::Busy, "the client step was busy: busy");
+  Check(h.flow.FormHeld(), "the used code is not asked for again");
+  h.clock.Advance(1000);
+  h.flow.Continue();
+  Check(Calls(h.session) == "submit,register",
+        "a verify whose device step failed registers only, never verifies the used code again (" +
+            Calls(h.session) + ")");
+}
+
+void TestADeviceStepInProgressWaits() {
+  Harness h(Step::Create);
+  h.flow.Continue();
+  h.session.AnswerWith(DeviceFailure(apierror::kInProgress));
+  h.clock.Advance(4999);
+  Check(!h.flow.CanContinue() && h.flow.WaitMillis() == 1, "in_progress: Continue waits");
+  h.flow.Continue();
+  Check(Calls(h.session) == "submit", "nothing is sent while the first copy may run");
+  h.clock.Advance(1);
+  h.flow.Continue();
+  Check(Calls(h.session) == "submit,register", "after the wait: the client step");
+}
+
+// ---- WIN-2: the instant account's client step after the phrase -------------
+
+void TestTheInstantConfirmRegistersAndSaysWhenItFails() {
+  Harness h(Step::Instant);
+  h.flow.Continue();
+  Answer phrase;
+  phrase.phrase = true;
+  h.session.AnswerWith(phrase);
+  h.flow.ConfirmPhrase();
+  h.session.AnswerWith(Failure(apierror::kOutcomeUnknown));
+  Check(h.flow.GetState() == State::Registering && h.flow.GetLine() == Line::DeviceUnconfirmed,
+        "a client step that failed after the phrase is said, never dropped");
+  h.flow.Continue();
+  Check(Calls(h.session) == "submit,register,register",
+        "Create after it registers the account just made, never a second account (" +
+            Calls(h.session) + ")");
+}
+
+// ---- WIN-3, WIN-4: a sign-up whose answer was lost -------------------------
+
+void TestALostCreateResendsTheRequestAsSent() {
+  Harness h(Step::Create);
+  h.session.waits = true;
+  h.flow.Continue();
+  h.session.AnswerWith(Failure(apierror::kOutcomeUnknown));
+  Check(h.flow.GetState() == State::Waiting && h.flow.GetLine() == Line::OutcomeUnknown,
+        "a lost answer: couldn't confirm the account was created");
+  Check(h.flow.FormHeld(), "the form is held to what was sent");
+  h.flow.Continue();
+  Check(Calls(h.session) == "submit,resend",
+        "Continue resends the waiting request as it was sent, never the form again (" +
+            Calls(h.session) + ")");
+  Answer ok;
+  ok.ok = true;
+  h.session.AnswerWith(ok);
+  Check(h.flow.GetState() == State::Done, "the first copy's account signs in");
+}
+
+void TestBusyHoldsContinueForTheServersWait() {
+  Harness h(Step::Create);
+  h.session.waits = true;
+  h.flow.Continue();
+  h.session.AnswerWith(Failure(apierror::kRetryShortly, 1500));
+  Check(h.flow.GetLine() == Line::Busy, "retry_shortly: busy");
+  h.clock.Advance(1499);
+  h.flow.Continue();
+  Check(Calls(h.session) == "submit", "retry_shortly with 1500 ms: nothing before 1500 ms");
+  h.clock.Advance(1);
+  h.flow.Continue();
+  Check(Calls(h.session) == "submit,resend", "retry_shortly with 1500 ms: the resend at 1500 ms");
+}
+
+void TestALostCreatePastTheWindowIsDiscovered() {
+  Harness found(Step::Create);
+  found.session.waits = true;
+  found.flow.Continue();
+  found.session.AnswerWith(Failure(apierror::kInProgress));
+  found.clock.Advance(5000);
+  found.session.waits = false;
+  found.flow.Continue();
+  Check(Calls(found.session) == "submit,discover",
+        "past the sdk's window, Continue discovers before anything is sent again (" +
+            Calls(found.session) + ")");
+  found.session.Discovered(Discovery::SignIn);
+  Check(found.flow.GetState() == State::Done && found.flow.GetLine() == Line::AccountMayExist,
+        "the account exists: its sign-in, with the notice");
+
+  Harness none(Step::Create);
+  none.session.waits = true;
+  none.flow.Continue();
+  none.session.AnswerWith(Failure(apierror::kOutcomeUnknown));
+  none.session.waits = false;
+  none.flow.Continue();
+  none.session.Discovered(Discovery::NoAccount);
+  Check(none.flow.GetState() == State::Form && !none.flow.FormHeld() &&
+            none.flow.GetLine() == Line::None,
+        "no account has the identity: the form is free again");
+  none.flow.Continue();
+  Check(Calls(none.session) == "submit,discover,submit", "and the next Continue is a new sign-up");
+
+  Harness unsure(Step::Create);
+  unsure.session.waits = true;
+  unsure.flow.Continue();
+  unsure.session.AnswerWith(Failure(apierror::kOutcomeUnknown));
+  unsure.session.waits = false;
+  unsure.flow.Continue();
+  unsure.session.Discovered(Discovery::Failed);
+  Check(unsure.flow.GetState() == State::Waiting && unsure.flow.FormHeld() &&
+            unsure.flow.GetLine() == Line::OutcomeUnknown,
+        "a discovery that can't tell: couldn't confirm, still held");
+}
+
+void TestARefusalAfterALostAnswerIsDiscoveredFirst() {
+  Harness found(Step::Create);
+  found.session.waits = true;
+  found.flow.Continue();
+  found.session.AnswerWith(Failure(apierror::kOutcomeUnknown));
+  found.flow.Continue();
+  found.session.AnswerWith(Refused());
+  Check(Calls(found.session) == "submit,resend,discover",
+        "a refusal after a lost answer is discovered before it is shown (" + Calls(found.session) + ")");
+  found.session.Discovered(Discovery::WalletSignInAgain);
+  Check(found.flow.GetState() == State::Done && found.flow.GetLine() == Line::WalletSignInAgain,
+        "a wallet's account: sign with the wallet again");
+
+  Harness none(Step::Create);
+  none.session.waits = true;
+  none.flow.Continue();
+  none.session.AnswerWith(Failure(apierror::kOutcomeUnknown));
+  none.flow.Continue();
+  none.session.AnswerWith(Refused());
+  none.session.Discovered(Discovery::NoAccount);
+  Check(none.flow.GetState() == State::Form && none.flow.GetLine() == Line::AnswerWords,
+        "no account has the identity: the refusal is the server's to show");
+
+  Harness signedIn(Step::Create);
+  signedIn.session.waits = true;
+  signedIn.flow.Continue();
+  signedIn.session.AnswerWith(Failure(apierror::kOutcomeUnknown));
+  signedIn.flow.Continue();
+  signedIn.session.AnswerWith(Refused());
+  signedIn.session.Discovered(Discovery::SignedIn);
+  Check(signedIn.flow.GetState() == State::Done && signedIn.flow.GetLine() == Line::None,
+        "the discovery signed in to the account: done");
+}
+
+void TestTheInstantFormIsHeldWhileItsSignUpWaits() {
+  Harness h(Step::Instant);
+  h.session.waits = true;
+  h.flow.Open();
+  Check(h.flow.GetState() == State::Waiting && h.flow.GetLine() == Line::Waiting,
+        "a recovery-phrase sign-up that waits when the step opens: Create finishes it");
+  Check(h.flow.FormHeld(), "the instant form is held while its sign-up waits");
+  h.flow.Continue();
+  Check(Calls(h.session) == "resend", "Create resends it");
+  h.session.AnswerWith(Failure(apierror::kOutcomeUnknown));
+  Check(h.flow.GetLine() == Line::OutcomeUnknown && h.flow.FormHeld(),
+        "a lost answer again: couldn't confirm, still held");
+  h.session.waits = false;
+  Check(!h.flow.FormHeld(), "the sdk's window ended: the form is free (owner decision 7)");
+  h.flow.Continue();
+  Check(Calls(h.session) == "resend,submit", "and Create is a new sign-up");
+
+  Harness none(Step::Instant);
+  none.flow.Open();
+  Check(none.flow.GetState() == State::Form && !none.flow.FormHeld(),
+        "nothing waits: the form is the person's");
+}
+
+void TestNotSentSaysSignInAgain() {
+  Harness h(Step::Create);
+  h.flow.Continue();
+  h.session.AnswerWith(Failure(apierror::kNotSent));
+  Check(h.flow.GetState() == State::Form && h.flow.GetLine() == Line::SignInAgain,
+        "not_sent: nothing ran; sign in again");
+}
+
 void TestALateAnswerAfterResetIsDropped() {
   Harness h(Step::Create);
   h.flow.Continue();
@@ -157,14 +374,14 @@ void TestTheLineKeys() {
   Check(std::string(LineKey(Step::Create, Line::OutcomeUnknown)) == "create_network_outcome_unknown" &&
             std::string(LineKey(Step::Instant, Line::OutcomeUnknown)) == "create_instant_outcome_unknown",
         "couldn't confirm the account was created, per step");
-  Check(std::string(LineKey(Step::Create, Line::Waiting)) == "create_network_waiting" &&
+  Check(std::string(LineKey(Step::Create, Line::Waiting)) == "create_network_outcome_unknown" &&
             std::string(LineKey(Step::Instant, Line::Waiting)) == "create_instant_waiting",
-        "a sign-up waits, per step");
+        "a sign-up waits: the instant step's own line, the create step's lost answer's");
   Check(LineKey(Step::Create, Line::Busy) == std::string(apierror::kBusyKey) &&
             LineKey(Step::Verify, Line::SignInAgain) == std::string(apierror::kSignInAgainKey),
         "busy and sign in again are the shared lines");
   Check(std::string(LineKey(Step::Verify, Line::DeviceUnconfirmed)) == "login_client_outcome_unknown" &&
-            std::string(LineKey(Step::Instant, Line::DeviceFailed)) == "login_client_failed",
+            std::string(LineKey(Step::Instant, Line::DeviceFailed)) == "create_network_client_failed",
         "the device step's lines");
   Check(std::string(LineKey(Step::Create, Line::None)).empty() &&
             std::string(LineKey(Step::Create, Line::AnswerWords)).empty(),
@@ -176,6 +393,16 @@ void TestTheLineKeys() {
 int main() {
   TestTheAnswersThatEndAStep();
   TestAPlainRefusalShowsItsWords();
+  TestASignUpWhoseDeviceStepFailedRegistersOnly();
+  TestAVerifyWhoseDeviceStepFailedRegistersOnly();
+  TestADeviceStepInProgressWaits();
+  TestTheInstantConfirmRegistersAndSaysWhenItFails();
+  TestALostCreateResendsTheRequestAsSent();
+  TestBusyHoldsContinueForTheServersWait();
+  TestALostCreatePastTheWindowIsDiscovered();
+  TestARefusalAfterALostAnswerIsDiscoveredFirst();
+  TestTheInstantFormIsHeldWhileItsSignUpWaits();
+  TestNotSentSaysSignInAgain();
   TestALateAnswerAfterResetIsDropped();
   TestTheLineKeys();
   std::cout << (gCases - gFailures) << "/" << gCases << " sign-up flow checks passed\n";

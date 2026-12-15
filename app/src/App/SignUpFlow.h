@@ -6,17 +6,36 @@
 // waits. LoginPage drives it on the UI thread through a Session over SdkHost;
 // the spec drives it over a fake (app/tools/sign-up-flow-tests.cpp).
 //
-// As the steps behave today: the primary button always submits the form
-// again, every failure shows the page's words for its answer, and the
-// instant step's client step runs after the phrase sheet's confirm with its
-// answer dropped.
+// The sdk keeps a sign-up's idempotency key until a definitive answer, and for
+// four minutes resends the first request with that key when the app calls
+// networkCreate again with the same request, byte for byte (sdk API-FOR-APPS
+// section 5; owner decision 3: no second account, no lost phrase). So:
+//   - A create that ended without an answer (outcome_unknown, in_progress, a
+//     503, a server error) leaves the sign-up waiting: the form is held, and
+//     Continue resends the request as it was sent (Session::Resend: the same
+//     wallet signature, referral code and tick), never one built from the
+//     form again (windows audit WIN-3, WIN-4; owner decisions 6, 7).
+//   - Once the sdk no longer holds it, Continue on the create step runs a
+//     discovery sign-in for the identity before anything is sent again; a
+//     refusal that follows an unknown outcome is discovered the same way, as
+//     it may be about the account the first copy made. The instant step has
+//     no identity to discover: its form is free again.
+//   - A create or verify that answered a network whose client step failed
+//     keeps the network: Continue runs only this device's client step
+//     (Session::Register), never the create or the verify again, whose key
+//     the success retired (WIN-1). The instant step's client step runs after
+//     the phrase sheet's confirm, and a failure there is said, never dropped
+//     (WIN-2).
+//   - in_progress and retry_shortly hold Continue (apierror::RetryGate).
 //
 // The words of a refusal the server answered, and of the app's own failures,
 // stay the page's (Line::AnswerWords, LoginPage::SignInFailureLine): only the
 // lines here are the flow's.
 //
 // SDK-free and WinRT-free. UI thread only. Each call's answer carries the
-// flow's generation: an answer to a call made before Reset is dropped here.
+// flow's generation: an answer to a call made before Reset is dropped here
+// (SdkHost applied it already: a sign-in, a kept network token, the sdk's
+// waiting sign-up).
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -131,11 +150,13 @@ inline const char* LineKey(Step step, Line line) {
       return step == Step::Instant ? "create_instant_outcome_unknown"
                                    : "create_network_outcome_unknown";
     case Line::Waiting:
-      return step == Step::Instant ? "create_instant_waiting" : "create_network_waiting";
+      // the create step keeps its whole first request, so its waiting line
+      // is its lost answer's: try again unchanged
+      return step == Step::Instant ? "create_instant_waiting" : "create_network_outcome_unknown";
     case Line::Busy: return apierror::kBusyKey;
     case Line::SignInAgain: return apierror::kSignInAgainKey;
     case Line::DeviceUnconfirmed: return "login_client_outcome_unknown";
-    case Line::DeviceFailed: return "login_client_failed";
+    case Line::DeviceFailed: return "create_network_client_failed";
     case Line::AccountMayExist: return "create_network_account_may_exist";
     case Line::WalletSignInAgain: return "create_network_wallet_sign_in_again";
     case Line::None:
@@ -162,20 +183,44 @@ class SignUpFlow {
   // The step opened. A sign-up the sdk still holds (an earlier visit's, or a
   // recovery-phrase sign-up from before a restart) holds the form, and
   // Continue finishes it.
-  void Open() {}
+  void Open() {
+    if (state_ == State::Calling || state_ == State::Registering ||
+        state_ == State::PhraseShown) {
+      return;
+    }
+    if (step_ != Step::Verify && session_.SignUpWaits()) {
+      state_ = State::Waiting;
+      line_ = Line::Waiting;
+      uncertain_ = true;
+    }
+  }
 
   // The step's primary button.
   void Continue() {
     if (!CanContinue()) return;
-    Call(&Session::Submit);
+    switch (state_) {
+      case State::Registering: Register(); return;
+      case State::Waiting:
+        if (session_.SignUpWaits()) {
+          Call(&Session::Resend);
+        } else if (step_ == Step::Create && uncertain_) {
+          // the sdk no longer holds a sign-up that may have made the account
+          Discover();
+        } else {
+          // nothing may have been made, or the instant sign-up's window
+          // ended: a new sign-up
+          uncertain_ = false;
+          Call(&Session::Submit);
+        }
+        return;
+      default: Call(&Session::Submit); return;
+    }
   }
 
   // Instant: the phrase sheet was confirmed: this device's client step.
   void ConfirmPhrase() {
     if (state_ != State::PhraseShown) return;
-    // the step is left as it was, Create enabled
-    state_ = State::Form;
-    session_.Register([](Answer) {});
+    Register();
   }
 
   // Instant: the sheet went away unconfirmed. The network is the sdk's and
@@ -192,6 +237,8 @@ class SignUpFlow {
     state_ = State::Form;
     line_ = Line::None;
     discovery_ = Discovery::None;
+    uncertain_ = false;
+    refusalDiscovered_ = false;
     failure_ = apierror::ApiFailure{};
     gate_.Clear();
   }
@@ -204,11 +251,21 @@ class SignUpFlow {
   bool Running() const { return state_ == State::Calling; }
   // false while a call runs, the gate holds, the sheet shows or the flow is
   // done
-  bool CanContinue() const { return state_ == State::Form && gate_.IsOpen(now_()); }
+  bool CanContinue() const {
+    return (state_ == State::Form || state_ == State::Waiting || state_ == State::Registering) &&
+           gate_.IsOpen(now_());
+  }
   // how long the gate still holds Continue, in milliseconds
   int64_t WaitMillis() const { return gate_.RemainingMillis(now_()); }
-  // The form's fields are held to what was sent.
-  bool FormHeld() const { return false; }
+  // The form's fields are held to what was sent: a changed field would be a
+  // new sign-up (for a recovery phrase, a second account), and a network
+  // that exists needs no form. A waiting recovery-phrase sign-up frees its
+  // form once the sdk no longer holds it (owner decision 7); a waiting create
+  // stays held until its discovery has run.
+  bool FormHeld() const {
+    if (state_ == State::Waiting && step_ == Step::Instant) return session_.SignUpWaits();
+    return state_ != State::Form && state_ != State::Done;
+  }
 
  private:
   using Submitter = void (Session::*)(std::function<void(Answer)>);
@@ -223,22 +280,138 @@ class SignUpFlow {
     });
   }
 
+  void Register() {
+    state_ = State::Calling;
+    line_ = Line::None;
+    const uint64_t generation = generation_;
+    session_.Register([this, generation](Answer answer) {
+      if (generation != generation_) return;
+      OnRegisterAnswer(answer);
+    });
+  }
+
+  void Discover() {
+    state_ = State::Calling;
+    line_ = Line::None;
+    const uint64_t generation = generation_;
+    session_.Discover([this, generation](Discovery discovery) {
+      if (generation != generation_) return;
+      OnDiscovery(discovery);
+    });
+  }
+
   void OnAnswer(Answer const& answer) {
     failure_ = answer.failure;
     if (answer.ok || answer.verificationRequired) {
       state_ = State::Done;
       line_ = Line::None;
+      uncertain_ = false;
       return;
     }
     if (answer.phrase) {
       state_ = State::PhraseShown;
       line_ = Line::None;
+      uncertain_ = false;
       return;
     }
-    // every failure, a failed client step included: the page's words, and
-    // the form submits again
-    state_ = State::Form;
-    line_ = Line::AnswerWords;
+    if (answer.registrationPending) {
+      OnRegisterAnswer(answer);
+      return;
+    }
+    if (answer.refused) {
+      // a refusal after an unknown outcome may be of the account the first
+      // copy made ("Network name not available"): discover it first
+      if (uncertain_ && step_ == Step::Create) {
+        refusalDiscovered_ = true;
+        Discover();
+        return;
+      }
+      state_ = State::Form;
+      line_ = Line::AnswerWords;
+      uncertain_ = false;
+      return;
+    }
+    const std::string& kind = answer.failure.kind;
+    if (kind.empty()) {
+      // the app's own flow failed (a wallet's signing, a sign-out meanwhile)
+      state_ = uncertain_ ? State::Waiting : State::Form;
+      line_ = Line::AnswerWords;
+      return;
+    }
+    if (kind == apierror::kNotSent || step_ == Step::Verify) {
+      state_ = State::Form;
+      line_ = kind == apierror::kNotSent ? Line::SignInAgain : Line::AnswerWords;
+      return;
+    }
+    // the sdk holds the sign-up: hold the form, and say what can be said
+    state_ = State::Waiting;
+    gate_.Note(answer.failure, now_());
+    if (apierror::MayHaveTakenEffect(kind)) {
+      uncertain_ = true;
+      line_ = Line::OutcomeUnknown;
+    } else if (kind == apierror::kRetryShortly) {
+      line_ = uncertain_ ? Line::OutcomeUnknown : Line::Busy;
+    } else {
+      line_ = uncertain_ ? Line::OutcomeUnknown : Line::AnswerWords;
+    }
+  }
+
+  void OnRegisterAnswer(Answer const& answer) {
+    failure_ = answer.failure;
+    if (answer.ok) {
+      state_ = State::Done;
+      line_ = Line::None;
+      return;
+    }
+    state_ = State::Registering;
+    uncertain_ = false;
+    gate_.Note(answer.failure, now_());
+    switch (apierror::ReactionFor(answer.failure.kind)) {
+      case apierror::Reaction::Recheck:
+      case apierror::Reaction::WaitThenRecheck: line_ = Line::DeviceUnconfirmed; return;
+      case apierror::Reaction::Busy: line_ = Line::Busy; return;
+      case apierror::Reaction::SignInAgain: line_ = Line::SignInAgain; return;
+      case apierror::Reaction::Failed: line_ = Line::DeviceFailed; return;
+      case apierror::Reaction::None:
+        // a refusal (the client limit's, the session cap's) or the app's own
+        // failure: its words, with the device's line for none
+        line_ = Line::AnswerWords;
+        return;
+    }
+  }
+
+  void OnDiscovery(Discovery discovery) {
+    discovery_ = discovery;
+    const bool afterRefusal = std::exchange(refusalDiscovered_, false);
+    switch (discovery) {
+      case Discovery::SignedIn:
+        state_ = State::Done;
+        line_ = Line::None;
+        uncertain_ = false;
+        return;
+      case Discovery::SignIn:
+        state_ = State::Done;
+        line_ = Line::AccountMayExist;
+        uncertain_ = false;
+        return;
+      case Discovery::WalletSignInAgain:
+        state_ = State::Done;
+        line_ = Line::WalletSignInAgain;
+        uncertain_ = false;
+        return;
+      case Discovery::NoAccount:
+        // no account has the identity: the form is a new sign-up again, and
+        // a refusal that led here is the server's to show
+        state_ = State::Form;
+        line_ = afterRefusal ? Line::AnswerWords : Line::None;
+        uncertain_ = false;
+        return;
+      case Discovery::Failed:
+      case Discovery::None:
+        state_ = State::Waiting;
+        line_ = Line::OutcomeUnknown;
+        return;
+    }
   }
 
   Session& session_;
@@ -248,6 +421,12 @@ class SignUpFlow {
   Line line_ = Line::None;
   Discovery discovery_ = Discovery::None;
   apierror::ApiFailure failure_;
+  // an answer of this sign-up was lost: the first copy may have made the
+  // account, so a refusal is discovered before it is shown
+  bool uncertain_ = false;
+  // the discovery running was for a refusal, which shows if no account has
+  // the identity
+  bool refusalDiscovered_ = false;
   uint64_t generation_ = 0;
   Now now_;
 };

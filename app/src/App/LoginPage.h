@@ -247,6 +247,27 @@ class LoginPage {
   void SubmitCreate(std::function<void(signup::Answer)> done);
   void SubmitVerify(std::function<void(signup::Answer)> done);
   void SubmitInstant(std::function<void(signup::Answer)> done);
+  // The create step's kept request, sent again as it was (SdkHost::
+  // ResendCreateNetwork), answering its flow.
+  void ResendCreate(std::function<void(signup::Answer)> done);
+  // A step's client step alone: the instant account's first, after its phrase
+  // (ConfirmInstantAccount), else the kept sign-in's (RetryRegistration).
+  void RegisterDevice(signup::Step step, std::function<void(signup::Answer)> done);
+  // The create step's discovery sign-in (SdkHost::DiscoverKeptSignUp), and
+  // where it takes the page: a sign-in step with the notice, the wallet's
+  // sign-in, or back to the form.
+  void DiscoverSignUp(std::function<void(signup::Discovery)> done);
+  void ApplyCreateDiscovery(signup::Discovery discovery);
+  // the identity the create step signs up (SdkHost::CreateWaitsFor)
+  urnw::CreateNetworkParams CreateIdentity() const;
+  // The form a waiting sign-up sent, drawn back from what the sdk holds
+  // (SdkHost::WaitingSignUpOf), as the step opens with its form held.
+  void ShowWaitingCreateForm();
+  void ShowWaitingInstantForm();
+  // The sign-up steps' controls again while a call runs or a wait holds
+  // Continue (signUpTimer_), never their lines.
+  void RefreshSignUpControls();
+  void StartSignUpTimer();
   // Draw a step from its flow and the last answer: the controls the flow holds
   // or allows, and the line it says.
   void RenderCreateStep();
@@ -361,6 +382,11 @@ class LoginPage {
   urnw::AuthResult verifyAnswer_;
   std::string instantAnswerError_;
   std::string instantAnswerRefusalText_;
+  // the phrase sheet was confirmed: the instant step's next client step is
+  // the confirm's (ConfirmInstantAccount), every later one a retry
+  bool instantConfirmPending_ = false;
+  // a 1 s tick while a sign-up step's call runs or a wait holds its Continue
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer signUpTimer_{nullptr};
   // what the title-bar account menu should offer (pushed by ApplyAccountIdentity)
   bool accountGuest_ = false;
   std::string accountNetworkName_;

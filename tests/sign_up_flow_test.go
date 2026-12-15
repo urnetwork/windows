@@ -58,3 +58,146 @@ func TestSignUpStepsGoThroughTheirFlows(t *testing.T) {
 		t.Error(`App.vcxproj does not list <ClInclude Include="SignUpFlow.h" />`)
 	}
 }
+
+// The negative controls: a flow whose Continue after a failed client step
+// creates the network again (WIN-1), one whose resend builds the request from
+// the form again (WIN-3), and one that never holds the form (WIN-4, owner
+// decision 7) are each caught.
+func TestSignUpFlowCatchesACreateAfterTheNetworkExists(t *testing.T) {
+	requireApiSpecFailure(t, "sign-up-flow-tests.cpp", "SignUpFlow.h", func(source string) string {
+		return replaceApiOnce(t, "SignUpFlow.h", source,
+			"case State::Registering: Register(); return;",
+			"case State::Registering: Call(&Session::Submit); return;")
+	}, "FAIL a sign-up whose device step failed registers only", "FAIL Create after it registers the account just made")
+}
+
+func TestSignUpFlowCatchesAResendBuiltFromTheForm(t *testing.T) {
+	requireApiSpecFailure(t, "sign-up-flow-tests.cpp", "SignUpFlow.h", func(source string) string {
+		return replaceApiOnce(t, "SignUpFlow.h", source,
+			"        if (session_.SignUpWaits()) {\n          Call(&Session::Resend);",
+			"        if (session_.SignUpWaits()) {\n          Call(&Session::Submit);")
+	}, "FAIL Continue resends the waiting request as it was sent")
+}
+
+func TestSignUpFlowCatchesAFormThatIsNeverHeld(t *testing.T) {
+	requireApiSpecFailure(t, "sign-up-flow-tests.cpp", "SignUpFlow.h", func(source string) string {
+		return replaceApiOnce(t, "SignUpFlow.h", source,
+			"  bool FormHeld() const {\n",
+			"  bool FormHeld() const {\n    if (step_ != Step::Verify) return false;\n")
+	}, "FAIL the instant form is held while its sign-up waits", "FAIL the form is held to what was sent")
+}
+
+// SdkHost's side: a failed client step keeps the network's token and only
+// RetryRegistration runs it again; the create's request is kept as it was
+// sent until an answer, and resent as it is; the kinds are read in the
+// callbacks; the sdk's waiting sign-up is read through PendingSignUp. The
+// production bodies run in tests/sign_out_registration_test.go
+// (TestAFailedClientStepKeepsTheNetworkForItsRetry,
+// TestALostCreateIsResentAsItWasSent there).
+func TestSignUpSdkHostKeepsWhatAResumeNeeds(t *testing.T) {
+	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	for _, check := range []struct {
+		signature string
+		wants     []string
+	}{
+		{"AuthResult SignInCallFailed(", []string{"r.failure = apierror::FailureOf(err);"}},
+		{"void SdkHost::RegisterNetworkClient(", []string{
+			"unregisteredSignIn_ = UnregisteredSignIn{byJwt, signOutEpoch};",
+			"r.registrationPending = true;",
+			"unregisteredSignIn_.reset();",
+		}},
+		{"void SdkHost::SubmitCreateNetwork(", []string{
+			"kept.walletAddress = walletAuth->wallet_address.value_or(std::string());",
+			"kept.authJwt = *pendingAuthJwt_;",
+			"kept.userAuth = params.userAuth;",
+			"SendNetworkCreate(std::move(kept), std::move(done));",
+		}},
+		{"void SdkHost::SendNetworkCreate(", []string{
+			"keptSignUp_ = std::move(kept);",
+			"api_->networkCreate(args,",
+			"if (keptSignUp_ && keptSignUp_->serial == serial) keptSignUp_.reset();",
+		}},
+		{"void SdkHost::ResendCreateNetwork(", []string{"SendNetworkCreate(std::move(*kept), std::move(done));"}},
+		{"void SdkHost::RetryRegistration(", []string{"RegisterNetworkClient(kept->byJwt, done, kept->epoch);"}},
+		{"std::optional<SdkHost::WaitingSignUp> SdkHost::WaitingSignUpOf(", []string{
+			"pending = api_->pendingSignUp(seedphrase);",
+			"out.productUpdates = !pending->product_updates_opt_out;",
+		}},
+		{"bool SdkHost::CreateWaitsFor(", []string{"return WaitingSignUpOf(false).has_value();"}},
+		{"void SdkHost::DiscoverKeptSignUp(", []string{
+			"decided(signup::Discovery::WalletSignInAgain);",
+			"AuthLoginWithSso(kept->ssoProvider, kept->authJwt,",
+			"StartLogin(kept->userAuth,",
+		}},
+		{"void SdkHost::CreateInstantAccount(", []string{"out.failure = failed.failure;"}},
+	} {
+		body := functionBody(host, check.signature)
+		if body == "" {
+			t.Errorf("SdkHost.cpp no longer defines %s", check.signature)
+			continue
+		}
+		for _, want := range check.wants {
+			if !strings.Contains(body, want) {
+				t.Errorf("%s: missing %s", check.signature, want)
+			}
+		}
+	}
+	// a sign-out and a network switch forget both
+	if !strings.Contains(functionBody(host, "void SdkHost::Logout() {"), "unregisteredSignIn_.reset();") ||
+		!strings.Contains(functionBody(host, "void SdkHost::SignOutTailLocked() {"), "keptSignUp_.reset();") {
+		t.Error("a sign-out does not forget the kept sign-up and the unregistered sign-in")
+	}
+	if strings.Count(host, "keptSignUp_.reset();") < 4 || strings.Count(host, "unregisteredSignIn_.reset();") < 3 {
+		t.Error("SdkHost.cpp: the kept sign-up and the unregistered sign-in are not forgotten where they end")
+	}
+}
+
+// The page's side: a step's client step, resend and discovery are SdkHost's
+// RetryRegistration, ResendCreateNetwork and DiscoverKeptSignUp; the
+// instant confirm is the first client step; a waiting sign-up's form is held
+// and drawn back from the sdk; and the instant step's waiting is the sdk's
+// recovery-phrase sign-up (B-5).
+func TestSignUpPageUsesSdkHostsResume(t *testing.T) {
+	login := stripComments(readAppSource(t, "LoginPage.cpp"))
+	for _, check := range []struct{ signature, want string }{
+		{"void LoginPage::ResendCreate(", "Sdk().ResendCreateNetwork("},
+		{"void LoginPage::RegisterDevice(", "Sdk().ConfirmInstantAccount(std::move(answered));"},
+		{"void LoginPage::RegisterDevice(", "Sdk().RetryRegistration(std::move(answered));"},
+		{"void LoginPage::DiscoverSignUp(", "Sdk().DiscoverKeptSignUp("},
+		{"void LoginPage::ShowWaitingCreateForm(", "Sdk().WaitingSignUpOf(false)"},
+		{"void LoginPage::ShowWaitingInstantForm(", "w_.InstantProductUpdatesCheck().IsChecked(waiting->productUpdates);"},
+		{"void LoginPage::RefreshSignUpControls(", "w_.ProductUpdatesCheck().IsEnabled(!createHeld);"},
+		{"void LoginPage::RenderInstantControls(", "w_.InstantProductUpdatesCheck().IsEnabled(!held && !flow.Running());"},
+		{"void LoginPage::EnterCreateStep(", "if (createFlow_->FormHeld()) ShowWaitingCreateForm();"},
+		{"void LoginPage::OnCreateInstantAccount(", "if (instantFlow_->FormHeld()) ShowWaitingInstantForm();"},
+	} {
+		if !strings.Contains(functionBody(login, check.signature), check.want) {
+			t.Errorf("%s: missing %s", check.signature, check.want)
+		}
+	}
+	session := functionBody(login, "class LoginPage::SignUpSession final : public signup::Session")
+	for _, want := range []string{
+		"case signup::Step::Create: return Sdk().CreateWaitsFor(page_.CreateIdentity());",
+		"case signup::Step::Instant: return Sdk().WaitingSignUpOf(true).has_value();",
+		"page_.ResendCreate(std::move(done));",
+		"page_.RegisterDevice(step_, std::move(done));",
+		"page_.DiscoverSignUp(std::move(done));",
+	} {
+		if !strings.Contains(session, want) {
+			t.Errorf("LoginPage::SignUpSession: missing %s", want)
+		}
+	}
+	answer := functionBody(login, "signup::Answer AnswerOf(urnw::AuthResult const& r)")
+	for _, want := range []string{
+		"answer.registrationPending = r.registrationPending;",
+		"answer.failure = r.failure;",
+	} {
+		if !strings.Contains(answer, want) {
+			t.Errorf("AnswerOf: missing %s", want)
+		}
+	}
+	// the confirm's answer is the flow's, never dropped (WIN-2)
+	if strings.Contains(login, "ConfirmInstantAccount([](urnw::AuthResult) {})") {
+		t.Error("LoginPage.cpp drops the instant account's client step answer")
+	}
+}

@@ -24,6 +24,7 @@
 #include <vector>
 
 #include "AddSignIn.h"
+#include "ApiErrorKind.h"
 #include "ClientLimitNotice.h"
 #include "SessionLimitNotice.h"
 #include "SignOutRun.h"
@@ -34,6 +35,20 @@ namespace add_sign_in = urnw::add_sign_in;
 namespace clientlimit = urnw::clientlimit;
 namespace sessionlimit = urnw::sessionlimit;
 namespace sso = urnw::sso;
+// The sdk's kind of a call's err (ApiErrorKindSdk.h FailureOf) for the bodies
+// here: a synthetic err names its kind as "kind:<kind>"; any other reads
+// failed, as an error the bridge never handed out does.
+namespace apierror {
+using urnw::apierror::ApiFailure;
+inline ApiFailure FailureOf(const std::optional<std::string>& err) {
+  if (!err) return ApiFailure{};
+  const std::string prefix = "kind:";
+  if (err->rfind(prefix, 0) == 0) {
+    return ApiFailure{.kind = err->substr(prefix.size()), .retryAfterMillis = 0};
+  }
+  return ApiFailure{.kind = urnw::apierror::kFailed, .retryAfterMillis = 0};
+}
+}  // namespace apierror
 int failures = 0;
 int checks = 0;
 void Check(bool ok, const std::string& message) {
@@ -237,6 +252,8 @@ struct AuthResult {
   bool apiFailed = false;
   std::string refusalText = {};
   std::string verifyRefusalKind = {};
+  urnw::apierror::ApiFailure failure = {};
+  bool registrationPending = false;
 };
 int VerifySendNoticeOf(const std::optional<urnet::Error>&) { return 0; }
 std::string NormalizeSeedphrase(const std::string& value) { return value; }
@@ -360,7 +377,12 @@ struct Api {
   void authLoginWithPassword(const urnet::AuthLoginWithPasswordArgs&, ApiAnswer<urnet::AuthLoginWithPasswordResult> answer) { passwords.push_back(std::move(answer)); }
   void authCodeLogin(const urnet::AuthCodeLoginArgs&, ApiAnswer<urnet::AuthCodeLoginResult> answer) { codes.push_back(std::move(answer)); }
   void authVerify(const urnet::AuthVerifyArgs&, ApiAnswer<urnet::AuthVerifyResult> answer) { verifies.push_back(std::move(answer)); }
-  void networkCreate(const urnet::NetworkCreateArgs&, ApiAnswer<urnet::NetworkCreateResult> answer) { creates.push_back(std::move(answer)); }
+  // each create's args, as sent
+  std::vector<urnet::NetworkCreateArgs> createArgs;
+  void networkCreate(const urnet::NetworkCreateArgs& args, ApiAnswer<urnet::NetworkCreateResult> answer) {
+    createArgs.push_back(args);
+    creates.push_back(std::move(answer));
+  }
 };
 struct Device { void close() {} };
 struct Events { void NewSession() {} };
@@ -385,13 +407,30 @@ struct SdkHost {
     bool useWalletAuth = false, useAuthJwt = false, terms = true;
     std::string networkName, userAuth, password, referralCode;
   };
-  struct InstantAccount { bool ok = false; std::string error, seedphrase, refusalText; };
+  struct InstantAccount {
+    bool ok = false;
+    std::string error, seedphrase, refusalText;
+    urnw::apierror::ApiFailure failure = {};
+  };
   struct Request { std::string networkJwt; urnet::AuthNetworkClientCallback callback; };
   struct SessionRequest {};
   // the sign-in the network's client limit refused, for its device list's retry
   struct RefusedSignIn { std::string byJwt; std::uint64_t epoch = 0; };
   std::mutex refusedSignInMutex_;
   std::optional<RefusedSignIn> refusedSignIn_;
+  // the sign-in whose client step failed, for its step alone
+  struct UnregisteredSignIn { std::string byJwt; std::uint64_t epoch = 0; };
+  std::optional<UnregisteredSignIn> unregisteredSignIn_;
+  // the create step's request, kept as it was sent until its answer
+  struct KeptSignUp {
+    urnet::NetworkCreateArgs args;
+    std::string ssoProvider;
+    std::uint64_t epoch = 0;
+    std::string userAuth, authJwt, walletAddress;
+    std::uint64_t serial = 0;
+  };
+  std::optional<KeptSignUp> keptSignUp_;
+  std::uint64_t keptSignUpSerial_ = 0;
   ProbedSignOutRun<DeferredSignIn> signOutRun_;
   std::mutex mutex_, pendingMutex_;
   std::atomic<bool> loggedIn_{true};
@@ -486,6 +525,9 @@ struct SdkHost {
   void CreateNetwork(const CreateNetworkParams&, std::function<void(AuthResult)>);
   void SubmitCreateNetwork(const CreateNetworkParams&, std::optional<urnet::WalletAuthArgs>,
                            std::function<void(AuthResult)>, std::uint64_t);
+  void SendNetworkCreate(KeptSignUp, std::function<void(AuthResult)>);
+  void ResendCreateNetwork(std::function<void(AuthResult)>);
+  void RetryRegistration(std::function<void(AuthResult)>);
   void CreateInstantAccount(std::function<void(InstantAccount)>);
   void ConfirmInstantAccount(std::function<void(AuthResult)>);
   void AuthLoginWithSso(const std::string&, const std::string&, std::function<void(AuthResult)>, std::uint64_t);
@@ -1360,6 +1402,67 @@ void TestTheStoredSignInIsReadBeforeTheUiIsTold() {
             failed.storedSignInReads.back().authEventsBefore == 0,
         "a credential write that fails halfway is read as it left the stored sign-in, before its Error");
 }
+// A sign-in whose client step failed keeps its network token, and the retry
+// runs that step alone with it, on the same epoch (windows audit WIN-1: a
+// create or verify run again is refused for the account it made).
+void TestAFailedClientStepKeepsTheNetworkForItsRetry() {
+  SdkHost host;
+  host.local.logout();
+  host.loggedIn_ = false;
+  host.authState_ = AuthState::LoggedOut;
+  host.Start("made-network");
+  host.Answer(0, {}, "kind:outcome_unknown");
+  Check(host.answers.size() == 1 && !host.answers.front().ok && host.answers.front().registrationPending,
+        "a failed client step answers that a network waits for this device");
+  Check(host.answers.front().failure.kind == urnw::apierror::kOutcomeUnknown,
+        "with the sdk's kind of the call's err");
+  Check(host.unregisteredSignIn_ && host.unregisteredSignIn_->byJwt == "made-network",
+        "the network's token is kept for its client step");
+  std::vector<AuthResult> retried;
+  host.RetryRegistration([&](AuthResult result) { retried.push_back(result); });
+  Check(host.requests.size() == 2 && host.requests[1].networkJwt == "made-network",
+        "the retry is the client step alone, with the kept token");
+  host.Answer(1, urnet::AuthNetworkClientResult{{}, "made-client"});
+  Check(retried.size() == 1 && retried.front().ok && host.local.clientJwt == "made-client",
+        "the retry signs this device in");
+  Check(!host.unregisteredSignIn_, "a client step that went through keeps nothing");
+  Check(host.api.creates.empty(), "nothing creates a network again");
+}
+
+// A create whose answer was lost keeps its request, and the resend sends it as
+// it was sent; its answer ends it (windows audit WIN-3, owner decision 6).
+void TestALostCreateIsResentAsItWasSent() {
+  SdkHost host;
+  host.local.logout();
+  host.loggedIn_ = false;
+  host.authState_ = AuthState::LoggedOut;
+  SdkHost::CreateNetworkParams params;
+  params.userAuth = "person@example.invalid";
+  params.password = "synthetic-password";
+  params.networkName = "synthetic-network";
+  params.referralCode = "SYNTHETIC";
+  host.CreateNetwork(params, [&](AuthResult result) { host.answers.push_back(result); });
+  Check(host.api.creates.size() == 1, "the create is sent");
+  host.api.creates.at(0)({}, std::string("kind:in_progress"));
+  Check(host.answers.size() == 1 && host.answers.front().failure.kind == urnw::apierror::kInProgress,
+        "a lost answer is answered with its kind");
+  Check(host.keptSignUp_ && host.keptSignUp_->userAuth == "person@example.invalid",
+        "the request is kept for its identity");
+  host.ResendCreateNetwork([&](AuthResult result) { host.answers.push_back(result); });
+  Check(host.api.createArgs.size() == 2 &&
+            host.api.createArgs[1].user_auth == host.api.createArgs[0].user_auth &&
+            host.api.createArgs[1].password == host.api.createArgs[0].password &&
+            host.api.createArgs[1].network_name == host.api.createArgs[0].network_name &&
+            host.api.createArgs[1].referral_code == host.api.createArgs[0].referral_code,
+        "the resend is the request as it was sent");
+  urnet::NetworkCreateResult made;
+  made.network = urnet::OptionalNetwork{"made-network"};
+  host.api.creates.at(1)(made, {});
+  Check(!host.keptSignUp_, "an answer ends the kept request");
+  Check(host.requests.size() == 1 && host.requests[0].networkJwt == "made-network",
+        "the first copy's network signs this device in");
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -1397,6 +1500,8 @@ int main(int argc, char** argv) {
   TestASessionCapRefusalAnswersItsToken();
   TestTheStoredSignInIsReadBeforeTheUiIsTold();
   TestARefusedSignInShowsTheServersWords();
+  TestAFailedClientStepKeepsTheNetworkForItsRetry();
+  TestALostCreateIsResentAsItWasSent();
   std::cout << (checks - failures) << '/' << checks << " registration/logout checks passed\n";
   return failures ? 1 : 0;
 }

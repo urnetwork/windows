@@ -5,6 +5,7 @@
 
 #include <chrono>
 #include <cmath>
+#include <utility>
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include <winrt/Windows.System.h>
@@ -89,7 +90,10 @@ signup::Answer AnswerOf(urnw::AuthResult const& r) {
   signup::Answer answer;
   answer.ok = r.ok;
   answer.verificationRequired = r.verification_required;
-  answer.refused = !r.ok && !r.verification_required && r.apiFailed;
+  answer.registrationPending = r.registrationPending;
+  answer.failure = r.failure;
+  // the server answered with a refusal: an api failure with no kind
+  answer.refused = !r.ok && !r.verification_required && r.apiFailed && !r.failure.Failed();
   return answer;
 }
 }  // namespace
@@ -106,17 +110,30 @@ class LoginPage::SignUpSession final : public signup::Session {
       case signup::Step::Instant: page_.SubmitInstant(std::move(done)); return;
     }
   }
-  // the form, sent again
-  void Resend(std::function<void(signup::Answer)> done) override { Submit(std::move(done)); }
-  // the instant account's client step, after its phrase; its answer is dropped
+  // The create step's kept request as it was sent (SdkHost). The instant
+  // step's held form builds the same request again, which the sdk resumes by
+  // its bytes; a verify is no sign-up to resume.
+  void Resend(std::function<void(signup::Answer)> done) override {
+    if (step_ == signup::Step::Create) {
+      page_.ResendCreate(std::move(done));
+    } else {
+      Submit(std::move(done));
+    }
+  }
   void Register(std::function<void(signup::Answer)> done) override {
-    (void)done;
-    Sdk().ConfirmInstantAccount([](urnw::AuthResult) {});
+    page_.RegisterDevice(step_, std::move(done));
   }
   void Discover(std::function<void(signup::Discovery)> done) override {
-    if (done) done(signup::Discovery::Failed);
+    page_.DiscoverSignUp(std::move(done));
   }
-  bool SignUpWaits() const override { return false; }
+  bool SignUpWaits() const override {
+    switch (step_) {
+      case signup::Step::Create: return Sdk().CreateWaitsFor(page_.CreateIdentity());
+      case signup::Step::Instant: return Sdk().WaitingSignUpOf(true).has_value();
+      case signup::Step::Verify: return false;
+    }
+    return false;
+  }
 
  private:
   LoginPage& page_;
@@ -135,6 +152,7 @@ LoginPage::LoginPage(winrt::URnetwork::implementation::MainWindow& window)
 LoginPage::~LoginPage() {
   if (resendCooldownTimer_) resendCooldownTimer_.Stop();
   if (rateLimitTimer_) rateLimitTimer_.Stop();
+  if (signUpTimer_) signUpTimer_.Stop();
   // the create form's referral code field goes with the page
   try {
     CloseBonusEntry();
@@ -169,6 +187,17 @@ void LoginPage::Initialize() {
   resendCooldownTimer_.IsRepeating(false);
   resendCooldownTimer_.Tick([weak = w_.get_weak()](auto const&, auto const&) {
     if (auto self = weak.get()) self->ResendCodeButton().IsEnabled(true);
+  });
+
+  // the sign-up steps' controls while a call runs or a wait holds Continue
+  signUpTimer_ = queue.CreateTimer();
+  signUpTimer_.Interval(std::chrono::seconds(1));
+  signUpTimer_.IsRepeating(true);
+  signUpTimer_.Tick([weak = w_.get_weak()](auto const&, auto const&) {
+    if (auto self = weak.get()) {
+      self->login().RefreshSignUpControls();
+      self->login().StartSignUpTimer();
+    }
   });
 
   // rate-limit countdown on the verify and reset steps
@@ -854,6 +883,7 @@ void LoginPage::EnterCreateStep(std::string const& userAuth, CreateMode mode,
   OpenBonusEntry();
   w_.CreateError().IsOpen(false);
   createFlow_->Open();
+  if (createFlow_->FormHeld()) ShowWaitingCreateForm();
   ShowLoginStep(LoginStep::Create);
   RenderCreateStep();
   w_.CreateNameBox().Focus(FocusState::Programmatic);
@@ -1059,23 +1089,195 @@ void LoginPage::SubmitCreate(std::function<void(signup::Answer)> done) {
 
 void LoginPage::RenderCreateStep() {
   const auto& flow = *createFlow_;
-  ValidateCreateForm();
+  RefreshSignUpControls();
   switch (flow.GetLine()) {
     case signup::Line::None: w_.CreateError().IsOpen(false); break;
-    case signup::Line::AnswerWords:
+    case signup::Line::AnswerWords: {
       // the server's words for a refusal (a single sign-on's, or its
-      // provider's line), else this step's line (SignInFailureLine)
+      // provider's line), else this step's line (SignInFailureLine): the
+      // device's once the network exists, never "error creating"
+      const hstring generic = flow.GetState() == signup::State::Registering
+                                  ? Loc(signup::LineKey(flow.GetStep(), signup::Line::DeviceFailed))
+                                  : Loc("error_creating_network");
       if (createAnswer_.error.empty()) {
         w_.CreateError().IsOpen(false);
       } else {
         ShowLoginErrorFor(LoginStep::Create,
-                          SignInFailureLine(createAnswer_.error, createAnswer_.refusalText,
-                                            Loc("error_creating_network")));
+                          SignInFailureLine(createAnswer_.error, createAnswer_.refusalText, generic));
       }
       break;
+    }
     default:
       ShowLoginErrorFor(LoginStep::Create, Loc(signup::LineKey(flow.GetStep(), flow.GetLine())));
       break;
+  }
+  StartSignUpTimer();
+}
+
+void LoginPage::ResendCreate(std::function<void(signup::Answer)> done) {
+  auto queue = w_.DispatcherQueue();
+  auto weak = w_.get_weak();
+  Sdk().ResendCreateNetwork([queue, weak, done = std::move(done)](urnw::AuthResult r) {
+    queue.TryEnqueue([weak, r, done] {
+      auto self = weak.get();
+      if (!self) return;
+      auto& page = self->login();
+      page.createAnswer_ = r;
+      if (done) done(AnswerOf(r));
+      if (r.verification_required) {
+        page.verifyIsNewNetwork_ = true;
+        page.EnterVerifyStep(page.loginUserAuth_);
+        page.ShowVerifySendError(r.verify_send);
+      } else if (!r.ok && !r.error.empty()) {
+        self->NoteReachFailure(r.error);
+      } else if (r.ok) {
+        page.newNetworkPending_ = true;
+      }
+      page.RenderCreateStep();
+    });
+  });
+}
+
+void LoginPage::RegisterDevice(signup::Step step, std::function<void(signup::Answer)> done) {
+  auto queue = w_.DispatcherQueue();
+  auto weak = w_.get_weak();
+  auto answered = [queue, weak, step, done = std::move(done)](urnw::AuthResult r) {
+    queue.TryEnqueue([weak, step, r, done] {
+      auto self = weak.get();
+      if (!self) return;
+      auto& page = self->login();
+      switch (step) {
+        case signup::Step::Create: page.createAnswer_ = r; break;
+        case signup::Step::Verify: page.verifyAnswer_ = r; break;
+        case signup::Step::Instant:
+          page.instantAnswerError_ = r.error;
+          page.instantAnswerRefusalText_ = r.refusalText;
+          break;
+      }
+      if (done) done(AnswerOf(r));
+      // the network this step made signs in: it gets the onboarding flow
+      if (r.ok && (step != signup::Step::Verify || page.verifyIsNewNetwork_)) {
+        page.verifyIsNewNetwork_ = false;
+        page.newNetworkPending_ = true;
+      }
+      // success: the auth state relay swaps the panel for the home view
+      switch (step) {
+        case signup::Step::Create: page.RenderCreateStep(); break;
+        case signup::Step::Verify: page.RenderVerifyStep(); break;
+        case signup::Step::Instant: page.RenderInstantStep(); break;
+      }
+    });
+  };
+  if (step == signup::Step::Instant && std::exchange(instantConfirmPending_, false)) {
+    Sdk().ConfirmInstantAccount(std::move(answered));
+  } else {
+    Sdk().RetryRegistration(std::move(answered));
+  }
+}
+
+void LoginPage::DiscoverSignUp(std::function<void(signup::Discovery)> done) {
+  auto queue = w_.DispatcherQueue();
+  auto weak = w_.get_weak();
+  Sdk().DiscoverKeptSignUp([queue, weak, done = std::move(done)](signup::Discovery discovery) {
+    queue.TryEnqueue([weak, discovery, done] {
+      auto self = weak.get();
+      if (!self) return;
+      if (done) done(discovery);
+      self->login().ApplyCreateDiscovery(discovery);
+    });
+  });
+}
+
+void LoginPage::ApplyCreateDiscovery(signup::Discovery discovery) {
+  switch (discovery) {
+    case signup::Discovery::SignedIn:
+      // the first copy's account: the auth state relay swaps the panel
+      newNetworkPending_ = true;
+      return;
+    case signup::Discovery::SignIn:
+      // the account exists: its sign-in, saying it may be the one just made
+      if (createMode_ == CreateMode::Password && !loginUserAuth_.empty()) {
+        w_.PasswordEmailText().Text(H(loginUserAuth_));
+        w_.PasswordBox().Password(L"");
+        ShowLoginStep(LoginStep::Password);
+        w_.PasswordError().Severity(InfoBarSeverity::Informational);
+        w_.PasswordError().Message(Loc(signup::LineKey(signup::Step::Create,
+                                                       signup::Line::AccountMayExist)));
+        w_.PasswordError().IsOpen(true);
+        w_.PasswordBox().Focus(FocusState::Programmatic);
+      } else {
+        ShowLoginStep(LoginStep::Initial);
+        SetInitialLoginError(Loc(signup::LineKey(signup::Step::Create,
+                                                 signup::Line::AccountMayExist)));
+      }
+      return;
+    case signup::Discovery::WalletSignInAgain:
+      // the create spent the wallet's signature: sign in with it again
+      ShowLoginStep(LoginStep::Initial);
+      SetInitialLoginError(Loc(signup::LineKey(signup::Step::Create,
+                                               signup::Line::WalletSignInAgain)));
+      return;
+    case signup::Discovery::NoAccount:
+    case signup::Discovery::Failed:
+    case signup::Discovery::None:
+      RenderCreateStep();
+      return;
+  }
+}
+
+urnw::CreateNetworkParams LoginPage::CreateIdentity() const {
+  urnw::CreateNetworkParams params;
+  params.useWalletAuth = createMode_ == CreateMode::Wallet;
+  params.useAuthJwt = createMode_ == CreateMode::AuthJwt;
+  if (createMode_ == CreateMode::Password) params.userAuth = loginUserAuth_;
+  return params;
+}
+
+void LoginPage::ShowWaitingCreateForm() {
+  const auto waiting = Sdk().WaitingSignUpOf(false);
+  if (!waiting) return;
+  // what was sent, for the person to see; Continue resends the kept request
+  // itself, whatever the fields show
+  w_.CreateNameBox().Text(H(waiting->networkName));
+  w_.TermsCheck().IsChecked(true);
+  w_.ProductUpdatesCheck().IsChecked(waiting->productUpdates);
+  w_.BonusCodeBox().Text(H(waiting->referralCode));
+}
+
+void LoginPage::ShowWaitingInstantForm() {
+  const auto waiting = Sdk().WaitingSignUpOf(true);
+  if (!waiting) return;
+  // the tick it was sent with: another would be another sign-up, and another
+  // account (owner decision 7)
+  w_.InstantTermsCheck().IsChecked(true);
+  w_.InstantProductUpdatesCheck().IsChecked(waiting->productUpdates);
+}
+
+void LoginPage::RefreshSignUpControls() {
+  // the create form's fields, held to a request that was sent
+  const bool createHeld = createFlow_->FormHeld();
+  w_.CreateNameBox().IsEnabled(!createHeld);
+  w_.CreatePasswordBox().IsEnabled(!createHeld);
+  w_.TermsCheck().IsEnabled(!createHeld);
+  w_.ProductUpdatesCheck().IsEnabled(!createHeld);
+  w_.BonusCodeBox().IsEnabled(!createHeld);
+  ValidateCreateForm();
+  const std::string code = TrimWhitespace(urnw::Narrow(w_.VerifyCodeBox().Text().c_str()));
+  w_.VerifyButton().IsEnabled(verifyFlow_->CanContinue() &&
+                              (verifyFlow_->FormHeld() || code.size() == kVerifyCodeLength));
+  RenderInstantControls();
+}
+
+void LoginPage::StartSignUpTimer() {
+  if (!signUpTimer_) return;
+  const auto busy = [](signup::SignUpFlow const& flow) {
+    return flow.Running() || flow.WaitMillis() > 0 ||
+           flow.GetState() == signup::State::Waiting;
+  };
+  if (busy(*createFlow_) || busy(*verifyFlow_) || busy(*instantFlow_)) {
+    if (!signUpTimer_.IsRunning()) signUpTimer_.Start();
+  } else {
+    signUpTimer_.Stop();
   }
 }
 
@@ -1165,10 +1367,13 @@ void LoginPage::RenderVerifyStep() {
       // would send the user to retype it. Otherwise the sdk's kind of the
       // failed verify (urnet::verifyRefusalKindFor) in this app's words: a
       // refused code, or any other failure. Never the server's English.
+      // Once the code made the network, only this device's step failed.
       const bool token = urnw::sessionlimit::SignInRefusalKey(r.error) != nullptr;
+      const bool registering = flow.GetState() == signup::State::Registering;
       ShowLoginErrorFor(
           LoginStep::Verify,
           token ? MapAuthErrorForDisplay(r.error)
+          : registering ? Loc(signup::LineKey(flow.GetStep(), signup::Line::DeviceFailed))
           : r.verifyRefusalKind == urnet::VerifyRefusalKindCode ? Loc("verify_input_invalid")
                                                                 : Loc("there_was_an_error_logging_in"));
       break;
@@ -1177,6 +1382,7 @@ void LoginPage::RenderVerifyStep() {
       ShowLoginErrorFor(LoginStep::Verify, Loc(signup::LineKey(flow.GetStep(), flow.GetLine())));
       break;
   }
+  StartSignUpTimer();
 }
 
 void LoginPage::OnResendCode(IInspectable const&, RoutedEventArgs const&) {
@@ -1718,6 +1924,7 @@ void LoginPage::OnCreateInstantAccount(IInspectable const&, RoutedEventArgs cons
   w_.InstantErrorText().Visibility(Visibility::Collapsed);
   instantFlow_->Reset();
   instantFlow_->Open();
+  if (instantFlow_->FormHeld()) ShowWaitingInstantForm();
   ShowLoginStep(LoginStep::Instant);
   RenderInstantStep();
 }
@@ -1755,7 +1962,8 @@ void LoginPage::SubmitInstant(std::function<void(signup::Answer)> done) {
       page.instantAnswerRefusalText_ = account.refusalText;
       signup::Answer answer;
       answer.phrase = account.ok;
-      answer.refused = !account.ok;
+      answer.failure = account.failure;
+      answer.refused = !account.ok && !account.failure.Failed();
       if (done) done(answer);
       if (account.ok) page.ShowSeedphraseSheet(account.seedphrase);
       account.seedphrase.assign(account.seedphrase.size(), '\0');
@@ -1780,17 +1988,21 @@ void LoginPage::RenderInstantStep() {
   RenderInstantControls();
   switch (flow.GetLine()) {
     case signup::Line::None: break;
-    case signup::Line::AnswerWords:
+    case signup::Line::AnswerWords: {
       // the server's words for a refusal, else this step's line
-      // (SignInFailureLine)
+      // (SignInFailureLine): the device's once the account exists
+      const hstring generic = flow.GetState() == signup::State::Registering
+                                  ? Loc(signup::LineKey(flow.GetStep(), signup::Line::DeviceFailed))
+                                  : Loc("instant_account_failed");
       ShowLoginErrorFor(LoginStep::Instant,
-                        SignInFailureLine(instantAnswerError_, instantAnswerRefusalText_,
-                                          Loc("instant_account_failed")));
+                        SignInFailureLine(instantAnswerError_, instantAnswerRefusalText_, generic));
       break;
+    }
     default:
       ShowLoginErrorFor(LoginStep::Instant, Loc(signup::LineKey(flow.GetStep(), flow.GetLine())));
       break;
   }
+  StartSignUpTimer();
 }
 
 void LoginPage::ShowPreviewSeedphraseSheet() {
@@ -1856,6 +2068,7 @@ winrt::fire_and_forget LoginPage::ShowSeedphraseSheet(std::string seedphrase) {
           // network is new: it gets the onboarding flow.
           if (auto self = weak.get()) {
             self->login().newNetworkPending_ = true;
+            self->login().instantConfirmPending_ = true;
             self->login().instantFlow_->ConfirmPhrase();
             self->login().RenderInstantStep();
           }

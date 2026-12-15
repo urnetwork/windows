@@ -26,6 +26,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "ApiErrorKindSdk.h"
 #include "AuthLogoutCause.h"
 #include "BalanceGate.h"
 #include "Config.h"
@@ -103,6 +104,9 @@ AuthResult SignInCallFailed(const std::optional<std::string>& err, const char* w
   AuthResult r{false, false, err ? *err : std::string(what)};
   r.apiFailed = true;
   r.refusalText = urnet::signInErrorText(r.error, std::string());
+  // the sdk's kind of the call's own err, read here in its callback while the
+  // bridge still knows it (ApiErrorKindSdk.h); none for the app's own `what`
+  r.failure = apierror::FailureOf(err);
   return r;
 }
 
@@ -1247,6 +1251,10 @@ void SdkHost::SubmitCreateNetwork(const CreateNetworkParams& params,
   // server's words or the provider's own line (SignInRefusalWords); "" for a
   // sign-up with an email or a wallet, whose refusal is the server's message
   std::string ssoProvider;
+  // the request is kept as it is sent, until its sign-up has an answer, with
+  // the identity it signs up
+  KeptSignUp kept;
+  kept.epoch = authEpoch;
   ApplySignupPreferences(args);
   args.user_name = std::string();
   args.network_name = params.networkName;
@@ -1259,6 +1267,7 @@ void SdkHost::SubmitCreateNetwork(const CreateNetworkParams& params,
       if (done) done(r);
       return;
     }
+    kept.walletAddress = walletAuth->wallet_address.value_or(std::string());
     args.wallet_auth = std::move(walletAuth);
     // a signature from another account than the address comes back as
     // result.error.code (a 401 error otherwise)
@@ -1274,21 +1283,47 @@ void SdkHost::SubmitCreateNetwork(const CreateNetworkParams& params,
     ssoProvider = pendingAuthJwtType_.empty() ? std::string("google") : pendingAuthJwtType_;
     args.auth_jwt_type = ssoProvider;
     args.auth_jwt = *pendingAuthJwt_;
+    kept.authJwt = *pendingAuthJwt_;
   } else {
     args.user_auth = params.userAuth;
     args.password = params.password;
+    kept.userAuth = params.userAuth;
   }
   if (!params.referralCode.empty()) args.referral_code = params.referralCode;
 
-  api_->networkCreate(args, [this, done, authEpoch, ssoProvider](
+  kept.args = std::move(args);
+  kept.ssoProvider = ssoProvider;
+  SendNetworkCreate(std::move(kept), std::move(done));
+}
+
+void SdkHost::SendNetworkCreate(KeptSignUp kept, std::function<void(AuthResult)> done) {
+  const std::uint64_t authEpoch = kept.epoch;
+  const std::string ssoProvider = kept.ssoProvider;
+  const urnet::NetworkCreateArgs args = kept.args;
+  std::uint64_t serial = 0;
+  {
+    std::scoped_lock lock(refusedSignInMutex_);
+    serial = ++keptSignUpSerial_;
+    kept.serial = serial;
+    keptSignUp_ = std::move(kept);
+  }
+
+  api_->networkCreate(args, [this, done, authEpoch, ssoProvider, serial](
                                 std::optional<urnet::NetworkCreateResult> result,
                                 std::optional<std::string> err) {
     if (!ContinueAuthAttempt(authEpoch, done)) return;
     if (err || !result) {
+      // No answer: the sdk keeps the sign-up to resume with its first key, and
+      // the request stays kept for the step's resend (ResendCreateNetwork).
       const AuthResult r = SignInCallFailed(err, "no result");
       SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
       if (done) done(r);
       return;
+    }
+    // an answer: the sign-up is decided, and its request is no longer kept
+    {
+      std::scoped_lock lock(refusedSignInMutex_);
+      if (keptSignUp_ && keptSignUp_->serial == serial) keptSignUp_.reset();
     }
     // the session cap's refusal as its token, else the server's message: for a
     // sign-up with an identity token its words or the provider's own line
@@ -1505,6 +1540,7 @@ void SdkHost::CreateInstantAccount(std::function<void(InstantAccount)> done) {
       const AuthResult failed = SignInCallFailed(err, "no result");
       out.error = failed.error;
       out.refusalText = failed.refusalText;
+      out.failure = failed.failure;
       if (done) done(out);
       return;
     }
@@ -1584,6 +1620,140 @@ void SdkHost::DiscardInstantAccount() {
   pendingInstantJwt_.reset();
 }
 
+// ---- a sign-up whose answer was lost, a network whose client step failed ----
+
+std::optional<SdkHost::WaitingSignUp> SdkHost::WaitingSignUpOf(bool seedphrase) {
+  if (!api_) return std::nullopt;
+  std::optional<urnet::PendingSignUp> pending;
+  try {
+    pending = api_->pendingSignUp(seedphrase);
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: the waiting sign-up could not be read: {}", e.what());
+    return std::nullopt;
+  }
+  if (!pending) return std::nullopt;
+  WaitingSignUp out;
+  out.remainingMillis = apierror::MillisOf(pending->remaining_millis);
+  out.productUpdates = !pending->product_updates_opt_out;
+  out.referralCode = apierror::StringOf(pending->referral_code);
+  out.networkName = apierror::StringOf(pending->network_name);
+  if (out.remainingMillis <= 0) return std::nullopt;
+  return out;
+}
+
+bool SdkHost::CreateWaitsFor(const CreateNetworkParams& params) {
+  std::string authJwt;
+  std::string walletAddress;
+  if (params.useWalletAuth || params.useAuthJwt) {
+    std::scoped_lock lock(mutex_);
+    if (params.useAuthJwt && pendingAuthJwt_) authJwt = *pendingAuthJwt_;
+    if (params.useWalletAuth && pendingWalletAuth_) {
+      walletAddress = pendingWalletAuth_->wallet_address.value_or(std::string());
+    }
+  }
+  {
+    std::scoped_lock lock(refusedSignInMutex_);
+    if (!keptSignUp_) return false;
+    const KeptSignUp& kept = *keptSignUp_;
+    const bool same = params.useWalletAuth ? !walletAddress.empty() && kept.walletAddress == walletAddress
+                      : params.useAuthJwt  ? !authJwt.empty() && kept.authJwt == authJwt
+                                           : !params.userAuth.empty() && kept.userAuth == params.userAuth;
+    if (!same) return false;
+  }
+  return WaitingSignUpOf(false).has_value();
+}
+
+void SdkHost::ResendCreateNetwork(std::function<void(AuthResult)> done) {
+  std::optional<KeptSignUp> kept;
+  {
+    std::scoped_lock lock(refusedSignInMutex_);
+    kept = keptSignUp_;
+  }
+  if (!kept) {
+    const AuthResult r = SignInCallFailed(std::nullopt, "no sign-up waits to be sent again");
+    if (done) done(r);
+    return;
+  }
+  if (!ContinueAuthAttempt(kept->epoch, done)) return;
+  LogInfo("sdkhost: the waiting sign-up's request is sent again, as it was sent");
+  SetRegistrationAuthState(kept->epoch, AuthState::Authenticating);
+  SendNetworkCreate(std::move(*kept), std::move(done));
+}
+
+void SdkHost::DiscoverKeptSignUp(std::function<void(signup::Discovery)> done) {
+  std::optional<KeptSignUp> kept;
+  {
+    std::scoped_lock lock(refusedSignInMutex_);
+    kept = keptSignUp_;
+  }
+  if (!kept) {
+    if (done) done(signup::Discovery::NoAccount);
+    return;
+  }
+  // a definitive discovery ends the kept request: a new one starts from the
+  // form, or the account signs in
+  const std::uint64_t serial = kept->serial;
+  auto decided = [this, serial, done](signup::Discovery discovery) {
+    if (discovery != signup::Discovery::Failed) {
+      std::scoped_lock lock(refusedSignInMutex_);
+      if (keptSignUp_ && keptSignUp_->serial == serial) keptSignUp_.reset();
+    }
+    if (done) done(discovery);
+  };
+  if (!kept->walletAddress.empty()) {
+    // the create spent the wallet's signature: a wallet signs in again
+    // (owner decision 6)
+    decided(signup::Discovery::WalletSignInAgain);
+    return;
+  }
+  if (!kept->authJwt.empty()) {
+    LogInfo("sdkhost: a waiting sign-up's identity token signs in to find its account");
+    AuthLoginWithSso(kept->ssoProvider, kept->authJwt, [decided](AuthResult r) {
+      decided(r.ok ? signup::Discovery::SignedIn
+              : r.auth_needs_network ? signup::Discovery::NoAccount
+                                     : signup::Discovery::Failed);
+    }, kept->epoch);
+    return;
+  }
+  LogInfo("sdkhost: a waiting sign-up's user auth is discovered to find its account");
+  StartLogin(kept->userAuth, [decided](LoginRouting routing) {
+    switch (routing.route) {
+      case LoginRoute::Login: decided(signup::Discovery::SignedIn); return;
+      case LoginRoute::Password:
+      case LoginRoute::Verify:
+      case LoginRoute::IncorrectAuth: decided(signup::Discovery::SignIn); return;
+      case LoginRoute::Create: decided(signup::Discovery::NoAccount); return;
+      case LoginRoute::Error: decided(signup::Discovery::Failed); return;
+    }
+    decided(signup::Discovery::Failed);
+  });
+}
+
+bool SdkHost::HasUnregisteredSignIn() const {
+  std::scoped_lock lock(refusedSignInMutex_);
+  return unregisteredSignIn_.has_value();
+}
+
+void SdkHost::RetryRegistration(std::function<void(AuthResult)> done) {
+  // the registration takes mutex_, which a pass holds through a bring-up: on
+  // the write worker, never on the ui thread that asks (ConfirmInstantAccount)
+  PostWrite("register the kept sign-in", [this, done = std::move(done)] {
+    std::optional<UnregisteredSignIn> kept;
+    {
+      std::scoped_lock lock(refusedSignInMutex_);
+      kept = unregisteredSignIn_;
+    }
+    if (!kept) {
+      if (done) done(AuthResult{false, false, "no sign-in waits for this device's client"});
+      return;
+    }
+    if (!ContinueAuthAttempt(kept->epoch, done)) return;
+    LogInfo("sdkhost: the kept sign-in's client step runs again");
+    SetRegistrationAuthState(kept->epoch, AuthState::Authenticating);
+    RegisterNetworkClient(kept->byJwt, done, kept->epoch);
+  });
+}
+
 // ---- network server (iOS NetworkServerSheet parity) ------------------------
 
 SdkHost::NetworkServer SdkHost::CurrentNetworkServer() {
@@ -1652,6 +1822,13 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
     pendingAuthJwt_.reset();
     pendingAuthJwtType_.clear();
     pendingInstantJwt_.reset();
+    // another space's sign-ups and tokens: a kept request, an unregistered
+    // sign-in
+    {
+      std::scoped_lock keptLock(refusedSignInMutex_);
+      keptSignUp_.reset();
+      unregisteredSignIn_.reset();
+    }
 
     try {
       const bool official = (hostName == std::string(ids::kNetworkSpaceHostName));
@@ -2407,12 +2584,19 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt,
   AuthNetworkClientWithLocale(args, [this, byJwt, done, signOutEpoch](
                                         std::optional<urnet::AuthNetworkClientResult> result,
                                         std::optional<std::string> err) {
-    const auto complete = [this, done, signOutEpoch](AuthResult r) {
+    const auto complete = [this, byJwt, done, signOutEpoch](AuthResult r) {
       if (!SetRegistrationAuthState(signOutEpoch, r.ok ? AuthState::LoggedIn : AuthState::Error,
                                    RelayErrorOf(r))) {
         r = AuthResult{false, false, "signed out while this sign-in registered"};
       } else if (r.ok) {
         RequestProviderReconcile("signed in");
+      } else {
+        // The network's token stays, for its client step alone
+        // (RetryRegistration): the step that answered it, a create or a
+        // verify, must not run again (windows audit WIN-1).
+        std::scoped_lock lock(refusedSignInMutex_);
+        unregisteredSignIn_ = UnregisteredSignIn{byJwt, signOutEpoch};
+        r.registrationPending = true;
       }
       if (done) done(r);
     };
@@ -2523,10 +2707,12 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt,
       // replaces one built from an older jwt: the request differs). It installs
       // nothing on this machine, so this is not the session start D8 forbids
       // here.
-      // A sign-in the client limit refused earlier has nothing left to retry.
+      // A sign-in the client limit refused earlier, or whose client step
+      // failed, has nothing left to retry.
       {
         std::scoped_lock lock(refusedSignInMutex_);
         refusedSignIn_.reset();
+        unregisteredSignIn_.reset();
       }
       AuthResult r{true, false, ""};
       complete(r);
@@ -10932,10 +11118,11 @@ void SdkHost::Logout() {
   }
   pendingCv_.notify_all();
   // A sign-in the client limit refused is forgotten with the account: its
-  // device list never runs it again.
+  // device list never runs it again. So is one whose client step failed.
   {
     std::scoped_lock lock(refusedSignInMutex_);
     refusedSignIn_.reset();
+    unregisteredSignIn_.reset();
   }
   // 2. Signed out from here, before the lock: a pass that takes mutex_ ahead of
   // this one reads it and starts nothing for the account that is leaving
@@ -10979,6 +11166,11 @@ void SdkHost::SignOutTailLocked() {
     // session being ended; dropping it here means a later Confirm cannot
     // register a device against a stale jwt.
     pendingInstantJwt_.reset();
+    // so does a create step's kept request
+    {
+      std::scoped_lock keptLock(refusedSignInMutex_);
+      keptSignUp_.reset();
+    }
     if (events_) events_->NewSession();  // the next sign-in is a new session
     // The server half before the local credentials, which clear the network
     // credential it needs: the sdk removes this device's client and revokes the
