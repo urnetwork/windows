@@ -89,6 +89,21 @@ void TestControlModeStrings() {
         "modes: an unknown mode logs as unknown, never as the raw string");
 }
 
+// (a2) the label a stored mode shows. The Earnings page drew the stored string
+// as its own store key, so no mode, "manual" or a misspelling drew a raw key
+// or nothing. The sdk treats an unknown mode as no providing and the apps do
+// not provide by default (owner 2026-12-10), so it reads Never, as on apple.
+void TestControlModeLabels() {
+  for (const char* mode : {"never", "always", "network", "auto"}) {
+    Check(std::string(LabelKeyFor(mode)) == mode,
+          std::string("labels: ") + mode + " shows its own label");
+  }
+  for (const char* other : {"", "manual", "Auto", "AUTO", " auto", "public", "unknown"}) {
+    Check(std::string(LabelKeyFor(other)) == "never",
+          std::string("labels: '") + other + "' shows Never, got " + LabelKeyFor(other));
+  }
+}
+
 // (b) the sdk's applyProvideControlModeWithLock, connected and disconnected
 void TestSdkTiers() {
   struct Row {
@@ -396,6 +411,7 @@ void TestOneDevice() {
 
 int main() {
   TestControlModeStrings();
+  TestControlModeLabels();
   TestSdkTiers();
   TestProvidesWhileDisconnected();
   TestServiceRefusals();

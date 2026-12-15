@@ -2,6 +2,7 @@
 #include "pch.h"
 
 #include "WalletPage.h"
+#include "ProvideLifecycle.h"
 #include "ProvideModeVisual.h"
 
 #include <winrt/Microsoft.UI.Input.h>
@@ -708,7 +709,8 @@ void WalletPage::ApplyStrings() {
   // pane C
   w_.NetworkReliabilityHeading().Text(Loc("site_app_network_reliability"));
   w_.WalletProvideModeLabel().Text(Loc("provide_mode"));
-  w_.WalletProvideModeValue().Text(Loc(Sdk().StoredProvideControlMode().c_str()));
+  w_.WalletProvideModeValue().Text(
+      Loc(urnw::provide::LabelKeyFor(Sdk().StoredProvideControlMode())));
   // the idle reason's action (P008) and its line, in the language
   w_.WalletProvideReasonChange().Content(LocBox("change"));
   ApplyProvideReason();
@@ -5394,8 +5396,9 @@ void WalletPage::ApplyProvideState(urnw::LiveStats const& stats) {
   // read once: on the DeviceRemote the control mode is an rpc into the service
   // as stored: this runs on every stats push, on the UI thread
   const std::string controlMode = Sdk().StoredProvideControlMode();
-  // the control mode strings are the store keys of their labels
-  w_.WalletProvideModeValue().Text(Loc(controlMode));
+  // the known control mode strings are the store keys of their labels; no
+  // mode or an unknown one shows Never (provide::LabelKey)
+  w_.WalletProvideModeValue().Text(Loc(urnw::provide::LabelKeyFor(controlMode)));
   // The idle reason under the row (P008) follows every live update, so it is
   // painted ahead of the gate's early return.
   provideControlMode_ = provideridle::ProvideControlModeFrom(controlMode);
