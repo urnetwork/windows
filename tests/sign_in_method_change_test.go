@@ -56,8 +56,8 @@ func TestSignInMethodChangeCatchesTheCallsText(t *testing.T) {
 	load := functionBody(settings, "void SettingsPage::LoadNetworkUser()")
 	for _, want := range []string{
 		"if (auto unconfirmed = std::exchange(page.unconfirmedRemove_, std::nullopt)) {",
-		"if (failed || !signinmethod::ListShowsChange(signinmethod::Change::Remove, listed)) {",
-		"Loc(signinmethod::kOutcomeUnknownKey)",
+		"signinmethod::WordsAfterReread(signinmethod::Change::Remove, !failed, listed);",
+		"if (words.key) page.settingsSnackbar().Show(Loc(words.key), InfoBarSeverity::Warning);",
 	} {
 		if !strings.Contains(load, want) {
 			t.Errorf("SettingsPage::LoadNetworkUser: missing %s", want)

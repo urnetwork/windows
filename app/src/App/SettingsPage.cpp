@@ -1519,10 +1519,9 @@ void SettingsPage::LoadNetworkUser() {
       if (auto unconfirmed = std::exchange(page.unconfirmedRemove_, std::nullopt)) {
         const bool listed =
             std::find(methods.begin(), methods.end(), *unconfirmed) != methods.end();
-        if (failed || !signinmethod::ListShowsChange(signinmethod::Change::Remove, listed)) {
-          page.settingsSnackbar().Show(Loc(signinmethod::kOutcomeUnknownKey),
-                                       InfoBarSeverity::Warning);
-        }
+        const signinmethod::Words words =
+            signinmethod::WordsAfterReread(signinmethod::Change::Remove, !failed, listed);
+        if (words.key) page.settingsSnackbar().Show(Loc(words.key), InfoBarSeverity::Warning);
       }
       if (failed) {
         page.authTypes_.clear();

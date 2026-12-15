@@ -75,6 +75,24 @@ void TestACallFailureIsNeverItsText() {
   }
 }
 
+void TestARemoveSaysWhatTheListShows() {
+  Check(WordsAfterReread(Change::Remove, true, false).key == nullptr,
+        "a remove whose call failed, the method gone from the list: nothing to say");
+  Check(KeyOf(WordsAfterReread(Change::Remove, true, true)) == "sign_in_method_outcome_unknown",
+        "the method still listed: couldn't confirm");
+  Check(KeyOf(WordsAfterReread(Change::Remove, false, false)) == "sign_in_method_outcome_unknown",
+        "the list could not be read: couldn't confirm");
+}
+
+void TestAnAddsAuthType() {
+  Check(AuthTypeOfAdd("google", "") == "google" && AuthTypeOfAdd("x", "") == "x", "an identity token's type");
+  Check(AuthTypeOfAdd("", "sol") == "solana" && AuthTypeOfAdd("", "Solana") == "solana",
+        "a Solana wallet is listed as solana");
+  Check(AuthTypeOfAdd("", "tao") == "bittensor" && AuthTypeOfAdd("", "bittensor") == "bittensor",
+        "a Bittensor wallet is listed as bittensor");
+  Check(AuthTypeOfAdd("", "").empty() && AuthTypeOfAdd("", "eth").empty(), "anything else: none known");
+}
+
 void TestTheListShowsTheChange() {
   Check(ListShowsChange(Change::Add, true) && !ListShowsChange(Change::Add, false),
         "an add shows as the method listed");
@@ -88,6 +106,8 @@ int main() {
   TestARefusalWithWordsShowsThem();
   TestARefusalWithoutWordsIsTheChangesLine();
   TestACallFailureIsNeverItsText();
+  TestARemoveSaysWhatTheListShows();
+  TestAnAddsAuthType();
   TestTheListShowsTheChange();
   std::cout << (gCases - gFailures) << "/" << gCases << " sign-in method change checks passed\n";
   return gFailures == 0 ? 0 : 1;

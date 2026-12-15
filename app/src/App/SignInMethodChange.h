@@ -17,6 +17,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <cstddef>
 #include <string>
 #include <string_view>
 
@@ -73,6 +74,34 @@ inline Words WordsFor(Change change, Failure const& failure) {
 // listed after an add, gone after a remove), so nothing need be said.
 constexpr bool ListShowsChange(Change change, bool methodListed) {
   return change == Change::Add ? methodListed : !methodListed;
+}
+
+// What a change whose call failed says once the list was read again
+// (`listRead`), with the method `methodListed` in it or not: nothing when the
+// list shows the change, else that it couldn't be confirmed. As today, an add
+// says it at once, whatever the list shows.
+inline Words WordsAfterReread(Change change, bool listRead, bool methodListed) {
+  if (change == Change::Remove && listRead && ListShowsChange(change, methodListed)) return Words{};
+  return Words{.text = {}, .key = kOutcomeUnknownKey, .recheck = false};
+}
+
+// The auth type an added sign-in method is listed as (the server's
+// AuthType): an identity token's type, or a wallet's chain ("sol" or
+// "solana", "tao" or "bittensor"); "" for none known.
+inline std::string AuthTypeOfAdd(std::string_view authJwtType, std::string_view blockchain) {
+  if (!authJwtType.empty()) return std::string(authJwtType);
+  const auto is = [blockchain](std::string_view name) {
+    if (blockchain.size() != name.size()) return false;
+    for (std::size_t i = 0; i < name.size(); ++i) {
+      char c = blockchain[i];
+      if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+      if (c != name[i]) return false;
+    }
+    return true;
+  };
+  if (is("sol") || is("solana")) return "solana";
+  if (is("tao") || is("bittensor")) return "bittensor";
+  return std::string();
 }
 
 }  // namespace urnw::signinmethod
