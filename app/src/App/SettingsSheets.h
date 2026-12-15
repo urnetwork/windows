@@ -350,12 +350,15 @@ class AddAuthSheet : public std::enable_shared_from_this<AddAuthSheet> {
 //   (authEmailChangeCancel, nothing waits on its answer).
 // `onChanged` runs once the change completed, so the methods and the profile
 // read the new email. The steps are EmailChangeFlow's (EmailChangeFlow.h);
-// the sheet draws them and makes the calls (SdkEmailChangeSession).
+// the sheet draws them and makes the calls (SdkEmailChangeSession), through
+// the sdk's re-check helpers, so an answer that was lost is never read as a
+// failure (windows audit WIN-5, WIN-6).
 class EmailChangeSheet : public std::enable_shared_from_this<EmailChangeSheet> {
  public:
   static std::shared_ptr<EmailChangeSheet> Create(
       winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk,
       std::function<void()> onChanged);
+  ~EmailChangeSheet();
 
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog Dialog() const { return dialog_; }
 
@@ -375,6 +378,8 @@ class EmailChangeSheet : public std::enable_shared_from_this<EmailChangeSheet> {
   std::shared_ptr<emailchange::EmailChangeFlow> flow_;
   // the flow's code generation the code fields were last emptied for
   int renderedCodes_ = 0;
+  // draws the sheet again once a call the flow holds may go
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer holdTimer_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel newEmailPanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBox emailBox_{nullptr};

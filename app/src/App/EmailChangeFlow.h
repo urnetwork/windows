@@ -17,6 +17,26 @@
 // - `onChanged` runs once the change completed: the methods and the profile
 //   read the new email.
 //
+// Both calls are keyed, and their outcome may be unknown (windows audit WIN-5,
+// WIN-6; owner 2026-12-14). The session makes them through the sdk's re-check
+// helpers (authEmailChangeAndRecheck, authEmailChangeConfirmAndRecheck), which
+// read the change's state when the answer was lost, so the flow reads the
+// re-check's outcome, never the call's text:
+// - A request the re-check found waiting goes to the codes, which it mailed;
+//   asking again would void them. One it can't confirm says so and asks to
+//   check the inbox and wait before asking again, and closing the sheet then
+//   cancels whatever may wait.
+// - A confirmation the re-check found complete is done, never "ended before
+//   it was confirmed". One it can't confirm keeps the codes step and its
+//   codes, which still work if they weren't used.
+// - A call that ran nothing says why: sign in again (not_sent), or busy
+//   (retry_shortly).
+// - A first copy that may still run (in_progress) or a busy server holds the
+//   next call (apierror::RetryGate).
+// - Closing the sheet does not cancel a call in flight, and its late answer
+//   still applies (owner decision 8): a change that completed runs
+//   onChanged; codes still waiting for a closed sheet are cancelled then.
+//
 // The sheet's checks before anything is sent (the address, the network
 // credential) stay the sheet's; it shows their line with ShowLine.
 //
@@ -33,6 +53,7 @@
 #include <functional>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include "ApiErrorKind.h"
@@ -56,6 +77,20 @@ struct Line {
 inline constexpr const char* kSomethingWentWrongKey = "something_went_wrong";
 inline constexpr const char* kInvalidEmailKey = "email_change_invalid_email";
 inline constexpr const char* kSignInRequiredKey = "email_change_sign_in_required";
+// a request whose outcome the re-check couldn't confirm
+inline constexpr const char* kSendOutcomeUnknownKey = "email_change_send_outcome_unknown";
+// a confirmation whose outcome the re-check couldn't confirm
+inline constexpr const char* kConfirmOutcomeUnknownKey = "email_change_confirm_outcome_unknown";
+// a confirmation whose answer was lost, and the change still waits for codes
+inline constexpr const char* kConfirmAgainKey = "email_change_confirm_again";
+
+// The line for a call that failed and changed nothing: sign in again, busy, or
+// the generic line.
+constexpr const char* FailureKeyFor(std::string_view kind) {
+  if (kind == apierror::kNotSent) return kSignInRequiredKey;
+  if (kind == apierror::kRetryShortly) return apierror::kBusyKey;
+  return kSomethingWentWrongKey;
+}
 
 // What a request for the change answered, without the sdk.
 struct SendAnswer {
@@ -171,12 +206,13 @@ class EmailChangeFlow : public std::enable_shared_from_this<EmailChangeFlow> {
                       });
   }
 
-  // The sheet is closing (Cancel, Esc, Done). At the codes step the waiting
-  // change is cancelled. An answer that arrives later is dropped with the
-  // sheet.
+  // The sheet is closing (Cancel, Esc, Done). At the codes step, or after a
+  // request whose outcome is unknown, the waiting change is cancelled. A call
+  // in flight is not: its answer decides (ApplySend, ApplyConfirm).
   void Close() {
     closed_ = true;
-    if (step_ == Step::Codes) session_->Cancel();
+    if (busy_) return;
+    if (step_ == Step::Codes || (step_ == Step::NewEmail && sendUnknown_)) session_->Cancel();
   }
 
  private:
@@ -209,18 +245,35 @@ class EmailChangeFlow : public std::enable_shared_from_this<EmailChangeFlow> {
 
   void ApplySend(SendAnswer const& answer) {
     busy_ = false;
-    if (closed_) return;
-    if (answer.failure.Failed() || !answer.hasResult) {
-      line_ = KeyLine(kSomethingWentWrongKey);
+    gate_.Note(answer.failure, now_());
+    // done: the server answered the change, or the re-check found it waiting
+    const bool done = answer.outcome == apierror::kRecheckDone && answer.hasResult &&
+                      answer.errorCode.empty();
+    const bool unknown = answer.outcome == apierror::kRecheckUnknown;
+    if (unknown) sendUnknown_ = true;
+    if (closed_) {
+      // the sheet closed while the request ran: a change that waits, or may,
+      // is cancelled, as closing at the codes step does
+      if (done || sendUnknown_) session_->Cancel();
+      return;
+    }
+    if (done) {
+      sendUnknown_ = false;
+      EnterCodes(answer);
+      return;
+    }
+    if (unknown) {
+      line_ = KeyLine(kSendOutcomeUnknownKey);
       Update();
       return;
     }
-    if (!answer.errorCode.empty()) {
+    if (answer.hasResult && !answer.errorCode.empty()) {
       line_ = RefusalLine(answer.errorCode, answer.errorMessage);
       Update();
       return;
     }
-    EnterCodes(answer);
+    line_ = KeyLine(FailureKeyFor(answer.failure.kind));
+    Update();
   }
 
   void EnterCodes(SendAnswer const& answer) {
@@ -236,14 +289,37 @@ class EmailChangeFlow : public std::enable_shared_from_this<EmailChangeFlow> {
 
   void ApplyConfirm(ConfirmAnswer const& answer) {
     busy_ = false;
-    if (closed_) return;
-    if (answer.failure.Failed() || !answer.hasResult) {
-      line_ = KeyLine(kSomethingWentWrongKey);
+    gate_.Note(answer.failure, now_());
+    // done: the server answered the change complete, or the re-check found it
+    const bool done =
+        answer.outcome == apierror::kRecheckDone && answer.hasResult && answer.complete;
+    if (closed_) {
+      if (done) {
+        // the sheet is gone, but the methods and the profile read the new email
+        if (onChanged_) onChanged_();
+        return;
+      }
+      // codes still waiting for a sheet that closed: end the change, as
+      // closing did; an unknown outcome is left to expire, since a copy may
+      // still complete it
+      if (answer.outcome == apierror::kRecheckNotDone && !(answer.hasResult && answer.endsRequest)) {
+        session_->Cancel();
+      }
+      return;
+    }
+    if (done) {
+      Finish(answer);
+      return;
+    }
+    if (answer.outcome == apierror::kRecheckUnknown) {
+      // the codes stay, and still work if they weren't used
+      line_ = KeyLine(kConfirmOutcomeUnknownKey);
       Update();
       return;
     }
-    if (answer.complete) {
-      Finish(answer);
+    if (!answer.hasResult) {
+      line_ = KeyLine(FailureKeyFor(answer.failure.kind));
+      Update();
       return;
     }
     if (answer.endsRequest) {
@@ -254,7 +330,14 @@ class EmailChangeFlow : public std::enable_shared_from_this<EmailChangeFlow> {
     // fields as they are
     currentConfirmed_ = currentConfirmed_ || answer.currentConfirmed;
     newConfirmed_ = newConfirmed_ || answer.newConfirmed;
-    line_ = answer.errorCode.empty() ? Line{} : RefusalLine(answer.errorCode, answer.errorMessage);
+    if (!answer.errorCode.empty()) {
+      line_ = RefusalLine(answer.errorCode, answer.errorMessage);
+    } else if (apierror::MayHaveTakenEffect(answer.failure.kind)) {
+      // the answer was lost, and the re-check found the change still waiting
+      line_ = KeyLine(kConfirmAgainKey);
+    } else {
+      line_ = Line{};
+    }
     Update();
   }
 
@@ -290,6 +373,9 @@ class EmailChangeFlow : public std::enable_shared_from_this<EmailChangeFlow> {
   bool busy_ = false;
   // the sheet closed
   bool closed_ = false;
+  // a request's outcome was unknown: a change may wait for codes that were
+  // mailed
+  bool sendUnknown_ = false;
   // the address the last request was for, as typed
   std::string typedEmail_;
   std::string currentEmail_;

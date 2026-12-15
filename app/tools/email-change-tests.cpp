@@ -1,7 +1,11 @@
 // Executable spec for Change email (App/EmailChangeFlow.h): the request, the
 // two codes, a refusal, a wrong code, a change that ended, and what closing
-// the sheet does, with a fake session and clock. The rules for the address
-// and the codes are the sdk's, tested there. Run on any host with a C++20
+// the sheet does, with a fake session and clock; and what the flow does with
+// the sdk's re-check when an answer was lost (windows audit WIN-5, WIN-6): a
+// change the re-check found is never a failure, one it can't confirm says so,
+// a first copy that may still run holds the next call, and an answer that
+// comes after the sheet closed still applies. The rules for the address and
+// the codes, and the re-check, are the sdk's, tested there. Run on any host with a C++20
 // compiler:
 //
 //   c++ -std=c++20 -Wall -Wextra -Werror -I ../src/App email-change-tests.cpp -o /tmp/email-change-tests && /tmp/email-change-tests
@@ -256,6 +260,160 @@ void TestASheetCheckShowsItsLine() {
   Check(h.flow->line().Empty(), "a request clears it");
 }
 
+// ---- an answer that was lost (WIN-5, WIN-6) ----------------------------------
+
+SendAnswer SendUnknown(const char* kind) {
+  SendAnswer answer;
+  answer.outcome = apierror::kRecheckUnknown;
+  answer.failure = apierror::ApiFailure{.kind = kind};
+  return answer;
+}
+
+ConfirmAnswer ConfirmUnknown(const char* kind) {
+  ConfirmAnswer answer;
+  answer.outcome = apierror::kRecheckUnknown;
+  answer.failure = apierror::ApiFailure{.kind = kind};
+  return answer;
+}
+
+void TestARequestTheRecheckFoundWaitingGoesToTheCodes() {
+  Harness h;
+  h.flow->Send("New@Mail.example");
+  SendAnswer answer = CodesSent();
+  answer.failure = apierror::ApiFailure{.kind = apierror::kOutcomeUnknown};
+  h.session->AnswerSend(answer);
+  Check(h.flow->step() == Step::Codes && h.flow->NewEmail() == "new@mail.example" &&
+            h.flow->line().Empty(),
+        "a request the re-check found waiting goes to the codes it mailed");
+  Check(h.session->sends.size() == 1, "nothing is asked again, which would void those codes");
+}
+
+void TestARequestWhoseOutcomeIsUnknownSaysSoAndClosingCancels() {
+  Harness h;
+  h.flow->Send("new@mail.example");
+  h.session->AnswerSend(SendUnknown(apierror::kOutcomeUnknown));
+  Check(h.flow->step() == Step::NewEmail &&
+            IsKey(h.flow->line(), "email_change_send_outcome_unknown"),
+        "a request the re-check couldn't confirm says so, never that it failed");
+  Check(h.flow->CanSend(), "no copy still runs: the address may go again");
+  h.flow->Close();
+  Check(h.session->cancels == 1, "closing the sheet after it cancels the change that may wait");
+}
+
+void TestAConfirmationTheRecheckFoundCompleteIsDone() {
+  Harness h;
+  ToCodes(h);
+  h.flow->Confirm("111111", "222222");
+  ConfirmAnswer answer = Completed();
+  answer.failure = apierror::ApiFailure{.kind = apierror::kOutcomeUnknown};
+  answer.othersSignedOut = false;
+  h.session->AnswerConfirm(answer);
+  Check(h.flow->step() == Step::Done && h.flow->Email() == "new@mail.example" &&
+            h.flow->line().Empty(),
+        "a confirmation the re-check found complete is done, never ended");
+  Check(h.changed == 1, "the methods and the profile read the new email, once");
+}
+
+void TestAConfirmationWhoseOutcomeIsUnknownKeepsTheCodes() {
+  Harness h;
+  ToCodes(h);
+  h.flow->Confirm("111111", "222222");
+  h.session->AnswerConfirm(ConfirmUnknown(apierror::kOutcomeUnknown));
+  Check(h.flow->step() == Step::Codes &&
+            IsKey(h.flow->line(), "email_change_confirm_outcome_unknown") &&
+            !h.flow->CurrentConfirmed() && !h.flow->NewConfirmed(),
+        "a confirmation the re-check couldn't confirm keeps the codes step, with its line");
+  Check(h.changed == 0 && h.session->cancels == 0, "nothing is done, nothing cancelled");
+  Check(h.flow->CanConfirm(), "the codes may go again");
+}
+
+void TestAChangeStillWaitingAfterALostConfirmation() {
+  Harness h;
+  ToCodes(h);
+  h.flow->Confirm("111111", "222222");
+  ConfirmAnswer answer;
+  answer.outcome = apierror::kRecheckNotDone;
+  answer.failure = apierror::ApiFailure{.kind = apierror::kOutcomeUnknown};
+  answer.hasResult = true;
+  answer.currentConfirmed = true;
+  h.session->AnswerConfirm(answer);
+  Check(h.flow->step() == Step::Codes && h.flow->CurrentConfirmed() &&
+            IsKey(h.flow->line(), "email_change_confirm_again"),
+        "a change the re-check found still waiting keeps its codes, and says to confirm again");
+}
+
+void TestAFirstCopyStillRunningHoldsTheNextConfirmation() {
+  Harness h;
+  ToCodes(h);
+  h.flow->Confirm("111111", "222222");
+  h.session->AnswerConfirm(ConfirmUnknown(apierror::kInProgress));
+  Check(IsKey(h.flow->line(), "email_change_confirm_outcome_unknown"),
+        "in_progress: couldn't confirm");
+  Check(!h.flow->CanConfirm(), "in_progress: the next confirmation is held at once");
+  h.Advance(4999);
+  Check(!h.flow->CanConfirm() && h.flow->HoldMillis() == 1, "held for the in-progress wait");
+  h.Advance(1);
+  Check(h.flow->CanConfirm() && h.flow->HoldMillis() == 0, "open once it passes");
+}
+
+void TestACallThatRanNothingSaysWhy() {
+  Harness h;
+  h.flow->Send("new@mail.example");
+  SendAnswer notSent;
+  notSent.outcome = apierror::kRecheckNotDone;
+  notSent.failure = apierror::ApiFailure{.kind = apierror::kNotSent};
+  h.session->AnswerSend(notSent);
+  Check(IsKey(h.flow->line(), "email_change_sign_in_required"), "not_sent: sign in again");
+  h.flow->Send("new@mail.example");
+  SendAnswer busy;
+  busy.outcome = apierror::kRecheckNotDone;
+  busy.failure = apierror::ApiFailure{.kind = apierror::kRetryShortly, .retryAfterMillis = 1500};
+  h.session->AnswerSend(busy);
+  Check(IsKey(h.flow->line(), "api_error_busy") && !h.flow->CanSend(),
+        "retry_shortly: busy, and the next request is held");
+  h.Advance(1500);
+  Check(h.flow->CanSend(), "for the server's wait");
+  ToCodes(h);
+  h.flow->Confirm("111111", "222222");
+  ConfirmAnswer confirmNotSent;
+  confirmNotSent.outcome = apierror::kRecheckNotDone;
+  confirmNotSent.failure = apierror::ApiFailure{.kind = apierror::kNotSent};
+  h.session->AnswerConfirm(confirmNotSent);
+  Check(h.flow->step() == Step::Codes && IsKey(h.flow->line(), "email_change_sign_in_required"),
+        "a confirmation not sent: sign in again, the codes kept");
+}
+
+void TestAConfirmationAnsweredAfterTheSheetClosedStillApplies() {
+  Harness h;
+  ToCodes(h);
+  h.flow->Confirm("111111", "222222");
+  h.flow->Close();
+  Check(h.session->cancels == 0, "closing does not cancel a confirmation in flight (owner decision 8)");
+  h.session->AnswerConfirm(Completed());
+  Check(h.changed == 1 && h.session->cancels == 0,
+        "its late answer still applies: the methods read the new email");
+  Harness wrong;
+  ToCodes(wrong);
+  wrong.flow->Confirm("111111", "999999");
+  wrong.flow->Close();
+  ConfirmAnswer refused;
+  refused.outcome = apierror::kRecheckNotDone;
+  refused.hasResult = true;
+  refused.errorCode = "code_invalid";
+  wrong.session->AnswerConfirm(refused);
+  Check(wrong.session->cancels == 1 && wrong.changed == 0,
+        "codes still waiting for a closed sheet are cancelled once the answer comes");
+}
+
+void TestARequestAnsweredAfterTheSheetClosedIsCancelled() {
+  Harness h;
+  h.flow->Send("new@mail.example");
+  h.flow->Close();
+  Check(h.session->cancels == 0, "closing does not cancel a request in flight");
+  h.session->AnswerSend(CodesSent());
+  Check(h.session->cancels == 1, "a change that answered after the sheet closed is cancelled");
+}
+
 }  // namespace
 
 int main() {
@@ -268,6 +426,15 @@ int main() {
   TestAChangeThatEndedGoesBackToTheAddress();
   TestClosingAtTheCodesCancels();
   TestASheetCheckShowsItsLine();
+  TestARequestTheRecheckFoundWaitingGoesToTheCodes();
+  TestARequestWhoseOutcomeIsUnknownSaysSoAndClosingCancels();
+  TestAConfirmationTheRecheckFoundCompleteIsDone();
+  TestAConfirmationWhoseOutcomeIsUnknownKeepsTheCodes();
+  TestAChangeStillWaitingAfterALostConfirmation();
+  TestAFirstCopyStillRunningHoldsTheNextConfirmation();
+  TestACallThatRanNothingSaysWhy();
+  TestAConfirmationAnsweredAfterTheSheetClosedStillApplies();
+  TestARequestAnsweredAfterTheSheetClosedIsCancelled();
   std::cout << (gCases - gFailures) << "/" << gCases << " email change checks passed\n";
   return gFailures == 0 ? 0 : 1;
 }

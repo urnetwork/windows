@@ -18,6 +18,7 @@
 #include <winrt/Windows.Storage.Streams.h>
 
 #include "AddSignIn.h"
+#include "ApiErrorKindSdk.h"  // a call's failure by the sdk's kind, never its text
 #include "BittensorWalletFlow.h"
 #include "DeleteAccountOutcome.h"
 #include "Localization.h"
@@ -1409,9 +1410,12 @@ void AddAuthSheet::Render() {
 
 namespace {
 
-// The email change's calls for its flow (EmailChangeFlow.h). Each answer is
-// read on the sdk's thread and handed to the flow on the dialog's, so nothing
-// here holds the sheet.
+// The email change's calls for its flow (EmailChangeFlow.h). Both keyed calls
+// go through the sdk's re-check helpers, which read the change's state when
+// the answer was lost and always answer a re-check, with the call's own
+// failure as its kind (owner 2026-12-14: classified only by the sdk, never by
+// text). Each answer is read on the sdk's thread and handed to the flow on the
+// dialog's, so nothing here holds the sheet, and no call's text goes with it.
 class SdkEmailChangeSession : public emailchange::EmailChangeSession {
  public:
   SdkEmailChangeSession(SdkHost& sdk, winrt::Microsoft::UI::Dispatching::DispatcherQueue queue)
@@ -1421,53 +1425,77 @@ class SdkEmailChangeSession : public emailchange::EmailChangeSession {
             std::function<void(emailchange::SendAnswer)> done) override {
     urnet::AuthEmailChangeArgs args;
     args.new_email = newEmail;
-    sdk_.api().authEmailChange(args, [queue = queue_, done = std::move(done)](
-                                         std::optional<urnet::AuthEmailChangeResult> result,
-                                         std::optional<std::string> err) {
+    sdk_.api().authEmailChangeAndRecheck(args, [queue = queue_, done = std::move(done)](
+                                                   std::optional<urnet::AuthEmailChangeRecheck> recheck,
+                                                   std::optional<std::string> err) {
       emailchange::SendAnswer answer;
-      if (err || !result) {
-        LogWarn("email change: the request failed: {}", err ? *err : std::string("no result"));
+      if (!recheck) {
+        // the helper always answers a re-check; without one nothing is known
+        // to have run
+        answer.outcome = apierror::kRecheckNotDone;
+        answer.failure = apierror::FailureOf(err);
       } else {
-        answer.hasResult = true;
-        if (result->error) {
-          answer.errorCode = result->error->code;
-          answer.errorMessage = result->error->message;
+        answer.outcome = apierror::StringOf(recheck->outcome);
+        answer.failure = apierror::FailureOfRecheck(*recheck);
+        if (recheck->result) {
+          auto const& result = *recheck->result;
+          answer.hasResult = true;
+          if (result.error) {
+            answer.errorCode = result.error->code;
+            answer.errorMessage = result.error->message;
+          }
+          answer.currentEmail = result.current_email.value_or(std::string());
+          answer.newEmail = result.new_email.value_or(std::string());
         }
-        answer.currentEmail = result->current_email.value_or(std::string());
-        answer.newEmail = result->new_email.value_or(std::string());
+      }
+      if (answer.failure.Failed()) {
+        LogWarn("email change: the request ended {} ({})", answer.failure.kind, answer.outcome);
       }
       queue.TryEnqueue([done, answer] { done(answer); });
     });
   }
 
   void Confirm(std::string const& currentCode, std::string const& newCode,
-               std::string const& /*newEmail*/,
+               std::string const& newEmail,
                std::function<void(emailchange::ConfirmAnswer)> done) override {
     // only the codes still to be entered; the sdk normalizes them
     urnet::AuthEmailChangeConfirmArgs args;
     if (!currentCode.empty()) args.current_code = currentCode;
     if (!newCode.empty()) args.new_code = newCode;
-    sdk_.api().authEmailChangeConfirm(args, [queue = queue_, done = std::move(done)](
-                                                std::optional<urnet::AuthEmailChangeConfirmResult> result,
-                                                std::optional<std::string> err) {
-      emailchange::ConfirmAnswer answer;
-      if (err || !result) {
-        LogWarn("email change: the confirm failed: {}", err ? *err : std::string("no result"));
-      } else {
-        answer.hasResult = true;
-        answer.complete = result->complete;
-        answer.email = result->email.value_or(std::string());
-        answer.othersSignedOut = result->other_sessions_signed_out.value_or(false);
-        answer.currentConfirmed = result->current_confirmed;
-        answer.newConfirmed = result->new_confirmed;
-        if (result->error) {
-          answer.errorCode = result->error->code;
-          answer.errorMessage = result->error->message;
-        }
-        answer.endsRequest = urnet::authEmailChangeErrorEndsRequest(result->error);
-      }
-      queue.TryEnqueue([done, answer] { done(answer); });
-    });
+    // `newEmail` tells a change that completed from one that ended, when the
+    // answer was lost
+    sdk_.api().authEmailChangeConfirmAndRecheck(
+        args, newEmail,
+        [queue = queue_, done = std::move(done)](
+            std::optional<urnet::AuthEmailChangeConfirmRecheck> recheck,
+            std::optional<std::string> err) {
+          emailchange::ConfirmAnswer answer;
+          if (!recheck) {
+            answer.outcome = apierror::kRecheckNotDone;
+            answer.failure = apierror::FailureOf(err);
+          } else {
+            answer.outcome = apierror::StringOf(recheck->outcome);
+            answer.failure = apierror::FailureOfRecheck(*recheck);
+            if (recheck->result) {
+              auto const& result = *recheck->result;
+              answer.hasResult = true;
+              answer.complete = result.complete;
+              answer.email = result.email.value_or(std::string());
+              answer.othersSignedOut = result.other_sessions_signed_out.value_or(false);
+              answer.currentConfirmed = result.current_confirmed;
+              answer.newConfirmed = result.new_confirmed;
+              if (result.error) {
+                answer.errorCode = result.error->code;
+                answer.errorMessage = result.error->message;
+              }
+              answer.endsRequest = urnet::authEmailChangeErrorEndsRequest(result.error);
+            }
+          }
+          if (answer.failure.Failed()) {
+            LogWarn("email change: the confirm ended {} ({})", answer.failure.kind, answer.outcome);
+          }
+          queue.TryEnqueue([done, answer] { done(answer); });
+        });
   }
 
   void Cancel() override {
@@ -1496,6 +1524,10 @@ hstring EmailChangeLineText(emailchange::Line const& line) {
 }
 
 }  // namespace
+
+EmailChangeSheet::~EmailChangeSheet() {
+  if (holdTimer_) holdTimer_.Stop();
+}
 
 std::shared_ptr<EmailChangeSheet> EmailChangeSheet::Create(XamlRoot const& root, SdkHost& sdk,
                                                            std::function<void()> onChanged) {
@@ -1584,9 +1616,11 @@ void EmailChangeSheet::Build(XamlRoot const& root) {
           self->Confirm();
         }
       });
-  // Closing it at the codes step (Cancel, Esc) ends the waiting change, so its
-  // codes stop working (EmailChangeFlow::Close). Nothing waits on the answer:
-  // a change that ended already answers no_change.
+  // Closing it at the codes step (Cancel, Esc), or after a request whose
+  // outcome is unknown, ends the waiting change, so its codes stop working; a
+  // call in flight keeps going, and its answer decides (EmailChangeFlow::Close).
+  // Nothing waits on the cancel's answer: a change that ended already answers
+  // no_change.
   dialog_.Closing([weak = weak_from_this()](auto const&, auto const&) {
     if (auto self = weak.lock()) self->flow_->Close();
   });
@@ -1661,6 +1695,19 @@ void EmailChangeSheet::Render() {
   const hstring error = EmailChangeLineText(flow_->line());
   errorText_.Text(error);
   errorText_.Visibility(error.empty() ? Visibility::Collapsed : Visibility::Visible);
+  // a call the flow holds (a first copy may still run, or the server is busy)
+  // may go once its wait passes: draw the buttons again then
+  if (const int64_t hold = flow_->HoldMillis(); hold > 0) {
+    if (!holdTimer_) {
+      holdTimer_ = dialog_.DispatcherQueue().CreateTimer();
+      holdTimer_.IsRepeating(false);
+      holdTimer_.Tick([weak = weak_from_this()](auto const&, auto const&) {
+        if (auto self = weak.lock()) self->Render();
+      });
+    }
+    holdTimer_.Interval(std::chrono::milliseconds(hold));
+    holdTimer_.Start();
+  }
   if (newEmail) {
     dialog_.PrimaryButtonText(Loc("email_change_send_codes"));
     dialog_.IsPrimaryButtonEnabled(flow_->CanSend() &&
