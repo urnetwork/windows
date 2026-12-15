@@ -7,7 +7,12 @@
 // Every api call has two channels: the server's answer, which may be its
 // refusal with words it wrote for a person (a name already taken, a code that
 // is wrong), and the call's own failure (`err`), whose text is Go's or a
-// response body.
+// response body. No raw error text is shown (owner decision 5, 2026-12-15): a
+// refusal shows the server's words, the one exception the owner made, and the
+// call's own failure is worded by the sdk's kind (ApiErrorKind.h): busy for
+// retry_shortly, sign in again for not_sent, else the sheet's own line. These
+// calls are not keyed, so they never end with an unknown outcome; one that
+// did would read the sheet's own line too.
 //
 // SDK-free: AnswerOf reads any generated result whose refusal is `error` with
 // a `message`, so tools/call-failure-words-tests.cpp runs it on any host with
@@ -69,14 +74,16 @@ CallAnswer AnswerOf(std::optional<Result> const& result, std::optional<std::stri
   return answer;
 }
 
-// The server's refusal as it wrote it; else the call's own text; else, with
-// no answer at all, the generic line.
+// The server's refusal as it wrote it, or the sheet's line when it wrote
+// none; the call's own failure by its kind, never its text; the sheet's line
+// for no answer at all.
 inline Words WordsFor(CallAnswer const& answer) {
-  if (answer.refused) {
-    return Words{.failed = !answer.refusalMessage.empty(), .text = answer.refusalMessage};
+  if (answer.refused) return Words{.failed = true, .text = answer.refusalMessage};
+  if (answer.failure.Failed() || !answer.callText.empty()) {
+    const char* shared = apierror::SharedKeyFor(answer.failure.kind);
+    return Words{.failed = true, .key = shared ? shared : ""};
   }
-  if (!answer.callText.empty()) return Words{.failed = true, .text = answer.callText};
-  if (!answer.answered) return Words{.failed = true, .key = "something_went_wrong"};
+  if (!answer.answered) return Words{.failed = true};
   return Words{};
 }
 

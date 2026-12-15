@@ -9,6 +9,7 @@
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 
+#include "ApiErrorKindSdk.h"
 #include "BalanceCodeRedeem.h"  // IsProGiftCode: a gift code's row
 #include "CallFailureWords.h"
 #include "Log.h"
@@ -485,10 +486,7 @@ void AccountPage::OnSaveNetworkName(IInspectable const&, RoutedEventArgs const&)
   // accepted name, and the words for a save that did not succeed
   // (CallFailureWords.h).
   auto done = [queue, weak](std::string newName, callwords::Words failure) {
-    if (failure.failed) {
-      LogWarn("account: network name save failed: {}",
-              failure.text.empty() ? failure.key : failure.text);
-    }
+    if (!failure.text.empty()) LogWarn("account: network name refused: {}", failure.text);
     queue.TryEnqueue([weak, newName, failure] {
       auto self = weak.get();
       if (!self) return;
@@ -497,7 +495,9 @@ void AccountPage::OnSaveNetworkName(IInspectable const&, RoutedEventArgs const&)
       self->SaveNameButton().IsEnabled(true);
       if (failure.failed) {
         // A server refusal is the interesting case here ("already taken", "too
-        // similar") and it is not localizable, so it is shown verbatim.
+        // similar") and it is not localizable, so it is shown verbatim; the
+        // call's own failure reads by its kind (busy, sign in again), else
+        // the generic line, never its text (owner decision 5).
         kit::ApplySupportingText(
             page.nameStatus_,
             failure.text.empty() ? Loc(callwords::KeyOr(failure, "something_went_wrong"))
@@ -522,8 +522,9 @@ void AccountPage::OnSaveNetworkName(IInspectable const&, RoutedEventArgs const&)
     Sdk().api().claimNetworkName(
         args, [done](std::optional<urnet::ClaimNetworkNameResult> result,
                      std::optional<std::string> err) {
+          if (err) LogWarn("account: network name claim failed: {}", *err);
           done(result ? result->network_name : std::string(),
-               callwords::WordsFor(callwords::AnswerOf(result, err, apierror::ApiFailure{})));
+               callwords::WordsFor(callwords::AnswerOf(result, err, apierror::FailureOf(err))));
         });
     return;
   }
@@ -532,8 +533,9 @@ void AccountPage::OnSaveNetworkName(IInspectable const&, RoutedEventArgs const&)
   Sdk().api().changeNetworkName(
       args, [done](std::optional<urnet::ChangeNetworkNameResult> result,
                    std::optional<std::string> err) {
+        if (err) LogWarn("account: network name change failed: {}", *err);
         done(result ? result->network_name : std::string(),
-             callwords::WordsFor(callwords::AnswerOf(result, err, apierror::ApiFailure{})));
+             callwords::WordsFor(callwords::AnswerOf(result, err, apierror::FailureOf(err))));
       });
 }
 

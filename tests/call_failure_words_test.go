@@ -18,6 +18,68 @@ func TestCallFailureWords(t *testing.T) {
 	requireApiSpecPasses(t, "call-failure-words-tests.cpp")
 }
 
+// The negative controls: words that show the call's own text again (the
+// raw-text finding, owner decision 5), and a refusal without words read as a
+// success again, are each caught.
+func TestCallFailureWordsCatchTheCallsText(t *testing.T) {
+	requireApiSpecFailure(t, "call-failure-words-tests.cpp", "CallFailureWords.h", func(source string) string {
+		return replaceApiOnce(t, "CallFailureWords.h", source,
+			`return Words{.failed = true, .key = shared ? shared : ""};`,
+			`return Words{.failed = true, .text = answer.callText, .key = shared ? shared : ""};`)
+	}, "FAIL retry_shortly: the service is busy, never the call's text",
+		"FAIL failed: the sheet's own line, never the call's text")
+}
+
+func TestCallFailureWordsCatchARefusalReadAsASuccess(t *testing.T) {
+	requireApiSpecFailure(t, "call-failure-words-tests.cpp", "CallFailureWords.h", func(source string) string {
+		return replaceApiOnce(t, "CallFailureWords.h", source,
+			"if (answer.refused) return Words{.failed = true, .text = answer.refusalMessage};",
+			"if (answer.refused) return Words{.failed = !answer.refusalMessage.empty(), .text = answer.refusalMessage};")
+	}, "FAIL a refusal the server wrote no words for: the sheet's line, not a success")
+}
+
+// Each site reads its call's own failure by the sdk's kind as its callback
+// runs (ApiErrorKindSdk.h), and none puts the call's text on screen.
+func TestCallFailureWordsReadTheKind(t *testing.T) {
+	sheets := stripComments(readAppSource(t, "SettingsSheets.cpp"))
+	message := functionBody(sheets, "std::string CallFailureMessage(")
+	if !strings.Contains(message, "callwords::AnswerOf(result, err, apierror::FailureOf(err))") {
+		t.Error("CallFailureMessage does not read the call's kind")
+	}
+	if strings.Contains(message, "return *err") || strings.Contains(message, "words.text = *err") {
+		t.Error("CallFailureMessage hands on the call's text")
+	}
+	device := functionBody(sheets, "void DeviceNameSheet::ApplyResult(")
+	if !strings.Contains(device, `Loc("error_updating_device_name")`) {
+		t.Error("DeviceNameSheet::ApplyResult: the sheet's own line is gone")
+	}
+	account := stripComments(readAppSource(t, "AccountPage.cpp"))
+	save := functionBody(account, "void AccountPage::OnSaveNetworkName(")
+	if strings.Count(save, "callwords::AnswerOf(result, err, apierror::FailureOf(err))") != 2 {
+		t.Error("AccountPage::OnSaveNetworkName: the claim and the change do not both read the call's kind")
+	}
+	for _, unwanted := range []string{"H(error)", "error = *err", "H(*err)"} {
+		if strings.Contains(save, unwanted) {
+			t.Errorf("AccountPage::OnSaveNetworkName: has %s", unwanted)
+		}
+	}
+	balance := stripComments(readAppSource(t, "BalanceSheets.cpp"))
+	session := functionBody(balance, "void UpgradeSheet::RequestSession(")
+	if !strings.Contains(session, "callwords::AnswerOf(result, err, apierror::FailureOf(err))") {
+		t.Error("UpgradeSheet::RequestSession does not read the call's kind")
+	}
+	for _, unwanted := range []string{"transportError", "H(callFailure.text)", "H(*err)"} {
+		if strings.Contains(session, unwanted) {
+			t.Errorf("UpgradeSheet::RequestSession: has %s", unwanted)
+		}
+	}
+	for name, source := range map[string]string{"SettingsSheets.cpp": sheets, "AccountPage.cpp": account, "BalanceSheets.cpp": balance} {
+		if !strings.Contains(source, `#include "ApiErrorKindSdk.h"`) {
+			t.Errorf("%s does not include ApiErrorKindSdk.h", name)
+		}
+	}
+}
+
 // Each site's failure goes through CallFailureWords.h, and the headers are in
 // the project.
 func TestCallFailureWordsSites(t *testing.T) {

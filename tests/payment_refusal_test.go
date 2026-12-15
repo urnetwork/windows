@@ -150,8 +150,9 @@ func paymentRefusalSdkHeaderDir(t *testing.T, root string) string {
 // The upgrade sheet's hosted checkout session words the server's refusal with
 // PaymentRefusal.h. A guest still goes to the add-sign-in flow first, an
 // embedded session's refusal still falls through to the hosted session, and a
-// failure with no answer from the server still shows what it did; the
-// server's words are never the whole line.
+// failure with no answer from the server reads by its kind (busy, sign in
+// again, else the sheet's line), never the call's text; the server's words are
+// never the whole line.
 func TestUpgradeSheetWordsTheHostedRefusal(t *testing.T) {
 	sheets := readAppSource(t, "BalanceSheets.cpp")
 	body := paymentRefusalCode(functionBody(sheets, "void UpgradeSheet::RequestSession("))
@@ -169,8 +170,9 @@ func TestUpgradeSheetWordsTheHostedRefusal(t *testing.T) {
 		// an embedded session's refusal retries as hosted
 		"if(!refused&&!callFailed&&!clientSecret.empty()){self->OpenEmbedded(clientSecret);}else{self->RequestSession(false);}",
 		"if(refused){" + shown + "return;}",
-		// no answer from the server: as before (CallFailureWords.h)
-		`self->ShowCheckoutError(callFailure.text.empty()?Loc(callwords::KeyOr(callFailure,"something_went_wrong")):H(callFailure.text));`,
+		// no answer from the server: by the call's kind, never its text
+		// (CallFailureWords.h; owner decision 5)
+		`self->ShowCheckoutError(Loc(callwords::KeyOr(callFailure,"something_went_wrong")));`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("UpgradeSheet::RequestSession: missing %s", want)
@@ -186,6 +188,10 @@ func TestUpgradeSheetWordsTheHostedRefusal(t *testing.T) {
 	// the server's words reach the line only through PaymentRefusal.h
 	if strings.Contains(body, "error->message") {
 		t.Error("UpgradeSheet::RequestSession reads the refusal's message itself")
+	}
+	// the call's own text never reaches it (owner decision 5)
+	if strings.Contains(body, "H(callFailure.text)") || strings.Contains(body, "H(*err)") {
+		t.Error("UpgradeSheet::RequestSession shows the call's own text")
 	}
 }
 

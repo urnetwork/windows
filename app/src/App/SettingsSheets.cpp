@@ -70,13 +70,16 @@ std::string Trim(std::string const& s) {
 // the words to show (CallFailureWords.h), in the reader's language, with
 // `screenKey` the sheet's own line. Collapsing them here keeps each call site
 // from forgetting the refusal, the channel that carries every interesting
-// refusal (an invalid referral code, a name already taken).
+// refusal (an invalid referral code, a name already taken). The call's own
+// failure is read by its kind here, on the sdk's thread, as the callback
+// runs; its text goes to the log, never to the screen (owner decision 5).
 template <typename Result>
 std::string CallFailureMessage(std::optional<Result> const& result,
                                std::optional<std::string> const& err,
                                std::string_view screenKey) {
+  if (err) LogWarn("settings: a call failed: {}", *err);
   const callwords::Words words =
-      callwords::WordsFor(callwords::AnswerOf(result, err, apierror::ApiFailure{}));
+      callwords::WordsFor(callwords::AnswerOf(result, err, apierror::FailureOf(err)));
   if (!words.failed) return std::string();
   if (!words.text.empty()) return words.text;
   return Narrow(Localized(callwords::KeyOr(words, screenKey)));

@@ -83,6 +83,41 @@ void TestTheWords() {
         "the words' own line first");
 }
 
+// A call's own text, as Go or a response body writes it: synthetic, and never
+// on screen (owner decision 5).
+const char* const kCallText = "Post \"https://api.example/device/set-name\": 503 Service Unavailable";
+
+callwords::CallAnswer CallFailed(const char* kind) {
+  return callwords::AnswerOf(std::optional<FakeResult>{}, std::optional<std::string>{kCallText},
+                             apierror::ApiFailure{.kind = kind, .retryAfterMillis = 1000});
+}
+
+void TestACallFailureReadsByItsKind() {
+  const callwords::Words busy = callwords::WordsFor(CallFailed(apierror::kRetryShortly));
+  Check(busy.failed && busy.text.empty() && busy.key == "api_error_busy",
+        "retry_shortly: the service is busy, never the call's text");
+  const callwords::Words signIn = callwords::WordsFor(CallFailed(apierror::kNotSent));
+  Check(signIn.failed && signIn.text.empty() && signIn.key == "api_error_sign_in_again",
+        "not_sent: sign in again, never the call's text");
+  const callwords::Words failed = callwords::WordsFor(CallFailed(apierror::kFailed));
+  Check(failed.failed && failed.text.empty() && failed.key.empty() &&
+            callwords::KeyOr(failed, "error_updating_device_name") == "error_updating_device_name",
+        "failed: the sheet's own line, never the call's text");
+  const callwords::Words unclassified = callwords::WordsFor(callwords::AnswerOf(
+      std::optional<FakeResult>{}, std::optional<std::string>{kCallText}, apierror::ApiFailure{}));
+  Check(unclassified.failed && unclassified.text.empty() && unclassified.key.empty(),
+        "a call's text with no kind: still a failure, worded by the sheet");
+}
+
+void TestARefusalWithoutWordsIsStillAFailure() {
+  const callwords::Words words = callwords::WordsFor(Refused(""));
+  Check(words.failed && words.text.empty() && words.key.empty(),
+        "a refusal the server wrote no words for: the sheet's line, not a success");
+  const callwords::Words none = callwords::WordsFor(
+      callwords::AnswerOf(std::optional<FakeResult>{}, std::nullopt, apierror::ApiFailure{}));
+  Check(none.failed && none.text.empty() && none.key.empty(), "no answer at all: the sheet's line");
+}
+
 void TestTheAuthCodeLine() {
   Check(!authcode::StatusFor(Answered(), false, true).failed, "a code: nothing to say");
   const callwords::Words limit = authcode::StatusFor(Refused(""), true, false);
@@ -97,6 +132,8 @@ void TestTheAuthCodeLine() {
 int main() {
   TestTheAnswer();
   TestTheWords();
+  TestACallFailureReadsByItsKind();
+  TestARefusalWithoutWordsIsStillAFailure();
   TestTheAuthCodeLine();
   std::cout << (gCases - gFailures) << "/" << gCases << " call failure words checks passed\n";
   return gFailures == 0 ? 0 : 1;

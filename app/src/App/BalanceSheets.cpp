@@ -3,6 +3,7 @@
 
 #include "BalanceSheets.h"
 
+#include "ApiErrorKindSdk.h"
 #include "BalanceCodeRedeem.h"
 #include "CallFailureWords.h"
 #include "CheckoutBridgeError.h"
@@ -1427,10 +1428,13 @@ void UpgradeSheet::RequestSession(bool embedded) {
         // what the finished payment is reported by (ReportCardPayment)
         const std::string sessionId =
             result && result->session_id ? *result->session_id : std::string();
-        // a failure with no answer from the server (CallFailureWords.h)
+        // a failure with no answer from the server, by the sdk's kind, read
+        // here as the callback runs; its text is the log's, never the
+        // screen's (CallFailureWords.h, owner decision 5)
         const bool callFailed = err.has_value();
+        if (err) LogWarn("upgrade: the checkout session call failed: {}", *err);
         const callwords::Words callFailure =
-            callwords::WordsFor(callwords::AnswerOf(result, err, apierror::ApiFailure{}));
+            callwords::WordsFor(callwords::AnswerOf(result, err, apierror::FailureOf(err)));
         queue.TryEnqueue([weak, embedded, refused, refusalText, refusalCode, url, clientSecret,
                           sessionId, callFailed, callFailure, refusal] {
           auto self = weak.lock();
@@ -1467,10 +1471,10 @@ void UpgradeSheet::RequestSession(bool embedded) {
             return;
           }
           if (url.empty()) {
-            self->ShowCheckoutError(
-                callFailure.text.empty()
-                    ? Loc(callwords::KeyOr(callFailure, "something_went_wrong"))
-                    : H(callFailure.text));
+            // busy, sign in again, or this sheet's line: opening another
+            // session later is safe, since nothing is charged until the
+            // person pays
+            self->ShowCheckoutError(Loc(callwords::KeyOr(callFailure, "something_went_wrong")));
             return;
           }
           // hand the session to the browser; Waiting only shows once the
