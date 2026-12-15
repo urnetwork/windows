@@ -18,6 +18,8 @@
 #include <string>
 #include <string_view>
 
+#include "ApiErrorKind.h"
+
 namespace urnw {
 
 enum class VerifySendNoticeKind {
@@ -37,6 +39,9 @@ struct VerifySendNotice {
   std::string message;
   // the request itself failed (no answer): the app's generic error
   bool transport = false;
+  // with transport: the sdk's kind of the call's failure (ApiErrorKind.h),
+  // read in its callback; "" when the app has none
+  std::string failureKind;
 };
 
 inline constexpr std::string_view kVerifySendErrorCodeSendFailed = "verify_send_failed";
@@ -71,6 +76,15 @@ inline VerifySendNotice VerifySendNoticeFor(bool transportError, std::string con
     notice.kind = VerifySendNoticeKind::ServerMessage;
     notice.message = message;
   }
+  return notice;
+}
+
+// A send whose call got no answer, by the sdk's kind of its failure
+// (apierror::FailureOf in the callback), never its text: as every request
+// that got no answer, it did not send.
+inline VerifySendNotice VerifySendNoticeForFailure(apierror::ApiFailure const& failure) {
+  VerifySendNotice notice = VerifySendNoticeFor(true, std::string(), std::string(), 0);
+  notice.failureKind = failure.kind;
   return notice;
 }
 

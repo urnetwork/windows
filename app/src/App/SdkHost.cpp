@@ -1427,7 +1427,8 @@ void SdkHost::ResendVerifyCode(const std::string& userAuth,
                                     std::optional<std::string> err) {
     if (!done) return;
     if (err || !result) {
-      done(VerifySendNoticeFor(true, std::string(), std::string(), 0));
+      // the sdk's kind of the call's failure, read here, never its text
+      done(VerifySendNoticeForFailure(apierror::FailureOf(err)));
       return;
     }
     done(VerifySendNoticeOf(result->error));
@@ -1445,7 +1446,8 @@ void SdkHost::SendPasswordResetLink(const std::string& userAuth,
                                        std::optional<std::string> err) {
     if (err || !result) {
       LogWarn("sdkhost: authPasswordReset failed: {}", err ? *err : std::string());
-      if (done) done(VerifySendNoticeFor(true, std::string(), std::string(), 0));
+      // the sdk's kind of the call's failure, read here, never its text
+      if (done) done(VerifySendNoticeForFailure(apierror::FailureOf(err)));
       return;
     }
     if (done) done(VerifySendNoticeOf(result->error));

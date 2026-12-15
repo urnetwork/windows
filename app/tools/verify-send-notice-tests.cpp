@@ -121,6 +121,18 @@ int main() {
              std::string(PasswordResetNoticeKey(transport)));
   CheckValue("reset sent key", "", std::string(PasswordResetNoticeKey(sent)));
 
+  // a send whose call got no answer: a failed send, whatever its kind
+  {
+    const auto noKind = urnw::VerifySendNoticeForFailure(urnw::apierror::ApiFailure{
+        .kind = urnw::apierror::kFailed, .retryAfterMillis = 0});
+    Check("a call that failed", VerifySendNoticeKind::SendFailed, noKind);
+    CheckValue("a call that failed: its kind is kept", urnw::apierror::kFailed, noKind.failureKind);
+    CheckValue("a call that failed: the generic line", "something_went_wrong",
+               std::string(VerifySendNoticeKey(noKind)));
+    CheckValue("a reset whose call failed: the reset's line", "error_sending_password_reset_link",
+               std::string(PasswordResetNoticeKey(noKind)));
+  }
+
   // after a rate limit, Resend / Send stays off until the retry time passes,
   // and the notice counts the minutes down (injected clock, no waiting)
   {
