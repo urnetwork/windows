@@ -2566,6 +2566,40 @@ class SdkHost {
   void SetAdvancedModeHandler(AdvancedModeHandler h);
   void RefreshAdvancedMode();
 
+  // ---- the service keeps stopping (sdk TunnelStartBackoff) ------------------
+  //
+  // Whether the URnetwork service has gone away soon after it came up several
+  // times in a row and none is up now: the connect page's "keeps stopping" line
+  // (localizations vpn_tunnel_keeps_stopping), the line apple and android show
+  // when their tunnel keeps stopping as it starts (owner 2026-12-15: every app
+  // change goes to every app).
+  //
+  // On this platform the tunnel lives in the service, and the app never starts
+  // it again on its own (D8: a start is the user's click). What starts again by
+  // itself is the service process, which the scm restarts at the sdk's pace
+  // (install::kFailureActions). So the rule is the sdk's, TunnelStartBackoff's
+  // Failing, over the service's runs instead of the tunnel's: a run starts and
+  // connects when this app reaches a service (ServiceClient's connect handler),
+  // and stops when that service goes away without the app asking
+  // (OnServiceDisconnected). Three runs in a row that went away within the
+  // sdk's stable uptime (5 min) show the line while no service is reachable; a
+  // service that comes up hides it, and one that stays up 5 min ends the
+  // failures in a row. The backoff wants the service always, signed in or not:
+  // a signed-out app still needs it (the provider-only device, an owed
+  // sign-out), and the line is drawn only on the connect page.
+  //
+  // Standing state, with the advanced mode's contract: Current... is valid at
+  // any time; the handler is for changes after a view binds, and Refresh...
+  // replays the standing value to a view built later. The handler has its own
+  // small lock, never held across the invocation; like noticeMutex_ it may be
+  // taken while mutex_ is held (a dial reports its run), never the other way.
+  // It is invoked on the thread that saw the change (the pipe reader, or a
+  // thread holding mutex_ around a dial), so it must marshal and return.
+  bool CurrentServiceKeepsStopping() const;
+  using ServiceKeepsStoppingHandler = std::function<void(bool)>;
+  void SetServiceKeepsStoppingHandler(ServiceKeepsStoppingHandler h);
+  void RefreshServiceKeepsStopping();
+
  private:
   urnet::NetworkSpace BuildNetworkSpace();
   // The values the space manager holds for `key`, read out of the space's own
@@ -4257,6 +4291,36 @@ class SdkHost {
   mutable std::mutex advancedMutex_;
   AdvancedModeHandler onAdvancedMode_;
   AdvancedModeHandler AdvancedModeHandlerCopy() const;
+
+  // ---- the service's runs (CurrentServiceKeepsStopping) ----
+  // This app reached a service (ServiceClient's connect handler), or the one it
+  // reached went away (OnServiceDisconnected). Report to the backoff, then
+  // publish. Neither takes mutex_.
+  void NoteServiceRunReached();
+  void NoteServiceRunGone();
+  // The sdk's decision over the service's runs, made once in Initialize before
+  // the first dial and never replaced; null before then, which reads as not
+  // failing. The sdk object is safe for concurrent use. Read it through
+  // ServiceRunBackoff(), which copies the pointer under serviceRunMutex_.
+  std::shared_ptr<urnet::TunnelStartBackoff> serviceRunBackoff_;
+  std::shared_ptr<urnet::TunnelStartBackoff> ServiceRunBackoff() const;
+  // Whether a reached run has not yet been seen to go away. Connect() answers
+  // true again for a channel that is already up, and the app's own Close of
+  // the pipe is not a stop, so a later dial of a still running service is the
+  // same run, never a second start. The pipe says nothing about which process
+  // answered, so a service that died while this app held no channel to it is
+  // not counted, which only errs toward not showing the line.
+  bool serviceRunOpen_ = false;
+  // Orders the reports: a service that dies as the dial returns has its stop
+  // seen on the pipe reader while the dial's thread reports the start, and the
+  // backoff must hear them as start then stop. Held only around the flag and
+  // the backoff's calls, which take the sdk's own lock and nothing else; taken
+  // under mutex_ by a dial, never the other way.
+  mutable std::mutex serviceRunMutex_;
+  // The handler's own lock: held only to assign or copy the handler, never
+  // across the invocation, and never together with serviceRunMutex_.
+  mutable std::mutex keepsStoppingMutex_;
+  ServiceKeepsStoppingHandler onServiceKeepsStopping_;
 
   DnsSettingsHandler onDnsSettings_;
   DnsStatusHandler onDnsStatus_;

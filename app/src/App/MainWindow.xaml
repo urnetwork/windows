@@ -900,6 +900,17 @@
                                                        Style="{StaticResource UrSupportingTextStyle}"
                                                        TextWrapping="Wrap" TextTrimming="None"
                                                        Visibility="Collapsed" />
+                                            <!-- the URnetwork service keeps stopping as it
+                                                 starts (the sdk's TunnelStartBackoff over the
+                                                 service's runs,
+                                                 SdkHost::CurrentServiceKeepsStopping), in the
+                                                 failure colour, as on apple and android. One
+                                                 writer: ConnectPage::ApplyConnectStatus. -->
+                                            <TextBlock x:Name="ServiceKeepsStoppingText"
+                                                       Style="{StaticResource UrSupportingTextStyle}"
+                                                       Foreground="{StaticResource UrDangerBrush}"
+                                                       TextWrapping="Wrap" TextTrimming="None"
+                                                       Visibility="Collapsed" />
                                             <!-- owner 2026-11-24, "Tell them, let them choose":
                                                  the two choices of the no-post-quantum-exits
                                                  notice the status line carries, stacked so a

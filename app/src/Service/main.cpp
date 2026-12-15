@@ -418,12 +418,15 @@ std::atomic<int> g_stopPresses{0};
 // THE LAST ACTION IS THEREFORE A RESTART, AND THAT IS THE WHOLE FIX. The SCM
 // repeats the FINAL entry of the array for every failure past the end of the
 // list, so a trailing SC_ACTION_RESTART means "always come back" regardless of
-// what the failure count has reached. The delays climb — 5 s, 10 s, 60 s — so the
+// what the failure count has reached. The delays are the sdk's tunnel restart
+// pace (InstallVerb.h): 5 s doubling to 5 min, the last repeated, so the
 // pathological case (a process that dies immediately on every start) settles into
-// one attempt a minute rather than a hot loop, and the ordinary case still gets
-// its first retry in five seconds. For a VPN service that is holding nothing when
-// it dies (dynamic BFE session, PnP surprise removal), a minute of downtime is a
-// nuisance; never coming back is the product being gone until someone reboots.
+// one attempt every five minutes rather than a hot loop, and the ordinary case
+// still gets its first retry in five seconds. For a VPN service that is holding
+// nothing when it dies (dynamic BFE session, PnP surprise removal), minutes of
+// downtime in a crash loop are a nuisance the app reports (the connect page's
+// "keeps stopping" line); never coming back is the product being gone until
+// someone reboots.
 bool ApplyRestartOnFailure(SC_HANDLE svc) {
   // The table lives in InstallVerb.h so `selftest` can pin the one property the
   // self-restart is standing on — that the LAST action is a restart — on a
@@ -521,8 +524,10 @@ bool EnsureRestartOnFailure() {
 // So it stops trying to fix it from the inside. Under the SCM the process ends
 // itself, the adapter dies with it as a PnP surprise removal, the failure-action
 // policy (ApplyRestartOnFailure — re-confirmed here, not assumed) starts a clean
-// one in ~5 s, and the app reattaches on its own. The user presses nothing; the
-// error they were shown says "reconnecting in a few seconds" and then it is.
+// one, in 5 s unless other deaths came within the scm's reset period (then the
+// sdk's doubling wait, InstallVerb.h), and the app reattaches on its own. The
+// user presses nothing; the error they were shown says "reconnecting in a few
+// seconds", which is the first step of that pace.
 //
 // Returns whether a restart is actually coming, so the caller can say something
 // true rather than something hopeful.
@@ -575,7 +580,8 @@ bool RestartServiceProcess(const char* why) {
   }
 
   LogError("service: {} — ENDING THIS PROCESS ON PURPOSE so the scm restarts it "
-           "clean (SC_ACTION_RESTART, ~5s). This is the recovery, not a crash: "
+           "clean (SC_ACTION_RESTART, 5s, longer after recent deaths). This "
+           "is the recovery, not a crash: "
            "the held wintun adapter dies with the process as a pnp surprise "
            "removal, the next start runs the sweep, and the app reattaches "
            "itself. The machine's routes, dns and firewall policy are ALREADY "
@@ -603,7 +609,8 @@ bool RestartServiceProcess(const char* why) {
     // reprieve. The app has already been told a restart is coming and has
     // clamped its surfaces to match; a process that then silently stayed would
     // leave every one of them waiting for a drop that never arrives. One
-    // restart costs five seconds. Being wrong about this costs another refusal.
+    // restart costs five seconds (the first step of the scm's pace).
+    // Being wrong about this costs another refusal.
     NetworkConfig::CrashRevert();  // idempotent; a no-op after the orderly path
     // NO SetState(SERVICE_STOPPED) ANYWHERE ON THIS PATH, and that omission is
     // the mechanism. The SCM restarts a service that DIES; one that reports

@@ -249,6 +249,13 @@ struct MainWindow : MainWindowT<MainWindow> {
   // now, through the one shared rule in Common/ConnectAction.h.
   bool statusRoutesInstalled() const { return statusRoutesInstalled_; }
   urnw::proto::StartMode statusSessionMode() const { return statusSessionMode_; }
+  // Whether the URnetwork service keeps stopping as it starts, the window's
+  // copy of SdkHost's standing value (SdkHost::CurrentServiceKeepsStopping),
+  // written only by ApplyServiceKeepsStopping, for the connect page's line.
+  bool serviceKeepsStopping() const { return serviceKeepsStopping_; }
+  // The handler's landing: keep the value and redraw the connect page's status.
+  // UI thread.
+  void ApplyServiceKeepsStopping(bool keepsStopping);
 
   // ---- the in-app service manager (beta spec §3) ----
   // The elevated `urnetworkd uninstall`, reached from Settings' confirm dialog.
@@ -846,6 +853,8 @@ struct MainWindow : MainWindowT<MainWindow> {
   // this app always has — absent means unchanged.
   std::string statusStopReason_;
   bool statusFailsafeArmed_ = false;
+  // serviceKeepsStopping() above
+  bool serviceKeepsStopping_ = false;
   // LiveStats' pre-clamp reading, likewise cached across a rebuild.
   std::string statusRawConnection_;
   // What RenderStatusState last drew. The state field is written by callers that
