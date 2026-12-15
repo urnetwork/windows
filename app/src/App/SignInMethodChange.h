@@ -78,10 +78,10 @@ constexpr bool ListShowsChange(Change change, bool methodListed) {
 
 // What a change whose call failed says once the list was read again
 // (`listRead`), with the method `methodListed` in it or not: nothing when the
-// list shows the change, else that it couldn't be confirmed. As today, an add
-// says it at once, whatever the list shows.
+// list shows the change, an add as a remove, else that it couldn't be
+// confirmed.
 inline Words WordsAfterReread(Change change, bool listRead, bool methodListed) {
-  if (change == Change::Remove && listRead && ListShowsChange(change, methodListed)) return Words{};
+  if (listRead && ListShowsChange(change, methodListed)) return Words{};
   return Words{.text = {}, .key = kOutcomeUnknownKey, .recheck = false};
 }
 

@@ -70,3 +70,25 @@ func TestSignInMethodChangeCatchesTheCallsText(t *testing.T) {
 		t.Error("SettingsPage::RemoveAuth shows the call's text")
 	}
 }
+
+// The add sheet reads the list before it says an add couldn't be confirmed,
+// as the remove does; a header that says it whatever the list shows is
+// caught.
+func TestSignInMethodAddChecksTheListFirst(t *testing.T) {
+	requireApiSpecFailure(t, "sign-in-method-change-tests.cpp", "SignInMethodChange.h", func(source string) string {
+		return replaceApiOnce(t, "SignInMethodChange.h", source,
+			"  if (listRead && ListShowsChange(change, methodListed)) return Words{};\n",
+			"  if (change == Change::Remove && listRead && ListShowsChange(change, methodListed)) return Words{};\n")
+	}, "FAIL an add whose call failed, the method listed after all: nothing to say, it was added")
+	add := functionBody(stripComments(readAppSource(t, "SettingsSheets.cpp")), "class SdkAddSignInSession")
+	for _, want := range []string{
+		"signinmethod::AuthTypeOfAdd(",
+		"if (words.recheck && sdk->apiReady()) {",
+		"sdk->api().getNetworkUser(",
+		"signinmethod::WordsAfterReread(signinmethod::Change::Add, read, listed);",
+	} {
+		if !strings.Contains(add, want) {
+			t.Errorf("SdkAddSignInSession: missing %s", want)
+		}
+	}
+}

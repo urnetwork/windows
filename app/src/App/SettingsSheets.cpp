@@ -924,10 +924,14 @@ class SdkAddSignInSession : public add_sign_in::AddSignInSession {
       wallet.wallet_message = body.wallet_auth->message;
       args.wallet_auth = wallet;
     }
+    // the auth type the method is listed as, for the list's re-read
+    const std::string authType = signinmethod::AuthTypeOfAdd(
+        body.auth_jwt_type.value_or(std::string()),
+        body.wallet_auth ? body.wallet_auth->blockchain : std::string());
     // the identity token and the signature are credentials; nothing logs args
-    sdk_.api().addAuth(args, [queue = queue_, alive = alive_, done = std::move(done)](
-                                 std::optional<urnet::AddAuthResult> result,
-                                 std::optional<std::string> err) {
+    sdk_.api().addAuth(args, [queue = queue_, alive = alive_, done = std::move(done), sdk = &sdk_,
+                              authType](std::optional<urnet::AddAuthResult> result,
+                                        std::optional<std::string> err) {
       // the change's failure, read here: the refusal's words, the call's kind
       // (SignInMethodChange.h), never the call's text
       signinmethod::Failure failure;
@@ -944,6 +948,30 @@ class SdkAddSignInSession : public add_sign_in::AddSignInSession {
       if (failure.refused || !failure.kind.empty()) {
         const signinmethod::Words words =
             signinmethod::WordsFor(signinmethod::Change::Add, failure);
+        if (words.recheck && sdk->apiReady()) {
+          // the call may have added it: the list read again tells, and only
+          // a list without it says it couldn't confirm (SignInMethodChange.h)
+          sdk->api().getNetworkUser([queue, alive, done, authType](
+                                        std::optional<urnet::GetNetworkUserResult> user,
+                                        std::optional<std::string> userErr) {
+            const bool read = !userErr && user && !user->error && user->network_user;
+            bool listed = false;
+            if (read && !authType.empty()) {
+              auto const& networkUser = *user->network_user;
+              listed = networkUser.auth_type == authType;
+              if (networkUser.auth_types) {
+                for (auto const& type : *networkUser.auth_types) listed = listed || type == authType;
+              }
+            }
+            const signinmethod::Words reread =
+                signinmethod::WordsAfterReread(signinmethod::Change::Add, read, listed);
+            const std::string line = reread.key ? Narrow(Localized(reread.key)) : std::string();
+            queue.TryEnqueue([alive, done, line] {
+              if (*alive) done(line);
+            });
+          });
+          return;
+        }
         error = !words.text.empty() ? words.text
                                     : Narrow(Localized(words.key ? words.key : "something_went_wrong"));
       }

@@ -84,6 +84,15 @@ void TestARemoveSaysWhatTheListShows() {
         "the list could not be read: couldn't confirm");
 }
 
+void TestAnAddSaysWhatTheListShows() {
+  Check(WordsAfterReread(Change::Add, true, true).key == nullptr,
+        "an add whose call failed, the method listed after all: nothing to say, it was added");
+  Check(KeyOf(WordsAfterReread(Change::Add, true, false)) == "sign_in_method_outcome_unknown",
+        "the method not listed: couldn't confirm");
+  Check(KeyOf(WordsAfterReread(Change::Add, false, true)) == "sign_in_method_outcome_unknown",
+        "the list could not be read: couldn't confirm");
+}
+
 void TestAnAddsAuthType() {
   Check(AuthTypeOfAdd("google", "") == "google" && AuthTypeOfAdd("x", "") == "x", "an identity token's type");
   Check(AuthTypeOfAdd("", "sol") == "solana" && AuthTypeOfAdd("", "Solana") == "solana",
@@ -107,6 +116,7 @@ int main() {
   TestARefusalWithoutWordsIsTheChangesLine();
   TestACallFailureIsNeverItsText();
   TestARemoveSaysWhatTheListShows();
+  TestAnAddSaysWhatTheListShows();
   TestAnAddsAuthType();
   TestTheListShowsTheChange();
   std::cout << (gCases - gFailures) << "/" << gCases << " sign-in method change checks passed\n";
