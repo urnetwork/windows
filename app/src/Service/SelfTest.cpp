@@ -31,6 +31,7 @@
 #include "RpcSessionBlob.h"
 #include "Sdk.h"
 #include "ServiceRecoveryPolicy.h"
+#include "SplitTunnelClient.h"
 #include "StopBudget.h"
 #include "ThreadGuard.h"
 #include "TunnelWatchdog.h"
@@ -5147,6 +5148,37 @@ void TestServiceRestartPaceIsTheSdkSchedule() {
                     settings->max_delay_millis));
 }
 
+// A session's prepare stage opens the split tunnel driver's device, and runs
+// again with the same client when a provider proof goes stale during capture.
+// A second Open() replaced the open handle without closing it, leaking one per
+// rollback for the life of the process and keeping the driver loaded after the
+// session. The client here holds an event in place of the device and never
+// touches the driver service (SplitTunnelClient::ForTest), so nothing on the
+// machine changes; Close() closes the event.
+void TestSplitTunnelOpenKeepsItsDevice() {
+  Section("split tunnel — a second Open keeps the device it has (no driver, "
+          "no scm)");
+  HANDLE device = ::CreateEventW(nullptr, TRUE, FALSE, nullptr);
+  if (!device) {
+    std::printf("  note  could not make a stand-in handle: %lu\n", ::GetLastError());
+    return;
+  }
+  SplitTunnelClient client = SplitTunnelClient::ForTest(device);
+  const bool opened = client.Open();
+  Check(opened && client.DeviceForTest() == device,
+        "Open() on a client whose device is open keeps that device: the "
+        "prepare stage that runs again after a stale provider proof must not "
+        "replace the handle and leak it",
+        std::format("opened={} same device={}", opened,
+                    client.DeviceForTest() == device));
+  // the leaked handle the old Open() left behind, so this test leaks nothing
+  if (client.DeviceForTest() != device) ::CloseHandle(device);
+  // Close() returns the device it holds; Clear()'s ioctl fails on an event,
+  // which it only logs
+  client.Close();
+  Check(client.DeviceForTest() == nullptr, "Close() lets go of the device");
+}
+
 // Preparing is an adoptable RPC session but never a claim that traffic is
 // captured. A second gesture must use or stop that session, not restart it.
 void TestPreparingSession() {
@@ -5217,6 +5249,7 @@ int RunSelfTest() {
   TestInstallVerb();
   TestServiceRecoveryPolicy();
   TestServiceRestartPaceIsTheSdkSchedule();
+  TestSplitTunnelOpenKeepsItsDevice();
   TestPreparingSession();
   TestConnectionHealth();
   TestFlowOwner();
