@@ -701,6 +701,27 @@ MainWindow::MainWindow() {
     // screen the mode is most obvious on.
     ApplyAdvancedMode(Sdk().CurrentAdvancedMode());
   }
+
+  // ---- the service keeps stopping (SdkHost::CurrentServiceKeepsStopping) ----
+  // The same bind-then-replay pair: a service that kept stopping before this
+  // window was built is standing state in SdkHost, and no change may come to
+  // say so. Marshalled: the handler runs on the pipe reader, or under
+  // SdkHost's lock on a dial.
+  {
+    auto queue = DispatcherQueue();
+    Sdk().SetServiceKeepsStoppingHandler([weak = get_weak(), queue](bool keepsStopping) {
+      queue.TryEnqueue([weak, keepsStopping] {
+        if (auto self = weak.get()) self->ApplyServiceKeepsStopping(keepsStopping);
+      });
+    });
+    ApplyServiceKeepsStopping(Sdk().CurrentServiceKeepsStopping());
+  }
+}
+
+void MainWindow::ApplyServiceKeepsStopping(bool keepsStopping) {
+  if (keepsStopping == serviceKeepsStopping_) return;
+  serviceKeepsStopping_ = keepsStopping;
+  if (connect_) connect_->ApplyConnectStatus();
 }
 
 MainWindow::~MainWindow() {

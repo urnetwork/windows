@@ -686,8 +686,9 @@ proto::TunnelStatus TunnelController::StartLocked(const proto::StartTunnel& conf
     // dead end wearing an error message's clothes. The installed service has
     // SC_ACTION_RESTART (InstallService in main.cpp), so ending this process IS
     // the fix: the adapter the worker is holding dies with it as a PnP surprise
-    // removal, the SCM starts a clean one within seconds, and the app reattaches
-    // by itself (SdkHost::OnServiceDisconnected -> ScheduleServiceRetry).
+    // removal, the SCM starts a clean one (in 5 s, longer only after other
+    // recent deaths: install::kFailureActions), and the app reattaches by itself
+    // (SdkHost::OnServiceDisconnected -> ScheduleServiceRetry).
     //
     // StopLocked has already requested machine cleanup before SDK teardown.
     // Process exit remains the adapter backstop; owner release is not a fresh

@@ -383,7 +383,9 @@ inline AbandonedTeardownSweep SweepAbandonedTeardowns() {
 // finished — and the user must not have to find that out from an error message
 // containing an sc.exe command line. The installed service has SC_ACTION_RESTART
 // configured (InstallService in main.cpp), so a process that ends itself is
-// restarted clean within seconds and the app reattaches on its own.
+// restarted clean, in 5 s unless other deaths came shortly before it (then the
+// sdk's doubling wait, install::kFailureActions), and the app reattaches on its
+// own.
 //
 // A FUNCTION POINTER RATHER THAN A DIRECT CALL, for the reason
 // SetThreadGuardCrashRevert exists: only main() knows whether this run is under

@@ -20,7 +20,9 @@ bool ServiceClient::Connect() {
   pipe_.SetDisconnectHandler([this] {
     if (onDisconnect_) onDisconnect_();
   });
-  return pipe_.Connect();
+  if (!pipe_.Connect()) return false;
+  if (onConnect_) onConnect_();
+  return true;
 }
 
 proto::TunnelStatus ServiceClient::CallStatus(const nlohmann::json& request,
