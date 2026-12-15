@@ -38,20 +38,25 @@ class SplitTunnelClient {
   // The moved-FROM client is left empty (device_ == nullptr), so it is inert:
   // IsAvailable() is false, every ioctl is a no-op, and its eventual destructor
   // reaches only the idempotent SCM cleanup.
-  SplitTunnelClient(SplitTunnelClient&& other) noexcept : device_(other.device_) {
+  SplitTunnelClient(SplitTunnelClient&& other) noexcept
+      : device_(other.device_), manageDriverService_(other.manageDriverService_) {
     other.device_ = nullptr;
   }
   SplitTunnelClient& operator=(SplitTunnelClient&& other) noexcept {
     if (this != &other) {
       Close();
       device_ = other.device_;
+      manageDriverService_ = other.manageDriverService_;
       other.device_ = nullptr;
     }
     return *this;
   }
 
   // Try to open the driver device. Returns false (and disables all ops) if the
-  // driver is not present.
+  // driver is not present. A client whose device is already open keeps it and
+  // returns true: a session's prepare stage runs again with the same client
+  // when a provider proof goes stale during capture, and a second open used to
+  // replace the handle without closing it (see the definition).
   bool Open();
   bool IsAvailable() const { return device_ != nullptr && device_ != INVALID_HANDLE_VALUE; }
   void Close();
@@ -66,9 +71,24 @@ class SplitTunnelClient {
   bool SetExcludedPaths(const std::vector<std::string>& utf8Paths);
   bool Clear();
 
+  // Selftest only: a client holding `device` as if Open() had opened it, that
+  // never registers, starts, stops or deletes the driver service, so a test of
+  // what Open() and Close() do with the device changes nothing on the machine.
+  // `device` is any handle the test made; Close() closes it.
+  static SplitTunnelClient ForTest(void* device) {
+    SplitTunnelClient client;
+    client.device_ = device;
+    client.manageDriverService_ = false;
+    return client;
+  }
+  void* DeviceForTest() const { return device_; }
+
  private:
   bool Ioctl(uint32_t code, void* input, uint32_t inputSize);
   void* device_ = nullptr;  // HANDLE
+  // Whether Open() and Close() load and unload the driver service. False only
+  // for ForTest.
+  bool manageDriverService_ = true;
 };
 
 }  // namespace urnw

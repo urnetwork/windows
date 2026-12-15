@@ -112,10 +112,20 @@ void StopAndRemoveDriverService() {
 SplitTunnelClient::~SplitTunnelClient() { Close(); }
 
 bool SplitTunnelClient::Open() {
+  // An open device is kept. TunnelController's prepare stage calls Open() at
+  // each capture attempt, and a provider proof that goes stale during capture
+  // rolls the attempt back and runs the prepare stage again with this same
+  // client ("superseded"); the caller pushes the latest rules to the device it
+  // has either way. A second open used to overwrite device_ without closing it:
+  // the first handle leaked for the life of the service process and kept the
+  // driver's device open after the session's Close(), so the driver could not
+  // unload, its service could only be marked for deletion, and a service marked
+  // for deletion cannot be started by a later session until the process ends.
+  if (IsAvailable()) return true;
   // Load the driver on demand: register + start the kernel service, then open its
   // device. If the driver isn't shipped or won't load, split tunneling is
   // disabled and the tunnel still works.
-  if (!StartDriverService()) {
+  if (!manageDriverService_ || !StartDriverService()) {
     device_ = nullptr;
     return false;
   }
@@ -140,7 +150,7 @@ void SplitTunnelClient::Close() {
   }
   device_ = nullptr;
   // Unload + deregister the driver (ephemeral; see StartDriverService).
-  StopAndRemoveDriverService();
+  if (manageDriverService_) StopAndRemoveDriverService();
 }
 
 bool SplitTunnelClient::Ioctl(uint32_t code, void* input, uint32_t inputSize) {

@@ -283,11 +283,14 @@
                           Description="Runs the URnetwork VPN tunnel."
                           Account="LocalSystem">
             <!-- restart on crash (plan M4). Every slot restarts: the SCM
-                 repeats the last action for each crash past the third in a
-                 day, so "none" there left the machine with no service until
-                 a reboot. util:ServiceConfig has a single delay; ServiceMain
-                 re-applies install::kFailureActions (5, 10, 60 s) at every
-                 start (Service/main.cpp). -->
+                 repeats the last action for each crash past the third, so
+                 "none" there left the machine with no service until a reboot.
+                 util:ServiceConfig has a single delay and a reset period in
+                 whole days, so it cannot carry the service's pace; ServiceMain
+                 re-applies install::kFailureActions (the sdk's restart pace:
+                 5 s doubling to 5 min, the count reset after 10 min with no
+                 failure) at every start (Service/main.cpp), before anything
+                 can die a second time. -->
             <util:ServiceConfig xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util"
                                 FirstFailureActionType="restart"
                                 SecondFailureActionType="restart"

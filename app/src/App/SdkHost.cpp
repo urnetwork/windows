@@ -775,6 +775,22 @@ bool SdkHost::Initialize() {
     OpenNetworkNameVcLocked();
     SetupWalletCallbacks();
 
+    // The sdk's decision over the service's runs (CurrentServiceKeepsStopping),
+    // before the first dial below can report one. Wanted always: see the
+    // header. A line, not a session: if the sdk cannot make it, the app runs
+    // without the line rather than failing its start.
+    try {
+      auto backoff = std::make_shared<urnet::TunnelStartBackoff>(
+          urnet::newTunnelStartBackoffWithDefaults());
+      backoff->setWanted(true);
+      std::scoped_lock runLock(serviceRunMutex_);
+      serviceRunBackoff_ = std::move(backoff);
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: no service restart backoff, so the connect page cannot "
+              "say the service keeps stopping: {}",
+              e.what());
+    }
+
     service_.SetStateHandler([this](const proto::TunnelStatus& st) {
       const proto::TunnelState before = lastServiceState_.load();
       // Remember the two facts only the SERVICE can know, so the statuses this
@@ -820,6 +836,7 @@ bool SdkHost::Initialize() {
       }
     });
     service_.SetDisconnectHandler([this] { OnServiceDisconnected(); });
+    service_.SetConnectHandler([this] { NoteServiceRunReached(); });
     service_.Connect();  // ok if the service isn't up yet; retried on demand
     // The provider-only device's statistics (ProviderOnlyStatsLoop): idle until
     // there is a provider-only device to ask about and a window to show it in.
@@ -3622,6 +3639,98 @@ void SdkHost::RefreshAdvancedMode() {
   handler(CurrentAdvancedMode());
 }
 
+// ---- the service keeps stopping (sdk TunnelStartBackoff) --------------------
+
+namespace {
+
+// Unix milliseconds from the system clock, the time the sdk's backoff takes.
+int64_t ServiceRunNowUnixMilli() {
+  return std::chrono::duration_cast<std::chrono::milliseconds>(
+             std::chrono::system_clock::now().time_since_epoch())
+      .count();
+}
+
+}  // namespace
+
+std::shared_ptr<urnet::TunnelStartBackoff> SdkHost::ServiceRunBackoff() const {
+  std::scoped_lock lock(serviceRunMutex_);
+  return serviceRunBackoff_;
+}
+
+bool SdkHost::CurrentServiceKeepsStopping() const {
+  const auto backoff = ServiceRunBackoff();
+  if (!backoff) return false;
+  try {
+    return backoff->failing(ServiceRunNowUnixMilli());
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: the service restart backoff could not answer: {}", e.what());
+    return false;
+  }
+}
+
+void SdkHost::NoteServiceRunReached() {
+  bool reached = false;
+  {
+    std::scoped_lock lock(serviceRunMutex_);
+    if (serviceRunBackoff_ && !serviceRunOpen_) {
+      serviceRunOpen_ = true;
+      reached = true;
+      try {
+        const int64_t now = ServiceRunNowUnixMilli();
+        // the run starts and connects together: reaching the service is
+        // what a desktop app can see of a service that came up
+        serviceRunBackoff_->started(now);
+        serviceRunBackoff_->connected(now);
+      } catch (const std::exception& e) {
+        LogWarn("sdkhost: the service restart backoff refused a start: {}", e.what());
+      }
+    }
+  }
+  if (reached) RefreshServiceKeepsStopping();
+}
+
+void SdkHost::NoteServiceRunGone() {
+  bool gone = false;
+  int64_t failures = 0;
+  {
+    std::scoped_lock lock(serviceRunMutex_);
+    if (serviceRunBackoff_ && serviceRunOpen_) {
+      serviceRunOpen_ = false;
+      gone = true;
+      try {
+        const int64_t now = ServiceRunNowUnixMilli();
+        serviceRunBackoff_->stopped(now);
+        failures = serviceRunBackoff_->failureCount(now);
+      } catch (const std::exception& e) {
+        LogWarn("sdkhost: the service restart backoff refused a stop: {}", e.what());
+      }
+    }
+  }
+  if (!gone) return;
+  if (0 < failures) {
+    LogWarn("sdkhost: the service went away {} time(s) in a row within the sdk's "
+            "stable uptime; the scm starts it again at the sdk's slower pace",
+            failures);
+  }
+  RefreshServiceKeepsStopping();
+}
+
+void SdkHost::SetServiceKeepsStoppingHandler(ServiceKeepsStoppingHandler h) {
+  std::scoped_lock lock(keepsStoppingMutex_);
+  onServiceKeepsStopping_ = std::move(h);
+}
+
+void SdkHost::RefreshServiceKeepsStopping() {
+  // no mutex_ on this path, as RefreshAdvancedMode: one sdk read and a copy
+  ServiceKeepsStoppingHandler handler;
+  {
+    std::scoped_lock lock(keepsStoppingMutex_);
+    handler = onServiceKeepsStopping_;
+  }
+  if (!handler) return;
+  handler(CurrentServiceKeepsStopping());
+}
+
 // The persistent "this app is not carrying traffic" notice.
 void SdkHost::PublishModeNotice() {
   // No early return on "no handler": there are TWO subscribers now and the
@@ -4338,6 +4447,11 @@ netcountry::Reading SdkHost::CurrentNetworkCountry() const {
 // thread; both handlers it invokes marshal to the UI thread themselves
 // (AppController::OnUi), and neither reconnects — see PipeClient.h.
 void SdkHost::OnServiceDisconnected() {
+  // A service run that went away without the app asking, for the "keeps
+  // stopping" line (CurrentServiceKeepsStopping). First, and without mutex_,
+  // like the rest of this handler: it runs on the pipe reader, and takes only
+  // the runs' own small lock.
+  NoteServiceRunGone();
   // WHAT IS TRUE AT THIS INSTANT. The service is what holds the tunnel: the
   // wintun adapter is a software device owned by ITS process, and the WFP
   // policy lives on a session opened with FWPM_SESSION_FLAG_DYNAMIC. If that

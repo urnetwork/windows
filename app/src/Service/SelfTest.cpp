@@ -31,6 +31,7 @@
 #include "RpcSessionBlob.h"
 #include "Sdk.h"
 #include "ServiceRecoveryPolicy.h"
+#include "SplitTunnelClient.h"
 #include "StopBudget.h"
 #include "ThreadGuard.h"
 #include "TunnelWatchdog.h"
@@ -2447,8 +2448,9 @@ void TestHeldDeviceSweep() {
     Check(climbs,
           "and the delays CLIMB, so 'always come back' cannot become a hot "
           "restart loop: a process that dies immediately on every start settles "
-          "to one attempt a minute, while an ordinary one-off death is still "
-          "answered in seconds");
+          "to one attempt every five minutes (the sdk's pace, checked against "
+          "the sdk in TestServiceRestartPaceIsTheSdkSchedule), while an "
+          "ordinary one-off death is still answered in seconds");
   }
   Check(install::kFailureActions[0].delayMs <= 10000,
         "the FIRST retry is quick, because it is the one an actual user is "
@@ -3234,7 +3236,8 @@ void TestGoCrashCapture() {
   // --- a crash, then a restart: the evidence has to survive ------------------
   // This is the hazard the rotation exists for. The service is configured to
   // auto-restart on failure, so the run that follows a Go fatal is five seconds
-  // behind it and is the most likely thing to destroy the only copy.
+  // (the scm's first step) behind it and is the most likely thing to destroy
+  // the only copy.
   const GoCrashCapture second = RedirectGoCrashOutput(dir);
   Check(second.armed, "re-arming after a crashed run succeeds", second.error);
   Check(second.carried_over == dir / L"go-crash.prev.log" &&
@@ -5089,6 +5092,93 @@ void TestServiceRecoveryPolicy() {
         "the shipped app/service protocol includes exact RPC identities");
 }
 
+// The scm restarts a service that keeps stopping at the pace the sdk sets for
+// every app's tunnel restarts (TunnelStartBackoff): each failure action's
+// delay is the sdk's wait after that many failures in a row, the last one is
+// the sdk's cap, and the scm's count resets after the sdk's stable uptime past
+// that cap. Read from the sdk itself, so a change to the sdk's defaults fails
+// here until the table follows it. tools/install-verb-tests.cpp pins the same
+// table as literals on any host.
+void TestServiceRestartPaceIsTheSdkSchedule() {
+  Section("Service restart pace — the scm's failure actions are the sdk's "
+          "tunnel restart schedule");
+  std::optional<urnet::TunnelStartBackoffSettings> settings;
+  urnet::TunnelStartBackoff backoff;
+  try {
+    settings = urnet::defaultTunnelStartBackoffSettings();
+    backoff = urnet::newTunnelStartBackoffWithDefaults();
+  } catch (const std::exception& e) {
+    std::printf("  note  could not read the sdk's tunnel restart schedule: %s\n",
+                e.what());
+    return;
+  }
+  if (!settings || !backoff) {
+    std::printf("  note  the sdk returned no tunnel restart schedule\n");
+    return;
+  }
+  const std::size_t n = std::size(install::kFailureActions);
+  for (std::size_t i = 0; i < n; ++i) {
+    const int64_t sdkDelayMs =
+        backoff.delayMillisAfterFailures(static_cast<int64_t>(i + 1));
+    Check(install::kFailureActions[i].restart &&
+              static_cast<int64_t>(install::kFailureActions[i].delayMs) ==
+                  sdkDelayMs,
+          std::format("failure action {} restarts after the sdk's wait after "
+                      "{} failures in a row",
+                      i + 1, i + 1),
+          std::format("{}ms, sdk {}ms", install::kFailureActions[i].delayMs,
+                      sdkDelayMs));
+  }
+  // the scm repeats the last action, so the sdk must have reached its cap there
+  Check(static_cast<int64_t>(install::kFailureActions[n - 1].delayMs) ==
+                settings->max_delay_millis &&
+            backoff.delayMillisAfterFailures(static_cast<int64_t>(n + 1)) ==
+                settings->max_delay_millis,
+        "the last action, which the scm repeats, is the sdk's cap, and one "
+        "more failure in a row stays there",
+        std::format("{}ms, sdk cap {}ms",
+                    install::kFailureActions[n - 1].delayMs,
+                    settings->max_delay_millis));
+  Check(static_cast<int64_t>(install::kFailureResetPeriodSeconds) * 1000 ==
+            settings->stable_uptime_millis + settings->max_delay_millis,
+        "the scm's count resets after the sdk's stable uptime past its "
+        "longest wait",
+        std::format("{}s, sdk {}ms + {}ms", install::kFailureResetPeriodSeconds,
+                    settings->stable_uptime_millis,
+                    settings->max_delay_millis));
+}
+
+// A session's prepare stage opens the split tunnel driver's device, and runs
+// again with the same client when a provider proof goes stale during capture.
+// A second Open() replaced the open handle without closing it, leaking one per
+// rollback for the life of the process and keeping the driver loaded after the
+// session. The client here holds an event in place of the device and never
+// touches the driver service (SplitTunnelClient::ForTest), so nothing on the
+// machine changes; Close() closes the event.
+void TestSplitTunnelOpenKeepsItsDevice() {
+  Section("split tunnel — a second Open keeps the device it has (no driver, "
+          "no scm)");
+  HANDLE device = ::CreateEventW(nullptr, TRUE, FALSE, nullptr);
+  if (!device) {
+    std::printf("  note  could not make a stand-in handle: %lu\n", ::GetLastError());
+    return;
+  }
+  SplitTunnelClient client = SplitTunnelClient::ForTest(device);
+  const bool opened = client.Open();
+  Check(opened && client.DeviceForTest() == device,
+        "Open() on a client whose device is open keeps that device: the "
+        "prepare stage that runs again after a stale provider proof must not "
+        "replace the handle and leak it",
+        std::format("opened={} same device={}", opened,
+                    client.DeviceForTest() == device));
+  // the leaked handle the old Open() left behind, so this test leaks nothing
+  if (client.DeviceForTest() != device) ::CloseHandle(device);
+  // Close() returns the device it holds; Clear()'s ioctl fails on an event,
+  // which it only logs
+  client.Close();
+  Check(client.DeviceForTest() == nullptr, "Close() lets go of the device");
+}
+
 // Preparing is an adoptable RPC session but never a claim that traffic is
 // captured. A second gesture must use or stop that session, not restart it.
 void TestPreparingSession() {
@@ -5158,6 +5248,8 @@ int RunSelfTest() {
   TestUpdateFormats();
   TestInstallVerb();
   TestServiceRecoveryPolicy();
+  TestServiceRestartPaceIsTheSdkSchedule();
+  TestSplitTunnelOpenKeepsItsDevice();
   TestPreparingSession();
   TestConnectionHealth();
   TestFlowOwner();

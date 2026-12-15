@@ -10732,6 +10732,10 @@ comme il devrait être.</value>
     <value>Protégé · {}</value>
     <comment>Title of the Android VPN notification while the VPN is connected. Samsung's Flip cover screen, the lock screen and other small screens show it in a narrow row and cut off what does not fit, so keep it short and keep the status first: a narrow screen then loses the end of the place, never the status. "Protected" means this device's internet traffic goes through URnetwork, the same word as the "Protected" row of the desktop apps' connection inspector. {location} is where the connection goes: a country, region or city name (for example Germany), or "Best available provider".</comment>
   </data>
+  <data name="vpn_tunnel_keeps_stopping" xml:space="preserve">
+    <value>Le VPN s’arrête à chaque démarrage. URnetwork continuera d’essayer, moins souvent.</value>
+    <comment>Connect screen, under the status line, while the user's VPN is on but its tunnel has stopped as it started several times in a row (sdk TunnelStartBackoff.Failing). The VPN stays on: the app starts the tunnel again at a slower pace, and the Reconnect button next to it starts it now. Keep URnetwork as is.</comment>
+  </data>
   <data name="wait_for_refresh" xml:space="preserve">
     <value>Attendre le renouvellement</value>
     <comment>Upgrade screen, when a connect blocked by insufficient balance opened it: closes the screen to wait for the free daily data instead of upgrading.</comment>

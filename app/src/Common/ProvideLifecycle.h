@@ -72,6 +72,26 @@ constexpr const char* ToString(ControlMode mode) {
   return "unknown";
 }
 
+// For screens: the store key of the label a mode shows. No mode, "manual" or
+// a mode this app does not know shows Never: the sdk treats an unknown mode as
+// no providing, and the apps do not provide by default (owner 2026-12-10), as
+// apple's provideControlModeLabel. The pickers already select Never for one.
+constexpr const char* LabelKey(ControlMode mode) {
+  switch (mode) {
+    case ControlMode::Always: return "always";
+    case ControlMode::Network: return "network";
+    case ControlMode::Auto: return "auto";
+    case ControlMode::Never:
+    case ControlMode::Unknown: break;
+  }
+  return "never";
+}
+
+// LabelKey of a stored mode string.
+constexpr const char* LabelKeyFor(std::string_view mode) {
+  return LabelKey(ControlModeFrom(mode));
+}
+
 // The live provide tier, with the sdk's values (urnet::ProvideModeNone,
 // ProvideModeNetwork, ProvideModePublic), so a tier and a status field compare
 // directly.

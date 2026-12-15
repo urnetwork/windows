@@ -1357,6 +1357,18 @@ void ConnectPage::ApplyConnectStatus() {
     }
     urnw::kit::SetTextOrCollapse(w_.StatusReasonText(), winrt::hstring{reason});
   }
+  // ---- the service keeps stopping as it starts (owner 2026-12-15: every app
+  // change goes to every app) -------------------------------------------------
+  // The sdk's rule over the service's runs (SdkHost::CurrentServiceKeepsStopping):
+  // the service went away soon after it came up several times in a row, and
+  // none is up now. The scm starts it again at the sdk's slower pace, which is
+  // what "will keep trying, less often" says here. The app starts no tunnel by
+  // itself (D8), so the button below stays what the user presses, as on apple
+  // and android where the line sits beside Reconnect. In the failure colour
+  // (MainWindow.xaml).
+  urnw::kit::SetTextOrCollapse(
+      w_.ServiceKeepsStoppingText(),
+      w_.serviceKeepsStopping() ? Loc("vpn_tunnel_keeps_stopping") : winrt::hstring{});
   w_.StatusDot().Fill(urnw::colors::MakeBrush(dot));
   // The window's status strip shows this same state on every OTHER destination.
   // It reads the derivation rather than repeating it, for the reason the hero
