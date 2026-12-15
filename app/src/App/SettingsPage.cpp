@@ -15,6 +15,7 @@
 #include <winrt/Windows.Storage.h>
 #include <winrt/Windows.Storage.Pickers.h>
 
+#include "ApiErrorKindSdk.h"  // a keyed call's failure, by the sdk's kind
 #include "BalanceSheets.h"  // SetMarkdownLinkText, for the community link rows
 #include "ClientEvents.h"
 #include "CloudProxyLink.h"
@@ -61,6 +62,11 @@ static_assert(std::string_view(urnet::ProductUpdatesEmailErrorRateLimited) ==
 static_assert(std::string_view(urnet::ProductUpdatesEmailErrorEmailLogin) ==
               productupdates::kErrorEmailLogin);
 static_assert(std::string_view(urnet::ProductUpdatesEmailErrorFailed) == productupdates::kErrorFailed);
+static_assert(std::string_view(urnet::ProductUpdatesEmailErrorOutcomeUnknown) ==
+              productupdates::kErrorOutcomeUnknown);
+static_assert(std::string_view(urnet::ProductUpdatesEmailErrorNotSent) == productupdates::kErrorNotSent);
+static_assert(std::string_view(urnet::ProductUpdatesEmailErrorRetryShortly) ==
+              productupdates::kErrorRetryShortly);
 
 namespace {
 
@@ -1885,9 +1891,12 @@ void SettingsPage::OnProductUpdatesToggled() {
       args, [queue, weak, allow](std::optional<urnet::AccountPreferencesSetResult> result,
                                  std::optional<std::string> err) {
         // The plain tick's change is refused only by a transport failure, so a
-        // result with no transport error is the whole success test.
+        // result with no transport error is the whole success test. The
+        // failure's kind is read here, on the sdk's thread, never its text.
         const bool ok = !err && result.has_value();
-        queue.TryEnqueue([weak, ok, allow] {
+        const apierror::ApiFailure failure = apierror::FailureOf(err);
+        const productupdates::TickAnswer answer = productupdates::TickAnswerFor(ok, failure.kind);
+        queue.TryEnqueue([weak, ok, allow, answer] {
           auto self = weak.get();
           if (!self) return;
           auto& page = self->settings();
@@ -1899,11 +1908,14 @@ void SettingsPage::OnProductUpdatesToggled() {
           // Snap back to what the server still holds, and SAY WHY: a toggle
           // that silently returns to its old position reads as a broken
           // control rather than as a failed write.
-          page.applyingPreference_ = true;
-          page.productUpdates_.IsOn(!allow);
-          page.applyingPreference_ = false;
-          page.settingsSnackbar().Show(Loc("couldnt_update_preferences"),
-                                       InfoBarSeverity::Error);
+          if (answer.snapBack) {
+            page.applyingPreference_ = true;
+            page.productUpdates_.IsOn(!allow);
+            page.applyingPreference_ = false;
+          }
+          if (answer.lineKey) {
+            page.settingsSnackbar().Show(Loc(answer.lineKey), InfoBarSeverity::Error);
+          }
         });
       });
 }
@@ -2028,8 +2040,11 @@ void SettingsPage::SendProductUpdatesEmail(bool checked, std::string const& emai
       args, [queue, weak, generation](std::optional<urnet::AccountPreferencesSetResult> result,
                                       std::optional<std::string> err) {
         const bool reached = !err && result.has_value();
+        // the failure's kind, read here on the sdk's thread; its text is for the log
+        const apierror::ApiFailure failure = apierror::FailureOf(err);
         if (!reached) {
-          LogWarn("settings: accountPreferencesUpdate failed: {}", err ? *err : std::string("no result"));
+          LogWarn("settings: accountPreferencesUpdate failed ({}): {}", failure.kind,
+                  err ? *err : std::string("no result"));
         }
         std::string code;
         std::optional<urnet::ProductUpdatesView> view;
@@ -2043,7 +2058,7 @@ void SettingsPage::SendProductUpdatesEmail(bool checked, std::string const& emai
           if (!code.empty()) LogInfo("settings: the product updates change was refused: {}", code);
         }
         const productupdates::ChangeAnswer answer =
-            productupdates::AnswerFor(reached, view.has_value(), code);
+            productupdates::AnswerFor(reached, view.has_value(), code, failure.kind);
         queue.TryEnqueue([weak, generation, answer, view] {
           auto self = weak.get();
           if (!self) return;

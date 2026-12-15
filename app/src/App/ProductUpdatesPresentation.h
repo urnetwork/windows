@@ -12,11 +12,16 @@
 // tools/product-updates-tests.cpp runs it on any host. The sdk's codes are
 // spelled here; SettingsPage.cpp holds them to the sdk's at compile time, and
 // tests/product_updates_email_test.go to the sdk header when one is around.
+// The codes for a change whose call failed are the sdk's kinds of the failure
+// (ApiErrorKind.h), which SettingsPage.cpp reads in the call's callback.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <optional>
 #include <string_view>
+
+#include "ApiErrorKind.h"
 
 namespace urnw::productupdates {
 
@@ -28,6 +33,11 @@ inline constexpr const char* kErrorInvalid = "invalid";
 inline constexpr const char* kErrorRateLimited = "rate_limited";
 inline constexpr const char* kErrorEmailLogin = "email_login";
 inline constexpr const char* kErrorFailed = "failed";
+// A change whose call failed with no answer (ProductUpdatesEmailError*, as the
+// sdk's view controller answers it): the call's kind, so one copy each.
+inline constexpr const char* kErrorOutcomeUnknown = apierror::kOutcomeUnknown;
+inline constexpr const char* kErrorNotSent = apierror::kNotSent;
+inline constexpr const char* kErrorRetryShortly = apierror::kRetryShortly;
 
 // ---- the words --------------------------------------------------------------
 
@@ -69,24 +79,69 @@ struct ChangeAnswer {
   bool reread = false;
   // the line to show (ErrorKeyFor), or nullptr
   const char* errorKey = nullptr;
+  // the change may have taken effect: the re-read decides, and one that shows
+  // the change drops the line (UnconfirmedAfterReread)
+  bool unconfirmed = false;
 };
 
 // The row's answer to a change: `reached` is whether the server answered at
 // all, `hasPreferences` whether its answer carries the preferences after the
-// change, and `code` the sdk's reading of its refusal
-// (ProductUpdatesSetResultError, "" for none). Without the server nothing
-// changed, so the toggle goes back; an answer without the state after it is
-// read again.
-constexpr ChangeAnswer AnswerFor(bool reached, bool hasPreferences, std::string_view code) {
+// change, `code` the sdk's reading of its refusal
+// (ProductUpdatesSetResultError, "" for none), and `failureKind` the sdk's
+// kind of the call's failure when it was not reached (apierror::FailureOf, ""
+// for none). Without the server nothing changed, so the toggle goes back; an
+// answer without the state after it is read again.
+constexpr ChangeAnswer AnswerFor(bool reached, bool hasPreferences, std::string_view code,
+                                 std::string_view failureKind = {}) {
+  static_cast<void>(failureKind);
   if (!reached) {
-    return ChangeAnswer{.rebuild = Rebuild::AsItWas, .reread = false, .errorKey = ErrorKeyFor(kErrorFailed)};
+    return ChangeAnswer{.rebuild = Rebuild::AsItWas,
+                        .reread = false,
+                        .errorKey = ErrorKeyFor(kErrorFailed),
+                        .unconfirmed = false};
   }
   if (hasPreferences) {
-    return ChangeAnswer{.rebuild = Rebuild::FromAnswer, .reread = false, .errorKey = ErrorKeyFor(code)};
+    return ChangeAnswer{.rebuild = Rebuild::FromAnswer,
+                        .reread = false,
+                        .errorKey = ErrorKeyFor(code),
+                        .unconfirmed = false};
   }
   return ChangeAnswer{.rebuild = code.empty() ? Rebuild::Keep : Rebuild::AsItWas,
                       .reread = true,
-                      .errorKey = ErrorKeyFor(code)};
+                      .errorKey = ErrorKeyFor(code),
+                      .unconfirmed = false};
+}
+
+// Whether a change whose outcome was unknown (ChangeAnswer::unconfirmed) is
+// still unconfirmed once the row is read again: the tick the change asked for
+// against the tick the read found, none when the read failed.
+constexpr bool UnconfirmedAfterReread(bool requestedChecked, std::optional<bool> rereadChecked) {
+  return !rereadChecked.has_value() || *rereadChecked != requestedChecked;
+}
+
+// ---- the plain tick -----------------------------------------------------------
+
+// A network that signs in with an email has the tick alone, and its change
+// answers only whether it went through (the window-level snackbar says why it
+// did not).
+inline constexpr const char* kTickFailedKey = "couldnt_update_preferences";
+
+struct TickAnswer {
+  // the switch back where it was: nothing changed
+  bool snapBack = false;
+  // read the preferences again: the change may have taken effect
+  bool reread = false;
+  // the snackbar's line, or nullptr; with reread, shown only when the read
+  // does not show the change (UnconfirmedAfterReread)
+  const char* lineKey = nullptr;
+};
+
+// The plain tick's answer: `ok` is a result with no call failure,
+// `failureKind` the sdk's kind of the failure (apierror::FailureOf).
+constexpr TickAnswer TickAnswerFor(bool ok, std::string_view failureKind) {
+  static_cast<void>(failureKind);
+  if (ok) return TickAnswer{};
+  return TickAnswer{.snapBack = true, .reread = false, .lineKey = kTickFailedKey};
 }
 
 // ---- the field --------------------------------------------------------------

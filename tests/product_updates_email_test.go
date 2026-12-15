@@ -47,7 +47,9 @@ func productUpdatesTestProgram(t *testing.T, mutate func(string) string) string 
 		t.Fatal(err)
 	}
 	program := filepath.Join(includeDir, "product-updates-tests")
+	// the copy first, then the app's headers (ApiErrorKind.h)
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror", "-I"+includeDir,
+		"-I"+filepath.Join(root, "app", "src", "App"),
 		filepath.Join(root, "app", "tools", "product-updates-tests.cpp"), "-o", program)
 	if output, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build product-updates tests: %v\n%s", err, output)
@@ -97,8 +99,8 @@ func requireProductUpdatesFailure(t *testing.T, old, replacement, want string) {
 // the user put it would claim a consent the server never recorded.
 func TestProductUpdatesPresentationRejectsAToggleLeftOnAfterAFailure(t *testing.T) {
 	requireProductUpdatesFailure(t,
-		"return ChangeAnswer{.rebuild = Rebuild::AsItWas, .reread = false, .errorKey = ErrorKeyFor(kErrorFailed)};",
-		"return ChangeAnswer{.rebuild = Rebuild::Keep, .reread = false, .errorKey = ErrorKeyFor(kErrorFailed)};",
+		"return ChangeAnswer{.rebuild = Rebuild::AsItWas,\n                        .reread = false,\n                        .errorKey = ErrorKeyFor(kErrorFailed),",
+		"return ChangeAnswer{.rebuild = Rebuild::Keep,\n                        .reread = false,\n                        .errorKey = ErrorKeyFor(kErrorFailed),",
 		"answer: the server not reached puts the toggle back")
 }
 
@@ -309,7 +311,11 @@ func TestProductUpdatesSettingsSendsTheConsent(t *testing.T) {
 		regexp.QuoteMeta("OnProductUpdatesEmailToggled(productUpdates_.IsOn());"),
 		regexp.QuoteMeta("return;"),
 		regexp.QuoteMeta("args.product_updates = allow;"),
-		regexp.QuoteMeta(`page.settingsSnackbar().Show(Loc("couldnt_update_preferences"),`))
+		regexp.QuoteMeta("const apierror::ApiFailure failure = apierror::FailureOf(err);"),
+		regexp.QuoteMeta("productupdates::TickAnswerFor(ok, failure.kind);"),
+		regexp.QuoteMeta("if (answer.snapBack) {"),
+		regexp.QuoteMeta("page.productUpdates_.IsOn(!allow);"),
+		regexp.QuoteMeta("page.settingsSnackbar().Show(Loc(answer.lineKey), InfoBarSeverity::Error);"))
 	on := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::OnProductUpdatesEmailToggled(bool on) {")
 	signOutRequireInOrder(t, "SettingsPage::OnProductUpdatesEmailToggled", on,
 		regexp.QuoteMeta("if (!on) {"),
@@ -334,9 +340,10 @@ func TestProductUpdatesSettingsSendsTheConsent(t *testing.T) {
 		regexp.QuoteMeta("const uint64_t generation = ++productUpdatesGeneration_;"),
 		regexp.QuoteMeta("Sdk().api().accountPreferencesUpdate("),
 		regexp.QuoteMeta("const bool reached = !err && result.has_value();"),
+		regexp.QuoteMeta("const apierror::ApiFailure failure = apierror::FailureOf(err);"),
 		regexp.QuoteMeta("code = urnet::productUpdatesSetResultError(result);"),
 		regexp.QuoteMeta("if (result->preferences) view = urnet::newProductUpdatesView(result->preferences);"),
-		regexp.QuoteMeta("productupdates::AnswerFor(reached, view.has_value(), code);"),
+		regexp.QuoteMeta("productupdates::AnswerFor(reached, view.has_value(), code, failure.kind);"),
 		regexp.QuoteMeta("if (generation != page.productUpdatesGeneration_) return;"),
 		regexp.QuoteMeta("page.productUpdatesChanging_ = false;"),
 		regexp.QuoteMeta("case productupdates::Rebuild::FromAnswer:"),
