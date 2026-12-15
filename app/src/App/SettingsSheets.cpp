@@ -993,10 +993,10 @@ void RunCooldownTimer(winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer co
   }
 }
 
-// An email change refusal (urnet::AuthEmailChangeError) in this app's words:
-// each code the sdk names has its line, and a code this build does not know
-// shows the server's message.
-hstring EmailChangeErrorText(urnet::AuthEmailChangeError const& error) {
+// An email change refusal (urnet::AuthEmailChangeError's code and message) in
+// this app's words: each code the sdk names has its line, and a code this
+// build does not know shows the server's message.
+hstring EmailChangeErrorText(std::string const& code, std::string const& message) {
   static constexpr struct {
     const char* code;
     const char* text;
@@ -1014,9 +1014,9 @@ hstring EmailChangeErrorText(urnet::AuthEmailChangeError const& error) {
       {urnet::AuthEmailChangeErrorCodeTooManyTries, "email_change_too_many_tries"},
   };
   for (auto const& line : kLines) {
-    if (error.code == line.code) return Loc(line.text);
+    if (code == line.code) return Loc(line.text);
   }
-  return error.message.empty() ? Loc("something_went_wrong") : H(error.message);
+  return message.empty() ? Loc("something_went_wrong") : H(message);
 }
 
 // A field for an emailed confirmation code (the email change's two, the payout
@@ -1407,6 +1407,96 @@ void AddAuthSheet::Render() {
 
 // ---- EmailChangeSheet ------------------------------------------------------
 
+namespace {
+
+// The email change's calls for its flow (EmailChangeFlow.h). Each answer is
+// read on the sdk's thread and handed to the flow on the dialog's, so nothing
+// here holds the sheet.
+class SdkEmailChangeSession : public emailchange::EmailChangeSession {
+ public:
+  SdkEmailChangeSession(SdkHost& sdk, winrt::Microsoft::UI::Dispatching::DispatcherQueue queue)
+      : sdk_(sdk), queue_(std::move(queue)) {}
+
+  void Send(std::string const& newEmail,
+            std::function<void(emailchange::SendAnswer)> done) override {
+    urnet::AuthEmailChangeArgs args;
+    args.new_email = newEmail;
+    sdk_.api().authEmailChange(args, [queue = queue_, done = std::move(done)](
+                                         std::optional<urnet::AuthEmailChangeResult> result,
+                                         std::optional<std::string> err) {
+      emailchange::SendAnswer answer;
+      if (err || !result) {
+        LogWarn("email change: the request failed: {}", err ? *err : std::string("no result"));
+      } else {
+        answer.hasResult = true;
+        if (result->error) {
+          answer.errorCode = result->error->code;
+          answer.errorMessage = result->error->message;
+        }
+        answer.currentEmail = result->current_email.value_or(std::string());
+        answer.newEmail = result->new_email.value_or(std::string());
+      }
+      queue.TryEnqueue([done, answer] { done(answer); });
+    });
+  }
+
+  void Confirm(std::string const& currentCode, std::string const& newCode,
+               std::string const& /*newEmail*/,
+               std::function<void(emailchange::ConfirmAnswer)> done) override {
+    // only the codes still to be entered; the sdk normalizes them
+    urnet::AuthEmailChangeConfirmArgs args;
+    if (!currentCode.empty()) args.current_code = currentCode;
+    if (!newCode.empty()) args.new_code = newCode;
+    sdk_.api().authEmailChangeConfirm(args, [queue = queue_, done = std::move(done)](
+                                                std::optional<urnet::AuthEmailChangeConfirmResult> result,
+                                                std::optional<std::string> err) {
+      emailchange::ConfirmAnswer answer;
+      if (err || !result) {
+        LogWarn("email change: the confirm failed: {}", err ? *err : std::string("no result"));
+      } else {
+        answer.hasResult = true;
+        answer.complete = result->complete;
+        answer.email = result->email.value_or(std::string());
+        answer.othersSignedOut = result->other_sessions_signed_out.value_or(false);
+        answer.currentConfirmed = result->current_confirmed;
+        answer.newConfirmed = result->new_confirmed;
+        if (result->error) {
+          answer.errorCode = result->error->code;
+          answer.errorMessage = result->error->message;
+        }
+        answer.endsRequest = urnet::authEmailChangeErrorEndsRequest(result->error);
+      }
+      queue.TryEnqueue([done, answer] { done(answer); });
+    });
+  }
+
+  void Cancel() override {
+    if (!sdk_.IsLoggedIn() || !sdk_.apiReady()) return;
+    sdk_.api().authEmailChangeCancel(
+        [](std::optional<urnet::AuthEmailChangeCancelResult> result,
+           std::optional<std::string> err) {
+          if (err) {
+            LogWarn("email change: the cancel did not reach the server: {}", *err);
+          } else if (result && result->error) {
+            LogInfo("email change: the cancel answered {}", result->error->code);
+          }
+        });
+  }
+
+ private:
+  SdkHost& sdk_;
+  winrt::Microsoft::UI::Dispatching::DispatcherQueue queue_;
+};
+
+// The flow's line in this app's words: its key, or the server's refusal
+// (EmailChangeErrorText).
+hstring EmailChangeLineText(emailchange::Line const& line) {
+  if (line.refusal) return EmailChangeErrorText(line.refusalCode, line.refusalMessage);
+  return line.key ? Loc(line.key) : hstring{};
+}
+
+}  // namespace
+
 std::shared_ptr<EmailChangeSheet> EmailChangeSheet::Create(XamlRoot const& root, SdkHost& sdk,
                                                            std::function<void()> onChanged) {
   auto sheet = std::shared_ptr<EmailChangeSheet>(new EmailChangeSheet(sdk, std::move(onChanged)));
@@ -1417,6 +1507,11 @@ std::shared_ptr<EmailChangeSheet> EmailChangeSheet::Create(XamlRoot const& root,
 void EmailChangeSheet::Build(XamlRoot const& root) {
   dialog_ = MakeSheet(root, Loc("email_change_title"));
   dialog_.DefaultButton(ContentDialogButton::Primary);
+  flow_ = emailchange::EmailChangeFlow::Create(
+      std::make_shared<SdkEmailChangeSession>(sdk_, dialog_.DispatcherQueue()), onChanged_,
+      [weak = weak_from_this()] {
+        if (auto self = weak.lock()) self->Render();
+      });
 
   StackPanel content;
   content.MinWidth(380);
@@ -1483,190 +1578,101 @@ void EmailChangeSheet::Build(XamlRoot const& root) {
         args.Cancel(true);  // every step runs in this one dialog
         auto self = weak.lock();
         if (!self) return;
-        if (self->step_ == Step::NewEmail) {
+        if (self->flow_->step() == emailchange::Step::NewEmail) {
           self->SendCodes();
-        } else if (self->step_ == Step::Codes) {
+        } else if (self->flow_->step() == emailchange::Step::Codes) {
           self->Confirm();
         }
       });
   // Closing it at the codes step (Cancel, Esc) ends the waiting change, so its
-  // codes stop working. Nothing waits on the answer: a change that ended
-  // already answers no_change.
+  // codes stop working (EmailChangeFlow::Close). Nothing waits on the answer:
+  // a change that ended already answers no_change.
   dialog_.Closing([weak = weak_from_this()](auto const&, auto const&) {
-    auto self = weak.lock();
-    if (!self || self->step_ != Step::Codes) return;
-    if (!self->sdk_.IsLoggedIn() || !self->sdk_.apiReady()) return;
-    self->sdk_.api().authEmailChangeCancel(
-        [](std::optional<urnet::AuthEmailChangeCancelResult> result,
-           std::optional<std::string> err) {
-          if (err) {
-            LogWarn("email change: the cancel did not reach the server: {}", *err);
-          } else if (result && result->error) {
-            LogInfo("email change: the cancel answered {}", result->error->code);
-          }
-        });
+    if (auto self = weak.lock()) self->flow_->Close();
   });
   Render();
 }
 
 void EmailChangeSheet::SendCodes() {
-  if (busy_) return;
+  if (!flow_->CanSend()) return;
   const std::string email = Trim(Narrow(emailBox_.Text().c_str()));
   if (email.empty()) return;
   // the sdk's check of the address, before anything is sent
   if (!urnet::validateEmailChangeAddress(email).empty()) {
-    error_ = Loc("email_change_invalid_email");
+    flow_->ShowLine(emailchange::kInvalidEmailKey);
     Render();
     return;
   }
   // the sdk sends the change with the network credential and fails before
   // sending without one
   if (!sdk_.IsLoggedIn() || !sdk_.apiReady() || !sdk_.api().hasNetworkCredential()) {
-    error_ = Loc("email_change_sign_in_required");
+    flow_->ShowLine(emailchange::kSignInRequiredKey);
     Render();
     return;
   }
-  busy_ = true;
-  error_ = hstring{};
+  flow_->Send(email);
   Render();
-  urnet::AuthEmailChangeArgs args;
-  args.new_email = email;
-  auto queue = dialog_.DispatcherQueue();
-  sdk_.api().authEmailChange(args, [queue, weak = weak_from_this()](
-                                       std::optional<urnet::AuthEmailChangeResult> result,
-                                       std::optional<std::string> err) {
-    queue.TryEnqueue([weak, result, err] {
-      if (auto self = weak.lock()) self->ApplySendCodes(result, err);
-    });
-  });
-}
-
-void EmailChangeSheet::ApplySendCodes(std::optional<urnet::AuthEmailChangeResult> const& result,
-                                      std::optional<std::string> const& err) {
-  busy_ = false;
-  if (err || !result) {
-    LogWarn("email change: the request failed: {}", err ? *err : std::string("no result"));
-    error_ = Loc("something_went_wrong");
-    Render();
-    return;
-  }
-  if (result->error) {
-    error_ = EmailChangeErrorText(*result->error);
-    Render();
-    return;
-  }
-  step_ = Step::Codes;
-  currentEmail_ = result->current_email.value_or(std::string());
-  newEmail_ = result->new_email.value_or(Trim(Narrow(emailBox_.Text().c_str())));
-  currentConfirmed_ = false;
-  newConfirmed_ = false;
-  error_ = hstring{};
-  currentCodeBox_.Text(hstring{});
-  newCodeBox_.Text(hstring{});
-  Render();
-  currentCodeBox_.Focus(FocusState::Programmatic);
 }
 
 void EmailChangeSheet::Confirm() {
-  if (busy_) return;
+  if (!flow_->CanConfirm()) return;
   if (!sdk_.IsLoggedIn() || !sdk_.apiReady() || !sdk_.api().hasNetworkCredential()) {
-    error_ = Loc("email_change_sign_in_required");
+    flow_->ShowLine(emailchange::kSignInRequiredKey);
     Render();
     return;
   }
-  // only the codes still to be entered; the sdk normalizes them
-  urnet::AuthEmailChangeConfirmArgs args;
-  if (!currentConfirmed_) args.current_code = Trim(Narrow(currentCodeBox_.Text().c_str()));
-  if (!newConfirmed_) args.new_code = Trim(Narrow(newCodeBox_.Text().c_str()));
-  busy_ = true;
-  error_ = hstring{};
-  Render();
-  auto queue = dialog_.DispatcherQueue();
-  sdk_.api().authEmailChangeConfirm(args, [queue, weak = weak_from_this()](
-                                              std::optional<urnet::AuthEmailChangeConfirmResult> result,
-                                              std::optional<std::string> err) {
-    queue.TryEnqueue([weak, result, err] {
-      if (auto self = weak.lock()) self->ApplyConfirm(result, err);
-    });
-  });
-}
-
-void EmailChangeSheet::ApplyConfirm(std::optional<urnet::AuthEmailChangeConfirmResult> const& result,
-                                    std::optional<std::string> const& err) {
-  busy_ = false;
-  if (err || !result) {
-    LogWarn("email change: the confirm failed: {}", err ? *err : std::string("no result"));
-    error_ = Loc("something_went_wrong");
-    Render();
-    return;
-  }
-  if (result->complete) {
-    step_ = Step::Done;
-    email_ = result->email.value_or(newEmail_);
-    othersSignedOut_ = result->other_sessions_signed_out.value_or(false);
-    error_ = hstring{};
-    Render();
-    // the methods and the profile read the new email
-    if (onChanged_) onChanged_();
-    return;
-  }
-  if (urnet::authEmailChangeErrorEndsRequest(result->error)) {
-    // nothing waits any more (expired, too many wrong codes, the address
-    // taken): the new address again, with the reason
-    step_ = Step::NewEmail;
-    currentEmail_.clear();
-    newEmail_.clear();
-    currentConfirmed_ = false;
-    newConfirmed_ = false;
-    error_ = EmailChangeErrorText(*result->error);
-    currentCodeBox_.Text(hstring{});
-    newCodeBox_.Text(hstring{});
-    Render();
-    return;
-  }
-  // a side whose code was confirmed stays done (the sdk's NeedsCurrentCode and
-  // NeedsNewCode); a wrong code keeps the fields as they are
-  currentConfirmed_ = currentConfirmed_ || result->current_confirmed;
-  newConfirmed_ = newConfirmed_ || result->new_confirmed;
-  error_ = result->error ? EmailChangeErrorText(*result->error) : hstring{};
+  // the flow sends only the codes still to be entered
+  flow_->Confirm(Trim(Narrow(currentCodeBox_.Text().c_str())),
+                 Trim(Narrow(newCodeBox_.Text().c_str())));
   Render();
 }
 
 void EmailChangeSheet::Render() {
-  const bool newEmail = step_ == Step::NewEmail;
-  const bool codes = step_ == Step::Codes;
+  const emailchange::Step step = flow_->step();
+  const bool busy = flow_->Busy();
+  const bool newEmail = step == emailchange::Step::NewEmail;
+  const bool codes = step == emailchange::Step::Codes;
+  // a new codes step, or back to the address: the code fields start empty
+  if (renderedCodes_ != flow_->CodesGeneration()) {
+    renderedCodes_ = flow_->CodesGeneration();
+    currentCodeBox_.Text(hstring{});
+    newCodeBox_.Text(hstring{});
+    if (codes) currentCodeBox_.Focus(FocusState::Programmatic);
+  }
   newEmailPanel_.Visibility(newEmail ? Visibility::Visible : Visibility::Collapsed);
   codesPanel_.Visibility(codes ? Visibility::Visible : Visibility::Collapsed);
-  donePanel_.Visibility(step_ == Step::Done ? Visibility::Visible : Visibility::Collapsed);
-  emailBox_.IsEnabled(!busy_);
+  donePanel_.Visibility(step == emailchange::Step::Done ? Visibility::Visible : Visibility::Collapsed);
+  emailBox_.IsEnabled(!busy);
   // each code field names the address its code went to; a confirmed one is done
   auto codeHeader = [](std::string const& address, bool confirmed) {
     std::wstring text = Format("email_change_code_sent_to", Widen(address));
     if (confirmed) text += L" ✓";
     return winrt::box_value(hstring{text});
   };
-  currentCodeBox_.Header(codeHeader(currentEmail_, currentConfirmed_));
-  newCodeBox_.Header(codeHeader(newEmail_, newConfirmed_));
-  currentCodeBox_.IsEnabled(!busy_ && !currentConfirmed_);
-  newCodeBox_.IsEnabled(!busy_ && !newConfirmed_);
-  codesSentText_.Text(
-      hstring{Format("email_change_codes_sent", Widen(currentEmail_), Widen(newEmail_))});
-  doneText_.Text(hstring{Format("email_change_done", Widen(email_))});
+  currentCodeBox_.Header(codeHeader(flow_->CurrentEmail(), flow_->CurrentConfirmed()));
+  newCodeBox_.Header(codeHeader(flow_->NewEmail(), flow_->NewConfirmed()));
+  currentCodeBox_.IsEnabled(!busy && !flow_->CurrentConfirmed());
+  newCodeBox_.IsEnabled(!busy && !flow_->NewConfirmed());
+  codesSentText_.Text(hstring{Format("email_change_codes_sent", Widen(flow_->CurrentEmail()),
+                                     Widen(flow_->NewEmail()))});
+  doneText_.Text(hstring{Format("email_change_done", Widen(flow_->Email()))});
   othersText_.Text(
-      Loc(othersSignedOut_ ? "email_change_others_signed_out" : "email_change_others_hint"));
-  errorText_.Text(error_);
-  errorText_.Visibility(error_.empty() ? Visibility::Collapsed : Visibility::Visible);
+      Loc(flow_->OthersSignedOut() ? "email_change_others_signed_out" : "email_change_others_hint"));
+  const hstring error = EmailChangeLineText(flow_->line());
+  errorText_.Text(error);
+  errorText_.Visibility(error.empty() ? Visibility::Collapsed : Visibility::Visible);
   if (newEmail) {
     dialog_.PrimaryButtonText(Loc("email_change_send_codes"));
-    dialog_.IsPrimaryButtonEnabled(!busy_ && !Trim(Narrow(emailBox_.Text().c_str())).empty());
+    dialog_.IsPrimaryButtonEnabled(flow_->CanSend() &&
+                                   !Trim(Narrow(emailBox_.Text().c_str())).empty());
     dialog_.CloseButtonText(Loc("cancel"));
     dialog_.DefaultButton(ContentDialogButton::Primary);
   } else if (codes) {
     const bool ready =
-        (currentConfirmed_ || !Trim(Narrow(currentCodeBox_.Text().c_str())).empty()) &&
-        (newConfirmed_ || !Trim(Narrow(newCodeBox_.Text().c_str())).empty());
+        (flow_->CurrentConfirmed() || !Trim(Narrow(currentCodeBox_.Text().c_str())).empty()) &&
+        (flow_->NewConfirmed() || !Trim(Narrow(newCodeBox_.Text().c_str())).empty());
     dialog_.PrimaryButtonText(Loc("email_change"));
-    dialog_.IsPrimaryButtonEnabled(!busy_ && ready);
+    dialog_.IsPrimaryButtonEnabled(flow_->CanConfirm() && ready);
     dialog_.CloseButtonText(Loc("cancel"));
     dialog_.DefaultButton(ContentDialogButton::Primary);
   } else {

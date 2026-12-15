@@ -1,0 +1,305 @@
+// The email sign-in row's Change email (Settings' EmailChangeSheet), as a flow
+// over a session, so its steps run in a spec without the sdk or WinRT:
+// the new address (POST /auth/email-change mails a code to the current email
+// and one to the new), then the two codes (POST /auth/email-change/confirm),
+// then done.
+//
+// - A refusal comes back as a code, which the sheet words
+//   (EmailChangeErrorText: each code its line, the server's message for a code
+//   this build does not know); the flow keeps the code and the message.
+// - A wrong code keeps the codes step, and a side whose code was confirmed
+//   stays done.
+// - A refusal that ends the waiting change (the sdk's
+//   authEmailChangeErrorEndsRequest: nothing waits, too many wrong codes, the
+//   address taken) goes back to the new address.
+// - Closing the sheet at the codes step cancels the waiting change
+//   (authEmailChangeCancel), so its codes stop working.
+// - `onChanged` runs once the change completed: the methods and the profile
+//   read the new email.
+//
+// The sheet's checks before anything is sent (the address, the network
+// credential) stay the sheet's; it shows their line with ShowLine.
+//
+// Header-only and free of WinRT and the sdk: tools/email-change-tests.cpp runs
+// it with a fake session and clock. Not thread safe: the session delivers
+// every answer on the UI thread. Made shared: an answer in flight holds the
+// flow.
+//
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <chrono>
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <string>
+#include <utility>
+
+#include "ApiErrorKind.h"
+
+namespace urnw::emailchange {
+
+enum class Step { NewEmail, Codes, Done };
+
+// The line under the fields: a store key, or the server's refusal, which the
+// sheet words by its code; neither for none.
+struct Line {
+  const char* key = nullptr;
+  bool refusal = false;
+  std::string refusalCode;
+  std::string refusalMessage;
+
+  bool Empty() const { return key == nullptr && !refusal; }
+};
+
+// The lines the flow and the sheet's checks show, by store key.
+inline constexpr const char* kSomethingWentWrongKey = "something_went_wrong";
+inline constexpr const char* kInvalidEmailKey = "email_change_invalid_email";
+inline constexpr const char* kSignInRequiredKey = "email_change_sign_in_required";
+
+// What a request for the change answered, without the sdk.
+struct SendAnswer {
+  // the sdk's re-check outcome (apierror::kRecheck*), "" for none
+  std::string outcome;
+  // the call's own failure; no kind when the server answered
+  apierror::ApiFailure failure;
+  // an answer to read: the server's, or the waiting change a re-check found
+  bool hasResult = false;
+  // the refusal's code and message, "" for none
+  std::string errorCode;
+  std::string errorMessage;
+  // where the codes went: the current email as the server masked it, the new
+  // one as it normalized it; "" when the answer did not say
+  std::string currentEmail;
+  std::string newEmail;
+};
+
+// What a confirmation answered, without the sdk.
+struct ConfirmAnswer {
+  // the sdk's re-check outcome (apierror::kRecheck*), "" for none
+  std::string outcome;
+  // the call's own failure; no kind when the server answered
+  apierror::ApiFailure failure;
+  // an answer to read: the server's, or what a re-check found
+  bool hasResult = false;
+  bool complete = false;
+  // the address the change completed to, "" when the answer did not say
+  std::string email;
+  bool othersSignedOut = false;
+  bool currentConfirmed = false;
+  bool newConfirmed = false;
+  // the refusal's code and message, "" for none
+  std::string errorCode;
+  std::string errorMessage;
+  // the refusal ends the waiting change (the sdk's authEmailChangeErrorEndsRequest)
+  bool endsRequest = false;
+};
+
+// The sheet's side: the calls. Each answers once, on the UI thread.
+class EmailChangeSession {
+ public:
+  virtual ~EmailChangeSession() = default;
+  // POST /auth/email-change to `newEmail`
+  virtual void Send(std::string const& newEmail, std::function<void(SendAnswer)> done) = 0;
+  // POST /auth/email-change/confirm with the codes still needed ("" for a side
+  // already confirmed); `newEmail` is where the change goes
+  virtual void Confirm(std::string const& currentCode, std::string const& newCode,
+                       std::string const& newEmail, std::function<void(ConfirmAnswer)> done) = 0;
+  // POST /auth/email-change/cancel; nothing waits on its answer
+  virtual void Cancel() = 0;
+};
+
+class EmailChangeFlow : public std::enable_shared_from_this<EmailChangeFlow> {
+ public:
+  using Clock = std::chrono::steady_clock;
+
+  // `onUpdate` runs after an answer changed what the sheet shows.
+  static std::shared_ptr<EmailChangeFlow> Create(
+      std::shared_ptr<EmailChangeSession> session, std::function<void()> onChanged,
+      std::function<void()> onUpdate,
+      apierror::RetryGateSettings gateSettings = apierror::DefaultRetryGateSettings(),
+      std::function<Clock::time_point()> now = [] { return Clock::now(); }) {
+    return std::shared_ptr<EmailChangeFlow>(new EmailChangeFlow(
+        std::move(session), std::move(onChanged), std::move(onUpdate), gateSettings,
+        std::move(now)));
+  }
+
+  Step step() const { return step_; }
+  // a call is in flight: the buttons and the fields wait for it
+  bool Busy() const { return busy_; }
+  std::string const& CurrentEmail() const { return currentEmail_; }
+  std::string const& NewEmail() const { return newEmail_; }
+  bool CurrentConfirmed() const { return currentConfirmed_; }
+  bool NewConfirmed() const { return newConfirmed_; }
+  // the done step's address, and whether the other sessions were signed out
+  std::string const& Email() const { return email_; }
+  bool OthersSignedOut() const { return othersSignedOut_; }
+  Line const& line() const { return line_; }
+  // moves each time the code fields start over (a new codes step, or back to
+  // the address): the sheet empties them
+  int CodesGeneration() const { return codesGeneration_; }
+  // how long until a held call may go again, in milliseconds; 0 for now
+  int64_t HoldMillis() const { return gate_.RemainingMillis(now_()); }
+
+  bool CanSend() const { return step_ == Step::NewEmail && !busy_ && gate_.IsOpen(now_()); }
+  bool CanConfirm() const { return step_ == Step::Codes && !busy_ && gate_.IsOpen(now_()); }
+
+  // a check of the sheet's refused to send: its line
+  void ShowLine(const char* key) {
+    line_ = Line{};
+    line_.key = key;
+  }
+
+  void Send(std::string const& typedEmail) {
+    if (!CanSend()) return;
+    busy_ = true;
+    line_ = Line{};
+    typedEmail_ = typedEmail;
+    session_->Send(typedEmail, [self = shared_from_this()](SendAnswer answer) {
+      self->ApplySend(answer);
+    });
+  }
+
+  void Confirm(std::string const& currentCode, std::string const& newCode) {
+    if (!CanConfirm()) return;
+    busy_ = true;
+    line_ = Line{};
+    session_->Confirm(currentConfirmed_ ? std::string() : currentCode,
+                      newConfirmed_ ? std::string() : newCode, newEmail_,
+                      [self = shared_from_this()](ConfirmAnswer answer) {
+                        self->ApplyConfirm(answer);
+                      });
+  }
+
+  // The sheet is closing (Cancel, Esc, Done). At the codes step the waiting
+  // change is cancelled. An answer that arrives later is dropped with the
+  // sheet.
+  void Close() {
+    closed_ = true;
+    if (step_ == Step::Codes) session_->Cancel();
+  }
+
+ private:
+  EmailChangeFlow(std::shared_ptr<EmailChangeSession> session, std::function<void()> onChanged,
+                  std::function<void()> onUpdate, apierror::RetryGateSettings gateSettings,
+                  std::function<Clock::time_point()> now)
+      : session_(std::move(session)),
+        onChanged_(std::move(onChanged)),
+        onUpdate_(std::move(onUpdate)),
+        gate_(gateSettings),
+        now_(std::move(now)) {}
+
+  static Line KeyLine(const char* key) {
+    Line line;
+    line.key = key;
+    return line;
+  }
+
+  static Line RefusalLine(std::string const& code, std::string const& message) {
+    Line line;
+    line.refusal = true;
+    line.refusalCode = code;
+    line.refusalMessage = message;
+    return line;
+  }
+
+  void Update() {
+    if (onUpdate_) onUpdate_();
+  }
+
+  void ApplySend(SendAnswer const& answer) {
+    busy_ = false;
+    if (closed_) return;
+    if (answer.failure.Failed() || !answer.hasResult) {
+      line_ = KeyLine(kSomethingWentWrongKey);
+      Update();
+      return;
+    }
+    if (!answer.errorCode.empty()) {
+      line_ = RefusalLine(answer.errorCode, answer.errorMessage);
+      Update();
+      return;
+    }
+    EnterCodes(answer);
+  }
+
+  void EnterCodes(SendAnswer const& answer) {
+    step_ = Step::Codes;
+    currentEmail_ = answer.currentEmail;
+    newEmail_ = answer.newEmail.empty() ? typedEmail_ : answer.newEmail;
+    currentConfirmed_ = false;
+    newConfirmed_ = false;
+    line_ = Line{};
+    ++codesGeneration_;
+    Update();
+  }
+
+  void ApplyConfirm(ConfirmAnswer const& answer) {
+    busy_ = false;
+    if (closed_) return;
+    if (answer.failure.Failed() || !answer.hasResult) {
+      line_ = KeyLine(kSomethingWentWrongKey);
+      Update();
+      return;
+    }
+    if (answer.complete) {
+      Finish(answer);
+      return;
+    }
+    if (answer.endsRequest) {
+      EndRequest(answer);
+      return;
+    }
+    // a side whose code was confirmed stays done; a wrong code keeps the
+    // fields as they are
+    currentConfirmed_ = currentConfirmed_ || answer.currentConfirmed;
+    newConfirmed_ = newConfirmed_ || answer.newConfirmed;
+    line_ = answer.errorCode.empty() ? Line{} : RefusalLine(answer.errorCode, answer.errorMessage);
+    Update();
+  }
+
+  // the change completed
+  void Finish(ConfirmAnswer const& answer) {
+    step_ = Step::Done;
+    email_ = answer.email.empty() ? newEmail_ : answer.email;
+    othersSignedOut_ = answer.othersSignedOut;
+    line_ = Line{};
+    Update();
+    if (onChanged_) onChanged_();
+  }
+
+  // nothing waits any more: the new address again, with the reason
+  void EndRequest(ConfirmAnswer const& answer) {
+    step_ = Step::NewEmail;
+    currentEmail_.clear();
+    newEmail_.clear();
+    currentConfirmed_ = false;
+    newConfirmed_ = false;
+    line_ = RefusalLine(answer.errorCode, answer.errorMessage);
+    ++codesGeneration_;
+    Update();
+  }
+
+  std::shared_ptr<EmailChangeSession> session_;
+  std::function<void()> onChanged_;
+  std::function<void()> onUpdate_;
+  apierror::RetryGate gate_;
+  std::function<Clock::time_point()> now_;
+
+  Step step_ = Step::NewEmail;
+  bool busy_ = false;
+  // the sheet closed
+  bool closed_ = false;
+  // the address the last request was for, as typed
+  std::string typedEmail_;
+  std::string currentEmail_;
+  std::string newEmail_;
+  bool currentConfirmed_ = false;
+  bool newConfirmed_ = false;
+  std::string email_;
+  bool othersSignedOut_ = false;
+  Line line_;
+  int codesGeneration_ = 0;
+};
+
+}  // namespace urnw::emailchange
