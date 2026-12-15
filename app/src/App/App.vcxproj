@@ -615,6 +615,8 @@
     <ClInclude Include="SignUpFlow.h" />
     <!-- header-only and WinRT-free: tools/sign-in-calls-tests.cpp runs it -->
     <ClInclude Include="SignInCalls.h" />
+    <!-- header-only and WinRT-free: tools/sign-in-method-change-tests.cpp runs it -->
+    <ClInclude Include="SignInMethodChange.h" />
     <!-- header-only and WinRT-free: tools/new-account-sign-in-tests.cpp runs it -->
     <ClInclude Include="NewAccountSignIn.h" />
     <!-- header-only and WinRT-free: tools/call-failure-words-tests.cpp runs it -->

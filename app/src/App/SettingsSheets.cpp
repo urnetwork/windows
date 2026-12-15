@@ -22,6 +22,7 @@
 #include "AuthCodeSheetStatus.h"
 #include "BittensorWalletFlow.h"
 #include "CallFailureWords.h"
+#include "SignInMethodChange.h"  // an added sign-in method that did not go through
 #include "DeleteAccountOutcome.h"
 #include "Localization.h"
 #include "ConnectionRegion.h"      // LocationDisplayName: a country in the app's language
@@ -927,7 +928,25 @@ class SdkAddSignInSession : public add_sign_in::AddSignInSession {
     sdk_.api().addAuth(args, [queue = queue_, alive = alive_, done = std::move(done)](
                                  std::optional<urnet::AddAuthResult> result,
                                  std::optional<std::string> err) {
-      std::string error = CallFailureMessage(result, err, "something_went_wrong");
+      // the change's failure, read here: the refusal's words, the call's kind
+      // (SignInMethodChange.h), never the call's text
+      signinmethod::Failure failure;
+      if (result && result->error) {
+        failure.refused = true;
+        failure.refusalMessage = callwords::MessageOf(result->error->message);
+        failure.refusalWords = urnet::signInRefusalText(failure.refusalMessage);
+      } else if (err || !result) {
+        if (err) LogWarn("settings: adding a sign-in method failed: {}", *err);
+        failure.kind = err ? apierror::FailureOf(err).kind : std::string(apierror::kFailed);
+        failure.callText = err.value_or(std::string());
+      }
+      std::string error;
+      if (failure.refused || !failure.kind.empty()) {
+        const signinmethod::Words words =
+            signinmethod::WordsFor(signinmethod::Change::Add, failure);
+        error = !words.text.empty() ? words.text
+                                    : Narrow(Localized(words.key ? words.key : "something_went_wrong"));
+      }
       queue.TryEnqueue([alive, done, error] {
         if (*alive) done(error);
       });

@@ -123,7 +123,9 @@ func TestCallFailureWordsSites(t *testing.T) {
 		{"void DeviceNameSheet::Submit(", `CallFailureMessage(result, err, "error_updating_device_name")`},
 		{"void AuthCodeSheet::Create(", "authcode::StatusFor("},
 		{"class SdkGuestConversionSession", `CallFailureMessage(result, err, "something_went_wrong")`},
-		{"class SdkAddSignInSession", `CallFailureMessage(result, err, "something_went_wrong")`},
+		// an added sign-in method's failure is SignInMethodChange.h's
+		// (tests/sign_in_method_change_test.go)
+		{"class SdkAddSignInSession", "signinmethod::WordsFor(signinmethod::Change::Add, failure);"},
 	} {
 		body := functionBody(sheets, site.signature)
 		if body == "" {

@@ -32,6 +32,7 @@
 #include "PaymentRefusal.h"
 #include "ProductUpdatesPresentation.h"
 #include "ReleaseNotes.h"  // the App version row's note (ReleaseNotesSheet)
+#include "SignInMethodChange.h"  // a removed sign-in method that did not go through
 #include "BittensorKeySheets.h"  // the sign-out warning while the key isn't backed up
 #include "Strings.h"
 #include "SubscriptionStateText.h"
@@ -2201,19 +2202,34 @@ void SettingsPage::RemoveAuth(std::string const& authType) {
   args.auth_type = authType;
   auto queue = w_.DispatcherQueue();
   auto weak = w_.get_weak();
-  Sdk().api().removeAuth(args, [queue, weak](std::optional<urnet::RemoveAuthResult> result,
-                                             std::optional<std::string> err) {
-    std::string error;
-    if (result && result->error) error = result->error->message;
-    else if (err) error = *err;
-    queue.TryEnqueue([weak, error] {
+  Sdk().api().removeAuth(args, [queue, weak, authType](std::optional<urnet::RemoveAuthResult> result,
+                                                       std::optional<std::string> err) {
+    // the change's failure, read here: the refusal's words, the call's kind
+    // (SignInMethodChange.h)
+    signinmethod::Failure failure;
+    if (result && result->error) {
+      failure.refused = true;
+      failure.refusalMessage = result->error->message;
+      failure.refusalWords = urnet::signInRefusalText(failure.refusalMessage);
+    } else if (err) {
+      failure.kind = apierror::FailureOf(err).kind;
+      failure.callText = *err;
+    }
+    const bool failed = failure.refused || !failure.kind.empty();
+    queue.TryEnqueue([weak, failed, failure, authType] {
       auto self = weak.get();
       if (!self) return;
       auto& page = self->settings();
-      if (!error.empty()) {
+      if (failed) {
         // apple assigns this to a property nothing renders; here it is said out
         // loud, because "the row is still there" is not a diagnosis.
-        page.settingsSnackbar().Show(winrt::to_hstring(error), InfoBarSeverity::Error);
+        const signinmethod::Words words =
+            signinmethod::WordsFor(signinmethod::Change::Remove, failure);
+        if (!words.text.empty()) {
+          page.settingsSnackbar().Show(winrt::to_hstring(words.text), InfoBarSeverity::Error);
+        } else if (words.key) {
+          page.settingsSnackbar().Show(Loc(words.key), InfoBarSeverity::Error);
+        }
       }
       page.LoadNetworkUser();  // re-read the list either way
     });
