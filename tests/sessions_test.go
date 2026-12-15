@@ -1251,11 +1251,11 @@ func TestSessionLimitSignInWiring(t *testing.T) {
 		// the tokens through MapAuthErrorForDisplay first (below)
 		{"void LoginPage::ApplyLoginRouting(", "SignInFailureLine(routing.error, routing.refusalText,"},
 		{"void LoginPage::OnSignIn(", "page.SignInFailureLine(r.error, r.refusalText,"},
-		{"void LoginPage::OnCreateNetwork(", "page.SignInFailureLine(r.error, r.refusalText,"},
+		{"void LoginPage::RenderCreateStep(", "SignInFailureLine(createAnswer_.error, createAnswer_.refusalText,"},
 		{"void LoginPage::SignInWithAuthCode(", "page.SignInFailureLine(r.error, r.refusalText,"},
 		{"void LoginPage::ApplyWalletSignInResult(", "MapAuthErrorForDisplay(result.error)"},
 		{"void LoginPage::OnSeedphraseSubmit(", "page.SignInFailureLine(r.error, r.refusalText,"},
-		{"void LoginPage::OnCreateInstantSubmit(", "page.SignInFailureLine(account.error, account.refusalText,"},
+		{"void LoginPage::RenderInstantStep(", "SignInFailureLine(instantAnswerError_, instantAnswerRefusalText_,"},
 	} {
 		provideRequire(t, step.signature, page(step.signature), step.want)
 	}
@@ -1263,10 +1263,10 @@ func TestSessionLimitSignInWiring(t *testing.T) {
 		strings.Contains(login, "H(account.error)") {
 		t.Error("LoginPage.cpp shows a sign-in's error as it came: a refusal token would show as it is")
 	}
-	verify := page("void LoginPage::SubmitVerifyCode() {")
-	provideRequireOrder(t, "LoginPage::SubmitVerifyCode", verify,
+	verify := page("void LoginPage::RenderVerifyStep() {")
+	provideRequireOrder(t, "LoginPage::RenderVerifyStep", verify,
 		"const bool token = urnw::sessionlimit::SignInRefusalKey(r.error) != nullptr;",
-		"token ? page.MapAuthErrorForDisplay(r.error)")
+		"token ? MapAuthErrorForDisplay(r.error)")
 	provideRequireOrder(t, "LoginPage::SignInFailureLine", page("hstring LoginPage::SignInFailureLine("),
 		"urnw::sessionlimit::SignInRefusalKey(error)", "return MapAuthErrorForDisplay(error);")
 	provideRequireOrder(t, "LoginPage::MapAuthErrorForDisplay", page("hstring LoginPage::MapAuthErrorForDisplay("),

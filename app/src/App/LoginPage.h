@@ -29,6 +29,7 @@
 #include "LoginCarousel.h"
 #include "SdkHost.h"
 #include "SettingsSheets.h"
+#include "SignUpFlow.h"
 #include "SsoButton.h"
 #include "SsoStack.h"
 #include "UrComponents.h"
@@ -236,6 +237,23 @@ class LoginPage {
   void ApplyBonusEntry(urnet::ReferralCodeEntrySnapshot const& entry);
   void ValidateCreateForm();   // gates the Continue button
   void SubmitVerifyCode();
+  // ---- the sign-up steps' flows (SignUpFlow.h) ----
+  // The calls of a step's flow, over SdkHost, each answered on the UI thread
+  // (defined in LoginPage.cpp).
+  class SignUpSession;
+  // The step's own call, from its form, answering its flow: networkCreate with
+  // the create form, authVerify with the typed code, networkCreate for an
+  // instant account.
+  void SubmitCreate(std::function<void(signup::Answer)> done);
+  void SubmitVerify(std::function<void(signup::Answer)> done);
+  void SubmitInstant(std::function<void(signup::Answer)> done);
+  // Draw a step from its flow and the last answer: the controls the flow holds
+  // or allows, and the line it says.
+  void RenderCreateStep();
+  void RenderVerifyStep();
+  void RenderInstantStep();
+  // the instant step's controls alone, as its form changes
+  void RenderInstantControls();
   void SetWalletSignInEnabled(bool enabled);
   void ApplyWalletSignInResult(urnw::AuthResult const& result);
   // The one place bridge error tokens become display copy. Google's web flow
@@ -293,8 +311,6 @@ class LoginPage {
   std::string loginUserAuth_;      // the echoed user auth driving the current step
   bool discoveringLogin_ = false;  // authLogin discovery in flight
   CreateMode createMode_ = CreateMode::Password;  // what the create step submits
-  bool creatingNetwork_ = false;
-  bool verifying_ = false;
   bool newNetworkPending_ = false;  // see ConsumeNewNetwork
   bool verifyIsNewNetwork_ = false;  // the verify step follows a sign-up
   bool sendingReset_ = false;
@@ -332,7 +348,19 @@ class LoginPage {
 
   // seedphrase / instant-account step state (UI thread only)
   bool seedphraseLoggingIn_ = false;
-  bool creatingInstant_ = false;
+  // The sign-up steps' flows and their sessions, made with the page; UI thread
+  // only. The last answer of each step's call is kept for the page's words
+  // (SignInFailureLine); the instant one without its phrase.
+  std::unique_ptr<SignUpSession> createSession_;
+  std::unique_ptr<SignUpSession> verifySession_;
+  std::unique_ptr<SignUpSession> instantSession_;
+  std::unique_ptr<signup::SignUpFlow> createFlow_;
+  std::unique_ptr<signup::SignUpFlow> verifyFlow_;
+  std::unique_ptr<signup::SignUpFlow> instantFlow_;
+  urnw::AuthResult createAnswer_;
+  urnw::AuthResult verifyAnswer_;
+  std::string instantAnswerError_;
+  std::string instantAnswerRefusalText_;
   // what the title-bar account menu should offer (pushed by ApplyAccountIdentity)
   bool accountGuest_ = false;
   std::string accountNetworkName_;

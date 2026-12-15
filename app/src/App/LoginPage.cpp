@@ -82,10 +82,55 @@ bool SupersededAnswer(urnw::AuthResult const& result) {
   if (superseded) LogInfo("login: dropped a superseded sign-in answer ({})", result.error);
   return superseded;
 }
+
+// What a sign-up step's flow reads of a sign-in answer (SignUpFlow.h). The
+// page keeps the answer itself for its words.
+signup::Answer AnswerOf(urnw::AuthResult const& r) {
+  signup::Answer answer;
+  answer.ok = r.ok;
+  answer.verificationRequired = r.verification_required;
+  answer.refused = !r.ok && !r.verification_required && r.apiFailed;
+  return answer;
+}
 }  // namespace
 
+// The calls of a sign-up step's flow: the page's, over SdkHost.
+class LoginPage::SignUpSession final : public signup::Session {
+ public:
+  SignUpSession(LoginPage& page, signup::Step step) : page_(page), step_(step) {}
+
+  void Submit(std::function<void(signup::Answer)> done) override {
+    switch (step_) {
+      case signup::Step::Create: page_.SubmitCreate(std::move(done)); return;
+      case signup::Step::Verify: page_.SubmitVerify(std::move(done)); return;
+      case signup::Step::Instant: page_.SubmitInstant(std::move(done)); return;
+    }
+  }
+  // the form, sent again
+  void Resend(std::function<void(signup::Answer)> done) override { Submit(std::move(done)); }
+  // the instant account's client step, after its phrase; its answer is dropped
+  void Register(std::function<void(signup::Answer)> done) override {
+    (void)done;
+    Sdk().ConfirmInstantAccount([](urnw::AuthResult) {});
+  }
+  void Discover(std::function<void(signup::Discovery)> done) override {
+    if (done) done(signup::Discovery::Failed);
+  }
+  bool SignUpWaits() const override { return false; }
+
+ private:
+  LoginPage& page_;
+  signup::Step step_;
+};
+
 LoginPage::LoginPage(winrt::URnetwork::implementation::MainWindow& window)
-    : w_(window) {}
+    : w_(window),
+      createSession_(std::make_unique<SignUpSession>(*this, signup::Step::Create)),
+      verifySession_(std::make_unique<SignUpSession>(*this, signup::Step::Verify)),
+      instantSession_(std::make_unique<SignUpSession>(*this, signup::Step::Instant)),
+      createFlow_(std::make_unique<signup::SignUpFlow>(*createSession_, signup::Step::Create)),
+      verifyFlow_(std::make_unique<signup::SignUpFlow>(*verifySession_, signup::Step::Verify)),
+      instantFlow_(std::make_unique<signup::SignUpFlow>(*instantSession_, signup::Step::Instant)) {}
 
 LoginPage::~LoginPage() {
   if (resendCooldownTimer_) resendCooldownTimer_.Stop();
@@ -381,6 +426,10 @@ void LoginPage::ResetToInitialStep() {
   // nor an earlier sign-out's notice: the window shows this sign-out's after
   // the reset, and a server switch has none
   HideSignedOutNotice();
+  // the sign-up steps start over: their calls' late answers are SdkHost's
+  createFlow_->Reset();
+  verifyFlow_->Reset();
+  instantFlow_->Reset();
   ShowLoginStep(LoginStep::Initial);
   // a server switch is another space, with its own connection region
   RefreshConnectingFrom();
@@ -772,6 +821,9 @@ void LoginPage::EnterCreateStep(std::string const& userAuth, CreateMode mode,
                                 std::string const& suggestedName) {
   loginUserAuth_ = userAuth;
   createMode_ = mode;
+  // a new create step's flow, for this identity
+  createFlow_->Reset();
+  createAnswer_ = urnw::AuthResult{};
   // wallet auth and an SSO id token are the same shape on this step: the
   // credential is already held by SdkHost, so all the form collects is a
   // network name and the terms consent.
@@ -801,8 +853,9 @@ void LoginPage::EnterCreateStep(std::string const& userAuth, CreateMode mode,
   // a fresh form: a new referral code field, empty
   OpenBonusEntry();
   w_.CreateError().IsOpen(false);
-  ValidateCreateForm();
+  createFlow_->Open();
   ShowLoginStep(LoginStep::Create);
+  RenderCreateStep();
   w_.CreateNameBox().Focus(FocusState::Programmatic);
 }
 
@@ -933,44 +986,45 @@ void LoginPage::ValidateCreateForm() {
                           // 12 characters, by the sdk's one rule on every app
                           urnet::passwordLongEnough(password);
   const bool termsOk = w_.TermsCheck().IsChecked() && w_.TermsCheck().IsChecked().Value();
-  w_.CreateButton().IsEnabled(Sdk().CreateNetworkNameCheck().allows_create && passwordOk &&
-                              termsOk && !creatingNetwork_);
+  // a held form was sent already: its flow decides alone
+  const bool formOk = createFlow_->FormHeld() ||
+                      (Sdk().CreateNetworkNameCheck().allows_create && passwordOk && termsOk);
+  w_.CreateButton().IsEnabled(formOk && createFlow_->CanContinue());
 }
 
 void LoginPage::OnCreateNetwork(IInspectable const&, RoutedEventArgs const&) {
-  if (creatingNetwork_) return;
+  if (!createFlow_->CanContinue()) return;
+  w_.CreateError().IsOpen(false);
+  createFlow_->Continue();
+  RenderCreateStep();
+}
+
+void LoginPage::SubmitCreate(std::function<void(signup::Answer)> done) {
   const std::string networkName =
       TrimWhitespace(urnw::Narrow(w_.CreateNameBox().Text().c_str()));
   const std::string password = urnw::Narrow(w_.CreatePasswordBox().Password().c_str());
-  creatingNetwork_ = true;
-  w_.CreateButton().IsEnabled(false);
-  w_.CreateError().IsOpen(false);
 
   auto queue = w_.DispatcherQueue();
   auto weak = w_.get_weak();
   // every create is a new network, and a new network gets the onboarding flow
-  auto done = [queue, weak](urnw::AuthResult r) {
-    queue.TryEnqueue([weak, r] {
+  auto answered = [queue, weak, done = std::move(done)](urnw::AuthResult r) {
+    queue.TryEnqueue([weak, r, done] {
       auto self = weak.get();
       if (!self) return;
       auto& page = self->login();
-      page.creatingNetwork_ = false;
-      page.ValidateCreateForm();
+      page.createAnswer_ = r;
+      if (done) done(AnswerOf(r));
       if (r.verification_required) {
         page.verifyIsNewNetwork_ = true;
         page.EnterVerifyStep(page.loginUserAuth_);
         page.ShowVerifySendError(r.verify_send);
       } else if (!r.ok && !r.error.empty()) {
-        // the server's words for a refusal (a single sign-on's, or its
-        // provider's line), else this step's line (SignInFailureLine)
-        page.ShowLoginErrorFor(LoginStep::Create,
-                               page.SignInFailureLine(r.error, r.refusalText,
-                                                      Loc("error_creating_network")));
         self->NoteReachFailure(r.error);
       } else if (r.ok) {
         page.newNetworkPending_ = true;
       }
       // success: the auth state relay swaps the panel for the home view
+      page.RenderCreateStep();
     });
   };
 
@@ -1000,7 +1054,29 @@ void LoginPage::OnCreateNetwork(IInspectable const&, RoutedEventArgs const&) {
       params.referralCode = entry->create_code;
     }
   }
-  Sdk().CreateNetwork(params, done);
+  Sdk().CreateNetwork(params, std::move(answered));
+}
+
+void LoginPage::RenderCreateStep() {
+  const auto& flow = *createFlow_;
+  ValidateCreateForm();
+  switch (flow.GetLine()) {
+    case signup::Line::None: w_.CreateError().IsOpen(false); break;
+    case signup::Line::AnswerWords:
+      // the server's words for a refusal (a single sign-on's, or its
+      // provider's line), else this step's line (SignInFailureLine)
+      if (createAnswer_.error.empty()) {
+        w_.CreateError().IsOpen(false);
+      } else {
+        ShowLoginErrorFor(LoginStep::Create,
+                          SignInFailureLine(createAnswer_.error, createAnswer_.refusalText,
+                                            Loc("error_creating_network")));
+      }
+      break;
+    default:
+      ShowLoginErrorFor(LoginStep::Create, Loc(signup::LineKey(flow.GetStep(), flow.GetLine())));
+      break;
+  }
 }
 
 // ---- verify code ----
@@ -1013,6 +1089,9 @@ void LoginPage::EnterVerifyStep(std::string const& userAuth) {
   w_.VerifyHeading().Text(classification && classification->kind == urnet::UserAuthKindEmail
                               ? Loc("login_verify_header")
                               : Loc("login_verify_check_phone"));
+  // a new verify step's flow, for the account the code is for
+  verifyFlow_->Reset();
+  verifyAnswer_ = urnw::AuthResult{};
   w_.VerifyCodeBox().Text(L"");
   w_.VerifyButton().IsEnabled(false);
   w_.VerifyInfo().IsOpen(false);
@@ -1027,9 +1106,13 @@ void LoginPage::OnVerifyCodeChanged(IInspectable const&, TextChangedEventArgs co
   // typing dismisses a stale verdict; a programmatic clear must not close the
   // "code sent" info bar that was just raised
   if (!code.empty()) w_.VerifyInfo().IsOpen(false);
-  w_.VerifyButton().IsEnabled(code.size() == kVerifyCodeLength && !verifying_);
+  w_.VerifyButton().IsEnabled(verifyFlow_->CanContinue() &&
+                              (verifyFlow_->FormHeld() || code.size() == kVerifyCodeLength));
   // a full code submits itself (macOS parity)
-  if (code.size() == kVerifyCodeLength && !verifying_) SubmitVerifyCode();
+  if (code.size() == kVerifyCodeLength && verifyFlow_->CanContinue() &&
+      verifyFlow_->GetState() == signup::State::Form) {
+    SubmitVerifyCode();
+  }
 }
 
 void LoginPage::OnVerifySubmit(IInspectable const&, RoutedEventArgs const&) {
@@ -1038,39 +1121,62 @@ void LoginPage::OnVerifySubmit(IInspectable const&, RoutedEventArgs const&) {
 
 void LoginPage::SubmitVerifyCode() {
   const std::string code = TrimWhitespace(urnw::Narrow(w_.VerifyCodeBox().Text().c_str()));
-  if (verifying_ || code.size() != kVerifyCodeLength || loginUserAuth_.empty()) return;
-  verifying_ = true;
-  w_.VerifyButton().IsEnabled(false);
+  if (!verifyFlow_->CanContinue() || loginUserAuth_.empty()) return;
+  if (!verifyFlow_->FormHeld() && code.size() != kVerifyCodeLength) return;
+  verifyFlow_->Continue();
+  RenderVerifyStep();
+}
 
+void LoginPage::SubmitVerify(std::function<void(signup::Answer)> done) {
+  const std::string code = TrimWhitespace(urnw::Narrow(w_.VerifyCodeBox().Text().c_str()));
   auto queue = w_.DispatcherQueue();
   auto weak = w_.get_weak();
-  Sdk().VerifyCode(loginUserAuth_, code, [queue, weak](urnw::AuthResult r) {
-    queue.TryEnqueue([weak, r] {
+  Sdk().VerifyCode(loginUserAuth_, code, [queue, weak, done = std::move(done)](urnw::AuthResult r) {
+    queue.TryEnqueue([weak, r, done] {
       auto self = weak.get();
       if (!self) return;
       auto& page = self->login();
-      page.verifying_ = false;
+      page.verifyAnswer_ = r;
+      if (done) done(AnswerOf(r));
       if (!r.ok) {
         // clear the entered code so retyping can resubmit (macOS parity)
         self->VerifyCodeBox().Text(L"");
-        // A sign-in the session cap or the client limit refused after the
-        // code says what to do instead: the code was right, and "invalid"
-        // would send the user to retype it. Otherwise the sdk's kind of the
-        // failed verify (urnet::verifyRefusalKindFor) in this app's words: a
-        // refused code, or any other failure. Never the server's English.
-        const bool token = urnw::sessionlimit::SignInRefusalKey(r.error) != nullptr;
-        page.ShowLoginErrorFor(
-            LoginStep::Verify,
-            token ? page.MapAuthErrorForDisplay(r.error)
-            : r.verifyRefusalKind == urnet::VerifyRefusalKindCode ? Loc("verify_input_invalid")
-                                                                  : Loc("there_was_an_error_logging_in"));
       } else if (page.verifyIsNewNetwork_) {
         page.verifyIsNewNetwork_ = false;
         page.newNetworkPending_ = true;
       }
       // success: the auth state relay swaps the panel for the home view
+      page.RenderVerifyStep();
     });
   });
+}
+
+void LoginPage::RenderVerifyStep() {
+  const auto& flow = *verifyFlow_;
+  const std::string code = TrimWhitespace(urnw::Narrow(w_.VerifyCodeBox().Text().c_str()));
+  w_.VerifyButton().IsEnabled(flow.CanContinue() &&
+                              (flow.FormHeld() || code.size() == kVerifyCodeLength));
+  auto const& r = verifyAnswer_;
+  switch (flow.GetLine()) {
+    case signup::Line::None: break;
+    case signup::Line::AnswerWords: {
+      // A sign-in the session cap or the client limit refused after the
+      // code says what to do instead: the code was right, and "invalid"
+      // would send the user to retype it. Otherwise the sdk's kind of the
+      // failed verify (urnet::verifyRefusalKindFor) in this app's words: a
+      // refused code, or any other failure. Never the server's English.
+      const bool token = urnw::sessionlimit::SignInRefusalKey(r.error) != nullptr;
+      ShowLoginErrorFor(
+          LoginStep::Verify,
+          token ? MapAuthErrorForDisplay(r.error)
+          : r.verifyRefusalKind == urnet::VerifyRefusalKindCode ? Loc("verify_input_invalid")
+                                                                : Loc("there_was_an_error_logging_in"));
+      break;
+    }
+    default:
+      ShowLoginErrorFor(LoginStep::Verify, Loc(signup::LineKey(flow.GetStep(), flow.GetLine())));
+      break;
+  }
 }
 
 void LoginPage::OnResendCode(IInspectable const&, RoutedEventArgs const&) {
@@ -1610,26 +1716,27 @@ void LoginPage::OnCreateInstantAccount(IInspectable const&, RoutedEventArgs cons
   w_.InstantTermsCheck().IsChecked(false);
   w_.InstantTermsCheck().IsEnabled(true);
   w_.InstantErrorText().Visibility(Visibility::Collapsed);
-  creatingInstant_ = false;
-  w_.InstantCreateButton().IsEnabled(false);
+  instantFlow_->Reset();
+  instantFlow_->Open();
   ShowLoginStep(LoginStep::Instant);
+  RenderInstantStep();
 }
 
 void LoginPage::OnInstantTermsChanged(IInspectable const&, RoutedEventArgs const&) {
-  const bool agreed =
-      w_.InstantTermsCheck().IsChecked() && w_.InstantTermsCheck().IsChecked().Value();
-  w_.InstantCreateButton().IsEnabled(agreed && !creatingInstant_);
   w_.InstantErrorText().Visibility(Visibility::Collapsed);
+  RenderInstantControls();
 }
 
 void LoginPage::OnCreateInstantSubmit(IInspectable const&, RoutedEventArgs const&) {
   const bool agreed =
       w_.InstantTermsCheck().IsChecked() && w_.InstantTermsCheck().IsChecked().Value();
-  if (creatingInstant_ || !agreed || !Sdk().apiReady()) return;
-  creatingInstant_ = true;
-  w_.InstantCreateButton().IsEnabled(false);
-  w_.InstantTermsCheck().IsEnabled(false);
+  if (!instantFlow_->CanContinue() || !agreed || !Sdk().apiReady()) return;
   w_.InstantErrorText().Visibility(Visibility::Collapsed);
+  instantFlow_->Continue();
+  RenderInstantStep();
+}
+
+void LoginPage::SubmitInstant(std::function<void(signup::Answer)> done) {
   // the marketing opt-out rides on the create call (absent = opted in)
   const bool productUpdates = w_.InstantProductUpdatesCheck().IsChecked() &&
                               w_.InstantProductUpdatesCheck().IsChecked().Value();
@@ -1637,31 +1744,53 @@ void LoginPage::OnCreateInstantSubmit(IInspectable const&, RoutedEventArgs const
 
   auto queue = w_.DispatcherQueue();
   auto weak = w_.get_weak();
-  Sdk().CreateInstantAccount([queue, weak](urnw::SdkHost::InstantAccount account) {
+  Sdk().CreateInstantAccount([queue, weak, done = std::move(done)](urnw::SdkHost::InstantAccount account) {
     // `mutable`: the captured account carries the credential, and this lambda
     // is the last thing holding it once the sheet has taken its own copy.
-    queue.TryEnqueue([weak, account = std::move(account)]() mutable {
+    queue.TryEnqueue([weak, done, account = std::move(account)]() mutable {
       auto self = weak.get();
       if (!self) return;
       auto& page = self->login();
-      page.creatingInstant_ = false;
-      self->InstantTermsCheck().IsEnabled(true);
-      const bool agreed = self->InstantTermsCheck().IsChecked() &&
-                          self->InstantTermsCheck().IsChecked().Value();
-      self->InstantCreateButton().IsEnabled(agreed);
-      if (!account.ok) {
-        // the server's words for a refusal, else this step's line
-        // (SignInFailureLine)
-        page.ShowLoginErrorFor(LoginStep::Instant,
-                               page.SignInFailureLine(account.error, account.refusalText,
-                                                      Loc("instant_account_failed")));
-        return;
-      }
-      page.ShowSeedphraseSheet(account.seedphrase);
+      page.instantAnswerError_ = account.error;
+      page.instantAnswerRefusalText_ = account.refusalText;
+      signup::Answer answer;
+      answer.phrase = account.ok;
+      answer.refused = !account.ok;
+      if (done) done(answer);
+      if (account.ok) page.ShowSeedphraseSheet(account.seedphrase);
       account.seedphrase.assign(account.seedphrase.size(), '\0');
       account.seedphrase.clear();
+      page.RenderInstantStep();
     });
   });
+}
+
+void LoginPage::RenderInstantControls() {
+  const auto& flow = *instantFlow_;
+  const bool held = flow.FormHeld();
+  w_.InstantTermsCheck().IsEnabled(!held && !flow.Running());
+  w_.InstantProductUpdatesCheck().IsEnabled(!held && !flow.Running());
+  const bool agreed =
+      w_.InstantTermsCheck().IsChecked() && w_.InstantTermsCheck().IsChecked().Value();
+  w_.InstantCreateButton().IsEnabled((agreed || held) && flow.CanContinue());
+}
+
+void LoginPage::RenderInstantStep() {
+  const auto& flow = *instantFlow_;
+  RenderInstantControls();
+  switch (flow.GetLine()) {
+    case signup::Line::None: break;
+    case signup::Line::AnswerWords:
+      // the server's words for a refusal, else this step's line
+      // (SignInFailureLine)
+      ShowLoginErrorFor(LoginStep::Instant,
+                        SignInFailureLine(instantAnswerError_, instantAnswerRefusalText_,
+                                          Loc("instant_account_failed")));
+      break;
+    default:
+      ShowLoginErrorFor(LoginStep::Instant, Loc(signup::LineKey(flow.GetStep(), flow.GetLine())));
+      break;
+  }
 }
 
 void LoginPage::ShowPreviewSeedphraseSheet() {
@@ -1699,6 +1828,8 @@ winrt::fire_and_forget LoginPage::ShowSeedphraseSheet(std::string seedphrase) {
     // Nothing else can be open on this screen, but if it somehow is, the
     // account must not be silently abandoned with its phrase unread.
     Sdk().DiscardInstantAccount();
+    instantFlow_->PhraseLost();
+    RenderInstantStep();
     ShowLoginErrorFor(LoginStep::Instant, Loc("something_went_wrong"));
     co_return;
   }
@@ -1723,8 +1854,11 @@ winrt::fire_and_forget LoginPage::ShowSeedphraseSheet(std::string seedphrase) {
           // Only now does a session exist. The auth-state relay swaps the
           // panel for the home view when registration lands, and the instant
           // network is new: it gets the onboarding flow.
-          if (auto self = weak.get()) self->login().newNetworkPending_ = true;
-          Sdk().ConfirmInstantAccount([](urnw::AuthResult) {});
+          if (auto self = weak.get()) {
+            self->login().newNetworkPending_ = true;
+            self->login().instantFlow_->ConfirmPhrase();
+            self->login().RenderInstantStep();
+          }
         });
     co_await seedphraseSheet_->Dialog().ShowAsync();
   } catch (winrt::hresult_error const& e) {
@@ -1747,7 +1881,10 @@ winrt::fire_and_forget LoginPage::ShowSeedphraseSheet(std::string seedphrase) {
     // dumped the user back onto the Instant panel with the terms still ticked
     // and no clue that anything had happened.
     Sdk().DiscardInstantAccount();
-    ShowLoginErrorFor(LoginStep::Instant, Loc("instant_account_failed"));
+    instantAnswerError_ = "the recovery phrase sheet closed unconfirmed";
+    instantAnswerRefusalText_.clear();
+    instantFlow_->PhraseLost();
+    RenderInstantStep();
   }
 }
 
