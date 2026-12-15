@@ -257,3 +257,59 @@ func TestNoSourceReadsTheOutcomesText(t *testing.T) {
 		}
 	}
 }
+
+// The keyed call sites of the windows audit (section 2), and the raw-text
+// sites beside them: each reads its call's failure by the sdk's kind in its
+// callback (apierror::FailureOf, a re-check helper, or SignInCallFailed,
+// which reads it), and none puts the call's own text on screen (owner
+// decisions 1 and 5).
+var apiErrorKindCallSites = []struct{ file, signature, want string }{
+	{"SdkHost.cpp", "AuthResult SignInCallFailed(", "r.failure = apierror::FailureOf(err);"},
+	{"SdkHost.cpp", "void SdkHost::SendNetworkCreate(", `SignInCallFailed(err, "no result")`},
+	{"SdkHost.cpp", "void SdkHost::CreateInstantAccount(", `SignInCallFailed(err, "no result")`},
+	{"SdkHost.cpp", "void SdkHost::RegisterNetworkClient(", `SignInCallFailed(err, "no result")`},
+	{"SdkHost.cpp", "void SdkHost::VerifyCode(", `SignInCallFailed(err, "no result")`},
+	{"SdkHost.cpp", "void SdkHost::LoginWithPassword(", `SignInCallFailed(err, "no result")`},
+	{"SdkHost.cpp", "void SdkHost::LoginWithCode(", `SignInCallFailed(err, "no result")`},
+	{"SdkHost.cpp", "void SdkHost::LoginWithSeedphrase(", `SignInCallFailed(err, "no result")`},
+	{"SdkHost.cpp", "void SdkHost::AuthLoginWithSso(", `SignInCallFailed(err, "no result")`},
+	{"SdkHost.cpp", "void SdkHost::AuthLoginWithWallet(", `SignInCallFailed(err, "no result")`},
+	{"SdkHost.cpp", "void SdkHost::ResendVerifyCode(", "apierror::FailureOf(err)"},
+	{"SdkHost.cpp", "void SdkHost::SendPasswordResetLink(", "apierror::FailureOf(err)"},
+	{"SdkHost.cpp", "void SdkHost::RequestWalletChallenge(", "apierror::FailureOf(err)"},
+	{"SettingsSheets.cpp", "class SdkEmailChangeSession", "authEmailChangeAndRecheck("},
+	{"SettingsSheets.cpp", "class SdkEmailChangeSession", "authEmailChangeConfirmAndRecheck("},
+	{"SettingsSheets.cpp", "class SdkWalletDisconnectSession", "snWalletDisconnectAndRecheck("},
+	{"SettingsSheets.cpp", "class SdkWalletDisconnectSession", "apierror::FailureOf(err)"},
+	{"SettingsSheets.cpp", "void AuthCodeSheet::Create()", "apierror::FailureOf(err)"},
+	{"SettingsSheets.cpp", "std::string CallFailureMessage(", "apierror::FailureOf(err)"},
+	{"ApiKeysPage.cpp", "void ApiKeyCreateSheet::Submit()", "apierror::FailureOf(err)"},
+	{"AccountPage.cpp", "void AccountPage::OnSaveNetworkName(", "apierror::FailureOf(err)"},
+	{"BalanceSheets.cpp", "void UpgradeSheet::RequestSession(", "apierror::FailureOf(err)"},
+	{"SettingsPage.cpp", "void SettingsPage::OnProductUpdatesToggled()", "apierror::FailureOf(err)"},
+	{"SettingsPage.cpp", "void SettingsPage::SendProductUpdatesEmail(", "apierror::FailureOf(err)"},
+	{"SettingsPage.cpp", "void SettingsPage::OnSendFeedback(", "apierror::FailureOf(err)"},
+	{"WalletPage.cpp", "winrt::fire_and_forget WalletPage::OpenClaimRelaySheet()", "apierror::FailureOf(err)"},
+}
+
+func TestKeyedCallSitesClassifyTheirFailure(t *testing.T) {
+	sources := map[string]string{}
+	for _, site := range apiErrorKindCallSites {
+		if _, ok := sources[site.file]; !ok {
+			sources[site.file] = stripComments(readAppSource(t, site.file))
+		}
+		body := functionBody(sources[site.file], site.signature)
+		if body == "" {
+			t.Errorf("%s no longer defines %s; update this list", site.file, site.signature)
+			continue
+		}
+		if !strings.Contains(body, site.want) {
+			t.Errorf("%s %s: does not read its failure by the sdk's kind (%s)", site.file, site.signature, site.want)
+		}
+		for _, raw := range []string{"H(*err)", "Widen(*err)", "H(err.value_or(", "H(transportError)", "H(error->message)"} {
+			if strings.Contains(body, raw) {
+				t.Errorf("%s %s: puts the call's text on screen (%s)", site.file, site.signature, raw)
+			}
+		}
+	}
+}
