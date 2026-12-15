@@ -145,6 +145,25 @@
                                   Visibility="Collapsed"
                                   AutomationProperties.AutomationId="acceptance.update.signed-out-banner" />
 
+                    <!-- Finish signing in (owner decision 10): a network token is
+                         kept, saved with a new account or from this run, but this
+                         device's client step never went through. The button runs
+                         that step alone (LoginPage::OnFinishSignIn,
+                         SdkHost::RetryRegistration), never the sign-up again. Text,
+                         button and line are written by LoginPage::RenderFinishSignIn
+                         (one writer). Collapsed while there is nothing to finish. -->
+                    <StackPanel x:Name="FinishSignInPanel" Spacing="8" Visibility="Collapsed">
+                        <TextBlock x:Name="FinishSignInText" TextWrapping="Wrap"
+                                   Foreground="{StaticResource UrTextMutedBrush}" />
+                        <Button x:Name="FinishSignInButton"
+                                Style="{StaticResource UrPrimaryButtonStyle}"
+                                HorizontalAlignment="Stretch"
+                                Click="OnFinishSignIn" />
+                        <TextBlock x:Name="FinishSignInErrorText"
+                                   Style="{StaticResource UrInlineErrorTextStyle}"
+                                   Visibility="Collapsed" />
+                    </StackPanel>
+
                     <!-- The carousel (iOS LoginCarousel). Three brand images
                          crossfading inside the ur globe silhouette, with the
                          headline that belongs to each sliding through. This is
@@ -1087,6 +1106,18 @@
                                      (one writer); the action is built in the MainWindow ctor
                                      beside the Pro features notice's. Nothing here disconnects. -->
                                 <InfoBar x:Name="LowDataWarningNotice" IsOpen="False" IsClosable="True"
+                                         Visibility="Collapsed"
+                                         Margin="12,8" Severity="Warning" />
+                                <!-- a new account whose recovery phrase was never confirmed as
+                                     saved (owner decision 10): the phrase is never kept, so Show
+                                     recovery phrase warns, makes a new one (regenerate) and shows
+                                     it once (MainWindow::ShowRecoveryPhrase). Message, IsOpen and
+                                     Visibility are written by
+                                     MainWindow::ApplyPhraseUnconfirmedNotice (one writer); the
+                                     action is built in the MainWindow ctor. No close button: it
+                                     goes once a phrase is confirmed. Collapsed while it says
+                                     nothing, so it keeps no gap in this column. -->
+                                <InfoBar x:Name="PhraseUnconfirmedNotice" IsOpen="False" IsClosable="False"
                                          Visibility="Collapsed"
                                          Margin="12,8" Severity="Warning" />
                                 <!-- the VPN service needs setting up / starting / updating:

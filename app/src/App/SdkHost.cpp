@@ -358,6 +358,100 @@ void ClearRpcSession() {
   std::filesystem::remove(RpcSessionFile(), ec);
 }
 
+// ---- a new account's saved sign-in (NewAccountSignIn.h, owner decision 10) --
+// The record's plaintext, DPAPI-protected for this Windows user with its own
+// entropy, after newaccount::kFileMagic, written whole through a temporary
+// file as the RPC session's is. It holds a network token, never a phrase.
+// SdkHost::newAccountMutex_ serializes every read and write.
+
+constexpr char kNewAccountEntropy[] = "URnetwork Windows new account sign-in v1";
+constexpr std::uint64_t kMaxNewAccountFileBytes = 64 * 1024;
+
+DATA_BLOB NewAccountEntropy() {
+  DATA_BLOB entropy{};
+  entropy.pbData = reinterpret_cast<BYTE*>(const_cast<char*>(kNewAccountEntropy));
+  entropy.cbData = static_cast<DWORD>(sizeof(kNewAccountEntropy) - 1);
+  return entropy;
+}
+
+std::optional<newaccount::Record> ReadNewAccountFile() {
+  const std::filesystem::path path = NewAccountSignInFile();
+  HANDLE file = ::CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr,
+                              OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+  if (file == INVALID_HANDLE_VALUE) return std::nullopt;
+  LARGE_INTEGER size{};
+  if (!::GetFileSizeEx(file, &size) || size.QuadPart <= 0 ||
+      static_cast<std::uint64_t>(size.QuadPart) > kMaxNewAccountFileBytes) {
+    ::CloseHandle(file);
+    return std::nullopt;
+  }
+  std::string bytes(static_cast<std::size_t>(size.QuadPart), '\0');
+  DWORD read = 0;
+  const bool ok = ::ReadFile(file, bytes.data(), static_cast<DWORD>(bytes.size()), &read,
+                             nullptr) &&
+                  read == bytes.size();
+  ::CloseHandle(file);
+  if (!ok || !std::string_view(bytes).starts_with(newaccount::kFileMagic)) return std::nullopt;
+  const std::string_view encrypted = std::string_view(bytes).substr(newaccount::kFileMagic.size());
+  DATA_BLOB input{};
+  input.pbData = reinterpret_cast<BYTE*>(const_cast<char*>(encrypted.data()));
+  input.cbData = static_cast<DWORD>(encrypted.size());
+  DATA_BLOB output{};
+  DATA_BLOB entropy = NewAccountEntropy();
+  if (!::CryptUnprotectData(&input, nullptr, &entropy, nullptr, nullptr,
+                            CRYPTPROTECT_UI_FORBIDDEN, &output)) {
+    return std::nullopt;
+  }
+  std::string plaintext(reinterpret_cast<const char*>(output.pbData), output.cbData);
+  ::SecureZeroMemory(output.pbData, output.cbData);
+  ::LocalFree(output.pbData);
+  auto record = newaccount::Parse(plaintext);
+  ::SecureZeroMemory(plaintext.data(), plaintext.size());
+  return record;
+}
+
+bool WriteNewAccountFile(const newaccount::Record& record) {
+  std::string plaintext = newaccount::Serialize(record);
+  if (plaintext.empty() || plaintext.size() > kMaxNewAccountFileBytes) return false;
+  DATA_BLOB input{};
+  input.pbData = reinterpret_cast<BYTE*>(plaintext.data());
+  input.cbData = static_cast<DWORD>(plaintext.size());
+  DATA_BLOB output{};
+  DATA_BLOB entropy = NewAccountEntropy();
+  const bool protectedOk =
+      ::CryptProtectData(&input, L"URnetwork new account sign-in", &entropy, nullptr, nullptr,
+                         CRYPTPROTECT_UI_FORBIDDEN, &output) != FALSE;
+  ::SecureZeroMemory(plaintext.data(), plaintext.size());
+  if (!protectedOk) return false;
+  std::string bytes(newaccount::kFileMagic);
+  bytes.append(reinterpret_cast<const char*>(output.pbData), output.cbData);
+  ::LocalFree(output.pbData);
+
+  const std::filesystem::path path = NewAccountSignInFile();
+  std::filesystem::path temp = path;
+  temp += L".tmp." + std::to_wstring(::GetCurrentProcessId());
+  HANDLE file = ::CreateFileW(temp.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS,
+                              FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_TEMPORARY, nullptr);
+  if (file == INVALID_HANDLE_VALUE) return false;
+  DWORD written = 0;
+  const bool wrote = ::WriteFile(file, bytes.data(), static_cast<DWORD>(bytes.size()), &written,
+                                 nullptr) &&
+                     written == bytes.size();
+  const bool flushed = wrote && ::FlushFileBuffers(file);
+  ::CloseHandle(file);
+  if (!flushed || !::MoveFileExW(temp.c_str(), path.c_str(),
+                                 MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
+    ::DeleteFileW(temp.c_str());
+    return false;
+  }
+  return true;
+}
+
+void RemoveNewAccountFile() {
+  std::error_code ec;
+  std::filesystem::remove(NewAccountSignInFile(), ec);
+}
+
 
 // ---- the app's own preferences (D5) ----------------------------------------
 //
@@ -866,6 +960,11 @@ bool SdkHost::Initialize() {
       api_->setByJwt(stored.byJwt);
       LogInfo("sdkhost: restored the api session from local state");
     }
+    // A new account's saved sign-in (owner decision 10): its token with no
+    // device client stored is the unregistered sign-in, which the sign-in page
+    // offers to finish (RetryRegistration).
+    LoadNewAccountSignInLocked(networkSpace_->getHostName(), !stored.byClientJwt.empty(),
+                               stored.byJwt);
 
     loggedIn_.store(!stored.byClientJwt.empty(), std::memory_order_release);
     PublishStoredSignIn(storedRevision, std::move(stored));
@@ -1366,6 +1465,9 @@ void SdkHost::SendNetworkCreate(KeptSignUp kept, std::function<void(AuthResult)>
         ContinueAuthAttempt(authEpoch, done);
         return;
       }
+      // the account is made: its token is saved before the client step
+      // (owner decision 10)
+      SaveNewAccountSignIn(*result->network->by_jwt, false);
       RegisterNetworkClient(*result->network->by_jwt, done, authEpoch);
       return;
     }
@@ -1408,6 +1510,9 @@ void SdkHost::VerifyCode(const std::string& userAuth, const std::string& code,
       return;
     }
     if (result->network && !result->network->by_jwt.empty()) {
+      // the verified account's token is saved before the client step (owner
+      // decision 10)
+      SaveNewAccountSignIn(result->network->by_jwt, false);
       RegisterNetworkClient(result->network->by_jwt, done, authEpoch);
       return;
     }
@@ -1592,6 +1697,9 @@ void SdkHost::CreateInstantAccount(std::function<void(InstantAccount)> done) {
       if (done) done(out);
       return;
     }
+    // the account is made: its token is saved before its phrase shows, marked
+    // unconfirmed (owner decision 10); the phrase never is
+    SaveNewAccountSignIn(*result->network->by_jwt, true);
     out.ok = true;
     out.seedphrase = *result->seedphrase;
     if (done) done(out);
@@ -1615,6 +1723,8 @@ void SdkHost::ConfirmInstantAccount(std::function<void(AuthResult)> done) {
       authEpoch = pendingInstantEpoch_;
       pendingInstantJwt_.reset();
     }
+    // the sheet's confirm: the phrase was saved (owner decision 10)
+    NoteRecoveryPhraseConfirmed(jwt);
     SetRegistrationAuthState(authEpoch, AuthState::Authenticating);
     RegisterNetworkClient(jwt, done, authEpoch);
   });
@@ -1759,6 +1869,120 @@ void SdkHost::RetryRegistration(std::function<void(AuthResult)> done) {
   });
 }
 
+// ---- a new account's saved sign-in (NewAccountSignIn.h, owner decision 10) ----
+
+void SdkHost::SaveNewAccountSignIn(const std::string& byJwt, bool phraseUnconfirmed) {
+  const std::string networkId = JwtClaimString(byJwt, "network_id").value_or(std::string());
+  std::scoped_lock lock(newAccountMutex_);
+  newAccount_ =
+      newaccount::AfterCreated(newAccount_, newAccountHostName_, networkId, byJwt, phraseUnconfirmed);
+  StoreNewAccountLocked();
+  LogInfo("sdkhost: a new account's sign-in is saved{}",
+          phraseUnconfirmed ? ", its recovery phrase not yet confirmed" : "");
+}
+
+void SdkHost::NoteNewAccountSignedIn(const std::string& byJwt) {
+  const std::string networkId = JwtClaimString(byJwt, "network_id").value_or(std::string());
+  std::scoped_lock lock(newAccountMutex_);
+  if (!newAccount_) return;
+  newAccount_ = newaccount::AfterSignedIn(newAccount_, networkId);
+  StoreNewAccountLocked();
+}
+
+void SdkHost::NoteRecoveryPhraseConfirmed(const std::string& byJwt) {
+  const std::string networkId = JwtClaimString(byJwt, "network_id").value_or(std::string());
+  std::scoped_lock lock(newAccountMutex_);
+  if (!newAccount_) return;
+  newAccount_ = newaccount::AfterPhraseConfirmed(newAccount_, networkId);
+  StoreNewAccountLocked();
+}
+
+void SdkHost::ClearNewAccountSignIn() {
+  std::scoped_lock lock(newAccountMutex_);
+  newAccount_.reset();
+  StoreNewAccountLocked();
+}
+
+void SdkHost::StoreNewAccountLocked() {
+  if (!newAccount_) {
+    RemoveNewAccountFile();
+    return;
+  }
+  // in memory either way: a file that could not be written loses only the
+  // restart
+  if (!WriteNewAccountFile(*newAccount_)) {
+    LogWarn("sdkhost: a new account's sign-in could not be saved to disk");
+  }
+}
+
+void SdkHost::LoadNewAccountSignInLocked(const std::string& hostName, bool clientStored,
+                                         const std::string& storedByJwt) {
+  newaccount::Offer offer;
+  std::string byJwt;
+  {
+    std::scoped_lock lock(newAccountMutex_);
+    newAccountHostName_ = hostName;
+    std::optional<newaccount::Record> record = ReadNewAccountFile();
+    // another space's record is that space's to lose
+    if (record && record->hostName != hostName) record.reset();
+    // a client stored for the record's account: its client step went through
+    if (record && clientStored && !record->byJwt.empty()) {
+      record = newaccount::AfterSignedIn(
+          record, JwtClaimString(storedByJwt, "network_id").value_or(std::string()));
+    }
+    newAccount_ = record;
+    StoreNewAccountLocked();
+    offer = newaccount::OfferFor(newAccount_, hostName, clientStored, std::string_view());
+    if (offer.finishSigningIn) byJwt = newAccount_->byJwt;
+  }
+  if (offer.finishSigningIn) {
+    std::scoped_lock lock(refusedSignInMutex_);
+    unregisteredSignIn_ = UnregisteredSignIn{byJwt, signOutRun_.Epoch()};
+    LogInfo("sdkhost: a new account's saved sign-in has no device client yet: the sign-in "
+            "page offers to finish it");
+  }
+}
+
+bool SdkHost::RecoveryPhraseUnconfirmed() {
+  if (!IsLoggedIn()) return false;
+  const std::string networkId =
+      JwtClaimString(StoredByJwt(), "network_id").value_or(std::string());
+  std::scoped_lock lock(newAccountMutex_);
+  return newaccount::OfferFor(newAccount_, newAccountHostName_, true, networkId).showPhrase;
+}
+
+void SdkHost::RegenerateSeedphrase(
+    std::function<void(std::string phrase, apierror::ApiFailure failure)> done) {
+  if (!api_) {
+    if (done) done(std::string(), apierror::ApiFailure{});
+    return;
+  }
+  // NOTE: nothing below may log the answer: it is the account's new phrase,
+  // its only copy outside the sheet that shows it once
+  api_->regenerateSeedphrase(
+      urnet::RegenerateSeedphraseArgs{},
+      [done](std::optional<urnet::RegenerateSeedphraseResult> result,
+             std::optional<std::string> err) {
+        if (!done) return;
+        if (err || !result) {
+          // the sdk's kind of the call's own err, read here in its callback
+          done(std::string(), apierror::FailureOf(err));
+          return;
+        }
+        if (result->error || result->seedphrase.empty()) {
+          LogInfo("sdkhost: a new recovery phrase was refused");
+          done(std::string(), apierror::ApiFailure{});
+          return;
+        }
+        std::string phrase = std::move(result->seedphrase);
+        done(std::move(phrase), apierror::ApiFailure{});
+      });
+}
+
+void SdkHost::ConfirmRegeneratedPhrase() {
+  NoteRecoveryPhraseConfirmed(StoredByJwt());
+}
+
 // ---- network server (iOS NetworkServerSheet parity) ------------------------
 
 SdkHost::NetworkServer SdkHost::CurrentNetworkServer() {
@@ -1834,6 +2058,8 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
       keptSignUp_.reset();
       unregisteredSignIn_.reset();
     }
+    // and a new account's saved sign-in (owner decision 10)
+    ClearNewAccountSignIn();
 
     try {
       const bool official = (hostName == std::string(ids::kNetworkSpaceHostName));
@@ -1883,6 +2109,8 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
       StoredSignIn stored = ReadStoredSignInFrom(*localState_);
       loggedIn = !stored.byClientJwt.empty();
       loggedIn_.store(loggedIn, std::memory_order_release);
+      // the new space's name for a new account's saved sign-in
+      LoadNewAccountSignInLocked(networkSpace_->getHostName(), loggedIn, stored.byJwt);
       // the new space's Api needs the new space's jwt, for the same reason
       // Initialize() does (see the note there)
       if (!stored.byJwt.empty()) {
@@ -2719,6 +2947,8 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt,
         refusedSignIn_.reset();
         unregisteredSignIn_.reset();
       }
+      // a new account's saved token is no longer needed; its phrase's mark stays
+      NoteNewAccountSignedIn(byJwt);
       AuthResult r{true, false, ""};
       complete(r);
     } else {
@@ -11138,6 +11368,8 @@ void SdkHost::Logout() {
     refusedSignIn_.reset();
     unregisteredSignIn_.reset();
   }
+  // and a new account's saved sign-in, its file with it (owner decision 10)
+  ClearNewAccountSignIn();
   // 2. Signed out from here, before the lock: a pass that takes mutex_ ahead of
   // this one reads it and starts nothing for the account that is leaving
   // (BootstrapSession, ReconcileProviderLocked). Also before SetAuthState in the

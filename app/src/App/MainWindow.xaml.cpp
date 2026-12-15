@@ -22,6 +22,7 @@
 #include "GuestConversion.h"
 #include "Log.h"
 #include "OnboardingRouting.h"
+#include "NewAccountSignIn.h"  // Show recovery phrase (owner decision 10)
 #include "PageContext.h"
 #include "Paths.h"
 #include "ReferralShare.h"
@@ -479,6 +480,18 @@ MainWindow::MainWindow() {
           if (auto self = weak.get()) self->lowDataWarningMessage_.clear();
           urnw::App().DismissLowDataWarning();
         });
+  }
+
+  // A new account whose recovery phrase was never confirmed as saved (owner
+  // decision 10): Show recovery phrase, which warns and makes a new phrase
+  // (ShowRecoveryPhrase). The words are ApplyPhraseUnconfirmedNotice's.
+  {
+    phraseShowButton_ = Button();
+    solidBannerAction(phraseShowButton_);
+    phraseShowButton_.Click([weak = get_weak()](auto const&, auto const&) {
+      if (auto self = weak.get()) self->ShowRecoveryPhrase();
+    });
+    PhraseUnconfirmedNotice().ActionButton(phraseShowButton_);
   }
 
   // The account sign-in notice (AuthLogoutNotice.h): the account's own sign-in
@@ -3630,6 +3643,120 @@ void MainWindow::ApplyAuthState(urnw::AuthState state, std::string const& error)
              *notice) {
     login_->ShowSignedOutNotice(Loc(notice));
   }
+  // a new account whose recovery phrase was never confirmed: Show recovery
+  // phrase while it is the one signed in (owner decision 10)
+  ApplyPhraseUnconfirmedNotice();
+}
+
+// ---- a recovery phrase never confirmed as saved (NewAccountSignIn.h) ----------
+
+void MainWindow::ApplyPhraseUnconfirmedNotice() {
+  auto bar = PhraseUnconfirmedNotice();
+  if (!Sdk().RecoveryPhraseUnconfirmed()) {
+    phraseNoticeLine_ = hstring();
+    bar.IsOpen(false);
+    // a closed InfoBar still measures its margin: no gap in the connect column
+    bar.Visibility(Visibility::Collapsed);
+    return;
+  }
+  bar.Message(phraseNoticeLine_.empty() ? Loc(urnw::newaccount::kPhraseUnconfirmedKey)
+                                        : phraseNoticeLine_);
+  phraseShowButton_.Content(winrt::box_value(Loc(urnw::newaccount::kShowPhraseKey)));
+  phraseShowButton_.IsEnabled(!regeneratingPhrase_);
+  bar.Visibility(Visibility::Visible);
+  bar.IsOpen(true);
+}
+
+winrt::fire_and_forget MainWindow::ShowRecoveryPhrase() {
+  if (sheetOpen_ || regeneratingPhrase_) co_return;
+  auto strong = get_strong();
+  auto weak = get_weak();
+  // The warning first, in ConfirmResetExtenders' shape: a new phrase ends the
+  // old one, and Cancel is the default so Enter makes nothing.
+  sheetOpen_ = true;
+  bool confirmed = false;
+  try {
+    auto dialog = urnw::rows::MakeSheet(Content().XamlRoot(), Loc(urnw::newaccount::kShowPhraseKey));
+    dialog.PrimaryButtonText(Loc(urnw::newaccount::kShowPhraseKey));
+    dialog.CloseButtonText(Loc("cancel"));
+    dialog.DefaultButton(ContentDialogButton::Close);
+    TextBlock body;
+    body.Text(Loc(urnw::newaccount::kShowPhraseWarningKey));
+    body.FontSize(14);
+    body.TextWrapping(TextWrapping::Wrap);
+    body.MinWidth(320);
+    dialog.Content(body);
+    confirmed = co_await dialog.ShowAsync() == ContentDialogResult::Primary;
+  } catch (...) {
+  }
+  sheetOpen_ = false;
+  if (!confirmed) co_return;
+  regeneratingPhrase_ = true;
+  phraseNoticeLine_ = hstring();
+  ApplyPhraseUnconfirmedNotice();
+  auto queue = DispatcherQueue();
+  // a keyed call: no app timer cuts it, and leaving the screen does not
+  // cancel it (owner decision 8)
+  Sdk().RegenerateSeedphrase([queue, weak](std::string phrase, urnw::apierror::ApiFailure failure) {
+    // `mutable`: the phrase is wiped where it is not handed on
+    queue.TryEnqueue([weak, phrase = std::move(phrase), failure]() mutable {
+      auto self = weak.get();
+      if (!self) {
+        phrase.assign(phrase.size(), '\0');
+        return;
+      }
+      self->regeneratingPhrase_ = false;
+      if (phrase.empty()) {
+        // by the sdk's kind, never the call's text: an unknown outcome may
+        // have ended the old phrase, so a new one is offered again
+        self->phraseNoticeLine_ = Loc(urnw::newaccount::RegenerateLineKey(failure.kind));
+        self->ApplyPhraseUnconfirmedNotice();
+        return;
+      }
+      self->ShowRegeneratedPhrase(std::move(phrase));
+      self->ApplyPhraseUnconfirmedNotice();
+    });
+  });
+}
+
+winrt::fire_and_forget MainWindow::ShowRegeneratedPhrase(std::string phrase) {
+  auto strong = get_strong();
+  if (sheetOpen_) {
+    // Another sheet holds the window: the new phrase can't be shown, and the
+    // old one no longer works. The notice offers to make another.
+    phrase.assign(phrase.size(), '\0');
+    phrase.clear();
+    phraseNoticeLine_ = Loc(urnw::newaccount::kRegenerateOutcomeUnknownKey);
+    ApplyPhraseUnconfirmedNotice();
+    co_return;
+  }
+  sheetOpen_ = true;
+  // shared, not a captured local: the confirm runs while this frame waits in
+  // ShowAsync (LoginPage::ShowSeedphraseSheet)
+  auto confirmed = std::make_shared<bool>(false);
+  try {
+    auto sheet = urnw::SeedphraseDisplaySheet::Create(
+        Content().XamlRoot(), phrase, [] {},
+        [confirmed] {
+          *confirmed = true;
+          // saved: its mark goes (owner decision 10)
+          Sdk().ConfirmRegeneratedPhrase();
+        });
+    co_await sheet->Dialog().ShowAsync();
+  } catch (winrt::hresult_error const& e) {
+    urnw::LogError("recovery phrase sheet: {} (0x{:08x})", urnw::Narrow(std::wstring{e.message()}),
+                   static_cast<uint32_t>(e.code()));
+  } catch (std::exception const& e) {
+    urnw::LogError("recovery phrase sheet: {}", e.what());
+  }
+  sheetOpen_ = false;
+  // this frame's copy of the phrase, now the sheet is gone
+  phrase.assign(phrase.size(), '\0');
+  phrase.clear();
+  // a sheet that went away unconfirmed: the phrase it showed is the live one,
+  // unsaved, so the notice offers a new one
+  if (!*confirmed) phraseNoticeLine_ = Loc(urnw::newaccount::kRegenerateOutcomeUnknownKey);
+  ApplyPhraseUnconfirmedNotice();
 }
 
 // The identity ApplyAuthState read, onto Connect, the status strip, the
@@ -3850,6 +3977,9 @@ void MainWindow::OnInstantTermsChanged(IInspectable const& s, RoutedEventArgs co
 }
 void MainWindow::OnCreateInstantSubmit(IInspectable const& s, RoutedEventArgs const& e) {
   login_->OnCreateInstantSubmit(s, e);
+}
+void MainWindow::OnFinishSignIn(IInspectable const& s, RoutedEventArgs const& e) {
+  login_->OnFinishSignIn(s, e);
 }
 void MainWindow::OnChangeNetworkServer(IInspectable const& s, RoutedEventArgs const& e) {
   login_->OnChangeNetworkServer(s, e);

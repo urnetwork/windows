@@ -330,6 +330,9 @@ struct MainWindow : MainWindowT<MainWindow> {
                              winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnCreateInstantSubmit(winrt::Windows::Foundation::IInspectable const&,
                              winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  // the sign-in page's Finish signing in (owner decision 10)
+  void OnFinishSignIn(winrt::Windows::Foundation::IInspectable const&,
+                      winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   // the bottom-left "Change Network API" text affordance
   void OnChangeNetworkServer(winrt::Windows::Foundation::IInspectable const&,
                              winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
@@ -668,6 +671,23 @@ struct MainWindow : MainWindowT<MainWindow> {
   // Pro, open and shown, or closed and collapsed.
   void ApplyLowDataWarning();
   std::wstring lowDataWarningMessage_;
+  // ---- a recovery phrase never confirmed as saved (owner decision 10) ----
+  // The PhraseUnconfirmedNotice InfoBar's one writer: shown while signed in to
+  // the account whose phrase is unconfirmed (SdkHost::RecoveryPhraseUnconfirmed),
+  // with the line of Show recovery phrase's last failure in place of the
+  // notice's own.
+  void ApplyPhraseUnconfirmedNotice();
+  // Show recovery phrase: the warning (seedphrase_show_warning), then the sdk's
+  // regenerate, its phrase shown once (ShowRegeneratedPhrase). The phrase is
+  // never kept: it lives in the sheet and the frames that hand it there, each
+  // wiped when it is done.
+  winrt::fire_and_forget ShowRecoveryPhrase();
+  winrt::fire_and_forget ShowRegeneratedPhrase(std::string phrase);
+  winrt::Microsoft::UI::Xaml::Controls::Button phraseShowButton_{nullptr};
+  // Show recovery phrase's call runs
+  bool regeneratingPhrase_ = false;
+  // the line its last failure left; "" for the notice's own
+  winrt::hstring phraseNoticeLine_;
   winrt::Microsoft::UI::Xaml::Controls::Button lowDataWarningUpgrade_{nullptr};
   // A notice's Get Pro: the client limit notice's, the Pro features notice's
   // and the device list's. The upgrade sheet, after the in-place conversion

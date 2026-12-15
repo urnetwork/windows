@@ -15,6 +15,7 @@
 #include "NewAccountSignIn.h"
 
 using namespace urnw::newaccount;
+namespace apierror = urnw::apierror;
 
 namespace {
 
@@ -32,6 +33,12 @@ void Check(bool condition, const std::string& what) {
 const std::string kHost = "space.example";
 const std::string kNetwork = "synthetic-network-id";
 const std::string kJwt = "synthetic.network.token";
+
+// The record as a restart reads it back: written and parsed.
+std::optional<Record> Restarted(std::optional<Record> const& record) {
+  if (!record) return std::nullopt;
+  return Parse(Serialize(*record));
+}
 
 // ---- the record's format, as it always is ---------------------------------
 
@@ -78,12 +85,99 @@ void TestTheKeys() {
         "the regenerate's lines");
 }
 
+// ---- owner decision 10 -----------------------------------------------------
+
+void TestAnInstantAccountSurvivesARestartBeforeItsClientStep() {
+  const auto created = AfterCreated(std::nullopt, kHost, kNetwork, kJwt, true);
+  Check(created && created->byJwt == kJwt && created->phraseUnconfirmed,
+        "an instant account's token is saved as it is created, its phrase marked unconfirmed");
+  const auto restarted = Restarted(created);
+  Check(OfferFor(restarted, kHost, false, "") == Offer{.finishSigningIn = true, .showPhrase = false},
+        "after a restart with no device client, the sign-in page offers Finish signing in");
+  const auto signedIn = AfterSignedIn(restarted, kNetwork);
+  Check(signedIn && signedIn->byJwt.empty() && signedIn->phraseUnconfirmed,
+        "the client step went through: the token goes, the mark stays");
+  Check(OfferFor(Restarted(signedIn), kHost, true, kNetwork) ==
+            Offer{.finishSigningIn = false, .showPhrase = true},
+        "after a restart, the signed-in account offers Show recovery phrase");
+  Check(!AfterPhraseConfirmed(signedIn, kNetwork),
+        "a phrase confirmed as saved leaves nothing to keep");
+}
+
+void TestAConfirmedPhraseKeepsOnlyTheToken() {
+  const auto created = AfterCreated(std::nullopt, kHost, kNetwork, kJwt, true);
+  const auto confirmed = AfterPhraseConfirmed(created, kNetwork);
+  Check(confirmed && !confirmed->phraseUnconfirmed && confirmed->byJwt == kJwt,
+        "the instant sheet's confirm before the client step: the token stays for Finish signing in");
+  Check(OfferFor(confirmed, kHost, false, "") == Offer{.finishSigningIn = true, .showPhrase = false},
+        "and only Finish signing in is offered");
+  Check(!AfterSignedIn(confirmed, kNetwork), "then the client step leaves nothing");
+  Check(AfterPhraseConfirmed(created, "another-network") == created,
+        "another account's confirm leaves the record as it is");
+}
+
+void TestAnEmailSignUpKeepsItsTokenUntilItsClientStep() {
+  const auto created = AfterCreated(std::nullopt, kHost, kNetwork, kJwt, false);
+  Check(created && !created->phraseUnconfirmed, "an email, provider or wallet sign-up saves its token unmarked");
+  Check(OfferFor(created, kHost, false, "").finishSigningIn,
+        "its client step not yet through: Finish signing in");
+  Check(!AfterSignedIn(created, kNetwork), "its client step went through: nothing is kept");
+  Check(!AfterCreated(std::nullopt, kHost, kNetwork, "", true) && !AfterCreated(std::nullopt, "", kNetwork, kJwt, true),
+        "no token or no space: nothing to save");
+}
+
+void TestARecordOfAnotherSpaceOrAccountOffersNothing() {
+  const auto created = AfterCreated(std::nullopt, kHost, kNetwork, kJwt, true);
+  Check(OfferFor(created, "other.example", false, "") == Offer{},
+        "a record of another network space offers nothing");
+  Check(!AfterSignedIn(created, "another-network"), "another account's sign-in drops the record");
+  const auto marked = AfterSignedIn(created, kNetwork);
+  Check(!OfferFor(marked, kHost, true, "another-network").showPhrase,
+        "signed in to another account: no Show recovery phrase");
+  Check(!OfferFor(marked, kHost, false, "").finishSigningIn && !OfferFor(marked, kHost, false, "").showPhrase,
+        "a mark alone, signed out: nothing to offer");
+  Check(!OfferFor(std::nullopt, kHost, false, "").finishSigningIn, "no record: nothing");
+}
+
+void TestFinishSigningInIsOfferedWhileATokenWaitsSignedOut() {
+  Check(OffersFinishSigningIn(true, false), "a kept token while signed out: Finish signing in");
+  Check(!OffersFinishSigningIn(true, true) && !OffersFinishSigningIn(false, false),
+        "signed in, or no token: nothing");
+}
+
+void TestTheLinesGoByKind() {
+  Check(std::string(FinishLineKey(apierror::kOutcomeUnknown)) == kClientOutcomeUnknownKey &&
+            std::string(FinishLineKey(apierror::kInProgress)) == kClientOutcomeUnknownKey,
+        "Finish signing in unknown: couldn't confirm this device signed in");
+  Check(std::string(FinishLineKey(apierror::kRetryShortly)) == apierror::kBusyKey &&
+            std::string(FinishLineKey(apierror::kNotSent)) == apierror::kSignInAgainKey,
+        "Finish signing in busy or not sent: the shared lines");
+  Check(std::string(FinishLineKey(apierror::kFailed)) == kClientFailedKey &&
+            std::string(FinishLineKey("")).empty(),
+        "Finish signing in failed: the client step's line; a refusal: its words");
+  Check(std::string(RegenerateLineKey(apierror::kOutcomeUnknown)) == kRegenerateOutcomeUnknownKey &&
+            std::string(RegenerateLineKey(apierror::kInProgress)) == kRegenerateOutcomeUnknownKey,
+        "a regenerate whose outcome is unknown says the old phrase may no longer work, and to make a new one");
+  Check(std::string(RegenerateLineKey(apierror::kRetryShortly)) == apierror::kBusyKey &&
+            std::string(RegenerateLineKey(apierror::kNotSent)) == apierror::kSignInAgainKey,
+        "a regenerate that ran nothing: busy, or sign in again");
+  Check(std::string(RegenerateLineKey(apierror::kFailed)) == kRegenerateFailedKey &&
+            std::string(RegenerateLineKey("")) == kRegenerateFailedKey,
+        "a regenerate that failed or was refused: the old phrase still works");
+}
+
 }  // namespace
 
 int main() {
   TestTheRecordRoundTrips();
   TestTheRecordRefusesWhatItDidNotWrite();
   TestTheKeys();
+  TestAnInstantAccountSurvivesARestartBeforeItsClientStep();
+  TestAConfirmedPhraseKeepsOnlyTheToken();
+  TestAnEmailSignUpKeepsItsTokenUntilItsClientStep();
+  TestARecordOfAnotherSpaceOrAccountOffersNothing();
+  TestFinishSigningInIsOfferedWhileATokenWaitsSignedOut();
+  TestTheLinesGoByKind();
   std::cout << (gCases - gFailures) << "/" << gCases << " new account sign-in checks passed\n";
   return gFailures == 0 ? 0 : 1;
 }

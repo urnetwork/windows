@@ -15,6 +15,7 @@
 #include "ConnectionRegionSheet.h"  // RegionLabel: the "Connecting from" control
 #include "Log.h"
 #include "MainWindow.xaml.h"
+#include "NewAccountSignIn.h"  // Finish signing in (owner decision 10)
 #include "PageContext.h"
 #include "SessionLimitNotice.h"  // a sign-in the account's session cap refused
 #include "SignInCalls.h"  // a keyed sign-in call's activation rule and code line
@@ -153,6 +154,7 @@ LoginPage::LoginPage(winrt::URnetwork::implementation::MainWindow& window)
 LoginPage::~LoginPage() {
   if (resendCooldownTimer_) resendCooldownTimer_.Stop();
   if (rateLimitTimer_) rateLimitTimer_.Stop();
+  if (finishSignInTimer_) finishSignInTimer_.Stop();
   if (signUpTimer_) signUpTimer_.Stop();
   // the create form's referral code field goes with the page
   try {
@@ -209,6 +211,14 @@ void LoginPage::Initialize() {
     if (auto self = weak.get()) self->login().RefreshRateLimits();
   });
 
+  // Finish signing in's hold after in_progress or retry_shortly: drawn again
+  // when it ends
+  finishSignInTimer_ = queue.CreateTimer();
+  finishSignInTimer_.IsRepeating(false);
+  finishSignInTimer_.Tick([weak = w_.get_weak()](auto const&, auto const&) {
+    if (auto self = weak.get()) self->login().RenderFinishSignIn();
+  });
+
   // window-level acknowledgements (the account menu's referral copy)
   snackbar_ = std::make_unique<urnw::kit::Snackbar>(w_.AccountSnackbar(), queue);
 
@@ -235,6 +245,8 @@ void LoginPage::Initialize() {
   ApplyLoginLayout();
   // the single sign-on stack is the sdk's default (ApplyStrings): the screen
   // asks the api nothing when it opens
+  // a new account's saved sign-in found at launch (owner decision 10)
+  RenderFinishSignIn();
 }
 
 // THE THREE AFFORDANCES THE OWNER ASKED FOR BY NAME — Sign in with Seedphrase,
@@ -483,6 +495,59 @@ void LoginPage::HideSignedOutNotice() {
   notice.Visibility(Visibility::Collapsed);
 }
 
+// ---- Finish signing in (owner decision 10) ----------------------------------
+
+void LoginPage::RenderFinishSignIn() {
+  const bool offer =
+      newaccount::OffersFinishSigningIn(Sdk().HasUnregisteredSignIn(), Sdk().IsLoggedIn());
+  w_.FinishSignInPanel().Visibility(offer ? Visibility::Visible : Visibility::Collapsed);
+  if (!offer) {
+    finishSignInError_ = hstring();
+    return;
+  }
+  w_.FinishSignInText().Text(Loc(newaccount::kFinishSigningInNoticeKey));
+  w_.FinishSignInButton().Content(winrt::box_value(Loc(newaccount::kFinishSigningInKey)));
+  const auto now = std::chrono::steady_clock::now();
+  w_.FinishSignInButton().IsEnabled(!finishingSignIn_ && finishSignInGate_.IsOpen(now));
+  w_.FinishSignInErrorText().Text(finishSignInError_);
+  w_.FinishSignInErrorText().Visibility(finishSignInError_.empty() ? Visibility::Collapsed
+                                                                  : Visibility::Visible);
+}
+
+void LoginPage::OnFinishSignIn(IInspectable const&, RoutedEventArgs const&) {
+  if (finishingSignIn_ || !finishSignInGate_.IsOpen(std::chrono::steady_clock::now())) return;
+  finishingSignIn_ = true;
+  finishSignInError_ = hstring();
+  RenderFinishSignIn();
+  auto queue = w_.DispatcherQueue();
+  auto weak = w_.get_weak();
+  // only the client step, with the kept token: never the sign-up again
+  Sdk().RetryRegistration([queue, weak](urnw::AuthResult r) {
+    queue.TryEnqueue([weak, r] {
+      auto self = weak.get();
+      if (!self) return;
+      auto& page = self->login();
+      page.finishingSignIn_ = false;
+      if (!r.ok) {
+        // by the sdk's kind of the client step's failure, else a refusal's
+        // words with the client step's line, never the call's text
+        const auto now = std::chrono::steady_clock::now();
+        page.finishSignInGate_.Note(r.failure, now);
+        const char* key = newaccount::FinishLineKey(r.failure.kind);
+        page.finishSignInError_ =
+            *key ? Loc(key)
+                 : page.SignInFailureLine(r.error, r.refusalText, Loc(newaccount::kClientFailedKey));
+        if (const int64_t wait = page.finishSignInGate_.RemainingMillis(now); wait > 0) {
+          page.finishSignInTimer_.Interval(std::chrono::milliseconds(wait));
+          page.finishSignInTimer_.Start();
+        }
+      }
+      // signed in: the auth state relay swaps the panel for the home view
+      page.RenderFinishSignIn();
+    });
+  });
+}
+
 // The one place the credential field is emptied, so every caller gets the same
 // treatment. TextBox has no "zero the backing buffer" API — the hstring it
 // holds is immutable and refcounted — so replacing the value is the whole of
@@ -576,6 +641,8 @@ void LoginPage::ShowLoginStep(LoginStep step) {
                                                           : Visibility::Collapsed);
   UpdateCarouselRunning();
   if (step == LoginStep::Initial) ApplyLoginLayout();
+  // a kept token whose client step never went through: Finish signing in
+  if (step == LoginStep::Initial) RenderFinishSignIn();
   // the create form's referral code field lives while the form shows
   if (step != LoginStep::Create) CloseBonusEntry();
 }

@@ -1,10 +1,24 @@
-// A new account's sign-in, as the app keeps it today: not at all. The token a
-// sign-up answered lives only in the sign-up's callback, and in SdkHost's
-// memory while this device's client step runs again, so a restart before the
-// client step went through, or before a recovery-phrase account's phrase was
-// confirmed as saved, loses the account; nothing offers Finish signing in or
-// Show recovery phrase. The record's format, which the next change writes
-// DPAPI-protected (owner decision 10), is here already.
+// A new account's sign-in, saved as soon as the account is made (owner
+// decision 10): the network token a sign-up answered, kept before this
+// device's client step and, for a recovery-phrase account, before its phrase
+// is confirmed as saved, so neither a failed client step nor a restart loses
+// the account.
+//
+// - SdkHost writes the record, DPAPI-protected, beside the RPC session's
+//   (Paths.h NewAccountSignInFile), when a sign-up answers a network: an
+//   instant account's create marks its phrase unconfirmed; a create or a
+//   verify of an email, phone, single sign-on or wallet sign-up does not. The
+//   phrase itself is never in it.
+// - The token goes once this device's client step went through; the mark
+//   stays until the phrase is confirmed: the instant sheet's confirm, or the
+//   confirm of a phrase made again by Show recovery phrase (regenerate).
+// - A sign-out, a network switch or another account's sign-in drops it.
+// - With a saved token and no device client (after a restart, or a client
+//   step that failed) the sign-in page offers Finish signing in, which runs
+//   the client step alone (SdkHost::RetryRegistration). Signed in to an
+//   account whose phrase is unconfirmed, the home column offers Show recovery
+//   phrase, which warns, makes a new phrase (regenerateSeedphrase) and shows it
+//   once.
 //
 // SDK-free and WinRT-free: tools/new-account-sign-in-tests.cpp runs it on any
 // host. Every decision is a function of the record and what the caller
@@ -116,11 +130,11 @@ inline std::optional<Record> AfterCreated(std::optional<Record> const& current,
                                           std::string const& networkId, std::string const& byJwt,
                                           bool phraseUnconfirmed) {
   (void)current;
-  (void)hostName;
-  (void)networkId;
-  (void)byJwt;
-  (void)phraseUnconfirmed;
-  return std::nullopt;
+  if (hostName.empty() || byJwt.empty()) return std::nullopt;
+  return Record{.hostName = hostName,
+                .networkId = networkId,
+                .byJwt = byJwt,
+                .phraseUnconfirmed = phraseUnconfirmed};
 }
 
 // This device's client step went through for the network `networkId`: the
@@ -128,17 +142,20 @@ inline std::optional<Record> AfterCreated(std::optional<Record> const& current,
 // account's sign-in drops the record.
 inline std::optional<Record> AfterSignedIn(std::optional<Record> current,
                                            std::string_view networkId) {
-  (void)current;
-  (void)networkId;
-  return std::nullopt;
+  if (!current) return std::nullopt;
+  if (networkId.empty() || current->networkId != networkId) return std::nullopt;
+  current->byJwt.clear();
+  return current->phraseUnconfirmed ? current : std::nullopt;
 }
 
 // The account `networkId`'s phrase was confirmed as saved: the mark goes.
 inline std::optional<Record> AfterPhraseConfirmed(std::optional<Record> current,
                                                   std::string_view networkId) {
-  (void)current;
-  (void)networkId;
-  return std::nullopt;
+  if (!current) return std::nullopt;
+  if (networkId.empty() || current->networkId != networkId) return current;
+  current->phraseUnconfirmed = false;
+  if (current->byJwt.empty()) return std::nullopt;
+  return current;
 }
 
 // What the app offers for a record.
@@ -155,27 +172,28 @@ struct Offer {
 // app signed in) or not, signed in to `signedInNetworkId`.
 inline Offer OfferFor(std::optional<Record> const& record, std::string_view hostName,
                       bool clientStored, std::string_view signedInNetworkId) {
-  (void)record;
-  (void)hostName;
-  (void)clientStored;
-  (void)signedInNetworkId;
-  return Offer{};
+  if (!record || record->hostName != hostName) return Offer{};
+  Offer offer;
+  offer.finishSigningIn = !clientStored && !record->byJwt.empty();
+  offer.showPhrase = clientStored && record->phraseUnconfirmed && !record->networkId.empty() &&
+                     record->networkId == signedInNetworkId;
+  return offer;
 }
 
 // The sign-in page's Finish signing in, from what SdkHost holds: a token whose
 // client step never went through (a saved one, or this run's), while not
 // signed in.
 inline bool OffersFinishSigningIn(bool hasUnregisteredSignIn, bool loggedIn) {
-  (void)hasUnregisteredSignIn;
-  (void)loggedIn;
-  return false;
+  return hasUnregisteredSignIn && !loggedIn;
 }
 
 // The line after Finish signing in failed, by the sdk's kind of the client
 // step's failure; "" for the page's words for its answer (a refusal's, with
 // kClientFailedKey for none).
 inline const char* FinishLineKey(std::string_view kind) {
-  (void)kind;
+  if (apierror::MayHaveTakenEffect(kind)) return kClientOutcomeUnknownKey;
+  if (const char* shared = apierror::SharedKeyFor(kind)) return shared;
+  if (kind == apierror::kFailed) return kClientFailedKey;
   return "";
 }
 
@@ -184,7 +202,8 @@ inline const char* FinishLineKey(std::string_view kind) {
 // nothing ran for busy and sign in again; anything else failed, and the
 // phrase saved before still works.
 inline const char* RegenerateLineKey(std::string_view kind) {
-  (void)kind;
+  if (apierror::MayHaveTakenEffect(kind)) return kRegenerateOutcomeUnknownKey;
+  if (const char* shared = apierror::SharedKeyFor(kind)) return shared;
   return kRegenerateFailedKey;
 }
 

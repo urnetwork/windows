@@ -34,6 +34,7 @@
 #include "ExtenderReset.h"
 #include "HotspotProxyPresentation.h"
 #include "MobileBroadband.h"
+#include "NewAccountSignIn.h"
 #include "NetworkMenuPresentation.h"
 #include "FeedbackLogUpload.h"
 #include "IngressDnsSync.h"
@@ -967,6 +968,26 @@ class SdkHost {
   // Its client step again, with the same token and epoch. `done` as the
   // first attempt's.
   void RetryRegistration(std::function<void(AuthResult)> done);
+
+  // ---- a new account's saved sign-in (owner decision 10) --------------------
+  // A sign-up's network token is saved, DPAPI-protected, as soon as the
+  // account is made (NewAccountSignIn.h): a launch that finds one with no
+  // device client keeps it as the unregistered sign-in, so the sign-in page
+  // offers Finish signing in (RetryRegistration), and a recovery-phrase
+  // account whose phrase was never confirmed as saved offers Show recovery
+  // phrase once signed in.
+  //
+  // Signed in to the account whose phrase is unconfirmed.
+  bool RecoveryPhraseUnconfirmed();
+  // Show recovery phrase's call: the sdk's keyed regenerateSeedphrase, which
+  // makes the account a new phrase and ends the old one. `done` once, on an
+  // sdk thread: the phrase, shown once and never kept; or none, with the
+  // call's failure by the sdk's kind (none for a refusal the server
+  // answered). Nothing logs the phrase.
+  void RegenerateSeedphrase(
+      std::function<void(std::string phrase, apierror::ApiFailure failure)> done);
+  // The new phrase's sheet was confirmed: its mark goes.
+  void ConfirmRegeneratedPhrase();
 
   // ---- Google / Apple / Microsoft / X SSO (the provider's web flow, the api's callback)
   // No identity provider has a native desktop flow here, so each runs in the
@@ -4031,6 +4052,31 @@ class SdkHost {
   // the keyed sign-in calls running (KeyedSignInInFlight): each adds one as
   // it is sent and takes it back first thing in its callback
   std::atomic<int> keyedSignIns_{0};
+  // ---- the new account's saved sign-in (NewAccountSignIn.h) ----
+  // The record as it is on disk, and the space it belongs to, behind
+  // newAccountMutex_, a leaf lock that also serializes the file's writes.
+  mutable std::mutex newAccountMutex_;
+  std::optional<newaccount::Record> newAccount_;
+  std::string newAccountHostName_;
+  // A sign-up answered the network token `byJwt`: saved at once, a
+  // recovery-phrase account's phrase marked unconfirmed.
+  void SaveNewAccountSignIn(const std::string& byJwt, bool phraseUnconfirmed);
+  // This device's client step went through with `byJwt`: the token goes, the
+  // mark stays for its account; another account drops the record.
+  void NoteNewAccountSignedIn(const std::string& byJwt);
+  // The phrase of the account `byJwt` signs was confirmed as saved.
+  void NoteRecoveryPhraseConfirmed(const std::string& byJwt);
+  // A sign-out or a network switch: the record and its file go.
+  void ClearNewAccountSignIn();
+  // A launch, or a new space: the space's name and the record on disk, whose
+  // token with no client stored (`clientStored`) becomes the unregistered
+  // sign-in; with one stored (`storedByJwt`), its account's client step went
+  // through. Caller holds mutex_.
+  void LoadNewAccountSignInLocked(const std::string& hostName, bool clientStored,
+                                  const std::string& storedByJwt);
+  // Writes newAccount_, or removes the file for none. Caller holds
+  // newAccountMutex_.
+  void StoreNewAccountLocked();
   // ---- the create step's kept request (SendNetworkCreate) ----
   // The networkCreate args a create step sent, with what names its identity,
   // behind refusedSignInMutex_, until its sign-up has a definitive answer, a

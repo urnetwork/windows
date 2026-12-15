@@ -433,6 +433,20 @@ struct SdkHost {
   std::uint64_t keptSignUpSerial_ = 0;
   // the keyed sign-in calls running
   std::atomic<int> keyedSignIns_{0};
+  // a new account's saved sign-in (owner decision 10): what the bodies saved,
+  // noted and cleared, in order; the record itself is NewAccountSignIn.h's
+  struct SavedNewAccount { std::string byJwt; bool phraseUnconfirmed = false; };
+  std::vector<SavedNewAccount> savedNewAccounts;
+  std::vector<std::string> newAccountEvents;
+  void SaveNewAccountSignIn(const std::string& byJwt, bool phraseUnconfirmed) {
+    savedNewAccounts.push_back({byJwt, phraseUnconfirmed});
+    newAccountEvents.push_back("saved " + byJwt);
+  }
+  void NoteNewAccountSignedIn(const std::string& byJwt) { newAccountEvents.push_back("signed in " + byJwt); }
+  void NoteRecoveryPhraseConfirmed(const std::string& byJwt) {
+    newAccountEvents.push_back("phrase confirmed " + byJwt);
+  }
+  void ClearNewAccountSignIn() { newAccountEvents.push_back("cleared"); }
   ProbedSignOutRun<DeferredSignIn> signOutRun_;
   std::mutex mutex_, pendingMutex_;
   std::atomic<bool> loggedIn_{true};
@@ -1465,6 +1479,46 @@ void TestALostCreateIsResentAsItWasSent() {
         "the first copy's network signs this device in");
 }
 
+// A new account's network token is saved as soon as a sign-up answers it,
+// before this device's client step, and an instant account's before its
+// phrase shows, marked unconfirmed; the client step's success, the phrase's
+// confirm and a sign-out each reach the record (owner decision 10).
+void TestANewAccountsSignInIsSavedAsItIsCreated() {
+  SdkHost host;
+  host.local.logout();
+  host.loggedIn_ = false;
+  host.authState_ = AuthState::LoggedOut;
+  SdkHost::CreateNetworkParams params;
+  params.userAuth = "person@example.invalid";
+  params.password = "synthetic-password";
+  host.CreateNetwork(params, [&](AuthResult result) { host.answers.push_back(result); });
+  urnet::NetworkCreateResult made;
+  made.network = urnet::OptionalNetwork{"made-network"};
+  host.api.creates.at(0)(made, {});
+  Check(host.savedNewAccounts.size() == 1 && host.savedNewAccounts[0].byJwt == "made-network" &&
+            !host.savedNewAccounts[0].phraseUnconfirmed && host.requests.size() == 1,
+        "an email sign-up's token is saved, unmarked, before its client step");
+  host.Answer(0, urnet::AuthNetworkClientResult{{}, "made-client"});
+  Check(!host.newAccountEvents.empty() && host.newAccountEvents.back() == "signed in made-network",
+        "the client step's success reaches the saved sign-in");
+
+  std::vector<SdkHost::InstantAccount> instants;
+  host.CreateInstantAccount([&](SdkHost::InstantAccount result) { instants.push_back(result); });
+  urnet::NetworkCreateResult instant;
+  instant.network = urnet::OptionalNetwork{"instant-network"};
+  instant.seedphrase = "synthetic phrase";
+  host.api.creates.at(1)(instant, {});
+  Check(host.savedNewAccounts.size() == 2 && host.savedNewAccounts[1].byJwt == "instant-network" &&
+            host.savedNewAccounts[1].phraseUnconfirmed && instants.size() == 1 && instants[0].ok,
+        "an instant account's token is saved, its phrase marked unconfirmed, before the phrase shows");
+  host.ConfirmInstantAccount([&](AuthResult result) { host.answers.push_back(result); });
+  Check(host.newAccountEvents.back() == "phrase confirmed instant-network",
+        "the phrase sheet's confirm reaches the saved sign-in");
+  host.Logout();
+  Check(host.newAccountEvents.back() == "cleared", "a sign-out clears the saved sign-in");
+  host.SignOutTail();
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -1504,6 +1558,7 @@ int main(int argc, char** argv) {
   TestARefusedSignInShowsTheServersWords();
   TestAFailedClientStepKeepsTheNetworkForItsRetry();
   TestALostCreateIsResentAsItWasSent();
+  TestANewAccountsSignInIsSavedAsItIsCreated();
   std::cout << (checks - failures) << '/' << checks << " registration/logout checks passed\n";
   return failures ? 1 : 0;
 }

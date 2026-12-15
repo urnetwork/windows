@@ -183,6 +183,11 @@ class LoginPage {
                              winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnCreateInstantSubmit(winrt::Windows::Foundation::IInspectable const&,
                              winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  // The initial step's Finish signing in (owner decision 10): a network token
+  // SdkHost keeps (a new account's saved sign-in, or this run's client step
+  // that failed) runs its client step alone (SdkHost::RetryRegistration).
+  void OnFinishSignIn(winrt::Windows::Foundation::IInspectable const&,
+                      winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   // the bottom-left "Change Network API" affordance, and the VLESS sheet its
   // VLESS button opens in its place
   winrt::fire_and_forget OnChangeNetworkServer(
@@ -204,6 +209,10 @@ class LoginPage {
   enum class CreateMode { Password, Wallet, AuthJwt };
 
   void ShowLoginStep(LoginStep step);
+  // The initial step's Finish signing in, shown while SdkHost keeps a token
+  // whose client step never went through and the app is signed out
+  // (newaccount::OffersFinishSigningIn), with the line of its last failure.
+  void RenderFinishSignIn();
   void ApplyLoginRouting(urnw::LoginRouting const& routing);
   // `suggestedName` is the name the name field starts with: the server's for a
   // new X account (AuthResult::network_name), "" otherwise. It stays editable.
@@ -378,6 +387,13 @@ class LoginPage {
 
   // seedphrase / instant-account step state (UI thread only)
   bool seedphraseLoggingIn_ = false;
+  // Finish signing in (RenderFinishSignIn): its client step runs, the line its
+  // last failure left, the hold after in_progress or retry_shortly, and the
+  // one-shot tick that draws it again when the hold ends
+  bool finishingSignIn_ = false;
+  winrt::hstring finishSignInError_;
+  apierror::RetryGate finishSignInGate_;
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer finishSignInTimer_{nullptr};
   // The sign-up steps' flows and their sessions, made with the page; UI thread
   // only. The last answer of each step's call is kept for the page's words
   // (SignInFailureLine); the instant one without its phrase.

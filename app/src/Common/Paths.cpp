@@ -76,6 +76,10 @@ std::filesystem::path RpcSessionFile() {
   return StorageRoot(/*isService=*/false) / L"rpc_session.json";
 }
 
+std::filesystem::path NewAccountSignInFile() {
+  return StorageRoot(/*isService=*/false) / L"new_account_sign_in";
+}
+
 std::filesystem::path SignOutOwedFile() {
   return StorageRoot(/*isService=*/false) / L"sign_out_owed";
 }
