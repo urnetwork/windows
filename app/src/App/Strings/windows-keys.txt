@@ -1776,6 +1776,7 @@ vless_settings_next_connect
 vless_settings_saved
 vless_short_id
 vless_user_id
+vpn_tunnel_keeps_stopping
 wait_for_refresh
 waiting_for_approval
 waiting_for_this_exit_through_extender
