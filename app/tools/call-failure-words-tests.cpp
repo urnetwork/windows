@@ -127,6 +127,30 @@ void TestTheAuthCodeLine() {
   Check(refused.failed && refused.text == "Too many codes", "a refusal: the server's words");
 }
 
+// authCodeCreate is keyed: an unknown outcome may have made a code that was
+// never shown, and another is harmless.
+void TestTheAuthCodeLineReadsTheKind() {
+  for (const char* kind : {apierror::kOutcomeUnknown, apierror::kInProgress}) {
+    const callwords::Words words = authcode::StatusFor(CallFailed(kind), false, false);
+    Check(words.failed && words.text.empty() && words.key == "auth_code_create_outcome_unknown",
+          std::string(kind) + ": couldn't confirm a code was made; make another");
+  }
+  const callwords::Words busy = authcode::StatusFor(CallFailed(apierror::kRetryShortly), false, false);
+  Check(busy.failed && busy.text.empty() && busy.key == "api_error_busy",
+        "auth code, retry_shortly: busy, never the call's text");
+  const callwords::Words signIn = authcode::StatusFor(CallFailed(apierror::kNotSent), false, false);
+  Check(signIn.failed && signIn.text.empty() && signIn.key == "api_error_sign_in_again",
+        "auth code, not_sent: sign in again");
+  const callwords::Words failed = authcode::StatusFor(CallFailed(apierror::kFailed), false, false);
+  Check(failed.failed && failed.text.empty() &&
+            callwords::KeyOr(failed, authcode::kScreenKey) == "auth_code_error",
+        "auth code, failed: the create failed, never the call's text");
+  const callwords::Words noCode = authcode::StatusFor(Answered(), false, false);
+  Check(noCode.failed && noCode.text.empty() &&
+            callwords::KeyOr(noCode, authcode::kScreenKey) == "auth_code_error",
+        "auth code, an answer with no code: the create failed");
+}
+
 }  // namespace
 
 int main() {
@@ -135,6 +159,7 @@ int main() {
   TestACallFailureReadsByItsKind();
   TestARefusalWithoutWordsIsStillAFailure();
   TestTheAuthCodeLine();
+  TestTheAuthCodeLineReadsTheKind();
   std::cout << (gCases - gFailures) << "/" << gCases << " call failure words checks passed\n";
   return gFailures == 0 ? 0 : 1;
 }

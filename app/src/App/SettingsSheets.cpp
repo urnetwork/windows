@@ -753,8 +753,11 @@ void AuthCodeSheet::Create() {
                                result->error->auth_code_limit_exceeded.value_or(false);
     const std::string code =
         result && result->auth_code ? *result->auth_code : std::string();
+    // the call's own failure by the sdk's kind, read here as the callback
+    // runs; its text is the log's, never the sheet's (owner decision 5)
+    if (err) LogWarn("auth code: the create failed: {}", *err);
     const callwords::Words status = authcode::StatusFor(
-        callwords::AnswerOf(result, err, apierror::ApiFailure{}), limitExceeded, !code.empty());
+        callwords::AnswerOf(result, err, apierror::FailureOf(err)), limitExceeded, !code.empty());
     queue.TryEnqueue([weak, code, status] {
       if (auto self = weak.lock()) self->ApplyResult(code, status);
     });

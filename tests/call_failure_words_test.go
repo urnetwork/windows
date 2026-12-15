@@ -38,6 +38,38 @@ func TestCallFailureWordsCatchARefusalReadAsASuccess(t *testing.T) {
 	}, "FAIL a refusal the server wrote no words for: the sheet's line, not a success")
 }
 
+// The negative control for the sign-in code sheet: a create whose outcome is
+// unknown read as a plain failure, which hides that a code may exist, is
+// caught.
+func TestAuthCodeLineCatchesAnUnknownOutcomeReadAsAFailure(t *testing.T) {
+	requireApiSpecFailure(t, "call-failure-words-tests.cpp", "AuthCodeSheetStatus.h", func(source string) string {
+		return replaceApiOnce(t, "AuthCodeSheetStatus.h", source,
+			"return callwords::Words{.failed = true, .key = kOutcomeUnknownKey};",
+			"return callwords::Words{.failed = true};")
+	}, "FAIL outcome_unknown: couldn't confirm a code was made; make another")
+}
+
+// The sign-in code sheet reads the create's kind as its callback runs, and
+// draws only the line StatusFor chose: never the call's text.
+func TestAuthCodeSheetReadsTheKind(t *testing.T) {
+	sheets := stripComments(readAppSource(t, "SettingsSheets.cpp"))
+	create := functionBody(sheets, "void AuthCodeSheet::Create(")
+	if !strings.Contains(create, "callwords::AnswerOf(result, err, apierror::FailureOf(err))") {
+		t.Error("AuthCodeSheet::Create does not read the create's kind")
+	}
+	apply := functionBody(sheets, "void AuthCodeSheet::ApplyResult(")
+	for _, want := range []string{"if (status.failed) {", "Loc(callwords::KeyOr(status, authcode::kScreenKey))"} {
+		if !strings.Contains(apply, want) {
+			t.Errorf("AuthCodeSheet::ApplyResult: missing %s", want)
+		}
+	}
+	for _, unwanted := range []string{"H(message)", "H(err)", "H(*err)", "ServerError("} {
+		if strings.Contains(create+apply, unwanted) {
+			t.Errorf("AuthCodeSheet: has %s", unwanted)
+		}
+	}
+}
+
 // Each site reads its call's own failure by the sdk's kind as its callback
 // runs (ApiErrorKindSdk.h), and none puts the call's text on screen.
 func TestCallFailureWordsReadTheKind(t *testing.T) {
