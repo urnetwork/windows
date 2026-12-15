@@ -407,31 +407,43 @@ class EmailChangeSheet : public std::enable_shared_from_this<EmailChangeSheet> {
 // does not know show the server's message, a transport failure the generic
 // line. Result() says how it ended once the dialog has closed. The steps are
 // WalletDisconnectFlow's (WalletDisconnectFlow.h); the sheet draws them and
-// makes the calls (SdkWalletDisconnectSession).
+// makes the calls (SdkWalletDisconnectSession), the disconnect through the
+// sdk's re-check helper, so an answer that was lost is never read as "code
+// expired", and a code that may still come is waited for before another
+// (windows audit WIN-7, WIN-8).
 class WalletDisconnectSheet : public std::enable_shared_from_this<WalletDisconnectSheet> {
  public:
   // the wallet was disconnected; the server had no wallet to disconnect (the
   // card reads the wallet again either way); or neither
   using Outcome = walletdisconnect::Outcome;
 
+  // `onLateOutcome` runs for a disconnect that answered after the dialog
+  // closed (owner decision 8), on the UI thread: the card reads the wallet
+  // again then, as it does for Result() once the dialog has closed
   static std::shared_ptr<WalletDisconnectSheet> Create(
-      winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk);
+      winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk,
+      std::function<void(Outcome)> onLateOutcome = {});
+  ~WalletDisconnectSheet();
 
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog Dialog() const { return dialog_; }
   Outcome Result() const { return flow_ ? flow_->Result() : Outcome::None; }
 
  private:
-  explicit WalletDisconnectSheet(SdkHost& sdk) : sdk_(sdk) {}
+  WalletDisconnectSheet(SdkHost& sdk, std::function<void(Outcome)> onLateOutcome)
+      : sdk_(sdk), onLateOutcome_(std::move(onLateOutcome)) {}
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
   void Render();
   void SendCode();
   void Disconnect();
 
   SdkHost& sdk_;
+  std::function<void(Outcome)> onLateOutcome_;
   // the steps, the addresses and the line
   std::shared_ptr<walletdisconnect::WalletDisconnectFlow> flow_;
   // the flow's code generation the code field was last emptied for
   int renderedCode_ = 0;
+  // draws the sheet again once a call the flow holds, or a new code, may go
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer holdTimer_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel codePanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock sentText_{nullptr};

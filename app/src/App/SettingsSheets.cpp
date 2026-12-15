@@ -1735,8 +1735,11 @@ void EmailChangeSheet::Render() {
 namespace {
 
 // The payout wallet disconnect's calls for its flow (WalletDisconnectFlow.h).
-// Each answer is read on the sdk's thread and handed to the flow on the
-// dialog's, so nothing here holds the sheet.
+// The disconnect goes through the sdk's re-check helper, which reads the
+// wallet when its answer was lost; the code request, which has none, carries
+// its failure's kind (apierror::FailureOf). Each answer is read on the sdk's
+// thread and handed to the flow on the dialog's, so nothing here holds the
+// sheet, and no call's text goes with it (owner 2026-12-14).
 class SdkWalletDisconnectSession : public walletdisconnect::WalletDisconnectSession {
  public:
   SdkWalletDisconnectSession(SdkHost& sdk, winrt::Microsoft::UI::Dispatching::DispatcherQueue queue)
@@ -1747,9 +1750,10 @@ class SdkWalletDisconnectSession : public walletdisconnect::WalletDisconnectSess
                                           std::optional<urnet::SnWalletDisconnectCodeResult> result,
                                           std::optional<std::string> err) {
       walletdisconnect::CodeAnswer answer;
+      // the kind, read here on the sdk's thread while the bridge keeps the error
+      answer.failure = apierror::FailureOf(err);
       if (err || !result) {
-        LogWarn("wallet disconnect: the code request failed: {}",
-                err ? *err : std::string("no result"));
+        LogWarn("wallet disconnect: the code request failed ({})", answer.failure.kind);
       } else {
         answer.hasResult = true;
         if (result->error) {
@@ -1769,22 +1773,34 @@ class SdkWalletDisconnectSession : public walletdisconnect::WalletDisconnectSess
 
   void Disconnect(std::string const& code,
                   std::function<void(walletdisconnect::DisconnectAnswer)> done) override {
-    // the sdk normalizes the code as it sends it
-    sdk_.api().snWalletDisconnect(code, [queue = queue_, done = std::move(done)](
-                                            std::optional<urnet::SnWalletDisconnectResult> result,
-                                            std::optional<std::string> err) {
+    // the sdk normalizes the code as it sends it, and reads the wallet when
+    // the answer was lost: a wallet gone is a disconnect
+    sdk_.api().snWalletDisconnectAndRecheck(code, [queue = queue_, done = std::move(done)](
+                                                      std::optional<urnet::SnWalletDisconnectRecheck> recheck,
+                                                      std::optional<std::string> err) {
       walletdisconnect::DisconnectAnswer answer;
-      if (err || !result) {
-        LogWarn("wallet disconnect: the disconnect failed: {}", err ? *err : std::string("no result"));
+      if (!recheck) {
+        // the helper always answers a re-check; without one nothing is known
+        // to have run
+        answer.outcome = apierror::kRecheckNotDone;
+        answer.failure = apierror::FailureOf(err);
       } else {
-        answer.hasResult = true;
-        answer.disconnected = result->disconnected;
-        if (result->error) {
-          answer.errorCode = result->error->code;
-          answer.errorMessage = result->error->message;
-          answer.noWallet = result->error->code == urnet::SnWalletDisconnectErrorCodeNoWallet;
-          answer.codeExpired = result->error->code == urnet::SnWalletDisconnectErrorCodeCodeExpired;
+        answer.outcome = apierror::StringOf(recheck->outcome);
+        answer.failure = apierror::FailureOfRecheck(*recheck);
+        if (recheck->result) {
+          auto const& result = *recheck->result;
+          answer.hasResult = true;
+          answer.disconnected = result.disconnected;
+          if (result.error) {
+            answer.errorCode = result.error->code;
+            answer.errorMessage = result.error->message;
+            answer.noWallet = result.error->code == urnet::SnWalletDisconnectErrorCodeNoWallet;
+            answer.codeExpired = result.error->code == urnet::SnWalletDisconnectErrorCodeCodeExpired;
+          }
         }
+      }
+      if (answer.failure.Failed()) {
+        LogWarn("wallet disconnect: the disconnect ended {} ({})", answer.failure.kind, answer.outcome);
       }
       queue.TryEnqueue([done, answer] { done(answer); });
     });
@@ -1821,9 +1837,14 @@ hstring WalletDisconnectLineText(walletdisconnect::Line const& line) {
 
 }  // namespace
 
-std::shared_ptr<WalletDisconnectSheet> WalletDisconnectSheet::Create(XamlRoot const& root,
-                                                                     SdkHost& sdk) {
-  auto sheet = std::shared_ptr<WalletDisconnectSheet>(new WalletDisconnectSheet(sdk));
+WalletDisconnectSheet::~WalletDisconnectSheet() {
+  if (holdTimer_) holdTimer_.Stop();
+}
+
+std::shared_ptr<WalletDisconnectSheet> WalletDisconnectSheet::Create(
+    XamlRoot const& root, SdkHost& sdk, std::function<void(Outcome)> onLateOutcome) {
+  auto sheet = std::shared_ptr<WalletDisconnectSheet>(
+      new WalletDisconnectSheet(sdk, std::move(onLateOutcome)));
   sheet->Build(root);
   return sheet;
 }
@@ -1833,7 +1854,14 @@ void WalletDisconnectSheet::Build(XamlRoot const& root) {
   dialog_.CloseButtonText(Loc("cancel"));
   flow_ = walletdisconnect::WalletDisconnectFlow::Create(
       std::make_shared<SdkWalletDisconnectSession>(sdk_, dialog_.DispatcherQueue()),
-      [weak = weak_from_this()](walletdisconnect::Outcome, bool) {
+      [weak = weak_from_this(), onLate = onLateOutcome_](walletdisconnect::Outcome outcome,
+                                                         bool afterClose) {
+        // a disconnect that answered after the dialog closed: the page reads
+        // the wallet again now (owner decision 8)
+        if (afterClose) {
+          if (onLate) onLate(outcome);
+          return;
+        }
         // the wallet is gone, or there was none: the card reads it again
         // once the dialog has closed (Result)
         if (auto self = weak.lock()) self->dialog_.Hide();
@@ -1887,6 +1915,12 @@ void WalletDisconnectSheet::Build(XamlRoot const& root) {
           self->SendCode();
         }
       });
+  // the code step's Send a new code, while a code that may come had its wait
+  dialog_.SecondaryButtonClick(
+      [weak = weak_from_this()](auto const&, ContentDialogButtonClickEventArgs const& args) {
+        args.Cancel(true);
+        if (auto self = weak.lock()) self->SendCode();
+      });
   dialog_.Closing([weak = weak_from_this()](auto const&, auto const&) {
     if (auto self = weak.lock()) self->flow_->Close();
   });
@@ -1900,6 +1934,13 @@ void WalletDisconnectSheet::SendCode() {
     Render();
     return;
   }
+  // the sdk sends the request with the network credential and fails before
+  // sending without one: sign in again, as Change email says
+  if (!sdk_.api().hasNetworkCredential()) {
+    flow_->ShowLine(apierror::kSignInAgainKey);
+    Render();
+    return;
+  }
   flow_->SendCode();
   Render();
 }
@@ -1910,6 +1951,11 @@ void WalletDisconnectSheet::Disconnect() {
   if (typed.empty()) return;
   if (!sdk_.IsLoggedIn() || !sdk_.apiReady()) {
     flow_->ShowLine(walletdisconnect::kSomethingWentWrongKey);
+    Render();
+    return;
+  }
+  if (!sdk_.api().hasNetworkCredential()) {
+    flow_->ShowLine(apierror::kSignInAgainKey);
     Render();
     return;
   }
@@ -1927,20 +1973,41 @@ void WalletDisconnectSheet::Render() {
     if (codeStep) codeBox_.Focus(FocusState::Programmatic);
   }
   codePanel_.Visibility(codeStep ? Visibility::Visible : Visibility::Collapsed);
+  // a code step that opened without knowing a code was sent names no
+  // addresses: its line says a code may come
   sentText_.Text(hstring{Format("wallet_disconnect_code_sent", Widen(flow_->SentTo()))});
+  sentText_.Visibility(flow_->CodeUnconfirmed() ? Visibility::Collapsed : Visibility::Visible);
   codeBox_.IsEnabled(!busy);
   const hstring error = WalletDisconnectLineText(flow_->line());
   errorText_.Text(error);
   errorText_.Visibility(error.empty() ? Visibility::Collapsed : Visibility::Visible);
+  // a call the flow holds, or a new code, may go once its wait passes: draw
+  // the buttons again then
+  if (const int64_t wait = flow_->NextUnlockMillis(); wait > 0) {
+    if (!holdTimer_) {
+      holdTimer_ = dialog_.DispatcherQueue().CreateTimer();
+      holdTimer_.IsRepeating(false);
+      holdTimer_.Tick([weak = weak_from_this()](auto const&, auto const&) {
+        if (auto self = weak.lock()) self->Render();
+      });
+    }
+    holdTimer_.Interval(std::chrono::milliseconds(wait));
+    holdTimer_.Start();
+  }
   if (codeStep) {
     dialog_.PrimaryButtonText(Loc("wallet_disconnect"));
     dialog_.IsPrimaryButtonEnabled(flow_->CanDisconnect() &&
                                    !Trim(Narrow(codeBox_.Text().c_str())).empty());
+    // a new code only while the one asked for may not come
+    dialog_.SecondaryButtonText(flow_->CodeUnconfirmed() ? Loc(walletdisconnect::kSendAgainKey)
+                                                         : hstring{});
+    dialog_.IsSecondaryButtonEnabled(flow_->CanSendCode());
     // destructive: Enter does not disconnect
     dialog_.DefaultButton(ContentDialogButton::Close);
   } else {
     dialog_.PrimaryButtonText(Loc("wallet_disconnect_send_code"));
     dialog_.IsPrimaryButtonEnabled(flow_->CanSendCode());
+    dialog_.SecondaryButtonText(hstring{});
     dialog_.DefaultButton(ContentDialogButton::Primary);
   }
 }

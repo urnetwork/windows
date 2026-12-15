@@ -1598,9 +1598,9 @@ void WalletPage::OnChangeWallet(IInspectable const&, RoutedEventArgs const&) {
 
 // Disconnect wallet: the sheet sends both requests and says why it could not
 // (WalletDisconnectSheet). Once the wallet is gone, or the server had none to
-// disconnect, the card reads the wallet again, with the device's copy of the
-// coldkey let go first so the card does not draw a wallet that is gone while
-// the read is out; the sync of that read brings back any wallet that stays.
+// disconnect, the card reads the wallet again (ApplyDisconnectOutcome); a
+// disconnect that answered after the dialog closed does the same then (owner
+// decision 8).
 winrt::fire_and_forget WalletPage::OnDisconnectWallet(IInspectable const&,
                                                       RoutedEventArgs const&) {
   if (connectingWallet_ || w_.sheetOpen()) co_return;
@@ -1612,7 +1612,12 @@ winrt::fire_and_forget WalletPage::OnDisconnectWallet(IInspectable const&,
   auto alive = alive_;
   self->SetSheetOpen(true);
   try {
-    disconnectSheet_ = urnw::WalletDisconnectSheet::Create(self->Content().XamlRoot(), Sdk());
+    disconnectSheet_ = urnw::WalletDisconnectSheet::Create(
+        self->Content().XamlRoot(), Sdk(),
+        [weak = w_.get_weak(), alive](urnw::WalletDisconnectSheet::Outcome outcome) {
+          if (!*alive) return;
+          if (auto window = weak.get()) window->wallet().ApplyDisconnectOutcome(outcome);
+        });
     co_await self->wallet().disconnectSheet_->Dialog().ShowAsync();
   } catch (winrt::hresult_error const& e) {
     urnw::LogError("earnings: the wallet disconnect sheet failed to open: {}",
@@ -1626,9 +1631,17 @@ winrt::fire_and_forget WalletPage::OnDisconnectWallet(IInspectable const&,
   const auto outcome = page.disconnectSheet_ ? page.disconnectSheet_->Result()
                                              : urnw::WalletDisconnectSheet::Outcome::None;
   page.disconnectSheet_.reset();
-  if (outcome == urnw::WalletDisconnectSheet::Outcome::None) co_return;
+  page.ApplyDisconnectOutcome(outcome);
+}
+
+// The wallet is gone, or the server had none to disconnect: the card reads
+// the wallet again, with the device's copy of the coldkey let go first so the
+// card does not draw a wallet that is gone while the read is out; the sync of
+// that read brings back any wallet that stays.
+void WalletPage::ApplyDisconnectOutcome(urnw::WalletDisconnectSheet::Outcome outcome) {
+  if (outcome == urnw::WalletDisconnectSheet::Outcome::None) return;
   if (outcome == urnw::WalletDisconnectSheet::Outcome::Disconnected) {
-    page.Notify(Loc("wallet_disconnected"), InfoBarSeverity::Success);
+    Notify(Loc("wallet_disconnected"), InfoBarSeverity::Success);
   }
   if (Sdk().hasDevice()) {
     try {
@@ -1637,7 +1650,7 @@ winrt::fire_and_forget WalletPage::OnDisconnectWallet(IInspectable const&,
       urnw::LogError("earnings: clearSnWalletCache failed: {}", e.what());
     }
   }
-  page.LoadSnWallet();
+  LoadSnWallet();
 }
 
 // The signature is back. The address is validated BEFORE anything is sent to

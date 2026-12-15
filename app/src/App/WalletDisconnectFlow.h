@@ -15,6 +15,27 @@
 // - `onEnded` runs once the flow ends, with how (Outcome) and whether the
 //   sheet had closed by then.
 //
+// Both calls are keyed, and their outcome may be unknown (windows audit WIN-7,
+// WIN-8; owner 2026-12-14). The flow reads the sdk's kind of a call's failure
+// and the re-check's outcome, never the call's text:
+// - The disconnect goes through the sdk's re-check
+//   (snWalletDisconnectAndRecheck), which reads the wallet when the answer
+//   was lost: a wallet gone is a disconnect, never "code expired". When the
+//   read can't tell, the code step stays with its code, which still works if
+//   it wasn't used, and says it couldn't confirm. A code_expired answer after
+//   such a disconnect reads the wallet first: the first copy used the code up
+//   in the disconnect it made.
+// - A code request whose outcome is unknown may still be mailing (the server
+//   holds it up to three minutes), and a new code voids the first. So the
+//   code step opens without addresses and says a code may come, and a new
+//   code waits for the settings' resend wait.
+// - A call that ran nothing says why: sign in again (not_sent), or busy
+//   (retry_shortly). A first copy that may still run (in_progress) or a busy
+//   server holds the next call (apierror::RetryGate).
+// - Closing the sheet does not stop a disconnect in flight, and its late
+//   answer still applies (owner decision 8): `onEnded` runs with afterClose,
+//   so the card reads the wallet again.
+//
 // The sheet's checks before anything is sent (a session, the api) stay the
 // sheet's; it shows their line with ShowLine.
 //
@@ -32,6 +53,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include "ApiErrorKind.h"
@@ -57,6 +79,20 @@ struct Line {
 
 // The lines the flow and the sheet's checks show, by store key.
 inline constexpr const char* kSomethingWentWrongKey = "something_went_wrong";
+// a disconnect whose outcome the re-check couldn't confirm
+inline constexpr const char* kOutcomeUnknownKey = "wallet_disconnect_outcome_unknown";
+// a code request whose outcome is unknown: a code may still come
+inline constexpr const char* kCodeOutcomeUnknownKey = "wallet_disconnect_code_outcome_unknown";
+// the code step's button for a new code, once a code that may come had its wait
+inline constexpr const char* kSendAgainKey = "wallet_disconnect_send_again";
+
+// The line for a call that failed and changed nothing: sign in again, busy, or
+// the generic line.
+constexpr const char* FailureKeyFor(std::string_view kind) {
+  if (kind == apierror::kNotSent) return apierror::kSignInAgainKey;
+  if (kind == apierror::kRetryShortly) return apierror::kBusyKey;
+  return kSomethingWentWrongKey;
+}
 
 // What a request for a code answered, without the sdk.
 struct CodeAnswer {
@@ -146,11 +182,27 @@ class WalletDisconnectFlow : public std::enable_shared_from_this<WalletDisconnec
   // moves each time the code field starts over: the sheet empties it
   int CodeGeneration() const { return codeGeneration_; }
   // the code step opened without knowing a code was sent
-  bool CodeUnconfirmed() const { return false; }
-  // how long until a held call may go, in milliseconds; 0 for none
-  int64_t NextUnlockMillis() const { return gate_.RemainingMillis(now_()); }
+  bool CodeUnconfirmed() const { return codeUnconfirmed_; }
+  // how long until a held call, or a new code, may go, in milliseconds; 0 for
+  // none
+  int64_t NextUnlockMillis() const {
+    const Clock::time_point now = now_();
+    int64_t next = gate_.RemainingMillis(now);
+    if (codeUnconfirmed_ && resendAt_ && *resendAt_ > now) {
+      const int64_t resend =
+          std::chrono::duration_cast<std::chrono::milliseconds>(*resendAt_ - now).count();
+      if (next == 0 || resend < next) next = resend;
+    }
+    return next;
+  }
 
-  bool CanSendCode() const { return step_ == Step::SendCode && !busy_ && gate_.IsOpen(now_()); }
+  // Email me a code; on a code step whose code may not come, a new code once
+  // the resend wait passed
+  bool CanSendCode() const {
+    if (busy_ || !gate_.IsOpen(now_())) return false;
+    if (step_ == Step::SendCode) return true;
+    return codeUnconfirmed_ && (!resendAt_ || now_() >= *resendAt_);
+  }
   bool CanDisconnect() const { return step_ == Step::Code && !busy_ && gate_.IsOpen(now_()); }
 
   // a check of the sheet's refused to send: its line
@@ -175,8 +227,9 @@ class WalletDisconnectFlow : public std::enable_shared_from_this<WalletDisconnec
     });
   }
 
-  // The sheet is closing. An answer that arrives later is dropped with the
-  // sheet.
+  // The sheet is closing. A disconnect in flight keeps going, and its answer
+  // still ends the flow (ApplyDisconnect); a code that comes later is simply
+  // not entered.
   void Close() { closed_ = true; }
 
  private:
@@ -186,6 +239,7 @@ class WalletDisconnectFlow : public std::enable_shared_from_this<WalletDisconnec
       : session_(std::move(session)),
         onEnded_(std::move(onEnded)),
         onUpdate_(std::move(onUpdate)),
+        settings_(settings),
         gate_(settings.gate),
         now_(std::move(now)) {}
 
@@ -208,15 +262,29 @@ class WalletDisconnectFlow : public std::enable_shared_from_this<WalletDisconnec
   }
 
   void End(Outcome outcome) {
+    disconnectWasUnknown_ = false;
     outcome_ = outcome;
     if (onEnded_) onEnded_(outcome, closed_);
   }
 
   void ApplyCode(CodeAnswer const& answer) {
     busy_ = false;
+    gate_.Note(answer.failure, now_());
     if (closed_) return;
+    if (apierror::MayHaveTakenEffect(answer.failure.kind)) {
+      // a code may be on its way: enter it if it comes, or ask for a new one
+      // once the resend wait passed
+      step_ = Step::Code;
+      sentTo_.clear();
+      codeUnconfirmed_ = true;
+      resendAt_ = now_() + std::chrono::milliseconds(settings_.codeResendAfterUnknownMillis);
+      line_ = KeyLine(kCodeOutcomeUnknownKey);
+      ++codeGeneration_;
+      Update();
+      return;
+    }
     if (answer.failure.Failed() || !answer.hasResult) {
-      line_ = KeyLine(kSomethingWentWrongKey);
+      line_ = KeyLine(FailureKeyFor(answer.failure.kind));
       Update();
       return;
     }
@@ -232,6 +300,8 @@ class WalletDisconnectFlow : public std::enable_shared_from_this<WalletDisconnec
     }
     step_ = Step::Code;
     sentTo_ = answer.sentTo;
+    codeUnconfirmed_ = false;
+    resendAt_.reset();
     line_ = Line{};
     ++codeGeneration_;
     Update();
@@ -239,9 +309,33 @@ class WalletDisconnectFlow : public std::enable_shared_from_this<WalletDisconnec
 
   void ApplyDisconnect(DisconnectAnswer const& answer) {
     busy_ = false;
-    if (closed_) return;
-    if (answer.failure.Failed() || !answer.hasResult) {
-      line_ = KeyLine(kSomethingWentWrongKey);
+    gate_.Note(answer.failure, now_());
+    // done: the server answered the disconnect, or the re-check found no
+    // wallet left to disconnect
+    const bool done = answer.outcome == apierror::kRecheckDone;
+    if (closed_) {
+      // the dialog closed while the disconnect ran: its answer still ends the
+      // flow, and the card reads the wallet again
+      if (done) {
+        End(Outcome::Disconnected);
+      } else if (answer.hasResult && answer.noWallet) {
+        End(Outcome::NoWallet);
+      }
+      return;
+    }
+    if (done) {
+      End(Outcome::Disconnected);
+      return;
+    }
+    if (answer.outcome == apierror::kRecheckUnknown) {
+      // the code stays, and still works if it wasn't used
+      disconnectWasUnknown_ = true;
+      line_ = KeyLine(kOutcomeUnknownKey);
+      Update();
+      return;
+    }
+    if (!answer.hasResult) {
+      line_ = KeyLine(FailureKeyFor(answer.failure.kind));
       Update();
       return;
     }
@@ -252,24 +346,58 @@ class WalletDisconnectFlow : public std::enable_shared_from_this<WalletDisconnec
       }
       // no code waits any more: ask for a new one; a wrong code keeps the field
       if (answer.codeExpired) {
-        step_ = Step::SendCode;
-        ++codeGeneration_;
+        const Line expired = RefusalLine(answer.errorCode, answer.errorMessage);
+        if (disconnectWasUnknown_) {
+          // an earlier disconnect's first copy may have used the code up in
+          // the disconnect it made: read the wallet before saying it expired
+          busy_ = true;
+          session_->ReadDisconnectable(
+              [self = shared_from_this(), expired](std::optional<bool> disconnectable) {
+                self->ApplyRead(disconnectable, expired);
+              });
+          return;
+        }
+        ExpireCode(expired);
+        return;
       }
       line_ = RefusalLine(answer.errorCode, answer.errorMessage);
       Update();
       return;
     }
-    if (!answer.disconnected) {
-      line_ = KeyLine(kSomethingWentWrongKey);
-      Update();
+    // neither a refusal nor a disconnect
+    line_ = KeyLine(kSomethingWentWrongKey);
+    Update();
+  }
+
+  // the wallet read after a code_expired that followed an unknown disconnect
+  void ApplyRead(std::optional<bool> disconnectable, Line const& expired) {
+    busy_ = false;
+    // no wallet left to disconnect: the earlier disconnect made it
+    if (disconnectable && !*disconnectable) {
+      End(Outcome::Disconnected);
       return;
     }
-    End(Outcome::Disconnected);
+    if (closed_) return;
+    // the read can't tell: the code is spent either way, so a new one is
+    // asked for, with couldn't confirm
+    ExpireCode(disconnectable ? expired : KeyLine(kOutcomeUnknownKey));
+  }
+
+  // no code waits any more: back to Email me a code, the field emptied
+  void ExpireCode(Line const& line) {
+    step_ = Step::SendCode;
+    codeUnconfirmed_ = false;
+    resendAt_.reset();
+    disconnectWasUnknown_ = false;
+    line_ = line;
+    ++codeGeneration_;
+    Update();
   }
 
   std::shared_ptr<WalletDisconnectSession> session_;
   std::function<void(Outcome, bool)> onEnded_;
   std::function<void()> onUpdate_;
+  WalletDisconnectSettings settings_;
   apierror::RetryGate gate_;
   std::function<Clock::time_point()> now_;
 
@@ -281,6 +409,12 @@ class WalletDisconnectFlow : public std::enable_shared_from_this<WalletDisconnec
   std::string sentTo_;
   Line line_;
   int codeGeneration_ = 0;
+  // the code step opened after a code request whose outcome is unknown, and a
+  // new code may be asked for from resendAt_
+  bool codeUnconfirmed_ = false;
+  std::optional<Clock::time_point> resendAt_;
+  // a disconnect's outcome was unknown: its first copy may have used the code
+  bool disconnectWasUnknown_ = false;
 };
 
 }  // namespace urnw::walletdisconnect

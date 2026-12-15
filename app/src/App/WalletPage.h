@@ -51,6 +51,7 @@
 #include "SnConsentPresentation.h"
 #include "SnPayoutPresentation.h"
 #include "Top200SignSheet.h"
+#include "WalletDisconnectFlow.h"
 
 namespace urnw {
 struct LiveStats;
@@ -653,6 +654,9 @@ class WalletPage {
   bool walletNone_ = false;
   // the Disconnect wallet dialog while it shows
   std::shared_ptr<urnw::WalletDisconnectSheet> disconnectSheet_;
+  // how a disconnect ended, once the dialog closed or its late answer came:
+  // the card reads the wallet again
+  void ApplyDisconnectOutcome(urnw::walletdisconnect::Outcome outcome);
   bool connectingWallet_ = false;
   bool manualPanelOpen_ = false;
   bool manualAddressOk_ = false;
