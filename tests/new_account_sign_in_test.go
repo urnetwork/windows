@@ -188,3 +188,13 @@ func TestNewAccountSignInFollowUpsWiring(t *testing.T) {
 		t.Error("SdkHost::VerifyCode does not ask NewAccountSignIn.h whether to save the verified account")
 	}
 }
+
+// The negative control: a header that saves every verify, an existing
+// account's included, is caught.
+func TestNewAccountSignInCatchesAVerifySavedForAnExistingAccount(t *testing.T) {
+	requireApiSpecFailure(t, "new-account-sign-in-tests.cpp", "NewAccountSignIn.h", func(source string) string {
+		return replaceApiOnce(t, "NewAccountSignIn.h", source,
+			"constexpr bool SavesOnVerify(bool newAccount) { return newAccount; }",
+			"constexpr bool SavesOnVerify(bool newAccount) { return newAccount || true; }")
+	}, "FAIL a verify of an existing unverified account saves nothing")
+}

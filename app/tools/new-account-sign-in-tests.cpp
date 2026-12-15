@@ -168,6 +168,22 @@ void TestTheLinesGoByKind() {
 
 }  // namespace
 
+// Decision 10's follow-ups: the account read again after an unknown
+// regenerate, onboarding after Finish signing in for a new account only, and
+// no saved record for an existing account's verify.
+void TestTheFollowUps() {
+  Check(RereadBeforeOfferingAgain(apierror::kOutcomeUnknown) &&
+            RereadBeforeOfferingAgain(apierror::kInProgress),
+        "an unknown regenerate reads the account again before Show recovery phrase is offered again");
+  Check(!RereadBeforeOfferingAgain(apierror::kFailed) && !RereadBeforeOfferingAgain(apierror::kRetryShortly) &&
+            !RereadBeforeOfferingAgain(apierror::kNotSent) && !RereadBeforeOfferingAgain(""),
+        "a regenerate that changed nothing offers Show again at once");
+  Check(OnboardsAfterFinish(true), "Finish signing in for a new account goes on to onboarding");
+  Check(!OnboardsAfterFinish(false), "Finish signing in for an existing account's sign-in does not");
+  Check(SavesOnVerify(true), "a verify after a sign-up saves the new account's sign-in");
+  Check(!SavesOnVerify(false), "a verify of an existing unverified account saves nothing");
+}
+
 int main() {
   TestTheRecordRoundTrips();
   TestTheRecordRefusesWhatItDidNotWrite();
@@ -178,6 +194,7 @@ int main() {
   TestARecordOfAnotherSpaceOrAccountOffersNothing();
   TestFinishSigningInIsOfferedWhileATokenWaitsSignedOut();
   TestTheLinesGoByKind();
+  TestTheFollowUps();
   std::cout << (gCases - gFailures) << "/" << gCases << " new account sign-in checks passed\n";
   return gFailures == 0 ? 0 : 1;
 }

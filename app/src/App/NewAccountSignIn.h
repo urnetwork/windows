@@ -208,27 +208,24 @@ inline const char* RegenerateLineKey(std::string_view kind) {
 }
 
 // After Show recovery phrase's regenerate failed with `kind`: whether the
-// account is read again before Show recovery phrase is offered again. As
-// today: never.
+// account is read again before Show recovery phrase is offered again. An
+// unknown outcome may have made a new phrase that was never shown, so the
+// account is read first (the shared catalog's
+// seedphrase_regenerate_outcome_unknown flow); nothing else changed it.
 constexpr bool RereadBeforeOfferingAgain(std::string_view kind) {
-  (void)kind;
-  return false;
+  return apierror::MayHaveTakenEffect(kind);
 }
 
 // Whether Finish signing in, for a kept sign-in whose account is new
 // (`newAccount`: the saved record's token), goes on to the onboarding flow
-// once it signs in, as the sign-up it finishes would have. As today: never.
-constexpr bool OnboardsAfterFinish(bool newAccount) {
-  (void)newAccount;
-  return false;
-}
+// once it signs in, as the sign-up it finishes would have. An existing
+// account's kept sign-in (a sign-in whose client step failed) never does.
+constexpr bool OnboardsAfterFinish(bool newAccount) { return newAccount; }
 
 // Whether a verify that answered a network saves its token as a new
-// account's sign-in: a verify after a sign-up (`newAccount`), or one of an
-// existing unverified account. As today: always.
-constexpr bool SavesOnVerify(bool newAccount) {
-  (void)newAccount;
-  return true;
-}
+// account's sign-in: a verify after a sign-up (`newAccount`) does; one of an
+// existing unverified account does not, as it is no new account and its
+// password signs it in again.
+constexpr bool SavesOnVerify(bool newAccount) { return newAccount; }
 
 }  // namespace urnw::newaccount
