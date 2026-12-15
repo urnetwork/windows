@@ -39,6 +39,7 @@
 #include <utility>
 #include <vector>
 
+#include "ApiErrorKind.h"            // a create's call failure, by the sdk's kind
 #include "CryptoPayPresentation.h"  // ParseRfc3339: the sdk's create_time
 
 namespace urnw::apikeys {
@@ -90,6 +91,9 @@ struct CreateOutcome {
   // the urn_ key, shown once
   std::string secret;
   std::string error;  // for the log, and never the key
+  // the sdk's kind of the call's failure (apierror::FailureOf, read on the
+  // sdk's thread), "" when the server answered
+  std::string failureKind;
 
   CreateOutcome() = default;
   CreateOutcome(const CreateOutcome&) = delete;
@@ -99,7 +103,8 @@ struct CreateOutcome {
         id(std::move(other.id)),
         name(std::move(other.name)),
         secret(std::move(other.secret)),
-        error(std::move(other.error)) {
+        error(std::move(other.error)),
+        failureKind(std::move(other.failureKind)) {
     Wipe(other.secret);
   }
   CreateOutcome& operator=(CreateOutcome&& other) noexcept {
@@ -110,6 +115,7 @@ struct CreateOutcome {
     name = std::move(other.name);
     secret = std::move(other.secret);
     error = std::move(other.error);
+    failureKind = std::move(other.failureKind);
     Wipe(other.secret);
     return *this;
   }
@@ -455,6 +461,10 @@ class Model {
 // The sheet's steps: the name, the request, then the key, once.
 enum class CreateStep { Name, Creating, Created };
 
+// Whether a create's answer reloads the page's list: the server has a key it
+// made whether or not the sheet showed it.
+inline bool ReloadsListAfter(const CreateOutcome& outcome) { return outcome.ok; }
+
 // The create sheet (ApiKeyCreateSheet in ApiKeysPage.cpp) as values: what it
 // shows and offers at each step, and the one copy of the key. UI thread only.
 class CreateFlow {
@@ -473,6 +483,7 @@ class CreateFlow {
     if (!CanCreate(typed)) return std::nullopt;
     step_ = CreateStep::Creating;
     failed_ = false;
+    failureKind_.clear();
     return NameToCreate(typed);
   }
   // The answer. Its key moves into the flow to be shown; a failure goes back
@@ -487,6 +498,7 @@ class CreateFlow {
       Wipe(outcome.secret);
       step_ = CreateStep::Name;
       failed_ = true;
+      failureKind_ = outcome.failureKind;
       return;
     }
     secret_ = std::move(outcome.secret);
@@ -508,10 +520,14 @@ class CreateFlow {
   CreateStep step() const { return step_; }
   bool failed() const { return failed_; }
   bool closed() const { return closed_; }
+  // the line under the name after a create that made no key, by its store key
+  const char* FailureKey() const { return "api_keys_create_failed"; }
 
  private:
   CreateStep step_ = CreateStep::Name;
   bool failed_ = false;
+  // the sdk's kind of the failed create's call, "" for an answer or none
+  std::string failureKind_;
   bool closed_ = false;
   std::string secret_;
 };

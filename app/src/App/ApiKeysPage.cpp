@@ -13,6 +13,7 @@
 #include <winrt/Microsoft.UI.Xaml.Input.h>
 #include <winrt/Windows.ApplicationModel.DataTransfer.h>
 
+#include "ApiErrorKindSdk.h"  // a create's call failure, by the sdk's kind
 #include "Localization.h"
 #include "Log.h"
 #include "MainWindow.xaml.h"
@@ -254,9 +255,9 @@ void ApiKeyCreateSheet::Render() {
   nameBox_.IsEnabled(step == apikeys::CreateStep::Name);
   ring_.IsActive(creating);
   ring_.Visibility(creating ? Visibility::Visible : Visibility::Collapsed);
-  failedText_.Visibility(step == apikeys::CreateStep::Name && flow_.failed()
-                             ? Visibility::Visible
-                             : Visibility::Collapsed);
+  const bool failed = step == apikeys::CreateStep::Name && flow_.failed();
+  if (failed) failedText_.Text(Loc(flow_.FailureKey()));
+  failedText_.Visibility(failed ? Visibility::Visible : Visibility::Collapsed);
   createdPanel_.Visibility(created ? Visibility::Visible : Visibility::Collapsed);
   if (created) {
     keyText_.Text(H(flow_.secret()));
@@ -290,7 +291,11 @@ void ApiKeyCreateSheet::Submit() {
       // shown, refused by a closed sheet, or never delivered.
       auto outcome =
           std::make_shared<apikeys::CreateOutcome>(apikeys::CreateOutcomeFrom(result, err));
-      if (!outcome->ok) LogWarn("api keys: create failed: {}", outcome->error);
+      // the failure's kind, read here on the sdk's thread, never its text
+      outcome->failureKind = apierror::FailureOf(err).kind;
+      if (!outcome->ok) {
+        LogWarn("api keys: create failed ({}): {}", outcome->failureKind, outcome->error);
+      }
       queue.TryEnqueue([weak, outcome] {
         if (auto self = weak.lock()) self->Apply(*outcome);
       });
@@ -304,7 +309,7 @@ void ApiKeyCreateSheet::Submit() {
 }
 
 void ApiKeyCreateSheet::Apply(apikeys::CreateOutcome& outcome) {
-  const bool created = outcome.ok;
+  const bool reload = apikeys::ReloadsListAfter(outcome);
   // the flow takes the key to show it, or wipes it
   flow_.Apply(outcome);
   if (!flow_.closed()) {
@@ -314,7 +319,7 @@ void ApiKeyCreateSheet::Apply(apikeys::CreateOutcome& outcome) {
     }
   }
   // the server has the key whether or not it was shown: the list says so
-  if (created && onCreated_) onCreated_();
+  if (reload && onCreated_) onCreated_();
 }
 
 void ApiKeyCreateSheet::Copy() {

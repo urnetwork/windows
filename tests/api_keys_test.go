@@ -490,6 +490,7 @@ func TestApiKeysCreateSheetKeepsTheKeyOnce(t *testing.T) {
 	render := body("void ApiKeyCreateSheet::Render() {")
 	requireAll("ApiKeyCreateSheet::Render", render,
 		"keyText_.Text(H(flow_.secret()));", `dialog_.CloseButtonText(Loc("done"));`,
+		"if (failed) failedText_.Text(Loc(flow_.FailureKey()));",
 		"dialog_.DefaultButton(ContentDialogButton::Close);", `dialog_.PrimaryButtonText(Loc("create"));`,
 		"dialog_.IsPrimaryButtonEnabled(flow_.CanCreate(", `dialog_.CloseButtonText(creating ? hstring{} : Loc("cancel"));`,
 		`Loc(created ? "api_keys_created_title" : "api_keys_create")`)
@@ -498,10 +499,12 @@ func TestApiKeysCreateSheetKeepsTheKeyOnce(t *testing.T) {
 		"conststd::optional<std::string>name=flow_.Begin(Narrow(nameBox_.Text().c_str()));",
 		"if(!name)return;", "args.name=*name;", "Sdk().api().createApiKey(args,",
 		"std::make_shared<apikeys::CreateOutcome>(apikeys::CreateOutcomeFrom(result,err));",
+		"outcome->failureKind=apierror::FailureOf(err).kind;",
 		"queue.TryEnqueue([weak,outcome]{", "if(autoself=weak.lock())self->Apply(*outcome);")
 	requireSessionsOrder(t, "ApiKeyCreateSheet::Apply",
 		body("void ApiKeyCreateSheet::Apply(apikeys::CreateOutcome& outcome) {"),
-		"const bool created = outcome.ok;", "flow_.Apply(outcome);", "if (created && onCreated_) onCreated_();")
+		"const bool reload = apikeys::ReloadsListAfter(outcome);", "flow_.Apply(outcome);",
+		"if (reload && onCreated_) onCreated_();")
 	requireSessionsOrder(t, "ApiKeyCreateSheet::Copy", body("void ApiKeyCreateSheet::Copy() {"),
 		"package.SetText(H(flow_.secret()));", "options.IsAllowedInHistory(false);", "options.IsRoamable(false);",
 		"if (!dt::Clipboard::SetContentWithOptions(package, options)) {", "return;", "ShowCopied(true);")
