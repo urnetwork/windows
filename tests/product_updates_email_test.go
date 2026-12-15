@@ -67,6 +67,16 @@ func TestProductUpdatesPresentation(t *testing.T) {
 	} else {
 		t.Logf("%s", output)
 	}
+	// the codes of a change whose call failed are the call's kinds, one copy each
+	provideRequire(t, "ProductUpdatesPresentation.h", stripComments(readAppSource(t, "ProductUpdatesPresentation.h")),
+		`#include "ApiErrorKind.h"`,
+		"inline constexpr const char* kErrorOutcomeUnknown = apierror::kOutcomeUnknown;",
+		"inline constexpr const char* kErrorNotSent = apierror::kNotSent;",
+		"inline constexpr const char* kErrorRetryShortly = apierror::kRetryShortly;")
+	provideRequire(t, "SettingsPage.cpp", stripComments(readAppSource(t, "SettingsPage.cpp")),
+		"static_assert(std::string_view(urnet::ProductUpdatesEmailErrorOutcomeUnknown) ==",
+		"static_assert(std::string_view(urnet::ProductUpdatesEmailErrorNotSent) == productupdates::kErrorNotSent);",
+		"static_assert(std::string_view(urnet::ProductUpdatesEmailErrorRetryShortly) ==")
 	project := readAppSource(t, "App.vcxproj")
 	for _, item := range []string{
 		`<ClInclude Include="ProductUpdatesPresentation.h" />`,
@@ -99,9 +109,27 @@ func requireProductUpdatesFailure(t *testing.T, old, replacement, want string) {
 // the user put it would claim a consent the server never recorded.
 func TestProductUpdatesPresentationRejectsAToggleLeftOnAfterAFailure(t *testing.T) {
 	requireProductUpdatesFailure(t,
-		"return ChangeAnswer{.rebuild = Rebuild::AsItWas,\n                        .reread = false,\n                        .errorKey = ErrorKeyFor(kErrorFailed),",
-		"return ChangeAnswer{.rebuild = Rebuild::Keep,\n                        .reread = false,\n                        .errorKey = ErrorKeyFor(kErrorFailed),",
+		"return ChangeAnswer{.rebuild = Rebuild::AsItWas,\n                        .reread = false,\n                        .errorKey = ErrorKeyFor(FailureCodeFor(failureKind)),",
+		"return ChangeAnswer{.rebuild = Rebuild::Keep,\n                        .reread = false,\n                        .errorKey = ErrorKeyFor(FailureCodeFor(failureKind)),",
 		"answer: the server not reached puts the toggle back")
+}
+
+// A change whose outcome is unknown may have saved: putting the toggle back
+// and saying it failed showed the old state and invited a second link (the
+// windows audit's WIN-10). Both rows keep what the user chose and read again.
+func TestProductUpdatesPresentationRejectsAnUnknownOutcomePutBack(t *testing.T) {
+	requireProductUpdatesFailure(t,
+		"return ChangeAnswer{.rebuild = Rebuild::Keep,\n                        .reread = true,\n                        .errorKey = ErrorKeyFor(kErrorOutcomeUnknown),",
+		"return ChangeAnswer{.rebuild = Rebuild::AsItWas,\n                        .reread = true,\n                        .errorKey = ErrorKeyFor(kErrorOutcomeUnknown),",
+		"answer: outcome_unknown keeps the row, reads it again and says it couldn't confirm the change")
+	requireProductUpdatesFailure(t,
+		"return TickAnswer{.snapBack = false,\n                      .reread = true,",
+		"return TickAnswer{.snapBack = true,\n                      .reread = true,",
+		"tick: outcome_unknown keeps the switch, reads the tick again and says it couldn't confirm")
+	requireProductUpdatesFailure(t,
+		`if (code == kErrorOutcomeUnknown) return "product_updates_email_outcome_unknown";`,
+		"",
+		"error: an unknown outcome says it couldn't confirm, never that it did not save")
 }
 
 // Too many links lately says to try later, not that nothing saved; and
@@ -132,8 +160,8 @@ func TestProductUpdatesPresentationRejectsARebuildOverTyping(t *testing.T) {
 func TestProductUpdatesPresentationKeysAreInTheCatalog(t *testing.T) {
 	presentation := stripComments(readAppSource(t, "ProductUpdatesPresentation.h"))
 	keys := regexp.MustCompile(`return "([a-z][a-z0-9_]*)";`).FindAllStringSubmatch(presentation, -1)
-	if len(keys) != 6 {
-		t.Fatalf("ProductUpdatesPresentation.h names %d keys, want the 4 refusal lines and the 2 status lines", len(keys))
+	if len(keys) != 7 {
+		t.Fatalf("ProductUpdatesPresentation.h names %d keys, want the 5 refusal lines and the 2 status lines", len(keys))
 	}
 	catalog := readAppSource(t, filepath.Join("Strings", "en", "Resources.resw"))
 	for _, key := range keys {
@@ -162,6 +190,19 @@ func TestProductUpdatesSpellsTheSdksValues(t *testing.T) {
 		appValue := constantValue(t, "ProductUpdatesPresentation.h", presentation, pair[1])
 		if sdkValue != appValue {
 			t.Errorf("ProductUpdatesPresentation.h: %s is %q, the sdk's %s is %q", pair[1], appValue, pair[0], sdkValue)
+		}
+	}
+	// a change whose call failed: the codes are the call's kinds (ApiErrorKind.h)
+	kinds := readAppSource(t, "ApiErrorKind.h")
+	for _, pair := range [][2]string{
+		{"ProductUpdatesEmailErrorOutcomeUnknown", "kOutcomeUnknown"},
+		{"ProductUpdatesEmailErrorNotSent", "kNotSent"},
+		{"ProductUpdatesEmailErrorRetryShortly", "kRetryShortly"},
+	} {
+		sdkValue := constantValue(t, "urnetwork_sdk.hpp", header, pair[0])
+		appValue := constantValue(t, "ApiErrorKind.h", kinds, pair[1])
+		if sdkValue != appValue {
+			t.Errorf("ApiErrorKind.h: %s is %q, the sdk's %s is %q", pair[1], appValue, pair[0], sdkValue)
 		}
 	}
 	provideRequire(t, "urnetwork_sdk.hpp", header,
@@ -313,6 +354,9 @@ func TestProductUpdatesSettingsSendsTheConsent(t *testing.T) {
 		regexp.QuoteMeta("args.product_updates = allow;"),
 		regexp.QuoteMeta("const apierror::ApiFailure failure = apierror::FailureOf(err);"),
 		regexp.QuoteMeta("productupdates::TickAnswerFor(ok, failure.kind);"),
+		regexp.QuoteMeta("if (answer.reread) {"),
+		regexp.QuoteMeta("page.productUpdatesUnconfirmed_ = allow;"),
+		regexp.QuoteMeta("page.LoadPreferences();"),
 		regexp.QuoteMeta("if (answer.snapBack) {"),
 		regexp.QuoteMeta("page.productUpdates_.IsOn(!allow);"),
 		regexp.QuoteMeta("page.settingsSnackbar().Show(Loc(answer.lineKey), InfoBarSeverity::Error);"))
@@ -352,7 +396,30 @@ func TestProductUpdatesSettingsSendsTheConsent(t *testing.T) {
 		regexp.QuoteMeta("page.ApplyProductUpdatesView(page.productUpdatesView_);"),
 		regexp.QuoteMeta("case productupdates::Rebuild::Keep:"),
 		regexp.QuoteMeta("page.ShowProductUpdatesError(OptionalLine(answer.errorKey));"),
+		regexp.QuoteMeta("if (answer.unconfirmed) page.productUpdatesUnconfirmed_ = checked;"),
 		regexp.QuoteMeta("if (answer.reread) page.LoadPreferences();"))
+	// the read after an unknown outcome settles it: the email row's line goes
+	// when the read shows the change, the plain tick's snackbar says it
+	// couldn't confirm when it does not, and a sign-out forgets it
+	settle := definitionBody(t, "SettingsPage.cpp", settings,
+		"void SettingsPage::SettleUnconfirmedProductUpdates(std::optional<bool> rereadChecked) {")
+	signOutRequireInOrder(t, "SettingsPage::SettleUnconfirmedProductUpdates", settle,
+		regexp.QuoteMeta("if (!productUpdatesUnconfirmed_) return;"),
+		regexp.QuoteMeta("productUpdatesUnconfirmed_.reset();"),
+		regexp.QuoteMeta("productupdates::UnconfirmedAfterReread(requested, rereadChecked);"),
+		regexp.QuoteMeta("if (productUpdatesView_.ShowsEmail) {"),
+		regexp.QuoteMeta("if (!unconfirmed) ShowProductUpdatesError(hstring{});"),
+		regexp.QuoteMeta("return;"),
+		regexp.QuoteMeta("productupdates::ErrorKeyFor(productupdates::kErrorOutcomeUnknown)"))
+	load := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::LoadPreferences() {")
+	signOutRequireInOrder(t, "SettingsPage::LoadPreferences", load,
+		regexp.QuoteMeta("ApplyFieldState(page.productUpdatesState_, FieldState::Failed);"),
+		regexp.QuoteMeta("page.SettleUnconfirmedProductUpdates(std::nullopt);"),
+		regexp.QuoteMeta("page.ApplyProductUpdatesView(view);"),
+		regexp.QuoteMeta("page.SettleUnconfirmedProductUpdates(view.Checked);"))
+	provideRequire(t, "SettingsPage::ResetForSignOut",
+		definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::ResetForSignOut() {"),
+		"productUpdatesUnconfirmed_.reset();")
 	resend := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::OnProductUpdatesResend() {")
 	signOutRequireInOrder(t, "SettingsPage::OnProductUpdatesResend", resend,
 		regexp.QuoteMeta("if (productUpdatesChanging_ || !productUpdatesView_.PendingConfirmation) return;"),

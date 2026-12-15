@@ -1378,6 +1378,7 @@ void SettingsPage::ResetForSignOut() {
   // account's and is dropped, and its address leaves the field.
   ++productUpdatesGeneration_;
   productUpdatesChanging_ = false;
+  productUpdatesUnconfirmed_.reset();
   productUpdatesView_ = urnet::ProductUpdatesView{};
   productUpdatesEmailShown_ = hstring{};
   EndProductUpdatesPromptVisit();
@@ -1634,6 +1635,7 @@ void SettingsPage::LoadPreferences() {
             auto& page = self->settings();
             if (generation != page.productUpdatesGeneration_) return;
             ApplyFieldState(page.productUpdatesState_, FieldState::Failed);
+            page.SettleUnconfirmedProductUpdates(std::nullopt);
             if (page.revealProductUpdates_) page.RevealProductUpdates();
           });
           return;
@@ -1658,6 +1660,7 @@ void SettingsPage::LoadPreferences() {
           // a newer read, a change or a sign-out since: the answer is stale
           if (generation != page.productUpdatesGeneration_) return;
           page.ApplyProductUpdatesView(view);
+          page.SettleUnconfirmedProductUpdates(view.Checked);
           page.productUpdatesState_.Text(L"");  // the toggle itself is the state now
           if (page.revealProductUpdates_) page.RevealProductUpdates();
         });
@@ -1905,6 +1908,14 @@ void SettingsPage::OnProductUpdatesToggled() {
             page.productUpdatesView_.Checked = allow;
             return;
           }
+          // The change may have taken effect (the sdk's kind, never "failed"):
+          // the switch stays, the read shows what the server keeps, and the
+          // snackbar says it couldn't confirm only if that isn't the change.
+          if (answer.reread) {
+            page.productUpdatesUnconfirmed_ = allow;
+            page.LoadPreferences();
+            return;
+          }
           // Snap back to what the server still holds, and SAY WHY: a toggle
           // that silently returns to its old position reads as a broken
           // control rather than as a failed write.
@@ -2037,8 +2048,9 @@ void SettingsPage::SendProductUpdatesEmail(bool checked, std::string const& emai
   auto queue = w_.DispatcherQueue();
   auto weak = w_.get_weak();
   Sdk().api().accountPreferencesUpdate(
-      args, [queue, weak, generation](std::optional<urnet::AccountPreferencesSetResult> result,
-                                      std::optional<std::string> err) {
+      args, [queue, weak, generation, checked](
+                std::optional<urnet::AccountPreferencesSetResult> result,
+                std::optional<std::string> err) {
         const bool reached = !err && result.has_value();
         // the failure's kind, read here on the sdk's thread; its text is for the log
         const apierror::ApiFailure failure = apierror::FailureOf(err);
@@ -2059,7 +2071,7 @@ void SettingsPage::SendProductUpdatesEmail(bool checked, std::string const& emai
         }
         const productupdates::ChangeAnswer answer =
             productupdates::AnswerFor(reached, view.has_value(), code, failure.kind);
-        queue.TryEnqueue([weak, generation, answer, view] {
+        queue.TryEnqueue([weak, generation, answer, view, checked] {
           auto self = weak.get();
           if (!self) return;
           auto& page = self->settings();
@@ -2080,9 +2092,28 @@ void SettingsPage::SendProductUpdatesEmail(bool checked, std::string const& emai
           page.ShowProductUpdatesError(OptionalLine(answer.errorKey));
           // the prompt's visit began while the change was out, so no read ran
           if (page.revealProductUpdates_) page.RevealProductUpdates();
+          // an unknown outcome: the read below shows what's saved, and drops
+          // the line if that is the change
+          if (answer.unconfirmed) page.productUpdatesUnconfirmed_ = checked;
           if (answer.reread) page.LoadPreferences();
         });
       });
+}
+
+void SettingsPage::SettleUnconfirmedProductUpdates(std::optional<bool> rereadChecked) {
+  if (!productUpdatesUnconfirmed_) return;
+  const bool requested = *productUpdatesUnconfirmed_;
+  productUpdatesUnconfirmed_.reset();
+  const bool unconfirmed = productupdates::UnconfirmedAfterReread(requested, rereadChecked);
+  if (productUpdatesView_.ShowsEmail) {
+    // the email row's line went up with the answer: the read showed the change
+    if (!unconfirmed) ShowProductUpdatesError(hstring{});
+    return;
+  }
+  if (unconfirmed) {
+    settingsSnackbar().Show(Loc(productupdates::ErrorKeyFor(productupdates::kErrorOutcomeUnknown)),
+                            InfoBarSeverity::Warning);
+  }
 }
 
 void SettingsPage::ShowProductUpdatesError(hstring const& text) {

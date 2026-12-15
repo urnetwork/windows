@@ -44,13 +44,29 @@ inline constexpr const char* kErrorRetryShortly = apierror::kRetryShortly;
 // The line a refusal shows under the field, by its store key; nullptr for no
 // refusal, and for email_login, whose answer is the rebuilt row (the plain
 // tick of a network that signs in with an email). A code this app has no
-// words for did not save.
+// words for did not save. A change that may have taken effect is never worded
+// as failed (owner decision 2): the row shows what the server keeps, and the
+// line says so. One that ran nothing says to sign in again or that the
+// service is busy, in the lines every screen shares.
 constexpr const char* ErrorKeyFor(std::string_view code) {
   if (code.empty() || code == kErrorEmailLogin) return nullptr;
   if (code == kErrorEmpty) return "product_updates_email_empty";
   if (code == kErrorInvalid) return "email_change_invalid_email";
   if (code == kErrorRateLimited) return "product_updates_email_rate_limited";
+  if (code == kErrorOutcomeUnknown) return "product_updates_email_outcome_unknown";
+  if (code == kErrorNotSent) return apierror::kSignInAgainKey;
+  if (code == kErrorRetryShortly) return apierror::kBusyKey;
   return "product_updates_email_failed";
+}
+
+// The code for a change whose call failed with the sdk's `kind`, as the sdk's
+// view controller answers it: one in progress may still take effect, so it
+// reads as an unknown outcome; a kind this app has no words for, as failed.
+constexpr const char* FailureCodeFor(std::string_view kind) {
+  if (apierror::MayHaveTakenEffect(kind)) return kErrorOutcomeUnknown;
+  if (kind == apierror::kNotSent) return kErrorNotSent;
+  if (kind == apierror::kRetryShortly) return kErrorRetryShortly;
+  return kErrorFailed;
 }
 
 // The status line under the field, by its store key (it takes the address,
@@ -89,15 +105,23 @@ struct ChangeAnswer {
 // change, `code` the sdk's reading of its refusal
 // (ProductUpdatesSetResultError, "" for none), and `failureKind` the sdk's
 // kind of the call's failure when it was not reached (apierror::FailureOf, ""
-// for none). Without the server nothing changed, so the toggle goes back; an
-// answer without the state after it is read again.
+// for none). A call whose outcome is unknown may have made the change: the
+// row stays as the user put it, is read again, and says it couldn't confirm
+// until the read shows the change (UnconfirmedAfterReread). Any other call
+// that did not reach the server changed nothing, so the toggle goes back,
+// with why. An answer without the state after it is read again.
 constexpr ChangeAnswer AnswerFor(bool reached, bool hasPreferences, std::string_view code,
                                  std::string_view failureKind = {}) {
-  static_cast<void>(failureKind);
+  if (!reached && apierror::MayHaveTakenEffect(failureKind)) {
+    return ChangeAnswer{.rebuild = Rebuild::Keep,
+                        .reread = true,
+                        .errorKey = ErrorKeyFor(kErrorOutcomeUnknown),
+                        .unconfirmed = true};
+  }
   if (!reached) {
     return ChangeAnswer{.rebuild = Rebuild::AsItWas,
                         .reread = false,
-                        .errorKey = ErrorKeyFor(kErrorFailed),
+                        .errorKey = ErrorKeyFor(FailureCodeFor(failureKind)),
                         .unconfirmed = false};
   }
   if (hasPreferences) {
@@ -137,10 +161,20 @@ struct TickAnswer {
 };
 
 // The plain tick's answer: `ok` is a result with no call failure,
-// `failureKind` the sdk's kind of the failure (apierror::FailureOf).
+// `failureKind` the sdk's kind of the failure (apierror::FailureOf). A change
+// that may have taken effect keeps the switch, reads the tick again, and says
+// it couldn't confirm only when the read does not show it; one that ran
+// nothing goes back, with the shared line for its kind, else the tick's own.
 constexpr TickAnswer TickAnswerFor(bool ok, std::string_view failureKind) {
-  static_cast<void>(failureKind);
-  if (ok) return TickAnswer{};
+  if (ok) return TickAnswer{.snapBack = false, .reread = false, .lineKey = nullptr};
+  if (apierror::MayHaveTakenEffect(failureKind)) {
+    return TickAnswer{.snapBack = false,
+                      .reread = true,
+                      .lineKey = ErrorKeyFor(kErrorOutcomeUnknown)};
+  }
+  if (const char* shared = apierror::SharedKeyFor(failureKind)) {
+    return TickAnswer{.snapBack = true, .reread = false, .lineKey = shared};
+  }
   return TickAnswer{.snapBack = true, .reread = false, .lineKey = kTickFailedKey};
 }
 

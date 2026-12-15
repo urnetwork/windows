@@ -255,6 +255,12 @@ class SettingsPage {
   void SendProductUpdatesEmail(bool checked, std::string const& email);
   // The refusal line under the field, announced; hidden while empty.
   void ShowProductUpdatesError(winrt::hstring const& text);
+  // A change whose outcome was unknown, settled by the read after it
+  // (productupdates::UnconfirmedAfterReread): `rereadChecked` is the tick the
+  // read found, none when it failed. A read that shows the change drops the
+  // email row's line; otherwise the plain tick, whose row has no line, says
+  // on the snackbar that it couldn't confirm the change.
+  void SettleUnconfirmedProductUpdates(std::optional<bool> rereadChecked);
   // The prompt's visit, once the preferences are read: the row into view, and
   // the field focused when it takes an address.
   void RevealProductUpdates();
@@ -486,6 +492,9 @@ class SettingsPage {
   // Counts the row's reads and changes; an answer for an older one (before a
   // newer read, a change or a sign-out) is dropped.
   uint64_t productUpdatesGeneration_ = 0;
+  // The tick a change asked for whose outcome was unknown, until the read
+  // after it settles it (SettleUnconfirmedProductUpdates); none otherwise.
+  std::optional<bool> productUpdatesUnconfirmed_;
   // Where a tick turned on now is turned on (ProductUpdatesSurface*): Settings,
   // or the prompt during the visit it opened.
   std::string productUpdatesSurface_ = urnet::ProductUpdatesSurfaceSettings;
