@@ -1578,7 +1578,7 @@ func TestSignedInVerificationShowsTheSessionCapLine(t *testing.T) {
 	verify := functionBody(sheets, "void VerifyCode(std::string const& userAuth, std::string const& code,")
 	refusal := strings.Index(verify, "urnw::sessionlimit::LimitReached(result->error->code)")
 	line := strings.Index(verify, `Narrow(Localized("sessions_limit_reached"))`)
-	server := strings.Index(verify, "ServerError(result, err)")
+	server := strings.Index(verify, `CallFailureMessage(result, err, "something_went_wrong")`)
 	if refusal < 0 || line < refusal || server < line {
 		t.Errorf("the signed-in verification does not show the session cap's signed-in line ahead of the server's words:\n%s", verify)
 	}

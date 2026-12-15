@@ -19,7 +19,9 @@
 
 #include "AddSignIn.h"
 #include "ApiErrorKindSdk.h"  // a call's failure by the sdk's kind, never its text
+#include "AuthCodeSheetStatus.h"
 #include "BittensorWalletFlow.h"
+#include "CallFailureWords.h"
 #include "DeleteAccountOutcome.h"
 #include "Localization.h"
 #include "ConnectionRegion.h"      // LocationDisplayName: a country in the app's language
@@ -62,27 +64,22 @@ std::string Trim(std::string const& s) {
   return s.substr(b, s.find_last_not_of(" \t\r\n") - b + 1);
 }
 
-// The two error channels every Api call has: the transport `err` and the
-// server's own `result->error->message`. Collapsing them here keeps each call
-// site from forgetting the second one, which is the channel that carries every
-// interesting refusal (the auth-code limit, an invalid referral code, a name
-// already taken).
-// Error structs are not uniform: most carry `std::string message`, but
-// AuthCodeCreateError carries `std::optional<std::string> message`. Two
-// overloads rather than a constexpr branch, so a third shape fails to compile
-// here instead of silently returning nothing.
-inline std::string AsMessage(std::string const& message) { return message; }
-inline std::string AsMessage(std::optional<std::string> const& message) {
-  return message ? *message : std::string();
-}
-
+// The two error channels every Api call has, the call's own `err` and the
+// server's refusal, as one string for a sheet whose flow carries its failure
+// as words (GuestConversion.h, AddSignIn.h): "" when the call succeeded, else
+// the words to show (CallFailureWords.h), in the reader's language, with
+// `screenKey` the sheet's own line. Collapsing them here keeps each call site
+// from forgetting the refusal, the channel that carries every interesting
+// refusal (an invalid referral code, a name already taken).
 template <typename Result>
-std::string ServerError(std::optional<Result> const& result,
-                        std::optional<std::string> const& err) {
-  if (result && result->error) return AsMessage(result->error->message);
-  if (err) return *err;
-  if (!result) return Narrow(Localized("something_went_wrong"));
-  return {};
+std::string CallFailureMessage(std::optional<Result> const& result,
+                               std::optional<std::string> const& err,
+                               std::string_view screenKey) {
+  const callwords::Words words =
+      callwords::WordsFor(callwords::AnswerOf(result, err, apierror::ApiFailure{}));
+  if (!words.failed) return std::string();
+  if (!words.text.empty()) return words.text;
+  return Narrow(Localized(callwords::KeyOr(words, screenKey)));
 }
 
 }  // namespace
@@ -629,7 +626,7 @@ void DeviceNameSheet::Submit() {
   sdk_.api().deviceSetName(
       args, [queue, weak, name](std::optional<urnet::DeviceSetNameResult> result,
                                 std::optional<std::string> err) {
-        const std::string error = ServerError(result, err);
+        const std::string error = CallFailureMessage(result, err, "error_updating_device_name");
         queue.TryEnqueue([weak, error, name] {
           if (auto self = weak.lock()) self->ApplyResult(error.empty(), error, name);
         });
@@ -644,8 +641,8 @@ void DeviceNameSheet::ApplyResult(bool ok, std::string const& error, std::string
     dialog_.Hide();
     return;
   }
-  // A server message is not localizable; show it when there is one, and fall
-  // back to the shipped "error updating the device name" line when there is not.
+  // the server's refusal as it wrote it, or the line for the call's failure
+  // (CallFailureMessage), else the shipped "error updating the device name"
   errorText_.Text(error.empty() ? Loc("error_updating_device_name") : H(error));
   errorText_.Visibility(Visibility::Visible);
 }
@@ -747,39 +744,35 @@ void AuthCodeSheet::Create() {
   auto weak = weak_from_this();
   sdk_.api().authCodeCreate(args, [queue, weak](std::optional<urnet::AuthCodeCreateResult> result,
                                                 std::optional<std::string> err) {
-    const std::string error = err ? *err : std::string();
-    queue.TryEnqueue([weak, result, error] {
-      if (auto self = weak.lock()) self->ApplyResult(result, error);
+    // The limit is its own field on the error, and its own shipped string: "you
+    // asked too often" is a different situation from "the call failed".
+    const bool limitExceeded = result && result->error &&
+                               result->error->auth_code_limit_exceeded.value_or(false);
+    const std::string code =
+        result && result->auth_code ? *result->auth_code : std::string();
+    const callwords::Words status = authcode::StatusFor(
+        callwords::AnswerOf(result, err, apierror::ApiFailure{}), limitExceeded, !code.empty());
+    queue.TryEnqueue([weak, code, status] {
+      if (auto self = weak.lock()) self->ApplyResult(code, status);
     });
   });
 }
 
-void AuthCodeSheet::ApplyResult(std::optional<urnet::AuthCodeCreateResult> result,
-                                std::string const& err) {
+void AuthCodeSheet::ApplyResult(std::string const& code, callwords::Words const& status) {
   creating_ = false;
   createButton_.IsEnabled(true);
   ring_.IsActive(false);
   ring_.Visibility(Visibility::Collapsed);
 
-  // The limit is its own field on the error, and its own shipped string: "you
-  // asked too often" is a different situation from "the call failed".
-  if (result && result->error && result->error->auth_code_limit_exceeded &&
-      *result->error->auth_code_limit_exceeded) {
-    statusText_.Text(Loc("site_app_auth_code_limit"));
-    statusText_.Foreground(colors::DangerBrush());
-    statusText_.Visibility(Visibility::Visible);
-    return;
-  }
-  const std::string message = ServerError(result, err.empty() ? std::nullopt
-                                                              : std::optional<std::string>{err});
-  if (!message.empty() || !result || !result->auth_code || result->auth_code->empty()) {
-    statusText_.Text(message.empty() ? Loc("auth_code_error") : H(message));
+  if (status.failed) {
+    statusText_.Text(status.text.empty() ? Loc(callwords::KeyOr(status, authcode::kScreenKey))
+                                         : H(status.text));
     statusText_.Foreground(colors::DangerBrush());
     statusText_.Visibility(Visibility::Visible);
     return;
   }
 
-  code_ = *result->auth_code;
+  code_ = code;
   // Abbreviated on screen (first 6 ... last 6), whole on copy  -  apple's
   // AuthCodeCreate confirmation dialog shows exactly this shape, so a shoulder
   // surfer near the screen does not get a usable credential.
@@ -815,7 +808,7 @@ class SdkGuestConversionSession : public GuestConversionSession {
     sdk_.api().addAuth(args, [queue = queue_, alive = alive_, done = std::move(done)](
                                  std::optional<urnet::AddAuthResult> result,
                                  std::optional<std::string> err) {
-      std::string error = ServerError(result, err);
+      std::string error = CallFailureMessage(result, err, "something_went_wrong");
       queue.TryEnqueue([alive, done, error] {
         if (*alive) done(error);
       });
@@ -855,7 +848,7 @@ class SdkGuestConversionSession : public GuestConversionSession {
                                     std::optional<std::string> err) {
       std::string error = result && result->error && urnw::sessionlimit::LimitReached(result->error->code)
                               ? Narrow(Localized("sessions_limit_reached"))
-                              : ServerError(result, err);
+                              : CallFailureMessage(result, err, "something_went_wrong");
       queue.TryEnqueue([alive, done, error] {
         if (*alive) done(error);
       });
@@ -928,7 +921,7 @@ class SdkAddSignInSession : public add_sign_in::AddSignInSession {
     sdk_.api().addAuth(args, [queue = queue_, alive = alive_, done = std::move(done)](
                                  std::optional<urnet::AddAuthResult> result,
                                  std::optional<std::string> err) {
-      std::string error = ServerError(result, err);
+      std::string error = CallFailureMessage(result, err, "something_went_wrong");
       queue.TryEnqueue([alive, done, error] {
         if (*alive) done(error);
       });

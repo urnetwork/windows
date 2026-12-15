@@ -4,6 +4,7 @@
 #include "BalanceSheets.h"
 
 #include "BalanceCodeRedeem.h"
+#include "CallFailureWords.h"
 #include "CheckoutBridgeError.h"
 #include "CheckoutPageFit.h"
 #include "CheckoutSessionMode.h"
@@ -1426,9 +1427,12 @@ void UpgradeSheet::RequestSession(bool embedded) {
         // what the finished payment is reported by (ReportCardPayment)
         const std::string sessionId =
             result && result->session_id ? *result->session_id : std::string();
-        const std::string transportError = err ? *err : std::string();
+        // a failure with no answer from the server (CallFailureWords.h)
+        const bool callFailed = err.has_value();
+        const callwords::Words callFailure =
+            callwords::WordsFor(callwords::AnswerOf(result, err, apierror::ApiFailure{}));
         queue.TryEnqueue([weak, embedded, refused, refusalText, refusalCode, url, clientSecret,
-                          sessionId, transportError, refusal] {
+                          sessionId, callFailed, callFailure, refusal] {
           auto self = weak.lock();
           if (!self || self->closed_) return;
           if (refusal == PurchaseRefusal::AddSignIn) {
@@ -1450,7 +1454,7 @@ void UpgradeSheet::RequestSession(bool embedded) {
             // nothing has been shown yet, so no payment can be lost by
             // switching. The hosted retry is a SEPARATE session (never
             // created up front); the embedded one just expires server-side.
-            if (!refused && transportError.empty() && !clientSecret.empty()) {
+            if (!refused && !callFailed && !clientSecret.empty()) {
               self->OpenEmbedded(clientSecret);
             } else {
               self->RequestSession(/*embedded=*/false);
@@ -1463,8 +1467,10 @@ void UpgradeSheet::RequestSession(bool embedded) {
             return;
           }
           if (url.empty()) {
-            self->ShowCheckoutError(transportError.empty() ? Loc("something_went_wrong")
-                                                           : H(transportError));
+            self->ShowCheckoutError(
+                callFailure.text.empty()
+                    ? Loc(callwords::KeyOr(callFailure, "something_went_wrong"))
+                    : H(callFailure.text));
             return;
           }
           // hand the session to the browser; Waiting only shows once the

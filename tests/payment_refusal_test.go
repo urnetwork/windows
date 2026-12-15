@@ -167,10 +167,10 @@ func TestUpgradeSheetWordsTheHostedRefusal(t *testing.T) {
 		"constboolrefused=result&&result->error;",
 		refusalText,
 		// an embedded session's refusal retries as hosted
-		"if(!refused&&transportError.empty()&&!clientSecret.empty()){self->OpenEmbedded(clientSecret);}else{self->RequestSession(false);}",
+		"if(!refused&&!callFailed&&!clientSecret.empty()){self->OpenEmbedded(clientSecret);}else{self->RequestSession(false);}",
 		"if(refused){" + shown + "return;}",
-		// no answer from the server: as before
-		`self->ShowCheckoutError(transportError.empty()?Loc("something_went_wrong"):H(transportError));`,
+		// no answer from the server: as before (CallFailureWords.h)
+		`self->ShowCheckoutError(callFailure.text.empty()?Loc(callwords::KeyOr(callFailure,"something_went_wrong")):H(callFailure.text));`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("UpgradeSheet::RequestSession: missing %s", want)

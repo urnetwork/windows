@@ -33,6 +33,7 @@
 
 #include "AddSignIn.h"
 #include "EmailChangeFlow.h"
+#include "CallFailureWords.h"
 #include "GuestConversion.h"
 #include "SdkHost.h"
 #include "SsoButton.h"
@@ -244,7 +245,9 @@ class AuthCodeSheet : public std::enable_shared_from_this<AuthCodeSheet> {
   explicit AuthCodeSheet(SdkHost& sdk) : sdk_(sdk) {}
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
   void Create();
-  void ApplyResult(std::optional<urnet::AuthCodeCreateResult> result, std::string const& err);
+  // `code` is the created code, "" with a failure; `status` the line for a
+  // failure (AuthCodeSheetStatus.h)
+  void ApplyResult(std::string const& code, callwords::Words const& status);
 
   SdkHost& sdk_;
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
