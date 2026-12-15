@@ -163,7 +163,8 @@ class ClaimRelaySheet : public std::enable_shared_from_this<ClaimRelaySheet> {
   Outcome outcome_ = Outcome::None;
   std::string refusedReason_;
   int64_t refusedNextAtMillis_ = 0;
-  std::string failure_;
+  // with Outcome::Failed: its line (btkey::ClaimNowFailureFor)
+  btkey::ClaimNowFailure failure_;
   bool claiming_ = false;
   bool answered_ = false;
   bool selfClaimChosen_ = false;

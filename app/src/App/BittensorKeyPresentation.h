@@ -428,6 +428,37 @@ inline ClaimedWords ClaimedWordsFor(int64_t claimAmountRao, std::string_view col
   return ClaimedWords::OnKey;
 }
 
+// ---- a Claim now that failed ----------------------------------------------------
+
+// A Claim now's error as the sdk answered it (urnet::SnClaimNowResult.error, a
+// urnet::SnError): its code, and its message.
+struct ClaimNowError {
+  std::string code;
+  std::string message;
+};
+
+// When the claim sheet reads the claim status again after a failed Claim now.
+enum class ClaimNowRecheck {
+  None,
+  Now,        // at once
+  AfterWait,  // after a wait: a first copy of the claim may still run
+};
+
+// What the claim sheet shows for a failed Claim now.
+struct ClaimNowFailure {
+  // the line, when there is no text
+  std::string key;
+  // shown as is when not empty
+  std::string text;
+  ClaimNowRecheck recheck = ClaimNowRecheck::None;
+};
+
+// The sdk's message as it wrote it, else something went wrong.
+inline ClaimNowFailure ClaimNowFailureFor(ClaimNowError const& error) {
+  if (error.message.empty()) return ClaimNowFailure{.key = "something_went_wrong"};
+  return ClaimNowFailure{.text = error.message};
+}
+
 // ---- amounts ------------------------------------------------------------------------
 
 // "0.0125": an amount in rao of TAO, for a sentence that names TAO itself.

@@ -880,7 +880,7 @@ void ClaimRelaySheet::ApplyState() {
       break;
     }
     case Outcome::Failed:
-      children.Append(Danger(hstring{Widen(failure_)}));
+      children.Append(Danger(failure_.text.empty() ? Loc(failure_.key) : hstring{Widen(failure_.text)}));
       break;
     case Outcome::None:
       if (status.shows_claimed) {
@@ -949,12 +949,12 @@ void ClaimRelaySheet::StartClaimNow() {
               self->answered_ = true;
               if (!error.empty() || !result) {
                 self->outcome_ = Outcome::Failed;
-                self->failure_ = error.empty() ? Narrow(std::wstring_view{Loc("something_went_wrong")}) : error;
+                self->failure_ = btkey::ClaimNowFailureFor(btkey::ClaimNowError{.message = error});
               } else if (result->error) {
                 self->outcome_ = Outcome::Failed;
-                self->failure_ = result->error->message.empty()
-                                     ? Narrow(std::wstring_view{Loc("something_went_wrong")})
-                                     : result->error->message;
+                self->failure_ = btkey::ClaimNowFailureFor(
+                    btkey::ClaimNowError{.code = result->error->code.value_or(std::string()),
+                                         .message = result->error->message});
               } else if (result->requested) {
                 self->outcome_ = Outcome::Requested;
               } else {

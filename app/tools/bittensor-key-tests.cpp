@@ -307,6 +307,14 @@ void TestRelay() {
   CheckEq("0.0420", btkey::ApproxAlpha(42'000'000), "under one");
 }
 
+void TestClaimNowFailure() {
+  TEST_CASE("Claim now that failed with no words: a line, and no re-read");
+  const btkey::ClaimNowFailure wordless =
+      btkey::ClaimNowFailureFor(btkey::ClaimNowError{.code = "server_error", .message = ""});
+  Check(!wordless.key.empty() && wordless.text.empty(), "a line of the app's own");
+  Check(wordless.recheck == btkey::ClaimNowRecheck::None, "nothing to read again");
+}
+
 void TestStoreFormat() {
   TEST_CASE("a network's files are named by its id, and no other id reaches the folder");
   CheckEq("2f0b6c1e-9a4d-4e7b-8c55-0123456789ab",
@@ -453,6 +461,7 @@ int main() {
   TestKeyScreen();
   TestReminder();
   TestRelay();
+  TestClaimNowFailure();
   TestStoreFormat();
 #if defined(URNW_BITTENSOR_KEY_TESTS_SDK)
   TestAgainstSdkHeader();

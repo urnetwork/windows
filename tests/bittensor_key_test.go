@@ -717,7 +717,9 @@ func TestBittensorKeyClaimsThroughTheRelay(t *testing.T) {
 	sheets := bittensorKeySources(t)["BittensorKeySheets.cpp"]
 	requireBittensorKey(t, "ClaimRelaySheet::StartClaimNow", bittensorKeyBody(t, "BittensorKeySheets.cpp", sheets, "void ClaimRelaySheet::StartClaimNow("),
 		"if (claiming_ || !status_ || !status_->claim_now_available || !claimNow_) return;",
-		"self->outcome_ = Outcome::Requested;", "self->outcome_ = Outcome::Refused;")
+		"self->outcome_ = Outcome::Requested;", "self->outcome_ = Outcome::Refused;",
+		// a failure's line is the presentation's (btkey::ClaimNowFailureFor)
+		"self->failure_ = btkey::ClaimNowFailureFor(")
 	requireBittensorKey(t, "ClaimRelaySheet::ApplyState", bittensorKeyBody(t, "BittensorKeySheets.cpp", sheets, "void ClaimRelaySheet::ApplyState("),
 		"btkeyviews::ClaimNowNoteText(btkey::ClaimNowNote::Requested, status.claim_now_period_days,",
 		`Loc("sn_claim_relay_queued_button")`, "if (status.self_claim_available) {")
