@@ -3668,7 +3668,8 @@ void MainWindow::ApplyPhraseUnconfirmedNotice() {
 }
 
 winrt::fire_and_forget MainWindow::ShowRecoveryPhrase() {
-  if (sheetOpen_ || regeneratingPhrase_) co_return;
+  if (sheetOpen_) co_return;  // only one ContentDialog can show at a time
+  if (regeneratingPhrase_) co_return;
   auto strong = get_strong();
   auto weak = get_weak();
   // The warning first, in ConfirmResetExtenders' shape: a new phrase ends the

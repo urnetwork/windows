@@ -580,6 +580,8 @@ struct SdkHost {
   void CancelStartWait(const char*) {}
   // Logout closes the tray menu's network rows (NetworkMenuPresentation.h)
   void CloseNetworkMenu() {}
+  // and the earnings email row's controller
+  void CloseEarningsEmail() {}
   void ScheduleServiceRetry() {}
   signout::Service SignOutServiceLocked() { return {}; }
   void RequestProviderReconcile(const char*) { ++reconciles; }

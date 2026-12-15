@@ -74,6 +74,8 @@ var catalogLookupFunctionKinds = map[string]catalogLookupKind{
 	"MakeTextField": catalogLookupPlain,
 	"MakePicker":    catalogLookupPlain,
 	"ErrorKey":      catalogLookupPlain,
+	"KeyLine":       catalogLookupPlain, // the wallet disconnect sheet's line (WalletDisconnectFlow.h)
+	"ShowLine":      catalogLookupPlain,
 	"metric":        catalogLookupPlain,
 	"door":          catalogLookupPlain, // the Connect page's fold doors (ConnectPage.cpp)
 	"boolRow":       catalogLookupPlain,
