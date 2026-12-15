@@ -603,6 +603,10 @@
     <ClInclude Include="VlessSheet.h" />
     <!-- header-only and WinRT-free: the sdk's internal error id, the app's one copy -->
     <ClInclude Include="SdkErrorId.h" />
+    <!-- header-only and WinRT-free: tools/api-error-kind-tests.cpp runs it -->
+    <ClInclude Include="ApiErrorKind.h" />
+    <!-- header-only: the sdk's kind of a call's failure, held to the app's copies -->
+    <ClInclude Include="ApiErrorKindSdk.h" />
     <ClInclude Include="ConnectorGlyph.h" />
     <ClInclude Include="UrlQuery.h" />
     <ClInclude Include="TransportStatusPresentation.h" />
