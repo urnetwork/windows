@@ -95,8 +95,16 @@ inline std::string_view VerifySendNoticeKey(VerifySendNotice const& notice) {
     case VerifySendNoticeKind::Sent: return "verification_code_sent";
     case VerifySendNoticeKind::RateLimited: return "verify_code_rate_limited";
     case VerifySendNoticeKind::SendFailed:
-      // a request that got no answer keeps the generic error it always had
-      return notice.transport ? "something_went_wrong" : "error_sending_verification_code";
+      if (notice.transport) {
+        // A call that got no answer, by the sdk's kind: one that may have
+        // sent the code couldn't be confirmed, and asking again resends it
+        // (owner decision 2); one that ran nothing is busy or wants a
+        // sign-in; else the generic error it always had.
+        if (apierror::MayHaveTakenEffect(notice.failureKind)) return "verify_send_outcome_unknown";
+        if (const char* shared = apierror::SharedKeyFor(notice.failureKind)) return shared;
+        return "something_went_wrong";
+      }
+      return "error_sending_verification_code";
     case VerifySendNoticeKind::ServerMessage: return "";
   }
   return "";
@@ -109,7 +117,16 @@ inline std::string_view PasswordResetNoticeKey(VerifySendNotice const& notice) {
   switch (notice.kind) {
     case VerifySendNoticeKind::Sent: return "";
     case VerifySendNoticeKind::RateLimited: return "reset_link_rate_limited";
-    case VerifySendNoticeKind::SendFailed: return "error_sending_password_reset_link";
+    case VerifySendNoticeKind::SendFailed:
+      // a link that may have gone out couldn't be confirmed (owner decision
+      // 2); a call that ran nothing is busy or wants a sign-in
+      if (notice.transport && apierror::MayHaveTakenEffect(notice.failureKind)) {
+        return "password_reset_outcome_unknown";
+      }
+      if (notice.transport) {
+        if (const char* shared = apierror::SharedKeyFor(notice.failureKind)) return shared;
+      }
+      return "error_sending_password_reset_link";
     case VerifySendNoticeKind::ServerMessage: return "";
   }
   return "";

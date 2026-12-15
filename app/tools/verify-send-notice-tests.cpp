@@ -133,6 +133,30 @@ int main() {
                std::string(PasswordResetNoticeKey(noKind)));
   }
 
+  // a send whose call got no answer, by the sdk's kind (windows audit WIN-12):
+  // one that may have sent couldn't be confirmed, never "failed"
+  {
+    const auto with = [](const char* kind) {
+      return urnw::VerifySendNoticeForFailure(
+          urnw::apierror::ApiFailure{.kind = kind, .retryAfterMillis = 0});
+    };
+    CheckValue("a code send whose outcome is unknown: couldn't confirm", "verify_send_outcome_unknown",
+               std::string(VerifySendNoticeKey(with(urnw::apierror::kOutcomeUnknown))));
+    CheckValue("a code send in progress: couldn't confirm", "verify_send_outcome_unknown",
+               std::string(VerifySendNoticeKey(with(urnw::apierror::kInProgress))));
+    CheckValue("a code send the server couldn't take: busy", "api_error_busy",
+               std::string(VerifySendNoticeKey(with(urnw::apierror::kRetryShortly))));
+    CheckValue("a code send not sent: sign in again", "api_error_sign_in_again",
+               std::string(VerifySendNoticeKey(with(urnw::apierror::kNotSent))));
+    CheckValue("a reset link whose outcome is unknown: couldn't confirm",
+               "password_reset_outcome_unknown",
+               std::string(PasswordResetNoticeKey(with(urnw::apierror::kOutcomeUnknown))));
+    CheckValue("a reset link the server couldn't take: busy", "api_error_busy",
+               std::string(PasswordResetNoticeKey(with(urnw::apierror::kRetryShortly))));
+    Check("an unknown send is still not a sent one", VerifySendNoticeKind::SendFailed,
+          with(urnw::apierror::kOutcomeUnknown));
+  }
+
   // after a rate limit, Resend / Send stays off until the retry time passes,
   // and the notice counts the minutes down (injected clock, no waiting)
   {

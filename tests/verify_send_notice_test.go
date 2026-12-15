@@ -134,3 +134,28 @@ func TestPasswordResetSendNoticeWiring(t *testing.T) {
 		}
 	}
 }
+
+// The negative control: a header that words a code send whose outcome is
+// unknown as a plain failure, inviting a resend that voids nothing but
+// mails the code again, is caught.
+func TestVerifySendNoticeCatchesAnUnknownSendWordedAsFailed(t *testing.T) {
+	requireApiSpecFailure(t, "verify-send-notice-tests.cpp", "VerifySendNotice.h", func(source string) string {
+		return replaceApiOnce(t, "VerifySendNotice.h", source,
+			`if (apierror::MayHaveTakenEffect(notice.failureKind)) return "verify_send_outcome_unknown";`,
+			`if (apierror::MayHaveTakenEffect(notice.failureKind)) return "something_went_wrong";`)
+	}, "FAIL [a code send whose outcome is unknown: couldn't confirm]")
+}
+
+// SdkHost reads a send's kind in its callback, never its text.
+func TestVerifySendNoticeReadsTheKindInTheCallback(t *testing.T) {
+	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	for _, signature := range []string{"void SdkHost::ResendVerifyCode(", "void SdkHost::SendPasswordResetLink("} {
+		body := functionBody(host, signature)
+		if !strings.Contains(body, "VerifySendNoticeForFailure(apierror::FailureOf(err))") {
+			t.Errorf("%s does not word a failed call by the sdk's kind", signature)
+		}
+		if strings.Contains(body, "VerifySendNoticeFor(true,") {
+			t.Errorf("%s still answers a failed call with a bare failure", signature)
+		}
+	}
+}
