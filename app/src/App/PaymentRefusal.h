@@ -22,7 +22,8 @@
 // exactly. A guest's guest_sign_in_required never gets here: the upgrade sheet
 // sends a guest to the add-sign-in flow first (GuestConversion.h
 // PurchaseRefusalFor). A failure with no answer from the server (the sdk's
-// err) is not a refusal, and each screen words it as before.
+// err) is not a refusal: each screen words it by the call's kind
+// (CallFailureWords.h, and the crypto invoice's below), never its text.
 //
 // WinRT/SDK-free so tools/payment-refusal-tests.cpp runs it on any host.
 // SPDX-License-Identifier: MPL-2.0
@@ -31,6 +32,8 @@
 #include <optional>
 #include <string>
 #include <string_view>
+
+#include "ApiErrorKind.h"
 
 namespace urnw {
 
@@ -105,13 +108,30 @@ std::optional<PaymentRefusalText> PurchaseReportRefusalFor(const SdkResult& resu
 // ---- the crypto invoice ------------------------------------------------------
 // The sdk's crypto invoice controller ends a start or a requote that did not
 // go through with its state's error_code and error_message
-// (urnet::CryptoInvoiceState; CryptoPaySdk.h): the server's refusal, by the
-// rule above with the screen's own line, something_went_wrong. The upgrade
-// sheet shows it under the invoice (CryptoPayViews.cpp) and when a start
-// fails (BalanceSheets.cpp UpgradeSheet::RefuseCryptoStart).
+// (urnet::CryptoInvoiceState; CryptoPaySdk.h). The upgrade sheet shows it
+// under the invoice (CryptoPayViews.cpp) and when a start fails
+// (BalanceSheets.cpp UpgradeSheet::RefuseCryptoStart).
+//
+// A start or requote whose call failed carries the call's kind as its code
+// (the sdk's ApiErrorKind*, ApiErrorKind.h), and its message is the call's
+// own text, Go's or a response body: the log's, never shown (owner decision
+// 5, 2026-12-15). So each kind reads a line alone:
+//   - outcome_unknown, in_progress: the invoice may have opened. Starting
+//     again returns the open invoice for the same coin and plan (the server
+//     reuses it), so the line says so (crypto_invoice_outcome_unknown).
+//   - retry_shortly: busy; not_sent: sign in again; failed: the screen's line.
+// No code with a message is an answer that could not be read: the screen's
+// line, without the message. Every other code is the server's refusal, by the
+// rule above with the screen's own line, something_went_wrong.
+inline constexpr const char* kCryptoInvoiceOutcomeUnknownKey = "crypto_invoice_outcome_unknown";
+
 inline PaymentRefusalText CryptoInvoiceFailureTextFor(std::string_view code,
                                                       const std::string& message) {
-  return PaymentRefusalTextFor(code, message, "something_went_wrong");
+  constexpr std::string_view screenKey = "something_went_wrong";
+  if (code.empty() || code == apierror::kFailed) return {std::string(screenKey), ""};
+  if (apierror::MayHaveTakenEffect(code)) return {kCryptoInvoiceOutcomeUnknownKey, ""};
+  if (const char* shared = apierror::SharedKeyFor(code)) return {shared, ""};
+  return PaymentRefusalTextFor(code, message, screenKey);
 }
 
 // A refusal of the card itself ends the attempt wherever it is answered: the
