@@ -307,6 +307,7 @@ var apiErrorKindCallSites = []struct{ file, signature, want string }{
 	{"SettingsSheets.cpp", "std::string CallFailureMessage(", "apierror::FailureOf(err)"},
 	{"SettingsSheets.cpp", "class SdkAddSignInSession", "apierror::FailureOf(err)"},
 	{"SettingsPage.cpp", "void SettingsPage::RemoveAuth(", "apierror::FailureOf(err)"},
+	{"SettingsPage.cpp", "winrt::fire_and_forget SettingsPage::OpenCustomerPortal()", "apierror::FailureOf(err)"},
 	{"ApiKeysPage.cpp", "void ApiKeyCreateSheet::Submit()", "apierror::FailureOf(err)"},
 	{"AccountPage.cpp", "void AccountPage::OnSaveNetworkName(", "apierror::FailureOf(err)"},
 	{"BalanceSheets.cpp", "void UpgradeSheet::RequestSession(", "apierror::FailureOf(err)"},

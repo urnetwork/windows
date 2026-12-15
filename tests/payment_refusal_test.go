@@ -241,8 +241,9 @@ func TestUpgradeSheetWordsTheHostedRefusal(t *testing.T) {
 
 // Manage subscription on the Account plan pane words the billing portal's
 // refusal with PaymentRefusal.h; a portal url still opens first, and a failure
-// with no answer from the server still shows the sdk's words. Both show on the
-// window-level bar (TestSubscriptionRowsReportOnTheWindowLevelBar).
+// with no answer from the server is worded by the sdk's kind, never the
+// call's text (owner decision 5). Both show on the window-level bar
+// (TestSubscriptionRowsReportOnTheWindowLevelBar).
 func TestManageSubscriptionWordsThePortalRefusal(t *testing.T) {
 	settings := readAppSource(t, "SettingsPage.cpp")
 	body := paymentRefusalCode(functionBody(settings, "winrt::fire_and_forget SettingsPage::OpenCustomerPortal("))
@@ -253,9 +254,12 @@ func TestManageSubscriptionWordsThePortalRefusal(t *testing.T) {
 		t.Error(`SettingsPage.cpp does not include "PaymentRefusal.h"`)
 	}
 	shown := `page.accountSnackbar_.Show(hstring{PaymentRefusalMessage(Localized(refusal->key),Widen(refusal->detail))},InfoBarSeverity::Error);`
-	unanswered := `page.accountSnackbar_.Show(error.empty()?Loc("something_went_wrong"):winrt::to_hstring(error),InfoBarSeverity::Error);`
+	// a failure with no answer is worded by the sdk's kind, never its text
+	// (owner decision 5)
+	unanswered := `page.accountSnackbar_.Show(Loc(failureKey),InfoBarSeverity::Error);`
 	for _, want := range []string{
-		`if(result&&result->error){refusal=PaymentRefusalTextFor(*result->error,"something_went_wrong");}elseif(err){error=*err;}`,
+		`if(result&&result->error){refusal=PaymentRefusalTextFor(*result->error,"something_went_wrong");}elseif(err){`,
+		`if(constchar*shared=apierror::SharedKeyFor(apierror::FailureOf(err).kind)){failureKey=shared;}`,
 		"if(refusal){" + shown + "return;}",
 		unanswered,
 	} {
@@ -272,6 +276,9 @@ func TestManageSubscriptionWordsThePortalRefusal(t *testing.T) {
 	}
 	if strings.Contains(body, "error->message") {
 		t.Error("SettingsPage::OpenCustomerPortal reads the refusal's message itself")
+	}
+	if strings.Contains(body, "to_hstring(error)") || strings.Contains(body, "error=*err;") {
+		t.Error("SettingsPage::OpenCustomerPortal shows the call's own text")
 	}
 }
 

@@ -2266,17 +2266,22 @@ winrt::fire_and_forget SettingsPage::OpenCustomerPortal() {
   Sdk().api().stripeCreateCustomerPortal(
       args, [queue, weak](std::optional<urnet::StripeCreateCustomerPortalResult> result,
                           std::optional<std::string> err) {
-        std::string url, error;
+        std::string url;
         if (result && result->url) url = *result->url;
         // the server's refusal in this app's words (PaymentRefusal.h); a
-        // failure with no answer from the server keeps the sdk's words
+        // failure with no answer from the server by the sdk's kind, never its
+        // text (owner decision 5): busy, sign in again, else the generic line
         std::optional<PaymentRefusalText> refusal;
+        const char* failureKey = "something_went_wrong";
         if (result && result->error) {
           refusal = PaymentRefusalTextFor(*result->error, "something_went_wrong");
         } else if (err) {
-          error = *err;
+          LogWarn("settings: the customer portal could not be opened: {}", *err);
+          if (const char* shared = apierror::SharedKeyFor(apierror::FailureOf(err).kind)) {
+            failureKey = shared;
+          }
         }
-        queue.TryEnqueue([weak, url, refusal, error] {
+        queue.TryEnqueue([weak, url, refusal, failureKey] {
           auto window = weak.get();
           if (!window) return;
           auto& page = window->settings();
@@ -2291,9 +2296,7 @@ winrt::fire_and_forget SettingsPage::OpenCustomerPortal() {
                 InfoBarSeverity::Error);
             return;
           }
-          page.accountSnackbar_.Show(
-              error.empty() ? Loc("something_went_wrong") : winrt::to_hstring(error),
-              InfoBarSeverity::Error);
+          page.accountSnackbar_.Show(Loc(failureKey), InfoBarSeverity::Error);
         });
       });
   co_return;
