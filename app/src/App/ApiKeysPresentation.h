@@ -462,8 +462,12 @@ class Model {
 enum class CreateStep { Name, Creating, Created };
 
 // Whether a create's answer reloads the page's list: the server has a key it
-// made whether or not the sheet showed it.
-inline bool ReloadsListAfter(const CreateOutcome& outcome) { return outcome.ok; }
+// made whether or not the sheet showed it, and a create whose outcome is
+// unknown may have made one the sheet never showed, which the list then shows
+// so it can be deleted.
+inline bool ReloadsListAfter(const CreateOutcome& outcome) {
+  return outcome.ok || apierror::MayHaveTakenEffect(outcome.failureKind);
+}
 
 // The create sheet (ApiKeyCreateSheet in ApiKeysPage.cpp) as values: what it
 // shows and offers at each step, and the one copy of the key. UI thread only.
@@ -520,8 +524,16 @@ class CreateFlow {
   CreateStep step() const { return step_; }
   bool failed() const { return failed_; }
   bool closed() const { return closed_; }
-  // the line under the name after a create that made no key, by its store key
-  const char* FailureKey() const { return "api_keys_create_failed"; }
+  // the line under the name after a create that made no key, by its store key:
+  // one whose outcome is unknown may have made a key whose secret can't be
+  // shown again, so it says it couldn't confirm and to delete a new key the
+  // list shows (owner decision 2); one that ran nothing says to sign in again
+  // or that the service is busy
+  const char* FailureKey() const {
+    if (apierror::MayHaveTakenEffect(failureKind_)) return "api_keys_create_outcome_unknown";
+    if (const char* shared = apierror::SharedKeyFor(failureKind_)) return shared;
+    return "api_keys_create_failed";
+  }
 
  private:
   CreateStep step_ = CreateStep::Name;

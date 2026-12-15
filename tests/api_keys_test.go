@@ -557,3 +557,17 @@ func TestApiKeysCreateSheetKeepsTheKeyOnce(t *testing.T) {
 		}
 	}
 }
+
+// The negative control: a create whose outcome is unknown that leaves the list
+// as it was, so a key the server may have made stays hidden, is caught (the
+// windows audit's WIN-12).
+func TestApiKeysPresentationRejectsAnUnknownCreateLeftUnlisted(t *testing.T) {
+	requireApiKeysFailure(t, func(source string) string {
+		return replaceApiOnce(t, "ApiKeysPresentation.h", source,
+			"return outcome.ok || apierror::MayHaveTakenEffect(outcome.failureKind);", "return outcome.ok;")
+	}, "FAIL outcome_unknown: the list is read again, so a key the create made shows")
+	requireApiKeysFailure(t, func(source string) string {
+		return replaceApiOnce(t, "ApiKeysPresentation.h", source,
+			`if (apierror::MayHaveTakenEffect(failureKind_)) return "api_keys_create_outcome_unknown";`, "")
+	}, "FAIL outcome_unknown: the name, saying it couldn't confirm the key was made")
+}
