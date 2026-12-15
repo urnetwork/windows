@@ -468,9 +468,9 @@ enum class ClaimNowRecheck {
 // What the claim sheet shows for a failed Claim now.
 struct ClaimNowFailure {
   // the line, when there is no text
-  std::string key;
+  std::string key = {};
   // shown as is when not empty
-  std::string text;
+  std::string text = {};
   ClaimNowRecheck recheck = ClaimNowRecheck::None;
 };
 

@@ -50,9 +50,9 @@ struct Words {
   // the call did not succeed
   bool failed = false;
   // the server's refusal as it wrote it, shown as is
-  std::string text;
+  std::string text = {};
   // else this line; "" for the sheet's own line
-  std::string key;
+  std::string key = {};
 };
 
 // A generated refusal carries its message as a string or, for some calls

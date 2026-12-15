@@ -56,8 +56,8 @@ func TestVerifySendNoticeWiring(t *testing.T) {
 		}
 	}
 	loginPage := read("LoginPage.cpp")
-	if n := strings.Count(loginPage, "ShowVerifySendError(r.verify_send)"); n != 2 {
-		t.Errorf("LoginPage.cpp: the send error is shown after %d of the 2 verify routes (sign in, create)", n)
+	if n := strings.Count(loginPage, "ShowVerifySendError(r.verify_send)"); n != 3 {
+		t.Errorf("LoginPage.cpp: the send error is shown after %d of the 3 verify routes (sign in, create, the create's resend)", n)
 	}
 	if !strings.Contains(loginPage, "ShowVerifySendError(notice)") {
 		t.Error("LoginPage.cpp: the resend does not show the send error")

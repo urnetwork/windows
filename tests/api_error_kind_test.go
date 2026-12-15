@@ -38,6 +38,28 @@ func apiSpecProgram(t *testing.T, spec, header string, mutate func(string) strin
 		if err := os.WriteFile(filepath.Join(includeDir, header), []byte(content), 0600); err != nil {
 			t.Fatal(err)
 		}
+		// An app header that includes the mutated one looks in its own
+		// directory first: a copy of it beside the mutated header includes
+		// that, rather than the production one a second time.
+		appDir := filepath.Join(root, "app", "src", "App")
+		entries, err := os.ReadDir(appDir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, entry := range entries {
+			if filepath.Ext(entry.Name()) != ".h" || entry.Name() == header {
+				continue
+			}
+			including, err := os.ReadFile(filepath.Join(appDir, entry.Name()))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Contains(string(including), `#include "`+header+`"`) {
+				if err := os.WriteFile(filepath.Join(includeDir, entry.Name()), including, 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
 		// -iquote: the spec's quoted include finds the mutated header ahead of the app's -I
 		args = append(args, "-iquote", includeDir)
 	}
