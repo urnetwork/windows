@@ -2773,12 +2773,19 @@ void SettingsPage::OnSendFeedback(IInspectable const&, RoutedEventArgs const&) {
         // turned a 401 into "Thanks for the feedback!".
         const std::string errorKind = urnet::feedbackSendErrorKindFor(result, err.value_or(""));
         const bool ok = errorKind.empty();
-        if (!ok) LogWarn("settings: sendFeedback failed: {} ({})", errorKind, err.value_or(""));
+        // the sdk's kind of the call's failure, read here on the sdk's thread
+        // (the feedback's own kind above folds every call failure into one)
+        const apierror::ApiFailure failure = apierror::FailureOf(err);
+        const FeedbackSendFailure failureLine = FeedbackSendFailureFor(failure.kind);
+        if (!ok) {
+          LogWarn("settings: sendFeedback failed: {} {} ({})", errorKind, failure.kind,
+                  err.value_or(""));
+        }
         // The SERVER's feedback id is what ties an upload to the report support
         // will actually read. A client-minted id correlates with nothing.
         std::string feedbackId;
         if (ok && result->feedback_id) feedbackId = *result->feedback_id;
-        queue.TryEnqueue([weak, ok, attachLogs, feedbackId, sentRating, sentText,
+        queue.TryEnqueue([weak, ok, failureLine, attachLogs, feedbackId, sentRating, sentText,
                           sentEmailReason] {
           auto self = weak.get();
           if (!self) return;
@@ -2787,7 +2794,9 @@ void SettingsPage::OnSendFeedback(IInspectable const&, RoutedEventArgs const&) {
           if (!ok) {
             // every failure kind reads as the app's own line, never the
             // transport error's text (it used to show it raw)
-            page.settingsSnackbar().Show(Loc("error_sending_feedback"), InfoBarSeverity::Error);
+            page.settingsSnackbar().Show(Loc(failureLine.lineKey),
+                                         failureLine.unconfirmed ? InfoBarSeverity::Warning
+                                                                 : InfoBarSeverity::Error);
             return;
           }
           // the email's answer went with this feedback; a reason a newer link

@@ -1,11 +1,13 @@
-// The feedback form's Send button, decided pure so
-// tools/feedback-send-tests.cpp can pin it on any host against the header the
-// app compiles.
+// The feedback form's Send button, and the line a send that did not go
+// through shows, decided pure so tools/feedback-send-tests.cpp can pin them on
+// any host against the header the app compiles.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
 #include <string_view>
+
+#include "ApiErrorKind.h"
 
 namespace urnw {
 
@@ -29,6 +31,22 @@ struct FeedbackSendButton {
 inline FeedbackSendButton FeedbackSendButtonFor(bool sending, bool formSendable) {
   if (sending) return {false, "feedback_sending"};
   return {formSendable, "send"};
+}
+
+// What a send that did not go through says, on the window-level snackbar. The
+// form keeps its text and rating either way, so Send is the retry.
+struct FeedbackSendFailure {
+  // store key of the line
+  std::string_view lineKey;
+  // the feedback may have arrived: a warning rather than an error
+  bool unconfirmed;
+};
+
+// `callKind` is the sdk's kind of the call's failure (apierror::FailureOf),
+// "" when the server answered and refused it.
+inline FeedbackSendFailure FeedbackSendFailureFor(std::string_view callKind) {
+  static_cast<void>(callKind);
+  return {"error_sending_feedback", false};
 }
 
 }  // namespace urnw
