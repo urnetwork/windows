@@ -2706,7 +2706,11 @@ maneira certa</value>
   </data>
   <data name="data_low_body" xml:space="preserve">
     <value>Restam {0}. Os dados gratuitos são renovados dentro de {1}. O UR Pro acrescenta 10 TiB por mês.</value>
-    <comment>Body of the low-data banner (data_low_title) and of its notification. {remaining} is the free data left today, preformatted with its unit (e.g. 1.2 GiB); {time} is the time left until the free data is granted again at 00:00 UTC, as a compact duration (e.g. 5h 12m), as in insufficient_balance_refreshes_in. Keep UR Pro and TiB as they are.</comment>
+    <comment>Body of the low-data banner (data_low_title), whose action is Get Pro. The notification has its own body without the Pro line (data_low_notification_body). {remaining} is the free data left today, preformatted with its unit (e.g. 1.2 GiB); {time} is the time left until the free data is granted again at 00:00 UTC, as a compact duration (e.g. 5h 12m), as in insufficient_balance_refreshes_in. Keep UR Pro and TiB as they are.</comment>
+  </data>
+  <data name="data_low_notification_body" xml:space="preserve">
+    <value>Restam {0}. Os dados gratuitos são renovados dentro de {1}.</value>
+    <comment>Body of the low-data notification only (its title is data_low_title). The banner keeps data_low_body, with its Get Pro line; the notification states only the balance and the refresh time, with no Pro line (owner decision 12, 2026-12-16). {remaining} is the free data left today, preformatted with its unit (e.g. 1.2 GiB); {time} is the time left until the free data is granted again at 00:00 UTC, as a compact duration (e.g. 5h 12m), as in insufficient_balance_refreshes_in. It can show on a lock screen.</comment>
   </data>
   <data name="data_low_title" xml:space="preserve">
     <value>A maior parte dos dados gratuitos de hoje já foi utilizada</value>
@@ -8006,8 +8010,8 @@ executado em dispositivos da comunidade numa grande seleção de países.</value
     <comment>Local reminder notification, after 14 or 30 days without a connection on this device, when the connection fixes reached the device's platform after its last connection. The placeholder is the platform's product name (Android, iOS, macOS, Windows or Linux); keep it as it is.</comment>
   </data>
   <data name="reengage_reminder_connection_region" xml:space="preserve">
-    <value>A nova definição Região de ligação ajuda-o a ligar-se a partir da China continental.</value>
-    <comment>Local reminder notification, after 14 or 30 days without a connection, for a device whose region is mainland China, once the Connection region setting reached its platform. 'Connection region' is the setting's name in the app (keep it identical to the app's label).</comment>
+    <value>Teve dificuldades em ligar-se antes? Experimente a nova definição Região de ligação em DNS personalizado.</value>
+    <comment>Local reminder notification, after 14 or 30 days without a connection, for a device in a region the Connection region setting is for (the sdk decides), once that setting reached its platform. It shows on the lock screen: never name a country, a place, or anything being blocked. 'Connection region' is the setting's name in the app (keep it identical to the app's label); 'Custom DNS' is the title of the screen that holds the setting (keep it identical to custom_dns).</comment>
   </data>
   <data name="reengage_reminder_neutral" xml:space="preserve">
     <value>O URnetwork está pronto quando precisar. Basta um toque para se ligar.</value>
@@ -8062,16 +8066,16 @@ executado em dispositivos da comunidade numa grande seleção de países.</value
     <comment>A bullet point in the introduction view that describes how much extra bandwidth you can earn by referring a friend.</comment>
   </data>
   <data name="refer_and_earn" xml:space="preserve">
-    <value>Indique e ganhe</value>
-    <comment>Account Screen</comment>
+    <value>Convidar amigos</value>
+    <comment>Account: the title of the Referrals page and of the Account row or menu item that opens it, where a user shares their referral code. A plain invitation: never mention earning, money or rewards (the reward is stated in refer_friends_detail).</comment>
   </data>
   <data name="refer_friends_code_hint" xml:space="preserve">
     <value>Partilhe o seu código. Os amigos introduzem-no ao criar a conta.</value>
     <comment>Refer overlay</comment>
   </data>
   <data name="refer_friends_detail" xml:space="preserve">
-    <value>Mais ligações ajudam a nossa comunidade a permanecer anónima (e ajudam-no a ganhar!)</value>
-    <comment>Refer overlay</comment>
+    <value>Convide um amigo: cada um recebe mais 3 GiB por dia depois de ele usar a app em 2 dias.</value>
+    <comment>Referral sheet: the line under the heading that says what a referral gives. 3 GiB is the extra free data each side gets every day (pro.yml referral.bonus_per_referral and referred_bonus); it starts once the invited friend has used the app on 2 different days (the referral claim rule). Keep GiB as it is. Never mention earning or money.</comment>
   </data>
   <data name="refer_friends_header" xml:space="preserve">
     <value>Recomendar amigos</value>

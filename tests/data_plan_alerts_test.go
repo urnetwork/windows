@@ -323,6 +323,8 @@ func TestDataPlanAlertsWindowWiring(t *testing.T) {
 		"urnw::planalerts::DataLow(balance_.loaded, balance_.isPro,",
 		"urnw::App().DataLowNoticeClosedToday()",
 		`bar.Title(Loc("data_low_title"));`,
+		// the notice keeps the body with its Get Pro line (decision 12)
+		"bar.Message(hstring{urnw::DataLowBodyText(balance_)});",
 		"const std::optional<int64_t> end = urnw::ProEndingEnd(balance_, now);",
 		"const bool due = urnw::ProEndingDueAt(balance_, now);",
 		`bar.Message(Loc("pro_ending_body"));`)
@@ -368,10 +370,13 @@ func TestDataPlanAlertsControllerWiring(t *testing.T) {
 		"const int64_t today = planalerts::UtcDay(now);",
 		"planalerts::DataLowNotifies(low, dataPlanAlertsOn_, true, InBackground(), today,",
 		"ReengageNotificationsPermitted()",
+		// owner decision 12 (2026-12-16): the tray's own body, with no Pro line
+		`tray_.ShowBalloon(Localized("data_low_title"), DataLowNotificationBodyText(snapshot), kBalloonDataLow);`,
 		"SaveAppPref(kDataLowNotifiedDayPrefKey, today);",
 		"planalerts::ProEndingNotifies(ending, ProEndingNotifiesFor(snapshot, now), dataPlanAlertsOn_, true,",
 		"const std::optional<int64_t> end = ProEndingEnd(snapshot, now);",
 		"SaveAppPref(kProEndingNotifiedEndPrefKey, *end);")
+	requireNone(t, "AppController::ObserveDataPlanAlerts", observe, "DataLowBodyText(")
 	// P12: renewed or over, the Pro ending notification is taken down
 	quitRequireSequence(t, "AppController::ObserveDataPlanAlerts", observe,
 		regexp.QuoteMeta("const bool ending = ProEndingDueAt(snapshot, now);"),

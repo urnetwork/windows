@@ -512,6 +512,7 @@ data_info_why
 data_limit_held_notice
 data_limit_reached
 data_low_body
+data_low_notification_body
 data_low_title
 data_usage
 days_ago_abbrev
