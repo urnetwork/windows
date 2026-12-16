@@ -65,6 +65,12 @@ constexpr int kBalloonReengageReminder = 4;
 // A device joined the hotspot proxy (sdk PROXY-DEVICES.md): its click opens
 // the window on Settings with the Hotspot proxy sheet shown.
 constexpr int kBalloonHotspotProxyDeviceJoined = 6;
+// Low data, a free plan's (DataPlanAlerts.h): its click opens the window,
+// whose connect column has the notice with Get Pro.
+constexpr int kBalloonDataLow = 7;
+// A Pro that ends without renewing (DataPlanAlerts.h): its click opens
+// Account's plan pane, where the plan and its Renew are.
+constexpr int kBalloonProEnding = 8;
 std::unique_ptr<AppController> g_app;
 
 // The controller, and the SdkHost in it, outlive a thread still running inside
@@ -114,6 +120,31 @@ constexpr char kTrialReminderShownIdPrefKey[] = "trial_reminder_shown_id";
 // The service's last failsafe stop was said (FailsafeNotice.h), in
 // app_prefs.json: a restart of the app does not say it again.
 constexpr char kFailsafeAnnouncedPrefKey[] = "failsafe_announced";
+// "Data and plan alerts" in app_prefs.json (AppController::DataPlanAlertsOn),
+// and what keeps each alert to its once (DataPlanAlerts.h): the UTC day the
+// low data notification went out, the UTC days each notice was closed and
+// each notice's alert.*.shown event last counted, and the Pro end the Pro
+// ending notification was for (unix seconds).
+constexpr char kDataPlanAlertsPrefKey[] = "data_plan_alerts";
+constexpr char kDataLowNotifiedDayPrefKey[] = "data_low_notified_day";
+constexpr char kDataLowClosedDayPrefKey[] = "data_low_closed_day";
+constexpr char kDataLowShownDayPrefKey[] = "data_low_shown_day";
+constexpr char kProEndingNotifiedEndPrefKey[] = "pro_ending_notified_end";
+constexpr char kProEndingClosedDayPrefKey[] = "pro_ending_closed_day";
+constexpr char kProEndingShownDayPrefKey[] = "pro_ending_shown_day";
+
+// An integer app preference, nullopt when absent or not one.
+std::optional<int64_t> PrefInt(nlohmann::json const& prefs, const char* key) {
+  const auto found = prefs.find(key);
+  if (found == prefs.end() || !found->is_number_integer()) return std::nullopt;
+  return found->get<int64_t>();
+}
+
+// The wall clock in unix seconds: the alerts' days and ends.
+int64_t NowUnixSeconds() {
+  return std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch())
+      .count();
+}
 
 // The dwell's clock (SlowInternet.h): monotonic, in milliseconds. It runs
 // through a sleep (QueryPerformanceCounter).
@@ -185,6 +216,8 @@ void AppController::Start() {
     if (tag == kBalloonTrialReminder) OpenAccountPlan();
     if (tag == kBalloonClientLimit) ShowWindow(nullptr);
     if (tag == kBalloonLowDataWarning) ShowWindow(nullptr);
+    if (tag == kBalloonDataLow) ShowWindow(nullptr);
+    if (tag == kBalloonProEnding) OpenAccountPlan();
     // the notification's link, by the route a protocol activation's takes
     if (tag == kBalloonHotspotProxyDeviceJoined) {
       OpenHotspotProxyLink(proxyJoinLink_.empty() ? std::string(urnet::HotspotProxyDevicesLink) : proxyJoinLink_);
@@ -392,6 +425,15 @@ void AppController::Start() {
     const nlohmann::json prefs = LoadAppPrefs();
     trialReminderOn_ = prefs.value(kTrialReminderPrefKey, true);
     trialReminder_ = TrialReminderFromPrefs(prefs);
+    // The data and plan alerts' switch (on by default) and their once-keys
+    // (DataPlanAlerts.h), applied with each balance (ObserveDataPlanAlerts).
+    dataPlanAlertsOn_ = prefs.value(kDataPlanAlertsPrefKey, true);
+    dataLowNotifiedDay_ = PrefInt(prefs, kDataLowNotifiedDayPrefKey);
+    dataLowClosedDay_ = PrefInt(prefs, kDataLowClosedDayPrefKey);
+    dataLowShownDay_ = PrefInt(prefs, kDataLowShownDayPrefKey);
+    proEndingNotifiedEnd_ = PrefInt(prefs, kProEndingNotifiedEndPrefKey);
+    proEndingClosedDay_ = PrefInt(prefs, kProEndingClosedDayPrefKey);
+    proEndingShownDay_ = PrefInt(prefs, kProEndingShownDayPrefKey);
   }
 
   // Subscription balance / plan store (Api::subscriptionBalance + polling).
@@ -429,6 +471,8 @@ void AppController::Start() {
       clientLimitBalanceLoaded_ = true;
       clientLimitBalancePro_ = snapshot.isPro;
     }
+    // the tray's low data and Pro ending notifications (DataPlanAlerts.h)
+    ObserveDataPlanAlerts(snapshot);
     if (windowVisible_ && window_) {
       if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
         self->SetInsufficientBalance(insufficientBalance_);
@@ -756,6 +800,11 @@ void AppController::OnAuthState(AuthState state, const std::string& error) {
     tray_.HideBalloon(kBalloonTrialReminder);
     KeepTrialReminder(substate::TrialReminderKept{});
   }
+  // A sign-out takes down the Pro ending notification too: it was the signed
+  // out network's (P12). The alerts' switch stays as the user set it (P13).
+  if (state == AuthState::LoggedOut && wasLoggedIn) {
+    tray_.HideBalloon(kBalloonProEnding);
+  }
   // The network's Pro features in use follow the sign-in as well
   // (ProFeaturesNotice.h): one controller per sign-in, so its notice alerts
   // once per sign-in and a dismissal ends with it. Opened at sign-in (at launch
@@ -1002,6 +1051,101 @@ void AppController::OpenEarningsKeyScreen() {
   }
 }
 
+// ---- the data and plan alerts (DataPlanAlerts.h) ---------------------------------
+
+void AppController::SetDataPlanAlertsOn(bool on) {
+  dataPlanAlertsOn_ = on;
+  SaveAppPref(kDataPlanAlertsPrefKey, on);
+  LogInfo("app: data and plan alerts {}", on ? "switched on" : "switched off");
+  // switched off, the notifications showing go too (P13); the tray keeps none
+  // pending to cancel
+  if (!on) {
+    tray_.HideBalloon(kBalloonDataLow);
+    tray_.HideBalloon(kBalloonProEnding);
+  }
+}
+
+bool AppController::DataLowNoticeClosedToday() const {
+  return dataLowClosedDay_ == planalerts::UtcDay(NowUnixSeconds());
+}
+
+void AppController::CloseDataLowNotice() {
+  const int64_t today = planalerts::UtcDay(NowUnixSeconds());
+  LogInfo("app: low data notice -> closed for the rest of the UTC day");
+  dataLowClosedDay_ = today;
+  SaveAppPref(kDataLowClosedDayPrefKey, today);
+}
+
+void AppController::CloseProEndingNotice() {
+  const int64_t today = planalerts::UtcDay(NowUnixSeconds());
+  LogInfo("app: Pro ending notice -> closed for the rest of the UTC day");
+  proEndingClosedDay_ = today;
+  SaveAppPref(kProEndingClosedDayPrefKey, today);
+}
+
+bool AppController::CountDataLowShown() {
+  const int64_t today = planalerts::UtcDay(NowUnixSeconds());
+  if (!planalerts::AlertShownCounts(dataLowShownDay_, today)) return false;
+  dataLowShownDay_ = today;
+  SaveAppPref(kDataLowShownDayPrefKey, today);
+  return true;
+}
+
+bool AppController::CountProEndingShown() {
+  const int64_t today = planalerts::UtcDay(NowUnixSeconds());
+  if (!planalerts::AlertShownCounts(proEndingShownDay_, today)) return false;
+  proEndingShownDay_ = today;
+  SaveAppPref(kProEndingShownDayPrefKey, today);
+  return true;
+}
+
+void AppController::ObserveDataPlanAlerts(BalanceSnapshot const& snapshot) {
+  if (!snapshot.loaded) return;
+  const int64_t now = NowUnixSeconds();
+  const int64_t today = planalerts::UtcDay(now);
+  // Windows' switches for the app's notifications: read only when one would
+  // go out (a registry read)
+  const auto permitted = [] { return ReengageNotificationsPermitted(); };
+
+  // low data, a free plan: once a UTC day, while the window is out of sight
+  const bool low = planalerts::DataLow(snapshot.loaded, snapshot.isPro, snapshot.startBalanceByteCount,
+                                       snapshot.availableByteCount);
+  if (!low) {
+    // new data arrived, or the plan is Pro now: the notification is over
+    tray_.HideBalloon(kBalloonDataLow);
+  } else if (planalerts::DataLowNotifies(low, dataPlanAlertsOn_, true, InBackground(), today,
+                                         dataLowNotifiedDay_) &&
+             permitted()) {
+    const bool posted = tray_.ShowBalloon(Localized("data_low_title"), DataLowBodyText(snapshot), kBalloonDataLow);
+    LogInfo("app: the low data notification {}", posted ? "was posted" : "could not be posted");
+    // one that went out is today's; the shell's refusal is tried again
+    if (posted) {
+      dataLowNotifiedDay_ = today;
+      SaveAppPref(kDataLowNotifiedDayPrefKey, today);
+    }
+  }
+
+  // a year of Pro that ends without renewing: once per end, from 14 days
+  // before it (a coin's year not before its paid term ends); only a gift's, a
+  // grant's or a store's (P7), never a coin's year's or x402's
+  const std::optional<int64_t> end = ProEndingEnd(snapshot, now);
+  const bool ending = ProEndingDueAt(snapshot, now);
+  if (!ending) {
+    // renewed, or over: the notification is over too (P12)
+    tray_.HideBalloon(kBalloonProEnding);
+  } else if (planalerts::ProEndingNotifies(ending, ProEndingNotifiesFor(snapshot, now), dataPlanAlertsOn_, true,
+                                           *end, proEndingNotifiedEnd_) &&
+             permitted()) {
+    const bool posted =
+        tray_.ShowBalloon(ProEndingTitleText(*end), Localized("pro_ending_body"), kBalloonProEnding);
+    LogInfo("app: the Pro ending notification {}", posted ? "was posted" : "could not be posted");
+    if (posted) {
+      proEndingNotifiedEnd_ = *end;
+      SaveAppPref(kProEndingNotifiedEndPrefKey, *end);
+    }
+  }
+}
+
 // ---- the trial reminder (SubscriptionState.h) -----------------------------------
 
 void AppController::SetTrialReminderOn(bool on) {
@@ -1206,8 +1350,9 @@ void AppController::ShowRefusalNotice(bool dataLimit) {
   const char* line = urnw::datainfo::TrafficLineKey(
       dataLimit, urnw::balance::TrafficLineFor(connectRequested_, facts.routesInstalled,
                                                gesture::WfpInForce(facts)));
+  // what the traffic is doing, else what Pro adds or a data pack does
   tray_.ShowBalloon(Localized(urnw::datainfo::AlertTitleKey(dataLimit)),
-                    line ? Localized(line) : std::wstring{});
+                    Localized(line ? line : urnw::datainfo::OutOfDataBodyKey(dataLimit)));
 }
 
 void AppController::PublishDataLimit() {
@@ -1364,6 +1509,13 @@ bool AppController::InBackground() const { return !windowVisible_ || !windowFocu
 // ---- the low-data warning (sdk LowDataWarningForBalance) ---------------------
 
 void AppController::OnLowDataWarning(const urnet::LowDataWarning& warning) {
+  // a free plan's low data is the low data notice's (DataPlanAlerts.h, a
+  // fifth of the day's data and Get Pro), so the sdk's warning is a Pro
+  // plan's alone: one notice for one thing
+  if (!planalerts::SdkLowDataWarningShows(balance_.Current().isPro)) {
+    LogInfo("app: low data warning ({}) left to the low data notice: the plan is free", warning.Kind);
+    return;
+  }
   // the amount as the usage bar and the data sheet print it
   const std::wstring amount = Widen(FormatByteCountCompact(warning.AvailableByteCount));
   const int64_t percent = warning.AvailablePercent;

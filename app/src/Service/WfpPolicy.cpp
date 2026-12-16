@@ -246,11 +246,12 @@ std::vector<WfpFilterSpec> BuildFilterSet(WfpState state, const WfpConfig& cfg) 
   //    back except an elevated `urnetworkd revert`. This is R1 expressed in
   //    WFP, and it mirrors WireGuard's permitWireGuardService.
   //
-  //    Deliberately NOT the app (URnetwork.exe). The app does its own platform
-  //    HTTP for account/auth screens, so while ARMED those calls fail — which
-  //    is what a kill switch means, and permitting the app would put real user
-  //    traffic on the physical NIC in the clear. Connecting adds the exact UI
-  //    bootstrap image below so discovery can complete before capture.
+  //    The app (URnetwork.exe) has its own permit below, in every state that
+  //    installs a policy, Armed included (owner, 2026-12-15: "Permit the app's
+  //    API calls"; the monetize spec's P20 and connect/CODESTYLE.md "Operator
+  //    services are excluded from the tunnel"). The app's own platform calls
+  //    (sign-in, the plan, redeem, the welcome offer) reach the API while the
+  //    kill switch holds the machine; every other process stays blocked.
   if (!cfg.service_image_path.empty()) {
     for (WfpLayer l : {WfpLayer::ConnectV4, WfpLayer::RecvAcceptV4}) {
       f.push_back(Spec("urnetwork-permit-service-v4", l, WfpSublayer::Baseline,
@@ -263,9 +264,13 @@ std::vector<WfpFilterSpec> BuildFilterSet(WfpState state, const WfpConfig& cfg) 
   }
 
   // The UI owns discovery/auth calls during bootstrap and has its own SDK.
-  // Permit only the installed image during Connecting/Connected; Armed still
-  // excludes it. This pairs with the app's physical-interface socket binding.
-  if (AttemptsConnection(state) && !cfg.app_image_path.empty()) {
+  // Permit the exact installed image in Armed, Connecting and Connected (P20:
+  // an app's own API and connect calls never go through the tunnel and are
+  // never held by it, the owner preferring the whole app exempt to any part of
+  // it held). Only that image: no other process, the app's browser and
+  // WebView2 (msedgewebview2.exe, its own image) included. This pairs with
+  // the app's physical-interface socket binding while a tunnel is up.
+  if (!cfg.app_image_path.empty()) {
     for (WfpLayer l : {WfpLayer::ConnectV4, WfpLayer::RecvAcceptV4}) {
       f.push_back(Spec("urnetwork-permit-app-v4", l, WfpSublayer::Baseline,
                        false, kWeightMax, {CondAppId(cfg.app_image_path)}));
@@ -551,9 +556,10 @@ std::vector<WfpFilterSpec> BuildFilterSet(WfpState state, const WfpConfig& cfg) 
                      WfpSublayer::Dns, false, kWeightMax, std::move(c)));
   }
 
-  // The same exact UI identity must pass the higher-priority DNS sublayer
-  // during bootstrap and while connected. The Armed policy retains its block.
-  if (AttemptsConnection(state) && !cfg.app_image_path.empty()) {
+  // The same exact UI identity must pass the higher-priority DNS sublayer in
+  // every state with a policy (its egress resolver's queries leave
+  // URnetwork.exe itself). Every other process keeps the Armed block.
+  if (!cfg.app_image_path.empty()) {
     std::vector<WfpCondition> c;
     PushUdpTcp(c);
     c.push_back(CondRemotePort(kPortDns));

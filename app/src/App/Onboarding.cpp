@@ -208,9 +208,16 @@ void Onboarding::Show() {
 }
 
 void Onboarding::ShowOffer() {
+  // an email's offer link
+  ShowOffer(URNET_PAYWALL_ENTRY_POINT_EMAIL_LINK, "final_screen");
+}
+
+void Onboarding::ShowOffer(std::string paywallEntryPoint, std::string offerSurface) {
   if (!built_) Build();
   visible_ = true;
   standalone_ = true;
+  standaloneEntryPoint_ = std::move(paywallEntryPoint);
+  standaloneSurface_ = std::move(offerSurface);
   offerEnabled_ = true;
   offerIssued_ = true;  // the link's offer already exists: never re-issued
   planPaywallShown_ = false;
@@ -585,15 +592,16 @@ void Onboarding::ShowStep(int step) {
   }
   if (step_ == kOnboardingStepOffer && !offerPaywallShown_ && Sdk().eventsReady()) {
     offerPaywallShown_ = true;
-    Sdk().events().PaywallShown(standalone_ ? URNET_PAYWALL_ENTRY_POINT_EMAIL_LINK
-                                            : URNET_PAYWALL_ENTRY_POINT_ONBOARDING_OFFER,
+    Sdk().events().PaywallShown(standalone_ ? standaloneEntryPoint_
+                                            : std::string(URNET_PAYWALL_ENTRY_POINT_ONBOARDING_OFFER),
                                 "", balance_.offer.active);
   }
   if (step_ == kOnboardingStepOffer) {
     ApplyPrices();
     if (Sdk().eventsReady()) {
       const OfferView& offer = balance_.offer;
-      Sdk().events().OfferScreenShown("final_screen", balance_.offerExperimentId,
+      Sdk().events().OfferScreenShown(standalone_ ? standaloneSurface_ : std::string("final_screen"),
+                                      balance_.offerExperimentId,
                                       balance_.offerVariant, balance_.tier.name, offer.firstYear,
                                       offer.currency, OfferExpiresInSeconds(offer));
     }

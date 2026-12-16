@@ -38,7 +38,9 @@ interface settings and the BFE filter conditions, not only owner booleans:
 - Explicit Armed survives pending capture and armed rollback; deliberate disarm
   removes its policy. Off/Armed/Connecting/Armed/Off uses fresh bounded Winsock
   connections to documentation-only `203.0.113.254:9`: access denial must follow
-  Armed and the exact UI image permit must remove that denial in Connecting.
+  Armed for a program that is not the UI image, and the exact UI image's permit
+  must remove that denial in Armed and Connecting alike (P20: the app's own API
+  calls are never held).
   A non-denied timeout/unreachable result is not Internet reachability.
 - An abruptly terminated dual-stack child proves process-owned cleanup without
   destructors. Each child has a kill-on-close Job Object and a 60-second budget;

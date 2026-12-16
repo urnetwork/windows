@@ -816,27 +816,39 @@ void RunCase(const std::string& name, const std::wstring& readyEvent) {
   CaptureReadiness readiness([&] { return now; });
   if (name == "waiting-native" || name == "armed-policy") {
     if (name == "armed-policy") {
-      // The harness is the UI, NOT the service exemption, for this discriminator.
+      // The harness is NOT the service exemption, for this discriminator. First
+      // it is an ordinary program (the UI image is another one), which Armed
+      // denies; then it is the UI image, which Armed permits (P20, owner
+      // 2026-12-15: the app's own API calls are never held).
       wchar_t systemDirectory[MAX_PATH]{};
       Check(::GetSystemDirectoryW(systemDirectory, MAX_PATH) != 0, "cannot find synthetic service image");
       machine.config.service_image_path = std::filesystem::path(systemDirectory) / L"cmd.exe";
-      machine.config.app_image_path = ExePath();
+      machine.config.app_image_path = std::filesystem::path(systemDirectory) / L"notepad.exe";
       Check(!ConnectDenied(), "baseline socket already access-denied; enforcement control unavailable");
       machine.armed = true;
       Check(machine.policy.Apply(WfpState::Armed, machine.config), "cannot arm explicit policy");
       Check(ConnectDenied(), "Armed did not deny unpermitted test image");
+      machine.config.app_image_path = ExePath();
+      Check(machine.policy.Apply(WfpState::Armed, machine.config), "cannot arm with the UI image");
+      Check(!ConnectDenied(), "Armed denied the exact UI image");
     }
     const auto result = ApplyCapture(readiness, {}, [&](CaptureStage stage) { return machine.Apply(stage); },
                                     [&] { machine.Rollback(); });
     Check(result == CaptureResult::Waiting && machine.applies == 0, "unproved readiness changed the OS");
     machine.CheckNoCapture();
     if (machine.armed) {
-      Check(machine.policy.Apply(WfpState::Connecting, machine.config), "cannot open exact UI bootstrap permit");
+      Check(machine.policy.Apply(WfpState::Connecting, machine.config), "cannot open the Connecting policy");
       CheckPolicy(WfpState::Connecting, machine.config);
       Check(!ConnectDenied(), "Connecting denied exact UI image");
       CheckCaptureRoutes(machine.adapter->Luid(), false, false);
       Check(machine.policy.Apply(WfpState::Armed, machine.config), "cannot restore Armed");
-      Check(ConnectDenied(), "Armed retained the Connecting UI exception");
+      Check(!ConnectDenied(), "Armed dropped the exact UI image's permit");
+      // and a program that is not the UI image is still held by it
+      wchar_t otherDirectory[MAX_PATH]{};
+      Check(::GetSystemDirectoryW(otherDirectory, MAX_PATH) != 0, "cannot find another image");
+      machine.config.app_image_path = std::filesystem::path(otherDirectory) / L"notepad.exe";
+      Check(machine.policy.Apply(WfpState::Armed, machine.config), "cannot re-arm without the UI image");
+      Check(ConnectDenied(), "Armed permitted a program that is not the UI image");
       machine.policy.Revert();
       machine.armed = false;
       machine.CheckNoCapture();

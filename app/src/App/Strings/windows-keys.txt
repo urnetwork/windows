@@ -499,6 +499,8 @@ data_info_used
 data_info_why
 data_limit_held_notice
 data_limit_reached
+data_low_body
+data_low_title
 data_usage
 days_ago_abbrev
 default_daily_data
@@ -1150,6 +1152,11 @@ onboarding_step_of
 open_urnetwork
 opening_wallet_in_browser
 or
+out_of_data_buy_data
+out_of_data_buy_data_disconnect_note
+out_of_data_free_body
+out_of_data_free_title
+out_of_data_pro_body
 password_label
 password_must_be_at_least_12_characters_long
 password_reset_link_sent_to
@@ -1204,6 +1211,8 @@ private_extender_hint
 private_extender_ip
 private_extender_secret
 private_network
+pro_ending_body
+pro_ending_title
 pro_features_in_use
 pro_features_stopped
 pro_features_stopped_message
@@ -1468,6 +1477,8 @@ sessions_unsupported
 set_coldkey
 set_coldkey_to_get_paid
 settings
+settings_data_plan_alerts
+settings_data_plan_alerts_description
 settings_trial_reminder
 settings_trial_reminder_description
 share
@@ -1720,8 +1731,8 @@ upgrade_with_stripe
 urnetwork_status
 usdc_solana_network_only
 use_extender_settings
-use_wireguard_socks_https_proxy
-use_wireguard_socks_https_proxy_note
+use_on_tv_console_router
+use_on_tv_console_router_note
 used_data_key
 user_auth_input_placeholder
 user_auth_label

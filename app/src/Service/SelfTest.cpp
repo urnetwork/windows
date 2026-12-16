@@ -670,7 +670,7 @@ void TestFilterSet() {
         "Connected permits the v6 bypass ranges the v6 routes leave to the "
         "physical NIC");
 
-  // --- THE UI PROCESS: BOOTSTRAP AND CONNECTED ------------------------------
+  // --- THE UI PROCESS: ARMED, BOOTSTRAP AND CONNECTED -----------------------
   //
   // The app runs its own SDK instance, so once the tunnel is up its platform
   // traffic follows the route table into the tun and the UI cannot reach the
@@ -679,22 +679,25 @@ void TestFilterSet() {
   // egress to the physical NIC (TunnelStatus::egress_index4) and this permit
   // stops the weight-0 baseline floor blocking the result.
   //
-  // THESE FOUR CHECKS ARE THE GUARD ON THE OTHER HALF OF THAT TRADE. The owner's
-  // standing ruling is that ARMED permits urnetworkd and nothing else, so a kill
-  // switch cannot put user traffic on the physical NIC in the clear. Every
-  // fixture above now carries app_image_path, so "Armed does not have it" is a
-  // statement about the POLICY and not about the config.
+  // The owner's ruling (2026-12-15, the monetize spec's P20 and
+  // connect/CODESTYLE.md "Operator services are excluded from the tunnel"):
+  // the app's own API and connect calls are never held, in any state, the
+  // kill switch's Armed included, and exempting the whole app is preferred to
+  // holding part of it. So Armed permits urnetworkd and the exact URnetwork.exe
+  // image, and nothing else: every other program stays blocked (the
+  // local-routes matrix's controls). Every fixture above carries
+  // app_image_path, so these are statements about the POLICY.
   Check(CountName(connected, "urnetwork-permit-app-v4") == 2 &&
             CountName(connected, "urnetwork-permit-app-v6") == 2,
         "Connected permits URnetwork.exe at all four ALE layers — the app's own "
         "sdk instance can reach the platform off-tunnel while connected");
-  Check(!HasName(armed, "urnetwork-permit-app-v4") &&
-            !HasName(armed, "urnetwork-permit-app-v6") &&
-            !HasName(armed, "urnetwork-permit-app-dns-v4") &&
-            !HasName(armed, "urnetwork-permit-app-dns-v6"),
-        "ARMED DOES NOT PERMIT THE APP, even with app_image_path set. The armed "
-        "state permits urnetworkd and nothing else, so a kill switch cannot put "
-        "user traffic on the physical NIC in the clear");
+  Check(CountName(armed, "urnetwork-permit-app-v4") == 2 &&
+            CountName(armed, "urnetwork-permit-app-v6") == 2 &&
+            CountName(armed, "urnetwork-permit-app-dns-v4") == 1 &&
+            CountName(armed, "urnetwork-permit-app-dns-v6") == 1,
+        "ARMED PERMITS THE APP (P20): the exact URnetwork.exe image at all four "
+        "ALE layers and its in-process DNS, so its own API calls reach the "
+        "platform while the kill switch holds every other program");
   Check(CountName(connecting, "urnetwork-permit-app-v4") == 2 &&
             CountName(connecting, "urnetwork-permit-app-v6") == 2 &&
             CountName(connecting, "urnetwork-permit-app-dns-v4") == 1 &&
@@ -756,8 +759,9 @@ void TestFilterSet() {
           "lookup cannot be defeated by the DNS block");
   }
 
-  // Connecting preserves all Armed blocks and adds only bootstrap exceptions.
-  // Pin the complete multiset so a general application permit cannot creep in.
+  // Connecting preserves all Armed blocks and adds only the bootstrap host-DNS
+  // exception. Pin the complete multiset so a general application permit
+  // cannot creep in.
   {
     const std::multiset<std::string> a = Names(armed);
     const std::multiset<std::string> c = Names(connecting);
@@ -771,12 +775,9 @@ void TestFilterSet() {
           "transition only ever widens, so nothing permitted while armed is "
           "interrupted by a connection attempt starting",
           onlyInArmed.empty() ? "" : *onlyInArmed.begin());
-    const std::multiset<std::string> bootstrapPermits{
-        kHostResolverPermit, "urnetwork-permit-app-v4", "urnetwork-permit-app-v4",
-        "urnetwork-permit-app-v6", "urnetwork-permit-app-v6",
-        "urnetwork-permit-app-dns-v4", "urnetwork-permit-app-dns-v6"};
+    const std::multiset<std::string> bootstrapPermits{kHostResolverPermit};
     Check(onlyInConnecting == bootstrapPermits,
-          "Connecting adds only host DNS and the exact UI bootstrap image; "
+          "Connecting adds only host DNS (the app's permits are Armed's too); "
           "all Armed blocks remain present",
           std::format("{} extra filter(s): {}", onlyInConnecting.size(),
                       onlyInConnecting.empty() ? std::string("none")

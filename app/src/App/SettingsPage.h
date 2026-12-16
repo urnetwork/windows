@@ -413,6 +413,10 @@ class SettingsPage {
   // "Connection reminders" (ReengageInApp.h). Written by each read of the
   // sdk's switch, so it has an echo guard (applyingConnectionReminders_).
   winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch connectionReminders_{nullptr};
+  // "Data and plan alerts" (DataPlanAlerts.h): whether the tray posts the low
+  // data and Pro ending notifications. One writer (this toggle) and one reader
+  // (AppController), so no echo guard either.
+  winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch dataPlanAlerts_{nullptr};
   // The "Update" value row in the Device pane's version section (beta spec §5):
   // the running build plus the last check's outcome. ApplyUpdateCheck is the
   // one writer — the checker is the one source of that state.

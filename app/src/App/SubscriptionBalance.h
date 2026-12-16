@@ -52,6 +52,7 @@
 #include "CardPaymentReport.h"
 #include "ConfirmationPollGate.h"
 #include "CryptoPayPresentation.h"
+#include "DataPlanAlerts.h"
 #include "PlanView.h"
 #include "PricePresentation.h"
 #include "SdkHost.h"
@@ -85,6 +86,13 @@ struct BalanceSnapshot {
   // (FetchStripeTrial): 0 until they answer.
   PriceTierView tier;
   OfferView offer;
+  // The welcome offer was issued to the network: the plan response carried it,
+  // in any state, or an issue answered with it (SetOffer). The out-of-data
+  // upsell issues it only when it never was (DataPlanAlerts.h).
+  bool offerIssued = false;
+  // this session asked to issue it from out_of_data (NoteOfferIssueTried),
+  // answered or not: it is not asked again
+  bool offerIssueTried = false;
   std::string offerVariant;       // offer.in_app variant ("" when unassigned)
   std::string offerExperimentId;
   // The coins the server sells now (crypto-pay CONTRACT §2.2 crypto_assets),
@@ -100,12 +108,45 @@ struct BalanceSnapshot {
   // The network's latest one-time crypto credit still in its grace
   // (crypto_term): the renewal notice's dates. Empty when there is none.
   cryptopay::CryptoTermView cryptoTerm;
+  // A Pro plan's windows as GET /subscription/details reads them (their ends
+  // and whether their stores renew them), and whether a read answered this
+  // session: with the crypto term, the facts of the Pro ending notice
+  // (DataPlanAlerts.h, ProEndingEnd). Read for a Pro plan only.
+  std::vector<planalerts::ProWindow> proWindows;
+  bool proWindowsRead = false;
   // The sdk's subscription state (SubscriptionState.h): the payment failed
   // notice while a store retries a payment, and the free trial's status. Not
   // the raw balance: the tracker decides both, from every balance and the
   // details it reads. Nothing until it has.
   substate::SubscriptionStateView subscriptionState;
 };
+
+// When this plan's Pro ends without renewing (planalerts::NonRenewingProEnd),
+// unix seconds: from the details' windows current at `nowUnix`, and the crypto
+// term's grace end when it can stand alone. nullopt when any current window
+// renews (P21), or with nothing known.
+std::optional<int64_t> ProEndingEnd(BalanceSnapshot const& snapshot, int64_t nowUnix);
+
+// That end is a coin's year's (planalerts::ProEndIsCoinYear): never asked to
+// renew before its paid term ends (planalerts::ProEndingDue, P8).
+bool ProEndingIsCoinYear(BalanceSnapshot const& snapshot, int64_t nowUnix);
+
+// Pro ending is due now (planalerts::ProEndingDue): from 14 days before that
+// end, on a Pro plan, and for a coin's year not before the paid term the
+// balance's crypto_term names has ended (none read: never).
+bool ProEndingDueAt(BalanceSnapshot const& snapshot, int64_t nowUnix);
+
+// That end may post the tray's notification (planalerts::ProEndNotifies, P7):
+// a gift, a manual grant or a store's window ends then, never a coin's year
+// or x402 alone.
+bool ProEndingNotifiesFor(BalanceSnapshot const& snapshot, int64_t nowUnix);
+
+// The words of the data and plan alerts (DataPlanAlerts.h), the notices' and
+// the tray's alike: the low data body, with the free data left and when it
+// refreshes, and the Pro ending title, with its end's date in the user's
+// locale and time zone.
+std::wstring DataLowBodyText(BalanceSnapshot const& snapshot);
+std::wstring ProEndingTitleText(int64_t endUnix);
 
 // Confirmation-poll state, for the upgrade flow UI.
 struct BalancePollState {
@@ -246,6 +287,9 @@ class SubscriptionBalanceStore {
   // A freshly issued offer (POST /onboarding/offer/issue) lands here so every
   // plan surface prints it before the next poll. Publishes.
   void SetOffer(urnet::OnboardingOffer const& offer);
+  // The out-of-data upsell asked to issue the welcome offer (DataPlanAlerts.h
+  // OutOfDataRoute): once a session, answered or not.
+  void NoteOfferIssueTried() { snapshot_.offerIssueTried = true; }
 
   // ---- the subscription state (SubscriptionState.h) ---------------------------
   // The tracker's state changed: fires on the UI thread, after the change
@@ -328,6 +372,11 @@ class SubscriptionBalanceStore {
   urnet::ReferralNetworkUpdateCallback ReferralOutcomeCallback(ReferralNetworkUpdateHandler done);
   void Apply(urnet::SubscriptionBalanceResult const& result);
   void ApplyOffer(urnet::OnboardingOffer const& offer);
+  // GET /subscription/details for a Pro plan (planalerts::DetailsDue: once a
+  // session, again after 12 hours): its windows into snapshot_.proWindows, then
+  // published. A failed read keeps what the last one read; the next balance
+  // asks again.
+  void FetchSubscriptionDetails();
   // Pro with a positive balance: nothing left to poll for (macOS
   // isSupporterWithBalance).
   bool IsSupporterWithBalance() const {
@@ -386,6 +435,9 @@ class SubscriptionBalanceStore {
   bool timedOut_ = false;
   bool trialLoading_ = false;  // FetchStripeTrial in flight
   bool trialRead_ = false;     // the server answered this session's FetchStripeTrial
+  bool detailsLoading_ = false;  // FetchSubscriptionDetails in flight
+  // steady clock, when this session's details read last answered
+  std::optional<int64_t> detailsReadAtMillis_;
   // whether a confirmation runs, and its give-up budget in ACTIVE polling time
   ConfirmationPollGate gate_{kConfirmationBudgetMillis};
   uint32_t generation_ = 0;      // drops fetch results from a superseded session

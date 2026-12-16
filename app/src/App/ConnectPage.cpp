@@ -300,8 +300,8 @@ void ConnectPage::ApplyStrings() {
   // the failed state's Disconnect beside Retry (ApplyConnectStatus shows it)
   w_.ConnectFailedDisconnectButton().Content(LocBox("disconnect"));
   ApplyPeerCount(std::nullopt);   // seed the peers status line ("0 peers" + dot)
-  w_.BalanceWarning().Title(Loc("insufficient_balance"));
-  w_.BalanceWarning().Message(Loc("insufficient_balance_message"));
+  w_.BalanceWarning().Title(Loc("out_of_data_free_title"));
+  w_.BalanceWarning().Message(Loc("out_of_data_free_body"));
   w_.ConnectOptionsLabel().Text(Loc("connect_options"));
   w_.ModeAutoItem().Text(Loc("window_type_auto"));
   w_.ModeWebItem().Text(Loc("window_type_quality"));
@@ -1376,16 +1376,20 @@ void ConnectPage::ApplyConnectStatus() {
   // Out of balance the button keeps its Disconnect and that press stays
   // enabled: it used to be disabled with the connect, which left a machine
   // captured with no exit and no way out but the tray. With nothing connected,
-  // out of balance the button is the upgrade, "Insufficient balance", where it
-  // was a disabled Connect (owner, 2026-12-08). The action, whether a press is
-  // taken and the Disconnect beside Retry are the SDK's rule (MainControl).
+  // out of balance the button is the upgrade, where it was a disabled Connect
+  // (owner, 2026-12-08), and it reads Get Pro, never "Insufficient balance"
+  // (the monetize spec's P17): the upgrade action is a free plan's only (the
+  // start gate never holds Pro, and its exhausted balance is never a Pro
+  // plan's), so a Pro plan at its limit keeps Connect or Disconnect here and
+  // has Buy data on the banner. The action, whether a press is taken and the
+  // Disconnect beside Retry are the SDK's rule (MainControl).
   const urnet::ConnectMainControl control = MainControl();
   const bool failedAction = control.Action == "RETRY";
   const bool disconnectAction = control.Action == "DISCONNECT";
   const bool upgradeAction = control.Action == "UPGRADE";
   w_.ConnectButton().Content(failedAction       ? LocBox("retry")
                              : disconnectAction ? LocBox("disconnect")
-                             : upgradeAction    ? LocBox("insufficient_balance")
+                             : upgradeAction    ? LocBox("get_pro")
                                                 : LocBox("connect"));
   // always enabled while shown: a Disconnect is never blocked
   w_.ConnectFailedDisconnectButton().Visibility(control.DisconnectBeside ? Visibility::Visible
@@ -4659,11 +4663,13 @@ void ConnectPage::ApplyBalanceWarningMessage() {
     if (!kind.empty()) message += kind + L"\n";
   }
   if (outOfBalance || dataLimit) {
+    // what Pro adds, or what a data pack does (DataPlanAlerts.h, D2 and D3)
+    message += urnw::Localized(urnw::datainfo::OutOfDataBodyKey(dataLimit));
     const urnw::balance::TrafficLine traffic =
         urnw::balance::TrafficLineFor(sessionUp, facts.routesInstalled,
                                       urnw::gesture::WfpInForce(facts));
     const char* line = urnw::datainfo::TrafficLineKey(dataLimit, traffic);
-    if (line) message += urnw::Localized(line);
+    if (line) message += L"\n" + urnw::Localized(line);
     if (urnw::balance::BannerSaysDisconnectFirst(outOfBalance, traffic)) {
       if (!message.empty()) message += L"\n";
       message += urnw::Localized("insufficient_balance_disconnect_first");

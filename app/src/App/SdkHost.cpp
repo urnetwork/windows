@@ -3754,9 +3754,9 @@ void SdkHost::ApplySdkEgressBind(int64_t index4, int64_t index6, const char* why
             "ifIndex v4={} v6={} ({}). The UI has its OWN sdk instance, so the "
             "service's bind never covered it and its platform traffic was being "
             "carried by the tunnel it reports on. It is only reachable because "
-            "the service also permits URnetwork.exe by app id while connected — "
-            "without that permit this bind would make the app fail faster, not "
-            "work.",
+            "the service also permits URnetwork.exe by app id whenever its "
+            "firewall is in force — without that permit this bind would make "
+            "the app fail faster, not work.",
             index4, index6, why);
   } else {
     LogInfo("sdkhost: [R1] this process's sdk egress binding is CLEARED ({}); "

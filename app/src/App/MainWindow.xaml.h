@@ -571,6 +571,8 @@ struct MainWindow : MainWindowT<MainWindow> {
 
   // the post-sign-up onboarding flow, over the home view
   void ShowOnboarding();
+  // the flow built (not shown): its offer page can open alone
+  void EnsureOnboarding();
   void HideOnboarding();
   winrt::fire_and_forget ShowUpgradeCheckout(bool yearly);
   // An onboarding page's coin (crypto-pay §6.3): the upgrade sheet opened on
@@ -675,6 +677,57 @@ struct MainWindow : MainWindowT<MainWindow> {
   // never the provide mode. entryPoint and feature are the sheet's
   // paywall.shown (ShowUpgradeSheet).
   void OpenNoticeUpgrade(std::string entryPoint, std::string feature);
+  // ---- the out-of-data upsell (DataPlanAlerts.h, D2 and D3) ----
+  // A free network's way to Pro when its data is out (the out-of-balance
+  // banner's Get Pro, the connect button's upgrade action) or low (the low
+  // data notice's Get Pro): the welcome offer's page while the offer can be
+  // redeemed, the offer issued from out_of_data first when the network never
+  // had one, the regular trial (the upgrade sheet) otherwise; a guest converts
+  // first. `blockedConnect`: a start connect the balance refused, whose trial
+  // sheet says when the free data refreshes. `upsellTap`: the out-of-data
+  // notice's own action, sent as upsell.out_of_data.tapped.
+  void OpenOutOfDataUpsell(bool blockedConnect, bool upsellTap);
+  // the upgrade sheet for the upsell's trial, with the blocked connect's mark
+  // for this opening
+  void ShowOutOfDataTrial(bool blockedConnect);
+  // POST /onboarding/offer/issue from out_of_data, once a session, answered or
+  // not; then the banner's shown event, and the upsell asked for meanwhile
+  void IssueOutOfDataOffer();
+  // that upsell waits on the answer at most planalerts::kOfferIssueWaitMillis
+  // from the ask (P2), then opens the trial (offerIssueWaitTimer_)
+  void WaitForOfferIssue();
+  // the upsell's trial for an opening: its tapped event, then the sheet
+  void OpenOutOfDataTrial(bool blockedConnect, bool upsellTap);
+  // the welcome offer can be redeemed now (planalerts::OfferEligible)
+  bool OutOfDataOfferEligible() const;
+  // upsell.out_of_data.shown, once while the out-of-data banner is open, with
+  // the plan and what it offers; a free network never issued the welcome
+  // offer is issued it at this moment (D2), and the event waits for the answer
+  void ObserveOutOfDataUpsell();
+  // Buy data (D1, D3): https://ur.io/buy-data in the browser
+  winrt::fire_and_forget OpenBuyData();
+  // The banner's Buy data (the D3 addendum, planalerts::BuyDataDisconnectsFirst):
+  // with nothing up it opens the page at once; with a tunnel up it disconnects
+  // first, says so in BuyDataNotice, and opens the page once nothing is up or
+  // at the cap (planalerts::BuyDataOpensNow, polled by buyDataTimer_).
+  void BuyData();
+  struct OutOfDataOpening {
+    bool blockedConnect = false;
+    bool upsellTap = false;
+  };
+  bool outOfDataUpsellShown_ = false;
+  bool outOfDataIssuing_ = false;
+  // the upsell asked for while the offer's issue was in flight
+  std::optional<OutOfDataOpening> outOfDataOpenAfterIssue_;
+  // how long that upsell waits on the issue's answer before the trial
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer offerIssueWaitTimer_{nullptr};
+  // ---- the data and plan alerts' notices (DataPlanAlerts.h, D4) ----
+  // The DataLowNotice and ProEndingNotice InfoBars' one writer: their words,
+  // open and shown, or closed and collapsed, from the balance and each one's
+  // close for the UTC day (AppController); their alert.*.shown once a UTC day
+  // per kind (P14).
+  void ApplyDataPlanNotices();
+  winrt::Microsoft::UI::Xaml::Controls::Button dataLowUpgrade_{nullptr};
   // A sign-in the client limit refused (ApplyAuthState): its device list, or,
   // with that list open, what a retry of the sign-in answered.
   void OfferSignInManageDevices(std::string const& error);
@@ -770,6 +823,14 @@ struct MainWindow : MainWindowT<MainWindow> {
   // the banner's Get Pro and Why?, which a data limit has no use for
   winrt::Microsoft::UI::Xaml::Controls::Button balanceUpgrade_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::HyperlinkButton balanceWhy_{nullptr};
+  // the banner's Buy data and Redeem a data code (D3): a Pro plan's at its
+  // data limit, in place of Get Pro and Why?
+  winrt::Microsoft::UI::Xaml::Controls::Button balanceBuyData_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::HyperlinkButton balanceRedeem_{nullptr};
+  // Buy data's wait for its disconnect (BuyData): the poll, and how long it
+  // has waited
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer buyDataTimer_{nullptr};
+  int64_t buyDataWaitedMillis_ = 0;
   // the banner's Disconnect, shown while it has a session to end
   winrt::Microsoft::UI::Xaml::Controls::Button balanceDisconnect_{nullptr};
   std::shared_ptr<urnw::UpgradeSheet> upgradeSheet_;
