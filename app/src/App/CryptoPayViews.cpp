@@ -6,6 +6,8 @@
 #include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include <winrt/Windows.Globalization.DateTimeFormatting.h>
+#include <winrt/Windows.Storage.Pickers.h>
+#include <winrt/Windows.Storage.h>
 
 #include <algorithm>
 #include <chrono>
@@ -452,6 +454,122 @@ void PaymentMethodRow::Apply(State& state) {
   state.unavailable.Visibility(unavailable ? Visibility::Visible : Visibility::Collapsed);
 }
 
+// ---- RefundCodeBlock ----------------------------------------------------------------
+
+StackPanel RefundCodeBlock::Build(winrt::Microsoft::UI::Dispatching::DispatcherQueue const& queue) {
+  State& state = *state_;
+  auto weak = std::weak_ptr<State>(state_);
+
+  state.root = StackPanel();
+  state.root.Spacing(6);
+  // set off from what is above it, as ur.io's hairline does
+  state.root.Padding(Thickness{0, 12, 0, 0});
+  state.root.BorderThickness(Thickness{0, 1, 0, 0});
+  state.root.BorderBrush(colors::MakeBrush(colors::kTextFaint));
+
+  // the label over the code with its Copy (MakeCopyBlock: the fixed-width
+  // face, wrapping and selectable)
+  StackPanel codeBlock =
+      MakeCopyBlock(Loc("crypto_refund_code_label"), 14, state.codeText, state.copy);
+  // one long word: left to right in every language, and it breaks anywhere
+  state.codeText.FlowDirection(FlowDirection::LeftToRight);
+  state.codeText.TextWrapping(TextWrapping::Wrap);
+  automation::AutomationProperties::SetAutomationId(state.copy, L"acceptance.refund-code.copy");
+  state.copy.Click([weak](auto const&, auto const&) {
+    if (auto self = weak.lock()) {
+      CopyText(self->code);
+      self->copy.Content(winrt::box_value(Loc("crypto_invoice_copied")));
+      if (self->copiedTimer) {
+        self->copiedTimer.Stop();
+        self->copiedTimer.Start();
+      }
+    }
+  });
+  state.root.Children().Append(codeBlock);
+
+  // why to keep it: the one line a buyer must not miss
+  state.root.Children().Append(
+      MakeText(Loc("crypto_refund_code_why"), 13, colors::TextBrush(), true));
+
+  state.save = Button();
+  state.save.Content(winrt::box_value(Loc("crypto_refund_code_save")));
+  state.save.HorizontalAlignment(HorizontalAlignment::Left);
+  state.save.Background(colors::MakeBrush(kTransparent));
+  automation::AutomationProperties::SetAutomationId(state.save, L"acceptance.refund-code.save");
+  state.save.Click([weak](auto const&, auto const&) {
+    if (auto self = weak.lock()) Save(self);
+  });
+  state.root.Children().Append(state.save);
+
+  state.saveError = MakeText(Loc("something_went_wrong"), 12, colors::DangerBrush(), true);
+  state.saveError.Visibility(Visibility::Collapsed);
+  state.root.Children().Append(state.saveError);
+
+  // "Copied" goes back to Copy after a moment
+  state.copiedTimer = queue.CreateTimer();
+  state.copiedTimer.Interval(std::chrono::duration_cast<winrt::Windows::Foundation::TimeSpan>(kCopiedFor));
+  state.copiedTimer.IsRepeating(false);
+  state.copiedTimer.Tick([weak](auto const&, auto const&) {
+    if (auto self = weak.lock()) self->copy.Content(winrt::box_value(Loc("crypto_invoice_copy")));
+  });
+
+  state.root.Visibility(Visibility::Collapsed);
+  automation::AutomationProperties::SetAutomationId(state.root, L"acceptance.refund-code");
+  return state.root;
+}
+
+void RefundCodeBlock::Set(std::string const& code) {
+  State& state = *state_;
+  if (!state.root) return;
+  if (code != state.code) {
+    state.code = code;
+    state.codeText.Text(H(code));
+    Show(state.saveError, false);
+  }
+  Show(state.root, !code.empty());
+}
+
+void RefundCodeBlock::Stop() {
+  if (state_->copiedTimer) state_->copiedTimer.Stop();
+}
+
+winrt::fire_and_forget RefundCodeBlock::Save(std::shared_ptr<State> state) {
+  if (!state || state->code.empty() || state->saving) co_return;
+  // the file in the app's language, made here: the code after its label, then
+  // why to keep it. Nothing is sent anywhere.
+  const std::string text = cryptopay::RefundCodeFileText(
+      state->code, Narrow(Localized("crypto_refund_code_label")),
+      Narrow(Localized("crypto_refund_code_why")));
+  state->saving = true;
+  Show(state->saveError, false);
+  bool failed = false;
+  try {
+    winrt::Windows::Storage::Pickers::FileSavePicker picker;
+    // A WinUI 3 desktop picker has no implicit owner window; without one it
+    // throws E_ACCESSDENIED rather than opening. The button was just clicked
+    // in this app's window, so the thread's active window is that window.
+    if (const HWND owner = ::GetActiveWindow()) picker.as<::IInitializeWithWindow>()->Initialize(owner);
+    picker.SuggestedFileName(H(cryptopay::kRefundCodeFileStem));
+    auto types = winrt::single_threaded_vector<hstring>({H(cryptopay::kRefundCodeFileExtension)});
+    picker.FileTypeChoices().Insert(Loc("crypto_refund_code_save"), types);
+    auto file = co_await picker.PickSaveFileAsync();
+    if (file) {
+      std::ofstream out(std::filesystem::path{std::wstring{file.Path()}},
+                        std::ios::binary | std::ios::trunc);
+      out.write(text.data(), static_cast<std::streamsize>(text.size()));
+      out.close();
+      failed = !out;
+    }
+    // a cancelled dialog is not a failure: nothing to say
+  } catch (...) {
+    failed = true;
+  }
+  // never the code, nor the path it went to
+  if (failed) LogWarn("crypto invoice: the refund code file was not written");
+  state->saving = false;
+  Show(state->saveError, failed);
+}
+
 // ---- CryptoInvoicePanel -----------------------------------------------------------
 
 StackPanel CryptoInvoicePanel::Build(winrt::Microsoft::UI::Dispatching::DispatcherQueue const& queue,
@@ -679,6 +797,10 @@ StackPanel CryptoInvoicePanel::Build(winrt::Microsoft::UI::Dispatching::Dispatch
   state.errorText.Visibility(Visibility::Collapsed);
   root.Children().Append(state.errorText);
 
+  // 6b. the refund code, from the moment the invoice has one and once it is
+  // paid, before the way out (cryptopay::RefundCodeShows)
+  root.Children().Append(state.refundCode.Build(queue));
+
   // 7. another way (Close is the dialog's own)
   state.payAnotherWay = Button();
   state.payAnotherWay.Content(winrt::box_value(Loc("crypto_invoice_pay_another_way")));
@@ -838,6 +960,9 @@ void CryptoInvoicePanel::Render(cryptopay::CryptoInvoiceView const& view, bool u
   }
   Show(state.errorText, display.showUnavailable || display.showRefusal);
 
+  // 6b. the refund code while open and once paid; "" hides it
+  state.refundCode.Set(display.showRefundCode ? display.refundCode : std::string());
+
   // 7. another way while nothing was received, or after a failure; else only
   // the sheet's Close, which hides the invoice and keeps it saved
   Show(state.payAnotherWay, display.showPayAnotherWay);
@@ -845,6 +970,7 @@ void CryptoInvoicePanel::Render(cryptopay::CryptoInvoiceView const& view, bool u
 
 void CryptoInvoicePanel::Stop() {
   if (state_->copiedTimer) state_->copiedTimer.Stop();
+  state_->refundCode.Stop();
 }
 
 void CryptoInvoicePanel::DrawQr(State& state, std::string const& text) {

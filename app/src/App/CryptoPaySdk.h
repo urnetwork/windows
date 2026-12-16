@@ -84,6 +84,9 @@ inline CryptoInvoiceView StateFromSdk(const urnet::CryptoInvoiceState& state) {
   view.confirmations = state.confirmations;
   view.confirmationsRequired = state.confirmations_required;
   view.steps = StepsFromSdk(state.steps);
+  // the invoice's refund code, which the invoice and the success state show
+  // (the store set SetShowsRefundCode); "" for an invoice made without one
+  view.refundCode = state.refund_code;
   view.refreshing = state.refreshing;
   view.errorCode = state.error_code;
   view.errorMessage = state.error_message;

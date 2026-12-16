@@ -2435,7 +2435,18 @@ void MainWindow::OnBalanceChanged(urnw::BalanceSnapshot const& snapshot,
   if (guestChanged) ApplyNetworkIdentity();
   // a converted guest's purchase continues once the server stops reporting a guest
   guestUpgrade_.Poll(balance_.guest);
-  if (becamePro) LaunchProCelebration();
+  // ...unless a coin invoice's refund code is on screen: then once its sheet
+  // closes (ReleaseProCelebration), so the buyer keeps the code first
+  if (becamePro && proCelebrationHold_.PlayOnPro(ProCelebrationWaits())) LaunchProCelebration();
+}
+
+bool MainWindow::ProCelebrationWaits() const {
+  return urnw::cryptopay::HoldsProCelebration(upgradeSheet_ && upgradeSheet_->ShowsRefundCode(),
+                                              !pendingPaidRefundCode_.empty());
+}
+
+void MainWindow::ReleaseProCelebration() {
+  if (proCelebrationHold_.PlayOnClose(ProCelebrationWaits())) LaunchProCelebration();
 }
 
 // ---- the Pro celebration ----------------------------------------------------
@@ -2722,6 +2733,8 @@ winrt::fire_and_forget MainWindow::ShowCryptoPayment() {
   }
   self->upgradeSheet_.reset();
   self->sheetOpen_ = false;
+  // a Pro celebration held while the sheet showed a refund code plays now
+  self->ReleaseProCelebration();
   // the server refused the invoice for a guest network the balance had not
   // reported yet: the conversion, then the products once it is done
   if (guestSignInRequired) {
@@ -2778,6 +2791,8 @@ winrt::fire_and_forget MainWindow::ShowUpgradeCheckout(bool yearly) {
   }
   self->upgradeSheet_.reset();
   self->sheetOpen_ = false;
+  // a Pro celebration held while the sheet showed a refund code plays now
+  self->ReleaseProCelebration();
   // the server refused the checkout for a guest network the balance had not
   // reported yet: the conversion, then this checkout once it is done
   if (guestSignInRequired) {
@@ -2811,6 +2826,8 @@ winrt::fire_and_forget MainWindow::ShowCryptoCheckout(std::string method) {
   }
   self->upgradeSheet_.reset();
   self->sheetOpen_ = false;
+  // a Pro celebration held while the sheet showed a refund code plays now
+  self->ReleaseProCelebration();
   // the server refused the invoice for a guest network the balance had not
   // reported yet: the conversion, then this invoice once it is done
   if (guestSignInRequired) {
@@ -2842,6 +2859,8 @@ winrt::fire_and_forget MainWindow::ShowCryptoInvoice() {
   }
   self->upgradeSheet_.reset();
   self->sheetOpen_ = false;
+  // a Pro celebration held while the sheet showed a refund code plays now
+  self->ReleaseProCelebration();
   if (guestSignInRequired) {
     self->DivertGuestToConversion([weak = self->get_weak()] {
       if (auto self = weak.get()) self->ShowUpgradeSheet(URNET_PAYWALL_ENTRY_POINT_OTHER, "");
@@ -2961,19 +2980,87 @@ void MainWindow::ApplyBalance() {
 }
 
 void MainWindow::OnCryptoInvoiceChanged(urnw::cryptopay::CryptoInvoiceView const& view) {
+  // the invoice's refund code, kept for it from the sdk's state as it comes,
+  // before anything dismisses the invoice; forgotten with no invoice to name
+  // (a sign-out, a dismissed or a new one)
+  if (view.intentId.empty()) cryptoRefundKept_ = urnw::cryptopay::KeptRefundCode{};
+  const std::string refundCode = cryptoRefundKept_.Apply(view);
   // "Payment in progress" while a saved invoice is not paid
   if (cryptoAccount_) cryptoAccount_->ApplyInvoice(view);
   // the open upgrade sheet: the answer to its start, and the invoice it shows
   if (upgradeSheet_) upgradeSheet_->OnInvoice(view);
   // An invoice credited with no sheet on it (an answer that was in flight when
-  // its sheet closed): the success path a sheet would take, minus the sheet,
-  // once per invoice -- the plan is read again, and the Pro celebration plays
-  // when it flips.
-  if (!upgradeSheet_ && urnw::cryptopay::RouteFor(view) == urnw::cryptopay::InvoiceRoute::Paid &&
-      view.intentId != balanceReadForPaidIntent_) {
-    balanceReadForPaidIntent_ = view.intentId;
-    Balance().StartConfirmationPolling();
+  // its sheet closed, or a status read in the background): the success path a
+  // sheet would take, once per invoice (the store remembers which, and a sheet
+  // that showed it paid has noted it). The plan is read again at once, and
+  // the Pro celebration plays when it flips. With a refund code the upgrade
+  // sheet then opens on its success page with the code (the owner,
+  // 2026-12-16, as Apple does), which reports the purchase completed once and
+  // never closes by itself. Without one, as before refund codes.
+  auto& invoices = urnw::pages::CryptoInvoice();
+  const urnw::cryptopay::PaidAwayAction action = urnw::cryptopay::PaidAwayActionFor(
+      view, upgradeSheet_ != nullptr, invoices.PaidHandled(view.intentId), refundCode);
+  if (action == urnw::cryptopay::PaidAwayAction::None) return;
+  invoices.NotePaidHandled(view.intentId);
+  Balance().StartConfirmationPolling();
+  if (action == urnw::cryptopay::PaidAwayAction::ShowSuccess) {
+    pendingPaidInvoice_ = view;
+    pendingPaidRefundCode_ = refundCode;
+    ShowPendingCryptoPaidSuccess();
   }
+}
+
+void MainWindow::ShowPendingCryptoPaidSuccess() {
+  if (pendingPaidRefundCode_.empty()) return;
+  // the code belongs to the network that paid: a sign-out drops it
+  if (!Sdk().IsLoggedIn()) {
+    pendingPaidRefundCode_.clear();
+    pendingPaidInvoice_ = urnw::cryptopay::CryptoInvoiceView{};
+    return;
+  }
+  const auto content = Content();
+  if (sheetOpen_ || !content || !content.XamlRoot()) {
+    // another sheet holds the window (only one ContentDialog shows at a
+    // time), or the window is not laid out yet: again in a moment
+    if (!paidSuccessRetry_) {
+      paidSuccessRetry_ = DispatcherQueue().CreateTimer();
+      paidSuccessRetry_.Interval(std::chrono::seconds(1));
+      paidSuccessRetry_.IsRepeating(false);
+      paidSuccessRetry_.Tick([weak = get_weak()](auto const&, auto const&) {
+        if (auto self = weak.get()) self->ShowPendingCryptoPaidSuccess();
+      });
+    }
+    paidSuccessRetry_.Stop();
+    paidSuccessRetry_.Start();
+    return;
+  }
+  urnw::cryptopay::CryptoInvoiceView paid = std::move(pendingPaidInvoice_);
+  std::string refundCode = std::move(pendingPaidRefundCode_);
+  pendingPaidInvoice_ = urnw::cryptopay::CryptoInvoiceView{};
+  pendingPaidRefundCode_.clear();
+  ShowCryptoPaidSuccess(std::move(paid), std::move(refundCode));
+}
+
+// A coin's invoice credited with no upgrade sheet on it: the sheet on its
+// success page, the refund code under the success card, until the buyer
+// closes it.
+winrt::fire_and_forget MainWindow::ShowCryptoPaidSuccess(urnw::cryptopay::CryptoInvoiceView paid,
+                                                         std::string refundCode) {
+  if (sheetOpen_) co_return;  // ShowPendingCryptoPaidSuccess waits for the window
+  auto self = get_strong();
+  self->sheetOpen_ = true;
+  try {
+    self->upgradeSheet_ = urnw::UpgradeSheet::CreateForPaidInvoice(
+        Content().XamlRoot(), Sdk(), Balance(), urnw::pages::CryptoInvoice(), paid, refundCode);
+    co_await self->upgradeSheet_->Dialog().ShowAsync();
+  } catch (...) {
+  }
+  self->upgradeSheet_.reset();
+  self->sheetOpen_ = false;
+  // a Pro celebration held while the sheet showed a refund code plays now
+  self->ReleaseProCelebration();
+  // this frame's copy of the code, now the sheet is gone
+  refundCode.clear();
 }
 
 void MainWindow::SetInsufficientBalance(bool insufficient) {
@@ -3761,6 +3848,8 @@ winrt::fire_and_forget MainWindow::ShowUpgradeSheet(std::string entryPoint, std:
   }
   self->upgradeSheet_.reset();
   self->sheetOpen_ = false;
+  // a Pro celebration held while the sheet showed a refund code plays now
+  self->ReleaseProCelebration();
   // the server refused the checkout for a guest network the balance had not
   // reported yet: the conversion, then the upgrade once it is done
   if (guestSignInRequired) {
@@ -4009,6 +4098,13 @@ void MainWindow::ApplyAuthState(urnw::AuthState state, std::string const& error)
     if (login_->ConsumeNewNetwork()) ShowOnboarding();
   }
   if (!loggedIn) guestUpgrade_.Clear();  // a purchase does not outlive its session
+  // nor a Pro celebration held for its refund code, nor its success sheet
+  // still to open
+  if (!loggedIn) {
+    proCelebrationHold_.Drop();
+    pendingPaidRefundCode_.clear();
+    pendingPaidInvoice_ = urnw::cryptopay::CryptoInvoiceView{};
+  }
   if (!loggedIn && wasVisible) {
     // signed out: the flow starts over
     HideOnboarding();

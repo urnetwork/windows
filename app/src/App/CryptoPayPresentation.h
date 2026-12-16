@@ -468,6 +468,14 @@ struct CryptoInvoiceView {
   // the status steps at `status`, as the sdk draws them (the state's steps);
   // none before the first status, in review or unknown
   std::vector<PaymentStepView> steps;
+  // the invoice's refund code ("REFUND-XXXX-..."), the value its buyer
+  // presents to claim a refund (the state's refund_code). The store tells the
+  // sdk this app shows it (CryptoInvoice.cpp, SetShowsRefundCode), so the
+  // server unlinks the payment from its account once it is credited and final
+  // on its chain, and the code is then the only way to a refund. "" for an
+  // invoice made before refund codes, and for an open invoice the server
+  // handed out again (only the start that made it is shown its code).
+  std::string refundCode;
   bool refreshing = false;  // a requote is in flight
   // the last start or requote failure: a refusal code, or "" with a message
   // for a failure without an answer from the server
@@ -577,6 +585,141 @@ inline int AnnouncedStep(const std::vector<PaymentStepView>& steps) {
   return static_cast<int>(steps.size()) - 1;
 }
 
+// ---- the refund code (server shows_refund_code; ur.io RefundCode.jsx) ----------
+// The store tells the sdk that this app shows the buyer an invoice's refund
+// code (CryptoInvoice.cpp: SetShowsRefundCode(true), right after the
+// controller opens), because the invoice always shows it, below. The server
+// then makes a code for each invoice this app starts and unlinks the payment
+// from the account it paid for once it is credited and final on its chain:
+// support can no longer find it by the account, and the code is the only way
+// to a refund. So the code shows from the moment the invoice has one, with
+// Copy, the one line on why to keep it and Save as a text file, and again on
+// the success state that follows the payment, until the buyer closes it. It is
+// never logged, never in an event, never sent anywhere: an email or a report
+// would link it to the account again.
+
+// The saved file: its name, which the save dialog suggests (the stem, with
+// the extension as its one file type), as ur.io's REFUND_CODE_FILE_NAME.
+inline constexpr const char* kRefundCodeFileStem = "URnetwork-refund-code";
+inline constexpr const char* kRefundCodeFileExtension = ".txt";
+
+inline std::string RefundCodeFileName() {
+  return std::string(kRefundCodeFileStem) + kRefundCodeFileExtension;
+}
+
+// The file's text, UTF-8: the code after its label, then why to keep it, in
+// the app's language (`label` crypto_refund_code_label, `why`
+// crypto_refund_code_why), as ur.io's refundCodeText.
+inline std::string RefundCodeFileText(const std::string& code, const std::string& label,
+                                      const std::string& why) {
+  return label + ": " + code + "\n\n" + why + "\n";
+}
+
+// Whether the invoice shows its refund code: while it is open (its status
+// anything but unknown: a resumed invoice before its first status included),
+// and once it is paid while the state still carries the code (the sdk keeps
+// it past the credit; the server does not show it again). Never while
+// starting, after a failure, for an invoice the server no longer knows, or
+// without a code.
+inline bool RefundCodeShows(const CryptoInvoiceView& view) {
+  const InvoiceRoute route = RouteFor(view);
+  return (route == InvoiceRoute::Open || route == InvoiceRoute::Paid) && !view.refundCode.empty();
+}
+
+// The refund code of the invoice a surface shows, kept for that invoice once
+// it was shown (ur.io's useRefundCode): the success state after the payment
+// shows it again even if a later state no longer carries it. Apply reads
+// each state and answers the code it shows: the state's own while
+// RefundCodeShows, else the kept one for the same invoice while it is open or
+// paid, else "". Another invoice's code is never answered.
+struct KeptRefundCode {
+  std::string intentId;
+  std::string code;
+
+  std::string Apply(const CryptoInvoiceView& view) {
+    if (RefundCodeShows(view)) {
+      if (!view.intentId.empty()) {
+        intentId = view.intentId;
+        code = view.refundCode;
+      }
+      return view.refundCode;
+    }
+    const InvoiceRoute route = RouteFor(view);
+    const bool openOrPaid = route == InvoiceRoute::Open || route == InvoiceRoute::Paid;
+    if (openOrPaid && !view.intentId.empty() && view.intentId == intentId) return code;
+    return std::string();
+  }
+};
+
+// What follows an invoice credited while no upgrade sheet shows it (owner,
+// 2026-12-16, as Apple does): an answer still in flight when its sheet
+// closed, or a status read in the background (the window comes back, the
+// Account page resumes it). Once per invoice: `handled` says an upgrade sheet
+// already showed it paid, or this path ran for it before
+// (CryptoInvoiceStore::PaidHandled).
+enum class PaidAwayAction {
+  // nothing: not paid, no invoice to name, handled, or a sheet shows it
+  // (the sheet's own success path, RenderInvoice then the success page)
+  None,
+  // a paid invoice without a refund code (started before refund codes, or
+  // handed out again without it): the plan is read again, and the Pro
+  // celebration follows, as before refund codes
+  ReadBalance,
+  // a paid invoice with its refund code (`refundCode`, kept for it from the
+  // sdk's state before anything dismisses the invoice): the plan is read
+  // again, and the upgrade sheet opens on its success page with the code,
+  // which never closes by itself and reports the purchase completed once
+  ShowSuccess,
+};
+
+inline PaidAwayAction PaidAwayActionFor(const CryptoInvoiceView& view, bool upgradeSheetOpen,
+                                        bool handled, const std::string& refundCode) {
+  if (upgradeSheetOpen || handled || view.intentId.empty() || RouteFor(view) != InvoiceRoute::Paid) {
+    return PaidAwayAction::None;
+  }
+  return refundCode.empty() ? PaidAwayAction::ReadBalance : PaidAwayAction::ShowSuccess;
+}
+
+// The Pro celebration waits while a coin invoice's refund code is on screen
+// (owner, 2026-12-16; the parity rule: ur.io, Apple and Android do this): the
+// buyer reads and keeps the code first, and the flight plays once the sheet
+// that shows it closes. `sheetShowsRefundCode`: the open upgrade sheet shows
+// a refund code (UpgradeSheet::ShowsRefundCode: its paid invoice's, on the
+// paid invoice page or the page after it, or the code of the invoice on
+// screen); `successPending`: a paid invoice's success sheet with its code is
+// still to open (MainWindow::ShowPendingCryptoPaidSuccess). Without a code
+// nothing waits. The plan itself is read at once either way.
+inline bool HoldsProCelebration(bool sheetShowsRefundCode, bool successPending) {
+  return sheetShowsRefundCode || successPending;
+}
+
+// One Pro celebration held while a refund code shows (HoldsProCelebration),
+// played when the sheet that showed it closes, or dropped at a sign-out so
+// nothing is left for a later purchase.
+struct ProCelebrationHold {
+  bool held = false;
+
+  // The plan turned Pro: true to play the celebration now; false while
+  // `holding`, and it is held.
+  bool PlayOnPro(bool holding) {
+    if (!holding) return true;
+    held = true;
+    return false;
+  }
+
+  // An upgrade sheet closed: true to play the held celebration now, once.
+  // While `holding` still (a paid invoice's success sheet with its code is
+  // still to open) it stays held for that one.
+  bool PlayOnClose(bool holding) {
+    if (!held || holding) return false;
+    held = false;
+    return true;
+  }
+
+  // A sign-out: the held celebration goes without playing.
+  void Drop() { held = false; }
+};
+
 enum class QuoteLine {
   Hidden,
   Counting,  // "Quote expires in m:ss", with the coin's confirmation note (Bitcoin's)
@@ -613,6 +756,9 @@ enum class QuoteLine {
 //              send"; never the QR or the full amount (scanning again overpays)
 //   confirming the status steps
 //   review     crypto_status_review, nothing else to do
+//   refund     the refund code (RefundCodeShows), with Copy, why to keep it
+//              and Save as a text file, in every state while open and once
+//              paid, after the help and before Pay another way
 // The status steps are the sdk's (the view's steps, each drawn by its
 // progress); this app only says when they show: while pending, seen or
 // confirming and not expired, and once paid. Refresh quote only while nothing
@@ -669,6 +815,10 @@ struct CryptoInvoiceDisplay {
   // 6. help, while a payment is asked for
   bool showWallets = false;
   bool showZcashNote = false;
+  // 6b. the refund code, with Copy, why to keep it and Save as a text file
+  // (RefundCodeShows): while the invoice is open and once it is paid
+  bool showRefundCode = false;
+  std::string refundCode;
   // 7. Pay another way (else only Close)
   bool showPayAnotherWay = false;
   // a failure: a requote the coin cannot be quoted for now
@@ -752,6 +902,10 @@ inline CryptoInvoiceDisplay DisplayFor(const CryptoInvoiceView& view, bool uriAl
 
   display.showWallets = payable || partial;
   display.showZcashNote = (payable || partial) && view.asset == kAssetZec;
+
+  // the refund code from the moment the invoice has one, and once it is paid
+  display.showRefundCode = RefundCodeShows(view);
+  if (display.showRefundCode) display.refundCode = view.refundCode;
 
   const bool failed = route == InvoiceRoute::Unavailable || route == InvoiceRoute::Refused;
   const bool unknown = route == InvoiceRoute::Unknown;

@@ -65,6 +65,19 @@ void CryptoInvoiceStore::Start() {
     Read();
     return;
   }
+  // This app shows the buyer every invoice's refund code: the invoice page
+  // shows it while the invoice is open and once it is paid, and the upgrade
+  // sheet's success state shows it again (CryptoPayViews.cpp RefundCodeBlock,
+  // cryptopay::RefundCodeShows). So it says so before anything starts an
+  // invoice, and the server makes a code for each, then unlinks the payment
+  // from the account it paid for once it is credited and final on its chain:
+  // from then on the code is the only way to a refund. An invoice keeps the
+  // choice it was made with.
+  try {
+    controller_->setShowsRefundCode(true);
+  } catch (const std::exception& e) {
+    LogWarn("crypto invoice: could not say the app shows the refund code: {}", e.what());
+  }
   const uint64_t generation = ++generation_;
   auto queue = queue_;
   auto alive = alive_;
@@ -104,7 +117,9 @@ void CryptoInvoiceStore::Stop(bool signedOut) {
   Close();
   if (signedOut) {
     // the session's saved invoice (its status token among it) and the
-    // remembered method do not outlive the sign-in
+    // remembered method do not outlive the sign-in, nor which of its paid
+    // invoices were followed up
+    paidHandled_.clear();
     std::error_code error;
     std::filesystem::remove_all(StorageDir(), error);
     if (error) LogWarn("crypto invoice: could not clear the saved invoice: {}", error.message());

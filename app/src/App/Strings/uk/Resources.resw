@@ -2596,6 +2596,18 @@
     <value>Платіж у процесі</value>
     <comment>Account screen and plan area: the label of the row or banner that reopens a crypto invoice (in any coin) saved on this device and not paid yet. Tapping it opens the invoice.</comment>
   </data>
+  <data name="crypto_refund_code_label" xml:space="preserve">
+    <value>Ваш код повернення коштів</value>
+    <comment>Crypto invoice and the success view after a crypto payment: the heading above the payment's refund code (REFUND- and groups of four letters and digits), the value the buyer presents to claim a refund. The app tells the server it shows this code, and the server then unlinks the payment from the account once it is credited and final on its chain, so the code is the only way to a refund. Also the first line of the text file Save writes ("Your refund code: REFUND-…"). The same words as ur.io's refund code (buyData.refundCodeLabel).</comment>
+  </data>
+  <data name="crypto_refund_code_save" xml:space="preserve">
+    <value>Зберегти як текстовий файл</value>
+    <comment>Crypto invoice and the success view after a crypto payment: the button under the refund code that saves it as a small text file (URnetwork-refund-code.txt, written on the device: the code after its label, then why to keep it). Nothing is sent anywhere. The same words as ur.io's (buyData.refundCodeSave).</comment>
+  </data>
+  <data name="crypto_refund_code_why" xml:space="preserve">
+    <value>Збережіть його. Це єдиний спосіб отримати повернення коштів: щойно платіж стане остаточним, він не буде прив’язаний до вашого облікового запису.</value>
+    <comment>Crypto invoice and the success view after a crypto payment: the line under the refund code that says why to keep it. Once the payment is credited and final on its chain, the server unlinks it from the account, so support can no longer find it by the account, and the code is the only way to claim a refund. Also the last line of the text file Save writes. The same words as ur.io's (buyData.refundCodeWhy); owner wording 2026-12-16.</comment>
+  </data>
   <data name="crypto_status_confirming" xml:space="preserve">
     <value>Підтвердження: {0} з {1}</value>
     <comment>Crypto invoice status: the full payment arrived and is collecting block confirmations. {count} is the confirmations so far and {required} the number needed before the purchase is credited (e.g. 3 of 10). Numbers only follow, so no plural forms.</comment>
