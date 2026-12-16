@@ -645,8 +645,9 @@ class ExcludedExitLocationsSheet
 
 // ---- Post quantum identity (apple PostQuantumIdentityPanel + Providers) ----
 //
-// This device's public identity key hash, with the identicon the SDK renders
-// for it, and the per-provider identities the device has seen, all read from
+// This device's public identity key hash, with the identicon the SDK's
+// controller renders for it off the UI thread (getIdenticonPng), and the
+// per-provider identities the device has seen, all read from
 // the sdk's PostQuantumIdentityViewController (SdkHost::
 // PostQuantumIdentityController): the canonical hash in the forms the sdk gives
 // every app, never the providers' raw keys. Live: while the sheet is open it
@@ -668,8 +669,10 @@ class PostQuantumIdentitySheet
   // (see the definition), the first time and on each change it tells.
   winrt::fire_and_forget Load();
   // The UI half of Load, run back on the UI thread with what the reads
-  // returned: this device's row, nullopt without a key, and the providers'.
+  // returned: this device's row, nullopt without a key, its identicon png
+  // (empty until the controller rendered it), and the providers'.
   void ApplyIdentity(bool failed, std::optional<ProviderIdentityRow> const& own,
+                     std::vector<uint8_t> const& ownIdenticonPng,
                      std::vector<ProviderIdentityRow> const& providers);
   // PNG bytes -> BitmapImage is async at every step; see the definition.
   winrt::fire_and_forget SetIdenticon(std::vector<uint8_t> png);
@@ -680,7 +683,7 @@ class PostQuantumIdentitySheet
   std::optional<urnet::Sub> identitySub_;
   // a read has been shown, so a later one replaces it without "Loading"
   bool loaded_ = false;
-  // the identicon drawn, so an unchanged key is not rendered again
+  // the identicon drawn, so an unchanged key is not decoded again
   std::string identiconHash_;
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock hashText_{nullptr};

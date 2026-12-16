@@ -2969,6 +2969,7 @@ winrt::fire_and_forget PostQuantumIdentitySheet::Load() {
   }
 
   std::optional<ProviderIdentityRow> own;
+  std::vector<uint8_t> ownIdenticonPng;
   std::vector<ProviderIdentityRow> providers;
   bool failed = false;
 
@@ -2976,6 +2977,12 @@ winrt::fire_and_forget PostQuantumIdentitySheet::Load() {
   try {
     // the sdk's rows, with the canonical hash and the forms it is shown in
     if (const auto row = controller->getOwnIdentity()) own = IdentityRowOf(*row);
+    // The identicon, rendered by the controller on its own goroutine at 2x
+    // the display size, as apple does, so it stays crisp: the first ask
+    // queues the render, which tells the listener once it is ready, and the
+    // next Load carries the png. Never rendered on the UI thread (factury
+    // crash/android A22).
+    if (own && !own->key.empty()) ownIdenticonPng = controller->getIdenticonPng(own->key, 160);
     providers = ReadProviderIdentityRows(controller->getProviderIdentityRows());
   } catch (const std::exception& e) {
     LogWarn("settings: post quantum identity read failed: {}", e.what());
@@ -2986,14 +2993,15 @@ winrt::fire_and_forget PostQuantumIdentitySheet::Load() {
   }
   // Back to the UI thread the way every other callback in this file does it -
   // there is no resume_foreground overload for Microsoft.UI.Dispatching.
-  queue.TryEnqueue([weak, failed, own, providers] {
+  queue.TryEnqueue([weak, failed, own, ownIdenticonPng, providers] {
     // The sheet may have been dismissed while the RPCs were in flight.
-    if (auto self = weak.lock()) self->ApplyIdentity(failed, own, providers);
+    if (auto self = weak.lock()) self->ApplyIdentity(failed, own, ownIdenticonPng, providers);
   });
 }
 
 void PostQuantumIdentitySheet::ApplyIdentity(bool failed,
                                              std::optional<ProviderIdentityRow> const& own,
+                                             std::vector<uint8_t> const& ownIdenticonPng,
                                              std::vector<ProviderIdentityRow> const& providers) {
   if (failed) {
     // a later read that fails keeps what an earlier one showed
@@ -3018,18 +3026,11 @@ void PostQuantumIdentitySheet::ApplyIdentity(bool failed,
 
   // The identicon is the point of the panel: it is byte-identical on every
   // platform for the same key, so two people can compare glyphs out of band.
-  // Rendered at 2x the display size, as apple does, so it stays crisp, and
-  // only when the key changed.
-  if (own && !own->key.empty() && own->hash != identiconHash_) {
-    try {
-      auto png = urnet::renderIdenticonPng(own->key, 160);
-      if (!png.empty()) {
-        identiconHash_ = own->hash;
-        SetIdenticon(std::move(png));
-      }
-    } catch (const std::exception& e) {
-      LogWarn("settings: identicon render failed: {}", e.what());
-    }
+  // The controller's png (Load), decoded only when the key changed; until the
+  // controller has rendered it the identicon stays hidden.
+  if (own && !ownIdenticonPng.empty() && own->hash != identiconHash_) {
+    identiconHash_ = own->hash;
+    SetIdenticon(ownIdenticonPng);
   }
 
   // Each provider: its client id, and its canonical hash as a row shows it

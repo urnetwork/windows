@@ -7085,12 +7085,21 @@ void SdkHost::PublishProviderIdentities() {
   std::vector<ProviderIdentityRow> rows;
   try {
     rows = ReadProviderIdentityRows(controller->getProviderIdentityRows());
+    // The badge identicons, rendered by the controller on its own goroutine:
+    // the first ask queues the render, which tells this listener once it is
+    // ready, and the read then carries the png. Never rendered on the UI
+    // thread (factury crash/android A22).
+    for (ProviderIdentityRow& row : rows) {
+      row.badgeIdenticonPng =
+          controller->getIdenticonPng(row.key, static_cast<int32_t>(kBadgeIdenticonSize * 2));
+    }
   } catch (const std::exception& e) {
     LogWarn("sdkhost: read provider identities failed: {}", e.what());
     return;
   }
   // Value compare, not identity: the listener is signal-only and re-fires on
-  // window churn, so publishing unconditionally would rebuild the sheet.
+  // window churn, so publishing unconditionally would rebuild the sheet. A
+  // badge raster that lands is a change.
   bool changed = false;
   {
     std::scoped_lock lock(drawerMutex_);
