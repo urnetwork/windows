@@ -486,6 +486,7 @@
     <ClInclude Include="CryptoPaySdk.h" />
     <!-- header-only and WinRT-free: tools/data-info-tests.cpp runs it -->
     <ClInclude Include="DataInfo.h" />
+    <ClInclude Include="DataPlanAlerts.h" />
     <ClInclude Include="FreeRefreshTicker.h" />
     <ClInclude Include="AddSignIn.h" />
     <ClInclude Include="SsoButton.h" />

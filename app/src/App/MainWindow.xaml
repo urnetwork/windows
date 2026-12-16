@@ -1047,6 +1047,15 @@
                                 <InfoBar x:Name="BalanceWarning" IsOpen="False" IsClosable="False"
                                          AutomationProperties.AutomationId="acceptance.insufficient-balance.alert"
                                          Margin="12,8" Severity="Warning" />
+                                <!-- Buy data with a tunnel up (DataPlanAlerts.h, the D3
+                                     addendum): "You'll be disconnected so the page can
+                                     load." while it disconnects first. Written by
+                                     MainWindow::BuyData; closed with the data limit
+                                     (UpdateBalanceWarning) or by its close button. -->
+                                <InfoBar x:Name="BuyDataNotice" IsOpen="False" IsClosable="True"
+                                         Visibility="Collapsed"
+                                         AutomationProperties.AutomationId="acceptance.insufficient-balance.buy-data-note"
+                                         Margin="12,0,12,8" Severity="Informational" />
                                 <!-- the platform holds this device off for its network's
                                      concurrent client limit while a connection is requested:
                                      what to do for the plan, Get Pro (the action, when UR Pro
@@ -1084,6 +1093,23 @@
                                 <InfoBar x:Name="LowDataWarningNotice" IsOpen="False" IsClosable="True"
                                          Visibility="Collapsed"
                                          Margin="12,8" Severity="Warning" />
+                                <!-- the data and plan alerts (DataPlanAlerts.h, owner 2026-12-15):
+                                     a free plan with a fifth or less of today's free data left,
+                                     with Get Pro (the out-of-data upsell's offer) and the close
+                                     button, which puts it away for the rest of the day; and a Pro
+                                     that ends without renewing, from 14 days before its end, with
+                                     Renew (the upgrade sheet) and the close button, which puts it
+                                     away until the app starts again. Title, message, IsOpen and
+                                     Visibility are written by MainWindow::ApplyDataPlanNotices (one
+                                     writer); the actions are built in the MainWindow ctor. -->
+                                <InfoBar x:Name="DataLowNotice" IsOpen="False" IsClosable="True"
+                                         Visibility="Collapsed"
+                                         AutomationProperties.AutomationId="acceptance.data-low.notice"
+                                         Margin="12,8" Severity="Warning" />
+                                <InfoBar x:Name="ProEndingNotice" IsOpen="False" IsClosable="True"
+                                         Visibility="Collapsed"
+                                         AutomationProperties.AutomationId="acceptance.pro-ending.notice"
+                                         Margin="12,8" Severity="Informational" />
                                 <!-- the VPN service needs setting up / starting / updating:
                                      the action is ONE elevated `urnetworkd install`. Title,
                                      message, action label and IsOpen are all written by

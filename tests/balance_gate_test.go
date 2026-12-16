@@ -622,9 +622,9 @@ func TestDataLimitAlertWiring(t *testing.T) {
 }
 
 // With nothing connected, out of balance the connect control is the upgrade,
-// "Insufficient balance", where this app drew a disabled Connect (owner,
-// 2026-12-08: every app follows android's upgrade action, never a disabled
-// Connect). The rule is the sdk's main control, asked with the start gate's out
+// "Get Pro" (the monetize spec's P17, never "Insufficient balance"), where this
+// app drew a disabled Connect (owner, 2026-12-08: every app follows android's
+// upgrade action, never a disabled Connect). The rule is the sdk's main control, asked with the start gate's out
 // of balance and its word that the last balance read has nothing left; the
 // press opens the upgrade path and starts nothing.
 func TestOutOfBalanceUpgradeReplacesConnect(t *testing.T) {
@@ -636,7 +636,7 @@ func TestOutOfBalanceUpgradeReplacesConnect(t *testing.T) {
 	status := functionBody(page, "void ConnectPage::ApplyConnectStatus()")
 	for _, want := range []string{
 		`const bool upgradeAction = control.Action == "UPGRADE";`,
-		`upgradeAction    ? LocBox("insufficient_balance")`,
+		`upgradeAction    ? LocBox("get_pro")`,
 		"w_.ConnectButton().IsEnabled(control.Enabled);",
 		"w_.ConnectHero().IsEnabled(control.Enabled);",
 	} {

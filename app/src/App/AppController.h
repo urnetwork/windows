@@ -108,6 +108,26 @@ class AppController {
   // thread.
   bool TrialReminderOn() const { return trialReminderOn_; }
   void SetTrialReminderOn(bool on);
+  // Settings > General: "Data and plan alerts", whether the tray posts the low
+  // data and Pro ending notifications (DataPlanAlerts.h). A preference of this
+  // installation, in app_prefs.json beside Advanced Mode, default on: read once
+  // at Start and kept here. The notices in the window show either way. UI
+  // thread.
+  bool DataPlanAlertsOn() const { return dataPlanAlertsOn_; }
+  void SetDataPlanAlertsOn(bool on);
+  // The low data notice (DataPlanAlerts.h DataLowNoticeShows): whether it was
+  // closed today, and its close button, which puts it away for the rest of the
+  // UTC day. The Pro ending notice's the same (ProEndingShows): the UTC day it
+  // was closed, kept across restarts. UI thread.
+  bool DataLowNoticeClosedToday() const;
+  void CloseDataLowNotice();
+  std::optional<int64_t> ProEndingNoticeClosedDay() const { return proEndingClosedDay_; }
+  void CloseProEndingNotice();
+  // A notice in sight counts its alert.*.shown event: true the first time each
+  // UTC day for each kind, which it records (DataPlanAlerts.h AlertShownCounts,
+  // P14). The caller sends the event only then. UI thread.
+  bool CountDataLowShown();
+  bool CountProEndingShown();
   // Settings > General's "Connection reminders": the in-app re-engagement's
   // switch (ReengageInApp.h), the sdk's, kept per network space and on unless
   // the user turned it off; a change reschedules the reminders. UI thread.
@@ -207,6 +227,13 @@ class AppController {
   // New data arrived since the warning showed: it is over, in the window and
   // in the tray.
   void OnLowDataWarningEnded();
+  // ---- the data and plan alerts (DataPlanAlerts.h) ----
+  // Each balance the store publishes: the tray's notification for low data
+  // (a free plan, at most once a local day, while the window is out of sight)
+  // and for a Pro that ends without renewing (once per end), with the switch
+  // on and Windows letting the app's notifications show. The notices
+  // themselves are the window's, from the same snapshot.
+  void ObserveDataPlanAlerts(BalanceSnapshot const& snapshot);
   // The window's copy of the notice (visible window only; resynced on show).
   void PublishLowDataWarning();
   // ---- the hotspot proxy's join notification (sdk PROXY-DEVICES.md) ----
@@ -435,6 +462,18 @@ class AppController {
   // reminder pending in reminders_; the id of one that showed outlives the run
   // (app_prefs.json)
   substate::TrialReminderKept trialReminder_;
+  // ---- the data and plan alerts (DataPlanAlerts.h) ----
+  // Settings > General's "Data and plan alerts" (SetDataPlanAlertsOn)
+  bool dataPlanAlertsOn_ = true;
+  // the UTC days the low data notification went out, each notice was closed
+  // and each notice's shown event last counted, and the Pro end the Pro ending
+  // notification was for (app_prefs.json)
+  std::optional<int64_t> dataLowNotifiedDay_;
+  std::optional<int64_t> dataLowClosedDay_;
+  std::optional<int64_t> dataLowShownDay_;
+  std::optional<int64_t> proEndingNotifiedEnd_;
+  std::optional<int64_t> proEndingClosedDay_;
+  std::optional<int64_t> proEndingShownDay_;
   // ---- the in-app re-engagement (ReengageInApp.h) ----
   // The reminder after 14 and 30 days without a connection, kept pending while
   // the tray runs and posted as the tray's notification (ReengageReminders.h).

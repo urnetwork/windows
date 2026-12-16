@@ -2616,6 +2616,14 @@ cara yang benar</value>
     <value>Batas data tercapai</value>
     <comment>Alert title and status line on the connect screen, and the title of a local notification, when the server refuses a paying account's connection because a data limit was reached (a per-device data cap or the plan's data), not because the account has no balance. Short.</comment>
   </data>
+  <data name="data_low_body" xml:space="preserve">
+    <value>Tersisa {0}. Data gratis diperbarui dalam {1}. UR Pro menambahkan 10 TiB per bulan.</value>
+    <comment>Body of the low-data banner (data_low_title) and of its notification. {remaining} is the free data left today, preformatted with its unit (e.g. 1.2 GiB); {time} is the time left until the free data is granted again at 00:00 UTC, as a compact duration (e.g. 5h 12m), as in insufficient_balance_refreshes_in. Keep UR Pro and TiB as they are.</comment>
+  </data>
+  <data name="data_low_title" xml:space="preserve">
+    <value>Sebagian besar data gratis hari ini sudah terpakai</value>
+    <comment>Banner title for a free account when no more than 20% of today's free daily data is left, and the title of its optional local notification (at most once a day). Its action is Get Pro. Free accounts only.</comment>
+  </data>
   <data name="data_usage" xml:space="preserve">
     <value>Penggunaan data</value>
     <comment>Call to action</comment>
@@ -5132,6 +5140,10 @@ cara yang benar</value>
     <value>Browser masih terhubung ke lokasi sebelumnya.</value>
     <comment>Browser extension popup, under the reason a location change failed: the change did not happen, and the browser stays connected through the proxy and the location it had before.</comment>
   </data>
+  <data name="extension_no_seal" xml:space="preserve">
+    <value>Ekstensi tidak memiliki sesi tersegel: koneksi berakhir di server kami. Jika perangkat dapat menjalankan aplikasi URnetwork, aplikasi itulah jalur paling privat.</value>
+    <comment>Browser extension popup, under the status line while connected. The extension's traffic goes through a hosted HTTPS proxy, whose end of the connection runs inside the operator, so it has no sealed session; the native apps are the most private path. The same words as site_https_socks_no_seal and site_wireguard_no_seal. Keep URnetwork as is.</comment>
+  </data>
   <data name="extension_out_of_data_alerts_note" xml:space="preserve">
     <value>Dapatkan notifikasi saat data Anda habis.</value>
     <comment>Browser extension popup, under the settings toggles, beside the Turn on alerts button (extension_turn_on_alerts): what the alerts are. Once the user allows it, the browser shows one notification when the account's data runs out, also while the popup is closed.</comment>
@@ -6729,6 +6741,10 @@ Klaim bonus Anda dengan membuat jaringan!</value>
     <value>Jangan sekarang</value>
     <comment>macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer.</comment>
   </data>
+  <data name="notification_channel_data_plan_alerts" xml:space="preserve">
+    <value>Peringatan data dan paket</value>
+    <comment>Android: the name of the notification channel of the data and plan alerts (today's free data nearly used, a year of Pro about to end), as the system's notification settings for the app list it. Same words as the Settings switch (settings_data_plan_alerts).</comment>
+  </data>
   <data name="notification_channel_trial_reminders" xml:space="preserve">
     <value>Pengingat uji coba</value>
     <comment>Android: the name of the notification channel of the trial reminder notification (trial_reminder_title), as the system's notification settings for the app list it. Trial = the free trial, the plan's state (offer_timeline_trial_starts).</comment>
@@ -6856,6 +6872,30 @@ Klaim bonus Anda dengan membuat jaringan!</value>
   <data name="other" xml:space="preserve">
     <value>Lainnya</value>
     <comment>Used in Main/Account/Wallets/ConnectWalletSheet/ConnectWalletSheetView.swift.</comment>
+  </data>
+  <data name="out_of_data_buy_data" xml:space="preserve">
+    <value>Beli data</value>
+    <comment>Button on the out-of-data screen for a Pro account (out_of_data_pro_body): opens ur.io's data packs (https://ur.io/buy-data) in the browser. Never shown in App Store or Google Play builds, which show only Redeem a data code. Same words as the browser extension's extension_buy_data. Short.</comment>
+  </data>
+  <data name="out_of_data_buy_data_disconnect_note" xml:space="preserve">
+    <value>Koneksi Anda akan diputus agar halaman dapat dimuat.</value>
+    <comment>Shown when "Buy data" (out_of_data_buy_data) disconnects a tunnel that is holding traffic at the data limit before opening ur.io/buy-data (off-store builds). At the data limit a running tunnel holds all traffic, so the page could not load without disconnecting first. Not shown when the app is not connected. Short, one line.</comment>
+  </data>
+  <data name="out_of_data_buy_data_kill_switch_note" xml:space="preserve">
+    <value>Kill switch aktif, jadi halaman ini tidak dapat dimuat di sini. Matikan di Pengaturan, atau buka ur.io/buy-data di perangkat lain.</value>
+    <comment>Shown instead of disconnecting when "Buy data" (out_of_data_buy_data) is tapped at the data limit and the app's kill switch is on: disconnecting would still block traffic, so the page could not load. The app opens nothing. Mobile only (desktop lifts the kill switch on a user Disconnect). Keep ur.io/buy-data verbatim. Name the kill switch and Settings as the kill_switch and settings keys do.</comment>
+  </data>
+  <data name="out_of_data_free_body" xml:space="preserve">
+    <value>UR Pro menambahkan 10 TiB per bulan, tingkat kualitas penyedia, serta profil WireGuard, OpenVPN, dan SOCKS.</value>
+    <comment>Body under out_of_data_free_title: what UR Pro adds over the free plan, above the welcome offer or the regular free trial. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.</comment>
+  </data>
+  <data name="out_of_data_free_title" xml:space="preserve">
+    <value>Anda sudah memakai data gratis hari ini</value>
+    <comment>Title of the out-of-data screen or sheet when a free account has used today's free daily data (the moment a connection is refused for no balance). Under it the app shows UR Pro: the welcome offer if the network has one, else the regular free trial. Free accounts are not shown data packs here. 'Today' is the UTC day the free data is granted for.</comment>
+  </data>
+  <data name="out_of_data_pro_body" xml:space="preserve">
+    <value>Anda sudah memakai seluruh data paket Anda. Paket data membuat Anda tetap terhubung dan berlaku selama satu tahun.</value>
+    <comment>Body of the out-of-data screen or sheet for a Pro account whose plan data is used up (its title is data_limit_reached). Above Buy data (out_of_data_buy_data; never in App Store or Google Play builds) and Redeem a data code. A data pack is data bought on ur.io; it stays valid for a year.</comment>
   </data>
   <data name="paid_in_usdc_on_solana" xml:space="preserve">
     <value>Dibayar dalam USDC di Solana.</value>
@@ -7169,6 +7209,22 @@ yang berjalan di perangkat komunitas di banyak pilihan negara.</value>
   <data name="pro_benefits_simple" xml:space="preserve">
     <value>Versi terbaik dari URnetwork.</value>
     <comment>Upgrade screen: the one-line Pro benefits prompt under the Get Pro title.</comment>
+  </data>
+  <data name="pro_benefits_tooltip" xml:space="preserve">
+    <value>UR Pro menambahkan 10 TiB per bulan, tingkat kualitas penyedia, profil WireGuard, OpenVPN, dan SOCKS, serta lebih banyak proxy terhosting.</value>
+    <comment>Android Settings: the tooltip on what UR Pro adds over the free plan; replaces unlock_supporter_tooltip, whose claims were not true. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io; 'more hosted proxies' than the free plan allows. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.</comment>
+  </data>
+  <data name="pro_ending_body" xml:space="preserve">
+    <value>Tidak diperpanjang otomatis. Perpanjang untuk tetap memakai Pro.</value>
+    <comment>Body of the Pro-ending banner (pro_ending_title), beside its Renew button (crypto_term_renew). 'It' is the year of Pro, which does not renew automatically. Keep Pro as is.</comment>
+  </data>
+  <data name="pro_ending_renew" xml:space="preserve">
+    <value>Perpanjang</value>
+    <comment>The action on the Pro-ending banner (pro_ending_title, pro_ending_body) in builds where the crypto Renew key (crypto_term_renew) is not available (Google Play). Same words as crypto_term_renew in every language.</comment>
+  </data>
+  <data name="pro_ending_title" xml:space="preserve">
+    <value>Tahun Pro Anda berakhir pada {}</value>
+    <comment>Banner title, from 14 days before the end, for a year of Pro that does not renew on its own (paid with crypto or USDC on Solana, a gift, granted manually, or any Pro with auto-renew off), and the title of its one local notification at the 14-day mark. Its action is Renew (crypto_term_renew). {date} is the end date, formatted by the app in the reader's locale (e.g. Dec 29, 2026). Keep Pro as is.</comment>
   </data>
   <data name="pro_features_in_use" xml:space="preserve">
     <value>Fitur Pro sedang digunakan</value>
@@ -8556,6 +8612,14 @@ konten dunia</value>
   <data name="settings_add_widgets_description" xml:space="preserve">
     <value>Koneksi cepat, saldo data, penyedia di bola dunia, dan kontrak teratas Anda.</value>
     <comment>Description under the add-widgets settings row.</comment>
+  </data>
+  <data name="settings_data_plan_alerts" xml:space="preserve">
+    <value>Peringatan data dan paket</value>
+    <comment>Settings switch (on by default) for the local notifications about data and the plan: today's free data nearly used, and a year of Pro about to end. It controls only the notifications, not the in-app banners. Same words as the Android notification channel (notification_channel_data_plan_alerts).</comment>
+  </data>
+  <data name="settings_data_plan_alerts_description" xml:space="preserve">
+    <value>Beri tahu saya saat data gratis hari ini hampir habis, atau saat satu tahun Pro akan berakhir.</value>
+    <comment>Under the Data and plan alerts switch (settings_data_plan_alerts) in Settings: what the notifications are. The switch controls only the notifications; the banners show either way. Keep Pro as is.</comment>
   </data>
   <data name="settings_trial_reminder" xml:space="preserve">
     <value>Pengingat uji coba</value>
@@ -10106,14 +10170,6 @@ sebagaimana mestinya.</value>
     <value>Putuskan tautan jaringan referensi</value>
     <comment>Call to action</comment>
   </data>
-  <data name="unlock_speed" xml:space="preserve">
-    <value>Anda akan membuka kecepatan yang lebih cepat, dan akses pertama ke fitur baru seperti tindakan anti-penyensoran yang kuat dan kontrol data.</value>
-    <comment>Upgrade subscription overlay</comment>
-  </data>
-  <data name="unlock_supporter_tooltip" xml:space="preserve">
-    <value>Buka kecepatan yang lebih cepat dan akses pertama ke fitur baru.</value>
-    <comment>Settings</comment>
-  </data>
   <data name="unpaid_data_provided" xml:space="preserve">
     <value>Data yang disediakan belum dibayar</value>
     <comment>Provider status: the data SN25 counted for the account's devices in the newest settled epoch but did not pay, because the device had no payout wallet.</comment>
@@ -10334,13 +10390,13 @@ sebagaimana mestinya.</value>
     <value>Menggunakan penyedia yang paling stabil</value>
     <comment>Note under the location sync toggle explaining that the most stable (longest-connected) provider's location is used. Doubles as the resting status when no more specific status applies.</comment>
   </data>
-  <data name="use_wireguard_socks_https_proxy" xml:space="preserve">
-    <value>Gunakan proxy WireGuard / SOCKS / HTTPS</value>
-    <comment>Settings row that opens the cloud proxies page on ur.io (https://ur.io/app/proxies), where the user can create a WireGuard, SOCKS or HTTPS proxy. The app itself has no protocol switch.</comment>
+  <data name="use_on_tv_console_router" xml:space="preserve">
+    <value>Gunakan di TV, konsol, atau router</value>
+    <comment>Settings row that opens the cloud proxies page on ur.io (https://ur.io/app/proxies), where the user can create a WireGuard, OpenVPN, SOCKS or HTTPS proxy to use on a TV, a game console or a router. Replaces use_wireguard_socks_https_proxy. The app itself has no protocol switch.</comment>
   </data>
-  <data name="use_wireguard_socks_https_proxy_note" xml:space="preserve">
-    <value>Membuka ur.io di browser Anda. SOCKS dan WireGuard memerlukan Pro.</value>
-    <comment>Muted note under the Use WireGuard / SOCKS / HTTPS proxy settings row: the row leaves the app for ur.io, and SOCKS and WireGuard proxies are part of the Pro plan (HTTPS is not).</comment>
+  <data name="use_on_tv_console_router_note" xml:space="preserve">
+    <value>Membuka ur.io di browser Anda. WireGuard, OpenVPN, dan SOCKS memerlukan Pro; HTTPS tidak.</value>
+    <comment>Muted note under the Use on a TV, console or router settings row (use_on_tv_console_router): the row leaves the app for ur.io, and WireGuard, OpenVPN and SOCKS proxies are part of the Pro plan (HTTPS is not). Replaces use_wireguard_socks_https_proxy_note. Keep WireGuard, OpenVPN, SOCKS, HTTPS and Pro as they are.</comment>
   </data>
   <data name="used_data_key" xml:space="preserve">
     <value>Terpakai</value>
@@ -10894,10 +10950,6 @@ sebagaimana mestinya.</value>
   </data>
   <data name="you_have_n_other_devices_online.other" xml:space="preserve">
     <value>Anda memiliki {} perangkat lain yang online</value>
-  </data>
-  <data name="you_ll_unlock_even_faster_speeds_and_first_dibs" xml:space="preserve">
-    <value>Anda akan membuka kecepatan yang lebih cepat, dan akses pertama ke fitur baru seperti tindakan anti-penyensoran yang kuat dan kontrol data.</value>
-    <comment>Used in Shared/Views/UpgradeSubscriptionSheet.swift.</comment>
   </data>
   <data name="you_may_need_to_your_check_spam_folder_or" xml:space="preserve">
     <value>Anda mungkin perlu memeriksa folder spam atau membuka blokir no-reply@ur.io</value>

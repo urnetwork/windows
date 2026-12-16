@@ -62,21 +62,24 @@ namespace urnw {
 
 // The four states the policy has.
 //
-// Connecting retains every Armed block and permits bootstrap traffic from
-// the exact installed UI image, alongside the service and existing host-DNS
-// compatibility path. Armed has neither the UI permit nor host-DNS exception.
+// Connecting retains every Armed block and adds only the existing host-DNS
+// compatibility path. Armed, Connecting and Connected all permit the service
+// and the exact installed UI image (P20, owner 2026-12-15: an app's own API
+// and connect calls are never held by the tunnel or the kill switch). Armed
+// has no host-DNS exception.
 // The machine-wide host-resolver exception remains bounded by the connecting
 // watchdog; the selftest pins the complete difference between these policies.
 enum class WfpState {
   // Nothing installed. The machine's network is exactly as WFP found it.
   Off,
-  // Kill switch on, idle, NO connection attempt in flight: our service,
-  // loopback, LAN, DHCP and NDP only. NO DNS PERMIT — the port-53 hard block is
-  // in force with nothing lifted through it, so nothing on this machine
-  // resolves. That is not a bug and it is not the "no usable resolver"
+  // Kill switch on, idle, NO connection attempt in flight: our service, the
+  // app (URnetwork.exe, P20), loopback, LAN, DHCP and NDP only. NO SHARED DNS
+  // PERMIT — the port-53 hard block is in force with nothing lifted through it
+  // but our own two images' in-process queries, so no other process on this
+  // machine resolves. That is not a bug and it is not the "no usable resolver"
   // stand-down; it is what the state means.
   Armed,
-  // A connection attempt IS in flight. Armed plus the UI image and filter 9b, so our own name
+  // A connection attempt IS in flight. Armed plus filter 9b, so our own name
   // resolution (which leaves svchost.exe, not this process) can reach the
   // platform host. Entered before any resolution is attempted and left as soon
   // as the attempt succeeds (-> Connected) or fails (-> Armed).
@@ -206,10 +209,12 @@ struct WfpConfig {
   // it the machine is armed, blocked, and unable to reconnect.
   std::wstring service_image_path;
 
-  // Exact installed UI image, or empty if unavailable. Connecting/Connected
-  // permit its SDK control-plane sockets and in-process DNS on physical egress;
-  // Armed excludes it. The service derives this path from its install directory,
-  // never from an RPC peer. No general application exception is introduced.
+  // Exact installed UI image, or empty if unavailable. Armed, Connecting and
+  // Connected permit its SDK control-plane sockets and in-process DNS on
+  // physical egress (P20, owner 2026-12-15: the app's own API calls are never
+  // held). The service derives this path from its install directory, never
+  // from an RPC peer. No general application exception is introduced: one
+  // exact image, never the browser or WebView2 it opens.
   std::wstring app_image_path;
 };
 

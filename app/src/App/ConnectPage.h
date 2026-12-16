@@ -57,6 +57,10 @@ class ConnectPage {
 
   // charts, SDK feed subscriptions and the drawer clock
   void Initialize();
+  // A tunnel runs or connects, or the machine is still captured: the connect
+  // button's Disconnect question (ConnectActionIsDisconnect), asked by Buy data,
+  // which disconnects first (DataPlanAlerts.h BuyDataDisconnectsFirst).
+  bool TunnelHoldsTraffic() const { return ConnectActionIsDisconnect(); }
   void SetPresentationActive(bool active);
   void ApplyStrings();
   // Advanced Mode changed (D5). The sibling of ApplyStrings: one call, after

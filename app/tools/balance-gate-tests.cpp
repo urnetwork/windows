@@ -29,6 +29,7 @@
 
 using namespace urnw::balance;
 using urnw::datainfo::AlertTitleKey;
+using urnw::datainfo::OutOfDataBodyKey;
 using urnw::datainfo::TrafficLineKey;
 
 namespace {
@@ -472,11 +473,15 @@ void TestTrafficLineStrings() {
     Check(Same(TrafficLineKey(dataLimit, TrafficLine::Blocked), "conn_traffic_blocked"),
           "strings: no capture under a policy says it is blocked, not exposed");
   }
-  Check(Same(TrafficLineKey(false, TrafficLine::None), "insufficient_balance_message"),
-        "strings: out of balance with no session asks for balance");
-  Check(TrafficLineKey(true, TrafficLine::None) == nullptr,
-        "strings: a data limit with no session has nothing to ask for");
-  Check(Same(AlertTitleKey(false), "insufficient_balance"), "strings: the balance's title");
+  for (bool dataLimit : {false, true}) {
+    Check(TrafficLineKey(dataLimit, TrafficLine::None) == nullptr,
+          "strings: no session has no traffic line (the out-of-data words say the rest)");
+  }
+  // the out-of-data words (owner 2026-12-15): Pro for a free account, a data
+  // pack for a paying one
+  Check(Same(OutOfDataBodyKey(false), "out_of_data_free_body"), "strings: out of balance offers Pro");
+  Check(Same(OutOfDataBodyKey(true), "out_of_data_pro_body"), "strings: a data limit offers a data pack");
+  Check(Same(AlertTitleKey(false), "out_of_data_free_title"), "strings: the balance's title");
   Check(Same(AlertTitleKey(true), "data_limit_reached"), "strings: the data limit's title");
 }
 

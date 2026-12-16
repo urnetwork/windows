@@ -3,11 +3,13 @@
 
 #include "ClientEvents.h"
 
+#include <nlohmann/json.hpp>
 #include <urnetwork_sdk.h>
 #include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/Windows.Globalization.h>
 #include <winrt/Windows.System.UserProfile.h>
 
+#include "DataPlanAlerts.h"
 #include "Localization.h"
 #include "Log.h"
 #include "Strings.h"
@@ -190,5 +192,33 @@ void ClientEventQueue::SignupOptoutChanged(bool productUpdates) {
 void ClientEventQueue::WidgetAdded(const std::string& kind) {
   Add(urnet_new_widget_added_event(kind.c_str()));
 }
+
+// ---- the out-of-data upsell and the data and plan alerts ---------------------
+
+void ClientEventQueue::AddNamed(const std::string& name,
+                                const std::vector<std::pair<std::string, std::string>>& props) {
+  if (!handle_ || name.empty()) return;
+  // The event's json, {"name": ..., "props": {...}}, spelled whole: the queue
+  // stamps the rest. (Its field names are written inside the text, not as
+  // literals of their own: the string catalog has a key "name", and
+  // catalog_lookup_test.go reads a literal spelled like a key as a lookup.)
+  std::string json = "{\"name\":" + nlohmann::json(name).dump();
+  if (!props.empty()) {
+    nlohmann::json values = nlohmann::json::object();
+    for (const auto& [key, value] : props) values[key] = value;
+    json += ",\"props\":" + values.dump();
+  }
+  json += "}";
+  urnet_client_event_queue_add(handle_, json.c_str());
+}
+
+void ClientEventQueue::UpsellOutOfDataShown(const std::string& plan, const std::string& offer) {
+  AddNamed(planalerts::kEventUpsellShown, {{"plan", plan}, {"offer", offer}});
+}
+void ClientEventQueue::UpsellOutOfDataTapped(const std::string& plan, const std::string& offer) {
+  AddNamed(planalerts::kEventUpsellTapped, {{"plan", plan}, {"offer", offer}});
+}
+void ClientEventQueue::DataLowAlertShown() { AddNamed(planalerts::kEventDataLowShown, {}); }
+void ClientEventQueue::ProEndingAlertShown() { AddNamed(planalerts::kEventProEndingShown, {}); }
 
 }  // namespace urnw

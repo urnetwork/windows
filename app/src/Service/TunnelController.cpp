@@ -316,8 +316,9 @@ WfpConfig TunnelController::BaseWfpConfig() {
   cfg.allow_lan = true;
   cfg.block_ipv6_when_disconnected = true;
   cfg.service_image_path = ServiceImagePath();
-  // Install-derived identity, used only in Connecting/Connected. Armed remains
-  // independent of session state and never permits this UI image.
+  // Install-derived identity, permitted in Armed, Connecting and Connected
+  // (P20). Armed remains independent of session state: this path is derived
+  // from the install directory, never from a session or an RPC peer.
   cfg.app_image_path = AppImagePath();
   return cfg;
 }
@@ -394,7 +395,7 @@ bool TunnelController::ApplyWfpLocked(WfpState state) {
   // The app permit, at both edges, and only where it applies. Not fatal when
   // absent: the app then behaves exactly as it did before this existed (its
   // sockets stay in the tun), which is worse but not broken.
-  if (AttemptsConnection(state)) {
+  if (state != WfpState::Off) {
     if (cfg.app_image_path.empty()) {
       LogWarn("wfp: URnetwork.exe was not found next to this executable, so the "
               "UI process gets NO firewall permit. Its platform traffic stays "
@@ -402,10 +403,10 @@ bool TunnelController::ApplyWfpLocked(WfpState state) {
               "exit, the UI cannot reach the platform to say so.");
     } else {
       LogInfo("wfp: permitting the UI process ({}) on the physical NIC for the "
-              "connection attempt/session. It pairs with the app binding "
-              "its own sdk egress off the tun; neither half works alone. This "
-              "permit exists while connecting or connected; armed permits urnetworkd "
-              "and nothing else.",
+              "kill switch, the connection attempt and the session (P20: the "
+              "app's own API calls are never held). It pairs with the app "
+              "binding its own sdk egress off the tun while one is up. Armed "
+              "permits urnetworkd and this image and nothing else.",
               Narrow(cfg.app_image_path));
     }
   }
@@ -1655,14 +1656,16 @@ void TunnelController::RevertMachineStateLocked(bool finalDisarm, bool hadRoutes
     // ALSO THE CLOSE OF THE CONNECTING WINDOW. This runs on the failed-start and
     // reconnect paths, so it is where an attempt that opened the machine-wide
     // DNS permit gives it back. Narrowing Connecting -> Armed only ever removes
-    // bootstrap DNS and UI permits; everything shared by both policies remains.
+    // the bootstrap host-DNS permit; everything shared by both policies,
+    // the service's and the app's own permits included, remains.
     LogWarn("tunnel: the tunnel is down and the KILL SWITCH IS ON — holding the "
             "firewall in the armed state, so nothing leaves this machine except "
-            "our own service, loopback, the LAN, DHCP and NDP until the tunnel "
-            "is back. NAME RESOLUTION IS PART OF 'nothing': armed carries no DNS "
-            "permit, so no process on this machine resolves until a connection "
-            "attempt reopens the window. `sc stop urnetworkd` lifts it (the "
-            "policy dies with the process).");
+            "our own service, our own app (URnetwork.exe, its own API calls), "
+            "loopback, the LAN, DHCP and NDP until the tunnel is back. NAME "
+            "RESOLUTION IS PART OF 'nothing': armed carries no shared DNS "
+            "permit, so no other process on this machine resolves until a "
+            "connection attempt reopens the window. `sc stop urnetworkd` lifts "
+            "it (the policy dies with the process).");
     ApplyWfpLocked(WfpState::Armed);
   } else if (killSwitch_.load() && hadRoutes) {
     // THE SECOND WAY INTO ARMED, and the one that was missing.

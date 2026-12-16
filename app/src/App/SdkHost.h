@@ -3667,8 +3667,9 @@ class SdkHost {
   // IT IS HALF OF A PAIR. On its own it would make things WORSE, not better: the
   // baseline WFP floor blocks everything that is not urnetworkd, loopback, LAN
   // or the tun, so an app socket moved onto the physical NIC would be blocked
-  // outright. The other half is the Connected-only app-id permit the service
-  // installs (WfpConfig::app_image_path). Do not land one without the other.
+  // outright. The other half is the app-id permit the service installs in
+  // every state with a policy, Armed included (WfpConfig::app_image_path; P20,
+  // owner 2026-12-15). Do not land one without the other.
   //
   // Name resolution uses connect's Windows in-process resolver while this bind
   // is active. Its query socket is therefore also owned by URnetwork.exe and

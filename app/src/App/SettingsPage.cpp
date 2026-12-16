@@ -514,6 +514,17 @@ void SettingsPage::BuildGeneralSection(Panel const& host) {
                                    Loc("reengage_reminders_setting_description"));
   ApplyConnectionReminders();
   connectionReminders_.Toggled([this](auto const&, auto const&) { OnConnectionRemindersToggled(); });
+  // Data and plan alerts (owner, 2026-12-15; DataPlanAlerts.h): whether the
+  // tray posts its notification when today's free data is nearly used, or a
+  // year of Pro that does not renew is about to end. A local preference like
+  // the trial reminder's, in app_prefs.json, on by default; the notices on the
+  // connect column show either way, so this only silences the notification.
+  dataPlanAlerts_ = ToggleRow(card, Loc("settings_data_plan_alerts"),
+                              Loc("settings_data_plan_alerts_description"));
+  dataPlanAlerts_.IsOn(urnw::pages::DataPlanAlertsOn());
+  dataPlanAlerts_.Toggled([this](auto const&, auto const&) {
+    urnw::pages::SetDataPlanAlertsOn(dataPlanAlerts_.IsOn());
+  });
 
   // Launch URnetwork on system startup, as on macOS (owner decision,
   // 2026-10-05): this installation's own registration with Windows, so it
@@ -926,11 +937,12 @@ void SettingsPage::BuildConnectionsSection(Panel const& host) {
   hotspotProxy.root.Click([this](auto const&, auto const&) { ShowHotspotProxySheet(); });
   card.Children().Append(hotspotProxy.root);
 
-  // Cloud proxies. The app has no protocol switch, so WireGuard, SOCKS and
-  // HTTPS proxies are created on ur.io, and this row opens that page in the
-  // browser (CloudProxyLink.h).
-  auto proxies = kit::MakePaneTwoLineRowButton(Loc("use_wireguard_socks_https_proxy"),
-                                               Loc("use_wireguard_socks_https_proxy_note"));
+  // Cloud proxies, named for what they are for ("Use on a TV, console or
+  // router", owner 2026-12-15). The app has no protocol switch, so WireGuard,
+  // SOCKS and HTTPS proxies are created on ur.io, and this row opens that page
+  // in the browser (CloudProxyLink.h).
+  auto proxies = kit::MakePaneTwoLineRowButton(Loc("use_on_tv_console_router"),
+                                               Loc("use_on_tv_console_router_note"));
   proxies.root.Click([this](auto const&, auto const&) { OpenCloudProxies(); });
   card.Children().Append(proxies.root);
 

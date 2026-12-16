@@ -434,7 +434,7 @@ func TestHotspotProxySettingsWiring(t *testing.T) {
 	quitRequireSequence(t, "SettingsPage::BuildConnectionsSection", connections,
 		regexp.QuoteMeta(`kit::MakePaneTwoLineRowButton(Loc("hotspot_proxy"), Loc("hotspot_proxy_row_note"));`),
 		regexp.QuoteMeta("ShowHotspotProxySheet();"),
-		regexp.QuoteMeta(`Loc("use_wireguard_socks_https_proxy")`))
+		regexp.QuoteMeta(`Loc("use_on_tv_console_router")`))
 	show := definitionBody(t, "SettingsPage.cpp", page,
 		"winrt::fire_and_forget SettingsPage::ShowHotspotProxySheet() {")
 	quitRequireSequence(t, "SettingsPage::ShowHotspotProxySheet", show,
