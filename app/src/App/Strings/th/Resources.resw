@@ -5755,10 +5755,6 @@
     <value>ทราฟฟิกของคุณถูกกักไว้ในอุโมงค์จนกว่าคุณจะอัปเกรดหรือตัดการเชื่อมต่อ</value>
     <comment>Alert body shown in the app and in a local notification when the account enters the insufficient balance state. Connect stays requested and the VPN keeps holding traffic (nothing leaves outside the tunnel); the user can upgrade or disconnect.</comment>
   </data>
-  <data name="insufficient_balance_message" xml:space="preserve">
-    <value>เพิ่มยอดเงินหรือแพ็กเกจเพื่อเชื่อมต่อต่อไป</value>
-    <comment>Body of the warning shown when the balance runs out and no session is up; connecting needs more balance or a plan.</comment>
-  </data>
   <data name="insufficient_balance_reconnecting" xml:space="preserve">
     <value>มีข้อมูลใช้งานได้อีกครั้ง กำลังเชื่อมต่อใหม่…</value>
     <comment>Short note shown when the balance comes back (reserved data returned, the free refresh or an upgrade) and the app retries, by itself, the connect that insufficient balance had blocked.</comment>

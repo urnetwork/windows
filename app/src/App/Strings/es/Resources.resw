@@ -5875,10 +5875,6 @@ de la manera correcta</value>
     <value>Tu tráfico se mantiene en el túnel hasta que mejores tu plan o te desconectes.</value>
     <comment>Alert body shown in the app and in a local notification when the account enters the insufficient balance state. Connect stays requested and the VPN keeps holding traffic (nothing leaves outside the tunnel); the user can upgrade or disconnect.</comment>
   </data>
-  <data name="insufficient_balance_message" xml:space="preserve">
-    <value>Añade saldo o un plan para seguir conectándote.</value>
-    <comment>Body of the warning shown when the balance runs out and no session is up; connecting needs more balance or a plan.</comment>
-  </data>
   <data name="insufficient_balance_reconnecting" xml:space="preserve">
     <value>Vuelve a haber datos disponibles. Reconectando…</value>
     <comment>Short note shown when the balance comes back (reserved data returned, the free refresh or an upgrade) and the app retries, by itself, the connect that insufficient balance had blocked.</comment>

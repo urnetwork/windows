@@ -220,12 +220,6 @@ var catalogRetiredTaggedKeyReasons = map[string]string{
 		"and a portable copy's download is described as checked against GitHub's SHA-256",
 	"sso_sign_in_timed_out": "the browser sign-in sheet said it when the browser approval's five minutes " +
 		"were up; the approval was removed (owner, 2026-12-09) and the sheet keeps only its paste flow",
-	// the out-of-data upsell (owner 2026-12-15, the monetize spec's D2)
-	"insufficient_balance_message": "the out-of-balance banner's and tray notice's line with no session; " +
-		"they say what Pro adds instead (out_of_data_free_body)",
-	// the monetize spec's P17: no button says "Insufficient balance"
-	"insufficient_balance": "the connect button's upgrade action out of balance, a free plan's only; " +
-		"it reads Get Pro (get_pro) on every app",
 }
 
 // A narrow string literal of a source spelled like a key id, at its line.
