@@ -833,7 +833,7 @@ void CryptoInvoicePanel::Render(cryptopay::CryptoInvoiceView const& view, bool u
     state.errorText.Text(hstring{Format("crypto_invoice_unavailable", PaymentMethodName(view.asset))});
   } else if (display.showRefusal) {
     const PaymentRefusalText refusal =
-        PaymentRefusalTextFor(view.errorCode, view.errorMessage, "something_went_wrong");
+        CryptoInvoiceFailureTextFor(view.errorCode, view.errorMessage);
     state.errorText.Text(hstring{PaymentRefusalMessage(Localized(refusal.key), Widen(refusal.detail))});
   }
   Show(state.errorText, display.showUnavailable || display.showRefusal);

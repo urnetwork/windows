@@ -1040,6 +1040,8 @@ struct SdkHost {
     steps.Add("register " + jwt + " " + std::to_string(epoch));
     if (done) done(AuthResult{true, false, ""});
   }
+  // the saved new account's phrase mark (owner decision 10), its own leaf lock
+  void NoteRecoveryPhraseConfirmed(const std::string&) {}
   OrderedWorker writer_;
 };
 

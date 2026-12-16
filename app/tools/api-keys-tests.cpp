@@ -44,6 +44,7 @@
 #endif
 
 namespace ak = urnw::apikeys;
+namespace apierror = urnw::apierror;
 
 namespace {
 
@@ -632,6 +633,48 @@ void TestCreateFlow() {
     flow.Apply(unasked);
     Check(unasked.secret.empty() && flow.secret().empty(), "an answer before any Create is wiped");
   }
+
+  // The root cause of WIN-12's API keys: a create whose answer was lost read
+  // as failed and left the list as it was, so a key the server made, whose
+  // secret can never be shown again, stayed hidden until the page loaded again.
+  {
+    const ak::CreateOutcome created = Created();
+    Check(ak::ReloadsListAfter(created), "a created key reloads the list");
+  }
+  for (const char* kind : {apierror::kOutcomeUnknown, apierror::kInProgress}) {
+    ak::CreateFlow flow;
+    flow.Begin("home server");
+    ak::CreateOutcome unknown;
+    unknown.error = "synthetic call failure";
+    unknown.failureKind = kind;
+    Check(ak::ReloadsListAfter(unknown),
+          std::string(kind) + ": the list is read again, so a key the create made shows");
+    flow.Apply(unknown);
+    Check(flow.step() == ak::CreateStep::Name && flow.failed() &&
+              flow.FailureKey() == std::string("api_keys_create_outcome_unknown"),
+          std::string(kind) + ": the name, saying it couldn't confirm the key was made");
+    flow.Begin("home server");
+    ak::CreateOutcome refused;
+    refused.error = "synthetic refusal";
+    flow.Apply(refused);
+    Check(flow.FailureKey() == std::string("api_keys_create_failed"),
+          std::string(kind) + ": a new attempt's plain failure is worded as failed");
+  }
+  for (const auto& [kind, key] : {std::pair<const char*, const char*>{apierror::kNotSent,
+                                                                      "api_error_sign_in_again"},
+                                  std::pair<const char*, const char*>{apierror::kRetryShortly,
+                                                                      "api_error_busy"},
+                                  std::pair<const char*, const char*>{apierror::kFailed,
+                                                                      "api_keys_create_failed"}}) {
+    ak::CreateFlow flow;
+    flow.Begin("home server");
+    ak::CreateOutcome failed;
+    failed.error = "synthetic call failure";
+    failed.failureKind = kind;
+    Check(!ak::ReloadsListAfter(failed), std::string(kind) + ": made no key, so the list stays");
+    flow.Apply(failed);
+    Check(flow.FailureKey() == std::string(key), std::string(kind) + ": " + key);
+  }
 }
 
 void TestOutcomeHoldsTheKeyOnce() {
@@ -643,6 +686,12 @@ void TestOutcomeHoldsTheKeyOnce() {
   assigned = std::move(moved);
   CheckText(kSecret, assigned.secret, "a move assignment carries it");
   Check(moved.secret.empty(), "and leaves none behind either");
+  ak::CreateOutcome unknown;
+  unknown.failureKind = apierror::kOutcomeUnknown;
+  ak::CreateOutcome carried(std::move(unknown));
+  ak::CreateOutcome reassigned;
+  reassigned = std::move(carried);
+  Check(reassigned.failureKind == apierror::kOutcomeUnknown, "the moves carry the call's kind");
 
   std::string text = kSecret;
   ak::Wipe(text);

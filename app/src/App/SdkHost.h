@@ -20,6 +20,7 @@
 #include <vector>
 
 #include "AddSignIn.h"
+#include "ApiErrorKind.h"
 #include "BalanceGate.h"
 #include "ClientEvents.h"
 #include "ClientLimitNotice.h"
@@ -33,6 +34,7 @@
 #include "ExtenderReset.h"
 #include "HotspotProxyPresentation.h"
 #include "MobileBroadband.h"
+#include "NewAccountSignIn.h"
 #include "NetworkMenuPresentation.h"
 #include "FeedbackLogUpload.h"
 #include "IngressDnsSync.h"
@@ -49,6 +51,7 @@
 #include "SignOut.h"
 #include "SignOutConnectFence.h"
 #include "SignOutRun.h"
+#include "SignUpFlow.h"
 #include "SlowInternet.h"
 #include "SsoStack.h"
 #include "StartConnectWait.h"
@@ -99,6 +102,17 @@ struct AuthResult {
   // (urnet::verifyRefusalKindFor), which the verify step words in this app's
   // line, never the server's English (owner 2026-12-08). "" otherwise.
   std::string verifyRefusalKind;
+  // The call's own failure by the sdk's kind (ApiErrorKind.h), read in its
+  // callback (SignInCallFailed): what a step words when the call ended
+  // without the server's answer. None for an answer, and for the app's own
+  // failures.
+  apierror::ApiFailure failure;
+  // A network exists for this sign-in (a sign-up, a verify or a sign-in
+  // answered its token), but this device's client step failed: the token is
+  // kept (HasUnregisteredSignIn), and only that step runs again
+  // (RetryRegistration), never the create or the verify, whose key the
+  // success retired (windows audit WIN-1).
+  bool registrationPending = false;
 };
 
 // Outcome of the authLogin account discovery (macOS LoginInitialViewModel
@@ -825,8 +839,10 @@ class SdkHost {
 
   // Verify-code entry + resend (authVerify / authVerifySend). A successful
   // verify yields the network jwt and registers this device.
+  // `newAccount`: the code follows a sign-up, so its network is a new
+  // account's (NewAccountSignIn.h SavesOnVerify).
   void VerifyCode(const std::string& userAuth, const std::string& code,
-                  std::function<void(AuthResult)> done);
+                  std::function<void(AuthResult)> done, bool newAccount = false);
   // The resend asks for result_errors, so a code the server did not send
   // arrives as AuthVerifySendResult.error rather than as a 200 that reads sent.
   void ResendVerifyCode(const std::string& userAuth,
@@ -889,6 +905,8 @@ class SdkHost {
     // the server's words for its refusal (AuthResult::refusalText), "" for the
     // screen's own line
     std::string refusalText;
+    // the call's own failure by the sdk's kind (AuthResult::failure)
+    apierror::ApiFailure failure;
     // shown once by the display sheet; never logged, never persisted here
     std::string seedphrase;
   };
@@ -901,6 +919,80 @@ class SdkHost {
   void ConfirmInstantAccount(std::function<void(AuthResult)> done);
   // Drop the pending instant network jwt without registering (sheet dismissed).
   void DiscardInstantAccount();
+
+  // ---- a sign-up whose answer was lost, a network whose client step failed --
+  // The sdk keeps a sign-up's idempotency key until a definitive answer and,
+  // for four minutes, resends the first request with it when networkCreate
+  // is called again with the same request, byte for byte (sdk API-FOR-APPS
+  // section 5; owner decisions 3, 6, 7). The create step's request is kept
+  // here as it was sent, its wallet signature, identity token, referral code
+  // and tick included, until its sign-up has a definitive answer, so a resend
+  // is that request (windows audit WIN-3). The flow on top is
+  // LoginPage's (SignUpFlow.h).
+  //
+  // What the sdk holds of a sign-up it waits to resume (urnet::PendingSignUp),
+  // in plain values: the form is held to them.
+  struct WaitingSignUp {
+    // how much longer it waits; after it, a call is a new sign-up
+    int64_t remainingMillis = 0;
+    // the product-updates tick as it was sent
+    bool productUpdates = true;
+    std::string referralCode;
+    // the name a create sent; "" for a recovery-phrase sign-up
+    std::string networkName;
+  };
+  // The recovery-phrase sign-up (`seedphrase`), kept across a restart by the
+  // network space, or the other one, kept in this process. None when nothing
+  // waits.
+  std::optional<WaitingSignUp> WaitingSignUpOf(bool seedphrase);
+  // Whether the create step's kept request is for the identity `params` signs
+  // up with (the user auth; the retained wallet or identity token), and the
+  // sdk still holds it.
+  bool CreateWaitsFor(const CreateNetworkParams& params);
+  // The kept request, sent again as it was: no new wallet challenge or
+  // signature (owner decision 6). `done` as CreateNetwork's.
+  void ResendCreateNetwork(std::function<void(AuthResult)> done);
+  // A discovery sign-in for the kept request's identity, once the sdk no
+  // longer holds it or a refusal followed its lost answer: an email or phone
+  // through the account discovery, an identity token through its sign-in, a
+  // wallet by signing in with it again. A definitive discovery ends the kept
+  // request. `done` on an sdk thread.
+  void DiscoverKeptSignUp(std::function<void(signup::Discovery)> done);
+  // A network token whose client step failed (AuthResult::registrationPending)
+  // is kept, in memory, until that step runs, another sign-in goes through, or
+  // a sign-out: true while there is one.
+  bool HasUnregisteredSignIn() const;
+  // The kept unregistered sign-in is the saved new account's (owner decision
+  // 10): Finish signing in finishes a sign-up.
+  bool UnregisteredSignInIsNewAccount() const;
+  // A keyed sign-in call runs: an auth code's, an identity token's or a
+  // wallet's authLogin, which the sdk may run for up to a minute. The sign-in
+  // screen keeps its buttons off on a window activation while one may still
+  // answer (windows audit WIN-11).
+  bool KeyedSignInInFlight() const { return keyedSignIns_.load(std::memory_order_acquire) > 0; }
+  // Its client step again, with the same token and epoch. `done` as the
+  // first attempt's.
+  void RetryRegistration(std::function<void(AuthResult)> done);
+
+  // ---- a new account's saved sign-in (owner decision 10) --------------------
+  // A sign-up's network token is saved, DPAPI-protected, as soon as the
+  // account is made (NewAccountSignIn.h): a launch that finds one with no
+  // device client keeps it as the unregistered sign-in, so the sign-in page
+  // offers Finish signing in (RetryRegistration), and a recovery-phrase
+  // account whose phrase was never confirmed as saved offers Show recovery
+  // phrase once signed in.
+  //
+  // Signed in to the account whose phrase is unconfirmed.
+  bool RecoveryPhraseUnconfirmed();
+  // Show recovery phrase's call: the sdk's keyed regenerateSeedphrase, which
+  // makes the account a new phrase and ends the old one. `done` once, on an
+  // sdk thread: the phrase, shown once and never kept; or none, with the
+  // call's failure by the sdk's kind (none for a refusal the server
+  // answered). Nothing logs the phrase.
+  void RegenerateSeedphrase(
+      std::function<void(std::string phrase, apierror::ApiFailure failure)> done);
+  // The new phrase's sheet was confirmed: its mark goes.
+  void ConfirmRegeneratedPhrase();
 
   // ---- Google / Apple / Microsoft / X SSO (the provider's web flow, the api's callback)
   // No identity provider has a native desktop flow here, so each runs in the
@@ -3989,6 +4081,64 @@ class SdkHost {
   // registration again, with the same token and epoch. Its outcome reaches the
   // window through the auth state, as the first attempt's did.
   void RetryRefusedSignIn();
+  // ---- the unregistered sign-in (RegisterNetworkClient, RetryRegistration) --
+  // The network token and auth epoch of the last sign-in whose client step
+  // failed, behind refusedSignInMutex_, a leaf lock. In memory only.
+  struct UnregisteredSignIn {
+    std::string byJwt;
+    std::uint64_t epoch = 0;
+  };
+  std::optional<UnregisteredSignIn> unregisteredSignIn_;
+  // the keyed sign-in calls running (KeyedSignInInFlight): each adds one as
+  // it is sent and takes it back first thing in its callback
+  std::atomic<int> keyedSignIns_{0};
+  // ---- the new account's saved sign-in (NewAccountSignIn.h) ----
+  // The record as it is on disk, and the space it belongs to, behind
+  // newAccountMutex_, a leaf lock that also serializes the file's writes.
+  mutable std::mutex newAccountMutex_;
+  std::optional<newaccount::Record> newAccount_;
+  std::string newAccountHostName_;
+  // A sign-up answered the network token `byJwt`: saved at once, a
+  // recovery-phrase account's phrase marked unconfirmed.
+  void SaveNewAccountSignIn(const std::string& byJwt, bool phraseUnconfirmed);
+  // This device's client step went through with `byJwt`: the token goes, the
+  // mark stays for its account; another account drops the record.
+  void NoteNewAccountSignedIn(const std::string& byJwt);
+  // The phrase of the account `byJwt` signs was confirmed as saved.
+  void NoteRecoveryPhraseConfirmed(const std::string& byJwt);
+  // A sign-out or a network switch: the record and its file go.
+  void ClearNewAccountSignIn();
+  // A launch, or a new space: the space's name and the record on disk, whose
+  // token with no client stored (`clientStored`) becomes the unregistered
+  // sign-in; with one stored (`storedByJwt`), its account's client step went
+  // through. Caller holds mutex_.
+  void LoadNewAccountSignInLocked(const std::string& hostName, bool clientStored,
+                                  const std::string& storedByJwt);
+  // Writes newAccount_, or removes the file for none. Caller holds
+  // newAccountMutex_.
+  void StoreNewAccountLocked();
+  // ---- the create step's kept request (SendNetworkCreate) ----
+  // The networkCreate args a create step sent, with what names its identity,
+  // behind refusedSignInMutex_, until its sign-up has a definitive answer, a
+  // discovery ends it, or a sign-out or a network switch. In memory only: it
+  // holds a password, an identity token or a wallet's signature.
+  struct KeptSignUp {
+    urnet::NetworkCreateArgs args;
+    // a sign-up with an identity token: its provider, for the refusal's words
+    std::string ssoProvider;
+    std::uint64_t epoch = 0;
+    // the identity: the user auth, the identity token or the wallet address
+    std::string userAuth;
+    std::string authJwt;
+    std::string walletAddress;
+    // which request this is, so an older one's answer leaves a newer one kept
+    std::uint64_t serial = 0;
+  };
+  std::optional<KeptSignUp> keptSignUp_;
+  std::uint64_t keptSignUpSerial_ = 0;
+  // Send `args`, kept as `kept` until a definitive answer, and answer `done`
+  // as CreateNetwork does: the client step after a network.
+  void SendNetworkCreate(KeptSignUp kept, std::function<void(AuthResult)> done);
   // ---- the sign-out's tail (Logout, SignOutRun.h) ----
   // A registration waiting for the tail: RegisterNetworkClient's arguments.
   struct DeferredSignIn {
