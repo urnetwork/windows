@@ -414,7 +414,7 @@ Grid ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
     idRow.ColumnSpacing(6);
     Grid::SetColumn(idText, 0);
     idRow.Children().Append(idText);
-    FrameworkElement badge = MakeIdenticonBadge(identiconCache_, *it->second, kBadgeIdenticonSize);
+    FrameworkElement badge = MakeIdenticonBadge(identiconCache_, *it->second);
     ToolTipService::SetToolTip(badge, box_value(Loc("post_quantum_encryption")));
     Grid::SetColumn(badge, 1);
     idRow.Children().Append(badge);
