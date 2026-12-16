@@ -30,6 +30,7 @@
 #include <string_view>
 #include <vector>
 
+#include "ApiErrorKind.h"
 #include "BittensorKeyPresentation.h"
 #include "BittensorKeyStoreFormat.h"
 
@@ -307,6 +308,50 @@ void TestRelay() {
   CheckEq("0.0420", btkey::ApproxAlpha(42'000'000), "under one");
 }
 
+void TestClaimNowFailure() {
+  TEST_CASE("Claim now that failed with no words: a line, and no re-read");
+  const btkey::ClaimNowFailure wordless =
+      btkey::ClaimNowFailureFor(btkey::ClaimNowError{.code = "server_error", .message = ""});
+  Check(!wordless.key.empty() && wordless.text.empty(), "a line of the app's own");
+  Check(wordless.recheck == btkey::ClaimNowRecheck::None, "nothing to read again");
+
+  // The sdk's message for a call that failed is Go's text or its English
+  // (synthetic here): never shown (owner decision 5).
+  const std::string callText = "Post \"https://api.example/sn/claim-relay/claim-now\": EOF";
+
+  TEST_CASE("Claim now whose outcome is unknown: couldn't confirm, and the status read at once");
+  const btkey::ClaimNowFailure unknown =
+      btkey::ClaimNowFailureFor(btkey::ClaimNowError{.code = apierror::kOutcomeUnknown, .message = callText});
+  CheckEq("sn_claim_now_outcome_unknown", unknown.key, "the line");
+  Check(unknown.text.empty(), "never the sdk's message");
+  Check(unknown.recheck == btkey::ClaimNowRecheck::Now, "the claim status is read again at once");
+
+  TEST_CASE("Claim now in progress: couldn't confirm, and the status read after the wait");
+  const btkey::ClaimNowFailure inProgress =
+      btkey::ClaimNowFailureFor(btkey::ClaimNowError{.code = apierror::kInProgress, .message = callText});
+  CheckEq("sn_claim_now_outcome_unknown", inProgress.key, "the line");
+  Check(inProgress.text.empty(), "never the sdk's message");
+  Check(inProgress.recheck == btkey::ClaimNowRecheck::AfterWait, "a first copy may still run: wait first");
+
+  TEST_CASE("Claim now that ran nothing: busy, or sign in again");
+  const btkey::ClaimNowFailure busy =
+      btkey::ClaimNowFailureFor(btkey::ClaimNowError{.code = apierror::kRetryShortly, .message = callText});
+  CheckEq("api_error_busy", busy.key, "a busy service");
+  Check(busy.text.empty() && busy.recheck == btkey::ClaimNowRecheck::None, "busy: no text, no re-read");
+  const btkey::ClaimNowFailure signIn =
+      btkey::ClaimNowFailureFor(btkey::ClaimNowError{.code = apierror::kNotSent, .message = callText});
+  CheckEq("api_error_sign_in_again", signIn.key, "a claim not sent");
+  Check(signIn.text.empty() && signIn.recheck == btkey::ClaimNowRecheck::None, "sign in again: no text, no re-read");
+
+  TEST_CASE("Claim now that failed otherwise: the claim failed, never the sdk's message");
+  for (const std::string& code : {std::string("server_error"), std::string("invalid_ss58_address"),
+                                  std::string(apierror::kFailed), std::string()}) {
+    const btkey::ClaimNowFailure failed = btkey::ClaimNowFailureFor(btkey::ClaimNowError{.code = code, .message = callText});
+    CheckEq("sn_claim_now_failed", failed.key, "the line for \"" + code + "\"");
+    Check(failed.text.empty(), "never the sdk's message for \"" + code + "\"");
+  }
+}
+
 void TestStoreFormat() {
   TEST_CASE("a network's files are named by its id, and no other id reaches the folder");
   CheckEq("2f0b6c1e-9a4d-4e7b-8c55-0123456789ab",
@@ -387,6 +432,12 @@ void TestAgainstSdkHeader() {
            {btkey::kCodeChallengeExpired, urnet::SnErrorCodeChallengeExpired, "SnErrorCodeChallengeExpired"},
            {btkey::kCodeSignatureMismatch, urnet::SnErrorCodeSignatureMismatch, "SnErrorCodeSignatureMismatch"},
            {btkey::kCodeNetworkOwnerOnly, urnet::SnErrorCodeNetworkOwnerOnly, "SnErrorCodeNetworkOwnerOnly"},
+           {btkey::kClaimNowErrorServer, urnet::SnErrorCodeServer, "SnErrorCodeServer"},
+           // a Claim now whose call failed: the kinds' own values
+           {apierror::kOutcomeUnknown, urnet::SnErrorCodeOutcomeUnknown, "SnErrorCodeOutcomeUnknown"},
+           {apierror::kInProgress, urnet::SnErrorCodeInProgress, "SnErrorCodeInProgress"},
+           {apierror::kNotSent, urnet::SnErrorCodeNotSent, "SnErrorCodeNotSent"},
+           {apierror::kRetryShortly, urnet::SnErrorCodeRetryShortly, "SnErrorCodeRetryShortly"},
            {btkey::kConfirmNone, urnet::BittensorLocalKeyConfirmNone, "ConfirmNone"},
            {btkey::kConfirmDelete, urnet::BittensorLocalKeyConfirmDelete, "ConfirmDelete"},
            {btkey::kConfirmKeep, urnet::BittensorLocalKeyConfirmKeep, "ConfirmKeep"},
@@ -453,6 +504,7 @@ int main() {
   TestKeyScreen();
   TestReminder();
   TestRelay();
+  TestClaimNowFailure();
   TestStoreFormat();
 #if defined(URNW_BITTENSOR_KEY_TESTS_SDK)
   TestAgainstSdkHeader();

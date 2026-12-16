@@ -414,8 +414,9 @@ class AddSignInFlow {
   std::optional<Method> added_;
 
  public:
-  // shown when a step fails with no message of its own
-  static constexpr const char* kGenericErrorKey = "something_went_wrong";
+  // shown when a step fails with no message of its own (the shared catalog's
+  // line for an add that did not go through, SignInMethodChange.h)
+  static constexpr const char* kGenericErrorKey = "sign_in_method_add_failed";
 };
 
 }  // namespace urnw::add_sign_in

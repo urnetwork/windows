@@ -26,6 +26,7 @@
 #include <limits>
 #include <string_view>
 
+#include "ApiErrorKindSdk.h"
 #include "BittensorKeyPresentation.h"
 #include "BittensorKeySheets.h"
 #include "BittensorKeyStore.h"
@@ -52,6 +53,15 @@ using namespace winrt::Microsoft::UI::Xaml;
 using namespace winrt::Microsoft::UI::Xaml::Controls;
 using namespace winrt::Microsoft::UI::Xaml::Media;
 using namespace urnw::pages;
+
+// A Claim now whose call failed carries the sdk's code of the failure's kind,
+// which is the kind's own value (btkey::ClaimNowFailureFor reads them as
+// kinds), and server_error for any other failure.
+static_assert(std::string_view(urnet::SnErrorCodeOutcomeUnknown) == urnw::apierror::kOutcomeUnknown);
+static_assert(std::string_view(urnet::SnErrorCodeInProgress) == urnw::apierror::kInProgress);
+static_assert(std::string_view(urnet::SnErrorCodeNotSent) == urnw::apierror::kNotSent);
+static_assert(std::string_view(urnet::SnErrorCodeRetryShortly) == urnw::apierror::kRetryShortly);
+static_assert(std::string_view(urnet::SnErrorCodeServer) == urnw::btkey::kClaimNowErrorServer);
 
 namespace urnw {
 
@@ -1714,9 +1724,9 @@ void WalletPage::OnChangeWallet(IInspectable const&, RoutedEventArgs const&) {
 
 // Disconnect wallet: the sheet sends both requests and says why it could not
 // (WalletDisconnectSheet). Once the wallet is gone, or the server had none to
-// disconnect, the card reads the wallet again, with the device's copy of the
-// coldkey let go first so the card does not draw a wallet that is gone while
-// the read is out; the sync of that read brings back any wallet that stays.
+// disconnect, the card reads the wallet again (ApplyDisconnectOutcome); a
+// disconnect that answered after the dialog closed does the same then (owner
+// decision 8).
 winrt::fire_and_forget WalletPage::OnDisconnectWallet(IInspectable const&,
                                                       RoutedEventArgs const&) {
   if (connectingWallet_ || w_.sheetOpen()) co_return;
@@ -1728,7 +1738,12 @@ winrt::fire_and_forget WalletPage::OnDisconnectWallet(IInspectable const&,
   auto alive = alive_;
   self->SetSheetOpen(true);
   try {
-    disconnectSheet_ = urnw::WalletDisconnectSheet::Create(self->Content().XamlRoot(), Sdk());
+    disconnectSheet_ = urnw::WalletDisconnectSheet::Create(
+        self->Content().XamlRoot(), Sdk(),
+        [weak = w_.get_weak(), alive](urnw::WalletDisconnectSheet::Outcome outcome) {
+          if (!*alive) return;
+          if (auto window = weak.get()) window->wallet().ApplyDisconnectOutcome(outcome);
+        });
     co_await self->wallet().disconnectSheet_->Dialog().ShowAsync();
   } catch (winrt::hresult_error const& e) {
     urnw::LogError("earnings: the wallet disconnect sheet failed to open: {}",
@@ -1742,9 +1757,17 @@ winrt::fire_and_forget WalletPage::OnDisconnectWallet(IInspectable const&,
   const auto outcome = page.disconnectSheet_ ? page.disconnectSheet_->Result()
                                              : urnw::WalletDisconnectSheet::Outcome::None;
   page.disconnectSheet_.reset();
-  if (outcome == urnw::WalletDisconnectSheet::Outcome::None) co_return;
+  page.ApplyDisconnectOutcome(outcome);
+}
+
+// The wallet is gone, or the server had none to disconnect: the card reads
+// the wallet again, with the device's copy of the coldkey let go first so the
+// card does not draw a wallet that is gone while the read is out; the sync of
+// that read brings back any wallet that stays.
+void WalletPage::ApplyDisconnectOutcome(urnw::WalletDisconnectSheet::Outcome outcome) {
+  if (outcome == urnw::WalletDisconnectSheet::Outcome::None) return;
   if (outcome == urnw::WalletDisconnectSheet::Outcome::Disconnected) {
-    page.Notify(Loc("wallet_disconnected"), InfoBarSeverity::Success);
+    Notify(Loc("wallet_disconnected"), InfoBarSeverity::Success);
   }
   if (Sdk().hasDevice()) {
     try {
@@ -1753,7 +1776,7 @@ winrt::fire_and_forget WalletPage::OnDisconnectWallet(IInspectable const&,
       urnw::LogError("earnings: clearSnWalletCache failed: {}", e.what());
     }
   }
-  page.LoadSnWallet();
+  LoadSnWallet();
 }
 
 // The signature is back. The address is validated BEFORE anything is sent to
@@ -3844,15 +3867,38 @@ winrt::fire_and_forget WalletPage::OpenClaimRelaySheet() {
     Sdk().device().snClaimNow(coldkey, [queue, done](std::optional<urnet::SnClaimNowResult> result,
                                                       std::optional<std::string> err) {
       if (err) urnw::LogWarn("earnings: snClaimNow failed: {}", *err);
-      // a transport failure reads as something went wrong; its text is the log's
+      // the sdk's message is Go's text or its English: the log's, never the
+      // sheet's (owner decision 5)
+      if (result && result->error) {
+        urnw::LogWarn("earnings: Claim now failed ({}): {}", result->error->code.value_or(std::string()),
+                      result->error->message);
+      }
+      // a call to the device that failed reads by its kind, read here as the
+      // callback runs; its text is the log's
+      const std::string errorKind = urnw::apierror::FailureOf(err).kind;
       std::optional<urnet::SnClaimNowResult> answer;
       if (!err) answer = result;
-      queue.TryEnqueue([done, answer] { done(answer, std::string()); });
+      queue.TryEnqueue([done, answer, errorKind] { done(answer, errorKind); });
+    });
+  };
+  // the claim status read again after a Claim now that may have been asked for
+  urnw::ClaimRelaySheet::ReadStatus readStatus = [queue](urnw::ClaimRelaySheet::ReadStatusDone done) {
+    if (!Sdk().hasDevice()) {
+      done(std::nullopt);
+      return;
+    }
+    Sdk().device().snClaimStatus([queue, done](std::optional<urnet::SnClaimStatusResult> result,
+                                               std::optional<std::string> err) {
+      if (err) urnw::LogWarn("earnings: snClaimStatus failed: {}", *err);
+      std::optional<urnet::SnClaimStatusResult> status;
+      if (!err) status = result;
+      queue.TryEnqueue([done, status] { done(status); });
     });
   };
   self->SetSheetOpen(true);
   try {
-    relaySheet_ = urnw::ClaimRelaySheet::Create(self->Content().XamlRoot(), claimStatus_, disclaimer, claimNow);
+    relaySheet_ = urnw::ClaimRelaySheet::Create(self->Content().XamlRoot(), claimStatus_, disclaimer, claimNow,
+                                                readStatus);
     co_await relaySheet_->Dialog().ShowAsync();
   } catch (winrt::hresult_error const& e) {
     urnw::LogError("earnings: the claim sheet failed to open: {}", urnw::Narrow(std::wstring{e.message()}));

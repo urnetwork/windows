@@ -785,9 +785,17 @@
     <value>Còn gì nữa không?</value>
     <comment>Header of the free-text box on the feedback form.</comment>
   </data>
+  <data name="api_error_busy" xml:space="preserve">
+    <value>Dịch vụ đang bận. Hãy thử lại sau giây lát.</value>
+    <comment>Any screen, after an api call the sdk classifies as retry_shortly (ApiErrorKindFor: a 503, such as the idempotency store being unavailable): nothing ran. The action is held for the server's Retry-After, at least a few seconds, then may be tried again. Shared by every keyed and plain call.</comment>
+  </data>
   <data name="api_error_contact" xml:space="preserve">
     <value>Nếu vấn đề vẫn tiếp diễn, hãy liên hệ với chúng tôi tại {0} hoặc tham gia {1} của chúng tôi để được hỗ trợ trực tiếp.</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="api_error_sign_in_again" xml:space="preserve">
+    <value>Hãy đăng nhập lại rồi thử thêm lần nữa.</value>
+    <comment>Any screen, after a call the sdk classifies as not_sent (ApiErrorKindFor), or when the app holds no network credential to send it with: nothing ran, and every retry fails the same way until the person signs in again.</comment>
   </data>
   <data name="api_keys_copied" xml:space="preserve">
     <value>Đã sao chép</value>
@@ -804,6 +812,10 @@
   <data name="api_keys_create_failed" xml:space="preserve">
     <value>Không thể tạo khóa API. Hãy thử lại.</value>
     <comment>API keys screen (Account &gt; API keys): shown when creating a new key failed.</comment>
+  </data>
+  <data name="api_keys_create_outcome_unknown" xml:space="preserve">
+    <value>Chúng tôi không thể xác nhận khóa API đã được tạo. Nếu một khóa mới xuất hiện trong danh sách, bí mật của nó không thể hiển thị lại: hãy xóa nó và tạo khóa khác.</value>
+    <comment>API keys screen (Account &gt; API keys): creating a key's outcome is unknown. The list is read again; a key the lost call made shows there, but its secret was only in the lost answer and can't be shown, so it should be deleted.</comment>
   </data>
   <data name="api_keys_created_at" xml:space="preserve">
     <value>Ngày tạo: {}</value>
@@ -990,6 +1002,14 @@
     <value>Tạo mã xác thực</value>
     <comment>Used in Main/Account/Settings/AuthCodeCreate/AuthCodeCreate.swift.</comment>
   </data>
+  <data name="auth_code_create_failed" xml:space="preserve">
+    <value>Chúng tôi không thể tạo mã xác thực. Hãy thử lại.</value>
+    <comment>Create auth code (a code to sign in another device, in Settings): a definitive failure (the sdk's failed kind).</comment>
+  </data>
+  <data name="auth_code_create_outcome_unknown" xml:space="preserve">
+    <value>Chúng tôi không thể xác nhận mã đã được tạo. Hãy tạo mã khác: mã không được dùng sẽ tự hết hạn.</value>
+    <comment>Create auth code (Settings, the sign-in code sheet, Manage subscription): the outcome is unknown. A code the lost call made expires unused, so making another is safe.</comment>
+  </data>
   <data name="auth_code_created" xml:space="preserve">
     <value>Đã tạo mã xác thực</value>
     <comment>Call to action</comment>
@@ -1021,6 +1041,10 @@
   <data name="auth_code_login_sheet_header" xml:space="preserve">
     <value>Đăng nhập bằng mã xác thực</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
+  </data>
+  <data name="auth_code_outcome_unknown" xml:space="preserve">
+    <value>Chúng tôi không thể xác nhận việc đăng nhập. Mã có thể đã được dùng: hãy lấy mã mới và thử lại.</value>
+    <comment>Sign in with an auth code: the sign-in's outcome is unknown. A single-use code the first copy used is refused if sent again, so the field is cleared for a new code.</comment>
   </data>
   <data name="authentication" xml:space="preserve">
     <value>Xác thực</value>
@@ -2300,9 +2324,45 @@ cách đúng đắn</value>
     <value>Tạo tài khoản tức thì</value>
     <comment>A title for the screen where a user can create an instant account.</comment>
   </data>
+  <data name="create_instant_outcome_unknown" xml:space="preserve">
+    <value>Chúng tôi không thể xác nhận tài khoản của bạn đã được tạo. Hãy thử lại ngay bây giờ mà không thay đổi gì: nếu tài khoản đã được tạo, cụm từ khôi phục của nó sẽ hiển thị.</value>
+    <comment>Instant (recovery phrase) sign-up: the create's outcome is unknown (outcome_unknown or in_progress). The sdk resends the same sign-up for 4 minutes, so trying again with the form unchanged (it is locked to the first attempt's terms, product-updates switch and referral code) answers with the first account and its phrase; a changed form would make a second account.</comment>
+  </data>
+  <data name="create_instant_sign_in_changed" xml:space="preserve">
+    <value>Phiên đăng nhập đã thay đổi. Hãy giữ cụm từ khôi phục này để truy cập tài khoản đã tạo.</value>
+    <comment>Instant (recovery phrase) sign-up, android and apple: the account was created, but the app's sign-in changed while the call ran (another sign-in started), so this device is not signed in to it. The phrase is still shown: it is the only way into the created account.</comment>
+  </data>
+  <data name="create_instant_unable_to_connect" xml:space="preserve">
+    <value>Không thể kết nối. Vui lòng thử lại.</value>
+    <comment>Instant (recovery phrase) sign-up, android: the fallback line when the create failed (the sdk's failed kind) and the sign-in rule has no words of its own.</comment>
+  </data>
+  <data name="create_instant_waiting" xml:space="preserve">
+    <value>Tài khoản của bạn có thể đã được tạo. Để hoàn tất, hãy thử lại mà không thay đổi gì: cụm từ khôi phục của nó sẽ hiển thị.</value>
+    <comment>Instant (recovery phrase) sign-up, as the screen opens: the sdk reports a sign-up still waiting to resume (pendingSignUp; on the web, the pending record shared by tabs). The form is locked to the waiting sign-up's terms, product-updates switch and referral code, and trying again finishes it and shows its phrase.</comment>
+  </data>
+  <data name="create_network_account_may_exist" xml:space="preserve">
+    <value>Tài khoản của bạn có thể đã được tạo. Hãy đăng nhập để tiếp tục.</value>
+    <comment>Sign-up with email, phone or single sign-on: a refusal (such as the network name taken) followed an unknown outcome on this screen, and the discovery sign-in found the account or could not tell. Shown as the app goes to that account's sign-in, or in place of the refusal.</comment>
+  </data>
+  <data name="create_network_client_failed" xml:space="preserve">
+    <value>Tài khoản của bạn đã được tạo, nhưng thiết bị này không thể hoàn tất đăng nhập. Hãy thử lại.</value>
+    <comment>Sign-up of any kind (the instant one too, after its phrase was confirmed): the account was created, but the client step (registering this device) failed. Trying again, or Finish signing in, repeats only the client step with the saved account token, never the create.</comment>
+  </data>
   <data name="create_network_error" xml:space="preserve">
     <value>Đã xảy ra sự cố. Thử lại.</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="create_network_outcome_unknown" xml:space="preserve">
+    <value>Chúng tôi không thể xác nhận tài khoản của bạn đã được tạo. Hãy thử lại mà không thay đổi gì: nếu tài khoản đã được tạo, bạn sẽ được đăng nhập vào đó.</value>
+    <comment>Sign-up with email or phone, single sign-on or a wallet: the create's outcome is unknown (outcome_unknown or in_progress). The sdk resends the same request for 4 minutes and the form is held (a wallet's signed request is kept and resent unchanged), so trying again answers with the first copy's account (for email or phone, its verification step).</comment>
+  </data>
+  <data name="create_network_waiting" xml:space="preserve">
+    <value>Tài khoản của bạn có thể đã được tạo. Để hoàn tất, hãy nhập cùng mật khẩu và tiếp tục.</value>
+    <comment>Sign-up with email or phone, android, apple and ur.io, as the screen opens again: the sdk reports this address's sign-up still waiting to resume (pendingSignUp). The app does not keep the password, so the person enters the same one again; the other fields are held to the waiting sign-up.</comment>
+  </data>
+  <data name="create_network_wallet_sign_in_again" xml:space="preserve">
+    <value>Tài khoản của bạn có thể đã được tạo. Hãy đăng nhập lại bằng ví của bạn để tiếp tục.</value>
+    <comment>Wallet sign-up: a refusal followed an unknown outcome, or the sdk's 4-minute resume window has passed, so the account may exist. The wallet sign-in (a new challenge and signature) finds it.</comment>
   </data>
   <data name="created_auth_codes_expire_after_5_minutes" xml:space="preserve">
     <value>Mã xác thực được tạo sẽ hết hạn sau 5 phút</value>
@@ -2375,6 +2435,10 @@ cách đúng đắn</value>
   <data name="crypto_invoice_open_wallet" xml:space="preserve">
     <value>Mở trong ví</value>
     <comment>Crypto invoice: button that opens the payment request (address and exact amount) in a wallet app on this device.</comment>
+  </data>
+  <data name="crypto_invoice_outcome_unknown" xml:space="preserve">
+    <value>Chúng tôi không thể xác nhận hóa đơn đã được mở. Hãy bắt đầu lại: nếu hóa đơn đã mở, bạn sẽ thấy nó.</value>
+    <comment>Paying with crypto (the upgrade, onboarding and introduction sheets, and ur.io's): the invoice start's outcome is unknown (the state's error code is outcome_unknown or in_progress). Starting again with the same asset and item returns the open invoice if one was made. Never show the state's error message with it.</comment>
   </data>
   <data name="crypto_invoice_pay_another_way" xml:space="preserve">
     <value>Thanh toán cách khác</value>
@@ -4592,6 +4656,14 @@ cách đúng đắn</value>
     <value>Chúng tôi đã gửi một mã tới {0} và một mã khác tới {1}.</value>
     <comment>The email change sheet, second step: where the two codes went. The arguments are the current email, masked (j…@example.com), and the new email.</comment>
   </data>
+  <data name="email_change_confirm_again" xml:space="preserve">
+    <value>Email của bạn chưa được đổi. Hãy thử lại: mã chưa được dùng vẫn còn hiệu lực.</value>
+    <comment>Change email, entering the codes: the sdk's re-check after an unknown confirmation found the change still waiting. The codes step stays, with the sides the re-check confirmed marked done.</comment>
+  </data>
+  <data name="email_change_confirm_outcome_unknown" xml:space="preserve">
+    <value>Chúng tôi chưa thể xác nhận thay đổi. Hãy đợi một lát rồi thử lại: mã chưa được dùng vẫn còn hiệu lực.</value>
+    <comment>Change email, entering the codes: the confirmation's outcome is unknown and the sdk's re-check could not tell. The codes step stays, the next attempt is held a few seconds, and a code the first copy did not use still works.</comment>
+  </data>
   <data name="email_change_done" xml:space="preserve">
     <value>Email của bạn giờ là {}.</value>
     <comment>The email change sheet, once both codes were confirmed. The argument is the new email.</comment>
@@ -4635,6 +4707,10 @@ cách đúng đắn</value>
   <data name="email_change_send_codes" xml:space="preserve">
     <value>Gửi mã</value>
     <comment>The email change sheet, first step: the button that sends the two codes.</comment>
+  </data>
+  <data name="email_change_send_outcome_unknown" xml:space="preserve">
+    <value>Chúng tôi không thể xác nhận mã đã được gửi. Hãy kiểm tra hộp thư đến và đợi một lát trước khi yêu cầu lại: yêu cầu mới sẽ khiến các mã đầu tiên không còn dùng được.</value>
+    <comment>Change email, Send codes: the request's outcome is unknown and the sdk's re-check (the change's status) could not tell. Asking again starts a second change, which voids the codes already sent, so Send codes is held a few seconds; closing the sheet now cancels the change it may have left.</comment>
   </data>
   <data name="email_change_sign_in_required" xml:space="preserve">
     <value>Hãy đăng nhập lại để đổi email.</value>
@@ -5248,6 +5324,10 @@ cách đúng đắn</value>
     <value>Phản hồi của bạn chưa được gửi. Hãy kiểm tra kết nối và thử lại.</value>
     <comment>Feedback screen: the feedback could not be sent. The text stays in the field so the user can send it again.</comment>
   </data>
+  <data name="feedback_send_outcome_unknown" xml:space="preserve">
+    <value>Chúng tôi không thể xác nhận phản hồi của bạn đã được gửi. Có thể phản hồi đã đến nơi, vì vậy hãy kiểm tra trước khi gửi lại.</value>
+    <comment>Feedback screen: the send's outcome is unknown. The message stays in the field; sending it again may deliver it twice.</comment>
+  </data>
   <data name="feedback_sending" xml:space="preserve">
     <value>Đang gửi…</value>
     <comment>Feedback screen: label of the Send button while the feedback is being sent.</comment>
@@ -5259,6 +5339,14 @@ cách đúng đắn</value>
   <data name="feedback_submitted" xml:space="preserve">
     <value>Đã gửi phản hồi.</value>
     <comment>Feedback screen: the heading of the overlay shown after feedback is sent.</comment>
+  </data>
+  <data name="finish_signing_in" xml:space="preserve">
+    <value>Hoàn tất đăng nhập</value>
+    <comment>Button: repeats only the client step (registering this device) for an account whose token is saved but has no device client, after a failed client step or after a restart (owner decision 10). It never creates the account again.</comment>
+  </data>
+  <data name="finish_signing_in_notice" xml:space="preserve">
+    <value>Thiết bị này chưa hoàn tất đăng nhập vào tài khoản của bạn.</value>
+    <comment>Shown with Finish signing in: the app holds a saved account token, but this device's client step never finished (owner decision 10).</comment>
   </data>
   <data name="fixed_ip" xml:space="preserve">
     <value>IP cố định</value>
@@ -5641,7 +5729,7 @@ cách đúng đắn</value>
   </data>
   <data name="instant_account_failed" xml:space="preserve">
     <value>Không thể tạo tài khoản. Vui lòng thử lại.</value>
-    <comment>Instant account: error when the account could not be created.</comment>
+    <comment>Instant (recovery phrase) sign-up: the account could not be created, a definitive failure (the sdk's failed kind, or a refusal with no words of its own). Trying again is a new sign-up; an unknown outcome reads create_instant_outcome_unknown instead.</comment>
   </data>
   <data name="instant_account_no_email_password" xml:space="preserve">
     <value>Không cần email hay mật khẩu. Tài khoản của bạn được bảo vệ bằng seedphrase.</value>
@@ -6189,6 +6277,10 @@ cách đúng đắn</value>
   <data name="login_client_error" xml:space="preserve">
     <value>Đã xảy ra sự cố khi xác thực máy khách. Thử lại.</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="login_client_outcome_unknown" xml:space="preserve">
+    <value>Chúng tôi không thể xác nhận thiết bị này đã đăng nhập. Hãy thử lại.</value>
+    <comment>Sign-in or sign-up, the client step (registering this device, auth-client): its outcome is unknown. Trying again repeats only the client step with the saved account token, never the create or the verify.</comment>
   </data>
   <data name="login_error" xml:space="preserve">
     <value>Đã xảy ra sự cố. Thử lại.</value>
@@ -6926,6 +7018,10 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <value>Đã gửi liên kết đặt lại mật khẩu đến {}.</value>
     <comment>Snackbar confirming the password reset link was sent. The argument is the user's email or phone. Used in Authenticate/ResetPassword/ResetPasswordView.swift and Main/Account/Profile/ProfileView.swift.</comment>
   </data>
+  <data name="password_reset_outcome_unknown" xml:space="preserve">
+    <value>Chúng tôi không thể xác nhận liên kết đặt lại đã được gửi. Hãy kiểm tra hộp thư đến trước khi yêu cầu liên kết khác.</value>
+    <comment>Sending a password reset link (sign-in, its after-send screen, Profile): the outcome is unknown. A link may be on its way; asking again resends it.</comment>
+  </data>
   <data name="password_support_txt" xml:space="preserve">
     <value>Mật khẩu phải có ít nhất 12 ký tự</value>
     <comment>Hint for password input length requirements.</comment>
@@ -7265,6 +7361,10 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
   <data name="product_updates_email_failed" xml:space="preserve">
     <value>Không lưu được. Hãy kiểm tra kết nối và thử lại.</value>
     <comment>Account settings: a change of the product-updates row, or of the earnings emails switch beside it, did not reach the server, so nothing changed.</comment>
+  </data>
+  <data name="product_updates_email_outcome_unknown" xml:space="preserve">
+    <value>Chúng tôi không thể xác nhận thay đổi. Đây là những gì đã được lưu.</value>
+    <comment>Account settings, the product-updates row: a change's outcome was unknown, and the row was read again (by the sdk's AccountPreferencesViewController, or the app's re-read), so the row now shows what the server holds.</comment>
   </data>
   <data name="product_updates_email_pending" xml:space="preserve">
     <value>Kiểm tra {} và nhấn vào liên kết để xác nhận. Chúng tôi sẽ không gửi gì cho đến khi bạn xác nhận.</value>
@@ -8225,6 +8325,18 @@ nội dung thế giới</value>
     <value>Đã sao chép seedphrase vào bảng nhớ tạm</value>
     <comment>Toast shown after the seedphrase is copied to the clipboard.</comment>
   </data>
+  <data name="seedphrase_generate_failed" xml:space="preserve">
+    <value>Không thể tạo cụm từ khôi phục. Hãy thử lại.</value>
+    <comment>Settings, recovery phrase: Generate failed (the sdk's failed kind), so no phrase was made.</comment>
+  </data>
+  <data name="seedphrase_generate_outcome_made" xml:space="preserve">
+    <value>Đã tạo một cụm từ khôi phục, nhưng không thể hiển thị. Hãy tạo cụm từ mới ngay để xem.</value>
+    <comment>Settings, recovery phrase: Generate's outcome was unknown, and the account read after it shows a phrase exists, so one was made but its words were lost with the answer. The action turns to Regenerate, which makes and shows a new one.</comment>
+  </data>
+  <data name="seedphrase_generate_outcome_unknown" xml:space="preserve">
+    <value>Chúng tôi không thể xác nhận đã tạo cụm từ khôi phục hay chưa. Hãy đợi một lát, rồi kiểm tra màn hình này trước khi thử lại: nếu có tùy chọn “Tạo lại”, cụm từ đã được tạo.</value>
+    <comment>Settings, recovery phrase: Generate's outcome was unknown, and the account read could not tell (or a first copy may still run). Regenerate is the action the screen offers once a phrase exists; each language names it as its regenerate key does.</comment>
+  </data>
   <data name="seedphrase_invalid_word_count" xml:space="preserve">
     <value>Cụm từ khôi phục phải gồm 12 hoặc 24 từ</value>
     <comment>Seed sign-in sheet: error when the pasted seedphrase is not 12 or 24 words long.</comment>
@@ -8245,13 +8357,37 @@ nội dung thế giới</value>
     <value>Dán cụm từ khôi phục gồm 12 hoặc 24 từ của bạn vào đây</value>
     <comment>Seed sign-in sheet: placeholder of the seedphrase field (android and windows accept 12 or 24 words).</comment>
   </data>
+  <data name="seedphrase_regenerate_failed" xml:space="preserve">
+    <value>Không thể tạo cụm từ khôi phục mới. Hãy thử lại.</value>
+    <comment>Recovery phrase, Regenerate (in Settings, and behind Show recovery phrase on every app): a definitive failure (the sdk's failed kind), so the previous phrase still works.</comment>
+  </data>
+  <data name="seedphrase_regenerate_outcome_unknown" xml:space="preserve">
+    <value>Chúng tôi không thể xác nhận đã tạo cụm từ khôi phục mới hay chưa. Cụm từ trước đây của bạn có thể không còn dùng được. Hãy tạo cụm từ mới ngay.</value>
+    <comment>Recovery phrase, Regenerate (in Settings, and behind Show recovery phrase on every app): the outcome is unknown. Only one phrase is live, so if the lost call took effect the previous phrase no longer works and the new one was never shown; making a new one now shows a working phrase.</comment>
+  </data>
   <data name="seedphrase_required" xml:space="preserve">
     <value>Vui lòng nhập cụm từ khôi phục</value>
     <comment>Seed sign-in sheet: error when Sign in is tapped with an empty seedphrase field.</comment>
   </data>
+  <data name="seedphrase_show" xml:space="preserve">
+    <value>Hiện cụm từ khôi phục</value>
+    <comment>Button, with seedphrase_unconfirmed: gives the account a recovery phrase to save through the Regenerate flow, since the first one was never confirmed and is not kept (owner decision 10). Its confirmation is seedphrase_show_warning.</comment>
+  </data>
+  <data name="seedphrase_show_warning" xml:space="preserve">
+    <value>Không thể hiển thị lại cụm từ khôi phục của bạn, vì vậy một cụm từ mới sẽ được tạo và chỉ hiển thị một lần. Mọi cụm từ khôi phục bạn đã lưu trước đó sẽ không còn dùng được.</value>
+    <comment>The confirmation before Show recovery phrase runs Regenerate (owner decision 10): the first phrase is not kept, so a new one is made and shown once, and any phrase saved before stops working.</comment>
+  </data>
   <data name="seedphrase_store_safely" xml:space="preserve">
     <value>Hãy ghi lại và cất ở nơi an toàn. Nếu làm mất, bạn sẽ mất quyền truy cập vào tài khoản.</value>
     <comment>Seedphrase sheet: advice to write the seedphrase down and store it safely.</comment>
+  </data>
+  <data name="seedphrase_unable_to_connect" xml:space="preserve">
+    <value>Không thể kết nối. Vui lòng thử lại.</value>
+    <comment>Settings, recovery phrase, android: the sdk's api is not ready, so nothing was sent.</comment>
+  </data>
+  <data name="seedphrase_unconfirmed" xml:space="preserve">
+    <value>Bạn chưa xác nhận đã lưu cụm từ khôi phục. Nếu không có nó, bạn không thể khôi phục tài khoản này.</value>
+    <comment>Account, after a restart: a new account's sign-in was saved before its recovery phrase was confirmed as saved, and the phrase itself is never kept (owner decision 10). Shown with Show recovery phrase.</comment>
   </data>
   <data name="seedphrase_word_count_warning.other" xml:space="preserve">
     <value>Đó là {} từ — cụm từ khôi phục gồm 12 hoặc 24 từ</value>
@@ -8713,9 +8849,21 @@ nội dung thế giới</value>
     <value>Đăng nhập thất bại</value>
     <comment>Generic error shown when signing in with email and password fails.</comment>
   </data>
+  <data name="sign_in_method_add_failed" xml:space="preserve">
+    <value>Chúng tôi không thể thêm phương thức đăng nhập. Hãy thử lại.</value>
+    <comment>Account &gt; sign-in methods, Add: the add-auth call failed (the sdk's failed kind) and the server sent no words of its own. Shown in place of the call's text, which never reaches the screen (decision 5); a refusal the server worded may still show its words.</comment>
+  </data>
   <data name="sign_in_method_added_successfully" xml:space="preserve">
     <value>Đã thêm phương thức đăng nhập thành công</value>
     <comment>Snackbar message displayed when a sign-in method is successfully added.</comment>
+  </data>
+  <data name="sign_in_method_outcome_unknown" xml:space="preserve">
+    <value>Chúng tôi không thể xác nhận thay đổi đối với phương thức đăng nhập của bạn. Hãy kiểm tra danh sách trước khi thử lại.</value>
+    <comment>Account &gt; sign-in methods, after an add or a remove whose answer was lost (outcome_unknown or in_progress; add-auth and remove-auth are not keyed in the sdk today, so a lost answer may also read failed), when the sign-in methods read again don't show the change. A repeat of a change that went through is refused, so the person checks the list first.</comment>
+  </data>
+  <data name="sign_in_method_remove_failed" xml:space="preserve">
+    <value>Chúng tôi không thể xóa phương thức đăng nhập. Hãy thử lại.</value>
+    <comment>Account &gt; sign-in methods, Remove: the remove-auth call failed (the sdk's failed kind) and the server sent no words of its own. Shown in place of the call's text, which never reaches the screen (decision 5); a refusal the server worded may still show its words.</comment>
   </data>
   <data name="sign_in_methods" xml:space="preserve">
     <value>Phương thức đăng nhập</value>
@@ -9223,6 +9371,14 @@ nội dung thế giới</value>
     <value>Độ trễ tải lên</value>
     <comment>Label for the measured upload delay (for example 640 ms or 1.2 s, with the upload rate when it is limited) in the slow-internet details sheet, the expanded Dynamic Island and Lock Screen Live Activity, the Android VPN notification, and the Windows and Linux tray and notification. Upload = traffic this device sends. Keep it short: it labels a number in a small box.</comment>
   </data>
+  <data name="sn_claim_now_failed" xml:space="preserve">
+    <value>Không thể gửi yêu cầu nhận. Hãy thử lại sau.</value>
+    <comment>Earnings, Claim now: the server failed the request (the sdk's SnErrorCodeServer). The error's own text is never shown.</comment>
+  </data>
+  <data name="sn_claim_now_outcome_unknown" xml:space="preserve">
+    <value>Chúng tôi không thể xác nhận yêu cầu nhận. Đang kiểm tra trạng thái.</value>
+    <comment>Earnings, Claim now (the SN25α claim relay): the request's outcome is unknown (the sdk's SnErrorCodeOutcomeUnknown or SnErrorCodeInProgress). The claim status is read again; a second tap is safe, since the route deduplicates.</comment>
+  </data>
   <data name="sn_claim_relay_again_on" xml:space="preserve">
     <value>Lần “Nhận ngay” tiếp theo sẽ khả dụng vào {}.</value>
     <comment>Earnings, the settlement v2 tile and the claim sheet: a Claim now for this address went through, so the next one opens on this date, 30 days after that claim went through (the limit the queued note names). The placeholder is a date, as Dec 3. Claim now is the button's label; keep it recognizable as that label.</comment>
@@ -9658,6 +9814,10 @@ như nó vốn phải thế.</value>
   <data name="step_two" xml:space="preserve">
     <value>Bước 2</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="still_working" xml:space="preserve">
+    <value>Vẫn đang xử lý…</value>
+    <comment>Progress line beside a spinner, shown once a keyed call (a sign-up, its client step, an email change, a wallet disconnect, a recovery phrase, an API key, a proxy or a gift) has run about 10 s. The call keeps running until the sdk's 60 s deadline, and leaving the screen does not cancel it (owner decision 8).</comment>
   </data>
   <data name="store_paywall_pay_crypto" xml:space="preserve">
     <value>Thanh toán bằng tiền mã hóa trên ur.io</value>
@@ -10484,6 +10644,10 @@ như nó vốn phải thế.</value>
     <value>Lỗi</value>
     <comment>Call to action</comment>
   </data>
+  <data name="verify_send_outcome_unknown" xml:space="preserve">
+    <value>Chúng tôi không thể xác nhận mã đã được gửi. Hãy kiểm tra hộp thư đến trước khi yêu cầu mã khác.</value>
+    <comment>Sign-in verify and Add a sign-in method, sending a verification code: the outcome is unknown. A code may be on its way; asking again resends the live code.</comment>
+  </data>
   <data name="version_and_build_info" xml:space="preserve">
     <value>Thông tin phiên bản và bản dựng</value>
     <comment>Used in Main/Account/Settings/SettingsForm-iOS.swift.</comment>
@@ -10688,6 +10852,10 @@ như nó vốn phải thế.</value>
     <value>Không có ví nhận thanh toán, thu nhập của bạn không thể được chi trả. Thu nhập đã chi trả vẫn có thể được ví đã nhận yêu cầu. Để xác nhận, chúng tôi sẽ gửi mã tới email tài khoản của bạn.</value>
     <comment>Earnings, the dialog that disconnects the payout wallet: what happens with no payout wallet, said plainly, before the code is sent.</comment>
   </data>
+  <data name="wallet_disconnect_code_outcome_unknown" xml:space="preserve">
+    <value>Chúng tôi không thể xác nhận mã đã được gửi. Nếu nhận được mã, hãy nhập mã đó. Nếu không, hãy yêu cầu mã mới sau một phút.</value>
+    <comment>Disconnect payout wallet, Email me a code: the request's outcome is unknown. The server may still be mailing the code (it can take a few minutes), so the code step opens with no address and a new request is held for a minute; a new code voids the first.</comment>
+  </data>
   <data name="wallet_disconnect_code_sent" xml:space="preserve">
     <value>Chúng tôi đã gửi mã tới {}. Nhập mã để ngắt kết nối ví.</value>
     <comment>Earnings, the dialog that disconnects the payout wallet, once the code is sent. The argument is the masked sign-in email addresses it went to, joined with commas (j…@example.com).</comment>
@@ -10699,6 +10867,14 @@ như nó vốn phải thế.</value>
   <data name="wallet_disconnect_email_required" xml:space="preserve">
     <value>Trước tiên, hãy thêm đăng nhập bằng email vào tài khoản. Mã xác nhận sẽ được gửi tới email đó.</value>
     <comment>Earnings, the payout wallet disconnect refused because the account has no sign-in email to send the confirmation code to.</comment>
+  </data>
+  <data name="wallet_disconnect_outcome_unknown" xml:space="preserve">
+    <value>Chúng tôi không thể xác nhận ví đã được ngắt kết nối. Hãy thử lại: mã vẫn còn hiệu lực nếu chưa được dùng.</value>
+    <comment>Disconnect payout wallet, code step: the disconnect's outcome is unknown and the sdk's re-check (a wallet read) could not tell. The code step stays with its code, which still works if the lost call did not use it.</comment>
+  </data>
+  <data name="wallet_disconnect_send_again" xml:space="preserve">
+    <value>Gửi mã mới</value>
+    <comment>Disconnect payout wallet, code step after a code request whose outcome was unknown: the button that asks for a new code once its hold (a minute) has passed. A new code voids the first.</comment>
   </data>
   <data name="wallet_disconnect_send_code" xml:space="preserve">
     <value>Gửi mã qua email cho tôi</value>
@@ -10735,6 +10911,10 @@ như nó vốn phải thế.</value>
   <data name="wallet_sign_in_method_added" xml:space="preserve">
     <value>Đã thêm phương thức đăng nhập bằng ví</value>
     <comment>Snackbar message displayed when a wallet sign-in method is successfully added.</comment>
+  </data>
+  <data name="wallet_sign_in_outcome_unknown" xml:space="preserve">
+    <value>Chúng tôi không thể xác nhận việc đăng nhập. Hãy ký lại bằng ví của bạn.</value>
+    <comment>Wallet sign-in (Solana, Ethos, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.</comment>
   </data>
   <data name="wallet_signature_mismatch_linux" xml:space="preserve">
     <value>Ví đã ký không phải là địa chỉ bạn đã nhập.</value>

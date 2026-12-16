@@ -3,7 +3,9 @@
 
 #include "BalanceSheets.h"
 
+#include "ApiErrorKindSdk.h"
 #include "BalanceCodeRedeem.h"
+#include "CallFailureWords.h"
 #include "CheckoutBridgeError.h"
 #include "CheckoutPageFit.h"
 #include "CheckoutSessionMode.h"
@@ -374,6 +376,8 @@ void RedeemCodeSheet::Build(XamlRoot const& root) {
   errorText_ = MakeText(Loc("invalid_balance_code"), 12, colors::DangerBrush(), true);
   errorText_.Visibility(Visibility::Collapsed);
   formPanel_.Children().Append(errorText_);
+  // "Still working" under the code while the redeem runs long
+  formPanel_.Children().Append(stillWorking_.Line());
 
   // where codes come from: plain text, deliberately no link (macOS parity)
   auto note = MakeText(Loc("balance_code_where_to_buy"), 12, colors::MutedBrush(), true);
@@ -416,6 +420,9 @@ void RedeemCodeSheet::Submit() {
   redeeming_ = true;
   dialog_.IsPrimaryButtonEnabled(false);
   codeBox_.IsEnabled(false);
+  // the redeem is keyed: the sdk retries it for up to a minute, and the sheet
+  // says it is still working after a while (owner decision 8)
+  stillWorking_.Start();
 
   // what the redeem did is the sdk's: the redeem sent as typed, the network's
   // redeemed-code list when it did not credit, and the classification (a lost
@@ -434,6 +441,7 @@ void RedeemCodeSheet::Submit() {
 void RedeemCodeSheet::ApplyResult(
     std::optional<urnet::BalanceCodeRedeemClassification> const& classification) {
   redeeming_ = false;
+  stillWorking_.Stop();
   // no classification is no answer
   const BalanceCodeRedeemNotice notice =
       BalanceCodeRedeemNoticeFor(classification ? classification->outcome : std::string());
@@ -1426,9 +1434,15 @@ void UpgradeSheet::RequestSession(bool embedded) {
         // what the finished payment is reported by (ReportCardPayment)
         const std::string sessionId =
             result && result->session_id ? *result->session_id : std::string();
-        const std::string transportError = err ? *err : std::string();
+        // a failure with no answer from the server, by the sdk's kind, read
+        // here as the callback runs; its text is the log's, never the
+        // screen's (CallFailureWords.h, owner decision 5)
+        const bool callFailed = err.has_value();
+        if (err) LogWarn("upgrade: the checkout session call failed: {}", *err);
+        const callwords::Words callFailure =
+            callwords::WordsFor(callwords::AnswerOf(result, err, apierror::FailureOf(err)));
         queue.TryEnqueue([weak, embedded, refused, refusalText, refusalCode, url, clientSecret,
-                          sessionId, transportError, refusal] {
+                          sessionId, callFailed, callFailure, refusal] {
           auto self = weak.lock();
           if (!self || self->closed_) return;
           if (refusal == PurchaseRefusal::AddSignIn) {
@@ -1450,7 +1464,7 @@ void UpgradeSheet::RequestSession(bool embedded) {
             // nothing has been shown yet, so no payment can be lost by
             // switching. The hosted retry is a SEPARATE session (never
             // created up front); the embedded one just expires server-side.
-            if (!refused && transportError.empty() && !clientSecret.empty()) {
+            if (!refused && !callFailed && !clientSecret.empty()) {
               self->OpenEmbedded(clientSecret);
             } else {
               self->RequestSession(/*embedded=*/false);
@@ -1463,8 +1477,10 @@ void UpgradeSheet::RequestSession(bool embedded) {
             return;
           }
           if (url.empty()) {
-            self->ShowCheckoutError(transportError.empty() ? Loc("something_went_wrong")
-                                                           : H(transportError));
+            // busy, sign in again, or this sheet's line: opening another
+            // session later is safe, since nothing is charged until the
+            // person pays
+            self->ShowCheckoutError(Loc(callwords::KeyOr(callFailure, "something_went_wrong")));
             return;
           }
           // hand the session to the browser; Waiting only shows once the
@@ -1976,8 +1992,11 @@ void UpgradeSheet::RefuseCryptoStart(cryptopay::CryptoInvoiceView const& view) {
   }
   // the surface's own refusal handling: rate limited, offer unavailable,
   // start failed, ... in this app's words (PaymentRefusal.h)
-  const PaymentRefusalText refusal =
-      PaymentRefusalTextFor(view.errorCode, view.errorMessage, "something_went_wrong");
+  // the controller's message is the server's or the call's text: the log's
+  if (!view.errorMessage.empty()) {
+    LogWarn("crypto invoice: the start failed ({}): {}", view.errorCode, view.errorMessage);
+  }
+  const PaymentRefusalText refusal = CryptoInvoiceFailureTextFor(view.errorCode, view.errorMessage);
   ShowCheckoutError(hstring{PaymentRefusalMessage(Localized(refusal.key), Widen(refusal.detail))});
 }
 

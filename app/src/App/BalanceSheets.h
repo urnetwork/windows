@@ -23,6 +23,7 @@
 #include "OfferCard.h"
 #include "SubscriptionBalance.h"
 #include "FreeRefreshTicker.h"
+#include "StillWorkingLine.h"  // "Still working" under the code while a redeem runs long
 #include "CryptoInvoice.h"
 #include "CryptoPayViews.h"
 #include "Theme.h"
@@ -91,6 +92,9 @@ class RedeemCodeSheet : public std::enable_shared_from_this<RedeemCodeSheet> {
   winrt::Microsoft::UI::Xaml::Controls::TextBox codeBox_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock errorText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock successAmountText_{nullptr};
+  // "Still working" under the code while the redeem runs past the setting's
+  // while (owner decision 8)
+  StillWorkingLine stillWorking_;
   bool redeeming_ = false;
 };
 

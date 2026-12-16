@@ -39,7 +39,7 @@ func TestSignInErrorWordsSdkHostPaths(t *testing.T) {
 		"void SdkHost::VerifyCode(",
 		"void SdkHost::LoginWithSeedphrase(",
 		"void SdkHost::StartLogin(",
-		"void SdkHost::SubmitCreateNetwork(",
+		"void SdkHost::SendNetworkCreate(",
 		"void SdkHost::CreateInstantAccount(",
 		"void SdkHost::RegisterNetworkClient(",
 		"void SdkHost::AuthLoginWithWallet(",
@@ -66,7 +66,7 @@ func TestSignInErrorWordsSdkHostPaths(t *testing.T) {
 		"void SdkHost::VerifyCode(",
 		"void SdkHost::LoginWithSeedphrase(",
 		"void SdkHost::StartLogin(",
-		"void SdkHost::SubmitCreateNetwork(",
+		"void SdkHost::SendNetworkCreate(",
 		"void SdkHost::CreateInstantAccount(",
 		"void SdkHost::RegisterNetworkClient(",
 		"void SdkHost::AuthLoginWithWallet(",
@@ -97,10 +97,12 @@ func TestSignInErrorWordsLoginSteps(t *testing.T) {
 	for _, want := range []string{
 		`SignInFailureLine(routing.error, routing.refusalText,` + "\n" + `                                          Loc("there_was_an_error_logging_in"))`,
 		`page.SignInFailureLine(r.error, r.refusalText,` + "\n" + `                                                      Loc("there_was_an_error_logging_in"))`,
-		`page.SignInFailureLine(r.error, r.refusalText,` + "\n" + `                                                      Loc("error_creating_network"))`,
+		`SignInFailureLine(createAnswer_.error, createAnswer_.refusalText, generic)`,
+		`: Loc("error_creating_network");`,
 		`page.SignInFailureLine(r.error, r.refusalText,` + "\n" + `                                                      Loc("auth_code_error"))`,
 		`page.SignInFailureLine(r.error, r.refusalText,` + "\n" + `                                                      Loc("seedphrase_login_failed"))`,
-		`page.SignInFailureLine(account.error, account.refusalText,` + "\n" + `                                                      Loc("instant_account_failed"))`,
+		`SignInFailureLine(instantAnswerError_, instantAnswerRefusalText_, generic)`,
+		`: Loc("instant_account_failed");`,
 	} {
 		if !strings.Contains(page, want) {
 			t.Errorf("LoginPage.cpp has no %q", want)

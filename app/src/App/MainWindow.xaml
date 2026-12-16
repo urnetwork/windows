@@ -145,6 +145,25 @@
                                   Visibility="Collapsed"
                                   AutomationProperties.AutomationId="acceptance.update.signed-out-banner" />
 
+                    <!-- Finish signing in (owner decision 10): a network token is
+                         kept, saved with a new account or from this run, but this
+                         device's client step never went through. The button runs
+                         that step alone (LoginPage::OnFinishSignIn,
+                         SdkHost::RetryRegistration), never the sign-up again. Text,
+                         button and line are written by LoginPage::RenderFinishSignIn
+                         (one writer). Collapsed while there is nothing to finish. -->
+                    <StackPanel x:Name="FinishSignInPanel" Spacing="8" Visibility="Collapsed">
+                        <TextBlock x:Name="FinishSignInText" TextWrapping="Wrap"
+                                   Foreground="{StaticResource UrTextMutedBrush}" />
+                        <Button x:Name="FinishSignInButton"
+                                Style="{StaticResource UrPrimaryButtonStyle}"
+                                HorizontalAlignment="Stretch"
+                                Click="OnFinishSignIn" />
+                        <TextBlock x:Name="FinishSignInErrorText"
+                                   Style="{StaticResource UrInlineErrorTextStyle}"
+                                   Visibility="Collapsed" />
+                    </StackPanel>
+
                     <!-- The carousel (iOS LoginCarousel). Three brand images
                          crossfading inside the ur globe silhouette, with the
                          headline that belongs to each sliding through. This is
@@ -451,6 +470,15 @@
                         <Button x:Name="CreateButton" IsEnabled="False"
                                 Style="{StaticResource AccentButtonStyle}"
                                 HorizontalAlignment="Stretch" Click="OnCreateNetwork" />
+                        <!-- while the create step's keyed call runs (up to the
+                             sdk's minute): a ring, and "Still working" after
+                             about 10 s (LoginPage::RenderSignUpProgress) -->
+                        <StackPanel x:Name="CreateProgress" Orientation="Horizontal" Spacing="8"
+                                    Visibility="Collapsed">
+                            <muxc:ProgressRing Width="16" Height="16" IsActive="True" />
+                            <TextBlock x:Name="CreateStillWorkingText" VerticalAlignment="Center"
+                                       Style="{StaticResource UrSupportingTextStyle}" />
+                        </StackPanel>
                         <muxc:InfoBar x:Name="CreateError" Severity="Error" IsOpen="False" IsClosable="False" />
                         </StackPanel>
                     </Border>
@@ -576,6 +604,13 @@
                         <Button x:Name="InstantCreateButton" IsEnabled="False"
                                 Style="{StaticResource AccentButtonStyle}"
                                 HorizontalAlignment="Stretch" Click="OnCreateInstantSubmit" />
+                        <!-- as the create step's (CreateProgress) -->
+                        <StackPanel x:Name="InstantProgress" Orientation="Horizontal" Spacing="8"
+                                    Visibility="Collapsed">
+                            <muxc:ProgressRing Width="16" Height="16" IsActive="True" />
+                            <TextBlock x:Name="InstantStillWorkingText" VerticalAlignment="Center"
+                                       Style="{StaticResource UrSupportingTextStyle}" />
+                        </StackPanel>
                         <TextBlock x:Name="InstantErrorText"
                                    Style="{StaticResource UrInlineErrorTextStyle}"
                                    Visibility="Collapsed" />
@@ -1110,6 +1145,18 @@
                                          Visibility="Collapsed"
                                          AutomationProperties.AutomationId="acceptance.pro-ending.notice"
                                          Margin="12,8" Severity="Informational" />
+                                <!-- a new account whose recovery phrase was never confirmed as
+                                     saved (owner decision 10): the phrase is never kept, so Show
+                                     recovery phrase warns, makes a new one (regenerate) and shows
+                                     it once (MainWindow::ShowRecoveryPhrase). Message, IsOpen and
+                                     Visibility are written by
+                                     MainWindow::ApplyPhraseUnconfirmedNotice (one writer); the
+                                     action is built in the MainWindow ctor. No close button: it
+                                     goes once a phrase is confirmed. Collapsed while it says
+                                     nothing, so it keeps no gap in this column. -->
+                                <InfoBar x:Name="PhraseUnconfirmedNotice" IsOpen="False" IsClosable="False"
+                                         Visibility="Collapsed"
+                                         Margin="12,8" Severity="Warning" />
                                 <!-- the VPN service needs setting up / starting / updating:
                                      the action is ONE elevated `urnetworkd install`. Title,
                                      message, action label and IsOpen are all written by
@@ -4032,6 +4079,15 @@
                                             Style="{StaticResource UrPaneActionPrimaryStyle}"
                                             Click="OnSendFeedback" />
                                 </Grid>
+                                <!-- "Still working…" under Send while the feedback's
+                                     keyed call runs past the setting's while (owner
+                                     decision 8; SettingsPage::OnSendFeedback,
+                                     StillWorkingLine.h). The bar's 12px inset, and
+                                     no room taken until it shows. -->
+                                <TextBlock x:Name="FeedbackStillWorkingText"
+                                           Style="{StaticResource UrSupportingTextStyle}"
+                                           MaxWidth="616" HorizontalAlignment="Left"
+                                           Margin="12,0,12,8" Visibility="Collapsed" />
                                 <!-- KEEP this x:Name: SettingsPage's ctor builds
                                      its Snackbar on it ("thanks for the
                                      feedback" and the send-failure errors). The

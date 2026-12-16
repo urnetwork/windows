@@ -38,7 +38,9 @@
 
 #include <qrcodegen.hpp>
 
+#include "ApiErrorKind.h"
 #include "CryptoPayPresentation.h"
+#include "PaymentRefusal.h"
 
 #if defined(URNW_CRYPTO_PAY_TESTS_SDK)
 #include "CryptoPaySdk.h"
@@ -1022,6 +1024,19 @@ void Display() {
   view.errorMessage = "Post \"https://api.example/pay/crypto/requote\": EOF";
   display = DisplayFor(view, true);
   Check(display.showRefusal, "a requote with no answer from the server");
+  Check(urnw::CryptoInvoiceFailureTextFor(view.errorCode, view.errorMessage).detail.empty(),
+        "an answer that could not be read: the screen's line, never the call's text");
+  // a requote whose call ended with an unknown outcome: its code is the kind,
+  // its message the call's own text, never shown (owner decision 5); starting
+  // again returns the open invoice
+  view.errorCode = urnw::apierror::kOutcomeUnknown;
+  view.errorMessage = "Post \"https://api.example/pay/crypto/requote\": context deadline exceeded";
+  display = DisplayFor(view, true);
+  Check(display.showRefusal, "a requote whose outcome is unknown shows the refusal line");
+  const urnw::PaymentRefusalText unknown =
+      urnw::CryptoInvoiceFailureTextFor(view.errorCode, view.errorMessage);
+  CheckEq("crypto_invoice_outcome_unknown", unknown.key, "a requote whose outcome is unknown: the line");
+  Check(unknown.detail.empty(), "a requote whose outcome is unknown: never the call's text");
 
   // the server no longer knows the invoice: the failure, and another way
   view = MoneroInvoice();

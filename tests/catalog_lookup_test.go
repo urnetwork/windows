@@ -74,6 +74,8 @@ var catalogLookupFunctionKinds = map[string]catalogLookupKind{
 	"MakeTextField": catalogLookupPlain,
 	"MakePicker":    catalogLookupPlain,
 	"ErrorKey":      catalogLookupPlain,
+	"KeyLine":       catalogLookupPlain, // the wallet disconnect sheet's line (WalletDisconnectFlow.h)
+	"ShowLine":      catalogLookupPlain,
 	"metric":        catalogLookupPlain,
 	"door":          catalogLookupPlain, // the Connect page's fold doors (ConnectPage.cpp)
 	"boolRow":       catalogLookupPlain,
@@ -97,6 +99,10 @@ var catalogLookupFunctionKinds = map[string]catalogLookupKind{
 	// the message the sdk names for a Solana wallet failure, with the generic
 	// wallet failure as the fallback (SolanaWalletPresentation.h)
 	"FailureTextFor": catalogLookupPlain,
+	// a call failure's line, with the screen's own line as the fallback
+	// (CallFailureWords.h; SettingsSheets.cpp)
+	"KeyOr":              catalogLookupPlain,
+	"CallFailureMessage": catalogLookupPlain,
 }
 
 // The lookups whose argument after the key is the English they render when the

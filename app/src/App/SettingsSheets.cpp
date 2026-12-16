@@ -18,7 +18,11 @@
 #include <winrt/Windows.Storage.Streams.h>
 
 #include "AddSignIn.h"
+#include "ApiErrorKindSdk.h"  // a call's failure by the sdk's kind, never its text
+#include "AuthCodeSheetStatus.h"
 #include "BittensorWalletFlow.h"
+#include "CallFailureWords.h"
+#include "SignInMethodChange.h"  // an added sign-in method that did not go through
 #include "DeleteAccountOutcome.h"
 #include "Localization.h"
 #include "ConnectionRegion.h"      // LocationDisplayName: a country in the app's language
@@ -61,27 +65,25 @@ std::string Trim(std::string const& s) {
   return s.substr(b, s.find_last_not_of(" \t\r\n") - b + 1);
 }
 
-// The two error channels every Api call has: the transport `err` and the
-// server's own `result->error->message`. Collapsing them here keeps each call
-// site from forgetting the second one, which is the channel that carries every
-// interesting refusal (the auth-code limit, an invalid referral code, a name
-// already taken).
-// Error structs are not uniform: most carry `std::string message`, but
-// AuthCodeCreateError carries `std::optional<std::string> message`. Two
-// overloads rather than a constexpr branch, so a third shape fails to compile
-// here instead of silently returning nothing.
-inline std::string AsMessage(std::string const& message) { return message; }
-inline std::string AsMessage(std::optional<std::string> const& message) {
-  return message ? *message : std::string();
-}
-
+// The two error channels every Api call has, the call's own `err` and the
+// server's refusal, as one string for a sheet whose flow carries its failure
+// as words (GuestConversion.h, AddSignIn.h): "" when the call succeeded, else
+// the words to show (CallFailureWords.h), in the reader's language, with
+// `screenKey` the sheet's own line. Collapsing them here keeps each call site
+// from forgetting the refusal, the channel that carries every interesting
+// refusal (an invalid referral code, a name already taken). The call's own
+// failure is read by its kind here, on the sdk's thread, as the callback
+// runs; its text goes to the log, never to the screen (owner decision 5).
 template <typename Result>
-std::string ServerError(std::optional<Result> const& result,
-                        std::optional<std::string> const& err) {
-  if (result && result->error) return AsMessage(result->error->message);
-  if (err) return *err;
-  if (!result) return Narrow(Localized("something_went_wrong"));
-  return {};
+std::string CallFailureMessage(std::optional<Result> const& result,
+                               std::optional<std::string> const& err,
+                               std::string_view screenKey) {
+  if (err) LogWarn("settings: a call failed: {}", *err);
+  const callwords::Words words =
+      callwords::WordsFor(callwords::AnswerOf(result, err, apierror::FailureOf(err)));
+  if (!words.failed) return std::string();
+  if (!words.text.empty()) return words.text;
+  return Narrow(Localized(callwords::KeyOr(words, screenKey)));
 }
 
 }  // namespace
@@ -628,7 +630,7 @@ void DeviceNameSheet::Submit() {
   sdk_.api().deviceSetName(
       args, [queue, weak, name](std::optional<urnet::DeviceSetNameResult> result,
                                 std::optional<std::string> err) {
-        const std::string error = ServerError(result, err);
+        const std::string error = CallFailureMessage(result, err, "error_updating_device_name");
         queue.TryEnqueue([weak, error, name] {
           if (auto self = weak.lock()) self->ApplyResult(error.empty(), error, name);
         });
@@ -643,8 +645,8 @@ void DeviceNameSheet::ApplyResult(bool ok, std::string const& error, std::string
     dialog_.Hide();
     return;
   }
-  // A server message is not localizable; show it when there is one, and fall
-  // back to the shipped "error updating the device name" line when there is not.
+  // the server's refusal as it wrote it, or the line for the call's failure
+  // (CallFailureMessage), else the shipped "error updating the device name"
   errorText_.Text(error.empty() ? Loc("error_updating_device_name") : H(error));
   errorText_.Visibility(Visibility::Visible);
 }
@@ -684,6 +686,8 @@ void AuthCodeSheet::Build(XamlRoot const& root) {
   ring_.VerticalAlignment(VerticalAlignment::Center);
   actionRow.Children().Append(ring_);
   content.Children().Append(actionRow);
+  // "Still working" under Create while the create runs long
+  content.Children().Append(stillWorking_.Line());
 
   // The code itself, revealed only after a successful create.
   codePanel_ = StackPanel();
@@ -737,6 +741,9 @@ void AuthCodeSheet::Create() {
   ring_.IsActive(true);
   ring_.Visibility(Visibility::Visible);
   statusText_.Visibility(Visibility::Collapsed);
+  // the create is keyed: the sdk retries it for up to a minute, and the
+  // sheet says it is still working after a while (owner decision 8)
+  stillWorking_.Start();
 
   urnet::AuthCodeCreateArgs args;
   args.duration_minutes = 5;  // matches the "expire after 5 minutes" caption
@@ -746,39 +753,39 @@ void AuthCodeSheet::Create() {
   auto weak = weak_from_this();
   sdk_.api().authCodeCreate(args, [queue, weak](std::optional<urnet::AuthCodeCreateResult> result,
                                                 std::optional<std::string> err) {
-    const std::string error = err ? *err : std::string();
-    queue.TryEnqueue([weak, result, error] {
-      if (auto self = weak.lock()) self->ApplyResult(result, error);
+    // The limit is its own field on the error, and its own shipped string: "you
+    // asked too often" is a different situation from "the call failed".
+    const bool limitExceeded = result && result->error &&
+                               result->error->auth_code_limit_exceeded.value_or(false);
+    const std::string code =
+        result && result->auth_code ? *result->auth_code : std::string();
+    // the call's own failure by the sdk's kind, read here as the callback
+    // runs; its text is the log's, never the sheet's (owner decision 5)
+    if (err) LogWarn("auth code: the create failed: {}", *err);
+    const callwords::Words status = authcode::StatusFor(
+        callwords::AnswerOf(result, err, apierror::FailureOf(err)), limitExceeded, !code.empty());
+    queue.TryEnqueue([weak, code, status] {
+      if (auto self = weak.lock()) self->ApplyResult(code, status);
     });
   });
 }
 
-void AuthCodeSheet::ApplyResult(std::optional<urnet::AuthCodeCreateResult> result,
-                                std::string const& err) {
+void AuthCodeSheet::ApplyResult(std::string const& code, callwords::Words const& status) {
   creating_ = false;
   createButton_.IsEnabled(true);
   ring_.IsActive(false);
   ring_.Visibility(Visibility::Collapsed);
+  stillWorking_.Stop();
 
-  // The limit is its own field on the error, and its own shipped string: "you
-  // asked too often" is a different situation from "the call failed".
-  if (result && result->error && result->error->auth_code_limit_exceeded &&
-      *result->error->auth_code_limit_exceeded) {
-    statusText_.Text(Loc("site_app_auth_code_limit"));
-    statusText_.Foreground(colors::DangerBrush());
-    statusText_.Visibility(Visibility::Visible);
-    return;
-  }
-  const std::string message = ServerError(result, err.empty() ? std::nullopt
-                                                              : std::optional<std::string>{err});
-  if (!message.empty() || !result || !result->auth_code || result->auth_code->empty()) {
-    statusText_.Text(message.empty() ? Loc("auth_code_error") : H(message));
+  if (status.failed) {
+    statusText_.Text(status.text.empty() ? Loc(callwords::KeyOr(status, authcode::kScreenKey))
+                                         : H(status.text));
     statusText_.Foreground(colors::DangerBrush());
     statusText_.Visibility(Visibility::Visible);
     return;
   }
 
-  code_ = *result->auth_code;
+  code_ = code;
   // Abbreviated on screen (first 6 ... last 6), whole on copy  -  apple's
   // AuthCodeCreate confirmation dialog shows exactly this shape, so a shoulder
   // surfer near the screen does not get a usable credential.
@@ -814,7 +821,7 @@ class SdkGuestConversionSession : public GuestConversionSession {
     sdk_.api().addAuth(args, [queue = queue_, alive = alive_, done = std::move(done)](
                                  std::optional<urnet::AddAuthResult> result,
                                  std::optional<std::string> err) {
-      std::string error = ServerError(result, err);
+      std::string error = CallFailureMessage(result, err, "something_went_wrong");
       queue.TryEnqueue([alive, done, error] {
         if (*alive) done(error);
       });
@@ -854,7 +861,7 @@ class SdkGuestConversionSession : public GuestConversionSession {
                                     std::optional<std::string> err) {
       std::string error = result && result->error && urnw::sessionlimit::LimitReached(result->error->code)
                               ? Narrow(Localized("sessions_limit_reached"))
-                              : ServerError(result, err);
+                              : CallFailureMessage(result, err, "something_went_wrong");
       queue.TryEnqueue([alive, done, error] {
         if (*alive) done(error);
       });
@@ -923,11 +930,57 @@ class SdkAddSignInSession : public add_sign_in::AddSignInSession {
       wallet.wallet_message = body.wallet_auth->message;
       args.wallet_auth = wallet;
     }
+    // the auth type the method is listed as, for the list's re-read
+    const std::string authType = signinmethod::AuthTypeOfAdd(
+        body.auth_jwt_type.value_or(std::string()),
+        body.wallet_auth ? body.wallet_auth->blockchain : std::string());
     // the identity token and the signature are credentials; nothing logs args
-    sdk_.api().addAuth(args, [queue = queue_, alive = alive_, done = std::move(done)](
-                                 std::optional<urnet::AddAuthResult> result,
-                                 std::optional<std::string> err) {
-      std::string error = ServerError(result, err);
+    sdk_.api().addAuth(args, [queue = queue_, alive = alive_, done = std::move(done), sdk = &sdk_,
+                              authType](std::optional<urnet::AddAuthResult> result,
+                                        std::optional<std::string> err) {
+      // the change's failure, read here: the refusal's words, the call's kind
+      // (SignInMethodChange.h), never the call's text
+      signinmethod::Failure failure;
+      if (result && result->error) {
+        failure.refused = true;
+        failure.refusalMessage = callwords::MessageOf(result->error->message);
+        failure.refusalWords = urnet::signInRefusalText(failure.refusalMessage);
+      } else if (err || !result) {
+        if (err) LogWarn("settings: adding a sign-in method failed: {}", *err);
+        failure.kind = err ? apierror::FailureOf(err).kind : std::string(apierror::kFailed);
+        failure.callText = err.value_or(std::string());
+      }
+      std::string error;
+      if (failure.refused || !failure.kind.empty()) {
+        const signinmethod::Words words =
+            signinmethod::WordsFor(signinmethod::Change::Add, failure);
+        if (words.recheck && sdk->apiReady()) {
+          // the call may have added it: the list read again tells, and only
+          // a list without it says it couldn't confirm (SignInMethodChange.h)
+          sdk->api().getNetworkUser([queue, alive, done, authType](
+                                        std::optional<urnet::GetNetworkUserResult> user,
+                                        std::optional<std::string> userErr) {
+            const bool read = !userErr && user && !user->error && user->network_user;
+            bool listed = false;
+            if (read && !authType.empty()) {
+              auto const& networkUser = *user->network_user;
+              listed = networkUser.auth_type == authType;
+              if (networkUser.auth_types) {
+                for (auto const& type : *networkUser.auth_types) listed = listed || type == authType;
+              }
+            }
+            const signinmethod::Words reread =
+                signinmethod::WordsAfterReread(signinmethod::Change::Add, read, listed);
+            const std::string line = reread.key ? Narrow(Localized(reread.key)) : std::string();
+            queue.TryEnqueue([alive, done, line] {
+              if (*alive) done(line);
+            });
+          });
+          return;
+        }
+        error = !words.text.empty() ? words.text
+                                    : Narrow(Localized(words.key ? words.key : "something_went_wrong"));
+      }
       queue.TryEnqueue([alive, done, error] {
         if (*alive) done(error);
       });
@@ -993,10 +1046,10 @@ void RunCooldownTimer(winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer co
   }
 }
 
-// An email change refusal (urnet::AuthEmailChangeError) in this app's words:
-// each code the sdk names has its line, and a code this build does not know
-// shows the server's message.
-hstring EmailChangeErrorText(urnet::AuthEmailChangeError const& error) {
+// An email change refusal (urnet::AuthEmailChangeError's code and message) in
+// this app's words: each code the sdk names has its line, and a code this
+// build does not know shows the server's message.
+hstring EmailChangeErrorText(std::string const& code, std::string const& message) {
   static constexpr struct {
     const char* code;
     const char* text;
@@ -1014,9 +1067,9 @@ hstring EmailChangeErrorText(urnet::AuthEmailChangeError const& error) {
       {urnet::AuthEmailChangeErrorCodeTooManyTries, "email_change_too_many_tries"},
   };
   for (auto const& line : kLines) {
-    if (error.code == line.code) return Loc(line.text);
+    if (code == line.code) return Loc(line.text);
   }
-  return error.message.empty() ? Loc("something_went_wrong") : H(error.message);
+  return message.empty() ? Loc("something_went_wrong") : H(message);
 }
 
 // A field for an emailed confirmation code (the email change's two, the payout
@@ -1033,11 +1086,11 @@ TextBox MakeCodeBox() {
   return box;
 }
 
-// A payout wallet disconnect refusal (urnet::SnWalletDisconnectError) in this
-// app's words. no_wallet is not one: the sheet closes and the card reads the
-// wallet again. owner_only and a code this build does not know show the
-// server's message.
-hstring WalletDisconnectErrorText(urnet::SnWalletDisconnectError const& error) {
+// A payout wallet disconnect refusal (urnet::SnWalletDisconnectError's code
+// and message) in this app's words. no_wallet is not one: the sheet closes and
+// the card reads the wallet again. owner_only and a code this build does not
+// know show the server's message.
+hstring WalletDisconnectErrorText(std::string const& code, std::string const& message) {
   static constexpr struct {
     const char* code;
     const char* text;
@@ -1050,9 +1103,9 @@ hstring WalletDisconnectErrorText(urnet::SnWalletDisconnectError const& error) {
       {urnet::SnWalletDisconnectErrorCodeCodeExpired, "account_code_expired"},
   };
   for (auto const& line : kLines) {
-    if (error.code == line.code) return Loc(line.text);
+    if (code == line.code) return Loc(line.text);
   }
-  return error.message.empty() ? Loc("something_went_wrong") : H(error.message);
+  return message.empty() ? Loc("something_went_wrong") : H(message);
 }
 
 }  // namespace
@@ -1407,6 +1460,127 @@ void AddAuthSheet::Render() {
 
 // ---- EmailChangeSheet ------------------------------------------------------
 
+namespace {
+
+// The email change's calls for its flow (EmailChangeFlow.h). Both keyed calls
+// go through the sdk's re-check helpers, which read the change's state when
+// the answer was lost and always answer a re-check, with the call's own
+// failure as its kind (owner 2026-12-14: classified only by the sdk, never by
+// text). Each answer is read on the sdk's thread and handed to the flow on the
+// dialog's, so nothing here holds the sheet, and no call's text goes with it.
+class SdkEmailChangeSession : public emailchange::EmailChangeSession {
+ public:
+  SdkEmailChangeSession(SdkHost& sdk, winrt::Microsoft::UI::Dispatching::DispatcherQueue queue)
+      : sdk_(sdk), queue_(std::move(queue)) {}
+
+  void Send(std::string const& newEmail,
+            std::function<void(emailchange::SendAnswer)> done) override {
+    urnet::AuthEmailChangeArgs args;
+    args.new_email = newEmail;
+    sdk_.api().authEmailChangeAndRecheck(args, [queue = queue_, done = std::move(done)](
+                                                   std::optional<urnet::AuthEmailChangeRecheck> recheck,
+                                                   std::optional<std::string> err) {
+      emailchange::SendAnswer answer;
+      if (!recheck) {
+        // the helper always answers a re-check; without one nothing is known
+        // to have run
+        answer.outcome = apierror::kRecheckNotDone;
+        answer.failure = apierror::FailureOf(err);
+      } else {
+        answer.outcome = apierror::StringOf(recheck->outcome);
+        answer.failure = apierror::FailureOfRecheck(*recheck);
+        if (recheck->result) {
+          auto const& result = *recheck->result;
+          answer.hasResult = true;
+          if (result.error) {
+            answer.errorCode = result.error->code;
+            answer.errorMessage = result.error->message;
+          }
+          answer.currentEmail = result.current_email.value_or(std::string());
+          answer.newEmail = result.new_email.value_or(std::string());
+        }
+      }
+      if (answer.failure.Failed()) {
+        LogWarn("email change: the request ended {} ({})", answer.failure.kind, answer.outcome);
+      }
+      queue.TryEnqueue([done, answer] { done(answer); });
+    });
+  }
+
+  void Confirm(std::string const& currentCode, std::string const& newCode,
+               std::string const& newEmail,
+               std::function<void(emailchange::ConfirmAnswer)> done) override {
+    // only the codes still to be entered; the sdk normalizes them
+    urnet::AuthEmailChangeConfirmArgs args;
+    if (!currentCode.empty()) args.current_code = currentCode;
+    if (!newCode.empty()) args.new_code = newCode;
+    // `newEmail` tells a change that completed from one that ended, when the
+    // answer was lost
+    sdk_.api().authEmailChangeConfirmAndRecheck(
+        args, newEmail,
+        [queue = queue_, done = std::move(done)](
+            std::optional<urnet::AuthEmailChangeConfirmRecheck> recheck,
+            std::optional<std::string> err) {
+          emailchange::ConfirmAnswer answer;
+          if (!recheck) {
+            answer.outcome = apierror::kRecheckNotDone;
+            answer.failure = apierror::FailureOf(err);
+          } else {
+            answer.outcome = apierror::StringOf(recheck->outcome);
+            answer.failure = apierror::FailureOfRecheck(*recheck);
+            if (recheck->result) {
+              auto const& result = *recheck->result;
+              answer.hasResult = true;
+              answer.complete = result.complete;
+              answer.email = result.email.value_or(std::string());
+              answer.othersSignedOut = result.other_sessions_signed_out.value_or(false);
+              answer.currentConfirmed = result.current_confirmed;
+              answer.newConfirmed = result.new_confirmed;
+              if (result.error) {
+                answer.errorCode = result.error->code;
+                answer.errorMessage = result.error->message;
+              }
+              answer.endsRequest = urnet::authEmailChangeErrorEndsRequest(result.error);
+            }
+          }
+          if (answer.failure.Failed()) {
+            LogWarn("email change: the confirm ended {} ({})", answer.failure.kind, answer.outcome);
+          }
+          queue.TryEnqueue([done, answer] { done(answer); });
+        });
+  }
+
+  void Cancel() override {
+    if (!sdk_.IsLoggedIn() || !sdk_.apiReady()) return;
+    sdk_.api().authEmailChangeCancel(
+        [](std::optional<urnet::AuthEmailChangeCancelResult> result,
+           std::optional<std::string> err) {
+          if (err) {
+            LogWarn("email change: the cancel did not reach the server: {}", *err);
+          } else if (result && result->error) {
+            LogInfo("email change: the cancel answered {}", result->error->code);
+          }
+        });
+  }
+
+ private:
+  SdkHost& sdk_;
+  winrt::Microsoft::UI::Dispatching::DispatcherQueue queue_;
+};
+
+// The flow's line in this app's words: its key, or the server's refusal
+// (EmailChangeErrorText).
+hstring EmailChangeLineText(emailchange::Line const& line) {
+  if (line.refusal) return EmailChangeErrorText(line.refusalCode, line.refusalMessage);
+  return line.key ? Loc(line.key) : hstring{};
+}
+
+}  // namespace
+
+EmailChangeSheet::~EmailChangeSheet() {
+  if (holdTimer_) holdTimer_.Stop();
+}
+
 std::shared_ptr<EmailChangeSheet> EmailChangeSheet::Create(XamlRoot const& root, SdkHost& sdk,
                                                            std::function<void()> onChanged) {
   auto sheet = std::shared_ptr<EmailChangeSheet>(new EmailChangeSheet(sdk, std::move(onChanged)));
@@ -1417,6 +1591,11 @@ std::shared_ptr<EmailChangeSheet> EmailChangeSheet::Create(XamlRoot const& root,
 void EmailChangeSheet::Build(XamlRoot const& root) {
   dialog_ = MakeSheet(root, Loc("email_change_title"));
   dialog_.DefaultButton(ContentDialogButton::Primary);
+  flow_ = emailchange::EmailChangeFlow::Create(
+      std::make_shared<SdkEmailChangeSession>(sdk_, dialog_.DispatcherQueue()), onChanged_,
+      [weak = weak_from_this()] {
+        if (auto self = weak.lock()) self->Render();
+      });
 
   StackPanel content;
   content.MinWidth(380);
@@ -1474,6 +1653,8 @@ void EmailChangeSheet::Build(XamlRoot const& root) {
   errorText_.Foreground(colors::DangerBrush());
   errorText_.Visibility(Visibility::Collapsed);
   content.Children().Append(errorText_);
+  // "Still working" under the line while a step's call runs long
+  content.Children().Append(stillWorking_.Line());
 
   ScrollViewer scroller;
   scroller.Content(content);
@@ -1483,190 +1664,127 @@ void EmailChangeSheet::Build(XamlRoot const& root) {
         args.Cancel(true);  // every step runs in this one dialog
         auto self = weak.lock();
         if (!self) return;
-        if (self->step_ == Step::NewEmail) {
+        if (self->flow_->step() == emailchange::Step::NewEmail) {
           self->SendCodes();
-        } else if (self->step_ == Step::Codes) {
+        } else if (self->flow_->step() == emailchange::Step::Codes) {
           self->Confirm();
         }
       });
-  // Closing it at the codes step (Cancel, Esc) ends the waiting change, so its
-  // codes stop working. Nothing waits on the answer: a change that ended
-  // already answers no_change.
+  // Closing it at the codes step (Cancel, Esc), or after a request whose
+  // outcome is unknown, ends the waiting change, so its codes stop working; a
+  // call in flight keeps going, and its answer decides (EmailChangeFlow::Close).
+  // Nothing waits on the cancel's answer: a change that ended already answers
+  // no_change.
   dialog_.Closing([weak = weak_from_this()](auto const&, auto const&) {
-    auto self = weak.lock();
-    if (!self || self->step_ != Step::Codes) return;
-    if (!self->sdk_.IsLoggedIn() || !self->sdk_.apiReady()) return;
-    self->sdk_.api().authEmailChangeCancel(
-        [](std::optional<urnet::AuthEmailChangeCancelResult> result,
-           std::optional<std::string> err) {
-          if (err) {
-            LogWarn("email change: the cancel did not reach the server: {}", *err);
-          } else if (result && result->error) {
-            LogInfo("email change: the cancel answered {}", result->error->code);
-          }
-        });
+    if (auto self = weak.lock()) {
+      self->stillWorking_.Stop();
+      self->flow_->Close();
+    }
   });
   Render();
 }
 
 void EmailChangeSheet::SendCodes() {
-  if (busy_) return;
+  if (!flow_->CanSend()) return;
   const std::string email = Trim(Narrow(emailBox_.Text().c_str()));
   if (email.empty()) return;
   // the sdk's check of the address, before anything is sent
   if (!urnet::validateEmailChangeAddress(email).empty()) {
-    error_ = Loc("email_change_invalid_email");
+    flow_->ShowLine(emailchange::kInvalidEmailKey);
     Render();
     return;
   }
   // the sdk sends the change with the network credential and fails before
   // sending without one
   if (!sdk_.IsLoggedIn() || !sdk_.apiReady() || !sdk_.api().hasNetworkCredential()) {
-    error_ = Loc("email_change_sign_in_required");
+    flow_->ShowLine(emailchange::kSignInRequiredKey);
     Render();
     return;
   }
-  busy_ = true;
-  error_ = hstring{};
+  flow_->Send(email);
+  // the request is keyed: the sdk retries it for up to a minute, and the sheet
+  // says it is still working after a while (owner decision 8); Render stops
+  // the line on its answer
+  if (flow_->Busy()) stillWorking_.Start();
   Render();
-  urnet::AuthEmailChangeArgs args;
-  args.new_email = email;
-  auto queue = dialog_.DispatcherQueue();
-  sdk_.api().authEmailChange(args, [queue, weak = weak_from_this()](
-                                       std::optional<urnet::AuthEmailChangeResult> result,
-                                       std::optional<std::string> err) {
-    queue.TryEnqueue([weak, result, err] {
-      if (auto self = weak.lock()) self->ApplySendCodes(result, err);
-    });
-  });
-}
-
-void EmailChangeSheet::ApplySendCodes(std::optional<urnet::AuthEmailChangeResult> const& result,
-                                      std::optional<std::string> const& err) {
-  busy_ = false;
-  if (err || !result) {
-    LogWarn("email change: the request failed: {}", err ? *err : std::string("no result"));
-    error_ = Loc("something_went_wrong");
-    Render();
-    return;
-  }
-  if (result->error) {
-    error_ = EmailChangeErrorText(*result->error);
-    Render();
-    return;
-  }
-  step_ = Step::Codes;
-  currentEmail_ = result->current_email.value_or(std::string());
-  newEmail_ = result->new_email.value_or(Trim(Narrow(emailBox_.Text().c_str())));
-  currentConfirmed_ = false;
-  newConfirmed_ = false;
-  error_ = hstring{};
-  currentCodeBox_.Text(hstring{});
-  newCodeBox_.Text(hstring{});
-  Render();
-  currentCodeBox_.Focus(FocusState::Programmatic);
 }
 
 void EmailChangeSheet::Confirm() {
-  if (busy_) return;
+  if (!flow_->CanConfirm()) return;
   if (!sdk_.IsLoggedIn() || !sdk_.apiReady() || !sdk_.api().hasNetworkCredential()) {
-    error_ = Loc("email_change_sign_in_required");
+    flow_->ShowLine(emailchange::kSignInRequiredKey);
     Render();
     return;
   }
-  // only the codes still to be entered; the sdk normalizes them
-  urnet::AuthEmailChangeConfirmArgs args;
-  if (!currentConfirmed_) args.current_code = Trim(Narrow(currentCodeBox_.Text().c_str()));
-  if (!newConfirmed_) args.new_code = Trim(Narrow(newCodeBox_.Text().c_str()));
-  busy_ = true;
-  error_ = hstring{};
-  Render();
-  auto queue = dialog_.DispatcherQueue();
-  sdk_.api().authEmailChangeConfirm(args, [queue, weak = weak_from_this()](
-                                              std::optional<urnet::AuthEmailChangeConfirmResult> result,
-                                              std::optional<std::string> err) {
-    queue.TryEnqueue([weak, result, err] {
-      if (auto self = weak.lock()) self->ApplyConfirm(result, err);
-    });
-  });
-}
-
-void EmailChangeSheet::ApplyConfirm(std::optional<urnet::AuthEmailChangeConfirmResult> const& result,
-                                    std::optional<std::string> const& err) {
-  busy_ = false;
-  if (err || !result) {
-    LogWarn("email change: the confirm failed: {}", err ? *err : std::string("no result"));
-    error_ = Loc("something_went_wrong");
-    Render();
-    return;
-  }
-  if (result->complete) {
-    step_ = Step::Done;
-    email_ = result->email.value_or(newEmail_);
-    othersSignedOut_ = result->other_sessions_signed_out.value_or(false);
-    error_ = hstring{};
-    Render();
-    // the methods and the profile read the new email
-    if (onChanged_) onChanged_();
-    return;
-  }
-  if (urnet::authEmailChangeErrorEndsRequest(result->error)) {
-    // nothing waits any more (expired, too many wrong codes, the address
-    // taken): the new address again, with the reason
-    step_ = Step::NewEmail;
-    currentEmail_.clear();
-    newEmail_.clear();
-    currentConfirmed_ = false;
-    newConfirmed_ = false;
-    error_ = EmailChangeErrorText(*result->error);
-    currentCodeBox_.Text(hstring{});
-    newCodeBox_.Text(hstring{});
-    Render();
-    return;
-  }
-  // a side whose code was confirmed stays done (the sdk's NeedsCurrentCode and
-  // NeedsNewCode); a wrong code keeps the fields as they are
-  currentConfirmed_ = currentConfirmed_ || result->current_confirmed;
-  newConfirmed_ = newConfirmed_ || result->new_confirmed;
-  error_ = result->error ? EmailChangeErrorText(*result->error) : hstring{};
+  // the flow sends only the codes still to be entered
+  flow_->Confirm(Trim(Narrow(currentCodeBox_.Text().c_str())),
+                 Trim(Narrow(newCodeBox_.Text().c_str())));
+  // keyed too, the same line (owner decision 8)
+  if (flow_->Busy()) stillWorking_.Start();
   Render();
 }
 
 void EmailChangeSheet::Render() {
-  const bool newEmail = step_ == Step::NewEmail;
-  const bool codes = step_ == Step::Codes;
+  const emailchange::Step step = flow_->step();
+  const bool busy = flow_->Busy();
+  // the call answered: no "Still working"
+  if (!busy) stillWorking_.Stop();
+  const bool newEmail = step == emailchange::Step::NewEmail;
+  const bool codes = step == emailchange::Step::Codes;
+  // a new codes step, or back to the address: the code fields start empty
+  if (renderedCodes_ != flow_->CodesGeneration()) {
+    renderedCodes_ = flow_->CodesGeneration();
+    currentCodeBox_.Text(hstring{});
+    newCodeBox_.Text(hstring{});
+    if (codes) currentCodeBox_.Focus(FocusState::Programmatic);
+  }
   newEmailPanel_.Visibility(newEmail ? Visibility::Visible : Visibility::Collapsed);
   codesPanel_.Visibility(codes ? Visibility::Visible : Visibility::Collapsed);
-  donePanel_.Visibility(step_ == Step::Done ? Visibility::Visible : Visibility::Collapsed);
-  emailBox_.IsEnabled(!busy_);
+  donePanel_.Visibility(step == emailchange::Step::Done ? Visibility::Visible : Visibility::Collapsed);
+  emailBox_.IsEnabled(!busy);
   // each code field names the address its code went to; a confirmed one is done
   auto codeHeader = [](std::string const& address, bool confirmed) {
     std::wstring text = Format("email_change_code_sent_to", Widen(address));
     if (confirmed) text += L" ✓";
     return winrt::box_value(hstring{text});
   };
-  currentCodeBox_.Header(codeHeader(currentEmail_, currentConfirmed_));
-  newCodeBox_.Header(codeHeader(newEmail_, newConfirmed_));
-  currentCodeBox_.IsEnabled(!busy_ && !currentConfirmed_);
-  newCodeBox_.IsEnabled(!busy_ && !newConfirmed_);
-  codesSentText_.Text(
-      hstring{Format("email_change_codes_sent", Widen(currentEmail_), Widen(newEmail_))});
-  doneText_.Text(hstring{Format("email_change_done", Widen(email_))});
+  currentCodeBox_.Header(codeHeader(flow_->CurrentEmail(), flow_->CurrentConfirmed()));
+  newCodeBox_.Header(codeHeader(flow_->NewEmail(), flow_->NewConfirmed()));
+  currentCodeBox_.IsEnabled(!busy && !flow_->CurrentConfirmed());
+  newCodeBox_.IsEnabled(!busy && !flow_->NewConfirmed());
+  codesSentText_.Text(hstring{Format("email_change_codes_sent", Widen(flow_->CurrentEmail()),
+                                     Widen(flow_->NewEmail()))});
+  doneText_.Text(hstring{Format("email_change_done", Widen(flow_->Email()))});
   othersText_.Text(
-      Loc(othersSignedOut_ ? "email_change_others_signed_out" : "email_change_others_hint"));
-  errorText_.Text(error_);
-  errorText_.Visibility(error_.empty() ? Visibility::Collapsed : Visibility::Visible);
+      Loc(flow_->OthersSignedOut() ? "email_change_others_signed_out" : "email_change_others_hint"));
+  const hstring error = EmailChangeLineText(flow_->line());
+  errorText_.Text(error);
+  errorText_.Visibility(error.empty() ? Visibility::Collapsed : Visibility::Visible);
+  // a call the flow holds (a first copy may still run, or the server is busy)
+  // may go once its wait passes: draw the buttons again then
+  if (const int64_t hold = flow_->HoldMillis(); hold > 0) {
+    if (!holdTimer_) {
+      holdTimer_ = dialog_.DispatcherQueue().CreateTimer();
+      holdTimer_.IsRepeating(false);
+      holdTimer_.Tick([weak = weak_from_this()](auto const&, auto const&) {
+        if (auto self = weak.lock()) self->Render();
+      });
+    }
+    holdTimer_.Interval(std::chrono::milliseconds(hold));
+    holdTimer_.Start();
+  }
   if (newEmail) {
     dialog_.PrimaryButtonText(Loc("email_change_send_codes"));
-    dialog_.IsPrimaryButtonEnabled(!busy_ && !Trim(Narrow(emailBox_.Text().c_str())).empty());
+    dialog_.IsPrimaryButtonEnabled(flow_->CanSend() &&
+                                   !Trim(Narrow(emailBox_.Text().c_str())).empty());
     dialog_.CloseButtonText(Loc("cancel"));
     dialog_.DefaultButton(ContentDialogButton::Primary);
   } else if (codes) {
     const bool ready =
-        (currentConfirmed_ || !Trim(Narrow(currentCodeBox_.Text().c_str())).empty()) &&
-        (newConfirmed_ || !Trim(Narrow(newCodeBox_.Text().c_str())).empty());
+        (flow_->CurrentConfirmed() || !Trim(Narrow(currentCodeBox_.Text().c_str())).empty()) &&
+        (flow_->NewConfirmed() || !Trim(Narrow(newCodeBox_.Text().c_str())).empty());
     dialog_.PrimaryButtonText(Loc("email_change"));
-    dialog_.IsPrimaryButtonEnabled(!busy_ && ready);
+    dialog_.IsPrimaryButtonEnabled(flow_->CanConfirm() && ready);
     dialog_.CloseButtonText(Loc("cancel"));
     dialog_.DefaultButton(ContentDialogButton::Primary);
   } else {
@@ -1679,9 +1797,119 @@ void EmailChangeSheet::Render() {
 
 // ---- WalletDisconnectSheet -------------------------------------------------
 
-std::shared_ptr<WalletDisconnectSheet> WalletDisconnectSheet::Create(XamlRoot const& root,
-                                                                     SdkHost& sdk) {
-  auto sheet = std::shared_ptr<WalletDisconnectSheet>(new WalletDisconnectSheet(sdk));
+namespace {
+
+// The payout wallet disconnect's calls for its flow (WalletDisconnectFlow.h).
+// The disconnect goes through the sdk's re-check helper, which reads the
+// wallet when its answer was lost; the code request, which has none, carries
+// its failure's kind (apierror::FailureOf). Each answer is read on the sdk's
+// thread and handed to the flow on the dialog's, so nothing here holds the
+// sheet, and no call's text goes with it (owner 2026-12-14).
+class SdkWalletDisconnectSession : public walletdisconnect::WalletDisconnectSession {
+ public:
+  SdkWalletDisconnectSession(SdkHost& sdk, winrt::Microsoft::UI::Dispatching::DispatcherQueue queue)
+      : sdk_(sdk), queue_(std::move(queue)) {}
+
+  void SendCode(std::function<void(walletdisconnect::CodeAnswer)> done) override {
+    sdk_.api().snWalletDisconnectCode([queue = queue_, done = std::move(done)](
+                                          std::optional<urnet::SnWalletDisconnectCodeResult> result,
+                                          std::optional<std::string> err) {
+      walletdisconnect::CodeAnswer answer;
+      // the kind, read here on the sdk's thread while the bridge keeps the error
+      answer.failure = apierror::FailureOf(err);
+      if (err || !result) {
+        LogWarn("wallet disconnect: the code request failed ({})", answer.failure.kind);
+      } else {
+        answer.hasResult = true;
+        if (result->error) {
+          answer.errorCode = result->error->code;
+          answer.errorMessage = result->error->message;
+          answer.noWallet = result->error->code == urnet::SnWalletDisconnectErrorCodeNoWallet;
+        }
+        // the masked sign-in addresses the code went to
+        for (auto const& address : result->sent_to.value_or(urnet::StringList{})) {
+          if (!answer.sentTo.empty()) answer.sentTo += ", ";
+          answer.sentTo += address;
+        }
+      }
+      queue.TryEnqueue([done, answer] { done(answer); });
+    });
+  }
+
+  void Disconnect(std::string const& code,
+                  std::function<void(walletdisconnect::DisconnectAnswer)> done) override {
+    // the sdk normalizes the code as it sends it, and reads the wallet when
+    // the answer was lost: a wallet gone is a disconnect
+    sdk_.api().snWalletDisconnectAndRecheck(code, [queue = queue_, done = std::move(done)](
+                                                      std::optional<urnet::SnWalletDisconnectRecheck> recheck,
+                                                      std::optional<std::string> err) {
+      walletdisconnect::DisconnectAnswer answer;
+      if (!recheck) {
+        // the helper always answers a re-check; without one nothing is known
+        // to have run
+        answer.outcome = apierror::kRecheckNotDone;
+        answer.failure = apierror::FailureOf(err);
+      } else {
+        answer.outcome = apierror::StringOf(recheck->outcome);
+        answer.failure = apierror::FailureOfRecheck(*recheck);
+        if (recheck->result) {
+          auto const& result = *recheck->result;
+          answer.hasResult = true;
+          answer.disconnected = result.disconnected;
+          if (result.error) {
+            answer.errorCode = result.error->code;
+            answer.errorMessage = result.error->message;
+            answer.noWallet = result.error->code == urnet::SnWalletDisconnectErrorCodeNoWallet;
+            answer.codeExpired = result.error->code == urnet::SnWalletDisconnectErrorCodeCodeExpired;
+          }
+        }
+      }
+      if (answer.failure.Failed()) {
+        LogWarn("wallet disconnect: the disconnect ended {} ({})", answer.failure.kind, answer.outcome);
+      }
+      queue.TryEnqueue([done, answer] { done(answer); });
+    });
+  }
+
+  void ReadDisconnectable(std::function<void(std::optional<bool>)> done) override {
+    sdk_.api().snGetWallet([queue = queue_, done = std::move(done)](
+                               std::optional<urnet::SnGetWalletResult> result,
+                               std::optional<std::string> err) {
+      std::optional<bool> disconnectable;
+      if (!err && result) {
+        // the sdk's reading of the wallet; a throw must not leave the callback
+        try {
+          disconnectable = urnet::snWalletDisconnectable(result);
+        } catch (std::exception const& e) {
+          LogWarn("wallet disconnect: the wallet read could not be judged: {}", e.what());
+        }
+      }
+      queue.TryEnqueue([done, disconnectable] { done(disconnectable); });
+    });
+  }
+
+ private:
+  SdkHost& sdk_;
+  winrt::Microsoft::UI::Dispatching::DispatcherQueue queue_;
+};
+
+// The flow's line in this app's words: its key, or the server's refusal
+// (WalletDisconnectErrorText).
+hstring WalletDisconnectLineText(walletdisconnect::Line const& line) {
+  if (line.refusal) return WalletDisconnectErrorText(line.refusalCode, line.refusalMessage);
+  return line.key ? Loc(line.key) : hstring{};
+}
+
+}  // namespace
+
+WalletDisconnectSheet::~WalletDisconnectSheet() {
+  if (holdTimer_) holdTimer_.Stop();
+}
+
+std::shared_ptr<WalletDisconnectSheet> WalletDisconnectSheet::Create(
+    XamlRoot const& root, SdkHost& sdk, std::function<void(Outcome)> onLateOutcome) {
+  auto sheet = std::shared_ptr<WalletDisconnectSheet>(
+      new WalletDisconnectSheet(sdk, std::move(onLateOutcome)));
   sheet->Build(root);
   return sheet;
 }
@@ -1689,6 +1917,23 @@ std::shared_ptr<WalletDisconnectSheet> WalletDisconnectSheet::Create(XamlRoot co
 void WalletDisconnectSheet::Build(XamlRoot const& root) {
   dialog_ = MakeSheet(root, Loc("wallet_disconnect_title"));
   dialog_.CloseButtonText(Loc("cancel"));
+  flow_ = walletdisconnect::WalletDisconnectFlow::Create(
+      std::make_shared<SdkWalletDisconnectSession>(sdk_, dialog_.DispatcherQueue()),
+      [weak = weak_from_this(), onLate = onLateOutcome_](walletdisconnect::Outcome outcome,
+                                                         bool afterClose) {
+        // a disconnect that answered after the dialog closed: the page reads
+        // the wallet again now (owner decision 8)
+        if (afterClose) {
+          if (onLate) onLate(outcome);
+          return;
+        }
+        // the wallet is gone, or there was none: the card reads it again
+        // once the dialog has closed (Result)
+        if (auto self = weak.lock()) self->dialog_.Hide();
+      },
+      [weak = weak_from_this()] {
+        if (auto self = weak.lock()) self->Render();
+      });
 
   StackPanel content;
   content.MinWidth(380);
@@ -1720,6 +1965,9 @@ void WalletDisconnectSheet::Build(XamlRoot const& root) {
   errorText_.Foreground(colors::DangerBrush());
   errorText_.Visibility(Visibility::Collapsed);
   content.Children().Append(errorText_);
+  // "Still working" under the line while the code request or the disconnect
+  // runs long
+  content.Children().Append(stillWorking_.Line());
 
   ScrollViewer scroller;
   scroller.Content(content);
@@ -1729,141 +1977,116 @@ void WalletDisconnectSheet::Build(XamlRoot const& root) {
         args.Cancel(true);  // both steps run in this one dialog
         auto self = weak.lock();
         if (!self) return;
-        if (self->step_ == Step::Code) {
+        if (self->flow_->step() == walletdisconnect::Step::Code) {
           self->Disconnect();
         } else {
           self->SendCode();
         }
       });
+  // the code step's Send a new code, while a code that may come had its wait
+  dialog_.SecondaryButtonClick(
+      [weak = weak_from_this()](auto const&, ContentDialogButtonClickEventArgs const& args) {
+        args.Cancel(true);
+        if (auto self = weak.lock()) self->SendCode();
+      });
+  dialog_.Closing([weak = weak_from_this()](auto const&, auto const&) {
+    if (auto self = weak.lock()) {
+      self->stillWorking_.Stop();
+      self->flow_->Close();
+    }
+  });
   Render();
 }
 
 void WalletDisconnectSheet::SendCode() {
-  if (busy_) return;
+  if (!flow_->CanSendCode()) return;
   if (!sdk_.IsLoggedIn() || !sdk_.apiReady()) {
-    error_ = Loc("something_went_wrong");
+    flow_->ShowLine(walletdisconnect::kSomethingWentWrongKey);
     Render();
     return;
   }
-  busy_ = true;
-  error_ = hstring{};
+  // the sdk sends the request with the network credential and fails before
+  // sending without one: sign in again, as Change email says
+  if (!sdk_.api().hasNetworkCredential()) {
+    flow_->ShowLine(apierror::kSignInAgainKey);
+    Render();
+    return;
+  }
+  flow_->SendCode();
+  // the request is keyed: the sdk retries it for up to a minute, and the sheet
+  // says it is still working after a while (owner decision 8); Render stops
+  // the line on its answer
+  if (flow_->Busy()) stillWorking_.Start();
   Render();
-  auto queue = dialog_.DispatcherQueue();
-  sdk_.api().snWalletDisconnectCode([queue, weak = weak_from_this()](
-                                        std::optional<urnet::SnWalletDisconnectCodeResult> result,
-                                        std::optional<std::string> err) {
-    queue.TryEnqueue([weak, result, err] {
-      if (auto self = weak.lock()) self->ApplySendCode(result, err);
-    });
-  });
-}
-
-void WalletDisconnectSheet::ApplySendCode(
-    std::optional<urnet::SnWalletDisconnectCodeResult> const& result,
-    std::optional<std::string> const& err) {
-  busy_ = false;
-  if (err || !result) {
-    LogWarn("wallet disconnect: the code request failed: {}", err ? *err : std::string("no result"));
-    error_ = Loc("something_went_wrong");
-    Render();
-    return;
-  }
-  if (result->error) {
-    // nothing to disconnect any more: the card reads the wallet again
-    if (result->error->code == urnet::SnWalletDisconnectErrorCodeNoWallet) {
-      outcome_ = Outcome::NoWallet;
-      dialog_.Hide();
-      return;
-    }
-    error_ = WalletDisconnectErrorText(*result->error);
-    Render();
-    return;
-  }
-  // the masked sign-in addresses the code went to
-  sentTo_.clear();
-  for (auto const& address : result->sent_to.value_or(urnet::StringList{})) {
-    if (!sentTo_.empty()) sentTo_ += ", ";
-    sentTo_ += address;
-  }
-  step_ = Step::Code;
-  error_ = hstring{};
-  codeBox_.Text(hstring{});
-  Render();
-  codeBox_.Focus(FocusState::Programmatic);
 }
 
 void WalletDisconnectSheet::Disconnect() {
-  if (busy_) return;
-  // the sdk normalizes the code as it sends it
+  if (!flow_->CanDisconnect()) return;
   const std::string typed = Trim(Narrow(codeBox_.Text().c_str()));
   if (typed.empty()) return;
   if (!sdk_.IsLoggedIn() || !sdk_.apiReady()) {
-    error_ = Loc("something_went_wrong");
+    flow_->ShowLine(walletdisconnect::kSomethingWentWrongKey);
     Render();
     return;
   }
-  busy_ = true;
-  error_ = hstring{};
+  if (!sdk_.api().hasNetworkCredential()) {
+    flow_->ShowLine(apierror::kSignInAgainKey);
+    Render();
+    return;
+  }
+  flow_->Disconnect(typed);
+  // keyed too, the same line (owner decision 8)
+  if (flow_->Busy()) stillWorking_.Start();
   Render();
-  auto queue = dialog_.DispatcherQueue();
-  sdk_.api().snWalletDisconnect(typed, [queue, weak = weak_from_this()](
-                                           std::optional<urnet::SnWalletDisconnectResult> result,
-                                           std::optional<std::string> err) {
-    queue.TryEnqueue([weak, result, err] {
-      if (auto self = weak.lock()) self->ApplyDisconnect(result, err);
-    });
-  });
-}
-
-void WalletDisconnectSheet::ApplyDisconnect(
-    std::optional<urnet::SnWalletDisconnectResult> const& result,
-    std::optional<std::string> const& err) {
-  busy_ = false;
-  if (err || !result) {
-    LogWarn("wallet disconnect: the disconnect failed: {}", err ? *err : std::string("no result"));
-    error_ = Loc("something_went_wrong");
-    Render();
-    return;
-  }
-  if (result->error) {
-    if (result->error->code == urnet::SnWalletDisconnectErrorCodeNoWallet) {
-      outcome_ = Outcome::NoWallet;
-      dialog_.Hide();
-      return;
-    }
-    // no code waits any more: ask for a new one; a wrong code keeps the field
-    if (result->error->code == urnet::SnWalletDisconnectErrorCodeCodeExpired) {
-      step_ = Step::SendCode;
-      codeBox_.Text(hstring{});
-    }
-    error_ = WalletDisconnectErrorText(*result->error);
-    Render();
-    return;
-  }
-  if (!result->disconnected) {
-    error_ = Loc("something_went_wrong");
-    Render();
-    return;
-  }
-  outcome_ = Outcome::Disconnected;
-  dialog_.Hide();
 }
 
 void WalletDisconnectSheet::Render() {
-  const bool codeStep = step_ == Step::Code;
+  const bool codeStep = flow_->step() == walletdisconnect::Step::Code;
+  const bool busy = flow_->Busy();
+  // the call answered: no "Still working"
+  if (!busy) stillWorking_.Stop();
+  // a new code step, or back to Email me a code: the code field starts empty
+  if (renderedCode_ != flow_->CodeGeneration()) {
+    renderedCode_ = flow_->CodeGeneration();
+    codeBox_.Text(hstring{});
+    if (codeStep) codeBox_.Focus(FocusState::Programmatic);
+  }
   codePanel_.Visibility(codeStep ? Visibility::Visible : Visibility::Collapsed);
-  sentText_.Text(hstring{Format("wallet_disconnect_code_sent", Widen(sentTo_))});
-  codeBox_.IsEnabled(!busy_);
-  errorText_.Text(error_);
-  errorText_.Visibility(error_.empty() ? Visibility::Collapsed : Visibility::Visible);
+  // a code step that opened without knowing a code was sent names no
+  // addresses: its line says a code may come
+  sentText_.Text(hstring{Format("wallet_disconnect_code_sent", Widen(flow_->SentTo()))});
+  sentText_.Visibility(flow_->CodeUnconfirmed() ? Visibility::Collapsed : Visibility::Visible);
+  codeBox_.IsEnabled(!busy);
+  const hstring error = WalletDisconnectLineText(flow_->line());
+  errorText_.Text(error);
+  errorText_.Visibility(error.empty() ? Visibility::Collapsed : Visibility::Visible);
+  // a call the flow holds, or a new code, may go once its wait passes: draw
+  // the buttons again then
+  if (const int64_t wait = flow_->NextUnlockMillis(); wait > 0) {
+    if (!holdTimer_) {
+      holdTimer_ = dialog_.DispatcherQueue().CreateTimer();
+      holdTimer_.IsRepeating(false);
+      holdTimer_.Tick([weak = weak_from_this()](auto const&, auto const&) {
+        if (auto self = weak.lock()) self->Render();
+      });
+    }
+    holdTimer_.Interval(std::chrono::milliseconds(wait));
+    holdTimer_.Start();
+  }
   if (codeStep) {
     dialog_.PrimaryButtonText(Loc("wallet_disconnect"));
-    dialog_.IsPrimaryButtonEnabled(!busy_ && !Trim(Narrow(codeBox_.Text().c_str())).empty());
+    dialog_.IsPrimaryButtonEnabled(flow_->CanDisconnect() &&
+                                   !Trim(Narrow(codeBox_.Text().c_str())).empty());
+    // a new code only while the one asked for may not come
+    dialog_.SecondaryButtonText(flow_->CodeUnconfirmed() ? Loc(walletdisconnect::kSendAgainKey)
+                                                         : hstring{});
+    dialog_.IsSecondaryButtonEnabled(flow_->CanSendCode());
     // destructive: Enter does not disconnect
     dialog_.DefaultButton(ContentDialogButton::Close);
   } else {
     dialog_.PrimaryButtonText(Loc("wallet_disconnect_send_code"));
-    dialog_.IsPrimaryButtonEnabled(!busy_);
+    dialog_.IsPrimaryButtonEnabled(flow_->CanSendCode());
+    dialog_.SecondaryButtonText(hstring{});
     dialog_.DefaultButton(ContentDialogButton::Primary);
   }
 }

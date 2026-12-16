@@ -825,9 +825,17 @@
     <value>Anything else?</value>
     <comment>Header of the free-text box on the feedback form.</comment>
   </data>
+  <data name="api_error_busy" xml:space="preserve">
+    <value>The service is busy right now. Try again in a moment.</value>
+    <comment>Any screen, after an api call the sdk classifies as retry_shortly (ApiErrorKindFor: a 503, such as the idempotency store being unavailable): nothing ran. The action is held for the server's Retry-After, at least a few seconds, then may be tried again. Shared by every keyed and plain call.</comment>
+  </data>
   <data name="api_error_contact" xml:space="preserve">
     <value>If the problem persists, contact us at {0} or join our {1} for direct support.</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="api_error_sign_in_again" xml:space="preserve">
+    <value>Sign in again, then try once more.</value>
+    <comment>Any screen, after a call the sdk classifies as not_sent (ApiErrorKindFor), or when the app holds no network credential to send it with: nothing ran, and every retry fails the same way until the person signs in again.</comment>
   </data>
   <data name="api_keys_copied" xml:space="preserve">
     <value>Copied</value>
@@ -844,6 +852,10 @@
   <data name="api_keys_create_failed" xml:space="preserve">
     <value>Couldn't create the API key. Try again.</value>
     <comment>API keys screen (Account &gt; API keys): shown when creating a new key failed.</comment>
+  </data>
+  <data name="api_keys_create_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm the API key was created. If a new key appears in the list, its secret can't be shown again: delete it and create another.</value>
+    <comment>API keys screen (Account &gt; API keys): creating a key's outcome is unknown. The list is read again; a key the lost call made shows there, but its secret was only in the lost answer and can't be shown, so it should be deleted.</comment>
   </data>
   <data name="api_keys_created_at" xml:space="preserve">
     <value>Created {}</value>
@@ -1077,6 +1089,14 @@
     <value>Auth Code Create</value>
     <comment>Used in Main/Account/Settings/AuthCodeCreate/AuthCodeCreate.swift.</comment>
   </data>
+  <data name="auth_code_create_failed" xml:space="preserve">
+    <value>We couldn't create an auth code. Try again.</value>
+    <comment>Create auth code (a code to sign in another device, in Settings): a definitive failure (the sdk's failed kind).</comment>
+  </data>
+  <data name="auth_code_create_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm the code was created. Create another: a code that isn't used expires on its own.</value>
+    <comment>Create auth code (Settings, the sign-in code sheet, Manage subscription): the outcome is unknown. A code the lost call made expires unused, so making another is safe.</comment>
+  </data>
   <data name="auth_code_created" xml:space="preserve">
     <value>Auth code created</value>
     <comment>Call to action</comment>
@@ -1108,6 +1128,10 @@
   <data name="auth_code_login_sheet_header" xml:space="preserve">
     <value>Auth code login</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
+  </data>
+  <data name="auth_code_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm the sign-in. The code may have been used: get a new code and try again.</value>
+    <comment>Sign in with an auth code: the sign-in's outcome is unknown. A single-use code the first copy used is refused if sent again, so the field is cleared for a new code.</comment>
   </data>
   <data name="authentication" xml:space="preserve">
     <value>Authentication</value>
@@ -2503,9 +2527,45 @@ right way</value>
     <value>Create Instant Account</value>
     <comment>A title for the screen where a user can create an instant account.</comment>
   </data>
+  <data name="create_instant_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm your account was created. Try again now without changing anything: if it was created, its recovery phrase will be shown.</value>
+    <comment>Instant (recovery phrase) sign-up: the create's outcome is unknown (outcome_unknown or in_progress). The sdk resends the same sign-up for 4 minutes, so trying again with the form unchanged (it is locked to the first attempt's terms, product-updates switch and referral code) answers with the first account and its phrase; a changed form would make a second account.</comment>
+  </data>
+  <data name="create_instant_sign_in_changed" xml:space="preserve">
+    <value>Sign-in changed. Keep this recovery phrase to access the created account.</value>
+    <comment>Instant (recovery phrase) sign-up, android and apple: the account was created, but the app's sign-in changed while the call ran (another sign-in started), so this device is not signed in to it. The phrase is still shown: it is the only way into the created account.</comment>
+  </data>
+  <data name="create_instant_unable_to_connect" xml:space="preserve">
+    <value>Unable to connect. Please try again.</value>
+    <comment>Instant (recovery phrase) sign-up, android: the fallback line when the create failed (the sdk's failed kind) and the sign-in rule has no words of its own.</comment>
+  </data>
+  <data name="create_instant_waiting" xml:space="preserve">
+    <value>Your account may already be created. To finish, try again without changing anything: its recovery phrase will be shown.</value>
+    <comment>Instant (recovery phrase) sign-up, as the screen opens: the sdk reports a sign-up still waiting to resume (pendingSignUp; on the web, the pending record shared by tabs). The form is locked to the waiting sign-up's terms, product-updates switch and referral code, and trying again finishes it and shows its phrase.</comment>
+  </data>
+  <data name="create_network_account_may_exist" xml:space="preserve">
+    <value>Your account may already have been created. Sign in to continue.</value>
+    <comment>Sign-up with email, phone or single sign-on: a refusal (such as the network name taken) followed an unknown outcome on this screen, and the discovery sign-in found the account or could not tell. Shown as the app goes to that account's sign-in, or in place of the refusal.</comment>
+  </data>
+  <data name="create_network_client_failed" xml:space="preserve">
+    <value>Your account was created, but this device couldn't finish signing in. Try again.</value>
+    <comment>Sign-up of any kind (the instant one too, after its phrase was confirmed): the account was created, but the client step (registering this device) failed. Trying again, or Finish signing in, repeats only the client step with the saved account token, never the create.</comment>
+  </data>
   <data name="create_network_error" xml:space="preserve">
     <value>Something went wrong. Try again.</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="create_network_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm your account was created. Try again without changing anything: if it was created, you'll be signed in to it.</value>
+    <comment>Sign-up with email or phone, single sign-on or a wallet: the create's outcome is unknown (outcome_unknown or in_progress). The sdk resends the same request for 4 minutes and the form is held (a wallet's signed request is kept and resent unchanged), so trying again answers with the first copy's account (for email or phone, its verification step).</comment>
+  </data>
+  <data name="create_network_waiting" xml:space="preserve">
+    <value>Your account may already be created. To finish, enter the same password and continue.</value>
+    <comment>Sign-up with email or phone, android, apple and ur.io, as the screen opens again: the sdk reports this address's sign-up still waiting to resume (pendingSignUp). The app does not keep the password, so the person enters the same one again; the other fields are held to the waiting sign-up.</comment>
+  </data>
+  <data name="create_network_wallet_sign_in_again" xml:space="preserve">
+    <value>Your account may already have been created. Sign in with your wallet again to continue.</value>
+    <comment>Wallet sign-up: a refusal followed an unknown outcome, or the sdk's 4-minute resume window has passed, so the account may exist. The wallet sign-in (a new challenge and signature) finds it.</comment>
   </data>
   <data name="created_auth_codes_expire_after_5_minutes" xml:space="preserve">
     <value>Created auth codes expire after 5 minutes</value>
@@ -2578,6 +2638,10 @@ right way</value>
   <data name="crypto_invoice_open_wallet" xml:space="preserve">
     <value>Open in wallet</value>
     <comment>Crypto invoice: button that opens the payment request (address and exact amount) in a wallet app on this device.</comment>
+  </data>
+  <data name="crypto_invoice_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm the invoice opened. Start again: if it opened, you'll see it.</value>
+    <comment>Paying with crypto (the upgrade, onboarding and introduction sheets, and ur.io's): the invoice start's outcome is unknown (the state's error code is outcome_unknown or in_progress). Starting again with the same asset and item returns the open invoice if one was made. Never show the state's error message with it.</comment>
   </data>
   <data name="crypto_invoice_pay_another_way" xml:space="preserve">
     <value>Pay another way</value>
@@ -4855,6 +4919,14 @@ right way</value>
     <value>We sent a code to {0} and another to {1}.</value>
     <comment>The email change sheet, second step: where the two codes went. The arguments are the current email, masked (j…@example.com), and the new email.</comment>
   </data>
+  <data name="email_change_confirm_again" xml:space="preserve">
+    <value>Your email isn't changed yet. Try again: a code that wasn't used still works.</value>
+    <comment>Change email, entering the codes: the sdk's re-check after an unknown confirmation found the change still waiting. The codes step stays, with the sides the re-check confirmed marked done.</comment>
+  </data>
+  <data name="email_change_confirm_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm the change yet. Wait a moment, then try again: a code that wasn't used still works.</value>
+    <comment>Change email, entering the codes: the confirmation's outcome is unknown and the sdk's re-check could not tell. The codes step stays, the next attempt is held a few seconds, and a code the first copy did not use still works.</comment>
+  </data>
   <data name="email_change_done" xml:space="preserve">
     <value>Your email is now {}.</value>
     <comment>The email change sheet, once both codes were confirmed. The argument is the new email.</comment>
@@ -4898,6 +4970,10 @@ right way</value>
   <data name="email_change_send_codes" xml:space="preserve">
     <value>Send codes</value>
     <comment>The email change sheet, first step: the button that sends the two codes.</comment>
+  </data>
+  <data name="email_change_send_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm the codes were sent. Check your inbox, and wait a moment before asking again: a new request makes the first codes stop working.</value>
+    <comment>Change email, Send codes: the request's outcome is unknown and the sdk's re-check (the change's status) could not tell. Asking again starts a second change, which voids the codes already sent, so Send codes is held a few seconds; closing the sheet now cancels the change it may have left.</comment>
   </data>
   <data name="email_change_sign_in_required" xml:space="preserve">
     <value>Sign in again to change your email.</value>
@@ -5515,6 +5591,10 @@ right way</value>
     <value>Your feedback wasn't sent. Check your connection and try again.</value>
     <comment>Feedback screen: the feedback could not be sent. The text stays in the field so the user can send it again.</comment>
   </data>
+  <data name="feedback_send_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm your feedback was sent. It may have arrived, so check before sending it again.</value>
+    <comment>Feedback screen: the send's outcome is unknown. The message stays in the field; sending it again may deliver it twice.</comment>
+  </data>
   <data name="feedback_sending" xml:space="preserve">
     <value>Sending…</value>
     <comment>Feedback screen: label of the Send button while the feedback is being sent.</comment>
@@ -5546,6 +5626,14 @@ right way</value>
   <data name="feedback_submitted" xml:space="preserve">
     <value>Feedback submitted.</value>
     <comment>Feedback screen: the heading of the overlay shown after feedback is sent.</comment>
+  </data>
+  <data name="finish_signing_in" xml:space="preserve">
+    <value>Finish signing in</value>
+    <comment>Button: repeats only the client step (registering this device) for an account whose token is saved but has no device client, after a failed client step or after a restart (owner decision 10). It never creates the account again.</comment>
+  </data>
+  <data name="finish_signing_in_notice" xml:space="preserve">
+    <value>This device hasn't finished signing in to your account.</value>
+    <comment>Shown with Finish signing in: the app holds a saved account token, but this device's client step never finished (owner decision 10).</comment>
   </data>
   <data name="fixed_ip" xml:space="preserve">
     <value>Fixed IP</value>
@@ -5988,7 +6076,7 @@ right way</value>
   </data>
   <data name="instant_account_failed" xml:space="preserve">
     <value>Could not create the account. Please try again.</value>
-    <comment>Instant account: error when the account could not be created.</comment>
+    <comment>Instant (recovery phrase) sign-up: the account could not be created, a definitive failure (the sdk's failed kind, or a refusal with no words of its own). Trying again is a new sign-up; an unknown outcome reads create_instant_outcome_unknown instead.</comment>
   </data>
   <data name="instant_account_no_email_password" xml:space="preserve">
     <value>No email or password needed. Your account is secured by a seedphrase.</value>
@@ -6596,6 +6684,10 @@ right way</value>
   <data name="login_client_error" xml:space="preserve">
     <value>Something went wrong authenticating the client. Try again.</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="login_client_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm this device was signed in. Try again.</value>
+    <comment>Sign-in or sign-up, the client step (registering this device, auth-client): its outcome is unknown. Trying again repeats only the client step with the saved account token, never the create or the verify.</comment>
   </data>
   <data name="login_error" xml:space="preserve">
     <value>Something went wrong. Try again.</value>
@@ -7413,6 +7505,10 @@ run on community devices in a large selection of countries.</value>
     <value>Password reset link sent to {}.</value>
     <comment>Snackbar confirming the password reset link was sent. The argument is the user's email or phone. Used in Authenticate/ResetPassword/ResetPasswordView.swift and Main/Account/Profile/ProfileView.swift.</comment>
   </data>
+  <data name="password_reset_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm the reset link was sent. Check your inbox before asking for another.</value>
+    <comment>Sending a password reset link (sign-in, its after-send screen, Profile): the outcome is unknown. A link may be on its way; asking again resends it.</comment>
+  </data>
   <data name="password_support_txt" xml:space="preserve">
     <value>Password must be at least 12 characters</value>
     <comment>Hint for password input length requirements.</comment>
@@ -7827,6 +7923,10 @@ run on community devices in a large selection of countries.</value>
   <data name="product_updates_email_failed" xml:space="preserve">
     <value>Couldn't save. Check your connection and try again.</value>
     <comment>Account settings: a change of the product-updates row, or of the earnings emails switch beside it, did not reach the server, so nothing changed.</comment>
+  </data>
+  <data name="product_updates_email_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm the change. This shows what's saved.</value>
+    <comment>Account settings, the product-updates row: a change's outcome was unknown, and the row was read again (by the sdk's AccountPreferencesViewController, or the app's re-read), so the row now shows what the server holds.</comment>
   </data>
   <data name="product_updates_email_pending" xml:space="preserve">
     <value>Check {} and tap the link to confirm. Nothing is sent until you do.</value>
@@ -8967,6 +9067,18 @@ world's content</value>
     <value>Seedphrase copied to clipboard</value>
     <comment>Toast shown after the seedphrase is copied to the clipboard.</comment>
   </data>
+  <data name="seedphrase_generate_failed" xml:space="preserve">
+    <value>Couldn't make a recovery phrase. Try again.</value>
+    <comment>Settings, recovery phrase: Generate failed (the sdk's failed kind), so no phrase was made.</comment>
+  </data>
+  <data name="seedphrase_generate_outcome_made" xml:space="preserve">
+    <value>A recovery phrase was made, but it couldn't be shown. Make a new one now to see it.</value>
+    <comment>Settings, recovery phrase: Generate's outcome was unknown, and the account read after it shows a phrase exists, so one was made but its words were lost with the answer. The action turns to Regenerate, which makes and shows a new one.</comment>
+  </data>
+  <data name="seedphrase_generate_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm whether a recovery phrase was made. Wait a moment, then check this screen before trying again: if it offers Regenerate, one was made.</value>
+    <comment>Settings, recovery phrase: Generate's outcome was unknown, and the account read could not tell (or a first copy may still run). Regenerate is the action the screen offers once a phrase exists; each language names it as its regenerate key does.</comment>
+  </data>
   <data name="seedphrase_invalid_word_count" xml:space="preserve">
     <value>Seedphrase must be 12 or 24 words</value>
     <comment>Seed sign-in sheet: error when the pasted seedphrase is not 12 or 24 words long.</comment>
@@ -8987,13 +9099,37 @@ world's content</value>
     <value>Paste your 12 or 24-word seedphrase here</value>
     <comment>Seed sign-in sheet: placeholder of the seedphrase field (android and windows accept 12 or 24 words).</comment>
   </data>
+  <data name="seedphrase_regenerate_failed" xml:space="preserve">
+    <value>Couldn't make a new recovery phrase. Try again.</value>
+    <comment>Recovery phrase, Regenerate (in Settings, and behind Show recovery phrase on every app): a definitive failure (the sdk's failed kind), so the previous phrase still works.</comment>
+  </data>
+  <data name="seedphrase_regenerate_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm whether a new recovery phrase was made. Your previous phrase may no longer work. Make a new one now.</value>
+    <comment>Recovery phrase, Regenerate (in Settings, and behind Show recovery phrase on every app): the outcome is unknown. Only one phrase is live, so if the lost call took effect the previous phrase no longer works and the new one was never shown; making a new one now shows a working phrase.</comment>
+  </data>
   <data name="seedphrase_required" xml:space="preserve">
     <value>Please enter a seedphrase</value>
     <comment>Seed sign-in sheet: error when Sign in is tapped with an empty seedphrase field.</comment>
   </data>
+  <data name="seedphrase_show" xml:space="preserve">
+    <value>Show recovery phrase</value>
+    <comment>Button, with seedphrase_unconfirmed: gives the account a recovery phrase to save through the Regenerate flow, since the first one was never confirmed and is not kept (owner decision 10). Its confirmation is seedphrase_show_warning.</comment>
+  </data>
+  <data name="seedphrase_show_warning" xml:space="preserve">
+    <value>Your recovery phrase can't be shown again, so a new one will be made and shown once. Any recovery phrase you saved before will stop working.</value>
+    <comment>The confirmation before Show recovery phrase runs Regenerate (owner decision 10): the first phrase is not kept, so a new one is made and shown once, and any phrase saved before stops working.</comment>
+  </data>
   <data name="seedphrase_store_safely" xml:space="preserve">
     <value>Write it down and store it somewhere safe. If you lose it, you'll lose access to your account.</value>
     <comment>Seedphrase sheet: advice to write the seedphrase down and store it safely.</comment>
+  </data>
+  <data name="seedphrase_unable_to_connect" xml:space="preserve">
+    <value>Unable to connect. Please try again.</value>
+    <comment>Settings, recovery phrase, android: the sdk's api is not ready, so nothing was sent.</comment>
+  </data>
+  <data name="seedphrase_unconfirmed" xml:space="preserve">
+    <value>You haven't confirmed that you saved your recovery phrase. Without it, you can't recover this account.</value>
+    <comment>Account, after a restart: a new account's sign-in was saved before its recovery phrase was confirmed as saved, and the phrase itself is never kept (owner decision 10). Shown with Show recovery phrase.</comment>
   </data>
   <data name="seedphrase_word_count_warning.zero" xml:space="preserve">
     <value>That's {} words — a seedphrase is 12 or 24 words</value>
@@ -9495,9 +9631,21 @@ world's content</value>
     <value>Sign in failed</value>
     <comment>Generic error shown when signing in with email and password fails.</comment>
   </data>
+  <data name="sign_in_method_add_failed" xml:space="preserve">
+    <value>We couldn't add the sign-in method. Try again.</value>
+    <comment>Account &gt; sign-in methods, Add: the add-auth call failed (the sdk's failed kind) and the server sent no words of its own. Shown in place of the call's text, which never reaches the screen (decision 5); a refusal the server worded may still show its words.</comment>
+  </data>
   <data name="sign_in_method_added_successfully" xml:space="preserve">
     <value>Sign-in method added successfully</value>
     <comment>Snackbar message displayed when a sign-in method is successfully added.</comment>
+  </data>
+  <data name="sign_in_method_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm the change to your sign-in methods. Check the list before trying again.</value>
+    <comment>Account &gt; sign-in methods, after an add or a remove whose answer was lost (outcome_unknown or in_progress; add-auth and remove-auth are not keyed in the sdk today, so a lost answer may also read failed), when the sign-in methods read again don't show the change. A repeat of a change that went through is refused, so the person checks the list first.</comment>
+  </data>
+  <data name="sign_in_method_remove_failed" xml:space="preserve">
+    <value>We couldn't remove the sign-in method. Try again.</value>
+    <comment>Account &gt; sign-in methods, Remove: the remove-auth call failed (the sdk's failed kind) and the server sent no words of its own. Shown in place of the call's text, which never reaches the screen (decision 5); a refusal the server worded may still show its words.</comment>
   </data>
   <data name="sign_in_methods" xml:space="preserve">
     <value>Sign-In Methods</value>
@@ -9556,6 +9704,10 @@ world's content</value>
   <data name="site_add_sign_in_guest" xml:space="preserve">
     <value>Add a way to sign in to this network before buying. Its plan and balance stay with it.</value>
     <comment>ur.io account: shown on a legacy guest network (one with no sign-in method) in place of checkout, and on the add sign-in method sheet. Adding a sign-in method converts the network in place: its plan and balance stay with it.</comment>
+  </data>
+  <data name="site_api_keys_create_maybe_created" xml:space="preserve">
+    <value>A key named "{}" may have been created, but its secret can't be shown again. Delete it and create a new one.</value>
+    <comment>ur.io Account &gt; API keys: a create whose answer was lost; the list read again has a new key with the typed name, whose secret is gone. {name} is the key's name as typed, inserted between quotes.</comment>
   </data>
   <data name="site_app_add" xml:space="preserve">
     <value>Add</value>
@@ -10409,6 +10561,18 @@ world's content</value>
     <value>Could not create the proxy.</value>
     <comment>Account panel: proxy creation failed</comment>
   </data>
+  <data name="site_create_proxy_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm the proxy was created. Check the list: if it was, it's there with its credentials.</value>
+    <comment>ur.io account panel, Create proxy: the create's outcome is unknown. The proxies list is read again; a proxy the lost call made is there, with its credentials.</comment>
+  </data>
+  <data name="site_crypto_wallet_pay_not_seen" xml:space="preserve">
+    <value>The network hasn't seen this payment yet. If your wallet shows it as sent, wait for it before paying again.</value>
+    <comment>ur.io USDC invoice panel: after a wallet payment it could not confirm, the invoice's status was read again and shows nothing received; the QR and wallet buttons are back.</comment>
+  </data>
+  <data name="site_crypto_wallet_pay_unconfirmed" xml:space="preserve">
+    <value>We couldn't confirm the payment was sent. Waiting for the network…</value>
+    <comment>ur.io USDC invoice panel: the browser wallet failed after it was asked to sign and send, so the transfer may have gone out; the QR and wallet buttons wait for the invoice's next status reads.</comment>
+  </data>
   <data name="site_data_limit_pro" xml:space="preserve">
     <value>Your Pro data for this cycle is used up. You still get your free daily data each day at 00:00 UTC, your Pro data renews at the start of your next subscription cycle, and a data pack adds more now.</value>
     <comment>ur.io Connect screen and the browser extension popup: out-of-balance notice for a Pro account whose plan data is used up (title: Data limit reached). Pro's 10 TiB is granted at the start of each of the network's own subscription cycles, not on a fixed day of the month. Every account, Pro included, also gets the free daily data at 00:00 UTC, which a Pro account uses once its plan data is used up. A data pack (sold on ur.io, the Buy data button beside this line) adds data at once. Keep Pro and 00:00 UTC as is.</comment>
@@ -10496,6 +10660,10 @@ world's content</value>
   <data name="site_gift_discount_redeem_rule" xml:space="preserve">
     <value>Discounted packs of 2 or more gift years can't be redeemed by your own account, or by an account that got the welcome offer.</value>
     <comment>ur.io gift page (/gift): one line on the gift purchase page, the rule for discounted packs. A pack of 2 or more gift years bought in one order costs less per gift; its codes can't be redeemed by the buyer's own account or by an account that got the welcome offer (the discounted first year of Pro for new members; use the words of welcome_offer_eyebrow). The refusals are gift_redeem_error_own_gift and gift_redeem_error_welcome_offer. Keep the number 2.</comment>
+  </data>
+  <data name="site_gift_gamma_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm the gift order. If your Gamma deposit holds the price, it may already be paid: check your email before giving again.</value>
+    <comment>ur.io gift dialog, Pay with Gamma: the gift order's start outcome is unknown and the server's re-check (GET /pay/gift/gamma-orders) could not tell. A deposit that already holds the price is charged on the biller's next run, so a second Give could pay twice. Keep Gamma as is.</comment>
   </data>
   <data name="site_https_socks_no_seal" xml:space="preserve">
     <value>HTTPS and SOCKS have no sealed session: the connection ends on our servers. Where a device can run the URnetwork app, the app is the most private path.</value>
@@ -10729,6 +10897,10 @@ world's content</value>
     <value>A proxy can get one new profile a minute and up to 20 a day. Try again later.</value>
     <comment>Proxies list: a new OpenVPN profile was refused by the per-proxy limit (one a minute, 20 a day)</comment>
   </data>
+  <data name="site_openvpn_new_profile_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm a new profile was made. Check the list before making another: the profile you used before keeps working for 30 days unless you revoke it.</value>
+    <comment>ur.io proxies list, New profile (OpenVPN): the request's outcome is unknown. The proxy's profiles are read again; a profile the lost call made was never shown.</comment>
+  </data>
   <data name="site_openvpn_new_profile_title" xml:space="preserve">
     <value>Your new OpenVPN profile</value>
     <comment>Proxies list: the title over an OpenVPN proxy's new profile, shown this once</comment>
@@ -10901,6 +11073,10 @@ world's content</value>
     <value>The welcome offer is no longer available.</value>
     <comment>ur.io Pro upgrade sheet, paying with USDC: the welcome offer is not, or no longer, redeemable by this network (error.code offer_unavailable). Nothing was charged.</comment>
   </data>
+  <data name="site_payment_error_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm checkout started. Nothing was charged, so you can try again.</value>
+    <comment>ur.io payment screens (the Pro upgrade sheet, onboarding, the offer, the free trial, data packs, Buy data, the gift card start): a keyed checkout, order or invoice start ended without an answer (the sdk's outcome_unknown or in_progress). The session or order it may have opened was never shown, so nobody can pay it: nothing was charged, and a new attempt is safe.</comment>
+  </data>
   <data name="site_payment_error_plan_unavailable" xml:space="preserve">
     <value>This plan is not available right now. Try again later.</value>
     <comment>Checkout (ur.io's payment screens; the plan purchase in the F-Droid and dapp Android builds; the upgrade sheet in the macOS direct download, Windows and Linux): the server cannot sell this Pro plan right now (error.code plan_unavailable: no price or product is configured for it). Nothing was charged.</comment>
@@ -10912,6 +11088,10 @@ world's content</value>
   <data name="site_payment_error_rate_limited" xml:space="preserve">
     <value>Too many attempts. Wait a minute, then try again.</value>
     <comment>Pay page (/app/pay-sheet) and the Pro upgrade sheet on ur.io: too many payment attempts in a short time, so Stripe or URnetwork's server turned this one away. Nothing was charged.</comment>
+  </data>
+  <data name="site_payment_error_requote_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm the new quote. Wait a moment for the amount to update before you send.</value>
+    <comment>ur.io crypto payment: an open invoice's keyed re-quote ended without an answer; its new amount, if any, comes with the invoice's next status. The quote is the one crypto_invoice_refresh_quote refreshes; each language names it as that key does.</comment>
   </data>
   <data name="site_payment_not_seen_body" xml:space="preserve">
     <value>We haven't seen your payment yet. If you completed it in your wallet, it may still be processing — your plan will update automatically under Account once it lands.</value>
@@ -10993,6 +11173,10 @@ world's content</value>
     <value>Proxy type</value>
     <comment>Account panel: proxy-type picker aria-label</comment>
   </data>
+  <data name="site_redeem_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm the code was redeemed. Check your balance before trying again.</value>
+    <comment>ur.io Redeem page and balance codes: a keyed redeem ended without an answer (outcome_unknown, in_progress or failed) and the network's list of redeemed codes did not show the code; it may still have applied.</comment>
+  </data>
   <data name="site_redeem_timeout" xml:space="preserve">
     <value>The request timed out. If you were charged, check your balance — the code may already be applied.</value>
     <comment>Balance code redeem: timeout is ambiguous — the server may have committed the redeem after the client stopped waiting</comment>
@@ -11016,6 +11200,10 @@ world's content</value>
   <data name="site_seedphrase_copy_failed" xml:space="preserve">
     <value>Could not copy the seedphrase. Select and copy the words below.</value>
     <comment>Instant account creation: the clipboard copy of the seedphrase failed.</comment>
+  </data>
+  <data name="site_sign_in_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm you were signed in. Try again.</value>
+    <comment>ur.io sign-in dialog: a keyed sign-in (/auth/login, /auth/login-with-password) ended without an answer (outcome_unknown or in_progress); trying again within the minute gets the same session.</comment>
   </data>
   <data name="site_signup_product_updates" xml:space="preserve">
     <value>Periodic product updates</value>
@@ -11273,6 +11461,10 @@ world's content</value>
     <value>No other unique exit IP is available in this location right now. The proxy keeps its current exit.</value>
     <comment>Proxies list: a rotate exit request found no other unused exit IP in the location; the proxy keeps its current exit</comment>
   </data>
+  <data name="site_unique_exit_rotate_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm the exit was changed. The list shows the proxy as it is.</value>
+    <comment>ur.io proxies list, Rotate exit (site_unique_exit_rotate): a unique exit IP rotation ended without an answer (outcome_unknown or in_progress); the list was reloaded to show the exit the proxy has.</comment>
+  </data>
   <data name="site_unique_exit_since" xml:space="preserve">
     <value>since {}</value>
     <comment>Proxies list: when a unique exit IP proxy got its current exit; time is a formatted date and time</comment>
@@ -11312,6 +11504,10 @@ world's content</value>
   <data name="site_wg_new_config_limited" xml:space="preserve">
     <value>A proxy can get one new config a minute and up to 20 a day. Try again later.</value>
     <comment>Proxies list: a new WireGuard config was refused by the per-proxy limit (one a minute, 20 a day)</comment>
+  </data>
+  <data name="site_wg_new_config_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm a new config was made. The config you used before keeps working for 30 days. Wait a minute before making another.</value>
+    <comment>ur.io proxies list, New config (WireGuard): the request's outcome is unknown. A config the lost call made was never shown; the one in use keeps working 30 days, and a proxy gets one new config a minute.</comment>
   </data>
   <data name="site_wg_new_config_title" xml:space="preserve">
     <value>Your new WireGuard config</value>
@@ -11388,6 +11584,14 @@ world's content</value>
   <data name="sn_alpha_symbol" xml:space="preserve">
     <value>SN25α</value>
     <comment>The subnet alpha token symbol.</comment>
+  </data>
+  <data name="sn_claim_now_failed" xml:space="preserve">
+    <value>The claim couldn't be asked for. Try again later.</value>
+    <comment>Earnings, Claim now: the server failed the request (the sdk's SnErrorCodeServer). The error's own text is never shown.</comment>
+  </data>
+  <data name="sn_claim_now_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm the claim. Checking its status.</value>
+    <comment>Earnings, Claim now (the SN25α claim relay): the request's outcome is unknown (the sdk's SnErrorCodeOutcomeUnknown or SnErrorCodeInProgress). The claim status is read again; a second tap is safe, since the route deduplicates.</comment>
   </data>
   <data name="sn_claim_relay_again_on" xml:space="preserve">
     <value>Your next Claim now opens on {}.</value>
@@ -11916,6 +12120,10 @@ as it should be.</value>
   <data name="step_two" xml:space="preserve">
     <value>Step 2</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="still_working" xml:space="preserve">
+    <value>Still working…</value>
+    <comment>Progress line beside a spinner, shown once a keyed call (a sign-up, its client step, an email change, a wallet disconnect, a recovery phrase, an API key, a proxy or a gift) has run about 10 s. The call keeps running until the sdk's 60 s deadline, and leaving the screen does not cancel it (owner decision 8).</comment>
   </data>
   <data name="store_paywall_pay_crypto" xml:space="preserve">
     <value>Pay with crypto on ur.io</value>
@@ -12821,6 +13029,10 @@ as it should be.</value>
     <value>Error</value>
     <comment>Call to action</comment>
   </data>
+  <data name="verify_send_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm the code was sent. Check your inbox before asking for another.</value>
+    <comment>Sign-in verify and Add a sign-in method, sending a verification code: the outcome is unknown. A code may be on its way; asking again resends the live code.</comment>
+  </data>
   <data name="version_and_build_info" xml:space="preserve">
     <value>Version and Build info</value>
     <comment>Used in Main/Account/Settings/SettingsForm-iOS.swift.</comment>
@@ -13057,6 +13269,10 @@ as it should be.</value>
     <value>With no payout wallet, your earnings can't be paid out. Earnings already paid stay claimable by the wallet they were paid to. To confirm, we'll email a code to your account.</value>
     <comment>Earnings, the dialog that disconnects the payout wallet: what happens with no payout wallet, said plainly, before the code is sent.</comment>
   </data>
+  <data name="wallet_disconnect_code_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm a code was sent. If one arrives, enter it. Otherwise, ask for a new one in a minute.</value>
+    <comment>Disconnect payout wallet, Email me a code: the request's outcome is unknown. The server may still be mailing the code (it can take a few minutes), so the code step opens with no address and a new request is held for a minute; a new code voids the first.</comment>
+  </data>
   <data name="wallet_disconnect_code_sent" xml:space="preserve">
     <value>We sent a code to {}. Enter it to disconnect the wallet.</value>
     <comment>Earnings, the dialog that disconnects the payout wallet, once the code is sent. The argument is the masked sign-in email addresses it went to, joined with commas (j…@example.com).</comment>
@@ -13068,6 +13284,14 @@ as it should be.</value>
   <data name="wallet_disconnect_email_required" xml:space="preserve">
     <value>Add an email sign-in to your account first. The confirmation code is sent to it.</value>
     <comment>Earnings, the payout wallet disconnect refused because the account has no sign-in email to send the confirmation code to.</comment>
+  </data>
+  <data name="wallet_disconnect_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm the wallet was disconnected. Try again: the code still works if it wasn't used.</value>
+    <comment>Disconnect payout wallet, code step: the disconnect's outcome is unknown and the sdk's re-check (a wallet read) could not tell. The code step stays with its code, which still works if the lost call did not use it.</comment>
+  </data>
+  <data name="wallet_disconnect_send_again" xml:space="preserve">
+    <value>Send a new code</value>
+    <comment>Disconnect payout wallet, code step after a code request whose outcome was unknown: the button that asks for a new code once its hold (a minute) has passed. A new code voids the first.</comment>
   </data>
   <data name="wallet_disconnect_send_code" xml:space="preserve">
     <value>Email me a code</value>
@@ -13104,6 +13328,10 @@ as it should be.</value>
   <data name="wallet_sign_in_method_added" xml:space="preserve">
     <value>Wallet sign-in method added</value>
     <comment>Snackbar message displayed when a wallet sign-in method is successfully added.</comment>
+  </data>
+  <data name="wallet_sign_in_outcome_unknown" xml:space="preserve">
+    <value>We couldn't confirm the sign-in. Sign with your wallet again.</value>
+    <comment>Wallet sign-in (Solana, Ethos, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.</comment>
   </data>
   <data name="wallet_signature_mismatch_linux" xml:space="preserve">
     <value>The wallet that signed is not the address you entered.</value>

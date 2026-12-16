@@ -16,7 +16,8 @@ import (
 //   - what goes out is the sdk's (urnet::feedbackSendArgsForForm), which
 //     sends no rating as star_count 0. The RatingControl's -1 went out as is.
 //   - a failure is the sdk's kind (urnet::feedbackSendErrorKindFor), shown as
-//     the app's own line. The transport error's text was shown raw.
+//     the app's own line by the call's kind (apierror::FailureOf,
+//     FeedbackSendFailureFor). The transport error's text was shown raw.
 //   - the email reason clears through the sdk's rule
 //     (urnet::feedbackEmailReasonAfterSend), not the page's own copy.
 
@@ -77,8 +78,17 @@ func TestFeedbackSendFailureIsTheSdksKind(t *testing.T) {
 			t.Errorf("OnSendFeedback shows the transport error's text (%s)", raw)
 		}
 	}
-	if !strings.Contains(send, `Loc("error_sending_feedback")`) {
-		t.Error(`a failed send does not show the app's own line (Loc("error_sending_feedback"))`)
+	for _, want := range []string{
+		"const apierror::ApiFailure failure = apierror::FailureOf(err);",
+		"FeedbackSendFailureFor(failure.kind);",
+		"Loc(failureLine.lineKey)",
+	} {
+		if !strings.Contains(send, want) {
+			t.Errorf("a failed send does not show the app's own line by the call's kind (%s)", want)
+		}
+	}
+	if !strings.Contains(stripComments(readAppSource(t, "FeedbackSendState.h")), `"error_sending_feedback"`) {
+		t.Error(`FeedbackSendState.h no longer words a failed send (error_sending_feedback)`)
 	}
 }
 
