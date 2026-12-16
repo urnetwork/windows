@@ -141,11 +141,13 @@ bool ProEndingDueAt(BalanceSnapshot const& snapshot, int64_t nowUnix);
 // or x402 alone.
 bool ProEndingNotifiesFor(BalanceSnapshot const& snapshot, int64_t nowUnix);
 
-// The words of the data and plan alerts (DataPlanAlerts.h), the notices' and
-// the tray's alike: the low data body, with the free data left and when it
-// refreshes, and the Pro ending title, with its end's date in the user's
-// locale and time zone.
+// The words of the data and plan alerts (DataPlanAlerts.h): the low data
+// body, with the free data left and when it refreshes (the notice's, with its
+// Get Pro line, and the tray notification's own, with no Pro line: owner
+// decision 12, 2026-12-16), and the Pro ending title, with its end's date in
+// the user's locale and time zone, the notices' and the tray's alike.
 std::wstring DataLowBodyText(BalanceSnapshot const& snapshot);
+std::wstring DataLowNotificationBodyText(BalanceSnapshot const& snapshot);
 std::wstring ProEndingTitleText(int64_t endUnix);
 
 // Confirmation-poll state, for the upgrade flow UI.

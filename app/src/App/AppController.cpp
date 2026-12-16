@@ -1116,7 +1116,8 @@ void AppController::ObserveDataPlanAlerts(BalanceSnapshot const& snapshot) {
   } else if (planalerts::DataLowNotifies(low, dataPlanAlertsOn_, true, InBackground(), today,
                                          dataLowNotifiedDay_) &&
              permitted()) {
-    const bool posted = tray_.ShowBalloon(Localized("data_low_title"), DataLowBodyText(snapshot), kBalloonDataLow);
+    const bool posted =
+        tray_.ShowBalloon(Localized("data_low_title"), DataLowNotificationBodyText(snapshot), kBalloonDataLow);
     LogInfo("app: the low data notification {}", posted ? "was posted" : "could not be posted");
     // one that went out is today's; the shell's refusal is tried again
     if (posted) {

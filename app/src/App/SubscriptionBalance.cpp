@@ -854,6 +854,13 @@ std::wstring DataLowBodyText(BalanceSnapshot const& snapshot) {
                 FreeRefreshCountdownText());
 }
 
+std::wstring DataLowNotificationBodyText(BalanceSnapshot const& snapshot) {
+  // the same amount and refresh, with no Pro line: Get Pro is the notice's,
+  // which the click opens
+  return Format("data_low_notification_body", Widen(FormatByteCountCompact(snapshot.availableByteCount)),
+                FreeRefreshCountdownText());
+}
+
 std::wstring ProEndingTitleText(int64_t endUnix) {
   std::wstring date;
   try {
