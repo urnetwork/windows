@@ -809,9 +809,17 @@
     <value>Coś jeszcze?</value>
     <comment>Header of the free-text box on the feedback form.</comment>
   </data>
+  <data name="api_error_busy" xml:space="preserve">
+    <value>Usługa jest teraz przeciążona. Spróbuj ponownie za chwilę.</value>
+    <comment>Any screen, after an api call the sdk classifies as retry_shortly (ApiErrorKindFor: a 503, such as the idempotency store being unavailable): nothing ran. The action is held for the server's Retry-After, at least a few seconds, then may be tried again. Shared by every keyed and plain call.</comment>
+  </data>
   <data name="api_error_contact" xml:space="preserve">
     <value>Jeśli problem nadal występuje, skontaktuj się z nami pod adresem {0} lub dołącz do naszego {1}, aby uzyskać bezpośrednie wsparcie.</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="api_error_sign_in_again" xml:space="preserve">
+    <value>Zaloguj się ponownie, a potem spróbuj jeszcze raz.</value>
+    <comment>Any screen, after a call the sdk classifies as not_sent (ApiErrorKindFor), or when the app holds no network credential to send it with: nothing ran, and every retry fails the same way until the person signs in again.</comment>
   </data>
   <data name="api_keys_copied" xml:space="preserve">
     <value>Skopiowano</value>
@@ -828,6 +836,10 @@
   <data name="api_keys_create_failed" xml:space="preserve">
     <value>Nie udało się utworzyć klucza API. Spróbuj ponownie.</value>
     <comment>API keys screen (Account &gt; API keys): shown when creating a new key failed.</comment>
+  </data>
+  <data name="api_keys_create_outcome_unknown" xml:space="preserve">
+    <value>Nie udało się potwierdzić, że klucz API został utworzony. Jeśli na liście pojawi się nowy klucz, jego sekretu nie można ponownie wyświetlić: usuń go i utwórz inny.</value>
+    <comment>API keys screen (Account &gt; API keys): creating a key's outcome is unknown. The list is read again; a key the lost call made shows there, but its secret was only in the lost answer and can't be shown, so it should be deleted.</comment>
   </data>
   <data name="api_keys_created_at" xml:space="preserve">
     <value>Utworzono: {}</value>
@@ -1038,6 +1050,14 @@
     <value>Utwórz kod uwierzytelniający</value>
     <comment>Used in Main/Account/Settings/AuthCodeCreate/AuthCodeCreate.swift.</comment>
   </data>
+  <data name="auth_code_create_failed" xml:space="preserve">
+    <value>Nie udało się utworzyć kodu uwierzytelniającego. Spróbuj ponownie.</value>
+    <comment>Create auth code (a code to sign in another device, in Settings): a definitive failure (the sdk's failed kind).</comment>
+  </data>
+  <data name="auth_code_create_outcome_unknown" xml:space="preserve">
+    <value>Nie udało się potwierdzić, że kod został utworzony. Utwórz inny: nieużyty kod sam wygaśnie.</value>
+    <comment>Create auth code (Settings, the sign-in code sheet, Manage subscription): the outcome is unknown. A code the lost call made expires unused, so making another is safe.</comment>
+  </data>
   <data name="auth_code_created" xml:space="preserve">
     <value>Kod uwierzytelniający został utworzony</value>
     <comment>Call to action</comment>
@@ -1069,6 +1089,10 @@
   <data name="auth_code_login_sheet_header" xml:space="preserve">
     <value>Logowanie kodem uwierzytelniającym</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
+  </data>
+  <data name="auth_code_outcome_unknown" xml:space="preserve">
+    <value>Nie udało się potwierdzić logowania. Kod mógł już zostać użyty: uzyskaj nowy kod i spróbuj ponownie.</value>
+    <comment>Sign in with an auth code: the sign-in's outcome is unknown. A single-use code the first copy used is refused if sent again, so the field is cleared for a new code.</comment>
   </data>
   <data name="authentication" xml:space="preserve">
     <value>Uwierzytelnianie</value>
@@ -2372,9 +2396,45 @@ właściwy sposób</value>
     <value>Utwórz konto błyskawiczne</value>
     <comment>A title for the screen where a user can create an instant account.</comment>
   </data>
+  <data name="create_instant_outcome_unknown" xml:space="preserve">
+    <value>Nie udało się potwierdzić, że twoje konto zostało utworzone. Spróbuj teraz ponownie, niczego nie zmieniając: jeśli zostało utworzone, zobaczysz jego frazę seed.</value>
+    <comment>Instant (recovery phrase) sign-up: the create's outcome is unknown (outcome_unknown or in_progress). The sdk resends the same sign-up for 4 minutes, so trying again with the form unchanged (it is locked to the first attempt's terms, product-updates switch and referral code) answers with the first account and its phrase; a changed form would make a second account.</comment>
+  </data>
+  <data name="create_instant_sign_in_changed" xml:space="preserve">
+    <value>Logowanie się zmieniło. Zachowaj tę frazę seed, aby uzyskać dostęp do utworzonego konta.</value>
+    <comment>Instant (recovery phrase) sign-up, android and apple: the account was created, but the app's sign-in changed while the call ran (another sign-in started), so this device is not signed in to it. The phrase is still shown: it is the only way into the created account.</comment>
+  </data>
+  <data name="create_instant_unable_to_connect" xml:space="preserve">
+    <value>Nie można się połączyć. Spróbuj ponownie.</value>
+    <comment>Instant (recovery phrase) sign-up, android: the fallback line when the create failed (the sdk's failed kind) and the sign-in rule has no words of its own.</comment>
+  </data>
+  <data name="create_instant_waiting" xml:space="preserve">
+    <value>Twoje konto mogło już zostać utworzone. Aby dokończyć, spróbuj ponownie, niczego nie zmieniając: zobaczysz jego frazę seed.</value>
+    <comment>Instant (recovery phrase) sign-up, as the screen opens: the sdk reports a sign-up still waiting to resume (pendingSignUp; on the web, the pending record shared by tabs). The form is locked to the waiting sign-up's terms, product-updates switch and referral code, and trying again finishes it and shows its phrase.</comment>
+  </data>
+  <data name="create_network_account_may_exist" xml:space="preserve">
+    <value>Twoje konto mogło już zostać utworzone. Zaloguj się, aby kontynuować.</value>
+    <comment>Sign-up with email, phone or single sign-on: a refusal (such as the network name taken) followed an unknown outcome on this screen, and the discovery sign-in found the account or could not tell. Shown as the app goes to that account's sign-in, or in place of the refusal.</comment>
+  </data>
+  <data name="create_network_client_failed" xml:space="preserve">
+    <value>Twoje konto zostało utworzone, ale to urządzenie nie mogło dokończyć logowania. Spróbuj ponownie.</value>
+    <comment>Sign-up of any kind (the instant one too, after its phrase was confirmed): the account was created, but the client step (registering this device) failed. Trying again, or Finish signing in, repeats only the client step with the saved account token, never the create.</comment>
+  </data>
   <data name="create_network_error" xml:space="preserve">
     <value>Coś poszło nie tak. Spróbuj ponownie.</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="create_network_outcome_unknown" xml:space="preserve">
+    <value>Nie udało się potwierdzić, że twoje konto zostało utworzone. Spróbuj ponownie, niczego nie zmieniając: jeśli zostało utworzone, zostaniesz na nim zalogowany.</value>
+    <comment>Sign-up with email or phone, single sign-on or a wallet: the create's outcome is unknown (outcome_unknown or in_progress). The sdk resends the same request for 4 minutes and the form is held (a wallet's signed request is kept and resent unchanged), so trying again answers with the first copy's account (for email or phone, its verification step).</comment>
+  </data>
+  <data name="create_network_waiting" xml:space="preserve">
+    <value>Twoje konto mogło już zostać utworzone. Aby dokończyć, wpisz to samo hasło i kontynuuj.</value>
+    <comment>Sign-up with email or phone, android, apple and ur.io, as the screen opens again: the sdk reports this address's sign-up still waiting to resume (pendingSignUp). The app does not keep the password, so the person enters the same one again; the other fields are held to the waiting sign-up.</comment>
+  </data>
+  <data name="create_network_wallet_sign_in_again" xml:space="preserve">
+    <value>Twoje konto mogło już zostać utworzone. Zaloguj się ponownie portfelem, aby kontynuować.</value>
+    <comment>Wallet sign-up: a refusal followed an unknown outcome, or the sdk's 4-minute resume window has passed, so the account may exist. The wallet sign-in (a new challenge and signature) finds it.</comment>
   </data>
   <data name="created_auth_codes_expire_after_5_minutes" xml:space="preserve">
     <value>Utworzone kody uwierzytelniające wygasają po 5 minutach</value>
@@ -2447,6 +2507,10 @@ właściwy sposób</value>
   <data name="crypto_invoice_open_wallet" xml:space="preserve">
     <value>Otwórz w portfelu</value>
     <comment>Crypto invoice: button that opens the payment request (address and exact amount) in a wallet app on this device.</comment>
+  </data>
+  <data name="crypto_invoice_outcome_unknown" xml:space="preserve">
+    <value>Nie udało się potwierdzić, że faktura została otwarta. Zacznij od nowa: jeśli została otwarta, zobaczysz ją.</value>
+    <comment>Paying with crypto (the upgrade, onboarding and introduction sheets, and ur.io's): the invoice start's outcome is unknown (the state's error code is outcome_unknown or in_progress). Starting again with the same asset and item returns the open invoice if one was made. Never show the state's error message with it.</comment>
   </data>
   <data name="crypto_invoice_pay_another_way" xml:space="preserve">
     <value>Zapłać w inny sposób</value>
@@ -4688,6 +4752,14 @@ właściwy sposób</value>
     <value>Wysłaliśmy kod na adres {0} i drugi na adres {1}.</value>
     <comment>The email change sheet, second step: where the two codes went. The arguments are the current email, masked (j…@example.com), and the new email.</comment>
   </data>
+  <data name="email_change_confirm_again" xml:space="preserve">
+    <value>Twój adres e-mail nie został jeszcze zmieniony. Spróbuj ponownie: kod, który nie został użyty, nadal działa.</value>
+    <comment>Change email, entering the codes: the sdk's re-check after an unknown confirmation found the change still waiting. The codes step stays, with the sides the re-check confirmed marked done.</comment>
+  </data>
+  <data name="email_change_confirm_outcome_unknown" xml:space="preserve">
+    <value>Nie udało się jeszcze potwierdzić zmiany. Odczekaj chwilę i spróbuj ponownie: kod, który nie został użyty, nadal działa.</value>
+    <comment>Change email, entering the codes: the confirmation's outcome is unknown and the sdk's re-check could not tell. The codes step stays, the next attempt is held a few seconds, and a code the first copy did not use still works.</comment>
+  </data>
   <data name="email_change_done" xml:space="preserve">
     <value>Twój adres e-mail to teraz {}.</value>
     <comment>The email change sheet, once both codes were confirmed. The argument is the new email.</comment>
@@ -4731,6 +4803,10 @@ właściwy sposób</value>
   <data name="email_change_send_codes" xml:space="preserve">
     <value>Wyślij kody</value>
     <comment>The email change sheet, first step: the button that sends the two codes.</comment>
+  </data>
+  <data name="email_change_send_outcome_unknown" xml:space="preserve">
+    <value>Nie udało się potwierdzić, że kody zostały wysłane. Sprawdź skrzynkę odbiorczą i odczekaj chwilę, zanim poprosisz ponownie: nowa prośba unieważnia pierwsze kody.</value>
+    <comment>Change email, Send codes: the request's outcome is unknown and the sdk's re-check (the change's status) could not tell. Asking again starts a second change, which voids the codes already sent, so Send codes is held a few seconds; closing the sheet now cancels the change it may have left.</comment>
   </data>
   <data name="email_change_sign_in_required" xml:space="preserve">
     <value>Zaloguj się ponownie, aby zmienić adres e-mail.</value>
@@ -5344,6 +5420,10 @@ właściwy sposób</value>
     <value>Twoja opinia nie została wysłana. Sprawdź połączenie i spróbuj ponownie.</value>
     <comment>Feedback screen: the feedback could not be sent. The text stays in the field so the user can send it again.</comment>
   </data>
+  <data name="feedback_send_outcome_unknown" xml:space="preserve">
+    <value>Nie udało się potwierdzić, że twoja opinia została wysłana. Mogła już dotrzeć, więc sprawdź to, zanim wyślesz ją ponownie.</value>
+    <comment>Feedback screen: the send's outcome is unknown. The message stays in the field; sending it again may deliver it twice.</comment>
+  </data>
   <data name="feedback_sending" xml:space="preserve">
     <value>Wysyłanie…</value>
     <comment>Feedback screen: label of the Send button while the feedback is being sent.</comment>
@@ -5367,6 +5447,14 @@ właściwy sposób</value>
   <data name="feedback_submitted" xml:space="preserve">
     <value>Opinia wysłana.</value>
     <comment>Feedback screen: the heading of the overlay shown after feedback is sent.</comment>
+  </data>
+  <data name="finish_signing_in" xml:space="preserve">
+    <value>Dokończ logowanie</value>
+    <comment>Button: repeats only the client step (registering this device) for an account whose token is saved but has no device client, after a failed client step or after a restart (owner decision 10). It never creates the account again.</comment>
+  </data>
+  <data name="finish_signing_in_notice" xml:space="preserve">
+    <value>To urządzenie nie dokończyło jeszcze logowania na twoje konto.</value>
+    <comment>Shown with Finish signing in: the app holds a saved account token, but this device's client step never finished (owner decision 10).</comment>
   </data>
   <data name="fixed_ip" xml:space="preserve">
     <value>Stały adres IP</value>
@@ -5785,7 +5873,7 @@ właściwy sposób</value>
   </data>
   <data name="instant_account_failed" xml:space="preserve">
     <value>Nie udało się utworzyć konta. Spróbuj ponownie.</value>
-    <comment>Instant account: error when the account could not be created.</comment>
+    <comment>Instant (recovery phrase) sign-up: the account could not be created, a definitive failure (the sdk's failed kind, or a refusal with no words of its own). Trying again is a new sign-up; an unknown outcome reads create_instant_outcome_unknown instead.</comment>
   </data>
   <data name="instant_account_no_email_password" xml:space="preserve">
     <value>Bez e-maila i hasła. Twoje konto jest zabezpieczone seedphrase.</value>
@@ -5794,10 +5882,6 @@ właściwy sposób</value>
   <data name="insufficient_balance" xml:space="preserve">
     <value>Niewystarczające saldo</value>
     <comment>Shown on the Connect screen when the account's data balance has run out: a balance of data, not of money.</comment>
-  </data>
-  <data name="insufficient_balance_add_balance_or_plan" xml:space="preserve">
-    <value>Niewystarczające saldo — dodaj saldo lub plan</value>
-    <comment>Connection status shown when the network has no data balance left.</comment>
   </data>
   <data name="insufficient_balance_disconnect_first" xml:space="preserve">
     <value>Aby przejść na wyższy plan, najpierw wybierz „Rozłącz”. Do tego czasu płatność nie przejdzie.</value>
@@ -6369,6 +6453,10 @@ właściwy sposób</value>
   <data name="login_client_error" xml:space="preserve">
     <value>Coś poszło nie tak podczas uwierzytelniania klienta. Spróbuj ponownie.</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="login_client_outcome_unknown" xml:space="preserve">
+    <value>Nie udało się potwierdzić, że to urządzenie zostało zalogowane. Spróbuj ponownie.</value>
+    <comment>Sign-in or sign-up, the client step (registering this device, auth-client): its outcome is unknown. Trying again repeats only the client step with the saved account token, never the create or the verify.</comment>
   </data>
   <data name="login_error" xml:space="preserve">
     <value>Coś poszło nie tak. Spróbuj ponownie.</value>
@@ -7153,6 +7241,10 @@ działającym na urządzeniach społeczności w wielu krajach.</value>
     <value>Link do zresetowania hasła został wysłany na {}.</value>
     <comment>Snackbar confirming the password reset link was sent. The argument is the user's email or phone. Used in Authenticate/ResetPassword/ResetPasswordView.swift and Main/Account/Profile/ProfileView.swift.</comment>
   </data>
+  <data name="password_reset_outcome_unknown" xml:space="preserve">
+    <value>Nie udało się potwierdzić, że link do resetowania został wysłany. Sprawdź skrzynkę odbiorczą, zanim poprosisz o kolejny.</value>
+    <comment>Sending a password reset link (sign-in, its after-send screen, Profile): the outcome is unknown. A link may be on its way; asking again resends it.</comment>
+  </data>
   <data name="password_support_txt" xml:space="preserve">
     <value>Hasło musi mieć co najmniej 12 znaków</value>
     <comment>Hint for password input length requirements.</comment>
@@ -7516,6 +7608,10 @@ działającym na urządzeniach społeczności w wielu krajach.</value>
   <data name="product_updates_email_failed" xml:space="preserve">
     <value>Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie.</value>
     <comment>Account settings: a change of the product-updates row, or of the earnings emails switch beside it, did not reach the server, so nothing changed.</comment>
+  </data>
+  <data name="product_updates_email_outcome_unknown" xml:space="preserve">
+    <value>Nie udało się potwierdzić zmiany. Tutaj widać, co jest zapisane.</value>
+    <comment>Account settings, the product-updates row: a change's outcome was unknown, and the row was read again (by the sdk's AccountPreferencesViewController, or the app's re-read), so the row now shows what the server holds.</comment>
   </data>
   <data name="product_updates_email_pending" xml:space="preserve">
     <value>Sprawdź skrzynkę {} i kliknij link, aby potwierdzić. Do tego czasu nic nie wyślemy.</value>
@@ -8584,6 +8680,18 @@ treść świata</value>
     <value>Seedphrase skopiowana do schowka</value>
     <comment>Toast shown after the seedphrase is copied to the clipboard.</comment>
   </data>
+  <data name="seedphrase_generate_failed" xml:space="preserve">
+    <value>Nie udało się utworzyć frazy seed. Spróbuj ponownie.</value>
+    <comment>Settings, recovery phrase: Generate failed (the sdk's failed kind), so no phrase was made.</comment>
+  </data>
+  <data name="seedphrase_generate_outcome_made" xml:space="preserve">
+    <value>Fraza seed została utworzona, ale nie udało się jej wyświetlić. Utwórz teraz nową, aby ją zobaczyć.</value>
+    <comment>Settings, recovery phrase: Generate's outcome was unknown, and the account read after it shows a phrase exists, so one was made but its words were lost with the answer. The action turns to Regenerate, which makes and shows a new one.</comment>
+  </data>
+  <data name="seedphrase_generate_outcome_unknown" xml:space="preserve">
+    <value>Nie udało się potwierdzić, czy fraza seed została utworzona. Odczekaj chwilę i przed kolejną próbą sprawdź ten ekran: jeśli oferuje „Wygeneruj ponownie”, fraza została utworzona.</value>
+    <comment>Settings, recovery phrase: Generate's outcome was unknown, and the account read could not tell (or a first copy may still run). Regenerate is the action the screen offers once a phrase exists; each language names it as its regenerate key does.</comment>
+  </data>
   <data name="seedphrase_invalid_word_count" xml:space="preserve">
     <value>Fraza seed musi mieć 12 lub 24 słowa</value>
     <comment>Seed sign-in sheet: error when the pasted seedphrase is not 12 or 24 words long.</comment>
@@ -8604,13 +8712,37 @@ treść świata</value>
     <value>Wklej tutaj swoją frazę seed składającą się z 12 lub 24 słów</value>
     <comment>Seed sign-in sheet: placeholder of the seedphrase field (android and windows accept 12 or 24 words).</comment>
   </data>
+  <data name="seedphrase_regenerate_failed" xml:space="preserve">
+    <value>Nie udało się utworzyć nowej frazy seed. Spróbuj ponownie.</value>
+    <comment>Recovery phrase, Regenerate (in Settings, and behind Show recovery phrase on every app): a definitive failure (the sdk's failed kind), so the previous phrase still works.</comment>
+  </data>
+  <data name="seedphrase_regenerate_outcome_unknown" xml:space="preserve">
+    <value>Nie udało się potwierdzić, czy utworzono nową frazę seed. Twoja poprzednia fraza może już nie działać. Utwórz teraz nową.</value>
+    <comment>Recovery phrase, Regenerate (in Settings, and behind Show recovery phrase on every app): the outcome is unknown. Only one phrase is live, so if the lost call took effect the previous phrase no longer works and the new one was never shown; making a new one now shows a working phrase.</comment>
+  </data>
   <data name="seedphrase_required" xml:space="preserve">
     <value>Wpisz frazę seed</value>
     <comment>Seed sign-in sheet: error when Sign in is tapped with an empty seedphrase field.</comment>
   </data>
+  <data name="seedphrase_show" xml:space="preserve">
+    <value>Pokaż frazę seed</value>
+    <comment>Button, with seedphrase_unconfirmed: gives the account a recovery phrase to save through the Regenerate flow, since the first one was never confirmed and is not kept (owner decision 10). Its confirmation is seedphrase_show_warning.</comment>
+  </data>
+  <data name="seedphrase_show_warning" xml:space="preserve">
+    <value>Twojej frazy seed nie można pokazać ponownie, więc zostanie utworzona nowa i pokazana tylko raz. Każda wcześniej zapisana fraza seed przestanie działać.</value>
+    <comment>The confirmation before Show recovery phrase runs Regenerate (owner decision 10): the first phrase is not kept, so a new one is made and shown once, and any phrase saved before stops working.</comment>
+  </data>
   <data name="seedphrase_store_safely" xml:space="preserve">
     <value>Zapisz ją i przechowuj w bezpiecznym miejscu. Jeśli ją zgubisz, stracisz dostęp do konta.</value>
     <comment>Seedphrase sheet: advice to write the seedphrase down and store it safely.</comment>
+  </data>
+  <data name="seedphrase_unable_to_connect" xml:space="preserve">
+    <value>Nie można się połączyć. Spróbuj ponownie.</value>
+    <comment>Settings, recovery phrase, android: the sdk's api is not ready, so nothing was sent.</comment>
+  </data>
+  <data name="seedphrase_unconfirmed" xml:space="preserve">
+    <value>Nie potwierdzono zapisania frazy seed. Bez niej nie odzyskasz tego konta.</value>
+    <comment>Account, after a restart: a new account's sign-in was saved before its recovery phrase was confirmed as saved, and the phrase itself is never kept (owner decision 10). Shown with Show recovery phrase.</comment>
   </data>
   <data name="seedphrase_word_count_warning.one" xml:space="preserve">
     <value>To {} słowo — fraza seed ma 12 lub 24 słowa</value>
@@ -9096,9 +9228,21 @@ treść świata</value>
     <value>Logowanie nie powiodło się</value>
     <comment>Generic error shown when signing in with email and password fails.</comment>
   </data>
+  <data name="sign_in_method_add_failed" xml:space="preserve">
+    <value>Nie udało się dodać metody logowania. Spróbuj ponownie.</value>
+    <comment>Account &gt; sign-in methods, Add: the add-auth call failed (the sdk's failed kind) and the server sent no words of its own. Shown in place of the call's text, which never reaches the screen (decision 5); a refusal the server worded may still show its words.</comment>
+  </data>
   <data name="sign_in_method_added_successfully" xml:space="preserve">
     <value>Pomyślnie dodano metodę logowania</value>
     <comment>Snackbar message displayed when a sign-in method is successfully added.</comment>
+  </data>
+  <data name="sign_in_method_outcome_unknown" xml:space="preserve">
+    <value>Nie udało się potwierdzić zmiany metod logowania. Sprawdź listę, zanim spróbujesz ponownie.</value>
+    <comment>Account &gt; sign-in methods, after an add or a remove whose answer was lost (outcome_unknown or in_progress; add-auth and remove-auth are not keyed in the sdk today, so a lost answer may also read failed), when the sign-in methods read again don't show the change. A repeat of a change that went through is refused, so the person checks the list first.</comment>
+  </data>
+  <data name="sign_in_method_remove_failed" xml:space="preserve">
+    <value>Nie udało się usunąć metody logowania. Spróbuj ponownie.</value>
+    <comment>Account &gt; sign-in methods, Remove: the remove-auth call failed (the sdk's failed kind) and the server sent no words of its own. Shown in place of the call's text, which never reaches the screen (decision 5); a refusal the server worded may still show its words.</comment>
   </data>
   <data name="sign_in_methods" xml:space="preserve">
     <value>Metody logowania</value>
@@ -9606,6 +9750,14 @@ treść świata</value>
     <value>Opóźnienie wysyłania</value>
     <comment>Label for the measured upload delay (for example 640 ms or 1.2 s, with the upload rate when it is limited) in the slow-internet details sheet, the expanded Dynamic Island and Lock Screen Live Activity, the Android VPN notification, and the Windows and Linux tray and notification. Upload = traffic this device sends. Keep it short: it labels a number in a small box.</comment>
   </data>
+  <data name="sn_claim_now_failed" xml:space="preserve">
+    <value>Nie udało się zgłosić odbioru. Spróbuj ponownie później.</value>
+    <comment>Earnings, Claim now: the server failed the request (the sdk's SnErrorCodeServer). The error's own text is never shown.</comment>
+  </data>
+  <data name="sn_claim_now_outcome_unknown" xml:space="preserve">
+    <value>Nie udało się potwierdzić odbioru. Sprawdzamy jego stan.</value>
+    <comment>Earnings, Claim now (the SN25α claim relay): the request's outcome is unknown (the sdk's SnErrorCodeOutcomeUnknown or SnErrorCodeInProgress). The claim status is read again; a second tap is safe, since the route deduplicates.</comment>
+  </data>
   <data name="sn_claim_relay_again_on" xml:space="preserve">
     <value>Następne „Odbierz teraz” będzie dostępne {}.</value>
     <comment>Earnings, the settlement v2 tile and the claim sheet: a Claim now for this address went through, so the next one opens on this date, 30 days after that claim went through (the limit the queued note names). The placeholder is a date, as Dec 3. Claim now is the button's label; keep it recognizable as that label.</comment>
@@ -10089,6 +10241,10 @@ takiego, jakim powinien być.</value>
   <data name="step_two" xml:space="preserve">
     <value>Krok 2</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="still_working" xml:space="preserve">
+    <value>Nadal trwa…</value>
+    <comment>Progress line beside a spinner, shown once a keyed call (a sign-up, its client step, an email change, a wallet disconnect, a recovery phrase, an API key, a proxy or a gift) has run about 10 s. The call keeps running until the sdk's 60 s deadline, and leaving the screen does not cancel it (owner decision 8).</comment>
   </data>
   <data name="store_paywall_pay_crypto" xml:space="preserve">
     <value>Zapłać kryptowalutą na ur.io</value>
@@ -10939,6 +11095,10 @@ takiego, jakim powinien być.</value>
     <value>Błąd</value>
     <comment>Call to action</comment>
   </data>
+  <data name="verify_send_outcome_unknown" xml:space="preserve">
+    <value>Nie udało się potwierdzić, że kod został wysłany. Sprawdź skrzynkę odbiorczą, zanim poprosisz o kolejny.</value>
+    <comment>Sign-in verify and Add a sign-in method, sending a verification code: the outcome is unknown. A code may be on its way; asking again resends the live code.</comment>
+  </data>
   <data name="version_and_build_info" xml:space="preserve">
     <value>Informacje o wersji i kompilacji</value>
     <comment>Used in Main/Account/Settings/SettingsForm-iOS.swift.</comment>
@@ -11143,6 +11303,10 @@ takiego, jakim powinien być.</value>
     <value>Bez portfela do wypłat Twoje zarobki nie mogą zostać wypłacone. Już wypłacone zarobki nadal może odebrać portfel, do którego je wypłacono. Aby potwierdzić, wyślemy kod na adres e-mail Twojego konta.</value>
     <comment>Earnings, the dialog that disconnects the payout wallet: what happens with no payout wallet, said plainly, before the code is sent.</comment>
   </data>
+  <data name="wallet_disconnect_code_outcome_unknown" xml:space="preserve">
+    <value>Nie udało się potwierdzić, że kod został wysłany. Jeśli przyjdzie, wpisz go. W przeciwnym razie poproś o nowy za minutę.</value>
+    <comment>Disconnect payout wallet, Email me a code: the request's outcome is unknown. The server may still be mailing the code (it can take a few minutes), so the code step opens with no address and a new request is held for a minute; a new code voids the first.</comment>
+  </data>
   <data name="wallet_disconnect_code_sent" xml:space="preserve">
     <value>Wysłaliśmy kod na adres {}. Wpisz go, aby odłączyć portfel.</value>
     <comment>Earnings, the dialog that disconnects the payout wallet, once the code is sent. The argument is the masked sign-in email addresses it went to, joined with commas (j…@example.com).</comment>
@@ -11154,6 +11318,14 @@ takiego, jakim powinien być.</value>
   <data name="wallet_disconnect_email_required" xml:space="preserve">
     <value>Najpierw dodaj do konta logowanie e-mailem. Kod potwierdzający zostanie wysłany na ten adres.</value>
     <comment>Earnings, the payout wallet disconnect refused because the account has no sign-in email to send the confirmation code to.</comment>
+  </data>
+  <data name="wallet_disconnect_outcome_unknown" xml:space="preserve">
+    <value>Nie udało się potwierdzić, że portfel został odłączony. Spróbuj ponownie: kod nadal działa, jeśli nie został użyty.</value>
+    <comment>Disconnect payout wallet, code step: the disconnect's outcome is unknown and the sdk's re-check (a wallet read) could not tell. The code step stays with its code, which still works if the lost call did not use it.</comment>
+  </data>
+  <data name="wallet_disconnect_send_again" xml:space="preserve">
+    <value>Wyślij nowy kod</value>
+    <comment>Disconnect payout wallet, code step after a code request whose outcome was unknown: the button that asks for a new code once its hold (a minute) has passed. A new code voids the first.</comment>
   </data>
   <data name="wallet_disconnect_send_code" xml:space="preserve">
     <value>Wyślij mi kod e-mailem</value>
@@ -11190,6 +11362,10 @@ takiego, jakim powinien być.</value>
   <data name="wallet_sign_in_method_added" xml:space="preserve">
     <value>Dodano metodę logowania portfelem</value>
     <comment>Snackbar message displayed when a wallet sign-in method is successfully added.</comment>
+  </data>
+  <data name="wallet_sign_in_outcome_unknown" xml:space="preserve">
+    <value>Nie udało się potwierdzić logowania. Podpisz ponownie portfelem.</value>
+    <comment>Wallet sign-in (Solana, Ethos, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.</comment>
   </data>
   <data name="wallet_signature_mismatch_linux" xml:space="preserve">
     <value>Portfel, który złożył podpis, nie odpowiada wpisanemu adresowi.</value>
