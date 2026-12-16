@@ -12786,7 +12786,7 @@
     <comment>Note under the location sync toggle explaining that the most stable (longest-connected) provider's location is used. Doubles as the resting status when no more specific status applies.</comment>
   </data>
   <data name="use_on_tv_console_router" xml:space="preserve">
-    <value>استخدمه على تلفاز أو جهاز ألعاب أو راوتر</value>
+    <value>استخدمه على تلفاز أو جهاز ألعاب أو موجّه</value>
     <comment>Settings row that opens the cloud proxies page on ur.io (https://ur.io/app/proxies), where the user can create a WireGuard, OpenVPN, SOCKS or HTTPS proxy to use on a TV, a game console or a router. Replaces use_wireguard_socks_https_proxy. The app itself has no protocol switch.</comment>
   </data>
   <data name="use_on_tv_console_router_note" xml:space="preserve">
