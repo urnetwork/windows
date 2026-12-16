@@ -8,8 +8,9 @@
 // its memo, its steps), the quote countdown and Bitcoin's confirmation grace
 // (its note with the countdown, and its awaiting line in place of the expired
 // copy: mmm/BTCPAY.md §16.8), the gate in front of every payment uri, the QR's
-// layout for real payment uris, the "Payment in progress" row, and a crypto
-// year's plan rows (the notice's date, "Does not renew"). The rules the sdk
+// layout for real payment uris, the "Payment in progress" row, the refund code
+// (when the invoice and the success state show it, and the file Save writes),
+// and a crypto year's plan rows (the notice's date, "Does not renew"). The rules the sdk
 // owns (urnet::cryptoPaymentTabs, cryptoPaymentTabCoin,
 // paymentMethodAllowsPlan, checkCryptoPaymentUri, cryptoPaymentQrText,
 // cryptoAssetLinesFor, cryptoPaymentShowsMemo, cryptoPaymentSteps,
@@ -1257,6 +1258,7 @@ void Sdk() {
     {"status": "confirming", "progress": "upcoming", "confirmations": 0, "confirmations_required": 1},
     {"status": "paid", "progress": "upcoming", "confirmations": 0, "confirmations_required": 0}
   ])").get<urnet::CryptoPaymentStepList>();
+  state.refund_code = "REFUND-K7Q4-M2XD-3PLF-Z6WN-5RTB-2HJV-YC4A-QE5G";
   state.refreshing = true;
   state.error_code = "asset_unavailable";
   state.error_message = "Temporarily unavailable";
@@ -1279,6 +1281,7 @@ void Sdk() {
   CheckEq(1, view.confirmationsRequired, "sdk: confirmations required");
   CheckEq("pending=done,seen=current,confirming=upcoming 0/1,paid=upcoming", Steps(view.steps),
           "sdk: the state's steps, step for step");
+  CheckEq("REFUND-K7Q4-M2XD-3PLF-Z6WN-5RTB-2HJV-YC4A-QE5G", view.refundCode, "sdk: the refund code");
   Check(view.refreshing, "sdk: refreshing");
   CheckEq("asset_unavailable", view.errorCode, "sdk: the error code");
   CheckEq("Temporarily unavailable", view.errorMessage, "sdk: the error message");
@@ -1297,6 +1300,15 @@ void Sdk() {
               {"status": "paid", "progress": "done", "confirmations": 0, "confirmations_required": 0}]
   })").get<urnet::CryptoInvoiceState>();
   CheckEq("pending=done,seen=done,paid=done", Steps(StateFromSdk(paid).steps), "sdk: the steps from the json");
+  CheckEq("", StateFromSdk(paid).refundCode, "sdk: a state without refund_code has no code");
+  const urnet::CryptoInvoiceState paidWithCode = nlohmann::json::parse(R"({
+    "phase": "paid", "intent_id": "0b6f", "asset": "zec", "status": "paid",
+    "refund_code": "REFUND-AAAA-BBBB-CCCC-DDDD-EEEE-FFFF-GGGG-HHHH", "steps": []
+  })").get<urnet::CryptoInvoiceState>();
+  const CryptoInvoiceView paidCodeView = StateFromSdk(paidWithCode);
+  CheckEq("REFUND-AAAA-BBBB-CCCC-DDDD-EEEE-FFFF-GGGG-HHHH", paidCodeView.refundCode,
+          "sdk: refund_code from the json, kept past the credit");
+  Check(RefundCodeShows(paidCodeView), "sdk: a paid state with its code shows it");
   const urnet::CryptoInvoiceState unpolled = nlohmann::json::parse(R"({
     "phase": "open", "asset": "xmr", "status": "", "steps": []
   })").get<urnet::CryptoInvoiceState>();
@@ -1502,6 +1514,200 @@ void PlanCardCopy() {
   CheckEq(kPlanYearlyOnboarding, CryptoPlanFor(true), "the sdk is asked for the offer's year");
 }
 
+// The refund code (server shows_refund_code; ur.io RefundCode.jsx): shown from
+// the moment the invoice has one, in every state while it is open, and once
+// it is paid; never while starting, after a failure, for an invoice the server
+// no longer knows, or without a code. The success state after the payment
+// shows the code kept for its invoice, and the file Save writes is the code
+// after its label, then why to keep it.
+void RefundCode() {
+  const std::string code = "REFUND-K7Q4-M2XD-3PLF-Z6WN-5RTB-2HJV-YC4A-QE5G";
+  CryptoInvoiceView view = MoneroInvoice();
+  Check(!RefundCodeShows(view), "refund: none without a code (an invoice before refund codes)");
+  Check(!DisplayFor(view, true).showRefundCode, "refund: the invoice shows no block without a code");
+  CheckEq("", DisplayFor(view, true).refundCode, "refund: no code to show");
+
+  view.refundCode = code;
+  Check(RefundCodeShows(view), "refund: an open invoice waiting for its payment shows its code");
+  CryptoInvoiceDisplay display = DisplayFor(view, true);
+  Check(display.showRefundCode, "refund: the block shows with the payment details");
+  CheckEq(code, display.refundCode, "refund: the state's code");
+  Check(display.showQr && display.showAmount, "refund: beside what to send, which still shows");
+
+  // every state of an open invoice: unpolled, seen, confirming, review, expired, awaiting
+  for (const char* status : {"", kStatusSeen, kStatusConfirming, kStatusReview, kStatusExpired}) {
+    CryptoInvoiceView open = view;
+    open.status = status;
+    Check(DisplayFor(open, true).showRefundCode,
+          std::string("refund: shown while open, status \"") + status + "\"");
+  }
+  CryptoInvoiceView ended = view;
+  ended.secondsLeft = 0;
+  Check(DisplayFor(ended, true).showRefundCode, "refund: shown once the quote ran out (Refresh quote keeps the invoice)");
+  CryptoInvoiceView awaiting = ended;
+  awaiting.asset = kAssetBtc;
+  awaiting.awaitingConfirmation = true;
+  Check(AwaitingConfirmation(awaiting) && DisplayFor(awaiting, true).showRefundCode,
+        "refund: shown while a payment sent in time may still confirm");
+
+  // paid: the sdk keeps the code past the credit, and the invoice shows it
+  CryptoInvoiceView paid = view;
+  paid.phase = kPhasePaid;
+  paid.status = kStatusPaid;
+  display = DisplayFor(paid, false);
+  Check(display.paid && display.showRefundCode, "refund: shown once paid");
+  CheckEq(code, display.refundCode, "refund: the paid invoice's code");
+  CryptoInvoiceView paidOpen = view;
+  paidOpen.status = kStatusPaid;
+  Check(DisplayFor(paidOpen, false).showRefundCode, "refund: shown for an open invoice the server says is paid");
+
+  // never while starting, after a failure, unknown, or with no invoice
+  CryptoInvoiceView starting = view;
+  starting.phase = kPhaseStarting;
+  starting.status = "";
+  Check(!DisplayFor(starting, false).showRefundCode, "refund: not while the start is in flight");
+  CryptoInvoiceView failed = view;
+  failed.phase = kPhaseFailed;
+  failed.errorCode = "start_failed";
+  Check(!DisplayFor(failed, false).showRefundCode, "refund: not after a failed start");
+  failed.errorCode = kErrorAssetUnavailable;
+  Check(!DisplayFor(failed, false).showRefundCode, "refund: not after asset_unavailable");
+  CryptoInvoiceView unknown = view;
+  unknown.status = kStatusUnknown;
+  Check(!DisplayFor(unknown, false).showRefundCode, "refund: not for an invoice the server no longer knows");
+  CryptoInvoiceView none = view;
+  none.phase = "none";
+  Check(!DisplayFor(none, false).showRefundCode, "refund: not with no invoice");
+  none.phase = "";
+  Check(!DisplayFor(none, false).showRefundCode, "refund: not before any state");
+
+  // the success state's code: kept for its invoice once shown
+  KeptRefundCode kept;
+  CheckEq(code, kept.Apply(view), "kept: an open invoice's code is the one shown");
+  CryptoInvoiceView paidLost = paid;
+  paidLost.refundCode = "";
+  CheckEq(code, kept.Apply(paidLost), "kept: the paid invoice's code, once its state no longer carries it");
+  CryptoInvoiceView openLost = view;
+  openLost.refundCode = "";
+  CheckEq(code, kept.Apply(openLost), "kept: and while it is open");
+  CryptoInvoiceView other = paidLost;
+  other.intentId = "9c1e";
+  CheckEq("", kept.Apply(other), "kept: never another invoice's code");
+  CryptoInvoiceView unknownLost = unknown;
+  unknownLost.refundCode = "";
+  CheckEq("", kept.Apply(unknownLost), "kept: nothing for an invoice the server no longer knows");
+  CryptoInvoiceView failedLost = failed;
+  failedLost.refundCode = "";
+  CheckEq("", kept.Apply(failedLost), "kept: nothing after a failure");
+  CryptoInvoiceView next = view;
+  next.intentId = "9c1e";
+  next.refundCode = "REFUND-2222-3333-4444-5555-6666-7777-AAAA-BBBB";
+  CheckEq("REFUND-2222-3333-4444-5555-6666-7777-AAAA-BBBB", kept.Apply(next), "kept: a new invoice's own code");
+  CheckEq("", kept.Apply(paidLost), "kept: the earlier invoice's code is gone with it");
+  KeptRefundCode noCode;
+  CheckEq("", noCode.Apply(paidLost), "kept: a paid invoice never shown with a code has none");
+
+  // the file Save writes
+  CheckEq("URnetwork-refund-code.txt", RefundCodeFileName(), "refund file: its name");
+  CheckEq("URnetwork-refund-code", kRefundCodeFileStem, "refund file: the stem the dialog suggests");
+  CheckEq(".txt", kRefundCodeFileExtension, "refund file: its one type");
+  CheckEq("Your refund code: " + code +
+              "\n\nKeep it. It's the only way to get a refund: once your payment is final, it isn't linked to your account.\n",
+          RefundCodeFileText(code, "Your refund code",
+                             "Keep it. It's the only way to get a refund: once your payment is final, it isn't linked to your account."),
+          "refund file: the code after its label, then why to keep it");
+  CheckEq("Dein Rückerstattungscode: " + code + "\n\nBewahre ihn auf.\n",
+          RefundCodeFileText(code, "Dein Rückerstattungscode", "Bewahre ihn auf."),
+          "refund file: in the app's language, UTF-8 as given");
+}
+
+// A coin's invoice credited while no upgrade sheet shows it (owner,
+// 2026-12-16, as Apple does): with its refund code the upgrade sheet opens on
+// its success page with the code; without one the plan is only read again,
+// as before refund codes; once per invoice, and never while a sheet shows it.
+void PaidAway() {
+  const std::string code = "REFUND-K7Q4-M2XD-3PLF-Z6WN-5RTB-2HJV-YC4A-QE5G";
+  CryptoInvoiceView paid = MoneroInvoice();
+  paid.phase = kPhasePaid;
+  paid.status = kStatusPaid;
+  paid.refundCode = code;
+  Check(PaidAwayActionFor(paid, false, false, code) == PaidAwayAction::ShowSuccess,
+        "paid away: credited with no sheet, with its code: the success sheet with the code");
+  Check(PaidAwayActionFor(paid, false, false, "") == PaidAwayAction::ReadBalance,
+        "paid away: no code (before refund codes, or handed out again): the plan read again, as before");
+  Check(PaidAwayActionFor(paid, true, false, code) == PaidAwayAction::None,
+        "paid away: a sheet shows the invoice: its own success path");
+  Check(PaidAwayActionFor(paid, false, true, code) == PaidAwayAction::None,
+        "paid away: once per invoice (a sheet showed it paid, or this ran before)");
+  CryptoInvoiceView paidOpen = MoneroInvoice();
+  paidOpen.status = kStatusPaid;
+  Check(PaidAwayActionFor(paidOpen, false, false, code) == PaidAwayAction::ShowSuccess,
+        "paid away: an open invoice the server says is paid");
+  CryptoInvoiceView noIntent = paid;
+  noIntent.intentId = "";
+  Check(PaidAwayActionFor(noIntent, false, false, code) == PaidAwayAction::None,
+        "paid away: nothing without an invoice to name");
+  CryptoInvoiceView open = MoneroInvoice();
+  for (const char* status : {kStatusPending, kStatusSeen, kStatusConfirming, kStatusReview, kStatusExpired, ""}) {
+    open.status = status;
+    Check(PaidAwayActionFor(open, false, false, code) == PaidAwayAction::None,
+          std::string("paid away: nothing while open and not paid, status \"") + status + "\"");
+  }
+  CryptoInvoiceView unknown = paid;
+  unknown.status = kStatusUnknown;
+  Check(PaidAwayActionFor(unknown, false, false, code) == PaidAwayAction::None,
+        "paid away: nothing for an invoice the server no longer knows");
+  CryptoInvoiceView failed = MoneroInvoice();
+  failed.phase = kPhaseFailed;
+  failed.errorCode = "start_failed";
+  Check(PaidAwayActionFor(failed, false, false, code) == PaidAwayAction::None, "paid away: nothing after a failure");
+  Check(PaidAwayActionFor(CryptoInvoiceView{}, false, false, "") == PaidAwayAction::None, "paid away: nothing with no invoice");
+
+  // the code the window keeps from each state reaches the paid one, even if
+  // the paid state no longer carries it
+  KeptRefundCode kept;
+  CryptoInvoiceView waiting = MoneroInvoice();
+  waiting.refundCode = code;
+  kept.Apply(waiting);
+  CryptoInvoiceView paidLost = paid;
+  paidLost.refundCode = "";
+  Check(PaidAwayActionFor(paidLost, false, false, kept.Apply(paidLost)) == PaidAwayAction::ShowSuccess,
+        "paid away: the code kept from the open invoice opens the success sheet");
+}
+
+// The Pro celebration waits while a coin invoice's refund code is on screen
+// (owner, 2026-12-16; parity with ur.io, Apple and Android): held while a
+// sheet shows a code or a paid invoice's success sheet is still to open,
+// played once when the sheet closes, dropped at a sign-out; without a code it
+// plays at once, as before.
+void CelebrationHold() {
+  Check(!HoldsProCelebration(false, false), "celebration: no code on screen: no wait");
+  Check(HoldsProCelebration(true, false), "celebration: a sheet shows a refund code: it waits");
+  Check(HoldsProCelebration(false, true), "celebration: a paid invoice's success sheet is still to open: it waits");
+  Check(HoldsProCelebration(true, true), "celebration: both: it waits");
+
+  ProCelebrationHold none;
+  Check(none.PlayOnPro(false), "celebration: no code: plays when the plan turns Pro");
+  Check(!none.held, "celebration: nothing held");
+  Check(!none.PlayOnClose(false), "celebration: a sheet closing plays nothing that was not held");
+
+  ProCelebrationHold hold;
+  Check(!hold.PlayOnPro(true), "celebration: a code on screen: not now");
+  Check(hold.held, "celebration: held");
+  Check(!hold.PlayOnClose(true), "celebration: a close while a success sheet is still to open keeps it");
+  Check(hold.held, "celebration: still held for that sheet");
+  Check(hold.PlayOnClose(false), "celebration: plays when the sheet with the code closes");
+  Check(!hold.held, "celebration: released");
+  Check(!hold.PlayOnClose(false), "celebration: once");
+
+  ProCelebrationHold signedOut;
+  Check(!signedOut.PlayOnPro(true), "celebration: held for a sign-out");
+  signedOut.Drop();
+  Check(!signedOut.held, "celebration: a sign-out drops it");
+  Check(!signedOut.PlayOnClose(false), "celebration: never played after the sign-out");
+  Check(signedOut.PlayOnPro(false), "celebration: a later purchase without a code plays at once");
+}
+
 int main() {
   MethodRow();
   PlanCardCopy();
@@ -1510,6 +1716,9 @@ int main() {
   Routes();
   Display();
   PaymentInProgress();
+  RefundCode();
+  PaidAway();
+  CelebrationHold();
   Times();
   Qr();
   Marks();

@@ -491,6 +491,9 @@ crypto_network_usdc
 crypto_network_zcash
 crypto_pay_button
 crypto_payment_in_progress
+crypto_refund_code_label
+crypto_refund_code_save
+crypto_refund_code_why
 crypto_status_confirming
 crypto_status_paid
 crypto_status_review

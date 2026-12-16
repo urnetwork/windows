@@ -591,6 +591,20 @@ struct MainWindow : MainWindowT<MainWindow> {
   // The Account page's "Payment in progress": the upgrade sheet opened on the
   // saved invoice.
   winrt::fire_and_forget ShowCryptoInvoice();
+  // A coin's invoice credited with no upgrade sheet on it, with its refund
+  // code: the upgrade sheet on its success page with the code
+  // (UpgradeSheet::CreateForPaidInvoice), as soon as no other sheet holds the
+  // window. Dropped at a sign-out.
+  void ShowPendingCryptoPaidSuccess();
+  // Whether the Pro celebration waits now: the open upgrade sheet shows a
+  // refund code, or a paid invoice's success sheet with its code is still to
+  // open (cryptopay::HoldsProCelebration).
+  bool ProCelebrationWaits() const;
+  // An upgrade sheet closed: the celebration held while it showed a refund
+  // code plays now (cryptopay::ProCelebrationHold::PlayOnClose).
+  void ReleaseProCelebration();
+  winrt::fire_and_forget ShowCryptoPaidSuccess(urnw::cryptopay::CryptoInvoiceView paid,
+                                               std::string refundCode);
   // connect.first, once per network (remembered in the app prefs)
   void NoteConnected();
   // every label in the window: the window's own chrome and nav, then each page's
@@ -870,9 +884,21 @@ struct MainWindow : MainWindowT<MainWindow> {
   // the crypto rows of the Account plan pane (CryptoPayViews.h): does not
   // renew, the term notice, payment in progress
   std::unique_ptr<urnw::CryptoAccountRows> cryptoAccount_;
-  // the paid invoice the balance was last read for, with no sheet on it
-  // (OnCryptoInvoiceChanged)
-  std::string balanceReadForPaidIntent_;
+  // The refund code of the invoice the store holds, kept for it from every
+  // state the store publishes, before anything dismisses the invoice
+  // (OnCryptoInvoiceChanged; cryptopay::KeptRefundCode). Never logged.
+  urnw::cryptopay::KeptRefundCode cryptoRefundKept_;
+  // A coin's invoice credited with no upgrade sheet on it, with its refund
+  // code (cryptopay::PaidAwayAction::ShowSuccess): the success sheet still to
+  // open, while another sheet holds the window (ShowPendingCryptoPaidSuccess).
+  // An empty code: none pending.
+  urnw::cryptopay::CryptoInvoiceView pendingPaidInvoice_;
+  std::string pendingPaidRefundCode_;
+  // tries the pending success sheet again while another sheet holds the window
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer paidSuccessRetry_{nullptr};
+  // the Pro celebration held while a refund code shows (OnBalance,
+  // ReleaseProCelebration; cryptopay::ProCelebrationHold)
+  urnw::cryptopay::ProCelebrationHold proCelebrationHold_;
   // set only while OpenUpgradeForBlockedConnect runs: ShowUpgradeSheet reads it
   // before its first suspension
   bool upgradeForBlockedConnect_ = false;
