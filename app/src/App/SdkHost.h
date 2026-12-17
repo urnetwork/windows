@@ -1437,6 +1437,20 @@ class SdkHost {
   // unexpected drop (the service's dead-tunnel failsafe), whose pass drops the
   // stale DeviceRemote and hands providing to the provider-only device.
   void EnsureSession(const char* reason, bool automaticRecovery = false);
+  // The service holds this machine's traffic for a reconnect
+  // (TunnelStatus::held_for_reconnect): a teardown the service or this app
+  // began by itself while the user was connected (owner rule, 2026-12-16:
+  // "Restarts the app starts on its own keep traffic held"). Reconnect to the
+  // destination the session last had (best available when it had none), after
+  // the service recovery's capped backoff (ServiceRecoveryPolicy.h, counted
+  // until the tunnel is up again), unless the user has disconnected. This is
+  // the one start that is not a Connect gesture (D8): it continues a session
+  // the user never ended. A Disconnect pressed meanwhile replaces it.
+  void ReconnectHeldSession(const char* reason);
+  // The user is connected through a tunnel session the service runs: not
+  // disconnected by them, a tunnel (not rpc-only) mode, and a live session.
+  // What an app-initiated teardown holds the floor for. Caller holds mutex_.
+  bool UserConnectedTunnelLocked() const;
 
   // Whether a live service session exists, LOCK-FREE.
   //
@@ -3117,7 +3131,11 @@ class SdkHost {
   // stop: dropping a stale DeviceRemote must NOT lift the firewall policy, or
   // a reconnect with the kill switch on would open the machine for the length
   // of a bring-up. start_tunnel is the reconciler there.
-  void TeardownSessionLocked(bool stopTunnel = true);
+  // `hold`: this app's own teardown while the user is connected (a new
+  // credential, a refused control link): the stop asks the service to keep the
+  // armed floor for the reconnect, kill switch on or off (stop_tunnel with
+  // hold; owner rule, 2026-12-16).
+  void TeardownSessionLocked(bool stopTunnel = true, bool hold = false);
   // The Api Initialize created or ApplyNetworkServer replaced: the client info
   // its requests and connect auths carry, "windows" and this build's version
   // (server session/REVOKE-UI-FINAL.md §1.13, the last use the Sessions page
@@ -3871,6 +3889,14 @@ class SdkHost {
   // tunnel" — with no idea whether they were. Carried from the service like its
   // two neighbours instead; the service is the process that owns the routes.
   std::atomic<bool> lastServiceRoutesInstalled_{false};
+  // TunnelStatus::held_for_reconnect, carried like its neighbours: the service
+  // holds the floor while the session reconnects, which reads as a connect in
+  // progress (ClampCaptureStats), never as the kill switch's block.
+  std::atomic<bool> lastServiceHeldForReconnect_{false};
+  // Held reconnects since the tunnel was last up (ReconnectHeldSession): the
+  // index into the service recovery's backoff, so a device that keeps wedging
+  // is not restarted in a tight loop.
+  std::atomic<std::size_t> heldReconnectAttempt_{0};
   std::atomic<proto::TunnelState> lastServiceState_{proto::TunnelState::Stopped};
   // Whether lastServiceState_ is the service's word: set, after it, by the
   // first status adopted (AdoptedServiceState).
@@ -4171,6 +4197,12 @@ class SdkHost {
   // ends (ClosePresentationLocked). A leaf, held across nothing.
   std::mutex selectedLocationMutex_;
   std::optional<urnet::ConnectLocation> selectedLocation_;
+  // The last destination the session's device reported (its connect location
+  // listener), under the same mutex: what ReconnectHeldSession reconnects to.
+  // A destination removed is not recorded, so a held reconnect returns to the
+  // last place the user was connected to. Cleared on sign-out with the rest of
+  // the account's state.
+  std::optional<urnet::ConnectLocation> lastConnectLocation_;
   void KeepSelectedLocation(std::optional<urnet::ConnectLocation> location);
   // The session device's notice that the selected location has no
   // post-quantum exits right now, as its listener last said, and the

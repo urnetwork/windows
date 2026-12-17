@@ -120,7 +120,7 @@ func TestAdvancedStatusAndSpeedCheckFollowTheSession(t *testing.T) {
 		regexp.QuoteMeta("BeginExitFilterStatus(generation, device_->handle());"),
 		regexp.QuoteMeta("device_->addExitFilterStatusChangeListener([this, generation](std::string status) {"),
 		regexp.QuoteMeta("NoteExitFilterStatus(generation, std::move(status));"))
-	teardown := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::TeardownSessionLocked(bool stopTunnel) {")
+	teardown := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {")
 	signOutRequireInOrder(t, "SdkHost::TeardownSessionLocked", teardown,
 		regexp.QuoteMeta("EndClientLimit();"),
 		regexp.QuoteMeta("EndExitFilterStatus();"))

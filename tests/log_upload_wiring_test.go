@@ -189,7 +189,7 @@ func TestLogUploadWiringUploadAndRetirement(t *testing.T) {
 func TestLogUploadWiringEveryOtherDeviceRetiresIt(t *testing.T) {
 	source := tunnelControllerSource(t)
 	stop := definitionBody(t, "TunnelController.cpp", source,
-		"void TunnelController::StopLocked(bool finalDisarm, bool disconnect)")
+		"void TunnelController::StopLocked(bool finalDisarm, bool disconnect, bool selfInitiated)")
 	provideRequireOrder(t, "StopLocked", stop, "RetireProviderDeviceLocked();",
 		"RetireLogUploadDeviceLocked();")
 	provideRequireOrder(t, "StopLocked", stop, "RetireLogUploadDeviceLocked();",

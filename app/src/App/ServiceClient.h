@@ -36,7 +36,9 @@ class ServiceClient {
   proto::TunnelStatus StartTunnel(const proto::StartTunnel& config);
   // `answered` as for GetState below: whether the service replied with a
   // status at all, which a failed call's default status cannot say.
-  proto::TunnelStatus StopTunnel(bool* answered = nullptr);
+  // `hold`: the app's own teardown while the user is connected; the service
+  // keeps the armed floor for the reconnect (Protocol.h StopTunnel).
+  proto::TunnelStatus StopTunnel(bool* answered = nullptr, bool hold = false);
   // `answered` is DID THE SERVICE ACTUALLY REPLY, and it has to be an explicit
   // out-param rather than something inferred from the returned struct. A failed
   // call yields a default-constructed TunnelStatus — "nothing running, no

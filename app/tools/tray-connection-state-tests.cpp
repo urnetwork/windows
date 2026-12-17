@@ -213,6 +213,30 @@ void TestAFailedStartSaysCouldNotConnect() {
         "a failed start never shows the connected icon");
 }
 
+// A floor the service holds for a reconnect (owner rule, 2026-12-16: restarts
+// the app or service starts on its own keep traffic held) is a connect in
+// progress, kill switch on or off: never the kill switch's block, never the
+// failsafe's "stopped by itself", never the connected icon.
+void TestAHeldFloorReadsConnecting() {
+  for (Tunnel tunnel : {Tunnel::Down, Tunnel::Failed}) {
+    for (std::string_view wfp : {"armed", "off"}) {
+      tray::Facts held = Known(tunnel);
+      held.wfpState = wfp;
+      held.failsafeStop = true;
+      held.heldForReconnect = true;
+      const tray::View view = tray::Decide(held);
+      Check(view.status == Status::Connecting && !view.connectedIcon,
+            std::string("a held floor over a tunnel ") + Name(tunnel) + " with policy " +
+                std::string(wfp) + " says connecting");
+    }
+  }
+  tray::Facts stopping = Known(Tunnel::Stopping);
+  stopping.heldForReconnect = true;
+  stopping.wfpState = "armed";
+  Check(tray::Decide(stopping).status != Status::Connecting,
+        "the user's disconnect in flight is not read as a reconnect");
+}
+
 // The SDK's notice that the selected location has no post-quantum exits right
 // now replaces the attempt's words, as it replaces the connect page's line:
 // over the tunnel up while its health is not connected, and over a start in
@@ -387,6 +411,7 @@ int main() {
       {"a connect in progress reads connecting", TestAConnectInProgressReadsConnecting},
       {"a held connect reads connecting", TestAHeldConnectReadsConnecting},
       {"a failed start says couldn't connect", TestAFailedStartSaysCouldNotConnect},
+      {"a held floor reads connecting", TestAHeldFloorReadsConnecting},
       {"no post-quantum exits replaces the attempt", TestNoPostQuantumExitsReplacesTheAttempt},
       {"the tunnel-down lines keep their order", TestTheTunnelDownLinesKeepTheirOrder},
       {"no status claims nothing", TestNoStatusClaimsNothing},

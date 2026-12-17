@@ -1698,6 +1698,7 @@ gesture::ServiceFacts AppController::CurrentServiceFacts() const {
   f.routesInstalled = lastTunnelStatus_->routes_installed;
   f.wfpState = lastTunnelStatus_->wfp_state;
   f.stopReason = lastTunnelStatus_->stop_reason;
+  f.heldForReconnect = lastTunnelStatus_->held_for_reconnect;
   return f;
 }
 
@@ -1731,6 +1732,7 @@ tray::Facts AppController::CurrentTrayFacts() const {
     facts.routesInstalled = lastTunnelStatus_->routes_installed;
     facts.wfpState = lastTunnelStatus_->wfp_state;
     facts.failsafeStop = proto::IsFailsafeStop(lastTunnelStatus_->stop_reason);
+    facts.heldForReconnect = lastTunnelStatus_->held_for_reconnect;
   }
   // a held tap's own state, connecting or disconnected, until it settles
   const std::optional<health::State> held = HeldTrayHealth();
