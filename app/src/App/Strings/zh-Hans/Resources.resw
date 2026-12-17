@@ -11459,6 +11459,18 @@
     <value>系统</value>
     <comment>Used in Main/Account/Settings/SettingsForm-macOS.swift.</comment>
   </data>
+  <data name="system_stop_notice" xml:space="preserve">
+    <value>VPN 已被 Android 停止</value>
+    <comment>Label in the small square notice at the top right of the connect screen on Android, in the kill switch notice's spot, shown after Android stopped the VPN from outside the app (its VPN settings, or another VPN app took the slot) while the network stays disconnected: nothing turns the VPN back on until the person connects in the app. It sits in amber in a black box with square corners. Name Android as what stopped the VPN, and keep it short: the notice has very little room.</comment>
+  </data>
+  <data name="system_stop_notice_outside_app" xml:space="preserve">
+    <value>VPN 已在应用外关闭</value>
+    <comment>Label in the small square notice at the top right of the connect screen on iPhone, iPad and Mac, in the kill switch notice's spot, shown after the VPN was turned off outside the app (in Settings, in Control Center, or by another VPN) while the network stays disconnected: nothing turns the VPN back on until the person connects in the app. It sits in amber in a black box with square corners. Keep it short: the notice has very little room.</comment>
+  </data>
+  <data name="system_stop_notice_outside_app_accessibility" xml:space="preserve">
+    <value>VPN 已在应用外关闭。连接即可重新开启。</value>
+    <comment>What VoiceOver reads for the connect screen's system stop notice on iPhone, iPad and Mac (the notice reads "VPN turned off outside the app"): the VPN was turned off in Settings, in Control Center, or by another VPN, and it stays off until the person connects in the app. Use the same words as the notice for its first sentence.</comment>
+  </data>
   <data name="tao_amount_linux" xml:space="preserve">
     <value>{} TAO</value>
     <comment>A TAO amount with its unit (the gas key balance).</comment>
