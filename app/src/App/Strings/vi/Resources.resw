@@ -933,6 +933,10 @@
     <value>Windows không tải trình điều khiển mà tính năng chia đường hầm theo ứng dụng cần, nên quy tắc ứng dụng không áp dụng trên máy tính này. Các quy tắc ứng dụng của bạn vẫn được giữ lại.</value>
     <comment>Windows, App split rules sheet: the line under "Not available on this PC" when Windows did not load the driver per-app split tunneling needs for another reason than its signature (a security policy blocked it, or loading it failed). The user's app rules are kept. Keep Windows unchanged.</comment>
   </data>
+  <data name="app_split_unavailable_linux_note" xml:space="preserve">
+    <value>Hệ thống Linux này không hỗ trợ các quy tắc nftables mà tính năng loại trừ ứng dụng cần, nên các ứng dụng mở từ trình khởi chạy (ngoài VPN) vẫn ở trong VPN. Các trình khởi chạy của bạn vẫn được giữ lại.</value>
+    <comment>Linux, Exclude apps from the VPN sheet: the line under "Not available on this PC" (app_split_unavailable) when this Linux system cannot let excluded apps out of the VPN: its kernel rejects the nftables socket cgroupv2 match, nftables is not installed, or the kernel refused the rules. Apps opened from their (outside VPN) launchers then stay in the VPN; the launchers the user made are kept. The suffix in parentheses must match exclude_app_launcher_name, and launcher the word exclude_apps_launcher_note uses. Keep Linux and nftables unchanged.</comment>
+  </data>
   <data name="app_split_unavailable_unsigned_note" xml:space="preserve">
     <value>Chia đường hầm theo ứng dụng cần một trình điều khiển Windows mà Microsoft phải ký trước. Tính năng này sẽ có ngay khi trình điều khiển được ký. Các quy tắc ứng dụng của bạn được giữ lại và sẽ áp dụng khi đó.</value>
     <comment>Windows, App split rules sheet: the line under "Not available on this PC" when per-app split tunneling cannot work yet because its Windows driver is not signed by Microsoft (the app does not install it until it is, or Windows refused it). It will work once Microsoft signs the driver; the user's app rules are kept until then. Keep Windows and Microsoft unchanged.</comment>

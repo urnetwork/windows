@@ -933,6 +933,10 @@
     <value>Windows 没有加载按应用分流所需的驱动程序，因此应用规则在这台电脑上不生效。你的应用规则会保留。</value>
     <comment>Windows, App split rules sheet: the line under "Not available on this PC" when Windows did not load the driver per-app split tunneling needs for another reason than its signature (a security policy blocked it, or loading it failed). The user's app rules are kept. Keep Windows unchanged.</comment>
   </data>
+  <data name="app_split_unavailable_linux_note" xml:space="preserve">
+    <value>此 Linux 系统不支持排除应用所需的 nftables 规则，因此从（VPN 外）启动器打开的应用仍留在 VPN 内。你的启动器会保留。</value>
+    <comment>Linux, Exclude apps from the VPN sheet: the line under "Not available on this PC" (app_split_unavailable) when this Linux system cannot let excluded apps out of the VPN: its kernel rejects the nftables socket cgroupv2 match, nftables is not installed, or the kernel refused the rules. Apps opened from their (outside VPN) launchers then stay in the VPN; the launchers the user made are kept. The suffix in parentheses must match exclude_app_launcher_name, and launcher the word exclude_apps_launcher_note uses. Keep Linux and nftables unchanged.</comment>
+  </data>
   <data name="app_split_unavailable_unsigned_note" xml:space="preserve">
     <value>按应用分流需要一个先经 Microsoft 签名的 Windows 驱动程序。驱动程序签名后即可使用。你的应用规则会保留，届时生效。</value>
     <comment>Windows, App split rules sheet: the line under "Not available on this PC" when per-app split tunneling cannot work yet because its Windows driver is not signed by Microsoft (the app does not install it until it is, or Windows refused it). It will work once Microsoft signs the driver; the user's app rules are kept until then. Keep Windows and Microsoft unchanged.</comment>

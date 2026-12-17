@@ -941,6 +941,10 @@
     <value>Windows heeft het stuurprogramma dat split tunneling per app nodig heeft niet geladen, dus app-regels gelden niet op deze pc. Je app-regels blijven bewaard.</value>
     <comment>Windows, App split rules sheet: the line under "Not available on this PC" when Windows did not load the driver per-app split tunneling needs for another reason than its signature (a security policy blocked it, or loading it failed). The user's app rules are kept. Keep Windows unchanged.</comment>
   </data>
+  <data name="app_split_unavailable_linux_note" xml:space="preserve">
+    <value>Dit Linux-systeem ondersteunt de nftables-regels niet die het uitsluiten van apps nodig heeft, dus apps die je vanuit hun starters (buiten VPN) opent, blijven in de VPN. Je starters blijven bewaard.</value>
+    <comment>Linux, Exclude apps from the VPN sheet: the line under "Not available on this PC" (app_split_unavailable) when this Linux system cannot let excluded apps out of the VPN: its kernel rejects the nftables socket cgroupv2 match, nftables is not installed, or the kernel refused the rules. Apps opened from their (outside VPN) launchers then stay in the VPN; the launchers the user made are kept. The suffix in parentheses must match exclude_app_launcher_name, and launcher the word exclude_apps_launcher_note uses. Keep Linux and nftables unchanged.</comment>
+  </data>
   <data name="app_split_unavailable_unsigned_note" xml:space="preserve">
     <value>Split tunneling per app heeft een Windows-stuurprogramma nodig dat Microsoft eerst moet ondertekenen. Het komt zodra het stuurprogramma is ondertekend. Je app-regels blijven bewaard en gaan dan in.</value>
     <comment>Windows, App split rules sheet: the line under "Not available on this PC" when per-app split tunneling cannot work yet because its Windows driver is not signed by Microsoft (the app does not install it until it is, or Windows refused it). It will work once Microsoft signs the driver; the user's app rules are kept until then. Keep Windows and Microsoft unchanged.</comment>

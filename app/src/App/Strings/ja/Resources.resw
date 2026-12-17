@@ -933,6 +933,10 @@
     <value>アプリごとのスプリット トンネリングに必要なドライバーを Windows が読み込まなかったため、この PC ではアプリのルールが適用されません。アプリのルールは保存されています。</value>
     <comment>Windows, App split rules sheet: the line under "Not available on this PC" when Windows did not load the driver per-app split tunneling needs for another reason than its signature (a security policy blocked it, or loading it failed). The user's app rules are kept. Keep Windows unchanged.</comment>
   </data>
+  <data name="app_split_unavailable_linux_note" xml:space="preserve">
+    <value>このLinuxシステムはアプリの除外に必要なnftablesのルールに対応していないため、（VPN外）ランチャーから開いたアプリはVPN内にとどまります。ランチャーはそのまま残ります。</value>
+    <comment>Linux, Exclude apps from the VPN sheet: the line under "Not available on this PC" (app_split_unavailable) when this Linux system cannot let excluded apps out of the VPN: its kernel rejects the nftables socket cgroupv2 match, nftables is not installed, or the kernel refused the rules. Apps opened from their (outside VPN) launchers then stay in the VPN; the launchers the user made are kept. The suffix in parentheses must match exclude_app_launcher_name, and launcher the word exclude_apps_launcher_note uses. Keep Linux and nftables unchanged.</comment>
+  </data>
   <data name="app_split_unavailable_unsigned_note" xml:space="preserve">
     <value>アプリごとのスプリット トンネリングには、先に Microsoft の署名が必要な Windows ドライバーが必要です。ドライバーが署名され次第、利用できるようになります。アプリのルールは保存され、そのときに適用されます。</value>
     <comment>Windows, App split rules sheet: the line under "Not available on this PC" when per-app split tunneling cannot work yet because its Windows driver is not signed by Microsoft (the app does not install it until it is, or Windows refused it). It will work once Microsoft signs the driver; the user's app rules are kept until then. Keep Windows and Microsoft unchanged.</comment>
