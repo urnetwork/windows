@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <array>
 #include <cctype>
+#include <chrono>
 #include <cstdint>
 #include <fstream>
 #include <iostream>
@@ -240,8 +241,22 @@ void Decisions() {
 void ReleaseSignaturesBasics() {
   Check(kSigState == SigState::State1,
         "since release A+1 the helper demands Ed25519 (State1), as connect/releasesig's DefaultPolicy");
-  Check(kRequireBothFrom == "2027.1.7",
-        "both signatures from release A's date (2026.12.10) plus 28 days, as connect/releasesig's DefaultPolicy");
+  Check(kBothAfterReleaseADays == 28, "both signatures 28 days after release A (owner 2026-12-17)");
+  Check(!kReleaseA.empty(),
+        "kReleaseA is empty: fill in the day release A landed (connect/releasesig ReleaseA) before release A+1 merges");
+  Check(!RequireBothFrom().empty() && RequireBothFrom() == BothFrom(kReleaseA),
+        "RequireBothFrom() is kReleaseA plus 28 days: \"" + RequireBothFrom() + "\"");
+  // years far from release A, so no row can be the built-in day
+  for (const auto& [releaseA, want] : std::vector<std::pair<std::string_view, std::string_view>>{
+           {"2030.12.16", "2031.1.13"}, {"2030.12.23", "2031.1.20"}, {"2030.12.31", "2031.1.28"},
+           {"2031.1.4", "2031.2.1"}, {"2031.2.1", "2031.3.1"}, {"2032.2.1", "2032.2.29"}, {"2032.2.10", "2032.3.9"},
+           // not a day written yyyy.m.d
+           {"", ""}, {"2030.12", ""}, {"2030.12.23.1", ""}, {"v2030.12.23", ""}, {"2030.12.23-1127000000", ""},
+           {"2030.12.03", ""}, {"2030.2.30", ""}, {"2030.13.1", ""}, {"2030.0.1", ""}, {"2030.12.+3", ""},
+           {"30.12.23", ""}, {"2030.12.a", ""}, {"2030..23", ""}, {"2030.12.", ""}, {".12.23", ""}}) {
+    Check(BothFrom(releaseA) == want,
+          "BothFrom(\"" + std::string(releaseA) + "\") is \"" + BothFrom(releaseA) + "\", want \"" + std::string(want) + "\"");
+  }
   const auto& keys = ReleaseKeys();
   Check(keys.size() == 4, "four built-in keys: a daily key and a spare of each kind");
   Check(keys[0].kind == "ed25519" && keys[0].publicKey.size() == 32 &&
@@ -267,20 +282,39 @@ void ReleaseSignaturesBasics() {
   }
 }
 
-// What the helper decides with its built-in kSigState and kRequireBothFrom,
+// A release version's day moved by `days` (yyyy.m.d, unpadded).
+std::string AddDays(std::string_view version, int days) {
+  const auto parts = ParseReleaseVersion(version);
+  if (!parts) return "";
+  const std::chrono::year_month_day day{std::chrono::year{static_cast<int>((*parts)[0])},
+                                        std::chrono::month{static_cast<unsigned>((*parts)[1])},
+                                        std::chrono::day{static_cast<unsigned>((*parts)[2])}};
+  const std::chrono::year_month_day moved{std::chrono::sys_days{day} + std::chrono::days{days}};
+  return std::to_string(static_cast<int>(moved.year())) + "." + std::to_string(static_cast<unsigned>(moved.month())) +
+         "." + std::to_string(static_cast<unsigned>(moved.day()));
+}
+
+// What the helper decides with its built-in kSigState and RequireBothFrom(),
 // as ApplyUpdate.cpp calls it: a release without a good Ed25519 signature is
 // refused (State0 let it through on GitHub's SHA-256), one signed with
-// Ed25519 alone installs before kRequireBothFrom, and from that date on the
-// state applied is State2, so ML-DSA-87 is demanded too.
+// Ed25519 alone installs before RequireBothFrom(), and from that date on the
+// state applied is State2, so ML-DSA-87 is demanded too. Every date follows
+// from kReleaseA.
 void BuiltInPolicy() {
   using V = SignatureVerdict;
-  const auto decide = [](const std::vector<TrustedKey>& keys, std::string_view version,
-                         const std::optional<std::string>& sums, const std::optional<std::string>& sig,
-                         std::string_view file) {
-    return CheckReleaseSignatures(keys, kSigState, kRequireBothFrom, version, sums, sig, std::nullopt, file, kAssetSha);
+  const std::string from = RequireBothFrom();
+  if (from.empty()) {
+    Check(false, "built in: no RequireBothFrom() while kReleaseA is empty");
+    return;
+  }
+  const auto decide = [&from](const std::vector<TrustedKey>& keys, std::string_view version,
+                              const std::optional<std::string>& sums, const std::optional<std::string>& sig,
+                              std::string_view file) {
+    return CheckReleaseSignatures(keys, kSigState, from, version, sums, sig, std::nullopt, file, kAssetSha);
   };
   const auto msi = [](std::string_view version) { return "URnetwork-" + std::string(version) + "-x64.msi"; };
-  const std::string version = "2026.12.24-1121000000";
+  // a release the day after release A
+  const std::string version = AddDays(kReleaseA, 1) + "-1121000000";
   const std::string sums = std::string(kAssetSha) + "  " + msi(version) + "\n";
   Check(decide(ReleaseKeys(), version, std::nullopt, std::nullopt, msi(version)).verdict == V::Refused,
         "built in: a release without SHA256SUMS is refused");
@@ -292,16 +326,17 @@ void BuiltInPolicy() {
       {"ed25519", "0000000000000000", std::vector<std::uint8_t>(kTestKey.begin(), kTestKey.end())}};
   const ReleaseSignaturesCheck signedBefore = decide(testKeys, "2026.11.25", kSums, kSig, kAsset);
   Check(signedBefore.verdict == V::Verified && signedBefore.log.find("ed25519 good, ml-dsa-87 missing (state 1)") != std::string::npos,
-        "built in: Ed25519 alone installs before kRequireBothFrom: " + signedBefore.log);
+        "built in: Ed25519 alone installs before RequireBothFrom(): " + signedBefore.log);
 
-  const ReleaseSignaturesCheck dayBefore = decide(ReleaseKeys(), "2027.1.6-1130000000", std::nullopt, std::nullopt, msi("2027.1.6-1130000000"));
-  Check(dayBefore.log.find("(state 1)") != std::string::npos && dayBefore.log.find("at or above") == std::string::npos,
-        "built in: the day before kRequireBothFrom is State1: " + dayBefore.log);
-  for (std::string_view from : {"2027.1.7", "2027.1.7-1130100000", "2027.2.1-1133000000"}) {
-    const ReleaseSignaturesCheck check = decide(ReleaseKeys(), from, std::nullopt, std::nullopt, msi(from));
-    Check(check.verdict == V::Refused && check.log.find("at or above 2027.1.7") != std::string::npos &&
+  const std::string dayBefore = AddDays(from, -1) + "-1130000000";
+  const ReleaseSignaturesCheck before = decide(ReleaseKeys(), dayBefore, std::nullopt, std::nullopt, msi(dayBefore));
+  Check(before.log.find("(state 1)") != std::string::npos && before.log.find("at or above") == std::string::npos,
+        "built in: the day before RequireBothFrom() is State1: " + before.log);
+  for (const std::string& onOrAfter : {from, from + "-1130100000", AddDays(from, 25) + "-1133000000"}) {
+    const ReleaseSignaturesCheck check = decide(ReleaseKeys(), onOrAfter, std::nullopt, std::nullopt, msi(onOrAfter));
+    Check(check.verdict == V::Refused && check.log.find("at or above " + from) != std::string::npos &&
               check.log.find("(state 2)") != std::string::npos,
-          "built in: " + std::string(from) + " is State2: " + check.log);
+          "built in: " + onOrAfter + " is State2: " + check.log);
   }
 }
 
@@ -374,6 +409,8 @@ int main(int argc, char** argv) {
   ReleaseSignaturesBasics();
   BuiltInPolicy();
   if (argc > 1) SharedCases(argv[1]);
+  // tests/update_signature_test.go checks this against kReleaseA plus 28 days
+  std::cout << "require-both-from " << RequireBothFrom() << "\n";
   std::cout << (gFailures == 0 ? "PASS" : "FAIL") << " update-signature-tests: " << gCases << " checks, "
             << gFailures << " failures\n";
   return gFailures == 0 ? 0 : 1;

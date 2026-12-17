@@ -18,10 +18,11 @@
 //     hex. A line with an unknown kind or key is skipped.
 //   - A repeated line, a bad line, another first line, or a file over 64 KiB
 //     makes SHA256SUMS.sigs unreadable.
-//   - What the helper demands is built in (kSigState, kRequireBothFrom), the
-//     same as connect/releasesig's DefaultPolicy: since release A+1 a good
-//     Ed25519 signature (State1), with a missing or bad ML-DSA-87 one only
-//     logged, and both for a release dated kRequireBothFrom or later.
+//   - What the helper demands is built in (kSigState, kReleaseA), the same as
+//     connect/releasesig's DefaultPolicy: since release A+1 a good Ed25519
+//     signature (State1), with a missing or bad ML-DSA-87 one only logged,
+//     and both for a release dated RequireBothFrom() or later: release A's
+//     day plus 28 days.
 //
 // ML-DSA-87 is mldsa-native's (third_party/mldsa-native, verify only).
 // Ed25519 is UpdateSignature.h's.
@@ -30,6 +31,7 @@
 #pragma once
 
 #include <array>
+#include <chrono>
 #include <cstdint>
 #include <cstring>
 #include <optional>
@@ -57,11 +59,52 @@ enum class SigState {
 };
 
 // Built in, one constant per release, the same as connect/releasesig's
-// DefaultPolicy. kRequireBothFrom: a release at or above this version
-// (yyyy.m.d) needs both signatures whatever kSigState says; release A's date
-// (2026.12.10) plus 28 days.
+// DefaultPolicy. Release A is v2026.12.16-1126789500, the first store release
+// that checks ML-DSA-87. kReleaseA is the day it landed (yyyy.m.d, UTC,
+// unpadded): the later of the App Store's approval and Play production at
+// 100%, connect/releasesig's ReleaseA. It is the only date the helper names
+// (owner 2026-12-17: "A + 28 days, from A's real date"): fill it in when A
+// lands, before A+1 merges; until then the tests fail. A release at or above
+// RequireBothFrom() needs both signatures whatever kSigState says.
 inline constexpr SigState kSigState = SigState::State1;
-inline constexpr std::string_view kRequireBothFrom = "2027.1.7";
+inline constexpr std::string_view kReleaseA = "";
+inline constexpr int kBothAfterReleaseADays = 28;
+
+// The day `releaseA` names plus kBothAfterReleaseADays, as a release version
+// (yyyy.m.d, unpadded, as warpctl writes it); "" when `releaseA` is not a day
+// written that way.
+inline std::string BothFrom(std::string_view releaseA) {
+  std::array<unsigned, 3> numbers{};
+  std::size_t part = 0;
+  std::size_t digits = 0;
+  for (std::size_t i = 0; i <= releaseA.size(); ++i) {
+    const char c = i < releaseA.size() ? releaseA[i] : '.';
+    if (c >= '0' && c <= '9') {
+      // no leading zero in the month or the day
+      if (part > 0 && digits == 0 && c == '0') return "";
+      if (++digits > (part == 0 ? 4u : 2u)) return "";
+      numbers[part] = numbers[part] * 10 + static_cast<unsigned>(c - '0');
+      continue;
+    }
+    if (c != '.' || (part == 0 ? digits != 4 : digits == 0) || part > 2) return "";
+    if (i == releaseA.size()) {
+      if (part != 2) return "";
+      break;
+    }
+    ++part;
+    digits = 0;
+  }
+  const std::chrono::year_month_day day{std::chrono::year{static_cast<int>(numbers[0])}, std::chrono::month{numbers[1]},
+                                        std::chrono::day{numbers[2]}};
+  if (!day.ok()) return "";
+  const std::chrono::year_month_day both{std::chrono::sys_days{day} + std::chrono::days{kBothAfterReleaseADays}};
+  return std::to_string(static_cast<int>(both.year())) + "." + std::to_string(static_cast<unsigned>(both.month())) +
+         "." + std::to_string(static_cast<unsigned>(both.day()));
+}
+
+// From this release version (yyyy.m.d) on, both signatures are demanded:
+// release A's day plus 28 days; "" while kReleaseA is.
+inline std::string RequireBothFrom() { return BothFrom(kReleaseA); }
 
 struct TrustedKey {
   std::string kind;   // "ed25519" or "ml-dsa-87"

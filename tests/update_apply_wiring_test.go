@@ -240,7 +240,7 @@ func checkApplyUpdate(apply string) []string {
 		regexp.QuoteMeta("std::tuple{update::kSumsSignatureAssetName, &selection.sumsSignatureUrl, &sumsSignature},"),
 		regexp.QuoteMeta("std::tuple{update::kSumsSignaturesAssetName, &selection.sumsSignaturesUrl, &sumsSignatures}}) {"),
 		regexp.QuoteMeta("return refuse(Refusal::Download,"),
-		regexp.QuoteMeta("update::ReleaseKeys(), update::kSigState, update::kRequireBothFrom, selection.version, sums, sumsSignature,"),
+		regexp.QuoteMeta("update::ReleaseKeys(), update::kSigState, update::RequireBothFrom(), selection.version, sums, sumsSignature,"),
 		regexp.QuoteMeta("sumsSignatures, selection.assetName, actual);"),
 		regexp.QuoteMeta("case update::SignatureVerdict::Refused:"),
 		regexp.QuoteMeta("return refuse(Refusal::Signature, signature.reason);"),

@@ -739,7 +739,7 @@ int ApplyUpdate(std::wstring_view tagArgument) {
     *into = std::move(bytes);
   }
   const update::ReleaseSignaturesCheck signature = update::CheckReleaseSignatures(
-      update::ReleaseKeys(), update::kSigState, update::kRequireBothFrom, selection.version, sums, sumsSignature,
+      update::ReleaseKeys(), update::kSigState, update::RequireBothFrom(), selection.version, sums, sumsSignature,
       sumsSignatures, selection.assetName, actual);
   log.Line("{}", signature.log);
   switch (signature.verdict) {

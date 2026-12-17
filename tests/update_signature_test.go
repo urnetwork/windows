@@ -14,6 +14,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 )
 
 // The update's second signature check (Common/UpdateSignature.h), compiled
@@ -202,7 +203,10 @@ func TestReleaseSignaturesNegativeControls(t *testing.T) {
 			return strings.Replace(s, "kSigState = SigState::State1;", "kSigState = SigState::State0;", 1)
 		},
 		"no date from which both are demanded": func(s string) string {
-			return strings.Replace(s, `kRequireBothFrom = "2027.1.7";`, `kRequireBothFrom = "";`, 1)
+			return strings.Replace(s, "inline std::string RequireBothFrom() { return BothFrom(kReleaseA); }", `inline std::string RequireBothFrom() { return ""; }`, 1)
+		},
+		"both demanded sooner than 28 days after release A": func(s string) string {
+			return strings.Replace(s, "kBothAfterReleaseADays = 28;", "kBothAfterReleaseADays = 27;", 1)
 		},
 	}
 	for name, mutate := range controls {
@@ -264,5 +268,107 @@ func TestReleaseSignaturesBuiltInKeys(t *testing.T) {
 	today, _ := base64.StdEncoding.DecodeString("Qm4V/UTZcuIRMFJuAzDhxf2CK6ycwxF0HFOcFhXBIYQ=")
 	if releaseKeyId("ed25519", today) != "77c9bf1d670fbaf9" {
 		t.Fatal("today's Ed25519 key id")
+	}
+}
+
+// headerReleaseA is the helper's kReleaseA, or the test stops: release A+1
+// merges only once release A has landed and its day is filled in (owner
+// 2026-12-17: "A + 28 days, from A's real date").
+func headerReleaseA(t *testing.T, header string) string {
+	t.Helper()
+	found := regexp.MustCompile(`(?m)^inline constexpr std::string_view kReleaseA = "([^"]*)";$`).FindAllStringSubmatch(header, -1)
+	if len(found) != 1 {
+		t.Fatalf("want one kReleaseA in ReleaseSignatures.h, found %d", len(found))
+	}
+	if found[0][1] == "" {
+		t.Fatal("kReleaseA is empty: fill in the day release A landed (connect/releasesig ReleaseA) before release A+1 merges")
+	}
+	return found[0][1]
+}
+
+// The helper demands both signatures from exactly release A's day plus 28
+// days, as the program it builds says, and kReleaseA is connect/releasesig's
+// ReleaseA when that checkout sits beside this one (the build machine's layout
+// and the developers'). kReleaseA is the only date: nothing else in the
+// helper's code or its tests names the both-signatures day the 12-10 plan
+// assumed, kReleaseA's day or the day it gives.
+func TestReleaseSignaturesReleaseADay(t *testing.T) {
+	root := repositoryRoot(t)
+	headerPath := filepath.Join(root, "app", "src", "Common", "ReleaseSignatures.h")
+	data, err := os.ReadFile(headerPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	header := string(data)
+	releaseA := headerReleaseA(t, header)
+	day, err := time.Parse("2006.1.2", releaseA)
+	if err != nil || day.Format("2006.1.2") != releaseA {
+		t.Fatalf("kReleaseA %q is not a day written yyyy.m.d: %v", releaseA, err)
+	}
+	both := day.AddDate(0, 0, 28).Format("2006.1.2")
+
+	output, err := updateSignatureRun(t, nil)
+	if err != nil {
+		t.Fatalf("update signature tests: %v\n%s", err, output)
+	}
+	if !strings.Contains("\n"+string(output), "\nrequire-both-from "+both+"\n") {
+		t.Fatalf("the helper does not demand both from %s, release A %s plus 28 days:\n%s", both, releaseA, output)
+	}
+
+	connectKeys := filepath.Join(root, "..", "connect", "releasesig", "keys.go")
+	if connect, err := os.ReadFile(connectKeys); err == nil {
+		found := regexp.MustCompile(`(?m)^const ReleaseA = "([^"]*)"$`).FindStringSubmatch(string(connect))
+		if found == nil || found[1] != releaseA {
+			t.Fatalf("kReleaseA %q differs from %s's ReleaseA %v", releaseA, connectKeys, found)
+		}
+	} else {
+		t.Logf("no connect checkout beside this one (%v); kReleaseA not compared with connect/releasesig", err)
+	}
+
+	stale := []string{"2027.1.7", `"` + releaseA + `"`, `"` + both + `"`, "kRequireBothFrom"}
+	dayLiteral := regexp.MustCompile(`"v?\d{4}\.\d{1,2}\.\d{1,2}`)
+	var checked int
+	for _, dir := range []string{filepath.Join(root, "app", "src"), filepath.Join(root, "app", "tools"), filepath.Join(root, "tests")} {
+		err := filepath.WalkDir(dir, func(path string, entry os.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			if entry.IsDir() {
+				if name := entry.Name(); strings.HasPrefix(name, ".") || name == "testdata" {
+					return filepath.SkipDir
+				}
+				return nil
+			}
+			switch filepath.Ext(path) {
+			case ".h", ".cpp", ".go":
+			default:
+				return nil
+			}
+			data, err := os.ReadFile(path)
+			if err != nil {
+				return err
+			}
+			checked++
+			for i, line := range strings.Split(string(data), "\n") {
+				if strings.Contains(line, "stale := ") || strings.HasPrefix(line, "inline constexpr std::string_view kReleaseA = ") {
+					continue
+				}
+				if path == headerPath && dayLiteral.MatchString(line) {
+					t.Errorf("%s:%d: a release day other than kReleaseA's: %s", path, i+1, strings.TrimSpace(line))
+				}
+				for _, date := range stale {
+					if strings.Contains(line, date) {
+						t.Errorf("%s:%d: names %s; derive it from kReleaseA", path, i+1, date)
+					}
+				}
+			}
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if checked < 20 {
+		t.Fatalf("checked %d files; the walk did not reach the sources", checked)
 	}
 }
