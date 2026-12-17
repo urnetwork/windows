@@ -86,7 +86,7 @@
   </data>
   <data name="account_too_many_tries" xml:space="preserve">
     <value>Demasiadas tentativas. Tente novamente mais tarde.</value>
-    <comment>Email change and payout wallet disconnect: too many requests or codes were sent (rate limited); the person tries again later.</comment>
+    <comment>Email change, payout wallet disconnect, and the sign-in verify step (a 429: the sdk's VerifyRefusalKindForError too_many_tries): too many requests or codes were sent (rate limited); the person tries again later.</comment>
   </data>
   <data name="active_extenders" xml:space="preserve">
     <value>Extensores ativos</value>
@@ -9282,6 +9282,10 @@ conteúdo do mundo</value>
     <value>Já tem o Pro, por isso não foi cobrado nada. Faça a gestão da sua subscrição na sua conta.</value>
     <comment>Checkout (ur.io's payment screens; the plan purchase in the F-Droid and dapp Android builds; the upgrade sheet in the macOS direct download, Windows and Linux): the server refused a new subscription because the network already has an active Pro subscription (error.code already_subscribed). Nothing was charged.</comment>
   </data>
+  <data name="site_payment_error_network" xml:space="preserve">
+    <value>Não foi possível estabelecer ligação. Verifique a sua ligação à internet e tente novamente.</value>
+    <comment>A call that got no answer (offline, timed out, or blocked by the network). ur.io: the pay page (/app/pay-sheet), the Pro upgrade sheet, and the sign-in verify step. Apps: the sign-in verify step, when the code was not checked because the call got no answer (the sdk's VerifyRefusalKindForError unreachable).</comment>
+  </data>
   <data name="site_payment_error_plan_unavailable" xml:space="preserve">
     <value>Este plano não está disponível de momento. Tente novamente mais tarde.</value>
     <comment>Checkout (ur.io's payment screens; the plan purchase in the F-Droid and dapp Android builds; the upgrade sheet in the macOS direct download, Windows and Linux): the server cannot sell this Pro plan right now (error.code plan_unavailable: no price or product is configured for it). Nothing was charged.</comment>
@@ -10105,6 +10109,18 @@ como ela deveria ser.</value>
   <data name="system" xml:space="preserve">
     <value>Sistema</value>
     <comment>Used in Main/Account/Settings/SettingsForm-macOS.swift.</comment>
+  </data>
+  <data name="system_stop_notice" xml:space="preserve">
+    <value>VPN interrompida pelo Android</value>
+    <comment>Label in the small square notice at the top right of the connect screen on Android, in the kill switch notice's spot, shown after Android stopped the VPN from outside the app (its VPN settings, or another VPN app took the slot) while the network stays disconnected: nothing turns the VPN back on until the person connects in the app. It sits in amber in a black box with square corners. Name Android as what stopped the VPN, and keep it short: the notice has very little room.</comment>
+  </data>
+  <data name="system_stop_notice_outside_app" xml:space="preserve">
+    <value>VPN desativada fora da aplicação</value>
+    <comment>Label in the small square notice at the top right of the connect screen on iPhone, iPad and Mac, in the kill switch notice's spot, shown after the VPN was turned off outside the app (in Settings, in Control Center, or by another VPN) while the network stays disconnected: nothing turns the VPN back on until the person connects in the app. It sits in amber in a black box with square corners. Keep it short: the notice has very little room.</comment>
+  </data>
+  <data name="system_stop_notice_outside_app_accessibility" xml:space="preserve">
+    <value>VPN desativada fora da aplicação. Ligue-se para a voltar a ativar.</value>
+    <comment>What VoiceOver reads for the connect screen's system stop notice on iPhone, iPad and Mac (the notice reads "VPN turned off outside the app"): the VPN was turned off in Settings, in Control Center, or by another VPN, and it stays off until the person connects in the app. Use the same words as the notice for its first sentence.</comment>
   </data>
   <data name="tao_amount_linux" xml:space="preserve">
     <value>{} TAO</value>
