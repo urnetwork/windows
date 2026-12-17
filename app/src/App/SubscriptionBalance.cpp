@@ -56,6 +56,7 @@ SubscriptionBalanceStore::~SubscriptionBalanceStore() {
   if (backgroundTimer_) backgroundTimer_.Stop();
   if (confirmTimer_) confirmTimer_.Stop();
   if (settleTimer_) settleTimer_.Stop();
+  if (readDeadlineTimer_) readDeadlineTimer_.Stop();
 }
 
 void SubscriptionBalanceStore::Initialize(
@@ -79,6 +80,16 @@ void SubscriptionBalanceStore::Initialize(
     Settle();
   });
 
+  // a balance read's deadline: 20 s and then a verdict. An answer that never
+  // comes back fails the read here, and the next poll or Try again starts
+  // another (BalanceReadGate.h)
+  readDeadlineTimer_ = queue_.CreateTimer();
+  readDeadlineTimer_.Interval(std::chrono::milliseconds(kBalanceReadDeadlineMillis));
+  readDeadlineTimer_.IsRepeating(false);
+  readDeadlineTimer_.Tick([this](auto const&, auto const&) {
+    ExpireRead(readDeadlineRead_);
+  });
+
   confirmTimer_ = queue_.CreateTimer();
   confirmTimer_.Interval(kConfirmInterval);
   confirmTimer_.Tick([this](auto const&, auto const&) {
@@ -97,7 +108,10 @@ void SubscriptionBalanceStore::Initialize(
 void SubscriptionBalanceStore::Start() {
   started_ = true;
   ++generation_;
-  loading_ = false;
+  // the generation bump drops a read in flight; this session's first read
+  // starts at once
+  readGate_.Reset();
+  if (readDeadlineTimer_) readDeadlineTimer_.Stop();
   timedOut_ = false;
   trialLoading_ = false;
   trialRead_ = false;
@@ -139,7 +153,8 @@ void SubscriptionBalanceStore::Start() {
 void SubscriptionBalanceStore::Stop() {
   started_ = false;
   ++generation_;  // any fetch still in flight is dropped
-  loading_ = false;
+  readGate_.Reset();
+  if (readDeadlineTimer_) readDeadlineTimer_.Stop();
   trialLoading_ = false;
   trialRead_ = false;
   detailsLoading_ = false;
@@ -380,12 +395,17 @@ void SubscriptionBalanceStore::TrackStoredJwt() {
 }
 
 bool SubscriptionBalanceStore::SyncPlan() {
+  const bool lastReadFailed = proTracker_.getLastReadFailed();
   const planview::PlanView planView =
-      planview::PlanViewFor(proTracker_.getShownPlan(), proTracker_.getLastReadFailed());
+      planview::PlanViewFor(proTracker_.getShownPlan(), lastReadFailed);
   const bool isPro = proTracker_.getIsPro();
-  const bool changed = snapshot_.planView != planView || snapshot_.isPro != isPro;
+  // the figures' failure too: a Pro claim's plan stays Pro through a failed
+  // first read, and only the figures show it
+  const bool changed = snapshot_.planView != planView || snapshot_.isPro != isPro ||
+                       snapshot_.lastReadFailed != lastReadFailed;
   snapshot_.planView = planView;
   snapshot_.isPro = isPro;
+  snapshot_.lastReadFailed = lastReadFailed;
   return changed;
 }
 
@@ -394,10 +414,20 @@ void SubscriptionBalanceStore::Fetch() {
   // rather than at login. subscriptionBalance is authenticated, and this call
   // site has a BACKGROUND POLLER behind it - so unguarded it was a repeating
   // unauthenticated request, not a one-off.
-  if (loading_ || !sdk_.IsLoggedIn()) return;
+  if (!sdk_.IsLoggedIn()) return;
+  // one read in flight: its answer, or its deadline, serves a caller meanwhile
+  const uint64_t read = readGate_.Begin();
+  if (read == 0) return;
   // the plan cards' trial, until the server has stated it this session
   FetchStripeTrial();
-  loading_ = true;
+  // 20 s and then a verdict. An answer that never comes back (a callback the
+  // sdk dropped, a TryEnqueue that did not queue) fails the read at its
+  // deadline, and the next poll or Try again starts another
+  readDeadlineRead_ = read;
+  if (readDeadlineTimer_) {
+    readDeadlineTimer_.Stop();
+    readDeadlineTimer_.Start();
+  }
   const uint32_t generation = generation_;
   auto queue = queue_;
   // the storefront variant of the balance call: the same balance plus the
@@ -405,20 +435,23 @@ void SubscriptionBalanceStore::Fetch() {
   // storefront on the desktop, so the server resolves the tier from billing
   // or the request's country (an estimate until the card's country is known).
   sdk_.api().subscriptionBalanceForStorefront(
-      "", [this, queue, generation](std::optional<urnet::SubscriptionBalanceResult> result,
-                                    std::optional<std::string> err) {
+      "", [this, queue, generation, read](std::optional<urnet::SubscriptionBalanceResult> result,
+                                          std::optional<std::string> err) {
         // sdk callback thread: only marshal (the store lives for the process,
         // owned by AppController)
-        queue.TryEnqueue([this, generation, result = std::move(result),
+        queue.TryEnqueue([this, generation, read, result = std::move(result),
                           err = std::move(err)] {
           if (generation != generation_) return;  // logout superseded this fetch
-          loading_ = false;
-          if (err || !result) {
-            if (err) LogWarn("balance: fetch failed: {}", *err);
-            // keep the last snapshot; the poll retries. Before the server's
-            // first answer the plan turns Failed, with Try again, never Free
-            proTracker_.balanceFailed();
-            if (SyncPlan()) Publish();
+          const bool ok = !err && result;
+          if (err) LogWarn("balance: fetch failed: {}", *err);
+          const BalanceReadGate::Answer answer = readGate_.Answered(read, ok);
+          // the deadline is the read in flight's: it stops once that one answered
+          if (!readGate_.InFlight() && readDeadlineTimer_) readDeadlineTimer_.Stop();
+          // a failure its deadline reported already, or a balance older than
+          // the one shown
+          if (answer == BalanceReadGate::Answer::Drop) return;
+          if (!ok) {
+            NoteReadFailed();
             Settle();
             return;
           }
@@ -426,6 +459,21 @@ void SubscriptionBalanceStore::Fetch() {
           Settle();
         });
       });
+}
+
+void SubscriptionBalanceStore::ExpireRead(uint64_t read) {
+  if (!readGate_.Expire(read)) return;
+  LogWarn("balance: fetch failed: no answer after {}s", kBalanceReadDeadlineMillis / 1000);
+  NoteReadFailed();
+  Settle();
+}
+
+void SubscriptionBalanceStore::NoteReadFailed() {
+  // keep the last snapshot; the poll retries. Before the server's first
+  // answer the plan turns Failed, with Try again, never Free, and the figures
+  // turn Failed with it (a Pro claim's plan stays Pro: the figures alone)
+  proTracker_.balanceFailed();
+  if (SyncPlan()) Publish();
 }
 
 void SubscriptionBalanceStore::FetchStripeTrial() {

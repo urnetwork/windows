@@ -34,6 +34,12 @@
 // after a purchase until the network jwt renews: the plan reads Loading, or
 // Failed once a fetch failed, and offers no upgrade (support inbox 4074).
 //
+// One fetch is in flight at a time, with a 20 s deadline (BalanceReadGate.h):
+// a fetch with no answer by then counts as failed, so the plan and the figures
+// show the failure with Try again and the next fetch may start. A lost answer
+// used to keep every later fetch out for the session, and the figures on
+// "0 B" (monitor alert 213).
+//
 // Threading: all public methods run on the UI thread; SDK callbacks marshal
 // back through the DispatcherQueue. The change handler fires on the UI thread.
 //
@@ -49,6 +55,7 @@
 
 #include <winrt/Microsoft.UI.Dispatching.h>
 
+#include "BalanceReadGate.h"
 #include "CardPaymentReport.h"
 #include "ConfirmationPollGate.h"
 #include "CryptoPayPresentation.h"
@@ -71,6 +78,11 @@ struct BalanceSnapshot {
   // Free as the server answered (Pro also by the stored jwt's claim before it
   // does), else Loading or Failed, never Free. isPro is its being Pro.
   planview::PlanView planView = planview::PlanView::Loading;
+  // The sdk's getLastReadFailed: a fetch failed, or ran past its deadline, and
+  // none has loaded since. With `loaded` it decides the figures' state
+  // (planview::FigureFor): a Pro claim's plan reads Pro, and only the figures
+  // show its failed first read.
+  bool lastReadFailed = false;
   // the current subscription's store family (urnet::classifySubscriptionStore:
   // "stripe", "apple", "google", "crypto" for a year paid once in a coin,
   // "gift" for a gift code's year of Pro, "other"), "" without a subscription.
@@ -355,6 +367,13 @@ class SubscriptionBalanceStore {
 
  private:
   void Fetch();
+  // Read `read`'s deadline passed: when it is still the read in flight it is
+  // given up as failed (BalanceReadGate::Expire), as an error answer is.
+  void ExpireRead(uint64_t read);
+  // A fetch failed (an error, no result, or its deadline): the last snapshot
+  // stays, and the sdk's decision turns the plan and the figures failed until
+  // a balance loads.
+  void NoteReadFailed();
   // The yearly plan's free trial from the server's Stripe prices
   // (Api::stripePrices, read by urnet::stripeYearlyTrialDays) into
   // snapshot_.tier.yearlyTrialDays: asked with each balance fetch until the
@@ -392,8 +411,8 @@ class SubscriptionBalanceStore {
   void StopConfirmation(bool timedOut);
   // hands the stored jwt to proTracker_ (an empty read changes nothing)
   void TrackStoredJwt();
-  // snapshot_.planView and snapshot_.isPro as proTracker_ decides them now;
-  // whether either changed
+  // snapshot_.planView, snapshot_.isPro and snapshot_.lastReadFailed as
+  // proTracker_ decides them now; whether any changed
   bool SyncPlan();
   void Publish();
   // a fetch settled: run the FetchThen waiters
@@ -410,6 +429,10 @@ class SubscriptionBalanceStore {
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer backgroundTimer_{nullptr};
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer confirmTimer_{nullptr};
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer settleTimer_{nullptr};
+  // the balance read in flight, its deadline's timer and the read it fails
+  BalanceReadGate readGate_;
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer readDeadlineTimer_{nullptr};
+  uint64_t readDeadlineRead_ = 0;
   std::vector<std::function<void()>> settleWaiters_;  // FetchThen
   int64_t fetchSettledAtMillis_ = 0;
   ChangeHandler onChange_;
@@ -433,7 +456,6 @@ class SubscriptionBalanceStore {
   // method, read live)
   bool jwtGuest_ = false;
   bool serverGuest_ = false;
-  bool loading_ = false;    // one fetch in flight at a time
   bool timedOut_ = false;
   bool trialLoading_ = false;  // FetchStripeTrial in flight
   bool trialRead_ = false;     // the server answered this session's FetchStripeTrial

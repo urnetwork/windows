@@ -45,7 +45,8 @@ func TestBalanceStoreReadsTheServersTrial(t *testing.T) {
 		"snapshot_.tier.yearlyTrialDays=trialDays;",
 		"Publish();")
 	requireCryptoPayOrder(t, "SubscriptionBalanceStore::Fetch", body("void SubscriptionBalanceStore::Fetch("),
-		"if(loading_||!sdk_.IsLoggedIn())return;",
+		"if(!sdk_.IsLoggedIn())return;",
+		"constuint64_tread=readGate_.Begin();if(read==0)return;",
 		"FetchStripeTrial();",
 		"sdk_.api().subscriptionBalanceForStorefront(")
 	for _, signature := range []string{"void SubscriptionBalanceStore::Start(", "void SubscriptionBalanceStore::Stop("} {

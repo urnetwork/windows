@@ -1091,7 +1091,23 @@ void Onboarding::ApplyBandwidth() {
   if (!usageBar_) return;
   usageBar_->Update(balance_.usedByteCount, balance_.pendingByteCount,
                     balance_.availableByteCount);
-  dailyValue_.Text(H(FormatByteCountCompact(balance_.startBalanceByteCount)));
+  // the daily balance once a snapshot has landed, its state before
+  // (planview::FigureFor), never an invented "0 B" (monitor alert 213)
+  switch (planview::FigureFor(balance_.loaded, balance_.lastReadFailed, Sdk().IsLoggedIn())) {
+    case planview::FigureView::Figure:
+      rows::ApplyFieldState(dailyValue_, rows::FieldState::Loaded,
+                            H(FormatByteCountCompact(balance_.startBalanceByteCount)));
+      break;
+    case planview::FigureView::Loading:
+      rows::ApplyFieldState(dailyValue_, rows::FieldState::Loading);
+      break;
+    case planview::FigureView::Failed:
+      rows::ApplyFieldState(dailyValue_, rows::FieldState::Failed);
+      break;
+    case planview::FigureView::NoSession:
+      rows::ApplyFieldState(dailyValue_, rows::FieldState::NoSession);
+      break;
+  }
   if (0 < balance_.startBalanceByteCount) {
     const std::wstring amount = FormatDailyAllowance(balance_.startBalanceByteCount);
     dailyLine_.Text(hstring{Format("default_daily_data", amount)});

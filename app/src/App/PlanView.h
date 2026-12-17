@@ -6,7 +6,8 @@
 // balance read is on its way, Something went wrong with Try again once a read
 // failed. Only a plan the server said is Free offers the upgrade. In December
 // 2025 the balance read failed under database load and the apps showed paying
-// networks Free with the upgrade (support inbox 4074).
+// networks Free with the upgrade (support inbox 4074). The balance figures
+// under the plan follow the same decision (FigureFor).
 //
 // Header-only and WinRT-free: tools/plan-view-tests.cpp runs it.
 //
@@ -69,6 +70,37 @@ constexpr bool OffersRetry(PlanView planView, bool guest) {
 // server said is Free. Never while the plan is unknown.
 constexpr bool OffersUpgrade(PlanView planView, bool guest) {
   return !guest && planView == PlanView::Free;
+}
+
+// Under the usage bar, rows carry the figures: the daily balance, then Used,
+// Pending and Available. Before a balance snapshot has landed none of them has
+// a figure, so each shows its state instead of an invented "0 B": Loading
+// while the read is on its way, and the failure once it failed or ran past its
+// deadline (BalanceReadGate.h), with the plan value's Try again. The figures
+// printed "0 B" before any balance, and a read whose answer never came back
+// kept them there for the session (monitor alert 213, found on linux).
+enum class FigureView {
+  Figure,     // the snapshot's figure
+  Loading,    // no snapshot yet, and the read is on its way
+  Failed,     // no snapshot, and the last read failed: Try again
+  NoSession,  // no snapshot, and no session to ask with
+};
+
+// `lastReadFailed` is the sdk's getLastReadFailed, as for the plan value: a
+// read failed, or ran past its deadline, and none has loaded since. A snapshot
+// that landed stays the figure through a later failure, as the plan does.
+constexpr FigureView FigureFor(bool snapshotLoaded, bool lastReadFailed, bool canCallApi) {
+  if (snapshotLoaded) return FigureView::Figure;
+  if (!canCallApi) return FigureView::NoSession;
+  return lastReadFailed ? FigureView::Failed : FigureView::Loading;
+}
+
+// Try again beside the plan value: the plan shows a failed read (OffersRetry),
+// or the figures do. A Pro claim reads Pro before the server answers and a
+// guest's plan reads Guest, so their failed first read shows only in the
+// figures; the one Try again reads the balance again for both.
+constexpr bool OffersBalanceRetry(PlanView planView, FigureView figureView, bool guest) {
+  return OffersRetry(planView, guest) || figureView == FigureView::Failed;
 }
 
 }  // namespace urnw::planview
