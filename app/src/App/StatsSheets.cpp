@@ -2482,8 +2482,13 @@ void DnsEditorSheet::SyncFromDraft() {
 }
 
 void DnsEditorSheet::OnDraftChanged() {
+  // Update stays off while the draft names no resolver, no toggle on with a
+  // server in its list: it would answer no lookup, connected with nothing
+  // loading, and the sdk would apply URnetwork's default in its place
+  // (dnsResolverSettingsHasResolver; a selection always names one)
   dialog_.IsPrimaryButtonEnabled(editorapply::DnsReadingKnown(opened_) && !pickPending_ &&
-                                 !DnsDraftSame(draft_, original_));
+                                 !DnsDraftSame(draft_, original_) &&
+                                 urnet::dnsResolverSettingsHasResolver(draft_));
   RenderFastDnsNote();
 }
 

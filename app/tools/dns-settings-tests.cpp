@@ -17,6 +17,8 @@
 //  - a key the sdk names is shown only when this build knows it, an error id
 //    it does not know reads as something_went_wrong, and the sdk's pills map
 //    to this app's keys;
+//  - the editor's Update stays off while its draft names no resolver (the
+//    sdk's dnsResolverSettingsHasResolver);
 //  - every key the picker can show is in the generated English strings.
 //
 // SPDX-License-Identifier: MPL-2.0
@@ -222,6 +224,22 @@ int main(int argc, char** argv) {
   if (!Contains(ReadFile(appDir + "/src/App/StatsSheets.cpp"),
                 "MakeDnsLink(Loc(\"learn_more\"), hstring{dnspresets::kPersonalIdsHelpUrl})")) {
     Fail("the Use my account field does not link the personal ids help");
+  }
+
+  // Custom's Update saved a draft with every resolver toggle off, which
+  // answered no lookup: connected with nothing loading (factury alert 237).
+  // The rule is the sdk's, asked of the draft Update applies.
+  Case("the editor's Update needs a draft that names a resolver");
+  {
+    const std::string sheets = ReadFile(appDir + "/src/App/StatsSheets.cpp");
+    const std::string start = "void DnsEditorSheet::OnDraftChanged() {";
+    const size_t at = sheets.find(start);
+    const size_t end = at == std::string::npos ? at : sheets.find("\n}\n", at);
+    const std::string body = end == std::string::npos ? std::string() : sheets.substr(at, end - at);
+    if (!Contains(body, "dialog_.IsPrimaryButtonEnabled(") ||
+        !Contains(body, "urnet::dnsResolverSettingsHasResolver(draft_)")) {
+      Fail("Update is enabled for a draft that names no resolver");
+    }
   }
 
   Case("every key the picker can show is in the generated English strings");
