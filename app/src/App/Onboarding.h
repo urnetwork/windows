@@ -65,6 +65,10 @@ class Onboarding : public std::enable_shared_from_this<Onboarding> {
   // The urnetwork://onboarding/offer destination: the offer page on its own
   // (no earlier pages; the page's link is the way out).
   void ShowOffer();
+  // The offer page on its own, opened from elsewhere: a free network out of
+  // data (DataPlanAlerts.h, D2). `paywallEntryPoint` and `offerSurface` name
+  // the opening in its paywall.shown and offer.screen.shown.
+  void ShowOffer(std::string paywallEntryPoint, std::string offerSurface);
   void Hide();
   bool Visible() const { return visible_; }
 
@@ -142,6 +146,10 @@ class Onboarding : public std::enable_shared_from_this<Onboarding> {
   bool planPaywallShown_ = false;
   bool offerPaywallShown_ = false;
   bool standalone_ = false;       // ShowOffer: the offer page alone
+  // where the page alone was opened from (ShowOffer): its paywall.shown entry
+  // point and its offer.screen.shown surface
+  std::string standaloneEntryPoint_;
+  std::string standaloneSurface_;
   // offer.screen.eligible(intro_step) sent this showing
   bool offerDecisionRecorded_ = false;
   std::chrono::steady_clock::time_point stepShownAt_{};

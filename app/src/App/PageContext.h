@@ -45,6 +45,11 @@ void SetSlowInternetNotify(bool on);
 // trial's reminder, kept by AppController (TrialReminderOn).
 bool TrialReminderOn();
 void SetTrialReminderOn(bool on);
+// Settings > General's "Data and plan alerts" (DataPlanAlerts.h): whether the
+// tray posts the low data and Pro ending notifications, kept by AppController
+// (DataPlanAlertsOn). The notices in the window show either way.
+bool DataPlanAlertsOn();
+void SetDataPlanAlertsOn(bool on);
 // Settings > General's "Connection reminders": the in-app re-engagement's
 // switch, the sdk's, on unless the user turned it off; a change reschedules
 // the reminders (AppController::SetConnectionRemindersEnabled).

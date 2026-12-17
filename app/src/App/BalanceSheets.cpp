@@ -3,7 +3,9 @@
 
 #include "BalanceSheets.h"
 
+#include "ApiErrorKindSdk.h"
 #include "BalanceCodeRedeem.h"
+#include "CallFailureWords.h"
 #include "CheckoutBridgeError.h"
 #include "CheckoutPageFit.h"
 #include "CheckoutSessionMode.h"
@@ -374,6 +376,8 @@ void RedeemCodeSheet::Build(XamlRoot const& root) {
   errorText_ = MakeText(Loc("invalid_balance_code"), 12, colors::DangerBrush(), true);
   errorText_.Visibility(Visibility::Collapsed);
   formPanel_.Children().Append(errorText_);
+  // "Still working" under the code while the redeem runs long
+  formPanel_.Children().Append(stillWorking_.Line());
 
   // where codes come from: plain text, deliberately no link (macOS parity)
   auto note = MakeText(Loc("balance_code_where_to_buy"), 12, colors::MutedBrush(), true);
@@ -416,6 +420,9 @@ void RedeemCodeSheet::Submit() {
   redeeming_ = true;
   dialog_.IsPrimaryButtonEnabled(false);
   codeBox_.IsEnabled(false);
+  // the redeem is keyed: the sdk retries it for up to a minute, and the sheet
+  // says it is still working after a while (owner decision 8)
+  stillWorking_.Start();
 
   // what the redeem did is the sdk's: the redeem sent as typed, the network's
   // redeemed-code list when it did not credit, and the classification (a lost
@@ -434,6 +441,7 @@ void RedeemCodeSheet::Submit() {
 void RedeemCodeSheet::ApplyResult(
     std::optional<urnet::BalanceCodeRedeemClassification> const& classification) {
   redeeming_ = false;
+  stillWorking_.Stop();
   // no classification is no answer
   const BalanceCodeRedeemNotice notice =
       BalanceCodeRedeemNoticeFor(classification ? classification->outcome : std::string());
@@ -667,6 +675,24 @@ std::shared_ptr<UpgradeSheet> UpgradeSheet::CreateForInvoice(XamlRoot const& roo
   const cryptopay::CryptoInvoiceView view = invoice.Current();
   if (cryptopay::IsCoin(view.asset)) sheet->purchaseMethod_ = view.asset;
   sheet->ShowInvoice();
+  return sheet;
+}
+
+std::shared_ptr<UpgradeSheet> UpgradeSheet::CreateForPaidInvoice(XamlRoot const& root, SdkHost& sdk,
+                                                                 SubscriptionBalanceStore& balance,
+                                                                 CryptoInvoiceStore& invoice,
+                                                                 cryptopay::CryptoInvoiceView const& paid,
+                                                                 std::string const& refundCode) {
+  auto sheet = Make(root, sdk, balance, invoice, /*freeRefresh=*/false);
+  // the purchase began in an earlier showing: the one completion this sheet
+  // reports (ShowPage) names its coin and its quote
+  sheet->invoiceResumed_ = true;
+  if (cryptopay::IsCoin(paid.asset)) sheet->purchaseMethod_ = paid.asset;
+  if (0 < paid.priceUsd) sheet->purchasePriceUsd_ = paid.priceUsd;
+  // the success page that follows a paid invoice, with its refund code
+  sheet->invoicePaid_ = true;
+  sheet->paidRefundCode_ = refundCode;
+  sheet->ShowPage(Page::Success);
   return sheet;
 }
 
@@ -986,6 +1012,13 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   timeoutPanel_.Children().Append(timeoutBody);
   content.Children().Append(timeoutPanel_);
 
+  // ---- the paid coin invoice's refund code, under the success page (and the
+  // timeout page, which a paid invoice can reach while the plan is read
+  // again), until the sheet closes: the server keeps the code only as a keyed
+  // hash once the payment is final, so this is the last place it shows
+  // (ShowPage)
+  content.Children().Append(paidRefund_.Build(dialog_.DispatcherQueue()));
+
   // ---- invoice page (a coin's native invoice, crypto-pay §6.2) ----
   // A page of this dialog, so it sits above the surface that opened the sheet
   // and navigating there cannot drop it mid-payment; Close is the dialog's.
@@ -1039,6 +1072,7 @@ void UpgradeSheet::Build(XamlRoot const& root) {
       self->cryptoStarting_ = false;
       self->invoice_.SetShowing(false);
       self->invoiceView_.Stop();
+      self->paidRefund_.Stop();
       if (self->haloStoryboard_) self->haloStoryboard_.Stop();
       self->freeRefreshTicker_.Stop();
       self->TeardownWebView();
@@ -1130,6 +1164,11 @@ void UpgradeSheet::ShowPage(Page page) {
                                                   : Visibility::Collapsed);
   invoicePanel_.Visibility(page == Page::Invoice ? Visibility::Visible
                                                  : Visibility::Collapsed);
+  // a paid coin invoice's refund code on the page that follows it, the success
+  // page (or the timeout page while the plan is read again), until the sheet
+  // closes; never on a card's
+  const bool afterPaidInvoice = invoicePaid_ && (page == Page::Success || page == Page::TimedOut);
+  paidRefund_.Set(afterPaidInvoice ? paidRefundCode_ : std::string());
   // the invoice polls and ticks only while this page shows it, or while a
   // start this sheet asked for is awaited (and the window presents)
   invoice_.SetShowing(page == Page::Invoice || cryptoStarting_);
@@ -1426,9 +1465,15 @@ void UpgradeSheet::RequestSession(bool embedded) {
         // what the finished payment is reported by (ReportCardPayment)
         const std::string sessionId =
             result && result->session_id ? *result->session_id : std::string();
-        const std::string transportError = err ? *err : std::string();
+        // a failure with no answer from the server, by the sdk's kind, read
+        // here as the callback runs; its text is the log's, never the
+        // screen's (CallFailureWords.h, owner decision 5)
+        const bool callFailed = err.has_value();
+        if (err) LogWarn("upgrade: the checkout session call failed: {}", *err);
+        const callwords::Words callFailure =
+            callwords::WordsFor(callwords::AnswerOf(result, err, apierror::FailureOf(err)));
         queue.TryEnqueue([weak, embedded, refused, refusalText, refusalCode, url, clientSecret,
-                          sessionId, transportError, refusal] {
+                          sessionId, callFailed, callFailure, refusal] {
           auto self = weak.lock();
           if (!self || self->closed_) return;
           if (refusal == PurchaseRefusal::AddSignIn) {
@@ -1450,7 +1495,7 @@ void UpgradeSheet::RequestSession(bool embedded) {
             // nothing has been shown yet, so no payment can be lost by
             // switching. The hosted retry is a SEPARATE session (never
             // created up front); the embedded one just expires server-side.
-            if (!refused && transportError.empty() && !clientSecret.empty()) {
+            if (!refused && !callFailed && !clientSecret.empty()) {
               self->OpenEmbedded(clientSecret);
             } else {
               self->RequestSession(/*embedded=*/false);
@@ -1463,8 +1508,10 @@ void UpgradeSheet::RequestSession(bool embedded) {
             return;
           }
           if (url.empty()) {
-            self->ShowCheckoutError(transportError.empty() ? Loc("something_went_wrong")
-                                                           : H(transportError));
+            // busy, sign in again, or this sheet's line: opening another
+            // session later is safe, since nothing is charged until the
+            // person pays
+            self->ShowCheckoutError(Loc(callwords::KeyOr(callFailure, "something_went_wrong")));
             return;
           }
           // hand the session to the browser; Waiting only shows once the
@@ -1886,6 +1933,7 @@ bool UpgradeSheet::ShowInvoiceInProgress() {
   purchaseMethod_ = invoice_.Current().asset;
   purchasePriceUsd_ = 0;
   invoicePaid_ = false;
+  paidRefundCode_.clear();
   checkoutErrorText_.Visibility(Visibility::Collapsed);
   ShowInvoice();
   return true;
@@ -1905,6 +1953,7 @@ void UpgradeSheet::BeginCryptoInvoice() {
   purchaseMethod_ = asset;
   purchasePriceUsd_ = 0;
   invoicePaid_ = false;
+  paidRefundCode_.clear();
   invoiceResumed_ = false;
   subscribeButton_.IsEnabled(false);
   plans_.SetEnabled(false);
@@ -1976,8 +2025,11 @@ void UpgradeSheet::RefuseCryptoStart(cryptopay::CryptoInvoiceView const& view) {
   }
   // the surface's own refusal handling: rate limited, offer unavailable,
   // start failed, ... in this app's words (PaymentRefusal.h)
-  const PaymentRefusalText refusal =
-      PaymentRefusalTextFor(view.errorCode, view.errorMessage, "something_went_wrong");
+  // the controller's message is the server's or the call's text: the log's
+  if (!view.errorMessage.empty()) {
+    LogWarn("crypto invoice: the start failed ({}): {}", view.errorCode, view.errorMessage);
+  }
+  const PaymentRefusalText refusal = CryptoInvoiceFailureTextFor(view.errorCode, view.errorMessage);
   ShowCheckoutError(hstring{PaymentRefusalMessage(Localized(refusal.key), Widen(refusal.detail))});
 }
 
@@ -1996,8 +2048,18 @@ void UpgradeSheet::RenderInvoice(cryptopay::CryptoInvoiceView const& view) {
     return;
   }
   if (0 < view.priceUsd) purchasePriceUsd_ = view.priceUsd;
+  // the invoice with its refund code, kept for it once shown, so a later
+  // state without the code still shows it (cryptopay::KeptRefundCode)
+  cryptopay::CryptoInvoiceView shown = view;
+  shown.refundCode = keptRefund_.Apply(view);
+  shownRefundCode_ = shown.refundCode;
   if (route == InvoiceRoute::Paid) {
-    invoiceView_.Render(view, /*uriAllowed=*/false, {});
+    invoiceView_.Render(shown, /*uriAllowed=*/false, {});
+    // the code the success page shows again (ShowPage)
+    if (!shown.refundCode.empty()) paidRefundCode_ = shown.refundCode;
+    // this sheet follows the payment up: the window does not open another
+    // success for it (cryptopay::PaidAwayActionFor)
+    invoice_.NotePaidHandled(view.intentId);
     if (!invoicePaid_) {
       // credited: the card's success path from here, the confirmation poll and
       // then the success page once the balance says Pro (OnBalance)
@@ -2017,7 +2079,7 @@ void UpgradeSheet::RenderInvoice(cryptopay::CryptoInvoiceView const& view) {
     walletsAsset_ = view.asset;
     wallets_ = cryptopay::WalletSuggestions(view.asset);
   }
-  invoiceView_.Render(view, uriAllowed_, wallets_);
+  invoiceView_.Render(shown, uriAllowed_, wallets_);
 }
 
 void UpgradeSheet::PayAnotherWay() {
@@ -2026,6 +2088,7 @@ void UpgradeSheet::PayAnotherWay() {
     purchaseEmitted_ = true;
   }
   invoicePaid_ = false;
+  paidRefundCode_.clear();
   // back to the method row with Card selected, and Card remembered
   wantedMethod_ = cryptopay::kMethodCard;
   invoice_.SetPaymentMethod(cryptopay::kMethodCard);

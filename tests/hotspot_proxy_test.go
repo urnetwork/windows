@@ -230,7 +230,7 @@ func TestHotspotProxySdkHostWiring(t *testing.T) {
 	quitRequireSequence(t, "SdkHost::ClosePresentationLocked", closePresentation,
 		regexp.QuoteMeta("CloseDnsLookupsLocked();"),
 		`CloseProxyDevicesLocked\(\s*sessionEnding \|\| !device_\);`)
-	teardown := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::TeardownSessionLocked(bool stopTunnel) {")
+	teardown := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {")
 	quitRequireSequence(t, "SdkHost::TeardownSessionLocked", teardown,
 		`ClosePresentationLocked\(\s*true\);`, regexp.QuoteMeta("device_.reset();"))
 	// stopped above mutex_ with the other workers whose job takes it
@@ -326,7 +326,7 @@ func TestHotspotProxyJoinNotificationWiring(t *testing.T) {
 	end := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::EndProxyDeviceEvents() {")
 	provideRequire(t, "SdkHost::EndProxyDeviceEvents", end,
 		"proxyDeviceEventGeneration_ = 0;", "proxyDeviceJoins_.Reset();")
-	teardown := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::TeardownSessionLocked(bool stopTunnel) {")
+	teardown := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {")
 	quitRequireSequence(t, "SdkHost::TeardownSessionLocked", teardown,
 		regexp.QuoteMeta("EndProxyDeviceEvents();"), regexp.QuoteMeta("device_.reset();"))
 
@@ -434,7 +434,7 @@ func TestHotspotProxySettingsWiring(t *testing.T) {
 	quitRequireSequence(t, "SettingsPage::BuildConnectionsSection", connections,
 		regexp.QuoteMeta(`kit::MakePaneTwoLineRowButton(Loc("hotspot_proxy"), Loc("hotspot_proxy_row_note"));`),
 		regexp.QuoteMeta("ShowHotspotProxySheet();"),
-		regexp.QuoteMeta(`Loc("use_wireguard_socks_https_proxy")`))
+		regexp.QuoteMeta(`Loc("use_on_tv_console_router")`))
 	show := definitionBody(t, "SettingsPage.cpp", page,
 		"winrt::fire_and_forget SettingsPage::ShowHotspotProxySheet() {")
 	quitRequireSequence(t, "SettingsPage::ShowHotspotProxySheet", show,

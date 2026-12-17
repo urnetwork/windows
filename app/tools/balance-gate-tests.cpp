@@ -29,6 +29,7 @@
 
 using namespace urnw::balance;
 using urnw::datainfo::AlertTitleKey;
+using urnw::datainfo::OutOfDataBodyKey;
 using urnw::datainfo::TrafficLineKey;
 
 namespace {
@@ -472,20 +473,27 @@ void TestTrafficLineStrings() {
     Check(Same(TrafficLineKey(dataLimit, TrafficLine::Blocked), "conn_traffic_blocked"),
           "strings: no capture under a policy says it is blocked, not exposed");
   }
-  Check(Same(TrafficLineKey(false, TrafficLine::None), "insufficient_balance_message"),
-        "strings: out of balance with no session asks for balance");
-  Check(TrafficLineKey(true, TrafficLine::None) == nullptr,
-        "strings: a data limit with no session has nothing to ask for");
-  Check(Same(AlertTitleKey(false), "insufficient_balance"), "strings: the balance's title");
+  for (bool dataLimit : {false, true}) {
+    Check(TrafficLineKey(dataLimit, TrafficLine::None) == nullptr,
+          "strings: no session has no traffic line (the out-of-data words say the rest)");
+  }
+  // the out-of-data words (owner 2026-12-15): Pro for a free account, a data
+  // pack for a paying one
+  Check(Same(OutOfDataBodyKey(false), "out_of_data_free_body"), "strings: out of balance offers Pro");
+  Check(Same(OutOfDataBodyKey(true), "out_of_data_pro_body"), "strings: a data limit offers a data pack");
+  Check(Same(AlertTitleKey(false), "out_of_data_free_title"), "strings: the balance's title");
   Check(Same(AlertTitleKey(true), "data_limit_reached"), "strings: the data limit's title");
 }
 
-// The defect: a session that starts out of balance sits in Preparing, with no
+// The defect: a session that starts out of balance sat in Preparing, with no
 // routes and no policy, and both surfaces told the user their traffic was held in
-// the tunnel. The same decision serves both, so neither can say it now.
+// the tunnel. The same decision serves both, so neither can say it now. Since
+// capture at Connect (owner rule, 2026-12-16) a preparing session has its
+// routes; a session that reports none (a version-4 service, or a capture that
+// failed) is the case left, and the words still follow the routes.
 void TestSessionThatNeverCapturedIsNotToldItIsHeld() {
   const bool sessionUp = true;
-  const bool routesInstalled = false;  // Preparing: no provider proof, no capture
+  const bool routesInstalled = false;  // no capture reported
   const bool firewallInForce = false;  // the kill switch is off
   FakeSinks sinks;
   GateNoticeTracker tracker;

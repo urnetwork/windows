@@ -793,9 +793,17 @@
     <value>¿Algo más?</value>
     <comment>Header of the free-text box on the feedback form.</comment>
   </data>
+  <data name="api_error_busy" xml:space="preserve">
+    <value>El servicio está ocupado en este momento. Inténtalo de nuevo en un momento.</value>
+    <comment>Any screen, after an api call the sdk classifies as retry_shortly (ApiErrorKindFor: a 503, such as the idempotency store being unavailable): nothing ran. The action is held for the server's Retry-After, at least a few seconds, then may be tried again. Shared by every keyed and plain call.</comment>
+  </data>
   <data name="api_error_contact" xml:space="preserve">
     <value>Si el problema persiste, contáctanos en {0} o únete a nuestro {1} para soporte directo.</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="api_error_sign_in_again" xml:space="preserve">
+    <value>Vuelve a iniciar sesión y luego inténtalo otra vez.</value>
+    <comment>Any screen, after a call the sdk classifies as not_sent (ApiErrorKindFor), or when the app holds no network credential to send it with: nothing ran, and every retry fails the same way until the person signs in again.</comment>
   </data>
   <data name="api_keys_copied" xml:space="preserve">
     <value>Copiado</value>
@@ -812,6 +820,10 @@
   <data name="api_keys_create_failed" xml:space="preserve">
     <value>No se pudo crear la clave de API. Inténtalo de nuevo.</value>
     <comment>API keys screen (Account &gt; API keys): shown when creating a new key failed.</comment>
+  </data>
+  <data name="api_keys_create_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar que se creó la clave de API. Si aparece una clave nueva en la lista, su secreto no se puede volver a mostrar: elimínala y crea otra.</value>
+    <comment>API keys screen (Account &gt; API keys): creating a key's outcome is unknown. The list is read again; a key the lost call made shows there, but its secret was only in the lost answer and can't be shown, so it should be deleted.</comment>
   </data>
   <data name="api_keys_created_at" xml:space="preserve">
     <value>Creada: {}</value>
@@ -1006,6 +1018,14 @@
     <value>Crear código de autenticación</value>
     <comment>Used in Main/Account/Settings/AuthCodeCreate/AuthCodeCreate.swift.</comment>
   </data>
+  <data name="auth_code_create_failed" xml:space="preserve">
+    <value>No pudimos crear un código de autenticación. Inténtalo de nuevo.</value>
+    <comment>Create auth code (a code to sign in another device, in Settings): a definitive failure (the sdk's failed kind).</comment>
+  </data>
+  <data name="auth_code_create_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar que se creó el código. Crea otro: un código que no se usa caduca solo.</value>
+    <comment>Create auth code (Settings, the sign-in code sheet, Manage subscription): the outcome is unknown. A code the lost call made expires unused, so making another is safe.</comment>
+  </data>
   <data name="auth_code_created" xml:space="preserve">
     <value>Código de autenticación creado</value>
     <comment>Call to action</comment>
@@ -1037,6 +1057,10 @@
   <data name="auth_code_login_sheet_header" xml:space="preserve">
     <value>Iniciar sesión con código de autenticación</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
+  </data>
+  <data name="auth_code_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar el inicio de sesión. Puede que el código ya se haya usado: consigue uno nuevo e inténtalo de nuevo.</value>
+    <comment>Sign in with an auth code: the sign-in's outcome is unknown. A single-use code the first copy used is refused if sent again, so the field is cleared for a new code.</comment>
   </data>
   <data name="authentication" xml:space="preserve">
     <value>Autenticación</value>
@@ -2033,8 +2057,8 @@ de la manera correcta</value>
     <comment>Windows and Linux Connect page reason line when connecting failed.</comment>
   </data>
   <data name="conn_failsafe_armed" xml:space="preserve">
-    <value>Si nada consigue pasar en breve, URnetwork desactivará el túnel automáticamente para que no te quedes sin internet.</value>
-    <comment>Windows Connect page: sentence appended to the line above when the service will stop a tunnel that carries nothing. Linux Connect page: shown on its own on the notice line under the connect controls while no other notice is there.</comment>
+    <value>Si URnetwork no responde en breve, la conexión se reiniciará automáticamente. Tu tráfico seguirá bloqueado hasta que se vuelva a conectar.</value>
+    <comment>Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held).</comment>
   </data>
   <data name="conn_failsafe_blocked" xml:space="preserve">
     <value>El túnel no podía transportar tráfico, así que URnetwork lo cerró. El Kill switch está activado, así que nada sale de este ordenador hasta que vuelvas a conectarte o desactives el Kill switch: no hay ninguna fuga.</value>
@@ -2396,9 +2420,45 @@ de la manera correcta</value>
     <value>Crear cuenta instantánea</value>
     <comment>A title for the screen where a user can create an instant account.</comment>
   </data>
+  <data name="create_instant_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar que se creó tu cuenta. Inténtalo de nuevo ahora sin cambiar nada: si se creó, se mostrará su frase semilla.</value>
+    <comment>Instant (recovery phrase) sign-up: the create's outcome is unknown (outcome_unknown or in_progress). The sdk resends the same sign-up for 4 minutes, so trying again with the form unchanged (it is locked to the first attempt's terms, product-updates switch and referral code) answers with the first account and its phrase; a changed form would make a second account.</comment>
+  </data>
+  <data name="create_instant_sign_in_changed" xml:space="preserve">
+    <value>El inicio de sesión cambió. Guarda esta frase semilla para acceder a la cuenta creada.</value>
+    <comment>Instant (recovery phrase) sign-up, android and apple: the account was created, but the app's sign-in changed while the call ran (another sign-in started), so this device is not signed in to it. The phrase is still shown: it is the only way into the created account.</comment>
+  </data>
+  <data name="create_instant_unable_to_connect" xml:space="preserve">
+    <value>No se pudo conectar. Inténtalo de nuevo.</value>
+    <comment>Instant (recovery phrase) sign-up, android: the fallback line when the create failed (the sdk's failed kind) and the sign-in rule has no words of its own.</comment>
+  </data>
+  <data name="create_instant_waiting" xml:space="preserve">
+    <value>Es posible que tu cuenta ya se haya creado. Para terminar, inténtalo de nuevo sin cambiar nada: se mostrará su frase semilla.</value>
+    <comment>Instant (recovery phrase) sign-up, as the screen opens: the sdk reports a sign-up still waiting to resume (pendingSignUp; on the web, the pending record shared by tabs). The form is locked to the waiting sign-up's terms, product-updates switch and referral code, and trying again finishes it and shows its phrase.</comment>
+  </data>
+  <data name="create_network_account_may_exist" xml:space="preserve">
+    <value>Es posible que tu cuenta ya se haya creado. Inicia sesión para continuar.</value>
+    <comment>Sign-up with email, phone or single sign-on: a refusal (such as the network name taken) followed an unknown outcome on this screen, and the discovery sign-in found the account or could not tell. Shown as the app goes to that account's sign-in, or in place of the refusal.</comment>
+  </data>
+  <data name="create_network_client_failed" xml:space="preserve">
+    <value>Tu cuenta se creó, pero este dispositivo no pudo terminar de iniciar sesión. Inténtalo de nuevo.</value>
+    <comment>Sign-up of any kind (the instant one too, after its phrase was confirmed): the account was created, but the client step (registering this device) failed. Trying again, or Finish signing in, repeats only the client step with the saved account token, never the create.</comment>
+  </data>
   <data name="create_network_error" xml:space="preserve">
     <value>Algo salió mal. Inténtalo de nuevo.</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="create_network_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar que se creó tu cuenta. Inténtalo de nuevo sin cambiar nada: si se creó, iniciarás sesión en ella.</value>
+    <comment>Sign-up with email or phone, single sign-on or a wallet: the create's outcome is unknown (outcome_unknown or in_progress). The sdk resends the same request for 4 minutes and the form is held (a wallet's signed request is kept and resent unchanged), so trying again answers with the first copy's account (for email or phone, its verification step).</comment>
+  </data>
+  <data name="create_network_waiting" xml:space="preserve">
+    <value>Es posible que tu cuenta ya se haya creado. Para terminar, introduce la misma contraseña y continúa.</value>
+    <comment>Sign-up with email or phone, android, apple and ur.io, as the screen opens again: the sdk reports this address's sign-up still waiting to resume (pendingSignUp). The app does not keep the password, so the person enters the same one again; the other fields are held to the waiting sign-up.</comment>
+  </data>
+  <data name="create_network_wallet_sign_in_again" xml:space="preserve">
+    <value>Es posible que tu cuenta ya se haya creado. Vuelve a iniciar sesión con tu billetera para continuar.</value>
+    <comment>Wallet sign-up: a refusal followed an unknown outcome, or the sdk's 4-minute resume window has passed, so the account may exist. The wallet sign-in (a new challenge and signature) finds it.</comment>
   </data>
   <data name="created_auth_codes_expire_after_5_minutes" xml:space="preserve">
     <value>Los códigos de autenticación creados caducan después de 5 minutos</value>
@@ -2471,6 +2531,10 @@ de la manera correcta</value>
   <data name="crypto_invoice_open_wallet" xml:space="preserve">
     <value>Abrir en la billetera</value>
     <comment>Crypto invoice: button that opens the payment request (address and exact amount) in a wallet app on this device.</comment>
+  </data>
+  <data name="crypto_invoice_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar que se abrió la factura. Empieza de nuevo: si se abrió, la verás.</value>
+    <comment>Paying with crypto (the upgrade, onboarding and introduction sheets, and ur.io's): the invoice start's outcome is unknown (the state's error code is outcome_unknown or in_progress). Starting again with the same asset and item returns the open invoice if one was made. Never show the state's error message with it.</comment>
   </data>
   <data name="crypto_invoice_pay_another_way" xml:space="preserve">
     <value>Pagar de otra forma</value>
@@ -2555,6 +2619,18 @@ de la manera correcta</value>
   <data name="crypto_payment_in_progress" xml:space="preserve">
     <value>Pago en curso</value>
     <comment>Account screen and plan area: the label of the row or banner that reopens a crypto invoice (in any coin) saved on this device and not paid yet. Tapping it opens the invoice.</comment>
+  </data>
+  <data name="crypto_refund_code_label" xml:space="preserve">
+    <value>Tu código de reembolso</value>
+    <comment>Crypto invoice and the success view after a crypto payment: the heading above the payment's refund code (REFUND- and groups of four letters and digits), the value the buyer presents to claim a refund. The app tells the server it shows this code, and the server then unlinks the payment from the account once it is credited and final on its chain, so the code is the only way to a refund. Also the first line of the text file Save writes ("Your refund code: REFUND-…"). The same words as ur.io's refund code (buyData.refundCodeLabel).</comment>
+  </data>
+  <data name="crypto_refund_code_save" xml:space="preserve">
+    <value>Guardar como archivo de texto</value>
+    <comment>Crypto invoice and the success view after a crypto payment: the button under the refund code that saves it as a small text file (URnetwork-refund-code.txt, written on the device: the code after its label, then why to keep it). Nothing is sent anywhere. The same words as ur.io's (buyData.refundCodeSave).</comment>
+  </data>
+  <data name="crypto_refund_code_why" xml:space="preserve">
+    <value>Guárdalo. Es la única forma de obtener un reembolso: una vez que tu pago es definitivo, no está vinculado a tu cuenta.</value>
+    <comment>Crypto invoice and the success view after a crypto payment: the line under the refund code that says why to keep it. Once the payment is credited and final on its chain, the server unlinks it from the account, so support can no longer find it by the account, and the code is the only way to claim a refund. Also the last line of the text file Save writes. The same words as ur.io's (buyData.refundCodeWhy); owner wording 2026-12-16.</comment>
   </data>
   <data name="crypto_status_confirming" xml:space="preserve">
     <value>Confirmando: {0} de {1}</value>
@@ -2711,6 +2787,18 @@ de la manera correcta</value>
   <data name="data_limit_reached" xml:space="preserve">
     <value>Límite de datos alcanzado</value>
     <comment>Alert title and status line on the connect screen, and the title of a local notification, when the server refuses a paying account's connection because a data limit was reached (a per-device data cap or the plan's data), not because the account has no balance. Short.</comment>
+  </data>
+  <data name="data_low_body" xml:space="preserve">
+    <value>Quedan {0}. Los datos gratis se renuevan en {1}. UR Pro añade 10 TiB al mes.</value>
+    <comment>Body of the low-data banner (data_low_title), whose action is Get Pro. The notification has its own body without the Pro line (data_low_notification_body). {remaining} is the free data left today, preformatted with its unit (e.g. 1.2 GiB); {time} is the time left until the free data is granted again at 00:00 UTC, as a compact duration (e.g. 5h 12m), as in insufficient_balance_refreshes_in. Keep UR Pro and TiB as they are.</comment>
+  </data>
+  <data name="data_low_notification_body" xml:space="preserve">
+    <value>Quedan {0}. Los datos gratis se renuevan en {1}.</value>
+    <comment>Body of the low-data notification only (its title is data_low_title). The banner keeps data_low_body, with its Get Pro line; the notification states only the balance and the refresh time, with no Pro line (owner decision 12, 2026-12-16). {remaining} is the free data left today, preformatted with its unit (e.g. 1.2 GiB); {time} is the time left until the free data is granted again at 00:00 UTC, as a compact duration (e.g. 5h 12m), as in insufficient_balance_refreshes_in. It can show on a lock screen.</comment>
+  </data>
+  <data name="data_low_title" xml:space="preserve">
+    <value>Ya se ha usado la mayor parte de los datos gratis de hoy</value>
+    <comment>Banner title for a free account when no more than 20% of today's free daily data is left, and the title of its optional local notification (at most once a day). Its action is Get Pro. Free accounts only.</comment>
   </data>
   <data name="data_usage" xml:space="preserve">
     <value>Uso de datos</value>
@@ -4688,6 +4776,14 @@ de la manera correcta</value>
     <value>Enviamos un código a {0} y otro a {1}.</value>
     <comment>The email change sheet, second step: where the two codes went. The arguments are the current email, masked (j…@example.com), and the new email.</comment>
   </data>
+  <data name="email_change_confirm_again" xml:space="preserve">
+    <value>Tu correo todavía no ha cambiado. Inténtalo de nuevo: un código que no se usó sigue funcionando.</value>
+    <comment>Change email, entering the codes: the sdk's re-check after an unknown confirmation found the change still waiting. The codes step stays, with the sides the re-check confirmed marked done.</comment>
+  </data>
+  <data name="email_change_confirm_outcome_unknown" xml:space="preserve">
+    <value>Todavía no pudimos confirmar el cambio. Espera un momento y vuelve a intentarlo: un código que no se usó sigue funcionando.</value>
+    <comment>Change email, entering the codes: the confirmation's outcome is unknown and the sdk's re-check could not tell. The codes step stays, the next attempt is held a few seconds, and a code the first copy did not use still works.</comment>
+  </data>
   <data name="email_change_done" xml:space="preserve">
     <value>Tu correo ahora es {}.</value>
     <comment>The email change sheet, once both codes were confirmed. The argument is the new email.</comment>
@@ -4731,6 +4827,10 @@ de la manera correcta</value>
   <data name="email_change_send_codes" xml:space="preserve">
     <value>Enviar códigos</value>
     <comment>The email change sheet, first step: the button that sends the two codes.</comment>
+  </data>
+  <data name="email_change_send_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar que se enviaron los códigos. Revisa tu bandeja de entrada y espera un momento antes de pedirlos otra vez: una nueva solicitud hace que los primeros códigos dejen de funcionar.</value>
+    <comment>Change email, Send codes: the request's outcome is unknown and the sdk's re-check (the change's status) could not tell. Asking again starts a second change, which voids the codes already sent, so Send codes is held a few seconds; closing the sheet now cancels the change it may have left.</comment>
   </data>
   <data name="email_change_sign_in_required" xml:space="preserve">
     <value>Vuelve a iniciar sesión para cambiar tu correo.</value>
@@ -5224,17 +5324,13 @@ de la manera correcta</value>
     <value>IP no disponible</value>
     <comment>Browser extension popup, the IP line at its top, when the check of which IP address the browser's requests leave from failed. Short.</comment>
   </data>
-  <data name="extension_kill_switch_blocks_on_failure" xml:space="preserve">
-    <value>Bloquea el tráfico si hay un fallo</value>
-    <comment>Browser extension popup, subtitle under the Kill switch toggle while it is on: if the proxy fails, the browser's traffic stops instead of going out without URnetwork. Short.</comment>
-  </data>
-  <data name="extension_kill_switch_may_leak_on_failure" xml:space="preserve">
-    <value>El tráfico puede filtrarse si hay un fallo</value>
-    <comment>Browser extension popup, subtitle under the Kill switch toggle while it is off (its default): if the proxy fails, the browser's traffic can go out without URnetwork. Short.</comment>
-  </data>
   <data name="extension_location_unchanged" xml:space="preserve">
     <value>El navegador sigue conectado a la ubicación anterior.</value>
     <comment>Browser extension popup, under the reason a location change failed: the change did not happen, and the browser stays connected through the proxy and the location it had before.</comment>
+  </data>
+  <data name="extension_no_seal" xml:space="preserve">
+    <value>La extensión no tiene sesión sellada: la conexión termina en nuestros servidores. Si un dispositivo puede ejecutar la app de URnetwork, la app es la ruta más privada.</value>
+    <comment>Browser extension popup, under the status line while connected. The extension's traffic goes through a hosted HTTPS proxy, whose end of the connection runs inside the operator, so it has no sealed session; the native apps are the most private path. The same words as site_https_socks_no_seal and site_wireguard_no_seal. Keep URnetwork as is.</comment>
   </data>
   <data name="extension_out_of_data_alerts_note" xml:space="preserve">
     <value>Recibe una notificación cuando se te acaben los datos.</value>
@@ -5248,10 +5344,6 @@ de la manera correcta</value>
     <value>Proxy activo, pero no se puede acceder a la red.</value>
     <comment>Browser extension popup, note under the button: the browser is set to the extension's proxy, but the popup's own IP check found three times running that requests do not leave through URnetwork.</comment>
   </data>
-  <data name="extension_proxy_fell_back" xml:space="preserve">
-    <value>El proxy ha dejado de responder, así que la extensión lo ha desactivado. Este navegador se conecta sin URnetwork hasta que vuelvas a conectarte.</value>
-    <comment>Browser extension popup, under the Connect button (status Disconnected): the proxy failed three health checks in a row with the kill switch off, so the extension took its proxy setting off, and the browser went back to its own connection (direct, or the proxy its own settings name). Keep URnetwork as is.</comment>
-  </data>
   <data name="extension_proxy_other_extension" xml:space="preserve">
     <value>Otra extensión controla los ajustes de proxy de este navegador, así que URnetwork no puede conectarse. Desactiva esa extensión para usar URnetwork.</value>
     <comment>Browser extension popup, under the button while the status line reads Another extension controls the proxy (extension_status_other_extension). Turning the other extension off is done in the browser's extension settings. Keep URnetwork as is.</comment>
@@ -5259,10 +5351,6 @@ de la manera correcta</value>
   <data name="extension_proxy_policy" xml:space="preserve">
     <value>Los ajustes de proxy de este navegador están gestionados por una política, así que URnetwork no puede conectarse.</value>
     <comment>Browser extension popup, under the button while the status line reads Proxy managed by policy (extension_status_proxy_policy). Keep URnetwork as is.</comment>
-  </data>
-  <data name="extension_proxy_unreachable_kill_switch" xml:space="preserve">
-    <value>El proxy no responde. El kill switch mantiene el navegador sin conexión hasta que el proxy responda.</value>
-    <comment>Browser extension popup, under the Disconnect button while the status line reads Proxy not answering (extension_status_proxy_not_answering): why pages don't load. Translate kill switch as the kill_switch key does.</comment>
   </data>
   <data name="extension_setting_not_saved" xml:space="preserve">
     <value>No se ha podido guardar el ajuste, así que no ha cambiado. Inténtalo de nuevo.</value>
@@ -5272,10 +5360,6 @@ de la manera correcta</value>
     <value>Otra extensión controla el proxy</value>
     <comment>Browser extension popup, status line at its foot: another browser extension holds the browser's proxy setting, and the browser gives it priority over URnetwork, so URnetwork is not connected. Short.</comment>
   </data>
-  <data name="extension_status_proxy_not_answering" xml:space="preserve">
-    <value>El proxy no responde</value>
-    <comment>Browser extension popup, status line at its foot: the kill switch keeps the extension's proxy set although the proxy failed three health checks in a row, so this browser is offline until the proxy answers or the user disconnects. Short.</comment>
-  </data>
   <data name="extension_status_proxy_policy" xml:space="preserve">
     <value>Proxy gestionado por una política</value>
     <comment>Browser extension popup, status line at its foot: the browser's proxy settings are fixed by policy (set by an administrator or an organization), so no extension can set them and URnetwork is not connected. Short; use the word the browser itself uses for its managed settings in the language.</comment>
@@ -5283,6 +5367,10 @@ de la manera correcta</value>
   <data name="extension_turn_on_alerts" xml:space="preserve">
     <value>Activar alertas</value>
     <comment>Browser extension popup: a small button, shown while the browser has not let the extension show notifications, that asks the browser for that permission. With it, the extension shows one browser notification when the account runs out of data; without it, the popup's alert and a ! on the toolbar icon show it. It sits under the settings toggles beside extension_out_of_data_alerts_note, and in the out-of-data alert beside Get Pro and Buy data. Short.</comment>
+  </data>
+  <data name="extension_waiting_for_provider_held" xml:space="preserve">
+    <value>Las páginas no cargarán en este navegador hasta que responda un proveedor o te desconectes.</value>
+    <comment>Browser extension popup, under the Disconnect button while the status line reads Finding providers… (conn_finding_providers): the browser is connected, the extension's proxy is set, and no provider answers through it. The extension keeps the proxy set, so pages fail rather than load without URnetwork, until a provider answers or the user presses Disconnect. Worded like extension_out_of_data_held.</comment>
   </data>
   <data name="failed_to_connect" xml:space="preserve">
     <value>No se ha podido conectar</value>
@@ -5340,6 +5428,10 @@ de la manera correcta</value>
     <value>No se envió tu comentario. Revisa tu conexión e inténtalo de nuevo.</value>
     <comment>Feedback screen: the feedback could not be sent. The text stays in the field so the user can send it again.</comment>
   </data>
+  <data name="feedback_send_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar que se envió tu comentario. Puede que ya haya llegado, así que comprueba antes de enviarlo otra vez.</value>
+    <comment>Feedback screen: the send's outcome is unknown. The message stays in the field; sending it again may deliver it twice.</comment>
+  </data>
   <data name="feedback_sending" xml:space="preserve">
     <value>Enviando…</value>
     <comment>Feedback screen: label of the Send button while the feedback is being sent.</comment>
@@ -5355,6 +5447,14 @@ de la manera correcta</value>
   <data name="feedback_submitted" xml:space="preserve">
     <value>Comentarios enviados.</value>
     <comment>Feedback screen: the heading of the overlay shown after feedback is sent.</comment>
+  </data>
+  <data name="finish_signing_in" xml:space="preserve">
+    <value>Terminar de iniciar sesión</value>
+    <comment>Button: repeats only the client step (registering this device) for an account whose token is saved but has no device client, after a failed client step or after a restart (owner decision 10). It never creates the account again.</comment>
+  </data>
+  <data name="finish_signing_in_notice" xml:space="preserve">
+    <value>Este dispositivo aún no ha terminado de iniciar sesión en tu cuenta.</value>
+    <comment>Shown with Finish signing in: the app holds a saved account token, but this device's client step never finished (owner decision 10).</comment>
   </data>
   <data name="fixed_ip" xml:space="preserve">
     <value>IP fija</value>
@@ -5749,7 +5849,7 @@ de la manera correcta</value>
   </data>
   <data name="instant_account_failed" xml:space="preserve">
     <value>No se pudo crear la cuenta. Inténtalo de nuevo.</value>
-    <comment>Instant account: error when the account could not be created.</comment>
+    <comment>Instant (recovery phrase) sign-up: the account could not be created, a definitive failure (the sdk's failed kind, or a refusal with no words of its own). Trying again is a new sign-up; an unknown outcome reads create_instant_outcome_unknown instead.</comment>
   </data>
   <data name="instant_account_no_email_password" xml:space="preserve">
     <value>No necesitas correo ni contraseña. Tu cuenta está protegida por una frase semilla.</value>
@@ -5758,10 +5858,6 @@ de la manera correcta</value>
   <data name="insufficient_balance" xml:space="preserve">
     <value>Saldo insuficiente</value>
     <comment>Shown on the Connect screen when the account's data balance has run out: a balance of data, not of money.</comment>
-  </data>
-  <data name="insufficient_balance_add_balance_or_plan" xml:space="preserve">
-    <value>Saldo insuficiente — añade saldo o un plan</value>
-    <comment>Connection status shown when the network has no data balance left.</comment>
   </data>
   <data name="insufficient_balance_disconnect_first" xml:space="preserve">
     <value>Para mejorar tu plan, elige primero «Desconectar». Hasta entonces, el pago no podrá completarse.</value>
@@ -5778,10 +5874,6 @@ de la manera correcta</value>
   <data name="insufficient_balance_held_notice" xml:space="preserve">
     <value>Tu tráfico se mantiene en el túnel hasta que mejores tu plan o te desconectes.</value>
     <comment>Alert body shown in the app and in a local notification when the account enters the insufficient balance state. Connect stays requested and the VPN keeps holding traffic (nothing leaves outside the tunnel); the user can upgrade or disconnect.</comment>
-  </data>
-  <data name="insufficient_balance_message" xml:space="preserve">
-    <value>Añade saldo o un plan para seguir conectándote.</value>
-    <comment>Body of the warning shown when the balance runs out and no session is up; connecting needs more balance or a plan.</comment>
   </data>
   <data name="insufficient_balance_reconnecting" xml:space="preserve">
     <value>Vuelve a haber datos disponibles. Reconectando…</value>
@@ -6309,6 +6401,10 @@ de la manera correcta</value>
   <data name="login_client_error" xml:space="preserve">
     <value>Se ha producido un error al autenticar el cliente. Inténtalo de nuevo.</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="login_client_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar que este dispositivo haya iniciado sesión. Inténtalo de nuevo.</value>
+    <comment>Sign-in or sign-up, the client step (registering this device, auth-client): its outcome is unknown. Trying again repeats only the client step with the saved account token, never the create or the verify.</comment>
   </data>
   <data name="login_error" xml:space="preserve">
     <value>Algo salió mal. Inténtalo de nuevo.</value>
@@ -6872,6 +6968,10 @@ enviamos para verificar tu identidad.</value>
     <value>Ahora no</value>
     <comment>macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer.</comment>
   </data>
+  <data name="notification_channel_data_plan_alerts" xml:space="preserve">
+    <value>Alertas de datos y plan</value>
+    <comment>Android: the name of the notification channel of the data and plan alerts (today's free data nearly used, a year of Pro about to end), as the system's notification settings for the app list it. Same words as the Settings switch (settings_data_plan_alerts).</comment>
+  </data>
   <data name="notification_channel_trial_reminders" xml:space="preserve">
     <value>Recordatorios de la prueba gratuita</value>
     <comment>Android: the name of the notification channel of the trial reminder notification (trial_reminder_title), as the system's notification settings for the app list it. Trial = the free trial, the plan's state (offer_timeline_trial_starts).</comment>
@@ -7004,6 +7104,30 @@ enviamos para verificar tu identidad.</value>
     <value>Otro</value>
     <comment>Used in Main/Account/Wallets/ConnectWalletSheet/ConnectWalletSheetView.swift.</comment>
   </data>
+  <data name="out_of_data_buy_data" xml:space="preserve">
+    <value>Comprar datos</value>
+    <comment>Button on the out-of-data screen for a Pro account (out_of_data_pro_body): opens ur.io's data packs (https://ur.io/buy-data) in the browser. Never shown in App Store or Google Play builds, which show only Redeem a data code. Same words as the browser extension's extension_buy_data. Short.</comment>
+  </data>
+  <data name="out_of_data_buy_data_disconnect_note" xml:space="preserve">
+    <value>Se cerrará la conexión para que la página pueda cargarse.</value>
+    <comment>Shown when "Buy data" (out_of_data_buy_data) disconnects a tunnel that is holding traffic at the data limit before opening ur.io/buy-data (off-store builds). At the data limit a running tunnel holds all traffic, so the page could not load without disconnecting first. Not shown when the app is not connected. Short, one line.</comment>
+  </data>
+  <data name="out_of_data_buy_data_kill_switch_note" xml:space="preserve">
+    <value>El Kill switch está activado, así que esta página no puede cargarse aquí. Desactívalo en Ajustes o abre ur.io/buy-data en otro dispositivo.</value>
+    <comment>Shown instead of disconnecting when "Buy data" (out_of_data_buy_data) is tapped at the data limit and the app's kill switch is on: disconnecting would still block traffic, so the page could not load. The app opens nothing. Mobile only (desktop lifts the kill switch on a user Disconnect). Keep ur.io/buy-data verbatim. Name the kill switch and Settings as the kill_switch and settings keys do.</comment>
+  </data>
+  <data name="out_of_data_free_body" xml:space="preserve">
+    <value>UR Pro añade 10 TiB al mes, el nivel de calidad de proveedores y perfiles de WireGuard, OpenVPN y SOCKS.</value>
+    <comment>Body under out_of_data_free_title: what UR Pro adds over the free plan, above the welcome offer or the regular free trial. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.</comment>
+  </data>
+  <data name="out_of_data_free_title" xml:space="preserve">
+    <value>Has usado los datos gratis de hoy</value>
+    <comment>Title of the out-of-data screen or sheet when a free account has used today's free daily data (the moment a connection is refused for no balance). Under it the app shows UR Pro: the welcome offer if the network has one, else the regular free trial. Free accounts are not shown data packs here. 'Today' is the UTC day the free data is granted for.</comment>
+  </data>
+  <data name="out_of_data_pro_body" xml:space="preserve">
+    <value>Has usado los datos de tu plan. Un paquete de datos te mantiene conectado y es válido durante un año.</value>
+    <comment>Body of the out-of-data screen or sheet for a Pro account whose plan data is used up (its title is data_limit_reached). Above Buy data (out_of_data_buy_data; never in App Store or Google Play builds) and Redeem a data code. A data pack is data bought on ur.io; it stays valid for a year.</comment>
+  </data>
   <data name="paid_in_usdc_on_solana" xml:space="preserve">
     <value>Se paga en USDC en Solana.</value>
     <comment>The one USDC mention: the Solana subscription payment note.</comment>
@@ -7032,6 +7156,10 @@ que se ejecuta en dispositivos de la comunidad en una amplia selección de país
   <data name="password_reset_link_sent_to" xml:space="preserve">
     <value>Enlace para restablecer la contraseña enviado a {}.</value>
     <comment>Snackbar confirming the password reset link was sent. The argument is the user's email or phone. Used in Authenticate/ResetPassword/ResetPasswordView.swift and Main/Account/Profile/ProfileView.swift.</comment>
+  </data>
+  <data name="password_reset_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar que se envió el enlace de restablecimiento. Revisa tu bandeja de entrada antes de pedir otro.</value>
+    <comment>Sending a password reset link (sign-in, its after-send screen, Profile): the outcome is unknown. A link may be on its way; asking again resends it.</comment>
   </data>
   <data name="password_support_txt" xml:space="preserve">
     <value>La contraseña debe tener al menos 12 caracteres</value>
@@ -7325,6 +7453,22 @@ que se ejecuta en dispositivos de la comunidad en una amplia selección de país
     <value>La mejor versión de URnetwork.</value>
     <comment>Upgrade screen: the one-line Pro benefits prompt under the Get Pro title.</comment>
   </data>
+  <data name="pro_benefits_tooltip" xml:space="preserve">
+    <value>UR Pro añade 10 TiB al mes, el nivel de calidad de proveedores, perfiles de WireGuard, OpenVPN y SOCKS, y más proxies alojados.</value>
+    <comment>Android Settings: the tooltip on what UR Pro adds over the free plan; replaces unlock_supporter_tooltip, whose claims were not true. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io; 'more hosted proxies' than the free plan allows. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.</comment>
+  </data>
+  <data name="pro_ending_body" xml:space="preserve">
+    <value>No se renueva solo. Renueva para seguir con Pro.</value>
+    <comment>Body of the Pro-ending banner (pro_ending_title), beside its Renew button (crypto_term_renew). 'It' is the year of Pro, which does not renew automatically. Keep Pro as is.</comment>
+  </data>
+  <data name="pro_ending_renew" xml:space="preserve">
+    <value>Renovar</value>
+    <comment>The action on the Pro-ending banner (pro_ending_title, pro_ending_body) in builds where the crypto Renew key (crypto_term_renew) is not available (Google Play). Same words as crypto_term_renew in every language.</comment>
+  </data>
+  <data name="pro_ending_title" xml:space="preserve">
+    <value>Tu año de Pro termina el {}</value>
+    <comment>Banner title, from 14 days before the end, for a year of Pro that does not renew on its own (paid with crypto or USDC on Solana, a gift, granted manually, or any Pro with auto-renew off), and the title of its one local notification at the 14-day mark. Its action is Renew (crypto_term_renew). {date} is the end date, formatted by the app in the reader's locale (e.g. Dec 29, 2026). Keep Pro as is.</comment>
+  </data>
   <data name="pro_features_in_use" xml:space="preserve">
     <value>Funciones Pro en uso</value>
     <comment>Title of a notice on the app's main screen and above the list of proxies (the device list, ur.io's Proxies page), shown before the free plan loses SOCKS, WireGuard and OpenVPN: the account is not on Pro, and its hosted proxies hold SOCKS or WireGuard, or connected over OpenVPN, which are Pro features. pro_features_upgrade_message is the body, and Get Pro the button. Keep Pro as it is.</comment>
@@ -7364,6 +7508,10 @@ que se ejecuta en dispositivos de la comunidad en una amplia selección de país
   <data name="product_updates_email_failed" xml:space="preserve">
     <value>No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.</value>
     <comment>Account settings: a change of the product-updates row, or of the earnings emails switch beside it, did not reach the server, so nothing changed.</comment>
+  </data>
+  <data name="product_updates_email_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar el cambio. Aquí se muestra lo que está guardado.</value>
+    <comment>Account settings, the product-updates row: a change's outcome was unknown, and the row was read again (by the sdk's AccountPreferencesViewController, or the app's re-read), so the row now shows what the server holds.</comment>
   </data>
   <data name="product_updates_email_pending" xml:space="preserve">
     <value>Revisa {} y toca el enlace para confirmar. No enviaremos nada hasta entonces.</value>
@@ -7930,8 +8078,8 @@ que se ejecuta en dispositivos de la comunidad en una amplia selección de país
     <comment>Local reminder notification, after 14 or 30 days without a connection on this device, when the connection fixes reached the device's platform after its last connection. The placeholder is the platform's product name (Android, iOS, macOS, Windows or Linux); keep it as it is.</comment>
   </data>
   <data name="reengage_reminder_connection_region" xml:space="preserve">
-    <value>El nuevo ajuste Región de conexión te ayuda a conectarte desde China continental.</value>
-    <comment>Local reminder notification, after 14 or 30 days without a connection, for a device whose region is mainland China, once the Connection region setting reached its platform. 'Connection region' is the setting's name in the app (keep it identical to the app's label).</comment>
+    <value>¿Tenías problemas para conectarte? Prueba el nuevo ajuste Región de conexión en DNS personalizado.</value>
+    <comment>Local reminder notification, after 14 or 30 days without a connection, for a device in a region the Connection region setting is for (the sdk decides), once that setting reached its platform. It shows on the lock screen: never name a country, a place, or anything being blocked. 'Connection region' is the setting's name in the app (keep it identical to the app's label); 'Custom DNS' is the title of the screen that holds the setting (keep it identical to custom_dns).</comment>
   </data>
   <data name="reengage_reminder_neutral" xml:space="preserve">
     <value>URnetwork está listo cuando lo necesites. Un toque y te conectas.</value>
@@ -7986,16 +8134,16 @@ que se ejecuta en dispositivos de la comunidad en una amplia selección de país
     <comment>A bullet point in the introduction view that describes how much extra bandwidth you can earn by referring a friend.</comment>
   </data>
   <data name="refer_and_earn" xml:space="preserve">
-    <value>Recomendar y ganar</value>
-    <comment>Account Screen</comment>
+    <value>Invitar a amigos</value>
+    <comment>Account: the title of the Referrals page and of the Account row or menu item that opens it, where a user shares their referral code. A plain invitation: never mention earning, money or rewards (the reward is stated in refer_friends_detail).</comment>
   </data>
   <data name="refer_friends_code_hint" xml:space="preserve">
     <value>Comparte tu código. Tus amigos lo introducen al registrarse.</value>
     <comment>Refer overlay</comment>
   </data>
   <data name="refer_friends_detail" xml:space="preserve">
-    <value>Más conexiones ayudan a nuestra comunidad a mantenerse anónima (¡y te ayudan a ganar dinero!)</value>
-    <comment>Refer overlay</comment>
+    <value>Invita a un amigo: ambos reciben 3 GiB más al día cuando haya usado la app en 2 días.</value>
+    <comment>Referral sheet: the line under the heading that says what a referral gives. 3 GiB is the extra free data each side gets every day (pro.yml referral.bonus_per_referral and referred_bonus); it starts once the invited friend has used the app on 2 different days (the referral claim rule). Keep GiB as it is. Never mention earning or money.</comment>
   </data>
   <data name="refer_friends_header" xml:space="preserve">
     <value>Recomendar a amigos</value>
@@ -8155,6 +8303,10 @@ que se ejecuta en dispositivos de la comunidad en una amplia selección de país
   <data name="reliability_bonus" xml:space="preserve">
     <value>+{} GiB/día</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="reliability_network_event_not_counted" xml:space="preserve">
+    <value>Evento en toda la red, no se tiene en cuenta</value>
+    <comment>Network reliability chart: the legend entry beside a subtle shaded band, and the text a hover or tap on the band shows. The band marks a gap in the chart's lines: a stretch when the provider count of the whole network fell fast, so those minutes were set aside for every provider and count against no one. It is not an outage of the reader's own devices. Keep it short: it sits in the legend beside "Reliability Weight" and "Clients".</comment>
   </data>
   <data name="reliability_settings" xml:space="preserve">
     <value>Contribuir con ancho de banda</value>
@@ -8357,6 +8509,18 @@ del mundo</value>
     <value>Frase semilla copiada al portapapeles</value>
     <comment>Toast shown after the seedphrase is copied to the clipboard.</comment>
   </data>
+  <data name="seedphrase_generate_failed" xml:space="preserve">
+    <value>No se pudo crear una frase semilla. Inténtalo de nuevo.</value>
+    <comment>Settings, recovery phrase: Generate failed (the sdk's failed kind), so no phrase was made.</comment>
+  </data>
+  <data name="seedphrase_generate_outcome_made" xml:space="preserve">
+    <value>Se creó una frase semilla, pero no se pudo mostrar. Crea una nueva ahora para verla.</value>
+    <comment>Settings, recovery phrase: Generate's outcome was unknown, and the account read after it shows a phrase exists, so one was made but its words were lost with the answer. The action turns to Regenerate, which makes and shows a new one.</comment>
+  </data>
+  <data name="seedphrase_generate_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar si se creó una frase semilla. Espera un momento y revisa esta pantalla antes de volver a intentarlo: si ofrece «Volver a generar», se creó una.</value>
+    <comment>Settings, recovery phrase: Generate's outcome was unknown, and the account read could not tell (or a first copy may still run). Regenerate is the action the screen offers once a phrase exists; each language names it as its regenerate key does.</comment>
+  </data>
   <data name="seedphrase_invalid_word_count" xml:space="preserve">
     <value>La frase semilla debe tener 12 o 24 palabras</value>
     <comment>Seed sign-in sheet: error when the pasted seedphrase is not 12 or 24 words long.</comment>
@@ -8377,13 +8541,37 @@ del mundo</value>
     <value>Pega aquí tu frase semilla de 12 o 24 palabras</value>
     <comment>Seed sign-in sheet: placeholder of the seedphrase field (android and windows accept 12 or 24 words).</comment>
   </data>
+  <data name="seedphrase_regenerate_failed" xml:space="preserve">
+    <value>No se pudo crear una nueva frase semilla. Inténtalo de nuevo.</value>
+    <comment>Recovery phrase, Regenerate (in Settings, and behind Show recovery phrase on every app): a definitive failure (the sdk's failed kind), so the previous phrase still works.</comment>
+  </data>
+  <data name="seedphrase_regenerate_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar si se creó una nueva frase semilla. Es posible que tu frase anterior ya no funcione. Crea una nueva ahora.</value>
+    <comment>Recovery phrase, Regenerate (in Settings, and behind Show recovery phrase on every app): the outcome is unknown. Only one phrase is live, so if the lost call took effect the previous phrase no longer works and the new one was never shown; making a new one now shows a working phrase.</comment>
+  </data>
   <data name="seedphrase_required" xml:space="preserve">
     <value>Introduce una frase semilla</value>
     <comment>Seed sign-in sheet: error when Sign in is tapped with an empty seedphrase field.</comment>
   </data>
+  <data name="seedphrase_show" xml:space="preserve">
+    <value>Mostrar frase semilla</value>
+    <comment>Button, with seedphrase_unconfirmed: gives the account a recovery phrase to save through the Regenerate flow, since the first one was never confirmed and is not kept (owner decision 10). Its confirmation is seedphrase_show_warning.</comment>
+  </data>
+  <data name="seedphrase_show_warning" xml:space="preserve">
+    <value>Tu frase semilla no se puede volver a mostrar, así que se creará una nueva y se mostrará una sola vez. Cualquier frase semilla que hayas guardado antes dejará de funcionar.</value>
+    <comment>The confirmation before Show recovery phrase runs Regenerate (owner decision 10): the first phrase is not kept, so a new one is made and shown once, and any phrase saved before stops working.</comment>
+  </data>
   <data name="seedphrase_store_safely" xml:space="preserve">
     <value>Anótala y guárdala en un lugar seguro. Si la pierdes, perderás el acceso a tu cuenta.</value>
     <comment>Seedphrase sheet: advice to write the seedphrase down and store it safely.</comment>
+  </data>
+  <data name="seedphrase_unable_to_connect" xml:space="preserve">
+    <value>No se pudo conectar. Inténtalo de nuevo.</value>
+    <comment>Settings, recovery phrase, android: the sdk's api is not ready, so nothing was sent.</comment>
+  </data>
+  <data name="seedphrase_unconfirmed" xml:space="preserve">
+    <value>No has confirmado que guardaste tu frase semilla. Sin ella, no puedes recuperar esta cuenta.</value>
+    <comment>Account, after a restart: a new account's sign-in was saved before its recovery phrase was confirmed as saved, and the phrase itself is never kept (owner decision 10). Shown with Show recovery phrase.</comment>
   </data>
   <data name="seedphrase_word_count_warning.one" xml:space="preserve">
     <value>Es {} palabra — una frase semilla tiene 12 o 24 palabras</value>
@@ -8749,6 +8937,14 @@ del mundo</value>
     <value>Conexión rápida, saldo de datos, proveedores en el globo y tus contratos principales.</value>
     <comment>Description under the add-widgets settings row.</comment>
   </data>
+  <data name="settings_data_plan_alerts" xml:space="preserve">
+    <value>Alertas de datos y plan</value>
+    <comment>Settings switch (on by default) for the local notifications about data and the plan: today's free data nearly used, and a year of Pro about to end. It controls only the notifications, not the in-app banners. Same words as the Android notification channel (notification_channel_data_plan_alerts).</comment>
+  </data>
+  <data name="settings_data_plan_alerts_description" xml:space="preserve">
+    <value>Avisarme cuando los datos gratis de hoy estén a punto de agotarse o cuando un año de Pro esté a punto de terminar.</value>
+    <comment>Under the Data and plan alerts switch (settings_data_plan_alerts) in Settings: what the notifications are. The switch controls only the notifications; the banners show either way. Keep Pro as is.</comment>
+  </data>
   <data name="settings_trial_reminder" xml:space="preserve">
     <value>Recordatorio de la prueba gratuita</value>
     <comment>A switch in Settings, on by default: while it is on, the app sends a local notification 2 days before a free trial ends (trial_reminder_title). Trial = the free trial, the plan's state (offer_timeline_trial_starts). The line under it is settings_trial_reminder_description.</comment>
@@ -8845,9 +9041,21 @@ del mundo</value>
     <value>Error al iniciar sesión</value>
     <comment>Generic error shown when signing in with email and password fails.</comment>
   </data>
+  <data name="sign_in_method_add_failed" xml:space="preserve">
+    <value>No pudimos añadir el método de inicio de sesión. Inténtalo de nuevo.</value>
+    <comment>Account &gt; sign-in methods, Add: the add-auth call failed (the sdk's failed kind) and the server sent no words of its own. Shown in place of the call's text, which never reaches the screen (decision 5); a refusal the server worded may still show its words.</comment>
+  </data>
   <data name="sign_in_method_added_successfully" xml:space="preserve">
     <value>Método de inicio de sesión añadido correctamente</value>
     <comment>Snackbar message displayed when a sign-in method is successfully added.</comment>
+  </data>
+  <data name="sign_in_method_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar el cambio en tus métodos de inicio de sesión. Revisa la lista antes de volver a intentarlo.</value>
+    <comment>Account &gt; sign-in methods, after an add or a remove whose answer was lost (outcome_unknown or in_progress; add-auth and remove-auth are not keyed in the sdk today, so a lost answer may also read failed), when the sign-in methods read again don't show the change. A repeat of a change that went through is refused, so the person checks the list first.</comment>
+  </data>
+  <data name="sign_in_method_remove_failed" xml:space="preserve">
+    <value>No pudimos eliminar el método de inicio de sesión. Inténtalo de nuevo.</value>
+    <comment>Account &gt; sign-in methods, Remove: the remove-auth call failed (the sdk's failed kind) and the server sent no words of its own. Shown in place of the call's text, which never reaches the screen (decision 5); a refusal the server worded may still show its words.</comment>
   </data>
   <data name="sign_in_methods" xml:space="preserve">
     <value>Métodos de inicio de sesión</value>
@@ -8906,6 +9114,10 @@ del mundo</value>
   <data name="site_add_sign_in_guest" xml:space="preserve">
     <value>Añade una forma de iniciar sesión en esta red antes de comprar. Su plan y su saldo se quedan con ella.</value>
     <comment>ur.io account: shown on a legacy guest network (one with no sign-in method) in place of checkout, and on the add sign-in method sheet. Adding a sign-in method converts the network in place: its plan and balance stay with it.</comment>
+  </data>
+  <data name="site_api_keys_create_maybe_created" xml:space="preserve">
+    <value>Puede que se haya creado una clave llamada “{}”, pero su secreto no se puede volver a mostrar. Elimínala y crea una nueva.</value>
+    <comment>ur.io Account &gt; API keys: a create whose answer was lost; the list read again has a new key with the typed name, whose secret is gone. {name} is the key's name as typed, inserted between quotes.</comment>
   </data>
   <data name="site_app_add" xml:space="preserve">
     <value>Añadir</value>
@@ -9759,6 +9971,18 @@ del mundo</value>
     <value>No se pudo crear el proxy.</value>
     <comment>Account panel: proxy creation failed</comment>
   </data>
+  <data name="site_create_proxy_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar que se creó el proxy. Revisa la lista: si se creó, está ahí con sus credenciales.</value>
+    <comment>ur.io account panel, Create proxy: the create's outcome is unknown. The proxies list is read again; a proxy the lost call made is there, with its credentials.</comment>
+  </data>
+  <data name="site_crypto_wallet_pay_not_seen" xml:space="preserve">
+    <value>La red todavía no ha detectado este pago. Si tu billetera lo muestra como enviado, espera a que llegue antes de volver a pagar.</value>
+    <comment>ur.io USDC invoice panel: after a wallet payment it could not confirm, the invoice's status was read again and shows nothing received; the QR and wallet buttons are back.</comment>
+  </data>
+  <data name="site_crypto_wallet_pay_unconfirmed" xml:space="preserve">
+    <value>No pudimos confirmar que se envió el pago. Esperando a la red…</value>
+    <comment>ur.io USDC invoice panel: the browser wallet failed after it was asked to sign and send, so the transfer may have gone out; the QR and wallet buttons wait for the invoice's next status reads.</comment>
+  </data>
   <data name="site_data_limit_pro" xml:space="preserve">
     <value>Se acabaron tus datos de Pro de este ciclo. Sigues recibiendo tus datos diarios gratis cada día a las 00:00 UTC, tus datos de Pro se renuevan al inicio de tu próximo ciclo de suscripción, y un paquete de datos añade más ahora.</value>
     <comment>ur.io Connect screen and the browser extension popup: out-of-balance notice for a Pro account whose plan data is used up (title: Data limit reached). Pro's 10 TiB is granted at the start of each of the network's own subscription cycles, not on a fixed day of the month. Every account, Pro included, also gets the free daily data at 00:00 UTC, which a Pro account uses once its plan data is used up. A data pack (sold on ur.io, the Buy data button beside this line) adds data at once. Keep Pro and 00:00 UTC as is.</comment>
@@ -9846,6 +10070,14 @@ del mundo</value>
   <data name="site_gift_discount_redeem_rule" xml:space="preserve">
     <value>Los paquetes de 2 o más años de regalo con descuento no se pueden canjear con tu propia cuenta ni con una cuenta que haya recibido la oferta de bienvenida.</value>
     <comment>ur.io gift page (/gift): one line on the gift purchase page, the rule for discounted packs. A pack of 2 or more gift years bought in one order costs less per gift; its codes can't be redeemed by the buyer's own account or by an account that got the welcome offer (the discounted first year of Pro for new members; use the words of welcome_offer_eyebrow). The refusals are gift_redeem_error_own_gift and gift_redeem_error_welcome_offer. Keep the number 2.</comment>
+  </data>
+  <data name="site_gift_gamma_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar el pedido del regalo. Si tu depósito de Gamma cubre el precio, puede que ya esté pagado: revisa tu correo antes de volver a regalar.</value>
+    <comment>ur.io gift dialog, Pay with Gamma: the gift order's start outcome is unknown and the server's re-check (GET /pay/gift/gamma-orders) could not tell. A deposit that already holds the price is charged on the biller's next run, so a second Give could pay twice. Keep Gamma as is.</comment>
+  </data>
+  <data name="site_https_socks_no_seal" xml:space="preserve">
+    <value>HTTPS y SOCKS no tienen sesión sellada: la conexión termina en nuestros servidores. Si un dispositivo puede ejecutar la app de URnetwork, la app es la ruta más privada.</value>
+    <comment>Create proxy and proxies list: under the HTTPS and SOCKS choices and every new HTTPS or SOCKS proxy's URL; the proxy's end of the connection runs inside the operator, so it has no sealed session, and the native apps are the most private path</comment>
   </data>
   <data name="site_install_app" xml:space="preserve">
     <value>Instalar la app</value>
@@ -10075,6 +10307,10 @@ del mundo</value>
     <value>Un proxy puede recibir un perfil nuevo una vez por minuto y hasta 20 al día. Inténtalo de nuevo más tarde.</value>
     <comment>Proxies list: a new OpenVPN profile was refused by the per-proxy limit (one a minute, 20 a day)</comment>
   </data>
+  <data name="site_openvpn_new_profile_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar que se creó un perfil nuevo. Revisa la lista antes de crear otro: el perfil que usabas antes sigue funcionando durante 30 días, salvo que lo revoques.</value>
+    <comment>ur.io proxies list, New profile (OpenVPN): the request's outcome is unknown. The proxy's profiles are read again; a profile the lost call made was never shown.</comment>
+  </data>
   <data name="site_openvpn_new_profile_title" xml:space="preserve">
     <value>Tu nuevo perfil de OpenVPN</value>
     <comment>Proxies list: the title over an OpenVPN proxy's new profile, shown this once</comment>
@@ -10247,6 +10483,10 @@ del mundo</value>
     <value>La oferta de bienvenida ya no está disponible.</value>
     <comment>ur.io Pro upgrade sheet, paying with USDC: the welcome offer is not, or no longer, redeemable by this network (error.code offer_unavailable). Nothing was charged.</comment>
   </data>
+  <data name="site_payment_error_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar que se inició el pago. No se cobró nada, así que puedes intentarlo de nuevo.</value>
+    <comment>ur.io payment screens (the Pro upgrade sheet, onboarding, the offer, the free trial, data packs, Buy data, the gift card start): a keyed checkout, order or invoice start ended without an answer (the sdk's outcome_unknown or in_progress). The session or order it may have opened was never shown, so nobody can pay it: nothing was charged, and a new attempt is safe.</comment>
+  </data>
   <data name="site_payment_error_plan_unavailable" xml:space="preserve">
     <value>Este plan no está disponible en este momento. Inténtalo más tarde.</value>
     <comment>Checkout (ur.io's payment screens; the plan purchase in the F-Droid and dapp Android builds; the upgrade sheet in the macOS direct download, Windows and Linux): the server cannot sell this Pro plan right now (error.code plan_unavailable: no price or product is configured for it). Nothing was charged.</comment>
@@ -10258,6 +10498,10 @@ del mundo</value>
   <data name="site_payment_error_rate_limited" xml:space="preserve">
     <value>Demasiados intentos. Espera un minuto y vuelve a intentarlo.</value>
     <comment>Pay page (/app/pay-sheet) and the Pro upgrade sheet on ur.io: too many payment attempts in a short time, so Stripe or URnetwork's server turned this one away. Nothing was charged.</comment>
+  </data>
+  <data name="site_payment_error_requote_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar la nueva cotización. Espera un momento a que se actualice el importe antes de enviar.</value>
+    <comment>ur.io crypto payment: an open invoice's keyed re-quote ended without an answer; its new amount, if any, comes with the invoice's next status. The quote is the one crypto_invoice_refresh_quote refreshes; each language names it as that key does.</comment>
   </data>
   <data name="site_payment_not_seen_body" xml:space="preserve">
     <value>Aún no hemos visto tu pago. Si lo completaste en tu billetera, puede que todavía se esté procesando — tu plan se actualizará automáticamente en «Cuenta» en cuanto llegue.</value>
@@ -10323,6 +10567,10 @@ del mundo</value>
     <value>Tipo de proxy</value>
     <comment>Account panel: proxy-type picker aria-label</comment>
   </data>
+  <data name="site_redeem_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar que se canjeó el código. Revisa tu saldo antes de volver a intentarlo.</value>
+    <comment>ur.io Redeem page and balance codes: a keyed redeem ended without an answer (outcome_unknown, in_progress or failed) and the network's list of redeemed codes did not show the code; it may still have applied.</comment>
+  </data>
   <data name="site_redeem_timeout" xml:space="preserve">
     <value>Se agotó el tiempo de espera de la solicitud. Si se te cobró, revisa tu saldo — puede que el código ya se haya aplicado.</value>
     <comment>Balance code redeem: timeout is ambiguous — the server may have committed the redeem after the client stopped waiting</comment>
@@ -10346,6 +10594,10 @@ del mundo</value>
   <data name="site_seedphrase_copy_failed" xml:space="preserve">
     <value>No se pudo copiar la frase semilla. Selecciona y copia las palabras de abajo.</value>
     <comment>Instant account creation: the clipboard copy of the seedphrase failed.</comment>
+  </data>
+  <data name="site_sign_in_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar que hayas iniciado sesión. Inténtalo de nuevo.</value>
+    <comment>ur.io sign-in dialog: a keyed sign-in (/auth/login, /auth/login-with-password) ended without an answer (outcome_unknown or in_progress); trying again within the minute gets the same session.</comment>
   </data>
   <data name="site_signup_product_updates" xml:space="preserve">
     <value>Novedades periódicas del producto</value>
@@ -10603,6 +10855,10 @@ del mundo</value>
     <value>Ahora no hay otra IP de salida única disponible en esta ubicación. El proxy conserva su salida actual.</value>
     <comment>Proxies list: a rotate exit request found no other unused exit IP in the location; the proxy keeps its current exit</comment>
   </data>
+  <data name="site_unique_exit_rotate_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar que se cambió la salida. La lista muestra el proxy tal como está.</value>
+    <comment>ur.io proxies list, Rotate exit (site_unique_exit_rotate): a unique exit IP rotation ended without an answer (outcome_unknown or in_progress); the list was reloaded to show the exit the proxy has.</comment>
+  </data>
   <data name="site_unique_exit_since" xml:space="preserve">
     <value>desde {}</value>
     <comment>Proxies list: when a unique exit IP proxy got its current exit; time is a formatted date and time</comment>
@@ -10643,6 +10899,10 @@ del mundo</value>
     <value>Un proxy puede recibir una configuración nueva una vez por minuto y hasta 20 al día. Inténtalo de nuevo más tarde.</value>
     <comment>Proxies list: a new WireGuard config was refused by the per-proxy limit (one a minute, 20 a day)</comment>
   </data>
+  <data name="site_wg_new_config_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar que se creó una configuración nueva. La configuración que usabas antes sigue funcionando durante 30 días. Espera un minuto antes de crear otra.</value>
+    <comment>ur.io proxies list, New config (WireGuard): the request's outcome is unknown. A config the lost call made was never shown; the one in use keeps working 30 days, and a proxy gets one new config a minute.</comment>
+  </data>
   <data name="site_wg_new_config_title" xml:space="preserve">
     <value>Tu nueva configuración de WireGuard</value>
     <comment>Proxies list: the title over a WireGuard proxy's new config, shown this once</comment>
@@ -10654,6 +10914,10 @@ del mundo</value>
   <data name="site_winback_sheet_line" xml:space="preserve">
     <value>Oferta de regreso: {0}% de descuento en tu primer mes, hasta el {1}</value>
     <comment>Upgrade sheet: the win-back offer line while a returning subscriber's offer is active (the monthly plan's first month at a discount). {percent} whole number, {when} a local date and time.</comment>
+  </data>
+  <data name="site_wireguard_no_seal" xml:space="preserve">
+    <value>WireGuard no tiene sesión sellada: la conexión termina en nuestros servidores. Si un dispositivo puede ejecutar la app de URnetwork, la app es la ruta más privada.</value>
+    <comment>Create proxy and proxies list: under the WireGuard choice and every new WireGuard config; the proxy's end of the tunnel runs inside the operator, so it has no sealed session, and the native apps are the most private path</comment>
   </data>
   <data name="skip" xml:space="preserve">
     <value>Omitir</value>
@@ -10710,6 +10974,14 @@ del mundo</value>
   <data name="slow_internet_upload_delay" xml:space="preserve">
     <value>Retraso de subida</value>
     <comment>Label for the measured upload delay (for example 640 ms or 1.2 s, with the upload rate when it is limited) in the slow-internet details sheet, the expanded Dynamic Island and Lock Screen Live Activity, the Android VPN notification, and the Windows and Linux tray and notification. Upload = traffic this device sends. Keep it short: it labels a number in a small box.</comment>
+  </data>
+  <data name="sn_claim_now_failed" xml:space="preserve">
+    <value>No se pudo solicitar la reclamación. Inténtalo de nuevo más tarde.</value>
+    <comment>Earnings, Claim now: the server failed the request (the sdk's SnErrorCodeServer). The error's own text is never shown.</comment>
+  </data>
+  <data name="sn_claim_now_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar la reclamación. Comprobando su estado.</value>
+    <comment>Earnings, Claim now (the SN25α claim relay): the request's outcome is unknown (the sdk's SnErrorCodeOutcomeUnknown or SnErrorCodeInProgress). The claim status is read again; a second tap is safe, since the route deduplicates.</comment>
   </data>
   <data name="sn_claim_relay_again_on" xml:space="preserve">
     <value>Tu próximo «Reclamar ahora» estará disponible el {}.</value>
@@ -11162,6 +11434,10 @@ como debería ser.</value>
   <data name="step_two" xml:space="preserve">
     <value>Paso 2</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="still_working" xml:space="preserve">
+    <value>Aún en curso…</value>
+    <comment>Progress line beside a spinner, shown once a keyed call (a sign-up, its client step, an email change, a wallet disconnect, a recovery phrase, an API key, a proxy or a gift) has run about 10 s. The call keeps running until the sdk's 60 s deadline, and leaving the screen does not cancel it (owner decision 8).</comment>
   </data>
   <data name="store_paywall_pay_crypto" xml:space="preserve">
     <value>Pagar con criptomonedas en ur.io</value>
@@ -11678,14 +11954,6 @@ como debería ser.</value>
     <value>Desvincular red de referidos</value>
     <comment>Call to action</comment>
   </data>
-  <data name="unlock_speed" xml:space="preserve">
-    <value>Desbloquearás velocidades aún más rápidas y tendrás prioridad en las nuevas funciones, como medidas anti-censura robustas y control de datos.</value>
-    <comment>Upgrade subscription overlay</comment>
-  </data>
-  <data name="unlock_supporter_tooltip" xml:space="preserve">
-    <value>Desbloquea velocidades aún más rápidas y obtén acceso prioritario a nuevas funciones.</value>
-    <comment>Settings</comment>
-  </data>
   <data name="unpaid_data_provided" xml:space="preserve">
     <value>Datos no pagados proporcionados</value>
     <comment>Provider status: the data SN25 counted for the account's devices in the newest settled epoch but did not pay, because the device had no payout wallet.</comment>
@@ -11906,13 +12174,13 @@ como debería ser.</value>
     <value>Usa el proveedor más estable</value>
     <comment>Note under the location sync toggle explaining that the most stable (longest-connected) provider's location is used. Doubles as the resting status when no more specific status applies.</comment>
   </data>
-  <data name="use_wireguard_socks_https_proxy" xml:space="preserve">
-    <value>Usar proxy WireGuard / SOCKS / HTTPS</value>
-    <comment>Settings row that opens the cloud proxies page on ur.io (https://ur.io/app/proxies), where the user can create a WireGuard, SOCKS or HTTPS proxy. The app itself has no protocol switch.</comment>
+  <data name="use_on_tv_console_router" xml:space="preserve">
+    <value>Usar en un televisor, una consola o un router</value>
+    <comment>Settings row that opens the cloud proxies page on ur.io (https://ur.io/app/proxies), where the user can create a WireGuard, OpenVPN, SOCKS or HTTPS proxy to use on a TV, a game console or a router. Replaces use_wireguard_socks_https_proxy. The app itself has no protocol switch.</comment>
   </data>
-  <data name="use_wireguard_socks_https_proxy_note" xml:space="preserve">
-    <value>Abre ur.io en tu navegador. SOCKS y WireGuard requieren Pro.</value>
-    <comment>Muted note under the Use WireGuard / SOCKS / HTTPS proxy settings row: the row leaves the app for ur.io, and SOCKS and WireGuard proxies are part of the Pro plan (HTTPS is not).</comment>
+  <data name="use_on_tv_console_router_note" xml:space="preserve">
+    <value>Abre ur.io en tu navegador. WireGuard, OpenVPN y SOCKS requieren Pro; HTTPS no.</value>
+    <comment>Muted note under the Use on a TV, console or router settings row (use_on_tv_console_router): the row leaves the app for ur.io, and WireGuard, OpenVPN and SOCKS proxies are part of the Pro plan (HTTPS is not). Replaces use_wireguard_socks_https_proxy_note. Keep WireGuard, OpenVPN, SOCKS, HTTPS and Pro as they are.</comment>
   </data>
   <data name="used_data_key" xml:space="preserve">
     <value>Usado</value>
@@ -12003,6 +12271,10 @@ como debería ser.</value>
   <data name="verify_send_error" xml:space="preserve">
     <value>Error</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="verify_send_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar que se envió el código. Revisa tu bandeja de entrada antes de pedir otro.</value>
+    <comment>Sign-in verify and Add a sign-in method, sending a verification code: the outcome is unknown. A code may be on its way; asking again resends the live code.</comment>
   </data>
   <data name="version_and_build_info" xml:space="preserve">
     <value>Información de versión y compilación</value>
@@ -12156,6 +12428,10 @@ como debería ser.</value>
     <value>Protegido · {}</value>
     <comment>Title of the Android VPN notification while the VPN is connected. Samsung's Flip cover screen, the lock screen and other small screens show it in a narrow row and cut off what does not fit, so keep it short and keep the status first: a narrow screen then loses the end of the place, never the status. "Protected" means this device's internet traffic goes through URnetwork, the same word as the "Protected" row of the desktop apps' connection inspector. {location} is where the connection goes: a country, region or city name (for example Germany), or "Best available provider".</comment>
   </data>
+  <data name="vpn_tunnel_keeps_stopping" xml:space="preserve">
+    <value>La VPN se detiene cada vez que se inicia. URnetwork seguirá intentándolo, con menos frecuencia.</value>
+    <comment>Connect screen, under the status line, while the user's VPN is on but its tunnel has stopped as it started several times in a row (sdk TunnelStartBackoff.Failing). The VPN stays on: the app starts the tunnel again at a slower pace, and the Reconnect button next to it starts it now. Keep URnetwork as is.</comment>
+  </data>
   <data name="wait_for_refresh" xml:space="preserve">
     <value>Esperar la renovación</value>
     <comment>Upgrade screen, when a connect blocked by insufficient balance opened it: closes the screen to wait for the free daily data instead of upgrading.</comment>
@@ -12204,6 +12480,10 @@ como debería ser.</value>
     <value>Sin una billetera de pagos, tus ganancias no se pueden pagar. Las ganancias ya pagadas las sigue pudiendo reclamar la billetera a la que se pagaron. Para confirmarlo, enviaremos un código al correo de tu cuenta.</value>
     <comment>Earnings, the dialog that disconnects the payout wallet: what happens with no payout wallet, said plainly, before the code is sent.</comment>
   </data>
+  <data name="wallet_disconnect_code_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar que se envió un código. Si llega uno, introdúcelo. Si no, pide uno nuevo dentro de un minuto.</value>
+    <comment>Disconnect payout wallet, Email me a code: the request's outcome is unknown. The server may still be mailing the code (it can take a few minutes), so the code step opens with no address and a new request is held for a minute; a new code voids the first.</comment>
+  </data>
   <data name="wallet_disconnect_code_sent" xml:space="preserve">
     <value>Enviamos un código a {}. Introdúcelo para desconectar la billetera.</value>
     <comment>Earnings, the dialog that disconnects the payout wallet, once the code is sent. The argument is the masked sign-in email addresses it went to, joined with commas (j…@example.com).</comment>
@@ -12215,6 +12495,14 @@ como debería ser.</value>
   <data name="wallet_disconnect_email_required" xml:space="preserve">
     <value>Primero añade un inicio de sesión con correo a tu cuenta. El código de confirmación se envía a ese correo.</value>
     <comment>Earnings, the payout wallet disconnect refused because the account has no sign-in email to send the confirmation code to.</comment>
+  </data>
+  <data name="wallet_disconnect_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar que la billetera se desconectó. Inténtalo de nuevo: el código sigue funcionando si no se usó.</value>
+    <comment>Disconnect payout wallet, code step: the disconnect's outcome is unknown and the sdk's re-check (a wallet read) could not tell. The code step stays with its code, which still works if the lost call did not use it.</comment>
+  </data>
+  <data name="wallet_disconnect_send_again" xml:space="preserve">
+    <value>Enviar un código nuevo</value>
+    <comment>Disconnect payout wallet, code step after a code request whose outcome was unknown: the button that asks for a new code once its hold (a minute) has passed. A new code voids the first.</comment>
   </data>
   <data name="wallet_disconnect_send_code" xml:space="preserve">
     <value>Enviarme un código por correo</value>
@@ -12251,6 +12539,10 @@ como debería ser.</value>
   <data name="wallet_sign_in_method_added" xml:space="preserve">
     <value>Método de inicio de sesión con billetera añadido</value>
     <comment>Snackbar message displayed when a wallet sign-in method is successfully added.</comment>
+  </data>
+  <data name="wallet_sign_in_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar el inicio de sesión. Vuelve a firmar con tu billetera.</value>
+    <comment>Wallet sign-in (Solana, Ethos, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.</comment>
   </data>
   <data name="wallet_signature_mismatch_linux" xml:space="preserve">
     <value>La billetera que firmó no corresponde a la dirección que introdujiste.</value>
@@ -12485,10 +12777,6 @@ como debería ser.</value>
   </data>
   <data name="you_have_n_other_devices_online.other" xml:space="preserve">
     <value>Tienes {} dispositivos más en línea</value>
-  </data>
-  <data name="you_ll_unlock_even_faster_speeds_and_first_dibs" xml:space="preserve">
-    <value>Desbloquearás velocidades aún más rápidas y acceso prioritario a nuevas funciones como medidas sólidas contra la censura y control de datos.</value>
-    <comment>Used in Shared/Views/UpgradeSubscriptionSheet.swift.</comment>
   </data>
   <data name="you_may_need_to_your_check_spam_folder_or" xml:space="preserve">
     <value>Es posible que necesites revisar tu carpeta de spam o desbloquear no-reply@ur.io</value>

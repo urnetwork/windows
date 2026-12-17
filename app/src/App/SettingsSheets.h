@@ -32,9 +32,13 @@
 #include <winrt/Microsoft.UI.Xaml.Media.h>
 
 #include "AddSignIn.h"
+#include "EmailChangeFlow.h"
+#include "CallFailureWords.h"
 #include "GuestConversion.h"
 #include "SdkHost.h"
 #include "SsoButton.h"
+#include "StillWorkingLine.h"  // "Still working" beside a keyed call's busy control
+#include "WalletDisconnectFlow.h"
 
 namespace urnw {
 
@@ -242,7 +246,9 @@ class AuthCodeSheet : public std::enable_shared_from_this<AuthCodeSheet> {
   explicit AuthCodeSheet(SdkHost& sdk) : sdk_(sdk) {}
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
   void Create();
-  void ApplyResult(std::optional<urnet::AuthCodeCreateResult> result, std::string const& err);
+  // `code` is the created code, "" with a failure; `status` the line for a
+  // failure (AuthCodeSheetStatus.h)
+  void ApplyResult(std::string const& code, callwords::Words const& status);
 
   SdkHost& sdk_;
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
@@ -251,6 +257,9 @@ class AuthCodeSheet : public std::enable_shared_from_this<AuthCodeSheet> {
   winrt::Microsoft::UI::Xaml::Controls::StackPanel codePanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock codeText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock statusText_{nullptr};
+  // "Still working" under Create while the create runs past the setting's
+  // while (owner decision 8)
+  StillWorkingLine stillWorking_;
   std::string code_;
   bool creating_ = false;
 };
@@ -348,47 +357,37 @@ class AddAuthSheet : public std::enable_shared_from_this<AddAuthSheet> {
 // - closing the dialog at the codes step cancels the waiting change
 //   (authEmailChangeCancel, nothing waits on its answer).
 // `onChanged` runs once the change completed, so the methods and the profile
-// read the new email.
+// read the new email. The steps are EmailChangeFlow's (EmailChangeFlow.h);
+// the sheet draws them and makes the calls (SdkEmailChangeSession), through
+// the sdk's re-check helpers, so an answer that was lost is never read as a
+// failure (windows audit WIN-5, WIN-6).
 class EmailChangeSheet : public std::enable_shared_from_this<EmailChangeSheet> {
  public:
   static std::shared_ptr<EmailChangeSheet> Create(
       winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk,
       std::function<void()> onChanged);
+  ~EmailChangeSheet();
 
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog Dialog() const { return dialog_; }
 
  private:
-  enum class Step { NewEmail, Codes, Done };
-
   EmailChangeSheet(SdkHost& sdk, std::function<void()> onChanged)
       : sdk_(sdk), onChanged_(std::move(onChanged)) {}
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
   void Render();
   // step 1: POST /auth/email-change with the typed address
   void SendCodes();
-  void ApplySendCodes(std::optional<urnet::AuthEmailChangeResult> const& result,
-                      std::optional<std::string> const& err);
   // step 2: POST /auth/email-change/confirm with the codes still needed
   void Confirm();
-  void ApplyConfirm(std::optional<urnet::AuthEmailChangeConfirmResult> const& result,
-                    std::optional<std::string> const& err);
 
   SdkHost& sdk_;
   std::function<void()> onChanged_;
-  Step step_ = Step::NewEmail;
-  // a request is in flight: the buttons and the fields wait for it
-  bool busy_ = false;
-  // where the codes went: the current email as the server masked it, and the
-  // new email as the server normalized it
-  std::string currentEmail_;
-  std::string newEmail_;
-  // a side whose code the server confirmed: its field is done
-  bool currentConfirmed_ = false;
-  bool newConfirmed_ = false;
-  // the done step's address, and whether the other sessions were signed out
-  std::string email_;
-  bool othersSignedOut_ = false;
-  winrt::hstring error_;
+  // the steps, the addresses and the line
+  std::shared_ptr<emailchange::EmailChangeFlow> flow_;
+  // the flow's code generation the code fields were last emptied for
+  int renderedCodes_ = 0;
+  // draws the sheet again once a call the flow holds may go
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer holdTimer_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel newEmailPanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBox emailBox_{nullptr};
@@ -400,6 +399,9 @@ class EmailChangeSheet : public std::enable_shared_from_this<EmailChangeSheet> {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock doneText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock othersText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock errorText_{nullptr};
+  // "Still working" under the line while a step's call runs past the
+  // setting's while (owner decision 8)
+  StillWorkingLine stillWorking_;
 };
 
 // ---- Disconnect the payout wallet (sdk api_sn_wallet_disconnect.go) --------
@@ -413,45 +415,53 @@ class EmailChangeSheet : public std::enable_shared_from_this<EmailChangeSheet> {
 // Each refusal reads in its store string: a wrong code keeps the field, an
 // expired one goes back to Email me a code; owner_only and a code this build
 // does not know show the server's message, a transport failure the generic
-// line. Result() says how it ended once the dialog has closed.
+// line. Result() says how it ended once the dialog has closed. The steps are
+// WalletDisconnectFlow's (WalletDisconnectFlow.h); the sheet draws them and
+// makes the calls (SdkWalletDisconnectSession), the disconnect through the
+// sdk's re-check helper, so an answer that was lost is never read as "code
+// expired", and a code that may still come is waited for before another
+// (windows audit WIN-7, WIN-8).
 class WalletDisconnectSheet : public std::enable_shared_from_this<WalletDisconnectSheet> {
  public:
   // the wallet was disconnected; the server had no wallet to disconnect (the
   // card reads the wallet again either way); or neither
-  enum class Outcome { None, Disconnected, NoWallet };
+  using Outcome = walletdisconnect::Outcome;
 
+  // `onLateOutcome` runs for a disconnect that answered after the dialog
+  // closed (owner decision 8), on the UI thread: the card reads the wallet
+  // again then, as it does for Result() once the dialog has closed
   static std::shared_ptr<WalletDisconnectSheet> Create(
-      winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk);
+      winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk,
+      std::function<void(Outcome)> onLateOutcome = {});
+  ~WalletDisconnectSheet();
 
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog Dialog() const { return dialog_; }
-  Outcome Result() const { return outcome_; }
+  Outcome Result() const { return flow_ ? flow_->Result() : Outcome::None; }
 
  private:
-  enum class Step { SendCode, Code };
-
-  explicit WalletDisconnectSheet(SdkHost& sdk) : sdk_(sdk) {}
+  WalletDisconnectSheet(SdkHost& sdk, std::function<void(Outcome)> onLateOutcome)
+      : sdk_(sdk), onLateOutcome_(std::move(onLateOutcome)) {}
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
   void Render();
   void SendCode();
-  void ApplySendCode(std::optional<urnet::SnWalletDisconnectCodeResult> const& result,
-                     std::optional<std::string> const& err);
   void Disconnect();
-  void ApplyDisconnect(std::optional<urnet::SnWalletDisconnectResult> const& result,
-                       std::optional<std::string> const& err);
 
   SdkHost& sdk_;
-  Step step_ = Step::SendCode;
-  // a request is in flight: the button and the field wait for it
-  bool busy_ = false;
-  Outcome outcome_ = Outcome::None;
-  // the masked addresses the code went to, joined with ", "
-  std::string sentTo_;
-  winrt::hstring error_;
+  std::function<void(Outcome)> onLateOutcome_;
+  // the steps, the addresses and the line
+  std::shared_ptr<walletdisconnect::WalletDisconnectFlow> flow_;
+  // the flow's code generation the code field was last emptied for
+  int renderedCode_ = 0;
+  // draws the sheet again once a call the flow holds, or a new code, may go
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer holdTimer_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel codePanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock sentText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBox codeBox_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock errorText_{nullptr};
+  // "Still working" under the line while the code request or the disconnect
+  // runs past the setting's while (owner decision 8)
+  StillWorkingLine stillWorking_;
 };
 
 // ---- Create an account, for a legacy guest network ------------------------
@@ -635,8 +645,9 @@ class ExcludedExitLocationsSheet
 
 // ---- Post quantum identity (apple PostQuantumIdentityPanel + Providers) ----
 //
-// This device's public identity key hash, with the identicon the SDK renders
-// for it, and the per-provider identities the device has seen, all read from
+// This device's public identity key hash, with the identicon the SDK's
+// controller renders for it off the UI thread (getIdenticonPng), and the
+// per-provider identities the device has seen, all read from
 // the sdk's PostQuantumIdentityViewController (SdkHost::
 // PostQuantumIdentityController): the canonical hash in the forms the sdk gives
 // every app, never the providers' raw keys. Live: while the sheet is open it
@@ -658,8 +669,10 @@ class PostQuantumIdentitySheet
   // (see the definition), the first time and on each change it tells.
   winrt::fire_and_forget Load();
   // The UI half of Load, run back on the UI thread with what the reads
-  // returned: this device's row, nullopt without a key, and the providers'.
+  // returned: this device's row, nullopt without a key, its identicon png
+  // (empty until the controller rendered it), and the providers'.
   void ApplyIdentity(bool failed, std::optional<ProviderIdentityRow> const& own,
+                     std::vector<uint8_t> const& ownIdenticonPng,
                      std::vector<ProviderIdentityRow> const& providers);
   // PNG bytes -> BitmapImage is async at every step; see the definition.
   winrt::fire_and_forget SetIdenticon(std::vector<uint8_t> png);
@@ -670,7 +683,7 @@ class PostQuantumIdentitySheet
   std::optional<urnet::Sub> identitySub_;
   // a read has been shown, so a later one replaces it without "Loading"
   bool loaded_ = false;
-  // the identicon drawn, so an unchanged key is not rendered again
+  // the identicon drawn, so an unchanged key is not decoded again
   std::string identiconHash_;
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock hashText_{nullptr};

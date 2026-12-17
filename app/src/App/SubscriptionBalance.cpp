@@ -5,13 +5,20 @@
 
 #include <algorithm>
 #include <chrono>
+#include <format>
 #include <string_view>
 
+#include <winrt/Windows.Globalization.DateTimeFormatting.h>
+
 #include "CryptoPaySdk.h"
+#include "FreeRefreshTicker.h"  // the low data body's refresh countdown
 #include "GuestConversion.h"
+#include "Localization.h"
 #include "Log.h"
 #include "ManageSubscription.h"
 #include "Paths.h"
+#include "StatsFormat.h"  // FormatByteCountCompact: the low data body's amount
+#include "Strings.h"
 #include "SubscriptionStateSdk.h"
 
 namespace urnw {
@@ -94,6 +101,8 @@ void SubscriptionBalanceStore::Start() {
   timedOut_ = false;
   trialLoading_ = false;
   trialRead_ = false;
+  detailsLoading_ = false;
+  detailsReadAtMillis_.reset();
   StopConfirmation(/*timedOut=*/false);
   snapshot_ = {};
   fetchSettledAtMillis_ = 0;
@@ -133,6 +142,8 @@ void SubscriptionBalanceStore::Stop() {
   loading_ = false;
   trialLoading_ = false;
   trialRead_ = false;
+  detailsLoading_ = false;
+  detailsReadAtMillis_.reset();
   StopConfirmation(/*timedOut=*/false);
   StopBackground();
   // the referral controller closes with the session, its snapshot with it
@@ -466,6 +477,8 @@ void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& res
   }
   if (result.onboarding_offer) {
     ApplyOffer(*result.onboarding_offer);
+    // issued, in whatever state: never issued again (DataPlanAlerts.h)
+    snapshot_.offerIssued = true;
   } else {
     snapshot_.offer.active = false;
   }
@@ -513,6 +526,11 @@ void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& res
   // the plan is the server's answer now: Pro or Free
   SyncPlan();
   if (refreshJwt) sdk_.RefreshJwt();
+  // a Pro plan's windows, for the Pro ending notice (DataPlanAlerts.h): read
+  // once a session and again after 12 hours, Pro only
+  if (planalerts::DetailsDue(snapshot_.isPro, snapshot_.guest, detailsReadAtMillis_, NowMillis())) {
+    FetchSubscriptionDetails();
+  }
   // A gift year is the plan's store only while no other store is active: a
   // subscriber who pays and redeems a gift keeps that store's controls
   // (ManageSubscription.h PlanStoreFamily).
@@ -787,7 +805,123 @@ void SubscriptionBalanceStore::ApplyOffer(urnet::OnboardingOffer const& offer) {
 
 void SubscriptionBalanceStore::SetOffer(urnet::OnboardingOffer const& offer) {
   ApplyOffer(offer);
+  snapshot_.offerIssued = true;
   Publish();
+}
+
+void SubscriptionBalanceStore::FetchSubscriptionDetails() {
+  if (detailsLoading_ || !sdk_.IsLoggedIn()) return;
+  detailsLoading_ = true;
+  const uint32_t generation = generation_;
+  auto queue = queue_;
+  sdk_.api().subscriptionDetails(
+      [this, queue, generation](std::optional<urnet::SubscriptionDetailsResult> result,
+                                std::optional<std::string> err) {
+        // sdk callback thread: only marshal (the store lives for the process,
+        // owned by AppController)
+        queue.TryEnqueue([this, generation, result = std::move(result), err = std::move(err)] {
+          if (generation != generation_) return;  // a sign-out superseded this read
+          detailsLoading_ = false;
+          if (err || !result) {
+            // the last windows stand; the next balance asks again
+            if (err) LogWarn("balance: subscription details failed: {}", *err);
+            return;
+          }
+          detailsReadAtMillis_ = NowMillis();
+          std::vector<planalerts::ProWindow> windows;
+          const urnet::SubscriptionDetailList details = result->subscriptions.value_or(urnet::SubscriptionDetailList{});
+          for (urnet::SubscriptionDetail const& detail : details) {
+            windows.push_back(planalerts::ProWindow{.store = detail.store,
+                                                    .endUnix = cryptopay::ParseRfc3339(detail.end_time),
+                                                    .autoRenew = detail.auto_renew,
+                                                    .autoRenewKnown = detail.auto_renew_known,
+                                                    .cancelAtPeriodEnd = detail.cancel_at_period_end,
+                                                    .cadence = detail.cadence,
+                                                    .inTrial = detail.trial.has_value()});
+          }
+          const bool changed = !snapshot_.proWindowsRead || windows != snapshot_.proWindows;
+          snapshot_.proWindows = std::move(windows);
+          snapshot_.proWindowsRead = true;
+          if (changed) Publish();
+        });
+      });
+}
+
+std::wstring DataLowBodyText(BalanceSnapshot const& snapshot) {
+  // the amount as the usage bar and the data sheet print it, and the refresh
+  // as the out-of-data banner says it
+  return Format("data_low_body", Widen(FormatByteCountCompact(snapshot.availableByteCount)),
+                FreeRefreshCountdownText());
+}
+
+std::wstring DataLowNotificationBodyText(BalanceSnapshot const& snapshot) {
+  // the same amount and refresh, with no Pro line: Get Pro is the notice's,
+  // which the click opens
+  return Format("data_low_notification_body", Widen(FormatByteCountCompact(snapshot.availableByteCount)),
+                FreeRefreshCountdownText());
+}
+
+std::wstring ProEndingTitleText(int64_t endUnix) {
+  std::wstring date;
+  try {
+    // the medium date style on every app (P16), "Dec 29, 2026" in English:
+    // the abbreviated month, the day and the year, in the user's language's
+    // order, with no time
+    winrt::Windows::Globalization::DateTimeFormatting::DateTimeFormatter formatter(L"month.abbreviated day year");
+    date = std::wstring{
+        formatter.Format(winrt::clock::from_sys(std::chrono::sys_seconds{std::chrono::seconds{endUnix}}))};
+  } catch (...) {
+    // the formatter needs the user's culture: an ISO date otherwise
+    const std::chrono::year_month_day day{
+        std::chrono::floor<std::chrono::days>(std::chrono::sys_seconds{std::chrono::seconds{endUnix}})};
+    date = std::format(L"{:04}-{:02}-{:02}", static_cast<int>(day.year()), static_cast<unsigned>(day.month()),
+                       static_cast<unsigned>(day.day()));
+  }
+  return Format("pro_ending_title", date);
+}
+
+namespace {
+
+// The crypto term's grace end, only where it can stand alone: an older one
+// beside a subscription that renews is not the end of Pro. A coin's year ends
+// with its grace, as its window does (DataPlanAlerts.h), never its paid year.
+std::optional<int64_t> CryptoGraceEndFor(BalanceSnapshot const& snapshot) {
+  if (!planalerts::CryptoTermStandsAlone(snapshot.proWindowsRead,
+                                         snapshot.subscriptionStoreFamily == cryptopay::kStoreFamilyCrypto)) {
+    return std::nullopt;
+  }
+  return cryptopay::ParseRfc3339(snapshot.cryptoTerm.graceEndTime);
+}
+
+// The windows read so far: none until a details read answers.
+std::vector<planalerts::ProWindow> const& ProWindowsFor(BalanceSnapshot const& snapshot) {
+  static const std::vector<planalerts::ProWindow> kNone;
+  return snapshot.proWindowsRead ? snapshot.proWindows : kNone;
+}
+
+}  // namespace
+
+std::optional<int64_t> ProEndingEnd(BalanceSnapshot const& snapshot, int64_t nowUnix) {
+  return planalerts::NonRenewingProEnd(ProWindowsFor(snapshot), CryptoGraceEndFor(snapshot), nowUnix);
+}
+
+bool ProEndingIsCoinYear(BalanceSnapshot const& snapshot, int64_t nowUnix) {
+  const std::optional<int64_t> cryptoGraceEnd = CryptoGraceEndFor(snapshot);
+  const std::vector<planalerts::ProWindow>& windows = ProWindowsFor(snapshot);
+  return planalerts::ProEndIsCoinYear(windows, cryptoGraceEnd,
+                                      planalerts::NonRenewingProEnd(windows, cryptoGraceEnd, nowUnix));
+}
+
+bool ProEndingDueAt(BalanceSnapshot const& snapshot, int64_t nowUnix) {
+  // a coin's year is never asked to renew before its paid term ends (P8): the
+  // term the balance carries, and with none, no crypto prompt
+  return planalerts::ProEndingDue(snapshot.isPro, snapshot.guest, ProEndingEnd(snapshot, nowUnix),
+                                  ProEndingIsCoinYear(snapshot, nowUnix),
+                                  cryptopay::ParseRfc3339(snapshot.cryptoTerm.termEndTime), nowUnix);
+}
+
+bool ProEndingNotifiesFor(BalanceSnapshot const& snapshot, int64_t nowUnix) {
+  return planalerts::ProEndNotifies(ProWindowsFor(snapshot), ProEndingEnd(snapshot, nowUnix));
 }
 
 void SubscriptionBalanceStore::Publish() {

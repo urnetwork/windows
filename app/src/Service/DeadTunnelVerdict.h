@@ -1,9 +1,20 @@
-// The dead-tunnel failsafe's decision (TunnelWatchdog.h): the verdict, the balance
-// hold that keeps an account out of balance from it, the client limit hold that
-// keeps a device the platform holds off from it, and the trackers that turn raw
-// counters and SDK readings into what it reads. Pure C++ with no Windows or SDK
-// header, so tools/dead-tunnel-verdict-tests.cpp runs it on any host. The holds
-// are the same as urnetwork/linux's (TunnelWatchdog.hpp).
+// The dead-tunnel failsafe's decision (TunnelWatchdog.h): the verdict, what the
+// service does about each one (DeadTunnelActionFor), the balance hold that keeps
+// an account out of balance from it, the client limit hold that keeps a device
+// the platform holds off from it, and the trackers that turn raw counters and SDK
+// readings into what it reads. Pure C++ with no Windows or SDK header, so
+// tools/dead-tunnel-verdict-tests.cpp runs it on any host. The holds are the same
+// as urnetwork/linux's (TunnelWatchdog.hpp).
+//
+// A CONNECTED SESSION IS NEVER TORN DOWN FOR CARRYING NOTHING, AND NOTHING THE
+// WATCHDOG DOES LETS ITS TRAFFIC OUT (owner rules, 2026-12-16; connect/
+// CODESTYLE.md "Connected apps hold traffic until a provider is available").
+// NoExit and NoInbound keep the capture and reconnect the device. Only
+// SdkUnresponsive, a device no reconnect can reach, takes the teardown, and that
+// teardown is self-initiated: the floor holds, kill switch on or off, until the
+// app reconnects (TeardownPolicy.h). This overrides the failsafe of 2026-08-11,
+// under which every verdict stopped the session: with the kill switch off into
+// the clear, with it on into Armed.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -201,6 +212,10 @@ enum class DeadTunnelReason {
 // can hand one out as a bare const char*.
 inline constexpr const char* kStopReasonNone = "";
 inline constexpr const char* kStopReasonUser = "user";
+// A teardown the app began by itself while the user was connected (stop_tunnel
+// with hold): the floor holds for the app's reconnect (TeardownPolicy.h). Not a
+// failsafe stop: nothing tells the user the service turned them off.
+inline constexpr const char* kStopReasonRestart = "restart";
 inline constexpr const char* kStopReasonNoExit = "failsafe_no_exit";
 inline constexpr const char* kStopReasonNoInbound = "failsafe_no_inbound";
 inline constexpr const char* kStopReasonUnresponsive = "failsafe_sdk_unresponsive";
@@ -233,20 +248,46 @@ inline constexpr const char* DescribeDeadTunnel(DeadTunnelReason r) {
   return "unknown";
 }
 
-// THE DISARM CHOICE, as a one-line function so nobody can invert it in a
-// refactor. Pinned by the selftest.
+// WHAT THE SERVICE DOES ABOUT A VERDICT, one line per reason so nobody can move
+// a traffic rule back to the teardown in a refactor. Pinned by the selftest and
+// tools/dead-tunnel-verdict-tests.cpp.
 //
-//   kill switch OFF -> finalDisarm TRUE.  Policy goes Off; the machine gets its
-//                      internet back in the clear. This is byte for byte the
-//                      path a user pressing Disconnect takes.
-//   kill switch ON  -> finalDisarm FALSE. Policy narrows Connected -> Armed and
-//                      the machine STAYS blocked. Silently restoring the
-//                      internet here would break the promise the setting makes;
-//                      the escape is one click (SetKillSwitch(false)), and the
-//                      narrowing is a pure subset, so nothing leaks.
-inline constexpr bool FailsafeFinalDisarm(bool killSwitchOn) {
-  return !killSwitchOn;
+//   NoExit, NoInbound -> HoldAndReconnect. The tunnel carries nothing and its
+//                        traffic stays captured: the watchdog asks the device to
+//                        rebuild its connection to the same destination
+//                        (Device.Reconnect) and starts every window again. The
+//                        kill switch plays no part: the user is connected until
+//                        they press Disconnect, and the app says it is waiting
+//                        for a provider.
+//   SdkUnresponsive   -> Stop. The sdk no longer answers, so no reconnect
+//                        inside it can reach the tunnel: the session is torn
+//                        down through the ordinary teardown, as one the service
+//                        began by itself. The floor holds, kill switch on or off
+//                        (TeardownPolicy.h: SelfInitiated), and the app starts a
+//                        new session (TunnelStatus::held_for_reconnect).
+//
+// An unknown reason holds: the rule's direction is never to stop a connected
+// session for its traffic.
+enum class DeadTunnelAction {
+  None,
+  HoldAndReconnect,
+  Stop,
+};
+
+inline constexpr DeadTunnelAction DeadTunnelActionFor(DeadTunnelReason r) {
+  switch (r) {
+    case DeadTunnelReason::None: return DeadTunnelAction::None;
+    case DeadTunnelReason::NoExit: return DeadTunnelAction::HoldAndReconnect;
+    case DeadTunnelReason::NoInbound: return DeadTunnelAction::HoldAndReconnect;
+    case DeadTunnelReason::SdkUnresponsive: return DeadTunnelAction::Stop;
+  }
+  return DeadTunnelAction::HoldAndReconnect;
 }
+
+// The kill switch no longer decides what a failsafe teardown leaves behind
+// (owner rule, 2026-12-16). FailsafeFinalDisarm, which lifted the policy with
+// the switch off, is gone: the teardown is self-initiated, and the floor holds
+// whatever the switch says (TeardownPolicy.h, FloorAfterTeardown).
 
 // Everything the verdict consumes, and nothing else. Filled by the evaluator
 // from atomics it already holds; NOTHING here issues a call, takes a lock, or
@@ -305,9 +346,12 @@ struct DeadTunnelSignals {
 
 struct DeadTunnelVerdict {
   DeadTunnelReason reason = DeadTunnelReason::None;
-  // A countdown is running RIGHT NOW and is within DeadTunnelSettings::failsafeNoticeMillis of
-  // firing. This is what TunnelStatus::failsafe_armed carries, so the UI can
-  // warn BEFORE the teardown rather than explain it afterwards.
+  // A countdown to a TEARDOWN is running RIGHT NOW and is within
+  // DeadTunnelSettings::failsafeNoticeMillis of firing. This is what
+  // TunnelStatus::failsafe_armed carries, so the UI can warn BEFORE the teardown
+  // rather than explain it afterwards ("URnetwork will turn the tunnel off").
+  // Only a rule whose action is Stop counts: the countdowns to a hold turn
+  // nothing off, and a warning for them would say what does not happen.
   bool armed = false;
   // Milliseconds until the earliest applicable deadline, or 0 when none is
   // running. Only meaningful while `armed`.
@@ -325,7 +369,8 @@ inline constexpr int64_t AgeSince(int64_t stampMillis, int64_t upSinceMillis,
 }  // namespace detail
 
 // THE VERDICT, under `settings`. Pure, total, and the only place the failsafe's
-// mind is made up.
+// mind is made up. What is done about it is DeadTunnelActionFor's: a hold and a
+// reconnect for the two traffic rules, a teardown for the unresponsive one.
 //
 // WHY THIS CANNOT FIRE WHILE TRAFFIC IS GENUINELY FLOWING. Not as an argument
 // about SDK internals but as the FIRST RULE IN THE FUNCTION: a packet that came
@@ -402,9 +447,10 @@ inline constexpr DeadTunnelVerdict Evaluate(const DeadTunnelSignals& s,
 
   // ---- DEAD_FAST ------------------------------------------------------------
   // Committed outbound, zero inbound, nothing proven — all three, continuously.
-  // Never out of balance or under a client limit hold: that tunnel is meant to
-  // carry nothing until the user acts, stopping it lets the traffic out in the
-  // clear, and a held device's replacement dials past its hold.
+  // Its action is a hold and a reconnect (DeadTunnelActionFor). Never out of
+  // balance or under a client limit hold: that tunnel is meant to carry nothing
+  // until the user acts, and a reconnect of a held device would dial against the
+  // hold it is under.
   const bool fastApplies =
       !s.outOfBalance && !s.clientLimitHeld && s.providerWindowReady && s.provenCount == 0 &&
       s.outboundSinceInbound >= settings.deadFastOutboundPackets;
@@ -417,8 +463,8 @@ inline constexpr DeadTunnelVerdict Evaluate(const DeadTunnelSignals& s,
   // ---- DEAD_SLOW ------------------------------------------------------------
   // No proven exit for a long time, and nothing has come back to say otherwise
   // (the veto above already returned if it had). A tunnel with nothing to carry
-  // to cannot carry, and holding the machine's routes for it is the block the
-  // owner reported.
+  // to cannot carry; its action is a hold and a reconnect, keeping the machine's
+  // routes and policy in place (DeadTunnelActionFor).
   //
   // Gated on the sampler having ANSWERED AT LEAST ONCE. "We never got a reading"
   // is the unresponsive rule's business, not this one's, and firing here on an
@@ -434,22 +480,24 @@ inline constexpr DeadTunnelVerdict Evaluate(const DeadTunnelSignals& s,
   // ---- nothing has fired: is a countdown running, and how close is it? ------
   //
   // `armed` exists so the teardown is never a surprise. It reports only the
-  // countdowns that are actually accumulating: the unresponsive one is always
-  // ticking (a sample lands every 2 s) so it contributes only once genuinely
-  // overdue, and the fast one contributes only while its traffic precondition
-  // holds.
+  // countdowns that are actually accumulating AND end in a teardown
+  // (DeadTunnelActionFor): the unresponsive one is always ticking (a sample
+  // lands every 2 s) so it contributes only once genuinely overdue, and the fast
+  // one would contribute only while its traffic precondition holds. A rule whose
+  // action is a hold turns nothing off, so its countdown warns of nothing.
   int64_t soonest = -1;
-  auto consider = [&soonest](int64_t remaining) {
+  auto consider = [&soonest](DeadTunnelReason reason, int64_t remaining) {
+    if (DeadTunnelActionFor(reason) != DeadTunnelAction::Stop) return;
     if (remaining < 0) remaining = 0;
     if (soonest < 0 || remaining < soonest) soonest = remaining;
   };
   if (sampleAge >= settings.sdkUnresponsiveArmMillis)
-    consider(settings.sdkUnresponsiveMillis - sampleAge);
+    consider(DeadTunnelReason::SdkUnresponsive, settings.sdkUnresponsiveMillis - sampleAge);
   if (fastApplies) {
     const int64_t elapsed = inboundAge < provenAge ? inboundAge : provenAge;
-    consider(settings.deadFastMillis - elapsed);
+    consider(DeadTunnelReason::NoInbound, settings.deadFastMillis - elapsed);
   }
-  if (slowApplies) consider(settings.deadSlowMillis - provenAge);
+  if (slowApplies) consider(DeadTunnelReason::NoExit, settings.deadSlowMillis - provenAge);
 
   if (soonest >= 0 && soonest <= settings.failsafeNoticeMillis) {
     v.armed = true;

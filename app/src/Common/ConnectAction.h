@@ -107,8 +107,13 @@ struct ServiceFacts {
   // "off" | "armed" | "connecting" | "connected". Empty is read as "off" — an
   // absent field must not be able to claim a policy is in force.
   std::string_view wfpState = "off";
-  // "" | "user" | "failsafe_*" — why the last teardown happened.
+  // "" | "user" | "restart" | "failsafe_*" — why the last teardown happened.
   std::string_view stopReason = "";
+  // TunnelStatus::held_for_reconnect: a teardown the service or this app began
+  // by itself while the user was connected left the armed floor in force, kill
+  // switch on or off (owner rule, 2026-12-16). The user is still connected: the
+  // action is Disconnect, and the floor is not the kill switch's.
+  bool heldForReconnect = false;
 };
 
 // WHAT THIS APP KNOWS ABOUT ITSELF.
@@ -119,11 +124,10 @@ struct AppFacts {
   bool haveDevice = false;
   // The user's persisted kill-switch preference. Decide DELIBERATELY NEVER
   // READS THIS — whether a teardown leaves the firewall armed or lifts it is
-  // the SERVICE's decision (RevertMachineStateLocked's finalDisarm branch), and
-  // it has always been right about it: a deliberate stop lifts the policy, kill
-  // switch or not, because a kill switch blocks on an UNEXPECTED drop and
-  // lockdown blocks whenever not connected. The field is here so the table can
-  // pin that the plan carries no arming intent either way.
+  // the SERVICE's decision (RevertMachineStateLocked, Service/TeardownPolicy.h):
+  // lockdown since the owner's decision of 2026-12-16, so a deliberate stop with
+  // the switch on holds the floor and with it off lifts it. The field is here
+  // so the table can pin that the plan carries no arming intent either way.
   bool killSwitch = false;
   // This app asked the service for a real tunnel (i.e. URNETWORK_RPC_ONLY is
   // not set). False means the rpc-only developer mode, whose promise is that it
@@ -196,7 +200,10 @@ inline constexpr bool MachineIsCaptured(const ServiceFacts& f) {
 // lift arm does nothing and returns true, i.e. a control that exists and
 // provably cannot do what its label says.
 inline constexpr bool KillSwitchIsLiftable(const ServiceFacts& f) {
-  return f.pipeUp && f.state != proto::TunnelState::Up &&
+  // A floor held for a reconnect is not the kill switch's: the service keeps
+  // it when the switch is turned off (TunnelController::SetKillSwitch), so
+  // offering the lift there would be a control that cannot do what it says.
+  return f.pipeUp && f.state != proto::TunnelState::Up && !f.heldForReconnect &&
          (f.wfpState == "armed" || f.wfpState == "connecting");
 }
 
@@ -207,7 +214,7 @@ inline constexpr bool KillSwitchIsLiftable(const ServiceFacts& f) {
 // tray's lift item, the Settings toggle), so the connect button does not have
 // to be one of them.
 inline constexpr bool BlockedByKillSwitch(const ServiceFacts& f) {
-  return !f.routesInstalled && f.wfpState == "armed";
+  return !f.routesInstalled && f.wfpState == "armed" && !f.heldForReconnect;
 }
 
 // THE BUTTON-LABEL RULE, shared by the connect page and the tray. The action is
@@ -225,7 +232,9 @@ inline constexpr bool BlockedByKillSwitch(const ServiceFacts& f) {
 inline constexpr bool ActionIsDisconnect(const ServiceFacts& f, health::State h) {
   const bool sdkActive =
       h != health::State::Disconnected && h != health::State::NoService;
-  return sdkActive || f.state == proto::TunnelState::Preparing ||
+  // A floor held for a reconnect is a session the user has not ended: their
+  // Disconnect is what lifts it (owner rule, 2026-12-16).
+  return sdkActive || f.state == proto::TunnelState::Preparing || f.heldForReconnect ||
          (MachineIsCaptured(f) && !BlockedByKillSwitch(f));
 }
 
@@ -391,8 +400,8 @@ inline constexpr Plan Decide(Gesture g, const ServiceFacts& f, const AppFacts& a
            f.state == proto::TunnelState::Preparing);
       if (a.haveDevice && serviceHasWhatWeNeed) {
         p.why = f.state == proto::TunnelState::Preparing
-            ? "the RPC session is prepared; provider selection can continue "
-              "while capture waits for proof"
+            ? "the RPC session is prepared and the machine captured; provider "
+              "selection continues while the traffic is held for a provider"
             :
             "the session and its tunnel are both live; drive the connect "
             "controller and touch nothing else";

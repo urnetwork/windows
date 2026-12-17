@@ -25,15 +25,15 @@ func signUpReferralBody(t *testing.T, signature string) string {
 // Network create carries the sdk's create_code: the typed code unless its
 // check said it is invalid or capped, whatever the page has drawn so far.
 func TestSignUpSendsTheSdksReferralCode(t *testing.T) {
-	create := signUpReferralBody(t, "void LoginPage::OnCreateNetwork(")
-	requireCryptoPayOrder(t, "LoginPage::OnCreateNetwork", create,
+	create := signUpReferralBody(t, "void LoginPage::SubmitCreate(")
+	requireCryptoPayOrder(t, "LoginPage::SubmitCreate", create,
 		"if(bonusEntry_){",
 		"if(constautoentry=bonusEntry_.getSnapshot();entry&&!entry->create_code.empty()){",
 		"params.referralCode=entry->create_code;",
-		"Sdk().CreateNetwork(params,done);")
+		"Sdk().CreateNetwork(params,std::move(answered));")
 	for _, own := range []string{"bonusValid_", "bonusCapped_", "BonusCodeBox().Text()"} {
 		if strings.Contains(create, own) {
-			t.Errorf("OnCreateNetwork decides the referral code itself (%s): network create carries the sdk's create_code", own)
+			t.Errorf("SubmitCreate decides the referral code itself (%s): network create carries the sdk's create_code", own)
 		}
 	}
 }

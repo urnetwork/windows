@@ -4,6 +4,7 @@
 #include <chrono>
 #include <cstdint>
 #include <future>
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -89,6 +90,29 @@ bool PacketPump::Start() {
           }
         });
       });
+
+  // THE DESTINATION GATE (owner rule, 2026-12-16; connect/CODESTYLE.md
+  // "Connected apps hold traffic until a provider is available"). The capture
+  // goes in at Connect, before the app has chosen a location, and a device with
+  // no destination sends with route local on (the kill switch off) through its
+  // LocalUserNat: out of this service, which the firewall exempts, in the clear.
+  // So nothing read from the ring reaches the device until it has a
+  // destination. Subscribed BEFORE the level is read, so a destination set in
+  // the gap is either in the level or delivered as a callback, and a callback
+  // wins over the level (DestinationGate). An unreadable level leaves the gate
+  // closed, the safe direction: the callback opens it when a destination comes.
+  // Guarded, for the receive callback's reason above.
+  destination_ = std::make_shared<DestinationGate>();
+  destinationSub_ = device_.addConnectLocationChangeListener(
+      [gate = destination_](std::optional<urnet::ConnectLocation> location) {
+        RunGuarded("sdk-destination", [&] { gate->Changed(location.has_value()); });
+      });
+  try {
+    destination_->Level(device_.getConnectLocation().has_value());
+  } catch (const std::exception&) {
+    LogWarn("pump: the device's destination could not be read; captured packets "
+            "are held until it reports one");
+  }
 
   auto started = std::make_shared<std::promise<void>>();
   auto ready = started->get_future();
@@ -177,6 +201,10 @@ void PacketPump::Stop() {
   // close still has to find a live gate and a null adapter.
   receiveSub_ = urnet::Sub{};
   gate_.reset();  // the callback holds its own share until the sdk drops it
+  // The destination listener, by the same move-assignment and for the same
+  // reason. Its callback owns its share of the gate, so a late one is harmless.
+  destinationSub_ = urnet::Sub{};
+  destination_.reset();
   if (stopEvent_) {
     ::CloseHandle(stopEvent_);
     stopEvent_ = nullptr;
@@ -190,6 +218,10 @@ void PacketPump::OutboundLoop() {
   constexpr size_t kMaxPacketCount = 64;
   std::vector<uint8_t> packetBatchBytes;
   packetBatchBytes.reserve(kMaxPacketCount * (2 + kTunnelMtu));
+  // A share of the gate for the life of the loop: Stop() joins this thread
+  // before it drops its own.
+  const std::shared_ptr<DestinationGate> destination = destination_;
+  bool holding = false;
 
   while (running_.load()) {
     // Drain everything currently in the ring, then wait for more.
@@ -232,6 +264,26 @@ void PacketPump::OutboundLoop() {
         adapter_.ReleaseReceived(packet);
       }
       if (packetBatchBytes.empty()) break;
+      // HELD UNTIL THE DEVICE HAS A DESTINATION (DestinationGate, see Start()).
+      // The batch was read and released from the ring above, so it is dropped
+      // here: the user's apps retry, as they would against a provider that has
+      // not answered. Counted apart from `outbound`, which measures what the
+      // tunnel was given. No gate at all reads as closed.
+      if (!destination || !destination->Open()) {
+        counters_->heldNoDestination.fetch_add(packetCount, std::memory_order_relaxed);
+        if (!holding) {
+          holding = true;
+          LogInfo("pump: holding captured packets: the device has no destination "
+                  "yet, and nothing captured takes the ordinary route");
+        }
+        continue;
+      }
+      if (holding) {
+        holding = false;
+        LogInfo("pump: the device has a destination; {} captured packet(s) were "
+                "held before it",
+                counters_->heldNoDestination.load(std::memory_order_relaxed));
+      }
       // hand the outbound IP packets to the SDK, length-prefixed, in one call
       device_.sendPacketBatch(packetBatchBytes.data(),
                               static_cast<int32_t>(packetBatchBytes.size()));

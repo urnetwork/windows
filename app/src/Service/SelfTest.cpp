@@ -17,6 +17,7 @@
 #include <thread>
 #include <vector>
 
+#include "BalanceGate.h"
 #include "ConnectAction.h"
 #include "ConnectionHealth.h"
 #include "ConsoleArgs.h"
@@ -28,11 +29,14 @@
 #include "NetPolicy.h"
 #include "NetworkConfig.h"
 #include "Protocol.h"
+#include "ProvideLifecycle.h"
 #include "RpcSessionBlob.h"
 #include "Sdk.h"
 #include "ServiceRecoveryPolicy.h"
+#include "SplitTunnelClient.h"
 #include "StopBudget.h"
 #include "ThreadGuard.h"
+#include "TeardownPolicy.h"
 #include "TunnelWatchdog.h"
 #include "UpdateFormats.h"
 #include "Version.h"
@@ -670,7 +674,7 @@ void TestFilterSet() {
         "Connected permits the v6 bypass ranges the v6 routes leave to the "
         "physical NIC");
 
-  // --- THE UI PROCESS: BOOTSTRAP AND CONNECTED ------------------------------
+  // --- THE UI PROCESS: ARMED, BOOTSTRAP AND CONNECTED -----------------------
   //
   // The app runs its own SDK instance, so once the tunnel is up its platform
   // traffic follows the route table into the tun and the UI cannot reach the
@@ -679,22 +683,25 @@ void TestFilterSet() {
   // egress to the physical NIC (TunnelStatus::egress_index4) and this permit
   // stops the weight-0 baseline floor blocking the result.
   //
-  // THESE FOUR CHECKS ARE THE GUARD ON THE OTHER HALF OF THAT TRADE. The owner's
-  // standing ruling is that ARMED permits urnetworkd and nothing else, so a kill
-  // switch cannot put user traffic on the physical NIC in the clear. Every
-  // fixture above now carries app_image_path, so "Armed does not have it" is a
-  // statement about the POLICY and not about the config.
+  // The owner's ruling (2026-12-15, the monetize spec's P20 and
+  // connect/CODESTYLE.md "Operator services are excluded from the tunnel"):
+  // the app's own API and connect calls are never held, in any state, the
+  // kill switch's Armed included, and exempting the whole app is preferred to
+  // holding part of it. So Armed permits urnetworkd and the exact URnetwork.exe
+  // image, and nothing else: every other program stays blocked (the
+  // local-routes matrix's controls). Every fixture above carries
+  // app_image_path, so these are statements about the POLICY.
   Check(CountName(connected, "urnetwork-permit-app-v4") == 2 &&
             CountName(connected, "urnetwork-permit-app-v6") == 2,
         "Connected permits URnetwork.exe at all four ALE layers — the app's own "
         "sdk instance can reach the platform off-tunnel while connected");
-  Check(!HasName(armed, "urnetwork-permit-app-v4") &&
-            !HasName(armed, "urnetwork-permit-app-v6") &&
-            !HasName(armed, "urnetwork-permit-app-dns-v4") &&
-            !HasName(armed, "urnetwork-permit-app-dns-v6"),
-        "ARMED DOES NOT PERMIT THE APP, even with app_image_path set. The armed "
-        "state permits urnetworkd and nothing else, so a kill switch cannot put "
-        "user traffic on the physical NIC in the clear");
+  Check(CountName(armed, "urnetwork-permit-app-v4") == 2 &&
+            CountName(armed, "urnetwork-permit-app-v6") == 2 &&
+            CountName(armed, "urnetwork-permit-app-dns-v4") == 1 &&
+            CountName(armed, "urnetwork-permit-app-dns-v6") == 1,
+        "ARMED PERMITS THE APP (P20): the exact URnetwork.exe image at all four "
+        "ALE layers and its in-process DNS, so its own API calls reach the "
+        "platform while the kill switch holds every other program");
   Check(CountName(connecting, "urnetwork-permit-app-v4") == 2 &&
             CountName(connecting, "urnetwork-permit-app-v6") == 2 &&
             CountName(connecting, "urnetwork-permit-app-dns-v4") == 1 &&
@@ -756,8 +763,9 @@ void TestFilterSet() {
           "lookup cannot be defeated by the DNS block");
   }
 
-  // Connecting preserves all Armed blocks and adds only bootstrap exceptions.
-  // Pin the complete multiset so a general application permit cannot creep in.
+  // Connecting preserves all Armed blocks and adds only the bootstrap host-DNS
+  // exception. Pin the complete multiset so a general application permit
+  // cannot creep in.
   {
     const std::multiset<std::string> a = Names(armed);
     const std::multiset<std::string> c = Names(connecting);
@@ -771,12 +779,9 @@ void TestFilterSet() {
           "transition only ever widens, so nothing permitted while armed is "
           "interrupted by a connection attempt starting",
           onlyInArmed.empty() ? "" : *onlyInArmed.begin());
-    const std::multiset<std::string> bootstrapPermits{
-        kHostResolverPermit, "urnetwork-permit-app-v4", "urnetwork-permit-app-v4",
-        "urnetwork-permit-app-v6", "urnetwork-permit-app-v6",
-        "urnetwork-permit-app-dns-v4", "urnetwork-permit-app-dns-v6"};
+    const std::multiset<std::string> bootstrapPermits{kHostResolverPermit};
     Check(onlyInConnecting == bootstrapPermits,
-          "Connecting adds only host DNS and the exact UI bootstrap image; "
+          "Connecting adds only host DNS (the app's permits are Armed's too); "
           "all Armed blocks remain present",
           std::format("{} extra filter(s): {}", onlyInConnecting.size(),
                       onlyInConnecting.empty() ? std::string("none")
@@ -1668,43 +1673,85 @@ void TestResolverCacheFlush() {
 
 // --- part 3: the persistent path is gated off -------------------------------
 
-void TestPersistentIsGatedOff() {
-  Section("armed-across-reboot — present, reviewable, and NOT installed");
+// THE KILL SWITCH'S PERSISTENT FLOOR (owner decision 2026-12-16, third round:
+// with the kill switch on the block survives urnetworkd dying). This section
+// used to pin the opposite: a gated-off "armed across reboot" set that no live
+// state could install, because "a persistent block orphaned by a crash is worse
+// than the leak it prevents". What makes it safe now is its shape, pinned here
+// (built from the live policy, never the machine-wide DNS permit, always our
+// own two images), and its ways out, pinned in tests/hold_traffic_wiring_test.go
+// and proven on a VM (tools/capture-native-tests.md: persistent-floor-crash).
+void TestPersistentFloor() {
+  Section("the kill switch's persistent floor — the live policy's shape, kept "
+          "across urnetworkd dying");
 
-  const Specs persistent = BuildPersistentFilterSet();
-  Check(persistent.size() == 8,
-        "the persistent set is 8 filters (block-all + loopback permit at each "
-        "of the four ALE layers)",
-        std::format("got {}", persistent.size()));
+  Check(BuildPersistentFilterSet(WfpState::Off, SampleConfig(1)).empty(),
+        "there is no persistent floor for Off");
 
-  bool allPersistentSublayer = true;
-  for (const auto& f : persistent)
-    if (f.sublayer != WfpSublayer::Persistent) allPersistentSublayer = false;
-  Check(allPersistentSublayer,
-        "every persistent filter is in its OWN sublayer (a persistent object "
-        "may only reference persistent objects owned by the same provider)");
+  const WfpConfig noTun = NoTunnelConfig(SampleConfig(1));
+  for (WfpState s : {WfpState::Armed, WfpState::Connecting, WfpState::Connected}) {
+    const WfpConfig& cfg = s == WfpState::Connected ? SampleConfig(0x77) : noTun;
+    const Specs floor = BuildPersistentFilterSet(s, cfg);
+    const std::string where = std::string(" (") + ToString(s) + ")";
+    bool onlyPersistent = true;
+    bool renamed = true;
+    for (const auto& f : floor) {
+      if (f.sublayer != WfpSublayer::Persistent && f.sublayer != WfpSublayer::PersistentDns)
+        onlyPersistent = false;
+      if (!f.name.starts_with("urnetwork-persistent-")) renamed = false;
+    }
+    Check(onlyPersistent,
+          "every filter is in the persistent floor's own two sublayers: a persistent "
+          "object may only reference persistent objects of its provider" + where);
+    Check(renamed, "every filter is named urnetwork-persistent-*" + where);
+    Check(HasName(floor, "urnetwork-persistent-permit-service-v4") &&
+              HasName(floor, "urnetwork-persistent-permit-app-v4"),
+          "our own service and app stay permitted, so Connect and turning the "
+          "switch off always reach the platform (nobody stuck offline)" + where);
+    Check(HasName(floor, "urnetwork-persistent-block-all-v4-out") &&
+              HasName(floor, "urnetwork-persistent-block-all-v6-out") &&
+              HasName(floor, "urnetwork-persistent-block-all-v6-in"),
+          "the v4 and v6 floors are always there" + where);
+    bool machineWideDns = false;
+    for (const auto& f : floor) {
+      WfpFilterSpec asLive = f;
+      asLive.sublayer = f.sublayer == WfpSublayer::PersistentDns ? WfpSublayer::Dns
+                                                                 : WfpSublayer::Baseline;
+      if (IsMachineWideDnsPermit(asLive)) machineWideDns = true;
+    }
+    Check(!machineWideDns,
+          "never the machine-wide host-DNS permit (filter 9b): a dead process has "
+          "no watchdog to close it" + where);
+    Check(HasName(floor, "urnetwork-persistent-permit-loopback-v4") &&
+              HasName(floor, "urnetwork-persistent-permit-lan-out"),
+          "loopback and the LAN stay open, as in Armed" + where);
+  }
 
-  bool hasLoopbackPermit = false;
-  for (const auto& f : persistent)
-    if (!f.block) hasLoopbackPermit = true;
-  Check(hasLoopbackPermit,
-        "the persistent set permits loopback — Mullvad's does not, and "
-        "blocking loopback between boot and the daemon starting breaks local "
-        "databases and IPC in ways that look like our bug");
+  const Specs connected = BuildPersistentFilterSet(WfpState::Connected, SampleConfig(0x77));
+  Check(HasName(connected, "urnetwork-persistent-permit-tun-v4"),
+        "while connected the tun is lifted through it, on the tun's LUID, so the floor "
+        "never blocks a working tunnel");
+  const Specs armed = BuildPersistentFilterSet(WfpState::Armed, noTun);
+  Check(!HasName(armed, "urnetwork-persistent-permit-tun-v4"),
+        "armed has no tun to lift");
+  WfpConfig v4Only = SampleConfig(0x77);
+  v4Only.tunnel_ipv6 = false;
+  Check(HasName(BuildPersistentFilterSet(WfpState::Connected, v4Only),
+                "urnetwork-persistent-block-all-v6-out"),
+        "a v4-only tunnel's floor still blocks IPv6: once the process is gone there "
+        "is no tunnel for host IPv6 to sit beside");
 
-  // The gate itself: no live policy may ever emit a Persistent-sublayer filter,
-  // so no code path from Apply() can install one.
+  // The live policy never emits a persistent-sublayer filter: the floor is
+  // installed by ApplyPersistentFloor alone, on its own provider.
   const WfpConfig cfg = SampleConfig(1);
   bool leaked = false;
   for (WfpState s : {WfpState::Off, WfpState::Armed, WfpState::Connecting,
                      WfpState::Connected}) {
     for (const auto& f : BuildFilterSet(s, cfg))
-      if (f.sublayer == WfpSublayer::Persistent) leaked = true;
+      if (f.sublayer == WfpSublayer::Persistent || f.sublayer == WfpSublayer::PersistentDns)
+        leaked = true;
   }
-  Check(!leaked,
-        "no live state emits a persistent filter — the boot-time serviceName "
-        "gate is UNVERIFIED, and a persistent block orphaned by a crash is "
-        "worse than the leak it prevents");
+  Check(!leaked, "no live state emits a persistent filter");
 }
 
 // --- part 3b: the console flags, and what a typo must NOT become -------------
@@ -2447,8 +2494,9 @@ void TestHeldDeviceSweep() {
     Check(climbs,
           "and the delays CLIMB, so 'always come back' cannot become a hot "
           "restart loop: a process that dies immediately on every start settles "
-          "to one attempt a minute, while an ordinary one-off death is still "
-          "answered in seconds");
+          "to one attempt every five minutes (the sdk's pace, checked against "
+          "the sdk in TestServiceRestartPaceIsTheSdkSchedule), while an "
+          "ordinary one-off death is still answered in seconds");
   }
   Check(install::kFailureActions[0].delayMs <= 10000,
         "the FIRST retry is quick, because it is the one an actual user is "
@@ -3234,7 +3282,8 @@ void TestGoCrashCapture() {
   // --- a crash, then a restart: the evidence has to survive ------------------
   // This is the hazard the rotation exists for. The service is configured to
   // auto-restart on failure, so the run that follows a Go fatal is five seconds
-  // behind it and is the most likely thing to destroy the only copy.
+  // (the scm's first step) behind it and is the most likely thing to destroy
+  // the only copy.
   const GoCrashCapture second = RedirectGoCrashOutput(dir);
   Check(second.armed, "re-arming after a crashed run succeeds", second.error);
   Check(second.carried_over == dir / L"go-crash.prev.log" &&
@@ -3965,9 +4014,9 @@ void TestDeadTunnelVerdict() {
 
   // ---- traffic is flowing: NOTHING may fire, ever --------------------------
   //
-  // The load-bearing direction. Every threshold below is a licence to tear down
-  // a VPN the user asked for, so the first thing pinned is that a working one
-  // never reaches them.
+  // The load-bearing direction. Every threshold below is a licence to act on a
+  // VPN the user asked for (reconnect it, or for a wedged sdk tear it down), so
+  // the first thing pinned is that a working one never reaches them.
   {
     bool everFired = false;
     for (int64_t t = 1000; t <= 600000; t += 500) {
@@ -4263,21 +4312,31 @@ void TestDeadTunnelVerdict() {
     Check(!Evaluate(s, 100000, dead).armed,
           "a healthy tunnel never reports a countdown");
 
+    // The slow (NoExit) and fast (NoInbound) countdowns end in a hold and a
+    // reconnect since the owner rule of 2026-12-16, not a teardown, so they
+    // arm nothing: "URnetwork will turn the tunnel off" would be untrue. This
+    // case used to pin a 5s NoExit warning.
     s.provenCount = 0;
     s.lastProvenMillis = -1;
     s.lastInboundMillis = -1;
-    s.lastSampleMillis = 200000;
-    const int64_t early = 1000 + dead.deadSlowMillis - dead.failsafeNoticeMillis - 1000;
-    Check(!Evaluate(s, early, dead).armed,
-          std::format("…and neither does one whose slow deadline is still more "
-                      "than {}s away: a warning 90s early is noise that teaches "
-                      "the owner to ignore the one that matters",
-                      dead.failsafeNoticeMillis / 1000));
+    s.lastSampleMillis = 1000 + dead.deadSlowMillis - 5000;
     const int64_t late = 1000 + dead.deadSlowMillis - 5000;
-    const DeadTunnelVerdict v = Evaluate(s, late, dead);
+    Check(!Evaluate(s, late, dead).armed && Evaluate(s, late, dead).reason == DeadTunnelReason::None,
+          "…and a NoExit deadline 5s out reports NO countdown: its verdict holds "
+          "and reconnects, it turns nothing off (owner rule, 2026-12-16)");
+    s.outboundSinceInbound = dead.deadFastOutboundPackets;
+    s.lastInboundMillis = late - (dead.deadFastMillis - 5000);
+    Check(!Evaluate(s, late, dead).armed,
+          "…nor a NoInbound deadline: the same hold");
+    // The unresponsive countdown is still a teardown, and still warned of.
+    s = healthy();
+    s.lastSampleMillis = 300000;
+    const int64_t wedged = 300000 + dead.sdkUnresponsiveMillis - 5000;
+    s.lastInboundMillis = wedged - dead.deadFastMillis;
+    const DeadTunnelVerdict v = Evaluate(s, wedged, dead);
     Check(v.armed && v.reason == DeadTunnelReason::None,
-          "…but 5s out it reports a countdown WITHOUT having fired, which is "
-          "the whole point of the field");
+          "…but a wedged sdk 5s from its teardown reports a countdown WITHOUT "
+          "having fired, which is the whole point of the field");
     Check(v.millisToFailsafe == 5000,
           "…carrying the real remaining time, so the copy can say how long",
           std::format("got {}ms", v.millisToFailsafe));
@@ -4299,7 +4358,7 @@ void TestDeadTunnelVerdict() {
   // Pinned as VALUES, not just as behaviour: each one is justified in
   // TunnelWatchdogSettings.h against a measured cost (the Windows DNS query schedule, a
   // black-holed TCP connect, the sampler's own cadence), and a silent edit to
-  // any of them changes when a user's VPN is torn down.
+  // any of them changes when a user's VPN is reconnected or torn down.
   Check(dead.deadFastMillis == 20000 && dead.deadSlowMillis == 90000 &&
             dead.sdkUnresponsiveMillis == 30000 && dead.deadFastOutboundPackets == 8,
         "the four thresholds are 20s fast / 90s slow / 30s unresponsive / 8 "
@@ -4511,21 +4570,102 @@ void TestDeadTunnelClientLimit() {
         "the end of the device's hold ends it");
 }
 
-// The one-line function that decides whether the failsafe hands the machine
-// back its internet or leaves it blocked. Pinned on its own because inverting
-// it is a single character and the consequence is the opposite product.
-void TestFailsafeDisarmChoice() {
-  Section("TunnelWatchdog — what a failsafe teardown does to the firewall");
+// What the service does about each verdict (owner rule, 2026-12-16;
+// connect/CODESTYLE.md "Connected apps hold traffic until a provider is
+// available"): no exit and nothing coming back hold the capture and reconnect,
+// kill switch on or off; only a wedged sdk is a teardown. Pinned on its own
+// because moving a traffic rule back to Stop is one word, and its consequence
+// is a connected user's traffic on the ordinary route.
+void TestDeadTunnelHoldsConnectedTraffic() {
+  Section("TunnelWatchdog — a connected session is held and reconnected, never "
+          "turned off for carrying nothing");
+  Check(DeadTunnelActionFor(DeadTunnelReason::NoExit) == DeadTunnelAction::HoldAndReconnect,
+        "NoExit holds the capture and reconnects the device: the kill switch "
+        "plays no part while the user is connected");
+  Check(DeadTunnelActionFor(DeadTunnelReason::NoInbound) == DeadTunnelAction::HoldAndReconnect,
+        "NoInbound holds the capture and reconnects the device");
+  Check(DeadTunnelActionFor(DeadTunnelReason::SdkUnresponsive) == DeadTunnelAction::Stop,
+        "SdkUnresponsive is the one teardown: the tunnel is not running, and the "
+        "kill switch decides the gap");
+  Check(DeadTunnelActionFor(DeadTunnelReason::None) == DeadTunnelAction::None,
+        "no verdict, no action");
+  Check(DeadTunnelActionFor(static_cast<DeadTunnelReason>(99)) ==
+            DeadTunnelAction::HoldAndReconnect,
+        "an unknown reason holds: never a teardown of a connected session");
 
-  Check(FailsafeFinalDisarm(/*killSwitchOn=*/false),
-        "kill switch OFF -> finalDisarm TRUE: the policy is lifted and this "
-        "machine gets its internet back. With the switch off, being left "
-        "blocked by a tunnel that cannot carry is the one outcome the service "
-        "must never produce");
-  Check(!FailsafeFinalDisarm(/*killSwitchOn=*/true),
-        "kill switch ON -> finalDisarm FALSE: the policy narrows to ARMED and "
-        "this machine stays blocked. Silently restoring the internet would "
-        "break the promise that setting makes — the state is surfaced instead");
+  // Out of balance and under a client limit hold, the traffic rules do not even
+  // reconnect; the wedge still stops.
+  const TunnelWatchdogSettings watchdog;
+  const DeadTunnelSettings& dead = watchdog.deadTunnel;
+  DeadTunnelSignals s;
+  s.tunnelUp = true;
+  s.routesInstalled = true;
+  s.upSinceMillis = 1000;
+  const int64_t now = 1000 + dead.deadSlowMillis;
+  s.lastSampleMillis = now;
+  Check(DeadTunnelActionFor(Evaluate(s, now, dead).reason) == DeadTunnelAction::HoldAndReconnect &&
+            !Evaluate(s, now, dead).armed,
+        "a connected session with no exit past NoExit's window is held, and no "
+        "countdown said it would be turned off");
+
+  // The destination gate the pump holds captured packets behind until the
+  // device has a destination (CaptureReadiness.h).
+  DestinationGate gate;
+  Check(!gate.Open(), "the destination gate starts closed: nothing captured "
+                      "reaches a device with no destination");
+  gate.Level(false);
+  Check(!gate.Open(), "a level with no destination keeps it closed");
+  gate.Level(true);
+  Check(gate.Open(), "a level read before any callback opens it");
+  DestinationGate heard;
+  heard.Changed(false);
+  heard.Level(true);
+  Check(!heard.Open(), "a level read after a callback never overrides it: it "
+                       "may be older than the callback");
+  heard.Changed(true);
+  Check(heard.Open(), "a destination callback opens it");
+  heard.Changed(false);
+  Check(!heard.Open(), "a removed destination closes it");
+}
+
+// What a teardown leaves the firewall at, by who began it (TeardownPolicy.h).
+// Pinned on its own because the consequence of one wrong row is a connected
+// user's traffic in the clear. Owner rule, 2026-12-16: a teardown the service
+// or app began by itself while the user is connected (the failsafe's, a
+// restart over a live session, the app's own stop with hold) holds the floor,
+// kill switch on or off. This section used to pin FailsafeFinalDisarm, which
+// lifted the policy after a failsafe teardown with the kill switch off.
+void TestFailsafeDisarmChoice() {
+  Section("Teardown floor — self-initiated teardowns hold, kill switch on or off");
+
+  for (const bool killSwitch : {false, true}) {
+    Check(FloorAfterTeardown(TeardownKind::SelfInitiated, killSwitch, true, true) ==
+                  TeardownFloor::Arm &&
+              HeldForReconnect(TeardownKind::SelfInitiated, TeardownFloor::Arm),
+          std::format("a failsafe or restart teardown of a captured session holds "
+                      "the armed floor for the reconnect, kill switch {}",
+                      killSwitch ? "on" : "off"));
+  }
+  // LOCKDOWN (owner decision 2026-12-16, third round): the user's Disconnect or
+  // quit with the switch on holds the floor until they connect or turn the
+  // switch off; with it off, it lifts.
+  Check(FloorAfterTeardown(TeardownKind::Disconnect, true, true, true) == TeardownFloor::Arm &&
+            !HeldForReconnect(TeardownKind::Disconnect, TeardownFloor::Arm),
+        "the user's Disconnect with the kill switch ON holds the floor (lockdown), "
+        "the kill switch's, not a held reconnect");
+  Check(FloorAfterTeardown(TeardownKind::Disconnect, false, true, true) == TeardownFloor::Lift,
+        "the user's Disconnect with the kill switch OFF lifts the policy");
+  Check(FloorAfterTeardown(TeardownKind::Disconnect, true, false, false) == TeardownFloor::Lift,
+        "...and with nothing in force and nothing captured (an rpc-only session) "
+        "installs nothing");
+  Check(FloorAfterTeardown(TeardownKind::FailedStart, true, true, true) == TeardownFloor::Arm &&
+            FloorAfterTeardown(TeardownKind::FailedStart, false, true, true) ==
+                TeardownFloor::Lift,
+        "a failed start follows the kill switch: armed if on, lifted if off");
+  Check(FloorAfterTeardown(TeardownKind::SelfInitiated, false, false, false) ==
+            TeardownFloor::Leave,
+        "a self-initiated teardown with nothing in force and nothing captured "
+        "installs nothing (not lockdown)");
 
   // The reason strings are a wire contract with the app, which switches copy on
   // them. A typo here is a user reading "you disconnected" after an automatic
@@ -5089,22 +5229,127 @@ void TestServiceRecoveryPolicy() {
         "the shipped app/service protocol includes exact RPC identities");
 }
 
-// Preparing is an adoptable RPC session but never a claim that traffic is
-// captured. A second gesture must use or stop that session, not restart it.
+// The scm restarts a service that keeps stopping at the pace the sdk sets for
+// every app's tunnel restarts (TunnelStartBackoff): each failure action's
+// delay is the sdk's wait after that many failures in a row, the last one is
+// the sdk's cap, and the scm's count resets after the sdk's stable uptime past
+// that cap. Read from the sdk itself, so a change to the sdk's defaults fails
+// here until the table follows it. tools/install-verb-tests.cpp pins the same
+// table as literals on any host.
+void TestServiceRestartPaceIsTheSdkSchedule() {
+  Section("Service restart pace — the scm's failure actions are the sdk's "
+          "tunnel restart schedule");
+  std::optional<urnet::TunnelStartBackoffSettings> settings;
+  urnet::TunnelStartBackoff backoff;
+  try {
+    settings = urnet::defaultTunnelStartBackoffSettings();
+    backoff = urnet::newTunnelStartBackoffWithDefaults();
+  } catch (const std::exception& e) {
+    std::printf("  note  could not read the sdk's tunnel restart schedule: %s\n",
+                e.what());
+    return;
+  }
+  if (!settings || !backoff) {
+    std::printf("  note  the sdk returned no tunnel restart schedule\n");
+    return;
+  }
+  const std::size_t n = std::size(install::kFailureActions);
+  for (std::size_t i = 0; i < n; ++i) {
+    const int64_t sdkDelayMs =
+        backoff.delayMillisAfterFailures(static_cast<int64_t>(i + 1));
+    Check(install::kFailureActions[i].restart &&
+              static_cast<int64_t>(install::kFailureActions[i].delayMs) ==
+                  sdkDelayMs,
+          std::format("failure action {} restarts after the sdk's wait after "
+                      "{} failures in a row",
+                      i + 1, i + 1),
+          std::format("{}ms, sdk {}ms", install::kFailureActions[i].delayMs,
+                      sdkDelayMs));
+  }
+  // the scm repeats the last action, so the sdk must have reached its cap there
+  Check(static_cast<int64_t>(install::kFailureActions[n - 1].delayMs) ==
+                settings->max_delay_millis &&
+            backoff.delayMillisAfterFailures(static_cast<int64_t>(n + 1)) ==
+                settings->max_delay_millis,
+        "the last action, which the scm repeats, is the sdk's cap, and one "
+        "more failure in a row stays there",
+        std::format("{}ms, sdk cap {}ms",
+                    install::kFailureActions[n - 1].delayMs,
+                    settings->max_delay_millis));
+  Check(static_cast<int64_t>(install::kFailureResetPeriodSeconds) * 1000 ==
+            settings->stable_uptime_millis + settings->max_delay_millis,
+        "the scm's count resets after the sdk's stable uptime past its "
+        "longest wait",
+        std::format("{}s, sdk {}ms + {}ms", install::kFailureResetPeriodSeconds,
+                    settings->stable_uptime_millis,
+                    settings->max_delay_millis));
+}
+
+// A session's prepare stage opens the split tunnel driver's device, and runs
+// again with the same client when a provider proof goes stale during capture.
+// A second Open() replaced the open handle without closing it, leaking one per
+// rollback for the life of the process and keeping the driver loaded after the
+// session. The client here holds an event in place of the device and never
+// touches the driver service (SplitTunnelClient::ForTest), so nothing on the
+// machine changes; Close() closes the event.
+void TestSplitTunnelOpenKeepsItsDevice() {
+  Section("split tunnel — a second Open keeps the device it has (no driver, "
+          "no scm)");
+  HANDLE device = ::CreateEventW(nullptr, TRUE, FALSE, nullptr);
+  if (!device) {
+    std::printf("  note  could not make a stand-in handle: %lu\n", ::GetLastError());
+    return;
+  }
+  SplitTunnelClient client = SplitTunnelClient::ForTest(device);
+  const bool opened = client.Open();
+  Check(opened && client.DeviceForTest() == device,
+        "Open() on a client whose device is open keeps that device: the "
+        "prepare stage that runs again after a stale provider proof must not "
+        "replace the handle and leak it",
+        std::format("opened={} same device={}", opened,
+                    client.DeviceForTest() == device));
+  // the leaked handle the old Open() left behind, so this test leaks nothing
+  if (client.DeviceForTest() != device) ::CloseHandle(device);
+  // Close() returns the device it holds; Clear()'s ioctl fails on an event,
+  // which it only logs
+  client.Close();
+  Check(client.DeviceForTest() == nullptr, "Close() lets go of the device");
+}
+
+// Preparing is an adoptable RPC session, and since capture at Connect (owner
+// rule, 2026-12-16; protocol 5) a captured one: its routes, DNS and policy are
+// in force and its traffic is held for the first proven provider. It is still
+// never a claim that traffic is carried (IsTunnelUp).
 void TestPreparingSession() {
-  Section("Deferred capture — RPC preparation precedes provider selection");
+  Section("Capture at Connect — a preparing session is captured and held");
   proto::TunnelStatus status;
   status.state = proto::TunnelState::Preparing;
+  status.routes_installed = true;
+  status.dns_applied = true;
+  status.wfp_state = "connected";
   const auto back = nlohmann::json(status).get<proto::TunnelStatus>();
   Check(back.state == proto::TunnelState::Preparing &&
             proto::IsSessionLive(back.state) && !proto::IsTunnelUp(back.state) &&
-            !back.routes_installed && !back.dns_applied,
-        "preparing round-trips as RPC live without claiming routes or DNS");
-  Check(proto::kProtocolVersion >= proto::kFirstDeferredCaptureVersion,
-        "the wire contract advertises deferred capture");
+            back.routes_installed && back.dns_applied && back.wfp_state == "connected",
+        "preparing round-trips as RPC live and captured, without claiming the "
+        "tunnel carries traffic");
+  Check(proto::kProtocolVersion >= proto::kFirstCaptureAtConnectVersion &&
+            proto::kFirstCaptureAtConnectVersion > proto::kFirstDeferredCaptureVersion,
+        "the wire contract advertises capture at Connect, a version past "
+        "deferred capture, so an app refuses a service that would pass traffic "
+        "through while preparing");
+  Check(balance::TrafficLineFor(/*sessionUp=*/true, back.routes_installed,
+                                /*firewallInForce=*/true) == balance::TrafficLine::Held,
+        "a preparing session is told its traffic is held in the tunnel");
+  Check(health::WithCapture(health::State::Connected,
+                            {.serviceConnected = true, .preparing = true}) ==
+            health::State::Connecting,
+        "a preparing session never reads as connected before a provider is proven");
   gesture::ServiceFacts service;
   service.known = service.pipeUp = true;
   service.state = proto::TunnelState::Preparing;
+  service.routesInstalled = true;
+  service.wfpState = "connected";
   gesture::AppFacts app;
   app.haveDevice = true;
   app.wantsTunnel = true;
@@ -5117,7 +5362,75 @@ void TestPreparingSession() {
   const auto stop = gesture::Decide(gesture::Gesture::Disconnect, service, app);
   Check(stop.stopTunnel &&
             gesture::ActionIsDisconnect(service, health::State::Disconnected),
-        "disconnect cancels preparation even before routes or SDK activity exist");
+        "disconnect ends a preparing session and gives its routes back");
+}
+
+// The floor a self-initiated teardown holds for the session's reconnect (owner
+// rule, 2026-12-16: "Restarts the app starts on its own keep traffic held"):
+// on the wire both ways, read by the app as a session the user has not ended
+// (Disconnect on the button, which stops the tunnel and lifts it; a Connect
+// starts one), never as the kill switch's block, and never offered to the
+// kill switch's lift, which the service refuses for it.
+void TestHeldForReconnect() {
+  Section("Held for reconnect — a self-initiated teardown's floor, kill switch on or off");
+  proto::TunnelStatus status;
+  status.state = proto::TunnelState::Stopped;
+  status.wfp_state = "armed";
+  status.stop_reason = kStopReasonUnresponsive;
+  status.held_for_reconnect = true;
+  const auto back = nlohmann::json(status).get<proto::TunnelStatus>();
+  Check(back.held_for_reconnect && back.wfp_state == "armed",
+        "held_for_reconnect round-trips on the status");
+  nlohmann::json older = nlohmann::json(status);
+  older.erase("held_for_reconnect");
+  Check(!older.get<proto::TunnelStatus>().held_for_reconnect,
+        "a peer that does not send it holds nothing for a reconnect");
+  proto::StopTunnel stop;
+  stop.hold = true;
+  Check(nlohmann::json(stop).get<proto::StopTunnel>().hold &&
+            !nlohmann::json::object().get<proto::StopTunnel>().hold,
+        "stop_tunnel's hold round-trips, and a stop with no body is the user's");
+
+  gesture::ServiceFacts held;
+  held.known = held.pipeUp = true;
+  held.state = proto::TunnelState::Stopped;
+  held.wfpState = "armed";
+  held.heldForReconnect = true;
+  Check(!gesture::BlockedByKillSwitch(held) &&
+            gesture::ActionIsDisconnect(held, health::State::Disconnected),
+        "a held floor is a session the user has not ended: the action is Disconnect, "
+        "not the kill switch's block");
+  Check(!gesture::KillSwitchIsLiftable(held),
+        "a held floor is not offered to the kill switch's lift");
+  gesture::AppFacts app;
+  app.wantsTunnel = true;
+  Check(gesture::Decide(gesture::Gesture::Disconnect, held, app).stopTunnel,
+        "Disconnect stops the tunnel, which lifts the held floor");
+  Check(gesture::Decide(gesture::Gesture::Connect, held, app).startTunnel,
+        "a Connect starts the session the floor was held for");
+  held.heldForReconnect = false;
+  Check(gesture::BlockedByKillSwitch(held) &&
+            !gesture::ActionIsDisconnect(held, health::State::Disconnected),
+        "...while the kill switch's own armed floor keeps its words and its Connect");
+
+  // The orphaned hold (owner decision, 2026-12-16): released after two
+  // minutes with no reconnect, as the app quitting would release it.
+  const TeardownSettings teardown;
+  Check(teardown.heldReconnectOrphanMillis == 120000 &&
+            !HeldReconnectOrphaned(0, 119999, teardown) &&
+            HeldReconnectOrphaned(0, 120000, teardown),
+        "a held floor no app reconnects is released after two minutes");
+  Check(FloorAfterOrphanedHold(false, true) == TeardownFloor::Lift &&
+            FloorAfterOrphanedHold(true, true) == TeardownFloor::Arm,
+        "...lifted with the kill switch off, kept armed with it on");
+
+  // Providing keeps working under lockdown (owner decision, 2026-12-16).
+  provide::ServiceProviderState lockdown;
+  lockdown.firewallInForce = true;
+  Check(provide::ProviderStartRefusal(provide::ControlMode::Always, lockdown) ==
+            provide::ProviderRefusal::None,
+        "the provider-only device starts under the kill switch's armed floor: its "
+        "traffic leaves through the floor's permit for this service's image");
 }
 
 int RunSelfTest() {
@@ -5148,7 +5461,7 @@ int RunSelfTest() {
   TestServiceDnsPath();
   TestDnsDisclosureShape();
   TestResolverCacheFlush();
-  TestPersistentIsGatedOff();
+  TestPersistentFloor();
   TestConsoleArgs();
   TestStatusEgressWire();
   TestWindowTraceFlag();
@@ -5158,7 +5471,10 @@ int RunSelfTest() {
   TestUpdateFormats();
   TestInstallVerb();
   TestServiceRecoveryPolicy();
+  TestServiceRestartPaceIsTheSdkSchedule();
+  TestSplitTunnelOpenKeepsItsDevice();
   TestPreparingSession();
+  TestHeldForReconnect();
   TestConnectionHealth();
   TestFlowOwner();
   TestConnectGesture();
@@ -5172,6 +5488,7 @@ int RunSelfTest() {
   TestDeadTunnelConnectionEpoch();
   TestDeadTunnelOutOfBalance();
   TestDeadTunnelClientLimit();
+  TestDeadTunnelHoldsConnectedTraffic();
   TestFailsafeDisarmChoice();
   TestEgressCoalescer();
 

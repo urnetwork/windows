@@ -26,7 +26,11 @@
 namespace urnw {
 
 // The dead-tunnel verdict's thresholds (Evaluate, DeadTunnelVerdict.h). All
-// durations are milliseconds on the steady clock the verdict is given.
+// durations are milliseconds on the steady clock the verdict is given. Since the
+// owner rule of 2026-12-16 (DeadTunnelActionFor) the fast and slow windows end in
+// a hold and a reconnect of a captured session, not a teardown, and each also
+// bounds how often that reconnect is asked for (every window starts again after
+// it); only the unresponsive window ends in a teardown.
 struct DeadTunnelSettings {
   // DEAD_FAST, and the carrying veto's window: a packet back out of the tun
   // within it means the tunnel carries, and nothing fires.
@@ -50,8 +54,8 @@ struct DeadTunnelSettings {
   // DEAD_SLOW: no proven exit at all for this long, and nothing coming back to
   // contradict it. One honest COLD attempt after a roam is DNS (<=13 s) + TCP
   // (<=21 s) + handshake, ~35 s; 90 s is ~2.5x that, so a roam that recovers on
-  // its second attempt is never torn down, and the never-proven connect on a
-  // hostile network is bounded at ~90 s instead of forever. Zero or less:
+  // its second attempt is never reconnected under it, and a never-proven connect
+  // on a hostile network is rebuilt every ~90 s, its traffic held. Zero or less:
   // NoExit fires as soon as the sampler has answered once with no proven exit.
   int64_t deadSlowMillis = 90000;
   // UNRESPONSIVE: the sampler has not COMPLETED a getExits() in this long. 15
@@ -65,10 +69,11 @@ struct DeadTunnelSettings {
   // cadence, and reporting "armed" there would mean reporting it forever. Zero
   // or less: the countdown always counts towards the notice.
   int64_t sdkUnresponsiveArmMillis = 10000;
-  // How close a verdict must be before the UI is told a countdown is running:
-  // the teardown must never be a surprise, and a warning 90 s early is noise
-  // that teaches the owner to ignore the one that matters. Zero: shown only
-  // when a verdict is due on this tick; negative: never shown.
+  // How close a teardown verdict must be before the UI is told a countdown is
+  // running (only the unresponsive one is a teardown): the teardown must never
+  // be a surprise, and a warning 90 s early is noise that teaches the owner to
+  // ignore the one that matters. Zero: shown only when a verdict is due on this
+  // tick; negative: never shown.
   int64_t failsafeNoticeMillis = 30000;
 };
 

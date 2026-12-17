@@ -20,6 +20,7 @@
 #include <cstdint>
 #include <mutex>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace urnw {
@@ -90,7 +91,26 @@ class ClientEventQueue {
   void SignupOptoutChanged(bool productUpdates);
   void WidgetAdded(const std::string& kind);
 
+  // ---- the out-of-data upsell and the data and plan alerts (DataPlanAlerts.h)
+  // upsell.out_of_data.shown / .tapped: the out-of-data notice showed, or its
+  // action was tapped, with the plan (planalerts::kPlanFree/kPlanPro) and what
+  // it offers (kOfferWelcome/kOfferTrial/kOfferData). Once per showing: the
+  // caller guards it.
+  void UpsellOutOfDataShown(const std::string& plan, const std::string& offer);
+  void UpsellOutOfDataTapped(const std::string& plan, const std::string& offer);
+  // alert.data_low.shown / alert.pro_ending.shown: the notice showed.
+  void DataLowAlertShown();
+  void ProEndingAlertShown();
+
  private:
+  // The sdk has no constructors for the events above yet, so they are the one
+  // exception to "the sdk builds every event": their name and props handed to
+  // the sdk queue as the event's JSON, which fills the envelope (event id, at,
+  // platform, app version, locale, session) as for any other. The server
+  // refuses a name it does not know for that event alone, finally, so a
+  // server before them costs nothing. Replace with the sdk's constructors once
+  // it has them.
+  void AddNamed(const std::string& name, const std::vector<std::pair<std::string, std::string>>& props);
   // Hands the SDK constructor's JSON to the SDK queue (ownership: freed with
   // urnet_free_string).
   void Add(char* sdkEventJson);
