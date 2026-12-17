@@ -81,8 +81,15 @@ nlohmann::json ControlServer::Handle(const nlohmann::json& request) {
       PushState();
     } else if (type == proto::msg::kStopTunnel) {
       // The user's disconnect: the session's device may stay, providing
-      // (TunnelController::Disconnect). The service's own stop closes it.
-      tunnel_.Disconnect();
+      // (TunnelController::Disconnect). The service's own stop closes it. With
+      // `hold`, the app's own teardown while the user is connected: the floor
+      // holds for the app's reconnect, kill switch on or off
+      // (TunnelController::Hold; owner rule, 2026-12-16).
+      if (request.get<proto::StopTunnel>().hold) {
+        tunnel_.Hold();
+      } else {
+        tunnel_.Disconnect();
+      }
       reply.ok = true;
       reply.status = tunnel_.Status();
       PushState();

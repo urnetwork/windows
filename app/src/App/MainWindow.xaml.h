@@ -248,6 +248,9 @@ struct MainWindow : MainWindowT<MainWindow> {
   // The connect page's status line, its button label and the tray all read it
   // now, through the one shared rule in Common/ConnectAction.h.
   bool statusRoutesInstalled() const { return statusRoutesInstalled_; }
+  // TunnelStatus::held_for_reconnect: the floor a self-initiated teardown
+  // holds while the session reconnects
+  bool statusHeldForReconnect() const { return statusHeldForReconnect_; }
   urnw::proto::StartMode statusSessionMode() const { return statusSessionMode_; }
   // Whether the URnetwork service keeps stopping as it starts, the window's
   // copy of SdkHost's standing value (SdkHost::CurrentServiceKeepsStopping),
@@ -950,6 +953,7 @@ struct MainWindow : MainWindowT<MainWindow> {
   std::string statusRpcHostPort_;
   urnw::proto::StartMode statusSessionMode_ = urnw::proto::StartMode::Tunnel;
   bool statusRoutesInstalled_ = false;
+  bool statusHeldForReconnect_ = false;
   // Routes installed and DNS applied are SEPARATE facts: the tunnel can carry
   // traffic while its resolvers never took, in which case queries either leave
   // in the clear or fail closed depending on whether the firewall is up. The

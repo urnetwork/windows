@@ -58,6 +58,11 @@ func TestConnectEntryPointsAdmitStartConnect(t *testing.T) {
 		}
 		connectKinds += strings.Count(body, "r.kind = ConnectKind::")
 	}
+	// The one ungated connect: a held self-initiated teardown's reconnect
+	// (owner rule, 2026-12-16), which continues a session the user never ended,
+	// as a reattach does, and must not strand a held machine on a balance read.
+	connectKinds += strings.Count(definitionBody(t, "SdkHost.cpp", host,
+		"void SdkHost::ReconnectHeldSession(const char* reason)"), "r.kind = ConnectKind::")
 	// no other place builds a connecting request
 	if n := strings.Count(host, "r.kind = ConnectKind::BestAvailable") +
 		strings.Count(host, "r.kind = ConnectKind::Location"); n != connectKinds {
@@ -65,6 +70,7 @@ func TestConnectEntryPointsAdmitStartConnect(t *testing.T) {
 	}
 	for _, signature := range []string{
 		"void SdkHost::EnsureSession(const char* reason, bool automaticRecovery)",
+		"void SdkHost::ReconnectHeldSession(const char* reason)",
 		"void SdkHost::Disconnect()",
 	} {
 		if strings.Contains(definitionBody(t, "SdkHost.cpp", host, signature), "AdmitStartConnect(") {

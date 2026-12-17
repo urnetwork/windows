@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strings"
 	"testing"
 )
@@ -65,11 +66,32 @@ func TestKillSwitchDefaultsOffInTheService(t *testing.T) {
 	}
 	provideRequire(t, "Protocol.h StartTunnel", start, "bool kill_switch = false;")
 
+	// The live policy dies with the process. With the kill switch ON a
+	// persistent floor outlives it (owner decision 2026-12-16, third round: "a
+	// crash, kill or upgrade of urnetworkd never leaks"), and only then: it is
+	// installed by WfpPolicy::ApplyPersistentFloor alone, reached only from
+	// SyncPersistentFloorLocked behind the kill switch, so a kill switch nobody
+	// turned on still blocks no boot. Boot-time filters are never used. This
+	// used to forbid FWPM_FILTER_FLAG_PERSISTENT outright.
 	wfp := stripComments(readServiceSource(t, "WfpPolicy.cpp"))
 	provideRequire(t, "WfpPolicy.cpp", wfp, "session.flags = FWPM_SESSION_FLAG_DYNAMIC;")
-	if strings.Contains(wfp, "FWPM_FILTER_FLAG_PERSISTENT") || strings.Contains(wfp, "FWPM_FILTER_FLAG_BOOTTIME") {
-		t.Error("WfpPolicy.cpp installs a filter that outlives the service: a kill switch nobody turned on could block the next boot")
+	if strings.Contains(wfp, "FWPM_FILTER_FLAG_BOOTTIME") {
+		t.Error("WfpPolicy.cpp installs a boot-time filter, which the provider's serviceName gate may not cover")
 	}
+	if n := strings.Count(wfp, "FWPM_FILTER_FLAG_PERSISTENT"); n != 1 ||
+		!strings.Contains(definitionBody(t, "WfpPolicy.cpp", wfp,
+			"bool WfpPolicy::ApplyPersistentFloor(WfpState state, const WfpConfig& cfg) {"),
+			"FWPM_FILTER_FLAG_PERSISTENT") {
+		t.Error("a persistent filter is installed outside WfpPolicy::ApplyPersistentFloor")
+	}
+	tunnelController := stripComments(readServiceSource(t, "TunnelController.cpp"))
+	if n := strings.Count(tunnelController, "ApplyPersistentFloor("); n != 1 {
+		t.Errorf("TunnelController installs the persistent floor from %d places, want SyncPersistentFloorLocked's", n)
+	}
+	sync := definitionBody(t, "TunnelController.cpp", tunnelController,
+		"void TunnelController::SyncPersistentFloorLocked() {")
+	provideRequireOrder(t, "SyncPersistentFloorLocked", sync,
+		"if (!killSwitch_.load() || state == WfpState::Off) {", "wfp_.ApplyPersistentFloor(")
 }
 
 // Only the Settings toggle turns the kill switch on: the tray's lift turns it
@@ -133,10 +155,30 @@ func TestKillSwitchTurnsOnOnlyFromTheSettingsToggle(t *testing.T) {
 		!strings.Contains(host, "cfg.kill_switch = CurrentKillSwitch();") {
 		t.Error("the start request's kill switch is not the stored one alone (cfg.kill_switch = CurrentKillSwitch())")
 	}
+	// The service takes the switch from the app only: the start request,
+	// SetKillSwitch, and at its own start the value it kept from those two
+	// (RestoreKillSwitchFloor, PersistedKillSwitch). Sign-out turns it off
+	// (Logout): the account's block leaves with it (owner, 2026-12-16).
 	tunnel := app["Service/TunnelController.cpp"]
-	if stores := regexp.MustCompile(`killSwitch_\.store\(([^)]*)\)`).FindAllStringSubmatch(tunnel, -1); len(stores) != 2 ||
-		stores[0][1] != "config.kill_switch" || stores[1][1] != "on" {
-		t.Errorf("TunnelController sets its kill switch from %v; only the start request and SetKillSwitch may", stores)
+	var stores []string
+	for _, m := range regexp.MustCompile(`killSwitch_\.store\(([^)]*)\)`).FindAllStringSubmatch(tunnel, -1) {
+		stores = append(stores, m[1])
+	}
+	sort.Strings(stores)
+	if strings.Join(stores, ",") != "config.kill_switch,false,on,on" {
+		t.Errorf("TunnelController sets its kill switch from %v; only the start request, SetKillSwitch, the kept value and sign-out's off may", stores)
+	}
+	restore := definitionBody(t, "TunnelController.cpp", tunnel, "void TunnelController::RestoreKillSwitchFloor() {")
+	provideRequireOrder(t, "RestoreKillSwitchFloor", restore, "const bool on = PersistedKillSwitch();", "killSwitch_.store(on);")
+	logout := definitionBody(t, "TunnelController.cpp", tunnel, "bool TunnelController::Logout(")
+	provideRequire(t, "TunnelController::Logout", logout, "killSwitch_.store(false);")
+	var persists []string
+	for _, m := range regexp.MustCompile(`PersistKillSwitch\(([^)]*)\);`).FindAllStringSubmatch(tunnel, -1) {
+		persists = append(persists, m[1])
+	}
+	sort.Strings(persists)
+	if strings.Join(persists, ",") != "config.kill_switch,false,on" {
+		t.Errorf("TunnelController keeps the kill switch from %v; only the start request, SetKillSwitch and sign-out's off may", persists)
 	}
 }
 

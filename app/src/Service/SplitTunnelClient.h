@@ -54,9 +54,10 @@ class SplitTunnelClient {
 
   // Try to open the driver device. Returns false (and disables all ops) if the
   // driver is not present. A client whose device is already open keeps it and
-  // returns true: a session's prepare stage runs again with the same client
-  // when a provider proof goes stale during capture, and a second open used to
-  // replace the handle without closing it (see the definition).
+  // returns true: a session's prepare stage could run again with the same
+  // client (a stale provider proof did, before capture at Connect), and a
+  // second open used to replace the handle without closing it (see the
+  // definition).
   bool Open();
   bool IsAvailable() const { return device_ != nullptr && device_ != INVALID_HANDLE_VALUE; }
   void Close();

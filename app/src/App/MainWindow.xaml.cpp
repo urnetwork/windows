@@ -4332,6 +4332,7 @@ void MainWindow::OnTunnelStateChanged(urnw::proto::TunnelStatus const& status) {
   statusRpcHostPort_ = status.rpc_listen_hostport;
   statusSessionMode_ = status.mode;
   statusRoutesInstalled_ = status.routes_installed;
+  statusHeldForReconnect_ = status.held_for_reconnect;
   statusDnsApplied_ = status.dns_applied;
   statusWfpState_ = status.wfp_state;
   statusStopReason_ = status.stop_reason;
