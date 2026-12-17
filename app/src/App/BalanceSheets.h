@@ -290,7 +290,8 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   // trial, the welcome offer's coupon applied server-side) or the
   // PaymentIntent (monthly), and hands control back by navigating to the
   // return url urnetwork://pay/done or posting {type: "ur-pay", status}
-  // (WebMessageReceived). A pay-sheet failure before anything rendered
+  // (WebMessageReceived, from the page's own top document alone:
+  // urnet::isPayWebViewMessageSource). A pay-sheet failure before anything rendered
   // continues with the embedded checkout session.
   void RequestPaymentSheet();
   winrt::fire_and_forget OpenPaySheet(std::string url);

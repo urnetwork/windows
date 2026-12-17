@@ -11,7 +11,8 @@ import (
 
 // A window the payment pages open: one of Stripe's payment hosts (3D Secure)
 // stays in the app, left unhandled for WebView2 with its opener; every other
-// window goes to the system browser (PaymentWindow.h, compiled and run here).
+// window goes to the system browser on a web or mail link and nowhere on
+// another scheme (PaymentWindow.h, compiled and run here).
 // Both web views route their windows through it.
 func TestPaymentPagesKeepStripesWindowsInTheApp(t *testing.T) {
 	compiler, err := exec.LookPath("c++")
@@ -38,8 +39,10 @@ func TestPaymentPagesKeepStripesWindowsInTheApp(t *testing.T) {
 	sheets := stripComments(readAppSource(t, "BalanceSheets.cpp"))
 	route := cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", sheets, "void RouteNewWindow("))
 	requireCryptoPayOrder(t, "RouteNewWindow", route,
-		"if(PaymentWindowRouteFor(urnw::Narrow(std::wstring_view{args.Uri()}))==PaymentWindowRoute::InApp){return;}",
+		"conststd::stringuri=urnw::Narrow(std::wstring_view{args.Uri()});",
+		"if(PaymentWindowRouteFor(uri)==PaymentWindowRoute::InApp){return;}",
 		"args.Handled(true);",
+		"if(!urnet::isPayWebViewSystemBrowserUri(uri))return;",
 		"LaunchUriAsync(Uri(args.Uri()));")
 	// the pay page and the checkout bridge, and no window handled any other way
 	if got := strings.Count(cryptoPayCode(sheets), "core.NewWindowRequested([](autoconst&,autoconst&args){RouteNewWindow(args);});"); got != 2 {
