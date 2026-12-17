@@ -8,10 +8,16 @@
 #include <sddl.h>
 
 #include <exception>
+#include <format>
+#include <optional>
+#include <vector>
 
 #include "Ids.h"
 #include "Log.h"
+#include "PipeAccess.h"
+#include "PipeLines.h"
 #include "Protocol.h"
+#include "Strings.h"
 #include "ThreadGuard.h"
 
 #pragma comment(lib, "advapi32.lib")
@@ -19,13 +25,97 @@
 namespace urnw {
 namespace {
 
-// SYSTEM and Administrators: full control. Authenticated users: read/write, so
-// the interactive tray app can connect. The device RPC's mTLS keys are the real
-// authorization for tunnel control (plan R8); this ACL just keeps the pipe off
-// anonymous/network principals.
-constexpr wchar_t kPipeSddl[] = L"D:(A;;GA;;;SY)(A;;GA;;;BA)(A;;GRGW;;;AU)";
-
 constexpr DWORD kBufferSize = 64 * 1024;
+
+// The same refusal within this long is counted, not logged again.
+constexpr std::chrono::seconds kRefusalLogInterval{60};
+
+struct TokenHandle {
+  HANDLE h = nullptr;
+  ~TokenHandle() {
+    if (h) ::CloseHandle(h);
+  }
+};
+
+// One TOKEN_INFORMATION_CLASS read in full; empty when it could not be read.
+std::vector<BYTE> TokenInformation(HANDLE token, TOKEN_INFORMATION_CLASS kind) {
+  DWORD size = 0;
+  ::GetTokenInformation(token, kind, nullptr, 0, &size);
+  if (size == 0) return {};
+  std::vector<BYTE> data(size);
+  if (!::GetTokenInformation(token, kind, data.data(), size, &size)) return {};
+  return data;
+}
+
+// Who holds `token`: its user, its Windows session, and whether it is
+// LocalSystem, an elevated administrator or an interactive logon. A group
+// counts only when it is enabled: an administrator's unelevated token holds
+// Administrators for deny only. Nothing when any of it cannot be read.
+std::optional<pipeaccess::ClientIdentity> IdentityOfToken(HANDLE token) {
+  pipeaccess::ClientIdentity client;
+  const std::vector<BYTE> user = TokenInformation(token, TokenUser);
+  if (user.empty()) return std::nullopt;
+  const PSID userSid = reinterpret_cast<const TOKEN_USER*>(user.data())->User.Sid;
+  LPWSTR sidText = nullptr;
+  if (!::ConvertSidToStringSidW(userSid, &sidText)) return std::nullopt;
+  client.user_sid = Narrow(sidText);
+  ::LocalFree(sidText);
+  client.local_system = ::IsWellKnownSid(userSid, WinLocalSystemSid) != FALSE;
+
+  DWORD session = 0;
+  DWORD size = 0;
+  if (!::GetTokenInformation(token, TokenSessionId, &session, sizeof(session), &size)) {
+    return std::nullopt;
+  }
+  client.session_id = session;
+
+  const std::vector<BYTE> groups = TokenInformation(token, TokenGroups);
+  if (groups.empty()) return std::nullopt;
+  const auto* list = reinterpret_cast<const TOKEN_GROUPS*>(groups.data());
+  for (DWORD i = 0; i < list->GroupCount; ++i) {
+    const SID_AND_ATTRIBUTES& group = list->Groups[i];
+    if ((group.Attributes & SE_GROUP_ENABLED) == 0 ||
+        (group.Attributes & SE_GROUP_USE_FOR_DENY_ONLY) != 0) {
+      continue;
+    }
+    if (::IsWellKnownSid(group.Sid, WinBuiltinAdministratorsSid)) client.administrator = true;
+    if (::IsWellKnownSid(group.Sid, WinInteractiveSid)) client.interactive = true;
+  }
+  return client;
+}
+
+// The client as its process's token says, for the check when it connects,
+// before it has sent anything (impersonation needs a read first). The process
+// id can name another process by the time it is opened, so this only ever
+// refuses early; the first request is judged on the client's own token
+// (IdentityAsClient). Nothing when the process cannot be read.
+std::optional<pipeaccess::ClientIdentity> IdentityOfProcess(HANDLE pipe) {
+  ULONG pid = 0;
+  if (!::GetNamedPipeClientProcessId(pipe, &pid) || pid == 0) return std::nullopt;
+  const HANDLE process = ::OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+  if (!process) return std::nullopt;
+  TokenHandle token;
+  const BOOL opened = ::OpenProcessToken(process, TOKEN_QUERY, &token.h);
+  ::CloseHandle(process);
+  if (!opened) return std::nullopt;
+  return IdentityOfToken(token.h);
+}
+
+// The client as the token the pipe carries for it says: the authoritative
+// identity, read by acting as the client for as long as it takes to open its
+// token. Only after data has been read from the pipe. A client that connected
+// with anonymous impersonation has no token to open, and is nothing here.
+std::optional<pipeaccess::ClientIdentity> IdentityAsClient(HANDLE pipe) {
+  if (!::ImpersonateNamedPipeClient(pipe)) return std::nullopt;
+  TokenHandle token;
+  const BOOL opened =
+      ::OpenThreadToken(::GetCurrentThread(), TOKEN_QUERY, /*OpenAsSelf=*/TRUE, &token.h);
+  // Back to the service's own token before anything else; a thread left acting
+  // as the client would answer every later request as it (as RunAsClient).
+  if (!::RevertToSelf()) std::terminate();
+  if (!opened) return std::nullopt;
+  return IdentityOfToken(token.h);
+}
 
 }  // namespace
 
@@ -62,7 +152,7 @@ void PipeServer::AcceptLoop() {
   SECURITY_ATTRIBUTES sa{};
   sa.nLength = sizeof(sa);
   if (!::ConvertStringSecurityDescriptorToSecurityDescriptorW(
-          kPipeSddl, SDDL_REVISION_1, &sa.lpSecurityDescriptor, nullptr)) {
+          pipeaccess::kPipeSddl, SDDL_REVISION_1, &sa.lpSecurityDescriptor, nullptr)) {
     LogError("pipe: failed to build security descriptor: {}", ::GetLastError());
     return;
   }
@@ -102,14 +192,31 @@ void PipeServer::AcceptLoop() {
     }
     ::CloseHandle(ov.hEvent);
 
+    // A client its process shows to be refused is let go at once, so it cannot
+    // hold the single instance against the app by connecting and sending
+    // nothing. Judged without binding: the first request decides on the
+    // client's own token.
+    if (const std::optional<pipeaccess::ClientIdentity> early = IdentityOfProcess(pipe)) {
+      const pipeaccess::Admission admission =
+          admission_ ? admission_(*early, /*bind=*/false) : pipeaccess::Admission::Unidentified;
+      if (!pipeaccess::Admitted(admission)) {
+        NoteRefusal(early->session_id, admission, "at connect");
+        ::DisconnectNamedPipe(pipe);
+        ::CloseHandle(pipe);
+        continue;
+      }
+    }
+
     {
       std::scoped_lock lock(writeMutex_);
       activePipe_ = pipe;
+      admitted_ = false;
     }
     ServeConnection(pipe);
     {
       std::scoped_lock lock(writeMutex_);
       activePipe_ = nullptr;
+      admitted_ = false;
     }
     ::DisconnectNamedPipe(pipe);
     ::CloseHandle(pipe);
@@ -120,12 +227,38 @@ void PipeServer::AcceptLoop() {
 
 void PipeServer::ServeConnection(void* pipeHandle) {
   HANDLE pipe = static_cast<HANDLE>(pipeHandle);
-  std::string buffer;
+  // Decided at the client's first request, on its own token, and kept for the
+  // connection: the pipe is single-instance, so no other client can change who
+  // the controller is while this one is connected.
+  std::optional<pipeaccess::Admission> admission;
+  PipeLines lines(
+      handler_,
+      [&]() {
+        if (!admission) {
+          const std::optional<pipeaccess::ClientIdentity> client = IdentityAsClient(pipe);
+          admission = client && admission_ ? admission_(*client, /*bind=*/true)
+                                           : pipeaccess::Admission::Unidentified;
+          if (pipeaccess::Admitted(*admission)) {
+            std::scoped_lock lock(writeMutex_);
+            admitted_ = true;
+          } else {
+            NoteRefusal(client ? client->session_id : 0, *admission, "at its first request");
+          }
+        }
+        return *admission;
+      },
+      [](std::string_view what) {
+        LogError("pipe: could not serialize a reply ({}); sending the minimal "
+                 "error reply instead. The client gets an answer and this "
+                 "connection stays up — the alternative was killing the "
+                 "service.",
+                 what);
+      });
   char chunk[4096];
   OVERLAPPED ov{};
   ov.hEvent = ::CreateEventW(nullptr, TRUE, FALSE, nullptr);
 
-  while (!stopping_.load()) {
+  while (!stopping_.load() && !lines.Closed()) {
     ::ResetEvent(ov.hEvent);
     DWORD read = 0;
     BOOL ok = ::ReadFile(pipe, chunk, sizeof(chunk), nullptr, &ov);
@@ -133,52 +266,9 @@ void PipeServer::ServeConnection(void* pipeHandle) {
     if (!::GetOverlappedResult(pipe, &ov, &read, TRUE)) break;
     if (read == 0) continue;
 
-    buffer.append(chunk, read);
-    size_t nl;
-    while ((nl = buffer.find('\n')) != std::string::npos) {
-      std::string line = buffer.substr(0, nl);
-      buffer.erase(0, nl + 1);
-      if (line.empty()) continue;
-
-      // SERIALIZATION IS INSIDE THE TRY, AND THAT IS THE BUG FIX.
-      //
-      // reply.dump() used to sit BELOW this block. It is the one call here most
-      // likely to throw and it was the only one not covered: dump() raises
-      // type_error.316 on invalid UTF-8, and `reply` carries SDK-supplied
-      // strings verbatim (ControlServer.cpp: reply.error = st.error). The throw
-      // escaped ServeConnection, escaped AcceptLoop, and — with no per-thread
-      // terminate handler armed — ended the whole LocalSystem service without
-      // one line of explanation and without the route revert. It is a candidate
-      // for the silent deaths in task #39 and it is fixed twice over: the dump
-      // is inside the try, and DumpForWire replaces bad bytes rather than
-      // throwing on them (see Protocol.h for why replacing is right here).
-      std::string out;
-      try {
-        nlohmann::json request, reply;
-        try {
-          request = nlohmann::json::parse(line);
-          reply = handler_ ? handler_(request) : nlohmann::json::object();
-        } catch (const std::exception& e) {
-          proto::Reply r;
-          r.ok = false;
-          r.error = e.what();
-          reply = r;
-        }
-        reply["type"] = proto::msg::kReply;
-        out = proto::DumpForWire(reply) + "\n";
-      } catch (const std::exception& e) {
-        LogError("pipe: could not serialize a reply ({}); sending the minimal "
-                 "error reply instead. The client gets an answer and this "
-                 "connection stays up — the alternative was killing the "
-                 "service.",
-                 e.what());
-        out = std::string(proto::kUnserializableReplyJson) + "\n";
-      } catch (...) {
-        LogError("pipe: could not serialize a reply (non-std exception); "
-                 "sending the minimal error reply instead");
-        out = std::string(proto::kUnserializableReplyJson) + "\n";
-      }
-
+    // The screen, the handler and the serialization (PipeLines.h), one reply
+    // line per request; a refused request's reply is the last one written.
+    for (const std::string& out : lines.Take(std::string_view(chunk, read))) {
       std::scoped_lock lock(writeMutex_);
       OVERLAPPED wov{};
       wov.hEvent = ::CreateEventW(nullptr, TRUE, FALSE, nullptr);
@@ -192,6 +282,24 @@ void PipeServer::ServeConnection(void* pipeHandle) {
     }
   }
   ::CloseHandle(ov.hEvent);
+}
+
+void PipeServer::NoteRefusal(uint32_t session, pipeaccess::Admission admission,
+                             const char* when) {
+  const std::string key = std::format("{}|{}|{}", session, pipeaccess::ToString(admission), when);
+  const auto now = std::chrono::steady_clock::now();
+  if (key == lastRefusal_ && now - lastRefusalAt_ < kRefusalLogInterval) {
+    ++refusalsNotLogged_;
+    return;
+  }
+  LogWarn("pipe: refused a client {} ({}, session {}){}", when, pipeaccess::ToString(admission),
+          session,
+          refusalsNotLogged_ > 0
+              ? std::format("; {} more refusals like the last were not logged", refusalsNotLogged_)
+              : std::string());
+  lastRefusal_ = key;
+  lastRefusalAt_ = now;
+  refusalsNotLogged_ = 0;
 }
 
 bool PipeServer::RunAsClient(const std::function<void()>& work) {
@@ -219,7 +327,10 @@ bool PipeServer::RunAsClient(const std::function<void()>& work) {
 
 void PipeServer::PushEvent(const nlohmann::json& event) {
   std::scoped_lock lock(writeMutex_);
-  if (!activePipe_) return;
+  // Only to an admitted client: a status names the session and the machine's
+  // egress, and a client that has not been judged yet, or was refused, gets
+  // none of it.
+  if (!activePipe_ || !admitted_) return;
   // Same exposure as the reply path above, on a worse thread. PushEvent is
   // called from the tunnel control path (ControlServer::PushState) while the
   // session lock is held, and the status it serializes carries SDK strings; a

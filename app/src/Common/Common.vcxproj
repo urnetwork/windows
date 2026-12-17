@@ -67,7 +67,9 @@
     <ClInclude Include="NetworkCountry.h" />
     <ClInclude Include="NetworkSpaceStartup.h" />
     <ClInclude Include="Paths.h" />
+    <ClInclude Include="PipeAccess.h" />
     <ClInclude Include="PipeClient.h" />
+    <ClInclude Include="PipeLines.h" />
     <ClInclude Include="PipeServer.h" />
     <ClInclude Include="Protocol.h" />
     <ClInclude Include="ProtocolRegistration.h" />
