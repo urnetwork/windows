@@ -3,20 +3,27 @@
 package tests
 
 import (
+	"regexp"
 	"strings"
 	"testing"
 )
 
 // The verify step shows a translated line chosen by the sdk's kind,
-// urnet::verifyRefusalKindFor (owner 2026-12-08), never the server's English:
+// urnet::verifyRefusalKindForError (owner 2026-12-08; by the call's error as
+// the sdk handed it over since alert 202), never the server's English:
 // a refused code reads verify_input_invalid, the session cap or the client
 // limit their own words, any other failure there_was_an_error_logging_in. The
 // sign-in words rule showed the server's "Invalid code." here.
 func TestVerifyRefusalIsTheSdksKind(t *testing.T) {
 	host := stripComments(readAppSource(t, "SdkHost.cpp"))
 	verify := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::VerifyCode(")
-	if got := strings.Count(verify, "r.verifyRefusalKind = urnet::verifyRefusalKindFor("); got != 3 {
-		t.Errorf("SdkHost::VerifyCode sets the sdk's kind %d times, want 3 (failed call, refusal, no network)", got)
+	if got := len(verifyKindByError.FindAllStringIndex(verify, -1)); got != 3 {
+		t.Errorf("SdkHost::VerifyCode sets the sdk's kind by the call's error %d times, want 3 (failed call, refusal, no network)", got)
+	}
+	// the text-taking classifier read every failed call as "failed": a 429, no
+	// answer and a 503 lost their own lines (alert 202)
+	if strings.Contains(verify, "urnet::verifyRefusalKindFor(") {
+		t.Error("SdkHost::VerifyCode classifies by the error's text (urnet::verifyRefusalKindFor); use urnet::verifyRefusalKindForError")
 	}
 	login := stripComments(readAppSource(t, "LoginPage.cpp"))
 	submit := definitionBody(t, "LoginPage.cpp", login, "void LoginPage::RenderVerifyStep() {")
@@ -36,3 +43,5 @@ func TestVerifyRefusalIsTheSdksKind(t *testing.T) {
 		t.Error("LoginPage::RenderVerifyStep still shows the server's words")
 	}
 }
+
+var verifyKindByError = regexp.MustCompile(`r\.verifyRefusalKind\s*=\s*urnet::verifyRefusalKindForError\(`)
