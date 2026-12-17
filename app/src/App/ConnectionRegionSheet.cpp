@@ -115,7 +115,14 @@ winrt::fire_and_forget ConnectionRegionBlock::Load() {
   const std::wstring undisclosed{Localized(region::kUndisclosedKey)};
 
   co_await winrt::resume_background();
-  auto rows = region::PickerRows(sdk->IngressCountryCodes(), undisclosed, RegionDisplayName);
+  // the names are the platform's, the order the sdk's
+  const std::vector<std::string> codes = sdk->IngressCountryCodes();
+  std::vector<std::string> names;
+  for (const auto& code : codes) {
+    names.push_back(Narrow(region::RegionRowLabel(region::Lower(code), RegionDisplayName)));
+  }
+  auto rows = region::PickerRows(sdk->ConnectionRegionOrder(codes, names, PrimaryLanguage()),
+                                 undisclosed, RegionDisplayName);
   std::optional<std::string> stored = sdk->GetIngressCountryCode();
 
   queue.TryEnqueue([weak, rows = std::move(rows), stored = std::move(stored)]() mutable {

@@ -13,6 +13,7 @@
 #include <winrt/Windows.UI.ViewManagement.h>
 
 #include "ClientEvents.h"
+#include <urnetwork_sdk.h>
 #include "CryptoInvoice.h"
 #include "CryptoPaySdk.h"
 #include "Localization.h"
@@ -65,6 +66,14 @@ constexpr const wchar_t* kPeople[] = {L"ms-appx:///Assets/UrPerson1.png",
 constexpr const wchar_t* kConnector = L"ms-appx:///Assets/app.ico";
 
 constexpr winrt::Windows::UI::Color kTransparent{0, 0, 0, 0};
+
+// The route's two ends, at their 90% alpha. Light: "you" in the light blue at
+// full strength (at 90% it would read under 4.5:1 on the light page), and
+// "internet" in the ink.
+constexpr colors::ThemeColor kRouteYou{{0xE6, 0xD6, 0xE6, 0xF4}, {255, 0x24, 0x57, 0x85}};
+constexpr colors::ThemeColor kRouteInternet = colors::WithAlpha(colors::kText, 0xE6);
+// the walker's soft glow: white at 25%, a glow on either page
+constexpr colors::ThemeColor kWalkerGlow{{0x40, 0xF8, 0xF8, 0xF8}, {0x40, 0xFF, 0xFF, 0xFF}};
 
 TimeSpan Millis(int millis) {
   return std::chrono::duration_cast<TimeSpan>(std::chrono::milliseconds(millis));
@@ -180,11 +189,15 @@ void Onboarding::Show() {
   standalone_ = false;
   offerIssued_ = false;
   introOfferShown_ = false;
+  planPaywallShown_ = false;
+  offerPaywallShown_ = false;
+  offerDecisionRecorded_ = false;
   step_ = 0;  // no page yet: the first ShowStep completes nothing
   balance_ = Balance().Current();
   // the in-app offer experiment: the holdout gets the four-page flow with the
   // regular picker and never the issue call
   offerEnabled_ = OfferPageEnabled(balance_.offerVariant);
+  RecordOfferDecision();
   if (referralDone_) {
     referralDone_.Content(winrt::box_value(offerEnabled_ ? Loc("next") : Loc("get_connected")));
   }
@@ -195,11 +208,20 @@ void Onboarding::Show() {
 }
 
 void Onboarding::ShowOffer() {
+  // an email's offer link
+  ShowOffer(URNET_PAYWALL_ENTRY_POINT_EMAIL_LINK, "final_screen");
+}
+
+void Onboarding::ShowOffer(std::string paywallEntryPoint, std::string offerSurface) {
   if (!built_) Build();
   visible_ = true;
   standalone_ = true;
+  standaloneEntryPoint_ = std::move(paywallEntryPoint);
+  standaloneSurface_ = std::move(offerSurface);
   offerEnabled_ = true;
   offerIssued_ = true;  // the link's offer already exists: never re-issued
+  planPaywallShown_ = false;
+  offerPaywallShown_ = false;
   step_ = 0;
   balance_ = Balance().Current();
   ApplyPrices();
@@ -241,14 +263,16 @@ void Onboarding::ApplyPrices() {
   if (auto root = welcomeOffer_.Root()) {
     // while a coin is selected only its deadline stays (ApplyMethod)
     root.Visibility(showOffer ? Visibility::Visible : Visibility::Collapsed);
-    if (showOffer) welcomeOffer_.Update(offer, tier, kFreeTrialDays);
+    if (showOffer) welcomeOffer_.Update(offer, tier);
   }
-  // the final page always prints the offer's numbers (a page the holdout never sees)
+  // the final page always prints the offer's numbers (a page the holdout never sees);
+  // the headline states the offer itself, 25% off the first year ("3 months of
+  // Pro, free" read as a longer trial), under the welcome offer eyebrow
   if (offerEyebrow_) {
-    offerEyebrow_.Text(Upper(hstring{Format("offer_percent_off_first_year", offer.percentOff)}));
+    offerEyebrow_.Text(Upper(Loc("welcome_offer_eyebrow")));
   }
   if (offerHeadline_) {
-    offerHeadline_.Text(hstring{Plural("offer_months_free_headline", offer.monthsFree)});
+    offerHeadline_.Text(hstring{Format("offer_percent_off_first_year", offer.percentOff)});
   }
   if (offerPrice_) {
     offerPrice_.Text(hstring{Format(
@@ -259,9 +283,12 @@ void Onboarding::ApplyPrices() {
         "offer_then_regular_price", Widen(FormatMoney(offer.regularYear, offer.currency)))});
   }
   if (offerTrial_) {
-    offerTrial_.Text(hstring{Format("includes_free_trial_days", kFreeTrialDays)});
+    // the server's trial; no trial line while it states none (ApplyMethod)
+    offerTrial_.Text(0 < tier.yearlyTrialDays
+                         ? hstring{Format("includes_free_trial_days", tier.yearlyTrialDays)}
+                         : hstring{});
   }
-  offerLines_.Update(offer, tier, kFreeTrialDays);
+  offerLines_.Update(offer, tier);
   ApplyOfferCta();
   // the payment-method rows from the same snapshot (their coins can come and
   // go with any fetch)
@@ -273,6 +300,18 @@ void Onboarding::ApplyPrices() {
                                     balance_.offerVariant, tier.name, offer.firstYear,
                                     offer.currency, OfferExpiresInSeconds(offer));
   }
+}
+
+void Onboarding::RecordOfferDecision() {
+  // the flow's own decision (ShowOffer's email link makes none), once the
+  // plan response has given the in-app offer's arm, in either arm; the
+  // event's shows prop is the SDK's rule (urnet_welcome_offer_shows), which
+  // OfferPageEnabled is for a platform that can always show the offer
+  if (offerDecisionRecorded_ || standalone_ || !visible_ || !balance_.loaded) return;
+  if (!Sdk().eventsReady()) return;
+  offerDecisionRecorded_ = true;
+  Sdk().events().OfferScreenEligible("intro_step", balance_.offerExperimentId,
+                                     balance_.offerVariant, true);
 }
 
 void Onboarding::IssueOffer() {
@@ -315,11 +354,11 @@ void Onboarding::StartCheckout(bool yearly) {
 
 void Onboarding::ApplyMethods() {
   if (!built_) return;
-  const std::vector<std::string> methods =
-      cryptopay::PaymentMethodsFor(balance_.cryptoAssets, balance_.offer.active);
+  const std::vector<cryptopay::PaymentTabView> tabs = cryptopay::PaymentTabsFor(
+      balance_.cryptoAssets, balance_.cryptoUnavailableAssets, balance_.offer.active);
   const std::string wanted = wantedMethod_.empty() ? CryptoInvoice().PaymentMethod() : wantedMethod_;
-  welcomeMethods_.SetMethods(methods, wanted);
-  offerMethods_.SetMethods(methods, wanted);
+  welcomeMethods_.SetTabs(tabs, wanted);
+  offerMethods_.SetTabs(tabs, wanted);
   ApplyMethod(welcomeMethods_.Method());
 }
 
@@ -347,7 +386,10 @@ void Onboarding::ApplyMethod(std::string const& method) {
   offerLines_.SetCardTermsShown(cardTerms);
   const Visibility cardOnly = cardTerms ? Visibility::Visible : Visibility::Collapsed;
   if (offerThen_) offerThen_.Visibility(cardOnly);
-  if (offerTrial_) offerTrial_.Visibility(cardOnly);
+  if (offerTrial_) {
+    offerTrial_.Visibility(cardTerms && 0 < balance_.tier.yearlyTrialDays ? Visibility::Visible
+                                                                         : Visibility::Collapsed);
+  }
   ApplyPlanCta(plans_.Yearly());
   ApplyOfferCta();
   const Visibility coinOnly = coin ? Visibility::Visible : Visibility::Collapsed;
@@ -358,13 +400,17 @@ void Onboarding::ApplyMethod(std::string const& method) {
 void Onboarding::ApplyOfferCta() {
   if (!offerCta_) return;
   if (cryptopay::IsCoin(method_)) {
-    offerCta_.Content(winrt::box_value(
-        hstring{Format("crypto_pay_button", Localized(cryptopay::MethodLabelKey(method_)))}));
+    offerCta_.Content(winrt::box_value(hstring{Format("crypto_pay_button", PaymentMethodName(method_))}));
+    return;
+  }
+  // the trial only while the server states one
+  if (balance_.tier.yearlyTrialDays <= 0) {
+    offerCta_.Content(winrt::box_value(Loc("subscribe")));
     return;
   }
   const OfferView& offer = balance_.offer;
   offerCta_.Content(winrt::box_value(
-      hstring{Plural("offer_cta_start_trial_months_free", offer.monthsFree)}));
+      hstring{Format("offer_cta_start_trial_percent_off", offer.percentOff)}));
 }
 
 void Onboarding::Hide() {
@@ -387,6 +433,7 @@ void Onboarding::OnBalance(BalanceSnapshot const& snapshot) {
     if (referralDone_) referralDone_.Content(winrt::box_value(Loc("get_connected")));
     ApplyTopBar();
   }
+  RecordOfferDecision();
   if (offerEnabled_ && !offerIssued_) IssueOffer();
   ApplyPrices();
 }
@@ -396,6 +443,10 @@ void Onboarding::OnBalance(BalanceSnapshot const& snapshot) {
 void Onboarding::Build() {
   built_ = true;
   animations_ = winrt::Windows::UI::ViewManagement::UISettings().AnimationsEnabled();
+  // what does not follow the theme by itself, again at each change (Theme.h)
+  themeChanged_ = theme::Subscribe([weak = weak_from_this()] {
+    if (auto self = weak.lock()) self->ApplyTheme();
+  });
 
   host_.Children().Clear();
   host_.RowDefinitions().Clear();
@@ -532,11 +583,25 @@ void Onboarding::ShowStep(int step) {
   ApplyTopBar();
   if (step_ == kOnboardingStepBandwidth) ApplyBandwidth();
   if (step_ == kOnboardingStepReferral) ApplyReferral();
+  // the paywall impressions, once per presentation: the plan page is the
+  // onboarding's first paywall, the offer page its last (or, on its own, where
+  // an email's offer link lands)
+  if (step_ == kOnboardingStepWelcome && !planPaywallShown_ && Sdk().eventsReady()) {
+    planPaywallShown_ = true;
+    Sdk().events().PaywallShown(URNET_PAYWALL_ENTRY_POINT_ONBOARDING_PLAN, "", balance_.offer.active);
+  }
+  if (step_ == kOnboardingStepOffer && !offerPaywallShown_ && Sdk().eventsReady()) {
+    offerPaywallShown_ = true;
+    Sdk().events().PaywallShown(standalone_ ? standaloneEntryPoint_
+                                            : std::string(URNET_PAYWALL_ENTRY_POINT_ONBOARDING_OFFER),
+                                "", balance_.offer.active);
+  }
   if (step_ == kOnboardingStepOffer) {
     ApplyPrices();
     if (Sdk().eventsReady()) {
       const OfferView& offer = balance_.offer;
-      Sdk().events().OfferScreenShown("final_screen", balance_.offerExperimentId,
+      Sdk().events().OfferScreenShown(standalone_ ? standaloneSurface_ : std::string("final_screen"),
+                                      balance_.offerExperimentId,
                                       balance_.offerVariant, balance_.tier.name, offer.firstYear,
                                       offer.currency, OfferExpiresInSeconds(offer));
     }
@@ -585,6 +650,13 @@ void Onboarding::ApplyTopBar() {
   ApplyBubbles();
 }
 
+void Onboarding::ApplyTheme() {
+  // the glow's stops are colors, not brushes
+  if (!walkerGlow_ || walkerGlow_.GradientStops().Size() < 2) return;
+  walkerGlow_.GradientStops().GetAt(0).Color(kWalkerGlow);
+  walkerGlow_.GradientStops().GetAt(1).Color(colors::WithAlpha(kWalkerGlow, 0));
+}
+
 void Onboarding::ApplyBubbles() {
   bubbles_.Children().Clear();
   for (int index = 1; index <= StepCount(); ++index) {
@@ -594,9 +666,10 @@ void Onboarding::ApplyBubbles() {
     bubble.Height(8);
     bubble.RadiusX(4);
     bubble.RadiusY(4);
-    bubble.Fill(current   ? colors::MakeBrush(colors::kOffWhite)
-                : index < step_ ? colors::MakeBrush(colors::WithAlpha(colors::kOffWhite, 0x8C))
-                                : colors::MakeBrush(colors::kTextFaint));
+    // the steps to come are decoration: the step's own words say where it is
+    bubble.Fill(current   ? colors::MakeBrush(colors::kText)
+                : index < step_ ? colors::MakeBrush(colors::WithAlpha(colors::kText, 0x8C))
+                                : colors::MakeBrush(colors::kDecoration));
     bubbles_.Children().Append(bubble);
   }
   winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(
@@ -700,8 +773,8 @@ FrameworkElement Onboarding::BuildRoute() {
   route.ColumnDefinitions().Append(lineB);
   route.ColumnDefinitions().Append(internet);
 
-  auto stop = [&](hstring const& text, winrt::Windows::UI::Color color, int column) {
-    auto label = MakeText(text, 13, colors::MakeBrush(colors::WithAlpha(color, 0xE6)));
+  auto stop = [&](hstring const& text, colors::ThemeColor color, int column) {
+    auto label = MakeText(text, 13, colors::MakeBrush(color));
     label.FontFamily(FontFamily{L"Cascadia Mono, Consolas"});
     label.VerticalAlignment(VerticalAlignment::Center);
     label.Padding(
@@ -728,10 +801,10 @@ FrameworkElement Onboarding::BuildRoute() {
     Grid::SetColumn(line, column);
     route.Children().Append(line);
   };
-  stop(Loc("route_you"), colors::kUrLightBlue, 0);
+  stop(Loc("route_you"), kRouteYou, 0);
   dash(1);
   dash(3);
-  stop(Loc("route_internet"), colors::kOffWhite, 4);
+  stop(Loc("route_internet"), kRouteInternet, 4);
 
   // the connector: the page draws it here; the host flies it into the header
   // on leaving this page
@@ -760,16 +833,15 @@ FrameworkElement Onboarding::BuildRoute() {
   // a soft white glow, then the tile on top
   ShapeEllipse glow;
   glow.Margin(Thickness{-8, -8, -8, -8});
-  RadialGradientBrush glowBrush;
+  walkerGlow_ = RadialGradientBrush();
   GradientStop glowCentre;
-  glowCentre.Color(colors::WithAlpha(colors::kOffWhite, 0x40));
   glowCentre.Offset(0.45);
-  glowBrush.GradientStops().Append(glowCentre);
+  walkerGlow_.GradientStops().Append(glowCentre);
   GradientStop glowEdge;
-  glowEdge.Color(colors::WithAlpha(colors::kOffWhite, 0));
   glowEdge.Offset(1);
-  glowBrush.GradientStops().Append(glowEdge);
-  glow.Fill(glowBrush);
+  walkerGlow_.GradientStops().Append(glowEdge);
+  ApplyTheme();
+  glow.Fill(walkerGlow_);
   walker_.Children().Append(glow);
   walkerImage_ = Image();
   walkerImage_.Width(kWalkerDip);
@@ -872,11 +944,10 @@ void Onboarding::StopTrip() {
 void Onboarding::ApplyPlanCta(bool yearly) {
   if (!checkoutButton_) return;
   if (cryptopay::IsCoin(method_)) {
-    checkoutButton_.Content(winrt::box_value(
-        hstring{Format("crypto_pay_button", Localized(cryptopay::MethodLabelKey(method_)))}));
+    checkoutButton_.Content(winrt::box_value(hstring{Format("crypto_pay_button", PaymentMethodName(method_))}));
     return;
   }
-  checkoutButton_.Content(winrt::box_value(PlanPicker::CtaLabel(yearly)));
+  checkoutButton_.Content(winrt::box_value(PlanPicker::CtaLabel(yearly, plans_.TrialDays())));
 }
 
 StackPanel Onboarding::BuildWelcome() {
@@ -924,7 +995,7 @@ StackPanel Onboarding::BuildWelcome() {
     if (auto self = weak.lock()) self->ChooseMethod(method);
   };
 
-  checkoutButton_ = MakePrimaryButton(PlanPicker::CtaLabel(plans_.Yearly()));
+  checkoutButton_ = MakePrimaryButton(PlanPicker::CtaLabel(plans_.Yearly(), plans_.TrialDays()));
   checkoutButton_.Margin(Thickness{0, 16, 0, 0});
   checkoutButton_.Click([weak = weak_from_this()](auto const&, auto const&) {
     if (auto self = weak.lock()) self->StartCheckout(self->plans_.Yearly());
@@ -1044,7 +1115,8 @@ StackPanel Onboarding::BuildProviding() {
   // does; Never needs none
   Border card;
   card.CornerRadius(CornerRadius{12, 12, 12, 12});
-  card.Background(colors::CardBrush());
+  // a fill step off the page in both themes (kRowFill): this one has no edge
+  card.Background(colors::MakeBrush(colors::kRowFill));
   card.Padding(Thickness{16, 16, 16, 16});
   card.Margin(Thickness{0, 16, 0, 0});
   StackPanel body;
@@ -1114,9 +1186,13 @@ StackPanel Onboarding::BuildReferral() {
   page.Children().Append(MakeTitle(Loc("refer_friends_header")));
   page.Children().Append(MakeLead(Loc("when_you_refer_a_friend")));
 
-  const auto terms = Balance().ReferralTerms();
-  const std::wstring bonus = std::to_wstring(terms.bonusGibPerDay);
-  const std::wstring referred = std::to_wstring(terms.referredBonusGibPerDay);
+  // the program's terms from the sdk's referral snapshot (its display
+  // defaults until the server's land; the store opens it at sign-in, before
+  // this flow shows), a dash with none
+  const std::optional<urnet::ReferralSnapshot> referral = Balance().Referral();
+  const std::wstring bonus = referral ? std::to_wstring(referral->bonus_gib_per_day) : L"—";
+  const std::wstring referred =
+      referral ? std::to_wstring(referral->referred_bonus_gib_per_day) : L"—";
   page.Children().Append(MakeBullet(hstring{Format("refer_friends_perks", bonus)}));
   page.Children().Append(MakeBullet(hstring{Format("refer_friends_they_get_data", referred)}));
 

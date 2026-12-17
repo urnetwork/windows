@@ -212,28 +212,40 @@ func TestQuitTrayQuitStopsTheTunnelAndTheProviderThenExits(t *testing.T) {
 	if quitIndex(disconnect, `StopWith\(\s*true\s*\);`) < 0 {
 		t.Error("TunnelController::Disconnect must be the stop that may keep the session's device")
 	}
+	// Stop and Disconnect pass selfInitiated=false (StopWith's default), so
+	// finalDisarm is true for them; only Hold, the app's own teardown while the
+	// user is connected, holds the floor (owner rule, 2026-12-16).
 	stopWith := definitionBody(t, "TunnelController.cpp", controllerSource,
-		"void TunnelController::StopWith(bool disconnect)")
-	if quitIndex(stopWith, `StopLocked\(\s*true\s*,\s*disconnect\s*\);`) < 0 {
+		"void TunnelController::StopWith(bool disconnect, bool selfInitiated)")
+	if quitIndex(stopWith, `StopLocked\(\s*!selfInitiated\s*,\s*disconnect\s*,\s*selfInitiated\s*\);`) < 0 {
 		t.Error("TunnelController::Stop and Disconnect must tear down with finalDisarm=true: a deliberate stop lifts the firewall policy")
 	}
 	stopLocked := definitionBody(t, "TunnelController.cpp", controllerSource,
-		"void TunnelController::StopLocked(bool finalDisarm, bool disconnect)")
+		"void TunnelController::StopLocked(bool finalDisarm, bool disconnect, bool selfInitiated)")
 	quitRequireSequence(t, "TunnelController::StopLocked", stopLocked,
-		regexp.QuoteMeta("RevertMachineStateLocked(finalDisarm, hadRoutes);"),
+		regexp.QuoteMeta("RevertMachineStateLocked(finalDisarm, hadRoutes, selfInitiated);"),
 		regexp.QuoteMeta("RetireProviderDeviceLocked();"),
 		regexp.QuoteMeta("TearDownSessionLocked(keepDevice, &kept);"))
 	revert := definitionBody(t, "TunnelController.cpp", controllerSource,
-		"void TunnelController::RevertMachineStateLocked(bool finalDisarm, bool hadRoutes)")
-	disarm := quitSourceFrom(t, "TunnelController::RevertMachineStateLocked", revert,
-		"if (finalDisarm) {", "} else if")
-	provideRequire(t, "RevertMachineStateLocked's finalDisarm branch", disarm,
-		"ApplyWfpLocked(WfpState::Off);")
-	// the branch may name the kill switch in its log line, never gate on it
-	if quitIndex(disarm, `if\s*\([^)]*killSwitch_`) >= 0 {
-		t.Error("RevertMachineStateLocked's finalDisarm branch gates the lift on the kill switch: " +
-			"a deliberate stop (Disconnect, Quit) must lift the policy whatever the setting")
+		"void TunnelController::RevertMachineStateLocked(")
+	// finalDisarm is the Disconnect kind, whose floor is Lift whatever the kill
+	// switch (TeardownPolicy.h, pinned by tools/dead-tunnel-verdict-tests.cpp)
+	if quitIndex(revert, `const TeardownKind kind = finalDisarm\s*\?\s*TeardownKind::Disconnect`) < 0 {
+		t.Error("RevertMachineStateLocked no longer reads finalDisarm as the Disconnect teardown")
 	}
+	// A deliberate stop (Disconnect, Quit) lifts the policy with the kill switch
+	// off and, LOCKDOWN (owner decision 2026-12-16, third round), holds it armed
+	// with the switch on. This used to pin the opposite: "a deliberate stop must
+	// lift the policy whatever the setting". The table is TeardownPolicy.h; this
+	// reads that both answers are acted on.
+	disarm := quitSourceFrom(t, "TunnelController::RevertMachineStateLocked", revert,
+		"if (floor == TeardownFloor::Lift && kind == TeardownKind::Disconnect) {", "} else if")
+	provideRequire(t, "RevertMachineStateLocked's Disconnect lift", disarm,
+		"ApplyWfpLocked(WfpState::Off);")
+	lockdown := quitSourceFrom(t, "TunnelController::RevertMachineStateLocked", revert,
+		"if (floor == TeardownFloor::Arm && kind == TeardownKind::Disconnect) {", "} else if")
+	provideRequire(t, "RevertMachineStateLocked's Disconnect lockdown", lockdown,
+		"ApplyWfpLocked(WfpState::Armed);")
 	stopProviderBody := definitionBody(t, "TunnelController.cpp", controllerSource,
 		"bool TunnelController::StopProvider() {")
 	provideRequire(t, "TunnelController::StopProvider", stopProviderBody, "RetireProviderDeviceLocked();")

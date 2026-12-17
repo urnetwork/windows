@@ -3,7 +3,8 @@
 // Windows driver for MAIN's insufficient-balance case. The protocol, timing
 // and assertions belong to tests/runner/balance/main.go and
 // tests/runner/RUN-MAIN.md (Driver protocol); this program only owns the
-// Windows VM and reports what the app shows.
+// Windows VM and reports what the app shows. windows/test-main.sh also runs
+// its local network checks with it (local_network.go: `local-network`).
 //
 // Each verb is a separate process, so everything that must survive between
 // verbs (the QEMU pid, its run dir and monitor socket, the notice baseline)
@@ -456,7 +457,7 @@ func newDriver(e environment) *driver {
 // redacted stderr line and a nonzero exit.
 func mainCode(ctx context.Context, args []string, stdout, stderr io.Writer, newDriver func(environment) *driver) int {
 	if len(args) == 0 {
-		fmt.Fprintln(stderr, "usage: test-insufficient-balance-driver setup <credentials-file>|direct-egress|connect|observe|egress|traffic|press-disconnect|kill-switch on|off|teardown")
+		fmt.Fprintln(stderr, "usage: test-insufficient-balance-driver setup <credentials-file>|direct-egress|connect|observe|egress|traffic|press-disconnect|kill-switch on|off|teardown|local-network <credentials-file> [repetitions]")
 		return 2
 	}
 	e, err := loadEnvironment()
@@ -491,8 +492,8 @@ func mainCode(ctx context.Context, args []string, stdout, stderr io.Writer, newD
 // The case's credentials file: setup's own argument, otherwise the path setup
 // recorded in the state directory.
 func credentialsPathFor(e environment, args []string) string {
-	if args[0] == "setup" {
-		if len(args) == 2 {
+	if args[0] == "setup" || args[0] == "local-network" {
+		if 2 <= len(args) {
 			return args[1]
 		}
 		return ""

@@ -13,8 +13,6 @@
 #include <string>
 #include <utility>
 
-#include "Sdk.h"
-
 using namespace winrt;
 using namespace winrt::Windows::Storage::Streams;
 using namespace winrt::Microsoft::UI::Xaml;
@@ -48,22 +46,23 @@ winrt::fire_and_forget FillBitmapAsync(BitmapImage bitmap, std::vector<uint8_t> 
 
 }  // namespace
 
-BitmapImage IdenticonCache::Get(const std::vector<uint8_t>& key, const std::string& hash,
+BitmapImage IdenticonCache::Get(const std::vector<uint8_t>& png, const std::string& hash,
                                 int displaySize) {
   const std::string cacheKey = hash + ":" + std::to_string(displaySize);
   if (auto it = cache_.find(cacheKey); it != cache_.end()) return it->second;
+  // not rendered yet: the controller renders off this thread and tells its
+  // listener, and the next row read carries the png
+  if (png.empty()) return nullptr;
   BitmapImage bitmap;
   // the canonical 2x raster (crisp on high-dpi; the WinUI downscale into the
   // display-sized element is the goidenticons resample step)
-  std::vector<uint8_t> png =
-      urnet::renderIdenticonPng(key, static_cast<int32_t>(displaySize * 2));
-  FillBitmapAsync(bitmap, std::move(png));
+  FillBitmapAsync(bitmap, png);
   cache_.emplace(cacheKey, bitmap);
   return bitmap;
 }
 
-FrameworkElement MakeIdenticonBadge(IdenticonCache& cache, const ProviderIdentityRow& identity,
-                                    int displaySize) {
+FrameworkElement MakeIdenticonBadge(IdenticonCache& cache, const ProviderIdentityRow& identity) {
+  const int displaySize = kBadgeIdenticonSize;
   // qualified: pch.h pulls in windows.h, whose GDI ::Rectangle makes the bare
   // name ambiguous (the same reason the other files alias ShapeEllipse)
   Shapes::Rectangle rect;
@@ -76,10 +75,14 @@ FrameworkElement MakeIdenticonBadge(IdenticonCache& cache, const ProviderIdentit
   // the standard identicon rounding, radius = size / 6, everywhere
   rect.RadiusX(displaySize / 6.0);
   rect.RadiusY(displaySize / 6.0);
-  ImageBrush brush;
-  brush.ImageSource(cache.Get(identity.key, identity.hash, displaySize));
-  brush.Stretch(Stretch::Fill);
-  rect.Fill(brush);
+  // until the controller has rendered the raster the badge is empty, as it
+  // is while a raster decodes
+  if (BitmapImage bitmap = cache.Get(identity.badgeIdenticonPng, identity.hash, displaySize)) {
+    ImageBrush brush;
+    brush.ImageSource(bitmap);
+    brush.Stretch(Stretch::Fill);
+    rect.Fill(brush);
+  }
   return rect;
 }
 

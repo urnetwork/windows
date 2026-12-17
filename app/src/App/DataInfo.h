@@ -107,9 +107,17 @@ struct BannerLines {
 // back. What the traffic is doing comes after it (balance::TrafficLineFor).
 constexpr BannerLines BannerLinesFor(bool outOfBalance) { return {outOfBalance}; }
 
+// The out-of-data words (owner 2026-12-15, DataPlanAlerts.h D2 and D3): a free
+// account is told what Pro adds, a paying account at its plan's limit what a
+// data pack does. The banner says it always, the tray notice when it has no
+// traffic line to say.
+constexpr const char* OutOfDataBodyKey(bool dataLimit) {
+  return dataLimit ? "out_of_data_pro_body" : "out_of_data_free_body";
+}
+
 // The string for what the traffic is doing, in the banner and the tray notice.
-// No session: an out-of-balance account is asked for balance, and a data limit
-// has nothing to ask for (nullptr, no line).
+// No session: nothing (nullptr, no line); the out-of-data words say the rest
+// (OutOfDataBodyKey).
 constexpr const char* TrafficLineKey(bool dataLimit, balance::TrafficLine line) {
   switch (line) {
     case balance::TrafficLine::Held:
@@ -121,13 +129,14 @@ constexpr const char* TrafficLineKey(bool dataLimit, balance::TrafficLine line) 
     case balance::TrafficLine::None:
       break;
   }
-  return dataLimit ? nullptr : "insufficient_balance_message";
+  return nullptr;
 }
 
-// The alert's title, in the banner and the tray notice. A refused start waiting
-// on the balance (balance::BannerOpen) reads as out of balance.
+// The alert's title, in the banner and the tray notice: a free account has used
+// today's free data (D2), a paying one reached its plan's limit. A refused start
+// waiting on the balance (balance::BannerOpen) reads as out of balance.
 constexpr const char* AlertTitleKey(bool dataLimit) {
-  return dataLimit ? "data_limit_reached" : "insufficient_balance";
+  return dataLimit ? "data_limit_reached" : "out_of_data_free_title";
 }
 
 // Whether the upgrade sheet leads with when the free data refreshes and offers

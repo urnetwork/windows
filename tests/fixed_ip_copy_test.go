@@ -5,6 +5,7 @@ package tests
 import (
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -71,4 +72,45 @@ func TestFixedIpRowShowsTheSubtitle(t *testing.T) {
 		t.Errorf("MainWindow.xaml: FixedIpNote is not in the Fixed IP row (label %d, note %d, toggle %d)",
 			label, note, toggle)
 	}
+}
+
+// The connect drawer's Fixed IP switch is enabled in every mode the sdk says
+// it applies in (owner, 2026-12-08: "Allow it in Auto"; sdk 1a47a783
+// urnet::canUseFixedIp, true for auto, quality, speed and unset), Auto among
+// them: the app keeps no mode rule of its own, neither the switch's enabling
+// nor Auto turning it off. The mode's window type is the one the profile is
+// written with. Until the sdk's Advanced settings view controller gives the
+// switch's state, this is its enabling.
+func TestFixedIpSwitchFollowsTheSdk(t *testing.T) {
+	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	header := stripComments(readAppSource(t, "SdkHost.h"))
+	provideRequire(t, "SdkHost.h", header,
+		"std::string WindowTypeFor(ConnectionMode mode);", "bool CanUseFixedIp(ConnectionMode mode);")
+	windowType := definitionBody(t, "SdkHost.cpp", host, "std::string WindowTypeFor(ConnectionMode mode) {")
+	signOutRequireInOrder(t, "WindowTypeFor", windowType,
+		regexp.QuoteMeta("case ConnectionMode::Web:"), regexp.QuoteMeta("return urnet::WindowTypeQuality;"),
+		regexp.QuoteMeta("case ConnectionMode::Streaming:"), regexp.QuoteMeta("return urnet::WindowTypeSpeed;"),
+		regexp.QuoteMeta("return urnet::WindowTypeAuto;"))
+	provideRequire(t, "CanUseFixedIp", definitionBody(t, "SdkHost.cpp", host, "bool CanUseFixedIp(ConnectionMode mode) {"),
+		"return urnet::canUseFixedIp(WindowTypeFor(mode));")
+	provideRequire(t, "SdkHost::WritePerformanceProfileLocked",
+		definitionBody(t, "SdkHost.cpp", host, "void SdkHost::WritePerformanceProfileLocked(const PerformanceSettings& settings) {"),
+		"const std::string windowType = WindowTypeFor(settings.mode);")
+
+	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	seed := definitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::SeedConnectControls() {")
+	provideRequire(t, "ConnectPage::SeedConnectControls", seed,
+		"w_.FixedIpToggle().IsEnabled(urnw::CanUseFixedIp(settings.mode));")
+	changed := definitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::OnConnectionModeChanged(SelectorBar const&,")
+	signOutRequireInOrder(t, "ConnectPage::OnConnectionModeChanged", changed,
+		regexp.QuoteMeta("const urnw::ConnectionMode mode = SelectedMode();"),
+		regexp.QuoteMeta("const bool fixedIpApplies = urnw::CanUseFixedIp(mode);"),
+		regexp.QuoteMeta("if (!fixedIpApplies && w_.FixedIpToggle().IsOn()) {"),
+		regexp.QuoteMeta("w_.FixedIpToggle().IsOn(false);"),
+		regexp.QuoteMeta("w_.FixedIpToggle().IsEnabled(fixedIpApplies);"),
+		regexp.QuoteMeta("PushPerformanceSettings();"))
+	quitForbid(t, "ConnectPage.cpp", page, "the sdk says in which modes Fixed IP applies (urnet::canUseFixedIp)",
+		"FixedIpToggle().IsEnabled(settings.mode != urnw::ConnectionMode::Auto)",
+		"FixedIpToggle().IsEnabled(mode != urnw::ConnectionMode::Auto)",
+		"mode == urnw::ConnectionMode::Auto && w_.FixedIpToggle().IsOn()")
 }

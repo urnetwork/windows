@@ -3,17 +3,25 @@
 
 #include "BalanceSheets.h"
 
+#include "ApiErrorKindSdk.h"
 #include "BalanceCodeRedeem.h"
+#include "CallFailureWords.h"
 #include "CheckoutBridgeError.h"
+#include "CheckoutPageFit.h"
 #include "CheckoutSessionMode.h"
 #include "PaymentRefusal.h"
+#include "PaymentWindow.h"
 
+#include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include <winrt/Microsoft.UI.Xaml.Documents.h>
 #include <winrt/Microsoft.Web.WebView2.Core.h>
+#include <winrt/Windows.Globalization.DateTimeFormatting.h>
 
 #include <algorithm>
+#include <chrono>
 #include <map>
+#include <string_view>
 
 #include <nlohmann/json.hpp>
 
@@ -28,6 +36,7 @@
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
 #include "StatsFormat.h"
 #include "Strings.h"
+#include "Theme.h"
 #include "UrColors.h"
 #include "UrComponents.h"  // kit::kIconFontFamily
 #include "UrlQuery.h"
@@ -44,6 +53,19 @@ using namespace winrt::Microsoft::UI::Xaml::Media;
 // dialog is showing, so lock() always succeeds during interaction.
 
 namespace urnw {
+
+// BalanceCodeRedeem.h reads a gift code's kind by its text, and a discounted
+// gift pack's two refusals and another network's code by the sdk's outcomes
+static_assert(std::string_view(urnet::BalanceCodeKindProGift) == kBalanceCodeKindProGift);
+static_assert(std::string_view(urnet::BalanceCodeRedeemOutcomeOwnGift) == kBalanceCodeRedeemOutcomeOwnGift);
+static_assert(std::string_view(urnet::BalanceCodeRedeemOutcomeWelcomeOffer) ==
+              kBalanceCodeRedeemOutcomeWelcomeOffer);
+static_assert(std::string_view(urnet::BalanceCodeRedeemOutcomeRedeemedElsewhere) ==
+              kBalanceCodeRedeemOutcomeRedeemedElsewhere);
+// ...and PaymentRefusal.h the refused trial card's codes
+static_assert(std::string_view(urnet::PurchaseErrorCodeIncorrectCvc) == kPurchaseErrorCodeIncorrectCvc);
+static_assert(std::string_view(urnet::PurchaseErrorCodeCardDeclined) == kPurchaseErrorCodeCardDeclined);
+
 namespace {
 
 // wingdi.h declares ::Ellipse; alias the XAML shape for unqualified use
@@ -72,9 +94,12 @@ constexpr const char* kAppScheme = "urnetwork://";
 // and hands control back by navigating to the return url (success) or posting
 // {type: "ur-pay", status} to the host (WebView2 WebMessageReceived, through
 // window.chrome.webview.postMessage; a page-side bridge forwards a plain
-// window.postMessage too, so both signals land in the sheet).
-constexpr const char* kPaySheetPage = "https://ur.io/app/pay-sheet";
+// window.postMessage too, so both signals land in the sheet). Its url is the
+// SDK's (urnet::buildPaySheetUrl, linux UpgradeSheet parity), so the page says
+// the first charge and its date above the form; the return url is the SDK's
+// urnet::PaySheetReturnLink.
 constexpr const char* kPayReturn = "urnetwork://pay/done";
+static_assert(std::string_view(urnet::PaySheetReturnLink) == kPayReturn);
 constexpr const wchar_t* kPayMessageBridge =
     L"window.addEventListener('message', function (e) {"
     L"  var d = e && e.data;"
@@ -100,6 +125,23 @@ bool WebView2RuntimeAvailable() {
                 .empty();
   } catch (...) {
     return false;
+  }
+}
+
+// A window the pay page or the checkout bridge opens (PaymentWindow.h). One
+// of Stripe's to authenticate the card (3D Secure) stays in the app: left
+// unhandled, WebView2 opens it on this profile with window.opener kept, so the
+// challenge's answer reaches the payment page. Every other window
+// (target=_blank links: Stripe's terms and privacy) goes to the system browser.
+void RouteNewWindow(
+    winrt::Microsoft::Web::WebView2::Core::CoreWebView2NewWindowRequestedEventArgs const& args) {
+  if (PaymentWindowRouteFor(urnw::Narrow(std::wstring_view{args.Uri()})) == PaymentWindowRoute::InApp) {
+    return;
+  }
+  args.Handled(true);
+  try {
+    winrt::Windows::System::Launcher::LaunchUriAsync(Uri(args.Uri()));
+  } catch (...) {
   }
 }
 
@@ -131,6 +173,8 @@ ContentDialog MakeDialog(XamlRoot const& root, hstring const& title) {
   dialog.CloseButtonText(Loc("close"));
   // brand sheet surface (android SheetBlack: a sheet sits ABOVE the page)
   dialog.Background(colors::SheetBrush());
+  // hosted outside the window's tree, so it takes the theme itself
+  theme::Track(dialog);
   return dialog;
 }
 
@@ -260,6 +304,36 @@ void PairTermsLabel(CheckBox const& box, TextBlock const& label) {
 
 // ---- RedeemCodeSheet --------------------------------------------------------
 
+namespace {
+
+// An RFC 3339 time as a date in the user's locale and time zone ("12/24/2026"),
+// as the crypto year's renewal notice dates its grace (CryptoAccountRows); ""
+// when it does not read.
+std::wstring LocalDateText(std::string const& rfc3339) {
+  const std::optional<int64_t> seconds = cryptopay::ParseRfc3339(rfc3339);
+  if (!seconds) return std::wstring();
+  try {
+    winrt::Windows::Globalization::DateTimeFormatting::DateTimeFormatter formatter(L"shortdate");
+    return std::wstring{formatter.Format(
+        winrt::clock::from_sys(std::chrono::sys_seconds{std::chrono::seconds{*seconds}}))};
+  } catch (...) {
+    return Widen(rfc3339.substr(0, 10));
+  }
+}
+
+// The gift confirmation (BalanceCodeRedeem.h ShowsQueuedGiftLine): the day a
+// year queued after the network's paid Pro period starts, or "A year of Pro is
+// yours." `pro` is the sdk classification's: a gift found in the redeemed list
+// has only its end, and is never queued.
+hstring GiftRedeemedText(urnet::RedeemBalanceCodePro const& pro) {
+  const bool queued = pro.queued;
+  const std::wstring date = queued && pro.start_time ? LocalDateText(*pro.start_time) : std::wstring();
+  return ShowsQueuedGiftLine(queued, !date.empty()) ? hstring{Format("gift_pro_redeemed_queued", date)}
+                                                    : Loc("gift_pro_redeemed");
+}
+
+}  // namespace
+
 std::shared_ptr<RedeemCodeSheet> RedeemCodeSheet::Create(XamlRoot const& root,
                                                          SdkHost& sdk,
                                                          std::function<void(bool)> onRedeemed) {
@@ -285,7 +359,10 @@ void RedeemCodeSheet::Build(XamlRoot const& root) {
   codeBox_ = TextBox();
   codeBox_.Header(winrt::box_value(Loc("balance_code")));
   codeBox_.PlaceholderText(Loc("enter_balance_code"));
-  codeBox_.MaxLength(static_cast<int32_t>(urnet::BalanceCodeLength));
+  // room for a code as a gift card prints it, in groups of four, which
+  // urnet::isBalanceCodeFormatValid reads as the server does (no separators,
+  // any case): capped at the code's own length, a grouped code was cut short
+  codeBox_.MaxLength(static_cast<int32_t>(2 * urnet::BalanceCodeLength));
   codeBox_.TextChanged([weak = weak_from_this()](auto const&, auto const&) {
     if (auto self = weak.lock()) {
       const std::string code = urnw::Narrow(self->codeBox_.Text().c_str());
@@ -299,6 +376,8 @@ void RedeemCodeSheet::Build(XamlRoot const& root) {
   errorText_ = MakeText(Loc("invalid_balance_code"), 12, colors::DangerBrush(), true);
   errorText_.Visibility(Visibility::Collapsed);
   formPanel_.Children().Append(errorText_);
+  // "Still working" under the code while the redeem runs long
+  formPanel_.Children().Append(stillWorking_.Line());
 
   // where codes come from: plain text, deliberately no link (macOS parity)
   auto note = MakeText(Loc("balance_code_where_to_buy"), 12, colors::MutedBrush(), true);
@@ -341,61 +420,46 @@ void RedeemCodeSheet::Submit() {
   redeeming_ = true;
   dialog_.IsPrimaryButtonEnabled(false);
   codeBox_.IsEnabled(false);
+  // the redeem is keyed: the sdk retries it for up to a minute, and the sheet
+  // says it is still working after a while (owner decision 8)
+  stillWorking_.Start();
 
-  urnet::RedeemBalanceCodeArgs args;
-  args.secret = secret;
+  // what the redeem did is the sdk's: the redeem sent as typed, the network's
+  // redeemed-code list when it did not credit, and the classification (a lost
+  // answer is its unknown outcome, never an error)
   auto queue = dialog_.DispatcherQueue();
   auto weak = weak_from_this();
-  sdk_.api().redeemBalanceCode(
-      args, [queue, weak, secret](std::optional<urnet::RedeemBalanceCodeResult> result,
-                                  std::optional<std::string> err) {
-        // a transport failure has no result to classify: the outcome is unknown
-        if (err) result.reset();
-        queue.TryEnqueue([weak, secret, result = std::move(result)] {
-          if (auto self = weak.lock()) self->Classify(secret, result);
+  sdk_.api().redeemBalanceCodeAndClassify(
+      secret, [queue, weak](std::optional<urnet::BalanceCodeRedeemClassification> classification,
+                            std::optional<std::string> /*err*/) {
+        queue.TryEnqueue([weak, classification = std::move(classification)] {
+          if (auto self = weak.lock()) self->ApplyResult(classification);
         });
       });
 }
 
-void RedeemCodeSheet::Classify(std::string const& secret,
-                               std::optional<urnet::RedeemBalanceCodeResult> const& result) {
-  const std::string outcome = urnet::classifyBalanceCodeRedeem(result, std::nullopt, secret);
-  if (!BalanceCodeRedeemNeedsCodeList(outcome)) {
-    ApplyResult(outcome, result);
-    return;
-  }
-  // Not credited by this call. The server's refusal is the same for an
-  // unknown code and one this network already redeemed, and a lost response
-  // may have committed: ask the network's redeemed-code list before saying
-  // anything.
-  auto queue = dialog_.DispatcherQueue();
-  auto weak = weak_from_this();
-  sdk_.api().getNetworkRedeemedBalanceCodes(
-      [queue, weak, secret, result](std::optional<urnet::GetNetworkRedeemedBalanceCodesResult> list,
-                                    std::optional<std::string> listErr) {
-        std::optional<urnet::RedeemedBalanceCodeList> codes;
-        if (!listErr && list && !list->error) {
-          codes = list->balance_codes.value_or(urnet::RedeemedBalanceCodeList{});
-        }
-        queue.TryEnqueue([weak, secret, result, codes = std::move(codes)] {
-          if (auto self = weak.lock()) {
-            self->ApplyResult(urnet::classifyBalanceCodeRedeem(result, codes, secret), result);
-          }
-        });
-      });
-}
-
-void RedeemCodeSheet::ApplyResult(std::string const& outcome,
-                                  std::optional<urnet::RedeemBalanceCodeResult> const& result) {
+void RedeemCodeSheet::ApplyResult(
+    std::optional<urnet::BalanceCodeRedeemClassification> const& classification) {
   redeeming_ = false;
-  const BalanceCodeRedeemNotice notice = BalanceCodeRedeemNoticeFor(outcome);
+  stillWorking_.Stop();
+  // no classification is no answer
+  const BalanceCodeRedeemNotice notice =
+      BalanceCodeRedeemNoticeFor(classification ? classification->outcome : std::string());
   if (notice == BalanceCodeRedeemNotice::Redeemed) {
     formPanel_.Visibility(Visibility::Collapsed);
     successPanel_.Visibility(Visibility::Visible);
-    const int64_t bytes =
-        result && result->transfer_balance ? result->transfer_balance->balance_byte_count : 0;
-    successAmountText_.Text(H("+" + FormatByteCountCompact(bytes)));
+    if (classification->pro) {
+      // a gift code: its year of Pro as a sentence under the title, never the
+      // 0-byte transfer balance that comes with it
+      successAmountText_.Text(GiftRedeemedText(*classification->pro));
+      successAmountText_.FontSize(15);
+      successAmountText_.TextWrapping(TextWrapping::Wrap);
+      successAmountText_.TextAlignment(TextAlignment::Center);
+    } else {
+      successAmountText_.Text(H("+" + FormatByteCountCompact(classification->added_byte_count)));
+    }
     dialog_.PrimaryButtonText(hstring{L""});  // nothing left to submit
+    // the balance and the plan are read again, and the redeemed-code list
     if (onRedeemed_) onRedeemed_(/*credited=*/true);
     return;
   }
@@ -404,19 +468,32 @@ void RedeemCodeSheet::ApplyResult(std::string const& outcome,
   errorText_.Foreground(colors::DangerBrush());
   switch (notice) {
     case BalanceCodeRedeemNotice::AlreadyRedeemed:
-      // this network has the code: the data is on the balance (a retry after
-      // a lost-but-credited response lands here). Not an error.
+      // this network has the data code: the data is on the balance (a retry
+      // after a lost-but-credited response lands here). Not an error.
       errorText_.Text(Loc("balance_code_already_redeemed_message"));
       errorText_.Foreground(colors::TextBrush());
       if (onRedeemed_) onRedeemed_(/*credited=*/false);
       break;
+    case BalanceCodeRedeemNotice::RedeemedElsewhere:
+      // another network redeemed the code (a gift someone else used): its
+      // own line, never the data line above. Nothing changed here.
+      errorText_.Text(Loc("balance_code_redeemed_elsewhere_message"));
+      break;
     case BalanceCodeRedeemNotice::Invalid:
-      // A rejection of a code this network never redeemed — surface the
-      // server's own reason when it sent one (not localizable), else the
-      // generic invalid-code line.
-      errorText_.Text(result && result->error && !result->error->message.empty()
-                          ? H(result->error->message)
-                          : Loc("invalid_balance_code"));
+      // a rejection of a code this network never redeemed: the sdk's outcome
+      // in the reader's language, never the server's English words
+      errorText_.Text(Loc("invalid_balance_code"));
+      break;
+    case BalanceCodeRedeemNotice::OwnGift:
+      // a discounted gift pack's year on the account that bought it (owner
+      // 2026-11-30): refused with nothing used up, so the code can go to
+      // someone else. The app's words, never the server's or invalid's.
+      errorText_.Text(Loc("gift_redeem_error_own_gift"));
+      break;
+    case BalanceCodeRedeemNotice::WelcomeOffer:
+      // a discounted gift pack's year on an account that got the welcome
+      // offer: the same, in its own words
+      errorText_.Text(Loc("gift_redeem_error_welcome_offer"));
       break;
     default:
       // No answer (or an empty one) is NOT "invalid": the code may already be
@@ -433,7 +510,7 @@ namespace {
 
 // One amount: the usage bar's dot and name with the amount at the right, and
 // what it means under them.
-StackPanel MakeDataInfoRow(hstring const& name, winrt::Windows::UI::Color const& dot,
+StackPanel MakeDataInfoRow(hstring const& name, colors::ThemeColor const& dot,
                            std::wstring const& amount, hstring const& explanation) {
   StackPanel row;
   row.Spacing(4);
@@ -452,7 +529,7 @@ StackPanel MakeDataInfoRow(hstring const& name, winrt::Windows::UI::Color const&
   mark.Width(8);
   mark.Height(8);
   mark.VerticalAlignment(VerticalAlignment::Center);
-  mark.Fill(SolidColorBrush(dot));
+  mark.Fill(colors::MakeBrush(dot));
   key.Children().Append(mark);
   key.Children().Append(MakeText(name, 14, colors::MutedBrush()));
   line.Children().Append(key);
@@ -485,11 +562,11 @@ void DataInfoSheet::Build(XamlRoot const& root, BalanceSnapshot const& balance) 
   const auto info = datainfo::DataInfoFrom(
       balance.startBalanceByteCount, balance.availableByteCount, balance.pendingByteCount,
       [](int64_t bytes) { return Widen(FormatByteCountCompact(bytes)); });
-  content.Children().Append(MakeDataInfoRow(Loc("used_data_key"), colors::kUrElectricBlue,
+  content.Children().Append(MakeDataInfoRow(Loc("used_data_key"), colors::kSeriesBlue,
                                             info.used, Loc("data_info_used")));
   content.Children().Append(MakeDataInfoRow(Loc("pending_data_key"), colors::kUrCoral,
                                             info.pending, Loc("data_info_pending")));
-  content.Children().Append(MakeDataInfoRow(Loc("available_data_key"), colors::kTextFaint,
+  content.Children().Append(MakeDataInfoRow(Loc("available_data_key"), colors::kDecoration,
                                             info.available, Loc("data_info_available")));
 
   // the daily balance, as the Account card's row prints it
@@ -523,12 +600,29 @@ void DataInfoSheet::Build(XamlRoot const& root, BalanceSnapshot const& balance) 
 
 // ---- UpgradeSheet -----------------------------------------------------------
 
-std::shared_ptr<UpgradeSheet> UpgradeSheet::Create(XamlRoot const& root, SdkHost& sdk,
-                                                   SubscriptionBalanceStore& balance,
-                                                   CryptoInvoiceStore& invoice, bool freeRefresh) {
+std::shared_ptr<UpgradeSheet> UpgradeSheet::Make(XamlRoot const& root, SdkHost& sdk,
+                                                 SubscriptionBalanceStore& balance,
+                                                 CryptoInvoiceStore& invoice, bool freeRefresh) {
   auto sheet = std::shared_ptr<UpgradeSheet>(new UpgradeSheet(sdk, balance, invoice));
   sheet->freeRefresh_ = freeRefresh;
   sheet->Build(root);
+  // the checkout's backdrop is a color, not a brush: set again at each theme
+  sheet->themeBackdrop_ = theme::Subscribe([weak = std::weak_ptr<UpgradeSheet>(sheet)] {
+    auto self = weak.lock();
+    if (self && self->webview_) self->webview_.DefaultBackgroundColor(colors::kBackground);
+  });
+  return sheet;
+}
+
+std::shared_ptr<UpgradeSheet> UpgradeSheet::Create(XamlRoot const& root, SdkHost& sdk,
+                                                   SubscriptionBalanceStore& balance,
+                                                   CryptoInvoiceStore& invoice, bool freeRefresh) {
+  auto sheet = Make(root, sdk, balance, invoice, freeRefresh);
+  // A card payment refused after an earlier sheet closed (the store keeps it,
+  // CardPaymentReport.h) shows on these products, with Try again for its plan.
+  // Not over a confirmation still running: that is another purchase's wait.
+  const BalancePollState poll = balance.CurrentPoll();
+  if (!poll.confirming) sheet->ApplyCardRefusal(poll.cardRefusal);
   return sheet;
 }
 
@@ -541,7 +635,10 @@ std::shared_ptr<UpgradeSheet> UpgradeSheet::CreateForCheckout(XamlRoot const& ro
                                                               SubscriptionBalanceStore& balance,
                                                               CryptoInvoiceStore& invoice,
                                                               bool yearly, std::string const& method) {
-  auto sheet = Create(root, sdk, balance, invoice);
+  auto sheet = Make(root, sdk, balance, invoice, /*freeRefresh=*/false);
+  // the page started a purchase: an earlier card payment's refusal is not the
+  // one to show (Card starts a new attempt, and a coin is another method)
+  balance.ClearCardRefusal();
   // the page's choice is the sheet's: its row shows it, and a refusal or Pay
   // another way comes back to it
   sheet->wantedMethod_ = method;
@@ -560,7 +657,8 @@ std::shared_ptr<UpgradeSheet> UpgradeSheet::CreateForCheckout(XamlRoot const& ro
     return sheet;
   }
   sheet->plans_.Select(yearly);
-  sheet->subscribeButton_.Content(winrt::box_value(PlanPicker::CtaLabel(yearly)));
+  sheet->subscribeButton_.Content(
+      winrt::box_value(PlanPicker::CtaLabel(yearly, sheet->plans_.TrialDays())));
   sheet->BeginCheckout();
   return sheet;
 }
@@ -568,12 +666,63 @@ std::shared_ptr<UpgradeSheet> UpgradeSheet::CreateForCheckout(XamlRoot const& ro
 std::shared_ptr<UpgradeSheet> UpgradeSheet::CreateForInvoice(XamlRoot const& root, SdkHost& sdk,
                                                              SubscriptionBalanceStore& balance,
                                                              CryptoInvoiceStore& invoice) {
-  auto sheet = Create(root, sdk, balance, invoice);
+  auto sheet = Make(root, sdk, balance, invoice, /*freeRefresh=*/false);
+  // a coin's invoice: an earlier card payment's refusal is no longer the one
+  // to show
+  balance.ClearCardRefusal();
   // the purchase began in an earlier showing: there is no start to cancel here
   sheet->invoiceResumed_ = true;
   const cryptopay::CryptoInvoiceView view = invoice.Current();
   if (cryptopay::IsCoin(view.asset)) sheet->purchaseMethod_ = view.asset;
   sheet->ShowInvoice();
+  return sheet;
+}
+
+std::shared_ptr<UpgradeSheet> UpgradeSheet::CreateForPaidInvoice(XamlRoot const& root, SdkHost& sdk,
+                                                                 SubscriptionBalanceStore& balance,
+                                                                 CryptoInvoiceStore& invoice,
+                                                                 cryptopay::CryptoInvoiceView const& paid,
+                                                                 std::string const& refundCode) {
+  auto sheet = Make(root, sdk, balance, invoice, /*freeRefresh=*/false);
+  // the purchase began in an earlier showing: the one completion this sheet
+  // reports (ShowPage) names its coin and its quote
+  sheet->invoiceResumed_ = true;
+  if (cryptopay::IsCoin(paid.asset)) sheet->purchaseMethod_ = paid.asset;
+  if (0 < paid.priceUsd) sheet->purchasePriceUsd_ = paid.priceUsd;
+  // the success page that follows a paid invoice, with its refund code
+  sheet->invoicePaid_ = true;
+  sheet->paidRefundCode_ = refundCode;
+  sheet->ShowPage(Page::Success);
+  return sheet;
+}
+
+std::shared_ptr<UpgradeSheet> UpgradeSheet::CreateForCrypto(XamlRoot const& root, SdkHost& sdk,
+                                                            SubscriptionBalanceStore& balance,
+                                                            CryptoInvoiceStore& invoice) {
+  auto sheet = Make(root, sdk, balance, invoice, /*freeRefresh=*/false);
+  // the payment failed notice asked for a coin: an earlier card payment's
+  // refusal is not the one to show
+  balance.ClearCardRefusal();
+  const BalanceSnapshot snapshot = balance.Current();
+  const std::vector<cryptopay::PaymentTabView> tabs = cryptopay::PaymentTabsFor(
+      snapshot.cryptoAssets, snapshot.cryptoUnavailableAssets, snapshot.offer.active);
+  const std::string remembered = invoice.PaymentMethod();
+  std::string coin;
+  if (cryptopay::IsCoin(remembered) && cryptopay::MethodOffered(tabs, remembered)) {
+    coin = remembered;
+  } else {
+    for (const cryptopay::PaymentTabView& tab : tabs) {
+      if (!tab.available) continue;
+      coin = cryptopay::TabCoinFor(tab, std::string(), remembered);
+      if (!coin.empty()) break;
+    }
+  }
+  if (!cryptopay::IsCoin(coin) || !cryptopay::MethodOffered(tabs, coin)) return sheet;
+  // as a tap on the coin would, less remembering it: its row, the yearly plan
+  // (a coin locks monthly), the coin's button and fine print
+  sheet->wantedMethod_ = coin;
+  sheet->methods_.Select(coin);
+  sheet->ApplyMethod(sheet->methods_.Method());
   return sheet;
 }
 
@@ -644,8 +793,14 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   plans.Margin(Thickness{0, 36, 0, 0});  // room for the halo and the Best value pill
   productsPanel_.Children().Append(plans);
   plans_.onSelect = [weak = weak_from_this()](bool) {
-    // the button says what the click does: the plan's for Card, the coin's otherwise
-    if (auto self = weak.lock()) self->subscribeButton_.Content(winrt::box_value(self->CtaLabel()));
+    // the button says what the click does: the plan's for Card, the coin's
+    // otherwise (a plan picked after a refused card is a fresh start, not a
+    // Try again, and the store forgets the refusal)
+    if (auto self = weak.lock()) {
+      self->cardRefused_ = false;
+      self->balance_.ClearCardRefusal();
+      self->subscribeButton_.Content(winrt::box_value(self->CtaLabel()));
+    }
   };
 
   // the network's welcome offer while it is active (read-only: the picker's
@@ -662,6 +817,10 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   // to copy out by hand (LaunchHosted)
   checkoutErrorText_.IsTextSelectionEnabled(true);
   checkoutErrorText_.Visibility(Visibility::Collapsed);
+  // a live region: a refused card's line arrives long after the click, while
+  // the sheet waits, and is announced when it shows (RefuseCard)
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetLiveSetting(
+      checkoutErrorText_, winrt::Microsoft::UI::Xaml::Automation::Peers::AutomationLiveSetting::Assertive);
   productsPanel_.Children().Append(checkoutErrorText_);
 
   // the payment method, after the plan cards and directly above the buy
@@ -676,6 +835,10 @@ void UpgradeSheet::Build(XamlRoot const& root) {
       self->wantedMethod_ = method;
       self->invoice_.SetPaymentMethod(method);
       self->checkoutErrorText_.Visibility(Visibility::Collapsed);
+      // the refused card's line went with the error text, and the store
+      // forgets the refusal
+      self->cardRefused_ = false;
+      self->balance_.ClearCardRefusal();
       self->ApplyMethod(method);
     }
   };
@@ -684,7 +847,7 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   Grid subscribeRow;
   subscribeButton_ = Button();
   // only the yearly plan carries the trial: the button says what the click does
-  subscribeButton_.Content(winrt::box_value(PlanPicker::CtaLabel(plans_.Yearly())));
+  subscribeButton_.Content(winrt::box_value(PlanPicker::CtaLabel(plans_.Yearly(), plans_.TrialDays())));
   subscribeButton_.HorizontalAlignment(HorizontalAlignment::Stretch);
   if (auto style = AccentButtonStyle()) subscribeButton_.Style(*style);
   subscribeButton_.Click([weak = weak_from_this()](auto const&, auto const&) {
@@ -762,9 +925,11 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   webviewSlot_ = Grid();
   // sized from the window at open, not fixed: a 440x480 slot inside a 400x480
   // window pushes the sheet -- and the checkout page's own controls -- past the
-  // glass (sheetfit; the extra height reserve is this page's header row)
+  // glass (sheetfit). Its height is all the dialog can give below the header,
+  // not 480: the payment page's own button ends a form taller than that
+  // (CheckoutPageFit.h)
   webviewSlot_.MinWidth(sheetfit::Width(root, 440));
-  webviewSlot_.Height(sheetfit::Height(root, 480, 120));
+  webviewSlot_.Height(checkoutfit::ViewHeight(root.Size().Height));
   webviewSlot_.Background(colors::BackgroundBrush());
   checkoutRing_ = ProgressRing();
   checkoutRing_.Width(36);
@@ -806,7 +971,8 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   Border successCard;
   successCard.CornerRadius(CornerRadius{12, 12, 12, 12});
   successCard.Padding(Thickness{24, 24, 24, 24});
-  successCard.Background(colors::AccentBrush());
+  // the pale lime under the dark ink, in both themes
+  successCard.Background(colors::MakeBrush(colors::kAccentFill));
   StackPanel successBody;
   successBody.Spacing(8);
   auto premium = MakeText(Loc("you_re_premium"), 22, colors::MakeBrush(colors::kInverseText));
@@ -815,6 +981,18 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   successBody.Children().Append(
       MakeText(Loc("thanks_for_building_the_new_internet_with_us"), 16,
                colors::MakeBrush(colors::kInverseText), true));
+  // the account the plan is on, for a customer with several (the sdk's rule:
+  // nothing for a guest or without a name); the sheet is built per opening,
+  // so this is the signed-in network's
+  if (auto jwt = sdk_.ParsedJwt()) {
+    const std::string account =
+        urnet::planAccountName(kit::SanitizeExternalDisplayText(jwt->NetworkName),
+                               IsGuestNetwork(jwt->GuestMode, balance_.Current().guest));
+    if (!account.empty()) {
+      successBody.Children().Append(MakeText(hstring{Format("plan_account_name", Widen(account))},
+                                             14, colors::MakeBrush(colors::kInverseText), true));
+    }
+  }
   successCard.Child(successBody);
   successPanel_.Children().Append(successCard);
   content.Children().Append(successPanel_);
@@ -834,6 +1012,13 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   timeoutPanel_.Children().Append(timeoutBody);
   content.Children().Append(timeoutPanel_);
 
+  // ---- the paid coin invoice's refund code, under the success page (and the
+  // timeout page, which a paid invoice can reach while the plan is read
+  // again), until the sheet closes: the server keeps the code only as a keyed
+  // hash once the payment is final, so this is the last place it shows
+  // (ShowPage)
+  content.Children().Append(paidRefund_.Build(dialog_.DispatcherQueue()));
+
   // ---- invoice page (a coin's native invoice, crypto-pay §6.2) ----
   // A page of this dialog, so it sits above the surface that opened the sheet
   // and navigating there cannot drop it mid-payment; Close is the dialog's.
@@ -851,11 +1036,26 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   };
   content.Children().Append(invoicePanel_);
 
-  ScrollViewer scroll;
-  scroll.Content(content);
-  scroll.MaxHeight(sheetfit::Height(root, 560));
-  dialog_.Content(scroll);
+  // the checkout page's height is its own (CheckoutPageFit.h); ShowPage
+  // switches between the two
+  sheetScrollHeight_ = sheetfit::Height(root, 560);
+  checkoutScrollHeight_ = checkoutfit::ScrollHeight(root.Size().Height);
+  scroll_ = ScrollViewer();
+  scroll_.Content(content);
+  scroll_.MaxHeight(sheetScrollHeight_);
+  dialog_.Content(scroll_);
 
+  dialog_.Opened([weak = weak_from_this()](auto const&, auto const&) {
+    auto self = weak.lock();
+    if (!self) return;
+    self->opened_ = true;
+    // a refused card payment the store kept, shown as this sheet was built: a
+    // screen reader hears it now that the dialog is up
+    if (self->announceAtOpen_) {
+      self->announceAtOpen_ = false;
+      self->AnnounceCheckoutError();
+    }
+  });
   dialog_.Closed([weak = weak_from_this()](auto const&, auto const&) {
     // dismissed mid-checkout (Close button / Esc): drop the webview so a stale
     // payment page never lingers, and mark the sheet dead so an in-flight
@@ -872,6 +1072,7 @@ void UpgradeSheet::Build(XamlRoot const& root) {
       self->cryptoStarting_ = false;
       self->invoice_.SetShowing(false);
       self->invoiceView_.Stop();
+      self->paidRefund_.Stop();
       if (self->haloStoryboard_) self->haloStoryboard_.Stop();
       self->freeRefreshTicker_.Stop();
       self->TeardownWebView();
@@ -885,7 +1086,7 @@ void UpgradeSheet::ApplyPrices() {
   if (auto root = offerLine_.Root()) {
     // while a coin is selected only its deadline stays (ApplyMethod)
     root.Visibility(snapshot.offer.active ? Visibility::Visible : Visibility::Collapsed);
-    if (snapshot.offer.active) offerLine_.Update(snapshot.offer, snapshot.tier, kFreeTrialDays);
+    if (snapshot.offer.active) offerLine_.Update(snapshot.offer, snapshot.tier);
   }
   ApplyMethods();
 }
@@ -894,7 +1095,9 @@ void UpgradeSheet::EmitPurchase(const char* outcome, std::string const& errorCla
   if (!sdk_.eventsReady()) return;
   // the method's store (crypto-pay §6.1 Events): stripe for Card, else the
   // coin's. A coin buys the year (the welcome offer while active) with no
-  // trial, at the invoice's quoted price once it has one.
+  // trial, at the invoice's quoted price once it has one, and its product is
+  // the sdk's for the coin (pro_yearly_<ticker>: USDC and SOL share the solana
+  // store); Card's is its plan's.
   const bool coin = cryptopay::IsCoin(purchaseMethod_);
   const bool yearly = coin || plans_.Yearly();
   const BalanceSnapshot snapshot = balance_.Current();
@@ -904,18 +1107,33 @@ void UpgradeSheet::EmitPurchase(const char* outcome, std::string const& errorCla
   if (coin && 0 < purchasePriceUsd_) price = purchasePriceUsd_;
   const std::string currency = coin ? std::string("USD") : snapshot.tier.currency;
   const std::string store = cryptopay::MethodEventStore(purchaseMethod_);
+  const std::string coinProduct = cryptopay::MethodEventProduct(purchaseMethod_);
+  const std::string product = coinProduct.empty() ? std::string(PlanProduct(yearly)) : coinProduct;
   const bool trial = cryptopay::PurchaseHasTrial(purchaseMethod_, yearly);
   const std::string out(outcome);
+  // one purchase attempt (the sdk's PurchaseAttempt): its start and exactly one
+  // end carry its purchase_id. A card purchase's end names its Stripe
+  // subscription (the payment sheet) or checkout session, so it joins the
+  // server's records; a coin's names none
   ClientEventQueue& events = sdk_.events();
   if (out == "started") {
-    events.PurchaseStarted(store, PlanProduct(yearly), PlanName(yearly), trial, price, currency);
-  } else if (out == "completed") {
-    events.PurchaseCompleted(store, PlanProduct(yearly), PlanName(yearly), trial, price, currency);
+    events.StartPurchase(store, product, PlanName(yearly), trial, price, currency);
+    return;
+  }
+  // the end carries what the purchase charged: an invoice's quote
+  events.SetPurchaseTerms(trial, price, currency);
+  // a card's: the invoice its report's answer names, else the id the sheet
+  // reported it by
+  const std::string answeredId = balance_.CardReportStoreId(cardAttempt_);
+  const std::string reportedId = paySheetActive_ ? paySheetSubscriptionId_ : checkoutSessionId_;
+  const std::string storeId =
+      coin ? std::string() : (answeredId.empty() ? reportedId : answeredId);
+  if (out == "completed") {
+    events.CompletePurchase(storeId);
   } else if (out == "cancelled") {
-    events.PurchaseCancelled(store, PlanProduct(yearly), PlanName(yearly), trial, price, currency);
+    events.CancelPurchase();
   } else {
-    events.PurchaseFailed(store, PlanProduct(yearly), PlanName(yearly), trial, price, currency,
-                          errorClass);
+    events.FailPurchase(errorClass, storeId);
   }
 }
 
@@ -928,6 +1146,12 @@ void UpgradeSheet::ShowPage(Page page) {
     EmitPurchase("completed");
   }
   page_ = page;
+  // over a payment page its own button is the way on: the dialog shows no
+  // Close of its own (the header's X and Escape stay), and the page has the
+  // height the window gives the sheet (CheckoutPageFit.h)
+  const bool paymentPage = page == Page::Checkout;
+  dialog_.CloseButtonText(checkoutfit::ShowsDialogButton(paymentPage) ? Loc("close") : hstring{});
+  scroll_.MaxHeight(paymentPage ? checkoutScrollHeight_ : sheetScrollHeight_);
   productsPanel_.Visibility(page == Page::Products ? Visibility::Visible
                                                    : Visibility::Collapsed);
   checkoutPanel_.Visibility(page == Page::Checkout ? Visibility::Visible
@@ -940,6 +1164,11 @@ void UpgradeSheet::ShowPage(Page page) {
                                                   : Visibility::Collapsed);
   invoicePanel_.Visibility(page == Page::Invoice ? Visibility::Visible
                                                  : Visibility::Collapsed);
+  // a paid coin invoice's refund code on the page that follows it, the success
+  // page (or the timeout page while the plan is read again), until the sheet
+  // closes; never on a card's
+  const bool afterPaidInvoice = invoicePaid_ && (page == Page::Success || page == Page::TimedOut);
+  paidRefund_.Set(afterPaidInvoice ? paidRefundCode_ : std::string());
   // the invoice polls and ticks only while this page shows it, or while a
   // start this sheet asked for is awaited (and the window presents)
   invoice_.SetShowing(page == Page::Invoice || cryptoStarting_);
@@ -981,6 +1210,14 @@ void UpgradeSheet::BeginCheckout() {
   hostedFallbackTried_ = false;
   purchaseEmitted_ = false;
   paySheetActive_ = false;
+  paySheetSubscriptionId_.clear();
+  checkoutSessionId_.clear();
+  cardPaymentReported_ = false;
+  // a new attempt, numbered by the store, with its own payment sheet or
+  // checkout session: a late answer about an earlier one cannot end it, and
+  // a refused card's Try again is this (the store drops the kept refusal)
+  cardAttempt_ = balance_.BeginPurchaseAttempt(plans_.Yearly());
+  cardRefused_ = false;
   // the card's purchase, whatever an earlier invoice of this sheet was
   purchaseMethod_ = cryptopay::kMethodCard;
   purchasePriceUsd_ = 0;
@@ -1009,15 +1246,30 @@ void UpgradeSheet::RequestPaymentSheet() {
   auto queue = dialog_.DispatcherQueue();
   auto weak = weak_from_this();
   sdk_.api().stripePaymentSheet(
-      args, [queue, weak](std::optional<urnet::StripePaymentSheetResult> result,
-                          std::optional<std::string> err) {
+      args, [queue, weak, plan = args.plan](std::optional<urnet::StripePaymentSheetResult> result,
+                                            std::optional<std::string> err) {
         // the intent to confirm: the SetupIntent for the yearly plan (the
         // trial defers the charge), the PaymentIntent for monthly
         std::string clientSecret;
         std::string publishableKey;
+        // the pay page for that intent, saying the first charge and (a
+        // trial) its date in the app's language; "" when there is nothing to
+        // confirm
+        std::string payUrl;
+        // what the finished payment is reported by (ReportCardPayment)
+        std::string subscriptionId;
         const PurchaseRefusal refusal =
             result && result->error ? PurchaseRefusalFor(result->error->code.value_or(std::string()))
                                     : PurchaseRefusal::PaymentError;
+        // a refusal of the card itself ends the attempt here, in this app's
+        // words, instead of falling through to the checkout (PaymentRefusal.h)
+        const std::string refusalCode =
+            result && result->error ? result->error->code.value_or(std::string()) : std::string();
+        const std::optional<PaymentRefusalText> endsAttempt =
+            PaymentRefusalEndsAttempt(refusalCode)
+                ? std::optional<PaymentRefusalText>(
+                      PaymentRefusalTextFor(*result->error, "something_went_wrong"))
+                : std::nullopt;
         if (!err && result && !result->error) {
           if (result->setup_intent_client_secret && !result->setup_intent_client_secret->empty()) {
             clientSecret = *result->setup_intent_client_secret;
@@ -1026,27 +1278,34 @@ void UpgradeSheet::RequestPaymentSheet() {
             clientSecret = *result->payment_intent_client_secret;
           }
           if (result->publishable_key) publishableKey = *result->publishable_key;
+          if (result->subscription_id) subscriptionId = *result->subscription_id;
+          payUrl = urnet::buildPaySheetUrl(result, plan, PrimaryLanguage());
         }
         if (err) LogWarn("upgrade: payment sheet failed: {}", *err);
-        queue.TryEnqueue([weak, clientSecret, publishableKey, refusal] {
+        queue.TryEnqueue([weak, clientSecret, publishableKey, payUrl, subscriptionId, refusal,
+                          refusalCode, endsAttempt] {
           auto self = weak.lock();
           if (!self || self->closed_) return;
           if (refusal == PurchaseRefusal::AddSignIn) {
             self->RefuseForGuest();
             return;
           }
-          if (clientSecret.empty() || publishableKey.empty()) {
+          if (endsAttempt) {
+            self->RefuseCardAtStage(refusalCode, *endsAttempt);
+            return;
+          }
+          if (clientSecret.empty() || publishableKey.empty() || payUrl.empty()) {
             // nothing rendered yet: the embedded checkout session saves the purchase
             self->RequestSession(/*embedded=*/true);
             return;
           }
-          self->OpenPaySheet(clientSecret, publishableKey);
+          self->paySheetSubscriptionId_ = subscriptionId;
+          self->OpenPaySheet(payUrl);
         });
       });
 }
 
-winrt::fire_and_forget UpgradeSheet::OpenPaySheet(std::string clientSecret,
-                                                  std::string publishableKey) {
+winrt::fire_and_forget UpgradeSheet::OpenPaySheet(std::string url) {
   namespace wv2 = winrt::Microsoft::Web::WebView2::Core;
   auto weak = weak_from_this();
   auto queue = dialog_.DispatcherQueue();
@@ -1097,6 +1356,7 @@ winrt::fire_and_forget UpgradeSheet::OpenPaySheet(std::string clientSecret,
         // died after the form rendered: the card may have been charged —
         // confirm with the server rather than inviting a second purchase
         self->waitingBodyText_.Text(Loc("checkout_interrupted_confirming"));
+        self->ReportCardPayment(/*paySheet=*/true);
         self->balance_.StartConfirmationPolling();
         self->ShowPage(Page::Waiting);
         return;
@@ -1124,10 +1384,6 @@ winrt::fire_and_forget UpgradeSheet::OpenPaySheet(std::string clientSecret,
   checkoutRing_.IsActive(true);
   ShowPage(Page::Checkout);
 
-  const std::string url = std::string(kPaySheetPage) + "?cs=" + PercentEncode(clientSecret) +
-                          "&pk=" + PercentEncode(publishableKey) +
-                          "&plan=" + PercentEncode(PlanName(plans_.Yearly())) +
-                          "&return=" + PercentEncode(kPayReturn);
   try {
     const std::wstring dataDir = (StorageRoot(/*isService=*/false) / "webview2").wstring();
     auto environment = co_await wv2::CoreWebView2Environment::CreateWithOptionsAsync(
@@ -1137,14 +1393,8 @@ winrt::fire_and_forget UpgradeSheet::OpenPaySheet(std::string clientSecret,
     co_await self->webview_.EnsureCoreWebView2Async(environment);
     if (generation != self->webviewGeneration_ || !self->webview_) co_return;
     auto core = self->webview_.CoreWebView2();
-    core.NewWindowRequested([](auto const&, auto const& args) {
-      // target=_blank links (Stripe's terms/privacy): the system browser
-      args.Handled(true);
-      try {
-        winrt::Windows::System::Launcher::LaunchUriAsync(Uri(args.Uri()));
-      } catch (...) {
-      }
-    });
+    // a 3D Secure window of Stripe's stays in the app; links go to the system browser
+    core.NewWindowRequested([](auto const&, auto const& args) { RouteNewWindow(args); });
     // the page's posted {type:"ur-pay"} message reaches WebMessageReceived
     // through window.chrome.webview; the bridge forwards a plain postMessage
     co_await core.AddScriptToExecuteOnDocumentCreatedAsync(hstring{kPayMessageBridge});
@@ -1206,13 +1456,24 @@ void UpgradeSheet::RequestSession(bool embedded) {
         const PurchaseRefusal refusal =
             refused ? PurchaseRefusalFor(result->error->code.value_or(std::string()))
                     : PurchaseRefusal::PaymentError;
+        const std::string refusalCode =
+            refused ? result->error->code.value_or(std::string()) : std::string();
         const std::string url =
             result && result->checkout_url ? *result->checkout_url : std::string();
         const std::string clientSecret =
             result && result->client_secret ? *result->client_secret : std::string();
-        const std::string transportError = err ? *err : std::string();
-        queue.TryEnqueue([weak, embedded, refused, refusalText, url, clientSecret,
-                          transportError, refusal] {
+        // what the finished payment is reported by (ReportCardPayment)
+        const std::string sessionId =
+            result && result->session_id ? *result->session_id : std::string();
+        // a failure with no answer from the server, by the sdk's kind, read
+        // here as the callback runs; its text is the log's, never the
+        // screen's (CallFailureWords.h, owner decision 5)
+        const bool callFailed = err.has_value();
+        if (err) LogWarn("upgrade: the checkout session call failed: {}", *err);
+        const callwords::Words callFailure =
+            callwords::WordsFor(callwords::AnswerOf(result, err, apierror::FailureOf(err)));
+        queue.TryEnqueue([weak, embedded, refused, refusalText, refusalCode, url, clientSecret,
+                          sessionId, callFailed, callFailure, refusal] {
           auto self = weak.lock();
           if (!self || self->closed_) return;
           if (refusal == PurchaseRefusal::AddSignIn) {
@@ -1220,13 +1481,21 @@ void UpgradeSheet::RequestSession(bool embedded) {
             self->RefuseForGuest();
             return;
           }
+          if (refused && PaymentRefusalEndsAttempt(refusalCode)) {
+            // a refusal of the card itself ends the attempt here: an embedded
+            // session's does not fall through to the hosted one
+            self->RefuseCardAtStage(refusalCode, refusalText);
+            return;
+          }
+          // the session this attempt goes on with; a fallback's replaces it
+          self->checkoutSessionId_ = sessionId;
           if (embedded) {
-            // Any embedded failure — transport, server error, or a session
-            // without a client_secret — retries once as hosted: nothing has
-            // been shown yet, so no payment can be lost by switching. The
-            // hosted retry is a SEPARATE session (never created up front);
-            // the embedded one just expires server-side.
-            if (!refused && transportError.empty() && !clientSecret.empty()) {
+            // Any other embedded failure — transport, server error, or a
+            // session without a client_secret — retries once as hosted:
+            // nothing has been shown yet, so no payment can be lost by
+            // switching. The hosted retry is a SEPARATE session (never
+            // created up front); the embedded one just expires server-side.
+            if (!refused && !callFailed && !clientSecret.empty()) {
               self->OpenEmbedded(clientSecret);
             } else {
               self->RequestSession(/*embedded=*/false);
@@ -1239,8 +1508,10 @@ void UpgradeSheet::RequestSession(bool embedded) {
             return;
           }
           if (url.empty()) {
-            self->ShowCheckoutError(transportError.empty() ? Loc("something_went_wrong")
-                                                           : H(transportError));
+            // busy, sign in again, or this sheet's line: opening another
+            // session later is safe, since nothing is charged until the
+            // person pays
+            self->ShowCheckoutError(Loc(callwords::KeyOr(callFailure, "something_went_wrong")));
             return;
           }
           // hand the session to the browser; Waiting only shows once the
@@ -1275,8 +1546,10 @@ winrt::fire_and_forget UpgradeSheet::LaunchHosted(std::string url) {
   self->subscribeButton_.IsEnabled(true);
   self->plans_.SetEnabled(true);
   self->methods_.SetEnabled(true);
-  // bridge the webhook gap: poll until the server confirms Pro
+  // bridge the webhook gap: report the session now (the sdk asks again while
+  // the browser payment is pending) and poll until the server confirms Pro
   self->waitingBodyText_.Text(Loc("checkout_opened_in_browser"));
+  self->ReportCardPayment(/*paySheet=*/false);
   self->balance_.StartConfirmationPolling();
   self->ShowPage(Page::Waiting);
 }
@@ -1344,6 +1617,7 @@ winrt::fire_and_forget UpgradeSheet::OpenEmbedded(std::string clientSecret) {
         // copy saying the plan updates automatically if the payment went
         // through. (ShowPage(Waiting) also tears the dead webview down.)
         self->waitingBodyText_.Text(Loc("checkout_interrupted_confirming"));
+        self->ReportCardPayment(/*paySheet=*/false);
         self->balance_.StartConfirmationPolling();
         self->ShowPage(Page::Waiting);
         return;
@@ -1377,14 +1651,8 @@ winrt::fire_and_forget UpgradeSheet::OpenEmbedded(std::string clientSecret) {
     // alive across the await, the generation says whether it still wants us
     if (generation != self->webviewGeneration_ || !self->webview_) co_return;
     auto core = self->webview_.CoreWebView2();
-    core.NewWindowRequested([](auto const&, auto const& args) {
-      // target=_blank links (Stripe's terms/privacy): the system browser
-      args.Handled(true);
-      try {
-        winrt::Windows::System::Launcher::LaunchUriAsync(Uri(args.Uri()));
-      } catch (...) {
-      }
-    });
+    // a 3D Secure window of Stripe's stays in the app; links go to the system browser
+    core.NewWindowRequested([](auto const&, auto const& args) { RouteNewWindow(args); });
     core.Navigate(H(url));
   } catch (...) {
     // WebView2 init failed even though the runtime probe passed (disk, group
@@ -1398,13 +1666,16 @@ winrt::fire_and_forget UpgradeSheet::OpenEmbedded(std::string clientSecret) {
 void UpgradeSheet::HandleCheckoutCallback(std::string const& uri) {
   // the checkout bridge's hand-back is the SDK's envelope; the pay page's
   // (urnetwork://pay/done, urnetwork://pay/error?errorMessage=) is this sheet's
+  const bool checkoutRedirect = urnet::isCheckoutRedirect(uri);
   bool complete = false;
+  std::string sessionId;
   std::string errorCode;
   std::string errorMessage;
-  if (urnet::isCheckoutRedirect(uri)) {
+  if (checkoutRedirect) {
     try {
       if (auto redirect = urnet::parseCheckoutRedirect(uri)) {
         complete = redirect->Complete;
+        sessionId = redirect->SessionId;
         errorCode = redirect->ErrorCode;
         errorMessage = redirect->ErrorMessage;
       }
@@ -1419,9 +1690,16 @@ void UpgradeSheet::HandleCheckoutCallback(std::string const& uri) {
     }
   }
   if (complete) {
-    // Paid inside the webview. The server only believes the Stripe payment
-    // webhook — a client saying "I paid" is not evidence — so bridge the gap
-    // with the same confirmation poll as hosted checkout.
+    // A refused attempt is over (RefuseCard): a late hand-back of it (the pay
+    // page both posts and navigates) waits for nothing. Try again is a new
+    // attempt, and clears the refusal before its page can hand anything back.
+    if (cardRefused_) return;
+    // Paid inside the webview. A client saying "I paid" is not evidence, so
+    // the report hands the server the payment's id to read back from Stripe
+    // (the session the bridge names, else the one it was opened with), and
+    // the same confirmation poll as hosted checkout shows the result.
+    if (!sessionId.empty()) checkoutSessionId_ = sessionId;
+    ReportCardPayment(/*paySheet=*/!checkoutRedirect);
     waitingBodyText_.Text(Loc("processing_payment"));
     balance_.StartConfirmationPolling();
     ShowPage(Page::Waiting);
@@ -1461,6 +1739,96 @@ void UpgradeSheet::FallBackToHosted() {
   RequestSession(/*embedded=*/fromPaySheet);
 }
 
+void UpgradeSheet::ReportCardPayment(bool paySheet) {
+  // once: the pay page can both post its result and navigate to the return url
+  if (cardPaymentReported_ || !sdk_.IsLoggedIn()) return;
+  // exactly one id; a server that answered none leaves the webhook to credit it
+  const std::string& id = paySheet ? paySheetSubscriptionId_ : checkoutSessionId_;
+  if (id.empty()) return;
+  cardPaymentReported_ = true;
+  // The store reports it, not this sheet: the buyer can close the sheet while
+  // the report is still asking (about 21 minutes for a pending hosted
+  // checkout), and a refusal must outlive it. A credit reads the balance at
+  // once; a refusal comes back through OnBalance (RefuseCard), or shows the
+  // next time Get Pro opens.
+  balance_.ReportCardPayment(cardAttempt_, paySheet ? id : std::string(),
+                             paySheet ? std::string() : id);
+}
+
+void UpgradeSheet::RefuseCardAtStage(std::string const& code, PaymentRefusalText const& text) {
+  // kept like the report's refusal, so it outlives this sheet, and shown now
+  balance_.KeepCardRefusal(cardAttempt_, code, text);
+  const std::optional<CardRefusal> kept = balance_.CurrentPoll().cardRefusal;
+  if (kept && kept->attempt == cardAttempt_) {
+    ApplyCardRefusal(kept);
+    return;
+  }
+  // not kept (a Pro account): the attempt still ends here, on an error line
+  ShowCheckoutError(hstring{PaymentRefusalMessage(Localized(text.key), Widen(text.detail))});
+}
+
+void UpgradeSheet::ApplyCardRefusal(std::optional<CardRefusal> const& refusal) {
+  // every balance push carries the kept refusal again: once per refusal
+  if (!refusal || refusal->attempt == refusalAttemptShown_) return;
+  RefuseCard(*refusal);
+}
+
+void UpgradeSheet::RefuseCard(CardRefusal const& refusal) {
+  // this sheet has dealt with this refusal, whatever it shows of it
+  refusalAttemptShown_ = refusal.attempt;
+  // Only an attempt still on its way ends here: the products page (a
+  // creation stage's refusal, or a sheet opening on a refusal the store
+  // kept), or the wait for a finished payment, from Waiting or from TimedOut
+  // (a hosted checkout's report retries for about 21 minutes, well past the
+  // 2-minute confirmation). Pro already won (Success), and another purchase on
+  // screen (a checkout form, a coin's invoice) is left alone. The store ended
+  // the attempt's confirmation when it kept the refusal.
+  if (closed_ || (page_ != Page::Products && page_ != Page::Waiting && page_ != Page::TimedOut)) {
+    return;
+  }
+  ShowPage(Page::Products);
+  // the refused attempt's plan, with the card: Try again repeats it, and the
+  // purchase event names it (neither Select fires onSelect, which would drop
+  // the refusal)
+  plans_.Select(refusal.yearly);
+  wantedMethod_ = cryptopay::kMethodCard;
+  methods_.Select(cryptopay::kMethodCard);
+  // its purchase.failed, once, by whichever sheet shows it first: the
+  // attempt's own, or the next Get Pro after it closed
+  if (!refusal.eventSent) {
+    EmitPurchase("failed", refusal.code.empty() ? std::string("refused") : refusal.code);
+    balance_.MarkCardRefusalEventSent(refusal.attempt);
+  }
+  purchaseEmitted_ = true;
+  // the button opens a new payment form for the same plan: a new payment
+  // sheet or checkout session (BeginCheckout), reported by its own id. The
+  // refused attempt's ids and its report are spent.
+  cardRefused_ = true;
+  paySheetSubscriptionId_.clear();
+  checkoutSessionId_.clear();
+  cardPaymentReported_ = false;
+  ShowCheckoutError(
+      hstring{PaymentRefusalMessage(Localized(refusal.text.key), Widen(refusal.text.detail))});
+  // the products as they are now, and the button's Try again (CtaLabel)
+  ApplyPrices();
+  subscribeButton_.Content(winrt::box_value(CtaLabel()));
+  // the line arrives long after the click, or with a sheet opening: a screen
+  // reader hears it now, or once the dialog is up (Opened)
+  if (opened_) {
+    AnnounceCheckoutError();
+  } else {
+    announceAtOpen_ = true;
+  }
+}
+
+void UpgradeSheet::AnnounceCheckoutError() {
+  // a live region (Build); WinUI announces one only when its peer says so
+  namespace peers = winrt::Microsoft::UI::Xaml::Automation::Peers;
+  if (auto peer = peers::FrameworkElementAutomationPeer::FromElement(checkoutErrorText_)) {
+    peer.RaiseAutomationEvent(peers::AutomationEvents::LiveRegionChanged);
+  }
+}
+
 void UpgradeSheet::TeardownWebView() {
   // invalidate every async continuation of the current attempt first: init,
   // navigation results, and the load-failure fallback all check the generation
@@ -1487,6 +1855,9 @@ void UpgradeSheet::TeardownWebView() {
 }
 
 void UpgradeSheet::OnBalance(BalanceSnapshot const& snapshot, BalancePollState const& poll) {
+  // a card payment refusal the store kept (never with Pro): from waiting,
+  // timed out or the products, back to the products with Try again
+  ApplyCardRefusal(poll.cardRefusal);
   if (page_ == Page::Products) ApplyPrices();
   // a paid crypto invoice waits for Pro exactly as a finished checkout does
   const bool paidInvoice = page_ == Page::Invoice && invoicePaid_;
@@ -1508,9 +1879,11 @@ void UpgradeSheet::OnBalance(BalanceSnapshot const& snapshot, BalancePollState c
 hstring UpgradeSheet::CtaLabel() const {
   const std::string method = methods_.Method();
   if (cryptopay::IsCoin(method)) {
-    return hstring{Format("crypto_pay_button", Localized(cryptopay::MethodLabelKey(method)))};
+    return hstring{Format("crypto_pay_button", PaymentMethodName(method))};
   }
-  return PlanPicker::CtaLabel(plans_.Yearly());
+  // the card was refused: the click opens a new payment form (RefuseCard)
+  if (cardRefused_) return Loc("try_again");
+  return PlanPicker::CtaLabel(plans_.Yearly(), plans_.TrialDays());
 }
 
 void UpgradeSheet::ApplyMethods() {
@@ -1518,9 +1891,9 @@ void UpgradeSheet::ApplyMethods() {
   // row stays as it is
   if (!subscribeButton_ || !cryptoFinePrint_ || checkingOut_ || page_ != Page::Products) return;
   const BalanceSnapshot snapshot = balance_.Current();
-  const std::vector<std::string> methods =
-      cryptopay::PaymentMethodsFor(snapshot.cryptoAssets, snapshot.offer.active);
-  methods_.SetMethods(methods, wantedMethod_.empty() ? invoice_.PaymentMethod() : wantedMethod_);
+  const std::vector<cryptopay::PaymentTabView> tabs = cryptopay::PaymentTabsFor(
+      snapshot.cryptoAssets, snapshot.cryptoUnavailableAssets, snapshot.offer.active);
+  methods_.SetTabs(tabs, wantedMethod_.empty() ? invoice_.PaymentMethod() : wantedMethod_);
   ApplyMethod(methods_.Method());
 }
 
@@ -1560,6 +1933,7 @@ bool UpgradeSheet::ShowInvoiceInProgress() {
   purchaseMethod_ = invoice_.Current().asset;
   purchasePriceUsd_ = 0;
   invoicePaid_ = false;
+  paidRefundCode_.clear();
   checkoutErrorText_.Visibility(Visibility::Collapsed);
   ShowInvoice();
   return true;
@@ -1568,6 +1942,10 @@ bool UpgradeSheet::ShowInvoiceInProgress() {
 void UpgradeSheet::BeginCryptoInvoice() {
   const std::string asset = methods_.Method();
   if (checkingOut_ || !cryptopay::IsCoin(asset) || !sdk_.IsLoggedIn()) return;
+  // a coin's purchase, resumed or new, is the newest attempt: an earlier card
+  // payment's refusal is no longer the one to show
+  cardRefused_ = false;
+  balance_.BeginPurchaseAttempt(/*yearly=*/true);
   if (ShowInvoiceInProgress()) return;
   checkingOut_ = true;
   cryptoStarting_ = true;
@@ -1575,6 +1953,7 @@ void UpgradeSheet::BeginCryptoInvoice() {
   purchaseMethod_ = asset;
   purchasePriceUsd_ = 0;
   invoicePaid_ = false;
+  paidRefundCode_.clear();
   invoiceResumed_ = false;
   subscribeButton_.IsEnabled(false);
   plans_.SetEnabled(false);
@@ -1646,8 +2025,11 @@ void UpgradeSheet::RefuseCryptoStart(cryptopay::CryptoInvoiceView const& view) {
   }
   // the surface's own refusal handling: rate limited, offer unavailable,
   // start failed, ... in this app's words (PaymentRefusal.h)
-  const PaymentRefusalText refusal =
-      PaymentRefusalTextFor(view.errorCode, view.errorMessage, "something_went_wrong");
+  // the controller's message is the server's or the call's text: the log's
+  if (!view.errorMessage.empty()) {
+    LogWarn("crypto invoice: the start failed ({}): {}", view.errorCode, view.errorMessage);
+  }
+  const PaymentRefusalText refusal = CryptoInvoiceFailureTextFor(view.errorCode, view.errorMessage);
   ShowCheckoutError(hstring{PaymentRefusalMessage(Localized(refusal.key), Widen(refusal.detail))});
 }
 
@@ -1666,8 +2048,18 @@ void UpgradeSheet::RenderInvoice(cryptopay::CryptoInvoiceView const& view) {
     return;
   }
   if (0 < view.priceUsd) purchasePriceUsd_ = view.priceUsd;
+  // the invoice with its refund code, kept for it once shown, so a later
+  // state without the code still shows it (cryptopay::KeptRefundCode)
+  cryptopay::CryptoInvoiceView shown = view;
+  shown.refundCode = keptRefund_.Apply(view);
+  shownRefundCode_ = shown.refundCode;
   if (route == InvoiceRoute::Paid) {
-    invoiceView_.Render(view, /*uriAllowed=*/false, {});
+    invoiceView_.Render(shown, /*uriAllowed=*/false, {});
+    // the code the success page shows again (ShowPage)
+    if (!shown.refundCode.empty()) paidRefundCode_ = shown.refundCode;
+    // this sheet follows the payment up: the window does not open another
+    // success for it (cryptopay::PaidAwayActionFor)
+    invoice_.NotePaidHandled(view.intentId);
     if (!invoicePaid_) {
       // credited: the card's success path from here, the confirmation poll and
       // then the success page once the balance says Pro (OnBalance)
@@ -1687,7 +2079,7 @@ void UpgradeSheet::RenderInvoice(cryptopay::CryptoInvoiceView const& view) {
     walletsAsset_ = view.asset;
     wallets_ = cryptopay::WalletSuggestions(view.asset);
   }
-  invoiceView_.Render(view, uriAllowed_, wallets_);
+  invoiceView_.Render(shown, uriAllowed_, wallets_);
 }
 
 void UpgradeSheet::PayAnotherWay() {
@@ -1696,13 +2088,16 @@ void UpgradeSheet::PayAnotherWay() {
     purchaseEmitted_ = true;
   }
   invoicePaid_ = false;
+  paidRefundCode_.clear();
   // back to the method row with Card selected, and Card remembered
   wantedMethod_ = cryptopay::kMethodCard;
   invoice_.SetPaymentMethod(cryptopay::kMethodCard);
   methods_.Select(cryptopay::kMethodCard);
   ShowPage(Page::Products);
   ApplyPrices();
-  // forgotten while nothing was received (another way is offered only then)
+  // forgotten while nothing was received (another way is offered only then),
+  // or put away while a payment sent in time may still confirm (Bitcoin's
+  // grace, mmm/BTCPAY.md §16.8: the sdk's awaiting_confirmation)
   invoice_.Dismiss();
 }
 

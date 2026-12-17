@@ -16,15 +16,18 @@
 #include <unordered_set>
 
 #include "AppRuleRows.h"  // the app split rules sheet's list: one row per app
-#include "BlockActionReason.h"  // safety-rule chip + "Route locally" offer
 #include "ConnectionRegion.h"  // the DNS editor's region picker
+#include "DnsPresetPresentation.h"  // the DNS editor's sdk keys
 #include "FastDnsOnConnect.h"
 #include "Localization.h"
 #include "PageContext.h"   // pages::Adv: the sheets' not-yet-in-store strings
 #include "Sdk.h"   // ReadSdkList: the list-getter null-unwrap guard
+#include "SdkErrorId.h"  // kSdkErrorIdInternal: a personal id check that could not run
+#include "SectionAtTop.h"  // whether the DNS editor's recent lookups are at their top
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
 #include "StatsFormat.h"
 #include "Strings.h"  // Widen: the sdk's utf-8 data into the utf-16 ui
+#include "Theme.h"  // every sheet here takes the app's theme (MakeDialog)
 #include "TransportBar.h"  // TransportName / TransportDetail / TransportColor
 #include "TransportStatusPresentation.h"
 #include "UrColors.h"
@@ -156,39 +159,44 @@ TextBlock SectionHeader(hstring const& text) {
   return tb;
 }
 
-// "AABBCC" / "#AABBCC" / "AARRGGBB" -> Color (fallback muted gray)
-winrt::Windows::UI::Color ColorFromHex(std::string hex) {
+// "AABBCC" / "#AABBCC" / "AARRGGBB" -> a country's color, the sdk's, darkened
+// on the light theme (colors::DataColor; fallback the muted gray)
+colors::ThemeColor ColorFromHex(std::string hex) {
   if (!hex.empty() && hex[0] == '#') hex = hex.substr(1);
   auto parse = [&](size_t offset) {
     return static_cast<uint8_t>(std::stoul(hex.substr(offset, 2), nullptr, 16));
   };
   try {
-    if (hex.size() == 6) return {255, parse(0), parse(2), parse(4)};
-    if (hex.size() == 8) return {parse(0), parse(2), parse(4), parse(6)};
+    // the sdk's color on the dark theme, darkened to 3:1 on the light one
+    if (hex.size() == 6) return colors::DataColor(winrt::Windows::UI::Color{255, parse(0), parse(2), parse(4)});
+    if (hex.size() == 8) return colors::DataColor(winrt::Windows::UI::Color{parse(0), parse(2), parse(4), parse(6)});
   } catch (...) {
   }
   return colors::kTextMuted;
 }
 
-ShapeEllipse MakeDot(winrt::Windows::UI::Color color, double size) {
+ShapeEllipse MakeDot(colors::ThemeColor color, double size) {
   ShapeEllipse dot;
   dot.Width(size);
   dot.Height(size);
-  dot.Fill(SolidColorBrush(color));
+  dot.Fill(colors::MakeBrush(color));
   dot.VerticalAlignment(VerticalAlignment::Center);
   return dot;
 }
 
 // A small capsule state chip; highlighted fills with the color, idle tints it.
-Border MakeChip(hstring const& text, winrt::Windows::UI::Color color, bool highlighted) {
+// Idle, its words are the color on its own 14% tint, so the color must read
+// as text (kErrorText, not kUrCoral); highlighted, they go on the full color
+// in kOnStatusFill (white on the light theme's deep fills).
+Border MakeChip(hstring const& text, colors::ThemeColor color, bool highlighted) {
   Border chip;
   chip.CornerRadius(CornerRadius{9, 9, 9, 9});
   chip.Padding(Thickness{7, 3, 7, 3});
   chip.VerticalAlignment(VerticalAlignment::Center);
-  chip.Background(SolidColorBrush(highlighted ? color : colors::WithAlpha(color, 36)));
+  chip.Background(colors::MakeBrush(highlighted ? color : colors::WithAlpha(color, 36)));
   TextBlock label = MakeText(text, 10);
   label.FontWeight(winrt::Windows::UI::Text::FontWeight{500});
-  label.Foreground(SolidColorBrush(highlighted ? colors::kInverseText : color));
+  label.Foreground(colors::MakeBrush(highlighted ? colors::kOnStatusFill : color));
   chip.Child(label);
   return chip;
 }
@@ -228,6 +236,8 @@ ContentDialog MakeDialog(XamlRoot const& root, hstring const& title) {
   dialog.CloseButtonText(Loc("close"));
   // brand sheet surface (android SheetBlack: a sheet sits ABOVE the page)
   dialog.Background(colors::SheetBrush());
+  // hosted outside the window's tree: it takes the theme itself
+  theme::Track(dialog);
   return dialog;
 }
 
@@ -260,6 +270,48 @@ ToggleSwitch MakeBareToggle() {
   toggle.HorizontalAlignment(HorizontalAlignment::Right);
   toggle.VerticalAlignment(VerticalAlignment::Center);
   return toggle;
+}
+
+// The "N new" chip of a live list: it floats over the top of the scrolled area
+// while the list is scrolled away from its top and newer rows wait there.
+// `text` takes its label.
+Button MakeNewItemsChip(TextBlock& text) {
+  Button chip;
+  chip.Visibility(Visibility::Collapsed);
+  chip.HorizontalAlignment(HorizontalAlignment::Center);
+  chip.VerticalAlignment(VerticalAlignment::Top);
+  chip.Margin(Thickness{0, 8, 0, 0});
+  chip.Padding(Thickness{10, 6, 10, 6});
+  // the pale accent as a fill, under the dark ink in both themes
+  chip.Background(colors::MakeBrush(colors::kAccentFill));
+  chip.BorderThickness(Thickness{0, 0, 0, 0});
+  chip.CornerRadius(CornerRadius{12, 12, 12, 12});
+  StackPanel content;
+  content.Orientation(Orientation::Horizontal);
+  content.Spacing(4);
+  auto up = MakeText(L"↑", 10, colors::MakeBrush(colors::kInverseText));
+  up.FontWeight(winrt::Windows::UI::Text::FontWeight{600});
+  up.VerticalAlignment(VerticalAlignment::Center);
+  content.Children().Append(up);
+  text = MakeText(L"", 12, colors::MakeBrush(colors::kInverseText));
+  text.FontFamily(FontFamily(L"Consolas"));
+  text.FontWeight(winrt::Windows::UI::Text::FontWeight{500});
+  content.Children().Append(text);
+  chip.Content(content);
+  return chip;
+}
+
+// Shows the chip with the count of newer rows, or hides it for none. Its name
+// is the label: a button whose content is a panel gets none of its own.
+void SetNewItemsChip(Button const& chip, TextBlock const& text, int64_t count) {
+  if (count <= 0) {
+    chip.Visibility(Visibility::Collapsed);
+    return;
+  }
+  const hstring label{Plural("new_items_count", count)};
+  text.Text(label);
+  Automation::AutomationProperties::SetName(chip, label);
+  chip.Visibility(Visibility::Visible);
 }
 
 }  // namespace
@@ -320,29 +372,7 @@ void ClientContractsSheet::Build(XamlRoot const& root) {
 
   // the "N new" chip: floats over the top of the list while scrolled away, and
   // collects newly prepended rows; tapping it merges + resorts + scrolls to top
-  chip_ = Button();
-  chip_.Visibility(Visibility::Collapsed);
-  chip_.HorizontalAlignment(HorizontalAlignment::Center);
-  chip_.VerticalAlignment(VerticalAlignment::Top);
-  chip_.Margin(Thickness{0, 8, 0, 0});
-  chip_.Padding(Thickness{10, 6, 10, 6});
-  chip_.Background(colors::AccentBrush());
-  chip_.BorderThickness(Thickness{0, 0, 0, 0});
-  chip_.CornerRadius(CornerRadius{12, 12, 12, 12});
-  {
-    StackPanel chipContent;
-    chipContent.Orientation(Orientation::Horizontal);
-    chipContent.Spacing(4);
-    auto up = MakeText(L"↑", 10, SolidColorBrush(colors::kInverseText));
-    up.FontWeight(winrt::Windows::UI::Text::FontWeight{600});
-    up.VerticalAlignment(VerticalAlignment::Center);
-    chipContent.Children().Append(up);
-    chipText_ = MakeText(L"", 12, SolidColorBrush(colors::kInverseText));
-    chipText_.FontFamily(FontFamily(L"Consolas"));
-    chipText_.FontWeight(winrt::Windows::UI::Text::FontWeight{500});
-    chipContent.Children().Append(chipText_);
-    chip_.Content(chipContent);
-  }
+  chip_ = MakeNewItemsChip(chipText_);
   {
     std::weak_ptr<ClientContractsSheet> weak = weak_from_this();
     chip_.Click([weak](IInspectable const&, RoutedEventArgs const&) {
@@ -418,7 +448,7 @@ ClientContractsSheet::RowUi ClientContractsSheet::BuildRow(const std::string& cl
 }
 
 ClientContractsSheet::StackUi ClientContractsSheet::BuildStack(bool mirrored, hstring const& title,
-                                                               winrt::Windows::UI::Color color) {
+                                                               colors::ThemeColor color) {
   StackUi stack;
   stack.color = color;
   stack.mirrored = mirrored;
@@ -437,10 +467,10 @@ ClientContractsSheet::StackUi ClientContractsSheet::BuildStack(bool mirrored, hs
   header.HorizontalAlignment(side);
   auto titleText = MakeText(title, 11, MutedBrush());
   titleText.VerticalAlignment(VerticalAlignment::Center);
-  auto arrow = MakeText(mirrored ? L"→" : L"←", 9, SolidColorBrush(color));  // -> / <-
+  auto arrow = MakeText(mirrored ? L"→" : L"←", 9, colors::MakeBrush(color));  // -> / <-
   arrow.FontWeight(winrt::Windows::UI::Text::FontWeight{600});
   arrow.VerticalAlignment(VerticalAlignment::Center);
-  stack.rate = MakeText(L" ", 9, SolidColorBrush(color));
+  stack.rate = MakeText(L" ", 9, colors::MakeBrush(color));
   stack.rate.FontFamily(FontFamily(L"Consolas"));
   stack.rate.FontWeight(winrt::Windows::UI::Text::FontWeight{500});
   stack.rate.VerticalAlignment(VerticalAlignment::Center);
@@ -505,7 +535,7 @@ ClientContractsSheet::BlockUi ClientContractsSheet::BuildBlock(StackUi const& st
   // diameter and stroke in step with the main ring.
   if (entry.hasStream) {
     block.streamRing = ShapeEllipse();
-    block.streamRing.Stroke(SolidColorBrush(colors::WithAlpha(stack.color, 140)));
+    block.streamRing.Stroke(colors::MakeBrush(colors::WithAlpha(stack.color, 140)));
     block.streamRing.StrokeThickness(1);
     block.streamRing.Width(kMinDiameter + 2 * kStreamRingGap);
     block.streamRing.Height(kMinDiameter + 2 * kStreamRingGap);
@@ -514,7 +544,7 @@ ClientContractsSheet::BlockUi ClientContractsSheet::BuildBlock(StackUi const& st
     circle.Children().Append(block.streamRing);
   }
   block.ring = ShapeEllipse();
-  block.ring.Stroke(SolidColorBrush(colors::WithAlpha(stack.color, 140)));
+  block.ring.Stroke(colors::MakeBrush(colors::WithAlpha(stack.color, 140)));
   block.ring.StrokeThickness(1);
   block.ring.Width(kMinDiameter);
   block.ring.Height(kMinDiameter);
@@ -522,8 +552,8 @@ ClientContractsSheet::BlockUi ClientContractsSheet::BuildBlock(StackUi const& st
   block.ring.VerticalAlignment(VerticalAlignment::Center);
   circle.Children().Append(block.ring);
   block.inner = ShapeEllipse();
-  block.inner.Fill(SolidColorBrush(colors::WithAlpha(stack.color, 77)));     // 0.3
-  block.inner.Stroke(SolidColorBrush(colors::WithAlpha(stack.color, 153)));  // 0.6
+  block.inner.Fill(colors::MakeBrush(colors::WithAlpha(stack.color, 77)));     // 0.3
+  block.inner.Stroke(colors::MakeBrush(colors::WithAlpha(stack.color, 153)));  // 0.6
   block.inner.StrokeThickness(0.5);
   block.inner.Width(0);
   block.inner.Height(0);
@@ -667,7 +697,7 @@ void ClientContractsSheet::AnimateStack(StackUi& stack, double now) {
 
     // a contract moving bytes brightens its ring
     const bool active = 0 < block.bitRate;
-    block.ring.Stroke(SolidColorBrush(colors::WithAlpha(stack.color, active ? 255 : 140)));
+    block.ring.Stroke(colors::MakeBrush(colors::WithAlpha(stack.color, active ? 255 : 140)));
     block.ring.StrokeThickness(active ? 1.5 : 1);
 
     // a stream contract's second ring tracks the main ring: same color + width,
@@ -675,7 +705,7 @@ void ClientContractsSheet::AnimateStack(StackUi& stack, double now) {
     if (block.streamRing) {
       block.streamRing.Width(dia + 2 * kStreamRingGap);
       block.streamRing.Height(dia + 2 * kStreamRingGap);
-      block.streamRing.Stroke(SolidColorBrush(colors::WithAlpha(stack.color, active ? 255 : 140)));
+      block.streamRing.Stroke(colors::MakeBrush(colors::WithAlpha(stack.color, active ? 255 : 140)));
       block.streamRing.StrokeThickness(active ? 1.5 : 1);
     }
 
@@ -799,12 +829,7 @@ void ClientContractsSheet::RenderList() {
 void ClientContractsSheet::UpdateChip() {
   // the SDK owns the "N new" count (rows that arrived while scrolled away)
   const int64_t pending = sdk_.ContractsPendingCount();
-  if (!atTop_ && 0 < pending) {
-    chipText_.Text(hstring{Plural("new_items_count", pending)});
-    chip_.Visibility(Visibility::Visible);
-  } else {
-    chip_.Visibility(Visibility::Collapsed);
-  }
+  SetNewItemsChip(chip_, chipText_, atTop_ ? 0 : pending);
 }
 
 void ClientContractsSheet::ScrollToTop() {
@@ -851,7 +876,8 @@ void SplitRulesSheet::Build(XamlRoot const& root) {
   Border banner;
   banner.CornerRadius(CornerRadius{12, 12, 12, 12});
   banner.Padding(Thickness{12, 12, 12, 12});
-  banner.Background(colors::CardBrush());
+  // a card inside the sheet
+  banner.Background(colors::SheetCardBrush());
   banner.Child(MakeText(Loc("split_rules_info_note"), 12, MutedBrush(), true));
   listBody.Children().Append(banner);
 
@@ -1089,9 +1115,10 @@ void SplitRulesSheet::RenderActivity() {
       bytesLabel.FontFamily(FontFamily(L"Consolas"));
       caption.Children().Append(bytesLabel);
     }
-    // the URnetwork safety rules decided this action: say so, with the why on
-    // hover and for Narrator (iOS/Android BlockActionRow "Safety rule")
-    if (block_action_reason::IsSecurity(action.reason)) {
+    // the URnetwork safety rules decided this action (the sdk's row reading):
+    // say so, with the why on hover and for Narrator (iOS/Android
+    // BlockActionRow "Safety rule")
+    if (action.safetyRule) {
       auto safety = MakeChip(Loc("safety_rule"), colors::kUrAmber, false);
       ToolTipService::SetToolTip(safety, winrt::box_value(Loc("safety_rule_detail")));
       Automation::AutomationProperties::SetHelpText(safety, Loc("safety_rule_detail"));
@@ -1105,25 +1132,26 @@ void SplitRulesSheet::RenderActivity() {
     chips.Orientation(Orientation::Horizontal);
     chips.Spacing(4);
     chips.VerticalAlignment(VerticalAlignment::Center);
+    // the coral as text: the chip's words are its color (MakeChip)
     chips.Children().Append(MakeChip(action.block ? Loc("blocked") : Loc("allowed"),
-                                     action.block ? colors::kUrCoral : colors::kTextMuted,
+                                     action.block ? colors::kErrorText : colors::kTextMuted,
                                      action.hasBlockOverride));
     // Local chip amber for the same reason as the rule rows above: bypassed,
     // not protected; green is reserved for tunnelled/allowed readings.
     chips.Children().Append(MakeChip(action.local ? Loc("local") : Loc("remote"),
                                      action.local ? colors::kUrAmber : colors::kTextMuted,
                                      action.hasRouteOverride));
-    // a safety-ruled action a route-local rule can fix, and no rule decided it
-    // yet: offer the rule outright. It is the same editor the row tap opens,
-    // with the action's hosts pre-selected so Create is one click away.
-    const bool hasOverride = !action.overrideId.empty() || action.hasBlockOverride ||
-                             action.hasRouteOverride;
-    if (block_action_reason::OffersRouteLocal(action.reason, hasOverride)) {
+    // the sdk offers "Route locally" for a safety drop the kill switch blocked
+    // that no rule decided (with the kill switch off the same traffic is
+    // routed locally already): offer the rule outright. It is the same editor
+    // the row tap opens, with the action's hosts pre-selected so Create is
+    // one click away.
+    if (action.offersRouteLocal) {
       Button routeLocal = MakeSubtleButton(Loc("add_local_split_rule"));
       routeLocal.FontSize(11);
       routeLocal.Padding(Thickness{6, 2, 6, 2});
       routeLocal.VerticalAlignment(VerticalAlignment::Center);
-      routeLocal.Foreground(SolidColorBrush(colors::kUrGreen));
+      routeLocal.Foreground(colors::MakeBrush(colors::kUrGreen));
       BlockActionItem target = action;
       routeLocal.Click([weak, target](IInspectable const&, RoutedEventArgs const&) {
         if (auto self = weak.lock()) self->OpenEditorForAction(target, true);
@@ -1161,7 +1189,7 @@ void SplitRulesSheet::OpenEditorForRule(const SplitRule& rule) {
              std::set<std::string>(rule.hosts.begin(), rule.hosts.end()));
 }
 
-void SplitRulesSheet::OpenEditorForAction(const BlockActionItem& action, bool selectAll) {
+void SplitRulesSheet::OpenEditorForAction(const BlockActionItem& action, bool routeLocally) {
   // an action decided by a still-existing rule edits that rule
   const SplitRule* rule = nullptr;
   if (!action.overrideId.empty()) {
@@ -1186,16 +1214,17 @@ void SplitRulesSheet::OpenEditorForAction(const BlockActionItem& action, bool se
     // common case is picking one or a few server names, so pre-selecting
     // everything just makes the user uncheck the rest (iOS/Android parity).
     // "Route locally" on a safety-ruled row selects all: the user asked for
-    // exactly this traffic to go local.
+    // exactly this traffic to go local, and its rule is the sdk's.
     std::set<std::string> selected;
-    if (selectAll) selected.insert(hostValues.begin(), hostValues.end());
-    OpenEditor("", hostValues, std::move(selected));
+    if (routeLocally) selected.insert(hostValues.begin(), hostValues.end());
+    OpenEditor("", hostValues, std::move(selected), routeLocally);
   }
 }
 
 void SplitRulesSheet::OpenEditor(std::string ruleId, std::vector<std::string> candidates,
-                                 std::set<std::string> selected) {
+                                 std::set<std::string> selected, bool routeLocally) {
   editing_ = !ruleId.empty();
+  routeLocally_ = !editing_ && routeLocally;
   editRuleId_ = std::move(ruleId);
   candidates_ = std::move(candidates);
   selected_ = std::move(selected);
@@ -1248,6 +1277,8 @@ void SplitRulesSheet::ApplyEditor() {
   }
   if (editing_) {
     sdk_.UpdateSplitRule(editRuleId_, hosts);  // empty selection removes the rule
+  } else if (!hosts.empty() && routeLocally_) {
+    sdk_.CreateRouteLocallyRule(hosts);  // the offer's rule: routed locally and allowed
   } else if (!hosts.empty()) {
     sdk_.CreateSplitRule(hosts);
   }
@@ -1256,77 +1287,96 @@ void SplitRulesSheet::ApplyEditor() {
 
 // ---- DnsEditorSheet --------------------------------------------------------
 
-bool operator==(const DnsEditorSheet::Draft& a, const DnsEditorSheet::Draft& b) {
-  return a.enableRemoteDoh == b.enableRemoteDoh && a.enableLocalDoh == b.enableLocalDoh &&
-         a.enableRemoteDns == b.enableRemoteDns && a.enableLocalDns == b.enableLocalDns &&
-         a.enableFallback == b.enableFallback &&
-         a.remoteDohUrlsIpv4 == b.remoteDohUrlsIpv4 &&
-         a.remoteDohUrlsIpv6 == b.remoteDohUrlsIpv6 &&
-         a.localDohUrlsIpv4 == b.localDohUrlsIpv4 &&
-         a.localDohUrlsIpv6 == b.localDohUrlsIpv6 && a.remoteDnsIpv4 == b.remoteDnsIpv4 &&
-         a.remoteDnsIpv6 == b.remoteDnsIpv6 && a.localDnsIpv4 == b.localDnsIpv4 &&
-         a.localDnsIpv6 == b.localDnsIpv6;
-}
+namespace {
 
-DnsEditorSheet::Draft DnsEditorSheet::FromSettings(
-    std::optional<urnet::DnsResolverSettings> const& settings) {
-  Draft draft;
-  if (!settings) return draft;
-  draft.enableRemoteDoh = settings->EnableRemoteDoh;
-  draft.enableLocalDoh = settings->EnableLocalDoh;
-  draft.enableRemoteDns = settings->EnableRemoteDns;
-  draft.enableLocalDns = settings->EnableLocalDns;
-  draft.enableFallback = urnw::fast_dns_on_connect::FromSettings(settings);
-  auto list = [](std::optional<urnet::StringList> const& values) {
-    return values ? *values : std::vector<std::string>{};
+// The lists of the settings, for a comparison that reads an absent list as an
+// empty one.
+using DnsListMember = std::optional<urnet::StringList> urnet::DnsResolverSettings::*;
+constexpr DnsListMember kDnsListMembers[] = {
+    &urnet::DnsResolverSettings::RemoteDohUrlsIpv4, &urnet::DnsResolverSettings::RemoteDohUrlsIpv6,
+    &urnet::DnsResolverSettings::LocalDohUrlsIpv4,  &urnet::DnsResolverSettings::LocalDohUrlsIpv6,
+    &urnet::DnsResolverSettings::RemoteDnsIpv4,     &urnet::DnsResolverSettings::RemoteDnsIpv6,
+    &urnet::DnsResolverSettings::LocalDnsIpv4,      &urnet::DnsResolverSettings::LocalDnsIpv6,
+};
+
+// Whether two drafts are the same edit: every field, the selection, the
+// personal id and the mask included, with an absent list the same as an empty
+// one (a Custom list emptied by hand is the list it started as).
+bool DnsDraftSame(std::optional<urnet::DnsResolverSettings> const& a,
+                  std::optional<urnet::DnsResolverSettings> const& b) {
+  if (a.has_value() != b.has_value()) return false;
+  if (!a) return true;
+  auto json = [](urnet::DnsResolverSettings settings) {
+    for (DnsListMember member : kDnsListMembers) {
+      if (!(settings.*member)) settings.*member = urnet::StringList{};
+    }
+    return nlohmann::json(settings);
   };
-  draft.remoteDohUrlsIpv4 = list(settings->RemoteDohUrlsIpv4);
-  draft.remoteDohUrlsIpv6 = list(settings->RemoteDohUrlsIpv6);
-  draft.localDohUrlsIpv4 = list(settings->LocalDohUrlsIpv4);
-  draft.localDohUrlsIpv6 = list(settings->LocalDohUrlsIpv6);
-  draft.remoteDnsIpv4 = list(settings->RemoteDnsIpv4);
-  draft.remoteDnsIpv6 = list(settings->RemoteDnsIpv6);
-  draft.localDnsIpv4 = list(settings->LocalDnsIpv4);
-  draft.localDnsIpv6 = list(settings->LocalDnsIpv6);
-  return draft;
+  return json(*a) == json(*b);
 }
 
-urnet::DnsResolverSettings DnsEditorSheet::ToSettings(const Draft& draft) {
-  urnet::DnsResolverSettings settings;
-  settings.EnableRemoteDoh = draft.enableRemoteDoh;
-  settings.EnableLocalDoh = draft.enableLocalDoh;
-  settings.EnableRemoteDns = draft.enableRemoteDns;
-  settings.EnableLocalDns = draft.enableLocalDns;
-  urnw::fast_dns_on_connect::ToSettings(settings, draft.enableFallback);
-  settings.RemoteDohUrlsIpv4 = draft.remoteDohUrlsIpv4;
-  settings.RemoteDohUrlsIpv6 = draft.remoteDohUrlsIpv6;
-  settings.LocalDohUrlsIpv4 = draft.localDohUrlsIpv4;
-  settings.LocalDohUrlsIpv6 = draft.localDohUrlsIpv6;
-  settings.RemoteDnsIpv4 = draft.remoteDnsIpv4;
-  settings.RemoteDnsIpv6 = draft.remoteDnsIpv6;
-  settings.LocalDnsIpv4 = draft.localDnsIpv4;
-  settings.LocalDnsIpv6 = draft.localDnsIpv6;
-  return settings;
+// Settings from one of the sdk's helpers, or none when the call failed
+// (ReadSdkList's guard; each call site logs once).
+template <typename Fn>
+std::optional<urnet::DnsResolverSettings> DnsHelper(const char* what, Fn&& fn) {
+  static std::atomic<bool> logged{false};
+  return urnw::ReadSdkList(logged, what, std::forward<Fn>(fn));
+}
+
+// The saved id a personal preset's field starts on, as the sdk gives it for
+// that field alone (decision 21): the id in force while `settings` select the
+// preset, else empty, as when the call failed (ReadSdkList's guard, logged
+// once).
+std::string DnsPersonalIdForEdit(std::optional<urnet::DnsResolverSettings> const& settings,
+                                 std::string const& presetId) {
+  static std::atomic<bool> logged{false};
+  return urnw::ReadSdkList(logged, "getDnsPresetPersonalIdForEdit",
+                           [&]() -> std::optional<std::string> {
+                             return urnet::getDnsPresetPersonalIdForEdit(settings, presetId);
+                           })
+      .value_or(std::string());
+}
+
+// A link to `url` in the default browser, labeled `label`; none for an empty
+// label or url, or a url Uri cannot read.
+HyperlinkButton MakeDnsLink(hstring const& label, hstring const& url) {
+  if (label.empty() || url.empty()) return HyperlinkButton{nullptr};
+  try {
+    HyperlinkButton link;
+    link.Content(winrt::box_value(label));
+    link.NavigateUri(Uri(url));
+    link.FontSize(12);
+    link.Padding(Thickness{0, 0, 0, 0});
+    return link;
+  } catch (...) {
+    return HyperlinkButton{nullptr};
+  }
+}
+
+}  // namespace
+
+winrt::hstring DnsResolverPostQuantumText(std::string const& dohUrl) {
+  static std::atomic<bool> logged{false};
+  const std::string key = urnw::ReadSdkList(logged, "getDnsResolverPostQuantumKey",
+                                            [&]() -> std::optional<std::string> {
+                                              return urnet::getDnsResolverPostQuantumKey(dohUrl);
+                                            })
+                              .value_or(std::string());
+  return DnsKeyText(dnspresets::Known(key, dnspresets::kPostQuantumKeys));
 }
 
 std::shared_ptr<DnsEditorSheet> DnsEditorSheet::Create(
     XamlRoot const& root, SdkHost& sdk,
-    std::optional<urnet::DnsResolverSettings> const& current, std::string countryCode,
+    std::optional<urnet::DnsResolverSettings> const& current,
+    std::optional<urnet::DnsResolverStatus> const& status, std::string countryCode,
     std::string countryName) {
   auto sheet = std::shared_ptr<DnsEditorSheet>(new DnsEditorSheet(sdk));
   sheet->countryCode_ = ToLower(std::move(countryCode));
   sheet->countryName_ = std::move(countryName);
   sheet->opened_ = current;
-  sheet->draft_ = FromSettings(current);
-  sheet->original_ = sheet->draft_;
-  if (!sheet->countryCode_.empty()) {
-    if (auto rec = urnet::getRecommendedDnsResolverSettings(sheet->countryCode_)) {
-      sheet->recommendation_ = FromSettings(rec);
-    }
-  }
-  if (auto defaults = urnet::getDefaultDnsResolverSettings()) {
-    sheet->defaults_ = FromSettings(defaults);
-  }
+  sheet->draft_ = current;
+  sheet->original_ = current;
+  sheet->status_ = status;
   sheet->Build(root);
   return sheet;
 }
@@ -1340,11 +1390,12 @@ void DnsEditorSheet::Build(XamlRoot const& root) {
     std::weak_ptr<DnsEditorSheet> weak = weak_from_this();
     dialog_.PrimaryButtonClick(
         [weak](ContentDialog const&, ContentDialogButtonClickEventArgs const&) {
-          // apply the draft together, over the reading it opened on (compare
-          // and set, EditorApply.h); the dialog closes after this handler
+          // apply the draft, an sdk-edited copy of the reading, over the
+          // reading it opened on (compare and set, EditorApply.h); the dialog
+          // closes after this handler
           auto self = weak.lock();
-          if (self && self->opened_) {
-            self->sdk_.ApplyDnsSettings(self->opened_, ToSettings(self->draft_));
+          if (self && self->opened_ && self->draft_ && !self->pickPending_) {
+            self->sdk_.ApplyDnsSettings(self->opened_, *self->draft_);
           }
         });
   }
@@ -1352,8 +1403,8 @@ void DnsEditorSheet::Build(XamlRoot const& root) {
   StackPanel body;
   body.Spacing(12);
 
-  // No reading: the form shows blanks, not the device's resolver, and an
-  // Update would overwrite it (EditorApply.h). Said, and Update stays off.
+  // No reading: there is nothing to edit, and an Update would write over the
+  // device's resolver (EditorApply.h). Said, and Update stays off.
   if (!editorapply::DnsReadingKnown(opened_)) {
     body.Children().Append(MakeText(Loc("dns_settings_unavailable"), 13, FaintBrush(), true));
   }
@@ -1368,61 +1419,331 @@ void DnsEditorSheet::Build(XamlRoot const& root) {
   regionBlock_->Load();
   body.Children().Append(SectionHeader(Loc(connection_region::kTrafficDnsKey)));
 
-  recPanel_ = StackPanel();
-  recPanel_.Spacing(12);
-  body.Children().Append(recPanel_);
-
-  BuildResolverSection(body);
-
-  // fast dns on connect (the opt-in host-network fallback, off by default) + footer
-  body.Children().Append(SectionHeader(Loc(urnw::fast_dns_on_connect::kLabelKey)));
-  {
-    Grid row = MakeStarAutoRow();
-    auto label = MakeText(Loc(urnw::fast_dns_on_connect::kLabelKey), 13);
-    label.VerticalAlignment(VerticalAlignment::Center);
-    Grid::SetColumn(label, 0);
-    row.Children().Append(label);
-    fallbackToggle_ = MakeBareToggle();
-    {
-      std::weak_ptr<DnsEditorSheet> weak = weak_from_this();
-      fallbackToggle_.Toggled([weak](IInspectable const&, RoutedEventArgs const&) {
-        auto self = weak.lock();
-        if (!self || self->updating_) return;
-        self->draft_.enableFallback = self->fallbackToggle_.IsOn();
-        self->OnDraftChanged();
-      });
+  if (editorapply::DnsReadingKnown(opened_)) {
+    BuildDroppedNotice(body);
+    BuildPicker(body);
+    BuildFastDnsSection(body);
+    // a change reaches new lookups at once, while apps keep earlier answers
+    // for about a minute (F1 item 8); then the help on DNS providers
+    body.Children().Append(MakeText(Loc("dns_preset_apply_note"), 11, FaintBrush(), true));
+    if (auto help = MakeDnsLink(Loc("learn_more"), hstring{dnspresets::kHelpUrl})) {
+      body.Children().Append(help);
     }
-    Grid::SetColumn(fallbackToggle_, 1);
-    row.Children().Append(fallbackToggle_);
-    body.Children().Append(row);
-    body.Children().Append(
-        MakeText(Loc(urnw::fast_dns_on_connect::kDescriptionKey), 11, FaintBrush(), true));
+  }
+  // last, the device's recent lookups, which the page pushes while the sheet
+  // shows (SetLookups)
+  BuildLookupsSection(body);
+
+  scroll_ = MakeSheetScroll(root, body);
+  lookupsChip_ = MakeNewItemsChip(lookupsChipText_);
+  {
+    std::weak_ptr<DnsEditorSheet> weak = weak_from_this();
+    scroll_.ViewChanged([weak](IInspectable const&, ScrollViewerViewChangedEventArgs const& args) {
+      if (auto self = weak.lock()) self->OnScrollViewChanged(!args.IsIntermediate());
+    });
+    // what is above the lookups also moves their title as it grows and shrinks
+    body.SizeChanged([weak](IInspectable const&, SizeChangedEventArgs const&) {
+      if (auto self = weak.lock()) self->UpdateLookupsAtTop();
+    });
+    lookupsChip_.Click([weak](IInspectable const&, RoutedEventArgs const&) {
+      if (auto self = weak.lock()) self->ScrollToLookups();
+    });
+  }
+  // overlay the chip on top of the sheet (single-cell grid)
+  Grid overlay;
+  overlay.Children().Append(scroll_);
+  overlay.Children().Append(lookupsChip_);
+  dialog_.Content(overlay);
+  SyncFromDraft();
+
+  // a fresh dialog opens with the lookups at their top; report it, as the
+  // editor before this one may have closed away from it
+  sdk_.SetDnsLookupsAtTop(lookupsAtTop_);
+}
+
+std::wstring DnsPresetName(std::string const& nameKey, std::string const& nameProvider) {
+  const std::wstring provider = Widen(nameProvider);
+  const hstring name = DnsKeyText(dnspresets::Known(nameKey, dnspresets::kNameKeys), provider);
+  return name.empty() ? provider : std::wstring{name};
+}
+
+void DnsEditorSheet::BuildDroppedNotice(StackPanel const& parent) {
+  static std::atomic<bool> logged{false};
+  const auto summary = urnw::ReadSdkList(logged, "describeDnsResolverSettings", [this] {
+    return urnet::describeDnsResolverSettings(opened_, countryCode_);
+  });
+  if (!summary || !summary->Dropped) return;
+  StackPanel notice;
+  notice.Spacing(4);
+  // An update removed the stored preset, and URnetwork's DNS, which does not
+  // filter, is in force (A7, O8): the notice names the preset as it showed. A
+  // preset this release never knew, as after a downgrade, reads as the
+  // generic line.
+  const hstring text =
+      summary->DroppedNameKey.empty()
+          ? Loc("dns_preset_error_unknown")
+          : hstring{Format("dns_preset_dropped",
+                           DnsPresetName(summary->DroppedNameKey, summary->DroppedNameProvider))};
+  notice.Children().Append(MakeText(text, 13, colors::MakeBrush(colors::kUrAmber), true));
+  std::weak_ptr<DnsEditorSheet> weak = weak_from_this();
+  HyperlinkButton choose;
+  choose.Content(LocBox("dns_preset_dropped_choose"));
+  choose.Padding(Thickness{0, 0, 0, 0});
+  choose.Click([weak](IInspectable const&, RoutedEventArgs const&) {
+    auto self = weak.lock();
+    if (!self) return;
+    // to the picker's first preset
+    for (auto& ui : self->picks_) {
+      if (ui.pick.Kind == urnet::DnsPickKindPreset) {
+        ui.radio.Focus(FocusState::Programmatic);
+        ui.radio.StartBringIntoView();
+        return;
+      }
+    }
+  });
+  notice.Children().Append(choose);
+  HyperlinkButton custom;
+  custom.Content(LocBox("dns_preset_dropped_custom"));
+  custom.Padding(Thickness{0, 0, 0, 0});
+  custom.Click([weak](IInspectable const&, RoutedEventArgs const&) {
+    auto self = weak.lock();
+    if (!self) return;
+    for (size_t i = 0; i < self->picks_.size(); ++i) {
+      if (self->picks_[i].pick.Kind == urnet::DnsPickKindCustom) {
+        self->CheckPick(i);
+        return;
+      }
+    }
+  });
+  notice.Children().Append(custom);
+  // dismissing the notice keeps URnetwork's DNS: it saves default
+  HyperlinkButton dismiss;
+  dismiss.Content(LocBox("got_it"));
+  dismiss.Padding(Thickness{0, 0, 0, 0});
+  dismiss.Click([weak](IInspectable const&, RoutedEventArgs const&) {
+    if (auto self = weak.lock()) self->SaveDefaultAndClose();
+  });
+  notice.Children().Append(dismiss);
+  parent.Children().Append(notice);
+}
+
+void DnsEditorSheet::BuildPicker(StackPanel const& parent) {
+  // the sdk's picks for the exit's country, in its order (O9), none of them
+  // preselected or marked as recommended (H1)
+  static std::atomic<bool> loggedPicks{false};
+  std::vector<urnet::DnsPick> picks;
+  if (auto offered = urnw::ReadSdkList(loggedPicks, "getDnsPicks",
+                                       [this] { return urnet::getDnsPicks(countryCode_); })) {
+    picks = std::move(*offered);
+  }
+  // the pick the reading selects, by the sdk's summary of it
+  static std::atomic<bool> loggedSummary{false};
+  const auto summary = urnw::ReadSdkList(loggedSummary, "describeDnsResolverSettings", [this] {
+    return urnet::describeDnsResolverSettings(draft_, countryCode_);
+  });
+  // A regional selection made for another exit's country keeps its pick,
+  // which the picks of this exit's country do not offer.
+  if (summary && summary->Kind == urnet::DnsPickKindRegional &&
+      std::none_of(picks.begin(), picks.end(), [&](urnet::DnsPick const& pick) {
+        return pick.PresetId == summary->PresetId;
+      })) {
+    static std::atomic<bool> loggedRegional{false};
+    if (auto regional = urnw::ReadSdkList(loggedRegional, "getDnsPicks", [&] {
+          return urnet::getDnsPicks(summary->CountryCode);
+        })) {
+      for (auto const& pick : *regional) {
+        if (pick.Kind == urnet::DnsPickKindRegional && pick.PresetId == summary->PresetId) {
+          picks.push_back(pick);
+        }
+      }
+    }
   }
 
-  BuildSuggestionSection(body);
+  StackPanel list;
+  list.Spacing(4);
+  std::string group;
+  for (auto const& pick : picks) {
+    if (pick.GroupKey != group) {
+      // each group's heading over its presets, then a rule over Custom and
+      // Regional, which follow the groups
+      if (!pick.GroupKey.empty()) {
+        const hstring heading =
+            DnsKeyText(dnspresets::Known(pick.GroupKey, dnspresets::kGroupKeys));
+        if (!heading.empty()) list.Children().Append(SectionHeader(heading));
+      } else {
+        list.Children().Append(kit::MakeDivider());
+      }
+      group = pick.GroupKey;
+    }
+    BuildPick(list, pick);
+  }
+  parent.Children().Append(list);
 
+  // the reading's pick, checked without selecting it again
+  selected_ = kNoPick;
+  if (summary) {
+    for (size_t i = 0; i < picks_.size(); ++i) {
+      const urnet::DnsPick& pick = picks_[i].pick;
+      const bool match = summary->Kind == urnet::DnsPickKindCustom
+                             ? pick.Kind == urnet::DnsPickKindCustom
+                             : !pick.PresetId.empty() && pick.PresetId == summary->PresetId;
+      if (match) {
+        selected_ = i;
+        break;
+      }
+    }
+  }
+  if (selected_ != kNoPick) {
+    updating_ = true;
+    picks_[selected_].radio.IsChecked(true);
+    updating_ = false;
+  }
+  RenderDetails();
+}
+
+void DnsEditorSheet::BuildPick(StackPanel const& parent, urnet::DnsPick const& pick) {
+  const size_t index = picks_.size();
+  const bool preset = pick.Kind == urnet::DnsPickKindPreset && pick.Preset.has_value();
+  // the adblock provider's name, which a personal preset's line names
+  const std::wstring provider = preset ? Widen(pick.Preset->ProviderName) : std::wstring{};
+  const std::wstring country = CountryDisplayName(pick.CountryCode);
+
+  StackPanel block;
+  block.Spacing(2);
+
+  // the pick: a preset's name, with no logo (O10), or the pick's own label;
+  // then its line
+  StackPanel text;
+  text.Spacing(1);
+  text.Children().Append(MakeText(
+      preset ? hstring{DnsPresetName(pick.Preset->NameKey, pick.Preset->NameProvider)}
+             : DnsKeyText(dnspresets::Known(pick.LabelKey, dnspresets::kPickLabelKeys), country),
+      13, nullptr, true));
+  const hstring copy = DnsKeyText(dnspresets::Known(pick.CopyKey, dnspresets::kPickCopyKeys),
+                                  pick.Kind == urnet::DnsPickKindRegional ? country : provider);
+  if (!copy.empty()) text.Children().Append(MakeText(copy, 12, MutedBrush(), true));
+  // a preset whose resolvers are not post-quantum says so
+  const hstring postQuantum =
+      DnsKeyText(dnspresets::Known(pick.PostQuantumKey, dnspresets::kPostQuantumKeys));
+  if (!postQuantum.empty()) text.Children().Append(MakeText(postQuantum, 12, MutedBrush(), true));
+  RadioButton radio;
+  radio.GroupName(L"urnwDnsPick");
+  radio.Content(text);
+  {
+    std::weak_ptr<DnsEditorSheet> weak = weak_from_this();
+    radio.Checked([weak, index](IInspectable const&, RoutedEventArgs const&) {
+      auto self = weak.lock();
+      if (!self || self->updating_) return;
+      self->SelectPick(index);
+    });
+  }
+  block.Children().Append(radio);
+
+  // a preset's jurisdiction and privacy policy (O10), beside the radio rather
+  // than inside it, so the link is not a control within the pick
+  if (preset) {
+    StackPanel facts;
+    facts.Orientation(Orientation::Horizontal);
+    facts.Spacing(12);
+    facts.Margin(Thickness{28, 0, 0, 0});
+    if (!pick.Preset->Jurisdiction.empty()) {
+      auto jurisdiction = MakeText(
+          hstring{Format("dns_preset_jurisdiction", Widen(pick.Preset->Jurisdiction))}, 11,
+          FaintBrush());
+      jurisdiction.VerticalAlignment(VerticalAlignment::Center);
+      facts.Children().Append(jurisdiction);
+    }
+    if (auto privacy = MakeDnsLink(Loc("dns_preset_privacy_link"), H(pick.Preset->PrivacyUrl))) {
+      privacy.FontSize(11);
+      facts.Children().Append(privacy);
+    }
+    block.Children().Append(facts);
+  }
+
+  // under the pick, what the selected pick shows (RenderDetails)
+  StackPanel details;
+  details.Spacing(8);
+  details.Margin(Thickness{28, 4, 0, 4});
+  details.Visibility(Visibility::Collapsed);
+  block.Children().Append(details);
+  // under Custom, today's editor of servers, always offered (O1), built once
+  if (pick.Kind == urnet::DnsPickKindCustom && !customPanel_) {
+    customPanel_ = StackPanel();
+    customPanel_.Spacing(12);
+    customPanel_.Margin(Thickness{28, 4, 0, 4});
+    customPanel_.Visibility(Visibility::Collapsed);
+    BuildCustomSection(customPanel_);
+    block.Children().Append(customPanel_);
+  }
+
+  picks_.push_back(PickUi{.pick = pick, .radio = radio, .details = details});
+  parent.Children().Append(block);
+}
+
+void DnsEditorSheet::BuildFastDnsSection(StackPanel const& parent) {
+  // fast dns on connect (the opt-in host-network fallback, off by default) + footer
+  parent.Children().Append(SectionHeader(Loc(urnw::fast_dns_on_connect::kLabelKey)));
+  Grid row = MakeStarAutoRow();
+  auto label = MakeText(Loc(urnw::fast_dns_on_connect::kLabelKey), 13);
+  label.VerticalAlignment(VerticalAlignment::Center);
+  Grid::SetColumn(label, 0);
+  row.Children().Append(label);
+  fallbackToggle_ = MakeBareToggle();
+  {
+    std::weak_ptr<DnsEditorSheet> weak = weak_from_this();
+    // the switch from the sender: a handler holding it would own its own
+    // switch (tests/handler_self_capture_test.go)
+    fallbackToggle_.Toggled([weak](IInspectable const& sender, RoutedEventArgs const&) {
+      auto self = weak.lock();
+      if (!self || self->updating_) return;
+      // through the sdk, which keeps the selection and every other field (E2)
+      const bool on = sender.as<ToggleSwitch>().IsOn();
+      self->SetDraft(DnsHelper("dnsResolverSettingsWithFallback", [&] {
+        return urnet::dnsResolverSettingsWithFallback(self->draft_, on);
+      }));
+    });
+  }
+  Grid::SetColumn(fallbackToggle_, 1);
+  row.Children().Append(fallbackToggle_);
+  parent.Children().Append(row);
+  parent.Children().Append(
+      MakeText(Loc(urnw::fast_dns_on_connect::kDescriptionKey), 11, FaintBrush(), true));
+  // with a preset picked, the lookups while connecting are URnetwork's, which
+  // the preset does not filter (C7)
+  fastDnsNote_ = MakeText({}, 11, FaintBrush(), true);
+  fastDnsNote_.Visibility(Visibility::Collapsed);
+  parent.Children().Append(fastDnsNote_);
+}
+
+void DnsEditorSheet::BuildCustomSection(StackPanel const& parent) {
+  // a filtering server beside URnetwork's servers does not filter, because
+  // the fastest answer wins (O1, F1 item 7)
+  parent.Children().Append(MakeText(Loc("dns_custom_mix_note"), 12, MutedBrush(), true));
+  BuildResolverSection(parent);
+  BuildSuggestionSection(parent);
   // "https://" is the required URL scheme, not prose: the store carries it as a
   // non-translatable literal so this file has none.
   const hstring dohUrl = Loc("doh_url_placeholder");
   const hstring ipAddress = Loc("ip_address");
-  BuildListSection(body, Loc("remote_doh_urls"), dohUrl, true, &Draft::remoteDohUrlsIpv4,
-                   &Draft::remoteDohUrlsIpv6);
-  BuildListSection(body, Loc("local_doh_urls"), dohUrl, true, &Draft::localDohUrlsIpv4,
-                   &Draft::localDohUrlsIpv6);
-  BuildListSection(body, Loc("remote_dns_servers"), ipAddress, false, &Draft::remoteDnsIpv4,
-                   &Draft::remoteDnsIpv6);
-  BuildListSection(body, Loc("local_dns_servers"), ipAddress, false, &Draft::localDnsIpv4,
-                   &Draft::localDnsIpv6);
-
-  dialog_.Content(MakeSheetScroll(root, body));
-  SyncFromDraft();
+  BuildListSection(parent, Loc("remote_doh_urls"), dohUrl, true,
+                   &urnet::DnsResolverSettings::RemoteDohUrlsIpv4,
+                   &urnet::DnsResolverSettings::RemoteDohUrlsIpv6);
+  BuildListSection(parent, Loc("local_doh_urls"), dohUrl, true,
+                   &urnet::DnsResolverSettings::LocalDohUrlsIpv4,
+                   &urnet::DnsResolverSettings::LocalDohUrlsIpv6);
+  BuildListSection(parent, Loc("remote_dns_servers"), ipAddress, false,
+                   &urnet::DnsResolverSettings::RemoteDnsIpv4,
+                   &urnet::DnsResolverSettings::RemoteDnsIpv6);
+  BuildListSection(parent, Loc("local_dns_servers"), ipAddress, false,
+                   &urnet::DnsResolverSettings::LocalDnsIpv4,
+                   &urnet::DnsResolverSettings::LocalDnsIpv6);
 }
 
 void DnsEditorSheet::BuildResolverSection(StackPanel const& parent) {
   parent.Children().Append(SectionHeader(Loc("resolvers")));
   std::weak_ptr<DnsEditorSheet> weak = weak_from_this();
   auto makeToggleRow = [&](hstring const& title, hstring const& detail, ToggleSwitch& toggle,
-                           bool Draft::*flag) {
+                           FlagMember flag) {
     Grid row = MakeStarAutoRow();
     StackPanel label;
     label.Orientation(Orientation::Horizontal);
@@ -1437,8 +1758,10 @@ void DnsEditorSheet::BuildResolverSection(StackPanel const& parent) {
     // switch (tests/handler_self_capture_test.go)
     toggle.Toggled([weak, flag](IInspectable const& sender, RoutedEventArgs const&) {
       auto self = weak.lock();
-      if (!self || self->updating_) return;
-      self->draft_.*flag = sender.as<ToggleSwitch>().IsOn();
+      if (!self || self->updating_ || !self->draft_) return;
+      // the draft is custom settings here (dnsResolverSettingsAsCustom), so
+      // the switches are the user's own
+      (*self->draft_).*flag = sender.as<ToggleSwitch>().IsOn();
       self->OnDraftChanged();
     });
     Grid::SetColumn(toggle, 1);
@@ -1449,10 +1772,10 @@ void DnsEditorSheet::BuildResolverSection(StackPanel const& parent) {
   const hstring udns = Loc("unencrypted_dns");
   const hstring remote = Loc("remote_lowercase");
   const hstring local = Loc("local_lowercase");
-  makeToggleRow(doh, remote, remoteDohToggle_, &Draft::enableRemoteDoh);
-  makeToggleRow(doh, local, localDohToggle_, &Draft::enableLocalDoh);
-  makeToggleRow(udns, remote, remoteDnsToggle_, &Draft::enableRemoteDns);
-  makeToggleRow(udns, local, localDnsToggle_, &Draft::enableLocalDns);
+  makeToggleRow(doh, remote, remoteDohToggle_, &urnet::DnsResolverSettings::EnableRemoteDoh);
+  makeToggleRow(doh, local, localDohToggle_, &urnet::DnsResolverSettings::EnableLocalDoh);
+  makeToggleRow(udns, remote, remoteDnsToggle_, &urnet::DnsResolverSettings::EnableRemoteDns);
+  makeToggleRow(udns, local, localDnsToggle_, &urnet::DnsResolverSettings::EnableLocalDns);
 }
 
 void DnsEditorSheet::BuildSuggestionSection(StackPanel const& parent) {
@@ -1517,14 +1840,14 @@ void DnsEditorSheet::BuildSuggestionSection(StackPanel const& parent) {
       // the switch from the sender, as above
       suggestion.toggle.Toggled([weak, ipv4](IInspectable const& sender, RoutedEventArgs const&) {
         auto self = weak.lock();
-        if (!self || self->updating_) return;
-        auto& values = self->draft_.remoteDnsIpv4;
+        if (!self || self->updating_ || !self->draft_) return;
+        auto& values = self->DraftList(&urnet::DnsResolverSettings::RemoteDnsIpv4);
         if (sender.as<ToggleSwitch>().IsOn()) {
           // on adds the server to the remote dns list and enables remote dns
           if (std::find(values.begin(), values.end(), ipv4) == values.end()) {
             values.push_back(ipv4);
           }
-          self->draft_.enableRemoteDns = true;
+          self->draft_->EnableRemoteDns = true;
         } else {
           values.erase(std::remove(values.begin(), values.end(), ipv4), values.end());
         }
@@ -1541,17 +1864,15 @@ void DnsEditorSheet::BuildSuggestionSection(StackPanel const& parent) {
 }
 
 void DnsEditorSheet::BuildListSection(StackPanel const& parent, hstring const& title,
-                                      hstring const& placeholder, bool doh,
-                                      std::vector<std::string> Draft::*ipv4,
-                                      std::vector<std::string> Draft::*ipv6) {
+                                      hstring const& placeholder, bool doh, ListMember ipv4,
+                                      ListMember ipv6) {
   parent.Children().Append(SectionHeader(title));
   AddSublist(parent, Loc("ipv4"), placeholder, doh, ipv4);
   AddSublist(parent, Loc("ipv6"), placeholder, doh, ipv6);
 }
 
 size_t DnsEditorSheet::AddSublist(StackPanel const& parent, hstring const& label,
-                                  hstring const& placeholder, bool doh,
-                                  std::vector<std::string> Draft::*member) {
+                                  hstring const& placeholder, bool doh, ListMember member) {
   auto list = std::make_unique<ListUi>();
   list->member = member;
   list->doh = doh;
@@ -1599,85 +1920,491 @@ size_t DnsEditorSheet::AddSublist(StackPanel const& parent, hstring const& label
   return lists_.size() - 1;
 }
 
-void DnsEditorSheet::RenderRecommendationPanel() {
-  recPanel_.Children().Clear();
-  std::weak_ptr<DnsEditorSheet> weak = weak_from_this();
-
-  auto statusRow = [&](hstring const& text, bool showsCountryColor) {
-    StackPanel row;
-    row.Orientation(Orientation::Horizontal);
-    row.Spacing(10);
-    if (showsCountryColor) {
-      row.Children().Append(MakeDot(ColorFromHex(urnet::getColorHex(countryCode_)), 14));
-    } else {
-      auto check = MakeText(L"✔", 13, SolidColorBrush(colors::kUrGreen));
-      check.VerticalAlignment(VerticalAlignment::Center);
-      row.Children().Append(check);
-    }
-    auto label = MakeText(text, 13);
-    label.VerticalAlignment(VerticalAlignment::Center);
-    row.Children().Append(label);
-    recPanel_.Children().Append(row);
-  };
-  auto applyPanel = [&](hstring const& text, hstring const& buttonText,
-                        bool showsCountryColor, const Draft& target) {
-    recPanel_.Children().Append(MakeText(text, 12, nullptr, true));
-    StackPanel row;
-    row.Orientation(Orientation::Horizontal);
-    row.Spacing(10);
-    if (showsCountryColor) {
-      row.Children().Append(MakeDot(ColorFromHex(urnet::getColorHex(countryCode_)), 14));
-    }
-    Button apply;
-    apply.Content(winrt::box_value(buttonText));
-    if (auto style = AccentButtonStyle()) apply.Style(*style);
-    Draft applied = target;
-    apply.Click([weak, applied](IInspectable const&, RoutedEventArgs const&) {
-      if (auto self = weak.lock()) {
-        self->draft_ = applied;
-        self->SyncFromDraft();
-      }
+void DnsEditorSheet::BuildPersonalIdField(StackPanel const& parent,
+                                          urnet::DnsPreset const& preset) {
+  const std::wstring provider = Widen(preset.ProviderName);
+  parent.Children().Append(MakeText(Loc("dns_personal_id_label"), 12, MutedBrush()));
+  personalIdBox_ = TextBox();
+  personalIdBox_.FontSize(13);
+  // the provider's own example as the placeholder (D3)
+  personalIdBox_.PlaceholderText(H(preset.PersonalIdExample));
+  // the id the draft holds for this preset, to edit, as the sdk gives it for
+  // this field; the screen shows it nowhere else (decision 21, D5)
+  const std::string personalId = DnsPersonalIdForEdit(draft_, preset.PresetId);
+  if (!personalId.empty()) personalIdBox_.Text(H(personalId));
+  {
+    std::weak_ptr<DnsEditorSheet> weak = weak_from_this();
+    personalIdBox_.TextChanged([weak](IInspectable const&, TextChangedEventArgs const&) {
+      if (auto self = weak.lock()) self->OnPersonalIdChanged();
     });
-    row.Children().Append(apply);
-    recPanel_.Children().Append(row);
+  }
+  parent.Children().Append(personalIdBox_);
+  personalIdError_ = MakeText({}, 12, DangerBrush(), true);
+  personalIdError_.Visibility(Visibility::Collapsed);
+  parent.Children().Append(personalIdError_);
+  // where the provider shows the id, and its dashboard
+  const hstring where = DnsKeyText(
+      dnspresets::Known(preset.PersonalIdWhereKey, dnspresets::kPersonalIdWhereKeys), provider);
+  if (!where.empty()) parent.Children().Append(MakeText(where, 11, FaintBrush(), true));
+  if (auto dashboard = MakeDnsLink(hstring{Format("dns_personal_id_dashboard_link", provider)},
+                                   H(preset.PersonalIdHelpUrl))) {
+    parent.Children().Append(dashboard);
+  }
+  // the free plan's limit, the block response that still reads as a block, and
+  // why no IP address is linked (D2, D3, C10)
+  const hstring quota =
+      DnsKeyText(dnspresets::Known(preset.QuotaNoteKey, dnspresets::kQuotaNoteKeys), provider);
+  if (!quota.empty()) parent.Children().Append(MakeText(quota, 11, FaintBrush(), true));
+  parent.Children().Append(MakeText(
+      hstring{Format("dns_personal_id_block_response", provider)}, 11, FaintBrush(), true));
+  parent.Children().Append(MakeText(Loc("dns_personal_id_linked_ip_note"), 11, FaintBrush(), true));
+  // and the ur.io help on personal ids, as android and apple link it
+  if (auto help = MakeDnsLink(Loc("learn_more"), hstring{dnspresets::kPersonalIdsHelpUrl})) {
+    parent.Children().Append(help);
+  }
+}
+
+void DnsEditorSheet::SelectPick(size_t index) {
+  if (index >= picks_.size()) return;
+  selected_ = index;
+  const urnet::DnsPick& pick = picks_[index].pick;
+  std::optional<urnet::DnsResolverSettings> next;
+  if (pick.Kind == urnet::DnsPickKindCustom) {
+    // Custom starts from the lists in force for the draft's selection, its
+    // selection cleared and every other field kept
+    next = DnsHelper("dnsResolverSettingsAsCustom",
+                     [this] { return urnet::dnsResolverSettingsAsCustom(draft_); });
+    pickPending_ = !next;
+  } else if (pick.Preset && pick.Preset->PersonalIdRequired) {
+    // The draft takes a Use my account pick once its id validates
+    // (OnPersonalIdChanged). A draft already on this preset keeps its id, and
+    // the id in force for it, as the sdk gives it for its field, is taken back.
+    const bool held = draft_ && draft_->PresetId == pick.PresetId;
+    const std::string saved = held ? std::string() : DnsPersonalIdForEdit(opened_, pick.PresetId);
+    if (!saved.empty()) {
+      next = DnsHelper("dnsResolverSettingsWithPreset", [&] {
+        return urnet::dnsResolverSettingsWithPreset(draft_, pick.PresetId, saved);
+      });
+    }
+    pickPending_ = !held && !next;
+  } else {
+    // URnetwork (default), a one-tap preset or the regional pick
+    next = DnsHelper("dnsResolverSettingsWithPreset", [&] {
+      return urnet::dnsResolverSettingsWithPreset(draft_, pick.PresetId, std::string());
+    });
+    pickPending_ = !next;
+  }
+  if (next) draft_ = std::move(next);
+  RenderDetails();
+  SyncFromDraft();
+}
+
+void DnsEditorSheet::CheckPick(size_t index) {
+  if (index >= picks_.size()) return;
+  // the radio's Checked selects the pick (BuildPick); a checked one already is
+  picks_[index].radio.IsChecked(true);
+}
+
+void DnsEditorSheet::OnPersonalIdChanged() {
+  if (!personalIdBox_ || selected_ >= picks_.size()) return;
+  const urnet::DnsPick& pick = picks_[selected_].pick;
+  if (!pick.Preset || !pick.Preset->PersonalIdRequired) return;
+  const urnet::DnsPreset& preset = *pick.Preset;
+  const std::string input = winrt::to_string(personalIdBox_.Text());
+  // The sdk reads what was typed or pasted: the bare id, the dashboard's DoH
+  // url or its Private DNS hostname, and stores the id alone (D3, D4).
+  const std::string errorId = urnet::validateDnsPresetPersonalId(pick.PresetId, input);
+  std::optional<urnet::DnsResolverSettings> next;
+  if (errorId.empty()) {
+    const std::string id = urnet::normalizeDnsPresetPersonalId(pick.PresetId, input);
+    next = DnsHelper("dnsResolverSettingsWithPreset", [&] {
+      return urnet::dnsResolverSettingsWithPreset(draft_, pick.PresetId, id);
+    });
+  }
+  const bool taken = next.has_value();
+  pickPending_ = !taken;
+  if (taken) draft_ = std::move(next);
+  // what is wrong with an id once there is one: the sdk's error, and the
+  // provider's format for an id not in it (D4)
+  std::wstring message;
+  if (!taken && !TrimWhitespace(input).empty()) {
+    message = std::wstring{
+        DnsKeyText(dnspresets::PersonalIdErrorKey(errorId.empty() ? kSdkErrorIdInternal : errorId))};
+    if (errorId == urnet::DnsPresetErrorPersonalIdInvalid) {
+      const hstring format = DnsKeyText(
+          dnspresets::Known(preset.PersonalIdFormatKey, dnspresets::kPersonalIdFormatKeys),
+          Widen(preset.ProviderName), Widen(preset.PersonalIdExample));
+      if (!format.empty()) message += L" " + std::wstring{format};
+    }
+  }
+  kit::SetTextOrCollapse(personalIdError_, hstring{message});
+  RenderStatus();
+  OnDraftChanged();
+}
+
+void DnsEditorSheet::RenderDetails() {
+  personalIdBox_ = nullptr;
+  personalIdError_ = nullptr;
+  statusPanel_ = nullptr;
+  blockedCountText_ = nullptr;
+  for (auto& ui : picks_) {
+    ui.details.Children().Clear();
+    ui.details.Visibility(Visibility::Collapsed);
+  }
+  const bool custom =
+      selected_ < picks_.size() && picks_[selected_].pick.Kind == urnet::DnsPickKindCustom;
+  if (customPanel_) customPanel_.Visibility(custom ? Visibility::Visible : Visibility::Collapsed);
+  if (selected_ >= picks_.size()) return;
+  PickUi& ui = picks_[selected_];
+  if (ui.pick.Kind != urnet::DnsPickKindPreset || !ui.pick.Preset) return;
+  const urnet::DnsPreset& preset = *ui.pick.Preset;
+  const std::wstring provider = Widen(preset.ProviderName);
+  // what the provider receives, on the screen where the pick is made (H2)
+  ui.details.Children().Append(
+      MakeText(hstring{Format("dns_preset_disclosure", provider)}, 12, MutedBrush(), true));
+  StackPanel links;
+  links.Orientation(Orientation::Horizontal);
+  links.Spacing(16);
+  if (auto privacy = MakeDnsLink(Loc("dns_preset_privacy_link"), H(preset.PrivacyUrl))) {
+    links.Children().Append(privacy);
+  }
+  if (auto help = MakeDnsLink(Loc("dns_preset_help_link"), H(preset.HelpUrl))) {
+    links.Children().Append(help);
+  }
+  if (links.Children().Size() > 0) ui.details.Children().Append(links);
+  if (preset.PersonalIdRequired) BuildPersonalIdField(ui.details, preset);
+  statusPanel_ = StackPanel();
+  statusPanel_.Spacing(6);
+  ui.details.Children().Append(statusPanel_);
+  ui.details.Visibility(Visibility::Visible);
+  RenderStatus();
+}
+
+void DnsEditorSheet::RenderStatus() {
+  if (!statusPanel_) return;
+  statusPanel_.Children().Clear();
+  blockedCountText_ = nullptr;
+  // the status is the selection in force's, so it shows under that pick only
+  if (!DraftIsApplied()) return;
+  static std::atomic<bool> logged{false};
+  const auto summary = urnw::ReadSdkList(logged, "describeDnsResolverStatus", [this] {
+    return urnet::describeDnsResolverStatus(opened_, status_);
+  });
+  if (!summary) return;
+  // the status line and the blocked count name the preset; the verification
+  // and its link name the adblock provider
+  const std::wstring presetName = DnsPresetName(summary->NameKey, summary->NameProvider);
+  const std::wstring provider = Widen(summary->ProviderName);
+  const Brush amber = colors::MakeBrush(colors::kUrAmber);
+  // the status line (C8), amber while the preset is not answering, and the
+  // line under it
+  const hstring status =
+      DnsKeyText(dnspresets::Known(summary->StatusKey, dnspresets::kStatusKeys), presetName);
+  if (!status.empty()) {
+    statusPanel_.Children().Append(
+        MakeText(status, 13, summary->ShowUseDefault ? amber : Brush{nullptr}, true));
+  }
+  const hstring detail =
+      DnsKeyText(dnspresets::Known(summary->StatusDetailKey, dnspresets::kStatusDetailKeys));
+  if (!detail.empty()) statusPanel_.Children().Append(MakeText(detail, 12, MutedBrush(), true));
+  // its actions: URnetwork's DNS in one tap, or another location
+  if (summary->ShowUseDefault || summary->ShowChangeLocation) {
+    StackPanel actions;
+    actions.Orientation(Orientation::Horizontal);
+    actions.Spacing(8);
+    std::weak_ptr<DnsEditorSheet> weak = weak_from_this();
+    if (summary->ShowUseDefault) {
+      Button useDefault;
+      useDefault.Content(LocBox("dns_status_use_default"));
+      useDefault.Click([weak](IInspectable const&, RoutedEventArgs const&) {
+        if (auto self = weak.lock()) self->SaveDefaultAndClose();
+      });
+      actions.Children().Append(useDefault);
+    }
+    if (summary->ShowChangeLocation) {
+      Button changeLocation;
+      changeLocation.Content(LocBox("dns_status_change_location"));
+      changeLocation.Click([weak](IInspectable const&, RoutedEventArgs const&) {
+        auto self = weak.lock();
+        if (!self) return;
+        // the page opens the location chooser once the editor has closed
+        self->changeLocationChosen_ = true;
+        self->dialog_.Hide();
+      });
+      actions.Children().Append(changeLocation);
+    }
+    statusPanel_.Children().Append(actions);
+  }
+  // the verification (C6), with the provider's dashboard for a profile it
+  // cannot confirm
+  const hstring verification = DnsKeyText(
+      dnspresets::Known(summary->VerificationKey, dnspresets::kVerificationKeys), provider);
+  if (!verification.empty()) {
+    statusPanel_.Children().Append(MakeText(verification, 12, amber, true));
+  }
+  if (auto dashboard = MakeDnsLink(
+          DnsKeyText(dnspresets::Known(summary->VerificationLinkKey,
+                                       dnspresets::kVerificationLinkKeys),
+                     provider),
+          H(summary->VerificationUrl))) {
+    statusPanel_.Children().Append(dashboard);
+  }
+  // this connection's lookups the preset blocked, a floor (I3, B9)
+  if (summary->ShowBlockedCount) {
+    blockedCountPresetName_ = presetName;
+    const int64_t count = blockedCount_.value_or(summary->BlockedCount);
+    blockedCountText_ = MakeText(
+        hstring{PluralFormat("dns_blocked_count", count, count, blockedCountPresetName_)}, 13,
+        nullptr, true);
+    statusPanel_.Children().Append(blockedCountText_);
+    statusPanel_.Children().Append(
+        MakeText(Loc("dns_blocked_count_floor_note"), 11, FaintBrush(), true));
+  }
+}
+
+void DnsEditorSheet::RenderFastDnsNote() {
+  if (!fastDnsNote_) return;
+  // with a preset picked, the lookups while connecting are URnetwork's (C7)
+  hstring note;
+  if (selected_ < picks_.size()) {
+    const urnet::DnsPick& pick = picks_[selected_].pick;
+    if (pick.Kind == urnet::DnsPickKindPreset && pick.Preset) {
+      note = hstring{Format("dns_preset_fast_dns_note",
+                            DnsPresetName(pick.Preset->NameKey, pick.Preset->NameProvider))};
+    }
+  }
+  kit::SetTextOrCollapse(fastDnsNote_, note);
+}
+
+void DnsEditorSheet::SetStatus(std::optional<urnet::DnsResolverStatus> status) {
+  status_ = std::move(status);
+  // The status's count is as new as the status: a reconnect's zero replaces a
+  // count read before it. With no status (no session) none is kept, and the
+  // summary's own shows.
+  blockedCount_ = status_ ? std::optional<int64_t>{status_->BlockedCount} : std::nullopt;
+  RenderStatus();
+}
+
+void DnsEditorSheet::SetBlockedCount(int64_t count) {
+  blockedCount_ = count;
+  if (blockedCountText_) {
+    blockedCountText_.Text(
+        hstring{PluralFormat("dns_blocked_count", count, count, blockedCountPresetName_)});
+  }
+}
+
+void DnsEditorSheet::BuildLookupsSection(StackPanel const& parent) {
+  lookupsTitle_ = SectionHeader(Loc("dns_lookups_title"));
+  parent.Children().Append(lookupsTitle_);
+  // the lookups stay on this device, in memory, for the routing activity's
+  // few minutes
+  parent.Children().Append(MakeText(Loc("dns_lookups_note"), 12, MutedBrush(), true));
+  lookupsEmpty_ = MakeText(Loc("dns_lookups_empty"), 12, FaintBrush(), true);
+  parent.Children().Append(lookupsEmpty_);
+  lookupsList_ = StackPanel();
+  lookupsList_.Spacing(4);
+  parent.Children().Append(lookupsList_);
+}
+
+void DnsEditorSheet::SetLookups(std::vector<DnsLookupItem> const& lookups,
+                                int64_t pendingCount) {
+  if (!lookupsList_) return;
+  // each listed lookup's row, built when the lookup arrives and kept while it
+  // is listed, and wanted once: a row wanted twice is one the reconcile below
+  // cannot place
+  std::unordered_map<std::string, StackPanel> rows;
+  std::vector<UIElement> want;
+  rows.reserve(lookups.size());
+  want.reserve(lookups.size());
+  for (auto const& lookup : lookups) {
+    if (rows.count(lookup.id) != 0) continue;
+    auto kept = lookupRows_.find(lookup.id);
+    StackPanel row = kept != lookupRows_.end() ? kept->second : BuildLookupRow(lookup);
+    rows.emplace(lookup.id, row);
+    want.push_back(row);
+  }
+  // new lookups go in at the top and the rest keep their rows, so a push
+  // rebuilds nothing on screen (AppRuleRows.h)
+  apprules::Reconcile(lookupsList_.Children(), want, [](UIElement const& a, UIElement const& b) {
+    return winrt::get_abi(a) == winrt::get_abi(b);
+  });
+  lookupRows_ = std::move(rows);
+  lookupsEmpty_.Visibility(want.empty() ? Visibility::Visible : Visibility::Collapsed);
+  lookupsPendingCount_ = pendingCount;
+  UpdateLookupsChip();
+}
+
+std::optional<double> DnsEditorSheet::LookupsTop() const {
+  try {
+    const auto point =
+        lookupsTitle_.TransformToVisual(scroll_.Content().as<UIElement>())
+            .TransformPoint(winrt::Windows::Foundation::Point{0, 0});
+    return static_cast<double>(point.Y);
+  } catch (...) {
+    return std::nullopt;  // not in the tree
+  }
+}
+
+void DnsEditorSheet::OnScrollViewChanged(bool settled) {
+  // the chip's scroll ends where the view comes to rest: at the title, or short
+  // of it when the user took the scroll over
+  if (settled) scrollingToLookups_ = false;
+  UpdateLookupsAtTop();
+}
+
+void DnsEditorSheet::UpdateLookupsAtTop() {
+  // the chip's tap reported the top its scroll has yet to reach
+  if (scrollingToLookups_) return;
+  const auto top = LookupsTop();
+  if (!top) return;
+  const bool atTop = SectionAtTop(*top, lookupsTitle_.ActualHeight(), scroll_.VerticalOffset());
+  if (atTop == lookupsAtTop_) return;
+  lookupsAtTop_ = atTop;
+  // the SDK VC holds the list still away from its top, collecting the newer
+  // lookups into the pending count, and shows them all at the top. A push
+  // follows when either changed.
+  sdk_.SetDnsLookupsAtTop(atTop);
+  UpdateLookupsChip();
+}
+
+void DnsEditorSheet::UpdateLookupsChip() {
+  SetNewItemsChip(lookupsChip_, lookupsChipText_, lookupsAtTop_ ? 0 : lookupsPendingCount_);
+}
+
+void DnsEditorSheet::ScrollToLookups() {
+  const auto top = LookupsTop();
+  if (!top) return;
+  // chip tap: report we're back at the top (the VC shows every lookup and
+  // resets the pending count), then scroll until the title is at the top of the
+  // visible area
+  lookupsAtTop_ = true;
+  sdk_.SetDnsLookupsAtTop(true);
+  UpdateLookupsChip();
+  scrollingToLookups_ = true;
+  if (!scroll_.ChangeView(nullptr, winrt::Windows::Foundation::IReference<double>{*top}, nullptr)) {
+    scrollingToLookups_ = false;  // nothing to scroll
+  }
+}
+
+StackPanel DnsEditorSheet::BuildLookupRow(DnsLookupItem const& lookup) const {
+  StackPanel row;
+  row.Spacing(2);
+  row.Padding(Thickness{0, 4, 0, 4});
+
+  // the name on one line, its type as the routing activity's pill, and the
+  // local time of its result
+  Grid head;
+  ColumnDefinition nameColumn, typeColumn, timeColumn;
+  nameColumn.Width(GridLength{1, GridUnitType::Star});
+  typeColumn.Width(GridLength{0, GridUnitType::Auto});
+  timeColumn.Width(GridLength{0, GridUnitType::Auto});
+  head.ColumnDefinitions().Append(nameColumn);
+  head.ColumnDefinitions().Append(typeColumn);
+  head.ColumnDefinitions().Append(timeColumn);
+  head.ColumnSpacing(8);
+  const hstring name = H(lookup.name);
+  auto nameText = MakeText(name, 13);
+  nameText.TextTrimming(TextTrimming::CharacterEllipsis);
+  nameText.VerticalAlignment(VerticalAlignment::Center);
+  ToolTipService::SetToolTip(nameText, winrt::box_value(name));
+  Grid::SetColumn(nameText, 0);
+  head.Children().Append(nameText);
+  if (!lookup.type.empty()) {
+    auto typeChip = MakeChip(H(lookup.type), colors::kTextMuted, false);
+    Grid::SetColumn(typeChip, 1);
+    head.Children().Append(typeChip);
+  }
+  auto timeText = MakeText(H(FormatLocalTime(lookup.timeMillis)), 11, FaintBrush());
+  timeText.FontFamily(FontFamily(L"Consolas"));
+  timeText.VerticalAlignment(VerticalAlignment::Center);
+  Grid::SetColumn(timeText, 2);
+  head.Children().Append(timeText);
+  row.Children().Append(head);
+
+  // the result: the sdk's word for it, else what the answer carried, its
+  // addresses or its response code
+  hstring result =
+      DnsKeyText(dnspresets::Known(lookup.resultKey, dnspresets::kLookupResultKeys));
+  if (result.empty()) {
+    std::string carried;
+    for (auto const& addr : lookup.addrs) {
+      if (!carried.empty()) carried += ", ";
+      carried += addr;
+    }
+    result = H(carried.empty() ? lookup.rcode : carried);
+  }
+  if (!result.empty()) {
+    // a block in the routing activity's blocked color (the coral as text), a
+    // failure muted
+    Brush brush{nullptr};
+    if (lookup.result == urnet::DnsLookupResultBlocked) {
+      brush = colors::MakeBrush(colors::kErrorText);
+    } else if (lookup.result == urnet::DnsLookupResultFailed) {
+      brush = MutedBrush();
+    }
+    row.Children().Append(MakeText(result, 12, brush, true));
+  }
+
+  // who answered, a cached or stale answer, how long it took, and the DoH
+  // server that answered now
+  std::wstring meta = LookupSourceLabel(lookup);
+  auto add = [&meta](std::wstring_view part) {
+    if (part.empty()) return;
+    if (!meta.empty()) meta += L" · ";
+    meta += part;
   };
+  if (lookup.cached) add(Localized("dns_lookup_cached"));
+  if (lookup.stale) add(Localized("dns_lookup_stale"));
+  add(DnsKeyText("dns_lookup_latency", lookup.latencyMillis));
+  add(Widen(lookup.server));
+  if (!meta.empty()) row.Children().Append(MakeText(hstring{meta}, 11, MutedBrush(), true));
+  return row;
+}
 
-  std::wstring countryDisplayName = Localized("this_region");
-  if (!countryName_.empty()) {
-    countryDisplayName = Widen(countryName_);
-  } else if (!countryCode_.empty()) {
-    countryDisplayName = Widen(ToUpper(countryCode_));
+std::wstring DnsEditorSheet::LookupSourceLabel(DnsLookupItem const& lookup) const {
+  // a preset by its name, with its adblock provider's
+  if (*dnspresets::Known(lookup.sourceKey, dnspresets::kNameKeys) != '\0') {
+    return DnsPresetName(lookup.sourceKey, lookup.sourceNameProvider);
   }
-
-  if (recommendation_) {
-    if (draft_ == *recommendation_) {
-      statusRow(Loc("dns_using_recommended"), true);
-    } else {
-      applyPanel(hstring{Format("dns_recommendation_message", countryDisplayName)},
-                 Loc("use_recommended_settings"), true, *recommendation_);
-    }
-  } else if (defaults_) {
-    if (draft_ == *defaults_) {
-      statusRow(Loc("dns_using_secure"), false);
-    } else {
-      applyPanel(Loc("dns_restore_secure_message"), Loc("restore_most_secure_settings"), false,
-                 *defaults_);
-    }
+  // URnetwork's default, Custom, or a regional pick with its country's name,
+  // as the pick's label
+  if (const char* label = dnspresets::Known(lookup.sourceKey, dnspresets::kPickLabelKeys);
+      *label != '\0') {
+    return std::wstring{DnsKeyText(label, CountryDisplayName(lookup.sourceCountryCode))};
   }
+  // the backup, Fast DNS on connect, the ad blocker or the device itself
+  return std::wstring{
+      DnsKeyText(dnspresets::Known(lookup.sourceKey, dnspresets::kLookupSourceKeys))};
 }
 
 void DnsEditorSheet::RenderListRows(ListUi& list) {
   list.rows.Children().Clear();
+  if (!draft_) return;
+  const auto& listed = (*draft_).*(list.member);
+  if (!listed) return;
   std::weak_ptr<DnsEditorSheet> weak = weak_from_this();
-  for (const auto& value : draft_.*(list.member)) {
+  for (const auto& value : *listed) {
     Grid row = MakeStarAutoRow();
     row.ColumnSpacing(8);
     auto text = MakeText(H(value), 13);
     text.FontFamily(FontFamily(L"Consolas"));
     text.VerticalAlignment(VerticalAlignment::Center);
     text.TextTrimming(TextTrimming::CharacterEllipsis);
-    Grid::SetColumn(text, 0);
-    row.Children().Append(text);
+    // a DoH server whose resolver is not post-quantum shows its label under
+    // the url
+    const hstring postQuantum = list.doh ? DnsResolverPostQuantumText(value) : hstring{};
+    if (postQuantum.empty()) {
+      Grid::SetColumn(text, 0);
+      row.Children().Append(text);
+    } else {
+      StackPanel cell;
+      cell.Spacing(1);
+      cell.VerticalAlignment(VerticalAlignment::Center);
+      cell.Children().Append(text);
+      cell.Children().Append(MakeText(postQuantum, 11, MutedBrush(), true));
+      Grid::SetColumn(cell, 0);
+      row.Children().Append(cell);
+    }
     Button remove = MakeSubtleButton(L"✕");
     remove.FontSize(11);
     remove.Padding(Thickness{6, 2, 6, 2});
@@ -1685,8 +2412,8 @@ void DnsEditorSheet::RenderListRows(ListUi& list) {
     std::string removed = value;
     remove.Click([weak, ui, removed](IInspectable const&, RoutedEventArgs const&) {
       auto self = weak.lock();
-      if (!self) return;
-      auto& values = self->draft_.*(ui->member);
+      if (!self || !self->draft_) return;
+      auto& values = self->DraftList(ui->member);
       values.erase(std::remove(values.begin(), values.end(), removed), values.end());
       self->SyncFromDraft();
     });
@@ -1698,35 +2425,47 @@ void DnsEditorSheet::RenderListRows(ListUi& list) {
 
 void DnsEditorSheet::UpdateAddEnabled(ListUi& list) {
   const std::string value = TrimWhitespace(winrt::to_string(list.input.Text()));
-  const auto& values = draft_.*(list.member);
+  bool duplicate = false;
+  if (draft_) {
+    const auto& values = (*draft_).*(list.member);
+    duplicate = values && std::find(values->begin(), values->end(), value) != values->end();
+  }
   const bool valid = list.doh ? IsValidDohUrl(value) : IsIpAddressValue(value);
-  const bool duplicate = std::find(values.begin(), values.end(), value) != values.end();
-  list.add.IsEnabled(valid && !duplicate);
+  list.add.IsEnabled(draft_.has_value() && valid && !duplicate);
 }
 
 void DnsEditorSheet::AddValue(ListUi& list) {
+  if (!draft_) return;
   const std::string value = TrimWhitespace(winrt::to_string(list.input.Text()));
-  auto& values = draft_.*(list.member);
-  const bool valid = list.doh ? IsValidDohUrl(value) : IsIpAddressValue(value);
-  if (!valid || std::find(values.begin(), values.end(), value) != values.end()) return;
+  if (!(list.doh ? IsValidDohUrl(value) : IsIpAddressValue(value))) return;
+  auto& values = DraftList(list.member);
+  if (std::find(values.begin(), values.end(), value) != values.end()) return;
   values.push_back(value);
   list.input.Text(L"");
+  SyncFromDraft();
+}
+
+void DnsEditorSheet::SetDraft(std::optional<urnet::DnsResolverSettings> draft) {
+  // a nullopt from a helper is a failed sdk call, not settings: keep the draft
+  if (draft) draft_ = std::move(draft);
   SyncFromDraft();
 }
 
 void DnsEditorSheet::SyncFromDraft() {
   // programmatic control updates must not re-enter the Toggled handlers
   updating_ = true;
-  remoteDohToggle_.IsOn(draft_.enableRemoteDoh);
-  localDohToggle_.IsOn(draft_.enableLocalDoh);
-  remoteDnsToggle_.IsOn(draft_.enableRemoteDns);
-  localDnsToggle_.IsOn(draft_.enableLocalDns);
-  fallbackToggle_.IsOn(draft_.enableFallback);
-  for (auto& suggestion : suggestions_) {
-    const auto& values = draft_.remoteDnsIpv4;
-    suggestion.toggle.IsOn(std::find(values.begin(), values.end(), suggestion.server.Ipv4) !=
-                           values.end());
+  if (draft_) {
+    if (remoteDohToggle_) remoteDohToggle_.IsOn(draft_->EnableRemoteDoh);
+    if (localDohToggle_) localDohToggle_.IsOn(draft_->EnableLocalDoh);
+    if (remoteDnsToggle_) remoteDnsToggle_.IsOn(draft_->EnableRemoteDns);
+    if (localDnsToggle_) localDnsToggle_.IsOn(draft_->EnableLocalDns);
+    const auto& remoteDns = draft_->RemoteDnsIpv4;
+    for (auto& suggestion : suggestions_) {
+      suggestion.toggle.IsOn(remoteDns && std::find(remoteDns->begin(), remoteDns->end(),
+                                                    suggestion.server.Ipv4) != remoteDns->end());
+    }
   }
+  if (fallbackToggle_) fallbackToggle_.IsOn(urnw::fast_dns_on_connect::FromSettings(draft_));
   for (auto& list : lists_) {
     RenderListRows(*list);
     UpdateAddEnabled(*list);
@@ -1736,8 +2475,40 @@ void DnsEditorSheet::SyncFromDraft() {
 }
 
 void DnsEditorSheet::OnDraftChanged() {
-  dialog_.IsPrimaryButtonEnabled(editorapply::DnsReadingKnown(opened_) && !(draft_ == original_));
-  RenderRecommendationPanel();
+  dialog_.IsPrimaryButtonEnabled(editorapply::DnsReadingKnown(opened_) && !pickPending_ &&
+                                 !DnsDraftSame(draft_, original_));
+  RenderFastDnsNote();
+}
+
+void DnsEditorSheet::SaveDefaultAndClose() {
+  if (!opened_) return;
+  // over the reading in force, whose Fast DNS on connect and mask stay; the
+  // draft's unsaved edits are dropped with the editor
+  const auto settings = DnsHelper("dnsResolverSettingsWithPreset", [this] {
+    return urnet::dnsResolverSettingsWithPreset(opened_, urnet::DnsPresetIdDefault,
+                                                std::string());
+  });
+  if (!settings) return;
+  sdk_.ApplyDnsSettings(opened_, *settings);
+  dialog_.Hide();
+}
+
+bool DnsEditorSheet::DraftIsApplied() const {
+  return !pickPending_ && draft_ && opened_ && draft_->PresetId == opened_->PresetId &&
+         draft_->PresetPersonalId == opened_->PresetPersonalId;
+}
+
+urnet::StringList& DnsEditorSheet::DraftList(ListMember member) {
+  auto& list = (*draft_).*member;
+  if (!list) list = urnet::StringList{};
+  return *list;
+}
+
+std::wstring DnsEditorSheet::CountryDisplayName(std::string const& countryCode) const {
+  const std::string code = ToLower(countryCode);
+  if (!code.empty() && code == countryCode_ && !countryName_.empty()) return Widen(countryName_);
+  if (!code.empty()) return Widen(ToUpper(code));
+  return Localized("this_region");
 }
 
 // ---- TransportSettingsSheet ------------------------------------------------
@@ -1847,7 +2618,7 @@ void TransportSettingsSheet::Build(XamlRoot const& root) {
       TransportText("transport_auto_degraded_memory",
                     L"Auto is degraded because system memory limits prevent some enabled "
                     L"transports from running."),
-      12, SolidColorBrush(colors::kUrAmber), true);
+      12, colors::MakeBrush(colors::kUrAmber), true);
   autoSection_.Children().Append(degradedNotice_);
   StackPanel autoList;
   autoList.Spacing(2);
@@ -1918,7 +2689,7 @@ void TransportSettingsSheet::BuildModeRow(StackPanel const& parent, std::string 
   FontIcon check;
   check.Glyph(L"\uE73E");  // CheckMark, as the location rows use
   check.FontSize(14);
-  check.Foreground(SolidColorBrush(colors::kUrGreen));
+  check.Foreground(colors::MakeBrush(colors::kUrGreen));
   check.VerticalAlignment(VerticalAlignment::Center);
   check.Opacity(0);
   Grid::SetColumn(check, 2);
@@ -1950,7 +2721,7 @@ void TransportSettingsSheet::BuildAutoRow(StackPanel const& parent, std::string 
   FontIcon constrained;
   constrained.Glyph(L"\uE7BA");  // Segoe Fluent Warning
   constrained.FontSize(14);
-  constrained.Foreground(SolidColorBrush(colors::kUrAmber));
+  constrained.Foreground(colors::MakeBrush(colors::kUrAmber));
   constrained.Visibility(Visibility::Collapsed);
   const hstring constraintLabel = TransportText("transport_unavailable_system_constraints",
                                                 L"Unavailable due to system constraints");
@@ -2100,7 +2871,8 @@ void AppRulesSheet::Build(XamlRoot const& root) {
   Border banner;
   banner.CornerRadius(CornerRadius{12, 12, 12, 12});
   banner.Padding(Thickness{12, 12, 12, 12});
-  banner.Background(colors::CardBrush());
+  // a card inside the sheet
+  banner.Background(colors::SheetCardBrush());
   {
     StackPanel summary;
     summary.Spacing(6);
@@ -2306,9 +3078,9 @@ void AppRulesSheet::RefreshRuleState() {
 
   // palette rule for the whole sheet: urGreen = included in the tunnel
   // (protected series), amber = excluded / local bypass; muted = none
-  statusDot_.Background(SolidColorBrush(includeMode   ? colors::kUrGreen
-                                        : excludeMode ? colors::kUrAmber
-                                                      : colors::kTextMuted));
+  statusDot_.Background(colors::MakeBrush(includeMode   ? colors::kUrGreen
+                                          : excludeMode ? colors::kUrAmber
+                                                        : colors::kTextMuted));
   statusText_.Text(Loc(includeMode   ? "app_split_active_include"
                        : excludeMode ? "app_split_active_exclude"
                                      : "app_split_active_none"));

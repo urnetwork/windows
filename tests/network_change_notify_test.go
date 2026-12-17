@@ -144,6 +144,18 @@ func TestEgressFilterRejectsIgnoringALostLink(t *testing.T) {
 	}, "egress: losing the link under a retained index is a change")
 }
 
+// A device told the same network state on every sample, or the first reading
+// never told: the sdk would not know the computer has no network.
+func TestOfflineReportRejectsRepeatsAndAMissedFirstReading(t *testing.T) {
+	requireNetworkChangeFailure(t, func(source string) string {
+		return strings.Replace(source, "    if (told_ && *told_ == offline) return std::nullopt;\n", "", 1)
+	}, "network: the same reading is not told again")
+	requireNetworkChangeFailure(t, func(source string) string {
+		return strings.Replace(source, "  return signature.v4.usable || signature.v6.usable;\n",
+			"  return signature.v4.usable;\n", 1)
+	}, "network: a usable ipv6 path alone is a network")
+}
+
 // The split tunnel's address followed only an interface that moved: another
 // network on the same adapter left excluded apps bound to an address it no
 // longer holds.

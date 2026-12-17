@@ -161,7 +161,7 @@ func TestSignOutRunWiring(t *testing.T) {
 	signOutRequireInOrder(t, "SdkHost::RegisterNetworkClient", register,
 		`signOutRun_\.Defer\(DeferredSignIn\{byJwt, done, signOutEpoch\}, replaced, signOutEpoch\)`, `return;`,
 		`std::scoped_lock lock\(mutex_\);`, `signedOutBeforeDispatch = signOutRun_\.Epoch\(\) != signOutEpoch;`,
-		`TeardownSessionLocked\(\)`, `signedOutBeforeDispatch = signOutRun_\.Epoch\(\) != signOutEpoch;`,
+		`TeardownSessionLocked\(`, `signedOutBeforeDispatch = signOutRun_\.Epoch\(\) != signOutEpoch;`,
 		`if \(!signedOutBeforeDispatch\) api_->setByJwt\(byJwt\)`, `if \(signedOutBeforeDispatch\)`,
 		`return;`, `AuthNetworkClientWithLocale\(`,
 		`SetRegistrationAuthState\(signOutEpoch, r.ok \? AuthState::LoggedIn : AuthState::Error,`,

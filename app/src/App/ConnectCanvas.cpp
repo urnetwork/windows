@@ -189,11 +189,57 @@ bool SameColor(winrt::Windows::UI::Color a, winrt::Windows::UI::Color b) {
   return a.A == b.A && a.R == b.R && a.G == b.G && a.B == b.B;
 }
 
+// The globe on the page: in the dark theme iOS's tintedBackgroundBase, the
+// page lifted 0x0C (#1C1C1C), and 0x14 under the pointer; in the light theme
+// the white connect shape (#E9EBEF; owner, 2026-12-07: "actually use a white
+// connector shape"), a step lighter under the pointer.
+constexpr colors::ThemeColor kGlobeOnPage{{255, 0x1C, 0x1C, 0x1C}, {255, 0xE9, 0xEB, 0xEF}};
+constexpr colors::ThemeColor kGlobeOnPageHover{{255, 0x24, 0x24, 0x24}, {255, 0xF1, 0xF3, 0xF7}};
+// The shape's outer edge (globeOutline_): the hairline, ink at 16% on the
+// light theme, a light grey on the page (owner, 2026-12-07: "i thought you
+// were putting a light gray outline around the connect shape"); under the
+// pointer the 24% edge a card takes. The dark theme's stays its 12% white.
+constexpr colors::ThemeColor kGlobeEdgeHover{{0x1F, 0xFF, 0xFF, 0xFF}, {0x3D, 0x10, 0x10, 0x10}};
+
+// The connected state's circles are the real brand colors in both themes, the
+// dark theme's, never the light theme's dimmed ones (owner, 2026-12-07: "only
+// the cover colors should remain the undimmed brand colors"). Everything else
+// on the shape takes the theme: the circle, the dots, the words.
+constexpr colors::ThemeColor InShape(colors::ThemeColor brand) {
+  return colors::ThemeColor{brand.dark, brand.dark};
+}
+
+// The globe's grid, light grey on the light theme (owner, 2026-12-07: "use
+// light gray grid not dark"): the connector's grooves, which the dark theme
+// cuts in the page's color. The provider dots under evaluation, which the dark
+// theme draws in the light yellow, are a darker grey on the light theme, so
+// they read on the white shape (the light theme review: #A9AEB6, 1.87:1); and
+// the providers not added are that grey too (owner). A provider not added did
+// not fail, so the dark theme draws it grey as well, never the failed coral
+// (the dark theme review: #6B7280, 3.5:1 on the shape).
+constexpr colors::ThemeColor kGridGroove{{255, 0x10, 0x10, 0x10}, {255, 0xC9, 0xCC, 0xD1}};
+constexpr colors::ThemeColor kGridDot{{255, 0xEF, 0xF7, 0xBB}, {255, 0xA9, 0xAE, 0xB6}};
+constexpr colors::ThemeColor kNotAddedDot{{255, 0x6B, 0x72, 0x80}, {255, 0xA9, 0xAE, 0xB6}};
+// a 1 px ring around each of the connected state's circles on the light
+// theme, so the pale brand colors keep their edge on the white shape (owner:
+// ink at 24%); none on the dark theme
+constexpr colors::ThemeColor kBlobRing{{0x00, 0x00, 0x00, 0x00}, {0x3D, 0x10, 0x10, 0x10}};
+
+// The globe's surface over `ground`: the page's own step when the hero sits on
+// the page, and otherwise the ground lifted, as iOS derives it.
+winrt::Windows::UI::Color GlobeBase(winrt::Windows::UI::Color ground, bool hovered) {
+  if (SameColor(ground, colors::kBackground)) return hovered ? kGlobeOnPageHover : kGlobeOnPage;
+  return Lift(ground, hovered ? kGlobeLiftHover : kGlobeLift);
+}
+
 }  // namespace
 
 // ---------------------------------------------------------------------------
 
-ConnectCanvas::ConnectCanvas(Grid const& host) { BuildVisuals(host); }
+ConnectCanvas::ConnectCanvas(Grid const& host) {
+  BuildVisuals(host);
+  themeChanged_ = theme::Subscribe([this] { ApplyTheme(); });
+}
 
 ConnectCanvas::~ConnectCanvas() { StopAll(); }
 
@@ -242,22 +288,21 @@ void ConnectCanvas::BuildVisuals(Grid const& host) {
   globe_.Children().Append(gridLayer_);
 
   connectorBg_ = ParsePath(kGlobePath);
-  connectorBg_.Fill(colors::MakeBrush(
-      winrt::Windows::UI::Color{0x0A, 0xFF, 0xFF, 0xFF}));  // fill-opacity 0.04
+  connectorBg_.Fill(colors::MakeBrush(colors::kWash));  // fill-opacity 0.04
   gridLayer_.Children().Append(connectorBg_);
 
   // The two connector lines are drawn in the PAGE colour, not a light one: in
   // GlobeConnector.svg they are stroke="#101010" over the 4% white wash, so they
   // read as grooves cut out of the globe rather than as lines laid on it.
   equator_ = shapes::Rectangle();
-  equator_.Fill(colors::BackgroundBrush());
+  equator_.Fill(colors::MakeBrush(kGridGroove));
   equator_.HorizontalAlignment(HorizontalAlignment::Stretch);
   equator_.VerticalAlignment(VerticalAlignment::Top);
   equator_.IsHitTestVisible(false);
   gridLayer_.Children().Append(equator_);
 
   meridian_ = MakeEllipse();
-  meridian_.Stroke(colors::BackgroundBrush());
+  meridian_.Stroke(colors::MakeBrush(kGridGroove));
   gridLayer_.Children().Append(meridian_);
 
   pointCanvas_ = Canvas();
@@ -276,8 +321,12 @@ void ConnectCanvas::BuildVisuals(Grid const& host) {
   for (int i = 0; i < 5; ++i) {
     Blob blob;
     blob.shape = MakeEllipse();
-    blob.fill = colors::MakeBrush(colors::kUrCoral);
+    // its own brush: ShuffleBlobs, below, colors it, so it is never a token's
+    // live one
+    blob.fill = SolidColorBrush();
     blob.shape.Fill(blob.fill);
+    blob.shape.Stroke(colors::MakeBrush(kBlobRing));
+    blob.shape.StrokeThickness(1);
     blob.shift = TranslateTransform();
     blob.shape.RenderTransform(blob.shift);
     blob.shape.Visibility(Visibility::Collapsed);
@@ -300,21 +349,21 @@ void ConnectCanvas::BuildVisuals(Grid const& host) {
   // Disconnected and hides them in every other state, for free.
   orbit1_ = MakeEllipse();
   orbit1_.Fill(nullptr);
-  orbit1_.Stroke(colors::MakeBrush(winrt::Windows::UI::Color{0x14, 0xFF, 0xFF, 0xFF}));  // white@8%
+  orbit1_.Stroke(colors::MakeBrush(colors::kSkeleton));  // white@8%
   idleLayer_.Children().Append(orbit1_);
 
   orbit2_ = MakeEllipse();
   orbit2_.Fill(nullptr);
-  orbit2_.Stroke(colors::MakeBrush(winrt::Windows::UI::Color{0x14, 0xFF, 0xFF, 0xFF}));  // white@8%
+  orbit2_.Stroke(colors::MakeBrush(colors::kSkeleton));  // white@8%
   idleLayer_.Children().Append(orbit2_);
 
   coreHalo_ = MakeEllipse();
   coreHalo_.Fill(nullptr);
-  coreHalo_.Stroke(colors::MakeBrush(colors::WithAlpha(colors::kUrElectricBlue, 0x59)));  // ~35%
+  coreHalo_.Stroke(colors::MakeBrush(colors::WithAlpha(colors::kConnectCore, 0x59)));  // ~35%
   idleLayer_.Children().Append(coreHalo_);
 
   pulse_ = MakeEllipse();
-  pulse_.Fill(colors::MakeBrush(colors::kUrElectricBlue));
+  pulse_.Fill(colors::MakeBrush(colors::kConnectCore));
   pulseScale_ = ScaleTransform();
   pulseScale_.ScaleX(1);
   pulseScale_.ScaleY(1);
@@ -327,7 +376,7 @@ void ConnectCanvas::BuildVisuals(Grid const& host) {
   // the middle one is what puts a hairline of background between the disc and
   // its ring. Three elements because iOS draws three.
   coreRing_ = MakeEllipse();
-  coreRing_.Stroke(colors::MakeBrush(colors::kUrElectricBlue));
+  coreRing_.Stroke(colors::MakeBrush(colors::kConnectCore));
   idleLayer_.Children().Append(coreRing_);
 
   coreGap_ = MakeEllipse();
@@ -335,7 +384,7 @@ void ConnectCanvas::BuildVisuals(Grid const& host) {
   idleLayer_.Children().Append(coreGap_);
 
   core_ = MakeEllipse();
-  core_.Fill(colors::MakeBrush(colors::kUrElectricBlue));
+  core_.Fill(colors::MakeBrush(colors::kConnectCore));
   idleLayer_.Children().Append(core_);
 
   // ---- error / processing --------------------------------------------------
@@ -370,7 +419,8 @@ void ConnectCanvas::BuildVisuals(Grid const& host) {
   // ---- keyboard focus, OUTSIDE the mask ------------------------------------
   focusRing_ = ParsePath(kGlobePath);
   focusRing_.Fill(nullptr);
-  focusRing_.Stroke(colors::MakeBrush(colors::kOffWhite));
+  // the app's focus ring (colors::kFocusRing), 2 px with a 2 px gap
+  focusRing_.Stroke(colors::MakeBrush(colors::kFocusRing));
   focusRing_.StrokeThickness(2);
   focusRing_.Visibility(Visibility::Collapsed);
   host_.Children().Append(focusRing_);
@@ -423,11 +473,21 @@ void ConnectCanvas::ApplyGround() {
   // line to change if the hero is ever moved onto a surface this walk cannot
   // see — a gradient, or an image.
   mask_.Fill(colors::MakeBrush(ground));
-  const auto base = Lift(ground, hovered_ ? kGlobeLiftHover : kGlobeLift);
+  const auto base = GlobeBase(ground, hovered_);
   globeFill_.Fill(colors::MakeBrush(base));
   // iOS strokes the 50pt gap ring in tintedBackgroundBase, i.e. in the globe's
   // own base colour, so it reads as a slot cut between the disc and its ring.
   coreGap_.Stroke(colors::MakeBrush(base));
+}
+
+void ConnectCanvas::ApplyTheme() {
+  // the ground, read again off the tree, whose brushes have taken the theme
+  ground_ = winrt::Windows::UI::Color{0, 0, 0, 0};
+  ApplyGround();
+  // the provider dots and their rings, at the blend they are at
+  for (auto& entry : points_) ApplyPoint(entry.second);
+  // the connected circles keep their shuffled colors, in this theme's values
+  for (auto& blob : blobs_) blob.fill.Color(blob.color);
 }
 
 // ---- layout ---------------------------------------------------------------
@@ -487,7 +547,8 @@ void ConnectCanvas::Layout() {
 
   glyph_.FontSize(kGlyphSize * s);
 
-  SizeSquare(focusRing_, side_ + 8);
+  // the 2 px stroke centred 3 px out: a 2 px gap off the shape
+  SizeSquare(focusRing_, side_ + 6);
   focusRing_.StrokeThickness(2);
 
   cols_ = 0 < gridWidth_ ? static_cast<int32_t>(gridWidth_) : 0;
@@ -568,8 +629,8 @@ void ConnectCanvas::RebuildRings(GridDot& p) {
     // address the SDK sent no colour for is drawn muted rather than in a hue
     // this app invented, which would be a different extender's colour to a
     // user comparing two machines.
-    ring.color = spec.hasColor ? winrt::Windows::UI::Color{255, spec.color.r, spec.color.g,
-                                                           spec.color.b}
+    ring.color = spec.hasColor ? colors::ThemeColor{winrt::Windows::UI::Color{
+                                     255, spec.color.r, spec.color.g, spec.color.b}}
                                : colors::kTextMuted;
     ring.brush = SolidColorBrush(ring.color);
     ring.shape.Stroke(ring.brush);
@@ -618,18 +679,22 @@ ConnectCanvas::PointState ConnectCanvas::ParsePointState(std::string const& valu
 }
 
 winrt::Windows::UI::Color ConnectCanvas::ColorForPointState(PointState state) {
-  // ConnectCanvasConnectingStateViewModel.colorForState, exactly. NotAdded and
-  // EvaluationFailed really are the same coral on iOS: the grid says "this cell
-  // is not carrying traffic", not why.
+  // ConnectCanvasConnectingStateViewModel.colorForState, but one state, one
+  // color (DESIGNSTYLE.md): a provider not added did not fail, so it is grey
+  // in both themes where the failed one is coral.
   switch (state) {
-    case PointState::InEvaluation: return colors::kAccent;  // urLightYellow #EFF7BB
+    // urLightYellow #EFF7BB on the dark theme; the light theme's grid grey
+    case PointState::InEvaluation: return kGridDot;
     case PointState::EvaluationFailed: return colors::kUrCoral;
-    case PointState::NotAdded: return colors::kUrCoral;
-    case PointState::Added: return colors::kUrGreen;
-    // .urBlack.opacity(0) — the RGB matters, because the blend runs through it
-    case PointState::Removed: return winrt::Windows::UI::Color{0, 0x10, 0x10, 0x10};
+    // grey in both themes (owner; the dark theme review)
+    case PointState::NotAdded: return kNotAddedDot;
+    // the connected status dot's green (UrColors.h kProviderGreen)
+    case PointState::Added: return colors::kProviderGreen;
+    // .urBlack.opacity(0) — the RGB matters, because the blend runs through
+    // it: the page's, so the light theme's blends through its light page
+    case PointState::Removed: return colors::WithAlpha(colors::kBackground, 0);
   }
-  return colors::kAccent;
+  return kGridDot;
 }
 
 winrt::Windows::UI::Color ConnectCanvas::Blend(winrt::Windows::UI::Color from,
@@ -754,8 +819,8 @@ void ConnectCanvas::ApplyPoint(GridDot& p) {
     if (!ring.scale || !ring.brush) continue;
     ring.scale.ScaleX(eased);
     ring.scale.ScaleY(eased);
-    ring.brush.Color(winrt::Windows::UI::Color{current.A, ring.color.R, ring.color.G,
-                                               ring.color.B});
+    const winrt::Windows::UI::Color ink = ring.color;
+    ring.brush.Color(winrt::Windows::UI::Color{current.A, ink.R, ink.G, ink.B});
   }
 }
 
@@ -837,15 +902,16 @@ void ConnectCanvas::ShuffleBlobs() {
   // offset pairs, both shuffled, so the overlaps differ on every connect. The
   // offsets are in canvas widths, which is how the Swift writes them
   // (canvasWidth / 3.5 and so on).
-  std::array<winrt::Windows::UI::Color, 5> palette = {
-      colors::kUrCoral,
-      colors::kUrGreen,
+  // the real brand colors on both themes (InShape)
+  std::array<colors::ThemeColor, 5> palette = {
+      InShape(colors::kUrCoral),
+      InShape(colors::kUrGreen),
       // urLightBlue (#D6E6F4). This used to be a blend of two other tokens
       // (#D9E1F8) because the palette had no entry for it; the transport bar
       // needed the real token (H1's color), so the blob uses it too.
-      colors::kUrLightBlue,
-      colors::kAccent,  // urLightYellow
-      colors::kUrPink,  // .accent (#ED8FFF)
+      InShape(colors::kUrLightBlue),
+      InShape(colors::kAccent),  // urLightYellow
+      InShape(colors::kUrPink),  // .accent (#ED8FFF)
   };
   std::array<std::pair<double, double>, 5> initials = {
       std::pair{-1.0, -1.0}, std::pair{1.0, -1.0}, std::pair{-1.0, 1.0}, std::pair{1.0, 1.0},
@@ -859,6 +925,7 @@ void ConnectCanvas::ShuffleBlobs() {
   std::shuffle(palette.begin(), palette.end(), rng_);
   std::shuffle(order.begin(), order.end(), rng_);
   for (size_t i = 0; i < blobs_.size() && i < order.size(); ++i) {
+    blobs_[i].color = palette[i];
     blobs_[i].fill.Color(palette[i]);
     blobs_[i].ix = initials[order[i]].first;
     blobs_[i].iy = initials[order[i]].second;
@@ -1018,8 +1085,9 @@ void ConnectCanvas::SetHovered(bool hovered) {
   // Neither phone client has a pointer, so this affordance is ours. It stays
   // inside the shape language: the globe warms one card step and lifts, rather
   // than growing chrome iOS does not have.
-  globeFill_.Fill(
-      colors::MakeBrush(Lift(ground_, hovered ? kGlobeLiftHover : kGlobeLift)));
+  globeFill_.Fill(colors::MakeBrush(GlobeBase(ground_, hovered)));
+  // and its edge: the hairline at rest, the 24% edge under the pointer
+  globeOutline_.Stroke(colors::MakeBrush(hovered ? kGlobeEdgeHover : colors::kBorder));
   // Replay the bounded idle burst on ARRIVAL only. Leaving is not a reason to
   // start one more round nobody asked for.
   StopAll();

@@ -421,3 +421,43 @@ func TestSdkExportsAProcessNetworkChange(t *testing.T) {
 		t.Error("urnetwork_sdk.hpp: urnet::networkChanged does not call urnet_network_changed")
 	}
 }
+
+// Whether the computer has any network reaches the device: the monitor reports
+// it from its first reading, before the network change that may come with it;
+// the controller passes it to the watchdog and drops the handler at teardown;
+// and the watchdog's sdk thread tells the device before that change. The sdk
+// hides the slow internet notice while there is none, and the app's connect
+// screen retries a failed connect when it comes back (owner, 2026-12-04).
+func TestTheDeviceIsToldWhetherThereIsANetwork(t *testing.T) {
+	update := definitionBody(t, "EgressMonitor.cpp", egressMonitorSource(t),
+		"void EgressMonitor::Update(Reading reading) {")
+	provideRequire(t, "EgressMonitor::Update", update,
+		"if (const bool hasNetwork = HasNetwork(signature); networkAvailable_ != hasNetwork) {",
+		"networkAvailable = onNetworkAvailable_;")
+	provideRequireOrder(t, "EgressMonitor::Update", update,
+		"if (available && networkAvailable) networkAvailable(*available);",
+		"if (change.network && networkEvent) networkEvent();")
+
+	controller := stripComments(readServiceSource(t, "TunnelController.cpp"))
+	provideRequire(t, "TunnelController.cpp", controller,
+		"deadTunnelWatchdog_.NoteNetworkAvailable(available);",
+		"egress_->SetOnNetworkAvailable(nullptr);")
+	provideRequireOrder(t, "TunnelController.cpp", controller,
+		"egress_->SetOnNetworkAvailable(", "egress_->Start();")
+
+	watchdog := stripComments(readServiceSource(t, "TunnelWatchdog.cpp"))
+	sampler := definitionBody(t, "TunnelWatchdog.cpp", watchdog,
+		"void TunnelWatchdog::RunSampler(std::shared_ptr<WatchdogChannel> channel)")
+	provideRequire(t, "RunSampler", sampler, "device->setOffline(*offline);")
+	provideRequireOrder(t, "RunSampler", sampler,
+		"offlineReport.Take(channel->networkAvailable.load())", "device->networkChanged();")
+	if n := strings.Count(sampler, "device->setOffline("); n != 1 {
+		t.Errorf("RunSampler must tell the device whether there is a network in one place, found %d", n)
+	}
+	start := definitionBody(t, "TunnelWatchdog.cpp", watchdog, "void TunnelWatchdog::Start(")
+	provideRequire(t, "TunnelWatchdog::Start", start,
+		"channel->networkAvailable.store(networkAvailable_);")
+	note := definitionBody(t, "TunnelWatchdog.cpp", watchdog,
+		"void TunnelWatchdog::NoteNetworkAvailable(bool available) {")
+	requireNone(t, "TunnelWatchdog::NoteNetworkAvailable", note, "device")
+}

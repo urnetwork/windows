@@ -47,8 +47,9 @@ constexpr double kSpacing = 8;
 constexpr double kArrowSpacing = 2;
 // the space before the pill, after the header's title
 constexpr double kPillMargin = 10;
-// black, as the compact island draws it, in its 35% amber outline
-constexpr winrt::Windows::UI::Color kPillFill{255, 0, 0, 0};
+// black, as the compact island draws it, in its 35% amber outline; white in
+// the light theme (UrColors.h kPillFill)
+constexpr colors::ThemeColor kPillFill = colors::kPillFill;
 constexpr uint8_t kOutlineAlpha = 0x59;
 // an arrow's ink: white at 55%, or amber at 75% on the worse direction
 constexpr uint8_t kArrowAlpha = 0x8C;
@@ -95,7 +96,7 @@ media::FontFamily BodyFont() {
   return media::FontFamily(L"Segoe UI Variable Text");
 }
 
-TextBlock MakeText(double size, winrt::Windows::UI::Color color) {
+TextBlock MakeText(double size, colors::ThemeColor color) {
   TextBlock text;
   text.FontFamily(BodyFont());
   text.FontSize(size);
@@ -235,7 +236,8 @@ SlowInternetPill::SlowInternetPill(std::function<void()> refresh) : refresh_(std
   tick.FontFamily(media::FontFamily(kit::kIconFontFamily));
   tick.Glyph(L"\uE73E");  // CheckMark, as the location rows use
   tick.FontSize(10);
-  tick.Foreground(colors::MakeBrush(colors::kInverseText));
+  // the ink on the green; white on the light theme's deep green
+  tick.Foreground(colors::MakeBrush(colors::kOnStatusFill));
   check_.Width(kCheckSize);
   check_.Height(kCheckSize);
   check_.Background(colors::MakeBrush(colors::kUrGreen));

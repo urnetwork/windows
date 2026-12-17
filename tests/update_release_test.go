@@ -166,36 +166,44 @@ func updateReleaseReplace(old, replacement string) func(string) string {
 	}
 }
 
-// The official feed must be urnetwork/build's published releases, addressed
-// by that repository's own id, immutable, without prereleases, and out for a
-// day: pointing it at a personal fork or at any other repository, or
-// loosening it, fails the suite, not just a review.
+// The official feed must be urnetwork/windows's published releases (the
+// owner, 2026-11-30: the stable releases are in the app's repository, not the
+// build repository's nightlies), addressed by that repository's own id,
+// without prereleases, and out for a day: pointing it at a personal fork or
+// at any other repository, or loosening it, fails the suite, not just a
+// review. urnetwork/windows publishes no immutable release, so requiring
+// them would offer nothing at all, and fails as well.
 func TestUpdateReleaseRejectsOtherFeeds(t *testing.T) {
 	for _, tc := range []struct {
 		name, old, replacement, want string
 	}{
 		{"a personal fork", `.owner = "urnetwork",
-    .repo = "build",`, `.owner = "example-user",
+    .repo = "windows",`, `.owner = "example-user",
     .repo = "urnetwork-windows",`, "official urnetwork repo"},
-		{"a personal fork, by its id too", `.numericRepoId = 936244679,
+		{"a personal fork, by its id too", `.numericRepoId = 1297133846,
     .owner = "urnetwork",
-    .repo = "build",`, `.numericRepoId = 1,
+    .repo = "windows",`, `.numericRepoId = 1,
     .owner = "example-user",
     .repo = "urnetwork-windows",`, "official urnetwork repo"},
-		{"a personal fork behind the organisation's names", ".numericRepoId = 936244679,", ".numericRepoId = 1,",
-			"urnetwork/build's own id"},
-		{"another repository of the organisation", `.repo = "build",`, `.repo = "windows",`,
-			"polls urnetwork/build's published releases"},
-		{"mutable releases", ".requireImmutable = true,", ".requireImmutable = false,",
-			"requires immutable releases"},
+		{"a personal fork behind the organisation's names", ".numericRepoId = 1297133846,", ".numericRepoId = 1,",
+			"urnetwork/windows's own id"},
+		{"another repository of the organisation", `.repo = "windows",`, `.repo = "build",`,
+			"polls urnetwork/windows's published releases"},
+		{"the build repository's nightlies", `.numericRepoId = 1297133846,
+    .owner = "urnetwork",
+    .repo = "windows",`, `.numericRepoId = 936244679,
+    .owner = "urnetwork",
+    .repo = "build",`, "polls urnetwork/windows's published releases"},
+		{"immutable releases required while urnetwork/windows publishes none", ".requireImmutable = false,", ".requireImmutable = true,",
+			"takes urnetwork/windows's mutable releases"},
 		{"prereleases", `.id = "official",
-    .numericRepoId = 936244679,
+    .numericRepoId = 1297133846,
     .owner = "urnetwork",
-    .repo = "build",
+    .repo = "windows",
     .acceptBetaPrereleases = false,`, `.id = "official",
-    .numericRepoId = 936244679,
+    .numericRepoId = 1297133846,
     .owner = "urnetwork",
-    .repo = "build",
+    .repo = "windows",
     .acceptBetaPrereleases = true,`, "takes no prerelease"},
 		{"a release offered the moment it is published", ".soakSeconds = 24 * 60 * 60,", ".soakSeconds = 0,",
 			"soaks a release for 24 hours"},
@@ -209,15 +217,13 @@ func TestUpdateReleaseRejectsOtherFeeds(t *testing.T) {
 	}
 }
 
-// Each rule the elevated side relies on fails a named check when it is taken
-// out or loosened.
 func TestUpdateReleaseRejectsWeakerDecisions(t *testing.T) {
 	for _, tc := range []struct {
 		name, header, old, replacement, want string
 	}{
 		{"mutable releases offered", "ReleaseSelection.h",
 			"if (feed.requireImmutable && !rel.immutable) {", "if (false) {",
-			"is not offered on the official feed"},
+			"is not offered on a feed that requires it"},
 		{"no future-code cap", "ReleaseSelection.h",
 			"if (CodeUnixSeconds(tag->code) > serverUnixSeconds + kFutureCodeLimitSeconds) {",
 			"if (CodeUnixSeconds(tag->code) > serverUnixSeconds + kFutureCodeLimitSeconds * 1000000) {",

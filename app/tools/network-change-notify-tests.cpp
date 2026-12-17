@@ -288,6 +288,30 @@ void TestEgressFilterIgnoresWhatMovesNothing() {
   Check(changes == 0, "egress: churn that moved nothing is no change, got " + std::to_string(changes));
 }
 
+// Whether there is any network, and what the sdk thread tells the device: the
+// first reading, then each change, never a repeat, and nothing before the
+// monitor has read the network. A cable out with no Wi-Fi is no network; one
+// family that can carry a socket is enough.
+void TestOfflineReport() {
+  Check(HasNetwork(V4Only(Family(12, true, 23, 23, 1))), "network: a usable ipv4 path is a network");
+  Check(!HasNetwork(V4Only(Family(12, false, 23, 23, 1))), "network: a cable out is no network");
+  EgressSignature v6Only;
+  v6Only.v6 = Family(14, true, 42, 42, 2);
+  Check(HasNetwork(v6Only), "network: a usable ipv6 path alone is a network");
+  Check(!HasNetwork(EgressSignature{}), "network: no interface is no network");
+
+  OfflineReport report;
+  Check(!report.Take(-1).has_value(), "network: nothing is told before the monitor read it");
+  const std::optional<bool> first = report.Take(1);
+  Check(first.has_value() && !*first, "network: the first reading is told, online");
+  Check(!report.Take(1).has_value(), "network: the same reading is not told again");
+  const std::optional<bool> lost = report.Take(0);
+  Check(lost.has_value() && *lost, "network: losing it is told, offline");
+  Check(!report.Take(0).has_value(), "network: still none is not told again");
+  const std::optional<bool> back = report.Take(1);
+  Check(back.has_value() && !*back, "network: its return is told, online");
+}
+
 // Wi-Fi to ethernet, as the OS reports it: the ethernet link comes up with no
 // default route (still on Wi-Fi), the lease arrives (ethernet), then the stale
 // Wi-Fi route goes. One change, however far apart the steps.
@@ -577,6 +601,7 @@ int main(int argc, char** argv) {
     TestEgressFilterNewNetworkOnTheSameAdapter();
     TestEgressFilterIpv6();
     TestEgressFilterUnseeded();
+    TestOfflineReport();
     TestBurstIsOneCall();
     TestNotifierHonoursItsSettings();
     TestQuality();

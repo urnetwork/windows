@@ -68,9 +68,25 @@ inline constexpr unsigned long kScmPollIntervalMs = 250;
 // day — and the self-restart path would then be a deliberate kill with no
 // recovery behind it, leaving the machine with no service at all: no tunnel, no
 // disconnect, no status. Ending in a RESTART means "always come back", whatever
-// the count has reached. The delays climb so the pathological case (dying
-// immediately on every start) settles to one attempt a minute instead of a hot
-// loop.
+// the count has reached.
+//
+// The delays are the sdk's tunnel restart pace (TunnelStartBackoff, the same
+// rule every app follows since 2026-12-15): 5 s after the first death, each
+// death in a row doubling the wait, up to 5 min, which then repeats. A service
+// that dies as it starts settles to one start every 5 minutes instead of one a
+// minute forever (the old 5, 10, 60 s table); an ordinary one-off death is
+// still answered in 5 s. The service's selftest checks this table against the
+// sdk's own schedule, and tools/install-verb-tests.cpp pins it on any host.
+//
+// The scm resets its count only once kFailureResetPeriodSeconds pass with no
+// death, counted from the last death, so the wait before a start is part of
+// that time. The sdk starts its schedule over after a run that stays up 5 min;
+// a reset period of the longest wait plus those 5 min means a run that follows
+// the longest wait must stay up the same 5 min before the next death is
+// answered in 5 s again. A run after a shorter wait needs a little longer,
+// which only errs toward the slower pace. It was a day, which held a machine
+// that had three bad moments in the morning to the slowest step until the next
+// day.
 struct FailureAction {
   // true -> SC_ACTION_RESTART, false -> SC_ACTION_NONE. A bool rather than the
   // winsvc enum so this header stays includable by code that has not pulled in
@@ -79,8 +95,10 @@ struct FailureAction {
   unsigned long delayMs;
 };
 inline constexpr FailureAction kFailureActions[] = {
-    {true, 5000}, {true, 10000}, {true, 60000}};
-inline constexpr unsigned long kFailureResetPeriodSeconds = 86400;
+    {true, 5000},  {true, 10000},  {true, 20000}, {true, 40000},
+    {true, 80000}, {true, 160000}, {true, 300000}};
+// the sdk's stable uptime (5 min) past the longest wait above (5 min)
+inline constexpr unsigned long kFailureResetPeriodSeconds = 300 + 300;
 
 // Whether the policy above can answer an UNBOUNDED number of unexpected deaths,
 // which is exactly the question the self-restart is betting on. Pure, so

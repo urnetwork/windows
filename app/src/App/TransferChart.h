@@ -24,6 +24,7 @@
 #include <winrt/Microsoft.UI.Xaml.Shapes.h>
 
 #include "Sdk.h"
+#include "UrColors.h"
 
 namespace urnw {
 
@@ -36,10 +37,12 @@ class TransferChart {
   // userspace, so its rows read reads/s (connect/EXTENDER.md O1, O8).
   enum class CountUnit { Packets, Reads };
 
+  // The series colors are tokens (UrColors.h): their brushes follow the theme.
+  // Each is also the color of its average's words, so it must read as text.
   TransferChart(winrt::Microsoft::UI::Xaml::Controls::Grid const& host,
                 std::wstring title, ThroughputRoute route,
-                winrt::Windows::UI::Color byteColor,
-                winrt::Windows::UI::Color packetColor,
+                colors::ThemeColor byteColor,
+                colors::ThemeColor packetColor,
                 CountUnit countUnit = CountUnit::Packets);
 
   // Replace the point series (SDK point times are unix milliseconds).
@@ -76,7 +79,7 @@ class TransferChart {
   };
 
   void BuildVisuals(winrt::Microsoft::UI::Xaml::Controls::Grid const& host, std::wstring title);
-  SeriesUi BuildSeries(winrt::Windows::UI::Color color, double strokeWidth, bool withFill);
+  SeriesUi BuildSeries(colors::ThemeColor color, double strokeWidth, bool withFill);
   void Redraw(double now, double width, double height);
   void DrawSeries(SeriesUi& series, std::vector<winrt::Windows::Foundation::Point> const& points,
                   winrt::Windows::Foundation::Rect const& clip, double axisY);
@@ -92,8 +95,8 @@ class TransferChart {
   static bool IsActive(const Sample& s);
 
   ThroughputRoute route_;
-  winrt::Windows::UI::Color byteColor_;
-  winrt::Windows::UI::Color packetColor_;
+  colors::ThemeColor byteColor_;
+  colors::ThemeColor packetColor_;
   CountUnit countUnit_;
   // the localized reads/s, read once like the title; empty for packets
   std::string readUnit_;

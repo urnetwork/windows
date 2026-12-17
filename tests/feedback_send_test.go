@@ -5,6 +5,7 @@ package tests
 import (
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -28,5 +29,18 @@ func TestFeedbackSendButton(t *testing.T) {
 		t.Fatalf("feedback send button: %v\n%s", err, output)
 	} else {
 		t.Logf("%s", output)
+	}
+}
+
+// The negative control: a header that words a send whose outcome is unknown as
+// a plain failure, which invites a second feedback, is caught.
+func TestFeedbackSendFailureCatchesAnUnknownOutcomeAsAFailure(t *testing.T) {
+	requireApiSpecFailure(t, "feedback-send-tests.cpp", "FeedbackSendState.h", func(source string) string {
+		return replaceApiOnce(t, "FeedbackSendState.h", source,
+			`if (apierror::MayHaveTakenEffect(callKind)) return {"feedback_send_outcome_unknown", true};`,
+			`if (apierror::MayHaveTakenEffect(callKind)) return {"error_sending_feedback", false};`)
+	}, "FAIL failure: outcome_unknown says it couldn't confirm the feedback was sent")
+	if !strings.Contains(stripComments(readAppSource(t, "FeedbackSendState.h")), `#include "ApiErrorKind.h"`) {
+		t.Error("FeedbackSendState.h does not read the sdk's kinds (ApiErrorKind.h)")
 	}
 }

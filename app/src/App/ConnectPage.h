@@ -24,6 +24,7 @@
 #include <winrt/Microsoft.UI.Xaml.Input.h>
 #include <winrt/Microsoft.UI.Xaml.Shapes.h>  // ConnectionRowEntry's Ellipse
 
+#include "AdvancedSheet.h"
 #include "ConnectCanvas.h"
 #include "ExtenderPanel.h"
 #include "FreeRefreshTicker.h"
@@ -47,6 +48,8 @@ struct MainWindow;
 
 namespace urnw {
 
+class ExcludedExitLocationsSheet;  // SettingsSheets.h: the Advanced row opens it
+
 class ConnectPage {
  public:
   explicit ConnectPage(winrt::URnetwork::implementation::MainWindow& window);
@@ -54,6 +57,10 @@ class ConnectPage {
 
   // charts, SDK feed subscriptions and the drawer clock
   void Initialize();
+  // A tunnel runs or connects, or the machine is still captured: the connect
+  // button's Disconnect question (ConnectActionIsDisconnect), asked by Buy data,
+  // which disconnects first (DataPlanAlerts.h BuyDataDisconnectsFirst).
+  bool TunnelHoldsTraffic() const { return ConnectActionIsDisconnect(); }
   void SetPresentationActive(bool active);
   void ApplyStrings();
   // Advanced Mode changed (D5). The sibling of ApplyStrings: one call, after
@@ -159,6 +166,10 @@ class ConnectPage {
   // ---- XAML event handlers (forwarded from MainWindow) ----
   void OnConnectToggle(winrt::Windows::Foundation::IInspectable const&,
                        winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  // the failed state's Disconnect beside Retry: disconnects, and never
+  // reconnects after it
+  void OnConnectFailedDisconnect(winrt::Windows::Foundation::IInspectable const&,
+                                 winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnConnectionModeChanged(
       winrt::Microsoft::UI::Xaml::Controls::SelectorBar const&,
       winrt::Microsoft::UI::Xaml::Controls::SelectorBarSelectionChangedEventArgs const&);
@@ -174,6 +185,11 @@ class ConnectPage {
   // the next pushed status
   void OnSpeedTestsToggled(winrt::Windows::Foundation::IInspectable const&,
                            winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  // the router port mapping switch under that (connect EXTENDER.md S8): writes
+  // the setting through the device and holds its new position until the next
+  // pushed status
+  void OnPortMappingToggled(winrt::Windows::Foundation::IInspectable const&,
+                            winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnFixedIpToggled(winrt::Windows::Foundation::IInspectable const&,
                         winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnStrongAnonToggled(winrt::Windows::Foundation::IInspectable const&,
@@ -188,10 +204,21 @@ class ConnectPage {
                               winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnDnsCardClick(winrt::Windows::Foundation::IInspectable const&,
                        winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  // the two choices of the no-post-quantum-exits notice (owner, 2026-11-24)
+  void OnPostQuantumNoticePickLocation(winrt::Windows::Foundation::IInspectable const&,
+                                       winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  void OnPostQuantumNoticeTurnOff(winrt::Windows::Foundation::IInspectable const&,
+                                  winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnLocationRowClick(winrt::Windows::Foundation::IInspectable const&,
                            winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnPeersLineClick(winrt::Windows::Foundation::IInspectable const&,
                          winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  // the Advanced row -> its editor (AdvancedSheet.h); the Get Pro under the
+  // row's exit filter status -> the upgrade flow
+  void OnAdvancedRowClick(winrt::Windows::Foundation::IInspectable const&,
+                          winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  void OnAdvancedGetPro(winrt::Windows::Foundation::IInspectable const&,
+                        winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   // "Connected to N providers" -> the globe sheet.
   void OnProviderCountClick(winrt::Windows::Foundation::IInspectable const&,
                              winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
@@ -226,6 +253,19 @@ class ConnectPage {
   // the button label and the status line cannot be computed from two different
   // readings of the same instant.
   urnw::health::State RenderHealth() const;
+  // The main control for this instant: the SDK's rule
+  // (urnet::connectMainControlFor; owner, 2026-12-08: "Fix now, through the
+  // SDK"), asked with what this page renders and this platform's facts — the
+  // failed state (RenderHealth), the gesture predicate (a session or a
+  // captured machine to stop) and the balance states. The button, the hero and
+  // a press read this one value.
+  urnet::ConnectMainControl MainControl() const;
+  // The SDK's connection status as this page renders it, for the SDK's rules
+  // that read one (the kill switch notice): Disconnected while the page renders
+  // the disconnected state (RenderHealth Disconnected or NoService, the armed
+  // "Blocked - kill switch on" line included), else the controller's status it
+  // holds (connectStatus_).
+  std::string RenderedConnectionStatus() const;
   // The connect action's two forms (App.xaml UrPaneActionPrimaryStyle /
   // ...SecondaryStyle): filled blue while there is something to do, outlined
   // once the tunnel is up. Called only from ApplyConnectStatus, which is the
@@ -252,23 +292,48 @@ class ConnectPage {
   // provide control mode picker <-> the SDK's mode string (same non-const note)
   std::string SelectedProvideMode();
   void ApplyDnsCard(std::optional<urnet::DnsResolverSettings> const& settings);
-  // The unapplied-recommendation pill atop the dns card: compares the applied dns
-  // settings against the connected country's regional recommendation (else the
-  // safe defaults) and shows/collapses the pill. Recomputed on dns-setting changes
-  // (ApplyDnsCard) and connected-country changes (ApplyStats).
-  void ApplyDnsRecommendationPill();
+  // The dns card's selection row ("DNS: AdGuard DNS · Ad blocking"), the status
+  // line of a provider that isn't answering with its two actions, or the notice
+  // of a provider an update removed, and the pill over the card, all from the
+  // sdk's summaries of dnsSettings_ and dnsStatus_ (connect ADBLOCK3RD F1, F2,
+  // C8). Recomputed on dns-setting changes (ApplyDnsCard), status pushes,
+  // connected-country changes (ApplyStats) and language changes (ApplyStrings).
+  void ApplyDnsSummary();
+  // The card's "Use URnetwork DNS": default saved over the settings shown.
+  void OnDnsUseDefault();
   // the row's automation name: the label plus the provider it names
   void ApplyLocationRowName();
+  // The selected location's favorite star (sdk exit_location_preferences.go):
+  // filled when it is a favorite, hidden for best available. A stayed-on exit
+  // is kept this way too.
+  void ApplyFavoriteStar();
+  void ToggleFavorite();
   void ApplySplitRuleCount();
   void ApplyBlockerUi(bool on);
   // The extender row, its description and its switch, from extenderProvideView_:
-  // the one writer of all three (N7), and through ApplySpeedTestsRow of the
-  // speed tests row under them.
+  // the one writer of all three (N7), and through ApplySpeedTestsRow and
+  // ApplyPortMappingRow of the two rows under them.
   void ApplyExtenderProvideRow();
   // The lag.dev speed tests row and its switch, from extenderProvideView_: shown
   // only beside the Extender switch, and only where its own write has a taker
   // (SpeedTestsRowModelFor). Hidden, never disabled (N1).
   void ApplySpeedTestsRow();
+  // The router port mapping row, its switch and the status line under its
+  // description, from extenderProvideView_: shown only under the speed tests
+  // switch, and only where its own write has a taker (PortMappingRowModelFor).
+  // Hidden, never disabled (N1).
+  void ApplyPortMappingRow();
+  // The sharing limits under the provide group (sdk provide_share.go; owner,
+  // 2026-11-28): the group, its two pickers and the line under them, from
+  // provideShareStatus_, the one writer of all of them. Hidden, never disabled,
+  // as the extender rows are (N1), while there is no session's status: the
+  // limits are read and written through the session's device. `restring`
+  // rebuilds the pickers' choices in a new language.
+  void ApplyProvideShareRows(bool restring);
+  // A picker's choice: written through SdkHost with the other limit as the
+  // device holds it, and kept as the page's guess until the next pushed status.
+  void OnProvideShareSpeedChanged();
+  void OnProvideShareMonthlyChanged();
   // R3: the activity pane's list vs its empty state. The empty state is a
   // centred line INSIDE the full-height pane, not a card, so this only swaps
   // which of the two is drawn in that same area.
@@ -575,13 +640,17 @@ class ConnectPage {
   PeerLineReading peerLine_;
   // The locations feed's last push, for the chooser sheet as it opens and for
   // a peers push (SdkHost's getter takes mutex_).
-  std::optional<urnet::FilteredLocations> locations_;
-  std::string locationsState_;  // the SDK's state for locations_
+  // the locations feed's last push: the rows that show and the notice over them
+  std::optional<urnet::LocationsSnapshot> locationsSnapshot_;
   // The drawer seed's reads against their listeners' pushes (SeedOrder.h).
   urnw::SeedOrder dnsOrder_;
+  urnw::SeedOrder dnsStatusOrder_;
   urnw::SeedOrder clientTransportOrder_;
   urnw::SeedOrder providerTransportOrder_;
   urnw::SeedOrder blockerOrder_;
+  // the extender panel's always use extenders switch: the device's answer
+  // against the extender status, which carries the setting
+  urnw::SeedOrder alwaysUseExtendersOrder_;
 
   winrt::URnetwork::implementation::MainWindow& w_;
 
@@ -590,6 +659,10 @@ class ConnectPage {
   // reconnect-tunnel affordance; NOT what the connect button reads -- see
   // ConnectActionIsDisconnect.
   bool connected_ = false;
+  // the selection the favorite star stands for (ApplyStats), and whether it
+  // showed it as a favorite
+  std::optional<urnet::ConnectLocation> starLocation_;
+  bool favoriteShown_ = false;
   // the SDK connect controller's own status (ApplyStats); see ConnectStatus
   ConnectStatus connectStatus_ = ConnectStatus::Disconnected;
   // A start waits on its balance (OnStartWaitChanged): connectStatus_ and
@@ -608,15 +681,12 @@ class ConnectPage {
   TapSequenceGate connectedIconTaps_;
   // ---- #27: the aggregate connection health ----
   // What the status line/dot/strip/hero actually render now. Derived in
-  // SdkHost::ReadStats (ConnectionHealth.h owns the transition table) and
-  // carried on the same LiveStats as connectStatus_, so the two can only
-  // disagree across the OPTIMISTIC local write a connect press makes — which
-  // ApplyConnectStatus reconciles explicitly. NoService claims least.
+  // SdkHost::ReadStats from the SDK's display state and this platform's facts
+  // (ConnectionHealth.h) and carried on the same LiveStats as connectStatus_,
+  // so the two can only disagree across the OPTIMISTIC local write a connect
+  // press makes — which ApplyConnectStatus reconciles explicitly. NoService
+  // claims least.
   urnw::health::State health_ = urnw::health::State::NoService;
-  // Non-zero while a degrade hold is pending: the steady-millis deadline at
-  // which the clock alone changes health_. OnChartTick asks SdkHost to
-  // republish then — no SDK event is coming; see LiveStats::healthReevalAtMillis.
-  int64_t healthReevalAtMillis_ = 0;
   // DESIGNSTYLE "Placeholders, not pop-in": the sections whose data arrives
   // after first paint (the dns readings, the transport legend) hold a skeleton
   // of their settled box until it lands. `dnsSettled_` is "a reading has been
@@ -638,12 +708,6 @@ class ConnectPage {
 
   // the hero canvas (UI thread only; stepped from chartTimer_)
   std::unique_ptr<urnw::ConnectCanvas> canvas_;
-  // When the SDK reports CONNECTING the connect action is disabled: the press
-  // has been accepted and a second one would fire a duplicate connect. It is a
-  // WATCHDOG, not a latch — see ApplyConnectStatus — so a connect that hangs
-  // re-enables the control instead of trapping the user in a dead screen.
-  std::chrono::steady_clock::time_point connectingSince_{};
-  bool connectWatchdogFired_ = false;
 
   // drawer state (UI thread only)
   std::unique_ptr<urnw::TransferChart> remoteChart_;
@@ -685,12 +749,20 @@ class ConnectPage {
   int64_t providerCount_ = 0;
   bool statsConnected_ = false;
   std::optional<urnet::DnsResolverSettings> dnsSettings_;
+  // the dns resolver's last status push (SdkHost::SetDnsStatusHandler), for
+  // the card's status line and the editor as it opens
+  std::optional<urnet::DnsResolverStatus> dnsStatus_;
   std::string countryCode_;  // selected location country (dns recommendations)
   std::string countryName_;
   // The SDK's stall diagnosis for a still-forming window (track 2), cached
   // off LiveStats for the reason line ApplyConnectStatus renders. Empty means
   // nothing to say (idle, or a service that predates the field).
   std::string windowStallReason_;
+  // The SDK's no-post-quantum-exits notice off the same snapshot
+  // (LiveStats::postQuantumUnavailable), and its location's name, already
+  // sanitized for display. ApplyConnectStatus renders it.
+  bool postQuantumUnavailable_ = false;
+  std::string postQuantumUnavailableLocation_;
   // The last applied push's pre-clamp connection status, for the inspector's
   // raw-status row (D5).
   std::string rawConnectionStatus_;
@@ -754,6 +826,14 @@ class ConnectPage {
   urnw::ExtenderProvideStatusView extenderProvideView_;
   // whether the device is providing (LiveStats), which the switch's guess reads
   bool provideEnabled_ = false;
+  // ---- the sharing limits (sdk provide_share.go) ----
+  // The device's last pushed status, or a picker's guess over it until the next
+  // push; nullopt with no session, which hides the group.
+  std::optional<urnet::ProvideShareStatus> provideShareStatus_;
+  // the values each picker lists, in its order (provideshare::SpeedChoices,
+  // MonthlyChoices); empty while the group is hidden, so a shown group rebuilds
+  std::vector<int64_t> provideShareSpeedChoices_;
+  std::vector<int64_t> provideShareMonthlyChoices_;
   bool drawerAnimated_ = false;    // entrance plays once per window
   // ---- the fold-gated sheet doors (the fold rule; BuildFoldDoors) -----------
   // One row of the pane A section, kept for re-stringing: the rows are built
@@ -778,9 +858,10 @@ class ConnectPage {
   winrt::Microsoft::UI::Xaml::Controls::Button foldDoorGlobeRow_{nullptr};
   // ---- the slow-internet pill (SlowInternetPill.h) ----
   // Built once, in the header of the rightmost pane on screen: pane A's alone,
-  // pane B's beside it, or pane C's. Each host holds the pill and nothing
-  // else, so moving it is a Clear and an Append, and the pill fits itself
-  // beside that header's title.
+  // pane B's beside it, or pane C's. Each host holds the pill, and the kill
+  // switch notice while the pill is not up, so moving it is a Clear and an
+  // Append (the notice follows, PlaceKillSwitchNotice), and the pill fits
+  // itself beside that header's title.
   void BuildSlowPill();
   void PlaceSlowPill();
   winrt::Microsoft::UI::Xaml::Controls::Panel SlowPillHost(int panes);
@@ -788,12 +869,51 @@ class ConnectPage {
   // the pane count ApplyPaneCount last pushed, and the one the pill is in
   int paneCount_ = 1;
   int slowPillPanes_ = 0;
+  // ---- the kill switch notice (owner, 2026-12-07) ----
+  // "Kill switch is on" while the kill switch is on and this page renders the
+  // disconnected state: the SDK's one rule (urnet::killSwitchNoticeVisible)
+  // over the stored kill switch and RenderedConnectionStatus. A readout in the
+  // pill's frame: black, square corners, the 35% amber outline, its words in
+  // the pill label's amber. It takes the pill's slot in the rightmost pane
+  // header while the pill is not up, and sits under the pill, under that
+  // header, while it is: the 40 px header holds one of the two. It hides with
+  // the pill while the can't-reach banner is open. The kill switch blocks this
+  // machine only after an unexpected drop (TunnelController), so it says only
+  // that the switch is on.
+  void BuildKillSwitchNotice();
+  // Shows or hides it, and places it, from the state above. UI thread.
+  void ApplyKillSwitchNotice();
+  // Moves it to the pill's slot or under the pill, as the pill shows.
+  void PlaceKillSwitchNotice();
+  winrt::Microsoft::UI::Xaml::Controls::Border killSwitchNotice_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock killSwitchNoticeText_{nullptr};
+  // the stored kill switch as SdkHost last published it (StoredKillSwitch,
+  // SetStoredKillSwitchHandler): never the device's, which can take an rpc
+  bool killSwitchOn_ = false;
   std::shared_ptr<urnw::ClientContractsSheet> contractsSheet_;
   std::shared_ptr<urnw::SplitRulesSheet> splitRulesSheet_;
   std::shared_ptr<urnw::DnsEditorSheet> dnsSheet_;
   std::shared_ptr<urnw::TransportSettingsSheet> transportSheet_;
   std::shared_ptr<urnw::LocationChooserSheet> locationSheet_;
   std::shared_ptr<urnw::ProviderLocationsSheet> providerLocationsSheet_;
+
+  // ---- the Advanced row (owner, 2026-12-07; AdvancedSheet.h) ----
+  // The row under the provider controls: the Advanced settings that are not
+  // the default, as chips, from the sdk's Advanced settings view controller
+  // kept open with the connect screen (SdkHost::SetAdvancedSettingsHandler),
+  // opening the editor, which draws the same controller's snapshot; and the
+  // exit filter status's line under it, with Get Pro when the status asks for
+  // it (SdkHost::ExitFilterStatus). Nothing here decides a setting.
+  void BuildAdvancedRow();
+  // The row's chips and its status line from the state below. UI thread.
+  void ApplyAdvancedRow();
+  winrt::fire_and_forget ShowAdvancedSheet();
+  winrt::fire_and_forget ShowExcludedFromAdvanced();
+  // the controller's newest snapshot: empty (not Loaded) with none open
+  urnet::AdvancedSettingsSnapshot advanced_;
+  std::string exitFilterStatus_;
+  std::shared_ptr<urnw::AdvancedSheet> advancedSheet_;
+  std::shared_ptr<urnw::ExcludedExitLocationsSheet> advancedExcludedSheet_;
 };
 
 }  // namespace urnw

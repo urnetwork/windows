@@ -1,5 +1,6 @@
 // The packet data path, mirroring the macOS PacketTunnelProvider:
-//   outbound (host -> tunnel): wintun ring -> DeviceLocal.sendPacketBatch
+//   outbound (host -> tunnel): wintun ring -> DeviceLocal.sendPacketBatch,
+//                              held until the device has a destination
 //   inbound  (tunnel -> host): DeviceLocal batch callback -> wintun ring
 //
 // SPDX-License-Identifier: MPL-2.0
@@ -11,6 +12,7 @@
 #include <mutex>
 #include <thread>
 
+#include "CaptureReadiness.h"  // DestinationGate
 #include "Sdk.h"
 #include "Wintun.h"
 
@@ -44,6 +46,10 @@ namespace urnw {
 struct PacketCounters {
   std::atomic<uint64_t> outbound{0};  // host -> tunnel (wintun ring -> sdk)
   std::atomic<uint64_t> inbound{0};   // tunnel -> host (sdk -> wintun ring)
+  // Read from the ring and dropped because the device had no destination yet
+  // (DestinationGate). Never in `outbound`: they never reached the tunnel, so
+  // they are no evidence about it.
+  std::atomic<uint64_t> heldNoDestination{0};
 };
 
 class PacketPump {
@@ -56,7 +62,10 @@ class PacketPump {
   PacketPump& operator=(const PacketPump&) = delete;
 
   // False if the pump could not start; the caller must not report the tunnel
-  // up, because nothing would move through it.
+  // up, because nothing would move through it. Starts with its destination
+  // gate closed: nothing read from the ring reaches the device until the device
+  // reports a destination (DestinationGate, CaptureReadiness.h; owner rule
+  // 2026-12-16, "the destination is set before the first captured packet").
   bool Start();
   void Stop();
 
@@ -97,6 +106,13 @@ class PacketPump {
   // rather than a null.
   std::shared_ptr<PacketCounters> counters_ = std::make_shared<PacketCounters>();
   std::shared_ptr<ReceiveGate> gate_;
+  // Whether the device has a destination, which the outbound loop reads per
+  // batch. Fed by destinationSub_, whose callback owns a share of it, as the
+  // receive callback owns a share of gate_.
+  std::shared_ptr<DestinationGate> destination_;
+  // The device's connect-location listener, closed in Stop() by
+  // move-assignment, for receiveSub_'s reason below.
+  urnet::Sub destinationSub_;
   // device -> wintun. Unsubscribes on DESTRUCTION or MOVE-ASSIGNMENT, which are
   // the only two operations on this type that call `urnet_sub_close`. Never
   // `reset()` it: that is inherited from `detail::Handle`, releases the handle

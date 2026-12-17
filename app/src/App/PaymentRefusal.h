@@ -1,12 +1,15 @@
 // What the app's own payment screens say when the server refuses: the upgrade
 // sheet's hosted checkout session (BalanceSheets.cpp UpgradeSheet::RequestSession,
-// POST /stripe/create-checkout-session) and Manage subscription in Settings
-// (SettingsPage.cpp SettingsPage::OpenCustomerPortal, POST /stripe/customer-portal).
+// POST /stripe/create-checkout-session), the upgrade sheet's card payment
+// report (made and kept by SubscriptionBalanceStore::ReportCardPayment, POST
+// /subscription/verify-stripe-checkout) and Manage subscription in Settings (SettingsPage.cpp
+// SettingsPage::OpenCustomerPortal, POST /stripe/customer-portal).
 // The rule is ur.io's (src/lib/paymentFailure.js):
 //
 // - a code with a line of its own reads that line alone, in the reader's
 //   language (already_subscribed, plan_unavailable and checkout_unavailable
-//   from a checkout; no_customer and store_unavailable from the billing portal)
+//   from a checkout; incorrect_cvc and card_declined from the card payment
+//   report; no_customer and store_unavailable from the billing portal)
 // - invalid_request (a defect of this app's request) and start_failed (a start
 //   to try again) read the screen's own line alone
 // - any other code, or none (an older server), reads the screen's own line
@@ -14,21 +17,35 @@
 //
 // The refusal's code is error.code as the server sent it (connect's
 // PurchaseError and SubscriptionError), kept by the sdk's
-// urnet::StripeCreateCheckoutSessionError and
-// urnet::StripeCreateCustomerPortalError; codes compare exactly. A guest's
-// guest_sign_in_required never gets here: the upgrade sheet sends a guest to
-// the add-sign-in flow first (GuestConversion.h PurchaseRefusalFor). A failure
-// with no answer from the server (the sdk's err) is not a refusal, and each
-// screen words it as before.
+// urnet::StripeCreateCheckoutSessionError, urnet::OnboardingError (the card
+// payment report's) and urnet::StripeCreateCustomerPortalError; codes compare
+// exactly. A guest's guest_sign_in_required never gets here: the upgrade sheet
+// sends a guest to the add-sign-in flow first (GuestConversion.h
+// PurchaseRefusalFor). A failure with no answer from the server (the sdk's
+// err) is not a refusal: each screen words it by the call's kind
+// (CallFailureWords.h, and the crypto invoice's below), never its text.
 //
 // WinRT/SDK-free so tools/payment-refusal-tests.cpp runs it on any host.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <optional>
 #include <string>
 #include <string_view>
 
+#include "ApiErrorKind.h"
+
 namespace urnw {
+
+// A Stripe yearly trial whose card failed its CVC check when it was attached
+// (the sdk's urnet::PurchaseErrorCodeIncorrectCvc): no trial, no Pro, and the
+// card was detached, so it is never charged. A new payment form tries again.
+inline constexpr std::string_view kPurchaseErrorCodeIncorrectCvc = "incorrect_cvc";
+// A Stripe trial whose card the bank declined at the trial's card check (a
+// temporary authorization, released at once; owner 2026-11-30; the sdk's
+// urnet::PurchaseErrorCodeCardDeclined): no trial, no Pro, nothing charged.
+// Another card tries again, as for incorrect_cvc.
+inline constexpr std::string_view kPurchaseErrorCodeCardDeclined = "card_declined";
 
 // The words for a refusal: the store key of the line, and the server's words
 // to show under it ("" for none).
@@ -44,6 +61,8 @@ inline PaymentRefusalText PaymentRefusalTextFor(std::string_view code,
   if (code == "already_subscribed") return {"site_payment_error_already_subscribed", ""};
   if (code == "plan_unavailable") return {"site_payment_error_plan_unavailable", ""};
   if (code == "checkout_unavailable") return {"checkout_error_unavailable", ""};
+  if (code == kPurchaseErrorCodeIncorrectCvc) return {"checkout_error_incorrect_cvc", ""};
+  if (code == kPurchaseErrorCodeCardDeclined) return {"checkout_error_card_declined", ""};
   if (code == "no_customer") return {"site_subscription_error_no_customer", ""};
   if (code == "store_unavailable") return {"site_subscription_error_store_unavailable", ""};
   if (code == "invalid_request" || code == "start_failed") return {std::string(screenKey), ""};
@@ -64,6 +83,65 @@ inline std::wstring PaymentRefusalMessage(std::wstring line, std::wstring_view d
   line += L"\n";
   line += detail;
   return line;
+}
+
+// ---- the card payment report ------------------------------------------------
+// The balance store reports a finished card payment by its Stripe id (the
+// sdk's Api::reportStripePurchase) and is called back once, with the server's
+// last answer. An answer that carries an error is a refusal unless it is a
+// credit, whatever its status (CardPaymentReport.h CardReportOutcomeFor, the
+// Linux app's rule; the sdk stops asking at such an answer): the server will
+// never credit the purchase, and says why (incorrect_cvc or card_declined
+// today, beside status invalid). Each of those reads its own line; any other
+// code reads the screen's own line with the server's words under it.
+//
+// The words for the error the sdk's answer carries (a
+// urnet::VerifyStorePurchaseResult, with an optional urnet::OnboardingError
+// beside its status), or none when it carries none.
+template <typename SdkResult>
+std::optional<PaymentRefusalText> PurchaseReportRefusalFor(const SdkResult& result,
+                                                           std::string_view screenKey) {
+  if (!result.error) return std::nullopt;
+  return PaymentRefusalTextFor(*result.error, screenKey);
+}
+
+// ---- the crypto invoice ------------------------------------------------------
+// The sdk's crypto invoice controller ends a start or a requote that did not
+// go through with its state's error_code and error_message
+// (urnet::CryptoInvoiceState; CryptoPaySdk.h). The upgrade sheet shows it
+// under the invoice (CryptoPayViews.cpp) and when a start fails
+// (BalanceSheets.cpp UpgradeSheet::RefuseCryptoStart).
+//
+// A start or requote whose call failed carries the call's kind as its code
+// (the sdk's ApiErrorKind*, ApiErrorKind.h), and its message is the call's
+// own text, Go's or a response body: the log's, never shown (owner decision
+// 5, 2026-12-15). So each kind reads a line alone:
+//   - outcome_unknown, in_progress: the invoice may have opened. Starting
+//     again returns the open invoice for the same coin and plan (the server
+//     reuses it), so the line says so (crypto_invoice_outcome_unknown).
+//   - retry_shortly: busy; not_sent: sign in again; failed: the screen's line.
+// No code with a message is an answer that could not be read: the screen's
+// line, without the message. Every other code is the server's refusal, by the
+// rule above with the screen's own line, something_went_wrong.
+inline constexpr const char* kCryptoInvoiceOutcomeUnknownKey = "crypto_invoice_outcome_unknown";
+
+inline PaymentRefusalText CryptoInvoiceFailureTextFor(std::string_view code,
+                                                      const std::string& message) {
+  constexpr std::string_view screenKey = "something_went_wrong";
+  if (code.empty() || code == apierror::kFailed) return {std::string(screenKey), ""};
+  if (apierror::MayHaveTakenEffect(code)) return {kCryptoInvoiceOutcomeUnknownKey, ""};
+  if (const char* shared = apierror::SharedKeyFor(code)) return {shared, ""};
+  return PaymentRefusalTextFor(code, message, screenKey);
+}
+
+// A refusal of the card itself ends the attempt wherever it is answered: the
+// sheet shows it with Try again instead of falling through to its next
+// checkout stage (payment sheet, then embedded checkout, then hosted), which
+// would only ask for a card again without saying why. Only the card payment
+// report answers one today (incorrect_cvc, card_declined); the payment sheet
+// and checkout session read it too, so a stage never swallows it.
+inline bool PaymentRefusalEndsAttempt(std::string_view code) {
+  return code == kPurchaseErrorCodeIncorrectCvc || code == kPurchaseErrorCodeCardDeclined;
 }
 
 }  // namespace urnw

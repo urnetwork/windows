@@ -3,6 +3,7 @@
 
 #include <chrono>
 #include <string_view>
+#include <utility>
 
 #include "Heartbeat.h"    // PublishedTunnelState — the lock-free state mirror
 #include "Log.h"
@@ -21,7 +22,9 @@ int64_t NowMillis() {
       .count();
 }
 
-// The tunnel is UP right now, read WITHOUT the session lock.
+// The tunnel is CAPTURED right now — Up, or Preparing, which since capture at
+// Connect (owner rule, 2026-12-16) is a captured session waiting for its first
+// proven provider — read WITHOUT the session lock.
 //
 // The heartbeat's mirror is the only lock-free reading of the tunnel's state in
 // this process, and it exists for exactly this reason: a connect attempt wedged
@@ -29,14 +32,18 @@ int64_t NowMillis() {
 // the condition the failsafe most needs to be able to judge. Status() would
 // block on the hang it is watching for.
 //
-// It answers `routes_installed` too, and that is not a shortcut. This watchdog
-// is started only after step 6/8 has installed the routes and is cancelled at
-// the TOP of StopLocked, before RevertMachineStateLocked runs — so for the whole
-// of its life the two facts coincide by construction, and the state mirror
-// leaving "up" is the first observable edge of either changing.
-bool TunnelIsUp() {
+// It answers `routes_installed` too, and that is not a shortcut. A tunnel
+// session reaches Preparing only once StartLocked's capture transaction has
+// installed the routes, this watchdog is started only after that, and it is
+// cancelled at the TOP of StopLocked, before RevertMachineStateLocked runs — so
+// for the whole of its life the two facts coincide by construction, and the
+// state mirror leaving "up" or "preparing" is the first observable edge of
+// either changing. An rpc-only session reports "rpc_only" and is never judged.
+bool TunnelIsCaptured() {
   const char* state = PublishedTunnelState();
-  return state != nullptr && std::string_view(state) == "up";
+  if (state == nullptr) return false;
+  const std::string_view published(state);
+  return published == "up" || published == "preparing";
 }
 
 }  // namespace
@@ -89,6 +96,8 @@ void TunnelWatchdog::Start(urnet::DeviceLocal* device,
     std::scoped_lock lock(stateMutex_);
     channel_ = channel;
     windowStatusSub_ = std::move(windowStatusSub);
+    // the network as the monitor last read it, before this session began
+    channel->networkAvailable.store(networkAvailable_);
   }
   ReplayCaptureNetworkEvent(channel->sessionReadiness,
       [this](const auto& session, int64_t eventMillis) {
@@ -110,12 +119,14 @@ void TunnelWatchdog::Start(urnet::DeviceLocal* device,
 
   LogInfo("watchdog: watching this tunnel — the sdk is sampled every {}ms, the "
           "verdict is recomputed every {}ms, and a network change is pushed to "
-          "the sdk at most once per {}ms. With the kill switch OFF a tunnel that "
-          "cannot carry traffic is turned off automatically rather than left "
-          "blocking this machine (no exit for {}s, or {}s of sending with "
-          "nothing coming back, or {}s of sdk silence). An account out of balance "
-          "is turned off for the sdk's silence only: its traffic stays in the "
-          "tunnel until the user acts.",
+          "the sdk at most once per {}ms. A tunnel that carries nothing (no exit "
+          "for {}s, or {}s of sending with nothing coming back) keeps its traffic "
+          "captured and is reconnected, kill switch on or off; only the user's "
+          "Disconnect ends it. {}s of sdk silence tears the session down with the "
+          "floor held, kill switch on or off, for the app to reconnect. An account "
+          "out of balance, or a device "
+          "the platform holds off for its network's client limit, is not even "
+          "reconnected: its traffic stays in the tunnel until the user acts.",
           settings_.sampleIntervalMillis, settings_.evaluateIntervalMillis,
           settings_.networkNotify.windowMillis, settings_.deadTunnel.deadSlowMillis / 1000,
           settings_.deadTunnel.deadFastMillis / 1000,
@@ -316,6 +327,18 @@ void TunnelWatchdog::NoteNetworkQualityEvent() {
   channel->wake.notify_all();
 }
 
+void TunnelWatchdog::NoteNetworkAvailable(bool available) {
+  std::shared_ptr<WatchdogChannel> channel;
+  {
+    std::scoped_lock lock(stateMutex_);
+    networkAvailable_ = available ? 1 : 0;
+    channel = channel_;
+  }
+  if (!channel || channel->cancelled.load()) return;
+  channel->networkAvailable.store(available ? 1 : 0);
+  channel->wake.notify_all();
+}
+
 void TunnelWatchdog::Fire(const std::shared_ptr<WatchdogChannel>& channel,
                           DeadTunnelReason reason) {
   DeadHandler handler;
@@ -362,17 +385,20 @@ void TunnelWatchdog::RunSampler(std::shared_ptr<WatchdogChannel> channel) {
   // someone read.
   static std::atomic<bool> exitsLogged{false};
   static std::atomic<bool> contractStatusLogged{false};
+  static std::atomic<bool> clientLimitLogged{false};
   bool windowLogged = false;
   int64_t probedNetworkMillis = -1;
   int64_t reportedGeneration = -1;
   int64_t reportedAdded = -1;
   int64_t reportedUsable = -1;
   std::string reportedReason;
+  OfflineReport offlineReport;
 
   int64_t nextSampleMillis = NowMillis();
   for (;;) {
     bool notifyDue = false;
     bool qualityNotifyDue = false;
+    bool reconnectDue = false;
     std::optional<CaptureNetworkEpoch> networkEvent;
     int64_t burst = 0;
     {
@@ -386,11 +412,12 @@ void TunnelWatchdog::RunSampler(std::shared_ptr<WatchdogChannel> channel) {
                                                  channel->qualityCoalescer);
       if (plan.waitMillis > 0) {
         channel->wake.wait_for(lock, std::chrono::milliseconds(plan.waitMillis), [&] {
-          return channel->cancelled.load() ||
+          return channel->cancelled.load() || channel->reconnectRequested ||
                  SamplerSleepInterrupted(plan, channel->coalescer, channel->qualityCoalescer);
         });
       }
       if (channel->cancelled.load()) return;
+      reconnectDue = std::exchange(channel->reconnectRequested, false);
       notifyDue = channel->coalescer.TakeDue(NowMillis());
       if (notifyDue && channel->sessionReadiness) {
         networkEvent = channel->sessionReadiness->PendingNetworkEvent();
@@ -402,6 +429,23 @@ void TunnelWatchdog::RunSampler(std::shared_ptr<WatchdogChannel> channel) {
 
     urnet::DeviceLocal* device = channel->device.load();
     if (device == nullptr) return;
+
+    // Whether there is any network at all, first and on each change, before
+    // the change it may come with: the sdk hides the slow internet notice
+    // while there is none, and the app's connect screen retries a failed
+    // connect when it comes back.
+    if (const std::optional<bool> offline = offlineReport.Take(channel->networkAvailable.load())) {
+      LogInfo("watchdog: telling the sdk the computer {} a network",
+              *offline ? "has no" : "has");
+      try {
+        device->setOffline(*offline);
+      } catch (const std::exception& e) {
+        LogWarn("watchdog: the sdk network-availability notification failed: {}", e.what());
+      }
+      if (channel->cancelled.load()) return;
+      device = channel->device.load();
+      if (device == nullptr) return;
+    }
 
     if (notifyDue) {
       LogInfo("watchdog: the os reported an ip/route change ({} event(s) "
@@ -433,6 +477,39 @@ void TunnelWatchdog::RunSampler(std::shared_ptr<WatchdogChannel> channel) {
       } catch (const std::exception& e) {
         LogWarn("watchdog: the sdk network-quality notification failed: {}",
                 e.what());
+      }
+      if (channel->cancelled.load()) return;
+      device = channel->device.load();
+      if (device == nullptr) return;
+    }
+
+    // A hold verdict's reconnect (DeadTunnelAction::HoldAndReconnect): the
+    // session keeps its capture, and the device rebuilds its connection to the
+    // destination it has, as the app's Retry does. Without a destination there
+    // is nothing to reconnect, and the pump holds the captured traffic until
+    // the app sets one (DestinationGate). With no network at all a rebuild
+    // cannot reach anything; the device is told it is offline, and the network
+    // coming back is a network change, which re-dials. Nothing from the sdk or
+    // the location is logged: an exception's text and a place are the user's.
+    if (reconnectDue) {
+      if (channel->networkAvailable.load() == 0) {
+        LogInfo("watchdog: hold: this computer has no network, so the traffic stays "
+                "held and the device is not reconnected until one returns");
+      } else {
+        try {
+          const std::optional<urnet::ConnectLocation> location = device->getConnectLocation();
+          if (location) {
+            LogInfo("watchdog: hold: the traffic stays captured; asking the sdk to "
+                    "rebuild its connection to the same destination");
+            device->reconnect(location);
+          } else {
+            LogInfo("watchdog: hold: no destination is set, so there is nothing to "
+                    "reconnect; captured traffic stays held until the app sets one");
+          }
+        } catch (const std::exception&) {
+          LogWarn("watchdog: hold: the sdk reconnect failed; the traffic stays "
+                  "captured and the next hold asks again");
+        }
       }
       if (channel->cancelled.load()) return;
       device = channel->device.load();
@@ -482,6 +559,12 @@ void TunnelWatchdog::RunSampler(std::shared_ptr<WatchdogChannel> channel) {
                                             [&] { return device->getContractStatus(); });
     if (channel->cancelled.load()) return;
     const auto balanceWindow = readWindow();
+    if (channel->cancelled.load()) return;
+    // The client limit hold (ClientLimitHold), off the same device the app's
+    // notice reads it from: whether the platform closed it for its network's
+    // concurrent client limit and the sdk holds it off the platform.
+    const auto clientLimitStatus = ReadSdkList(clientLimitLogged, "getClientLimitStatus",
+                                               [&] { return device->getClientLimitStatus(); });
     if (channel->cancelled.load()) return;
     std::optional<urnet::WindowStatus> before;
     if (readiness) before = readWindow();
@@ -545,6 +628,13 @@ void TunnelWatchdog::RunSampler(std::shared_ptr<WatchdogChannel> channel) {
           .providerAddedCount = balanceWindow->ProviderStateAdded,
       };
     }
+    if (clientLimitStatus) {
+      std::scoped_lock lock(channel->mutex);
+      channel->clientLimit = ClientLimitReading{
+          .sampled = true,
+          .exceeded = clientLimitStatus->Status == urnet::ClientLimitStatusExceeded,
+      };
+    }
 
     const int64_t now = NowMillis();
     channel->provenCount.store(proven);
@@ -600,11 +690,13 @@ void TunnelWatchdog::RunEvaluator(std::shared_ptr<WatchdogChannel> channel,
   }
   // Kept across every rebase below, for the life of this watch.
   OutOfBalanceHold outOfBalance;
+  ClientLimitHold clientLimit;
 
   for (;;) {
     int64_t connectionGeneration = 0;
     bool providerWindowMinSatisfied = true;
     BalanceReading balance;
+    ClientLimitReading clientLimitReading;
     {
       std::unique_lock lock(channel->mutex);
       if (channel->wake.wait_for(lock,
@@ -616,13 +708,24 @@ void TunnelWatchdog::RunEvaluator(std::shared_ptr<WatchdogChannel> channel,
       connectionGeneration = channel->connectionGeneration;
       providerWindowMinSatisfied = channel->providerWindowMinSatisfied;
       balance = channel->balance;
+      clientLimitReading = channel->clientLimit;
     }
     if (channel->cancelled.load()) return;
 
     const int64_t now = NowMillis();
 
     // Ahead of the freeze below: a resume restarts the windows, and tells nothing
-    // about the balance.
+    // about the balance or the client limit.
+    const ClientLimitStep clientLimitStep = clientLimit.Observe(clientLimitReading);
+    if (clientLimitStep == ClientLimitStep::Entered) {
+      LogWarn("watchdog: the platform holds this device off for its network's "
+              "concurrent client limit. Its traffic stays in the tunnel, and the "
+              "no-exit and no-inbound rules wait until the hold ends or the user "
+              "disconnects: turning the tunnel off here would let this machine's "
+              "traffic out in the clear, and the device that replaced this one "
+              "would dial the platform at once, past the hold. The app tells the "
+              "user.");
+    }
     const BalanceStep balanceStep = outOfBalance.Observe(balance);
     if (balanceStep == BalanceStep::Entered) {
       LogWarn("watchdog: this account is out of balance. Its traffic stays in the "
@@ -706,6 +809,26 @@ void TunnelWatchdog::RunEvaluator(std::shared_ptr<WatchdogChannel> channel,
       continue;
     }
 
+    // The device's client limit hold ended: it dials the platform again. The
+    // same fresh grace, for the same reason: nothing measured while it was held
+    // off says anything about the tunnel, and a refusal holds it again within
+    // seconds, inside the new windows.
+    if (clientLimitStep == ClientLimitStep::Released) {
+      LogInfo("watchdog: the device's client limit hold ended, so every failsafe "
+              "window starts again from now");
+      sessionStartMillis = now;
+      trafficStartMillis = now;
+      if (counters) {
+        traffic.Reset(counters->outbound.load(std::memory_order_relaxed),
+                      counters->inbound.load(std::memory_order_relaxed));
+      }
+      armed_.store(false, std::memory_order_relaxed);
+      millisToFailsafe_.store(0, std::memory_order_relaxed);
+      connectionEpoch.Observe(connectionGeneration,
+                              providerWindowMinSatisfied);
+      continue;
+    }
+
     // Terminal callback, exactly like the dead-tunnel verdict below. It may
     // replace this watchdog or tear the session down; nothing may touch this
     // object afterwards. A stale ticket starts a fresh preparing watcher.
@@ -765,8 +888,8 @@ void TunnelWatchdog::RunEvaluator(std::shared_ptr<WatchdogChannel> channel,
     }
 
     DeadTunnelSignals signals;
-    signals.tunnelUp = TunnelIsUp();
-    signals.routesInstalled = signals.tunnelUp;  // see TunnelIsUp
+    signals.tunnelUp = TunnelIsCaptured();
+    signals.routesInstalled = signals.tunnelUp;  // see TunnelIsCaptured
     signals.upSinceMillis = sessionStartMillis;
     signals.trafficStartMillis = trafficStartMillis;
     signals.providerWindowReady = connectionEpoch.FastVerdictEligible();
@@ -781,6 +904,7 @@ void TunnelWatchdog::RunEvaluator(std::shared_ptr<WatchdogChannel> channel,
     signals.lastInboundMillis = traffic.lastInboundMillis();
     signals.outboundSinceInbound = traffic.outboundSinceInbound();
     signals.outOfBalance = outOfBalance.held();
+    signals.clientLimitHeld = clientLimit.held();
 
     const DeadTunnelVerdict verdict = Evaluate(signals, now, channel->settings.deadTunnel);
     armed_.store(verdict.armed, std::memory_order_relaxed);
@@ -790,14 +914,13 @@ void TunnelWatchdog::RunEvaluator(std::shared_ptr<WatchdogChannel> channel,
     // ---- the loud block ----------------------------------------------------
     //
     // Same register as "tunnel: this machine's network is BACK", because it is
-    // the same kind of moment: the service is about to change what this machine
-    // can reach, and the operator has to be able to read WHY off the log
-    // without reconstructing it.
+    // the same kind of moment: the operator has to be able to read WHY off the
+    // log without reconstructing it.
     LogError("watchdog: ======== THIS TUNNEL IS NOT CARRYING TRAFFIC ========");
     // Every age is measured from sessionStartMillis, not from the session's own
     // start: after a freeze rebase they are ages within the stretch this thread
     // was actually awake for, and those are the only ones the verdict used.
-    LogError("watchdog: {} ({}). Session up {}s, watched for {}s; sdk last "
+    LogError("watchdog: {} ({}). Session watched {}s, this stretch {}s; sdk last "
              "answered {}ms ago reporting {} exit(s), {} proven; last proven "
              "{}ms ago; last packet IN from the tunnel {}ms ago; {} packet(s) "
              "sent since then.",
@@ -808,14 +931,45 @@ void TunnelWatchdog::RunEvaluator(std::shared_ptr<WatchdogChannel> channel,
              detail::AgeSince(signals.lastProvenMillis, sessionStartMillis, now),
              detail::AgeSince(signals.lastInboundMillis, trafficStartMillis, now),
              signals.outboundSinceInbound);
-    LogError("watchdog: stopping the tunnel through the ORDINARY teardown. With "
-             "the kill switch OFF this gives the machine its internet back — "
-             "leaving it blocked by a tunnel that cannot carry is the one "
-             "outcome this service must never produce. With the kill switch ON "
-             "the policy narrows to ARMED instead and the machine STAYS "
-             "blocked, because that is what the setting promises; turning the "
-             "switch off lifts it immediately. NOTHING IS RECONNECTED "
-             "AUTOMATICALLY — the next attempt is the user's.");
+
+    // ---- a hold: the capture stays, the device reconnects ------------------
+    //
+    // The owner's rule (2026-12-16): a connected session holds its traffic until
+    // a provider is available, kill switch on or off, and only the user's
+    // Disconnect ends it. So the two traffic rules end here, not in a teardown:
+    // the sampler is asked to reconnect the device (this thread never calls the
+    // sdk), and every window starts again, as after a freeze. That rebase is
+    // also the bound on how often it asks: NoExit cannot fire again for its
+    // whole window, and NoInbound not until the rebuilt connection has formed
+    // and then its own window has passed. The watchdog keeps watching, so a
+    // wedged sdk is still turned off.
+    if (DeadTunnelActionFor(verdict.reason) == DeadTunnelAction::HoldAndReconnect) {
+      LogError("watchdog: HOLDING: the traffic stays in the tunnel, kill switch on or "
+               "off, and the sdk is asked to reconnect; every window starts again. "
+               "Only the user's Disconnect ends this session, and the app tells "
+               "them they are waiting for a provider.");
+      {
+        std::scoped_lock lock(channel->mutex);
+        channel->reconnectRequested = true;
+      }
+      channel->wake.notify_all();
+      sessionStartMillis = now;
+      trafficStartMillis = now;
+      if (counters) {
+        traffic.Reset(counters->outbound.load(std::memory_order_relaxed),
+                      counters->inbound.load(std::memory_order_relaxed));
+      }
+      armed_.store(false, std::memory_order_relaxed);
+      millisToFailsafe_.store(0, std::memory_order_relaxed);
+      connectionEpoch.Observe(connectionGeneration, providerWindowMinSatisfied);
+      continue;
+    }
+
+    LogError("watchdog: stopping the tunnel through the ORDINARY teardown: the sdk "
+             "no longer answers, so no reconnect inside it can reach the tunnel. "
+             "This teardown is the service's own, so the floor HOLDS (armed), kill "
+             "switch on or off: this machine's traffic stays blocked until the app "
+             "starts a new session or the user disconnects.");
 
     // THE LAST STATEMENT OF THIS THREAD, AND THAT IS A SAFETY PROPERTY.
     //

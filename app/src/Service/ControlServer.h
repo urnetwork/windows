@@ -27,6 +27,9 @@ class ControlServer {
   // narrows the sequence and can never widen it, including past the rpc-only
   // clamp when both are set.
   void SetStopAfterStep(int step) { tunnel_.SetStopAfterStep(step); }
+  // The kept kill switch at start, before the pipe serves
+  // (TunnelController::RestoreKillSwitchFloor).
+  void RestoreKillSwitchFloor() { tunnel_.RestoreKillSwitchFloor(); }
 
   bool Start();
   void Stop();

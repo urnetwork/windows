@@ -61,7 +61,25 @@ ExtenderPanelModel ExtenderPanelModelFor(const ExtenderStatusView& status) {
     mark.colorHex = extenderInfo.colorHex;
     model.activeMarks.push_back(std::move(mark));
   }
+  model.noExtenderReachable = status.noExtenderReachable;
   return model;
+}
+
+// ---- the always use extenders switch ----------------------------------------
+
+AlwaysUseExtendersToggle AlwaysUseExtendersToggle::Seeded(bool value) const {
+  return AlwaysUseExtendersToggle{.on = value, .held = value};
+}
+
+AlwaysUseExtendersToggle AlwaysUseExtendersToggle::Tapped(bool value) const {
+  return AlwaysUseExtendersToggle{.on = value, .held = value};
+}
+
+AlwaysUseExtendersToggle AlwaysUseExtendersToggle::WithStatus(bool statusValue) const {
+  if (!held || *held == statusValue) {
+    return AlwaysUseExtendersToggle{.on = statusValue, .held = std::nullopt};
+  }
+  return *this;
 }
 
 // ---- the settings form ------------------------------------------------------
@@ -157,7 +175,8 @@ ControlDohSaveOutcome ControlDohSaveOutcomeFor(std::string_view errorId) {
   }
   outcome.saved = true;
   outcome.messageKey = "control_doh_urls_saved";
-  outcome.nextConnectNote = true;
+  // no next-connect note: a running session takes the servers in place
+  // (set_ingress_dns, and the sdk's device remote)
   return outcome;
 }
 
@@ -387,6 +406,9 @@ ExtenderProvideStatusView ExtenderProvideGuessFor(const ExtenderProvideStatusVie
   // the speed tests switch under it keeps its place and its position
   guess.measurementsEnabled = current.measurementsEnabled;
   guess.measurementsServiceWritable = current.measurementsServiceWritable;
+  // and so does the router port mapping switch under that
+  guess.provideExtenderPortMapping = current.provideExtenderPortMapping;
+  guess.portMappingServiceWritable = current.portMappingServiceWritable;
   return guess;
 }
 
@@ -426,6 +448,61 @@ ExtenderProvideWriteRoute SpeedTestsWriteRouteFor(bool sessionDevice,
 ExtenderProvideStatusView SpeedTestsGuessFor(const ExtenderProvideStatusView& current, bool on) {
   ExtenderProvideStatusView guess = current;
   guess.measurementsEnabled = on;
+  return guess;
+}
+
+// ---- the router port mapping switch -------------------------------------------
+
+PortMappingRowModel PortMappingRowModelFor(const ExtenderProvideStatusView& view) {
+  PortMappingRowModel model;
+  // under the speed tests switch, never without it, and for the provider-only
+  // device's status only when the service takes this setting's write as well
+  model.visible = SpeedTestsRowModelFor(view).visible &&
+                  (!view.providerOnly || view.portMappingServiceWritable);
+  model.on = view.provideExtenderPortMapping;
+  // the line under it, only under a switch that shows and is on, from what the
+  // role last reported; off, no role and a state this build does not know say
+  // nothing of what the router did, so they read as no line
+  if (!model.visible || !model.on) return model;
+  const std::string_view state = view.portMapping;
+  if (state == kExtenderPortMappingNotNeeded) {
+    model.statusKey = "extender_port_mapping_not_needed";
+  } else if (state == kExtenderPortMappingMapping) {
+    model.statusKey = "extender_port_mapping_mapping";
+  } else if (state == kExtenderPortMappingFailed) {
+    model.statusKey = "extender_port_mapping_failed";
+  } else if (state == kExtenderPortMappingMapped) {
+    // the sdk's two texts fill the line; without either it would name no
+    // ports or print empty parentheses, so it shows nothing instead
+    if (view.portMappingPorts.empty() || view.portMappingMethodName.empty()) return model;
+    model.statusKey = "extender_port_mapping_mapped";
+    model.statusPorts = view.portMappingPorts;
+    model.statusMethod = view.portMappingMethodName;
+  }
+  return model;
+}
+
+ExtenderProvideWriteRoute PortMappingWriteRouteFor(bool sessionDevice,
+                                                   const ExtenderProvideStatusView& shown) {
+  if (sessionDevice) return ExtenderProvideWriteRoute::Device;
+  // exactly the status the switch shows over with no session: the one the
+  // speed tests switch's write goes to the service for, when the service takes
+  // this write too
+  if (SpeedTestsWriteRouteFor(false, shown) == ExtenderProvideWriteRoute::Service &&
+      shown.portMappingServiceWritable) {
+    return ExtenderProvideWriteRoute::Service;
+  }
+  return ExtenderProvideWriteRoute::None;
+}
+
+ExtenderProvideStatusView PortMappingGuessFor(const ExtenderProvideStatusView& current, bool on) {
+  ExtenderProvideStatusView guess = current;
+  guess.provideExtenderPortMapping = on;
+  // the role the report was of is being replaced: no line until the next
+  // pushed status says what the router does for the new one
+  guess.portMapping.clear();
+  guess.portMappingMethodName.clear();
+  guess.portMappingPorts.clear();
   return guess;
 }
 

@@ -38,8 +38,7 @@ func TestProtocolHandlerTheRegistration(t *testing.T) {
 		`#pragma comment(lib, "advapi32.lib")`,
 		"constexpr protocol::Policy kPolicy{.adoptOtherUrnetworkExe = true};")
 	// nothing there is not the same as not being able to look: only a key or a value that is not there is absent, and a
-	// value that could not be read says so (readable) instead of reading as an empty key. (The functions that use these
-	// are pinned whole in ur_io_approval_exact_test.go.)
+	// value that could not be read says so (readable) instead of reading as an empty key
 	provideRequire(t, "ProtocolHandler.cpp", glue,
 		"bool IsAbsent(LONG status) { return status == ERROR_FILE_NOT_FOUND || status == ERROR_PATH_NOT_FOUND; }",
 		"bool readable = true;")
@@ -78,20 +77,13 @@ func TestProtocolHandlerTheRegistration(t *testing.T) {
 	}
 }
 
-// The calls: the registration is written when an attempt starts, before the browser is opened (only
-// BeginApproval calls EnsureProtocolHandler, and a false answer ends the attempt), and brought up to
-// date at each launch (only Start calls RefreshProtocolHandler, once). Nothing else registers the scheme:
-// the installer is not touched (the MSI keeps its machine key) and no other source writes the key.
+// The calls: a registration an earlier build wrote is brought up to date at each launch (only Start calls
+// RefreshProtocolHandler, once, after "Launch URnetwork on system startup" is refreshed). Nothing writes a new
+// one since the browser approval was removed (owner, 2026-12-09): the registration's other entries are
+// AppController's alone to call, and the installer is not touched (the MSI keeps its machine key) and no other
+// source writes the key.
 func TestProtocolHandlerCallSites(t *testing.T) {
 	controller := stripComments(lf(readAppSource(t, "AppController.cpp")))
-	begin := definitionBody(t, "AppController.cpp", controller, "std::optional<approval::Slot::View> AppController::BeginApproval() {")
-	signOutRequireInOrder(t, "AppController::BeginApproval", begin,
-		regexp.QuoteMeta("if (!EnsureProtocolHandler()) {"),
-		regexp.QuoteMeta("return std::nullopt;"),
-		regexp.QuoteMeta("approval::FreshKeyPair(approval::NewKeyPair)"))
-	if count := strings.Count(controller, "EnsureProtocolHandler()"); count != 1 {
-		t.Errorf("AppController.cpp calls EnsureProtocolHandler %d times; an attempt's start alone does", count)
-	}
 	if count := strings.Count(controller, "RefreshProtocolHandler();"); count != 1 {
 		t.Errorf("AppController.cpp calls RefreshProtocolHandler %d times; Start alone does, once", count)
 	}
@@ -104,7 +96,7 @@ func TestProtocolHandlerCallSites(t *testing.T) {
 		}
 		for _, call := range []string{"EnsureProtocolHandler(", "RefreshProtocolHandler(", "ProtocolHandlerStatus("} {
 			if strings.Contains(code, call) && name != "App/AppController.cpp" {
-				t.Errorf("%s calls %s: the per-user handler is written by an attempt's start, brought up to date at launch and asked about by the offer, from AppController alone", name, call)
+				t.Errorf("%s calls %s: the per-user handler is brought up to date at launch, from AppController alone", name, call)
 			}
 		}
 		if strings.Contains(code, "Software\\\\Classes") && name != "Common/ProtocolRegistration.h" {
@@ -112,16 +104,8 @@ func TestProtocolHandlerCallSites(t *testing.T) {
 		}
 	}
 	if strings.Contains(controller, "RemoveProtocolHandler(") {
-		t.Error("AppController.cpp removes the handler: there is no Settings row for it, the README says how to do it by hand")
+		t.Error("AppController.cpp removes the handler: there is no Settings row for it, README.md says how to do it by hand")
 	}
-	// a key that starts another program is left alone, and then the action is not offered: the offer asks the registration
-	// where it stands, once, and the only caller of that question is AppController::ApprovalOfferedIn (the decision for a network
-	// that has been read: ApprovalOffered and BeginApproval both ask it)
-	if count := strings.Count(controller, "ProtocolHandlerStatus()"); count != 1 {
-		t.Errorf("AppController.cpp asks ProtocolHandlerStatus() %d times; ApprovalOfferedIn does, once", count)
-	}
-	offered := definitionBody(t, "AppController.cpp", controller, "bool AppController::ApprovalOfferedIn(const approval::Network& network) {")
-	provideRequire(t, "AppController::ApprovalOfferedIn", offered, "switch (ProtocolHandlerStatus()) {")
 	// the installer is not touched: it registers the machine key and nothing more
 	data, err := os.ReadFile(filepath.Join(repositoryRoot(t), "app", "installer", "Package.wxs"))
 	if err != nil {
@@ -133,9 +117,10 @@ func TestProtocolHandlerCallSites(t *testing.T) {
 	}
 }
 
-// The portable zip's README says what the browser will ask, what the app registered, and how to take it
-// away. It is an expandable here-string in a script that must read the same under Windows PowerShell 5.1
-// (which reads an unmarked file as cp1252) and pwsh: ASCII only, and no '$' or backtick in the new lines.
+// The portable zip's README is an expandable here-string in a script that must read the same under Windows
+// PowerShell 5.1 (which reads an unmarked file as cp1252) and pwsh: ASCII only. It offers no browser sign-in
+// that registers urnetwork:// for the user, because no build does: the repository's README says where a per-user
+// key an earlier build wrote lives, and that an MSI uninstall leaves it.
 func TestProtocolHandlerReadmeSaysHowToRemoveIt(t *testing.T) {
 	path := filepath.Join(repositoryRoot(t), "app", "tools", "package-portable.ps1")
 	data, err := os.ReadFile(path)
@@ -154,22 +139,13 @@ func TestProtocolHandlerReadmeSaysHowToRemoveIt(t *testing.T) {
 		t.Fatal("package-portable.ps1 no longer builds its README from a here-string; update this contract")
 	}
 	readme := script[start:end]
-	provideRequire(t, "the portable zip's README", readme, `"Open URnetwork?"`, "reg delete HKCU\\Software\\Classes\\urnetwork /f", "current Windows user only")
-	// the lines added for the browser sign-in carry nothing PowerShell would expand, and say that the button they describe
-	// is off until the approval page is live: this build's testers are not promised a button the build does not show
-	first := strings.Index(readme, `If this build offers "Continue in browser"`)
-	last := strings.Index(readme, "Updating\n--------")
-	if first < 0 || last < first {
-		t.Fatal("the README's browser sign-in paragraph is missing")
+	for _, gone := range []string{"Continue in browser", "approval page", "Copy button"} {
+		if strings.Contains(readme, gone) {
+			t.Errorf("the portable zip's README still describes the removed browser approval (%q)", gone)
+		}
 	}
-	paragraph := readme[first:last]
-	if strings.ContainsAny(paragraph, "$`") {
-		t.Errorf("the README's browser sign-in paragraph has a '$' or a backtick, which the here-string would expand:\n%s", paragraph)
-	}
-	provideRequire(t, "the README's browser sign-in paragraph", paragraph, "switched off until the approval page is live", "Copy button")
-	// and the repository's README says where the per-user key is and that an uninstall leaves it
 	repoReadme := lf(readFileOrFail(t, filepath.Join(repositoryRoot(t), "README.md")))
-	provideRequire(t, "README.md", repoReadme, "reg delete HKCU\\Software\\Classes\\urnetwork /f", "an MSI uninstall does not")
+	provideRequire(t, "README.md", repoReadme, "reg delete HKCU\\Software\\Classes\\urnetwork /f", "an MSI uninstall")
 }
 
 func readFileOrFail(t *testing.T, path string) string {

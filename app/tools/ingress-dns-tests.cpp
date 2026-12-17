@@ -236,7 +236,7 @@ void TestReply() {
   // the extender reset's fields stay its own
   Check(!busyBack.reset && !busyBack.reset_busy,
         "reply: the verb's busy is not the extender reset's");
-  Check(kProtocolVersion == 4, "wire: no protocol bump for the verb and its fields");
+  Check(kProtocolVersion == 5, "wire: no protocol bump for the verb and its fields");  // 5 is capture at Connect, not this verb
 }
 
 SpaceKey Key(std::optional<std::string> hostName, std::optional<std::string> envName) {

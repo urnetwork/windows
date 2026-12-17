@@ -81,8 +81,15 @@ nlohmann::json ControlServer::Handle(const nlohmann::json& request) {
       PushState();
     } else if (type == proto::msg::kStopTunnel) {
       // The user's disconnect: the session's device may stay, providing
-      // (TunnelController::Disconnect). The service's own stop closes it.
-      tunnel_.Disconnect();
+      // (TunnelController::Disconnect). The service's own stop closes it. With
+      // `hold`, the app's own teardown while the user is connected: the floor
+      // holds for the app's reconnect, kill switch on or off
+      // (TunnelController::Hold; owner rule, 2026-12-16).
+      if (request.get<proto::StopTunnel>().hold) {
+        tunnel_.Hold();
+      } else {
+        tunnel_.Disconnect();
+      }
       reply.ok = true;
       reply.status = tunnel_.Status();
       PushState();
@@ -204,6 +211,17 @@ nlohmann::json ControlServer::Handle(const nlohmann::json& request) {
       proto::SetMeasurementsEnabled req = request.get<proto::SetMeasurementsEnabled>();
       std::string error;
       reply.ok = tunnel_.SetMeasurementsEnabled(req.measurements_enabled, error);
+      reply.error = error;
+    } else if (type == proto::msg::kSetProvideExtenderPortMapping) {
+      // The router port mapping switch while disconnected (TunnelController::
+      // SetProvideExtenderPortMapping), on this pipe under its access rule like
+      // the Extender switch's. A request without the value throws out of the
+      // get<> as a failed reply, so nothing opens a port the user did not ask
+      // for; the next get_provider_stats carries the setting.
+      proto::SetProvideExtenderPortMapping req =
+          request.get<proto::SetProvideExtenderPortMapping>();
+      std::string error;
+      reply.ok = tunnel_.SetProvideExtenderPortMapping(req.provide_extender_port_mapping, error);
       reply.error = error;
     } else if (type == proto::msg::kResetExtenders) {
       // "Reset extenders" in the app's Account > Extenders (TunnelController::

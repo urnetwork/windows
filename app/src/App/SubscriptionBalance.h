@@ -9,10 +9,30 @@
 // checkout leaves the window visible behind the browser, so the clock must
 // also stop on focus loss while the user is off paying.
 //
-// Pro is readable OFFLINE from the stored jwt (LocalState::parseByJwt), which
-// seeds the snapshot at login; the server is the source of truth afterwards,
-// and the jwt is refreshed whenever the two disagree in either direction
-// (an upgrade and a lapse both go stale in the token).
+// It also makes the card payment report and keeps the newest attempt's refusal
+// past the upgrade sheet (CardPaymentReport.h), so a refusal that lands after
+// the buyer closed the sheet shows the next time Get Pro opens.
+//
+// And it keeps the session's subscription state (SubscriptionState.h): the
+// sdk's urnet::SubscriptionStateTracker, made at Start with the session's Api,
+// fed every balance a fetch reads, and closed at Stop. Its state rides the
+// snapshot (BalanceSnapshot::subscriptionState): the payment failed notice and
+// the free trial's line. Each change fires the subscription state handler,
+// which applies the trial reminder's plan (AppController).
+//
+// Pro is the sdk's decision (urnet::SubscriptionProTracker): readable OFFLINE
+// from the stored jwt's claim, which seeds the snapshot at login, and the
+// server's answer from the first fetch on. When the two disagree (an upgrade
+// and a lapse both go stale in the token) the jwt is refreshed once per
+// stored jwt: the refresh renews the client token, not the stored network
+// jwt, so taking Pro from the unchanged claim on the refresh flipped the plan
+// back on every background poll and asked for a refresh on every one
+// (support inbox 8211).
+//
+// The plan shown (snapshot.planView) is the same decision. Before the server
+// answers, a claim of Free is not shown as Free, since the claim stays Free
+// after a purchase until the network jwt renews: the plan reads Loading, or
+// Failed once a fetch failed, and offers no upgrade (support inbox 4074).
 //
 // Threading: all public methods run on the UI thread; SDK callbacks marshal
 // back through the DispatcherQueue. The change handler fires on the UI thread.
@@ -20,6 +40,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <chrono>
 #include <cstdint>
 #include <functional>
 #include <optional>
@@ -28,13 +49,14 @@
 
 #include <winrt/Microsoft.UI.Dispatching.h>
 
+#include "CardPaymentReport.h"
 #include "ConfirmationPollGate.h"
 #include "CryptoPayPresentation.h"
-#include "PaymentPastDue.h"
+#include "DataPlanAlerts.h"
+#include "PlanView.h"
 #include "PricePresentation.h"
-#include "ReferralCodeState.h"
-#include "ReferralTotalsState.h"
 #include "SdkHost.h"
+#include "SubscriptionState.h"
 
 namespace urnw {
 
@@ -45,9 +67,14 @@ struct BalanceSnapshot {
   int64_t availableByteCount = 0;
   int64_t startBalanceByteCount = 0;  // the "daily data balance" row
   bool isPro = false;
+  // What the plan card shows (PlanView.h), from the sdk's decision: Pro or
+  // Free as the server answered (Pro also by the stored jwt's claim before it
+  // does), else Loading or Failed, never Free. isPro is its being Pro.
+  planview::PlanView planView = planview::PlanView::Loading;
   // the current subscription's store family (urnet::classifySubscriptionStore:
-  // "stripe", "apple", "google", "crypto" for a one-time USDC, Zcash or Monero
-  // year, "other"), "" without a subscription
+  // "stripe", "apple", "google", "crypto" for a year paid once in a coin,
+  // "gift" for a gift code's year of Pro, "other"), "" without a subscription.
+  // A gift gives way to another store that is still active (PlanStoreFamily).
   std::string subscriptionStoreFamily;
   bool guest = false;
   bool loaded = false;  // at least one successful fetch this session
@@ -55,24 +82,73 @@ struct BalanceSnapshot {
   // The plan response's price tier (standard/regional, from the storefront
   // country the server resolved), the network's welcome offer and the
   // in-app offer experiment's assignment (mmm/onboarding/PLAN.md). Defaults
-  // until fetched.
+  // until fetched. The tier's yearly trial is the Stripe prices' instead
+  // (FetchStripeTrial): 0 until they answer.
   PriceTierView tier;
   OfferView offer;
+  // The welcome offer was issued to the network: the plan response carried it,
+  // in any state, or an issue answered with it (SetOffer). The out-of-data
+  // upsell issues it only when it never was (DataPlanAlerts.h).
+  bool offerIssued = false;
+  // this session asked to issue it from out_of_data (NoteOfferIssueTried),
+  // answered or not: it is not asked again
+  bool offerIssueTried = false;
   std::string offerVariant;       // offer.in_app variant ("" when unassigned)
   std::string offerExperimentId;
   // The coins the server sells now (crypto-pay CONTRACT §2.2 crypto_assets),
-  // what the payment-method rows offer (cryptopay::PaymentMethodsFor). Empty
+  // what the payment-method rows offer (cryptopay::PaymentTabsFor). Empty
   // from an older server and with every coin switched off, which keeps every
   // billing surface exactly as it was.
   urnet::CryptoPaymentAssetList cryptoAssets;
+  // The coins that are on but cannot be quoted now
+  // (crypto_unavailable_assets), which the rows show greyed, "Temporarily
+  // unavailable", beside the others instead of leaving out. Empty from a
+  // server before 2026-11-10.
+  urnet::CryptoPaymentAssetList cryptoUnavailableAssets;
   // The network's latest one-time crypto credit still in its grace
   // (crypto_term): the renewal notice's dates. Empty when there is none.
   cryptopay::CryptoTermView cryptoTerm;
-  // A Stripe renewal that did not go through and is still being retried
-  // (payment_past_due): the past-due notice shows exactly while it is
-  // present. Absent from an older server.
-  pastdue::PaymentPastDueView paymentPastDue;
+  // A Pro plan's windows as GET /subscription/details reads them (their ends
+  // and whether their stores renew them), and whether a read answered this
+  // session: with the crypto term, the facts of the Pro ending notice
+  // (DataPlanAlerts.h, ProEndingEnd). Read for a Pro plan only.
+  std::vector<planalerts::ProWindow> proWindows;
+  bool proWindowsRead = false;
+  // The sdk's subscription state (SubscriptionState.h): the payment failed
+  // notice while a store retries a payment, and the free trial's status. Not
+  // the raw balance: the tracker decides both, from every balance and the
+  // details it reads. Nothing until it has.
+  substate::SubscriptionStateView subscriptionState;
 };
+
+// When this plan's Pro ends without renewing (planalerts::NonRenewingProEnd),
+// unix seconds: from the details' windows current at `nowUnix`, and the crypto
+// term's grace end when it can stand alone. nullopt when any current window
+// renews (P21), or with nothing known.
+std::optional<int64_t> ProEndingEnd(BalanceSnapshot const& snapshot, int64_t nowUnix);
+
+// That end is a coin's year's (planalerts::ProEndIsCoinYear): never asked to
+// renew before its paid term ends (planalerts::ProEndingDue, P8).
+bool ProEndingIsCoinYear(BalanceSnapshot const& snapshot, int64_t nowUnix);
+
+// Pro ending is due now (planalerts::ProEndingDue): from 14 days before that
+// end, on a Pro plan, and for a coin's year not before the paid term the
+// balance's crypto_term names has ended (none read: never).
+bool ProEndingDueAt(BalanceSnapshot const& snapshot, int64_t nowUnix);
+
+// That end may post the tray's notification (planalerts::ProEndNotifies, P7):
+// a gift, a manual grant or a store's window ends then, never a coin's year
+// or x402 alone.
+bool ProEndingNotifiesFor(BalanceSnapshot const& snapshot, int64_t nowUnix);
+
+// The words of the data and plan alerts (DataPlanAlerts.h): the low data
+// body, with the free data left and when it refreshes (the notice's, with its
+// Get Pro line, and the tray notification's own, with no Pro line: owner
+// decision 12, 2026-12-16), and the Pro ending title, with its end's date in
+// the user's locale and time zone, the notices' and the tray's alike.
+std::wstring DataLowBodyText(BalanceSnapshot const& snapshot);
+std::wstring DataLowNotificationBodyText(BalanceSnapshot const& snapshot);
+std::wstring ProEndingTitleText(int64_t endUnix);
 
 // Confirmation-poll state, for the upgrade flow UI.
 struct BalancePollState {
@@ -81,29 +157,10 @@ struct BalancePollState {
   // slow payment webhook). The purchase is still likely to land: the background
   // poll and the next launch pick it up. The UI must say so instead of spinning.
   bool timedOut = false;
-};
-
-// The referral program's numbers. The server's pro.yml is the single source of
-// truth and GET /account/referral-code carries them with the code
-// (max_referrals, bonus_per_referral_bytes, referred_bonus_bytes,
-// bonus_period_seconds), so every app prints the same cap and bonus. The
-// defaults only cover the moment before the first fetch and a server that
-// reports no terms.
-struct ReferralTerms {
-  int64_t maxReferrals = 20;
-  int64_t bonusGibPerDay = 3;
-  int64_t referredBonusGibPerDay = 3;
-
-  // how many of the network's referrals it is paid for
-  int64_t PaidReferrals(int64_t totalReferrals) const {
-    if (totalReferrals <= 0) return 0;
-    if (0 < maxReferrals && maxReferrals < totalReferrals) return maxReferrals;
-    return totalReferrals;
-  }
-  // the GiB/day the network earns from its referrals
-  int64_t EarnedGibPerDay(int64_t totalReferrals) const {
-    return PaidReferrals(totalReferrals) * bonusGibPerDay;
-  }
+  // The newest purchase attempt's refused card payment (CardPaymentReport.h),
+  // kept past the upgrade sheet: an open sheet shows it at once, and the next
+  // Get Pro shows it on its products with Try again. Never for a Pro account.
+  std::optional<CardRefusal> cardRefusal;
 };
 
 // A batch of newly observed referrals for the local network. `isFirst` marks
@@ -119,6 +176,8 @@ class SubscriptionBalanceStore {
   using ChangeHandler =
       std::function<void(BalanceSnapshot const&, BalancePollState const&)>;
   using ReferralCelebrationHandler = std::function<void(ReferralCelebration const&)>;
+  using LowDataWarningHandler = std::function<void(urnet::LowDataWarning const&)>;
+  using LowDataWarningEndedHandler = std::function<void()>;
 
   explicit SubscriptionBalanceStore(SdkHost& sdk) : sdk_(sdk) {}
   ~SubscriptionBalanceStore();
@@ -127,6 +186,16 @@ class SubscriptionBalanceStore {
   void Initialize(winrt::Microsoft::UI::Dispatching::DispatcherQueue queue);
 
   void SetChangeHandler(ChangeHandler h) { onChange_ = std::move(h); }
+  // A loaded balance the sdk says to warn about: little data is left (once per
+  // threshold per balance period, SdkHost::LowDataWarningForBalance). Fires on
+  // the UI thread, after the change handler of the same balance.
+  void SetLowDataWarningHandler(LowDataWarningHandler h) { onLowDataWarning_ = std::move(h); }
+  // A loaded balance with new data since the last warning showed: the warning
+  // is over (SdkHost::LowDataWarningEndedForBalance). Fires on the UI thread
+  // with each such balance, after the change handler of the same balance.
+  void SetLowDataWarningEndedHandler(LowDataWarningEndedHandler h) {
+    onLowDataWarningEnded_ = std::move(h);
+  }
   // Stop/start every timer with window visibility (shown and not minimized).
   // A confirmation pauses with the window, and showing it again fires an
   // immediate poll with the banked budget. Re-showing also always fetches
@@ -150,18 +219,22 @@ class SubscriptionBalanceStore {
   void Stop();
   // Fetch now (navigating to the account panel, window shown, redeem success).
   void Refresh();
-  // Fetch now for a start connect (BalanceGate.h, FetchBalance) and call
-  // `settled` once the fetch has settled: succeeded, failed, or not back
-  // within kStartConnectFetchTimeoutMs. Waiters share one fetch.
+  // Fetch now and call `settled` once the fetch has settled: succeeded,
+  // failed, or not back within kFetchSettleTimeout. Waiters share one fetch.
+  // (A start connect waits on the sdk's own read instead: its start gate,
+  // SdkHost::AdmitStartConnect.)
   void FetchThen(std::function<void()> settled);
+  // How long a FetchThen waiter waits for the fetch before it runs without it:
+  // 5 s, a read that is slower than that is not coming soon.
+  static constexpr std::chrono::milliseconds kFetchSettleTimeout{5'000};
   // steady clock, when a fetch last settled (0 = never this session)
   int64_t FetchSettledAtMillis() const { return fetchSettledAtMillis_; }
 
-  // Re-derive Pro from the (freshly refreshed) jwt. Wired to the sdk's jwt-refresh
-  // listener so a mid-session Pro change -- notably a Pro->free lapse a Pro
-  // network's paused poll would miss -- is reflected right away, and so the jwt's
-  // Pro claim (jwtPro_) advances only when a refresh actually lands. Must be called
-  // on the UI thread (AppController marshals it via OnUi).
+  // Hand the stored jwt to the Pro decision after a jwt refresh (the sdk's
+  // jwt-refresh listener), so the claim tracking advances only when a new jwt
+  // actually lands. Its claim counts only before the first fetch: once the
+  // server answered, Pro stays the server's until the next fetch. Must be
+  // called on the UI thread (AppController marshals it via OnUi).
   void OnJwtRefreshed();
 
   // After a checkout was handed to the browser: poll every 5 seconds until the
@@ -171,41 +244,141 @@ class SubscriptionBalanceStore {
   void StartConfirmationPolling();
   void ClearTimeout();
 
+  // ---- the card payment report and its refusal (CardPaymentReport.h) --------
+  // Made and kept here, not by the upgrade sheet: the sheet is built for each
+  // opening, and the buyer can close it while the report is still asking (a
+  // hosted checkout's report retries for about 21 minutes).
+  //
+  // A new purchase attempt: a checkout (the buy button, Try again, one an
+  // onboarding page starts) or a coin's invoice. Any earlier attempt's refusal
+  // goes. `yearly` is the attempt's plan. Returns its id. Publishes when a
+  // refusal went.
+  uint64_t BeginPurchaseAttempt(bool yearly);
+  // Reports the card payment of `attempt` by its Stripe id
+  // (Api::reportStripePurchase): the payment sheet's subscription, else the
+  // checkout session. A credit reads the balance now (and drops a kept
+  // refusal). A refusal is kept when it is the newest attempt's
+  // (KeepCardRefusal).
+  void ReportCardPayment(uint64_t attempt, std::string const& subscriptionId,
+                         std::string const& sessionId);
+  // A refusal of `attempt`, from its report or a checkout stage the sheet
+  // asked. Kept only for the newest attempt of a Free account, and then
+  // nothing of the attempt will land: its confirmation ends, without the
+  // timeout's give-up, the background poll takes over, and the refusal is
+  // published (BalancePollState::cardRefusal) until Try again, a credit,
+  // another plan or method, Pro or a sign-out.
+  void KeepCardRefusal(uint64_t attempt, std::string const& code, PaymentRefusalText const& text);
+  // Another plan or method was picked on the sheet: the kept refusal goes.
+  // Publishes when there was one.
+  void ClearCardRefusal();
+  // The kept refusal's purchase.failed event was sent, by whichever sheet
+  // showed it first.
+  void MarkCardRefusalEventSent(uint64_t attempt);
+  // The Stripe id `attempt`'s purchase events end with, from its card payment
+  // report's answer (urnet::purchaseReportStoreId): the invoice the answer
+  // names, which the server's ledgers key the credit on, else the id it was
+  // reported by. "" until that report answers, and for any other attempt.
+  std::string CardReportStoreId(uint64_t attempt) const {
+    return attempt != 0 && attempt == cardReportAttempt_ ? cardReportStoreId_ : std::string();
+  }
+
   BalanceSnapshot Current() const { return snapshot_; }
-  BalancePollState CurrentPoll() const { return {gate_.Confirming(), timedOut_}; }
+  BalancePollState CurrentPoll() const {
+    return {gate_.Confirming(), timedOut_, cardRefusals_.Shown(snapshot_.isPro)};
+  }
   // A freshly issued offer (POST /onboarding/offer/issue) lands here so every
   // plan surface prints it before the next poll. Publishes.
   void SetOffer(urnet::OnboardingOffer const& offer);
+  // The out-of-data upsell asked to issue the welcome offer (DataPlanAlerts.h
+  // OutOfDataRoute): once a session, answered or not.
+  void NoteOfferIssueTried() { snapshot_.offerIssueTried = true; }
+
+  // ---- the subscription state (SubscriptionState.h) ---------------------------
+  // The tracker's state changed: fires on the UI thread, after the change
+  // handler of the same state, while the session that made it lasts.
+  void SetSubscriptionStateHandler(std::function<void()> h) { onSubscriptionState_ = std::move(h); }
+  // The tracker's state as the snapshot has it: what the last change reported.
+  substate::SubscriptionStateView CurrentSubscriptionState() const { return snapshot_.subscriptionState; }
+  // The Account plan pane opened: the tracker reads the subscription details
+  // again (urnet::SubscriptionStateTracker::refresh). Nothing signed out.
+  void RefreshSubscriptionState();
+  // The tracker's plan for the trial reminder now (its trialReminderPlan):
+  // `enabled` is Settings' switch, `scheduledReminderId` the id scheduled
+  // last ("" for none). It leaves the reminder as it is (none) while the trial
+  // is not known (BalanceSnapshot::subscriptionState.trialKnown). With it, the
+  // same plan as the trial family's local notifications (the sdk's
+  // TrialReminderNotificationPlan; nullopt for none), which the app's one
+  // timer keeps (ReengageReminders::ApplyPlan). nullopt signed out.
+  struct TrialReminderPlans {
+    substate::ReminderPlanView plan;
+    std::optional<urnet::LocalNotificationPlan> notifications;
+  };
+  std::optional<TrialReminderPlans> TrialReminderPlan(bool enabled, std::string const& scheduledReminderId) const;
 
   // ---- referrals (the king-frog gold celebrations) --------------------------
-  // The network's referral code + total, refreshed on its own 30s poll while
-  // the window is visible. Unlike the balance poll this never stops for Pro:
-  // referrals keep landing either way. An observed increment over the
-  // persisted per-network baseline fires the celebration handler exactly once
-  // (the first observation only records the baseline, so pre-existing
-  // referrals -- reinstall, second machine -- are old news, not a surprise).
+  // The referral program is the sdk's ReferralCodeViewController (owner
+  // 2026-12-08: "Fix now, through the SDK"): one per sign-in, opened at Start
+  // on the session's Api and closed at Stop. It opens on the Api, not the
+  // device, because this app holds a DeviceRemote only while a session is
+  // attached, and the figures must not wait for a Connect. Its poll runs while
+  // the window is visible (SetVisible): a read now, then every 30 s. Unlike
+  // the balance poll it never stops for Pro: referrals keep landing either
+  // way. Every snapshot it reports is published.
+  //
+  // A loaded snapshot's count over the persisted per-network baseline fires
+  // the celebration handler exactly once (the first observation only records
+  // the baseline, so pre-existing referrals -- reinstall, second machine --
+  // are old news, not a surprise).
   void SetReferralCelebrationHandler(ReferralCelebrationHandler h) {
     onReferralCelebration_ = std::move(h);
   }
-  std::optional<std::string> ReferralCode() const { return referral_.Code(); }
-  // what the referral card shows where the code goes
-  ReferralCodeView ReferralView() const { return referral_.View(); }
-  // Read the code again now (the card's Try again). Publishes.
+  // The controller's snapshot as it last reported, nullopt signed out: the
+  // code and its counts by their load state (urnet::ReferralLoad*), the
+  // program's terms (pro.yml, with the sdk's display defaults while the
+  // server reports none) and the referral network
+  // (urnet::ReferralNetworkState*).
+  std::optional<urnet::ReferralSnapshot> Referral() const { return referral_; }
+  // Try again after a failed read: loading again until the read lands.
   void RetryReferral();
-  int64_t TotalReferrals() const { return totals_.Total(); }
-  // what a "Total referrals" figure shows: the count, or an error until a read lands
-  ReferralTotalsView TotalsView() const { return totals_.View(); }
-  // the cap and bonus, from the server with the code (defaults until then)
-  urnw::ReferralTerms ReferralTerms() const { return terms_; }
+  // Looks the referral network up: as the Refer and earn page and the update
+  // sheet open, and as their Try again.
+  void RefreshReferralNetwork();
+  // Links the referral network of the typed code, or unlinks the linked one.
+  // False, and `done` is never called, when the controller refused (an
+  // incomplete code, a link or unlink in flight, no linked network to unlink,
+  // signed out). `done` gets the outcome (urnet::ReferralNetworkUpdateOutcome*)
+  // on the UI thread unless a sign-out came first. After a link or an unlink
+  // the sdk reads the referral network and the counts again itself.
+  using ReferralNetworkUpdateHandler = std::function<void(std::string const& outcome)>;
+  bool UpdateReferralNetwork(std::string const& code, ReferralNetworkUpdateHandler done);
+  bool UnlinkReferralNetwork(ReferralNetworkUpdateHandler done);
 
  private:
   void Fetch();
-  void FetchReferral();
+  // The yearly plan's free trial from the server's Stripe prices
+  // (Api::stripePrices, read by urnet::stripeYearlyTrialDays) into
+  // snapshot_.tier.yearlyTrialDays: asked with each balance fetch until the
+  // server answers once per session (a failed call is asked again), then
+  // published when it changed. The app keeps no trial number of its own.
+  void FetchStripeTrial();
   void MaybeCelebrateReferrals(std::string const& code, int64_t count);
-  void EnsureReferralPolling();
-  void StopReferralPolling();
+  // the session's referral controller: made by Start with the session's Api
+  // (a repeated Start makes a new one), closed by Stop
+  void StartReferral();
+  void StopReferral();
+  // the controller's listener, on the UI thread: the snapshot kept, a loaded
+  // count celebrated, then published
+  void ApplyReferral(urnet::ReferralSnapshot const& snapshot);
+  // the controller's outcome callback for `done`, marshalled to the UI thread
+  // for this session only
+  urnet::ReferralNetworkUpdateCallback ReferralOutcomeCallback(ReferralNetworkUpdateHandler done);
   void Apply(urnet::SubscriptionBalanceResult const& result);
   void ApplyOffer(urnet::OnboardingOffer const& offer);
+  // GET /subscription/details for a Pro plan (planalerts::DetailsDue: once a
+  // session, again after 12 hours): its windows into snapshot_.proWindows, then
+  // published. A failed read keeps what the last one read; the next balance
+  // asks again.
+  void FetchSubscriptionDetails();
   // Pro with a positive balance: nothing left to poll for (macOS
   // isSupporterWithBalance).
   bool IsSupporterWithBalance() const {
@@ -217,28 +390,44 @@ class SubscriptionBalanceStore {
   void ResumeConfirmationPolling();
   void StopBackground();
   void StopConfirmation(bool timedOut);
+  // hands the stored jwt to proTracker_ (an empty read changes nothing)
+  void TrackStoredJwt();
+  // snapshot_.planView and snapshot_.isPro as proTracker_ decides them now;
+  // whether either changed
+  bool SyncPlan();
   void Publish();
   // a fetch settled: run the FetchThen waiters
   void Settle();
+  // the session's tracker: made by Start with the session's Api (a repeated
+  // Start makes a new one), closed by Stop
+  void StartSubscriptionState();
+  void StopSubscriptionState();
+  // the tracker's listener, on the UI thread: its state into the snapshot
+  void ApplySubscriptionState();
 
   SdkHost& sdk_;
   winrt::Microsoft::UI::Dispatching::DispatcherQueue queue_{nullptr};
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer backgroundTimer_{nullptr};
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer confirmTimer_{nullptr};
-  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer referralTimer_{nullptr};
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer settleTimer_{nullptr};
   std::vector<std::function<void()>> settleWaiters_;  // FetchThen
   int64_t fetchSettledAtMillis_ = 0;
   ChangeHandler onChange_;
   ReferralCelebrationHandler onReferralCelebration_;
-  ReferralCodeFetch referral_;
-  ReferralTotalsFetch totals_;
-  urnw::ReferralTerms terms_;
-  bool referralLoading_ = false;
+  LowDataWarningHandler onLowDataWarning_;
+  LowDataWarningEndedHandler onLowDataWarningEnded_;
+  // the session's referral controller, its listener's subscription and its
+  // last snapshot; none signed out
+  urnet::ReferralCodeViewController referralVc_;
+  urnet::Sub referralSub_;
+  std::optional<urnet::ReferralSnapshot> referral_;
   BalanceSnapshot snapshot_;
   bool started_ = false;
   bool visible_ = false;
-  bool jwtPro_ = false;     // the jwt's Pro claim (stale across plan changes)
+  // the sdk's Pro and jwt refresh decision (made in Initialize, driven from
+  // the UI thread only); snapshot_.isPro is its GetIsPro
+  // and snapshot_.planView its GetShownPlan (a failed fetch turns it Failed)
+  urnet::SubscriptionProTracker proTracker_;
   // snapshot_.guest is IsGuestNetwork(jwtGuest_, serverGuest_): the jwt's
   // GuestMode claim (a refresh clears it) or the server's `guest` (no login
   // method, read live)
@@ -246,9 +435,25 @@ class SubscriptionBalanceStore {
   bool serverGuest_ = false;
   bool loading_ = false;    // one fetch in flight at a time
   bool timedOut_ = false;
+  bool trialLoading_ = false;  // FetchStripeTrial in flight
+  bool trialRead_ = false;     // the server answered this session's FetchStripeTrial
+  bool detailsLoading_ = false;  // FetchSubscriptionDetails in flight
+  // steady clock, when this session's details read last answered
+  std::optional<int64_t> detailsReadAtMillis_;
   // whether a confirmation runs, and its give-up budget in ACTIVE polling time
   ConfirmationPollGate gate_{kConfirmationBudgetMillis};
   uint32_t generation_ = 0;      // drops fetch results from a superseded session
+  // the purchase attempts, and the newest one's refused card payment
+  CardRefusalKeeper cardRefusals_;
+  // the attempt whose card payment report answered last, and the Stripe id
+  // its purchase events end with (CardReportStoreId)
+  uint64_t cardReportAttempt_ = 0;
+  std::string cardReportStoreId_;
+  // the session's subscription state tracker and its listener's subscription
+  // (urnet::Sub unsubscribes when it goes); none signed out
+  urnet::SubscriptionStateTracker subscriptionState_;
+  urnet::Sub subscriptionStateSub_;
+  std::function<void()> onSubscriptionState_;
 };
 
 }  // namespace urnw

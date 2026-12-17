@@ -5,7 +5,11 @@
 # (main). It installs the freshly built ARM64 MSI in the repository's isolated
 # Windows 11 QEMU VM, verifies the service's local SDK marker, performs instant-
 # account login/logout/secret-key login, password login, a real provider tunnel
-# with changed public egress, disconnect, and clean MSI removal.
+# with changed public egress, disconnect, and clean MSI removal. Then, in a
+# fresh VM with the app signed in through its GUI, the local network checks
+# (tests/insufficientbalance local_network.go): the lan and local IPv6 reachable
+# with the kill switch off and on, mDNS/LLMNR discovery, and the router's DNS
+# on :53 and NetBIOS blocked (lan-reachable, lan-discovery, lan-blocked).
 #
 # Usage:
 #   ./test-main.sh                 build and run once
@@ -104,6 +108,7 @@ acc_pass="$(UR_ACCEPT_VAULT="$vault" "$config_reader" get data_plane_account.pas
 
 timestamp="$(date +%Y%m%d-%H%M%S)"
 artifacts="$here/tests/__acceptance__/$timestamp"
+local_network_rows="$artifacts/local-network-rows.tsv"
 run_dir="$(mktemp -d "${TMPDIR:-/tmp}/urnetwork-windows-acceptance.XXXXXX")"
 mkdir -p "$artifacts" "$(dirname "$fixture")" "$out_dir"
 chmod 700 "$run_dir" "$(dirname "$fixture")"
@@ -189,6 +194,15 @@ cleanup() {
     for matrix_case in email phone solana bittensor instant password data-plane peer-to-peer; do
       printf 'windows\t%s\t%s\t%s\n' "$matrix_case" "$matrix_status" "$matrix_detail" >>"$result_matrix"
     done
+    # the local network checks keep their own verdicts (a capability skip
+    # stays visible) unless the runner failed
+    if [ "$exit_status" -eq 0 ] && [ -s "$local_network_rows" ]; then
+      cat "$local_network_rows" >>"$result_matrix"
+    else
+      for matrix_case in lan-reachable lan-discovery lan-blocked; do
+        printf 'windows\t%s\tFAIL\t%s\n' "$matrix_case" "$matrix_detail" >>"$result_matrix"
+      done
+    fi
     chmod 600 "$result_matrix"
   fi
   echo
@@ -291,6 +305,45 @@ if [ "$acceptance_status" -eq 0 ] && [ -f "$fixture" ] && [ "$keep_fixture" -ne 
     echo "could not delete instant-account fixture; retained at $fixture" >&2
     acceptance_status=1
   fi
+fi
+
+# The local network checks: a fresh VM (the acceptance VM above is already
+# down; two Windows VMs never run at once), the app installed from the same
+# MSI and the data-plane account signed in through its GUI, probed with the
+# kill switch off and on, armed and connected. The driver serves the lan peer
+# on this host's loopback and tears its VM down on every path.
+local_network_state="$artifacts/local-network"
+mkdir -p "$local_network_state"
+chmod 700 "$local_network_state"
+local_network_credentials="$run_dir/local-network-credentials"
+{
+  printf 'email: %s\n' "$(sed -n '1p' "$credentials")"
+  printf "password: '%s'\n" "$(sed -n '2p' "$credentials")"
+} >"$local_network_credentials"
+chmod 600 "$local_network_credentials"
+echo "[windows acceptance] local network checks in a fresh VM (lan, local IPv6, mDNS/LLMNR, router DNS, NetBIOS)"
+set +e
+URNETWORK_ROOT="$root" URNETWORK_INSUFFICIENT_BALANCE_STATE="$local_network_state" \
+  UR_ACCEPT_WINDOWS_OUT="$out_dir" EXTERNAL_WARP_VERSION="$version" \
+  timeout --signal=TERM --kill-after=60s "$((2400 + repeat_count * 1200))" \
+  "$here/test-insufficient-balance-driver" local-network "$local_network_credentials" "$repeat_count" \
+  >"$local_network_state/result.json" 2>"$local_network_state/driver.err"
+local_network_status=$?
+set -e
+rm -f "$local_network_credentials"
+if [ "$local_network_status" -eq 0 ] && \
+   node "$here/tests/insufficientbalance/local-network-rows.mjs" \
+     "$local_network_state/result.json" >"$local_network_rows.tmp"; then
+  mv "$local_network_rows.tmp" "$local_network_rows"
+  chmod 600 "$local_network_rows"
+  while IFS=$'\t' read -r _ local_network_case local_network_verdict local_network_detail; do
+    echo "[windows acceptance] $local_network_case: $local_network_verdict: $local_network_detail"
+    [ "$local_network_verdict" != FAIL ] || acceptance_status=1
+  done <"$local_network_rows"
+else
+  rm -f "$local_network_rows.tmp" "$local_network_rows"
+  echo "[windows acceptance] the local network checks did not complete (exit $local_network_status); see $local_network_state/driver.err" >&2
+  acceptance_status=1
 fi
 
 acceptance_finished=1

@@ -149,9 +149,9 @@ struct GoCrashCapture {
 //
 // ROTATION IS CONDITIONAL ON THE FILE BEING NON-EMPTY, and that condition is
 // the whole design. The service is configured to auto-restart on failure
-// (SC_ACTION_RESTART, twice, 5s apart — see InstallService), so the run that
-// follows a crash is usually seconds away and would be the thing that destroys
-// the evidence. Because a healthy run leaves the file at exactly zero bytes,
+// (SC_ACTION_RESTART, 5 s after a first death, doubling to 5 min in a crash
+// loop — see install::kFailureActions), so the run that follows a crash is
+// usually seconds away and would be the thing that destroys the evidence. Because a healthy run leaves the file at exactly zero bytes,
 // a healthy run rotates nothing, and the crashed run's traceback survives in
 // go-crash.prev.log for as long as it takes someone to look — days, restarts
 // and reboots included. Only a SECOND crash displaces the first.

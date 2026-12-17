@@ -23,9 +23,10 @@ namespace urnw {
 // it no longer spends coral (red is reserved for danger). ProvideMode is a bit
 // set (0 none, 1 network, 2 friends-and-family, 3 public) — per-case only. One
 // rule shared by the Connect page's provide group and the Earnings page's
-// provide-mode row, so they never disagree.
+// provide-mode row, so they never disagree. The color is a theme token, so a
+// brush made from it follows the theme (UrColors.h).
 struct ProvideModeVisual {
-  winrt::Windows::UI::Color color;
+  urnw::colors::ThemeColor color;
   bool ring;
 };
 
@@ -51,7 +52,7 @@ inline ProvideModeVisual ProvideModeVisualFor(int64_t provideMode, bool paused) 
 // colour. Grey is the muted text colour, green and coral the provide glyph's
 // own, and the yellow is its paused amber, so the extender row and the provide
 // indicator never show two different yellows.
-inline winrt::Windows::UI::Color ExtenderProvideToneColor(ExtenderProvideTone tone) {
+inline urnw::colors::ThemeColor ExtenderProvideToneColor(ExtenderProvideTone tone) {
   switch (tone) {
     case ExtenderProvideTone::Green: return urnw::colors::kUrGreen;
     case ExtenderProvideTone::Yellow: return urnw::colors::kUrAmber;
@@ -63,8 +64,9 @@ inline winrt::Windows::UI::Color ExtenderProvideToneColor(ExtenderProvideTone to
 
 // The state line's colour: UrErrorTextBrush (#FF6C58) in the error state, the
 // muted brush of UrRowNoteStyle otherwise. The error brush comes from the app
-// dictionary so the line follows App.xaml, with its own value standing in if the
-// key is ever missing.
+// dictionary so the line follows App.xaml, with its own token standing in if
+// the key is ever missing (kErrorText: the coral as text, which the light
+// theme darkens to read).
 inline winrt::Microsoft::UI::Xaml::Media::Brush ExtenderProvideNoteBrush(
     ExtenderProvideTone tone) {
   if (tone != ExtenderProvideTone::Red) return urnw::colors::MutedBrush();
@@ -77,7 +79,7 @@ inline winrt::Microsoft::UI::Xaml::Media::Brush ExtenderProvideNoteBrush(
       }
     }
   }
-  return urnw::colors::MakeBrush(urnw::colors::kUrCoral);
+  return urnw::colors::MakeBrush(urnw::colors::kErrorText);
 }
 
 // The one line of state text, from the store: the model's keys through
@@ -89,6 +91,19 @@ inline std::wstring ExtenderProvideText(ExtenderProvideRowModel const& model) {
       [](std::string_view key) { return urnw::Localized(key); },
       [](std::string_view key, std::wstring const& argument) {
         return urnw::Format(key, argument);
+      },
+      [](std::string const& utf8) { return urnw::Widen(utf8); });
+}
+
+// The router port mapping switch's status line (connect EXTENDER.md S10), from
+// the store: the model's key through Localized, and the mapped line through
+// Format with the sdk's ports and method, widened from UTF-8, as its {0} and
+// {1}. Empty for no line.
+inline std::wstring PortMappingStatusText(PortMappingRowModel const& model) {
+  return ComposePortMappingStatusText<std::wstring>(
+      model, [](std::string_view key) { return urnw::Localized(key); },
+      [](std::string_view key, std::wstring const& ports, std::wstring const& method) {
+        return urnw::Format(key, ports, method);
       },
       [](std::string const& utf8) { return urnw::Widen(utf8); });
 }

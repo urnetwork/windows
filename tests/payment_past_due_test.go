@@ -11,14 +11,18 @@ import (
 	"testing"
 )
 
-// The past-due notice for a failed Stripe renewal: while the balance carries
-// payment_past_due, the Account plan pane shows "Your UR Pro payment didn't go
-// through..." with "Update payment method". That action opens ur.io's Manage
-// Subscription signed in with a one-time auth code. The rules are
-// App/PaymentPastDue.h, run here by app/tools/payment-past-due-tests.cpp. The
-// sdk adapter App/PaymentPastDueSdk.h is built against a generated header that
-// has payment_past_due wherever one is. The WinRT surfaces, which only a
-// Windows build compiles, are read from their sources.
+// The payment failed notice: while a store retries a payment that did not go
+// through (a renewal, or a free trial's first charge), the Account plan pane
+// shows the sdk's words ("Your UR Pro payment didn't go through..." for a
+// renewal) with its actions, Update payment method among them. Whether it
+// shows, and its words, are the sdk's subscription state
+// (subscription_state_test.go), never the raw balance. Update payment method
+// opens ur.io's Manage Subscription signed in with a one-time auth code: the
+// rules are App/PaymentPastDue.h, run here by
+// app/tools/payment-past-due-tests.cpp, and the sdk adapter
+// App/PaymentPastDueSdk.h is built against a generated header wherever one is.
+// The WinRT surfaces, which only a Windows build compiles, are read from their
+// sources.
 
 // The keys the notice looks up.
 var paymentPastDueKeys = []string{"payment_past_due_notice", "payment_past_due_update_payment"}
@@ -76,19 +80,16 @@ func runPaymentPastDueTests(t *testing.T, program string) {
 	}
 }
 
-// The notice's rule (the field's presence, nothing else) and the action's url:
-// the code percent-encoded as one query value, the bare url without a code,
-// and ur.io's base always.
+// Update payment method's url: the code percent-encoded as one query value,
+// the bare url without a code, and ur.io's base always.
 func TestPaymentPastDuePresentation(t *testing.T) {
 	runPaymentPastDueTests(t, buildPaymentPastDueTests(t))
 }
 
 // The same spec with App/PaymentPastDueSdk.h built against a generated
-// urnetwork_sdk.hpp that has payment_past_due: the server's balance json read
-// through the adapter (the field, an older server's balance without it, null),
-// the wire's update_payment_url kept out of the url, and the auth code's
-// answers. The header is URNETWORK_SDK_INCLUDE, the vendored sdk
-// (app/third_party/urnetwork-sdk/<arch>, git-ignored), or the sdk checkout
+// urnetwork_sdk.hpp: the action's code request and the auth code's answers
+// read through the adapter. The header is URNETWORK_SDK_INCLUDE, the vendored
+// sdk (app/third_party/urnetwork-sdk/<arch>, git-ignored), or the sdk checkout
 // beside this repository. A host with none of them, or only headers from
 // before payment_past_due, skips.
 func TestPaymentPastDueAgainstSdkHeader(t *testing.T) {
@@ -157,35 +158,35 @@ func TestPaymentPastDueIsInTheProject(t *testing.T) {
 	}
 }
 
-// The balance store reads the field through the adapter into the snapshot;
-// the window pushes the snapshot's view to the subscription section on every
-// balance and after the section is built; the section builds the notice, a
-// warning the user cannot close, above Manage Subscription and hidden until
-// the view says so; and "Update payment method" asks for a one-use,
-// five-minute code and opens ur.io's url built from that code alone, observing
-// the launch.
+// The balance store feeds every balance to the sdk's tracker, whose state
+// reaches the snapshot; the window pushes the snapshot's state to the
+// subscription section on every balance and after the section is built; the
+// section builds the notice, a warning the user cannot close, above Manage
+// Subscription and hidden until the state has it, with its actions in one
+// row; and "Update payment method" asks for a one-use, five-minute code and
+// opens ur.io's url built from that code alone, observing the launch.
 func TestPaymentPastDueWiring(t *testing.T) {
 	balance := stripComments(readAppSource(t, "SubscriptionBalance.cpp"))
 	requirePastDueOrder(t, "SubscriptionBalanceStore::Apply",
 		pastDueCode(definitionBody(t, "SubscriptionBalance.cpp", balance,
 			"void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& result)")),
-		"snapshot_.paymentPastDue=pastdue::PastDueFromSdk(result);",
+		"if(subscriptionState_)subscriptionState_.updateBalance(result);",
 		"Publish();")
 	if !strings.Contains(pastDueCode(readAppSource(t, "SubscriptionBalance.h")),
-		"pastdue::PaymentPastDueViewpaymentPastDue;};") {
-		t.Error("SubscriptionBalance.h: BalanceSnapshot does not carry the past-due view")
+		"substate::SubscriptionStateViewsubscriptionState;};") {
+		t.Error("SubscriptionBalance.h: BalanceSnapshot does not carry the subscription state")
 	}
 
 	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
 	requirePastDueOrder(t, "MainWindow::ApplyBalance",
 		pastDueCode(definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::ApplyBalance(")),
 		"if(settings_)settings_->ApplySubscriptionStore(balance_.subscriptionStoreFamily);",
-		"if(settings_)settings_->ApplyPaymentPastDue(balance_.paymentPastDue);")
-	// the section builds hidden on the first ApplyStrings: the view is replayed
+		"if(settings_)settings_->ApplySubscriptionState(balance_.subscriptionState);")
+	// the section builds hidden on the first ApplyStrings: the state is replayed
 	requirePastDueOrder(t, "MainWindow::ApplyStrings",
 		pastDueCode(definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::ApplyStrings(")),
 		"settings_->ApplyStrings();",
-		"settings_->ApplyPaymentPastDue(balance_.paymentPastDue);")
+		"settings_->ApplySubscriptionState(balance_.subscriptionState);")
 
 	settings := stripComments(readAppSource(t, "SettingsPage.cpp"))
 	body := func(signature string) string {
@@ -193,30 +194,54 @@ func TestPaymentPastDueWiring(t *testing.T) {
 	}
 	requirePastDueOrder(t, "SettingsPage::BuildSubscriptionSection", body("void SettingsPage::BuildSubscriptionSection("),
 		"autocard=Card(host);",
+		"rows::StatusLine(card,trialStatusText_);",
 		"pastDueNotice_=InfoBar();",
 		"pastDueNotice_.Severity(InfoBarSeverity::Warning);",
 		"pastDueNotice_.IsClosable(false);",
 		"pastDueNotice_.IsOpen(false);",
 		`pastDueNotice_.Message(Loc("payment_past_due_notice"));`,
+		`pastDueRetry_.Content(winrt::box_value(Loc("payment_failed_retry")));`,
+		"pastDueRetry_.Click([this](autoconst&,autoconst&){OpenRetryPayment(pastDueRetryUrl_);});",
+		"pastDueActions_.Children().Append(pastDueRetry_);",
 		`pastDueUpdate_.Content(winrt::box_value(Loc("payment_past_due_update_payment")));`,
 		`pastDueUpdate_,L"acceptance.account.payment-past-due-update");`,
 		"pastDueUpdate_.Click([this](autoconst&,autoconst&){OpenUpdatePayment();});",
-		"pastDueNotice_.ActionButton(pastDueUpdate_);",
+		"pastDueActions_.Children().Append(pastDueUpdate_);",
+		`pastDueCrypto_.Content(winrt::box_value(Loc("payment_failed_pay_with_crypto")));`,
+		"pastDueCrypto_.Click([this](autoconst&,autoconst&){w_.ShowCryptoPayment();});",
+		"pastDueActions_.Children().Append(pastDueCrypto_);",
+		"pastDueNotice_.Content(pastDueActions_);",
 		"pastDueNotice_.Visibility(Visibility::Collapsed);",
 		"card.Children().Append(pastDueNotice_);",
 		`manageSubscription_=NavRow(card,Loc("site_app_manage_subscription"),unused);`)
-	apply := body("void SettingsPage::ApplyPaymentPastDue(")
-	requirePastDueOrder(t, "SettingsPage::ApplyPaymentPastDue", apply,
+	apply := body("void SettingsPage::ApplySubscriptionState(")
+	requirePastDueOrder(t, "SettingsPage::ApplySubscriptionState", apply,
 		"if(!pastDueNotice_)return;",
-		"constboolnotice=pastdue::NoticeShows(view);",
+		"constboolnotice=state.paymentFailed.has_value();",
+		"pastDueNotice_.Message(Loc(state.paymentFailed->messageKey));",
+		"ApplyPaymentFailedActions(*state.paymentFailed);",
 		"pastDueNotice_.IsOpen(notice);",
 		"pastDueNotice_.Visibility(notice?Visibility::Visible:Visibility::Collapsed);")
-	// the plan does not gate the notice: the server's field is the only rule
+	// the plan does not gate the notice: the sdk's state is the only rule
 	for _, gate := range []string{"isPro", "storeFamily", "ShowsManageSubscription", "guest"} {
 		if strings.Contains(apply, gate) {
-			t.Errorf("SettingsPage::ApplyPaymentPastDue reads %s: the notice shows exactly while the balance carries payment_past_due", gate)
+			t.Errorf("SettingsPage::ApplySubscriptionState reads %s: the notice shows exactly while the sdk's state has it", gate)
 		}
 	}
+	// the actions the sdk's notice offers, in the row's order (the primary first)
+	requirePastDueOrder(t, "SettingsPage::ApplyPaymentFailedActions",
+		body("void SettingsPage::ApplyPaymentFailedActions("),
+		"pastDueRetryUrl_=notice.retryUrl;",
+		"substate::PaymentFailedActionsFor(notice)",
+		"pastDueRetry_.Visibility(retry?Visibility::Visible:Visibility::Collapsed);",
+		"pastDueUpdate_.Visibility(update?Visibility::Visible:Visibility::Collapsed);",
+		"pastDueCrypto_.Visibility(crypto?Visibility::Visible:Visibility::Collapsed);")
+	requirePastDueOrder(t, "SettingsPage::OpenRetryPayment",
+		body("winrt::fire_and_forget SettingsPage::OpenRetryPayment("),
+		"if(url.empty())co_return;",
+		"launched=co_awaitwinrt::Windows::System::Launcher::LaunchUriAsync(winrt::Windows::Foundation::Uri(winrt::to_hstring(url)));",
+		"if(launched)co_return;",
+		`accountSnackbar_.Show(Loc("something_went_wrong"),InfoBarSeverity::Error);`)
 
 	open := body("winrt::fire_and_forget SettingsPage::OpenUpdatePayment(")
 	requirePastDueOrder(t, "SettingsPage::OpenUpdatePayment", open,
@@ -231,14 +256,16 @@ func TestPaymentPastDueWiring(t *testing.T) {
 		"launched=co_awaitwinrt::Windows::System::Launcher::LaunchUriAsync(winrt::Windows::Foundation::Uri(winrt::to_hstring(url)));",
 		"if(launched)co_return;",
 		`accountSnackbar_.Show(Loc("site_billing_portal_error"),InfoBarSeverity::Error);`)
-	// the url and the code are a credential: never an argument of a log call
-	// (the words in a log line's own text are not the values)
+	// the url and the code are a credential, and the retry page pays an
+	// invoice: never an argument of a log call (the words in a log line's own
+	// text are not the values)
 	logCall := regexp.MustCompile(`Log(Info|Warn|Error|Debug)\(([^;]*)\);`)
 	literal := regexp.MustCompile(`"(?:[^"\\]|\\.)*"`)
 	credential := regexp.MustCompile(`\b(url|code)\b`)
 	for _, signature := range []string{
 		"winrt::fire_and_forget SettingsPage::OpenUpdatePayment(",
 		"winrt::fire_and_forget SettingsPage::LaunchUpdatePayment(",
+		"winrt::fire_and_forget SettingsPage::OpenRetryPayment(",
 	} {
 		for _, call := range logCall.FindAllStringSubmatch(definitionBody(t, "SettingsPage.cpp", settings, signature), -1) {
 			if credential.MatchString(literal.ReplaceAllString(call[2], `""`)) {
@@ -248,20 +275,21 @@ func TestPaymentPastDueWiring(t *testing.T) {
 	}
 }
 
-// The sdk's past-due surface is named in one place: PaymentPastDueSdk.h reads
-// the balance's field and the auth code's answer. No source reads the wire's
-// update_payment_url, and ur.io's url is spelled once, in PaymentPastDue.h, so
-// a sign-in code can only ever be attached to it.
+// The balance's past-due field is read by no source: the notice is the sdk's
+// subscription state (SubscriptionStateSdk.h), and PaymentPastDueSdk.h reads
+// the auth code's answer alone. No source reads the wire's update_payment_url
+// or the notice's UpdatePaymentUrl, and ur.io's url is spelled once, in
+// PaymentPastDue.h, so a sign-in code can only ever be attached to it.
 func TestPaymentPastDueSdkIsReadInOnePlace(t *testing.T) {
 	for name, source := range appSourceFiles(t, ".cpp", ".h") {
 		code := stripComments(source)
 		for _, read := range []string{".payment_past_due", "urnet::PaymentPastDue", ".fail_time"} {
-			if strings.Contains(code, read) && name != "PaymentPastDueSdk.h" {
-				t.Errorf("%s names %s: the sdk's past-due field is read in PaymentPastDueSdk.h alone", name, read)
+			if strings.Contains(code, read) {
+				t.Errorf("%s names %s: the notice is the sdk's subscription state, not the balance's field", name, read)
 			}
 		}
-		if strings.Contains(code, "update_payment_url") {
-			t.Errorf("%s reads update_payment_url: the action's url is pastdue::kManageSubscriptionUrl, never the wire's", name)
+		if strings.Contains(code, "update_payment_url") || strings.Contains(code, ".UpdatePaymentUrl") {
+			t.Errorf("%s reads an update payment url: the action's url is pastdue::kManageSubscriptionUrl, never the wire's", name)
 		}
 		if strings.Contains(code, "ur.io/app/subscription") && name != "PaymentPastDue.h" {
 			t.Errorf("%s spells ur.io's Manage Subscription url: it is pastdue::kManageSubscriptionUrl alone", name)
@@ -337,6 +365,7 @@ func TestSubscriptionRowsReportOnTheWindowLevelBar(t *testing.T) {
 		"winrt::fire_and_forget SettingsPage::LaunchCustomerPortal(",
 		"winrt::fire_and_forget SettingsPage::OpenUpdatePayment(",
 		"winrt::fire_and_forget SettingsPage::LaunchUpdatePayment(",
+		"winrt::fire_and_forget SettingsPage::OpenRetryPayment(",
 	} {
 		code := pastDueCode(definitionBody(t, "SettingsPage.cpp", settings, signature))
 		// snackbar_ and settingsSnackbar() are the Support destination's bar

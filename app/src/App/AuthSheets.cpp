@@ -5,6 +5,8 @@
 
 #include <algorithm>
 #include <cctype>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 #include <winrt/Windows.ApplicationModel.DataTransfer.h>
@@ -19,6 +21,7 @@
 #include "Log.h"
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
 #include "Strings.h"
+#include "Theme.h"
 #include "UrColors.h"
 #include "UrComponents.h"
 
@@ -77,6 +80,7 @@ void SeedphraseDisplaySheet::Build(XamlRoot const& root) {
   dialog_.XamlRoot(root);
   dialog_.Title(winrt::box_value(Loc("secure_your_account")));
   dialog_.Background(colors::SheetBrush());
+  theme::Track(dialog_);
   // Leaving CloseButtonText unset is NOT a dismissal guard. ContentDialog binds
   // Esc to its own close regardless of whether a close button exists, and the
   // Esc that resulted dropped a network the server had ALREADY minted — the
@@ -134,7 +138,8 @@ void SeedphraseDisplaySheet::Build(XamlRoot const& root) {
   for (size_t r = 0; r < rows; ++r) grid.RowDefinitions().Append(RowDefinition());
   for (size_t i = 0; i < words.size(); ++i) {
     Border cell;
-    cell.Background(colors::CardBrush());
+    // a card inside the sheet
+    cell.Background(colors::SheetCardBrush());
     cell.CornerRadius(CornerRadiusHelper::FromUniformRadius(6));
     cell.Padding(ThicknessHelper::FromLengths(8, 6, 8, 6));
 
@@ -360,6 +365,7 @@ void NetworkServerSheet::Build(XamlRoot const& root) {
   dialog_.XamlRoot(root);
   dialog_.Title(winrt::box_value(Loc("change_network_api_title")));
   dialog_.Background(colors::SheetBrush());
+  theme::Track(dialog_);
   // Close is the ONLY command-bar button. ContentDialog splits that bar evenly
   // between however many buttons it has, and with three the middle one rendered
   // as "Use default networl" - clipped mid-word. Both actions therefore live in
@@ -565,6 +571,7 @@ void NetworkServerSheet::Apply(std::string const& host, std::string const& apiUr
   const std::string normalizedConnect = netserver::NormalizeConnectUrl(connectUrl);
 
   if (sdk_.ApplyNetworkServer(normalizedHost, normalizedApi, normalizedConnect)) {
+    switched_ = true;
     kit::ApplySupportingText(
         statusText_,
         hstring{urnw::Format("network_api_switched_to", urnw::Widen(normalizedHost))},
@@ -610,6 +617,32 @@ void ShowAccountMenu(FrameworkElement const& anchor, SdkHost& sdk,
   flyout.Items().Append(identity);
   flyout.Items().Append(MenuFlyoutSeparator());
 
+  // The appearance, right under the profile (owner, 2026-12-07: "an easy
+  // light mode/dark mode/auto toggle under the profile ... a simple toggle
+  // under profile image pull out menu"). A menu holds no segmented bar, so the
+  // menu's own exclusive choice: three radio items under the setting's title,
+  // the choice shown checked. The same sdk setting as Settings' Appearance row
+  // (Theme.h): a pick stores it and recolors the app at once.
+  MenuFlyoutItem appearanceTitle;
+  appearanceTitle.Text(Loc("appearance"));
+  appearanceTitle.IsEnabled(false);
+  flyout.Items().Append(appearanceTitle);
+  const appearance::Choice shown = theme::CurrentChoice();
+  const std::pair<appearance::Choice, std::string_view> choices[] = {
+      {appearance::Choice::Dark, "appearance_dark"},
+      {appearance::Choice::Light, "appearance_light"},
+      {appearance::Choice::Auto, "window_type_auto"},
+  };
+  for (auto const& [choice, key] : choices) {
+    RadioMenuFlyoutItem item;
+    item.Text(Loc(key));
+    item.GroupName(L"appearance");
+    item.IsChecked(choice == shown);
+    item.Click([choice](auto const&, auto const&) { theme::SetChoice(choice); });
+    flyout.Items().Append(item);
+  }
+  flyout.Items().Append(MenuFlyoutSeparator());
+
   if (guest && actions.onCreateAccount) {
     MenuFlyoutItem create;
     create.Text(Loc("create_account"));
@@ -625,35 +658,23 @@ void ShowAccountMenu(FrameworkElement const& anchor, SdkHost& sdk,
   MenuFlyoutItem share;
   share.Text(Loc("share_urnetwork"));
   auto onShared = actions.onShared;
-  auto queue = anchor.DispatcherQueue();
-  share.Click([&sdk, onShared, queue](auto const&, auto const&) {
+  share.Click([&sdk, onShared](auto const&, auto const&) {
     // IsLoggedIn(), NOT apiReady(). apiReady() is api_.has_value(), set at SDK
-    // INIT and true with no session at all, so guarding on it here would fire
-    // an unauthenticated getNetworkReferralCode at the production API from
-    // whatever machine this is — which is exactly what --preview-ui, now that
-    // it can reach this menu, would have done on every open.
+    // INIT and true with no session at all.
     if (!sdk.IsLoggedIn()) return;
-    sdk.api().getNetworkReferralCode(
-        [onShared, queue, linkHostName = sdk.linkHostName()](
-            std::optional<urnet::GetNetworkReferralCodeResult> result,
-            std::optional<std::string>) {
-          // SDK callback thread: build the message here, but touch the
-          // clipboard and the snackbar only on the UI thread.
-          std::string code;
-          if (result && result->referral_code) code = *result->referral_code;
-          queue.TryEnqueue([onShared, code, linkHostName] {
-            // The store's message takes the code; with no code yet there is
-            // nothing useful to share, so say nothing rather than share a
-            // sentence with a hole in it.
-            if (code.empty()) return;
-            winrt::Windows::ApplicationModel::DataTransfer::DataPackage package;
-            package.SetText(hstring{urnw::ReferralShareText(
-                urnw::Format("referral_share_message", urnw::Widen(code)),
-                urnw::Widen(urnw::ReferralLinkUrl(linkHostName, code)))});
-            winrt::Windows::ApplicationModel::DataTransfer::Clipboard::SetContent(package);
-            if (onShared) onShared();
-          });
-        });
+    // The code is the sdk's referral controller's, which the balance store
+    // holds (one poll for the whole app). The store's message takes the code;
+    // with no code yet there is nothing useful to share, so say nothing rather
+    // than share a sentence with a hole in it.
+    const std::optional<urnet::ReferralSnapshot> referral = urnw::pages::Balance().Referral();
+    if (!referral || referral->referral_code.empty()) return;
+    const std::string& code = referral->referral_code;
+    winrt::Windows::ApplicationModel::DataTransfer::DataPackage package;
+    package.SetText(hstring{urnw::ReferralShareText(
+        urnw::Format("referral_share_message", urnw::Widen(code)),
+        urnw::Widen(urnw::ReferralLinkUrl(sdk.linkHostName(), code)))});
+    winrt::Windows::ApplicationModel::DataTransfer::Clipboard::SetContent(package);
+    if (onShared) onShared();
   });
   flyout.Items().Append(share);
 

@@ -45,11 +45,11 @@ func TestDrawerPushesReadNothingOnTheUiThread(t *testing.T) {
 	peers := handlerSource(t, "ConnectPage.cpp", feeds, "sdk.SetPeersHandler(")
 	quitRequireSequence(t, "the peers push", peers,
 		regexp.QuoteMeta("page.ApplyPeerCount(peers);"), regexp.QuoteMeta("Sdk().RepublishStats();"),
-		regexp.QuoteMeta("page.locationSheet_->Update(page.locations_, peers);"))
+		regexp.QuoteMeta("page.locationSheet_->Update(page.locationsSnapshot_, peers);"))
 	locations := handlerSource(t, "ConnectPage.cpp", feeds, "sdk.SetLocationsHandler(")
 	quitRequireSequence(t, "the locations push", locations,
-		regexp.QuoteMeta("page.locations_ = locations;"),
-		regexp.QuoteMeta("page.locationSheet_->Update(locations, page.peers_);"))
+		regexp.QuoteMeta("page.locationsSnapshot_ = snapshot;"),
+		regexp.QuoteMeta("page.locationSheet_->Update(snapshot, page.peers_);"))
 	apply := functionBody(page, "void ConnectPage::ApplyPeerCount(")
 	quitRequireSequence(t, "ConnectPage::ApplyPeerCount", apply,
 		regexp.QuoteMeta("if (reading) peerLine_ = *reading;"),

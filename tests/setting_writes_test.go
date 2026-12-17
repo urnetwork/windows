@@ -116,6 +116,8 @@ func TestSettingWritesRunOffTheUiThread(t *testing.T) {
 		"void SdkHost::SetProvideControlMode(",
 		"void SdkHost::SetProvideExtender(",
 		"void SdkHost::SetMeasurementsEnabled(",
+		"void SdkHost::SetProvideExtenderPortMapping(",
+		"void SdkHost::SetProvideShareLimits(",
 		"void SdkHost::ApplyDnsSettings(",
 		"void SdkHost::ApplyTransportSettings(",
 		"void SdkHost::UpdateSplitRule(",
@@ -134,6 +136,7 @@ func TestSettingWritesRunOffTheUiThread(t *testing.T) {
 	}
 	for _, signature := range []string{
 		"std::string SdkHost::CreateSplitRule(",
+		"std::string SdkHost::CreateRouteLocallyRule(",
 		"std::string SdkHost::CreateTunnelRule(",
 		"std::string SdkHost::CreateBlockRule(",
 	} {

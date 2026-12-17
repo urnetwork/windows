@@ -43,6 +43,7 @@
       <Optimization Condition="'$(Configuration)'=='Release'">MaxSpeed</Optimization>
       <SDLCheck>true</SDLCheck>
       <ControlFlowGuard>Guard</ControlFlowGuard>
+      <AdditionalIncludeDirectories>$(UrnRepoRoot)third_party\mldsa-native;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -91,12 +92,21 @@
     <ClCompile Include="HelperLog.cpp" />
     <ClCompile Include="ShellStart.cpp" />
     <ClCompile Include="..\Common\InstallLocationWin32.cpp" />
+    <!-- ML-DSA-87 verification for ReleaseSignatures.h: mldsa-native, C,
+         verify only, no assembly (third_party/mldsa-native/README.md) -->
+    <ClCompile Include="..\..\third_party\mldsa-native\urnw_mldsa87.c">
+      <CompileAs>CompileAsC</CompileAs>
+      <LanguageStandard_C>stdc11</LanguageStandard_C>
+      <AdditionalIncludeDirectories>$(UrnRepoRoot)third_party\mldsa-native\mldsa;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ApplyUpdate.h" />
     <ClInclude Include="Http.h" />
     <ClInclude Include="HelperLog.h" />
     <ClInclude Include="ShellStart.h" />
+    <ClInclude Include="..\Common\ReleaseSignatures.h" />
+    <ClInclude Include="..\..\third_party\mldsa-native\urnw_mldsa87.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Updater.rc" />

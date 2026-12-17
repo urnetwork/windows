@@ -106,9 +106,9 @@ func TestProvideWiringServiceRefusesBeforeBuilding(t *testing.T) {
 func TestProvideWiringEveryTeardownRetiresTheProvider(t *testing.T) {
 	source := tunnelControllerSource(t)
 	stop := definitionBody(t, "TunnelController.cpp", source,
-		"void TunnelController::StopLocked(bool finalDisarm, bool disconnect)")
+		"void TunnelController::StopLocked(bool finalDisarm, bool disconnect, bool selfInitiated)")
 	provideRequireOrder(t, "StopLocked", stop,
-		"RevertMachineStateLocked(finalDisarm, hadRoutes);", "RetireProviderDeviceLocked();")
+		"RevertMachineStateLocked(finalDisarm, hadRoutes, selfInitiated);", "RetireProviderDeviceLocked();")
 	provideRequireOrder(t, "StopLocked", stop,
 		"RetireProviderDeviceLocked();", "TearDownSessionLocked(keepDevice, &kept);")
 	startLocked := definitionBody(t, "TunnelController.cpp", source,

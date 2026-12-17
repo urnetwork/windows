@@ -1,6 +1,7 @@
 // The signed-out surface: account discovery, password, create-network, verify,
-// password reset, the wallet / auth-code sign-in options and the guest-mode
-// sheet. macOS Authenticate/** parity.
+// password reset, the single sign-on stack (Google, Apple, Microsoft and X as
+// the providers the api completes, SsoStack.h), the wallet / auth-code sign-in
+// options and the guest-mode sheet. macOS Authenticate/** parity.
 //
 // Split out of MainWindow.xaml.cpp. The page owns its own state and drives the
 // x:Name elements of the login panels through the window reference; MainWindow
@@ -10,9 +11,13 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <chrono>
+#include <cstdint>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
+#include <vector>
 
 #include <winrt/Microsoft.UI.Dispatching.h>
 #include <winrt/Microsoft.UI.Xaml.h>
@@ -20,14 +25,15 @@
 #include <winrt/Microsoft.UI.Xaml.Input.h>
 
 #include "AuthSheets.h"
-#include "BrowserApprovalSheet.h"
+#include "BrowserSignInSheet.h"
 #include "ControlDohSettings.h"
 #include "LoginCarousel.h"
-#include "NetworkNameCheck.h"
 #include "SdkHost.h"
 #include "SettingsSheets.h"
+#include "SignUpFlow.h"
+#include "SsoButton.h"
+#include "SsoStack.h"
 #include "UrComponents.h"
-#include "UrIoApproval.h"
 #include "VlessSheet.h"
 
 namespace winrt::URnetwork::implementation {
@@ -116,36 +122,11 @@ class LoginPage {
 
   // Sign in with a one-time auth code, exactly as if it had been typed into
   // the auth-code sheet and Sign in pressed. Shared by that sheet (OnUseCode)
-  // and the browser sign-in bridge sheet's field: a code the person typed or
-  // pasted. No link calls it - an auth link is not a code anyone entered
-  // (AppController::HandleAuthLink), and this starts by resetting the screen to
-  // the initial step, which a link nobody asked for must not do. The code is a
-  // credential and is never logged.
+  // and the browser sign-in sheet's field: a code the person typed or pasted.
+  // No link calls it: this starts by resetting the screen to the initial step,
+  // which a link nobody asked for must not do. The code is a credential and is
+  // never logged.
   void SignInWithAuthCode(std::string code);
-
-  // ---- a sign-in approved on a web page (UrIoApproval.h) ---------------------
-  // Called by AppController (HandleAuthLink and the attempt's timer), on the UI
-  // thread, after the gate has decided: the window is already raised for the first
-  // two. What the person sees and answers is the browser sign-in sheet's
-  // (BrowserApprovalSheet.h); these hand it what arrived, and nothing here signs
-  // anyone in or redeems a code.
-  //
-  // The page's approved answer, opened: a one-time auth code, which this takes over
-  // and gives to the sheet to redeem and hold until the person confirms which
-  // network they would join. The sheet is the one that was open; or, when a hide to
-  // the tray swept it away while the browser was open (the attempt outlives it), a
-  // new one that opens on the answer. A sheet of another kind that is in the way is
-  // closed first: the answer is the person's own action.
-  void OnApprovedCode(std::string code);
-  // The person cancelled in the browser (access_denied): the sheet, if it is open,
-  // is back at its start.
-  void OnApprovalDenied();
-  // The attempt is over with no answer to come: its five minutes are up (the timer), or the gate found
-  // it expired or superseded when a link arrived. A sheet that is waiting says so.
-  void OnApprovalExpired();
-  // The neutral line for a link that answers nothing, for the first launch of a
-  // freshly started process only (AppController::ShowStrayNotice).
-  void ShowStrayNotice();
 
   // ---- XAML event handlers (forwarded from MainWindow) ----
   void OnGetStarted(winrt::Windows::Foundation::IInspectable const&,
@@ -168,6 +149,8 @@ class LoginPage {
                       winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnBonusCodeChanged(winrt::Windows::Foundation::IInspectable const&,
                           winrt::Microsoft::UI::Xaml::Controls::TextChangedEventArgs const&);
+  void OnBonusCodeKeyDown(winrt::Windows::Foundation::IInspectable const&,
+                          winrt::Microsoft::UI::Xaml::Input::KeyRoutedEventArgs const&);
   void OnCreateNetwork(winrt::Windows::Foundation::IInspectable const&,
                        winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnVerifyCodeChanged(winrt::Windows::Foundation::IInspectable const&,
@@ -186,11 +169,6 @@ class LoginPage {
   // gates Get started on a non-empty field (iOS/android parity)
   void OnUserAuthChanged(winrt::Windows::Foundation::IInspectable const&,
                          winrt::Microsoft::UI::Xaml::Controls::TextChangedEventArgs const&);
-  // Google / Apple through the provider's web flow (SdkHost::SignInWithSso)
-  void OnSignInWithGoogle(winrt::Windows::Foundation::IInspectable const&,
-                          winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
-  void OnSignInWithApple(winrt::Windows::Foundation::IInspectable const&,
-                         winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   // seedphrase sign-in step
   void OnSignInWithSeedphrase(winrt::Windows::Foundation::IInspectable const&,
                               winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
@@ -205,13 +183,18 @@ class LoginPage {
                              winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnCreateInstantSubmit(winrt::Windows::Foundation::IInspectable const&,
                              winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  // The initial step's Finish signing in (owner decision 10): a network token
+  // SdkHost keeps (a new account's saved sign-in, or this run's client step
+  // that failed) runs its client step alone (SdkHost::RetryRegistration).
+  void OnFinishSignIn(winrt::Windows::Foundation::IInspectable const&,
+                      winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   // the bottom-left "Change Network API" affordance, and the VLESS sheet its
   // VLESS button opens in its place
   winrt::fire_and_forget OnChangeNetworkServer(
       winrt::Windows::Foundation::IInspectable const&,
       winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   // the bottom-left "Sign in with browser" affordance: the browser sign-in sheet
-  // (ShowApprovalSheet)
+  // (ShowBrowserSignInSheet)
   winrt::fire_and_forget OnSignInWithBrowser(
       winrt::Windows::Foundation::IInspectable const&,
       winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
@@ -226,8 +209,15 @@ class LoginPage {
   enum class CreateMode { Password, Wallet, AuthJwt };
 
   void ShowLoginStep(LoginStep step);
+  // The initial step's Finish signing in, shown while SdkHost keeps a token
+  // whose client step never went through and the app is signed out
+  // (newaccount::OffersFinishSigningIn), with the line of its last failure.
+  void RenderFinishSignIn();
   void ApplyLoginRouting(urnw::LoginRouting const& routing);
-  void EnterCreateStep(std::string const& userAuth, CreateMode mode);
+  // `suggestedName` is the name the name field starts with: the server's for a
+  // new X account (AuthResult::network_name), "" otherwise. It stays editable.
+  void EnterCreateStep(std::string const& userAuth, CreateMode mode,
+                       std::string const& suggestedName = std::string());
   void EnterVerifyStep(std::string const& userAuth);
   void ShowLoginErrorFor(LoginStep step, winrt::hstring const& message);
   // A code the server did not send, on the verify step; false when it was sent
@@ -246,13 +236,63 @@ class LoginPage {
   // flight; several paths re-enable the sign-in affordances and all of them go
   // through here rather than writing `true`.
   void UpdateGetStartedEnabled();
-  void CheckCreateNameNow();   // debounce elapsed: run the availability check
-  void ApplyNameCheck(uint32_t generation, bool ok, bool available);
-  void ShowNameCheck();        // the name's supporting line for the flow's state
-  void ValidateBonusCodeNow();
-  void ApplyBonusValidation(uint32_t generation, bool ok, bool valid, bool capped);
+  void ShowNameCheck();        // the name's supporting line for the sdk's name check
+  // The create form's referral code field is the sdk's urnet::ReferralCodeEntry
+  // (owner 2026-12-08: "Fix now, through the SDK"): one per create form,
+  // opened as the form opens (EnterCreateStep) and closed when it goes away
+  // (another step, or the page).
+  void OpenBonusEntry();
+  void CloseBonusEntry();
+  // the entry's snapshot, on the UI thread: the chip or the line its verdict says
+  void ApplyBonusEntry(urnet::ReferralCodeEntrySnapshot const& entry);
   void ValidateCreateForm();   // gates the Continue button
   void SubmitVerifyCode();
+  // ---- the sign-up steps' flows (SignUpFlow.h) ----
+  // The calls of a step's flow, over SdkHost, each answered on the UI thread
+  // (defined in LoginPage.cpp).
+  class SignUpSession;
+  // The step's own call, from its form, answering its flow: networkCreate with
+  // the create form, authVerify with the typed code, networkCreate for an
+  // instant account.
+  void SubmitCreate(std::function<void(signup::Answer)> done);
+  void SubmitVerify(std::function<void(signup::Answer)> done);
+  void SubmitInstant(std::function<void(signup::Answer)> done);
+  // The create step's kept request, sent again as it was (SdkHost::
+  // ResendCreateNetwork), answering its flow.
+  void ResendCreate(std::function<void(signup::Answer)> done);
+  // A step's client step alone: the instant account's first, after its phrase
+  // (ConfirmInstantAccount), else the kept sign-in's (RetryRegistration).
+  void RegisterDevice(signup::Step step, std::function<void(signup::Answer)> done);
+  // The create step's discovery sign-in (SdkHost::DiscoverKeptSignUp), and
+  // where it takes the page: a sign-in step with the notice, the wallet's
+  // sign-in, or back to the form.
+  void DiscoverSignUp(std::function<void(signup::Discovery)> done);
+  void ApplyCreateDiscovery(signup::Discovery discovery);
+  // the identity the create step signs up (SdkHost::CreateWaitsFor)
+  urnw::CreateNetworkParams CreateIdentity() const;
+  // The form a waiting sign-up sent, drawn back from what the sdk holds
+  // (SdkHost::WaitingSignUpOf), as the step opens with its form held.
+  void ShowWaitingCreateForm();
+  void ShowWaitingInstantForm();
+  // The sign-up steps' controls again while a call runs or a wait holds
+  // Continue (signUpTimer_), never their lines.
+  void RefreshSignUpControls();
+  void StartSignUpTimer();
+  // A step's progress while its flow's call runs: the ring, and "Still
+  // working" once it has run DefaultKeyedCallProgressSettings' while (owner
+  // decision 8; windows audit WIN-13). No timer here ends the call: the sdk's
+  // deadline does.
+  void RenderSignUpProgress(signup::SignUpFlow const& flow,
+                            std::optional<std::chrono::steady_clock::time_point>& startedAt,
+                            winrt::Microsoft::UI::Xaml::Controls::StackPanel const& progress,
+                            winrt::Microsoft::UI::Xaml::Controls::TextBlock const& stillWorking);
+  // Draw a step from its flow and the last answer: the controls the flow holds
+  // or allows, and the line it says.
+  void RenderCreateStep();
+  void RenderVerifyStep();
+  void RenderInstantStep();
+  // the instant step's controls alone, as its form changes
+  void RenderInstantControls();
   void SetWalletSignInEnabled(bool enabled);
   void ApplyWalletSignInResult(urnw::AuthResult const& result);
   // The one place bridge error tokens become display copy. Google's web flow
@@ -260,26 +300,34 @@ class LoginPage {
   // sign_in_oauth; the raw token reads as a broken app on the login screen.
   // Every other error passes through as-is.
   winrt::hstring MapAuthErrorForDisplay(std::string const& error);
-  // Google or Apple: open the provider's sign-in page and wait for the api's
-  // urnetwork://oauth/<provider> answer; `provider` is "google" or "apple".
-  void StartSsoSignIn(const char* provider);
+  // A failed sign-in step's line, by the sdk's one rule for a failed
+  // sign-in's words on every app (urnet::signInErrorText, which SdkHost
+  // applies into refusalText): the machine tokens' words
+  // (MapAuthErrorForDisplay), else the server's words for its refusal, else
+  // the step's own `generic` line. `error`, Go's words or a raw response body,
+  // is never shown.
+  winrt::hstring SignInFailureLine(std::string const& error, std::string const& refusalText,
+                                   winrt::hstring const& generic);
+  // Google, Apple, Microsoft or X, a button of the single sign-on stack: open
+  // the provider's sign-in page and wait for the api's
+  // urnetwork://oauth/<provider> answer, with the button's spinner in its
+  // logo's place.
+  void StartSsoSignIn(sso::Provider provider);
+  // ---- the single sign-on stack (SsoStack.h) ----
+  // The stack's buttons for the sdk's SignInStack (SdkHost::SignInStack: its
+  // default, nothing asked of the api), in its order, with the enabled and
+  // in-flight state they had; unchanged buttons are kept.
+  void RenderSsoStack();
   // seedphrase step: word count -> the warning line + the submit gate
   void ValidateSeedphrase();
   // Empty the seedphrase field. It is UIA-readable (and writable) by any
   // process for as long as it holds anything, so nothing may leave a phrase
   // sitting in it.
   void ClearSeedphraseField();
-  // The one place the browser sign-in sheet is shown: for the click that opens it
-  // (`approvedCode` empty) and for an approved answer that finds it gone
-  // (OnApprovedCode), which opens it on the redeem. Holds the single-sheet gate for
-  // as long as the sheet shows, and signs in with the code the person pasted into
-  // its field once the sheet is gone.
-  winrt::fire_and_forget ShowApprovalSheet(std::string approvedCode);
-  // An approved answer waits here for whatever sheet was in the way to finish closing
-  // (a ContentDialog hides asynchronously), then opens its own. The browser sign-in sheet's
-  // own closing calls it the moment the gate is clear; a timer polls as the backstop for any
-  // other sheet.
-  void ContinueApprovedCode();
+  // The browser sign-in sheet (BrowserSignInSheet.h). Holds the single-sheet gate for as
+  // long as the sheet shows, and signs in with the code the person pasted into its field
+  // once the sheet is gone.
+  winrt::fire_and_forget ShowBrowserSignInSheet();
   // Give the sign-in affordances their height FIRST and the hero carousel
   // whatever is left, so Sign in with Seedphrase / Create Instant Account /
   // Change Network API are never pushed below the fold. Re-run on every size
@@ -302,8 +350,6 @@ class LoginPage {
   std::string loginUserAuth_;      // the echoed user auth driving the current step
   bool discoveringLogin_ = false;  // authLogin discovery in flight
   CreateMode createMode_ = CreateMode::Password;  // what the create step submits
-  bool creatingNetwork_ = false;
-  bool verifying_ = false;
   bool newNetworkPending_ = false;  // see ConsumeNewNetwork
   bool verifyIsNewNetwork_ = false;  // the verify step follows a sign-up
   bool sendingReset_ = false;
@@ -313,18 +359,20 @@ class LoginPage {
   // one. OnWindowReactivated is the re-enable of last resort for exactly this
   // state, so no other path may set it.
   bool walletSignInInFlight_ = false;
-  // create-network name availability (debounced; the generation drops stale checks)
-  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer nameCheckTimer_{nullptr};
-  // re-runs a check that errored (see NetworkNameCheck.h)
-  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer nameRetryTimer_{nullptr};
-  // the name state, debounce and retries; drives the two timers above
-  std::unique_ptr<urnw::NetworkNameCheckFlow> nameCheck_;
-  // bonus referral code validation (debounced)
-  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer bonusCheckTimer_{nullptr};
-  uint32_t bonusCheckGeneration_ = 0;
-  bool bonusValid_ = false;
-  bool bonusCapped_ = false;
-  // resend-code cooldown (15s, macOS parity)
+  // The single sign-on stack's buttons, in the order shown.
+  std::vector<kit::SsoButton> ssoButtons_;
+  // the stack's enabled state (SetWalletSignInEnabled) and the provider whose
+  // flow is in flight, which a rebuilt stack keeps
+  bool ssoEnabled_ = true;
+  std::optional<sso::Provider> ssoInFlight_;
+  // the create form's referral code field: the sdk normalizes the code,
+  // debounces and checks it, and decides what network create carries; none
+  // while no create form shows. The generation drops a closed field's late
+  // snapshots.
+  urnet::ReferralCodeEntry bonusEntry_;
+  urnet::Sub bonusEntrySub_;
+  uint32_t bonusEntryGeneration_ = 0;
+  // resend-code hold (the sdk's, urnet::defaultVerifyResendSettings)
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer resendCooldownTimer_{nullptr};
   // after the server refused a code / reset link for too many attempts:
   // Resend / Send stay off until the retry time, with a 1s tick counting the
@@ -339,21 +387,43 @@ class LoginPage {
 
   // seedphrase / instant-account step state (UI thread only)
   bool seedphraseLoggingIn_ = false;
-  bool creatingInstant_ = false;
+  // Finish signing in (RenderFinishSignIn): its client step runs, the line its
+  // last failure left, the hold after in_progress or retry_shortly, and the
+  // one-shot tick that draws it again when the hold ends
+  bool finishingSignIn_ = false;
+  winrt::hstring finishSignInError_;
+  apierror::RetryGate finishSignInGate_;
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer finishSignInTimer_{nullptr};
+  // The sign-up steps' flows and their sessions, made with the page; UI thread
+  // only. The last answer of each step's call is kept for the page's words
+  // (SignInFailureLine); the instant one without its phrase.
+  std::unique_ptr<SignUpSession> createSession_;
+  std::unique_ptr<SignUpSession> verifySession_;
+  std::unique_ptr<SignUpSession> instantSession_;
+  std::unique_ptr<signup::SignUpFlow> createFlow_;
+  std::unique_ptr<signup::SignUpFlow> verifyFlow_;
+  std::unique_ptr<signup::SignUpFlow> instantFlow_;
+  urnw::AuthResult createAnswer_;
+  urnw::AuthResult verifyAnswer_;
+  std::string instantAnswerError_;
+  std::string instantAnswerRefusalText_;
+  // the phrase sheet was confirmed: the instant step's next client step is
+  // the confirm's (ConfirmInstantAccount), every later one a retry
+  bool instantConfirmPending_ = false;
+  // a 1 s tick while a sign-up step's call runs or a wait holds its Continue
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer signUpTimer_{nullptr};
+  // when the create and instant steps' running calls started, for "Still
+  // working"
+  std::optional<std::chrono::steady_clock::time_point> createCallStartedAt_;
+  std::optional<std::chrono::steady_clock::time_point> instantCallStartedAt_;
+  apierror::KeyedCallProgressSettings progressSettings_ = apierror::DefaultKeyedCallProgressSettings();
   // what the title-bar account menu should offer (pushed by ApplyAccountIdentity)
   bool accountGuest_ = false;
   std::string accountNetworkName_;
   std::unique_ptr<urnw::LoginCarousel> carousel_;
   bool presentationActive_ = false;
   std::shared_ptr<urnw::SeedphraseDisplaySheet> seedphraseSheet_;
-  std::shared_ptr<urnw::BrowserApprovalSheet> approvalSheet_;
-  // An approved answer's code, for the moments a sheet in the way takes to close, and the
-  // timer that checks on it (50 ms, for two seconds at most). Wiped as soon as it is used.
-  std::string pendingApprovedCode_;
-  int approvedCodeWaits_ = 0;
-  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer approvedCodeTimer_{nullptr};
-  // the neutral line for a link that answers nothing, at most once in half a minute
-  approval::NeutralLine strayLine_;
+  std::shared_ptr<urnw::BrowserSignInSheet> browserSignInSheet_;
   std::shared_ptr<urnw::NetworkServerSheet> networkServerSheet_;
   std::shared_ptr<urnw::VlessSheet> vlessSheet_;
   std::shared_ptr<urnw::ControlDohSheet> controlDohSheet_;

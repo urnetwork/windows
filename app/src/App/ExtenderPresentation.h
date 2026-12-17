@@ -1,10 +1,12 @@
 // Everything the extender surfaces decide BEFORE they touch a XAML object
 // (connect/EXTENDER.md E7, K4, K6, K7, N7, O8): the gossip status dot's colour
-// and word, the panel's "N of M" and event rate, the settings form's text and
+// and word, the panel's "N of M" and event rate, its always use extenders
+// switch (sdk EXTENDER-ALWAYS.md), the settings form's text and
 // placeholders, whether the form's reset is live, the bootstrap DNS-over-HTTPS
 // servers box and its messages, the share screen's QR placement, whether an
-// import may proceed, the provider extender row's dot, text and switch, and
-// which of the Earnings page's provider and extender statistics sections show.
+// import may proceed, the provider extender row's dot, text and switch, the
+// router port mapping switch's status line, and which of the Earnings page's
+// provider and extender statistics sections show.
 //
 // It is all here, and it is all pure, for the reason IpFamilyStatus.h gives:
 // the windows solution has no test project and a WinUI 3 app cannot even be
@@ -75,13 +77,20 @@ struct ExtenderStatusView {
   std::int64_t reserveCount = 0;
   std::int64_t eventCountLastMinute = 0;
   std::vector<ExtenderInfoView> extenders;
+  // the always use extenders setting the device has in force, and whether the
+  // setting is on and the device's last full attempt reached no extender
+  // (sdk EXTENDER-ALWAYS.md)
+  bool alwaysUseExtenders = false;
+  bool noExtenderReachable = false;
 
   // The SDK fires once a second whether or not anything moved, so the feed
   // dedups on this before it reaches the UI thread.
   bool operator==(const ExtenderStatusView& o) const {
     return gossipState == o.gossipState && activeCount == o.activeCount &&
            reserveCount == o.reserveCount &&
-           eventCountLastMinute == o.eventCountLastMinute && extenders == o.extenders;
+           eventCountLastMinute == o.eventCountLastMinute && extenders == o.extenders &&
+           alwaysUseExtenders == o.alwaysUseExtenders &&
+           noExtenderReachable == o.noExtenderReachable;
   }
   bool operator!=(const ExtenderStatusView& o) const { return !(*this == o); }
 };
@@ -96,16 +105,61 @@ struct ExtenderPanelModel {
   std::int64_t eventCountLastMinute = 0;
   // one hollow ring per ACTIVE extender, in status order, in its colour
   std::vector<ExtenderMark> activeMarks;
+  // the status's word that no extender is reachable; whether the line shows
+  // is the switch's to say (AlwaysUseExtendersToggle)
+  bool noExtenderReachable = false;
 
   bool operator==(const ExtenderPanelModel& o) const {
     return tone == o.tone && stateKey == o.stateKey && activeCount == o.activeCount &&
            reserveCount == o.reserveCount &&
-           eventCountLastMinute == o.eventCountLastMinute && activeMarks == o.activeMarks;
+           eventCountLastMinute == o.eventCountLastMinute && activeMarks == o.activeMarks &&
+           noExtenderReachable == o.noExtenderReachable;
   }
   bool operator!=(const ExtenderPanelModel& o) const { return !(*this == o); }
 };
 
 ExtenderPanelModel ExtenderPanelModelFor(const ExtenderStatusView& status);
+
+// ---- the always use extenders switch (sdk EXTENDER-ALWAYS.md) ---------------
+
+// The switch under the panel's rows (owner 2026-12-04): while it is on the
+// device connects only through extenders, never directly. The setting is the
+// device's, which saves it and applies it, so this only shows it and passes a
+// tap on. It is always available: with no session it reads and writes the
+// account's saved setting, which the next session's device starts with
+// (sdk LocalState.SetAlwaysUseExtenders), so it can be set before the first
+// Connect.
+//
+// It reads the device, or the saved setting with no session, when the drawer
+// seeds, when a session starts and when it ends, then each extender status,
+// which carries the setting in force. A status can be older than what the
+// switch already knows: one computed before a tap landed, or the last one a
+// remote knew before a queued write reached the service. So the device's
+// answer and a tap are held until a status agrees with them, and a status
+// that disagrees meanwhile is the older value and is not shown.
+struct AlwaysUseExtendersToggle {
+  // what the switch shows
+  bool on = false;
+  // the device's answer or the tap that no status has agreed with yet
+  std::optional<bool> held;
+
+  // The device's answer, or the saved setting with no session.
+  AlwaysUseExtendersToggle Seeded(bool value) const;
+  // A tap, which the device, or the saved setting, is told.
+  AlwaysUseExtendersToggle Tapped(bool value) const;
+  // One extender status, with the setting the device has in force.
+  AlwaysUseExtendersToggle WithStatus(bool statusValue) const;
+  // Whether "No extender reachable" shows: the status says so and the switch
+  // is on. A switch just turned off drops the line at once.
+  bool NoExtenderReachableShown(bool statusNoExtenderReachable) const {
+    return on && statusNoExtenderReachable;
+  }
+
+  bool operator==(const AlwaysUseExtendersToggle& o) const {
+    return on == o.on && held == o.held;
+  }
+  bool operator!=(const AlwaysUseExtendersToggle& o) const { return !(*this == o); }
+};
 
 // ---- the settings form (K6) -------------------------------------------------
 
@@ -232,13 +286,15 @@ std::string ControlDohText(const std::vector<std::string>& urls);
 const char* ControlDohErrorKey(std::string_view errorId);
 
 // What the block says for the sdk's answer to setControlDohUrls. Only "" is
-// saved, with the next-connect note (the service imports the space at its next
-// StartTunnel); any other answer saved nothing, and its message is
-// ControlDohErrorKey's.
+// saved; any other answer saved nothing, and its message is
+// ControlDohErrorKey's. A save has no next-connect note: the service's running
+// session takes the servers in place, from the app's set_ingress_dns and from
+// the sdk's device remote (sdk device_remote_ingress_dns.go).
 struct ControlDohSaveOutcome {
   bool saved = false;
   // a store key, never an sdk id
   const char* messageKey = "";
+  // never set now; kept so the block's note line stays wired
   bool nextConnectNote = false;
 };
 
@@ -403,11 +459,22 @@ inline constexpr const char* kExtenderProvideErrorActivationFailed = "activation
 inline constexpr const char* kExtenderProvideErrorActivationRefused = "activation_refused";
 inline constexpr const char* kExtenderProvideErrorActivationUnreachable = "activation_unreachable";
 
+// The SDK's ExtenderPortMapping tokens, the router port mapping's state in the
+// status (connect EXTENDER.md S10), empty while no role runs. Mirrors
+// urnet::ExtenderPortMapping* as the tokens above mirror theirs.
+inline constexpr const char* kExtenderPortMappingOff = "off";
+inline constexpr const char* kExtenderPortMappingNotNeeded = "not_needed";
+inline constexpr const char* kExtenderPortMappingMapping = "mapping";
+inline constexpr const char* kExtenderPortMappingMapped = "mapped";
+inline constexpr const char* kExtenderPortMappingFailed = "failed";
+
 // As much of the SDK's ExtenderProvideStatus as the apps read (N7), with the
 // setting read beside it. The SDK derived `state` and `errorCase` once from the
 // fields this leaves out (RevokedTime, Listening, ListenError, StartError,
 // TcpUnavailableError, LastActivationError), so nothing here re-derives that
-// rule.
+// rule. Of the router port mapping's reading (S10) it holds the state and the
+// two texts an app may show, never PortMappingError or PortMappingExternalIp:
+// the router's words can name an address, and they stay in the device's log.
 //
 //   refused          LastActivationRefused: in the active state, whether
 //                    `reason` (the other family's text) is a refusal
@@ -437,6 +504,27 @@ inline constexpr const char* kExtenderProvideErrorActivationUnreachable = "activ
 //                    measurements_enabled_writable). A service from before
 //                    set_measurements_enabled does not, and that switch stays
 //                    hidden over its status (N1).
+//   provideExtenderPortMapping
+//                    Device::getProvideExtenderPortMapping() read beside the
+//                    provide extender setting: the router port mapping switch's
+//                    position ("Open a port on my router", connect EXTENDER.md
+//                    S8). Off by default, as the sdk's on every app.
+//   portMappingServiceWritable
+//                    providerOnly only: the service said it takes the router
+//                    port mapping switch's write too (get_provider_stats'
+//                    provide_extender_port_mapping_writable). A service from
+//                    before set_provide_extender_port_mapping does not, and
+//                    that switch stays hidden over its status (N1).
+//   portMapping      PortMapping: the router port mapping's state as the role
+//                    reports it (kExtenderPortMapping*), empty while no role
+//                    runs. The role's report, not the switch's position.
+//   portMappingMethodName, portMappingPorts
+//                    PortMappingMethodName ("PCP", "NAT-PMP", "UPnP") and
+//                    PortMappingPorts ("TCP 443, UDP 443, UDP 4053", or
+//                    "TCP 40443→443" for a port the router moved): how the
+//                    router was asked and what it forwards, the same in every
+//                    language, empty unless mapped. The status line's two
+//                    texts.
 //
 // A default-constructed view is "no session": unsupported, so both rows hide.
 struct ExtenderProvideStatusView {
@@ -453,6 +541,11 @@ struct ExtenderProvideStatusView {
   bool serviceWritable = false;
   bool measurementsEnabled = true;
   bool measurementsServiceWritable = false;
+  bool provideExtenderPortMapping = false;
+  bool portMappingServiceWritable = false;
+  std::string portMapping;
+  std::string portMappingMethodName;
+  std::string portMappingPorts;
 
   // The device pushes a status after any change of the setting, the provide
   // state or the role, coalesced to one status per epoch and never on
@@ -468,6 +561,11 @@ struct ExtenderProvideStatusView {
            provideExtender == o.provideExtender && providerOnly == o.providerOnly &&
            measurementsEnabled == o.measurementsEnabled &&
            measurementsServiceWritable == o.measurementsServiceWritable &&
+           provideExtenderPortMapping == o.provideExtenderPortMapping &&
+           portMappingServiceWritable == o.portMappingServiceWritable &&
+           portMapping == o.portMapping &&
+           portMappingMethodName == o.portMappingMethodName &&
+           portMappingPorts == o.portMappingPorts &&
            serviceWritable == o.serviceWritable;
   }
   bool operator!=(const ExtenderProvideStatusView& o) const { return !(*this == o); }
@@ -477,13 +575,18 @@ struct ExtenderProvideStatusView {
 // apps may read and nothing else, with the settings read beside it only when
 // the row will show: a device that reports the role unsupported is never asked
 // for a setting it may not have (N1). Those are the provide extender setting
-// and the lag.dev measurements setting that rides on the role. Generic over the
-// status type so the host tests hand it every field of
-// urnet::ExtenderProvideStatus by the SDK's names.
-template <typename Status, typename ReadSetting, typename ReadMeasurements>
+// and the two that ride on the role, the lag.dev measurements setting and the
+// router port mapping setting. Generic over the status type so the host tests
+// hand it every field of urnet::ExtenderProvideStatus by the SDK's names. A
+// session's device's status and the provider-only device's (the service's
+// document, Protocol.h ExtenderProvideStatusOf) both come through here, so the
+// rows and the port mapping line read the same on either.
+template <typename Status, typename ReadSetting, typename ReadMeasurements,
+          typename ReadPortMapping>
 ExtenderProvideStatusView ExtenderProvideStatusViewOf(const std::optional<Status>& status,
                                                       const ReadSetting& readSetting,
-                                                      const ReadMeasurements& readMeasurements) {
+                                                      const ReadMeasurements& readMeasurements,
+                                                      const ReadPortMapping& readPortMapping) {
   ExtenderProvideStatusView view;
   if (!status || !status->Supported) return view;
   view.supported = true;
@@ -494,8 +597,14 @@ ExtenderProvideStatusView ExtenderProvideStatusViewOf(const std::optional<Status
   view.activatedV6 = status->ActivatedV6;
   view.refused = status->LastActivationRefused;
   view.enabled = status->Enabled;
+  // the router port mapping's state and the two texts the line may show (S10),
+  // never PortMappingError or PortMappingExternalIp
+  view.portMapping = status->PortMapping;
+  view.portMappingMethodName = status->PortMappingMethodName;
+  view.portMappingPorts = status->PortMappingPorts;
   view.provideExtender = readSetting();
   view.measurementsEnabled = readMeasurements();
+  view.provideExtenderPortMapping = readPortMapping();
   return view;
 }
 
@@ -620,6 +729,84 @@ ExtenderProvideWriteRoute SpeedTestsWriteRouteFor(bool sessionDevice,
 // view with the setting guessed and nothing else changed. The next pushed
 // status replaces it, as it does the Extender switch's guess.
 ExtenderProvideStatusView SpeedTestsGuessFor(const ExtenderProvideStatusView& current, bool on);
+
+// ---- the router port mapping switch (connect EXTENDER.md S8) -----------------
+
+// The switch under the speed tests switch, "Open a port on my router": whether
+// this device's extender role asks the router, by UPnP, NAT-PMP or PCP, to
+// forward its ports (tcp 443, udp 443 and udp 4053) to this device, so the
+// extender can be reached from the internet. Turning it on opens those ports on
+// the router, so it is off until the user turns it on, on every app (owner,
+// 2026-11-11; the miner turns it on). It rides on the role, so it shows only
+// where the speed tests switch does, and only where its own write has a taker:
+// a session's device, or for the provider-only device's status the service,
+// when it said it takes this write too (portMappingServiceWritable). Hidden,
+// never disabled (N1).
+//
+// Under its description, one status line (S10) while the switch shows and is
+// on and the role reports a state: what the router did. The sdk's state reads
+//
+//   not_needed  extender_port_mapping_not_needed (a public address)
+//   mapping     extender_port_mapping_mapping (asking the router)
+//   mapped      extender_port_mapping_mapped, its {0} the ports text and its
+//               {1} the method name, the sdk's two texts; no line when either
+//               is empty, rather than a sentence with empty parentheses
+//   failed      extender_port_mapping_failed (the device asks again itself)
+//
+// and off, no role (empty) or a state this build does not know read as no
+// line: none of them says what the router did. Never the router's own words
+// (PortMappingError), which can name an address: the view does not hold them.
+struct PortMappingRowModel {
+  bool visible = false;
+  // the setting: off by default, as the sdk's on every app
+  bool on = false;
+  // the status line's store key; empty for no line
+  std::string statusKey;
+  // the mapped line's {0} and {1}, the sdk's texts as they are; empty for a
+  // line that is its key's whole text
+  std::string statusPorts;
+  std::string statusMethod;
+
+  bool operator==(const PortMappingRowModel& o) const {
+    return visible == o.visible && on == o.on && statusKey == o.statusKey &&
+           statusPorts == o.statusPorts && statusMethod == o.statusMethod;
+  }
+  bool operator!=(const PortMappingRowModel& o) const { return !(*this == o); }
+};
+
+PortMappingRowModel PortMappingRowModelFor(const ExtenderProvideStatusView& view);
+
+// The status line as `Text`, empty for none. `localized(key)` answers the
+// store's text for a key, `formatted(key, ports, method)` the store's text with
+// its {0} and {1} filled, which a translation may reorder, and `fromUtf8` lifts
+// the sdk's texts into `Text`. A template so the composition is checked off
+// Windows with plain strings; the app passes Localized, Format and Widen
+// (ProvideModeVisual.h).
+template <typename Text, typename LocalizedFn, typename FormattedFn, typename FromUtf8Fn>
+Text ComposePortMappingStatusText(const PortMappingRowModel& model, LocalizedFn&& localized,
+                                  FormattedFn&& formatted, FromUtf8Fn&& fromUtf8) {
+  if (model.statusKey.empty()) return Text{};
+  // the mapped line, the one that takes the sdk's two texts
+  if (!model.statusPorts.empty()) {
+    return formatted(model.statusKey, fromUtf8(model.statusPorts), fromUtf8(model.statusMethod));
+  }
+  return localized(model.statusKey);
+}
+
+// Where the port mapping switch's write goes
+// (SdkHost::SetProvideExtenderPortMapping): the speed tests switch's rule, with
+// the service's own say for this setting. So the switch is written exactly
+// where it shows.
+ExtenderProvideWriteRoute PortMappingWriteRouteFor(bool sessionDevice,
+                                                   const ExtenderProvideStatusView& shown);
+
+// The view the port mapping switch paints the moment it is flipped: the shown
+// view with the setting guessed and the role's port mapping report dropped,
+// nothing else changed. A changed setting replaces a running role (S10), so
+// what the router did for the old one no longer holds, and the line waits for
+// the next pushed status, which replaces the guess as it does the other
+// switches' guesses.
+ExtenderProvideStatusView PortMappingGuessFor(const ExtenderProvideStatusView& current, bool on);
 
 // The one line of state text a model reads as. `localized(key)` answers the
 // store's text for a key and `formatted(key, text)` the store's text with its

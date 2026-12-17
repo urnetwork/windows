@@ -38,6 +38,11 @@
 // does, on every page this app has; if the hero is ever moved onto a card, this
 // one Fill is the thing to change.
 //
+// The theme (Theme.h). The hero's own colors are tokens: its live brushes
+// follow a change by themselves. The ground the mask and the globe are drawn
+// from, the provider dots' blends and the connected circles' shuffled colors
+// are not brushes of a token, so ApplyTheme draws them again on each change.
+//
 // Motion budget. This runs behind a tray icon, so an idle animation is a real
 // cost. iOS animates its idle pulse `repeatForever` on a phone screen that
 // sleeps; a desktop tray app cannot:
@@ -74,6 +79,8 @@
 
 #include "ExtenderRingGeometry.h"  // the K2 ring numbers, shared with the drawer
 #include "Sdk.h"
+#include "Theme.h"
+#include "UrColors.h"
 
 namespace urnw {
 
@@ -142,7 +149,7 @@ class ConnectCanvas {
     winrt::Microsoft::UI::Xaml::Media::ScaleTransform scale{nullptr};
     // the settled colour; the live brush carries the dot's alpha on top of it
     // so a Removed point's rings fade with it
-    winrt::Windows::UI::Color color{};
+    colors::ThemeColor color{};
   };
 
   // named GridDot, not Point: `Point` is winrt::Windows::Foundation::Point
@@ -173,7 +180,9 @@ class ConnectCanvas {
   // shuffles both arrays in `onChange(of: isActive)`).
   struct Blob {
     winrt::Microsoft::UI::Xaml::Shapes::Ellipse shape{nullptr};
+    // its own brush, recolored by ShuffleBlobs and at a change of theme
     winrt::Microsoft::UI::Xaml::Media::SolidColorBrush fill{nullptr};
+    colors::ThemeColor color = colors::kUrCoral;
     winrt::Microsoft::UI::Xaml::Media::TranslateTransform shift{nullptr};
     double fx = 0, fy = 0;  // settled offset, in canvas widths
     double ix = 0, iy = 0;  // off-canvas entry offset, same units
@@ -188,6 +197,8 @@ class ConnectCanvas {
   // this hero is not ours and moves.
   void ApplyGround();
   winrt::Windows::UI::Color ResolveGround() const;
+  // draws again what does not follow the theme by itself (see the head)
+  void ApplyTheme();
   void Layout();       // recompute all geometry for the current host size
   void LayoutPoints(); // place and size the live dots
   void ApplyPoint(GridDot& p);  // push colour + scale for the point's progress
@@ -278,6 +289,9 @@ class ConnectCanvas {
   bool animating_ = false;  // a point transition is in flight
 
   std::mt19937 rng_{0x5EED0BE};
+
+  // ApplyTheme at each change of theme, for as long as the canvas lives
+  theme::Subscription themeChanged_;
 };
 
 }  // namespace urnw

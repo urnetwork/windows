@@ -1,10 +1,14 @@
 // Everything the Earnings provider status decides before it touches a XAML
 // object (support part P008, phase 2): the Demand histogram's 60 bars, its
-// total and whether it is empty; which of loading, unavailable, empty and bars
-// the demand area shows and whether Why? does; the line under the provide mode
+// total and whether it is empty; the page's sections from the sdk's demand
+// view (which of loading, unavailable, empty and bars the demand area shows
+// and whether Why? does, the sdk's rule); the line under the provide mode
 // row, which merges the local idle reason (ProviderIdleReason.h) with the
-// server's; and the Why? rows, each ranking number as a label, a value and a
-// help line.
+// server's; the Why? rows, each ranking number as a label, a value and a
+// help line, with the lines of the reason the network checks downgraded the
+// device (server FP2-PROTOCOL.md §5.5); and the SN25 data under the line,
+// this device's in the newest settled epoch and the network's unpaid data
+// provided (owner decision 2026-11-28, feature 14).
 //
 // The data is the sdk's ProviderStatusViewController's, which reads
 // GET /network/provider-status about once a minute: how often the network
@@ -105,10 +109,19 @@ inline Histogram HistogramFor(const std::vector<int64_t>& countsOldestFirst) {
 
 // ---- the states --------------------------------------------------------------
 
+// The sdk's spellings of the demand area (urnet::ProviderDemandArea*), here so
+// this header needs no sdk header; tests/provider_status_test.go holds them to
+// urnetwork_sdk.hpp.
+inline constexpr const char* kAreaLoading = "loading";
+inline constexpr const char* kAreaUnavailable = "unavailable";
+inline constexpr const char* kAreaEmpty = "empty";
+inline constexpr const char* kAreaBars = "bars";
+
 enum class DemandArea {
-  Hidden,       // a poll succeeded, but it has no status for this device
   Loading,      // before the first poll finishes: `loading`
-  Unavailable,  // no poll succeeded and one failed, or the status has no histogram
+  Unavailable,  // `provider_status_unavailable`: no poll succeeded and one
+                // failed, the poll has no status for this device, or the
+                // status has no histogram
   Empty,        // every count is 0: the baseline, the axis and "not offered"
   Bars,         // the 60 bars and the total
 };
@@ -123,57 +136,68 @@ struct Sections {
   bool operator==(const Sections&) const = default;
 };
 
-// The states table: before a poll succeeds only the local line shows, with
-// `loading` (no error yet) or `provider_status_unavailable` (a poll failed, for
-// example the 404 before the route is deployed) in place of the chart. Once one
-// succeeds the last snapshot stays, whatever a later poll does: no status for
-// this device hides the area; a status without a histogram is unavailable;
-// otherwise all zero is the empty chart and anything else the bars. With a
-// status the line merges the server's reason and Why? shows.
-constexpr Sections SectionsFor(bool loaded, bool fetchFailed, bool hasStatus,
-                               bool hasAppearances, bool allZero) {
-  if (!loaded) return {fetchFailed ? DemandArea::Unavailable : DemandArea::Loading, false, false};
-  if (!hasStatus) return {DemandArea::Hidden, false, false};
-  if (!hasAppearances) return {DemandArea::Unavailable, true, true};
-  return {allZero ? DemandArea::Empty : DemandArea::Bars, true, true};
+// The sections from the sdk's demand view (urnet::ProviderDemandView, one rule
+// for every app; owner 2026-12-08: "Fix now, through the SDK"): its area, and
+// whether Why? and the server's reason join, which both follow this device
+// having a status (ShowsWhy). The area shows whenever the provider plots do,
+// so a poll with no status for this device is unavailable, never hidden. An
+// area this build does not know reads as unavailable.
+constexpr Sections SectionsFor(std::string_view area, bool showsWhy) {
+  DemandArea demand = DemandArea::Unavailable;
+  if (area == kAreaLoading) {
+    demand = DemandArea::Loading;
+  } else if (area == kAreaEmpty) {
+    demand = DemandArea::Empty;
+  } else if (area == kAreaBars) {
+    demand = DemandArea::Bars;
+  }
+  return {demand, showsWhy, showsWhy};
 }
 
-// The histogram and the sections from the controller's three readings
-// (getIsLoaded, a failed poll or no controller at all, getProviderStatus).
+// The histogram from this device's status, and the sections from the sdk's
+// demand view of the same readings (urnet::providerDemandViewFor, or a
+// controller's getDemandView); no view reads as unavailable. Templates over
+// the sdk's ProviderDemandView and ProviderStatus, so the tests run them on
+// plain mirrors.
 struct View {
   Histogram histogram;
   Sections sections;
 };
 
-template <typename Status>
-View ViewFor(bool loaded, bool fetchFailed, const std::optional<Status>& status) {
+template <typename Demand, typename Status>
+View ViewFor(const std::optional<Demand>& demand, const std::optional<Status>& status) {
   View view;
-  const bool hasAppearances = status && status->appearances.has_value();
-  if (hasAppearances && status->appearances->appearances_per_minute) {
+  if (status && status->appearances && status->appearances->appearances_per_minute) {
     view.histogram = HistogramFor(*status->appearances->appearances_per_minute);
   }
-  view.sections =
-      SectionsFor(loaded, fetchFailed, status.has_value(), hasAppearances, view.histogram.empty);
+  view.sections = demand ? SectionsFor(demand->Area, demand->ShowsWhy)
+                         : SectionsFor(kAreaUnavailable, false);
   return view;
 }
 
 // ---- a status read on the api ------------------------------------------------
 
-// The three readings ViewFor takes, for a device the sdk cannot open a
-// ProviderStatusViewController on. The sdk opens one only on a device, and
+// The three readings the sdk's demand view takes, for a device the sdk cannot
+// open a ProviderStatusViewController on. The sdk opens one only on a device, and
 // while disconnected the provider is the service's provider-only device, so
 // SdkHost reads the same GET /network/provider-status on the api and keeps the
 // readings here, applying each answer exactly as the controller applies a poll
 // (fetchDone): a failure keeps the last snapshot and records the error; an
-// answer marks the readings loaded, clears the error and takes the first row
-// whose client id is this device's, or none when the network's list has no
-// row for it. A template over the sdk's result and status, like ViewFor.
+// answer marks the readings loaded, clears the error, takes the network's SN25
+// figures, or none, and takes the first row whose client id is this device's,
+// or none when the network's list has no row for it. A template over the
+// sdk's result and status, like ViewFor.
 template <typename Status>
 struct Readings {
   bool loaded = false;
   // the last failed poll's error, "" once a poll succeeds
   std::string error;
   std::optional<Status> status;
+  // the network's data in the newest settled SN25 epoch, as the answer's
+  // `provided` has it: its epoch, 0 for none, and the part of it SN25 did not
+  // pay (the controller's getProvidedEpoch and getUnpaidByteCount)
+  int64_t providedEpoch = 0;
+  int64_t unpaidByteCount = 0;
 
   // A failure always reads as one, even with no message.
   void Failed(std::string_view message) {
@@ -185,6 +209,9 @@ struct Readings {
     loaded = true;
     error.clear();
     status.reset();
+    // an answer without the figures reads as none, as the controller reads one
+    providedEpoch = result.provided ? result.provided->epoch : 0;
+    unpaidByteCount = result.provided ? result.provided->unpaid_byte_count : 0;
     if (!result.providers || clientId.empty()) return;
     for (const auto& candidate : *result.providers) {
       if (candidate.client_id && *candidate.client_id == clientId) {
@@ -250,7 +277,50 @@ inline Line LineFor(provideridle::ProviderIdleReason idle, std::string_view serv
   return {};
 }
 
+// ---- the SN25 data -----------------------------------------------------------
+
+// How SN25 paid for a device's data in its epoch (urnet::ProviderStatusProvided*):
+// not at all, because the device had no payout wallet.
+inline constexpr std::string_view kProvidedPayoutUnpaid = "unpaid";
+
+// This device's data in the newest settled SN25 epoch, from its status's
+// `provided`: nothing before the server has read a settled epoch (no
+// `provided`, or epoch 0); then provided_in_epoch with the epoch and the data,
+// and provided_not_paid_no_wallet under it when SN25 did not pay for the data.
+// Data, never an amount.
+struct ProvidedLines {
+  bool shown = false;
+  int64_t epoch = 0;
+  int64_t byteCount = 0;
+  bool notPaid = false;
+
+  bool operator==(const ProvidedLines&) const = default;
+};
+
+template <typename Status>
+ProvidedLines ProvidedLinesFor(const std::optional<Status>& status) {
+  ProvidedLines lines;
+  if (!status || !status->provided || status->provided->epoch <= 0) return lines;
+  lines.shown = true;
+  lines.epoch = status->provided->epoch;
+  lines.byteCount = status->provided->usage_byte_count;
+  lines.notPaid = status->provided->payout == kProvidedPayoutUnpaid;
+  return lines;
+}
+
+// The network's unpaid data provided, unpaid_data_provided with its help
+// under it, shows once there is a settled epoch (getProvidedEpoch, 0 for
+// none), even when SN25 paid for all of it.
+constexpr bool UnpaidShown(int64_t providedEpoch) { return 0 < providedEpoch; }
+
 // ---- the Why? rows -----------------------------------------------------------
+
+// The labels of the sdk's reason lines (urnet::ProviderStatusReasonLine*): the
+// network checks took UDP away, so the device is offered for TCP traffic only,
+// or took IPv6 away, so it is offered for IPv4 traffic only (server
+// FP2-PROTOCOL.md §5.5).
+inline constexpr std::string_view kReasonLineTcp = "tcp";
+inline constexpr std::string_view kReasonLineIpv4 = "ipv4";
 
 template <typename Text>
 struct NumberRow {
@@ -259,6 +329,9 @@ struct NumberRow {
   std::string helpKey;
   // false tints the value amber: the number holds the device back
   bool passes = true;
+  // under the help line, why the network checks downgraded the device, in
+  // the reader's language (ReasonsFor)
+  std::vector<Text> reasons;
 };
 
 // How a row's value becomes text: the store's strings and the platform's
@@ -271,6 +344,8 @@ struct ValueText {
   std::function<Text(std::string_view key, const Text&, const Text&)> format;
   // a key with two integer placeholders (provider_status_value_count_of_total)
   std::function<Text(std::string_view key, int64_t, int64_t)> formatCounts;
+  // a plural key on its one integer placeholder (provider_status_reason_line_*)
+  std::function<Text(std::string_view key, int64_t count)> plural;
   // a 0-1 ratio as a whole percent in the reader's locale ("82%")
   std::function<Text(double ratio)> percent;
   // bytes per second in the app's byte rate ("3.4 MiB/s")
@@ -293,6 +368,26 @@ constexpr bool IsReliabilityLookback(std::string_view name) {
 // "35 ms": the delay is not localized (the store has no key for it)
 inline std::string Milliseconds(double value) {
   return std::to_string(std::llround(value)) + " ms";
+}
+
+// The lines the sdk derived from a number's reason, in its order: tcp and
+// ipv4 as the store's plurals with their counts, any other label as the
+// server's English, and a line with neither left out. None without lines.
+template <typename Text, typename Number>
+std::vector<Text> ReasonsFor(const Number& number, const ValueText<Text>& text) {
+  std::vector<Text> reasons;
+  if (!number.reason_lines) return reasons;
+  for (const auto& line : *number.reason_lines) {
+    const int64_t count = line.count ? *line.count : 0;
+    if (line.label == kReasonLineTcp) {
+      reasons.push_back(text.plural("provider_status_reason_line_tcp", count));
+    } else if (line.label == kReasonLineIpv4) {
+      reasons.push_back(text.plural("provider_status_reason_line_ipv4", count));
+    } else if (line.text && !line.text->empty()) {
+      reasons.push_back(text.plain(*line.text));
+    }
+  }
+  return reasons;
 }
 
 // A row for one ranking number, or nullopt for a name this build does not know
@@ -373,6 +468,7 @@ std::optional<NumberRow<Text>> NumberRowFor(const Number& number, const ValueTex
   } else {
     return std::nullopt;
   }
+  row.reasons = ReasonsFor(number, text);
   return row;
 }
 
@@ -397,7 +493,7 @@ std::vector<NumberRow<Text>> WhyRowsFor(const Status& status, const ValueText<Te
         name.push_back('a' <= c && c <= 'z' ? static_cast<char>(c - 'a' + 'A') : c);
       }
     }
-    if (!name.empty()) rows.push_back({"country", text.plain(name), "provider_status_help_country", true});
+    if (!name.empty()) rows.push_back({"country", text.plain(name), "provider_status_help_country", true, {}});
   }
   return rows;
 }

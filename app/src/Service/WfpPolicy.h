@@ -33,22 +33,50 @@
 // Nothing in this file is blocked by app/SIGNING.md.
 //
 // ---------------------------------------------------------------------------
-// CRASH SAFETY IS THE DESIGN CENTRE
+// TWO LAYERS: THE LIVE POLICY AND, WITH THE KILL SWITCH ON, A PERSISTENT FLOOR
 //
-// A persistent block filter left behind by a crashed VPN is the worst bug in
-// this category, so the policy is registered on an engine opened with
-// FWPM_SESSION_FLAG_DYNAMIC: BFE destroys the provider, both sublayers and
+// The live policy is registered on an engine opened with
+// FWPM_SESSION_FLAG_DYNAMIC: BFE destroys its provider, both sublayers and
 // every filter when this process dies, for ANY reason — orderly exit,
-// std::terminate, a Go panic inside the SDK, TerminateProcess, a bugcheck. That
-// is deliberately the SAME structural guarantee the wintun adapter already
-// gives the route table (NetworkConfig.h), inherited rather than reinvented.
-// The correct behaviour when urnetworkd dies is FAIL OPEN: the user gets their
-// network back and the app says the kill switch is no longer in force. A kill
-// switch that survives its own enforcement process is not more secure, only
-// harder to undo.
+// std::terminate, a Go panic inside the SDK, TerminateProcess, a bugcheck.
+// That is the SAME structural guarantee the wintun adapter gives the route
+// table (NetworkConfig.h), and with the kill switch OFF it is still the whole
+// story: when urnetworkd dies the machine fails open.
 //
-// Consequently NetworkConfig::CrashRevert has NO WFP path, on purpose — see the
-// note next to its declaration.
+// WITH THE KILL SWITCH ON THE BLOCK SURVIVES THE SERVICE (owner decision,
+// 2026-12-16, third round: "a crash, kill or upgrade of urnetworkd never
+// leaks"). This replaces the decision recorded here before it: "the correct
+// behaviour when urnetworkd dies is FAIL OPEN … a kill switch that survives its
+// own enforcement process is not more secure, only harder to undo". So beside
+// the live policy the service keeps a PERSISTENT FLOOR (ApplyPersistentFloor):
+// the live policy's shape — Armed, or Connected with the tun lifted through it
+// while connected, never Connecting's machine-wide DNS permit, and always with
+// the IPv6 floor — on a persistent provider, in two persistent sublayers of its
+// own, with FWPM_FILTER_FLAG_PERSISTENT. BFE keeps it across the process dying
+// and across a reboot. The tun permit names an adapter that dies with the
+// process, so after a crash what is left is the armed floor: our two images,
+// loopback, the LAN, DHCP, NDP and local discovery, and nothing else.
+//
+// Nobody is stuck offline with no way back. Every exit is a path that runs
+// without the dead process:
+//   * the user turns the kill switch off (TunnelController::SetKillSwitch
+//     removes the floor), or connects (the floor follows the live policy);
+//   * the service starting again reconciles: kill switch on keeps the floor
+//     and arms the live policy beside it, kill switch off purges it
+//     (TunnelController::RestoreKillSwitchFloor, SweepOrphanedObjects);
+//   * an elevated `urnetworkd revert`, and `urnetworkd purge-firewall`, which
+//     the MSI runs on uninstall and on repair (not on an upgrade: the floor is
+//     meant to hold across one), remove it and turn the kept switch off;
+//   * the persistent provider names the urnetworkd service (serviceName), so
+//     BFE does not enable it at boot once the service is gone or not
+//     auto-start: a machine whose service was deleted without the purge gets
+//     its network back at the next reboot.
+// Boot-time filters (FWPM_FILTER_FLAG_BOOTTIME) are still never used: they are
+// applied before BFE consults the SCM, so the serviceName gate above may not
+// hold for them, and that gate is the last way back.
+//
+// NetworkConfig::CrashRevert has NO WFP path, on purpose — see the note next
+// to its declaration.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -62,21 +90,24 @@ namespace urnw {
 
 // The four states the policy has.
 //
-// Connecting retains every Armed block and permits bootstrap traffic from
-// the exact installed UI image, alongside the service and existing host-DNS
-// compatibility path. Armed has neither the UI permit nor host-DNS exception.
+// Connecting retains every Armed block and adds only the existing host-DNS
+// compatibility path. Armed, Connecting and Connected all permit the service
+// and the exact installed UI image (P20, owner 2026-12-15: an app's own API
+// and connect calls are never held by the tunnel or the kill switch). Armed
+// has no host-DNS exception.
 // The machine-wide host-resolver exception remains bounded by the connecting
 // watchdog; the selftest pins the complete difference between these policies.
 enum class WfpState {
   // Nothing installed. The machine's network is exactly as WFP found it.
   Off,
-  // Kill switch on, idle, NO connection attempt in flight: our service,
-  // loopback, LAN, DHCP and NDP only. NO DNS PERMIT — the port-53 hard block is
-  // in force with nothing lifted through it, so nothing on this machine
-  // resolves. That is not a bug and it is not the "no usable resolver"
+  // Kill switch on, idle, NO connection attempt in flight: our service, the
+  // app (URnetwork.exe, P20), loopback, LAN, DHCP and NDP only. NO SHARED DNS
+  // PERMIT — the port-53 hard block is in force with nothing lifted through it
+  // but our own two images' in-process queries, so no other process on this
+  // machine resolves. That is not a bug and it is not the "no usable resolver"
   // stand-down; it is what the state means.
   Armed,
-  // A connection attempt IS in flight. Armed plus the UI image and filter 9b, so our own name
+  // A connection attempt IS in flight. Armed plus filter 9b, so our own name
   // resolution (which leaves svchost.exe, not this process) can reach the
   // platform host. Entered before any resolution is attempted and left as soon
   // as the attempt succeeds (-> Connected) or fails (-> Armed).
@@ -167,13 +198,17 @@ struct WfpConfig {
   // notification path.
   std::vector<std::string> host_resolvers_v4;
 
-  // Permit the ranges in NetPolicy.h's kLocalBypassV4. Must stay true while the
-  // route set excludes them, or the firewall and the routing table disagree and
-  // the LAN silently stops working. Present as a field so the coupling is
-  // visible, not so it can be flipped casually.
+  // Permit the ranges in NetPolicy.h's kLocalBypassV4 and kLocalBypassV6, in
+  // every state. Must stay true while the route set excludes them, or the
+  // firewall and the routing table disagree and the LAN silently stops working.
+  // Present as a field so the coupling is visible, not so it can be flipped
+  // casually.
   bool allow_lan = true;
 
-  // Block IPv6 at the two v6 ALE layers while Armed or Connecting. A Connected
+  // Block IPv6 at the two v6 ALE layers while Armed or Connecting, but for the
+  // local ranges (net::kLocalBypassV6, lifted through it by the LAN permit, as
+  // local IPv4 is through the v4 floor; owner decision, 2026-12-05, Question
+  // 50), NDP, DHCPv6 and local discovery. A Connected
   // v4-only tunnel (tunnel_ipv6 false) deliberately leaves host IPv6 on the
   // physical network: Wintun received no IPv6 address, route, or DNS server,
   // and we do not turn that absence into a blackhole. A dual-stack tunnel
@@ -188,21 +223,26 @@ struct WfpConfig {
   // fallback happens in milliseconds.
   bool block_ipv6_when_disconnected = true;
 
-  // Block LLMNR (5355), mDNS (5353) and NetBIOS name service (137/138/139).
-  // Port 53 is not the only way a name becomes an address, and LLMNR in
-  // particular fires on ANY DNS failure — which is precisely the state this
-  // policy creates. Costs local device discovery (printers, casting) while
-  // connected; that is the trade, and it is why this is a field.
+  // Block LLMNR (5355), mDNS (5353) and NetBIOS name service (137/138/139),
+  // all but local discovery. Port 53 is not the only way a name becomes an
+  // address: a unicast query to a host's 5353 or 5355, or NetBIOS, would
+  // resolve around the tunnel resolver. Local discovery stays open in every
+  // state, the kill switch included (owner decision, 2026-12-05), as on iOS,
+  // macOS and Android: mDNS to 224.0.0.251 and ff02::fb and LLMNR to
+  // 224.0.0.252 and ff02::1:3, UDP, are lifted out of the blocks (WfpPolicy.cpp
+  // filter 13a), so printers, casting and the LAN's names keep working.
   bool block_local_name_resolution = true;
 
   // Full path to urnetworkd.exe. The single most important exemption: without
   // it the machine is armed, blocked, and unable to reconnect.
   std::wstring service_image_path;
 
-  // Exact installed UI image, or empty if unavailable. Connecting/Connected
-  // permit its SDK control-plane sockets and in-process DNS on physical egress;
-  // Armed excludes it. The service derives this path from its install directory,
-  // never from an RPC peer. No general application exception is introduced.
+  // Exact installed UI image, or empty if unavailable. Armed, Connecting and
+  // Connected permit its SDK control-plane sockets and in-process DNS on
+  // physical egress (P20, owner 2026-12-15: the app's own API calls are never
+  // held). The service derives this path from its install directory, never
+  // from an RPC peer. No general application exception is introduced: one
+  // exact image, never the browser or WebView2 it opens.
   std::wstring app_image_path;
 };
 
@@ -233,8 +273,10 @@ enum class WfpLayer {
 enum class WfpSublayer {
   Baseline,
   Dns,
-  // Never installed by this build. See BuildPersistentFilterSet.
+  // The persistent floor's two sublayers (BuildPersistentFilterSet), the
+  // Baseline and Dns split again, under the persistent provider.
   Persistent,
+  PersistentDns,
 };
 
 enum class WfpField {
@@ -325,21 +367,16 @@ bool IsMachineWideDnsPermit(const WfpFilterSpec& f);
 // do not count.
 bool IsDnsPort53Block(const WfpFilterSpec& f);
 
-// The "armed across reboot" set (persistent + boot-time block-all).
-//
-// THIS BUILD NEVER INSTALLS IT. It is here so the purge path knows what to
-// look for and so the shape is reviewable, and it is gated off because the
-// research's load-bearing claim — that a BOOT-TIME filter honours the provider
-// serviceName gate the way a persistent object does — IS UNVERIFIED, and
-// verifying it needs an elevated run plus reboots in a VM. Persistent objects
-// are documented to be enabled at boot only when their provider names no
-// service, or names an auto-start one; boot-time filters are applied by
-// netio/tcpip from the BFE BootTime policy key BEFORE BFE consults the SCM, so
-// they may not be gated at all. Shipping a persistent block on that assumption
-// risks the exact failure this whole design exists to prevent: a machine
-// permanently blocked by a service that no longer exists. A persistent block
-// orphaned by a crash is worse than the leak it prevents.
-std::vector<WfpFilterSpec> BuildPersistentFilterSet();
+// The persistent floor for the live policy in `state` (see the note at the
+// top of this file). Pure, like BuildFilterSet, and built FROM it so the two
+// cannot drift: Connected's shape while connected (the tun and the tunnel's
+// resolvers lifted through it, on the tun's LUID), Armed's for Armed and
+// Connecting (never Connecting's machine-wide host-DNS permit, filter 9b:
+// that window is the live policy's alone, bounded by the connecting
+// watchdog, and a dead process has no watchdog), and the IPv6 floor always,
+// even for a v4-only tunnel. Every filter is renamed urnetwork-persistent-*
+// and moved to the persistent sublayers. Empty for Off.
+std::vector<WfpFilterSpec> BuildPersistentFilterSet(WfpState state, const WfpConfig& cfg);
 
 // ---------------------------------------------------------------------------
 
@@ -376,7 +413,24 @@ class WfpPolicy {
   bool Apply(WfpState state, const WfpConfig& cfg);
 
   // Tear the policy down and close the session. Equivalent to Apply(Off, {}).
+  // The persistent floor is not touched: RemovePersistentFloor is its own.
   void Revert();
+
+  // THE PERSISTENT FLOOR (see the note at the top of this file): install, in
+  // one transaction, BuildPersistentFilterSet(state, cfg) on the persistent
+  // provider, replacing whatever floor is installed, and keep it there whatever
+  // happens to this process. The provider names the urnetworkd service and is
+  // read back: a provider BFE disabled protects nothing, and that is reported
+  // as a failure, not believed. False, with LastError, leaves the previous
+  // floor in force. Needs the same privilege as Apply.
+  bool ApplyPersistentFloor(WfpState state, const WfpConfig& cfg);
+  // Remove the persistent floor: its filters, its sublayers and its provider,
+  // in one transaction. True when none is left. The live policy is not
+  // touched.
+  bool RemovePersistentFloor();
+  // A persistent floor is installed now (this process's own record, or what
+  // the startup reconcile found).
+  bool PersistentFloorInstalled() const;
 
   // By value, not by reference: the string is guarded, and handing out a
   // reference to it would hand out an unsynchronised read of guarded state.
@@ -397,10 +451,17 @@ class WfpPolicy {
   // does not have anyway. Reporting an orphan it cannot clean is still worth
   // doing — it tells the owner to run `urnetworkd revert` elevated.
   //
-  // With a dynamic session there should never BE anything to find. Finding
-  // something means a build once installed static or persistent objects, which
-  // is the case belt-and-braces exists for.
-  static int SweepOrphanedObjects(bool remove);
+  // With a dynamic session there should never BE anything of the live policy
+  // to find. `keepPersistentFloor` is the startup reconcile with the kill
+  // switch on: the persistent floor a dead process left is meant to be there
+  // (it is what held while the service was gone), so it is counted, reported
+  // and kept; everything else is swept. Without it the floor is purged too,
+  // which is what `urnetworkd revert`, `purge-firewall` and a start with the
+  // kill switch off do.
+  static int SweepOrphanedObjects(bool remove, bool keepPersistentFloor = false);
+  // Objects of the persistent floor present in the filter engine now, or -1
+  // when the engine cannot be read (unelevated).
+  static int CountPersistentFloor();
 
   // The provider/sublayer GUIDs as registry-style text, for logs and for the
   // owner's `netsh wfp show filters` diff.
@@ -419,6 +480,8 @@ class WfpPolicy {
   WfpState state_ = WfpState::Off;
   std::vector<uint64_t> filterIds_;
   std::string lastError_;
+  // The persistent floor this process installed and has not removed.
+  bool persistentFloor_ = false;
 };
 
 }  // namespace urnw

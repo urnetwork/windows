@@ -36,6 +36,7 @@ func TestConfirmationPollGate(t *testing.T) {
 	for path, wants := range map[string][]string{
 		filepath.Join(root, "app", "src", "App", "SubscriptionBalance.cpp"): {
 			"gate_.SetFocused(", "gate_.SetVisible(", "gate_.ExpiredAt(",
+			"if (gate_.Tick(NowMillis())) {",
 		},
 		filepath.Join(root, "app", "src", "App", "AppController.cpp"): {
 			"window_.Activated(", "balance_.SetFocused(",

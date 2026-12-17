@@ -26,6 +26,8 @@
 #include <string_view>
 #include <vector>
 
+#include "ApiErrorKind.h"
+
 namespace urnw::btkey {
 
 // ---- the sdk's ids -----------------------------------------------------------
@@ -388,7 +390,7 @@ enum class ClaimNowNote {
   Paid,        // sn_claim_relay_claim_now_paid, on the tile
   PaidEach,    // sn_claim_relay_claim_now_paid_each, in the claim sheet
   UnderFloor,  // sn_claim_relay_under_floor, the floor in TAO
-  Requested,   // sn_claim_relay_requested
+  Requested,   // sn_claim_relay_requested, then sn_claim_relay_requested_period with a period
   AgainOn,     // sn_claim_relay_again_on, the limit's date
 };
 
@@ -426,6 +428,64 @@ enum class ClaimedWords {
 inline ClaimedWords ClaimedWordsFor(int64_t claimAmountRao, std::string_view coldkeySs58) {
   if (claimAmountRao <= 0 || coldkeySs58.empty()) return ClaimedWords::Claimed;
   return ClaimedWords::OnKey;
+}
+
+// ---- a Claim now that failed ----------------------------------------------------
+// The sdk words a Claim now whose call failed by the failure's kind
+// (snClaimNowCallError): one code per kind, the kind's own value
+// (urnet::SnErrorCodeOutcomeUnknown, InProgress, NotSent, RetryShortly equal
+// apierror::kOutcomeUnknown and its siblings), and server_error for any other
+// failure, with the call's text. A call to the device that failed (the app's
+// err) reads by its kind too. The message is Go's text or the sdk's English:
+// the log's, never shown (owner decision 5, 2026-12-15).
+//
+// The claim route is a money route the server keeps one claim of a repeat
+// for, so a claim that may have been asked for is read again in the claim
+// status rather than reported as failed (owner decision 2), and another tap
+// is safe.
+
+// urnet::SnErrorCodeServer
+inline constexpr std::string_view kClaimNowErrorServer = "server_error";
+// "We couldn't confirm the claim. Checking its status."
+inline constexpr const char* kClaimNowOutcomeUnknownKey = "sn_claim_now_outcome_unknown";
+// any other failure
+inline constexpr const char* kClaimNowFailedKey = "sn_claim_now_failed";
+
+// A Claim now's error as the sdk answered it (urnet::SnClaimNowResult.error, a
+// urnet::SnError), or the kind of a call that failed: its code, and its message.
+struct ClaimNowError {
+  std::string code;
+  std::string message;
+};
+
+// When the claim sheet reads the claim status again after a failed Claim now.
+enum class ClaimNowRecheck {
+  None,
+  Now,        // at once
+  AfterWait,  // after a wait: a first copy of the claim may still run
+};
+
+// What the claim sheet shows for a failed Claim now.
+struct ClaimNowFailure {
+  // the line, when there is no text
+  std::string key = {};
+  // shown as is when not empty
+  std::string text = {};
+  ClaimNowRecheck recheck = ClaimNowRecheck::None;
+};
+
+// By the code alone: couldn't confirm, with the status read again, for a
+// claim that may have been asked for (after the in-progress wait while a
+// first copy may still run); busy; sign in again; else the claim failed.
+inline ClaimNowFailure ClaimNowFailureFor(ClaimNowError const& error) {
+  if (error.code == apierror::kOutcomeUnknown) {
+    return ClaimNowFailure{.key = kClaimNowOutcomeUnknownKey, .recheck = ClaimNowRecheck::Now};
+  }
+  if (error.code == apierror::kInProgress) {
+    return ClaimNowFailure{.key = kClaimNowOutcomeUnknownKey, .recheck = ClaimNowRecheck::AfterWait};
+  }
+  if (const char* shared = apierror::SharedKeyFor(error.code)) return ClaimNowFailure{.key = shared};
+  return ClaimNowFailure{.key = kClaimNowFailedKey};
 }
 
 // ---- amounts ------------------------------------------------------------------------

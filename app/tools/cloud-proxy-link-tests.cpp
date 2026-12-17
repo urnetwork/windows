@@ -74,10 +74,10 @@ int main(int argc, char** argv) {
     Check(!source.empty(), "read " + settingsPath);
     Check(source.find("cloudproxy::kProxiesUrl") != std::string::npos,
           "SettingsPage.cpp launches cloudproxy::kProxiesUrl");
-    Check(source.find("Loc(\"use_wireguard_socks_https_proxy\")") != std::string::npos,
-          "the row is labelled use_wireguard_socks_https_proxy");
-    Check(source.find("Loc(\"use_wireguard_socks_https_proxy_note\")") != std::string::npos,
-          "the row notes use_wireguard_socks_https_proxy_note");
+    Check(source.find("Loc(\"use_on_tv_console_router\")") != std::string::npos,
+          "the row is labelled use_on_tv_console_router");
+    Check(source.find("Loc(\"use_on_tv_console_router_note\")") != std::string::npos,
+          "the row notes use_on_tv_console_router_note");
     Check(source.find("OpenCloudProxies()") != std::string::npos,
           "a row click opens the cloud proxies page");
   }

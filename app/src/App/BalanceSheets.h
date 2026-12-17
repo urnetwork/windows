@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -16,13 +17,16 @@
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 #include <winrt/Microsoft.UI.Xaml.Shapes.h>
 
+#include "BalanceCodeRedeem.h"
 #include "SdkHost.h"
 #include "PlanPicker.h"
 #include "OfferCard.h"
 #include "SubscriptionBalance.h"
 #include "FreeRefreshTicker.h"
+#include "StillWorkingLine.h"  // "Still working" under the code while a redeem runs long
 #include "CryptoInvoice.h"
 #include "CryptoPayViews.h"
+#include "Theme.h"
 
 namespace urnw {
 
@@ -54,13 +58,15 @@ void PairTermsLabel(winrt::Microsoft::UI::Xaml::Controls::CheckBox const& box,
                     winrt::Microsoft::UI::Xaml::Controls::TextBlock const& label);
 
 // ---- Redeem balance code ----------------------------------------------------
-// 26-character code entry (urnet::isBalanceCodeFormatValid) with inline
-// validation, a where-to-get-codes note, and a success state. The answer comes
-// from the SDK's classification (BalanceCodeRedeem.h). The success state is
-// the data the code added (a code is data only, never a plan). onRedeemed
-// fires when this call credited the code (credited=true) or when the network
-// already had it (credited=false); either way the owner reads the balance once
-// and refreshes the redeemed-codes list.
+// Code entry (urnet::isBalanceCodeFormatValid: 26 characters as the server
+// reads a typed code, so a code in groups of four fits) with inline
+// validation, a where-to-get-codes note, and a success state. The answer is
+// the SDK's (urnet::Api::redeemBalanceCodeAndClassify, BalanceCodeRedeem.h).
+// The success state is the data a data code added, or a gift code's year of
+// Pro ("A year of Pro is yours.", or the day a queued year starts). onRedeemed
+// fires when the code's data or year is this network's (credited=true) or
+// when the network already had the data code (credited=false); either way the
+// owner reads the balance once and refreshes the redeemed-codes list.
 class RedeemCodeSheet : public std::enable_shared_from_this<RedeemCodeSheet> {
  public:
   static std::shared_ptr<RedeemCodeSheet> Create(
@@ -75,13 +81,8 @@ class RedeemCodeSheet : public std::enable_shared_from_this<RedeemCodeSheet> {
 
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
   void Submit();
-  // urnet::classifyBalanceCodeRedeem on the redeem answer (nullopt for a
-  // transport failure); anything but "redeemed" is classified again with the
-  // network's redeemed-code list before ApplyResult shows it.
-  void Classify(std::string const& secret,
-                std::optional<urnet::RedeemBalanceCodeResult> const& result);
-  void ApplyResult(std::string const& outcome,
-                   std::optional<urnet::RedeemBalanceCodeResult> const& result);
+  // Shows the sdk's classification of the redeem (nullopt is no answer).
+  void ApplyResult(std::optional<urnet::BalanceCodeRedeemClassification> const& classification);
 
   SdkHost& sdk_;
   std::function<void(bool)> onRedeemed_;
@@ -91,6 +92,9 @@ class RedeemCodeSheet : public std::enable_shared_from_this<RedeemCodeSheet> {
   winrt::Microsoft::UI::Xaml::Controls::TextBox codeBox_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock errorText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock successAmountText_{nullptr};
+  // "Still working" under the code while the redeem runs past the setting's
+  // while (owner decision 8)
+  StillWorkingLine stillWorking_;
   bool redeeming_ = false;
 };
 
@@ -119,6 +123,14 @@ class DataInfoSheet {
 // ---- Upgrade to UR Pro -------------------------------------------------------
 // Product cards (yearly / monthly) → Stripe checkout → waiting state while the
 // balance store's confirmation poll runs → purchase-success (or timeout) state.
+// The finished card payment is also reported to the server by its Stripe id
+// (ReportCardPayment), so a late webhook no longer keeps a paid plan on Free.
+// The report's answer can also refuse the payment (a yearly trial whose card
+// failed its CVC check: no trial, the card detached): from the waiting or the
+// timeout page the sheet goes back to the products with the refusal and Try
+// again, which starts a new payment sheet or checkout (RefuseCard). The balance
+// store makes the report and keeps the refusal (CardPaymentReport.h), so one
+// that lands after the sheet closed shows the next time Get Pro opens.
 // macOS UpgradeSubscriptionSheet parity, with the checkout leg swapped from
 // StoreKit to a Stripe session (linux UpgradeSheet parity):
 //   - embedded first: the ur.io/checkout bridge page in a WebView2, which
@@ -129,7 +141,8 @@ class DataInfoSheet {
 //     path never hard-fails for want of a webview.
 //
 // Crypto (crypto-pay CONTRACT §6): while the server sells a coin, the method
-// row Card · USDC · Zcash · Monero sits directly above the buy button. Card is
+// row Card · USDC on Solana · Zcash · Monero · More coins (TAO, Bitcoin, ETH,
+// SOL) sits directly above the buy button. Card is
 // all of the above. A coin buys the yearly plan (the welcome offer while it is
 // active) through the sdk's crypto invoice, which this sheet shows natively on
 // its Invoice page, above whatever surface opened it; once the invoice is paid
@@ -157,9 +170,32 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
       winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk,
       SubscriptionBalanceStore& balance, CryptoInvoiceStore& invoice);
 
-  // `freeRefresh`: a start connect refused for the balance opened the sheet
-  // (datainfo::UpgradeShowsFreeRefresh), so it says when the free data
-  // refreshes and offers Wait for refresh.
+  // A coin's invoice credited while no upgrade sheet showed it, with its
+  // refund code (cryptopay::PaidAwayAction::ShowSuccess): the sheet opens on
+  // its success page, with the code under the success card, and reports the
+  // purchase completed there, once (ShowPage). It never closes by itself;
+  // the dialog's Close is the way on. `paid` is the credited invoice, for the
+  // coin and the quote the completion names.
+  static std::shared_ptr<UpgradeSheet> CreateForPaidInvoice(
+      winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk,
+      SubscriptionBalanceStore& balance, CryptoInvoiceStore& invoice,
+      cryptopay::CryptoInvoiceView const& paid, std::string const& refundCode);
+
+  // The payment failed notice's Pay with crypto (SubscriptionState.h): the
+  // products page with a coin selected, which buys the yearly plan, and
+  // nothing started until its button. The coin is the one this device paid
+  // with last while the row offers it, else the one a tap on the row's first
+  // tab chooses (cryptopay::TabCoinFor). With no coin offered it is Get Pro's
+  // products as they are.
+  static std::shared_ptr<UpgradeSheet> CreateForCrypto(
+      winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk,
+      SubscriptionBalanceStore& balance, CryptoInvoiceStore& invoice);
+
+  // Get Pro: the products page. `freeRefresh`: a start connect refused for the
+  // balance opened the sheet (datainfo::UpgradeShowsFreeRefresh), so it says
+  // when the free data refreshes and offers Wait for refresh. A card payment
+  // refused after an earlier sheet closed (the balance store keeps it) shows
+  // here, with Try again for its plan, unless a confirmation is running.
   static std::shared_ptr<UpgradeSheet> Create(
       winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk,
       SubscriptionBalanceStore& balance, CryptoInvoiceStore& invoice, bool freeRefresh = false);
@@ -173,7 +209,9 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   // flips the waiting state to success when Pro lands, or to the timeout
   // message when the confirmation poll gives up. The timeout page is not
   // terminal: a later Pro-confirming snapshot (background poll, activation
-  // refresh) flips it to success too. A paid crypto invoice waits the same way.
+  // refresh) flips it to success too, and the card payment refusal the store
+  // keeps (poll.cardRefusal) takes it back to the products (RefuseCard). A
+  // paid crypto invoice waits the same way.
   void OnBalance(BalanceSnapshot const& snapshot, BalancePollState const& poll);
 
   // Crypto-invoice store push, forwarded by the window (UI thread): the
@@ -185,24 +223,40 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   // the guest to the conversion once the dialog is gone.
   bool GuestSignInRequired() const { return guestSignInRequired_; }
 
+  // A coin invoice's refund code shows on this sheet: its paid invoice's (on
+  // the paid invoice page, or the success or timeout page after it), or the
+  // code of the invoice on screen. The window holds the Pro celebration until
+  // the sheet closes (cryptopay::HoldsProCelebration).
+  bool ShowsRefundCode() const {
+    return (invoicePaid_ && !paidRefundCode_.empty()) ||
+           (page_ == Page::Invoice && !shownRefundCode_.empty());
+  }
+
  private:
   UpgradeSheet(SdkHost& sdk, SubscriptionBalanceStore& balance, CryptoInvoiceStore& invoice)
       : sdk_(sdk), balance_(balance), invoice_(invoice) {}
+
+  // The sheet for one opening, on its products, nothing started and no kept
+  // refusal shown: Create shows one; CreateForCheckout starts a new attempt
+  // (which drops it) and CreateForInvoice opens on a coin (which does too).
+  static std::shared_ptr<UpgradeSheet> Make(winrt::Microsoft::UI::Xaml::XamlRoot const& root,
+                                            SdkHost& sdk, SubscriptionBalanceStore& balance,
+                                            CryptoInvoiceStore& invoice, bool freeRefresh);
 
   enum class Page { Products, Checkout, Waiting, Success, TimedOut, Invoice };
 
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
   void BeginCheckout();
   // ---- crypto (crypto-pay CONTRACT §6) ----
-  // The method row from the balance's coins (cryptopay::PaymentMethodsFor),
+  // The method row from the balance's coins (cryptopay::PaymentTabsFor),
   // keeping the selection, or the device's remembered method until one is
   // made here. Products page only, and never mid-purchase.
   void ApplyMethods();
   // The selection's consequences: monthly locked to Card for a coin, the
   // button's words and the fine print.
   void ApplyMethod(std::string const& method);
-  // The button's words for the method and plan: Card's trial or subscribe,
-  // a coin's "Pay with {method}".
+  // The button's words for the method and plan: Card's trial or subscribe
+  // (Try again after the card was refused), a coin's "Pay with {method}".
   winrt::hstring CtaLabel() const;
   // One invoice at a time (§6.2.1): the saved invoice in progress (open, its
   // status not unknown), of any coin, shown on the Invoice page. False, and
@@ -228,15 +282,18 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   void ResetPurchaseAffordances();
   // The payment sheet path (mmm/onboarding/PLAN.md: inline Stripe, never an
   // external browser while a web view exists): Api::stripePaymentSheet{plan}
-  // -> the ur.io embedded pay page https://ur.io/app/pay-sheet?cs=&pk=&plan=
-  // &return= in the WebView2. The page mounts Stripe's Payment Element,
-  // confirms the SetupIntent (yearly: the trial, the welcome offer's coupon
-  // applied server-side) or the PaymentIntent (monthly), and hands control
-  // back by navigating to the return url urnetwork://pay/done or posting
-  // {type: "ur-pay", status} (WebMessageReceived). A pay-sheet failure before
-  // anything rendered continues with the embedded checkout session.
+  // -> the ur.io embedded pay page in the WebView2, at the url the SDK builds
+  // from the result (urnet::buildPaySheetUrl: cs, pk, plan, the first charge
+  // and a trial's first charge date, return, and the app's language), so the
+  // page says above the form what the card is charged and when. The page
+  // mounts Stripe's Payment Element, confirms the SetupIntent (yearly: the
+  // trial, the welcome offer's coupon applied server-side) or the
+  // PaymentIntent (monthly), and hands control back by navigating to the
+  // return url urnetwork://pay/done or posting {type: "ur-pay", status}
+  // (WebMessageReceived). A pay-sheet failure before anything rendered
+  // continues with the embedded checkout session.
   void RequestPaymentSheet();
-  winrt::fire_and_forget OpenPaySheet(std::string clientSecret, std::string publishableKey);
+  winrt::fire_and_forget OpenPaySheet(std::string url);
   void HandlePayMessage(std::string const& json);
   // The balance store's tier/offer: reprint the plan cards and the read-only
   // offer line (shown while the offer state is active).
@@ -258,6 +315,33 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   void HandleCheckoutCallback(std::string const& uri);
   // The embedded leg failed before Stripe's form rendered: retry as hosted.
   void FallBackToHosted();
+  // Hands the balance store the id this attempt's card payment started with,
+  // which it reports (Api::reportStripePurchase) so the server reads the
+  // payment back from Stripe instead of waiting for the webhook: the payment
+  // sheet's subscription, or the checkout session's. Called where the
+  // confirmation poll starts, once per attempt; the sdk asks again while the
+  // answer is pending. A credit reads the balance at once; the page still
+  // follows the balance. A refusal is kept by the store, past this sheet, and
+  // comes back through OnBalance (RefuseCard).
+  void ReportCardPayment(bool paySheet);
+  // A checkout stage refused the card itself (PaymentRefusalEndsAttempt):
+  // kept by the store like the report's refusal and shown now, instead of
+  // falling through to the next stage. One the store does not keep (a Pro
+  // account) still ends the attempt, as an error line.
+  void RefuseCardAtStage(std::string const& code, PaymentRefusalText const& text);
+  // The store's kept refusal (poll.cardRefusal), once per refusal: shown by
+  // RefuseCard unless this sheet already dealt with it.
+  void ApplyCardRefusal(std::optional<CardRefusal> const& refusal);
+  // The server refused the card: the attempt ends here. The waiting or timeout
+  // page goes back to the products (a sheet opening shows it there) with the
+  // refusal's line, the refused attempt's plan with the card, and the button
+  // reading Try again (a new payment sheet or checkout, BeginCheckout). The
+  // attempt's ids and report are spent, a late hand-back of it is ignored
+  // (HandleCheckoutCallback), its purchase.failed goes once, and the line is
+  // announced (now, or when the dialog opens).
+  void RefuseCard(CardRefusal const& refusal);
+  // The error line, to a screen reader (a live region, Build).
+  void AnnounceCheckoutError();
   void TeardownWebView();
   void ShowPage(Page page);
   void ShowCheckoutError(winrt::hstring const& message);
@@ -278,10 +362,17 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock waitingBodyText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button subscribeButton_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::ProgressRing subscribeRing_{nullptr};
+  // the sheet's pages scroll in this, at most sheetScrollHeight_ high, the
+  // checkout page's checkoutScrollHeight_ (ShowPage, CheckoutPageFit.h)
+  winrt::Microsoft::UI::Xaml::Controls::ScrollViewer scroll_{nullptr};
+  double sheetScrollHeight_ = 0;
+  double checkoutScrollHeight_ = 0;
   // embedded checkout: the webview lives in this slot, under a loading ring;
   // it is created per attempt (a closed WebView2 cannot be revived)
   winrt::Microsoft::UI::Xaml::Controls::Grid webviewSlot_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::WebView2 webview_{nullptr};
+  // sets webview_'s backdrop color again when the theme changes (Theme.h)
+  theme::Subscription themeBackdrop_;
   winrt::Microsoft::UI::Xaml::Controls::ProgressRing checkoutRing_{nullptr};
   // the plan cards: the picker the onboarding welcome page shows (yearly in
   // the gold dress with the trial, selected by default; monthly plain, no trial)
@@ -303,9 +394,27 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   bool checkoutPageLoaded_ = false;   // the ur.io page rendered at least once
   bool hostedFallbackTried_ = false;  // one embedded→hosted rescue per attempt
   uint32_t webviewGeneration_ = 0;    // drops async results of a torn-down webview
+  // the Stripe ids the server answered for this attempt, which
+  // ReportCardPayment reports: the payment sheet's subscription and the
+  // checkout session (embedded or hosted) of the latest leg
+  std::string paySheetSubscriptionId_;
+  std::string checkoutSessionId_;
+  bool cardPaymentReported_ = false;  // ReportCardPayment ran for this attempt
+  // this sheet's latest card attempt, as the balance store numbered it
+  // (BeginPurchaseAttempt): the store keeps only the newest attempt's refusal
+  uint64_t cardAttempt_ = 0;
+  // a card refusal is on the products (RefuseCard): the button reads Try
+  // again, and a late hand-back of the refused attempt is ignored, until the
+  // next attempt, or another plan or method is picked
+  bool cardRefused_ = false;
+  // the kept refusal this sheet dealt with (ApplyCardRefusal), so a balance
+  // push that carries it again shows nothing new
+  uint64_t refusalAttemptShown_ = 0;
+  bool opened_ = false;          // the dialog is open (Opened)
+  bool announceAtOpen_ = false;  // a refusal shown before the dialog opened
 
   // ---- crypto (crypto-pay CONTRACT §6) ----
-  PaymentMethodRow methods_;  // Card · USDC · Zcash · Monero, above the button
+  PaymentMethodRow methods_;  // Card, then the sdk's coin tabs, above the button
   // the method picked here or by the page that opened the sheet; "" until
   // then, when the row starts on the device's remembered method
   std::string wantedMethod_;
@@ -327,6 +436,14 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   bool cryptoStarting_ = false;  // this sheet asked for an invoice; its answer is awaited
   bool invoicePaid_ = false;     // the invoice is paid: the confirmation poll decides Success
   bool invoiceResumed_ = false;  // shows a saved invoice: its purchase began earlier
+  // the refund code of the invoice on screen, kept for it once shown
+  // (RenderInvoice), and the paid invoice's, which the page after it shows
+  // again under the success card (ShowPage) until the sheet closes: never
+  // logged, never in an event
+  cryptopay::KeptRefundCode keptRefund_;
+  std::string shownRefundCode_;  // the code the invoice page shows now
+  std::string paidRefundCode_;
+  RefundCodeBlock paidRefund_;
 };
 
 }  // namespace urnw

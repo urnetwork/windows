@@ -76,6 +76,8 @@ class ControlDohBlock : public std::enable_shared_from_this<ControlDohBlock> {
   winrt::fire_and_forget Save(std::vector<std::string> urls);
   // One sdk call at a time, with the box and the three commands off meanwhile.
   void SetBusy(bool busy);
+  // Re-texts postQuantumText_ from the box's lines.
+  void UpdatePostQuantum();
   void ShowStatus(winrt::hstring const& text, kit::ValidationState state);
 
   SdkHost& sdk_;
@@ -87,6 +89,9 @@ class ControlDohBlock : public std::enable_shared_from_this<ControlDohBlock> {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock description_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBox urlsBox_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock hint_{nullptr};
+  // the servers in the box whose resolver is not post-quantum, each with its
+  // label (DnsResolverPostQuantumText), collapsed when there is none
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock postQuantumText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button chinaButton_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock chinaHint_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button resetButton_{nullptr};

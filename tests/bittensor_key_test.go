@@ -49,7 +49,10 @@ func buildBittensorKeyTests(t *testing.T, mutated string, mutation func(string) 
 		}
 	}
 	program := filepath.Join(includeDir, "bittensor-key-tests")
-	arguments := []string{"-std=c++20", "-Wall", "-Wextra", "-Werror", "-I" + includeDir}
+	// the copies first, then the app's own headers for what they include
+	// (ApiErrorKind.h)
+	arguments := []string{"-std=c++20", "-Wall", "-Wextra", "-Werror", "-I" + includeDir,
+		"-I" + filepath.Join(root, "app", "src", "App")}
 	arguments = append(arguments, extra...)
 	arguments = append(arguments, filepath.Join(root, "app", "tools", "bittensor-key-tests.cpp"), "-o", program)
 	if output, err := exec.Command(compiler, arguments...).CombinedOutput(); err != nil {
@@ -136,6 +139,14 @@ func TestBittensorKeyPresentationCatchesEachRegression(t *testing.T) {
 			"text.detail = 0 < thresholdRao ? ReasonDetail::Threshold : ReasonDetail::ThresholdNoPrice;",
 			"(void)thresholdRao; text.detail = ReasonDetail::Threshold;",
 			"the detail for under_threshold"},
+		{"a Claim now that may have been asked for reads as failed", presentation,
+			"    return ClaimNowFailure{.key = kClaimNowOutcomeUnknownKey, .recheck = ClaimNowRecheck::Now};",
+			"    return ClaimNowFailure{.key = kClaimNowFailedKey};",
+			"Claim now whose outcome is unknown"},
+		{"a failed Claim now shows the sdk's message", presentation,
+			"  return ClaimNowFailure{.key = kClaimNowFailedKey};\n}",
+			"  return ClaimNowFailure{.key = kClaimNowFailedKey, .text = error.message};\n}",
+			"never the sdk's message"},
 		{"the sheet says the tile's note", presentation,
 			"return inSheet ? ClaimNowNote::PaidEach : ClaimNowNote::Paid;", "(void)inSheet; return ClaimNowNote::Paid;",
 			"the sheet's, per coldkey"},
@@ -518,7 +529,8 @@ func TestBittensorKeyAuthenticationWhereTheSdkAsks(t *testing.T) {
 	requireBittensorKeyOrder(t, "BittensorKeySheet::TapToReveal", bittensorKeyBody(t, "BittensorKeySheets.cpp", sheets, "winrt::fire_and_forget BittensorKeySheet::TapToReveal("),
 		"bool authenticated = false;", "if (screen_.needs_authentication) {",
 		`authenticated = co_await btkeyplatform::Authenticate(window_, Loc("bittensor_key_auth_reason"));`,
-		"flow_->reveal(authenticated);")
+		// the reveal reads the stored phrase off the UI thread (ui_thread_files_test.go)
+		`StepOffUi("reveal", [authenticated](urnet::BittensorLocalKeyFlow& flow) { flow.reveal(authenticated); });`)
 	requireBittensorKeyOrder(t, "BittensorKeySheet::Submit", bittensorKeyBody(t, "BittensorKeySheets.cpp", sheets, "winrt::fire_and_forget BittensorKeySheet::Submit("),
 		"if (screen_.confirm_needs_authentication) {",
 		`authenticated = co_await btkeyplatform::Authenticate(window_, Loc("bittensor_key_auth_reason"));`,
@@ -526,7 +538,8 @@ func TestBittensorKeyAuthenticationWhereTheSdkAsks(t *testing.T) {
 	requireBittensorKeyOrder(t, "BittensorKeySheet::ExplainDelete", bittensorKeyBody(t, "BittensorKeySheets.cpp", sheets, "void BittensorKeySheet::ExplainDelete("),
 		"flow_->hide();", "deleteExplained_ = true;")
 	main := bittensorKeyBody(t, "BittensorKeySheets.cpp", sheets, "void BittensorKeySheet::BuildMain(")
-	requireBittensorKeyOrder(t, "BittensorKeySheet::BuildMain", main, "if (screen_.offers_keep) {", "self->flow_->confirmKeep();")
+	requireBittensorKeyOrder(t, "BittensorKeySheet::BuildMain", main, "if (screen_.offers_keep) {",
+		`self->StepOffUi("keep", [](urnet::BittensorLocalKeyFlow& flow) { flow.confirmKeep(); });`)
 	if strings.Count(sheets, "btkeyplatform::Authenticate(") != 2 {
 		t.Error("BittensorKeySheets.cpp asks Windows Hello outside Tap to reveal and Delete's button")
 	}
@@ -666,7 +679,7 @@ func TestBittensorKeyCardLeadsAndBackUpFirst(t *testing.T) {
 		"if (ok) {", "ForgetBittensorKey(networkId);", "sdk->Logout();")
 	sessions := stripComments(readAppSource(t, "SessionsPage.cpp"))
 	requireBittensorKeyOrder(t, "SessionsPage::ConfirmSignOut", bittensorKeyBody(t, "SessionsPage.cpp", sessions, "winrt::fire_and_forget SessionsPage::ConfirmSignOut("),
-		"current = row.current;", "if (current) {", "if (BittensorKeyNeedsBackup(networkId)) {", `Loc("bittensor_key_sign_out_message")`)
+		"current = row->current;", "if (current) {", "if (BittensorKeyNeedsBackup(networkId)) {", `Loc("bittensor_key_sign_out_message")`)
 
 	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
 	requireBittensorKey(t, "MainWindow::OpenEarningsKeyScreen", bittensorKeyBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OpenEarningsKeyScreen("),
@@ -715,9 +728,52 @@ func TestBittensorKeyClaimsThroughTheRelay(t *testing.T) {
 	sheets := bittensorKeySources(t)["BittensorKeySheets.cpp"]
 	requireBittensorKey(t, "ClaimRelaySheet::StartClaimNow", bittensorKeyBody(t, "BittensorKeySheets.cpp", sheets, "void ClaimRelaySheet::StartClaimNow("),
 		"if (claiming_ || !status_ || !status_->claim_now_available || !claimNow_) return;",
-		"self->outcome_ = Outcome::Requested;", "self->outcome_ = Outcome::Refused;")
+		"self->outcome_ = Outcome::Requested;", "self->outcome_ = Outcome::Refused;",
+		// a failure's line is the presentation's (btkey::ClaimNowFailureFor),
+		// a call that failed by its kind, and one that may have been asked
+		// for reads the claim status again
+		"self->failure_ = btkey::ClaimNowFailureFor(btkey::ClaimNowError{.code = errorKind});",
+		"self->Recheck();")
+	requireBittensorKey(t, "ClaimRelaySheet::Recheck", bittensorKeyBody(t, "BittensorKeySheets.cpp", sheets, "void ClaimRelaySheet::Recheck("),
+		"if (failure_.recheck == btkey::ClaimNowRecheck::Now) {", "ReadStatusAgain();",
+		"apierror::DefaultRetryGateSettings().inProgressWaitMillis")
+	requireBittensorKey(t, "ClaimRelaySheet::ReadStatusAgain", bittensorKeyBody(t, "BittensorKeySheets.cpp", sheets, "void ClaimRelaySheet::ReadStatusAgain("),
+		"readStatus_(", "if (!status || status->error) return;", "self->status_ = std::move(status);",
+		"self->outcome_ = Outcome::None;")
+	// the failure's line is drawn from its key or the app's text, never the
+	// sdk's message as such
+	if apply := bittensorKeyBody(t, "BittensorKeySheets.cpp", sheets, "void ClaimRelaySheet::ApplyState("); strings.Contains(apply, "error->message") {
+		t.Error("ClaimRelaySheet::ApplyState shows the sdk's message")
+	}
+	claim := bittensorKeyBody(t, "WalletPage.cpp", page, "winrt::fire_and_forget WalletPage::OpenClaimRelaySheet(")
+	requireBittensorKey(t, "WalletPage::OpenClaimRelaySheet", claim,
+		"const std::string errorKind = urnw::apierror::FailureOf(err).kind;",
+		"queue.TryEnqueue([done, answer, errorKind] { done(answer, errorKind); });",
+		"Sdk().device().snClaimStatus(", "disclaimer, claimNow,")
+	if strings.Contains(claim, "done(answer, *err)") || strings.Contains(claim, "done(answer, err ?") ||
+		strings.Contains(claim, "done(answer, err.value_or(") {
+		t.Error("WalletPage::OpenClaimRelaySheet hands the call's text to the claim sheet")
+	}
 	requireBittensorKey(t, "ClaimRelaySheet::ApplyState", bittensorKeyBody(t, "BittensorKeySheets.cpp", sheets, "void ClaimRelaySheet::ApplyState("),
-		`Loc("sn_claim_relay_requested")`, `Loc("sn_claim_relay_queued_button")`, "if (status.self_claim_available) {")
+		"btkeyviews::ClaimNowNoteText(btkey::ClaimNowNote::Requested, status.claim_now_period_days,",
+		`Loc("sn_claim_relay_queued_button")`, "if (status.self_claim_available) {")
+	// Claim now queued (4c) says what the relay does, as the owner decided on
+	// 2026-11-11 (BTEASY.md, Claim now and the daily cap): taps go out ahead of
+	// the automatic claims, the oldest first, as each day's budget allows, and
+	// the coldkey's limit starts when this claim goes through, not at the tap.
+	// The tile's note, the sheet after the tap and a tap the server finds
+	// already queued all carry the relay's period, as a plural. Before, the note
+	// was the one sentence "within today's budget" with no period.
+	requireBittensorKeyOrder(t, "btkeyviews::ClaimNowNoteText", bittensorKeyBody(t, "BittensorKeyViews.cpp", views, "hstring ClaimNowNoteText("),
+		"case btkey::ClaimNowNote::Requested: {",
+		`std::wstring text = urnw::Localized("sn_claim_relay_requested");`,
+		`if (0 < periodDays) text += L"\n" + urnw::Plural("sn_claim_relay_requested_period", periodDays);`,
+		"return hstring{text};")
+	requireBittensorKey(t, "ClaimRelaySheet::ApplyState", bittensorKeyBody(t, "BittensorKeySheets.cpp", sheets, "void ClaimRelaySheet::ApplyState("),
+		"status.claim_now_period_days, status.transfer_floor_tao_rao, refusedNextAtMillis_);")
+	if strings.Contains(sheets, `Loc("sn_claim_relay_requested")`) || strings.Contains(views, `Loc("sn_claim_relay_requested")`) {
+		t.Error("a queued note drops the period")
+	}
 	// the sdk decides when a network with no wallet here shows the tile, and
 	// when the claim is drawn as claimed, with its transaction
 	requireBittensorKey(t, "WalletPage::RelayTileShows", bittensorKeyBody(t, "WalletPage.cpp", page, "bool WalletPage::RelayTileShows("),

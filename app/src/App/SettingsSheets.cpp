@@ -5,23 +5,39 @@
 
 #include <algorithm>
 #include <cctype>
+#include <chrono>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
 #include <winrt/Microsoft.UI.Xaml.Media.Imaging.h>
 #include <winrt/Windows.ApplicationModel.DataTransfer.h>
+#include <winrt/Windows.Globalization.DateTimeFormatting.h>
 #include <winrt/Windows.Storage.Streams.h>
 
 #include "AddSignIn.h"
+#include "ApiErrorKindSdk.h"  // a call's failure by the sdk's kind, never its text
+#include "AuthCodeSheetStatus.h"
 #include "BittensorWalletFlow.h"
+#include "CallFailureWords.h"
+#include "SignInMethodChange.h"  // an added sign-in method that did not go through
 #include "DeleteAccountOutcome.h"
 #include "Localization.h"
+#include "ConnectionRegion.h"      // LocationDisplayName: a country in the app's language
+#include "ConnectionRegionSheet.h"  // RegionDisplayName: a country's name in the reader's language
+#include "LocationFeed.h"  // TrimLocationQuery
 #include "Log.h"
 #include "PageContext.h"
 #include "BittensorKeyStore.h"  // the one-tap key's warning, and its removal with the account
+#include "ReleaseNotes.h"
+#include "SessionLimitNotice.h"  // the session cap's refusal of a verification's session
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
+#include "StatsFormat.h"  // FormatLocalDate: a subscription's renewal day
 #include "SubscriptionBalance.h"
 #include "Strings.h"
+#include "Theme.h"  // every sheet takes the app's theme (MakeSheet)
 #include "UrColors.h"
 #include "UrComponents.h"
 
@@ -49,32 +65,25 @@ std::string Trim(std::string const& s) {
   return s.substr(b, s.find_last_not_of(" \t\r\n") - b + 1);
 }
 
-std::string LowerAscii(std::string s) {
-  for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-  return s;
-}
-
-// The two error channels every Api call has: the transport `err` and the
-// server's own `result->error->message`. Collapsing them here keeps each call
-// site from forgetting the second one, which is the channel that carries every
-// interesting refusal (the auth-code limit, an invalid referral code, a name
-// already taken).
-// Error structs are not uniform: most carry `std::string message`, but
-// AuthCodeCreateError carries `std::optional<std::string> message`. Two
-// overloads rather than a constexpr branch, so a third shape fails to compile
-// here instead of silently returning nothing.
-inline std::string AsMessage(std::string const& message) { return message; }
-inline std::string AsMessage(std::optional<std::string> const& message) {
-  return message ? *message : std::string();
-}
-
+// The two error channels every Api call has, the call's own `err` and the
+// server's refusal, as one string for a sheet whose flow carries its failure
+// as words (GuestConversion.h, AddSignIn.h): "" when the call succeeded, else
+// the words to show (CallFailureWords.h), in the reader's language, with
+// `screenKey` the sheet's own line. Collapsing them here keeps each call site
+// from forgetting the refusal, the channel that carries every interesting
+// refusal (an invalid referral code, a name already taken). The call's own
+// failure is read by its kind here, on the sdk's thread, as the callback
+// runs; its text goes to the log, never to the screen (owner decision 5).
 template <typename Result>
-std::string ServerError(std::optional<Result> const& result,
-                        std::optional<std::string> const& err) {
-  if (result && result->error) return AsMessage(result->error->message);
-  if (err) return *err;
-  if (!result) return Narrow(Localized("something_went_wrong"));
-  return {};
+std::string CallFailureMessage(std::optional<Result> const& result,
+                               std::optional<std::string> const& err,
+                               std::string_view screenKey) {
+  if (err) LogWarn("settings: a call failed: {}", *err);
+  const callwords::Words words =
+      callwords::WordsFor(callwords::AnswerOf(result, err, apierror::FailureOf(err)));
+  if (!words.failed) return std::string();
+  if (!words.text.empty()) return words.text;
+  return Narrow(Localized(callwords::KeyOr(words, screenKey)));
 }
 
 }  // namespace
@@ -410,7 +419,8 @@ Button NavRow(Panel const& host, IconElement const& leading, hstring const& labe
   chevron.Glyph(L"\uE76C");  // ChevronRight, as the markup rows use
   chevron.FontSize(12);
   chevron.VerticalAlignment(VerticalAlignment::Center);
-  chevron.Foreground(colors::MutedBrush());
+  // a row's arrow: the readable faint text (UrChevronIconStyle)
+  chevron.Foreground(colors::FaintBrush());
   Grid::SetColumn(chevron, first + 2);
   content.Children().Append(chevron);
 
@@ -522,9 +532,14 @@ StackPanel MakeRoyalWelcomePanel(double minWidth) {
   title.Foreground(colors::ReferralGoldLightBrush());
   panel.Children().Append(title);
 
+  // what each side gets, from the sdk's referral snapshot (a link shows this,
+  // so there is one): this network the referred bonus, the friend the bonus
+  // per referral
+  const std::optional<urnet::ReferralSnapshot> referral = urnw::pages::Balance().Referral();
   TextBlock detail;
-  detail.Text(hstring{urnw::Format("referral_royal_welcome_detail",
-                                   urnw::pages::Balance().ReferralTerms().bonusGibPerDay)});
+  detail.Text(hstring{urnw::Format("referral_royal_welcome_bonuses",
+                                   referral ? referral->referred_bonus_gib_per_day : 0,
+                                   referral ? referral->bonus_gib_per_day : 0)});
   detail.TextWrapping(TextWrapping::Wrap);
   detail.TextAlignment(TextAlignment::Center);
   panel.Children().Append(detail);
@@ -538,6 +553,8 @@ ContentDialog MakeSheet(XamlRoot const& root, hstring const& title) {
   dialog.Title(winrt::box_value(title));
   dialog.CloseButtonText(Loc("close"));
   dialog.Background(colors::SheetBrush());
+  // a dialog is hosted outside the window's tree: it takes the theme itself
+  theme::Track(dialog);
   return dialog;
 }
 
@@ -613,7 +630,7 @@ void DeviceNameSheet::Submit() {
   sdk_.api().deviceSetName(
       args, [queue, weak, name](std::optional<urnet::DeviceSetNameResult> result,
                                 std::optional<std::string> err) {
-        const std::string error = ServerError(result, err);
+        const std::string error = CallFailureMessage(result, err, "error_updating_device_name");
         queue.TryEnqueue([weak, error, name] {
           if (auto self = weak.lock()) self->ApplyResult(error.empty(), error, name);
         });
@@ -628,8 +645,8 @@ void DeviceNameSheet::ApplyResult(bool ok, std::string const& error, std::string
     dialog_.Hide();
     return;
   }
-  // A server message is not localizable; show it when there is one, and fall
-  // back to the shipped "error updating the device name" line when there is not.
+  // the server's refusal as it wrote it, or the line for the call's failure
+  // (CallFailureMessage), else the shipped "error updating the device name"
   errorText_.Text(error.empty() ? Loc("error_updating_device_name") : H(error));
   errorText_.Visibility(Visibility::Visible);
 }
@@ -669,6 +686,8 @@ void AuthCodeSheet::Build(XamlRoot const& root) {
   ring_.VerticalAlignment(VerticalAlignment::Center);
   actionRow.Children().Append(ring_);
   content.Children().Append(actionRow);
+  // "Still working" under Create while the create runs long
+  content.Children().Append(stillWorking_.Line());
 
   // The code itself, revealed only after a successful create.
   codePanel_ = StackPanel();
@@ -722,6 +741,9 @@ void AuthCodeSheet::Create() {
   ring_.IsActive(true);
   ring_.Visibility(Visibility::Visible);
   statusText_.Visibility(Visibility::Collapsed);
+  // the create is keyed: the sdk retries it for up to a minute, and the
+  // sheet says it is still working after a while (owner decision 8)
+  stillWorking_.Start();
 
   urnet::AuthCodeCreateArgs args;
   args.duration_minutes = 5;  // matches the "expire after 5 minutes" caption
@@ -731,39 +753,39 @@ void AuthCodeSheet::Create() {
   auto weak = weak_from_this();
   sdk_.api().authCodeCreate(args, [queue, weak](std::optional<urnet::AuthCodeCreateResult> result,
                                                 std::optional<std::string> err) {
-    const std::string error = err ? *err : std::string();
-    queue.TryEnqueue([weak, result, error] {
-      if (auto self = weak.lock()) self->ApplyResult(result, error);
+    // The limit is its own field on the error, and its own shipped string: "you
+    // asked too often" is a different situation from "the call failed".
+    const bool limitExceeded = result && result->error &&
+                               result->error->auth_code_limit_exceeded.value_or(false);
+    const std::string code =
+        result && result->auth_code ? *result->auth_code : std::string();
+    // the call's own failure by the sdk's kind, read here as the callback
+    // runs; its text is the log's, never the sheet's (owner decision 5)
+    if (err) LogWarn("auth code: the create failed: {}", *err);
+    const callwords::Words status = authcode::StatusFor(
+        callwords::AnswerOf(result, err, apierror::FailureOf(err)), limitExceeded, !code.empty());
+    queue.TryEnqueue([weak, code, status] {
+      if (auto self = weak.lock()) self->ApplyResult(code, status);
     });
   });
 }
 
-void AuthCodeSheet::ApplyResult(std::optional<urnet::AuthCodeCreateResult> result,
-                                std::string const& err) {
+void AuthCodeSheet::ApplyResult(std::string const& code, callwords::Words const& status) {
   creating_ = false;
   createButton_.IsEnabled(true);
   ring_.IsActive(false);
   ring_.Visibility(Visibility::Collapsed);
+  stillWorking_.Stop();
 
-  // The limit is its own field on the error, and its own shipped string: "you
-  // asked too often" is a different situation from "the call failed".
-  if (result && result->error && result->error->auth_code_limit_exceeded &&
-      *result->error->auth_code_limit_exceeded) {
-    statusText_.Text(Loc("site_app_auth_code_limit"));
-    statusText_.Foreground(colors::DangerBrush());
-    statusText_.Visibility(Visibility::Visible);
-    return;
-  }
-  const std::string message = ServerError(result, err.empty() ? std::nullopt
-                                                              : std::optional<std::string>{err});
-  if (!message.empty() || !result || !result->auth_code || result->auth_code->empty()) {
-    statusText_.Text(message.empty() ? Loc("auth_code_error") : H(message));
+  if (status.failed) {
+    statusText_.Text(status.text.empty() ? Loc(callwords::KeyOr(status, authcode::kScreenKey))
+                                         : H(status.text));
     statusText_.Foreground(colors::DangerBrush());
     statusText_.Visibility(Visibility::Visible);
     return;
   }
 
-  code_ = *result->auth_code;
+  code_ = code;
   // Abbreviated on screen (first 6 ... last 6), whole on copy  -  apple's
   // AuthCodeCreate confirmation dialog shows exactly this shape, so a shoulder
   // surfer near the screen does not get a usable credential.
@@ -799,7 +821,7 @@ class SdkGuestConversionSession : public GuestConversionSession {
     sdk_.api().addAuth(args, [queue = queue_, alive = alive_, done = std::move(done)](
                                  std::optional<urnet::AddAuthResult> result,
                                  std::optional<std::string> err) {
-      std::string error = ServerError(result, err);
+      std::string error = CallFailureMessage(result, err, "something_went_wrong");
       queue.TryEnqueue([alive, done, error] {
         if (*alive) done(error);
       });
@@ -825,7 +847,10 @@ class SdkGuestConversionSession : public GuestConversionSession {
   }
 
   // authVerify without SdkHost::VerifyCode's sign-in: the returned jwt is for
-  // this same network, and the session already holds one.
+  // this same network, and the session already holds one. The server still
+  // mints a session for it, so the account's session cap can refuse it: this
+  // signed-in device then says so with its own way to free one
+  // (sessions_limit_reached), not the sdk's English.
   void VerifyCode(std::string const& userAuth, std::string const& code,
                   std::function<void(std::string error)> done) override {
     urnet::AuthVerifyArgs args;
@@ -834,7 +859,9 @@ class SdkGuestConversionSession : public GuestConversionSession {
     sdk_.api().authVerify(args, [queue = queue_, alive = alive_, done = std::move(done)](
                                     std::optional<urnet::AuthVerifyResult> result,
                                     std::optional<std::string> err) {
-      std::string error = ServerError(result, err);
+      std::string error = result && result->error && urnw::sessionlimit::LimitReached(result->error->code)
+                              ? Narrow(Localized("sessions_limit_reached"))
+                              : CallFailureMessage(result, err, "something_went_wrong");
       queue.TryEnqueue([alive, done, error] {
         if (*alive) done(error);
       });
@@ -848,8 +875,8 @@ class SdkGuestConversionSession : public GuestConversionSession {
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
 };
 
-// The SDK side of adding Apple, Google or a wallet (AddSignIn.h). SdkHost
-// produces the credential under an add-owned flow; this posts it to addAuth on
+// The SDK side of adding Google, Apple, Microsoft, X or a wallet (AddSignIn.h).
+// SdkHost produces the credential under an add-owned flow; this posts it to addAuth on
 // the current network. Nothing here signs in, refreshes or replaces the jwt.
 // Every answer is marshalled onto the dialog's queue; one that arrives after
 // the sheet is gone is dropped by `alive_`.
@@ -903,11 +930,57 @@ class SdkAddSignInSession : public add_sign_in::AddSignInSession {
       wallet.wallet_message = body.wallet_auth->message;
       args.wallet_auth = wallet;
     }
+    // the auth type the method is listed as, for the list's re-read
+    const std::string authType = signinmethod::AuthTypeOfAdd(
+        body.auth_jwt_type.value_or(std::string()),
+        body.wallet_auth ? body.wallet_auth->blockchain : std::string());
     // the identity token and the signature are credentials; nothing logs args
-    sdk_.api().addAuth(args, [queue = queue_, alive = alive_, done = std::move(done)](
-                                 std::optional<urnet::AddAuthResult> result,
-                                 std::optional<std::string> err) {
-      std::string error = ServerError(result, err);
+    sdk_.api().addAuth(args, [queue = queue_, alive = alive_, done = std::move(done), sdk = &sdk_,
+                              authType](std::optional<urnet::AddAuthResult> result,
+                                        std::optional<std::string> err) {
+      // the change's failure, read here: the refusal's words, the call's kind
+      // (SignInMethodChange.h), never the call's text
+      signinmethod::Failure failure;
+      if (result && result->error) {
+        failure.refused = true;
+        failure.refusalMessage = callwords::MessageOf(result->error->message);
+        failure.refusalWords = urnet::signInRefusalText(failure.refusalMessage);
+      } else if (err || !result) {
+        if (err) LogWarn("settings: adding a sign-in method failed: {}", *err);
+        failure.kind = err ? apierror::FailureOf(err).kind : std::string(apierror::kFailed);
+        failure.callText = err.value_or(std::string());
+      }
+      std::string error;
+      if (failure.refused || !failure.kind.empty()) {
+        const signinmethod::Words words =
+            signinmethod::WordsFor(signinmethod::Change::Add, failure);
+        if (words.recheck && sdk->apiReady()) {
+          // the call may have added it: the list read again tells, and only
+          // a list without it says it couldn't confirm (SignInMethodChange.h)
+          sdk->api().getNetworkUser([queue, alive, done, authType](
+                                        std::optional<urnet::GetNetworkUserResult> user,
+                                        std::optional<std::string> userErr) {
+            const bool read = !userErr && user && !user->error && user->network_user;
+            bool listed = false;
+            if (read && !authType.empty()) {
+              auto const& networkUser = *user->network_user;
+              listed = networkUser.auth_type == authType;
+              if (networkUser.auth_types) {
+                for (auto const& type : *networkUser.auth_types) listed = listed || type == authType;
+              }
+            }
+            const signinmethod::Words reread =
+                signinmethod::WordsAfterReread(signinmethod::Change::Add, read, listed);
+            const std::string line = reread.key ? Narrow(Localized(reread.key)) : std::string();
+            queue.TryEnqueue([alive, done, line] {
+              if (*alive) done(line);
+            });
+          });
+          return;
+        }
+        error = !words.text.empty() ? words.text
+                                    : Narrow(Localized(words.key ? words.key : "something_went_wrong"));
+      }
       queue.TryEnqueue([alive, done, error] {
         if (*alive) done(error);
       });
@@ -915,6 +988,10 @@ class SdkAddSignInSession : public add_sign_in::AddSignInSession {
   }
 
   void Cancel() override { sdk_.CancelAddSignIn(); }
+
+  std::string RefusalText(std::string const& message) override {
+    return urnet::signInRefusalText(message);
+  }
 
  private:
   SdkHost& sdk_;
@@ -969,6 +1046,68 @@ void RunCooldownTimer(winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer co
   }
 }
 
+// An email change refusal (urnet::AuthEmailChangeError's code and message) in
+// this app's words: each code the sdk names has its line, and a code this
+// build does not know shows the server's message.
+hstring EmailChangeErrorText(std::string const& code, std::string const& message) {
+  static constexpr struct {
+    const char* code;
+    const char* text;
+  } kLines[] = {
+      {urnet::AuthEmailChangeErrorCodeOwnerOnly, "email_change_sign_in_required"},
+      {urnet::AuthEmailChangeErrorCodeNoEmail, "email_change_no_email"},
+      {urnet::AuthEmailChangeErrorCodeEmailUnverified, "email_change_email_unverified"},
+      {urnet::AuthEmailChangeErrorCodeInvalidEmail, "email_change_invalid_email"},
+      {urnet::AuthEmailChangeErrorCodeSameEmail, "email_change_same_email"},
+      {urnet::AuthEmailChangeErrorCodeEmailInUse, "email_change_email_in_use"},
+      {urnet::AuthEmailChangeErrorCodeRateLimited, "account_too_many_tries"},
+      {urnet::AuthEmailChangeErrorCodeSendFailed, "account_code_send_failed"},
+      {urnet::AuthEmailChangeErrorCodeNoChange, "email_change_expired"},
+      {urnet::AuthEmailChangeErrorCodeCodeInvalid, "account_code_invalid"},
+      {urnet::AuthEmailChangeErrorCodeTooManyTries, "email_change_too_many_tries"},
+  };
+  for (auto const& line : kLines) {
+    if (code == line.code) return Loc(line.text);
+  }
+  return message.empty() ? Loc("something_went_wrong") : H(message);
+}
+
+// A field for an emailed confirmation code (the email change's two, the payout
+// wallet disconnect's), with the numeric keyboard where there is one; its
+// sheet gives it its label.
+TextBox MakeCodeBox() {
+  TextBox box;
+  box.Style(Lookup(L"UrTextInputStyle"));
+  winrt::Microsoft::UI::Xaml::Input::InputScope scope;
+  winrt::Microsoft::UI::Xaml::Input::InputScopeName number;
+  number.NameValue(winrt::Microsoft::UI::Xaml::Input::InputScopeNameValue::Number);
+  scope.Names().Append(number);
+  box.InputScope(scope);
+  return box;
+}
+
+// A payout wallet disconnect refusal (urnet::SnWalletDisconnectError's code
+// and message) in this app's words. no_wallet is not one: the sheet closes and
+// the card reads the wallet again. owner_only and a code this build does not
+// know show the server's message.
+hstring WalletDisconnectErrorText(std::string const& code, std::string const& message) {
+  static constexpr struct {
+    const char* code;
+    const char* text;
+  } kLines[] = {
+      {urnet::SnWalletDisconnectErrorCodeConsentInForce, "wallet_disconnect_consent_in_force"},
+      {urnet::SnWalletDisconnectErrorCodeEmailRequired, "wallet_disconnect_email_required"},
+      {urnet::SnWalletDisconnectErrorCodeRateLimited, "account_too_many_tries"},
+      {urnet::SnWalletDisconnectErrorCodeSendFailed, "account_code_send_failed"},
+      {urnet::SnWalletDisconnectErrorCodeCodeInvalid, "account_code_invalid"},
+      {urnet::SnWalletDisconnectErrorCodeCodeExpired, "account_code_expired"},
+  };
+  for (auto const& line : kLines) {
+    if (code == line.code) return Loc(line.text);
+  }
+  return message.empty() ? Loc("something_went_wrong") : H(message);
+}
+
 }  // namespace
 
 // ---- AddAuthSheet ----------------------------------------------------------
@@ -1005,40 +1144,42 @@ void AddAuthSheet::Build(XamlRoot const& root) {
   content.Spacing(12);
 
   // ---- the method: the same options and order as every app and ur.io ----
+  // The options are RenderMethods': the single sign-on stack's providers, then
+  // a wallet and an email (add_sign_in::kMethods are every one of them).
   methodPicker_ = RadioButtons();
   methodPicker_.Header(winrt::box_value(Loc("method")));
-  methodPicker_.MaxColumns(add_sign_in::kMethodCount);
-  int selected = 0;
-  for (int i = 0; i < add_sign_in::kMethodCount; ++i) {
-    methodPicker_.Items().Append(
-        winrt::box_value(Loc(std::string(add_sign_in::MethodLabelKey(add_sign_in::kMethods[i])))));
-    if (add_sign_in::kMethods[i] == method_) selected = i;
-  }
-  methodPicker_.SelectedIndex(selected);
+  // Up to six options do not fit one row of radio buttons (each at least 120
+  // wide) in the sheet. Two columns, filled down: the providers, then a wallet
+  // and an email.
+  methodPicker_.MaxColumns(2);
   methodPicker_.SelectionChanged([weak = weak_from_this()](IInspectable const&,
                                                            SelectionChangedEventArgs const&) {
     auto self = weak.lock();
     if (!self) return;
     const int index = self->methodPicker_.SelectedIndex();
-    if (index < 0 || add_sign_in::kMethodCount <= index) return;
-    self->SelectMethod(add_sign_in::kMethods[index]);
+    if (index < 0 || static_cast<int>(self->methods_.size()) <= index) return;
+    self->SelectMethod(self->methods_[index]);
   });
   content.Children().Append(methodPicker_);
 
-  // ---- Apple / Google: the provider's web flow in the browser ----
+  // ---- Google / Apple / Microsoft / X: the provider's web flow in the browser ----
   providerPanel_ = StackPanel();
   providerPanel_.Spacing(12);
   providerHint_ = Supporting(providerPanel_, hstring{});
-  providerButton_ = Button();
-  providerButton_.Style(Lookup(L"UrPrimaryButtonStyle"));
-  providerButton_.HorizontalAlignment(HorizontalAlignment::Stretch);
-  providerButton_.Click([weak = weak_from_this()](auto const&, auto const&) {
-    auto self = weak.lock();
-    if (!self || !self->sdk_.IsLoggedIn()) return;
-    self->browserHint_ = hstring{};
-    self->add_->StartProvider(self->method_);
-  });
-  providerPanel_.Children().Append(providerButton_);
+  // the sign-in screen's single sign-on button for each provider (SsoButton.h),
+  // of the one look they share; Render shows the selected method's
+  for (sso::Provider provider : sso::kProviders) {
+    kit::SsoButton button(provider);
+    button.Root().Click([weak = weak_from_this()](auto const&, auto const&) {
+      auto self = weak.lock();
+      if (!self || !self->sdk_.IsLoggedIn()) return;
+      self->browserHint_ = hstring{};
+      self->add_->StartProvider(self->method_);
+    });
+    button.Root().Visibility(Visibility::Collapsed);
+    providerPanel_.Children().Append(button.Root());
+    providerButtons_.push_back(button);
+  }
   content.Children().Append(providerPanel_);
 
   // ---- a wallet: Solana (Phantom / Solflare) or Bittensor (the chooser) ----
@@ -1152,7 +1293,8 @@ void AddAuthSheet::Build(XamlRoot const& root) {
           // only the email method has the Add button
           if (self->method_ != add_sign_in::Method::Email || !self->sdk_.IsLoggedIn()) return;
           self->conversion_->SubmitSignIn(Narrow(self->authBox_.Text().c_str()),
-                                          Narrow(self->passwordBox_.Password().c_str()));
+                                          Narrow(self->passwordBox_.Password().c_str()),
+              urnet::passwordLongEnough(Narrow(self->passwordBox_.Password().c_str())));
         } else {
           self->conversion_->SubmitCode(Narrow(self->codeBox_.Text().c_str()));
         }
@@ -1175,7 +1317,32 @@ void AddAuthSheet::Build(XamlRoot const& root) {
     if (!self->add_->Busy()) self->browserHint_ = hstring{};
     self->Render();
   };
+  // the sign-on stack is the sdk's default, as on the sign-in screen: the
+  // sheet asks the api nothing when it opens
+  RenderMethods();
   Render();
+}
+
+void AddAuthSheet::RenderMethods() {
+  std::vector<add_sign_in::Method> methods =
+      add_sign_in::SheetMethods(SdkHost::SignInStack());
+  if (methods == methods_) return;
+  methods_ = std::move(methods);
+  // A provider the stack does not list is not offered: a step of it still
+  // open is abandoned, and the sheet is back on its default method.
+  if (std::find(methods_.begin(), methods_.end(), method_) == methods_.end()) {
+    if (add_->Busy()) add_->Cancel();
+    browserHint_ = hstring{};
+    method_ = add_sign_in::kDefaultMethod;
+  }
+  methodPicker_.Items().Clear();
+  int selected = 0;
+  for (size_t i = 0; i < methods_.size(); ++i) {
+    methodPicker_.Items().Append(
+        winrt::box_value(Loc(std::string(add_sign_in::MethodLabelKey(methods_[i])))));
+    if (methods_[i] == method_) selected = static_cast<int>(i);
+  }
+  methodPicker_.SelectedIndex(selected);
 }
 
 void AddAuthSheet::SelectMethod(add_sign_in::Method method) {
@@ -1205,8 +1372,8 @@ void AddAuthSheet::StartWallet(add_sign_in::WalletChain chain, std::string const
 }
 
 void AddAuthSheet::Render() {
-  // Apple, Google and a wallet are added once addAuth accepts them (no code);
-  // an email or phone once its code is verified
+  // Google, Apple, Microsoft, X and a wallet are added once addAuth accepts
+  // them (no code); an email or phone once its code is verified
   const GuestConversionStep step =
       add_->Added() ? GuestConversionStep::Done : conversion_->Step();
   const bool busy = conversion_->Busy() || add_->Busy();
@@ -1235,8 +1402,15 @@ void AddAuthSheet::Render() {
   walletPanel_.Visibility(signIn && wallet ? Visibility::Visible : Visibility::Collapsed);
   if (provider) {
     providerHint_.Text(Loc(std::string(add_sign_in::MethodHintKey(method_))));
-    providerButton_.Content(winrt::box_value(Loc(std::string(add_sign_in::ProviderButtonKey(method_)))));
-    providerButton_.IsEnabled(!busy && sdk_.IsLoggedIn());
+  }
+  // the selected provider's button, with its spinner while its step is in
+  // flight (the browser is open, or addAuth is on its way)
+  const std::optional<sso::Provider> selectedProvider = add_sign_in::ProviderOf(method_);
+  for (auto& button : providerButtons_) {
+    const bool shown = selectedProvider == button.provider();
+    button.Root().Visibility(shown ? Visibility::Visible : Visibility::Collapsed);
+    button.Root().IsEnabled(!busy && sdk_.IsLoggedIn());
+    button.SetInFlight(shown && add_->Busy());
   }
   for (auto const& button : walletButtons_) button.IsEnabled(!busy && sdk_.IsLoggedIn());
   const bool showHint = signIn && !email && add_->Busy() && !browserHint_.empty();
@@ -1264,7 +1438,7 @@ void AddAuthSheet::Render() {
   if (signIn) {
     // apple AddAuthSheet formValid for the email leg: an auth AND a 12-char
     // password. The server is the real validator; this only gates the button.
-    // Apple, Google and the wallets have their own buttons and no Add.
+    // The providers and the wallets have their own buttons and no Add.
     dialog_.PrimaryButtonText(email ? Loc("add") : hstring{});
     dialog_.SecondaryButtonText(hstring{});
     authBox_.IsEnabled(!busy && sdk_.IsLoggedIn());
@@ -1272,7 +1446,7 @@ void AddAuthSheet::Render() {
     dialog_.IsPrimaryButtonEnabled(
         email && !busy && sdk_.IsLoggedIn() &&
         GuestConversion::CanSubmitSignIn(Narrow(authBox_.Text().c_str()),
-                                         Narrow(passwordBox_.Password().c_str())));
+                                         urnet::passwordLongEnough(Narrow(passwordBox_.Password().c_str()))));
     return;
   }
   dialog_.PrimaryButtonText(Loc("verify"));
@@ -1282,6 +1456,639 @@ void AddAuthSheet::Render() {
       !busy && !GuestConversion::Trim(Narrow(codeBox_.Text().c_str())).empty());
   ShowSendNotice(noticeText_, conversion_->ShownNotice());
   RunCooldownTimer(cooldownTimer_, *conversion_);
+}
+
+// ---- EmailChangeSheet ------------------------------------------------------
+
+namespace {
+
+// The email change's calls for its flow (EmailChangeFlow.h). Both keyed calls
+// go through the sdk's re-check helpers, which read the change's state when
+// the answer was lost and always answer a re-check, with the call's own
+// failure as its kind (owner 2026-12-14: classified only by the sdk, never by
+// text). Each answer is read on the sdk's thread and handed to the flow on the
+// dialog's, so nothing here holds the sheet, and no call's text goes with it.
+class SdkEmailChangeSession : public emailchange::EmailChangeSession {
+ public:
+  SdkEmailChangeSession(SdkHost& sdk, winrt::Microsoft::UI::Dispatching::DispatcherQueue queue)
+      : sdk_(sdk), queue_(std::move(queue)) {}
+
+  void Send(std::string const& newEmail,
+            std::function<void(emailchange::SendAnswer)> done) override {
+    urnet::AuthEmailChangeArgs args;
+    args.new_email = newEmail;
+    sdk_.api().authEmailChangeAndRecheck(args, [queue = queue_, done = std::move(done)](
+                                                   std::optional<urnet::AuthEmailChangeRecheck> recheck,
+                                                   std::optional<std::string> err) {
+      emailchange::SendAnswer answer;
+      if (!recheck) {
+        // the helper always answers a re-check; without one nothing is known
+        // to have run
+        answer.outcome = apierror::kRecheckNotDone;
+        answer.failure = apierror::FailureOf(err);
+      } else {
+        answer.outcome = apierror::StringOf(recheck->outcome);
+        answer.failure = apierror::FailureOfRecheck(*recheck);
+        if (recheck->result) {
+          auto const& result = *recheck->result;
+          answer.hasResult = true;
+          if (result.error) {
+            answer.errorCode = result.error->code;
+            answer.errorMessage = result.error->message;
+          }
+          answer.currentEmail = result.current_email.value_or(std::string());
+          answer.newEmail = result.new_email.value_or(std::string());
+        }
+      }
+      if (answer.failure.Failed()) {
+        LogWarn("email change: the request ended {} ({})", answer.failure.kind, answer.outcome);
+      }
+      queue.TryEnqueue([done, answer] { done(answer); });
+    });
+  }
+
+  void Confirm(std::string const& currentCode, std::string const& newCode,
+               std::string const& newEmail,
+               std::function<void(emailchange::ConfirmAnswer)> done) override {
+    // only the codes still to be entered; the sdk normalizes them
+    urnet::AuthEmailChangeConfirmArgs args;
+    if (!currentCode.empty()) args.current_code = currentCode;
+    if (!newCode.empty()) args.new_code = newCode;
+    // `newEmail` tells a change that completed from one that ended, when the
+    // answer was lost
+    sdk_.api().authEmailChangeConfirmAndRecheck(
+        args, newEmail,
+        [queue = queue_, done = std::move(done)](
+            std::optional<urnet::AuthEmailChangeConfirmRecheck> recheck,
+            std::optional<std::string> err) {
+          emailchange::ConfirmAnswer answer;
+          if (!recheck) {
+            answer.outcome = apierror::kRecheckNotDone;
+            answer.failure = apierror::FailureOf(err);
+          } else {
+            answer.outcome = apierror::StringOf(recheck->outcome);
+            answer.failure = apierror::FailureOfRecheck(*recheck);
+            if (recheck->result) {
+              auto const& result = *recheck->result;
+              answer.hasResult = true;
+              answer.complete = result.complete;
+              answer.email = result.email.value_or(std::string());
+              answer.othersSignedOut = result.other_sessions_signed_out.value_or(false);
+              answer.currentConfirmed = result.current_confirmed;
+              answer.newConfirmed = result.new_confirmed;
+              if (result.error) {
+                answer.errorCode = result.error->code;
+                answer.errorMessage = result.error->message;
+              }
+              answer.endsRequest = urnet::authEmailChangeErrorEndsRequest(result.error);
+            }
+          }
+          if (answer.failure.Failed()) {
+            LogWarn("email change: the confirm ended {} ({})", answer.failure.kind, answer.outcome);
+          }
+          queue.TryEnqueue([done, answer] { done(answer); });
+        });
+  }
+
+  void Cancel() override {
+    if (!sdk_.IsLoggedIn() || !sdk_.apiReady()) return;
+    sdk_.api().authEmailChangeCancel(
+        [](std::optional<urnet::AuthEmailChangeCancelResult> result,
+           std::optional<std::string> err) {
+          if (err) {
+            LogWarn("email change: the cancel did not reach the server: {}", *err);
+          } else if (result && result->error) {
+            LogInfo("email change: the cancel answered {}", result->error->code);
+          }
+        });
+  }
+
+ private:
+  SdkHost& sdk_;
+  winrt::Microsoft::UI::Dispatching::DispatcherQueue queue_;
+};
+
+// The flow's line in this app's words: its key, or the server's refusal
+// (EmailChangeErrorText).
+hstring EmailChangeLineText(emailchange::Line const& line) {
+  if (line.refusal) return EmailChangeErrorText(line.refusalCode, line.refusalMessage);
+  return line.key ? Loc(line.key) : hstring{};
+}
+
+}  // namespace
+
+EmailChangeSheet::~EmailChangeSheet() {
+  if (holdTimer_) holdTimer_.Stop();
+}
+
+std::shared_ptr<EmailChangeSheet> EmailChangeSheet::Create(XamlRoot const& root, SdkHost& sdk,
+                                                           std::function<void()> onChanged) {
+  auto sheet = std::shared_ptr<EmailChangeSheet>(new EmailChangeSheet(sdk, std::move(onChanged)));
+  sheet->Build(root);
+  return sheet;
+}
+
+void EmailChangeSheet::Build(XamlRoot const& root) {
+  dialog_ = MakeSheet(root, Loc("email_change_title"));
+  dialog_.DefaultButton(ContentDialogButton::Primary);
+  flow_ = emailchange::EmailChangeFlow::Create(
+      std::make_shared<SdkEmailChangeSession>(sdk_, dialog_.DispatcherQueue()), onChanged_,
+      [weak = weak_from_this()] {
+        if (auto self = weak.lock()) self->Render();
+      });
+
+  StackPanel content;
+  content.MinWidth(380);
+  content.Spacing(12);
+
+  // ---- step 1: the new address ----
+  newEmailPanel_ = StackPanel();
+  newEmailPanel_.Spacing(12);
+  Supporting(newEmailPanel_, Loc("email_change_body"));
+  emailBox_ = TextBox();
+  emailBox_.Style(Lookup(L"UrTextInputStyle"));
+  emailBox_.Header(winrt::box_value(Loc("email_change_new_email")));
+  {
+    winrt::Microsoft::UI::Xaml::Input::InputScope scope;
+    winrt::Microsoft::UI::Xaml::Input::InputScopeName email;
+    email.NameValue(winrt::Microsoft::UI::Xaml::Input::InputScopeNameValue::EmailSmtpAddress);
+    scope.Names().Append(email);
+    emailBox_.InputScope(scope);
+  }
+  emailBox_.TextChanged([weak = weak_from_this()](auto const&, auto const&) {
+    if (auto self = weak.lock()) self->Render();
+  });
+  newEmailPanel_.Children().Append(emailBox_);
+  content.Children().Append(newEmailPanel_);
+
+  // ---- step 2: a code from each address ----
+  codesPanel_ = StackPanel();
+  codesPanel_.Spacing(12);
+  codesSentText_ = Supporting(codesPanel_, hstring{});
+  currentCodeBox_ = MakeCodeBox();
+  currentCodeBox_.TextChanged([weak = weak_from_this()](auto const&, auto const&) {
+    if (auto self = weak.lock()) self->Render();
+  });
+  codesPanel_.Children().Append(currentCodeBox_);
+  newCodeBox_ = MakeCodeBox();
+  newCodeBox_.TextChanged([weak = weak_from_this()](auto const&, auto const&) {
+    if (auto self = weak.lock()) self->Render();
+  });
+  codesPanel_.Children().Append(newCodeBox_);
+  content.Children().Append(codesPanel_);
+
+  // ---- done ----
+  donePanel_ = StackPanel();
+  donePanel_.Spacing(8);
+  doneText_ = TextBlock();
+  doneText_.FontSize(14);
+  doneText_.TextWrapping(TextWrapping::Wrap);
+  donePanel_.Children().Append(doneText_);
+  othersText_ = Supporting(donePanel_, hstring{});
+  content.Children().Append(donePanel_);
+
+  errorText_ = TextBlock();
+  errorText_.FontSize(12);
+  errorText_.TextWrapping(TextWrapping::Wrap);
+  errorText_.Foreground(colors::DangerBrush());
+  errorText_.Visibility(Visibility::Collapsed);
+  content.Children().Append(errorText_);
+  // "Still working" under the line while a step's call runs long
+  content.Children().Append(stillWorking_.Line());
+
+  ScrollViewer scroller;
+  scroller.Content(content);
+  dialog_.Content(scroller);
+  dialog_.PrimaryButtonClick(
+      [weak = weak_from_this()](auto const&, ContentDialogButtonClickEventArgs const& args) {
+        args.Cancel(true);  // every step runs in this one dialog
+        auto self = weak.lock();
+        if (!self) return;
+        if (self->flow_->step() == emailchange::Step::NewEmail) {
+          self->SendCodes();
+        } else if (self->flow_->step() == emailchange::Step::Codes) {
+          self->Confirm();
+        }
+      });
+  // Closing it at the codes step (Cancel, Esc), or after a request whose
+  // outcome is unknown, ends the waiting change, so its codes stop working; a
+  // call in flight keeps going, and its answer decides (EmailChangeFlow::Close).
+  // Nothing waits on the cancel's answer: a change that ended already answers
+  // no_change.
+  dialog_.Closing([weak = weak_from_this()](auto const&, auto const&) {
+    if (auto self = weak.lock()) {
+      self->stillWorking_.Stop();
+      self->flow_->Close();
+    }
+  });
+  Render();
+}
+
+void EmailChangeSheet::SendCodes() {
+  if (!flow_->CanSend()) return;
+  const std::string email = Trim(Narrow(emailBox_.Text().c_str()));
+  if (email.empty()) return;
+  // the sdk's check of the address, before anything is sent
+  if (!urnet::validateEmailChangeAddress(email).empty()) {
+    flow_->ShowLine(emailchange::kInvalidEmailKey);
+    Render();
+    return;
+  }
+  // the sdk sends the change with the network credential and fails before
+  // sending without one
+  if (!sdk_.IsLoggedIn() || !sdk_.apiReady() || !sdk_.api().hasNetworkCredential()) {
+    flow_->ShowLine(emailchange::kSignInRequiredKey);
+    Render();
+    return;
+  }
+  flow_->Send(email);
+  // the request is keyed: the sdk retries it for up to a minute, and the sheet
+  // says it is still working after a while (owner decision 8); Render stops
+  // the line on its answer
+  if (flow_->Busy()) stillWorking_.Start();
+  Render();
+}
+
+void EmailChangeSheet::Confirm() {
+  if (!flow_->CanConfirm()) return;
+  if (!sdk_.IsLoggedIn() || !sdk_.apiReady() || !sdk_.api().hasNetworkCredential()) {
+    flow_->ShowLine(emailchange::kSignInRequiredKey);
+    Render();
+    return;
+  }
+  // the flow sends only the codes still to be entered
+  flow_->Confirm(Trim(Narrow(currentCodeBox_.Text().c_str())),
+                 Trim(Narrow(newCodeBox_.Text().c_str())));
+  // keyed too, the same line (owner decision 8)
+  if (flow_->Busy()) stillWorking_.Start();
+  Render();
+}
+
+void EmailChangeSheet::Render() {
+  const emailchange::Step step = flow_->step();
+  const bool busy = flow_->Busy();
+  // the call answered: no "Still working"
+  if (!busy) stillWorking_.Stop();
+  const bool newEmail = step == emailchange::Step::NewEmail;
+  const bool codes = step == emailchange::Step::Codes;
+  // a new codes step, or back to the address: the code fields start empty
+  if (renderedCodes_ != flow_->CodesGeneration()) {
+    renderedCodes_ = flow_->CodesGeneration();
+    currentCodeBox_.Text(hstring{});
+    newCodeBox_.Text(hstring{});
+    if (codes) currentCodeBox_.Focus(FocusState::Programmatic);
+  }
+  newEmailPanel_.Visibility(newEmail ? Visibility::Visible : Visibility::Collapsed);
+  codesPanel_.Visibility(codes ? Visibility::Visible : Visibility::Collapsed);
+  donePanel_.Visibility(step == emailchange::Step::Done ? Visibility::Visible : Visibility::Collapsed);
+  emailBox_.IsEnabled(!busy);
+  // each code field names the address its code went to; a confirmed one is done
+  auto codeHeader = [](std::string const& address, bool confirmed) {
+    std::wstring text = Format("email_change_code_sent_to", Widen(address));
+    if (confirmed) text += L" ✓";
+    return winrt::box_value(hstring{text});
+  };
+  currentCodeBox_.Header(codeHeader(flow_->CurrentEmail(), flow_->CurrentConfirmed()));
+  newCodeBox_.Header(codeHeader(flow_->NewEmail(), flow_->NewConfirmed()));
+  currentCodeBox_.IsEnabled(!busy && !flow_->CurrentConfirmed());
+  newCodeBox_.IsEnabled(!busy && !flow_->NewConfirmed());
+  codesSentText_.Text(hstring{Format("email_change_codes_sent", Widen(flow_->CurrentEmail()),
+                                     Widen(flow_->NewEmail()))});
+  doneText_.Text(hstring{Format("email_change_done", Widen(flow_->Email()))});
+  othersText_.Text(
+      Loc(flow_->OthersSignedOut() ? "email_change_others_signed_out" : "email_change_others_hint"));
+  const hstring error = EmailChangeLineText(flow_->line());
+  errorText_.Text(error);
+  errorText_.Visibility(error.empty() ? Visibility::Collapsed : Visibility::Visible);
+  // a call the flow holds (a first copy may still run, or the server is busy)
+  // may go once its wait passes: draw the buttons again then
+  if (const int64_t hold = flow_->HoldMillis(); hold > 0) {
+    if (!holdTimer_) {
+      holdTimer_ = dialog_.DispatcherQueue().CreateTimer();
+      holdTimer_.IsRepeating(false);
+      holdTimer_.Tick([weak = weak_from_this()](auto const&, auto const&) {
+        if (auto self = weak.lock()) self->Render();
+      });
+    }
+    holdTimer_.Interval(std::chrono::milliseconds(hold));
+    holdTimer_.Start();
+  }
+  if (newEmail) {
+    dialog_.PrimaryButtonText(Loc("email_change_send_codes"));
+    dialog_.IsPrimaryButtonEnabled(flow_->CanSend() &&
+                                   !Trim(Narrow(emailBox_.Text().c_str())).empty());
+    dialog_.CloseButtonText(Loc("cancel"));
+    dialog_.DefaultButton(ContentDialogButton::Primary);
+  } else if (codes) {
+    const bool ready =
+        (flow_->CurrentConfirmed() || !Trim(Narrow(currentCodeBox_.Text().c_str())).empty()) &&
+        (flow_->NewConfirmed() || !Trim(Narrow(newCodeBox_.Text().c_str())).empty());
+    dialog_.PrimaryButtonText(Loc("email_change"));
+    dialog_.IsPrimaryButtonEnabled(flow_->CanConfirm() && ready);
+    dialog_.CloseButtonText(Loc("cancel"));
+    dialog_.DefaultButton(ContentDialogButton::Primary);
+  } else {
+    // done: nothing left to send
+    dialog_.PrimaryButtonText(hstring{});
+    dialog_.CloseButtonText(Loc("done"));
+    dialog_.DefaultButton(ContentDialogButton::Close);
+  }
+}
+
+// ---- WalletDisconnectSheet -------------------------------------------------
+
+namespace {
+
+// The payout wallet disconnect's calls for its flow (WalletDisconnectFlow.h).
+// The disconnect goes through the sdk's re-check helper, which reads the
+// wallet when its answer was lost; the code request, which has none, carries
+// its failure's kind (apierror::FailureOf). Each answer is read on the sdk's
+// thread and handed to the flow on the dialog's, so nothing here holds the
+// sheet, and no call's text goes with it (owner 2026-12-14).
+class SdkWalletDisconnectSession : public walletdisconnect::WalletDisconnectSession {
+ public:
+  SdkWalletDisconnectSession(SdkHost& sdk, winrt::Microsoft::UI::Dispatching::DispatcherQueue queue)
+      : sdk_(sdk), queue_(std::move(queue)) {}
+
+  void SendCode(std::function<void(walletdisconnect::CodeAnswer)> done) override {
+    sdk_.api().snWalletDisconnectCode([queue = queue_, done = std::move(done)](
+                                          std::optional<urnet::SnWalletDisconnectCodeResult> result,
+                                          std::optional<std::string> err) {
+      walletdisconnect::CodeAnswer answer;
+      // the kind, read here on the sdk's thread while the bridge keeps the error
+      answer.failure = apierror::FailureOf(err);
+      if (err || !result) {
+        LogWarn("wallet disconnect: the code request failed ({})", answer.failure.kind);
+      } else {
+        answer.hasResult = true;
+        if (result->error) {
+          answer.errorCode = result->error->code;
+          answer.errorMessage = result->error->message;
+          answer.noWallet = result->error->code == urnet::SnWalletDisconnectErrorCodeNoWallet;
+        }
+        // the masked sign-in addresses the code went to
+        for (auto const& address : result->sent_to.value_or(urnet::StringList{})) {
+          if (!answer.sentTo.empty()) answer.sentTo += ", ";
+          answer.sentTo += address;
+        }
+      }
+      queue.TryEnqueue([done, answer] { done(answer); });
+    });
+  }
+
+  void Disconnect(std::string const& code,
+                  std::function<void(walletdisconnect::DisconnectAnswer)> done) override {
+    // the sdk normalizes the code as it sends it, and reads the wallet when
+    // the answer was lost: a wallet gone is a disconnect
+    sdk_.api().snWalletDisconnectAndRecheck(code, [queue = queue_, done = std::move(done)](
+                                                      std::optional<urnet::SnWalletDisconnectRecheck> recheck,
+                                                      std::optional<std::string> err) {
+      walletdisconnect::DisconnectAnswer answer;
+      if (!recheck) {
+        // the helper always answers a re-check; without one nothing is known
+        // to have run
+        answer.outcome = apierror::kRecheckNotDone;
+        answer.failure = apierror::FailureOf(err);
+      } else {
+        answer.outcome = apierror::StringOf(recheck->outcome);
+        answer.failure = apierror::FailureOfRecheck(*recheck);
+        if (recheck->result) {
+          auto const& result = *recheck->result;
+          answer.hasResult = true;
+          answer.disconnected = result.disconnected;
+          if (result.error) {
+            answer.errorCode = result.error->code;
+            answer.errorMessage = result.error->message;
+            answer.noWallet = result.error->code == urnet::SnWalletDisconnectErrorCodeNoWallet;
+            answer.codeExpired = result.error->code == urnet::SnWalletDisconnectErrorCodeCodeExpired;
+          }
+        }
+      }
+      if (answer.failure.Failed()) {
+        LogWarn("wallet disconnect: the disconnect ended {} ({})", answer.failure.kind, answer.outcome);
+      }
+      queue.TryEnqueue([done, answer] { done(answer); });
+    });
+  }
+
+  void ReadDisconnectable(std::function<void(std::optional<bool>)> done) override {
+    sdk_.api().snGetWallet([queue = queue_, done = std::move(done)](
+                               std::optional<urnet::SnGetWalletResult> result,
+                               std::optional<std::string> err) {
+      std::optional<bool> disconnectable;
+      if (!err && result) {
+        // the sdk's reading of the wallet; a throw must not leave the callback
+        try {
+          disconnectable = urnet::snWalletDisconnectable(result);
+        } catch (std::exception const& e) {
+          LogWarn("wallet disconnect: the wallet read could not be judged: {}", e.what());
+        }
+      }
+      queue.TryEnqueue([done, disconnectable] { done(disconnectable); });
+    });
+  }
+
+ private:
+  SdkHost& sdk_;
+  winrt::Microsoft::UI::Dispatching::DispatcherQueue queue_;
+};
+
+// The flow's line in this app's words: its key, or the server's refusal
+// (WalletDisconnectErrorText).
+hstring WalletDisconnectLineText(walletdisconnect::Line const& line) {
+  if (line.refusal) return WalletDisconnectErrorText(line.refusalCode, line.refusalMessage);
+  return line.key ? Loc(line.key) : hstring{};
+}
+
+}  // namespace
+
+WalletDisconnectSheet::~WalletDisconnectSheet() {
+  if (holdTimer_) holdTimer_.Stop();
+}
+
+std::shared_ptr<WalletDisconnectSheet> WalletDisconnectSheet::Create(
+    XamlRoot const& root, SdkHost& sdk, std::function<void(Outcome)> onLateOutcome) {
+  auto sheet = std::shared_ptr<WalletDisconnectSheet>(
+      new WalletDisconnectSheet(sdk, std::move(onLateOutcome)));
+  sheet->Build(root);
+  return sheet;
+}
+
+void WalletDisconnectSheet::Build(XamlRoot const& root) {
+  dialog_ = MakeSheet(root, Loc("wallet_disconnect_title"));
+  dialog_.CloseButtonText(Loc("cancel"));
+  flow_ = walletdisconnect::WalletDisconnectFlow::Create(
+      std::make_shared<SdkWalletDisconnectSession>(sdk_, dialog_.DispatcherQueue()),
+      [weak = weak_from_this(), onLate = onLateOutcome_](walletdisconnect::Outcome outcome,
+                                                         bool afterClose) {
+        // a disconnect that answered after the dialog closed: the page reads
+        // the wallet again now (owner decision 8)
+        if (afterClose) {
+          if (onLate) onLate(outcome);
+          return;
+        }
+        // the wallet is gone, or there was none: the card reads it again
+        // once the dialog has closed (Result)
+        if (auto self = weak.lock()) self->dialog_.Hide();
+      },
+      [weak = weak_from_this()] {
+        if (auto self = weak.lock()) self->Render();
+      });
+
+  StackPanel content;
+  content.MinWidth(380);
+  content.Spacing(12);
+
+  // what having no payout wallet means, said plainly before anything is sent,
+  // and still there while the code is entered
+  TextBlock body;
+  body.Text(Loc("wallet_disconnect_body"));
+  body.FontSize(14);
+  body.TextWrapping(TextWrapping::Wrap);
+  content.Children().Append(body);
+
+  // ---- the code the server emailed ----
+  codePanel_ = StackPanel();
+  codePanel_.Spacing(12);
+  sentText_ = Supporting(codePanel_, hstring{});
+  codeBox_ = MakeCodeBox();
+  codeBox_.Header(winrt::box_value(Loc("code")));
+  codeBox_.TextChanged([weak = weak_from_this()](auto const&, auto const&) {
+    if (auto self = weak.lock()) self->Render();
+  });
+  codePanel_.Children().Append(codeBox_);
+  content.Children().Append(codePanel_);
+
+  errorText_ = TextBlock();
+  errorText_.FontSize(12);
+  errorText_.TextWrapping(TextWrapping::Wrap);
+  errorText_.Foreground(colors::DangerBrush());
+  errorText_.Visibility(Visibility::Collapsed);
+  content.Children().Append(errorText_);
+  // "Still working" under the line while the code request or the disconnect
+  // runs long
+  content.Children().Append(stillWorking_.Line());
+
+  ScrollViewer scroller;
+  scroller.Content(content);
+  dialog_.Content(scroller);
+  dialog_.PrimaryButtonClick(
+      [weak = weak_from_this()](auto const&, ContentDialogButtonClickEventArgs const& args) {
+        args.Cancel(true);  // both steps run in this one dialog
+        auto self = weak.lock();
+        if (!self) return;
+        if (self->flow_->step() == walletdisconnect::Step::Code) {
+          self->Disconnect();
+        } else {
+          self->SendCode();
+        }
+      });
+  // the code step's Send a new code, while a code that may come had its wait
+  dialog_.SecondaryButtonClick(
+      [weak = weak_from_this()](auto const&, ContentDialogButtonClickEventArgs const& args) {
+        args.Cancel(true);
+        if (auto self = weak.lock()) self->SendCode();
+      });
+  dialog_.Closing([weak = weak_from_this()](auto const&, auto const&) {
+    if (auto self = weak.lock()) {
+      self->stillWorking_.Stop();
+      self->flow_->Close();
+    }
+  });
+  Render();
+}
+
+void WalletDisconnectSheet::SendCode() {
+  if (!flow_->CanSendCode()) return;
+  if (!sdk_.IsLoggedIn() || !sdk_.apiReady()) {
+    flow_->ShowLine(walletdisconnect::kSomethingWentWrongKey);
+    Render();
+    return;
+  }
+  // the sdk sends the request with the network credential and fails before
+  // sending without one: sign in again, as Change email says
+  if (!sdk_.api().hasNetworkCredential()) {
+    flow_->ShowLine(apierror::kSignInAgainKey);
+    Render();
+    return;
+  }
+  flow_->SendCode();
+  // the request is keyed: the sdk retries it for up to a minute, and the sheet
+  // says it is still working after a while (owner decision 8); Render stops
+  // the line on its answer
+  if (flow_->Busy()) stillWorking_.Start();
+  Render();
+}
+
+void WalletDisconnectSheet::Disconnect() {
+  if (!flow_->CanDisconnect()) return;
+  const std::string typed = Trim(Narrow(codeBox_.Text().c_str()));
+  if (typed.empty()) return;
+  if (!sdk_.IsLoggedIn() || !sdk_.apiReady()) {
+    flow_->ShowLine(walletdisconnect::kSomethingWentWrongKey);
+    Render();
+    return;
+  }
+  if (!sdk_.api().hasNetworkCredential()) {
+    flow_->ShowLine(apierror::kSignInAgainKey);
+    Render();
+    return;
+  }
+  flow_->Disconnect(typed);
+  // keyed too, the same line (owner decision 8)
+  if (flow_->Busy()) stillWorking_.Start();
+  Render();
+}
+
+void WalletDisconnectSheet::Render() {
+  const bool codeStep = flow_->step() == walletdisconnect::Step::Code;
+  const bool busy = flow_->Busy();
+  // the call answered: no "Still working"
+  if (!busy) stillWorking_.Stop();
+  // a new code step, or back to Email me a code: the code field starts empty
+  if (renderedCode_ != flow_->CodeGeneration()) {
+    renderedCode_ = flow_->CodeGeneration();
+    codeBox_.Text(hstring{});
+    if (codeStep) codeBox_.Focus(FocusState::Programmatic);
+  }
+  codePanel_.Visibility(codeStep ? Visibility::Visible : Visibility::Collapsed);
+  // a code step that opened without knowing a code was sent names no
+  // addresses: its line says a code may come
+  sentText_.Text(hstring{Format("wallet_disconnect_code_sent", Widen(flow_->SentTo()))});
+  sentText_.Visibility(flow_->CodeUnconfirmed() ? Visibility::Collapsed : Visibility::Visible);
+  codeBox_.IsEnabled(!busy);
+  const hstring error = WalletDisconnectLineText(flow_->line());
+  errorText_.Text(error);
+  errorText_.Visibility(error.empty() ? Visibility::Collapsed : Visibility::Visible);
+  // a call the flow holds, or a new code, may go once its wait passes: draw
+  // the buttons again then
+  if (const int64_t wait = flow_->NextUnlockMillis(); wait > 0) {
+    if (!holdTimer_) {
+      holdTimer_ = dialog_.DispatcherQueue().CreateTimer();
+      holdTimer_.IsRepeating(false);
+      holdTimer_.Tick([weak = weak_from_this()](auto const&, auto const&) {
+        if (auto self = weak.lock()) self->Render();
+      });
+    }
+    holdTimer_.Interval(std::chrono::milliseconds(wait));
+    holdTimer_.Start();
+  }
+  if (codeStep) {
+    dialog_.PrimaryButtonText(Loc("wallet_disconnect"));
+    dialog_.IsPrimaryButtonEnabled(flow_->CanDisconnect() &&
+                                   !Trim(Narrow(codeBox_.Text().c_str())).empty());
+    // a new code only while the one asked for may not come
+    dialog_.SecondaryButtonText(flow_->CodeUnconfirmed() ? Loc(walletdisconnect::kSendAgainKey)
+                                                         : hstring{});
+    dialog_.IsSecondaryButtonEnabled(flow_->CanSendCode());
+    // destructive: Enter does not disconnect
+    dialog_.DefaultButton(ContentDialogButton::Close);
+  } else {
+    dialog_.PrimaryButtonText(Loc("wallet_disconnect_send_code"));
+    dialog_.IsPrimaryButtonEnabled(flow_->CanSendCode());
+    dialog_.SecondaryButtonText(hstring{});
+    dialog_.DefaultButton(ContentDialogButton::Primary);
+  }
 }
 
 // ---- GuestConversionSheet --------------------------------------------------
@@ -1366,7 +2173,8 @@ void GuestConversionSheet::Build(XamlRoot const& root, SubscriptionBalanceStore&
         if (!self) return;
         if (self->conversion_->Step() == GuestConversionStep::EnterSignIn) {
           self->conversion_->SubmitSignIn(Narrow(self->authBox_.Text().c_str()),
-                                          Narrow(self->passwordBox_.Password().c_str()));
+                                          Narrow(self->passwordBox_.Password().c_str()),
+              urnet::passwordLongEnough(Narrow(self->passwordBox_.Password().c_str())));
         } else {
           self->conversion_->SubmitCode(Narrow(self->codeBox_.Text().c_str()));
         }
@@ -1411,7 +2219,7 @@ void GuestConversionSheet::Render() {
     dialog_.IsPrimaryButtonEnabled(
         !busy && sdk_.IsLoggedIn() &&
         GuestConversion::CanSubmitSignIn(Narrow(authBox_.Text().c_str()),
-                                         Narrow(passwordBox_.Password().c_str())));
+                                         urnet::passwordLongEnough(Narrow(passwordBox_.Password().c_str()))));
     return;
   }
   dialog_.PrimaryButtonText(Loc("verify"));
@@ -1425,10 +2233,9 @@ void GuestConversionSheet::Render() {
 
 // ---- ReferralNetworkSheet --------------------------------------------------
 
-std::shared_ptr<ReferralNetworkSheet> ReferralNetworkSheet::Create(
-    XamlRoot const& root, SdkHost& sdk, std::function<void()> onChanged) {
-  auto sheet =
-      std::shared_ptr<ReferralNetworkSheet>(new ReferralNetworkSheet(sdk, std::move(onChanged)));
+std::shared_ptr<ReferralNetworkSheet> ReferralNetworkSheet::Create(XamlRoot const& root,
+                                                                   SdkHost& sdk) {
+  auto sheet = std::shared_ptr<ReferralNetworkSheet>(new ReferralNetworkSheet(sdk));
   sheet->Build(root);
   sheet->Load();
   return sheet;
@@ -1462,12 +2269,7 @@ void ReferralNetworkSheet::Build(XamlRoot const& root) {
   codeBox_.TextChanged([weak = weak_from_this()](auto const&, auto const&) {
     auto self = weak.lock();
     if (!self) return;
-    // apple UpdateReferralNetworkSheet gates Update on 6+ characters
-    const std::string code = Trim(Narrow(self->codeBox_.Text().c_str()));
-    // ...and a session. Without this the button armed at 6 characters with no
-    // token, and pressing it produced no request and no message whatsoever.
-    self->dialog_.IsPrimaryButtonEnabled(6 <= code.size() && !self->busy_ &&
-                                         self->sdk_.IsLoggedIn());
+    self->ApplyGate();
     if (self->sdk_.IsLoggedIn()) self->errorText_.Visibility(Visibility::Collapsed);
   });
   content.Children().Append(codeBox_);
@@ -1513,83 +2315,100 @@ void ReferralNetworkSheet::Build(XamlRoot const& root) {
 
 void ReferralNetworkSheet::Load() {
   // apiReady() is set at SDK INIT, not at login - it is not a session check.
-  if (!sdk_.IsLoggedIn()) {
-    ApplyCurrent(FieldState::NoSession, {});
-    return;
-  }
-  ApplyCurrent(FieldState::Loading, {});
-  auto queue = dialog_.DispatcherQueue();
-  auto weak = weak_from_this();
-  sdk_.api().getReferralNetwork([queue, weak](std::optional<urnet::GetReferralNetworkResult> result,
-                                              std::optional<std::string> err) {
-    // "No referral network found" is how the server says NONE - it answers on
-    // the error channel of a lookup that succeeded. Verified against the beta
-    // network: an account with no referral network returns exactly that, and
-    // rendering it as "Something went wrong." was wrong on screen. Only a
-    // TRANSPORT failure (err) is a real failure here; a structured response,
-    // error or not, means the server answered.
-    const bool failed = !result || err.has_value();
-    if (failed) {
-      LogWarn("settings: getReferralNetwork (sheet) failed: {}",
-              err ? *err : std::string("no result"));
-    }
-    std::string name;
-    if (!failed && result->network) name = result->network->name;
-    queue.TryEnqueue([weak, failed, name] {
-      auto self = weak.lock();
-      if (!self) return;
+  // The controller looks the referral network up (a lookup already out
+  // answers this one); its answer lands through OnReferral.
+  if (sdk_.IsLoggedIn()) urnw::pages::Balance().RefreshReferralNetwork();
+  ApplyCurrent();
+}
+
+void ReferralNetworkSheet::OnReferral() {
+  // the royal welcome took the sheet over until it closes
+  if (!dialog_ || royalTimer_) return;
+  ApplyCurrent();
+  ApplyGate();
+}
+
+void ReferralNetworkSheet::ApplyCurrent() {
+  FieldState state = FieldState::NoSession;
+  std::string name;
+  if (sdk_.IsLoggedIn()) {
+    const std::optional<urnet::ReferralSnapshot> referral = urnw::pages::Balance().Referral();
+    const std::string network = referral ? referral->referral_network_state : std::string();
+    if (network == urnet::ReferralNetworkStateLinked) {
+      state = FieldState::Loaded;
+      name = referral->referral_network_name;
+    } else if (network == urnet::ReferralNetworkStateNone) {
+      state = FieldState::Empty;
+    } else if (network == urnet::ReferralNetworkStateFailed) {
       // "You have no referral network" and "we could not find out" are
       // different answers, and unlink must only appear for the first: offering
       // to unlink something we failed to read is a destructive act on a guess.
-      self->ApplyCurrent(failed ? FieldState::Failed
-                                : (name.empty() ? FieldState::Empty : FieldState::Loaded),
-                         name);
-    });
-  });
-}
-
-void ReferralNetworkSheet::ApplyCurrent(rows::FieldState state, std::string const& name) {
-  currentName_ = state == FieldState::Loaded ? name : std::string();
+      state = FieldState::Failed;
+    } else {
+      state = FieldState::Loading;
+    }
+  }
+  if (currentState_ == state && currentName_ == name) return;
+  currentState_ = state;
+  currentName_ = name;
   ApplyFieldState(currentText_, state, H(name));
   unlinkButton_.Visibility(currentName_.empty() ? Visibility::Collapsed : Visibility::Visible);
   if (unlinkArmed_) DisarmUnlink();
   unlinkButton_.Content(winrt::box_value(Loc("unlink_referral_network")));
 }
 
+void ReferralNetworkSheet::ApplyGate() {
+  if (royalTimer_) return;  // the royal welcome took the sheet over
+  const bool updating = Updating();
+  if (unlinkArmed_) {
+    dialog_.IsPrimaryButtonEnabled(!updating);
+    return;
+  }
+  // the sdk's complete code (6 characters once trimmed and upper-cased), and a
+  // session: without one the button armed with no token, and pressing it
+  // produced no request and no message whatsoever
+  dialog_.IsPrimaryButtonEnabled(urnet::referralCodeComplete(Narrow(codeBox_.Text().c_str())) &&
+                                 !updating && sdk_.IsLoggedIn());
+}
+
+bool ReferralNetworkSheet::Updating() const {
+  const std::optional<urnet::ReferralSnapshot> referral = urnw::pages::Balance().Referral();
+  return referral && referral->referral_network_updating;
+}
+
+void ReferralNetworkSheet::ApplyOutcome(std::string const& outcome) {
+  if (outcome == urnet::ReferralNetworkUpdateOutcomeLinked) {
+    codeBox_.Text(L"");
+    // linking a referral network is the royal-welcome moment; the sheet
+    // dismisses itself after the beat (the sdk reads the network again)
+    ShowRoyalWelcome();
+    return;
+  }
+  if (outcome == urnet::ReferralNetworkUpdateOutcomeUnlinked) {
+    errorText_.Visibility(Visibility::Collapsed);
+    return;
+  }
+  // a code no network has (or this network's own), a used-up code, or no
+  // verdict at all: a request that failed is never worded as an invalid code
+  if (outcome == urnet::ReferralNetworkUpdateOutcomeInvalid) {
+    ShowError(Loc("invalid_referral_code_please_try_again"));
+  } else if (outcome == urnet::ReferralNetworkUpdateOutcomeCapped) {
+    ShowError(Loc("referral_code_capped"));
+  } else {
+    ShowError(Loc("something_went_wrong"));
+  }
+}
 
 void ReferralNetworkSheet::Submit() {
-  if (busy_ || !sdk_.IsLoggedIn()) return;
-  const std::string code = Trim(Narrow(codeBox_.Text().c_str()));
-  if (code.size() < 6) return;
-  busy_ = true;
-  dialog_.IsPrimaryButtonEnabled(false);
-  errorText_.Visibility(Visibility::Collapsed);
-
-  urnet::SetNetworkReferralArgs args;
-  args.referral_code = code;
-  auto queue = dialog_.DispatcherQueue();
+  if (!sdk_.IsLoggedIn()) return;
+  // the sdk trims and upper-cases the code, and refuses an incomplete one or a
+  // second change while one is in flight (false, and no answer)
   auto weak = weak_from_this();
-  sdk_.api().setNetworkReferral(
-      args, [queue, weak](std::optional<urnet::SetNetworkReferralResult> result,
-                          std::optional<std::string> err) {
-        const std::string error = ServerError(result, err);
-        queue.TryEnqueue([weak, error] {
-          auto self = weak.lock();
-          if (!self) return;
-          self->busy_ = false;
-          if (error.empty()) {
-            self->codeBox_.Text(L"");
-            if (self->onChanged_) self->onChanged_();
-            // linking a referral network is the royal-welcome moment; the
-            // sheet dismisses itself after the beat (reopening re-Loads)
-            self->ShowRoyalWelcome();
-            return;
-          }
-          // A rejected code is the common failure and has its own string; a
-          // transport failure falls back to the generic one.
-          self->ShowError(Loc("invalid_referral_code_please_try_again"));
-        });
+  const bool sent = urnw::pages::Balance().UpdateReferralNetwork(
+      Narrow(codeBox_.Text().c_str()), [weak](std::string const& outcome) {
+        if (auto self = weak.lock()) self->ApplyOutcome(outcome);
       });
+  if (sent) errorText_.Visibility(Visibility::Collapsed);
 }
 
 void ReferralNetworkSheet::ShowRoyalWelcome() {
@@ -1619,7 +2438,7 @@ void ReferralNetworkSheet::ShowRoyalWelcome() {
 // names what is being forfeited, the primary relabelled to the destructive
 // action, and the dialog's own close button as the explicit Cancel.
 void ReferralNetworkSheet::ArmUnlink() {
-  if (busy_ || currentName_.empty() || unlinkArmed_) return;
+  if (Updating() || currentName_.empty() || unlinkArmed_) return;
   unlinkArmed_ = true;
   ShowError(hstring{urnw::Format("when_unlinking_your_referral_network_you_will_no",
                                  urnw::Widen(currentName_))});
@@ -1639,39 +2458,21 @@ void ReferralNetworkSheet::DisarmUnlink() {
   unlinkButton_.IsEnabled(true);
   dialog_.PrimaryButtonText(Loc("update"));
   dialog_.DefaultButton(ContentDialogButton::None);
-  const std::string code = Trim(Narrow(codeBox_.Text().c_str()));
-  dialog_.IsPrimaryButtonEnabled(6 <= code.size() && !busy_ && sdk_.IsLoggedIn());
+  ApplyGate();
 }
 
 void ReferralNetworkSheet::Unlink() {
-  if (busy_ || currentName_.empty() || !unlinkArmed_ || !sdk_.IsLoggedIn()) return;
-  busy_ = true;
-  dialog_.IsPrimaryButtonEnabled(false);
-  unlinkButton_.IsEnabled(false);
-
-  auto queue = dialog_.DispatcherQueue();
+  if (currentName_.empty() || !unlinkArmed_ || !sdk_.IsLoggedIn()) return;
+  // the sdk unlinks only a linked network, one change at a time (false, and
+  // no answer, otherwise); the snapshot's in-flight change disables the
+  // commit meanwhile
   auto weak = weak_from_this();
-  sdk_.api().unlinkReferralNetwork(
-      [queue, weak](std::optional<urnet::UnlinkReferralNetworkResult> result,
-                    std::optional<std::string> err) {
-        // UnlinkReferralNetworkResult has no error field, so "a result arrived
-        // and the transport did not fail" is the whole success test.
-        const bool ok = !err && result.has_value();
-        const std::string error = err ? *err : std::string();
-        queue.TryEnqueue([weak, ok, error] {
-          auto self = weak.lock();
-          if (!self) return;
-          self->busy_ = false;
-          self->DisarmUnlink();  // back to the normal sheet either way
-          if (ok) {
-            self->errorText_.Visibility(Visibility::Collapsed);
-            self->Load();
-            if (self->onChanged_) self->onChanged_();
-            return;
-          }
-          self->ShowError(error.empty() ? Loc("something_went_wrong") : H(error));
-        });
-      });
+  urnw::pages::Balance().UnlinkReferralNetwork([weak](std::string const& outcome) {
+    auto self = weak.lock();
+    if (!self) return;
+    self->DisarmUnlink();  // back to the normal sheet either way
+    self->ApplyOutcome(outcome);
+  });
 }
 
 void ReferralNetworkSheet::ShowError(hstring const& message) {
@@ -1686,9 +2487,13 @@ std::shared_ptr<BlockedLocationsSheet> BlockedLocationsSheet::Create(XamlRoot co
                                                                      SdkHost& sdk) {
   auto sheet = std::shared_ptr<BlockedLocationsSheet>(new BlockedLocationsSheet(sdk));
   sheet->Build(root);
-  sheet->LoadBlocked();
-  sheet->LoadCountries();
+  sheet->Open();
   return sheet;
+}
+
+BlockedLocationsSheet::~BlockedLocationsSheet() {
+  controllerSub_.reset();
+  if (controller_) controller_->close();
 }
 
 void BlockedLocationsSheet::Build(XamlRoot const& root) {
@@ -1710,7 +2515,7 @@ void BlockedLocationsSheet::Build(XamlRoot const& root) {
 
   Divider(content);
 
-  // Add: the country picker, searched client-side over the provider countries.
+  // Add: the countries the sdk offers, matched by the search.
   TextBlock addLabel;
   addLabel.Text(Loc("select_country_to_block"));
   addLabel.Style(Lookup(L"UrLabelStyle"));
@@ -1720,7 +2525,9 @@ void BlockedLocationsSheet::Build(XamlRoot const& root) {
   search_.Style(Lookup(L"UrTextInputStyle"));
   search_.PlaceholderText(Loc("search_placeholder"));
   search_.TextChanged([weak = weak_from_this()](auto const&, auto const&) {
-    if (auto self = weak.lock()) self->RenderCountries();
+    auto self = weak.lock();
+    if (!self || !self->controller_) return;
+    self->controller_->setCandidateQuery(Narrow(self->search_.Text().c_str()));
   });
   content.Children().Append(search_);
 
@@ -1732,8 +2539,7 @@ void BlockedLocationsSheet::Build(XamlRoot const& root) {
   scroll.Content(countryPanel_);
   content.Children().Append(scroll);
 
-  // iOS assigns a message on a block/unblock failure and never renders it, so
-  // the only sign is the row silently reappearing. This line is that sign.
+  // A failed add or remove: the sdk names it, and the sheet says it here.
   errorText_ = TextBlock();
   errorText_.FontSize(12);
   errorText_.TextWrapping(TextWrapping::Wrap);
@@ -1744,128 +2550,85 @@ void BlockedLocationsSheet::Build(XamlRoot const& root) {
   dialog_.Content(content);
 }
 
-void BlockedLocationsSheet::LoadBlocked() {
+void BlockedLocationsSheet::Open() {
   // apiReady() is NOT a session check - it is api_.has_value(), set at SDK
   // INIT, not at login (Startup.h says so about the preview switch, and this
   // sheet proved it: opened with no session it fired a real unauthenticated
   // request at production and rendered the 401 as "No blocked locations").
   if (!sdk_.IsLoggedIn()) {
-    blockedState_ = FieldState::NoSession;
+    noSession_ = true;
     RenderBlocked();
-    return;
-  }
-  blockedState_ = FieldState::Loading;
-  RenderBlocked();
-  auto queue = dialog_.DispatcherQueue();
-  auto weak = weak_from_this();
-  sdk_.api().getNetworkBlockedLocations(
-      [queue, weak](std::optional<urnet::GetNetworkBlockedLocationsResult> result,
-                    std::optional<std::string> err) {
-        // The server never sets GetNetworkBlockedLocationsResult.error, so a
-        // missing result or a transport error is the only failure signal there
-        // is - and without this check a 401 arrived as an empty list and
-        // rendered as the reassuring "No blocked locations".
-        const bool failed = !result || err.has_value();
-        if (failed) {
-          LogWarn("settings: getNetworkBlockedLocations failed: {}",
-                  err ? *err : std::string("no result"));
-        }
-        std::vector<urnet::BlockedLocation> list;
-        if (!failed && result->blocked_locations) list = *result->blocked_locations;
-        std::sort(list.begin(), list.end(),
-                  [](urnet::BlockedLocation const& a, urnet::BlockedLocation const& b) {
-                    return a.location_name < b.location_name;
-                  });
-        queue.TryEnqueue([weak, failed, list = std::move(list)]() mutable {
-          auto self = weak.lock();
-          if (!self) return;
-          self->blocked_ = std::move(list);
-          self->blockedState_ = failed ? FieldState::Failed
-                                       : (self->blocked_.empty() ? FieldState::Empty
-                                                                 : FieldState::Loaded);
-          self->RenderBlocked();
-          self->RenderCountries();  // already-blocked countries drop out of the picker
-        });
-      });
-}
-
-void BlockedLocationsSheet::LoadCountries() {
-  // Same session gate as the blocked list. getProviderLocations happens to be
-  // an UNAUTHENTICATED endpoint - opened with no session it really did return
-  // the full country list - but a development switch must not talk to
-  // production either way, so it is gated with the rest.
-  if (!sdk_.IsLoggedIn()) {
-    countriesState_ = FieldState::NoSession;
     RenderCountries();
     return;
   }
-  if (loadingCountries_) return;
-  loadingCountries_ = true;
-  countriesState_ = FieldState::Loading;
+  controller_ = sdk_.api().openBlockedLocationsViewController();
   auto queue = dialog_.DispatcherQueue();
   auto weak = weak_from_this();
-  // getProviderLocations is the provider-country list iOS's add sheet is handed
-  // (it passes `providerCountries` in). Countries only: the sheet blocks
-  // countries, not cities or regions.
-  sdk_.api().getProviderLocations([queue, weak](std::optional<urnet::FindLocationsResult> result,
-                                                std::optional<std::string> err) {
-    const bool failed = !result || err.has_value();
-    if (failed) {
-      LogWarn("settings: getProviderLocations failed: {}",
-              err ? *err : std::string("no result"));
-    }
-    std::vector<std::pair<std::string, std::string>> countries;
-    if (result && result->locations) {
-      for (auto const& location : *result->locations) {
-        if (location.location_type != urnet::LocationTypeCountry) continue;
-        const std::string id =
-            location.location_id ? *location.location_id
-                                 : (location.country_location_id ? *location.country_location_id
-                                                                 : std::string());
-        if (id.empty() || location.name.empty()) continue;
-        countries.emplace_back(id, location.name);
-      }
-    }
-    std::sort(countries.begin(), countries.end(),
-              [](auto const& a, auto const& b) { return a.second < b.second; });
-    queue.TryEnqueue([weak, failed, countries = std::move(countries)]() mutable {
-      auto self = weak.lock();
-      if (!self) return;
-      self->loadingCountries_ = false;
-      self->countries_ = std::move(countries);
-      self->countriesState_ = failed ? FieldState::Failed
-                                     : (self->countries_.empty() ? FieldState::Empty
-                                                                 : FieldState::Loaded);
-      self->RenderCountries();
+  // On an sdk thread, or this one inside an action: the snapshot is read
+  // back on the UI thread.
+  controllerSub_.emplace(controller_->addBlockedLocationsListener([queue, weak] {
+    queue.TryEnqueue([weak] {
+      if (auto self = weak.lock()) self->Publish();
     });
-  });
+  }));
+  controller_->start();
+  Publish();
+}
+
+void BlockedLocationsSheet::Publish() {
+  if (!controller_) return;
+  static std::atomic<bool> logged{false};
+  snapshot_ = ReadSdkList(logged, "blocked locations getSnapshot",
+                          [&] { return controller_->getSnapshot(); });
+  if (snapshot_) {
+    // the sdk's error, said once here
+    if (snapshot_->Error == urnet::BlockedLocationsErrorBlockFailed) {
+      ShowError(Loc("blocked_location_could_not_be_added_please_try"));
+      controller_->clearError();
+    } else if (snapshot_->Error == urnet::BlockedLocationsErrorUnblockFailed) {
+      ShowError(Loc("blocked_location_could_not_be_removed_please_try"));
+      controller_->clearError();
+    }
+  }
+  RenderBlocked();
+  RenderCountries();
 }
 
 void BlockedLocationsSheet::RenderBlocked() {
   blockedPanel_.Children().Clear();
-  // Four outcomes, four different lines. "No blocked locations" is reserved for
-  // the one case where the server actually said so.
-  if (blockedState_ != FieldState::Loaded || blocked_.empty()) {
+  std::vector<urnet::BlockedLocation> blocked;
+  if (snapshot_ && snapshot_->BlockedLocations) blocked = *snapshot_->BlockedLocations;
+  // Four outcomes, four different lines. "No blocked locations" is reserved
+  // for the one case where the server actually said so.
+  rows::FieldState state = rows::FieldState::Loading;
+  if (noSession_) {
+    state = rows::FieldState::NoSession;
+  } else if (snapshot_ && snapshot_->BlockedState == urnet::BlockedLocationsStateFailed) {
+    state = rows::FieldState::Failed;
+  } else if (snapshot_ && snapshot_->BlockedState == urnet::BlockedLocationsStateLoaded) {
+    state = blocked.empty() ? rows::FieldState::Empty : rows::FieldState::Loaded;
+  }
+  if (state != rows::FieldState::Loaded || blocked.empty()) {
     blockedEmpty_.Visibility(Visibility::Visible);
-    ApplyFieldState(blockedEmpty_,
-                    blockedState_ == FieldState::Loaded ? FieldState::Empty : blockedState_);
-    if (blockedState_ == FieldState::Empty ||
-        (blockedState_ == FieldState::Loaded && blocked_.empty())) {
+    ApplyFieldState(blockedEmpty_, state);
+    if (state == rows::FieldState::Empty) {
       // the shipped, specific empty line beats the generic "None"
       blockedEmpty_.Text(Loc("no_blocked_locations"));
     }
-    if (blocked_.empty()) return;
+    if (blocked.empty()) return;
   } else {
     blockedEmpty_.Visibility(Visibility::Collapsed);
   }
-  for (auto const& location : blocked_) {
-    const std::string id = location.location_id ? *location.location_id : std::string();
+  for (auto const& location : blocked) {
     Button remove;
     remove.Content(winrt::box_value(Loc("remove")));
     remove.Foreground(colors::DangerBrush());
-    remove.IsEnabled(!id.empty());
-    remove.Click([weak = weak_from_this(), id](auto const&, auto const&) {
-      if (auto self = weak.lock()) self->Unblock(id);
+    remove.IsEnabled(location.location_id.has_value() && !snapshot_->Processing);
+    remove.Click([weak = weak_from_this(), location](auto const&, auto const&) {
+      auto self = weak.lock();
+      if (!self || !self->controller_) return;
+      self->errorText_.Visibility(Visibility::Collapsed);
+      self->controller_->unblock(location);
     });
     Row(blockedPanel_, H(location.location_name), hstring{}, remove);
   }
@@ -1873,91 +2636,41 @@ void BlockedLocationsSheet::RenderBlocked() {
 
 void BlockedLocationsSheet::RenderCountries() {
   countryPanel_.Children().Clear();
-  const std::string query = LowerAscii(Trim(Narrow(search_.Text().c_str())));
-  int shown = 0;
-  for (auto const& [id, name] : countries_) {
-    if (!query.empty() && LowerAscii(name).find(query) == std::string::npos) continue;
-    // already blocked: not offered again (iOS dedupes in blockLocation)
-    const bool alreadyBlocked =
-        std::any_of(blocked_.begin(), blocked_.end(), [&](urnet::BlockedLocation const& b) {
-          return b.location_id && *b.location_id == id;
-        });
-    if (alreadyBlocked) continue;
-
-    Button row;
-    row.Style(Lookup(L"UrCardRowButtonStyle"));
-    row.HorizontalAlignment(HorizontalAlignment::Stretch);
-    row.HorizontalContentAlignment(HorizontalAlignment::Left);
-    row.Content(winrt::box_value(H(name)));
-    row.Click([weak = weak_from_this(), id](auto const&, auto const&) {
-      if (auto self = weak.lock()) self->Block(id);
-    });
-    countryPanel_.Children().Append(row);
-    ++shown;
-  }
-  if (shown == 0) {
-    // Distinguish "still loading", "no session", "the fetch failed" and "your
-    // search matched nothing" - one blank panel for all four is the bug the
-    // leaderboard already had on this project.
-    TextBlock note;
-    note.FontSize(12);
-    note.TextWrapping(TextWrapping::Wrap);
-    if (countriesState_ == FieldState::Loaded && !countries_.empty()) {
-      note.Text(Loc("no_locations_found"));  // loaded, but the search matched none
-      note.Foreground(colors::FaintBrush());
-    } else {
-      ApplyFieldState(note, countriesState_ == FieldState::Loaded ? FieldState::Empty
-                                                                 : countriesState_);
+  if (snapshot_ && snapshot_->Candidates) {
+    for (auto const& country : *snapshot_->Candidates) {
+      Button row;
+      row.Style(Lookup(L"UrCardRowButtonStyle"));
+      row.HorizontalAlignment(HorizontalAlignment::Stretch);
+      row.HorizontalContentAlignment(HorizontalAlignment::Left);
+      row.Content(winrt::box_value(H(country.name.value_or(std::string()))));
+      row.IsEnabled(!snapshot_->Processing);
+      row.Click([weak = weak_from_this(), country](auto const&, auto const&) {
+        auto self = weak.lock();
+        if (!self || !self->controller_) return;
+        self->errorText_.Visibility(Visibility::Collapsed);
+        self->controller_->block(country);
+      });
+      countryPanel_.Children().Append(row);
     }
-    countryPanel_.Children().Append(note);
   }
-}
-
-void BlockedLocationsSheet::Block(std::string const& locationId) {
-  if (!sdk_.IsLoggedIn() || locationId.empty()) return;
-  errorText_.Visibility(Visibility::Collapsed);
-  urnet::NetworkBlockLocationArgs args;
-  args.location_id = locationId;
-  auto queue = dialog_.DispatcherQueue();
-  auto weak = weak_from_this();
-  sdk_.api().networkBlockLocation(
-      args, [queue, weak](std::optional<urnet::NetworkBlockLocationResult> result,
-                          std::optional<std::string> err) {
-        const std::string error = ServerError(result, err);
-        queue.TryEnqueue([weak, error] {
-          auto self = weak.lock();
-          if (!self) return;
-          if (!error.empty()) {
-            self->ShowError(Loc("blocked_location_could_not_be_added_please_try"));
-            return;
-          }
-          // Re-read rather than inserting a locally-built row: the server owns
-          // the name and type, and a refetch cannot drift from it.
-          self->LoadBlocked();
-        });
-      });
-}
-
-void BlockedLocationsSheet::Unblock(std::string const& locationId) {
-  if (!sdk_.IsLoggedIn() || locationId.empty()) return;
-  errorText_.Visibility(Visibility::Collapsed);
-  urnet::NetworkUnblockLocationArgs args;
-  args.location_id = locationId;
-  auto queue = dialog_.DispatcherQueue();
-  auto weak = weak_from_this();
-  sdk_.api().networkUnblockLocation(
-      args, [queue, weak](std::optional<urnet::NetworkUnblockLocationResult> result,
-                          std::optional<std::string> err) {
-        const std::string error = ServerError(result, err);
-        queue.TryEnqueue([weak, error] {
-          auto self = weak.lock();
-          if (!self) return;
-          if (!error.empty()) {
-            self->ShowError(Loc("blocked_location_could_not_be_removed_please_try"));
-          }
-          self->LoadBlocked();  // re-sync either way
-        });
-      });
+  // What the candidate list says, the sdk's: loading, failed, or no country
+  // matching the search. "No session" is this sheet's own.
+  TextBlock note;
+  note.FontSize(12);
+  note.TextWrapping(TextWrapping::Wrap);
+  if (noSession_) {
+    ApplyFieldState(note, rows::FieldState::NoSession);
+  } else if (!snapshot_ || snapshot_->CandidatesNotice == urnet::LocationsFeedNoticeLoading) {
+    ApplyFieldState(note, rows::FieldState::Loading);
+  } else if (snapshot_->CandidatesNotice == urnet::LocationsFeedNoticeFailed) {
+    ApplyFieldState(note, rows::FieldState::Failed);
+  } else if (snapshot_->CandidatesNotice == urnet::LocationsFeedNoticeNoResults) {
+    note.Text(Loc("no_locations_found"));
+    note.Foreground(colors::FaintBrush());
+  } else {
+    return;
+  }
+  countryPanel_.Children().Append(note);
 }
 
 void BlockedLocationsSheet::ShowError(hstring const& message) {
@@ -1965,33 +2678,187 @@ void BlockedLocationsSheet::ShowError(hstring const& message) {
   errorText_.Visibility(Visibility::Visible);
 }
 
-// ---- PostQuantumIdentitySheet ----------------------------------------------
+// ---- ExcludedExitLocationsSheet --------------------------------------------
+
+std::shared_ptr<ExcludedExitLocationsSheet> ExcludedExitLocationsSheet::Create(
+    XamlRoot const& root, SdkHost& sdk) {
+  auto sheet = std::shared_ptr<ExcludedExitLocationsSheet>(new ExcludedExitLocationsSheet(sdk));
+  sheet->Build(root);
+  sheet->RenderExcluded();
+  sheet->RenderResults();
+  return sheet;
+}
+
+void ExcludedExitLocationsSheet::Build(XamlRoot const& root) {
+  dialog_ = MakeSheet(root, Loc("excluded_exit_locations"));
+
+  StackPanel content;
+  content.MinWidth(sheetfit::Width(root, 420));
+  content.Spacing(12);
+
+  TextBlock description;
+  description.Text(Loc("excluded_exit_locations_description"));
+  description.FontSize(12);
+  description.TextWrapping(TextWrapping::Wrap);
+  description.Foreground(colors::MutedBrush());
+  content.Children().Append(description);
+
+  excludedPanel_ = StackPanel();
+  excludedPanel_.Spacing(4);
+  content.Children().Append(excludedPanel_);
+  excludedEmpty_ = TextBlock();
+  excludedEmpty_.Text(Loc("no_excluded_exit_locations"));
+  excludedEmpty_.FontSize(12);
+  excludedEmpty_.TextWrapping(TextWrapping::Wrap);
+  excludedEmpty_.Foreground(colors::FaintBrush());
+  content.Children().Append(excludedEmpty_);
+
+  Divider(content);
+
+  search_ = TextBox();
+  search_.Style(Lookup(L"UrTextInputStyle"));
+  search_.PlaceholderText(Loc("search_exit_locations_placeholder"));
+  // a placeholder is not an accessible name
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(
+      search_, Loc("search_exit_locations_placeholder"));
+  searchTimer_ = dialog_.DispatcherQueue().CreateTimer();
+  searchTimer_.Interval(std::chrono::milliseconds(300));
+  searchTimer_.IsRepeating(false);
+  searchTimer_.Tick([weak = weak_from_this()](auto const&, auto const&) {
+    if (auto self = weak.lock()) self->Search();
+  });
+  search_.TextChanged([weak = weak_from_this()](auto const&, auto const&) {
+    if (auto self = weak.lock()) {
+      self->searchTimer_.Stop();
+      self->searchTimer_.Start();
+    }
+  });
+  content.Children().Append(search_);
+
+  ScrollViewer scroll;
+  scroll.MaxHeight(sheetfit::Height(root, 240));
+  scroll.VerticalScrollBarVisibility(ScrollBarVisibility::Auto);
+  resultPanel_ = StackPanel();
+  resultPanel_.Spacing(2);
+  scroll.Content(resultPanel_);
+  content.Children().Append(scroll);
+
+  dialog_.Content(content);
+}
 
 namespace {
 
-// The canonical display form the apple client uses for a 52-char identity key
-// hash: 4-char groups, space joined, and elided in the middle past 6 groups.
-// Copy always takes the raw hash, never this.
-std::string GroupHash(std::string const& hash, bool elide) {
-  std::vector<std::string> groups;
-  for (size_t i = 0; i < hash.size(); i += 4) groups.push_back(hash.substr(i, 4));
-  std::string out;
-  auto append = [&out](std::string const& part) {
-    if (!out.empty()) out += ' ';
-    out += part;
-  };
-  if (elide && 6 < groups.size()) {
-    for (size_t i = 0; i < 4; ++i) append(groups[i]);
-    append("...");  // middle elision
-    append(groups[groups.size() - 2]);
-    append(groups[groups.size() - 1]);
-    return out;
-  }
-  for (auto const& group : groups) append(group);
-  return out;
+// The name an excluded place's row shows, as the location list names it: a
+// country in the app's language, the server's name for a region or a city.
+hstring ExcludedLocationName(urnet::ConnectLocation const& location) {
+  const bool isCountry =
+      location.location_type && *location.location_type == urnet::LocationTypeCountry;
+  return hstring{connection_region::LocationDisplayName(
+      isCountry, location.country_code.value_or(std::string()),
+      Widen(location.name.value_or(std::string())), RegionDisplayName)};
+}
+
+// The country a region or a city is in, in the app's language, empty for a
+// country: there is a Georgia of each kind.
+hstring ExcludedLocationNote(urnet::ConnectLocation const& location) {
+  if (location.location_type && *location.location_type == urnet::LocationTypeCountry) return {};
+  return hstring{connection_region::LocationDisplayName(
+      true, location.country_code.value_or(std::string()),
+      Widen(location.country.value_or(std::string())), RegionDisplayName)};
 }
 
 }  // namespace
+
+void ExcludedExitLocationsSheet::RenderExcluded() {
+  excludedPanel_.Children().Clear();
+  const auto excluded = sdk_.ExcludedExitLocations();
+  excludedEmpty_.Visibility(excluded.empty() ? Visibility::Visible : Visibility::Collapsed);
+  for (auto const& location : excluded) {
+    Button remove;
+    remove.Content(winrt::box_value(Loc("remove")));
+    remove.Foreground(colors::DangerBrush());
+    remove.Click([weak = weak_from_this(), location](auto const&, auto const&) {
+      if (auto self = weak.lock()) self->SetExcluded(location, false);
+    });
+    Row(excludedPanel_, ExcludedLocationName(location), ExcludedLocationNote(location),
+        remove);
+  }
+}
+
+void ExcludedExitLocationsSheet::RenderResults() {
+  resultPanel_.Children().Clear();
+  const auto excluded = sdk_.ExcludedExitLocations();
+  for (auto const& location : results_) {
+    if (!urnet::canExcludeExitLocation(location)) continue;
+    const bool already =
+        std::any_of(excluded.begin(), excluded.end(), [&](urnet::ConnectLocation const& kept) {
+          return IsLocationSelected(kept, location);
+        });
+    if (already) continue;
+    Button exclude;
+    exclude.Content(winrt::box_value(Loc("exclude_exit_location")));
+    exclude.Click([weak = weak_from_this(), location](auto const&, auto const&) {
+      if (auto self = weak.lock()) self->SetExcluded(location, true);
+    });
+    Row(resultPanel_, ExcludedLocationName(location), ExcludedLocationNote(location),
+        exclude);
+  }
+}
+
+void ExcludedExitLocationsSheet::Search() {
+  const std::string query = TrimLocationQuery(Narrow(search_.Text().c_str()));
+  const uint64_t sequence = ++searchSequence_;
+  if (query.empty()) {
+    results_.clear();
+    RenderResults();
+    return;
+  }
+  urnet::FindLocationsArgs args;
+  args.query = query;
+  auto queue = dialog_.DispatcherQueue();
+  auto weak = weak_from_this();
+  sdk_.api().findProviderLocations(
+      args, [queue, weak, sequence, query](std::optional<urnet::FindLocationsResult> result,
+                                           std::optional<std::string> err) {
+        std::vector<urnet::ConnectLocation> places;
+        if (result && !err) {
+          if (auto filtered = urnet::getFilteredLocationsFromResult(result, query)) {
+            for (auto const* list : {&filtered->BestMatches, &filtered->Countries,
+                                     &filtered->Regions, &filtered->Cities}) {
+              if (*list) places.insert(places.end(), (*list)->begin(), (*list)->end());
+            }
+          }
+        } else {
+          LogWarn("settings: findProviderLocations failed: {}",
+                  err ? *err : std::string("no result"));
+        }
+        queue.TryEnqueue([weak, sequence, places = std::move(places)]() mutable {
+          auto self = weak.lock();
+          if (!self || self->searchSequence_ != sequence) return;
+          self->results_ = std::move(places);
+          self->RenderResults();
+        });
+      });
+}
+
+void ExcludedExitLocationsSheet::SetExcluded(urnet::ConnectLocation const& location,
+                                             bool excluded) {
+  // The sdk keeps the list in a file it writes under its auth lock: off this
+  // thread (SdkHost::SetExcludedExitLocation), and the sheet redraws when the
+  // read after the write lands, back on this thread.
+  auto queue = dialog_.DispatcherQueue();
+  std::weak_ptr<ExcludedExitLocationsSheet> weak = weak_from_this();
+  sdk_.SetExcludedExitLocation(location, excluded, [queue, weak] {
+    queue.TryEnqueue([weak] {
+      if (auto self = weak.lock()) {
+        self->RenderExcluded();
+        self->RenderResults();
+      }
+    });
+  });
+}
+
+// ---- PostQuantumIdentitySheet ----------------------------------------------
 
 std::shared_ptr<PostQuantumIdentitySheet> PostQuantumIdentitySheet::Create(XamlRoot const& root,
                                                                            SdkHost& sdk) {
@@ -2065,15 +2932,18 @@ void PostQuantumIdentitySheet::Build(XamlRoot const& root) {
   dialog_.Content(content);
 }
 
-// N3: these are three DeviceRemote calls, i.e. three synchronous RPCs to the
-// service, and they used to run on the UI thread BEFORE ShowAsync - so a wedged
-// or slow service froze the whole app with no dialog on screen to explain it.
-// The dialog now shows first and the reads happen on a background thread.
+// N3: the controller's reads are DeviceRemote calls, i.e. synchronous RPCs to
+// the service, and they used to run on the UI thread BEFORE ShowAsync - so a
+// wedged or slow service froze the whole app with no dialog on screen to
+// explain it. The dialog shows first and the reads happen on a background
+// thread, the first time and again on each change the controller tells.
 winrt::fire_and_forget PostQuantumIdentitySheet::Load() {
-  // DeviceRemote, so this needs a live service session. With none, say so:
-  // an empty provider list would otherwise read as "no peer has an identity",
-  // which is a claim about the network rather than about this app.
-  if (!sdk_.hasDevice()) {
+  // The session's controller (SdkHost::PostQuantumIdentityController), held
+  // for the whole read. With none, say so: an empty provider list would
+  // otherwise read as "no peer has an identity", which is a claim about the
+  // network rather than about this app.
+  const auto controller = sdk_.PostQuantumIdentityController();
+  if (!controller) {
     // Say it where the hash would be, not only under the provider list, and
     // leave Copy disabled - there is nothing to put on the clipboard.
     const FieldState state =
@@ -2082,22 +2952,38 @@ winrt::fire_and_forget PostQuantumIdentitySheet::Load() {
     ApplyFieldState(statusText_, state);
     co_return;
   }
-  ApplyFieldState(hashText_, FieldState::Loading);
-  ApplyFieldState(statusText_, FieldState::Loading);
-
   auto weak = weak_from_this();
   auto queue = dialog_.DispatcherQueue();
-  std::string hash;
-  std::vector<uint8_t> key;
-  std::optional<urnet::ProviderIdentityList> providers;
+  if (!identitySub_) {
+    // Live: each change of the identities reads the sheet again. The listener
+    // fires on an sdk thread, so it only queues the read for the UI thread.
+    identitySub_.emplace(controller->addPostQuantumIdentityListener([queue, weak] {
+      queue.TryEnqueue([weak] {
+        if (auto self = weak.lock()) self->Load();
+      });
+    }));
+  }
+  if (!loaded_) {
+    ApplyFieldState(hashText_, FieldState::Loading);
+    ApplyFieldState(statusText_, FieldState::Loading);
+  }
+
+  std::optional<ProviderIdentityRow> own;
+  std::vector<uint8_t> ownIdenticonPng;
+  std::vector<ProviderIdentityRow> providers;
   bool failed = false;
 
   co_await winrt::resume_background();
   try {
-    auto& device = sdk_.device();
-    hash = device.getPublicIdentityKeyHash();
-    key = device.getPublicIdentityKey();
-    providers = device.getProviderIdentities();
+    // the sdk's rows, with the canonical hash and the forms it is shown in
+    if (const auto row = controller->getOwnIdentity()) own = IdentityRowOf(*row);
+    // The identicon, rendered by the controller on its own goroutine at 2x
+    // the display size, as apple does, so it stays crisp: the first ask
+    // queues the render, which tells the listener once it is ready, and the
+    // next Load carries the png. Never rendered on the UI thread (factury
+    // crash/android A22).
+    if (own && !own->key.empty()) ownIdenticonPng = controller->getIdenticonPng(own->key, 160);
+    providers = ReadProviderIdentityRows(controller->getProviderIdentityRows());
   } catch (const std::exception& e) {
     LogWarn("settings: post quantum identity read failed: {}", e.what());
     failed = true;
@@ -2107,64 +2993,69 @@ winrt::fire_and_forget PostQuantumIdentitySheet::Load() {
   }
   // Back to the UI thread the way every other callback in this file does it -
   // there is no resume_foreground overload for Microsoft.UI.Dispatching.
-  queue.TryEnqueue([weak, failed, hash, key, providers] {
+  queue.TryEnqueue([weak, failed, own, ownIdenticonPng, providers] {
     // The sheet may have been dismissed while the RPCs were in flight.
-    if (auto self = weak.lock()) self->ApplyIdentity(failed, hash, key, providers);
+    if (auto self = weak.lock()) self->ApplyIdentity(failed, own, ownIdenticonPng, providers);
   });
 }
 
-void PostQuantumIdentitySheet::ApplyIdentity(
-    bool failed, std::string const& hash, std::vector<uint8_t> const& key,
-    std::optional<urnet::ProviderIdentityList> const& providers) {
+void PostQuantumIdentitySheet::ApplyIdentity(bool failed,
+                                             std::optional<ProviderIdentityRow> const& own,
+                                             std::vector<uint8_t> const& ownIdenticonPng,
+                                             std::vector<ProviderIdentityRow> const& providers) {
   if (failed) {
-    ApplyFieldState(hashText_, FieldState::Failed);
-    ApplyFieldState(statusText_, FieldState::Failed);
+    // a later read that fails keeps what an earlier one showed
+    if (!loaded_) {
+      ApplyFieldState(hashText_, FieldState::Failed);
+      ApplyFieldState(statusText_, FieldState::Failed);
+    }
     return;
   }
+  loaded_ = true;
 
-  hash_ = hash;
+  // This device's hash, in every group as the sdk forms it (GroupedHash);
+  // Copy takes the canonical hash, never a grouped form.
+  hash_ = own ? own->hash : std::string();
   if (hash_.empty()) {
     ApplyFieldState(hashText_, FieldState::Empty);
+    copyHash_.IsEnabled(false);
   } else {
-    ApplyFieldState(hashText_, FieldState::Loaded, H(GroupHash(hash, /*elide=*/false)));
+    ApplyFieldState(hashText_, FieldState::Loaded, H(own->groupedHash));
     copyHash_.IsEnabled(true);
   }
 
   // The identicon is the point of the panel: it is byte-identical on every
   // platform for the same key, so two people can compare glyphs out of band.
-  // Rendered at 2x the display size, as apple does, so it stays crisp.
-  if (!key.empty()) {
-    try {
-      auto png = urnet::renderIdenticonPng(key, 160);
-      if (!png.empty()) SetIdenticon(std::move(png));
-    } catch (const std::exception& e) {
-      LogWarn("settings: identicon render failed: {}", e.what());
-    }
+  // The controller's png (Load), decoded only when the key changed; until the
+  // controller has rendered it the identicon stays hidden.
+  if (own && !ownIdenticonPng.empty() && own->hash != identiconHash_) {
+    identiconHash_ = own->hash;
+    SetIdenticon(ownIdenticonPng);
   }
 
+  // Each provider: its client id, and its canonical hash as a row shows it
+  // (the sdk's DisplayHash), never its raw public key.
   providerPanel_.Children().Clear();
-  const int64_t count = providers ? static_cast<int64_t>(providers->size()) : 0;
-  if (providers) {
-    for (auto const& identity : *providers) {
-      StackPanel row;
-      row.Spacing(2);
-      TextBlock client;
-      client.Text(H(identity.ClientId ? *identity.ClientId : std::string()));
-      client.FontSize(12);
-      client.FontFamily(Media::FontFamily(L"Consolas"));
-      client.TextTrimming(TextTrimming::CharacterEllipsis);
-      row.Children().Append(client);
-      TextBlock key2;
-      key2.Text(H(GroupHash(identity.PublicKey, /*elide=*/true)));
-      key2.FontSize(11);
-      key2.FontFamily(Media::FontFamily(L"Consolas"));
-      key2.Foreground(colors::FaintBrush());
-      key2.TextTrimming(TextTrimming::CharacterEllipsis);
-      row.Children().Append(key2);
-      providerPanel_.Children().Append(row);
-    }
+  for (auto const& identity : providers) {
+    StackPanel row;
+    row.Spacing(2);
+    TextBlock client;
+    client.Text(H(identity.clientId));
+    client.FontSize(12);
+    client.FontFamily(Media::FontFamily(L"Consolas"));
+    client.TextTrimming(TextTrimming::CharacterEllipsis);
+    row.Children().Append(client);
+    TextBlock hashLine;
+    hashLine.Text(H(identity.displayHash));
+    hashLine.FontSize(11);
+    hashLine.FontFamily(Media::FontFamily(L"Consolas"));
+    hashLine.Foreground(colors::FaintBrush());
+    hashLine.TextTrimming(TextTrimming::CharacterEllipsis);
+    row.Children().Append(hashLine);
+    providerPanel_.Children().Append(row);
   }
-  statusText_.Text(hstring{urnw::Plural("connected_provider_count", count)});
+  statusText_.Text(hstring{urnw::Plural("connected_provider_count",
+                                        static_cast<int64_t>(providers.size()))});
   statusText_.Foreground(colors::FaintBrush());
 }
 
@@ -2199,12 +3090,170 @@ winrt::fire_and_forget PostQuantumIdentitySheet::SetIdenticon(std::vector<uint8_
 
 // ---- DeleteAccountSheet ----------------------------------------------------
 
+namespace {
+
+// The delete-account warning's line for one store's subscription (the sdk's
+// SubscriptionStore*: the App Store, Google Play or Stripe), which takes the
+// day it renews.
+std::wstring DeleteAccountSubscriptionLine(std::string const& store, std::wstring const& date) {
+  if (store == urnet::SubscriptionStoreApple) {
+    return Format("delete_account_subscription_app_store", date);
+  }
+  if (store == urnet::SubscriptionStoreGoogle) {
+    return Format("delete_account_subscription_google_play", date);
+  }
+  return Format("delete_account_subscription_stripe", date);
+}
+
+}  // namespace
+
 std::shared_ptr<DeleteAccountSheet> DeleteAccountSheet::Create(XamlRoot const& root,
                                                                SdkHost& sdk) {
   auto sheet = std::shared_ptr<DeleteAccountSheet>(new DeleteAccountSheet(sdk));
   sheet->Build(root);
   sheet->LoadNetworkName();  // the gate arms only on a fresh read
+  sheet->OpenSubscriptions();  // the subscriptions' warning comes before the confirmation
   return sheet;
+}
+
+DeleteAccountSheet::~DeleteAccountSheet() { CloseSubscriptions(); }
+
+// The sdk's AccountDeletionViewController on the session's Api, which checks
+// the network's subscriptions (start). Without a session nothing can be
+// checked, so the sheet shows the general caution, as for a failed check.
+void DeleteAccountSheet::OpenSubscriptions() {
+  urnet::AccountDeletionSnapshot failed{};
+  failed.check_failed = true;
+  if (!sdk_.IsLoggedIn() || !sdk_.apiReady()) {
+    ApplySubscriptions(failed);
+    return;
+  }
+  try {
+    deletionVc_.emplace(sdk_.api().openAccountDeletionViewController());
+  } catch (std::exception const& e) {
+    LogError("settings: could not open the account deletion controller: {}", e.what());
+    deletionVc_.reset();
+    ApplySubscriptions(failed);
+    return;
+  }
+  auto queue = dialog_.DispatcherQueue();
+  auto weak = weak_from_this();
+  // the SDK calls from its own thread; the snapshot is drawn on the UI thread
+  deletionSub_.emplace(deletionVc_->addAccountDeletionListener(
+      [queue, weak](std::optional<urnet::AccountDeletionSnapshot> snapshot) {
+        if (!snapshot) return;
+        queue.TryEnqueue([weak, snapshot = std::move(*snapshot)] {
+          if (auto self = weak.lock()) self->ApplySubscriptions(snapshot);
+        });
+      }));
+  // the state now, checking until the controller says otherwise: the listener
+  // hears only the changes after it was added
+  urnet::AccountDeletionSnapshot checking{};
+  checking.checking = true;
+  ApplySubscriptions(deletionVc_->getSnapshot().value_or(checking));
+  deletionVc_->start();
+}
+
+void DeleteAccountSheet::CloseSubscriptions() {
+  deletionSub_.reset();  // unsubscribes
+  if (deletionVc_) {
+    try {
+      deletionVc_->close();
+    } catch (std::exception const& e) {
+      LogWarn("settings: closing the account deletion controller failed: {}", e.what());
+    }
+  }
+  deletionVc_.reset();
+}
+
+// Draws the controller's snapshot: "checking" while the primary waits, the
+// general caution when the check failed, and each subscription's lines with
+// its Cancel subscription link.
+void DeleteAccountSheet::ApplySubscriptions(urnet::AccountDeletionSnapshot const& snapshot) {
+  checking_ = snapshot.checking;
+  subscriptionPanel_.Children().Clear();
+  if (snapshot.checking) {
+    TextBlock line;
+    line.Text(Loc("delete_account_subscriptions_checking"));
+    line.FontSize(13);
+    line.TextWrapping(TextWrapping::Wrap);
+    line.Foreground(colors::MutedBrush());
+    subscriptionPanel_.Children().Append(line);
+  } else if (snapshot.check_failed) {
+    TextBlock caution;
+    caution.Text(Loc("delete_account_subscriptions_check_failed"));
+    caution.FontSize(13);
+    caution.TextWrapping(TextWrapping::Wrap);
+    caution.Foreground(colors::DangerBrush());
+    subscriptionPanel_.Children().Append(caution);
+  } else if (snapshot.show_warning && snapshot.subscriptions) {
+    for (auto const& subscription : *snapshot.subscriptions) {
+      const std::wstring date = 0 < subscription.period_end_time
+                                    ? Widen(FormatLocalDate(subscription.period_end_time))
+                                    : std::wstring(L"\u2014");
+      TextBlock line;
+      line.Text(hstring{DeleteAccountSubscriptionLine(subscription.store, date)});
+      line.FontSize(13);
+      line.TextWrapping(TextWrapping::Wrap);
+      subscriptionPanel_.Children().Append(line);
+      // whether deleting the account cancels it, the sdk's deletion_cancels
+      TextBlock effect;
+      effect.Text(subscription.deletion_cancels ? Loc("delete_account_subscription_cancelled")
+                                                : Loc("delete_account_subscription_not_cancelled"));
+      effect.FontSize(12);
+      effect.TextWrapping(TextWrapping::Wrap);
+      effect.Foreground(subscription.deletion_cancels ? colors::MutedBrush() : colors::DangerBrush());
+      subscriptionPanel_.Children().Append(effect);
+      HyperlinkButton cancelPage;
+      cancelPage.Content(winrt::box_value(Loc("site_sub_cancel")));
+      cancelPage.Padding(Thickness{0, 0, 0, 0});
+      cancelPage.Click([weak = weak_from_this(), store = subscription.store](auto const&, auto const&) {
+        if (auto self = weak.lock()) self->OpenCancelPage(store);
+      });
+      subscriptionPanel_.Children().Append(cancelPage);
+    }
+  }
+  UpdateGate();
+}
+
+// The page that cancels the store's subscription, the controller's CancelPage,
+// launched at once: a Stripe billing portal link expires minutes after it is
+// made. It carries a session, so it is never logged.
+void DeleteAccountSheet::OpenCancelPage(std::string store) {
+  if (!deletionVc_ || openingPage_) return;
+  openingPage_ = true;
+  pageError_.Visibility(Visibility::Collapsed);
+  auto queue = dialog_.DispatcherQueue();
+  auto weak = weak_from_this();
+  deletionVc_->cancelPage(store, [queue, weak](std::string url, std::string errorId) {
+    // no page: "" with the error's id (AccountDeletionCancelPageErrorFailed)
+    if (errorId != urnet::AccountDeletionCancelPageErrorNone) url.clear();
+    queue.TryEnqueue([weak, url] {
+      if (auto self = weak.lock()) self->LaunchCancelPage(url);
+    });
+  });
+}
+
+winrt::fire_and_forget DeleteAccountSheet::LaunchCancelPage(std::string url) {
+  auto self = shared_from_this();  // keep the sheet alive across the launch
+  // Await the launcher's verdict: a launch that failed must not look like a
+  // page that opened (SettingsPage's LaunchCustomerPortal).
+  bool launched = false;
+  if (!url.empty()) {
+    try {
+      launched = co_await winrt::Windows::System::Launcher::LaunchUriAsync(
+          winrt::Windows::Foundation::Uri(winrt::to_hstring(url)));
+    } catch (winrt::hresult_error const& e) {
+      LogWarn("settings: the cancel page launch failed: {}", Narrow(std::wstring{e.message()}));
+      launched = false;
+    } catch (...) {
+      launched = false;
+    }
+  }
+  openingPage_ = false;
+  if (launched) co_return;
+  pageError_.Text(Loc("subscription_portal_open_failed"));
+  pageError_.Visibility(Visibility::Visible);
 }
 
 // Read the network name of the session that is current RIGHT NOW. Nothing is
@@ -2249,7 +3298,8 @@ void DeleteAccountSheet::ApplyName(rows::FieldState state, std::string const& na
 // empty networkName_, which is the state after any failure and before any read.
 void DeleteAccountSheet::UpdateGate() {
   const std::string typed = Trim(Narrow(confirmBox_.Text().c_str()));
-  dialog_.IsPrimaryButtonEnabled(!deleting_ && !networkName_.empty() &&
+  // the subscriptions' warning comes before the confirmation
+  dialog_.IsPrimaryButtonEnabled(!deleting_ && !checking_ && !networkName_.empty() &&
                                  typed == networkName_);
 }
 
@@ -2272,6 +3322,18 @@ void DeleteAccountSheet::Build(XamlRoot const& root) {
   warning.TextWrapping(TextWrapping::Wrap);
   warning.Foreground(colors::DangerBrush());
   content.Children().Append(warning);
+
+  // the store subscriptions that will bill the network again, the sdk's
+  // (ApplySubscriptions), and a cancel page that did not open
+  subscriptionPanel_ = StackPanel();
+  subscriptionPanel_.Spacing(6);
+  content.Children().Append(subscriptionPanel_);
+  pageError_ = TextBlock();
+  pageError_.FontSize(12);
+  pageError_.TextWrapping(TextWrapping::Wrap);
+  pageError_.Foreground(colors::DangerBrush());
+  pageError_.Visibility(Visibility::Collapsed);
+  content.Children().Append(pageError_);
 
   // The network's one-tap Bittensor key goes with the account, and URnetwork
   // can't get it back: while its phrase isn't known to be saved, the sheet says
@@ -2326,7 +3388,7 @@ void DeleteAccountSheet::Build(XamlRoot const& root) {
 }
 
 void DeleteAccountSheet::Submit() {
-  if (deleting_ || !sdk_.IsLoggedIn()) return;
+  if (deleting_ || checking_ || !sdk_.IsLoggedIn()) return;
   const std::string typed = Trim(Narrow(confirmBox_.Text().c_str()));
   if (networkName_.empty() || typed != networkName_) return;  // belt and braces
   deleting_ = true;
@@ -2342,8 +3404,13 @@ void DeleteAccountSheet::Submit() {
     // A refused deletion is a result with an error (HTTP 200): the account
     // still exists, so only a result with no error signs out.
     const bool serverError = result && result->error.has_value();
+    // the sdk's kind of the outcome: a failed call shows the generic line
+    // alone, never the call's own error
+    static_assert(account::kDeleteAccountErrorKindRefused ==
+                  urnet::DeleteAccountErrorKindRefused);
     const auto outcome = account::DecideDeleteAccount(
-        err ? &*err : nullptr, result.has_value(), serverError,
+        urnet::deleteAccountErrorKindFor(err.value_or(std::string()), result.has_value(),
+                                         serverError),
         serverError ? result->error->message : std::string());
     const bool ok = outcome.deleted;
     const std::string detail = outcome.detail;
@@ -2368,6 +3435,168 @@ void DeleteAccountSheet::Submit() {
       self->errorText_.Visibility(Visibility::Visible);
     });
   });
+}
+
+// ---- ReleaseNotesSheet -----------------------------------------------------
+
+namespace {
+
+// The running exe's folder, which holds Assets; empty when it cannot be read.
+// CryptoPayViews.cpp's ExeDir, for the same reason: the app is unpackaged, so
+// what App.vcxproj copies to $(OutDir)Assets sits beside the exe and there is
+// no package install folder to ask for it.
+std::filesystem::path ExeDir() {
+  std::wstring path(MAX_PATH, L'\0');
+  for (;;) {
+    const DWORD n = ::GetModuleFileNameW(nullptr, path.data(), static_cast<DWORD>(path.size()));
+    if (n == 0) return {};
+    if (n < path.size()) {
+      path.resize(n);
+      return std::filesystem::path(std::move(path)).parent_path();
+    }
+    if (path.size() >= 0x8000) return {};  // beyond the NT path limit: give up
+    path.resize(path.size() * 2);
+  }
+}
+
+// The note's day in the reader's medium date format ("Nov 19, 2026": the
+// abbreviated month, DateTimeFormatter's nearest to a medium style), or as the
+// file spells it when it is not a day the formatter can write. A calendar day,
+// not an instant: midnight UTC of the day, formatted in UTC, so no time zone
+// moves it to the day before or after.
+std::wstring NoteDate(std::string const& date) {
+  const auto day = releasenotes::ParseDay(date);
+  if (!day) return Widen(date);
+  try {
+    winrt::Windows::Globalization::DateTimeFormatting::DateTimeFormatter formatter(
+        L"month.abbreviated day year");
+    const std::chrono::sys_seconds midnight{
+        std::chrono::seconds{releasenotes::EpochDays(*day) * 86'400}};
+    return std::wstring{formatter.Format(winrt::clock::from_sys(midnight), L"UTC")};
+  } catch (...) {
+    return Widen(date);
+  }
+}
+
+// A line of the note's own text, which is data from the store's note rather
+// than a key: 14pt, wrapping.
+TextBlock NoteLine(std::string const& text) {
+  TextBlock line;
+  line.Text(H(text));
+  line.FontSize(14);
+  line.TextWrapping(TextWrapping::Wrap);
+  return line;
+}
+
+}  // namespace
+
+releasenotes::Note const* ReleaseNotesSheet::Bundled() {
+  // Read on first use, the About pane's first build: a small file on a local
+  // disk, read on the UI thread as CryptoPayViews reads the coin marks. The UI
+  // language is fixed for the process (PrimaryLanguage), so one read serves
+  // every row and every opening after it.
+  static const std::optional<releasenotes::Note> note = []() -> std::optional<releasenotes::Note> {
+    try {
+      const std::filesystem::path dir = ExeDir();
+      if (dir.empty()) return std::nullopt;
+      std::ifstream in(dir / L"Assets" / L"ReleaseNotes.json", std::ios::binary);
+      if (!in) {
+        LogWarn("settings: the bundled release note is missing");
+        return std::nullopt;
+      }
+      std::ostringstream body;
+      body << in.rdbuf();
+      auto parsed = releasenotes::Parse(body.str(), PrimaryLanguage());
+      if (!parsed) LogWarn("settings: the bundled release note is not the note's shape");
+      return parsed;
+    } catch (const std::exception& e) {
+      LogWarn("settings: reading the bundled release note failed: {}", e.what());
+    } catch (...) {
+      LogWarn("settings: reading the bundled release note failed");
+    }
+    return std::nullopt;
+  }();
+  return note ? &*note : nullptr;
+}
+
+std::shared_ptr<ReleaseNotesSheet> ReleaseNotesSheet::Create(XamlRoot const& root,
+                                                             releasenotes::Note const& note,
+                                                             std::string const& version) {
+  auto sheet = std::shared_ptr<ReleaseNotesSheet>(new ReleaseNotesSheet());
+  sheet->Build(root, note, version);
+  return sheet;
+}
+
+void ReleaseNotesSheet::Build(XamlRoot const& root, releasenotes::Note const& note,
+                              std::string const& version) {
+  dialog_ = MakeSheet(root, Loc("release_notes"));
+  dialog_.DefaultButton(ContentDialogButton::Close);
+
+  StackPanel content;
+  content.MinWidth(sheetfit::Width(root, 420));
+  content.Spacing(12);
+  // The note reads in its own language's direction, whatever the UI's: the
+  // English fallback left to right in an Arabic or Hebrew UI. The sheet's
+  // title and its Close button are the UI's.
+  content.FlowDirection(releasenotes::IsRightToLeft(note.locale) ? FlowDirection::RightToLeft
+                                                                  : FlowDirection::LeftToRight);
+
+  TextBlock title = NoteLine(note.title);
+  title.FontSize(18);
+  title.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
+  Automation::AutomationProperties::SetHeadingLevel(
+      title, Automation::Peers::AutomationHeadingLevel::Level2);
+  content.Children().Append(title);
+
+  // The running build's version, exactly as the App version row that opened
+  // the sheet shows it, with the note's date (MetaLine; owner 2026-11-19). The
+  // note's own version is not shown.
+  const std::wstring day = note.date.empty() ? std::wstring() : NoteDate(note.date);
+  const std::wstring meta = releasenotes::MetaLine(Widen(version), day);
+  if (!meta.empty()) Supporting(content, hstring{meta});
+
+  if (!note.intro.empty()) content.Children().Append(NoteLine(note.intro));
+
+  for (auto const& section : note.sections) {
+    StackPanel group;
+    group.Spacing(6);
+    if (!section.heading.empty()) {
+      TextBlock heading = NoteLine(section.heading);
+      heading.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
+      Automation::AutomationProperties::SetHeadingLevel(
+          heading, Automation::Peers::AutomationHeadingLevel::Level3);
+      group.Children().Append(heading);
+    }
+    for (auto const& item : section.items) {
+      Grid row;
+      row.ColumnSpacing(8);
+      ColumnDefinition mark, words;
+      mark.Width(GridLength{0, GridUnitType::Auto});
+      words.Width(GridLength{1, GridUnitType::Star});
+      row.ColumnDefinitions().Append(mark);
+      row.ColumnDefinitions().Append(words);
+      TextBlock dot;
+      dot.Text(L"\u2022");
+      dot.FontSize(14);
+      // the list's shape, not a word for a screen reader to say before each item
+      Automation::AutomationProperties::SetAccessibilityView(
+          dot, Automation::Peers::AccessibilityView::Raw);
+      row.Children().Append(dot);
+      TextBlock line = NoteLine(item);
+      Grid::SetColumn(line, 1);
+      row.Children().Append(line);
+      group.Children().Append(row);
+    }
+    content.Children().Append(group);
+  }
+
+  // A note can outgrow the window, and a ContentDialog clips its content rather
+  // than scrolling it (SheetFit.h): the body scrolls within a clamped height.
+  ScrollViewer scroll;
+  scroll.MaxHeight(sheetfit::Height(root, 520));
+  scroll.VerticalScrollBarVisibility(ScrollBarVisibility::Auto);
+  scroll.Content(content);
+  dialog_.Content(scroll);
 }
 
 }  // namespace urnw

@@ -30,6 +30,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 
 #include <winrt/Microsoft.UI.Dispatching.h>
@@ -54,8 +55,10 @@ class CryptoInvoiceStore {
   void SetChangeHandler(ChangeHandler handler) { onChange_ = std::move(handler); }
 
   // Sign-in (and the launch of a signed-in app): opens the controller on this
-  // session's Api and resumes the invoice saved for this network, if any. A
-  // repeated sign-in push (a device re-registration) opens a fresh one.
+  // session's Api, tells it this app shows the buyer the refund code (its
+  // SetShowsRefundCode, before any start: the invoice always shows it), and
+  // resumes the invoice saved for this network, if any. A repeated sign-in
+  // push (a device re-registration) opens a fresh one.
   void Start();
   // The session ends: the listener goes, then the controller closes. At
   // sign-out (`signedOut`) the saved invoice and the remembered method go too;
@@ -77,12 +80,25 @@ class CryptoInvoiceStore {
   bool Resume();
   void Requote();
   // "Pay another way" (offered only while nothing was received, or after a
-  // failure): the invoice is forgotten. A sheet's Close does not dismiss; it
-  // only stops showing the invoice, which stays saved (CONTRACT §6.2.1).
+  // failure): the invoice is forgotten, or only put away while a payment sent
+  // within its quote may still confirm (the sdk's awaiting_confirmation,
+  // Bitcoin's grace, mmm/BTCPAY.md §16.8), and then it comes back at the next
+  // Resume. A sheet's Close does not dismiss; it only stops showing the
+  // invoice, which stays saved (CONTRACT §6.2.1).
   void Dismiss();
   // The last method chosen on this device ("" when none), and a new choice.
   std::string PaymentMethod() const;
   void SetPaymentMethod(std::string const& method);
+
+  // One success path per paid invoice (cryptopay::PaidAwayActionFor): the
+  // invoices an upgrade sheet showed paid (UpgradeSheet::RenderInvoice), or
+  // the window followed up with no sheet on them
+  // (MainWindow::OnCryptoInvoiceChanged). Ids only, for this sign-in: a
+  // sign-out forgets them with the saved invoice.
+  void NotePaidHandled(std::string const& intentId) {
+    if (!intentId.empty()) paidHandled_.insert(intentId);
+  }
+  bool PaidHandled(std::string const& intentId) const { return paidHandled_.count(intentId) != 0; }
 
   // A controller is open (signed in, and the sdk opened one).
   bool Ready() const { return controller_.has_value(); }
@@ -111,6 +127,7 @@ class CryptoInvoiceStore {
   bool showing_ = false;
   bool running_ = false;  // what the controller was last told
   cryptopay::CryptoInvoiceView view_;
+  std::set<std::string> paidHandled_;  // NotePaidHandled
 };
 
 }  // namespace urnw

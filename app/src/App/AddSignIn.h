@@ -1,14 +1,18 @@
 // Adding a sign-in method to the signed-in network (Settings' AddAuthSheet):
-// the same options every app and ur.io offer (ur.io AddSignInSheet, apple
-// AddAuthSheet), in the same order: Apple, Google, a wallet (Solana or
-// Bittensor), and an email or phone.
+// the options every app and ur.io offer (ur.io AddSignInSheet, apple
+// AddAuthSheet), in the order of the sign-in screen's single sign-on stack
+// (SsoStack.h): Google, Apple, Microsoft and X, then a wallet (Solana or
+// Bittensor), and an email or phone. A provider is offered only when the sdk's
+// SignInStack lists it, as on the sign-in screen (SheetMethods): its default
+// stack, with nothing asked of the api.
 //
 // - Email or phone + password: GuestConversion.h (addAuth, then the emailed
 //   code; added once the code is verified).
-// - Apple and Google: the provider's web flow in the browser, the same one the
-//   login page runs (SdkHost::SignInWithSso), but the attempt is owned by the
-//   add sheet (SsoPurpose::Add): its urnetwork://oauth/<provider> return goes
-//   to addAuth{auth_jwt, auth_jwt_type}, never to authLogin.
+// - Google, Apple, Microsoft and X: the provider's web flow in the browser, the
+//   same one the login page runs (SdkHost::SignInWithSso), but the attempt is
+//   owned by the add sheet (SsoPurpose::Add): its
+//   urnetwork://oauth/<provider> return goes to addAuth{auth_jwt,
+//   auth_jwt_type}, never to authLogin.
 // - Solana: a fresh /auth/wallet-challenge signed through the ur.io wallet
 //   bridge (Phantom or Solflare), as a bare signature request, then
 //   addAuth{wallet_auth{SOL}}.
@@ -18,7 +22,7 @@
 //
 // Adding never signs in: the flow below only ever asks the session for a
 // credential and posts it to addAuth on the current network. Nothing here can
-// install a jwt, sign out, or move the auth state; Google, Apple and wallets
+// install a jwt, sign out, or move the auth state; the providers and wallets
 // are verified by the provider or the signature, so they have no code step.
 //
 // Header-only and free of WinRT and the SDK, so tools/add-sign-in-tests.cpp
@@ -33,16 +37,64 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
+
+#include "SsoStack.h"
 
 namespace urnw::add_sign_in {
 
-enum class Method { Apple, Google, Wallet, Email };
+enum class Method { Google, Apple, Microsoft, X, Wallet, Email };
 
-// The sheet's options, in order (ur.io ADD_SIGN_IN_METHODS).
-inline constexpr Method kMethods[] = {Method::Apple, Method::Google, Method::Wallet, Method::Email};
-inline constexpr int kMethodCount = 4;
+// Every option the sheet has, in order: the single sign-on stack's, then a
+// wallet and an email. The sheet offers the ones SheetMethods keeps.
+inline constexpr Method kMethods[] = {Method::Google, Method::Apple, Method::Microsoft,
+                                      Method::X,      Method::Wallet, Method::Email};
+inline constexpr int kMethodCount = 6;
 // The sheet opens on email (ur.io DEFAULT_ADD_SIGN_IN_METHOD).
 inline constexpr Method kDefaultMethod = Method::Email;
+
+// The provider's option.
+constexpr Method MethodFor(sso::Provider provider) {
+  switch (provider) {
+    case sso::Provider::Google:
+      return Method::Google;
+    case sso::Provider::Apple:
+      return Method::Apple;
+    case sso::Provider::Microsoft:
+      return Method::Microsoft;
+    case sso::Provider::X:
+      return Method::X;
+  }
+  return Method::Email;
+}
+
+// The option's provider; nullopt for a wallet and an email.
+constexpr std::optional<sso::Provider> ProviderOf(Method method) {
+  switch (method) {
+    case Method::Google:
+      return sso::Provider::Google;
+    case Method::Apple:
+      return sso::Provider::Apple;
+    case Method::Microsoft:
+      return sso::Provider::Microsoft;
+    case Method::X:
+      return sso::Provider::X;
+    default:
+      return std::nullopt;
+  }
+}
+
+// The options the sheet offers for the sign-on stack `stack` (the sdk's
+// SignInStack, SdkHost::SignInStack): its providers in its order, then a
+// wallet and an email, which every api completes. A provider the stack does
+// not list is not offered.
+inline std::vector<Method> SheetMethods(std::vector<sso::Provider> const& stack) {
+  std::vector<Method> methods;
+  for (sso::Provider provider : stack) methods.push_back(MethodFor(provider));
+  methods.push_back(Method::Wallet);
+  methods.push_back(Method::Email);
+  return methods;
+}
 
 enum class WalletChain { Solana, Bittensor };
 
@@ -63,10 +115,14 @@ inline constexpr std::string_view kBlockchainBittensor = "TAO";
 
 inline std::string_view MethodLabelKey(Method method) {
   switch (method) {
-    case Method::Apple:
-      return "apple";
     case Method::Google:
       return "google";
+    case Method::Apple:
+      return "apple";
+    case Method::Microsoft:
+      return "microsoft";
+    case Method::X:
+      return "x";
     case Method::Wallet:
       return "wallet";
     case Method::Email:
@@ -78,37 +134,31 @@ inline std::string_view MethodLabelKey(Method method) {
 // The explanation under a provider method ("" for wallet and email).
 inline std::string_view MethodHintKey(Method method) {
   switch (method) {
-    case Method::Apple:
-      return "sign_in_with_your_apple_id_to";
     case Method::Google:
       return "sign_in_with_google_to_add_it";
+    case Method::Apple:
+      return "sign_in_with_your_apple_id_to";
+    case Method::Microsoft:
+      return "sign_in_with_microsoft_to_add_it";
+    case Method::X:
+      return "sign_in_with_x_to_add_it";
     default:
       return "";
   }
 }
 
-// The provider button's label ("" for wallet and email).
+// The provider button's label, the sign-in screen's ("" for wallet and email).
 inline std::string_view ProviderButtonKey(Method method) {
-  switch (method) {
-    case Method::Apple:
-      return "sign_in_with_apple";
-    case Method::Google:
-      return "sign_in_with_google";
-    default:
-      return "";
-  }
+  const std::optional<sso::Provider> provider = ProviderOf(method);
+  return provider ? sso::ButtonKey(*provider) : std::string_view();
 }
 
-// The auth_jwt_type and the SdkHost sso provider ("" for wallet and email).
+// The auth_jwt_type and the SdkHost sso provider ("" for wallet and email):
+// sso::MethodName, so Microsoft's is the sdk's AuthJwtTypeMicrosoft and X's its
+// AuthJwtTypeX.
 inline std::string_view SsoProvider(Method method) {
-  switch (method) {
-    case Method::Apple:
-      return "apple";
-    case Method::Google:
-      return "google";
-    default:
-      return "";
-  }
+  const std::optional<sso::Provider> provider = ProviderOf(method);
+  return provider ? sso::MethodName(*provider) : std::string_view();
 }
 
 inline std::string_view WalletChainLabelKey(WalletChain chain) {
@@ -127,10 +177,14 @@ inline std::string_view WalletChainBlockchain(WalletChain chain) {
 // The line shown once the method is added (ur.io addedMessageKey).
 inline std::string_view AddedMessageKey(Method method) {
   switch (method) {
-    case Method::Apple:
-      return "apple_sign_in_method_added";
     case Method::Google:
       return "google_sign_in_method_added";
+    case Method::Apple:
+      return "apple_sign_in_method_added";
+    case Method::Microsoft:
+      return "microsoft_sign_in_method_added";
+    case Method::X:
+      return "x_sign_in_method_added";
     case Method::Wallet:
       return "wallet_sign_in_method_added";
     case Method::Email:
@@ -142,7 +196,7 @@ inline std::string_view AddedMessageKey(Method method) {
 // Only an email or phone has a code to verify.
 inline bool NeedsVerification(Method method) { return method == Method::Email; }
 
-// Who started a Google / Apple browser attempt, and so who its
+// Who started a Google, Apple, Microsoft or X browser attempt, and so who its
 // urnetwork://oauth/<provider> return belongs to. A return from an attempt the
 // add sheet started must never sign in: it goes to addAuth on the current
 // network. A return from a login attempt goes to authLogin, as before.
@@ -204,9 +258,14 @@ struct WalletSignature {
   std::string message;
 };
 
+// The error of a provider step the person backed out of on the provider's own
+// page (Microsoft's or X's cancelled return): a quiet cancel, as a superseded
+// one is.
+inline constexpr std::string_view kProviderCancelled = "cancelled on the provider's page";
+
 // What the flow needs from the app. Every `done` runs on the UI thread. An
 // error that starts with "superseded by " (WalletBridgeRoute.h) is a quiet
-// cancel: another flow took over.
+// cancel: another flow took over; so is kProviderCancelled.
 class AddSignInSession {
  public:
   virtual ~AddSignInSession() = default;
@@ -219,16 +278,20 @@ class AddSignInSession {
                           std::function<void(WalletSignature signature, std::string error)> done) = 0;
   // Api addAuth on the current network; "" on success, else the message.
   virtual void AddAuth(AddAuthBody const& body, std::function<void(std::string error)> done) = 0;
+  // The server's words for a refused add, the sdk's SignInRefusalText of its
+  // message: "" for none a person can read (a bare code, a status), when the
+  // sheet shows its generic line (owner 2026-12-06, Question 90).
+  virtual std::string RefusalText(std::string const& message) = 0;
   // abandon the provider or wallet step in flight
   virtual void Cancel() = 0;
 };
 
 inline bool IsQuietCancel(std::string_view error) {
-  return error.starts_with("superseded by ");
+  return error.starts_with("superseded by ") || error == kProviderCancelled;
 }
 
-// Apple, Google and the wallets: credential -> addAuth -> added. The email
-// method is GuestConversion's.
+// Google, Apple, Microsoft, X and the wallets: credential -> addAuth -> added.
+// The email method is GuestConversion's.
 class AddSignInFlow {
  public:
   explicit AddSignInFlow(AddSignInSession& session) : session_(session) {}
@@ -258,7 +321,7 @@ class AddSignInFlow {
   // the method that was added (set once addAuth succeeded)
   std::optional<Method> Added() const { return added_; }
 
-  // Apple or Google.
+  // Google, Apple, Microsoft or X.
   void StartProvider(Method method) {
     const std::string_view provider = SsoProvider(method);
     if (busy_ || added_ || provider.empty()) return;
@@ -313,7 +376,8 @@ class AddSignInFlow {
     }
     session_.AddAuth(body, Guard([this, method](std::string error) {
       if (!error.empty()) {
-        Fail(error);
+        // the server's words for the refusal, else the generic line
+        Fail(session_.RefusalText(error));
         return;
       }
       busy_ = false;
@@ -350,8 +414,9 @@ class AddSignInFlow {
   std::optional<Method> added_;
 
  public:
-  // shown when a step fails with no message of its own
-  static constexpr const char* kGenericErrorKey = "something_went_wrong";
+  // shown when a step fails with no message of its own (the shared catalog's
+  // line for an add that did not go through, SignInMethodChange.h)
+  static constexpr const char* kGenericErrorKey = "sign_in_method_add_failed";
 };
 
 }  // namespace urnw::add_sign_in

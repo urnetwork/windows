@@ -57,15 +57,73 @@ func TestCaptureReadinessLifecycle(t *testing.T) {
 	}
 }
 
-// The original failure was eager capture with no provider evidence. Reintroduce
-// that missing guard in an isolated header and require an observable-effects fail.
-func TestCaptureReadinessRejectsUnguardedCapture(t *testing.T) {
+// The defect (owner rule, 2026-12-16): capture waited for a proven provider, so
+// a fresh connect sat in Preparing with no routes and the user's traffic took
+// the ordinary route, kill switch on or off. Put that wait back in an isolated
+// header and require the spec to fail. (This control used to pin the opposite:
+// the 2026-09-21 design treated eager capture as the defect.)
+func TestCaptureReadinessRejectsProofGatedCapture(t *testing.T) {
 	program := captureTestProgram(t, func(source string) string {
-		return strings.Replace(source, "return CurrentWithLock(ticket);", "(void)ticket; return true;", 1)
+		return strings.Replace(source,
+			"  if (readiness.Cancelled()) return CaptureResult::Cancelled;\n  try {",
+			"  if (readiness.Cancelled() || !readiness.Ready()) return CaptureResult::Cancelled;\n  try {", 1)
 	})
 	output, err := exec.Command(program).CombinedOutput()
-	if err == nil || !strings.Contains(string(output), "unproven start touched machine configuration") {
-		t.Fatalf("eager-capture negative control was not detected: %v\n%s", err, output)
+	if err == nil || !strings.Contains(string(output), "connect did not capture without a proven provider") {
+		t.Fatalf("proof-gated-capture negative control was not detected: %v\n%s", err, output)
+	}
+}
+
+// A Stop published while the capture goes in must roll it back: drop the
+// per-step cancellation check and require the spec to fail.
+func TestCaptureReadinessRejectsIgnoredCancellation(t *testing.T) {
+	program := captureTestProgram(t, func(source string) string {
+		return strings.Replace(source,
+			"      if (readiness.Cancelled()) {\n        rollback();\n        return CaptureResult::Cancelled;\n      }\n",
+			"", 1)
+	})
+	output, err := exec.Command(program).CombinedOutput()
+	if err == nil || !strings.Contains(string(output), "a cancelled capture") {
+		t.Fatalf("ignored-cancellation negative control was not detected: %v\n%s", err, output)
+	}
+}
+
+// Proof churn rolling a committed capture back is the deferred design again.
+func TestCaptureReadinessRejectsProofChurnRollback(t *testing.T) {
+	program := captureTestProgram(t, func(source string) string {
+		return strings.Replace(source,
+			"      if (readiness.Cancelled()) {\n        rollback();",
+			"      if (readiness.Cancelled() || !readiness.Ready()) {\n        rollback();", 1)
+	})
+	output, err := exec.Command(program).CombinedOutput()
+	if err == nil || !strings.Contains(string(output), "connect did not capture") {
+		t.Fatalf("proof-churn-rollback negative control was not detected: %v\n%s", err, output)
+	}
+}
+
+// The destination gate must start closed: a device with no destination routes a
+// captured packet locally with the kill switch off.
+func TestCaptureReadinessRejectsAnOpenDestinationGate(t *testing.T) {
+	program := captureTestProgram(t, func(source string) string {
+		return strings.Replace(source, "std::atomic<bool> open_{false};", "std::atomic<bool> open_{true};", 1)
+	})
+	output, err := exec.Command(program).CombinedOutput()
+	if err == nil || !strings.Contains(string(output), "the gate started open") {
+		t.Fatalf("open-gate negative control was not detected: %v\n%s", err, output)
+	}
+}
+
+// The callbacks are authoritative: a level read that returns after a callback
+// must not overwrite it.
+func TestCaptureReadinessRejectsALevelOverCallback(t *testing.T) {
+	program := captureTestProgram(t, func(source string) string {
+		return strings.Replace(source,
+			"    if (!heard_) open_.store(hasDestination, std::memory_order_release);",
+			"    open_.store(hasDestination, std::memory_order_release);", 1)
+	})
+	output, err := exec.Command(program).CombinedOutput()
+	if err == nil || !strings.Contains(string(output), "a level read overwrote a newer destination callback") {
+		t.Fatalf("level-over-callback negative control was not detected: %v\n%s", err, output)
 	}
 }
 

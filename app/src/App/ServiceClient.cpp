@@ -20,7 +20,9 @@ bool ServiceClient::Connect() {
   pipe_.SetDisconnectHandler([this] {
     if (onDisconnect_) onDisconnect_();
   });
-  return pipe_.Connect();
+  if (!pipe_.Connect()) return false;
+  if (onConnect_) onConnect_();
+  return true;
 }
 
 proto::TunnelStatus ServiceClient::CallStatus(const nlohmann::json& request,
@@ -57,8 +59,14 @@ proto::TunnelStatus ServiceClient::StartTunnel(const proto::StartTunnel& config)
   return CallStatus(proto::Request(proto::msg::kStartTunnel, body));
 }
 
-proto::TunnelStatus ServiceClient::StopTunnel(bool* answered) {
-  return CallStatus(proto::Request(proto::msg::kStopTunnel), answered);
+proto::TunnelStatus ServiceClient::StopTunnel(bool* answered, bool hold) {
+  // The user's stop goes as it always went, with no body. The app's own
+  // teardown while the user is connected carries `hold` (Protocol.h StopTunnel).
+  if (!hold) return CallStatus(proto::Request(proto::msg::kStopTunnel), answered);
+  proto::StopTunnel s;
+  s.hold = true;
+  nlohmann::json body = s;
+  return CallStatus(proto::Request(proto::msg::kStopTunnel, body), answered);
 }
 
 proto::TunnelStatus ServiceClient::GetState(bool* answered) {
@@ -171,6 +179,14 @@ bool ServiceClient::SetMeasurementsEnabled(bool on, std::string* error) {
   s.measurements_enabled = on;
   nlohmann::json body = s;
   return CallProvider(proto::Request(proto::msg::kSetMeasurementsEnabled, body), nullptr, error);
+}
+
+bool ServiceClient::SetProvideExtenderPortMapping(bool on, std::string* error) {
+  proto::SetProvideExtenderPortMapping s;
+  s.provide_extender_port_mapping = on;
+  nlohmann::json body = s;
+  return CallProvider(proto::Request(proto::msg::kSetProvideExtenderPortMapping, body), nullptr,
+                      error);
 }
 
 extenderreset::ServiceAnswer ServiceClient::ResetExtenders(const proto::ResetExtenders& request,

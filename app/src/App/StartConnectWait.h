@@ -1,14 +1,12 @@
-// A start connect waiting on its balance (BalanceGate.h, StartConnectStep::
-// FetchBalance): the gate fetches a stale balance, for up to the store's settle
-// timeout, and asks again once the fetch settles. The connect views show the
-// wait as connecting, so a tap never looks ignored meanwhile.
+// A start connect waiting on its balance: the sdk's start gate reads a stale
+// balance (connect_start_gate.go, for up to 5 s) and answers the gesture once
+// it has (SdkHost::AdmitStartConnect). The connect views show the wait as
+// connecting, so a tap never looks ignored meanwhile.
 //
 // One wait at a time. A repeated tap replaces the wait, and only the newest
-// one asks again when the fetch settles: the store calls every settle it was
-// handed (SubscriptionBalanceStore::FetchThen), so the older ones must not
-// connect. A disconnect or a sign-out ends the wait, and it never connects
-// then: the store settles its waiters when it stops at a sign-out, and the
-// user's disconnect is the last thing they asked for.
+// one runs on the sdk's answer: an older answer must not connect. A disconnect
+// or a sign-out ends the wait, and it never connects then: the user's
+// disconnect is the last thing they asked for.
 //
 // The views are told how the wait ended at the moment the gate decides: a
 // refused start goes back to the reported status before the upgrade path

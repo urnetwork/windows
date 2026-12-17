@@ -15,6 +15,7 @@
 #pragma once
 
 #include <string>
+#include <string_view>
 
 namespace urnw::account {
 
@@ -25,15 +26,20 @@ struct DeleteAccountOutcome {
   std::string detail;
 };
 
-// transportError: the call failed before a result (nullptr when it did not).
-// hasResult: a result was parsed. serverError: the result carries an error.
-inline DeleteAccountOutcome DecideDeleteAccount(std::string const* transportError, bool hasResult,
-                                                bool serverError,
+// The sdk's kind of a refused deletion, urnet::DeleteAccountErrorKindRefused
+// (the caller asserts the two spellings agree, so this header stays free of the
+// sdk's).
+inline constexpr std::string_view kDeleteAccountErrorKindRefused = "refused";
+
+// kind: the sdk's kind of the finished call (urnet::deleteAccountErrorKindFor).
+// "" is a deletion. A refusal carries the server's message under the generic
+// error. Any other kind (a failed call, an answer with no result) is the generic
+// error alone, never the call's own error (owner 2026-12-08).
+inline DeleteAccountOutcome DecideDeleteAccount(std::string const& kind,
                                                 std::string const& serverMessage) {
-  if (transportError) return {false, *transportError};
-  if (!hasResult) return {false, std::string()};
-  if (serverError) return {false, serverMessage};
-  return {true, std::string()};
+  if (kind.empty()) return {true, std::string()};
+  if (kind == kDeleteAccountErrorKindRefused) return {false, serverMessage};
+  return {false, std::string()};
 }
 
 // The generic error, with the reason on its own line when there is one.
