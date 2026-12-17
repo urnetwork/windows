@@ -1520,10 +1520,11 @@ void SdkHost::VerifyCode(const std::string& userAuth, const std::string& code,
     if (!ContinueAuthAttempt(authEpoch, done)) return;
     if (err || !result) {
       AuthResult r = SignInCallFailed(err, "no result");
-      // the sdk's kind of the failed verify, which the step words itself
-      r.verifyRefusalKind = urnet::verifyRefusalKindFor(err.value_or(std::string()),
-                                                        result.has_value(), std::string(),
-                                                        std::string());
+      // the sdk's kind of the failed verify, which the step words itself:
+      // the very error text this callback was handed, which the sdk reads by
+      // the error it handed out (a 429, no answer, a 503)
+      r.verifyRefusalKind = urnet::verifyRefusalKindForError(err, result.has_value(), std::string(),
+                                                             std::string());
       SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
       if (done) done(r);
       return;
@@ -1532,8 +1533,8 @@ void SdkHost::VerifyCode(const std::string& userAuth, const std::string& code,
     // with its words for the screen (SignInRefused)
     if (const std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {
       AuthResult r = SignInRefused(error);
-      r.verifyRefusalKind = urnet::verifyRefusalKindFor(
-          std::string(), true, result->error->code.value_or(std::string()), error);
+      r.verifyRefusalKind = urnet::verifyRefusalKindForError(
+          std::nullopt, true, result->error->code.value_or(std::string()), error);
       // a wrong code or the session cap, not a session error
       SetRegistrationAuthState(authEpoch, AuthState::LoggedOut);
       if (done) done(r);
@@ -1547,7 +1548,8 @@ void SdkHost::VerifyCode(const std::string& userAuth, const std::string& code,
       return;
     }
     AuthResult r = SignInCallFailed(std::nullopt, "verify returned no network");
-    r.verifyRefusalKind = urnet::verifyRefusalKindFor(r.error, false, std::string(), std::string());
+    r.verifyRefusalKind =
+        urnet::verifyRefusalKindForError(r.error, false, std::string(), std::string());
     SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
     if (done) done(r);
   });

@@ -1462,9 +1462,12 @@ void LoginPage::RenderVerifyStep() {
       // A sign-in the session cap or the client limit refused after the
       // code says what to do instead: the code was right, and "invalid"
       // would send the user to retype it. Otherwise the sdk's kind of the
-      // failed verify (urnet::verifyRefusalKindFor) in this app's words: a
-      // refused code, or any other failure. Never the server's English.
-      // Once the code made the network, only this device's step failed.
+      // failed verify (urnet::verifyRefusalKindForError) in this app's
+      // words: a refused code; a code that was not checked, and why (monitor
+      // alert 202, the lines ur.io's verify screen uses): too many tries (a
+      // 429), no answer, or a busy server (a 503); or any other failure.
+      // Never the server's English. Once the code made the network, only
+      // this device's step failed.
       const bool token = urnw::sessionlimit::SignInRefusalKey(r.error) != nullptr;
       const bool registering = flow.GetState() == signup::State::Registering;
       ShowLoginErrorFor(
@@ -1472,6 +1475,9 @@ void LoginPage::RenderVerifyStep() {
           token ? MapAuthErrorForDisplay(r.error)
           : registering ? Loc(signup::LineKey(flow.GetStep(), signup::Line::DeviceFailed))
           : r.verifyRefusalKind == urnet::VerifyRefusalKindCode ? Loc("verify_input_invalid")
+          : r.verifyRefusalKind == urnet::VerifyRefusalKindTooManyTries ? Loc("account_too_many_tries")
+          : r.verifyRefusalKind == urnet::VerifyRefusalKindUnreachable ? Loc("site_payment_error_network")
+          : r.verifyRefusalKind == urnet::VerifyRefusalKindBusy ? Loc("api_error_busy")
                                                                 : Loc("there_was_an_error_logging_in"));
       break;
     }
