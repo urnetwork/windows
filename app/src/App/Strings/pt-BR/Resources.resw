@@ -86,7 +86,7 @@
   </data>
   <data name="account_too_many_tries" xml:space="preserve">
     <value>Muitas tentativas. Tente novamente mais tarde.</value>
-    <comment>Email change and payout wallet disconnect: too many requests or codes were sent (rate limited); the person tries again later.</comment>
+    <comment>Email change, payout wallet disconnect, and the sign-in verify step (a 429: the sdk's VerifyRefusalKindForError too_many_tries): too many requests or codes were sent (rate limited); the person tries again later.</comment>
   </data>
   <data name="active_extenders" xml:space="preserve">
     <value>Extensores ativos</value>
@@ -9297,6 +9297,10 @@ conteúdo do mundo</value>
   <data name="site_payment_error_already_subscribed" xml:space="preserve">
     <value>Você já tem o Pro, então nada foi cobrado. Gerencie sua assinatura na sua conta.</value>
     <comment>Checkout (ur.io's payment screens; the plan purchase in the F-Droid and dapp Android builds; the upgrade sheet in the macOS direct download, Windows and Linux): the server refused a new subscription because the network already has an active Pro subscription (error.code already_subscribed). Nothing was charged.</comment>
+  </data>
+  <data name="site_payment_error_network" xml:space="preserve">
+    <value>Não foi possível conectar. Verifique sua conexão de internet e tente novamente.</value>
+    <comment>A call that got no answer (offline, timed out, or blocked by the network). ur.io: the pay page (/app/pay-sheet), the Pro upgrade sheet, and the sign-in verify step. Apps: the sign-in verify step, when the code was not checked because the call got no answer (the sdk's VerifyRefusalKindForError unreachable).</comment>
   </data>
   <data name="site_payment_error_plan_unavailable" xml:space="preserve">
     <value>Este plano não está disponível no momento. Tente novamente mais tarde.</value>

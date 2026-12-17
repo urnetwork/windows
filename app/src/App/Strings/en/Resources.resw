@@ -86,7 +86,7 @@
   </data>
   <data name="account_too_many_tries" xml:space="preserve">
     <value>Too many tries. Please try again later.</value>
-    <comment>Email change and payout wallet disconnect: too many requests or codes were sent (rate limited); the person tries again later.</comment>
+    <comment>Email change, payout wallet disconnect, and the sign-in verify step (a 429: the sdk's VerifyRefusalKindForError too_many_tries): too many requests or codes were sent (rate limited); the person tries again later.</comment>
   </data>
   <data name="active_extenders" xml:space="preserve">
     <value>Active extenders</value>
@@ -11067,7 +11067,7 @@ world's content</value>
   </data>
   <data name="site_payment_error_network" xml:space="preserve">
     <value>Could not connect. Check your internet connection and try again.</value>
-    <comment>Pay page (/app/pay-sheet) and the Pro upgrade sheet on ur.io: Stripe or URnetwork's server could not be reached (offline, timed out, or blocked by the network).</comment>
+    <comment>A call that got no answer (offline, timed out, or blocked by the network). ur.io: the pay page (/app/pay-sheet), the Pro upgrade sheet, and the sign-in verify step. Apps: the sign-in verify step, when the code was not checked because the call got no answer (the sdk's VerifyRefusalKindForError unreachable).</comment>
   </data>
   <data name="site_payment_error_network_name_required" xml:space="preserve">
     <value>Enter the network that should receive the data.</value>

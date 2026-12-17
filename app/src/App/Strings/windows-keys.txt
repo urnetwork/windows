@@ -1557,6 +1557,7 @@ site_app_support_intro
 site_billing_portal_error
 site_ext_setting_up
 site_payment_error_already_subscribed
+site_payment_error_network
 site_payment_error_plan_unavailable
 site_sub_cancel
 site_subscription_error_no_customer
