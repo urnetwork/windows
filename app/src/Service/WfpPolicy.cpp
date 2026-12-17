@@ -1429,6 +1429,52 @@ std::optional<UINT32> PersistentProviderFlags(HANDLE engine) {
   return flags;
 }
 
+// FloorProviderActionFor (WfpPolicy.h) reads the disabled bit without the
+// Windows headers.
+static_assert(kFloorProviderFlagDisabled == FWPM_PROVIDER_FLAG_DISABLED);
+
+// Take every object of the persistent floor out of the engine: its filters in
+// one transaction, then its sublayers and provider, each only if present, so
+// a missing one cannot spoil the transaction. `removed` is how many filters
+// went. False, with `error`, when any of it is left.
+bool RemovePersistentObjects(HANDLE engine, std::string& error, size_t& removed) {
+  const std::vector<UINT64> ids = PersistentFilterIds(engine);
+  removed = 0;
+  if (!ids.empty()) {
+    if (::FwpmTransactionBegin0(engine, 0) != ERROR_SUCCESS) {
+      error = "FwpmTransactionBegin0(remove persistent floor) failed";
+      return false;
+    }
+    for (UINT64 id : ids) {
+      const DWORD del = ::FwpmFilterDeleteById0(engine, id);
+      if (del != ERROR_SUCCESS && del != FWP_E_FILTER_NOT_FOUND) {
+        error = std::format("FwpmFilterDeleteById0({}) failed: {:#x}", id, del);
+        ::FwpmTransactionAbort0(engine);
+        return false;
+      }
+    }
+    if (::FwpmTransactionCommit0(engine) != ERROR_SUCCESS) {
+      error = "FwpmTransactionCommit0(remove persistent floor filters) failed";
+      ::FwpmTransactionAbort0(engine);
+      return false;
+    }
+    removed = ids.size();
+  }
+  if (::FwpmTransactionBegin0(engine, 0) != ERROR_SUCCESS) {
+    error = "FwpmTransactionBegin0(remove persistent floor containers) failed";
+    return false;
+  }
+  for (const GUID* key : {&kSublayerPersistentDnsGuid, &kSublayerPersistentGuid}) {
+    if (SublayerPresent(engine, *key)) ::FwpmSubLayerDeleteByKey0(engine, key);
+  }
+  if (PersistentProviderFlags(engine)) ::FwpmProviderDeleteByKey0(engine, &kPersistentProviderGuid);
+  if (::FwpmTransactionCommit0(engine) != ERROR_SUCCESS) {
+    error = "FwpmTransactionCommit0(remove persistent floor containers) failed";
+    return false;
+  }
+  return true;
+}
+
 }  // namespace
 
 bool WfpPolicy::PersistentFloorInstalled() const {
@@ -1459,10 +1505,43 @@ bool WfpPolicy::ApplyPersistentFloor(WfpState state, const WfpConfig& cfg) {
              lastError_);
     return false;
   }
+  // A PROVIDER BFE DISABLED AT BOOT IS REGISTERED AGAIN. BFE disabled it because
+  // urnetworkd was not auto-start when BFE started (the last way back, which
+  // that boot took: it came up open), and it stays disabled, its filters in the
+  // engine blocking nothing, until it is registered again
+  // (FloorProviderActionFor). urnetworkd is running now with the kill switch on,
+  // so the floor is meant to hold if it dies: take the old one out and add it
+  // again below. The live policy holds the machine meanwhile — this is called
+  // only with the kill switch on and a live policy in force
+  // (TunnelController::SyncPersistentFloorLocked).
+  const std::optional<UINT32> before = PersistentProviderFlags(engine);
+  const bool reregister = FloorProviderActionFor(before) == FloorProviderAction::Reregister;
+  if (reregister) {
+    LogWarn("wfp: the kill switch's persistent floor is installed but BFE disabled it "
+            "at boot (provider flags {:#x}): urnetworkd was not an auto-start service "
+            "then. Registering it again, so it holds if urnetworkd dies",
+            before.value_or(0));
+    size_t removed = 0;
+    if (!RemovePersistentObjects(engine, lastError_, removed)) {
+      LogError("wfp: persistent floor: could not remove the disabled floor to register "
+               "it again ({}); it stays as it was, holding nothing if urnetworkd dies. "
+               "The live policy holds while urnetworkd runs.",
+               lastError_);
+      ::FwpmEngineClose0(engine);
+      return false;
+    }
+    // What is left of this process's record until the add below commits: none.
+    persistentFloor_ = false;
+  }
   const std::vector<UINT64> previous = PersistentFilterIds(engine);
+  // After a re-registration took the disabled floor out, a failure below leaves
+  // none, and the disabled one held nothing.
+  const char* const leftAfterFailure =
+      reregister ? "there is no persistent floor now (the disabled one held nothing)"
+                 : "the previous floor stays as it was";
   const auto fail = [&](std::string why) {
     lastError_ = std::move(why);
-    LogError("wfp: persistent floor: {} — the previous floor stays as it was", lastError_);
+    LogError("wfp: persistent floor: {} — {}", lastError_, leftAfterFailure);
     ::FwpmTransactionAbort0(engine);
     ::FwpmEngineClose0(engine);
     return false;
@@ -1470,7 +1549,7 @@ bool WfpPolicy::ApplyPersistentFloor(WfpState state, const WfpConfig& cfg) {
   DWORD err = ::FwpmTransactionBegin0(engine, 0);
   if (err != ERROR_SUCCESS) {
     lastError_ = std::format("FwpmTransactionBegin0(persistent floor) failed: {:#x}", err);
-    LogError("wfp: {}", lastError_);
+    LogError("wfp: {} — {}", lastError_, leftAfterFailure);
     ::FwpmEngineClose0(engine);
     return false;
   }
@@ -1544,23 +1623,30 @@ bool WfpPolicy::ApplyPersistentFloor(WfpState state, const WfpConfig& cfg) {
   err = ::FwpmTransactionCommit0(engine);
   if (err != ERROR_SUCCESS) {
     lastError_ = std::format("FwpmTransactionCommit0(persistent floor) failed: {:#x}", err);
-    LogError("wfp: {} — the previous floor stays as it was", lastError_);
+    LogError("wfp: {} — {}", lastError_, leftAfterFailure);
     ::FwpmEngineClose0(engine);
     return false;
   }
 
   // Read back, as the live provider is: a disabled provider protects nothing,
   // and believing otherwise would be the silent failure this file refuses.
+  // Disabled here, right after it was added (and, if BFE had disabled it,
+  // registered again), is not the boot verdict above: it is a failure.
   const std::optional<UINT32> flags = PersistentProviderFlags(engine);
   ::FwpmEngineClose0(engine);
   persistentFloor_ = true;
   if (!flags || (*flags & FWPM_PROVIDER_FLAG_DISABLED)) {
-    lastError_ = "BFE reports the persistent provider missing or DISABLED";
-    LogError("wfp: {} (flags {:#x}): the persistent floor does NOT hold if urnetworkd "
-             "dies. Is urnetworkd installed as an auto-start service?",
-             lastError_, flags.value_or(0));
+    lastError_ = !flags ? "BFE reports the persistent provider missing just after it was added"
+                        : "BFE reports the persistent provider DISABLED just after it was added";
+    LogError("wfp: {} (flags {:#x}{}): the persistent floor does NOT hold if urnetworkd "
+             "dies. The live policy holds while urnetworkd runs.",
+             lastError_, flags.value_or(0), reregister ? ", after registering it again" : "");
     return false;
   }
+  if (reregister)
+    LogInfo("wfp: the kill switch's persistent floor is registered again and enabled "
+            "(provider flags {:#x})",
+            *flags);
   LogInfo("wfp: persistent floor in force ({} shape, {} filters, tun_luid={:#x}): "
           "the kill switch holds while urnetworkd is not running, across a crash, "
           "a kill, an upgrade and a reboot",
@@ -1575,45 +1661,20 @@ bool WfpPolicy::RemovePersistentFloor() {
     LogError("wfp: {} — cannot remove the persistent floor", lastError_);
     return false;
   }
-  const std::vector<UINT64> ids = PersistentFilterIds(engine);
-  bool ok = true;
-  if (!ids.empty()) {
-    if (::FwpmTransactionBegin0(engine, 0) != ERROR_SUCCESS) {
-      ok = false;
-    } else {
-      for (UINT64 id : ids) {
-        const DWORD del = ::FwpmFilterDeleteById0(engine, id);
-        if (del != ERROR_SUCCESS && del != FWP_E_FILTER_NOT_FOUND) {
-          ok = false;
-          lastError_ = std::format("FwpmFilterDeleteById0({}) failed: {:#x}", id, del);
-          break;
-        }
-      }
-      if (ok && ::FwpmTransactionCommit0(engine) != ERROR_SUCCESS) ok = false;
-      if (!ok) ::FwpmTransactionAbort0(engine);
-    }
-  }
-  // Then the containers, each only if present, so a missing one cannot spoil
-  // the transaction.
-  if (ok && ::FwpmTransactionBegin0(engine, 0) == ERROR_SUCCESS) {
-    for (const GUID* key : {&kSublayerPersistentDnsGuid, &kSublayerPersistentGuid}) {
-      if (SublayerPresent(engine, *key)) ::FwpmSubLayerDeleteByKey0(engine, key);
-    }
-    if (PersistentProviderFlags(engine)) ::FwpmProviderDeleteByKey0(engine, &kPersistentProviderGuid);
-    if (::FwpmTransactionCommit0(engine) != ERROR_SUCCESS) ok = false;
-  }
+  size_t removed = 0;
+  const bool ok = RemovePersistentObjects(engine, lastError_, removed);
   ::FwpmEngineClose0(engine);
   if (!ok) {
     LogError("wfp: removing the persistent floor failed ({}); it stays in force. "
              "`urnetworkd revert` from an elevated prompt removes it.",
-             lastError_.empty() ? "transaction failed" : lastError_);
+             lastError_);
     return false;
   }
   persistentFloor_ = false;
-  if (!ids.empty())
+  if (removed > 0)
     LogInfo("wfp: persistent floor removed ({} filters): nothing of ours outlives "
             "urnetworkd now",
-            ids.size());
+            removed);
   return true;
 }
 
@@ -1720,10 +1781,21 @@ int WfpPolicy::SweepOrphanedObjects(bool remove, bool keepPersistentFloor) {
 
   if (keepPersistentFloor) {
     const int kept = static_cast<int>(PersistentFilterIds(engine).size());
-    if (kept > 0)
-      LogInfo("wfp: the kill switch's persistent floor held while urnetworkd was not "
-              "running ({} filters); keeping it, the kill switch is on",
-              kept);
+    if (kept > 0) {
+      // Say what held. A floor BFE disabled at boot (urnetworkd was not
+      // auto-start then) held nothing; the start registers it again.
+      const std::optional<UINT32> flags = PersistentProviderFlags(engine);
+      if (FloorProviderActionFor(flags) == FloorProviderAction::Reregister)
+        LogWarn("wfp: the kill switch's persistent floor is installed ({} filters) but "
+                "BFE disabled it at boot (provider flags {:#x}): urnetworkd was not an "
+                "auto-start service then, so it did not hold. Keeping it; the kill switch "
+                "is on and this start registers it again",
+                kept, flags.value_or(0));
+      else
+        LogInfo("wfp: the kill switch's persistent floor held while urnetworkd was not "
+                "running ({} filters); keeping it, the kill switch is on",
+                kept);
+    }
   }
   const int found = static_cast<int>(filterIds.size() + sublayerKeys.size() +
                                      providerKeys.size());
