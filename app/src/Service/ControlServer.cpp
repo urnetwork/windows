@@ -20,7 +20,36 @@ bool ControlServer::Start() {
   // NotifyStateChanged), so PushState's Status() call cannot deadlock against
   // the teardown that raised it.
   tunnel_.SetOnStateChanged([this] { PushState(); });
+  // WHO IS SERVED, set before the pipe accepts anyone (Common/PipeAccess.h):
+  // LocalSystem, an elevated administrator, and the interactive user the
+  // service is serving. Another Windows user takes over only while the service
+  // holds nothing for that one. Every request below, a read included, reaches
+  // Handle only through this.
+  pipe_.SetAdmission([this](const pipeaccess::ClientIdentity& client, bool bind) {
+    const pipeaccess::ServiceActivity activity = Activity();
+    if (!bind) return gate_.Check(client, activity);
+    const std::string before = gate_.Controller();
+    const pipeaccess::Admission admission = gate_.Admit(client, activity);
+    if (gate_.Controller() != before) {
+      LogInfo("control: the interactive user in session {} now controls this service{}",
+              client.session_id, before.empty() ? "" : " (another user held it, idle)");
+    }
+    return admission;
+  });
   return pipe_.Start([this](const nlohmann::json& req) { return Handle(req); });
+}
+
+pipeaccess::ServiceActivity ControlServer::Activity() {
+  // What the app's provider reconcile reads off a status
+  // (proto::ProviderFactsFrom), plus the routes and the floor held for a
+  // reconnect: anything the controller would lose if another user took over.
+  const proto::TunnelStatus status = tunnel_.Status();
+  const provide::ServiceProviderFacts facts = proto::ProviderFactsFrom(status, /*answered=*/true);
+  pipeaccess::ServiceActivity activity;
+  activity.tunnel_session = facts.tunnelSession || status.routes_installed;
+  activity.provider_running = facts.providerRunning;
+  activity.firewall_in_force = facts.killSwitchArmed || status.held_for_reconnect;
+  return activity;
 }
 
 void ControlServer::Stop() {
@@ -195,7 +224,7 @@ nlohmann::json ControlServer::Handle(const nlohmann::json& request) {
       reply.provider_stats = tunnel_.ProviderStats();
     } else if (type == proto::msg::kSetProvideExtender) {
       // The Extender switch while disconnected (TunnelController::
-      // SetProvideExtender), on this pipe under its access rule (kPipeSddl)
+      // SetProvideExtender), on this pipe under its admission (PipeAccess.h)
       // like every other request. A request without the value throws out of
       // the get<> as a failed reply. The tunnel status does not change, so
       // nothing is pushed; the next get_provider_stats carries the setting.
@@ -205,7 +234,7 @@ nlohmann::json ControlServer::Handle(const nlohmann::json& request) {
       reply.error = error;
     } else if (type == proto::msg::kSetMeasurementsEnabled) {
       // The lag.dev speed tests switch while disconnected (TunnelController::
-      // SetMeasurementsEnabled), on this pipe under its access rule like the
+      // SetMeasurementsEnabled), on this pipe under its admission like the
       // Extender switch's. A request without the value throws out of the get<>
       // as a failed reply; the next get_provider_stats carries the setting.
       proto::SetMeasurementsEnabled req = request.get<proto::SetMeasurementsEnabled>();
@@ -214,7 +243,7 @@ nlohmann::json ControlServer::Handle(const nlohmann::json& request) {
       reply.error = error;
     } else if (type == proto::msg::kSetProvideExtenderPortMapping) {
       // The router port mapping switch while disconnected (TunnelController::
-      // SetProvideExtenderPortMapping), on this pipe under its access rule like
+      // SetProvideExtenderPortMapping), on this pipe under its admission like
       // the Extender switch's. A request without the value throws out of the
       // get<> as a failed reply, so nothing opens a port the user did not ask
       // for; the next get_provider_stats carries the setting.
@@ -225,7 +254,7 @@ nlohmann::json ControlServer::Handle(const nlohmann::json& request) {
       reply.error = error;
     } else if (type == proto::msg::kResetExtenders) {
       // "Reset extenders" in the app's Account > Extenders (TunnelController::
-      // ResetExtenders), on this pipe under its access rule (kPipeSddl) like
+      // ResetExtenders), on this pipe under its admission (PipeAccess.h) like
       // every other request. A request that does not name its space and its
       // reset throws out of the get<> as a failed reply. A busy refusal says so
       // (reset_busy), and the app sends it again once the operation holding the
@@ -240,7 +269,7 @@ nlohmann::json ControlServer::Handle(const nlohmann::json& request) {
     } else if (type == proto::msg::kSetIngressDns) {
       // The connection region and the bootstrap DNS-over-HTTPS servers the app
       // saved, or holds as it reattaches (TunnelController::SetIngressDns), on
-      // this pipe under its access rule (kPipeSddl) like every other request. A
+      // this pipe under its admission (PipeAccess.h) like every other request. A
       // request that does not name its space and both values throws out of the
       // get<> as a failed reply. A busy refusal says so (ingress_dns_busy), and
       // the app sends the values again once the operation holding the session

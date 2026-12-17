@@ -10,8 +10,9 @@
 namespace urnw::ids {
 
 // Named pipe for the app<->service control channel. The service creates it with
-// a restrictive SDDL (see PipeServer) so only Administrators and authenticated
-// interactive users can open it.
+// a restrictive SDDL so only SYSTEM, Administrators and interactive users can
+// open it, and serves only SYSTEM, an elevated administrator and the
+// interactive user it is serving (PipeAccess.h).
 inline constexpr wchar_t kControlPipeName[] = L"\\\\.\\pipe\\urnetwork.control";
 
 // Windows service name (SCM) and display name.

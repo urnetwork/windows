@@ -250,10 +250,12 @@ carries lifecycle/config. Last-good rpc session persists like `RpcSessionStore` 
   Wintun address, route, or DNS server, and leave host IPv6 on the underlying network while
   connected instead of blackholing it. Disclose that connected IPv6 bypasses the VPN.
 - **R8 — multi-user Windows sessions.** One service/tunnel, potentially multiple logged-in
-  users. v1 policy: single tunnel owned by the session that authenticated; the mTLS rpc keys
-  already gate control (only the owning session holds clientPem); pipe SDDL allows
-  authenticated users but config/PEM injection only flows app→service per connection. Fast
-  user switching keeps the tunnel as-is.
+  users. Policy: single tunnel owned by the interactive user whose app drives it. The pipe
+  (`Common/PipeAccess.h`) opens only to SYSTEM, Administrators and interactive logons, and
+  serves only SYSTEM, an elevated administrator and that user, identified per connection
+  from the client's token; another Windows user takes over only while the service holds
+  nothing (no session, no provider, no firewall floor). Fast user switching keeps the
+  tunnel as-is.
 - **R9 — Store certification (researched 2026-07-09, see `app/STORE.md`).** Confirmed with
   citations: Win32 EXE/MSI listings are accepted (ExpressVPN precedent); service + kernel
   driver installers are allowed (driver has its own attestation gate); no VPN-specific
