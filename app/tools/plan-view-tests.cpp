@@ -5,7 +5,9 @@
 // the server had answered and after a failed read alike. Now Pro and Free are
 // the server's answer (Pro also by the stored jwt's claim before it answers),
 // and an unknown plan reads Loading, or Something went wrong with Try again
-// once a read failed, with no upgrade. The decision itself
+// once a read failed, with no upgrade; and the balance figures under it show
+// their state, Loading or Something went wrong, until a snapshot has landed,
+// never "0 B" (monitor alert 213). The decision itself
 // (SubscriptionProTracker) is the sdk's, tested there. Run on any host with a
 // C++20 compiler:
 //
@@ -91,6 +93,65 @@ void TestAGuest() {
   }
 }
 
+// The figures under the usage bar (Daily Data Balance, Used, Pending,
+// Available): the snapshot's figure once one landed, its state before.
+void TestAFigureWaitsForItsSnapshot() {
+  Check(FigureFor(/*snapshotLoaded=*/true, /*lastReadFailed=*/false, /*canCallApi=*/true) ==
+            FigureView::Figure,
+        "a landed snapshot is the figure");
+  Check(FigureFor(true, false, false) == FigureView::Figure,
+        "a landed snapshot stays the figure after the session went");
+  Check(FigureFor(true, true, true) == FigureView::Figure,
+        "and through a later failed read, as the plan keeps the server's answer");
+  Check(FigureFor(false, false, true) == FigureView::Loading, "the first read on its way");
+  Check(FigureFor(false, false, false) == FigureView::NoSession, "no session to ask with");
+  Check(FigureFor(false, true, false) == FigureView::NoSession,
+        "no session, whatever the last read did");
+}
+
+// Monitor alert 213 (found on linux, support inbox 8769): the balance read
+// failed, or never answered, and the figures had no failed state: here they
+// printed "0 B" before any balance, with no error and no Try again. A failed
+// read with no snapshot now fails the figures, and Try again beside the plan
+// reads the balance again, also where the plan itself shows no failure: a Pro
+// claim reads Pro before the server answers, and a guest's plan reads Guest.
+void TestAFailedReadFailsTheFigures() {
+  // control: the rows before this change had a figure, "0 B", whatever the read
+  const auto figureBefore = [](bool /*snapshotLoaded*/, bool /*lastReadFailed*/) -> std::string {
+    return "Figure";
+  };
+  Check(figureBefore(/*snapshotLoaded=*/false, /*lastReadFailed=*/true) == "Figure",
+        "control: the old rows printed a figure for a failed read");
+  // ...and Try again only where the plan failed
+  Check(!OffersRetry(PlanView::Pro, /*guest=*/false),
+        "control: a Pro claim's plan offers no Try again of its own");
+
+  // the report: signed in, no snapshot, every read failed or never answered
+  const FigureView failed = FigureFor(/*snapshotLoaded=*/false, /*lastReadFailed=*/true,
+                                      /*canCallApi=*/true);
+  Check(failed == FigureView::Failed, "a failed read with no snapshot fails the figures");
+  Check(failed != FigureView::Loading, "and never loads for good");
+  Check(OffersBalanceRetry(PlanViewFor("unknown", true), failed, /*guest=*/false),
+        "a free network whose plan failed too: one Try again");
+  Check(OffersBalanceRetry(PlanView::Pro, failed, /*guest=*/false),
+        "a Pro claim before the server answered: Try again for the figures");
+  Check(OffersBalanceRetry(PlanView::Failed, failed, /*guest=*/true),
+        "a guest: Try again for the figures");
+
+  // the first read on its way, or a snapshot shown: nothing to retry
+  const FigureView loading = FigureFor(false, false, true);
+  Check(!OffersBalanceRetry(PlanViewFor("unknown", false), loading, false),
+        "the first read on its way has nothing to retry");
+  Check(!OffersBalanceRetry(PlanView::Pro, loading, false),
+        "a Pro claim with its read on its way has nothing to retry");
+  Check(!OffersBalanceRetry(PlanView::Free, FigureFor(true, true, true), false),
+        "a landed snapshot has nothing to retry");
+  Check(!OffersBalanceRetry(PlanView::Pro, FigureFor(true, true, true), true),
+        "a guest's landed snapshot has nothing to retry");
+  Check(!OffersBalanceRetry(PlanView::Loading, FigureFor(false, true, false), false),
+        "no session: nothing to ask with");
+}
+
 }  // namespace
 
 // Runs every case, prints the summary, and fails on any failed check.
@@ -99,6 +160,8 @@ int main() {
   TestAPayingNetworkWhoseReadFailsIsNeverFree();
   TestTheServersAnswer();
   TestAGuest();
+  TestAFigureWaitsForItsSnapshot();
+  TestAFailedReadFailsTheFigures();
   std::cout << (gCases - gFailures) << "/" << gCases << " plan view checks passed\n";
   return gFailures == 0 ? 0 : 1;
 }

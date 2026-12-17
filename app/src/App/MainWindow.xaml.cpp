@@ -2875,17 +2875,52 @@ void MainWindow::HideReferralCelebration() {
   ReferralCelebrationCopy().Content(LocBox("copy"));
 }
 
+namespace {
+
+// An Account balance figure (Daily Data Balance, Used, Pending, Available):
+// the compact byte count once a snapshot has landed, its state before
+// (PlanView.h FigureFor), never an invented "0 B".
+void ApplyBalanceFigure(TextBlock const& value, urnw::planview::FigureView figureView,
+                        int64_t byteCount) {
+  switch (figureView) {
+    case urnw::planview::FigureView::Figure:
+      value.Text(H(urnw::FormatByteCountCompact(byteCount)));
+      // the value style's own colour, after a state's
+      value.ClearValue(TextBlock::ForegroundProperty());
+      return;
+    case urnw::planview::FigureView::Loading:
+      urnw::rows::ApplyFieldState(value, urnw::rows::FieldState::Loading);
+      return;
+    case urnw::planview::FigureView::Failed:
+      // the read failed or ran past its deadline: the plan value's Try again
+      // reads it again (planview::OffersBalanceRetry)
+      urnw::rows::ApplyFieldState(value, urnw::rows::FieldState::Failed);
+      return;
+    case urnw::planview::FigureView::NoSession:
+      urnw::rows::ApplyFieldState(value, urnw::rows::FieldState::NoSession);
+      return;
+  }
+}
+
+}  // namespace
+
 void MainWindow::ApplyBalance() {
   // plan value: Guest / Free / Pro (macOS AccountRootView), and while unknown
   // Loading, or Something went wrong with Try again, never Free (PlanView.h)
   const urnw::planview::PlanView planView = balance_.planView;
+  // the figures' state, from the same snapshot (below)
+  const urnw::planview::FigureView figureView =
+      urnw::planview::FigureFor(balance_.loaded, balance_.lastReadFailed, Sdk().IsLoggedIn());
   const bool planUnknown = planView == urnw::planview::PlanView::Loading ||
                            planView == urnw::planview::PlanView::Failed;
   AccountPlanValueText().Text(Loc(urnw::planview::PlanValueKey(planView, balance_.guest)));
   AccountPlanRetryButton().Content(LocBox("try_again"));
-  AccountPlanRetryButton().Visibility(urnw::planview::OffersRetry(planView, balance_.guest)
-                                          ? Visibility::Visible
-                                          : Visibility::Collapsed);
+  // Try again for the plan's failed read, and for the figures' too: a Pro
+  // claim or a guest shows the plan, and only the figures show the failure
+  AccountPlanRetryButton().Visibility(
+      urnw::planview::OffersBalanceRetry(planView, figureView, balance_.guest)
+          ? Visibility::Visible
+          : Visibility::Collapsed);
   // Pro gold (android theme/Color.kt ProGold). Android spends this colour on the
   // Pro entitlement and on nothing else, so the plan value is the ONE place on
   // these cards that may wear it — until now "Supporter" was a word in the same
@@ -2937,13 +2972,17 @@ void MainWindow::ApplyBalance() {
     accountUsageBar_->Update(balance_.usedByteCount, balance_.pendingByteCount,
                              balance_.availableByteCount);
   }
-  const hstring daily = H(urnw::FormatByteCountCompact(balance_.startBalanceByteCount));
-  AccountDailyValue().Text(daily);
-  // The bar shows the shape of the balance; these rows carry the three figures
-  // the legend dots only colour. Same snapshot fields, same compact format.
-  AccountUsedValue().Text(H(urnw::FormatByteCountCompact(balance_.usedByteCount)));
-  AccountPendingValue().Text(H(urnw::FormatByteCountCompact(balance_.pendingByteCount)));
-  AccountAvailableValue().Text(H(urnw::FormatByteCountCompact(balance_.availableByteCount)));
+  // The bar shows the shape of the balance (one faint track before any); these
+  // rows carry the daily balance and the three figures the legend dots only
+  // colour. Same snapshot fields, same compact format, once a snapshot has
+  // landed. Before it there is no balance to report, and "0 B" asserted a
+  // figure the server never gave: their state is Loading while the read is on
+  // its way and Failed once it failed or ran past its deadline, never Loading
+  // for good (monitor alert 213).
+  ApplyBalanceFigure(AccountDailyValue(), figureView, balance_.startBalanceByteCount);
+  ApplyBalanceFigure(AccountUsedValue(), figureView, balance_.usedByteCount);
+  ApplyBalanceFigure(AccountPendingValue(), figureView, balance_.pendingByteCount);
+  ApplyBalanceFigure(AccountAvailableValue(), figureView, balance_.availableByteCount);
 
   // referral rows: "Total Referrals: N" and "+N GiB/Day" (the GiB per day the
   // referrals earn, per day -- pro.yml referral; this row said GiB/Month), from
