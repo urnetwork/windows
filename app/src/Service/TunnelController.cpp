@@ -174,6 +174,15 @@ TunnelController::TunnelController()
   storageDir_ = StorageRoot(/*isService=*/true);
   // An upload's end pushes the status that carries it, as a transition does.
   logUploadFlight_->SetOnFinished([this] { NotifyStateChanged(); });
+  // Before any connect, the driver's image says whether per-app split
+  // tunneling can work at all; a release install without it reads unavailable
+  // from the first status, so the app never offers rules nothing can apply.
+  const appsplit::State appSplit = SplitTunnelClient::InstalledState();
+  appSplit_.store(appSplit);
+  LogInfo("split-tunnel: per-app split tunneling {} before any load ({})",
+          appsplit::ToString(appSplit.availability),
+          appSplit.reason == appsplit::Reason::None ? "the driver is installed"
+                                                    : appsplit::ToString(appSplit.reason));
 }
 
 TunnelController::~TunnelController() {
@@ -1422,8 +1431,12 @@ CaptureResult TunnelController::BringUpTunnelLocked(CaptureReadiness& readiness,
             // Use the latest app rules, and prepare both directions before
             // capture routes exist. The pump starts with its destination gate
             // closed: it holds what the routes bring it until the app's
-            // destination reaches the device.
-            splitTunnel_.Open();
+            // destination reaches the device. The load's answer is per-app
+            // split tunneling's availability, in every status from the next
+            // publish on (Common/AppSplit.h): a driver Windows refuses fails
+            // open here, as it must, and the app is told instead of drawing
+            // rules that nothing applies.
+            appSplit_.store(splitTunnel_.Open());
             PushExcludedToDriver(excludedPaths_, allowlist_);
             if (!pump_) {
               pump_ = std::make_unique<PacketPump>(*adapter_, *device_);
@@ -3726,6 +3739,9 @@ proto::TunnelStatus TunnelController::Status() {
   s.log_upload_id = upload.id;
   s.log_upload_state = logupload::ToString(upload.state);
   s.log_upload_carrier = upload.id == 0 ? "" : logupload::ToString(upload.carrier);
+  // Per-app split tunneling's availability, live: the mirror holds none before
+  // the first publish, and a connect wedged holding mutex_ publishes nothing.
+  appsplit::ReportInto(s, appSplit_.load());
   return s;
 }
 
@@ -3809,6 +3825,9 @@ proto::TunnelStatus TunnelController::ComposeStatusLocked() {
     s.provider_mode = providerTier_;
     s.provider_network_key = providerNetworkKey_;
   }
+  // Composed as well as overlaid: start_tunnel's reply is this status, not
+  // Status()'s, and the app adopts it.
+  appsplit::ReportInto(s, appSplit_.load());
   // stop_reason and failsafe_armed are deliberately NOT composed here: Status()
   // overlays them from their own lock-free publishers, so a status served
   // between a failsafe teardown starting and its publish still carries the

@@ -43,6 +43,7 @@
   <ItemGroup>
     <ClInclude Include="AppLifetime.h" />
     <ClInclude Include="AppLogFiles.h" />
+    <ClInclude Include="AppSplit.h" />
     <ClInclude Include="BalanceGate.h" />
     <!-- header-only and WinRT-free: tools/stats-publish-tests.cpp runs it -->
     <ClInclude Include="CoalescedWorker.h" />

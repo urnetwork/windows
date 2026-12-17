@@ -949,6 +949,22 @@
     <value>0 podzielonych aplikacji</value>
     <comment>Generic starter label on the app-split panel when no apps are included or excluded yet (shown instead of "0 apps excluded").</comment>
   </data>
+  <data name="app_split_unavailable" xml:space="preserve">
+    <value>Niedostępne na tym komputerze</value>
+    <comment>Windows, App split rules: per-app split tunneling cannot work on this PC, because the driver it needs is not installed or Windows did not load it. Shown as the sheet's summary line and under the App split rules row in Settings. Keep PC as the usual word for the user's Windows computer.</comment>
+  </data>
+  <data name="app_split_unavailable_blocked_note" xml:space="preserve">
+    <value>Windows nie załadował sterownika potrzebnego do dzielenia tunelu dla poszczególnych aplikacji, więc reguły aplikacji nie działają na tym komputerze. Twoje reguły aplikacji zostaną zachowane.</value>
+    <comment>Windows, App split rules sheet: the line under "Not available on this PC" when Windows did not load the driver per-app split tunneling needs for another reason than its signature (a security policy blocked it, or loading it failed). The user's app rules are kept. Keep Windows unchanged.</comment>
+  </data>
+  <data name="app_split_unavailable_linux_note" xml:space="preserve">
+    <value>Ten system Linux nie obsługuje reguł nftables potrzebnych do wykluczania aplikacji, więc aplikacje otwarte ze skrótów (poza VPN) pozostają w VPN. Twoje skróty zostaną zachowane.</value>
+    <comment>Linux, Exclude apps from the VPN sheet: the line under "Not available on this PC" (app_split_unavailable) when this Linux system cannot let excluded apps out of the VPN: its kernel rejects the nftables socket cgroupv2 match, nftables is not installed, or the kernel refused the rules. Apps opened from their (outside VPN) launchers then stay in the VPN; the launchers the user made are kept. The suffix in parentheses must match exclude_app_launcher_name, and launcher the word exclude_apps_launcher_note uses. Keep Linux and nftables unchanged.</comment>
+  </data>
+  <data name="app_split_unavailable_unsigned_note" xml:space="preserve">
+    <value>Dzielenie tunelu dla poszczególnych aplikacji wymaga sterownika Windows, który najpierw musi podpisać Microsoft. Będzie dostępne, gdy tylko sterownik zostanie podpisany. Twoje reguły aplikacji zostaną zachowane i wtedy zaczną działać.</value>
+    <comment>Windows, App split rules sheet: the line under "Not available on this PC" when per-app split tunneling cannot work yet because its Windows driver is not signed by Microsoft (the app does not install it until it is, or Windows refused it). It will work once Microsoft signs the driver; the user's app rules are kept until then. Keep Windows and Microsoft unchanged.</comment>
+  </data>
   <data name="app_start_failed_detail" xml:space="preserve">
     <value>Nie udało się uruchomić URnetwork. Jego logi znajdują się w {}.</value>
     <comment>Linux: the body of the dialog shown when the app cannot start (its SDK host failed to initialize, so there is no window and no tray), under the heading something_went_wrong. The argument is the folder that holds the app's log files. The raw error follows on its own lines, untranslated.</comment>

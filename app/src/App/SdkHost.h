@@ -21,6 +21,7 @@
 
 #include "AddSignIn.h"
 #include "ApiErrorKind.h"
+#include "AppSplit.h"
 #include "BalanceGate.h"
 #include "ClientEvents.h"
 #include "ClientLimitNotice.h"
@@ -2389,6 +2390,17 @@ class SdkHost {
   void RemoveAppRule(const std::string& imagePath);
   // the stored rules, answered as StoredKillSwitch is: no mutex_, no file read
   std::vector<AppRule> CurrentAppRules();
+  // Whether those rules can take effect on this PC (Common/AppSplit.h): what the
+  // service last reported of the split-tunnel driver, which loads in its process
+  // and nowhere else. Unknown until a status of the service's own says, and
+  // again once the control channel drops. A lock-free read, for the UI thread.
+  // The rules are kept whatever it says; the sheet stops new ones while it is
+  // unavailable (App/AppSplitPresentation.h).
+  appsplit::State CurrentAppSplit() const { return serviceAppSplit_.load(); }
+  // Told on each change of it, on whichever thread adopted the status that
+  // changed it (the control pipe's reader, the session worker). A handler only
+  // marshals, and the page reads CurrentAppSplit back on its own thread.
+  void SetAppSplitHandler(std::function<void()> h);
 
   // ---- reliability / developer surface -------------------------------------
   // All three take mutex_ and issue synchronous RPCs to the service, so they
@@ -3749,6 +3761,10 @@ class SdkHost {
   // which renders a healthy protected tunnel as degraded and unguarded until
   // some later start/stop event happens to correct it.
   void AdoptServiceFacts(const proto::TunnelStatus& st);
+  // Holds per-app split tunneling's availability (serviceAppSplit_) and tells
+  // onAppSplit_ when it changed. From AdoptServiceFacts for a status the
+  // service sent, and with unknown when the control channel drops.
+  void AdoptAppSplit(const appsplit::State& state);
 
   // ---- R1 SELF-EXCLUSION FOR *THIS* PROCESS --------------------------------
   //
@@ -3915,6 +3931,14 @@ class SdkHost {
   std::atomic<bool> userDisconnected_{false};
   mutable std::mutex wfpStateMutex_;
   std::string lastServiceWfpState_ = "off";
+  // Per-app split tunneling's availability as the service last reported it
+  // (CurrentAppSplit): the driver loads in the service's process, so only its
+  // own status can say. Written by AdoptAppSplit alone, which tells
+  // onAppSplit_ on a change. The handler has its own lock, held only to set it
+  // or copy it out: it is set on the UI thread and told from the others.
+  std::atomic<appsplit::State> serviceAppSplit_{};
+  std::mutex appSplitHandlerMutex_;
+  std::function<void()> onAppSplit_;
   // ---- aggregate connection health (#27) ------------------------------------
   // The one Tracker (ConnectionHealth.h) behind its own SMALL lock, never
   // mutex_: ReadStats is deliberately lock-free against mutex_ (it runs on SDK

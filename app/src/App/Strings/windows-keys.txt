@@ -185,6 +185,9 @@ app_split_active_include
 app_split_active_none
 app_split_precedence_note
 app_split_rules
+app_split_unavailable
+app_split_unavailable_blocked_note
+app_split_unavailable_unsigned_note
 app_version
 appearance
 appearance_auto_note

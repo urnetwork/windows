@@ -14,7 +14,15 @@ param(
   # Build + package the WFP split-tunnel driver (needs the WDK). Off by default:
   # the MSI ships without split tunneling until the kernel-driver build is wired
   # into the solution (driver\SplitTunnel.vcxproj is not in URnetwork.sln's build).
+  # A packaged driver of our own build is installed only with INSTALLDRIVER=1
+  # (test-signing machines): Windows refuses it everywhere else (Package.wxs).
   [switch]$IncludeDriver,
+  # The Microsoft-signed SplitTunnel.sys the signing pipeline staged (SIGNING.md
+  # section 2), one per platform: <dir>\x64\SplitTunnel.sys and
+  # <dir>\ARM64\SplitTunnel.sys. Needs -IncludeDriver. It replaces the built .sys
+  # after the Authenticode step, and only then does the MSI install the driver by
+  # default (-p:DriverMicrosoftSigned=true, Package.wxs INSTALLDRIVER).
+  [string]$SignedDriverDir = "",
   # signing (optional): Authenticode cert thumbprint for the app installer + PEs
   [string]$SignThumbprint = $env:URN_SIGN_THUMBPRINT,
   # Default resolved in the body: $PSScriptRoot is EMPTY during -File parameter
@@ -27,6 +35,9 @@ param(
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 if (-not $OutDir) { $OutDir = Join-Path $PSScriptRoot "build\out" }
+if ($SignedDriverDir -and -not $IncludeDriver) {
+  throw "-SignedDriverDir replaces the packaged SplitTunnel.sys, so it needs -IncludeDriver"
+}
 
 # Resolve tools. This runs headless over ssh (build/all/windows/build.sh), not
 # from an interactive Developer PowerShell, so load the VS 2022 build environment
@@ -239,20 +250,44 @@ foreach ($platform in $Platforms) {
       signtool sign /sha1 $SignThumbprint /fd SHA256 `
         /tr http://timestamp.digicert.com /td SHA256 $_.FullName
     }
-    # The driver additionally needs Microsoft attestation signing - see
-    # SIGNING.md; that .cab submission is a separate offline step and its signed
-    # .sys/.cat replace the dev-signed ones in $bin before packaging.
+    # The driver additionally needs Microsoft's signature - see SIGNING.md and
+    # step 4b; that submission is a separate offline step, and the signed .sys
+    # replaces the one signed here before packaging.
+  }
+
+  # 4b. The Microsoft-signed driver, when the signing pipeline staged one
+  #     (-SignedDriverDir, SIGNING.md section 2). After step 4 on purpose:
+  #     signtool signing it with our certificate would replace Microsoft's
+  #     signature, and Windows would refuse it again. Checked before it is
+  #     packaged: only this build installs the driver by default, so a .sys that
+  #     is not Microsoft's stops the build here instead of shipping as a default
+  #     that leaves every PC's per-app rules unapplied (windows#28).
+  $driverMicrosoftSigned = $false
+  if ($SignedDriverDir) {
+    $signedSys = Join-Path $SignedDriverDir "$platform\SplitTunnel.sys"
+    if (-not (Test-Path $signedSys)) { throw "no Microsoft-signed driver for $platform at $signedSys" }
+    $driverSignature = Get-AuthenticodeSignature $signedSys
+    if ($driverSignature.Status -ne "Valid" -or
+        $driverSignature.SignerCertificate.Subject -notmatch "CN=Microsoft Windows Hardware Compatibility Publisher") {
+      throw ("$signedSys is not signed by Microsoft (status $($driverSignature.Status), signer " +
+        "'$($driverSignature.SignerCertificate.Subject)'): the MSI would install by default a driver " +
+        "Windows refuses")
+    }
+    Copy-Item $signedSys (Join-Path $bin "SplitTunnel.sys") -Force
+    $driverMicrosoftSigned = $true
+    Write-Host "== Microsoft-signed driver -> $bin\SplitTunnel.sys (installed by default) =="
   }
 
   # 5. Build the MSI for this arch (WiX v5), staging from $bin, with the
   #    ProductVersion and FILEVERSION UrVersion.ps1 derived (the wixproj's
   #    defaults, 0.0.1 and 0.0.0.0, for 0.0.0-0). The driver payload is
   #    compiled out of the package unless -IncludeDriver produced its .sys
-  #    above.
+  #    above, and installed by default only when step 4b staged Microsoft's.
   $wixPlatform = if ($platform -eq "ARM64") { "arm64" } else { "x64" }
   $wixArgs = @("build", "installer\Installer.wixproj", "-c", $Configuration,
     "-p:Platform=$platform", "-p:BinDir=$bin", "-p:Version=$Version") + $urWixArgs
   if ($IncludeDriver) { $wixArgs += "-p:IncludeDriver=true" }
+  if ($driverMicrosoftSigned) { $wixArgs += "-p:DriverMicrosoftSigned=true" }
   dotnet @wixArgs
   if ($LASTEXITCODE -ne 0) { throw "MSI build failed for $platform" }
 

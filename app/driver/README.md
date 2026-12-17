@@ -78,3 +78,12 @@ dev (unsigned) build: `bcdedit /set testsigning on`, reboot, then
 `sc create URnetworkSplitTunnel type= kernel binPath= <path>\SplitTunnel.sys` and
 `sc start URnetworkSplitTunnel` (or install via the INF). Production builds are
 attestation-signed (see `PROVENANCE.md`).
+
+The MSI installs `SplitTunnel.sys` by default only when it was built with a
+Microsoft-signed driver staged (`build.ps1 -SignedDriverDir`, see
+`../SIGNING.md`, "The installer's default"); Windows refuses any other build
+outside test signing (StartService 577, Code Integrity 3004). On a test-signing
+machine, install a driver-carrying MSI with
+`msiexec /i URnetwork-<version>-x64.msi INSTALLDRIVER=1`. Without a loadable
+driver the service reports per-app split tunneling unavailable, and the app
+says so.

@@ -933,6 +933,22 @@
     <value>0 εφαρμογές σε διαχωρισμό</value>
     <comment>Generic starter label on the app-split panel when no apps are included or excluded yet (shown instead of "0 apps excluded").</comment>
   </data>
+  <data name="app_split_unavailable" xml:space="preserve">
+    <value>Δεν είναι διαθέσιμο σε αυτόν τον υπολογιστή</value>
+    <comment>Windows, App split rules: per-app split tunneling cannot work on this PC, because the driver it needs is not installed or Windows did not load it. Shown as the sheet's summary line and under the App split rules row in Settings. Keep PC as the usual word for the user's Windows computer.</comment>
+  </data>
+  <data name="app_split_unavailable_blocked_note" xml:space="preserve">
+    <value>Τα Windows δεν φόρτωσαν το πρόγραμμα οδήγησης που χρειάζεται ο διαχωρισμός σήραγγας ανά εφαρμογή, οπότε οι κανόνες εφαρμογών δεν ισχύουν σε αυτόν τον υπολογιστή. Οι κανόνες εφαρμογών σας διατηρούνται.</value>
+    <comment>Windows, App split rules sheet: the line under "Not available on this PC" when Windows did not load the driver per-app split tunneling needs for another reason than its signature (a security policy blocked it, or loading it failed). The user's app rules are kept. Keep Windows unchanged.</comment>
+  </data>
+  <data name="app_split_unavailable_linux_note" xml:space="preserve">
+    <value>Αυτό το σύστημα Linux δεν υποστηρίζει τους κανόνες nftables που χρειάζεται η εξαίρεση εφαρμογών, οπότε οι εφαρμογές που ανοίγουν από τις εκκινήσεις τους (εκτός VPN) παραμένουν στο VPN. Οι εκκινήσεις σας διατηρούνται.</value>
+    <comment>Linux, Exclude apps from the VPN sheet: the line under "Not available on this PC" (app_split_unavailable) when this Linux system cannot let excluded apps out of the VPN: its kernel rejects the nftables socket cgroupv2 match, nftables is not installed, or the kernel refused the rules. Apps opened from their (outside VPN) launchers then stay in the VPN; the launchers the user made are kept. The suffix in parentheses must match exclude_app_launcher_name, and launcher the word exclude_apps_launcher_note uses. Keep Linux and nftables unchanged.</comment>
+  </data>
+  <data name="app_split_unavailable_unsigned_note" xml:space="preserve">
+    <value>Ο διαχωρισμός σήραγγας ανά εφαρμογή χρειάζεται ένα πρόγραμμα οδήγησης των Windows που πρέπει πρώτα να υπογράψει η Microsoft. Θα είναι διαθέσιμος μόλις υπογραφεί το πρόγραμμα οδήγησης. Οι κανόνες εφαρμογών σας διατηρούνται και θα εφαρμοστούν τότε.</value>
+    <comment>Windows, App split rules sheet: the line under "Not available on this PC" when per-app split tunneling cannot work yet because its Windows driver is not signed by Microsoft (the app does not install it until it is, or Windows refused it). It will work once Microsoft signs the driver; the user's app rules are kept until then. Keep Windows and Microsoft unchanged.</comment>
+  </data>
   <data name="app_start_failed_detail" xml:space="preserve">
     <value>Δεν ήταν δυνατή η εκκίνηση του URnetwork. Τα αρχεία καταγραφής του βρίσκονται στο {}.</value>
     <comment>Linux: the body of the dialog shown when the app cannot start (its SDK host failed to initialize, so there is no window and no tray), under the heading something_went_wrong. The argument is the folder that holds the app's log files. The raw error follows on its own lines, untranslated.</comment>

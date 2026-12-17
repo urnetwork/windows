@@ -5301,7 +5301,8 @@ void TestSplitTunnelOpenKeepsItsDevice() {
     return;
   }
   SplitTunnelClient client = SplitTunnelClient::ForTest(device);
-  const bool opened = client.Open();
+  const bool opened =
+      client.Open().availability == appsplit::Availability::Available;
   Check(opened && client.DeviceForTest() == device,
         "Open() on a client whose device is open keeps that device: the "
         "prepare stage that runs again after a stale provider proof must not "

@@ -4313,8 +4313,35 @@ void SdkHost::AdoptServiceFacts(const proto::TunnelStatus& st) {
   // The outcome of a feedback's log upload rides on the status the service
   // pushes when the upload ends.
   FollowServiceLogUpload(st);
+  // Per-app split tunneling's availability: the driver loads in the service's
+  // process, so only a status the service sent can say. A failed call hands
+  // back a default status, protocol_version 0, which says nothing of it.
+  if (0 < st.protocol_version) AdoptAppSplit(appsplit::FromStatus(st));
   std::scoped_lock lock(wfpStateMutex_);
   lastServiceWfpState_ = st.wfp_state;
+}
+
+void SdkHost::SetAppSplitHandler(std::function<void()> h) {
+  std::scoped_lock lock(appSplitHandlerMutex_);
+  onAppSplit_ = std::move(h);
+}
+
+void SdkHost::AdoptAppSplit(const appsplit::State& state) {
+  if (serviceAppSplit_.exchange(state) == state) return;
+  if (state.availability == appsplit::Availability::Unavailable) {
+    LogInfo("sdkhost: per-app split tunneling is unavailable on this PC ({}, Windows "
+            "error {}): the App split rules sheet keeps the rules set and takes no new one",
+            appsplit::ToString(state.reason), state.error);
+  } else {
+    LogInfo("sdkhost: per-app split tunneling is {} on this PC",
+            appsplit::ToString(state.availability));
+  }
+  std::function<void()> tell;
+  {
+    std::scoped_lock lock(appSplitHandlerMutex_);
+    tell = onAppSplit_;
+  }
+  if (tell) tell();
 }
 
 void SdkHost::ApplySdkEgressBind(int64_t index4, int64_t index6, const char* why) {
@@ -4964,6 +4991,9 @@ void SdkHost::OnServiceDisconnected() {
     std::scoped_lock lock(wfpStateMutex_);
     lastServiceWfpState_ = "off";
   }
+  // Whether the split-tunnel driver loads is the next service's to say: one
+  // started by an update may carry a driver this one did not.
+  AdoptAppSplit({});
   // The session went with it. device_ is still constructed on this side, but it
   // points at an mTLS listener inside a process that is gone, so anything that
   // treats "there is a DeviceRemote" as "there is a session" is now wrong — the
