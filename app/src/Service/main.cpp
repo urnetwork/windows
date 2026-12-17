@@ -37,6 +37,7 @@
 #include "Sdk.h"
 #include "SelfTest.h"
 #include "StopBudget.h"
+#include "StorageSecurity.h"
 #include "Strings.h"
 #include "ThreadGuard.h"
 #include "TunnelController.h"
@@ -1578,11 +1579,23 @@ int Usage() {
 }  // namespace
 
 int wmain(int argc, wchar_t** argv) {
+  // BEFORE ANY FILE UNDER %ProgramData%\URnetwork IS OPENED, the log's
+  // included: a privileged run makes that tree SYSTEM's and Administrators'
+  // alone and removes any link in it (StorageSecurity.h). Created under
+  // %ProgramData%, it would otherwise let every user of the machine read the
+  // device's keys and create files and links where this process writes. What
+  // it did is logged once the log is open.
+  std::vector<std::string> storageNotes;
+  if (TokenHas(WinLocalSystemSid) || TokenHas(WinBuiltinAdministratorsSid)) {
+    storageNotes = storagesecurity::HardenServiceStorage(ProgramDataDir());
+  }
+
   // Logging first, before anything that can fail: every path below assumes it
   // can report, and a service that dies before opening its log is the failure
   // this project keeps paying for.
   const std::filesystem::path logFile = LogDir(/*isService=*/true) / L"urnetworkd.log";
   const bool logOpen = LogInit(logFile, "urnetworkd");
+  for (const std::string& note : storageNotes) LogWarn("{}", note);
 
   // Armed for every entry point, including `install`/`revert`: cheap, and the
   // one path where it matters (a crash with routes installed) can only be

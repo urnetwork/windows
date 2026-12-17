@@ -14,6 +14,11 @@
 
 namespace urnw {
 
+// %ProgramData% itself (C:\ProgramData), creating nothing beneath it; empty
+// when it cannot be read. The service's storage is secured under it before
+// anything there is opened (Service/StorageSecurity.h).
+std::filesystem::path ProgramDataDir();
+
 // Root storage dir for the current process, created if missing.
 //   isService = true  -> %ProgramData%\URnetwork\service
 //   isService = false -> %LOCALAPPDATA%\URnetwork\app
