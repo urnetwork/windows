@@ -3764,7 +3764,7 @@ class SdkHost {
   // Holds per-app split tunneling's availability (serviceAppSplit_) and tells
   // onAppSplit_ when it changed. From AdoptServiceFacts for a status the
   // service sent, and with unknown when the control channel drops.
-  void AdoptAppSplit(const appsplit::State& state);
+  void AdoptAppSplit(const appsplit::State& split);
 
   // ---- R1 SELF-EXCLUSION FOR *THIS* PROCESS --------------------------------
   //

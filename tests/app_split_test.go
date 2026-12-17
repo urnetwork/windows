@@ -223,9 +223,9 @@ func TestAppSplitTheSheetDrawsIt(t *testing.T) {
 	provideRequire(t, "SdkHost::AdoptServiceFacts", adopt,
 		"if (0 < st.protocol_version) AdoptAppSplit(appsplit::FromStatus(st));")
 	adoptSplit := definitionBody(t, "SdkHost.cpp", host,
-		"void SdkHost::AdoptAppSplit(const appsplit::State& state) {")
+		"void SdkHost::AdoptAppSplit(const appsplit::State& split) {")
 	provideRequire(t, "SdkHost::AdoptAppSplit", adoptSplit,
-		"if (serviceAppSplit_.exchange(state) == state) return;",
+		"if (serviceAppSplit_.exchange(split) == split) return;",
 		"tell = onAppSplit_;",
 		"if (tell) tell();")
 	dropped := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::OnServiceDisconnected() {")
