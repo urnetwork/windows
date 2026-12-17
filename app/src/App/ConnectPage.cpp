@@ -1326,8 +1326,9 @@ void ConnectPage::ApplyConnectStatus() {
       if (w_.statusFailsafeArmed()) {
         held += L" ";
         held += AdvW("conn_failsafe_armed",
-                     L"If nothing gets through shortly, URnetwork will turn the "
-                     L"tunnel off automatically so you keep your internet.");
+                     L"If URnetwork doesn't respond shortly, the connection "
+                     L"restarts automatically. Your traffic stays blocked until "
+                     L"it reconnects.");
       }
     } else if (!connected_ && proto::IsFailsafeStop(w_.statusStopReason())) {
       // #41 THE EXPLANATION. Rendered while DISCONNECTED, which is the one state
