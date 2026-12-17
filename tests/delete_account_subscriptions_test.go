@@ -117,16 +117,21 @@ func TestDeleteAccountCancelPageIsTheControllers(t *testing.T) {
 	for _, want := range []string{
 		"deletionVc_->cancelPage(store, [queue, weak](std::string url, std::string errorId) {",
 		"if (errorId != urnet::AccountDeletionCancelPageErrorNone) url.clear();",
-		"self->LaunchCancelPage(url);",
+		"const std::string failureKey = errorId == urnet::AccountDeletionCancelPageErrorSignInAgain",
+		"? std::string(apierror::kSignInAgainKey)",
+		`: std::string("subscription_portal_open_failed");`,
+		"self->LaunchCancelPage(url, failureKey);",
 	} {
 		if !strings.Contains(open, want) {
 			t.Errorf("OpenCancelPage: missing %s", want)
 		}
 	}
-	launch := definitionBody(t, "SettingsSheets.cpp", sheets, "winrt::fire_and_forget DeleteAccountSheet::LaunchCancelPage(std::string url) {")
+	launch := definitionBody(t, "SettingsSheets.cpp", sheets, "winrt::fire_and_forget DeleteAccountSheet::LaunchCancelPage(std::string url, std::string failureKey) {")
 	for _, want := range []string{
 		"co_await winrt::Windows::System::Launcher::LaunchUriAsync(",
-		`pageError_.Text(Loc("subscription_portal_open_failed"));`,
+		// the controller's sign_in_again reads the sign-in-again line, never
+		// the portal's try-again line (owner 2026-12-17)
+		`pageError_.Text(Loc(url.empty() ? failureKey : std::string("subscription_portal_open_failed")));`,
 	} {
 		if !strings.Contains(launch, want) {
 			t.Errorf("LaunchCancelPage: missing %s", want)
