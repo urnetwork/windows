@@ -2121,8 +2121,8 @@
     <comment>Windows and Linux Connect page reason line when connecting failed.</comment>
   </data>
   <data name="conn_failsafe_armed" xml:space="preserve">
-    <value>إذا لم يمر أي شيء قريبًا، فسيوقف URnetwork النفق تلقائيًا كي يبقى اتصالك بالإنترنت قائمًا.</value>
-    <comment>Windows Connect page: sentence appended to the line above when the service will stop a tunnel that carries nothing. Linux Connect page: shown on its own on the notice line under the connect controls while no other notice is there.</comment>
+    <value>إذا لم يستجب URnetwork قريبًا، فستتم إعادة تشغيل الاتصال تلقائيًا. تبقى حركة بياناتك محجوبة حتى يُعاد الاتصال.</value>
+    <comment>Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held).</comment>
   </data>
   <data name="conn_failsafe_blocked" xml:space="preserve">
     <value>لم يتمكن النفق من نقل حركة البيانات، لذا أوقفه URnetwork. مفتاح الإيقاف مفعّل، لذا لا يغادر أي شيء هذا الكمبيوتر حتى تتصل مجددًا أو تعطّل مفتاح الإيقاف — لا يوجد أي تسرب.</value>
@@ -5452,14 +5452,6 @@
     <value>عنوان IP غير متاح</value>
     <comment>Browser extension popup, the IP line at its top, when the check of which IP address the browser's requests leave from failed. Short.</comment>
   </data>
-  <data name="extension_kill_switch_blocks_on_failure" xml:space="preserve">
-    <value>يحجب حركة البيانات عند حدوث عطل</value>
-    <comment>Browser extension popup, subtitle under the Kill switch toggle while it is on: if the proxy fails, the browser's traffic stops instead of going out without URnetwork. Short.</comment>
-  </data>
-  <data name="extension_kill_switch_may_leak_on_failure" xml:space="preserve">
-    <value>قد تتسرب حركة البيانات عند حدوث عطل</value>
-    <comment>Browser extension popup, subtitle under the Kill switch toggle while it is off (its default): if the proxy fails, the browser's traffic can go out without URnetwork. Short.</comment>
-  </data>
   <data name="extension_location_unchanged" xml:space="preserve">
     <value>لا يزال المتصفح متصلًا بالموقع السابق.</value>
     <comment>Browser extension popup, under the reason a location change failed: the change did not happen, and the browser stays connected through the proxy and the location it had before.</comment>
@@ -5480,10 +5472,6 @@
     <value>الوكيل نشط، لكن تعذّر الوصول إلى الشبكة.</value>
     <comment>Browser extension popup, note under the button: the browser is set to the extension's proxy, but the popup's own IP check found three times running that requests do not leave through URnetwork.</comment>
   </data>
-  <data name="extension_proxy_fell_back" xml:space="preserve">
-    <value>توقف الوكيل عن الاستجابة، لذا أوقفت الإضافة تشغيله. يتصل هذا المتصفح بدون URnetwork حتى تتصل مجددًا.</value>
-    <comment>Browser extension popup, under the Connect button (status Disconnected): the proxy failed three health checks in a row with the kill switch off, so the extension took its proxy setting off, and the browser went back to its own connection (direct, or the proxy its own settings name). Keep URnetwork as is.</comment>
-  </data>
   <data name="extension_proxy_other_extension" xml:space="preserve">
     <value>تتحكم إضافة أخرى في إعدادات الوكيل في هذا المتصفح، لذا يتعذر على URnetwork الاتصال. أوقف تشغيل تلك الإضافة لاستخدام URnetwork.</value>
     <comment>Browser extension popup, under the button while the status line reads Another extension controls the proxy (extension_status_other_extension). Turning the other extension off is done in the browser's extension settings. Keep URnetwork as is.</comment>
@@ -5491,10 +5479,6 @@
   <data name="extension_proxy_policy" xml:space="preserve">
     <value>تُدار إعدادات الوكيل في هذا المتصفح بواسطة سياسة، لذا يتعذر على URnetwork الاتصال.</value>
     <comment>Browser extension popup, under the button while the status line reads Proxy managed by policy (extension_status_proxy_policy). Keep URnetwork as is.</comment>
-  </data>
-  <data name="extension_proxy_unreachable_kill_switch" xml:space="preserve">
-    <value>الوكيل لا يستجيب. يُبقي مفتاح الإيقاف المتصفح غير متصل حتى يستجيب الوكيل.</value>
-    <comment>Browser extension popup, under the Disconnect button while the status line reads Proxy not answering (extension_status_proxy_not_answering): why pages don't load. Translate kill switch as the kill_switch key does.</comment>
   </data>
   <data name="extension_setting_not_saved" xml:space="preserve">
     <value>تعذّر حفظ الإعداد، لذا لم يتغيّر. حاول مرة أخرى.</value>
@@ -5504,10 +5488,6 @@
     <value>تتحكم إضافة أخرى في الوكيل</value>
     <comment>Browser extension popup, status line at its foot: another browser extension holds the browser's proxy setting, and the browser gives it priority over URnetwork, so URnetwork is not connected. Short.</comment>
   </data>
-  <data name="extension_status_proxy_not_answering" xml:space="preserve">
-    <value>الوكيل لا يستجيب</value>
-    <comment>Browser extension popup, status line at its foot: the kill switch keeps the extension's proxy set although the proxy failed three health checks in a row, so this browser is offline until the proxy answers or the user disconnects. Short.</comment>
-  </data>
   <data name="extension_status_proxy_policy" xml:space="preserve">
     <value>الوكيل مُدار بواسطة سياسة</value>
     <comment>Browser extension popup, status line at its foot: the browser's proxy settings are fixed by policy (set by an administrator or an organization), so no extension can set them and URnetwork is not connected. Short; use the word the browser itself uses for its managed settings in the language.</comment>
@@ -5515,6 +5495,10 @@
   <data name="extension_turn_on_alerts" xml:space="preserve">
     <value>تفعيل التنبيهات</value>
     <comment>Browser extension popup: a small button, shown while the browser has not let the extension show notifications, that asks the browser for that permission. With it, the extension shows one browser notification when the account runs out of data; without it, the popup's alert and a ! on the toolbar icon show it. It sits under the settings toggles beside extension_out_of_data_alerts_note, and in the out-of-data alert beside Get Pro and Buy data. Short.</comment>
+  </data>
+  <data name="extension_waiting_for_provider_held" xml:space="preserve">
+    <value>لن تُحمَّل الصفحات في هذا المتصفح حتى يستجيب مزود أو تقطع الاتصال.</value>
+    <comment>Browser extension popup, under the Disconnect button while the status line reads Finding providers… (conn_finding_providers): the browser is connected, the extension's proxy is set, and no provider answers through it. The extension keeps the proxy set, so pages fail rather than load without URnetwork, until a provider answers or the user presses Disconnect. Worded like extension_out_of_data_held.</comment>
   </data>
   <data name="failed_to_connect" xml:space="preserve">
     <value>فشل الاتصال</value>
