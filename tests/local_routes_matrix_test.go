@@ -481,11 +481,11 @@ func TestLocalRoutesKillSwitchWithoutATunnelReachesLocalIpv6(t *testing.T) {
 }
 
 // The kill switch with no tunnel (Armed, and Connecting while an attempt runs)
-// resolves only for the service, as the Linux daemon's armed floor does (owner,
-// 2026-12-05, Question 49): an ordinary program's DNS to a LAN resolver and
-// its NetBIOS are blocked while local discovery passes, and the service's own
-// DNS (filter 9, matched by its image) and its API connections (filter 1)
-// pass. The same packets from an ordinary program are the control: they are
+// resolves only for our own images, as the Linux daemon's armed floor does
+// (owner, 2026-12-05, Question 49): an ordinary program's DNS to a LAN
+// resolver and its NetBIOS are blocked while local discovery passes, and the
+// service's own DNS (filter 9, matched by its image) and its API connections
+// (filter 1) pass; the app's are TestLocalRoutesTheAppIsNeverHeld's. The same packets from an ordinary program are the control: they are
 // blocked, so the permits are the service's identity and not the destination.
 // Connecting's window for the host's own resolver (filter 9b) is the one
 // documented exception, and only that resolver.
@@ -539,6 +539,48 @@ func TestLocalRoutesKillSwitchWithoutATunnelResolvesOnlyForTheService(t *testing
 				t.Errorf("%s: discovery to %s is blocked", scenario, probe.addr)
 			}
 		}
+	}
+}
+
+// The app's own API and connect calls are never held (P20, owner 2026-12-15,
+// "Permit the app's API calls"; connect/CODESTYLE.md "Operator services are
+// excluded from the tunnel"): in every state with a policy, the kill switch's
+// Armed included, the exact URnetwork.exe image reaches the platform on the
+// physical interface and its in-process resolver's queries pass. The same
+// packets from any other program are the control: held, so the permit is the
+// app's identity and not the destination.
+func TestLocalRoutesTheAppIsNeverHeld(t *testing.T) {
+	policy := localRoutes(t)
+	app := func(probe localRoutesProbe) wfpPacket {
+		packet := localRoutesPhysical(probe)
+		packet.app = localRoutesAppPath
+		return packet
+	}
+	for _, scenario := range []string{"armed", "connecting", "connected"} {
+		for _, platform := range []string{"192.0.2.10", "2001:db8::10"} {
+			connect := localRoutesProbe{protocol: localRoutesTcp, addr: platform, port: 443}
+			if !policy.permits(t, scenario, app(connect)) {
+				t.Errorf("%s: the app's connection to %s is blocked", scenario, platform)
+			}
+			if policy.permits(t, scenario, localRoutesPhysical(connect)) {
+				t.Errorf("%s: a program's connection to %s is permitted", scenario, platform)
+			}
+		}
+		for _, protocol := range []uint8{localRoutesUdp, localRoutesTcp} {
+			for _, resolver := range []string{"198.51.100.53", "2001:db8::53"} {
+				query := localRoutesProbe{protocol: protocol, addr: resolver, port: 53}
+				if !policy.permits(t, scenario, app(query)) {
+					t.Errorf("%s: the app's DNS to %s is blocked", scenario, resolver)
+				}
+				if policy.permits(t, scenario, localRoutesPhysical(query)) {
+					t.Errorf("%s: a program's DNS to %s is permitted", scenario, resolver)
+				}
+			}
+		}
+	}
+	// with no policy there is nothing to hold it: Off installs no filter
+	if filters := policy.filters["off"]; len(filters) != 0 {
+		t.Errorf("off: %d filters, want none", len(filters))
 	}
 }
 
@@ -604,13 +646,15 @@ func TestLocalRoutesFirewallConfigIsTheControllers(t *testing.T) {
 	}
 }
 
-// A policy and the capture routes exist only around a session: the firewall
-// is applied only from the session's paths (a start, the bring-up, the
-// teardown, the kill switch toggled over a live tunnel, the connecting
-// watchdog), and NetworkConfig, which installs the routes, is built only by
-// the bring-up. So with the kill switch off and no tunnel, while only
-// providing (TestProvideWiringProviderTouchesNoMachineState) and before a
-// sign-in, the machine's network is untouched.
+// A policy and the capture routes exist only around a session or the kill
+// switch: the firewall is applied only from the session's paths (a start, the
+// bring-up, the teardown, the kill switch toggled, the connecting watchdog, a
+// self-initiated teardown's lock-free floor) and from the kept kill switch at
+// service start (lockdown, owner decision 2026-12-16), and NetworkConfig, which
+// installs the routes, is built only by the bring-up. So with the kill switch
+// off and no tunnel, while only providing
+// (TestProvideWiringProviderTouchesNoMachineState) and before a sign-in, the
+// machine's network is untouched.
 func TestLocalRoutesNothingIsInstalledOutsideASession(t *testing.T) {
 	source := tunnelControllerSource(t)
 	definition := regexp.MustCompile(`(?m)^(?:[^\s/#][^\n;]*?)?TunnelController::(~?[A-Za-z]+)\(`)
@@ -630,9 +674,12 @@ func TestLocalRoutesNothingIsInstalledOutsideASession(t *testing.T) {
 	want := map[string][]string{
 		"ArmConnectingWatchdogLocked": {"Armed"},
 		"StartLocked":                 {"Connecting"},
-		"BringUpTunnelLocked":         {"Connecting", "Connected", "Connecting"},
-		"RevertMachineStateLocked":    {"Off", "Armed", "Armed", "Off"},
-		"SetKillSwitch":               {"Off", "Connected"},
+		"BringUpTunnelLocked":         {"Connecting", "Connected"},
+		"RevertMachineStateLocked":    {"Off", "Armed", "Armed", "Armed", "Armed", "Off"},
+		"HoldFloorOnEscape":           {"Armed"},
+		"RestoreKillSwitchFloor":      {"Armed"},
+		"ReleaseOrphanedHold":         {"Armed", "Off"},
+		"SetKillSwitch":               {"Off", "Armed", "Connected"},
 	}
 	for name, states := range callers {
 		if !slices.Equal(states, want[name]) {

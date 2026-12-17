@@ -783,14 +783,18 @@ void BittensorKeySheet::UpdateCountdown() {
 // ---- ClaimRelaySheet ----------------------------------------------------------------
 
 ClaimRelaySheet::ClaimRelaySheet(std::optional<urnet::SnClaimStatusResult> status, std::string disclaimer,
-                                 ClaimNow claimNow)
-    : status_(std::move(status)), disclaimer_(std::move(disclaimer)), claimNow_(std::move(claimNow)) {}
+                                 ClaimNow claimNow, ReadStatus readStatus)
+    : status_(std::move(status)),
+      disclaimer_(std::move(disclaimer)),
+      claimNow_(std::move(claimNow)),
+      readStatus_(std::move(readStatus)) {}
 
 std::shared_ptr<ClaimRelaySheet> ClaimRelaySheet::Create(XamlRoot const& root,
                                                          std::optional<urnet::SnClaimStatusResult> status,
-                                                         std::string disclaimer, ClaimNow claimNow) {
-  auto sheet = std::shared_ptr<ClaimRelaySheet>(
-      new ClaimRelaySheet(std::move(status), std::move(disclaimer), std::move(claimNow)));
+                                                         std::string disclaimer, ClaimNow claimNow,
+                                                         ReadStatus readStatus) {
+  auto sheet = std::shared_ptr<ClaimRelaySheet>(new ClaimRelaySheet(
+      std::move(status), std::move(disclaimer), std::move(claimNow), std::move(readStatus)));
   sheet->Build(root);
   return sheet;
 }
@@ -880,7 +884,7 @@ void ClaimRelaySheet::ApplyState() {
       break;
     }
     case Outcome::Failed:
-      children.Append(Danger(hstring{Widen(failure_)}));
+      children.Append(Danger(failure_.text.empty() ? Loc(failure_.key) : hstring{Widen(failure_.text)}));
       break;
     case Outcome::None:
       if (status.shows_claimed) {
@@ -909,6 +913,8 @@ void ClaimRelaySheet::ApplyState() {
           if (auto self = weak.lock()) self->StartClaimNow();
         });
         children.Append(claim);
+        // "Still working" under Claim now while the claim runs long
+        if (claiming_) children.Append(stillWorking_.Line());
         const hstring note = btkeyviews::ClaimNowNoteText(
             btkey::ClaimNowNoteFor(status.claim_now_available, status.claim_now_period_days,
                                    status.claim_now_reason.value_or(std::string()), status.transfer_floor_tao_rao,
@@ -941,20 +947,26 @@ void ClaimRelaySheet::StartClaimNow() {
   if (claiming_ || !status_ || !status_->claim_now_available || !claimNow_) return;
   claiming_ = true;
   ApplyState();
+  // the claim is keyed: the sdk retries it for up to a minute, and the sheet
+  // says it is still working after a while (owner decision 8); started before
+  // the call, which answers at once without a device
+  stillWorking_.Start();
   claimNow_(status_->coldkey_ss58.value_or(std::string()),
-            [weak = weak_from_this()](std::optional<urnet::SnClaimNowResult> result, std::string error) {
+            [weak = weak_from_this()](std::optional<urnet::SnClaimNowResult> result, std::string errorKind) {
               auto self = weak.lock();
               if (!self) return;
               self->claiming_ = false;
+              self->stillWorking_.Stop();
               self->answered_ = true;
-              if (!error.empty() || !result) {
+              if (!errorKind.empty() || !result) {
+                // the call failed: its kind reads as the sdk's code of that kind
                 self->outcome_ = Outcome::Failed;
-                self->failure_ = error.empty() ? Narrow(std::wstring_view{Loc("something_went_wrong")}) : error;
+                self->failure_ = btkey::ClaimNowFailureFor(btkey::ClaimNowError{.code = errorKind});
               } else if (result->error) {
                 self->outcome_ = Outcome::Failed;
-                self->failure_ = result->error->message.empty()
-                                     ? Narrow(std::wstring_view{Loc("something_went_wrong")})
-                                     : result->error->message;
+                self->failure_ = btkey::ClaimNowFailureFor(
+                    btkey::ClaimNowError{.code = result->error->code.value_or(std::string()),
+                                         .message = result->error->message});
               } else if (result->requested) {
                 self->outcome_ = Outcome::Requested;
               } else {
@@ -963,7 +975,47 @@ void ClaimRelaySheet::StartClaimNow() {
                 self->refusedNextAtMillis_ = result->next_at_millis.value_or(0);
               }
               self->ApplyState();
+              self->Recheck();
             });
+}
+
+void ClaimRelaySheet::Recheck() {
+  if (outcome_ != Outcome::Failed || failure_.recheck == btkey::ClaimNowRecheck::None || !readStatus_) {
+    return;
+  }
+  if (failure_.recheck == btkey::ClaimNowRecheck::Now) {
+    ReadStatusAgain();
+    return;
+  }
+  // a first copy of the claim may still run: read once it has had the
+  // in-progress wait (ApiErrorKind.h RetryGateSettings)
+  if (!recheckTimer_) {
+    recheckTimer_ = dialog_.DispatcherQueue().CreateTimer();
+    recheckTimer_.IsRepeating(false);
+    recheckTimer_.Tick([weak = weak_from_this()](auto const&, auto const&) {
+      if (auto self = weak.lock()) self->ReadStatusAgain();
+    });
+  }
+  recheckTimer_.Stop();
+  recheckTimer_.Interval(
+      std::chrono::milliseconds(apierror::DefaultRetryGateSettings().inProgressWaitMillis));
+  recheckTimer_.Start();
+}
+
+void ClaimRelaySheet::ReadStatusAgain() {
+  if (!readStatus_) return;
+  readStatus_([weak = weak_from_this()](std::optional<urnet::SnClaimStatusResult> status) {
+    auto self = weak.lock();
+    // another tap meanwhile owns the sheet's state
+    if (!self || self->claiming_ || self->outcome_ != Outcome::Failed) return;
+    // a status that can't be read leaves the line: still couldn't confirm
+    if (!status || status->error) return;
+    // the claim as the status has it now: queued (its note), claimed, or
+    // Claim now again, which is safe: the server keeps one claim of a repeat
+    self->status_ = std::move(status);
+    self->outcome_ = Outcome::None;
+    self->ApplyState();
+  });
 }
 
 // ---- the dialogs ----------------------------------------------------------------------

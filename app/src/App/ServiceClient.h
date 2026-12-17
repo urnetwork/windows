@@ -21,17 +21,24 @@ class ServiceClient {
   // service owns the tunnel, so this is the app's only notice that there is no
   // longer one. Runs on the pipe reader thread and must not call Connect().
   using DisconnectHandler = std::function<void()>;
+  // The control channel came up: this app reached a running service. Runs on
+  // the thread that called Connect(), which may hold SdkHost's lock, so it
+  // must not take that lock or call Connect().
+  using ConnectHandler = std::function<void()>;
 
   bool Connect();
   bool IsConnected() const { return pipe_.IsConnected(); }
   void SetStateHandler(StateHandler h) { onState_ = std::move(h); }
   void SetDisconnectHandler(DisconnectHandler h) { onDisconnect_ = std::move(h); }
+  void SetConnectHandler(ConnectHandler h) { onConnect_ = std::move(h); }
 
   proto::TunnelStatus Hello();
   proto::TunnelStatus StartTunnel(const proto::StartTunnel& config);
   // `answered` as for GetState below: whether the service replied with a
   // status at all, which a failed call's default status cannot say.
-  proto::TunnelStatus StopTunnel(bool* answered = nullptr);
+  // `hold`: the app's own teardown while the user is connected; the service
+  // keeps the armed floor for the reconnect (Protocol.h StopTunnel).
+  proto::TunnelStatus StopTunnel(bool* answered = nullptr, bool hold = false);
   // `answered` is DID THE SERVICE ACTUALLY REPLY, and it has to be an explicit
   // out-param rather than something inferred from the returned struct. A failed
   // call yields a default-constructed TunnelStatus — "nothing running, no
@@ -143,6 +150,7 @@ class ServiceClient {
   PipeClient pipe_;
   StateHandler onState_;
   DisconnectHandler onDisconnect_;
+  ConnectHandler onConnect_;
 };
 
 }  // namespace urnw

@@ -283,11 +283,14 @@
                           Description="Runs the URnetwork VPN tunnel."
                           Account="LocalSystem">
             <!-- restart on crash (plan M4). Every slot restarts: the SCM
-                 repeats the last action for each crash past the third in a
-                 day, so "none" there left the machine with no service until
-                 a reboot. util:ServiceConfig has a single delay; ServiceMain
-                 re-applies install::kFailureActions (5, 10, 60 s) at every
-                 start (Service/main.cpp). -->
+                 repeats the last action for each crash past the third, so
+                 "none" there left the machine with no service until a reboot.
+                 util:ServiceConfig has a single delay and a reset period in
+                 whole days, so it cannot carry the service's pace; ServiceMain
+                 re-applies install::kFailureActions (the sdk's restart pace:
+                 5 s doubling to 5 min, the count reset after 10 min with no
+                 failure) at every start (Service/main.cpp), before anything
+                 can die a second time. -->
             <util:ServiceConfig xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util"
                                 FirstFailureActionType="restart"
                                 SecondFailureActionType="restart"
@@ -460,7 +463,26 @@
                  Value="&quot;[System64Folder]reg.exe&quot; delete &quot;HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run&quot; /v URnetwork /f" />
     <CustomAction Id="RemoveStartupApprovedValue" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)"
                   DllEntry="WixQuietExec" Execute="deferred" Impersonate="yes" Return="ignore" />
+    <!-- The kill switch's persistent floor (src/Service/WfpPolicy.h): with the
+         switch on, urnetworkd keeps a block in the filter engine that outlives
+         its process, so a crash, a kill or an upgrade never leaks (owner,
+         2026-12-16). Removing the product, or repairing it, removes that floor
+         and turns the kept switch off (`urnetworkd purge-firewall`), so an
+         uninstall or a repair from Apps & features is always a way back. Never
+         during an upgrade (UPGRADINGPRODUCTCODE): the old product's removal is
+         exactly when the floor is meant to hold, and the new service adopts it.
+         Deferred and not impersonated, as LocalSystem, once StopServices has
+         stopped the service and before RemoveFiles takes the exe away; a purge
+         that fails fails nothing else (Return="ignore"), and the persistent
+         provider names the service, so a floor left behind by a failed purge
+         is not enabled at the next boot once the service is gone. -->
+    <SetProperty Id="PurgeFirewall" Sequence="execute" Before="PurgeFirewall"
+                 Value="&quot;[INSTALLFOLDER]urnetworkd.exe&quot; purge-firewall" />
+    <CustomAction Id="PurgeFirewall" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)"
+                  DllEntry="WixQuietExec" Execute="deferred" Impersonate="no" Return="ignore" />
     <InstallExecuteSequence>
+      <Custom Action="PurgeFirewall" After="StopServices"
+              Condition="(REMOVE~=&quot;ALL&quot; OR REINSTALL) AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="RemoveStartupRunValue" Before="InstallFinalize"
               Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="RemoveStartupApprovedValue" After="RemoveStartupRunValue"

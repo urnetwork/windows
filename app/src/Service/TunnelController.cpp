@@ -18,6 +18,7 @@
 #include "Paths.h"
 #include "ProvideLifecycle.h"  // the provider-only device's refusals
 #include "StopBudget.h"   // the shutdown budgets and the abandonable teardown
+#include "TeardownPolicy.h"  // the floor a teardown leaves, by who began it
 #include "Strings.h"
 #include "ThreadGuard.h"
 #include "Version.h"
@@ -188,6 +189,15 @@ TunnelController::~TunnelController() {
   // First: the hook reaches into this object, and no call of it may run once
   // it is going.
   logUploadFlight_->ClearOnFinished();
+  // The orphaned-hold watch reaches into this object too (ReleaseOrphanedHold);
+  // it is stopped before anything it reads goes. Its one wait on mutex_ is
+  // timed, so the join is bounded.
+  {
+    std::scoped_lock lock(heldOrphanMutex_);
+    heldOrphanStop_ = true;
+  }
+  heldOrphanWake_.notify_all();
+  if (heldOrphanThread_.joinable()) heldOrphanThread_.join();
   Stop();
   // A log upload still zipping is given a moment to come out of the sdk's
   // call, and no more: it holds nothing of this object, and the service's exit
@@ -298,7 +308,7 @@ void TunnelController::SetStopAfterStep(int step) {
           "{} This flag only ever stops the sequence EARLIER — it enables "
           "nothing, and it does not lift the rpc-only clamp if one is in force.",
           clamped,
-          clamped >= 6 ? std::string("Capture waits for provider proof, with the "
+          clamped >= 6 ? std::string("Capture goes in at connect, with the "
                                      "pump and split routing prepared first.")
               : std::format("Steps {}/8 to 8/8 will not run.", clamped + 1));
 }
@@ -325,8 +335,9 @@ WfpConfig TunnelController::BaseWfpConfig() {
   cfg.allow_lan = true;
   cfg.block_ipv6_when_disconnected = true;
   cfg.service_image_path = ServiceImagePath();
-  // Install-derived identity, used only in Connecting/Connected. Armed remains
-  // independent of session state and never permits this UI image.
+  // Install-derived identity, permitted in Armed, Connecting and Connected
+  // (P20). Armed remains independent of session state: this path is derived
+  // from the install directory, never from a session or an RPC peer.
   cfg.app_image_path = AppImagePath();
   return cfg;
 }
@@ -342,6 +353,8 @@ bool TunnelController::ApplyWfpLocked(WfpState state) {
   CancelConnectingWatchdogLocked();
   if (state == WfpState::Off) {
     wfp_.Revert();
+    // No live policy, so no floor to outlive it either.
+    SyncPersistentFloorLocked();
     // The second funnel for the status mirror (see SetStateLocked): a firewall
     // transition changes what the app is told about this machine WITHOUT
     // changing the tunnel state, and the app's disconnect rule reads wfp_state
@@ -403,7 +416,7 @@ bool TunnelController::ApplyWfpLocked(WfpState state) {
   // The app permit, at both edges, and only where it applies. Not fatal when
   // absent: the app then behaves exactly as it did before this existed (its
   // sockets stay in the tun), which is worse but not broken.
-  if (AttemptsConnection(state)) {
+  if (state != WfpState::Off) {
     if (cfg.app_image_path.empty()) {
       LogWarn("wfp: URnetwork.exe was not found next to this executable, so the "
               "UI process gets NO firewall permit. Its platform traffic stays "
@@ -411,14 +424,17 @@ bool TunnelController::ApplyWfpLocked(WfpState state) {
               "exit, the UI cannot reach the platform to say so.");
     } else {
       LogInfo("wfp: permitting the UI process ({}) on the physical NIC for the "
-              "connection attempt/session. It pairs with the app binding "
-              "its own sdk egress off the tun; neither half works alone. This "
-              "permit exists while connecting or connected; armed permits urnetworkd "
-              "and nothing else.",
+              "kill switch, the connection attempt and the session (P20: the "
+              "app's own API calls are never held). It pairs with the app "
+              "binding its own sdk egress off the tun while one is up. Armed "
+              "permits urnetworkd and this image and nothing else.",
               Narrow(cfg.app_image_path));
     }
   }
   const bool ok = wfp_.Apply(state, cfg);
+  // The persistent floor follows the live policy it backs (kill switch on),
+  // whether the apply took or not: it is built from wfp_'s state as it stands.
+  SyncPersistentFloorLocked();
   // Whether it took or not: the mirror must carry what wfp_ actually holds, and
   // a FAILED apply is exactly the state the app must not be told is protection.
   PublishStatusLocked();
@@ -428,6 +444,168 @@ bool TunnelController::ApplyWfpLocked(WfpState state) {
   // leave a timer waiting to narrow a policy that was never widened.
   if (ok && state == WfpState::Connecting) ArmConnectingWatchdogLocked();
   return ok;
+}
+
+// THE ORPHANED HOLD (owner decision 2026-12-16; TeardownPolicy.h). Every
+// write of the held flag goes through here, so the watch always knows when a
+// hold began: a new hold starts its clock, a renewed one keeps the clock it
+// had (no reconnect captured in between), and a released one stops it. Lock
+// free of mutex_: the lock-free escapes hold here too. heldOrphanMutex_ is a
+// leaf.
+void TunnelController::SetHeldForReconnect(bool held) {
+  const bool was = heldForReconnect_.exchange(held);
+  {
+    std::scoped_lock lock(heldOrphanMutex_);
+    if (held && (!was || heldSinceMillis_ < 0)) {
+      heldSinceMillis_ = SteadyMillis();
+    } else if (!held) {
+      heldSinceMillis_ = -1;
+    }
+    ++heldGeneration_;
+    if (held && !heldOrphanStop_ && !heldOrphanThread_.joinable())
+      heldOrphanThread_ = StartGuardedThread("held-orphan", [this] { RunHeldOrphanWatch(); });
+  }
+  heldOrphanWake_.notify_all();
+}
+
+// The watch: sleeps until the held floor's window runs out (or the hold
+// changes), then releases it as the app quitting would. Never holds
+// heldOrphanMutex_ across the release, which takes mutex_.
+void TunnelController::RunHeldOrphanWatch() {
+  std::unique_lock lock(heldOrphanMutex_);
+  for (;;) {
+    if (heldOrphanStop_) return;
+    if (heldSinceMillis_ < 0) {
+      heldOrphanWake_.wait(lock, [&] { return heldOrphanStop_ || heldSinceMillis_ >= 0; });
+      continue;
+    }
+    const int64_t now = SteadyMillis();
+    if (!HeldReconnectOrphaned(heldSinceMillis_, now, teardownSettings_)) {
+      const uint64_t generation = heldGeneration_;
+      const int64_t waitMillis =
+          heldSinceMillis_ + teardownSettings_.heldReconnectOrphanMillis - now;
+      heldOrphanWake_.wait_for(lock, std::chrono::milliseconds(waitMillis > 0 ? waitMillis : 0),
+                               [&] { return heldOrphanStop_ || heldGeneration_ != generation; });
+      continue;
+    }
+    lock.unlock();
+    const bool settled = ReleaseOrphanedHold();
+    lock.lock();
+    // The session lock was wedged: look again a whole window later rather
+    // than spin on it.
+    if (!settled && heldSinceMillis_ >= 0) heldSinceMillis_ = SteadyMillis();
+  }
+}
+
+// Release a held floor nothing reconnected: the app is treated as having quit
+// (FloorAfterOrphanedHold). True when nothing is left to do; false when the
+// session lock could not be taken in budget.
+bool TunnelController::ReleaseOrphanedHold() {
+  std::unique_lock<std::timed_mutex> lock(mutex_, std::defer_lock);
+  if (!lock.try_lock_for(kStopLockBudget)) {
+    LogWarn("tunnel: a held floor's reconnect window ran out, but the session lock "
+            "is busy; looking again later");
+    return false;
+  }
+  int64_t heldSince = -1;
+  {
+    std::scoped_lock held(heldOrphanMutex_);
+    heldSince = heldSinceMillis_;
+  }
+  // Reconnected, reconnecting, or held anew since the watch looked: not ours.
+  if (!heldForReconnect_.load() || state_ == proto::TunnelState::Up ||
+      state_ == proto::TunnelState::Preparing || state_ == proto::TunnelState::Starting ||
+      !HeldReconnectOrphaned(heldSince, SteadyMillis(), teardownSettings_))
+    return true;
+  const TeardownFloor floor =
+      FloorAfterOrphanedHold(killSwitch_.load(), wfp_.State() != WfpState::Off);
+  LogWarn("tunnel: nothing reconnected the held session within {}s, so it is treated "
+          "as the app having quit: {}",
+          teardownSettings_.heldReconnectOrphanMillis / 1000,
+          floor == TeardownFloor::Arm
+              ? "the kill switch is on, so the floor stays armed (lockdown) until the "
+                "user connects or turns the switch off"
+              : "the kill switch is off, so the firewall is lifted and traffic takes the "
+                "ordinary route");
+  SetHeldForReconnect(false);
+  if (floor == TeardownFloor::Arm) {
+    ApplyWfpLocked(WfpState::Armed);  // re-syncs the persistent floor
+  } else if (floor == TeardownFloor::Lift) {
+    ApplyWfpLocked(WfpState::Off);  // and removes it
+  }
+  PublishStatusLocked();
+  lock.unlock();
+  NotifyStateChanged();
+  return true;
+}
+
+// THE PERSISTENT FLOOR FOLLOWS THE LIVE POLICY (owner decision 2026-12-16,
+// third round: with the kill switch on the block survives the service dying;
+// WfpPolicy.h). With the switch on and a live policy in force, the floor is the
+// live policy's shape (Connected with this tun's LUID, or Armed); otherwise
+// there is none. Called after every transition and every switch change, so it
+// is never older than one of either. A failure is logged and reported by
+// WfpPolicy, and the live policy still holds for as long as this process does.
+// Caller holds mutex_.
+void TunnelController::SyncPersistentFloorLocked() {
+  const WfpState state = wfp_.State();
+  if (!killSwitch_.load() || state == WfpState::Off) {
+    if (wfp_.PersistentFloorInstalled()) wfp_.RemovePersistentFloor();
+    return;
+  }
+  WfpConfig cfg = BaseWfpConfig();
+  if (state == WfpState::Connected && adapter_) {
+    cfg.tun_luid = adapter_->Luid().Value;
+    cfg.tunnel_resolvers_v4 = appliedResolvers_;
+    cfg.tunnel_ipv6 = netConfig_ != nullptr && netConfig_->AppliedIpv6();
+    cfg.tunnel_resolvers_v6 = cfg.tunnel_ipv6 ? appliedResolversV6_ : std::vector<std::string>{};
+  }
+  wfp_.ApplyPersistentFloor(state, cfg);
+}
+
+std::filesystem::path TunnelController::KillSwitchPath() {
+  return StorageRoot(/*isService=*/true) / L"kill_switch_on";
+}
+
+void TunnelController::PersistKillSwitch(bool on) {
+  std::error_code ec;
+  if (on) {
+    std::ofstream f(KillSwitchPath(), std::ios::trunc);
+    if (f) f << "1\n";
+    if (!f) LogError("tunnel: could not keep the kill switch preference; a restart of "
+                     "this service will not restore its floor");
+  } else {
+    std::filesystem::remove(KillSwitchPath(), ec);
+  }
+}
+
+bool TunnelController::PersistedKillSwitch() {
+  std::error_code ec;
+  return std::filesystem::exists(KillSwitchPath(), ec);
+}
+
+void TunnelController::RestoreKillSwitchFloor() {
+  std::scoped_lock lock(mutex_);
+  const bool on = PersistedKillSwitch();
+  killSwitch_.store(on);
+  if (!on) {
+    // The switch was off: whatever floor a previous run left goes (the startup
+    // sweep purged it already; this is the belt).
+    if (WfpPolicy::CountPersistentFloor() > 0) wfp_.RemovePersistentFloor();
+    return;
+  }
+  // The switch is on and nobody is connected: lockdown, as the persistent floor
+  // held while this service was not running. The live policy arms beside it,
+  // so this process's state says what the machine is, and the floor is
+  // refreshed from this install's paths.
+  LogWarn("tunnel: the kill switch is on (kept from the last run) and no session is "
+          "connected: arming now (lockdown). Connect, or turn the kill switch off, "
+          "to lift it; `urnetworkd revert` from an elevated prompt is the "
+          "emergency way out.");
+  if (!ApplyWfpLocked(WfpState::Armed))
+    LogError("tunnel: the armed policy could not be installed at start ({}); the "
+             "persistent floor, if any, is what holds",
+             wfp_.LastError());
 }
 
 // How long a connection attempt may hold the DNS window open.
@@ -613,6 +791,7 @@ proto::TunnelStatus TunnelController::StartLocked(const proto::StartTunnel& conf
   // reconnect keeps the policy in force across the gap rather than dropping it
   // and re-arming.
   killSwitch_.store(config.kill_switch);
+  PersistKillSwitch(config.kill_switch);
   // ONE DEVICE ACROSS CONNECT AND DISCONNECT (Common/ProvideLifecycle.h). A
   // provider-only device built for this start's identity becomes the session's
   // device at step 4/8, so it leaves its role HERE, before the teardown below
@@ -626,7 +805,23 @@ proto::TunnelStatus TunnelController::StartLocked(const proto::StartTunnel& conf
       if (handedOff->device || handedOff->space) self->CloseHandedOffDeviceLocked(*handedOff);
     }
   } handedOffGuard{this, &handedOff};
-  StopLocked(/*finalDisarm=*/false);  // idempotent restart
+  // A START OVER A LIVE CAPTURED SESSION IS A RESTART THE APP BEGAN BY ITSELF
+  // (owner rule, 2026-12-16: "Restarts the app starts on its own keep traffic
+  // held"). The app's Connect reuses a live session; it sends start_tunnel over
+  // one only to replace a session it cannot adopt (another sign-in's, a
+  // version or credential mismatch). So the floor holds across the gap, kill
+  // switch on or off, and still holds if this start then fails, until the next
+  // start captures again or the user disconnects (TeardownPolicy.h). The same
+  // for the start that reconnects a session whose floor is already held for it
+  // (heldForReconnect_): read as a failed start's gap, its internal teardown
+  // would lift that floor with the kill switch off and let the traffic out for
+  // the whole bring-up.
+  const bool restartingCapturedSession =
+      (netConfig_ != nullptr &&
+       (state_ == proto::TunnelState::Up || state_ == proto::TunnelState::Preparing)) ||
+      heldForReconnect_.load();
+  StopLocked(/*finalDisarm=*/false, /*disconnect=*/false,
+             /*selfInitiated=*/restartingCapturedSession);  // idempotent restart
   // On the watchdog's capture timing, which its sampler and evaluator read too.
   auto readiness = std::make_shared<CaptureReadiness>(deadTunnelWatchdog_.settings().capture);
   std::atomic_store(&captureReadiness_, readiness);
@@ -695,8 +890,9 @@ proto::TunnelStatus TunnelController::StartLocked(const proto::StartTunnel& conf
     // dead end wearing an error message's clothes. The installed service has
     // SC_ACTION_RESTART (InstallService in main.cpp), so ending this process IS
     // the fix: the adapter the worker is holding dies with it as a PnP surprise
-    // removal, the SCM starts a clean one within seconds, and the app reattaches
-    // by itself (SdkHost::OnServiceDisconnected -> ScheduleServiceRetry).
+    // removal, the SCM starts a clean one (in 5 s, longer only after other
+    // recent deaths: install::kFailureActions), and the app reattaches by itself
+    // (SdkHost::OnServiceDisconnected -> ScheduleServiceRetry).
     //
     // StopLocked has already requested machine cleanup before SDK teardown.
     // Process exit remains the adapter backstop; owner release is not a fresh
@@ -1133,14 +1329,50 @@ proto::TunnelStatus TunnelController::StartLocked(const proto::StartTunnel& conf
       return StatusLocked();
     }
 
-    // Return the RPC listener before waiting for providers. The app cannot
-    // select a destination until BootstrapSession receives this reply.
+    // === CAPTURE AT CONNECT (owner rule, 2026-12-16) =======================
+    //
+    // connect/CODESTYLE.md "Connected apps hold traffic until a provider is
+    // available": the pump, split routing, firewall, routes and DNS go in NOW,
+    // before any provider is proven, kill switch on or off, so nothing the user
+    // sends takes the ordinary route while the connect is in flight. This
+    // overrides the deferred capture of 2026-09-21 (3ba89691), which returned
+    // Preparing with no routes and let this machine's traffic leave in the clear
+    // until a provider was proven.
+    //
+    // The app selects a destination only once this reply reaches it, so the
+    // pump holds every captured packet until the device has one
+    // (DestinationGate). Preparing now means captured and waiting for the first
+    // proven provider; that proof moves the report to Up (ActivateCapture) and
+    // changes nothing on the machine. A capture that fails is a failed start:
+    // the catch below runs StopLocked(finalDisarm=false), and the kill switch
+    // decides the gap. A Stop that cancelled it is the user's: finalDisarm=true,
+    // as the Stop waiting for this lock will run anyway. The failure is named by
+    // its stage, never by the exception's text: the stages call the sdk, whose
+    // messages can carry endpoints or identifiers, and the catch below copies
+    // what it gets into error_ and the log.
+    CaptureResult captured = CaptureResult::Cancelled;
+    try {
+      captured = BringUpTunnelLocked(*readiness, step, restartingCapturedSession);
+    } catch (const std::exception&) {
+      throw std::runtime_error(std::string("tunnel capture failed at ") + step);
+    }
+    switch (captured) {
+      case CaptureResult::Halted:
+        return StatusLocked();  // a debug stop point already unwound the session
+      case CaptureResult::Cancelled:
+        StopLocked(/*finalDisarm=*/true);
+        return StatusLocked();
+      case CaptureResult::Active:
+        break;
+    }
+    // Captured again: a floor held for this reconnect has done its job.
+    SetHeldForReconnect(false);
     SetStateLocked(proto::TunnelState::Preparing);
     WatchForCaptureLocked();
-    LogInfo("tunnel: stage=bootstrap outcome=rpc-ready capture=pending "
-            "routes=false dns=false firewall={} kill_switch={} elapsed_ms={}",
-            ToString(wfp_.State()), killSwitch_.load(),
-            NowMillis() - startedAtMillis);
+    LogInfo("tunnel: stage=bootstrap outcome=rpc-ready capture=active proof=pending "
+            "routes=true dns={} firewall={} kill_switch={} elapsed_ms={}",
+            netConfig_ != nullptr && netConfig_->DnsApplied(), ToString(wfp_.State()),
+            killSwitch_.load(), NowMillis() - startedAtMillis);
   } catch (const std::exception& e) {
     error_ = e.what();
     SetStateLocked(proto::TunnelState::Error);
@@ -1148,25 +1380,29 @@ proto::TunnelStatus TunnelController::StartLocked(const proto::StartTunnel& conf
              proto::ToString(startMode_), error_);
     // finalDisarm=false: a failed start is not a user disconnect. With the kill
     // switch on, the policy stays Armed so a start that died halfway does not
-    // hand the machine back to the clear.
-    StopLocked(/*finalDisarm=*/false);
+    // hand the machine back to the clear. A failed RESTART over a live captured
+    // session holds the floor with the switch off too: the app began it, and
+    // the user is still connected (TeardownPolicy.h).
+    StopLocked(/*finalDisarm=*/false, /*disconnect=*/false,
+               /*selfInitiated=*/restartingCapturedSession);
     SetStateLocked(proto::TunnelState::Error);  // StopLocked resets to Stopped
   }
 
   return StatusLocked();
 }
 
-// Capture is an asynchronous transaction after RPC and provider preparation.
-// Caller holds mutex_; all SDK preparation precedes machine-wide changes.
+// The capture transaction, run by StartLocked at Connect with no provider
+// proven (ApplyCapture, CaptureReadiness.h). Caller holds mutex_; all SDK
+// preparation precedes machine-wide changes.
 CaptureResult TunnelController::BringUpTunnelLocked(CaptureReadiness& readiness,
-                                                    CaptureTicket ticket,
-                                                    const char*& step) {
+                                                    const char*& step,
+                                                    bool holdFloorOnRollback) {
   if (startMode_ != proto::StartMode::Tunnel || !adapter_ || !device_)
     throw std::runtime_error("capture requires a prepared tunnel session");
 
   TunnelNetworkSettings settings;
   return ApplyCapture(
-      readiness, ticket,
+      readiness,
       [&](CaptureStage stage) {
         switch (stage) {
           case CaptureStage::Prepare: {
@@ -1192,12 +1428,14 @@ CaptureResult TunnelController::BringUpTunnelLocked(CaptureReadiness& readiness,
                 settings.dns_servers_v6 = {urnet::getDefaultTunnelDnsAddressIpv6()};
             }
             step = "packet pump and split tunnel";
-            // Settings may change during provider discovery. Use the latest
-            // app rules, and prepare both directions before capture routes exist.
-            // The load's answer is per-app split tunneling's availability, in
-            // every status from the next publish on (Common/AppSplit.h): a
-            // driver Windows refuses fails open here, as it must, and the app
-            // is told instead of drawing rules that nothing applies.
+            // Use the latest app rules, and prepare both directions before
+            // capture routes exist. The pump starts with its destination gate
+            // closed: it holds what the routes bring it until the app's
+            // destination reaches the device. The load's answer is per-app
+            // split tunneling's availability, in every status from the next
+            // publish on (Common/AppSplit.h): a driver Windows refuses fails
+            // open here, as it must, and the app is told instead of drawing
+            // rules that nothing applies.
             appSplit_.store(splitTunnel_.Open());
             PushExcludedToDriver(excludedPaths_, allowlist_);
             if (!pump_) {
@@ -1244,10 +1482,10 @@ CaptureResult TunnelController::BringUpTunnelLocked(CaptureReadiness& readiness,
                 !ApplyWfpLocked(WfpState::Connected))
               throw std::runtime_error("connected policy unavailable");
             NetworkConfig::FlushResolverCache();
-            // The historical debug labels are retained. Preparation now always
+            // The historical debug labels are retained. Preparation always
             // precedes capture; no debug mode may install routes into a stopped pump.
-            if (HaltAfterStepLocked(6, "capture routes and DNS applied after "
-                                      "provider proof, with the pump already ready") ||
+            if (HaltAfterStepLocked(6, "capture routes and DNS applied at connect, "
+                                      "with the pump already ready") ||
                 HaltAfterStepLocked(7, "capture with current split-tunnel rules") ||
                 HaltAfterStepLocked(8, "the complete proven tunnel"))
               return false;
@@ -1257,21 +1495,27 @@ CaptureResult TunnelController::BringUpTunnelLocked(CaptureReadiness& readiness,
         return false;
       },
       [&] {
-        // Idempotent even if a debug stop already unwound the session. A stale
-        // proof may retry with the same pump; a hard failure uses StopLocked.
-        RevertMachineStateLocked(/*finalDisarm=*/false, netConfig_ != nullptr);
-        if (!readiness.Cancelled() && killSwitch_.load() &&
-            wfp_.State() != WfpState::Off)
-          ApplyWfpLocked(WfpState::Connecting);
+        // Idempotent even if a debug stop already unwound the session. Every
+        // rollback is followed by StopLocked (a failed start, a cancellation or
+        // a debug stop), so it gives the machine back as that teardown would:
+        // a failed start's gap is the kill switch's, but a restart's floor
+        // holds (TeardownPolicy.h). Lifted here, the StopLocked after it would
+        // find nothing in force and nothing captured to hold.
+        RevertMachineStateLocked(/*finalDisarm=*/false, netConfig_ != nullptr,
+                                 /*selfInitiated=*/holdFloorOnRollback);
         LogInfo("tunnel: stage=capture outcome=rolled-back cleanup=attempted "
                 "routes=false dns=false facts=ownership os_state=unverified "
                 "firewall={}", ToString(wfp_.State()));
       });
 }
 
+// The captured session's watch while it waits for its first proven provider:
+// the pump's counters, so the verdict judges it as it judges an Up session (a
+// hold and a reconnect for no exit or nothing coming back, a teardown for a
+// wedged sdk), and the proof callback that reports it Up.
 void TunnelController::WatchForCaptureLocked() {
   const auto readiness = std::atomic_load(&captureReadiness_);
-  deadTunnelWatchdog_.Start(&*device_, nullptr,
+  deadTunnelWatchdog_.Start(&*device_, pump_ ? pump_->Counters() : nullptr,
       [this](DeadTunnelReason reason) { FailsafeStop(reason); }, readiness,
       [this, readiness](CaptureTicket ticket) { ActivateCapture(readiness, ticket); });
 }
@@ -1291,21 +1535,19 @@ void TunnelController::ActivateCapture(std::shared_ptr<CaptureReadiness> readine
   }
   if (!lock.owns_lock() || readiness->Cancelled() ||
       readiness != std::atomic_load(&captureReadiness_) ||
-      state_ != proto::TunnelState::Preparing) return;
-  const char* step = "readiness";
+      state_ != proto::TunnelState::Preparing || !pump_ || netConfig_ == nullptr) return;
+  // The capture went in at Connect (StartLocked). The first proven provider
+  // only moves the report from Preparing to Up, so the app's Connected means a
+  // provider was proven, and changes nothing on this machine.
   try {
-    LogInfo("tunnel: stage=provider-proof generation={} outcome=ready", ticket.generation);
-    const auto result = BringUpTunnelLocked(*readiness, ticket, step);
-    if (result == CaptureResult::Halted || readiness->Cancelled()) return;
-    if (result == CaptureResult::Waiting) {
-      LogInfo("tunnel: stage=capture outcome=superseded routes=false dns=false "
-              "facts=ownership os_state=unverified");
+    if (!readiness->Commit(ticket)) {
+      LogInfo("tunnel: stage=provider-proof outcome=superseded capture=active");
       WatchForCaptureLocked();
     } else {
       upSinceMillis_ = NowMillis();
       SetStateLocked(proto::TunnelState::Up);
-      LogInfo("tunnel: stage=capture outcome=active generation={} routes=true dns={} "
-              "firewall={}", ticket.generation, netConfig_->DnsApplied(),
+      LogInfo("tunnel: stage=provider-proof generation={} outcome=proven state=up "
+              "routes=true dns={} firewall={}", ticket.generation, netConfig_->DnsApplied(),
               ToString(wfp_.State()));
       deadTunnelWatchdog_.Start(&*device_, pump_->Counters(),
           [this](DeadTunnelReason reason) { FailsafeStop(reason); }, readiness);
@@ -1313,9 +1555,13 @@ void TunnelController::ActivateCapture(std::shared_ptr<CaptureReadiness> readine
   } catch (const std::exception&) {
     // The stage identifies the failure without copying SDK messages containing
     // network endpoints, credentials, or device identifiers into diagnostics.
-    error_ = std::string("tunnel activation failed at ") + step;
-    LogError("tunnel: stage=capture outcome=failed component={}", step);
-    StopLocked(/*finalDisarm=*/false);
+    // The watch could not be restarted, and a captured session nothing watches
+    // is torn down. The service began that by itself with the user connected,
+    // so the floor holds, kill switch on or off (owner rule, 2026-12-16;
+    // TeardownPolicy.h), until the user connects again or disconnects.
+    error_ = "tunnel activation failed at the watchdog";
+    LogError("tunnel: stage=provider-proof outcome=failed component=watchdog");
+    StopLocked(/*finalDisarm=*/false, /*disconnect=*/false, /*selfInitiated=*/true);
     SetStateLocked(proto::TunnelState::Error);
   }
   lock.unlock();
@@ -1326,15 +1572,18 @@ void TunnelController::Stop() { StopWith(/*disconnect=*/false); }
 
 void TunnelController::Disconnect() { StopWith(/*disconnect=*/true); }
 
-void TunnelController::StopWith(bool disconnect) {
+void TunnelController::Hold() { StopWith(/*disconnect=*/false, /*selfInitiated=*/true); }
+
+void TunnelController::StopWith(bool disconnect, bool selfInitiated) {
   stopGeneration_.fetch_add(1);
   CancelCapture();
   // Whoever called the public Stop() is a person or their agent: the app's
   // Disconnect, the SCM, the console handler, Logout. None of them is the
   // failsafe, which has its own entry point — so the app can tell "you turned
   // it off" from "it turned itself off", which is the only framing that makes
-  // an automatic teardown acceptable rather than alarming.
-  lastStopReason_.store(kStopReasonUser);
+  // an automatic teardown acceptable rather than alarming. Hold() is the app's
+  // own teardown while the user is connected: a restart, not the user.
+  lastStopReason_.store(selfInitiated ? kStopReasonRestart : kStopReasonUser);
   // TIMED, not blocking. The class's own connecting-watchdog note (see the
   // header) already establishes that a connect attempt wedged inside the SDK
   // holds mutex_ for as long as the process lives. Stop() used to take that lock
@@ -1344,7 +1593,9 @@ void TunnelController::StopWith(bool disconnect) {
   // reverted a single route.
   std::unique_lock<std::timed_mutex> lock(mutex_, std::defer_lock);
   if (lock.try_lock_for(kStopLockBudget)) {
-    StopLocked(/*finalDisarm=*/true, disconnect);
+    // The user's stop lifts the policy; the app's own (Hold) keeps the floor
+    // for its reconnect, kill switch on or off (TeardownPolicy.h).
+    StopLocked(/*finalDisarm=*/!selfInitiated, disconnect, selfInitiated);
     return;
   }
 
@@ -1369,7 +1620,11 @@ void TunnelController::StopWith(bool disconnect) {
   // hoping.
   NetworkConfig::CrashRevert();
   SetActiveMarker(false);
-  DropFirewallOnEscape("stop");
+  if (selfInitiated) {
+    HoldFloorOnEscape("hold");
+  } else {
+    DropFirewallOnEscape("stop");
+  }
   // Route cleanup was requested, but no Stopped transition is
   // coming — mutex_ is wedged, so nothing will publish a composed status ever
   // again on this process. Patch what actually changed, or every later
@@ -1386,8 +1641,26 @@ void TunnelController::StopWith(bool disconnect) {
   NoteTeardownAbandoned();
 }
 
+// The lock-free floor for a teardown the service or app began by itself (the
+// failsafe's escape, Hold()'s): the routes are reverted by the caller, and the
+// policy narrows to Armed rather than lifting, kill switch on or off, so the
+// user's traffic stays blocked until the session reconnects (owner rule,
+// 2026-12-16; TeardownPolicy.h). Armed is rebuilt from BaseWfpConfig alone, as
+// the connecting watchdog rebuilds it, so it reads no session state, and
+// WfpPolicy serialises it against a wedged connect's own Apply. If even this
+// cannot be installed (an unelevated console) the machine fails open, and the
+// published wfp_state says so.
+void TunnelController::HoldFloorOnEscape(const char* who) {
+  LogWarn("tunnel: [{}] holding the floor WITHOUT THE LOCK: the policy narrows to "
+          "ARMED, kill switch on or off, so this machine's traffic stays blocked "
+          "until the session reconnects or the user disconnects. "
+          "route_cleanup=requested os_state=unverified.",
+          who);
+  if (wfp_.Apply(WfpState::Armed, BaseWfpConfig())) SetHeldForReconnect(true);
+}
+
 // The lock-free half of "give this machine back", shared by Stop()'s timeout
-// path and FailsafeStop()'s.
+// path for the user's own stop.
 //
 // CrashRevert deliberately has no WFP path (NetworkConfig.h) — it issues route
 // ioctls only, because it is also the console handler's floor and must not call
@@ -1405,15 +1678,19 @@ void TunnelController::StopWith(bool disconnect) {
 // it ON the user asked to stay blocked when the tunnel is not up, and a
 // timeout is not permission to change that answer for them.
 void TunnelController::DropFirewallOnEscape(const char* who) {
+  // The user stopped the session: nothing is held for a reconnect.
+  SetHeldForReconnect(false);
   if (killSwitch_.load()) {
     LogWarn("tunnel: [{}] the KILL SWITCH IS ON, so the firewall policy is "
             "deliberately LEFT IN FORCE on this lock-free path: this machine "
-            "stays blocked, which is what the setting promises. Turn the kill "
-            "switch off (or stop urnetworkd — the policy dies with the process) "
-            "to lift it.",
+            "stays blocked, which is what the setting promises (lockdown), and "
+            "the persistent floor keeps it so if this process dies. Turn the "
+            "kill switch off, or connect, to lift it.",
             who);
     return;
   }
+  // With the switch off nothing of ours may outlive this process either.
+  if (wfp_.PersistentFloorInstalled()) wfp_.RemovePersistentFloor();
   if (wfp_.State() == WfpState::Off) return;
   LogWarn("tunnel: [{}] dropping the leak-prevention firewall WITHOUT THE LOCK. "
           "route_cleanup=requested os_state=unverified. With the kill switch "
@@ -1429,30 +1706,40 @@ void TunnelController::DropFirewallOnEscape(const char* who) {
 // thread, which has already logged WHY; what is added here is what is being
 // done about it and what the machine is left in.
 void TunnelController::FailsafeStop(DeadTunnelReason reason) {
+  // ONLY A VERDICT WHOSE ACTION IS A TEARDOWN (owner rule, 2026-12-16). The
+  // evaluator holds and reconnects for NoExit and NoInbound and never calls
+  // here for them; this guard keeps a future caller from turning a connected
+  // session off for carrying nothing, which would send its traffic to the
+  // ordinary route (kill switch off) or block it (on) while the user is still
+  // connected. The capture stays.
+  if (DeadTunnelActionFor(reason) != DeadTunnelAction::Stop) {
+    LogError("tunnel: refusing a failsafe teardown for {}: a connected session "
+             "holds its traffic until a provider answers or the user "
+             "disconnects; the capture stays",
+             StopReasonOf(reason));
+    return;
+  }
   stopGeneration_.fetch_add(1);
   CancelCapture();
   // Recorded BEFORE the teardown, so every status pushed during it — including
   // the Stopping transition — already carries the reason. An app that learns
   // "stopped" first and "why" second renders the alarming half alone.
   lastStopReason_.store(StopReasonOf(reason));
-  const bool killSwitchOn = killSwitch_.load();
-  const bool finalDisarm = FailsafeFinalDisarm(killSwitchOn);
 
   std::unique_lock<std::timed_mutex> lock(mutex_, std::defer_lock);
   if (lock.try_lock_for(kStopLockBudget)) {
     // Request machine cleanup before bounded SDK teardown through the same
     // ordinary path. Its ownership flags do not independently verify OS state.
-    StopLocked(finalDisarm);
+    // A teardown the service began by itself while the user is connected: the
+    // floor holds, kill switch on or off (owner rule, 2026-12-16;
+    // TeardownPolicy.h), and the app reconnects (held_for_reconnect).
+    StopLocked(/*finalDisarm=*/false, /*disconnect=*/false, /*selfInitiated=*/true);
     lock.unlock();
     LogWarn("tunnel: the failsafe teardown cleanup=attempted facts=ownership "
-            "os_state=unverified. {} No reconnection is "
-            "attempted and none will be: the next attempt is the user's, which "
-            "is what makes this impossible to thrash.",
-            killSwitchOn
-                ? "The kill switch is on; Armed was requested. Check wfp_state "
-                  "and policy errors for the applied result."
-                : "The kill switch is off; firewall removal was requested. "
-                  "Physical-network connectivity has not been verified.");
+            "os_state=unverified. The floor was requested (Armed), kill switch on "
+            "or off, so this machine's traffic stays blocked until the app "
+            "reconnects the session or the user disconnects. This service does "
+            "not restart the session itself.");
     NotifyStateChanged();
     return;
   }
@@ -1468,7 +1755,7 @@ void TunnelController::FailsafeStop(DeadTunnelReason reason) {
   deadTunnelWatchdog_.Cancel();  // non-blocking: there is no teardown to hang this off
   NetworkConfig::CrashRevert();
   SetActiveMarker(false);
-  DropFirewallOnEscape("failsafe");
+  HoldFloorOnEscape("failsafe");
   // Same reason as Stop()'s escape: no composed status will ever be published
   // again on this process, and the app decides whether to offer a disconnect
   // from routes_installed and wfp_state. The push below would otherwise carry
@@ -1499,7 +1786,7 @@ void TunnelController::NotifyStateChanged() {
   if (handler) handler();
 }
 
-void TunnelController::StopLocked(bool finalDisarm, bool disconnect) {
+void TunnelController::StopLocked(bool finalDisarm, bool disconnect, bool selfInitiated) {
   CancelCapture();
   const proto::TunnelState priorState = state_;
   const bool wasRunning = priorState != proto::TunnelState::Stopped;
@@ -1547,7 +1834,7 @@ void TunnelController::StopLocked(bool finalDisarm, bool disconnect) {
   // route points at: the host stack has nothing to send it and drops what
   // arrives. The exposure is identical to the moment after Revert() in the old
   // order — it is simply reached sooner, which is the entire point.
-  RevertMachineStateLocked(finalDisarm, hadRoutes);
+  RevertMachineStateLocked(finalDisarm, hadRoutes, selfInitiated);
 
   // The provider-only device, in every teardown, and so at the head of every
   // bring-up: StartLocked opens with StopLocked, so a Connect retires the
@@ -1606,7 +1893,8 @@ void TunnelController::StopLocked(bool finalDisarm, bool disconnect) {
             tornDown ? "" : " (SDK TEARDOWN ABANDONED — see above)");
 }
 
-void TunnelController::RevertMachineStateLocked(bool finalDisarm, bool hadRoutes) {
+void TunnelController::RevertMachineStateLocked(bool finalDisarm, bool hadRoutes,
+                                                bool selfInitiated) {
   if (netConfig_) { netConfig_->Revert(); netConfig_.reset(); }
   appliedResolvers_.clear();
   appliedResolversV6_.clear();
@@ -1635,10 +1923,11 @@ void TunnelController::RevertMachineStateLocked(bool finalDisarm, bool hadRoutes
   // Route cleanup was requested. Choose the intended post-cleanup policy;
   // the request does not prove either route removal or packet enforcement.
   //
-  //   * finalDisarm (user disconnect, service shutdown): policy Off. The user
-  //     asked to stop; leaving them blocked with no UI to explain it is the
-  //     "machine with no network and no obvious cause" failure this whole
-  //     design exists to avoid.
+  //   * finalDisarm (user disconnect, quit, service shutdown): LOCKDOWN with the
+  //     kill switch on — the policy holds Armed until the user connects or
+  //     turns the switch off, and the persistent floor keeps it across the
+  //     service stopping; Off with it off. The app says why ("Blocked — kill
+  //     switch on") and offers both ways out.
   //   * otherwise (reconnect, failed start): with the kill switch ON the policy
   //     narrows from Connected back to Armed and STAYS THERE across the gap —
   //     or, if there was no policy in force to narrow, is INSTALLED as Armed
@@ -1648,41 +1937,73 @@ void TunnelController::RevertMachineStateLocked(bool finalDisarm, bool hadRoutes
   //     switch exists for, and it is the case setRouteLocal structurally cannot
   //     cover because there is no tun for it to drop packets from.
   //
-  // Deliberately NOT implemented: Mullvad's "lockdown"/Proton's "advanced kill
-  // switch", where a DELIBERATE disconnect also stays blocked. The research
-  // note lists that as an arming trigger, but it conflates two different
-  // products: a kill switch (block on an unexpected drop) and lockdown (block
-  // whenever not connected). Lockdown needs its own separately-worded toggle
-  // and its own UI, neither of which exists yet, and it cannot be verified on
-  // an unelevated machine. Shipping it silently behind the existing toggle
-  // would surprise a user who turned on something described as a kill switch.
-  if (finalDisarm) {
-    if (wfp_.State() != WfpState::Off)
-      LogInfo("tunnel: lifting the leak-prevention firewall (session ended{})",
-              killSwitch_.load()
-                  ? ", kill switch on but this was a deliberate stop"
-                  : "");
+  // LOCKDOWN IS IMPLEMENTED NOW (owner decision 2026-12-16, third round: "Disconnect
+  // or quit with the kill switch ON blocks traffic until the user connects again
+  // or turns the switch off", matching connect/CODESTYLE.md, Android and Apple).
+  // This replaces the decision recorded here before, that a DELIBERATE
+  // disconnect lifts the policy whatever the switch says because "a kill switch
+  // (block on an unexpected drop) and lockdown (block whenever not connected)"
+  // are different products.
+  //
+  // AND WHO ENDED IT (owner rule, 2026-12-16; TeardownPolicy.h): a teardown
+  // the service or app began by itself while the user was connected keeps the
+  // floor, kill switch on or off, until the session reconnects. The table is
+  // FloorAfterTeardown; each branch below is one of its answers.
+  const TeardownKind kind = finalDisarm     ? TeardownKind::Disconnect
+                            : selfInitiated ? TeardownKind::SelfInitiated
+                                            : TeardownKind::FailedStart;
+  const bool policyInForce = wfp_.State() != WfpState::Off;
+  const TeardownFloor floor =
+      FloorAfterTeardown(kind, killSwitch_.load(), policyInForce, hadRoutes);
+  SetHeldForReconnect(HeldForReconnect(kind, floor));
+  if (floor == TeardownFloor::Lift && kind == TeardownKind::Disconnect) {
+    if (policyInForce)
+      LogInfo("tunnel: lifting the leak-prevention firewall (session ended, kill "
+              "switch off)");
     ApplyWfpLocked(WfpState::Off);
-  } else if (killSwitch_.load() && wfp_.State() != WfpState::Off) {
+  } else if (floor == TeardownFloor::Arm && kind == TeardownKind::Disconnect) {
+    // LOCKDOWN: the user's own stop with the kill switch on.
+    LogWarn("tunnel: the session ended with the KILL SWITCH ON — lockdown: the "
+            "firewall holds ARMED, so nothing leaves this machine except our own "
+            "service, our own app, loopback, the LAN, DHCP and NDP until the user "
+            "connects or turns the kill switch off. The persistent floor keeps "
+            "it so if urnetworkd stops.");
+    ApplyWfpLocked(WfpState::Armed);
+  } else if (floor == TeardownFloor::Arm && kind == TeardownKind::SelfInitiated) {
+    // THE HOLD. The service or app began this teardown by itself while the
+    // user was connected: a wedged sdk, a restart over a live session, the
+    // app's own teardown for a new credential or a refused control link. The
+    // user's traffic stays blocked until the session reconnects or the user
+    // disconnects, kill switch on or off.
+    LogWarn("tunnel: a teardown this service or the app began by itself while the "
+            "user is connected: HOLDING the floor (armed), kill switch {} — "
+            "nothing leaves this machine except our own service, our own app, "
+            "loopback, the LAN, DHCP and NDP until the session reconnects or the "
+            "user disconnects.",
+            killSwitch_.load() ? "on" : "off");
+    ApplyWfpLocked(WfpState::Armed);
+  } else if (floor == TeardownFloor::Arm && policyInForce) {
     // ALSO THE CLOSE OF THE CONNECTING WINDOW. This runs on the failed-start and
     // reconnect paths, so it is where an attempt that opened the machine-wide
     // DNS permit gives it back. Narrowing Connecting -> Armed only ever removes
-    // bootstrap DNS and UI permits; everything shared by both policies remains.
+    // the bootstrap host-DNS permit; everything shared by both policies,
+    // the service's and the app's own permits included, remains.
     LogWarn("tunnel: the tunnel is down and the KILL SWITCH IS ON — holding the "
             "firewall in the armed state, so nothing leaves this machine except "
-            "our own service, loopback, the LAN, DHCP and NDP until the tunnel "
-            "is back. NAME RESOLUTION IS PART OF 'nothing': armed carries no DNS "
-            "permit, so no process on this machine resolves until a connection "
-            "attempt reopens the window. `sc stop urnetworkd` lifts it (the "
-            "policy dies with the process).");
+            "our own service, our own app (URnetwork.exe, its own API calls), "
+            "loopback, the LAN, DHCP and NDP until the tunnel is back. NAME "
+            "RESOLUTION IS PART OF 'nothing': armed carries no shared DNS "
+            "permit, so no other process on this machine resolves until a "
+            "connection attempt reopens the window. Turning the kill switch off "
+            "lifts it; the persistent floor keeps it if urnetworkd stops.");
     ApplyWfpLocked(WfpState::Armed);
-  } else if (killSwitch_.load() && hadRoutes) {
+  } else if (floor == TeardownFloor::Arm) {
     // THE SECOND WAY INTO ARMED, and the one that was missing.
     //
-    // Every branch above requires a policy to ALREADY be installed
-    // (wfp_.State() != Off), so "kill switch on, policy off, tunnel dropping"
-    // fell through all of them and the drop went unprotected — with nothing that
-    // would ever retry, because the next start would find the policy off too.
+    // The branch above requires a policy to ALREADY be installed, so "kill
+    // switch on, policy off, tunnel dropping" fell through and the drop went
+    // unprotected — with nothing that would ever retry, because the next start
+    // would find the policy off too.
     //
     // That state is reachable and not exotic. Step 6/8's install is deliberately
     // NON-FATAL when the switch is off (a firewall hiccup should not mean no VPN
@@ -1694,7 +2015,7 @@ void TunnelController::RevertMachineStateLocked(bool finalDisarm, bool hadRoutes
     // STILL SOFT. hadRoutes is what keeps it soft: it arms only when THIS
     // teardown is giving a real tunnel's routes back, i.e. only on a drop,
     // failed start or reconnect of a session that was actually carrying the
-    // machine's traffic. A deliberate Stop takes the finalDisarm branch above
+    // machine's traffic. A deliberate Stop takes the Disconnect branch above
     // and lifts everything; a machine that has never connected installs nothing;
     // an rpc-only session has no routes and so arms nothing. This is not
     // lockdown, and it must not become it.
@@ -1706,10 +2027,11 @@ void TunnelController::RevertMachineStateLocked(bool finalDisarm, bool hadRoutes
             "installed either (it needs LocalSystem or elevation) the machine "
             "fails OPEN and the app is told wfp_state=off.");
     ApplyWfpLocked(WfpState::Armed);
-  } else if (wfp_.State() != WfpState::Off) {
+  } else if (floor == TeardownFloor::Lift) {
     LogInfo("tunnel: the tunnel is down and the kill switch is off — lifting "
             "the firewall; traffic falls back to the physical adapter in the "
-            "clear, which is the documented fail-open default");
+            "clear, which is the documented fail-open default for a start that "
+            "failed");
     ApplyWfpLocked(WfpState::Off);
   }
   if (hadRoutes)
@@ -2047,52 +2369,65 @@ bool TunnelController::SetKillSwitch(bool on) {
   std::scoped_lock lock(mutex_);
   if (killSwitch_.load() == on) return true;
   killSwitch_.store(on);
+  // Kept across this process (PersistKillSwitch): the service starting again
+  // reconciles the persistent floor by it (RestoreKillSwitchFloor).
+  PersistKillSwitch(on);
   LogInfo("tunnel: kill switch {} (firewall policy currently {})",
           on ? "ON" : "off", ToString(wfp_.State()));
-  // Two combinations take effect NOW; the rest are decided at the next
-  // transition. Turning it OFF while armed-and-disconnected, because the user
-  // asking for their network back is the one case where waiting is the wrong
-  // answer. Turning it ON over a live tunnel with NO policy installed, because
-  // waiting there means never — see the second branch below. While connected
-  // WITH a policy the policy is already the full leak fix regardless, and
-  // turning it ON while disconnected deliberately does not arm (see StopLocked:
-  // that is the line between a kill switch and lockdown).
+  // LOCKDOWN (owner decision 2026-12-16, third round): the kill switch on means
+  // blocked whenever the user is not connected, so this takes effect NOW, both
+  // ways. Turning it OFF while armed-and-disconnected lifts the block at once;
+  // turning it ON while disconnected arms at once; turning it ON over a live
+  // tunnel with NO policy installed retries the install. Either way the
+  // persistent floor follows the switch at the end (SyncPersistentFloorLocked):
+  // on keeps the block across the service dying, off removes it. This replaces
+  // the soft kill switch, under which turning it on while disconnected did not
+  // arm ("the line between a kill switch and lockdown").
+  //
   // Connecting counts as armed here. It is only reachable from this function on
   // a path that left the window open without a session (an rpc-only fence return
   // with a policy already installed), and in that case the user turning the
   // switch off must get the whole policy lifted, not a narrowing to Armed that
   // leaves them blocked after asking not to be.
-  if (!on && state_ != proto::TunnelState::Up &&
-      (wfp_.State() == WfpState::Armed ||
-       wfp_.State() == WfpState::Connecting)) {
+  // A captured session is Up or Preparing (capture at Connect, owner rule
+  // 2026-12-16): Preparing holds the machine's traffic in the tunnel as Up does.
+  const bool captured =
+      state_ == proto::TunnelState::Up || state_ == proto::TunnelState::Preparing;
+  bool ok = true;
+  if (!on && !captured && heldForReconnect_.load()) {
+    // A floor a self-initiated teardown holds for the session's reconnect is
+    // not the kill switch's to lift (owner rule, 2026-12-16): the user is still
+    // connected, and their Disconnect lifts it. Only the persistent floor goes:
+    // with the switch off, a dying service follows it to the ordinary route.
+    LogInfo("tunnel: kill switch turned off while the floor is held for a reconnect "
+            "— it stays: the user is connected until they disconnect");
+  } else if (!on && !captured &&
+             (wfp_.State() == WfpState::Armed ||
+              wfp_.State() == WfpState::Connecting)) {
     LogInfo("tunnel: kill switch turned off while armed — lifting the firewall "
             "immediately rather than at the next transition");
     ApplyWfpLocked(WfpState::Off);
-    return true;
-  }
-  // Turning it ON over a LIVE tunnel that has NO policy installed. This is the
-  // one combination the "decided at the next transition" rule got wrong, and it
-  // got it wrong silently.
-  //
-  // Step 6/8's install is non-fatal when the switch is off, so a tunnel can be
-  // up and carrying traffic with wfp_state=off. Storing the preference and
-  // waiting for the next transition then means: nothing is armed now, and when
-  // the tunnel DROPS every StopLocked branch that could arm requires a policy to
-  // already be installed — so the drop is unprotected and never retried. The
-  // user asked for a guarantee and got a boolean.
-  //
-  // Retry the install NOW instead. Connected, not Armed: the tunnel is up, so
-  // Connected is the policy that matches the machine (the tun permitted, DNS
-  // pinned to the tunnel's resolvers) and it is what step 6/8 would have
-  // installed. StopLocked's new hadRoutes branch remains the backstop for when
-  // this fails.
-  //
-  // A failure here does NOT tear the tunnel down — the user asked for
-  // protection, not for a disconnection — but it is reported: this returns
-  // false, ControlServer answers ok=false, and the status it pushes carries
-  // wfp_state=off, so no surface can claim a guarantee that is not in force.
-  if (on && state_ == proto::TunnelState::Up &&
-      wfp_.State() == WfpState::Off) {
+  } else if (on && !captured && !rpcOnlyClamp_.load() &&
+             state_ != proto::TunnelState::RpcOnly && wfp_.State() == WfpState::Off) {
+    // LOCKDOWN NOW: the user is disconnected and asked for nothing to leave
+    // without the tunnel. Our own service and app (P20), loopback, the LAN,
+    // DHCP and NDP stay open, so Connect and turning the switch off both work.
+    // An rpc-only process installs nothing: its promise is to write nothing.
+    LogWarn("tunnel: kill switch turned ON while disconnected — arming now (lockdown): "
+            "nothing but our own service, our own app, loopback, the LAN, DHCP and "
+            "NDP leaves this machine until the user connects or turns the switch off");
+    ok = ApplyWfpLocked(WfpState::Armed);
+    if (!ok)
+      LogError("tunnel: the armed policy could not be installed ({}); the machine "
+               "is NOT blocked, and the app is told wfp_state=off",
+               wfp_.LastError());
+  } else if (on && captured && wfp_.State() == WfpState::Off) {
+    // Turning it ON over a LIVE tunnel that has NO policy installed. Step 6/8's
+    // install is non-fatal when the switch is off, so a tunnel can be up and
+    // carrying traffic with wfp_state=off. Retry the install NOW: Connected,
+    // the policy that matches the machine. A failure does not tear the tunnel
+    // down — the user asked for protection, not for a disconnection — but it
+    // is reported: this returns false and the status carries wfp_state=off.
     LogWarn("tunnel: kill switch turned ON over a live tunnel with NO firewall "
             "policy installed (the step 6/8 install failed earlier this session, "
             "which is non-fatal while the switch is off). Retrying the install "
@@ -2106,10 +2441,12 @@ bool TunnelController::SetKillSwitch(bool on) {
                "reported to the app as wfp_state=off. It is retried at the next "
                "drop.",
                wfp_.LastError());
-      return false;
+      ok = false;
     }
   }
-  return true;
+  // The persistent floor follows the switch, whatever branch ran.
+  SyncPersistentFloorLocked();
+  return ok;
 }
 
 bool TunnelController::SetSplitTunnel(const std::vector<std::string>& excludedPaths, bool allowlist) {
@@ -2140,10 +2477,16 @@ bool TunnelController::Logout(const std::string& networkSpaceJson) {
   }
   // As deliberate as a disconnect, so it is reported as one. See Stop().
   lastStopReason_.store(kStopReasonUser);
+  // The account's kill switch leaves with the account. With the switch on a
+  // stop is lockdown now (TeardownPolicy.h), and a signed-out machine has no
+  // Connect and no switch to turn off: blocked there, the user would be stuck
+  // offline with no way back. So it is turned off first, kept off, and the
+  // stop lifts the policy and the persistent floor.
+  killSwitch_.store(false);
+  PersistKillSwitch(false);
   // finalDisarm: signing out is as deliberate as disconnecting, and there is no
-  // session left to protect. Leaving a signed-out machine blocked would be
-  // unexplainable from any surface the user still has. It retires the
-  // provider-only device too: a signed-out machine provides nothing.
+  // session left to protect. It retires the provider-only device too: a
+  // signed-out machine provides nothing.
   StopLocked(/*finalDisarm=*/true);
   // Clear persisted device identity so the next login starts clean (mirrors the
   // macOS logout provider message clearing LocalState).
@@ -3421,6 +3764,7 @@ void TunnelController::RepublishMachineFactsLockFree(bool routesReverted) {
   const std::string wfp = ToString(wfp_.State());
   std::scoped_lock lock(statusMirrorMutex_);
   statusMirror_.wfp_state = wfp;
+  statusMirror_.held_for_reconnect = heldForReconnect_.load() && wfp != "off";
   if (routesReverted) {
     statusMirror_.routes_installed = false;
     statusMirror_.dns_applied = false;
@@ -3447,6 +3791,10 @@ proto::TunnelStatus TunnelController::ComposeStatusLocked() {
   // or failed install looks like — so the app gets to see it rather than infer
   // protection from `state == up`.
   s.wfp_state = ToString(wfp_.State());
+  // The floor a self-initiated teardown holds for the session's reconnect
+  // (TeardownPolicy.h), so the app says it is reconnecting, not that the kill
+  // switch blocked the machine, offers Disconnect, and reconnects.
+  s.held_for_reconnect = heldForReconnect_.load() && wfp_.State() != WfpState::Off;
   s.rpc_listen_hostport = rpcHostPort_;
   s.instance_id = activeInstanceId_;
   s.rpc_session_id = rpcSessionId_;

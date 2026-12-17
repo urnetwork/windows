@@ -147,11 +147,56 @@ func paymentRefusalSdkHeaderDir(t *testing.T, root string) string {
 	return ""
 }
 
+// The negative control for the crypto invoice (windows audit WIN-9): a start
+// or requote whose call failed that puts the call's text under its line
+// again is caught.
+func TestCryptoInvoiceFailureCatchesTheCallsText(t *testing.T) {
+	header := readAppSource(t, "PaymentRefusal.h")
+	const fixed = `if (apierror::MayHaveTakenEffect(code)) return {kCryptoInvoiceOutcomeUnknownKey, ""};`
+	if strings.Count(header, fixed) != 1 {
+		t.Fatalf("PaymentRefusal.h no longer has exactly one %q; update this control", fixed)
+	}
+	dir := t.TempDir()
+	mutated := strings.Replace(header, fixed,
+		`if (apierror::MayHaveTakenEffect(code)) return {kCryptoInvoiceOutcomeUnknownKey, message};`, 1)
+	if err := os.WriteFile(filepath.Join(dir, "PaymentRefusal.h"), []byte(mutated), 0600); err != nil {
+		t.Fatal(err)
+	}
+	// -iquote: the spec's quoted include finds the mutated header ahead of the app's -I
+	program := buildPaymentRefusalTests(t, "-iquote", dir)
+	output, err := exec.Command(program).CombinedOutput()
+	if err == nil || !strings.Contains(string(output),
+		"FAIL the crypto invoice's outcome_unknown: it may have opened, never the call's text") {
+		t.Fatalf("the call's text under the crypto invoice's line was not caught: %v\n%s", err, output)
+	}
+}
+
+// The crypto invoice's two screens word its failure with
+// CryptoInvoiceFailureTextFor alone, never the controller's message as such.
+func TestCryptoInvoiceFailureSites(t *testing.T) {
+	views := paymentRefusalCode(readAppSource(t, "CryptoPayViews.cpp"))
+	if !strings.Contains(views, "constPaymentRefusalTextrefusal=CryptoInvoiceFailureTextFor(view.errorCode,view.errorMessage);") {
+		t.Error("CryptoPayViews.cpp does not word the invoice's failure with CryptoInvoiceFailureTextFor")
+	}
+	sheets := paymentRefusalCode(functionBody(readAppSource(t, "BalanceSheets.cpp"), "void UpgradeSheet::RefuseCryptoStart("))
+	if !strings.Contains(sheets, "constPaymentRefusalTextrefusal=CryptoInvoiceFailureTextFor(view.errorCode,view.errorMessage);") {
+		t.Error("UpgradeSheet::RefuseCryptoStart does not word the start's failure with CryptoInvoiceFailureTextFor")
+	}
+	for name, code := range map[string]string{"CryptoPayViews.cpp": views, "UpgradeSheet::RefuseCryptoStart": sheets} {
+		for _, unwanted := range []string{"PaymentRefusalTextFor(view.errorCode", "H(view.errorMessage)", "Widen(view.errorMessage)"} {
+			if strings.Contains(code, unwanted) {
+				t.Errorf("%s: has %s", name, unwanted)
+			}
+		}
+	}
+}
+
 // The upgrade sheet's hosted checkout session words the server's refusal with
 // PaymentRefusal.h. A guest still goes to the add-sign-in flow first, an
 // embedded session's refusal still falls through to the hosted session, and a
-// failure with no answer from the server still shows what it did; the
-// server's words are never the whole line.
+// failure with no answer from the server reads by its kind (busy, sign in
+// again, else the sheet's line), never the call's text; the server's words are
+// never the whole line.
 func TestUpgradeSheetWordsTheHostedRefusal(t *testing.T) {
 	sheets := readAppSource(t, "BalanceSheets.cpp")
 	body := paymentRefusalCode(functionBody(sheets, "void UpgradeSheet::RequestSession("))
@@ -167,10 +212,11 @@ func TestUpgradeSheetWordsTheHostedRefusal(t *testing.T) {
 		"constboolrefused=result&&result->error;",
 		refusalText,
 		// an embedded session's refusal retries as hosted
-		"if(!refused&&transportError.empty()&&!clientSecret.empty()){self->OpenEmbedded(clientSecret);}else{self->RequestSession(false);}",
+		"if(!refused&&!callFailed&&!clientSecret.empty()){self->OpenEmbedded(clientSecret);}else{self->RequestSession(false);}",
 		"if(refused){" + shown + "return;}",
-		// no answer from the server: as before
-		`self->ShowCheckoutError(transportError.empty()?Loc("something_went_wrong"):H(transportError));`,
+		// no answer from the server: by the call's kind, never its text
+		// (CallFailureWords.h; owner decision 5)
+		`self->ShowCheckoutError(Loc(callwords::KeyOr(callFailure,"something_went_wrong")));`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("UpgradeSheet::RequestSession: missing %s", want)
@@ -187,12 +233,17 @@ func TestUpgradeSheetWordsTheHostedRefusal(t *testing.T) {
 	if strings.Contains(body, "error->message") {
 		t.Error("UpgradeSheet::RequestSession reads the refusal's message itself")
 	}
+	// the call's own text never reaches it (owner decision 5)
+	if strings.Contains(body, "H(callFailure.text)") || strings.Contains(body, "H(*err)") {
+		t.Error("UpgradeSheet::RequestSession shows the call's own text")
+	}
 }
 
 // Manage subscription on the Account plan pane words the billing portal's
 // refusal with PaymentRefusal.h; a portal url still opens first, and a failure
-// with no answer from the server still shows the sdk's words. Both show on the
-// window-level bar (TestSubscriptionRowsReportOnTheWindowLevelBar).
+// with no answer from the server is worded by the sdk's kind, never the
+// call's text (owner decision 5). Both show on the window-level bar
+// (TestSubscriptionRowsReportOnTheWindowLevelBar).
 func TestManageSubscriptionWordsThePortalRefusal(t *testing.T) {
 	settings := readAppSource(t, "SettingsPage.cpp")
 	body := paymentRefusalCode(functionBody(settings, "winrt::fire_and_forget SettingsPage::OpenCustomerPortal("))
@@ -203,9 +254,12 @@ func TestManageSubscriptionWordsThePortalRefusal(t *testing.T) {
 		t.Error(`SettingsPage.cpp does not include "PaymentRefusal.h"`)
 	}
 	shown := `page.accountSnackbar_.Show(hstring{PaymentRefusalMessage(Localized(refusal->key),Widen(refusal->detail))},InfoBarSeverity::Error);`
-	unanswered := `page.accountSnackbar_.Show(error.empty()?Loc("something_went_wrong"):winrt::to_hstring(error),InfoBarSeverity::Error);`
+	// a failure with no answer is worded by the sdk's kind, never its text
+	// (owner decision 5)
+	unanswered := `page.accountSnackbar_.Show(Loc(failureKey),InfoBarSeverity::Error);`
 	for _, want := range []string{
-		`if(result&&result->error){refusal=PaymentRefusalTextFor(*result->error,"something_went_wrong");}elseif(err){error=*err;}`,
+		`if(result&&result->error){refusal=PaymentRefusalTextFor(*result->error,"something_went_wrong");}elseif(err){`,
+		`if(constchar*shared=apierror::SharedKeyFor(apierror::FailureOf(err).kind)){failureKey=shared;}`,
 		"if(refusal){" + shown + "return;}",
 		unanswered,
 	} {
@@ -222,6 +276,9 @@ func TestManageSubscriptionWordsThePortalRefusal(t *testing.T) {
 	}
 	if strings.Contains(body, "error->message") {
 		t.Error("SettingsPage::OpenCustomerPortal reads the refusal's message itself")
+	}
+	if strings.Contains(body, "to_hstring(error)") || strings.Contains(body, "error=*err;") {
+		t.Error("SettingsPage::OpenCustomerPortal shows the call's own text")
 	}
 }
 

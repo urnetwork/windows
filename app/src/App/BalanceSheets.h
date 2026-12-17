@@ -23,6 +23,7 @@
 #include "OfferCard.h"
 #include "SubscriptionBalance.h"
 #include "FreeRefreshTicker.h"
+#include "StillWorkingLine.h"  // "Still working" under the code while a redeem runs long
 #include "CryptoInvoice.h"
 #include "CryptoPayViews.h"
 #include "Theme.h"
@@ -91,6 +92,9 @@ class RedeemCodeSheet : public std::enable_shared_from_this<RedeemCodeSheet> {
   winrt::Microsoft::UI::Xaml::Controls::TextBox codeBox_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock errorText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock successAmountText_{nullptr};
+  // "Still working" under the code while the redeem runs past the setting's
+  // while (owner decision 8)
+  StillWorkingLine stillWorking_;
   bool redeeming_ = false;
 };
 
@@ -166,6 +170,17 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
       winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk,
       SubscriptionBalanceStore& balance, CryptoInvoiceStore& invoice);
 
+  // A coin's invoice credited while no upgrade sheet showed it, with its
+  // refund code (cryptopay::PaidAwayAction::ShowSuccess): the sheet opens on
+  // its success page, with the code under the success card, and reports the
+  // purchase completed there, once (ShowPage). It never closes by itself;
+  // the dialog's Close is the way on. `paid` is the credited invoice, for the
+  // coin and the quote the completion names.
+  static std::shared_ptr<UpgradeSheet> CreateForPaidInvoice(
+      winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk,
+      SubscriptionBalanceStore& balance, CryptoInvoiceStore& invoice,
+      cryptopay::CryptoInvoiceView const& paid, std::string const& refundCode);
+
   // The payment failed notice's Pay with crypto (SubscriptionState.h): the
   // products page with a coin selected, which buys the yearly plan, and
   // nothing started until its button. The coin is the one this device paid
@@ -207,6 +222,15 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   // (guest_sign_in_required): the sheet closed itself, and its opener sends
   // the guest to the conversion once the dialog is gone.
   bool GuestSignInRequired() const { return guestSignInRequired_; }
+
+  // A coin invoice's refund code shows on this sheet: its paid invoice's (on
+  // the paid invoice page, or the success or timeout page after it), or the
+  // code of the invoice on screen. The window holds the Pro celebration until
+  // the sheet closes (cryptopay::HoldsProCelebration).
+  bool ShowsRefundCode() const {
+    return (invoicePaid_ && !paidRefundCode_.empty()) ||
+           (page_ == Page::Invoice && !shownRefundCode_.empty());
+  }
 
  private:
   UpgradeSheet(SdkHost& sdk, SubscriptionBalanceStore& balance, CryptoInvoiceStore& invoice)
@@ -412,6 +436,14 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   bool cryptoStarting_ = false;  // this sheet asked for an invoice; its answer is awaited
   bool invoicePaid_ = false;     // the invoice is paid: the confirmation poll decides Success
   bool invoiceResumed_ = false;  // shows a saved invoice: its purchase began earlier
+  // the refund code of the invoice on screen, kept for it once shown
+  // (RenderInvoice), and the paid invoice's, which the page after it shows
+  // again under the success card (ShowPage) until the sheet closes: never
+  // logged, never in an event
+  cryptopay::KeptRefundCode keptRefund_;
+  std::string shownRefundCode_;  // the code the invoice page shows now
+  std::string paidRefundCode_;
+  RefundCodeBlock paidRefund_;
 };
 
 }  // namespace urnw

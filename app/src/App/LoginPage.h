@@ -11,6 +11,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <chrono>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -29,6 +30,7 @@
 #include "LoginCarousel.h"
 #include "SdkHost.h"
 #include "SettingsSheets.h"
+#include "SignUpFlow.h"
 #include "SsoButton.h"
 #include "SsoStack.h"
 #include "UrComponents.h"
@@ -181,6 +183,11 @@ class LoginPage {
                              winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnCreateInstantSubmit(winrt::Windows::Foundation::IInspectable const&,
                              winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  // The initial step's Finish signing in (owner decision 10): a network token
+  // SdkHost keeps (a new account's saved sign-in, or this run's client step
+  // that failed) runs its client step alone (SdkHost::RetryRegistration).
+  void OnFinishSignIn(winrt::Windows::Foundation::IInspectable const&,
+                      winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   // the bottom-left "Change Network API" affordance, and the VLESS sheet its
   // VLESS button opens in its place
   winrt::fire_and_forget OnChangeNetworkServer(
@@ -202,6 +209,10 @@ class LoginPage {
   enum class CreateMode { Password, Wallet, AuthJwt };
 
   void ShowLoginStep(LoginStep step);
+  // The initial step's Finish signing in, shown while SdkHost keeps a token
+  // whose client step never went through and the app is signed out
+  // (newaccount::OffersFinishSigningIn), with the line of its last failure.
+  void RenderFinishSignIn();
   void ApplyLoginRouting(urnw::LoginRouting const& routing);
   // `suggestedName` is the name the name field starts with: the server's for a
   // new X account (AuthResult::network_name), "" otherwise. It stays editable.
@@ -236,6 +247,52 @@ class LoginPage {
   void ApplyBonusEntry(urnet::ReferralCodeEntrySnapshot const& entry);
   void ValidateCreateForm();   // gates the Continue button
   void SubmitVerifyCode();
+  // ---- the sign-up steps' flows (SignUpFlow.h) ----
+  // The calls of a step's flow, over SdkHost, each answered on the UI thread
+  // (defined in LoginPage.cpp).
+  class SignUpSession;
+  // The step's own call, from its form, answering its flow: networkCreate with
+  // the create form, authVerify with the typed code, networkCreate for an
+  // instant account.
+  void SubmitCreate(std::function<void(signup::Answer)> done);
+  void SubmitVerify(std::function<void(signup::Answer)> done);
+  void SubmitInstant(std::function<void(signup::Answer)> done);
+  // The create step's kept request, sent again as it was (SdkHost::
+  // ResendCreateNetwork), answering its flow.
+  void ResendCreate(std::function<void(signup::Answer)> done);
+  // A step's client step alone: the instant account's first, after its phrase
+  // (ConfirmInstantAccount), else the kept sign-in's (RetryRegistration).
+  void RegisterDevice(signup::Step step, std::function<void(signup::Answer)> done);
+  // The create step's discovery sign-in (SdkHost::DiscoverKeptSignUp), and
+  // where it takes the page: a sign-in step with the notice, the wallet's
+  // sign-in, or back to the form.
+  void DiscoverSignUp(std::function<void(signup::Discovery)> done);
+  void ApplyCreateDiscovery(signup::Discovery discovery);
+  // the identity the create step signs up (SdkHost::CreateWaitsFor)
+  urnw::CreateNetworkParams CreateIdentity() const;
+  // The form a waiting sign-up sent, drawn back from what the sdk holds
+  // (SdkHost::WaitingSignUpOf), as the step opens with its form held.
+  void ShowWaitingCreateForm();
+  void ShowWaitingInstantForm();
+  // The sign-up steps' controls again while a call runs or a wait holds
+  // Continue (signUpTimer_), never their lines.
+  void RefreshSignUpControls();
+  void StartSignUpTimer();
+  // A step's progress while its flow's call runs: the ring, and "Still
+  // working" once it has run DefaultKeyedCallProgressSettings' while (owner
+  // decision 8; windows audit WIN-13). No timer here ends the call: the sdk's
+  // deadline does.
+  void RenderSignUpProgress(signup::SignUpFlow const& flow,
+                            std::optional<std::chrono::steady_clock::time_point>& startedAt,
+                            winrt::Microsoft::UI::Xaml::Controls::StackPanel const& progress,
+                            winrt::Microsoft::UI::Xaml::Controls::TextBlock const& stillWorking);
+  // Draw a step from its flow and the last answer: the controls the flow holds
+  // or allows, and the line it says.
+  void RenderCreateStep();
+  void RenderVerifyStep();
+  void RenderInstantStep();
+  // the instant step's controls alone, as its form changes
+  void RenderInstantControls();
   void SetWalletSignInEnabled(bool enabled);
   void ApplyWalletSignInResult(urnw::AuthResult const& result);
   // The one place bridge error tokens become display copy. Google's web flow
@@ -293,8 +350,6 @@ class LoginPage {
   std::string loginUserAuth_;      // the echoed user auth driving the current step
   bool discoveringLogin_ = false;  // authLogin discovery in flight
   CreateMode createMode_ = CreateMode::Password;  // what the create step submits
-  bool creatingNetwork_ = false;
-  bool verifying_ = false;
   bool newNetworkPending_ = false;  // see ConsumeNewNetwork
   bool verifyIsNewNetwork_ = false;  // the verify step follows a sign-up
   bool sendingReset_ = false;
@@ -332,7 +387,36 @@ class LoginPage {
 
   // seedphrase / instant-account step state (UI thread only)
   bool seedphraseLoggingIn_ = false;
-  bool creatingInstant_ = false;
+  // Finish signing in (RenderFinishSignIn): its client step runs, the line its
+  // last failure left, the hold after in_progress or retry_shortly, and the
+  // one-shot tick that draws it again when the hold ends
+  bool finishingSignIn_ = false;
+  winrt::hstring finishSignInError_;
+  apierror::RetryGate finishSignInGate_;
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer finishSignInTimer_{nullptr};
+  // The sign-up steps' flows and their sessions, made with the page; UI thread
+  // only. The last answer of each step's call is kept for the page's words
+  // (SignInFailureLine); the instant one without its phrase.
+  std::unique_ptr<SignUpSession> createSession_;
+  std::unique_ptr<SignUpSession> verifySession_;
+  std::unique_ptr<SignUpSession> instantSession_;
+  std::unique_ptr<signup::SignUpFlow> createFlow_;
+  std::unique_ptr<signup::SignUpFlow> verifyFlow_;
+  std::unique_ptr<signup::SignUpFlow> instantFlow_;
+  urnw::AuthResult createAnswer_;
+  urnw::AuthResult verifyAnswer_;
+  std::string instantAnswerError_;
+  std::string instantAnswerRefusalText_;
+  // the phrase sheet was confirmed: the instant step's next client step is
+  // the confirm's (ConfirmInstantAccount), every later one a retry
+  bool instantConfirmPending_ = false;
+  // a 1 s tick while a sign-up step's call runs or a wait holds its Continue
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer signUpTimer_{nullptr};
+  // when the create and instant steps' running calls started, for "Still
+  // working"
+  std::optional<std::chrono::steady_clock::time_point> createCallStartedAt_;
+  std::optional<std::chrono::steady_clock::time_point> instantCallStartedAt_;
+  apierror::KeyedCallProgressSettings progressSettings_ = apierror::DefaultKeyedCallProgressSettings();
   // what the title-bar account menu should offer (pushed by ApplyAccountIdentity)
   bool accountGuest_ = false;
   std::string accountNetworkName_;

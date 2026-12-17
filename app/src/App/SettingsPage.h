@@ -29,6 +29,7 @@
 #include "ServiceSetup.h"
 #include "SettingsSheets.h"
 #include "StatsSheets.h"
+#include "StillWorkingLine.h"  // "Still working" under Send while a feedback send runs long
 #include "SubscriptionState.h"
 #include "Theme.h"
 #include "UpdateChecker.h"
@@ -259,6 +260,12 @@ class SettingsPage {
   void SendProductUpdatesEmail(bool checked, std::string const& email);
   // The refusal line under the field, announced; hidden while empty.
   void ShowProductUpdatesError(winrt::hstring const& text);
+  // A change whose outcome was unknown, settled by the read after it
+  // (productupdates::UnconfirmedAfterReread): `rereadChecked` is the tick the
+  // read found, none when it failed. A read that shows the change drops the
+  // email row's line; otherwise the plain tick, whose row has no line, says
+  // on the snackbar that it couldn't confirm the change.
+  void SettleUnconfirmedProductUpdates(std::optional<bool> rereadChecked);
   // The prompt's visit, once the preferences are read: the row into view, and
   // the field focused when it takes an address.
   void RevealProductUpdates();
@@ -361,6 +368,9 @@ class SettingsPage {
   bool built_ = false;
   // a feedback send is out (FeedbackSendState.h)
   bool feedbackSending_ = false;
+  // "Still working" under Send while the send runs past the setting's while
+  // (owner decision 8): the markup's FeedbackStillWorkingText
+  urnw::StillWorkingLine feedbackStillWorking_;
   // the why= of the email link that opened the form (PrefillFromCampaign),
   // sent with the next feedback as its email reason and cleared once one is
   // sent; the sdk sends only the emails' reason ids, never free text
@@ -422,6 +432,10 @@ class SettingsPage {
   // "Connection reminders" (ReengageInApp.h). Written by each read of the
   // sdk's switch, so it has an echo guard (applyingConnectionReminders_).
   winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch connectionReminders_{nullptr};
+  // "Data and plan alerts" (DataPlanAlerts.h): whether the tray posts the low
+  // data and Pro ending notifications. One writer (this toggle) and one reader
+  // (AppController), so no echo guard either.
+  winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch dataPlanAlerts_{nullptr};
   // The "Update" value row in the Device pane's version section (beta spec §5):
   // the running build plus the last check's outcome. ApplyUpdateCheck is the
   // one writer — the checker is the one source of that state.
@@ -476,6 +490,9 @@ class SettingsPage {
   std::string networkName_;
   std::string deviceName_;
   std::vector<std::string> authTypes_;
+  // a remove whose call failed, said once the list read again does not show
+  // it gone (SignInMethodChange.h)
+  std::optional<std::string> unconfirmedRemove_;
   // the account's email sign-in (urnet::networkUserEmailSignIn), "" for none:
   // the email row offers Change email only with one
   std::string emailSignIn_;
@@ -495,6 +512,9 @@ class SettingsPage {
   // Counts the row's reads and changes; an answer for an older one (before a
   // newer read, a change or a sign-out) is dropped.
   uint64_t productUpdatesGeneration_ = 0;
+  // The tick a change asked for whose outcome was unknown, until the read
+  // after it settles it (SettleUnconfirmedProductUpdates); none otherwise.
+  std::optional<bool> productUpdatesUnconfirmed_;
   // Where a tick turned on now is turned on (ProductUpdatesSurface*): Settings,
   // or the prompt during the visit it opened.
   std::string productUpdatesSurface_ = urnet::ProductUpdatesSurfaceSettings;

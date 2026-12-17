@@ -18,7 +18,8 @@
 //                      the quote's countdown with Refresh quote (and Bitcoin's
 //                      confirmation note under it, or its awaiting line in
 //                      place of the expired copy), the sdk's status steps, the
-//                      wallets that work and Pay another way;
+//                      wallets that work, the refund code (RefundCodeBlock)
+//                      and Pay another way;
 //   CryptoAccountRows  the Account plan pane's rows: "Does not renew" under a
 //                      plan paid once in crypto, the crypto_term notice with
 //                      Renew, and "Payment in progress" for a saved invoice;
@@ -118,6 +119,44 @@ class PaymentMethodRow {
   std::shared_ptr<State> state_ = std::make_shared<State>();
 };
 
+// ---- the refund code (server shows_refund_code; ur.io RefundCode.jsx) -------------
+// A crypto payment's refund code (cryptopay::RefundCodeShows): the label
+// "Your refund code", the code in the fixed-width face, selectable, left to
+// right in every language and wrapping at any character, with Copy (Copied for
+// a moment, as the invoice's other Copy buttons), the one line on why to keep
+// it, and "Save as a text file": the system's save dialog, suggesting
+// URnetwork-refund-code.txt, writes the code after its label and that line, in
+// the app's language (cryptopay::RefundCodeFileText). Nothing is sent
+// anywhere, and the code is never logged. The invoice shows one, and the
+// upgrade sheet's success state another.
+class RefundCodeBlock {
+ public:
+  // The block, collapsed until Set gives it a code.
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel Build(
+      winrt::Microsoft::UI::Dispatching::DispatcherQueue const& queue);
+  // The code to show; "" collapses the block.
+  void Set(std::string const& code);
+  // the Copied feedback's timer, with its host
+  void Stop();
+
+ private:
+  struct State {
+    winrt::Microsoft::UI::Xaml::Controls::StackPanel root{nullptr};
+    winrt::Microsoft::UI::Xaml::Controls::TextBlock codeText{nullptr};
+    winrt::Microsoft::UI::Xaml::Controls::Button copy{nullptr};
+    winrt::Microsoft::UI::Xaml::Controls::Button save{nullptr};
+    // a save that did not write: the generic line, until the next try
+    winrt::Microsoft::UI::Xaml::Controls::TextBlock saveError{nullptr};
+    winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer copiedTimer{nullptr};
+    std::string code;
+    bool saving = false;  // the save dialog is up
+  };
+  // The save dialog, then the file, for the code shown now.
+  static winrt::fire_and_forget Save(std::shared_ptr<State> state);
+
+  std::shared_ptr<State> state_ = std::make_shared<State>();
+};
+
 // ---- the invoice (§6.2) --------------------------------------------------------
 class CryptoInvoicePanel {
  public:
@@ -196,6 +235,8 @@ class CryptoInvoicePanel {
     winrt::Microsoft::UI::Xaml::Controls::TextBlock walletsText{nullptr};
     winrt::Microsoft::UI::Xaml::Controls::TextBlock zcashNote{nullptr};
     winrt::Microsoft::UI::Xaml::Controls::TextBlock errorText{nullptr};
+    // the invoice's refund code, while open and once paid
+    RefundCodeBlock refundCode;
     winrt::Microsoft::UI::Xaml::Controls::Button payAnotherWay{nullptr};
     winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer copiedTimer{nullptr};
     std::function<void()>* onOpenWallet = nullptr;

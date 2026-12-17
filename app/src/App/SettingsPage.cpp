@@ -9,12 +9,14 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
 #include <winrt/Windows.Storage.h>
 #include <winrt/Windows.Storage.Pickers.h>
 
+#include "ApiErrorKindSdk.h"  // a keyed call's failure, by the sdk's kind
 #include "AppSplitPresentation.h"  // the App split rules row's line
 #include "BalanceSheets.h"  // SetMarkdownLinkText, for the community link rows
 #include "ClientEvents.h"
@@ -32,6 +34,7 @@
 #include "PaymentRefusal.h"
 #include "ProductUpdatesPresentation.h"
 #include "ReleaseNotes.h"  // the App version row's note (ReleaseNotesSheet)
+#include "SignInMethodChange.h"  // a removed sign-in method that did not go through
 #include "BittensorKeySheets.h"  // the sign-out warning while the key isn't backed up
 #include "Strings.h"
 #include "SubscriptionStateText.h"
@@ -62,6 +65,11 @@ static_assert(std::string_view(urnet::ProductUpdatesEmailErrorRateLimited) ==
 static_assert(std::string_view(urnet::ProductUpdatesEmailErrorEmailLogin) ==
               productupdates::kErrorEmailLogin);
 static_assert(std::string_view(urnet::ProductUpdatesEmailErrorFailed) == productupdates::kErrorFailed);
+static_assert(std::string_view(urnet::ProductUpdatesEmailErrorOutcomeUnknown) ==
+              productupdates::kErrorOutcomeUnknown);
+static_assert(std::string_view(urnet::ProductUpdatesEmailErrorNotSent) == productupdates::kErrorNotSent);
+static_assert(std::string_view(urnet::ProductUpdatesEmailErrorRetryShortly) ==
+              productupdates::kErrorRetryShortly);
 
 namespace {
 
@@ -180,7 +188,8 @@ hstring OptionalLine(const char* line) { return line ? Loc(line) : hstring{}; }
 SettingsPage::SettingsPage(winrt::URnetwork::implementation::MainWindow& window)
     : w_(window),
       snackbar_(window.SupportInfo(), window.DispatcherQueue()),
-      accountSnackbar_(window.AccountSnackbar(), window.DispatcherQueue()) {
+      accountSnackbar_(window.AccountSnackbar(), window.DispatcherQueue()),
+      feedbackStillWorking_(window.FeedbackStillWorkingText()) {
   // The Hotspot proxy sheet's snapshots, which SdkHost pushes on the
   // controller's thread or on its opener's: they hop through the dispatcher
   // like every SdkHost push, and resolve the window only on the UI side.
@@ -523,6 +532,17 @@ void SettingsPage::BuildGeneralSection(Panel const& host) {
                                    Loc("reengage_reminders_setting_description"));
   ApplyConnectionReminders();
   connectionReminders_.Toggled([this](auto const&, auto const&) { OnConnectionRemindersToggled(); });
+  // Data and plan alerts (owner, 2026-12-15; DataPlanAlerts.h): whether the
+  // tray posts its notification when today's free data is nearly used, or a
+  // year of Pro that does not renew is about to end. A local preference like
+  // the trial reminder's, in app_prefs.json, on by default; the notices on the
+  // connect column show either way, so this only silences the notification.
+  dataPlanAlerts_ = ToggleRow(card, Loc("settings_data_plan_alerts"),
+                              Loc("settings_data_plan_alerts_description"));
+  dataPlanAlerts_.IsOn(urnw::pages::DataPlanAlertsOn());
+  dataPlanAlerts_.Toggled([this](auto const&, auto const&) {
+    urnw::pages::SetDataPlanAlertsOn(dataPlanAlerts_.IsOn());
+  });
 
   // Launch URnetwork on system startup, as on macOS (owner decision,
   // 2026-10-05): this installation's own registration with Windows, so it
@@ -942,11 +962,12 @@ void SettingsPage::BuildConnectionsSection(Panel const& host) {
   hotspotProxy.root.Click([this](auto const&, auto const&) { ShowHotspotProxySheet(); });
   card.Children().Append(hotspotProxy.root);
 
-  // Cloud proxies. The app has no protocol switch, so WireGuard, SOCKS and
-  // HTTPS proxies are created on ur.io, and this row opens that page in the
-  // browser (CloudProxyLink.h).
-  auto proxies = kit::MakePaneTwoLineRowButton(Loc("use_wireguard_socks_https_proxy"),
-                                               Loc("use_wireguard_socks_https_proxy_note"));
+  // Cloud proxies, named for what they are for ("Use on a TV, console or
+  // router", owner 2026-12-15). The app has no protocol switch, so WireGuard,
+  // SOCKS and HTTPS proxies are created on ur.io, and this row opens that page
+  // in the browser (CloudProxyLink.h).
+  auto proxies = kit::MakePaneTwoLineRowButton(Loc("use_on_tv_console_router"),
+                                               Loc("use_on_tv_console_router_note"));
   proxies.root.Click([this](auto const&, auto const&) { OpenCloudProxies(); });
   card.Children().Append(proxies.root);
 
@@ -1388,6 +1409,7 @@ void SettingsPage::ResetForSignOut() {
   // account's and is dropped, and its address leaves the field.
   ++productUpdatesGeneration_;
   productUpdatesChanging_ = false;
+  productUpdatesUnconfirmed_.reset();
   productUpdatesView_ = urnet::ProductUpdatesView{};
   productUpdatesEmailShown_ = hstring{};
   EndProductUpdatesPromptVisit();
@@ -1521,6 +1543,15 @@ void SettingsPage::LoadNetworkUser() {
       auto self = weak.get();
       if (!self) return;
       auto& page = self->settings();
+      // a remove whose call failed: said only when the list doesn't show it
+      // gone (SignInMethodChange.h)
+      if (auto unconfirmed = std::exchange(page.unconfirmedRemove_, std::nullopt)) {
+        const bool listed =
+            std::find(methods.begin(), methods.end(), *unconfirmed) != methods.end();
+        const signinmethod::Words words =
+            signinmethod::WordsAfterReread(signinmethod::Change::Remove, !failed, listed);
+        if (words.key) page.settingsSnackbar().Show(Loc(words.key), InfoBarSeverity::Warning);
+      }
       if (failed) {
         page.authTypes_.clear();
         page.emailSignIn_.clear();
@@ -1644,6 +1675,7 @@ void SettingsPage::LoadPreferences() {
             auto& page = self->settings();
             if (generation != page.productUpdatesGeneration_) return;
             ApplyFieldState(page.productUpdatesState_, FieldState::Failed);
+            page.SettleUnconfirmedProductUpdates(std::nullopt);
             if (page.revealProductUpdates_) page.RevealProductUpdates();
           });
           return;
@@ -1668,6 +1700,7 @@ void SettingsPage::LoadPreferences() {
           // a newer read, a change or a sign-out since: the answer is stale
           if (generation != page.productUpdatesGeneration_) return;
           page.ApplyProductUpdatesView(view);
+          page.SettleUnconfirmedProductUpdates(view.Checked);
           page.productUpdatesState_.Text(L"");  // the toggle itself is the state now
           if (page.revealProductUpdates_) page.RevealProductUpdates();
         });
@@ -1901,9 +1934,12 @@ void SettingsPage::OnProductUpdatesToggled() {
       args, [queue, weak, allow](std::optional<urnet::AccountPreferencesSetResult> result,
                                  std::optional<std::string> err) {
         // The plain tick's change is refused only by a transport failure, so a
-        // result with no transport error is the whole success test.
+        // result with no transport error is the whole success test. The
+        // failure's kind is read here, on the sdk's thread, never its text.
         const bool ok = !err && result.has_value();
-        queue.TryEnqueue([weak, ok, allow] {
+        const apierror::ApiFailure failure = apierror::FailureOf(err);
+        const productupdates::TickAnswer answer = productupdates::TickAnswerFor(ok, failure.kind);
+        queue.TryEnqueue([weak, ok, allow, answer] {
           auto self = weak.get();
           if (!self) return;
           auto& page = self->settings();
@@ -1912,14 +1948,25 @@ void SettingsPage::OnProductUpdatesToggled() {
             page.productUpdatesView_.Checked = allow;
             return;
           }
+          // The change may have taken effect (the sdk's kind, never "failed"):
+          // the switch stays, the read shows what the server keeps, and the
+          // snackbar says it couldn't confirm only if that isn't the change.
+          if (answer.reread) {
+            page.productUpdatesUnconfirmed_ = allow;
+            page.LoadPreferences();
+            return;
+          }
           // Snap back to what the server still holds, and SAY WHY: a toggle
           // that silently returns to its old position reads as a broken
           // control rather than as a failed write.
-          page.applyingPreference_ = true;
-          page.productUpdates_.IsOn(!allow);
-          page.applyingPreference_ = false;
-          page.settingsSnackbar().Show(Loc("couldnt_update_preferences"),
-                                       InfoBarSeverity::Error);
+          if (answer.snapBack) {
+            page.applyingPreference_ = true;
+            page.productUpdates_.IsOn(!allow);
+            page.applyingPreference_ = false;
+          }
+          if (answer.lineKey) {
+            page.settingsSnackbar().Show(Loc(answer.lineKey), InfoBarSeverity::Error);
+          }
         });
       });
 }
@@ -2041,11 +2088,15 @@ void SettingsPage::SendProductUpdatesEmail(bool checked, std::string const& emai
   auto queue = w_.DispatcherQueue();
   auto weak = w_.get_weak();
   Sdk().api().accountPreferencesUpdate(
-      args, [queue, weak, generation](std::optional<urnet::AccountPreferencesSetResult> result,
-                                      std::optional<std::string> err) {
+      args, [queue, weak, generation, checked](
+                std::optional<urnet::AccountPreferencesSetResult> result,
+                std::optional<std::string> err) {
         const bool reached = !err && result.has_value();
+        // the failure's kind, read here on the sdk's thread; its text is for the log
+        const apierror::ApiFailure failure = apierror::FailureOf(err);
         if (!reached) {
-          LogWarn("settings: accountPreferencesUpdate failed: {}", err ? *err : std::string("no result"));
+          LogWarn("settings: accountPreferencesUpdate failed ({}): {}", failure.kind,
+                  err ? *err : std::string("no result"));
         }
         std::string code;
         std::optional<urnet::ProductUpdatesView> view;
@@ -2059,8 +2110,8 @@ void SettingsPage::SendProductUpdatesEmail(bool checked, std::string const& emai
           if (!code.empty()) LogInfo("settings: the product updates change was refused: {}", code);
         }
         const productupdates::ChangeAnswer answer =
-            productupdates::AnswerFor(reached, view.has_value(), code);
-        queue.TryEnqueue([weak, generation, answer, view] {
+            productupdates::AnswerFor(reached, view.has_value(), code, failure.kind);
+        queue.TryEnqueue([weak, generation, answer, view, checked] {
           auto self = weak.get();
           if (!self) return;
           auto& page = self->settings();
@@ -2081,9 +2132,28 @@ void SettingsPage::SendProductUpdatesEmail(bool checked, std::string const& emai
           page.ShowProductUpdatesError(OptionalLine(answer.errorKey));
           // the prompt's visit began while the change was out, so no read ran
           if (page.revealProductUpdates_) page.RevealProductUpdates();
+          // an unknown outcome: the read below shows what's saved, and drops
+          // the line if that is the change
+          if (answer.unconfirmed) page.productUpdatesUnconfirmed_ = checked;
           if (answer.reread) page.LoadPreferences();
         });
       });
+}
+
+void SettingsPage::SettleUnconfirmedProductUpdates(std::optional<bool> rereadChecked) {
+  if (!productUpdatesUnconfirmed_) return;
+  const bool requested = *productUpdatesUnconfirmed_;
+  productUpdatesUnconfirmed_.reset();
+  const bool unconfirmed = productupdates::UnconfirmedAfterReread(requested, rereadChecked);
+  if (productUpdatesView_.ShowsEmail) {
+    // the email row's line went up with the answer: the read showed the change
+    if (!unconfirmed) ShowProductUpdatesError(hstring{});
+    return;
+  }
+  if (unconfirmed) {
+    settingsSnackbar().Show(Loc(productupdates::ErrorKeyFor(productupdates::kErrorOutcomeUnknown)),
+                            InfoBarSeverity::Warning);
+  }
 }
 
 void SettingsPage::ShowProductUpdatesError(hstring const& text) {
@@ -2171,19 +2241,37 @@ void SettingsPage::RemoveAuth(std::string const& authType) {
   args.auth_type = authType;
   auto queue = w_.DispatcherQueue();
   auto weak = w_.get_weak();
-  Sdk().api().removeAuth(args, [queue, weak](std::optional<urnet::RemoveAuthResult> result,
-                                             std::optional<std::string> err) {
-    std::string error;
-    if (result && result->error) error = result->error->message;
-    else if (err) error = *err;
-    queue.TryEnqueue([weak, error] {
+  Sdk().api().removeAuth(args, [queue, weak, authType](std::optional<urnet::RemoveAuthResult> result,
+                                                       std::optional<std::string> err) {
+    // the change's failure, read here: the refusal's words, the call's kind
+    // (SignInMethodChange.h)
+    signinmethod::Failure failure;
+    if (result && result->error) {
+      failure.refused = true;
+      failure.refusalMessage = result->error->message;
+      failure.refusalWords = urnet::signInRefusalText(failure.refusalMessage);
+    } else if (err) {
+      failure.kind = apierror::FailureOf(err).kind;
+      failure.callText = *err;
+    }
+    const bool failed = failure.refused || !failure.kind.empty();
+    queue.TryEnqueue([weak, failed, failure, authType] {
       auto self = weak.get();
       if (!self) return;
       auto& page = self->settings();
-      if (!error.empty()) {
+      if (failed) {
         // apple assigns this to a property nothing renders; here it is said out
         // loud, because "the row is still there" is not a diagnosis.
-        page.settingsSnackbar().Show(winrt::to_hstring(error), InfoBarSeverity::Error);
+        const signinmethod::Words words =
+            signinmethod::WordsFor(signinmethod::Change::Remove, failure);
+        if (words.recheck) {
+          // said once the list read again shows whether it went
+          page.unconfirmedRemove_ = authType;
+        } else if (!words.text.empty()) {
+          page.settingsSnackbar().Show(winrt::to_hstring(words.text), InfoBarSeverity::Error);
+        } else if (words.key) {
+          page.settingsSnackbar().Show(Loc(words.key), InfoBarSeverity::Error);
+        }
       }
       page.LoadNetworkUser();  // re-read the list either way
     });
@@ -2206,17 +2294,22 @@ winrt::fire_and_forget SettingsPage::OpenCustomerPortal() {
   Sdk().api().stripeCreateCustomerPortal(
       args, [queue, weak](std::optional<urnet::StripeCreateCustomerPortalResult> result,
                           std::optional<std::string> err) {
-        std::string url, error;
+        std::string url;
         if (result && result->url) url = *result->url;
         // the server's refusal in this app's words (PaymentRefusal.h); a
-        // failure with no answer from the server keeps the sdk's words
+        // failure with no answer from the server by the sdk's kind, never its
+        // text (owner decision 5): busy, sign in again, else the generic line
         std::optional<PaymentRefusalText> refusal;
+        const char* failureKey = "something_went_wrong";
         if (result && result->error) {
           refusal = PaymentRefusalTextFor(*result->error, "something_went_wrong");
         } else if (err) {
-          error = *err;
+          LogWarn("settings: the customer portal could not be opened: {}", *err);
+          if (const char* shared = apierror::SharedKeyFor(apierror::FailureOf(err).kind)) {
+            failureKey = shared;
+          }
         }
-        queue.TryEnqueue([weak, url, refusal, error] {
+        queue.TryEnqueue([weak, url, refusal, failureKey] {
           auto window = weak.get();
           if (!window) return;
           auto& page = window->settings();
@@ -2231,9 +2324,7 @@ winrt::fire_and_forget SettingsPage::OpenCustomerPortal() {
                 InfoBarSeverity::Error);
             return;
           }
-          page.accountSnackbar_.Show(
-              error.empty() ? Loc("something_went_wrong") : winrt::to_hstring(error),
-              InfoBarSeverity::Error);
+          page.accountSnackbar_.Show(Loc(failureKey), InfoBarSeverity::Error);
         });
       });
   co_return;
@@ -2470,6 +2561,9 @@ winrt::fire_and_forget SettingsPage::ShowAddAuthSheet() {
     if (!addAuthSheet_->AddedMessageKey().empty()) {
       snackbar_.Show(Loc(addAuthSheet_->AddedMessageKey()), InfoBarSeverity::Success);
     }
+    // an add that may have gone through says to check the list: read it
+    // again either way
+    LoadNetworkUser();
   } catch (...) {
   }
   addAuthSheet_.reset();
@@ -2743,6 +2837,9 @@ void SettingsPage::OnSendFeedback(IInspectable const&, RoutedEventArgs const&) {
   const std::string sentText = text;
 
   SetFeedbackSending(true);
+  // the send is keyed: the sdk retries it for up to a minute, and the form
+  // says it is still working after a while (owner decision 8)
+  feedbackStillWorking_.Start();
   auto queue = w_.DispatcherQueue();
   auto weak = w_.get_weak();
   Sdk().api().sendFeedback(
@@ -2754,21 +2851,31 @@ void SettingsPage::OnSendFeedback(IInspectable const&, RoutedEventArgs const&) {
         // turned a 401 into "Thanks for the feedback!".
         const std::string errorKind = urnet::feedbackSendErrorKindFor(result, err.value_or(""));
         const bool ok = errorKind.empty();
-        if (!ok) LogWarn("settings: sendFeedback failed: {} ({})", errorKind, err.value_or(""));
+        // the sdk's kind of the call's failure, read here on the sdk's thread
+        // (the feedback's own kind above folds every call failure into one)
+        const apierror::ApiFailure failure = apierror::FailureOf(err);
+        const FeedbackSendFailure failureLine = FeedbackSendFailureFor(failure.kind);
+        if (!ok) {
+          LogWarn("settings: sendFeedback failed: {} {} ({})", errorKind, failure.kind,
+                  err.value_or(""));
+        }
         // The SERVER's feedback id is what ties an upload to the report support
         // will actually read. A client-minted id correlates with nothing.
         std::string feedbackId;
         if (ok && result->feedback_id) feedbackId = *result->feedback_id;
-        queue.TryEnqueue([weak, ok, attachLogs, feedbackId, sentRating, sentText,
+        queue.TryEnqueue([weak, ok, failureLine, attachLogs, feedbackId, sentRating, sentText,
                           sentEmailReason] {
           auto self = weak.get();
           if (!self) return;
           auto& page = self->settings();
           page.SetFeedbackSending(false);
+          page.feedbackStillWorking_.Stop();
           if (!ok) {
             // every failure kind reads as the app's own line, never the
             // transport error's text (it used to show it raw)
-            page.settingsSnackbar().Show(Loc("error_sending_feedback"), InfoBarSeverity::Error);
+            page.settingsSnackbar().Show(Loc(failureLine.lineKey),
+                                         failureLine.unconfirmed ? InfoBarSeverity::Warning
+                                                                 : InfoBarSeverity::Error);
             return;
           }
           // the email's answer went with this feedback; a reason a newer link

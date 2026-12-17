@@ -74,6 +74,8 @@ var catalogLookupFunctionKinds = map[string]catalogLookupKind{
 	"MakeTextField": catalogLookupPlain,
 	"MakePicker":    catalogLookupPlain,
 	"ErrorKey":      catalogLookupPlain,
+	"KeyLine":       catalogLookupPlain, // the wallet disconnect sheet's line (WalletDisconnectFlow.h)
+	"ShowLine":      catalogLookupPlain,
 	"metric":        catalogLookupPlain,
 	"door":          catalogLookupPlain, // the Connect page's fold doors (ConnectPage.cpp)
 	"boolRow":       catalogLookupPlain,
@@ -97,6 +99,10 @@ var catalogLookupFunctionKinds = map[string]catalogLookupKind{
 	// the message the sdk names for a Solana wallet failure, with the generic
 	// wallet failure as the fallback (SolanaWalletPresentation.h)
 	"FailureTextFor": catalogLookupPlain,
+	// a call failure's line, with the screen's own line as the fallback
+	// (CallFailureWords.h; SettingsSheets.cpp)
+	"KeyOr":              catalogLookupPlain,
+	"CallFailureMessage": catalogLookupPlain,
 }
 
 // The lookups whose argument after the key is the English they render when the
@@ -121,6 +127,7 @@ var catalogFallbackFunctionNames = map[string]bool{
 // list's JSON is read by Common/ReleaseJson.h, outside the app.
 var catalogNonLookupFunctionReasons = map[string]string{
 	"IsMarkKey": "the sdk's icon key, which names a bundled coin mark (CryptoPayPresentation.h)",
+	"PrefInt":   "an app_prefs.json key, an integer preference of the data and plan alerts (AppController.cpp)",
 }
 
 // One lookup a source makes, at the line of its call.
