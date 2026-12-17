@@ -4326,15 +4326,15 @@ void SdkHost::SetAppSplitHandler(std::function<void()> h) {
   onAppSplit_ = std::move(h);
 }
 
-void SdkHost::AdoptAppSplit(const appsplit::State& state) {
-  if (serviceAppSplit_.exchange(state) == state) return;
-  if (state.availability == appsplit::Availability::Unavailable) {
+void SdkHost::AdoptAppSplit(const appsplit::State& split) {
+  if (serviceAppSplit_.exchange(split) == split) return;
+  if (split.availability == appsplit::Availability::Unavailable) {
     LogInfo("sdkhost: per-app split tunneling is unavailable on this PC ({}, Windows "
             "error {}): the App split rules sheet keeps the rules set and takes no new one",
-            appsplit::ToString(state.reason), state.error);
+            appsplit::ToString(split.reason), split.error);
   } else {
     LogInfo("sdkhost: per-app split tunneling is {} on this PC",
-            appsplit::ToString(state.availability));
+            appsplit::ToString(split.availability));
   }
   std::function<void()> tell;
   {
