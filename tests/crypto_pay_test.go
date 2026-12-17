@@ -39,6 +39,8 @@ var cryptoPayKeys = []string{
 	"crypto_term_ended_notice", "crypto_term_renew",
 	"crypto_invoice_send_exactly_to_address", "crypto_invoice_copy_address", "crypto_invoice_copy_amount",
 	"crypto_payment_in_progress", "crypto_does_not_renew",
+	// the refund code (server shows_refund_code; ur.io's wording)
+	"crypto_refund_code_label", "crypto_refund_code_why", "crypto_refund_code_save",
 }
 
 // The labels the sdk hands out with each tab and coin, a store key with its
@@ -306,17 +308,18 @@ func TestCryptoPayUpgradeSheetWiring(t *testing.T) {
 	requireCryptoPayOrder(t, "UpgradeSheet::RefuseCryptoStart", refuse,
 		"if(PurchaseRefusalFor(view.errorCode)==PurchaseRefusal::AddSignIn){RefuseForGuest();return;}",
 		"if(view.errorCode==cryptopay::kErrorAssetUnavailable){ResetPurchaseAffordances();methods_.SetUnavailable(purchaseMethod_);return;}",
-		`PaymentRefusalTextFor(view.errorCode,view.errorMessage,"something_went_wrong");`,
+		"constPaymentRefusalTextrefusal=CryptoInvoiceFailureTextFor(view.errorCode,view.errorMessage);",
 		"ShowCheckoutError(hstring{PaymentRefusalMessage(Localized(refusal.key),Widen(refusal.detail))});")
 
 	render := body("void UpgradeSheet::RenderInvoice(")
 	requireCryptoPayOrder(t, "UpgradeSheet::RenderInvoice", render,
 		"if(route==InvoiceRoute::None){ShowPage(Page::Products);ApplyPrices();return;}",
+		"cryptopay::CryptoInvoiceViewshown=view;shown.refundCode=keptRefund_.Apply(view);",
 		"if(route==InvoiceRoute::Paid){",
-		"invoiceView_.Render(view,false,{});",
+		"invoiceView_.Render(shown,false,{});",
 		"invoicePaid_=true;balance_.StartConfirmationPolling();",
 		"uriAllowed_=cryptopay::UriAllowed(view);",
-		"invoiceView_.Render(view,uriAllowed_,wallets_);")
+		"invoiceView_.Render(shown,uriAllowed_,wallets_);")
 
 	// only a uri the sdk's check passed reaches the OS, and its answer is read
 	open := body("winrt::fire_and_forget UpgradeSheet::OpenInWallet(")
@@ -491,6 +494,8 @@ func TestCryptoInvoiceStoreWiring(t *testing.T) {
 		"Close();",
 		"if(!queue_||!sdk_.apiReady()||!sdk_.IsLoggedIn()){",
 		"controller_.emplace(urnet::newCryptoInvoiceViewController(sdk_.api(),storage));",
+		// before anything can start an invoice: the invoice always shows its refund code
+		"controller_->setShowsRefundCode(true);",
 		"constuint64_tgeneration=++generation_;",
 		"sub_.emplace(controller_->addCryptoInvoiceListener([this,queue,alive,generation]{queue.TryEnqueue([this,alive,generation]{if(!*alive||generation!=generation_)return;Read();});}));",
 		"Resume();",
@@ -511,6 +516,294 @@ func TestCryptoInvoiceStoreWiring(t *testing.T) {
 		if regexp.MustCompile(`Log(Info|Warn|Error)\([^;]*view\.` + leak).MatchString(read) {
 			t.Errorf("CryptoInvoiceStore::Read logs the invoice's %s", leak)
 		}
+	}
+}
+
+// The refund code (owner 2026-12-16; server shows_refund_code, decision 31;
+// ur.io RefundCode.jsx): the store says the app shows it once, right after the
+// controller opens and before anything can start an invoice, and nowhere else
+// (never false); the adapter reads it; the invoice shows it in its own block
+// (the label, the code with Copy and Copied, why to keep it, Save as a text
+// file through the save dialog and the file text of
+// cryptopay::RefundCodeFileText) after the help and before Pay another way;
+// the upgrade sheet keeps it for the invoice on screen and shows the paid
+// invoice's again under the page after it (success, or the timeout while the
+// plan is read again), never a card's; and no log line or event carries it.
+func TestCryptoPayRefundCode(t *testing.T) {
+	// said once, by the store, true, before the first use of the controller
+	sayers := []string{}
+	for name, source := range appSourceFiles(t, ".cpp", ".h") {
+		code := cryptoPayCode(source)
+		if count := strings.Count(code, "setShowsRefundCode("); count > 0 {
+			sayers = append(sayers, name)
+			if name == "CryptoInvoice.cpp" && count != 1 {
+				t.Errorf("CryptoInvoice.cpp says %d times that the app shows the refund code; once, at the open", count)
+			}
+		}
+		if strings.Contains(code, "setShowsRefundCode(false)") {
+			t.Errorf("%s says the app does not show the refund code; every invoice it shows has the code", name)
+		}
+	}
+	if !slices.Equal(sayers, []string{"CryptoInvoice.cpp"}) {
+		t.Errorf("setShowsRefundCode is called in %v; only the store (CryptoInvoice.cpp) says it, once", sayers)
+	}
+	store := stripComments(readAppSource(t, "CryptoInvoice.cpp"))
+	start := cryptoPayCode(definitionBody(t, "CryptoInvoice.cpp", store, "void CryptoInvoiceStore::Start("))
+	said := strings.Index(start, "controller_->setShowsRefundCode(true);")
+	opened := strings.Index(start, "controller_.emplace(")
+	refused := strings.Index(start, "if(!*controller_){")
+	for name, used := range map[string]int{
+		"the listener": strings.Index(start, "addCryptoInvoiceListener("),
+		"the resume":   strings.Index(start, "Resume();"),
+		"the running":  strings.Index(start, "ApplyRunning();"),
+	} {
+		if said < 0 || opened < 0 || refused < 0 || !(opened < refused && refused < said && said < used) {
+			t.Errorf("CryptoInvoiceStore::Start: setShowsRefundCode(true) is not between the controller's open and %s", name)
+		}
+	}
+	// a start needs the controller, which only Start opens: no start before the store says it
+	if strings.Contains(start, "startInvoice(") {
+		t.Error("CryptoInvoiceStore::Start starts an invoice itself")
+	}
+
+	// the adapter reads the state's code
+	requireCryptoPay(t, "StateFromSdk", cryptoPayCode(definitionBody(t, "CryptoPaySdk.h",
+		stripComments(readAppSource(t, "CryptoPaySdk.h")), "inline CryptoInvoiceView StateFromSdk(")),
+		"view.refundCode=state.refund_code;")
+
+	// the rule and the file are the presentation's
+	presentation := cryptoPayCode(stripComments(readAppSource(t, "CryptoPayPresentation.h")))
+	requireCryptoPay(t, "CryptoPayPresentation.h", presentation,
+		`inlineconstexprconstchar*kRefundCodeFileStem="URnetwork-refund-code";`,
+		`inlineconstexprconstchar*kRefundCodeFileExtension=".txt";`,
+		`returnlabel+":"+code+"\n\n"+why+"\n";`,
+		"return(route==InvoiceRoute::Open||route==InvoiceRoute::Paid)&&!view.refundCode.empty();",
+		"display.showRefundCode=RefundCodeShows(view);")
+
+	views := stripComments(readAppSource(t, "CryptoPayViews.cpp"))
+	body := func(signature string) string {
+		return cryptoPayCode(definitionBody(t, "CryptoPayViews.cpp", views, signature))
+	}
+	block := body("StackPanel RefundCodeBlock::Build(")
+	requireCryptoPayOrder(t, "RefundCodeBlock::Build", block,
+		`MakeCopyBlock(Loc("crypto_refund_code_label"),14,state.codeText,state.copy);`,
+		"state.codeText.FlowDirection(FlowDirection::LeftToRight);",
+		"CopyText(self->code);",
+		`self->copy.Content(winrt::box_value(Loc("crypto_invoice_copied")));`,
+		"self->copiedTimer.Start();",
+		`MakeText(Loc("crypto_refund_code_why"),`,
+		`state.save.Content(winrt::box_value(Loc("crypto_refund_code_save")));`,
+		"if(autoself=weak.lock())Save(self);",
+		`self->copy.Content(winrt::box_value(Loc("crypto_invoice_copy")));`)
+	requireCryptoPay(t, "RefundCodeBlock::Set", body("void RefundCodeBlock::Set("),
+		"state.codeText.Text(H(code));", "Show(state.root,!code.empty());")
+	save := body("winrt::fire_and_forget RefundCodeBlock::Save(")
+	requireCryptoPayOrder(t, "RefundCodeBlock::Save", save,
+		"if(!state||state->code.empty()||state->saving)co_return;",
+		`cryptopay::RefundCodeFileText(state->code,Narrow(Localized("crypto_refund_code_label")),Narrow(Localized("crypto_refund_code_why")));`,
+		"winrt::Windows::Storage::Pickers::FileSavePickerpicker;",
+		"picker.as<::IInitializeWithWindow>()->Initialize(owner);",
+		"picker.SuggestedFileName(H(cryptopay::kRefundCodeFileStem));",
+		"H(cryptopay::kRefundCodeFileExtension)",
+		"autofile=co_awaitpicker.PickSaveFileAsync();",
+		"if(file){",
+		"out.write(text.data(),")
+	// nothing leaves the device: no request, no clipboard, no launch from Save
+	for _, sent := range []string{"Launcher::", "Sdk()", "sdk_.", "CopyText(", "events"} {
+		if strings.Contains(save, sent) {
+			t.Errorf("RefundCodeBlock::Save names %s; the file is written on the device and nothing is sent", sent)
+		}
+	}
+
+	panelBuild := body("StackPanel CryptoInvoicePanel::Build(")
+	requireCryptoPayOrder(t, "CryptoInvoicePanel::Build", panelBuild,
+		"root.Children().Append(state.zcashNote);",
+		"root.Children().Append(state.errorText);",
+		"root.Children().Append(state.refundCode.Build(queue));",
+		"root.Children().Append(state.payAnotherWay);")
+	requireCryptoPayOrder(t, "CryptoInvoicePanel::Render", body("void CryptoInvoicePanel::Render("),
+		"Show(state.zcashNote,display.showZcashNote);",
+		"state.refundCode.Set(display.showRefundCode?display.refundCode:std::string());",
+		"Show(state.payAnotherWay,display.showPayAnotherWay);")
+	requireCryptoPay(t, "CryptoInvoicePanel::Stop", body("void CryptoInvoicePanel::Stop("),
+		"state_->refundCode.Stop();")
+
+	sheets := stripComments(readAppSource(t, "BalanceSheets.cpp"))
+	sheet := func(signature string) string {
+		return cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", sheets, signature))
+	}
+	requireCryptoPayOrder(t, "UpgradeSheet::Build", sheet("void UpgradeSheet::Build("),
+		"content.Children().Append(successPanel_);",
+		"content.Children().Append(timeoutPanel_);",
+		"content.Children().Append(paidRefund_.Build(dialog_.DispatcherQueue()));",
+		"content.Children().Append(invoicePanel_);",
+		"self->paidRefund_.Stop();")
+	requireCryptoPayOrder(t, "UpgradeSheet::RenderInvoice", sheet("void UpgradeSheet::RenderInvoice("),
+		"shown.refundCode=keptRefund_.Apply(view);",
+		"if(route==InvoiceRoute::Paid){",
+		"invoiceView_.Render(shown,false,{});",
+		"if(!shown.refundCode.empty())paidRefundCode_=shown.refundCode;",
+		"invoicePaid_=true;")
+	requireCryptoPayOrder(t, "UpgradeSheet::ShowPage", sheet("void UpgradeSheet::ShowPage("),
+		"constboolafterPaidInvoice=invoicePaid_&&(page==Page::Success||page==Page::TimedOut);",
+		"paidRefund_.Set(afterPaidInvoice?paidRefundCode_:std::string());")
+	// a new purchase forgets the last paid invoice's code
+	for _, signature := range []string{
+		"bool UpgradeSheet::ShowInvoiceInProgress(", "void UpgradeSheet::BeginCryptoInvoice(",
+		"void UpgradeSheet::PayAnotherWay(",
+	} {
+		requireCryptoPay(t, signature, sheet(signature), "invoicePaid_=false;paidRefundCode_.clear();")
+	}
+	// the success page never closes the sheet by itself
+	if strings.Contains(sheet("void UpgradeSheet::OnBalance("), "Hide()") {
+		t.Error("UpgradeSheet::OnBalance closes the sheet; the success page waits for the buyer, its refund code on it")
+	}
+
+	// never logged, never in an event, never sent
+	logged := regexp.MustCompile(`Log(Info|Warn|Error|Debug)\([^;]*(?i:refund)[^;]*;`)
+	for name, source := range appSourceFiles(t, ".cpp", ".h") {
+		code := stripComments(source)
+		for _, line := range logged.FindAllString(code, -1) {
+			if strings.Contains(line, "refundCode") || strings.Contains(line, "paidRefundCode_") ||
+				strings.Contains(line, "->code") || strings.Contains(line, ".code") {
+				t.Errorf("%s logs the refund code: %s", name, line)
+			}
+		}
+		if regexp.MustCompile(`events\(\)\.[A-Za-z]+\([^;]*[Rr]efund`).MatchString(code) ||
+			regexp.MustCompile(`events\.[A-Za-z]+\([^;]*[Rr]efund`).MatchString(code) {
+			t.Errorf("%s puts the refund code in an event", name)
+		}
+	}
+}
+
+// A coin's invoice credited while no upgrade sheet shows it (owner,
+// 2026-12-16, as Apple does): the window keeps the refund code from every
+// state the store publishes, before anything dismisses the invoice; once per
+// invoice (the store remembers which, and a sheet that showed it paid notes
+// it) the plan is read again at once, and with a code the upgrade sheet opens
+// on its success page with the code, as soon as no other sheet holds the
+// window; that sheet reports the purchase completed exactly once, through
+// ShowPage, and never closes by itself; a paid invoice without a code is only
+// read again, as before.
+func TestCryptoPayPaidAwayShowsTheRefundCode(t *testing.T) {
+	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
+	body := func(signature string) string {
+		return cryptoPayCode(definitionBody(t, "MainWindow.xaml.cpp", window, signature))
+	}
+	changed := body("void MainWindow::OnCryptoInvoiceChanged(")
+	requireCryptoPayOrder(t, "MainWindow::OnCryptoInvoiceChanged", changed,
+		"if(view.intentId.empty())cryptoRefundKept_=urnw::cryptopay::KeptRefundCode{};",
+		"conststd::stringrefundCode=cryptoRefundKept_.Apply(view);",
+		"if(upgradeSheet_)upgradeSheet_->OnInvoice(view);",
+		"urnw::cryptopay::PaidAwayActionFor(view,upgradeSheet_!=nullptr,invoices.PaidHandled(view.intentId),refundCode);",
+		"if(action==urnw::cryptopay::PaidAwayAction::None)return;",
+		"invoices.NotePaidHandled(view.intentId);",
+		"Balance().StartConfirmationPolling();",
+		"if(action==urnw::cryptopay::PaidAwayAction::ShowSuccess){pendingPaidInvoice_=view;pendingPaidRefundCode_=refundCode;ShowPendingCryptoPaidSuccess();}")
+	if strings.Contains(changed, "balanceReadForPaidIntent_") {
+		t.Error("MainWindow::OnCryptoInvoiceChanged keeps its own paid intent; once per invoice is the store's (PaidHandled)")
+	}
+	pending := body("void MainWindow::ShowPendingCryptoPaidSuccess(")
+	requireCryptoPayOrder(t, "MainWindow::ShowPendingCryptoPaidSuccess", pending,
+		"if(pendingPaidRefundCode_.empty())return;",
+		"if(!Sdk().IsLoggedIn()){pendingPaidRefundCode_.clear();",
+		"if(sheetOpen_||!content||!content.XamlRoot()){",
+		"paidSuccessRetry_.Start();return;}",
+		"pendingPaidRefundCode_.clear();",
+		"ShowCryptoPaidSuccess(std::move(paid),std::move(refundCode));")
+	show := body("winrt::fire_and_forget MainWindow::ShowCryptoPaidSuccess(")
+	requireCryptoPayOrder(t, "MainWindow::ShowCryptoPaidSuccess", show,
+		"if(sheetOpen_)co_return;",
+		"self->sheetOpen_=true;",
+		"self->upgradeSheet_=urnw::UpgradeSheet::CreateForPaidInvoice(Content().XamlRoot(),Sdk(),Balance(),urnw::pages::CryptoInvoice(),paid,refundCode);",
+		"co_awaitself->upgradeSheet_->Dialog().ShowAsync();",
+		"self->upgradeSheet_.reset();self->sheetOpen_=false;")
+	for where, code := range map[string]string{"OnCryptoInvoiceChanged": changed, "ShowPendingCryptoPaidSuccess": pending, "ShowCryptoPaidSuccess": show} {
+		if strings.Contains(code, "Hide()") || strings.Contains(code, "events()") {
+			t.Errorf("MainWindow::%s closes the success sheet or reports an event itself; the sheet waits for the buyer and reports once (ShowPage)", where)
+		}
+	}
+
+	sheets := stripComments(readAppSource(t, "BalanceSheets.cpp"))
+	sheet := func(signature string) string {
+		return cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", sheets, signature))
+	}
+	create := sheet("std::shared_ptr<UpgradeSheet> UpgradeSheet::CreateForPaidInvoice(")
+	requireCryptoPayOrder(t, "UpgradeSheet::CreateForPaidInvoice", create,
+		"autosheet=Make(root,sdk,balance,invoice,false);",
+		"sheet->invoiceResumed_=true;",
+		"if(cryptopay::IsCoin(paid.asset))sheet->purchaseMethod_=paid.asset;",
+		"if(0<paid.priceUsd)sheet->purchasePriceUsd_=paid.priceUsd;",
+		"sheet->invoicePaid_=true;sheet->paidRefundCode_=refundCode;",
+		"sheet->ShowPage(Page::Success);",
+		"returnsheet;")
+	for _, never := range []string{"EmitPurchase(", "Hide()", "StartInvoice(", "Dismiss()"} {
+		if strings.Contains(create, never) {
+			t.Errorf("UpgradeSheet::CreateForPaidInvoice names %s; its one completion is ShowPage's, it never closes or starts or dismisses anything", never)
+		}
+	}
+	// the completion is reported once, by the page that shows success
+	requireCryptoPay(t, "UpgradeSheet::ShowPage", sheet("void UpgradeSheet::ShowPage("),
+		`if(page==Page::Success&&page_!=Page::Success&&!purchaseEmitted_){purchaseEmitted_=true;EmitPurchase("completed");}`)
+	// the success page stays: a balance push moves only the waiting, timeout and paid invoice pages
+	requireCryptoPay(t, "UpgradeSheet::OnBalance", sheet("void UpgradeSheet::OnBalance("),
+		"if(page_!=Page::Waiting&&page_!=Page::TimedOut&&!paidInvoice)return;")
+	// a sheet that showed the invoice paid follows it up itself
+	requireCryptoPayOrder(t, "UpgradeSheet::RenderInvoice", sheet("void UpgradeSheet::RenderInvoice("),
+		"if(route==InvoiceRoute::Paid){",
+		"invoice_.NotePaidHandled(view.intentId);",
+		"invoicePaid_=true;")
+
+	store := cryptoPayCode(stripComments(readAppSource(t, "CryptoInvoice.h")))
+	requireCryptoPay(t, "CryptoInvoice.h", store,
+		"voidNotePaidHandled(std::stringconst&intentId){if(!intentId.empty())paidHandled_.insert(intentId);}",
+		"boolPaidHandled(std::stringconst&intentId)const{returnpaidHandled_.count(intentId)!=0;}")
+	requireCryptoPayOrder(t, "CryptoInvoiceStore::Stop", cryptoPayCode(definitionBody(t, "CryptoInvoice.cpp",
+		stripComments(readAppSource(t, "CryptoInvoice.cpp")), "void CryptoInvoiceStore::Stop(")),
+		"if(signedOut){", "paidHandled_.clear();")
+}
+
+// The Pro celebration waits while a coin invoice's refund code is on screen
+// (owner, 2026-12-16; parity with ur.io, Apple and Android): the plan is read
+// at once, but the flight plays only once the sheet that shows the code
+// closes, from every place an upgrade sheet closes; a sign-out drops it, and
+// with it a success sheet still to open; without a code it plays at once.
+func TestCryptoPayRefundCodeHoldsTheProCelebration(t *testing.T) {
+	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
+	body := func(signature string) string {
+		return cryptoPayCode(definitionBody(t, "MainWindow.xaml.cpp", window, signature))
+	}
+	requireCryptoPay(t, "MainWindow::OnBalance", cryptoPayCode(window),
+		"if(becamePro&&proCelebrationHold_.PlayOnPro(ProCelebrationWaits()))LaunchProCelebration();")
+	if strings.Contains(cryptoPayCode(window), "if(becamePro)LaunchProCelebration();") {
+		t.Error("MainWindow::OnBalance plays the Pro celebration while a refund code may be on screen")
+	}
+	requireCryptoPay(t, "MainWindow::ProCelebrationWaits", body("bool MainWindow::ProCelebrationWaits("),
+		"returnurnw::cryptopay::HoldsProCelebration(upgradeSheet_&&upgradeSheet_->ShowsRefundCode(),!pendingPaidRefundCode_.empty());")
+	requireCryptoPay(t, "MainWindow::ReleaseProCelebration", body("void MainWindow::ReleaseProCelebration("),
+		"if(proCelebrationHold_.PlayOnClose(ProCelebrationWaits()))LaunchProCelebration();")
+	// every upgrade sheet's close releases it, after the sheet is gone
+	code := cryptoPayCode(window)
+	closes := strings.Count(code, "self->upgradeSheet_.reset();")
+	released := strings.Count(code, "self->upgradeSheet_.reset();self->sheetOpen_=false;self->ReleaseProCelebration();")
+	if closes == 0 || closes != released {
+		t.Errorf("%d of %d upgrade sheet closes release a held Pro celebration", released, closes)
+	}
+	requireCryptoPay(t, "MainWindow::ApplyAuthState", body("void MainWindow::ApplyAuthState("),
+		"if(!loggedIn){proCelebrationHold_.Drop();pendingPaidRefundCode_.clear();")
+
+	header := cryptoPayCode(stripComments(readAppSource(t, "BalanceSheets.h")))
+	requireCryptoPay(t, "UpgradeSheet::ShowsRefundCode", header,
+		"boolShowsRefundCode()const{return(invoicePaid_&&!paidRefundCode_.empty())||(page_==Page::Invoice&&!shownRefundCode_.empty());}")
+	sheets := stripComments(readAppSource(t, "BalanceSheets.cpp"))
+	requireCryptoPayOrder(t, "UpgradeSheet::RenderInvoice", cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", sheets,
+		"void UpgradeSheet::RenderInvoice(")),
+		"shown.refundCode=keptRefund_.Apply(view);",
+		"shownRefundCode_=shown.refundCode;",
+		"if(route==InvoiceRoute::Paid){")
+	// the sheet never plays or holds the flight itself: the window does
+	if strings.Contains(cryptoPayCode(sheets), "LaunchProCelebration") {
+		t.Error("BalanceSheets.cpp plays the Pro celebration; the window holds and releases it")
 	}
 }
 
@@ -749,8 +1042,12 @@ func TestCryptoPaySdkIsReadInOnePlace(t *testing.T) {
 		".no_payment_link_note_key", ".confirmations_required",
 		// Bitcoin's confirmation grace (mmm/BTCPAY.md §16.8)
 		".awaiting_confirmation", ".confirmation_note_key", ".awaiting_confirmation_note_key",
+		// the refund code
+		".refund_code",
 	}
-	storeOnly := []string{"urnet::newCryptoInvoiceViewController(", "urnet::CryptoInvoiceViewController"}
+	storeOnly := []string{"urnet::newCryptoInvoiceViewController(", "urnet::CryptoInvoiceViewController",
+		// the app shows the refund code: said once, by the store, at the open
+		"setShowsRefundCode("}
 	for name, source := range appSourceFiles(t, ".cpp", ".h") {
 		code := stripComments(source)
 		for _, call := range adapterOnly {

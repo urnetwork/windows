@@ -1355,6 +1355,16 @@ HyperlinkButton MakeDnsLink(hstring const& label, hstring const& url) {
 
 }  // namespace
 
+winrt::hstring DnsResolverPostQuantumText(std::string const& dohUrl) {
+  static std::atomic<bool> logged{false};
+  const std::string key = urnw::ReadSdkList(logged, "getDnsResolverPostQuantumKey",
+                                            [&]() -> std::optional<std::string> {
+                                              return urnet::getDnsResolverPostQuantumKey(dohUrl);
+                                            })
+                              .value_or(std::string());
+  return DnsKeyText(dnspresets::Known(key, dnspresets::kPostQuantumKeys));
+}
+
 std::shared_ptr<DnsEditorSheet> DnsEditorSheet::Create(
     XamlRoot const& root, SdkHost& sdk,
     std::optional<urnet::DnsResolverSettings> const& current,
@@ -1612,6 +1622,10 @@ void DnsEditorSheet::BuildPick(StackPanel const& parent, urnet::DnsPick const& p
   const hstring copy = DnsKeyText(dnspresets::Known(pick.CopyKey, dnspresets::kPickCopyKeys),
                                   pick.Kind == urnet::DnsPickKindRegional ? country : provider);
   if (!copy.empty()) text.Children().Append(MakeText(copy, 12, MutedBrush(), true));
+  // a preset whose resolvers are not post-quantum says so
+  const hstring postQuantum =
+      DnsKeyText(dnspresets::Known(pick.PostQuantumKey, dnspresets::kPostQuantumKeys));
+  if (!postQuantum.empty()) text.Children().Append(MakeText(postQuantum, 12, MutedBrush(), true));
   RadioButton radio;
   radio.GroupName(L"urnwDnsPick");
   radio.Content(text);
@@ -2376,8 +2390,21 @@ void DnsEditorSheet::RenderListRows(ListUi& list) {
     text.FontFamily(FontFamily(L"Consolas"));
     text.VerticalAlignment(VerticalAlignment::Center);
     text.TextTrimming(TextTrimming::CharacterEllipsis);
-    Grid::SetColumn(text, 0);
-    row.Children().Append(text);
+    // a DoH server whose resolver is not post-quantum shows its label under
+    // the url
+    const hstring postQuantum = list.doh ? DnsResolverPostQuantumText(value) : hstring{};
+    if (postQuantum.empty()) {
+      Grid::SetColumn(text, 0);
+      row.Children().Append(text);
+    } else {
+      StackPanel cell;
+      cell.Spacing(1);
+      cell.VerticalAlignment(VerticalAlignment::Center);
+      cell.Children().Append(text);
+      cell.Children().Append(MakeText(postQuantum, 11, MutedBrush(), true));
+      Grid::SetColumn(cell, 0);
+      row.Children().Append(cell);
+    }
     Button remove = MakeSubtleButton(L"✕");
     remove.FontSize(11);
     remove.Padding(Thickness{6, 2, 6, 2});

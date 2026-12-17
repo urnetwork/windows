@@ -278,6 +278,12 @@ winrt::hstring DnsKeyText(const char* known, const Args&... args) {
   }
 }
 
+// The label of a DoH server a user names whose resolver is not post-quantum
+// (the sdk's getDnsResolverPostQuantumKey, a table lookup with no I/O), or
+// empty when it settles on a hybrid key exchange or is not known: the DNS
+// editor's DoH rows and the bootstrap DoH servers show it.
+winrt::hstring DnsResolverPostQuantumText(std::string const& dohUrl);
+
 // A preset's name (DnsPreset.NameKey with NameProvider; the summary's and the
 // status's): the store's text of its key with the adblock provider's short
 // name, as it is, "AdGuard Family" (owner, 2026-11-09). The lines that name the

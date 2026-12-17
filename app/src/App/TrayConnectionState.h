@@ -79,6 +79,10 @@ struct Facts {
   std::string_view wfpState = "off";
   // the last teardown was the service's own failsafe stop
   bool failsafeStop = false;
+  // TunnelStatus::held_for_reconnect: a self-initiated teardown holds the floor
+  // while the session reconnects (owner rule, 2026-12-16), which reads as the
+  // connect in progress it is, not as the kill switch's block
+  bool heldForReconnect = false;
   // the last stats push's health since the last tunnel transition
   std::optional<health::State> health;
   // gesture::ActionIsDisconnect over the same status and health, the rule the
@@ -160,6 +164,16 @@ inline constexpr View Decide(const Facts& facts) {
         view.status != Status::Connected && view.status != Status::None) {
       view.status = Status::PostQuantumUnavailable;
     }
+    return view;
+  }
+  // A floor held for a reconnect (owner rule, 2026-12-16) reads as the connect
+  // in progress it is, never as the kill switch's block or the failsafe's stop.
+  if (facts.heldForReconnect && facts.tunnel != Tunnel::Stopping &&
+      facts.tunnel != Tunnel::Starting && !facts.connectHeld) {
+    const health::State attempt = facts.health.value_or(health::State::Connecting);
+    view.status = attempt == health::State::Evaluating ? Status::FindingProviders
+                  : attempt == health::State::Failed   ? Status::Failed
+                                                       : Status::Connecting;
     return view;
   }
   if (facts.tunnel == Tunnel::Starting || facts.connectHeld) {

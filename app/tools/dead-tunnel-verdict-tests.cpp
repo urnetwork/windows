@@ -1,8 +1,12 @@
 // Executable spec for the dead-tunnel failsafe's decision
-// (Service/DeadTunnelVerdict.h) on an account out of balance (owner decisions
-// 2026-10-02 and 2026-11-02): the session is never stopped by a rule about
-// traffic, its traffic stays captured, the banner and the tray notice tell the
-// user, and Disconnect is theirs to press. The watchdog itself needs Windows and
+// (Service/DeadTunnelVerdict.h). A connected session is never stopped by a rule
+// about traffic (owner rule, 2026-12-16; connect/CODESTYLE.md "Connected apps
+// hold traffic until a provider is available"): NoExit and NoInbound hold the
+// capture and reconnect, kill switch on or off, and only a wedged sdk is a
+// teardown. On an account out of balance (owner decisions 2026-10-02 and
+// 2026-11-02) the traffic rules do not even fire: its traffic stays captured,
+// the banner and the tray notice tell the user, and Disconnect is theirs to
+// press. The watchdog itself needs Windows and
 // the sdk, so Session below takes the steps its evaluator takes on a tick
 // (TunnelWatchdog::RunEvaluator; tests/dead_tunnel_verdict_test.go reads that they
 // are the ones it takes) over the readings the sdk gives such a session: a window
@@ -25,6 +29,7 @@
 #include "BalanceGate.h"
 #include "DataInfo.h"
 #include "DeadTunnelVerdict.h"
+#include "TeardownPolicy.h"
 
 using namespace urnw;
 
@@ -100,6 +105,12 @@ struct Session {
 
   void Sample() {
     if (!readings.answering) return;
+    // the reconnect a hold asked for (RunConnected): the device rebuilt its
+    // connection, which the sample reads as a new generation
+    if (reconnectRequested) {
+      reconnectRequested = false;
+      readings.generation += 1;
+    }
     proven = readings.proven;
     if (readings.proven > 0) lastProvenMillis = now;
     lastSampleMillis = now;
@@ -169,7 +180,8 @@ struct Session {
     return tick;
   }
 
-  // The elapsed time at the verdict and its reason, or -1 for none in `millis`.
+  // The elapsed time at the first verdict of either action and its reason, or
+  // -1 for none in `millis`. A hold is a verdict too: it reconnects the device.
   int64_t RunUntilDead(int64_t millis, DeadTunnelReason* reason = nullptr) {
     for (int64_t elapsed = kWatchdog.evaluateIntervalMillis; elapsed <= millis;
          elapsed += kWatchdog.evaluateIntervalMillis) {
@@ -184,6 +196,42 @@ struct Session {
 
   void Run(int64_t millis) {
     for (int64_t elapsed = 0; elapsed < millis; elapsed += kWatchdog.evaluateIntervalMillis) Step();
+  }
+
+  // The watch over a connected session, as RunEvaluator keeps it: a verdict
+  // whose action is a hold asks the sampler to reconnect the device (the next
+  // sample reads the rebuilt connection's new generation) and starts every
+  // window again; one whose action is Stop ends the watch. The elapsed time at
+  // a stop and its reason, or -1 for none.
+  int holds = 0;
+  int64_t firstHoldAt = -1;
+  int64_t shortestHoldGap = -1;
+  DeadTunnelReason firstHoldReason = DeadTunnelReason::None;
+  bool reconnectRequested = false;
+  int64_t RunConnected(int64_t millis, DeadTunnelReason* stopReason = nullptr) {
+    int64_t lastHoldAt = -1;
+    for (int64_t elapsed = kWatchdog.evaluateIntervalMillis; elapsed <= millis;
+         elapsed += kWatchdog.evaluateIntervalMillis) {
+      const Tick tick = Step();
+      const DeadTunnelAction action = DeadTunnelActionFor(tick.verdict.reason);
+      if (action == DeadTunnelAction::HoldAndReconnect) {
+        if (holds++ == 0) {
+          firstHoldAt = elapsed;
+          firstHoldReason = tick.verdict.reason;
+        }
+        if (lastHoldAt >= 0 && (shortestHoldGap < 0 || elapsed - lastHoldAt < shortestHoldGap))
+          shortestHoldGap = elapsed - lastHoldAt;
+        lastHoldAt = elapsed;
+        reconnectRequested = true;
+        Rebase();
+        continue;
+      }
+      if (action == DeadTunnelAction::Stop) {
+        if (stopReason != nullptr) *stopReason = tick.verdict.reason;
+        return elapsed;
+      }
+    }
+    return -1;
   }
 };
 
@@ -233,15 +281,18 @@ void TestOutOfBalanceIsNotStopped() {
   }
 }
 
-void TestInBalanceIsStoppedAsDocumented() {
+// In balance, the traffic rules fire at their windows; their action is a hold
+// and a reconnect, never a teardown, and no countdown warns of one.
+void TestInBalanceIsHeldAsDocumented() {
   {
     Session session;
     session.Sample();
     DeadTunnelReason reason = DeadTunnelReason::None;
     const int64_t at = session.RunUntilDead(kLong, &reason);
-    Check(at == kDead.deadSlowMillis && reason == DeadTunnelReason::NoExit,
-          "the same session in balance stops with NoExit, at its window");
-    Check(session.armedEver, "...and the countdown said so");
+    Check(at == kDead.deadSlowMillis && reason == DeadTunnelReason::NoExit &&
+              DeadTunnelActionFor(reason) == DeadTunnelAction::HoldAndReconnect,
+          "the same session in balance is held with NoExit, at its window");
+    Check(!session.armedEver, "...and no countdown warned of a teardown");
   }
   {
     Session session;
@@ -250,8 +301,57 @@ void TestInBalanceIsStoppedAsDocumented() {
     DeadTunnelReason reason = DeadTunnelReason::None;
     const int64_t at = session.RunUntilDead(kLong, &reason);
     Check(reason == DeadTunnelReason::NoInbound && at >= kDead.deadFastMillis &&
-              at <= kDead.deadFastMillis + kWatchdog.sampleIntervalMillis,
-          "the same session in balance that ran dead while up stops with NoInbound, at its window");
+              at <= kDead.deadFastMillis + kWatchdog.sampleIntervalMillis &&
+              DeadTunnelActionFor(reason) == DeadTunnelAction::HoldAndReconnect,
+          "the same session in balance that ran dead while up is held with NoInbound, at its window");
+  }
+}
+
+// THE OWNER'S RULE (2026-12-16): a connected session with no provider is held
+// for as long as it lasts and only reconnected, kill switch on or off. Before
+// it, the first of these verdicts tore the session down: with the kill switch
+// off to the ordinary route, with it on to Armed.
+void TestAConnectedSessionWithNoProviderIsHeldNeverStopped() {
+  {
+    Session session;
+    session.Sample();
+    DeadTunnelReason stopped = DeadTunnelReason::None;
+    Check(session.RunConnected(kLong, &stopped) == -1,
+          "a connected session with no provider is held, never stopped");
+    Check(session.firstHoldAt == kDead.deadSlowMillis &&
+              session.firstHoldReason == DeadTunnelReason::NoExit,
+          "...its first hold is NoExit's, at its window");
+    Check(session.holds >= 5, "...and the device is reconnected again while it lasts");
+    Check(session.shortestHoldGap >= kDead.deadSlowMillis,
+          "...no sooner than a whole window after the last reconnect");
+    Check(!session.armedEver, "...and no countdown ever warned of a teardown");
+    Check(balance::TrafficLineFor(/*sessionUp=*/true, /*routesInstalled=*/true,
+                                  /*firewallInForce=*/false) == balance::TrafficLine::Held,
+          "...so the app keeps saying the traffic is held, with the kill switch off");
+  }
+  {
+    Session session;
+    FormAndCarry(session);
+    LoseExits(session);
+    DeadTunnelReason stopped = DeadTunnelReason::None;
+    Check(session.RunConnected(kLong, &stopped) == -1,
+          "a connected session that lost every provider is held, never stopped");
+    Check(session.firstHoldReason == DeadTunnelReason::NoInbound,
+          "...its first hold is NoInbound's");
+    Check(session.holds >= 2 && session.shortestHoldGap >= kDead.deadFastMillis,
+          "...and it is reconnected again, no sooner than a window apart");
+  }
+  {
+    // the providers come back after a reconnect: nothing fires again
+    Session session;
+    session.Sample();
+    Check(session.RunConnected(kDead.deadSlowMillis + kWatchdog.evaluateIntervalMillis) == -1 &&
+              session.holds == 1,
+          "the first hold reconnects");
+    FormAndCarry(session);
+    const int holds = session.holds;
+    Check(session.RunConnected(kLong) == -1 && session.holds == holds,
+          "a reconnect that found providers carrying is not held again");
   }
 }
 
@@ -270,8 +370,9 @@ void TestTheBalanceReturning() {
           "...and the rule it kept back does not fire on that tick");
     DeadTunnelReason reason = DeadTunnelReason::None;
     const int64_t at = session.RunUntilDead(kLong, &reason);
-    Check(at == kDead.deadSlowMillis && reason == DeadTunnelReason::NoExit,
-          "...and a tunnel still dead a full window later is stopped");
+    Check(at == kDead.deadSlowMillis && reason == DeadTunnelReason::NoExit &&
+              DeadTunnelActionFor(reason) == DeadTunnelAction::HoldAndReconnect,
+          "...and a tunnel still dead a full window later is held and reconnected");
   }
   {
     Session session;
@@ -320,7 +421,7 @@ void TestAStaleOrMissingSignalKeepsTheHold() {
     DeadTunnelReason reason = DeadTunnelReason::None;
     Check(session.RunUntilDead(kLong, &reason) == kDead.deadSlowMillis &&
               reason == DeadTunnelReason::NoExit,
-          "...and that provider going silent is a dead tunnel in balance, stopped");
+          "...and that provider going silent is a dead tunnel in balance, held and reconnected");
   }
   {
     Session session;
@@ -407,8 +508,102 @@ void TestAHungSdkStillStops() {
               at <= kDead.sdkUnresponsiveMillis,
           std::string("a wedged sdk stops the session, ") +
               (outOfBalance ? "out of balance" : "in balance"));
+    Check(DeadTunnelActionFor(reason) == DeadTunnelAction::Stop,
+          "...through the teardown: the tunnel is not running, and the kill switch decides");
     Check(session.armedEver, "...with its countdown");
+    // and the watch over a connected session ends there, out of every hold
+    Session connected;
+    connected.readings.insufficientBalance = outOfBalance;
+    connected.Sample();
+    connected.Run(10000);
+    connected.readings.answering = false;
+    DeadTunnelReason stopped = DeadTunnelReason::None;
+    Check(connected.RunConnected(kLong, &stopped) > 0 &&
+              stopped == DeadTunnelReason::SdkUnresponsive,
+          "a wedged sdk still ends a held session's watch in the teardown");
   }
+}
+
+// What each verdict does, table by table (DeadTunnelActionFor).
+void TestTheActionTable() {
+  Check(DeadTunnelActionFor(DeadTunnelReason::NoExit) == DeadTunnelAction::HoldAndReconnect,
+        "NoExit holds and reconnects");
+  Check(DeadTunnelActionFor(DeadTunnelReason::NoInbound) == DeadTunnelAction::HoldAndReconnect,
+        "NoInbound holds and reconnects");
+  Check(DeadTunnelActionFor(DeadTunnelReason::SdkUnresponsive) == DeadTunnelAction::Stop,
+        "a wedged sdk stops the session");
+  Check(DeadTunnelActionFor(DeadTunnelReason::None) == DeadTunnelAction::None, "no verdict, nothing");
+  Check(DeadTunnelActionFor(static_cast<DeadTunnelReason>(99)) == DeadTunnelAction::HoldAndReconnect,
+        "an unknown reason holds, never stops");
+}
+
+// A held floor no app reconnects within two minutes is treated as the app
+// having quit (owner decision, 2026-12-16): kill switch off lifts it, on keeps
+// it armed (lockdown), the persistent floor following either way.
+void TestTheOrphanedHold() {
+  const TeardownSettings settings;
+  Check(settings.heldReconnectOrphanMillis == 120000, "the orphan window is two minutes");
+  Check(!HeldReconnectOrphaned(1000, 1000 + 119999, settings) &&
+            HeldReconnectOrphaned(1000, 1000 + 120000, settings),
+        "a hold nothing reconnects is released after two minutes, and not before");
+  Check(!HeldReconnectOrphaned(-1, 10'000'000, settings), "no hold is never orphaned");
+  const TeardownSettings instant{.heldReconnectOrphanMillis = 0};
+  Check(HeldReconnectOrphaned(5000, 5000, instant), "a zero window releases at once");
+  Check(FloorAfterOrphanedHold(/*killSwitchOn=*/false, /*policyInForce=*/true) ==
+            TeardownFloor::Lift,
+        "kill switch off lifts an orphaned hold, as the app quitting would");
+  Check(FloorAfterOrphanedHold(/*killSwitchOn=*/true, /*policyInForce=*/true) ==
+            TeardownFloor::Arm,
+        "kill switch on keeps an orphaned hold armed (lockdown)");
+  Check(!HeldForReconnect(TeardownKind::Disconnect,
+                          FloorAfterOrphanedHold(true, true)),
+        "a released hold is held for nothing any more");
+}
+
+// What a teardown leaves the firewall at, by who began it (TeardownPolicy.h;
+// owner rule, 2026-12-16: restarts the app or service starts on its own keep
+// traffic held). The failsafe's teardown is self-initiated: before the rule,
+// FailsafeFinalDisarm lifted the policy with the kill switch off.
+void TestTheTeardownFloor() {
+  for (const bool killSwitch : {false, true}) {
+    const std::string sw = killSwitch ? " (kill switch on)" : " (kill switch off)";
+    Check(FloorAfterTeardown(TeardownKind::SelfInitiated, killSwitch, true, true) ==
+              TeardownFloor::Arm,
+          "a self-initiated teardown of a captured session holds the floor" + sw);
+    Check(FloorAfterTeardown(TeardownKind::SelfInitiated, killSwitch, false, true) ==
+              TeardownFloor::Arm,
+          "...even with no policy installed yet, as long as it was captured" + sw);
+    Check(FloorAfterTeardown(TeardownKind::SelfInitiated, killSwitch, true, false) ==
+              TeardownFloor::Arm,
+          "...and with a policy but no routes" + sw);
+    Check(HeldForReconnect(TeardownKind::SelfInitiated, TeardownFloor::Arm),
+          "...and says the session is held for its reconnect" + sw);
+    Check(!HeldForReconnect(TeardownKind::Disconnect, TeardownFloor::Lift) &&
+              !HeldForReconnect(TeardownKind::Disconnect, TeardownFloor::Arm),
+          "the user's Disconnect holds nothing for a reconnect" + sw);
+  }
+  // LOCKDOWN (owner decision 2026-12-16, third round): Disconnect or quit with
+  // the switch on blocks until the user connects or turns the switch off.
+  Check(FloorAfterTeardown(TeardownKind::Disconnect, true, true, true) == TeardownFloor::Arm &&
+            FloorAfterTeardown(TeardownKind::Disconnect, true, false, true) == TeardownFloor::Arm,
+        "the user's Disconnect with the kill switch on holds the floor (lockdown)");
+  Check(FloorAfterTeardown(TeardownKind::Disconnect, false, true, true) == TeardownFloor::Lift,
+        "the user's Disconnect with the kill switch off lifts the policy");
+  Check(FloorAfterTeardown(TeardownKind::Disconnect, true, false, false) == TeardownFloor::Lift,
+        "a Disconnect with nothing in force and nothing captured installs nothing");
+  Check(FloorAfterTeardown(TeardownKind::FailedStart, true, true, true) == TeardownFloor::Arm &&
+            FloorAfterTeardown(TeardownKind::FailedStart, true, false, true) == TeardownFloor::Arm,
+        "a failed start with the kill switch on arms the gap");
+  Check(FloorAfterTeardown(TeardownKind::FailedStart, false, true, true) == TeardownFloor::Lift,
+        "a failed start with the kill switch off lifts it");
+  Check(FloorAfterTeardown(TeardownKind::FailedStart, false, false, false) == TeardownFloor::Leave &&
+            FloorAfterTeardown(TeardownKind::SelfInitiated, false, false, false) ==
+                TeardownFloor::Leave,
+        "nothing in force and nothing captured is left alone");
+  Check(!HeldForReconnect(TeardownKind::FailedStart, TeardownFloor::Arm),
+        "a failed start's armed gap is the kill switch's, not a held reconnect");
+  Check(FloorAfterTeardown(static_cast<TeardownKind>(99), false, true, true) == TeardownFloor::Arm,
+        "an unknown teardown holds, never the clear");
 }
 
 void TestTheVerdictAlone() {
@@ -577,7 +772,7 @@ void TestTheClientLimitHoldEnding() {
     DeadTunnelReason reason = DeadTunnelReason::None;
     const int64_t at = session.RunUntilDead(kLong, &reason);
     Check(at == kDead.deadSlowMillis && reason == DeadTunnelReason::NoExit,
-          "...and a tunnel still dead a full window after the hold ended is stopped");
+          "...and a tunnel still dead a full window after the hold ended is held and reconnected");
   }
   {
     Session session;
@@ -691,7 +886,11 @@ void TestTheClientLimitHoldsTable() {
 
 int main() {
   TestOutOfBalanceIsNotStopped();
-  TestInBalanceIsStoppedAsDocumented();
+  TestInBalanceIsHeldAsDocumented();
+  TestAConnectedSessionWithNoProviderIsHeldNeverStopped();
+  TestTheActionTable();
+  TestTheTeardownFloor();
+  TestTheOrphanedHold();
   TestTheBalanceReturning();
   TestAStaleOrMissingSignalKeepsTheHold();
   TestTheBalanceUnknown();

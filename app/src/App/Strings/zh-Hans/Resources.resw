@@ -785,9 +785,17 @@
     <value>还有其他内容吗？</value>
     <comment>Header of the free-text box on the feedback form.</comment>
   </data>
+  <data name="api_error_busy" xml:space="preserve">
+    <value>服务当前繁忙。请稍后重试。</value>
+    <comment>Any screen, after an api call the sdk classifies as retry_shortly (ApiErrorKindFor: a 503, such as the idempotency store being unavailable): nothing ran. The action is held for the server's Retry-After, at least a few seconds, then may be tried again. Shared by every keyed and plain call.</comment>
+  </data>
   <data name="api_error_contact" xml:space="preserve">
     <value>如果问题仍然存在，请通过 {0} 联系我们，或加入我们的 {1} 获取直接支持。</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="api_error_sign_in_again" xml:space="preserve">
+    <value>请重新登录，然后再试一次。</value>
+    <comment>Any screen, after a call the sdk classifies as not_sent (ApiErrorKindFor), or when the app holds no network credential to send it with: nothing ran, and every retry fails the same way until the person signs in again.</comment>
   </data>
   <data name="api_keys_copied" xml:space="preserve">
     <value>已复制</value>
@@ -804,6 +812,10 @@
   <data name="api_keys_create_failed" xml:space="preserve">
     <value>无法创建 API 密钥。请重试。</value>
     <comment>API keys screen (Account &gt; API keys): shown when creating a new key failed.</comment>
+  </data>
+  <data name="api_keys_create_outcome_unknown" xml:space="preserve">
+    <value>无法确认 API 密钥是否已创建。如果列表中出现新密钥，其密钥值无法再次显示：请删除它并创建另一个。</value>
+    <comment>API keys screen (Account &gt; API keys): creating a key's outcome is unknown. The list is read again; a key the lost call made shows there, but its secret was only in the lost answer and can't be shown, so it should be deleted.</comment>
   </data>
   <data name="api_keys_created_at" xml:space="preserve">
     <value>创建于 {}</value>
@@ -990,6 +1002,14 @@
     <value>创建授权码</value>
     <comment>Used in Main/Account/Settings/AuthCodeCreate/AuthCodeCreate.swift.</comment>
   </data>
+  <data name="auth_code_create_failed" xml:space="preserve">
+    <value>无法创建授权码。请重试。</value>
+    <comment>Create auth code (a code to sign in another device, in Settings): a definitive failure (the sdk's failed kind).</comment>
+  </data>
+  <data name="auth_code_create_outcome_unknown" xml:space="preserve">
+    <value>无法确认授权码是否已创建。请再创建一个：未使用的授权码会自动过期。</value>
+    <comment>Create auth code (Settings, the sign-in code sheet, Manage subscription): the outcome is unknown. A code the lost call made expires unused, so making another is safe.</comment>
+  </data>
   <data name="auth_code_created" xml:space="preserve">
     <value>授权码已创建</value>
     <comment>Call to action</comment>
@@ -1021,6 +1041,10 @@
   <data name="auth_code_login_sheet_header" xml:space="preserve">
     <value>授权码登录</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
+  </data>
+  <data name="auth_code_outcome_unknown" xml:space="preserve">
+    <value>无法确认登录。授权码可能已被使用：请获取新的授权码后重试。</value>
+    <comment>Sign in with an auth code: the sign-in's outcome is unknown. A single-use code the first copy used is refused if sent again, so the field is cleared for a new code.</comment>
   </data>
   <data name="authentication" xml:space="preserve">
     <value>认证</value>
@@ -2017,8 +2041,8 @@
     <comment>Windows and Linux Connect page reason line when connecting failed.</comment>
   </data>
   <data name="conn_failsafe_armed" xml:space="preserve">
-    <value>如果很快仍没有任何流量通过，URnetwork 会自动关闭隧道，让你保持联网。</value>
-    <comment>Windows Connect page: sentence appended to the line above when the service will stop a tunnel that carries nothing. Linux Connect page: shown on its own on the notice line under the connect controls while no other notice is there.</comment>
+    <value>如果 URnetwork 很快仍无响应，连接会自动重启。重新连接之前，你的流量会一直被阻断。</value>
+    <comment>Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held).</comment>
   </data>
   <data name="conn_failsafe_blocked" xml:space="preserve">
     <value>隧道无法传输流量，因此 URnetwork 已将其关闭。断网保护已开启，因此在你重新连接或关闭断网保护之前，任何流量都不会离开这台电脑 — 没有发生任何泄漏。</value>
@@ -2372,9 +2396,45 @@
     <value>创建即时账户</value>
     <comment>A title for the screen where a user can create an instant account.</comment>
   </data>
+  <data name="create_instant_outcome_unknown" xml:space="preserve">
+    <value>无法确认您的账户是否已创建。请立即重试，不要更改任何内容：如果账户已创建，将显示它的助记词。</value>
+    <comment>Instant (recovery phrase) sign-up: the create's outcome is unknown (outcome_unknown or in_progress). The sdk resends the same sign-up for 4 minutes, so trying again with the form unchanged (it is locked to the first attempt's terms, product-updates switch and referral code) answers with the first account and its phrase; a changed form would make a second account.</comment>
+  </data>
+  <data name="create_instant_sign_in_changed" xml:space="preserve">
+    <value>登录状态已变更。请保存此助记词，以便访问已创建的账户。</value>
+    <comment>Instant (recovery phrase) sign-up, android and apple: the account was created, but the app's sign-in changed while the call ran (another sign-in started), so this device is not signed in to it. The phrase is still shown: it is the only way into the created account.</comment>
+  </data>
+  <data name="create_instant_unable_to_connect" xml:space="preserve">
+    <value>无法连接。请重试。</value>
+    <comment>Instant (recovery phrase) sign-up, android: the fallback line when the create failed (the sdk's failed kind) and the sign-in rule has no words of its own.</comment>
+  </data>
+  <data name="create_instant_waiting" xml:space="preserve">
+    <value>您的账户可能已经创建。要完成操作，请重试且不要更改任何内容：将显示它的助记词。</value>
+    <comment>Instant (recovery phrase) sign-up, as the screen opens: the sdk reports a sign-up still waiting to resume (pendingSignUp; on the web, the pending record shared by tabs). The form is locked to the waiting sign-up's terms, product-updates switch and referral code, and trying again finishes it and shows its phrase.</comment>
+  </data>
+  <data name="create_network_account_may_exist" xml:space="preserve">
+    <value>您的账户可能已经创建。请登录以继续。</value>
+    <comment>Sign-up with email, phone or single sign-on: a refusal (such as the network name taken) followed an unknown outcome on this screen, and the discovery sign-in found the account or could not tell. Shown as the app goes to that account's sign-in, or in place of the refusal.</comment>
+  </data>
+  <data name="create_network_client_failed" xml:space="preserve">
+    <value>您的账户已创建，但此设备未能完成登录。请重试。</value>
+    <comment>Sign-up of any kind (the instant one too, after its phrase was confirmed): the account was created, but the client step (registering this device) failed. Trying again, or Finish signing in, repeats only the client step with the saved account token, never the create.</comment>
+  </data>
   <data name="create_network_error" xml:space="preserve">
     <value>出了些问题。再试一次。</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="create_network_outcome_unknown" xml:space="preserve">
+    <value>无法确认您的账户是否已创建。请重试，不要更改任何内容：如果账户已创建，您将登录该账户。</value>
+    <comment>Sign-up with email or phone, single sign-on or a wallet: the create's outcome is unknown (outcome_unknown or in_progress). The sdk resends the same request for 4 minutes and the form is held (a wallet's signed request is kept and resent unchanged), so trying again answers with the first copy's account (for email or phone, its verification step).</comment>
+  </data>
+  <data name="create_network_waiting" xml:space="preserve">
+    <value>您的账户可能已经创建。要完成操作，请输入相同的密码并继续。</value>
+    <comment>Sign-up with email or phone, android, apple and ur.io, as the screen opens again: the sdk reports this address's sign-up still waiting to resume (pendingSignUp). The app does not keep the password, so the person enters the same one again; the other fields are held to the waiting sign-up.</comment>
+  </data>
+  <data name="create_network_wallet_sign_in_again" xml:space="preserve">
+    <value>您的账户可能已经创建。请使用钱包重新登录以继续。</value>
+    <comment>Wallet sign-up: a refusal followed an unknown outcome, or the sdk's 4-minute resume window has passed, so the account may exist. The wallet sign-in (a new challenge and signature) finds it.</comment>
   </data>
   <data name="created_auth_codes_expire_after_5_minutes" xml:space="preserve">
     <value>创建的授权码将在5分钟后失效</value>
@@ -2447,6 +2507,10 @@
   <data name="crypto_invoice_open_wallet" xml:space="preserve">
     <value>在钱包中打开</value>
     <comment>Crypto invoice: button that opens the payment request (address and exact amount) in a wallet app on this device.</comment>
+  </data>
+  <data name="crypto_invoice_outcome_unknown" xml:space="preserve">
+    <value>无法确认账单是否已开立。请重新开始：如果已开立，您会看到它。</value>
+    <comment>Paying with crypto (the upgrade, onboarding and introduction sheets, and ur.io's): the invoice start's outcome is unknown (the state's error code is outcome_unknown or in_progress). Starting again with the same asset and item returns the open invoice if one was made. Never show the state's error message with it.</comment>
   </data>
   <data name="crypto_invoice_pay_another_way" xml:space="preserve">
     <value>使用其他方式支付</value>
@@ -2531,6 +2595,18 @@
   <data name="crypto_payment_in_progress" xml:space="preserve">
     <value>付款进行中</value>
     <comment>Account screen and plan area: the label of the row or banner that reopens a crypto invoice (in any coin) saved on this device and not paid yet. Tapping it opens the invoice.</comment>
+  </data>
+  <data name="crypto_refund_code_label" xml:space="preserve">
+    <value>您的退款码</value>
+    <comment>Crypto invoice and the success view after a crypto payment: the heading above the payment's refund code (REFUND- and groups of four letters and digits), the value the buyer presents to claim a refund. The app tells the server it shows this code, and the server then unlinks the payment from the account once it is credited and final on its chain, so the code is the only way to a refund. Also the first line of the text file Save writes ("Your refund code: REFUND-…"). The same words as ur.io's refund code (buyData.refundCodeLabel).</comment>
+  </data>
+  <data name="crypto_refund_code_save" xml:space="preserve">
+    <value>保存为文本文件</value>
+    <comment>Crypto invoice and the success view after a crypto payment: the button under the refund code that saves it as a small text file (URnetwork-refund-code.txt, written on the device: the code after its label, then why to keep it). Nothing is sent anywhere. The same words as ur.io's (buyData.refundCodeSave).</comment>
+  </data>
+  <data name="crypto_refund_code_why" xml:space="preserve">
+    <value>请妥善保存。这是获得退款的唯一方式：付款最终确认后，它不会关联您的账户。</value>
+    <comment>Crypto invoice and the success view after a crypto payment: the line under the refund code that says why to keep it. Once the payment is credited and final on its chain, the server unlinks it from the account, so support can no longer find it by the account, and the code is the only way to claim a refund. Also the last line of the text file Save writes. The same words as ur.io's (buyData.refundCodeWhy); owner wording 2026-12-16.</comment>
   </data>
   <data name="crypto_status_confirming" xml:space="preserve">
     <value>确认中：{0}/{1}</value>
@@ -2687,6 +2763,18 @@
   <data name="data_limit_reached" xml:space="preserve">
     <value>已达到数据上限</value>
     <comment>Alert title and status line on the connect screen, and the title of a local notification, when the server refuses a paying account's connection because a data limit was reached (a per-device data cap or the plan's data), not because the account has no balance. Short.</comment>
+  </data>
+  <data name="data_low_body" xml:space="preserve">
+    <value>剩余 {0}。免费数据将在 {1} 后更新。UR Pro 每月额外提供 10 TiB。</value>
+    <comment>Body of the low-data banner (data_low_title), whose action is Get Pro. The notification has its own body without the Pro line (data_low_notification_body). {remaining} is the free data left today, preformatted with its unit (e.g. 1.2 GiB); {time} is the time left until the free data is granted again at 00:00 UTC, as a compact duration (e.g. 5h 12m), as in insufficient_balance_refreshes_in. Keep UR Pro and TiB as they are.</comment>
+  </data>
+  <data name="data_low_notification_body" xml:space="preserve">
+    <value>剩余 {0}。免费数据将在 {1} 后更新。</value>
+    <comment>Body of the low-data notification only (its title is data_low_title). The banner keeps data_low_body, with its Get Pro line; the notification states only the balance and the refresh time, with no Pro line (owner decision 12, 2026-12-16). {remaining} is the free data left today, preformatted with its unit (e.g. 1.2 GiB); {time} is the time left until the free data is granted again at 00:00 UTC, as a compact duration (e.g. 5h 12m), as in insufficient_balance_refreshes_in. It can show on a lock screen.</comment>
+  </data>
+  <data name="data_low_title" xml:space="preserve">
+    <value>今天的免费数据已用掉大部分</value>
+    <comment>Banner title for a free account when no more than 20% of today's free daily data is left, and the title of its optional local notification (at most once a day). Its action is Get Pro. Free accounts only.</comment>
   </data>
   <data name="data_usage" xml:space="preserve">
     <value>数据使用量</value>
@@ -4212,6 +4300,10 @@
     <value>最近的查询</value>
     <comment>DNS settings: heading of the live list of the DNS lookups this device made in the last few minutes, with their results, like the routing activity list of the split rules screen. A lookup is one DNS question an app asked, such as the address of a website.</comment>
   </data>
+  <data name="dns_not_post_quantum" xml:space="preserve">
+    <value>无后量子加密</value>
+    <comment>DNS settings: the label under a DNS preset, or a DNS over HTTPS server the user entered, whose servers do not use a post-quantum key exchange. With Post Quantum Encryption on, lookups through it still go out with a classical key exchange.</comment>
+  </data>
   <data name="dns_over_https" xml:space="preserve">
     <value>DNS over HTTPS</value>
     <comment>A label displayed in a row of a custom dns settings.</comment>
@@ -4652,6 +4744,14 @@
     <value>我们已向 {0} 和 {1} 各发送了一个验证码。</value>
     <comment>The email change sheet, second step: where the two codes went. The arguments are the current email, masked (j…@example.com), and the new email.</comment>
   </data>
+  <data name="email_change_confirm_again" xml:space="preserve">
+    <value>您的邮箱尚未更改。请重试：未使用的验证码仍然有效。</value>
+    <comment>Change email, entering the codes: the sdk's re-check after an unknown confirmation found the change still waiting. The codes step stays, with the sides the re-check confirmed marked done.</comment>
+  </data>
+  <data name="email_change_confirm_outcome_unknown" xml:space="preserve">
+    <value>暂时无法确认更改。请稍等片刻后重试：未使用的验证码仍然有效。</value>
+    <comment>Change email, entering the codes: the confirmation's outcome is unknown and the sdk's re-check could not tell. The codes step stays, the next attempt is held a few seconds, and a code the first copy did not use still works.</comment>
+  </data>
   <data name="email_change_done" xml:space="preserve">
     <value>您的邮箱现在是 {}。</value>
     <comment>The email change sheet, once both codes were confirmed. The argument is the new email.</comment>
@@ -4695,6 +4795,10 @@
   <data name="email_change_send_codes" xml:space="preserve">
     <value>发送验证码</value>
     <comment>The email change sheet, first step: the button that sends the two codes.</comment>
+  </data>
+  <data name="email_change_send_outcome_unknown" xml:space="preserve">
+    <value>无法确认验证码是否已发送。请查看收件箱，并稍等片刻再重新请求：新的请求会使第一批验证码失效。</value>
+    <comment>Change email, Send codes: the request's outcome is unknown and the sdk's re-check (the change's status) could not tell. Asking again starts a second change, which voids the codes already sent, so Send codes is held a few seconds; closing the sheet now cancels the change it may have left.</comment>
   </data>
   <data name="email_change_sign_in_required" xml:space="preserve">
     <value>请重新登录以更改邮箱。</value>
@@ -5188,17 +5292,13 @@
     <value>无法获取 IP</value>
     <comment>Browser extension popup, the IP line at its top, when the check of which IP address the browser's requests leave from failed. Short.</comment>
   </data>
-  <data name="extension_kill_switch_blocks_on_failure" xml:space="preserve">
-    <value>出现故障时阻断流量</value>
-    <comment>Browser extension popup, subtitle under the Kill switch toggle while it is on: if the proxy fails, the browser's traffic stops instead of going out without URnetwork. Short.</comment>
-  </data>
-  <data name="extension_kill_switch_may_leak_on_failure" xml:space="preserve">
-    <value>出现故障时流量可能泄漏</value>
-    <comment>Browser extension popup, subtitle under the Kill switch toggle while it is off (its default): if the proxy fails, the browser's traffic can go out without URnetwork. Short.</comment>
-  </data>
   <data name="extension_location_unchanged" xml:space="preserve">
     <value>浏览器仍连接到之前的位置。</value>
     <comment>Browser extension popup, under the reason a location change failed: the change did not happen, and the browser stays connected through the proxy and the location it had before.</comment>
+  </data>
+  <data name="extension_no_seal" xml:space="preserve">
+    <value>此扩展没有密封会话：连接终止于我们的服务器。如果设备能运行 URnetwork 应用，应用就是最私密的路径。</value>
+    <comment>Browser extension popup, under the status line while connected. The extension's traffic goes through a hosted HTTPS proxy, whose end of the connection runs inside the operator, so it has no sealed session; the native apps are the most private path. The same words as site_https_socks_no_seal and site_wireguard_no_seal. Keep URnetwork as is.</comment>
   </data>
   <data name="extension_out_of_data_alerts_note" xml:space="preserve">
     <value>数据用完时接收通知。</value>
@@ -5212,10 +5312,6 @@
     <value>代理已启用，但无法访问网络。</value>
     <comment>Browser extension popup, note under the button: the browser is set to the extension's proxy, but the popup's own IP check found three times running that requests do not leave through URnetwork.</comment>
   </data>
-  <data name="extension_proxy_fell_back" xml:space="preserve">
-    <value>代理已停止响应，因此扩展已将其关闭。在您重新连接之前，此浏览器的连接不经过 URnetwork。</value>
-    <comment>Browser extension popup, under the Connect button (status Disconnected): the proxy failed three health checks in a row with the kill switch off, so the extension took its proxy setting off, and the browser went back to its own connection (direct, or the proxy its own settings name). Keep URnetwork as is.</comment>
-  </data>
   <data name="extension_proxy_other_extension" xml:space="preserve">
     <value>另一个扩展正在控制此浏览器的代理设置，因此 URnetwork 无法连接。请关闭该扩展以使用 URnetwork。</value>
     <comment>Browser extension popup, under the button while the status line reads Another extension controls the proxy (extension_status_other_extension). Turning the other extension off is done in the browser's extension settings. Keep URnetwork as is.</comment>
@@ -5223,10 +5319,6 @@
   <data name="extension_proxy_policy" xml:space="preserve">
     <value>此浏览器的代理设置由政策管理，因此 URnetwork 无法连接。</value>
     <comment>Browser extension popup, under the button while the status line reads Proxy managed by policy (extension_status_proxy_policy). Keep URnetwork as is.</comment>
-  </data>
-  <data name="extension_proxy_unreachable_kill_switch" xml:space="preserve">
-    <value>代理无响应。在代理恢复响应之前，断网保护会让浏览器保持离线。</value>
-    <comment>Browser extension popup, under the Disconnect button while the status line reads Proxy not answering (extension_status_proxy_not_answering): why pages don't load. Translate kill switch as the kill_switch key does.</comment>
   </data>
   <data name="extension_setting_not_saved" xml:space="preserve">
     <value>无法保存该设置，因此设置未更改。请重试。</value>
@@ -5236,10 +5328,6 @@
     <value>另一个扩展正在控制代理</value>
     <comment>Browser extension popup, status line at its foot: another browser extension holds the browser's proxy setting, and the browser gives it priority over URnetwork, so URnetwork is not connected. Short.</comment>
   </data>
-  <data name="extension_status_proxy_not_answering" xml:space="preserve">
-    <value>代理无响应</value>
-    <comment>Browser extension popup, status line at its foot: the kill switch keeps the extension's proxy set although the proxy failed three health checks in a row, so this browser is offline until the proxy answers or the user disconnects. Short.</comment>
-  </data>
   <data name="extension_status_proxy_policy" xml:space="preserve">
     <value>代理由政策管理</value>
     <comment>Browser extension popup, status line at its foot: the browser's proxy settings are fixed by policy (set by an administrator or an organization), so no extension can set them and URnetwork is not connected. Short; use the word the browser itself uses for its managed settings in the language.</comment>
@@ -5247,6 +5335,10 @@
   <data name="extension_turn_on_alerts" xml:space="preserve">
     <value>开启通知</value>
     <comment>Browser extension popup: a small button, shown while the browser has not let the extension show notifications, that asks the browser for that permission. With it, the extension shows one browser notification when the account runs out of data; without it, the popup's alert and a ! on the toolbar icon show it. It sits under the settings toggles beside extension_out_of_data_alerts_note, and in the out-of-data alert beside Get Pro and Buy data. Short.</comment>
+  </data>
+  <data name="extension_waiting_for_provider_held" xml:space="preserve">
+    <value>在有提供商响应或您断开连接之前，此浏览器中的页面不会加载。</value>
+    <comment>Browser extension popup, under the Disconnect button while the status line reads Finding providers… (conn_finding_providers): the browser is connected, the extension's proxy is set, and no provider answers through it. The extension keeps the proxy set, so pages fail rather than load without URnetwork, until a provider answers or the user presses Disconnect. Worded like extension_out_of_data_held.</comment>
   </data>
   <data name="failed_to_connect" xml:space="preserve">
     <value>连接失败</value>
@@ -5304,6 +5396,10 @@
     <value>您的反馈未发送。请检查网络连接后重试。</value>
     <comment>Feedback screen: the feedback could not be sent. The text stays in the field so the user can send it again.</comment>
   </data>
+  <data name="feedback_send_outcome_unknown" xml:space="preserve">
+    <value>无法确认您的反馈是否已发送。它可能已经送达，请在重新发送前先确认。</value>
+    <comment>Feedback screen: the send's outcome is unknown. The message stays in the field; sending it again may deliver it twice.</comment>
+  </data>
   <data name="feedback_sending" xml:space="preserve">
     <value>正在发送…</value>
     <comment>Feedback screen: label of the Send button while the feedback is being sent.</comment>
@@ -5315,6 +5411,14 @@
   <data name="feedback_submitted" xml:space="preserve">
     <value>反馈已提交。</value>
     <comment>Feedback screen: the heading of the overlay shown after feedback is sent.</comment>
+  </data>
+  <data name="finish_signing_in" xml:space="preserve">
+    <value>完成登录</value>
+    <comment>Button: repeats only the client step (registering this device) for an account whose token is saved but has no device client, after a failed client step or after a restart (owner decision 10). It never creates the account again.</comment>
+  </data>
+  <data name="finish_signing_in_notice" xml:space="preserve">
+    <value>此设备尚未完成登录您的账户。</value>
+    <comment>Shown with Finish signing in: the app holds a saved account token, but this device's client step never finished (owner decision 10).</comment>
   </data>
   <data name="fixed_ip" xml:space="preserve">
     <value>固定 IP</value>
@@ -5697,7 +5801,7 @@
   </data>
   <data name="instant_account_failed" xml:space="preserve">
     <value>无法创建账户。请重试。</value>
-    <comment>Instant account: error when the account could not be created.</comment>
+    <comment>Instant (recovery phrase) sign-up: the account could not be created, a definitive failure (the sdk's failed kind, or a refusal with no words of its own). Trying again is a new sign-up; an unknown outcome reads create_instant_outcome_unknown instead.</comment>
   </data>
   <data name="instant_account_no_email_password" xml:space="preserve">
     <value>无需邮箱或密码。您的账户由助记词保护。</value>
@@ -5706,10 +5810,6 @@
   <data name="insufficient_balance" xml:space="preserve">
     <value>余额不足</value>
     <comment>Shown on the Connect screen when the account's data balance has run out: a balance of data, not of money.</comment>
-  </data>
-  <data name="insufficient_balance_add_balance_or_plan" xml:space="preserve">
-    <value>余额不足 — 请添加余额或计划</value>
-    <comment>Connection status shown when the network has no data balance left.</comment>
   </data>
   <data name="insufficient_balance_disconnect_first" xml:space="preserve">
     <value>要升级，请先选择“断开连接”。在此之前，付款无法完成。</value>
@@ -5726,10 +5826,6 @@
   <data name="insufficient_balance_held_notice" xml:space="preserve">
     <value>在你升级或断开连接之前，你的流量会保留在隧道中。</value>
     <comment>Alert body shown in the app and in a local notification when the account enters the insufficient balance state. Connect stays requested and the VPN keeps holding traffic (nothing leaves outside the tunnel); the user can upgrade or disconnect.</comment>
-  </data>
-  <data name="insufficient_balance_message" xml:space="preserve">
-    <value>添加余额或套餐以继续连接。</value>
-    <comment>Body of the warning shown when the balance runs out and no session is up; connecting needs more balance or a plan.</comment>
   </data>
   <data name="insufficient_balance_reconnecting" xml:space="preserve">
     <value>数据已再次可用。正在重新连接…</value>
@@ -6245,6 +6341,10 @@
   <data name="login_client_error" xml:space="preserve">
     <value>客户端身份验证出错。再试一次。</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="login_client_outcome_unknown" xml:space="preserve">
+    <value>无法确认此设备是否已登录。请重试。</value>
+    <comment>Sign-in or sign-up, the client step (registering this device, auth-client): its outcome is unknown. Trying again repeats only the client step with the saved account token, never the create or the verify.</comment>
   </data>
   <data name="login_error" xml:space="preserve">
     <value>出了些问题。再试一次。</value>
@@ -6797,6 +6897,10 @@
     <value>以后再说</value>
     <comment>macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer.</comment>
   </data>
+  <data name="notification_channel_data_plan_alerts" xml:space="preserve">
+    <value>数据和计划提醒</value>
+    <comment>Android: the name of the notification channel of the data and plan alerts (today's free data nearly used, a year of Pro about to end), as the system's notification settings for the app list it. Same words as the Settings switch (settings_data_plan_alerts).</comment>
+  </data>
   <data name="notification_channel_trial_reminders" xml:space="preserve">
     <value>试用提醒</value>
     <comment>Android: the name of the notification channel of the trial reminder notification (trial_reminder_title), as the system's notification settings for the app list it. Trial = the free trial, the plan's state (offer_timeline_trial_starts).</comment>
@@ -6925,6 +7029,30 @@
     <value>其他</value>
     <comment>Used in Main/Account/Wallets/ConnectWalletSheet/ConnectWalletSheetView.swift.</comment>
   </data>
+  <data name="out_of_data_buy_data" xml:space="preserve">
+    <value>购买数据</value>
+    <comment>Button on the out-of-data screen for a Pro account (out_of_data_pro_body): opens ur.io's data packs (https://ur.io/buy-data) in the browser. Never shown in App Store or Google Play builds, which show only Redeem a data code. Same words as the browser extension's extension_buy_data. Short.</comment>
+  </data>
+  <data name="out_of_data_buy_data_disconnect_note" xml:space="preserve">
+    <value>将断开连接，以便页面可以加载。</value>
+    <comment>Shown when "Buy data" (out_of_data_buy_data) disconnects a tunnel that is holding traffic at the data limit before opening ur.io/buy-data (off-store builds). At the data limit a running tunnel holds all traffic, so the page could not load without disconnecting first. Not shown when the app is not connected. Short, one line.</comment>
+  </data>
+  <data name="out_of_data_buy_data_kill_switch_note" xml:space="preserve">
+    <value>断网保护已开启，因此无法在这里加载此页面。请在“设置”中将其关闭，或在其他设备上打开 ur.io/buy-data。</value>
+    <comment>Shown instead of disconnecting when "Buy data" (out_of_data_buy_data) is tapped at the data limit and the app's kill switch is on: disconnecting would still block traffic, so the page could not load. The app opens nothing. Mobile only (desktop lifts the kill switch on a user Disconnect). Keep ur.io/buy-data verbatim. Name the kill switch and Settings as the kill_switch and settings keys do.</comment>
+  </data>
+  <data name="out_of_data_free_body" xml:space="preserve">
+    <value>UR Pro 额外提供每月 10 TiB、质量层级的提供者，以及 WireGuard、OpenVPN 和 SOCKS 配置文件。</value>
+    <comment>Body under out_of_data_free_title: what UR Pro adds over the free plan, above the welcome offer or the regular free trial. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.</comment>
+  </data>
+  <data name="out_of_data_free_title" xml:space="preserve">
+    <value>你已用完今天的免费数据</value>
+    <comment>Title of the out-of-data screen or sheet when a free account has used today's free daily data (the moment a connection is refused for no balance). Under it the app shows UR Pro: the welcome offer if the network has one, else the regular free trial. Free accounts are not shown data packs here. 'Today' is the UTC day the free data is granted for.</comment>
+  </data>
+  <data name="out_of_data_pro_body" xml:space="preserve">
+    <value>你已用完计划内的数据。数据包可让你保持连接，有效期为一年。</value>
+    <comment>Body of the out-of-data screen or sheet for a Pro account whose plan data is used up (its title is data_limit_reached). Above Buy data (out_of_data_buy_data; never in App Store or Google Play builds) and Redeem a data code. A data pack is data bought on ur.io; it stays valid for a year.</comment>
+  </data>
   <data name="paid_in_usdc_on_solana" xml:space="preserve">
     <value>使用 Solana 上的 USDC 支付。</value>
     <comment>The one USDC mention: the Solana subscription payment note.</comment>
@@ -6953,6 +7081,10 @@
   <data name="password_reset_link_sent_to" xml:space="preserve">
     <value>密码重置链接已发送至 {}。</value>
     <comment>Snackbar confirming the password reset link was sent. The argument is the user's email or phone. Used in Authenticate/ResetPassword/ResetPasswordView.swift and Main/Account/Profile/ProfileView.swift.</comment>
+  </data>
+  <data name="password_reset_outcome_unknown" xml:space="preserve">
+    <value>无法确认重置链接是否已发送。请先查看收件箱，再请求新的链接。</value>
+    <comment>Sending a password reset link (sign-in, its after-send screen, Profile): the outcome is unknown. A link may be on its way; asking again resends it.</comment>
   </data>
   <data name="password_support_txt" xml:space="preserve">
     <value>密码长度必须至少为 12 个字符</value>
@@ -7238,21 +7370,37 @@
     <value>URnetwork 的最佳版本。</value>
     <comment>Upgrade screen: the one-line Pro benefits prompt under the Get Pro title.</comment>
   </data>
+  <data name="pro_benefits_tooltip" xml:space="preserve">
+    <value>UR Pro 额外提供每月 10 TiB、质量层级的提供者、WireGuard、OpenVPN 和 SOCKS 配置文件，以及更多托管代理。</value>
+    <comment>Android Settings: the tooltip on what UR Pro adds over the free plan; replaces unlock_supporter_tooltip, whose claims were not true. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io; 'more hosted proxies' than the free plan allows. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.</comment>
+  </data>
+  <data name="pro_ending_body" xml:space="preserve">
+    <value>它不会自动续订。续订即可保留 Pro。</value>
+    <comment>Body of the Pro-ending banner (pro_ending_title), beside its Renew button (crypto_term_renew). 'It' is the year of Pro, which does not renew automatically. Keep Pro as is.</comment>
+  </data>
+  <data name="pro_ending_renew" xml:space="preserve">
+    <value>续订</value>
+    <comment>The action on the Pro-ending banner (pro_ending_title, pro_ending_body) in builds where the crypto Renew key (crypto_term_renew) is not available (Google Play). Same words as crypto_term_renew in every language.</comment>
+  </data>
+  <data name="pro_ending_title" xml:space="preserve">
+    <value>你的一年 Pro 将于 {} 结束</value>
+    <comment>Banner title, from 14 days before the end, for a year of Pro that does not renew on its own (paid with crypto or USDC on Solana, a gift, granted manually, or any Pro with auto-renew off), and the title of its one local notification at the 14-day mark. Its action is Renew (crypto_term_renew). {date} is the end date, formatted by the app in the reader's locale (e.g. Dec 29, 2026). Keep Pro as is.</comment>
+  </data>
   <data name="pro_features_in_use" xml:space="preserve">
     <value>正在使用 Pro 功能</value>
-    <comment>Title of a notice on the app's main screen and above the list of proxies (the device list, ur.io's Proxies page), shown before the free plan loses SOCKS and WireGuard: the account is not on Pro, and its hosted proxies hold SOCKS or WireGuard, which are Pro features. pro_features_upgrade_message is the body, and Get Pro the button. Keep Pro as it is.</comment>
+    <comment>Title of a notice on the app's main screen and above the list of proxies (the device list, ur.io's Proxies page), shown before the free plan loses SOCKS, WireGuard and OpenVPN: the account is not on Pro, and its hosted proxies hold SOCKS or WireGuard, or connected over OpenVPN, which are Pro features. pro_features_upgrade_message is the body, and Get Pro the button. Keep Pro as it is.</comment>
   </data>
   <data name="pro_features_stopped" xml:space="preserve">
-    <value>SOCKS 和 WireGuard 已停止工作</value>
-    <comment>Title of a notice on the app's main screen and above the list of proxies (the device list, ur.io's Proxies page), shown once the free plan no longer includes SOCKS and WireGuard: the account is not on Pro, and its hosted proxies stopped accepting SOCKS and WireGuard connections. pro_features_stopped_message is the body. Keep SOCKS and WireGuard as they are.</comment>
+    <value>SOCKS、WireGuard 和 OpenVPN 已停止工作</value>
+    <comment>Title of a notice on the app's main screen and above the list of proxies (the device list, ur.io's Proxies page), shown once the free plan no longer includes SOCKS, WireGuard and OpenVPN: the account is not on Pro, and its hosted proxies stopped accepting SOCKS, WireGuard and OpenVPN connections. pro_features_stopped_message is the body. Keep SOCKS, WireGuard and OpenVPN as they are.</comment>
   </data>
   <data name="pro_features_stopped_message" xml:space="preserve">
-    <value>SOCKS 和 WireGuard 属于 Pro 功能，因此已无法在您的代理上使用。HTTP 和 HTTPS 仍可正常使用。升级即可重新启用。WireGuard 最多可能需要 30 分钟才能重新连接。</value>
-    <comment>Body under pro_features_stopped: SOCKS and WireGuard are Pro features, so the hosted proxies of an account on the free plan no longer accept SOCKS or WireGuard connections, while their HTTP and HTTPS proxies keep working. Upgrading to Pro turns them back on: SOCKS at once, WireGuard within 30 minutes. Get Pro is the button beside it. Keep SOCKS, WireGuard, HTTP, HTTPS and Pro as they are.</comment>
+    <value>SOCKS、WireGuard 和 OpenVPN 属于 Pro 功能，因此已无法在您的代理上使用。HTTP 和 HTTPS 仍可正常使用。升级即可重新启用。WireGuard 最多可能需要 30 分钟才能重新连接，OpenVPN 设备则需要重新连接。</value>
+    <comment>Body under pro_features_stopped: SOCKS, WireGuard and OpenVPN are Pro features, so the hosted proxies of an account on the free plan no longer accept SOCKS, WireGuard or OpenVPN connections, while their HTTP and HTTPS proxies keep working. Upgrading to Pro turns them back on: SOCKS at once, WireGuard within 30 minutes, and OpenVPN once its devices connect again (an OpenVPN client stops when it is refused). Get Pro is the button beside it. Keep SOCKS, WireGuard, OpenVPN, HTTP, HTTPS and Pro as they are.</comment>
   </data>
   <data name="pro_features_upgrade_message" xml:space="preserve">
-    <value>SOCKS 和 WireGuard 代理属于 Pro 功能。升级即可继续使用。</value>
-    <comment>Body under pro_features_in_use, before the free plan loses SOCKS and WireGuard: the account's hosted proxies use SOCKS or WireGuard, which are part of the Pro plan, and upgrading keeps them working. Get Pro is the button beside it. Keep SOCKS, WireGuard and Pro as they are.</comment>
+    <value>SOCKS、WireGuard 和 OpenVPN 代理属于 Pro 功能。升级即可继续使用。</value>
+    <comment>Body under pro_features_in_use, before the free plan loses SOCKS, WireGuard and OpenVPN: the account's hosted proxies use SOCKS, WireGuard or OpenVPN, which are part of the Pro plan, and upgrading keeps them working. Get Pro is the button beside it. Keep SOCKS, WireGuard, OpenVPN and Pro as they are.</comment>
   </data>
   <data name="processing_payment" xml:space="preserve">
     <value>正在处理付款</value>
@@ -7277,6 +7425,10 @@
   <data name="product_updates_email_failed" xml:space="preserve">
     <value>无法保存。请检查网络连接后重试。</value>
     <comment>Account settings: a change of the product-updates row, or of the earnings emails switch beside it, did not reach the server, so nothing changed.</comment>
+  </data>
+  <data name="product_updates_email_outcome_unknown" xml:space="preserve">
+    <value>无法确认更改。此处显示的是已保存的设置。</value>
+    <comment>Account settings, the product-updates row: a change's outcome was unknown, and the row was read again (by the sdk's AccountPreferencesViewController, or the app's re-read), so the row now shows what the server holds.</comment>
   </data>
   <data name="product_updates_email_pending" xml:space="preserve">
     <value>请查收 {} 中的邮件并点击链接确认。确认前我们不会发送任何内容。</value>
@@ -7823,8 +7975,8 @@
     <comment>Local reminder notification, after 14 or 30 days without a connection on this device, when the connection fixes reached the device's platform after its last connection. The placeholder is the platform's product name (Android, iOS, macOS, Windows or Linux); keep it as it is.</comment>
   </data>
   <data name="reengage_reminder_connection_region" xml:space="preserve">
-    <value>新的“连接地区”设置可帮助你在中国大陆连接。</value>
-    <comment>Local reminder notification, after 14 or 30 days without a connection, for a device whose region is mainland China, once the Connection region setting reached its platform. 'Connection region' is the setting's name in the app (keep it identical to the app's label).</comment>
+    <value>之前连接不上？试试“自定义 DNS”中新的“连接地区”设置。</value>
+    <comment>Local reminder notification, after 14 or 30 days without a connection, for a device in a region the Connection region setting is for (the sdk decides), once that setting reached its platform. It shows on the lock screen: never name a country, a place, or anything being blocked. 'Connection region' is the setting's name in the app (keep it identical to the app's label); 'Custom DNS' is the title of the screen that holds the setting (keep it identical to custom_dns).</comment>
   </data>
   <data name="reengage_reminder_neutral" xml:space="preserve">
     <value>需要时 URnetwork 随时可用，轻点一下即可连接。</value>
@@ -7879,16 +8031,16 @@
     <comment>A bullet point in the introduction view that describes how much extra bandwidth you can earn by referring a friend.</comment>
   </data>
   <data name="refer_and_earn" xml:space="preserve">
-    <value>推荐并赚取</value>
-    <comment>Account Screen</comment>
+    <value>邀请好友</value>
+    <comment>Account: the title of the Referrals page and of the Account row or menu item that opens it, where a user shares their referral code. A plain invitation: never mention earning, money or rewards (the reward is stated in refer_friends_detail).</comment>
   </data>
   <data name="refer_friends_code_hint" xml:space="preserve">
     <value>分享你的推荐码。朋友注册时输入即可。</value>
     <comment>Refer overlay</comment>
   </data>
   <data name="refer_friends_detail" xml:space="preserve">
-    <value>更多连接可以帮助我们的社区保持匿名（并帮助您赚钱！）</value>
-    <comment>Refer overlay</comment>
+    <value>邀请好友：好友使用应用满 2 天后，你们每人每天多得 3 GiB。</value>
+    <comment>Referral sheet: the line under the heading that says what a referral gives. 3 GiB is the extra free data each side gets every day (pro.yml referral.bonus_per_referral and referred_bonus); it starts once the invited friend has used the app on 2 different days (the referral claim rule). Keep GiB as it is. Never mention earning or money.</comment>
   </data>
   <data name="refer_friends_header" xml:space="preserve">
     <value>推荐朋友</value>
@@ -8036,6 +8188,10 @@
   <data name="reliability_bonus" xml:space="preserve">
     <value>+{} GiB/天</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="reliability_network_event_not_counted" xml:space="preserve">
+    <value>全网事件，不计入</value>
+    <comment>Network reliability chart: the legend entry beside a subtle shaded band, and the text a hover or tap on the band shows. The band marks a gap in the chart's lines: a stretch when the provider count of the whole network fell fast, so those minutes were set aside for every provider and count against no one. It is not an outage of the reader's own devices. Keep it short: it sits in the legend beside "Reliability Weight" and "Clients".</comment>
   </data>
   <data name="reliability_settings" xml:space="preserve">
     <value>贡献带宽</value>
@@ -8233,6 +8389,18 @@
     <value>助记词已复制到剪贴板</value>
     <comment>Toast shown after the seedphrase is copied to the clipboard.</comment>
   </data>
+  <data name="seedphrase_generate_failed" xml:space="preserve">
+    <value>无法创建助记词。请重试。</value>
+    <comment>Settings, recovery phrase: Generate failed (the sdk's failed kind), so no phrase was made.</comment>
+  </data>
+  <data name="seedphrase_generate_outcome_made" xml:space="preserve">
+    <value>已创建助记词，但无法显示。请立即创建新的助记词以查看。</value>
+    <comment>Settings, recovery phrase: Generate's outcome was unknown, and the account read after it shows a phrase exists, so one was made but its words were lost with the answer. The action turns to Regenerate, which makes and shows a new one.</comment>
+  </data>
+  <data name="seedphrase_generate_outcome_unknown" xml:space="preserve">
+    <value>无法确认是否已创建助记词。请稍等片刻，并在重试前查看此页面：如果页面提供“重新生成”，说明已创建。</value>
+    <comment>Settings, recovery phrase: Generate's outcome was unknown, and the account read could not tell (or a first copy may still run). Regenerate is the action the screen offers once a phrase exists; each language names it as its regenerate key does.</comment>
+  </data>
   <data name="seedphrase_invalid_word_count" xml:space="preserve">
     <value>助记词必须是 12 或 24 个单词</value>
     <comment>Seed sign-in sheet: error when the pasted seedphrase is not 12 or 24 words long.</comment>
@@ -8253,13 +8421,37 @@
     <value>在此粘贴你的 12 或 24 个单词的助记词</value>
     <comment>Seed sign-in sheet: placeholder of the seedphrase field (android and windows accept 12 or 24 words).</comment>
   </data>
+  <data name="seedphrase_regenerate_failed" xml:space="preserve">
+    <value>无法创建新的助记词。请重试。</value>
+    <comment>Recovery phrase, Regenerate (in Settings, and behind Show recovery phrase on every app): a definitive failure (the sdk's failed kind), so the previous phrase still works.</comment>
+  </data>
+  <data name="seedphrase_regenerate_outcome_unknown" xml:space="preserve">
+    <value>无法确认是否已创建新的助记词。您之前的助记词可能已失效。请立即创建新的助记词。</value>
+    <comment>Recovery phrase, Regenerate (in Settings, and behind Show recovery phrase on every app): the outcome is unknown. Only one phrase is live, so if the lost call took effect the previous phrase no longer works and the new one was never shown; making a new one now shows a working phrase.</comment>
+  </data>
   <data name="seedphrase_required" xml:space="preserve">
     <value>请输入助记词</value>
     <comment>Seed sign-in sheet: error when Sign in is tapped with an empty seedphrase field.</comment>
   </data>
+  <data name="seedphrase_show" xml:space="preserve">
+    <value>显示助记词</value>
+    <comment>Button, with seedphrase_unconfirmed: gives the account a recovery phrase to save through the Regenerate flow, since the first one was never confirmed and is not kept (owner decision 10). Its confirmation is seedphrase_show_warning.</comment>
+  </data>
+  <data name="seedphrase_show_warning" xml:space="preserve">
+    <value>您的助记词无法再次显示，因此将创建新的助记词，并且只显示一次。您之前保存的任何助记词都将失效。</value>
+    <comment>The confirmation before Show recovery phrase runs Regenerate (owner decision 10): the first phrase is not kept, so a new one is made and shown once, and any phrase saved before stops working.</comment>
+  </data>
   <data name="seedphrase_store_safely" xml:space="preserve">
     <value>请写下来并妥善保管。如果丢失，你将无法访问你的账户。</value>
     <comment>Seedphrase sheet: advice to write the seedphrase down and store it safely.</comment>
+  </data>
+  <data name="seedphrase_unable_to_connect" xml:space="preserve">
+    <value>无法连接。请重试。</value>
+    <comment>Settings, recovery phrase, android: the sdk's api is not ready, so nothing was sent.</comment>
+  </data>
+  <data name="seedphrase_unconfirmed" xml:space="preserve">
+    <value>您尚未确认已保存助记词。没有助记词，您将无法恢复此账户。</value>
+    <comment>Account, after a restart: a new account's sign-in was saved before its recovery phrase was confirmed as saved, and the phrase itself is never kept (owner decision 10). Shown with Show recovery phrase.</comment>
   </data>
   <data name="seedphrase_word_count_warning.other" xml:space="preserve">
     <value>这是 {} 个词 — 助记词应为 12 或 24 个词</value>
@@ -8621,6 +8813,14 @@
     <value>快速连接、流量余额、地球上的提供商以及您的主要合约。</value>
     <comment>Description under the add-widgets settings row.</comment>
   </data>
+  <data name="settings_data_plan_alerts" xml:space="preserve">
+    <value>数据和计划提醒</value>
+    <comment>Settings switch (on by default) for the local notifications about data and the plan: today's free data nearly used, and a year of Pro about to end. It controls only the notifications, not the in-app banners. Same words as the Android notification channel (notification_channel_data_plan_alerts).</comment>
+  </data>
+  <data name="settings_data_plan_alerts_description" xml:space="preserve">
+    <value>在今天的免费数据即将用完，或一年的 Pro 即将结束时通知我。</value>
+    <comment>Under the Data and plan alerts switch (settings_data_plan_alerts) in Settings: what the notifications are. The switch controls only the notifications; the banners show either way. Keep Pro as is.</comment>
+  </data>
   <data name="settings_trial_reminder" xml:space="preserve">
     <value>试用提醒</value>
     <comment>A switch in Settings, on by default: while it is on, the app sends a local notification 2 days before a free trial ends (trial_reminder_title). Trial = the free trial, the plan's state (offer_timeline_trial_starts). The line under it is settings_trial_reminder_description.</comment>
@@ -8713,9 +8913,21 @@
     <value>登录失败</value>
     <comment>Generic error shown when signing in with email and password fails.</comment>
   </data>
+  <data name="sign_in_method_add_failed" xml:space="preserve">
+    <value>无法添加登录方式。请重试。</value>
+    <comment>Account &gt; sign-in methods, Add: the add-auth call failed (the sdk's failed kind) and the server sent no words of its own. Shown in place of the call's text, which never reaches the screen (decision 5); a refusal the server worded may still show its words.</comment>
+  </data>
   <data name="sign_in_method_added_successfully" xml:space="preserve">
     <value>登录方式添加成功</value>
     <comment>Snackbar message displayed when a sign-in method is successfully added.</comment>
+  </data>
+  <data name="sign_in_method_outcome_unknown" xml:space="preserve">
+    <value>无法确认登录方式的更改。请先查看列表，再重试。</value>
+    <comment>Account &gt; sign-in methods, after an add or a remove whose answer was lost (outcome_unknown or in_progress; add-auth and remove-auth are not keyed in the sdk today, so a lost answer may also read failed), when the sign-in methods read again don't show the change. A repeat of a change that went through is refused, so the person checks the list first.</comment>
+  </data>
+  <data name="sign_in_method_remove_failed" xml:space="preserve">
+    <value>无法移除登录方式。请重试。</value>
+    <comment>Account &gt; sign-in methods, Remove: the remove-auth call failed (the sdk's failed kind) and the server sent no words of its own. Shown in place of the call's text, which never reaches the screen (decision 5); a refusal the server worded may still show its words.</comment>
   </data>
   <data name="sign_in_methods" xml:space="preserve">
     <value>登录方式</value>
@@ -8774,6 +8986,10 @@
   <data name="site_add_sign_in_guest" xml:space="preserve">
     <value>购买前，请为此网络添加一种登录方式。其套餐和余额都会保留。</value>
     <comment>ur.io account: shown on a legacy guest network (one with no sign-in method) in place of checkout, and on the add sign-in method sheet. Adding a sign-in method converts the network in place: its plan and balance stay with it.</comment>
+  </data>
+  <data name="site_api_keys_create_maybe_created" xml:space="preserve">
+    <value>名为“{}”的密钥可能已创建，但其密钥值无法再次显示。请删除它并创建一个新的。</value>
+    <comment>ur.io Account &gt; API keys: a create whose answer was lost; the list read again has a new key with the typed name, whose secret is gone. {name} is the key's name as typed, inserted between quotes.</comment>
   </data>
   <data name="site_app_add" xml:space="preserve">
     <value>添加</value>
@@ -9599,6 +9815,10 @@
     <value>已复制</value>
     <comment>Account panel: a copy button after it copied</comment>
   </data>
+  <data name="site_copy_openvpn_profile" xml:space="preserve">
+    <value>复制配置文件</value>
+    <comment>Create proxy and proxies list: copy a new OpenVPN profile's .ovpn text to the clipboard</comment>
+  </data>
   <data name="site_copy_seedphrase" xml:space="preserve">
     <value>复制助记词</value>
     <comment>Instant account creation: button that copies the seedphrase to the clipboard.</comment>
@@ -9623,6 +9843,18 @@
     <value>无法创建代理。</value>
     <comment>Account panel: proxy creation failed</comment>
   </data>
+  <data name="site_create_proxy_outcome_unknown" xml:space="preserve">
+    <value>无法确认代理是否已创建。请查看列表：如果已创建，它会连同凭据显示在列表中。</value>
+    <comment>ur.io account panel, Create proxy: the create's outcome is unknown. The proxies list is read again; a proxy the lost call made is there, with its credentials.</comment>
+  </data>
+  <data name="site_crypto_wallet_pay_not_seen" xml:space="preserve">
+    <value>网络尚未检测到这笔付款。如果您的钱包显示已发送，请先等待到账，再重新付款。</value>
+    <comment>ur.io USDC invoice panel: after a wallet payment it could not confirm, the invoice's status was read again and shows nothing received; the QR and wallet buttons are back.</comment>
+  </data>
+  <data name="site_crypto_wallet_pay_unconfirmed" xml:space="preserve">
+    <value>无法确认付款是否已发送。正在等待网络…</value>
+    <comment>ur.io USDC invoice panel: the browser wallet failed after it was asked to sign and send, so the transfer may have gone out; the QR and wallet buttons wait for the invoice's next status reads.</comment>
+  </data>
   <data name="site_data_limit_pro" xml:space="preserve">
     <value>您本周期的 Pro 数据已用完。您每天 00:00 UTC 仍会获得免费的每日数据，Pro 数据将在您下一个订阅周期开始时更新，购买数据包可立即增加。</value>
     <comment>ur.io Connect screen and the browser extension popup: out-of-balance notice for a Pro account whose plan data is used up (title: Data limit reached). Pro's 10 TiB is granted at the start of each of the network's own subscription cycles, not on a fixed day of the month. Every account, Pro included, also gets the free daily data at 00:00 UTC, which a Pro account uses once its plan data is used up. A data pack (sold on ur.io, the Buy data button beside this line) adds data at once. Keep Pro and 00:00 UTC as is.</comment>
@@ -9630,6 +9862,10 @@
   <data name="site_download_conf" xml:space="preserve">
     <value>下载.conf</value>
     <comment>Account panel: download a WireGuard config file</comment>
+  </data>
+  <data name="site_download_openvpn_profile" xml:space="preserve">
+    <value>下载OpenVPN配置文件</value>
+    <comment>Create proxy and proxies list: download a new OpenVPN profile as its .ovpn file</comment>
   </data>
   <data name="site_download_wg_config" xml:space="preserve">
     <value>下载WireGuard配置</value>
@@ -9706,6 +9942,14 @@
   <data name="site_gift_discount_redeem_rule" xml:space="preserve">
     <value>含 2 年及以上礼物的折扣礼包不能由您自己的账户兑换，也不能由已获得欢迎优惠的账户兑换。</value>
     <comment>ur.io gift page (/gift): one line on the gift purchase page, the rule for discounted packs. A pack of 2 or more gift years bought in one order costs less per gift; its codes can't be redeemed by the buyer's own account or by an account that got the welcome offer (the discounted first year of Pro for new members; use the words of welcome_offer_eyebrow). The refusals are gift_redeem_error_own_gift and gift_redeem_error_welcome_offer. Keep the number 2.</comment>
+  </data>
+  <data name="site_gift_gamma_outcome_unknown" xml:space="preserve">
+    <value>无法确认礼物订单。如果您的 Gamma 存款足以支付价格，订单可能已经付款：请先查看邮件，再重新赠送。</value>
+    <comment>ur.io gift dialog, Pay with Gamma: the gift order's start outcome is unknown and the server's re-check (GET /pay/gift/gamma-orders) could not tell. A deposit that already holds the price is charged on the biller's next run, so a second Give could pay twice. Keep Gamma as is.</comment>
+  </data>
+  <data name="site_https_socks_no_seal" xml:space="preserve">
+    <value>HTTPS和SOCKS没有密封会话：连接终止于我们的服务器。如果设备能运行URnetwork应用，应用就是最私密的路径。</value>
+    <comment>Create proxy and proxies list: under the HTTPS and SOCKS choices and every new HTTPS or SOCKS proxy's URL; the proxy's end of the connection runs inside the operator, so it has no sealed session, and the native apps are the most private path</comment>
   </data>
   <data name="site_install_app" xml:space="preserve">
     <value>安装应用</value>
@@ -9879,6 +10123,138 @@
     <value>打开客户端管理器</value>
     <comment>Account panel: launch the client-manager app</comment>
   </data>
+  <data name="site_openvpn_clients" xml:space="preserve">
+    <value>适用于OpenVPN Connect和基于OpenSSL构建的OpenVPN 2.6 及更高版本。IPv6流量会绕过隧道。</value>
+    <comment>Create proxy: under the OpenVPN choice, before a profile is made. The OpenVPN Connect app and OpenVPN 2.6 or later built with OpenSSL connect; 2.5 and older, and 2.6 on mbedTLS (no TLS 1.3), cannot. The tunnel carries IPv4 only, so a network's IPv6 traffic goes around it, neither carried nor blocked. Keep OpenVPN Connect, OpenVPN, OpenSSL, IPv6 and 2.6 as they are</comment>
+  </data>
+  <data name="site_openvpn_create_profile" xml:space="preserve">
+    <value>创建配置文件</value>
+    <comment>Proxies list: make the new OpenVPN profile over the chosen transport, UDP or TCP</comment>
+  </data>
+  <data name="site_openvpn_field_ca_cert" xml:space="preserve">
+    <value>CA证书</value>
+    <comment>OpenVPN router settings: the CA certificate (PEM)</comment>
+  </data>
+  <data name="site_openvpn_field_cipher" xml:space="preserve">
+    <value>加密算法</value>
+    <comment>OpenVPN router settings: the data channel cipher (AES-256-GCM), locked by the server</comment>
+  </data>
+  <data name="site_openvpn_field_client_cert" xml:space="preserve">
+    <value>证书</value>
+    <comment>OpenVPN router settings: the client certificate (PEM)</comment>
+  </data>
+  <data name="site_openvpn_field_client_key" xml:space="preserve">
+    <value>私钥</value>
+    <comment>OpenVPN router settings: the client's private key (PEM), a secret</comment>
+  </data>
+  <data name="site_openvpn_field_port" xml:space="preserve">
+    <value>端口</value>
+    <comment>OpenVPN router settings: the proxy's OpenVPN port, the same number for UDP and TCP</comment>
+  </data>
+  <data name="site_openvpn_field_server" xml:space="preserve">
+    <value>服务器</value>
+    <comment>OpenVPN router settings: the proxy host's DNS name (the profile's remote)</comment>
+  </data>
+  <data name="site_openvpn_field_tls_min" xml:space="preserve">
+    <value>最低TLS版本</value>
+    <comment>OpenVPN router settings: the lowest TLS version the server accepts</comment>
+  </data>
+  <data name="site_openvpn_list_note" xml:space="preserve">
+    <value>配置文件仅在创建时显示一次。如需再次使用，请创建新配置文件。旧配置文件将继续有效 30 天，除非你将其吊销。</value>
+    <comment>Proxies list: under an OpenVPN proxy's profiles; a profile is shown only when it is made, a new one can be made, and the one in use keeps working 30 days unless it is revoked</comment>
+  </data>
+  <data name="site_openvpn_needs_pro" xml:space="preserve">
+    <value>OpenVPN是UR Pro的一部分。升级后即可通过OpenVPN连接并创建新的配置文件。</value>
+    <comment>Proxies list: an OpenVPN proxy of a network without Pro, which keeps its profiles but cannot connect with them or make new ones until it has Pro again; also when a new profile is refused because the network has no Pro. Keep OpenVPN and UR Pro as they are</comment>
+  </data>
+  <data name="site_openvpn_new_profile" xml:space="preserve">
+    <value>新配置文件</value>
+    <comment>Proxies list: make this OpenVPN proxy a new profile, for a lost file or a switch of transport, since a profile is shown only once, when it is made</comment>
+  </data>
+  <data name="site_openvpn_new_profile_error" xml:space="preserve">
+    <value>无法创建新配置文件。请一分钟后再试。</value>
+    <comment>Proxies list: a new OpenVPN profile request failed without the server's own words</comment>
+  </data>
+  <data name="site_openvpn_new_profile_limited" xml:space="preserve">
+    <value>每个代理每分钟可获取一次新配置文件，每天最多 20 次。请稍后再试。</value>
+    <comment>Proxies list: a new OpenVPN profile was refused by the per-proxy limit (one a minute, 20 a day)</comment>
+  </data>
+  <data name="site_openvpn_new_profile_outcome_unknown" xml:space="preserve">
+    <value>无法确认是否已创建新配置文件。请先查看列表，再创建新的配置文件：你之前使用的配置文件将继续有效 30 天，除非你将其吊销。</value>
+    <comment>ur.io proxies list, New profile (OpenVPN): the request's outcome is unknown. The proxy's profiles are read again; a profile the lost call made was never shown.</comment>
+  </data>
+  <data name="site_openvpn_new_profile_title" xml:space="preserve">
+    <value>你的新OpenVPN配置文件</value>
+    <comment>Proxies list: the title over an OpenVPN proxy's new profile, shown this once</comment>
+  </data>
+  <data name="site_openvpn_new_profile_unavailable" xml:space="preserve">
+    <value>目前无法为此代理创建新配置文件。你现有的配置文件仍可继续使用。请稍后再试，或创建新的代理。</value>
+    <comment>Proxies list: the proxy's host cannot serve OpenVPN right now, so no new profile was made; the profile in use keeps working</comment>
+  </data>
+  <data name="site_openvpn_no_profiles" xml:space="preserve">
+    <value>此代理目前没有配置文件。创建一个新的即可连接设备。</value>
+    <comment>Proxies list: an OpenVPN proxy whose profiles were all revoked; it keeps working for HTTP, HTTPS and SOCKS and can get a new profile</comment>
+  </data>
+  <data name="site_openvpn_no_seal" xml:space="preserve">
+    <value>OpenVPN没有密封会话：隧道终止于我们的服务器。如果设备能运行URnetwork应用，应用就是最私密的路径。</value>
+    <comment>Create proxy and proxies list: under the OpenVPN choice and every new OpenVPN profile; the bridge's end of the tunnel runs inside the operator, so it has no sealed session, and the native apps are the most private path</comment>
+  </data>
+  <data name="site_openvpn_previous_works" xml:space="preserve">
+    <value>你之前使用的配置文件将继续有效 30 天，除非你将其吊销。</value>
+    <comment>Proxies list: under an OpenVPN proxy's new profile; the profile used until now keeps working 30 days unless it is revoked</comment>
+  </data>
+  <data name="site_openvpn_profile_label" xml:space="preserve">
+    <value>OpenVPN配置文件</value>
+    <comment>Create proxy and proxies list: the label of the box that shows a new OpenVPN profile's .ovpn text</comment>
+  </data>
+  <data name="site_openvpn_profile_name" xml:space="preserve">
+    <value>配置文件 {}</value>
+    <comment>Proxies list: one of an OpenVPN proxy's live profiles; id is the first 8 characters of its profile id, as its .ovpn file's name has them</comment>
+  </data>
+  <data name="site_openvpn_profile_stops" xml:space="preserve">
+    <value>{} 失效</value>
+    <comment>Proxies list: beside a replaced OpenVPN profile that still works; date is the formatted day it stops</comment>
+  </data>
+  <data name="site_openvpn_revoke" xml:space="preserve">
+    <value>吊销</value>
+    <comment>Proxies list: revoke this OpenVPN profile (asks to confirm first)</comment>
+  </data>
+  <data name="site_openvpn_revoke_error" xml:space="preserve">
+    <value>无法吊销配置文件。请重试。</value>
+    <comment>Proxies list: revoking an OpenVPN profile failed without the server's own words</comment>
+  </data>
+  <data name="site_openvpn_revoke_note" xml:space="preserve">
+    <value>使用此配置文件的设备将在几秒内断开。</value>
+    <comment>Proxies list: beside the confirm to revoke an OpenVPN profile; a device on it disconnects within seconds</comment>
+  </data>
+  <data name="site_openvpn_revoke_profile" xml:space="preserve">
+    <value>吊销配置文件</value>
+    <comment>Proxies list: confirm revoking an OpenVPN profile</comment>
+  </data>
+  <data name="site_openvpn_router_settings" xml:space="preserve">
+    <value>路由器设置</value>
+    <comment>Create proxy and proxies list: the folded section under a new OpenVPN profile with its settings one by one, for routers that ask for them in fields of their own</comment>
+  </data>
+  <data name="site_openvpn_shown_once" xml:space="preserve">
+    <value>请立即保存此配置文件。它只显示这一次，我们不会保留副本。如果丢失，可以在代理列表中创建新的配置文件。</value>
+    <comment>Create proxy and proxies list: under a new OpenVPN profile, which is shown only in the answer that makes it (the server keeps no copy of its keys); a new one can be made from the proxies list</comment>
+  </data>
+  <data name="site_openvpn_transport" xml:space="preserve">
+    <value>传输方式</value>
+    <comment>Create proxy and proxies list: an OpenVPN profile's transport, UDP or TCP: the label of the choice when a profile is made, and of the router settings' field</comment>
+  </data>
+  <data name="site_openvpn_transport_tcp" xml:space="preserve">
+    <value>适用于屏蔽UDP的网络</value>
+    <comment>Create proxy and proxies list: under TCP, the OpenVPN transport for networks that block UDP</comment>
+  </data>
+  <data name="site_openvpn_transport_udp" xml:space="preserve">
+    <value>更快</value>
+    <comment>Create proxy and proxies list: under UDP, the default transport of an OpenVPN profile</comment>
+  </data>
+  <data name="site_openvpn_unavailable" xml:space="preserve">
+    <value>OpenVPN目前不可用，未创建任何内容。请几分钟后再试。</value>
+    <comment>Create proxy: no proxy host can serve OpenVPN right now (openvpn_unavailable); nothing was created</comment>
+  </data>
   <data name="site_operator_client_ui" xml:space="preserve">
     <value>运营者客户端界面</value>
     <comment>App sidebar: open the operator client UI (formerly the client admin UI)</comment>
@@ -9979,6 +10355,10 @@
     <value>欢迎优惠已不再可用。</value>
     <comment>ur.io Pro upgrade sheet, paying with USDC: the welcome offer is not, or no longer, redeemable by this network (error.code offer_unavailable). Nothing was charged.</comment>
   </data>
+  <data name="site_payment_error_outcome_unknown" xml:space="preserve">
+    <value>无法确认结账是否已开始。未产生任何扣款，您可以重试。</value>
+    <comment>ur.io payment screens (the Pro upgrade sheet, onboarding, the offer, the free trial, data packs, Buy data, the gift card start): a keyed checkout, order or invoice start ended without an answer (the sdk's outcome_unknown or in_progress). The session or order it may have opened was never shown, so nobody can pay it: nothing was charged, and a new attempt is safe.</comment>
+  </data>
   <data name="site_payment_error_plan_unavailable" xml:space="preserve">
     <value>此方案暂不可用。请稍后重试。</value>
     <comment>Checkout (ur.io's payment screens; the plan purchase in the F-Droid and dapp Android builds; the upgrade sheet in the macOS direct download, Windows and Linux): the server cannot sell this Pro plan right now (error.code plan_unavailable: no price or product is configured for it). Nothing was charged.</comment>
@@ -9990,6 +10370,10 @@
   <data name="site_payment_error_rate_limited" xml:space="preserve">
     <value>尝试次数过多。请等一分钟后重试。</value>
     <comment>Pay page (/app/pay-sheet) and the Pro upgrade sheet on ur.io: too many payment attempts in a short time, so Stripe or URnetwork's server turned this one away. Nothing was charged.</comment>
+  </data>
+  <data name="site_payment_error_requote_outcome_unknown" xml:space="preserve">
+    <value>无法确认新的报价。请稍候，待金额更新后再发送。</value>
+    <comment>ur.io crypto payment: an open invoice's keyed re-quote ended without an answer; its new amount, if any, comes with the invoice's next status. The quote is the one crypto_invoice_refresh_quote refreshes; each language names it as that key does.</comment>
   </data>
   <data name="site_payment_not_seen_body" xml:space="preserve">
     <value>我们尚未看到您的付款。如果您已在钱包中完成付款，它可能仍在处理中；付款到账后，您的方案会在“账户”中自动更新。</value>
@@ -10051,6 +10435,10 @@
     <value>代理类型</value>
     <comment>Account panel: proxy-type picker aria-label</comment>
   </data>
+  <data name="site_redeem_outcome_unknown" xml:space="preserve">
+    <value>无法确认兑换码是否已兑换。请先查看余额，再重试。</value>
+    <comment>ur.io Redeem page and balance codes: a keyed redeem ended without an answer (outcome_unknown, in_progress or failed) and the network's list of redeemed codes did not show the code; it may still have applied.</comment>
+  </data>
   <data name="site_redeem_timeout" xml:space="preserve">
     <value>请求超时。如果您已被扣款，请查看余额，该余额码可能已生效。</value>
     <comment>Balance code redeem: timeout is ambiguous — the server may have committed the redeem after the client stopped waiting</comment>
@@ -10074,6 +10462,10 @@
   <data name="site_seedphrase_copy_failed" xml:space="preserve">
     <value>无法复制助记词。请选中并复制下面的单词。</value>
     <comment>Instant account creation: the clipboard copy of the seedphrase failed.</comment>
+  </data>
+  <data name="site_sign_in_outcome_unknown" xml:space="preserve">
+    <value>无法确认您是否已登录。请重试。</value>
+    <comment>ur.io sign-in dialog: a keyed sign-in (/auth/login, /auth/login-with-password) ended without an answer (outcome_unknown or in_progress); trying again within the minute gets the same session.</comment>
   </data>
   <data name="site_signup_product_updates" xml:space="preserve">
     <value>定期产品更新</value>
@@ -10331,6 +10723,10 @@
     <value>此位置目前没有其他可用的独立出口 IP。代理会保留当前的出口。</value>
     <comment>Proxies list: a rotate exit request found no other unused exit IP in the location; the proxy keeps its current exit</comment>
   </data>
+  <data name="site_unique_exit_rotate_outcome_unknown" xml:space="preserve">
+    <value>无法确认出口是否已更换。列表显示的是代理的当前状态。</value>
+    <comment>ur.io proxies list, Rotate exit (site_unique_exit_rotate): a unique exit IP rotation ended without an answer (outcome_unknown or in_progress); the list was reloaded to show the exit the proxy has.</comment>
+  </data>
   <data name="site_unique_exit_since" xml:space="preserve">
     <value>自 {} 起</value>
     <comment>Proxies list: when a unique exit IP proxy got its current exit; time is a formatted date and time</comment>
@@ -10343,9 +10739,53 @@
     <value>{1} 个月加 {0} 天 Pro</value>
     <comment>USDC panel: the term the welcome-offer payment buys.</comment>
   </data>
+  <data name="site_wg_config_label" xml:space="preserve">
+    <value>WireGuard配置</value>
+    <comment>Create proxy and proxies list: the label of the box that shows a WireGuard config's text</comment>
+  </data>
+  <data name="site_wg_config_list_note" xml:space="preserve">
+    <value>此配置仅在创建时显示过一次。如需再次使用，请创建新配置。旧配置将继续有效 30 天。</value>
+    <comment>Proxies list: under a WireGuard proxy whose config has a shared secret, so the list cannot show it again; a new config can be made, and the one in use keeps working 30 days</comment>
+  </data>
+  <data name="site_wg_config_previous_works" xml:space="preserve">
+    <value>你之前使用的配置将继续有效 30 天。</value>
+    <comment>Proxies list: under a WireGuard proxy's new config; the config used until now keeps working 30 days</comment>
+  </data>
+  <data name="site_wg_config_shown_once" xml:space="preserve">
+    <value>请立即保存此配置。它只显示这一次，我们不会保留副本。如果丢失，可以在代理列表中创建新的配置。</value>
+    <comment>Create proxy and proxies list: under a WireGuard config with a shared secret, which is shown only in the answer that makes it; a new one can be made from the proxies list</comment>
+  </data>
+  <data name="site_wg_new_config" xml:space="preserve">
+    <value>新配置</value>
+    <comment>Proxies list: make this WireGuard proxy a new config, since its config was shown only once, when it was made</comment>
+  </data>
+  <data name="site_wg_new_config_error" xml:space="preserve">
+    <value>无法创建新配置。请一分钟后再试。</value>
+    <comment>Proxies list: a new WireGuard config request failed without the server's own words</comment>
+  </data>
+  <data name="site_wg_new_config_limited" xml:space="preserve">
+    <value>每个代理每分钟可获取一次新配置，每天最多 20 次。请稍后再试。</value>
+    <comment>Proxies list: a new WireGuard config was refused by the per-proxy limit (one a minute, 20 a day)</comment>
+  </data>
+  <data name="site_wg_new_config_outcome_unknown" xml:space="preserve">
+    <value>无法确认是否已创建新配置。你之前使用的配置将继续有效 30 天。请等待一分钟后再创建新的配置。</value>
+    <comment>ur.io proxies list, New config (WireGuard): the request's outcome is unknown. A config the lost call made was never shown; the one in use keeps working 30 days, and a proxy gets one new config a minute.</comment>
+  </data>
+  <data name="site_wg_new_config_title" xml:space="preserve">
+    <value>你的新WireGuard配置</value>
+    <comment>Proxies list: the title over a WireGuard proxy's new config, shown this once</comment>
+  </data>
+  <data name="site_wg_new_config_unavailable" xml:space="preserve">
+    <value>目前无法为此代理创建新配置。你现有的配置仍可继续使用。请稍后再试，或创建新的代理。</value>
+    <comment>Proxies list: the proxy's host cannot set a shared secret right now, so no new WireGuard config was made; the config in use keeps working</comment>
+  </data>
   <data name="site_winback_sheet_line" xml:space="preserve">
     <value>欢迎回来：首月立减 {0}%，有效期至 {1}</value>
     <comment>Upgrade sheet: the win-back offer line while a returning subscriber's offer is active (the monthly plan's first month at a discount). {percent} whole number, {when} a local date and time.</comment>
+  </data>
+  <data name="site_wireguard_no_seal" xml:space="preserve">
+    <value>WireGuard没有密封会话：连接终止于我们的服务器。如果设备能运行URnetwork应用，应用就是最私密的路径。</value>
+    <comment>Create proxy and proxies list: under the WireGuard choice and every new WireGuard config; the proxy's end of the tunnel runs inside the operator, so it has no sealed session, and the native apps are the most private path</comment>
   </data>
   <data name="skip" xml:space="preserve">
     <value>跳过</value>
@@ -10402,6 +10842,14 @@
   <data name="slow_internet_upload_delay" xml:space="preserve">
     <value>上传延迟</value>
     <comment>Label for the measured upload delay (for example 640 ms or 1.2 s, with the upload rate when it is limited) in the slow-internet details sheet, the expanded Dynamic Island and Lock Screen Live Activity, the Android VPN notification, and the Windows and Linux tray and notification. Upload = traffic this device sends. Keep it short: it labels a number in a small box.</comment>
+  </data>
+  <data name="sn_claim_now_failed" xml:space="preserve">
+    <value>无法提交领取请求。请稍后重试。</value>
+    <comment>Earnings, Claim now: the server failed the request (the sdk's SnErrorCodeServer). The error's own text is never shown.</comment>
+  </data>
+  <data name="sn_claim_now_outcome_unknown" xml:space="preserve">
+    <value>无法确认领取。正在检查其状态。</value>
+    <comment>Earnings, Claim now (the SN25α claim relay): the request's outcome is unknown (the sdk's SnErrorCodeOutcomeUnknown or SnErrorCodeInProgress). The claim status is read again; a second tap is safe, since the route deduplicates.</comment>
   </data>
   <data name="sn_claim_relay_again_on" xml:space="preserve">
     <value>下一次“立即领取”将于 {} 可用。</value>
@@ -10838,6 +11286,10 @@
   <data name="step_two" xml:space="preserve">
     <value>步骤 2</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="still_working" xml:space="preserve">
+    <value>仍在处理…</value>
+    <comment>Progress line beside a spinner, shown once a keyed call (a sign-up, its client step, an email change, a wallet disconnect, a recovery phrase, an API key, a proxy or a gift) has run about 10 s. The call keeps running until the sdk's 60 s deadline, and leaving the screen does not cancel it (owner decision 8).</comment>
   </data>
   <data name="store_paywall_pay_crypto" xml:space="preserve">
     <value>在 ur.io 上用加密货币支付</value>
@@ -11350,14 +11802,6 @@
     <value>解除推荐网络关联</value>
     <comment>Call to action</comment>
   </data>
-  <data name="unlock_speed" xml:space="preserve">
-    <value>您将解锁更快的速度，并首先获得强大的反审查措施和数据控制等新功能。</value>
-    <comment>Upgrade subscription overlay</comment>
-  </data>
-  <data name="unlock_supporter_tooltip" xml:space="preserve">
-    <value>解锁更快的速度并首先获得新功能。</value>
-    <comment>Settings</comment>
-  </data>
   <data name="unpaid_data_provided" xml:space="preserve">
     <value>提供了未付费数据</value>
     <comment>Provider status: the data SN25 counted for the account's devices in the newest settled epoch but did not pay, because the device had no payout wallet.</comment>
@@ -11578,13 +12022,13 @@
     <value>使用最稳定的提供商</value>
     <comment>Note under the location sync toggle explaining that the most stable (longest-connected) provider's location is used. Doubles as the resting status when no more specific status applies.</comment>
   </data>
-  <data name="use_wireguard_socks_https_proxy" xml:space="preserve">
-    <value>使用 WireGuard / SOCKS / HTTPS 代理</value>
-    <comment>Settings row that opens the cloud proxies page on ur.io (https://ur.io/app/proxies), where the user can create a WireGuard, SOCKS or HTTPS proxy. The app itself has no protocol switch.</comment>
+  <data name="use_on_tv_console_router" xml:space="preserve">
+    <value>在电视、游戏机或路由器上使用</value>
+    <comment>Settings row that opens the cloud proxies page on ur.io (https://ur.io/app/proxies), where the user can create a WireGuard, OpenVPN, SOCKS or HTTPS proxy to use on a TV, a game console or a router. Replaces use_wireguard_socks_https_proxy. The app itself has no protocol switch.</comment>
   </data>
-  <data name="use_wireguard_socks_https_proxy_note" xml:space="preserve">
-    <value>在浏览器中打开 ur.io。SOCKS 和 WireGuard 需要 Pro。</value>
-    <comment>Muted note under the Use WireGuard / SOCKS / HTTPS proxy settings row: the row leaves the app for ur.io, and SOCKS and WireGuard proxies are part of the Pro plan (HTTPS is not).</comment>
+  <data name="use_on_tv_console_router_note" xml:space="preserve">
+    <value>在浏览器中打开 ur.io。WireGuard、OpenVPN 和 SOCKS 需要 Pro；HTTPS 不需要。</value>
+    <comment>Muted note under the Use on a TV, console or router settings row (use_on_tv_console_router): the row leaves the app for ur.io, and WireGuard, OpenVPN and SOCKS proxies are part of the Pro plan (HTTPS is not). Replaces use_wireguard_socks_https_proxy_note. Keep WireGuard, OpenVPN, SOCKS, HTTPS and Pro as they are.</comment>
   </data>
   <data name="used_data_key" xml:space="preserve">
     <value>已用</value>
@@ -11671,6 +12115,10 @@
   <data name="verify_send_error" xml:space="preserve">
     <value>错误</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="verify_send_outcome_unknown" xml:space="preserve">
+    <value>无法确认验证码是否已发送。请先查看收件箱，再请求新的验证码。</value>
+    <comment>Sign-in verify and Add a sign-in method, sending a verification code: the outcome is unknown. A code may be on its way; asking again resends the live code.</comment>
   </data>
   <data name="version_and_build_info" xml:space="preserve">
     <value>版本和构建信息</value>
@@ -11824,6 +12272,10 @@
     <value>受保护 · {}</value>
     <comment>Title of the Android VPN notification while the VPN is connected. Samsung's Flip cover screen, the lock screen and other small screens show it in a narrow row and cut off what does not fit, so keep it short and keep the status first: a narrow screen then loses the end of the place, never the status. "Protected" means this device's internet traffic goes through URnetwork, the same word as the "Protected" row of the desktop apps' connection inspector. {location} is where the connection goes: a country, region or city name (for example Germany), or "Best available provider".</comment>
   </data>
+  <data name="vpn_tunnel_keeps_stopping" xml:space="preserve">
+    <value>VPN 每次启动都会停止。URnetwork 会继续尝试，但频率降低。</value>
+    <comment>Connect screen, under the status line, while the user's VPN is on but its tunnel has stopped as it started several times in a row (sdk TunnelStartBackoff.Failing). The VPN stays on: the app starts the tunnel again at a slower pace, and the Reconnect button next to it starts it now. Keep URnetwork as is.</comment>
+  </data>
   <data name="wait_for_refresh" xml:space="preserve">
     <value>等待更新</value>
     <comment>Upgrade screen, when a connect blocked by insufficient balance opened it: closes the screen to wait for the free daily data instead of upgrading.</comment>
@@ -11872,6 +12324,10 @@
     <value>没有收款钱包，您的收益将无法支付。已支付的收益仍可由收款钱包领取。为确认此操作，我们会向您账户的邮箱发送验证码。</value>
     <comment>Earnings, the dialog that disconnects the payout wallet: what happens with no payout wallet, said plainly, before the code is sent.</comment>
   </data>
+  <data name="wallet_disconnect_code_outcome_unknown" xml:space="preserve">
+    <value>无法确认验证码是否已发送。如果收到验证码，请输入。否则，请在一分钟后请求新的验证码。</value>
+    <comment>Disconnect payout wallet, Email me a code: the request's outcome is unknown. The server may still be mailing the code (it can take a few minutes), so the code step opens with no address and a new request is held for a minute; a new code voids the first.</comment>
+  </data>
   <data name="wallet_disconnect_code_sent" xml:space="preserve">
     <value>我们已向 {} 发送验证码。输入验证码即可断开钱包。</value>
     <comment>Earnings, the dialog that disconnects the payout wallet, once the code is sent. The argument is the masked sign-in email addresses it went to, joined with commas (j…@example.com).</comment>
@@ -11883,6 +12339,14 @@
   <data name="wallet_disconnect_email_required" xml:space="preserve">
     <value>请先为您的账户添加邮箱登录。确认码会发送到该邮箱。</value>
     <comment>Earnings, the payout wallet disconnect refused because the account has no sign-in email to send the confirmation code to.</comment>
+  </data>
+  <data name="wallet_disconnect_outcome_unknown" xml:space="preserve">
+    <value>无法确认钱包是否已断开。请重试：如果验证码未被使用，它仍然有效。</value>
+    <comment>Disconnect payout wallet, code step: the disconnect's outcome is unknown and the sdk's re-check (a wallet read) could not tell. The code step stays with its code, which still works if the lost call did not use it.</comment>
+  </data>
+  <data name="wallet_disconnect_send_again" xml:space="preserve">
+    <value>发送新的验证码</value>
+    <comment>Disconnect payout wallet, code step after a code request whose outcome was unknown: the button that asks for a new code once its hold (a minute) has passed. A new code voids the first.</comment>
   </data>
   <data name="wallet_disconnect_send_code" xml:space="preserve">
     <value>通过邮件发送验证码</value>
@@ -11919,6 +12383,10 @@
   <data name="wallet_sign_in_method_added" xml:space="preserve">
     <value>已添加钱包登录方式</value>
     <comment>Snackbar message displayed when a wallet sign-in method is successfully added.</comment>
+  </data>
+  <data name="wallet_sign_in_outcome_unknown" xml:space="preserve">
+    <value>无法确认登录。请使用钱包重新签名。</value>
+    <comment>Wallet sign-in (Solana, Ethos, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.</comment>
   </data>
   <data name="wallet_signature_mismatch_linux" xml:space="preserve">
     <value>签名的钱包与您输入的地址不一致。</value>
@@ -12134,10 +12602,6 @@
   </data>
   <data name="you_have_n_other_devices_online.other" xml:space="preserve">
     <value>你还有 {} 台其他设备在线</value>
-  </data>
-  <data name="you_ll_unlock_even_faster_speeds_and_first_dibs" xml:space="preserve">
-    <value>您将解锁更快的速度，并优先体验新功能，如强大的反审查措施和数据控制。</value>
-    <comment>Used in Shared/Views/UpgradeSubscriptionSheet.swift.</comment>
   </data>
   <data name="you_may_need_to_your_check_spam_folder_or" xml:space="preserve">
     <value>您可能需要检查垃圾邮件文件夹或解除封锁 no-reply@ur.io</value>

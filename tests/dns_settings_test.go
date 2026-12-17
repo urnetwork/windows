@@ -137,7 +137,7 @@ func TestDnsBlockedCountReaderLifecycle(t *testing.T) {
 		regexp.QuoteMeta("std::scoped_lock lock(dnsBlockedCountMutex_);"),
 		regexp.QuoteMeta("dnsBlockedCountDevice_ = device_->handle();"),
 		regexp.QuoteMeta("dnsBlockedCountGeneration_ = generation;"))
-	teardown := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::TeardownSessionLocked(bool stopTunnel) {")
+	teardown := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {")
 	quitRequireSequence(t, "SdkHost::TeardownSessionLocked", teardown,
 		regexp.QuoteMeta("std::scoped_lock lock(dnsBlockedCountMutex_);"),
 		regexp.QuoteMeta("dnsBlockedCountDevice_ = 0;"),

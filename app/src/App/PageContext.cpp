@@ -16,6 +16,8 @@ bool SlowInternetNotify() { return urnw::App().SlowInternetNotify(); }
 void SetSlowInternetNotify(bool on) { urnw::App().SetSlowInternetNotify(on); }
 bool TrialReminderOn() { return urnw::App().TrialReminderOn(); }
 void SetTrialReminderOn(bool on) { urnw::App().SetTrialReminderOn(on); }
+bool DataPlanAlertsOn() { return urnw::App().DataPlanAlertsOn(); }
+void SetDataPlanAlertsOn(bool on) { urnw::App().SetDataPlanAlertsOn(on); }
 bool ConnectionRemindersEnabled() { return urnw::App().ConnectionRemindersEnabled(); }
 void SetConnectionRemindersEnabled(bool on) { urnw::App().SetConnectionRemindersEnabled(on); }
 bool PostBittensorKeyReminder() { return urnw::App().PostBittensorKeyReminder(); }

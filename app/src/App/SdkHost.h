@@ -20,6 +20,7 @@
 #include <vector>
 
 #include "AddSignIn.h"
+#include "ApiErrorKind.h"
 #include "BalanceGate.h"
 #include "ClientEvents.h"
 #include "ClientLimitNotice.h"
@@ -33,6 +34,7 @@
 #include "ExtenderReset.h"
 #include "HotspotProxyPresentation.h"
 #include "MobileBroadband.h"
+#include "NewAccountSignIn.h"
 #include "NetworkMenuPresentation.h"
 #include "FeedbackLogUpload.h"
 #include "IngressDnsSync.h"
@@ -49,6 +51,7 @@
 #include "SignOut.h"
 #include "SignOutConnectFence.h"
 #include "SignOutRun.h"
+#include "SignUpFlow.h"
 #include "SlowInternet.h"
 #include "SsoStack.h"
 #include "StartConnectWait.h"
@@ -99,6 +102,17 @@ struct AuthResult {
   // (urnet::verifyRefusalKindFor), which the verify step words in this app's
   // line, never the server's English (owner 2026-12-08). "" otherwise.
   std::string verifyRefusalKind;
+  // The call's own failure by the sdk's kind (ApiErrorKind.h), read in its
+  // callback (SignInCallFailed): what a step words when the call ended
+  // without the server's answer. None for an answer, and for the app's own
+  // failures.
+  apierror::ApiFailure failure;
+  // A network exists for this sign-in (a sign-up, a verify or a sign-in
+  // answered its token), but this device's client step failed: the token is
+  // kept (HasUnregisteredSignIn), and only that step runs again
+  // (RetryRegistration), never the create or the verify, whose key the
+  // success retired (windows audit WIN-1).
+  bool registrationPending = false;
 };
 
 // Outcome of the authLogin account discovery (macOS LoginInitialViewModel
@@ -825,8 +839,10 @@ class SdkHost {
 
   // Verify-code entry + resend (authVerify / authVerifySend). A successful
   // verify yields the network jwt and registers this device.
+  // `newAccount`: the code follows a sign-up, so its network is a new
+  // account's (NewAccountSignIn.h SavesOnVerify).
   void VerifyCode(const std::string& userAuth, const std::string& code,
-                  std::function<void(AuthResult)> done);
+                  std::function<void(AuthResult)> done, bool newAccount = false);
   // The resend asks for result_errors, so a code the server did not send
   // arrives as AuthVerifySendResult.error rather than as a 200 that reads sent.
   void ResendVerifyCode(const std::string& userAuth,
@@ -889,6 +905,8 @@ class SdkHost {
     // the server's words for its refusal (AuthResult::refusalText), "" for the
     // screen's own line
     std::string refusalText;
+    // the call's own failure by the sdk's kind (AuthResult::failure)
+    apierror::ApiFailure failure;
     // shown once by the display sheet; never logged, never persisted here
     std::string seedphrase;
   };
@@ -901,6 +919,80 @@ class SdkHost {
   void ConfirmInstantAccount(std::function<void(AuthResult)> done);
   // Drop the pending instant network jwt without registering (sheet dismissed).
   void DiscardInstantAccount();
+
+  // ---- a sign-up whose answer was lost, a network whose client step failed --
+  // The sdk keeps a sign-up's idempotency key until a definitive answer and,
+  // for four minutes, resends the first request with it when networkCreate
+  // is called again with the same request, byte for byte (sdk API-FOR-APPS
+  // section 5; owner decisions 3, 6, 7). The create step's request is kept
+  // here as it was sent, its wallet signature, identity token, referral code
+  // and tick included, until its sign-up has a definitive answer, so a resend
+  // is that request (windows audit WIN-3). The flow on top is
+  // LoginPage's (SignUpFlow.h).
+  //
+  // What the sdk holds of a sign-up it waits to resume (urnet::PendingSignUp),
+  // in plain values: the form is held to them.
+  struct WaitingSignUp {
+    // how much longer it waits; after it, a call is a new sign-up
+    int64_t remainingMillis = 0;
+    // the product-updates tick as it was sent
+    bool productUpdates = true;
+    std::string referralCode;
+    // the name a create sent; "" for a recovery-phrase sign-up
+    std::string networkName;
+  };
+  // The recovery-phrase sign-up (`seedphrase`), kept across a restart by the
+  // network space, or the other one, kept in this process. None when nothing
+  // waits.
+  std::optional<WaitingSignUp> WaitingSignUpOf(bool seedphrase);
+  // Whether the create step's kept request is for the identity `params` signs
+  // up with (the user auth; the retained wallet or identity token), and the
+  // sdk still holds it.
+  bool CreateWaitsFor(const CreateNetworkParams& params);
+  // The kept request, sent again as it was: no new wallet challenge or
+  // signature (owner decision 6). `done` as CreateNetwork's.
+  void ResendCreateNetwork(std::function<void(AuthResult)> done);
+  // A discovery sign-in for the kept request's identity, once the sdk no
+  // longer holds it or a refusal followed its lost answer: an email or phone
+  // through the account discovery, an identity token through its sign-in, a
+  // wallet by signing in with it again. A definitive discovery ends the kept
+  // request. `done` on an sdk thread.
+  void DiscoverKeptSignUp(std::function<void(signup::Discovery)> done);
+  // A network token whose client step failed (AuthResult::registrationPending)
+  // is kept, in memory, until that step runs, another sign-in goes through, or
+  // a sign-out: true while there is one.
+  bool HasUnregisteredSignIn() const;
+  // The kept unregistered sign-in is the saved new account's (owner decision
+  // 10): Finish signing in finishes a sign-up.
+  bool UnregisteredSignInIsNewAccount() const;
+  // A keyed sign-in call runs: an auth code's, an identity token's or a
+  // wallet's authLogin, which the sdk may run for up to a minute. The sign-in
+  // screen keeps its buttons off on a window activation while one may still
+  // answer (windows audit WIN-11).
+  bool KeyedSignInInFlight() const { return keyedSignIns_.load(std::memory_order_acquire) > 0; }
+  // Its client step again, with the same token and epoch. `done` as the
+  // first attempt's.
+  void RetryRegistration(std::function<void(AuthResult)> done);
+
+  // ---- a new account's saved sign-in (owner decision 10) --------------------
+  // A sign-up's network token is saved, DPAPI-protected, as soon as the
+  // account is made (NewAccountSignIn.h): a launch that finds one with no
+  // device client keeps it as the unregistered sign-in, so the sign-in page
+  // offers Finish signing in (RetryRegistration), and a recovery-phrase
+  // account whose phrase was never confirmed as saved offers Show recovery
+  // phrase once signed in.
+  //
+  // Signed in to the account whose phrase is unconfirmed.
+  bool RecoveryPhraseUnconfirmed();
+  // Show recovery phrase's call: the sdk's keyed regenerateSeedphrase, which
+  // makes the account a new phrase and ends the old one. `done` once, on an
+  // sdk thread: the phrase, shown once and never kept; or none, with the
+  // call's failure by the sdk's kind (none for a refusal the server
+  // answered). Nothing logs the phrase.
+  void RegenerateSeedphrase(
+      std::function<void(std::string phrase, apierror::ApiFailure failure)> done);
+  // The new phrase's sheet was confirmed: its mark goes.
+  void ConfirmRegeneratedPhrase();
 
   // ---- Google / Apple / Microsoft / X SSO (the provider's web flow, the api's callback)
   // No identity provider has a native desktop flow here, so each runs in the
@@ -1345,6 +1437,20 @@ class SdkHost {
   // unexpected drop (the service's dead-tunnel failsafe), whose pass drops the
   // stale DeviceRemote and hands providing to the provider-only device.
   void EnsureSession(const char* reason, bool automaticRecovery = false);
+  // The service holds this machine's traffic for a reconnect
+  // (TunnelStatus::held_for_reconnect): a teardown the service or this app
+  // began by itself while the user was connected (owner rule, 2026-12-16:
+  // "Restarts the app starts on its own keep traffic held"). Reconnect to the
+  // destination the session last had (best available when it had none), after
+  // the service recovery's capped backoff (ServiceRecoveryPolicy.h, counted
+  // until the tunnel is up again), unless the user has disconnected. This is
+  // the one start that is not a Connect gesture (D8): it continues a session
+  // the user never ended. A Disconnect pressed meanwhile replaces it.
+  void ReconnectHeldSession(const char* reason);
+  // The user is connected through a tunnel session the service runs: not
+  // disconnected by them, a tunnel (not rpc-only) mode, and a live session.
+  // What an app-initiated teardown holds the floor for. Caller holds mutex_.
+  bool UserConnectedTunnelLocked() const;
 
   // Whether a live service session exists, LOCK-FREE.
   //
@@ -2566,6 +2672,40 @@ class SdkHost {
   void SetAdvancedModeHandler(AdvancedModeHandler h);
   void RefreshAdvancedMode();
 
+  // ---- the service keeps stopping (sdk TunnelStartBackoff) ------------------
+  //
+  // Whether the URnetwork service has gone away soon after it came up several
+  // times in a row and none is up now: the connect page's "keeps stopping" line
+  // (localizations vpn_tunnel_keeps_stopping), the line apple and android show
+  // when their tunnel keeps stopping as it starts (owner 2026-12-15: every app
+  // change goes to every app).
+  //
+  // On this platform the tunnel lives in the service, and the app never starts
+  // it again on its own (D8: a start is the user's click). What starts again by
+  // itself is the service process, which the scm restarts at the sdk's pace
+  // (install::kFailureActions). So the rule is the sdk's, TunnelStartBackoff's
+  // Failing, over the service's runs instead of the tunnel's: a run starts and
+  // connects when this app reaches a service (ServiceClient's connect handler),
+  // and stops when that service goes away without the app asking
+  // (OnServiceDisconnected). Three runs in a row that went away within the
+  // sdk's stable uptime (5 min) show the line while no service is reachable; a
+  // service that comes up hides it, and one that stays up 5 min ends the
+  // failures in a row. The backoff wants the service always, signed in or not:
+  // a signed-out app still needs it (the provider-only device, an owed
+  // sign-out), and the line is drawn only on the connect page.
+  //
+  // Standing state, with the advanced mode's contract: Current... is valid at
+  // any time; the handler is for changes after a view binds, and Refresh...
+  // replays the standing value to a view built later. The handler has its own
+  // small lock, never held across the invocation; like noticeMutex_ it may be
+  // taken while mutex_ is held (a dial reports its run), never the other way.
+  // It is invoked on the thread that saw the change (the pipe reader, or a
+  // thread holding mutex_ around a dial), so it must marshal and return.
+  bool CurrentServiceKeepsStopping() const;
+  using ServiceKeepsStoppingHandler = std::function<void(bool)>;
+  void SetServiceKeepsStoppingHandler(ServiceKeepsStoppingHandler h);
+  void RefreshServiceKeepsStopping();
+
  private:
   urnet::NetworkSpace BuildNetworkSpace();
   // The values the space manager holds for `key`, read out of the space's own
@@ -2991,7 +3131,11 @@ class SdkHost {
   // stop: dropping a stale DeviceRemote must NOT lift the firewall policy, or
   // a reconnect with the kill switch on would open the machine for the length
   // of a bring-up. start_tunnel is the reconciler there.
-  void TeardownSessionLocked(bool stopTunnel = true);
+  // `hold`: this app's own teardown while the user is connected (a new
+  // credential, a refused control link): the stop asks the service to keep the
+  // armed floor for the reconnect, kill switch on or off (stop_tunnel with
+  // hold; owner rule, 2026-12-16).
+  void TeardownSessionLocked(bool stopTunnel = true, bool hold = false);
   // The Api Initialize created or ApplyNetworkServer replaced: the client info
   // its requests and connect auths carry, "windows" and this build's version
   // (server session/REVOKE-UI-FINAL.md §1.13, the last use the Sessions page
@@ -3633,8 +3777,9 @@ class SdkHost {
   // IT IS HALF OF A PAIR. On its own it would make things WORSE, not better: the
   // baseline WFP floor blocks everything that is not urnetworkd, loopback, LAN
   // or the tun, so an app socket moved onto the physical NIC would be blocked
-  // outright. The other half is the Connected-only app-id permit the service
-  // installs (WfpConfig::app_image_path). Do not land one without the other.
+  // outright. The other half is the app-id permit the service installs in
+  // every state with a policy, Armed included (WfpConfig::app_image_path; P20,
+  // owner 2026-12-15). Do not land one without the other.
   //
   // Name resolution uses connect's Windows in-process resolver while this bind
   // is active. Its query socket is therefore also owned by URnetwork.exe and
@@ -3744,6 +3889,14 @@ class SdkHost {
   // tunnel" — with no idea whether they were. Carried from the service like its
   // two neighbours instead; the service is the process that owns the routes.
   std::atomic<bool> lastServiceRoutesInstalled_{false};
+  // TunnelStatus::held_for_reconnect, carried like its neighbours: the service
+  // holds the floor while the session reconnects, which reads as a connect in
+  // progress (ClampCaptureStats), never as the kill switch's block.
+  std::atomic<bool> lastServiceHeldForReconnect_{false};
+  // Held reconnects since the tunnel was last up (ReconnectHeldSession): the
+  // index into the service recovery's backoff, so a device that keeps wedging
+  // is not restarted in a tight loop.
+  std::atomic<std::size_t> heldReconnectAttempt_{0};
   std::atomic<proto::TunnelState> lastServiceState_{proto::TunnelState::Stopped};
   // Whether lastServiceState_ is the service's word: set, after it, by the
   // first status adopted (AdoptedServiceState).
@@ -3954,6 +4107,64 @@ class SdkHost {
   // registration again, with the same token and epoch. Its outcome reaches the
   // window through the auth state, as the first attempt's did.
   void RetryRefusedSignIn();
+  // ---- the unregistered sign-in (RegisterNetworkClient, RetryRegistration) --
+  // The network token and auth epoch of the last sign-in whose client step
+  // failed, behind refusedSignInMutex_, a leaf lock. In memory only.
+  struct UnregisteredSignIn {
+    std::string byJwt;
+    std::uint64_t epoch = 0;
+  };
+  std::optional<UnregisteredSignIn> unregisteredSignIn_;
+  // the keyed sign-in calls running (KeyedSignInInFlight): each adds one as
+  // it is sent and takes it back first thing in its callback
+  std::atomic<int> keyedSignIns_{0};
+  // ---- the new account's saved sign-in (NewAccountSignIn.h) ----
+  // The record as it is on disk, and the space it belongs to, behind
+  // newAccountMutex_, a leaf lock that also serializes the file's writes.
+  mutable std::mutex newAccountMutex_;
+  std::optional<newaccount::Record> newAccount_;
+  std::string newAccountHostName_;
+  // A sign-up answered the network token `byJwt`: saved at once, a
+  // recovery-phrase account's phrase marked unconfirmed.
+  void SaveNewAccountSignIn(const std::string& byJwt, bool phraseUnconfirmed);
+  // This device's client step went through with `byJwt`: the token goes, the
+  // mark stays for its account; another account drops the record.
+  void NoteNewAccountSignedIn(const std::string& byJwt);
+  // The phrase of the account `byJwt` signs was confirmed as saved.
+  void NoteRecoveryPhraseConfirmed(const std::string& byJwt);
+  // A sign-out or a network switch: the record and its file go.
+  void ClearNewAccountSignIn();
+  // A launch, or a new space: the space's name and the record on disk, whose
+  // token with no client stored (`clientStored`) becomes the unregistered
+  // sign-in; with one stored (`storedByJwt`), its account's client step went
+  // through. Caller holds mutex_.
+  void LoadNewAccountSignInLocked(const std::string& hostName, bool clientStored,
+                                  const std::string& storedByJwt);
+  // Writes newAccount_, or removes the file for none. Caller holds
+  // newAccountMutex_.
+  void StoreNewAccountLocked();
+  // ---- the create step's kept request (SendNetworkCreate) ----
+  // The networkCreate args a create step sent, with what names its identity,
+  // behind refusedSignInMutex_, until its sign-up has a definitive answer, a
+  // discovery ends it, or a sign-out or a network switch. In memory only: it
+  // holds a password, an identity token or a wallet's signature.
+  struct KeptSignUp {
+    urnet::NetworkCreateArgs args;
+    // a sign-up with an identity token: its provider, for the refusal's words
+    std::string ssoProvider;
+    std::uint64_t epoch = 0;
+    // the identity: the user auth, the identity token or the wallet address
+    std::string userAuth;
+    std::string authJwt;
+    std::string walletAddress;
+    // which request this is, so an older one's answer leaves a newer one kept
+    std::uint64_t serial = 0;
+  };
+  std::optional<KeptSignUp> keptSignUp_;
+  std::uint64_t keptSignUpSerial_ = 0;
+  // Send `args`, kept as `kept` until a definitive answer, and answer `done`
+  // as CreateNetwork does: the client step after a network.
+  void SendNetworkCreate(KeptSignUp kept, std::function<void(AuthResult)> done);
   // ---- the sign-out's tail (Logout, SignOutRun.h) ----
   // A registration waiting for the tail: RegisterNetworkClient's arguments.
   struct DeferredSignIn {
@@ -3986,6 +4197,12 @@ class SdkHost {
   // ends (ClosePresentationLocked). A leaf, held across nothing.
   std::mutex selectedLocationMutex_;
   std::optional<urnet::ConnectLocation> selectedLocation_;
+  // The last destination the session's device reported (its connect location
+  // listener), under the same mutex: what ReconnectHeldSession reconnects to.
+  // A destination removed is not recorded, so a held reconnect returns to the
+  // last place the user was connected to. Cleared on sign-out with the rest of
+  // the account's state.
+  std::optional<urnet::ConnectLocation> lastConnectLocation_;
   void KeepSelectedLocation(std::optional<urnet::ConnectLocation> location);
   // The session device's notice that the selected location has no
   // post-quantum exits right now, as its listener last said, and the
@@ -4257,6 +4474,36 @@ class SdkHost {
   mutable std::mutex advancedMutex_;
   AdvancedModeHandler onAdvancedMode_;
   AdvancedModeHandler AdvancedModeHandlerCopy() const;
+
+  // ---- the service's runs (CurrentServiceKeepsStopping) ----
+  // This app reached a service (ServiceClient's connect handler), or the one it
+  // reached went away (OnServiceDisconnected). Report to the backoff, then
+  // publish. Neither takes mutex_.
+  void NoteServiceRunReached();
+  void NoteServiceRunGone();
+  // The sdk's decision over the service's runs, made once in Initialize before
+  // the first dial and never replaced; null before then, which reads as not
+  // failing. The sdk object is safe for concurrent use. Read it through
+  // ServiceRunBackoff(), which copies the pointer under serviceRunMutex_.
+  std::shared_ptr<urnet::TunnelStartBackoff> serviceRunBackoff_;
+  std::shared_ptr<urnet::TunnelStartBackoff> ServiceRunBackoff() const;
+  // Whether a reached run has not yet been seen to go away. Connect() answers
+  // true again for a channel that is already up, and the app's own Close of
+  // the pipe is not a stop, so a later dial of a still running service is the
+  // same run, never a second start. The pipe says nothing about which process
+  // answered, so a service that died while this app held no channel to it is
+  // not counted, which only errs toward not showing the line.
+  bool serviceRunOpen_ = false;
+  // Orders the reports: a service that dies as the dial returns has its stop
+  // seen on the pipe reader while the dial's thread reports the start, and the
+  // backoff must hear them as start then stop. Held only around the flag and
+  // the backoff's calls, which take the sdk's own lock and nothing else; taken
+  // under mutex_ by a dial, never the other way.
+  mutable std::mutex serviceRunMutex_;
+  // The handler's own lock: held only to assign or copy the handler, never
+  // across the invocation, and never together with serviceRunMutex_.
+  mutable std::mutex keepsStoppingMutex_;
+  ServiceKeepsStoppingHandler onServiceKeepsStopping_;
 
   DnsSettingsHandler onDnsSettings_;
   DnsStatusHandler onDnsStatus_;

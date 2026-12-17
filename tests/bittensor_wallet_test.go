@@ -263,6 +263,10 @@ func TestBittensorRefusedProofReadsInTheServersWords(t *testing.T) {
 	host := stripLineComments(readAppSource(t, "SdkHost.cpp"))
 	for _, signature := range []string{"void SdkHost::AuthLoginWithWallet(", "void SdkHost::SubmitCreateNetwork("} {
 		body := definitionBody(t, "SdkHost.cpp", host, signature)
+		if signature == "void SdkHost::SubmitCreateNetwork(" {
+			// the create's answer is read where its request is sent
+			body += definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SendNetworkCreate(")
+		}
 		for _, want := range []string{
 			"args.result_errors = true;",
 			"if (const std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {",

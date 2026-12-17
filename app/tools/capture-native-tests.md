@@ -27,19 +27,39 @@ another build owns it; the build script normally shuts its guest down on exit.
 The executable refuses elevation/ownership ambiguity, an installed `urnetworkd`
 service, an existing tunnel adapter, or existing product WFP objects. It uses a
 test-only adapter GUID, the production Wintun, NetworkConfig and WfpPolicy
-implementations, and the production ApplyCapture transaction. Nineteen bounded
+implementations, and the production ApplyCapture transaction. Sixteen bounded
 child cases inspect actual route prefixes, DNS/address assignments, physical
 interface settings and the BFE filter conditions, not only owner booleans:
 
-- No proof and expired/superseded/cancelled/network-invalidated tickets do not
-  capture. Valid injected proof applies the real IPv4 and dual-stack state.
+- Capture at Connect (owner rule, 2026-12-16; connect/CODESTYLE.md "Connected
+  apps hold traffic until a provider is available"): with no provider proof at
+  all, the transaction applies the real IPv4 and dual-stack state, from Off
+  and from Armed (a reconnect with the kill switch on). A destination change
+  and a network change while the routes go in leave the capture committed.
+  The deferred-capture cases this replaced (no proof and expired, superseded
+  or network-invalidated tickets leave the OS untouched) pinned the design
+  under which a preparing session's traffic left in the clear.
 - Failure after each transaction stage, an exception, invalid network settings,
-  and cancellation/expiry/supersession after the network stage restore the OS.
+  and cancellation (a Stop or Disconnect) after the network stage restore the
+  OS; cancellation before the first stage touches nothing.
 - Explicit Armed survives pending capture and armed rollback; deliberate disarm
   removes its policy. Off/Armed/Connecting/Armed/Off uses fresh bounded Winsock
   connections to documentation-only `203.0.113.254:9`: access denial must follow
-  Armed and the exact UI image permit must remove that denial in Connecting.
+  Armed for a program that is not the UI image, and the exact UI image's permit
+  must remove that denial in Armed and Connecting alike (P20: the app's own API
+  calls are never held).
   A non-denied timeout/unreachable result is not Internet reachability.
+- The kill switch's persistent floor outlives its process (owner decision,
+  2026-12-16, third round): a child installs `WfpPolicy::ApplyPersistentFloor`
+  (Armed shape, with synthetic service and app images, so this executable is
+  denied) and is killed at its boundary. The parent then requires the
+  persistent provider and its two sublayers to still be in BFE and its own
+  socket to still be access-denied. It then takes the floor off by the
+  elevated way back (`SweepOrphanedObjects`, what `urnetworkd revert` and
+  `purge-firewall` run) and requires the denial gone. That purge always runs,
+  so a failed check never leaves the VM blocked. A failure at install naming
+  a DISABLED provider means BFE gates the provider's serviceName at add time
+  (no urnetworkd service exists in this VM), which is itself the finding.
 - An abruptly terminated dual-stack child proves process-owned cleanup without
   destructors. Each child has a kill-on-close Job Object and a 60-second budget;
   every case must restore the complete observed network baseline and leave no
@@ -60,7 +80,7 @@ before OS mutation; `capture-native-tests.exe --disposable-vm --snapshot-selftes
 runs only those controls without elevation or any OS network access.
 
 For root-cause collection only, `-DnsClearDiagnostic` selects one bounded child
-instead of the nineteen acceptance cases. On its exact synthetic adapter it
+instead of the sixteen acceptance cases. On its exact synthetic adapter it
 records effective resolvers and `GetInterfaceDnsSettings` before/after production
 rollback, at 1/5/10 seconds, then compares the return/state of null and non-null
 empty DNS setter payloads with identical flags, retaining 1/5/10-second reads.
@@ -89,8 +109,10 @@ guest, retain the receipts and discard its disposable overlay via the existing
 VM owner. Installing Wintun may leave its driver package in that overlay even
 after all adapters/routes/filters are gone; this does not modify the base image.
 
-Limits: proof is synthetic. The prepare marker and native ring are not the SDK
-PacketPump. This does not test provider discovery, real provider packet delivery,
+Limits: no provider exists. The prepare marker and native ring are not the SDK
+PacketPump, so the pump's destination gate (captured packets held until the
+device has a destination) is covered by the host spec
+(tools/capture-readiness-tests.cpp) and the selftest, not here. This does not test provider discovery, real provider packet delivery,
 the service/RPC/UI bootstrap, real sleep/roam callbacks, split-driver enforcement,
 MSI/SCM lifecycle, or upstream resolver reachability. Stage failures are injected
 after successful OS effects, not forced failures inside every Windows API.

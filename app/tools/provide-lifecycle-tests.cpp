@@ -89,6 +89,21 @@ void TestControlModeStrings() {
         "modes: an unknown mode logs as unknown, never as the raw string");
 }
 
+// (a2) the label a stored mode shows. The Earnings page drew the stored string
+// as its own store key, so no mode, "manual" or a misspelling drew a raw key
+// or nothing. The sdk treats an unknown mode as no providing and the apps do
+// not provide by default (owner 2026-12-10), so it reads Never, as on apple.
+void TestControlModeLabels() {
+  for (const char* mode : {"never", "always", "network", "auto"}) {
+    Check(std::string(LabelKeyFor(mode)) == mode,
+          std::string("labels: ") + mode + " shows its own label");
+  }
+  for (const char* other : {"", "manual", "Auto", "AUTO", " auto", "public", "unknown"}) {
+    Check(std::string(LabelKeyFor(other)) == "never",
+          std::string("labels: '") + other + "' shows Never, got " + LabelKeyFor(other));
+  }
+}
+
 // (b) the sdk's applyProvideControlModeWithLock, connected and disconnected
 void TestSdkTiers() {
   struct Row {
@@ -147,10 +162,14 @@ void TestServiceRefusals() {
   CheckRefusal(ControlMode::Always, session, ProviderRefusal::TunnelSession,
                "refusal: a tunnel session exists or is starting (two devices, one identity)");
 
+  // Providing keeps working under lockdown (owner decision, 2026-12-16): the
+  // armed floor blocks the user's traffic, and the provider's leaves through
+  // its permit for the service's own image. This used to refuse.
   ServiceProviderState armed;
   armed.firewallInForce = true;
-  CheckRefusal(ControlMode::Always, armed, ProviderRefusal::KillSwitchArmed,
-               "refusal: the kill switch is armed after an unexpected drop");
+  CheckRefusal(ControlMode::Always, armed, ProviderRefusal::None,
+               "refusal: none under the kill switch's armed floor (providing keeps working "
+               "under lockdown)");
 
   ServiceProviderState held;
   held.deviceStillHeld = true;
@@ -171,10 +190,10 @@ void TestServiceRefusals() {
   CheckRefusal(ControlMode::Never, everything, ProviderRefusal::ModeDoesNotProvide,
                "refusal: the mode is judged first");
   CheckRefusal(ControlMode::Always, everything, ProviderRefusal::TunnelSession,
-               "refusal: a tunnel session before the armed floor");
+               "refusal: a tunnel session before a held device");
   everything.tunnelSession = false;
-  CheckRefusal(ControlMode::Always, everything, ProviderRefusal::KillSwitchArmed,
-               "refusal: the armed floor before a held device");
+  CheckRefusal(ControlMode::Always, everything, ProviderRefusal::DeviceStillHeld,
+               "refusal: the armed floor is no refusal, a held device is");
 
   for (ProviderRefusal refusal :
        {ProviderRefusal::ModeDoesNotProvide, ProviderRefusal::TunnelSession,
@@ -225,14 +244,18 @@ void TestDisconnectedStep() {
   CheckStep("never", session, DisconnectedStep::None,
             "step: a tunnel session exists, whatever the provider bit says");
 
-  // the armed floor holds: nothing starts under it, and a provider found under
-  // it is stopped rather than left to leave through the service's own permit
+  // providing keeps working under the armed floor (lockdown; owner decision,
+  // 2026-12-16): it starts there, and a provider found there stays. It used to
+  // be stopped "rather than left to leave through the service's own permit".
   ServiceProviderFacts armed = idle;
   armed.killSwitchArmed = true;
-  CheckStep("always", armed, DisconnectedStep::None, "step: the kill switch is armed");
+  CheckStep("always", armed, DisconnectedStep::Start,
+            "step: providing starts under the kill switch's armed floor");
   armed.providerRunning = true;
-  CheckStep("always", armed, DisconnectedStep::Stop,
-            "step: a provider running under the armed floor");
+  CheckStep("always", armed, DisconnectedStep::Start,
+            "step: a provider running under the armed floor keeps running");
+  CheckStep("never", armed, DisconnectedStep::Stop,
+            "step: never still stops a provider under the floor");
 }
 
 // (f) where set_provide_extender writes the setting, for every state the
@@ -355,11 +378,13 @@ void TestOneDevice() {
           "replaced start, logout, service stop) closes the device");
   }
   {
+    // a disconnect with the kill switch on (lockdown) keeps the device
+    // providing: providing keeps working under the floor (owner, 2026-12-16)
     SessionStopFacts f = facts;
     f.firewallInForce = true;
-    Check(!KeepsSessionDevice(f),
-          "one device: the kill switch's armed floor closes the device, as it refuses a "
-          "provider");
+    Check(KeepsSessionDevice(f),
+          "one device: a disconnect under the kill switch's armed floor keeps the device "
+          "providing");
   }
   {
     SessionStopFacts f = facts;
@@ -396,6 +421,7 @@ void TestOneDevice() {
 
 int main() {
   TestControlModeStrings();
+  TestControlModeLabels();
   TestSdkTiers();
   TestProvidesWhileDisconnected();
   TestServiceRefusals();

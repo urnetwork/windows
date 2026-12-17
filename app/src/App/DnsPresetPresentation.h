@@ -83,6 +83,13 @@ inline constexpr const char* kPickCopyKeys[] = {
     "dns_preset_copy_personal",
 };
 
+// The label under a preset, or a DoH server a user names, whose resolvers are
+// not post-quantum (DnsPick.PostQuantumKey, getDnsResolverPostQuantumKey): no
+// arguments.
+inline constexpr const char* kPostQuantumKeys[] = {
+    "dns_not_post_quantum",
+};
+
 // The summary row of the selection (DnsSelectionSummary.SummaryKey). One
 // argument, the selected preset's name, which only a preset's row uses: it is
 // "DNS: <name>", the status line's dns_status_provider, since the name says

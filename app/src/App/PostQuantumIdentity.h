@@ -5,7 +5,8 @@
 // hash forms every app draws as they are. Kept WinRT-free, like
 // ProviderLocations.h, so SdkHost.h can carry the row type and the pure logic
 // stays unit-testable off a Windows host. The identicon rasterization (which
-// needs WinUI image types) lives in IdenticonImage.h.
+// needs WinUI image types) lives in IdenticonImage.h; the identicon pngs are
+// the controller's (getIdenticonPng), rendered off the UI thread.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -38,12 +39,20 @@ struct ProviderIdentityRow {
   // every 4-character group
   std::string groupedHash;
   std::vector<uint8_t> key;
+  // the controller's identicon png of the key at 2x kBadgeIdenticonSize
+  // (getIdenticonPng), read off the UI thread with the row
+  // (SdkHost::PublishProviderIdentities); empty until the controller has
+  // rendered it, which it tells its listener
+  std::vector<uint8_t> badgeIdenticonPng;
 };
 
-// value equality on (client id, hash) -- the identicon derives from the key,
-// which the hash captures (apple ProviderIdentityRow ==)
+// value equality on (client id, hash, whether the badge raster is here) -- the
+// identicon derives from the key, which the hash captures (apple
+// ProviderIdentityRow ==), and a raster that lands after the row was first
+// shown is a change
 inline bool operator==(const ProviderIdentityRow& a, const ProviderIdentityRow& b) {
-  return a.clientId == b.clientId && a.hash == b.hash;
+  return a.clientId == b.clientId && a.hash == b.hash &&
+         a.badgeIdenticonPng.empty() == b.badgeIdenticonPng.empty();
 }
 inline bool operator!=(const ProviderIdentityRow& a, const ProviderIdentityRow& b) {
   return !(a == b);

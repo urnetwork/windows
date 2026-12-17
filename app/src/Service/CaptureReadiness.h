@@ -1,9 +1,21 @@
 // Session-local evidence and the capture transaction. SDK callbacks only
 // invalidate proof; a completed, generation-consistent sample grants it.
 // No OS or SDK dependencies: the same transaction drives the service and tests.
+//
+// CAPTURE AT CONNECT (owner rule, 2026-12-16; connect/CODESTYLE.md "Connected
+// apps hold traffic until a provider is available"). The capture transaction
+// (ApplyCapture) runs when the user presses Connect, before any provider is
+// proven, and proof no longer gates it: proof gates only the session's report
+// of Up (Ready, Commit). This overrides the deferred capture of 2026-09-21
+// (3ba89691, "Keep bootstrap outside system capture until a current-session
+// provider has usable egress"), under which a session sat in Preparing with no
+// routes and its traffic left on the ordinary route until a provider was
+// proven, kill switch on or off. Captured packets wait for the device's
+// destination (DestinationGate).
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <atomic>
 #include <cstdint>
 #include <chrono>
 #include <functional>
@@ -120,6 +132,8 @@ inline bool CaptureSampleStalled(int64_t startedMillis, int64_t sampledMillis,
 
 // All methods are thread-safe. A fresh object is required for every session;
 // cancellation is permanent, including when an old SDK callback arrives late.
+// Proof (CompleteSample, Ready, Commit) decides when a captured session reports
+// Up; Cancelled() ends the capture transaction (ApplyCapture).
 class CaptureReadiness {
  public:
   // The service's: the steady clock, and the watchdog's capture settings.
@@ -192,6 +206,8 @@ class CaptureReadiness {
 
   // MinSatisfied is deliberately absent: one usable proven provider carries
   // traffic even when pool redundancy or another address family is still forming.
+  // The proof moves the captured session from Preparing to Up; the capture
+  // itself went in at Connect without it.
   void CompleteSample(CaptureSample sample, CaptureWindow before,
                       CaptureWindow after, int64_t usableProven) {
     std::scoped_lock lock(mutex_);
@@ -220,6 +236,8 @@ class CaptureReadiness {
     return CurrentWithLock(ticket);
   }
 
+  // The first proven provider of a captured session: Up, once. No further ticket
+  // is issued after it.
   bool Commit(CaptureTicket ticket) {
     std::scoped_lock lock(mutex_);
     if (!CurrentWithLock(ticket)) return false;
@@ -270,6 +288,44 @@ class CaptureReadiness {
   bool active_ = false;
 };
 
+// Captured packets wait for a destination (owner rule, 2026-12-16;
+// connect/CODESTYLE.md "Connected apps hold traffic until a provider is
+// available": the destination is set before the first captured packet). The
+// capture goes in at Connect, before the app's DeviceRemote has chosen a
+// location: the app selects one only once start_tunnel has answered. A device
+// with no destination sends a packet through its LocalUserNat whenever route
+// local is on (the kill switch off), which is out of this service, which the
+// firewall exempts, in the clear. So the pump hands the device nothing until the
+// device reports a destination, and drops what it reads meanwhile; the user's
+// apps retry. With a destination the device never routes a packet locally
+// (sdk DeviceLocal.sendPacket), so the gate has nothing more to do.
+//
+// The device's connect-location callbacks are authoritative. The level read once
+// after subscribing (Level) only fills the time before the first callback: a
+// level read that returns after a callback may be older than it, and must not
+// overwrite it. The gate starts closed, and an unreadable level leaves it so.
+// Thread-safe; Open() is one atomic load on the packet path.
+class DestinationGate {
+ public:
+  void Changed(bool hasDestination) {
+    std::scoped_lock lock(mutex_);
+    heard_ = true;
+    open_.store(hasDestination, std::memory_order_release);
+  }
+
+  void Level(bool hasDestination) {
+    std::scoped_lock lock(mutex_);
+    if (!heard_) open_.store(hasDestination, std::memory_order_release);
+  }
+
+  bool Open() const { return open_.load(std::memory_order_acquire); }
+
+ private:
+  std::mutex mutex_;
+  bool heard_ = false;
+  std::atomic<bool> open_{false};
+};
+
 // Egress callbacks own the session, not its replaceable watchdog channel.
 // Record proof invalidation even when no listener exists during replacement.
 template <class Notify>
@@ -298,31 +354,36 @@ void ReplayCaptureNetworkEvent(const std::shared_ptr<CaptureReadiness>& session,
 }
 
 enum class CaptureStage { Prepare, Firewall, Network, Connected };
-enum class CaptureResult { Waiting, Active, Halted };
+enum class CaptureResult { Cancelled, Active, Halted };
 
-// Prepare starts the pump and configures split routing before any capture.
-// Each external step is followed by a freshness check; cancellation or health
-// churn during an OS call rolls back the whole machine transaction. Exceptions
-// also roll back before the caller tears down SDK objects on its stop budget.
+// The capture transaction, run at Connect with no provider proven (see the file
+// comment). Prepare starts the pump, its destination gate closed, and
+// configures split routing before any capture; then the firewall, the routes
+// and DNS, and the connected policy. Only cancellation (a Stop or Disconnect,
+// published before it waits for the session lock) or a failure ends it early.
+// Cancellation is checked before each external step and after the last; once a
+// step has run, cancellation, a halt or an exception rolls the whole machine
+// transaction back, and an exception does so before the caller tears down SDK
+// objects on its stop budget. Cancellation before the first step touches
+// nothing.
 template <class Apply, class Rollback>
-CaptureResult ApplyCapture(CaptureReadiness& readiness, CaptureTicket ticket,
-                           Apply apply, Rollback rollback) {
-  if (!readiness.Current(ticket)) return CaptureResult::Waiting;
+CaptureResult ApplyCapture(CaptureReadiness& readiness, Apply apply, Rollback rollback) {
+  if (readiness.Cancelled()) return CaptureResult::Cancelled;
   try {
     for (const auto stage : {CaptureStage::Prepare, CaptureStage::Firewall,
                              CaptureStage::Network, CaptureStage::Connected}) {
-      if (!readiness.Current(ticket)) {
+      if (readiness.Cancelled()) {
         rollback();
-        return CaptureResult::Waiting;
+        return CaptureResult::Cancelled;
       }
       if (!apply(stage)) {
         rollback();
         return CaptureResult::Halted;
       }
     }
-    if (readiness.Commit(ticket)) return CaptureResult::Active;
+    if (!readiness.Cancelled()) return CaptureResult::Active;
     rollback();
-    return CaptureResult::Waiting;
+    return CaptureResult::Cancelled;
   } catch (...) {
     rollback();
     throw;
