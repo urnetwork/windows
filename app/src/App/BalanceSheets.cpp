@@ -86,27 +86,20 @@ constexpr winrt::Windows::UI::Color kTransparent{0, 0, 0, 0};
 // (urnet::buildInlineCheckoutBridgeUrl, urnet::parseCheckoutRedirect; linux
 // UpgradeSheet parity). There is no cancel
 // url: Stripe's embedded flow never leaves the page, so the checkout header's
-// own close (X) is the only way out. Every urnetwork:// navigation in the
-// webview is a hand-back (the checkout bridge's or the pay page's).
-constexpr const char* kAppScheme = "urnetwork://";
+// own close (X) is the only way out. A urnetwork:// navigation is a hand-back
+// only from a document on the pay pages' origin (RoutePayNavigation).
 // The ur.io embedded pay page (mmm/ur.io /app/pay-sheet): mounts Stripe's
 // Payment Element for the payment sheet's client secret, confirms the intent,
 // and hands control back by navigating to the return url (success) or posting
 // {type: "ur-pay", status} to the host (WebView2 WebMessageReceived, through
-// window.chrome.webview.postMessage; a page-side bridge forwards a plain
-// window.postMessage too, so both signals land in the sheet). Its url is the
-// SDK's (urnet::buildPaySheetUrl, linux UpgradeSheet parity), so the page says
-// the first charge and its date above the form; the return url is the SDK's
-// urnet::PaySheetReturnLink.
+// window.chrome.webview.postMessage). A message counts only from the top
+// document on the pay pages' origin (urnet::isPayWebViewMessageSource on the
+// message's Source); no script relays the page's window messages, which any
+// frame could post. Its url is the SDK's (urnet::buildPaySheetUrl, linux
+// UpgradeSheet parity), so the page says the first charge and its date above
+// the form; the return url is the SDK's urnet::PaySheetReturnLink.
 constexpr const char* kPayReturn = "urnetwork://pay/done";
 static_assert(std::string_view(urnet::PaySheetReturnLink) == kPayReturn);
-constexpr const wchar_t* kPayMessageBridge =
-    L"window.addEventListener('message', function (e) {"
-    L"  var d = e && e.data;"
-    L"  if (typeof d === 'string') { try { d = JSON.parse(d); } catch (err) { return; } }"
-    L"  if (!d || d.type !== 'ur-pay') return;"
-    L"  if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage(JSON.stringify(d));"
-    L"});";
 // The crypto invoice's QR frame at most (cryptopay::QrLayoutFor): four dip a
 // module for the server's longest uris (tools/crypto-pay-tests.cpp)
 constexpr double kInvoiceQrSide = 320;
@@ -132,17 +125,58 @@ bool WebView2RuntimeAvailable() {
 // of Stripe's to authenticate the card (3D Secure) stays in the app: left
 // unhandled, WebView2 opens it on this profile with window.opener kept, so the
 // challenge's answer reaches the payment page. Every other window
-// (target=_blank links: Stripe's terms and privacy) goes to the system browser.
+// (target=_blank links: Stripe's terms and privacy) goes to the system browser,
+// and only a web or mail link does (urnet::isPayWebViewSystemBrowserUri): a
+// window on another scheme a page names (file:, an app's protocol) opens
+// nowhere.
 void RouteNewWindow(
     winrt::Microsoft::Web::WebView2::Core::CoreWebView2NewWindowRequestedEventArgs const& args) {
-  if (PaymentWindowRouteFor(urnw::Narrow(std::wstring_view{args.Uri()})) == PaymentWindowRoute::InApp) {
+  const std::string uri = urnw::Narrow(std::wstring_view{args.Uri()});
+  if (PaymentWindowRouteFor(uri) == PaymentWindowRoute::InApp) {
     return;
   }
   args.Handled(true);
+  if (!urnet::isPayWebViewSystemBrowserUri(uri)) return;
   try {
     winrt::Windows::System::Launcher::LaunchUriAsync(Uri(args.Uri()));
   } catch (...) {
   }
+}
+
+// The document a pay web view shows until a navigation commits: the
+// CoreWebView2's Source, "" before there is one.
+std::string PayWebViewDocument(winrt::Microsoft::UI::Xaml::Controls::WebView2 const& view) {
+  try {
+    if (auto core = view.CoreWebView2()) return urnw::Narrow(std::wstring_view{core.Source()});
+  } catch (...) {
+  }
+  return std::string();
+}
+
+// A top-level navigation in the pay page's or the checkout bridge's WebView2
+// (NavigationStarting fires for the top document only), decided by the sdk
+// (urnet::payWebViewNavigationFor, sdk pay_web_view.go): the pay pages and
+// Stripe load; a link the user follows off them goes to the system browser;
+// a payment step's redirects keep loading; an app link hands back only from a
+// document on the pay pages' origin; nothing else loads. Returns the hand-back
+// link to take, "" for none.
+std::string RoutePayNavigation(
+    winrt::Microsoft::UI::Xaml::Controls::WebView2 const& view,
+    winrt::Microsoft::Web::WebView2::Core::CoreWebView2NavigationStartingEventArgs const& args) {
+  const std::string uri = urnw::Narrow(std::wstring_view{args.Uri()});
+  // a link the user followed: a gesture's navigation, not a server's redirect
+  const bool userLink = args.IsUserInitiated() && !args.IsRedirected();
+  const std::string route = urnet::payWebViewNavigationFor(uri, PayWebViewDocument(view), userLink);
+  if (route == urnet::PayWebViewNavigationLoad) return std::string();
+  args.Cancel(true);
+  if (route == urnet::PayWebViewNavigationHandBack) return uri;
+  if (route == urnet::PayWebViewNavigationSystemBrowser && urnet::isPayWebViewSystemBrowserUri(uri)) {
+    try {
+      winrt::Windows::System::Launcher::LaunchUriAsync(Uri(args.Uri()));
+    } catch (...) {
+    }
+  }
+  return std::string();
 }
 
 // A UI string from the shared localization store, by key id (Localization.h).
@@ -1323,13 +1357,13 @@ winrt::fire_and_forget UpgradeSheet::OpenPaySheet(std::string url) {
   webview_ = winrt::Microsoft::UI::Xaml::Controls::WebView2();
   webview_.DefaultBackgroundColor(colors::kBackground);
 
-  webview_.NavigationStarting([weak, queue](auto const&, auto const& args) {
-    const std::string uri = urnw::Narrow(std::wstring_view{args.Uri()});
-    if (!uri.starts_with(kAppScheme)) return;
-    // the pay page handing control back (urnetwork://pay/done) — never a real navigation
-    args.Cancel(true);
-    queue.TryEnqueue([weak, uri] {
-      if (auto self = weak.lock()) self->HandleCheckoutCallback(uri);
+  webview_.NavigationStarting([weak, queue](auto const& sender, auto const& args) {
+    // the pay page handing control back (urnetwork://pay/done) — never a real
+    // navigation, and only from the pay page's own document
+    const std::string handBack = RoutePayNavigation(sender, args);
+    if (handBack.empty()) return;
+    queue.TryEnqueue([weak, handBack] {
+      if (auto self = weak.lock()) self->HandleCheckoutCallback(handBack);
     });
   });
   webview_.NavigationCompleted([weak, queue, generation](auto const&, auto const& args) {
@@ -1365,6 +1399,15 @@ winrt::fire_and_forget UpgradeSheet::OpenPaySheet(std::string url) {
     });
   });
   webview_.WebMessageReceived([weak, queue](auto const&, auto const& args) {
+    // only the pay page's own top document speaks for the payment
+    // (CoreWebView2Frame messages never arrive here; Source names the sender)
+    std::string source;
+    try {
+      source = urnw::Narrow(std::wstring_view{args.Source()});
+    } catch (...) {
+      return;
+    }
+    if (!urnet::isPayWebViewMessageSource(source)) return;
     std::string json;
     try {
       json = urnw::Narrow(std::wstring{args.TryGetWebMessageAsString()});
@@ -1396,9 +1439,7 @@ winrt::fire_and_forget UpgradeSheet::OpenPaySheet(std::string url) {
     // a 3D Secure window of Stripe's stays in the app; links go to the system browser
     core.NewWindowRequested([](auto const&, auto const& args) { RouteNewWindow(args); });
     // the page's posted {type:"ur-pay"} message reaches WebMessageReceived
-    // through window.chrome.webview; the bridge forwards a plain postMessage
-    co_await core.AddScriptToExecuteOnDocumentCreatedAsync(hstring{kPayMessageBridge});
-    if (generation != self->webviewGeneration_ || !self->webview_) co_return;
+    // through window.chrome.webview, from the top document alone
     core.Navigate(H(url));
   } catch (...) {
     auto self = weak.lock();
@@ -1577,15 +1618,15 @@ winrt::fire_and_forget UpgradeSheet::OpenEmbedded(std::string clientSecret) {
   // brand surface while the (dark) page loads — never a white flash
   webview_.DefaultBackgroundColor(colors::kBackground);
 
-  webview_.NavigationStarting([weak, queue](auto const&, auto const& args) {
-    const std::string uri = urnw::Narrow(std::wstring_view{args.Uri()});
-    if (!uri.starts_with(kAppScheme)) return;
-    // the checkout page handing control back — never a real navigation
-    args.Cancel(true);
+  webview_.NavigationStarting([weak, queue](auto const& sender, auto const& args) {
+    // the checkout page handing control back — never a real navigation, and
+    // only from the checkout page's own document
+    const std::string handBack = RoutePayNavigation(sender, args);
+    if (handBack.empty()) return;
     // deferred: handling flips pages and tears this webview down, which must
     // not happen from inside its own event
-    queue.TryEnqueue([weak, uri] {
-      if (auto self = weak.lock()) self->HandleCheckoutCallback(uri);
+    queue.TryEnqueue([weak, handBack] {
+      if (auto self = weak.lock()) self->HandleCheckoutCallback(handBack);
     });
   });
   webview_.NavigationCompleted([weak, queue, generation](auto const&, auto const& args) {
