@@ -5428,6 +5428,10 @@ de la manera correcta</value>
     <value>Ponte en contacto</value>
     <comment>Feedback Screen</comment>
   </data>
+  <data name="feedback_id" xml:space="preserve">
+    <value>ID del comentario</value>
+    <comment>Feedback screen, the card shown after feedback is sent (under "Sent! Thanks for your feedback."): the small label above the sent feedback's id, which the user can copy with the Copy button beside it and quote to support. The id itself is shown as is.</comment>
+  </data>
   <data name="feedback_include_logs" xml:space="preserve">
     <value>Adjuntar registros al comentario (opcional)</value>
     <comment>Call to action</comment>
@@ -5435,6 +5439,26 @@ de la manera correcta</value>
   <data name="feedback_label" xml:space="preserve">
     <value>Cuadro de comentarios</value>
     <comment>Feedback Screen</comment>
+  </data>
+  <data name="feedback_logs_rate_limited" xml:space="preserve">
+    <value>No se subieron los registros: solo se permite una subida por red cada 5 minutos. Inténtalo de nuevo más tarde.</value>
+    <comment>Feedback screen, the card shown after feedback is sent with logs attached: the status line when the server refused the attached device logs because it takes only one log upload per network (the user's URnetwork network) every 5 minutes. The feedback itself was sent; only its logs are missing.</comment>
+  </data>
+  <data name="feedback_logs_upload_failed" xml:space="preserve">
+    <value>No se pudieron subir los registros.</value>
+    <comment>Feedback screen, the card shown after feedback is sent with logs attached: the status line when the attached device logs could not be uploaded. The feedback itself was sent; only its logs are missing.</comment>
+  </data>
+  <data name="feedback_logs_upload_unconfirmed" xml:space="preserve">
+    <value>Registros enviados, pero no se confirmó que la subida terminara.</value>
+    <comment>Feedback screen, the card shown after feedback is sent with logs attached: the status line when the attached device logs were handed off for upload (by the VPN extension) but no answer came back to confirm the upload finished, so they may or may not have arrived. The feedback itself was sent.</comment>
+  </data>
+  <data name="feedback_logs_uploaded" xml:space="preserve">
+    <value>Registros subidos.</value>
+    <comment>Feedback screen, the card shown after feedback is sent with logs attached: the status line once the attached device logs finished uploading.</comment>
+  </data>
+  <data name="feedback_logs_uploading" xml:space="preserve">
+    <value>Subiendo registros…</value>
+    <comment>Feedback screen, the card shown after feedback is sent with logs attached: the status line while the attached device logs are still uploading. The feedback itself has already been sent.</comment>
   </data>
   <data name="feedback_placeholder" xml:space="preserve">
     <value>Cuéntanos lo que realmente piensas</value>
