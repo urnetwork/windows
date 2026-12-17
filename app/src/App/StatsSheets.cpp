@@ -1004,7 +1004,8 @@ void SplitRulesSheet::RenderRules() {
     row.Background(SolidColorBrush(kTransparent));  // hit-testable for Tapped
 
     // split-rule hosts can mix host names and raw ips; the whole rule is active,
-    // so show its host base names + exact ips as green chips (mirrors iOS
+    // so show its values as green chips, each exactly as it matches: an exact
+    // host as itself, "*." only for a wildcard the user typed (mirrors iOS
     // SplitRuleRowView / Android SplitRuleRow)
     std::vector<std::string> hostNames, ips;
     for (const auto& value : rule.hosts) {
@@ -1085,7 +1086,7 @@ void SplitRulesSheet::RenderActivity() {
     text.Spacing(2);
 
     // host/ip chips (wrap): the exact matched hosts + ips (green), then the
-    // remaining hosts collapsed to base names (muted), then a single "X IPs" pill
+    // remaining hosts, each as itself (muted), then a single "X IPs" pill
     // for the remaining ips. Mirrors iOS BlockActionRowView / Android BlockActionRow.
     RichTextBlock flow = MakeChipFlow();
     for (const auto& name : action.matchedHosts) {
@@ -1207,8 +1208,13 @@ void SplitRulesSheet::OpenEditorForAction(const BlockActionItem& action, bool ro
   hostValues.insert(hostValues.end(), action.hosts.begin(), action.hosts.end());
   hostValues.insert(hostValues.end(), action.matchedIps.begin(), action.matchedIps.end());
   hostValues.insert(hostValues.end(), action.ips.begin(), action.ips.end());
+  // then "*.<base>" for each of the action's sites as an explicit, unselected
+  // choice (sdk HostWildcardChoices): a rule holds exactly what is picked, so
+  // covering a site's future subdomains is never implied by the exact hosts
+  std::vector<std::string> candidates =
+      OrderedUnion(hostValues, urnet::hostWildcardChoices(hostValues));
   if (rule) {
-    OpenEditor(rule->overrideId, OrderedUnion(rule->hosts, hostValues),
+    OpenEditor(rule->overrideId, OrderedUnion(rule->hosts, candidates),
                std::set<std::string>(rule->hosts.begin(), rule->hosts.end()));
   } else {
     // create a rule from the action's host values, all initially UNSELECTED: the
@@ -1218,7 +1224,7 @@ void SplitRulesSheet::OpenEditorForAction(const BlockActionItem& action, bool ro
     // exactly this traffic to go local, and its rule is the sdk's.
     std::set<std::string> selected;
     if (routeLocally) selected.insert(hostValues.begin(), hostValues.end());
-    OpenEditor("", hostValues, std::move(selected), routeLocally);
+    OpenEditor("", std::move(candidates), std::move(selected), routeLocally);
   }
 }
 
