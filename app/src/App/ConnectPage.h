@@ -881,8 +881,17 @@ class ConnectPage {
   // machine only after an unexpected drop (TunnelController), so it says only
   // that the switch is on.
   void BuildKillSwitchNotice();
+  //
+  // The system stop (owner decision 2026-12-18): after an administrator stopped
+  // the service, the same notice says "VPN turned off outside the app" by the
+  // SDK's rule (urnet::systemStopNoticeVisible over systemStopped_), and the
+  // kill switch's words, which hold nothing until the user connects, do not
+  // show, as the SDK's connect view controller decides on android and apple.
+  //
   // Shows or hides it, and places it, from the state above. UI thread.
   void ApplyKillSwitchNotice();
+  // Its words and accessible name: the system stop's or the kill switch's.
+  void ApplyKillSwitchNoticeWords();
   // Moves it to the pill's slot or under the pill, as the pill shows.
   void PlaceKillSwitchNotice();
   winrt::Microsoft::UI::Xaml::Controls::Border killSwitchNotice_{nullptr};
@@ -890,6 +899,10 @@ class ConnectPage {
   // the stored kill switch as SdkHost last published it (StoredKillSwitch,
   // SetStoredKillSwitchHandler): never the device's, which can take an rpc
   bool killSwitchOn_ = false;
+  // the service's system stop as SdkHost last adopted it (ServiceSystemStopped,
+  // SetServiceSystemStoppedHandler), and which words the notice holds
+  bool systemStopped_ = false;
+  bool killSwitchNoticeShowsSystemStop_ = false;
   std::shared_ptr<urnw::ClientContractsSheet> contractsSheet_;
   std::shared_ptr<urnw::SplitRulesSheet> splitRulesSheet_;
   std::shared_ptr<urnw::DnsEditorSheet> dnsSheet_;

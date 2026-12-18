@@ -518,7 +518,7 @@ bool TunnelController::ReleaseOrphanedHold() {
       !HeldReconnectOrphaned(heldSince, SteadyMillis(), teardownSettings_))
     return true;
   const TeardownFloor floor =
-      FloorAfterOrphanedHold(killSwitch_.load(), wfp_.State() != WfpState::Off);
+      FloorAfterOrphanedHold(KillSwitchInForce(), wfp_.State() != WfpState::Off);
   LogWarn("tunnel: nothing reconnected the held session within {}s, so it is treated "
           "as the app having quit: {}",
           teardownSettings_.heldReconnectOrphanMillis / 1000,
@@ -549,7 +549,9 @@ bool TunnelController::ReleaseOrphanedHold() {
 // Caller holds mutex_.
 void TunnelController::SyncPersistentFloorLocked() {
   const WfpState state = wfp_.State();
-  if (!killSwitch_.load() || state == WfpState::Off) {
+  // A system stop suspends the switch (SystemStop): no floor outlives this
+  // process then either.
+  if (!KillSwitchInForce() || state == WfpState::Off) {
     if (wfp_.PersistentFloorInstalled()) wfp_.RemovePersistentFloor();
     return;
   }
@@ -584,11 +586,53 @@ bool TunnelController::PersistedKillSwitch() {
   return std::filesystem::exists(KillSwitchPath(), ec);
 }
 
+std::filesystem::path TunnelController::SystemStopPath() {
+  return StorageRoot(/*isService=*/true) / L"system_stop";
+}
+
+void TunnelController::PersistSystemStop(bool stopped) {
+  std::error_code ec;
+  if (stopped) {
+    std::ofstream f(SystemStopPath(), std::ios::trunc);
+    if (f) f << "1\n";
+    if (!f) LogError("tunnel: could not keep the system stop; the service's next start arms the "
+                     "kill switch's floor again if the switch is on");
+  } else {
+    std::filesystem::remove(SystemStopPath(), ec);
+  }
+}
+
+bool TunnelController::PersistedSystemStop() {
+  std::error_code ec;
+  return std::filesystem::exists(SystemStopPath(), ec);
+}
+
+void TunnelController::SystemStop() {
+  // Before the teardown: its landing reads the switch as suspended
+  // (KillSwitchInForce), so the floor and the persistent floor lift.
+  systemStopped_.store(true);
+  PersistSystemStop(true);
+  LogWarn("tunnel: an administrator stopped the service (the system stop, owner decision "
+          "2026-12-18): the kill switch's floor is lifted, and the kill switch (kept {}) holds "
+          "nothing until the user connects in the app",
+          killSwitch_.load() ? "on" : "off");
+  StopWith(/*disconnect=*/false);
+  lastStopReason_.store(kStopReasonSystemStop);
+}
+
 void TunnelController::RestoreKillSwitchFloor() {
   std::scoped_lock lock(mutex_);
   const bool on = PersistedKillSwitch();
   killSwitch_.store(on);
-  if (!on) {
+  systemStopped_.store(PersistedSystemStop());
+  if (on && systemStopped_.load()) {
+    // An administrator stopped the service with the switch on: nothing arms
+    // until the user connects (SystemStop), whatever the persistent floor's
+    // provider kept.
+    LogWarn("tunnel: the kill switch is on but an administrator stopped the service before "
+            "this start: it holds nothing until the user connects in the app");
+  }
+  if (!KillSwitchInForce()) {
     // The switch was off: whatever floor a previous run left goes (the startup
     // sweep purged it already; this is the belt).
     if (WfpPolicy::CountPersistentFloor() > 0) wfp_.RemovePersistentFloor();
@@ -792,6 +836,16 @@ proto::TunnelStatus TunnelController::StartLocked(const proto::StartTunnel& conf
   // and re-arming.
   killSwitch_.store(config.kill_switch);
   PersistKillSwitch(config.kill_switch);
+  // The user connected: a system stop is over, and the kill switch applies
+  // again from this start (owner decision 2026-12-18). Only the user's connect
+  // starts a session after one: the app's reconnects need a held floor, which
+  // no system stop leaves.
+  if (systemStopped_.exchange(false)) {
+    PersistSystemStop(false);
+    LogInfo("tunnel: the user connected: the system stop is over, and the kill switch ({}) "
+            "applies again",
+            config.kill_switch ? "on" : "off");
+  }
   // ONE DEVICE ACROSS CONNECT AND DISCONNECT (Common/ProvideLifecycle.h). A
   // provider-only device built for this start's identity becomes the session's
   // device at step 4/8, so it leaves its role HERE, before the teardown below
@@ -1680,7 +1734,7 @@ void TunnelController::HoldFloorOnEscape(const char* who) {
 void TunnelController::DropFirewallOnEscape(const char* who) {
   // The user stopped the session: nothing is held for a reconnect.
   SetHeldForReconnect(false);
-  if (killSwitch_.load()) {
+  if (KillSwitchInForce()) {
     LogWarn("tunnel: [{}] the KILL SWITCH IS ON, so the firewall policy is "
             "deliberately LEFT IN FORCE on this lock-free path: this machine "
             "stays blocked, which is what the setting promises (lockdown), and "
@@ -1954,7 +2008,7 @@ void TunnelController::RevertMachineStateLocked(bool finalDisarm, bool hadRoutes
                                             : TeardownKind::FailedStart;
   const bool policyInForce = wfp_.State() != WfpState::Off;
   const TeardownFloor floor =
-      FloorAfterTeardown(kind, killSwitch_.load(), policyInForce, hadRoutes);
+      FloorAfterTeardown(kind, KillSwitchInForce(), policyInForce, hadRoutes);
   SetHeldForReconnect(HeldForReconnect(kind, floor));
   if (floor == TeardownFloor::Lift && kind == TeardownKind::Disconnect) {
     if (policyInForce)
@@ -1980,7 +2034,7 @@ void TunnelController::RevertMachineStateLocked(bool finalDisarm, bool hadRoutes
             "nothing leaves this machine except our own service, our own app, "
             "loopback, the LAN, DHCP and NDP until the session reconnects or the "
             "user disconnects.",
-            killSwitch_.load() ? "on" : "off");
+            KillSwitchInForce() ? "on" : "off");
     ApplyWfpLocked(WfpState::Armed);
   } else if (floor == TeardownFloor::Arm && policyInForce) {
     // ALSO THE CLOSE OF THE CONNECTING WINDOW. This runs on the failed-start and
@@ -2374,6 +2428,14 @@ bool TunnelController::SetKillSwitch(bool on) {
   PersistKillSwitch(on);
   LogInfo("tunnel: kill switch {} (firewall policy currently {})",
           on ? "ON" : "off", ToString(wfp_.State()));
+  if (systemStopped_.load()) {
+    // An administrator stopped the service: the switch keeps its new value
+    // and holds nothing until the user connects (SystemStop).
+    LogInfo("tunnel: the kill switch is kept and applies from the user's next connect "
+            "(an administrator stopped the service)");
+    SyncPersistentFloorLocked();
+    return true;
+  }
   // LOCKDOWN (owner decision 2026-12-16, third round): the kill switch on means
   // blocked whenever the user is not connected, so this takes effect NOW, both
   // ways. Turning it OFF while armed-and-disconnected lifts the block at once;
@@ -2484,6 +2546,10 @@ bool TunnelController::Logout(const std::string& networkSpaceJson) {
   // stop lifts the policy and the persistent floor.
   killSwitch_.store(false);
   PersistKillSwitch(false);
+  // A system stop is the signed-out account's too: the next account starts
+  // with none (owner decision 2026-12-18).
+  systemStopped_.store(false);
+  PersistSystemStop(false);
   // finalDisarm: signing out is as deliberate as disconnecting, and there is no
   // session left to protect. It retires the provider-only device too: a
   // signed-out machine provides nothing.
@@ -3795,6 +3861,8 @@ proto::TunnelStatus TunnelController::ComposeStatusLocked() {
   // (TeardownPolicy.h), so the app says it is reconnecting, not that the kill
   // switch blocked the machine, offers Disconnect, and reconnects.
   s.held_for_reconnect = heldForReconnect_.load() && wfp_.State() != WfpState::Off;
+  // An administrator's stop the user has not connected after (SystemStop).
+  s.system_stopped = systemStopped_.load();
   s.rpc_listen_hostport = rpcHostPort_;
   s.instance_id = activeInstanceId_;
   s.rpc_session_id = rpcSessionId_;

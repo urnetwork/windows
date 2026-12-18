@@ -1746,6 +1746,15 @@ class SdkHost {
   // or a read again that found it changed. Called on the thread that
   // published, under no lock of this host's: the page marshals to its own.
   void SetStoredKillSwitchHandler(std::function<void(bool killSwitch)> handler);
+  // The system stop as the service's last status said it
+  // (TunnelStatus::system_stopped; owner decision 2026-12-18): an administrator
+  // stopped the service, and the kill switch holds nothing until the user
+  // connects. The connect page's notice shows it in the kill switch notice's
+  // place (urnet::systemStopNoticeVisible). Lock-free; safe on the UI thread.
+  bool ServiceSystemStopped() const { return lastServiceSystemStopped_.load(); }
+  // Tells the connect page each change of it, on the thread that adopted the
+  // status, under no lock of this host's: the page marshals to its own.
+  void SetServiceSystemStoppedHandler(std::function<void(bool systemStopped)> handler);
   // ---- the Appearance setting (Theme.h) ----
   // The appearance the local state keeps (urnet::AppearanceAuto, Dark or
   // Light), across a sign-out and signed out too; Auto before Initialize or
@@ -3909,6 +3918,12 @@ class SdkHost {
   // holds the floor while the session reconnects, which reads as a connect in
   // progress (ClampCaptureStats), never as the kill switch's block.
   std::atomic<bool> lastServiceHeldForReconnect_{false};
+  // TunnelStatus::system_stopped, as the last real status said it
+  // (AdoptServiceFacts), and the connect page's handler for its changes, under
+  // systemStoppedHandlerMutex_, a leaf.
+  std::atomic<bool> lastServiceSystemStopped_{false};
+  std::mutex systemStoppedHandlerMutex_;
+  std::function<void(bool systemStopped)> onServiceSystemStopped_;
   // Held reconnects since the tunnel was last up (ReconnectHeldSession): the
   // index into the service recovery's backoff, so a device that keeps wedging
   // is not restarted in a tight loop.

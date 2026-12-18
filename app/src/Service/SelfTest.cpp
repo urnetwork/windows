@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "SelfTest.h"
+#include "ServiceStop.h"
 
 #include <algorithm>
 #include <atomic>
@@ -4644,6 +4645,43 @@ void TestDeadTunnelHoldsConnectedTraffic() {
   Check(!heard.Open(), "a removed destination closes it");
 }
 
+// The system stop (owner decision 2026-12-18, "Yes, admin stop lifts it";
+// ServiceStop.h): the service manager's stop is a stop request, a shutdown or
+// an installer is not, and with the system stop holding the kill switch every
+// floor lifts as for the switch off.
+void TestServiceStop() {
+  Section("Service stop — an administrator's stop lifts the floor, a shutdown or update keeps it");
+  servicestop::StopFacts stop;
+  stop.control = servicestop::kControlStop;
+  const servicestop::StopInputs admin = servicestop::InputsFor(stop);
+  Check(admin.stopRequested && !admin.systemShuttingDown && !admin.restarting && !admin.updating,
+        "the service manager's stop is a stop request and nothing else");
+  for (const uint32_t control : {servicestop::kControlShutdown, servicestop::kControlPreshutdown}) {
+    servicestop::StopFacts shutdown;
+    shutdown.control = control;
+    Check(servicestop::InputsFor(shutdown).systemShuttingDown,
+          std::format("the {} control is the machine shutting down",
+                      servicestop::ControlName(control)));
+  }
+  servicestop::StopFacts session = stop;
+  session.sessionShuttingDown = true;
+  Check(servicestop::InputsFor(session).systemShuttingDown,
+        "a stop while the session shuts down is the machine shutting down");
+  servicestop::StopFacts installer = stop;
+  installer.installerRunning = true;
+  Check(servicestop::InputsFor(installer).updating,
+        "a stop while Windows Installer runs is an update's");
+  Check(!servicestop::InputsFor(servicestop::StopFacts{}).stopRequested,
+        "no control (the console, a crash) is no stop request");
+  Check(FloorAfterTeardown(TeardownKind::Disconnect, KillSwitchInForce(true, true), true, true) ==
+                TeardownFloor::Lift &&
+            FloorAfterOrphanedHold(KillSwitchInForce(true, true), true) == TeardownFloor::Lift,
+        "the system stop lifts the floor with the kill switch on");
+  Check(FloorAfterTeardown(TeardownKind::Disconnect, KillSwitchInForce(true, false), true, true) ==
+            TeardownFloor::Arm,
+        "every other stop keeps the lockdown floor with the kill switch on");
+}
+
 // What a teardown leaves the firewall at, by who began it (TeardownPolicy.h).
 // Pinned on its own because the consequence of one wrong row is a connected
 // user's traffic in the clear. Owner rule, 2026-12-16: a teardown the service
@@ -5507,6 +5545,7 @@ int RunSelfTest() {
   TestDeadTunnelClientLimit();
   TestDeadTunnelHoldsConnectedTraffic();
   TestFailsafeDisarmChoice();
+  TestServiceStop();
   TestEgressCoalescer();
 
   Section("WFP object identities (for `netsh wfp show filters` diffs)");

@@ -731,6 +731,14 @@ struct TunnelStatus {
   // failsafe teardown. False from an older peer, which never held a floor for
   // a reconnect.
   bool held_for_reconnect = false;
+  // The system stop (owner decision 2026-12-18, "Yes, admin stop lifts it";
+  // Service/ServiceStop.h): an administrator stopped the service, which lifted
+  // the kill switch's floor, and the kill switch holds nothing until the user
+  // connects in the app. Kept across the service's starts and the machine's
+  // until a start_tunnel or a sign-out. The app shows the system stop notice
+  // for it (urnet::systemStopNoticeVisible) in the kill switch notice's place.
+  // False from an older peer, which kept the floor through every stop.
+  bool system_stopped = false;
   // The provider-only device (start_provider), which provides while there is
   // no tunnel session. Its running bit, the control mode it was asked for, its
   // live tier as the sdk applied it (0 none, 1 network, 3 public) and whether
@@ -1222,6 +1230,7 @@ inline void to_json(nlohmann::json& j, const TunnelStatus& v) {
       {"stop_reason", v.stop_reason},
       {"failsafe_armed", v.failsafe_armed},
       {"held_for_reconnect", v.held_for_reconnect},
+      {"system_stopped", v.system_stopped},
       {"provider_running", v.provider_running},
       {"provider_control_mode", v.provider_control_mode},
       {"provider_mode", v.provider_mode},
@@ -1261,6 +1270,7 @@ inline void from_json(const nlohmann::json& j, TunnelStatus& v) {
   get("stop_reason", v.stop_reason);
   get("failsafe_armed", v.failsafe_armed);
   get("held_for_reconnect", v.held_for_reconnect);
+  get("system_stopped", v.system_stopped);
   get("provider_running", v.provider_running);
   get("provider_control_mode", v.provider_control_mode);
   get("provider_mode", v.provider_mode);

@@ -33,7 +33,11 @@ class ControlServer {
   void RestoreKillSwitchFloor() { tunnel_.RestoreKillSwitchFloor(); }
 
   bool Start();
-  void Stop();
+  // The service's stop. `systemStop`: an administrator's stop (main.cpp
+  // StopIsSystemStop, ServiceStop.h), which lifts the kill switch's floor until
+  // the user connects (TunnelController::SystemStop); otherwise
+  // TunnelController::Stop, which keeps the lockdown floor.
+  void Stop(bool systemStop = false);
 
  private:
   nlohmann::json Handle(const nlohmann::json& request);

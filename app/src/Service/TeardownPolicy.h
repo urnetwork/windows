@@ -56,6 +56,16 @@ enum class TeardownFloor {
   Leave,
 };
 
+// The kill switch as every floor decision reads it (TunnelController::
+// KillSwitchInForce): the user's switch, and no system stop holding it off.
+// The system stop (owner decision 2026-12-18, "Yes, admin stop lifts it";
+// ServiceStop.h): an administrator stopped the service, which lifts the floor
+// and suspends the switch until the user connects, so each row below answers
+// as for the switch off. The switch keeps its value.
+inline constexpr bool KillSwitchInForce(bool killSwitchOn, bool systemStopped) {
+  return killSwitchOn && !systemStopped;
+}
+
 // `policyInForce`: a firewall policy is installed now. `hadRoutes`: this
 // teardown is giving a captured session's routes back.
 inline constexpr TeardownFloor FloorAfterTeardown(TeardownKind kind, bool killSwitchOn,

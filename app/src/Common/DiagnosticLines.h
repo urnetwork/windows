@@ -134,8 +134,8 @@ inline std::string ServiceLine(const ServiceFacts& f) {
   line += f.stopReason.empty()
               ? std::string_view("-")
               : OneOf(f.stopReason,
-                      {"user", "restart", "failsafe_no_exit", "failsafe_no_inbound",
-                       "failsafe_sdk_unresponsive"},
+                      {"user", "restart", "system_stop", "failsafe_no_exit",
+                       "failsafe_no_inbound", "failsafe_sdk_unresponsive"},
                       "other");
   line += " provider=";
   if (f.providerRunning) {
