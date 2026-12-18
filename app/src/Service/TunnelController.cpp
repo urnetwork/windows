@@ -1098,9 +1098,11 @@ proto::TunnelStatus TunnelController::StartLocked(const proto::StartTunnel& conf
   // 0.3-0.6 s after start_tunnel: from Off, a connection the user opened in that
   // time completed in the clear. So the policy goes in first, as the first
   // thing this start does to the machine: CONNECTING, the armed floor (our
-  // service, our app and its API calls, loopback, the LAN, DHCP, NDP, port 25
-  // as always) plus the host-DNS window steps 3-5 resolve through
-  // (StartEntryPolicyFor). Nothing before this line touches the network, and
+  // service, our app and its API calls, loopback, the LAN, DHCP, NDP) plus the
+  // host-DNS window steps 3-5 resolve through (StartEntryPolicyFor). Port 25 is
+  // held with the rest: there is no SMTP permit in the hold (owner 2026-12-18,
+  // pinned by the selftest); the SMTP exemption applies once the tunnel has its
+  // destination, as before. Nothing before this line touches the network, and
   // the teardown above has already settled the previous session's floor. The
   // capture stage hands over to Connected. A start that fails or is cancelled
   // before capture goes through StopLocked as FailedStart: with the kill switch

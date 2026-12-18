@@ -5447,6 +5447,25 @@ void TestStartGateHold() {
         "the switch turned on while it waited: armed, as the switch says");
   Check(ReleaseOfRefusedStart(true, false) == StartGateRelease::Lift,
         "the switch turned off while it waited: lifted, as the switch says");
+  // PORT 25 IS HELD WITH THE REST while a connect is set up, from the press,
+  // through the balance read, until the tunnel has its destination, kill switch
+  // on or off (owner 2026-12-18): no policy in force then permits SMTP. The
+  // exemption once connected is the sdk's and unchanged.
+  const auto permitsSmtp = [](const Specs& specs) {
+    for (const auto& f : specs) {
+      if (f.block) continue;
+      for (const auto& c : f.conditions)
+        if (c.field == WfpField::RemotePort && c.number == 25) return true;
+    }
+    return false;
+  };
+  const WfpConfig noTun = NoTunnelConfig(SampleConfig(1));
+  Check(!permitsSmtp(BuildFilterSet(WfpState::Armed, noTun)),
+        "the wait's hold (armed) has no port-25 permit");
+  Check(!permitsSmtp(BuildFilterSet(WfpState::Connecting, noTun)),
+        "the connect's hold (connecting) has no port-25 permit");
+  Check(!permitsSmtp(BuildPersistentFilterSet(WfpState::Armed, noTun)),
+        "nor the persistent floor's");
   // ADMIT PROCEEDS: the start that follows holds from its request on (and takes
   // the gate's hold over in StartLocked, pinned by the wiring test)
   Check(StartEntryPolicyFor(/*rpcOnly=*/false, /*killSwitchOn=*/false) == StartEntryPolicy::Connecting,
