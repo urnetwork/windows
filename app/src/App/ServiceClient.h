@@ -59,6 +59,12 @@ class ServiceClient {
   // Tell the service the kill switch changed. The app still owns the setting
   // and its persistence; the service owns the WFP policy the setting now drives.
   bool SetKillSwitch(bool on);
+  // The start gate's hold (Protocol.h kHoldStart / kReleaseStartHold): hold the
+  // user's traffic while a connect waits on its balance, and give it back when
+  // the gate refuses. False when the service did not take it (an older service
+  // answers not ok and holds nothing, as before).
+  bool HoldStart();
+  bool ReleaseStartHold();
   // logout (Protocol.h Logout): the service severs this machine's device
   // identity and clears what its sdk stored for the account in this network
   // space. True when the service answered that it did.

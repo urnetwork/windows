@@ -3421,6 +3421,17 @@ class SdkHost {
   // A gesture the gate blocked: the views go back to the reported status, and
   // the upgrade path opens with the refused gesture.
   void BlockedByBalance(const char* what, std::function<void()> again);
+  // THE WAIT HOLDS THE USER'S TRAFFIC (owner 2026-12-18, "Fix all closable").
+  // Connect has been pressed, so while the gate reads the balance the service
+  // holds the traffic (hold_start, TunnelController::HoldForStartGate), kill
+  // switch on or off. Admitted, the start takes the hold over; refused, it is
+  // given back (release_start_hold) and the machine is as it was before
+  // Connect, with nothing new armed; the user's Disconnect or sign-out end it by
+  // their own rule. startWaitHeld_ is on the UI thread with startWait_; the
+  // calls go out on the write worker, in order.
+  void HoldForStartWait(const char* what);
+  void ReleaseStartWaitHold(const char* why);
+  bool startWaitHeld_ = false;
   // Tells the views how a start that waited was answered (admitted or not),
   // when the gate answers it; nothing for a gesture that did not wait.
   void TellStartWaitOutcome(bool admitted);

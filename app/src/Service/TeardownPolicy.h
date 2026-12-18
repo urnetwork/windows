@@ -113,6 +113,50 @@ inline constexpr TeardownFloor FloorAfterOrphanedHold(bool killSwitchOn, bool po
                             /*hadRoutes=*/false);
 }
 
+// THE BALANCE GATE'S HOLD (owner 2026-12-18, "Fix all closable"). Before it
+// sends start_tunnel, the app's start gate reads a stale balance for a non-Pro
+// account (Common/BalanceGate.h; up to 5 s). Connect has been pressed, so the
+// user's traffic is held meanwhile, kill switch on or off: the app sends
+// hold_start and the service puts the armed floor in force from an idle state
+// (TunnelController::HoldForStartGate). Admitted, the start takes the hold over
+// with no gap. Refused, the app sends release_start_hold and the machine goes
+// back to the policy it had before the hold: this is not the user's Disconnect,
+// so it arms nothing new. A hold nothing takes over or releases within
+// kStartGateHoldMillis (the app died, its start never came) is released the
+// same way.
+inline constexpr int64_t kStartGateHoldMillis = 30000;
+
+// A hold request puts something in force only on an idle service: a session
+// starting or live, or a floor already held for a reconnect, holds already,
+// and an rpc-only process writes nothing.
+inline constexpr bool StartGateHolds(bool sessionInProgress, bool heldForReconnect,
+                                     bool rpcOnly) {
+  return !sessionInProgress && !heldForReconnect && !rpcOnly;
+}
+
+// What releasing a refused start's hold gives back. The policy before the hold,
+// unless the user turned the kill switch since; then the switch decides as it
+// would have for a machine that is not connected: on, armed (lockdown); off,
+// lifted.
+enum class StartGateRelease {
+  Restore,  // the policy in force before hold_start
+  Arm,
+  Lift,
+};
+//
+// After an administrator's system stop the user has not connected since
+// (TunnelController::SystemStop, owner decision 2026-12-18 "Yes, admin stop
+// lifts it"), the switch holds nothing until the user connects, and a hold is
+// not a connect: the policy before the hold comes back whatever the switch
+// now says.
+inline constexpr StartGateRelease ReleaseOfRefusedStart(bool killSwitchAtHold,
+                                                        bool killSwitchNow,
+                                                        bool systemStopped) {
+  if (systemStopped) return StartGateRelease::Restore;
+  if (killSwitchNow == killSwitchAtHold) return StartGateRelease::Restore;
+  return killSwitchNow ? StartGateRelease::Arm : StartGateRelease::Lift;
+}
+
 // The session is held for its reconnect: a self-initiated teardown left the
 // floor in force. The app reads it (TunnelStatus::held_for_reconnect) to say it
 // is reconnecting rather than that the kill switch blocked the machine, to

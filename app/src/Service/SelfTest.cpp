@@ -5418,6 +5418,99 @@ void TestPreparingSession() {
   Check(stop.stopTunnel &&
             gesture::ActionIsDisconnect(service, health::State::Disconnected),
         "disconnect ends a preparing session and gives its routes back");
+
+  // HELD FROM THE CONNECT REQUEST (owner, 2026-12-18 "fix it"): a tunnel start
+  // puts CONNECTING in force before its first step, kill switch on or off, so
+  // the 0.3-0.6 s before capture no longer passes the user's traffic in the
+  // clear (StartEntryPolicyFor, WfpPolicy.h).
+  for (bool killSwitchOn : {false, true}) {
+    const std::string ks = killSwitchOn ? " (kill switch on)" : " (kill switch off)";
+    Check(StartEntryPolicyFor(/*rpcOnly=*/false, killSwitchOn) == StartEntryPolicy::Connecting,
+          "a tunnel start holds the user's traffic from the request on" + ks);
+    Check(StartEntryPolicyFor(/*rpcOnly=*/true, killSwitchOn) == StartEntryPolicy::Untouched,
+          "an rpc-only start writes no filter" + ks);
+  }
+  const Specs entry = BuildFilterSet(WfpState::Connecting, NoTunnelConfig(SampleConfig(1)));
+  Check(HasName(entry, "urnetwork-block-all-v4-out") && HasName(entry, "urnetwork-block-all-v6-out"),
+        "what a start puts in force blocks everything else, v4 and v6");
+  Check(HasName(entry, "urnetwork-permit-service-v4") && HasName(entry, "urnetwork-permit-app-v4") &&
+            HasName(entry, "urnetwork-permit-lan-out") && HasName(entry, "urnetwork-permit-loopback-v4"),
+        "and keeps our own service, the app's own API calls, the LAN and loopback open");
+  Check(HasName(entry, "urnetwork-permit-dns-host-resolver"),
+        "and the host-DNS window the start's own name resolution needs");
+  // A start that fails before capture, and the user's Disconnect, find that
+  // policy in force and leave by the kill switch: nothing left behind with it
+  // off, armed with it on (TeardownPolicy.h).
+  Check(FloorAfterTeardown(TeardownKind::FailedStart, /*killSwitchOn=*/false,
+                           /*policyInForce=*/true, /*hadRoutes=*/false) == TeardownFloor::Lift,
+        "a start that fails before capture with the kill switch off lifts the hold");
+  Check(FloorAfterTeardown(TeardownKind::FailedStart, /*killSwitchOn=*/true,
+                           /*policyInForce=*/true, /*hadRoutes=*/false) == TeardownFloor::Arm,
+        "with the kill switch on it holds armed");
+  Check(FloorAfterTeardown(TeardownKind::Disconnect, /*killSwitchOn=*/false,
+                           /*policyInForce=*/true, /*hadRoutes=*/false) == TeardownFloor::Lift,
+        "the user's Disconnect during the start with the kill switch off leaves no block");
+}
+
+// THE BALANCE GATE'S HOLD (owner 2026-12-18, "Fix all closable"): the app's
+// connect that waits on a stale balance read holds the user's traffic
+// meanwhile (hold_start); admitted, the start takes it over; refused, the
+// machine goes back to the policy before Connect, nothing new armed
+// (TeardownPolicy.h, TunnelController::HoldForStartGate).
+void TestStartGateHold() {
+  Section("the balance gate's wait holds the user's traffic");
+  // WAITING HOLDS: an idle service puts the armed floor in force
+  Check(StartGateHolds(/*sessionInProgress=*/false, /*heldForReconnect=*/false, /*rpcOnly=*/false),
+        "an idle service holds a connect that waits for its balance");
+  Check(!StartGateHolds(true, false, false),
+        "a session starting or live holds already: nothing more is put in force");
+  Check(!StartGateHolds(false, true, false), "a floor held for a reconnect holds already");
+  Check(!StartGateHolds(false, false, true), "an rpc-only process writes nothing");
+  const Specs held = BuildFilterSet(WfpState::Armed, NoTunnelConfig(SampleConfig(1)));
+  Check(HasName(held, "urnetwork-block-all-v4-out") && HasName(held, "urnetwork-block-all-v6-out"),
+        "what the wait holds with blocks the user's traffic, v4 and v6");
+  Check(HasName(held, "urnetwork-permit-app-v4") && HasName(held, "urnetwork-permit-service-v4"),
+        "and lets the app's own calls (its balance read, sign-in) and the service out");
+  Check(!HasName(held, "urnetwork-permit-dns-host-resolver"),
+        "with no host-DNS window: nothing of the service resolves while the app waits");
+  Check(kStartGateHoldMillis > 5000,
+        "a hold nothing takes over outlives the gate's longest wait (5 s) before it expires");
+  // BLOCKED RESTORES THE STATE BEFORE CONNECT, arming nothing new
+  Check(ReleaseOfRefusedStart(/*killSwitchAtHold=*/false, /*killSwitchNow=*/false,
+                              /*systemStopped=*/false) == StartGateRelease::Restore,
+        "refused with the kill switch off: the policy before Connect (none) comes back");
+  Check(ReleaseOfRefusedStart(true, true, false) == StartGateRelease::Restore,
+        "refused with it on: the policy before Connect (lockdown) stays; nothing new is armed");
+  Check(ReleaseOfRefusedStart(false, true, false) == StartGateRelease::Arm,
+        "the switch turned on while it waited: armed, as the switch says");
+  Check(ReleaseOfRefusedStart(true, false, false) == StartGateRelease::Lift,
+        "the switch turned off while it waited: lifted, as the switch says");
+  Check(ReleaseOfRefusedStart(false, true, /*systemStopped=*/true) == StartGateRelease::Restore,
+        "after an administrator's stop the user has not connected since, the switch turned on "
+        "while it waited arms nothing: the policy before the hold comes back");
+  // PORT 25 IS HELD WITH THE REST while a connect is set up, from the press,
+  // through the balance read, until the tunnel has its destination, kill switch
+  // on or off (owner 2026-12-18): no policy in force then permits SMTP. The
+  // exemption once connected is the sdk's and unchanged.
+  const auto permitsSmtp = [](const Specs& specs) {
+    for (const auto& f : specs) {
+      if (f.block) continue;
+      for (const auto& c : f.conditions)
+        if (c.field == WfpField::RemotePort && c.number == 25) return true;
+    }
+    return false;
+  };
+  const WfpConfig noTun = NoTunnelConfig(SampleConfig(1));
+  Check(!permitsSmtp(BuildFilterSet(WfpState::Armed, noTun)),
+        "the wait's hold (armed) has no port-25 permit");
+  Check(!permitsSmtp(BuildFilterSet(WfpState::Connecting, noTun)),
+        "the connect's hold (connecting) has no port-25 permit");
+  Check(!permitsSmtp(BuildPersistentFilterSet(WfpState::Armed, noTun)),
+        "nor the persistent floor's");
+  // ADMIT PROCEEDS: the start that follows holds from its request on (and takes
+  // the gate's hold over in StartLocked, pinned by the wiring test)
+  Check(StartEntryPolicyFor(/*rpcOnly=*/false, /*killSwitchOn=*/false) == StartEntryPolicy::Connecting,
+        "admitted, the start goes on from the hold to CONNECTING and capture");
 }
 
 // The floor a self-initiated teardown holds for the session's reconnect (owner
@@ -5529,6 +5622,7 @@ int RunSelfTest() {
   TestServiceRestartPaceIsTheSdkSchedule();
   TestSplitTunnelOpenKeepsItsDevice();
   TestPreparingSession();
+  TestStartGateHold();
   TestHeldForReconnect();
   TestConnectionHealth();
   TestFlowOwner();

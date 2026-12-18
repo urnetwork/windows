@@ -113,8 +113,10 @@ enum class WfpState {
   Armed,
   // A connection attempt IS in flight. Armed plus filter 9b, so our own name
   // resolution (which leaves svchost.exe, not this process) can reach the
-  // platform host. Entered before any resolution is attempted and left as soon
-  // as the attempt succeeds (-> Connected) or fails (-> Armed).
+  // platform host. Entered when a tunnel start request arrives, kill switch on
+  // or off, before any resolution is attempted (StartEntryPolicyFor), and left
+  // as soon as the attempt succeeds (-> Connected) or fails (-> Armed, or Off
+  // with the kill switch off).
   Connecting,
   // Tunnel up. Connecting's superset minus 9b: the tun interface and the
   // tunnel's OWN resolvers replace the host's, which is the R6 fix.
@@ -409,6 +411,30 @@ inline constexpr FloorProviderAction FloorProviderActionFor(std::optional<uint32
   if (!flags) return FloorProviderAction::Add;
   if (*flags & kFloorProviderFlagDisabled) return FloorProviderAction::Reregister;
   return FloorProviderAction::Keep;
+}
+
+// What a start puts in force before its first step (TunnelController::
+// StartLocked), from whatever the teardown before it left.
+//
+// THE USER'S TRAFFIC IS HELD FROM THE CONNECT REQUEST (owner rule 2026-12-16,
+// connect/CODESTYLE.md "Connected apps hold traffic until a provider is
+// available"; the gap closed 2026-12-18, owner "fix it"). Capture goes in at
+// the capture stage, after the adapter, the network space, the device and the
+// rpc listener exist: a VM measured that at 0.3-0.6 s after start_tunnel, and
+// from Off a connection opened in that time completed in the clear. So a
+// tunnel start puts CONNECTING in force first, kill switch on or off and from
+// any state: the armed floor (our service, our app, loopback, the LAN, DHCP and
+// NDP) plus the host-DNS window the start's own name resolution needs. The
+// capture stage hands over to Connected. A start that fails before capture
+// follows FailedStart (TeardownPolicy.h): lifted with the kill switch off, so
+// nothing is left behind; armed with it on. An rpc-only start touches nothing:
+// its promise is that it writes nothing to this machine.
+enum class StartEntryPolicy {
+  Untouched,   // rpc-only: no filter is written
+  Connecting,  // a tunnel start: held from the request on
+};
+inline constexpr StartEntryPolicy StartEntryPolicyFor(bool rpcOnly, bool /*killSwitchOn*/) {
+  return rpcOnly ? StartEntryPolicy::Untouched : StartEntryPolicy::Connecting;
 }
 
 // ---------------------------------------------------------------------------

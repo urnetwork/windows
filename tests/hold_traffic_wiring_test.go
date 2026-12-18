@@ -26,6 +26,81 @@ import (
 // StartLocked, past the rpc-only fence and before Preparing is reported; a
 // failed capture is a failed start (the kill switch decides the gap); and the
 // report of Up touches nothing on the machine.
+// The gap before capture (check 5 on a VM, 2026-12-17: from Off a connection
+// opened in the 0.3-0.6 s before the capture stage completed in the clear;
+// owner 2026-12-18 "fix it"). A tunnel start puts CONNECTING in force before
+// step 1/8, kill switch on or off: after the idempotent teardown that settles
+// the previous session's floor, before anything that resolves or dials.
+func TestHoldTrafficFromTheConnectRequest(t *testing.T) {
+	source := tunnelControllerSource(t)
+	start := definitionBody(t, "TunnelController.cpp", source,
+		"proto::TunnelStatus TunnelController::StartLocked(")
+	entry := "if (StartEntryPolicyFor(rpcOnly, killSwitch_.load()) == StartEntryPolicy::Connecting) {"
+	provideRequireOrder(t, "StartLocked", start, "StopLocked(", entry)
+	provideRequireOrder(t, "StartLocked", start, entry, "if (!ApplyWfpLocked(WfpState::Connecting)) {")
+	provideRequireOrder(t, "StartLocked", start, "if (!ApplyWfpLocked(WfpState::Connecting)) {", `step = "1/8 wintun";`)
+	// the hold is no longer only for a policy already in force
+	requireNone(t, "StartLocked", start, "if (!rpcOnly && wfp_.State() != WfpState::Off) {")
+	header := stripComments(readServiceSource(t, "WfpPolicy.h"))
+	provideRequire(t, "WfpPolicy.h", header,
+		"return rpcOnly ? StartEntryPolicy::Untouched : StartEntryPolicy::Connecting;")
+	// a failed start with the kill switch off lifts what the start put in force
+	teardown := stripComments(readServiceSource(t, "TeardownPolicy.h"))
+	provideRequire(t, "TeardownPolicy.h", teardown,
+		"return policyInForce ? TeardownFloor::Lift : TeardownFloor::Leave;")
+}
+
+// The balance gate's wait (owner 2026-12-18, "Fix all closable"): the app's
+// connect that waits on a stale balance read before start_tunnel holds the
+// user's traffic meanwhile; admitted, the start takes the hold over; refused,
+// it is given back, nothing new armed. The decisions are pure and pinned by
+// the selftest (TestStartGateHold); this pins where they run.
+func TestHoldTrafficWhileTheBalanceGateWaits(t *testing.T) {
+	host := sdkHostSource(t)
+	admit := definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::AdmitStartConnect(")
+	provideRequireOrder(t, "AdmitStartConnect", admit,
+		"if (admission == urnet::ConnectAdmissionWaiting) {", "HoldForStartWait(what);")
+	provideRequireOrder(t, "AdmitStartConnect", admit,
+		"HoldForStartWait(what);", "*token = WaitForGate(what, std::move(again));")
+	blocked := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::BlockedByBalance(")
+	provideRequireOrder(t, "BlockedByBalance", blocked,
+		`ReleaseStartWaitHold("refused by the balance gate");`, "if (startConnectUpgrade_)")
+	answered := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::StartGateAnswered(")
+	admitted := answered[strings.Index(answered, "if (admission == urnet::ConnectAdmissionAdmitted) {"):strings.Index(answered, "if (admission == urnet::ConnectAdmissionBlocked) {")]
+	provideRequireOrder(t, "StartGateAnswered (admitted)", admitted, "startWaitHeld_ = false;", "RetryRefusedConnect(again);")
+	requireNone(t, "StartGateAnswered (admitted)", admitted, "ReleaseStartWaitHold(")
+	hold := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::HoldForStartWait(")
+	provideRequire(t, "HoldForStartWait", hold, "PostWrite(", "service_.HoldStart()")
+	release := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::ReleaseStartWaitHold(")
+	provideRequire(t, "ReleaseStartWaitHold", release, "if (!startWaitHeld_) return;", "PostWrite(", "service_.ReleaseStartHold()")
+
+	server := stripComments(readServiceSource(t, "ControlServer.cpp"))
+	provideRequireOrder(t, "ControlServer::Handle", server,
+		"} else if (type == proto::msg::kHoldStart) {", "reply.ok = tunnel_.HoldForStartGate();")
+	provideRequireOrder(t, "ControlServer::Handle", server,
+		"} else if (type == proto::msg::kReleaseStartHold) {", "reply.ok = tunnel_.ReleaseStartGateHold();")
+
+	source := tunnelControllerSource(t)
+	holdFn := definitionBody(t, "TunnelController.cpp", source, "bool TunnelController::HoldForStartGate() {")
+	provideRequireOrder(t, "HoldForStartGate", holdFn,
+		"if (!StartGateHolds(inProgress, heldForReconnect_.load(), rpcOnly)) {", "if (!ApplyWfpLocked(WfpState::Armed)) {")
+	provideRequire(t, "HoldForStartGate", holdFn, "startGateEntry_ = wfp_.State();", "SetStartGateDeadline(SteadyMillis() + kStartGateHoldMillis);")
+	releaseFn := definitionBody(t, "TunnelController.cpp", source, "void TunnelController::ReleaseStartGateHoldLocked(const char* why) {")
+	provideRequireOrder(t, "ReleaseStartGateHoldLocked", releaseFn,
+		"switch (ReleaseOfRefusedStart(startGateEntryKillSwitch_, killSwitch_.load(),", "if (wfp_.State() != back) ApplyWfpLocked(back);")
+	provideRequire(t, "ReleaseStartGateHoldLocked", releaseFn, "systemStopped_.load())) {")
+	// admitted: the start takes the hold over across its opening teardown
+	start := definitionBody(t, "TunnelController.cpp", source, "proto::TunnelStatus TunnelController::StartLocked(")
+	provideRequireOrder(t, "StartLocked", start, "startGateHandover_ = startGateHeld;", "StopLocked(")
+	provideRequireOrder(t, "StartLocked", start, "StopLocked(", "startGateHandover_ = false;")
+	revert := definitionBody(t, "TunnelController.cpp", source, "void TunnelController::RevertMachineStateLocked(")
+	provideRequireOrder(t, "RevertMachineStateLocked", revert,
+		"if (startGateHandover) {", "} else if (floor == TeardownFloor::Lift && kind == TeardownKind::Disconnect) {")
+	// the kill switch turned off does not lift a waiting connect's hold
+	kill := definitionBody(t, "TunnelController.cpp", source, "bool TunnelController::SetKillSwitch(bool on) {")
+	provideRequireOrder(t, "SetKillSwitch", kill, "if (!on && !captured && startGateHold_) {", "ApplyWfpLocked(WfpState::Off);")
+}
+
 func TestHoldTrafficCaptureAtConnect(t *testing.T) {
 	source := tunnelControllerSource(t)
 	start := definitionBody(t, "TunnelController.cpp", source,
