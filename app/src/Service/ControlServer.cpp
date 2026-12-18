@@ -126,6 +126,17 @@ nlohmann::json ControlServer::Handle(const nlohmann::json& request) {
       proto::SetSplitTunnel s = request.get<proto::SetSplitTunnel>();
       reply.ok = tunnel_.SetSplitTunnel(s.excluded_app_paths, s.allowlist_mode);
       reply.status = tunnel_.Status();
+    } else if (type == proto::msg::kHoldStart) {
+      // The app's connect waits on its balance read before start_tunnel: hold
+      // the user's traffic meanwhile (TunnelController::HoldForStartGate).
+      reply.ok = tunnel_.HoldForStartGate();
+      reply.status = tunnel_.Status();
+      PushState();
+    } else if (type == proto::msg::kReleaseStartHold) {
+      // The gate refused that connect: the policy before the hold comes back.
+      reply.ok = tunnel_.ReleaseStartGateHold();
+      reply.status = tunnel_.Status();
+      PushState();
     } else if (type == proto::msg::kSetKillSwitch) {
       // The app owns the setting and its persistence; this only tells the
       // service what the setting now is, so the firewall policy follows it at

@@ -59,6 +59,8 @@ const std::vector<std::string> kAppVerbs = {
     proto::msg::kSetProvideExtenderPortMapping,
     proto::msg::kResetExtenders,
     proto::msg::kSetIngressDns,
+    proto::msg::kHoldStart,
+    proto::msg::kReleaseStartHold,
 };
 
 constexpr const char* kUserA = "S-1-5-21-1-2-3-1001";

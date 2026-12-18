@@ -100,6 +100,27 @@ bool ServiceClient::SetKillSwitch(bool on) {
   }
 }
 
+bool ServiceClient::HoldStart() {
+  try {
+    nlohmann::json reply = pipe_.Call(proto::Request(proto::msg::kHoldStart, nlohmann::json::object()));
+    return reply.value("ok", false);
+  } catch (const std::exception& e) {
+    LogError("service: hold for the waiting connect failed: {}", e.what());
+    return false;
+  }
+}
+
+bool ServiceClient::ReleaseStartHold() {
+  try {
+    nlohmann::json reply =
+        pipe_.Call(proto::Request(proto::msg::kReleaseStartHold, nlohmann::json::object()));
+    return reply.value("ok", false);
+  } catch (const std::exception& e) {
+    LogError("service: release of the waiting connect's hold failed: {}", e.what());
+    return false;
+  }
+}
+
 bool ServiceClient::Logout(const proto::Logout& request) {
   nlohmann::json body = request;
   try {

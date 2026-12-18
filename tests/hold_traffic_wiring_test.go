@@ -50,6 +50,56 @@ func TestHoldTrafficFromTheConnectRequest(t *testing.T) {
 		"return policyInForce ? TeardownFloor::Lift : TeardownFloor::Leave;")
 }
 
+// The balance gate's wait (owner 2026-12-18, "Fix all closable"): the app's
+// connect that waits on a stale balance read before start_tunnel holds the
+// user's traffic meanwhile; admitted, the start takes the hold over; refused,
+// it is given back, nothing new armed. The decisions are pure and pinned by
+// the selftest (TestStartGateHold); this pins where they run.
+func TestHoldTrafficWhileTheBalanceGateWaits(t *testing.T) {
+	host := sdkHostSource(t)
+	admit := definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::AdmitStartConnect(")
+	provideRequireOrder(t, "AdmitStartConnect", admit,
+		"if (admission == urnet::ConnectAdmissionWaiting) {", "HoldForStartWait(what);")
+	provideRequireOrder(t, "AdmitStartConnect", admit,
+		"HoldForStartWait(what);", "*token = WaitForGate(what, std::move(again));")
+	blocked := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::BlockedByBalance(")
+	provideRequireOrder(t, "BlockedByBalance", blocked,
+		`ReleaseStartWaitHold("refused by the balance gate");`, "if (startConnectUpgrade_)")
+	answered := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::StartGateAnswered(")
+	admitted := answered[strings.Index(answered, "if (admission == urnet::ConnectAdmissionAdmitted) {"):strings.Index(answered, "if (admission == urnet::ConnectAdmissionBlocked) {")]
+	provideRequireOrder(t, "StartGateAnswered (admitted)", admitted, "startWaitHeld_ = false;", "RetryRefusedConnect(again);")
+	requireNone(t, "StartGateAnswered (admitted)", admitted, "ReleaseStartWaitHold(")
+	hold := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::HoldForStartWait(")
+	provideRequire(t, "HoldForStartWait", hold, "PostWrite(", "service_.HoldStart()")
+	release := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::ReleaseStartWaitHold(")
+	provideRequire(t, "ReleaseStartWaitHold", release, "if (!startWaitHeld_) return;", "PostWrite(", "service_.ReleaseStartHold()")
+
+	server := stripComments(readServiceSource(t, "ControlServer.cpp"))
+	provideRequireOrder(t, "ControlServer::Handle", server,
+		"} else if (type == proto::msg::kHoldStart) {", "reply.ok = tunnel_.HoldForStartGate();")
+	provideRequireOrder(t, "ControlServer::Handle", server,
+		"} else if (type == proto::msg::kReleaseStartHold) {", "reply.ok = tunnel_.ReleaseStartGateHold();")
+
+	source := tunnelControllerSource(t)
+	holdFn := definitionBody(t, "TunnelController.cpp", source, "bool TunnelController::HoldForStartGate() {")
+	provideRequireOrder(t, "HoldForStartGate", holdFn,
+		"if (!StartGateHolds(inProgress, heldForReconnect_.load(), rpcOnly)) {", "if (!ApplyWfpLocked(WfpState::Armed)) {")
+	provideRequire(t, "HoldForStartGate", holdFn, "startGateEntry_ = wfp_.State();", "SetStartGateDeadline(SteadyMillis() + kStartGateHoldMillis);")
+	releaseFn := definitionBody(t, "TunnelController.cpp", source, "void TunnelController::ReleaseStartGateHoldLocked(const char* why) {")
+	provideRequireOrder(t, "ReleaseStartGateHoldLocked", releaseFn,
+		"switch (ReleaseOfRefusedStart(startGateEntryKillSwitch_, killSwitch_.load())) {", "if (wfp_.State() != back) ApplyWfpLocked(back);")
+	// admitted: the start takes the hold over across its opening teardown
+	start := definitionBody(t, "TunnelController.cpp", source, "proto::TunnelStatus TunnelController::StartLocked(")
+	provideRequireOrder(t, "StartLocked", start, "startGateHandover_ = startGateHeld;", "StopLocked(")
+	provideRequireOrder(t, "StartLocked", start, "StopLocked(", "startGateHandover_ = false;")
+	revert := definitionBody(t, "TunnelController.cpp", source, "void TunnelController::RevertMachineStateLocked(")
+	provideRequireOrder(t, "RevertMachineStateLocked", revert,
+		"if (startGateHandover) {", "} else if (floor == TeardownFloor::Lift && kind == TeardownKind::Disconnect) {")
+	// the kill switch turned off does not lift a waiting connect's hold
+	kill := definitionBody(t, "TunnelController.cpp", source, "bool TunnelController::SetKillSwitch(bool on) {")
+	provideRequireOrder(t, "SetKillSwitch", kill, "if (!on && !captured && startGateHold_) {", "ApplyWfpLocked(WfpState::Off);")
+}
+
 func TestHoldTrafficCaptureAtConnect(t *testing.T) {
 	source := tunnelControllerSource(t)
 	start := definitionBody(t, "TunnelController.cpp", source,

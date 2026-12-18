@@ -649,7 +649,8 @@ func TestLocalRoutesFirewallConfigIsTheControllers(t *testing.T) {
 // A policy and the capture routes exist only around a session or the kill
 // switch: the firewall is applied only from the session's paths (a start, the
 // bring-up, the teardown, the kill switch toggled, the connecting watchdog, a
-// self-initiated teardown's lock-free floor) and from the kept kill switch at
+// self-initiated teardown's lock-free floor, a connect waiting on its balance
+// read: HoldForStartGate, owner 2026-12-18) and from the kept kill switch at
 // service start (lockdown, owner decision 2026-12-16), and NetworkConfig, which
 // installs the routes, is built only by the bring-up. So with the kill switch
 // off and no tunnel, while only providing
@@ -680,6 +681,7 @@ func TestLocalRoutesNothingIsInstalledOutsideASession(t *testing.T) {
 		"RestoreKillSwitchFloor":      {"Armed"},
 		"ReleaseOrphanedHold":         {"Armed", "Off"},
 		"SetKillSwitch":               {"Off", "Armed", "Connected"},
+		"HoldForStartGate":            {"Armed"},
 	}
 	for name, states := range callers {
 		if !slices.Equal(states, want[name]) {

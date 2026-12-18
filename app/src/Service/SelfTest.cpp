@@ -5414,6 +5414,45 @@ void TestPreparingSession() {
         "the user's Disconnect during the start with the kill switch off leaves no block");
 }
 
+// THE BALANCE GATE'S HOLD (owner 2026-12-18, "Fix all closable"): the app's
+// connect that waits on a stale balance read holds the user's traffic
+// meanwhile (hold_start); admitted, the start takes it over; refused, the
+// machine goes back to the policy before Connect, nothing new armed
+// (TeardownPolicy.h, TunnelController::HoldForStartGate).
+void TestStartGateHold() {
+  Section("the balance gate's wait holds the user's traffic");
+  // WAITING HOLDS: an idle service puts the armed floor in force
+  Check(StartGateHolds(/*sessionInProgress=*/false, /*heldForReconnect=*/false, /*rpcOnly=*/false),
+        "an idle service holds a connect that waits for its balance");
+  Check(!StartGateHolds(true, false, false),
+        "a session starting or live holds already: nothing more is put in force");
+  Check(!StartGateHolds(false, true, false), "a floor held for a reconnect holds already");
+  Check(!StartGateHolds(false, false, true), "an rpc-only process writes nothing");
+  const Specs held = BuildFilterSet(WfpState::Armed, NoTunnelConfig(SampleConfig(1)));
+  Check(HasName(held, "urnetwork-block-all-v4-out") && HasName(held, "urnetwork-block-all-v6-out"),
+        "what the wait holds with blocks the user's traffic, v4 and v6");
+  Check(HasName(held, "urnetwork-permit-app-v4") && HasName(held, "urnetwork-permit-service-v4"),
+        "and lets the app's own calls (its balance read, sign-in) and the service out");
+  Check(!HasName(held, "urnetwork-permit-dns-host-resolver"),
+        "with no host-DNS window: nothing of the service resolves while the app waits");
+  Check(kStartGateHoldMillis > 5000,
+        "a hold nothing takes over outlives the gate's longest wait (5 s) before it expires");
+  // BLOCKED RESTORES THE STATE BEFORE CONNECT, arming nothing new
+  Check(ReleaseOfRefusedStart(/*killSwitchAtHold=*/false, /*killSwitchNow=*/false) ==
+            StartGateRelease::Restore,
+        "refused with the kill switch off: the policy before Connect (none) comes back");
+  Check(ReleaseOfRefusedStart(true, true) == StartGateRelease::Restore,
+        "refused with it on: the policy before Connect (lockdown) stays; nothing new is armed");
+  Check(ReleaseOfRefusedStart(false, true) == StartGateRelease::Arm,
+        "the switch turned on while it waited: armed, as the switch says");
+  Check(ReleaseOfRefusedStart(true, false) == StartGateRelease::Lift,
+        "the switch turned off while it waited: lifted, as the switch says");
+  // ADMIT PROCEEDS: the start that follows holds from its request on (and takes
+  // the gate's hold over in StartLocked, pinned by the wiring test)
+  Check(StartEntryPolicyFor(/*rpcOnly=*/false, /*killSwitchOn=*/false) == StartEntryPolicy::Connecting,
+        "admitted, the start goes on from the hold to CONNECTING and capture");
+}
+
 // The floor a self-initiated teardown holds for the session's reconnect (owner
 // rule, 2026-12-16: "Restarts the app starts on its own keep traffic held"):
 // on the wire both ways, read by the app as a session the user has not ended
@@ -5523,6 +5562,7 @@ int RunSelfTest() {
   TestServiceRestartPaceIsTheSdkSchedule();
   TestSplitTunnelOpenKeepsItsDevice();
   TestPreparingSession();
+  TestStartGateHold();
   TestHeldForReconnect();
   TestConnectionHealth();
   TestFlowOwner();

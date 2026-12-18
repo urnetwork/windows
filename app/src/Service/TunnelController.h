@@ -119,6 +119,17 @@ class TunnelController {
   // The status reports held_for_reconnect meanwhile. Bounded like Stop(); its
   // lock-free escape narrows to Armed instead of lifting.
   void Hold();
+  // THE BALANCE GATE'S HOLD (hold_start / release_start_hold; TeardownPolicy.h,
+  // owner 2026-12-18). The app's connect waits on a stale balance read before
+  // it sends start_tunnel, and the user's traffic is held meanwhile: from an
+  // idle service this puts the armed floor in force, kill switch on or off, and
+  // records the policy it found. The next start takes it over with no gap
+  // (StartLocked); a refusal gives that policy back (ReleaseStartGateHold),
+  // arming nothing new; the user's Disconnect or sign-out ends it by their own
+  // rule; and one nothing takes over or releases within kStartGateHoldMillis is
+  // released as a refusal. False when the floor could not be installed.
+  bool HoldForStartGate();
+  bool ReleaseStartGateHold();
 
   // THE DEAD-TUNNEL FAILSAFE'S ONLY ENTRY POINT. Called by TunnelWatchdog, from
   // the watchdog's own thread, for a verdict whose action is a teardown
@@ -741,6 +752,11 @@ class TunnelController {
   // mutex_ in budget and returns false when it could not.
   void RunHeldOrphanWatch();
   bool ReleaseOrphanedHold();
+  // The balance gate's hold, given back (caller holds mutex_), and its expiry
+  // from the same watch (takes mutex_ in budget; false when it could not).
+  void ReleaseStartGateHoldLocked(const char* why);
+  void SetStartGateDeadline(int64_t untilMillis);
+  bool ExpireStartGateHold();
   // The persistent floor follows the live policy and the kill switch: with the
   // switch on and a policy in force, the policy's shape on the persistent
   // provider (WfpPolicy::ApplyPersistentFloor), so the block survives this
@@ -997,6 +1013,16 @@ class TunnelController {
   bool heldOrphanStop_ = false;
   int64_t heldSinceMillis_ = -1;
   uint64_t heldGeneration_ = 0;
+  // The balance gate's hold's deadline (steady ms, -1 for none), on the same
+  // watch and under the same leaf mutex.
+  int64_t startGateUntilMillis_ = -1;
+  // The balance gate's hold itself, under mutex_: whether one is in force, the
+  // policy and the kill switch it found, and, for the one StopLocked a start
+  // opens with, that the start is taking it over.
+  bool startGateHold_ = false;
+  WfpState startGateEntry_ = WfpState::Off;
+  bool startGateEntryKillSwitch_ = false;
+  bool startGateHandover_ = false;
 
   // --- what the app is told about the last teardown -------------------------
   //

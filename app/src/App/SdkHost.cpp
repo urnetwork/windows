@@ -9922,6 +9922,8 @@ bool SdkHost::AdmitStartConnect(const char* gesture, const char* what,
   }
   if (admission == urnet::ConnectAdmissionWaiting) {
     LogInfo("sdkhost: '{}' waits for a fresh balance", what);
+    // held while it waits, before the wait is shown
+    HoldForStartWait(what);
     *token = WaitForGate(what, std::move(again));
     return false;
   }
@@ -9954,6 +9956,9 @@ void SdkHost::StartGateAnswered(std::uint64_t token, const std::string& admissio
   startWaitAgain_ = nullptr;
   if (admission == urnet::ConnectAdmissionAdmitted) {
     LogInfo("sdkhost: '{}' admitted after its balance read", startWaitWhat_);
+    // its start takes the hold over (StartLocked); one that never sends
+    // start_tunnel leaves it to the service's expiry
+    startWaitHeld_ = false;
     if (connectAdmitted_) connectAdmitted_();
     // past the gate, which has answered it; its entry point tells the views
     RetryRefusedConnect(again);
@@ -9966,17 +9971,44 @@ void SdkHost::StartGateAnswered(std::uint64_t token, const std::string& admissio
     BlockedByBalance(startWaitWhat_, std::move(again));
     return;
   }
-  // ended unanswered: back to the reported status
+  // ended unanswered: back to the reported status, and the traffic as it was
+  ReleaseStartWaitHold("the start's wait ended unanswered");
   TellStartWaitOutcome(/*admitted=*/false);
 }
 
 void SdkHost::BlockedByBalance(const char* what, std::function<void()> again) {
   LogInfo("sdkhost: '{}' blocked: out of balance, showing the upgrade path", what);
+  // a start that waited gives its hold back: the machine as it was before
+  // Connect, nothing new armed (this is not the user's Disconnect)
+  ReleaseStartWaitHold("refused by the balance gate");
   // a start that waited goes back to the reported status before the upgrade
   // path opens
   TellStartWaitOutcome(/*admitted=*/false);
   // the refused gesture goes along: it waits on the balance to run again
   if (startConnectUpgrade_) startConnectUpgrade_(std::move(again));
+}
+
+void SdkHost::HoldForStartWait(const char* what) {
+  startWaitHeld_ = true;
+  PostWrite("hold the waiting connect", [this, what] {
+    if (!service_.IsConnected()) return;
+    if (!service_.HoldStart())
+      LogWarn("sdkhost: the service did not hold '{}' while it waits for its balance; "
+              "its traffic goes the ordinary way until the start captures it",
+              what);
+  });
+}
+
+void SdkHost::ReleaseStartWaitHold(const char* why) {
+  if (!startWaitHeld_) return;
+  startWaitHeld_ = false;
+  PostWrite("release the waiting connect's hold", [this, why] {
+    if (!service_.IsConnected()) return;
+    if (!service_.ReleaseStartHold())
+      LogWarn("sdkhost: the service did not give back the waiting connect's hold ({}); "
+              "it gives it back by itself shortly",
+              why);
+  });
 }
 
 void SdkHost::TellStartWaitOutcome(bool admitted) {
@@ -9993,6 +10025,9 @@ void SdkHost::CancelStartWait(const char* why) {
       LogWarn("sdkhost: the start gate could not end the wait: {}", e.what());
     }
   }
+  // the disconnect or the sign-out that ended the wait ends its hold in the
+  // service by its own rule
+  startWaitHeld_ = false;
   // an answer already posted is stopped by the wait's token (Settle)
   if (!startWait_.Cancel()) return;
   LogInfo("sdkhost: the start waiting for its balance is cancelled ({})", why);

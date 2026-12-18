@@ -475,25 +475,44 @@ void TunnelController::RunHeldOrphanWatch() {
   std::unique_lock lock(heldOrphanMutex_);
   for (;;) {
     if (heldOrphanStop_) return;
-    if (heldSinceMillis_ < 0) {
-      heldOrphanWake_.wait(lock, [&] { return heldOrphanStop_ || heldSinceMillis_ >= 0; });
+    if (heldSinceMillis_ < 0 && startGateUntilMillis_ < 0) {
+      heldOrphanWake_.wait(lock, [&] {
+        return heldOrphanStop_ || heldSinceMillis_ >= 0 || startGateUntilMillis_ >= 0;
+      });
       continue;
     }
     const int64_t now = SteadyMillis();
-    if (!HeldReconnectOrphaned(heldSinceMillis_, now, teardownSettings_)) {
+    const bool orphaned =
+        heldSinceMillis_ >= 0 && HeldReconnectOrphaned(heldSinceMillis_, now, teardownSettings_);
+    // The balance gate's hold has its own, shorter window (kStartGateHoldMillis).
+    const bool gateExpired = startGateUntilMillis_ >= 0 && now >= startGateUntilMillis_;
+    if (!orphaned && !gateExpired) {
       const uint64_t generation = heldGeneration_;
-      const int64_t waitMillis =
-          heldSinceMillis_ + teardownSettings_.heldReconnectOrphanMillis - now;
+      int64_t waitMillis = heldSinceMillis_ < 0
+                               ? startGateUntilMillis_ - now
+                               : heldSinceMillis_ + teardownSettings_.heldReconnectOrphanMillis - now;
+      if (startGateUntilMillis_ >= 0 && startGateUntilMillis_ - now < waitMillis)
+        waitMillis = startGateUntilMillis_ - now;
       heldOrphanWake_.wait_for(lock, std::chrono::milliseconds(waitMillis > 0 ? waitMillis : 0),
                                [&] { return heldOrphanStop_ || heldGeneration_ != generation; });
       continue;
     }
+    if (orphaned) {
+      lock.unlock();
+      const bool settled = ReleaseOrphanedHold();
+      lock.lock();
+      // The session lock was wedged: look again a whole window later rather
+      // than spin on it.
+      if (!settled && heldSinceMillis_ >= 0) heldSinceMillis_ = SteadyMillis();
+      continue;
+    }
+    startGateUntilMillis_ = -1;
     lock.unlock();
-    const bool settled = ReleaseOrphanedHold();
+    const bool settled = ExpireStartGateHold();
     lock.lock();
-    // The session lock was wedged: look again a whole window later rather
-    // than spin on it.
-    if (!settled && heldSinceMillis_ >= 0) heldSinceMillis_ = SteadyMillis();
+    // the session lock was wedged: look again a whole window later
+    if (!settled && startGateUntilMillis_ < 0)
+      startGateUntilMillis_ = SteadyMillis() + kStartGateHoldMillis;
   }
 }
 
@@ -533,6 +552,113 @@ bool TunnelController::ReleaseOrphanedHold() {
   } else if (floor == TeardownFloor::Lift) {
     ApplyWfpLocked(WfpState::Off);  // and removes it
   }
+  PublishStatusLocked();
+  lock.unlock();
+  NotifyStateChanged();
+  return true;
+}
+
+// --- the balance gate's hold (TeardownPolicy.h; owner 2026-12-18) ------------
+//
+// The app's connect waits on a stale balance read before it sends
+// start_tunnel (Common/BalanceGate.h, up to 5 s), and Connect has been pressed:
+// the user's traffic is held meanwhile, kill switch on or off. The armed floor,
+// not Connecting: nothing of this service resolves while the app waits, and
+// the app's own calls, its balance read and sign-in included, are permitted by
+// image (P20). With the kill switch off there is no persistent floor (the floor
+// follows the switch), so a service that dies meanwhile gives the ordinary
+// route, as any crash with the switch off does.
+
+void TunnelController::SetStartGateDeadline(int64_t untilMillis) {
+  {
+    std::scoped_lock lock(heldOrphanMutex_);
+    startGateUntilMillis_ = untilMillis;
+    ++heldGeneration_;
+    if (untilMillis >= 0 && !heldOrphanStop_ && !heldOrphanThread_.joinable())
+      heldOrphanThread_ = StartGuardedThread("held-orphan", [this] { RunHeldOrphanWatch(); });
+  }
+  heldOrphanWake_.notify_all();
+}
+
+bool TunnelController::HoldForStartGate() {
+  std::scoped_lock lock(mutex_);
+  const bool inProgress =
+      state_ == proto::TunnelState::Starting || proto::IsSessionLive(state_);
+  const bool rpcOnly = rpcOnlyClamp_.load() || state_ == proto::TunnelState::RpcOnly;
+  if (!StartGateHolds(inProgress, heldForReconnect_.load(), rpcOnly)) {
+    LogInfo("tunnel: the app's connect waits for its balance; nothing to hold here "
+            "(state={}, held_for_reconnect={}, rpc_only={})",
+            proto::ToString(state_), heldForReconnect_.load(), rpcOnly);
+    return true;
+  }
+  if (!startGateHold_) {
+    startGateEntry_ = wfp_.State();
+    startGateEntryKillSwitch_ = killSwitch_.load();
+  }
+  if (wfp_.State() == WfpState::Off) {
+    LogInfo("tunnel: the app's connect waits for a balance read before it starts: "
+            "holding the user's traffic now (armed, kill switch {}) until that start "
+            "takes it over or the app gives it back",
+            killSwitch_.load() ? "on" : "off");
+    if (!ApplyWfpLocked(WfpState::Armed)) {
+      LogError("tunnel: could not hold the waiting connect's traffic ({}); it goes "
+               "the ordinary way until the start captures it, as before",
+               wfp_.LastError());
+      return false;
+    }
+  } else {
+    LogInfo("tunnel: the app's connect waits for a balance read; the firewall is "
+            "already {}, and stays so until that start or a refusal",
+            ToString(wfp_.State()));
+  }
+  startGateHold_ = true;
+  SetStartGateDeadline(SteadyMillis() + kStartGateHoldMillis);
+  return true;
+}
+
+bool TunnelController::ReleaseStartGateHold() {
+  std::scoped_lock lock(mutex_);
+  ReleaseStartGateHoldLocked("the balance gate refused the connect");
+  return true;
+}
+
+void TunnelController::ReleaseStartGateHoldLocked(const char* why) {
+  if (!startGateHold_) return;
+  startGateHold_ = false;
+  SetStartGateDeadline(-1);
+  // A start, or a floor held for a reconnect, owns the policy now.
+  if (state_ == proto::TunnelState::Starting || proto::IsSessionLive(state_) ||
+      heldForReconnect_.load())
+    return;
+  WfpState back = startGateEntry_;
+  switch (ReleaseOfRefusedStart(startGateEntryKillSwitch_, killSwitch_.load())) {
+    case StartGateRelease::Restore:
+      break;
+    case StartGateRelease::Arm:
+      back = WfpState::Armed;
+      break;
+    case StartGateRelease::Lift:
+      back = WfpState::Off;
+      break;
+  }
+  // idle, the policy before the hold was Off or Armed; never a connect's
+  if (back == WfpState::Connecting || back == WfpState::Connected) back = WfpState::Armed;
+  LogInfo("tunnel: {}: the hold for the waiting connect is given back; the firewall "
+          "goes back to {} (it was {} before the hold, kill switch {} then, {} now)",
+          why, ToString(back), ToString(startGateEntry_),
+          startGateEntryKillSwitch_ ? "on" : "off", killSwitch_.load() ? "on" : "off");
+  if (wfp_.State() != back) ApplyWfpLocked(back);
+}
+
+bool TunnelController::ExpireStartGateHold() {
+  std::unique_lock<std::timed_mutex> lock(mutex_, std::defer_lock);
+  if (!lock.try_lock_for(kStopLockBudget)) {
+    LogWarn("tunnel: the waiting connect's hold ran out, but the session lock is busy; "
+            "looking again later");
+    return false;
+  }
+  if (!startGateHold_) return true;
+  ReleaseStartGateHoldLocked("nothing started or refused the waiting connect in time");
   PublishStatusLocked();
   lock.unlock();
   NotifyStateChanged();
@@ -820,8 +946,19 @@ proto::TunnelStatus TunnelController::StartLocked(const proto::StartTunnel& conf
       (netConfig_ != nullptr &&
        (state_ == proto::TunnelState::Up || state_ == proto::TunnelState::Preparing)) ||
       heldForReconnect_.load();
+  // THE BALANCE GATE'S HOLD CARRIES INTO THE START IT ADMITTED (TeardownPolicy.h,
+  // owner 2026-12-18). Read as a failed start's gap, the teardown below would
+  // lift it with the kill switch off a moment before this start puts
+  // CONNECTING in force; handed over, it stays as it is across that moment.
+  const bool startGateHeld = startGateHold_;
+  startGateHandover_ = startGateHeld;
   StopLocked(/*finalDisarm=*/false, /*disconnect=*/false,
              /*selfInitiated=*/restartingCapturedSession);  // idempotent restart
+  startGateHandover_ = false;
+  if (startGateHeld) {
+    startGateHold_ = false;
+    SetStartGateDeadline(-1);
+  }
   // On the watchdog's capture timing, which its sampler and evaluator read too.
   auto readiness = std::make_shared<CaptureReadiness>(deadTunnelWatchdog_.settings().capture);
   std::atomic_store(&captureReadiness_, readiness);
@@ -1990,7 +2127,20 @@ void TunnelController::RevertMachineStateLocked(bool finalDisarm, bool hadRoutes
   const TeardownFloor floor =
       FloorAfterTeardown(kind, killSwitch_.load(), policyInForce, hadRoutes);
   SetHeldForReconnect(HeldForReconnect(kind, floor));
-  if (floor == TeardownFloor::Lift && kind == TeardownKind::Disconnect) {
+  // The balance gate's hold: the start that opens with this teardown takes it
+  // over as it is (StartLocked); every other teardown ends it, and its own rule
+  // below decides (the user's Disconnect follows the kill switch).
+  const bool startGateHandover = startGateHandover_ && kind == TeardownKind::FailedStart &&
+                                 !hadRoutes && startGateHold_;
+  if (!startGateHandover && startGateHold_ && !startGateHandover_) {
+    startGateHold_ = false;
+    SetStartGateDeadline(-1);
+  }
+  if (startGateHandover) {
+    LogInfo("tunnel: the start the balance gate admitted takes over its hold: the "
+            "firewall stays {} into the start",
+            ToString(wfp_.State()));
+  } else if (floor == TeardownFloor::Lift && kind == TeardownKind::Disconnect) {
     if (policyInForce)
       LogInfo("tunnel: lifting the leak-prevention firewall (session ended, kill "
               "switch off)");
@@ -2428,7 +2578,13 @@ bool TunnelController::SetKillSwitch(bool on) {
   const bool captured =
       state_ == proto::TunnelState::Up || state_ == proto::TunnelState::Preparing;
   bool ok = true;
-  if (!on && !captured && heldForReconnect_.load()) {
+  if (!on && !captured && startGateHold_) {
+    // The app's connect is waiting on its balance: Connect has been pressed,
+    // so the hold stays, kill switch on or off. A refusal then gives back what
+    // the switch now says (ReleaseOfRefusedStart): lifted.
+    LogInfo("tunnel: kill switch turned off while a connect waits for its balance "
+            "— the hold stays until that start or its refusal");
+  } else if (!on && !captured && heldForReconnect_.load()) {
     // A floor a self-initiated teardown holds for the session's reconnect is
     // not the kill switch's to lift (owner rule, 2026-12-16): the user is still
     // connected, and their Disconnect lifts it. Only the persistent floor goes:

@@ -171,6 +171,16 @@ inline constexpr const char* kSetMeasurementsEnabled = "set_measurements_enabled
 inline constexpr const char* kSetProvideExtenderPortMapping = "set_provide_extender_port_mapping";
 inline constexpr const char* kResetExtenders = "reset_extenders";  // app -> service
 inline constexpr const char* kSetIngressDns = "set_ingress_dns";  // app -> service
+// app -> service, no body. The app's start gate is reading a stale balance
+// before it sends start_tunnel (Common/BalanceGate.h): Connect has been
+// pressed, so hold the user's traffic until that start takes the hold over or
+// release_start_hold gives it back (TunnelController::HoldForStartGate). A
+// service that predates them answers not ok and holds nothing, as before.
+inline constexpr const char* kHoldStart = "hold_start";
+// app -> service, no body. The gate refused the connect: the machine goes back
+// to the policy in force before hold_start (not the user's Disconnect: nothing
+// new is armed).
+inline constexpr const char* kReleaseStartHold = "release_start_hold";
 inline constexpr const char* kReply = "reply";                   // service -> app
 inline constexpr const char* kEvent = "event";                   // service -> app (unsolicited)
 }  // namespace msg
