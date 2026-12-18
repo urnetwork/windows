@@ -26,6 +26,30 @@ import (
 // StartLocked, past the rpc-only fence and before Preparing is reported; a
 // failed capture is a failed start (the kill switch decides the gap); and the
 // report of Up touches nothing on the machine.
+// The gap before capture (check 5 on a VM, 2026-12-17: from Off a connection
+// opened in the 0.3-0.6 s before the capture stage completed in the clear;
+// owner 2026-12-18 "fix it"). A tunnel start puts CONNECTING in force before
+// step 1/8, kill switch on or off: after the idempotent teardown that settles
+// the previous session's floor, before anything that resolves or dials.
+func TestHoldTrafficFromTheConnectRequest(t *testing.T) {
+	source := tunnelControllerSource(t)
+	start := definitionBody(t, "TunnelController.cpp", source,
+		"proto::TunnelStatus TunnelController::StartLocked(")
+	entry := "if (StartEntryPolicyFor(rpcOnly, killSwitch_.load()) == StartEntryPolicy::Connecting) {"
+	provideRequireOrder(t, "StartLocked", start, "StopLocked(", entry)
+	provideRequireOrder(t, "StartLocked", start, entry, "if (!ApplyWfpLocked(WfpState::Connecting)) {")
+	provideRequireOrder(t, "StartLocked", start, "if (!ApplyWfpLocked(WfpState::Connecting)) {", `step = "1/8 wintun";`)
+	// the hold is no longer only for a policy already in force
+	requireNone(t, "StartLocked", start, "if (!rpcOnly && wfp_.State() != WfpState::Off) {")
+	header := stripComments(readServiceSource(t, "WfpPolicy.h"))
+	provideRequire(t, "WfpPolicy.h", header,
+		"return rpcOnly ? StartEntryPolicy::Untouched : StartEntryPolicy::Connecting;")
+	// a failed start with the kill switch off lifts what the start put in force
+	teardown := stripComments(readServiceSource(t, "TeardownPolicy.h"))
+	provideRequire(t, "TeardownPolicy.h", teardown,
+		"return policyInForce ? TeardownFloor::Lift : TeardownFloor::Leave;")
+}
+
 func TestHoldTrafficCaptureAtConnect(t *testing.T) {
 	source := tunnelControllerSource(t)
 	start := definitionBody(t, "TunnelController.cpp", source,

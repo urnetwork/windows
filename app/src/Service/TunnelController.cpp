@@ -952,6 +952,24 @@ proto::TunnelStatus TunnelController::StartLocked(const proto::StartTunnel& conf
   // rpc-only session is one that never has routes, in both directions. Publish.
   PublishStatusLocked();
 
+  // === THE HOLD FROM THE CONNECT REQUEST ===================================
+  //
+  // THE USER'S TRAFFIC IS HELD FROM HERE ON, KILL SWITCH ON OR OFF (owner rule
+  // 2026-12-16, connect/CODESTYLE.md "Connected apps hold traffic until a
+  // provider is available"; this gap closed 2026-12-18, owner "fix it"). The
+  // capture stage below comes after steps 1-5, and a VM measured those at
+  // 0.3-0.6 s after start_tunnel: from Off, a connection the user opened in that
+  // time completed in the clear. So the policy goes in first, as the first
+  // thing this start does to the machine: CONNECTING, the armed floor (our
+  // service, our app and its API calls, loopback, the LAN, DHCP, NDP, port 25
+  // as always) plus the host-DNS window steps 3-5 resolve through
+  // (StartEntryPolicyFor). Nothing before this line touches the network, and
+  // the teardown above has already settled the previous session's floor. The
+  // capture stage hands over to Connected. A start that fails or is cancelled
+  // before capture goes through StopLocked as FailedStart: with the kill switch
+  // off the policy is lifted there, so nothing is left behind; with it on it
+  // holds armed. The user's Disconnect follows the kill switch.
+  //
   // === THE RETRY PATH ======================================================
   //
   // OPEN THE DNS WINDOW HERE, BEFORE ANYTHING RESOLVES. This is the single line
@@ -975,25 +993,41 @@ proto::TunnelStatus TunnelController::StartLocked(const proto::StartTunnel& conf
   // cannot resolve -> cannot connect -> still armed. Widening at step 6 would be
   // too late by three steps.
   //
-  // Gated on the policy being installed at all: with the kill switch off nothing
-  // is blocked, so there is no window to open. Gated on !rpcOnly because that
-  // mode's promise is that it writes nothing to this machine, and a filter is
-  // something.
-  if (!rpcOnly && wfp_.State() != WfpState::Off) {
-    LogInfo("tunnel: a connection attempt is starting while the firewall is {} — "
-            "widening to CONNECTING before step 3/8 so our own name resolution "
-            "has a path. Steps 3-5 resolve the platform host; step 6/8 is far too "
-            "late to open it.",
-            ToString(wfp_.State()));
+  // Both reasons above meet here, in one install: from Off (kill switch off, or
+  // on and set by this very request) it is the hold; from Armed it is also the
+  // DNS window. Gated on !rpcOnly alone, because that mode's promise is that it
+  // writes nothing to this machine, and a filter is something.
+  if (StartEntryPolicyFor(rpcOnly, killSwitch_.load()) == StartEntryPolicy::Connecting) {
+    const WfpState entered = wfp_.State();
+    if (entered == WfpState::Off)
+      LogInfo("tunnel: a connection attempt is starting — holding the user's "
+              "traffic from the request on (kill switch {}): CONNECTING before "
+              "step 1/8, so nothing but our own service, our own app, loopback, "
+              "the LAN, DHCP, NDP and the start's name resolution leaves this "
+              "machine until the tunnel captures it.",
+              killSwitch_.load() ? "on" : "off");
+    else
+      LogInfo("tunnel: a connection attempt is starting while the firewall is {} — "
+              "widening to CONNECTING before step 3/8 so our own name resolution "
+              "has a path. Steps 3-5 resolve the platform host; step 6/8 is far too "
+              "late to open it.",
+              ToString(entered));
     if (!ApplyWfpLocked(WfpState::Connecting)) {
-      // Not fatal on its own: the attempt may still resolve from the DNS Client
-      // cache, and failing the start here would turn a firewall hiccup into a
-      // machine that cannot connect. It is loud because the likely next symptom
-      // is a start that dies at 3/8 or 4/8 for no visible reason.
-      LogError("tunnel: could not widen the firewall to CONNECTING ({}). The "
-               "armed policy has no DNS path, so this attempt can only resolve "
-               "from the OS cache and will probably fail at step 3/8 or 4/8.",
-               wfp_.LastError());
+      // Not fatal on its own, as the capture stage's own install is not with
+      // the kill switch off: failing the start here would turn a firewall
+      // hiccup into a machine that cannot connect. From Armed the attempt may
+      // still resolve from the DNS Client cache; from Off nothing is held until
+      // the capture stage tries again. It is loud because the likely next
+      // symptom is a start that dies at 3/8 or 4/8 for no visible reason, or
+      // traffic in the clear until capture.
+      LogError("tunnel: could not put CONNECTING in force at the start ({}). {}",
+               wfp_.LastError(),
+               entered == WfpState::Off
+                   ? "Nothing holds the user's traffic until the capture stage "
+                     "installs the policy."
+                   : "The armed policy has no DNS path, so this attempt can only "
+                     "resolve from the OS cache and will probably fail at step "
+                     "3/8 or 4/8.");
     }
   }
 

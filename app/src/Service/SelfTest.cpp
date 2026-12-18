@@ -5380,6 +5380,38 @@ void TestPreparingSession() {
   Check(stop.stopTunnel &&
             gesture::ActionIsDisconnect(service, health::State::Disconnected),
         "disconnect ends a preparing session and gives its routes back");
+
+  // HELD FROM THE CONNECT REQUEST (owner, 2026-12-18 "fix it"): a tunnel start
+  // puts CONNECTING in force before its first step, kill switch on or off, so
+  // the 0.3-0.6 s before capture no longer passes the user's traffic in the
+  // clear (StartEntryPolicyFor, WfpPolicy.h).
+  for (bool killSwitchOn : {false, true}) {
+    const std::string ks = killSwitchOn ? " (kill switch on)" : " (kill switch off)";
+    Check(StartEntryPolicyFor(/*rpcOnly=*/false, killSwitchOn) == StartEntryPolicy::Connecting,
+          "a tunnel start holds the user's traffic from the request on" + ks);
+    Check(StartEntryPolicyFor(/*rpcOnly=*/true, killSwitchOn) == StartEntryPolicy::Untouched,
+          "an rpc-only start writes no filter" + ks);
+  }
+  const Specs entry = BuildFilterSet(WfpState::Connecting, NoTunnelConfig(SampleConfig(1)));
+  Check(HasName(entry, "urnetwork-block-all-v4-out") && HasName(entry, "urnetwork-block-all-v6-out"),
+        "what a start puts in force blocks everything else, v4 and v6");
+  Check(HasName(entry, "urnetwork-permit-service-v4") && HasName(entry, "urnetwork-permit-app-v4") &&
+            HasName(entry, "urnetwork-permit-lan-out") && HasName(entry, "urnetwork-permit-loopback-v4"),
+        "and keeps our own service, the app's own API calls, the LAN and loopback open");
+  Check(HasName(entry, "urnetwork-permit-dns-host-resolver"),
+        "and the host-DNS window the start's own name resolution needs");
+  // A start that fails before capture, and the user's Disconnect, find that
+  // policy in force and leave by the kill switch: nothing left behind with it
+  // off, armed with it on (TeardownPolicy.h).
+  Check(FloorAfterTeardown(TeardownKind::FailedStart, /*killSwitchOn=*/false,
+                           /*policyInForce=*/true, /*hadRoutes=*/false) == TeardownFloor::Lift,
+        "a start that fails before capture with the kill switch off lifts the hold");
+  Check(FloorAfterTeardown(TeardownKind::FailedStart, /*killSwitchOn=*/true,
+                           /*policyInForce=*/true, /*hadRoutes=*/false) == TeardownFloor::Arm,
+        "with the kill switch on it holds armed");
+  Check(FloorAfterTeardown(TeardownKind::Disconnect, /*killSwitchOn=*/false,
+                           /*policyInForce=*/true, /*hadRoutes=*/false) == TeardownFloor::Lift,
+        "the user's Disconnect during the start with the kill switch off leaves no block");
 }
 
 // The floor a self-initiated teardown holds for the session's reconnect (owner
