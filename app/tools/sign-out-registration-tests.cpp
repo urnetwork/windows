@@ -568,7 +568,8 @@ struct SdkHost {
   void ApplySignupPreferences(urnet::NetworkCreateArgs&) const {}
   template <class F> void BeginBittensorProof(std::uint64_t, const std::string&, const std::string&,
                                               const std::string&, F) {}
-  template <class F> void RequestWalletChallenge(const std::string&, const std::string&, F) {}
+  template <class F> void RequestWalletChallenge(const std::string&, const std::string&,
+                                                 const std::string&, F) {}
   bool AuthEventIsCurrent(std::uint64_t epoch) const {
     const bool current = signOutRun_.Epoch() == epoch;
     if (current && afterCurrentCheck) std::exchange(afterCurrentCheck, {})();

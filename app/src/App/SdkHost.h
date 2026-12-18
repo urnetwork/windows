@@ -3247,8 +3247,12 @@ class SdkHost {
   // writes them.
   void ReadStoredSettings();
   void SetupWalletCallbacks();
+  // POST /auth/wallet-challenge on api_, which sends the signed-in network's
+  // credential when there is one. `purpose` is empty for a sign-in or a network
+  // creation, and bittensor::kPurposeAdd when adding a sign-in method.
   void RequestWalletChallenge(
       const std::string& blockchain, const std::string& walletAddress,
+      const std::string& purpose,
       std::function<void(std::optional<std::string> message, std::string error)> done);
   void SubmitCreateNetwork(const CreateNetworkParams& params,
                            std::optional<urnet::WalletAuthArgs> walletAuth,

@@ -1317,7 +1317,7 @@ void SdkHost::CreateNetwork(const CreateNetworkParams& params,
       return;
     }
     RequestWalletChallenge(
-        blockchain, expectedAddress,
+        blockchain, expectedAddress, std::string(),
         [this, params, identity = *identity, expectedAddress, blockchain, flow, authEpoch,
          done = std::move(done)](std::optional<std::string> message,
                                  std::string error) mutable {
@@ -3047,7 +3047,7 @@ void SdkHost::SetupWalletCallbacks() {
 
     // the sign-in's challenge opens the bridge only while that sign-in still owns it
     const uint64_t flow = walletFlows_.Current();
-    RequestWalletChallenge(urnet::SOL, publicKey,
+    RequestWalletChallenge(urnet::SOL, publicKey, std::string(),
                            [this, flow](std::optional<std::string> message, std::string error) {
       if (!walletFlows_.IsCurrent(flow)) {
         LogWarn("sdkhost: a superseded wallet sign-in's challenge arrived, dropping it");
@@ -3460,10 +3460,12 @@ void SdkHost::FinishBittensorProof(uint64_t serial, BittensorProofOutcome outcom
 
 void SdkHost::RequestWalletChallenge(
     const std::string& blockchain, const std::string& walletAddress,
+    const std::string& purpose,
     std::function<void(std::optional<std::string> message, std::string error)> done) {
   urnet::AuthWalletChallengeArgs args;
   args.blockchain = blockchain;
   if (!walletAddress.empty()) args.wallet_address = walletAddress;
+  if (!purpose.empty()) args.purpose = purpose;
   api_->authWalletChallenge(args, [done = std::move(done)](
                                       std::optional<urnet::AuthWalletChallengeResult> result,
                                       std::optional<std::string> err) mutable {
@@ -3802,10 +3804,12 @@ void SdkHost::SignSolanaForAdd(
     WalletConnect::Provider provider,
     std::function<void(std::string, std::string, std::string, std::string)> done) {
   const uint64_t flow = CancelPendingWalletFlows("superseded by adding a sign-in method");
-  // the server's add-auth accepts only a message it issued, so always a fresh one
-  RequestWalletChallenge(urnet::SOL, std::string(), [this, flow, provider, done](
-                                                       std::optional<std::string> message,
-                                                       std::string error) {
+  // the server's add-auth accepts only a message it issued, so always a fresh
+  // one, under the add purpose: the server issues an add challenge only to the
+  // network whose credential asks, and add-auth takes no other
+  RequestWalletChallenge(urnet::SOL, std::string(), std::string(bittensor::kPurposeAdd),
+                         [this, flow, provider, done](std::optional<std::string> message,
+                                                      std::string error) {
     if (!walletFlows_.IsCurrent(flow)) {
       done(std::string(), std::string(), std::string(),
            std::string(bridge::kSupersededPrefix) + "another wallet flow");
