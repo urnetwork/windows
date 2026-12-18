@@ -5356,6 +5356,14 @@
     <value>在有提供商响应或您断开连接之前，此浏览器中的页面不会加载。</value>
     <comment>Browser extension popup, under the Disconnect button while the status line reads Finding providers… (conn_finding_providers): the browser is connected, the extension's proxy is set, and no provider answers through it. The extension keeps the proxy set, so pages fail rather than load without URnetwork, until a provider answers or the user presses Disconnect. Worded like extension_out_of_data_held.</comment>
   </data>
+  <data name="extension_webrtc_not_limited" xml:space="preserve">
+    <value>URnetwork 无法在此浏览器中限制 WebRTC，因此网站仍可通过 WebRTC 看到您的真实 IP 地址。</value>
+    <comment>Browser extension popup, under the button while connected, when the browser does not let URnetwork limit WebRTC (policy fixes the setting, or the browser has none), so WebRTC can skip URnetwork's proxy and websites can read the user's real IP address. Keep URnetwork and WebRTC as is.</comment>
+  </data>
+  <data name="extension_webrtc_other_extension" xml:space="preserve">
+    <value>另一个扩展正在控制此浏览器的 WebRTC 设置，因此网站仍可通过 WebRTC 看到您的真实 IP 地址。请关闭该扩展，以便 URnetwork 将其隐藏。</value>
+    <comment>Browser extension popup, under the button while connected, when another extension holds the browser's WebRTC setting at a value that lets WebRTC skip URnetwork's proxy, so websites can read the user's real IP address. Turning the other extension off is done in the browser's extension settings. Keep URnetwork and WebRTC as is.</comment>
+  </data>
   <data name="failed_to_connect" xml:space="preserve">
     <value>连接失败</value>
     <comment>Used in Shared/Intents/ConnectIntent.swift.</comment>
@@ -8952,6 +8960,14 @@
   <data name="sign_in_failed" xml:space="preserve">
     <value>登录失败</value>
     <comment>Generic error shown when signing in with email and password fails.</comment>
+  </data>
+  <data name="sign_in_link_details" xml:space="preserve">
+    <value>仅当此链接是您自己打开的时才登录：他人发来的链接会让您登录到对方的网络。</value>
+    <comment>Body of the Sign in to {network_name}? prompt (sign_in_link_title): why a link from outside the app asks before it signs in.</comment>
+  </data>
+  <data name="sign_in_link_title" xml:space="preserve">
+    <value>登录到 {}？</value>
+    <comment>Title of the prompt shown when a link from outside the app (an auth code link, or a wallet sign-in the app did not start) would sign a signed-out app or browser in to a network. {network_name} is the network the link signs in to, shown as typed. Its buttons are Sign in and Cancel.</comment>
   </data>
   <data name="sign_in_method_add_failed" xml:space="preserve">
     <value>无法添加登录方式。请重试。</value>
