@@ -3228,13 +3228,19 @@ void DeleteAccountSheet::OpenCancelPage(std::string store) {
   deletionVc_->cancelPage(store, [queue, weak](std::string url, std::string errorId) {
     // no page: "" with the error's id (AccountDeletionCancelPageErrorFailed)
     if (errorId != urnet::AccountDeletionCancelPageErrorNone) url.clear();
-    queue.TryEnqueue([weak, url] {
-      if (auto self = weak.lock()) self->LaunchCancelPage(url);
+    // the line for a page that did not open: sign in again when the network
+    // credential stops the portal (the server rejected it, or the api no
+    // longer holds it; owner 2026-12-17), else the portal's own line
+    const std::string failureKey = errorId == urnet::AccountDeletionCancelPageErrorSignInAgain
+                                       ? std::string(apierror::kSignInAgainKey)
+                                       : std::string("subscription_portal_open_failed");
+    queue.TryEnqueue([weak, url, failureKey] {
+      if (auto self = weak.lock()) self->LaunchCancelPage(url, failureKey);
     });
   });
 }
 
-winrt::fire_and_forget DeleteAccountSheet::LaunchCancelPage(std::string url) {
+winrt::fire_and_forget DeleteAccountSheet::LaunchCancelPage(std::string url, std::string failureKey) {
   auto self = shared_from_this();  // keep the sheet alive across the launch
   // Await the launcher's verdict: a launch that failed must not look like a
   // page that opened (SettingsPage's LaunchCustomerPortal).
@@ -3252,7 +3258,8 @@ winrt::fire_and_forget DeleteAccountSheet::LaunchCancelPage(std::string url) {
   }
   openingPage_ = false;
   if (launched) co_return;
-  pageError_.Text(Loc("subscription_portal_open_failed"));
+  // a page that was made but did not launch reads the portal's own line
+  pageError_.Text(Loc(url.empty() ? failureKey : std::string("subscription_portal_open_failed")));
   pageError_.Visibility(Visibility::Visible);
 }
 

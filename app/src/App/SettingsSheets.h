@@ -746,7 +746,8 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   void CloseSubscriptions();
   void ApplySubscriptions(urnet::AccountDeletionSnapshot const& snapshot);
   void OpenCancelPage(std::string store);
-  winrt::fire_and_forget LaunchCancelPage(std::string url);
+  // `failureKey`: the line for a page that was not made (OpenCancelPage)
+  winrt::fire_and_forget LaunchCancelPage(std::string url, std::string failureKey);
 
   SdkHost& sdk_;
   // Empty until a fresh read of THIS session's network name lands. The gate
