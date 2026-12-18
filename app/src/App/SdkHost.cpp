@@ -4291,6 +4291,21 @@ void SdkHost::AdoptServiceFacts(const proto::TunnelStatus& st) {
   // what let the app report a captured machine as disconnected.
   lastServiceRoutesInstalled_.store(st.routes_installed);
   lastServiceHeldForReconnect_.store(st.held_for_reconnect);
+  // The system stop (owner decision 2026-12-18), from a status the service
+  // sent: a failed call's default status says nothing of it.
+  if (0 < st.protocol_version &&
+      lastServiceSystemStopped_.exchange(st.system_stopped) != st.system_stopped) {
+    LogInfo("sdkhost: the service says {}",
+            st.system_stopped ? "an administrator stopped it: the kill switch holds nothing "
+                                "until the user connects"
+                              : "the system stop is over");
+    std::function<void(bool)> handler;
+    {
+      std::scoped_lock lock(systemStoppedHandlerMutex_);
+      handler = onServiceSystemStopped_;
+    }
+    if (handler) handler(st.system_stopped);
+  }
   // A tunnel up again ends the held reconnects' backoff.
   if (st.state == proto::TunnelState::Up) heldReconnectAttempt_.store(0);
   // ...and the provider-only device, which only the service holds: what the
@@ -8279,6 +8294,11 @@ void SdkHost::PublishStoredSettings(std::uint64_t revision, StoredSettings read)
 void SdkHost::SetExitLocationPreferencesHandler(std::function<void()> handler) {
   std::scoped_lock lock(storedSettingsMutex_);
   onExitLocationPreferences_ = std::move(handler);
+}
+
+void SdkHost::SetServiceSystemStoppedHandler(std::function<void(bool systemStopped)> handler) {
+  std::scoped_lock lock(systemStoppedHandlerMutex_);
+  onServiceSystemStopped_ = std::move(handler);
 }
 
 void SdkHost::SetStoredKillSwitchHandler(std::function<void(bool killSwitch)> handler) {

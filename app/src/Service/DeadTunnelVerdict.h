@@ -216,6 +216,10 @@ inline constexpr const char* kStopReasonUser = "user";
 // with hold): the floor holds for the app's reconnect (TeardownPolicy.h). Not a
 // failsafe stop: nothing tells the user the service turned them off.
 inline constexpr const char* kStopReasonRestart = "restart";
+// An administrator stopped the service (TunnelController::SystemStop; owner
+// decision 2026-12-18): the floor lifted, and the kill switch holds nothing
+// until the user connects.
+inline constexpr const char* kStopReasonSystemStop = "system_stop";
 inline constexpr const char* kStopReasonNoExit = "failsafe_no_exit";
 inline constexpr const char* kStopReasonNoInbound = "failsafe_no_inbound";
 inline constexpr const char* kStopReasonUnresponsive = "failsafe_sdk_unresponsive";

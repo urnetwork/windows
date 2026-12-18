@@ -311,7 +311,7 @@ func TestHoldTrafficSelfInitiatedTeardownsHoldTheFloor(t *testing.T) {
 	revert := definitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::RevertMachineStateLocked(")
 	provideRequire(t, "RevertMachineStateLocked", revert,
-		"FloorAfterTeardown(kind, killSwitch_.load(), policyInForce, hadRoutes);",
+		"FloorAfterTeardown(kind, KillSwitchInForce(), policyInForce, hadRoutes);",
 		"SetHeldForReconnect(HeldForReconnect(kind, floor));")
 	escape := definitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::HoldFloorOnEscape(const char* who) {")
@@ -401,7 +401,7 @@ func TestHoldTrafficPersistentFloorFollowsTheKillSwitch(t *testing.T) {
 	}
 	sync := definitionBody(t, "TunnelController.cpp", source, "void TunnelController::SyncPersistentFloorLocked() {")
 	provideRequireOrder(t, "SyncPersistentFloorLocked", sync,
-		"if (!killSwitch_.load() || state == WfpState::Off) {", "wfp_.RemovePersistentFloor();")
+		"if (!KillSwitchInForce() || state == WfpState::Off) {", "wfp_.RemovePersistentFloor();")
 	provideRequireOrder(t, "SyncPersistentFloorLocked", sync,
 		"wfp_.RemovePersistentFloor();", "wfp_.ApplyPersistentFloor(state, cfg);")
 	kill := definitionBody(t, "TunnelController.cpp", source, "bool TunnelController::SetKillSwitch(bool on) {")
@@ -415,7 +415,7 @@ func TestHoldTrafficPersistentFloorFollowsTheKillSwitch(t *testing.T) {
 	logout := definitionBody(t, "TunnelController.cpp", source, "bool TunnelController::Logout(")
 	provideRequireOrder(t, "Logout", logout, "PersistKillSwitch(false);", "StopLocked(")
 	drop := definitionBody(t, "TunnelController.cpp", source, "void TunnelController::DropFirewallOnEscape(const char* who) {")
-	provideRequireOrder(t, "DropFirewallOnEscape", drop, "if (killSwitch_.load()) {", "wfp_.RemovePersistentFloor();")
+	provideRequireOrder(t, "DropFirewallOnEscape", drop, "if (KillSwitchInForce()) {", "wfp_.RemovePersistentFloor();")
 	restore := definitionBody(t, "TunnelController.cpp", source, "void TunnelController::RestoreKillSwitchFloor() {")
 	provideRequireOrder(t, "RestoreKillSwitchFloor", restore, "const bool on = PersistedKillSwitch();", "ApplyWfpLocked(WfpState::Armed)")
 	provideRequire(t, "RestoreKillSwitchFloor", restore, "wfp_.RemovePersistentFloor();")
@@ -468,7 +468,7 @@ func TestHoldTrafficEveryWayOutOfThePersistentFloor(t *testing.T) {
 	main := squeezeCalls(stripComments(readServiceSource(t, "main.cpp")))
 	prior := definitionBody(t, "main.cpp", main, "void ReportAndClearPriorState(bool observeOnly) {")
 	provideRequireOrder(t, "ReportAndClearPriorState", prior,
-		"const bool keepFloor = !observeOnly && TunnelController::PersistedKillSwitch();",
+		"const bool keepFloor = !observeOnly && TunnelController::PersistedKillSwitch() &&",
 		"WfpPolicy::SweepOrphanedObjects(!observeOnly, keepFloor);")
 	provideRequireOrder(t, "the service's start", main, "server.RestoreKillSwitchFloor();", "if (!server.Start()) {")
 	provideRequire(t, "the console's start", main, "if (!rpcOnly) server.RestoreKillSwitchFloor();")
@@ -521,7 +521,7 @@ func TestHoldTrafficOrphanedHoldIsReleased(t *testing.T) {
 	release := definitionBody(t, "TunnelController.cpp", source, "bool TunnelController::ReleaseOrphanedHold() {")
 	order := []string{
 		"lock.try_lock_for(kStopLockBudget)",
-		"FloorAfterOrphanedHold(killSwitch_.load(), wfp_.State() != WfpState::Off);",
+		"FloorAfterOrphanedHold(KillSwitchInForce(), wfp_.State() != WfpState::Off);",
 		"SetHeldForReconnect(false);",
 		"ApplyWfpLocked(WfpState::Armed);",
 		"ApplyWfpLocked(WfpState::Off);",

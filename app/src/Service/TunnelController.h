@@ -119,6 +119,15 @@ class TunnelController {
   // The status reports held_for_reconnect meanwhile. Bounded like Stop(); its
   // lock-free escape narrows to Armed instead of lifting.
   void Hold();
+  // An administrator stopped the service (the service manager's stop control,
+  // not a shutdown and not an installer's; ServiceStop.h, main.cpp): the
+  // system stop (owner decision 2026-12-18, "Yes, admin stop lifts it"). Stop()
+  // with the kill switch suspended: the floor and the persistent floor lift
+  // with the switch on too, and the stop is kept (PersistSystemStop) so that
+  // nothing arms again, at the service's next start or the machine's, until
+  // the user connects in the app (StartLocked) or signs out. The user's
+  // kill switch keeps its value. Bounded like Stop().
+  void SystemStop();
 
   // THE DEAD-TUNNEL FAILSAFE'S ONLY ENTRY POINT. Called by TunnelWatchdog, from
   // the watchdog's own thread, for a verdict whose action is a teardown
@@ -351,6 +360,11 @@ class TunnelController {
   // reports does not say it, and "on" over a firewall that is off is the
   // difference between a guarantee and a hope. Lock-free, like killSwitch_.
   bool KillSwitchPreference() const { return killSwitch_.load(); }
+  // The kill switch as every floor decision reads it: the user's switch, and
+  // no system stop holding it off (SystemStop). Lock-free, like killSwitch_.
+  bool KillSwitchInForce() const {
+    return urnw::KillSwitchInForce(killSwitch_.load(), systemStopped_.load());
+  }
 
   // upload_logs (Protocol.h; Common/LogUpload.h carries the lifecycle): "send
   // feedback with logs" uploads this service's glog files whether or not a
@@ -437,6 +451,13 @@ class TunnelController {
   static std::filesystem::path KillSwitchPath();
   static void PersistKillSwitch(bool on);
   static bool PersistedKillSwitch();
+  // The system stop (SystemStop), kept beside the kill switch preference until
+  // the user connects or signs out: while it is kept, the kill switch holds
+  // nothing (KillSwitchInForce) and a start of the service arms nothing.
+  // Removed by sign-out, `urnetworkd revert` and `purge-firewall` too.
+  static std::filesystem::path SystemStopPath();
+  static void PersistSystemStop(bool stopped);
+  static bool PersistedSystemStop();
   // At service start, before the control pipe serves: adopt the kept kill
   // switch and, when it is on, arm (lockdown: nobody is connected yet) with the
   // persistent floor refreshed; when it is off, make sure no floor is left.
@@ -976,6 +997,12 @@ class TunnelController {
   // write still happens under mutex_; std::atomic<bool> is a superset, so
   // nothing else changes.
   std::atomic<bool> killSwitch_{false};
+  // The system stop (SystemStop, PersistSystemStop): an administrator stopped
+  // the service, and the kill switch holds nothing until the user connects.
+  // Set by SystemStop and at start from the kept file; cleared by a start and
+  // a sign-out. Atomic for killSwitch_'s reason: the lock-free escapes read
+  // KillSwitchInForce.
+  std::atomic<bool> systemStopped_{false};
   // A teardown the service or app began by itself while the user was
   // connected left the armed floor in force for the session's reconnect
   // (TeardownPolicy.h: HeldForReconnect). Reported as

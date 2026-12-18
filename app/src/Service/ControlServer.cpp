@@ -52,7 +52,7 @@ pipeaccess::ServiceActivity ControlServer::Activity() {
   return activity;
 }
 
-void ControlServer::Stop() {
+void ControlServer::Stop(bool systemStop) {
   // Cleared FIRST. The teardown below can push a transition, and a handler that
   // reaches a pipe already being torn down is a use of a stopping object for no
   // benefit — the client is going away with the service.
@@ -64,7 +64,11 @@ void ControlServer::Stop() {
   // and before anything it reaches is destroyed — pipe_ is destroyed before
   // tunnel_.
   tunnel_.StopStatePushes();
-  tunnel_.Stop();
+  if (systemStop) {
+    tunnel_.SystemStop();
+  } else {
+    tunnel_.Stop();
+  }
 }
 
 nlohmann::json ControlServer::Handle(const nlohmann::json& request) {

@@ -275,12 +275,7 @@ void ConnectPage::ApplyStrings() {
   w_.PaneBTitle().Text(Loc("activity"));
   w_.PaneCTitle().Text(Loc("client_statistics"));
   if (slowPill_) slowPill_->ApplyStrings();
-  if (killSwitchNoticeText_) {
-    const hstring killSwitchNotice = Loc("kill_switch_notice");
-    killSwitchNoticeText_.Text(killSwitchNotice);
-    winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(killSwitchNoticeText_,
-                                                                         killSwitchNotice);
-  }
+  ApplyKillSwitchNoticeWords();
   w_.ConnectionsLabel().Text(Loc("connections"));
   w_.DataUsageLabel().Text(Loc("data_usage"));
   w_.PeersGroupLabel().Text(Loc("network_peers"));
@@ -2101,18 +2096,49 @@ void ConnectPage::BuildKillSwitchNotice() {
       }
     });
   });
+  // the service's system stop, and each change of it (owner decision
+  // 2026-12-18): the handler first, as above
+  Sdk().SetServiceSystemStoppedHandler([queue, weak = w_.get_weak()](bool systemStopped) {
+    queue.TryEnqueue([weak, systemStopped] {
+      if (auto self = weak.get()) {
+        auto& page = self->connect();
+        page.systemStopped_ = systemStopped;
+        page.ApplyKillSwitchNotice();
+      }
+    });
+  });
+  systemStopped_ = Sdk().ServiceSystemStopped();
   killSwitchOn_ = Sdk().StoredKillSwitch();
   ApplyKillSwitchNotice();
 }
 
 void ConnectPage::ApplyKillSwitchNotice() {
   if (!killSwitchNotice_) return;
-  // the SDK's rule, over the stored kill switch and the status this page
-  // renders; hidden with the pill while the can't-reach banner is open
-  const bool visible = urnet::killSwitchNoticeVisible(killSwitchOn_, RenderedConnectionStatus()) &&
-                       !w_.RegionPromptBar().IsOpen();
+  // the SDK's rules, over the stored kill switch, the service's system stop and
+  // the status this page renders; the system stop hides the kill switch's
+  // words; hidden with the pill while the can't-reach banner is open
+  const std::string status = RenderedConnectionStatus();
+  const bool systemStopNotice = urnet::systemStopNoticeVisible(systemStopped_, status);
+  const bool killSwitchNotice =
+      urnet::killSwitchNoticeVisible(killSwitchOn_ && !systemStopped_, status);
+  if (killSwitchNoticeShowsSystemStop_ != systemStopNotice) {
+    killSwitchNoticeShowsSystemStop_ = systemStopNotice;
+    ApplyKillSwitchNoticeWords();
+  }
+  const bool visible = (systemStopNotice || killSwitchNotice) && !w_.RegionPromptBar().IsOpen();
   killSwitchNotice_.Visibility(visible ? Visibility::Visible : Visibility::Collapsed);
   PlaceKillSwitchNotice();
+}
+
+void ConnectPage::ApplyKillSwitchNoticeWords() {
+  if (!killSwitchNoticeText_) return;
+  const hstring words = Loc(killSwitchNoticeShowsSystemStop_ ? "system_stop_notice_outside_app"
+                                                             : "kill_switch_notice");
+  killSwitchNoticeText_.Text(words);
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(
+      killSwitchNoticeText_, killSwitchNoticeShowsSystemStop_
+                                 ? Loc("system_stop_notice_outside_app_accessibility")
+                                 : words);
 }
 
 void ConnectPage::PlaceKillSwitchNotice() {

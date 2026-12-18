@@ -1674,6 +1674,8 @@ svc_uninstall_confirm_windows
 svc_uninstall_note_windows
 svc_update_message
 svc_update_title
+system_stop_notice_outside_app
+system_stop_notice_outside_app_accessibility
 terms_checkbox
 thanks_for_building_the_new_internet_with_us
 thanks_for_the_feedback

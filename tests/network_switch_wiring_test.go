@@ -366,7 +366,7 @@ func TestTunnelFollowsTheEgressBinding(t *testing.T) {
 	// the control server ends the pushes after its pipe stops, before anything
 	// a push reaches is destroyed
 	control := stripComments(readServiceSource(t, "ControlServer.cpp"))
-	stop := definitionBody(t, "ControlServer.cpp", control, "void ControlServer::Stop()")
+	stop := definitionBody(t, "ControlServer.cpp", control, "void ControlServer::Stop(bool systemStop)")
 	provideRequireOrder(t, "ControlServer::Stop", stop, "tunnel_.SetOnStateChanged(nullptr);", "pipe_.Stop();")
 	provideRequireOrder(t, "ControlServer::Stop", stop, "pipe_.Stop();", "tunnel_.StopStatePushes();")
 	provideRequireOrder(t, "ControlServer::Stop", stop, "tunnel_.StopStatePushes();", "tunnel_.Stop();")

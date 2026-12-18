@@ -91,7 +91,7 @@ func TestKillSwitchDefaultsOffInTheService(t *testing.T) {
 	sync := definitionBody(t, "TunnelController.cpp", tunnelController,
 		"void TunnelController::SyncPersistentFloorLocked() {")
 	provideRequireOrder(t, "SyncPersistentFloorLocked", sync,
-		"if (!killSwitch_.load() || state == WfpState::Off) {", "wfp_.ApplyPersistentFloor(")
+		"if (!KillSwitchInForce() || state == WfpState::Off) {", "wfp_.ApplyPersistentFloor(")
 }
 
 // Only the Settings toggle turns the kill switch on: the tray's lift turns it
@@ -194,7 +194,8 @@ func TestKillSwitchNoticeAppliesTheSdkRule(t *testing.T) {
 
 	apply := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyKillSwitchNotice() {")
 	quitRequireSequence(t, "ConnectPage::ApplyKillSwitchNotice", apply,
-		regexp.QuoteMeta("urnet::killSwitchNoticeVisible(killSwitchOn_, RenderedConnectionStatus())"),
+		// the system stop hides the kill switch's words (system_stop_test.go)
+		regexp.QuoteMeta("urnet::killSwitchNoticeVisible(killSwitchOn_ && !systemStopped_, status)"),
 		regexp.QuoteMeta("!w_.RegionPromptBar().IsOpen()"),
 		regexp.QuoteMeta("killSwitchNotice_.Visibility(visible ? Visibility::Visible : Visibility::Collapsed);"),
 		regexp.QuoteMeta("PlaceKillSwitchNotice();"))
