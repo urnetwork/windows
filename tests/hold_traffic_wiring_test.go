@@ -432,6 +432,23 @@ func TestHoldTrafficPersistentFloorShapeAndSafety(t *testing.T) {
 		"filter.flags = FWPM_FILTER_FLAG_PERSISTENT;",
 		"filter.providerKey = const_cast<GUID*>(&kPersistentProviderGuid);",
 		"(*flags & FWPM_PROVIDER_FLAG_DISABLED)")
+	// a provider BFE disabled at boot (urnetworkd not auto-start then) is
+	// registered again before the floor is added: removed, then added enabled
+	provideRequireOrder(t, "ApplyPersistentFloor", floor,
+		"const std::optional<UINT32> before = PersistentProviderFlags(engine);",
+		"FloorProviderActionFor(before) == FloorProviderAction::Reregister;")
+	provideRequireOrder(t, "ApplyPersistentFloor", floor,
+		"if (!RemovePersistentObjects(engine, lastError_, removed)) {",
+		"const std::vector<UINT64> previous = PersistentFilterIds(engine);")
+	provideRequireOrder(t, "ApplyPersistentFloor", floor,
+		"const std::vector<UINT64> previous = PersistentFilterIds(engine);",
+		"err = ::FwpmProviderAdd0(engine, &provider, nullptr);")
+	provideRequire(t, "WfpPolicy.cpp", wfp, "static_assert(kFloorProviderFlagDisabled == FWPM_PROVIDER_FLAG_DISABLED);")
+	// the decision itself is pure and pinned by the selftest
+	header := stripComments(readServiceSource(t, "WfpPolicy.h"))
+	provideRequire(t, "WfpPolicy.h", header,
+		"if (!flags) return FloorProviderAction::Add;",
+		"if (*flags & kFloorProviderFlagDisabled) return FloorProviderAction::Reregister;")
 	// boot-time filters bypass the serviceName gate, the last way back
 	requireNone(t, "WfpPolicy.cpp", wfp, "FWPM_FILTER_FLAG_BOOTTIME")
 	// the live policy stays on the dynamic session alone

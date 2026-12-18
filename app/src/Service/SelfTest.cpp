@@ -11,6 +11,7 @@
 #include <filesystem>
 #include <iterator>
 #include <memory>
+#include <optional>
 #include <set>
 #include <stdexcept>
 #include <string>
@@ -1752,6 +1753,21 @@ void TestPersistentFloor() {
         leaked = true;
   }
   Check(!leaked, "no live state emits a persistent filter");
+
+  // A provider BFE disabled at boot (urnetworkd was not auto-start when BFE
+  // started) is registered again by a urnetworkd that runs with the kill switch
+  // on; BFE would otherwise keep it disabled, its filters blocking nothing, until
+  // the next boot (FloorProviderActionFor, WfpPolicy.h). Seen on a VM
+  // 2026-12-17: flags 0x11 after a boot with the service disabled, then started.
+  Check(FloorProviderActionFor(std::nullopt) == FloorProviderAction::Add,
+        "no persistent provider installed: it is added");
+  Check(FloorProviderActionFor(0x1u) == FloorProviderAction::Keep,
+        "a persistent, enabled provider (flags 0x1) is kept and its filters replaced");
+  Check(FloorProviderActionFor(0x11u) == FloorProviderAction::Reregister,
+        "a persistent provider BFE disabled at boot (flags 0x11) is registered again, "
+        "so the floor holds if urnetworkd then dies");
+  Check(FloorProviderActionFor(kFloorProviderFlagDisabled) == FloorProviderAction::Reregister,
+        "the disabled bit alone means registered again, whatever else is set");
 }
 
 // --- part 3b: the console flags, and what a typo must NOT become -------------

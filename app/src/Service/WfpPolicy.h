@@ -70,7 +70,10 @@
 //   * the persistent provider names the urnetworkd service (serviceName), so
 //     BFE does not enable it at boot once the service is gone or not
 //     auto-start: a machine whose service was deleted without the purge gets
-//     its network back at the next reboot.
+//     its network back at the next reboot. BFE keeps the provider disabled
+//     until it is registered again, so a urnetworkd started later with the
+//     kill switch on re-registers it (FloorProviderActionFor); until then the
+//     live policy is all that holds.
 // Boot-time filters (FWPM_FILTER_FLAG_BOOTTIME) are still never used: they are
 // applied before BFE consults the SCM, so the serviceName gate above may not
 // hold for them, and that gate is the last way back.
@@ -83,6 +86,7 @@
 
 #include <cstdint>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -378,6 +382,35 @@ bool IsDnsPort53Block(const WfpFilterSpec& f);
 // and moved to the persistent sublayers. Empty for Off.
 std::vector<WfpFilterSpec> BuildPersistentFilterSet(WfpState state, const WfpConfig& cfg);
 
+// What ApplyPersistentFloor does with the floor's persistent provider as BFE
+// holds it now: `flags` is the provider's FWPM_PROVIDER0::flags as
+// FwpmProviderGetByKey0 reads them, nullopt when there is none.
+//
+// BFE disables a provider when BFE starts if the service the provider names is
+// not auto-start at that moment (FWPM_PROVIDER_FLAG_DISABLED). That is the
+// floor's last way back (the note at the top of this file): a boot with
+// urnetworkd disabled or manual comes up open. The flag is BFE's verdict from
+// its own start, not a property of the objects, and it stays until the
+// provider is registered again: the floor's filters are still in the engine
+// and block nothing. So when urnetworkd runs with the kill switch on and finds
+// its provider disabled (it was not auto-start at boot and has been started
+// since), it removes the floor and adds it again, enabled, and the floor holds
+// if urnetworkd then dies. A boot with the service not auto-start is
+// unchanged: nothing runs to re-register it until someone starts urnetworkd.
+enum class FloorProviderAction {
+  Add,         // none installed: add it
+  Keep,        // installed and enabled: keep it, replace its filters
+  Reregister,  // installed but disabled by BFE: remove the floor, add it again
+};
+// FWPM_PROVIDER_FLAG_DISABLED (fwpmtypes.h), here so the decision stays pure;
+// WfpPolicy.cpp static_asserts the two are the same.
+inline constexpr uint32_t kFloorProviderFlagDisabled = 0x00000010;
+inline constexpr FloorProviderAction FloorProviderActionFor(std::optional<uint32_t> flags) {
+  if (!flags) return FloorProviderAction::Add;
+  if (*flags & kFloorProviderFlagDisabled) return FloorProviderAction::Reregister;
+  return FloorProviderAction::Keep;
+}
+
 // ---------------------------------------------------------------------------
 
 // Every public member is INTERNALLY SYNCHRONISED, and that is a requirement
@@ -419,10 +452,15 @@ class WfpPolicy {
   // THE PERSISTENT FLOOR (see the note at the top of this file): install, in
   // one transaction, BuildPersistentFilterSet(state, cfg) on the persistent
   // provider, replacing whatever floor is installed, and keep it there whatever
-  // happens to this process. The provider names the urnetworkd service and is
-  // read back: a provider BFE disabled protects nothing, and that is reported
-  // as a failure, not believed. False, with LastError, leaves the previous
-  // floor in force. Needs the same privilege as Apply.
+  // happens to this process. The provider names the urnetworkd service. One
+  // BFE disabled at boot is re-registered first (FloorProviderActionFor): the
+  // floor is removed and added again, which the caller's live policy covers,
+  // since this runs only with the kill switch on and a live policy in force.
+  // The provider is read back: one still missing or disabled protects
+  // nothing, and that is reported as a failure, not believed. False, with
+  // LastError, leaves the previous floor in force (after a failed
+  // re-registration there is none, and the disabled one held nothing). Needs
+  // the same privilege as Apply.
   bool ApplyPersistentFloor(WfpState state, const WfpConfig& cfg);
   // Remove the persistent floor: its filters, its sublayers and its provider,
   // in one transaction. True when none is left. The live policy is not
