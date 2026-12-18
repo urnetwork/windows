@@ -5284,6 +5284,14 @@
     <value>제공업체가 응답하거나 연결을 해제할 때까지 이 브라우저에서 페이지가 로드되지 않습니다.</value>
     <comment>Browser extension popup, under the Disconnect button while the status line reads Finding providers… (conn_finding_providers): the browser is connected, the extension's proxy is set, and no provider answers through it. The extension keeps the proxy set, so pages fail rather than load without URnetwork, until a provider answers or the user presses Disconnect. Worded like extension_out_of_data_held.</comment>
   </data>
+  <data name="extension_webrtc_not_limited" xml:space="preserve">
+    <value>URnetwork가 이 브라우저에서 WebRTC를 제한할 수 없어 웹사이트가 여전히 WebRTC를 통해 실제 IP 주소를 볼 수 있습니다.</value>
+    <comment>Browser extension popup, under the button while connected, when the browser does not let URnetwork limit WebRTC (policy fixes the setting, or the browser has none), so WebRTC can skip URnetwork's proxy and websites can read the user's real IP address. Keep URnetwork and WebRTC as is.</comment>
+  </data>
+  <data name="extension_webrtc_other_extension" xml:space="preserve">
+    <value>다른 확장 프로그램이 이 브라우저의 WebRTC 설정을 제어하고 있어 웹사이트가 여전히 WebRTC를 통해 실제 IP 주소를 볼 수 있습니다. URnetwork가 이를 숨길 수 있도록 해당 확장 프로그램을 끄세요.</value>
+    <comment>Browser extension popup, under the button while connected, when another extension holds the browser's WebRTC setting at a value that lets WebRTC skip URnetwork's proxy, so websites can read the user's real IP address. Turning the other extension off is done in the browser's extension settings. Keep URnetwork and WebRTC as is.</comment>
+  </data>
   <data name="failed_to_connect" xml:space="preserve">
     <value>연결에 실패했습니다</value>
     <comment>Used in Shared/Intents/ConnectIntent.swift.</comment>
@@ -8879,6 +8887,14 @@
   <data name="sign_in_failed" xml:space="preserve">
     <value>로그인 실패</value>
     <comment>Generic error shown when signing in with email and password fails.</comment>
+  </data>
+  <data name="sign_in_link_details" xml:space="preserve">
+    <value>이 링크를 직접 연 경우에만 로그인하세요. 다른 사람이 보낸 링크는 그 사람의 네트워크에 로그인합니다.</value>
+    <comment>Body of the Sign in to {network_name}? prompt (sign_in_link_title): why a link from outside the app asks before it signs in.</comment>
+  </data>
+  <data name="sign_in_link_title" xml:space="preserve">
+    <value>{}에 로그인하시겠습니까?</value>
+    <comment>Title of the prompt shown when a link from outside the app (an auth code link, or a wallet sign-in the app did not start) would sign a signed-out app or browser in to a network. {network_name} is the network the link signs in to, shown as typed. Its buttons are Sign in and Cancel.</comment>
   </data>
   <data name="sign_in_method_add_failed" xml:space="preserve">
     <value>로그인 방법을 추가할 수 없습니다. 다시 시도하세요.</value>

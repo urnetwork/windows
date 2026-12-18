@@ -5315,6 +5315,14 @@
     <value>जब तक कोई प्रदाता जवाब न दे या आप डिस्कनेक्ट न करें, इस ब्राउज़र में पेज लोड नहीं होंगे।</value>
     <comment>Browser extension popup, under the Disconnect button while the status line reads Finding providers… (conn_finding_providers): the browser is connected, the extension's proxy is set, and no provider answers through it. The extension keeps the proxy set, so pages fail rather than load without URnetwork, until a provider answers or the user presses Disconnect. Worded like extension_out_of_data_held.</comment>
   </data>
+  <data name="extension_webrtc_not_limited" xml:space="preserve">
+    <value>URnetwork इस ब्राउज़र में WebRTC को सीमित नहीं कर सकता, इसलिए वेबसाइटें अब भी WebRTC के ज़रिए आपका असली IP पता देख सकती हैं।</value>
+    <comment>Browser extension popup, under the button while connected, when the browser does not let URnetwork limit WebRTC (policy fixes the setting, or the browser has none), so WebRTC can skip URnetwork's proxy and websites can read the user's real IP address. Keep URnetwork and WebRTC as is.</comment>
+  </data>
+  <data name="extension_webrtc_other_extension" xml:space="preserve">
+    <value>कोई दूसरा एक्सटेंशन इस ब्राउज़र की WebRTC सेटिंग कंट्रोल कर रहा है, इसलिए वेबसाइटें अब भी WebRTC के ज़रिए आपका असली IP पता देख सकती हैं। URnetwork उसे छिपा सके, इसके लिए उस एक्सटेंशन को बंद करें।</value>
+    <comment>Browser extension popup, under the button while connected, when another extension holds the browser's WebRTC setting at a value that lets WebRTC skip URnetwork's proxy, so websites can read the user's real IP address. Turning the other extension off is done in the browser's extension settings. Keep URnetwork and WebRTC as is.</comment>
+  </data>
   <data name="failed_to_connect" xml:space="preserve">
     <value>कनेक्ट नहीं हो सका</value>
     <comment>Used in Shared/Intents/ConnectIntent.swift.</comment>
@@ -9005,6 +9013,14 @@
   <data name="sign_in_failed" xml:space="preserve">
     <value>साइन इन विफल</value>
     <comment>Generic error shown when signing in with email and password fails.</comment>
+  </data>
+  <data name="sign_in_link_details" xml:space="preserve">
+    <value>केवल तभी साइन इन करें जब आपने यह लिंक खुद खोला हो: किसी और का लिंक आपको उसके नेटवर्क में साइन इन कर देता है।</value>
+    <comment>Body of the Sign in to {network_name}? prompt (sign_in_link_title): why a link from outside the app asks before it signs in.</comment>
+  </data>
+  <data name="sign_in_link_title" xml:space="preserve">
+    <value>{} में साइन इन करें?</value>
+    <comment>Title of the prompt shown when a link from outside the app (an auth code link, or a wallet sign-in the app did not start) would sign a signed-out app or browser in to a network. {network_name} is the network the link signs in to, shown as typed. Its buttons are Sign in and Cancel.</comment>
   </data>
   <data name="sign_in_method_add_failed" xml:space="preserve">
     <value>हम साइन-इन विधि नहीं जोड़ सके। फिर से कोशिश करें।</value>
