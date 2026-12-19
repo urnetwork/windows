@@ -1,8 +1,8 @@
 // Executable spec for when the sharing limits are known
 // (App/ProvideSharePresentation.h, LimitsFeed; tests/change_storms_test.go
 // compiles and runs it). A DeviceRemote answers no limits before its first
-// sync, and both limits go in one write, so the choice of a speed wrote No
-// limit over the monthly limit the owner had set.
+// sync, and while a write carried both, the choice of a speed wrote No limit
+// over the monthly limit the owner had set.
 //
 // SPDX-License-Identifier: MPL-2.0
 #include <cstdint>

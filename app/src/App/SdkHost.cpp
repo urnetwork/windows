@@ -8660,36 +8660,21 @@ void SdkHost::NoteProvideShareRemote(std::uint64_t generation, bool remoteConnec
   if (onProvideShareStatus_) onProvideShareStatus_(provideShareFeed_.Told());
 }
 
-bool SdkHost::ProvideShareLimitsKnown() const {
-  std::scoped_lock lock(provideShareMutex_);
-  return provideShareFeed_.Known();
-}
-
 void SdkHost::SetProvideShareLimits(std::optional<int64_t> maxBytesPerSecond,
                                     std::optional<int64_t> monthlyByteCount) {
   PostWrite("set provide share limits", [this, maxBytesPerSecond, monthlyByteCount] {
     std::scoped_lock lock(mutex_);
     // no session, no device to keep them: the pickers are hidden then
     if (!device_) return;
-    // nor before its first sync, when the read below answers no limits
-    if (!ProvideShareLimitsKnown()) {
-      LogWarn("sdkhost: provide share limits not written: not read from the service yet");
-      return;
-    }
     try {
-      // Both limits go in one write, so the one not chosen is the device's,
-      // read here after every write before this one (a write still queued for
-      // the device process reads back as its value), never the page's copy.
-      std::optional<urnet::ProvideShareLimits> limits = device_->getProvideShareLimits();
-      if (!limits) limits = urnet::ProvideShareLimits{};
-      if (maxBytesPerSecond) limits->max_bytes_per_second = *maxBytesPerSecond;
-      if (monthlyByteCount) limits->monthly_byte_count = *monthlyByteCount;
-      // The device keeps them in its space and applies them at once, and its
-      // status listener tells the page; detached, the DeviceRemote queues them
-      // for the next sync.
-      device_->setProvideShareLimits(limits);
-      LogInfo("sdkhost: provide share limits set: {} bytes per second, {} bytes a month",
-              limits->max_bytes_per_second, limits->monthly_byte_count);
+      // The one not chosen stays as the device has it. It keeps them in its
+      // space and applies them at once, and its status listener tells the page;
+      // detached, the DeviceRemote holds the change for the next sync.
+      if (maxBytesPerSecond) device_->setProvideShareMaxBytesPerSecond(*maxBytesPerSecond);
+      if (monthlyByteCount) device_->setProvideShareMonthlyByteCount(*monthlyByteCount);
+      LogInfo("sdkhost: provide share limit set: {} {}",
+              maxBytesPerSecond.value_or(monthlyByteCount.value_or(0)),
+              maxBytesPerSecond ? "bytes per second" : "bytes a month");
     } catch (const std::exception& e) {
       LogWarn("sdkhost: set provide share limits failed: {}", e.what());
     }

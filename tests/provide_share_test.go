@@ -98,11 +98,8 @@ func TestProvideShareWiring(t *testing.T) {
 		regexp.QuoteMeta(`PostWrite("set provide share limits",`),
 		regexp.QuoteMeta("std::scoped_lock lock(mutex_);"),
 		regexp.QuoteMeta("if (!device_) return;"),
-		regexp.QuoteMeta("if (!ProvideShareLimitsKnown()) {"),
-		regexp.QuoteMeta("device_->getProvideShareLimits();"),
-		regexp.QuoteMeta("if (maxBytesPerSecond) limits->max_bytes_per_second = *maxBytesPerSecond;"),
-		regexp.QuoteMeta("if (monthlyByteCount) limits->monthly_byte_count = *monthlyByteCount;"),
-		regexp.QuoteMeta("device_->setProvideShareLimits(limits);"))
+		regexp.QuoteMeta("if (maxBytesPerSecond) device_->setProvideShareMaxBytesPerSecond(*maxBytesPerSecond);"),
+		regexp.QuoteMeta("if (monthlyByteCount) device_->setProvideShareMonthlyByteCount(*monthlyByteCount);"))
 	header := stripComments(readAppSource(t, "SdkHost.h"))
 	provideRequire(t, "SdkHost.h", header,
 		"void SetProvideShareStatusHandler(ProvideShareStatusHandler h) {",

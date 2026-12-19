@@ -147,9 +147,8 @@ func TestProviderLocationsShowWithNothingChanging(t *testing.T) {
 		"providerLocationsSheet_->Update(providerLocations_, peerLine_.remoteConnected);")
 }
 
-// Both sharing limits go in one write, and a DeviceRemote answers no limits
-// before its first sync: the pickers show, and a limit is written, only once
-// the session has synced.
+// A DeviceRemote answers no limits before its first sync, which reads as the
+// owner's No limit: the pickers show only once the session has synced.
 func TestShareLimitsAreKnownBeforeTheyAreWritten(t *testing.T) {
 	runChangeStormsSpec(t, "share-limits-known-tests.cpp", "")
 }
@@ -167,7 +166,7 @@ func TestShareLimitsWaitForTheSync(t *testing.T) {
 		t.Fatal("SubscribeDrawer hands the page a sharing status past the gate")
 	}
 	write := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SetProvideShareLimits(")
-	quitRequireSequence(t, "SetProvideShareLimits", write,
-		regexp.QuoteMeta("if (!ProvideShareLimitsKnown()) {"), `return;\s*\}`,
-		regexp.QuoteMeta("device_->getProvideShareLimits();"))
+	if strings.Contains(write, "setProvideShareLimits(") || strings.Contains(write, "getProvideShareLimits(") {
+		t.Fatal("a choice of one sharing limit writes the other, as it was last read")
+	}
 }

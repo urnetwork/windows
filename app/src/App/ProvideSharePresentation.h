@@ -101,9 +101,8 @@ constexpr StatusLine StatusLineFor(const Status& status) {
 
 // When a session's limits are known: once its DeviceRemote has synced with the
 // service's device. Until then the remote answers no limits and no data, which
-// reads as the owner's No limit, and both limits go in one write: a choice in
-// one picker then wrote the other's 0 over the limit the owner had set. So the
-// page gets no status, which hides the pickers, and no limit is written.
+// reads as the owner's No limit. So the page gets no status, which hides the
+// pickers.
 //
 // Each session has its number (SdkHost::sessionGeneration_), and what comes
 // late for an older one is dropped. Not locked: SdkHost holds its own lock.
