@@ -667,6 +667,9 @@ dev_verdicts_held
 dev_worst_loss
 developer_disconnected
 device
+device_clock_ahead
+device_clock_behind
+device_clock_fix_dual_boot
 device_discoverable
 device_name
 device_name_label

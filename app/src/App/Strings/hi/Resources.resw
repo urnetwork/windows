@@ -4027,6 +4027,18 @@
     <value>डिवाइस</value>
     <comment>device</comment>
   </data>
+  <data name="device_clock_ahead" xml:space="preserve">
+    <value>इस डिवाइस की घड़ी {} आगे है। तारीख और समय अपने-आप सेट होने की सेटिंग चालू करें, फिर दोबारा कनेक्ट करें।</value>
+    <comment>Shown when URnetwork measured this device's clock more than 5 minutes ahead of the real time (sdk WindowStatus.DeviceClockWrong with a positive DeviceClockSkewMillis): as a banner while connected, and in place of the "Can't reach URnetwork" prompt when the connection stalls with device-clock-wrong. Where the platform allows, tapping it opens the system's date and time settings. {duration} is how far ahead, written by the platform's own duration formatter in the UI language, in full words, rounded to the minute ("8 hours", "1 hour 12 minutes"), and inserted as it comes: a translation places it where it needs no case ending (ru, uk, pl and cs give the difference as its own phrase).</comment>
+  </data>
+  <data name="device_clock_behind" xml:space="preserve">
+    <value>इस डिवाइस की घड़ी {} पीछे है। तारीख और समय अपने-आप सेट होने की सेटिंग चालू करें, फिर दोबारा कनेक्ट करें।</value>
+    <comment>Shown when URnetwork measured this device's clock more than 5 minutes behind the real time (sdk WindowStatus.DeviceClockWrong with a negative DeviceClockSkewMillis): as a banner while connected, and in place of the "Can't reach URnetwork" prompt when the connection stalls with device-clock-wrong. Where the platform allows, tapping it opens the system's date and time settings. {duration} is how far behind, written by the platform's own duration formatter in the UI language, in full words, rounded to the minute ("8 hours", "1 hour 12 minutes"), and inserted as it comes: a translation places it where it needs no case ending (ru, uk, pl and cs give the difference as its own phrase).</comment>
+  </data>
+  <data name="device_clock_fix_dual_boot" xml:space="preserve">
+    <value>अगर यह कंप्यूटर कोई दूसरा ऑपरेटिंग सिस्टम भी चलाता है, या यह एक वर्चुअल मशीन है, तो हो सकता है कि दोनों सिस्टम हार्डवेयर घड़ी के टाइम ज़ोन पर सहमत न हों: दोनों को हार्डवेयर घड़ी UTC में रखने के लिए सेट करें।</value>
+    <comment>Windows and Linux only, under the device clock message (device_clock_ahead, device_clock_behind): the common cause of a clock off by whole hours on a computer that also runs another operating system (one keeps the hardware clock in local time, the other in UTC), or on a virtual machine that reads the host's hardware clock as local time. "They" are the two systems: this one and the other, or the virtual machine and its host. UTC stays as is.</comment>
+  </data>
   <data name="device_discoverable" xml:space="preserve">
     <value>यह डिवाइस खोजा जा सकता है</value>
     <comment>Status label shown when this device can be discovered by peers on the network.</comment>

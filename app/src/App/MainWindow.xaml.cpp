@@ -21,6 +21,8 @@
 #include "CryptoPayPresentation.h"  // ParseRfc3339: the welcome offer's deadline
 #include "DataInfo.h"
 #include "DataPlanAlerts.h"
+#include "DeviceClockFormat.h"
+#include "DeviceClockMessage.h"
 #include <urnetwork_sdk.h>
 #include "GuestConversion.h"
 #include "Log.h"
@@ -4576,6 +4578,13 @@ void MainWindow::NoteReachFailure(std::string const& error) {
 
 void MainWindow::ShowCantReachPrompt(bool byDiagnosis) {
   auto bar = RegionPromptBar();
+  // the device clock message holds the prompt in this one's place
+  // (NoteDeviceClock): the clock is what to fix, and no region helps it
+  if (regionPromptShowsClock_ && bar.IsOpen()) return;
+  if (regionPromptShowsClock_) {
+    regionPromptShowsClock_ = false;
+    bar.IsTabStop(false);
+  }
   regionPromptEnd_.NoteRaised(byDiagnosis, bar.IsOpen());
   if (!regionPromptWired_) {
     regionPromptWired_ = true;
@@ -4587,12 +4596,119 @@ void MainWindow::ShowCantReachPrompt(bool byDiagnosis) {
   }
   bar.ActionButton().as<Button>().Content(
       winrt::box_value(Loc(urnw::connection_region::kTitleKey)));
+  bar.ActionButton().Visibility(Visibility::Visible);
   bar.Message(Loc(urnw::connection_region::kCantReachKey));
   bar.IsOpen(true);
 }
 
 void MainWindow::NoteConnection(bool connected, bool platformUnreachable) {
-  if (regionPromptEnd_.NoteConnection(connected, platformUnreachable)) RegionPromptBar().IsOpen(false);
+  if (regionPromptEnd_.NoteConnection(connected, platformUnreachable) && !regionPromptShowsClock_) {
+    RegionPromptBar().IsOpen(false);
+  }
+}
+
+// ---- the device clock message (Common/DeviceClock.h) -------------------------
+
+void MainWindow::NoteDeviceClock(urnw::device_clock::Snapshot const& snapshot) {
+  const urnw::device_clock::Shown shown = deviceClockNotice_.Note(snapshot);
+  WireDeviceClockTaps();
+  // the prompt: the can't-reach prompt's bar, its action hidden
+  auto bar = RegionPromptBar();
+  if (shown.prompt) {
+    const winrt::hstring text{DeviceClockText(shown.skewMillis)};
+    regionPromptShowsClock_ = true;
+    if (auto action = bar.ActionButton()) action.Visibility(Visibility::Collapsed);
+    bar.IsTabStop(true);
+    if (bar.Message() != text) bar.Message(text);
+    bar.IsOpen(true);
+  } else if (regionPromptShowsClock_) {
+    regionPromptShowsClock_ = false;
+    bar.IsTabStop(false);
+    bar.IsOpen(false);
+  }
+  // the banner on the connect page
+  auto banner = DeviceClockNotice();
+  if (shown.banner) {
+    const winrt::hstring text{DeviceClockText(shown.skewMillis)};
+    if (banner.Message() != text) banner.Message(text);
+    banner.Visibility(Visibility::Visible);
+    banner.IsOpen(true);
+  } else if (banner.IsOpen() || banner.Visibility() == Visibility::Visible) {
+    banner.IsOpen(false);
+    banner.Visibility(Visibility::Collapsed);
+  }
+}
+
+std::wstring const& MainWindow::DeviceClockText(int64_t skewMillis) {
+  if (deviceClockText_.empty() || deviceClockTextSkew_ != skewMillis) {
+    deviceClockTextSkew_ = skewMillis;
+    // how far off in Windows' own words, in the UI language (MRT's, as the
+    // catalog's words are)
+    const std::string language = urnw::PrimaryLanguage();
+    const std::wstring duration = urnw::device_clock::FormatSkew(skewMillis, language);
+    deviceClockText_ = urnw::device_clock::MessageFor(
+        skewMillis, duration, [](const char* key) { return urnw::Localized(key); });
+  }
+  return deviceClockText_;
+}
+
+void MainWindow::OpenDateTimeSettings() {
+  winrt::Windows::System::Launcher::LaunchUriAsync(
+      winrt::Windows::Foundation::Uri(urnw::device_clock::kSettingsUri));
+}
+
+void MainWindow::WireDeviceClockTaps() {
+  if (deviceClockTapsWired_) return;
+  deviceClockTapsWired_ = true;
+  // Tapping the message opens the date and time settings, and so do Enter and
+  // Space while the bar itself has the focus (it is a tab stop while it shows
+  // the message). A tap on a button in the bar is that button's: the close
+  // button, and the can't-reach prompt's action, which is hidden meanwhile.
+  const auto onBar = [](InfoBar const& bar, IInspectable const& source) {
+    auto element = source.try_as<DependencyObject>();
+    while (element && element != bar) {
+      if (element.try_as<winrt::Microsoft::UI::Xaml::Controls::Primitives::ButtonBase>()) {
+        return false;
+      }
+      element = winrt::Microsoft::UI::Xaml::Media::VisualTreeHelper::GetParent(element);
+    }
+    return static_cast<bool>(element);
+  };
+  const auto wire = [weak = get_weak(), onBar](InfoBar const& bar, bool prompt) {
+    const auto showsClock = [prompt](MainWindow& self) {
+      return !prompt || self.regionPromptShowsClock_;
+    };
+    bar.Tapped([weak, onBar, showsClock](IInspectable const& sender,
+                                         Input::TappedRoutedEventArgs const& e) {
+      auto self = weak.get();
+      if (!self || !showsClock(*self) || !onBar(sender.as<InfoBar>(), e.OriginalSource())) return;
+      e.Handled(true);
+      self->OpenDateTimeSettings();
+    });
+    bar.KeyDown([weak, showsClock](IInspectable const& sender, Input::KeyRoutedEventArgs const& e) {
+      auto self = weak.get();
+      if (!self || !showsClock(*self) || e.OriginalSource() != sender) return;
+      if (e.Key() != winrt::Windows::System::VirtualKey::Enter &&
+          e.Key() != winrt::Windows::System::VirtualKey::Space) {
+        return;
+      }
+      e.Handled(true);
+      self->OpenDateTimeSettings();
+    });
+    bar.UseSystemFocusVisuals(true);
+  };
+  wire(RegionPromptBar(), /*prompt=*/true);
+  wire(DeviceClockNotice(), /*prompt=*/false);
+  DeviceClockNotice().IsTabStop(true);
+  // closed by the user (its close button, not this window's own closes): it
+  // stays closed until the diagnosis turns again
+  RegionPromptBar().Closed([weak = get_weak()](
+      InfoBar const&, Microsoft::UI::Xaml::Controls::InfoBarClosedEventArgs const& args) {
+    if (args.Reason() != Microsoft::UI::Xaml::Controls::InfoBarCloseReason::CloseButton) return;
+    if (auto self = weak.get(); self && self->regionPromptShowsClock_) {
+      self->deviceClockNotice_.Closed();
+    }
+  });
 }
 void MainWindow::OnAccountMenu(IInspectable const& s, RoutedEventArgs const& e) {
   login_->OnAccountMenu(s, e);

@@ -22,6 +22,7 @@
 #include "ConnectPage.h"
 #include "ManageDevicesSheet.h"
 #include "ConnectionRegionSheet.h"
+#include "DeviceClock.h"
 #include "DeveloperPage.h"
 #include "GuestConversion.h"
 #include "LicensesPage.h"
@@ -95,8 +96,16 @@ struct MainWindow : MainWindowT<MainWindow> {
   // `byDiagnosis`: raised by the connect window's diagnosis, not a failed call.
   void ShowCantReachPrompt(bool byDiagnosis = false);
   // A stats snapshot's connection: closes the prompt when it is over
-  // (connection_region::PromptEnd).
+  // (connection_region::PromptEnd). A prompt that shows the device clock
+  // message is the clock's to close (NoteDeviceClock).
   void NoteConnection(bool connected, bool platformUnreachable);
+  // A stats snapshot's device clock (Common/DeviceClock.h): the clock message
+  // in the can't-reach prompt's place (RegionPromptBar) once each time the
+  // window's diagnosis turns to device-clock-wrong, until it turns to anything
+  // else or the user closes it, and on the connect page's banner
+  // (DeviceClockNotice) while a connection is up on a device whose clock is
+  // wrong. Tapping either opens Windows' date and time settings.
+  void NoteDeviceClock(urnw::device_clock::Snapshot const& snapshot);
   // the Pro celebration flight (ProCelebration.h): the free -> Pro flip, the
   // Account plan label while Pro, and the connect page's easter egg play it
   void LaunchProCelebration();
@@ -916,6 +925,19 @@ struct MainWindow : MainWindowT<MainWindow> {
   std::shared_ptr<urnw::ConnectionRegionSheet> connectionRegionSheet_;
   urnw::connection_region::PromptEnd regionPromptEnd_;
   bool regionPromptWired_ = false;
+  // ---- the device clock message (NoteDeviceClock) ----
+  urnw::device_clock::Notice deviceClockNotice_;
+  // RegionPromptBar shows the device clock message, in place of the
+  // can't-reach prompt; its action is hidden and tapping it opens the date and
+  // time settings
+  bool regionPromptShowsClock_ = false;
+  bool deviceClockTapsWired_ = false;
+  // the message, worded for this skew
+  std::wstring deviceClockText_;
+  int64_t deviceClockTextSkew_ = 0;
+  void WireDeviceClockTaps();
+  std::wstring const& DeviceClockText(int64_t skewMillis);
+  void OpenDateTimeSettings();
   // --preview-ui: the home view is pinned regardless of auth state
   bool previewUi_ = false;
 
