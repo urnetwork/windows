@@ -1028,6 +1028,7 @@ void SplitRulesSheet::RenderRules() {
     row.Children().Append(chip);
 
     Button remove = MakeSubtleButton(L"✕");
+    Automation::AutomationProperties::SetName(remove, Loc("remove"));
     remove.FontSize(11);
     remove.Padding(Thickness{6, 2, 6, 2});
     remove.VerticalAlignment(VerticalAlignment::Center);
@@ -2413,6 +2414,7 @@ void DnsEditorSheet::RenderListRows(ListUi& list) {
       row.Children().Append(cell);
     }
     Button remove = MakeSubtleButton(L"✕");
+    Automation::AutomationProperties::SetName(remove, Loc("remove"));
     remove.FontSize(11);
     remove.Padding(Thickness{6, 2, 6, 2});
     ListUi* ui = &list;
@@ -2707,9 +2709,32 @@ void TransportSettingsSheet::BuildModeRow(StackPanel const& parent, std::string 
   Grid::SetColumn(check, 2);
   row.Children().Append(check);
 
+  // The row is a Button, not a Grid with Tapped: a Panel has no automation peer
+  // and no keyboard activation, so a screen reader could list the transports and
+  // never pick one. The text and the check are Raw so the Button's name is the
+  // row's one accessible node.
+  Automation::AutomationProperties::SetAccessibilityView(
+      text, Automation::Peers::AccessibilityView::Raw);
+  Automation::AutomationProperties::SetAccessibilityView(
+      check, Automation::Peers::AccessibilityView::Raw);
+
   std::weak_ptr<TransportSettingsSheet> weak = weak_from_this();
   const std::string selected = isAuto ? std::string(urnet::TransportModeAuto) : mode;
-  row.Tapped([weak, selected](IInspectable const&, auto const&) {
+  const hstring modeName = isAuto ? Loc("auto") : TransportName(mode);
+  std::wstring announced{modeName};
+  if (!detail.empty()) announced += L", " + std::wstring{detail};
+  Button rowButton;
+  if (auto app = Application::Current()) {
+    auto key = winrt::box_value(hstring{L"UrPaneRowButtonStyle"});
+    if (app.Resources().HasKey(key)) {
+      rowButton.Style(app.Resources().Lookup(key).try_as<Style>());
+    }
+  }
+  rowButton.Content(row);
+  rowButton.HorizontalAlignment(HorizontalAlignment::Stretch);
+  rowButton.HorizontalContentAlignment(HorizontalAlignment::Stretch);
+  Automation::AutomationProperties::SetName(rowButton, hstring{announced});
+  rowButton.Click([weak, selected](IInspectable const&, RoutedEventArgs const&) {
     auto self = weak.lock();
     if (!self) return;
     // selecting a mode sets the policy mode THROUGH THE SDK; the Auto policy is
@@ -2718,7 +2743,7 @@ void TransportSettingsSheet::BuildModeRow(StackPanel const& parent, std::string 
     self->SetDraft(urnet::transportSettingsWithMode(self->draft_, selected));
   });
   modeRows_.push_back(ModeRowUi{mode, check});
-  parent.Children().Append(row);
+  parent.Children().Append(rowButton);
 }
 
 void TransportSettingsSheet::BuildAutoRow(StackPanel const& parent, std::string const& mode) {

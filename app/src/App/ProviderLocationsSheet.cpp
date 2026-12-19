@@ -287,7 +287,7 @@ void ProviderLocationsSheet::Render() {
 
   FrameworkElement selectedRow{nullptr};
   for (const auto& row : visible) {
-    Grid rowGrid = MakeProviderRow(row);
+    Button rowGrid = MakeProviderRow(row);
     if (row.clientId == selectedClientId_) selectedRow = rowGrid;
     list_.Children().Append(rowGrid);
   }
@@ -328,7 +328,7 @@ void ProviderLocationsSheet::Render() {
   if (globe_) globe_->SetProviders(visible, selectedClientId_);
 }
 
-Grid ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
+Button ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
   std::weak_ptr<ProviderLocationsSheet> weak = weak_from_this();
   const bool selected = row.clientId == selectedClientId_;
   const colors::ThemeColor color = RowColor(row);
@@ -522,6 +522,7 @@ Grid ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
   // page-level destructive action). Top aligned rather than centered because
   // this row is four lines tall.
   Button remove = MakeSubtleButton(L"✕");
+  automation::AutomationProperties::SetName(remove, Loc("advanced_remove_provider"));
   remove.FontSize(11);
   remove.Padding(Thickness{6, 2, 6, 2});
   remove.VerticalAlignment(VerticalAlignment::Top);
@@ -535,13 +536,36 @@ Grid ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
   Grid::SetColumn(remove, 2);
   grid.Children().Append(remove);
 
+  // The row is a Button, not a Grid with Tapped: a Panel has no automation peer
+  // and no keyboard activation, so a screen reader could list the providers and
+  // never select one. The text column is Raw so the Button's name is the row's
+  // one accessible node; the remove button inside stays its own.
+  automation::AutomationProperties::SetAccessibilityView(
+      text, peers::AccessibilityView::Raw);
+  std::wstring announced{row.hasLocation && !place.empty() ? std::wstring{H(place)}
+                                                          : std::wstring{Loc("provider_location_unknown")}};
+  if (!row.ipFamilyLabel.empty()) {
+    announced += L", " + std::wstring{IpFamilyLabelText(row.ipFamilyLabel)};
+  }
+  if (selected) announced += L", " + std::wstring{Loc("selected_provider")};
+  Button rowButton;
+  if (auto app = Application::Current()) {
+    auto key = winrt::box_value(hstring{L"UrPaneRowButtonStyle"});
+    if (app.Resources().HasKey(key)) {
+      rowButton.Style(app.Resources().Lookup(key).try_as<Style>());
+    }
+  }
+  rowButton.Content(grid);
+  rowButton.HorizontalAlignment(HorizontalAlignment::Stretch);
+  rowButton.HorizontalContentAlignment(HorizontalAlignment::Stretch);
+  automation::AutomationProperties::SetName(rowButton, hstring{announced});
   {
     const std::string selectId = row.clientId;
-    grid.Tapped([weak, selectId](IInspectable const&, Input::TappedRoutedEventArgs const&) {
+    rowButton.Click([weak, selectId](IInspectable const&, RoutedEventArgs const&) {
       if (auto self = weak.lock()) self->Select(selectId);
     });
   }
-  return grid;
+  return rowButton;
 }
 
 // One extender on a provider row (EXTENDER.md K9): a small ring in the
