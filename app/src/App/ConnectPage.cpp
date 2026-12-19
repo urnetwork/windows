@@ -377,6 +377,8 @@ void ConnectPage::ApplyStrings() {
   w_.SessionEmptyText().Text(Loc("contracts_appear_connected"));
   ApplySessionCardsVisibility(connected_);
   ApplySessionRows();
+  // a contract's row is named once, as it is built: the next push builds them
+  contractRowEntries_.clear();
   // Each tappable card is a Button now, so it has an automation peer — but with
   // no explicit name UIA falls back to concatenating the entire content
   // subtree, which for the DNS card is nine TextBlocks read as one run-on

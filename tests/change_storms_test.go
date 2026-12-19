@@ -73,6 +73,18 @@ func TestConnectRowsStayBetweenPushes(t *testing.T) {
 		"void ConnectPage::ApplyPeersList()")
 }
 
+// The rows that stay were named as they were built: a language switch has the
+// next push build them again.
+func TestContractRowsFollowALanguageSwitch(t *testing.T) {
+	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	provideRequire(t, "ApplyStrings",
+		definitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplyStrings() {"),
+		"contractRowEntries_.clear();")
+	provideRequire(t, "ApplyContractsList",
+		definitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplyContractsList()"),
+		"if (contractRows_.empty() || contractRowEntries_.empty() ||")
+}
+
 // A change of the per-app rules sends the split-tunnel driver the sets with the
 // change in them, and a session's first push the sets it started with.
 func TestAppSplitPushSendsTheSetsAsTheyAre(t *testing.T) {
