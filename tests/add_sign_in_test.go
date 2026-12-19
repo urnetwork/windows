@@ -172,3 +172,49 @@ func TestAddSignInNeverSignsIn(t *testing.T) {
 		t.Error("SdkHost::CancelPendingWalletFlows: an add attempt is not answered when superseded")
 	}
 }
+
+// A Solana wallet being added asks for its challenge under the add purpose
+// (the sdk's BittensorWalletPurposeAdd, as the Bittensor add does): the server
+// issues an add challenge only to the network whose credential asks, and
+// add-auth takes no other, so a sign-in challenge is refused there. A sign-in
+// and a network creation still ask for a sign-in challenge.
+func TestSolanaAddAsksForTheAddChallenge(t *testing.T) {
+	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	if !strings.Contains(functionBody(host, "void SdkHost::RequestWalletChallenge("), "args.purpose = purpose;") {
+		t.Error("SdkHost::RequestWalletChallenge does not send the purpose")
+	}
+	// each call's arguments up to its callback's capture list, less the definition
+	calls := func(source string) []string {
+		var out []string
+		for rest := source; ; {
+			at := strings.Index(rest, "RequestWalletChallenge(")
+			if at < 0 {
+				return out
+			}
+			definition := strings.HasSuffix(rest[:at], "SdkHost::")
+			rest = rest[at+len("RequestWalletChallenge("):]
+			if definition {
+				continue
+			}
+			args := rest
+			if end := strings.Index(args, "["); end >= 0 {
+				args = args[:end]
+			}
+			out = append(out, args)
+		}
+	}
+	add := calls(functionBody(host, "void SdkHost::SignSolanaForAdd("))
+	if len(add) != 1 || !strings.Contains(add[0], "bittensor::kPurposeAdd") {
+		t.Error("SdkHost::SignSolanaForAdd does not ask for the add challenge")
+	}
+	all := calls(host)
+	adds := 0
+	for _, args := range all {
+		if strings.Contains(args, "kPurposeAdd") {
+			adds++
+		}
+	}
+	if len(all) < 3 || adds != 1 {
+		t.Errorf("SdkHost.cpp: %d of %d wallet challenges ask for the add purpose; only adding a sign-in may", adds, len(all))
+	}
+}
