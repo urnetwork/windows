@@ -5952,6 +5952,8 @@ LiveStats SdkHost::ReadStats() {
     if (auto ws = device_->getWindowStatus()) {
       s.windowStallReason = ws->StallReason;
       s.windowFailed = ws->Failed;
+      s.deviceClockWrong = ws->DeviceClockWrong;
+      s.deviceClockSkewMillis = ws->DeviceClockSkewMillis;
     }
   } else if (!device_) {
     // No session, so no DeviceRemote: what provides now, if anything, is the
@@ -6010,6 +6012,8 @@ LiveStats SdkHost::ReadStats() {
     // design cannot claim the connect attempt failed
     s.windowStallReason.clear();
     s.windowFailed = false;
+    s.deviceClockWrong = false;
+    s.deviceClockSkewMillis = 0;
     // nor that a location has no post-quantum exits for it
     s.postQuantumUnavailable = false;
     s.postQuantumUnavailableLocation.clear();
@@ -6046,6 +6050,8 @@ LiveStats SdkHost::ReadStats() {
     s.gridHeight = 0;
     s.windowStallReason.clear();
     s.windowFailed = false;
+    s.deviceClockWrong = false;
+    s.deviceClockSkewMillis = 0;
     s.postQuantumUnavailable = false;
     s.postQuantumUnavailableLocation.clear();
   }

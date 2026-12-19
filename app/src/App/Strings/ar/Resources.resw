@@ -4212,6 +4212,18 @@
     <value>الجهاز</value>
     <comment>device</comment>
   </data>
+  <data name="device_clock_ahead" xml:space="preserve">
+    <value>ساعة هذا الجهاز متقدمة بمقدار {}. فعّل ضبط التاريخ والوقت تلقائيًا، ثم اتصل مجددًا.</value>
+    <comment>Shown when URnetwork measured this device's clock more than 5 minutes ahead of the real time (sdk WindowStatus.DeviceClockWrong with a positive DeviceClockSkewMillis): as a banner while connected, and in place of the "Can't reach URnetwork" prompt when the connection stalls with device-clock-wrong. Where the platform allows, tapping it opens the system's date and time settings. {duration} is how far ahead, written by the platform's own duration formatter in the UI language, in full words, rounded to the minute ("8 hours", "1 hour 12 minutes"), and inserted as it comes: a translation places it where it needs no case ending (ru, uk, pl and cs give the difference as its own phrase).</comment>
+  </data>
+  <data name="device_clock_behind" xml:space="preserve">
+    <value>ساعة هذا الجهاز متأخرة بمقدار {}. فعّل ضبط التاريخ والوقت تلقائيًا، ثم اتصل مجددًا.</value>
+    <comment>Shown when URnetwork measured this device's clock more than 5 minutes behind the real time (sdk WindowStatus.DeviceClockWrong with a negative DeviceClockSkewMillis): as a banner while connected, and in place of the "Can't reach URnetwork" prompt when the connection stalls with device-clock-wrong. Where the platform allows, tapping it opens the system's date and time settings. {duration} is how far behind, written by the platform's own duration formatter in the UI language, in full words, rounded to the minute ("8 hours", "1 hour 12 minutes"), and inserted as it comes: a translation places it where it needs no case ending (ru, uk, pl and cs give the difference as its own phrase).</comment>
+  </data>
+  <data name="device_clock_fix_dual_boot" xml:space="preserve">
+    <value>إذا كان هذا الكمبيوتر يشغّل أيضًا نظام تشغيل آخر، أو كان هذا جهازًا افتراضيًا، فقد يختلف النظامان حول المنطقة الزمنية لساعة العتاد: اضبط كليهما على إبقائها بتوقيت UTC.</value>
+    <comment>Windows and Linux only, under the device clock message (device_clock_ahead, device_clock_behind): the common cause of a clock off by whole hours on a computer that also runs another operating system (one keeps the hardware clock in local time, the other in UTC), or on a virtual machine that reads the host's hardware clock as local time. "They" are the two systems: this one and the other, or the virtual machine and its host. UTC stays as is.</comment>
+  </data>
   <data name="device_discoverable" xml:space="preserve">
     <value>هذا الجهاز قابل للاكتشاف</value>
     <comment>Status label shown when this device can be discovered by peers on the network.</comment>

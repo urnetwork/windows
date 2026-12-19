@@ -606,6 +606,9 @@
     <ClInclude Include="ExtenderSheets.h" />
     <ClInclude Include="ConnectionRegion.h" />
     <ClInclude Include="ConnectionRegionSheet.h" />
+    <!-- header-only and WinRT-free: the device clock message's words
+         (tools/device-clock-tests.cpp) -->
+    <ClInclude Include="DeviceClockMessage.h" />
     <ClInclude Include="ControlDohSettings.h" />
     <ClInclude Include="VlessPresentation.h" />
     <ClInclude Include="VlessSheet.h" />

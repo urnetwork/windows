@@ -4,6 +4,7 @@
 #include "ConnectPage.h"
 #include "ProvideModeVisual.h"
 #include "DataInfo.h"
+#include "DeviceClock.h"
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include <winrt/Microsoft.UI.Xaml.Documents.h>  // the Advanced row's chip flow
@@ -1366,7 +1367,12 @@ void ConnectPage::ApplyConnectStatus() {
                           render == Health::Degraded ||
                           render == Health::Failed);
     if (stalled) {
-      if (windowStallReason_ == "platform-unreachable") {
+      // a device whose clock is wrong says device-clock-wrong where it would
+      // say platform-unreachable (sdk device_clock.go): the platform is still
+      // what the window is trying to reach, and the clock message above says
+      // why it can't
+      if (windowStallReason_ == "platform-unreachable" ||
+          windowStallReason_ == urnw::device_clock::kStallReason) {
         reason = AdvW("conn_reason_platform", L"Contacting the platform…");
       } else if (windowStallReason_ == "providers-unresponsive") {
         reason = AdvW("conn_reason_providers",
@@ -1560,6 +1566,20 @@ void ConnectPage::ApplyStats(urnw::LiveStats const& stats) {
   // turned connected, so URnetwork was reached
   w_.NoteConnection(reportedHealth_ == urnw::health::State::Connected,
                     urnet::cantReachOnStall("", windowStallReason_));
+  // The device clock is wrong (Common/DeviceClock.h): its message takes the
+  // prompt's place once as the diagnosis turns to device-clock-wrong, by the
+  // sdk's rule for every app (urnet::deviceClockWrongOnStall;
+  // urnet::cantReachOnStall stays false for it, so no region picker), and is
+  // the connect page's banner while a connection is up on a device whose
+  // clock is measured wrong.
+  w_.NoteDeviceClock({
+      .turned = urnet::deviceClockWrongOnStall(previousStallReason, windowStallReason_),
+      .diagnosis = urnet::deviceClockWrongOnStall("", windowStallReason_),
+      .connected = reportedHealth_ == urnw::health::State::Connected ||
+                   reportedHealth_ == urnw::health::State::Degraded,
+      .clockWrong = stats.deviceClockWrong,
+      .skewMillis = stats.deviceClockSkewMillis,
+  });
   ShowTapState();
   // The provider grid, into the hero. This is the first consumer
   // getProviderGridPointList() has ever had in this client. An empty list is

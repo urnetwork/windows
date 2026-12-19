@@ -368,6 +368,8 @@ void TestPrivacySafeWaitingDiagnostics() {
         "qualification-pending", "provider presence was reported as proof");
   Check(std::string(CaptureWaitReason({.generation = 1}, 0, "platform-unreachable")) ==
         "platform-unreachable", "finite platform diagnosis not preserved");
+  Check(std::string(CaptureWaitReason({.generation = 1}, 0, "device-clock-wrong")) ==
+        "device-clock-wrong", "the device clock diagnosis not preserved");
   const int64_t stall = kCapture.sampleStallMillis;
   Check(!CaptureSampleStalled(1000, -1, 1000 + stall - 1, kCapture) &&
             CaptureSampleStalled(1000, -1, 1000 + stall, kCapture),

@@ -24,6 +24,8 @@
 #include "ConnectionHealth.h"
 #include "ConsoleArgs.h"
 #include "CrashDumps.h"
+#include "DeviceClock.h"
+#include "DeviceClockFormat.h"
 #include "EgressMonitor.h"
 #include "FlowOwner.h"
 #include "Heartbeat.h"
@@ -37,6 +39,7 @@
 #include "ServiceRecoveryPolicy.h"
 #include "SplitTunnelClient.h"
 #include "StopBudget.h"
+#include "Strings.h"
 #include "ThreadGuard.h"
 #include "TeardownPolicy.h"
 #include "TunnelWatchdog.h"
@@ -2921,6 +2924,109 @@ void TestInstallVerb() {
 // SDK's display state (owner, 2026-12-08: "Extras for all apps"; the sdk's own
 // tests pin the hold on a manual clock); every row below is a claim about what
 // this app adds to it: the pipe, the clamps, and the hidden window.
+void TestDeviceClock() {
+  Section("Device clock — the sdk's turn, the window status fields, and Windows' "
+          "words for how far off (sdk device_clock.go, Common/DeviceClock.h)");
+  namespace dclock = device_clock;
+  const std::string wrong{dclock::kStallReason};
+
+  // ---- the sdk's rule, from the SDK this build links ----
+  Check(wrong == "device-clock-wrong", "the stall reason is the sdk's device-clock-wrong");
+  Check(urnet::deviceClockWrongOnStall("platform-unreachable", wrong) &&
+            urnet::deviceClockWrongOnStall("", wrong) &&
+            urnet::deviceClockWrongOnStall("evaluating", wrong),
+        "the sdk: a turn to device-clock-wrong from anything else raises the clock message");
+  Check(!urnet::deviceClockWrongOnStall(wrong, wrong) &&
+            !urnet::deviceClockWrongOnStall("", "platform-unreachable") &&
+            !urnet::deviceClockWrongOnStall(wrong, ""),
+        "...once per turn, and for no other diagnosis");
+  Check(!urnet::cantReachOnStall("", wrong) && !urnet::cantReachOnStall("platform-unreachable", wrong),
+        "...and the can't-reach prompt, with its region picker, never opens for it");
+  Check(urnet::cantReachOnStall(wrong, "platform-unreachable"),
+        "...while platform-unreachable still raises the can't-reach prompt");
+
+  // ---- the window status carries the measure ----
+  constexpr int64_t kEightHours = 8LL * 3600 * 1000;
+  const auto status =
+      nlohmann::json::parse(
+          R"({"StallReason":"device-clock-wrong","DeviceClockWrong":true,"DeviceClockSkewMillis":-28800000})")
+          .get<urnet::WindowStatus>();
+  Check(status.StallReason == wrong && status.DeviceClockWrong &&
+            status.DeviceClockSkewMillis == -kEightHours,
+        "WindowStatus reads DeviceClockWrong and DeviceClockSkewMillis");
+  const auto older =
+      nlohmann::json::parse(R"({"StallReason":"platform-unreachable"})").get<urnet::WindowStatus>();
+  Check(!older.DeviceClockWrong && older.DeviceClockSkewMillis == 0,
+        "...and an older service's status, without them, reads as a right clock");
+
+  // ---- the app's turns, over the sdk's rule ----
+  dclock::Notice notice;
+  std::string previous;
+  const auto note = [&](const std::string& reason, bool connected, bool clockWrong, int64_t skew) {
+    const dclock::Shown shown =
+        notice.Note({.turned = urnet::deviceClockWrongOnStall(previous, reason),
+                     .diagnosis = urnet::deviceClockWrongOnStall("", reason),
+                     .connected = connected,
+                     .clockWrong = clockWrong,
+                     .skewMillis = skew});
+    previous = reason;
+    return shown;
+  };
+  Check(note("evaluating", false, true, kEightHours) == dclock::Shown{},
+        "a window still evaluating on a wrong clock shows nothing yet");
+  Check(note(wrong, false, true, kEightHours) ==
+            dclock::Shown{.prompt = true, .skewMillis = kEightHours},
+        "the turn to device-clock-wrong opens the prompt, with the skew");
+  Check(note(wrong, false, true, kEightHours).prompt, "...which stays open while the diagnosis holds");
+  notice.Closed();
+  Check(!note(wrong, false, true, kEightHours).prompt,
+        "closed by the user, it stays closed while the diagnosis holds");
+  Check(!note("evaluating", false, true, kEightHours).prompt && note(wrong, false, true, kEightHours).prompt,
+        "...and opens again at the next turn");
+  Check(note("", true, true, kEightHours) ==
+            dclock::Shown{.banner = true, .skewMillis = kEightHours},
+        "connected on a wrong clock: the prompt goes and the banner shows");
+  Check(note("", true, false, 0) == dclock::Shown{}, "connected on a right clock: nothing");
+
+  // ---- Windows' own words for the skew ----
+  using dclock::Formatter;
+  const auto words = [](Formatter formatter, int64_t skew, const char* language) {
+    return dclock::FormatSkewWith(formatter, skew, language);
+  };
+  const std::wstring eight = words(Formatter::Icu, kEightHours, "en-US");
+  Check(eight == L"8 hours", "Windows' ICU: 8 hours ahead is \"8 hours\"", Narrow(eight));
+  Check(words(Formatter::Icu, -kEightHours, "en-US") == eight,
+        "...and 8 hours behind the same: the sentence says which way");
+  const std::wstring rounded = words(Formatter::Icu, kEightHours - 29'000, "en-US");
+  Check(rounded == L"8 hours", "...to the nearest minute", Narrow(rounded));
+  const std::wstring minute = words(Formatter::Icu, 60'000, "en-US");
+  Check(minute == L"1 minute", "...one minute in the singular", Narrow(minute));
+  const std::wstring mixed = words(Formatter::Icu, (26LL * 60 + 12) * 60'000, "en-US");
+  Check(mixed == L"1 day, 2 hours, 12 minutes",
+        "...days, hours and minutes as the language lists units", Narrow(mixed));
+  const std::wstring german = words(Formatter::Icu, kEightHours, "de");
+  Check(german == L"8 Stunden", "...in the UI language (de)", Narrow(german));
+  const std::wstring brazil = words(Formatter::Icu, 2 * kEightHours, "pt-BR");
+  Check(brazil == L"16 horas", "...with MRT's language tag (pt-BR)", Narrow(brazil));
+  Check(dclock::FormatSkew(kEightHours, "en-US") == eight,
+        "FormatSkew uses Windows' ICU on this Windows");
+  // the fallbacks, for a Windows without ICU's formatters: each still words it
+  const std::wstring shell = words(Formatter::ShellInterval, kEightHours + 3 * 60'000, "en-US");
+  Check(!shell.empty() && shell.find(L'8') != std::wstring::npos && shell.find(L'3') != std::wstring::npos,
+        "the shell's duration words 8 h 3 min", Narrow(shell));
+  Check(words(Formatter::ShellInterval, 50LL * 24 * 3600 * 1000, "en-US").empty(),
+        "...and declines past its 49 days");
+  const std::wstring locale = words(Formatter::LocaleDuration, kEightHours + 3 * 60'000, "en-US");
+  Check(!locale.empty() && locale.find(L'8') != std::wstring::npos, "the locale's duration format words it",
+        Narrow(locale));
+  std::printf("  (8 h 3 min: ICU \"%s\", shell \"%s\", locale \"%s\")\n",
+              Narrow(words(Formatter::Icu, kEightHours + 3 * 60'000, "en-US")).c_str(),
+              Narrow(shell).c_str(), Narrow(locale).c_str());
+  Check(!dclock::FormatSkew(0, "en-US").empty() &&
+            !dclock::FormatSkew(400LL * 24 * 3600 * 1000, "en-US").empty(),
+        "FormatSkew is never empty");
+}
+
 void TestConnectionHealth() {
   Section("ConnectionHealth — the SDK's display state + this platform's facts");
   using health::Activity;
@@ -5625,6 +5731,7 @@ int RunSelfTest() {
   TestStartGateHold();
   TestHeldForReconnect();
   TestConnectionHealth();
+  TestDeviceClock();
   TestFlowOwner();
   TestConnectGesture();
   TestRpcSessionBlob();

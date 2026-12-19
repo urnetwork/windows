@@ -269,6 +269,15 @@ struct LiveStats {
   // this). Feeds health::Signals::windowFailed, which is what renders it.
   // Clamped false with everything else in rpc-only and service-down.
   bool windowFailed = false;
+  // The device clock (sdk device_clock.go): WindowStatus.DeviceClockWrong
+  // while URnetwork measures this device's clock more than 5 minutes off, and
+  // WindowStatus.DeviceClockSkewMillis, how far, to the minute, positive when
+  // the device is ahead (0 unless wrong). Over the same rpc getter as the stall
+  // reason; an old service omits them and they stay false and 0. ConnectPage
+  // hands them to the device clock notice (Common/DeviceClock.h). Cleared
+  // with the stall reason in rpc-only and service-down.
+  bool deviceClockWrong = false;
+  int64_t deviceClockSkewMillis = 0;
 
   // ---- no post-quantum exits (owner, 2026-11-24) ----
   // The SDK's notice that the selected location has no post-quantum exits

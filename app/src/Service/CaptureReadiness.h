@@ -118,6 +118,9 @@ inline const char* CaptureWaitReason(CaptureWindow window, int64_t usableProven,
   if (window.generation == 0) return "waiting-selection";
   if (usableProven > 0 && window.added > 0) return "qualified";
   if (stallReason == "platform-unreachable") return "platform-unreachable";
+  // the same diagnosis on a device whose clock is measured wrong (sdk
+  // device_clock.go)
+  if (stallReason == "device-clock-wrong") return "device-clock-wrong";
   if (stallReason == "providers-unresponsive") return "providers-unresponsive";
   if (stallReason == "auth-failing") return "auth-failing";
   if (stallReason == "rate-limited") return "rate-limited";
