@@ -5223,8 +5223,9 @@ winrt::fire_and_forget ConnectPage::ShowProviderLocationsSheet() {
   try {
     providerLocationsSheet_ =
         urnw::ProviderLocationsSheet::Create(self->Content().XamlRoot(), Sdk());
-    // seeded from the CACHE, not a getter: the locations feed is signal-only, so
-    // the rows the sheet should open on are the ones the last push left here
+    // seeded from the host's CACHE, not a getter: the rows the sheet should open
+    // on are the last ones published, also to a page that was not built yet
+    providerLocations_ = Sdk().CurrentProviderLocations();
     providerLocationsSheet_->Update(providerLocations_, peerLine_.remoteConnected);
     // seed the badge set from the current snapshot so open-while-connected shows
     // badges immediately, not only after the next identity change

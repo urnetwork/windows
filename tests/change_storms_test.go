@@ -95,3 +95,23 @@ func TestProviderIdentitiesAreASet(t *testing.T) {
 		"if (drawnProviders_ && SameProviderIdentityRows(providers, *drawnProviders_)) return;",
 		"providerPanel_.Children().Clear();")
 }
+
+// The provider locations sheet opens on the providers connected now, also when
+// none came or went since the window showed: the host publishes them once as the
+// drawer subscribes, after its listener, and the sheet opens on what it last
+// published. A hide empties the page's list, and the sdk tells changes only.
+func TestProviderLocationsShowWithNothingChanging(t *testing.T) {
+	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	drawer := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SubscribeDrawer()")
+	provideRequireOrder(t, "SubscribeDrawer", drawer,
+		"[this] { PublishProviderLocations(); }));", "  PublishProviderLocations();\n")
+	clear := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::ClearDrawer(bool sessionEnding)")
+	provideRequire(t, "ClearDrawer", clear, "lastProviderLocations_.clear();",
+		"if (onProviderLocations_) onProviderLocations_({});")
+	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	sheet := definitionBody(t, "ConnectPage.cpp", page,
+		"winrt::fire_and_forget ConnectPage::ShowProviderLocationsSheet() {")
+	provideRequireOrder(t, "ShowProviderLocationsSheet", sheet,
+		"providerLocations_ = Sdk().CurrentProviderLocations();",
+		"providerLocationsSheet_->Update(providerLocations_, peerLine_.remoteConnected);")
+}

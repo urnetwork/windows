@@ -6340,6 +6340,9 @@ void SdkHost::SubscribeDrawer() {
   // provider stats until it samples, and notifies only after its second sample.
   PublishThroughput(DeviceHasProviderStatsLocked());
   PublishContractRows();
+  // The controller read the window as it opened, and its listener hears changes
+  // only: a hide emptied the page's list, and the same providers are no change.
+  PublishProviderLocations();
   PublishBlockActions();
   PublishBlockStats();
   PublishSplitRules();
