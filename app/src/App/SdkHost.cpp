@@ -5508,6 +5508,8 @@ bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {
     // presence listener below reports on it. So does the client limit feed.
     BeginTransportDelay(generation, device_->handle());
     BeginClientLimit(generation, device_->handle());
+    // and the sharing limits', which are known from its first sync
+    BeginProvideShare(generation);
     // and the exit filter status (the Advanced settings' word on the exits)
     BeginExitFilterStatus(generation, device_->handle());
     // and the hotspot proxy's join notification (its listener is below)
@@ -5548,6 +5550,7 @@ bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {
       // and so is the client limit feed: down, the last readout may be a hold
       // that has ended since
       NoteClientLimitRemote(generation, remoteConnected);
+      NoteProvideShareRemote(generation, remoteConnected);
       if (onRemoteChanged_) onRemoteChanged_(remoteConnected);
     };
     subs_.push_back(device_->addRemoteChangeListener(remoteChanged));
@@ -6318,8 +6321,8 @@ void SdkHost::SubscribeDrawer() {
   // device process too old to have the listener keeps its session and answers
   // the getter.
   presentationSubs_.push_back(device_->addProvideShareStatusChangeListener(
-      [this](std::optional<urnet::ProvideShareStatus> status) {
-        if (onProvideShareStatus_) onProvideShareStatus_(std::move(status));
+      [this, generation = sessionGeneration_](std::optional<urnet::ProvideShareStatus> status) {
+        NoteProvideShareStatus(generation, std::move(status));
       }));
   // The view controller behind the account section (K6, K7). Opened with the
   // rest of the drawer so its lifetime is the session's, and deliberately NOT
@@ -6372,8 +6375,9 @@ void SdkHost::SubscribeDrawer() {
   }
   if (onProvideShareStatus_) {
     static std::atomic<bool> loggedProvideShareStatus{false};
-    onProvideShareStatus_(ReadSdkList(loggedProvideShareStatus, "getProvideShareStatus",
-                                      [&] { return device_->getProvideShareStatus(); }));
+    NoteProvideShareStatus(sessionGeneration_,
+                           ReadSdkList(loggedProvideShareStatus, "getProvideShareStatus",
+                                       [&] { return device_->getProvideShareStatus(); }));
   }
 }
 
@@ -8633,12 +8637,41 @@ void SdkHost::SetProvideExtenderPortMapping(bool on) {
   });
 }
 
+void SdkHost::BeginProvideShare(std::uint64_t generation) {
+  std::scoped_lock lock(provideShareMutex_);
+  provideShareFeed_.Begin(generation);
+}
+
+void SdkHost::NoteProvideShareStatus(std::uint64_t generation,
+                                     std::optional<urnet::ProvideShareStatus> status) {
+  std::scoped_lock lock(provideShareMutex_);
+  if (!provideShareFeed_.Tell(generation, std::move(status))) return;
+  if (onProvideShareStatus_) onProvideShareStatus_(provideShareFeed_.Told());
+}
+
+void SdkHost::NoteProvideShareRemote(std::uint64_t generation, bool remoteConnected) {
+  if (!remoteConnected) return;
+  std::scoped_lock lock(provideShareMutex_);
+  if (!provideShareFeed_.Synced(generation)) return;
+  if (onProvideShareStatus_) onProvideShareStatus_(provideShareFeed_.Told());
+}
+
+bool SdkHost::ProvideShareLimitsKnown() const {
+  std::scoped_lock lock(provideShareMutex_);
+  return provideShareFeed_.Known();
+}
+
 void SdkHost::SetProvideShareLimits(std::optional<int64_t> maxBytesPerSecond,
                                     std::optional<int64_t> monthlyByteCount) {
   PostWrite("set provide share limits", [this, maxBytesPerSecond, monthlyByteCount] {
     std::scoped_lock lock(mutex_);
     // no session, no device to keep them: the pickers are hidden then
     if (!device_) return;
+    // nor before its first sync, when the read below answers no limits
+    if (!ProvideShareLimitsKnown()) {
+      LogWarn("sdkhost: provide share limits not written: not read from the service yet");
+      return;
+    }
     try {
       // Both limits go in one write, so the one not chosen is the device's,
       // read here after every write before this one (a write still queued for
@@ -11548,6 +11581,8 @@ void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {
   EndTransportDelay();
   // The client limit feed the same way: no session, no hold to show.
   EndClientLimit();
+  // nor any sharing limits: a status still in flight finds its session gone
+  BeginProvideShare(0);
   // the exit filter status the same: no session, nothing to say of its exits
   EndExitFilterStatus();
   // and the join notification: a join still in flight finds its session gone

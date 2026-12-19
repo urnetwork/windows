@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -126,4 +127,29 @@ func TestProviderLocationsShowWithNothingChanging(t *testing.T) {
 	provideRequireOrder(t, "ShowProviderLocationsSheet", sheet,
 		"providerLocations_ = Sdk().CurrentProviderLocations();",
 		"providerLocationsSheet_->Update(providerLocations_, peerLine_.remoteConnected);")
+}
+
+// Both sharing limits go in one write, and a DeviceRemote answers no limits
+// before its first sync: the pickers show, and a limit is written, only once
+// the session has synced.
+func TestShareLimitsAreKnownBeforeTheyAreWritten(t *testing.T) {
+	runChangeStormsSpec(t, "share-limits-known-tests.cpp", "")
+}
+
+// The host takes every status through that gate, and the first sync opens it.
+func TestShareLimitsWaitForTheSync(t *testing.T) {
+	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	quitRequireSequence(t, "BootstrapSession", host,
+		regexp.QuoteMeta("BeginProvideShare(generation);"),
+		regexp.QuoteMeta("NoteProvideShareRemote(generation, remoteConnected);"),
+		regexp.QuoteMeta("device_->setRpcServer(clientPem, serverCertPem, hostPort);"),
+		regexp.QuoteMeta("remoteChanged(device_->getRemoteConnected());"))
+	drawer := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SubscribeDrawer()")
+	if strings.Contains(drawer, "onProvideShareStatus_(") {
+		t.Fatal("SubscribeDrawer hands the page a sharing status past the gate")
+	}
+	write := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SetProvideShareLimits(")
+	quitRequireSequence(t, "SetProvideShareLimits", write,
+		regexp.QuoteMeta("if (!ProvideShareLimitsKnown()) {"), `return;\s*\}`,
+		regexp.QuoteMeta("device_->getProvideShareLimits();"))
 }

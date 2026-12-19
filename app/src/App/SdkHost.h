@@ -42,6 +42,7 @@
 #include "NetworkCountryWatch.h"
 #include "PostQuantumIdentity.h"
 #include "ProvideLifecycle.h"
+#include "ProvideSharePresentation.h"
 #include "ProviderLocations.h"
 #include "ProviderStatusPresentation.h"
 #include "ReengageInApp.h"
@@ -2308,7 +2309,8 @@ class SdkHost {
   // passed as nullopt stays as the device holds it, read on the write worker
   // just before the write, so a limit the cli set since the page's last status
   // is kept. With no session nothing is written: the pickers show only over a
-  // session's status.
+  // session's status. Nor before the session's first sync, when that read
+  // answers no limits whatever the owner set (provideshare::LimitsFeed).
   void SetProvideShareLimits(std::optional<int64_t> maxBytesPerSecond,
                              std::optional<int64_t> monthlyByteCount);
   // The Hotspot proxy sheet's writes (sdk hotspot_proxy.go, PROXY-DEVICES.md),
@@ -4562,6 +4564,18 @@ class SdkHost {
   DnsSettingsHandler onDnsSettings_;
   DnsStatusHandler onDnsStatus_;
   ProvideShareStatusHandler onProvideShareStatus_;
+  // The sharing limits' status, and whether this session's limits are known
+  // (provideshare::LimitsFeed). A leaf lock: the status comes on an sdk thread,
+  // and the handler, called under it, only posts to the UI queue.
+  mutable std::mutex provideShareMutex_;
+  provideshare::LimitsFeed<urnet::ProvideShareStatus> provideShareFeed_;
+  // A session's feed begins (BootstrapSession, mutex_ held); 0 is none
+  // (TeardownSessionLocked).
+  void BeginProvideShare(std::uint64_t generation);
+  void NoteProvideShareStatus(std::uint64_t generation,
+                              std::optional<urnet::ProvideShareStatus> status);
+  void NoteProvideShareRemote(std::uint64_t generation, bool remoteConnected);
+  bool ProvideShareLimitsKnown() const;
   BlockerEnabledHandler onBlockerEnabled_;
   TransportDistributionHandler onTransportDistribution_;
   ExtenderStatusHandler onExtenderStatus_;
