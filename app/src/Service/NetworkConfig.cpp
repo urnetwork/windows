@@ -3,6 +3,8 @@
 
 #include <winsock2.h>
 #include <ws2tcpip.h>
+#include <windows.h>    // CreateProcessW and the registry, for the netsh DNS fallback
+#include <combaseapi.h>  // StringFromGUID2 (the interface key the fallback writes)
 #include <iphlpapi.h>
 #include <netioapi.h>
 
@@ -224,6 +226,130 @@ constexpr const auto& kIncludedV6Routes = net::kTunCaptureV6;
 
 // One family per call: DNS_INTERFACE_SETTINGS addresses the v4 settings unless
 // DNS_SETTING_IPV6 is set, so a dual-stack tun takes two calls.
+// ---- the netsh fallback (plan R6) -----------------------------------------
+//
+// SetInterfaceDnsSettings is the documented way to give an interface its
+// resolvers, and on some machines it answers ERROR_ACCESS_DENIED (5) for an
+// interface this process created and can otherwise configure: Windows 11 24H2
+// with a partial IPv6 DisabledComponents (XTLS/Xray-core#7387 carries the same
+// failure on the same API), a third-party product that owns the machine's DNS
+// configuration, a stale NRPT rule. The resolvers are not optional: with the
+// firewall's port-53 block in force a tunnel without them resolves nothing, so
+// a DNS write that the API refuses fails the whole capture. That is why the
+// comment on the API call has promised a netsh fallback since the API was
+// adopted, and this is it.
+//
+// netsh writes the same per-interface setting through a different path
+// (TCPIP\Parameters\Interfaces\<guid>\NameServer, and the Tcpip6 key for v6)
+// and notifies dnscache itself.
+
+// System32\netsh.exe by full path, so the child is never resolved through the
+// current directory or PATH: a LocalSystem service must not be steerable that
+// way.
+std::wstring NetshPath() {
+  wchar_t directory[MAX_PATH]{};
+  const UINT length = ::GetSystemDirectoryW(directory, MAX_PATH);
+  if (length == 0 || length >= MAX_PATH) return L"netsh.exe";
+  return std::wstring(directory) + L"\\netsh.exe";
+}
+
+// Run a command line with no window and wait for it. True only when it exited
+// 0 within the timeout.
+bool RunAndWait(std::wstring const& commandLine) {
+  std::wstring mutableLine = commandLine;
+  STARTUPINFOW startup{};
+  startup.cb = sizeof(startup);
+  PROCESS_INFORMATION process{};
+  if (!::CreateProcessW(NetshPath().c_str(), mutableLine.data(), nullptr, nullptr,
+                        FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &startup,
+                        &process)) {
+    return false;
+  }
+  const DWORD waited = ::WaitForSingleObject(process.hProcess, 20 * 1000);
+  DWORD code = 1;
+  if (waited == WAIT_OBJECT_0) ::GetExitCodeProcess(process.hProcess, &code);
+  ::CloseHandle(process.hThread);
+  ::CloseHandle(process.hProcess);
+  return waited == WAIT_OBJECT_0 && code == 0;
+}
+
+// The interface's alias, which is what netsh takes by name.
+bool InterfaceAliasOf(NET_LUID tun, std::wstring& alias) {
+  wchar_t name[IF_MAX_STRING_SIZE + 1]{};
+  if (::ConvertInterfaceLuidToAlias(&tun, name, IF_MAX_STRING_SIZE + 1) != NO_ERROR)
+    return false;
+  alias.assign(name);
+  return !alias.empty();
+}
+
+// The static resolvers the fallback wrote, read back from the interface's own
+// key. Not the applied state (dnscache owns that), but the write it made: the
+// confirmation the fallback's log line reports.
+bool ReadInterfaceNameServer(GUID const& guid, bool ipv6, std::wstring& value) {
+  wchar_t guidText[64]{};
+  if (::StringFromGUID2(guid, guidText, 64) <= 0) return false;
+  const std::wstring key =
+      std::wstring(ipv6 ? L"SYSTEM\\CurrentControlSet\\Services\\Tcpip6\\Parameters\\Interfaces\\"
+                        : L"SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\") +
+      guidText;
+  HKEY handle{};
+  if (::RegOpenKeyExW(HKEY_LOCAL_MACHINE, key.c_str(), 0, KEY_READ, &handle) != ERROR_SUCCESS)
+    return false;
+  wchar_t buffer[512]{};
+  DWORD bytes = sizeof(buffer);
+  DWORD type = 0;
+  const LONG read = ::RegQueryValueExW(handle, L"NameServer", nullptr, &type,
+                                       reinterpret_cast<LPBYTE>(buffer), &bytes);
+  ::RegCloseKey(handle);
+  if (read != ERROR_SUCCESS || (type != REG_SZ && type != REG_EXPAND_SZ)) return false;
+  value.assign(buffer);
+  return true;
+}
+
+// SetTunDns's fallback: the same resolvers, through netsh. All or nothing: a
+// list half applied is a resolver set nobody asked for.
+bool SetTunDnsViaNetsh(NET_LUID tun, bool ipv6, std::vector<std::string> const& servers) {
+  if (servers.empty()) return false;
+  std::wstring alias;
+  if (!InterfaceAliasOf(tun, alias)) {
+    LogWarn("dns: netsh fallback ({}) skipped: the tunnel interface has no alias",
+            ipv6 ? "ipv6" : "ipv4");
+    return false;
+  }
+  const std::wstring family = ipv6 ? L"ipv6" : L"ipv4";
+  for (size_t i = 0; i < servers.size(); ++i) {
+    const std::wstring address = Widen(servers[i]);
+    std::wstring command = L"\"" + NetshPath() + L"\" interface " + family + L" ";
+    if (i == 0) {
+      command += L"set dnsservers name=\"" + alias + L"\" source=static address=" + address +
+                 L" register=primary validate=no";
+    } else {
+      command += L"add dnsservers name=\"" + alias + L"\" address=" + address +
+                 L" index=" + std::to_wstring(i + 1) + L" validate=no";
+    }
+    if (!RunAndWait(command)) {
+      LogWarn("dns: netsh fallback ({}) failed on {} (index {})", ipv6 ? "ipv6" : "ipv4",
+              servers[i], i + 1);
+      return false;
+    }
+  }
+  return true;
+}
+
+// ClearTunnelDns's fallback, best effort: the tunnel has no DHCP server, so
+// source=dhcp leaves it with no static resolvers, which is what the clear means.
+bool ClearTunDnsViaNetsh(NET_LUID tun, bool ipv6) {
+  std::wstring alias;
+  if (!InterfaceAliasOf(tun, alias)) return false;
+  const std::wstring family = ipv6 ? L"ipv6" : L"ipv4";
+  if (RunAndWait(L"\"" + NetshPath() + L"\" interface " + family + L" set dnsservers name=\"" +
+                 alias + L"\" source=dhcp validate=no")) {
+    return true;
+  }
+  return RunAndWait(L"\"" + NetshPath() + L"\" interface " + family +
+                    L" delete dnsservers name=\"" + alias + L"\" validate=no");
+}
+
 bool SetTunDns(NET_LUID tun, bool ipv6, const std::vector<std::string>& servers,
                const std::string& search) {
   GUID guid{};
@@ -246,11 +372,23 @@ bool SetTunDns(NET_LUID tun, bool ipv6, const std::vector<std::string>& servers,
   }
   DWORD err = ::SetInterfaceDnsSettings(guid, &settings);
   if (err != NO_ERROR) {
-    // Win10 pre-2004 lacks SetInterfaceDnsSettings; caller should fall back to
-    // the netsh/registry path (plan R6). Surface for diagnostics.
     LogWarn("dns: SetInterfaceDnsSettings ({}) failed: {} (pre-2004? use fallback)",
             ipv6 ? "ipv6" : "ipv4", err);
-    return false;
+    // The fallback the comment above has promised since the API was adopted:
+    // netsh writes the same setting through another path. It is what keeps a
+    // machine whose DNS component refuses the API from losing the whole tunnel
+    // (ERROR_ACCESS_DENIED on Windows 11 24H2 is the case that made this real).
+    if (!SetTunDnsViaNetsh(tun, ipv6, servers)) {
+      LogError("dns: the netsh fallback ({}) failed too; the tunnel has no resolvers",
+               ipv6 ? "ipv6" : "ipv4");
+      return false;
+    }
+    std::wstring written;
+    const bool confirmed = ReadInterfaceNameServer(guid, ipv6, written) && !written.empty();
+    LogWarn("dns: the netsh fallback ({}) set the tunnel's resolvers after the API refused "
+            "them (name server value on the interface: {})",
+            ipv6 ? "ipv6" : "ipv4", confirmed ? "present" : "not found");
+    return true;
   }
   return true;
 }
@@ -697,9 +835,16 @@ void NetworkConfig::ClearTunnelDns(NET_LUID tunLuid) {
     // the resolver in force. Non-null empty strings clear both optional fields.
     PrepareTunnelDnsClearSettings(settings, ipv6, emptyValue);
     const DWORD error = ::SetInterfaceDnsSettings(guid, &settings);
-    if (error != NO_ERROR)
+    if (error != NO_ERROR) {
+      if (ClearTunDnsViaNetsh(tunLuid, ipv6)) {
+        LogWarn("dns: cleared the tunnel's {} resolvers with the netsh fallback after the API "
+                "failed (error={})",
+                ipv6 ? "ipv6" : "ipv4", error);
+        continue;
+      }
       LogWarn("dns: clear tunnel settings failed (family={} error={}); adapter teardown still required",
               ipv6 ? "ipv6" : "ipv4", error);
+    }
   }
 }
 
