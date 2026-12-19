@@ -60,6 +60,18 @@ func runChangeStormsSpec(t *testing.T, spec, source string, signatures ...string
 	}
 }
 
+// The contract, session and peer rows live as long as what they show: a minute
+// of pushes builds none again, and an id selected in Advanced stays selected.
+func TestConnectRowsStayBetweenPushes(t *testing.T) {
+	runChangeStormsSpec(t, "connect-rows-tests.cpp", "ConnectPage.cpp",
+		"void ConnectPage::ApplySessionRows()",
+		"void ConnectPage::AddAdvancedSessionFigures(",
+		"void ConnectPage::ApplyContractsList()",
+		"ConnectPage::ContractRowEntry ConnectPage::BuildContractRow(",
+		"void ConnectPage::UpdateContractRow(",
+		"void ConnectPage::ApplyPeersList()")
+}
+
 // A change of the per-app rules sends the split-tunnel driver the sets with the
 // change in them, and a session's first push the sets it started with.
 func TestAppSplitPushSendsTheSetsAsTheyAre(t *testing.T) {
