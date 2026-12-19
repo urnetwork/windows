@@ -2163,6 +2163,39 @@ void ConnectPage::ApplyKillSwitchNoticeWords() {
                                  : words);
 }
 
+namespace {
+
+// A placement is a DETACH and then an append, and Parent() is not an answer
+// this window can be asked for one: it has come back null while XAML still
+// counted the element as a child (the fold doors' FoldIndexOf carries the same
+// warning), and an Append on such an element is the "Element is already the
+// child of another element" crash that took the whole window down at startup -
+// the kill switch notice is placed once from ConnectPage's wire-up and again
+// from ApplyConnectStatus, and the second placement threw.
+//
+// So the notice's current home is SEARCHED, by identity, over the six panels it
+// can be in (the three panes' bodies, the three slow-pill slots), and identity
+// is the IUnknown view: two accessors of one element can hand out different
+// interface pointers, and only that comparison sees through it.
+bool SameElement(IInspectable const& a, IInspectable const& b) {
+  if (!a || !b) return false;
+  return a.as<winrt::Windows::Foundation::IUnknown>() ==
+         b.as<winrt::Windows::Foundation::IUnknown>();
+}
+
+constexpr uint32_t kNotAChild = static_cast<uint32_t>(-1);
+
+uint32_t IndexOfChild(Panel const& panel, UIElement const& child) {
+  if (!panel || !child) return kNotAChild;
+  auto children = panel.Children();
+  for (uint32_t i = 0; i < children.Size(); ++i) {
+    if (SameElement(children.GetAt(i), child)) return i;
+  }
+  return kNotAChild;
+}
+
+}  // namespace
+
 void ConnectPage::PlaceKillSwitchNotice() {
   if (!killSwitchNotice_ || !slowPill_) return;
   const int panes = slowPillPanes_ != 0 ? slowPillPanes_ : paneCount_;
@@ -2173,11 +2206,17 @@ void ConnectPage::PlaceKillSwitchNotice() {
   // in its slot while it is not
   const bool underPill = slowPill_->Root().Visibility() == Visibility::Visible;
   Controls::Panel host = underPill ? Controls::Panel{pane} : SlowPillHost(panes);
-  if (auto parent = killSwitchNotice_.Parent().try_as<Controls::Panel>(); parent != host) {
-    if (parent) {
-      uint32_t index = 0;
-      if (parent.Children().IndexOf(killSwitchNotice_, index)) parent.Children().RemoveAt(index);
-    }
+  // out of every panel it can be in, then into the one this render wants (see
+  // SameElement: Parent() cannot be trusted for this, and the append throws on
+  // an element XAML still counts as parented)
+  const std::array<Panel, 6> homes = {
+      SlowPillHost(1), SlowPillHost(2), SlowPillHost(3),
+      Panel{w_.ConnectPaneA()}, Panel{w_.ConnectPaneB()}, Panel{w_.ConnectPaneC()}};
+  for (auto const& home : homes) {
+    const uint32_t index = IndexOfChild(home, killSwitchNotice_);
+    if (index != kNotAChild) home.Children().RemoveAt(index);
+  }
+  if (host && IndexOfChild(host, killSwitchNotice_) == kNotAChild) {
     host.Children().Append(killSwitchNotice_);
   }
   if (underPill) {
