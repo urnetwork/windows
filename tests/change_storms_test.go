@@ -60,6 +60,28 @@ func runChangeStormsSpec(t *testing.T, spec, source string, signatures ...string
 	}
 }
 
+// A change of the per-app rules sends the split-tunnel driver the sets with the
+// change in them, and a session's first push the sets it started with.
+func TestAppSplitPushSendsTheSetsAsTheyAre(t *testing.T) {
+	runChangeStormsSpec(t, "app-split-push-tests.cpp", "SdkHost.cpp",
+		"void SdkHost::PushLocalOverrideAppsToDriver()")
+}
+
+// The push answers the controller's word that a set changed: it compares the
+// sets whatever their order, and derives them before it tells. A change of a
+// rule over hosts sends the driver nothing.
+func TestAppSplitPushFollowsTheController(t *testing.T) {
+	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	drawer := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SubscribeDrawer()")
+	provideRequireOrder(t, "SubscribeDrawer", drawer, "blockVc_->addLocalOverrideAppIdsListener(",
+		"[this] { PushLocalOverrideAppsToDriver(); }));")
+	provideRequire(t, "SubscribeDrawer", drawer,
+		"[this](std::optional<urnet::BlockActionOverrideList>) { PublishSplitRules(); }));")
+	// the controller is open before anything asks it, the first push included
+	provideRequireOrder(t, "SubscribeDrawer", drawer, "blockVc_ = device_->openBlockActionViewController();",
+		"PushLocalOverrideAppsToDriver();")
+}
+
 // The identities are a set: any order of the same ones is the same reading.
 func TestProviderIdentitiesAreASet(t *testing.T) {
 	runChangeStormsSpec(t, "provider-identity-tests.cpp", "")

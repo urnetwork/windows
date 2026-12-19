@@ -3364,10 +3364,11 @@ class SdkHost {
   // device stops being the source (a session, or no provider), publishing
   // the unsupported view. A session's own status is never touched.
   void ForgetProviderOnlyExtenderStatus();
-  // Read getLocalOverrideAppIds(), compute {paths, allowlist} (Android inversion:
-  // any include-in-tunnel app => allowlist with the tunnel set, else denylist with
-  // the bypass set), and push to the service -> driver. Called from the override
-  // change listener and the initial drawer snapshot.
+  // Read the block action controller's getLocalOverrideAppIds(), compute {paths,
+  // allowlist} (Android inversion: any include-in-tunnel app => allowlist with the
+  // tunnel set, else denylist with the bypass set), and push to the service ->
+  // driver. Called when the controller tells a change of the sets, and for the
+  // initial drawer snapshot.
   void PushLocalOverrideAppsToDriver();
   // logout or hide: reset caches and push empty snapshots. `sessionEnding` also
   // forgets what a hide keeps (see ClosePresentationLocked).
@@ -3736,6 +3737,9 @@ class SdkHost {
   // Drawer caches (change detection + on-demand snapshots), guarded by
   // drawerMutex_ because the SDK listeners fire on their own threads.
   std::mutex drawerMutex_;
+  // held by one push of the app split sets, over its read and its send; taken
+  // inside mutex_ by the drawer's first push, and alone by a change's
+  std::mutex appSplitPushMutex_;
   std::vector<urnet::ThroughputPoint> lastThroughputPoints_;
   int64_t throughputWindowSeconds_ = 60;
   std::vector<ContractPeerRow> lastContractRows_;

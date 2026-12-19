@@ -6183,10 +6183,11 @@ void SdkHost::SubscribeDrawer() {
   presentationSubs_.push_back(
       blockVc_->addBlockActionStatsListener([this] { PublishBlockStats(); }));
   presentationSubs_.push_back(device_->addBlockActionOverridesChangeListener(
-      [this](std::optional<urnet::BlockActionOverrideList>) {
-        PublishSplitRules();
-        PushLocalOverrideAppsToDriver();  // re-drive the split-tunnel driver on any override change
-      }));
+      [this](std::optional<urnet::BlockActionOverrideList>) { PublishSplitRules(); }));
+  // ...and the apps those rules name re-drive the split-tunnel driver, when the
+  // controller says a set of them changed
+  presentationSubs_.push_back(blockVc_->addLocalOverrideAppIdsListener(
+      [this] { PushLocalOverrideAppsToDriver(); }));
   // the DNS editor's live lookups, the routing decisions' twin, while the
   // editor shows (SetDnsLookupsShown); the open seeds its own list
   if (dnsLookupsShown_.load()) OpenDnsLookupsLocked();
@@ -7323,14 +7324,23 @@ std::string SdkHost::StayingExtenderIp() {
 }
 
 void SdkHost::PushLocalOverrideAppsToDriver() {
-  if (!device_) return;
+  if (!blockVc_) return;
+  // The controller's sets, which it derives from each report of the rules before
+  // it tells. Not the device's: a DeviceRemote getter answers its last read and
+  // starts the next, so the push that answered a change sent the sets from
+  // before it, and a session's first push sent none.
+  //
   // getLocalOverrideAppIds() already inverts: Included = Local (bypass), Excluded =
   // remote (through the tunnel). Android's "inclusions take precedence": any through-
   // tunnel app => ALLOWLIST with the tunnel set; else DENYLIST with the bypass set.
+  //
+  // One push at a time, read and sent: the session's first one and a change's run
+  // on different threads, and the one that ends last has the newest sets.
+  std::scoped_lock pushLock(appSplitPushMutex_);
   std::vector<std::string> paths;
   bool allowlist = false;
   try {
-    if (auto ids = device_->getLocalOverrideAppIds()) {
+    if (auto ids = blockVc_->getLocalOverrideAppIds()) {
       if (ids->Excluded && !ids->Excluded->empty()) {
         paths = *ids->Excluded;   // through-tunnel apps => allowlist keep-set
         allowlist = true;
