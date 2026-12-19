@@ -495,6 +495,14 @@ void Onboarding::Build() {
   headerSlot_ = Border();
   headerSlot_.Width(kHeaderConnectorDip);
   headerSlot_.Height(kHeaderConnectorDip);
+  // the bar draws the mark here while it rests in the header, so it moves with
+  // the bar whatever moves the bar
+  headerConnector_ = Image();
+  headerConnector_.Source(BitmapImage{Uri{kConnector}});
+  headerConnector_.Width(kHeaderConnectorDip);
+  headerConnector_.Height(kHeaderConnectorDip);
+  headerConnector_.Visibility(Visibility::Collapsed);
+  headerSlot_.Child(headerConnector_);
   middle.Children().Append(headerSlot_);
   bubbles_ = StackPanel();
   bubbles_.Orientation(Orientation::Horizontal);
@@ -537,7 +545,8 @@ void Onboarding::Build() {
   flightCanvas_.Children().Append(flyer_);
   host_.Children().Append(flightCanvas_);
   host_.SizeChanged([weak = weak_from_this()](auto const&, auto const&) {
-    if (auto self = weak.lock()) self->ParkFlyer();
+    // a flight's target moved: land it now, in the slot, which follows the layout
+    if (auto self = weak.lock(); self && self->inFlight_) self->LandConnector();
   });
 
   welcome_ = BuildWelcome();
@@ -563,7 +572,7 @@ void Onboarding::ShowStep(int step) {
 
   // the connector: measure where it is leaving from before the page changes
   const bool leavingRoute = previous == 1 && step_ != 1 && visible_;
-  const bool returningToRoute = previous != 1 && step_ == 1 && visible_ && flying_;
+  const bool returningToRoute = previous != 1 && step_ == 1 && visible_ && connectorInHeader_;
   Rect from{};
   if (leavingRoute && heroSlot_) from = SlotRect(heroSlot_);
   if (returningToRoute && headerSlot_) from = SlotRect(headerSlot_);
@@ -629,12 +638,10 @@ void Onboarding::ShowStep(int step) {
   } else if (returningToRoute) {
     PlaceFlyer(from);
     FlyConnector(/*toHeader=*/false);
-  } else if (step_ == 1) {
-    if (routeConnector_) routeConnector_.Visibility(Visibility::Visible);
-    flyer_.Visibility(Visibility::Collapsed);
-    flying_ = false;
   } else {
-    ParkFlyer();
+    // no flight: the mark rests in this page's slot, page 1's route or the bar's
+    connectorInHeader_ = step_ != 1;
+    LandConnector();
   }
   if (step_ == 1) StartTrip();
 }
@@ -695,34 +702,38 @@ void Onboarding::PlaceFlyer(Rect const& rect) {
   flyer_.Width(rect.Width);
   flyer_.Height(rect.Height);
   flyer_.Visibility(Visibility::Visible);
-  flying_ = true;
 }
 
-// After a resize, or a page change without a flight: the connector sits on
-// the header slot, no animation.
-void Onboarding::ParkFlyer() {
-  if (!visible_ || step_ == 1 || !headerSlot_) return;
+// The mark rests in the slot it belongs to, which draws it: page 1's route,
+// or after page 1 the top bar's slot beside the bubbles, so it moves with the
+// bar whatever moves the bar (a resize, the bubbles changing when the offer
+// page drops out). The flyer only carries it between the two.
+void Onboarding::LandConnector() {
   if (flight_) flight_.Stop();
-  const auto target = SlotRect(headerSlot_);
-  if (target.Width <= 0) return;
-  PlaceFlyer(target);
+  inFlight_ = false;
+  flyer_.Visibility(Visibility::Collapsed);
+  if (headerConnector_) {
+    headerConnector_.Visibility(connectorInHeader_ ? Visibility::Visible : Visibility::Collapsed);
+  }
+  if (routeConnector_) {
+    routeConnector_.Visibility(connectorInHeader_ ? Visibility::Collapsed : Visibility::Visible);
+  }
 }
 
 void Onboarding::FlyConnector(bool toHeader) {
+  connectorInHeader_ = toHeader;
+  // the flyer carries the mark until it lands: neither slot draws it meanwhile
   if (routeConnector_) routeConnector_.Visibility(Visibility::Collapsed);
+  if (headerConnector_) headerConnector_.Visibility(Visibility::Collapsed);
   const auto target = toHeader ? SlotRect(headerSlot_) : SlotRect(heroSlot_);
   if (target.Width <= 0 || !animations_) {
-    if (toHeader) {
-      PlaceFlyer(target);
-    } else {
-      flyer_.Visibility(Visibility::Collapsed);
-      flying_ = false;
-      if (routeConnector_) routeConnector_.Visibility(Visibility::Visible);
-    }
+    LandConnector();
     return;
   }
 
   if (flight_) flight_.Stop();
+  inFlight_ = true;
+  const int flight = ++flightCount_;
   flight_ = Storyboard();
   auto animate = [&](hstring const& property, double to) {
     DoubleAnimation animation;
@@ -740,17 +751,12 @@ void Onboarding::FlyConnector(bool toHeader) {
   animate(L"(Canvas.Top)", target.Y);
   animate(L"Width", target.Width);
   animate(L"Height", target.Height);
-  flight_.Completed([weak = weak_from_this(), toHeader](auto const&, auto const&) {
+  flight_.Completed([weak = weak_from_this(), flight](auto const&, auto const&) {
     auto self = weak.lock();
-    if (!self) return;
-    if (toHeader) {
-      self->ParkFlyer();
-    } else {
-      // landed in the route: hand the mark back to the page, under the walker
-      self->flyer_.Visibility(Visibility::Collapsed);
-      self->flying_ = false;
-      if (self->routeConnector_) self->routeConnector_.Visibility(Visibility::Visible);
-    }
+    // landed: the slot draws the mark again (in the route, under the walker);
+    // a flight a newer one replaced lands nothing
+    if (!self || self->flightCount_ != flight) return;
+    self->LandConnector();
   });
   flight_.Begin();
 }
