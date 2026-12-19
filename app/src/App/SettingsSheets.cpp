@@ -3034,7 +3034,11 @@ void PostQuantumIdentitySheet::ApplyIdentity(bool failed,
   }
 
   // Each provider: its client id, and its canonical hash as a row shows it
-  // (the sdk's DisplayHash), never its raw public key.
+  // (the sdk's DisplayHash), never its raw public key. The controller also
+  // tells a rendered identicon, and a read lists the same providers in another
+  // order: the rows stay as they are for both.
+  if (drawnProviders_ && SameProviderIdentityRows(providers, *drawnProviders_)) return;
+  drawnProviders_ = providers;
   providerPanel_.Children().Clear();
   for (auto const& identity : providers) {
     StackPanel row;
