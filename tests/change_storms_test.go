@@ -92,6 +92,12 @@ func TestAppSplitPushSendsTheSetsAsTheyAre(t *testing.T) {
 		"void SdkHost::PushLocalOverrideAppsToDriver()")
 }
 
+// The sets a tunnel starts with are the ones the sdk derives from the same rules.
+func TestAppSplitStartsWithTheSdksSets(t *testing.T) {
+	runChangeStormsSpec(t, "app-split-start-tests.cpp", "SdkHost.cpp",
+		"static void ComputeAppSplit(")
+}
+
 // The push answers the controller's word that a set changed: it compares the
 // sets whatever their order, and derives them before it tells. A change of a
 // rule over hosts sends the driver nothing.

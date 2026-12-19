@@ -4004,8 +4004,12 @@ static void ComputeAppSplit(const urnet::BlockActionOverrideList& overrides,
   std::vector<std::string> bypass, tunnel;
   for (const auto& over : overrides) {
     if (!over.AppIds || over.AppIds->empty()) continue;
-    std::vector<std::string>& dst =
-        (over.RouteOverride && over.RouteOverride->Local) ? bypass : tunnel;
+    // As the sdk derives them: a rule with no route says nothing of the tunnel,
+    // and a pin holds an app to one exit inside it. Counted as through the
+    // tunnel, either kept only its own apps in the tunnel and let all others out.
+    if (!over.RouteOverride) continue;
+    if (over.RouteOverride->Pin && !over.RouteOverride->Local) continue;
+    std::vector<std::string>& dst = over.RouteOverride->Local ? bypass : tunnel;
     for (const auto& id : *over.AppIds) dst.push_back(id);
   }
   if (!tunnel.empty()) { paths = tunnel; allowlist = true; }
