@@ -518,6 +518,7 @@
     <ClInclude Include="WorldTopology.h" />
     <ClInclude Include="ProviderLocations.h" />
     <ClInclude Include="PostQuantumIdentity.h" />
+    <ClInclude Include="ProviderIdentityRow.h" />
     <ClInclude Include="IdenticonImage.h" />
     <ClInclude Include="ProviderGlobe.h" />
     <ClInclude Include="ProviderLocationsSheet.h" />

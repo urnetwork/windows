@@ -691,6 +691,8 @@ class PostQuantumIdentitySheet
   // enabled only once there is a hash to put on the clipboard
   winrt::Microsoft::UI::Xaml::Controls::Button copyHash_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel providerPanel_{nullptr};
+  // the providers providerPanel_ shows; nullopt before the first read
+  std::optional<std::vector<ProviderIdentityRow>> drawnProviders_;
   winrt::Microsoft::UI::Xaml::Controls::TextBlock statusText_{nullptr};
   std::string hash_;
 };

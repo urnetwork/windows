@@ -4008,8 +4008,12 @@ static void ComputeAppSplit(const urnet::BlockActionOverrideList& overrides,
   std::vector<std::string> bypass, tunnel;
   for (const auto& over : overrides) {
     if (!over.AppIds || over.AppIds->empty()) continue;
-    std::vector<std::string>& dst =
-        (over.RouteOverride && over.RouteOverride->Local) ? bypass : tunnel;
+    // As the sdk derives them: a rule with no route says nothing of the tunnel,
+    // and a pin holds an app to one exit inside it. Counted as through the
+    // tunnel, either kept only its own apps in the tunnel and let all others out.
+    if (!over.RouteOverride) continue;
+    if (over.RouteOverride->Pin && !over.RouteOverride->Local) continue;
+    std::vector<std::string>& dst = over.RouteOverride->Local ? bypass : tunnel;
     for (const auto& id : *over.AppIds) dst.push_back(id);
   }
   if (!tunnel.empty()) { paths = tunnel; allowlist = true; }
@@ -5512,6 +5516,8 @@ bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {
     // presence listener below reports on it. So does the client limit feed.
     BeginTransportDelay(generation, device_->handle());
     BeginClientLimit(generation, device_->handle());
+    // and the sharing limits', which are known from its first sync
+    BeginProvideShare(generation);
     // and the exit filter status (the Advanced settings' word on the exits)
     BeginExitFilterStatus(generation, device_->handle());
     // and the hotspot proxy's join notification (its listener is below)
@@ -5552,6 +5558,7 @@ bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {
       // and so is the client limit feed: down, the last readout may be a hold
       // that has ended since
       NoteClientLimitRemote(generation, remoteConnected);
+      NoteProvideShareRemote(generation, remoteConnected);
       if (onRemoteChanged_) onRemoteChanged_(remoteConnected);
     };
     subs_.push_back(device_->addRemoteChangeListener(remoteChanged));
@@ -6187,10 +6194,11 @@ void SdkHost::SubscribeDrawer() {
   presentationSubs_.push_back(
       blockVc_->addBlockActionStatsListener([this] { PublishBlockStats(); }));
   presentationSubs_.push_back(device_->addBlockActionOverridesChangeListener(
-      [this](std::optional<urnet::BlockActionOverrideList>) {
-        PublishSplitRules();
-        PushLocalOverrideAppsToDriver();  // re-drive the split-tunnel driver on any override change
-      }));
+      [this](std::optional<urnet::BlockActionOverrideList>) { PublishSplitRules(); }));
+  // ...and the apps those rules name re-drive the split-tunnel driver, when the
+  // controller says a set of them changed
+  presentationSubs_.push_back(blockVc_->addLocalOverrideAppIdsListener(
+      [this] { PushLocalOverrideAppsToDriver(); }));
   // the DNS editor's live lookups, the routing decisions' twin, while the
   // editor shows (SetDnsLookupsShown); the open seeds its own list
   if (dnsLookupsShown_.load()) OpenDnsLookupsLocked();
@@ -6321,8 +6329,8 @@ void SdkHost::SubscribeDrawer() {
   // device process too old to have the listener keeps its session and answers
   // the getter.
   presentationSubs_.push_back(device_->addProvideShareStatusChangeListener(
-      [this](std::optional<urnet::ProvideShareStatus> status) {
-        if (onProvideShareStatus_) onProvideShareStatus_(std::move(status));
+      [this, generation = sessionGeneration_](std::optional<urnet::ProvideShareStatus> status) {
+        NoteProvideShareStatus(generation, std::move(status));
       }));
   // The view controller behind the account section (K6, K7). Opened with the
   // rest of the drawer so its lifetime is the session's, and deliberately NOT
@@ -6343,6 +6351,9 @@ void SdkHost::SubscribeDrawer() {
   // provider stats until it samples, and notifies only after its second sample.
   PublishThroughput(DeviceHasProviderStatsLocked());
   PublishContractRows();
+  // The controller read the window as it opened, and its listener hears changes
+  // only: a hide emptied the page's list, and the same providers are no change.
+  PublishProviderLocations();
   PublishBlockActions();
   PublishBlockStats();
   PublishSplitRules();
@@ -6372,8 +6383,9 @@ void SdkHost::SubscribeDrawer() {
   }
   if (onProvideShareStatus_) {
     static std::atomic<bool> loggedProvideShareStatus{false};
-    onProvideShareStatus_(ReadSdkList(loggedProvideShareStatus, "getProvideShareStatus",
-                                      [&] { return device_->getProvideShareStatus(); }));
+    NoteProvideShareStatus(sessionGeneration_,
+                           ReadSdkList(loggedProvideShareStatus, "getProvideShareStatus",
+                                       [&] { return device_->getProvideShareStatus(); }));
   }
 }
 
@@ -7327,14 +7339,23 @@ std::string SdkHost::StayingExtenderIp() {
 }
 
 void SdkHost::PushLocalOverrideAppsToDriver() {
-  if (!device_) return;
+  if (!blockVc_) return;
+  // The controller's sets, which it derives from each report of the rules before
+  // it tells. Not the device's: a DeviceRemote getter answers its last read and
+  // starts the next, so the push that answered a change sent the sets from
+  // before it, and a session's first push sent none.
+  //
   // getLocalOverrideAppIds() already inverts: Included = Local (bypass), Excluded =
   // remote (through the tunnel). Android's "inclusions take precedence": any through-
   // tunnel app => ALLOWLIST with the tunnel set; else DENYLIST with the bypass set.
+  //
+  // One push at a time, read and sent: the session's first one and a change's run
+  // on different threads, and the one that ends last has the newest sets.
+  std::scoped_lock pushLock(appSplitPushMutex_);
   std::vector<std::string> paths;
   bool allowlist = false;
   try {
-    if (auto ids = device_->getLocalOverrideAppIds()) {
+    if (auto ids = blockVc_->getLocalOverrideAppIds()) {
       if (ids->Excluded && !ids->Excluded->empty()) {
         paths = *ids->Excluded;   // through-tunnel apps => allowlist keep-set
         allowlist = true;
@@ -8624,6 +8645,25 @@ void SdkHost::SetProvideExtenderPortMapping(bool on) {
   });
 }
 
+void SdkHost::BeginProvideShare(std::uint64_t generation) {
+  std::scoped_lock lock(provideShareMutex_);
+  provideShareFeed_.Begin(generation);
+}
+
+void SdkHost::NoteProvideShareStatus(std::uint64_t generation,
+                                     std::optional<urnet::ProvideShareStatus> status) {
+  std::scoped_lock lock(provideShareMutex_);
+  if (!provideShareFeed_.Tell(generation, std::move(status))) return;
+  if (onProvideShareStatus_) onProvideShareStatus_(provideShareFeed_.Told());
+}
+
+void SdkHost::NoteProvideShareRemote(std::uint64_t generation, bool remoteConnected) {
+  if (!remoteConnected) return;
+  std::scoped_lock lock(provideShareMutex_);
+  if (!provideShareFeed_.Synced(generation)) return;
+  if (onProvideShareStatus_) onProvideShareStatus_(provideShareFeed_.Told());
+}
+
 void SdkHost::SetProvideShareLimits(std::optional<int64_t> maxBytesPerSecond,
                                     std::optional<int64_t> monthlyByteCount) {
   PostWrite("set provide share limits", [this, maxBytesPerSecond, monthlyByteCount] {
@@ -8631,19 +8671,14 @@ void SdkHost::SetProvideShareLimits(std::optional<int64_t> maxBytesPerSecond,
     // no session, no device to keep them: the pickers are hidden then
     if (!device_) return;
     try {
-      // Both limits go in one write, so the one not chosen is the device's,
-      // read here after every write before this one (a write still queued for
-      // the device process reads back as its value), never the page's copy.
-      std::optional<urnet::ProvideShareLimits> limits = device_->getProvideShareLimits();
-      if (!limits) limits = urnet::ProvideShareLimits{};
-      if (maxBytesPerSecond) limits->max_bytes_per_second = *maxBytesPerSecond;
-      if (monthlyByteCount) limits->monthly_byte_count = *monthlyByteCount;
-      // The device keeps them in its space and applies them at once, and its
-      // status listener tells the page; detached, the DeviceRemote queues them
-      // for the next sync.
-      device_->setProvideShareLimits(limits);
-      LogInfo("sdkhost: provide share limits set: {} bytes per second, {} bytes a month",
-              limits->max_bytes_per_second, limits->monthly_byte_count);
+      // The one not chosen stays as the device has it. It keeps them in its
+      // space and applies them at once, and its status listener tells the page;
+      // detached, the DeviceRemote holds the change for the next sync.
+      if (maxBytesPerSecond) device_->setProvideShareMaxBytesPerSecond(*maxBytesPerSecond);
+      if (monthlyByteCount) device_->setProvideShareMonthlyByteCount(*monthlyByteCount);
+      LogInfo("sdkhost: provide share limit set: {} {}",
+              maxBytesPerSecond.value_or(monthlyByteCount.value_or(0)),
+              maxBytesPerSecond ? "bytes per second" : "bytes a month");
     } catch (const std::exception& e) {
       LogWarn("sdkhost: set provide share limits failed: {}", e.what());
     }
@@ -11539,6 +11574,8 @@ void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {
   EndTransportDelay();
   // The client limit feed the same way: no session, no hold to show.
   EndClientLimit();
+  // nor any sharing limits: a status still in flight finds its session gone
+  BeginProvideShare(0);
   // the exit filter status the same: no session, nothing to say of its exits
   EndExitFilterStatus();
   // and the join notification: a join still in flight finds its session gone

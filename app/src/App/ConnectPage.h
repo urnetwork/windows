@@ -16,6 +16,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include <winrt/Microsoft.UI.Dispatching.h>
@@ -366,6 +367,8 @@ class ConnectPage {
   //                     ApplySplitRulesList   one row per split rule
   void ApplyConnectionsList(bool resetScroll = false);
   void ApplySessionRows();
+  // Advanced Mode's two rows after them, label and value
+  void AddAdvancedSessionFigures(std::vector<std::pair<winrt::hstring, winrt::hstring>>& figures);
 
   // ---- the connections filter row + relative time ---------------------------
   // The verdict filter: the same three-way verdict the rows print (blocked /
@@ -588,6 +591,15 @@ class ConnectPage {
   // window is presenting, because a background poll for a pane nobody is looking
   // at is the cost of the feature with none of the value.
   winrt::fire_and_forget RefreshExitRouting();
+  // One contract's row as it stands on screen, in display order, keyed by its
+  // peer's client id: a push updates the dot and the figures in place, and a
+  // selection made in an Advanced row's id stays.
+  struct ContractRowEntry {
+    std::string clientId;
+    urnw::kit::PaneListRow row;
+  };
+  ContractRowEntry BuildContractRow(std::string const& clientId);
+  void UpdateContractRow(ContractRowEntry const& entry, urnw::ContractPeerRow const& peer);
   void ApplyContractsList();
   void ApplySplitRulesList();
   //   connect pane   ApplyPeersList  the other devices on this network. It is
@@ -705,6 +717,13 @@ class ConnectPage {
   // the last peer snapshot, for the connect pane's list (ApplyPeerCount already
   // receives it; before R3 only its COUNT was ever drawn)
   std::optional<urnet::NetworkPeerList> peers_;
+  // what PeersHost shows: the peers, or the sentence in their place. Unset
+  // before the first draw.
+  struct DrawnPeers {
+    std::optional<urnet::NetworkPeerList> peers;
+    winrt::hstring sentence;
+  };
+  std::optional<DrawnPeers> drawnPeers_;
 
   // the hero canvas (UI thread only; stepped from chartTimer_)
   std::unique_ptr<urnw::ConnectCanvas> canvas_;
@@ -732,6 +751,12 @@ class ConnectPage {
   urnw::FreeRefreshTicker balanceRefreshTicker_;  // the banner's countdown
   uint32_t chartTickCount_ = 0;
   std::vector<urnw::ContractPeerRow> contractRows_;
+  // ContractsHost's rows (none while it holds the sentence), and the mode they
+  // were built for
+  std::vector<ContractRowEntry> contractRowEntries_;
+  bool contractRowEntriesAdvanced_ = false;
+  // SessionRowsHost's rows, in order
+  std::vector<urnw::kit::PaneKeyValueRow> sessionRows_;
   std::vector<urnw::BlockActionItem> blockActions_;
   // The globe sheet's two feeds, cached here rather than read on open: both are
   // signal-only pushes from SdkHost, so the sheet has to be able to come up on

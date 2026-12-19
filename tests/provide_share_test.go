@@ -86,7 +86,7 @@ func TestProvideShareWiring(t *testing.T) {
 	subscribe := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SubscribeDrawer() {")
 	provideRequire(t, "SdkHost::SubscribeDrawer", subscribe,
 		"presentationSubs_.push_back(device_->addProvideShareStatusChangeListener(",
-		"if (onProvideShareStatus_) onProvideShareStatus_(std::move(status));",
+		"NoteProvideShareStatus(generation, std::move(status));",
 		`ReadSdkList(loggedProvideShareStatus, "getProvideShareStatus",`)
 	provideRequireOrder(t, "SdkHost::SubscribeDrawer", subscribe,
 		"device_->addProvideShareStatusChangeListener(", "device_->getProvideShareStatus()")
@@ -98,10 +98,8 @@ func TestProvideShareWiring(t *testing.T) {
 		regexp.QuoteMeta(`PostWrite("set provide share limits",`),
 		regexp.QuoteMeta("std::scoped_lock lock(mutex_);"),
 		regexp.QuoteMeta("if (!device_) return;"),
-		regexp.QuoteMeta("device_->getProvideShareLimits();"),
-		regexp.QuoteMeta("if (maxBytesPerSecond) limits->max_bytes_per_second = *maxBytesPerSecond;"),
-		regexp.QuoteMeta("if (monthlyByteCount) limits->monthly_byte_count = *monthlyByteCount;"),
-		regexp.QuoteMeta("device_->setProvideShareLimits(limits);"))
+		regexp.QuoteMeta("if (maxBytesPerSecond) device_->setProvideShareMaxBytesPerSecond(*maxBytesPerSecond);"),
+		regexp.QuoteMeta("if (monthlyByteCount) device_->setProvideShareMonthlyByteCount(*monthlyByteCount);"))
 	header := stripComments(readAppSource(t, "SdkHost.h"))
 	provideRequire(t, "SdkHost.h", header,
 		"void SetProvideShareStatusHandler(ProvideShareStatusHandler h) {",

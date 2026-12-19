@@ -42,6 +42,7 @@
 #include "NetworkCountryWatch.h"
 #include "PostQuantumIdentity.h"
 #include "ProvideLifecycle.h"
+#include "ProvideSharePresentation.h"
 #include "ProviderLocations.h"
 #include "ProviderStatusPresentation.h"
 #include "ReengageInApp.h"
@@ -2301,14 +2302,14 @@ class SdkHost {
   void SetProvideExtenderPortMapping(bool on);
   // The sharing limits (sdk provide_share.go; owner, 2026-11-28), the provide
   // group's two pickers: the maximum sharing speed in bytes per second and the
-  // monthly data limit in bytes, 0 for no limit. Written together through the
+  // monthly data limit in bytes, 0 for no limit. Written through the
   // session's device, which keeps them in its space, where the provider-only
   // device reads them too, and applies them at once; while the device process
   // is out of contact the DeviceRemote queues them for the next sync. A limit
-  // passed as nullopt stays as the device holds it, read on the write worker
-  // just before the write, so a limit the cli set since the page's last status
-  // is kept. With no session nothing is written: the pickers show only over a
-  // session's status.
+  // passed as nullopt stays as the device holds it, which the sdk sees to
+  // (setProvideShareMaxBytesPerSecond). With no session nothing is written: the
+  // pickers show only over a session's status, from its first sync on
+  // (provideshare::LimitsFeed).
   void SetProvideShareLimits(std::optional<int64_t> maxBytesPerSecond,
                              std::optional<int64_t> monthlyByteCount);
   // The Hotspot proxy sheet's writes (sdk hotspot_proxy.go, PROXY-DEVICES.md),
@@ -3368,10 +3369,11 @@ class SdkHost {
   // device stops being the source (a session, or no provider), publishing
   // the unsupported view. A session's own status is never touched.
   void ForgetProviderOnlyExtenderStatus();
-  // Read getLocalOverrideAppIds(), compute {paths, allowlist} (Android inversion:
-  // any include-in-tunnel app => allowlist with the tunnel set, else denylist with
-  // the bypass set), and push to the service -> driver. Called from the override
-  // change listener and the initial drawer snapshot.
+  // Read the block action controller's getLocalOverrideAppIds(), compute {paths,
+  // allowlist} (Android inversion: any include-in-tunnel app => allowlist with the
+  // tunnel set, else denylist with the bypass set), and push to the service ->
+  // driver. Called when the controller tells a change of the sets, and for the
+  // initial drawer snapshot.
   void PushLocalOverrideAppsToDriver();
   // logout or hide: reset caches and push empty snapshots. `sessionEnding` also
   // forgets what a hide keeps (see ClosePresentationLocked).
@@ -3740,6 +3742,9 @@ class SdkHost {
   // Drawer caches (change detection + on-demand snapshots), guarded by
   // drawerMutex_ because the SDK listeners fire on their own threads.
   std::mutex drawerMutex_;
+  // held by one push of the app split sets, over its read and its send; taken
+  // inside mutex_ by the drawer's first push, and alone by a change's
+  std::mutex appSplitPushMutex_;
   std::vector<urnet::ThroughputPoint> lastThroughputPoints_;
   int64_t throughputWindowSeconds_ = 60;
   std::vector<ContractPeerRow> lastContractRows_;
@@ -4562,6 +4567,17 @@ class SdkHost {
   DnsSettingsHandler onDnsSettings_;
   DnsStatusHandler onDnsStatus_;
   ProvideShareStatusHandler onProvideShareStatus_;
+  // The sharing limits' status, and whether this session's limits are known
+  // (provideshare::LimitsFeed). A leaf lock: the status comes on an sdk thread,
+  // and the handler, called under it, only posts to the UI queue.
+  mutable std::mutex provideShareMutex_;
+  provideshare::LimitsFeed<urnet::ProvideShareStatus> provideShareFeed_;
+  // A session's feed begins (BootstrapSession, mutex_ held); 0 is none
+  // (TeardownSessionLocked).
+  void BeginProvideShare(std::uint64_t generation);
+  void NoteProvideShareStatus(std::uint64_t generation,
+                              std::optional<urnet::ProvideShareStatus> status);
+  void NoteProvideShareRemote(std::uint64_t generation, bool remoteConnected);
   BlockerEnabledHandler onBlockerEnabled_;
   TransportDistributionHandler onTransportDistribution_;
   ExtenderStatusHandler onExtenderStatus_;

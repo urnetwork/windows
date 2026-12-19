@@ -377,6 +377,8 @@ void ConnectPage::ApplyStrings() {
   w_.SessionEmptyText().Text(Loc("contracts_appear_connected"));
   ApplySessionCardsVisibility(connected_);
   ApplySessionRows();
+  // a contract's row is named once, as it is built: the next push builds them
+  contractRowEntries_.clear();
   // Each tappable card is a Button now, so it has an automation peer — but with
   // no explicit name UIA falls back to concatenating the entire content
   // subtree, which for the DNS card is nine TextBlocks read as one run-on
@@ -3614,10 +3616,11 @@ void ConnectPage::ApplyPaneCBodyHeight() {
 // prose lines inside the hero card; a figure belongs in a column beside its
 // label, on the same rhythm as every other figure on the pane.
 void ConnectPage::ApplySessionRows() {
-  auto host = w_.SessionRowsHost();
-  host.Children().Clear();
-  auto add = [&host](winrt::hstring const& key, std::string const& value) {
-    host.Children().Append(urnw::kit::MakePaneKeyValueRow(key, H(value)).root);
+  // Every stats push and block count lands here, several a second while traffic
+  // moves, so the rows stay and a figure that moved is written in place.
+  std::vector<std::pair<winrt::hstring, winrt::hstring>> figures;
+  auto add = [&figures](winrt::hstring const& key, std::string const& value) {
+    figures.emplace_back(key, H(value));
   };
   const std::string idle = "—";  // an em dash: "no session", not "zero"
   add(Loc("remote"), statsConnected_
@@ -3629,7 +3632,35 @@ void ConnectPage::ApplySessionRows() {
   add(Loc("allowed"), urnw::FormatCountCompact(allowedCount_));
   add(Loc("blocked"), urnw::FormatCountCompact(blockedCount_));
   add(Loc("connections"), urnw::FormatCountCompact(static_cast<int64_t>(blockActions_.size())));
-  if (!advancedMode_) return;
+  if (advancedMode_) AddAdvancedSessionFigures(figures);
+  auto host = w_.SessionRowsHost();
+  bool sameRows = figures.size() == sessionRows_.size();
+  for (size_t i = 0; sameRows && i < figures.size(); ++i) {
+    sameRows = sessionRows_[i].key.Text() == figures[i].first;
+  }
+  if (!sameRows) {
+    host.Children().Clear();
+    sessionRows_.clear();
+    for (auto const& [key, value] : figures) {
+      auto row = urnw::kit::MakePaneKeyValueRow(key, value);
+      host.Children().Append(row.root);
+      sessionRows_.push_back(row);
+    }
+    return;
+  }
+  for (size_t i = 0; i < figures.size(); ++i) {
+    auto const& [key, value] = figures[i];
+    auto const& shown = sessionRows_[i].value;
+    if (shown.Text() == value) continue;
+    shown.Text(value);
+    // the name the row was built with says both halves (kit::MakePaneKeyValueRow)
+    winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(
+        shown, hstring{std::wstring{key} + L", " + std::wstring{value}});
+  }
+}
+
+void ConnectPage::AddAdvancedSessionFigures(
+    std::vector<std::pair<winrt::hstring, winrt::hstring>>& figures) {
   // ---- the Advanced reading of the same group (D5) --------------------------
   // Two rows a Normal user has no use for and an operator cannot work without.
   //
@@ -3646,15 +3677,10 @@ void ConnectPage::ApplySessionRows() {
   // `raw` is the last applied push's (ApplyStats): a snapshot read here ran the
   // DeviceRemote getters on this thread, three times per render.
   const std::string& raw = rawConnectionStatus_;
-  host.Children().Append(
-      urnw::kit::MakePaneKeyValueRow(Adv("adv_raw_status", L"Raw status"),
-                                     raw.empty() ? Adv("adv_none", L"none") : H(raw))
-          .root);
-  host.Children().Append(
-      urnw::kit::MakePaneKeyValueRow(
-          Adv("adv_exits", L"Exits"),
-          H(urnw::FormatCountCompact(static_cast<int64_t>(exits_.size()))))
-          .root);
+  figures.emplace_back(Adv("adv_raw_status", L"Raw status"),
+                       raw.empty() ? Adv("adv_none", L"none") : H(raw));
+  figures.emplace_back(Adv("adv_exits", L"Exits"),
+                       H(urnw::FormatCountCompact(static_cast<int64_t>(exits_.size()))));
 }
 
 // ---- D5: the connection inspector ------------------------------------------
@@ -4418,55 +4444,118 @@ void ConnectPage::ApplyAdvancedMode(bool on) {
 }
 
 // One row per contract peer: which peer, and how much has moved each way.
+//
+// Incremental, as the activity list is (ApplyConnectionsList): the feed pushes
+// about once a second while bytes move, and a rebuild dropped the selection a
+// user had just made in an Advanced row's id before they could copy it.
 void ConnectPage::ApplyContractsList() {
   auto host = w_.ContractsHost();
-  host.Children().Clear();
+  // The sentence in the rows' place, and the mode (a row's id is whole and
+  // selectable only in Advanced), are the changes an update in place cannot make.
+  if (contractRows_.empty() || contractRowEntries_.empty() ||
+      contractRowEntriesAdvanced_ != advancedMode_) {
+    host.Children().Clear();
+    contractRowEntries_.clear();
+    contractRowEntriesAdvanced_ = advancedMode_;
+  }
   if (contractRows_.empty()) {
     // still a ROW, on the same grid — an empty group must not become a hole
     auto row = urnw::kit::MakePaneKeyValueRow(Loc("contracts_appear_connected"), {}, 34);
     host.Children().Append(row.root);
     return;
   }
-  for (auto const& peer : contractRows_) {
-    auto row = urnw::kit::MakePaneListRow(36);
-    const bool active = 0 < peer.lastActivityMillis && !peer.closing;
-    row.dot.Fill(urnw::colors::MakeBrush(active ? urnw::colors::kUrGreen
-                                                : urnw::colors::kTextFaint));
-    // D5: Advanced shows the WHOLE client id and lets it be selected. The
-    // elision exists because a 36-character uuid does not fit a 380dip pane —
-    // but the operator who turned Advanced Mode on is the one person who needs
-    // the other 24 characters, and truncating them means opening a sheet to
-    // read a value that is already on screen.
-    row.title.Text(H(advancedMode_ ? peer.clientId : ShortId(peer.clientId)));
-    if (advancedMode_) {
-      row.title.IsTextSelectionEnabled(true);
-      row.title.TextTrimming(winrt::Microsoft::UI::Xaml::TextTrimming::CharacterEllipsis);
-    }
-    row.meta.Text(H("↑ " + urnw::FormatByteCountCompact(peer.sendByteCount) + "   ↓ " +
-                    urnw::FormatByteCountCompact(peer.receiveByteCount)));
-    winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(
-        row.root, hstring{std::wstring{Loc("contract")} + L", " + H(peer.clientId)});
-    host.Children().Append(row.root);
+  // The rows of peers no longer listed, back to front so the Children() indices
+  // stay valid as they come out.
+  for (size_t i = contractRowEntries_.size(); 0 < i--;) {
+    const bool stays = std::any_of(
+        contractRows_.begin(), contractRows_.end(), [&](urnw::ContractPeerRow const& peer) {
+          return peer.clientId == contractRowEntries_[i].clientId;
+        });
+    if (stays) continue;
+    host.Children().RemoveAt(static_cast<uint32_t>(i));
+    contractRowEntries_.erase(contractRowEntries_.begin() + static_cast<ptrdiff_t>(i));
   }
+  // The feed's order: the row already there, moved up, or a new one.
+  for (size_t i = 0; i < contractRows_.size(); ++i) {
+    auto const& peer = contractRows_[i];
+    size_t at = i;
+    while (at < contractRowEntries_.size() && contractRowEntries_[at].clientId != peer.clientId) {
+      ++at;
+    }
+    if (at == contractRowEntries_.size()) {
+      ContractRowEntry entry = BuildContractRow(peer.clientId);
+      host.Children().InsertAt(static_cast<uint32_t>(i), entry.row.root);
+      contractRowEntries_.insert(contractRowEntries_.begin() + static_cast<ptrdiff_t>(i),
+                                 std::move(entry));
+    } else if (at != i) {
+      ContractRowEntry entry = std::move(contractRowEntries_[at]);
+      contractRowEntries_.erase(contractRowEntries_.begin() + static_cast<ptrdiff_t>(at));
+      host.Children().RemoveAt(static_cast<uint32_t>(at));
+      host.Children().InsertAt(static_cast<uint32_t>(i), entry.row.root);
+      contractRowEntries_.insert(contractRowEntries_.begin() + static_cast<ptrdiff_t>(i),
+                                 std::move(entry));
+    }
+    UpdateContractRow(contractRowEntries_[i], peer);
+  }
+}
+
+// What a contract's row keeps for as long as its peer is listed.
+ConnectPage::ContractRowEntry ConnectPage::BuildContractRow(std::string const& clientId) {
+  ContractRowEntry entry{clientId, urnw::kit::MakePaneListRow(36)};
+  auto const& row = entry.row;
+  // D5: Advanced shows the WHOLE client id and lets it be selected. The
+  // elision exists because a 36-character uuid does not fit a 380dip pane —
+  // but the operator who turned Advanced Mode on is the one person who needs
+  // the other 24 characters, and truncating them means opening a sheet to
+  // read a value that is already on screen.
+  row.title.Text(H(advancedMode_ ? clientId : ShortId(clientId)));
+  if (advancedMode_) {
+    row.title.IsTextSelectionEnabled(true);
+    row.title.TextTrimming(winrt::Microsoft::UI::Xaml::TextTrimming::CharacterEllipsis);
+  }
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(
+      row.root, hstring{std::wstring{Loc("contract")} + L", " + H(clientId)});
+  return entry;
+}
+
+// What moves: the dot and the two byte counts.
+void ConnectPage::UpdateContractRow(ContractRowEntry const& entry,
+                                    urnw::ContractPeerRow const& peer) {
+  const bool active = 0 < peer.lastActivityMillis && !peer.closing;
+  entry.row.dot.Fill(urnw::colors::MakeBrush(active ? urnw::colors::kUrGreen
+                                                    : urnw::colors::kTextFaint));
+  entry.row.meta.Text(H("↑ " + urnw::FormatByteCountCompact(peer.sendByteCount) + "   ↓ " +
+                        urnw::FormatByteCountCompact(peer.receiveByteCount)));
 }
 
 // The connect pane's list: the other devices on this network. This feed already
 // arrived on every peers push and only its COUNT was ever drawn.
+//
+// Every stats push runs it (ApplyPeerCount), once a second and more while traffic
+// moves, so it draws only what changed: the same peers, in whatever order they
+// came, and the same sentence leave the rows alone.
 void ConnectPage::ApplyPeersList() {
+  const bool listed = peers_ && !peers_->empty();
+  // What the line under the connect button says, so the two never disagree:
+  // discovery disabled, or how many devices are online (none of them
+  // provides, or this list would hold it).
+  const hstring sentence =
+      listed ? hstring{}
+      : PeerDiscoveryLive(peerLine_)
+          ? hstring{urnw::Plural("network_peer_count", peerLine_.connectedPeerCount)}
+          : Loc("peer_discovery_disabled");
+  if (drawnPeers_ && sentence == drawnPeers_->sentence &&
+      urnw::SamePeerFeed(peers_, drawnPeers_->peers)) {
+    return;
+  }
+  drawnPeers_ = DrawnPeers{peers_, sentence};
   auto host = w_.PeersHost();
   host.Children().Clear();
   const int64_t count = peers_ ? static_cast<int64_t>(peers_->size()) : 0;
   w_.PeersGroupCount().Text(count == 0 ? hstring{L""}
                                        : H(urnw::FormatCountCompact(count)));
-  if (!peers_ || peers_->empty()) {
-    // What the line under the connect button says, so the two never disagree:
-    // discovery disabled, or how many devices are online (none of them
-    // provides, or this list would hold it).
-    const hstring empty =
-        PeerDiscoveryLive(peerLine_)
-            ? hstring{urnw::Plural("network_peer_count", peerLine_.connectedPeerCount)}
-            : Loc("peer_discovery_disabled");
-    auto row = urnw::kit::MakePaneKeyValueRow(empty, {}, 34);
+  if (!listed) {
+    auto row = urnw::kit::MakePaneKeyValueRow(sentence, {}, 34);
     host.Children().Append(row.root);
     return;
   }
@@ -5223,8 +5312,9 @@ winrt::fire_and_forget ConnectPage::ShowProviderLocationsSheet() {
   try {
     providerLocationsSheet_ =
         urnw::ProviderLocationsSheet::Create(self->Content().XamlRoot(), Sdk());
-    // seeded from the CACHE, not a getter: the locations feed is signal-only, so
-    // the rows the sheet should open on are the ones the last push left here
+    // seeded from the host's CACHE, not a getter: the rows the sheet should open
+    // on are the last ones published, also to a page that was not built yet
+    providerLocations_ = Sdk().CurrentProviderLocations();
     providerLocationsSheet_->Update(providerLocations_, peerLine_.remoteConnected);
     // seed the badge set from the current snapshot so open-while-connected shows
     // badges immediately, not only after the next identity change

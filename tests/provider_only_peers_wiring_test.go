@@ -167,7 +167,7 @@ func TestProviderOnlyPeersRejectsUnfilteredOrStaleRows(t *testing.T) {
 	}, "a peer that does not provide is listed")
 	requirePeerLocationFailure(t, func(source string) string {
 		return replaceStatsPublishOnce(t, source,
-			"        a[i].DeviceName != b[i].DeviceName || a[i].DeviceSpec != b[i].DeviceSpec) {",
-			"        a[i].DeviceSpec != b[i].DeviceSpec) {")
+			"                  x.DeviceName == y.DeviceName && x.DeviceSpec == y.DeviceSpec;",
+			"                  x.DeviceSpec == y.DeviceSpec;")
 	}, "a renamed peer is not pushed")
 }
