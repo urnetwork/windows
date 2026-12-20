@@ -31,6 +31,7 @@
 #include "BalanceGate.h"
 #include "Config.h"
 #include "BittensorWalletFlow.h"
+#include "ConnectionRegionSheet.h"  // RegionDisplayName: the lookup the location rows name a country with
 #include "Ids.h"
 #include "Localization.h"
 #include "Log.h"
@@ -846,6 +847,14 @@ bool SdkHost::Initialize() {
     // at once, and an extender dial under a name the network refuses holds
     // that extender's address for minutes.
     StartNetworkCountryWatch();
+    // The location searches find a country by the name the rows show
+    // (LocationSheets.cpp LocationName): the sdk matches a search against the
+    // rows' own lookup, RegionDisplayName, beside the server's English names.
+    // Process-wide, before any list opens. The sdk calls it from its own
+    // threads; RegionDisplayName answers "" for anything it cannot name.
+    urnet::setCountryNamer([](std::string countryCode) {
+      return Narrow(RegionDisplayName(connection_region::Lower(countryCode)));
+    });
     spaceManager_ =
         urnet::newNetworkSpaceManager(Narrow(SdkStorageDir(false).wstring()));
     // The legacy official space is re-keyed BEFORE the bundled space is
