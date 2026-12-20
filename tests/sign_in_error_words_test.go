@@ -85,7 +85,9 @@ func TestSignInErrorWordsLoginSteps(t *testing.T) {
 	for _, want := range []string{
 		`if (error == "not_configured" || urnw::sessionlimit::SignInRefusalKey(error)) {`,
 		"return MapAuthErrorForDisplay(error);",
-		"return refusalText.empty() ? generic : H(refusalText);",
+		"if (!refusalText.empty()) return H(refusalText);",
+		"if (const char* key = SignInFailureKindKey(signInFailureKind)) return Loc(key);",
+		"return generic;",
 	} {
 		if !strings.Contains(line, want) {
 			t.Errorf("SignInFailureLine has no %q", want)
@@ -95,13 +97,13 @@ func TestSignInErrorWordsLoginSteps(t *testing.T) {
 		t.Errorf("SignInFailureLine shows the raw error")
 	}
 	for _, want := range []string{
-		`SignInFailureLine(routing.error, routing.refusalText,` + "\n" + `                                          Loc("there_was_an_error_logging_in"))`,
-		`page.SignInFailureLine(r.error, r.refusalText,` + "\n" + `                                                      Loc("there_was_an_error_logging_in"))`,
-		`SignInFailureLine(createAnswer_.error, createAnswer_.refusalText, generic)`,
+		`SignInFailureLine(routing.error, routing.refusalText,` + "\n" + `                                          Loc("there_was_an_error_logging_in"),` + "\n" + `                                          routing.signInFailureKind)`,
+		`page.SignInFailureLine(r.error, r.refusalText,` + "\n" + `                                                      Loc("there_was_an_error_logging_in"),` + "\n" + `                                                      r.signInFailureKind)`,
+		`SignInFailureLine(createAnswer_.error, createAnswer_.refusalText, generic,` + "\n" + `                                            createAnswer_.signInFailureKind)`,
 		`: Loc("error_creating_network");`,
-		`page.SignInFailureLine(r.error, r.refusalText,` + "\n" + `                                                      Loc("auth_code_error"))`,
-		`page.SignInFailureLine(r.error, r.refusalText,` + "\n" + `                                                      Loc("seedphrase_login_failed"))`,
-		`SignInFailureLine(instantAnswerError_, instantAnswerRefusalText_, generic)`,
+		`page.SignInFailureLine(r.error, r.refusalText,` + "\n" + `                                                      Loc("auth_code_error"),` + "\n" + `                                                      r.signInFailureKind)`,
+		`page.SignInFailureLine(r.error, r.refusalText,` + "\n" + `                                                      Loc("seedphrase_login_failed"),` + "\n" + `                                                      r.signInFailureKind)`,
+		`SignInFailureLine(instantAnswerError_, instantAnswerRefusalText_, generic,` + "\n" + `                                          instantAnswerSignInFailureKind_)`,
 		`: Loc("instant_account_failed");`,
 	} {
 		if !strings.Contains(page, want) {
@@ -122,5 +124,56 @@ func TestSignInErrorWordsLoginSteps(t *testing.T) {
 	if !strings.Contains(wallet, "result.apiFailed") ||
 		!strings.Contains(wallet, "? SignInFailureLine(result.error, result.refusalText,") {
 		t.Errorf("ApplyWalletSignInResult does not show an api failure in the sdk's words")
+	}
+}
+
+// Support inbox 10236 (monitor alert 229): the api refused a password sign-in
+// with its attempt limit, a 429 with Retry-After shared by the email step, the
+// password step and the reset, and every step showed its generic line, since
+// a failed call had no words of its own. SignInCallFailed reads the sdk's
+// sign-in kind of the call's error in its callback, the routing and the
+// instant account carry it, and SignInFailureLine words it when the server
+// sent none: too many tries for a 429, could not connect for no answer, busy
+// for a 503, in the verify step's lines. The harness checks the carried kind
+// (tests/sign_out_registration_test.go).
+func TestSignInFailureLineWordsTheSdksSignInKind(t *testing.T) {
+	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	callFailed := definitionBody(t, "SdkHost.cpp", host, "AuthResult SignInCallFailed(")
+	if !strings.Contains(callFailed, "r.signInFailureKind = urnet::signInFailureKindForError(err);") {
+		t.Errorf("SignInCallFailed does not read the sdk's sign-in kind in its callback")
+	}
+	for _, want := range []string{
+		"routing.signInFailureKind = failed.signInFailureKind;",
+		"out.signInFailureKind = failed.signInFailureKind;",
+	} {
+		if !strings.Contains(host, want) {
+			t.Errorf("SdkHost.cpp has no %q", want)
+		}
+	}
+	page := stripComments(readAppSource(t, "LoginPage.cpp"))
+	key := definitionBody(t, "LoginPage.cpp", page, "static const char* SignInFailureKindKey(")
+	for _, want := range []string{
+		`if (kind == urnet::SignInFailureKindTooManyTries) return "account_too_many_tries";`,
+		`if (kind == urnet::SignInFailureKindUnreachable) return "site_payment_error_network";`,
+		`if (kind == urnet::SignInFailureKindBusy) return "api_error_busy";`,
+	} {
+		if !strings.Contains(key, want) {
+			t.Errorf("SignInFailureKindKey has no %q", want)
+		}
+	}
+	line := definitionBody(t, "LoginPage.cpp", page, "hstring LoginPage::SignInFailureLine(")
+	if !strings.Contains(line, "SignInFailureKindKey(signInFailureKind)") {
+		t.Errorf("SignInFailureLine does not word the sign-in kind")
+	}
+	if strings.Count(page, "SignInFailureLine(") != 1+8 {
+		t.Errorf("LoginPage.cpp has %d SignInFailureLine calls, want 8 that each pass their kind", strings.Count(page, "SignInFailureLine(")-1)
+	}
+	for _, want := range []string{
+		"page.instantAnswerSignInFailureKind_ = r.signInFailureKind;",
+		"page.instantAnswerSignInFailureKind_ = account.signInFailureKind;",
+	} {
+		if !strings.Contains(page, want) {
+			t.Errorf("LoginPage.cpp has no %q", want)
+		}
 	}
 }

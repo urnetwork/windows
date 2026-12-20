@@ -108,6 +108,9 @@ AuthResult SignInCallFailed(const std::optional<std::string>& err, const char* w
   // the sdk's kind of the call's own err, read here in its callback while the
   // bridge still knows it (ApiErrorKindSdk.h); none for the app's own `what`
   r.failure = apierror::FailureOf(err);
+  // and why it failed, for the step's line: too many tries (the api's attempt
+  // limit, a 429), no answer, busy; none for the app's own `what`
+  r.signInFailureKind = urnet::signInFailureKindForError(err);
   return r;
 }
 
@@ -1211,6 +1214,7 @@ void SdkHost::StartLogin(const std::string& userAuth,
       routing.route = LoginRoute::Error;
       routing.error = failed.error;
       routing.refusalText = failed.refusalText;
+      routing.signInFailureKind = failed.signInFailureKind;
       if (done) done(routing);
       return;
     }
@@ -1682,6 +1686,7 @@ void SdkHost::CreateInstantAccount(std::function<void(InstantAccount)> done) {
       const AuthResult failed = SignInCallFailed(err, "no result");
       out.error = failed.error;
       out.refusalText = failed.refusalText;
+      out.signInFailureKind = failed.signInFailureKind;
       out.failure = failed.failure;
       if (done) done(out);
       return;

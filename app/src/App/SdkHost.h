@@ -100,6 +100,13 @@ struct AuthResult {
   // timeout, a refusal by HTTP status). A single sign-on's refusal carries the
   // server's words or the provider's own line (SignInRefusalWords).
   std::string refusalText;
+  // With apiFailed, a call that failed (SignInCallFailed): the sdk's sign-in
+  // kind of its error (urnet::signInFailureKindForError), read in its callback:
+  // too many tries (a 429: the api's attempt limit or the edge's own), no
+  // answer, busy (a 503), else failed; "" for a refusal and for the app's own
+  // failures. The steps word it (LoginPage::SignInFailureLine) when the server
+  // sent no words.
+  std::string signInFailureKind;
   // A failed verify (SdkHost::VerifyCode): the sdk's kind for it
   // (urnet::verifyRefusalKindForError), which the verify step words in this app's
   // line, never the server's English (owner 2026-12-08). "" otherwise.
@@ -137,6 +144,8 @@ struct LoginRouting {
   // Error: the server's words for its refusal (AuthResult::refusalText), "" for
   // the screen's own line
   std::string refusalText;
+  // Error: a call that failed, its sign-in kind (AuthResult::signInFailureKind)
+  std::string signInFailureKind;
 };
 
 // Everything the create-network form collects (macOS CreateNetworkView).
@@ -916,6 +925,8 @@ class SdkHost {
     // the server's words for its refusal (AuthResult::refusalText), "" for the
     // screen's own line
     std::string refusalText;
+    // the call's sign-in kind (AuthResult::signInFailureKind)
+    std::string signInFailureKind;
     // the call's own failure by the sdk's kind (AuthResult::failure)
     apierror::ApiFailure failure;
     // shown once by the display sheet; never logged, never persisted here
