@@ -10411,6 +10411,14 @@
     <value>Не удалось подтвердить заказ подарка. Если ваш депозит Gamma покрывает цену, заказ, возможно, уже оплачен: проверьте почту, прежде чем дарить снова.</value>
     <comment>ur.io gift dialog, Pay with Gamma: the gift order's start outcome is unknown and the server's re-check (GET /pay/gift/gamma-orders) could not tell. A deposit that already holds the price is charged on the biller's next run, so a second Give could pay twice. Keep Gamma as is.</comment>
   </data>
+  <data name="site_hosted_smtp_warning_message" xml:space="preserve">
+    <value>{0} размещённый прокси в этой сети пытался отправить почту через SMTP-порт 25. Попытка заблокирована, ваша сеть не приостановлена. Отправлять почту через размещённые прокси запрещено. Найдите приложение или инструмент, который это сделал, и остановите его до {1}. Если размещённый прокси в этой сети попробует снова в период с {1} по {2}, сеть будет приостановлена.</value>
+    <comment>Proxies list: the body under site_hosted_smtp_warning_title. warn is the formatted date and time of the warning; start is 24 hours after it, when another attempt starts to suspend the network; end is 30 days after the warning, when the warning lapses. Keep SMTP and 25 as they are.</comment>
+  </data>
+  <data name="site_hosted_smtp_warning_title" xml:space="preserve">
+    <value>Размещённый прокси пытался отправить почту</value>
+    <comment>Proxies list (ur.io/app/proxies and the account panel): the title of the notice shown for 30 days after a hosted proxy of the network tried to send email over SMTP port 25. The connection was blocked and the network was warned, not suspended. Keep SMTP and 25 as they are.</comment>
+  </data>
   <data name="site_https_socks_no_seal" xml:space="preserve">
     <value>У HTTPS и SOCKS нет запечатанного сеанса: соединение заканчивается на наших серверах. Если устройство может запустить приложение URnetwork, приложение — самый приватный путь.</value>
     <comment>Create proxy and proxies list: under the HTTPS and SOCKS choices and every new HTTPS or SOCKS proxy's URL; the proxy's end of the connection runs inside the operator, so it has no sealed session, and the native apps are the most private path</comment>

@@ -10155,6 +10155,14 @@ der Welt</value>
     <value>Wir konnten die Geschenkbestellung nicht bestätigen. Wenn dein Gamma-Depot den Preis deckt, ist sie vielleicht schon bezahlt: Sieh in deinen E-Mails nach, bevor du erneut schenkst.</value>
     <comment>ur.io gift dialog, Pay with Gamma: the gift order's start outcome is unknown and the server's re-check (GET /pay/gift/gamma-orders) could not tell. A deposit that already holds the price is charged on the biller's next run, so a second Give could pay twice. Keep Gamma as is.</comment>
   </data>
+  <data name="site_hosted_smtp_warning_message" xml:space="preserve">
+    <value>Am {0} hat ein gehosteter Proxy in diesem Netzwerk versucht, E-Mails über SMTP-Port 25 zu senden. Das wurde blockiert, und dein Netzwerk ist nicht gesperrt. E-Mails über gehostete Proxys zu senden ist nicht erlaubt. Finde die App oder das Tool, das es getan hat, und stoppe es vor dem {1}. Versucht es ein gehosteter Proxy in diesem Netzwerk zwischen dem {1} und dem {2} erneut, wird das Netzwerk gesperrt.</value>
+    <comment>Proxies list: the body under site_hosted_smtp_warning_title. warn is the formatted date and time of the warning; start is 24 hours after it, when another attempt starts to suspend the network; end is 30 days after the warning, when the warning lapses. Keep SMTP and 25 as they are.</comment>
+  </data>
+  <data name="site_hosted_smtp_warning_title" xml:space="preserve">
+    <value>Ein gehosteter Proxy hat versucht, E-Mails zu senden</value>
+    <comment>Proxies list (ur.io/app/proxies and the account panel): the title of the notice shown for 30 days after a hosted proxy of the network tried to send email over SMTP port 25. The connection was blocked and the network was warned, not suspended. Keep SMTP and 25 as they are.</comment>
+  </data>
   <data name="site_https_socks_no_seal" xml:space="preserve">
     <value>HTTPS und SOCKS haben keine versiegelte Sitzung: Die Verbindung endet auf unseren Servern. Wo ein Gerät die URnetwork-App ausführen kann, ist die App der privateste Weg.</value>
     <comment>Create proxy and proxies list: under the HTTPS and SOCKS choices and every new HTTPS or SOCKS proxy's URL; the proxy's end of the connection runs inside the operator, so it has no sealed session, and the native apps are the most private path</comment>

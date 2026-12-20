@@ -10666,6 +10666,14 @@
     <value>تعذّر علينا التأكد من طلب الهدية. إذا كان إيداعك في Gamma يغطي الثمن، فربما دُفع بالفعل: تحقّق من بريدك الإلكتروني قبل الإهداء مرة أخرى.</value>
     <comment>ur.io gift dialog, Pay with Gamma: the gift order's start outcome is unknown and the server's re-check (GET /pay/gift/gamma-orders) could not tell. A deposit that already holds the price is charged on the biller's next run, so a second Give could pay twice. Keep Gamma as is.</comment>
   </data>
+  <data name="site_hosted_smtp_warning_message" xml:space="preserve">
+    <value>في {0}، حاول وكيل مستضاف على هذه الشبكة إرسال بريد إلكتروني عبر منفذ SMTP رقم 25. تم حظر المحاولة، ولم يتم تعليق شبكتك. لا يُسمح بإرسال البريد الإلكتروني عبر الوكلاء المستضافين. ابحث عن التطبيق أو الأداة التي قامت بذلك وأوقفها قبل {1}. إذا حاول وكيل مستضاف على هذه الشبكة مرة أخرى بين {1} و{2}، فسيتم تعليق الشبكة.</value>
+    <comment>Proxies list: the body under site_hosted_smtp_warning_title. warn is the formatted date and time of the warning; start is 24 hours after it, when another attempt starts to suspend the network; end is 30 days after the warning, when the warning lapses. Keep SMTP and 25 as they are.</comment>
+  </data>
+  <data name="site_hosted_smtp_warning_title" xml:space="preserve">
+    <value>حاول وكيل مستضاف إرسال بريد إلكتروني</value>
+    <comment>Proxies list (ur.io/app/proxies and the account panel): the title of the notice shown for 30 days after a hosted proxy of the network tried to send email over SMTP port 25. The connection was blocked and the network was warned, not suspended. Keep SMTP and 25 as they are.</comment>
+  </data>
   <data name="site_https_socks_no_seal" xml:space="preserve">
     <value>لا جلسة مختومة في HTTPS وSOCKS: ينتهي الاتصال عند خوادمنا. وحيث يستطيع الجهاز تشغيل تطبيق URnetwork، فالتطبيق هو المسار الأكثر خصوصية.</value>
     <comment>Create proxy and proxies list: under the HTTPS and SOCKS choices and every new HTTPS or SOCKS proxy's URL; the proxy's end of the connection runs inside the operator, so it has no sealed session, and the native apps are the most private path</comment>
