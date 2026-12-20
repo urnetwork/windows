@@ -5615,6 +5615,18 @@ maneira certa</value>
     <value>{} hosts</value>
     <comment>A label that shows the number of hosts for a split rule. The argument is the number of hosts.</comment>
   </data>
+  <data name="hosted_proxy_smtp_warning_message" xml:space="preserve">
+    <value>Em {0}, um proxy alojado nesta rede tentou enviar e-mail pela porta SMTP 25. A tentativa foi bloqueada e a sua rede não está suspensa. Não é permitido enviar e-mail através de proxies alojados. Encontre e pare a aplicação ou ferramenta que o fez antes de {1}.</value>
+    <comment>The device list (Manage devices): the first paragraph of the notice under hosted_proxy_smtp_warning_title. {warn} is the date and time the warning was recorded, and {start} is 24 hours later, both written by the platform's own date formatter in the UI language: from {start}, another attempt suspends the network (hosted_proxy_smtp_warning_repeat). Keep SMTP and 25 as they are. Use the app's word for hosted proxies.</comment>
+  </data>
+  <data name="hosted_proxy_smtp_warning_repeat" xml:space="preserve">
+    <value>Se um proxy alojado nesta rede voltar a tentar entre {0} e {1}, a rede será suspensa.</value>
+    <comment>The device list (Manage devices): the second paragraph of the notice under hosted_proxy_smtp_warning_title, after hosted_proxy_smtp_warning_message. {start} is 24 hours after the warning and {end} is 30 days after it, when the warning lapses, both written by the platform's own date formatter in the UI language. Use the app's word for hosted proxies.</comment>
+  </data>
+  <data name="hosted_proxy_smtp_warning_title" xml:space="preserve">
+    <value>Um proxy alojado tentou enviar e-mail</value>
+    <comment>The device list (Manage devices), above the network's devices and hosted proxies: the title of the notice shown for 30 days after a hosted proxy of the network tried to send email over SMTP port 25 (sdk ManageDevicesSnapshot.SmtpWarning). The connection was blocked and the network was warned, not suspended. hosted_proxy_smtp_warning_message and hosted_proxy_smtp_warning_repeat are the body. Use the app's word for hosted proxies.</comment>
+  </data>
   <data name="hotspot_proxy" xml:space="preserve">
     <value>Proxy do ponto de acesso</value>
     <comment>The hotspot proxy: its row in Settings and the title of its screen. The app runs an HTTP and a SOCKS5 proxy on the device so the devices on its hotspot (a phone's Wi-Fi hotspot or USB tethering, iOS Personal Hotspot, a computer's mobile hotspot or Internet sharing) can use URnetwork.</comment>
