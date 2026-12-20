@@ -107,7 +107,7 @@ func TestNewAccountSignInPageWiring(t *testing.T) {
 		{"void LoginPage::RenderFinishSignIn(", "Loc(newaccount::kFinishSigningInNoticeKey)"},
 		{"void LoginPage::OnFinishSignIn(", "Sdk().RetryRegistration("},
 		{"void LoginPage::OnFinishSignIn(", "newaccount::FinishLineKey(r.failure.kind);"},
-		{"void LoginPage::OnFinishSignIn(", "page.SignInFailureLine(r.error, r.refusalText, Loc(newaccount::kClientFailedKey))"},
+		{"void LoginPage::OnFinishSignIn(", "page.SignInFailureLine(r.error, r.refusalText, Loc(newaccount::kClientFailedKey),\n                                          r.signInFailureKind)"},
 		{"void LoginPage::ShowLoginStep(", "if (step == LoginStep::Initial) RenderFinishSignIn();"},
 		{"void LoginPage::Initialize() {", "RenderFinishSignIn();"},
 	} {

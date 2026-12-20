@@ -304,10 +304,13 @@ class LoginPage {
   // sign-in's words on every app (urnet::signInErrorText, which SdkHost
   // applies into refusalText): the machine tokens' words
   // (MapAuthErrorForDisplay), else the server's words for its refusal, else
-  // the step's own `generic` line. `error`, Go's words or a raw response body,
-  // is never shown.
+  // the line for a failed call's sign-in kind (`signInFailureKind`,
+  // AuthResult::signInFailureKind: too many tries, could not connect, busy),
+  // else the step's own `generic` line. `error`, Go's words or a raw response
+  // body, is never shown.
   winrt::hstring SignInFailureLine(std::string const& error, std::string const& refusalText,
-                                   winrt::hstring const& generic);
+                                   winrt::hstring const& generic,
+                                   std::string const& signInFailureKind);
   // Google, Apple, Microsoft or X, a button of the single sign-on stack: open
   // the provider's sign-in page and wait for the api's
   // urnetwork://oauth/<provider> answer, with the button's spinner in its
@@ -407,6 +410,7 @@ class LoginPage {
   urnw::AuthResult verifyAnswer_;
   std::string instantAnswerError_;
   std::string instantAnswerRefusalText_;
+  std::string instantAnswerSignInFailureKind_;
   // the phrase sheet was confirmed: the instant step's next client step is
   // the confirm's (ConfirmInstantAccount), every later one a retry
   bool instantConfirmPending_ = false;
