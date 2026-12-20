@@ -936,6 +936,9 @@ help_pending_title
 help_provide_body
 help_provide_title
 host_count
+hosted_proxy_smtp_warning_message
+hosted_proxy_smtp_warning_repeat
+hosted_proxy_smtp_warning_title
 hotspot_proxy
 hotspot_proxy_allow
 hotspot_proxy_blocked_devices
