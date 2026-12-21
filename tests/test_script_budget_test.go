@@ -186,7 +186,8 @@ func (self *windowsHostBudgetFixture) run(t *testing.T, arguments ...string) ([]
 // All original phases and their exact selectors remain, including license drift.
 func (self *windowsHostBudgetFixture) requireCensus(t *testing.T, calls []windowsHostBudgetCall, arguments ...string) {
 	t.Helper()
-	first := []string{"test", "-timeout", "30m", "-parallel", windowsHostBudgetGomaxprocs}
+	// -v prints each skip and its reason, which RUN-ALL counts.
+	first := []string{"test", "-timeout", "30m", "-parallel", windowsHostBudgetGomaxprocs, "-v"}
 	explicitBudget := false
 	for _, argument := range arguments {
 		if argument == "-timeout" || strings.HasPrefix(argument, "-timeout=") {
@@ -194,7 +195,7 @@ func (self *windowsHostBudgetFixture) requireCensus(t *testing.T, calls []window
 		}
 	}
 	if explicitBudget {
-		first = []string{"test", "-parallel", windowsHostBudgetGomaxprocs}
+		first = []string{"test", "-parallel", windowsHostBudgetGomaxprocs, "-v"}
 		// Only the explicit override control accepts an optional default prefix.
 		// Copy the observation before normalization; retain all other exact args.
 		if len(calls) > 0 && len(calls[0].arguments) >= 3 &&
@@ -205,9 +206,9 @@ func (self *windowsHostBudgetFixture) requireCensus(t *testing.T, calls []window
 	}
 	first = append(first, arguments...)
 	first = append(first, "./tests")
-	second := append([]string{"test"}, arguments...)
+	second := append([]string{"test", "-v"}, arguments...)
 	second = append(second, "./tests/insufficientbalance")
-	third := append([]string{"test"}, arguments...)
+	third := append([]string{"test", "-v"}, arguments...)
 	third = append(third, "./...")
 	want := []windowsHostBudgetCall{
 		{directory: filepath.Join(self.directory, "windows"), arguments: first},

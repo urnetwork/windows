@@ -749,9 +749,9 @@ func TestHostUnitRunnerOwnsPortableWindowsContracts(t *testing.T) {
 	for _, required := range []string{
 		`run-all run-all-windows-host`,
 		`--verify-held run-all`,
-		`(cd "$here" && go test -timeout 30m -parallel "$compiler_slots" "$@" ./tests)`,
-		`(cd "$here" && go test "$@" ./tests/insufficientbalance)`,
-		`(cd "$root/build/all/windows" && go test "$@" ./...)`,
+		`(cd "$here" && go test -timeout 30m -parallel "$compiler_slots" -v "$@" ./tests)`,
+		`(cd "$here" && go test -v "$@" ./tests/insufficientbalance)`,
+		`(cd "$root/build/all/windows" && go test -v "$@" ./...)`,
 	} {
 		if !strings.Contains(source, required) {
 			t.Errorf("windows/test.sh is missing host-unit ownership contract %q", required)

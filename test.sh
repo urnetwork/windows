@@ -68,10 +68,14 @@ compiler_slots="$(positive_count "${GOMAXPROCS:-}" ||
   positive_count "$(getconf _NPROCESSORS_ONLN 2>/dev/null)" ||
   positive_count "${NUMBER_OF_PROCESSORS:-}" ||
   printf 1)"
-(cd "$here" && go test -timeout 30m -parallel "$compiler_slots" "$@" ./tests)
+# Every go test here runs with -v so each skipped test is printed with its
+# reason: RUN-ALL counts skips and fails a run on one its allowlist doesn't
+# name (tests/run-all-skip-allowlist/windows.tsv). Without -v Go prints only
+# failures, so the json.hpp skips went unseen.
+(cd "$here" && go test -timeout 30m -parallel "$compiler_slots" -v "$@" ./tests)
 # the insufficient-balance acceptance driver (test-insufficient-balance-driver)
-(cd "$here" && go test "$@" ./tests/insufficientbalance)
-(cd "$root/build/all/windows" && go test "$@" ./...)
+(cd "$here" && go test -v "$@" ./tests/insufficientbalance)
+(cd "$root/build/all/windows" && go test -v "$@" ./...)
 
 # License drift: the Go modules and vendored libraries (sdk/licenses/extra.yml)
 # the windows app ships must match sdk/license.yml, which the SDK embeds and the
