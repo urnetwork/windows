@@ -3192,7 +3192,8 @@ void MainWindow::ApplyClientLimitNotice() {
   // what to do for the plan: upgrade, or free a slot (the sdk's prompt)
   const bool offersUpgrade = clientLimitNotice_->offersUpgrade;
   bar.Title(Loc(urnw::clientlimit::kTitleKey));
-  bar.Message(Loc(urnw::clientlimit::MessageKey(offersUpgrade)));
+  bar.Message(
+      hstring{urnw::clientlimit::MessageText(urnw::clientlimit::MessageKey(*clientLimitNotice_))});
   if (clientLimitUpgrade_)
     clientLimitUpgrade_.Visibility(offersUpgrade ? Visibility::Visible : Visibility::Collapsed);
   if (clientLimitManage_)
@@ -3316,14 +3317,16 @@ void MainWindow::OfferSignInManageDevices(std::string const& error) {
     // in words for either refusal token (the account's session cap can refuse
     // the retry too, SessionLimitNotice.h), never the token
     const char* words = urnw::sessionlimit::SignInRefusalKey(error);
-    manageDevicesSheet_->SetMessage(words ? Loc(words) : hstring{urnw::Widen(error)});
+    manageDevicesSheet_->SetMessage(words ? hstring{urnw::clientlimit::MessageText(words)}
+                                          : hstring{urnw::Widen(error)});
     return;
   }
   // The network's client limit refused the sign-in: the device list, where a
   // removal frees a slot and runs the sign-in again (SdkHost keeps it). No Get
   // Pro here: a purchase needs a signed-in account, and the server signs the
   // apps in and holds a free plan at connect, where the notice offers it.
-  if (key && Sdk().HasRefusedSignIn()) ShowManageDevicesSheet(true, Loc(key));
+  if (key && Sdk().HasRefusedSignIn())
+    ShowManageDevicesSheet(true, hstring{urnw::clientlimit::MessageText(key)});
 }
 
 // ---- the in-app service manager (beta spec §3) ------------------------------

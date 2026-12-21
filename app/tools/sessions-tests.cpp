@@ -1447,9 +1447,9 @@ void TestSessionLimitSignIn() {
   // either refusal token a sign-in ends with
   CheckText("sessions_limit_reached_sign_in", KeyText(sl::SignInRefusalKey(sl::kSignInRefused)),
             "the session cap's token");
-  CheckText("client_limit_upgrade_message",
+  CheckText("client_limit_upgrade_message_count",
             KeyText(sl::SignInRefusalKey(urnw::clientlimit::kSignInRefusedUpgrade)),
-            "the client limit's token, a plan an upgrade lifts");
+            "the client limit's token, a plan an upgrade lifts: the free plan's body, with its limit");
   CheckText("client_limit_remove_client_message",
             KeyText(sl::SignInRefusalKey(urnw::clientlimit::kSignInRefusedRemoveClient)),
             "the client limit's token, a plan only a free slot lifts");

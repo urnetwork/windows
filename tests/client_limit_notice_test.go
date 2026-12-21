@@ -3,6 +3,8 @@
 package tests
 
 import (
+	"html"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
@@ -43,6 +45,89 @@ func TestClientLimitNotice(t *testing.T) {
 	project := readAppSource(t, "App.vcxproj")
 	if !strings.Contains(project, `<ClInclude Include="ClientLimitNotice.h" />`) {
 		t.Error("App.vcxproj does not list ClientLimitNotice.h")
+	}
+}
+
+// The free plan's body names the free plan's limit (owner, 2026-12-21:
+// client_limit_upgrade_message_count in place of client_limit_upgrade_message
+// wherever the free plan is held at its limit or refused a sign-in for it). The
+// sdk does not carry the count: it is the app's constant, config/all/pro.yml
+// free.concurrent_clients. Pro at its limit keeps its own body (remove_client),
+// and a hold whose prompt does not say the plan, from a device process too old
+// to send one, keeps the old body with no number. Every surface words the body
+// through MessageText, never with a plain lookup of its key, which would show
+// the plural key's raw id.
+func TestClientLimitBodyNamesTheFreePlansLimit(t *testing.T) {
+	t.Parallel()
+	root := repositoryRoot(t)
+	notice := readAppSource(t, "ClientLimitNotice.h")
+	if !strings.Contains(strings.Join(strings.Fields(notice), " "), "config/all/pro.yml free.concurrent_clients") {
+		t.Error("ClientLimitNotice.h no longer names config/all/pro.yml free.concurrent_clients beside the free plan's limit")
+	}
+	code := stripComments(notice)
+	provideRequire(t, "ClientLimitNotice.h", code,
+		"inline constexpr int64_t kFreePlanConcurrentClients = 2;",
+		`inline constexpr const char* kFreePlanMessageKey = "client_limit_upgrade_message_count";`,
+		"if (key == kFreePlanMessageKey) return Plural(kFreePlanMessageKey, kFreePlanConcurrentClients);",
+		"return notice.onFreePlan ? kFreePlanMessageKey : kUpgradeMessageKey;",
+		"return Notice{reading->prompt != kPromptRemoveClient, reading->prompt == kPromptUpgrade};",
+		"if (error == kSignInRefusedUpgrade) return kFreePlanMessageKey;")
+
+	// the approved English, as the app formats it with the free plan's limit
+	// (the store's {count} lowers to {})
+	for category, want := range map[string]struct{ count, text string }{
+		"one": {"1", "Your free plan connects 1 device at once. Upgrade to UR Pro to connect more, " +
+			"or disconnect URnetwork on another device."},
+		"other": {"2", "Your free plan connects 2 devices at once. Upgrade to UR Pro to connect more, " +
+			"or disconnect URnetwork on another device."},
+	} {
+		value := html.UnescapeString(reswValue(t, root, "en", "client_limit_upgrade_message_count."+category))
+		if got := strings.Replace(value, "{}", want.count, 1); got != want.text {
+			t.Errorf("client_limit_upgrade_message_count.%s with %s reads %q, want %q", category, want.count, got, want.text)
+		}
+	}
+	// every catalog's fallback form takes the count it is formatted with
+	locales, err := os.ReadDir(filepath.Join(root, "app", "src", "App", "Strings"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	localeCount := 0
+	for _, locale := range locales {
+		if !locale.IsDir() {
+			continue
+		}
+		localeCount++
+		value := reswValue(t, root, locale.Name(), "client_limit_upgrade_message_count.other")
+		if strings.Count(value, "{}") != 1 || strings.Contains(value, "{0}") {
+			t.Errorf("%s: client_limit_upgrade_message_count.other is %q, want the one {} of the count", locale.Name(), value)
+		}
+	}
+	if localeCount < 30 {
+		t.Errorf("read the plural in %d catalogs; the app ships thirty", localeCount)
+	}
+
+	controller := stripComments(readAppSource(t, "AppController.cpp"))
+	provideRequire(t, "ApplyClientLimitTray",
+		definitionBody(t, "AppController.cpp", controller, "void AppController::ApplyClientLimitTray("),
+		"clientlimit::MessageText(clientlimit::MessageKey(notice)),")
+	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
+	provideRequire(t, "ApplyClientLimitNotice",
+		definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::ApplyClientLimitNotice() {"),
+		"urnw::clientlimit::MessageText(urnw::clientlimit::MessageKey(*clientLimitNotice_))")
+	offer := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OfferSignInManageDevices(")
+	provideRequire(t, "OfferSignInManageDevices", offer,
+		"urnw::clientlimit::MessageText(words)", "urnw::clientlimit::MessageText(key)")
+	requireNone(t, "OfferSignInManageDevices", offer, "Loc(words)", "Loc(key)")
+	login := stripComments(readAppSource(t, "LoginPage.cpp"))
+	provideRequire(t, "MapAuthErrorForDisplay",
+		definitionBody(t, "LoginPage.cpp", login, "hstring LoginPage::MapAuthErrorForDisplay("),
+		"if (const char* key = urnw::sessionlimit::SignInRefusalKey(error)) {\n    return hstring{urnw::clientlimit::MessageText(key)};")
+	files := appSourceFiles(t, ".cpp", ".h")
+	for _, name := range sortedNames(files) {
+		requireNone(t, name, stripComments(files[name]),
+			"Loc(urnw::clientlimit::MessageKey(", "Loc(clientlimit::MessageKey(",
+			"Localized(urnw::clientlimit::MessageKey(", "Localized(clientlimit::MessageKey(",
+			"Loc(urnw::clientlimit::SignInRefusalMessageKey(", "Localized(clientlimit::SignInRefusalMessageKey(")
 	}
 }
 
@@ -176,7 +261,9 @@ func TestClientLimitNoticeAppWiring(t *testing.T) {
 		"clientlimit::TrayStepFor(action, InBackground())",
 		"tray_.HideBalloon(kBalloonClientLimit);",
 		"Localized(clientlimit::kTitleKey)",
-		"Localized(clientlimit::MessageKey(offersUpgrade)), kBalloonClientLimit,",
+		"const clientlimit::Notice notice = clientLimitNotice_.value_or(clientlimit::Notice{});",
+		"clientlimit::MessageText(clientlimit::MessageKey(notice)),",
+		"kBalloonClientLimit, quiet);",
 		`LogInfo("app: client limit notice posted{}"`)
 	background := definitionBody(t, "AppController.cpp", source, "bool AppController::InBackground() const")
 	provideRequire(t, "InBackground", background, "return !windowVisible_ || !windowFocused_;")
@@ -199,7 +286,7 @@ func TestClientLimitNoticeWindowWiring(t *testing.T) {
 	apply := definitionBody(t, "MainWindow.xaml.cpp", source, "void MainWindow::ApplyClientLimitNotice() {")
 	provideRequire(t, "ApplyClientLimitNotice", apply,
 		"bar.Title(Loc(urnw::clientlimit::kTitleKey));",
-		"bar.Message(Loc(urnw::clientlimit::MessageKey(offersUpgrade)));",
+		"hstring{urnw::clientlimit::MessageText(urnw::clientlimit::MessageKey(*clientLimitNotice_))});",
 		"clientLimitUpgrade_.Visibility(offersUpgrade ? Visibility::Visible : Visibility::Collapsed);",
 		"bar.IsOpen(true);", "bar.IsOpen(false);")
 	provideRequire(t, "MainWindow's constructor", source,

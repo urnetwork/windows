@@ -371,6 +371,7 @@ client_id_copied_to_clipboard
 client_limit_reached
 client_limit_remove_client_message
 client_limit_upgrade_message
+client_limit_upgrade_message_count
 client_statistics
 close
 code

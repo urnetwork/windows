@@ -1279,7 +1279,8 @@ func TestSessionLimitSignInWiring(t *testing.T) {
 	provideRequire(t, "MainWindow::OfferSignInManageDevices",
 		definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OfferSignInManageDevices("),
 		"const char* words = urnw::sessionlimit::SignInRefusalKey(error);",
-		"manageDevicesSheet_->SetMessage(words ? Loc(words) : hstring{urnw::Widen(error)});")
+		"manageDevicesSheet_->SetMessage(words ? hstring{urnw::clientlimit::MessageText(words)}",
+		": hstring{urnw::Widen(error)});")
 }
 
 // The account's own sign-in refused while this device's client stays signed

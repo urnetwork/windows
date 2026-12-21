@@ -2012,6 +2012,14 @@ de la manera correcta</value>
     <value>Tu plan gratuito conecta un número limitado de dispositivos a la vez. Pásate a UR Pro para conectar más o desconecta URnetwork en otro dispositivo.</value>
     <comment>Body under client_limit_reached, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. UR Pro allows more; Get Pro is the button beside it. Also shown when a sign-in on a new device is refused for the same limit. Keep UR Pro and URnetwork as they are.</comment>
   </data>
+  <data name="client_limit_upgrade_message_count.one" xml:space="preserve">
+    <value>Tu plan gratuito conecta {} dispositivo a la vez. Pásate a UR Pro para conectar más o desconecta URnetwork en otro dispositivo.</value>
+    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
+  </data>
+  <data name="client_limit_upgrade_message_count.other" xml:space="preserve">
+    <value>Tu plan gratuito conecta {} dispositivos a la vez. Pásate a UR Pro para conectar más o desconecta URnetwork en otro dispositivo.</value>
+    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
+  </data>
   <data name="client_statistics" xml:space="preserve">
     <value>Estadísticas del cliente</value>
     <comment>Title of a card that shows statistics about the client's network usage.</comment>
