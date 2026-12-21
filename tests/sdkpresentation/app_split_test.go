@@ -1,0 +1,170 @@
+// SPDX-License-Identifier: MPL-2.0
+
+package sdkpresentation
+
+import (
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/urnetwork/windows/tests"
+)
+
+// Per-app split tunneling's availability (windows#28). The split-tunnel driver
+// is not Microsoft-signed yet, so Windows refuses it: StartService fails with
+// 577 and Code Integrity logs 3004. The service failed open, as a split tunnel
+// must, but kept the answer to its log, and the App split rules sheet went on
+// offering and drawing per-app rules that nothing applied. The pure parts run
+// here against the production headers: the service's reading of a load and the
+// status fields that carry it (app/tools/app-split-tests.cpp,
+// app-split-protocol-tests.cpp), and the sheet's model
+// (app-split-presentation-tests.cpp). The service, SdkHost and the sheet need
+// Windows (and the app WinRT), so what they must keep doing is read off their
+// sources, with comments stripped so prose cannot satisfy a contract.
+
+// The headers the harnesses include, by their directory under app/src. They
+// are copied into a fixture tree of the same shape, so `mutate`, keyed by file
+// name, can rewrite one for a negative control.
+var appSplitHeaderDirs = map[string]string{
+	"AppSplit.h":             "Common",
+	"Protocol.h":             "Common",
+	"ProvideLifecycle.h":     "Common",
+	"AppSplitPresentation.h": "App",
+}
+
+const appSplitProtocolHarness = "app-split-protocol-tests.cpp"
+
+// Builds `harness` against a fixture copy of the headers, `mutate` applied, and
+// returns the program's path.
+func appSplitTestProgram(t *testing.T, harness string, mutate map[string]func(string) string) string {
+	t.Helper()
+	compiler, err := exec.LookPath("c++")
+	if err != nil {
+		t.Fatal("app split tests require a C++20 compiler: ", err)
+	}
+	root := tests.RepositoryRoot(t)
+	fixture := t.TempDir()
+	for name, dir := range appSplitHeaderDirs {
+		source, err := os.ReadFile(filepath.Join(root, "app", "src", dir, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		content := string(source)
+		if change := mutate[name]; change != nil {
+			content = change(content)
+			if content == string(source) {
+				t.Fatalf("negative control did not change the production %s", name)
+			}
+		}
+		if err := os.MkdirAll(filepath.Join(fixture, dir), 0700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(fixture, dir, name), []byte(content), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	program := filepath.Join(fixture, strings.TrimSuffix(harness, ".cpp"))
+	args := []string{"-std=c++20", "-Wall", "-Wextra", "-Werror",
+		"-I" + filepath.Join(fixture, "Common"), "-I" + filepath.Join(fixture, "App")}
+	if harness == appSplitProtocolHarness {
+		args = append(args, provideJsonFlags(t)...)
+	}
+	args = append(args, filepath.Join(root, "app", "tools", harness), "-o", program)
+	if output, err := exec.Command(compiler, args...).CombinedOutput(); err != nil {
+		t.Fatalf("build %s: %v\n%s", harness, err, output)
+	}
+	return program
+}
+
+// Builds and runs `harness` against the production headers; it must pass.
+func runAppSplitHarness(t *testing.T, harness string) {
+	t.Helper()
+	program := appSplitTestProgram(t, harness, nil)
+	if output, err := exec.Command(program).CombinedOutput(); err != nil {
+		t.Fatalf("%s: %v\n%s", harness, err, output)
+	} else {
+		t.Logf("%s", output)
+	}
+}
+
+// Runs `harness` against rewritten headers: it must fail, saying `want`.
+func requireAppSplitFailure(t *testing.T, name, harness string, mutate map[string]func(string) string, want string) {
+	t.Helper()
+	program := appSplitTestProgram(t, harness, mutate)
+	output, err := exec.Command(program).CombinedOutput()
+	if err == nil {
+		t.Errorf("negative control %q: %s passed\n%s", name, harness, output)
+		return
+	}
+	if !strings.Contains(string(output), want) {
+		t.Errorf("negative control %q: %s failed without %q\n%s", name, harness, want, output)
+	}
+}
+
+// Execute the state spec: a load Windows refuses for its signature (577, the
+// report), a code integrity policy, a missing image, any other failure, a load
+// that worked, the state before any load, and the status fields.
+func TestAppSplitState(t *testing.T) {
+	t.Parallel()
+	runAppSplitHarness(t, "app-split-tests.cpp")
+}
+
+// Execute the wire spec: the status fields through the pipe's JSON, and an
+// older service's silence.
+func TestAppSplitProtocol(t *testing.T) {
+	t.Parallel()
+	runAppSplitHarness(t, appSplitProtocolHarness)
+}
+
+// Execute the sheet's model: while per-app split tunneling is unavailable no
+// rule can be added, a rule already set is kept and can only be cleared,
+// nothing is drawn as applied, and the summary says why; available and unknown
+// draw the sheet as before.
+func TestAppSplitPresentation(t *testing.T) {
+	t.Parallel()
+	runAppSplitHarness(t, "app-split-presentation-tests.cpp")
+}
+
+// The state spec fails on the root cause: a failed load that answers nothing
+// (the fail-open that kept the answer to the log), and a refused signature read
+// as a failure of no particular kind.
+func TestAppSplitStateCatchesTheRootCause(t *testing.T) {
+	t.Parallel()
+	requireAppSplitFailure(t, "a failed load answers nothing", "app-split-tests.cpp",
+		map[string]func(string) string{"AppSplit.h": func(source string) string {
+			return strings.Replace(source,
+				"    default:\n      return {Availability::Unavailable, Reason::LoadFailed, outcome.error};\n",
+				"    default:\n      return {};\n", 1)
+		}},
+		"a load that failed at start_service with 5 reads unknown/none/0")
+	requireAppSplitFailure(t, "577 is not read as the signature", "app-split-tests.cpp",
+		map[string]func(string) string{"AppSplit.h": func(source string) string {
+			return strings.Replace(source,
+				"    case kErrorInvalidImageHash:\n      return {Availability::Unavailable, Reason::NotSigned, outcome.error};\n",
+				"", 1)
+		}},
+		"StartService 577 (an unsigned driver, Code Integrity 3004) is unavailable, not signed")
+}
+
+// The wire spec fails when the app's reader drops a field the service sends.
+func TestAppSplitProtocolCatchesADroppedField(t *testing.T) {
+	t.Parallel()
+	requireAppSplitFailure(t, "the reader drops the reason", appSplitProtocolHarness,
+		map[string]func(string) string{"Protocol.h": func(source string) string {
+			return strings.Replace(source, "  get(\"app_split_reason\", v.app_split_reason);\n", "", 1)
+		}},
+		"status: unavailable/driver_not_signed/577 reads back as unavailable/driver_load_failed/577")
+}
+
+// The sheet's words fail when an unavailable driver shows no notice: the root
+// cause on the sheet's side (what the rows offer meanwhile is the sdk's).
+func TestAppSplitPresentationCatchesTheRootCause(t *testing.T) {
+	t.Parallel()
+	requireAppSplitFailure(t, "an unavailable driver says nothing", "app-split-presentation-tests.cpp",
+		map[string]func(string) string{"AppSplitPresentation.h": func(source string) string {
+			return strings.Replace(source, "  notice.shown = true;\n", "  notice.shown = false;\n", 1)
+		}},
+		"no notice")
+}

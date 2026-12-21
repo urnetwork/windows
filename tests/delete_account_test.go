@@ -16,7 +16,7 @@ func TestDeleteAccountOutcome(t *testing.T) {
 	if err != nil {
 		t.Fatal("delete-account tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	program := filepath.Join(t.TempDir(), "delete-account-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
 		"-I"+filepath.Join(root, "app", "src", "Common"),

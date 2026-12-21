@@ -19,7 +19,7 @@ import (
 // The upload_logs branch of ControlServer::Handle, through the next branch.
 func uploadLogsBranch(t *testing.T) string {
 	t.Helper()
-	source := stripComments(readServiceSource(t, "ControlServer.cpp"))
+	source := StripComments(ReadServiceSource(t, "ControlServer.cpp"))
 	start := strings.Index(source, "type == proto::msg::kUploadLogs")
 	if start < 0 {
 		t.Fatal("ControlServer.cpp no longer serves upload_logs")
@@ -51,7 +51,7 @@ func uploadSpan(body, opener, closer string) string {
 // and answers with the device, the upload's id, or that one is in flight.
 func TestLogUploadWiringServiceValidatesBeforeUploading(t *testing.T) {
 	branch := uploadLogsBranch(t)
-	provideRequire(t, "upload_logs", branch,
+	ProvideRequire(t, "upload_logs", branch,
 		"request.get<proto::UploadLogs>()",
 		"proto::LooksLikeFeedbackId(req.feedback_id)",
 		"rpcsession::IsPairableInstanceId(req.instance_id)",
@@ -60,18 +60,18 @@ func TestLogUploadWiringServiceValidatesBeforeUploading(t *testing.T) {
 		"reply.log_upload_carrier = result.carrier;",
 		"reply.log_upload_id = result.uploadId;",
 		"reply.log_upload_busy = result.busy;")
-	provideRequireOrder(t, "upload_logs", branch,
+	ProvideRequireOrder(t, "upload_logs", branch,
 		"proto::LooksLikeFeedbackId(req.feedback_id)", "tunnel_.UploadLogs(req, [this](std::string_view chosen) {")
-	provideRequireOrder(t, "upload_logs", branch,
+	ProvideRequireOrder(t, "upload_logs", branch,
 		"tunnel_.UploadLogs(req, [this](std::string_view chosen) {", "diagnostics_.NoteLogUpload(chosen);")
 	// the app's own log files: opened only once the request is valid, and only
 	// while acting as the app's pipe client, then handed to the upload
-	provideRequire(t, "upload_logs", branch,
+	ProvideRequire(t, "upload_logs", branch,
 		"pipe_.RunAsClient([&] { appLogFiles = OpenAppLogHandles(req.app_log_dir); })",
 		"}, std::move(appLogFiles));")
-	provideRequireOrder(t, "upload_logs", branch, "proto::LooksLikeFeedbackId(req.feedback_id)",
+	ProvideRequireOrder(t, "upload_logs", branch, "proto::LooksLikeFeedbackId(req.feedback_id)",
 		"pipe_.RunAsClient(")
-	provideRequireOrder(t, "upload_logs", branch, "pipe_.RunAsClient(",
+	ProvideRequireOrder(t, "upload_logs", branch, "pipe_.RunAsClient(",
 		"tunnel_.UploadLogs(req, [this](std::string_view chosen) {")
 	requireNone(t, "upload_logs", branch, "CreateFileW(", "FindFirstFile", "OpenAppLogHandles(req.app_log_dir);\n")
 }
@@ -82,9 +82,9 @@ func TestLogUploadWiringServiceValidatesBeforeUploading(t *testing.T) {
 // retired, in provide mode never, and nothing after that. The sdk's call (the
 // zip) is not made here, under the session lock.
 func TestLogUploadWiringStandaloneDeviceTouchesNoMachineState(t *testing.T) {
-	upload := definitionBody(t, "TunnelController.cpp", tunnelControllerSource(t),
+	upload := DefinitionBody(t, "TunnelController.cpp", tunnelControllerSource(t),
 		"TunnelController::LogUploadResult TunnelController::UploadLogs(")
-	provideRequire(t, "UploadLogs", upload,
+	ProvideRequire(t, "UploadLogs", upload,
 		"logupload::CarrierFor(device_ != nullptr, providerDevice_ != nullptr)",
 		"deviceHandle = device_->handle();",
 		"deviceHandle = providerDevice_->handle();",
@@ -95,16 +95,16 @@ func TestLogUploadWiringStandaloneDeviceTouchesNoMachineState(t *testing.T) {
 		"logUpload_ = slot;",
 		"deviceHandle = slot->device->handle();",
 		"result.busy = true;")
-	provideRequireOrder(t, "UploadLogs", upload, "lock.try_lock_for(kStopLockBudget)",
+	ProvideRequireOrder(t, "UploadLogs", upload, "lock.try_lock_for(kStopLockBudget)",
 		"logupload::CarrierFor(")
-	provideRequireOrder(t, "UploadLogs", upload, "logUploadFlight_->Begin(which, SteadyMillis())",
+	ProvideRequireOrder(t, "UploadLogs", upload, "logUploadFlight_->Begin(which, SteadyMillis())",
 		"NewDeviceLocked(*slot->space")
-	provideRequireOrder(t, "UploadLogs", upload, "if (uploadId == 0) {", "result.busy = true;")
-	provideRequireOrder(t, "UploadLogs", upload, "logupload::StandaloneRefusalFor(",
+	ProvideRequireOrder(t, "UploadLogs", upload, "if (uploadId == 0) {", "result.busy = true;")
+	ProvideRequireOrder(t, "UploadLogs", upload, "logupload::StandaloneRefusalFor(",
 		"RetireLogUploadDeviceLocked();")
-	provideRequireOrder(t, "UploadLogs", upload, "RetireLogUploadDeviceLocked();",
+	ProvideRequireOrder(t, "UploadLogs", upload, "RetireLogUploadDeviceLocked();",
 		"NewDeviceLocked(*slot->space")
-	provideRequireOrder(t, "UploadLogs", upload, "NewDeviceLocked(*slot->space",
+	ProvideRequireOrder(t, "UploadLogs", upload, "NewDeviceLocked(*slot->space",
 		"slot->device->setProvideControlMode(\"never\");")
 	for _, forbidden := range []string{
 		"Wintun::Load(", "WintunAdapter::Create(", "std::make_unique<NetworkConfig>",
@@ -131,19 +131,19 @@ func TestLogUploadWiringStandaloneDeviceTouchesNoMachineState(t *testing.T) {
 // built before a failure is closed.
 func TestLogUploadWiringUploadAndRetirement(t *testing.T) {
 	source := tunnelControllerSource(t)
-	upload := definitionBody(t, "TunnelController.cpp", source,
+	upload := DefinitionBody(t, "TunnelController.cpp", source,
 		"TunnelController::LogUploadResult TunnelController::UploadLogs(")
-	provideRequireOrder(t, "UploadLogs", upload, "if (noteCarrier) noteCarrier(carrierName);",
+	ProvideRequireOrder(t, "UploadLogs", upload, "if (noteCarrier) noteCarrier(carrierName);",
 		"logUploadFlight_->Run(uploadId, deviceHandle,")
 	if strings.Contains(upload, "logAppInfo(") {
 		t.Error("UploadLogs must write the carrier's line through the hook, not into the log itself")
 	}
 	run := uploadSpan(upload, "logUploadFlight_->Run(uploadId, deviceHandle,", "});")
-	provideRequire(t, "the upload's thread", run,
+	ProvideRequire(t, "the upload's thread", run,
 		"[flight = logUploadFlight_, uploadId, deviceHandle,",
 		"UploadLogsOnDevice(flight, uploadId, deviceHandle, feedbackId,")
 	requireNone(t, "the upload's thread", run, "this")
-	provideRequire(t, "UploadLogs", upload,
+	ProvideRequire(t, "UploadLogs", upload,
 		"slot->uploadReported = true;",
 		"slot->reported.notify_all();",
 		"slot->reported.wait_for(slotLock, logupload::kStandaloneDeviceMaxLifetime,",
@@ -153,7 +153,7 @@ func TestLogUploadWiringUploadAndRetirement(t *testing.T) {
 	// the failure path is the catch block alone: the waiter's close further down
 	// must not stand in for it
 	catchBody := uploadSpan(upload, "catch (const std::exception&)", "return result;")
-	provideRequire(t, "the failure path", catchBody,
+	ProvideRequire(t, "the failure path", catchBody,
 		"logUploadFlight_->Finish(uploadId, logupload::FlightState::Failed);",
 		"CloseLogUploadDevice(slot);")
 	waiter := uploadSpan(upload, "std::thread([slot]", ".detach();")
@@ -161,8 +161,8 @@ func TestLogUploadWiringUploadAndRetirement(t *testing.T) {
 		t.Error("UploadLogs must start a detached waiter that owns only the slot and closes the device")
 	}
 
-	thread := definitionBody(t, "TunnelController.cpp", source, "void UploadLogsOnDevice(")
-	provideRequire(t, "UploadLogsOnDevice", thread,
+	thread := DefinitionBody(t, "TunnelController.cpp", source, "void UploadLogsOnDevice(")
+	ProvideRequire(t, "UploadLogsOnDevice", thread,
 		"urnet_device_local_upload_logs_with_files(",
 		"deviceHandle, feedbackId.c_str(), uploadLogsFilesJson.c_str(), &OnLogUploadReport,\n      report.get(), &error);",
 		"report.release();",
@@ -170,10 +170,10 @@ func TestLogUploadWiringUploadAndRetirement(t *testing.T) {
 		"urnet_free_string(error);")
 	// an upload that never started tells the waiter too, or a standalone
 	// device would wait out its bound
-	provideRequireOrder(t, "UploadLogsOnDevice", thread, "if (reported) reported();",
+	ProvideRequireOrder(t, "UploadLogsOnDevice", thread, "if (reported) reported();",
 		"flight->Finish(uploadId, logupload::FlightState::Failed);")
-	callback := definitionBody(t, "TunnelController.cpp", source, "void OnLogUploadReport(")
-	provideRequire(t, "OnLogUploadReport", callback,
+	callback := DefinitionBody(t, "TunnelController.cpp", source, "void OnLogUploadReport(")
+	ProvideRequire(t, "OnLogUploadReport", callback,
 		"logupload::FlightState::Refused",
 		"logupload::FlightState::Failed",
 		"if (report->reported) report->reported();",
@@ -188,21 +188,21 @@ func TestLogUploadWiringUploadAndRetirement(t *testing.T) {
 // provider-only start retire it first, the provider's after its refusals.
 func TestLogUploadWiringEveryOtherDeviceRetiresIt(t *testing.T) {
 	source := tunnelControllerSource(t)
-	stop := definitionBody(t, "TunnelController.cpp", source,
+	stop := DefinitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::StopLocked(bool finalDisarm, bool disconnect, bool selfInitiated)")
-	provideRequireOrder(t, "StopLocked", stop, "RetireProviderDeviceLocked();",
+	ProvideRequireOrder(t, "StopLocked", stop, "RetireProviderDeviceLocked();",
 		"RetireLogUploadDeviceLocked();")
-	provideRequireOrder(t, "StopLocked", stop, "RetireLogUploadDeviceLocked();",
+	ProvideRequireOrder(t, "StopLocked", stop, "RetireLogUploadDeviceLocked();",
 		"TearDownSessionLocked(keepDevice, &kept);")
-	start := definitionBody(t, "TunnelController.cpp", source,
+	start := DefinitionBody(t, "TunnelController.cpp", source,
 		"bool TunnelController::StartProvider(")
-	provideRequireOrder(t, "StartProvider", start, "provide::ProviderStartRefusal(mode, state)",
+	ProvideRequireOrder(t, "StartProvider", start, "provide::ProviderStartRefusal(mode, state)",
 		"RetireLogUploadDeviceLocked();")
-	provideRequireOrder(t, "StartProvider", start, "RetireLogUploadDeviceLocked();",
+	ProvideRequireOrder(t, "StartProvider", start, "RetireLogUploadDeviceLocked();",
 		"NewDeviceLocked(*providerSpace_")
-	retire := definitionBody(t, "TunnelController.cpp", source,
+	retire := DefinitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::RetireLogUploadDeviceLocked()")
-	provideRequireOrder(t, "RetireLogUploadDeviceLocked", retire,
+	ProvideRequireOrder(t, "RetireLogUploadDeviceLocked", retire,
 		"CloseLogUploadDevice(logUpload_);", "logUpload_.reset();")
 }
 
@@ -213,52 +213,52 @@ func TestLogUploadWiringEveryOtherDeviceRetiresIt(t *testing.T) {
 // reaches into it) and gives a zipping upload a moment, and no more.
 func TestLogUploadWiringTheCallsDeviceStaysAliveUntilTheCallReturns(t *testing.T) {
 	source := tunnelControllerSource(t)
-	session := definitionBody(t, "TunnelController.cpp", source,
+	session := DefinitionBody(t, "TunnelController.cpp", source,
 		"bool TunnelController::TearDownSessionLocked(")
 	sessionWorker := uploadSpan(session, "RunBounded(", "AbandonHazard::HoldsSessionDevice")
-	provideRequire(t, "the session teardown worker", sessionWorker,
+	ProvideRequire(t, "the session teardown worker", sessionWorker,
 		"flight = logUploadFlight_, handback]")
-	provideRequireOrder(t, "the session teardown worker", sessionWorker, "device->close();",
+	ProvideRequireOrder(t, "the session teardown worker", sessionWorker, "device->close();",
 		"flight->KeepUntilReturned(deviceHandle,")
-	provideRequireOrder(t, "the session teardown worker", sessionWorker,
+	ProvideRequireOrder(t, "the session teardown worker", sessionWorker,
 		"flight->KeepUntilReturned(deviceHandle,", "device.reset();")
 
 	// the provider-only device a start took and did not keep, closed as the
 	// retire closes it
-	handedOff := definitionBody(t, "TunnelController.cpp", source,
+	handedOff := DefinitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::CloseHandedOffDeviceLocked(")
 	handedOffWorker := uploadSpan(handedOff, "RunBounded(", "AbandonHazard::HoldsSessionDevice")
-	provideRequire(t, "the handed-off close worker", handedOffWorker, "flight = logUploadFlight_]")
-	provideRequireOrder(t, "the handed-off close worker", handedOffWorker, "device->close();",
+	ProvideRequire(t, "the handed-off close worker", handedOffWorker, "flight = logUploadFlight_]")
+	ProvideRequireOrder(t, "the handed-off close worker", handedOffWorker, "device->close();",
 		"flight->KeepUntilReturned(deviceHandle,")
-	provideRequireOrder(t, "the handed-off close worker", handedOffWorker,
+	ProvideRequireOrder(t, "the handed-off close worker", handedOffWorker,
 		"flight->KeepUntilReturned(deviceHandle,", "device.reset();")
 
-	provider := definitionBody(t, "TunnelController.cpp", source,
+	provider := DefinitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::RetireProviderDeviceLocked()")
 	providerWorker := uploadSpan(provider, "RunBounded(", "AbandonHazard::HoldsSessionDevice")
-	provideRequire(t, "the provider-only retire worker", providerWorker, "flight = logUploadFlight_]")
-	provideRequireOrder(t, "the provider-only retire worker", providerWorker, "if (device) device->close();",
+	ProvideRequire(t, "the provider-only retire worker", providerWorker, "flight = logUploadFlight_]")
+	ProvideRequireOrder(t, "the provider-only retire worker", providerWorker, "if (device) device->close();",
 		"flight->KeepUntilReturned(deviceHandle,")
-	provideRequireOrder(t, "the provider-only retire worker", providerWorker,
+	ProvideRequireOrder(t, "the provider-only retire worker", providerWorker,
 		"flight->KeepUntilReturned(deviceHandle,", "device.reset();")
 
-	closeBody := definitionBody(t, "TunnelController.cpp", source,
+	closeBody := DefinitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::CloseLogUploadDevice(")
-	provideRequire(t, "CloseLogUploadDevice", closeBody,
+	ProvideRequire(t, "CloseLogUploadDevice", closeBody,
 		"std::scoped_lock slotLock(slot->mutex);",
 		"device = std::move(slot->device);",
 		"flight = slot->flight]",
 		"AbandonHazard::HoldsSessionDevice")
-	provideRequireOrder(t, "CloseLogUploadDevice", closeBody, "device->close();",
+	ProvideRequireOrder(t, "CloseLogUploadDevice", closeBody, "device->close();",
 		"flight->KeepUntilReturned(deviceHandle,")
 	// taken under the slot's lock, closed outside it
-	provideRequireOrder(t, "CloseLogUploadDevice", closeBody, "slot->space.reset();\n  }",
+	ProvideRequireOrder(t, "CloseLogUploadDevice", closeBody, "slot->space.reset();\n  }",
 		"RunBounded(")
 
-	teardown := definitionBody(t, "TunnelController.cpp", source, "TunnelController::~TunnelController()")
-	provideRequireOrder(t, "~TunnelController", teardown, "logUploadFlight_->ClearOnFinished();", "Stop();")
-	provideRequireOrder(t, "~TunnelController", teardown, "Stop();",
+	teardown := DefinitionBody(t, "TunnelController.cpp", source, "TunnelController::~TunnelController()")
+	ProvideRequireOrder(t, "~TunnelController", teardown, "logUploadFlight_->ClearOnFinished();", "Stop();")
+	ProvideRequireOrder(t, "~TunnelController", teardown, "Stop();",
 		"logUploadFlight_->WaitReturned(kLogUploadReturnBudget)")
 }
 
@@ -267,12 +267,12 @@ func TestLogUploadWiringTheCallsDeviceStaysAliveUntilTheCallReturns(t *testing.T
 // the session's.
 func TestLogUploadWiringTheStatusCarriesTheUpload(t *testing.T) {
 	source := tunnelControllerSource(t)
-	construct := definitionBody(t, "TunnelController.cpp", source, "TunnelController::TunnelController()")
-	provideRequire(t, "TunnelController()", construct,
+	construct := DefinitionBody(t, "TunnelController.cpp", source, "TunnelController::TunnelController()")
+	ProvideRequire(t, "TunnelController()", construct,
 		"logUploadFlight_(std::make_shared<logupload::Flight>(NowMillis()))",
 		"logUploadFlight_->SetOnFinished([this] { NotifyStateChanged(); });")
-	status := definitionBody(t, "TunnelController.cpp", source, "proto::TunnelStatus TunnelController::Status()")
-	provideRequire(t, "Status", status,
+	status := DefinitionBody(t, "TunnelController.cpp", source, "proto::TunnelStatus TunnelController::Status()")
+	ProvideRequire(t, "Status", status,
 		"logUploadFlight_->Read(SteadyMillis())",
 		"s.log_upload_id = upload.id;",
 		"s.log_upload_state = logupload::ToString(upload.state);",
@@ -287,24 +287,24 @@ func TestLogUploadWiringTheStatusCarriesTheUpload(t *testing.T) {
 // handle under the lock and calls the sdk by it with nothing of the host; the
 // outcome is followed in every status the service pushes.
 func TestLogUploadWiringAppAsksTheServiceFirst(t *testing.T) {
-	client := definitionBody(t, "ServiceClient.cpp", stripComments(readAppSource(t, "ServiceClient.cpp")),
+	client := DefinitionBody(t, "ServiceClient.cpp", StripComments(ReadAppSource(t, "ServiceClient.cpp")),
 		"logupload::ServiceAnswer ServiceClient::UploadLogs(")
-	provideRequire(t, "ServiceClient::UploadLogs", client,
+	ProvideRequire(t, "ServiceClient::UploadLogs", client,
 		"proto::Request(proto::msg::kUploadLogs, body)",
 		"*carrier = r.log_upload_carrier;",
 		"*uploadId = r.log_upload_id;",
 		"if (r.ok) return logupload::ServiceAnswer::Accepted;",
 		"return r.log_upload_busy ? logupload::ServiceAnswer::Busy : logupload::ServiceAnswer::NotTaken;")
 
-	host := sdkHostSource(t)
-	send := definitionBody(t, "SdkHost.cpp", host,
+	host := SdkHostSource(t)
+	send := DefinitionBody(t, "SdkHost.cpp", host,
 		"void SdkHost::UploadFeedbackLogs(const std::string& feedbackId)")
-	provideRequire(t, "UploadFeedbackLogs", send, "feedbackLogUpload_->Send(feedbackId)")
+	ProvideRequire(t, "UploadFeedbackLogs", send, "feedbackLogUpload_->Send(feedbackId)")
 	requireNone(t, "UploadFeedbackLogs", send, "service_.", "device_->", "lock(mutex_")
 
-	ask := definitionBody(t, "SdkHost.cpp", host,
+	ask := DefinitionBody(t, "SdkHost.cpp", host,
 		"logupload::ServiceAnswer SdkHost::AskServiceToUploadLogs(const std::string& feedbackId)")
-	provideRequire(t, "AskServiceToUploadLogs", ask,
+	ProvideRequire(t, "AskServiceToUploadLogs", ask,
 		"request.feedback_id = feedbackId;",
 		"request.by_jwt = localState_->getByClientJwt();",
 		"request.instance_id = localState_->getInstanceId();",
@@ -313,7 +313,7 @@ func TestLogUploadWiringAppAsksTheServiceFirst(t *testing.T) {
 		"request.app_version = appVersion_;",
 		"request.network_space_json = networkSpace_->toJson();",
 		"pendingLogUploadId_.store(uploadId);")
-	provideRequireOrder(t, "AskServiceToUploadLogs", ask,
+	ProvideRequireOrder(t, "AskServiceToUploadLogs", ask,
 		"request.network_space_json = networkSpace_->toJson();",
 		"service_.UploadLogs(request, &carrier, &uploadId, &error)")
 	// the session is read under the lock in its own scope, and the pipe call is
@@ -325,39 +325,39 @@ func TestLogUploadWiringAppAsksTheServiceFirst(t *testing.T) {
 		t.Error("AskServiceToUploadLogs must release mutex_ before asking the service")
 	}
 
-	prepare := definitionBody(t, "SdkHost.cpp", host,
+	prepare := DefinitionBody(t, "SdkHost.cpp", host,
 		"std::function<void()> SdkHost::PrepareDeviceRemoteLogUpload(const std::string& feedbackId)")
-	provideRequireOrder(t, "PrepareDeviceRemoteLogUpload", prepare, "std::scoped_lock lock(mutex_);",
+	ProvideRequireOrder(t, "PrepareDeviceRemoteLogUpload", prepare, "std::scoped_lock lock(mutex_);",
 		"const uint64_t deviceHandle = device_->handle();")
-	provideRequire(t, "PrepareDeviceRemoteLogUpload", prepare,
+	ProvideRequire(t, "PrepareDeviceRemoteLogUpload", prepare,
 		"return [deviceHandle, feedbackId] { UploadLogsThroughDeviceRemote(deviceHandle, feedbackId); };")
-	oldPath := definitionBody(t, "SdkHost.cpp", host, "void UploadLogsThroughDeviceRemote(")
-	provideRequire(t, "UploadLogsThroughDeviceRemote", oldPath,
+	oldPath := DefinitionBody(t, "SdkHost.cpp", host, "void UploadLogsThroughDeviceRemote(")
+	ProvideRequire(t, "UploadLogsThroughDeviceRemote", oldPath,
 		"urnet_device_upload_logs(deviceHandle, feedbackId.c_str(), &OnDeviceRemoteLogUploadResult,")
 	requireNone(t, "UploadLogsThroughDeviceRemote", oldPath, "SdkHost::", "mutex_")
 
-	follow := definitionBody(t, "SdkHost.cpp", host,
+	follow := DefinitionBody(t, "SdkHost.cpp", host,
 		"void SdkHost::FollowServiceLogUpload(const proto::TunnelStatus& st)")
-	provideRequire(t, "FollowServiceLogUpload", follow,
+	ProvideRequire(t, "FollowServiceLogUpload", follow,
 		"logupload::CompletionFor(",
 		"pendingLogUploadId_.compare_exchange_strong(pendingUploadId, 0)")
-	adopt := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::AdoptServiceFacts(const proto::TunnelStatus& st)")
-	provideRequire(t, "AdoptServiceFacts", adopt, "FollowServiceLogUpload(st);")
+	adopt := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::AdoptServiceFacts(const proto::TunnelStatus& st)")
+	ProvideRequire(t, "AdoptServiceFacts", adopt, "FollowServiceLogUpload(st);")
 
-	destroy := definitionBody(t, "SdkHost.cpp", host, "SdkHost::~SdkHost()")
-	provideRequireOrder(t, "~SdkHost", destroy, "feedbackLogUpload_.reset();", "std::scoped_lock lock(mutex_);")
-	header := stripComments(readAppSource(t, "SdkHost.h"))
-	provideRequire(t, "SdkHost.h", header,
+	destroy := DefinitionBody(t, "SdkHost.cpp", host, "SdkHost::~SdkHost()")
+	ProvideRequireOrder(t, "~SdkHost", destroy, "feedbackLogUpload_.reset();", "std::scoped_lock lock(mutex_);")
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
+	ProvideRequire(t, "SdkHost.h", header,
 		"std::unique_ptr<FeedbackLogUpload> feedbackLogUpload_ = std::make_unique<FeedbackLogUpload>(")
 
-	page := stripComments(readAppSource(t, "SettingsPage.cpp"))
-	attach := definitionBody(t, "SettingsPage.cpp", page,
+	page := StripComments(ReadAppSource(t, "SettingsPage.cpp"))
+	attach := DefinitionBody(t, "SettingsPage.cpp", page,
 		"void SettingsPage::UploadLogs(std::string const& feedbackId)")
-	provideRequire(t, "SettingsPage::UploadLogs", attach, "Sdk().UploadFeedbackLogs(feedbackId);")
+	ProvideRequire(t, "SettingsPage::UploadLogs", attach, "Sdk().UploadFeedbackLogs(feedbackId);")
 	if strings.Contains(page, "device().uploadLogs(") {
 		t.Error("SettingsPage must not upload through the DeviceRemote itself; SdkHost decides")
 	}
-	provideRequire(t, "OnSendFeedback", page,
+	ProvideRequire(t, "OnSendFeedback", page,
 		"if (attachLogs && !feedbackId.empty()) page.UploadLogs(feedbackId);")
 }
 
@@ -370,23 +370,23 @@ func TestLogUploadWiringAppAsksTheServiceFirst(t *testing.T) {
 // a disk file. The upload's thread hands them to the sdk by handle under app/
 // and closes them once the call returned: the sdk read them in it.
 func TestLogUploadWiringTheAppsLogFilesRideAsTheApp(t *testing.T) {
-	pipe := stripComments(readCommonSource(t, "PipeServer.cpp"))
-	runAsClient := definitionBody(t, "PipeServer.cpp", pipe,
+	pipe := StripComments(readCommonSource(t, "PipeServer.cpp"))
+	runAsClient := DefinitionBody(t, "PipeServer.cpp", pipe,
 		"bool PipeServer::RunAsClient(const std::function<void()>& work)")
-	provideRequire(t, "RunAsClient", runAsClient,
+	ProvideRequire(t, "RunAsClient", runAsClient,
 		"pipe = static_cast<HANDLE>(activePipe_);",
 		"if (!::RevertToSelf()) std::terminate();",
 		"} revert;")
-	provideRequireOrder(t, "RunAsClient", runAsClient, "if (!::ImpersonateNamedPipeClient(pipe)) {",
+	ProvideRequireOrder(t, "RunAsClient", runAsClient, "if (!::ImpersonateNamedPipeClient(pipe)) {",
 		"work();")
-	provideRequireOrder(t, "RunAsClient", runAsClient, "} revert;", "work();")
+	ProvideRequireOrder(t, "RunAsClient", runAsClient, "} revert;", "work();")
 
-	handles := stripComments(readServiceSource(t, "AppLogHandles.h"))
-	open := definitionBody(t, "AppLogHandles.h", handles,
+	handles := StripComments(ReadServiceSource(t, "AppLogHandles.h"))
+	open := DefinitionBody(t, "AppLogHandles.h", handles,
 		"inline AppLogHandles OpenAppLogHandles(const std::string& dir)")
-	provideRequireOrder(t, "OpenAppLogHandles", open,
+	ProvideRequireOrder(t, "OpenAppLogHandles", open,
 		"if (!applogs::LooksLikeLocalDirectory(dir)) return files;", "::FindFirstFileExW(")
-	provideRequire(t, "OpenAppLogHandles", open,
+	ProvideRequire(t, "OpenAppLogHandles", open,
 		"FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT |",
 		"if (!applogs::LooksLikeAppLogFileName(name)) continue;",
 		"applogs::PickAppLogFiles(std::move(entries))",
@@ -396,26 +396,26 @@ func TestLogUploadWiringTheAppsLogFilesRideAsTheApp(t *testing.T) {
 	requireNone(t, "OpenAppLogHandles", open, "Log(", "LogInfo(", "LogWarn(", "LogError(")
 
 	source := tunnelControllerSource(t)
-	thread := definitionBody(t, "TunnelController.cpp", source, "void UploadLogsOnDevice(")
-	provideRequire(t, "UploadLogsOnDevice", thread,
+	thread := DefinitionBody(t, "TunnelController.cpp", source, "void UploadLogsOnDevice(")
+	ProvideRequire(t, "UploadLogsOnDevice", thread,
 		"uploadLogsFile.Source = applogs::kAppLogFilesSource;",
 		"uploadLogsFile.FileDescriptor = static_cast<int64_t>(reinterpret_cast<intptr_t>(file.handle));")
-	provideRequireOrder(t, "UploadLogsOnDevice", thread, "nlohmann::json(uploadLogsFiles).dump()",
+	ProvideRequireOrder(t, "UploadLogsOnDevice", thread, "nlohmann::json(uploadLogsFiles).dump()",
 		"urnet_device_local_upload_logs_with_files(")
-	provideRequireOrder(t, "UploadLogsOnDevice", thread, "urnet_device_local_upload_logs_with_files(",
+	ProvideRequireOrder(t, "UploadLogsOnDevice", thread, "urnet_device_local_upload_logs_with_files(",
 		"appLogFiles.CloseAll();")
-	provideRequireOrder(t, "UploadLogsOnDevice", thread, "appLogFiles.CloseAll();", "if (started) {")
-	upload := definitionBody(t, "TunnelController.cpp", source,
+	ProvideRequireOrder(t, "UploadLogsOnDevice", thread, "appLogFiles.CloseAll();", "if (started) {")
+	upload := DefinitionBody(t, "TunnelController.cpp", source,
 		"TunnelController::LogUploadResult TunnelController::UploadLogs(")
 	run := uploadSpan(upload, "logUploadFlight_->Run(uploadId, deviceHandle,", "});")
-	provideRequire(t, "the upload's thread", run,
+	ProvideRequire(t, "the upload's thread", run,
 		"appLogFiles = std::make_shared<AppLogHandles>(std::move(appLogFiles))]",
 		"carrierName, reported, *appLogFiles);")
 
-	ask := definitionBody(t, "SdkHost.cpp", sdkHostSource(t),
+	ask := DefinitionBody(t, "SdkHost.cpp", SdkHostSource(t),
 		"logupload::ServiceAnswer SdkHost::AskServiceToUploadLogs(const std::string& feedbackId)")
-	provideRequireOrder(t, "AskServiceToUploadLogs", ask, "urnet::flushGlog();",
+	ProvideRequireOrder(t, "AskServiceToUploadLogs", ask, "urnet::flushGlog();",
 		"request.app_log_dir = urnet::getLogDir();")
-	provideRequireOrder(t, "AskServiceToUploadLogs", ask, "request.app_log_dir = urnet::getLogDir();",
+	ProvideRequireOrder(t, "AskServiceToUploadLogs", ask, "request.app_log_dir = urnet::getLogDir();",
 		"service_.UploadLogs(request, &carrier, &uploadId, &error)")
 }

@@ -11,7 +11,7 @@ import (
 // urnet::deleteAccountErrorKindFor (owner 2026-12-08), never the call's own
 // error: the sheet put Go's words under its line when offline.
 func TestDeleteAccountFailureIsTheSdksKind(t *testing.T) {
-	sheets := stripComments(readAppSource(t, "SettingsSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "SettingsSheets.cpp"))
 	if !strings.Contains(sheets, "urnet::deleteAccountErrorKindFor(err.value_or(std::string()), result.has_value(),") {
 		t.Error("SettingsSheets.cpp does not ask the sdk's kind of a failed deletion")
 	}

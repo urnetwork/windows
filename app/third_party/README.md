@@ -1,7 +1,8 @@
 # Vendored dependencies
 
-These are fetched by `tools/fetch-deps.ps1`, not committed (except this README).
-The `.gitignore` excludes the binary payloads.
+Most are fetched by `tools/fetch-deps.ps1`, not committed; the `.gitignore`
+excludes those payloads. `qrcodegen/`, `mldsa-native/` and
+`vendor-include/nlohmann/` are committed.
 
 ## `urnetwork-sdk/{amd64,arm64}/`
 
@@ -48,6 +49,27 @@ than the encoder and only the windows build needs it. Layout after fetch:
 - `zxing-cpp/lib/{x64,ARM64}/ZXing.lib`
 - `zxing-cpp/zxing-cpp-license.txt`
 
-## nlohmann-json, wil
+## `vendor-include/nlohmann/`
 
-Come from vcpkg (manifest mode, see `../vcpkg.json`) — not vendored here.
+nlohmann/json ("JSON for Modern C++") 3.12.0, the single-header release,
+COMMITTED (not fetched): the app and the host tests in `../../tests` compile the
+same pinned bytes, on Windows, macOS and Linux, with nothing downloaded.
+
+- upstream: https://github.com/nlohmann/json
+- version:  v3.12.0
+- files:    `json.hpp`, unmodified, from
+            https://github.com/nlohmann/json/releases/download/v3.12.0/json.hpp
+            (byte-identical to the tag's `single_include/nlohmann/json.hpp`);
+            `LICENSE.MIT` from the tag
+- sha256:   json.hpp     aaf127c04cb31c406e5b04a63f1ae89369fccde6d8fa7cdda1ed4f32dfc5de63
+            LICENSE.MIT  46a65cffd1ea955132d95a8dd921640714a8d6b537d2e4e482d31145ae95b603
+- license:  MIT (`LICENSE.MIT` beside it, and ../THIRD-PARTY-NOTICES.txt)
+
+`tools/fetch-deps.ps1` checks `json.hpp`'s sha256 on every run and downloads
+nothing. The directory's `.gitattributes` turns off line-ending conversion, so an
+`autocrlf` checkout keeps the released bytes. To re-vendor another version, fetch
+both URLs above for the new tag, check the two copies of `json.hpp` match, and
+update the pin here and in `fetch-deps.ps1`.
+
+wil (Windows Implementation Libraries) is not used: it was declared in the old
+vcpkg manifest but never included.

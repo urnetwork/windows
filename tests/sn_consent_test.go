@@ -20,40 +20,6 @@ import (
 // dialog, SdkHost, the window) with a negative control for each assertion, and
 // the strings.
 
-// Builds the consent spec against a copy of SnConsentPresentation.h, rewritten
-// by `mutation` when it is set, with `extra` compiler arguments.
-func buildSnConsentTests(t *testing.T, mutation func(string) string, extra ...string) string {
-	t.Helper()
-	compiler, err := exec.LookPath("c++")
-	if err != nil {
-		t.Fatal("sn consent tests require a C++20 compiler: ", err)
-	}
-	root := repositoryRoot(t)
-	includeDir := t.TempDir()
-	header, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "SnConsentPresentation.h"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	content := string(header)
-	if mutation != nil {
-		content = mutation(content)
-		if content == string(header) {
-			t.Fatal("negative control did not change SnConsentPresentation.h")
-		}
-	}
-	if err := os.WriteFile(filepath.Join(includeDir, "SnConsentPresentation.h"), []byte(content), 0600); err != nil {
-		t.Fatal(err)
-	}
-	program := filepath.Join(includeDir, "sn-consent-tests")
-	arguments := []string{"-std=c++20", "-Wall", "-Wextra", "-Werror", "-I" + includeDir}
-	arguments = append(arguments, extra...)
-	arguments = append(arguments, filepath.Join(root, "app", "tools", "sn-consent-tests.cpp"), "-o", program)
-	if output, err := exec.Command(compiler, arguments...).CombinedOutput(); err != nil {
-		t.Fatalf("build sn consent tests: %v\n%s", err, output)
-	}
-	return program
-}
-
 // Compile and execute the payout consent spec (CONSENT.md §4 and §8): the
 // panel for every state (hidden until the consent is read, loading, no consent
 // with Sign with wallet, a consent with Change wallet and the next-epoch note,
@@ -65,7 +31,7 @@ func buildSnConsentTests(t *testing.T, mutation func(string) string, extra ...st
 // else.
 func TestSnConsentPanel(t *testing.T) {
 	t.Parallel()
-	program := buildSnConsentTests(t, nil)
+	program := BuildSnConsentTests(t, nil)
 	if output, err := exec.Command(program).CombinedOutput(); err != nil {
 		t.Fatalf("sn consent: %v\n%s", err, output)
 	} else {
@@ -147,7 +113,7 @@ func TestSnConsentPanelCatchesEachRegression(t *testing.T) {
 			"the status and the challenge as plain views"},
 	} {
 		t.Run(control.name, func(t *testing.T) {
-			program := buildSnConsentTests(t, func(source string) string {
+			program := BuildSnConsentTests(t, func(source string) string {
 				if strings.Count(source, control.old) != 1 {
 					t.Fatalf("SnConsentPresentation.h no longer has exactly one %q; update this control", control.old)
 				}
@@ -161,62 +127,6 @@ func TestSnConsentPanelCatchesEachRegression(t *testing.T) {
 	}
 }
 
-// The boundary templates against the generated SDK header: WalletPage and
-// SdkHost instantiate snconsent::StatusFrom with urnet::SnNetworkConsentStatus
-// and snconsent::ChallengeFrom with urnet::SnNetworkConsentChallengeResult, so
-// the spec builds both with the header's own types, reads each from the json
-// shapes of CONSENT.md §9 through the header's conversions, and compares the
-// refusal codes with the header's. The calls the app makes are the header's,
-// as the app makes them, and its consent purpose is the SDK's. The header is
-// git-ignored (fetch-deps unpacks it into app/third_party/urnetwork-sdk/<arch>;
-// URNETWORK_SDK_INCLUDE names another directory) and needs nlohmann/json, so a
-// host without them skips this, and so does a copy from before the consent.
-func TestSnConsentAgainstSdkHeader(t *testing.T) {
-	t.Parallel()
-	root := repositoryRoot(t)
-	sdkDir := sdkHeaderDirWith(t, root, "SnNetworkConsentStatus")
-	if sdkDir == "" {
-		t.Skip("no urnetwork_sdk.hpp with the network consent (set URNETWORK_SDK_INCLUDE)")
-	}
-	header, err := os.ReadFile(filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, want := range []string{
-		"void snNetworkConsentChallenge(const std::string& coldkey_ss58, SnNetworkConsentChallengeCallback callback) const;",
-		"void snNetworkConsentSubmit(const std::string& coldkey_ss58, const std::string& message, const std::string& signature_hex, SnSetWalletCallback callback) const;",
-		"void snNetworkConsentStatus(SnNetworkConsentStatusCallback callback) const;",
-		"void setNetworkConsentChallenge(const std::optional<SnNetworkConsentChallengeResult>& result, int64_t now_millis) const;",
-		"using SnNetworkConsentChallengeCallback = std::function<void(std::optional<SnNetworkConsentChallengeResult> result, std::optional<std::string> err_param)>;",
-		"using SnNetworkConsentStatusCallback = std::function<void(std::optional<SnNetworkConsentStatus> result, std::optional<std::string> err_param)>;",
-		`inline constexpr const char* BittensorWalletPurposeConsent = "consent";`,
-		"inline bool validateSs58(const std::string& address) {",
-	} {
-		if !strings.Contains(string(header), want) {
-			t.Errorf("urnetwork_sdk.hpp: missing %s", want)
-		}
-	}
-	if !strings.Contains(readAppSource(t, "BittensorWalletFlow.h"), `inline constexpr std::string_view kPurposeConsent = "consent";`) {
-		t.Error("BittensorWalletFlow.h: the consent purpose is not the sdk's")
-	}
-	jsonDir, found := jsonIncludeDir(root)
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
-	// System includes: the generated wrapper does not build with -Wextra -Werror.
-	extra := []string{"-DURNW_SN_CONSENT_TESTS_SDK", "-isystem", sdkDir}
-	if jsonDir != "" {
-		extra = append(extra, "-isystem", jsonDir)
-	}
-	t.Logf("against %s", filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
-	program := buildSnConsentTests(t, nil, extra...)
-	if output, err := exec.Command(program).CombinedOutput(); err != nil {
-		t.Fatalf("sn consent against the sdk header: %v\n%s", err, output)
-	} else {
-		t.Logf("%s", output)
-	}
-}
-
 // The sources the payout consent's wiring lives in, by file name.
 type snConsentSources map[string]string
 
@@ -227,7 +137,7 @@ func readSnConsentSources(t *testing.T) snConsentSources {
 		"WalletPage.cpp", "BittensorWalletDialogs.cpp", "BittensorWalletDialogs.h", "SdkHost.cpp",
 		"MainWindow.xaml", "MainWindow.xaml.cpp", "MainWindow.xaml.h", "App.vcxproj",
 	} {
-		sources[name] = readAppSource(t, name)
+		sources[name] = ReadAppSource(t, name)
 	}
 	return sources
 }
@@ -236,9 +146,9 @@ func readSnConsentSources(t *testing.T) snConsentSources {
 // WinRT files do not build here, so these read their source.
 func snConsentWiringMisses(sources snConsentSources) []string {
 	misses := []string{}
-	page := stripComments(sources["WalletPage.cpp"])
-	dialogs := stripComments(sources["BittensorWalletDialogs.cpp"])
-	host := stripComments(sources["SdkHost.cpp"])
+	page := StripComments(sources["WalletPage.cpp"])
+	dialogs := StripComments(sources["BittensorWalletDialogs.cpp"])
+	host := StripComments(sources["SdkHost.cpp"])
 	body := func(file, source, signature string) string {
 		found := functionBody(source, signature)
 		if found == "" {
@@ -636,7 +546,7 @@ func snConsentStringMisses(catalogs map[string]string, keyList string, sources s
 
 func readSnConsentStrings(t *testing.T) (map[string]string, string, string) {
 	t.Helper()
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	paths, err := filepath.Glob(filepath.Join(root, "app", "src", "App", "Strings", "*", "Resources.resw"))
 	if err != nil || len(paths) < 28 {
 		t.Fatalf("catalogs: %v %v", paths, err)
@@ -653,9 +563,9 @@ func readSnConsentStrings(t *testing.T) (map[string]string, string, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	sources := stripComments(readAppSource(t, "WalletPage.cpp")) +
-		stripComments(readAppSource(t, "BittensorWalletDialogs.cpp")) +
-		stripComments(readAppSource(t, "SnConsentPresentation.h"))
+	sources := StripComments(ReadAppSource(t, "WalletPage.cpp")) +
+		StripComments(ReadAppSource(t, "BittensorWalletDialogs.cpp")) +
+		StripComments(ReadAppSource(t, "SnConsentPresentation.h"))
 	return catalogs, string(keyList), sources
 }
 
@@ -717,7 +627,7 @@ func TestSnConsentStringsCatchEachRegression(t *testing.T) {
 // stores anything.
 func snConsentStaleStatusMisses(walletPage string) []string {
 	misses := []string{}
-	page := stripComments(walletPage)
+	page := StripComments(walletPage)
 	load := functionBody(page, "void WalletPage::LoadConsentStatus(")
 	apply := functionBody(page, "void WalletPage::ApplyConsentStatus(")
 	reset := functionBody(page, "void WalletPage::ResetForSignOut(")
@@ -770,7 +680,7 @@ func snConsentStaleStatusMisses(walletPage string) []string {
 // the submission started: "No payout wallet yet" right after a consent was
 // stored) is dropped.
 func TestSnConsentStatusDropsStaleAnswers(t *testing.T) {
-	for _, miss := range snConsentStaleStatusMisses(readAppSource(t, "WalletPage.cpp")) {
+	for _, miss := range snConsentStaleStatusMisses(ReadAppSource(t, "WalletPage.cpp")) {
 		t.Error(miss)
 	}
 }
@@ -778,7 +688,7 @@ func TestSnConsentStatusDropsStaleAnswers(t *testing.T) {
 // Each stale-answer assertion, with the change it pins taken out of a copy of
 // WalletPage.cpp, reports exactly that.
 func TestSnConsentStatusDropsStaleAnswersCatchesEachRegression(t *testing.T) {
-	page := readAppSource(t, "WalletPage.cpp")
+	page := ReadAppSource(t, "WalletPage.cpp")
 	for _, control := range []struct {
 		name, old, new, want string
 	}{

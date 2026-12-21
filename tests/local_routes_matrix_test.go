@@ -290,8 +290,8 @@ func TestLocalRoutesFirewallLanPermitIsTheBypassTableInEveryState(t *testing.T) 
 				}
 				prefixes = append(prefixes, c.v4.String())
 			}
-			if !slices.Equal(prefixes, wantLocalBypassV4) {
-				t.Errorf("%s: %s permits %v, want the bypass table %v", scenario, name, prefixes, wantLocalBypassV4)
+			if !slices.Equal(prefixes, WantLocalBypassV4) {
+				t.Errorf("%s: %s permits %v, want the bypass table %v", scenario, name, prefixes, WantLocalBypassV4)
 			}
 		}
 	}
@@ -454,7 +454,7 @@ func TestLocalRoutesKillSwitchWithoutATunnelReachesLocalIpv6(t *testing.T) {
 				prefixes = append(prefixes, c.field+" "+c.v6.String())
 			}
 			want := []string{}
-			for _, prefix := range wantLocalBypassV6 {
+			for _, prefix := range WantLocalBypassV6 {
 				want = append(want, "RemoteAddrV6 "+prefix)
 			}
 			if !slices.Equal(prefixes, want) {
@@ -610,8 +610,8 @@ func TestLocalRoutesTheAppIsNeverHeld(t *testing.T) {
 // NetPolicy.h's capture sets and nothing else.
 func TestLocalRoutesFirewallConfigIsTheControllers(t *testing.T) {
 	source := tunnelControllerSource(t)
-	base := definitionBody(t, "TunnelController.cpp", source, "WfpConfig TunnelController::BaseWfpConfig() const {")
-	apply := definitionBody(t, "TunnelController.cpp", source, "bool TunnelController::ApplyWfpLocked(WfpState state) {")
+	base := DefinitionBody(t, "TunnelController.cpp", source, "WfpConfig TunnelController::BaseWfpConfig() const {")
+	apply := DefinitionBody(t, "TunnelController.cpp", source, "bool TunnelController::ApplyWfpLocked(WfpState state) {")
 	assignment := regexp.MustCompile(`cfg\.([a-z_0-9]+)\s*=\s*([^;]*);`)
 	assigned := func(body string) []string {
 		out := []string{}
@@ -654,7 +654,7 @@ func TestLocalRoutesFirewallConfigIsTheControllers(t *testing.T) {
 		t.Errorf("ApplyWfpLocked reads the split rules beside BaseWfpConfig")
 	}
 
-	network := stripComments(readServiceSource(t, "NetworkConfig.cpp"))
+	network := StripComments(ReadServiceSource(t, "NetworkConfig.cpp"))
 	for _, want := range []string{
 		"constexpr const auto& kIncludedV4Routes = net::kTunCaptureV4;",
 		"constexpr const auto& kIncludedV6Routes = net::kTunCaptureV6;",
@@ -718,7 +718,7 @@ func TestLocalRoutesNothingIsInstalledOutsideASession(t *testing.T) {
 		}
 	}
 	if strings.Count(source, "std::make_unique<NetworkConfig>") != 1 ||
-		!strings.Contains(definitionBody(t, "TunnelController.cpp", source, "CaptureResult TunnelController::BringUpTunnelLocked("),
+		!strings.Contains(DefinitionBody(t, "TunnelController.cpp", source, "CaptureResult TunnelController::BringUpTunnelLocked("),
 			"std::make_unique<NetworkConfig>") {
 		t.Errorf("NetworkConfig is built outside the bring-up")
 	}

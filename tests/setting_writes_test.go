@@ -22,7 +22,7 @@ func orderedWorkerProgram(t *testing.T, mutate func(string) string) string {
 	if err != nil {
 		t.Fatal("ordered worker tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "OrderedWorker.h"))
 	if err != nil {
@@ -49,7 +49,7 @@ func orderedWorkerProgram(t *testing.T, mutate func(string) string) string {
 
 func TestOrderedWorker(t *testing.T) {
 	t.Parallel()
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="OrderedWorker.h" />`) {
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="OrderedWorker.h" />`) {
 		t.Error("App.vcxproj does not list OrderedWorker.h")
 	}
 	if output, err := exec.Command(orderedWorkerProgram(t, nil)).CombinedOutput(); err != nil {
@@ -112,7 +112,7 @@ func TestOrderedWorkerRejectsAThrowThatEndsTheLoop(t *testing.T) {
 // mutex_ or the device, and the worker stops above the lock with the other
 // threads, in the destructor and in the quit.
 func TestSettingWritesRunOffTheUiThread(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	posted := regexp.MustCompile(`^\{\s*PostWrite\(`)
 	for _, signature := range []string{
 		"void SdkHost::SetPerformanceSettings(",
@@ -157,7 +157,7 @@ func TestSettingWritesRunOffTheUiThread(t *testing.T) {
 	post := functionBody(host, "void SdkHost::PostWrite(")
 	quitRequireSequence(t, "SdkHost::PostWrite", post, `writer_\.Post\(std::move\(job\)\)`)
 
-	destructor := definitionBody(t, "SdkHost.cpp", host, "SdkHost::~SdkHost()")
+	destructor := DefinitionBody(t, "SdkHost.cpp", host, "SdkHost::~SdkHost()")
 	quitRequireSequence(t, "SdkHost's destructor", destructor, `writer_\.Stop\(\);`, `std::scoped_lock lock\(mutex_\);`)
 	quit := functionBody(host, "void SdkHost::QuitInOrder(")
 	quitRequireSequence(t, "SdkHost::QuitInOrder", quit,
@@ -169,7 +169,7 @@ func TestSettingWritesRunOffTheUiThread(t *testing.T) {
 // write was queued showed the value from before it); it reads nothing on the
 // UI thread.
 func TestKillSwitchToggleReadsBackOffTheUiThread(t *testing.T) {
-	page := stripComments(readAppSource(t, "SettingsPage.cpp"))
+	page := StripComments(ReadAppSource(t, "SettingsPage.cpp"))
 	toggled := functionBody(page, "void SettingsPage::OnKillSwitchToggled(")
 	quitRequireSequence(t, "SettingsPage::OnKillSwitchToggled", toggled,
 		`const uint64_t write = \+\+killSwitchWrites_;`, `Sdk\(\)\.SetKillSwitch\(wanted, \[`,

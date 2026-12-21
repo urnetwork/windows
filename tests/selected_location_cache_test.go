@@ -14,7 +14,7 @@ import (
 // the session worker holds through a whole connect, and with no presented
 // controller read the DeviceRemote. Read with every comment blanked.
 func TestSelectedLocationIsKeptByItsListener(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	getter := functionBody(host, "std::optional<urnet::ConnectLocation> SdkHost::SelectedLocation(")
 	if getter == "" {
 		t.Fatal("SdkHost::SelectedLocation is missing")

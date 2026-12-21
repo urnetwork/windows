@@ -16,7 +16,7 @@ import (
 // comment blanked.
 
 func TestLocationSearchMatchesTheNamesTheRowsShow(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	initialize := functionBody(host, "bool SdkHost::Initialize(")
 	quitRequireSequence(t, "SdkHost::Initialize", initialize,
 		regexp.QuoteMeta("urnet::setCountryNamer("),
@@ -24,7 +24,7 @@ func TestLocationSearchMatchesTheNamesTheRowsShow(t *testing.T) {
 		regexp.QuoteMeta("urnet::newNetworkSpaceManager("))
 
 	// the rows name a country with the same lookup
-	sheets := stripComments(readAppSource(t, "LocationSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "LocationSheets.cpp"))
 	quitRequireSequence(t, "LocationName", functionBody(sheets, "hstring LocationName("),
 		regexp.QuoteMeta("connection_region::LocationDisplayName("),
 		regexp.QuoteMeta("RegionDisplayName"))

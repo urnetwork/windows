@@ -87,7 +87,6 @@ why `MigrateExit` and `ProbeAllExits` return counts rather than void.
 
 - Visual Studio 2022 (v143), "Desktop development with C++" + Windows 11 SDK
   (10.0.22621). The WDK is needed only for the driver.
-- vcpkg (manifest mode; `app/vcpkg.json` pulls nlohmann-json + wil).
 - WiX Toolset v5 (`dotnet tool install --global wix`) for the installer.
 - The SDK Windows DLLs — build them (`build-sdk.ps1` writes
   `URnetworkSdkWindows.zip`).

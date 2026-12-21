@@ -20,7 +20,7 @@ import (
 // warning"): Windows reckoned it from the margin (kNearLine). The header's
 // decisions run in tools/protocol-board-tests.cpp; this reads the wiring.
 func TestTop200CloseToLineIsTheSdks(t *testing.T) {
-	header := stripComments(readAppSource(t, "ProtocolBoardPresentation.h"))
+	header := StripComments(ReadAppSource(t, "ProtocolBoardPresentation.h"))
 	for _, want := range []string{
 		// read off the sdk's answers
 		"out.closeToLine = ValueOr<bool>(r.close_to_line, false);",
@@ -44,7 +44,7 @@ func TestTop200CloseToLineIsTheSdks(t *testing.T) {
 			t.Errorf("ProtocolBoardPresentation.h keeps its own close-to-the-line rule: %s", gone)
 		}
 	}
-	wallet := stripComments(readAppSource(t, "WalletPage.cpp"))
+	wallet := StripComments(ReadAppSource(t, "WalletPage.cpp"))
 	if !strings.Contains(wallet, "kit::SetTextOrCollapse(w_.Top200Warning(), H(tile.nearLine));") {
 		t.Error("WalletPage.cpp does not show the tile's close-to-the-line words")
 	}

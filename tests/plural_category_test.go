@@ -17,7 +17,7 @@ func TestPluralCategory(t *testing.T) {
 	if err != nil {
 		t.Fatal("plural category tests require a C++20 compiler: ", err)
 	}
-	appDir := filepath.Join(repositoryRoot(t), "app")
+	appDir := filepath.Join(RepositoryRoot(t), "app")
 	program := filepath.Join(t.TempDir(), "plural-category-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
 		"-I"+filepath.Join(appDir, "src", "App"),

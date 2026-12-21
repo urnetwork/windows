@@ -54,17 +54,18 @@ run_suite() {
 }
 
 # Resolve repeated Go flags in their real order: GOFLAGS first, explicit argv
-# second. The first record is the Windows mutation package; all four original
-# suite commands must still be dispatched, in order.
-require_first_command() {
-  local label="$1" wanted_parallel="$2" wanted_timeout="$3"
-  local first_args=() in_first=0 arg parallel=1 timeout='' next=''
+# second. Record 1 is the Windows mutation package and record 4 its
+# sdk-header package; all five suite commands must still be dispatched, in
+# order.
+record_flags() {
+  local record="$1" args=() n=0 arg next=''
+  parallel=1 timeout=''
   while IFS= read -r arg; do
-    if [[ "$arg" == BEGIN ]]; then in_first=1; continue; fi
-    [[ "$arg" == END ]] && break
-    [[ "$in_first" == 1 ]] && first_args+=("$arg")
+    if [[ "$arg" == BEGIN ]]; then n=$((n + 1)); continue; fi
+    [[ "$arg" == END ]] && { [[ "$n" == "$record" ]] && break; continue; }
+    [[ "$n" == "$record" ]] && args+=("$arg")
   done < "$work/argv"
-  for arg in "${first_args[@]}"; do
+  for arg in "${args[@]}"; do
     if [[ -n "$next" ]]; then
       case "$next" in parallel) parallel="$arg" ;; timeout) timeout="$arg" ;; esac
       next=''; continue
@@ -76,22 +77,37 @@ require_first_command() {
       -timeout=*) timeout="${arg#*=}" ;;
     esac
   done
+}
+
+require_first_command() {
+  local label="$1" wanted_parallel="$2" wanted_timeout="$3" wanted_sdk_timeout="$4"
+  local parallel timeout
+  record_flags 1
   if [[ "$parallel" != "$wanted_parallel" ]]; then
     echo "WINDOWS_COMPILER_DEFAULT_SERIALIZED: $label got=$parallel want=$wanted_parallel" >&2; exit 1
   fi
   if [[ "$timeout" != "$wanted_timeout" ]]; then
     echo "WINDOWS_COMPILER_BUDGET_CHANGED: $label got=$timeout want=$wanted_timeout" >&2; exit 1
   fi
-  [[ "$(awk '$0 == "BEGIN" { n++ } END { print n+0 }' "$work/argv")" == 4 ]]
+  local first_timeout="$timeout"
+  record_flags 4
+  if [[ "$parallel" != "$wanted_parallel" ]]; then
+    echo "WINDOWS_COMPILER_DEFAULT_SERIALIZED: $label sdkpresentation got=$parallel want=$wanted_parallel" >&2; exit 1
+  fi
+  if [[ "$timeout" != "$wanted_sdk_timeout" ]]; then
+    echo "WINDOWS_COMPILER_BUDGET_CHANGED: $label sdkpresentation got=$timeout want=$wanted_sdk_timeout" >&2; exit 1
+  fi
+  [[ "$(awk '$0 == "BEGIN" { n++ } END { print n+0 }' "$work/argv")" == 5 ]]
   awk '
     $0 == "BEGIN" { n++; next }
     $0 == "./tests" && n == 1 { first=1 }
     $0 == "./tests/insufficientbalance" && n == 2 { second=1 }
     $0 == "./..." && n == 3 { third=1 }
-    $0 == "-check" && n == 4 { fourth=1 }
-    END { exit !(first && second && third && fourth) }
+    $0 == "./tests/sdkpresentation" && n == 4 { fourth=1 }
+    $0 == "-check" && n == 5 { fifth=1 }
+    END { exit !(first && second && third && fourth && fifth) }
   ' "$work/argv"
-  echo "WINDOWS_COMPILER_BUDGET_CONTROL: case=$case_name $label parallel=$parallel timeout=$timeout commands=4"
+  echo "WINDOWS_COMPILER_BUDGET_CONTROL: case=$case_name $label parallel=$parallel timeout=$first_timeout sdkpresentation_timeout=$timeout commands=5"
 }
 
 case "$case_name" in
@@ -100,27 +116,27 @@ case "$case_name" in
     # count, else the CPU count (getconf or nproc, or Windows'
     # NUMBER_OF_PROCESSORS), else 1
     run_suite 3 5 -
-    require_first_command gomaxprocs=3 3 30m
+    require_first_command gomaxprocs=3 3 30m 35m
     run_suite 7 5 -
-    require_first_command gomaxprocs=7 7 30m
+    require_first_command gomaxprocs=7 7 30m 35m
     run_suite - 5 -
-    require_first_command gomaxprocs-unset 5 30m
+    require_first_command gomaxprocs-unset 5 30m 35m
     run_suite 0 5 -
-    require_first_command gomaxprocs=0 5 30m
+    require_first_command gomaxprocs=0 5 30m 35m
     run_suite two 5 -
-    require_first_command gomaxprocs=two 5 30m
+    require_first_command gomaxprocs=two 5 30m 35m
     run_suite 007 5 -
-    require_first_command gomaxprocs=007 7 30m
+    require_first_command gomaxprocs=007 7 30m 35m
     run_suite - two 6
-    require_first_command cpu-count=two 6 30m
+    require_first_command cpu-count=two 6 30m 35m
     run_suite - - 6
-    require_first_command number-of-processors 6 30m
+    require_first_command number-of-processors 6 30m 35m
     run_suite - - -
-    require_first_command no-cpu-count 1 30m
+    require_first_command no-cpu-count 1 30m 35m
     ;;
   caller-overrides)
     run_suite 3 5 - -parallel=1 -timeout=7m
-    require_first_command gomaxprocs=3 1 7m
+    require_first_command gomaxprocs=3 1 7m 7m
     ;;
   first-command-failure)
     export WINDOWS_SUITE_CONTROL_FAIL_FIRST=1

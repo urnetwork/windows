@@ -186,7 +186,8 @@ func (self *windowsHostBudgetFixture) run(t *testing.T, arguments ...string) ([]
 // All original phases and their exact selectors remain, including license drift.
 func (self *windowsHostBudgetFixture) requireCensus(t *testing.T, calls []windowsHostBudgetCall, arguments ...string) {
 	t.Helper()
-	first := []string{"test", "-timeout", "30m", "-parallel", windowsHostBudgetGomaxprocs}
+	// -v prints each skip and its reason, which RUN-ALL counts.
+	first := []string{"test", "-timeout", "30m", "-parallel", windowsHostBudgetGomaxprocs, "-v"}
 	explicitBudget := false
 	for _, argument := range arguments {
 		if argument == "-timeout" || strings.HasPrefix(argument, "-timeout=") {
@@ -194,25 +195,34 @@ func (self *windowsHostBudgetFixture) requireCensus(t *testing.T, calls []window
 		}
 	}
 	if explicitBudget {
-		first = []string{"test", "-parallel", windowsHostBudgetGomaxprocs}
+		first = []string{"test", "-parallel", windowsHostBudgetGomaxprocs, "-v"}
 		// Only the explicit override control accepts an optional default prefix.
 		// Copy the observation before normalization; retain all other exact args.
-		if len(calls) > 0 && len(calls[0].arguments) >= 3 &&
-			calls[0].arguments[0] == "test" && calls[0].arguments[1] == "-timeout" && calls[0].arguments[2] == "30m" {
-			calls = append([]windowsHostBudgetCall(nil), calls...)
-			calls[0].arguments = append([]string{"test"}, calls[0].arguments[3:]...)
+		calls = append([]windowsHostBudgetCall(nil), calls...)
+		for index, budget := range map[int]string{0: "30m", 3: "35m"} {
+			if len(calls) > index && len(calls[index].arguments) >= 3 && calls[index].arguments[0] == "test" &&
+				calls[index].arguments[1] == "-timeout" && calls[index].arguments[2] == budget {
+				calls[index].arguments = append([]string{"test"}, calls[index].arguments[3:]...)
+			}
 		}
 	}
 	first = append(first, arguments...)
 	first = append(first, "./tests")
-	second := append([]string{"test"}, arguments...)
+	second := append([]string{"test", "-v"}, arguments...)
 	second = append(second, "./tests/insufficientbalance")
-	third := append([]string{"test"}, arguments...)
+	third := append([]string{"test", "-v"}, arguments...)
 	third = append(third, "./...")
+	fourth := []string{"test", "-timeout", "35m", "-parallel", windowsHostBudgetGomaxprocs, "-v"}
+	if explicitBudget {
+		fourth = []string{"test", "-parallel", windowsHostBudgetGomaxprocs, "-v"}
+	}
+	fourth = append(fourth, arguments...)
+	fourth = append(fourth, "./tests/sdkpresentation")
 	want := []windowsHostBudgetCall{
 		{directory: filepath.Join(self.directory, "windows"), arguments: first},
 		{directory: filepath.Join(self.directory, "windows"), arguments: second},
 		{directory: filepath.Join(self.directory, "build", "all", "windows"), arguments: third},
+		{directory: filepath.Join(self.directory, "windows"), arguments: fourth},
 		{directory: filepath.Join(self.directory, "windows"), arguments: []string{"-C", filepath.Join(self.directory, "sdk"), "run", "./licenses", "-check", "windows"}},
 	}
 	if !reflect.DeepEqual(calls, want) {

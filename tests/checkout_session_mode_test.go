@@ -18,7 +18,7 @@ import (
 // (tools/checkout-session-mode-tests.cpp).
 func TestCheckoutSessionMode(t *testing.T) {
 	t.Parallel()
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	appDir := filepath.Join(root, "app", "src", "App")
 	source, err := os.ReadFile(filepath.Join(appDir, "BalanceSheets.cpp"))
 	if err != nil {

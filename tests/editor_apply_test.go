@@ -20,7 +20,7 @@ func editorApplyProgram(t *testing.T, mutate func(string) string) string {
 	if err != nil {
 		t.Fatal("editor apply tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "EditorApply.h"))
 	if err != nil {
@@ -47,7 +47,7 @@ func editorApplyProgram(t *testing.T, mutate func(string) string) string {
 
 func TestEditorApply(t *testing.T) {
 	t.Parallel()
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="EditorApply.h" />`) {
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="EditorApply.h" />`) {
 		t.Error("App.vcxproj does not list EditorApply.h")
 	}
 	if output, err := exec.Command(editorApplyProgram(t, nil)).CombinedOutput(); err != nil {
@@ -103,7 +103,7 @@ func TestEditorApplyRejectsADnsEditorOverNoReading(t *testing.T) {
 // The writers decide under the lock, on the write worker, before they write,
 // and the editors carry the reading they opened on.
 func TestEditorApplyWiring(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	dns := functionBody(host, "void SdkHost::ApplyDnsSettings(")
 	quitRequireSequence(t, "SdkHost::ApplyDnsSettings", dns,
 		`PostWrite\(`, `std::scoped_lock lock\(mutex_\);`, `CurrentDnsSettings\(\);`,
@@ -116,7 +116,7 @@ func TestEditorApplyWiring(t *testing.T) {
 		`editorapply::Decide\(opened, current, known,`, `if \(!write\) \{`, `return;`,
 		`device_->setProviderTransportSettings\(settings\);`, `localState_->setProviderTransportSettings\(settings\);`)
 
-	sheets := stripComments(readAppSource(t, "StatsSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "StatsSheets.cpp"))
 	for _, want := range []string{
 		"sheet->opened_ = current;\n  sheet->draft_ = current;",
 		"self->sdk_.ApplyDnsSettings(self->opened_, *self->draft_);",

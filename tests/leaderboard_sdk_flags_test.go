@@ -21,7 +21,7 @@ import (
 
 func leaderboardFlagsBody(t *testing.T, signature string) string {
 	t.Helper()
-	return cryptoPayCode(definitionBody(t, "WalletPage.cpp", stripComments(readAppSource(t, "WalletPage.cpp")), signature))
+	return cryptoPayCode(DefinitionBody(t, "WalletPage.cpp", StripComments(ReadAppSource(t, "WalletPage.cpp")), signature))
 }
 
 // The switch changes through the controller, which holds the new value until
@@ -67,8 +67,8 @@ func TestPointsFlagsAreTheControllersMe(t *testing.T) {
 		"emojiTag_=pointsMe_?pointsMe_->emojiTag:std::string();",
 		"settingPointsPublic_=pointsVc_->isSettingPublic();",
 		"savingEmojiTag_=pointsVc_->isSavingEmojiTag();")
-	page := cryptoPayCode(readAppSource(t, "WalletPage.cpp"))
-	header := cryptoPayCode(readAppSource(t, "WalletPage.h"))
+	page := cryptoPayCode(ReadAppSource(t, "WalletPage.cpp"))
+	header := cryptoPayCode(ReadAppSource(t, "WalletPage.h"))
 	for _, own := range []string{"ownFlagsClock_", "ownFlagsEditedAt_", "ownFlagsAppliedAt_", "ApplyRankingNamePublic(",
 		"pointsPublicFlow_", "api().setPointsLeaderboardPublic(", "api().setEmojiTag("} {
 		if strings.Contains(page, own) || strings.Contains(header, own) {

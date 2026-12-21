@@ -32,9 +32,9 @@ func requireNone(t *testing.T, where, text string, needles ...string) {
 // never the session lock, never a call into the device, never a state push.
 func TestProviderOnlyStatsServiceWiring(t *testing.T) {
 	source := tunnelControllerSource(t)
-	stats := definitionBody(t, "TunnelController.cpp", source,
+	stats := DefinitionBody(t, "TunnelController.cpp", source,
 		"proto::ProviderStats TunnelController::ProviderStats()")
-	provideRequire(t, "ProviderStats", stats,
+	ProvideRequire(t, "ProviderStats", stats,
 		"std::scoped_lock lock(providerStatsMutex_);",
 		"if (!providerStatsVc_) return stats;",
 		"stats.available = true;",
@@ -47,40 +47,40 @@ func TestProviderOnlyStatsServiceWiring(t *testing.T) {
 	requireNone(t, "ProviderStats", stats, "lock(mutex_", "mutex_, std::defer_lock",
 		"providerDevice_", "StatusLocked(")
 
-	open := definitionBody(t, "TunnelController.cpp", source,
+	open := DefinitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::OpenProviderStatsLocked()")
-	provideRequire(t, "OpenProviderStatsLocked", open,
+	ProvideRequire(t, "OpenProviderStatsLocked", open,
 		"providerDevice_->getClientId()",
 		"providerDevice_->openContractViewController()",
 		"std::scoped_lock lock(providerStatsMutex_);",
 		"providerStatsVc_ = std::move(vc);",
 		"providerPeersSub_ = std::move(peersSub);")
 	// subscribed before the first read, so no change is lost in between
-	provideRequireOrder(t, "OpenProviderStatsLocked", open,
+	ProvideRequireOrder(t, "OpenProviderStatsLocked", open,
 		"providerDevice_->addNetworkPeersChangeListener(", "providerDevice_->getNetworkPeers()")
 	// the listener holds a share of the peers, never the controller
 	listener := open[strings.Index(open, "addNetworkPeersChangeListener("):]
 	if end := strings.Index(listener, "});"); end >= 0 {
 		listener = listener[:end]
 	}
-	provideRequire(t, "the peers listener", listener, "[peers]")
+	ProvideRequire(t, "the peers listener", listener, "[peers]")
 	requireNone(t, "the peers listener", listener, "this")
 
-	start := definitionBody(t, "TunnelController.cpp", source,
+	start := DefinitionBody(t, "TunnelController.cpp", source,
 		"bool TunnelController::StartProvider(")
 	built := start[strings.Index(start, "RetireProviderDeviceLocked();"):]
-	provideRequireOrder(t, "StartProvider", built,
+	ProvideRequireOrder(t, "StartProvider", built,
 		"providerDevice_->setProvideControlMode(request.provide_mode);", "OpenProviderStatsLocked();")
-	provideRequireOrder(t, "StartProvider", built, "OpenProviderStatsLocked();",
+	ProvideRequireOrder(t, "StartProvider", built, "OpenProviderStatsLocked();",
 		"WatchProviderNetworkLocked();")
-	provideRequireOrder(t, "StartProvider", built, "WatchProviderNetworkLocked();", "return true;")
+	ProvideRequireOrder(t, "StartProvider", built, "WatchProviderNetworkLocked();", "return true;")
 
-	compose := definitionBody(t, "TunnelController.cpp", source,
+	compose := DefinitionBody(t, "TunnelController.cpp", source,
 		"proto::TunnelStatus TunnelController::ComposeStatusLocked()")
 	requireNone(t, "ComposeStatusLocked", compose, "providerStatsVc_", "providerPeers_")
 
-	server := stripComments(readServiceSource(t, "ControlServer.cpp"))
-	handle := definitionBody(t, "ControlServer.cpp", server, "nlohmann::json ControlServer::Handle(")
+	server := StripComments(ReadServiceSource(t, "ControlServer.cpp"))
+	handle := DefinitionBody(t, "ControlServer.cpp", server, "nlohmann::json ControlServer::Handle(")
 	at := strings.Index(handle, "proto::msg::kGetProviderStats")
 	if at < 0 {
 		t.Fatal("ControlServer::Handle does not answer get_provider_stats")
@@ -89,7 +89,7 @@ func TestProviderOnlyStatsServiceWiring(t *testing.T) {
 	if end := strings.Index(branch, "} else {"); end >= 0 {
 		branch = branch[:end]
 	}
-	provideRequire(t, "the get_provider_stats branch", branch,
+	ProvideRequire(t, "the get_provider_stats branch", branch,
 		"reply.ok = true;", "reply.provider_stats = tunnel_.ProviderStats();")
 	requireNone(t, "the get_provider_stats branch", branch, "PushState()", "tunnel_.Status()")
 }
@@ -101,16 +101,16 @@ func TestProviderOnlyStatsServiceWiring(t *testing.T) {
 // device, which must outlive the notifier's calls into it.
 func TestProviderOnlyRetireTakesStatsAndWatch(t *testing.T) {
 	source := tunnelControllerSource(t)
-	retire := definitionBody(t, "TunnelController.cpp", source,
+	retire := DefinitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::RetireProviderDeviceLocked()")
-	provideRequire(t, "RetireProviderDeviceLocked", retire,
+	ProvideRequire(t, "RetireProviderDeviceLocked", retire,
 		"std::scoped_lock lock(providerStatsMutex_);",
 		"statsVc = std::move(providerStatsVc_);",
 		"peersSub = std::move(providerPeersSub_);",
 		"providerEgress_->SetOnNetworkEvent(nullptr);",
 		"providerEgress_->SetOnNetworkQualityEvent(nullptr);",
 		"auto network = std::move(providerNetwork_);")
-	provideRequireOrder(t, "RetireProviderDeviceLocked", retire,
+	ProvideRequireOrder(t, "RetireProviderDeviceLocked", retire,
 		"statsVc = std::move(providerStatsVc_);", "RunBounded(")
 	worker := retire[strings.Index(retire, "RunBounded("):]
 	for _, pair := range [][2]string{
@@ -120,19 +120,19 @@ func TestProviderOnlyRetireTakesStatsAndWatch(t *testing.T) {
 		{"device->closeContractViewController(*statsVc);", "device->close();"},
 		{"device->close();", "device.reset();"},
 	} {
-		provideRequireOrder(t, "the retire worker", worker, pair[0], pair[1])
+		ProvideRequireOrder(t, "the retire worker", worker, pair[0], pair[1])
 	}
 	// Sub::reset() releases the handle without unsubscribing (PacketPump.cpp)
 	requireNone(t, "the retire worker", worker, "peersSub.reset()")
-	header := stripComments(readServiceSource(t, "TunnelController.h"))
-	provideRequire(t, "TunnelController.h", header,
+	header := StripComments(ReadServiceSource(t, "TunnelController.h"))
+	ProvideRequire(t, "TunnelController.h", header,
 		"std::unique_ptr<urnet::DeviceLocal> providerDevice_;",
 		"std::unique_ptr<EgressMonitor> providerEgress_;",
 		"std::unique_ptr<NetworkChangeNotifier> providerNetwork_;",
 		"std::mutex providerStatsMutex_;",
 		"proto::ProviderStats ProviderStats();")
 	// the device outlives the notifier: members die in reverse declaration order
-	provideRequireOrder(t, "TunnelController.h", header,
+	ProvideRequireOrder(t, "TunnelController.h", header,
 		"providerDevice_;", "providerNetwork_;")
 }
 
@@ -146,9 +146,9 @@ func TestProviderOnlyRetireTakesStatsAndWatch(t *testing.T) {
 // binding.
 func TestProviderOnlyNetworkWatchWiring(t *testing.T) {
 	source := tunnelControllerSource(t)
-	watch := definitionBody(t, "TunnelController.cpp", source,
+	watch := DefinitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::WatchProviderNetworkLocked()")
-	provideRequire(t, "WatchProviderNetworkLocked", watch,
+	ProvideRequire(t, "WatchProviderNetworkLocked", watch,
 		"urnet::DeviceLocal* device = providerDevice_.get();",
 		"providerNetwork_ = std::make_unique<NetworkChangeNotifier>(",
 		"device->networkChanged();",
@@ -159,45 +159,45 @@ func TestProviderOnlyNetworkWatchWiring(t *testing.T) {
 	requireNone(t, "WatchProviderNetworkLocked", watch,
 		"std::make_unique<EgressMonitor>(", "setEgressInterfaceIndex(", "SetOnChange(",
 		"deadTunnelWatchdog_")
-	egress := definitionBody(t, "TunnelController.cpp", source,
+	egress := DefinitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::StartProviderEgressLocked()")
-	provideRequire(t, "StartProviderEgressLocked", egress,
+	ProvideRequire(t, "StartProviderEgressLocked", egress,
 		"providerEgress_ = std::make_unique<EgressMonitor>(NET_LUID{});",
 		"providerEgress_->Start()")
 	requireNone(t, "StartProviderEgressLocked", egress, "Binding::ObserveOnly", "SetOnChange(")
 	// R1 from the first socket: the monitor binds before the device exists
-	start := definitionBody(t, "TunnelController.cpp", source,
+	start := DefinitionBody(t, "TunnelController.cpp", source,
 		"bool TunnelController::StartProvider(")
-	provideRequireOrder(t, "StartProvider", start, "StartProviderEgressLocked();",
+	ProvideRequireOrder(t, "StartProvider", start, "StartProviderEgressLocked();",
 		"NewDeviceLocked(*providerSpace_")
 	// a kept session device is bound by it before it is the provider's
-	resume := definitionBody(t, "TunnelController.cpp", source,
+	resume := DefinitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::ResumeProvidingLocked(KeptSessionDevice kept)")
-	provideRequireOrder(t, "ResumeProvidingLocked", resume, "StartProviderEgressLocked();",
+	ProvideRequireOrder(t, "ResumeProvidingLocked", resume, "StartProviderEgressLocked();",
 		"providerDevice_ = std::move(kept.device);")
-	provideRequireOrder(t, "ResumeProvidingLocked", resume,
+	ProvideRequireOrder(t, "ResumeProvidingLocked", resume,
 		"providerDevice_ = std::move(kept.device);", "WatchProviderNetworkLocked();")
 	// a connect stops it, never unbinding, before the session's adapter exists
-	take := definitionBody(t, "TunnelController.cpp", source,
+	take := DefinitionBody(t, "TunnelController.cpp", source,
 		"TunnelController::HandedOffDevice TunnelController::TakeProviderDeviceLocked(")
-	provideRequireOrder(t, "TakeProviderDeviceLocked", take, "providerNetwork_.reset();",
+	ProvideRequireOrder(t, "TakeProviderDeviceLocked", take, "providerNetwork_.reset();",
 		"providerEgress_->Stop();")
 	requireNone(t, "TakeProviderDeviceLocked", take, "setEgressInterfaceIndex(", "->close()")
-	startLocked := definitionBody(t, "TunnelController.cpp", source,
+	startLocked := DefinitionBody(t, "TunnelController.cpp", source,
 		"proto::TunnelStatus TunnelController::StartLocked(")
-	provideRequireOrder(t, "StartLocked", startLocked, "TakeProviderDeviceLocked(config);",
+	ProvideRequireOrder(t, "StartLocked", startLocked, "TakeProviderDeviceLocked(config);",
 		"WintunAdapter::Create(")
 	// the tunnel's own monitor still binds, and excludes the tun
-	provideRequire(t, "StartLocked", startLocked,
+	ProvideRequire(t, "StartLocked", startLocked,
 		"egress_ = std::make_unique<EgressMonitor>(egressExcludeLuid);")
 	// the retire resets the binding once the device is closed
-	retire := definitionBody(t, "TunnelController.cpp", source,
+	retire := DefinitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::RetireProviderDeviceLocked()")
-	provideRequireOrder(t, "RetireProviderDeviceLocked", retire, "if (device) device->close();",
+	ProvideRequireOrder(t, "RetireProviderDeviceLocked", retire, "if (device) device->close();",
 		"urnet::setEgressInterfaceIndex(0, 0);")
 
-	monitor := stripComments(readServiceSource(t, "EgressMonitor.cpp"))
-	update := definitionBody(t, "EgressMonitor.cpp", monitor, "void EgressMonitor::Update(Reading reading)")
+	monitor := StripComments(ReadServiceSource(t, "EgressMonitor.cpp"))
+	update := DefinitionBody(t, "EgressMonitor.cpp", monitor, "void EgressMonitor::Update(Reading reading)")
 	observe := strings.Index(update, "if (binding_ == Binding::ObserveOnly) {")
 	bind := strings.Index(update, "urnet::setEgressInterfaceIndex(")
 	if observe < 0 || bind < 0 || bind < observe {
@@ -217,28 +217,28 @@ func TestProviderOnlyNetworkWatchWiring(t *testing.T) {
 		strings.Contains(branch, "setEgressInterfaceIndex(") || strings.Contains(branch, "onChange_") {
 		t.Error("an observe-only EgressMonitor must report only a network that moved, and return without binding")
 	}
-	startBody := definitionBody(t, "EgressMonitor.cpp", monitor, "bool EgressMonitor::Start()")
+	startBody := DefinitionBody(t, "EgressMonitor.cpp", monitor, "bool EgressMonitor::Start()")
 	// the baseline, in both modes, before any notification can arrive
-	provideRequireOrder(t, "EgressMonitor::Start", startBody, "Update(Reading::Baseline);",
+	ProvideRequireOrder(t, "EgressMonitor::Start", startBody, "Update(Reading::Baseline);",
 		"::NotifyIpInterfaceChange(")
 	requireNone(t, "EgressMonitor::Start", startBody, "Refresh();", "Reading::Observation")
 
 	// one copy of the coalescing rule, which the tunnel watchdog shares
-	watchdog := stripComments(readServiceSource(t, "TunnelWatchdog.h"))
-	provideRequire(t, "TunnelWatchdog.h", watchdog, `#include "NetworkChangeNotify.h"`)
+	watchdog := StripComments(ReadServiceSource(t, "TunnelWatchdog.h"))
+	ProvideRequire(t, "TunnelWatchdog.h", watchdog, `#include "NetworkChangeNotify.h"`)
 	requireNone(t, "TunnelWatchdog.h", watchdog, "class NotifyCoalescer",
 		"struct NetworkNotifySettings", "windowMillis = ")
-	notify := readServiceSource(t, "NetworkChangeNotify.h")
+	notify := ReadServiceSource(t, "NetworkChangeNotify.h")
 	// the window is a setting with its default, never a constant
-	provideRequire(t, "NetworkChangeNotify.h", notify, "class NotifyCoalescer",
+	ProvideRequire(t, "NetworkChangeNotify.h", notify, "class NotifyCoalescer",
 		"class NetworkChangeNotifier", "struct NetworkNotifySettings {", "int64_t windowMillis = 750;",
 		"deadlineMillis_ = nowMillis + windowMillis_;")
 	requireNone(t, "NetworkChangeNotify.h", notify, "kNetworkNotifyDebounceMillis")
 	if regexp.MustCompile(`#include\s*<(windows|winsock2)\.h>|#include\s*"(Sdk|Log)\.h"`).MatchString(notify) {
 		t.Error("NetworkChangeNotify.h must stay portable: its harness runs off Windows")
 	}
-	project := readServiceSource(t, "Service.vcxproj")
-	provideRequire(t, "Service.vcxproj", project, `<ClInclude Include="NetworkChangeNotify.h" />`)
+	project := ReadServiceSource(t, "Service.vcxproj")
+	ProvideRequire(t, "Service.vcxproj", project, `<ClInclude Include="NetworkChangeNotify.h" />`)
 }
 
 // The app asks get_provider_stats off the UI thread, outside the session lock,
@@ -246,14 +246,14 @@ func TestProviderOnlyNetworkWatchWiring(t *testing.T) {
 // DeviceRemote feeds: the Earnings provider plots and their gate, the "no
 // traffic yet" line's window bytes, and the Connect page's count.
 func TestProviderOnlyStatsAppWiring(t *testing.T) {
-	client := stripComments(readAppSource(t, "ServiceClient.cpp"))
-	get := definitionBody(t, "ServiceClient.cpp", client, "bool ServiceClient::GetProviderStats(")
-	provideRequire(t, "ServiceClient::GetProviderStats", get,
+	client := StripComments(ReadAppSource(t, "ServiceClient.cpp"))
+	get := DefinitionBody(t, "ServiceClient.cpp", client, "bool ServiceClient::GetProviderStats(")
+	ProvideRequire(t, "ServiceClient::GetProviderStats", get,
 		"proto::msg::kGetProviderStats", "if (!r.ok || !r.provider_stats) return false;")
 
-	source := sdkHostSource(t)
-	loop := definitionBody(t, "SdkHost.cpp", source, "void SdkHost::ProviderOnlyStatsLoop()")
-	provideRequire(t, "ProviderOnlyStatsLoop", loop,
+	source := SdkHostSource(t)
+	loop := DefinitionBody(t, "SdkHost.cpp", source, "void SdkHost::ProviderOnlyStatsLoop()")
+	ProvideRequire(t, "ProviderOnlyStatsLoop", loop,
 		"presenting && !HasSession() && serviceProviderRunning_.load() &&",
 		"service_.GetProviderStats(stats) && stats.available",
 		"if (device_) {",
@@ -263,38 +263,38 @@ func TestProviderOnlyStatsAppWiring(t *testing.T) {
 		"ProviderOnlyStatusUnavailable();",
 		"PublishStats();")
 	// the pipe call waits behind a start_tunnel: never under the session lock
-	provideRequireOrder(t, "ProviderOnlyStatsLoop", loop,
+	ProvideRequireOrder(t, "ProviderOnlyStatsLoop", loop,
 		"service_.GetProviderStats(stats)", "std::scoped_lock lock(mutex_);")
 	if strings.Count(loop, "service_.GetProviderStats(") != 1 {
 		t.Error("ProviderOnlyStatsLoop must ask the service exactly once per pass")
 	}
 
-	show := definitionBody(t, "SdkHost.cpp", source,
+	show := DefinitionBody(t, "SdkHost.cpp", source,
 		"void SdkHost::ShowProviderOnlyStatsLocked(const proto::ProviderStats& stats)")
-	provideRequire(t, "ShowProviderOnlyStatsLocked", show,
+	ProvideRequire(t, "ShowProviderOnlyStatsLocked", show,
 		"serviceProviderClients_.store(stats.client_count);",
 		"proto::ProviderPointsOf<urnet::ThroughputPoint>(stats)",
 		"proto::ProviderDistributionOf<urnet::TransportDistribution>(stats)",
 		"provider.hasProviderStats = stats.has_provider_stats;",
 		"lastProviderPoints_ = provider.providerPoints;",
 		"onProviderThroughput_(std::move(provider));")
-	clear := definitionBody(t, "SdkHost.cpp", source,
+	clear := DefinitionBody(t, "SdkHost.cpp", source,
 		"void SdkHost::ClearProviderOnlyStatsLocked(bool providerGone)")
-	provideRequire(t, "ClearProviderOnlyStatsLocked", clear,
+	ProvideRequire(t, "ClearProviderOnlyStatsLocked", clear,
 		"if (providerGone) serviceProviderClients_.store(-1);",
 		"lastProviderPoints_.clear();",
 		"if (providerGone) empty.hasProviderStats = false;",
 		"onProviderThroughput_(std::move(empty));")
 
-	initialize := definitionBody(t, "SdkHost.cpp", source, "bool SdkHost::Initialize()")
-	provideRequire(t, "Initialize", initialize,
+	initialize := DefinitionBody(t, "SdkHost.cpp", source, "bool SdkHost::Initialize()")
+	ProvideRequire(t, "Initialize", initialize,
 		"providerOnlyThread_ = std::thread([this] { ProviderOnlyStatsLoop(); });")
-	destructor := definitionBody(t, "SdkHost.cpp", source, "SdkHost::~SdkHost()")
-	provideRequireOrder(t, "~SdkHost", destructor, "StopProviderOnlyStats();",
+	destructor := DefinitionBody(t, "SdkHost.cpp", source, "SdkHost::~SdkHost()")
+	ProvideRequireOrder(t, "~SdkHost", destructor, "StopProviderOnlyStats();",
 		"std::scoped_lock lock(mutex_);")
-	presentation := definitionBody(t, "SdkHost.cpp", source,
+	presentation := DefinitionBody(t, "SdkHost.cpp", source,
 		"void SdkHost::SetPresentationActive(bool active)")
-	provideRequireOrder(t, "SetPresentationActive", presentation,
+	ProvideRequireOrder(t, "SetPresentationActive", presentation,
 		"presentationDesired_ = active;", "KickProviderOnlyStats();")
 	// no way out between recording the change and the kick
 	if recorded, kick := strings.Index(presentation, "presentationDesired_ = active;"),
@@ -302,13 +302,13 @@ func TestProviderOnlyStatsAppWiring(t *testing.T) {
 		strings.Contains(presentation[recorded:kick], "return") {
 		t.Error("SetPresentationActive must kick the statistics on every recorded change")
 	}
-	adopt := definitionBody(t, "SdkHost.cpp", source,
+	adopt := DefinitionBody(t, "SdkHost.cpp", source,
 		"void SdkHost::AdoptServiceFacts(const proto::TunnelStatus& st)")
-	provideRequire(t, "AdoptServiceFacts", adopt,
+	ProvideRequire(t, "AdoptServiceFacts", adopt,
 		"if (!st.provider_running) serviceProviderClients_.store(-1);",
 		"if (providerWasRunning != st.provider_running) KickProviderOnlyStats();")
 	for _, name := range []string{"void SdkHost::OnServiceDisconnected()", "void SdkHost::SignOutTailLocked()"} {
-		provideRequire(t, name, definitionBody(t, "SdkHost.cpp", source, name),
+		ProvideRequire(t, name, DefinitionBody(t, "SdkHost.cpp", source, name),
 			"serviceProviderClients_.store(-1);")
 	}
 }
@@ -318,45 +318,45 @@ func TestProviderOnlyStatsAppWiring(t *testing.T) {
 // client the service names, applied as the controller applies a poll, and
 // polled on the controller's terms.
 func TestProviderOnlyStatusWiring(t *testing.T) {
-	source := sdkHostSource(t)
-	fetch := definitionBody(t, "SdkHost.cpp", source,
+	source := SdkHostSource(t)
+	fetch := DefinitionBody(t, "SdkHost.cpp", source,
 		"void SdkHost::FetchProviderOnlyStatusLocked(const std::string& clientId)")
-	provideRequire(t, "FetchProviderOnlyStatusLocked", fetch,
+	ProvideRequire(t, "FetchProviderOnlyStatusLocked", fetch,
 		"api_->getProviderStatus(",
 		"if (generation != providerOnlyStatusGeneration_) return;",
 		"providerOnlyStatus_.Fetched(result, error, clientId);",
 		"onProviderOnlyStatus_(std::move(status));")
-	wanted := definitionBody(t, "SdkHost.cpp", source,
+	wanted := DefinitionBody(t, "SdkHost.cpp", source,
 		"void SdkHost::SetProviderOnlyStatusWanted(bool wanted)")
-	provideRequire(t, "SetProviderOnlyStatusWanted", wanted,
+	ProvideRequire(t, "SetProviderOnlyStatusWanted", wanted,
 		"if (!wanted) ++providerOnlyStatusGeneration_;", "providerOnlyKick_ = true;")
 	requireNone(t, "SetProviderOnlyStatusWanted", wanted, "mutex_)")
-	header := stripComments(readAppSource(t, "SdkHost.h"))
-	provideRequire(t, "SdkHost.h", header,
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
+	ProvideRequire(t, "SdkHost.h", header,
 		"using ProviderOnlyStatus = providerstatus::Readings<urnet::ProviderStatus>;",
 		"kProviderOnlyStatusInterval{60}")
 
-	wallet := stripLineComments(readAppSource(t, "WalletPage.cpp"))
-	reconcile := definitionBody(t, "WalletPage.cpp", wallet, "void WalletPage::ReconcileProviderStatus() {")
-	provideRequire(t, "WalletPage::ReconcileProviderStatus", reconcile,
+	wallet := stripLineComments(ReadAppSource(t, "WalletPage.cpp"))
+	reconcile := DefinitionBody(t, "WalletPage.cpp", wallet, "void WalletPage::ReconcileProviderStatus() {")
+	ProvideRequire(t, "WalletPage::ReconcileProviderStatus", reconcile,
 		"const bool providerOnly = !device && CanCallApi() && provideStateKnown_ && providingEnabled_;",
 		"TakeProviderOnlyReadings(Sdk().CurrentProviderOnlyStatus());",
 		"Sdk().SetProviderOnlyStatusWanted(providerOnly && selected_ && presentationActive_);")
-	apply := definitionBody(t, "WalletPage.cpp", wallet,
+	apply := DefinitionBody(t, "WalletPage.cpp", wallet,
 		"void WalletPage::ApplyProviderOnlyStatus(urnw::ProviderOnlyStatus const& status) {")
-	provideRequireOrder(t, "WalletPage::ApplyProviderOnlyStatus", apply,
+	ProvideRequireOrder(t, "WalletPage::ApplyProviderOnlyStatus", apply,
 		"if (!providerOnlySource_) return;", "ApplyProviderStatus();")
-	take := definitionBody(t, "WalletPage.cpp", wallet,
+	take := DefinitionBody(t, "WalletPage.cpp", wallet,
 		"void WalletPage::TakeProviderOnlyReadings(urnw::ProviderOnlyStatus const& status) {")
-	provideRequire(t, "WalletPage::TakeProviderOnlyReadings", take,
+	ProvideRequire(t, "WalletPage::TakeProviderOnlyReadings", take,
 		"providerStatusLoaded_ = status.loaded;", "providerStatusError_ = status.error;",
 		"providerStatus_ = status.status;")
-	initialize := definitionBody(t, "WalletPage.cpp", wallet, "void WalletPage::Initialize() {")
-	provideRequire(t, "WalletPage::Initialize", initialize,
+	initialize := DefinitionBody(t, "WalletPage.cpp", wallet, "void WalletPage::Initialize() {")
+	ProvideRequire(t, "WalletPage::Initialize", initialize,
 		"Sdk().SetProviderOnlyStatusHandler(", "queue.TryEnqueue(",
 		"self->wallet().ApplyProviderOnlyStatus(status);")
-	provideRequire(t, "WalletPage::~WalletPage",
-		definitionBody(t, "WalletPage.cpp", wallet, "WalletPage::~WalletPage() {"),
+	ProvideRequire(t, "WalletPage::~WalletPage",
+		DefinitionBody(t, "WalletPage.cpp", wallet, "WalletPage::~WalletPage() {"),
 		"Sdk().SetProviderOnlyStatusWanted(false);")
 }
 
@@ -367,21 +367,21 @@ func TestProviderOnlyStatusWiring(t *testing.T) {
 // private extender is saved through the session's ExtenderViewController
 // (AccountPage), which only a session has, so it is no writer of SdkHost's.
 func TestProviderOnlyRebuiltOnNetworkSpaceSave(t *testing.T) {
-	source := sdkHostSource(t)
+	source := SdkHostSource(t)
 	for _, writer := range []struct{ signature, write, reason string }{
 		{signature: "std::optional<std::string> SdkHost::SetControlDohUrls(", write: "networkSpace_->setControlDohUrls(",
 			reason: `if (!device_) RequestProviderReconcile("bootstrap doh servers saved");`},
 		{signature: "std::optional<std::string> SdkHost::SetVlessSettings(", write: "networkSpace_->setVlessSettings(",
 			reason: `if (!device_) RequestProviderReconcile("vless settings saved");`},
 	} {
-		body := definitionBody(t, "SdkHost.cpp", source, writer.signature)
-		provideRequireOrder(t, writer.signature, body, writer.write, writer.reason)
+		body := DefinitionBody(t, "SdkHost.cpp", source, writer.signature)
+		ProvideRequireOrder(t, writer.signature, body, writer.write, writer.reason)
 	}
 	// a save that the setter refused changed nothing, and rebuilds nothing
 	for _, signature := range []string{"std::optional<std::string> SdkHost::SetControlDohUrls(",
 		"std::optional<std::string> SdkHost::SetVlessSettings("} {
-		body := definitionBody(t, "SdkHost.cpp", source, signature)
-		provideRequireOrder(t, signature, body, "if (errorId.empty()) {", "RequestProviderReconcile(")
+		body := DefinitionBody(t, "SdkHost.cpp", source, signature)
+		ProvideRequireOrder(t, signature, body, "if (errorId.empty()) {", "RequestProviderReconcile(")
 	}
 
 	// Every function that writes the space reconciles, or is the launch's
@@ -411,8 +411,8 @@ func TestProviderOnlyRebuiltOnNetworkSpaceSave(t *testing.T) {
 	if writers < 4 {
 		t.Fatalf("found only %d network-space writers in SdkHost.cpp; update this contract", writers)
 	}
-	initialize := definitionBody(t, "SdkHost.cpp", source, "bool SdkHost::Initialize()")
-	provideRequireOrder(t, "Initialize", initialize, "BuildNetworkSpace()", `EnsureSession("resume");`)
-	provideRequireOrder(t, "Initialize", initialize, "BuildNetworkSpace()",
+	initialize := DefinitionBody(t, "SdkHost.cpp", source, "bool SdkHost::Initialize()")
+	ProvideRequireOrder(t, "Initialize", initialize, "BuildNetworkSpace()", `EnsureSession("resume");`)
+	ProvideRequireOrder(t, "Initialize", initialize, "BuildNetworkSpace()",
 		`RequestProviderReconcile("launch, signed out");`)
 }

@@ -23,7 +23,7 @@ func dataPlanAlertsProgram(t *testing.T, mutate func(string) string) string {
 	if err != nil {
 		t.Fatal("data and plan alert tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "DataPlanAlerts.h"))
 	if err != nil {
@@ -74,7 +74,7 @@ func TestDataPlanAlerts(t *testing.T) {
 	} else {
 		t.Logf("%s", output)
 	}
-	project := readAppSource(t, "App.vcxproj")
+	project := ReadAppSource(t, "App.vcxproj")
 	if !strings.Contains(project, `<ClInclude Include="DataPlanAlerts.h" />`) {
 		t.Error("App.vcxproj does not list DataPlanAlerts.h")
 	}
@@ -236,7 +236,7 @@ func TestDataPlanAlertsRejectsAnUnknownRenewalAsEnding(t *testing.T) {
 // and Redeem; the welcome offer is issued from out_of_data; the notices follow
 // the balance.
 func TestDataPlanAlertsWindowWiring(t *testing.T) {
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
 	// the argument comments are blanked with the rest
 	quitRequireSequence(t, "MainWindow.xaml.cpp", window,
 		`balanceUpgrade_ = getPro;`)
@@ -246,7 +246,7 @@ func TestDataPlanAlertsWindowWiring(t *testing.T) {
 	if !regexp.MustCompile(`dataLowUpgrade_\.Click\(\[weak = get_weak\(\)\]\(auto const&, auto const&\) \{\s*if \(auto self = weak\.get\(\)\) self->OpenOutOfDataUpsell\(\s*false,\s*false\);`).MatchString(window) {
 		t.Error("MainWindow.xaml.cpp: the low data notice's Get Pro does not open the out-of-data upsell")
 	}
-	provideRequire(t, "MainWindow.xaml.cpp", window,
+	ProvideRequire(t, "MainWindow.xaml.cpp", window,
 		`balanceBuyData_.Content(LocBox("out_of_data_buy_data"));`,
 		`balanceRedeem_.Content(LocBox("redeem_balance_code"));`,
 		"self->BuyData();",
@@ -263,7 +263,7 @@ func TestDataPlanAlertsWindowWiring(t *testing.T) {
 	}
 	// Buy data with a tunnel up: disconnect, the note, then the page once
 	// nothing is up or at the cap
-	buy := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::BuyData() {")
+	buy := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::BuyData() {")
 	quitRequireSequence(t, "MainWindow::BuyData", buy,
 		regexp.QuoteMeta("const bool tunnelUp = connect_ && connect_->TunnelHoldsTraffic();"),
 		regexp.QuoteMeta("if (!urnw::planalerts::BuyDataDisconnectsFirst(tunnelUp)) {"),
@@ -275,39 +275,39 @@ func TestDataPlanAlertsWindowWiring(t *testing.T) {
 		regexp.QuoteMeta("if (!urnw::planalerts::BuyDataOpensNow(up, self->buyDataWaitedMillis_)) return;"),
 		regexp.QuoteMeta("self->OpenBuyData();"),
 		regexp.QuoteMeta("buyDataTimer_.Start();"))
-	connectPage := stripComments(readAppSource(t, "ConnectPage.h"))
-	provideRequire(t, "ConnectPage.h", connectPage,
+	connectPage := StripComments(ReadAppSource(t, "ConnectPage.h"))
+	ProvideRequire(t, "ConnectPage.h", connectPage,
 		"bool TunnelHoldsTraffic() const { return ConnectActionIsDisconnect(); }")
-	markup := readAppSource(t, "MainWindow.xaml")
+	markup := ReadAppSource(t, "MainWindow.xaml")
 	if !strings.Contains(markup, `<InfoBar x:Name="BuyDataNotice"`) {
 		t.Error("MainWindow.xaml has no BuyDataNotice")
 	}
-	open := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OnOpenUpgrade(")
+	open := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OnOpenUpgrade(")
 	quitRequireSequence(t, "MainWindow::OnOpenUpgrade", open,
 		regexp.QuoteMeta("if (upgradeForBlockedConnect_) {"),
 		`OpenOutOfDataUpsell\(\s*true,\s*true\);`,
 		regexp.QuoteMeta("ShowUpgradeSheet(URNET_PAYWALL_ENTRY_POINT_GET_PRO, \"\");"))
-	route := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OpenOutOfDataUpsell(")
-	provideRequire(t, "MainWindow::OpenOutOfDataUpsell", route,
+	route := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OpenOutOfDataUpsell(")
+	ProvideRequire(t, "MainWindow::OpenOutOfDataUpsell", route,
 		"DivertGuestToConversion(",
 		"urnw::planalerts::OutOfDataRoute(current.offerIssued, eligible, current.offerIssueTried)",
 		"IssueOutOfDataOffer();",
 		"onboarding_->ShowOffer(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, urnw::planalerts::kOfferSurfaceOutOfData);",
 		"OpenOutOfDataTrial(blockedConnect, upsellTap);")
-	openTrial := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OpenOutOfDataTrial(")
+	openTrial := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OpenOutOfDataTrial(")
 	quitRequireSequence(t, "MainWindow::OpenOutOfDataTrial", openTrial,
 		regexp.QuoteMeta("if (upsellTap && Sdk().eventsReady()) {"),
 		regexp.QuoteMeta("Sdk().events().UpsellOutOfDataTapped(urnw::planalerts::kPlanFree, urnw::planalerts::kOfferTrial);"),
 		regexp.QuoteMeta("ShowOutOfDataTrial(blockedConnect);"))
-	trial := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::ShowOutOfDataTrial(bool blockedConnect)")
+	trial := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::ShowOutOfDataTrial(bool blockedConnect)")
 	quitRequireSequence(t, "MainWindow::ShowOutOfDataTrial", trial,
 		regexp.QuoteMeta("upgradeForBlockedConnect_ = blockedConnect;"),
 		regexp.QuoteMeta("ShowUpgradeSheet(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, \"\");"),
 		regexp.QuoteMeta("upgradeForBlockedConnect_ = marked;"))
-	issue := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::IssueOutOfDataOffer()")
+	issue := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::IssueOutOfDataOffer()")
 	// P2: the upsell asked for waits on the answer 4 s at most from the ask,
 	// then the trial; the answer stops the wait
-	wait := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::WaitForOfferIssue()")
+	wait := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::WaitForOfferIssue()")
 	quitRequireSequence(t, "MainWindow::WaitForOfferIssue", wait,
 		regexp.QuoteMeta("offerIssueWaitTimer_.Interval(std::chrono::milliseconds(urnw::planalerts::kOfferIssueWaitMillis));"),
 		regexp.QuoteMeta("offerIssueWaitTimer_.IsRepeating(false);"),
@@ -327,16 +327,16 @@ func TestDataPlanAlertsWindowWiring(t *testing.T) {
 		regexp.QuoteMeta("if (self->offerIssueWaitTimer_) self->offerIssueWaitTimer_.Stop();"),
 		regexp.QuoteMeta("if (result && result->offer) Balance().SetOffer(*result->offer);"),
 		regexp.QuoteMeta("self->ObserveOutOfDataUpsell();"))
-	update := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::UpdateBalanceWarning()")
-	provideRequire(t, "UpdateBalanceWarning", update,
+	update := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::UpdateBalanceWarning()")
+	ProvideRequire(t, "UpdateBalanceWarning", update,
 		"urnw::planalerts::BannerOffersData(dataLimit_)",
 		"balanceBuyData_.Visibility(data);",
 		"balanceRedeem_.Visibility(data);",
 		"ObserveOutOfDataUpsell();")
-	changed := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OnBalanceChanged(")
-	provideRequire(t, "MainWindow::OnBalanceChanged", changed, "ApplyDataPlanNotices();")
-	notices := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::ApplyDataPlanNotices()")
-	provideRequire(t, "MainWindow::ApplyDataPlanNotices", notices,
+	changed := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OnBalanceChanged(")
+	ProvideRequire(t, "MainWindow::OnBalanceChanged", changed, "ApplyDataPlanNotices();")
+	notices := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::ApplyDataPlanNotices()")
+	ProvideRequire(t, "MainWindow::ApplyDataPlanNotices", notices,
 		"urnw::planalerts::DataLow(balance_.loaded, balance_.isPro,",
 		"urnw::App().DataLowNoticeClosedToday()",
 		`bar.Title(Loc("data_low_title"));`,
@@ -358,7 +358,7 @@ func TestDataPlanAlertsWindowWiring(t *testing.T) {
 		regexp.QuoteMeta("if (Visible() && Sdk().eventsReady() && urnw::App().CountProEndingShown()) {"),
 		regexp.QuoteMeta("Sdk().events().ProEndingAlertShown();"))
 
-	xaml, err := os.ReadFile(filepath.Join(repositoryRoot(t), "app", "src", "App", "MainWindow.xaml"))
+	xaml, err := os.ReadFile(filepath.Join(RepositoryRoot(t), "app", "src", "App", "MainWindow.xaml"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -374,16 +374,16 @@ func TestDataPlanAlertsWindowWiring(t *testing.T) {
 // low-data warning is a Pro plan's alone; the switch is a local preference,
 // on by default.
 func TestDataPlanAlertsControllerWiring(t *testing.T) {
-	app := stripComments(readAppSource(t, "AppController.cpp"))
-	provideRequire(t, "AppController.cpp", app,
+	app := StripComments(ReadAppSource(t, "AppController.cpp"))
+	ProvideRequire(t, "AppController.cpp", app,
 		"constexpr int kBalloonDataLow = 7;",
 		"constexpr int kBalloonProEnding = 8;",
 		"if (tag == kBalloonDataLow) ShowWindow(nullptr);",
 		"if (tag == kBalloonProEnding) OpenAccountPlan();",
 		"dataPlanAlertsOn_ = prefs.value(kDataPlanAlertsPrefKey, true);",
 		"ObserveDataPlanAlerts(snapshot);")
-	observe := definitionBody(t, "AppController.cpp", app, "void AppController::ObserveDataPlanAlerts(")
-	provideRequire(t, "AppController::ObserveDataPlanAlerts", observe,
+	observe := DefinitionBody(t, "AppController.cpp", app, "void AppController::ObserveDataPlanAlerts(")
+	ProvideRequire(t, "AppController::ObserveDataPlanAlerts", observe,
 		"const int64_t today = planalerts::UtcDay(now);",
 		"planalerts::DataLowNotifies(low, dataPlanAlertsOn_, true, InBackground(), today,",
 		"ReengageNotificationsPermitted()",
@@ -401,12 +401,12 @@ func TestDataPlanAlertsControllerWiring(t *testing.T) {
 		regexp.QuoteMeta("tray_.HideBalloon(kBalloonProEnding);"),
 		regexp.QuoteMeta("} else if (planalerts::ProEndingNotifies("))
 	// P12: and at sign-out; P13: switched off, both go, and sign-out keeps the switch
-	auth := definitionBody(t, "AppController.cpp", app, "void AppController::OnAuthState(")
+	auth := DefinitionBody(t, "AppController.cpp", app, "void AppController::OnAuthState(")
 	quitRequireSequence(t, "AppController::OnAuthState", auth,
 		regexp.QuoteMeta("if (state == AuthState::LoggedOut && wasLoggedIn) {"),
 		regexp.QuoteMeta("tray_.HideBalloon(kBalloonProEnding);"))
 	requireNone(t, "AppController::OnAuthState", auth, "dataPlanAlertsOn_", "kDataPlanAlertsPrefKey")
-	switchOff := definitionBody(t, "AppController.cpp", app, "void AppController::SetDataPlanAlertsOn(bool on)")
+	switchOff := DefinitionBody(t, "AppController.cpp", app, "void AppController::SetDataPlanAlertsOn(bool on)")
 	quitRequireSequence(t, "AppController::SetDataPlanAlertsOn", switchOff,
 		regexp.QuoteMeta("SaveAppPref(kDataPlanAlertsPrefKey, on);"),
 		regexp.QuoteMeta("if (!on) {"),
@@ -414,7 +414,7 @@ func TestDataPlanAlertsControllerWiring(t *testing.T) {
 		regexp.QuoteMeta("tray_.HideBalloon(kBalloonProEnding);"))
 	// P10: UTC days, and the Pro ending close kept across restarts; P14: each
 	// kind's shown day kept the same way
-	provideRequire(t, "AppController.cpp", app,
+	ProvideRequire(t, "AppController.cpp", app,
 		`constexpr char kProEndingClosedDayPrefKey[] = "pro_ending_closed_day";`,
 		`constexpr char kDataLowShownDayPrefKey[] = "data_low_shown_day";`,
 		`constexpr char kProEndingShownDayPrefKey[] = "pro_ending_shown_day";`,
@@ -432,70 +432,70 @@ func TestDataPlanAlertsControllerWiring(t *testing.T) {
 		"bool AppController::CountProEndingShown()": {"planalerts::AlertShownCounts(proEndingShownDay_, today)",
 			"SaveAppPref(kProEndingShownDayPrefKey, today);"},
 	} {
-		body := definitionBody(t, "AppController.cpp", app, signature)
-		provideRequire(t, signature, body, needles...)
+		body := DefinitionBody(t, "AppController.cpp", app, signature)
+		ProvideRequire(t, signature, body, needles...)
 		requireNone(t, signature, body, "ReengageUtcOffsetSeconds", "LocalDay")
 	}
-	warning := definitionBody(t, "AppController.cpp", app, "void AppController::OnLowDataWarning(")
+	warning := DefinitionBody(t, "AppController.cpp", app, "void AppController::OnLowDataWarning(")
 	quitRequireSequence(t, "AppController::OnLowDataWarning", warning,
 		regexp.QuoteMeta("if (!planalerts::SdkLowDataWarningShows(balance_.Current().isPro)) {"),
 		regexp.QuoteMeta("return;"),
 		regexp.QuoteMeta("lowDataWarningMessage_ = "))
 
-	settings := stripComments(readAppSource(t, "SettingsPage.cpp"))
-	general := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::BuildGeneralSection(Panel const& host) {")
+	settings := StripComments(ReadAppSource(t, "SettingsPage.cpp"))
+	general := DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::BuildGeneralSection(Panel const& host) {")
 	quitRequireSequence(t, "SettingsPage::BuildGeneralSection", general,
 		regexp.QuoteMeta(`dataPlanAlerts_ = ToggleRow(card, Loc("settings_data_plan_alerts"),`),
 		regexp.QuoteMeta(`Loc("settings_data_plan_alerts_description"));`),
 		regexp.QuoteMeta("dataPlanAlerts_.IsOn(urnw::pages::DataPlanAlertsOn());"),
 		regexp.QuoteMeta("urnw::pages::SetDataPlanAlertsOn(dataPlanAlerts_.IsOn());"))
 
-	balance := stripComments(readAppSource(t, "SubscriptionBalance.cpp"))
-	apply := definitionBody(t, "SubscriptionBalance.cpp", balance,
+	balance := StripComments(ReadAppSource(t, "SubscriptionBalance.cpp"))
+	apply := DefinitionBody(t, "SubscriptionBalance.cpp", balance,
 		"void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& result) {")
-	provideRequire(t, "SubscriptionBalanceStore::Apply", apply,
+	ProvideRequire(t, "SubscriptionBalanceStore::Apply", apply,
 		"snapshot_.offerIssued = true;",
 		"planalerts::DetailsDue(snapshot_.isPro, snapshot_.guest, detailsReadAtMillis_, NowMillis())")
 	// a coin's year ends with its grace, never its paid year (owner 2026-12-15)
-	grace := definitionBody(t, "SubscriptionBalance.cpp", balance,
+	grace := DefinitionBody(t, "SubscriptionBalance.cpp", balance,
 		"std::optional<int64_t> CryptoGraceEndFor(BalanceSnapshot const& snapshot)")
-	provideRequire(t, "CryptoGraceEndFor", grace, "cryptopay::ParseRfc3339(snapshot.cryptoTerm.graceEndTime)")
+	ProvideRequire(t, "CryptoGraceEndFor", grace, "cryptopay::ParseRfc3339(snapshot.cryptoTerm.graceEndTime)")
 	requireNone(t, "CryptoGraceEndFor", grace, "termEndTime")
-	end := definitionBody(t, "SubscriptionBalance.cpp", balance, "std::optional<int64_t> ProEndingEnd(")
-	provideRequire(t, "ProEndingEnd", end, "planalerts::NonRenewingProEnd(ProWindowsFor(snapshot), CryptoGraceEndFor(snapshot), nowUnix)")
-	coinYear := definitionBody(t, "SubscriptionBalance.cpp", balance, "bool ProEndingIsCoinYear(")
-	provideRequire(t, "ProEndingIsCoinYear", coinYear,
+	end := DefinitionBody(t, "SubscriptionBalance.cpp", balance, "std::optional<int64_t> ProEndingEnd(")
+	ProvideRequire(t, "ProEndingEnd", end, "planalerts::NonRenewingProEnd(ProWindowsFor(snapshot), CryptoGraceEndFor(snapshot), nowUnix)")
+	coinYear := DefinitionBody(t, "SubscriptionBalance.cpp", balance, "bool ProEndingIsCoinYear(")
+	ProvideRequire(t, "ProEndingIsCoinYear", coinYear,
 		"planalerts::NonRenewingProEnd(windows, cryptoGraceEnd, nowUnix)")
 	// P8: never asked to renew before the paid term the balance names ends
-	due := definitionBody(t, "SubscriptionBalance.cpp", balance, "bool ProEndingDueAt(")
-	provideRequire(t, "ProEndingDueAt", due,
+	due := DefinitionBody(t, "SubscriptionBalance.cpp", balance, "bool ProEndingDueAt(")
+	ProvideRequire(t, "ProEndingDueAt", due,
 		"planalerts::ProEndingDue(snapshot.isPro, snapshot.guest, ProEndingEnd(snapshot, nowUnix),",
 		"ProEndingIsCoinYear(snapshot, nowUnix),",
 		"cryptopay::ParseRfc3339(snapshot.cryptoTerm.termEndTime), nowUnix);")
 	// P7: whose end it is decides the notification
-	notifies := definitionBody(t, "SubscriptionBalance.cpp", balance, "bool ProEndingNotifiesFor(")
-	provideRequire(t, "ProEndingNotifiesFor", notifies,
+	notifies := DefinitionBody(t, "SubscriptionBalance.cpp", balance, "bool ProEndingNotifiesFor(")
+	ProvideRequire(t, "ProEndingNotifiesFor", notifies,
 		"planalerts::ProEndNotifies(ProWindowsFor(snapshot), ProEndingEnd(snapshot, nowUnix))")
 	// P6: each window's cadence and trial
-	details := definitionBody(t, "SubscriptionBalance.cpp", balance,
+	details := DefinitionBody(t, "SubscriptionBalance.cpp", balance,
 		"void SubscriptionBalanceStore::FetchSubscriptionDetails() {")
-	provideRequire(t, "FetchSubscriptionDetails", details,
+	ProvideRequire(t, "FetchSubscriptionDetails", details,
 		".cadence = detail.cadence,", ".inTrial = detail.trial.has_value()});")
 	// P16: the medium date, never the short one
-	title := definitionBody(t, "SubscriptionBalance.cpp", balance, "std::wstring ProEndingTitleText(int64_t endUnix) {")
-	provideRequire(t, "ProEndingTitleText", title, `DateTimeFormatter formatter(L"month.abbreviated day year");`)
+	title := DefinitionBody(t, "SubscriptionBalance.cpp", balance, "std::wstring ProEndingTitleText(int64_t endUnix) {")
+	ProvideRequire(t, "ProEndingTitleText", title, `DateTimeFormatter formatter(L"month.abbreviated day year");`)
 	requireNone(t, "ProEndingTitleText", title, "shortdate")
 }
 
 // The new events go through the sdk's queue as JSON, name and props, until the
 // sdk has constructors for them: never a request of the app's own.
 func TestDataPlanAlertsEventsGoThroughTheQueue(t *testing.T) {
-	events := stripComments(readAppSource(t, "ClientEvents.cpp"))
-	named := definitionBody(t, "ClientEvents.cpp", events, "void ClientEventQueue::AddNamed(")
-	provideRequire(t, "ClientEventQueue::AddNamed", named,
+	events := StripComments(ReadAppSource(t, "ClientEvents.cpp"))
+	named := DefinitionBody(t, "ClientEvents.cpp", events, "void ClientEventQueue::AddNamed(")
+	ProvideRequire(t, "ClientEventQueue::AddNamed", named,
 		"if (!handle_ || name.empty()) return;",
 		"urnet_client_event_queue_add(handle_, json.c_str());")
-	header := readAppSource(t, "DataPlanAlerts.h")
+	header := ReadAppSource(t, "DataPlanAlerts.h")
 	for _, name := range []string{
 		`"upsell.out_of_data.shown"`, `"upsell.out_of_data.tapped"`,
 		`"alert.data_low.shown"`, `"alert.pro_ending.shown"`,

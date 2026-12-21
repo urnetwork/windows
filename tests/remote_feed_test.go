@@ -18,7 +18,7 @@ import (
 
 func TestRemoteFeed(t *testing.T) {
 	t.Parallel()
-	project := readAppSource(t, "App.vcxproj")
+	project := ReadAppSource(t, "App.vcxproj")
 	if !strings.Contains(project, `<ClInclude Include="RemoteFeed.h" />`) {
 		t.Error("App.vcxproj does not list RemoteFeed.h")
 	}
@@ -79,7 +79,7 @@ func TestRemoteFeedRejectsAnotherSession(t *testing.T) {
 // remote's edge go through it, what is published is what it may show, and the
 // worker's read says the revision it was taken at.
 func TestRemoteFeedSdkHostWiring(t *testing.T) {
-	host := sdkHostSource(t)
+	host := SdkHostSource(t)
 	for _, feed := range []struct{ name, field string }{
 		{"TransportDelay", "transportDelay"},
 		{"ClientLimit", "clientLimit"},

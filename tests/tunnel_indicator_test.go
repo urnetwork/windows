@@ -30,9 +30,9 @@ func slowSpecProgram(t *testing.T, spec, header string, mutate func(string) stri
 	if err != nil {
 		t.Fatal("the slow-internet specs require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
-	source := readAppSource(t, header)
+	source := ReadAppSource(t, header)
 	content := source
 	if mutate != nil {
 		content = mutate(source)
@@ -83,7 +83,7 @@ func replaceSlowOnce(t *testing.T, header, source, old, replacement string) stri
 // icons, the geometry at every size drawn, and the fades between depths.
 func TestTunnelIndicator(t *testing.T) {
 	t.Parallel()
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="TunnelIndicator.h" />`) {
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="TunnelIndicator.h" />`) {
 		t.Error("App.vcxproj does not list TunnelIndicator.h")
 	}
 	program := slowSpecProgram(t, "tunnel-indicator-tests.cpp", "TunnelIndicator.h", nil)
@@ -181,8 +181,8 @@ func tunnelGeneratorConstant(t *testing.T, generator, name string) string {
 // The tray's icons and the pill draw one tunnel: the generator's constants and
 // depth table are the header's.
 func TestTunnelIndicatorMatchesTheIconGenerator(t *testing.T) {
-	header := stripComments(readAppSource(t, "TunnelIndicator.h"))
-	data, err := os.ReadFile(filepath.Join(repositoryRoot(t), "app", "tools", "make-icons", "tunnel.go"))
+	header := StripComments(ReadAppSource(t, "TunnelIndicator.h"))
+	data, err := os.ReadFile(filepath.Join(RepositoryRoot(t), "app", "tools", "make-icons", "tunnel.go"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -244,9 +244,9 @@ func tunnelIconFrames(t *testing.T, path string) map[int]*image.NRGBA {
 // each in resource.h's order, a line each in App.rc, and TrayIcon taking them
 // in the state art's place while the tray says slow.
 func TestTunnelIndicatorTrayIcons(t *testing.T) {
-	root := repositoryRoot(t)
-	resource := stripComments(readAppSource(t, "resource.h"))
-	script := stripComments(readAppSource(t, "App.rc"))
+	root := RepositoryRoot(t)
+	resource := StripComments(ReadAppSource(t, "resource.h"))
+	script := StripComments(ReadAppSource(t, "App.rc"))
 	defines := map[string]int{}
 	for _, match := range regexp.MustCompile(`#define (IDI_TRAY_\w+) (\d+)`).FindAllStringSubmatch(resource, -1) {
 		var value int
@@ -285,20 +285,20 @@ func TestTunnelIndicatorTrayIcons(t *testing.T) {
 			}
 		}
 	}
-	tray := stripComments(readAppSource(t, "TrayIcon.cpp"))
-	icon := definitionBody(t, "TrayIcon.cpp", tray, "HICON TrayIcon::CurrentIcon() {")
-	provideRequire(t, "TrayIcon::CurrentIcon", icon,
+	tray := StripComments(ReadAppSource(t, "TrayIcon.cpp"))
+	icon := DefinitionBody(t, "TrayIcon.cpp", tray, "HICON TrayIcon::CurrentIcon() {")
+	ProvideRequire(t, "TrayIcon::CurrentIcon", icon,
 		"(darkTaskbar_ ? IDI_TRAY_DARK_SLOW_BASE : IDI_TRAY_LIGHT_SLOW_BASE) + slowIcon_ - 1",
 		"(darkTaskbar_ ? IDI_TRAY_DARK_BASE : IDI_TRAY_LIGHT_BASE) + static_cast<int>(state_)")
-	set := definitionBody(t, "TrayIcon.cpp", tray, "void TrayIcon::SetState(TrayState state, int slowIcon) {")
-	provideRequire(t, "TrayIcon::SetState", set, "slowIcon_ = 0 < slowIcon && slowIcon <= 4 ? slowIcon : 0;", "UpdateIcon();")
+	set := DefinitionBody(t, "TrayIcon.cpp", tray, "void TrayIcon::SetState(TrayState state, int slowIcon) {")
+	ProvideRequire(t, "TrayIcon::SetState", set, "slowIcon_ = 0 < slowIcon && slowIcon <= 4 ? slowIcon : 0;", "UpdateIcon();")
 }
 
 // The committed icons are what the generator draws now: regenerated into a
 // scratch folder, every frame's pixels match (one step of alpha apart at most,
 // for floating point that differs between machines).
 func TestTunnelIndicatorTrayIconsAreCurrent(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	output := t.TempDir()
 	generate := exec.Command("go", "run", "./app/tools/make-icons", "-only-tunnel", "-out", output)
 	generate.Dir = root

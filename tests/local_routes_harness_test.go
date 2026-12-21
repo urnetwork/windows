@@ -308,7 +308,7 @@ var (
 func localRoutes(t *testing.T) *localRoutesPolicy {
 	t.Helper()
 	localRoutesPolicyOnce.Do(func() {
-		localRoutesPolicyCache, localRoutesPolicyFailed = buildLocalRoutesPolicy(repositoryRoot(t))
+		localRoutesPolicyCache, localRoutesPolicyFailed = buildLocalRoutesPolicy(RepositoryRoot(t))
 	})
 	if localRoutesPolicyCache == nil {
 		t.Fatal(localRoutesPolicyFailed)

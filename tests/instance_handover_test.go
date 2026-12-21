@@ -24,7 +24,7 @@ func instanceHandoverTestProgram(t *testing.T, mutate func(string) string) strin
 	if err != nil {
 		t.Fatal("instance hand-over tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	fixtureDir := t.TempDir()
 	includeDir := filepath.Join(root, "app", "src", "Common")
 	if mutate != nil {

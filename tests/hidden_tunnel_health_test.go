@@ -21,7 +21,7 @@ func hiddenTunnelHealthProgram(t *testing.T, mutate func(string) string) string 
 	if err != nil {
 		t.Fatal("hidden tunnel health tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", "Common", "ConnectionHealth.h"))
 	if err != nil {
@@ -98,7 +98,7 @@ func TestHiddenTunnelHealthWiring(t *testing.T) {
 	if !strings.Contains(readCommonSource(t, "Common.vcxproj"), `<ClInclude Include="ConnectionHealth.h" />`) {
 		t.Error("Common.vcxproj does not list ConnectionHealth.h")
 	}
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	read := functionBody(host, "LiveStats SdkHost::ReadStats(")
 	quitRequireSequence(t, "SdkHost::ReadStats", read,
 		`\} else if \(device_ && serviceUp\) \{`,

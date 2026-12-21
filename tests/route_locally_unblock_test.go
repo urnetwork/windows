@@ -17,21 +17,21 @@ import (
 // kill switch kept blocked. Read with comments stripped.
 
 func TestRouteLocallyOfferCreatesTheSdksRule(t *testing.T) {
-	sheets := stripComments(readAppSource(t, "StatsSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "StatsSheets.cpp"))
 	if !strings.Contains(sheets, "self->OpenEditorForAction(target, true);") {
 		t.Error("the Route locally button does not open the editor as the offer")
 	}
 	action := functionBody(sheets, "void SplitRulesSheet::OpenEditorForAction(")
-	provideRequire(t, "OpenEditorForAction", action, "sdk_.EditorChoicesFor(action.id)",
+	ProvideRequire(t, "OpenEditorForAction", action, "sdk_.EditorChoicesFor(action.id)",
 		"editMode_ = urnet::SplitModeBypass;",
 		"if (routeLocally) selected.insert(choices.hosts.begin(), choices.hosts.end());")
 	apply := functionBody(sheets, "void SplitRulesSheet::ApplyEditor(")
-	provideRequire(t, "ApplyEditor", apply, "sdk_.CreateHostRule(hosts, editMode_);",
+	ProvideRequire(t, "ApplyEditor", apply, "sdk_.CreateHostRule(hosts, editMode_);",
 		"sdk_.UpdateHostRule(editRuleId_, hosts, editMode_);")
 }
 
 func TestRouteLocallyRuleTakesTheSdksShape(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	create := functionBody(host, "void SdkHost::CreateHostRule(")
 	if create == "" {
 		t.Fatal("SdkHost::CreateHostRule is missing")

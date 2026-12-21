@@ -49,7 +49,7 @@ func requireUpdateParity(t *testing.T, cases []updateParityCase) {
 	if err != nil {
 		t.Fatal("update signature parity requires a C compiler for mldsa-native: ", err)
 	}
-	app := filepath.Join(repositoryRoot(t), "app")
+	app := filepath.Join(RepositoryRoot(t), "app")
 	mldsaNative := filepath.Join(app, "third_party", "mldsa-native")
 	dir := t.TempDir()
 	object := filepath.Join(dir, "urnw_mldsa87.o")

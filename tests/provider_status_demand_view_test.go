@@ -15,38 +15,19 @@ import "testing"
 //     as Apple hid its chart, while Android and Linux said "Provider status
 //     isn't available right now".
 func TestProviderStatusDemandAreaIsTheSdksRule(t *testing.T) {
-	wallet := stripComments(readAppSource(t, "WalletPage.cpp"))
-	view := definitionBody(t, "WalletPage.cpp", wallet, "providerstatus::View WalletPage::ProviderStatusView() const {")
-	provideRequire(t, "WalletPage::ProviderStatusView", view,
+	wallet := StripComments(ReadAppSource(t, "WalletPage.cpp"))
+	view := DefinitionBody(t, "WalletPage.cpp", wallet, "providerstatus::View WalletPage::ProviderStatusView() const {")
+	ProvideRequire(t, "WalletPage::ProviderStatusView", view,
 		"urnet::providerDemandViewFor(providerStatusLoaded_, fetchFailed, providerStatus_)")
-	apply := definitionBody(t, "WalletPage.cpp", wallet, "void WalletPage::ApplyProviderStatus() {")
-	provideRequire(t, "WalletPage::ApplyProviderStatus", apply, "w_.WalletProviderDemandRow().Visibility(shown(plots));")
+	apply := DefinitionBody(t, "WalletPage.cpp", wallet, "void WalletPage::ApplyProviderStatus() {")
+	ProvideRequire(t, "WalletPage::ApplyProviderStatus", apply, "w_.WalletProviderDemandRow().Visibility(shown(plots));")
 	requireNone(t, "WalletPage.cpp", wallet, "DemandArea::Hidden")
 
-	presentation := stripComments(readAppSource(t, "ProviderStatusPresentation.h"))
-	provideRequire(t, "ProviderStatusPresentation.h", presentation,
+	presentation := StripComments(ReadAppSource(t, "ProviderStatusPresentation.h"))
+	ProvideRequire(t, "ProviderStatusPresentation.h", presentation,
 		"constexpr Sections SectionsFor(std::string_view area, bool showsWhy) {",
 		"View ViewFor(const std::optional<Demand>& demand, const std::optional<Status>& status) {")
 	// the app's own states table, and its hidden area
 	requireNone(t, "ProviderStatusPresentation.h", presentation, "Hidden", "hasAppearances", "allZero",
 		"bool loaded, bool fetchFailed, bool hasStatus")
-}
-
-// The presentation spells the sdk's demand areas itself; they must be the
-// sdk's. Skipped with no urnetwork_sdk.hpp that has the demand view around.
-func TestProviderStatusSpellsTheSdksDemandAreas(t *testing.T) {
-	header := sdkHeaderWith(t, "ProviderDemandAreaLoading")
-	presentation := readAppSource(t, "ProviderStatusPresentation.h")
-	for _, pair := range [][2]string{
-		{"ProviderDemandAreaLoading", "kAreaLoading"},
-		{"ProviderDemandAreaUnavailable", "kAreaUnavailable"},
-		{"ProviderDemandAreaEmpty", "kAreaEmpty"},
-		{"ProviderDemandAreaBars", "kAreaBars"},
-	} {
-		sdkValue := constantValue(t, "urnetwork_sdk.hpp", header, pair[0])
-		appValue := constantValue(t, "ProviderStatusPresentation.h", presentation, pair[1])
-		if sdkValue != appValue {
-			t.Errorf("ProviderStatusPresentation.h: %s is %q, the sdk's %s is %q", pair[1], appValue, pair[0], sdkValue)
-		}
-	}
 }

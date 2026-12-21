@@ -362,8 +362,12 @@ std::optional<urnet::ProviderDemandView> SdkDemand(const char* json) {
 // library's (tested there), which this spec does not link, and WalletPage
 // cannot be built off Windows. tests/provider_status_test.go holds
 // WalletPage.cpp to the same call.
-[[maybe_unused]] ps::View WalletPageCalls(bool loaded, bool fetchFailed,
-                                          const std::optional<urnet::ProviderStatus>& status) {
+// It is a template that is never instantiated: its calls name no template
+// parameter, so the compiler still checks each against the header, but emits
+// no code for them. An ordinary unused function is emitted by GCC at -O0, and
+// its calls then need the sdk library this spec does not link.
+template <typename NeverInstantiated = void>
+ps::View WalletPageCalls(bool loaded, bool fetchFailed, const std::optional<urnet::ProviderStatus>& status) {
   return ps::ViewFor(urnet::providerDemandViewFor(loaded, fetchFailed, status), status);
 }
 #endif

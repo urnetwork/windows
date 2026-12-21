@@ -21,12 +21,12 @@ import (
 
 func referralCode(t *testing.T, name string) string {
 	t.Helper()
-	return cryptoPayCode(readAppSource(t, name))
+	return cryptoPayCode(ReadAppSource(t, name))
 }
 
 func referralBody(t *testing.T, name, signature string) string {
 	t.Helper()
-	return cryptoPayCode(definitionBody(t, name, stripComments(readAppSource(t, name)), signature))
+	return cryptoPayCode(DefinitionBody(t, name, StripComments(ReadAppSource(t, name)), signature))
 }
 
 // The store opens one controller per sign-in on the session's Api (the app
@@ -83,7 +83,7 @@ func TestReferralStoreOpensTheSdkControllerOnTheApi(t *testing.T) {
 // No screen reads or changes the referral program through the api itself:
 // the code, its counts and the referral network come from the controller.
 func TestReferralApiCallsGoThroughTheController(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	var files []string
 	for _, pattern := range []string{"*.cpp", "*.h"} {
 		matches, err := filepath.Glob(filepath.Join(root, "app", "src", "App", pattern))
@@ -116,7 +116,7 @@ func TestReferralApiCallsGoThroughTheController(t *testing.T) {
 // The app's own copies of the referral rules are gone: the load state
 // headers, the terms with their defaults, and the GiB/day conversion.
 func TestReferralAppRulesAreGone(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	for _, gone := range []string{
 		filepath.Join("app", "src", "App", "ReferralCodeState.h"),
 		filepath.Join("app", "src", "App", "ReferralTotalsState.h"),
@@ -141,7 +141,7 @@ func TestReferralAppRulesAreGone(t *testing.T) {
 			t.Errorf("SubscriptionBalance.cpp keeps the app's own referral rule %s", rule)
 		}
 	}
-	project := readAppSource(t, "App.vcxproj")
+	project := ReadAppSource(t, "App.vcxproj")
 	for _, gone := range []string{"ReferralCodeState.h", "ReferralTotalsState.h"} {
 		if strings.Contains(project, gone) {
 			t.Errorf("App.vcxproj still lists %s", gone)

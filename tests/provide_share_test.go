@@ -3,8 +3,6 @@
 package tests
 
 import (
-	"os/exec"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -15,64 +13,11 @@ import (
 // alone and against the generated sdk header, and the wiring of SdkHost, the
 // page and the markup, read from the app sources with comments stripped.
 
-// Compile the sharing limits spec (app/tools/provide-share-tests.cpp,
-// header-only). extra adds compiler arguments ahead of the source.
-func buildProvideShareTests(t *testing.T, extra ...string) string {
-	t.Helper()
-	compiler, err := exec.LookPath("c++")
-	if err != nil {
-		t.Fatal("provide share tests require a C++20 compiler: ", err)
-	}
-	root := repositoryRoot(t)
-	program := filepath.Join(t.TempDir(), "provide-share-tests")
-	arguments := []string{"-std=c++20", "-Wall", "-Wextra", "-Werror",
-		"-I" + filepath.Join(root, "app", "src", "App")}
-	arguments = append(arguments, extra...)
-	arguments = append(arguments, filepath.Join(root, "app", "tools", "provide-share-tests.cpp"), "-o", program)
-	if output, err := exec.Command(compiler, arguments...).CombinedOutput(); err != nil {
-		t.Fatalf("build provide share tests: %v\n%s", err, output)
-	}
-	return program
-}
-
-func runProvideShareTests(t *testing.T, program string) {
-	t.Helper()
-	if output, err := exec.Command(program).CombinedOutput(); err != nil {
-		t.Fatalf("provide share: %v\n%s", err, output)
-	} else {
-		t.Logf("%s", output)
-	}
-}
-
 // The two pickers' values, No limit first and a limit the cli set in its
 // place, the selection, the whole Mbps of a speed, and the line under them.
 func TestProvideSharePresentation(t *testing.T) {
 	t.Parallel()
-	runProvideShareTests(t, buildProvideShareTests(t))
-}
-
-// The same spec on the generated header's urnet::ProvideShareStatus, parsed
-// through its json. The header is git-ignored (URNETWORK_SDK_INCLUDE names a
-// directory) and needs nlohmann/json, so a host without them skips this, and
-// so does a copy from before the sharing limits.
-func TestProvideSharePresentationAgainstSdkHeader(t *testing.T) {
-	t.Parallel()
-	root := repositoryRoot(t)
-	sdkDir := sdkHeaderDirWith(t, root, "struct ProvideShareStatus {")
-	if sdkDir == "" {
-		t.Skip("no urnetwork_sdk.hpp with the sharing limits (set URNETWORK_SDK_INCLUDE)")
-	}
-	jsonDir, found := jsonIncludeDir(root)
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
-	// System includes: the generated wrapper does not build with -Wextra -Werror.
-	extra := []string{"-DURNW_PROVIDE_SHARE_TESTS_SDK", "-isystem", sdkDir}
-	if jsonDir != "" {
-		extra = append(extra, "-isystem", jsonDir)
-	}
-	t.Logf("against %s", filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
-	runProvideShareTests(t, buildProvideShareTests(t, extra...))
+	RunProvideShareTests(t, BuildProvideShareTests(t))
 }
 
 // SdkHost and the page cannot be built off Windows: the device's status
@@ -82,41 +27,41 @@ func TestProvideSharePresentationAgainstSdkHeader(t *testing.T) {
 // never disabled, while there is no status, right under the router port
 // mapping row; and every string it shows is the store's.
 func TestProvideShareWiring(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
-	subscribe := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SubscribeDrawer() {")
-	provideRequire(t, "SdkHost::SubscribeDrawer", subscribe,
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
+	subscribe := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::SubscribeDrawer() {")
+	ProvideRequire(t, "SdkHost::SubscribeDrawer", subscribe,
 		"presentationSubs_.push_back(device_->addProvideShareStatusChangeListener(",
 		"NoteProvideShareStatus(generation, std::move(status));",
 		`ReadSdkList(loggedProvideShareStatus, "getProvideShareStatus",`)
-	provideRequireOrder(t, "SdkHost::SubscribeDrawer", subscribe,
+	ProvideRequireOrder(t, "SdkHost::SubscribeDrawer", subscribe,
 		"device_->addProvideShareStatusChangeListener(", "device_->getProvideShareStatus()")
-	clear := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::ClearDrawer(bool sessionEnding) {")
-	provideRequire(t, "SdkHost::ClearDrawer", clear,
+	clear := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::ClearDrawer(bool sessionEnding) {")
+	ProvideRequire(t, "SdkHost::ClearDrawer", clear,
 		"if (sessionEnding && onProvideShareStatus_) onProvideShareStatus_(std::nullopt);")
-	set := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SetProvideShareLimits(")
+	set := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::SetProvideShareLimits(")
 	quitRequireSequence(t, "SdkHost::SetProvideShareLimits", set,
 		regexp.QuoteMeta(`PostWrite("set provide share limits",`),
 		regexp.QuoteMeta("std::scoped_lock lock(mutex_);"),
 		regexp.QuoteMeta("if (!device_) return;"),
 		regexp.QuoteMeta("if (maxBytesPerSecond) device_->setProvideShareMaxBytesPerSecond(*maxBytesPerSecond);"),
 		regexp.QuoteMeta("if (monthlyByteCount) device_->setProvideShareMonthlyByteCount(*monthlyByteCount);"))
-	header := stripComments(readAppSource(t, "SdkHost.h"))
-	provideRequire(t, "SdkHost.h", header,
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
+	ProvideRequire(t, "SdkHost.h", header,
 		"void SetProvideShareStatusHandler(ProvideShareStatusHandler h) {",
 		"ProvideShareStatusHandler onProvideShareStatus_;",
 		"void SetProvideShareLimits(std::optional<int64_t> maxBytesPerSecond,")
 
-	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	page := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
 	feeds := functionBody(page, "void ConnectPage::WireDrawerFeeds(")
 	// the argument comments are blanked with the rest
 	quitRequireSequence(t, "the sharing limits' push",
 		handlerSource(t, "ConnectPage.cpp", feeds, "sdk.SetProvideShareStatusHandler("),
 		regexp.QuoteMeta("queue.TryEnqueue("), regexp.QuoteMeta("page.provideShareStatus_ = status;"),
 		`page\.ApplyProvideShareRows\(\s*false\);`)
-	rows := definitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplyProvideShareRows(bool restring) {")
-	provideRequire(t, "ConnectPage::ApplyProvideShareRows", rows,
+	rows := DefinitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplyProvideShareRows(bool restring) {")
+	ProvideRequire(t, "ConnectPage::ApplyProvideShareRows", rows,
 		"w_.ProvideShareGroup().Visibility(shown ? Visibility::Visible : Visibility::Collapsed);",
 		"provideshare::SpeedChoices(status.max_bytes_per_second)",
 		"provideshare::MonthlyChoices(status.monthly_byte_count)",
@@ -129,7 +74,7 @@ func TestProvideShareWiring(t *testing.T) {
 		`urnw::Format("provide_share_used", shared);`,
 		"urnw::FormatByteCountCompact(status.byte_count)")
 	requireNone(t, "ConnectPage::ApplyProvideShareRows", rows, "IsEnabled(", "SetProvideShareLimits(")
-	provideRequire(t, "the pickers' labels", page,
+	ProvideRequire(t, "the pickers' labels", page,
 		`if (bytesPerSecond <= 0) return Loc("provide_share_no_limit");`,
 		`urnw::Format("provide_share_speed_mbps", provideshare::SpeedMbps(bytesPerSecond))`,
 		`if (byteCount <= 0) return Loc("provide_share_no_limit");`,
@@ -138,17 +83,17 @@ func TestProvideShareWiring(t *testing.T) {
 		"void ConnectPage::OnProvideShareSpeedChanged() {":   "Sdk().SetProvideShareLimits(maxBytesPerSecond, std::nullopt);",
 		"void ConnectPage::OnProvideShareMonthlyChanged() {": "Sdk().SetProvideShareLimits(std::nullopt, monthlyByteCount);",
 	} {
-		changed := definitionBody(t, "ConnectPage.cpp", page, signature)
-		provideRequireOrder(t, signature, changed, "if (updatingControls_) return;", "if (!provideShareStatus_) return;")
-		provideRequireOrder(t, signature, changed, "if (!provideShareStatus_) return;", write)
+		changed := DefinitionBody(t, "ConnectPage.cpp", page, signature)
+		ProvideRequireOrder(t, signature, changed, "if (updatingControls_) return;", "if (!provideShareStatus_) return;")
+		ProvideRequireOrder(t, signature, changed, "if (!provideShareStatus_) return;", write)
 		// nothing rebuilt inside the picker's own selection change
 		requireNone(t, signature, changed, "ApplyProvideShareRows(", "Items()")
 	}
-	initialize := definitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::Initialize() {")
-	provideRequire(t, "ConnectPage::Initialize", initialize,
+	initialize := DefinitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::Initialize() {")
+	ProvideRequire(t, "ConnectPage::Initialize", initialize,
 		"w_.ProvideShareSpeedPicker().SelectionChanged(", "self->connect().OnProvideShareSpeedChanged();",
 		"w_.ProvideShareMonthlyPicker().SelectionChanged(", "self->connect().OnProvideShareMonthlyChanged();")
-	applyStrings := definitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplyStrings() {")
+	applyStrings := DefinitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplyStrings() {")
 	quitRequireSequence(t, "ConnectPage::ApplyStrings", applyStrings,
 		regexp.QuoteMeta(`w_.ProvideShareLabel().Text(Loc("provide_share_limits"));`),
 		regexp.QuoteMeta(`w_.ProvideShareSpeedLabel().Text(Loc("provide_share_max_speed"));`),
@@ -159,13 +104,13 @@ func TestProvideShareWiring(t *testing.T) {
 	// The markup: the group right under the router port mapping row, ahead of
 	// the connect options, hidden until a status shows it, each picker named
 	// by its title.
-	xaml := readAppSource(t, "MainWindow.xaml")
-	provideRequire(t, "MainWindow.xaml", xaml,
+	xaml := ReadAppSource(t, "MainWindow.xaml")
+	ProvideRequire(t, "MainWindow.xaml", xaml,
 		`<StackPanel x:Name="ProvideShareGroup" Visibility="Collapsed">`,
 		`AutomationProperties.LabeledBy="{Binding ElementName=ProvideShareSpeedLabel}"`,
 		`AutomationProperties.LabeledBy="{Binding ElementName=ProvideShareMonthlyLabel}"`)
-	provideRequireOrder(t, "MainWindow.xaml", xaml, `x:Name="PortMappingRow"`, `x:Name="ProvideShareGroup"`)
-	provideRequireOrder(t, "MainWindow.xaml", xaml, `x:Name="ProvideShareGroup"`, `x:Name="ConnectOptionsLabel"`)
+	ProvideRequireOrder(t, "MainWindow.xaml", xaml, `x:Name="PortMappingRow"`, `x:Name="ProvideShareGroup"`)
+	ProvideRequireOrder(t, "MainWindow.xaml", xaml, `x:Name="ProvideShareGroup"`, `x:Name="ConnectOptionsLabel"`)
 	group := sourceBetween(t, "MainWindow.xaml", xaml, `x:Name="ProvideShareGroup"`, `x:Name="ConnectOptionsLabel"`)
 	for _, pattern := range []string{
 		`<TextBlock x:Name="ProvideShareLabel"[^>]*Style="\{StaticResource UrGroupHeaderTextStyle\}"`,
@@ -180,7 +125,7 @@ func TestProvideShareWiring(t *testing.T) {
 	}
 	requireNone(t, "the sharing limits group", group, "IsEnabled=", "SelectedIndex=", "SelectionChanged=")
 
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="ProvideSharePresentation.h" />`) {
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="ProvideSharePresentation.h" />`) {
 		t.Error("App.vcxproj does not list ProvideSharePresentation.h")
 	}
 
@@ -196,7 +141,7 @@ func TestProvideShareWiring(t *testing.T) {
 		"provide_share_limit_reached": "Monthly limit reached. Sharing with others resumes {}.",
 		"provide_share_limits_help":   "A limit lowers how much this device shares, which can lower its reliability ranking and its earnings.",
 	} {
-		if got := reswValue(t, root, "en", key); got != want {
+		if got := ReswValue(t, root, "en", key); got != want {
 			t.Errorf("en resw %s = %q, want %q", key, got, want)
 		}
 	}

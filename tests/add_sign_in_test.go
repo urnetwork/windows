@@ -21,7 +21,7 @@ func TestAddSignInOptionsAndFlow(t *testing.T) {
 	if err != nil {
 		t.Fatal("add sign-in tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	spec := filepath.Join(root, "app", "tools", "add-sign-in-tests.cpp")
 	if _, err := os.Stat(spec); err != nil {
 		t.Fatalf("the add sign-in spec is missing: %v", err)
@@ -48,7 +48,7 @@ func TestAddSignInRefusalRejectsTheMessageAsSent(t *testing.T) {
 	if err != nil {
 		t.Fatal("add sign-in tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	header, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "AddSignIn.h"))
 	if err != nil {
 		t.Fatal(err)
@@ -81,7 +81,7 @@ func TestAddSignInRefusalRejectsTheMessageAsSent(t *testing.T) {
 // sign-in screen's single sign-on button, and its provider and wallet legs go
 // through the add flow.
 func TestAddAuthSheetOffersEveryMethod(t *testing.T) {
-	sheets := stripLineComments(readAppSource(t, "SettingsSheets.cpp"))
+	sheets := stripLineComments(ReadAppSource(t, "SettingsSheets.cpp"))
 	build := functionBody(sheets, "void AddAuthSheet::Build(XamlRoot const& root)")
 	for _, want := range []string{
 		"self->SelectMethod(self->methods_[index]);",
@@ -135,7 +135,7 @@ func TestAddAuthSheetOffersEveryMethod(t *testing.T) {
 // An add-owned Google / Apple return goes to addAuth and never to authLogin,
 // and the add paths never move the auth state or touch the pending sign-in.
 func TestAddSignInNeverSignsIn(t *testing.T) {
-	host := stripLineComments(readAppSource(t, "SdkHost.cpp"))
+	host := stripLineComments(ReadAppSource(t, "SdkHost.cpp"))
 	if !strings.Contains(host, "switch (add_sign_in::RouteSsoReturn(attempt.purpose))") {
 		t.Error("SdkHost.cpp: the sso return is not routed by who started the attempt")
 	}
@@ -181,7 +181,7 @@ func TestAddSignInNeverSignsIn(t *testing.T) {
 // add-auth takes no other, so a sign-in challenge is refused there. A sign-in
 // and a network creation still ask for a sign-in challenge.
 func TestSolanaAddAsksForTheAddChallenge(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	if !strings.Contains(functionBody(host, "void SdkHost::RequestWalletChallenge("), "args.purpose = purpose;") {
 		t.Error("SdkHost::RequestWalletChallenge does not send the purpose")
 	}

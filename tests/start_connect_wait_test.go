@@ -24,7 +24,7 @@ func startConnectWaitProgram(t *testing.T, mutate func(string) string) string {
 	if err != nil {
 		t.Fatal("start connect wait tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "StartConnectWait.h"))
 	if err != nil {
@@ -55,7 +55,7 @@ func startConnectWaitProgram(t *testing.T, mutate func(string) string) string {
 // admitted one keeps connecting into its connect.
 func TestStartConnectWait(t *testing.T) {
 	t.Parallel()
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="StartConnectWait.h" />`) {
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="StartConnectWait.h" />`) {
 		t.Error("App.vcxproj does not list StartConnectWait.h")
 	}
 	program := startConnectWaitProgram(t, nil)
@@ -144,7 +144,7 @@ func TestStartConnectWaitRejectsARetryThatEndsItsOwnStart(t *testing.T) {
 
 // The SdkHost lines the spec models.
 func TestStartConnectWaitWiring(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 
 	admit := functionBody(host, "bool SdkHost::AdmitStartConnect(")
 	if admit == "" {
@@ -197,14 +197,14 @@ func TestStartConnectWaitWiring(t *testing.T) {
 // that shows later is told the wait that stands; the connect page overlays the
 // wait on every push and goes back to the reported status when it ends.
 func TestStartConnectWaitViewWiring(t *testing.T) {
-	controller := stripComments(readAppSource(t, "AppController.cpp"))
+	controller := StripComments(ReadAppSource(t, "AppController.cpp"))
 	handler := handlerSource(t, "AppController.cpp", controller, "sdk_.SetStartWaitHandler(")
 	quitRequireSequence(t, "the start wait handler", handler, `OnUi\(`, `OnStartWaitChanged\(change\)`)
 	reconcile := functionBody(controller, "void AppController::ReconcileWindowPresentation(")
 	quitRequireSequence(t, "ReconcileWindowPresentation", reconcile,
 		`OnStartWaitChanged\(sdk_\.StartConnectWaiting\(\)`)
 
-	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	page := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
 	apply := functionBody(page, "void ConnectPage::ApplyStats(")
 	// the wait overlays every push through ShowTapState, with a held tap
 	// (tap_hold_test.go): connecting while it waits, else the hold or the
@@ -225,7 +225,7 @@ func TestStartConnectWaitViewWiring(t *testing.T) {
 		`connectStatus_ = urnw::taphold::Shown\(startWaiting_,`,
 		`health_ = urnw::taphold::Shown\(startWaiting_,`)
 
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
 	forward := functionBody(window, "void MainWindow::OnStartWaitChanged(")
 	quitRequireSequence(t, "MainWindow::OnStartWaitChanged", forward, `connect_->OnStartWaitChanged\(change\)`)
 }

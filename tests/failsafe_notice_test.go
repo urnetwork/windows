@@ -16,7 +16,7 @@ import (
 
 func TestFailsafeNotice(t *testing.T) {
 	t.Parallel()
-	project := readAppSource(t, "App.vcxproj")
+	project := ReadAppSource(t, "App.vcxproj")
 	if !strings.Contains(project, `<ClInclude Include="FailsafeNotice.h" />`) {
 		t.Error("App.vcxproj does not list FailsafeNotice.h")
 	}
@@ -68,11 +68,11 @@ func TestFailsafeNoticeRejectsOneStopForGood(t *testing.T) {
 // said by the rule.
 func TestFailsafeNoticeWiring(t *testing.T) {
 	app := appControllerSource(t)
-	start := definitionBody(t, "AppController.cpp", app, "void AppController::Start() {")
-	provideRequireOrder(t, "AppController::Start", start,
+	start := DefinitionBody(t, "AppController.cpp", app, "void AppController::Start() {")
+	ProvideRequireOrder(t, "AppController::Start", start,
 		"failsafeNotice_ = FailsafeNotice(LoadAppPrefs().value(kFailsafeAnnouncedPrefKey, false));",
 		"sdk_.Initialize()")
-	tunnel := definitionBody(t, "AppController.cpp", app,
+	tunnel := DefinitionBody(t, "AppController.cpp", app,
 		"void AppController::OnTunnelState(const proto::TunnelStatus& status) {")
 	quitRequireSequence(t, "AppController::OnTunnelState", tunnel,
 		regexp.QuoteMeta("failsafeNotice_.Observe(0 < status.protocol_version,"),

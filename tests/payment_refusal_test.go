@@ -6,7 +6,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"testing"
 )
@@ -29,51 +28,10 @@ var paymentRefusalCodeKeys = []string{
 	"site_subscription_error_store_unavailable",
 }
 
-// The generated header's billing portal refusal with the code beside the
-// message (sdk fix/app-checkout-error-codes).
-var paymentRefusalPortalCodePattern = regexp.MustCompile(
-	`struct StripeCreateCustomerPortalError \{\s*std::optional<std::string> code;`)
-
-// The generated header's card payment report answer with the refusal beside
-// its status (sdk feature/trial-card-check): a member line of the struct, in
-// any position (each starts with a tab; the closing "};" does not).
-var paymentRefusalReportErrorPattern = regexp.MustCompile(
-	`struct VerifyStorePurchaseResult \{\r?\n(?:\t[^\n]*\n)*\tstd::optional<OnboardingError> error;`)
-
-// Compile the payment refusal spec (app/tools/payment-refusal-tests.cpp,
-// header-only). extra adds compiler arguments ahead of the source.
-func buildPaymentRefusalTests(t *testing.T, extra ...string) string {
-	t.Helper()
-	compiler, err := exec.LookPath("c++")
-	if err != nil {
-		t.Fatal("payment refusal tests require a C++20 compiler: ", err)
-	}
-	root := repositoryRoot(t)
-	program := filepath.Join(t.TempDir(), "payment-refusal-tests")
-	arguments := []string{"-std=c++20", "-Wall", "-Wextra", "-Werror",
-		"-I" + filepath.Join(root, "app", "src", "App")}
-	arguments = append(arguments, extra...)
-	arguments = append(arguments, filepath.Join(root, "app", "tools", "payment-refusal-tests.cpp"), "-o", program)
-	if output, err := exec.Command(compiler, arguments...).CombinedOutput(); err != nil {
-		t.Fatalf("build payment refusal tests: %v\n%s", err, output)
-	}
-	return program
-}
-
-// Run a built spec and log what it printed.
-func runPaymentRefusalTests(t *testing.T, program string) {
-	t.Helper()
-	if output, err := exec.Command(program).CombinedOutput(); err != nil {
-		t.Fatalf("payment refusal: %v\n%s", err, output)
-	} else {
-		t.Logf("%s", output)
-	}
-}
-
 // The code of a source without its whitespace, so a statement reads the same
 // however it is wrapped.
 func paymentRefusalCode(source string) string {
-	return strings.Join(strings.Fields(stripComments(source)), "")
+	return strings.Join(strings.Fields(StripComments(source)), "")
 }
 
 // A code with a line of its own reads that line alone; invalid_request and
@@ -81,72 +39,7 @@ func paymentRefusalCode(source string) string {
 // older server), reads the screen's own line with the server's words under it.
 func TestPaymentRefusalText(t *testing.T) {
 	t.Parallel()
-	runPaymentRefusalTests(t, buildPaymentRefusalTests(t))
-}
-
-// The same spec on the generated sdk header's own refusals, parsed from the
-// server's json. The header is git-ignored (fetch-deps unpacks it into
-// app/third_party/urnetwork-sdk/<arch>; URNETWORK_SDK_INCLUDE names another
-// directory) and needs nlohmann/json, so a host without them skips this, and
-// so does a header whose billing portal refusal has no code yet, or whose card
-// payment report answer has no refusal yet.
-func TestPaymentRefusalTextAgainstSdkHeader(t *testing.T) {
-	t.Parallel()
-	root := repositoryRoot(t)
-	sdkDir := paymentRefusalSdkHeaderDir(t, root)
-	if sdkDir == "" {
-		t.Skip("no urnetwork_sdk.hpp whose billing portal refusal has a code and whose card payment report has a refusal (set URNETWORK_SDK_INCLUDE)")
-	}
-	jsonDir, found := jsonIncludeDir(root)
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
-	// System includes: the generated wrapper does not build with -Wextra -Werror.
-	extra := []string{"-DURNW_PAYMENT_REFUSAL_TESTS_SDK", "-isystem", sdkDir}
-	if jsonDir != "" {
-		extra = append(extra, "-isystem", jsonDir)
-	}
-	t.Logf("against %s", filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
-	runPaymentRefusalTests(t, buildPaymentRefusalTests(t, extra...))
-}
-
-// The directory of a urnetwork_sdk.hpp whose billing portal refusal keeps the
-// code and whose card payment report answer keeps the refusal, or "".
-func paymentRefusalSdkHeaderDir(t *testing.T, root string) string {
-	t.Helper()
-	explicit := os.Getenv("URNETWORK_SDK_INCLUDE")
-	candidates := []string{}
-	if explicit != "" {
-		candidates = append(candidates, explicit)
-	}
-	for _, arch := range []string{"amd64", "arm64"} {
-		candidates = append(candidates, filepath.Join(root, "app", "third_party", "urnetwork-sdk", arch))
-	}
-	for _, dir := range candidates {
-		header, err := os.ReadFile(filepath.Join(dir, "urnetwork_sdk.hpp"))
-		if err != nil {
-			if dir == explicit {
-				t.Fatalf("URNETWORK_SDK_INCLUDE=%s: %v", explicit, err)
-			}
-			continue
-		}
-		if !paymentRefusalPortalCodePattern.Match(header) {
-			if dir == explicit {
-				t.Fatalf("URNETWORK_SDK_INCLUDE=%s: urnet::StripeCreateCustomerPortalError has no code", explicit)
-			}
-			t.Logf("%s: urnet::StripeCreateCustomerPortalError predates the code", dir)
-			continue
-		}
-		if !paymentRefusalReportErrorPattern.Match(header) {
-			if dir == explicit {
-				t.Fatalf("URNETWORK_SDK_INCLUDE=%s: urnet::VerifyStorePurchaseResult has no error", explicit)
-			}
-			t.Logf("%s: urnet::VerifyStorePurchaseResult predates the card payment report's refusal", dir)
-			continue
-		}
-		return dir
-	}
-	return ""
+	RunPaymentRefusalTests(t, BuildPaymentRefusalTests(t))
 }
 
 // The negative control for the crypto invoice (windows audit WIN-9): a start
@@ -154,7 +47,7 @@ func paymentRefusalSdkHeaderDir(t *testing.T, root string) string {
 // again is caught.
 func TestCryptoInvoiceFailureCatchesTheCallsText(t *testing.T) {
 	t.Parallel()
-	header := readAppSource(t, "PaymentRefusal.h")
+	header := ReadAppSource(t, "PaymentRefusal.h")
 	const fixed = `if (apierror::MayHaveTakenEffect(code)) return {kCryptoInvoiceOutcomeUnknownKey, ""};`
 	if strings.Count(header, fixed) != 1 {
 		t.Fatalf("PaymentRefusal.h no longer has exactly one %q; update this control", fixed)
@@ -166,7 +59,7 @@ func TestCryptoInvoiceFailureCatchesTheCallsText(t *testing.T) {
 		t.Fatal(err)
 	}
 	// -iquote: the spec's quoted include finds the mutated header ahead of the app's -I
-	program := buildPaymentRefusalTests(t, "-iquote", dir)
+	program := BuildPaymentRefusalTests(t, "-iquote", dir)
 	output, err := exec.Command(program).CombinedOutput()
 	if err == nil || !strings.Contains(string(output),
 		"FAIL the crypto invoice's outcome_unknown: it may have opened, never the call's text") {
@@ -177,11 +70,11 @@ func TestCryptoInvoiceFailureCatchesTheCallsText(t *testing.T) {
 // The crypto invoice's two screens word its failure with
 // CryptoInvoiceFailureTextFor alone, never the controller's message as such.
 func TestCryptoInvoiceFailureSites(t *testing.T) {
-	views := paymentRefusalCode(readAppSource(t, "CryptoPayViews.cpp"))
+	views := paymentRefusalCode(ReadAppSource(t, "CryptoPayViews.cpp"))
 	if !strings.Contains(views, "constPaymentRefusalTextrefusal=CryptoInvoiceFailureTextFor(view.errorCode,view.errorMessage);") {
 		t.Error("CryptoPayViews.cpp does not word the invoice's failure with CryptoInvoiceFailureTextFor")
 	}
-	sheets := paymentRefusalCode(functionBody(readAppSource(t, "BalanceSheets.cpp"), "void UpgradeSheet::RefuseCryptoStart("))
+	sheets := paymentRefusalCode(functionBody(ReadAppSource(t, "BalanceSheets.cpp"), "void UpgradeSheet::RefuseCryptoStart("))
 	if !strings.Contains(sheets, "constPaymentRefusalTextrefusal=CryptoInvoiceFailureTextFor(view.errorCode,view.errorMessage);") {
 		t.Error("UpgradeSheet::RefuseCryptoStart does not word the start's failure with CryptoInvoiceFailureTextFor")
 	}
@@ -201,7 +94,7 @@ func TestCryptoInvoiceFailureSites(t *testing.T) {
 // again, else the sheet's line), never the call's text; the server's words are
 // never the whole line.
 func TestUpgradeSheetWordsTheHostedRefusal(t *testing.T) {
-	sheets := readAppSource(t, "BalanceSheets.cpp")
+	sheets := ReadAppSource(t, "BalanceSheets.cpp")
 	body := paymentRefusalCode(functionBody(sheets, "void UpgradeSheet::RequestSession("))
 	if body == "" {
 		t.Fatal("BalanceSheets.cpp no longer defines UpgradeSheet::RequestSession")
@@ -248,7 +141,7 @@ func TestUpgradeSheetWordsTheHostedRefusal(t *testing.T) {
 // call's text (owner decision 5). Both show on the window-level bar
 // (TestSubscriptionRowsReportOnTheWindowLevelBar).
 func TestManageSubscriptionWordsThePortalRefusal(t *testing.T) {
-	settings := readAppSource(t, "SettingsPage.cpp")
+	settings := ReadAppSource(t, "SettingsPage.cpp")
 	body := paymentRefusalCode(functionBody(settings, "winrt::fire_and_forget SettingsPage::OpenCustomerPortal("))
 	if body == "" {
 		t.Fatal("SettingsPage.cpp no longer defines SettingsPage::OpenCustomerPortal")
@@ -289,11 +182,11 @@ func TestManageSubscriptionWordsThePortalRefusal(t *testing.T) {
 // codes' own lines, the screens' own line, and the refused card's Try again)
 // is in the catalog in every language.
 func TestPaymentRefusalLinesAreTranslated(t *testing.T) {
-	root := repositoryRoot(t)
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="PaymentRefusal.h" />`) {
+	root := RepositoryRoot(t)
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="PaymentRefusal.h" />`) {
 		t.Error("App.vcxproj does not list PaymentRefusal.h")
 	}
-	refusalSource := stripComments(readAppSource(t, "PaymentRefusal.h"))
+	refusalSource := StripComments(ReadAppSource(t, "PaymentRefusal.h"))
 	for _, name := range paymentRefusalCodeKeys {
 		if !strings.Contains(refusalSource, `"`+name+`"`) {
 			t.Errorf("PaymentRefusal.h does not name %s", name)
@@ -305,7 +198,7 @@ func TestPaymentRefusalLinesAreTranslated(t *testing.T) {
 	}
 	lineKeys := append([]string{"something_went_wrong", "try_again"}, paymentRefusalCodeKeys...)
 	for _, name := range lineKeys {
-		englishValue := reswValue(t, root, "en", name)
+		englishValue := ReswValue(t, root, "en", name)
 		if englishValue == "" {
 			t.Errorf("en/Resources.resw has no %s", name)
 			continue
@@ -314,7 +207,7 @@ func TestPaymentRefusalLinesAreTranslated(t *testing.T) {
 			if !entry.IsDir() || entry.Name() == "en" {
 				continue
 			}
-			if value := reswValue(t, root, entry.Name(), name); value == "" {
+			if value := ReswValue(t, root, entry.Name(), name); value == "" {
 				t.Errorf("%s/Resources.resw has no %s", entry.Name(), name)
 			} else if value == englishValue {
 				t.Errorf("%s/Resources.resw %s is English", entry.Name(), name)

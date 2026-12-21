@@ -40,7 +40,7 @@ func updateSignatureRunFile(t *testing.T, header string, mutate func(string) str
 	if err != nil {
 		t.Fatal("update signature tests require a C compiler for mldsa-native: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	common := filepath.Join(root, "app", "src", "Common")
 	mldsa := filepath.Join(root, "app", "third_party", "mldsa-native")
 	dir := t.TempDir()
@@ -87,7 +87,7 @@ func updateSignatureRunFile(t *testing.T, header string, mutate func(string) str
 // update-signature-tests.cpp reads, and returns the file's path.
 func writeSharedCases(t *testing.T, dir string) string {
 	t.Helper()
-	raw, err := os.ReadFile(filepath.Join(repositoryRoot(t), "tests", "testdata", "releasesig-vectors.json"))
+	raw, err := os.ReadFile(filepath.Join(RepositoryRoot(t), "tests", "testdata", "releasesig-vectors.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -216,11 +216,11 @@ func TestReleaseSignaturesNegativeControls(t *testing.T) {
 // a copy of connect/releasesig's), each under its own key id, today's Ed25519
 // key first.
 func TestReleaseSignaturesBuiltInKeys(t *testing.T) {
-	header, err := os.ReadFile(filepath.Join(repositoryRoot(t), "app", "src", "Common", "ReleaseSignatures.h"))
+	header, err := os.ReadFile(filepath.Join(RepositoryRoot(t), "app", "src", "Common", "ReleaseSignatures.h"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	ceremony, err := os.ReadFile(filepath.Join(repositoryRoot(t), "tests", "testdata", "public-keys.txt"))
+	ceremony, err := os.ReadFile(filepath.Join(RepositoryRoot(t), "tests", "testdata", "public-keys.txt"))
 	if err != nil {
 		t.Fatal(err)
 	}
