@@ -7363,10 +7363,10 @@ urnet::SplitTunnelCapabilities SdkHost::SplitCapabilities() const {
   // CurrentAppSplit) and the app's own images, never in a rule or a set.
   auto capabilities = urnet::newSplitTunnelCapabilities(urnet::SplitPlatformWindows, 0);
   urnet::SplitTunnelCapabilities caps = capabilities ? *capabilities : urnet::SplitTunnelCapabilities{};
-  // App pins stay off (the sdk's matrix): the service's flow-owner lookup
-  // reads the connection tables about once a second, so most new TCP flows of
-  // a pinned app would miss it and leave unpinned. They need the driver to
-  // name each flow's process as it opens.
+  // App pins stay as the sdk's matrix has them (off) until the owner turns
+  // them on there. The service's flow-owner lookup names each new flow's
+  // process at its first packet (a table read that starts after it,
+  // Service/FlowOwner.h) with no driver.
   const appsplit::State split = CurrentAppSplit();
   if (split.availability == appsplit::Availability::Unavailable) {
     caps.AppSplitAvailability = urnet::SplitAvailabilityUnavailable;
