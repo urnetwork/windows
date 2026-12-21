@@ -25,10 +25,11 @@ import (
 //   - only the user turns it on: the Settings toggle is the one write that
 //     can, the tray's lift turns it off, and the service only applies what the
 //     app sends;
-//   - the notice applies the sdk's rule to the stored kill switch and the
-//     status the page renders, in the slow pill's frame (square, black, the
-//     35% amber outline), under the pill or in its slot, hidden with it under
-//     the can't-reach banner, never a button, in every locale.
+//   - the notice is a row of the connect page's pill stack (owner,
+//     2026-12-21), which applies the sdk's rule to the stored kill switch and
+//     the status the page renders, in the slow pill's frame (square, black,
+//     the 35% amber outline), under the pill or in its slot, hidden with it
+//     under the can't-reach banner, never a button, in every locale.
 
 // The app reads its kill switch from the LocalState it stores, off by default.
 func TestKillSwitchDefaultsOffInTheApp(t *testing.T) {
@@ -184,21 +185,28 @@ func TestKillSwitchTurnsOnOnlyFromTheSettingsToggle(t *testing.T) {
 
 // The notice is the sdk's rule over the stored kill switch and the status the
 // page renders, read again on every render, on each change of the stored kill
-// switch and of the can't-reach banner. The page never asks the device: its
-// read can wait on an rpc.
+// switch and of the can't-reach banner. Since the pill stack (owner,
+// 2026-12-21) the sdk's stack applies it (urnet::connectPillStackFor, which
+// applies KillSwitchNoticeVisible and SystemStopNoticeVisible), and the page
+// keeps no rule of its own. The page never asks the device: its read can wait
+// on an rpc.
 func TestKillSwitchNoticeAppliesTheSdkRule(t *testing.T) {
 	connect := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
 	quitRequireSequence(t, "ConnectPage::Initialize",
 		DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::Initialize() {"),
-		regexp.QuoteMeta("BuildSlowPill();"), regexp.QuoteMeta("BuildKillSwitchNotice();"))
+		regexp.QuoteMeta("BuildSlowPill();"), regexp.QuoteMeta("BuildPillStack();"))
 
-	apply := DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyKillSwitchNotice() {")
-	quitRequireSequence(t, "ConnectPage::ApplyKillSwitchNotice", apply,
-		// the system stop hides the kill switch's words (system_stop_test.go)
-		regexp.QuoteMeta("urnet::killSwitchNoticeVisible(killSwitchOn_ && !systemStopped_, status)"),
-		regexp.QuoteMeta("!w_.RegionPromptBar().IsOpen()"),
-		regexp.QuoteMeta("killSwitchNotice_.Visibility(visible ? Visibility::Visible : Visibility::Collapsed);"),
-		regexp.QuoteMeta("PlaceKillSwitchNotice();"))
+	apply := DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyPillStack() {")
+	quitRequireSequence(t, "ConnectPage::ApplyPillStack", apply,
+		regexp.QuoteMeta("state.ConnectionStatus = RenderedConnectionStatus();"),
+		regexp.QuoteMeta("state.KillSwitch = killSwitchOn_;"),
+		regexp.QuoteMeta("state.SystemStopped = systemStopped_;"),
+		regexp.QuoteMeta("urnet::connectPillStackFor(state)"),
+		regexp.QuoteMeta("pillstack::RowsFor(pills, w_.RegionPromptBar().IsOpen())"),
+		regexp.QuoteMeta("DrawPillStack();"),
+		regexp.QuoteMeta("PlacePillStack();"))
+	quitForbid(t, "ConnectPage.cpp", connect, "the sdk's pill stack applies the notices' rules; the page draws it",
+		"urnet::killSwitchNoticeVisible(", "urnet::systemStopNoticeVisible(")
 
 	status := DefinitionBody(t, "ConnectPage.cpp", connect, "std::string ConnectPage::RenderedConnectionStatus() const {")
 	quitRequireSequence(t, "ConnectPage::RenderedConnectionStatus", status,
@@ -217,21 +225,21 @@ func TestKillSwitchNoticeAppliesTheSdkRule(t *testing.T) {
 		DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyConnectStatus() {"),
 		regexp.QuoteMeta("const Health render = RenderHealth();"),
 		regexp.QuoteMeta("w_.ConnectHero().IsEnabled(control.Enabled);"),
-		regexp.QuoteMeta("ApplyKillSwitchNotice();"))
+		regexp.QuoteMeta("ApplyPillStack();"))
 	// it hides with the pill under the can't-reach banner
 	quitRequireSequence(t, "ConnectPage::BuildSlowPill",
 		DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::BuildSlowPill() {"),
 		regexp.QuoteMeta("page.slowPill_->SetSuppressed(self->RegionPromptBar().IsOpen());"),
-		regexp.QuoteMeta("page.ApplyKillSwitchNotice();"))
+		regexp.QuoteMeta("page.ApplyPillStack();"))
 
 	// the stored kill switch, its handler first so no change is missed
-	build := DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::BuildKillSwitchNotice() {")
-	quitRequireSequence(t, "ConnectPage::BuildKillSwitchNotice", build,
+	build := DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::BuildPillStack() {")
+	quitRequireSequence(t, "ConnectPage::BuildPillStack", build,
 		regexp.QuoteMeta("Sdk().SetStoredKillSwitchHandler([queue, weak = w_.get_weak()](bool killSwitch) {"),
 		regexp.QuoteMeta("queue.TryEnqueue([weak, killSwitch] {"),
 		regexp.QuoteMeta("page.killSwitchOn_ = killSwitch;"),
-		regexp.QuoteMeta("page.ApplyKillSwitchNotice();"),
-		regexp.QuoteMeta("killSwitchOn_ = Sdk().StoredKillSwitch();")+`\s*ApplyKillSwitchNotice\(\);`)
+		regexp.QuoteMeta("page.ApplyPillStack();"),
+		regexp.QuoteMeta("killSwitchOn_ = Sdk().StoredKillSwitch();")+`\s*ApplyPillStack\(\);`)
 	quitForbid(t, "ConnectPage.cpp", connect, "the page reads the stored kill switch; the device's read can wait on an rpc",
 		"CurrentKillSwitch(")
 
@@ -251,44 +259,50 @@ func TestKillSwitchNoticeAppliesTheSdkRule(t *testing.T) {
 		regexp.QuoteMeta("storedSettingsKillSwitchHandler_ = std::move(handler);"))
 }
 
-// Under the pill while it is up, in its slot while it is not: the 40 px pane
-// header holds one of the two. It follows the pill between the pane headers.
+// The pill stack the notice is a row of sits under the pill while the pill is
+// up, and takes its slot while it is not when it is one readout the 40 px pane
+// header holds (pillstack::InHeaderSlot, run in connect-pill-stack-tests.cpp):
+// the header holds one of the two. It follows the pill between the pane
+// headers, 6 under it on its right edge.
 func TestKillSwitchNoticeSitsUnderThePill(t *testing.T) {
 	connect := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
 	quitRequireSequence(t, "ConnectPage::PlaceSlowPill",
 		DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::PlaceSlowPill() {"),
 		regexp.QuoteMeta("SlowPillHost(paneCount_).Children().Append(slowPill_->Root());"),
 		regexp.QuoteMeta("slowPillPanes_ = paneCount_;"),
-		regexp.QuoteMeta("PlaceKillSwitchNotice();"))
+		regexp.QuoteMeta("PlacePillStack();"))
 
-	place := DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::PlaceKillSwitchNotice() {")
-	quitRequireSequence(t, "ConnectPage::PlaceKillSwitchNotice", place,
+	place := DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::PlacePillStack() {")
+	quitRequireSequence(t, "ConnectPage::PlacePillStack", place,
 		regexp.QuoteMeta("Controls::Grid pane = 3 <= panes    ? w_.ConnectPaneC()"),
 		regexp.QuoteMeta(": panes == 2 ? w_.ConnectPaneB()"),
 		regexp.QuoteMeta(": w_.ConnectPaneA();"),
-		regexp.QuoteMeta("const bool underPill = slowPill_->Root().Visibility() == Visibility::Visible;"),
-		regexp.QuoteMeta("Controls::Panel host = underPill ? Controls::Panel{pane} : SlowPillHost(panes);"),
-		regexp.QuoteMeta("host.Children().Append(killSwitchNotice_);"),
-		regexp.QuoteMeta("if (underPill) {"),
-		regexp.QuoteMeta("Controls::Grid::SetRow(killSwitchNotice_, 1);"),
-		regexp.QuoteMeta("killSwitchNotice_.VerticalAlignment(VerticalAlignment::Top);"),
-		regexp.QuoteMeta("kKillSwitchNoticeGap - (kKillSwitchNoticeHeaderHeight - pillHeight) / 2"),
-		regexp.QuoteMeta("killSwitchNotice_.Margin(ThicknessHelper::FromLengths(0, top, kKillSwitchNoticeHeaderPadding, 0));"),
+		regexp.QuoteMeta("const bool slowPillUp = slowPill_->Root().Visibility() == Visibility::Visible;"),
+		regexp.QuoteMeta("const bool inSlot = pillstack::InHeaderSlot(pillRows_, slowPillUp);"),
+		regexp.QuoteMeta("Controls::Panel host = inSlot ? SlowPillHost(panes) : Controls::Panel{pane};"),
+		regexp.QuoteMeta("Rehome(homes, host, pillStack_);"),
+		regexp.QuoteMeta("if (!inSlot) {"),
+		regexp.QuoteMeta("Controls::Grid::SetRow(pillStack_, 1);"),
+		regexp.QuoteMeta("pillStack_.VerticalAlignment(VerticalAlignment::Top);"),
+		regexp.QuoteMeta("pillstack::kGap - (kKillSwitchNoticeHeaderHeight - pillHeight) / 2"),
+		regexp.QuoteMeta("pillStack_.Margin(ThicknessHelper::FromLengths(0, top, kKillSwitchNoticeHeaderPadding, 0));"),
 		regexp.QuoteMeta("} else {"),
-		regexp.QuoteMeta("Controls::Grid::SetRow(killSwitchNotice_, 0);"),
-		regexp.QuoteMeta("killSwitchNotice_.VerticalAlignment(VerticalAlignment::Center);"),
-		regexp.QuoteMeta("killSwitchNotice_.Margin(ThicknessHelper::FromLengths(kKillSwitchNoticeMargin, 0, 0, 0));"))
+		regexp.QuoteMeta("Controls::Grid::SetRow(pillStack_, 0);"),
+		regexp.QuoteMeta("pillStack_.VerticalAlignment(VerticalAlignment::Center);"),
+		regexp.QuoteMeta("pillStack_.Margin(ThicknessHelper::FromLengths(kKillSwitchNoticeMargin, 0, 0, 0));"))
 
-	// it moves as the pill shows and leaves
-	quitRequireSequence(t, "ConnectPage::BuildKillSwitchNotice",
-		DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::BuildKillSwitchNotice() {"),
+	// one column on one right edge, the rows the stack's gap apart; it moves as
+	// the pill shows and leaves
+	quitRequireSequence(t, "ConnectPage::BuildPillStack",
+		DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::BuildPillStack() {"),
+		regexp.QuoteMeta("pillStack_.Spacing(pillstack::kGap);"),
+		regexp.QuoteMeta("pillStack_.HorizontalAlignment(HorizontalAlignment::Right);"),
 		regexp.QuoteMeta("slowPill_->Root().RegisterPropertyChangedCallback("),
 		regexp.QuoteMeta("UIElement::VisibilityProperty()"),
-		regexp.QuoteMeta("self->connect().PlaceKillSwitchNotice();"))
+		regexp.QuoteMeta("self->connect().PlacePillStack();"))
 
 	constants := killSwitchNoticeConstants(t, connect)
 	for name, want := range map[string]string{
-		"kKillSwitchNoticeGap":           "8",
 		"kKillSwitchNoticeHeaderHeight":  "40",
 		"kKillSwitchNoticeHeaderPadding": "12",
 	} {
@@ -296,6 +310,8 @@ func TestKillSwitchNoticeSitsUnderThePill(t *testing.T) {
 			t.Errorf("ConnectPage.cpp %s = %q, want %s", name, constants[name], want)
 		}
 	}
+	presentation := StripComments(ReadAppSource(t, "ConnectPillStackPresentation.h"))
+	ProvideRequire(t, "ConnectPillStackPresentation.h", presentation, "inline constexpr double kGap = 6;")
 	// the header is the 40 px it says, with the 12 px padding (App.xaml)
 	styles := ReadAppSource(t, "App.xaml")
 	if !strings.Contains(styles, `<x:Double x:Key="UrPaneHeaderHeight">40</x:Double>`) {
@@ -307,29 +323,28 @@ func TestKillSwitchNoticeSitsUnderThePill(t *testing.T) {
 	}
 }
 
-// A readout in the pill's frame: square corners, black, the 35% amber outline,
-// 30 tall, its words in the pill label's amber. Never a button.
+// A notice row of the stack is a readout in the pill's frame: square corners,
+// black, the 35% amber outline, 30 tall, its words in the pill label's amber.
+// Never a button.
 func TestKillSwitchNoticeIsASquareReadoutInThePillsFrame(t *testing.T) {
 	connect := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
-	build := DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::BuildKillSwitchNotice() {")
-	quitRequireSequence(t, "ConnectPage::BuildKillSwitchNotice", build,
-		regexp.QuoteMeta("killSwitchNoticeText_.FontSize(14);"),
-		regexp.QuoteMeta("killSwitchNoticeText_.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());"),
-		regexp.QuoteMeta("killSwitchNoticeText_.Foreground(colors::MakeBrush(colors::kUrAmber));"),
-		regexp.QuoteMeta(`Loc("kill_switch_notice")`),
-		regexp.QuoteMeta("killSwitchNotice_.Child(killSwitchNoticeText_);"),
-		regexp.QuoteMeta("killSwitchNotice_.MinHeight(kKillSwitchNoticeHeight);"),
-		regexp.QuoteMeta("killSwitchNotice_.Background(colors::MakeBrush(kKillSwitchNoticeFill));"),
+	makePill := DefinitionBody(t, "ConnectPage.cpp", connect, "FrameworkElement ConnectPage::MakePill(pillstack::Row const& row) {")
+	start := strings.Index(makePill, "if (row.look == pillstack::Look::Notice) {")
+	end := strings.Index(makePill, "return notice;")
+	if start < 0 || end < start {
+		t.Fatal("ConnectPage::MakePill no longer draws the notice rows in their own branch; update this contract")
+	}
+	notice := makePill[start : end+len("return notice;")]
+	quitRequireSequence(t, "ConnectPage::MakePill's notice", notice,
+		regexp.QuoteMeta("MakePillText(words, 14, FontWeights::SemiBold(), colors::MakeBrush(colors::kUrAmber))"),
+		regexp.QuoteMeta("automation::AutomationProperties::SetName(text, name);"),
+		regexp.QuoteMeta("notice.Child(text);"),
+		regexp.QuoteMeta("notice.MinHeight(kKillSwitchNoticeHeight);"),
+		regexp.QuoteMeta("notice.Background(colors::MakeBrush(kKillSwitchNoticeFill));"),
 		regexp.QuoteMeta("colors::MakeBrush(colors::WithAlpha(colors::kUrAmber, kKillSwitchNoticeOutlineAlpha))"),
-		regexp.QuoteMeta("killSwitchNotice_.BorderThickness(ThicknessHelper::FromUniformLength(kKillSwitchNoticeOutline));"),
-		regexp.QuoteMeta("killSwitchNotice_.CornerRadius(CornerRadiusHelper::FromUniformRadius(0));"),
-		regexp.QuoteMeta("killSwitchNotice_.Visibility(Visibility::Collapsed);"))
-
-	notice := strings.Join([]string{
-		build,
-		DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyKillSwitchNotice() {"),
-		DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::PlaceKillSwitchNotice() {"),
-	}, "\n")
+		regexp.QuoteMeta("notice.BorderThickness(ThicknessHelper::FromUniformLength(kKillSwitchNoticeOutline));"),
+		regexp.QuoteMeta("notice.CornerRadius(CornerRadiusHelper::FromUniformRadius(0));"),
+		regexp.QuoteMeta("notice.HorizontalAlignment(HorizontalAlignment::Right);"))
 	if corners := regexp.MustCompile(`CornerRadius\([^;]*;`).FindAllString(notice, -1); len(corners) != 1 {
 		t.Errorf("the notice sets its corners %d times, want the one square setting: %q", len(corners), corners)
 	}

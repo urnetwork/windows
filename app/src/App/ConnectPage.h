@@ -27,6 +27,7 @@
 
 #include "AdvancedSheet.h"
 #include "ConnectCanvas.h"
+#include "ConnectPillStackPresentation.h"
 #include "ExtenderPanel.h"
 #include "FreeRefreshTicker.h"
 #include "IpFamilyStatusRow.h"
@@ -160,6 +161,11 @@ class ConnectPage {
   // live on MainWindow: UpdateBalanceWarning calls this so the hero's error and
   // processing states and the InfoBar can never disagree.
   void ApplyConnectStatus();
+  // The pill stack (BuildPillStack) from what this page shows now: asks the
+  // sdk again, draws what changed and places it. Public because the plan lives
+  // on MainWindow: OnBalanceChanged calls it, as the mode pill is UR Pro's.
+  // UI thread.
+  void ApplyPillStack();
   // the out-of-balance banner's message (ApplyConnectStatus, then once per
   // displayed minute of the free refresh countdown while it is open)
   void ApplyBalanceWarningMessage();
@@ -262,10 +268,10 @@ class ConnectPage {
   // a press read this one value.
   urnet::ConnectMainControl MainControl() const;
   // The SDK's connection status as this page renders it, for the SDK's rules
-  // that read one (the kill switch notice): Disconnected while the page renders
-  // the disconnected state (RenderHealth Disconnected or NoService, the armed
-  // "Blocked - kill switch on" line included), else the controller's status it
-  // holds (connectStatus_).
+  // that read one (the pill stack's notices and post-quantum pill):
+  // Disconnected while the page renders the disconnected state (RenderHealth
+  // Disconnected or NoService, the armed "Blocked - kill switch on" line
+  // included), else the controller's status it holds (connectStatus_).
   std::string RenderedConnectionStatus() const;
   // The connect action's two forms (App.xaml UrPaneActionPrimaryStyle /
   // ...SecondaryStyle): filled blue while there is something to do, outlined
@@ -867,10 +873,10 @@ class ConnectPage {
   winrt::Microsoft::UI::Xaml::Controls::Button foldDoorGlobeRow_{nullptr};
   // ---- the slow-internet pill (SlowInternetPill.h) ----
   // Built once, in the header of the rightmost pane on screen: pane A's alone,
-  // pane B's beside it, or pane C's. Each host holds the pill, and the kill
-  // switch notice while the pill is not up, so moving it is a Clear and an
-  // Append (the notice follows, PlaceKillSwitchNotice), and the pill fits
-  // itself beside that header's title.
+  // pane B's beside it, or pane C's. Each host holds the pill, and the pill
+  // stack while it takes the pill's slot, so moving it is a Clear and an
+  // Append (the stack follows, PlacePillStack), and the pill fits itself
+  // beside that header's title.
   void BuildSlowPill();
   void PlaceSlowPill();
   winrt::Microsoft::UI::Xaml::Controls::Panel SlowPillHost(int panes);
@@ -878,40 +884,65 @@ class ConnectPage {
   // the pane count ApplyPaneCount last pushed, and the one the pill is in
   int paneCount_ = 1;
   int slowPillPanes_ = 0;
-  // ---- the kill switch notice (owner, 2026-12-07) ----
-  // "Kill switch is on" while the kill switch is on and this page renders the
-  // disconnected state: the SDK's one rule (urnet::killSwitchNoticeVisible)
-  // over the stored kill switch and RenderedConnectionStatus. A readout in the
-  // pill's frame: black, square corners, the 35% amber outline, its words in
-  // the pill label's amber. It takes the pill's slot in the rightmost pane
-  // header while the pill is not up, and sits under the pill, under that
-  // header, while it is: the 40 px header holds one of the two. It hides with
-  // the pill while the can't-reach banner is open. The kill switch blocks this
-  // machine only after an unexpected drop (TunnelController), so it says only
-  // that the switch is on.
-  void BuildKillSwitchNotice();
+  // ---- the pill stack (owner, 2026-12-21; ConnectPillStackPresentation.h) ----
+  // Every status pill of the connect page in one stack at the top right of the
+  // rightmost pane on screen, under the slow pill, on its right edge: square
+  // corners, 6 apart. Which pills show, in which order, with which words,
+  // icons and accessible names are the sdk's (urnet::connectPillStackFor) over
+  // what this page shows, asked again on each change of it: the plan
+  // (MainWindow::isPro), the drawer's connection mode and post-quantum switch
+  // (the profile as the page knows it), RenderedConnectionStatus, the stored
+  // kill switch and the service's system stop. This page keeps no connect view
+  // controller while disconnected, so it has no pill stack controller either.
+  //   - the mode pill (UR Pro, in Auto or Speed): a button on the card fill in
+  //     the hairline outline; a click switches Auto and Speed through the
+  //     drawer's mode bar (OnModePillClick) and shows a toast for 3 s;
+  //   - the system stop notice (owner decision 2026-12-18: an administrator
+  //     stopped the service; the kill switch's words do not show with it) and
+  //     the kill switch notice (owner, 2026-12-07: "Kill switch is on" while
+  //     the switch is on and the page renders the disconnected state), in the
+  //     slow pill's frame: black, square corners, the 35% amber outline, amber
+  //     words. The kill switch blocks this machine only after an unexpected
+  //     drop (TunnelController), so it says only that the switch is on. They
+  //     hide with the slow pill while the can't-reach banner is open;
+  //   - the post-quantum readout, while connected with post-quantum on.
+  // The stack takes the slow pill's slot in the 40 px header while the pill is
+  // down and the stack is one readout the header holds; otherwise it sits
+  // under the header, under the pill (pillstack::InHeaderSlot).
   //
-  // The system stop (owner decision 2026-12-18): after an administrator stopped
-  // the service, the same notice says "VPN turned off outside the app" by the
-  // SDK's rule (urnet::systemStopNoticeVisible over systemStopped_), and the
-  // kill switch's words, which hold nothing until the user connects, do not
-  // show, as the SDK's connect view controller decides on android and apple.
-  //
-  // Shows or hides it, and places it, from the state above. UI thread.
-  void ApplyKillSwitchNotice();
-  // Its words and accessible name: the system stop's or the kill switch's.
-  void ApplyKillSwitchNoticeWords();
-  // Moves it to the pill's slot or under the pill, as the pill shows.
-  void PlaceKillSwitchNotice();
-  winrt::Microsoft::UI::Xaml::Controls::Border killSwitchNotice_{nullptr};
-  winrt::Microsoft::UI::Xaml::Controls::TextBlock killSwitchNoticeText_{nullptr};
+  // Builds the stack and its toast, and binds the stored kill switch and the
+  // service's system stop.
+  void BuildPillStack();
+  // Every row again from pillRows_ (a new list, a new language).
+  void DrawPillStack();
+  // One row's element: a notice, a readout or the mode button.
+  winrt::Microsoft::UI::Xaml::FrameworkElement MakePill(pillstack::Row const& row);
+  // Moves the stack to the pill's slot or under the pill, and the toast to the
+  // foot of the same pane.
+  void PlacePillStack();
+  // The mode pill's click: the sdk's next window type, selected in the drawer's
+  // mode bar and applied by the drawer's own handler (OnConnectionModeChanged),
+  // the profile's one writer here; then the toast.
+  void OnModePillClick();
+  // Shows the toast's words for urnet::ConnectPillToastMillis (pillstack::Toast).
+  void ShowPillToast(std::string const& toastKey);
+  // The toast's words, or the toast hidden, from pillToastWords_.
+  void ApplyPillToast();
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel pillStack_{nullptr};
+  // what the stack draws now
+  std::vector<pillstack::Row> pillRows_;
+  winrt::Microsoft::UI::Xaml::Controls::Border pillToast_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock pillToastText_{nullptr};
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer pillToastTimer_{nullptr};
+  pillstack::Toast pillToastWords_;
+  // the toast the timer runs for
+  std::uint64_t pillToastId_ = 0;
   // the stored kill switch as SdkHost last published it (StoredKillSwitch,
   // SetStoredKillSwitchHandler): never the device's, which can take an rpc
   bool killSwitchOn_ = false;
   // the service's system stop as SdkHost last adopted it (ServiceSystemStopped,
-  // SetServiceSystemStoppedHandler), and which words the notice holds
+  // SetServiceSystemStoppedHandler)
   bool systemStopped_ = false;
-  bool killSwitchNoticeShowsSystemStop_ = false;
   std::shared_ptr<urnw::ClientContractsSheet> contractsSheet_;
   std::shared_ptr<urnw::SplitRulesSheet> splitRulesSheet_;
   std::shared_ptr<urnw::DnsEditorSheet> dnsSheet_;

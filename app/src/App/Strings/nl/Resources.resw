@@ -2116,6 +2116,34 @@ juiste manier</value>
     <value>Verbindingsopties</value>
     <comment>A label displayed above the options for connecting to a tunnel.</comment>
   </data>
+  <data name="connect_pill_auto_accessibility" xml:space="preserve">
+    <value>Verbindingsmodus Automatisch, gebruikt Kwaliteitsproviders. Overschakelen naar Snelheid.</value>
+    <comment>What VoiceOver, TalkBack and other screen readers say for the connection mode pill at the top right of the connect screen while a UR Pro member's connection mode is Auto (the pill reads "Quality" with an "Auto" tag). Auto uses Quality providers for Pro members; activating the pill switches the mode to Speed. Use the same words for Auto, Quality and Speed as the pill and the connection mode settings.</comment>
+  </data>
+  <data name="connect_pill_post_quantum" xml:space="preserve">
+    <value>Post-quantum</value>
+    <comment>The words on a small status pill at the top right of the connect screen (iPhone, iPad, Mac, Android, Windows, Linux), beside a lock icon, while the connection is connected with post-quantum encryption on: the connection is protected against future quantum computers. Screen readers say the same words. Keep it short, an adjective or short label: the pill has very little room. Use the same term as the Post-quantum encryption setting.</comment>
+  </data>
+  <data name="connect_pill_quality" xml:space="preserve">
+    <value>Kwaliteit</value>
+    <comment>The words on the connection mode pill at the top right of the connect screen (iPhone, iPad, Mac, Android, Windows, Linux) for a UR Pro member whose connection mode is Auto: Auto uses Quality providers, the higher tier of providers Pro includes, so the pill names the tier, followed by a small "Auto" tag. One word, a noun naming the provider tier; keep it short, the pill has little room. Use the same word as in the pill's spoken label and in the Auto toast.</comment>
+  </data>
+  <data name="connect_pill_speed" xml:space="preserve">
+    <value>Snelheid</value>
+    <comment>The words on the connection mode pill at the top right of the connect screen (iPhone, iPad, Mac, Android, Windows, Linux) for a UR Pro member whose connection mode is Speed, which connects to more providers for the fastest setup. One word, the mode's name; keep it short, the pill has little room. Use the same word as in the pill's spoken label and in the Speed toast. Apple reads the word from advanced_speed (the same English "Speed").</comment>
+  </data>
+  <data name="connect_pill_speed_accessibility" xml:space="preserve">
+    <value>Verbindingsmodus Snelheid. Terug naar Automatisch, dat Kwaliteit gebruikt.</value>
+    <comment>What VoiceOver, TalkBack and other screen readers say for the connection mode pill at the top right of the connect screen while a UR Pro member's connection mode is Speed (the pill reads "Speed"). Activating the pill switches back to Auto, which uses Quality providers for Pro members. Use the same words for Auto, Quality and Speed as the pill and the connection mode settings.</comment>
+  </data>
+  <data name="connect_pill_toast_auto" xml:space="preserve">
+    <value>Automatisch: als Pro-lid gebruikt Automatisch Kwaliteitsproviders.</value>
+    <comment>A short message that shows for a few seconds at the bottom of the connect screen after a UR Pro member taps the connection mode pill (top right) and the mode switches from Speed back to Auto. For Pro members Auto uses Quality providers, the higher provider tier Pro includes. Keep "Pro" as is (the plan's name). Use the same words for Auto and Quality as the pill.</comment>
+  </data>
+  <data name="connect_pill_toast_speed" xml:space="preserve">
+    <value>Snelheid: maakt verbinding met meer providers voor de snelste opzet. Tik nogmaals voor Automatisch.</value>
+    <comment>A short message that shows for a few seconds at the bottom of the connect screen after a UR Pro member taps the connection mode pill (top right) and the mode switches from Auto to Speed. Speed connects to more providers so the connection is set up fastest; another tap on the pill switches back to Auto. Use the same words for Speed and Auto as the pill.</comment>
+  </data>
   <data name="connect_seeker_wallet" xml:space="preserve">
     <value>Koppel een wallet met het Saga Genesis- of Seeker Pre-Order Token</value>
     <comment>Call to action</comment>

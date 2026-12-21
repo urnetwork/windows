@@ -2431,6 +2431,8 @@ void MainWindow::OnBalanceChanged(urnw::BalanceSnapshot const& snapshot,
   balance_ = snapshot;
   balancePoll_ = poll;
   ApplyBalance();
+  // the connect page's mode pill is UR Pro's (ConnectPage::ApplyPillStack)
+  if (connect_) connect_->ApplyPillStack();
   // the low data and Pro ending notices follow the balance (DataPlanAlerts.h)
   ApplyDataPlanNotices();
   // a refreshed guest is known only from the server's guest: relabel it

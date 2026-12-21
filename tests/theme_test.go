@@ -203,6 +203,11 @@ var themeShippedDark = map[string]string{
 	"kSnackbarText":   "#FFFFFF",   // the dark theme's primary text
 	"kFocusRing":      "#D6E6F4",   // the review's dark focus ring
 	"kOnImageText":    "#FFFFFF",   // the sign-in carousel's words over its photographs
+	// the connect pill stack (owner, 2026-12-21; pro-quality-speed-pill.html):
+	// the mock's hairline, and its toast, the other theme's card and text
+	"kHairline":  "#333333",
+	"kToastFill": "#E9EBEF",
+	"kToastText": "#101010",
 	// the role the dark review split off faint text: decoration, at the
 	// faint grey it wore
 	"kDecoration": "#5A5A5A",
