@@ -2984,8 +2984,6 @@ void AppRulesSheet::RenderList() {
   state_ = sdk_.CurrentAppSplitSheet();
   std::vector<AppRule> rules;
   for (const auto& [path, row] : state_.rows) rules.push_back(AppRule{path, row.mode});
-  std::unordered_map<std::string, std::string> modeFor;  // row key -> mode
-  for (const auto& rule : rules) modeFor[apprules::RowKey(rule.imagePath)] = rule.mode;
 
   // ruled apps pinned on top (rule order), then the remaining installed apps,
   // ONE ROW PER APP: two rules whose paths differ only in case are one app's,
