@@ -5864,16 +5864,16 @@
     <comment>A label that shows the number of hosts for a split rule. The argument is the number of hosts.</comment>
   </data>
   <data name="hosted_proxy_smtp_warning_message" xml:space="preserve">
-    <value>في {0}، حاول وكيل مستضاف على هذه الشبكة إرسال بريد إلكتروني عبر منفذ SMTP رقم 25. تم حظر المحاولة، ولم يتم تعليق شبكتك. لا يُسمح بإرسال البريد الإلكتروني عبر الوكلاء المستضافين. ابحث عن التطبيق أو الأداة التي قامت بذلك وأوقفها قبل {1}.</value>
-    <comment>The device list (Manage devices): the first paragraph of the notice under hosted_proxy_smtp_warning_title. {warn} is the date and time the warning was recorded, and {start} is 24 hours later, both written by the platform's own date formatter in the UI language: from {start}, another attempt suspends the network (hosted_proxy_smtp_warning_repeat). Keep SMTP and 25 as they are. Use the app's word for hosted proxies.</comment>
+    <value>يحظر الوكلاء المستضافون منفذ SMTP رقم 25، وهو المنفذ الذي تستخدمه خوادم البريد لتسليم الرسائل فيما بينها. في {0}، أوقف هذا الحظر اتصالًا من وكيل مستضاف على هذه الشبكة. هذا تحذير، ولم يتم تعليق شبكتك. يتحقق الحظر من رقم المنفذ فقط، ولا نحتفظ إلا بوقت هذا التحذير. لإرسال البريد الإلكتروني عبر وكيل مستضاف، استخدم منفذ الإرسال لدى مزوّد بريدك الإلكتروني (587 أو 465) أو خدمة بريد إلكتروني. يُرجى إجراء هذا التغيير قبل {1}.</value>
+    <comment>The device list (Manage devices): the first paragraph of the notice under hosted_proxy_smtp_warning_title. {warn} is the date and time the warning was recorded, and {start} is 24 hours later, both written by the platform's own date formatter in the UI language: from {start}, another block suspends the network (hosted_proxy_smtp_warning_repeat). Keep SMTP, 25, 587 and 465 as they are. Use the app's word for hosted proxies. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).</comment>
   </data>
   <data name="hosted_proxy_smtp_warning_repeat" xml:space="preserve">
-    <value>إذا حاول وكيل مستضاف على هذه الشبكة مرة أخرى بين {0} و{1}، فسيتم تعليق الشبكة.</value>
-    <comment>The device list (Manage devices): the second paragraph of the notice under hosted_proxy_smtp_warning_title, after hosted_proxy_smtp_warning_message. {start} is 24 hours after the warning and {end} is 30 days after it, when the warning lapses, both written by the platform's own date formatter in the UI language. Use the app's word for hosted proxies.</comment>
+    <value>إذا أوقف الحظر اتصالًا من وكيل مستضاف على هذه الشبكة مرة أخرى بين {0} و{1}، فسيتم تعليق الشبكة. وابتداءً من {1}، تحصل المرة التالية على تحذير جديد بدلًا من ذلك.</value>
+    <comment>The device list (Manage devices): the second paragraph of the notice under hosted_proxy_smtp_warning_title, after hosted_proxy_smtp_warning_message. {start} is 24 hours after the warning and {end} is 30 days after it, when the warning lapses, both written by the platform's own date formatter in the UI language. Use the app's word for hosted proxies. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).</comment>
   </data>
   <data name="hosted_proxy_smtp_warning_title" xml:space="preserve">
-    <value>حاول وكيل مستضاف إرسال بريد إلكتروني</value>
-    <comment>The device list (Manage devices), above the network's devices and hosted proxies: the title of the notice shown for 30 days after a hosted proxy of the network tried to send email over SMTP port 25 (sdk ManageDevicesSnapshot.SmtpWarning). The connection was blocked and the network was warned, not suspended. hosted_proxy_smtp_warning_message and hosted_proxy_smtp_warning_repeat are the body. Use the app's word for hosted proxies.</comment>
+    <value>المنفذ 25 محظور على الوكلاء المستضافين</value>
+    <comment>The device list (Manage devices), above the network's devices and hosted proxies: the title of the notice shown for 30 days after a hosted proxy of the network hit the port 25 block (sdk ManageDevicesSnapshot.SmtpWarning). The connection was blocked and the network was warned, not suspended. hosted_proxy_smtp_warning_message and hosted_proxy_smtp_warning_repeat are the body. Keep 25 as it is. Use the app's word for hosted proxies. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).</comment>
   </data>
   <data name="hotspot_proxy" xml:space="preserve">
     <value>وكيل نقطة الاتصال</value>
@@ -10667,12 +10667,12 @@
     <comment>ur.io gift dialog, Pay with Gamma: the gift order's start outcome is unknown and the server's re-check (GET /pay/gift/gamma-orders) could not tell. A deposit that already holds the price is charged on the biller's next run, so a second Give could pay twice. Keep Gamma as is.</comment>
   </data>
   <data name="site_hosted_smtp_warning_message" xml:space="preserve">
-    <value>في {0}، حاول وكيل مستضاف على هذه الشبكة إرسال بريد إلكتروني عبر منفذ SMTP رقم 25. تم حظر المحاولة، ولم يتم تعليق شبكتك. لا يُسمح بإرسال البريد الإلكتروني عبر الوكلاء المستضافين. ابحث عن التطبيق أو الأداة التي قامت بذلك وأوقفها قبل {1}. إذا حاول وكيل مستضاف على هذه الشبكة مرة أخرى بين {1} و{2}، فسيتم تعليق الشبكة.</value>
-    <comment>Proxies list: the body under site_hosted_smtp_warning_title. warn is the formatted date and time of the warning; start is 24 hours after it, when another attempt starts to suspend the network; end is 30 days after the warning, when the warning lapses. Keep SMTP and 25 as they are.</comment>
+    <value>يحظر الوكلاء المستضافون منفذ SMTP رقم 25، وهو المنفذ الذي تستخدمه خوادم البريد لتسليم الرسائل فيما بينها. في {0}، أوقف هذا الحظر اتصالًا من وكيل مستضاف على هذه الشبكة. هذا تحذير، ولم يتم تعليق شبكتك. يتحقق الحظر من رقم المنفذ فقط، ولا نحتفظ إلا بوقت هذا التحذير. لإرسال البريد الإلكتروني عبر وكيل مستضاف، استخدم منفذ الإرسال لدى مزوّد بريدك الإلكتروني (587 أو 465) أو خدمة بريد إلكتروني. يُرجى إجراء هذا التغيير قبل {1}. إذا أوقف الحظر اتصالًا من وكيل مستضاف على هذه الشبكة مرة أخرى بين {1} و{2}، فسيتم تعليق الشبكة. وابتداءً من {2}، تحصل المرة التالية على تحذير جديد بدلًا من ذلك.</value>
+    <comment>Proxies list: the body under site_hosted_smtp_warning_title. warn is the formatted date and time of the warning; start is 24 hours after it, when another block starts to suspend the network; end is 30 days after the warning, when the warning lapses. Keep SMTP, 25, 587 and 465 as they are. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).</comment>
   </data>
   <data name="site_hosted_smtp_warning_title" xml:space="preserve">
-    <value>حاول وكيل مستضاف إرسال بريد إلكتروني</value>
-    <comment>Proxies list (ur.io/app/proxies and the account panel): the title of the notice shown for 30 days after a hosted proxy of the network tried to send email over SMTP port 25. The connection was blocked and the network was warned, not suspended. Keep SMTP and 25 as they are.</comment>
+    <value>المنفذ 25 محظور على الوكلاء المستضافين</value>
+    <comment>Proxies list (ur.io/app/proxies and the account panel): the title of the notice shown for 30 days after a hosted proxy of the network hit the port 25 block. The connection was blocked and the network was warned, not suspended. Keep 25 as it is. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).</comment>
   </data>
   <data name="site_https_socks_no_seal" xml:space="preserve">
     <value>لا جلسة مختومة في HTTPS وSOCKS: ينتهي الاتصال عند خوادمنا. وحيث يستطيع الجهاز تشغيل تطبيق URnetwork، فالتطبيق هو المسار الأكثر خصوصية.</value>
