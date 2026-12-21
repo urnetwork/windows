@@ -738,11 +738,21 @@ func TestStoredSignInReadsDoNotWaitOnTheAuthLock(t *testing.T) {
 		"ParsedJwt": "std::optional<urnet::ByJwt> SdkHost::ParsedJwt() {\n" +
 			"  const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();\n" +
 			"  if (!localState) return std::nullopt;\n" +
-			"  return localState->parseByJwt();\n}\n",
+			"  try {\n" +
+			"    return localState->parseByJwt();\n" +
+			"  } catch (const std::exception& e) {\n" +
+			"    LogWarn(\"sdkhost: parse jwt failed: {}\", e.what());\n" +
+			"    return std::nullopt;\n" +
+			"  }\n}\n",
 		"StoredByJwt": "std::string SdkHost::StoredByJwt() {\n" +
 			"  const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();\n" +
 			"  if (!localState) return std::string();\n" +
-			"  return localState->getByJwt();\n}\n",
+			"  try {\n" +
+			"    return localState->getByJwt();\n" +
+			"  } catch (const std::exception& e) {\n" +
+			"    LogWarn(\"sdkhost: read stored jwt failed: {}\", e.what());\n" +
+			"    return std::string();\n" +
+			"  }\n}\n",
 	}
 	definitions := append([]string{}, sources.used...)
 	for i, call := range sources.calls {
