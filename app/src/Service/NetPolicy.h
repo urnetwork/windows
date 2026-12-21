@@ -45,7 +45,7 @@ struct V4Prefix {
 // one list of local destinations (sdk tunnel_local_routes.go,
 // tunnelExcludedRoutesIpv4), in its order; Android and Apple read that list
 // from the sdk at run time, and tests/local_bypass_test.go holds this copy to
-// it.
+// it, as build.sh and the nightly do with the sdk's tools/localroutescopy.
 //
 // Every local destination stays off the tunnel, in every mode (owner decision,
 // 2026-12-05): the private networks, the shared address space, link-local,
