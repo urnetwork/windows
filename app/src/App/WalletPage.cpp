@@ -1138,6 +1138,7 @@ void WalletPage::LoadEpochs() {
         row.endMillis = e.end_millis;
         row.points = e.points;
         row.shareBps = e.share_bps;
+        row.amountRao = e.amount_rao;
         rows.push_back(row);
       }
     }
@@ -2211,7 +2212,8 @@ void WalletPage::RebuildHistory() {
     row.cells[0].Text(hstring{urnw::Format("epoch_row_title", epoch.epoch)});
     row.cells[1].Text(hstring{DateFromMillis(epoch.endMillis)});
     row.cells[2].Text(hstring{FormatPointsValue(epoch.points)});
-    row.cells[3].Text(hstring{FormatShareBpsValue(epoch.shareBps)});
+    // a paid share under 0.01% reads "<0.01%", never 0
+    row.cells[3].Text(hstring{FormatEpochShareValue(epoch.shareBps, epoch.amountRao)});
     if (withAlpha) {
       const EpochClaim* claim = ClaimForEpoch(epoch.epoch);
       if (claim) {
@@ -2226,6 +2228,10 @@ void WalletPage::RebuildHistory() {
         // and the muted states keep their readings.
         if (claim->status == "claimable") row.cells[5].Foreground(colors::AccentBrush());
         if (claim->status == "expired") row.cells[5].Foreground(colors::DangerBrush());
+      } else if (0 < epoch.amountRao) {
+        // a settlement v2 epoch's amount: no v1 claim, claimed through the ledger
+        row.cells[4].Text(hstring{FormatAlphaRao(epoch.amountRao)});
+        row.cells[5].Text(L"");
       } else {
         // no claim row from the SDK (before the wallet, or out of its window): points only
         row.cells[4].Text(L"-");

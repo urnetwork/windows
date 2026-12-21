@@ -3,6 +3,7 @@
 package tests
 
 import (
+	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
@@ -180,4 +181,55 @@ func TestDnsBlockedCountReaderLifecycle(t *testing.T) {
 		regexp.QuoteMeta("status_ = std::move(status);"),
 		regexp.QuoteMeta("blockedCount_ = status_ ? std::optional<int64_t>{status_->BlockedCount} : std::nullopt;"),
 		regexp.QuoteMeta("RenderStatus();"))
+}
+
+// The lookup keys the DNS spec requires a Windows string for
+// (app/tools/dns-settings-tests.cpp kSdkLookupKeys) are the sdk's: every
+// dnsLookupKey* constant of the sdk's dns_lookup_view_controller.go, which
+// names a lookup row's result and source. The sdk added bypass_vpn (a name a
+// host split rule bypasses, answered natively; phase 1b) and the Windows
+// table did not know it, so such a row showed no source. Read from the sdk
+// checkout beside this repository (URNETWORK_SDK overrides it); with none the
+// spec is held to its own list only.
+func TestDnsLookupKeysAreTheSdks(t *testing.T) {
+	spec := readFileOrFail(t, filepath.Join(repositoryRoot(t), "app", "tools", "dns-settings-tests.cpp"))
+	block := regexp.MustCompile(`(?s)kSdkLookupKeys\[\] = \{(.*?)\};`).FindStringSubmatch(spec)
+	if block == nil {
+		t.Fatal("dns-settings-tests.cpp no longer lists kSdkLookupKeys; update this contract")
+	}
+	specKeys := map[string]bool{}
+	for _, m := range regexp.MustCompile(`"([a-z0-9_]+)"`).FindAllStringSubmatch(block[1], -1) {
+		specKeys[m[1]] = true
+	}
+	if !specKeys["bypass_vpn"] {
+		t.Error("the spec does not require the sdk's bypass_vpn lookup source")
+	}
+	sdkDir := os.Getenv("URNETWORK_SDK")
+	if sdkDir == "" {
+		sdkDir = filepath.Join(filepath.Dir(repositoryRoot(t)), "sdk")
+	}
+	source, err := os.ReadFile(filepath.Join(sdkDir, "dns_lookup_view_controller.go"))
+	if err != nil {
+		t.Logf("no sdk checkout at %s (%v): the spec's own list is held instead", sdkDir, err)
+		return
+	}
+	sdkKeys := map[string]bool{}
+	for _, m := range regexp.MustCompile(`(?m)^\s*dnsLookupKey\w+\s*=\s*"([a-z0-9_]+)"`).FindAllStringSubmatch(string(source), -1) {
+		sdkKeys[m[1]] = true
+	}
+	if len(sdkKeys) == 0 {
+		t.Fatal("the sdk's dns_lookup_view_controller.go names no dnsLookupKey constant; update this contract")
+	}
+	for key := range sdkKeys {
+		if !specKeys[key] {
+			t.Errorf("the sdk's lookup key %s is not in the spec's kSdkLookupKeys: give it a Windows string", key)
+		}
+	}
+	// the other way is no defect: an older sdk checkout beside this one, or a
+	// key the sdk retired, which the table may keep showing
+	for key := range specKeys {
+		if !sdkKeys[key] {
+			t.Logf("the spec's kSdkLookupKeys holds %s, which the sdk at %s does not name", key, sdkDir)
+		}
+	}
 }

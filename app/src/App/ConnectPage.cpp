@@ -2312,9 +2312,10 @@ void ConnectPage::WireDrawerFeeds() {
         auto& page = self->connect();
         page.splitRules_ = rules;
         page.ApplySplitRuleCount();
-        // The quick actions read the SAME publish (through CurrentHostRules),
-        // so a rule written from any surface - the sheet, not only the
-        // inspector's own buttons - re-renders the on/off state here.
+        // The quick actions read the same controller this publish comes
+        // from (SdkHost::QuickActionsFor), so a rule written from any surface
+        // - the sheet, not only the inspector's own buttons - re-renders the
+        // on/off state here.
         page.ApplyInspector();
         if (page.splitRulesSheet_) {
           page.splitRulesSheet_->Update(page.splitRules_, page.blockActions_,
@@ -3867,6 +3868,35 @@ const urnw::BlockActionItem* ConnectPage::SelectedConnectionAction() const {
   return nullptr;
 }
 
+namespace {
+
+// The words of a quick action's click, from the sdk's label (SplitQuickLabel*):
+// the outcome the click leaves, the same words the buttons have always had.
+// The remove labels name the other side, on the filled (in force) button.
+winrt::hstring QuickActionText(std::string const& label) {
+  if (label == urnet::SplitQuickLabelAllow || label == urnet::SplitQuickLabelRemoveBlock)
+    return Adv("adv_allow_host", L"Allow this host");
+  if (label == urnet::SplitQuickLabelBlock || label == urnet::SplitQuickLabelRemoveAllow)
+    return Adv("adv_block_host", L"Block this host");
+  if (label == urnet::SplitQuickLabelTunnel || label == urnet::SplitQuickLabelRemoveBypass)
+    return Adv("adv_always_tunnel", L"Always tunnel");
+  return Adv("adv_bypass_tunnel", L"Bypass the tunnel");
+}
+
+// The snackbar's line after a click: what a created rule does, or that the
+// rule in force was removed.
+winrt::hstring QuickActionDoneText(std::string const& label) {
+  if (label == urnet::SplitQuickLabelBlock) return Adv("adv_host_blocked", L"This host will be blocked");
+  if (label == urnet::SplitQuickLabelAllow) return Adv("adv_host_allowed", L"This host will be allowed");
+  if (label == urnet::SplitQuickLabelBypass)
+    return Adv("adv_host_bypassed", L"This host will bypass the tunnel");
+  if (label == urnet::SplitQuickLabelTunnel)
+    return Adv("adv_host_tunnelled", L"This host will use the tunnel");
+  return Adv("adv_rule_removed", L"Rule removed");
+}
+
+}  // namespace
+
 void ConnectPage::ApplyInspector() {
   // Normal mode: the group is not merely empty, it is gone. The third pane is
   // the statistics pane it has always been, with no vestigial header.
@@ -3932,8 +3962,11 @@ void ConnectPage::ApplyInspector() {
   // ---- the quick actions (observe -> decide -> rule) ----------------------
   // Derived on EVERY render, from the live overrides list: the click handlers
   // consume the stored state, so the state and the buttons can never disagree.
-  blockQuickAction_ = QuickActionFor(*action, true);
-  routeQuickAction_ = QuickActionFor(*action, false);
+  {
+    const urnw::SplitQuickActionsState quick = Sdk().QuickActionsFor(action->id);
+    blockQuickAction_ = quick.block;
+    routeQuickAction_ = quick.route;
+  }
   w_.InspectorActionsRow().Visibility(Visibility::Visible);
   // The label names what the click leaves behind: "Allow this host" over a
   // blocking rule (or a blocked verdict when no rule is in force), "Block
@@ -3943,16 +3976,10 @@ void ConnectPage::ApplyInspector() {
   // and a label read from it would name the click backwards exactly while
   // the undo snackbar is up. The fill says create vs remove
   // (ApplyQuickActionButton).
-  ApplyQuickActionButton(
-      w_.InspectorBlockButton(), blockQuickAction_,
-      (blockQuickAction_.active ? blockQuickAction_.polarity : action->block)
-          ? Adv("adv_allow_host", L"Allow this host")
-          : Adv("adv_block_host", L"Block this host"));
-  ApplyQuickActionButton(
-      w_.InspectorRouteButton(), routeQuickAction_,
-      (routeQuickAction_.active ? routeQuickAction_.polarity : action->local)
-          ? Adv("adv_always_tunnel", L"Always tunnel")
-          : Adv("adv_bypass_tunnel", L"Bypass the tunnel"));
+  ApplyQuickActionButton(w_.InspectorBlockButton(), blockQuickAction_,
+                         QuickActionText(blockQuickAction_.label));
+  ApplyQuickActionButton(w_.InspectorRouteButton(), routeQuickAction_,
+                         QuickActionText(routeQuickAction_.label));
   w_.InspectorCopyButton().Content(
       winrt::box_value(Adv("adv_copy_details", L"Copy details")));
 
@@ -4126,44 +4153,6 @@ void ConnectPage::ApplyInspector() {
 // action itself cannot answer "is a rule in force NOW": it snapshots the
 // decision as made and does not change when a rule is added afterwards, which
 // is exactly when the user reaches for these buttons.
-ConnectPage::InspectorQuickAction ConnectPage::QuickActionFor(
-    urnw::BlockActionItem const& action, bool blockKind) const {
-  InspectorQuickAction out;
-  // The host values a click would rule on: the matched names first, then the
-  // bare hosts, then the addresses - the same values, in the same order, the
-  // split-rule editor offers for this same action (OpenEditorForAction).
-  out.hosts = action.matchedHosts;
-  out.hosts.insert(out.hosts.end(), action.hosts.begin(), action.hosts.end());
-  out.hosts.insert(out.hosts.end(), action.matchedIps.begin(), action.matchedIps.end());
-  out.hosts.insert(out.hosts.end(), action.ips.begin(), action.ips.end());
-  out.enabled = !out.hosts.empty();
-
-  for (auto const& rule : Sdk().CurrentHostRules()) {
-    if (blockKind ? !rule.hasBlockOverride : !rule.hasRouteOverride) continue;
-    const bool covers = std::any_of(rule.hosts.begin(), rule.hosts.end(),
-                                    [&out](std::string const& host) {
-                                      return std::find(out.hosts.begin(), out.hosts.end(),
-                                                       host) != out.hosts.end();
-                                    });
-    // The flattened action carries ONE override id and the block decision wins
-    // the slot, so the id is safe to remove for the route kind only when no
-    // block override shared the decision (device_local
-    // blockActionFromConnectWithLock). The id match also catches the SDK's
-    // suffix matching: an override for the parent names this connection
-    // without spelling any of its exact hosts.
-    const bool idNamesKind = blockKind ? action.hasBlockOverride
-                                       : (action.hasRouteOverride && !action.hasBlockOverride);
-    const bool decided = idNamesKind && rule.overrideId == action.overrideId;
-    if (!covers && !decided) continue;
-    out.active = true;
-    out.overrideId = rule.overrideId;
-    out.polarity = blockKind ? rule.block : rule.routeLocal;
-    out.enabled = true;
-    return out;
-  }
-  return out;
-}
-
 // Filled action-blue when a rule is in force (the click removes it), the
 // style's own outlined rest when the click creates one - the toggle on-state
 // the switches already paint, on the button whose label names the outcome.
@@ -4203,26 +4192,19 @@ void ConnectPage::OnInspectorBlockToggle() {
 
 void ConnectPage::RunBlockQuickAction(InspectorQuickAction const& state,
                                       urnw::BlockActionItem const* action) {
-  if (!state.enabled) return;
-  if (state.active) {
-    // the toggle's off half: remove the rule in force, by id
-    Sdk().RemoveBlockRule(state.overrideId);
-    ShowInspectorRuleSnackbar(Adv("adv_rule_removed", L"Rule removed"), {});
-  } else {
-    if (!action) return;
-    // the inverse of the verdict: a tunnelled host gets a blocking rule; a
-    // host the default policy blocked gets an allowing one (the countermand)
-    const bool block = !action->block;
-    const std::string overrideId = Sdk().CreateBlockRule(state.hosts, block);
-    if (overrideId.empty()) return;
-    ShowInspectorRuleSnackbar(
-        block ? Adv("adv_host_blocked", L"This host will be blocked")
-              : Adv("adv_host_allowed", L"This host will be allowed"),
-        overrideId);
-  }
-  // Re-derive now; the write runs on SdkHost's write worker, and its republish
-  // of the overrides re-renders the buttons when it lands (the split rules
-  // handler calls ApplyInspector).
+  RunQuickAction(state, action, /*blockKind=*/true);
+}
+
+void ConnectPage::RunQuickAction(InspectorQuickAction const& state,
+                                 urnw::BlockActionItem const* action, bool blockKind) {
+  if (!state.enabled || !action) return;
+  // the sdk creates the rule its label names, or removes the one in force
+  std::shared_ptr<std::string> created = Sdk().RunQuickAction(action->id, blockKind);
+  ShowInspectorRuleSnackbar(QuickActionDoneText(state.label),
+                            state.active ? nullptr : std::move(created));
+  // Re-derive now; the write runs on SdkHost's write worker, and the split
+  // rules controller's next snapshot re-renders the buttons when it lands
+  // (the split rules handler calls ApplyInspector).
   ApplyInspector();
 }
 
@@ -4232,24 +4214,7 @@ void ConnectPage::OnInspectorRouteToggle() {
 
 void ConnectPage::RunRouteQuickAction(InspectorQuickAction const& state,
                                       urnw::BlockActionItem const* action) {
-  if (!state.enabled) return;
-  if (state.active) {
-    Sdk().RemoveSplitRule(state.overrideId);
-    ShowInspectorRuleSnackbar(Adv("adv_rule_removed", L"Rule removed"), {});
-  } else {
-    if (!action) return;
-    // the inverse of the verdict, as with the block pair: bypassed gets a
-    // tunnel rule (Local=false), tunnelled gets a bypass rule (Local=true)
-    const std::string overrideId = action->local
-                                       ? Sdk().CreateTunnelRule(state.hosts)
-                                       : Sdk().CreateSplitRule(state.hosts);
-    if (overrideId.empty()) return;
-    ShowInspectorRuleSnackbar(
-        action->local ? Adv("adv_host_tunnelled", L"This host will use the tunnel")
-                      : Adv("adv_host_bypassed", L"This host will bypass the tunnel"),
-        overrideId);
-  }
-  ApplyInspector();
+  RunQuickAction(state, action, /*blockKind=*/false);
 }
 
 void ConnectPage::OnInspectorCopyDetails() {
@@ -4350,6 +4315,8 @@ void ConnectPage::ShowConnectionRowMenu(
       target.byteCount = fold.byteCount;
       target.packetCount = fold.packetCount;
       if (fold.latest) {
+        // the sdk's quick actions take an action: the group's latest
+        target.id = fold.latest->id;
         target.overrideId = fold.latest->overrideId;
         target.hasBlockOverride = fold.latest->hasBlockOverride;
         target.hasRouteOverride = fold.latest->hasRouteOverride;
@@ -4359,18 +4326,16 @@ void ConnectPage::ShowConnectionRowMenu(
     if (!found) return;
   }
 
-  const InspectorQuickAction blockState = QuickActionFor(target, true);
-  const InspectorQuickAction routeState = QuickActionFor(target, false);
+  const urnw::SplitQuickActionsState quick = Sdk().QuickActionsFor(target.id);
+  const InspectorQuickAction blockState = quick.block;
+  const InspectorQuickAction routeState = quick.route;
 
   MenuFlyout flyout;
   MenuFlyoutItem blockItem;
-  // The label names what the click leaves behind - the active rule's polarity,
-  // else the verdict - the exact reading the inspector's buttons print
+  // The sdk's label, in the words the inspector's buttons print
   // (ApplyInspector), so the menu and the buttons never name the same click
   // two ways.
-  blockItem.Text((blockState.active ? blockState.polarity : target.block)
-                     ? Adv("adv_allow_host", L"Allow this host")
-                     : Adv("adv_block_host", L"Block this host"));
+  blockItem.Text(QuickActionText(blockState.label));
   blockItem.IsEnabled(blockState.enabled);
   blockItem.Click([weak = w_.get_weak(), blockState, target](auto const&, auto const&) {
     if (auto self = weak.get()) {
@@ -4379,9 +4344,7 @@ void ConnectPage::ShowConnectionRowMenu(
   });
   flyout.Items().Append(blockItem);
   MenuFlyoutItem routeItem;
-  routeItem.Text((routeState.active ? routeState.polarity : target.local)
-                     ? Adv("adv_always_tunnel", L"Always tunnel")
-                     : Adv("adv_bypass_tunnel", L"Bypass the tunnel"));
+  routeItem.Text(QuickActionText(routeState.label));
   routeItem.IsEnabled(routeState.enabled);
   routeItem.Click([weak = w_.get_weak(), routeState, target](auto const&, auto const&) {
     if (auto self = weak.get()) {
@@ -4400,26 +4363,25 @@ void ConnectPage::ShowConnectionRowMenu(
 }
 
 void ConnectPage::OnInspectorUndo() {
-  if (inspectorUndoOverrideId_.empty()) return;
-  const std::string overrideId = inspectorUndoOverrideId_;
-  inspectorUndoOverrideId_.clear();
+  if (!inspectorUndoRule_) return;
+  std::shared_ptr<std::string> created = std::move(inspectorUndoRule_);
+  inspectorUndoRule_.reset();
   if (inspectorSnackbar_) inspectorSnackbar_->Hide();
-  // Kind-agnostic by construction: split, tunnel and block rules share the one
-  // overrides store, and removal from it is by id (SdkHost::RemoveBlockRule).
-  Sdk().RemoveBlockRule(overrideId);
+  // after the create on the same write worker, by the id it gave
+  Sdk().UndoSplitRule(std::move(created));
   ApplyInspector();
 }
 
 void ConnectPage::ShowInspectorRuleSnackbar(winrt::hstring const& message,
-                                            std::string undoOverrideId) {
-  inspectorUndoOverrideId_ = std::move(undoOverrideId);
+                                            std::shared_ptr<std::string> undoRule) {
+  inspectorUndoRule_ = std::move(undoRule);
   if (!inspectorSnackbar_) return;
   // The action slot exists only while there is something to undo: a creation
   // arms Undo (which deletes the just-created override by id), a removal is
   // the plain acknowledgement. One bar, so one message at a time - a second
   // Show restarts the auto-dismiss window (kit::Snackbar), and Success is one
   // of the severities that dismiss themselves.
-  if (inspectorUndoOverrideId_.empty()) {
+  if (!inspectorUndoRule_) {
     w_.InspectorSnackbar().ActionButton(nullptr);
   } else {
     w_.InspectorSnackbar().ActionButton(inspectorUndoButton_);
@@ -4641,15 +4603,21 @@ void ConnectPage::ApplySplitRulesList() {
   }
   for (auto const& rule : splitRules_) {
     auto row = urnw::kit::MakePaneListRow(36);
-    // routeLocal sends the cluster AROUND the tunnel; amber is the same "not
-    // protected, on purpose" colour the connections table gives that decision.
-    row.dot.Fill(urnw::colors::MakeBrush(rule.routeLocal ? urnw::colors::kUrAmber
-                                                         : urnw::colors::kUrGreen));
+    // What the rule does (SplitRuleBadges.h): amber around the tunnel, the
+    // "not protected, on purpose" colour the connections table gives that
+    // decision, green through it, red blocked.
+    const std::optional<urnw::SplitRuleBadge> badge = urnw::SplitRuleBadgeFor(rule.mode);
+    const urnw::SplitRuleTone tone = badge ? badge->tone : urnw::SplitRuleTone::Tunnel;
+    row.dot.Fill(urnw::colors::MakeBrush(tone == urnw::SplitRuleTone::Bypass ? urnw::colors::kUrAmber
+                                         : tone == urnw::SplitRuleTone::Block
+                                             ? urnw::colors::kUrCoral
+                                             : urnw::colors::kUrGreen));
     row.title.Text(rule.hosts.empty() ? Loc("unknown") : H(rule.hosts.front()));
     row.meta.Text(1 < rule.hosts.size()
                       ? hstring{urnw::Plural("host_count",
                                              static_cast<int64_t>(rule.hosts.size()))}
-                      : Loc(rule.routeLocal ? "local" : "remote"));
+                  : badge ? Loc(badge->key)
+                          : hstring{});
     host.Children().Append(row.root);
   }
 }
@@ -5137,7 +5105,7 @@ void ConnectPage::ApplyPreviewSample() {
     urnw::SplitRule rule;
     rule.overrideId = host;
     rule.hosts = {host};
-    rule.routeLocal = local;
+    rule.mode = local ? urnet::SplitModeBypass : urnet::SplitModeTunnel;
     splitRules_.push_back(rule);
   }
 

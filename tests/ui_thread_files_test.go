@@ -384,6 +384,10 @@ struct BlockActionOverride {
   std::optional<Route> RouteOverride;
 };
 using BlockActionOverrideList = std::vector<BlockActionOverride>;
+// the sdk's reading of a rule's mode (SplitRuleModeOf), for an app rule
+inline std::string splitRuleModeOf(const BlockActionOverride& over) {
+  return over.RouteOverride && over.RouteOverride->Local ? "bypass" : "include";
+}
 struct ConnectLocationId {
   std::optional<std::string> client_id;
   std::optional<std::string> location_id;
@@ -600,7 +604,7 @@ int main() {
          [&host] {
            const std::vector<AppRule> rules = host.CurrentAppRules();
            return rules.size() == 1 && rules[0].imagePath == "C:\\Example\\example.exe" &&
-                  !rules[0].includeInTunnel;
+                  rules[0].mode == "bypass";
          }},
         {"FavoriteLocations",
          [&host] {
@@ -896,7 +900,7 @@ func TestStoredSettingsReadsDoNotWaitOnTheDisk(t *testing.T) {
 			"    if (auto list = localState->getBlockActionOverrides()) {\n" +
 			"      for (const auto& over : *list) {\n" +
 			"        if (!over.AppIds || over.AppIds->empty()) continue;\n" +
-			"        rules.push_back(AppRule{over.AppIds->front(), !(over.RouteOverride && over.RouteOverride->Local)});\n" +
+			"        rules.push_back(AppRule{over.AppIds->front(), urnet::splitRuleModeOf(over)});\n" +
 			"      }\n    }\n  }\n  return rules;\n}\n",
 		"FavoriteLocations": "std::vector<urnet::ConnectLocation> SdkHost::FavoriteLocations() {\n" +
 			"  if (localState_) {\n    if (auto favorites = localState_->getFavoriteLocations()) return *favorites;\n  }\n" +
@@ -1728,8 +1732,7 @@ func TestUiThreadFileWorkWiring(t *testing.T) {
 	for _, write := range []struct{ signature, written string }{
 		{"void SdkHost::SetKillSwitch(", "if (localState_) localState_->setRouteLocal(!on);"},
 		{"void SdkHost::SetProvideControlMode(", "if (localState_) localState_->setProvideControlMode(mode);"},
-		{"void SdkHost::SetAppRule(", "localState_->setBlockActionOverrides(list);"},
-		{"void SdkHost::RemoveAppRule(", "localState_->setBlockActionOverrides(list);"},
+		{"void SdkHost::SetAppMode(", "controller->setAppMode(imagePath, mode);"},
 	} {
 		quitRequireSequence(t, write.signature, body(write.signature),
 			quote("PostWrite("), quote(write.written), quote("ReadStoredSettings();"))

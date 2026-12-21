@@ -55,7 +55,10 @@ class ServiceClient {
   // avoid being. Nothing derived from a payload field can be this marker; only
   // the transport knows.
   proto::TunnelStatus GetState(bool* answered = nullptr);
-  bool SetSplitTunnel(const std::vector<std::string>& excludedPaths, bool allowlist = false);
+  // The split rules the service enforces: the driver's app set and mode, the
+  // firewall's (apps and hosts routed locally) and the pinned apps the
+  // flow-owner lookup answers for.
+  bool SetSplitTunnel(const proto::SetSplitTunnel& rules);
   // Tell the service the kill switch changed. The app still owns the setting
   // and its persistence; the service owns the WFP policy the setting now drives.
   bool SetKillSwitch(bool on);

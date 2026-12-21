@@ -299,6 +299,14 @@ struct StartTunnel {
   // else bypasses) - mirrors Android's "inclusions take precedence".
   std::vector<std::string> excluded_app_paths;
   bool allowlist_mode = false;
+  // The apps held to one exit by a pin rule (sdk GetPinnedAppIds): the only
+  // apps the flow-owner lookup answers for, installed only while one is
+  // pinned. Absent from an older app: none.
+  std::vector<std::string> pinned_app_paths;
+  // The hosts routed locally (the sdk rules' Local hosts): the firewall lets
+  // their addresses and networks out in every state, the kill switch's
+  // included (owner, 2026-12-21). Absent from an older app: none.
+  std::vector<std::string> bypass_routes;
   // Tunnel unless the app explicitly asks otherwise, so an absent field on the
   // wire keeps its pre-mode meaning. See StartMode.
   StartMode mode = StartMode::Tunnel;
@@ -336,6 +344,8 @@ struct StartTunnel {
 struct SetSplitTunnel {
   std::vector<std::string> excluded_app_paths;  // meaning depends on allowlist_mode (see StartTunnel)
   bool allowlist_mode = false;
+  std::vector<std::string> pinned_app_paths;  // see StartTunnel
+  std::vector<std::string> bypass_routes;     // see StartTunnel
 };
 
 // logout: the account signed out (Common/SignOut.h). The service ends any
@@ -920,6 +930,8 @@ inline void to_json(nlohmann::json& j, const StartTunnel& v) {
       {"rpc_session_id", v.rpc_session_id},
       {"excluded_app_paths", v.excluded_app_paths},
       {"allowlist_mode", v.allowlist_mode},
+      {"pinned_app_paths", v.pinned_app_paths},
+      {"bypass_routes", v.bypass_routes},
       {"mode", ToString(v.mode)},
       {"kill_switch", v.kill_switch},
       {"network_country_code", v.network_country_code},
@@ -952,6 +964,8 @@ inline void from_json(const nlohmann::json& j, StartTunnel& v) {
   get("rpc_session_id", v.rpc_session_id);
   get("excluded_app_paths", v.excluded_app_paths);
   get("allowlist_mode", v.allowlist_mode);
+  get("pinned_app_paths", v.pinned_app_paths);
+  get("bypass_routes", v.bypass_routes);
   get("kill_switch", v.kill_switch);
   get("network_country_code", v.network_country_code);
   get("network_country_source", v.network_country_source);
@@ -960,7 +974,9 @@ inline void from_json(const nlohmann::json& j, StartTunnel& v) {
 
 inline void to_json(nlohmann::json& j, const SetSplitTunnel& v) {
   j = {{"excluded_app_paths", v.excluded_app_paths},
-       {"allowlist_mode", v.allowlist_mode}};
+       {"allowlist_mode", v.allowlist_mode},
+       {"pinned_app_paths", v.pinned_app_paths},
+       {"bypass_routes", v.bypass_routes}};
 }
 inline void from_json(const nlohmann::json& j, SetSplitTunnel& v) {
   auto get = [&](const char* k, auto& out) {
@@ -968,6 +984,8 @@ inline void from_json(const nlohmann::json& j, SetSplitTunnel& v) {
   };
   get("excluded_app_paths", v.excluded_app_paths);
   get("allowlist_mode", v.allowlist_mode);
+  get("pinned_app_paths", v.pinned_app_paths);
+  get("bypass_routes", v.bypass_routes);
 }
 
 inline void to_json(nlohmann::json& j, const Logout& v) {

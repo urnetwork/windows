@@ -36,8 +36,9 @@ type localRoutesMode struct {
 
 // Every mode. A capture session runs under the Connected policy whether the
 // kill switch is on or off (the switch decides what happens when the tunnel
-// drops), and the split tunnel driver adds no route and no policy input
-// (TestLocalRoutesFirewallConfigIsTheControllers). With no tunnel the kill
+// drops). The split rules add no route, and lift only the programs and hosts
+// they name through the policy (app_split_firewall_test.go), so an ordinary
+// program sees the same policy with or without them. With no tunnel the kill
 // switch holds the Armed policy, and Connecting while an attempt runs. With it
 // off, while only providing, and before anyone signs in, nothing is installed
 // (TestLocalRoutesNothingIsInstalledOutsideASession): Windows has no
@@ -45,7 +46,10 @@ type localRoutesMode struct {
 var localRoutesModes = []localRoutesMode{
 	{name: "connected, kill switch off", scenario: "connected", routesV4: true, routesV6: true},
 	{name: "connected, kill switch on", scenario: "connected", routesV4: true, routesV6: true},
-	{name: "connected, per-app split tunnel", scenario: "connected", routesV4: true, routesV6: true},
+	{name: "connected, per-app split tunnel", scenario: "connected-exclude", routesV4: true, routesV6: true},
+	{name: "connected over an IPv4-only tunnel, per-app split tunnel", scenario: "connected-v4only-exclude",
+		routesV4: true, routesV6: false},
+	{name: "kill switch on, no tunnel, per-app split tunnel", scenario: "armed-exclude"},
 	{name: "connected over an IPv4-only tunnel", scenario: "connected-v4only", routesV4: true, routesV6: false},
 	{name: "kill switch on, no tunnel", scenario: "armed"},
 	{name: "kill switch on, a connection attempt running", scenario: "connecting"},
@@ -137,7 +141,10 @@ func TestLocalRoutesMatrix(t *testing.T) {
 		state := policy.states[mode.scenario]
 		floored := mode.scenario != "off"
 		tunnelUp := mode.routesV4
-		floorV6 := mode.scenario == "armed" || mode.scenario == "connecting" || mode.routesV6
+		// every policy floors IPv6, a v4-only tunnel's included (owner,
+		// 2026-12-21: IPv6 inside the tunnel); before, a connected v4-only
+		// tunnel left public IPv6 on the physical adapter
+		floorV6 := floored
 
 		for _, probe := range localRoutesLocalProbesV4 {
 			addr := netip.MustParseAddr(probe.addr)
@@ -596,13 +603,14 @@ func TestLocalRoutesTheAppIsNeverHeld(t *testing.T) {
 }
 
 // The firewall configs the harness builds are the ones the controller hands
-// BuildFilterSet in each state: BaseWfpConfig everywhere, the host's resolvers
-// only while connecting, the tun, its resolvers and its IPv6 only while
-// connected. Nothing about the split tunnel reaches the policy or the route
-// set: the routes are NetPolicy.h's capture sets and nothing else.
+// BuildFilterSet in each state: BaseWfpConfig everywhere, the user's split
+// rules included (app_split_firewall_test.go), the host's resolvers only while
+// connecting, the tun, its resolvers and its IPv6 only while connected.
+// Nothing about the split tunnel reaches the route set: the routes are
+// NetPolicy.h's capture sets and nothing else.
 func TestLocalRoutesFirewallConfigIsTheControllers(t *testing.T) {
 	source := tunnelControllerSource(t)
-	base := definitionBody(t, "TunnelController.cpp", source, "WfpConfig TunnelController::BaseWfpConfig() {")
+	base := definitionBody(t, "TunnelController.cpp", source, "WfpConfig TunnelController::BaseWfpConfig() const {")
 	apply := definitionBody(t, "TunnelController.cpp", source, "bool TunnelController::ApplyWfpLocked(WfpState state) {")
 	assignment := regexp.MustCompile(`cfg\.([a-z_0-9]+)\s*=\s*([^;]*);`)
 	assigned := func(body string) []string {
@@ -614,9 +622,13 @@ func TestLocalRoutesFirewallConfigIsTheControllers(t *testing.T) {
 	}
 	wantBase := []string{
 		"allow_lan = true",
-		"block_ipv6_when_disconnected = true",
+		"block_ipv6_off_tunnel = true",
 		"service_image_path = ServiceImagePath()",
 		"app_image_path = AppImagePath()",
+		"app_split_include_mode = rules.include_mode",
+		"app_split_paths = WidePaths(rules.app_paths)",
+		"bypass_routes = rules.bypass_routes",
+		"dns_client_image_path = DnsClientImagePath()",
 	}
 	if got := assigned(base); !slices.Equal(got, wantBase) {
 		t.Errorf("BaseWfpConfig sets %v, want %v", got, wantBase)
@@ -635,10 +647,11 @@ func TestLocalRoutesFirewallConfigIsTheControllers(t *testing.T) {
 		!strings.Contains(apply, "if (state == WfpState::Connecting) {\n    cfg.host_resolvers_v4") {
 		t.Errorf("ApplyWfpLocked no longer starts from BaseWfpConfig and reads the host's resolvers only while connecting")
 	}
-	for _, body := range []string{base, apply} {
-		if strings.Contains(body, "split") || strings.Contains(body, "Split") {
-			t.Errorf("the firewall config reads the split tunnel")
-		}
+	if !strings.Contains(base, "const split::Rules rules = FirewallSplitRules();") {
+		t.Errorf("BaseWfpConfig no longer reads the split rules the firewall enforces")
+	}
+	if strings.Contains(apply, "split") || strings.Contains(apply, "Split") {
+		t.Errorf("ApplyWfpLocked reads the split rules beside BaseWfpConfig")
 	}
 
 	network := stripComments(readServiceSource(t, "NetworkConfig.cpp"))

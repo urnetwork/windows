@@ -913,6 +913,14 @@
     <value>未設定應用程式分流 — 所有應用程式都使用 VPN</value>
     <comment>transfer stats and split rules</comment>
   </data>
+  <data name="app_split_include_launcher_note_linux" xml:space="preserve">
+    <value>從（只經 VPN）啟動器開啟時，已包含的應用程式會使用 VPN。</value>
+    <comment>Linux, App split rules sheet: shown after app_split_precedence_note while any app is included (include mode). On Linux an app's rule takes effect through a launcher copy: an included app keeps the VPN only when opened from its "(VPN only)" launcher (include_app_launcher_name); every other app leaves outside the VPN. The suffix in parentheses must match include_app_launcher_name. Keep VPN unchanged.</comment>
+  </data>
+  <data name="app_split_lockdown_note" xml:space="preserve">
+    <value>Android 的「封鎖未使用 VPN 的連線」設定已開啟：VPN 以外的應用程式無法連線。請在 Android 的 VPN 設定中將其關閉，讓這些應用程式可以連線。</value>
+    <comment>App split rules screen (Android): shown while Android's Always-on VPN setting "Block connections without VPN" is on, which blocks every app outside the VPN, so apps set to bypass it (or, with an included app, every other app) cannot connect at all.</comment>
+  </data>
   <data name="app_split_precedence_note" xml:space="preserve">
     <value>已包含的應用程式優先：只要有應用程式被包含，就只有已包含的應用程式使用 VPN，排除設定不再生效。</value>
     <comment>transfer stats and split rules</comment>
@@ -1698,7 +1706,7 @@
   </data>
   <data name="bypass_vpn" xml:space="preserve">
     <value>繞過 VPN</value>
-    <comment>App split rules: rule choice sending the app around the VPN (local route).</comment>
+    <comment>App split rules: rule choice sending the app around the VPN (local route). Also the DNS lookups list: the source of a lookup a bypass rule answered with the device's own resolver.</comment>
   </data>
   <data name="camera_permission_needed" xml:space="preserve">
     <value>需要相機權限才能掃描代碼。</value>
@@ -5040,21 +5048,9 @@
     <value>此應用程式會繞過隧道。</value>
     <comment>transfer stats and split rules</comment>
   </data>
-  <data name="exclude_app_launcher_failed" xml:space="preserve">
-    <value>無法更改啟動器。請檢查你的應用程式資料夾是否可寫入。</value>
-    <comment>Exclude apps from the VPN sheet: error when a launcher copy could not be written or removed in the user's applications folder.</comment>
-  </data>
   <data name="exclude_app_launcher_name" xml:space="preserve">
     <value>{}（VPN 外）</value>
     <comment>Exclude apps from the VPN: the name of an app's launcher copy in the user's app menu. {app} is the app's own name.</comment>
-  </data>
-  <data name="exclude_apps_from_vpn" xml:space="preserve">
-    <value>從 VPN 排除應用程式</value>
-    <comment>Settings, Connections: row and sheet title for the apps that get a launcher copy that starts them outside the VPN tunnel (urnetwork-exclude).</comment>
-  </data>
-  <data name="exclude_apps_from_vpn_note" xml:space="preserve">
-    <value>在應用程式選單中加入一個在 VPN 以外開啟該應用程式的啟動器。</value>
-    <comment>Settings, Connections: note under the Exclude apps from the VPN row.</comment>
   </data>
   <data name="exclude_apps_launcher_note" xml:space="preserve">
     <value>你開啟的每個應用程式都會在應用程式選單中多一個啟動器，名稱後附有（VPN 外）。從該啟動器開啟的應用程式會繞過 VPN 和斷線開關。已在執行的應用程式在你結束之前仍會留在 VPN 內，Flatpak 和 Snap 應用程式不會列出。</value>
@@ -5572,16 +5568,16 @@
     <comment>A label that shows the number of hosts for a split rule. The argument is the number of hosts.</comment>
   </data>
   <data name="hosted_proxy_smtp_warning_message" xml:space="preserve">
-    <value>{0}，此網絡上的一個託管代理嘗試透過 SMTP 連接埠 25 傳送電郵。該連線已被封鎖，你的網絡沒有被停用。不允許透過託管代理傳送電郵。請在 {1} 之前找出並停止這樣做的應用程式或工具。</value>
-    <comment>The device list (Manage devices): the first paragraph of the notice under hosted_proxy_smtp_warning_title. {warn} is the date and time the warning was recorded, and {start} is 24 hours later, both written by the platform's own date formatter in the UI language: from {start}, another attempt suspends the network (hosted_proxy_smtp_warning_repeat). Keep SMTP and 25 as they are. Use the app's word for hosted proxies.</comment>
+    <value>託管代理會封鎖 SMTP 連接埠 25，即郵件伺服器之間傳遞郵件所用的連接埠。{0}，此網絡上的一個託管代理觸發了這項封鎖。這只是警告：你的網絡沒有被停用。這項封鎖只檢查連接埠號碼，我們亦只保存這次警告的時間。如需透過託管代理傳送電郵，請使用你的電郵服務供應商的提交連接埠（587 或 465）或電郵傳送服務。請在 {1} 之前完成更改。</value>
+    <comment>The device list (Manage devices): the first paragraph of the notice under hosted_proxy_smtp_warning_title. {warn} is the date and time the warning was recorded, and {start} is 24 hours later, both written by the platform's own date formatter in the UI language: from {start}, another block suspends the network (hosted_proxy_smtp_warning_repeat). Keep SMTP, 25, 587 and 465 as they are. Use the app's word for hosted proxies. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).</comment>
   </data>
   <data name="hosted_proxy_smtp_warning_repeat" xml:space="preserve">
-    <value>如果此網絡上的託管代理在 {0} 至 {1} 之間再次嘗試，該網絡將被停用。</value>
-    <comment>The device list (Manage devices): the second paragraph of the notice under hosted_proxy_smtp_warning_title, after hosted_proxy_smtp_warning_message. {start} is 24 hours after the warning and {end} is 30 days after it, when the warning lapses, both written by the platform's own date formatter in the UI language. Use the app's word for hosted proxies.</comment>
+    <value>如果此網絡上的託管代理在 {0} 至 {1} 之間再次觸發這項封鎖，該網絡將被停用。由 {1} 起，下一次將改為收到新的警告。</value>
+    <comment>The device list (Manage devices): the second paragraph of the notice under hosted_proxy_smtp_warning_title, after hosted_proxy_smtp_warning_message. {start} is 24 hours after the warning and {end} is 30 days after it, when the warning lapses, both written by the platform's own date formatter in the UI language. Use the app's word for hosted proxies. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).</comment>
   </data>
   <data name="hosted_proxy_smtp_warning_title" xml:space="preserve">
-    <value>託管代理嘗試傳送電郵</value>
-    <comment>The device list (Manage devices), above the network's devices and hosted proxies: the title of the notice shown for 30 days after a hosted proxy of the network tried to send email over SMTP port 25 (sdk ManageDevicesSnapshot.SmtpWarning). The connection was blocked and the network was warned, not suspended. hosted_proxy_smtp_warning_message and hosted_proxy_smtp_warning_repeat are the body. Use the app's word for hosted proxies.</comment>
+    <value>託管代理上的連接埠 25 被封鎖</value>
+    <comment>The device list (Manage devices), above the network's devices and hosted proxies: the title of the notice shown for 30 days after a hosted proxy of the network hit the port 25 block (sdk ManageDevicesSnapshot.SmtpWarning). The connection was blocked and the network was warned, not suspended. hosted_proxy_smtp_warning_message and hosted_proxy_smtp_warning_repeat are the body. Keep 25 as it is. Use the app's word for hosted proxies. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).</comment>
   </data>
   <data name="hotspot_proxy" xml:space="preserve">
     <value>熱點代理</value>
@@ -5778,6 +5774,10 @@
   <data name="include_app_description" xml:space="preserve">
     <value>只有已包含的應用程式使用隧道。</value>
     <comment>transfer stats and split rules</comment>
+  </data>
+  <data name="include_app_launcher_name" xml:space="preserve">
+    <value>{}（只經 VPN）</value>
+    <comment>Linux, App split rules: the name of an included app's launcher copy in the user's app menu. While any app is included, only apps opened from these launchers use the VPN. {app} is the app's own name. The suffix in parentheses must match app_split_include_launcher_note_linux, and parallel exclude_app_launcher_name.</comment>
   </data>
   <data name="include_extender_settings" xml:space="preserve">
     <value>包含擴展器設定</value>
@@ -9735,6 +9735,18 @@
     <value>請使用名稱的 ASCII 形式。</value>
     <comment>Split rules: validation error for a host name with non-ASCII characters; the rule wants the punycode form.</comment>
   </data>
+  <data name="split_rule_mode_allow_description" xml:space="preserve">
+    <value>已選主機永遠不會被封鎖，即使是安全規則也不會。</value>
+    <comment>Split rule editor: description of the Allow mode, which a rule made from a blocked connection has; an allow overrides blocks, a safety rule included.</comment>
+  </data>
+  <data name="split_rule_mode_block_description" xml:space="preserve">
+    <value>已選主機會被封鎖，連同其所屬的整個網絡叢集。</value>
+    <comment>Split rule editor: description of the Block mode; a block covers the network cluster the hosts belong to.</comment>
+  </data>
+  <data name="split_rule_mode_block_title" xml:space="preserve">
+    <value>封鎖</value>
+    <comment>Split rule editor: title of the mode that blocks the selected hosts.</comment>
+  </data>
   <data name="split_rule_mode_excluded_description" xml:space="preserve">
     <value>已選主機繞過隧道。</value>
     <comment>Split rule editor: description of the Route locally mode.</comment>
@@ -9767,10 +9779,6 @@
     <value>連接後，路由活動會在此顯示。</value>
     <comment>A description of the content of the "Activity" section of the split rules view.</comment>
   </data>
-  <data name="split_rules_connect_to_load" xml:space="preserve">
-    <value>請連線一次，以載入你已有的規則。</value>
-    <comment>Split rules screen: note under the disabled Add a rule button before the app has connected once and loaded the saved rules.</comment>
-  </data>
   <data name="split_rules_hint" xml:space="preserve">
     <value>點擊下方流量，將其改走本地路由，繞過隧道。</value>
     <comment>A description of how to route traffic locally.</comment>
@@ -9783,13 +9791,9 @@
     <value>在上方新增主機，或輕按下方的流量，將其改走本地路由或固定到單一供應商。</value>
     <comment>Split rules screen: hint shown while there are no rules yet. Routing locally sends traffic outside the VPN; holding to one provider keeps a site on the same VPN exit.</comment>
   </data>
-  <data name="split_rules_info_note" xml:space="preserve">
-    <value>排除會套用至整個關聯網絡叢集，因此相關流量會一併排除。</value>
-    <comment>transfer stats and split rules</comment>
-  </data>
-  <data name="split_rules_info_note_modes" xml:space="preserve">
-    <value>規則會套用至整個關聯網絡叢集，因此相關流量會一併處理。</value>
-    <comment>Split rules screen: note that a rule matches every host in the same network cluster (related hosts of one site or service), whatever the rule's mode.</comment>
+  <data name="split_rules_info_note_block_cluster" xml:space="preserve">
+    <value>封鎖會套用至整個關聯網絡叢集，因此相關流量會一併處理。其他規則只適用於其中列出的主機和位址。</value>
+    <comment>Split rules screen: note that a block rule covers every host in the same network cluster (related hosts of one site or service), while every other rule applies only to the values it lists.</comment>
   </data>
   <data name="split_rules_match_sites_and_apps_macos" xml:space="preserve">
     <value>分流規則針對的是網站和地址。如要讓這部 Mac 上的某個應用程式不經 VPN，請將它加入「應用程式」。本地網絡地址本來就不經過 VPN。</value>
