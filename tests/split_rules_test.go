@@ -59,6 +59,7 @@ func splitRulesProgram(t *testing.T, harness string, mutated string, mutate func
 // children the firewall names with them, the connections a change resets so
 // they reconnect on their new path, and the service's kept copy.
 func TestSplitRules(t *testing.T) {
+	t.Parallel()
 	project := readServiceSource(t, "Service.vcxproj")
 	for _, entry := range []string{`<ClInclude Include="SplitRules.h" />`, `<ClInclude Include="SplitConnections.h" />`,
 		`<ClCompile Include="SplitConnections.cpp" />`} {
@@ -76,6 +77,7 @@ func TestSplitRules(t *testing.T) {
 // A change of the rules resets the connections it moves: the control keeps
 // every connection on its old path, as before, and the spec sees it.
 func TestSplitRulesResetsMovedConnections(t *testing.T) {
+	t.Parallel()
 	program := splitRulesProgram(t, "split-rules-tests.cpp", "SplitRules.h", func(source string) string {
 		return strings.Replace(source, "  if (before == after) return out;\n", "  return out;\n", 1)
 	})
@@ -88,6 +90,7 @@ func TestSplitRulesResetsMovedConnections(t *testing.T) {
 // The lookup answers only for a pinned app, with the rule's own id, and does
 // nothing while none is pinned.
 func TestFlowOwnerAnswersOnlyForPinnedApps(t *testing.T) {
+	t.Parallel()
 	if output, err := exec.Command(splitRulesProgram(t, "flow-owner-tests.cpp", "", nil)).CombinedOutput(); err != nil {
 		t.Fatalf("flow owner: %v\n%s", err, output)
 	} else {
@@ -99,6 +102,7 @@ func TestFlowOwnerAnswersOnlyForPinnedApps(t *testing.T) {
 // flow it can attribute, as this one did, pins every app connect is told
 // about, and the spec fails on it.
 func TestFlowOwnerAnsweringEveryOwnerFails(t *testing.T) {
+	t.Parallel()
 	program := splitRulesProgram(t, "flow-owner-tests.cpp", "FlowOwner.h", func(source string) string {
 		source = strings.Replace(source, "    if (!HasPinnedApps()) return {};\n    auto pid = flows_.Get(key);",
 			"    auto pid = flows_.Get(key);", 1)
@@ -141,6 +145,7 @@ func TestFlowOwnerInstalledOnlyWhilePinned(t *testing.T) {
 // which name no host, are left to their own sheet. Before, the sheet drew
 // "Local" on every rule and listed the per-app rules as empty ones.
 func TestSplitRuleBadges(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("split rule badge tests require a C++20 compiler: ", err)
@@ -176,6 +181,7 @@ func TestSplitRuleBadges(t *testing.T) {
 // The Windows adapter names the sdk's plan in the service's terms
 // (App/SplitTunnelAdapter.h): the sets are the sdk's, never the app's own.
 func TestSplitTunnelAdapter(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("split tunnel adapter tests require a C++20 compiler: ", err)
