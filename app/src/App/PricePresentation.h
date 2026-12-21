@@ -8,9 +8,12 @@
 //     is a sub-line only, ceiling-rounded by the SDK, and only when the SDK
 //     says so and the tier is the standard one — the regional $4 tier never
 //     shows one
-//   * "Save N%" from the SDK's saving percent, only when there is one
+//   * no saving badge: no "Save N%" and no "Best value" on any plan card
+//     (owner, 2026-12-19: "No badge at all")
 //   * the welcome offer: the first year at percent_off, then the regular
-//     price; the deadline is a static local date and time, never a countdown
+//     price; the deadline is a static local date and time, never a countdown;
+//     only while the server answered an active offer, never from defaults
+//     (OfferView has none; OfferPageFor)
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
@@ -39,21 +42,25 @@ struct PriceTierView {
   int64_t yearlyTrialDays = 0;
 };
 
-// urnet_compute_price_equivalent's answer, as the cards need it.
+// urnet_compute_price_equivalent's answer, as the cards need it (its saving
+// percent is never shown: no badge).
 struct PriceEquivalentView {
   double monthlyEquivalent = 0;
   bool showEquivalent = false;
-  int64_t savingPercent = 0;
 };
 
 // The network's welcome offer, as the cards need it (SubscriptionBalance
-// onboarding_offer / POST /onboarding/offer/issue).
+// onboarding_offer / POST /onboarding/offer/issue). Its numbers are the
+// server's offer's, and there are none until it sends one: no default is an
+// offer, so nothing can print one the network was never given (owner
+// 2026-12-21, "Fix desktop first": the last onboarding page printed these
+// defaults, 25% off and $30, to networks with no offer, and charged $40).
 struct OfferView {
   bool active = false;
-  int64_t percentOff = 25;
-  int64_t monthsFree = 3;
-  double firstYear = 30.0;
-  double regularYear = 40.0;
+  int64_t percentOff = 0;
+  int64_t monthsFree = 0;
+  double firstYear = 0;
+  double regularYear = 0;
   std::string currency = "USD";
   std::string expiresAt;  // RFC 3339, as the server sent it
 };
@@ -82,13 +89,46 @@ inline bool ShowMonthlyEquivalent(const PriceTierView& tier, const PriceEquivale
   return eq.showEquivalent && tier.name != kPriceTierRegional && 0 < eq.monthlyEquivalent;
 }
 
-inline bool ShowSaving(const PriceEquivalentView& eq) { return 0 < eq.savingPercent; }
-
 // The offer's first-year amount from the tier when the server did not send
 // one (the picker before the issue call answers): percent_off of the yearly
 // price, to the cent.
 inline double OfferFirstYear(double yearly, int64_t percentOff) {
   return std::round(yearly * (100.0 - static_cast<double>(percentOff))) / 100.0;
+}
+
+// The onboarding's last page, the welcome offer page, as the plan response or
+// the issue call left the network's offer: the offer's eyebrow, percent off,
+// first-year price with its renewal under it, deadline and button only while
+// the server answered an active offer. Otherwise the regular year, as
+// android's IntroductionOffer and ur.io /app show it: Get Pro, the yearly
+// plan's billed price first (the monthly equivalent under it), the regular
+// trial's timeline, terms and button. An issue call that answers no offer
+// (created false, as for a network in a country no offer goes to, or one whose
+// country is unknown) leaves the page on the regular year.
+struct OfferPage {
+  // the offer's own lines; false is the regular year
+  bool offer = false;
+  // the headline's and the button's percent off, 0 with no offer
+  int64_t percentOff = 0;
+  // the card's billed price and the timeline's charge: the offer's first
+  // year, or the regular year
+  double firstCharge = 0;
+  // the offer's renewal under its first year ("then $40/year"), 0 with no offer
+  double renewal = 0;
+  std::string currency;
+};
+
+inline OfferPage OfferPageFor(const OfferView& offer, const PriceTierView& tier) {
+  OfferPage page;
+  page.firstCharge = tier.yearly;
+  page.currency = tier.currency;
+  if (!offer.active) return page;
+  page.offer = true;
+  page.percentOff = offer.percentOff;
+  page.firstCharge = offer.firstYear;
+  page.renewal = 0 < offer.regularYear ? offer.regularYear : tier.yearly;
+  if (!offer.currency.empty()) page.currency = offer.currency;
+  return page;
 }
 
 // The store's plan ids and the event vocabulary for a picker selection.

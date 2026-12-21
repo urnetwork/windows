@@ -8,6 +8,7 @@
 #include <shlwapi.h>
 
 #include <algorithm>
+#include <chrono>
 #include <format>
 #include <initializer_list>
 #include <iterator>
@@ -159,40 +160,45 @@ std::wstring IcuList(const Icu& icu, const char* locale, const std::vector<std::
   return out;
 }
 
-std::wstring FormatIcu(int64_t skewMillis, std::string_view language) {
+// A unit's measure in full words, as ICU's number skeleton names it.
+const wchar_t* Skeleton(Unit unit) {
+  switch (unit) {
+    case Unit::Year: return L"measure-unit/duration-year unit-width-full-name";
+    case Unit::Month: return L"measure-unit/duration-month unit-width-full-name";
+    case Unit::Day: return L"measure-unit/duration-day unit-width-full-name";
+    case Unit::Hour: return L"measure-unit/duration-hour unit-width-full-name";
+    case Unit::Minute: break;
+  }
+  return L"measure-unit/duration-minute unit-width-full-name";
+}
+
+std::wstring FormatIcu(int64_t skewMillis, std::string_view language, int64_t nowMillis) {
   const Icu& icu = LoadIcu();
   if (!icu.Numbers()) return {};
   // ICU's locale id: "pt_BR" for MRT's "pt-BR"; empty is the user's locale
   std::string locale{language};
   std::replace(locale.begin(), locale.end(), '-', '_');
-  const Parts parts = PartsOf(skewMillis);
-  struct Unit {
-    int64_t value;
-    const wchar_t* skeleton;
-  };
+  // at most the two largest units that are not zero (owner 2026-12-19, "Two
+  // largest units"), "0 minutes" for none
+  const Measures measures = LargestTwo(PartsOf(skewMillis, nowMillis));
   std::vector<std::wstring> items;
-  for (const Unit& unit : {Unit{parts.days, L"measure-unit/duration-day unit-width-full-name"},
-                           Unit{parts.hours, L"measure-unit/duration-hour unit-width-full-name"},
-                           Unit{parts.minutes, L"measure-unit/duration-minute unit-width-full-name"}}) {
-    if (unit.value == 0) continue;
-    std::wstring item = IcuMeasure(icu, locale.c_str(), unit.skeleton, unit.value);
+  for (size_t index = 0; index < measures.count; ++index) {
+    const Measure& measure = measures.items[index];
+    std::wstring item = IcuMeasure(icu, locale.c_str(), Skeleton(measure.unit), measure.value);
     if (item.empty()) return {};
     items.push_back(std::move(item));
-  }
-  if (items.empty()) {
-    std::wstring none = IcuMeasure(icu, locale.c_str(),
-                                   L"measure-unit/duration-minute unit-width-full-name", 0);
-    if (none.empty()) return {};
-    items.push_back(std::move(none));
   }
   if (1 < items.size() && !icu.Lists()) return {};
   return IcuList(icu, locale.c_str(), items);
 }
 
-uint64_t TotalMinutes(int64_t skewMillis) {
-  const Parts parts = PartsOf(skewMillis);
-  return (static_cast<uint64_t>(parts.days) * 24 + static_cast<uint64_t>(parts.hours)) * 60 +
-         static_cast<uint64_t>(parts.minutes);
+uint64_t TotalMinutes(int64_t skewMillis) { return RoundedMinutes(skewMillis); }
+
+// this device's clock, which the years and months are counted from
+int64_t NowMillis() {
+  return std::chrono::duration_cast<std::chrono::milliseconds>(
+             std::chrono::system_clock::now().time_since_epoch())
+      .count();
 }
 
 std::wstring Trimmed(std::wstring text) {
@@ -238,19 +244,28 @@ std::wstring FormatLocaleDuration(int64_t skewMillis, std::string_view language)
 
 }  // namespace
 
-std::wstring FormatSkewWith(Formatter formatter, int64_t skewMillis, std::string_view language) {
+std::wstring FormatSkewWith(Formatter formatter, int64_t skewMillis, std::string_view language,
+                            int64_t nowMillis) {
   switch (formatter) {
-    case Formatter::Icu: return FormatIcu(skewMillis, language);
+    case Formatter::Icu: return FormatIcu(skewMillis, language, nowMillis);
     case Formatter::ShellInterval: return FormatShellInterval(skewMillis);
     case Formatter::LocaleDuration: return FormatLocaleDuration(skewMillis, language);
   }
   return {};
 }
 
+std::wstring FormatSkewWith(Formatter formatter, int64_t skewMillis, std::string_view language) {
+  return FormatSkewWith(formatter, skewMillis, language, NowMillis());
+}
+
 std::wstring FormatSkew(int64_t skewMillis, std::string_view language) {
+  return FormatSkew(skewMillis, language, NowMillis());
+}
+
+std::wstring FormatSkew(int64_t skewMillis, std::string_view language, int64_t nowMillis) {
   for (const Formatter formatter :
        {Formatter::Icu, Formatter::ShellInterval, Formatter::LocaleDuration}) {
-    std::wstring words = FormatSkewWith(formatter, skewMillis, language);
+    std::wstring words = FormatSkewWith(formatter, skewMillis, language, nowMillis);
     if (!words.empty()) return words;
   }
   const uint64_t minutes = TotalMinutes(skewMillis);

@@ -23,6 +23,8 @@ type countedCopy struct {
 
 var countedCopies = []countedCopy{
 	{"OfferCard.cpp", `PluralFormat("offer_terms_first_year", trialDays, trialDays, first, regular)`},
+	// the offer page's terms with no offer: the yearly plan's trial
+	{"OfferCard.cpp", `PluralFormat("plan_terms_yearly", trialDays, trialDays, first)`},
 	{"LoginPage.cpp", `Plural("seedphrase_word_count_warning", static_cast<int64_t>(words))`},
 	// Claim now's period: the relay's 30 days today, any count tomorrow
 	{"BittensorKeyViews.cpp", `Plural("sn_claim_relay_claim_now_paid", periodDays)`},

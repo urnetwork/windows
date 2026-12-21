@@ -292,8 +292,9 @@ struct PlanCardSlot {
 };
 
 // What the yearly card's four text blocks print, top to bottom: block 0 the
-// price; blocks 1 and 2, alike in style, the secondary line (the saving, or
-// the offer's renewal price: `secondaryRenews`) and the monthly equivalent;
+// price; blocks 1 and 2, alike in style, the secondary line (the offer's
+// renewal price, `secondaryRenews`; empty without the offer, since no card
+// shows a saving) and the monthly equivalent;
 // block 3 the trial line. While a coin is selected (`cardTermsShown` false)
 // the trial and a renewal price go, transparent, so the card keeps its height
 // and nothing under it moves as the method changes; a renewal price moves

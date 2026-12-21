@@ -265,23 +265,31 @@ void Onboarding::ApplyPrices() {
     root.Visibility(showOffer ? Visibility::Visible : Visibility::Collapsed);
     if (showOffer) welcomeOffer_.Update(offer, tier);
   }
-  // the final page always prints the offer's numbers (a page the holdout never sees);
-  // the headline states the offer itself, 25% off the first year ("3 months of
-  // Pro, free" read as a longer trial), under the welcome offer eyebrow
+  // the final page (a page the holdout never sees) prints the offer only while
+  // the plan response or the issue call answered an active one (owner
+  // 2026-12-21, "Fix desktop first"; OfferPageFor): its headline states the
+  // offer itself, 25% off the first year ("3 months of Pro, free" read as a
+  // longer trial), under the welcome offer eyebrow. With no offer, the regular
+  // year under Get Pro, as android's offer page shows it: never an offer's
+  // numbers the purchase would not charge.
+  const OfferPage page = OfferPageFor(offer, tier);
   if (offerEyebrow_) {
     offerEyebrow_.Text(Upper(Loc("welcome_offer_eyebrow")));
+    offerEyebrow_.Visibility(page.offer ? Visibility::Visible : Visibility::Collapsed);
   }
   if (offerHeadline_) {
-    offerHeadline_.Text(hstring{Format("offer_percent_off_first_year", offer.percentOff)});
+    if (page.offer) {
+      offerHeadline_.Text(hstring{Format("offer_percent_off_first_year", offer.percentOff)});
+    } else {
+      offerHeadline_.Text(Loc("get_pro"));
+    }
   }
-  if (offerPrice_) {
-    offerPrice_.Text(hstring{Format(
-        "offer_first_year_price", Widen(FormatMoney(offer.firstYear, offer.currency)))});
-  }
-  if (offerThen_) {
-    offerThen_.Text(hstring{Format(
-        "offer_then_regular_price", Widen(FormatMoney(offer.regularYear, offer.currency)))});
-  }
+  // the card in the plan picker's words (ComposePlanCardTexts): the offer's
+  // first year with its renewal under it, or the yearly plan's billed price
+  // with the monthly equivalent under it
+  const PlanCardTexts card = ComposePlanCardTexts(tier, page.offer ? offer : OfferView{});
+  if (offerPrice_) offerPrice_.Text(card.yearlyPrice);
+  if (offerThen_) offerThen_.Text(page.offer ? card.yearlySecondary : card.yearlyEquivalent);
   if (offerTrial_) {
     // the server's trial; no trial line while it states none (ApplyMethod)
     offerTrial_.Text(0 < tier.yearlyTrialDays
@@ -384,8 +392,13 @@ void Onboarding::ApplyMethod(std::string const& method) {
   plans_.SetCardTermsShown(cardTerms);
   welcomeOffer_.SetCardTermsShown(cardTerms);
   offerLines_.SetCardTermsShown(cardTerms);
-  const Visibility cardOnly = cardTerms ? Visibility::Visible : Visibility::Collapsed;
-  if (offerThen_) offerThen_.Visibility(cardOnly);
+  // the offer's renewal under its first year goes with the card's terms; the
+  // regular year's monthly equivalent stays, as on the plan picker
+  // (cryptopay::YearlyCardSlots)
+  if (offerThen_) {
+    const bool shown = !offerThen_.Text().empty() && (cardTerms || !balance_.offer.active);
+    offerThen_.Visibility(shown ? Visibility::Visible : Visibility::Collapsed);
+  }
   if (offerTrial_) {
     offerTrial_.Visibility(cardTerms && 0 < balance_.tier.yearlyTrialDays ? Visibility::Visible
                                                                          : Visibility::Collapsed);
@@ -406,6 +419,12 @@ void Onboarding::ApplyOfferCta() {
   // the trial only while the server states one
   if (balance_.tier.yearlyTrialDays <= 0) {
     offerCta_.Content(winrt::box_value(Loc("subscribe")));
+    return;
+  }
+  // the offer's button only with an active offer (OfferPageFor); the
+  // regular trial's otherwise
+  if (!OfferPageFor(balance_.offer, balance_.tier).offer) {
+    offerCta_.Content(winrt::box_value(Loc("start_free_trial")));
     return;
   }
   const OfferView& offer = balance_.offer;
@@ -608,11 +627,14 @@ void Onboarding::ShowStep(int step) {
   if (step_ == kOnboardingStepOffer) {
     ApplyPrices();
     if (Sdk().eventsReady()) {
-      const OfferView& offer = balance_.offer;
+      // the price the page shows: the offer's first year, or with no offer
+      // the regular year and no expiry (android's offer page)
+      const OfferPage offerPage = OfferPageFor(balance_.offer, balance_.tier);
       Sdk().events().OfferScreenShown(standalone_ ? standaloneSurface_ : std::string("final_screen"),
                                       balance_.offerExperimentId,
-                                      balance_.offerVariant, balance_.tier.name, offer.firstYear,
-                                      offer.currency, OfferExpiresInSeconds(offer));
+                                      balance_.offerVariant, balance_.tier.name, offerPage.firstCharge,
+                                      offerPage.currency,
+                                      offerPage.offer ? OfferExpiresInSeconds(balance_.offer) : 0);
     }
   }
 
@@ -970,7 +992,7 @@ StackPanel Onboarding::BuildWelcome() {
   tagline.Margin(Thickness{0, 16, 0, 0});
   page.Children().Append(tagline);
 
-  // the plans (the shared picker): room for the halo and the pill, and air
+  // the plans (the shared picker): room for the halo, and air
   // after the tagline
   auto plans = plans_.Build();
   plans.Margin(Thickness{0, 52, 0, 0});

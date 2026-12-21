@@ -895,7 +895,6 @@ var themeLocalTokens = map[string]struct {
 	"ConnectCanvas.cpp:kNotAddedDot":      {"#6B7280", "fill"},   // the dark review's grey: not added is not failed
 	"ConnectCanvas.cpp:kBlobRing":         {"#00000000", "fill"}, // nothing: the connected circles had no ring
 	"CryptoPayViews.cpp:kMark":            {"#FFFFFF", "mark"},   // kMarkOnDark
-	"PlanPicker.cpp:kPillRim":             {"#73F8F8F8", "fill"}, // the off-white #F8F8F8 at 0x73
 	"PlanPicker.cpp:kTrialText":           {"#FFE082", "text"},   // kProGoldLight
 	"ProtocolBoard.cpp:kBadgeFill":        {"#1C1C1C", "fill"},   // CardBrush
 	"Onboarding.cpp:kRouteYou":            {"#E6D6E6F4", "text"}, // WithAlpha(kUrLightBlue, 0xE6)
