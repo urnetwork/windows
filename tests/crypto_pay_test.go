@@ -906,8 +906,10 @@ func TestCryptoPayOnboardingWiring(t *testing.T) {
 		// no trial or renewal wording while a coin is selected (§6.1)
 		"constboolcardTerms=cryptopay::CardTermsShown(method);",
 		"plans_.SetCardTermsShown(cardTerms);welcomeOffer_.SetCardTermsShown(cardTerms);offerLines_.SetCardTermsShown(cardTerms);",
-		// the trial line also needs a trial the server states (stripe_trial_days_test.go)
-		"if(offerThen_)offerThen_.Visibility(cardOnly);if(offerTrial_){offerTrial_.Visibility(cardTerms&&0<balance_.tier.yearlyTrialDays?Visibility::Visible:Visibility::Collapsed);}",
+		// the offer's renewal goes with a coin, the regular year's monthly
+		// equivalent stays (get_pro_next_build_test.go); the trial line also
+		// needs a trial the server states (stripe_trial_days_test.go)
+		"if(offerThen_){constboolshown=!offerThen_.Text().empty()&&(cardTerms||!balance_.offer.active);offerThen_.Visibility(shown?Visibility::Visible:Visibility::Collapsed);}if(offerTrial_){offerTrial_.Visibility(cardTerms&&0<balance_.tier.yearlyTrialDays?Visibility::Visible:Visibility::Collapsed);}",
 		"if(welcomeFinePrint_)welcomeFinePrint_.Visibility(coinOnly);if(offerFinePrint_)offerFinePrint_.Visibility(coinOnly);")
 	// the offer's deadline stays for a coin: only its trial lines go
 	requireCryptoPay(t, "Onboarding::ApplyPrices", body("void Onboarding::ApplyPrices("),
@@ -979,12 +981,13 @@ func TestCryptoPayHidesTrialAndRenewalWordingForACoin(t *testing.T) {
 
 	// the trial and renewal lines are printed only on the cards the rule reaches
 	printedAt := map[string][]string{
-		`"offer_then_regular_price"`:    {"App/OfferCard.cpp", "App/Onboarding.cpp"},
-		`"offer_terms_first_year"`:      {"App/OfferCard.cpp"},
-		`"includes_free_trial_days"`:    {"App/OfferCard.cpp", "App/Onboarding.cpp"},
-		`"offer_timeline_`:              {"App/OfferCard.cpp"},
-		`"plan_terms_yearly"`:           nil,
-		`"plan_terms_first_year_price"`: {"App/OfferCard.cpp"},
+		`"offer_then_regular_price"`:       {"App/OfferCard.cpp", "App/Onboarding.cpp"},
+		`"offer_terms_first_year"`:         {"App/OfferCard.cpp"},
+		`"includes_free_trial_days"`:       {"App/OfferCard.cpp", "App/Onboarding.cpp"},
+		`"offer_timeline_`:                 {"App/OfferCard.cpp"},
+		`"plan_terms_yearly"`:              {"App/OfferCard.cpp"},
+		`"plan_terms_yearly_billed_today"`: {"App/OfferCard.cpp"},
+		`"plan_terms_first_year_price"`:    {"App/OfferCard.cpp"},
 	}
 	for name, code := range authLinkSourceFiles(t) {
 		code = stripComments(code)

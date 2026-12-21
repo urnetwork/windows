@@ -2729,6 +2729,12 @@ winrt::fire_and_forget MainWindow::ShowCryptoPayment() {
   try {
     self->upgradeSheet_ = urnw::UpgradeSheet::CreateForCrypto(Content().XamlRoot(), Sdk(), Balance(),
                                                               urnw::pages::CryptoInvoice());
+    // the paywall impression, once for this opening: the past due notice's
+    // Pay with crypto is a payment that did not go through (the sdk's
+    // payment_failed, as apple's and android's notices send it)
+    if (Sdk().eventsReady()) {
+      Sdk().events().PaywallShown(URNET_PAYWALL_ENTRY_POINT_PAYMENT_FAILED, "", self->balance_.offer.active);
+    }
     co_await self->upgradeSheet_->Dialog().ShowAsync();
     guestSignInRequired = self->upgradeSheet_->GuestSignInRequired();
   } catch (...) {

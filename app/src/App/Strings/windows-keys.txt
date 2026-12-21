@@ -221,7 +221,6 @@ balance_code_transport_error
 balance_code_where_to_buy
 balance_codes_title
 best_available_provider
-best_value
 bittensor
 bittensor_choose_wallet
 bittensor_continue_in_browser
@@ -1222,8 +1221,9 @@ plan_billed_monthly_cancel_anytime
 plan_monthly_equivalent_line
 plan_price_per_month
 plan_price_per_year
-plan_save_percent
 plan_terms_first_year_price
+plan_terms_yearly
+plan_terms_yearly_billed_today
 please_login_to_urnetwork
 plus_amount
 plus_n_more

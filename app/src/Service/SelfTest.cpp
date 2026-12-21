@@ -2988,9 +2988,37 @@ void TestDeviceClock() {
   Check(rounded == L"8 hours", "...to the nearest minute", Narrow(rounded));
   const std::wstring minute = words(Formatter::Icu, 60'000, "en-US");
   Check(minute == L"1 minute", "...one minute in the singular", Narrow(minute));
+  const std::wstring pair = words(Formatter::Icu, (60LL + 12) * 60'000, "en-US");
+  Check(pair == L"1 hour, 12 minutes", "...two units as the language lists units", Narrow(pair));
   const std::wstring mixed = words(Formatter::Icu, (26LL * 60 + 12) * 60'000, "en-US");
-  Check(mixed == L"1 day, 2 hours, 12 minutes",
-        "...days, hours and minutes as the language lists units", Narrow(mixed));
+  Check(mixed == L"1 day, 2 hours",
+        "...at most the two largest units (owner 2026-12-19, \"Two largest units\")", Narrow(mixed));
+  // a clock reset to the epoch: years and months as the calendar counts them
+  // from the device's own date (DeviceClock.h PartsOf)
+  constexpr int64_t kDayMillis = 24LL * 3600 * 1000;
+  const int64_t epochToDecember = dclock::calendar::DaysFromCivil(2026, 12, 21) * kDayMillis;
+  const std::wstring years =
+      dclock::FormatSkewWith(Formatter::Icu, -epochToDecember, "en-US", /*nowMillis=*/0);
+  Check(years == L"56 years, 11 months", "...years and months for a clock years behind", Narrow(years));
+  const std::wstring skipped = dclock::FormatSkewWith(
+      Formatter::Icu, (366LL + 4) * kDayMillis, "en-US",
+      /*nowMillis=*/dclock::calendar::DaysFromCivil(2027, 1, 10) * kDayMillis);
+  Check(skipped == L"1 year, 5 days", "...a zero unit between them left out", Narrow(skipped));
+  // the owner's example, and the units truncated, never rounded up into the
+  // next (apple's formatter read "55 years, 12 months" and "1 day, 24 hours")
+  const int64_t from1971 = dclock::calendar::DaysFromCivil(1971, 1, 1) * kDayMillis;
+  const std::wstring owner = dclock::FormatSkewWith(
+      Formatter::Icu, -(dclock::calendar::DaysFromCivil(2026, 12, 21) * kDayMillis - from1971), "en-US",
+      from1971);
+  Check(owner == L"55 years, 11 months", "...55 years, 11 months for a clock at 1971", Narrow(owner));
+  const std::wstring almost = dclock::FormatSkewWith(
+      Formatter::Icu,
+      (dclock::calendar::DaysFromCivil(2026, 12, 31) * kDayMillis - from1971) + (23LL * 60 + 59) * 60'000,
+      "en-US", from1971);
+  Check(almost == L"55 years, 11 months", "...a minute short of 56 years is not rounded up", Narrow(almost));
+  const std::wstring nearly = words(Formatter::Icu, (24LL * 60 + 23 * 60 + 45) * 60'000, "en-US");
+  Check(nearly == L"1 day, 23 hours", "...1 day, 23 hours and 45 minutes is not 1 day, 24 hours",
+        Narrow(nearly));
   const std::wstring german = words(Formatter::Icu, kEightHours, "de");
   Check(german == L"8 Stunden", "...in the UI language (de)", Narrow(german));
   const std::wstring brazil = words(Formatter::Icu, 2 * kEightHours, "pt-BR");

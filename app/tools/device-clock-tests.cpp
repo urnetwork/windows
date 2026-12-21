@@ -13,6 +13,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+#include <algorithm>
 #include <filesystem>
 #include <format>
 #include <fstream>
@@ -101,20 +102,142 @@ int main(int argc, char** argv) {
   constexpr int64_t kMinute = 60'000;
   constexpr int64_t kEightHours = 8 * 60 * kMinute;
 
-  Case("the skew's parts: days, hours and minutes of its magnitude, to the minute");
+  constexpr int64_t kDay = 24 * 60 * kMinute;
+  namespace calendar = clock::calendar;
+
+  Case("the calendar: days since 1970-01-01 and back, before 1970 too");
   {
+    if (calendar::DaysFromCivil(1970, 1, 1) != 0 || calendar::DaysFromCivil(2000, 3, 1) != 11017 ||
+        calendar::DaysFromCivil(1969, 12, 31) != -1) {
+      Fail("DaysFromCivil is off");
+    }
+    for (const int64_t days : {int64_t{-719468}, int64_t{-1}, int64_t{0}, int64_t{11016},
+                               calendar::DaysFromCivil(2026, 12, 21), calendar::DaysFromCivil(2028, 2, 29)}) {
+      const calendar::Civil civil = calendar::CivilFromDays(days);
+      if (calendar::DaysFromCivil(civil.year, civil.month, civil.day) != days) {
+        Fail(std::format("CivilFromDays({}) = {}-{}-{} does not come back", days, civil.year,
+                         civil.month, civil.day));
+      }
+    }
+    if (calendar::FloorDiv(-1, 1440) != -1 || calendar::FloorDiv(-1440, 1440) != -1 ||
+        calendar::FloorDiv(1439, 1440) != 0) {
+      Fail("FloorDiv does not round down");
+    }
+  }
+
+  Case("the skew's parts: the calendar's years, months, days, hours and minutes from now, to the minute");
+  {
+    const int64_t december = calendar::DaysFromCivil(2026, 12, 21) * kDay + 12 * 60 * kMinute;
     struct Row {
       int64_t skew;
+      int64_t now;
       clock::Parts parts;
     };
-    for (const Row& row : {Row{kEightHours, {0, 8, 0}}, Row{-kEightHours, {0, 8, 0}},
-                           Row{(26 * 60 + 12) * kMinute, {1, 2, 12}},
-                           Row{kEightHours - 29'000, {0, 8, 0}}, Row{kEightHours - 31'000, {0, 7, 59}},
-                           Row{29'999, {0, 0, 0}}, Row{30'000, {0, 0, 1}},
-                           Row{-(400LL * 24 * 60 * kMinute), {400, 0, 0}}}) {
-      if (!(clock::PartsOf(row.skew) == row.parts)) {
-        const clock::Parts got = clock::PartsOf(row.skew);
-        Fail(std::format("PartsOf({}) = {}d {}h {}m", row.skew, got.days, got.hours, got.minutes));
+    for (const Row& row : {
+             Row{kEightHours, december, {0, 0, 0, 8, 0}},
+             Row{-kEightHours, december, {0, 0, 0, 8, 0}},
+             Row{(26 * 60 + 12) * kMinute, december, {0, 0, 1, 2, 12}},
+             Row{kEightHours - 29'000, december, {0, 0, 0, 8, 0}},
+             Row{kEightHours - 31'000, december, {0, 0, 0, 7, 59}},
+             Row{29'999, december, {0, 0, 0, 0, 0}},
+             Row{30'000, december, {0, 0, 0, 0, 1}},
+             // 2026-12-21 noon + 400 days is 2028-01-25 noon
+             Row{-400 * kDay, december, {1, 1, 4, 0, 0}},
+             // a clock reset to the epoch, behind by the days to 2026-12-21
+             Row{-calendar::DaysFromCivil(2026, 12, 21) * kDay, 0, {56, 11, 20, 0, 0}},
+             // a month lands on the next month's last day: January 31 + 28 days
+             Row{28 * kDay, calendar::DaysFromCivil(2027, 1, 31) * kDay, {0, 1, 0, 0, 0}},
+             // a month not yet reached: one minute short of February 15 noon
+             Row{31 * kDay - kMinute, calendar::DaysFromCivil(2027, 1, 15) * kDay + 12 * 60 * kMinute,
+                 {0, 0, 30, 23, 59}},
+             // a year from February 29
+             Row{365 * kDay, calendar::DaysFromCivil(2028, 2, 29) * kDay, {1, 0, 0, 0, 0}},
+             // a device clock before 1970
+             Row{2 * kDay, -kDay, {0, 0, 2, 0, 0}},
+             // the owner's example: a clock at 1971-01-01, 2026-12-21 the real date
+             Row{calendar::DaysFromCivil(2026, 12, 21) * kDay - calendar::DaysFromCivil(1971, 1, 1) * kDay,
+                 calendar::DaysFromCivil(1971, 1, 1) * kDay, {55, 11, 20, 0, 0}},
+         }) {
+      const clock::Parts got = clock::PartsOf(row.skew, row.now);
+      if (!(got == row.parts)) {
+        Fail(std::format("PartsOf({}, {}) = {}y {}mo {}d {}h {}m", row.skew, row.now, got.years,
+                         got.months, got.days, got.hours, got.minutes));
+      }
+    }
+  }
+
+  Case("the words name at most the two largest units that are not zero (owner 2026-12-19)");
+  {
+    using clock::Measure;
+    using clock::Unit;
+    struct Row {
+      clock::Parts parts;
+      std::vector<Measure> want;
+    };
+    for (const Row& row : {
+             Row{{0, 0, 0, 8, 0}, {{8, Unit::Hour}}},
+             Row{{0, 0, 0, 1, 12}, {{1, Unit::Hour}, {12, Unit::Minute}}},
+             Row{{0, 0, 1, 2, 12}, {{1, Unit::Day}, {2, Unit::Hour}}},
+             Row{{55, 11, 3, 4, 5}, {{55, Unit::Year}, {11, Unit::Month}}},
+             Row{{1, 0, 5, 0, 0}, {{1, Unit::Year}, {5, Unit::Day}}},
+             Row{{0, 0, 0, 0, 6}, {{6, Unit::Minute}}},
+             Row{{0, 0, 0, 0, 0}, {{0, Unit::Minute}}},
+         }) {
+      const clock::Measures got = clock::LargestTwo(row.parts);
+      const bool same = got.count == row.want.size() &&
+                        std::equal(row.want.begin(), row.want.end(), got.items.begin());
+      if (!same) {
+        std::string text;
+        for (size_t index = 0; index < got.count; ++index) {
+          text += std::format("{}{}x{}", index ? ", " : "", got.items[index].value,
+                              static_cast<int>(got.items[index].unit));
+        }
+        Fail(std::format("LargestTwo({}y {}mo {}d {}h {}m) = [{}]", row.parts.years, row.parts.months,
+                         row.parts.days, row.parts.hours, row.parts.minutes, text));
+      }
+    }
+    // the rule is constexpr: the window words a snapshot with no allocation of its own
+    static_assert(clock::LargestTwo(clock::PartsOf(8LL * 60 * 60'000, 0)).count == 1);
+  }
+
+  Case("the two units are the skew's own, truncated: never rounded up into the next");
+  {
+    using clock::Measure;
+    using clock::Unit;
+    const int64_t december = calendar::DaysFromCivil(2026, 12, 21) * kDay;
+    struct Row {
+      int64_t skew;
+      int64_t now;
+      Measure first;
+      Measure second;
+      size_t count;
+    };
+    for (const Row& row : {
+             // the owner's three: "8 hours", "1 hour, 12 minutes", "55 years, 11 months"
+             Row{kEightHours, december, {8, Unit::Hour}, {}, 1},
+             Row{72 * kMinute, december, {1, Unit::Hour}, {12, Unit::Minute}, 2},
+             Row{december - calendar::DaysFromCivil(1971, 1, 1) * kDay,
+                 calendar::DaysFromCivil(1971, 1, 1) * kDay, {55, Unit::Year}, {11, Unit::Month}, 2},
+             // 1 day, 23 hours and 45 minutes is "1 day, 23 hours", not "1 day, 24 hours"
+             Row{(24 * 60 + 23 * 60 + 45) * kMinute, december, {1, Unit::Day}, {23, Unit::Hour}, 2},
+             // a minute short of 56 years is 55 years and 11 months, not "55 years, 12 months"
+             // and not 56 years: from 1971-01-01 to 2026-12-31 23:59
+             Row{(calendar::DaysFromCivil(2026, 12, 31) - calendar::DaysFromCivil(1971, 1, 1)) * kDay +
+                     (23 * 60 + 59) * kMinute,
+                 calendar::DaysFromCivil(1971, 1, 1) * kDay, {55, Unit::Year}, {11, Unit::Month}, 2},
+             // a minute short of the next unit stays short of it: never "1 hour", "17 hours"
+             // or "2 days" (only the skew itself is rounded, to the minute, as the sdk does)
+             Row{59 * kMinute, december, {59, Unit::Minute}, {}, 1},
+             Row{2 * kEightHours + 59 * kMinute, december, {16, Unit::Hour}, {59, Unit::Minute}, 2},
+             Row{(2 * 24 * 60 - 1) * kMinute, december, {1, Unit::Day}, {23, Unit::Hour}, 2},
+         }) {
+      const clock::Measures got = clock::LargestTwo(clock::PartsOf(row.skew, row.now));
+      const bool same = got.count == row.count && got.items[0] == row.first &&
+                        (row.count < 2 || got.items[1] == row.second);
+      if (!same) {
+        Fail(std::format("LargestTwo(PartsOf({}, {})) = {} measures: {}x{}, {}x{}", row.skew, row.now,
+                         got.count, got.items[0].value, static_cast<int>(got.items[0].unit),
+                         got.items[1].value, static_cast<int>(got.items[1].unit)));
       }
     }
   }
@@ -344,6 +467,19 @@ int main(int argc, char** argv) {
                            "\"ulistfmt_openForType\"", "kListTypeUnits, kListWidthWide",
                            "::StrFromTimeIntervalW(", "::GetDurationFormatEx("}) {
     if (!Contains(format, part)) Fail(std::string("DeviceClockFormat.cpp does not use ") + part);
+  }
+
+  Case("ICU words the two largest units, years and months among them");
+  if (!Contains(format, "const Measures measures = LargestTwo(PartsOf(skewMillis, nowMillis));")) {
+    Fail("DeviceClockFormat.cpp does not word LargestTwo's measures");
+  }
+  for (const char* unit : {"year", "month", "day", "hour", "minute"}) {
+    const std::string skeleton = std::string("L\"measure-unit/duration-") + unit + " unit-width-full-name\"";
+    if (Count(format, skeleton) != 1) Fail("DeviceClockFormat.cpp has no one skeleton for the " + std::string(unit));
+  }
+  if (!Contains(format, "return FormatSkew(skewMillis, language, NowMillis());") ||
+      !Contains(format, "std::chrono::system_clock::now()")) {
+    Fail("FormatSkew does not count the years and months from this device's clock");
   }
 
   Case("tapping the message opens the date and time settings");
