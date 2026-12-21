@@ -582,6 +582,8 @@
     <ClInclude Include="ProductUpdatesPromptSheet.h" />
     <!-- header-only, WinRT-free: tools/client-limit-notice-tests.cpp runs it -->
     <ClInclude Include="ClientLimitNotice.h" />
+    <!-- header-only, WinRT-free: tools/connect-pill-stack-tests.cpp runs it -->
+    <ClInclude Include="ConnectPillStackPresentation.h" />
     <ClInclude Include="SleepClock.h" />
     <!-- header-only, WinRT-free: tools/remote-feed-tests.cpp runs it -->
     <ClInclude Include="RemoteFeed.h" />

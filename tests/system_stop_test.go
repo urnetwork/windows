@@ -224,8 +224,8 @@ func TestServiceSystemStopSuspendsTheKillSwitchUntilTheUserConnects(t *testing.T
 }
 
 // The status carries the system stop, and the app shows the system stop notice
-// in the kill switch notice's place by the sdk's rule, hiding the kill
-// switch's words, with the store's keys tagged windows.
+// in the kill switch notice's place by the sdk's rule (the connect page's pill
+// stack), hiding the kill switch's words, with the store's keys tagged windows.
 func TestServiceSystemStopNoticeInTheApp(t *testing.T) {
 	protocol := stripComments(readCommonSource(t, "Protocol.h"))
 	provideRequire(t, "Protocol.h", protocol, "bool system_stopped = false;",
@@ -238,21 +238,25 @@ func TestServiceSystemStopNoticeInTheApp(t *testing.T) {
 		`handler = onServiceSystemStopped_;`, `if \(handler\) handler\(st\.system_stopped\);`)
 
 	connect := stripComments(readAppSource(t, "ConnectPage.cpp"))
-	build := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::BuildKillSwitchNotice() {")
-	quitRequireSequence(t, "ConnectPage::BuildKillSwitchNotice", build,
+	build := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::BuildPillStack() {")
+	quitRequireSequence(t, "ConnectPage::BuildPillStack", build,
 		`Sdk\(\)\.SetServiceSystemStoppedHandler\(`,
-		`page\.systemStopped_ = systemStopped;\s*page\.ApplyKillSwitchNotice\(\);`,
-		`systemStopped_ = Sdk\(\)\.ServiceSystemStopped\(\);\s*killSwitchOn_ = Sdk\(\)\.StoredKillSwitch\(\);\s*ApplyKillSwitchNotice\(\);`)
-	apply := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyKillSwitchNotice() {")
-	quitRequireSequence(t, "ConnectPage::ApplyKillSwitchNotice", apply,
-		`urnet::systemStopNoticeVisible\(systemStopped_, status\);`,
-		`urnet::killSwitchNoticeVisible\(killSwitchOn_ && !systemStopped_, status\);`,
-		`ApplyKillSwitchNoticeWords\(\);`,
-		`\(systemStopNotice \|\| killSwitchNotice\) && !w_\.RegionPromptBar\(\)\.IsOpen\(\);`)
-	words := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyKillSwitchNoticeWords() {")
-	quitRequireSequence(t, "ConnectPage::ApplyKillSwitchNoticeWords", words,
-		`"system_stop_notice_outside_app"`, `"kill_switch_notice"`, `killSwitchNoticeText_\.Text\(words\);`,
-		`Loc\("system_stop_notice_outside_app_accessibility"\)`)
+		`page\.systemStopped_ = systemStopped;\s*page\.ApplyPillStack\(\);`,
+		`systemStopped_ = Sdk\(\)\.ServiceSystemStopped\(\);\s*killSwitchOn_ = Sdk\(\)\.StoredKillSwitch\(\);\s*ApplyPillStack\(\);`)
+	// the pill stack (owner, 2026-12-21) applies both rules, the system stop
+	// hiding the kill switch's words, and names windows' words for it
+	apply := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyPillStack() {")
+	quitRequireSequence(t, "ConnectPage::ApplyPillStack", apply,
+		`state\.Platform = urnet::SplitPlatformWindows;`,
+		`state\.KillSwitch = killSwitchOn_;`,
+		`state\.SystemStopped = systemStopped_;`,
+		`urnet::connectPillStackFor\(state\)`,
+		`pillstack::RowsFor\(pills, w_\.RegionPromptBar\(\)\.IsOpen\(\)\)`)
+	presentation := stripComments(readAppSource(t, "ConnectPillStackPresentation.h"))
+	quitRequireSequence(t, "ConnectPillStackPresentation.h kLabelKeys", presentation,
+		`inline constexpr const char\* kLabelKeys\[\] = \{`, `"system_stop_notice_outside_app",`)
+	quitRequireSequence(t, "ConnectPillStackPresentation.h kAccessibilityKeys", presentation,
+		`inline constexpr const char\* kAccessibilityKeys\[\] = \{`, `"system_stop_notice_outside_app_accessibility",`)
 
 	keys, err := os.ReadFile(filepath.Join(repositoryRoot(t), "app", "src", "App", "Strings", "windows-keys.txt"))
 	if err != nil {

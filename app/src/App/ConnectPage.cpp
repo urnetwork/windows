@@ -7,6 +7,7 @@
 #include "DeviceClock.h"
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
+#include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>  // the pill toast's live region
 #include <winrt/Microsoft.UI.Xaml.Documents.h>  // the Advanced row's chip flow
 #include <winrt/Microsoft.UI.Xaml.Media.Animation.h>
 #include <winrt/Microsoft.UI.Xaml.Shapes.h>  // PeerDot Ellipse.Fill
@@ -83,6 +84,21 @@ static_assert(std::string_view(urnet::AdvancedRowReasonNone) == advanced::kReaso
 static_assert(std::string_view(urnet::AdvancedRowReasonUniqueIp) == advanced::kReasonUniqueIp);
 static_assert(std::string_view(urnet::AdvancedRowReasonFixedIpOff) == advanced::kReasonFixedIpOff);
 
+// the pill stack's kinds, icons and tones ConnectPillStackPresentation.h reads,
+// as the sdk names them
+static_assert(std::string_view(urnet::ConnectPillKindMode) == pillstack::kKindMode);
+static_assert(std::string_view(urnet::ConnectPillKindSystemStop) == pillstack::kKindSystemStop);
+static_assert(std::string_view(urnet::ConnectPillKindKillSwitch) == pillstack::kKindKillSwitch);
+static_assert(std::string_view(urnet::ConnectPillKindPostQuantum) == pillstack::kKindPostQuantum);
+static_assert(std::string_view(urnet::ConnectPillIconNone) == pillstack::kIconNone);
+static_assert(std::string_view(urnet::ConnectPillIconQuality) == pillstack::kIconQuality);
+static_assert(std::string_view(urnet::ConnectPillIconSpeed) == pillstack::kIconSpeed);
+static_assert(std::string_view(urnet::ConnectPillIconSwap) == pillstack::kIconSwap);
+static_assert(std::string_view(urnet::ConnectPillIconPostQuantum) == pillstack::kIconPostQuantum);
+static_assert(std::string_view(urnet::ConnectPillToneControl) == pillstack::kToneControl);
+static_assert(std::string_view(urnet::ConnectPillToneStatus) == pillstack::kToneStatus);
+static_assert(std::string_view(urnet::ConnectPillToneNotice) == pillstack::kToneNotice);
+
 namespace {
 // country-code case folding for the dns pill: the sdk recommendation/color
 // lookups are keyed on the lowercase code; ToUpper is the display fallback when
@@ -122,6 +138,7 @@ ConnectPage::ConnectPage(winrt::URnetwork::implementation::MainWindow& window)
 
 ConnectPage::~ConnectPage() {
   if (chartTimer_) chartTimer_.Stop();
+  if (pillToastTimer_) pillToastTimer_.Stop();
 }
 
 void ConnectPage::Initialize() {
@@ -129,7 +146,7 @@ void ConnectPage::Initialize() {
   BuildHero();
   WireDrawerFeeds();
   BuildSlowPill();
-  BuildKillSwitchNotice();
+  BuildPillStack();
   BuildAdvancedRow();
 
   // the '?' at the end of the provide group's header: what providing is
@@ -276,7 +293,9 @@ void ConnectPage::ApplyStrings() {
   w_.PaneBTitle().Text(Loc("activity"));
   w_.PaneCTitle().Text(Loc("client_statistics"));
   if (slowPill_) slowPill_->ApplyStrings();
-  ApplyKillSwitchNoticeWords();
+  // the pill stack's words and names, and the toast's
+  DrawPillStack();
+  ApplyPillToast();
   w_.ConnectionsLabel().Text(Loc("connections"));
   w_.DataUsageLabel().Text(Loc("data_usage"));
   w_.PeersGroupLabel().Text(Loc("network_peers"));
@@ -1489,8 +1508,8 @@ void ConnectPage::ApplyConnectStatus() {
   w_.ConnectButton().IsEnabled(control.Enabled);
   w_.ConnectHero().IsEnabled(control.Enabled);
 
-  // the kill switch notice reads the state this render shows
-  ApplyKillSwitchNotice();
+  // the pill stack reads the state this render shows
+  ApplyPillStack();
 }
 
 // Swap the connect action between its filled and outlined forms. Looked up by
@@ -1984,8 +2003,8 @@ void ConnectPage::BuildSlowPill() {
         if (auto self = weak.get()) {
           auto& page = self->connect();
           if (page.slowPill_) page.slowPill_->SetSuppressed(self->RegionPromptBar().IsOpen());
-          // the kill switch notice hides with the pill
-          page.ApplyKillSwitchNotice();
+          // the pill stack's notices hide with the pill
+          page.ApplyPillStack();
         }
       });
   slowPill_->SetSuppressed(w_.RegionPromptBar().IsOpen());
@@ -2007,8 +2026,8 @@ void ConnectPage::PlaceSlowPill() {
                       : paneCount_ == 2 ? w_.PaneBTitle()
                                         : w_.PaneATitle());
   slowPillPanes_ = paneCount_;
-  // the kill switch notice goes with the pill
-  PlaceKillSwitchNotice();
+  // the pill stack goes with the pill
+  PlacePillStack();
 }
 
 void ConnectPage::ApplyPaneCount(int panes) {
@@ -2020,13 +2039,14 @@ void ConnectPage::ApplyTransportDelay(std::optional<urnw::slow::Reading> const& 
   if (slowPill_) slowPill_->Apply(reading);
 }
 
-// ---- the kill switch notice (owner, 2026-12-07) ------------------------------
+// ---- the pill stack (owner, 2026-12-21; ConnectPillStackPresentation.h) -----
 
-// The notice in the pill's frame (SlowInternetPill.cpp): 30 tall, the pill's
-// fill (black; white in the light theme), in a 1 px outline of amber at 35%,
-// with square corners. With no tunnel before its words, they sit 10 from each
-// side and 4 from the top and the bottom, the outline included, and it keeps
-// the pill's 10 after the header's title.
+// The notices in the pill's frame (SlowInternetPill.cpp), as the kill switch
+// notice has been since 2026-12-07: 30 tall, the pill's fill (black; white in
+// the light theme), in a 1 px outline of amber at 35%, with square corners.
+// With no tunnel before its words, they sit 10 from each side and 4 from the
+// top and the bottom, the outline included, and in the pill's slot the stack
+// keeps the pill's 10 after the header's title.
 constexpr double kKillSwitchNoticeHeight = 30;
 constexpr double kKillSwitchNoticeOutline = 1;
 constexpr double kKillSwitchNoticePaddingX = 9;
@@ -2034,10 +2054,10 @@ constexpr double kKillSwitchNoticePaddingY = 3;
 constexpr double kKillSwitchNoticeMargin = 10;
 constexpr colors::ThemeColor kKillSwitchNoticeFill = colors::kPillFill;
 constexpr uint8_t kKillSwitchNoticeOutlineAlpha = 0x59;
-// Under the pill, 8 below it, at the header's right padding. The pill is
-// centred in the pane header (UrPaneHeaderHeight 40, padding 12; App.xaml), so
-// its bottom is (40 - its height) / 2 above the pane's body.
-constexpr double kKillSwitchNoticeGap = 8;
+// Under the pill, the stack's gap (pillstack::kGap) below it, at the header's
+// right padding. The pill is centred in the pane header (UrPaneHeaderHeight
+// 40, padding 12; App.xaml), so its bottom is (40 - its height) / 2 above the
+// pane's body; while it is down the stack keeps the place it has under it.
 constexpr double kKillSwitchNoticeHeaderHeight = 40;
 constexpr double kKillSwitchNoticeHeaderPadding = 12;
 
@@ -2060,111 +2080,6 @@ std::string ConnectPage::RenderedConnectionStatus() const {
   return urnet::Connecting;
 }
 
-void ConnectPage::BuildKillSwitchNotice() {
-  killSwitchNoticeText_ = Controls::TextBlock();
-  // the pill label's face: the brand body font, 14, semibold, in amber
-  {
-    auto key = winrt::box_value(hstring{L"UrBodyFontFamily"});
-    if (auto app = Application::Current(); app && app.Resources().HasKey(key)) {
-      if (auto family =
-              app.Resources().Lookup(key).try_as<winrt::Microsoft::UI::Xaml::Media::FontFamily>()) {
-        killSwitchNoticeText_.FontFamily(family);
-      }
-    }
-  }
-  killSwitchNoticeText_.FontSize(14);
-  killSwitchNoticeText_.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
-  killSwitchNoticeText_.Foreground(colors::MakeBrush(colors::kUrAmber));
-  killSwitchNoticeText_.VerticalAlignment(VerticalAlignment::Center);
-  killSwitchNoticeText_.TextWrapping(TextWrapping::NoWrap);
-  // a readout: its words are its one element, as the pill's are
-  const hstring label = Loc("kill_switch_notice");
-  killSwitchNoticeText_.Text(label);
-  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(killSwitchNoticeText_, label);
-  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
-      killSwitchNoticeText_, L"acceptance.connect.kill-switch-notice");
-
-  killSwitchNotice_ = Controls::Border();
-  killSwitchNotice_.Child(killSwitchNoticeText_);
-  // grows past 30 with Windows' text size, as the pill does
-  killSwitchNotice_.MinHeight(kKillSwitchNoticeHeight);
-  killSwitchNotice_.Padding(ThicknessHelper::FromLengths(
-      kKillSwitchNoticePaddingX, kKillSwitchNoticePaddingY, kKillSwitchNoticePaddingX,
-      kKillSwitchNoticePaddingY));
-  killSwitchNotice_.Background(colors::MakeBrush(kKillSwitchNoticeFill));
-  killSwitchNotice_.BorderBrush(
-      colors::MakeBrush(colors::WithAlpha(colors::kUrAmber, kKillSwitchNoticeOutlineAlpha)));
-  killSwitchNotice_.BorderThickness(ThicknessHelper::FromUniformLength(kKillSwitchNoticeOutline));
-  // square corners, like the pill's
-  killSwitchNotice_.CornerRadius(CornerRadiusHelper::FromUniformRadius(0));
-  killSwitchNotice_.HorizontalAlignment(HorizontalAlignment::Right);
-  killSwitchNotice_.Visibility(Visibility::Collapsed);
-
-  // it moves between the pill's slot and under the pill as the pill shows
-  if (slowPill_) {
-    slowPill_->Root().RegisterPropertyChangedCallback(
-        UIElement::VisibilityProperty(), [weak = w_.get_weak()](auto const&, auto const&) {
-          if (auto self = weak.get()) self->connect().PlaceKillSwitchNotice();
-        });
-  }
-  // the stored kill switch, and each change a read publishes after
-  // (SdkHost::SetStoredKillSwitchHandler): the handler first, so a change
-  // between the two is not missed
-  auto queue = w_.DispatcherQueue();
-  Sdk().SetStoredKillSwitchHandler([queue, weak = w_.get_weak()](bool killSwitch) {
-    queue.TryEnqueue([weak, killSwitch] {
-      if (auto self = weak.get()) {
-        auto& page = self->connect();
-        page.killSwitchOn_ = killSwitch;
-        page.ApplyKillSwitchNotice();
-      }
-    });
-  });
-  // the service's system stop, and each change of it (owner decision
-  // 2026-12-18): the handler first, as above
-  Sdk().SetServiceSystemStoppedHandler([queue, weak = w_.get_weak()](bool systemStopped) {
-    queue.TryEnqueue([weak, systemStopped] {
-      if (auto self = weak.get()) {
-        auto& page = self->connect();
-        page.systemStopped_ = systemStopped;
-        page.ApplyKillSwitchNotice();
-      }
-    });
-  });
-  systemStopped_ = Sdk().ServiceSystemStopped();
-  killSwitchOn_ = Sdk().StoredKillSwitch();
-  ApplyKillSwitchNotice();
-}
-
-void ConnectPage::ApplyKillSwitchNotice() {
-  if (!killSwitchNotice_) return;
-  // the SDK's rules, over the stored kill switch, the service's system stop and
-  // the status this page renders; the system stop hides the kill switch's
-  // words; hidden with the pill while the can't-reach banner is open
-  const std::string status = RenderedConnectionStatus();
-  const bool systemStopNotice = urnet::systemStopNoticeVisible(systemStopped_, status);
-  const bool killSwitchNotice =
-      urnet::killSwitchNoticeVisible(killSwitchOn_ && !systemStopped_, status);
-  if (killSwitchNoticeShowsSystemStop_ != systemStopNotice) {
-    killSwitchNoticeShowsSystemStop_ = systemStopNotice;
-    ApplyKillSwitchNoticeWords();
-  }
-  const bool visible = (systemStopNotice || killSwitchNotice) && !w_.RegionPromptBar().IsOpen();
-  killSwitchNotice_.Visibility(visible ? Visibility::Visible : Visibility::Collapsed);
-  PlaceKillSwitchNotice();
-}
-
-void ConnectPage::ApplyKillSwitchNoticeWords() {
-  if (!killSwitchNoticeText_) return;
-  const hstring words = Loc(killSwitchNoticeShowsSystemStop_ ? "system_stop_notice_outside_app"
-                                                             : "kill_switch_notice");
-  killSwitchNoticeText_.Text(words);
-  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(
-      killSwitchNoticeText_, killSwitchNoticeShowsSystemStop_
-                                 ? Loc("system_stop_notice_outside_app_accessibility")
-                                 : words);
-}
-
 namespace {
 
 // A placement is a DETACH and then an append, and Parent() is not an answer
@@ -2172,12 +2087,12 @@ namespace {
 // counted the element as a child (the fold doors' FoldIndexOf carries the same
 // warning), and an Append on such an element is the "Element is already the
 // child of another element" crash that took the whole window down at startup -
-// the kill switch notice is placed once from ConnectPage's wire-up and again
+// the kill switch notice was placed once from ConnectPage's wire-up and again
 // from ApplyConnectStatus, and the second placement threw.
 //
-// So the notice's current home is SEARCHED, by identity, over the six panels it
-// can be in (the three panes' bodies, the three slow-pill slots), and identity
-// is the IUnknown view: two accessors of one element can hand out different
+// So the stack's current home is SEARCHED, by identity, over the panels it can
+// be in (the three panes' bodies, the three slow-pill slots), and identity is
+// the IUnknown view: two accessors of one element can hand out different
 // interface pointers, and only that comparison sees through it.
 bool SameElement(IInspectable const& a, IInspectable const& b) {
   if (!a || !b) return false;
@@ -2196,50 +2111,440 @@ uint32_t IndexOfChild(Panel const& panel, UIElement const& child) {
   return kNotAChild;
 }
 
+// Out of every other panel of `homes`, and into `host` unless it is there
+// already: an element left where it is keeps its keyboard focus (the mode
+// pill), and its place is re-read on every status render.
+template <size_t N>
+void Rehome(std::array<Panel, N> const& homes, Panel const& host, UIElement const& element) {
+  for (auto const& home : homes) {
+    if (SameElement(home, host)) continue;
+    const uint32_t index = IndexOfChild(home, element);
+    if (index != kNotAChild) home.Children().RemoveAt(index);
+  }
+  if (host && IndexOfChild(host, element) == kNotAChild) host.Children().Append(element);
+}
+
+// The brand body font, the slow pill's words' face.
+void SetPillFont(TextBlock const& text) {
+  auto key = winrt::box_value(hstring{L"UrBodyFontFamily"});
+  if (auto app = Application::Current(); app && app.Resources().HasKey(key)) {
+    if (auto family =
+            app.Resources().Lookup(key).try_as<winrt::Microsoft::UI::Xaml::Media::FontFamily>()) {
+      text.FontFamily(family);
+    }
+  }
+}
+
+// Words of a pill, on one line, decorative to a screen reader when the pill
+// is one element with its own name.
+TextBlock MakePillText(hstring const& words, double size, winrt::Windows::UI::Text::FontWeight weight,
+                       winrt::Microsoft::UI::Xaml::Media::Brush const& brush) {
+  TextBlock text;
+  SetPillFont(text);
+  text.FontSize(size);
+  text.FontWeight(weight);
+  text.Foreground(brush);
+  text.VerticalAlignment(VerticalAlignment::Center);
+  text.TextWrapping(TextWrapping::NoWrap);
+  text.Text(words);
+  return text;
+}
+
+// One of the mock's line icons, `size` square, stroked in `brush`: its 24 unit
+// drawing (pillstack::IconPath) in a 24 unit box the Viewbox scales, so the
+// stroke scales with it as the svg's does. Path.Data's mini-language has no
+// runtime parser a C++ caller can reach, so a one-element document goes
+// through XamlReader, as ConnectCanvas's ParsePath does. Decorative: the pill
+// is read by its name. Null for no icon.
+FrameworkElement MakePillIcon(pillstack::Icon icon, double size,
+                              winrt::Microsoft::UI::Xaml::Media::Brush const& brush) {
+  namespace media = winrt::Microsoft::UI::Xaml::Media;
+  const wchar_t* data = pillstack::IconPath(icon);
+  if (!data) return nullptr;
+  const std::wstring markup =
+      L"<Path xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Data='" +
+      std::wstring(data) + L"'/>";
+  auto path = winrt::Microsoft::UI::Xaml::Markup::XamlReader::Load(hstring{markup})
+                  .as<winrt::Microsoft::UI::Xaml::Shapes::Path>();
+  path.Stroke(brush);
+  path.StrokeThickness(2);
+  path.StrokeLineJoin(media::PenLineJoin::Round);
+  path.StrokeStartLineCap(media::PenLineCap::Round);
+  path.StrokeEndLineCap(media::PenLineCap::Round);
+  Canvas box;
+  box.Width(24);
+  box.Height(24);
+  box.Children().Append(path);
+  Viewbox view;
+  view.Width(size);
+  view.Height(size);
+  view.Child(box);
+  view.VerticalAlignment(VerticalAlignment::Center);
+  view.IsHitTestVisible(false);
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAccessibilityView(
+      view, winrt::Microsoft::UI::Xaml::Automation::Peers::AccessibilityView::Raw);
+  return view;
+}
+
+// An icon's colour: the gem in Quality's pink, the bolt in Speed's green, the
+// swap and the lock muted (the mock's colours, the palette's tokens).
+winrt::Microsoft::UI::Xaml::Media::Brush PillIconBrush(pillstack::Icon icon) {
+  switch (icon) {
+    case pillstack::Icon::Quality:
+      return colors::MakeBrush(colors::kUrPink);
+    case pillstack::Icon::Speed:
+      return colors::MakeBrush(colors::kProviderGreen);
+    case pillstack::Icon::Swap:
+    case pillstack::Icon::Lock:
+    case pillstack::Icon::None:
+      break;
+  }
+  return colors::MutedBrush();
+}
+
 }  // namespace
 
-void ConnectPage::PlaceKillSwitchNotice() {
-  if (!killSwitchNotice_ || !slowPill_) return;
+void ConnectPage::BuildPillStack() {
+  // one column, right aligned, the rows 6 apart on one right edge
+  pillStack_ = Controls::StackPanel();
+  pillStack_.Orientation(Orientation::Vertical);
+  pillStack_.Spacing(pillstack::kGap);
+  pillStack_.HorizontalAlignment(HorizontalAlignment::Right);
+  pillStack_.Visibility(Visibility::Collapsed);
+
+  // the toast: the other theme's card and words, rounded 14, at the foot of the
+  // stack's pane, a polite live region; a readout nothing opens from
+  pillToastText_ = Controls::TextBlock();
+  SetPillFont(pillToastText_);
+  pillToastText_.FontSize(pillstack::kToastFontSize);
+  pillToastText_.LineHeight(pillstack::kToastLineHeight);
+  pillToastText_.Foreground(colors::MakeBrush(colors::kToastText));
+  pillToastText_.TextWrapping(TextWrapping::Wrap);
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetLiveSetting(
+      pillToastText_, winrt::Microsoft::UI::Xaml::Automation::Peers::AutomationLiveSetting::Polite);
+  pillToast_ = Controls::Border();
+  pillToast_.Child(pillToastText_);
+  pillToast_.Background(colors::MakeBrush(colors::kToastFill));
+  pillToast_.CornerRadius(CornerRadiusHelper::FromUniformRadius(pillstack::kToastRadius));
+  pillToast_.Padding(ThicknessHelper::FromLengths(pillstack::kToastPaddingX, pillstack::kToastPaddingY,
+                                                  pillstack::kToastPaddingX, pillstack::kToastPaddingY));
+  pillToast_.Margin(ThicknessHelper::FromLengths(pillstack::kToastMargin, 0, pillstack::kToastMargin,
+                                                 pillstack::kToastMargin));
+  pillToast_.HorizontalAlignment(HorizontalAlignment::Stretch);
+  pillToast_.VerticalAlignment(VerticalAlignment::Bottom);
+  pillToast_.IsHitTestVisible(false);
+  pillToast_.Visibility(Visibility::Collapsed);
+  // this page has no controller to time it: each toast its own 3 s
+  // (urnet::ConnectPillToastMillis), restarted by the next
+  pillToastTimer_ = w_.DispatcherQueue().CreateTimer();
+  pillToastTimer_.Interval(std::chrono::milliseconds(urnet::ConnectPillToastMillis));
+  pillToastTimer_.IsRepeating(false);
+  pillToastTimer_.Tick([weak = w_.get_weak()](auto const&, auto const&) {
+    if (auto self = weak.get()) {
+      auto& page = self->connect();
+      if (page.pillToastWords_.End(page.pillToastId_)) page.ApplyPillToast();
+    }
+  });
+
+  // it moves between the pill's slot and under the pill as the pill shows
+  if (slowPill_) {
+    slowPill_->Root().RegisterPropertyChangedCallback(
+        UIElement::VisibilityProperty(), [weak = w_.get_weak()](auto const&, auto const&) {
+          if (auto self = weak.get()) self->connect().PlacePillStack();
+        });
+  }
+  // the stored kill switch, and each change a read publishes after
+  // (SdkHost::SetStoredKillSwitchHandler): the handler first, so a change
+  // between the two is not missed
+  auto queue = w_.DispatcherQueue();
+  Sdk().SetStoredKillSwitchHandler([queue, weak = w_.get_weak()](bool killSwitch) {
+    queue.TryEnqueue([weak, killSwitch] {
+      if (auto self = weak.get()) {
+        auto& page = self->connect();
+        page.killSwitchOn_ = killSwitch;
+        page.ApplyPillStack();
+      }
+    });
+  });
+  // the service's system stop, and each change of it (owner decision
+  // 2026-12-18): the handler first, as above
+  Sdk().SetServiceSystemStoppedHandler([queue, weak = w_.get_weak()](bool systemStopped) {
+    queue.TryEnqueue([weak, systemStopped] {
+      if (auto self = weak.get()) {
+        auto& page = self->connect();
+        page.systemStopped_ = systemStopped;
+        page.ApplyPillStack();
+      }
+    });
+  });
+  systemStopped_ = Sdk().ServiceSystemStopped();
+  killSwitchOn_ = Sdk().StoredKillSwitch();
+  ApplyPillStack();
+}
+
+void ConnectPage::ApplyPillStack() {
+  if (!pillStack_) return;
+  // the sdk's rules over what this page shows: the plan, the drawer's mode and
+  // post-quantum switch, the status it renders, the stored kill switch and the
+  // service's system stop
+  urnet::ConnectPillStackState state;
+  state.Platform = urnet::SplitPlatformWindows;
+  state.Pro = w_.isPro();
+  state.WindowType = urnw::WindowTypeFor(SelectedMode());
+  state.PostQuantumEncryption = w_.PostQuantumToggle().IsOn();
+  state.ConnectionStatus = RenderedConnectionStatus();
+  state.KillSwitch = killSwitchOn_;
+  state.SystemStopped = systemStopped_;
+  std::vector<pillstack::Pill> pills;
+  try {
+    if (const std::optional<urnet::ConnectPillList> list = urnet::connectPillStackFor(state)) {
+      for (urnet::ConnectPill const& sdkPill : *list) {
+        pillstack::Pill pill;
+        pill.kind = sdkPill.Kind;
+        pill.visible = sdkPill.Visible;
+        pill.labelKey = sdkPill.LabelKey;
+        pill.tagKey = sdkPill.TagKey;
+        pill.iconId = sdkPill.IconId;
+        pill.trailingIconId = sdkPill.TrailingIconId;
+        pill.accessibilityLabelKey = sdkPill.AccessibilityLabelKey;
+        pill.tappable = sdkPill.Tappable;
+        pill.tone = sdkPill.Tone;
+        pills.push_back(std::move(pill));
+      }
+    }
+  } catch (const std::exception& e) {
+    // no stack rather than a guess at one
+    LogWarn("connect: reading the pill stack failed: {}", e.what());
+  }
+  // the notices hide with the slow pill while the can't-reach banner is open
+  std::vector<pillstack::Row> rows = pillstack::RowsFor(pills, w_.RegionPromptBar().IsOpen());
+  if (rows != pillRows_) {
+    pillRows_ = std::move(rows);
+    DrawPillStack();
+  }
+  PlacePillStack();
+}
+
+void ConnectPage::DrawPillStack() {
+  if (!pillStack_) return;
+  // a click on the mode pill redraws it in the new mode: keyboard focus moves
+  // to the new one rather than leaving the page
+  bool modeFocused = false;
+  if (auto root = pillStack_.XamlRoot()) {
+    if (auto focused = winrt::Microsoft::UI::Xaml::Input::FocusManager::GetFocusedElement(root)) {
+      for (auto const& child : pillStack_.Children()) {
+        if (SameElement(child, focused) && child.try_as<Button>()) modeFocused = true;
+      }
+    }
+  }
+  pillStack_.Children().Clear();
+  for (pillstack::Row const& row : pillRows_) pillStack_.Children().Append(MakePill(row));
+  pillStack_.Visibility(pillRows_.empty() ? Visibility::Collapsed : Visibility::Visible);
+  if (modeFocused) {
+    for (auto const& child : pillStack_.Children()) {
+      if (auto button = child.try_as<Button>()) button.Focus(FocusState::Programmatic);
+    }
+  }
+}
+
+FrameworkElement ConnectPage::MakePill(pillstack::Row const& row) {
+  namespace automation = winrt::Microsoft::UI::Xaml::Automation;
+  using winrt::Windows::UI::Text::FontWeights;
+  const hstring words = Loc(row.labelKey);
+  const hstring name = Loc(row.accessibilityKey);
+
+  if (row.look == pillstack::Look::Notice) {
+    // the kill switch notice's box: the pill label's face, 14, semibold, in
+    // amber, in the pill's frame
+    TextBlock text = MakePillText(words, 14, FontWeights::SemiBold(), colors::MakeBrush(colors::kUrAmber));
+    // a readout: its words are its one element, as the pill's are
+    automation::AutomationProperties::SetName(text, name);
+    if (row.kind == pillstack::kKindKillSwitch) {
+      automation::AutomationProperties::SetAutomationId(text, L"acceptance.connect.kill-switch-notice");
+    }
+    Border notice;
+    notice.Child(text);
+    // grows past 30 with Windows' text size, as the pill does
+    notice.MinHeight(kKillSwitchNoticeHeight);
+    notice.Padding(ThicknessHelper::FromLengths(kKillSwitchNoticePaddingX, kKillSwitchNoticePaddingY,
+                                                kKillSwitchNoticePaddingX, kKillSwitchNoticePaddingY));
+    notice.Background(colors::MakeBrush(kKillSwitchNoticeFill));
+    notice.BorderBrush(colors::MakeBrush(colors::WithAlpha(colors::kUrAmber, kKillSwitchNoticeOutlineAlpha)));
+    notice.BorderThickness(ThicknessHelper::FromUniformLength(kKillSwitchNoticeOutline));
+    notice.CornerRadius(CornerRadiusHelper::FromUniformRadius(0));
+    notice.HorizontalAlignment(HorizontalAlignment::Right);
+    return notice;
+  }
+
+  // the mode and post-quantum pills: the icon, the words, the tag, the swap
+  const bool control = row.look == pillstack::Look::Control;
+  StackPanel line;
+  line.Orientation(Orientation::Horizontal);
+  line.Spacing(control ? pillstack::kControlSpacing : pillstack::kStatusSpacing);
+  line.VerticalAlignment(VerticalAlignment::Center);
+  if (auto icon = MakePillIcon(row.leading, control ? pillstack::kControlIconSize : pillstack::kStatusIconSize,
+                               PillIconBrush(row.leading))) {
+    line.Children().Append(icon);
+  }
+  TextBlock text = control ? MakePillText(words, pillstack::kControlFontSize, FontWeights::SemiBold(),
+                                          colors::TextBrush())
+                           : MakePillText(words, pillstack::kStatusFontSize, FontWeights::Normal(),
+                                          colors::MutedBrush());
+  line.Children().Append(text);
+  if (!row.tagKey.empty()) {
+    // "Auto", muted, after a hairline
+    Border tag;
+    tag.Child(MakePillText(Loc(row.tagKey), pillstack::kTagFontSize, FontWeights::Medium(), colors::MutedBrush()));
+    tag.BorderBrush(colors::MakeBrush(colors::kHairline));
+    tag.BorderThickness(ThicknessHelper::FromLengths(pillstack::kHairline, 0, 0, 0));
+    tag.Padding(ThicknessHelper::FromLengths(pillstack::kTagPaddingLeft, 0, 0, 0));
+    tag.VerticalAlignment(VerticalAlignment::Center);
+    line.Children().Append(tag);
+  }
+  if (auto icon = MakePillIcon(row.trailing, pillstack::kSwapIconSize, PillIconBrush(row.trailing))) {
+    line.Children().Append(icon);
+  }
+
+  if (!row.tappable) {
+    // a readout: its words are read with its name
+    automation::AutomationProperties::SetName(text, name);
+    Border pill;
+    pill.Child(line);
+    pill.MinHeight(control ? pillstack::kControlMinHeight : pillstack::kStatusMinHeight);
+    pill.Padding(ThicknessHelper::FromLengths(
+        control ? pillstack::kControlPaddingX : pillstack::kStatusPaddingX, 0,
+        control ? pillstack::kControlPaddingX : pillstack::kStatusPaddingX, 0));
+    pill.Background(colors::CardBrush());
+    pill.BorderBrush(colors::MakeBrush(colors::kHairline));
+    pill.BorderThickness(ThicknessHelper::FromUniformLength(pillstack::kHairline));
+    pill.CornerRadius(CornerRadiusHelper::FromUniformRadius(0));
+    pill.HorizontalAlignment(HorizontalAlignment::Right);
+    return pill;
+  }
+
+  // the mode pill: one button, read by its one name; the card button's hover
+  // and press, at the stack's square corners and hairline
+  for (auto const& part : line.Children()) {
+    automation::AutomationProperties::SetAccessibilityView(part, automation::Peers::AccessibilityView::Raw);
+  }
+  Button button;
+  if (auto style = rows::Lookup(L"UrCardButtonStyle")) button.Style(style);
+  button.Content(line);
+  button.MinHeight(pillstack::kControlMinHeight);
+  button.Padding(ThicknessHelper::FromLengths(pillstack::kControlPaddingX, 0, pillstack::kControlPaddingX, 0));
+  button.Background(colors::CardBrush());
+  button.BorderBrush(colors::MakeBrush(colors::kHairline));
+  button.BorderThickness(ThicknessHelper::FromUniformLength(pillstack::kHairline));
+  button.CornerRadius(CornerRadiusHelper::FromUniformRadius(0));
+  button.HorizontalAlignment(HorizontalAlignment::Right);
+  button.HorizontalContentAlignment(HorizontalAlignment::Center);
+  button.VerticalContentAlignment(VerticalAlignment::Center);
+  automation::AutomationProperties::SetName(button, name);
+  automation::AutomationProperties::SetAutomationId(button, L"acceptance.connect.mode-pill");
+  button.Click([weak = w_.get_weak()](IInspectable const&, RoutedEventArgs const&) {
+    if (auto self = weak.get()) self->connect().OnModePillClick();
+  });
+  return button;
+}
+
+void ConnectPage::PlacePillStack() {
+  if (!pillStack_ || !slowPill_) return;
   const int panes = slowPillPanes_ != 0 ? slowPillPanes_ : paneCount_;
   Controls::Grid pane = 3 <= panes    ? w_.ConnectPaneC()
                         : panes == 2 ? w_.ConnectPaneB()
                                      : w_.ConnectPaneA();
-  // the 40 px header holds one of the two: under the pill while it is up,
-  // in its slot while it is not
-  const bool underPill = slowPill_->Root().Visibility() == Visibility::Visible;
-  Controls::Panel host = underPill ? Controls::Panel{pane} : SlowPillHost(panes);
-  // out of every panel it can be in, then into the one this render wants (see
-  // SameElement: Parent() cannot be trusted for this, and the append throws on
-  // an element XAML still counts as parented)
+  // the 40 px header holds the pill, or one readout of the stack while the
+  // pill is not up; the rest sits under the header
+  const bool slowPillUp = slowPill_->Root().Visibility() == Visibility::Visible;
+  const bool inSlot = pillstack::InHeaderSlot(pillRows_, slowPillUp);
+  Controls::Panel host = inSlot ? SlowPillHost(panes) : Controls::Panel{pane};
+  // out of every other panel it can be in, then into the one this render wants
+  // (see SameElement: Parent() cannot be trusted for this, and the append
+  // throws on an element XAML still counts as parented)
   const std::array<Panel, 6> homes = {
       SlowPillHost(1), SlowPillHost(2), SlowPillHost(3),
       Panel{w_.ConnectPaneA()}, Panel{w_.ConnectPaneB()}, Panel{w_.ConnectPaneC()}};
-  for (auto const& home : homes) {
-    const uint32_t index = IndexOfChild(home, killSwitchNotice_);
-    if (index != kNotAChild) home.Children().RemoveAt(index);
-  }
-  if (host && IndexOfChild(host, killSwitchNotice_) == kNotAChild) {
-    host.Children().Append(killSwitchNotice_);
-  }
-  if (underPill) {
-    // the pane's body rows, over its content, 8 under the pill
-    Controls::Grid::SetRow(killSwitchNotice_, 1);
-    Controls::Grid::SetRowSpan(
-        killSwitchNotice_,
-        std::max<int32_t>(1, static_cast<int32_t>(pane.RowDefinitions().Size()) - 1));
-    Controls::Canvas::SetZIndex(killSwitchNotice_, 1);
-    killSwitchNotice_.VerticalAlignment(VerticalAlignment::Top);
-    const double pillHeight = std::max(kKillSwitchNoticeHeight, slowPill_->Root().ActualHeight());
-    const double top =
-        std::max(0.0, kKillSwitchNoticeGap - (kKillSwitchNoticeHeaderHeight - pillHeight) / 2);
-    killSwitchNotice_.Margin(ThicknessHelper::FromLengths(0, top, kKillSwitchNoticeHeaderPadding, 0));
+  Rehome(homes, host, pillStack_);
+  const int32_t bodyRows = std::max<int32_t>(1, static_cast<int32_t>(pane.RowDefinitions().Size()) - 1);
+  if (!inSlot) {
+    // the pane's body rows, over its content, the stack's gap under the pill
+    Controls::Grid::SetRow(pillStack_, 1);
+    Controls::Grid::SetRowSpan(pillStack_, bodyRows);
+    Controls::Canvas::SetZIndex(pillStack_, 1);
+    pillStack_.VerticalAlignment(VerticalAlignment::Top);
+    const double pillHeight =
+        slowPillUp ? std::max(kKillSwitchNoticeHeight, slowPill_->Root().ActualHeight()) : kKillSwitchNoticeHeight;
+    const double top = std::max(0.0, pillstack::kGap - (kKillSwitchNoticeHeaderHeight - pillHeight) / 2);
+    pillStack_.Margin(ThicknessHelper::FromLengths(0, top, kKillSwitchNoticeHeaderPadding, 0));
   } else {
     // the pill's slot in the header, after the title as the pill sits
-    Controls::Grid::SetRow(killSwitchNotice_, 0);
-    Controls::Grid::SetRowSpan(killSwitchNotice_, 1);
-    killSwitchNotice_.VerticalAlignment(VerticalAlignment::Center);
-    killSwitchNotice_.Margin(ThicknessHelper::FromLengths(kKillSwitchNoticeMargin, 0, 0, 0));
+    Controls::Grid::SetRow(pillStack_, 0);
+    Controls::Grid::SetRowSpan(pillStack_, 1);
+    pillStack_.VerticalAlignment(VerticalAlignment::Center);
+    pillStack_.Margin(ThicknessHelper::FromLengths(kKillSwitchNoticeMargin, 0, 0, 0));
   }
+  // the toast at the foot of the same pane's body, over its content
+  if (pillToast_) {
+    const std::array<Panel, 3> bodies = {Panel{w_.ConnectPaneA()}, Panel{w_.ConnectPaneB()},
+                                         Panel{w_.ConnectPaneC()}};
+    Rehome(bodies, Panel{pane}, pillToast_);
+    Controls::Grid::SetRow(pillToast_, 1);
+    Controls::Grid::SetRowSpan(pillToast_, bodyRows);
+    Controls::Canvas::SetZIndex(pillToast_, 2);
+  }
+}
+
+void ConnectPage::OnModePillClick() {
+  // the sdk's next window type from the one the drawer holds: Speed from Auto,
+  // Auto from Speed, nothing from Quality, where the pill does not show
+  const std::string next = urnet::connectPillNextWindowType(urnw::WindowTypeFor(SelectedMode()));
+  if (next.empty()) return;
+  SelectorBarItem item{nullptr};
+  const std::array<std::pair<urnw::ConnectionMode, SelectorBarItem>, 3> items = {{
+      {urnw::ConnectionMode::Auto, w_.ModeAutoItem()},
+      {urnw::ConnectionMode::Web, w_.ModeWebItem()},
+      {urnw::ConnectionMode::Streaming, w_.ModeStreamingItem()},
+  }};
+  for (auto const& [mode, modeItem] : items) {
+    if (urnw::WindowTypeFor(mode) == next) item = modeItem;
+  }
+  if (!item) return;
+  // a choice in the drawer, as a click there makes it: the bar shows it, and
+  // the drawer's own handler turns Fixed IP off where it does not apply and
+  // writes the profile (PushPerformanceSettings), its one writer here
+  updatingControls_ = true;
+  w_.ConnectionModeBar().SelectedItem(item);
+  updatingControls_ = false;
+  OnConnectionModeChanged(w_.ConnectionModeBar(), nullptr);
+  ShowPillToast(urnet::connectPillToastKeyFor(next));
+}
+
+void ConnectPage::ShowPillToast(std::string const& toastKey) {
+  if (!pillToast_ || !pillToastTimer_) return;
+  pillToastId_ = pillToastWords_.Show(toastKey);
+  pillToastTimer_.Stop();
+  ApplyPillToast();
+  if (pillToastWords_.key().empty()) return;
+  pillToastTimer_.Start();
+  // a live region speaks only when its peer raises the change
+  if (auto peer = winrt::Microsoft::UI::Xaml::Automation::Peers::FrameworkElementAutomationPeer::
+          CreatePeerForElement(pillToastText_)) {
+    peer.RaiseAutomationEvent(winrt::Microsoft::UI::Xaml::Automation::Peers::AutomationEvents::LiveRegionChanged);
+  }
+}
+
+void ConnectPage::ApplyPillToast() {
+  if (!pillToast_) return;
+  const std::string& toastKey = pillToastWords_.key();
+  if (toastKey.empty()) {
+    pillToast_.Visibility(Visibility::Collapsed);
+    pillToastText_.Text(hstring{});
+    return;
+  }
+  const hstring words = Loc(toastKey);
+  pillToastText_.Text(words);
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(pillToastText_, words);
+  pillToast_.Visibility(Visibility::Visible);
 }
 
 void ConnectPage::WireDrawerFeeds() {
@@ -2680,6 +2985,8 @@ void ConnectPage::SeedConnectControls() {
   // "Strong Anonymization" is the inverse of allowDirect
   w_.StrongAnonToggle().IsOn(!settings.allowDirect);
   w_.PostQuantumToggle().IsOn(settings.postQuantum);
+  // the pill stack shows the mode and post-quantum the drawer holds
+  ApplyPillStack();
   // the blocker is the device's alone: the drawer seed sets it (ResyncDrawer)
   // provide control mode ("manual"/unknown land on Never, the SDK's
   // conservative default case)
@@ -2710,6 +3017,8 @@ void ConnectPage::PushPerformanceSettings() {
   settings.allowDirect = !w_.StrongAnonToggle().IsOn();
   settings.postQuantum = w_.PostQuantumToggle().IsOn();
   Sdk().SetPerformanceSettings(settings);
+  // the pill stack follows the drawer's choice
+  ApplyPillStack();
 }
 
 void ConnectPage::OnConnectionModeChanged(SelectorBar const&,
