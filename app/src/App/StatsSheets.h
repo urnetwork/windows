@@ -167,13 +167,12 @@ class SplitRulesSheet : public std::enable_shared_from_this<SplitRulesSheet> {
   void RenderRules();
   void RenderActivity();
   void OpenEditorForRule(const SplitRule& rule);
-  // routeLocally is the "Route locally" offer: every host value pre-checked,
-  // and the rule it creates is the sdk's route-locally rule
-  // (SdkHost::CreateRouteLocallyRule); the row tap leaves them unchecked and
-  // creates a plain split rule
+  // routeLocally is the "Route locally" offer: every host value pre-checked;
+  // the row tap checks what the sdk's choices check. Either creates a bypass
+  // rule (the hosts routed locally and allowed, the offer's shape).
   void OpenEditorForAction(const BlockActionItem& action, bool routeLocally = false);
   void OpenEditor(std::string ruleId, std::vector<std::string> candidates,
-                  std::set<std::string> selected, bool routeLocally = false);
+                  std::set<std::string> selected);
   void ShowList();
   void ApplyEditor();
 
@@ -204,28 +203,28 @@ class SplitRulesSheet : public std::enable_shared_from_this<SplitRulesSheet> {
       actionTimeLabels_;
   // editor state
   bool editing_ = false;
-  // a new rule from the "Route locally" offer (OpenEditorForAction)
-  bool routeLocally_ = false;
+  // the mode the editor writes: the edited rule's own, bypass for a new one
+  std::string editMode_;
   std::string editRuleId_;
   std::vector<std::string> candidates_;
   std::set<std::string> selected_;
 };
 
-// ---- Per-app split tunnel (Android parity) ---------------------------------
+// ---- Per-app split tunnel (the sdk's AppSplitViewController) ---------------
 // Installed apps with the ruled apps pinned on top in a "Configured" group,
-// each row showing its include/exclude state chip (the same Local chip the
-// split rules sheet uses -- app splits and split rules share the same local
-// language; palette rule: urGreen = included/protected, amber = excluded/
-// local-bypass). A search row filters the list by name/path substring as you
-// type. Each row's combo routes the app through the tunnel, bypasses it, or
-// clears the rule via SdkHost::SetAppRule / RemoveAppRule, which persists a
-// BlockActionOverride and re-drives the split-tunnel driver from
-// getLocalOverrideAppIds.
+// each row showing its mode's chip (the same Local chip the split rules sheet
+// uses -- app splits and split rules share the same local language; palette
+// rule: urGreen = included/pinned/protected, amber = bypassed/local; muted
+// while the mode is not applied). A search row filters the list by name/path
+// substring as you type. Each row's combo offers Default and the platform's
+// modes in the sdk's order (bypass, include, pin), as the sdk's row offers
+// them, and writes through SdkHost::SetAppMode: the sdk's controller while a
+// session runs, the stored rules in the sdk's shape with none.
 //
 // The rules take effect only where the driver loads (SdkHost::CurrentAppSplit,
 // Common/AppSplit.h). While it does not, the summary says per-app split
-// tunneling is not available on this PC and why, no rule can be added, and a
-// rule already set is kept and can only be cleared (AppSplitPresentation.h).
+// tunneling is not available on this PC and why (AppSplitPresentation.h); the
+// sdk's rows add no rule, and keep a rule already set to clear.
 class AppRulesSheet : public std::enable_shared_from_this<AppRulesSheet> {
  public:
   static std::shared_ptr<AppRulesSheet> Create(
@@ -240,12 +239,17 @@ class AppRulesSheet : public std::enable_shared_from_this<AppRulesSheet> {
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
   void RenderList();
   void RefreshRuleState();
+  struct RowControlsUi;
   // one row (labels + state chip slot + rule combo); built once per app path
   // and cached, so search re-renders keep the row's combo state
-  winrt::Microsoft::UI::Xaml::Controls::Grid BuildRow(const InstalledApp& app, int sel);
-  // the stored rule for the app at `path` (true: included), none without one;
-  // the last of several in different cases, as RefreshRuleState reads them
-  std::optional<bool> RuleOf(const std::string& path);
+  winrt::Microsoft::UI::Xaml::Controls::Grid BuildRow(const InstalledApp& app);
+  // the combo index of `mode` in a row (0 is Default)
+  static int ChoiceFor(const RowControlsUi& row, const std::string& mode);
+  // the app's mode in the sdk's reading ("" for none); the last of several
+  // in different cases, as RefreshRuleState reads them
+  std::string ModeOf(const std::string& path) const;
+  // whether the sdk's reading offers `mode` for the app now
+  bool Offers(const std::string& path, const std::string& mode) const;
 
   SdkHost& sdk_;
   // set while a combo is put back to its stored rule, so the selection change
@@ -262,7 +266,7 @@ class AppRulesSheet : public std::enable_shared_from_this<AppRulesSheet> {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock unavailableNote_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock precedenceNote_{nullptr};
   // One built row's controls, keyed by its RowKey: its state chip slot, and its
-  // rule combo with the two rule items the availability gates.
+  // rule combo with an item per mode (the sdk's order) the row's modes gate.
   // RefreshRuleState re-fills the chips + summary and gates the combos in place
   // after a combo change or an availability change (pinned order only re-sorts
   // on the next open)
@@ -270,9 +274,11 @@ class AppRulesSheet : public std::enable_shared_from_this<AppRulesSheet> {
     std::string key;
     winrt::Microsoft::UI::Xaml::Controls::Border chipSlot{nullptr};
     winrt::Microsoft::UI::Xaml::Controls::ComboBox combo{nullptr};
-    winrt::Microsoft::UI::Xaml::Controls::ComboBoxItem includeItem{nullptr};
-    winrt::Microsoft::UI::Xaml::Controls::ComboBoxItem bypassItem{nullptr};
+    std::vector<std::string> modes;
+    std::vector<winrt::Microsoft::UI::Xaml::Controls::ComboBoxItem> modeItems;
   };
+  // the sdk's reading of the rules, as the last render read it
+  AppSplitSheetState state_;
   std::vector<RowControlsUi> rowControls_;
   std::vector<InstalledApp> installed_;
   // built rows keyed by lowercased exe path; RenderList reconciles which of

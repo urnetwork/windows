@@ -875,6 +875,7 @@ bool SdkHost::Initialize() {
     PublishLocalStateReadLocked();
     WatchAppearanceLocked();
     WatchAdvancedLocked();
+    OpenStoredSplitControllersLocked();
     // the SDK's client event queue over this network space: it persists,
     // batches and sends the product events (ClientEvents.h)
     events_ = std::make_unique<ClientEventQueue>(networkSpace_->handle(), appVersion_,
@@ -2152,6 +2153,7 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
       PublishLocalStateReadLocked();
       WatchAppearanceLocked();
       WatchAdvancedLocked();
+      OpenStoredSplitControllersLocked();
       events_ = std::make_unique<ClientEventQueue>(networkSpace_->handle(), appVersion_,
                                                    ClientEventLocale());
       // the new space's re-engagement state, in its own local state dir: the
@@ -4012,60 +4014,6 @@ void SdkHost::AuthLoginWithWallet(const std::string& address, const std::string&
   });
 }
 
-// Invert a BlockActionOverride list into the driver's {paths, allowlist}, the same
-// way the SDK's getLocalOverrideAppIds does: RouteOverride.Local=true => bypass,
-// false => through-tunnel. Android's "inclusions take precedence": if any app is
-// through-tunnel, use ALLOWLIST (keep only those on the tunnel); else DENYLIST
-// (bypass those). App rules only (AppIds present); host rules are ignored here.
-static void ComputeAppSplit(const urnet::BlockActionOverrideList& overrides,
-                            std::vector<std::string>& paths, bool& allowlist) {
-  std::vector<std::string> bypass, tunnel;
-  for (const auto& over : overrides) {
-    if (!over.AppIds || over.AppIds->empty()) continue;
-    // As the sdk derives them: a rule with no route says nothing of the tunnel,
-    // and a pin holds an app to one exit inside it. Counted as through the
-    // tunnel, either kept only its own apps in the tunnel and let all others out.
-    if (!over.RouteOverride) continue;
-    if (over.RouteOverride->Pin && !over.RouteOverride->Local) continue;
-    std::vector<std::string>& dst = over.RouteOverride->Local ? bypass : tunnel;
-    for (const auto& id : *over.AppIds) dst.push_back(id);
-  }
-  if (!tunnel.empty()) { paths = tunnel; allowlist = true; }
-  else { paths = bypass; allowlist = false; }
-}
-
-// Upsert / remove one app rule in a BlockActionOverride list (app rules are keyed
-// by the exe image path in AppIds; host rules with Hosts are left untouched).
-// Shared by the localState_ (offline) and device_ (live) writes.
-static void UrstUpsertAppRule(urnet::BlockActionOverrideList& list,
-                              const std::string& imagePath, bool includeInTunnel) {
-  for (auto& over : list) {
-    if (over.AppIds && !over.AppIds->empty() && over.AppIds->front() == imagePath) {
-      urnet::RouteOverride route;
-      route.Local = !includeInTunnel;
-      over.RouteOverride = route;
-      return;
-    }
-  }
-  urnet::BlockActionOverride over;
-  over.OverrideId = urnet::newId();
-  over.AppIds = urnet::StringList{imagePath};
-  urnet::RouteOverride route;
-  route.Local = !includeInTunnel;
-  over.RouteOverride = route;
-  list.push_back(std::move(over));
-}
-
-static void UrstRemoveAppRule(urnet::BlockActionOverrideList& list,
-                              const std::string& imagePath) {
-  list.erase(std::remove_if(list.begin(), list.end(),
-                            [&](const urnet::BlockActionOverride& over) {
-                              return over.AppIds && !over.AppIds->empty() &&
-                                     over.AppIds->front() == imagePath;
-                            }),
-             list.end());
-}
-
 // "The device says it is on a location" -> the status the UI should see.
 //
 // In an rpc-only session there is no tunnel, so being on a location does NOT
@@ -4375,6 +4323,33 @@ void SdkHost::AdoptAppSplit(const appsplit::State& split) {
     LogInfo("sdkhost: per-app split tunneling is {} on this PC",
             appsplit::ToString(split.availability));
   }
+  // The split tunnel's capabilities follow the driver: the session's
+  // enforcement derives the plan again, and with no session the stored rules'
+  // plan goes to the service again.
+  PostWrite("split capabilities", [this] {
+    std::scoped_lock lock(mutex_);
+    // every open screen, the session's and the stored rules'
+    {
+      std::vector<std::shared_ptr<urnet::SplitRulesViewController>> rules;
+      std::vector<std::shared_ptr<urnet::AppSplitViewController>> apps;
+      {
+        std::scoped_lock drawerLock(drawerMutex_);
+        rules = {splitRulesVc_, storedSplitRulesVc_};
+        apps = {appSplitVc_, storedAppSplitVc_};
+      }
+      for (const auto& vc : rules) {
+        if (vc) vc->setCapabilities(SplitCapabilities());
+      }
+      for (const auto& vc : apps) {
+        if (vc) vc->setCapabilities(SplitCapabilities());
+      }
+    }
+    if (splitEnforcement_) {
+      splitEnforcement_->setCapabilities(SplitCapabilities());
+    } else if (localState_) {
+      if (auto list = localState_->getBlockActionOverrides()) PushStoredSplitPlan(*list);
+    }
+  });
   std::function<void()> tell;
   {
     std::scoped_lock lock(appSplitHandlerMutex_);
@@ -5375,14 +5350,29 @@ bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {
       // log feedback uploads (SystemProxy.h): this process is the one that
       // can read the user's setting.
       cfg.system_proxy = ReadUserProxyKind();
-      // Seed split tunneling from the persisted per-app overrides so the driver is
-      // correct at tunnel-up (device_ isn't connected yet - read the app LocalState).
-      // PushLocalOverrideAppsToDriver re-applies it live once the device is up.
+      // The split rules in the shared model's shapes before any device reads
+      // them (sdk MigrateSplitTunnelRules: once per start, before the device,
+      // idempotent; Windows' stored rules keep every byte and get no default).
+      // Then the tunnel starts with the plan the sdk derives from the stored
+      // rules (device_ isn't connected yet); the session's enforcement sends
+      // each later one once the device is up (SubscribeDrawer).
       if (localState_) {
+        try {
+          localState_->migrateSplitTunnelRules(SplitCapabilities(), std::nullopt);
+        } catch (const std::exception& e) {
+          LogWarn("sdkhost: split rules migration failed: {}", e.what());
+        }
         static std::atomic<bool> logged{false};
         if (auto ov = ReadSdkList(logged, "getBlockActionOverrides (local seed)",
-                               [&] { return localState_->getBlockActionOverrides(); }))
-          ComputeAppSplit(*ov, cfg.excluded_app_paths, cfg.allowlist_mode);
+                                  [&] { return localState_->getBlockActionOverrides(); })) {
+          if (auto plan = urnet::newSplitTunnelPlan(*ov, SplitCapabilities())) {
+            const splitadapter::ServiceRules rules = splitadapter::RulesOf(*plan);
+            cfg.excluded_app_paths = rules.paths;
+            cfg.allowlist_mode = rules.allowlist;
+            cfg.pinned_app_paths = rules.pinned;
+            cfg.bypass_routes = rules.bypassRoutes;
+          }
+        }
       }
 
       // Pending is durable BEFORE the service starts. If this process dies
@@ -6177,27 +6167,10 @@ void SdkHost::SubscribeDrawer() {
   // "N new" pending count -- the sheet just reports scroll and renders its rows.
   contractDetailsVc_ = device_->openClientContractDetailsViewController();
 
-  // Offline reconcile: the app LocalState is the source of truth for per-app rules;
-  // on connect merge them into the device (which also holds host rules) so the live
-  // tunnel matches what the user configured while disconnected. Host rules are kept.
-  if (localState_) {
-    try {
-      if (auto local = localState_->getBlockActionOverrides()) {
-        auto merged = device_->getBlockActionOverrides();
-        if (!merged) merged = urnet::BlockActionOverrideList{};
-        merged->erase(std::remove_if(merged->begin(), merged->end(),
-                                     [](const urnet::BlockActionOverride& o) {
-                                       return o.AppIds && !o.AppIds->empty();
-                                     }),
-                      merged->end());
-        for (const auto& o : *local)
-          if (o.AppIds && !o.AppIds->empty()) merged->push_back(o);
-        device_->setBlockActionOverrides(merged);
-      }
-    } catch (const std::exception& e) {
-      LogWarn("sdkhost: merge offline app rules failed: {}", e.what());
-    }
-  }
+  // The stored rules reach the device without a merge here: the DeviceRemote
+  // queues the LocalState's rules, the ones set while disconnected included,
+  // at its construction and saves what the device reports back
+  // (device_remote_saved_settings.go).
 
   // throughput points feed the three transfer charts
   presentationSubs_.push_back(
@@ -6213,12 +6186,48 @@ void SdkHost::SubscribeDrawer() {
       blockVc_->addBlockActionsListener([this] { PublishBlockActions(); }));
   presentationSubs_.push_back(
       blockVc_->addBlockActionStatsListener([this] { PublishBlockStats(); }));
-  presentationSubs_.push_back(device_->addBlockActionOverridesChangeListener(
-      [this](std::optional<urnet::BlockActionOverrideList>) { PublishSplitRules(); }));
-  // ...and the apps those rules name re-drive the split-tunnel driver, when the
-  // controller says a set of them changed
-  presentationSubs_.push_back(blockVc_->addLocalOverrideAppIdsListener(
-      [this] { PushLocalOverrideAppsToDriver(); }));
+  // The host split rules screen and the inspector's quick actions: the sdk's
+  // SplitRulesViewController, which reads the rules and every rule shape.
+  {
+    auto rulesVc = std::make_shared<urnet::SplitRulesViewController>(
+        device_->openSplitRulesViewController());
+    rulesVc->setCapabilities(SplitCapabilities());
+    presentationSubs_.push_back(rulesVc->addListener(
+        [this](std::optional<urnet::SplitRulesSnapshot>) { PublishSplitRules(); }));
+    rulesVc->start();
+    std::scoped_lock drawerLock(drawerMutex_);
+    splitRulesVc_ = std::move(rulesVc);
+  }
+  // The App split rules sheet: the sdk's AppSplitViewController. Its changes
+  // reach the sheet through the app split handler, as the driver's
+  // availability does.
+  {
+    auto appVc = std::make_shared<urnet::AppSplitViewController>(
+        device_->openAppSplitViewController());
+    appVc->setCapabilities(SplitCapabilities());
+    presentationSubs_.push_back(appVc->addListener([this](std::optional<urnet::AppSplitSnapshot>) {
+      std::function<void()> tell;
+      {
+        std::scoped_lock lock(appSplitHandlerMutex_);
+        tell = onAppSplit_;
+      }
+      if (tell) tell();
+    }));
+    appVc->start();
+    std::scoped_lock drawerLock(drawerMutex_);
+    appSplitVc_ = std::move(appVc);
+  }
+  // The split tunnel's enforcement (sdk SplitTunnelEnforcement): the sdk
+  // derives the plan from the rules and this PC's capabilities and hands each
+  // one to the adapter, which sends it to the service (the driver, the
+  // firewall, the pin lookup). The first comes at once.
+  splitEnforcement_ = device_->openSplitTunnelEnforcement();
+  splitEnforcement_->setCapabilities(SplitCapabilities());
+  splitEnforcement_->setAdapter([this](std::optional<urnet::SplitTunnelPlan> plan) {
+    // a change of the host rules comes as a plan too (HostRulesChanged), with
+    // its bypass host routes
+    if (plan) ApplySplitPlan(*plan);
+  });
   // the DNS editor's live lookups, the routing decisions' twin, while the
   // editor shows (SetDnsLookupsShown); the open seeds its own list
   if (dnsLookupsShown_.load()) OpenDnsLookupsLocked();
@@ -6377,7 +6386,6 @@ void SdkHost::SubscribeDrawer() {
   PublishBlockActions();
   PublishBlockStats();
   PublishSplitRules();
-  PushLocalOverrideAppsToDriver();  // seed the driver once the device + service are up
   if (onDnsSettings_) onDnsSettings_(device_->getDnsResolverSettings());
   if (onDnsStatus_) onDnsStatus_(device_->getDnsResolverStatus());
   if (onBlockerEnabled_) onBlockerEnabled_(device_->getBlockerEnabled());
@@ -7049,6 +7057,9 @@ void SdkHost::PublishContractRows() {
 void SdkHost::PublishBlockActions() {
   if (!blockVc_) return;
   std::vector<BlockActionItem> items;
+  // the sdk's actions by row id, for the split rules controller's editor and
+  // quick actions, which take the action itself
+  std::unordered_map<std::string, urnet::BlockAction> byId;
   static std::atomic<bool> logged{false};
   if (auto list = ReadSdkList(logged, "getBlockActions",
                            [&] { return blockVc_->getBlockActions(); })) {
@@ -7076,6 +7087,7 @@ void SdkHost::PublishBlockActions() {
       item.offersRouteLocal = it->OffersRouteLocal;
       item.packetCount = it->PacketCount;
       item.byteCount = it->ByteCount;
+      byId[item.id] = *it;
       items.push_back(std::move(item));
     }
   }
@@ -7083,6 +7095,7 @@ void SdkHost::PublishBlockActions() {
   {
     // the sdk re-emits per routing decision; only publish when the list changed
     std::scoped_lock lock(drawerMutex_);
+    lastBlockActionsById_ = std::move(byId);
     changed = items != lastBlockActions_;
     if (changed) lastBlockActions_ = items;
   }
@@ -7107,45 +7120,31 @@ void SdkHost::PublishBlockStats() {
 }
 
 void SdkHost::PublishSplitRules() {
-  if (!device_) return;
+  // The sdk's rows, newest first: every host rule with its mode. The per-app
+  // rules are the App split rules sheet's.
+  const auto controller = SplitRulesController();
+  if (!controller) return;
   std::vector<SplitRule> rules;
-  std::vector<HostRule> hostRules;
-  static std::atomic<bool> logged{false};
-  if (auto list = ReadSdkList(logged, "getBlockActionOverrides (split rules)",
-                           [&] { return device_->getBlockActionOverrides(); })) {
-    rules.reserve(list->size());
-    hostRules.reserve(list->size());
-    for (const auto& over : *list) {
-      if (!over.OverrideId) continue;
-      SplitRule rule;
-      rule.overrideId = *over.OverrideId;
-      if (over.Hosts) rule.hosts = *over.Hosts;
-      rule.routeLocal = over.RouteOverride && over.RouteOverride->Local;
-      rules.push_back(std::move(rule));
-      // the full-fidelity twin for the inspector's quick actions. App-keyed
-      // overrides carry no hosts, so they can never match a connection and
-      // are noise here (CurrentAppRules is their surface).
-      if (over.Hosts && !over.Hosts->empty()) {
-        HostRule hostRule;
-        hostRule.overrideId = *over.OverrideId;
-        hostRule.hosts = *over.Hosts;
-        hostRule.hasBlockOverride = over.BlockOverride.has_value();
-        hostRule.block = over.BlockOverride && over.BlockOverride->Block;
-        hostRule.hasRouteOverride = over.RouteOverride.has_value();
-        hostRule.routeLocal = over.RouteOverride && over.RouteOverride->Local;
-        hostRules.push_back(std::move(hostRule));
+  try {
+    if (auto snapshot = controller->getSnapshot(); snapshot && snapshot->Rules) {
+      rules.reserve(snapshot->Rules->size());
+      for (const auto& row : *snapshot->Rules) {
+        SplitRule rule;
+        rule.overrideId = row.RuleId;
+        if (row.Hosts) rule.hosts = *row.Hosts;
+        rule.mode = row.Mode;
+        rules.push_back(std::move(rule));
       }
     }
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: read split rules failed: {}", e.what());
+    return;
   }
   bool changed = false;
   {
     std::scoped_lock lock(drawerMutex_);
     changed = rules != lastSplitRules_;
     if (changed) lastSplitRules_ = rules;
-    // NOT gated on `changed`: the SplitRule projection drops the kind/value
-    // fields, so a value flip (block <-> allow) is invisible to it but is the
-    // quick actions' whole state.
-    if (hostRules != lastHostRules_) lastHostRules_ = hostRules;
   }
   if (changed && onSplitRules_) onSplitRules_(std::move(rules));
 }
@@ -7358,36 +7357,110 @@ std::string SdkHost::StayingExtenderIp() {
   }
 }
 
-void SdkHost::PushLocalOverrideAppsToDriver() {
-  if (!blockVc_) return;
-  // The controller's sets, which it derives from each report of the rules before
-  // it tells. Not the device's: a DeviceRemote getter answers its last read and
-  // starts the next, so the push that answered a change sent the sets from
-  // before it, and a session's first push sent none.
-  //
-  // getLocalOverrideAppIds() already inverts: Included = Local (bypass), Excluded =
-  // remote (through the tunnel). Android's "inclusions take precedence": any through-
-  // tunnel app => ALLOWLIST with the tunnel set; else DENYLIST with the bypass set.
-  //
-  // One push at a time, read and sent: the session's first one and a change's run
-  // on different threads, and the one that ends last has the newest sets.
-  std::scoped_lock pushLock(appSplitPushMutex_);
-  std::vector<std::string> paths;
-  bool allowlist = false;
-  try {
-    if (auto ids = blockVc_->getLocalOverrideAppIds()) {
-      if (ids->Excluded && !ids->Excluded->empty()) {
-        paths = *ids->Excluded;   // through-tunnel apps => allowlist keep-set
-        allowlist = true;
-      } else if (ids->Included) {
-        paths = *ids->Included;   // bypass apps => denylist redirect-set
-      }
-    }
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: read local override app ids failed: {}", e.what());
-    return;
+urnet::SplitTunnelCapabilities SdkHost::SplitCapabilities() const {
+  // The sdk's matrix for Windows (NewSplitTunnelCapabilities), and what only
+  // this PC knows: whether the split-tunnel driver loads (the service's word,
+  // CurrentAppSplit) and the app's own images, never in a rule or a set.
+  auto capabilities = urnet::newSplitTunnelCapabilities(urnet::SplitPlatformWindows, 0);
+  urnet::SplitTunnelCapabilities caps = capabilities ? *capabilities : urnet::SplitTunnelCapabilities{};
+  // App pins stay off (the sdk's matrix): the service's flow-owner lookup
+  // reads the connection tables about once a second, so most new TCP flows of
+  // a pinned app would miss it and leave unpinned. They need the driver to
+  // name each flow's process as it opens.
+  const appsplit::State split = CurrentAppSplit();
+  if (split.availability == appsplit::Availability::Unavailable) {
+    caps.AppSplitAvailability = urnet::SplitAvailabilityUnavailable;
+    caps.AppSplitUnavailableReason = appsplit::ToString(split.reason);
+  } else if (split.availability == appsplit::Availability::Available) {
+    caps.AppSplitAvailability = urnet::SplitAvailabilityAvailable;
   }
-  if (service_.IsConnected()) service_.SetSplitTunnel(paths, allowlist);
+  urnet::StringList self;
+  wchar_t image[MAX_PATH];
+  const DWORD n = ::GetModuleFileNameW(nullptr, image, MAX_PATH);
+  if (0 < n && n < MAX_PATH) {
+    const std::filesystem::path dir = std::filesystem::path(std::wstring(image, n)).parent_path();
+    self.push_back(Narrow((dir / L"URnetwork.exe").wstring()));
+    self.push_back(Narrow((dir / L"urnetworkd.exe").wstring()));
+  }
+  caps.SelfAppIds = std::move(self);
+  return caps;
+}
+
+void SdkHost::ApplySplitPlan(const urnet::SplitTunnelPlan& plan) {
+  // One send at a time, the newest last: the session's enforcement and an
+  // offline change run on different threads.
+  std::scoped_lock pushLock(appSplitPushMutex_);
+  const splitadapter::ServiceRules rules = splitadapter::RulesOf(plan);
+  proto::SetSplitTunnel message;
+  message.excluded_app_paths = rules.paths;
+  message.allowlist_mode = rules.allowlist;
+  message.pinned_app_paths = rules.pinned;
+  message.bypass_routes = rules.bypassRoutes;
+  if (service_.IsConnected()) service_.SetSplitTunnel(message);
+}
+
+void SdkHost::PushStoredSplitPlan(const urnet::BlockActionOverrideList& overrides) {
+  // With no session there is no enforcement to derive the plan: the sdk
+  // derives it from the stored rules the same way.
+  const auto plan = urnet::newSplitTunnelPlan(overrides, SplitCapabilities());
+  if (plan) ApplySplitPlan(*plan);
+}
+
+void SdkHost::OpenStoredSplitControllersLocked() {
+  // the last space's first, by their own close (no device closes them)
+  std::shared_ptr<urnet::SplitRulesViewController> oldRules;
+  std::shared_ptr<urnet::AppSplitViewController> oldApps;
+  {
+    std::scoped_lock drawerLock(drawerMutex_);
+    oldRules = std::move(storedSplitRulesVc_);
+    oldApps = std::move(storedAppSplitVc_);
+  }
+  storedSplitSubs_.clear();
+  try {
+    if (oldRules) oldRules->close();
+    if (oldApps) oldApps->close();
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: close stored split screens failed: {}", e.what());
+  }
+  if (!localState_) return;
+  try {
+    auto rulesVc =
+        std::make_shared<urnet::SplitRulesViewController>(localState_->openSplitRulesViewController());
+    auto appsVc =
+        std::make_shared<urnet::AppSplitViewController>(localState_->openAppSplitViewController());
+    rulesVc->setCapabilities(SplitCapabilities());
+    appsVc->setCapabilities(SplitCapabilities());
+    storedSplitSubs_.push_back(rulesVc->addListener([this](std::optional<urnet::SplitRulesSnapshot>) {
+      PublishSplitRules();
+      OnStoredSplitRulesChanged();
+    }));
+    storedSplitSubs_.push_back(appsVc->addListener([this](std::optional<urnet::AppSplitSnapshot>) {
+      std::function<void()> tell;
+      {
+        std::scoped_lock lock(appSplitHandlerMutex_);
+        tell = onAppSplit_;
+      }
+      if (tell) tell();
+      OnStoredSplitRulesChanged();
+    }));
+    rulesVc->start();
+    appsVc->start();
+    std::scoped_lock drawerLock(drawerMutex_);
+    storedSplitRulesVc_ = std::move(rulesVc);
+    storedAppSplitVc_ = std::move(appsVc);
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: open stored split screens failed: {}", e.what());
+  }
+}
+
+void SdkHost::OnStoredSplitRulesChanged() {
+  // A change made with no session reaches the service's floor now; a
+  // session's own enforcement sends its plans itself.
+  PostWrite("stored split plan", [this] {
+    std::scoped_lock lock(mutex_);
+    if (splitEnforcement_ || !localState_) return;
+    if (auto list = localState_->getBlockActionOverrides()) PushStoredSplitPlan(*list);
+  });
 }
 
 void SdkHost::ClearDrawer(bool sessionEnding) {
@@ -7498,11 +7571,6 @@ void SdkHost::CurrentBlockCounts(int64_t& allowed, int64_t& blocked) {
 std::vector<SplitRule> SdkHost::CurrentSplitRules() {
   std::scoped_lock lock(drawerMutex_);
   return lastSplitRules_;
-}
-
-std::vector<HostRule> SdkHost::CurrentHostRules() {
-  std::scoped_lock lock(drawerMutex_);
-  return lastHostRules_;
 }
 
 std::optional<urnet::DnsResolverSettings> SdkHost::CurrentDnsSettings() {
@@ -9105,44 +9173,6 @@ void SdkHost::ApplyTransportSettings(TransportSettingsKind kind,
   });
 }
 
-std::string SdkHost::CreateSplitRule(const std::vector<std::string>& hosts) {
-  urnet::RouteOverride route;
-  route.Local = true;
-  return PostRuleCreate("create split rule", hosts, [route](urnet::BlockActionOverride& over) {
-    over.RouteOverride = route;
-  });
-}
-
-std::string SdkHost::CreateRouteLocallyRule(const std::vector<std::string>& hosts) {
-  // the sdk's shape for the offer's rule, on the id and hosts PostRuleCreate
-  // gives it; nothing here decides the route or the allow
-  return PostRuleCreate("create route locally rule", hosts, [](urnet::BlockActionOverride& over) {
-    if (!over.OverrideId) return;
-    if (auto rule = urnet::newRouteLocallyOverride(*over.OverrideId, over.Hosts)) over = *rule;
-  });
-}
-
-std::string SdkHost::CreateTunnelRule(const std::vector<std::string>& hosts) {
-  // CreateSplitRule's mirror: Local=false keeps the hosts INSIDE the tunnel.
-  // Pin=false, because a pin is exit placement, not membership (see the
-  // header) - a pinned "rule" would not answer "why is this not tunnelled".
-  urnet::RouteOverride route;
-  route.Local = false;
-  route.Pin = false;
-  return PostRuleCreate("create tunnel rule", hosts, [route](urnet::BlockActionOverride& over) {
-    over.RouteOverride = route;
-  });
-}
-
-std::string SdkHost::CreateBlockRule(const std::vector<std::string>& hosts, bool block) {
-  urnet::BlockOverride blockOverride;
-  blockOverride.Block = block;
-  return PostRuleCreate("create block rule", hosts,
-                        [blockOverride](urnet::BlockActionOverride& over) {
-                          over.BlockOverride = blockOverride;
-                        });
-}
-
 void SdkHost::PostWrite(const char* what, std::function<void()> job) {
   // refused only once the quit or the destructor stopped the worker
   if (!writer_.Post(std::move(job))) LogInfo("sdkhost: '{}' dropped: the app is quitting", what);
@@ -9153,135 +9183,152 @@ void SdkHost::PostFileWork(const char* what, std::function<void()> job) {
   if (!fileWorker_.Post(std::move(job))) LogInfo("sdkhost: '{}' dropped: the app is quitting", what);
 }
 
-std::string SdkHost::PostRuleCreate(const char* what, const std::vector<std::string>& hosts,
-                                    std::function<void(urnet::BlockActionOverride&)> shape) {
-  // The id is the caller's at once, for its undo, which removes by id: it is
-  // minted here, not by the device. With no session or no hosts nothing is
-  // written, as before; a write that throws later leaves no rule, and an undo
-  // of it removes nothing.
-  if (!HasSession() || hosts.empty()) return {};
-  std::string overrideId;
+std::shared_ptr<urnet::SplitRulesViewController> SdkHost::SplitRulesController() {
+  std::scoped_lock lock(drawerMutex_);
+  // the session's while it runs, the stored rules' otherwise
+  return splitRulesVc_ ? splitRulesVc_ : storedSplitRulesVc_;
+}
+
+std::shared_ptr<urnet::AppSplitViewController> SdkHost::AppSplitController() {
+  std::scoped_lock lock(drawerMutex_);
+  return appSplitVc_ ? appSplitVc_ : storedAppSplitVc_;
+}
+
+std::optional<urnet::BlockAction> SdkHost::BlockActionFor(const std::string& actionId) {
+  std::scoped_lock lock(drawerMutex_);
+  if (auto it = lastBlockActionsById_.find(actionId); it != lastBlockActionsById_.end())
+    return it->second;
+  return std::nullopt;
+}
+
+SplitQuickActionsState SdkHost::QuickActionsFor(const std::string& actionId) {
+  SplitQuickActionsState out;
+  const auto controller = SplitRulesController();
+  const auto action = BlockActionFor(actionId);
+  if (!controller || !action) return out;
   try {
-    overrideId = urnet::newId();
+    const auto actions = controller->quickActionsFor(*action);
+    if (!actions) return out;
+    auto read = [](const std::optional<urnet::SplitQuickAction>& a) {
+      SplitQuickActionState state;
+      if (!a) return state;
+      state.enabled = a->Enabled;
+      state.active = a->Active;
+      state.label = a->Label;
+      return state;
+    };
+    out.block = read(actions->Block);
+    out.route = read(actions->Route);
   } catch (const std::exception& e) {
-    LogWarn("sdkhost: {} failed: {}", what, e.what());
-    return {};
+    LogWarn("sdkhost: read quick actions failed: {}", e.what());
   }
-  PostWrite(what, [this, what, hosts, overrideId, shape = std::move(shape)] {
-    std::scoped_lock lock(mutex_);
-    if (!device_) return;
+  return out;
+}
+
+std::shared_ptr<std::string> SdkHost::RunQuickAction(const std::string& actionId, bool blockKind) {
+  auto created = std::make_shared<std::string>();
+  // the action as the feed shows it now: the next push may age it out
+  const std::optional<urnet::BlockAction> action = BlockActionFor(actionId);
+  PostWrite("split quick action", [this, created, action, blockKind] {
+    const auto controller = SplitRulesController();
+    if (!controller || !action) return;
     try {
-      urnet::BlockActionOverride over;
-      over.OverrideId = overrideId;
-      over.Hosts = hosts;
-      shape(over);
-      device_->addBlockActionOverride(over);
+      *created = controller->runQuickAction(
+          *action, blockKind ? urnet::SplitQuickKindBlock : urnet::SplitQuickKindRoute);
     } catch (const std::exception& e) {
-      LogWarn("sdkhost: {} failed: {}", what, e.what());
+      LogWarn("sdkhost: split quick action failed: {}", e.what());
     }
-    PublishSplitRules();
   });
-  return overrideId;
+  return created;
 }
 
-void SdkHost::RemoveBlockRule(const std::string& overrideId) {
-  // by id, kind-agnostic: see the header declaration
-  RemoveSplitRule(overrideId);
-}
-
-void SdkHost::UpdateSplitRule(const std::string& overrideId,
-                              const std::vector<std::string>& hosts) {
-  PostWrite("update split rule", [this, overrideId, hosts] {
-    // empty selection removes the rule
-    if (hosts.empty()) {
-      RemoveSplitRuleOnWriter(overrideId);
-      return;
-    }
-    std::scoped_lock lock(mutex_);
-    if (!device_) return;
+void SdkHost::UndoSplitRule(std::shared_ptr<std::string> createdRuleId) {
+  // after the create on the same ordered worker, so its id is there
+  PostWrite("undo split rule", [this, createdRuleId] {
+    const auto controller = SplitRulesController();
+    if (!controller || !createdRuleId || createdRuleId->empty()) return;
     try {
-      // rebuild the full override list with the rule's hosts replaced
-      auto list = device_->getBlockActionOverrides();
-      if (!list) return;
-      bool found = false;
-      for (auto& over : *list) {
-        if (over.OverrideId && *over.OverrideId == overrideId) {
-          over.Hosts = hosts;
-          found = true;
-          break;
+      controller->removeRule(*createdRuleId);
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: undo split rule failed: {}", e.what());
+    }
+  });
+}
+
+SplitEditorChoicesState SdkHost::EditorChoicesFor(const std::string& actionId) {
+  SplitEditorChoicesState out;
+  const auto controller = SplitRulesController();
+  const auto action = BlockActionFor(actionId);
+  if (!controller || !action) return out;
+  try {
+    if (auto choices = controller->editorChoicesFor(*action)) {
+      // the exact hosts, then the "*." choices the sdk offers beside them
+      if (choices->Hosts) out.hosts = *choices->Hosts;
+      if (choices->WildcardChoices) {
+        for (const auto& wildcard : *choices->WildcardChoices) {
+          if (std::find(out.hosts.begin(), out.hosts.end(), wildcard) == out.hosts.end())
+            out.hosts.push_back(wildcard);
         }
       }
-      if (found) device_->setBlockActionOverrides(list);
+      if (choices->Selected) out.selected = *choices->Selected;
+    }
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: read editor choices failed: {}", e.what());
+  }
+  return out;
+}
+
+void SdkHost::CreateHostRule(const std::vector<std::string>& hosts, const std::string& mode) {
+  PostWrite("create split rule", [this, hosts, mode] {
+    const auto controller = SplitRulesController();
+    if (!controller || hosts.empty()) return;
+    try {
+      controller->createHostRule(urnet::StringList(hosts.begin(), hosts.end()), mode);
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: create split rule failed: {}", e.what());
+    }
+  });
+}
+
+void SdkHost::UpdateHostRule(const std::string& ruleId, const std::vector<std::string>& hosts,
+                             const std::string& mode) {
+  PostWrite("update split rule", [this, ruleId, hosts, mode] {
+    const auto controller = SplitRulesController();
+    if (!controller) return;
+    try {
+      // empty hosts remove the rule (the sdk's)
+      controller->updateHostRule(ruleId, urnet::StringList(hosts.begin(), hosts.end()), mode);
     } catch (const std::exception& e) {
       LogWarn("sdkhost: update split rule failed: {}", e.what());
     }
-    PublishSplitRules();
   });
 }
 
-void SdkHost::RemoveSplitRule(const std::string& overrideId) {
-  PostWrite("remove split rule", [this, overrideId] { RemoveSplitRuleOnWriter(overrideId); });
-}
-
-void SdkHost::RemoveSplitRuleOnWriter(const std::string& overrideId) {
-  std::scoped_lock lock(mutex_);
-  if (!device_) return;
-  try {
-    device_->removeBlockActionOverride(overrideId);
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: remove split rule failed: {}", e.what());
-  }
-  PublishSplitRules();
-}
-
-void SdkHost::SetAppRule(const std::string& imagePath, bool includeInTunnel) {
-  PostWrite("set app rule", [this, imagePath, includeInTunnel] {
-    std::scoped_lock lock(mutex_);
-    if (imagePath.empty()) return;
+void SdkHost::RemoveSplitRule(const std::string& ruleId) {
+  PostWrite("remove split rule", [this, ruleId] {
+    const auto controller = SplitRulesController();
+    if (!controller) return;
     try {
-      // localState_ is the OFFLINE source of truth (persists, readable while
-      // disconnected). device_ drives the LIVE tunnel when connected -
-      // setBlockActionOverrides fires the change listener -> re-drives the driver.
-      // Write both so the config is durable and applies immediately when up.
-      if (localState_) {
-        auto list = localState_->getBlockActionOverrides();
-        if (!list) list = urnet::BlockActionOverrideList{};
-        UrstUpsertAppRule(*list, imagePath, includeInTunnel);
-        localState_->setBlockActionOverrides(list);
-      }
-      if (device_) {
-        auto list = device_->getBlockActionOverrides();
-        if (!list) list = urnet::BlockActionOverrideList{};
-        UrstUpsertAppRule(*list, imagePath, includeInTunnel);
-        device_->setBlockActionOverrides(list);
-      }
+      controller->removeRule(ruleId);
     } catch (const std::exception& e) {
-      LogWarn("sdkhost: set app rule failed: {}", e.what());
+      LogWarn("sdkhost: remove split rule failed: {}", e.what());
     }
-    // what CurrentAppRules shows now
-    ReadStoredSettings();
   });
 }
 
-void SdkHost::RemoveAppRule(const std::string& imagePath) {
-  PostWrite("remove app rule", [this, imagePath] {
-    std::scoped_lock lock(mutex_);
+void SdkHost::SetAppMode(const std::string& imagePath, const std::string& mode) {
+  PostWrite("set app mode", [this, imagePath, mode] {
     if (imagePath.empty()) return;
+    // the sdk's controller writes the rule (and refuses a mode not offered or
+    // an own image): the session's, which the DeviceRemote saves to the
+    // LocalState, or the stored rules' with no session, whose change sends
+    // their plan to the service (OnStoredSplitRulesChanged)
+    const auto controller = AppSplitController();
+    if (!controller) return;
     try {
-      if (localState_) {
-        if (auto list = localState_->getBlockActionOverrides()) {
-          UrstRemoveAppRule(*list, imagePath);
-          localState_->setBlockActionOverrides(list);
-        }
-      }
-      if (device_) {
-        if (auto list = device_->getBlockActionOverrides()) {
-          UrstRemoveAppRule(*list, imagePath);
-          device_->setBlockActionOverrides(list);
-        }
-      }
+      controller->setAppMode(imagePath, mode);
     } catch (const std::exception& e) {
-      LogWarn("sdkhost: remove app rule failed: {}", e.what());
+      LogWarn("sdkhost: set app mode failed: {}", e.what());
     }
     // what CurrentAppRules shows now
     ReadStoredSettings();
@@ -9303,11 +9350,40 @@ std::vector<AppRule> SdkHost::CurrentAppRules() {
       if (!over.AppIds || over.AppIds->empty()) continue;  // app rules only
       AppRule rule;
       rule.imagePath = over.AppIds->front();
-      rule.includeInTunnel = !(over.RouteOverride && over.RouteOverride->Local);
+      rule.mode = urnet::splitRuleModeOf(over);
       rules.push_back(std::move(rule));
     }
   }
   return rules;
+}
+
+AppSplitSheetState SdkHost::CurrentAppSplitSheet() {
+  // the sdk's controller's snapshot: the session's, or the stored rules' with
+  // no session
+  AppSplitSheetState state;
+  const auto controller = AppSplitController();
+  if (!controller) return state;
+  try {
+    if (auto snapshot = controller->getSnapshot()) {
+      state.appMode = snapshot->AppMode;
+      state.includeNotice = snapshot->IncludeNotice;
+      state.canAddRule = snapshot->CanAddRule;
+      if (snapshot->Modes) state.modes = *snapshot->Modes;
+      if (snapshot->Rows) {
+        for (const auto& row : *snapshot->Rows) {
+          if (row.Mode.empty()) continue;
+          AppSplitRowState rowState;
+          rowState.mode = row.Mode;
+          rowState.active = row.Active;
+          if (row.Modes) rowState.modes = *row.Modes;
+          state.rows.emplace_back(row.AppId, std::move(rowState));
+        }
+      }
+    }
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: read app split failed: {}", e.what());
+  }
+  return state;
 }
 
 // ---- reliability / developer surface ---------------------------------------
@@ -11359,11 +11435,23 @@ void SdkHost::ClosePresentationLocked(bool sessionEnding) {
   // Released here rather than beside each locationsVc_.reset() below, so the two
   // exit paths cannot disagree. Once it is clear the api path may write again.
   deviceFeedOpen_.store(false, std::memory_order_release);
+  // the split rules controller's handle drops on both paths, after the close
+  // below when the service is still there (D4)
+  auto splitRulesVc = [this] {
+    std::scoped_lock drawerLock(drawerMutex_);
+    lastBlockActionsById_.clear();
+    appSplitVc_.reset();
+    return std::move(splitRulesVc_);
+  };
   if (!device_) {
+    splitRulesVc();
+    // the stored rules' screen is the source again
+    PublishSplitRules();
     connectVc_.reset();
     contractVc_.reset();
     contractDetailsVc_.reset();
     blockVc_.reset();
+    splitEnforcement_.reset();
     locationsVc_.reset();
     peerVc_.reset();
     {
@@ -11399,6 +11487,16 @@ void SdkHost::ClosePresentationLocked(bool sessionEnding) {
       device_->closeContractDetailsViewController(*contractDetailsVc_);
     }
     if (blockVc_) device_->closeBlockActionViewController(*blockVc_);
+    if (splitEnforcement_) splitEnforcement_->close();
+    if (auto rulesVc = SplitRulesController()) rulesVc->close();
+    {
+      std::shared_ptr<urnet::AppSplitViewController> appVc;
+      {
+        std::scoped_lock drawerLock(drawerMutex_);
+        appVc = appSplitVc_;
+      }
+      if (appVc) appVc->close();
+    }
     if (pqiVc_) device_->closePostQuantumIdentityViewController(*pqiVc_);
     if (contractVc_) device_->closeContractViewController(*contractVc_);
     if (connectVc_) device_->closeConnectViewController(*connectVc_);
@@ -11423,6 +11521,8 @@ void SdkHost::ClosePresentationLocked(bool sessionEnding) {
   locationsVc_.reset();
   contractDetailsVc_.reset();
   blockVc_.reset();
+  splitEnforcement_.reset();
+  splitRulesVc();
   contractVc_.reset();
   connectVc_.reset();
   {
@@ -11431,6 +11531,8 @@ void SdkHost::ClosePresentationLocked(bool sessionEnding) {
     pqiVc_.reset();
   }
   ClearDrawer(sessionEnding);
+  // the stored rules' screen is the source again
+  PublishSplitRules();
 }
 
 // D4: RECORD AND RETURN — the caller is the XAML thread, and this used to be

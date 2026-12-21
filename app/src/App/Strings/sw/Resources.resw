@@ -921,6 +921,14 @@
     <value>Hakuna mgawanyo — programu zote zinatumia VPN</value>
     <comment>transfer stats and split rules</comment>
   </data>
+  <data name="app_split_include_launcher_note_linux" xml:space="preserve">
+    <value>Programu iliyojumuishwa hutumia VPN unapoifungua kutoka kwa kizindua chake (kupitia VPN pekee).</value>
+    <comment>Linux, App split rules sheet: shown after app_split_precedence_note while any app is included (include mode). On Linux an app's rule takes effect through a launcher copy: an included app keeps the VPN only when opened from its "(VPN only)" launcher (include_app_launcher_name); every other app leaves outside the VPN. The suffix in parentheses must match include_app_launcher_name. Keep VPN unchanged.</comment>
+  </data>
+  <data name="app_split_lockdown_note" xml:space="preserve">
+    <value>Mpangilio wa Android “Zuia miunganisho bila VPN” umewashwa: programu zilizo nje ya VPN haziwezi kuunganishwa. Uzime katika mipangilio ya VPN ya Android ili ziweze kuunganishwa.</value>
+    <comment>App split rules screen (Android): shown while Android's Always-on VPN setting "Block connections without VPN" is on, which blocks every app outside the VPN, so apps set to bypass it (or, with an included app, every other app) cannot connect at all.</comment>
+  </data>
   <data name="app_split_precedence_note" xml:space="preserve">
     <value>Programu zilizojumuishwa hupewa kipaumbele: programu yoyote ikijumuishwa, ni programu zilizojumuishwa pekee zinazotumia VPN na utengaji hauna athari.</value>
     <comment>transfer stats and split rules</comment>
@@ -1714,7 +1722,7 @@ kwa njia sahihi</value>
   </data>
   <data name="bypass_vpn" xml:space="preserve">
     <value>Pita VPN</value>
-    <comment>App split rules: rule choice sending the app around the VPN (local route).</comment>
+    <comment>App split rules: rule choice sending the app around the VPN (local route). Also the DNS lookups list: the source of a lookup a bypass rule answered with the device's own resolver.</comment>
   </data>
   <data name="camera_permission_needed" xml:space="preserve">
     <value>Ruhusa ya kamera inahitajika ili kuchanganua msimbo.</value>
@@ -5072,21 +5080,9 @@ kwa njia sahihi</value>
     <value>Programu hii inaepuka tuneli.</value>
     <comment>transfer stats and split rules</comment>
   </data>
-  <data name="exclude_app_launcher_failed" xml:space="preserve">
-    <value>Imeshindwa kubadilisha kizindua. Hakikisha folda yako ya programu inaweza kuandikwa.</value>
-    <comment>Exclude apps from the VPN sheet: error when a launcher copy could not be written or removed in the user's applications folder.</comment>
-  </data>
   <data name="exclude_app_launcher_name" xml:space="preserve">
     <value>{} (nje ya VPN)</value>
     <comment>Exclude apps from the VPN: the name of an app's launcher copy in the user's app menu. {app} is the app's own name.</comment>
-  </data>
-  <data name="exclude_apps_from_vpn" xml:space="preserve">
-    <value>Tenga programu kutoka VPN</value>
-    <comment>Settings, Connections: row and sheet title for the apps that get a launcher copy that starts them outside the VPN tunnel (urnetwork-exclude).</comment>
-  </data>
-  <data name="exclude_apps_from_vpn_note" xml:space="preserve">
-    <value>Huongeza kizindua kwenye menyu ya programu kinachofungua programu nje ya VPN.</value>
-    <comment>Settings, Connections: note under the Exclude apps from the VPN row.</comment>
   </data>
   <data name="exclude_apps_launcher_note" xml:space="preserve">
     <value>Kila programu unayowasha inapata kizindua cha pili kwenye menyu ya programu, chenye (nje ya VPN) baada ya jina lake. Programu inayofunguliwa kutoka kwa kizindua hicho inaepuka VPN na kill switch. Programu ambayo tayari inaendeshwa inabaki kwenye VPN hadi uifunge, na programu za Flatpak na Snap hazionyeshwi.</value>
@@ -5826,6 +5822,10 @@ kwa njia sahihi</value>
   <data name="include_app_description" xml:space="preserve">
     <value>Ni programu zilizojumuishwa pekee zinazotumia tuneli.</value>
     <comment>transfer stats and split rules</comment>
+  </data>
+  <data name="include_app_launcher_name" xml:space="preserve">
+    <value>{} (kupitia VPN pekee)</value>
+    <comment>Linux, App split rules: the name of an included app's launcher copy in the user's app menu. While any app is included, only apps opened from these launchers use the VPN. {app} is the app's own name. The suffix in parentheses must match app_split_include_launcher_note_linux, and parallel exclude_app_launcher_name.</comment>
   </data>
   <data name="include_extender_settings" xml:space="preserve">
     <value>Jumuisha mipangilio ya kipanuzi</value>
@@ -9878,6 +9878,18 @@ maudhui ya dunia</value>
     <value>Tumia muundo wa ASCII wa jina.</value>
     <comment>Split rules: validation error for a host name with non-ASCII characters; the rule wants the punycode form.</comment>
   </data>
+  <data name="split_rule_mode_allow_description" xml:space="preserve">
+    <value>Wapangishi waliochaguliwa hawazuiwi kamwe, hata na sheria ya usalama.</value>
+    <comment>Split rule editor: description of the Allow mode, which a rule made from a blocked connection has; an allow overrides blocks, a safety rule included.</comment>
+  </data>
+  <data name="split_rule_mode_block_description" xml:space="preserve">
+    <value>Wapangishi waliochaguliwa huzuiwa, pamoja na kundi zima la mtandao wanalohusika nalo.</value>
+    <comment>Split rule editor: description of the Block mode; a block covers the network cluster the hosts belong to.</comment>
+  </data>
+  <data name="split_rule_mode_block_title" xml:space="preserve">
+    <value>Zuia</value>
+    <comment>Split rule editor: title of the mode that blocks the selected hosts.</comment>
+  </data>
   <data name="split_rule_mode_excluded_description" xml:space="preserve">
     <value>Vikoa vilivyochaguliwa vinakwepa handaki.</value>
     <comment>Split rule editor: description of the Route locally mode.</comment>
@@ -9910,10 +9922,6 @@ maudhui ya dunia</value>
     <value>Shughuli za upitishaji huonekana hapa ukiwa umeunganishwa.</value>
     <comment>A description of the content of the "Activity" section of the split rules view.</comment>
   </data>
-  <data name="split_rules_connect_to_load" xml:space="preserve">
-    <value>Unganisha mara moja ili kupakia sheria ulizo nazo tayari.</value>
-    <comment>Split rules screen: note under the disabled Add a rule button before the app has connected once and loaded the saved rules.</comment>
-  </data>
   <data name="split_rules_hint" xml:space="preserve">
     <value>Gusa trafiki hapa chini ili ipitishwe ndani, ikiepuka tuneli.</value>
     <comment>A description of how to route traffic locally.</comment>
@@ -9926,13 +9934,9 @@ maudhui ya dunia</value>
     <value>Ongeza mwenyeji hapo juu, au gusa trafiki hapa chini ili ipitishwe ndani au ibaki kwa mtoa huduma mmoja.</value>
     <comment>Split rules screen: hint shown while there are no rules yet. Routing locally sends traffic outside the VPN; holding to one provider keeps a site on the same VPN exit.</comment>
   </data>
-  <data name="split_rules_info_note" xml:space="preserve">
-    <value>Utengaji hutumika kwa kundi zima la mtandao linalohusiana, hivyo trafiki inayohusiana hunaswa pamoja.</value>
-    <comment>transfer stats and split rules</comment>
-  </data>
-  <data name="split_rules_info_note_modes" xml:space="preserve">
-    <value>Sheria hutumika kwa kundi zima la mtandao linalohusiana, hivyo trafiki inayohusiana hunaswa pamoja.</value>
-    <comment>Split rules screen: note that a rule matches every host in the same network cluster (related hosts of one site or service), whatever the rule's mode.</comment>
+  <data name="split_rules_info_note_block_cluster" xml:space="preserve">
+    <value>Kuzuia hutumika kwa kundi zima la mtandao linalohusiana, hivyo trafiki inayohusiana hunaswa pamoja. Sheria nyingine hutumika tu kwa wapangishi na anwani zinazotajwa.</value>
+    <comment>Split rules screen: note that a block rule covers every host in the same network cluster (related hosts of one site or service), while every other rule applies only to the values it lists.</comment>
   </data>
   <data name="split_rules_match_sites_and_apps_macos" xml:space="preserve">
     <value>Sheria za mgawanyo zinahusu tovuti na anwani. Ili kuweka programu nje ya VPN kwenye Mac hii, iongeze chini ya Programu. Anwani za mtandao wa ndani tayari zinapita nje ya VPN.</value>

@@ -913,6 +913,14 @@
     <value>앱 분할 없음 — 모든 앱이 VPN 사용</value>
     <comment>transfer stats and split rules</comment>
   </data>
+  <data name="app_split_include_launcher_note_linux" xml:space="preserve">
+    <value>포함된 앱은 (VPN 전용) 실행기로 열 때 VPN을 사용합니다.</value>
+    <comment>Linux, App split rules sheet: shown after app_split_precedence_note while any app is included (include mode). On Linux an app's rule takes effect through a launcher copy: an included app keeps the VPN only when opened from its "(VPN only)" launcher (include_app_launcher_name); every other app leaves outside the VPN. The suffix in parentheses must match include_app_launcher_name. Keep VPN unchanged.</comment>
+  </data>
+  <data name="app_split_lockdown_note" xml:space="preserve">
+    <value>Android의 'VPN 없는 연결 차단' 설정이 켜져 있습니다. VPN 밖의 앱은 연결할 수 없습니다. 연결할 수 있게 하려면 Android VPN 설정에서 끄세요.</value>
+    <comment>App split rules screen (Android): shown while Android's Always-on VPN setting "Block connections without VPN" is on, which blocks every app outside the VPN, so apps set to bypass it (or, with an included app, every other app) cannot connect at all.</comment>
+  </data>
   <data name="app_split_precedence_note" xml:space="preserve">
     <value>포함이 우선합니다. 앱을 하나라도 포함하면 포함된 앱만 VPN을 사용하고 제외는 적용되지 않습니다.</value>
     <comment>transfer stats and split rules</comment>
@@ -1698,7 +1706,7 @@
   </data>
   <data name="bypass_vpn" xml:space="preserve">
     <value>VPN 우회</value>
-    <comment>App split rules: rule choice sending the app around the VPN (local route).</comment>
+    <comment>App split rules: rule choice sending the app around the VPN (local route). Also the DNS lookups list: the source of a lookup a bypass rule answered with the device's own resolver.</comment>
   </data>
   <data name="camera_permission_needed" xml:space="preserve">
     <value>코드를 스캔하려면 카메라 접근 권한이 필요합니다.</value>
@@ -5040,21 +5048,9 @@
     <value>이 앱은 터널을 우회합니다.</value>
     <comment>transfer stats and split rules</comment>
   </data>
-  <data name="exclude_app_launcher_failed" xml:space="preserve">
-    <value>실행기를 변경할 수 없습니다. 애플리케이션 폴더에 쓸 수 있는지 확인하세요.</value>
-    <comment>Exclude apps from the VPN sheet: error when a launcher copy could not be written or removed in the user's applications folder.</comment>
-  </data>
   <data name="exclude_app_launcher_name" xml:space="preserve">
     <value>{} (VPN 외부)</value>
     <comment>Exclude apps from the VPN: the name of an app's launcher copy in the user's app menu. {app} is the app's own name.</comment>
-  </data>
-  <data name="exclude_apps_from_vpn" xml:space="preserve">
-    <value>VPN에서 앱 제외</value>
-    <comment>Settings, Connections: row and sheet title for the apps that get a launcher copy that starts them outside the VPN tunnel (urnetwork-exclude).</comment>
-  </data>
-  <data name="exclude_apps_from_vpn_note" xml:space="preserve">
-    <value>앱을 VPN 밖에서 여는 실행기를 앱 메뉴에 추가합니다.</value>
-    <comment>Settings, Connections: note under the Exclude apps from the VPN row.</comment>
   </data>
   <data name="exclude_apps_launcher_note" xml:space="preserve">
     <value>켜는 앱마다 이름 뒤에 (VPN 외부)가 붙은 두 번째 실행기가 앱 메뉴에 추가됩니다. 그 실행기로 연 앱은 VPN과 킬 스위치를 우회합니다. 이미 실행 중인 앱은 종료할 때까지 VPN에 남아 있으며, Flatpak 및 Snap 앱은 목록에 표시되지 않습니다.</value>
@@ -5778,6 +5774,10 @@
   <data name="include_app_description" xml:space="preserve">
     <value>포함된 앱만 터널을 사용합니다.</value>
     <comment>transfer stats and split rules</comment>
+  </data>
+  <data name="include_app_launcher_name" xml:space="preserve">
+    <value>{} (VPN 전용)</value>
+    <comment>Linux, App split rules: the name of an included app's launcher copy in the user's app menu. While any app is included, only apps opened from these launchers use the VPN. {app} is the app's own name. The suffix in parentheses must match app_split_include_launcher_note_linux, and parallel exclude_app_launcher_name.</comment>
   </data>
   <data name="include_extender_settings" xml:space="preserve">
     <value>익스텐더 설정 포함</value>
@@ -9734,6 +9734,18 @@
     <value>이름의 ASCII 형식을 사용하세요.</value>
     <comment>Split rules: validation error for a host name with non-ASCII characters; the rule wants the punycode form.</comment>
   </data>
+  <data name="split_rule_mode_allow_description" xml:space="preserve">
+    <value>선택한 호스트는 안전 규칙으로도 절대 차단되지 않습니다.</value>
+    <comment>Split rule editor: description of the Allow mode, which a rule made from a blocked connection has; an allow overrides blocks, a safety rule included.</comment>
+  </data>
+  <data name="split_rule_mode_block_description" xml:space="preserve">
+    <value>선택한 호스트는 속한 네트워크 클러스터 전체와 함께 차단됩니다.</value>
+    <comment>Split rule editor: description of the Block mode; a block covers the network cluster the hosts belong to.</comment>
+  </data>
+  <data name="split_rule_mode_block_title" xml:space="preserve">
+    <value>차단</value>
+    <comment>Split rule editor: title of the mode that blocks the selected hosts.</comment>
+  </data>
   <data name="split_rule_mode_excluded_description" xml:space="preserve">
     <value>선택한 호스트는 터널을 우회합니다.</value>
     <comment>Split rule editor: description of the Route locally mode.</comment>
@@ -9766,10 +9778,6 @@
     <value>연결 중에 라우팅 활동이 여기에 표시됩니다.</value>
     <comment>A description of the content of the "Activity" section of the split rules view.</comment>
   </data>
-  <data name="split_rules_connect_to_load" xml:space="preserve">
-    <value>이미 있는 규칙을 불러오려면 한 번 연결하세요.</value>
-    <comment>Split rules screen: note under the disabled Add a rule button before the app has connected once and loaded the saved rules.</comment>
-  </data>
   <data name="split_rules_hint" xml:space="preserve">
     <value>아래 트래픽을 탭하면 터널을 우회하여 로컬로 라우팅됩니다.</value>
     <comment>A description of how to route traffic locally.</comment>
@@ -9782,13 +9790,9 @@
     <value>위에서 호스트를 추가하거나 아래 트래픽을 탭하여 로컬로 라우팅하거나 하나의 제공업체에 고정하세요.</value>
     <comment>Split rules screen: hint shown while there are no rules yet. Routing locally sends traffic outside the VPN; holding to one provider keeps a site on the same VPN exit.</comment>
   </data>
-  <data name="split_rules_info_note" xml:space="preserve">
-    <value>제외는 연관된 네트워크 클러스터 전체에 적용되므로 관련 트래픽이 함께 처리됩니다.</value>
-    <comment>transfer stats and split rules</comment>
-  </data>
-  <data name="split_rules_info_note_modes" xml:space="preserve">
-    <value>규칙은 연관된 네트워크 클러스터 전체에 적용되므로 관련 트래픽이 함께 처리됩니다.</value>
-    <comment>Split rules screen: note that a rule matches every host in the same network cluster (related hosts of one site or service), whatever the rule's mode.</comment>
+  <data name="split_rules_info_note_block_cluster" xml:space="preserve">
+    <value>차단은 연관된 네트워크 클러스터 전체에 적용되므로 관련 트래픽이 함께 처리됩니다. 다른 규칙은 지정한 호스트와 주소에만 적용됩니다.</value>
+    <comment>Split rules screen: note that a block rule covers every host in the same network cluster (related hosts of one site or service), while every other rule applies only to the values it lists.</comment>
   </data>
   <data name="split_rules_match_sites_and_apps_macos" xml:space="preserve">
     <value>분할 규칙은 사이트와 주소에 적용됩니다. 이 Mac에서 앱을 VPN에서 제외하려면 '앱'에 추가하세요. 로컬 네트워크 주소는 이미 VPN을 우회합니다.</value>

@@ -921,6 +921,14 @@
     <value>Geen app-split — alle apps gebruiken de VPN</value>
     <comment>transfer stats and split rules</comment>
   </data>
+  <data name="app_split_include_launcher_note_linux" xml:space="preserve">
+    <value>Een opgenomen app gebruikt de VPN als je hem opent via zijn starter (alleen via VPN).</value>
+    <comment>Linux, App split rules sheet: shown after app_split_precedence_note while any app is included (include mode). On Linux an app's rule takes effect through a launcher copy: an included app keeps the VPN only when opened from its "(VPN only)" launcher (include_app_launcher_name); every other app leaves outside the VPN. The suffix in parentheses must match include_app_launcher_name. Keep VPN unchanged.</comment>
+  </data>
+  <data name="app_split_lockdown_note" xml:space="preserve">
+    <value>De Android-instelling ‘Verbindingen zonder VPN blokkeren’ staat aan: apps buiten de VPN kunnen geen verbinding maken. Zet deze uit in de VPN-instellingen van Android zodat ze verbinding kunnen maken.</value>
+    <comment>App split rules screen (Android): shown while Android's Always-on VPN setting "Block connections without VPN" is on, which blocks every app outside the VPN, so apps set to bypass it (or, with an included app, every other app) cannot connect at all.</comment>
+  </data>
   <data name="app_split_precedence_note" xml:space="preserve">
     <value>Inbegrepen apps hebben voorrang: zodra er één app is inbegrepen, gebruiken alleen inbegrepen apps de VPN en hebben uitsluitingen geen effect.</value>
     <comment>transfer stats and split rules</comment>
@@ -1714,7 +1722,7 @@ juiste manier</value>
   </data>
   <data name="bypass_vpn" xml:space="preserve">
     <value>VPN omzeilen</value>
-    <comment>App split rules: rule choice sending the app around the VPN (local route).</comment>
+    <comment>App split rules: rule choice sending the app around the VPN (local route). Also the DNS lookups list: the source of a lookup a bypass rule answered with the device's own resolver.</comment>
   </data>
   <data name="camera_permission_needed" xml:space="preserve">
     <value>Cameratoegang is nodig om een code te scannen.</value>
@@ -5072,21 +5080,9 @@ juiste manier</value>
     <value>Deze app omzeilt de tunnel.</value>
     <comment>transfer stats and split rules</comment>
   </data>
-  <data name="exclude_app_launcher_failed" xml:space="preserve">
-    <value>Kan de starter niet wijzigen. Controleer of je toepassingenmap beschrijfbaar is.</value>
-    <comment>Exclude apps from the VPN sheet: error when a launcher copy could not be written or removed in the user's applications folder.</comment>
-  </data>
   <data name="exclude_app_launcher_name" xml:space="preserve">
     <value>{} (buiten VPN)</value>
     <comment>Exclude apps from the VPN: the name of an app's launcher copy in the user's app menu. {app} is the app's own name.</comment>
-  </data>
-  <data name="exclude_apps_from_vpn" xml:space="preserve">
-    <value>Apps uitsluiten van VPN</value>
-    <comment>Settings, Connections: row and sheet title for the apps that get a launcher copy that starts them outside the VPN tunnel (urnetwork-exclude).</comment>
-  </data>
-  <data name="exclude_apps_from_vpn_note" xml:space="preserve">
-    <value>Voegt een starter aan je app-menu toe die de app buiten de VPN opent.</value>
-    <comment>Settings, Connections: note under the Exclude apps from the VPN row.</comment>
   </data>
   <data name="exclude_apps_launcher_note" xml:space="preserve">
     <value>Elke app die je aanzet, krijgt een tweede starter in je app-menu, met (buiten VPN) achter de naam. Een app die je vanuit die starter opent, omzeilt de VPN en de kill switch. Een app die al draait, blijft in de VPN tot je hem afsluit, en Flatpak- en Snap-apps worden niet getoond.</value>
@@ -5826,6 +5822,10 @@ juiste manier</value>
   <data name="include_app_description" xml:space="preserve">
     <value>Alleen inbegrepen apps gebruiken de tunnel.</value>
     <comment>transfer stats and split rules</comment>
+  </data>
+  <data name="include_app_launcher_name" xml:space="preserve">
+    <value>{} (alleen via VPN)</value>
+    <comment>Linux, App split rules: the name of an included app's launcher copy in the user's app menu. While any app is included, only apps opened from these launchers use the VPN. {app} is the app's own name. The suffix in parentheses must match app_split_include_launcher_note_linux, and parallel exclude_app_launcher_name.</comment>
   </data>
   <data name="include_extender_settings" xml:space="preserve">
     <value>Extender-instellingen meesturen</value>
@@ -9879,6 +9879,18 @@ inhoud van de wereld</value>
     <value>Gebruik de ASCII-vorm van de naam.</value>
     <comment>Split rules: validation error for a host name with non-ASCII characters; the rule wants the punycode form.</comment>
   </data>
+  <data name="split_rule_mode_allow_description" xml:space="preserve">
+    <value>Geselecteerde hosts worden nooit geblokkeerd, ook niet door een veiligheidsregel.</value>
+    <comment>Split rule editor: description of the Allow mode, which a rule made from a blocked connection has; an allow overrides blocks, a safety rule included.</comment>
+  </data>
+  <data name="split_rule_mode_block_description" xml:space="preserve">
+    <value>Geselecteerde hosts worden geblokkeerd, samen met het hele netwerkcluster waartoe ze behoren.</value>
+    <comment>Split rule editor: description of the Block mode; a block covers the network cluster the hosts belong to.</comment>
+  </data>
+  <data name="split_rule_mode_block_title" xml:space="preserve">
+    <value>Blokkeren</value>
+    <comment>Split rule editor: title of the mode that blocks the selected hosts.</comment>
+  </data>
   <data name="split_rule_mode_excluded_description" xml:space="preserve">
     <value>Geselecteerde hosts omzeilen de tunnel.</value>
     <comment>Split rule editor: description of the Route locally mode.</comment>
@@ -9911,10 +9923,6 @@ inhoud van de wereld</value>
     <value>Routeringsactiviteit verschijnt hier terwijl je verbonden bent.</value>
     <comment>A description of the content of the "Activity" section of the split rules view.</comment>
   </data>
-  <data name="split_rules_connect_to_load" xml:space="preserve">
-    <value>Maak één keer verbinding om de regels te laden die je al hebt.</value>
-    <comment>Split rules screen: note under the disabled Add a rule button before the app has connected once and loaded the saved rules.</comment>
-  </data>
   <data name="split_rules_hint" xml:space="preserve">
     <value>Tik hieronder op verkeer om het lokaal te routeren, buiten de tunnel om.</value>
     <comment>A description of how to route traffic locally.</comment>
@@ -9927,13 +9935,9 @@ inhoud van de wereld</value>
     <value>Voeg hierboven een host toe, of tik hieronder op verkeer om het lokaal te routeren of bij één provider te houden.</value>
     <comment>Split rules screen: hint shown while there are no rules yet. Routing locally sends traffic outside the VPN; holding to one provider keeps a site on the same VPN exit.</comment>
   </data>
-  <data name="split_rules_info_note" xml:space="preserve">
-    <value>Uitsluitingen gelden voor het hele samenhangende netwerkcluster, zodat gerelateerd verkeer samen wordt meegenomen.</value>
-    <comment>transfer stats and split rules</comment>
-  </data>
-  <data name="split_rules_info_note_modes" xml:space="preserve">
-    <value>Regels gelden voor het hele samenhangende netwerkcluster, zodat gerelateerd verkeer samen wordt meegenomen.</value>
-    <comment>Split rules screen: note that a rule matches every host in the same network cluster (related hosts of one site or service), whatever the rule's mode.</comment>
+  <data name="split_rules_info_note_block_cluster" xml:space="preserve">
+    <value>Een blokkering geldt voor het hele samenhangende netwerkcluster, zodat gerelateerd verkeer samen wordt meegenomen. Andere regels gelden alleen voor de hosts en adressen die ze noemen.</value>
+    <comment>Split rules screen: note that a block rule covers every host in the same network cluster (related hosts of one site or service), while every other rule applies only to the values it lists.</comment>
   </data>
   <data name="split_rules_match_sites_and_apps_macos" xml:space="preserve">
     <value>Splitsregels gelden voor sites en adressen. Om een app op deze Mac buiten de VPN te houden, voeg je hem toe onder Apps. Adressen in het lokale netwerk omzeilen de VPN al.</value>

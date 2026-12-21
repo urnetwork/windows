@@ -495,33 +495,12 @@ class ConnectPage {
   const urnw::BlockActionItem* SelectedConnectionAction() const;
   // ---- the per-connection quick actions (Portmaster's observe-decide-rule) ---
   // One button pair (block/allow, bypass/tunnel) plus copy-details, rendered by
-  // ApplyInspector from the LIVE overrides list (SdkHost::CurrentHostRules) -
-  // the block action itself is a snapshot of the decision as made and does not
-  // change when a rule lands afterwards, so it cannot carry the on/off state.
-  //
-  // Toggle semantics, not duplicates: when a rule covers the connection the
-  // button is ON and the click removes that rule; otherwise the click creates
-  // the rule whose polarity is the inverse of the current verdict (a blocked
-  // connection gets an allow override, a tunnelled one a block override, and
-  // the same for bypass/tunnel).
-  struct InspectorQuickAction {
-    bool enabled = false;     // there is something to rule on (or a rule to remove)
-    bool active = false;      // on-state: a rule is in force; click removes overrideId
-    std::string overrideId;   // the rule the click removes (when active)
-    // the rule's value (block kind: true=blocking; route kind: true=bypass),
-    // which the label reads rather than the action's verdict - the verdict is
-    // a STALE snapshot here (the rule landed after the decision), and the
-    // label names what the click leaves behind.
-    bool polarity = false;
-    std::vector<std::string> hosts;  // the host values a click would rule on (when !active)
-  };
-  // kind: true walks block overrides, false route overrides. Host matching is
-  // exact string equality over every identity field the row prints, and falls
-  // back to the action's own deciding override id, which covers the SDK's
-  // suffix matching (an override for the parent named this connection without
-  // naming its exact host).
-  InspectorQuickAction QuickActionFor(urnw::BlockActionItem const& action,
-                                      bool blockKind) const;
+  // ApplyInspector from the sdk's quick actions for the connection
+  // (SplitRulesViewController.QuickActionsFor, SdkHost::QuickActionsFor): the
+  // sdk reads the live rules, decides whether a rule is in force (the button
+  // is ON and the click removes it) or which rule a click creates (the inverse
+  // of the verdict), and names it (SplitQuickLabel*). The app only draws.
+  using InspectorQuickAction = urnw::SplitQuickActionState;
   void OnInspectorBlockToggle();
   void OnInspectorRouteToggle();
   void OnInspectorCopyDetails();
@@ -536,6 +515,10 @@ class ConnectPage {
                            urnw::BlockActionItem const* action);
   void RunRouteQuickAction(InspectorQuickAction const& state,
                            urnw::BlockActionItem const* action);
+  // Both of a quick action's clicks: the sdk's action runs, and the snackbar
+  // says what it did, with Undo armed on a creation.
+  void RunQuickAction(InspectorQuickAction const& state, urnw::BlockActionItem const* action,
+                      bool blockKind);
   // The copy-details third of the same trio: the inspector's fields, in the
   // inspector's words, onto the clipboard.
   void CopyConnectionDetails(urnw::BlockActionItem const& action);
@@ -545,12 +528,13 @@ class ConnectPage {
   // the host when `group` is set, in which case the menu rules on that host.
   void ShowConnectionRowMenu(winrt::Microsoft::UI::Xaml::FrameworkElement const& anchor,
                              std::string const& key, bool group);
-  // the snackbar's Undo: deletes the just-created override by id
+  // the snackbar's Undo: removes the just-created rule
   void OnInspectorUndo();
-  // Confirmation after a rule write. undoOverrideId non-empty arms the Undo
-  // action (a creation); empty shows the acknowledgement alone (a removal).
+  // Confirmation after a rule write. A creation's handle (SdkHost::
+  // RunQuickAction) arms the Undo action; none shows the acknowledgement alone
+  // (a removal, or a copy).
   void ShowInspectorRuleSnackbar(winrt::hstring const& message,
-                                 std::string undoOverrideId);
+                                 std::shared_ptr<std::string> undoRule);
   // Paint a quick-action button for its state: outlined (the style's rest) when
   // a click would CREATE a rule, action-blue fill when one is in force - the
   // toggle on-state the switches already paint, on the button whose label
@@ -835,14 +819,14 @@ class ConnectPage {
   // the click acts on exactly the button the user saw rendered.
   InspectorQuickAction blockQuickAction_, routeQuickAction_;
   // The rule confirmation + its Undo (kit::Snackbar on InspectorSnackbar).
-  // inspectorUndoOverrideId_ is the just-created override the Undo action
-  // deletes; empty while the bar shows a plain acknowledgement. The undo
+  // inspectorUndoRule_ is the just-created rule the Undo action removes;
+  // none while the bar shows a plain acknowledgement. The undo
   // button is built once and swapped onto the InfoBar's ActionButton per
   // Show (null hides the action slot; a collapsed button would leave its
   // padding behind).
   std::unique_ptr<urnw::kit::Snackbar> inspectorSnackbar_;
   winrt::Microsoft::UI::Xaml::Controls::Button inspectorUndoButton_{nullptr};
-  std::string inspectorUndoOverrideId_;
+  std::shared_ptr<std::string> inspectorUndoRule_;
 
   bool updatingControls_ = false;  // guards programmatic toggle/segment updates
   // ---- the provider extender row (N7) ----

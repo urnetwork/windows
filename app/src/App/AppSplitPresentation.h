@@ -1,20 +1,15 @@
-// The App split rules sheet and its Settings row, as per-app split tunneling's
-// availability on this PC draws them (Common/AppSplit.h, which the service
-// reports and SdkHost::CurrentAppSplit holds). WinRT-free and header-only, so
-// tools/app-split-presentation-tests.cpp runs the code the sheet runs.
+// The App split rules sheet's and its Settings row's words for per-app split
+// tunneling's availability on this PC (Common/AppSplit.h, which the service
+// reports and SdkHost::CurrentAppSplit holds): when the split-tunnel driver
+// does not load, the summary says per-app split tunneling is not available on
+// this PC, and why, from the service's reason (windows#28: until the driver is
+// Microsoft-signed, a release install leaves it out, and Windows refuses an
+// unsigned build on any PC without test signing). WinRT-free and header-only,
+// so tools/app-split-presentation-tests.cpp runs the code the sheet runs.
 //
-// Unavailable: per-app rules cannot take effect on this PC (windows#28: until
-// the split-tunnel driver is Microsoft-signed, a release install leaves it out,
-// and Windows refuses an unsigned build on any PC without test signing).
-// Nothing may add a rule, so an app without one offers no choice. A rule
-// already set is kept, stored as it was so it applies once the driver loads,
-// and can only be cleared: its row offers Default beside its own choice, never
-// the other one. Its chip is drawn inactive, and the summary says the feature
-// is not available on this PC, and why, in place of the active behavior. Route
-// and site split rules are the sdk's and are untouched.
-//
-// Unknown (no load tried yet, or a service too old to say) and Available draw
-// the sheet as before this existed.
+// What the rows offer and draw while it is unavailable (no new rule, a rule
+// already set kept and only cleared, nothing drawn as applied) is the sdk's
+// (AppSplitViewController, from the capabilities' AppSplitAvailability).
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -24,55 +19,6 @@
 #include "AppSplit.h"
 
 namespace urnw::appsplit {
-
-// One row's rule combo (StatsSheets.cpp AppRulesSheet::BuildRow): item 0 is
-// Default (no rule), always offered; item 1 Include in VPN; item 2 Bypass VPN.
-struct RowControls {
-  // the combo takes input at all
-  bool enabled = true;
-  bool includeEnabled = true;
-  bool bypassEnabled = true;
-};
-
-// `rule` is the app's rule (true: included in the VPN, false: bypasses it), or
-// none for an app without one.
-inline RowControls RowControlsFor(Availability availability, std::optional<bool> rule) {
-  if (availability != Availability::Unavailable) return {};
-  RowControls controls;
-  controls.enabled = rule.has_value();
-  controls.includeEnabled = rule.has_value() && *rule;
-  controls.bypassEnabled = rule.has_value() && !*rule;
-  return controls;
-}
-
-// Whether a new per-app rule may be made.
-inline bool CanAddRule(Availability availability) {
-  return availability != Availability::Unavailable;
-}
-
-// The combo item that shows `rule`: 0 Default for none, 1 included, 2 bypass.
-inline int ChoiceFor(std::optional<bool> rule) {
-  if (!rule.has_value()) return 0;
-  return *rule ? 1 : 2;
-}
-
-// Whether choosing combo item `choice` for an app with `rule` may be written:
-// what RowControlsFor offers, for a choice that reaches the combo anyway (a
-// keyboard selection, a render the availability has since moved past).
-// Clearing never adds a rule, so Default is always allowed.
-inline bool AllowsChoice(Availability availability, std::optional<bool> rule, int choice) {
-  if (choice <= 0) return true;
-  const RowControls controls = RowControlsFor(availability, rule);
-  if (!controls.enabled) return false;
-  return choice == 1 ? controls.includeEnabled : controls.bypassEnabled;
-}
-
-// A ruled app's chip is active while its rule takes effect: the driver applies
-// it, and an exclusion only while no app is included (inclusions take
-// precedence).
-inline bool ChipActive(Availability availability, bool included, bool includeMode) {
-  return CanAddRule(availability) && (included || !includeMode);
-}
 
 // What the sheet's summary card says in place of the active behavior, and the
 // line under the App split rules row in Settings. Store keys.
