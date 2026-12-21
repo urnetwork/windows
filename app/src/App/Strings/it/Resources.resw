@@ -9923,10 +9923,6 @@ contenuti del mondo</value>
     <value>L'attività di instradamento appare qui mentre sei connesso.</value>
     <comment>A description of the content of the "Activity" section of the split rules view.</comment>
   </data>
-  <data name="split_rules_connect_to_load" xml:space="preserve">
-    <value>Connettiti una volta per caricare le regole che hai già.</value>
-    <comment>Split rules screen: note under the disabled Add a rule button before the app has connected once and loaded the saved rules.</comment>
-  </data>
   <data name="split_rules_hint" xml:space="preserve">
     <value>Tocca il traffico qui sotto per instradarlo localmente, bypassando il tunnel.</value>
     <comment>A description of how to route traffic locally.</comment>

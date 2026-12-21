@@ -12089,10 +12089,6 @@ world's content</value>
     <value>Routing activity appears here while connected.</value>
     <comment>A description of the content of the "Activity" section of the split rules view.</comment>
   </data>
-  <data name="split_rules_connect_to_load" xml:space="preserve">
-    <value>Connect once to load the rules you already have.</value>
-    <comment>Split rules screen: note under the disabled Add a rule button before the app has connected once and loaded the saved rules.</comment>
-  </data>
   <data name="split_rules_hint" xml:space="preserve">
     <value>Tap traffic below to route it locally, bypassing the tunnel.</value>
     <comment>A description of how to route traffic locally.</comment>

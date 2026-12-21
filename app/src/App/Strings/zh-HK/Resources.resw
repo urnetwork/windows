@@ -9779,10 +9779,6 @@
     <value>連接後，路由活動會在此顯示。</value>
     <comment>A description of the content of the "Activity" section of the split rules view.</comment>
   </data>
-  <data name="split_rules_connect_to_load" xml:space="preserve">
-    <value>請連線一次，以載入你已有的規則。</value>
-    <comment>Split rules screen: note under the disabled Add a rule button before the app has connected once and loaded the saved rules.</comment>
-  </data>
   <data name="split_rules_hint" xml:space="preserve">
     <value>點擊下方流量，將其改走本地路由，繞過隧道。</value>
     <comment>A description of how to route traffic locally.</comment>

@@ -10211,10 +10211,6 @@
     <value>Активність маршрутизації з'явиться тут під час підключення.</value>
     <comment>A description of the content of the "Activity" section of the split rules view.</comment>
   </data>
-  <data name="split_rules_connect_to_load" xml:space="preserve">
-    <value>Підключіться один раз, щоб завантажити вже створені правила.</value>
-    <comment>Split rules screen: note under the disabled Add a rule button before the app has connected once and loaded the saved rules.</comment>
-  </data>
   <data name="split_rules_hint" xml:space="preserve">
     <value>Торкніться трафіку нижче, щоб спрямувати його локально, в обхід тунелю.</value>
     <comment>A description of how to route traffic locally.</comment>

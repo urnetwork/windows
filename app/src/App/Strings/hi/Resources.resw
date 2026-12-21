@@ -9920,10 +9920,6 @@
     <value>कनेक्ट होने पर रूटिंग गतिविधि यहाँ दिखाई देगी।</value>
     <comment>A description of the content of the "Activity" section of the split rules view.</comment>
   </data>
-  <data name="split_rules_connect_to_load" xml:space="preserve">
-    <value>अपने मौजूदा नियम लोड करने के लिए एक बार कनेक्ट करें।</value>
-    <comment>Split rules screen: note under the disabled Add a rule button before the app has connected once and loaded the saved rules.</comment>
-  </data>
   <data name="split_rules_hint" xml:space="preserve">
     <value>नीचे किसी ट्रैफ़िक पर टैप करें ताकि वह टनल को बायपास कर स्थानीय रूप से रूट हो।</value>
     <comment>A description of how to route traffic locally.</comment>

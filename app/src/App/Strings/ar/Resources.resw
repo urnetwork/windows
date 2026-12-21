@@ -12002,10 +12002,6 @@
     <value>يظهر نشاط التوجيه هنا أثناء الاتصال.</value>
     <comment>A description of the content of the "Activity" section of the split rules view.</comment>
   </data>
-  <data name="split_rules_connect_to_load" xml:space="preserve">
-    <value>اتصل مرة واحدة لتحميل القواعد الموجودة لديك.</value>
-    <comment>Split rules screen: note under the disabled Add a rule button before the app has connected once and loaded the saved rules.</comment>
-  </data>
   <data name="split_rules_hint" xml:space="preserve">
     <value>انقر على حركة المرور أدناه لتوجيهها محليًا وتجاوز النفق.</value>
     <comment>A description of how to route traffic locally.</comment>

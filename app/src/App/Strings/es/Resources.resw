@@ -11411,10 +11411,6 @@ del mundo</value>
     <value>La actividad de enrutamiento aparece aquí mientras estás conectado.</value>
     <comment>A description of the content of the "Activity" section of the split rules view.</comment>
   </data>
-  <data name="split_rules_connect_to_load" xml:space="preserve">
-    <value>Conéctate una vez para cargar las reglas que ya tienes.</value>
-    <comment>Split rules screen: note under the disabled Add a rule button before the app has connected once and loaded the saved rules.</comment>
-  </data>
   <data name="split_rules_hint" xml:space="preserve">
     <value>Pulsa el tráfico de abajo para enrutarlo localmente, evitando el túnel.</value>
     <comment>A description of how to route traffic locally.</comment>

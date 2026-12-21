@@ -9923,10 +9923,6 @@ inhoud van de wereld</value>
     <value>Routeringsactiviteit verschijnt hier terwijl je verbonden bent.</value>
     <comment>A description of the content of the "Activity" section of the split rules view.</comment>
   </data>
-  <data name="split_rules_connect_to_load" xml:space="preserve">
-    <value>Maak één keer verbinding om de regels te laden die je al hebt.</value>
-    <comment>Split rules screen: note under the disabled Add a rule button before the app has connected once and loaded the saved rules.</comment>
-  </data>
   <data name="split_rules_hint" xml:space="preserve">
     <value>Tik hieronder op verkeer om het lokaal te routeren, buiten de tunnel om.</value>
     <comment>A description of how to route traffic locally.</comment>

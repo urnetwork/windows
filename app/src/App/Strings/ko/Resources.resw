@@ -9778,10 +9778,6 @@
     <value>연결 중에 라우팅 활동이 여기에 표시됩니다.</value>
     <comment>A description of the content of the "Activity" section of the split rules view.</comment>
   </data>
-  <data name="split_rules_connect_to_load" xml:space="preserve">
-    <value>이미 있는 규칙을 불러오려면 한 번 연결하세요.</value>
-    <comment>Split rules screen: note under the disabled Add a rule button before the app has connected once and loaded the saved rules.</comment>
-  </data>
   <data name="split_rules_hint" xml:space="preserve">
     <value>아래 트래픽을 탭하면 터널을 우회하여 로컬로 라우팅됩니다.</value>
     <comment>A description of how to route traffic locally.</comment>

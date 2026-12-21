@@ -10211,10 +10211,6 @@
     <value>פעילות הניתוב מופיעה כאן בזמן החיבור.</value>
     <comment>A description of the content of the "Activity" section of the split rules view.</comment>
   </data>
-  <data name="split_rules_connect_to_load" xml:space="preserve">
-    <value>התחברו פעם אחת כדי לטעון את הכללים שכבר יש לכם.</value>
-    <comment>Split rules screen: note under the disabled Add a rule button before the app has connected once and loaded the saved rules.</comment>
-  </data>
   <data name="split_rules_hint" xml:space="preserve">
     <value>הקש על התעבורה שלמטה כדי לנתב אותה מקומית ולעקוף את המנהרה.</value>
     <comment>A description of how to route traffic locally.</comment>
