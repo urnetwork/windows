@@ -1726,7 +1726,7 @@ func TestUiThreadFileWorkWiring(t *testing.T) {
 	for _, write := range []struct{ signature, written string }{
 		{"void SdkHost::SetKillSwitch(", "if (localState_) localState_->setRouteLocal(!on);"},
 		{"void SdkHost::SetProvideControlMode(", "if (localState_) localState_->setProvideControlMode(mode);"},
-		{"void SdkHost::SetAppMode(", "localState_->setBlockActionOverrides(list);"},
+		{"void SdkHost::SetAppMode(", "controller->setAppMode(imagePath, mode);"},
 	} {
 		quitRequireSequence(t, write.signature, body(write.signature),
 			quote("PostWrite("), quote(write.written), quote("ReadStoredSettings();"))

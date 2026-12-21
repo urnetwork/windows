@@ -251,8 +251,8 @@ func TestAppSplitTheSheetDrawsIt(t *testing.T) {
 		t.Errorf("StatsSheets.cpp calls sdk_.SetAppMode( %d times; every rule write goes through BuildRow's check", count)
 	}
 	sheetState := definitionBody(t, "SdkHost.cpp", host, "AppSplitSheetState SdkHost::CurrentAppSplitSheet() {")
-	provideRequire(t, "SdkHost::CurrentAppSplitSheet", sheetState, "controller->getSnapshot()",
-		"urnet::newSplitTunnelPlan(overrides, caps)")
+	provideRequire(t, "SdkHost::CurrentAppSplitSheet", sheetState, "const auto controller = AppSplitController();",
+		"controller->getSnapshot()")
 	provideRequire(t, "AppRulesSheet::ApplyAvailability", sheets,
 		"void AppRulesSheet::ApplyAvailability() { RefreshRuleState(); }")
 

@@ -3413,18 +3413,26 @@ class SdkHost {
   // the unsupported view. A session's own status is never touched.
   void ForgetProviderOnlyExtenderStatus();
   // --- the split tunnel adapter (sdk SplitTunnelAdapter; SplitTunnelAdapter.h)
-  // This PC's split tunnel capabilities: the sdk's Windows matrix, with pins
-  // (the service's flow-owner lookup), the driver's availability and the app's
-  // own images.
+  // This PC's split tunnel capabilities: the sdk's Windows matrix (bypass,
+  // include, children; no app pin yet), the driver's availability and the
+  // app's own images.
   urnet::SplitTunnelCapabilities SplitCapabilities() const;
-  // A plan, with the bypass hosts, to the service, which enforces it in every
-  // state (the driver, the firewall, the pin lookup).
-  void ApplySplitPlan(const urnet::SplitTunnelPlan& plan, std::vector<std::string> bypassRoutes);
-  // The hosts the bypass rules name, as the sdk reads each rule's mode.
-  static std::vector<std::string> SplitBypassRoutes(const urnet::BlockActionOverrideList& overrides);
+  // A plan to the service, which enforces it in every state (the driver, the
+  // firewall with the plan's bypass host routes, the pin lookup).
+  void ApplySplitPlan(const urnet::SplitTunnelPlan& plan);
   // With no session: the plan of `overrides`, the stored rules, to the service,
   // which holds the kill switch's floor with it. Caller holds mutex_.
   void PushStoredSplitPlan(const urnet::BlockActionOverrideList& overrides);
+  // The two split screens over the space's stored rules (sdk
+  // LocalState.OpenSplitRulesViewController/OpenAppSplitViewController, phase
+  // 1b), for the times no session's device runs: the screens open, list and
+  // write the rules with no device, and the next session's device applies
+  // them. Opened with each space's LocalState; a session's own controllers
+  // take over while it runs. A change of the stored rules with no session
+  // sends their plan to the service (the kill switch's floor). Caller holds
+  // mutex_.
+  void OpenStoredSplitControllersLocked();
+  void OnStoredSplitRulesChanged();
   // logout or hide: reset caches and push empty snapshots. `sessionEnding` also
   // forgets what a hide keeps (see ClosePresentationLocked).
   void ClearDrawer(bool sessionEnding);
@@ -3795,12 +3803,8 @@ class SdkHost {
   // held by one push of the app split sets, over its read and its send; taken
   // inside mutex_ by the drawer's first push, and alone by a change's
   std::mutex appSplitPushMutex_;
-  // The session's split tunnel enforcement (SubscribeDrawer), the last plan it
-  // gave the adapter, and the bypass hosts of the device's last report of the
-  // rules. The plan and the hosts are under appSplitPushMutex_.
+  // The session's split tunnel enforcement (SubscribeDrawer). Under mutex_.
   std::optional<urnet::SplitTunnelEnforcement> splitEnforcement_;
-  std::optional<urnet::SplitTunnelPlan> lastSplitPlan_;
-  std::vector<std::string> splitBypassRoutes_;
   std::vector<urnet::ThroughputPoint> lastThroughputPoints_;
   int64_t throughputWindowSeconds_ = 60;
   std::vector<ContractPeerRow> lastContractRows_;
@@ -3814,6 +3818,11 @@ class SdkHost {
   std::shared_ptr<urnet::SplitRulesViewController> splitRulesVc_;
   // The session's app split controller (SubscribeDrawer), the same way.
   std::shared_ptr<urnet::AppSplitViewController> appSplitVc_;
+  // The two screens over the stored rules (OpenStoredSplitControllersLocked),
+  // used while no session's controllers are open, and their listeners.
+  std::shared_ptr<urnet::SplitRulesViewController> storedSplitRulesVc_;
+  std::shared_ptr<urnet::AppSplitViewController> storedAppSplitVc_;
+  std::vector<urnet::Sub> storedSplitSubs_;
   std::unordered_map<std::string, urnet::BlockAction> lastBlockActionsById_;
   // the dedup baseline for the transport bar feed (PublishThroughput)
   TransportDistributionSnapshot lastTransportDistribution_;
@@ -4344,6 +4353,8 @@ class SdkHost {
   // The session's split rules controller, or none, for a call on any thread;
   // the handle stays registered while the caller holds it.
   std::shared_ptr<urnet::SplitRulesViewController> SplitRulesController();
+  // The same for the app split screen.
+  std::shared_ptr<urnet::AppSplitViewController> AppSplitController();
   // The last published block action with `actionId`, as the sdk gave it.
   std::optional<urnet::BlockAction> BlockActionFor(const std::string& actionId);
   // The egress binding currently in force on THIS process's SDK instance, as a

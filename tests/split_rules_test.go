@@ -210,9 +210,9 @@ func TestSplitTunnelAppEnforcesTheSdksPlan(t *testing.T) {
 		"splitEnforcement_->setCapabilities(SplitCapabilities());")
 	provideRequireOrder(t, "SubscribeDrawer", drawer, "splitEnforcement_->setCapabilities(SplitCapabilities());",
 		"splitEnforcement_->setAdapter(")
-	provideRequire(t, "SubscribeDrawer", drawer, "ApplySplitPlan(*plan, std::move(routes));")
+	provideRequire(t, "SubscribeDrawer", drawer, "if (plan) ApplySplitPlan(*plan);")
 	for _, gone := range []string{"ComputeAppSplit", "PushLocalOverrideAppsToDriver", "getLocalOverrideAppIds",
-		"addLocalOverrideAppIdsListener", "merge offline app rules"} {
+		"addLocalOverrideAppIdsListener", "merge offline app rules", "SplitBypassRoutes", "splitBypassRoutes_"} {
 		if strings.Contains(host, gone) {
 			t.Errorf("SdkHost.cpp still has the app's own split derivation: %s", gone)
 		}
@@ -225,7 +225,63 @@ func TestSplitTunnelAppEnforcesTheSdksPlan(t *testing.T) {
 	provideRequire(t, "PushStoredSplitPlan", stored, "urnet::newSplitTunnelPlan(overrides, SplitCapabilities())")
 	caps := definitionBody(t, "SdkHost.cpp", host, "urnet::SplitTunnelCapabilities SdkHost::SplitCapabilities() const {")
 	provideRequire(t, "SplitCapabilities", caps, "urnet::newSplitTunnelCapabilities(urnet::SplitPlatformWindows, 0)",
-		"caps.AppPin = true;", "caps.AppSplitAvailability = urnet::SplitAvailabilityUnavailable;", "caps.SelfAppIds")
+		"caps.AppSplitAvailability = urnet::SplitAvailabilityUnavailable;", "caps.SelfAppIds")
+	// app pins stay as the sdk's matrix has them (off) until the driver names
+	// each flow's process: the flow-owner lookup alone misses most new TCP flows
+	if strings.Contains(caps, "AppPin") {
+		t.Error("SplitCapabilities turns app pins on, which the flow-owner lookup cannot hold")
+	}
+	apply := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::ApplySplitPlan(const urnet::SplitTunnelPlan& plan) {")
+	provideRequire(t, "ApplySplitPlan", apply, "splitadapter::RulesOf(plan);", "message.bypass_routes = rules.bypassRoutes;")
 	adopt := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::AdoptAppSplit(const appsplit::State& split) {")
 	provideRequire(t, "AdoptAppSplit", adopt, "splitEnforcement_->setCapabilities(SplitCapabilities());")
+}
+
+// The two split screens open over the stored rules with no session (sdk
+// LocalState.OpenSplitRulesViewController/OpenAppSplitViewController, phase
+// 1b), so the rules can be listed, edited and removed while disconnected, and
+// a change sends the stored rules' plan to the service's kill switch floor at
+// once. Before, the host rules needed a session: PublishSplitRules listed
+// nothing with no device and PostRuleCreate wrote nothing without a session,
+// so the rules screen was empty and inert until the first connect.
+func TestSplitScreensOpenWithNoSession(t *testing.T) {
+	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	open := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::OpenStoredSplitControllersLocked() {")
+	provideRequire(t, "OpenStoredSplitControllersLocked", open,
+		"localState_->openSplitRulesViewController()", "localState_->openAppSplitViewController()",
+		"OnStoredSplitRulesChanged();", "storedSplitRulesVc_ = std::move(rulesVc);",
+		"storedAppSplitVc_ = std::move(appsVc);")
+	if got := strings.Count(host, "OpenStoredSplitControllersLocked();"); got != 2 {
+		t.Errorf("the stored rules' screens open with %d LocalStates, want both places a space's LocalState is set", got)
+	}
+	provideRequireOrder(t, "SdkHost.cpp", host, "localState_ = asyncLocalState_->getLocalState();",
+		"OpenStoredSplitControllersLocked();")
+	rules := definitionBody(t, "SdkHost.cpp", host,
+		"std::shared_ptr<urnet::SplitRulesViewController> SdkHost::SplitRulesController() {")
+	provideRequire(t, "SplitRulesController", rules, "return splitRulesVc_ ? splitRulesVc_ : storedSplitRulesVc_;")
+	apps := definitionBody(t, "SdkHost.cpp", host,
+		"std::shared_ptr<urnet::AppSplitViewController> SdkHost::AppSplitController() {")
+	provideRequire(t, "AppSplitController", apps, "return appSplitVc_ ? appSplitVc_ : storedAppSplitVc_;")
+	changed := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::OnStoredSplitRulesChanged() {")
+	provideRequire(t, "OnStoredSplitRulesChanged", changed, "if (splitEnforcement_ || !localState_) return;",
+		"PushStoredSplitPlan(*list);")
+	// no write or read of the rules is gated on a session or a device
+	for _, signature := range []string{
+		"void SdkHost::CreateHostRule(", "void SdkHost::UpdateHostRule(", "void SdkHost::RemoveSplitRule(",
+		"void SdkHost::SetAppMode(", "void SdkHost::PublishSplitRules() {",
+		"AppSplitSheetState SdkHost::CurrentAppSplitSheet() {",
+	} {
+		body := definitionBody(t, "SdkHost.cpp", host, signature)
+		for _, gate := range []string{"HasSession()", "device_"} {
+			if strings.Contains(body, gate) {
+				t.Errorf("%s reads %s: the stored rules' screens work with no session", signature, gate)
+			}
+		}
+	}
+	// the session's end shows the stored rules again
+	closer := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::ClosePresentationLocked(")
+	if clear, publish := strings.LastIndex(closer, "ClearDrawer(sessionEnding);"),
+		strings.LastIndex(closer, "PublishSplitRules();"); clear < 0 || publish < clear {
+		t.Error("ClosePresentationLocked does not show the stored rules again after it empties the drawer")
+	}
 }

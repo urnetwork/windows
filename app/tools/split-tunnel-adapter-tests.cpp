@@ -23,12 +23,7 @@ struct Plan {
   std::optional<std::vector<std::string>> BypassAppIds;
   std::optional<std::vector<std::string>> TunnelAppIds;
   std::optional<std::vector<std::string>> PinnedAppIds;
-};
-
-// urnet::BlockActionOverride's hosts and a stand-in for its mode.
-struct Override {
-  std::optional<std::vector<std::string>> Hosts;
-  std::string mode;
+  std::optional<std::vector<std::string>> BypassHostRoutes;
 };
 
 int failures = 0;
@@ -46,32 +41,27 @@ int main() {
   const std::string browser = "C:\\Program Files\\Example Browser\\browser.exe";
   const std::string bank = "C:\\Program Files\\Example Bank\\bank.exe";
 
-  Expect(RulesOf(Plan{"none", {}, {}, {}}, {}) == ServiceRules{},
+  Expect(RulesOf(Plan{"none", {}, {}, {}, {}}) == ServiceRules{},
          "no app rule: the driver gets no app and every app uses the tunnel");
-  Expect(RulesOf(Plan{"denylist", std::vector<std::string>{game}, {}, {}}, {}) ==
+  Expect(RulesOf(Plan{"denylist", std::vector<std::string>{game}, {}, {}, {}}) ==
              ServiceRules{{game}, false, {}, {}},
          "denylist: the bypass apps are the driver's redirect set");
   Expect(RulesOf(Plan{"allowlist", {}, std::vector<std::string>{browser, bank},
-                      std::vector<std::string>{bank}},
-                 {"192.0.2.77"}) == ServiceRules{{browser, bank}, true, {bank}, {"192.0.2.77"}},
+                      std::vector<std::string>{bank}, {}}) ==
+             ServiceRules{{browser, bank}, true, {bank}, {}},
          "allowlist: the tunnel apps (the included and the pinned) are the keep-set, the pins "
-         "and the bypass hosts ride along");
-  Expect(RulesOf(Plan{"allowlist", {}, std::vector<std::string>{}, {}}, {}) == ServiceRules{},
+         "ride along");
+  Expect(RulesOf(Plan{"allowlist", {}, std::vector<std::string>{}, {}, {}}) == ServiceRules{},
          "an empty keep-set is never sent as allowlist mode, which would let every app out");
-  Expect(RulesOf(Plan{"denylist", std::vector<std::string>{game}, std::vector<std::string>{browser}, {}}, {})
+  Expect(RulesOf(Plan{"denylist", std::vector<std::string>{game}, std::vector<std::string>{browser}, {}, {}})
                  .paths == std::vector<std::string>{game},
          "each mode reads its own set only");
-
-  const std::vector<Override> overrides = {
-      {std::vector<std::string>{"**.example.com", "192.0.2.10"}, "bypass"},
-      {std::vector<std::string>{"198.51.100.0/24"}, "tunnel"},
-      {std::vector<std::string>{"ads.example.net"}, "block"},
-      {std::nullopt, "bypass"},
-      {std::vector<std::string>{"2001:db8:5::/48"}, "bypass"},
-  };
-  Expect(BypassRoutesOf(overrides, [](const Override& o) { return o.mode; }) ==
-             std::vector<std::string>{"**.example.com", "192.0.2.10", "2001:db8:5::/48"},
-         "the bypass rules' hosts, in rule order, as the sdk reads each rule's mode");
+  // the plan's bypass host routes reach the firewall, which lifts them in every
+  // state, the kill switch's included (sdk phase 1b); no app rule needed
+  Expect(RulesOf(Plan{"none", {}, {}, {},
+                      std::vector<std::string>{"192.0.2.10", "198.51.100.0/24", "2001:db8::1"}})
+                 .bypassRoutes == std::vector<std::string>{"192.0.2.10", "198.51.100.0/24", "2001:db8::1"},
+         "the plan's bypass host routes are the firewall's, as the sdk gives them");
 
   std::printf("%s\n", failures == 0 ? "ok" : "failed");
   return failures == 0 ? 0 : 1;

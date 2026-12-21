@@ -5,8 +5,9 @@
 //   * the driver's {paths, allowlist}: the bypass apps in denylist mode, the
 //     tunnel apps (included and pinned) in allowlist mode, none otherwise;
 //   * the pinned apps, which the service's flow-owner lookup answers for;
-//   * the bypass host rules' hosts, whose addresses the firewall lets out in
-//     every state, the kill switch's included.
+//   * the addresses and networks the host rules bypass (BypassHostRoutes:
+//     canonical, block-free, no names), which the firewall lets out in every
+//     state, the kill switch's included (sdk phase 1b).
 // The plan arrives from the session's enforcement (DeviceRemote
 // OpenSplitTunnelEnforcement), or, with no session, from the stored rules
 // (NewSplitTunnelPlan over the LocalState), so the kill switch's floor follows
@@ -25,8 +26,6 @@ namespace urnw::splitadapter {
 // The plan's app modes (sdk SplitAppMode*).
 inline constexpr std::string_view kAppModeDenylist = "denylist";
 inline constexpr std::string_view kAppModeAllowlist = "allowlist";
-// The host mode whose hosts go outside the tunnel (sdk SplitModeBypass).
-inline constexpr std::string_view kModeBypass = "bypass";
 
 // What the service enforces (proto::SetSplitTunnel's fields).
 struct ServiceRules {
@@ -46,9 +45,9 @@ std::vector<std::string> Values(const std::optional<List>& list) {
 }  // namespace detail
 
 // The service's rules for `plan` (urnet::SplitTunnelPlan, or a spec's stand-in
-// with the same fields) and the hosts the bypass rules name.
+// with the same fields).
 template <class Plan>
-ServiceRules RulesOf(const Plan& plan, std::vector<std::string> bypassRoutes) {
+ServiceRules RulesOf(const Plan& plan) {
   ServiceRules rules;
   if (plan.AppMode == kAppModeAllowlist) {
     rules.paths = detail::Values(plan.TunnelAppIds);
@@ -57,20 +56,8 @@ ServiceRules RulesOf(const Plan& plan, std::vector<std::string> bypassRoutes) {
     rules.paths = detail::Values(plan.BypassAppIds);
   }
   rules.pinned = detail::Values(plan.PinnedAppIds);
-  rules.bypassRoutes = std::move(bypassRoutes);
+  rules.bypassRoutes = detail::Values(plan.BypassHostRoutes);
   return rules;
-}
-
-// The hosts of the rules in bypass mode, in rule order: `modeOf` is the sdk's
-// SplitRuleModeOf, so a legacy plain Local rule counts as the sdk reads it.
-template <class OverrideList, class ModeOf>
-std::vector<std::string> BypassRoutesOf(const OverrideList& overrides, ModeOf&& modeOf) {
-  std::vector<std::string> routes;
-  for (const auto& over : overrides) {
-    if (!over.Hosts || modeOf(over) != kModeBypass) continue;
-    for (const auto& host : *over.Hosts) routes.push_back(host);
-  }
-  return routes;
 }
 
 }  // namespace urnw::splitadapter
