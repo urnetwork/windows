@@ -1706,7 +1706,7 @@
   </data>
   <data name="bypass_vpn" xml:space="preserve">
     <value>繞過 VPN</value>
-    <comment>App split rules: rule choice sending the app around the VPN (local route).</comment>
+    <comment>App split rules: rule choice sending the app around the VPN (local route). Also the DNS lookups list: the source of a lookup a bypass rule answered with the device's own resolver.</comment>
   </data>
   <data name="camera_permission_needed" xml:space="preserve">
     <value>需要相機權限才能掃描代碼。</value>

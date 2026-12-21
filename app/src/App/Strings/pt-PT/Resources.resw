@@ -1722,7 +1722,7 @@ maneira certa</value>
   </data>
   <data name="bypass_vpn" xml:space="preserve">
     <value>Ignorar a VPN</value>
-    <comment>App split rules: rule choice sending the app around the VPN (local route).</comment>
+    <comment>App split rules: rule choice sending the app around the VPN (local route). Also the DNS lookups list: the source of a lookup a bypass rule answered with the device's own resolver.</comment>
   </data>
   <data name="camera_permission_needed" xml:space="preserve">
     <value>É necessário acesso à câmara para digitalizar um código.</value>

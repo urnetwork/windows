@@ -1706,7 +1706,7 @@
   </data>
   <data name="bypass_vpn" xml:space="preserve">
     <value>VPN 우회</value>
-    <comment>App split rules: rule choice sending the app around the VPN (local route).</comment>
+    <comment>App split rules: rule choice sending the app around the VPN (local route). Also the DNS lookups list: the source of a lookup a bypass rule answered with the device's own resolver.</comment>
   </data>
   <data name="camera_permission_needed" xml:space="preserve">
     <value>코드를 스캔하려면 카메라 접근 권한이 필요합니다.</value>
