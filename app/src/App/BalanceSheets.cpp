@@ -775,11 +775,13 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   proTitle.FontWeight(winrt::Windows::UI::Text::FontWeights::Bold());
   productsPanel_.Children().Append(proTitle);
   // What UR Pro adds, under the title whatever opened the sheet (owner,
-  // 2026-12-21: Pro's benefits on every Get Pro sheet): the out-of-data
-  // upsell's approved sentence (out_of_data_free_body), word for word, so the
-  // sheet and the notice that opened it cannot disagree. A gate's own limit
-  // is the notice's to say, as a fact about the plan.
-  auto benefits = MakeText(Loc("out_of_data_free_body"), 14, colors::MutedBrush(), true);
+  // 2026-12-21: Pro's benefits on every Get Pro sheet, "Longer, with hosted
+  // proxies"): the benefits sentence every Get Pro sheet uses
+  // (pro_benefits_tooltip, as Android's and Apple's), word for word. The
+  // connect page's out-of-data notice keeps its own line
+  // (out_of_data_free_body). A gate's own limit is the notice's to say, as a
+  // fact about the plan.
+  auto benefits = MakeText(Loc("pro_benefits_tooltip"), 14, colors::MutedBrush(), true);
   winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
       benefits, L"acceptance.upgrade.benefits");
   productsPanel_.Children().Append(benefits);

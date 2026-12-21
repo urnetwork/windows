@@ -66,19 +66,24 @@ func TestPlanCardsCarryNoBadge(t *testing.T) {
 }
 
 // What UR Pro adds is on the Get Pro sheet, whatever opened it (owner,
-// 2026-12-21): the out-of-data upsell's approved sentence, the same key the
-// connect page's out-of-data notice shows, under the title and before the
-// plans, a blocked connect's refresh line after it.
+// 2026-12-21): the benefits sentence every Get Pro sheet uses
+// (pro_benefits_tooltip, "Longer, with hosted proxies"), under the title and
+// before the plans, a blocked connect's refresh line after it. The connect
+// page's out-of-data notice keeps its own approved line
+// (out_of_data_free_body).
 func TestGetProSheetSaysWhatProAdds(t *testing.T) {
 	sheets := stripComments(readAppSource(t, "BalanceSheets.cpp"))
 	build := cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", sheets, "void UpgradeSheet::Build("))
 	requireCryptoPayOrder(t, "UpgradeSheet::Build", build,
 		`autoproTitle=MakeText(Loc("get_pro"),28,colors::TextBrush(),true);`,
 		"productsPanel_.Children().Append(proTitle);",
-		`autobenefits=MakeText(Loc("out_of_data_free_body"),14,colors::MutedBrush(),true);`,
+		`autobenefits=MakeText(Loc("pro_benefits_tooltip"),14,colors::MutedBrush(),true);`,
 		"productsPanel_.Children().Append(benefits);",
 		"if(freeRefresh_){",
 		"autoplans=plans_.Build();")
+	if strings.Contains(build, `Loc("out_of_data_free_body")`) {
+		t.Error("UpgradeSheet::Build: the sheet says the benefits sentence (pro_benefits_tooltip), not the out-of-data line")
+	}
 
 	connect := cryptoPayCode(readAppSource(t, "ConnectPage.cpp"))
 	requireCryptoPay(t, "ConnectPage", connect, `w_.BalanceWarning().Message(Loc("out_of_data_free_body"));`)
@@ -88,8 +93,14 @@ func TestGetProSheetSaysWhatProAdds(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !readCatalogTaggedKeys(string(tagged))["out_of_data_free_body"] {
-		t.Error("out_of_data_free_body is not tagged windows")
+	for _, key := range []string{"pro_benefits_tooltip", "out_of_data_free_body"} {
+		if !readCatalogTaggedKeys(string(tagged))[key] {
+			t.Errorf("%s is not tagged windows", key)
+		}
+	}
+	const benefits = "UR Pro adds 10 TiB a month, the quality tier of providers, WireGuard, OpenVPN and SOCKS profiles, and more hosted proxies."
+	if got := reswValue(t, root, "en", "pro_benefits_tooltip"); got != benefits {
+		t.Errorf("pro_benefits_tooltip reads %q, want the approved %q", got, benefits)
 	}
 	const approved = "UR Pro adds 10 TiB a month, the quality tier of providers, and WireGuard, OpenVPN and SOCKS profiles."
 	if got := reswValue(t, root, "en", "out_of_data_free_body"); got != approved {

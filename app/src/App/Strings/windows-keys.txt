@@ -1245,6 +1245,7 @@ private_extender_hint
 private_extender_ip
 private_extender_secret
 private_network
+pro_benefits_tooltip
 pro_ending_body
 pro_ending_title
 pro_features_in_use
