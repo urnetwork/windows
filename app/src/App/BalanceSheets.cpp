@@ -1274,8 +1274,11 @@ void UpgradeSheet::BeginCheckout() {
   // a WebView2, so the card form never leaves the sheet — when the Evergreen
   // WebView2 runtime is present; otherwise the hosted session in the system
   // browser. The runtime is an OPTIONAL dependency: every miss falls back,
-  // never to an error.
-  if (WebView2RuntimeAvailable()) {
+  // never to an error. The desktop card form test's hosted_checkout arm
+  // opens the hosted session first (CardFormFirstFor); its purchase events
+  // carry the arm, which the server stamps.
+  if (CardFormFirstFor(balance_.Current().cardFormVariant, WebView2RuntimeAvailable()) ==
+      CardFormFirst::PaySheet) {
     RequestPaymentSheet();
     return;
   }
