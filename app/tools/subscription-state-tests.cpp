@@ -139,7 +139,7 @@ void Kept() {
   Check(KeptAtMoment(shown) == shown, "nor comes due again");
 
   // the next run starts from the shown id alone: the plan's none keeps it
-  const TrialReminderKept nextRun{.scheduledId = KeptIdAcrossRuns(shown)};
+  const TrialReminderKept nextRun{.scheduledId = KeptIdAcrossRuns(shown), .pending = std::nullopt};
   Check(KeptAfterPlan(nextRun, Plan(kReminderActionNone)) == nextRun, "the next run: none keeps the shown id");
 
   // a changed trial: the new reminder replaces the shown one
