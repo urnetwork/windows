@@ -1470,8 +1470,11 @@ int main(int, char** argv) {
   urnw::file.changed.notify_all();
   first.join();
   second.join();
-  const nlohmann::json kept = nlohmann::json::parse(std::ifstream(urnw::file.path));
-  if (!kept.contains("first") || !kept.contains("second")) {
+  // Two saves writing at once, as the unlocked control's do, can leave a torn
+  // file: read it without throwing, so the run reports it rather than aborting
+  // with its findings still unflushed.
+  const nlohmann::json kept = nlohmann::json::parse(std::ifstream(urnw::file.path), nullptr, false);
+  if (!kept.is_object() || !kept.contains("first") || !kept.contains("second")) {
     std::printf("a save lost another save's key: %s\n", kept.dump().c_str());
     ++failures;
   }
