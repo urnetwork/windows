@@ -21,7 +21,7 @@ func hiddenTunnelHealthProgram(t *testing.T, mutate func(string) string) string 
 	if err != nil {
 		t.Fatal("hidden tunnel health tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", "Common", "ConnectionHealth.h"))
 	if err != nil {
@@ -50,6 +50,7 @@ func hiddenTunnelHealthProgram(t *testing.T, mutate func(string) string) string 
 // and connecting while it prepares; the window's evidence holds across a hide;
 // a failed verdict stands while it lasts; the feed takes over on show.
 func TestHiddenTunnelHealth(t *testing.T) {
+	t.Parallel()
 	if output, err := exec.Command(hiddenTunnelHealthProgram(t, nil)).CombinedOutput(); err != nil {
 		t.Fatalf("hidden tunnel health: %v\n%s", err, output)
 	} else {
@@ -74,6 +75,7 @@ func requireHiddenTunnelHealthFailure(t *testing.T, old, replacement, want strin
 // The defect: a destination set from the location alone read as a connect in
 // progress, so the tray said Connecting over a working tunnel while hidden.
 func TestHiddenTunnelHealthRejectsTheLocationReadAsConnecting(t *testing.T) {
+	t.Parallel()
 	requireHiddenTunnelHealthFailure(t,
 		"(in.statusFromLocation && in.activity == Activity::Connecting)",
 		"(in.statusFromLocation && false)",
@@ -83,6 +85,7 @@ func TestHiddenTunnelHealthRejectsTheLocationReadAsConnecting(t *testing.T) {
 // Without the failed verdict while hidden, a failed attempt would read as the
 // connection under the location rule.
 func TestHiddenTunnelHealthRejectsIgnoringTheFailedVerdict(t *testing.T) {
+	t.Parallel()
 	requireHiddenTunnelHealthFailure(t,
 		"    if (in.windowFailed && !connected_) return state_ = State::Failed;\n", "",
 		"the SDK's failed verdict stands while hidden, not connected")
@@ -95,7 +98,7 @@ func TestHiddenTunnelHealthWiring(t *testing.T) {
 	if !strings.Contains(readCommonSource(t, "Common.vcxproj"), `<ClInclude Include="ConnectionHealth.h" />`) {
 		t.Error("Common.vcxproj does not list ConnectionHealth.h")
 	}
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	read := functionBody(host, "LiveStats SdkHost::ReadStats(")
 	quitRequireSequence(t, "SdkHost::ReadStats", read,
 		`\} else if \(device_ && serviceUp\) \{`,

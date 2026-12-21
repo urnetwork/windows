@@ -20,7 +20,7 @@ func signOutConnectFenceProgram(t *testing.T, mutate func(string) string) string
 	if err != nil {
 		t.Fatal("sign-out connect fence tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "SignOutConnectFence.h"))
 	if err != nil {
@@ -46,7 +46,8 @@ func signOutConnectFenceProgram(t *testing.T, mutate func(string) string) string
 }
 
 func TestSignOutConnectFence(t *testing.T) {
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="SignOutConnectFence.h" />`) {
+	t.Parallel()
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="SignOutConnectFence.h" />`) {
 		t.Error("App.vcxproj does not list SignOutConnectFence.h")
 	}
 	if output, err := exec.Command(signOutConnectFenceProgram(t, nil)).CombinedOutput(); err != nil {
@@ -73,12 +74,14 @@ func requireSignOutConnectFenceFailure(t *testing.T, replacement, want string) {
 
 // The defect: nothing fenced a connect once a sign-out began.
 func TestSignOutConnectFenceRejectsAdmittingEverything(t *testing.T) {
+	t.Parallel()
 	requireSignOutConnectFenceFailure(t, "(void)work; (void)signedIn; return true;",
 		"a connect is refused once the sign-out has started")
 }
 
 // The fence must not swallow the account's disconnect.
 func TestSignOutConnectFenceRejectsRefusingTheDisconnect(t *testing.T) {
+	t.Parallel()
 	requireSignOutConnectFenceFailure(t, "(void)work; return signedIn;",
 		"a disconnect of the signed-out account still runs")
 }
@@ -87,7 +90,7 @@ func TestSignOutConnectFenceRejectsRefusingTheDisconnect(t *testing.T) {
 // took one before the sign-out began skips its connect; Logout clears the flag
 // before it waits for that pass.
 func TestSignOutConnectFenceWiring(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	request := functionBody(host, "void SdkHost::RequestSession(")
 	quitRequireSequence(t, "SdkHost::RequestSession", request,
 		`signoutfence::Admits\(FenceWorkOf\(request\.kind\),\s*loggedIn_\.load\(`,
@@ -99,7 +102,7 @@ func TestSignOutConnectFenceWiring(t *testing.T) {
 	logout := signOutSource(t, host)
 	quitRequireSequence(t, "SdkHost::Logout", logout,
 		`loggedIn_\.store\(false`, `std::scoped_lock lock\(mutex_\)`)
-	header := stripComments(readAppSource(t, "SdkHost.h"))
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
 	for _, row := range []string{
 		`case ConnectKind::BestAvailable: return signoutfence::Work::Connect;`,
 		`case ConnectKind::Location:      return signoutfence::Work::Connect;`,

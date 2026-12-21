@@ -40,7 +40,7 @@ func updateSignatureRunFile(t *testing.T, header string, mutate func(string) str
 	if err != nil {
 		t.Fatal("update signature tests require a C compiler for mldsa-native: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	common := filepath.Join(root, "app", "src", "Common")
 	mldsa := filepath.Join(root, "app", "third_party", "mldsa-native")
 	dir := t.TempDir()
@@ -87,7 +87,7 @@ func updateSignatureRunFile(t *testing.T, header string, mutate func(string) str
 // update-signature-tests.cpp reads, and returns the file's path.
 func writeSharedCases(t *testing.T, dir string) string {
 	t.Helper()
-	raw, err := os.ReadFile(filepath.Join(repositoryRoot(t), "tests", "testdata", "releasesig-vectors.json"))
+	raw, err := os.ReadFile(filepath.Join(RepositoryRoot(t), "tests", "testdata", "releasesig-vectors.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -152,6 +152,7 @@ func releaseKeyId(kind string, public []byte) string {
 }
 
 func TestUpdateSignature(t *testing.T) {
+	t.Parallel()
 	output, err := updateSignatureRun(t, nil)
 	if err != nil || !strings.Contains(string(output), "PASS update-signature-tests") {
 		t.Fatalf("update signature tests: %v\n%s", err, output)
@@ -159,6 +160,7 @@ func TestUpdateSignature(t *testing.T) {
 }
 
 func TestUpdateSignatureNegativeControls(t *testing.T) {
+	t.Parallel()
 	controls := map[string]func(string) string{
 		"verification always passes": func(s string) string {
 			return strings.Replace(s, "return std::memcmp(r, signature.data(), 32) == 0;", "return true;", 1)
@@ -188,6 +190,7 @@ func TestUpdateSignatureNegativeControls(t *testing.T) {
 
 // Breaking ReleaseSignatures.h must fail the shared cases.
 func TestReleaseSignaturesNegativeControls(t *testing.T) {
+	t.Parallel()
 	controls := map[string]func(string) string{
 		"any ML-DSA-87 signature passes": func(s string) string {
 			return strings.Replace(s, "key.publicKey.data(), key.publicKey.size()) == 1;", "key.publicKey.data(), key.publicKey.size()) >= 0;", 1)
@@ -213,11 +216,11 @@ func TestReleaseSignaturesNegativeControls(t *testing.T) {
 // a copy of connect/releasesig's), each under its own key id, today's Ed25519
 // key first.
 func TestReleaseSignaturesBuiltInKeys(t *testing.T) {
-	header, err := os.ReadFile(filepath.Join(repositoryRoot(t), "app", "src", "Common", "ReleaseSignatures.h"))
+	header, err := os.ReadFile(filepath.Join(RepositoryRoot(t), "app", "src", "Common", "ReleaseSignatures.h"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	ceremony, err := os.ReadFile(filepath.Join(repositoryRoot(t), "tests", "testdata", "public-keys.txt"))
+	ceremony, err := os.ReadFile(filepath.Join(RepositoryRoot(t), "tests", "testdata", "public-keys.txt"))
 	if err != nil {
 		t.Fatal(err)
 	}

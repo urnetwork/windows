@@ -8,7 +8,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"runtime"
 	"sort"
 	"strings"
 	"testing"
@@ -32,15 +31,6 @@ type xmlNode struct {
 	Attrs    []xml.Attr `xml:",any,attr"`
 	Text     string     `xml:",chardata"`
 	Children []xmlNode  `xml:",any"`
-}
-
-func repositoryRoot(t *testing.T) string {
-	t.Helper()
-	_, filename, _, ok := runtime.Caller(0)
-	if !ok {
-		t.Fatal("cannot locate build contract test source")
-	}
-	return filepath.Dir(filepath.Dir(filename))
 }
 
 func parseXML(t *testing.T, filename string) xmlNode {
@@ -127,7 +117,7 @@ func missingNames(found map[string]*xmlNode) []string {
 }
 
 func TestWin32MacroGuards(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	sourceRoot := filepath.Join(root, "app", "src")
 	err := filepath.WalkDir(sourceRoot, func(path string, entry os.DirEntry, walkErr error) error {
 		if walkErr != nil {
@@ -179,7 +169,7 @@ func TestWin32MacroGuards(t *testing.T) {
 }
 
 func TestGeneratedXamlPCHContract(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	project := parseXML(t, filepath.Join(root, "app", "src", "App", "App.vcxproj"))
 	foundDefinition := false
 	for _, group := range project.children(msbuildNamespace, "ItemDefinitionGroup") {
@@ -221,49 +211,29 @@ func TestGeneratedXamlPCHContract(t *testing.T) {
 	}
 }
 
-func readAppSource(t *testing.T, name string) string {
-	t.Helper()
-	filename := filepath.Join(repositoryRoot(t), "app", "src", "App", name)
-	data, err := os.ReadFile(filename)
-	if err != nil {
-		t.Fatalf("read %s: %v", filename, err)
-	}
-	return string(data)
-}
-
-func readServiceSource(t *testing.T, name string) string {
-	t.Helper()
-	filename := filepath.Join(repositoryRoot(t), "app", "src", "Service", name)
-	data, err := os.ReadFile(filename)
-	if err != nil {
-		t.Fatalf("read %s: %v", filename, err)
-	}
-	return string(data)
-}
-
 func TestReferralSheetIncludesCompleteBalanceStoreType(t *testing.T) {
-	source := readAppSource(t, "SettingsSheets.cpp")
+	source := ReadAppSource(t, "SettingsSheets.cpp")
 	if !strings.Contains(source, `#include "SubscriptionBalance.h"`) {
 		t.Fatal("SettingsSheets.cpp calls SubscriptionBalanceStore methods through PageContext but includes only its forward declaration")
 	}
 }
 
 func TestReferralCardIncludesCompleteBalanceStoreType(t *testing.T) {
-	source := readAppSource(t, "ReferralCard.cpp")
+	source := ReadAppSource(t, "ReferralCard.cpp")
 	if !strings.Contains(source, `#include "SubscriptionBalance.h"`) {
 		t.Fatal("ReferralCard.cpp calls SubscriptionBalanceStore methods through PageContext but includes only its forward declaration")
 	}
 }
 
 func TestReferralsPageIncludesCompleteAutomationType(t *testing.T) {
-	source := readAppSource(t, "ReferralsPage.cpp")
+	source := ReadAppSource(t, "ReferralsPage.cpp")
 	if !strings.Contains(source, `#include <winrt/Microsoft.UI.Xaml.Automation.h>`) {
 		t.Fatal("ReferralsPage.cpp calls AutomationProperties methods without including their complete C++/WinRT type")
 	}
 }
 
 func TestWalletPositionIndicatorIncludesCompletePointerPointType(t *testing.T) {
-	source := readAppSource(t, "WalletPage.cpp")
+	source := ReadAppSource(t, "WalletPage.cpp")
 	projection := strings.Index(source, `#include <winrt/Microsoft.UI.Input.h>`)
 	position := strings.Index(source, ".GetCurrentPoint(")
 	if projection < 0 || position < 0 || projection > position {
@@ -272,7 +242,7 @@ func TestWalletPositionIndicatorIncludesCompletePointerPointType(t *testing.T) {
 }
 
 func TestOnboardingLinkHandlerIsPublicForAppController(t *testing.T) {
-	header := readAppSource(t, "MainWindow.xaml.h")
+	header := ReadAppSource(t, "MainWindow.xaml.h")
 	classStart := strings.Index(header, "struct MainWindow :")
 	if classStart < 0 {
 		t.Fatal("MainWindow declaration is missing")
@@ -284,26 +254,26 @@ func TestOnboardingLinkHandlerIsPublicForAppController(t *testing.T) {
 		t.Fatal("MainWindow::HandleOnboardingLink must be public because AppController invokes it")
 	}
 
-	controller := readAppSource(t, "AppController.cpp")
+	controller := ReadAppSource(t, "AppController.cpp")
 	if !strings.Contains(controller, "self->HandleOnboardingLink(url);") {
 		t.Fatal("AppController no longer routes onboarding deep links to MainWindow")
 	}
 }
 
 func TestClientEventLocaleUsesTheExportedResourceLanguage(t *testing.T) {
-	header := readAppSource(t, "Localization.h")
+	header := ReadAppSource(t, "Localization.h")
 	if !strings.Contains(header, "std::string PrimaryLanguage();") {
 		t.Fatal("Localization.h does not export the resource language needed by client registration")
 	}
 
-	localization := readAppSource(t, "Localization.cpp")
+	localization := ReadAppSource(t, "Localization.cpp")
 	internalEnd := strings.Index(localization, "}  // namespace")
 	definition := strings.Index(localization, "std::string PrimaryLanguage()")
 	if internalEnd < 0 || definition < 0 || definition < internalEnd {
 		t.Fatal("PrimaryLanguage has internal linkage and cannot be used by ClientEvents.cpp")
 	}
 
-	events := readAppSource(t, "ClientEvents.cpp")
+	events := ReadAppSource(t, "ClientEvents.cpp")
 	if !strings.Contains(events, "const std::string tag = PrimaryLanguage();") {
 		t.Fatal("client events do not use the app's exported BCP 47 resource language")
 	}
@@ -323,11 +293,11 @@ func TestClientEventLocaleUsesTheExportedResourceLanguage(t *testing.T) {
 // sends with sign-up, sign-in and auth-client (Api::setMailLocale): the user's
 // own list (GlobalizationPreferences), not just the app's resource language.
 func TestApiCarriesTheMailLocale(t *testing.T) {
-	events := readAppSource(t, "ClientEvents.cpp")
+	events := ReadAppSource(t, "ClientEvents.cpp")
 	if !strings.Contains(events, "GlobalizationPreferences::Languages()") {
 		t.Fatal("DeviceLanguages does not read the user's languages")
 	}
-	host := readAppSource(t, "SdkHost.cpp")
+	host := ReadAppSource(t, "SdkHost.cpp")
 	bind := host[strings.Index(host, "void SdkHost::BindApiLocked() {"):]
 	clientInfo := strings.Index(bind, "api_->setClientInfo(")
 	mailLocale := strings.Index(bind, "api_->setMailLocale(LocalTimeZoneId(), DeviceLanguages());")
@@ -337,7 +307,7 @@ func TestApiCarriesTheMailLocale(t *testing.T) {
 }
 
 func TestReferralReloadIsPublicForMainWindowNavigation(t *testing.T) {
-	header := readAppSource(t, "SettingsPage.h")
+	header := ReadAppSource(t, "SettingsPage.h")
 	classStart := strings.Index(header, "class SettingsPage {")
 	if classStart < 0 {
 		t.Fatal("SettingsPage declaration is missing")
@@ -350,14 +320,14 @@ func TestReferralReloadIsPublicForMainWindowNavigation(t *testing.T) {
 		t.Fatal("SettingsPage::LoadReferral must be public because MainWindow invokes it when opening the referrals destination")
 	}
 
-	window := readAppSource(t, "MainWindow.xaml.cpp")
+	window := ReadAppSource(t, "MainWindow.xaml.cpp")
 	if !strings.Contains(window, "settings_->LoadReferral();") {
 		t.Fatal("MainWindow no longer reloads shared referral state when opening the referrals destination")
 	}
 }
 
 func TestOnboardingUsesUnambiguousWinRTNumericAndInspectableTypes(t *testing.T) {
-	source := readAppSource(t, "Onboarding.cpp")
+	source := ReadAppSource(t, "Onboarding.cpp")
 	for _, required := range []string{
 		"using winrt::Windows::Foundation::IInspectable;",
 		"fade.From(0.0);",
@@ -377,7 +347,7 @@ func TestOnboardingUsesUnambiguousWinRTNumericAndInspectableTypes(t *testing.T) 
 }
 
 func TestWalletSetErrorIsAdaptedToCommonSnError(t *testing.T) {
-	source := readAppSource(t, "WalletPage.cpp")
+	source := ReadAppSource(t, "WalletPage.cpp")
 	start := strings.Index(source, "Sdk().api().snSetWallet(")
 	if start < 0 {
 		t.Fatal("SnSetWallet call is missing")
@@ -395,7 +365,7 @@ func TestWalletSetErrorIsAdaptedToCommonSnError(t *testing.T) {
 
 func TestWalletProvideStateCompileContracts(t *testing.T) {
 	for _, name := range []string{"ConnectPage.cpp", "WalletPage.cpp"} {
-		source := readAppSource(t, name)
+		source := ReadAppSource(t, name)
 		pch := strings.Index(source, `#include "pch.h"`)
 		visual := strings.Index(source, `#include "ProvideModeVisual.h"`)
 		if pch < 0 || visual < 0 || pch > visual {
@@ -403,7 +373,7 @@ func TestWalletProvideStateCompileContracts(t *testing.T) {
 		}
 	}
 
-	header := readAppSource(t, "WalletPage.h")
+	header := ReadAppSource(t, "WalletPage.h")
 	classStart := strings.Index(header, "class WalletPage {")
 	if classStart < 0 {
 		t.Fatal("WalletPage declaration is missing")
@@ -416,22 +386,22 @@ func TestWalletProvideStateCompileContracts(t *testing.T) {
 		t.Fatal("WalletPage::ApplyProvideState must be public because MainWindow relays live stats to it")
 	}
 
-	source := readAppSource(t, "WalletPage.cpp")
+	source := ReadAppSource(t, "WalletPage.cpp")
 	definition := strings.Index(source, "void WalletPage::ApplyProvideState(urnw::LiveStats const& stats)")
 	namespaceEnd := strings.LastIndex(source, "}  // namespace urnw")
 	if definition < 0 || namespaceEnd < definition {
 		t.Fatal("WalletPage::ApplyProvideState must be defined inside namespace urnw")
 	}
 
-	window := readAppSource(t, "MainWindow.xaml.cpp")
+	window := ReadAppSource(t, "MainWindow.xaml.cpp")
 	if !strings.Contains(window, "wallet_->ApplyProvideState(stats);") {
 		t.Fatal("MainWindow no longer relays live stats to the Earnings provide-state renderer")
 	}
 }
 
 func TestTunnelWatchdogObservesDestinationGenerationAndReadiness(t *testing.T) {
-	header := readServiceSource(t, "DeadTunnelVerdict.h")
-	source := readServiceSource(t, "TunnelWatchdog.cpp")
+	header := ReadServiceSource(t, "DeadTunnelVerdict.h")
+	source := ReadServiceSource(t, "TunnelWatchdog.cpp")
 	for _, required := range []string{
 		"ConnectionEpochTracker",
 		"providerWindowReady",
@@ -455,7 +425,7 @@ func TestTunnelWatchdogObservesDestinationGenerationAndReadiness(t *testing.T) {
 
 func readCommonSource(t *testing.T, name string) string {
 	t.Helper()
-	filename := filepath.Join(repositoryRoot(t), "app", "src", "Common", name)
+	filename := filepath.Join(RepositoryRoot(t), "app", "src", "Common", name)
 	data, err := os.ReadFile(filename)
 	if err != nil {
 		t.Fatalf("read %s: %v", filename, err)
@@ -540,14 +510,14 @@ func TestServiceMemoryBudgetAndDeviceTargetPair(t *testing.T) {
 		}
 	}
 
-	main := readServiceSource(t, "main.cpp")
+	main := ReadServiceSource(t, "main.cpp")
 	if strings.Count(main, "SdkInit(/*isService=*/true, ProcessMemoryBudgetByteCount());") != 2 {
 		t.Error("Service/main.cpp does not initialize the SDK with the tier's process budget")
 	}
 }
 
 func TestTunnelControllerConstructsEveryDeviceAtTheMemoryTarget(t *testing.T) {
-	source := readServiceSource(t, "TunnelController.cpp")
+	source := ReadServiceSource(t, "TunnelController.cpp")
 	for _, forbidden := range []string{
 		"urnet::newDeviceLocalWithDefaults(",
 		"urnet::newDeviceLocalWithKeyMaterial(",
@@ -575,7 +545,7 @@ func TestTunnelControllerConstructsEveryDeviceAtTheMemoryTarget(t *testing.T) {
 }
 
 func TestTunnelCleanupDiagnosticsDoNotCertifyKernelState(t *testing.T) {
-	source := readServiceSource(t, "TunnelController.cpp")
+	source := ReadServiceSource(t, "TunnelController.cpp")
 	// Check the actual log call, joining adjacent C++ string literals. These
 	// diagnostics describe controller ownership, not an independent OS readback.
 	joinLiterals := regexp.MustCompile(`"\s*"`)
@@ -669,7 +639,7 @@ func TestTunnelCleanupDiagnosticsDoNotCertifyKernelState(t *testing.T) {
 }
 
 func TestAcceptanceHarnessImmutabilityContract(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	filename := filepath.Join(root, "test-main.sh")
 	data, err := os.ReadFile(filename)
 	if err != nil {
@@ -697,7 +667,7 @@ func TestAcceptanceHarnessImmutabilityContract(t *testing.T) {
 }
 
 func TestAcceptanceGuestIsHardenedBeforeInstall(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	filename := filepath.Join(root, "test-main.sh")
 	data, err := os.ReadFile(filename)
 	if err != nil {
@@ -716,7 +686,7 @@ func TestAcceptanceGuestIsHardenedBeforeInstall(t *testing.T) {
 }
 
 func TestAcceptanceBuildSelectsARM64WithoutOwningUnitSuites(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	data, err := os.ReadFile(filepath.Join(root, "test-main.sh"))
 	if err != nil {
 		t.Fatal(err)
@@ -740,18 +710,19 @@ func TestAcceptanceBuildSelectsARM64WithoutOwningUnitSuites(t *testing.T) {
 }
 
 func TestHostUnitRunnerOwnsPortableWindowsContracts(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	data, err := os.ReadFile(filepath.Join(root, "test.sh"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	source := string(data)
 	for _, required := range []string{
+		`(cd "$here" && go test -timeout 35m -parallel "$compiler_slots" -v "$@" ./tests/sdkpresentation)`,
 		`run-all run-all-windows-host`,
 		`--verify-held run-all`,
-		`(cd "$here" && go test -timeout 30m -parallel 2 "$@" ./tests)`,
-		`(cd "$here" && go test "$@" ./tests/insufficientbalance)`,
-		`(cd "$root/build/all/windows" && go test "$@" ./...)`,
+		`(cd "$here" && go test -timeout 30m -parallel "$compiler_slots" -v "$@" ./tests)`,
+		`(cd "$here" && go test -v "$@" ./tests/insufficientbalance)`,
+		`(cd "$root/build/all/windows" && go test -v "$@" ./...)`,
 	} {
 		if !strings.Contains(source, required) {
 			t.Errorf("windows/test.sh is missing host-unit ownership contract %q", required)
@@ -764,7 +735,7 @@ func TestHostUnitRunnerOwnsPortableWindowsContracts(t *testing.T) {
 // the macOS host runner, where the sdk sibling and its Go module cache are, and
 // never to the Windows app build, which has no Go.
 func TestLicenseDriftCheckRunsOnTheHost(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	const check = `(cd "$here" && go -C "$root/sdk" run ./licenses -check windows)`
 	for _, script := range []string{"test.sh", "build.sh"} {
 		data, err := os.ReadFile(filepath.Join(root, script))
@@ -787,7 +758,7 @@ func TestLicenseDriftCheckRunsOnTheHost(t *testing.T) {
 // Every store key the Licenses surfaces look up must exist in the neutral
 // resources, or Loc() renders the key id itself on screen.
 func TestLicensesStringsExist(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	document := parseXML(t, filepath.Join(root, "app", "src", "App", "Strings", "en", "Resources.resw"))
 	names := map[string]bool{}
 	for _, node := range document.descendants("", "data") {
@@ -797,7 +768,7 @@ func TestLicensesStringsExist(t *testing.T) {
 	}
 	keyPattern := regexp.MustCompile(`\bLoc\("([a-z0-9_]+)"\)|section\("([a-z0-9_]+)"`)
 	for _, file := range []string{"LicensesPage.cpp", "SettingsPage.cpp"} {
-		source := readAppSource(t, file)
+		source := ReadAppSource(t, file)
 		for _, match := range keyPattern.FindAllStringSubmatch(source, -1) {
 			key := match[1] + match[2]
 			if file == "SettingsPage.cpp" && !strings.HasPrefix(key, "licenses") {
@@ -808,13 +779,13 @@ func TestLicensesStringsExist(t *testing.T) {
 			}
 		}
 	}
-	if !strings.Contains(readAppSource(t, "SettingsPage.cpp"), `Loc("licenses")`) {
+	if !strings.Contains(ReadAppSource(t, "SettingsPage.cpp"), `Loc("licenses")`) {
 		t.Error("Settings has no Licenses row")
 	}
 }
 
 func TestLicensesPageIncludesCompleteAutomationType(t *testing.T) {
-	source := readAppSource(t, "LicensesPage.cpp")
+	source := ReadAppSource(t, "LicensesPage.cpp")
 	for _, include := range []string{
 		`#include <winrt/Microsoft.UI.Xaml.Automation.h>`,
 		`#include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>`,
@@ -826,7 +797,7 @@ func TestLicensesPageIncludesCompleteAutomationType(t *testing.T) {
 }
 
 func TestWindowsScriptsApplyTheSelectedArchitectureEndToEnd(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	read := func(relative string) string {
 		filename := filepath.Join(root, filepath.FromSlash(relative))
 		data, err := os.ReadFile(filename)
@@ -932,7 +903,7 @@ func consecutiveLines(source string, want ...string) int {
 // the projects read them down to the VERSIONINFO fields, and that the local
 // builds' 0.0.0-0 still builds, unstamped.
 func TestReleaseBuildStampsTheVersion(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	read := func(relative string) string {
 		data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(relative)))
 		if err != nil {
@@ -1037,7 +1008,7 @@ func TestReleaseBuildStampsTheVersion(t *testing.T) {
 }
 
 func TestInstallerContract(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	packageXML := parseXML(t, filepath.Join(root, "app", "installer", "Package.wxs"))
 	for _, node := range packageXML.descendants(wixNamespace, "ServiceConfig") {
 		if _, ok := node.attribute("DelayedAutoStart"); ok {
@@ -1196,7 +1167,7 @@ func TestInstallerContract(t *testing.T) {
 // INSTALLFOLDER puts it, at or above this build's FILEVERSION with the fourth
 // field plus one, and a launch condition on what it finds (Package.wxs).
 func TestInstallerRefusesAnOlderService(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	read := func(relative string) string {
 		data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(relative)))
 		if err != nil {
@@ -1308,7 +1279,7 @@ func TestInstallerRefusesAnOlderService(t *testing.T) {
 }
 
 func TestNeutralPluralResources(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	stringsRoot := filepath.Join(root, "app", "src", "App", "Strings")
 	resourceNames := func(filename string) map[string]bool {
 		document := parseXML(t, filename)
@@ -1355,7 +1326,7 @@ func TestNeutralPluralResources(t *testing.T) {
 }
 
 func TestWalletBridgeReturnsAreRouted(t *testing.T) {
-	host := readAppSource(t, "SdkHost.cpp")
+	host := ReadAppSource(t, "SdkHost.cpp")
 	for _, required := range []string{
 		"bridge::RoutePublicKey(",
 		"bridge::RouteSignature(",
@@ -1386,14 +1357,14 @@ func TestWalletBridgeReturnsAreRouted(t *testing.T) {
 		t.Fatal("SdkHost.cpp no longer answers a superseded wallet flow with a literal reason")
 	}
 
-	page := readAppSource(t, "WalletPage.cpp")
+	page := ReadAppSource(t, "WalletPage.cpp")
 	if !strings.Contains(page, "bridge::IsSuperseded(") {
 		t.Fatal("WalletPage.cpp shows a superseded wallet flow as an error; it must settle one quietly through bridge::IsSuperseded")
 	}
 }
 
 func TestWalletChallengesCheckTheirFlow(t *testing.T) {
-	host := readAppSource(t, "SdkHost.cpp")
+	host := ReadAppSource(t, "SdkHost.cpp")
 	if !strings.Contains(host, "walletFlows_.Start()") {
 		t.Fatal("CancelPendingWalletFlows no longer starts a new wallet flow number")
 	}
@@ -1409,7 +1380,7 @@ func TestWalletChallengesCheckTheirFlow(t *testing.T) {
 }
 
 func TestWalletSignInClearsAnAbandonedSsoAttempt(t *testing.T) {
-	host := readAppSource(t, "SdkHost.cpp")
+	host := ReadAppSource(t, "SdkHost.cpp")
 	body := func(signature string) string {
 		start := strings.Index(host, signature)
 		if start < 0 {
@@ -1468,28 +1439,6 @@ func stripLineComments(source string) string {
 	return strings.Join(lines, "\n")
 }
 
-func isIdentifierByte(character byte) bool {
-	return character == '_' ||
-		'0' <= character && character <= '9' ||
-		'a' <= character && character <= 'z' ||
-		'A' <= character && character <= 'Z'
-}
-
-// Whether the quote at `at` opens a character literal. A quote after a word is
-// a digit separator (21'600, 0xFF'FF), except after a whole encoding-prefix
-// word (L'x', u'x', U'x', u8'x'), which opens a literal as a bare quote does.
-func opensCharacterLiteral(code string, at int) bool {
-	start := at
-	for start > 0 && isIdentifierByte(code[start-1]) {
-		start--
-	}
-	switch code[start:at] {
-	case "", "L", "u", "U", "u8":
-		return true
-	}
-	return false
-}
-
 // The comment strippers read a prefixed character literal (L'"', u8'[') as one,
 // so a quote inside it opens no string and the comment after it is still
 // stripped, and still read a quote after a digit as a digit separator.
@@ -1504,9 +1453,9 @@ func TestCommentStrippersReadPrefixedCharacterLiterals(t *testing.T) {
 		{source: `int ms = 21'600; `, comment: `/* 1'000 "ms" */`},
 	}
 	for _, c := range cases {
-		code := stripComments(c.source + c.comment)
+		code := StripComments(c.source + c.comment)
 		if want := c.source + strings.Repeat(" ", len(c.comment)); code != want {
-			t.Errorf("stripComments(%q) = %q, want %q", c.source+c.comment, code, want)
+			t.Errorf("StripComments(%q) = %q, want %q", c.source+c.comment, code, want)
 		}
 		if !strings.HasPrefix(c.comment, "//") {
 			continue
@@ -1515,74 +1464,6 @@ func TestCommentStrippersReadPrefixedCharacterLiterals(t *testing.T) {
 			t.Errorf("stripLineComments(%q) = %q, want %q", c.source+c.comment, lineCode, c.source)
 		}
 	}
-}
-
-// stripComments blanks every // and /* */ comment, as stripLineComments does
-// for //, so a contract that must find a statement cannot find it in a comment.
-// Line breaks are kept, so an offset still names its line, and string and
-// character literals are read the same way.
-func stripComments(source string) string {
-	out := []byte(source)
-	skipLiteral := func(at int, quote byte) int {
-		for at++; at < len(out) && out[at] != quote && out[at] != '\n'; at++ {
-			if out[at] == '\\' {
-				at++
-			}
-		}
-		return at
-	}
-	blank := func(from, to int) {
-		for ; from < to && from < len(out); from++ {
-			if out[from] != '\n' {
-				out[from] = ' '
-			}
-		}
-	}
-	for at := 0; at < len(out); at++ {
-		switch {
-		case out[at] == '"':
-			at = skipLiteral(at, '"')
-		case out[at] == '\'' && opensCharacterLiteral(source, at):
-			// a character literal; the word before a quote in code is never
-			// part of a comment, so the source answers for `out`
-			at = skipLiteral(at, '\'')
-		case out[at] == '/' && at+1 < len(out) && out[at+1] == '/':
-			end := strings.IndexByte(string(out[at:]), '\n')
-			if end < 0 {
-				end = len(out) - at
-			}
-			blank(at, at+end)
-			at += end
-		case out[at] == '/' && at+1 < len(out) && out[at+1] == '*':
-			end := strings.Index(string(out[at+2:]), "*/")
-			stop := len(out)
-			if end >= 0 {
-				stop = at + 2 + end + 2
-			}
-			blank(at, stop)
-			at = stop - 1
-		}
-	}
-	return string(out)
-}
-
-// A closing brace in the first column, then the end of its line. stripComments leaves blanks where a
-// trailing comment was, so "}  // end" and "}  " end a definition too.
-var definitionEnd = regexp.MustCompile(`\n\}[ \t]*\n`)
-
-// definitionBody is the source of the top-level definition that starts at
-// signature, through the closing brace in its first column.
-func definitionBody(t *testing.T, name, source, signature string) string {
-	t.Helper()
-	start := strings.Index(source, signature)
-	if start < 0 {
-		t.Fatalf("%s no longer defines %s; update this contract", name, signature)
-	}
-	end := definitionEnd.FindStringIndex(source[start:])
-	if end == nil {
-		t.Fatalf("cannot find the end of %s in %s", signature, name)
-	}
-	return source[start : start+end[0]+2]
 }
 
 // handlerSource is the source of the handler registered at opener, through the
@@ -1604,7 +1485,7 @@ func handlerSource(t *testing.T, name, source, opener string) string {
 // its slash-separated path under that directory. Build output is not source.
 func appSourceFiles(t *testing.T, extensions ...string) map[string]string {
 	t.Helper()
-	root := filepath.Join(repositoryRoot(t), "app", "src", "App")
+	root := filepath.Join(RepositoryRoot(t), "app", "src", "App")
 	skipped := map[string]bool{"Generated Files": true, "x64": true, "ARM64": true, "bin": true, "obj": true}
 	files := map[string]string{}
 	err := filepath.WalkDir(root, func(path string, entry os.DirEntry, walkErr error) error {
@@ -1660,8 +1541,8 @@ func sortedNames(files map[string]string) []string {
 // condition or a preprocessor block, an early return and DefWindowProc all
 // fail it.
 func TestTrayWindowExitsOnCloseRequest(t *testing.T) {
-	source := stripComments(readAppSource(t, "TrayIcon.cpp"))
-	wndProc := definitionBody(t, "TrayIcon.cpp", source, "LRESULT CALLBACK TrayIcon::WndProc(")
+	source := StripComments(ReadAppSource(t, "TrayIcon.cpp"))
+	wndProc := DefinitionBody(t, "TrayIcon.cpp", source, "LRESULT CALLBACK TrayIcon::WndProc(")
 	const label = "case WM_CLOSE:"
 	if count := strings.Count(wndProc, label); count != 1 {
 		t.Fatalf("TrayIcon::WndProc handles WM_CLOSE %d times, want once", count)
@@ -1691,8 +1572,8 @@ func TestTrayWindowExitsOnCloseRequest(t *testing.T) {
 // open dialogs that a sheet added later cannot slip past; a minimize keeps its
 // sheet, as it keeps the window.
 func TestHideToTrayClosesEveryOpenSheet(t *testing.T) {
-	controller := stripLineComments(readAppSource(t, "AppController.cpp"))
-	hide := definitionBody(t, "AppController.cpp", controller, "void AppController::HideWindow() {")
+	controller := stripLineComments(ReadAppSource(t, "AppController.cpp"))
+	hide := DefinitionBody(t, "AppController.cpp", controller, "void AppController::HideWindow() {")
 	sweep := strings.Index(hide, "->CloseSheetsForHide();")
 	windowHide := strings.Index(hide, ".AppWindow().Hide();")
 	if sweep < 0 || windowHide < 0 || sweep > windowHide {
@@ -1707,8 +1588,8 @@ func TestHideToTrayClosesEveryOpenSheet(t *testing.T) {
 	// on that path closes a sheet.
 	for _, minimize := range []string{
 		handlerSource(t, "AppController.cpp", controller, "window_.VisibilityChanged("),
-		definitionBody(t, "AppController.cpp", controller, "void AppController::SyncWindowMinimized() {"),
-		definitionBody(t, "AppController.cpp", controller, "void AppController::ReconcileWindowPresentation() {"),
+		DefinitionBody(t, "AppController.cpp", controller, "void AppController::SyncWindowMinimized() {"),
+		DefinitionBody(t, "AppController.cpp", controller, "void AppController::ReconcileWindowPresentation() {"),
 	} {
 		if strings.Contains(minimize, "CloseSheetsForHide") || strings.Contains(minimize, "HideWindow") {
 			t.Fatalf("a minimize would close the open sheet:\n%s", minimize)
@@ -1728,8 +1609,8 @@ func TestHideToTrayClosesEveryOpenSheet(t *testing.T) {
 	// The sweep: every open ContentDialog on the window's XamlRoot, dismissed with
 	// Hide(), which runs the dialog's own Closing and Closed and returns its
 	// ShowAsync as any dismissal does.
-	window := stripLineComments(readAppSource(t, "MainWindow.xaml.cpp"))
-	sweeper := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::CloseSheetsForHide() {")
+	window := stripLineComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	sweeper := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::CloseSheetsForHide() {")
 	for _, required := range []string{
 		".XamlRoot()",
 		"VisualTreeHelper::GetOpenPopupsForXamlRoot(",
@@ -1772,7 +1653,7 @@ func TestHideToTrayClosesEveryOpenSheet(t *testing.T) {
 	// The one sheet a hide leaves open: the seedphrase sheet refuses every close
 	// but its confirm, the sweep's included, because it shows the only copy of the
 	// credential of a network the server has already created.
-	auth := stripLineComments(readAppSource(t, "AuthSheets.cpp"))
+	auth := stripLineComments(ReadAppSource(t, "AuthSheets.cpp"))
 	guard := handlerSource(t, "AuthSheets.cpp", auth, "dialog_.Closing(")
 	if !strings.Contains(guard, "args.Result() == ContentDialogResult::None && !self->confirmed_") ||
 		!strings.Contains(guard, "args.Cancel(true);") {

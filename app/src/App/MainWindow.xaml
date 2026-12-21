@@ -1098,6 +1098,19 @@
                                      visibility and IsOpen are written by
                                      MainWindow::ApplyClientLimitNotice (one writer); the buttons
                                      are built in the MainWindow ctor beside the balance bar's. -->
+                                <!-- the device clock is wrong while a connection is up
+                                     (Common/DeviceClock.h): the clock message, less
+                                     prominently than in the can't-reach prompt's place,
+                                     where it shows when the connection stalls on it.
+                                     Tapping it opens Windows' date and time settings.
+                                     Message, IsOpen and Visibility are written by
+                                     MainWindow::NoteDeviceClock (one writer). No close
+                                     button: it goes once the clock is right. Collapsed
+                                     while it says nothing, so it keeps no gap in this
+                                     column. -->
+                                <InfoBar x:Name="DeviceClockNotice" IsOpen="False" IsClosable="False"
+                                         Visibility="Collapsed"
+                                         Margin="12,8" Severity="Informational" />
                                 <InfoBar x:Name="ClientLimitNotice" IsOpen="False" IsClosable="False"
                                          AutomationProperties.AutomationId="acceptance.client-limit.notice"
                                          Margin="12,8" Severity="Warning" />
@@ -4426,7 +4439,10 @@
              (MainWindow::ShowCantReachPrompt): raised when a platform call
              fails to reach URnetwork, on the login screen or signed in. Its
              action opens the connection region picker; nothing here changes
-             the region. Window level, like the snackbar below. -->
+             the region. Window level, like the snackbar below. On a device
+             whose clock is wrong it shows the device clock message in its
+             place, its action hidden, and tapping it opens the date and time
+             settings (MainWindow::NoteDeviceClock). -->
         <muxc:InfoBar x:Name="RegionPromptBar" Grid.Row="1"
                       Severity="Warning" IsClosable="True"
                       VerticalAlignment="Top" HorizontalAlignment="Center"

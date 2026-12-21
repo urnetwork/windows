@@ -879,7 +879,7 @@ void SplitRulesSheet::Build(XamlRoot const& root) {
   banner.Padding(Thickness{12, 12, 12, 12});
   // a card inside the sheet
   banner.Background(colors::SheetCardBrush());
-  banner.Child(MakeText(Loc("split_rules_info_note"), 12, MutedBrush(), true));
+  banner.Child(MakeText(Loc("split_rules_info_note_block_cluster"), 12, MutedBrush(), true));
   listBody.Children().Append(banner);
 
   listBody.Children().Append(SectionHeader(Loc("rules")));
@@ -1021,11 +1021,22 @@ void SplitRulesSheet::RenderRules() {
     Grid::SetColumn(flow, 0);
     row.Children().Append(flow);
 
-    // Local = bypassed the tunnel: amber, matching the Activity feed's verdict
-    // dots (green there means tunnelled/protected, never bypassed).
-    auto chip = MakeChip(Loc("local"), colors::kUrAmber, true);
-    Grid::SetColumn(chip, 1);
-    row.Children().Append(chip);
+    // What the rule does (SplitRuleBadges.h): Local around the tunnel in
+    // amber, matching the Activity feed's verdict dots (green there means
+    // tunnelled/protected, never bypassed), the tunnel and Allowed in green,
+    // Blocked in red. Before, every rule read "Local".
+    StackPanel badges;
+    badges.Orientation(Orientation::Horizontal);
+    badges.Spacing(4);
+    badges.VerticalAlignment(VerticalAlignment::Center);
+    if (const auto badge = SplitRuleBadgeFor(rule.mode)) {
+      const auto color = badge->tone == SplitRuleTone::Bypass ? colors::kUrAmber
+                         : badge->tone == SplitRuleTone::Block ? colors::kUrCoral
+                                                               : colors::kUrGreen;
+      badges.Children().Append(MakeChip(Loc(badge->key), color, true));
+    }
+    Grid::SetColumn(badges, 1);
+    row.Children().Append(badges);
 
     Button remove = MakeSubtleButton(L"✕");
     remove.FontSize(11);
@@ -1187,6 +1198,7 @@ void SplitRulesSheet::RefreshTimes() {
 }
 
 void SplitRulesSheet::OpenEditorForRule(const SplitRule& rule) {
+  editMode_ = rule.mode;
   OpenEditor(rule.overrideId, rule.hosts,
              std::set<std::string>(rule.hosts.begin(), rule.hosts.end()));
 }
@@ -1202,36 +1214,28 @@ void SplitRulesSheet::OpenEditorForAction(const BlockActionItem& action, bool ro
       }
     }
   }
-  // every host value (matched + unmatched), host names first, then ips (iOS
-  // BlockActionItem.hostValues) so the editor's checklist sees everything
-  std::vector<std::string> hostValues = action.matchedHosts;
-  hostValues.insert(hostValues.end(), action.hosts.begin(), action.hosts.end());
-  hostValues.insert(hostValues.end(), action.matchedIps.begin(), action.matchedIps.end());
-  hostValues.insert(hostValues.end(), action.ips.begin(), action.ips.end());
-  // then "*.<base>" for each of the action's sites as an explicit, unselected
-  // choice (sdk HostWildcardChoices): a rule holds exactly what is picked, so
-  // covering a site's future subdomains is never implied by the exact hosts
-  std::vector<std::string> candidates =
-      OrderedUnion(hostValues, urnet::hostWildcardChoices(hostValues));
+  // the sdk's choices for the action (SplitRulesViewController.
+  // EditorChoicesFor): every host value, the "*." choices beside them, and the
+  // ones checked at the start; "Route locally" on a safety-ruled row checks
+  // them all, as the user asked for exactly this traffic to go local
+  const SplitEditorChoicesState choices = sdk_.EditorChoicesFor(action.id);
   if (rule) {
-    OpenEditor(rule->overrideId, OrderedUnion(rule->hosts, candidates),
+    editMode_ = rule->mode;
+    OpenEditor(rule->overrideId, OrderedUnion(rule->hosts, choices.hosts),
                std::set<std::string>(rule->hosts.begin(), rule->hosts.end()));
   } else {
-    // create a rule from the action's host values, all initially UNSELECTED: the
-    // common case is picking one or a few server names, so pre-selecting
-    // everything just makes the user uncheck the rest (iOS/Android parity).
-    // "Route locally" on a safety-ruled row selects all: the user asked for
-    // exactly this traffic to go local, and its rule is the sdk's.
-    std::set<std::string> selected;
-    if (routeLocally) selected.insert(hostValues.begin(), hostValues.end());
-    OpenEditor("", std::move(candidates), std::move(selected), routeLocally);
+    // a new rule from the activity routes the hosts locally (bypass: routed
+    // locally and allowed, the "Route locally" offer's shape too)
+    editMode_ = urnet::SplitModeBypass;
+    std::set<std::string> selected(choices.selected.begin(), choices.selected.end());
+    if (routeLocally) selected.insert(choices.hosts.begin(), choices.hosts.end());
+    OpenEditor("", choices.hosts, std::move(selected));
   }
 }
 
 void SplitRulesSheet::OpenEditor(std::string ruleId, std::vector<std::string> candidates,
-                                 std::set<std::string> selected, bool routeLocally) {
+                                 std::set<std::string> selected) {
   editing_ = !ruleId.empty();
-  routeLocally_ = !editing_ && routeLocally;
   editRuleId_ = std::move(ruleId);
   candidates_ = std::move(candidates);
   selected_ = std::move(selected);
@@ -1283,11 +1287,10 @@ void SplitRulesSheet::ApplyEditor() {
     if (selected_.count(candidate)) hosts.push_back(candidate);
   }
   if (editing_) {
-    sdk_.UpdateSplitRule(editRuleId_, hosts);  // empty selection removes the rule
-  } else if (!hosts.empty() && routeLocally_) {
-    sdk_.CreateRouteLocallyRule(hosts);  // the offer's rule: routed locally and allowed
+    // the rule keeps its mode; an empty selection removes it
+    sdk_.UpdateHostRule(editRuleId_, hosts, editMode_);
   } else if (!hosts.empty()) {
-    sdk_.CreateSplitRule(hosts);
+    sdk_.CreateHostRule(hosts, editMode_);
   }
   ShowList();
 }
@@ -2957,11 +2960,30 @@ void AppRulesSheet::Build(XamlRoot const& root) {
   RenderList();
 }
 
+namespace {
+
+// The words and colour of an app rule's mode (sdk SplitMode*): the combo's
+// item, and the chip a ruled app shows (amber around the tunnel, green
+// through it; muted while the mode is not applied).
+const char* AppModeChoiceKey(std::string const& mode) {
+  if (mode == urnet::SplitModeBypass) return "bypass_vpn";
+  if (mode == urnet::SplitModeInclude) return "include_in_vpn";
+  if (mode == urnet::SplitModePin) return "pin_app";
+  return "default_option";
+}
+const char* AppModeChipKey(std::string const& mode) {
+  if (mode == urnet::SplitModeBypass) return "local";
+  if (mode == urnet::SplitModePin) return "pinned";
+  return "included";
+}
+
+}  // namespace
+
 void AppRulesSheet::RenderList() {
-  // current per-app rules from the SDK, keyed by lowercased image path
-  std::vector<AppRule> rules = sdk_.CurrentAppRules();
-  std::unordered_map<std::string, bool> ruleFor;  // lower(path) -> includeInTunnel
-  for (const auto& r : rules) ruleFor[LowerAscii(r.imagePath)] = r.includeInTunnel;
+  // the sdk's reading of the rules (SdkHost::CurrentAppSplitSheet), by row key
+  state_ = sdk_.CurrentAppSplitSheet();
+  std::vector<AppRule> rules;
+  for (const auto& [path, row] : state_.rows) rules.push_back(AppRule{path, row.mode});
 
   // ruled apps pinned on top (rule order), then the remaining installed apps,
   // ONE ROW PER APP: two rules whose paths differ only in case are one app's,
@@ -2981,10 +3003,10 @@ void AppRulesSheet::RenderList() {
 
   // rows are built once per app path and cached (the combo's selection is row
   // state), so a search re-render reuses them instead of rebuilding
-  auto rowFor = [&](const InstalledApp& app, int sel) -> UIElement {
-    const std::string key = LowerAscii(app.exePath);
+  auto rowFor = [&](const InstalledApp& app) -> UIElement {
+    const std::string key = apprules::RowKey(app.exePath);
     if (auto it = rowUis_.find(key); it != rowUis_.end()) return it->second;
-    Grid row = BuildRow(app, sel);
+    Grid row = BuildRow(app);
     rowUis_.emplace(key, row);
     return row;
   };
@@ -3005,13 +3027,11 @@ void AppRulesSheet::RenderList() {
     }
     if (!ruledShown.empty()) {
       want.push_back(configuredHeader_);
-      for (const auto& app : ruledShown) {
-        want.push_back(rowFor(app, ruleFor[LowerAscii(app.exePath)] ? 1 : 2));
-      }
+      for (const auto& app : ruledShown) want.push_back(rowFor(app));
     }
     if (!unruledShown.empty()) {
       want.push_back(appsHeader_);
-      for (const auto& app : unruledShown) want.push_back(rowFor(app, 0));
+      for (const auto& app : unruledShown) want.push_back(rowFor(app));
     }
     if (want.empty()) want.push_back(searchEmptyLine_);  // the search matched nothing
   }
@@ -3028,7 +3048,7 @@ void AppRulesSheet::RenderList() {
   RefreshRuleState();
 }
 
-Grid AppRulesSheet::BuildRow(const InstalledApp& app, int sel) {
+Grid AppRulesSheet::BuildRow(const InstalledApp& app) {
   Grid row;
   ColumnDefinition c0, c1, c2;
   c0.Width(GridLength{1, GridUnitType::Star});
@@ -3046,55 +3066,56 @@ Grid AppRulesSheet::BuildRow(const InstalledApp& app, int sel) {
   Grid::SetColumn(labels, 0);
   row.Children().Append(labels);
 
-  // state chip slot: RefreshRuleState fills it for ruled apps (Included /
-  // Local -- the same Local chip the split rules sheet uses)
+  // state chip slot: RefreshRuleState fills it for ruled apps
   Border chipSlot;
   chipSlot.VerticalAlignment(VerticalAlignment::Center);
   Grid::SetColumn(chipSlot, 1);
   row.Children().Append(chipSlot);
 
+  // Default, then the platform's modes in the sdk's order; items rather than
+  // bare strings, so RefreshRuleState can turn off a mode the row does not
+  // offer now (the sdk's row modes)
   ComboBox combo;
   combo.MinWidth(130);
   combo.VerticalAlignment(VerticalAlignment::Center);
-  // items rather than bare strings, so RefreshRuleState can turn the two rule
-  // choices off one by one while per-app split tunneling is unavailable
-  ComboBoxItem defaultItem, includeItem, bypassItem;
-  defaultItem.Content(LocBox("default_option"));  // 0 = no rule
-  includeItem.Content(LocBox("include_in_vpn"));  // 1 -> Local=false
-  bypassItem.Content(LocBox("bypass_vpn"));       // 2 -> Local=true
-  combo.Items().Append(defaultItem);
-  combo.Items().Append(includeItem);
-  combo.Items().Append(bypassItem);
-  combo.SelectedIndex(sel);
   RowControlsUi controls;
-  controls.key = LowerAscii(app.exePath);
+  controls.key = apprules::RowKey(app.exePath);
+  controls.modes = state_.modes;
+  ComboBoxItem defaultItem;
+  defaultItem.Content(LocBox(AppModeChoiceKey("")));
+  combo.Items().Append(defaultItem);
+  for (const auto& mode : controls.modes) {
+    ComboBoxItem item;
+    item.Content(LocBox(AppModeChoiceKey(mode)));
+    combo.Items().Append(item);
+    controls.modeItems.push_back(item);
+  }
   controls.chipSlot = chipSlot;
   controls.combo = combo;
-  controls.includeItem = includeItem;
-  controls.bypassItem = bypassItem;
-  rowControls_.push_back(std::move(controls));
+  combo.SelectedIndex(ChoiceFor(controls, ModeOf(app.exePath)));
+  rowControls_.push_back(controls);
   std::string path = app.exePath;
   std::weak_ptr<AppRulesSheet> weak = weak_from_this();
   combo.SelectionChanged(
-      [weak, path](IInspectable const& sender, SelectionChangedEventArgs const&) {
+      [weak, path, modes = controls.modes](IInspectable const& sender, SelectionChangedEventArgs const&) {
         auto self = weak.lock();
         if (!self || self->revertingChoice_) return;
         ComboBox changed = sender.as<ComboBox>();
-        int idx = changed.SelectedIndex();
-        // A choice the availability does not offer writes nothing, however it
-        // reached the combo: no rule is added while per-app split tunneling is
-        // unavailable (AppSplitPresentation.h). The combo goes back to the
-        // stored rule.
-        const std::optional<bool> rule = self->RuleOf(path);
-        if (!appsplit::AllowsChoice(self->sdk_.CurrentAppSplit().availability, rule, idx)) {
+        const int idx = changed.SelectedIndex();
+        const std::string mode = 0 < idx && static_cast<size_t>(idx) <= modes.size() ? modes[idx - 1] : "";
+        // A mode the sdk's row does not offer now writes nothing, however it
+        // reached the combo (no rule is added while app rules are unavailable
+        // here); the combo goes back to the stored rule.
+        if (!mode.empty() && !self->Offers(path, mode)) {
           self->revertingChoice_ = true;
-          changed.SelectedIndex(appsplit::ChoiceFor(rule));
+          for (const auto& row : self->rowControls_) {
+            if (row.key == apprules::RowKey(path)) changed.SelectedIndex(ChoiceFor(row, self->ModeOf(path)));
+          }
           self->revertingChoice_ = false;
           self->RefreshRuleState();
           return;
         }
-        if (idx <= 0) self->sdk_.RemoveAppRule(path);
-        else self->sdk_.SetAppRule(path, idx == 1);  // 1 = include, 2 = bypass
+        self->sdk_.SetAppMode(path, mode);
         self->RefreshRuleState();
       });
   Grid::SetColumn(combo, 2);
@@ -3102,40 +3123,47 @@ Grid AppRulesSheet::BuildRow(const InstalledApp& app, int sel) {
   return row;
 }
 
-std::optional<bool> AppRulesSheet::RuleOf(const std::string& path) {
-  const std::string key = LowerAscii(path);
-  std::optional<bool> rule;
-  for (const auto& r : sdk_.CurrentAppRules()) {
-    if (LowerAscii(r.imagePath) == key) rule = r.includeInTunnel;
+int AppRulesSheet::ChoiceFor(const RowControlsUi& row, const std::string& mode) {
+  if (mode.empty()) return 0;
+  for (size_t i = 0; i < row.modes.size(); ++i) {
+    if (row.modes[i] == mode) return static_cast<int>(i) + 1;
   }
-  return rule;
+  return 0;
+}
+
+std::string AppRulesSheet::ModeOf(const std::string& path) const {
+  const std::string key = apprules::RowKey(path);
+  std::string mode;
+  for (const auto& [rulePath, row] : state_.rows) {
+    if (apprules::RowKey(rulePath) == key) mode = row.mode;
+  }
+  return mode;
+}
+
+bool AppRulesSheet::Offers(const std::string& path, const std::string& mode) const {
+  const std::string key = apprules::RowKey(path);
+  for (const auto& [rulePath, row] : state_.rows) {
+    if (apprules::RowKey(rulePath) == key)
+      return std::find(row.modes.begin(), row.modes.end(), mode) != row.modes.end();
+  }
+  // an app with no rule: any of the platform's modes while a rule can be added
+  return state_.canAddRule &&
+         std::find(state_.modes.begin(), state_.modes.end(), mode) != state_.modes.end();
 }
 
 void AppRulesSheet::ApplyAvailability() { RefreshRuleState(); }
 
-// Re-derives the summary, the row chips and the row combos from the current
-// rules and per-app split tunneling's availability. The chips and the summary
-// track every combo change and availability change in place; group membership
-// only re-sorts on the next open or search keystroke (rows keep position while
-// the user edits).
+// Re-draws the summary, the row chips and the row combos from the sdk's
+// reading of the rules (SdkHost::CurrentAppSplitSheet) and the driver's
+// availability. The chips and the summary track every combo change and
+// availability change in place; group membership only re-sorts on the next
+// open or search keystroke (rows keep position while the user edits).
 void AppRulesSheet::RefreshRuleState() {
-  std::vector<AppRule> rules = sdk_.CurrentAppRules();
-  std::unordered_map<std::string, bool> ruleFor;  // lower(path) -> includeInTunnel
-  bool includeMode = false;
-  for (const auto& r : rules) {
-    ruleFor[LowerAscii(r.imagePath)] = r.includeInTunnel;
-    if (r.includeInTunnel) includeMode = true;
-  }
-  // inclusions take precedence: when any app is included the tunnel runs in
-  // allowlist mode and the local rules have no distinct effect
-  const bool excludeMode = !includeMode && !rules.empty();
-  // Whether the rules can take effect on this PC (AppSplitPresentation.h).
-  // While per-app split tunneling is unavailable the summary says so and why,
-  // nothing is drawn as applied and no rule can be added; the rules already set
-  // stay stored, apply once the driver loads, and can be cleared.
-  const appsplit::State availability = sdk_.CurrentAppSplit();
-  const appsplit::Notice notice = appsplit::NoticeFor(availability);
-
+  state_ = sdk_.CurrentAppSplitSheet();
+  // Why the rules cannot take effect on this PC, in the service's words
+  // (AppSplitPresentation.h); the rules already set stay stored, apply once
+  // the driver loads, and can be cleared (the sdk's row modes).
+  const appsplit::Notice notice = appsplit::NoticeFor(sdk_.CurrentAppSplit());
   if (notice.shown) {
     statusDot_.Background(colors::MakeBrush(colors::kTextMuted));
     statusText_.Text(Loc(notice.titleKey));
@@ -3143,6 +3171,8 @@ void AppRulesSheet::RefreshRuleState() {
   } else {
     // palette rule for the whole sheet: urGreen = included in the tunnel
     // (protected series), amber = excluded / local bypass; muted = none
+    const bool includeMode = state_.appMode == urnet::SplitAppModeAllowlist;
+    const bool excludeMode = state_.appMode == urnet::SplitAppModeDenylist;
     statusDot_.Background(colors::MakeBrush(includeMode   ? colors::kUrGreen
                                             : excludeMode ? colors::kUrAmber
                                                           : colors::kTextMuted));
@@ -3151,28 +3181,33 @@ void AppRulesSheet::RefreshRuleState() {
                                        : "app_split_active_none"));
   }
   unavailableNote_.Visibility(notice.shown ? Visibility::Visible : Visibility::Collapsed);
-  precedenceNote_.Visibility(notice.shown ? Visibility::Collapsed : Visibility::Visible);
+  precedenceNote_.Visibility(!notice.shown && state_.includeNotice ? Visibility::Visible
+                                                                   : Visibility::Collapsed);
 
   for (auto& row : rowControls_) {
-    std::optional<bool> rule;
-    if (auto it = ruleFor.find(row.key); it != ruleFor.end()) rule = it->second;
-    const appsplit::RowControls controls =
-        appsplit::RowControlsFor(availability.availability, rule);
-    row.combo.IsEnabled(controls.enabled);
-    row.includeItem.IsEnabled(controls.includeEnabled);
-    row.bypassItem.IsEnabled(controls.bypassEnabled);
+    const AppSplitRowState* rule = nullptr;
+    for (const auto& [rulePath, rowState] : state_.rows) {
+      if (apprules::RowKey(rulePath) == row.key) rule = &rowState;
+    }
+    // the sdk's row modes: an app with no rule may take any mode while a rule
+    // can be added, a ruled one the modes its row offers
+    for (size_t i = 0; i < row.modes.size(); ++i) {
+      const std::string& mode = row.modes[i];
+      const bool offered = rule ? std::find(rule->modes.begin(), rule->modes.end(), mode) !=
+                                      rule->modes.end()
+                                : state_.canAddRule;
+      row.modeItems[i].IsEnabled(offered);
+    }
+    row.combo.IsEnabled(rule != nullptr || state_.canAddRule);
     if (!rule) {
       row.chipSlot.Child(nullptr);
       continue;
     }
-    const bool included = *rule;
-    // a local rule has no effect while include mode is active, and no rule has
-    // any while the driver does not load: muted chip
-    const bool active = appsplit::ChipActive(availability.availability, included, includeMode);
-    row.chipSlot.Child(MakeChip(included ? Loc("included") : Loc("local"),
-                                active ? (included ? colors::kUrGreen : colors::kUrAmber)
-                                       : colors::kTextMuted,
-                                active));
+    const bool bypass = rule->mode == urnet::SplitModeBypass;
+    row.chipSlot.Child(MakeChip(Loc(AppModeChipKey(rule->mode)),
+                                rule->active ? (bypass ? colors::kUrAmber : colors::kUrGreen)
+                                             : colors::kTextMuted,
+                                rule->active));
   }
 }
 

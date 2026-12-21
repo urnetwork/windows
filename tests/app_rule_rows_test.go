@@ -18,11 +18,12 @@ import (
 
 // Compile and execute the list spec (app/tools/app-rule-rows-tests.cpp).
 func TestAppRuleRows(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("app rule rows tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	program := filepath.Join(t.TempDir(), "app-rule-rows-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
 		"-I"+filepath.Join(root, "app", "src", "App"),
@@ -41,15 +42,15 @@ func TestAppRuleRows(t *testing.T) {
 // header, its children are reconciled by the header's Reconcile and by nothing
 // else, and its one key function is the header's RowKey.
 func TestAppRuleRowsTheSheetRunsThem(t *testing.T) {
-	source := stripComments(lf(readAppSource(t, "StatsSheets.cpp")))
+	source := StripComments(Lf(ReadAppSource(t, "StatsSheets.cpp")))
 	if !strings.Contains(source, `#include "AppRuleRows.h"`) {
 		t.Error(`StatsSheets.cpp does not include "AppRuleRows.h"`)
 	}
-	key := definitionBody(t, "StatsSheets.cpp", source, "static std::string LowerAscii(std::string s)")
-	provideRequire(t, "LowerAscii", key, "return apprules::RowKey(std::move(s));")
+	key := DefinitionBody(t, "StatsSheets.cpp", source, "static std::string LowerAscii(std::string s)")
+	ProvideRequire(t, "LowerAscii", key, "return apprules::RowKey(std::move(s));")
 
-	render := definitionBody(t, "StatsSheets.cpp", source, "void AppRulesSheet::RenderList() {")
-	provideRequire(t, "AppRulesSheet::RenderList", render,
+	render := DefinitionBody(t, "StatsSheets.cpp", source, "void AppRulesSheet::RenderList() {")
+	ProvideRequire(t, "AppRulesSheet::RenderList", render,
 		"const std::vector<InstalledApp> ruled = apprules::RuledApps(rules, installed_);",
 		"const std::vector<InstalledApp> unruled = apprules::UnruledApps(rules, installed_);",
 		"apprules::Reconcile(appsList_.Children(), want,")
@@ -67,7 +68,7 @@ func TestAppRuleRowsTheSheetRunsThem(t *testing.T) {
 		}
 	}
 
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="AppRuleRows.h" />`) {
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="AppRuleRows.h" />`) {
 		t.Error("App.vcxproj does not list AppRuleRows.h")
 	}
 }

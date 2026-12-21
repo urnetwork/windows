@@ -27,26 +27,26 @@ import (
 // in budget, writes where the speed tests switch's write goes, and reports the
 // setting beside the role, never without it, off until read.
 func TestPortMappingSwitchServiceWiring(t *testing.T) {
-	server := stripComments(readServiceSource(t, "ControlServer.cpp"))
-	handle := definitionBody(t, "ControlServer.cpp", server, "nlohmann::json ControlServer::Handle(")
+	server := StripComments(ReadServiceSource(t, "ControlServer.cpp"))
+	handle := DefinitionBody(t, "ControlServer.cpp", server, "nlohmann::json ControlServer::Handle(")
 	branch := sourceBetween(t, "ControlServer::Handle", handle,
 		"type == proto::msg::kSetProvideExtenderPortMapping", "} else if")
-	provideRequireOrder(t, "the set_provide_extender_port_mapping branch", branch,
+	ProvideRequireOrder(t, "the set_provide_extender_port_mapping branch", branch,
 		"request.get<proto::SetProvideExtenderPortMapping>()",
 		"reply.ok = tunnel_.SetProvideExtenderPortMapping(req.provide_extender_port_mapping, error);")
-	provideRequire(t, "the set_provide_extender_port_mapping branch", branch, "reply.error = error;")
+	ProvideRequire(t, "the set_provide_extender_port_mapping branch", branch, "reply.error = error;")
 
 	source := tunnelControllerSource(t)
-	write := definitionBody(t, "TunnelController.cpp", source,
+	write := DefinitionBody(t, "TunnelController.cpp", source,
 		"bool TunnelController::SetProvideExtenderPortMapping(bool on, std::string& error)")
 	// a wedged bring-up refuses it in budget rather than holding the pipe
-	provideRequireOrder(t, "SetProvideExtenderPortMapping", write,
+	ProvideRequireOrder(t, "SetProvideExtenderPortMapping", write,
 		"lock.try_lock_for(kStopLockBudget)", "provide::ExtenderSettingTargetFor(")
-	provideRequire(t, "SetProvideExtenderPortMapping", write,
+	ProvideRequire(t, "SetProvideExtenderPortMapping", write,
 		"providerDevice_ != nullptr, device_ != nullptr, spaceManager_ && lastSpaceKey_)",
 		"device_->setProvideExtenderPortMapping(on);")
 	// the provider-only device's next answer carries the write
-	provideRequireOrder(t, "SetProvideExtenderPortMapping", write,
+	ProvideRequireOrder(t, "SetProvideExtenderPortMapping", write,
 		"providerDevice_->setProvideExtenderPortMapping(on);", "RefreshProviderPortMappingLocked();")
 	// With no device the space the last device ran in takes it, through the
 	// sdk's LocalState as the speed tests setting's, so a toggle that lands
@@ -54,48 +54,48 @@ func TestPortMappingSwitchServiceWiring(t *testing.T) {
 	// space. A space that is gone refuses it before anything is written.
 	space := sourceBetween(t, "SetProvideExtenderPortMapping", write,
 		"case provide::ExtenderSettingTarget::NetworkSpace:", "case provide::ExtenderSettingTarget::None:")
-	provideRequireOrder(t, "the space target", space,
+	ProvideRequireOrder(t, "the space target", space,
 		"urnet::NetworkSpace space = spaceManager_->getNetworkSpace(lastSpaceKey_);", "if (!space) {")
 	gone := sourceBetween(t, "the space target", space, "if (!space) {", "return false;")
-	provideRequire(t, "a space that is gone", gone, "error = ")
-	provideRequireOrder(t, "the space target", space, "return false;",
+	ProvideRequire(t, "a space that is gone", gone, "error = ")
+	ProvideRequireOrder(t, "the space target", space, "return false;",
 		"space.getAsyncLocalState().getLocalState().setProvideExtenderPortMapping(on);")
 	refused := sourceBetween(t, "SetProvideExtenderPortMapping", write,
 		"case provide::ExtenderSettingTarget::None:", "} catch")
-	provideRequireOrder(t, "the refused target", refused, "error = ", "return false;")
+	ProvideRequireOrder(t, "the refused target", refused, "error = ", "return false;")
 	// it writes its own setting and nothing else
 	requireNone(t, "SetProvideExtenderPortMapping", write, "setProvideExtender(", "setMeasurementsEnabled(")
 
-	refresh := definitionBody(t, "TunnelController.cpp", source,
+	refresh := DefinitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::RefreshProviderPortMappingLocked()")
 	// the device is read before the statistics lock, never under it, and a
 	// failed reading leaves the copy as it was
-	provideRequire(t, "RefreshProviderPortMappingLocked", refresh, "bool setting = false;")
-	provideRequireOrder(t, "RefreshProviderPortMappingLocked", refresh,
+	ProvideRequire(t, "RefreshProviderPortMappingLocked", refresh, "bool setting = false;")
+	ProvideRequireOrder(t, "RefreshProviderPortMappingLocked", refresh,
 		"providerDevice_->getProvideExtenderPortMapping()", "std::scoped_lock lock(providerStatsMutex_);")
 	locked := sourceBetween(t, "RefreshProviderPortMappingLocked", refresh,
 		"std::scoped_lock lock(providerStatsMutex_);", "")
-	provideRequireOrder(t, "RefreshProviderPortMappingLocked", locked,
+	ProvideRequireOrder(t, "RefreshProviderPortMappingLocked", locked,
 		"if (!providerExtender_) return;", "providerPortMappingSetting_ = setting;")
 	requireNone(t, "RefreshProviderPortMappingLocked under its lock", locked, "providerDevice_")
 
 	// read with the role when the statistics open, off until it is, so a
 	// reading that fails reports neither
-	open := definitionBody(t, "TunnelController.cpp", source,
+	open := DefinitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::OpenProviderStatsLocked()")
-	provideRequire(t, "OpenProviderStatsLocked", open,
+	ProvideRequire(t, "OpenProviderStatsLocked", open,
 		"bool portMappingSetting = false;",
 		"portMappingSetting = providerDevice_->getProvideExtenderPortMapping();")
-	provideRequireOrder(t, "OpenProviderStatsLocked", open,
+	ProvideRequireOrder(t, "OpenProviderStatsLocked", open,
 		"extenderSetting = providerDevice_->getProvideExtender();",
 		"portMappingSetting = providerDevice_->getProvideExtenderPortMapping();")
-	provideRequireOrder(t, "OpenProviderStatsLocked", open,
+	ProvideRequireOrder(t, "OpenProviderStatsLocked", open,
 		"std::scoped_lock lock(providerStatsMutex_);", "providerPortMappingSetting_ = portMappingSetting;")
 
-	stats := definitionBody(t, "TunnelController.cpp", source,
+	stats := DefinitionBody(t, "TunnelController.cpp", source,
 		"proto::ProviderStats TunnelController::ProviderStats()")
 	beside := sourceBetween(t, "ProviderStats", stats, "if (providerExtender_) {", "return stats;")
-	provideRequire(t, "ProviderStats beside the role", beside,
+	ProvideRequire(t, "ProviderStats beside the role", beside,
 		"stats.provide_extender_port_mapping = providerPortMappingSetting_;",
 		"stats.provide_extender_port_mapping_writable = true;")
 	// the copy the opening and the write left: never a call into the device
@@ -106,13 +106,13 @@ func TestPortMappingSwitchServiceWiring(t *testing.T) {
 		"void TunnelController::RetireProviderDeviceLocked()",
 		"TunnelController::HandedOffDevice TunnelController::TakeProviderDeviceLocked(",
 	} {
-		body := definitionBody(t, "TunnelController.cpp", source, signature)
-		provideRequireOrder(t, signature, body,
+		body := DefinitionBody(t, "TunnelController.cpp", source, signature)
+		ProvideRequireOrder(t, signature, body,
 			"std::scoped_lock lock(providerStatsMutex_);", "providerPortMappingSetting_ = false;")
 	}
 
-	header := stripComments(readServiceSource(t, "TunnelController.h"))
-	provideRequire(t, "TunnelController.h", header,
+	header := StripComments(ReadServiceSource(t, "TunnelController.h"))
+	ProvideRequire(t, "TunnelController.h", header,
 		"bool SetProvideExtenderPortMapping(bool on, std::string& error);",
 		"void RefreshProviderPortMappingLocked();",
 		"bool providerPortMappingSetting_ = false;")
@@ -122,37 +122,37 @@ func TestPortMappingSwitchServiceWiring(t *testing.T) {
 // by the switch's own route, and draws the row under the speed tests row,
 // hidden, never disabled, and never writes it while hidden.
 func TestPortMappingSwitchAppWiring(t *testing.T) {
-	client := stripComments(readAppSource(t, "ServiceClient.cpp"))
-	send := definitionBody(t, "ServiceClient.cpp", client,
+	client := StripComments(ReadAppSource(t, "ServiceClient.cpp"))
+	send := DefinitionBody(t, "ServiceClient.cpp", client,
 		"bool ServiceClient::SetProvideExtenderPortMapping(bool on, std::string* error)")
-	provideRequire(t, "ServiceClient::SetProvideExtenderPortMapping", send,
+	ProvideRequire(t, "ServiceClient::SetProvideExtenderPortMapping", send,
 		"s.provide_extender_port_mapping = on;", "proto::msg::kSetProvideExtenderPortMapping")
 
-	source := sdkHostSource(t)
+	source := SdkHostSource(t)
 	// beside the role's status: from the device with a session...
-	publish := definitionBody(t, "SdkHost.cpp", source,
+	publish := DefinitionBody(t, "SdkHost.cpp", source,
 		"void SdkHost::PublishExtenderProvideStatus(std::optional<urnet::ExtenderProvideStatus> status)")
-	provideRequire(t, "PublishExtenderProvideStatus", publish,
+	ProvideRequire(t, "PublishExtenderProvideStatus", publish,
 		"device_->getProvideExtenderPortMapping()",
 		"return lastExtenderProvideStatus_.provideExtenderPortMapping;",
 		"ExtenderProvideStatusViewOf(status, readSetting, readMeasurements, readPortMapping)")
 	// ...and with none from the service's answer, with its say on the write
-	show := definitionBody(t, "SdkHost.cpp", source,
+	show := DefinitionBody(t, "SdkHost.cpp", source,
 		"void SdkHost::ShowProviderOnlyStatsLocked(const proto::ProviderStats& stats)")
-	provideRequire(t, "ShowProviderOnlyStatsLocked", show,
+	ProvideRequire(t, "ShowProviderOnlyStatsLocked", show,
 		"return stats.provide_extender_port_mapping;",
 		"extender.portMappingServiceWritable = stats.provide_extender_port_mapping_writable;")
-	provideRequireOrder(t, "ShowProviderOnlyStatsLocked", show,
+	ProvideRequireOrder(t, "ShowProviderOnlyStatsLocked", show,
 		"extender.portMappingServiceWritable = stats.provide_extender_port_mapping_writable;",
 		"PublishExtenderProvideView(std::move(extender));")
 
 	// the device, or the service off the UI thread, by the switch's own route
-	set := definitionBody(t, "SdkHost.cpp", source, "void SdkHost::SetProvideExtenderPortMapping(bool on)")
-	provideRequireOrder(t, "SdkHost::SetProvideExtenderPortMapping", set,
+	set := DefinitionBody(t, "SdkHost.cpp", source, "void SdkHost::SetProvideExtenderPortMapping(bool on)")
+	ProvideRequireOrder(t, "SdkHost::SetProvideExtenderPortMapping", set,
 		"shown = lastExtenderProvideStatus_;", "PortMappingWriteRouteFor(device_.has_value(), shown)")
-	provideRequire(t, "SdkHost::SetProvideExtenderPortMapping", set,
+	ProvideRequire(t, "SdkHost::SetProvideExtenderPortMapping", set,
 		"QueueProviderOnlyPortMappingWrite(on);", "extenderProvideRepublish_ = true;")
-	provideRequireOrder(t, "SdkHost::SetProvideExtenderPortMapping", set,
+	ProvideRequireOrder(t, "SdkHost::SetProvideExtenderPortMapping", set,
 		"case ExtenderProvideWriteRoute::None:", "device_->setProvideExtenderPortMapping(on);")
 	service := sourceBetween(t, "SdkHost::SetProvideExtenderPortMapping", set,
 		"case ExtenderProvideWriteRoute::Service:", "case ExtenderProvideWriteRoute::None:")
@@ -160,62 +160,62 @@ func TestPortMappingSwitchAppWiring(t *testing.T) {
 	requireNone(t, "the service route", service, "service_.")
 	requireNone(t, "SdkHost::SetProvideExtenderPortMapping", set,
 		"service_.SetProvideExtenderPortMapping(", "ExtenderProvideWriteRouteFor(", "SpeedTestsWriteRouteFor(")
-	queue := definitionBody(t, "SdkHost.cpp", source,
+	queue := DefinitionBody(t, "SdkHost.cpp", source,
 		"void SdkHost::QueueProviderOnlyPortMappingWrite(bool on)")
-	provideRequire(t, "QueueProviderOnlyPortMappingWrite", queue,
+	ProvideRequire(t, "QueueProviderOnlyPortMappingWrite", queue,
 		"std::scoped_lock lock(providerOnlyMutex_);", "providerOnlyPortMappingWrite_ = on;",
 		"providerOnlyKick_ = true;", "providerOnlyCv_.notify_all();")
-	written := definitionBody(t, "SdkHost.cpp", source, "void SdkHost::WriteProviderOnlyPortMapping(bool on)")
+	written := DefinitionBody(t, "SdkHost.cpp", source, "void SdkHost::WriteProviderOnlyPortMapping(bool on)")
 	// the guess goes once the service answered, written or refused
-	provideRequireOrder(t, "WriteProviderOnlyPortMapping", written,
+	ProvideRequireOrder(t, "WriteProviderOnlyPortMapping", written,
 		"service_.SetProvideExtenderPortMapping(on, &error)", "extenderProvideRepublish_ = true;")
 	requireNone(t, "WriteProviderOnlyPortMapping", written, "lock(mutex_)")
-	loop := definitionBody(t, "SdkHost.cpp", source, "void SdkHost::ProviderOnlyStatsLoop()")
-	provideRequire(t, "ProviderOnlyStatsLoop", loop,
+	loop := DefinitionBody(t, "SdkHost.cpp", source, "void SdkHost::ProviderOnlyStatsLoop()")
+	ProvideRequire(t, "ProviderOnlyStatsLoop", loop,
 		"portMappingWrite = std::exchange(providerOnlyPortMappingWrite_, std::nullopt);")
 	// sent outside mutex_, before this pass reads the answer that carries it
-	provideRequireOrder(t, "ProviderOnlyStatsLoop", loop,
+	ProvideRequireOrder(t, "ProviderOnlyStatsLoop", loop,
 		"if (portMappingWrite) WriteProviderOnlyPortMapping(*portMappingWrite);",
 		"service_.GetProviderStats(stats)")
-	provideRequireOrder(t, "ProviderOnlyStatsLoop", loop,
+	ProvideRequireOrder(t, "ProviderOnlyStatsLoop", loop,
 		"if (portMappingWrite) WriteProviderOnlyPortMapping(*portMappingWrite);",
 		"std::scoped_lock lock(mutex_);")
 
 	// the Connect page
-	connect := stripComments(readAppSource(t, "ConnectPage.cpp"))
-	row := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyPortMappingRow()")
-	provideRequire(t, "ConnectPage::ApplyPortMappingRow", row,
+	connect := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
+	row := DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyPortMappingRow()")
+	ProvideRequire(t, "ConnectPage::ApplyPortMappingRow", row,
 		"urnw::PortMappingRowModelFor(extenderProvideView_)",
 		"w_.PortMappingRow().Visibility(model.visible ? Visibility::Visible : Visibility::Collapsed);",
 		"updatingControls_ = true;")
 	requireNone(t, "ConnectPage::ApplyPortMappingRow", row, "IsEnabled(", "SetProvideExtenderPortMapping(")
-	extenderRow := definitionBody(t, "ConnectPage.cpp", connect,
+	extenderRow := DefinitionBody(t, "ConnectPage.cpp", connect,
 		"void ConnectPage::ApplyExtenderProvideRow()")
-	provideRequireOrder(t, "ConnectPage::ApplyExtenderProvideRow", extenderRow,
+	ProvideRequireOrder(t, "ConnectPage::ApplyExtenderProvideRow", extenderRow,
 		"ApplySpeedTestsRow();", "ApplyPortMappingRow();")
-	toggled := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::OnPortMappingToggled(")
-	provideRequireOrder(t, "ConnectPage::OnPortMappingToggled", toggled,
+	toggled := DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::OnPortMappingToggled(")
+	ProvideRequireOrder(t, "ConnectPage::OnPortMappingToggled", toggled,
 		"if (updatingControls_) return;",
 		"if (!urnw::PortMappingRowModelFor(extenderProvideView_).visible) return;")
-	provideRequireOrder(t, "ConnectPage::OnPortMappingToggled", toggled,
+	ProvideRequireOrder(t, "ConnectPage::OnPortMappingToggled", toggled,
 		"if (!urnw::PortMappingRowModelFor(extenderProvideView_).visible) return;",
 		"Sdk().SetProvideExtenderPortMapping(on);")
-	provideRequire(t, "ConnectPage::OnPortMappingToggled", toggled,
+	ProvideRequire(t, "ConnectPage::OnPortMappingToggled", toggled,
 		"extenderProvideView_ = urnw::PortMappingGuessFor(extenderProvideView_, on);")
-	applyStrings := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyStrings()")
-	provideRequire(t, "ConnectPage::ApplyStrings", applyStrings,
+	applyStrings := DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyStrings()")
+	ProvideRequire(t, "ConnectPage::ApplyStrings", applyStrings,
 		`w_.PortMappingLabel().Text(Loc("extender_port_mapping"));`,
 		`w_.PortMappingDescription().Text(Loc("extender_port_mapping_description"));`)
 
 	// The markup: the row directly under the speed tests row, its title naming
 	// the switch with the description under the title, its handler, and the
 	// switch's position left to the setting.
-	xaml := readAppSource(t, "MainWindow.xaml")
-	provideRequire(t, "MainWindow.xaml", xaml,
+	xaml := ReadAppSource(t, "MainWindow.xaml")
+	ProvideRequire(t, "MainWindow.xaml", xaml,
 		`x:Name="PortMappingRow" Visibility="Collapsed"`,
 		`AutomationProperties.LabeledBy="{Binding ElementName=PortMappingLabel}"`,
 		`Toggled="OnPortMappingToggled"`)
-	provideRequireOrder(t, "MainWindow.xaml", xaml, `x:Name="SpeedTestsRow"`, `x:Name="PortMappingRow"`)
+	ProvideRequireOrder(t, "MainWindow.xaml", xaml, `x:Name="SpeedTestsRow"`, `x:Name="PortMappingRow"`)
 	// nothing named between the speed tests switch and this row: the speed
 	// tests row closes, and this one opens
 	between := strings.TrimPrefix(
@@ -225,19 +225,20 @@ func TestPortMappingSwitchAppWiring(t *testing.T) {
 		t.Error("MainWindow.xaml must put the port mapping row directly under the speed tests row")
 	}
 	markup := sourceBetween(t, "MainWindow.xaml", xaml, `x:Name="PortMappingRow"`, "</Border>")
-	provideRequireOrder(t, "the port mapping row", markup, `x:Name="PortMappingLabel"`,
+	ProvideRequireOrder(t, "the port mapping row", markup, `x:Name="PortMappingLabel"`,
 		`x:Name="PortMappingDescription"`)
-	provideRequireOrder(t, "the port mapping row", markup, `x:Name="PortMappingDescription"`,
+	ProvideRequireOrder(t, "the port mapping row", markup, `x:Name="PortMappingDescription"`,
 		`x:Name="PortMappingToggle"`)
 	requireNone(t, "the port mapping row", markup, "IsOn=", "IsEnabled=")
-	window := readAppSource(t, "MainWindow.xaml.cpp")
-	provideRequire(t, "MainWindow.xaml.cpp", window, "connect_->OnPortMappingToggled(s, e);")
+	window := ReadAppSource(t, "MainWindow.xaml.cpp")
+	ProvideRequire(t, "MainWindow.xaml.cpp", window, "connect_->OnPortMappingToggled(s, e);")
 }
 
 // The spec catches each way the switch could show where its write has no
 // taker or without the speed tests switch, write wider than it shows, lose its
 // position, or start on.
 func TestExtenderPresentationRejectsABrokenPortMappingSwitch(t *testing.T) {
+	t.Parallel()
 	requireExtenderPresentationFailure(t, "ExtenderPresentation.cpp", func(source string) string {
 		return strings.Replace(source,
 			"(!view.providerOnly || view.portMappingServiceWritable);", "true;", 1)
@@ -265,52 +266,4 @@ func TestExtenderPresentationRejectsABrokenPortMappingSwitch(t *testing.T) {
 		return strings.Replace(source,
 			"           provideExtenderPortMapping == o.provideExtenderPortMapping &&\n", "", 1)
 	}, "the port mapping setting alone is a change")
-}
-
-// A reader that drops the writer keeps the switch hidden over a service that
-// takes it, and one that drops the setting shows it off over a router told to
-// forward; a lenient request writes a value nobody chose; a reader that
-// defaults the setting on shows a port open that nobody opened.
-func TestProvideProtocolRejectsABrokenPortMappingSwitch(t *testing.T) {
-	extra := provideJsonFlags(t)
-	requireProvideFailure(t, "provide-protocol-tests.cpp", map[string]func(string) string{
-		"Protocol.h": func(source string) string {
-			return strings.Replace(source,
-				"  get(\"provide_extender_port_mapping_writable\", v.provide_extender_port_mapping_writable);\n",
-				"", 1)
-		},
-	}, "provider stats: provide_extender_port_mapping_writable round-trips", extra...)
-	requireProvideFailure(t, "provide-protocol-tests.cpp", map[string]func(string) string{
-		"Protocol.h": func(source string) string {
-			return strings.Replace(source,
-				"  get(\"provide_extender_port_mapping\", v.provide_extender_port_mapping);\n", "", 1)
-		},
-	}, "provider stats: provide_extender_port_mapping round-trips on", extra...)
-	// the tolerant reader every report uses, which leaves the default in place
-	strict := `  auto it = j.find("provide_extender_port_mapping");
-  if (it == j.end() || !it->is_boolean()) {
-    throw std::runtime_error(
-        "set_provide_extender_port_mapping requires provide_extender_port_mapping (a boolean)");
-  }
-  v.provide_extender_port_mapping = it->get<bool>();
-`
-	tolerant := `  if (auto it = j.find("provide_extender_port_mapping"); it != j.end() && !it->is_null())
-    it->get_to(v.provide_extender_port_mapping);
-`
-	requireProvideFailure(t, "provide-protocol-tests.cpp", map[string]func(string) string{
-		"Protocol.h": func(source string) string {
-			return strings.Replace(source, strict, tolerant, 1)
-		},
-	}, "port mapping: a request without a boolean value is refused", extra...)
-	requireProvideFailure(t, "provide-protocol-tests.cpp", map[string]func(string) string{
-		"Protocol.h": func(source string) string {
-			// the last is ProviderStats', after the request's own
-			field := "  bool provide_extender_port_mapping = false;\n"
-			at := strings.LastIndex(source, field)
-			if at < 0 {
-				return source
-			}
-			return source[:at] + "  bool provide_extender_port_mapping = true;\n" + source[at+len(field):]
-		},
-	}, "port mapping: and its setting as the default, off", extra...)
 }

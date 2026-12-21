@@ -39,46 +39,46 @@ func sourceBetween(t *testing.T, where, text, from, to string) string {
 // The service answers the verb on the one control pipe, under the session
 // lock in budget, and writes where the shared rule says.
 func TestExtenderSwitchOfflineServiceWiring(t *testing.T) {
-	server := stripComments(readServiceSource(t, "ControlServer.cpp"))
+	server := StripComments(ReadServiceSource(t, "ControlServer.cpp"))
 	// the one pipe's handler, so the pipe's access rule (kPipeSddl) is the verb's
-	start := definitionBody(t, "ControlServer.cpp", server, "bool ControlServer::Start()")
-	provideRequire(t, "ControlServer::Start", start, "return Handle(req);")
-	handle := definitionBody(t, "ControlServer.cpp", server, "nlohmann::json ControlServer::Handle(")
+	start := DefinitionBody(t, "ControlServer.cpp", server, "bool ControlServer::Start()")
+	ProvideRequire(t, "ControlServer::Start", start, "return Handle(req);")
+	handle := DefinitionBody(t, "ControlServer.cpp", server, "nlohmann::json ControlServer::Handle(")
 	branch := sourceBetween(t, "ControlServer::Handle", handle,
 		"type == proto::msg::kSetProvideExtender", "} else {")
-	provideRequireOrder(t, "the set_provide_extender branch", branch,
+	ProvideRequireOrder(t, "the set_provide_extender branch", branch,
 		"request.get<proto::SetProvideExtender>()",
 		"reply.ok = tunnel_.SetProvideExtender(req.provide_extender, error);")
-	provideRequire(t, "the set_provide_extender branch", branch, "reply.error = error;")
+	ProvideRequire(t, "the set_provide_extender branch", branch, "reply.error = error;")
 
 	source := tunnelControllerSource(t)
-	write := definitionBody(t, "TunnelController.cpp", source,
+	write := DefinitionBody(t, "TunnelController.cpp", source,
 		"bool TunnelController::SetProvideExtender(bool on, std::string& error)")
 	// a wedged bring-up refuses it in budget rather than holding the pipe
-	provideRequireOrder(t, "SetProvideExtender", write,
+	ProvideRequireOrder(t, "SetProvideExtender", write,
 		"lock.try_lock_for(kStopLockBudget)", "provide::ExtenderSettingTargetFor(")
-	provideRequire(t, "SetProvideExtender", write,
+	ProvideRequire(t, "SetProvideExtender", write,
 		"providerDevice_ != nullptr, device_ != nullptr, spaceManager_ && lastSpaceKey_)",
 		"device_->setProvideExtender(on);",
 		"spaceManager_->getNetworkSpace(lastSpaceKey_)",
 		".getAsyncLocalState().getLocalState().setProvideExtender(on);")
 	// the provider-only device's next answer carries the write
-	provideRequireOrder(t, "SetProvideExtender", write,
+	ProvideRequireOrder(t, "SetProvideExtender", write,
 		"providerDevice_->setProvideExtender(on);", "RefreshProviderExtenderLocked();")
 	refused := sourceBetween(t, "SetProvideExtender", write,
 		"case provide::ExtenderSettingTarget::None:", "")
-	provideRequireOrder(t, "the refused target", refused, "error = ", "return false;")
+	ProvideRequireOrder(t, "the refused target", refused, "error = ", "return false;")
 
-	refresh := definitionBody(t, "TunnelController.cpp", source,
+	refresh := DefinitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::RefreshProviderExtenderLocked()")
 	// the device is read before the statistics lock, never under it
-	provideRequireOrder(t, "RefreshProviderExtenderLocked", refresh,
+	ProvideRequireOrder(t, "RefreshProviderExtenderLocked", refresh,
 		"providerDevice_->getExtenderProvideStatus()", "std::scoped_lock lock(providerStatsMutex_);")
-	provideRequireOrder(t, "RefreshProviderExtenderLocked", refresh,
+	ProvideRequireOrder(t, "RefreshProviderExtenderLocked", refresh,
 		"providerDevice_->getProvideExtender()", "std::scoped_lock lock(providerStatsMutex_);")
 	locked := sourceBetween(t, "RefreshProviderExtenderLocked", refresh,
 		"std::scoped_lock lock(providerStatsMutex_);", "")
-	provideRequire(t, "RefreshProviderExtenderLocked", locked,
+	ProvideRequire(t, "RefreshProviderExtenderLocked", locked,
 		"if (!providerExtender_) return;", "providerExtender_->Store(std::move(status));",
 		"providerExtenderSetting_ = setting;")
 	requireNone(t, "RefreshProviderExtenderLocked under the statistics lock", locked,
@@ -86,63 +86,63 @@ func TestExtenderSwitchOfflineServiceWiring(t *testing.T) {
 
 	// every start imports through here, so the key names the space the next
 	// start reads
-	importer := definitionBody(t, "TunnelController.cpp", source,
+	importer := DefinitionBody(t, "TunnelController.cpp", source,
 		"urnet::NetworkSpace TunnelController::ImportNetworkSpaceLocked(")
-	provideRequireOrder(t, "ImportNetworkSpaceLocked", importer,
+	ProvideRequireOrder(t, "ImportNetworkSpaceLocked", importer,
 		"spaceManager_->importNetworkSpaceFromJson(networkSpaceJson)", "lastSpaceKey_ = space.getKey();")
 
-	stats := definitionBody(t, "TunnelController.cpp", source,
+	stats := DefinitionBody(t, "TunnelController.cpp", source,
 		"proto::ProviderStats TunnelController::ProviderStats()")
 	role := sourceBetween(t, "ProviderStats", stats, "if (providerExtender_) {", "return stats;")
-	provideRequire(t, "ProviderStats", role, "stats.provide_extender_writable = true;")
+	ProvideRequire(t, "ProviderStats", role, "stats.provide_extender_writable = true;")
 }
 
 // The app writes over a session's device as before, and with no session sends
 // the write to the service off the UI thread, then reads the answer that
 // carries it.
 func TestExtenderSwitchOfflineAppWiring(t *testing.T) {
-	client := stripComments(readAppSource(t, "ServiceClient.cpp"))
-	send := definitionBody(t, "ServiceClient.cpp", client,
+	client := StripComments(ReadAppSource(t, "ServiceClient.cpp"))
+	send := DefinitionBody(t, "ServiceClient.cpp", client,
 		"bool ServiceClient::SetProvideExtender(bool on, std::string* error)")
-	provideRequire(t, "ServiceClient::SetProvideExtender", send,
+	ProvideRequire(t, "ServiceClient::SetProvideExtender", send,
 		"s.provide_extender = on;", "proto::msg::kSetProvideExtender")
 
-	source := sdkHostSource(t)
-	set := definitionBody(t, "SdkHost.cpp", source, "void SdkHost::SetProvideExtender(bool on)")
-	provideRequireOrder(t, "SdkHost::SetProvideExtender", set,
+	source := SdkHostSource(t)
+	set := DefinitionBody(t, "SdkHost.cpp", source, "void SdkHost::SetProvideExtender(bool on)")
+	ProvideRequireOrder(t, "SdkHost::SetProvideExtender", set,
 		"shown = lastExtenderProvideStatus_;", "ExtenderProvideWriteRouteFor(device_.has_value(), shown)")
 	service := sourceBetween(t, "SdkHost::SetProvideExtender", set,
 		"case ExtenderProvideWriteRoute::Service:", "case ExtenderProvideWriteRoute::None:")
-	provideRequire(t, "the service route", service, "QueueProviderOnlyExtenderWrite(on);", "return;")
+	ProvideRequire(t, "the service route", service, "QueueProviderOnlyExtenderWrite(on);", "return;")
 	// a pipe call on the UI thread could wait behind a start_tunnel
 	requireNone(t, "the service route", service, "service_.")
-	provideRequireOrder(t, "SdkHost::SetProvideExtender", set,
+	ProvideRequireOrder(t, "SdkHost::SetProvideExtender", set,
 		"case ExtenderProvideWriteRoute::None:", "device_->setProvideExtender(on);")
 
-	queue := definitionBody(t, "SdkHost.cpp", source,
+	queue := DefinitionBody(t, "SdkHost.cpp", source,
 		"void SdkHost::QueueProviderOnlyExtenderWrite(bool on)")
-	provideRequire(t, "QueueProviderOnlyExtenderWrite", queue,
+	ProvideRequire(t, "QueueProviderOnlyExtenderWrite", queue,
 		"std::scoped_lock lock(providerOnlyMutex_);", "providerOnlyExtenderWrite_ = on;",
 		"providerOnlyKick_ = true;", "providerOnlyCv_.notify_all();")
 
-	loop := definitionBody(t, "SdkHost.cpp", source, "void SdkHost::ProviderOnlyStatsLoop()")
-	provideRequireOrder(t, "ProviderOnlyStatsLoop", loop, "std::unique_lock lock(providerOnlyMutex_);",
+	loop := DefinitionBody(t, "SdkHost.cpp", source, "void SdkHost::ProviderOnlyStatsLoop()")
+	ProvideRequireOrder(t, "ProviderOnlyStatsLoop", loop, "std::unique_lock lock(providerOnlyMutex_);",
 		"extenderWrite = std::exchange(providerOnlyExtenderWrite_, std::nullopt);")
 	// sent outside mutex_, before this pass reads the answer that carries it
-	provideRequireOrder(t, "ProviderOnlyStatsLoop", loop,
+	ProvideRequireOrder(t, "ProviderOnlyStatsLoop", loop,
 		"WriteProviderOnlyExtender(*extenderWrite);", "service_.GetProviderStats(stats)")
-	provideRequireOrder(t, "ProviderOnlyStatsLoop", loop,
+	ProvideRequireOrder(t, "ProviderOnlyStatsLoop", loop,
 		"WriteProviderOnlyExtender(*extenderWrite);", "std::scoped_lock lock(mutex_);")
 
-	write := definitionBody(t, "SdkHost.cpp", source, "void SdkHost::WriteProviderOnlyExtender(bool on)")
+	write := DefinitionBody(t, "SdkHost.cpp", source, "void SdkHost::WriteProviderOnlyExtender(bool on)")
 	// the guess goes once the service answered, written or refused
-	provideRequireOrder(t, "WriteProviderOnlyExtender", write,
+	ProvideRequireOrder(t, "WriteProviderOnlyExtender", write,
 		"service_.SetProvideExtender(on, &error)", "extenderProvideRepublish_ = true;")
 	requireNone(t, "WriteProviderOnlyExtender", write, "lock(mutex_)")
 
-	show := definitionBody(t, "SdkHost.cpp", source,
+	show := DefinitionBody(t, "SdkHost.cpp", source,
 		"void SdkHost::ShowProviderOnlyStatsLocked(const proto::ProviderStats& stats)")
-	provideRequireOrder(t, "ShowProviderOnlyStatsLocked", show,
+	ProvideRequireOrder(t, "ShowProviderOnlyStatsLocked", show,
 		"extender.serviceWritable = stats.provide_extender_writable;",
 		"PublishExtenderProvideView(std::move(extender));")
 }
@@ -150,6 +150,7 @@ func TestExtenderSwitchOfflineAppWiring(t *testing.T) {
 // A view that shows the switch for an older service would be a dead switch,
 // and a write route wider than the switch would write what no switch showed.
 func TestExtenderPresentationRejectsAWiderWriteThanTheSwitch(t *testing.T) {
+	t.Parallel()
 	requireExtenderPresentationFailure(t, "ExtenderPresentation.cpp", func(source string) string {
 		return strings.Replace(source,
 			"model.switchVisible = view.supported && (!view.providerOnly || view.serviceWritable);",
@@ -166,38 +167,4 @@ func TestExtenderPresentationRejectsAWiderWriteThanTheSwitch(t *testing.T) {
 			"if (shown.supported && shown.providerOnly && shown.serviceWritable) {",
 			"if (shown.supported && shown.providerOnly) {", 1)
 	}, "an older service's provider-only status is never written")
-}
-
-// A reader that drops the writer keeps the switch hidden over a service that
-// takes it; a lenient request writes a default nobody chose; a target rule
-// that skips the space drops a write the next start should read.
-func TestProvideSpecsRejectABrokenExtenderSwitch(t *testing.T) {
-	extra := provideJsonFlags(t)
-	requireProvideFailure(t, "provide-protocol-tests.cpp", map[string]func(string) string{
-		"Protocol.h": func(source string) string {
-			return strings.Replace(source,
-				"  get(\"provide_extender_writable\", v.provide_extender_writable);\n", "", 1)
-		},
-	}, "provider stats: provide_extender_writable round-trips", extra...)
-	// the tolerant reader every report uses, which leaves the default in place
-	strict := `  auto it = j.find("provide_extender");
-  if (it == j.end() || !it->is_boolean()) {
-    throw std::runtime_error("set_provide_extender requires provide_extender (a boolean)");
-  }
-  v.provide_extender = it->get<bool>();
-`
-	tolerant := `  if (auto it = j.find("provide_extender"); it != j.end() && !it->is_null())
-    it->get_to(v.provide_extender);
-`
-	requireProvideFailure(t, "provide-protocol-tests.cpp", map[string]func(string) string{
-		"Protocol.h": func(source string) string {
-			return strings.Replace(source, strict, tolerant, 1)
-		},
-	}, "switch: a request without a boolean value is refused", extra...)
-	requireProvideFailure(t, "provide-lifecycle-tests.cpp", map[string]func(string) string{
-		"ProvideLifecycle.h": func(source string) string {
-			return strings.Replace(source, "if (lastSpace) return ExtenderSettingTarget::NetworkSpace;",
-				"if (lastSpace) return ExtenderSettingTarget::None;", 1)
-		},
-	}, "with no device it goes into the space the next start reads")
 }

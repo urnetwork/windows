@@ -22,7 +22,7 @@ func signOutTestProgram(t *testing.T, mutate func(string) string) string {
 	if err != nil {
 		t.Fatal("sign-out tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	for _, name := range []string{"SignOut.h", "ProvideLifecycle.h"} {
 		source, err := os.ReadFile(filepath.Join(root, "app", "src", "Common", name))
@@ -55,6 +55,7 @@ func signOutTestProgram(t *testing.T, mutate func(string) string) string {
 // reboot, and nothing of the old account runs or starts again; and the next
 // sign-in starts what its settings say, as a fresh launch does.
 func TestSignOut(t *testing.T) {
+	t.Parallel()
 	if !strings.Contains(readCommonSource(t, "Common.vcxproj"), `<ClInclude Include="SignOut.h" />`) {
 		t.Error("Common.vcxproj does not list SignOut.h")
 	}
@@ -90,6 +91,7 @@ func replaceSignOutOnce(t *testing.T, source, old, replacement string) string {
 // The order is Quit's: the machine first, then the provider, then the
 // identity.
 func TestSignOutRejectsAnotherOrder(t *testing.T) {
+	t.Parallel()
 	requireSignOutFailure(t, func(source string) string {
 		return replaceSignOutOnce(t, source,
 			"{Request::StopTunnel, Request::StopProvider,\n                                                  Request::Logout}",
@@ -100,6 +102,7 @@ func TestSignOutRejectsAnotherOrder(t *testing.T) {
 // A sign-out that leaves out the logout leaves the account's identity and
 // credential in the service.
 func TestSignOutRejectsLeavingTheIdentity(t *testing.T) {
+	t.Parallel()
 	requireSignOutFailure(t, func(source string) string {
 		source = replaceSignOutOnce(t, source, "std::array<Request, 3> kRequests", "std::array<Request, 2> kRequests")
 		return replaceSignOutOnce(t, source, "Request::StopProvider,\n                                                  Request::Logout}",
@@ -110,6 +113,7 @@ func TestSignOutRejectsLeavingTheIdentity(t *testing.T) {
 // The defect a missed sign-out had: nothing outlived the app, so a relaunch
 // never told the service. Begin without the marker must fail.
 func TestSignOutRejectsAnObligationThatDiesWithTheApp(t *testing.T) {
+	t.Parallel()
 	requireSignOutFailure(t, func(source string) string {
 		return replaceSignOutOnce(t, source, "    owed_.store(true);\n    marker_.write(true);\n",
 			"    owed_.store(true);\n")
@@ -119,6 +123,7 @@ func TestSignOutRejectsAnObligationThatDiesWithTheApp(t *testing.T) {
 // A refused request must keep the sign-out owed, or the next account starts
 // beside the old one's provider and on its identity.
 func TestSignOutRejectsClearingARefusal(t *testing.T) {
+	t.Parallel()
 	requireSignOutFailure(t, func(source string) string {
 		return replaceSignOutOnce(t, source, "    if (!done) return Delivery::Refused;\n", "    (void)done;\n")
 	}, "wedged: the sign-out stays owed")
@@ -127,6 +132,7 @@ func TestSignOutRejectsClearingARefusal(t *testing.T) {
 // Every request goes out even when one fails: each does a part the others do
 // not.
 func TestSignOutRejectsStoppingAtTheFirstFailure(t *testing.T) {
+	t.Parallel()
 	requireSignOutFailure(t, func(source string) string {
 		return replaceSignOutOnce(t, source, "if (!service.send(request)) done = false;",
 			"if (!service.send(request)) return Delivery::Refused;")
@@ -136,6 +142,7 @@ func TestSignOutRejectsStoppingAtTheFirstFailure(t *testing.T) {
 // With nothing owed a pass sends nothing: a logout there would sever a
 // signed-in account's identity.
 func TestSignOutRejectsDeliveringWhatIsNotOwed(t *testing.T) {
+	t.Parallel()
 	requireSignOutFailure(t, func(source string) string {
 		return replaceSignOutOnce(t, source, "    if (!owed_.load()) return Delivery::Delivered;\n", "")
 	}, "nothing owed: a pass sends no sign-out request")
@@ -144,6 +151,7 @@ func TestSignOutRejectsDeliveringWhatIsNotOwed(t *testing.T) {
 // The marker is written before the first request: an app ended during the
 // delivery still owes it.
 func TestSignOutRejectsMarkingAfterTheRequests(t *testing.T) {
+	t.Parallel()
 	requireSignOutFailure(t, func(source string) string {
 		source = replaceSignOutOnce(t, source, "    owed_.store(true);\n    marker_.write(true);\n    return Settle(service);\n",
 			"    owed_.store(true);\n    const Delivery delivery = Settle(service);\n    if (owed_.load()) marker_.write(true);\n    return delivery;\n")

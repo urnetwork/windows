@@ -170,8 +170,8 @@ inline constexpr ThemeColor kActionText{{255, 0x63, 0x8B, 0xFC}, {255, 0x00, 0x3
 // kUrAmber cover those. Light: a dark gold, since it is also the plan's words.
 inline constexpr ThemeColor kProGold{{255, 0xFF, 0xC4, 0x00}, {255, 0x6A, 0x51, 0x00}};
 inline constexpr ThemeColor kProGoldLight{{255, 0xFF, 0xE0, 0x82}, {255, 0x6A, 0x51, 0x00}};
-// the golds as fills under kInverseText (the plan picker's pill): bright in
-// both themes
+// the golds as fills, bright in both themes, kInverseText reading on both (the
+// plan picker's halo and gold wash)
 inline constexpr ThemeColor kProGoldFill{{255, 0xFF, 0xC4, 0x00}, {255, 0xFF, 0xC4, 0x00}};
 inline constexpr ThemeColor kProGoldLightFill{{255, 0xFF, 0xE0, 0x82}, {255, 0xFF, 0xE0, 0x82}};
 

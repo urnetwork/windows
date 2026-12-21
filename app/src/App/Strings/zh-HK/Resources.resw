@@ -320,8 +320,8 @@
     <comment>Settings, kill switch: Disconnect always restores the internet; the switch only covers drops the user did not ask for.</comment>
   </data>
   <data name="adv_kill_switch_dns_window" xml:space="preserve">
-    <value>在開啟且沒有任何連線進行時，任何資料都不會離開此裝置 - 包括網域查詢。在嘗試連線期間，此裝置上任何應用程式的網域查詢可以明文送出，以便 URnetwork 連線至其伺服器；其他一切仍被封鎖。</value>
-    <comment>Settings, kill switch: what may leave the device while the switch is on, and the name-lookup window during a connection attempt.</comment>
+    <value>開啟後，在沒有進行連線時，流量會被暫時攔截，包括網域名稱查詢。只有你選擇繞過 VPN 的應用程式和網站仍可連線。在嘗試連線期間，此裝置上任何應用程式的網域名稱查詢都可能以明文發出，以便 URnetwork 連線到其伺服器；其他一切仍被暫時攔截。</value>
+    <comment>Settings, kill switch: what may leave the device while the switch is on, and the name-lookup window during a connection attempt. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_note" xml:space="preserve">
     <value>如果隧道意外中斷，則封鎖此裝置的流量，而不是讓其在無保護的情況下流出。</value>
@@ -332,12 +332,12 @@
     <comment>Kill switch: how to remove a block that is still in place when the device cannot reach the network; {command} is the shell command.</comment>
   </data>
   <data name="adv_kill_switch_state_armed" xml:space="preserve">
-    <value>生效中：在你連線之前，只有本地網絡流量會離開此裝置。</value>
-    <comment>Kill switch status: in force and armed, only local traffic leaves until connected.</comment>
+    <value>生效中：在你連線之前，只有本地網絡流量以及你選擇繞過 VPN 的應用程式和網站會離開此裝置。</value>
+    <comment>Kill switch status: in force and armed, only local traffic leaves until connected. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_state_connected" xml:space="preserve">
-    <value>生效中：如果隧道中斷，此裝置的流量將被封鎖，而不會在無保護的情況下流出。</value>
-    <comment>Kill switch status: in force while connected, traffic is blocked if the tunnel drops.</comment>
+    <value>生效中：如果隧道中斷，流量會被暫時攔截，而不是在沒有保護的情況下發出。只有你選擇繞過 VPN 的應用程式和網站仍可連線。</value>
+    <comment>Kill switch status: in force while connected, traffic is blocked if the tunnel drops. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_state_failed" xml:space="preserve">
     <value>URnetwork 系統服務無法安裝斷線開關 (Kill switch)，因此流量未被封鎖。</value>
@@ -912,6 +912,14 @@
   <data name="app_split_active_none" xml:space="preserve">
     <value>未設定應用程式分流 — 所有應用程式都使用 VPN</value>
     <comment>transfer stats and split rules</comment>
+  </data>
+  <data name="app_split_include_launcher_note_linux" xml:space="preserve">
+    <value>從（只經 VPN）啟動器開啟時，已包含的應用程式會使用 VPN。</value>
+    <comment>Linux, App split rules sheet: shown after app_split_precedence_note while any app is included (include mode). On Linux an app's rule takes effect through a launcher copy: an included app keeps the VPN only when opened from its "(VPN only)" launcher (include_app_launcher_name); every other app leaves outside the VPN. The suffix in parentheses must match include_app_launcher_name. Keep VPN unchanged.</comment>
+  </data>
+  <data name="app_split_lockdown_note" xml:space="preserve">
+    <value>Android 的「封鎖未使用 VPN 的連線」設定已開啟：VPN 以外的應用程式無法連線。請在 Android 的 VPN 設定中將其關閉，讓這些應用程式可以連線。</value>
+    <comment>App split rules screen (Android): shown while Android's Always-on VPN setting "Block connections without VPN" is on, which blocks every app outside the VPN, so apps set to bypass it (or, with an included app, every other app) cannot connect at all.</comment>
   </data>
   <data name="app_split_precedence_note" xml:space="preserve">
     <value>已包含的應用程式優先：只要有應用程式被包含，就只有已包含的應用程式使用 VPN，排除設定不再生效。</value>
@@ -1698,7 +1706,7 @@
   </data>
   <data name="bypass_vpn" xml:space="preserve">
     <value>繞過 VPN</value>
-    <comment>App split rules: rule choice sending the app around the VPN (local route).</comment>
+    <comment>App split rules: rule choice sending the app around the VPN (local route). Also the DNS lookups list: the source of a lookup a bypass rule answered with the device's own resolver.</comment>
   </data>
   <data name="camera_permission_needed" xml:space="preserve">
     <value>需要相機權限才能掃描代碼。</value>
@@ -1916,6 +1924,10 @@
     <value>免費計劃可同時連接的裝置數量有限。升級至 UR Pro 以連接更多裝置，或在另一部裝置上中斷 URnetwork。</value>
     <comment>Body under client_limit_reached, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. UR Pro allows more; Get Pro is the button beside it. Also shown when a sign-in on a new device is refused for the same limit. Keep UR Pro and URnetwork as they are.</comment>
   </data>
+  <data name="client_limit_upgrade_message_count.other" xml:space="preserve">
+    <value>免費計劃可同時連接 {} 部裝置。升級至 UR Pro 以連接更多裝置，或在另一部裝置上中斷 URnetwork。</value>
+    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
+  </data>
   <data name="client_statistics" xml:space="preserve">
     <value>客戶端統計</value>
     <comment>Title of a card that shows statistics about the client's network usage.</comment>
@@ -1985,12 +1997,12 @@
     <comment>Windows and Linux Connect page reason line when connecting failed.</comment>
   </data>
   <data name="conn_failsafe_armed" xml:space="preserve">
-    <value>如果 URnetwork 很快仍無回應，連線會自動重新啟動。重新連線之前，你的流量會一直被封鎖。</value>
-    <comment>Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held).</comment>
+    <value>如果 URnetwork 很快仍無回應，連線會自動重新啟動。重新連線之前，流量會被暫時攔截，你選擇繞過 VPN 的應用程式和網站除外。</value>
+    <comment>Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held). Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_failsafe_blocked" xml:space="preserve">
-    <value>隧道無法傳輸流量，因此 URnetwork 已將其關閉。斷線開關已開啟，因此在你重新連線或關閉斷線開關之前，任何流量都不會離開這部電腦 — 沒有任何洩漏。</value>
-    <comment>Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked.</comment>
+    <value>隧道無法傳輸流量，因此 URnetwork 已將其關閉。斷線開關已開啟，因此在你重新連線或關閉斷線開關之前，流量會被暫時攔截。只有你選擇繞過 VPN 的應用程式和網站仍可連線。</value>
+    <comment>Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_failsafe_restored" xml:space="preserve">
     <value>為了讓你保持在線，URnetwork 已中斷你的連線：隧道處於開啟狀態，但沒有任何流量通過。你的流量現在正常發出，而且不受保護。按「連接」再試一次。</value>
@@ -2021,8 +2033,8 @@
     <comment>Windows and Linux Connect page reason line while the platform asks the app to slow down.</comment>
   </data>
   <data name="conn_traffic_blocked" xml:space="preserve">
-    <value>目前沒有可用的供應商 — 你的流量已被封鎖，而不是外洩。中斷連線即可回到正常網絡。</value>
-    <comment>Windows and Linux Connect page line while connected but no provider carries traffic, with leak protection in force (on Linux, the kill switch's block floor).</comment>
+    <value>目前沒有可用的供應商 — 你的流量已被暫時攔截，而不是外洩，你選擇繞過 VPN 的應用程式和網站除外。中斷連線即可回到正常網絡。</value>
+    <comment>Windows and Linux Connect page line while connected but no provider carries traffic, with leak protection in force (on Linux, the kill switch's block floor). Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_traffic_blocked_unprotected" xml:space="preserve">
     <value>目前沒有可用的供應商 — 傳送到隧道的流量無處可去，而且防洩漏保護已關閉，因此部分流量可能會繞過它。中斷連線即可回到正常網絡。</value>
@@ -2041,8 +2053,8 @@
     <comment>Windows tray tooltip while the tunnel is being stopped but its routes are still installed.</comment>
   </data>
   <data name="conn_tray_failsafe_blocked" xml:space="preserve">
-    <value>隧道無法傳輸流量，因此 URnetwork 已將其關閉。斷線開關已開啟，因此這部電腦仍然被封鎖，沒有任何洩漏。請重新連線，或在此選單中關閉斷線開關。</value>
-    <comment>Windows tray notification after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. "This menu" is the tray icon's menu.</comment>
+    <value>隧道無法傳輸流量，因此 URnetwork 已將其關閉。斷線開關正在暫時攔截流量，你選擇繞過 VPN 的應用程式和網站除外。請重新連線，或從此選單關閉斷線開關。</value>
+    <comment>Windows tray notification after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. "This menu" is the tray icon's menu. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_tray_failsafe_stopped" xml:space="preserve">
     <value>已中斷連線（隧道故障）</value>
@@ -4000,6 +4012,18 @@
     <value>裝置</value>
     <comment>device</comment>
   </data>
+  <data name="device_clock_ahead" xml:space="preserve">
+    <value>此裝置的時鐘快了 {}。請開啟自動設定日期和時間，然後重新連線。</value>
+    <comment>Shown when URnetwork measured this device's clock more than 5 minutes ahead of the real time (sdk WindowStatus.DeviceClockWrong with a positive DeviceClockSkewMillis): as a banner while connected, and in place of the "Can't reach URnetwork" prompt when the connection stalls with device-clock-wrong. Where the platform allows, tapping it opens the system's date and time settings. {duration} is how far ahead, written by the platform's own duration formatter in the UI language, in full words, rounded to the minute ("8 hours", "1 hour 12 minutes"), and inserted as it comes: a translation places it where it needs no case ending (ru, uk, pl and cs give the difference as its own phrase).</comment>
+  </data>
+  <data name="device_clock_behind" xml:space="preserve">
+    <value>此裝置的時鐘慢了 {}。請開啟自動設定日期和時間，然後重新連線。</value>
+    <comment>Shown when URnetwork measured this device's clock more than 5 minutes behind the real time (sdk WindowStatus.DeviceClockWrong with a negative DeviceClockSkewMillis): as a banner while connected, and in place of the "Can't reach URnetwork" prompt when the connection stalls with device-clock-wrong. Where the platform allows, tapping it opens the system's date and time settings. {duration} is how far behind, written by the platform's own duration formatter in the UI language, in full words, rounded to the minute ("8 hours", "1 hour 12 minutes"), and inserted as it comes: a translation places it where it needs no case ending (ru, uk, pl and cs give the difference as its own phrase).</comment>
+  </data>
+  <data name="device_clock_fix_dual_boot" xml:space="preserve">
+    <value>如果這部電腦亦執行另一個作業系統，或這是一部虛擬機器，它們可能對硬件時鐘的時區理解不一致：請將兩者都設定為讓硬件時鐘保持 UTC。</value>
+    <comment>Windows and Linux only, under the device clock message (device_clock_ahead, device_clock_behind): the common cause of a clock off by whole hours on a computer that also runs another operating system (one keeps the hardware clock in local time, the other in UTC), or on a virtual machine that reads the host's hardware clock as local time. "They" are the two systems: this one and the other, or the virtual machine and its host. UTC stays as is.</comment>
+  </data>
   <data name="device_discoverable" xml:space="preserve">
     <value>此裝置可被發現</value>
     <comment>Status label shown when this device can be discovered by peers on the network.</comment>
@@ -4169,8 +4193,8 @@
     <comment>Connect drawer and DNS settings: label of the toggle for URnetwork's own ad and tracker blocker, which works on the device beside any DNS choice. It is named as URnetwork's own so it isn't mistaken for the adblock providers in "Block ads and trackers".</comment>
   </data>
   <data name="dns_builtin_blocker_note" xml:space="preserve">
-    <value>URnetwork 自家的攔截器。適用於任何 DNS 選擇，並會最先檢查每個網域名稱。</value>
-    <comment>Connect drawer and DNS settings: line under the URnetwork ad blocker toggle. It can stay on with any DNS choice, an adblock provider that blocks ads included, and it checks each name before the chosen DNS is asked.</comment>
+    <value>URnetwork 自家的攔截器。適用於任何 DNS 選擇，並會最先檢查每個網域名稱。透過分流規則繞過 VPN 的網站不會被檢查。</value>
+    <comment>Connect drawer and DNS settings: line under the URnetwork ad blocker toggle. It can stay on with any DNS choice, an adblock provider that blocks ads included, and it checks each name before the chosen DNS is asked. The last sentence: a site a split rule sends outside the VPN (bypass, route locally) skips the blocker, as if URnetwork were off.</comment>
   </data>
   <data name="dns_custom_mix_note" xml:space="preserve">
     <value>將過濾伺服器與預設伺服器混用不會過濾：最快的回應會勝出。</value>
@@ -5028,25 +5052,13 @@
     <value>此應用程式會繞過隧道。</value>
     <comment>transfer stats and split rules</comment>
   </data>
-  <data name="exclude_app_launcher_failed" xml:space="preserve">
-    <value>無法更改啟動器。請檢查你的應用程式資料夾是否可寫入。</value>
-    <comment>Exclude apps from the VPN sheet: error when a launcher copy could not be written or removed in the user's applications folder.</comment>
-  </data>
   <data name="exclude_app_launcher_name" xml:space="preserve">
     <value>{}（VPN 外）</value>
     <comment>Exclude apps from the VPN: the name of an app's launcher copy in the user's app menu. {app} is the app's own name.</comment>
   </data>
-  <data name="exclude_apps_from_vpn" xml:space="preserve">
-    <value>從 VPN 排除應用程式</value>
-    <comment>Settings, Connections: row and sheet title for the apps that get a launcher copy that starts them outside the VPN tunnel (urnetwork-exclude).</comment>
-  </data>
-  <data name="exclude_apps_from_vpn_note" xml:space="preserve">
-    <value>在應用程式選單中加入一個在 VPN 以外開啟該應用程式的啟動器。</value>
-    <comment>Settings, Connections: note under the Exclude apps from the VPN row.</comment>
-  </data>
   <data name="exclude_apps_launcher_note" xml:space="preserve">
-    <value>你開啟的每個應用程式都會在應用程式選單中多一個啟動器，名稱後附有（VPN 外）。從該啟動器開啟的應用程式會繞過 VPN 和斷線開關。已在執行的應用程式在你結束之前仍會留在 VPN 內，Flatpak 和 Snap 應用程式不會列出。</value>
-    <comment>Exclude apps from the VPN sheet: how the launcher copies work and what stays in the VPN. The suffix in parentheses must match exclude_app_launcher_name.</comment>
+    <value>你開啟的每個應用程式都會在應用程式選單中多一個啟動器，名稱後附有（VPN 外）。從該啟動器開啟的應用程式會繞過 VPN 和斷線開關，但在部分系統上，斷線開關攔截流量期間它無法解析網域名稱。已在執行的應用程式在你結束之前仍會留在 VPN 內，Flatpak 和 Snap 應用程式不會列出。</value>
+    <comment>Exclude apps from the VPN sheet: how the launcher copies work and what stays in the VPN. On systems whose name lookups go through systemd-resolved's own socket (nss-resolve), an excluded app cannot resolve names (DNS) while the kill switch is blocking traffic. The suffix in parentheses must match exclude_app_launcher_name.</comment>
   </data>
   <data name="exclude_exit_location" xml:space="preserve">
     <value>排除</value>
@@ -5559,6 +5571,18 @@
     <value>{} 個主機</value>
     <comment>A label that shows the number of hosts for a split rule. The argument is the number of hosts.</comment>
   </data>
+  <data name="hosted_proxy_smtp_warning_message" xml:space="preserve">
+    <value>託管代理會封鎖 SMTP 連接埠 25，即郵件伺服器之間傳遞郵件所用的連接埠。{0}，此網絡上的一個託管代理觸發了這項封鎖。這只是警告：你的網絡沒有被停用。這項封鎖只檢查連接埠號碼，我們亦只保存這次警告的時間。如需透過託管代理傳送電郵，請使用你的電郵服務供應商的提交連接埠（587 或 465）或電郵傳送服務。請在 {1} 之前完成更改。</value>
+    <comment>The device list (Manage devices): the first paragraph of the notice under hosted_proxy_smtp_warning_title. {warn} is the date and time the warning was recorded, and {start} is 24 hours later, both written by the platform's own date formatter in the UI language: from {start}, another block suspends the network (hosted_proxy_smtp_warning_repeat). Keep SMTP, 25, 587 and 465 as they are. Use the app's word for hosted proxies. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).</comment>
+  </data>
+  <data name="hosted_proxy_smtp_warning_repeat" xml:space="preserve">
+    <value>如果此網絡上的託管代理在 {0} 至 {1} 之間再次觸發這項封鎖，該網絡將被停用。由 {1} 起，下一次將改為收到新的警告。</value>
+    <comment>The device list (Manage devices): the second paragraph of the notice under hosted_proxy_smtp_warning_title, after hosted_proxy_smtp_warning_message. {start} is 24 hours after the warning and {end} is 30 days after it, when the warning lapses, both written by the platform's own date formatter in the UI language. Use the app's word for hosted proxies. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).</comment>
+  </data>
+  <data name="hosted_proxy_smtp_warning_title" xml:space="preserve">
+    <value>託管代理上的連接埠 25 被封鎖</value>
+    <comment>The device list (Manage devices), above the network's devices and hosted proxies: the title of the notice shown for 30 days after a hosted proxy of the network hit the port 25 block (sdk ManageDevicesSnapshot.SmtpWarning). The connection was blocked and the network was warned, not suspended. hosted_proxy_smtp_warning_message and hosted_proxy_smtp_warning_repeat are the body. Keep 25 as it is. Use the app's word for hosted proxies. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).</comment>
+  </data>
   <data name="hotspot_proxy" xml:space="preserve">
     <value>熱點代理</value>
     <comment>The hotspot proxy: its row in Settings and the title of its screen. The app runs an HTTP and a SOCKS5 proxy on the device so the devices on its hotspot (a phone's Wi-Fi hotspot or USB tethering, iOS Personal Hotspot, a computer's mobile hotspot or Internet sharing) can use URnetwork.</comment>
@@ -5754,6 +5778,10 @@
   <data name="include_app_description" xml:space="preserve">
     <value>只有已包含的應用程式使用隧道。</value>
     <comment>transfer stats and split rules</comment>
+  </data>
+  <data name="include_app_launcher_name" xml:space="preserve">
+    <value>{}（只經 VPN）</value>
+    <comment>Linux, App split rules: the name of an included app's launcher copy in the user's app menu. While any app is included, only apps opened from these launchers use the VPN. {app} is the app's own name. The suffix in parentheses must match app_split_include_launcher_note_linux, and parallel exclude_app_launcher_name.</comment>
   </data>
   <data name="include_extender_settings" xml:space="preserve">
     <value>包含擴展器設定</value>
@@ -9711,6 +9739,18 @@
     <value>請使用名稱的 ASCII 形式。</value>
     <comment>Split rules: validation error for a host name with non-ASCII characters; the rule wants the punycode form.</comment>
   </data>
+  <data name="split_rule_mode_allow_description" xml:space="preserve">
+    <value>已選主機永遠不會被封鎖，即使是安全規則也不會。</value>
+    <comment>Split rule editor: description of the Allow mode, which a rule made from a blocked connection has; an allow overrides blocks, a safety rule included.</comment>
+  </data>
+  <data name="split_rule_mode_block_description" xml:space="preserve">
+    <value>已選主機會被封鎖，連同其所屬的整個網絡叢集。</value>
+    <comment>Split rule editor: description of the Block mode; a block covers the network cluster the hosts belong to.</comment>
+  </data>
+  <data name="split_rule_mode_block_title" xml:space="preserve">
+    <value>封鎖</value>
+    <comment>Split rule editor: title of the mode that blocks the selected hosts.</comment>
+  </data>
   <data name="split_rule_mode_excluded_description" xml:space="preserve">
     <value>已選主機繞過隧道。</value>
     <comment>Split rule editor: description of the Route locally mode.</comment>
@@ -9743,10 +9783,6 @@
     <value>連接後，路由活動會在此顯示。</value>
     <comment>A description of the content of the "Activity" section of the split rules view.</comment>
   </data>
-  <data name="split_rules_connect_to_load" xml:space="preserve">
-    <value>請連線一次，以載入你已有的規則。</value>
-    <comment>Split rules screen: note under the disabled Add a rule button before the app has connected once and loaded the saved rules.</comment>
-  </data>
   <data name="split_rules_hint" xml:space="preserve">
     <value>點擊下方流量，將其改走本地路由，繞過隧道。</value>
     <comment>A description of how to route traffic locally.</comment>
@@ -9759,13 +9795,9 @@
     <value>在上方新增主機，或輕按下方的流量，將其改走本地路由或固定到單一供應商。</value>
     <comment>Split rules screen: hint shown while there are no rules yet. Routing locally sends traffic outside the VPN; holding to one provider keeps a site on the same VPN exit.</comment>
   </data>
-  <data name="split_rules_info_note" xml:space="preserve">
-    <value>排除會套用至整個關聯網絡叢集，因此相關流量會一併排除。</value>
-    <comment>transfer stats and split rules</comment>
-  </data>
-  <data name="split_rules_info_note_modes" xml:space="preserve">
-    <value>規則會套用至整個關聯網絡叢集，因此相關流量會一併處理。</value>
-    <comment>Split rules screen: note that a rule matches every host in the same network cluster (related hosts of one site or service), whatever the rule's mode.</comment>
+  <data name="split_rules_info_note_block_cluster" xml:space="preserve">
+    <value>封鎖會套用至整個關聯網絡叢集，因此相關流量會一併處理。其他規則只適用於其中列出的主機和位址。</value>
+    <comment>Split rules screen: note that a block rule covers every host in the same network cluster (related hosts of one site or service), while every other rule applies only to the values it lists.</comment>
   </data>
   <data name="split_rules_match_sites_and_apps_macos" xml:space="preserve">
     <value>分流規則針對的是網站和地址。如要讓這部 Mac 上的某個應用程式不經 VPN，請將它加入「應用程式」。本地網絡地址本來就不經過 VPN。</value>

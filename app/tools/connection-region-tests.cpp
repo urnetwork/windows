@@ -288,8 +288,10 @@ int main(int argc, char** argv) {
       !Contains(connect, "urnet::cantReachOnStall(\"\", windowStallReason_));")) {
     Fail("a connection that reached URnetwork does not end the prompt");
   }
-  if (!Contains(window, "if (regionPromptEnd_.NoteConnection(connected, platformUnreachable)) "
-                        "RegionPromptBar().IsOpen(false);")) {
+  // a prompt that shows the device clock message is the clock's to close
+  // (MainWindow::NoteDeviceClock, tools/device-clock-tests.cpp)
+  if (!Contains(window, "if (regionPromptEnd_.NoteConnection(connected, platformUnreachable) && "
+                        "!regionPromptShowsClock_) {\n    RegionPromptBar().IsOpen(false);")) {
     Fail("the window does not end the prompt by PromptEnd");
   }
   if (!Contains(window, "if (loggedIn && !identityLoggedIn_) RegionPromptBar().IsOpen(false);")) {

@@ -20,7 +20,7 @@ import (
 // four (owner, 2026-12-07: "assume microsoft and x will be there on the next
 // app release. we can't ping the api when the app opens").
 func TestSsoStackIsTheSdksOnBothScreens(t *testing.T) {
-	host := stripLineComments(readAppSource(t, "SdkHost.cpp"))
+	host := stripLineComments(ReadAppSource(t, "SdkHost.cpp"))
 	stack := functionBody(host, "std::vector<sso::Provider> SdkHost::SignInStack()")
 	for _, want := range []string{"urnet::signInStack(std::nullopt, sso::BuildMethods())", "sso::StackProviders(*stack)"} {
 		if !strings.Contains(stack, want) {
@@ -28,7 +28,7 @@ func TestSsoStackIsTheSdksOnBothScreens(t *testing.T) {
 		}
 	}
 
-	login := stripLineComments(readAppSource(t, "LoginPage.cpp"))
+	login := stripLineComments(ReadAppSource(t, "LoginPage.cpp"))
 	render := functionBody(login, "void LoginPage::RenderSsoStack()")
 	for _, want := range []string{
 		"SdkHost::SignInStack();",
@@ -44,7 +44,7 @@ func TestSsoStackIsTheSdksOnBothScreens(t *testing.T) {
 		t.Error("LoginPage::ApplyStrings does not draw the sign-on stack")
 	}
 
-	sheets := stripLineComments(readAppSource(t, "SettingsSheets.cpp"))
+	sheets := stripLineComments(ReadAppSource(t, "SettingsSheets.cpp"))
 	if !strings.Contains(functionBody(sheets, "void AddAuthSheet::RenderMethods()"),
 		"add_sign_in::SheetMethods(SdkHost::SignInStack())") {
 		t.Error("AddAuthSheet::RenderMethods does not offer the sign-on stack's providers")
@@ -57,15 +57,15 @@ func TestSsoStackIsTheSdksOnBothScreens(t *testing.T) {
 // and nothing in the app makes the GET /auth/sign-in-methods request.
 func TestSignInScreensAskTheApiNothingWhenTheyOpen(t *testing.T) {
 	for name, source := range appSourceFiles(t, ".cpp", ".h") {
-		code := stripComments(source)
+		code := StripComments(source)
 		for _, call := range []string{"getSignInMethods", "GetSignInMethods", "sign-in-methods", "SignInMethodsResult"} {
 			if strings.Contains(code, call) {
 				t.Errorf("%s has %s: a sign-in screen asks the api nothing when it opens", name, call)
 			}
 		}
 	}
-	login := stripLineComments(readAppSource(t, "LoginPage.cpp"))
-	sheets := stripLineComments(readAppSource(t, "SettingsSheets.cpp"))
+	login := stripLineComments(ReadAppSource(t, "LoginPage.cpp"))
+	sheets := stripLineComments(ReadAppSource(t, "SettingsSheets.cpp"))
 	opening := map[string]string{
 		"LoginPage::Initialize":            functionBody(login, "void LoginPage::Initialize()"),
 		"LoginPage::ApplyStrings":          functionBody(login, "void LoginPage::ApplyStrings()"),
@@ -91,7 +91,7 @@ func TestSignInScreensAskTheApiNothingWhenTheyOpen(t *testing.T) {
 // One look: the four providers are one component and one style on both
 // screens, with no button of its own per provider left in the markup.
 func TestSsoButtonsShareOneLook(t *testing.T) {
-	markup := readAppSource(t, "MainWindow.xaml")
+	markup := ReadAppSource(t, "MainWindow.xaml")
 	if !strings.Contains(markup, `<StackPanel x:Name="SsoStackPanel"`) {
 		t.Error("MainWindow.xaml: the sign-in screen has no single sign-on stack panel")
 	}
@@ -101,11 +101,11 @@ func TestSsoButtonsShareOneLook(t *testing.T) {
 			t.Errorf("MainWindow.xaml: %s is a provider button of its own; the stack's buttons are SsoButtons", gone)
 		}
 	}
-	if !strings.Contains(readAppSource(t, "App.xaml"),
+	if !strings.Contains(ReadAppSource(t, "App.xaml"),
 		`<Style x:Key="UrSsoButtonStyle" TargetType="Button" BasedOn="{StaticResource UrButtonBaseStyle}">`) {
 		t.Error("App.xaml: UrSsoButtonStyle is not the pill's template")
 	}
-	button := stripLineComments(readAppSource(t, "SsoButton.cpp"))
+	button := stripLineComments(ReadAppSource(t, "SsoButton.cpp"))
 	for _, want := range []string{
 		`L"UrSsoButtonStyle"`,
 		"root_.Style(SsoButtonStyle());",
@@ -118,8 +118,8 @@ func TestSsoButtonsShareOneLook(t *testing.T) {
 			t.Errorf("SsoButton.cpp: missing %s", want)
 		}
 	}
-	login := stripLineComments(readAppSource(t, "LoginPage.cpp"))
-	sheets := stripLineComments(readAppSource(t, "SettingsSheets.cpp"))
+	login := stripLineComments(ReadAppSource(t, "LoginPage.cpp"))
+	sheets := stripLineComments(ReadAppSource(t, "SettingsSheets.cpp"))
 	if !strings.Contains(login, "kit::SsoButton button(provider);") ||
 		!strings.Contains(sheets, "kit::SsoButton button(provider);") {
 		t.Error("the sign-in screen and the add sheet must both draw their providers with kit::SsoButton")
@@ -130,7 +130,7 @@ func TestSsoButtonsShareOneLook(t *testing.T) {
 // to the sdk's X attempt ahead of the Apple and Google parser (which answers an
 // unknown oauth path as an error), and only an X attempt reads it.
 func TestXReturnRoutesLikeMicrosofts(t *testing.T) {
-	bridge := stripLineComments(readAppSource(t, "WalletConnect.cpp"))
+	bridge := stripLineComments(ReadAppSource(t, "WalletConnect.cpp"))
 	route := functionBody(bridge, "bool WalletConnect::HandleDeepLink(")
 	xAt := strings.Index(route, "urnet::isXSignInReturnUrl(url)")
 	oauthAt := strings.Index(route, "HandleOAuthReturn(url)")
@@ -138,7 +138,7 @@ func TestXReturnRoutesLikeMicrosofts(t *testing.T) {
 		t.Error("WalletConnect::HandleDeepLink must hand urnetwork://oauth/x to on_x_return before the Apple / Google parser")
 	}
 
-	host := stripLineComments(readAppSource(t, "SdkHost.cpp"))
+	host := stripLineComments(ReadAppSource(t, "SdkHost.cpp"))
 	if !strings.Contains(host, "HandleBrowserSignInReturn(urnet::AuthJwtTypeX, url);") {
 		t.Error("SdkHost: on_x_return does not reach the X attempt")
 	}
@@ -171,12 +171,12 @@ func TestXReturnRoutesLikeMicrosofts(t *testing.T) {
 // or the closest free name): the login result's network_name in the create
 // step's name field, still editable and checked as a typed name is.
 func TestXSignUpStartsWithTheServersName(t *testing.T) {
-	host := stripLineComments(readAppSource(t, "SdkHost.cpp"))
+	host := stripLineComments(ReadAppSource(t, "SdkHost.cpp"))
 	if !strings.Contains(functionBody(host, "void SdkHost::AuthLoginWithSso("),
 		"r.network_name = result->network_name.value_or(std::string());") {
 		t.Error("SdkHost::AuthLoginWithSso drops the server's network name for a new account")
 	}
-	login := stripLineComments(readAppSource(t, "LoginPage.cpp"))
+	login := stripLineComments(ReadAppSource(t, "LoginPage.cpp"))
 	if !strings.Contains(functionBody(login, "void LoginPage::ApplyWalletSignInResult("),
 		"EnterCreateStep(std::string(), CreateMode::AuthJwt, result.network_name);") {
 		t.Error("LoginPage::ApplyWalletSignInResult does not start the sign-up with the server's network name")

@@ -20,7 +20,7 @@ func sectionAtTopProgram(t *testing.T, mutate func(string) string) string {
 	if err != nil {
 		t.Fatal("section at top tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "SectionAtTop.h"))
 	if err != nil {
@@ -46,7 +46,8 @@ func sectionAtTopProgram(t *testing.T, mutate func(string) string) string {
 }
 
 func TestSectionAtTop(t *testing.T) {
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="SectionAtTop.h" />`) {
+	t.Parallel()
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="SectionAtTop.h" />`) {
 		t.Error("App.vcxproj does not list SectionAtTop.h")
 	}
 	if output, err := exec.Command(sectionAtTopProgram(t, nil)).CombinedOutput(); err != nil {
@@ -72,6 +73,7 @@ func requireSectionAtTopFailure(t *testing.T, old, replacement, want string) {
 
 // A section below the visible area has not been scrolled past.
 func TestSectionAtTopRejectsAwayBeforeTheSectionIsReached(t *testing.T) {
+	t.Parallel()
 	requireSectionAtTopFailure(t, "return offset < titleTop + titleHeight;",
 		"return titleTop <= offset && offset < titleTop + titleHeight;",
 		"the sheet just opened, the section below the visible area: at the top")
@@ -79,6 +81,7 @@ func TestSectionAtTopRejectsAwayBeforeTheSectionIsReached(t *testing.T) {
 
 // A title only partly scrolled out is still in view.
 func TestSectionAtTopRejectsAwayWhileTheTitleIsInView(t *testing.T) {
+	t.Parallel()
 	requireSectionAtTopFailure(t, "return offset < titleTop + titleHeight;",
 		"return offset <= titleTop && 0 < titleHeight;",
 		"half of the title in view: at the top")
@@ -86,6 +89,7 @@ func TestSectionAtTopRejectsAwayWhileTheTitleIsInView(t *testing.T) {
 
 // A title that is not laid out has no place to be scrolled past.
 func TestSectionAtTopRejectsAwayBeforeTheLayout(t *testing.T) {
+	t.Parallel()
 	requireSectionAtTopFailure(t, "if (titleHeight <= 0) return true;", "",
 		"a title not laid out, never away: at the top")
 }

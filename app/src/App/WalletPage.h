@@ -267,7 +267,10 @@ class WalletPage {
     int64_t startMillis = 0;
     int64_t endMillis = 0;
     double points = 0;
+    // rounded down to whole basis points: a share under 0.01% is 0 beside amountRao
     int64_t shareBps = 0;
+    // a settlement v2 epoch's amount (1 alpha = 1e9 rao); 0 for a v1 epoch
+    int64_t amountRao = 0;
   };
   // the unauthenticated address check (POST /sn/wallet/validate)
   struct AddressVerdict {

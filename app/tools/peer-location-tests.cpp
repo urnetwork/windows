@@ -31,6 +31,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+#include <algorithm>
 #include <cstdint>
 #include <fstream>
 #include <iostream>
@@ -297,10 +298,19 @@ int main(int argc, char** argv) {
     if (connectable.size() == 2) {
       Check(connectable[0].ClientId == connected[0].ClientId &&
                 connectable[1].ClientId == connected[2].ClientId,
-            "the providing peers are not kept in the device's order");
+            "the providing peers are not listed in client id order");
       Check(connectable[0].DeviceName == "Office laptop" && connectable[1].DeviceName == "vps provider",
             "a providing peer lost its name on the way through");
     }
+    // in client id order whatever the device's, so a peer that comes or goes
+    // moves no other row
+    std::vector<Peer> reversed(connected.rbegin(), connected.rend());
+    const std::vector<Peer> again = urnw::ConnectablePeers(reversed);
+    Check(again.size() == connectable.size() && std::is_sorted(again.begin(), again.end(),
+              [](const Peer& x, const Peer& y) { return x.ClientId < y.ClientId; }) &&
+              std::equal(again.begin(), again.end(), connectable.begin(),
+                         [](const Peer& x, const Peer& y) { return x.ClientId == y.ClientId; }),
+          "the rows follow the device's order");
     std::vector<Peer> none = connected;
     for (auto& peer : none) peer.ProvideEnabled = false;
     Check(urnw::ConnectablePeers(none).empty(), "a peer that does not provide is listed");
@@ -318,8 +328,9 @@ int main(int argc, char** argv) {
     std::vector<Peer> respec = rows;
     respec[0].DeviceSpec = "Windows 12";
     Check(!urnw::SamePeerRows(rows, respec), "a peer whose spec changed is not pushed");
-    std::vector<Peer> reordered = {rows[1], rows[0]};
-    Check(!urnw::SamePeerRows(rows, reordered), "a reordered list is not pushed");
+    std::vector<Peer> twice = {rows[0], rows[0]};
+    Check(!urnw::SamePeerRows(rows, twice) && !urnw::SamePeerRows(twice, rows),
+          "one peer twice is taken for two peers");
     std::vector<Peer> fewer = {rows[0]};
     Check(!urnw::SamePeerRows(rows, fewer), "a peer that left is not pushed");
     Check(!urnw::SamePeerRows(fewer, rows), "a peer that arrived is not pushed");
@@ -329,6 +340,37 @@ int main(int argc, char** argv) {
     std::vector<Peer> stopped = rows;
     stopped[0].ProvideEnabled = false;
     Check(!urnw::SamePeerRows(rows, stopped), "a peer that stopped providing is not pushed");
+  }
+  {
+    // The device lists its peers from a map, so the same peers come in another
+    // order at every read (owner, 2026-12-18: the comparison is independent of
+    // order).
+    Case("the same peers in another order are not a change");
+    std::vector<Peer> peers;
+    for (const char* id : {"a", "b", "c", "d"}) {
+      Peer peer = connected[0];
+      peer.ClientId = std::string(id);
+      peer.DeviceName = std::string("Device ") + id;
+      peers.push_back(peer);
+    }
+    const std::vector<Peer> shown = peers;
+    const auto byId = [](const Peer& x, const Peer& y) { return *x.ClientId < *y.ClientId; };
+    int pushes = 0;
+    do {
+      if (!urnw::SamePeerRows(peers, shown)) ++pushes;
+    } while (std::next_permutation(peers.begin(), peers.end(), byId));
+    Check(pushes == 0, "the same peers are pushed again " + std::to_string(pushes) +
+                           " times in 24 reads");
+    std::vector<Peer> renamed(shown.rbegin(), shown.rend());
+    renamed[1].DeviceName = "Renamed";
+    Check(!urnw::SamePeerRows(renamed, shown), "a renamed peer in another order is not pushed");
+    using Feed = std::optional<std::vector<Peer>>;
+    const std::vector<Peer> reversed(shown.rbegin(), shown.rend());
+    Check(urnw::SamePeerFeed(Feed(shown), Feed(reversed)) && urnw::SamePeerFeed(Feed(), Feed()),
+          "a feed differs from itself");
+    Check(!urnw::SamePeerFeed(Feed(), Feed(std::vector<Peer>{})) &&
+              !urnw::SamePeerFeed(Feed(std::vector<Peer>{}), Feed()),
+          "no reading is taken for no peers");
   }
 
 #if defined(URNW_PEER_LOCATION_TESTS_SDK)

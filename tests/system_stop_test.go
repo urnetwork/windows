@@ -36,7 +36,7 @@ func serviceStopProgram(t *testing.T, mutated string, mutate func(string) string
 	if err != nil {
 		t.Fatal("the service stop spec requires a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	for _, header := range serviceStopHeaders {
 		source, err := os.ReadFile(filepath.Join(root, "app", "src", "Service", header))
@@ -78,7 +78,8 @@ func requireServiceStopFailure(t *testing.T, mutated string, mutate func(string)
 // shutdown or preshutdown control, a stop while the session shuts down and a
 // stop while Windows Installer runs keep it; no control is no request.
 func TestServiceStopSpec(t *testing.T) {
-	project := readServiceSource(t, "Service.vcxproj")
+	t.Parallel()
+	project := ReadServiceSource(t, "Service.vcxproj")
 	if !strings.Contains(project, `<ClInclude Include="ServiceStop.h" />`) {
 		t.Error("Service.vcxproj does not list ServiceStop.h")
 	}
@@ -92,6 +93,7 @@ func TestServiceStopSpec(t *testing.T) {
 // A shutdown read as the service manager's stop would lift the floor at every
 // restart of the machine.
 func TestServiceStopSpecCatchesAShutdownReadAsAStop(t *testing.T) {
+	t.Parallel()
 	requireServiceStopFailure(t, "ServiceStop.h", func(source string) string {
 		return strings.Replace(source,
 			"inputs.stopRequested = facts.control == kControlStop;",
@@ -102,6 +104,7 @@ func TestServiceStopSpecCatchesAShutdownReadAsAStop(t *testing.T) {
 // A stop during an install read as an administrator's would lift the floor at
 // every update.
 func TestServiceStopSpecCatchesAnUpdateReadAsAnAdministratorsStop(t *testing.T) {
+	t.Parallel()
 	requireServiceStopFailure(t, "ServiceStop.h", func(source string) string {
 		return strings.Replace(source, "inputs.updating = facts.installerRunning;",
 			"inputs.updating = false;", 1)
@@ -111,6 +114,7 @@ func TestServiceStopSpecCatchesAnUpdateReadAsAnAdministratorsStop(t *testing.T) 
 // A system stop that does not suspend the switch keeps the floor: the reported
 // defect.
 func TestServiceStopSpecCatchesTheSwitchKeptThroughASystemStop(t *testing.T) {
+	t.Parallel()
 	requireServiceStopFailure(t, "TeardownPolicy.h", func(source string) string {
 		return strings.Replace(source, "return killSwitchOn && !systemStopped;",
 			"return (void)systemStopped, killSwitchOn;", 1)
@@ -121,13 +125,13 @@ func TestServiceStopSpecCatchesTheSwitchKeptThroughASystemStop(t *testing.T) {
 // read after it by the sdk's rule, and its answer chooses the controller's
 // system stop.
 func TestServiceStopReachesTheController(t *testing.T) {
-	main := squeezeCalls(stripComments(readServiceSource(t, "main.cpp")))
-	handler := definitionBody(t, "main.cpp", main, "DWORD WINAPI HandlerEx(")
+	main := squeezeCalls(StripComments(ReadServiceSource(t, "main.cpp")))
+	handler := DefinitionBody(t, "main.cpp", main, "DWORD WINAPI HandlerEx(")
 	quitRequireSequence(t, "HandlerEx", handler,
 		`case SERVICE_CONTROL_STOP:`, `case SERVICE_CONTROL_SHUTDOWN:`, `case SERVICE_CONTROL_PRESHUTDOWN:`,
 		`g_stopControl\.compare_exchange_strong\(none, static_cast<uint32_t>\(control\)\);`,
 		`if \(g_stopEvent\) ::SetEvent\(g_stopEvent\);`)
-	stop := definitionBody(t, "main.cpp", main, "bool StopIsSystemStop() {")
+	stop := DefinitionBody(t, "main.cpp", main, "bool StopIsSystemStop() {")
 	quitRequireSequence(t, "StopIsSystemStop", stop,
 		`facts\.control = g_stopControl\.load\(\);`,
 		`facts\.sessionShuttingDown = ::GetSystemMetrics\(SM_SHUTTINGDOWN\) != 0;`,
@@ -136,24 +140,24 @@ func TestServiceStopReachesTheController(t *testing.T) {
 		`urnet::serviceStopIsSystemStop\(`,
 		`inputs\.stopRequested, inputs\.systemShuttingDown, inputs\.restarting, inputs\.updating\);`,
 		`return systemStop;`)
-	installer := definitionBody(t, "main.cpp", main, "bool InstallerRunning() {")
+	installer := DefinitionBody(t, "main.cpp", main, "bool InstallerRunning() {")
 	quitRequireSequence(t, "InstallerRunning", installer,
 		`::OpenMutexW\(SYNCHRONIZE, FALSE, servicestop::kInstallerMutexName\);`,
 		`return true;`, `return ::GetLastError\(\) != ERROR_FILE_NOT_FOUND;`)
-	run := definitionBody(t, "main.cpp", main, "void Run() {")
+	run := DefinitionBody(t, "main.cpp", main, "void Run() {")
 	quitRequireSequence(t, "Run", run, `::WaitForSingleObject\(g_stopEvent, INFINITE\);`,
 		`const bool systemStop = StopIsSystemStop\(\);`, `server\.Stop\(systemStop\);`)
 	// the console's ^C is no service manager control
 	if n := strings.Count(main, "StopIsSystemStop()"); n != 2 {
 		t.Errorf("StopIsSystemStop is defined or called %d times, want its definition and Run's call", n)
 	}
-	provideRequire(t, "main.cpp", main,
+	ProvideRequire(t, "main.cpp", main,
 		"static_assert(servicestop::kControlStop == SERVICE_CONTROL_STOP);",
 		"static_assert(servicestop::kControlShutdown == SERVICE_CONTROL_SHUTDOWN);",
 		"static_assert(servicestop::kControlPreshutdown == SERVICE_CONTROL_PRESHUTDOWN);")
 
-	control := stripComments(readServiceSource(t, "ControlServer.cpp"))
-	serverStop := definitionBody(t, "ControlServer.cpp", control, "void ControlServer::Stop(bool systemStop)")
+	control := StripComments(ReadServiceSource(t, "ControlServer.cpp"))
+	serverStop := DefinitionBody(t, "ControlServer.cpp", control, "void ControlServer::Stop(bool systemStop)")
 	quitRequireSequence(t, "ControlServer::Stop", serverStop, `tunnel_\.StopStatePushes\(\);`,
 		`if \(systemStop\) \{`, `tunnel_\.SystemStop\(\);`, `tunnel_\.Stop\(\);`)
 }
@@ -164,27 +168,27 @@ func TestServiceStopReachesTheController(t *testing.T) {
 // the switch through the suspension.
 func TestServiceSystemStopSuspendsTheKillSwitchUntilTheUserConnects(t *testing.T) {
 	source := squeezeCalls(tunnelControllerSource(t))
-	systemStop := definitionBody(t, "TunnelController.cpp", source, "void TunnelController::SystemStop() {")
+	systemStop := DefinitionBody(t, "TunnelController.cpp", source, "void TunnelController::SystemStop() {")
 	quitRequireSequence(t, "SystemStop", systemStop, `systemStopped_\.store\(true\);`,
 		`PersistSystemStop\(true\);`, `StopWith\(false\);`,
 		`lastStopReason_\.store\(kStopReasonSystemStop\);`)
-	restore := definitionBody(t, "TunnelController.cpp", source, "void TunnelController::RestoreKillSwitchFloor() {")
+	restore := DefinitionBody(t, "TunnelController.cpp", source, "void TunnelController::RestoreKillSwitchFloor() {")
 	quitRequireSequence(t, "RestoreKillSwitchFloor", restore, `killSwitch_\.store\(on\);`,
 		`systemStopped_\.store\(PersistedSystemStop\(\)\);`, `if \(!KillSwitchInForce\(\)\) \{`,
 		`wfp_\.RemovePersistentFloor\(\);`, `return;`, `ApplyWfpLocked\(WfpState::Armed\)`)
-	start := definitionBody(t, "TunnelController.cpp", source, "proto::TunnelStatus TunnelController::StartLocked(")
+	start := DefinitionBody(t, "TunnelController.cpp", source, "proto::TunnelStatus TunnelController::StartLocked(")
 	quitRequireSequence(t, "StartLocked", start, `PersistKillSwitch\(config\.kill_switch\);`,
 		`if \(systemStopped_\.exchange\(false\)\) \{`, `PersistSystemStop\(false\);`,
 		`TakeProviderDeviceLocked\(config\);`)
-	logout := definitionBody(t, "TunnelController.cpp", source, "bool TunnelController::Logout(")
+	logout := DefinitionBody(t, "TunnelController.cpp", source, "bool TunnelController::Logout(")
 	quitRequireSequence(t, "Logout", logout, `PersistKillSwitch\(false\);`, `systemStopped_\.store\(false\);`,
 		`PersistSystemStop\(false\);`, `StopLocked\(`)
-	kill := definitionBody(t, "TunnelController.cpp", source, "bool TunnelController::SetKillSwitch(bool on) {")
+	kill := DefinitionBody(t, "TunnelController.cpp", source, "bool TunnelController::SetKillSwitch(bool on) {")
 	quitRequireSequence(t, "SetKillSwitch", kill, `PersistKillSwitch\(on\);`,
 		`if \(systemStopped_\.load\(\)\) \{[^}]*SyncPersistentFloorLocked\(\);\s*return true;\s*\}`,
 		`if \(!on && !captured && heldForReconnect_\.load\(\)\) \{`)
-	compose := definitionBody(t, "TunnelController.cpp", source, "proto::TunnelStatus TunnelController::ComposeStatusLocked() {")
-	provideRequire(t, "ComposeStatusLocked", compose, "s.system_stopped = systemStopped_.load();")
+	compose := DefinitionBody(t, "TunnelController.cpp", source, "proto::TunnelStatus TunnelController::ComposeStatusLocked() {")
+	ProvideRequire(t, "ComposeStatusLocked", compose, "s.system_stopped = systemStopped_.load();")
 
 	// every floor decision reads the switch through the suspension
 	for _, signature := range []string{
@@ -193,64 +197,64 @@ func TestServiceSystemStopSuspendsTheKillSwitchUntilTheUserConnects(t *testing.T
 		"void TunnelController::RevertMachineStateLocked(",
 		"bool TunnelController::ReleaseOrphanedHold() {",
 	} {
-		body := definitionBody(t, "TunnelController.cpp", source, signature)
-		provideRequire(t, signature, body, "KillSwitchInForce()")
+		body := DefinitionBody(t, "TunnelController.cpp", source, signature)
+		ProvideRequire(t, signature, body, "KillSwitchInForce()")
 		requireNone(t, signature, body, "killSwitch_.load()")
 	}
-	header := stripComments(readServiceSource(t, "TunnelController.h"))
-	provideRequire(t, "TunnelController.h", header,
+	header := StripComments(ReadServiceSource(t, "TunnelController.h"))
+	ProvideRequire(t, "TunnelController.h", header,
 		"return urnw::KillSwitchInForce(killSwitch_.load(), systemStopped_.load());")
-	policy := stripComments(readServiceSource(t, "TeardownPolicy.h"))
-	provideRequire(t, "TeardownPolicy.h", policy, "return killSwitchOn && !systemStopped;")
+	policy := StripComments(ReadServiceSource(t, "TeardownPolicy.h"))
+	ProvideRequire(t, "TeardownPolicy.h", policy, "return killSwitchOn && !systemStopped;")
 
 	// the startup sweep purges the floor a system stop left, and the ways out
 	// of the kept switch clear the stop too
-	main := squeezeCalls(stripComments(readServiceSource(t, "main.cpp")))
-	prior := definitionBody(t, "main.cpp", main, "void ReportAndClearPriorState(bool observeOnly) {")
+	main := squeezeCalls(StripComments(ReadServiceSource(t, "main.cpp")))
+	prior := DefinitionBody(t, "main.cpp", main, "void ReportAndClearPriorState(bool observeOnly) {")
 	quitRequireSequence(t, "ReportAndClearPriorState", prior,
 		`TunnelController::PersistedKillSwitch\(\) &&`, `!TunnelController::PersistedSystemStop\(\);`,
 		`WfpPolicy::SweepOrphanedObjects\(!observeOnly, keepFloor\);`)
 	for _, signature := range []string{"int PurgeFirewall() {", "int RevertNetwork(bool force) {"} {
-		body := definitionBody(t, "main.cpp", main, signature)
-		provideRequireOrder(t, signature, body, "TunnelController::PersistKillSwitch(false);",
+		body := DefinitionBody(t, "main.cpp", main, signature)
+		ProvideRequireOrder(t, signature, body, "TunnelController::PersistKillSwitch(false);",
 			"TunnelController::PersistSystemStop(false);")
 	}
-	verdict := stripComments(readServiceSource(t, "DeadTunnelVerdict.h"))
-	provideRequire(t, "DeadTunnelVerdict.h", verdict, `kStopReasonSystemStop = "system_stop";`)
+	verdict := StripComments(ReadServiceSource(t, "DeadTunnelVerdict.h"))
+	ProvideRequire(t, "DeadTunnelVerdict.h", verdict, `kStopReasonSystemStop = "system_stop";`)
 }
 
 // The status carries the system stop, and the app shows the system stop notice
 // in the kill switch notice's place by the sdk's rule, hiding the kill
 // switch's words, with the store's keys tagged windows.
 func TestServiceSystemStopNoticeInTheApp(t *testing.T) {
-	protocol := stripComments(readCommonSource(t, "Protocol.h"))
-	provideRequire(t, "Protocol.h", protocol, "bool system_stopped = false;",
+	protocol := StripComments(readCommonSource(t, "Protocol.h"))
+	ProvideRequire(t, "Protocol.h", protocol, "bool system_stopped = false;",
 		`{"system_stopped", v.system_stopped},`, `get("system_stopped", v.system_stopped);`)
 
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
-	adopt := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::AdoptServiceFacts(const proto::TunnelStatus& st) {")
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
+	adopt := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::AdoptServiceFacts(const proto::TunnelStatus& st) {")
 	quitRequireSequence(t, "SdkHost::AdoptServiceFacts", adopt, `0 < st\.protocol_version &&`,
 		`lastServiceSystemStopped_\.exchange\(st\.system_stopped\) != st\.system_stopped`,
 		`handler = onServiceSystemStopped_;`, `if \(handler\) handler\(st\.system_stopped\);`)
 
-	connect := stripComments(readAppSource(t, "ConnectPage.cpp"))
-	build := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::BuildKillSwitchNotice() {")
+	connect := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
+	build := DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::BuildKillSwitchNotice() {")
 	quitRequireSequence(t, "ConnectPage::BuildKillSwitchNotice", build,
 		`Sdk\(\)\.SetServiceSystemStoppedHandler\(`,
 		`page\.systemStopped_ = systemStopped;\s*page\.ApplyKillSwitchNotice\(\);`,
 		`systemStopped_ = Sdk\(\)\.ServiceSystemStopped\(\);\s*killSwitchOn_ = Sdk\(\)\.StoredKillSwitch\(\);\s*ApplyKillSwitchNotice\(\);`)
-	apply := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyKillSwitchNotice() {")
+	apply := DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyKillSwitchNotice() {")
 	quitRequireSequence(t, "ConnectPage::ApplyKillSwitchNotice", apply,
 		`urnet::systemStopNoticeVisible\(systemStopped_, status\);`,
 		`urnet::killSwitchNoticeVisible\(killSwitchOn_ && !systemStopped_, status\);`,
 		`ApplyKillSwitchNoticeWords\(\);`,
 		`\(systemStopNotice \|\| killSwitchNotice\) && !w_\.RegionPromptBar\(\)\.IsOpen\(\);`)
-	words := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyKillSwitchNoticeWords() {")
+	words := DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyKillSwitchNoticeWords() {")
 	quitRequireSequence(t, "ConnectPage::ApplyKillSwitchNoticeWords", words,
 		`"system_stop_notice_outside_app"`, `"kill_switch_notice"`, `killSwitchNoticeText_\.Text\(words\);`,
 		`Loc\("system_stop_notice_outside_app_accessibility"\)`)
 
-	keys, err := os.ReadFile(filepath.Join(repositoryRoot(t), "app", "src", "App", "Strings", "windows-keys.txt"))
+	keys, err := os.ReadFile(filepath.Join(RepositoryRoot(t), "app", "src", "App", "Strings", "windows-keys.txt"))
 	if err != nil {
 		t.Fatal(err)
 	}

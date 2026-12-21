@@ -5,7 +5,6 @@ package tests
 import (
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"testing"
 )
@@ -16,17 +15,13 @@ import (
 // kSdkErrorIdInternal, and two mirrors of one sdk value can drift apart
 // unseen: both map an unknown id to something_went_wrong anyway.
 
-// The id's one definition, by its value's spelling in the sources.
-var sdkInternalErrorIdDefinition = regexp.MustCompile(
-	`inline constexpr const char\* kSdkErrorIdInternal = ("[^"]*");`)
-
 // The app's sources and the harnesses, comments stripped, spell the id as a
 // string literal exactly once: SdkErrorId.h's definition. Anything else that
 // needs it names kSdkErrorIdInternal.
 func TestSdkInternalErrorIdHasOneCopy(t *testing.T) {
-	root := repositoryRoot(t)
-	definition := sdkInternalErrorIdDefinition.FindStringSubmatch(
-		stripComments(readAppSource(t, "SdkErrorId.h")))
+	root := RepositoryRoot(t)
+	definition := SdkInternalErrorIdDefinition.FindStringSubmatch(
+		StripComments(ReadAppSource(t, "SdkErrorId.h")))
 	if definition == nil {
 		t.Fatal("App/SdkErrorId.h no longer defines kSdkErrorIdInternal; update this contract")
 	}
@@ -59,7 +54,7 @@ func TestSdkInternalErrorIdHasOneCopy(t *testing.T) {
 				t.Fatal(err)
 			}
 			checked++
-			count := strings.Count(stripComments(string(source)), literal)
+			count := strings.Count(StripComments(string(source)), literal)
 			copies += count
 			if count > 0 && name != home {
 				t.Errorf("%s spells the sdk's internal error id %s %d time(s); name kSdkErrorIdInternal "+
@@ -74,55 +69,15 @@ func TestSdkInternalErrorIdHasOneCopy(t *testing.T) {
 		t.Error("the scan found not even SdkErrorId.h's own definition; update this check")
 	}
 	// the former mirrors, by their names
-	requireNone(t, "VlessPresentation.h", stripComments(readAppSource(t, "VlessPresentation.h")),
+	requireNone(t, "VlessPresentation.h", StripComments(ReadAppSource(t, "VlessPresentation.h")),
 		"kErrorInternal")
-	requireNone(t, "ExtenderPresentation.h", stripComments(readAppSource(t, "ExtenderPresentation.h")),
+	requireNone(t, "ExtenderPresentation.h", StripComments(ReadAppSource(t, "ExtenderPresentation.h")),
 		"kSdkErrorIdInternal =")
 	// SDK-free and dependency-free: the harnesses that include it build on any host
-	if strings.Contains(stripComments(readAppSource(t, "SdkErrorId.h")), "#include") {
+	if strings.Contains(StripComments(ReadAppSource(t, "SdkErrorId.h")), "#include") {
 		t.Error("SdkErrorId.h must include nothing, so every harness can name it")
 	}
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="SdkErrorId.h" />`) {
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="SdkErrorId.h" />`) {
 		t.Error("App.vcxproj does not list SdkErrorId.h")
 	}
-}
-
-// The one copy is the C header's value. SdkHost.cpp includes that header for
-// the calls that answer the id and holds the two equal at compile time, so
-// every Windows build checks it; and the generated header on this host, when
-// there is one (URNETWORK_SDK_INCLUDE, or the git-ignored copy fetch-deps
-// unpacks), is read here too.
-func TestSdkInternalErrorIdIsTheSdkHeaders(t *testing.T) {
-	host := sdkHostSource(t)
-	provideRequire(t, "SdkHost.cpp", host,
-		"#include <urnetwork_sdk.h>",
-		`#include "SdkErrorId.h"`,
-		"static_assert(std::string_view{URNET_ERROR_ID_INTERNAL} == kSdkErrorIdInternal,")
-	// a header from before the define still builds the app
-	provideRequireOrder(t, "SdkHost.cpp", host, "#if defined(URNET_ERROR_ID_INTERNAL)",
-		"static_assert(std::string_view{URNET_ERROR_ID_INTERNAL} == kSdkErrorIdInternal,")
-
-	root := repositoryRoot(t)
-	dir := sdkHeaderDirWith(t, root, "ErrorIdInternal")
-	if dir == "" {
-		t.Skip("no urnetwork_sdk.hpp with the internal error id (set URNETWORK_SDK_INCLUDE)")
-	}
-	data, err := os.ReadFile(filepath.Join(dir, "urnetwork_sdk.h"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	define := regexp.MustCompile(`(?m)^#define URNET_ERROR_ID_INTERNAL ("[^"]*")`).FindStringSubmatch(string(data))
-	if define == nil {
-		t.Fatalf("%s: urnetwork_sdk.h does not define URNET_ERROR_ID_INTERNAL", dir)
-	}
-	definition := sdkInternalErrorIdDefinition.FindStringSubmatch(
-		stripComments(readAppSource(t, "SdkErrorId.h")))
-	if definition == nil {
-		t.Fatal("App/SdkErrorId.h no longer defines kSdkErrorIdInternal; update this contract")
-	}
-	if definition[1] != define[1] {
-		t.Errorf("SdkErrorId.h's kSdkErrorIdInternal is %s, but the sdk's URNET_ERROR_ID_INTERNAL is %s",
-			definition[1], define[1])
-	}
-	t.Logf("against %s", filepath.Join(dir, "urnetwork_sdk.h"))
 }

@@ -25,15 +25,15 @@ func authLinkTestProgram(t *testing.T, mutate func(string) string) string {
 	if err != nil {
 		t.Fatal("auth link tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "AuthLink.h"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	content := lf(string(source))
+	content := Lf(string(source))
 	if mutate != nil {
 		content = mutate(content)
-		if content == lf(string(source)) {
+		if content == Lf(string(source)) {
 			t.Fatal("negative control did not change the production AuthLink.h")
 		}
 	}
@@ -55,6 +55,7 @@ func authLinkTestProgram(t *testing.T, mutate func(string) string) string {
 // leaves the scheme, the host and a length, and takes a redaction it made for its
 // own.
 func TestAuthLinkFindingAndRedaction(t *testing.T) {
+	t.Parallel()
 	program := authLinkTestProgram(t, nil)
 	if output, err := exec.Command(program).CombinedOutput(); err != nil {
 		t.Fatalf("auth link: %v\n%s", err, output)
@@ -67,7 +68,7 @@ func TestAuthLinkFindingAndRedaction(t *testing.T) {
 // and the app includes it from the pch'd sources and from Startup.cpp, so it
 // takes nothing from Windows, WinRT, the sdk or <format>.
 func TestAuthLinkHeaderIsPlainStandardCpp(t *testing.T) {
-	source := lf(readAppSource(t, "AuthLink.h"))
+	source := Lf(ReadAppSource(t, "AuthLink.h"))
 	allowed := map[string]bool{"<cstddef>": true, "<string>": true, "<string_view>": true}
 	includes := regexp.MustCompile(`(?m)^[ \t]*#[ \t]*include[ \t]*([<"][^>"]+[>"])`).FindAllStringSubmatch(source, -1)
 	if len(includes) == 0 {
@@ -78,7 +79,7 @@ func TestAuthLinkHeaderIsPlainStandardCpp(t *testing.T) {
 			t.Errorf("AuthLink.h includes %s: only %s are allowed, so the header runs on any host", include[1], "<cstddef>, <string> and <string_view>")
 		}
 	}
-	code := stripComments(source)
+	code := StripComments(source)
 	for _, forbidden := range []string{"winrt::", "windows.h", "urnet::", "urnetwork_sdk", "std::format", "LogInfo", "LogWarn", "LogError", "LogDebug"} {
 		if strings.Contains(code, forbidden) {
 			t.Errorf("AuthLink.h mentions %q: the header is pure, and nothing in it may log", forbidden)
@@ -91,7 +92,7 @@ func TestAuthLinkHeaderIsPlainStandardCpp(t *testing.T) {
 // that signed in with a code out of any urnetwork://auth link it was given, which the
 // browser approval replaced and which went with it (owner, 2026-12-09).
 func TestAuthLinkReadsNoValueOutOfALink(t *testing.T) {
-	code := stripComments(lf(readAppSource(t, "AuthLink.h")))
+	code := StripComments(Lf(ReadAppSource(t, "AuthLink.h")))
 	for _, gone := range []string{
 		"Parse(", "struct Return", "Kind::", "Reject::", "IsAuthHost(", "kAuthPrefix", "kApprovalV1", "StrictDecode",
 		"PercentDecode", "Hex(", "IsAuthCode", "out.code", "std::string code;",
@@ -136,6 +137,7 @@ func authLinkReplace(t *testing.T, source, old, replacement string) string {
 // Each defect below is one a hand-written finder or redactor of a link tends to
 // have. Put it back, and the spec must fail naming the check it breaks.
 func TestAuthLinkSpecDetectsEachDefectPutBack(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name string
 		old  string

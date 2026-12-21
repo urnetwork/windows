@@ -20,7 +20,7 @@ func editorApplyProgram(t *testing.T, mutate func(string) string) string {
 	if err != nil {
 		t.Fatal("editor apply tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "EditorApply.h"))
 	if err != nil {
@@ -46,7 +46,8 @@ func editorApplyProgram(t *testing.T, mutate func(string) string) string {
 }
 
 func TestEditorApply(t *testing.T) {
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="EditorApply.h" />`) {
+	t.Parallel()
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="EditorApply.h" />`) {
 		t.Error("App.vcxproj does not list EditorApply.h")
 	}
 	if output, err := exec.Command(editorApplyProgram(t, nil)).CombinedOutput(); err != nil {
@@ -72,6 +73,7 @@ func requireEditorApplyFailure(t *testing.T, old, replacement, want string) {
 
 // The defect: an Update wrote the draft whatever the settings were now.
 func TestEditorApplyRejectsWritingWhatever(t *testing.T) {
+	t.Parallel()
 	requireEditorApplyFailure(t, "  if (!currentKnown) return Step::Reseed;",
 		"  (void)opened; (void)current; (void)currentKnown; (void)equal;\n  return Step::Write;",
 		"changed since the editor opened: nothing is written, the editor re-seeds")
@@ -79,18 +81,21 @@ func TestEditorApplyRejectsWritingWhatever(t *testing.T) {
 
 // A fallback reading of a detached device is not the policy in force.
 func TestEditorApplyRejectsAnUnknownReading(t *testing.T) {
+	t.Parallel()
 	requireEditorApplyFailure(t, "  if (!currentKnown) return Step::Reseed;\n", "  (void)currentKnown;\n",
 		"none from a detached device is its fallback: nothing is written over it")
 }
 
 // The default the editor opened on is not a real policy set since.
 func TestEditorApplyRejectsADefaultOverARealPolicy(t *testing.T) {
+	t.Parallel()
 	requireEditorApplyFailure(t, "  if (opened.has_value() != current.has_value()) return Step::Reseed;\n", "",
 		"opened on the default over a real policy: nothing is written, the editor re-seeds")
 }
 
 // The DNS editor opened on blanks over no reading.
 func TestEditorApplyRejectsADnsEditorOverNoReading(t *testing.T) {
+	t.Parallel()
 	requireEditorApplyFailure(t, "  return reading.has_value();", "  (void)reading;\n  return true;",
 		"no DNS reading takes no Update")
 }
@@ -98,7 +103,7 @@ func TestEditorApplyRejectsADnsEditorOverNoReading(t *testing.T) {
 // The writers decide under the lock, on the write worker, before they write,
 // and the editors carry the reading they opened on.
 func TestEditorApplyWiring(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	dns := functionBody(host, "void SdkHost::ApplyDnsSettings(")
 	quitRequireSequence(t, "SdkHost::ApplyDnsSettings", dns,
 		`PostWrite\(`, `std::scoped_lock lock\(mutex_\);`, `CurrentDnsSettings\(\);`,
@@ -111,7 +116,7 @@ func TestEditorApplyWiring(t *testing.T) {
 		`editorapply::Decide\(opened, current, known,`, `if \(!write\) \{`, `return;`,
 		`device_->setProviderTransportSettings\(settings\);`, `localState_->setProviderTransportSettings\(settings\);`)
 
-	sheets := stripComments(readAppSource(t, "StatsSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "StatsSheets.cpp"))
 	for _, want := range []string{
 		"sheet->opened_ = current;\n  sheet->draft_ = current;",
 		"self->sdk_.ApplyDnsSettings(self->opened_, *self->draft_);",

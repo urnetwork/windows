@@ -32,7 +32,7 @@ func deadTunnelVerdictProgramRewriting(t *testing.T, mutated string, mutate func
 	if err != nil {
 		t.Fatal("dead tunnel verdict tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	for _, header := range deadTunnelVerdictHeaders {
 		source, err := os.ReadFile(filepath.Join(root, "app", "src", "Service", header))
@@ -68,7 +68,8 @@ func deadTunnelVerdictProgramRewriting(t *testing.T, mutated string, mutate func
 // is judged by the rules; a wedged sdk still stops the session; and the notice, the
 // banner and the Disconnect stay for the whole hold.
 func TestDeadTunnelVerdict(t *testing.T) {
-	project := readServiceSource(t, "Service.vcxproj")
+	t.Parallel()
+	project := ReadServiceSource(t, "Service.vcxproj")
 	if !strings.Contains(project, `<ClInclude Include="DeadTunnelVerdict.h" />`) {
 		t.Error("Service.vcxproj does not list DeadTunnelVerdict.h")
 	}
@@ -97,6 +98,7 @@ func requireDeadTunnelVerdictFailure(t *testing.T, old, replacement, want string
 // The defect: nothing tells the verdict the session is out of balance, which is
 // what the verdict was before the hold.
 func TestDeadTunnelVerdictNegativeNoHold(t *testing.T) {
+	t.Parallel()
 	requireDeadTunnelVerdictFailure(t,
 		"if (!reading.sampled) return BalanceStep::None;",
 		"return BalanceStep::None;",
@@ -106,6 +108,7 @@ func TestDeadTunnelVerdictNegativeNoHold(t *testing.T) {
 // The other way to get it wrong: a hold for everybody takes the watchdog's
 // reconnect away from the dead tunnels it exists for.
 func TestDeadTunnelVerdictNegativeHoldsEverybody(t *testing.T) {
+	t.Parallel()
 	requireDeadTunnelVerdictFailure(t,
 		"constexpr bool held() const { return held_; }",
 		"constexpr bool held() const { return true; }",
@@ -115,6 +118,7 @@ func TestDeadTunnelVerdictNegativeHoldsEverybody(t *testing.T) {
 // A hold that believes a cleared status whatever cleared it: a reset stops the
 // account it was holding.
 func TestDeadTunnelVerdictNegativeReleasesOnAReset(t *testing.T) {
+	t.Parallel()
 	requireDeadTunnelVerdictFailure(t,
 		"const bool granted = reading.connectionGeneration <= refusedGeneration_ ||\n                         reading.providerAddedCount > 0;",
 		"const bool granted = true;",
@@ -123,6 +127,7 @@ func TestDeadTunnelVerdictNegativeReleasesOnAReset(t *testing.T) {
 
 // A hold that believes the window alone: providers from before the refusal.
 func TestDeadTunnelVerdictNegativeReleasesOnStaleProviders(t *testing.T) {
+	t.Parallel()
 	requireDeadTunnelVerdictFailure(t,
 		"    if (reading.insufficientBalance) {\n      refusedGeneration_",
 		"    if (reading.insufficientBalance && reading.providerAddedCount == 0) {\n      refusedGeneration_",
@@ -131,6 +136,7 @@ func TestDeadTunnelVerdictNegativeReleasesOnStaleProviders(t *testing.T) {
 
 // A no-permission result pushing the refusal out reads as a grant.
 func TestDeadTunnelVerdictNegativeReleasesOnNoPermission(t *testing.T) {
+	t.Parallel()
 	requireDeadTunnelVerdictFailure(t,
 		"if (!held_ || reading.noPermission) return BalanceStep::None;",
 		"if (!held_) return BalanceStep::None;",
@@ -139,6 +145,7 @@ func TestDeadTunnelVerdictNegativeReleasesOnNoPermission(t *testing.T) {
 
 // An unreadable status reads as the balance being back.
 func TestDeadTunnelVerdictNegativeUnreadableStatusReleases(t *testing.T) {
+	t.Parallel()
 	requireDeadTunnelVerdictFailure(t,
 		"if (!reading.sampled) return BalanceStep::None;",
 		"if (!reading.sampled) { const bool was = held_; held_ = false; return was ? BalanceStep::Released : BalanceStep::None; }",
@@ -147,6 +154,7 @@ func TestDeadTunnelVerdictNegativeUnreadableStatusReleases(t *testing.T) {
 
 // The hold taking a hung process with it.
 func TestDeadTunnelVerdictNegativeHoldsAHungSdk(t *testing.T) {
+	t.Parallel()
 	requireDeadTunnelVerdictFailure(t,
 		"if (sampleAge >= settings.sdkUnresponsiveMillis) {",
 		"if (!s.outOfBalance && sampleAge >= settings.sdkUnresponsiveMillis) {",
@@ -155,6 +163,7 @@ func TestDeadTunnelVerdictNegativeHoldsAHungSdk(t *testing.T) {
 
 // A teardown countdown left running for a rule that will not fire.
 func TestDeadTunnelVerdictNegativeCountsDownForAHeldRule(t *testing.T) {
+	t.Parallel()
 	requireDeadTunnelVerdictFailure(t,
 		"if (slowApplies) consider(DeadTunnelReason::NoExit, settings.deadSlowMillis - provenAge);",
 		"if (s.provenCount == 0 && s.lastSampleMillis >= 0) consider(DeadTunnelReason::SdkUnresponsive, settings.deadSlowMillis - provenAge);",
@@ -171,6 +180,7 @@ func TestDeadTunnelVerdictNegativeCountsDownForAHeldRule(t *testing.T) {
 
 // NoExit back to the teardown.
 func TestDeadTunnelVerdictNegativeNoExitStops(t *testing.T) {
+	t.Parallel()
 	requireDeadTunnelVerdictFailure(t,
 		"case DeadTunnelReason::NoExit: return DeadTunnelAction::HoldAndReconnect;",
 		"case DeadTunnelReason::NoExit: return DeadTunnelAction::Stop;",
@@ -179,6 +189,7 @@ func TestDeadTunnelVerdictNegativeNoExitStops(t *testing.T) {
 
 // NoInbound back to the teardown.
 func TestDeadTunnelVerdictNegativeNoInboundStops(t *testing.T) {
+	t.Parallel()
 	requireDeadTunnelVerdictFailure(t,
 		"case DeadTunnelReason::NoInbound: return DeadTunnelAction::HoldAndReconnect;",
 		"case DeadTunnelReason::NoInbound: return DeadTunnelAction::Stop;",
@@ -187,6 +198,7 @@ func TestDeadTunnelVerdictNegativeNoInboundStops(t *testing.T) {
 
 // A wedged sdk held: the tunnel is not running, and nothing would ever say so.
 func TestDeadTunnelVerdictNegativeWedgeHolds(t *testing.T) {
+	t.Parallel()
 	requireDeadTunnelVerdictFailure(t,
 		"case DeadTunnelReason::SdkUnresponsive: return DeadTunnelAction::Stop;",
 		"case DeadTunnelReason::SdkUnresponsive: return DeadTunnelAction::HoldAndReconnect;",
@@ -196,6 +208,7 @@ func TestDeadTunnelVerdictNegativeWedgeHolds(t *testing.T) {
 // A hold's countdown shown as a teardown warning: the app would say the tunnel
 // is about to be turned off, which no longer happens.
 func TestDeadTunnelVerdictNegativeHoldCountdownWarns(t *testing.T) {
+	t.Parallel()
 	requireDeadTunnelVerdictFailure(t,
 		"    if (DeadTunnelActionFor(reason) != DeadTunnelAction::Stop) return;\n",
 		"    (void)reason;\n",
@@ -210,8 +223,8 @@ func TestDeadTunnelVerdictNegativeHoldCountdownWarns(t *testing.T) {
 // verdict. Nothing else writes the reading: the app's balance fetch never reaches
 // the service.
 func TestDeadTunnelWatchdogReadsTheBalanceOffItsDevice(t *testing.T) {
-	source := stripComments(readServiceSource(t, "TunnelWatchdog.cpp"))
-	sampler := definitionBody(t, "TunnelWatchdog.cpp", source,
+	source := StripComments(ReadServiceSource(t, "TunnelWatchdog.cpp"))
+	sampler := DefinitionBody(t, "TunnelWatchdog.cpp", source,
 		"void TunnelWatchdog::RunSampler(std::shared_ptr<WatchdogChannel> channel)")
 	order := []string{
 		"device->getContractStatus();",
@@ -226,10 +239,10 @@ func TestDeadTunnelWatchdogReadsTheBalanceOffItsDevice(t *testing.T) {
 		"channel->lastSampleMillis.store(now);",
 	}
 	for i := 0; i+1 < len(order); i++ {
-		provideRequireOrder(t, "RunSampler", sampler, order[i], order[i+1])
+		ProvideRequireOrder(t, "RunSampler", sampler, order[i], order[i+1])
 	}
 
-	evaluator := definitionBody(t, "TunnelWatchdog.cpp", source, "void TunnelWatchdog::RunEvaluator(")
+	evaluator := DefinitionBody(t, "TunnelWatchdog.cpp", source, "void TunnelWatchdog::RunEvaluator(")
 	order = []string{
 		"balance = channel->balance;",
 		"const BalanceStep balanceStep = outOfBalance.Observe(balance);",
@@ -239,11 +252,11 @@ func TestDeadTunnelWatchdogReadsTheBalanceOffItsDevice(t *testing.T) {
 		"const DeadTunnelVerdict verdict = Evaluate(signals, now, channel->settings.deadTunnel);",
 	}
 	for i := 0; i+1 < len(order); i++ {
-		provideRequireOrder(t, "RunEvaluator", evaluator, order[i], order[i+1])
+		ProvideRequireOrder(t, "RunEvaluator", evaluator, order[i], order[i+1])
 	}
 	released := evaluator[strings.Index(evaluator, "if (balanceStep == BalanceStep::Released) {"):]
 	released = released[:strings.Index(released, "continue;")]
-	provideRequire(t, "the release", released,
+	ProvideRequire(t, "the release", released,
 		"sessionStartMillis = now;",
 		"trafficStartMillis = now;",
 		"traffic.Reset(",
@@ -257,19 +270,19 @@ func TestDeadTunnelWatchdogReadsTheBalanceOffItsDevice(t *testing.T) {
 	requireNone(t, "RunEvaluator's loop", loop, "OutOfBalanceHold outOfBalance;", "outOfBalance = OutOfBalanceHold")
 
 	// the channel holds one copy, and the app's side has no way to write it
-	header := stripComments(readServiceSource(t, "TunnelWatchdog.h"))
-	provideRequire(t, "WatchdogChannel", header, "BalanceReading balance;")
+	header := StripComments(ReadServiceSource(t, "TunnelWatchdog.h"))
+	ProvideRequire(t, "WatchdogChannel", header, "BalanceReading balance;")
 	requireNone(t, "TunnelController.cpp", tunnelControllerSource(t), "BalanceReading", "getContractStatus")
 }
 
 // What the header no longer keeps stays one copy.
 func TestDeadTunnelVerdictHasOneHome(t *testing.T) {
-	header := stripComments(readServiceSource(t, "TunnelWatchdog.h"))
-	provideRequire(t, "TunnelWatchdog.h", header, `#include "DeadTunnelVerdict.h"`)
+	header := StripComments(ReadServiceSource(t, "TunnelWatchdog.h"))
+	ProvideRequire(t, "TunnelWatchdog.h", header, `#include "DeadTunnelVerdict.h"`)
 	requireNone(t, "TunnelWatchdog.h", header,
 		"inline constexpr DeadTunnelVerdict Evaluate(", "class TrafficTracker", "class ConnectionEpochTracker",
 		"struct DeadTunnelSignals", "class OutOfBalanceHold", "class ClientLimitHold")
-	verdict := stripComments(readServiceSource(t, "DeadTunnelVerdict.h"))
+	verdict := StripComments(ReadServiceSource(t, "DeadTunnelVerdict.h"))
 	requireNone(t, "DeadTunnelVerdict.h", verdict, "windows.h", "Sdk.h", "urnet::")
 }
 
@@ -287,6 +300,7 @@ func TestDeadTunnelVerdictHasOneHome(t *testing.T) {
 
 // The defect itself: nothing tells the verdict the device is held.
 func TestDeadTunnelVerdictNegativeNoClientLimitHold(t *testing.T) {
+	t.Parallel()
 	requireDeadTunnelVerdictFailure(t,
 		"if (!reading.sampled || reading.exceeded == held_) return ClientLimitStep::None;",
 		"return ClientLimitStep::None;",
@@ -295,6 +309,7 @@ func TestDeadTunnelVerdictNegativeNoClientLimitHold(t *testing.T) {
 
 // NoExit not told of the hold.
 func TestDeadTunnelVerdictNegativeNoExitIgnoresTheClientLimitHold(t *testing.T) {
+	t.Parallel()
 	requireDeadTunnelVerdictFailure(t,
 		"const bool slowApplies = !s.outOfBalance && !s.clientLimitHeld && s.provenCount == 0 &&",
 		"const bool slowApplies = !s.outOfBalance && s.provenCount == 0 &&",
@@ -303,6 +318,7 @@ func TestDeadTunnelVerdictNegativeNoExitIgnoresTheClientLimitHold(t *testing.T) 
 
 // NoInbound not told of the hold.
 func TestDeadTunnelVerdictNegativeNoInboundIgnoresTheClientLimitHold(t *testing.T) {
+	t.Parallel()
 	requireDeadTunnelVerdictFailure(t,
 		"!s.outOfBalance && !s.clientLimitHeld && s.providerWindowReady && s.provenCount == 0 &&",
 		"!s.outOfBalance && s.providerWindowReady && s.provenCount == 0 &&",
@@ -312,6 +328,7 @@ func TestDeadTunnelVerdictNegativeNoInboundIgnoresTheClientLimitHold(t *testing.
 // The other way to get it wrong: a hold for every device takes the failsafe away
 // from the dead tunnels it exists for.
 func TestDeadTunnelVerdictNegativeClientLimitHoldsEverybody(t *testing.T) {
+	t.Parallel()
 	requireDeadTunnelVerdictFailure(t,
 		"    return held_ ? ClientLimitStep::Entered : ClientLimitStep::Released;\n  }\n\n  constexpr bool held() const { return held_; }",
 		"    return held_ ? ClientLimitStep::Entered : ClientLimitStep::Released;\n  }\n\n  constexpr bool held() const { return true; }",
@@ -321,6 +338,7 @@ func TestDeadTunnelVerdictNegativeClientLimitHoldsEverybody(t *testing.T) {
 // A hold that outlives the device's: a session dead after its hold ended is never
 // stopped.
 func TestDeadTunnelVerdictNegativeClientLimitHoldNeverEnds(t *testing.T) {
+	t.Parallel()
 	requireDeadTunnelVerdictFailure(t,
 		"    held_ = reading.exceeded;\n    return held_ ? ClientLimitStep::Entered",
 		"    held_ = held_ || reading.exceeded;\n    return held_ ? ClientLimitStep::Entered",
@@ -329,6 +347,7 @@ func TestDeadTunnelVerdictNegativeClientLimitHoldNeverEnds(t *testing.T) {
 
 // An unreadable status read as the hold's end.
 func TestDeadTunnelVerdictNegativeUnreadableClientLimitReleases(t *testing.T) {
+	t.Parallel()
 	requireDeadTunnelVerdictFailure(t,
 		"if (!reading.sampled || reading.exceeded == held_) return ClientLimitStep::None;",
 		"if (reading.exceeded == held_) return ClientLimitStep::None;",
@@ -337,6 +356,7 @@ func TestDeadTunnelVerdictNegativeUnreadableClientLimitReleases(t *testing.T) {
 
 // The hold taking a hung process with it.
 func TestDeadTunnelVerdictNegativeClientLimitHoldsAHungSdk(t *testing.T) {
+	t.Parallel()
 	requireDeadTunnelVerdictFailure(t,
 		"if (sampleAge >= settings.sdkUnresponsiveMillis) {",
 		"if (!s.clientLimitHeld && sampleAge >= settings.sdkUnresponsiveMillis) {",
@@ -351,8 +371,8 @@ func TestDeadTunnelVerdictNegativeClientLimitHoldsAHungSdk(t *testing.T) {
 // held state reaches the verdict. One hold for the life of the watch, and nothing
 // in the controller writes the reading.
 func TestDeadTunnelWatchdogReadsTheClientLimitOffItsDevice(t *testing.T) {
-	source := stripComments(readServiceSource(t, "TunnelWatchdog.cpp"))
-	sampler := definitionBody(t, "TunnelWatchdog.cpp", source,
+	source := StripComments(ReadServiceSource(t, "TunnelWatchdog.cpp"))
+	sampler := DefinitionBody(t, "TunnelWatchdog.cpp", source,
 		"void TunnelWatchdog::RunSampler(std::shared_ptr<WatchdogChannel> channel)")
 	order := []string{
 		"device->getClientLimitStatus();",
@@ -360,7 +380,7 @@ func TestDeadTunnelWatchdogReadsTheClientLimitOffItsDevice(t *testing.T) {
 		"channel->lastSampleMillis.store(now);",
 	}
 	for i := 0; i+1 < len(order); i++ {
-		provideRequireOrder(t, "RunSampler", sampler, order[i], order[i+1])
+		ProvideRequireOrder(t, "RunSampler", sampler, order[i], order[i+1])
 	}
 	published := clientLimitBlock(t, "RunSampler", sampler,
 		"if (clientLimitStatus) {", "channel->lastSampleMillis.store(now);")
@@ -369,10 +389,10 @@ func TestDeadTunnelWatchdogReadsTheClientLimitOffItsDevice(t *testing.T) {
 		{"channel->clientLimit = ClientLimitReading{", ".sampled = true,"},
 		{".sampled = true,", ".exceeded = clientLimitStatus->Status == urnet::ClientLimitStatusExceeded,"},
 	} {
-		provideRequireOrder(t, "the client limit's publish", published, step[0], step[1])
+		ProvideRequireOrder(t, "the client limit's publish", published, step[0], step[1])
 	}
 
-	evaluator := definitionBody(t, "TunnelWatchdog.cpp", source, "void TunnelWatchdog::RunEvaluator(")
+	evaluator := DefinitionBody(t, "TunnelWatchdog.cpp", source, "void TunnelWatchdog::RunEvaluator(")
 	order = []string{
 		"clientLimitReading = channel->clientLimit;",
 		"const ClientLimitStep clientLimitStep = clientLimit.Observe(clientLimitReading);",
@@ -382,11 +402,11 @@ func TestDeadTunnelWatchdogReadsTheClientLimitOffItsDevice(t *testing.T) {
 		"const DeadTunnelVerdict verdict = Evaluate(signals, now, channel->settings.deadTunnel);",
 	}
 	for i := 0; i+1 < len(order); i++ {
-		provideRequireOrder(t, "RunEvaluator", evaluator, order[i], order[i+1])
+		ProvideRequireOrder(t, "RunEvaluator", evaluator, order[i], order[i+1])
 	}
 	released := clientLimitBlock(t, "RunEvaluator", evaluator,
 		"if (clientLimitStep == ClientLimitStep::Released) {", "continue;")
-	provideRequire(t, "the hold's end", released,
+	ProvideRequire(t, "the hold's end", released,
 		"sessionStartMillis = now;",
 		"trafficStartMillis = now;",
 		"traffic.Reset(",
@@ -398,8 +418,8 @@ func TestDeadTunnelWatchdogReadsTheClientLimitOffItsDevice(t *testing.T) {
 	loop := clientLimitBlock(t, "RunEvaluator", evaluator, "for (;;) {", "")
 	requireNone(t, "RunEvaluator's loop", loop, "ClientLimitHold clientLimit;", "clientLimit = ClientLimitHold")
 
-	header := stripComments(readServiceSource(t, "TunnelWatchdog.h"))
-	provideRequire(t, "WatchdogChannel", header, "ClientLimitReading clientLimit;")
+	header := StripComments(ReadServiceSource(t, "TunnelWatchdog.h"))
+	ProvideRequire(t, "WatchdogChannel", header, "ClientLimitReading clientLimit;")
 	requireNone(t, "TunnelController.cpp", tunnelControllerSource(t), "ClientLimitReading", "getClientLimitStatus")
 }
 
@@ -447,6 +467,7 @@ func requireTeardownFloorFailure(t *testing.T, old, replacement, want string) {
 
 // The old failsafe: a self-initiated teardown follows the kill switch.
 func TestTeardownFloorNegativeSelfInitiatedFollowsTheKillSwitch(t *testing.T) {
+	t.Parallel()
 	requireTeardownFloorFailure(t,
 		"      return policyInForce || hadRoutes ? TeardownFloor::Arm : TeardownFloor::Leave;\n  }",
 		"      return killSwitchOn && (policyInForce || hadRoutes) ? TeardownFloor::Arm : TeardownFloor::Lift;\n  }",
@@ -456,6 +477,7 @@ func TestTeardownFloorNegativeSelfInitiatedFollowsTheKillSwitch(t *testing.T) {
 // The soft kill switch back: the user's Disconnect lifting the policy with
 // the switch on (owner decision 2026-12-16, third round: that is lockdown now).
 func TestTeardownFloorNegativeDisconnectIgnoresTheKillSwitch(t *testing.T) {
+	t.Parallel()
 	requireTeardownFloorFailure(t,
 		"      if (killSwitchOn && (policyInForce || hadRoutes)) return TeardownFloor::Arm;\n      return TeardownFloor::Lift;",
 		"      return TeardownFloor::Lift;",
@@ -464,6 +486,7 @@ func TestTeardownFloorNegativeDisconnectIgnoresTheKillSwitch(t *testing.T) {
 
 // Lockdown for everybody: the user's Disconnect holding with the switch off.
 func TestTeardownFloorNegativeDisconnectAlwaysHolds(t *testing.T) {
+	t.Parallel()
 	requireTeardownFloorFailure(t,
 		"      if (killSwitchOn && (policyInForce || hadRoutes)) return TeardownFloor::Arm;\n      return TeardownFloor::Lift;",
 		"      return TeardownFloor::Arm;",
@@ -472,6 +495,7 @@ func TestTeardownFloorNegativeDisconnectAlwaysHolds(t *testing.T) {
 
 // A held floor the app cannot tell from the kill switch's block.
 func TestTeardownFloorNegativeHeldNotReported(t *testing.T) {
+	t.Parallel()
 	requireTeardownFloorFailure(t,
 		"  return kind == TeardownKind::SelfInitiated && floor == TeardownFloor::Arm;",
 		"  (void)kind; (void)floor; return false;",
@@ -481,6 +505,7 @@ func TestTeardownFloorNegativeHeldNotReported(t *testing.T) {
 // The orphaned hold (owner decision, 2026-12-16): a hold that is never
 // released strands the machine behind a session nobody is coming back for.
 func TestTeardownFloorNegativeOrphanNeverReleased(t *testing.T) {
+	t.Parallel()
 	requireTeardownFloorFailure(t,
 		"  return heldSinceMillis >= 0 && nowMillis - heldSinceMillis >= settings.heldReconnectOrphanMillis;",
 		"  (void)heldSinceMillis; (void)nowMillis; (void)settings; return false;",
@@ -489,6 +514,7 @@ func TestTeardownFloorNegativeOrphanNeverReleased(t *testing.T) {
 
 // An orphaned hold that ignores the kill switch: kept with it off.
 func TestTeardownFloorNegativeOrphanIgnoresTheKillSwitch(t *testing.T) {
+	t.Parallel()
 	requireTeardownFloorFailure(t,
 		"  return FloorAfterTeardown(TeardownKind::Disconnect, killSwitchOn, policyInForce,\n                            /*hadRoutes=*/false);",
 		"  (void)killSwitchOn; (void)policyInForce; return TeardownFloor::Arm;",

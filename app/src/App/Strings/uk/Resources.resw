@@ -332,8 +332,8 @@
     <comment>Settings, kill switch: Disconnect always restores the internet; the switch only covers drops the user did not ask for.</comment>
   </data>
   <data name="adv_kill_switch_dns_window" xml:space="preserve">
-    <value>Поки він увімкнений і нічого не підключається, із цього пристрою не виходить нічого - включно із запитами імен. Під час спроби підключення запити імен від будь-якого застосунку на цьому пристрої можуть виходити незашифрованими, щоб URnetwork дістався своїх серверів; усе інше залишається заблокованим.</value>
-    <comment>Settings, kill switch: what may leave the device while the switch is on, and the name-lookup window during a connection attempt.</comment>
+    <value>Поки він увімкнений і нічого не підключається, трафік утримується, зокрема запити імен. Підключатися можуть лише застосунки й сайти, які ви спрямували в обхід VPN. Під час спроби підключення запити імен від будь-якого застосунку на цьому пристрої можуть виходити без шифрування, щоб URnetwork міг дістатися своїх серверів; усе інше й далі утримується.</value>
+    <comment>Settings, kill switch: what may leave the device while the switch is on, and the name-lookup window during a connection attempt. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_note" xml:space="preserve">
     <value>Якщо тунель несподівано обірветься, блокувати трафік цього пристрою замість того, щоб випускати його без захисту.</value>
@@ -344,12 +344,12 @@
     <comment>Kill switch: how to remove a block that is still in place when the device cannot reach the network; {command} is the shell command.</comment>
   </data>
   <data name="adv_kill_switch_state_armed" xml:space="preserve">
-    <value>Діє: доки ви не підключитеся, із цього пристрою виходить лише трафік локальної мережі.</value>
-    <comment>Kill switch status: in force and armed, only local traffic leaves until connected.</comment>
+    <value>Діє: доки ви не підключитеся, із цього пристрою виходить лише трафік локальної мережі та застосунків і сайтів, які ви спрямували в обхід VPN.</value>
+    <comment>Kill switch status: in force and armed, only local traffic leaves until connected. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_state_connected" xml:space="preserve">
-    <value>Діє: якщо тунель обірветься, трафік цього пристрою буде заблоковано замість виходу без захисту.</value>
-    <comment>Kill switch status: in force while connected, traffic is blocked if the tunnel drops.</comment>
+    <value>Діє: якщо тунель обірветься, трафік утримуватиметься, а не виходитиме без захисту. Підключатися можуть лише застосунки й сайти, які ви спрямували в обхід VPN.</value>
+    <comment>Kill switch status: in force while connected, traffic is blocked if the tunnel drops. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_state_failed" xml:space="preserve">
     <value>Системна служба URnetwork не змогла встановити Kill switch, тому трафік не блокується.</value>
@@ -936,6 +936,14 @@
   <data name="app_split_active_none" xml:space="preserve">
     <value>Без розділення застосунків — усі застосунки використовують VPN</value>
     <comment>transfer stats and split rules</comment>
+  </data>
+  <data name="app_split_include_launcher_note_linux" xml:space="preserve">
+    <value>Включений застосунок використовує VPN, коли ви відкриваєте його з ярлика (лише через VPN).</value>
+    <comment>Linux, App split rules sheet: shown after app_split_precedence_note while any app is included (include mode). On Linux an app's rule takes effect through a launcher copy: an included app keeps the VPN only when opened from its "(VPN only)" launcher (include_app_launcher_name); every other app leaves outside the VPN. The suffix in parentheses must match include_app_launcher_name. Keep VPN unchanged.</comment>
+  </data>
+  <data name="app_split_lockdown_note" xml:space="preserve">
+    <value>Налаштування Android «Блокувати з'єднання без VPN» увімкнено: застосунки поза VPN не можуть під'єднатися. Вимкніть його в налаштуваннях VPN Android, щоб вони могли під'єднуватися.</value>
+    <comment>App split rules screen (Android): shown while Android's Always-on VPN setting "Block connections without VPN" is on, which blocks every app outside the VPN, so apps set to bypass it (or, with an included app, every other app) cannot connect at all.</comment>
   </data>
   <data name="app_split_precedence_note" xml:space="preserve">
     <value>Включені застосунки мають пріоритет: коли якийсь застосунок включено, лише включені застосунки використовують VPN, а виключення не діють.</value>
@@ -1746,7 +1754,7 @@
   </data>
   <data name="bypass_vpn" xml:space="preserve">
     <value>Обійти VPN</value>
-    <comment>App split rules: rule choice sending the app around the VPN (local route).</comment>
+    <comment>App split rules: rule choice sending the app around the VPN (local route). Also the DNS lookups list: the source of a lookup a bypass rule answered with the device's own resolver.</comment>
   </data>
   <data name="camera_permission_needed" xml:space="preserve">
     <value>Щоб відсканувати код, потрібен доступ до камери.</value>
@@ -1964,6 +1972,22 @@
     <value>Безкоштовний тариф дозволяє підключати одночасно обмежену кількість пристроїв. Перейдіть на UR Pro, щоб підключити більше, або від’єднайте URnetwork на іншому пристрої.</value>
     <comment>Body under client_limit_reached, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. UR Pro allows more; Get Pro is the button beside it. Also shown when a sign-in on a new device is refused for the same limit. Keep UR Pro and URnetwork as they are.</comment>
   </data>
+  <data name="client_limit_upgrade_message_count.one" xml:space="preserve">
+    <value>Безкоштовний тариф дозволяє підключати одночасно {} пристрій. Перейдіть на UR Pro, щоб підключити більше, або від’єднайте URnetwork на іншому пристрої.</value>
+    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
+  </data>
+  <data name="client_limit_upgrade_message_count.few" xml:space="preserve">
+    <value>Безкоштовний тариф дозволяє підключати одночасно {} пристрої. Перейдіть на UR Pro, щоб підключити більше, або від’єднайте URnetwork на іншому пристрої.</value>
+    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
+  </data>
+  <data name="client_limit_upgrade_message_count.many" xml:space="preserve">
+    <value>Безкоштовний тариф дозволяє підключати одночасно {} пристроїв. Перейдіть на UR Pro, щоб підключити більше, або від’єднайте URnetwork на іншому пристрої.</value>
+    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
+  </data>
+  <data name="client_limit_upgrade_message_count.other" xml:space="preserve">
+    <value>Безкоштовний тариф дозволяє підключати одночасно {} пристроїв. Перейдіть на UR Pro, щоб підключити більше, або від’єднайте URnetwork на іншому пристрої.</value>
+    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
+  </data>
   <data name="client_statistics" xml:space="preserve">
     <value>Статистика клієнта</value>
     <comment>Title of a card that shows statistics about the client's network usage.</comment>
@@ -2033,12 +2057,12 @@
     <comment>Windows and Linux Connect page reason line when connecting failed.</comment>
   </data>
   <data name="conn_failsafe_armed" xml:space="preserve">
-    <value>Якщо URnetwork найближчим часом не відповість, з’єднання автоматично перезапуститься. Ваш трафік залишатиметься заблокованим, доки з’єднання не відновиться.</value>
-    <comment>Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held).</comment>
+    <value>Якщо URnetwork найближчим часом не відповість, з’єднання автоматично перезапуститься. Доки з’єднання не відновиться, трафік утримується, крім застосунків і сайтів, які ви спрямували в обхід VPN.</value>
+    <comment>Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held). Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_failsafe_blocked" xml:space="preserve">
-    <value>Тунель не міг передавати трафік, тож URnetwork його вимкнув. Kill switch увімкнено, тож ніщо не залишає цей комп’ютер, доки ви знову не підключитеся або не вимкнете Kill switch, — витоків немає.</value>
-    <comment>Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked.</comment>
+    <value>Тунель не міг передавати трафік, тож URnetwork його вимкнув. Kill switch увімкнено, тож трафік утримується, доки ви знову не підключитеся або не вимкнете Kill switch. Підключатися можуть лише застосунки й сайти, які ви спрямували в обхід VPN.</value>
+    <comment>Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_failsafe_restored" xml:space="preserve">
     <value>URnetwork відключив вас, щоб ви залишалися в мережі: тунель працював, але через нього нічого не проходило. Зараз ваш трафік іде напряму і НЕ захищений. Натисніть «Підключитися», щоб спробувати ще раз.</value>
@@ -2069,8 +2093,8 @@
     <comment>Windows and Linux Connect page reason line while the platform asks the app to slow down.</comment>
   </data>
   <data name="conn_traffic_blocked" xml:space="preserve">
-    <value>Зараз немає робочого провайдера — ваш трафік заблоковано, а не відкрито. Відключіться, щоб повернутися до звичайного з’єднання.</value>
-    <comment>Windows and Linux Connect page line while connected but no provider carries traffic, with leak protection in force (on Linux, the kill switch's block floor).</comment>
+    <value>Зараз немає робочого провайдера — ваш трафік утримується, а не відкритий, крім застосунків і сайтів, які ви спрямували в обхід VPN. Відключіться, щоб повернутися до звичайного з’єднання.</value>
+    <comment>Windows and Linux Connect page line while connected but no provider carries traffic, with leak protection in force (on Linux, the kill switch's block floor). Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_traffic_blocked_unprotected" xml:space="preserve">
     <value>Зараз немає робочого провайдера — трафік, надісланий у тунель, нікуди не йде, а захист від витоків вимкнено, тож частина трафіку може йти в обхід. Відключіться, щоб повернутися до звичайного з’єднання.</value>
@@ -2089,8 +2113,8 @@
     <comment>Windows tray tooltip while the tunnel is being stopped but its routes are still installed.</comment>
   </data>
   <data name="conn_tray_failsafe_blocked" xml:space="preserve">
-    <value>Тунель не міг передавати трафік, тож URnetwork його вимкнув. Kill switch увімкнено, тож цей комп’ютер залишається заблокованим і витоків немає. Підключіться знову або вимкніть Kill switch у цьому меню.</value>
-    <comment>Windows tray notification after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. "This menu" is the tray icon's menu.</comment>
+    <value>Тунель не міг передавати трафік, тож URnetwork його вимкнув. Kill switch утримує трафік, крім застосунків і сайтів, які ви спрямували в обхід VPN. Підключіться знову або вимкніть його в цьому меню.</value>
+    <comment>Windows tray notification after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. "This menu" is the tray icon's menu. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_tray_failsafe_stopped" xml:space="preserve">
     <value>Відключено (збій тунелю)</value>
@@ -4084,6 +4108,18 @@
     <value>Пристрій</value>
     <comment>device</comment>
   </data>
+  <data name="device_clock_ahead" xml:space="preserve">
+    <value>Годинник цього пристрою поспішає, різниця — {}. Увімкніть автоматичне встановлення дати й часу, а потім підключіться знову.</value>
+    <comment>Shown when URnetwork measured this device's clock more than 5 minutes ahead of the real time (sdk WindowStatus.DeviceClockWrong with a positive DeviceClockSkewMillis): as a banner while connected, and in place of the "Can't reach URnetwork" prompt when the connection stalls with device-clock-wrong. Where the platform allows, tapping it opens the system's date and time settings. {duration} is how far ahead, written by the platform's own duration formatter in the UI language, in full words, rounded to the minute ("8 hours", "1 hour 12 minutes"), and inserted as it comes: a translation places it where it needs no case ending (ru, uk, pl and cs give the difference as its own phrase).</comment>
+  </data>
+  <data name="device_clock_behind" xml:space="preserve">
+    <value>Годинник цього пристрою відстає, різниця — {}. Увімкніть автоматичне встановлення дати й часу, а потім підключіться знову.</value>
+    <comment>Shown when URnetwork measured this device's clock more than 5 minutes behind the real time (sdk WindowStatus.DeviceClockWrong with a negative DeviceClockSkewMillis): as a banner while connected, and in place of the "Can't reach URnetwork" prompt when the connection stalls with device-clock-wrong. Where the platform allows, tapping it opens the system's date and time settings. {duration} is how far behind, written by the platform's own duration formatter in the UI language, in full words, rounded to the minute ("8 hours", "1 hour 12 minutes"), and inserted as it comes: a translation places it where it needs no case ending (ru, uk, pl and cs give the difference as its own phrase).</comment>
+  </data>
+  <data name="device_clock_fix_dual_boot" xml:space="preserve">
+    <value>Якщо на цьому комп’ютері працює ще й інша операційна система або це віртуальна машина, вони можуть по-різному розуміти часовий пояс апаратного годинника: налаштуйте обидві так, щоб вони зберігали його в UTC.</value>
+    <comment>Windows and Linux only, under the device clock message (device_clock_ahead, device_clock_behind): the common cause of a clock off by whole hours on a computer that also runs another operating system (one keeps the hardware clock in local time, the other in UTC), or on a virtual machine that reads the host's hardware clock as local time. "They" are the two systems: this one and the other, or the virtual machine and its host. UTC stays as is.</comment>
+  </data>
   <data name="device_discoverable" xml:space="preserve">
     <value>Цей пристрій доступний для виявлення</value>
     <comment>Status label shown when this device can be discovered by peers on the network.</comment>
@@ -4265,8 +4301,8 @@
     <comment>Connect drawer and DNS settings: label of the toggle for URnetwork's own ad and tracker blocker, which works on the device beside any DNS choice. It is named as URnetwork's own so it isn't mistaken for the adblock providers in "Block ads and trackers".</comment>
   </data>
   <data name="dns_builtin_blocker_note" xml:space="preserve">
-    <value>Власний блокувальник URnetwork. Працює з будь-яким вибраним DNS і перевіряє кожне ім'я першим.</value>
-    <comment>Connect drawer and DNS settings: line under the URnetwork ad blocker toggle. It can stay on with any DNS choice, an adblock provider that blocks ads included, and it checks each name before the chosen DNS is asked.</comment>
+    <value>Власний блокувальник URnetwork. Працює з будь-яким вибраним DNS і перевіряє кожне ім'я першим. Сайти, які ваші правила розділення спрямовують поза VPN, не перевіряються.</value>
+    <comment>Connect drawer and DNS settings: line under the URnetwork ad blocker toggle. It can stay on with any DNS choice, an adblock provider that blocks ads included, and it checks each name before the chosen DNS is asked. The last sentence: a site a split rule sends outside the VPN (bypass, route locally) skips the blocker, as if URnetwork were off.</comment>
   </data>
   <data name="dns_custom_mix_note" xml:space="preserve">
     <value>Поєднання фільтрувального сервера із серверами за замовчуванням не фільтрує: перемагає найшвидша відповідь.</value>
@@ -5124,25 +5160,13 @@
     <value>Цей застосунок обходить тунель.</value>
     <comment>transfer stats and split rules</comment>
   </data>
-  <data name="exclude_app_launcher_failed" xml:space="preserve">
-    <value>Не вдалося змінити ярлик. Перевірте, чи можна записувати в теку застосунків.</value>
-    <comment>Exclude apps from the VPN sheet: error when a launcher copy could not be written or removed in the user's applications folder.</comment>
-  </data>
   <data name="exclude_app_launcher_name" xml:space="preserve">
     <value>{} (поза VPN)</value>
     <comment>Exclude apps from the VPN: the name of an app's launcher copy in the user's app menu. {app} is the app's own name.</comment>
   </data>
-  <data name="exclude_apps_from_vpn" xml:space="preserve">
-    <value>Виключити застосунки з VPN</value>
-    <comment>Settings, Connections: row and sheet title for the apps that get a launcher copy that starts them outside the VPN tunnel (urnetwork-exclude).</comment>
-  </data>
-  <data name="exclude_apps_from_vpn_note" xml:space="preserve">
-    <value>Додає до меню застосунків ярлик, який відкриває застосунок поза VPN.</value>
-    <comment>Settings, Connections: note under the Exclude apps from the VPN row.</comment>
-  </data>
   <data name="exclude_apps_launcher_note" xml:space="preserve">
-    <value>Кожен увімкнений застосунок отримує в меню застосунків другий ярлик із позначкою (поза VPN) після назви. Застосунок, відкритий із цього ярлика, обходить VPN і kill switch. Застосунок, який уже працює, залишається у VPN, доки ви його не закриєте, а застосунки Flatpak і Snap не показуються.</value>
-    <comment>Exclude apps from the VPN sheet: how the launcher copies work and what stays in the VPN. The suffix in parentheses must match exclude_app_launcher_name.</comment>
+    <value>Кожен увімкнений застосунок отримує в меню застосунків другий ярлик із позначкою (поза VPN) після назви. Застосунок, відкритий із цього ярлика, обходить VPN і kill switch, але в деяких системах не може визначати імена, поки kill switch блокує трафік. Застосунок, який уже працює, залишається у VPN, доки ви його не закриєте, а застосунки Flatpak і Snap не показуються.</value>
+    <comment>Exclude apps from the VPN sheet: how the launcher copies work and what stays in the VPN. On systems whose name lookups go through systemd-resolved's own socket (nss-resolve), an excluded app cannot resolve names (DNS) while the kill switch is blocking traffic. The suffix in parentheses must match exclude_app_launcher_name.</comment>
   </data>
   <data name="exclude_exit_location" xml:space="preserve">
     <value>Виключити</value>
@@ -5691,6 +5715,18 @@
     <value>{} хоста</value>
     <comment>A label that shows the number of hosts for a split rule. The argument is the number of hosts.</comment>
   </data>
+  <data name="hosted_proxy_smtp_warning_message" xml:space="preserve">
+    <value>Розміщені проксі блокують SMTP-порт 25 — порт, через який поштові сервери доставляють пошту один одному. {0} розміщений проксі в цій мережі натрапив на це блокування. Це попередження: вашу мережу не призупинено. Блокування перевіряє лише номер порту, і ми зберігаємо лише час цього попередження. Щоб надсилати пошту через розміщений проксі, використовуйте порт надсилання вашого поштового провайдера (587 або 465) або поштовий сервіс. Будь ласка, зробіть це до {1}.</value>
+    <comment>The device list (Manage devices): the first paragraph of the notice under hosted_proxy_smtp_warning_title. {warn} is the date and time the warning was recorded, and {start} is 24 hours later, both written by the platform's own date formatter in the UI language: from {start}, another block suspends the network (hosted_proxy_smtp_warning_repeat). Keep SMTP, 25, 587 and 465 as they are. Use the app's word for hosted proxies. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).</comment>
+  </data>
+  <data name="hosted_proxy_smtp_warning_repeat" xml:space="preserve">
+    <value>Якщо розміщений проксі в цій мережі знову натрапить на блокування в період з {0} по {1}, мережу буде призупинено. Починаючи з {1}, наступний випадок натомість отримає нове попередження.</value>
+    <comment>The device list (Manage devices): the second paragraph of the notice under hosted_proxy_smtp_warning_title, after hosted_proxy_smtp_warning_message. {start} is 24 hours after the warning and {end} is 30 days after it, when the warning lapses, both written by the platform's own date formatter in the UI language. Use the app's word for hosted proxies. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).</comment>
+  </data>
+  <data name="hosted_proxy_smtp_warning_title" xml:space="preserve">
+    <value>Порт 25 заблоковано на розміщених проксі</value>
+    <comment>The device list (Manage devices), above the network's devices and hosted proxies: the title of the notice shown for 30 days after a hosted proxy of the network hit the port 25 block (sdk ManageDevicesSnapshot.SmtpWarning). The connection was blocked and the network was warned, not suspended. hosted_proxy_smtp_warning_message and hosted_proxy_smtp_warning_repeat are the body. Keep 25 as it is. Use the app's word for hosted proxies. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).</comment>
+  </data>
   <data name="hotspot_proxy" xml:space="preserve">
     <value>Проксі для точки доступу</value>
     <comment>The hotspot proxy: its row in Settings and the title of its screen. The app runs an HTTP and a SOCKS5 proxy on the device so the devices on its hotspot (a phone's Wi-Fi hotspot or USB tethering, iOS Personal Hotspot, a computer's mobile hotspot or Internet sharing) can use URnetwork.</comment>
@@ -5898,6 +5934,10 @@
   <data name="include_app_description" xml:space="preserve">
     <value>Лише включені застосунки використовують тунель.</value>
     <comment>transfer stats and split rules</comment>
+  </data>
+  <data name="include_app_launcher_name" xml:space="preserve">
+    <value>{} (лише через VPN)</value>
+    <comment>Linux, App split rules: the name of an included app's launcher copy in the user's app menu. While any app is included, only apps opened from these launchers use the VPN. {app} is the app's own name. The suffix in parentheses must match app_split_include_launcher_note_linux, and parallel exclude_app_launcher_name.</comment>
   </data>
   <data name="include_extender_settings" xml:space="preserve">
     <value>Додати налаштування екстендера</value>
@@ -10143,6 +10183,18 @@
     <value>Використовуйте ASCII-форму імені.</value>
     <comment>Split rules: validation error for a host name with non-ASCII characters; the rule wants the punycode form.</comment>
   </data>
+  <data name="split_rule_mode_allow_description" xml:space="preserve">
+    <value>Вибрані хости ніколи не блокуються, навіть правилом безпеки.</value>
+    <comment>Split rule editor: description of the Allow mode, which a rule made from a blocked connection has; an allow overrides blocks, a safety rule included.</comment>
+  </data>
+  <data name="split_rule_mode_block_description" xml:space="preserve">
+    <value>Вибрані хости блокуються разом з усім мережевим кластером, до якого вони належать.</value>
+    <comment>Split rule editor: description of the Block mode; a block covers the network cluster the hosts belong to.</comment>
+  </data>
+  <data name="split_rule_mode_block_title" xml:space="preserve">
+    <value>Блокувати</value>
+    <comment>Split rule editor: title of the mode that blocks the selected hosts.</comment>
+  </data>
   <data name="split_rule_mode_excluded_description" xml:space="preserve">
     <value>Вибрані хости обходять тунель.</value>
     <comment>Split rule editor: description of the Route locally mode.</comment>
@@ -10175,10 +10227,6 @@
     <value>Активність маршрутизації з'явиться тут під час підключення.</value>
     <comment>A description of the content of the "Activity" section of the split rules view.</comment>
   </data>
-  <data name="split_rules_connect_to_load" xml:space="preserve">
-    <value>Підключіться один раз, щоб завантажити вже створені правила.</value>
-    <comment>Split rules screen: note under the disabled Add a rule button before the app has connected once and loaded the saved rules.</comment>
-  </data>
   <data name="split_rules_hint" xml:space="preserve">
     <value>Торкніться трафіку нижче, щоб спрямувати його локально, в обхід тунелю.</value>
     <comment>A description of how to route traffic locally.</comment>
@@ -10191,13 +10239,9 @@
     <value>Додайте хост вище або торкніться трафіку нижче, щоб спрямувати його локально або закріпити за одним провайдером.</value>
     <comment>Split rules screen: hint shown while there are no rules yet. Routing locally sends traffic outside the VPN; holding to one provider keeps a site on the same VPN exit.</comment>
   </data>
-  <data name="split_rules_info_note" xml:space="preserve">
-    <value>Винятки застосовуються до всього пов'язаного мережевого кластера, тому супутній трафік виключається разом.</value>
-    <comment>transfer stats and split rules</comment>
-  </data>
-  <data name="split_rules_info_note_modes" xml:space="preserve">
-    <value>Правила застосовуються до всього пов’язаного мережевого кластера, тому супутній трафік враховується разом.</value>
-    <comment>Split rules screen: note that a rule matches every host in the same network cluster (related hosts of one site or service), whatever the rule's mode.</comment>
+  <data name="split_rules_info_note_block_cluster" xml:space="preserve">
+    <value>Блокування діє на весь пов’язаний мережевий кластер, тож супутній трафік враховується разом. Інші правила застосовуються лише до вказаних у них хостів і адрес.</value>
+    <comment>Split rules screen: note that a block rule covers every host in the same network cluster (related hosts of one site or service), while every other rule applies only to the values it lists.</comment>
   </data>
   <data name="split_rules_match_sites_and_apps_macos" xml:space="preserve">
     <value>Правила розділення застосовуються до сайтів і адрес. Щоб застосунок на цьому Mac працював поза VPN, додайте його в розділі «Застосунки». Адреси локальної мережі вже оминають VPN.</value>

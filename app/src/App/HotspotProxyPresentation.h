@@ -453,14 +453,14 @@ struct Answer {
 // The confirmation's Disconnect: the list again, and the one device to
 // disconnect. Anywhere else, nothing.
 inline Answer ConfirmDisconnect(const Flow& flow) {
-  if (flow.page != Page::Confirm) return Answer{.flow = flow};
-  return Answer{.flow = Flow{}, .deviceId = flow.deviceId};
+  if (flow.page != Page::Confirm) return Answer{.flow = flow, .deviceId = {}, .label = {}};
+  return Answer{.flow = Flow{}, .deviceId = flow.deviceId, .label = {}};
 }
 
 // The device page's Rename: the list again, and the device and the name typed,
 // as typed (the sdk trims and cuts it, and an empty one removes the label).
 inline Answer Rename(const Flow& flow, std::string label) {
-  if (flow.page != Page::Device) return Answer{.flow = flow};
+  if (flow.page != Page::Device) return Answer{.flow = flow, .deviceId = {}, .label = {}};
   return Answer{.flow = Flow{}, .deviceId = flow.deviceId, .label = std::move(label)};
 }
 

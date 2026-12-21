@@ -17,7 +17,8 @@ import (
 // the sync's replay or the read landed.
 
 func TestRemoteFeed(t *testing.T) {
-	project := readAppSource(t, "App.vcxproj")
+	t.Parallel()
+	project := ReadAppSource(t, "App.vcxproj")
 	if !strings.Contains(project, `<ClInclude Include="RemoteFeed.h" />`) {
 		t.Error("App.vcxproj does not list RemoteFeed.h")
 	}
@@ -38,12 +39,14 @@ func requireRemoteFeedFailure(t *testing.T, old, replacement string, wants ...st
 
 // The reading kept while the remote is down: what the feeds did.
 func TestRemoteFeedRejectsAReadingKeptAcrossADrop(t *testing.T) {
+	t.Parallel()
 	requireRemoteFeedFailure(t, "    if (!connected) reading_.reset();\n", "",
 		"FAIL a reading from before a drop is forgotten", "FAIL a read taken while down is dropped")
 }
 
 // A read applied whatever was pushed since it was taken: what the feeds did.
 func TestRemoteFeedRejectsAReadOverANewerPush(t *testing.T) {
+	t.Parallel()
 	requireRemoteFeedFailure(t, "    if (!Of(generation) || !remote_ || revision != revision_) return false;\n",
 		"    if (!Of(generation) || !remote_) return false;\n    (void)revision;\n",
 		"FAIL a read loses to a push since it", "FAIL a read taken while down is dropped")
@@ -51,6 +54,7 @@ func TestRemoteFeedRejectsAReadOverANewerPush(t *testing.T) {
 
 // A read answered from the remote's cache while it is down.
 func TestRemoteFeedRejectsAReadWhileDown(t *testing.T) {
+	t.Parallel()
 	requireRemoteFeedFailure(t, "    if (!Of(generation) || !remote_ || revision != revision_) return false;\n",
 		"    if (!Of(generation) || revision != revision_) return false;\n",
 		"FAIL a read taken while down is dropped")
@@ -58,12 +62,14 @@ func TestRemoteFeedRejectsAReadWhileDown(t *testing.T) {
 
 // A reading shown with the remote down.
 func TestRemoteFeedRejectsAReadingShownWhileDown(t *testing.T) {
+	t.Parallel()
 	requireRemoteFeedFailure(t, "return remote_ ? reading_ : std::nullopt;", "return reading_;",
 		"FAIL a replay before the remote shows with it")
 }
 
 // A session that ended still reported.
 func TestRemoteFeedRejectsAnotherSession(t *testing.T) {
+	t.Parallel()
 	requireRemoteFeedFailure(t, "return generation != 0 && generation == generation_;",
 		"return generation != 0 && 0 < generation_;",
 		"FAIL another session changes nothing")
@@ -73,7 +79,7 @@ func TestRemoteFeedRejectsAnotherSession(t *testing.T) {
 // remote's edge go through it, what is published is what it may show, and the
 // worker's read says the revision it was taken at.
 func TestRemoteFeedSdkHostWiring(t *testing.T) {
-	host := sdkHostSource(t)
+	host := SdkHostSource(t)
 	for _, feed := range []struct{ name, field string }{
 		{"TransportDelay", "transportDelay"},
 		{"ClientLimit", "clientLimit"},

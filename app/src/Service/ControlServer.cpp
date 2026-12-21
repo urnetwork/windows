@@ -127,8 +127,7 @@ nlohmann::json ControlServer::Handle(const nlohmann::json& request) {
       reply.status = tunnel_.Status();
       PushState();
     } else if (type == proto::msg::kSetSplitTunnel) {
-      proto::SetSplitTunnel s = request.get<proto::SetSplitTunnel>();
-      reply.ok = tunnel_.SetSplitTunnel(s.excluded_app_paths, s.allowlist_mode);
+      reply.ok = tunnel_.SetSplitTunnel(request.get<proto::SetSplitTunnel>());
       reply.status = tunnel_.Status();
     } else if (type == proto::msg::kHoldStart) {
       // The app's connect waits on its balance read before start_tunnel: hold

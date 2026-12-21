@@ -17,11 +17,12 @@ import (
 // its own decisions (App/BittensorWalletFlow.h, compiled and run here) and must
 // not parse the hand-back or build the bridge url itself.
 func TestBittensorWalletSessionHelper(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("bittensor wallet tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	appDir := filepath.Join(root, "app", "src", "App")
 	program := filepath.Join(t.TempDir(), "bittensor-wallet-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
@@ -35,7 +36,7 @@ func TestBittensorWalletSessionHelper(t *testing.T) {
 		t.Logf("%s", output)
 	}
 
-	host := stripLineComments(readAppSource(t, "SdkHost.cpp"))
+	host := stripLineComments(ReadAppSource(t, "SdkHost.cpp"))
 	for _, want := range []string{
 		"urnet::newBittensorWalletSession(",
 		"std::string(bittensor::kRedirectLink)",
@@ -52,7 +53,7 @@ func TestBittensorWalletSessionHelper(t *testing.T) {
 		}
 	}
 
-	bridge := stripLineComments(readAppSource(t, "WalletConnect.cpp"))
+	bridge := stripLineComments(ReadAppSource(t, "WalletConnect.cpp"))
 	for _, unwanted := range []string{"wc_project_id", "SignMessageBittensor", `params["signature"]`} {
 		if strings.Contains(bridge, unwanted) {
 			t.Errorf("WalletConnect.cpp: still builds or parses the Bittensor bridge itself (%s)", unwanted)
@@ -63,11 +64,11 @@ func TestBittensorWalletSessionHelper(t *testing.T) {
 	}
 
 	for _, name := range []string{"LoginPage.cpp", "WalletPage.cpp"} {
-		if !strings.Contains(stripLineComments(readAppSource(t, name)), "ChooseBittensorWallet(") {
+		if !strings.Contains(stripLineComments(ReadAppSource(t, name)), "ChooseBittensorWallet(") {
 			t.Errorf("%s: the Bittensor flow does not start at the wallet chooser", name)
 		}
 	}
-	dialogs := stripLineComments(readAppSource(t, "BittensorWalletDialogs.cpp"))
+	dialogs := stripLineComments(ReadAppSource(t, "BittensorWalletDialogs.cpp"))
 	for _, want := range []string{
 		"urnet::bittensorWalletDisplayName(",
 		"bittensor::kChooserWallets[i]",
@@ -79,13 +80,13 @@ func TestBittensorWalletSessionHelper(t *testing.T) {
 			t.Errorf("BittensorWalletDialogs.cpp: missing %s", want)
 		}
 	}
-	if !strings.Contains(stripLineComments(readAppSource(t, "WalletPage.cpp")), "bittensor::BrowserHintKey(walletId)") {
+	if !strings.Contains(stripLineComments(ReadAppSource(t, "WalletPage.cpp")), "bittensor::BrowserHintKey(walletId)") {
 		t.Error("WalletPage.cpp: the browser hint does not follow the chosen wallet")
 	}
 	if strings.Contains(dialogs, `"Talisman"`) || strings.Contains(dialogs, `"TAO.com"`) || strings.Contains(dialogs, `"WalletConnect"`) {
 		t.Error("BittensorWalletDialogs.cpp: wallet names come from the sdk, not literals")
 	}
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClCompile Include="BittensorWalletDialogs.cpp" />`) {
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClCompile Include="BittensorWalletDialogs.cpp" />`) {
 		t.Error("App.vcxproj: BittensorWalletDialogs.cpp is not compiled")
 	}
 }
@@ -96,7 +97,7 @@ func TestBittensorWalletSessionHelper(t *testing.T) {
 // BridgeErrorTextFor, run by the harness above), with the wallet's name where
 // the string has a {}; any other code shows the page's text, as before.
 func TestBittensorBridgeErrorCodes(t *testing.T) {
-	hostSource := stripLineComments(readAppSource(t, "SdkHost.cpp"))
+	hostSource := stripLineComments(ReadAppSource(t, "SdkHost.cpp"))
 	for _, want := range []string{
 		"bittensor::BridgeErrorTextFor(bridgeCode)",
 		"urnw::Format(bridge.key, Widen(urnet::bittensorWalletDisplayName(walletId)))",
@@ -108,7 +109,7 @@ func TestBittensorBridgeErrorCodes(t *testing.T) {
 		}
 	}
 
-	flowSource := readAppSource(t, "BittensorWalletFlow.h")
+	flowSource := ReadAppSource(t, "BittensorWalletFlow.h")
 	start := strings.Index(flowSource, "inline BridgeErrorText BridgeErrorTextFor(")
 	if start < 0 {
 		t.Fatal("BittensorWalletFlow.h: no BridgeErrorTextFor")
@@ -121,7 +122,7 @@ func TestBittensorBridgeErrorCodes(t *testing.T) {
 	if len(keyMatches) != 8 {
 		t.Fatalf("BridgeErrorTextFor: %d keys, want 8", len(keyMatches))
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	localeEntries, err := os.ReadDir(filepath.Join(root, "app", "src", "App", "Strings"))
 	if err != nil {
 		t.Fatal(err)
@@ -131,7 +132,7 @@ func TestBittensorBridgeErrorCodes(t *testing.T) {
 	// a language without the key)
 	for _, keyMatch := range keyMatches {
 		name, takesWalletName := keyMatch[1], keyMatch[2] == "true"
-		if reswValue(t, root, "en", name) == "" {
+		if ReswValue(t, root, "en", name) == "" {
 			t.Errorf("en/Resources.resw has no %s", name)
 			continue
 		}
@@ -139,7 +140,7 @@ func TestBittensorBridgeErrorCodes(t *testing.T) {
 			if !entry.IsDir() {
 				continue
 			}
-			value := reswValue(t, root, entry.Name(), name)
+			value := ReswValue(t, root, entry.Name(), name)
 			if value != "" && strings.Contains(value, "{}") != takesWalletName {
 				t.Errorf("%s/Resources.resw %s = %q, want the wallet name placeholder: %v", entry.Name(), name, value, takesWalletName)
 			}
@@ -155,65 +156,16 @@ func TestBittensorBridgeErrorCodes(t *testing.T) {
 		"bittensor_error_walletconnect_expired",
 		"bittensor_error_walletconnect_unavailable",
 	} {
-		englishValue := reswValue(t, root, "en", name)
+		englishValue := ReswValue(t, root, "en", name)
 		for _, entry := range localeEntries {
 			if !entry.IsDir() || entry.Name() == "en" {
 				continue
 			}
-			if value := reswValue(t, root, entry.Name(), name); value == "" {
+			if value := ReswValue(t, root, entry.Name(), name); value == "" {
 				t.Errorf("%s/Resources.resw has no %s", entry.Name(), name)
 			} else if value == englishValue {
 				t.Errorf("%s/Resources.resw %s is English", entry.Name(), name)
 			}
-		}
-	}
-}
-
-// The bridge codes BridgeErrorTextFor knows are the sdk's own
-// (urnet::BittensorWalletBridgeError*), and the sdk result carries the
-// page's code. The header is git-ignored (fetch-deps unpacks it into
-// app/third_party/urnetwork-sdk/<arch>; URNETWORK_SDK_INCLUDE names another
-// directory), so a host without one, or with one from before the codes,
-// skips this.
-func TestBittensorBridgeCodesMatchTheSdkHeader(t *testing.T) {
-	root := repositoryRoot(t)
-	headerDirs := []string{}
-	if explicit := os.Getenv("URNETWORK_SDK_INCLUDE"); explicit != "" {
-		headerDirs = append(headerDirs, explicit)
-	}
-	for _, arch := range []string{"amd64", "arm64"} {
-		headerDirs = append(headerDirs, filepath.Join(root, "app", "third_party", "urnetwork-sdk", arch))
-	}
-	headerSource := ""
-	for _, dir := range headerDirs {
-		data, err := os.ReadFile(filepath.Join(dir, "urnetwork_sdk.hpp"))
-		if err == nil && strings.Contains(string(data), "BittensorWalletBridgeError") {
-			headerSource = string(data)
-			t.Logf("against %s", filepath.Join(dir, "urnetwork_sdk.hpp"))
-			break
-		}
-	}
-	if headerSource == "" {
-		t.Skip("no urnetwork_sdk.hpp with the Bittensor bridge codes (set URNETWORK_SDK_INCLUDE)")
-	}
-	if !strings.Contains(headerSource, "std::string BridgeErrorCode{};") {
-		t.Error("urnetwork_sdk.hpp: BittensorWalletResult has no BridgeErrorCode")
-	}
-	flowSource := readAppSource(t, "BittensorWalletFlow.h")
-	for name, code := range map[string]string{
-		"BittensorWalletBridgeErrorAddressNotInWallet":       "address_not_in_wallet",
-		"BittensorWalletBridgeErrorAddressMismatch":          "address_mismatch",
-		"BittensorWalletBridgeErrorExtensionNotFound":        "extension_not_found",
-		"BittensorWalletBridgeErrorNoAccount":                "no_account",
-		"BittensorWalletBridgeErrorUserRejected":             "user_rejected",
-		"BittensorWalletBridgeErrorWalletConnectExpired":     "walletconnect_expired",
-		"BittensorWalletBridgeErrorWalletConnectUnavailable": "walletconnect_unavailable",
-	} {
-		if !strings.Contains(headerSource, `inline constexpr const char* `+name+` = "`+code+`";`) {
-			t.Errorf("urnetwork_sdk.hpp: urnet::%s is not %q", name, code)
-		}
-		if !strings.Contains(flowSource, `if (bridgeCode == "`+code+`")`) {
-			t.Errorf("BittensorWalletFlow.h: BridgeErrorTextFor does not know the sdk's %q", code)
 		}
 	}
 }
@@ -225,7 +177,7 @@ func TestBittensorBridgeCodesMatchTheSdkHeader(t *testing.T) {
 // session of any other transport has no step: the proof is answered with a
 // failure at once (NextStepFor, run by the harness above).
 func TestBittensorProofHasNoFormInTheApp(t *testing.T) {
-	host := stripLineComments(readAppSource(t, "SdkHost.cpp"))
+	host := stripLineComments(ReadAppSource(t, "SdkHost.cpp"))
 	if strings.Contains(host, "handleSignature(") {
 		t.Error("SdkHost.cpp: a signature reaches the session other than through a bridge hand-back")
 	}
@@ -241,7 +193,7 @@ func TestBittensorProofHasNoFormInTheApp(t *testing.T) {
 		}
 	}
 	for _, name := range []string{"BittensorWalletDialogs.cpp", "SettingsSheets.cpp", "MainWindow.xaml.cpp"} {
-		source := stripLineComments(readAppSource(t, name))
+		source := stripLineComments(ReadAppSource(t, name))
 		for _, unwanted := range []string{`"bittensor_message_to_sign"`, `"bittensor_signature_label"`, `"bittensor_manual_sign_instructions"`} {
 			if strings.Contains(source, unwanted) {
 				t.Errorf("%s: asks for a pasted signature (%s)", name, unwanted)
@@ -260,12 +212,12 @@ func TestBittensorProofHasNoFormInTheApp(t *testing.T) {
 // spec holds it to that), and SignInRefused, which carries the server's words
 // for the screen by the sdk's rule (SignInErrorText).
 func TestBittensorRefusedProofReadsInTheServersWords(t *testing.T) {
-	host := stripLineComments(readAppSource(t, "SdkHost.cpp"))
+	host := stripLineComments(ReadAppSource(t, "SdkHost.cpp"))
 	for _, signature := range []string{"void SdkHost::AuthLoginWithWallet(", "void SdkHost::SubmitCreateNetwork("} {
-		body := definitionBody(t, "SdkHost.cpp", host, signature)
+		body := DefinitionBody(t, "SdkHost.cpp", host, signature)
 		if signature == "void SdkHost::SubmitCreateNetwork(" {
 			// the create's answer is read where its request is sent
-			body += definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SendNetworkCreate(")
+			body += DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::SendNetworkCreate(")
 		}
 		for _, want := range []string{
 			"args.result_errors = true;",
@@ -277,7 +229,7 @@ func TestBittensorRefusedProofReadsInTheServersWords(t *testing.T) {
 			}
 		}
 	}
-	if !strings.Contains(stripLineComments(readAppSource(t, "SettingsSheets.cpp")), "error = H(add_->Error());") {
+	if !strings.Contains(stripLineComments(ReadAppSource(t, "SettingsSheets.cpp")), "error = H(add_->Error());") {
 		t.Error("SettingsSheets.cpp: the add sheet does not show addAuth's refusal")
 	}
 }
@@ -286,8 +238,8 @@ func TestBittensorRefusedProofReadsInTheServersWords(t *testing.T) {
 // does, so the page words a coded refusal (SnErrorText: wallet_blocked, an
 // invalid address) the same on both.
 func TestWalletConnectFallbackKeepsTheRefusalsCode(t *testing.T) {
-	page := stripLineComments(readAppSource(t, "WalletPage.cpp"))
-	setWalletError := definitionBody(t, "WalletPage.cpp", page, "urnet::SnError SetWalletError(")
+	page := stripLineComments(ReadAppSource(t, "WalletPage.cpp"))
+	setWalletError := DefinitionBody(t, "WalletPage.cpp", page, "urnet::SnError SetWalletError(")
 	if !strings.Contains(setWalletError, "error.code = source.code;") {
 		t.Error("WalletPage.cpp: the api fallback drops the refusal's code")
 	}

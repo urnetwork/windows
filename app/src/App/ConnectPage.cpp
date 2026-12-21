@@ -4,6 +4,7 @@
 #include "ConnectPage.h"
 #include "ProvideModeVisual.h"
 #include "DataInfo.h"
+#include "DeviceClock.h"
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include <winrt/Microsoft.UI.Xaml.Documents.h>  // the Advanced row's chip flow
@@ -377,6 +378,8 @@ void ConnectPage::ApplyStrings() {
   w_.SessionEmptyText().Text(Loc("contracts_appear_connected"));
   ApplySessionCardsVisibility(connected_);
   ApplySessionRows();
+  // a contract's row is named once, as it is built: the next push builds them
+  contractRowEntries_.clear();
   // Each tappable card is a Button now, so it has an automation peer — but with
   // no explicit name UIA falls back to concatenating the entire content
   // subtree, which for the DNS card is nine TextBlocks read as one run-on
@@ -1291,7 +1294,8 @@ void ConnectPage::ApplyConnectStatus() {
   // And a teardown the service or this app began by itself (a wedged sdk, a new
   // credential) keeps the floor while the session reconnects, kill switch on or
   // off (held_for_reconnect, owner rule 2026-12-16): the headline says
-  // connecting and the same line says the traffic is blocked, not exposed, from
+  // connecting and the same line says the traffic is held, not exposed (bar
+  // the apps and sites the user chose to bypass), from
   // the first moment, with Disconnect on the button.
   const bool heldForReconnect = w_.statusHeldForReconnect();
   {
@@ -1301,9 +1305,9 @@ void ConnectPage::ApplyConnectStatus() {
          render == Health::Failed || heldForReconnect)) {
       if (w_.statusWfpState() != "off") {
         held = AdvW("conn_traffic_blocked",
-                    L"No working provider right now — your traffic is blocked, "
-                    L"not exposed. Disconnect to go back to your normal "
-                    L"connection.");
+                    L"No working provider right now — your traffic is held, "
+                    L"not exposed, except apps and sites you chose to bypass. "
+                    L"Disconnect to go back to your normal connection.");
       } else {
         held = AdvW("conn_traffic_blocked_unprotected",
                     L"No working provider right now — traffic sent into the "
@@ -1322,8 +1326,8 @@ void ConnectPage::ApplyConnectStatus() {
         held += L" ";
         held += AdvW("conn_failsafe_armed",
                      L"If URnetwork doesn't respond shortly, the connection "
-                     L"restarts automatically. Your traffic stays blocked until "
-                     L"it reconnects.");
+                     L"restarts automatically. Until it reconnects, traffic is "
+                     L"held, except apps and sites you chose to bypass.");
       }
     } else if (!connected_ && proto::IsFailsafeStop(w_.statusStopReason())) {
       // #41 THE EXPLANATION. Rendered while DISCONNECTED, which is the one state
@@ -1335,10 +1339,11 @@ void ConnectPage::ApplyConnectStatus() {
       // going out normally" would be false in the direction that matters.
       held = w_.statusWfpState() != "off"
                  ? AdvW("conn_failsafe_blocked",
-                        L"The tunnel could not carry traffic, so URnetwork shut "
-                        L"it down. The kill switch is on, so nothing leaves "
-                        L"this machine until you connect again or turn the kill "
-                        L"switch off — nothing is leaking.")
+                        L"The tunnel could not carry traffic, so URnetwork "
+                        L"shut it down. The kill switch is on, so traffic is "
+                        L"held until you connect again or turn the kill switch "
+                        L"off. Only apps and sites you chose to bypass can "
+                        L"still connect.")
                  : AdvW("conn_failsafe_restored",
                         L"URnetwork disconnected you to keep you online: the "
                         L"tunnel was up but nothing was getting through. Your "
@@ -1364,7 +1369,12 @@ void ConnectPage::ApplyConnectStatus() {
                           render == Health::Degraded ||
                           render == Health::Failed);
     if (stalled) {
-      if (windowStallReason_ == "platform-unreachable") {
+      // a device whose clock is wrong says device-clock-wrong where it would
+      // say platform-unreachable (sdk device_clock.go): the platform is still
+      // what the window is trying to reach, and the clock message above says
+      // why it can't
+      if (windowStallReason_ == "platform-unreachable" ||
+          windowStallReason_ == urnw::device_clock::kStallReason) {
         reason = AdvW("conn_reason_platform", L"Contacting the platform…");
       } else if (windowStallReason_ == "providers-unresponsive") {
         reason = AdvW("conn_reason_providers",
@@ -1558,6 +1568,20 @@ void ConnectPage::ApplyStats(urnw::LiveStats const& stats) {
   // turned connected, so URnetwork was reached
   w_.NoteConnection(reportedHealth_ == urnw::health::State::Connected,
                     urnet::cantReachOnStall("", windowStallReason_));
+  // The device clock is wrong (Common/DeviceClock.h): its message takes the
+  // prompt's place once as the diagnosis turns to device-clock-wrong, by the
+  // sdk's rule for every app (urnet::deviceClockWrongOnStall;
+  // urnet::cantReachOnStall stays false for it, so no region picker), and is
+  // the connect page's banner while a connection is up on a device whose
+  // clock is measured wrong.
+  w_.NoteDeviceClock({
+      .turned = urnet::deviceClockWrongOnStall(previousStallReason, windowStallReason_),
+      .diagnosis = urnet::deviceClockWrongOnStall("", windowStallReason_),
+      .connected = reportedHealth_ == urnw::health::State::Connected ||
+                   reportedHealth_ == urnw::health::State::Degraded,
+      .clockWrong = stats.deviceClockWrong,
+      .skewMillis = stats.deviceClockSkewMillis,
+  });
   ShowTapState();
   // The provider grid, into the hero. This is the first consumer
   // getProviderGridPointList() has ever had in this client. An empty list is
@@ -2141,6 +2165,39 @@ void ConnectPage::ApplyKillSwitchNoticeWords() {
                                  : words);
 }
 
+namespace {
+
+// A placement is a DETACH and then an append, and Parent() is not an answer
+// this window can be asked for one: it has come back null while XAML still
+// counted the element as a child (the fold doors' FoldIndexOf carries the same
+// warning), and an Append on such an element is the "Element is already the
+// child of another element" crash that took the whole window down at startup -
+// the kill switch notice is placed once from ConnectPage's wire-up and again
+// from ApplyConnectStatus, and the second placement threw.
+//
+// So the notice's current home is SEARCHED, by identity, over the six panels it
+// can be in (the three panes' bodies, the three slow-pill slots), and identity
+// is the IUnknown view: two accessors of one element can hand out different
+// interface pointers, and only that comparison sees through it.
+bool SameElement(IInspectable const& a, IInspectable const& b) {
+  if (!a || !b) return false;
+  return a.as<winrt::Windows::Foundation::IUnknown>() ==
+         b.as<winrt::Windows::Foundation::IUnknown>();
+}
+
+constexpr uint32_t kNotAChild = static_cast<uint32_t>(-1);
+
+uint32_t IndexOfChild(Panel const& panel, UIElement const& child) {
+  if (!panel || !child) return kNotAChild;
+  auto children = panel.Children();
+  for (uint32_t i = 0; i < children.Size(); ++i) {
+    if (SameElement(children.GetAt(i), child)) return i;
+  }
+  return kNotAChild;
+}
+
+}  // namespace
+
 void ConnectPage::PlaceKillSwitchNotice() {
   if (!killSwitchNotice_ || !slowPill_) return;
   const int panes = slowPillPanes_ != 0 ? slowPillPanes_ : paneCount_;
@@ -2151,11 +2208,17 @@ void ConnectPage::PlaceKillSwitchNotice() {
   // in its slot while it is not
   const bool underPill = slowPill_->Root().Visibility() == Visibility::Visible;
   Controls::Panel host = underPill ? Controls::Panel{pane} : SlowPillHost(panes);
-  if (auto parent = killSwitchNotice_.Parent().try_as<Controls::Panel>(); parent != host) {
-    if (parent) {
-      uint32_t index = 0;
-      if (parent.Children().IndexOf(killSwitchNotice_, index)) parent.Children().RemoveAt(index);
-    }
+  // out of every panel it can be in, then into the one this render wants (see
+  // SameElement: Parent() cannot be trusted for this, and the append throws on
+  // an element XAML still counts as parented)
+  const std::array<Panel, 6> homes = {
+      SlowPillHost(1), SlowPillHost(2), SlowPillHost(3),
+      Panel{w_.ConnectPaneA()}, Panel{w_.ConnectPaneB()}, Panel{w_.ConnectPaneC()}};
+  for (auto const& home : homes) {
+    const uint32_t index = IndexOfChild(home, killSwitchNotice_);
+    if (index != kNotAChild) home.Children().RemoveAt(index);
+  }
+  if (host && IndexOfChild(host, killSwitchNotice_) == kNotAChild) {
     host.Children().Append(killSwitchNotice_);
   }
   if (underPill) {
@@ -2251,9 +2314,10 @@ void ConnectPage::WireDrawerFeeds() {
         auto& page = self->connect();
         page.splitRules_ = rules;
         page.ApplySplitRuleCount();
-        // The quick actions read the SAME publish (through CurrentHostRules),
-        // so a rule written from any surface - the sheet, not only the
-        // inspector's own buttons - re-renders the on/off state here.
+        // The quick actions read the same controller this publish comes
+        // from (SdkHost::QuickActionsFor), so a rule written from any surface
+        // - the sheet, not only the inspector's own buttons - re-renders the
+        // on/off state here.
         page.ApplyInspector();
         if (page.splitRulesSheet_) {
           page.splitRulesSheet_->Update(page.splitRules_, page.blockActions_,
@@ -3614,10 +3678,11 @@ void ConnectPage::ApplyPaneCBodyHeight() {
 // prose lines inside the hero card; a figure belongs in a column beside its
 // label, on the same rhythm as every other figure on the pane.
 void ConnectPage::ApplySessionRows() {
-  auto host = w_.SessionRowsHost();
-  host.Children().Clear();
-  auto add = [&host](winrt::hstring const& key, std::string const& value) {
-    host.Children().Append(urnw::kit::MakePaneKeyValueRow(key, H(value)).root);
+  // Every stats push and block count lands here, several a second while traffic
+  // moves, so the rows stay and a figure that moved is written in place.
+  std::vector<std::pair<winrt::hstring, winrt::hstring>> figures;
+  auto add = [&figures](winrt::hstring const& key, std::string const& value) {
+    figures.emplace_back(key, H(value));
   };
   const std::string idle = "—";  // an em dash: "no session", not "zero"
   add(Loc("remote"), statsConnected_
@@ -3629,7 +3694,35 @@ void ConnectPage::ApplySessionRows() {
   add(Loc("allowed"), urnw::FormatCountCompact(allowedCount_));
   add(Loc("blocked"), urnw::FormatCountCompact(blockedCount_));
   add(Loc("connections"), urnw::FormatCountCompact(static_cast<int64_t>(blockActions_.size())));
-  if (!advancedMode_) return;
+  if (advancedMode_) AddAdvancedSessionFigures(figures);
+  auto host = w_.SessionRowsHost();
+  bool sameRows = figures.size() == sessionRows_.size();
+  for (size_t i = 0; sameRows && i < figures.size(); ++i) {
+    sameRows = sessionRows_[i].key.Text() == figures[i].first;
+  }
+  if (!sameRows) {
+    host.Children().Clear();
+    sessionRows_.clear();
+    for (auto const& [key, value] : figures) {
+      auto row = urnw::kit::MakePaneKeyValueRow(key, value);
+      host.Children().Append(row.root);
+      sessionRows_.push_back(row);
+    }
+    return;
+  }
+  for (size_t i = 0; i < figures.size(); ++i) {
+    auto const& [key, value] = figures[i];
+    auto const& shown = sessionRows_[i].value;
+    if (shown.Text() == value) continue;
+    shown.Text(value);
+    // the name the row was built with says both halves (kit::MakePaneKeyValueRow)
+    winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(
+        shown, hstring{std::wstring{key} + L", " + std::wstring{value}});
+  }
+}
+
+void ConnectPage::AddAdvancedSessionFigures(
+    std::vector<std::pair<winrt::hstring, winrt::hstring>>& figures) {
   // ---- the Advanced reading of the same group (D5) --------------------------
   // Two rows a Normal user has no use for and an operator cannot work without.
   //
@@ -3646,15 +3739,10 @@ void ConnectPage::ApplySessionRows() {
   // `raw` is the last applied push's (ApplyStats): a snapshot read here ran the
   // DeviceRemote getters on this thread, three times per render.
   const std::string& raw = rawConnectionStatus_;
-  host.Children().Append(
-      urnw::kit::MakePaneKeyValueRow(Adv("adv_raw_status", L"Raw status"),
-                                     raw.empty() ? Adv("adv_none", L"none") : H(raw))
-          .root);
-  host.Children().Append(
-      urnw::kit::MakePaneKeyValueRow(
-          Adv("adv_exits", L"Exits"),
-          H(urnw::FormatCountCompact(static_cast<int64_t>(exits_.size()))))
-          .root);
+  figures.emplace_back(Adv("adv_raw_status", L"Raw status"),
+                       raw.empty() ? Adv("adv_none", L"none") : H(raw));
+  figures.emplace_back(Adv("adv_exits", L"Exits"),
+                       H(urnw::FormatCountCompact(static_cast<int64_t>(exits_.size()))));
 }
 
 // ---- D5: the connection inspector ------------------------------------------
@@ -3782,6 +3870,35 @@ const urnw::BlockActionItem* ConnectPage::SelectedConnectionAction() const {
   return nullptr;
 }
 
+namespace {
+
+// The words of a quick action's click, from the sdk's label (SplitQuickLabel*):
+// the outcome the click leaves, the same words the buttons have always had.
+// The remove labels name the other side, on the filled (in force) button.
+winrt::hstring QuickActionText(std::string const& label) {
+  if (label == urnet::SplitQuickLabelAllow || label == urnet::SplitQuickLabelRemoveBlock)
+    return Adv("adv_allow_host", L"Allow this host");
+  if (label == urnet::SplitQuickLabelBlock || label == urnet::SplitQuickLabelRemoveAllow)
+    return Adv("adv_block_host", L"Block this host");
+  if (label == urnet::SplitQuickLabelTunnel || label == urnet::SplitQuickLabelRemoveBypass)
+    return Adv("adv_always_tunnel", L"Always tunnel");
+  return Adv("adv_bypass_tunnel", L"Bypass the tunnel");
+}
+
+// The snackbar's line after a click: what a created rule does, or that the
+// rule in force was removed.
+winrt::hstring QuickActionDoneText(std::string const& label) {
+  if (label == urnet::SplitQuickLabelBlock) return Adv("adv_host_blocked", L"This host will be blocked");
+  if (label == urnet::SplitQuickLabelAllow) return Adv("adv_host_allowed", L"This host will be allowed");
+  if (label == urnet::SplitQuickLabelBypass)
+    return Adv("adv_host_bypassed", L"This host will bypass the tunnel");
+  if (label == urnet::SplitQuickLabelTunnel)
+    return Adv("adv_host_tunnelled", L"This host will use the tunnel");
+  return Adv("adv_rule_removed", L"Rule removed");
+}
+
+}  // namespace
+
 void ConnectPage::ApplyInspector() {
   // Normal mode: the group is not merely empty, it is gone. The third pane is
   // the statistics pane it has always been, with no vestigial header.
@@ -3847,8 +3964,11 @@ void ConnectPage::ApplyInspector() {
   // ---- the quick actions (observe -> decide -> rule) ----------------------
   // Derived on EVERY render, from the live overrides list: the click handlers
   // consume the stored state, so the state and the buttons can never disagree.
-  blockQuickAction_ = QuickActionFor(*action, true);
-  routeQuickAction_ = QuickActionFor(*action, false);
+  {
+    const urnw::SplitQuickActionsState quick = Sdk().QuickActionsFor(action->id);
+    blockQuickAction_ = quick.block;
+    routeQuickAction_ = quick.route;
+  }
   w_.InspectorActionsRow().Visibility(Visibility::Visible);
   // The label names what the click leaves behind: "Allow this host" over a
   // blocking rule (or a blocked verdict when no rule is in force), "Block
@@ -3858,16 +3978,10 @@ void ConnectPage::ApplyInspector() {
   // and a label read from it would name the click backwards exactly while
   // the undo snackbar is up. The fill says create vs remove
   // (ApplyQuickActionButton).
-  ApplyQuickActionButton(
-      w_.InspectorBlockButton(), blockQuickAction_,
-      (blockQuickAction_.active ? blockQuickAction_.polarity : action->block)
-          ? Adv("adv_allow_host", L"Allow this host")
-          : Adv("adv_block_host", L"Block this host"));
-  ApplyQuickActionButton(
-      w_.InspectorRouteButton(), routeQuickAction_,
-      (routeQuickAction_.active ? routeQuickAction_.polarity : action->local)
-          ? Adv("adv_always_tunnel", L"Always tunnel")
-          : Adv("adv_bypass_tunnel", L"Bypass the tunnel"));
+  ApplyQuickActionButton(w_.InspectorBlockButton(), blockQuickAction_,
+                         QuickActionText(blockQuickAction_.label));
+  ApplyQuickActionButton(w_.InspectorRouteButton(), routeQuickAction_,
+                         QuickActionText(routeQuickAction_.label));
   w_.InspectorCopyButton().Content(
       winrt::box_value(Adv("adv_copy_details", L"Copy details")));
 
@@ -4041,44 +4155,6 @@ void ConnectPage::ApplyInspector() {
 // action itself cannot answer "is a rule in force NOW": it snapshots the
 // decision as made and does not change when a rule is added afterwards, which
 // is exactly when the user reaches for these buttons.
-ConnectPage::InspectorQuickAction ConnectPage::QuickActionFor(
-    urnw::BlockActionItem const& action, bool blockKind) const {
-  InspectorQuickAction out;
-  // The host values a click would rule on: the matched names first, then the
-  // bare hosts, then the addresses - the same values, in the same order, the
-  // split-rule editor offers for this same action (OpenEditorForAction).
-  out.hosts = action.matchedHosts;
-  out.hosts.insert(out.hosts.end(), action.hosts.begin(), action.hosts.end());
-  out.hosts.insert(out.hosts.end(), action.matchedIps.begin(), action.matchedIps.end());
-  out.hosts.insert(out.hosts.end(), action.ips.begin(), action.ips.end());
-  out.enabled = !out.hosts.empty();
-
-  for (auto const& rule : Sdk().CurrentHostRules()) {
-    if (blockKind ? !rule.hasBlockOverride : !rule.hasRouteOverride) continue;
-    const bool covers = std::any_of(rule.hosts.begin(), rule.hosts.end(),
-                                    [&out](std::string const& host) {
-                                      return std::find(out.hosts.begin(), out.hosts.end(),
-                                                       host) != out.hosts.end();
-                                    });
-    // The flattened action carries ONE override id and the block decision wins
-    // the slot, so the id is safe to remove for the route kind only when no
-    // block override shared the decision (device_local
-    // blockActionFromConnectWithLock). The id match also catches the SDK's
-    // suffix matching: an override for the parent names this connection
-    // without spelling any of its exact hosts.
-    const bool idNamesKind = blockKind ? action.hasBlockOverride
-                                       : (action.hasRouteOverride && !action.hasBlockOverride);
-    const bool decided = idNamesKind && rule.overrideId == action.overrideId;
-    if (!covers && !decided) continue;
-    out.active = true;
-    out.overrideId = rule.overrideId;
-    out.polarity = blockKind ? rule.block : rule.routeLocal;
-    out.enabled = true;
-    return out;
-  }
-  return out;
-}
-
 // Filled action-blue when a rule is in force (the click removes it), the
 // style's own outlined rest when the click creates one - the toggle on-state
 // the switches already paint, on the button whose label names the outcome.
@@ -4118,26 +4194,19 @@ void ConnectPage::OnInspectorBlockToggle() {
 
 void ConnectPage::RunBlockQuickAction(InspectorQuickAction const& state,
                                       urnw::BlockActionItem const* action) {
-  if (!state.enabled) return;
-  if (state.active) {
-    // the toggle's off half: remove the rule in force, by id
-    Sdk().RemoveBlockRule(state.overrideId);
-    ShowInspectorRuleSnackbar(Adv("adv_rule_removed", L"Rule removed"), {});
-  } else {
-    if (!action) return;
-    // the inverse of the verdict: a tunnelled host gets a blocking rule; a
-    // host the default policy blocked gets an allowing one (the countermand)
-    const bool block = !action->block;
-    const std::string overrideId = Sdk().CreateBlockRule(state.hosts, block);
-    if (overrideId.empty()) return;
-    ShowInspectorRuleSnackbar(
-        block ? Adv("adv_host_blocked", L"This host will be blocked")
-              : Adv("adv_host_allowed", L"This host will be allowed"),
-        overrideId);
-  }
-  // Re-derive now; the write runs on SdkHost's write worker, and its republish
-  // of the overrides re-renders the buttons when it lands (the split rules
-  // handler calls ApplyInspector).
+  RunQuickAction(state, action, /*blockKind=*/true);
+}
+
+void ConnectPage::RunQuickAction(InspectorQuickAction const& state,
+                                 urnw::BlockActionItem const* action, bool blockKind) {
+  if (!state.enabled || !action) return;
+  // the sdk creates the rule its label names, or removes the one in force
+  std::shared_ptr<std::string> created = Sdk().RunQuickAction(action->id, blockKind);
+  ShowInspectorRuleSnackbar(QuickActionDoneText(state.label),
+                            state.active ? nullptr : std::move(created));
+  // Re-derive now; the write runs on SdkHost's write worker, and the split
+  // rules controller's next snapshot re-renders the buttons when it lands
+  // (the split rules handler calls ApplyInspector).
   ApplyInspector();
 }
 
@@ -4147,24 +4216,7 @@ void ConnectPage::OnInspectorRouteToggle() {
 
 void ConnectPage::RunRouteQuickAction(InspectorQuickAction const& state,
                                       urnw::BlockActionItem const* action) {
-  if (!state.enabled) return;
-  if (state.active) {
-    Sdk().RemoveSplitRule(state.overrideId);
-    ShowInspectorRuleSnackbar(Adv("adv_rule_removed", L"Rule removed"), {});
-  } else {
-    if (!action) return;
-    // the inverse of the verdict, as with the block pair: bypassed gets a
-    // tunnel rule (Local=false), tunnelled gets a bypass rule (Local=true)
-    const std::string overrideId = action->local
-                                       ? Sdk().CreateTunnelRule(state.hosts)
-                                       : Sdk().CreateSplitRule(state.hosts);
-    if (overrideId.empty()) return;
-    ShowInspectorRuleSnackbar(
-        action->local ? Adv("adv_host_tunnelled", L"This host will use the tunnel")
-                      : Adv("adv_host_bypassed", L"This host will bypass the tunnel"),
-        overrideId);
-  }
-  ApplyInspector();
+  RunQuickAction(state, action, /*blockKind=*/false);
 }
 
 void ConnectPage::OnInspectorCopyDetails() {
@@ -4265,6 +4317,8 @@ void ConnectPage::ShowConnectionRowMenu(
       target.byteCount = fold.byteCount;
       target.packetCount = fold.packetCount;
       if (fold.latest) {
+        // the sdk's quick actions take an action: the group's latest
+        target.id = fold.latest->id;
         target.overrideId = fold.latest->overrideId;
         target.hasBlockOverride = fold.latest->hasBlockOverride;
         target.hasRouteOverride = fold.latest->hasRouteOverride;
@@ -4274,18 +4328,16 @@ void ConnectPage::ShowConnectionRowMenu(
     if (!found) return;
   }
 
-  const InspectorQuickAction blockState = QuickActionFor(target, true);
-  const InspectorQuickAction routeState = QuickActionFor(target, false);
+  const urnw::SplitQuickActionsState quick = Sdk().QuickActionsFor(target.id);
+  const InspectorQuickAction blockState = quick.block;
+  const InspectorQuickAction routeState = quick.route;
 
   MenuFlyout flyout;
   MenuFlyoutItem blockItem;
-  // The label names what the click leaves behind - the active rule's polarity,
-  // else the verdict - the exact reading the inspector's buttons print
+  // The sdk's label, in the words the inspector's buttons print
   // (ApplyInspector), so the menu and the buttons never name the same click
   // two ways.
-  blockItem.Text((blockState.active ? blockState.polarity : target.block)
-                     ? Adv("adv_allow_host", L"Allow this host")
-                     : Adv("adv_block_host", L"Block this host"));
+  blockItem.Text(QuickActionText(blockState.label));
   blockItem.IsEnabled(blockState.enabled);
   blockItem.Click([weak = w_.get_weak(), blockState, target](auto const&, auto const&) {
     if (auto self = weak.get()) {
@@ -4294,9 +4346,7 @@ void ConnectPage::ShowConnectionRowMenu(
   });
   flyout.Items().Append(blockItem);
   MenuFlyoutItem routeItem;
-  routeItem.Text((routeState.active ? routeState.polarity : target.local)
-                     ? Adv("adv_always_tunnel", L"Always tunnel")
-                     : Adv("adv_bypass_tunnel", L"Bypass the tunnel"));
+  routeItem.Text(QuickActionText(routeState.label));
   routeItem.IsEnabled(routeState.enabled);
   routeItem.Click([weak = w_.get_weak(), routeState, target](auto const&, auto const&) {
     if (auto self = weak.get()) {
@@ -4315,26 +4365,25 @@ void ConnectPage::ShowConnectionRowMenu(
 }
 
 void ConnectPage::OnInspectorUndo() {
-  if (inspectorUndoOverrideId_.empty()) return;
-  const std::string overrideId = inspectorUndoOverrideId_;
-  inspectorUndoOverrideId_.clear();
+  if (!inspectorUndoRule_) return;
+  std::shared_ptr<std::string> created = std::move(inspectorUndoRule_);
+  inspectorUndoRule_.reset();
   if (inspectorSnackbar_) inspectorSnackbar_->Hide();
-  // Kind-agnostic by construction: split, tunnel and block rules share the one
-  // overrides store, and removal from it is by id (SdkHost::RemoveBlockRule).
-  Sdk().RemoveBlockRule(overrideId);
+  // after the create on the same write worker, by the id it gave
+  Sdk().UndoSplitRule(std::move(created));
   ApplyInspector();
 }
 
 void ConnectPage::ShowInspectorRuleSnackbar(winrt::hstring const& message,
-                                            std::string undoOverrideId) {
-  inspectorUndoOverrideId_ = std::move(undoOverrideId);
+                                            std::shared_ptr<std::string> undoRule) {
+  inspectorUndoRule_ = std::move(undoRule);
   if (!inspectorSnackbar_) return;
   // The action slot exists only while there is something to undo: a creation
   // arms Undo (which deletes the just-created override by id), a removal is
   // the plain acknowledgement. One bar, so one message at a time - a second
   // Show restarts the auto-dismiss window (kit::Snackbar), and Success is one
   // of the severities that dismiss themselves.
-  if (inspectorUndoOverrideId_.empty()) {
+  if (!inspectorUndoRule_) {
     w_.InspectorSnackbar().ActionButton(nullptr);
   } else {
     w_.InspectorSnackbar().ActionButton(inspectorUndoButton_);
@@ -4418,55 +4467,118 @@ void ConnectPage::ApplyAdvancedMode(bool on) {
 }
 
 // One row per contract peer: which peer, and how much has moved each way.
+//
+// Incremental, as the activity list is (ApplyConnectionsList): the feed pushes
+// about once a second while bytes move, and a rebuild dropped the selection a
+// user had just made in an Advanced row's id before they could copy it.
 void ConnectPage::ApplyContractsList() {
   auto host = w_.ContractsHost();
-  host.Children().Clear();
+  // The sentence in the rows' place, and the mode (a row's id is whole and
+  // selectable only in Advanced), are the changes an update in place cannot make.
+  if (contractRows_.empty() || contractRowEntries_.empty() ||
+      contractRowEntriesAdvanced_ != advancedMode_) {
+    host.Children().Clear();
+    contractRowEntries_.clear();
+    contractRowEntriesAdvanced_ = advancedMode_;
+  }
   if (contractRows_.empty()) {
     // still a ROW, on the same grid — an empty group must not become a hole
     auto row = urnw::kit::MakePaneKeyValueRow(Loc("contracts_appear_connected"), {}, 34);
     host.Children().Append(row.root);
     return;
   }
-  for (auto const& peer : contractRows_) {
-    auto row = urnw::kit::MakePaneListRow(36);
-    const bool active = 0 < peer.lastActivityMillis && !peer.closing;
-    row.dot.Fill(urnw::colors::MakeBrush(active ? urnw::colors::kUrGreen
-                                                : urnw::colors::kTextFaint));
-    // D5: Advanced shows the WHOLE client id and lets it be selected. The
-    // elision exists because a 36-character uuid does not fit a 380dip pane —
-    // but the operator who turned Advanced Mode on is the one person who needs
-    // the other 24 characters, and truncating them means opening a sheet to
-    // read a value that is already on screen.
-    row.title.Text(H(advancedMode_ ? peer.clientId : ShortId(peer.clientId)));
-    if (advancedMode_) {
-      row.title.IsTextSelectionEnabled(true);
-      row.title.TextTrimming(winrt::Microsoft::UI::Xaml::TextTrimming::CharacterEllipsis);
-    }
-    row.meta.Text(H("↑ " + urnw::FormatByteCountCompact(peer.sendByteCount) + "   ↓ " +
-                    urnw::FormatByteCountCompact(peer.receiveByteCount)));
-    winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(
-        row.root, hstring{std::wstring{Loc("contract")} + L", " + H(peer.clientId)});
-    host.Children().Append(row.root);
+  // The rows of peers no longer listed, back to front so the Children() indices
+  // stay valid as they come out.
+  for (size_t i = contractRowEntries_.size(); 0 < i--;) {
+    const bool stays = std::any_of(
+        contractRows_.begin(), contractRows_.end(), [&](urnw::ContractPeerRow const& peer) {
+          return peer.clientId == contractRowEntries_[i].clientId;
+        });
+    if (stays) continue;
+    host.Children().RemoveAt(static_cast<uint32_t>(i));
+    contractRowEntries_.erase(contractRowEntries_.begin() + static_cast<ptrdiff_t>(i));
   }
+  // The feed's order: the row already there, moved up, or a new one.
+  for (size_t i = 0; i < contractRows_.size(); ++i) {
+    auto const& peer = contractRows_[i];
+    size_t at = i;
+    while (at < contractRowEntries_.size() && contractRowEntries_[at].clientId != peer.clientId) {
+      ++at;
+    }
+    if (at == contractRowEntries_.size()) {
+      ContractRowEntry entry = BuildContractRow(peer.clientId);
+      host.Children().InsertAt(static_cast<uint32_t>(i), entry.row.root);
+      contractRowEntries_.insert(contractRowEntries_.begin() + static_cast<ptrdiff_t>(i),
+                                 std::move(entry));
+    } else if (at != i) {
+      ContractRowEntry entry = std::move(contractRowEntries_[at]);
+      contractRowEntries_.erase(contractRowEntries_.begin() + static_cast<ptrdiff_t>(at));
+      host.Children().RemoveAt(static_cast<uint32_t>(at));
+      host.Children().InsertAt(static_cast<uint32_t>(i), entry.row.root);
+      contractRowEntries_.insert(contractRowEntries_.begin() + static_cast<ptrdiff_t>(i),
+                                 std::move(entry));
+    }
+    UpdateContractRow(contractRowEntries_[i], peer);
+  }
+}
+
+// What a contract's row keeps for as long as its peer is listed.
+ConnectPage::ContractRowEntry ConnectPage::BuildContractRow(std::string const& clientId) {
+  ContractRowEntry entry{clientId, urnw::kit::MakePaneListRow(36)};
+  auto const& row = entry.row;
+  // D5: Advanced shows the WHOLE client id and lets it be selected. The
+  // elision exists because a 36-character uuid does not fit a 380dip pane —
+  // but the operator who turned Advanced Mode on is the one person who needs
+  // the other 24 characters, and truncating them means opening a sheet to
+  // read a value that is already on screen.
+  row.title.Text(H(advancedMode_ ? clientId : ShortId(clientId)));
+  if (advancedMode_) {
+    row.title.IsTextSelectionEnabled(true);
+    row.title.TextTrimming(winrt::Microsoft::UI::Xaml::TextTrimming::CharacterEllipsis);
+  }
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(
+      row.root, hstring{std::wstring{Loc("contract")} + L", " + H(clientId)});
+  return entry;
+}
+
+// What moves: the dot and the two byte counts.
+void ConnectPage::UpdateContractRow(ContractRowEntry const& entry,
+                                    urnw::ContractPeerRow const& peer) {
+  const bool active = 0 < peer.lastActivityMillis && !peer.closing;
+  entry.row.dot.Fill(urnw::colors::MakeBrush(active ? urnw::colors::kUrGreen
+                                                    : urnw::colors::kTextFaint));
+  entry.row.meta.Text(H("↑ " + urnw::FormatByteCountCompact(peer.sendByteCount) + "   ↓ " +
+                        urnw::FormatByteCountCompact(peer.receiveByteCount)));
 }
 
 // The connect pane's list: the other devices on this network. This feed already
 // arrived on every peers push and only its COUNT was ever drawn.
+//
+// Every stats push runs it (ApplyPeerCount), once a second and more while traffic
+// moves, so it draws only what changed: the same peers, in whatever order they
+// came, and the same sentence leave the rows alone.
 void ConnectPage::ApplyPeersList() {
+  const bool listed = peers_ && !peers_->empty();
+  // What the line under the connect button says, so the two never disagree:
+  // discovery disabled, or how many devices are online (none of them
+  // provides, or this list would hold it).
+  const hstring sentence =
+      listed ? hstring{}
+      : PeerDiscoveryLive(peerLine_)
+          ? hstring{urnw::Plural("network_peer_count", peerLine_.connectedPeerCount)}
+          : Loc("peer_discovery_disabled");
+  if (drawnPeers_ && sentence == drawnPeers_->sentence &&
+      urnw::SamePeerFeed(peers_, drawnPeers_->peers)) {
+    return;
+  }
+  drawnPeers_ = DrawnPeers{peers_, sentence};
   auto host = w_.PeersHost();
   host.Children().Clear();
   const int64_t count = peers_ ? static_cast<int64_t>(peers_->size()) : 0;
   w_.PeersGroupCount().Text(count == 0 ? hstring{L""}
                                        : H(urnw::FormatCountCompact(count)));
-  if (!peers_ || peers_->empty()) {
-    // What the line under the connect button says, so the two never disagree:
-    // discovery disabled, or how many devices are online (none of them
-    // provides, or this list would hold it).
-    const hstring empty =
-        PeerDiscoveryLive(peerLine_)
-            ? hstring{urnw::Plural("network_peer_count", peerLine_.connectedPeerCount)}
-            : Loc("peer_discovery_disabled");
-    auto row = urnw::kit::MakePaneKeyValueRow(empty, {}, 34);
+  if (!listed) {
+    auto row = urnw::kit::MakePaneKeyValueRow(sentence, {}, 34);
     host.Children().Append(row.root);
     return;
   }
@@ -4493,15 +4605,21 @@ void ConnectPage::ApplySplitRulesList() {
   }
   for (auto const& rule : splitRules_) {
     auto row = urnw::kit::MakePaneListRow(36);
-    // routeLocal sends the cluster AROUND the tunnel; amber is the same "not
-    // protected, on purpose" colour the connections table gives that decision.
-    row.dot.Fill(urnw::colors::MakeBrush(rule.routeLocal ? urnw::colors::kUrAmber
-                                                         : urnw::colors::kUrGreen));
+    // What the rule does (SplitRuleBadges.h): amber around the tunnel, the
+    // "not protected, on purpose" colour the connections table gives that
+    // decision, green through it, red blocked.
+    const std::optional<urnw::SplitRuleBadge> badge = urnw::SplitRuleBadgeFor(rule.mode);
+    const urnw::SplitRuleTone tone = badge ? badge->tone : urnw::SplitRuleTone::Tunnel;
+    row.dot.Fill(urnw::colors::MakeBrush(tone == urnw::SplitRuleTone::Bypass ? urnw::colors::kUrAmber
+                                         : tone == urnw::SplitRuleTone::Block
+                                             ? urnw::colors::kUrCoral
+                                             : urnw::colors::kUrGreen));
     row.title.Text(rule.hosts.empty() ? Loc("unknown") : H(rule.hosts.front()));
     row.meta.Text(1 < rule.hosts.size()
                       ? hstring{urnw::Plural("host_count",
                                              static_cast<int64_t>(rule.hosts.size()))}
-                      : Loc(rule.routeLocal ? "local" : "remote"));
+                  : badge ? Loc(badge->key)
+                          : hstring{});
     host.Children().Append(row.root);
   }
 }
@@ -4989,7 +5107,7 @@ void ConnectPage::ApplyPreviewSample() {
     urnw::SplitRule rule;
     rule.overrideId = host;
     rule.hosts = {host};
-    rule.routeLocal = local;
+    rule.mode = local ? urnet::SplitModeBypass : urnet::SplitModeTunnel;
     splitRules_.push_back(rule);
   }
 
@@ -5223,8 +5341,9 @@ winrt::fire_and_forget ConnectPage::ShowProviderLocationsSheet() {
   try {
     providerLocationsSheet_ =
         urnw::ProviderLocationsSheet::Create(self->Content().XamlRoot(), Sdk());
-    // seeded from the CACHE, not a getter: the locations feed is signal-only, so
-    // the rows the sheet should open on are the ones the last push left here
+    // seeded from the host's CACHE, not a getter: the rows the sheet should open
+    // on are the last ones published, also to a page that was not built yet
+    providerLocations_ = Sdk().CurrentProviderLocations();
     providerLocationsSheet_->Update(providerLocations_, peerLine_.remoteConnected);
     // seed the badge set from the current snapshot so open-while-connected shows
     // badges immediately, not only after the next identity change

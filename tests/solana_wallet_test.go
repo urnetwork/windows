@@ -22,11 +22,12 @@ import (
 // (App/SolanaWalletPresentation.h), and where the bridge's returns go and when
 // a late challenge may still open it (App/WalletBridgeRoute.h).
 func TestSolanaWalletPresentation(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("solana wallet tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	appDir := filepath.Join(root, "app", "src", "App")
 	program := filepath.Join(t.TempDir(), "solana-wallet-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
@@ -59,27 +60,13 @@ func TestNoUsdcPayoutWallet(t *testing.T) {
 	}
 	files := appSourceFiles(t, ".cpp", ".h")
 	for _, name := range sortedNames(files) {
-		code := stripComments(files[name])
+		code := StripComments(files[name])
 		for _, symbol := range retired {
 			if strings.Contains(code, symbol) {
 				t.Errorf("%s names %s, the sdk's retired USDC payout wallet api", name, symbol)
 			}
 		}
 	}
-}
-
-// The sdk's seven messages for a failed Solana wallet sign-in
-// (urnet::SolanaWalletFailureMessage*), each with whether its string takes the
-// wallet's name. Owner 2026-11-13: Solana sign-in failures are specific and
-// consistent on every app, with the classification in the sdk.
-var solanaWalletFailureMessages = map[string]bool{
-	"bittensor_error_user_rejected":         false,
-	"no_wallets_found_alert_content":        false,
-	"couldnt_open_wallet":                   false,
-	"bittensor_error_extension_not_found":   true,
-	"bittensor_error_no_account":            true,
-	"solana_wallet_error_session_not_found": false,
-	"bittensor_error_wallet_failed":         true,
 }
 
 // Every failure of a Solana wallet sign-in, on the connect and the sign step,
@@ -93,7 +80,7 @@ var solanaWalletFailureMessages = map[string]bool{
 // flow takes the answer. A browser that would not open the bridge page says so,
 // in the browser sign-in sheet's words.
 func TestSolanaWalletFailuresShowTheSdksMessages(t *testing.T) {
-	bridge := stripComments(readAppSource(t, "WalletConnect.cpp"))
+	bridge := StripComments(ReadAppSource(t, "WalletConnect.cpp"))
 	fail := functionBody(bridge, "void WalletConnect::FailSolana(")
 	for _, want := range []string{
 		"urnet::solanaWalletFailureFor(source, failureCode, walletId);",
@@ -165,7 +152,7 @@ func TestSolanaWalletFailuresShowTheSdksMessages(t *testing.T) {
 
 	// SdkHost answers it as on_error does, and logs the page's English only
 	// when a Solana flow takes the answer
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	handler := functionBody(host, "wallet_.on_solana_error = [this](std::string message, std::string pageText)")
 	if handler == "" {
 		t.Fatal("SdkHost.cpp: no on_solana_error handler")
@@ -181,18 +168,18 @@ func TestSolanaWalletFailuresShowTheSdksMessages(t *testing.T) {
 	// every message is translated in every language, with the wallet name's {}
 	// exactly where the message takes one and no other brace, so std::format
 	// never throws on it; and FailureTextFor shows each with that placeholder
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	entries, err := os.ReadDir(filepath.Join(root, "app", "src", "App", "Strings"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	presentationSource := readAppSource(t, "SolanaWalletPresentation.cpp")
-	for name, takesWalletName := range solanaWalletFailureMessages {
+	presentationSource := ReadAppSource(t, "SolanaWalletPresentation.cpp")
+	for name, takesWalletName := range SolanaWalletFailureMessages {
 		row := `{.key = "` + name + `", .takesWalletName = ` + strconv.FormatBool(takesWalletName) + `}`
 		if strings.Count(presentationSource, row) != 1 {
 			t.Errorf("SolanaWalletPresentation.cpp: FailureTextFor has no row %s", row)
 		}
-		englishValue := reswValue(t, root, "en", name)
+		englishValue := ReswValue(t, root, "en", name)
 		if englishValue == "" {
 			t.Errorf("en/Resources.resw has no %s", name)
 			continue
@@ -205,7 +192,7 @@ func TestSolanaWalletFailuresShowTheSdksMessages(t *testing.T) {
 			if !entry.IsDir() {
 				continue
 			}
-			value := reswValue(t, root, entry.Name(), name)
+			value := ReswValue(t, root, entry.Name(), name)
 			if value == "" {
 				t.Errorf("%s/Resources.resw has no %s", entry.Name(), name)
 				continue
@@ -218,42 +205,7 @@ func TestSolanaWalletFailuresShowTheSdksMessages(t *testing.T) {
 			}
 		}
 	}
-	if got := strings.Count(presentationSource, `{.key = "`); got != len(solanaWalletFailureMessages) {
-		t.Errorf("SolanaWalletPresentation.cpp: FailureTextFor has %d rows, want the sdk's %d messages", got, len(solanaWalletFailureMessages))
-	}
-}
-
-// The messages FailureTextFor shows are the sdk's own
-// (urnet::SolanaWalletFailureMessage*), all seven of them, and the source and
-// the failure WalletConnect.cpp names for what it finds itself are the sdk's.
-// Skipped without an sdk header that has them (see sdkHeaderWith).
-func TestSolanaWalletFailureMessagesMatchTheSdkHeader(t *testing.T) {
-	headerSource := sdkHeaderWith(t, "SolanaWalletFailureMessage")
-	for name, key := range map[string]string{
-		"SolanaWalletFailureMessageUserRejected":      "bittensor_error_user_rejected",
-		"SolanaWalletFailureMessageNoWallet":          "no_wallets_found_alert_content",
-		"SolanaWalletFailureMessageWalletAppNotFound": "couldnt_open_wallet",
-		"SolanaWalletFailureMessageExtensionNotFound": "bittensor_error_extension_not_found",
-		"SolanaWalletFailureMessageNoAccount":         "bittensor_error_no_account",
-		"SolanaWalletFailureMessageSessionNotFound":   "solana_wallet_error_session_not_found",
-		"SolanaWalletFailureMessageWallet":            "bittensor_error_wallet_failed",
-		"SolanaWalletFailureSourceBridge":             "bridge",
-		"SolanaWalletFailureSourceApp":                "app",
-		"SolanaWalletFailureWallet":                   "wallet_error",
-	} {
-		if !strings.Contains(headerSource, `inline constexpr const char* `+name+` = "`+key+`";`) {
-			t.Errorf("urnetwork_sdk.hpp: urnet::%s is not %q", name, key)
-		}
-		if strings.HasPrefix(name, "SolanaWalletFailureMessage") {
-			if _, ok := solanaWalletFailureMessages[key]; !ok {
-				t.Errorf("solanaWalletFailureMessages does not list the sdk's %q", key)
-			}
-		}
-	}
-	if got := strings.Count(headerSource, "inline constexpr const char* SolanaWalletFailureMessage"); got != len(solanaWalletFailureMessages) {
-		t.Errorf("urnetwork_sdk.hpp names %d Solana wallet failure messages, and FailureTextFor shows %d: give a new one its row", got, len(solanaWalletFailureMessages))
-	}
-	if !strings.Contains(headerSource, "inline std::optional<SolanaWalletFailure> solanaWalletFailureFor(const std::string& source, const std::string& code, const std::string& wallet_name) {") {
-		t.Error("urnetwork_sdk.hpp: urnet::solanaWalletFailureFor is not the (source, code, wallet_name) WalletConnect.cpp calls")
+	if got := strings.Count(presentationSource, `{.key = "`); got != len(SolanaWalletFailureMessages) {
+		t.Errorf("SolanaWalletPresentation.cpp: FailureTextFor has %d rows, want the sdk's %d messages", got, len(SolanaWalletFailureMessages))
 	}
 }

@@ -15,6 +15,7 @@ import (
 // balance lands only when it is newer than any applied, a late failure is
 // dropped, and a new session forgets the reads before.
 func TestBalanceReadGate(t *testing.T) {
+	t.Parallel()
 	runAppToolTests(t, "balance-read-gate-tests")
 }
 
@@ -24,6 +25,7 @@ func TestBalanceReadGate(t *testing.T) {
 // has landed, never "0 B", with Try again for a failed read (monitor alert
 // 213).
 func TestPlanView(t *testing.T) {
+	t.Parallel()
 	runAppToolTests(t, "plan-view-tests")
 }
 
@@ -33,12 +35,12 @@ func TestPlanView(t *testing.T) {
 // answer alone cleared, which a lost answer or a TryEnqueue that did not queue
 // left set for the session, is gone.
 func TestBalanceStoreReadsThroughTheGateWithADeadline(t *testing.T) {
-	store := stripLineComments(readAppSource(t, "SubscriptionBalance.cpp"))
+	store := stripLineComments(ReadAppSource(t, "SubscriptionBalance.cpp"))
 	if strings.Contains(store, "loading_") {
 		t.Errorf("SubscriptionBalance.cpp: the balance read is still marked by a flag only its answer clears")
 	}
 	body := func(signature string) string {
-		return definitionBody(t, "SubscriptionBalance.cpp", store, signature)
+		return DefinitionBody(t, "SubscriptionBalance.cpp", store, signature)
 	}
 	requireBalanceReadOrder(t, "SubscriptionBalanceStore::Initialize", body("void SubscriptionBalanceStore::Initialize("),
 		"readDeadlineTimer_ = queue_.CreateTimer();",
@@ -88,8 +90,8 @@ func TestBalanceStoreReadsThroughTheGateWithADeadline(t *testing.T) {
 // landed, never "0 B", and the plan value's Try again also shows for the
 // figures' failure (a Pro claim's or a guest's plan shows none).
 func TestBalanceFiguresWaitForTheirSnapshot(t *testing.T) {
-	window := stripLineComments(readAppSource(t, "MainWindow.xaml.cpp"))
-	figure := definitionBody(t, "MainWindow.xaml.cpp", window, "void ApplyBalanceFigure(")
+	window := stripLineComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	figure := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void ApplyBalanceFigure(")
 	requireBalanceReadOrder(t, "ApplyBalanceFigure", figure,
 		"case urnw::planview::FigureView::Figure:",
 		"FormatByteCountCompact(byteCount)",
@@ -100,7 +102,7 @@ func TestBalanceFiguresWaitForTheirSnapshot(t *testing.T) {
 		"urnw::rows::FieldState::Failed",
 		"case urnw::planview::FigureView::NoSession:",
 		"urnw::rows::FieldState::NoSession")
-	apply := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::ApplyBalance()")
+	apply := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::ApplyBalance()")
 	requireBalanceReadOrder(t, "MainWindow::ApplyBalance", apply,
 		"urnw::planview::FigureFor(balance_.loaded, balance_.lastReadFailed, Sdk().IsLoggedIn());",
 		"urnw::planview::OffersBalanceRetry(planView, figureView, balance_.guest)",
@@ -115,8 +117,8 @@ func TestBalanceFiguresWaitForTheirSnapshot(t *testing.T) {
 		t.Errorf("MainWindow::ApplyBalance: Try again follows the plan alone, not the figures")
 	}
 
-	onboarding := stripLineComments(readAppSource(t, "Onboarding.cpp"))
-	bandwidth := definitionBody(t, "Onboarding.cpp", onboarding, "void Onboarding::ApplyBandwidth()")
+	onboarding := stripLineComments(ReadAppSource(t, "Onboarding.cpp"))
+	bandwidth := DefinitionBody(t, "Onboarding.cpp", onboarding, "void Onboarding::ApplyBandwidth()")
 	requireBalanceReadOrder(t, "Onboarding::ApplyBandwidth", bandwidth,
 		"planview::FigureFor(balance_.loaded, balance_.lastReadFailed, Sdk().IsLoggedIn())",
 		"case planview::FigureView::Figure:",
@@ -136,7 +138,7 @@ func runAppToolTests(t *testing.T, name string) {
 	if err != nil {
 		t.Fatal(name, " requires a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	program := filepath.Join(t.TempDir(), name)
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
 		"-I"+filepath.Join(root, "app", "src", "App"),

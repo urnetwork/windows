@@ -37,7 +37,7 @@ func TestReferralCodeEnterChecksNow(t *testing.T) {
 	)
 	// the markup with its white space removed (not through the C comment
 	// stripper: an ms-appx:/// value reads as a comment there)
-	xaml := strings.Join(strings.Fields(readAppSource(t, "MainWindow.xaml")), "")
+	xaml := strings.Join(strings.Fields(ReadAppSource(t, "MainWindow.xaml")), "")
 	if !strings.Contains(xaml, `<TextBoxx:Name="BonusCodeBox"Style="{StaticResourceUrTextInputStyle}"TextChanged="OnBonusCodeChanged"KeyDown="OnBonusCodeKeyDown"/>`) {
 		t.Error("MainWindow.xaml: BonusCodeBox does not hook KeyDown to OnBonusCodeKeyDown")
 	}

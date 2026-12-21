@@ -22,52 +22,14 @@ import (
 // screen and an explicit Copy, the funds disclaimer is the sdk's on every
 // screen, and Sign out and Delete account warn of a key that isn't backed up.
 
-// The headers the spec builds against, copied, with `mutation` applied to the
-// one named `mutated` when it is set.
-func buildBittensorKeyTests(t *testing.T, mutated string, mutation func(string) string, extra ...string) string {
-	t.Helper()
-	compiler, err := exec.LookPath("c++")
-	if err != nil {
-		t.Fatal("bittensor key tests require a C++20 compiler: ", err)
-	}
-	root := repositoryRoot(t)
-	includeDir := t.TempDir()
-	for _, name := range []string{"BittensorKeyPresentation.h", "BittensorKeyStoreFormat.h"} {
-		header, err := os.ReadFile(filepath.Join(root, "app", "src", "App", name))
-		if err != nil {
-			t.Fatal(err)
-		}
-		content := string(header)
-		if mutation != nil && name == mutated {
-			content = mutation(content)
-			if content == string(header) {
-				t.Fatalf("negative control did not change %s", name)
-			}
-		}
-		if err := os.WriteFile(filepath.Join(includeDir, name), []byte(content), 0600); err != nil {
-			t.Fatal(err)
-		}
-	}
-	program := filepath.Join(includeDir, "bittensor-key-tests")
-	// the copies first, then the app's own headers for what they include
-	// (ApiErrorKind.h)
-	arguments := []string{"-std=c++20", "-Wall", "-Wextra", "-Werror", "-I" + includeDir,
-		"-I" + filepath.Join(root, "app", "src", "App")}
-	arguments = append(arguments, extra...)
-	arguments = append(arguments, filepath.Join(root, "app", "tools", "bittensor-key-tests.cpp"), "-o", program)
-	if output, err := exec.Command(compiler, arguments...).CombinedOutput(); err != nil {
-		t.Fatalf("build bittensor key tests: %v\n%s", err, output)
-	}
-	return program
-}
-
 // Compile and execute the spec: the disclaimer as the owner's two store keys
 // and nothing else, each failure in the store's words, the payout card's body
 // for every state of the sdk's card and of the consent read, the Key screen's
 // steps and texts, the reminder's step, the claim relay's reasons and notes,
 // the amounts, and the store's file names, items and notes.
 func TestBittensorKeyPresentation(t *testing.T) {
-	program := buildBittensorKeyTests(t, "", nil)
+	t.Parallel()
+	program := BuildBittensorKeyTests(t, "", nil)
 	if output, err := exec.Command(program).CombinedOutput(); err != nil {
 		t.Fatalf("bittensor key: %v\n%s", err, output)
 	} else {
@@ -78,6 +40,7 @@ func TestBittensorKeyPresentation(t *testing.T) {
 // Each decision the spec pins, put back wrong in a copy of its header, fails
 // the spec in the case that names it.
 func TestBittensorKeyPresentationCatchesEachRegression(t *testing.T) {
+	t.Parallel()
 	const presentation = "BittensorKeyPresentation.h"
 	const format = "BittensorKeyStoreFormat.h"
 	for _, control := range []struct {
@@ -185,7 +148,7 @@ func TestBittensorKeyPresentationCatchesEachRegression(t *testing.T) {
 			"removes the note"},
 	} {
 		t.Run(control.name, func(t *testing.T) {
-			program := buildBittensorKeyTests(t, control.header, func(source string) string {
+			program := BuildBittensorKeyTests(t, control.header, func(source string) string {
 				if strings.Count(source, control.old) != 1 {
 					t.Fatalf("%s no longer has exactly one %q; update this control", control.header, control.old)
 				}
@@ -199,89 +162,11 @@ func TestBittensorKeyPresentationCatchesEachRegression(t *testing.T) {
 	}
 }
 
-// Every id the header mirrors against the generated SDK header's own, and the
-// card, the screen and the claim status the views read as the header's types.
-// The header is git-ignored (fetch-deps unpacks it into
-// app/third_party/urnetwork-sdk/<arch>; URNETWORK_SDK_INCLUDE names another
-// directory) and needs nlohmann/json, so a host without them skips this, and so
-// does a copy from before the claim status's TAO figures.
-func TestBittensorKeyAgainstSdkHeader(t *testing.T) {
-	root := repositoryRoot(t)
-	sdkDir := sdkHeaderDirWith(t, root, "pays_key_on_this_device")
-	if sdkDir == "" {
-		t.Skip("no urnetwork_sdk.hpp with the one-tap key's flow and the claim relay (set URNETWORK_SDK_INCLUDE)")
-	}
-	header, err := os.ReadFile(filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	// the calls the app makes, as the header declares them
-	for _, want := range []string{
-		"uint64_t urnet_new_bittensor_local_key_flow(uint64_t api, const char* network_id, urnet_bittensor_local_key_store_add_key_cb store_add_key, urnet_bittensor_local_key_store_delete_key_cb store_delete_key, urnet_bittensor_local_key_store_key_address_cb store_key_address, urnet_bittensor_local_key_store_key_phrase_cb store_key_phrase, urnet_bittensor_local_key_store_read_note_cb store_read_note, urnet_bittensor_local_key_store_write_note_cb store_write_note, void* store_user_data);",
-		"uint64_t urnet_bittensor_local_key_flow_add_bittensor_local_key_flow_listener(uint64_t self, urnet_bittensor_local_key_flow_cb listener_bittensor_local_key_flow_changed, void* listener_user_data);",
-		"char* urnet_copy_string(const char* s);",
-	} {
-		if !strings.Contains(string(header), want) && !strings.Contains(sdkCHeader(t, sdkDir), want) {
-			t.Errorf("urnetwork_sdk.h: missing %s", want)
-		}
-	}
-	for _, want := range []string{
-		"std::optional<BittensorLocalKeyCard> getCard() const;",
-		"std::optional<BittensorLocalKeyScreen> getScreen() const;",
-		"std::optional<BittensorLocalKeyWordCheck> checkWords(const std::string& first_word, const std::string& second_word) const;",
-		"void submitWords(const std::string& first_word, const std::string& second_word, bool authenticated) const;",
-		"void reveal(bool authenticated) const;",
-		"std::optional<StringList> revealedWords() const;",
-		"std::string phraseToCopy() const;",
-		"std::string fundsDisclaimerAt(const std::string& place) const;",
-		"std::optional<BittensorLocalKeyReminder> reminder(int64_t current_epoch, int64_t claim_open_millis, int64_t epoch_blocks, bool claimable) const;",
-		"void snClaimStatus(SnClaimStatusCallback callback) const;",
-		"void snClaimNow(const std::string& coldkey_ss58, SnClaimNowCallback callback) const;",
-		// what the sdk decides for the page: the card pays a key here, the tile
-		// shows, the claim is drawn as claimed with its transaction
-		"bool pays_key_on_this_device{};",
-		"bool shows_tile{};",
-		"bool shows_claimed{};",
-		"std::optional<std::string> claim_tx_url;",
-		"std::optional<int64_t> claim_amount_rao;",
-	} {
-		if !strings.Contains(string(header), want) {
-			t.Errorf("urnetwork_sdk.hpp: missing %s", want)
-		}
-	}
-	jsonDir, found := jsonIncludeDir(root)
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
-	// System includes: the generated wrapper does not build with -Wextra -Werror.
-	extra := []string{"-DURNW_BITTENSOR_KEY_TESTS_SDK", "-isystem", sdkDir}
-	if jsonDir != "" {
-		extra = append(extra, "-isystem", jsonDir)
-	}
-	t.Logf("against %s", filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
-	program := buildBittensorKeyTests(t, "", nil, extra...)
-	if output, err := exec.Command(program).CombinedOutput(); err != nil {
-		t.Fatalf("bittensor key against the sdk header: %v\n%s", err, output)
-	} else {
-		t.Logf("%s", output)
-	}
-}
-
 func readBittensorKeyFile(t *testing.T, path string) string {
 	t.Helper()
 	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
-	}
-	return string(data)
-}
-
-// The C header beside the wrapper, or "".
-func sdkCHeader(t *testing.T, dir string) string {
-	t.Helper()
-	data, err := os.ReadFile(filepath.Join(dir, "urnetwork_sdk.h"))
-	if err != nil {
-		return ""
 	}
 	return string(data)
 }
@@ -295,7 +180,7 @@ func bittensorKeySources(t *testing.T) map[string]string {
 		"BittensorKeyPlatform.h", "BittensorKeyPlatform.cpp", "BittensorKeyPresentation.h",
 		"BittensorKeyViews.h", "BittensorKeyViews.cpp", "BittensorKeySheets.h", "BittensorKeySheets.cpp",
 	} {
-		sources[name] = stripComments(readAppSource(t, name))
+		sources[name] = StripComments(ReadAppSource(t, name))
 	}
 	return sources
 }
@@ -305,7 +190,7 @@ func bittensorKeySources(t *testing.T) map[string]string {
 func requireBittensorKey(t *testing.T, where, source string, wants ...string) {
 	t.Helper()
 	for _, want := range wants {
-		if !strings.Contains(source, stripComments(want)) {
+		if !strings.Contains(source, StripComments(want)) {
 			t.Errorf("%s: missing %s", where, want)
 		}
 	}
@@ -316,7 +201,7 @@ func requireBittensorKeyOrder(t *testing.T, where, source string, steps ...strin
 	t.Helper()
 	at := 0
 	for _, step := range steps {
-		step = stripComments(step)
+		step = StripComments(step)
 		found := strings.Index(source[at:], step)
 		if found < 0 {
 			t.Errorf("%s: missing %s, or out of order", where, step)
@@ -373,13 +258,13 @@ func TestBittensorKeyStoreStaysOnThisDevice(t *testing.T) {
 		"case Read::Missing:\n      return std::string();", "case Read::Failed:\n      return Unavailable();",
 		"if (!item) return Unavailable();", "if (!phrase || phrase->empty()) return Unavailable();")
 	// the local root is the user's own, not a roaming profile
-	paths := stripComments(readBittensorKeyFile(t, filepath.Join(repositoryRoot(t), "app", "src", "Common", "Paths.cpp")))
+	paths := StripComments(readBittensorKeyFile(t, filepath.Join(RepositoryRoot(t), "app", "src", "Common", "Paths.cpp")))
 	if !strings.Contains(paths, ": KnownFolder(FOLDERID_LocalAppData);") {
 		t.Error("Paths.cpp: the app's root is no longer %LOCALAPPDATA%")
 	}
 	// a sign-out leaves the key: nothing in the sign-out or the sdk host reaches it
 	for _, name := range []string{"SdkHost.cpp", "SdkHost.h"} {
-		source := stripComments(readAppSource(t, name))
+		source := StripComments(ReadAppSource(t, name))
 		for _, forbidden := range []string{"bittensor_key", "BittensorKeyStore", "ForgetBittensorKey"} {
 			if strings.Contains(source, forbidden) {
 				t.Errorf("%s reaches the key's store (%s): a sign-out must leave the key", name, forbidden)
@@ -406,7 +291,7 @@ func TestBittensorKeyDecisionsStayInTheSdk(t *testing.T) {
 	files := appSourceFiles(t, ".cpp", ".h")
 	makers := 0
 	for _, name := range sortedNames(files) {
-		code := stripComments(files[name])
+		code := StripComments(files[name])
 		for _, forbidden := range []string{
 			"bittensorLocalKeyGenerate(", "bittensorLocalKeySign(", "bittensorLocalKeyAddress(",
 			"urnet_bittensor_local_key_generate", "urnet_bittensor_local_key_sign", "urnet_bittensor_local_key_address",
@@ -429,7 +314,7 @@ func TestBittensorKeyDecisionsStayInTheSdk(t *testing.T) {
 		"&AddKeyThunk, &DeleteKeyThunk, &KeyAddressThunk,",
 		"&KeyPhraseThunk, &ReadNoteThunk, &WriteNoteThunk, nullptr)")
 	// the wallet's own consent path stays the wallets'
-	page := stripComments(readAppSource(t, "WalletPage.cpp"))
+	page := StripComments(ReadAppSource(t, "WalletPage.cpp"))
 	for _, signature := range []string{
 		"void WalletPage::StartConsent(", "void WalletPage::ApplyConsentChallenge(",
 		"void WalletPage::ApplyConsentSigned(", "void WalletPage::ApplyConsentSubmitted(",
@@ -471,7 +356,7 @@ func TestBittensorKeyWordsReachOnlyTheScreen(t *testing.T) {
 		if strings.HasPrefix(name, "BittensorKey") {
 			continue
 		}
-		code := stripComments(source)
+		code := StripComments(source)
 		for _, call := range []string{"phraseToCopy(", "revealedWords(", "keyPhrase(", "KeyPhrase("} {
 			if strings.Contains(code, call) {
 				t.Errorf("%s calls %s: the words leave the flow only on the Key screen", name, call)
@@ -502,7 +387,7 @@ func TestBittensorKeyWordsReachOnlyTheScreen(t *testing.T) {
 	requireBittensorKey(t, "BittensorKeySheet::Build", build,
 		"capture_ = std::make_unique<btkeyplatform::CaptureExclusion>(window_);", "self->capture_.reset();")
 	// hidden on deactivate, while the window doesn't present, and closed when it hides
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
 	if !regexp.MustCompile(`WindowActivationState::Deactivated\) \{\s*if \(auto self = weak\.get\(\)\) self->wallet_->OnWindowDeactivated\(\);\s*return;`).MatchString(window) {
 		t.Error("MainWindow.xaml.cpp: the words don't hide when the window loses focus")
 	}
@@ -510,7 +395,7 @@ func TestBittensorKeyWordsReachOnlyTheScreen(t *testing.T) {
 		"if (!active) wallet_->OnWindowDeactivated();")
 	requireBittensorKey(t, "MainWindow::CloseSheetsForHide", bittensorKeyBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::CloseSheetsForHide("),
 		"wallet_->CloseKeyScreenForHide();")
-	page := stripComments(readAppSource(t, "WalletPage.cpp"))
+	page := StripComments(ReadAppSource(t, "WalletPage.cpp"))
 	requireBittensorKey(t, "WalletPage::OnWindowDeactivated", bittensorKeyBody(t, "WalletPage.cpp", page, "void WalletPage::OnWindowDeactivated("),
 		"keySheet_->HideWords();", "keyFlow_->hide();")
 	requireBittensorKey(t, "WalletPage::CloseKeyScreenForHide", bittensorKeyBody(t, "WalletPage.cpp", page, "void WalletPage::CloseKeyScreenForHide("),
@@ -572,7 +457,7 @@ func TestBittensorKeyWordFieldsLearnNothing(t *testing.T) {
 // store's, word for word, and no source spells them.
 func TestBittensorKeyDisclaimerFromTheSdk(t *testing.T) {
 	sources := bittensorKeySources(t)
-	page := stripComments(readAppSource(t, "WalletPage.cpp"))
+	page := StripComments(ReadAppSource(t, "WalletPage.cpp"))
 	requireBittensorKey(t, "WalletPage::RebuildKeyCard", bittensorKeyBody(t, "WalletPage.cpp", page, "void WalletPage::RebuildKeyCard("),
 		"btkeyviews::ShowFundsDisclaimer(w_.PayoutKeyDisclaimerHost(), card.funds_disclaimer, false);")
 	claim := bittensorKeyBody(t, "WalletPage.cpp", page, "void WalletPage::ApplyClaimDisclaimers(")
@@ -585,14 +470,14 @@ func TestBittensorKeyDisclaimerFromTheSdk(t *testing.T) {
 	requireBittensorKey(t, "WalletPage::KeyOfferForConsent", bittensorKeyBody(t, "WalletPage.cpp", page, "pages::WalletKeyOffer WalletPage::KeyOfferForConsent("),
 		"if (!offerKey || !keyFlow_ || !keyCard_ || !keyCard_->offers_set_up) return offer;",
 		"offer.disclaimer = KeyDisclaimerAt(btkey::kPlaceChangeWallet);")
-	dialogs := stripComments(readAppSource(t, "BittensorWalletDialogs.cpp"))
+	dialogs := StripComments(ReadAppSource(t, "BittensorWalletDialogs.cpp"))
 	requireBittensorKey(t, "ChooseBittensorWallet", dialogs, "btkeyviews::MakeFundsDisclaimer(keyOffer.disclaimer, /*boxed=*/true)")
 	sheets := sources["BittensorKeySheets.cpp"]
 	for _, signature := range []string{
 		"void BittensorKeySheet::BuildMain(", "void BittensorKeySheet::BuildDeleteExplained(", "void BittensorKeySheet::BuildConfirm(",
 	} {
 		body := bittensorKeyBody(t, "BittensorKeySheets.cpp", sheets, signature)
-		if strings.Count(body, stripComments("btkeyviews::MakeFundsDisclaimer(screen_.funds_disclaimer, /*boxed=*/true)")) != 1 {
+		if strings.Count(body, StripComments("btkeyviews::MakeFundsDisclaimer(screen_.funds_disclaimer, /*boxed=*/true)")) != 1 {
 			t.Errorf("%s doesn't show the screen's disclaimer exactly once", signature)
 		}
 	}
@@ -603,7 +488,7 @@ func TestBittensorKeyDisclaimerFromTheSdk(t *testing.T) {
 		"const std::string key = btkey::DisclaimerKey(disclaimer);", "if (key.empty()) return nullptr;",
 		"auto words = MakeText(Loc(key), 12, colors::TextBrush());")
 	// the owner's words, from the store, as the owner wrote them
-	resw := readBittensorKeyFile(t, filepath.Join(repositoryRoot(t), "app", "src", "App", "Strings", "en", "Resources.resw"))
+	resw := readBittensorKeyFile(t, filepath.Join(RepositoryRoot(t), "app", "src", "App", "Strings", "en", "Resources.resw"))
 	for key, want := range map[string]string{
 		"bittensor_funds_disclaimer":            "This key is stored locally in the app secure storage. It is never shared with URnetwork. URnetwork does not touch and is not responsible for any user funds.",
 		"bittensor_funds_disclaimer_funds_only": "URnetwork does not touch and is not responsible for any user funds.",
@@ -614,7 +499,7 @@ func TestBittensorKeyDisclaimerFromTheSdk(t *testing.T) {
 		}
 	}
 	for name, source := range appSourceFiles(t, ".cpp", ".h") {
-		if strings.Contains(stripComments(source), "responsible for any user funds") {
+		if strings.Contains(StripComments(source), "responsible for any user funds") {
 			t.Errorf("%s spells the disclaimer instead of looking it up", name)
 		}
 	}
@@ -625,7 +510,7 @@ func TestBittensorKeyDisclaimerFromTheSdk(t *testing.T) {
 // Sign out and Delete account, and the reminder's click, open the Key screen;
 // a sign-out keeps the key and an account deletion forgets it first.
 func TestBittensorKeyCardLeadsAndBackUpFirst(t *testing.T) {
-	xaml := readAppSource(t, "MainWindow.xaml")
+	xaml := ReadAppSource(t, "MainWindow.xaml")
 	stack := strings.Index(xaml, `<StackPanel x:Name="WalletPaneAStack">`)
 	banner := strings.Index(xaml, `<StackPanel x:Name="BittensorKeyBannerHost" Visibility="Collapsed" />`)
 	figure := strings.Index(xaml, `x:Name="PointsHeadlineValue"`)
@@ -637,7 +522,7 @@ func TestBittensorKeyCardLeadsAndBackUpFirst(t *testing.T) {
 			t.Errorf("MainWindow.xaml: no %s", host)
 		}
 	}
-	page := stripComments(readAppSource(t, "WalletPage.cpp"))
+	page := StripComments(ReadAppSource(t, "WalletPage.cpp"))
 	requireBittensorKey(t, "WalletPage::PlaceConsentPanel", bittensorKeyBody(t, "WalletPage.cpp", page, "void WalletPage::PlaceConsentPanel("),
 		"const bool lead = keyCard_ && keyCard_->shows_key_path;",
 		"UIElement anchor = lead ? UIElement(w_.BittensorKeyBannerHost()) : UIElement(w_.SettlementV2Panel());",
@@ -660,39 +545,39 @@ func TestBittensorKeyCardLeadsAndBackUpFirst(t *testing.T) {
 		`dialog.SecondaryButtonText(Loc("sign_out"));`,
 		"dialog.DefaultButton(ContentDialogButton::Close);",
 		"window->OpenEarningsKeyScreen();", "if (signOut) signOut();")
-	settings := stripComments(readAppSource(t, "SettingsPage.cpp"))
+	settings := StripComments(ReadAppSource(t, "SettingsPage.cpp"))
 	requireBittensorKey(t, "SettingsPage::OnSignOut", bittensorKeyBody(t, "SettingsPage.cpp", settings, "void SettingsPage::OnSignOut("),
 		"urnw::btkeysheets::RequestSignOut(w_.get_strong(), [] { Sdk().Logout(); });")
 	requireBittensorKey(t, "SettingsPage::ShowDeleteAccountSheet", bittensorKeyBody(t, "SettingsPage.cpp", settings, "winrt::fire_and_forget SettingsPage::ShowDeleteAccountSheet("),
 		"deleteSheet_->BackUpFirstChosen()", "if (backUpFirst) self->OpenEarningsKeyScreen();")
-	login := stripComments(readAppSource(t, "LoginPage.cpp"))
+	login := StripComments(ReadAppSource(t, "LoginPage.cpp"))
 	requireBittensorKey(t, "LoginPage::OnAccountMenu", bittensorKeyBody(t, "LoginPage.cpp", login, "void LoginPage::OnAccountMenu("),
 		"urnw::btkeysheets::RequestSignOut(self, [] { Sdk().Logout(); });")
 	if strings.Contains(bittensorKeyBody(t, "LoginPage.cpp", login, "void LoginPage::OnAccountMenu("), "actions.onSignOut = [] { Sdk().Logout(); };") {
 		t.Error("LoginPage.cpp: the account menu signs out past the key's warning")
 	}
-	deleteSheet := stripComments(readAppSource(t, "SettingsSheets.cpp"))
+	deleteSheet := StripComments(ReadAppSource(t, "SettingsSheets.cpp"))
 	requireBittensorKey(t, "DeleteAccountSheet::Build", bittensorKeyBody(t, "SettingsSheets.cpp", deleteSheet, "void DeleteAccountSheet::Build("),
 		"if (BittensorKeyNeedsBackup(networkId_)) {", `keyWarning.Text(Loc("bittensor_key_delete_account_message_2"));`,
 		`dialog_.SecondaryButtonText(Loc("bittensor_key_back_up_first"));`, "self->backUpFirstChosen_ = true;")
 	requireBittensorKeyOrder(t, "DeleteAccountSheet::Submit", bittensorKeyBody(t, "SettingsSheets.cpp", deleteSheet, "void DeleteAccountSheet::Submit("),
 		"if (ok) {", "ForgetBittensorKey(networkId);", "sdk->Logout();")
-	sessions := stripComments(readAppSource(t, "SessionsPage.cpp"))
+	sessions := StripComments(ReadAppSource(t, "SessionsPage.cpp"))
 	requireBittensorKeyOrder(t, "SessionsPage::ConfirmSignOut", bittensorKeyBody(t, "SessionsPage.cpp", sessions, "winrt::fire_and_forget SessionsPage::ConfirmSignOut("),
 		"current = row->current;", "if (current) {", "if (BittensorKeyNeedsBackup(networkId)) {", `Loc("bittensor_key_sign_out_message")`)
 
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
 	requireBittensorKey(t, "MainWindow::OpenEarningsKeyScreen", bittensorKeyBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OpenEarningsKeyScreen("),
 		"HomeNav().SelectedItem(WalletNavItem());", "wallet_->OpenKeyScreenWhenReady();")
 	// the one reminder: the tray's notification, its click the Key screen, and
 	// only one that went out is reported; a schedule is never reported, since the
 	// app, not the system, waits for its moment
-	app := stripComments(readAppSource(t, "AppController.cpp"))
+	app := StripComments(ReadAppSource(t, "AppController.cpp"))
 	requireBittensorKey(t, "AppController", app,
 		"if (tag == kBalloonBittensorKey) OpenEarningsKeyScreen();",
 		`tray_.ShowBalloon(Localized("bittensor_key_reminder_title_2"),`,
 		`Localized("bittensor_key_reminder_body_2"), kBalloonBittensorKey);`)
-	tray := stripComments(readAppSource(t, "TrayIcon.cpp"))
+	tray := StripComments(ReadAppSource(t, "TrayIcon.cpp"))
 	requireBittensorKey(t, "TrayIcon::WndProc", tray,
 		"} else if (event == NIN_BALLOONUSERCLICK) {", "self->cb_.onBalloonClick(self->balloonTag_);")
 	requireBittensorKeyOrder(t, "WalletPage::PostKeyReminder", bittensorKeyBody(t, "WalletPage.cpp", page, "void WalletPage::PostKeyReminder("),
@@ -710,7 +595,7 @@ func TestBittensorKeyCardLeadsAndBackUpFirst(t *testing.T) {
 // key on this device, and the points card doesn't ask for a coldkey the key
 // provides.
 func TestBittensorKeyClaimsThroughTheRelay(t *testing.T) {
-	page := stripComments(readAppSource(t, "WalletPage.cpp"))
+	page := StripComments(ReadAppSource(t, "WalletPage.cpp"))
 	requireBittensorKey(t, "WalletPage::LoadClaimStatus", bittensorKeyBody(t, "WalletPage.cpp", page, "void WalletPage::LoadClaimStatus("),
 		"Sdk().device().snClaimStatus(")
 	requireBittensorKey(t, "WalletPage::OpenClaimRelaySheet", bittensorKeyBody(t, "WalletPage.cpp", page, "winrt::fire_and_forget WalletPage::OpenClaimRelaySheet("),

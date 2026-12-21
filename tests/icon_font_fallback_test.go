@@ -289,7 +289,7 @@ func checkIconFontNamings(files map[string]string) iconFontReport {
 // writes are left out, and printed when present.
 func iconFontSourceTree(t *testing.T) map[string]string {
 	t.Helper()
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	scope := filepath.Join(root, "app", "src")
 	buildOutput := map[string]bool{"Generated Files": true, "x64": true, "ARM64": true,
 		"bin": true, "obj": true}

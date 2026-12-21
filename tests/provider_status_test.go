@@ -15,105 +15,14 @@ import (
 // spec, alone and against the generated sdk header, the page's wiring read
 // from the app sources, and negative controls on the readings.
 
-// Compile the provider status spec (app/tools/provider-status-tests.cpp,
-// header-only). extra adds compiler arguments ahead of the source.
-func buildProviderStatusTests(t *testing.T, extra ...string) string {
-	t.Helper()
-	compiler, err := exec.LookPath("c++")
-	if err != nil {
-		t.Fatal("provider status tests require a C++20 compiler: ", err)
-	}
-	root := repositoryRoot(t)
-	program := filepath.Join(t.TempDir(), "provider-status-tests")
-	arguments := []string{"-std=c++20", "-Wall", "-Wextra", "-Werror",
-		"-I" + filepath.Join(root, "app", "src", "App")}
-	arguments = append(arguments, extra...)
-	arguments = append(arguments, filepath.Join(root, "app", "tools", "provider-status-tests.cpp"), "-o", program)
-	if output, err := exec.Command(compiler, arguments...).CombinedOutput(); err != nil {
-		t.Fatalf("build provider status tests: %v\n%s", err, output)
-	}
-	return program
-}
-
-// Run a built spec and log what it printed.
-func runProviderStatusTests(t *testing.T, program string) {
-	t.Helper()
-	if output, err := exec.Command(program).CombinedOutput(); err != nil {
-		t.Fatalf("provider status: %v\n%s", err, output)
-	} else {
-		t.Logf("%s", output)
-	}
-}
-
 // Compile and execute the provider status spec
 // (App/ProviderStatusPresentation.h, support part P008 phase 2): the Demand
 // histogram's 60 bars, total and empty state, the states table, the line under
 // the provide mode row (local reason first, then the server's, then "no
 // traffic yet", an unknown code's English), every Why? row, and the percent.
 func TestProviderStatusPresentation(t *testing.T) {
-	runProviderStatusTests(t, buildProviderStatusTests(t))
-}
-
-// The same spec built against the generated SDK header, so the templates are
-// instantiated with urnet::ProviderStatus, ProviderRankingNumber and
-// ProviderStatusCountry, a status parsed through the header's json goes
-// through the page model, and the sdk's reason and number constants match the
-// presentation's. The header is git-ignored (fetch-deps unpacks it into
-// app/third_party/urnetwork-sdk/<arch>; URNETWORK_SDK_INCLUDE names another
-// directory) and needs nlohmann/json, so a host without them skips this, and
-// so does a copy from before the provider status API, its SN25 data or its
-// demand view.
-func TestProviderStatusPresentationAgainstSdkHeader(t *testing.T) {
-	root := repositoryRoot(t)
-	sdkDir := providerStatusSdkHeaderDir(t, root)
-	if sdkDir == "" {
-		t.Skip("no urnetwork_sdk.hpp with the provider status API (set URNETWORK_SDK_INCLUDE)")
-	}
-	jsonDir, found := jsonIncludeDir(root)
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
-	// System includes: the generated wrapper does not build with -Wextra -Werror.
-	extra := []string{"-DURNW_PROVIDER_STATUS_TESTS_SDK", "-isystem", sdkDir}
-	if jsonDir != "" {
-		extra = append(extra, "-isystem", jsonDir)
-	}
-	t.Logf("against %s", filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
-	runProviderStatusTests(t, buildProviderStatusTests(t, extra...))
-}
-
-// The directory of a urnetwork_sdk.hpp that has the provider status API with
-// its SN25 data and its demand view, or "".
-func providerStatusSdkHeaderDir(t *testing.T, root string) string {
-	t.Helper()
-	explicit := os.Getenv("URNETWORK_SDK_INCLUDE")
-	candidates := []string{}
-	if explicit != "" {
-		candidates = append(candidates, explicit)
-	}
-	for _, arch := range []string{"amd64", "arm64"} {
-		candidates = append(candidates, filepath.Join(root, "app", "third_party", "urnetwork-sdk", arch))
-	}
-	for _, dir := range candidates {
-		header, err := os.ReadFile(filepath.Join(dir, "urnetwork_sdk.hpp"))
-		if err != nil {
-			if dir == explicit {
-				t.Fatalf("URNETWORK_SDK_INCLUDE=%s: %v", explicit, err)
-			}
-			continue
-		}
-		if !strings.Contains(string(header), "class ProviderStatusViewController final") ||
-			!strings.Contains(string(header), "struct ProviderStatusProvided {") ||
-			!strings.Contains(string(header), "struct ProviderDemandView {") {
-			if dir == explicit {
-				t.Fatalf("URNETWORK_SDK_INCLUDE=%s: urnetwork_sdk.hpp has no provider status API with its SN25 data and demand view", explicit)
-			}
-			t.Logf("%s: urnetwork_sdk.hpp predates the provider status API, its SN25 data or its demand view", dir)
-			continue
-		}
-		return dir
-	}
-	return ""
+	t.Parallel()
+	RunProviderStatusTests(t, BuildProviderStatusTests(t))
 }
 
 // The controller and the page, which cannot be built off Windows: the Earnings
@@ -124,10 +33,10 @@ func providerStatusSdkHeaderDir(t *testing.T, root string) string {
 // the Blocked plot under the plots' own gate; and every string they show is in
 // the catalog.
 func TestProviderStatusWiring(t *testing.T) {
-	root := repositoryRoot(t)
-	wallet := stripLineComments(readAppSource(t, "WalletPage.cpp"))
+	root := RepositoryRoot(t)
+	wallet := stripLineComments(ReadAppSource(t, "WalletPage.cpp"))
 	body := func(signature string) string {
-		return definitionBody(t, "WalletPage.cpp", wallet, signature)
+		return DefinitionBody(t, "WalletPage.cpp", wallet, signature)
 	}
 	requireAll := func(name, source string, wants ...string) {
 		t.Helper()
@@ -198,9 +107,9 @@ func TestProviderStatusWiring(t *testing.T) {
 	if gate == nil || reconciled < gate[1] {
 		t.Error("WalletPage::ApplyProvideState does not reconcile the provider status controller after the gate")
 	}
-	window := stripLineComments(readAppSource(t, "MainWindow.xaml.cpp"))
+	window := stripLineComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
 	requireAll("MainWindow::OnNavSelectionChanged",
-		definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OnNavSelectionChanged("),
+		DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OnNavSelectionChanged("),
 		`wallet_->SetSelected(tag == L"wallet");`)
 
 	// the controller's readings, then the page model
@@ -247,7 +156,7 @@ func TestProviderStatusWiring(t *testing.T) {
 		"w_.WalletProviderWhyButton().Click(", "ToggleProviderWhy();")
 
 	// Demand and Why?: right after the Blocked plot, Demand at its height
-	markup := readAppSource(t, "MainWindow.xaml")
+	markup := ReadAppSource(t, "MainWindow.xaml")
 	blocked := strings.Index(markup, `<Border x:Name="WalletProviderBlockedChartRow"`)
 	demand := strings.Index(markup, `<Border x:Name="WalletProviderDemandRow"`)
 	why := strings.Index(markup, `<Border x:Name="WalletProviderWhyRow"`)
@@ -283,12 +192,12 @@ func TestProviderStatusWiring(t *testing.T) {
 		}
 	}
 
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="ProviderStatusPresentation.h" />`) {
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="ProviderStatusPresentation.h" />`) {
 		t.Error("App.vcxproj does not list ProviderStatusPresentation.h")
 	}
 
 	// every key the presentation and the page read is in the catalog
-	presentation := readAppSource(t, "ProviderStatusPresentation.h")
+	presentation := ReadAppSource(t, "ProviderStatusPresentation.h")
 	pageKeys := strings.Join([]string{open, render, body("void WalletPage::ApplyStrings() {"),
 		body("void WalletPage::RebuildProviderWhy() {")}, "\n")
 	keyPattern := regexp.MustCompile(`"((?:provider_status|provider_idle)_[a-z0-9_]+|reliability|country|loading)"`)
@@ -312,7 +221,7 @@ func TestProviderStatusWiring(t *testing.T) {
 		if plurals[key] {
 			lookup = key + ".other"
 		}
-		if reswValue(t, root, "en", lookup) == "" {
+		if ReswValue(t, root, "en", lookup) == "" {
 			t.Errorf("the provider status reads %q, which en/Resources.resw does not define", key)
 		}
 	}
@@ -330,7 +239,7 @@ func TestProviderStatusWiring(t *testing.T) {
 		"provider_status_reason_line_tcp.other":  "{} of these checks failed only over HTTP/3 (UDP), so this device is offered for TCP traffic only. Some app builds and some networks do not route UDP.",
 		"provider_status_reason_line_ipv4.other": "{} of these checks failed only over IPv6, so this device is offered for IPv4 traffic only.",
 	} {
-		if got := reswValue(t, root, "en", key); got != want {
+		if got := ReswValue(t, root, "en", key); got != want {
 			t.Errorf("en resw %s = %q, want %q", key, got, want)
 		}
 	}
@@ -343,12 +252,13 @@ func TestProviderStatusWiring(t *testing.T) {
 // the network's SN25 figures follow the same rule, kept through a failed poll
 // and gone with an answer that has none.
 func TestProviderStatusReadingsRejectBrokenApply(t *testing.T) {
+	t.Parallel()
 	// Run the spec against a rewritten copy of ProviderStatusPresentation.h and
 	// require that it fails, naming want. The rest of the header's includes
 	// still come from the app.
 	requireProviderStatusFailure := func(mutate func(string) string, want string) {
 		t.Helper()
-		root := repositoryRoot(t)
+		root := RepositoryRoot(t)
 		source, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "ProviderStatusPresentation.h"))
 		if err != nil {
 			t.Fatal(err)
@@ -362,7 +272,7 @@ func TestProviderStatusReadingsRejectBrokenApply(t *testing.T) {
 			t.Fatal(err)
 		}
 		// -iquote: searched for the harness's quoted include ahead of the app's -I
-		program := buildProviderStatusTests(t, "-iquote", dir)
+		program := BuildProviderStatusTests(t, "-iquote", dir)
 		output, err := exec.Command(program).CombinedOutput()
 		if err == nil || !strings.Contains(string(output), want) {
 			t.Fatalf("negative control was not detected (want %q): %v\n%s", want, err, output)
@@ -396,26 +306,26 @@ func TestProviderStatusReadingsRejectBrokenApply(t *testing.T) {
 // decisions in the store's words, between the idle reason row and the
 // extender row.
 func TestProviderStatusProvidedWiring(t *testing.T) {
-	root := repositoryRoot(t)
-	wallet := stripLineComments(readAppSource(t, "WalletPage.cpp"))
+	root := RepositoryRoot(t)
+	wallet := stripLineComments(ReadAppSource(t, "WalletPage.cpp"))
 	body := func(signature string) string {
-		return definitionBody(t, "WalletPage.cpp", wallet, signature)
+		return DefinitionBody(t, "WalletPage.cpp", wallet, signature)
 	}
-	provideRequire(t, "WalletPage::ReadProviderStatus", body("void WalletPage::ReadProviderStatus() {"),
+	ProvideRequire(t, "WalletPage::ReadProviderStatus", body("void WalletPage::ReadProviderStatus() {"),
 		"providedEpoch_ = providerStatusVc_->getProvidedEpoch();",
 		"unpaidByteCount_ = providerStatusVc_->getUnpaidByteCount();")
-	provideRequire(t, "WalletPage::TakeProviderOnlyReadings",
+	ProvideRequire(t, "WalletPage::TakeProviderOnlyReadings",
 		body("void WalletPage::TakeProviderOnlyReadings(urnw::ProviderOnlyStatus const& status) {"),
 		"providedEpoch_ = status.providedEpoch;", "unpaidByteCount_ = status.unpaidByteCount;")
 	for _, signature := range []string{
 		"void WalletPage::CloseProviderStatus(bool deviceAlive) {",
 		"void WalletPage::ReconcileProviderStatus() {",
 	} {
-		provideRequire(t, signature, body(signature), "providedEpoch_ = 0;", "unpaidByteCount_ = 0;")
+		ProvideRequire(t, signature, body(signature), "providedEpoch_ = 0;", "unpaidByteCount_ = 0;")
 	}
-	provideRequireOrder(t, "WalletPage::ApplyProviderStatus", body("void WalletPage::ApplyProviderStatus() {"),
+	ProvideRequireOrder(t, "WalletPage::ApplyProviderStatus", body("void WalletPage::ApplyProviderStatus() {"),
 		"ApplyProvideReason();", "ApplyProviderProvided();")
-	provideRequire(t, "WalletPage::ApplyProviderProvided", body("void WalletPage::ApplyProviderProvided() {"),
+	ProvideRequire(t, "WalletPage::ApplyProviderProvided", body("void WalletPage::ApplyProviderProvided() {"),
 		"providerstatus::ProvidedLinesFor(providerStatus_)",
 		`"provided_in_epoch", lines.epoch, urnw::Widen(urnw::FormatByteCountCompact(lines.byteCount))`,
 		`lines.notPaid ? Loc("provided_not_paid_no_wallet") : hstring{}`,
@@ -424,11 +334,11 @@ func TestProviderStatusProvidedWiring(t *testing.T) {
 		"urnw::FormatByteCountCompact(unpaidByteCount_)",
 		`urnw::Format("unpaid_data_provided_help", providedEpoch_)`,
 		"w_.WalletUnpaidProvidedRow().Visibility(shown(unpaid));")
-	provideRequire(t, "WalletPage::ApplyStrings", body("void WalletPage::ApplyStrings() {"),
+	ProvideRequire(t, "WalletPage::ApplyStrings", body("void WalletPage::ApplyStrings() {"),
 		`w_.WalletUnpaidProvidedLabel().Text(Loc("unpaid_data_provided"));`)
 
 	// the rows: under the idle reason row, ahead of the extender row
-	markup := readAppSource(t, "MainWindow.xaml")
+	markup := ReadAppSource(t, "MainWindow.xaml")
 	reason := strings.Index(markup, `<Border x:Name="WalletProvideReasonRow"`)
 	provided := strings.Index(markup, `<Border x:Name="WalletProviderProvidedRow"`)
 	unpaid := strings.Index(markup, `<Border x:Name="WalletUnpaidProvidedRow"`)
@@ -457,7 +367,7 @@ func TestProviderStatusProvidedWiring(t *testing.T) {
 		"provided_in_epoch":           "Provided in epoch {0}: {1}",
 		"provided_not_paid_no_wallet": "Not paid: no payout wallet",
 	} {
-		if got := reswValue(t, root, "en", key); got != want {
+		if got := ReswValue(t, root, "en", key); got != want {
 			t.Errorf("en resw %s = %q, want %q", key, got, want)
 		}
 	}

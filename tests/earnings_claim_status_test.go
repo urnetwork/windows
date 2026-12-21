@@ -22,7 +22,7 @@ import (
 // status -> the catalog key ClaimStatusText returns for it
 func claimStatusKeys(t *testing.T) map[string]string {
 	t.Helper()
-	body := functionBody(stripComments(readAppSource(t, "EarningsSheets.cpp")), "hstring ClaimStatusText(std::string const& status)")
+	body := functionBody(StripComments(ReadAppSource(t, "EarningsSheets.cpp")), "hstring ClaimStatusText(std::string const& status)")
 	if body == "" {
 		t.Fatal("EarningsSheets.cpp: no ClaimStatusText")
 	}
@@ -40,7 +40,7 @@ func claimStatusEnglish(t *testing.T, status string) string {
 	if !ok {
 		t.Fatalf("ClaimStatusText has no word for %q", status)
 	}
-	value := reswValue(t, repositoryRoot(t), "en", key)
+	value := ReswValue(t, RepositoryRoot(t), "en", key)
 	if value == "" {
 		t.Fatalf("en/Resources.resw has no %s", key)
 	}
@@ -81,7 +81,7 @@ func TestClaimStatusNotFinalizedReadsNoPayoutPublished(t *testing.T) {
 
 // a status this build does not know reads as itself, never as a known word
 func TestClaimStatusUnknownReadsItself(t *testing.T) {
-	body := functionBody(stripComments(readAppSource(t, "EarningsSheets.cpp")), "hstring ClaimStatusText(std::string const& status)")
+	body := functionBody(StripComments(ReadAppSource(t, "EarningsSheets.cpp")), "hstring ClaimStatusText(std::string const& status)")
 	if !strings.HasSuffix(strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(body), "}")), "return H(status);") {
 		t.Errorf("ClaimStatusText does not end with the raw status:\n%s", body)
 	}
@@ -93,17 +93,17 @@ func TestClaimStatusUnknownReadsItself(t *testing.T) {
 // The line under the unclaimed total (the claim dialog and the Earnings
 // tile) counts the claimable epochs, and says so.
 func TestClaimCountUnderTheUnclaimedTotalSaysClaimableEpochs(t *testing.T) {
-	if got := reswValue(t, repositoryRoot(t), "en", "claim_across_epochs"); got != "Claimable epochs: {}" {
+	if got := ReswValue(t, RepositoryRoot(t), "en", "claim_across_epochs"); got != "Claimable epochs: {}" {
 		t.Errorf("claim_across_epochs reads %q, want Claimable epochs: {}", got)
 	}
-	sheets := stripComments(readAppSource(t, "EarningsSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "EarningsSheets.cpp"))
 	if n := strings.Count(sheets, `urnw::Format("claim_across_epochs", static_cast<int64_t>(progress_->CaptionCount()))`); n != 2 {
 		t.Errorf("the claim dialog formats claim_across_epochs with CaptionCount() %d times, want 2 (Build and ApplyState)", n)
 	}
 	// the dialog's epochs are its progress's, which the page holds while a
 	// claim is in flight (snpayout::ClaimAlphaProgress): the claimable ones,
 	// and during a claim the ones it sends, as the figure is its press's
-	presentation := stripComments(readAppSource(t, "SnPayoutPresentation.cpp"))
+	presentation := StripComments(ReadAppSource(t, "SnPayoutPresentation.cpp"))
 	count := functionBody(presentation, "size_t ClaimAlphaProgress::ClaimableCount() const")
 	if !strings.Contains(count, `if (row.claim.status == "claimable" && row.state != Row::State::Confirmed) ++count;`) {
 		t.Errorf("ClaimableCount does not count the claimable rows:\n%s", count)
@@ -112,7 +112,7 @@ func TestClaimCountUnderTheUnclaimedTotalSaysClaimableEpochs(t *testing.T) {
 	if !strings.Contains(caption, "return sending_ ? epochs_.size() : ClaimableCount();") {
 		t.Errorf("CaptionCount is not the press's epochs during a claim and the claimable ones otherwise:\n%s", caption)
 	}
-	wallet := stripComments(readAppSource(t, "WalletPage.cpp"))
+	wallet := StripComments(ReadAppSource(t, "WalletPage.cpp"))
 	for _, want := range []string{
 		`if (claim.status == "claimable") ++claimable;`,
 		`urnw::Format("claim_across_epochs", static_cast<int64_t>(claimable))`,
@@ -127,18 +127,18 @@ func TestClaimCountUnderTheUnclaimedTotalSaysClaimableEpochs(t *testing.T) {
 }
 
 func TestClaimStatusAndCountAreTranslatedInEveryLocale(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	entries, err := os.ReadDir(filepath.Join(root, "app", "src", "App", "Strings"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, name := range []string{"sn_status_not_finalized", "claim_across_epochs"} {
-		english := reswValue(t, root, "en", name)
+		english := ReswValue(t, root, "en", name)
 		for _, entry := range entries {
 			if !entry.IsDir() || entry.Name() == "en" {
 				continue
 			}
-			value := reswValue(t, root, entry.Name(), name)
+			value := ReswValue(t, root, entry.Name(), name)
 			if value == "" {
 				t.Errorf("%s/Resources.resw has no %s", entry.Name(), name)
 			} else if value == english {

@@ -14,7 +14,7 @@ import (
 // tests in the sdk. Windows already showed "-", from its own flag
 // (claimsRead_) beside a bare total; the tile now draws the sdk's unknown.
 func TestClaimsTotalIsTheSdks(t *testing.T) {
-	page := stripComments(readAppSource(t, "WalletPage.cpp"))
+	page := StripComments(ReadAppSource(t, "WalletPage.cpp"))
 	apply := functionBody(page, "void WalletPage::ApplyClaims(")
 	if apply == "" {
 		t.Fatal("WalletPage.cpp: no WalletPage::ApplyClaims")
@@ -32,7 +32,7 @@ func TestClaimsTotalIsTheSdks(t *testing.T) {
 	if unknown < 0 || dash < unknown {
 		t.Error(`ApplyClaims does not draw the sdk's unknown total as "-"`)
 	}
-	header := stripComments(readAppSource(t, "WalletPage.h"))
+	header := StripComments(ReadAppSource(t, "WalletPage.h"))
 	if !strings.Contains(header, "urnet::SnClaimsTotal claimsTotal_{};") {
 		t.Error("WalletPage.h does not hold the sdk's total")
 	}
@@ -49,7 +49,7 @@ func TestClaimsTotalIsTheSdks(t *testing.T) {
 // coordinator: no app blanks it during a re-read; the sdk's
 // SnClaimsTotalReadStarted)
 func TestClaimsTotalRereadKeepsTheTotal(t *testing.T) {
-	page := stripComments(readAppSource(t, "WalletPage.cpp"))
+	page := StripComments(ReadAppSource(t, "WalletPage.cpp"))
 	load := functionBody(page, "void WalletPage::LoadClaims(")
 	started := strings.Index(load, "const uint32_t read = v1Reads_.Start();")
 	kept := strings.Index(load, "claimsTotal_ = urnet::snClaimsTotalReadStarted(claimsTotal_).value_or(urnet::SnClaimsTotal{});")

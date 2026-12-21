@@ -19,11 +19,12 @@ import (
 
 // Compile and run the spec (app/tools/network-menu-tests.cpp).
 func TestNetworkMenu(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("network menu tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	program := filepath.Join(t.TempDir(), "network-menu-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
 		"-I"+filepath.Join(root, "app", "src", "App"),
@@ -36,43 +37,9 @@ func TestNetworkMenu(t *testing.T) {
 	} else {
 		t.Logf("%s", output)
 	}
-	project := readAppSource(t, "App.vcxproj")
+	project := ReadAppSource(t, "App.vcxproj")
 	if !strings.Contains(project, `<ClInclude Include="NetworkMenuPresentation.h" />`) {
 		t.Error("App.vcxproj does not list NetworkMenuPresentation.h")
-	}
-}
-
-// The presentation spells the sdk's values itself; they must be the sdk's.
-// Skipped with no urnetwork_sdk.hpp that has the network menu around.
-func TestNetworkMenuSpellsTheSdksValues(t *testing.T) {
-	header := sdkHeaderWith(t, "NetworkMenuViewController")
-	presentation := readAppSource(t, "NetworkMenuPresentation.h")
-	for _, pair := range [][2]string{
-		{"NetworkMenuErrorSignInRequired", "kErrorSignInRequired"},
-		{"NetworkMenuListenersUnavailable", "kListenersUnavailable"},
-		{"NetworkMenuListenersLoading", "kListenersLoading"},
-		{"NetworkMenuListenersReviewInApp", "kListenersReviewInApp"},
-		{"NetworkMenuListenersShown", "kListenersShown"},
-		{"NetworkMenuListenersFailed", "kListenersFailed"},
-		{"NetworkMenuBadgeBlocked", "kBadgeBlocked"},
-		{"NetworkMenuBadgeSharedPort", "kBadgeSharedPort"},
-		{"NetworkMenuBadgeNotFromHere", "kBadgeNotFromHere"},
-		{"NetworkMenuBadgeNoAddress", "kBadgeNoAddress"},
-		{"NetworkMenuBadgeWaiting", "kBadgeWaiting"},
-		{"NetworkMenuBadgeOffline", "kBadgeOffline"},
-	} {
-		sdkValue := constantValue(t, "urnetwork_sdk.hpp", header, pair[0])
-		appValue := constantValue(t, "NetworkMenuPresentation.h", presentation, pair[1])
-		if sdkValue != appValue {
-			t.Errorf("NetworkMenuPresentation.h: %s is %q, the sdk's %s is %q", pair[1], appValue, pair[0], sdkValue)
-		}
-	}
-	for _, want := range []string{"NetworkMenuViewController openNetworkMenuViewController() const;",
-		"void menuOpened() const;", "void menuClosed() const;",
-		"std::optional<NetworkMenuSnapshot> getSnapshot() const;"} {
-		if !strings.Contains(header, want) {
-			t.Errorf("urnetwork_sdk.hpp: missing %s", want)
-		}
 	}
 }
 
@@ -83,37 +50,37 @@ func TestNetworkMenuSpellsTheSdksValues(t *testing.T) {
 // holds through its rpcs while the tray waits on the UI thread; the sign-out
 // closes it.
 func TestNetworkMenuWiring(t *testing.T) {
-	tray := stripComments(readAppSource(t, "TrayIcon.cpp"))
-	show := definitionBody(t, "TrayIcon.cpp", tray, "void TrayIcon::ShowContextMenu(")
-	provideRequireOrder(t, "ShowContextMenu", show, "cb_.onMenuOpened()", "AppendNetworkRows(menu);")
-	provideRequireOrder(t, "ShowContextMenu", show, "::TrackPopupMenu(", "cb_.onMenuClosed()")
-	provideRequire(t, "ShowContextMenu", show, "CopyToClipboard(*copyText);",
+	tray := StripComments(ReadAppSource(t, "TrayIcon.cpp"))
+	show := DefinitionBody(t, "TrayIcon.cpp", tray, "void TrayIcon::ShowContextMenu(")
+	ProvideRequireOrder(t, "ShowContextMenu", show, "cb_.onMenuOpened()", "AppendNetworkRows(menu);")
+	ProvideRequireOrder(t, "ShowContextMenu", show, "::TrackPopupMenu(", "cb_.onMenuClosed()")
+	ProvideRequire(t, "ShowContextMenu", show, "CopyToClipboard(*copyText);",
 		"case kMenuOpenApp: if (cb_.onShowWindow) cb_.onShowWindow(); break;")
-	provideRequire(t, "the tray's window procedure", tray,
+	ProvideRequire(t, "the tray's window procedure", tray,
 		"case WM_INITMENUPOPUP:", "self->OnInitMenuPopup(reinterpret_cast<HMENU>(wParam));")
-	refill := definitionBody(t, "TrayIcon.cpp", tray, "void TrayIcon::OnInitMenuPopup(")
-	provideRequireOrder(t, "OnInitMenuPopup", refill, "cb_.networkMenu()", "::DeleteMenu(popup, 0, MF_BYPOSITION);")
-	copy := definitionBody(t, "TrayIcon.cpp", tray, "bool TrayIcon::CopyToClipboard(")
-	provideRequire(t, "CopyToClipboard", copy, "::OpenClipboard(hwnd_)",
+	refill := DefinitionBody(t, "TrayIcon.cpp", tray, "void TrayIcon::OnInitMenuPopup(")
+	ProvideRequireOrder(t, "OnInitMenuPopup", refill, "cb_.networkMenu()", "::DeleteMenu(popup, 0, MF_BYPOSITION);")
+	copy := DefinitionBody(t, "TrayIcon.cpp", tray, "bool TrayIcon::CopyToClipboard(")
+	ProvideRequire(t, "CopyToClipboard", copy, "::OpenClipboard(hwnd_)",
 		"::SetClipboardData(CF_UNICODETEXT, memory)", "::GlobalFree(memory);", "::CloseClipboard();")
 
-	source := sdkHostSource(t)
+	source := SdkHostSource(t)
 	for _, signature := range []string{"void SdkHost::NetworkMenuOpened() {",
 		"void SdkHost::NetworkMenuClosed() {", "void SdkHost::CloseNetworkMenu() {",
 		"networkmenu::Snapshot SdkHost::NetworkMenu() {"} {
-		body := definitionBody(t, "SdkHost.cpp", source, signature)
-		provideRequire(t, signature, body, "std::scoped_lock lock(networkMenuMutex_);")
+		body := DefinitionBody(t, "SdkHost.cpp", source, signature)
+		ProvideRequire(t, signature, body, "std::scoped_lock lock(networkMenuMutex_);")
 		requireNone(t, signature, body, "lock(mutex_)", "Locked(")
 	}
-	opened := definitionBody(t, "SdkHost.cpp", source, "void SdkHost::NetworkMenuOpened() {")
-	provideRequireOrder(t, "NetworkMenuOpened", opened, "if (!IsLoggedIn() || !apiReady()) {", "CloseNetworkMenu();")
-	provideRequireOrder(t, "NetworkMenuOpened", opened, "networkMenuVc_.emplace(api().openNetworkMenuViewController());",
+	opened := DefinitionBody(t, "SdkHost.cpp", source, "void SdkHost::NetworkMenuOpened() {")
+	ProvideRequireOrder(t, "NetworkMenuOpened", opened, "if (!IsLoggedIn() || !apiReady()) {", "CloseNetworkMenu();")
+	ProvideRequireOrder(t, "NetworkMenuOpened", opened, "networkMenuVc_.emplace(api().openNetworkMenuViewController());",
 		"networkMenuVc_->menuOpened();")
-	logout := definitionBody(t, "SdkHost.cpp", source, "void SdkHost::Logout() {")
-	provideRequireOrder(t, "Logout", logout, "loggedIn_.store(false, std::memory_order_release);", "CloseNetworkMenu();")
+	logout := DefinitionBody(t, "SdkHost.cpp", source, "void SdkHost::Logout() {")
+	ProvideRequireOrder(t, "Logout", logout, "loggedIn_.store(false, std::memory_order_release);", "CloseNetworkMenu();")
 
-	controller := stripComments(readAppSource(t, "AppController.cpp"))
-	provideRequire(t, "AppController", controller,
+	controller := StripComments(ReadAppSource(t, "AppController.cpp"))
+	ProvideRequire(t, "AppController", controller,
 		"cb.networkMenu = [this] { return networkmenu::MenuOf(sdk_.NetworkMenu(), NetworkMenuText()); };",
 		"cb.onMenuOpened = [this] { sdk_.NetworkMenuOpened(); };",
 		"cb.onMenuClosed = [this] { sdk_.NetworkMenuClosed(); };")

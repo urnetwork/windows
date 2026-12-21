@@ -17,7 +17,7 @@ import (
 // every comment blanked.
 
 func TestConnectSelectionIsReadOnTheWorker(t *testing.T) {
-	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	page := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
 	toggle := functionBody(page, "void ConnectPage::OnConnectToggle(")
 	if toggle == "" {
 		t.Fatal("ConnectPage::OnConnectToggle is missing")
@@ -36,14 +36,14 @@ func TestConnectSelectionIsReadOnTheWorker(t *testing.T) {
 		t.Error("ConnectPage::OnConnectToggle: the press does not connect through ConnectSelected after its optimistic state")
 	}
 
-	app := stripComments(readAppSource(t, "AppController.cpp"))
+	app := StripComments(ReadAppSource(t, "AppController.cpp"))
 	observe := functionBody(app, "void AppController::ObserveBalanceRecovery(")
 	quitForbid(t, "AppController::ObserveBalanceRecovery", observe,
 		"it takes mutex_ on the UI thread, behind a whole connect", "SelectedLocation(")
 	quitRequireSequence(t, "AppController::ObserveBalanceRecovery's rebuild", observe,
 		regexp.QuoteMeta("sdk_.RetryRefusedConnect([this] { sdk_.ConnectSelected(); });"))
 
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	entry := functionBody(host, "void SdkHost::ConnectSelected(")
 	quitRequireSequence(t, "SdkHost::ConnectSelected", entry,
 		regexp.QuoteMeta(`AdmitStartConnect(urnet::ConnectGestureConnectButton, "connect (selection)",`)+`\s*`+
@@ -62,7 +62,7 @@ func TestConnectSelectionIsReadOnTheWorker(t *testing.T) {
 
 	// a Selected request is a connect to the gesture table, the sign-out
 	// fence and the exit drain
-	header := stripComments(readAppSource(t, "SdkHost.h"))
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
 	for _, row := range []string{
 		"case ConnectKind::Selected:      return signoutfence::Work::Connect;",
 		"case ConnectKind::Selected:      return gesture::Gesture::Connect;",

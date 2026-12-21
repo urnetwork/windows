@@ -4,7 +4,6 @@ package tests
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -21,35 +20,6 @@ import (
 // The installer's firewall extension namespace (Package.wxs xmlns:fw).
 const hotspotProxyFirewallNamespace = "http://wixtoolset.org/schemas/v4/wxs/firewall"
 
-// Compile the hotspot proxy spec (app/tools/hotspot-proxy-tests.cpp,
-// header-only). extra adds compiler arguments ahead of the source.
-func buildHotspotProxyTests(t *testing.T, extra ...string) string {
-	t.Helper()
-	compiler, err := exec.LookPath("c++")
-	if err != nil {
-		t.Fatal("hotspot proxy tests require a C++20 compiler: ", err)
-	}
-	root := repositoryRoot(t)
-	program := filepath.Join(t.TempDir(), "hotspot-proxy-tests")
-	arguments := []string{"-std=c++20", "-Wall", "-Wextra", "-Werror",
-		"-I" + filepath.Join(root, "app", "src", "App")}
-	arguments = append(arguments, extra...)
-	arguments = append(arguments, filepath.Join(root, "app", "tools", "hotspot-proxy-tests.cpp"), "-o", program)
-	if output, err := exec.Command(compiler, arguments...).CombinedOutput(); err != nil {
-		t.Fatalf("build hotspot proxy tests: %v\n%s", err, output)
-	}
-	return program
-}
-
-func runHotspotProxyTests(t *testing.T, program string) {
-	t.Helper()
-	if output, err := exec.Command(program).CombinedOutput(); err != nil {
-		t.Fatalf("hotspot proxy: %v\n%s", err, output)
-	} else {
-		t.Logf("%s", output)
-	}
-}
-
 // The switch, the line for each error id, the addresses and the credentials,
 // Copy connection details and its text, and New password, for no session, an
 // older service, off, waiting for a hotspot, listening, a failed listen and a
@@ -58,33 +28,8 @@ func runHotspotProxyTests(t *testing.T, program string) {
 // devices, the notify switch, what can act when); a device's pages, where only
 // the confirmation disconnects; and the join notification, once per join.
 func TestHotspotProxyPresentation(t *testing.T) {
-	runHotspotProxyTests(t, buildHotspotProxyTests(t))
-}
-
-// The same spec on the generated header's urnet:: structs, parsed through their
-// json, with the mirrored ids held to the header's, and the calls SdkHost.cpp
-// makes on the sheet's ProxyViewController and the session's device compiled
-// against the header (SdkHostCalls; SdkHost cannot be built off Windows). The
-// header is git-ignored (URNETWORK_SDK_INCLUDE names a directory) and needs
-// nlohmann/json, so a host without them skips this, and so does a copy from
-// before the proxy's devices.
-func TestHotspotProxyPresentationAgainstSdkHeader(t *testing.T) {
-	root := repositoryRoot(t)
-	sdkDir := sdkHeaderDirWith(t, root, "class ProxyViewController final")
-	if sdkDir == "" {
-		t.Skip("no urnetwork_sdk.hpp with the hotspot proxy's devices (set URNETWORK_SDK_INCLUDE)")
-	}
-	jsonDir, found := jsonIncludeDir(root)
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
-	// System includes: the generated wrapper does not build with -Wextra -Werror.
-	extra := []string{"-DURNW_HOTSPOT_PROXY_TESTS_SDK", "-isystem", sdkDir}
-	if jsonDir != "" {
-		extra = append(extra, "-isystem", jsonDir)
-	}
-	t.Logf("against %s", filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
-	runHotspotProxyTests(t, buildHotspotProxyTests(t, extra...))
+	t.Parallel()
+	RunHotspotProxyTests(t, BuildHotspotProxyTests(t))
 }
 
 // Every device that can serve the app's rpc runs a hotspot proxy from the
@@ -94,7 +39,7 @@ func TestHotspotProxyPresentationAgainstSdkHeader(t *testing.T) {
 // handoff. The log upload's device never serves the rpc and runs none.
 func TestHotspotProxyServiceWiring(t *testing.T) {
 	source := tunnelControllerSource(t)
-	start := definitionBody(t, "TunnelController.cpp", source,
+	start := DefinitionBody(t, "TunnelController.cpp", source,
 		"proto::TunnelStatus TunnelController::StartLocked(")
 	quitRequireSequence(t, "StartLocked", start,
 		regexp.QuoteMeta("device_ = std::make_unique<urnet::DeviceLocal>(NewDeviceLocked("),
@@ -104,14 +49,14 @@ func TestHotspotProxyServiceWiring(t *testing.T) {
 	if count := strings.Count(start, "startHotspotProxy()"); count != 1 {
 		t.Errorf("StartLocked starts a hotspot proxy %d times, want once, for the device it makes", count)
 	}
-	provider := definitionBody(t, "TunnelController.cpp", source, "bool TunnelController::StartProvider(")
+	provider := DefinitionBody(t, "TunnelController.cpp", source, "bool TunnelController::StartProvider(")
 	// the steps after the device is made; the same-device branch above it
 	// applies the policy and the mode to a device that has its proxy already
 	quitRequireSequence(t, "StartProvider", provider,
 		regexp.QuoteMeta("providerDevice_ = std::make_unique<urnet::DeviceLocal>("),
 		regexp.QuoteMeta("providerDevice_->startHotspotProxy();"),
 		regexp.QuoteMeta(`step = "provider transport policy";`))
-	upload := definitionBody(t, "TunnelController.cpp", source,
+	upload := DefinitionBody(t, "TunnelController.cpp", source,
 		"TunnelController::LogUploadResult TunnelController::UploadLogs(")
 	requireNone(t, "UploadLogs", upload, "startHotspotProxy(")
 	if count := strings.Count(source, "startHotspotProxy()"); count != 2 {
@@ -132,7 +77,7 @@ func TestHotspotProxyServiceWiring(t *testing.T) {
 // controller, and every write goes through it on the write worker, never under
 // mutex_.
 func TestHotspotProxySdkHostWiring(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	// the controller is the sheet's one source and its one writer
 	requireNone(t, "SdkHost.cpp", host,
 		"addHotspotProxyStatusChangeListener(", "getHotspotProxyStatus(", "setHotspotProxyEnabled(",
@@ -140,34 +85,34 @@ func TestHotspotProxySdkHostWiring(t *testing.T) {
 		"allowHotspotProxyDevice(", "setHotspotProxyDeviceLabel(", "getHotspotProxyDevices(",
 		"PublishHotspotProxyStatus", "hotspotProxyFeedOpen_")
 
-	shown := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SetProxyDevicesShown(bool shown) {")
+	shown := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::SetProxyDevicesShown(bool shown) {")
 	quitRequireSequence(t, "SdkHost::SetProxyDevicesShown", shown,
 		regexp.QuoteMeta("proxyDevicesShown_.store(shown);"),
 		regexp.QuoteMeta("if (!shown) TakeProxyDevicesLink();"),
 		regexp.QuoteMeta("proxyDevicesOpener_.Request();"))
 	// a link waits for the controller, which the opener hands it to
 	quitRequireSequence(t, "SdkHost::OpenHotspotProxyLink",
-		definitionBody(t, "SdkHost.cpp", host, "void SdkHost::OpenHotspotProxyLink(const std::string& link) {"),
+		DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::OpenHotspotProxyLink(const std::string& link) {"),
 		regexp.QuoteMeta("std::scoped_lock lock(proxyDevicesLinkMutex_);"),
 		regexp.QuoteMeta("proxyDevicesLink_ = link;"),
 		regexp.QuoteMeta("proxyDevicesOpener_.Request();"))
 	// Windows' answer for the app's toasts, to the controller, which decides
 	quitRequireSequence(t, "SdkHost::ReportHotspotProxyNotificationsAllowed",
-		definitionBody(t, "SdkHost.cpp", host, "void SdkHost::ReportHotspotProxyNotificationsAllowed() {"),
+		DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::ReportHotspotProxyNotificationsAllowed() {"),
 		regexp.QuoteMeta("const bool allowed = ReengageNotificationsPermitted();"),
 		regexp.QuoteMeta("PostProxyWrite("),
 		regexp.QuoteMeta("controller.setSystemNotificationsAllowed(allowed);"))
 	quitForbid(t, "SdkHost::SetProxyDevicesShown", shown,
 		"the UI thread calls it, and a bring-up holds mutex_ for seconds", "mutex_")
 
-	apply := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::ApplyProxyDevicesShownOnWorker() {")
+	apply := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::ApplyProxyDevicesShownOnWorker() {")
 	quitRequireSequence(t, "SdkHost::ApplyProxyDevicesShownOnWorker", apply,
 		regexp.QuoteMeta("std::scoped_lock lock(mutex_);"),
 		regexp.QuoteMeta("if (proxyDevicesShown_.load() && presentationActive_ && device_) {"),
 		regexp.QuoteMeta("OpenProxyDevicesLocked();"),
 		`CloseProxyDevicesLocked\(\s*!device_\);`)
 
-	open := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::OpenProxyDevicesLocked() {")
+	open := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::OpenProxyDevicesLocked() {")
 	quitRequireSequence(t, "SdkHost::OpenProxyDevicesLocked", open,
 		regexp.QuoteMeta("if (!device_) return;"),
 		regexp.QuoteMeta("const bool notificationsAllowed = ReengageNotificationsPermitted();"),
@@ -186,7 +131,7 @@ func TestHotspotProxySdkHostWiring(t *testing.T) {
 		regexp.QuoteMeta("if (!link.empty()) controller->openLink(link);"),
 		regexp.QuoteMeta("PublishProxyDevices(*controller, generation);"))
 
-	closeBody := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::CloseProxyDevicesLocked(bool noSession) {")
+	closeBody := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::CloseProxyDevicesLocked(bool noSession) {")
 	quitRequireSequence(t, "SdkHost::CloseProxyDevicesLocked", closeBody,
 		regexp.QuoteMeta("proxyDevicesGeneration_.fetch_add(1);"),
 		regexp.QuoteMeta("proxyDevicesSub_.reset();"),
@@ -198,7 +143,7 @@ func TestHotspotProxySdkHostWiring(t *testing.T) {
 		regexp.QuoteMeta("std::scoped_lock publishLock(proxyDevicesPublishMutex_);"),
 		regexp.QuoteMeta("if (onProxyDevices_) onProxyDevices_(std::nullopt);"))
 
-	publish := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::PublishProxyDevices(")
+	publish := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::PublishProxyDevices(")
 	quitRequireSequence(t, "SdkHost::PublishProxyDevices", publish,
 		regexp.QuoteMeta("std::scoped_lock publishLock(proxyDevicesPublishMutex_);"),
 		regexp.QuoteMeta("if (generation != proxyDevicesGeneration_.load()) return;"),
@@ -222,26 +167,26 @@ func TestHotspotProxySdkHostWiring(t *testing.T) {
 
 	// the drawer reopens it under a sheet that still shows; the presentation's
 	// close closes it before a teardown drops the device
-	subscribe := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SubscribeDrawer() {")
-	provideRequire(t, "SdkHost::SubscribeDrawer", subscribe,
+	subscribe := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::SubscribeDrawer() {")
+	ProvideRequire(t, "SdkHost::SubscribeDrawer", subscribe,
 		"if (proxyDevicesShown_.load()) OpenProxyDevicesLocked();")
-	closePresentation := definitionBody(t, "SdkHost.cpp", host,
+	closePresentation := DefinitionBody(t, "SdkHost.cpp", host,
 		"void SdkHost::ClosePresentationLocked(bool sessionEnding) {")
 	quitRequireSequence(t, "SdkHost::ClosePresentationLocked", closePresentation,
 		regexp.QuoteMeta("CloseDnsLookupsLocked();"),
 		`CloseProxyDevicesLocked\(\s*sessionEnding \|\| !device_\);`)
-	teardown := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {")
+	teardown := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {")
 	quitRequireSequence(t, "SdkHost::TeardownSessionLocked", teardown,
 		`ClosePresentationLocked\(\s*true\);`, regexp.QuoteMeta("device_.reset();"))
 	// stopped above mutex_ with the other workers whose job takes it
 	for _, signature := range []string{"SdkHost::~SdkHost() {", "void SdkHost::QuitInOrder("} {
-		quitRequireSequence(t, signature, definitionBody(t, "SdkHost.cpp", host, signature),
+		quitRequireSequence(t, signature, DefinitionBody(t, "SdkHost.cpp", host, signature),
 			regexp.QuoteMeta("proxyDevicesOpener_.Stop();"), regexp.QuoteMeta("writer_.Stop();"))
 	}
 
 	// every write: on the write worker, through a reference to the controller,
 	// never under mutex_, which a bring-up holds
-	write := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::PostProxyWrite(")
+	write := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::PostProxyWrite(")
 	quitRequireSequence(t, "SdkHost::PostProxyWrite", write,
 		regexp.QuoteMeta("PostWrite(what, [this, what, write = std::move(write)] {"),
 		regexp.QuoteMeta("const auto controller = ProxyController();"),
@@ -265,8 +210,8 @@ func TestHotspotProxySdkHostWiring(t *testing.T) {
 		quitForbid(t, signature, body, "a write runs on the write worker", "lock(mutex_)")
 	}
 
-	header := stripComments(readAppSource(t, "SdkHost.h"))
-	provideRequire(t, "SdkHost.h", header,
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
+	ProvideRequire(t, "SdkHost.h", header,
 		"urnet::HotspotProxyStatus status;",
 		"urnet::HotspotProxyDevices devices;",
 		"using ProxyDevicesHandler = std::function<void(std::optional<ProxyDevicesSnapshot>)>;",
@@ -298,12 +243,12 @@ func TestHotspotProxySdkHostWiring(t *testing.T) {
 // tray notification for each, window or not, with the two strings and the
 // device's name filtered as external text, and its click opens the window.
 func TestHotspotProxyJoinNotificationWiring(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	if count := strings.Count(host, "addHotspotProxyDeviceEventListener("); count != 1 {
 		t.Errorf("SdkHost.cpp registers %d hotspot proxy device event listeners, want 1: one per session, "+
 			"or a join is posted twice", count)
 	}
-	bootstrap := definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::BootstrapSession(")
+	bootstrap := DefinitionBody(t, "SdkHost.cpp", host, "bool SdkHost::BootstrapSession(")
 	quitRequireSequence(t, "SdkHost::BootstrapSession", bootstrap,
 		regexp.QuoteMeta("BeginProxyDeviceEvents(generation);"),
 		regexp.QuoteMeta("subs_.push_back(device_->addHotspotProxyDeviceEventListener("),
@@ -311,7 +256,7 @@ func TestHotspotProxyJoinNotificationWiring(t *testing.T) {
 		regexp.QuoteMeta("if (event) NoteProxyDeviceEvent(generation, *event);"))
 	requireNone(t, "SdkHost.cpp", host, "presentationSubs_.push_back(device_->addHotspotProxyDeviceEventListener(")
 
-	note := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::NoteProxyDeviceEvent(")
+	note := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::NoteProxyDeviceEvent(")
 	quitRequireSequence(t, "SdkHost::NoteProxyDeviceEvent", note,
 		regexp.QuoteMeta("std::scoped_lock lock(proxyDeviceEventMutex_);"),
 		regexp.QuoteMeta("if (generation == 0 || generation != proxyDeviceEventGeneration_) return;"),
@@ -320,32 +265,32 @@ func TestHotspotProxyJoinNotificationWiring(t *testing.T) {
 		regexp.QuoteMeta("if (onProxyDeviceJoined_) onProxyDeviceJoined_(std::move(*notice));"))
 	quitForbid(t, "SdkHost::NoteProxyDeviceEvent", note,
 		"the listener runs on an sdk thread while a bring-up holds mutex_", "lock(mutex_)")
-	begin := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::BeginProxyDeviceEvents(")
-	provideRequire(t, "SdkHost::BeginProxyDeviceEvents", begin,
+	begin := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::BeginProxyDeviceEvents(")
+	ProvideRequire(t, "SdkHost::BeginProxyDeviceEvents", begin,
 		"proxyDeviceEventGeneration_ = generation;", "proxyDeviceJoins_.Reset();")
-	end := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::EndProxyDeviceEvents() {")
-	provideRequire(t, "SdkHost::EndProxyDeviceEvents", end,
+	end := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::EndProxyDeviceEvents() {")
+	ProvideRequire(t, "SdkHost::EndProxyDeviceEvents", end,
 		"proxyDeviceEventGeneration_ = 0;", "proxyDeviceJoins_.Reset();")
-	teardown := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {")
+	teardown := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {")
 	quitRequireSequence(t, "SdkHost::TeardownSessionLocked", teardown,
 		regexp.QuoteMeta("EndProxyDeviceEvents();"), regexp.QuoteMeta("device_.reset();"))
 
 	app := appControllerSource(t)
-	start := definitionBody(t, "AppController.cpp", app, "void AppController::Start() {")
+	start := DefinitionBody(t, "AppController.cpp", app, "void AppController::Start() {")
 	quitRequireSequence(t, "AppController::Start", start,
 		regexp.QuoteMeta("sdk_.SetProxyDeviceJoinedHandler([this](hotspotproxy::JoinNotice notice) {"),
 		regexp.QuoteMeta("OnUi([this, notice = std::move(notice)] { OnProxyDeviceJoined(notice); });"))
 	// one route for the link: a protocol activation's (the router, after the
 	// window is raised and before the sdk's hosts) and the notification's click
-	provideRequire(t, "AppController::Start", start,
+	ProvideRequire(t, "AppController::Start", start,
 		"OpenHotspotProxyLink(proxyJoinLink_.empty() ? std::string(urnet::HotspotProxyDevicesLink) : proxyJoinLink_);")
-	deepLink := definitionBody(t, "AppController.cpp", app, "void AppController::HandleDeepLink(const std::string& url) {")
+	deepLink := DefinitionBody(t, "AppController.cpp", app, "void AppController::HandleDeepLink(const std::string& url) {")
 	quitRequireSequence(t, "AppController::HandleDeepLink", deepLink,
 		regexp.QuoteMeta("ShowWindow(nullptr);"),
 		regexp.QuoteMeta("if (OpenHotspotProxyLink(url)) return;"),
 		regexp.QuoteMeta("sdk_.HandleDeepLink(url);"))
 	quitRequireSequence(t, "AppController::OpenHotspotProxyLink",
-		definitionBody(t, "AppController.cpp", app, "bool AppController::OpenHotspotProxyLink(const std::string& link) {"),
+		DefinitionBody(t, "AppController.cpp", app, "bool AppController::OpenHotspotProxyLink(const std::string& link) {"),
 		regexp.QuoteMeta("hotspotProxyLink = urnet::parseHotspotProxyDevicesLink(link).has_value();"),
 		regexp.QuoteMeta("if (!hotspotProxyLink) return false;"),
 		regexp.QuoteMeta("OpenHotspotProxySheet(link);"),
@@ -356,11 +301,11 @@ func TestHotspotProxyJoinNotificationWiring(t *testing.T) {
 	// the window, on Settings, with the sheet shown once the window's content
 	// has a XamlRoot, and the link handed to the sheet's controller
 	quitRequireSequence(t, "AppController::OpenHotspotProxySheet",
-		definitionBody(t, "AppController.cpp", app, "void AppController::OpenHotspotProxySheet(const std::string& link) {"),
+		DefinitionBody(t, "AppController.cpp", app, "void AppController::OpenHotspotProxySheet(const std::string& link) {"),
 		regexp.QuoteMeta("ShowWindow(nullptr);"),
 		regexp.QuoteMeta("self->OpenHotspotProxySheet(link);"))
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
-	openSheet := definitionBody(t, "MainWindow.xaml.cpp", window,
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	openSheet := DefinitionBody(t, "MainWindow.xaml.cpp", window,
 		"void MainWindow::OpenHotspotProxySheet(std::string const& link) {")
 	quitRequireSequence(t, "MainWindow::OpenHotspotProxySheet", openSheet,
 		regexp.QuoteMeta("if (!Sdk().IsLoggedIn() || previewUi_) return;"),
@@ -370,27 +315,27 @@ func TestHotspotProxyJoinNotificationWiring(t *testing.T) {
 		regexp.QuoteMeta("element.Loaded(*loaded);"),
 		regexp.QuoteMeta("self->settings().OpenHotspotProxySheet(link);"),
 		`(?m)^\s+settings\(\)\.OpenHotspotProxySheet\(link\);`)
-	page := stripComments(readAppSource(t, "SettingsPage.cpp"))
+	page := StripComments(ReadAppSource(t, "SettingsPage.cpp"))
 	quitRequireSequence(t, "SettingsPage::OpenHotspotProxySheet",
-		definitionBody(t, "SettingsPage.cpp", page, "void SettingsPage::OpenHotspotProxySheet(std::string const& link) {"),
+		DefinitionBody(t, "SettingsPage.cpp", page, "void SettingsPage::OpenHotspotProxySheet(std::string const& link) {"),
 		regexp.QuoteMeta("if (w_.sheetOpen() && !hotspotProxySheet_) return;"),
 		regexp.QuoteMeta("Sdk().OpenHotspotProxyLink(link);"),
 		regexp.QuoteMeta("if (!hotspotProxySheet_) ShowHotspotProxySheet();"))
 	// back at the front, the sheet's controller hears Windows' answer again
-	provideRequire(t, "AppController::ShowWindowImpl",
-		definitionBody(t, "AppController.cpp", app, "void AppController::ShowWindowImpl("),
+	ProvideRequire(t, "AppController::ShowWindowImpl",
+		DefinitionBody(t, "AppController.cpp", app, "void AppController::ShowWindowImpl("),
 		"if (windowFocused_) sdk_.ReportHotspotProxyNotificationsAllowed();")
 	// the notification is the sdk's to decide: exactly a join whose notify is
 	// true, never from rejoin or the setting here
 	for _, name := range []string{"AppController.cpp", "SdkHost.cpp", "HotspotProxyPresentation.h"} {
-		requireNone(t, name, stripComments(readAppSource(t, name)), ".rejoin")
+		requireNone(t, name, StripComments(ReadAppSource(t, name)), ".rejoin")
 	}
-	noticeFor := functionBody(stripComments(readAppSource(t, "HotspotProxyPresentation.h")),
+	noticeFor := functionBody(StripComments(ReadAppSource(t, "HotspotProxyPresentation.h")),
 		"std::optional<JoinNotice> JoinNoticeFor(const Event& event)")
-	provideRequire(t, "hotspotproxy::JoinNoticeFor", noticeFor,
+	ProvideRequire(t, "hotspotproxy::JoinNoticeFor", noticeFor,
 		"event.event_type != kDeviceEventJoined || !event.notify")
 	requireNone(t, "hotspotproxy::JoinNoticeFor", noticeFor, "rejoin", "notify_on_join")
-	joined := definitionBody(t, "AppController.cpp", app, "void AppController::OnProxyDeviceJoined(")
+	joined := DefinitionBody(t, "AppController.cpp", app, "void AppController::OnProxyDeviceJoined(")
 	quitRequireSequence(t, "AppController::OnProxyDeviceJoined", joined,
 		regexp.QuoteMeta(`Format("hotspot_proxy_device_joined_body",`),
 		regexp.QuoteMeta("Widen(kit::SanitizeExternalDisplayText(notice.name))"),
@@ -421,21 +366,21 @@ func TestHotspotProxyJoinNotificationWiring(t *testing.T) {
 // Clipboard History. Every string it shows is the store's, in the computer's
 // wording.
 func TestHotspotProxySettingsWiring(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 
-	page := stripComments(readAppSource(t, "SettingsPage.cpp"))
-	constructor := definitionBody(t, "SettingsPage.cpp", page, "SettingsPage::SettingsPage(")
+	page := StripComments(ReadAppSource(t, "SettingsPage.cpp"))
+	constructor := DefinitionBody(t, "SettingsPage.cpp", page, "SettingsPage::SettingsPage(")
 	quitRequireSequence(t, "the hotspot proxy sheet's push", constructor,
 		regexp.QuoteMeta("Sdk().SetProxyDevicesHandler("),
 		regexp.QuoteMeta("queue.TryEnqueue("),
 		regexp.QuoteMeta("self->settings().ApplyProxyDevices(snapshot);"))
-	connections := definitionBody(t, "SettingsPage.cpp", page,
+	connections := DefinitionBody(t, "SettingsPage.cpp", page,
 		"void SettingsPage::BuildConnectionsSection(")
 	quitRequireSequence(t, "SettingsPage::BuildConnectionsSection", connections,
 		regexp.QuoteMeta(`kit::MakePaneTwoLineRowButton(Loc("hotspot_proxy"), Loc("hotspot_proxy_row_note"));`),
 		regexp.QuoteMeta("ShowHotspotProxySheet();"),
 		regexp.QuoteMeta(`Loc("use_on_tv_console_router")`))
-	show := definitionBody(t, "SettingsPage.cpp", page,
+	show := DefinitionBody(t, "SettingsPage.cpp", page,
 		"winrt::fire_and_forget SettingsPage::ShowHotspotProxySheet() {")
 	quitRequireSequence(t, "SettingsPage::ShowHotspotProxySheet", show,
 		regexp.QuoteMeta("if (w_.sheetOpen()) co_return;"),
@@ -444,17 +389,17 @@ func TestHotspotProxySettingsWiring(t *testing.T) {
 		regexp.QuoteMeta("co_await hotspotProxySheet_->Dialog().ShowAsync();"),
 		regexp.QuoteMeta("Sdk().SetProxyDevicesShown(false);"),
 		regexp.QuoteMeta("hotspotProxySheet_.reset();"))
-	apply := definitionBody(t, "SettingsPage.cpp", page, "void SettingsPage::ApplyProxyDevices(")
-	provideRequire(t, "SettingsPage::ApplyProxyDevices", apply,
+	apply := DefinitionBody(t, "SettingsPage.cpp", page, "void SettingsPage::ApplyProxyDevices(")
+	ProvideRequire(t, "SettingsPage::ApplyProxyDevices", apply,
 		"if (hotspotProxySheet_) hotspotProxySheet_->Apply(snapshot);")
-	reset := definitionBody(t, "SettingsPage.cpp", page, "void SettingsPage::ResetForSignOut() {")
-	provideRequire(t, "SettingsPage::ResetForSignOut", reset, "ApplyProxyDevices(std::nullopt);")
+	reset := DefinitionBody(t, "SettingsPage.cpp", page, "void SettingsPage::ResetForSignOut() {")
+	ProvideRequire(t, "SettingsPage::ResetForSignOut", reset, "ApplyProxyDevices(std::nullopt);")
 	requireNone(t, "SettingsPage.cpp", page, "SetHotspotProxyStatusHandler", "ApplyHotspotProxyStatus",
 		"hotspotProxyStatus_")
 
-	sheet := stripComments(readAppSource(t, "HotspotProxySheet.cpp"))
+	sheet := StripComments(ReadAppSource(t, "HotspotProxySheet.cpp"))
 	body := func(signature string) string {
-		return definitionBody(t, "HotspotProxySheet.cpp", sheet, signature)
+		return DefinitionBody(t, "HotspotProxySheet.cpp", sheet, signature)
 	}
 	quitRequireSequence(t, "HotspotProxySheet::Apply", body("void HotspotProxySheet::Apply("),
 		regexp.QuoteMeta("const std::string focusDeviceId = snapshot ? snapshot->focusDeviceId : std::string();"),
@@ -500,15 +445,15 @@ func TestHotspotProxySettingsWiring(t *testing.T) {
 		regexp.QuoteMeta("notifyToggle_.IsOn(devices_.notifyOn);"),
 		regexp.QuoteMeta("applying_ = false;"),
 		regexp.QuoteMeta("notifyToggle_.IsEnabled(devices_.notifyEnabled);"))
-	provideRequire(t, "HotspotProxySheet::WriteDeviceRow", body("void HotspotProxySheet::WriteDeviceRow("),
+	ProvideRequire(t, "HotspotProxySheet::WriteDeviceRow", body("void HotspotProxySheet::WriteDeviceRow("),
 		"H(Display(row.name))", "DetailText(row, NowUnixMillis())", "RateText(row)",
 		"drawn.rate.Visibility(Shown(row.rateShown));", "drawn.button.IsEnabled(devices_.actionsEnabled);")
-	provideRequire(t, "HotspotProxySheet::RenderDeviceRows", body("void HotspotProxySheet::RenderDeviceRows() {"),
+	ProvideRequire(t, "HotspotProxySheet::RenderDeviceRows", body("void HotspotProxySheet::RenderDeviceRows() {"),
 		"self->OnOpenDevice(deviceId);")
-	provideRequire(t, "HotspotProxySheet::RenderBlockedRows", body("void HotspotProxySheet::RenderBlockedRows() {"),
+	ProvideRequire(t, "HotspotProxySheet::RenderBlockedRows", body("void HotspotProxySheet::RenderBlockedRows() {"),
 		`Loc("hotspot_proxy_allow")`, "allow.IsEnabled(devices_.actionsEnabled);", "self->OnAllow(deviceId);")
 	// the rows' detail: the address, how long, and the usage; the rate apart
-	provideRequire(t, "HotspotProxySheet.cpp", sheet,
+	ProvideRequire(t, "HotspotProxySheet.cpp", sheet,
 		"hotspotproxy::ConnectedFor(firstSeenMillis, nowMillis)",
 		"hotspotproxy::DurationKey(duration.unit)",
 		"FormatByteCountCompact(row.bytesUp), FormatByteCountCompact(row.bytesDown)",
@@ -539,7 +484,7 @@ func TestHotspotProxySettingsWiring(t *testing.T) {
 		regexp.QuoteMeta("flow_ = hotspotproxy::OpenDevice(flow_, *row, devices_.actionsEnabled);"),
 		regexp.QuoteMeta("RenderPages();"))
 	ask := body("void HotspotProxySheet::OnAskDisconnect() {")
-	provideRequire(t, "HotspotProxySheet::OnAskDisconnect", ask, "flow_ = hotspotproxy::AskDisconnect(flow_);")
+	ProvideRequire(t, "HotspotProxySheet::OnAskDisconnect", ask, "flow_ = hotspotproxy::AskDisconnect(flow_);")
 	requireNone(t, "HotspotProxySheet::OnAskDisconnect", ask, "sdk_.")
 	quitRequireSequence(t, "HotspotProxySheet::OnConfirmDisconnect", body("void HotspotProxySheet::OnConfirmDisconnect() {"),
 		regexp.QuoteMeta("const hotspotproxy::Answer answer = hotspotproxy::ConfirmDisconnect(flow_);"),
@@ -549,7 +494,7 @@ func TestHotspotProxySettingsWiring(t *testing.T) {
 		t.Errorf("HotspotProxySheet.cpp disconnects in %d places, want 1: the confirmation's answer", count)
 	}
 	back := body("void HotspotProxySheet::OnBack() {")
-	provideRequire(t, "HotspotProxySheet::OnBack", back, "flow_ = hotspotproxy::Back(flow_);")
+	ProvideRequire(t, "HotspotProxySheet::OnBack", back, "flow_ = hotspotproxy::Back(flow_);")
 	requireNone(t, "HotspotProxySheet::OnBack", back, "sdk_.")
 	quitRequireSequence(t, "HotspotProxySheet::OnRename", body("void HotspotProxySheet::OnRename() {"),
 		regexp.QuoteMeta("hotspotproxy::Rename(flow_, Narrow(nameBox_.Text()))"),
@@ -591,7 +536,7 @@ func TestHotspotProxySettingsWiring(t *testing.T) {
 		regexp.QuoteMeta("ShowCopied(true);"))
 	quitForbid(t, "HotspotProxySheet::Copy", copyBody,
 		"the credentials would enter Clipboard History and the cloud clipboard", "Clipboard::SetContent(")
-	provideRequire(t, "HotspotProxySheet.cpp", sheet,
+	ProvideRequire(t, "HotspotProxySheet.cpp", sheet,
 		`MakeSheet(root, Loc("hotspot_proxy"));`,
 		`Row(form, Loc("hotspot_proxy_share"), hstring{}, shareToggle_);`,
 		`Supporting(form, Loc("hotspot_proxy_description_computer"));`,
@@ -620,7 +565,7 @@ func TestHotspotProxySettingsWiring(t *testing.T) {
 		regexp.QuoteMeta("const bool shown = devices_.notificationsBlockedShown;"),
 		regexp.QuoteMeta("notificationsBlockedText_.Visibility(visibility);"),
 		regexp.QuoteMeta("notificationSettingsButton_.Visibility(visibility);"))
-	provideRequire(t, "HotspotProxySheet::RenderDevices", body("void HotspotProxySheet::RenderDevices() {"),
+	ProvideRequire(t, "HotspotProxySheet::RenderDevices", body("void HotspotProxySheet::RenderDevices() {"),
 		"RenderNotificationsBlocked();")
 	quitRequireSequence(t, "the sheet's tick", body("void HotspotProxySheet::Build("),
 		regexp.QuoteMeta("durationTimer_.Tick("),
@@ -632,7 +577,7 @@ func TestHotspotProxySettingsWiring(t *testing.T) {
 		regexp.QuoteMeta("winrt::Windows::System::Launcher::LaunchUriAsync("),
 		regexp.QuoteMeta(`winrt::Windows::Foundation::Uri(L"ms-settings:notifications")`))
 
-	project := readAppSource(t, "App.vcxproj")
+	project := ReadAppSource(t, "App.vcxproj")
 	for _, item := range []string{`<ClCompile Include="HotspotProxySheet.cpp" />`,
 		`<ClInclude Include="HotspotProxySheet.h" />`, `<ClInclude Include="HotspotProxyPresentation.h" />`} {
 		if !strings.Contains(project, item) {
@@ -670,7 +615,7 @@ func TestHotspotProxySettingsWiring(t *testing.T) {
 		"provider_connected_duration_minutes":        "{}m",
 		"provider_connected_duration_hours":          "{0}h {1}m",
 	} {
-		if got := reswValue(t, root, "en", key); got != want {
+		if got := ReswValue(t, root, "en", key); got != want {
 			t.Errorf("en resw %s = %q, want %q", key, got, want)
 		}
 	}
@@ -681,7 +626,7 @@ func TestHotspotProxySettingsWiring(t *testing.T) {
 // urnetworkd.exe from the local subnet on every profile, and nothing more: a
 // failure to add them never fails the install.
 func TestHotspotProxyFirewallRules(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	packageXML := parseXML(t, filepath.Join(root, "app", "installer", "Package.wxs"))
 	serviceExe := findByID(packageXML.descendants(wixNamespace, "Component"), "ServiceExe")
 	if serviceExe == nil {

@@ -7,12 +7,6 @@ import (
 	"testing"
 )
 
-// lf makes a source file's line endings LF: a Windows checkout has CRLF, and
-// definitionBody finds a definition's end by its closing brace in column 0.
-func lf(source string) string {
-	return strings.ReplaceAll(source, "\r\n", "\n")
-}
-
 // A browser handoff must surface the window. Measured live: after a real
 // "Open URnetwork?" the login page had laid its sign-in error out on screen
 // inside a window that stayed BEHIND the browser for as long as anyone watched -
@@ -35,8 +29,8 @@ func lf(source string) string {
 // the z-order fallback can serve). Pinned so it is not removed as "redundant"
 // without that being decided.
 func TestSecondLaunchHandsTheForegroundRightToTheRunningInstance(t *testing.T) {
-	source := stripLineComments(lf(readAppSource(t, "main.cpp")))
-	redirect := definitionBody(t, "main.cpp", source, "urnw::instance::RedirectAttempt Launcher::Redirect() {")
+	source := stripLineComments(Lf(ReadAppSource(t, "main.cpp")))
+	redirect := DefinitionBody(t, "main.cpp", source, "urnw::instance::RedirectAttempt Launcher::Redirect() {")
 	allowAt := strings.Index(redirect, "::AllowSetForegroundWindow(")
 	redirectAt := strings.Index(redirect, "RedirectActivationToAsync(")
 	if allowAt < 0 {
@@ -54,8 +48,8 @@ func TestSecondLaunchHandsTheForegroundRightToTheRunningInstance(t *testing.T) {
 // never requests the foreground, so without shell::RaiseToFront the window stays
 // under the browser whatever rights the process holds.
 func TestShowWindowRaisesTheWindowAfterActivate(t *testing.T) {
-	source := stripLineComments(lf(readAppSource(t, "AppController.cpp")))
-	show := definitionBody(t, "AppController.cpp", source, "void AppController::ShowWindowImpl(")
+	source := stripLineComments(Lf(ReadAppSource(t, "AppController.cpp")))
+	show := DefinitionBody(t, "AppController.cpp", source, "void AppController::ShowWindowImpl(")
 	activateAt := strings.Index(show, "window_.Activate()")
 	raiseAt := strings.Index(show, "shell::RaiseToFront(")
 	if activateAt < 0 || raiseAt < 0 || raiseAt < activateAt {
@@ -69,8 +63,8 @@ func TestShowWindowRaisesTheWindowAfterActivate(t *testing.T) {
 // pass on (measured with a Task Scheduler launch: error 5, the lock refuses, the
 // toggle puts the window in front in 184 ms while the browser keeps the focus).
 func TestRaiseToFrontFallsBackToTheZOrderWhenTheForegroundIsRefused(t *testing.T) {
-	source := stripLineComments(lf(readAppSource(t, "WindowShell.cpp")))
-	raise := definitionBody(t, "WindowShell.cpp", source, "bool RaiseToFront(")
+	source := stripLineComments(Lf(ReadAppSource(t, "WindowShell.cpp")))
+	raise := DefinitionBody(t, "WindowShell.cpp", source, "bool RaiseToFront(")
 	foregroundAt := strings.Index(raise, "::SetForegroundWindow(")
 	topmostAt := strings.Index(raise, "HWND_TOPMOST")
 	notTopmostAt := strings.Index(raise, "HWND_NOTOPMOST")
@@ -93,7 +87,7 @@ func TestRaiseToFrontFallsBackToTheZOrderWhenTheForegroundIsRefused(t *testing.T
 // flow's answer to the page must drop it first (bridge::IsSuperseded, the seam
 // WalletPage uses - a click counter would also drop genuine late results).
 func TestLoginSignInCallbacksDropSupersededAnswers(t *testing.T) {
-	source := stripLineComments(lf(readAppSource(t, "LoginPage.cpp")))
+	source := stripLineComments(Lf(ReadAppSource(t, "LoginPage.cpp")))
 	applied := strings.Count(source, "ApplyWalletSignInResult(r)")
 	dropped := strings.Count(source, "SupersededAnswer(r)")
 	if applied < 3 {
@@ -113,12 +107,12 @@ func TestLoginSignInCallbacksDropSupersededAnswers(t *testing.T) {
 // resurfaces on every later show, on whichever step the user is on by then, and
 // force-scrolls the page to it.
 func TestStandingAuthErrorIsReplayedOnlyUntilDelivered(t *testing.T) {
-	source := stripLineComments(lf(readAppSource(t, "AppController.cpp")))
-	reconcile := definitionBody(t, "AppController.cpp", source, "void AppController::ReconcileWindowPresentation(")
+	source := stripLineComments(Lf(ReadAppSource(t, "AppController.cpp")))
+	reconcile := DefinitionBody(t, "AppController.cpp", source, "void AppController::ReconcileWindowPresentation(")
 	if !strings.Contains(reconcile, "authErrorUndelivered_ ? authError_") {
 		t.Fatal("ReconcileWindowPresentation must replay the standing auth error only while it is undelivered (authErrorUndelivered_)")
 	}
-	push := definitionBody(t, "AppController.cpp", source, "void AppController::OnAuthState(")
+	push := DefinitionBody(t, "AppController.cpp", source, "void AppController::OnAuthState(")
 	if !strings.Contains(push, "authErrorUndelivered_ = !error.empty()") ||
 		!strings.Contains(push, "authErrorUndelivered_ = false") {
 		t.Fatal("OnAuthState must mark a new error undelivered and clear the mark when a presented window has taken it")

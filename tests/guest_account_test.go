@@ -42,11 +42,12 @@ func functionBody(source string, signature string) string {
 // still a guest, and the conversion adds a sign-in to the guest's own network,
 // refreshes, sends and checks the code, and never signs out.
 func TestGuestConversion(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("guest conversion tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	program := filepath.Join(t.TempDir(), "guest-conversion-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
 		"-I"+filepath.Join(root, "app", "src", "App"),
@@ -69,7 +70,7 @@ func TestGuestConversion(t *testing.T) {
 // Who is a guest includes the server's `guest`, since a refreshed jwt has lost
 // its GuestMode claim.
 func TestLegacyGuestAccountFlow(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	appDir := filepath.Join(root, "app", "src", "App")
 	read := func(name string) string {
 		source, err := os.ReadFile(filepath.Join(appDir, name))
@@ -218,7 +219,7 @@ func TestLegacyGuestAccountFlow(t *testing.T) {
 // its network name, so the label is re-applied when the balance's guest
 // changes.
 func TestGuestNetworkIdentity(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "MainWindow.xaml.cpp"))
 	if err != nil {
 		t.Fatal(err)
@@ -267,7 +268,7 @@ func TestGuestNetworkIdentity(t *testing.T) {
 // close back to where the user started. The plan card's "Create an account"
 // asked only for the conversion and does not continue.
 func TestGuestPurchaseContinuesAfterConversion(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	appDir := filepath.Join(root, "app", "src", "App")
 	read := func(name string) string {
 		source, err := os.ReadFile(filepath.Join(appDir, name))
@@ -315,7 +316,7 @@ func TestGuestPurchaseContinuesAfterConversion(t *testing.T) {
 // sentence: it closes, and its opener sends the guest to the conversion, then
 // back to the checkout once a sign-in is added.
 func TestGuestRefusedCheckoutOpensTheConversion(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	appDir := filepath.Join(root, "app", "src", "App")
 	read := func(name string) string {
 		source, err := os.ReadFile(filepath.Join(appDir, name))

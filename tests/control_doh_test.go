@@ -3,7 +3,6 @@
 package tests
 
 import (
-	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
@@ -23,11 +22,12 @@ import (
 // the statistics sections. Built with the documented line; it reads the en
 // store relative to app/tools, so it runs there.
 func TestExtenderPresentation(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("extender tests require a C++20 compiler: ", err)
 	}
-	appDir := filepath.Join(repositoryRoot(t), "app")
+	appDir := filepath.Join(RepositoryRoot(t), "app")
 	toolsDir := filepath.Join(appDir, "tools")
 	program := filepath.Join(t.TempDir(), "extender-tests")
 	build := exec.Command(compiler, "-std=c++20",
@@ -57,7 +57,7 @@ func TestExtenderPresentation(t *testing.T) {
 // through the space's own setter, and the import sheet names the servers a
 // code would set.
 func TestControlDohSettingsWiring(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	document := parseXML(t, filepath.Join(root, "app", "src", "App", "Strings", "en", "Resources.resw"))
 	names := map[string]bool{}
 	for _, node := range document.descendants("", "data") {
@@ -66,7 +66,7 @@ func TestControlDohSettingsWiring(t *testing.T) {
 		}
 	}
 
-	block := stripLineComments(readAppSource(t, "ControlDohSettings.cpp"))
+	block := stripLineComments(ReadAppSource(t, "ControlDohSettings.cpp"))
 	keyPattern := regexp.MustCompile(`\bLoc\("([a-z0-9_]+)"\)|MakeAction\(root_, "([a-z0-9_]+)"`)
 	used := map[string]bool{}
 	for _, match := range keyPattern.FindAllStringSubmatch(block, -1) {
@@ -149,7 +149,7 @@ func TestControlDohSettingsWiring(t *testing.T) {
 
 	// Door one: Account > Extenders, under the extender settings, read whether
 	// or not the view controller is there.
-	account := stripLineComments(readAppSource(t, "AccountPage.cpp"))
+	account := stripLineComments(ReadAppSource(t, "AccountPage.cpp"))
 	pane := functionBody(account, "void AccountPage::BuildExtenderPane(")
 	for _, want := range []string{
 		`header("control_doh_urls");`,
@@ -174,14 +174,14 @@ func TestControlDohSettingsWiring(t *testing.T) {
 	}
 
 	// Door two: the login screen's network sheet, which closes for it.
-	auth := stripLineComments(readAppSource(t, "AuthSheets.cpp"))
+	auth := stripLineComments(ReadAppSource(t, "AuthSheets.cpp"))
 	network := functionBody(auth, "void NetworkServerSheet::Build(")
 	for _, want := range []string{`LocBox("control_doh_urls")`, "self->controlDohRequested_ = true;", "self->dialog_.Hide();"} {
 		if !strings.Contains(network, want) {
 			t.Errorf("NetworkServerSheet::Build: the bootstrap DNS-over-HTTPS button is missing %s", want)
 		}
 	}
-	login := stripLineComments(readAppSource(t, "LoginPage.cpp"))
+	login := stripLineComments(ReadAppSource(t, "LoginPage.cpp"))
 	change := functionBody(login, "winrt::fire_and_forget LoginPage::OnChangeNetworkServer(")
 	asked := strings.Index(change, "networkServerSheet_->ControlDohRequested()")
 	opened := strings.Index(change, "urnw::ControlDohSheet::Create(")
@@ -192,7 +192,7 @@ func TestControlDohSettingsWiring(t *testing.T) {
 	// SdkHost: the wrappers and the in-place setter. Both whole-values writers
 	// start from what the space stores, so they keep the servers
 	// (TestNetworkSpaceWritersStartFromTheStoredValues, TestNetworkSpaceStartup).
-	host := stripLineComments(readAppSource(t, "SdkHost.cpp"))
+	host := stripLineComments(ReadAppSource(t, "SdkHost.cpp"))
 	for _, want := range []string{
 		"networkSpace_->getControlDohUrls()",
 		"networkSpace_->setControlDohUrls(urnet::StringList(urls))",
@@ -208,7 +208,7 @@ func TestControlDohSettingsWiring(t *testing.T) {
 
 	// The import sheet: the decode carries the servers, and the line beside the
 	// settings toggle names them.
-	sheets := stripLineComments(readAppSource(t, "ExtenderSheets.cpp"))
+	sheets := stripLineComments(ReadAppSource(t, "ExtenderSheets.cpp"))
 	if !strings.Contains(functionBody(sheets, "void ExtenderImportSheet::Decode("),
 		"decoded_.controlDohUrls = *result->ControlDohUrls;") {
 		t.Error("ExtenderImportSheet::Decode drops the servers of the code's settings")
@@ -236,50 +236,4 @@ func TestControlDohSettingsWiring(t *testing.T) {
 	if !compiled || !listed {
 		t.Errorf("App.vcxproj does not build the servers block (compiles %t, lists the header %t)", compiled, listed)
 	}
-}
-
-// The mirrored error ids are the SDK's own, and the generated header carries
-// everything SdkHost calls and the server lists a space's values keep. The
-// header is git-ignored (fetch-deps unpacks it into
-// app/third_party/urnetwork-sdk/<arch>; URNETWORK_SDK_INCLUDE names another
-// directory), so a host without one skips this, and so does a stale copy from
-// before the bootstrap DoH servers.
-func TestControlDohMatchesTheSdkHeader(t *testing.T) {
-	root := repositoryRoot(t)
-	dir := sdkHeaderDirWith(t, root, "setControlDohUrls(")
-	if dir == "" {
-		t.Skip("no urnetwork_sdk.hpp with the bootstrap DoH servers (set URNETWORK_SDK_INCLUDE)")
-	}
-	data, err := os.ReadFile(filepath.Join(dir, "urnetwork_sdk.hpp"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	header := string(data)
-	presentation := readAppSource(t, "ExtenderPresentation.h")
-	for name, id := range map[string]string{
-		"ControlDohErrorUrlInvalid":    "control_doh_error_url_invalid",
-		"ControlDohErrorHttpsRequired": "control_doh_error_https_required",
-		"ControlDohErrorIpRequired":    "control_doh_error_ip_required",
-		"ControlDohErrorTooMany":       "control_doh_error_too_many",
-	} {
-		if !strings.Contains(header, `inline constexpr const char* `+name+` = "`+id+`";`) {
-			t.Errorf("urnetwork_sdk.hpp: urnet::%s is not %q", name, id)
-		}
-		if !strings.Contains(presentation, `inline constexpr const char* k`+name+` = "`+id+`";`) {
-			t.Errorf("ExtenderPresentation.h: k%s does not mirror the sdk's %q", name, id)
-		}
-	}
-	for _, want := range []string{
-		"std::optional<StringList> getControlDohUrls() const;",
-		"std::string setControlDohUrls(const std::optional<StringList>& doh_urls) const;",
-		"inline std::optional<StringList> regionalControlDohUrls(const std::string& country_code)",
-		"std::optional<std::vector<std::string>> control_doh_urls_ipv4;",
-		"std::optional<std::vector<std::string>> control_doh_urls_ipv6;",
-		"std::optional<StringList> ControlDohUrls;",
-	} {
-		if !strings.Contains(header, want) {
-			t.Errorf("urnetwork_sdk.hpp: missing %s", want)
-		}
-	}
-	t.Logf("against %s", filepath.Join(dir, "urnetwork_sdk.hpp"))
 }

@@ -32,6 +32,7 @@
 #include "PacketPump.h"
 #include "Protocol.h"
 #include "Sdk.h"
+#include "SplitRules.h"
 #include "SplitTunnelClient.h"
 #include "TeardownPolicy.h"
 #include "TunnelWatchdog.h"
@@ -181,9 +182,15 @@ class TunnelController {
   // push writes to: nothing it stops may then be reached by a push.
   void StopStatePushes() { egressPush_.Stop(); }
 
-  // Update the split-tunnel app set + mode (driver, if present). allowlist=false:
-  // excludedPaths bypass the tunnel; allowlist=true: ONLY excludedPaths tunnel.
-  bool SetSplitTunnel(const std::vector<std::string>& excludedPaths, bool allowlist);
+  // Update the split rules: the driver's app set and mode (allowlist false:
+  // excluded_app_paths bypass the tunnel; true: ONLY they tunnel), the
+  // firewall's split rules in whatever state it holds (the apps, and the
+  // hosts routed locally, go out directly in every state, the kill switch's
+  // included), and the pinned apps the flow-owner lookup answers for. Kept
+  // across this process for the kill switch's floor (split_rules.json), and
+  // the open connections the change moves are reset so they reconnect on
+  // their new path.
+  bool SetSplitTunnel(const proto::SetSplitTunnel& rules);
 
   // The user's kill-switch preference, pushed from the app, kept across this
   // process (PersistKillSwitch). LOCKDOWN (owner decision 2026-12-16, third
@@ -619,10 +626,14 @@ class TunnelController {
   // some future path can forget half of.
   bool ApplyWfpLocked(WfpState state);
   // The parts of the WFP config that depend on NOTHING in the session: LAN, v6,
-  // and this executable's path. Static for the reason spelled out on the
-  // watchdog below — the armed policy has to be rebuildable from a thread that
-  // holds no lock and can read no session state.
-  static WfpConfig BaseWfpConfig();
+  // this executable's path, and the user's split rules (the apps and hosts
+  // that go out directly in every state, the kill switch's included; owner
+  // decisions 2026-12-21). The armed policy has to be rebuildable from a
+  // thread that holds no lock of the session's (the watchdog below): the
+  // split rules are not session state, the service keeps them across
+  // sessions and its own restarts, and they are read under
+  // splitRulesMutex_, a leaf held for a copy.
+  WfpConfig BaseWfpConfig() const;
 
   // --- the connecting window ------------------------------------------------
   //
@@ -645,6 +656,10 @@ class TunnelController {
   // Full path of THIS executable, for the ALE_APP_ID self-exemption. Resolved
   // once: without it the machine can be armed, blocked and unable to reconnect.
   static std::wstring ServiceImagePath();
+  // Full path of Windows' shared DNS Client host (svchost.exe in the system
+  // directory), for WfpConfig::dns_client_image_path. Empty when the system
+  // directory cannot be read.
+  static std::wstring DnsClientImagePath();
   // Full path of the UI process, for the bootstrap/connected app permit (WfpConfig::
   // app_image_path). Empty when it cannot be found, which is a supported answer
   // — the permit is then simply not emitted.
@@ -750,6 +765,28 @@ class TunnelController {
   // Retires the standalone log upload device, if any. Caller holds mutex_.
   void RetireLogUploadDeviceLocked();
   void PushExcludedToDriver(const std::vector<std::string>& paths, bool allowlist);
+  // --- the split rules (SplitRules.h; owner decisions 2026-12-21) -----------
+  // The rules as the firewall reads them: the app's, with the images of the
+  // running descendants of the apps they name.
+  split::Rules FirewallSplitRules() const;
+  // Replace the rules (and keep them in split_rules.json). True when they
+  // changed. Takes splitRulesMutex_.
+  bool StoreSplitRules(const split::Rules& rules);
+  void LoadSplitRules();
+  // A change of the firewall's split rules (`before` -> now) reaches the
+  // machine: the policy in force is applied again with them, and the open
+  // connections the change moves are reset (SplitConnections.h). Caller holds
+  // mutex_.
+  void ApplySplitRulesLocked(const split::Rules& before);
+  // Install the flow-owner lookup while an app is pinned, and only then (the
+  // seam's contract; FlowOwner.h). Caller holds mutex_.
+  void SyncFlowOwnerLookupLocked();
+  // The watch on the named apps' children (SplitConnections.h): while the
+  // rules name an app and a policy is in force, every kSplitWatchInterval
+  // it reads the process table and, when the descendant images change,
+  // applies the policy again with them. Started at the first rules that name
+  // an app; stops with this object.
+  void RunSplitWatch();
   // Follow a binding that moved: the interface Status() reports (and pushes, so
   // the app re-pins its own sdk), and the driver's physical interface and
   // source address. Runs from the egress monitor's change callback, on a system
@@ -979,6 +1016,22 @@ class TunnelController {
   SplitTunnelClient splitTunnel_;
   std::vector<std::string> excludedPaths_;
   bool allowlist_ = false;
+  // The pinned apps the app last sent (proto::SetSplitTunnel), and whether the
+  // lookup is installed on device_ now. Under mutex_.
+  std::vector<std::string> pinnedApps_;
+  bool flowOwnerInstalled_ = false;
+  // The tun's IPv4 address while a session's network configuration holds it,
+  // "" otherwise: which open connections run through the tunnel. Under mutex_.
+  std::string tunAddressV4_;
+  // The split rules the firewall enforces in every state (BaseWfpConfig), and
+  // the images of the named apps' running descendants. splitRulesMutex_ is a
+  // leaf, never held across anything else; the watch's state is under it too.
+  mutable std::mutex splitRulesMutex_;
+  split::Rules splitRules_;
+  std::vector<std::string> splitDescendants_;
+  std::condition_variable splitWatchWake_;
+  std::thread splitWatchThread_;
+  bool splitWatchStop_ = false;
 
   // The window trace (URNETWORK_SDK_TRACE). Inert unless the variable is set.
   //

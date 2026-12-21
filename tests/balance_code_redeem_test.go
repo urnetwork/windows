@@ -18,11 +18,12 @@ import (
 // flow read the list, matched the code with a port of Go's unicode tables and
 // read the server's "already redeemed" words; all of that is the sdk's now.
 func TestBalanceCodeRedeem(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("balance code redeem tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	program := filepath.Join(t.TempDir(), "balance-code-redeem-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
 		"-I"+filepath.Join(root, "app", "src", "App"),
@@ -92,7 +93,7 @@ func TestBalanceCodeRedeem(t *testing.T) {
 // insufficient-balance notice is held back for 2 minutes, then the poll records
 // a timed-out purchase).
 func TestBalanceCodeRedeemReadsTheBalanceOnce(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "MainWindow.xaml.cpp"))
 	if err != nil {
 		t.Fatal(err)
@@ -124,7 +125,7 @@ func TestBalanceCodeRedeemReadsTheBalanceOnce(t *testing.T) {
 // groups of four, as a card prints it. The redeemed-code list shows a gift as
 // "A year of Pro", never "+0 B".
 func TestBalanceCodeRedeemShowsAGiftsYearOfPro(t *testing.T) {
-	sheets := stripComments(readAppSource(t, "BalanceSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "BalanceSheets.cpp"))
 	inOrder := func(name, code string, wants ...string) {
 		t.Helper()
 		at := 0
@@ -137,18 +138,18 @@ func TestBalanceCodeRedeemShowsAGiftsYearOfPro(t *testing.T) {
 			at += next + len(want)
 		}
 	}
-	inOrder("GiftRedeemedText", definitionBody(t, "BalanceSheets.cpp", sheets, "hstring GiftRedeemedText("),
+	inOrder("GiftRedeemedText", DefinitionBody(t, "BalanceSheets.cpp", sheets, "hstring GiftRedeemedText("),
 		"const bool queued = pro.queued;",
 		"LocalDateText(*pro.start_time)",
 		"ShowsQueuedGiftLine(queued, !date.empty())",
 		`Format("gift_pro_redeemed_queued", date)`,
 		`Loc("gift_pro_redeemed")`)
-	inOrder("LocalDateText", definitionBody(t, "BalanceSheets.cpp", sheets, "std::wstring LocalDateText("),
+	inOrder("LocalDateText", DefinitionBody(t, "BalanceSheets.cpp", sheets, "std::wstring LocalDateText("),
 		"cryptopay::ParseRfc3339(rfc3339)", `DateTimeFormatter formatter(L"shortdate")`)
-	inOrder("RedeemCodeSheet::Submit", definitionBody(t, "BalanceSheets.cpp", sheets, "void RedeemCodeSheet::Submit("),
+	inOrder("RedeemCodeSheet::Submit", DefinitionBody(t, "BalanceSheets.cpp", sheets, "void RedeemCodeSheet::Submit("),
 		"sdk_.api().redeemBalanceCodeAndClassify(",
 		"if (auto self = weak.lock()) self->ApplyResult(classification);")
-	inOrder("RedeemCodeSheet::ApplyResult", definitionBody(t, "BalanceSheets.cpp", sheets, "void RedeemCodeSheet::ApplyResult("),
+	inOrder("RedeemCodeSheet::ApplyResult", DefinitionBody(t, "BalanceSheets.cpp", sheets, "void RedeemCodeSheet::ApplyResult("),
 		"BalanceCodeRedeemNoticeFor(classification ? classification->outcome : std::string());",
 		"if (notice == BalanceCodeRedeemNotice::Redeemed) {",
 		"if (classification->pro) {",
@@ -164,8 +165,8 @@ func TestBalanceCodeRedeemShowsAGiftsYearOfPro(t *testing.T) {
 		}
 	}
 
-	account := stripComments(readAppSource(t, "AccountPage.cpp"))
-	render := definitionBody(t, "AccountPage.cpp", account, "void AccountPage::RenderBalanceCodes(")
+	account := StripComments(ReadAppSource(t, "AccountPage.cpp"))
+	render := DefinitionBody(t, "AccountPage.cpp", account, "void AccountPage::RenderBalanceCodes(")
 	for _, want := range []string{"IsProGiftCode(code.kind)", `? Loc("balance_code_pro_year")`,
 		`: H("+" + urnw::FormatByteCountCompact(code.balance_byte_count))`} {
 		if !strings.Contains(render, want) {
@@ -181,7 +182,7 @@ func TestBalanceCodeRedeemShowsAGiftsYearOfPro(t *testing.T) {
 // invalid-code line or the server's words. Both lines are in the neutral
 // catalog and tagged windows.
 func TestBalanceCodeRedeemWordsTheDiscountedGiftRefusals(t *testing.T) {
-	sheets := cryptoPayCode(readAppSource(t, "BalanceSheets.cpp"))
+	sheets := cryptoPayCode(ReadAppSource(t, "BalanceSheets.cpp"))
 	for _, want := range []string{
 		"static_assert(std::string_view(urnet::BalanceCodeRedeemOutcomeOwnGift)==kBalanceCodeRedeemOutcomeOwnGift);",
 		"static_assert(std::string_view(urnet::BalanceCodeRedeemOutcomeWelcomeOffer)==kBalanceCodeRedeemOutcomeWelcomeOffer);",
@@ -190,7 +191,7 @@ func TestBalanceCodeRedeemWordsTheDiscountedGiftRefusals(t *testing.T) {
 			t.Errorf("BalanceSheets.cpp: missing %s", want)
 		}
 	}
-	apply := cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", stripComments(readAppSource(t, "BalanceSheets.cpp")),
+	apply := cryptoPayCode(DefinitionBody(t, "BalanceSheets.cpp", StripComments(ReadAppSource(t, "BalanceSheets.cpp")),
 		"void RedeemCodeSheet::ApplyResult("))
 	for _, want := range []string{
 		`caseBalanceCodeRedeemNotice::OwnGift:errorText_.Text(Loc("gift_redeem_error_own_gift"));break;`,
@@ -201,14 +202,14 @@ func TestBalanceCodeRedeemWordsTheDiscountedGiftRefusals(t *testing.T) {
 		}
 	}
 
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	tagged, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "Strings", "windows-keys.txt"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	taggedKeys := readCatalogTaggedKeys(string(tagged))
 	for _, key := range []string{"gift_redeem_error_own_gift", "gift_redeem_error_welcome_offer"} {
-		if reswValue(t, root, "en", key) == "" {
+		if ReswValue(t, root, "en", key) == "" {
 			t.Errorf("en/Resources.resw has no %s", key)
 		}
 		if !taggedKeys[key] {
@@ -225,12 +226,12 @@ func TestBalanceCodeRedeemWordsTheDiscountedGiftRefusals(t *testing.T) {
 // English words (the classification's refusal_message), which the sheet
 // showed before. Both lines are in the neutral catalog and tagged windows.
 func TestBalanceCodeRedeemWordsEveryOutcomeItself(t *testing.T) {
-	source := readAppSource(t, "BalanceSheets.cpp")
+	source := ReadAppSource(t, "BalanceSheets.cpp")
 	sheets := cryptoPayCode(source)
 	if want := "static_assert(std::string_view(urnet::BalanceCodeRedeemOutcomeRedeemedElsewhere)==kBalanceCodeRedeemOutcomeRedeemedElsewhere);"; !strings.Contains(sheets, want) {
 		t.Errorf("BalanceSheets.cpp: missing %s", want)
 	}
-	apply := cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", stripComments(source), "void RedeemCodeSheet::ApplyResult("))
+	apply := cryptoPayCode(DefinitionBody(t, "BalanceSheets.cpp", StripComments(source), "void RedeemCodeSheet::ApplyResult("))
 	for _, want := range []string{
 		`caseBalanceCodeRedeemNotice::RedeemedElsewhere:errorText_.Text(Loc("balance_code_redeemed_elsewhere_message"));break;`,
 		`caseBalanceCodeRedeemNotice::Invalid:errorText_.Text(Loc("invalid_balance_code"));break;`,
@@ -239,18 +240,18 @@ func TestBalanceCodeRedeemWordsEveryOutcomeItself(t *testing.T) {
 			t.Errorf("RedeemCodeSheet::ApplyResult: missing %s", want)
 		}
 	}
-	if strings.Contains(stripComments(source), "refusal_message") {
+	if strings.Contains(StripComments(source), "refusal_message") {
 		t.Error("BalanceSheets.cpp shows the server's words for a refused code")
 	}
 
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	tagged, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "Strings", "windows-keys.txt"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	taggedKeys := readCatalogTaggedKeys(string(tagged))
 	for _, key := range []string{"balance_code_redeemed_elsewhere_message", "invalid_balance_code"} {
-		if reswValue(t, root, "en", key) == "" {
+		if ReswValue(t, root, "en", key) == "" {
 			t.Errorf("en/Resources.resw has no %s", key)
 		}
 		if !taggedKeys[key] {

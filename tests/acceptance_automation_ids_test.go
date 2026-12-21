@@ -16,7 +16,7 @@ import (
 // are the ids and the log line it depends on; a rename here must move the
 // driver with it.
 func TestInsufficientBalanceAcceptanceAutomationIds(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	xamlPath := filepath.Join(root, "app", "src", "App", "MainWindow.xaml")
 	nameAutomationIds := map[string]string{
 		"EmailBox":         "acceptance.password.user",

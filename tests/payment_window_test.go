@@ -15,11 +15,12 @@ import (
 // another scheme (PaymentWindow.h, compiled and run here).
 // Both web views route their windows through it.
 func TestPaymentPagesKeepStripesWindowsInTheApp(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("payment window tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	program := filepath.Join(t.TempDir(), "payment-window-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
 		"-I"+filepath.Join(root, "app", "src", "App"),
@@ -33,11 +34,11 @@ func TestPaymentPagesKeepStripesWindowsInTheApp(t *testing.T) {
 		t.Logf("%s", output)
 	}
 
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="PaymentWindow.h" />`) {
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="PaymentWindow.h" />`) {
 		t.Error("App.vcxproj does not list PaymentWindow.h")
 	}
-	sheets := stripComments(readAppSource(t, "BalanceSheets.cpp"))
-	route := cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", sheets, "void RouteNewWindow("))
+	sheets := StripComments(ReadAppSource(t, "BalanceSheets.cpp"))
+	route := cryptoPayCode(DefinitionBody(t, "BalanceSheets.cpp", sheets, "void RouteNewWindow("))
 	requireCryptoPayOrder(t, "RouteNewWindow", route,
 		"conststd::stringuri=urnw::Narrow(std::wstring_view{args.Uri()});",
 		"if(PaymentWindowRouteFor(uri)==PaymentWindowRoute::InApp){return;}",

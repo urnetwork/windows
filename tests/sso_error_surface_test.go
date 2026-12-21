@@ -20,8 +20,8 @@ import (
 // draining queue must find nothing, and an exception that reaches XAML ends the
 // process.
 func TestInitialLoginErrorIsScrolledIntoViewAfterALayout(t *testing.T) {
-	source := stripLineComments(lf(readAppSource(t, "LoginPage.cpp")))
-	set := definitionBody(t, "LoginPage.cpp", source, "void LoginPage::SetInitialLoginError(")
+	source := stripLineComments(Lf(ReadAppSource(t, "LoginPage.cpp")))
+	set := DefinitionBody(t, "LoginPage.cpp", source, "void LoginPage::SetInitialLoginError(")
 	layoutAt := strings.Index(set, "UpdateLayout()")
 	bringAt := strings.Index(set, "StartBringIntoView(")
 	if layoutAt < 0 || bringAt < 0 {
@@ -44,17 +44,17 @@ func TestInitialLoginErrorIsScrolledIntoViewAfterALayout(t *testing.T) {
 // copy for a machine token flashes on the failure and a later delivery replaces it
 // with the raw token. The relay therefore passes the RAW string.
 func TestBothErrorChannelsShareOneMapping(t *testing.T) {
-	page := stripLineComments(lf(readAppSource(t, "LoginPage.cpp")))
+	page := stripLineComments(Lf(ReadAppSource(t, "LoginPage.cpp")))
 	for _, signature := range []string{
 		"void LoginPage::ShowErrorOnCurrentStep(",
 		"void LoginPage::ApplyWalletSignInResult(",
 	} {
-		if !strings.Contains(definitionBody(t, "LoginPage.cpp", page, signature), "MapAuthErrorForDisplay(") {
+		if !strings.Contains(DefinitionBody(t, "LoginPage.cpp", page, signature), "MapAuthErrorForDisplay(") {
 			t.Fatalf("%s must show the error through MapAuthErrorForDisplay: the two channels would disagree about the copy", signature)
 		}
 	}
-	window := stripLineComments(lf(readAppSource(t, "MainWindow.xaml.cpp")))
-	apply := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::ApplyAuthState(")
+	window := stripLineComments(Lf(ReadAppSource(t, "MainWindow.xaml.cpp")))
+	apply := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::ApplyAuthState(")
 	if !strings.Contains(apply, "login_->ShowErrorOnCurrentStep(error)") {
 		t.Fatal("ApplyAuthState must hand the RAW error to ShowErrorOnCurrentStep (the page maps it): converting it first would put the unmapped token on screen")
 	}
@@ -66,8 +66,8 @@ func TestBothErrorChannelsShareOneMapping(t *testing.T) {
 // URnetwork?" - there is no reason to keep the window away for a link that turns
 // out not to match.
 func TestDeepLinkShowsTheWindowBeforeTheSdkHandlesIt(t *testing.T) {
-	source := stripLineComments(lf(readAppSource(t, "AppController.cpp")))
-	handle := definitionBody(t, "AppController.cpp", source, "void AppController::HandleDeepLink(")
+	source := stripLineComments(Lf(ReadAppSource(t, "AppController.cpp")))
+	handle := DefinitionBody(t, "AppController.cpp", source, "void AppController::HandleDeepLink(")
 	showAt := strings.Index(handle, "ShowWindow(nullptr)")
 	sdkAt := strings.Index(handle, "sdk_.HandleDeepLink(")
 	if showAt < 0 || sdkAt < 0 || showAt > sdkAt {

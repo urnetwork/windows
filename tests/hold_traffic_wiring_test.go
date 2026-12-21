@@ -33,20 +33,20 @@ import (
 // the previous session's floor, before anything that resolves or dials.
 func TestHoldTrafficFromTheConnectRequest(t *testing.T) {
 	source := tunnelControllerSource(t)
-	start := definitionBody(t, "TunnelController.cpp", source,
+	start := DefinitionBody(t, "TunnelController.cpp", source,
 		"proto::TunnelStatus TunnelController::StartLocked(")
 	entry := "if (StartEntryPolicyFor(rpcOnly, killSwitch_.load()) == StartEntryPolicy::Connecting) {"
-	provideRequireOrder(t, "StartLocked", start, "StopLocked(", entry)
-	provideRequireOrder(t, "StartLocked", start, entry, "if (!ApplyWfpLocked(WfpState::Connecting)) {")
-	provideRequireOrder(t, "StartLocked", start, "if (!ApplyWfpLocked(WfpState::Connecting)) {", `step = "1/8 wintun";`)
+	ProvideRequireOrder(t, "StartLocked", start, "StopLocked(", entry)
+	ProvideRequireOrder(t, "StartLocked", start, entry, "if (!ApplyWfpLocked(WfpState::Connecting)) {")
+	ProvideRequireOrder(t, "StartLocked", start, "if (!ApplyWfpLocked(WfpState::Connecting)) {", `step = "1/8 wintun";`)
 	// the hold is no longer only for a policy already in force
 	requireNone(t, "StartLocked", start, "if (!rpcOnly && wfp_.State() != WfpState::Off) {")
-	header := stripComments(readServiceSource(t, "WfpPolicy.h"))
-	provideRequire(t, "WfpPolicy.h", header,
+	header := StripComments(ReadServiceSource(t, "WfpPolicy.h"))
+	ProvideRequire(t, "WfpPolicy.h", header,
 		"return rpcOnly ? StartEntryPolicy::Untouched : StartEntryPolicy::Connecting;")
 	// a failed start with the kill switch off lifts what the start put in force
-	teardown := stripComments(readServiceSource(t, "TeardownPolicy.h"))
-	provideRequire(t, "TeardownPolicy.h", teardown,
+	teardown := StripComments(ReadServiceSource(t, "TeardownPolicy.h"))
+	ProvideRequire(t, "TeardownPolicy.h", teardown,
 		"return policyInForce ? TeardownFloor::Lift : TeardownFloor::Leave;")
 }
 
@@ -56,64 +56,64 @@ func TestHoldTrafficFromTheConnectRequest(t *testing.T) {
 // it is given back, nothing new armed. The decisions are pure and pinned by
 // the selftest (TestStartGateHold); this pins where they run.
 func TestHoldTrafficWhileTheBalanceGateWaits(t *testing.T) {
-	host := sdkHostSource(t)
-	admit := definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::AdmitStartConnect(")
-	provideRequireOrder(t, "AdmitStartConnect", admit,
+	host := SdkHostSource(t)
+	admit := DefinitionBody(t, "SdkHost.cpp", host, "bool SdkHost::AdmitStartConnect(")
+	ProvideRequireOrder(t, "AdmitStartConnect", admit,
 		"if (admission == urnet::ConnectAdmissionWaiting) {", "HoldForStartWait(what);")
-	provideRequireOrder(t, "AdmitStartConnect", admit,
+	ProvideRequireOrder(t, "AdmitStartConnect", admit,
 		"HoldForStartWait(what);", "*token = WaitForGate(what, std::move(again));")
-	blocked := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::BlockedByBalance(")
-	provideRequireOrder(t, "BlockedByBalance", blocked,
+	blocked := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::BlockedByBalance(")
+	ProvideRequireOrder(t, "BlockedByBalance", blocked,
 		`ReleaseStartWaitHold("refused by the balance gate");`, "if (startConnectUpgrade_)")
-	answered := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::StartGateAnswered(")
+	answered := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::StartGateAnswered(")
 	admitted := answered[strings.Index(answered, "if (admission == urnet::ConnectAdmissionAdmitted) {"):strings.Index(answered, "if (admission == urnet::ConnectAdmissionBlocked) {")]
-	provideRequireOrder(t, "StartGateAnswered (admitted)", admitted, "startWaitHeld_ = false;", "RetryRefusedConnect(again);")
+	ProvideRequireOrder(t, "StartGateAnswered (admitted)", admitted, "startWaitHeld_ = false;", "RetryRefusedConnect(again);")
 	requireNone(t, "StartGateAnswered (admitted)", admitted, "ReleaseStartWaitHold(")
-	hold := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::HoldForStartWait(")
-	provideRequire(t, "HoldForStartWait", hold, "PostWrite(", "service_.HoldStart()")
-	release := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::ReleaseStartWaitHold(")
-	provideRequire(t, "ReleaseStartWaitHold", release, "if (!startWaitHeld_) return;", "PostWrite(", "service_.ReleaseStartHold()")
+	hold := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::HoldForStartWait(")
+	ProvideRequire(t, "HoldForStartWait", hold, "PostWrite(", "service_.HoldStart()")
+	release := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::ReleaseStartWaitHold(")
+	ProvideRequire(t, "ReleaseStartWaitHold", release, "if (!startWaitHeld_) return;", "PostWrite(", "service_.ReleaseStartHold()")
 
-	server := stripComments(readServiceSource(t, "ControlServer.cpp"))
-	provideRequireOrder(t, "ControlServer::Handle", server,
+	server := StripComments(ReadServiceSource(t, "ControlServer.cpp"))
+	ProvideRequireOrder(t, "ControlServer::Handle", server,
 		"} else if (type == proto::msg::kHoldStart) {", "reply.ok = tunnel_.HoldForStartGate();")
-	provideRequireOrder(t, "ControlServer::Handle", server,
+	ProvideRequireOrder(t, "ControlServer::Handle", server,
 		"} else if (type == proto::msg::kReleaseStartHold) {", "reply.ok = tunnel_.ReleaseStartGateHold();")
 
 	source := tunnelControllerSource(t)
-	holdFn := definitionBody(t, "TunnelController.cpp", source, "bool TunnelController::HoldForStartGate() {")
-	provideRequireOrder(t, "HoldForStartGate", holdFn,
+	holdFn := DefinitionBody(t, "TunnelController.cpp", source, "bool TunnelController::HoldForStartGate() {")
+	ProvideRequireOrder(t, "HoldForStartGate", holdFn,
 		"if (!StartGateHolds(inProgress, heldForReconnect_.load(), rpcOnly)) {", "if (!ApplyWfpLocked(WfpState::Armed)) {")
-	provideRequire(t, "HoldForStartGate", holdFn, "startGateEntry_ = wfp_.State();", "SetStartGateDeadline(SteadyMillis() + kStartGateHoldMillis);")
-	releaseFn := definitionBody(t, "TunnelController.cpp", source, "void TunnelController::ReleaseStartGateHoldLocked(const char* why) {")
-	provideRequireOrder(t, "ReleaseStartGateHoldLocked", releaseFn,
+	ProvideRequire(t, "HoldForStartGate", holdFn, "startGateEntry_ = wfp_.State();", "SetStartGateDeadline(SteadyMillis() + kStartGateHoldMillis);")
+	releaseFn := DefinitionBody(t, "TunnelController.cpp", source, "void TunnelController::ReleaseStartGateHoldLocked(const char* why) {")
+	ProvideRequireOrder(t, "ReleaseStartGateHoldLocked", releaseFn,
 		"switch (ReleaseOfRefusedStart(startGateEntryKillSwitch_, killSwitch_.load(),", "if (wfp_.State() != back) ApplyWfpLocked(back);")
-	provideRequire(t, "ReleaseStartGateHoldLocked", releaseFn, "systemStopped_.load())) {")
+	ProvideRequire(t, "ReleaseStartGateHoldLocked", releaseFn, "systemStopped_.load())) {")
 	// admitted: the start takes the hold over across its opening teardown
-	start := definitionBody(t, "TunnelController.cpp", source, "proto::TunnelStatus TunnelController::StartLocked(")
-	provideRequireOrder(t, "StartLocked", start, "startGateHandover_ = startGateHeld;", "StopLocked(")
-	provideRequireOrder(t, "StartLocked", start, "StopLocked(", "startGateHandover_ = false;")
-	revert := definitionBody(t, "TunnelController.cpp", source, "void TunnelController::RevertMachineStateLocked(")
-	provideRequireOrder(t, "RevertMachineStateLocked", revert,
+	start := DefinitionBody(t, "TunnelController.cpp", source, "proto::TunnelStatus TunnelController::StartLocked(")
+	ProvideRequireOrder(t, "StartLocked", start, "startGateHandover_ = startGateHeld;", "StopLocked(")
+	ProvideRequireOrder(t, "StartLocked", start, "StopLocked(", "startGateHandover_ = false;")
+	revert := DefinitionBody(t, "TunnelController.cpp", source, "void TunnelController::RevertMachineStateLocked(")
+	ProvideRequireOrder(t, "RevertMachineStateLocked", revert,
 		"if (startGateHandover) {", "} else if (floor == TeardownFloor::Lift && kind == TeardownKind::Disconnect) {")
 	// the kill switch turned off does not lift a waiting connect's hold
-	kill := definitionBody(t, "TunnelController.cpp", source, "bool TunnelController::SetKillSwitch(bool on) {")
-	provideRequireOrder(t, "SetKillSwitch", kill, "if (!on && !captured && startGateHold_) {", "ApplyWfpLocked(WfpState::Off);")
+	kill := DefinitionBody(t, "TunnelController.cpp", source, "bool TunnelController::SetKillSwitch(bool on) {")
+	ProvideRequireOrder(t, "SetKillSwitch", kill, "if (!on && !captured && startGateHold_) {", "ApplyWfpLocked(WfpState::Off);")
 }
 
 func TestHoldTrafficCaptureAtConnect(t *testing.T) {
 	source := tunnelControllerSource(t)
-	start := definitionBody(t, "TunnelController.cpp", source,
+	start := DefinitionBody(t, "TunnelController.cpp", source,
 		"proto::TunnelStatus TunnelController::StartLocked(")
-	provideRequireOrder(t, "StartLocked", start,
+	ProvideRequireOrder(t, "StartLocked", start,
 		"if (rpcOnly) {\n      SetStateLocked(proto::TunnelState::RpcOnly);",
 		"captured = BringUpTunnelLocked(*readiness, step, restartingCapturedSession);")
 	// a capture failure is named by its stage, never by the sdk's text
-	provideRequireOrder(t, "StartLocked", start,
+	ProvideRequireOrder(t, "StartLocked", start,
 		"captured = BringUpTunnelLocked(*readiness, step, restartingCapturedSession);",
 		`throw std::runtime_error(std::string("tunnel capture failed at ") + step);`)
 	capture := start[switchIndex(t, "StartLocked", start, "switch (captured) {"):]
-	// stripComments blanks the /*finalDisarm=*/ labels, so the arguments are
+	// StripComments blanks the /*finalDisarm=*/ labels, so the arguments are
 	// read by their values alone
 	capture = normalizeStopLocked(capture)
 	order := []string{
@@ -125,37 +125,37 @@ func TestHoldTrafficCaptureAtConnect(t *testing.T) {
 		"} catch (const std::exception& e) {",
 	}
 	for i := 0; i+1 < len(order); i++ {
-		provideRequireOrder(t, "StartLocked's capture", capture, order[i], order[i+1])
+		ProvideRequireOrder(t, "StartLocked's capture", capture, order[i], order[i+1])
 	}
 	failed := capture[switchIndex(t, "StartLocked's capture", capture, "} catch (const std::exception& e) {"):]
 	// a failed start follows the kill switch, unless it was a restart over a
 	// live captured session (TestHoldTrafficSelfInitiatedTeardownsHoldTheFloor)
-	provideRequire(t, "StartLocked's failed start", failed,
+	ProvideRequire(t, "StartLocked's failed start", failed,
 		"StopLocked(false, false, restartingCapturedSession);")
 	if n := strings.Count(source, "BringUpTunnelLocked(*readiness"); n != 1 {
 		t.Errorf("the capture transaction runs from %d places, want StartLocked's alone", n)
 	}
-	bringUp := definitionBody(t, "TunnelController.cpp", source,
+	bringUp := DefinitionBody(t, "TunnelController.cpp", source,
 		"CaptureResult TunnelController::BringUpTunnelLocked(")
-	provideRequire(t, "BringUpTunnelLocked", bringUp, "return ApplyCapture(\n      readiness,\n")
+	ProvideRequire(t, "BringUpTunnelLocked", bringUp, "return ApplyCapture(\n      readiness,\n")
 	// a restart's rollback keeps the floor the StopLocked after it holds
 	if !regexp.MustCompile(`RevertMachineStateLocked\(\s*false,\s*netConfig_ != nullptr,\s*holdFloorOnRollback\);`).MatchString(bringUp) {
 		t.Errorf("the capture's rollback does not keep a restart's floor")
 	}
 	requireNone(t, "BringUpTunnelLocked", bringUp, "CaptureTicket", "Ready()", "Current(")
 
-	activate := definitionBody(t, "TunnelController.cpp", source,
+	activate := DefinitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::ActivateCapture(")
-	provideRequireOrder(t, "ActivateCapture", activate,
+	ProvideRequireOrder(t, "ActivateCapture", activate,
 		"readiness->Commit(ticket)", "SetStateLocked(proto::TunnelState::Up);")
 	requireNone(t, "ActivateCapture", activate,
 		"BringUpTunnelLocked", "ApplyWfpLocked", "NetworkConfig", "RevertMachineStateLocked")
 
-	watch := definitionBody(t, "TunnelController.cpp", source,
+	watch := DefinitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::WatchForCaptureLocked() {")
-	provideRequire(t, "WatchForCaptureLocked", watch, "pump_ ? pump_->Counters() : nullptr")
+	ProvideRequire(t, "WatchForCaptureLocked", watch, "pump_ ? pump_->Counters() : nullptr")
 
-	header := stripComments(readServiceSource(t, "CaptureReadiness.h"))
+	header := StripComments(ReadServiceSource(t, "CaptureReadiness.h"))
 	transaction := header[strings.Index(header, "CaptureResult ApplyCapture("):]
 	requireNone(t, "ApplyCapture", transaction[:strings.Index(transaction, "\n}\n")],
 		"Ready()", "Current(", "CaptureTicket")
@@ -165,9 +165,9 @@ func TestHoldTrafficCaptureAtConnect(t *testing.T) {
 // reconnect, starts every window again and keeps watching. Only a verdict whose
 // action is a teardown reaches Fire, which stays the thread's last statement.
 func TestHoldTrafficEvaluatorHoldsAndReconnects(t *testing.T) {
-	source := stripComments(readServiceSource(t, "TunnelWatchdog.cpp"))
-	evaluator := definitionBody(t, "TunnelWatchdog.cpp", source, "void TunnelWatchdog::RunEvaluator(")
-	provideRequireOrder(t, "RunEvaluator", evaluator,
+	source := StripComments(ReadServiceSource(t, "TunnelWatchdog.cpp"))
+	evaluator := DefinitionBody(t, "TunnelWatchdog.cpp", source, "void TunnelWatchdog::RunEvaluator(")
+	ProvideRequireOrder(t, "RunEvaluator", evaluator,
 		"const DeadTunnelVerdict verdict = Evaluate(signals, now, channel->settings.deadTunnel);",
 		"if (DeadTunnelActionFor(verdict.reason) == DeadTunnelAction::HoldAndReconnect) {")
 	order := []string{
@@ -183,13 +183,13 @@ func TestHoldTrafficEvaluatorHoldsAndReconnects(t *testing.T) {
 	}
 	verdict := evaluator[strings.Index(evaluator, order[0]):]
 	for i := 0; i+1 < len(order); i++ {
-		provideRequireOrder(t, "RunEvaluator's verdict", verdict, order[i], order[i+1])
+		ProvideRequireOrder(t, "RunEvaluator's verdict", verdict, order[i], order[i+1])
 	}
 	if n := strings.Count(evaluator, "Fire(channel"); n != 1 {
 		t.Errorf("RunEvaluator fires %d times, want once, after the hold", n)
 	}
 	// it judges a captured session, Preparing as well as Up
-	provideRequire(t, "TunnelWatchdog.cpp", source,
+	ProvideRequire(t, "TunnelWatchdog.cpp", source,
 		`return published == "up" || published == "preparing";`,
 		"signals.tunnelUp = TunnelIsCaptured();")
 }
@@ -198,8 +198,8 @@ func TestHoldTrafficEvaluatorHoldsAndReconnects(t *testing.T) {
 // reconnects the destination the device has; never without a network, and
 // never with nothing set.
 func TestHoldTrafficSamplerReconnects(t *testing.T) {
-	source := stripComments(readServiceSource(t, "TunnelWatchdog.cpp"))
-	sampler := definitionBody(t, "TunnelWatchdog.cpp", source,
+	source := StripComments(ReadServiceSource(t, "TunnelWatchdog.cpp"))
+	sampler := DefinitionBody(t, "TunnelWatchdog.cpp", source,
 		"void TunnelWatchdog::RunSampler(std::shared_ptr<WatchdogChannel> channel)")
 	order := []string{
 		"return channel->cancelled.load() || channel->reconnectRequested ||",
@@ -212,10 +212,10 @@ func TestHoldTrafficSamplerReconnects(t *testing.T) {
 		"if (NowMillis() < nextSampleMillis) continue;",
 	}
 	for i := 0; i+1 < len(order); i++ {
-		provideRequireOrder(t, "RunSampler", sampler, order[i], order[i+1])
+		ProvideRequireOrder(t, "RunSampler", sampler, order[i], order[i+1])
 	}
-	header := stripComments(readServiceSource(t, "TunnelWatchdog.h"))
-	provideRequire(t, "WatchdogChannel", header, "bool reconnectRequested = false;")
+	header := StripComments(ReadServiceSource(t, "TunnelWatchdog.h"))
+	ProvideRequire(t, "WatchdogChannel", header, "bool reconnectRequested = false;")
 	// the controller never reconnects on its own: the hold is the watchdog's
 	requireNone(t, "TunnelController.cpp", tunnelControllerSource(t), "->reconnect(")
 }
@@ -223,13 +223,13 @@ func TestHoldTrafficSamplerReconnects(t *testing.T) {
 // The failsafe's teardown refuses a hold's reason before anything moves.
 func TestHoldTrafficFailsafeStopRefusesAHold(t *testing.T) {
 	source := tunnelControllerSource(t)
-	stop := definitionBody(t, "TunnelController.cpp", source,
+	stop := DefinitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::FailsafeStop(DeadTunnelReason reason) {")
-	provideRequireOrder(t, "FailsafeStop", stop,
+	ProvideRequireOrder(t, "FailsafeStop", stop,
 		"if (DeadTunnelActionFor(reason) != DeadTunnelAction::Stop) {", "return;")
-	provideRequireOrder(t, "FailsafeStop", stop,
+	ProvideRequireOrder(t, "FailsafeStop", stop,
 		"if (DeadTunnelActionFor(reason) != DeadTunnelAction::Stop) {", "stopGeneration_.fetch_add(1);")
-	provideRequireOrder(t, "FailsafeStop", stop,
+	ProvideRequireOrder(t, "FailsafeStop", stop,
 		"if (DeadTunnelActionFor(reason) != DeadTunnelAction::Stop) {", "StopLocked(")
 	guard := stop[strings.Index(stop, "if (DeadTunnelActionFor(reason)"):]
 	guard = guard[:strings.Index(guard, "return;")]
@@ -240,8 +240,8 @@ func TestHoldTrafficFailsafeStopRefusesAHold(t *testing.T) {
 // before the level is read, both before the outbound thread starts, the gate
 // read on the one path to sendPacketBatch, the listener closed with the pump.
 func TestHoldTrafficPumpHoldsUntilDestination(t *testing.T) {
-	source := stripComments(readServiceSource(t, "PacketPump.cpp"))
-	start := definitionBody(t, "PacketPump.cpp", source, "bool PacketPump::Start() {")
+	source := StripComments(ReadServiceSource(t, "PacketPump.cpp"))
+	start := DefinitionBody(t, "PacketPump.cpp", source, "bool PacketPump::Start() {")
 	order := []string{
 		"destination_ = std::make_shared<DestinationGate>();",
 		"destinationSub_ = device_.addConnectLocationChangeListener(",
@@ -250,47 +250,47 @@ func TestHoldTrafficPumpHoldsUntilDestination(t *testing.T) {
 		`StartGuardedThread("pump-outbound"`,
 	}
 	for i := 0; i+1 < len(order); i++ {
-		provideRequireOrder(t, "PacketPump::Start", start, order[i], order[i+1])
+		ProvideRequireOrder(t, "PacketPump::Start", start, order[i], order[i+1])
 	}
-	loop := definitionBody(t, "PacketPump.cpp", source, "void PacketPump::OutboundLoop() {")
+	loop := DefinitionBody(t, "PacketPump.cpp", source, "void PacketPump::OutboundLoop() {")
 	if n := strings.Count(source, "sendPacketBatch("); n != 1 {
 		t.Errorf("the pump sends to the device from %d places, want the gated one", n)
 	}
 	held := loop[strings.Index(loop, "if (!destination || !destination->Open()) {"):]
-	provideRequireOrder(t, "the held batch", held, "heldNoDestination.fetch_add(", "continue;")
-	provideRequireOrder(t, "OutboundLoop", held, "continue;", "device_.sendPacketBatch(")
-	provideRequireOrder(t, "OutboundLoop", loop, "if (packetBatchBytes.empty()) break;",
+	ProvideRequireOrder(t, "the held batch", held, "heldNoDestination.fetch_add(", "continue;")
+	ProvideRequireOrder(t, "OutboundLoop", held, "continue;", "device_.sendPacketBatch(")
+	ProvideRequireOrder(t, "OutboundLoop", loop, "if (packetBatchBytes.empty()) break;",
 		"if (!destination || !destination->Open()) {")
-	stop := definitionBody(t, "PacketPump.cpp", source, "void PacketPump::Stop() {")
-	provideRequireOrder(t, "PacketPump::Stop", stop, "outbound_.join();", "destinationSub_ = urnet::Sub{};")
+	stop := DefinitionBody(t, "PacketPump.cpp", source, "void PacketPump::Stop() {")
+	ProvideRequireOrder(t, "PacketPump::Stop", stop, "outbound_.join();", "destinationSub_ = urnet::Sub{};")
 	requireNone(t, "PacketPump::Stop", stop, "destinationSub_.reset()")
 }
 
 // An app that asks for a tunnel refuses a service older than capture at
 // Connect: that service would answer Preparing with nothing captured.
 func TestHoldTrafficAppRefusesAServiceThatPassesTrafficThrough(t *testing.T) {
-	protocol := stripComments(readCommonSource(t, "Protocol.h"))
-	provideRequire(t, "Protocol.h", protocol,
+	protocol := StripComments(readCommonSource(t, "Protocol.h"))
+	ProvideRequire(t, "Protocol.h", protocol,
 		"inline constexpr int kProtocolVersion = 5;",
 		"inline constexpr int kFirstCaptureAtConnectVersion = 5;")
-	bootstrap := definitionBody(t, "SdkHost.cpp", sdkHostSource(t), "bool SdkHost::BootstrapSession(")
-	provideRequireOrder(t, "BootstrapSession", bootstrap,
+	bootstrap := DefinitionBody(t, "SdkHost.cpp", SdkHostSource(t), "bool SdkHost::BootstrapSession(")
+	ProvideRequireOrder(t, "BootstrapSession", bootstrap,
 		"hello.protocol_version < proto::kFirstCaptureAtConnectVersion) {",
 		"proto::TunnelStatus st = service_.StartTunnel(cfg);")
 	requireNone(t, "BootstrapSession", bootstrap, "kFirstDeferredCaptureVersion")
 }
 
 // The waiting state: the connect page's held line ("No working provider right
-// now — your traffic is blocked, not exposed") is keyed off the routes the
+// now — your traffic is held, not exposed, …") is keyed off the routes the
 // service reports as well as Up, so a captured session still Preparing tells
 // the user it is waiting for a provider. Existing strings only.
 func TestHoldTrafficWaitingLine(t *testing.T) {
-	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
-	apply := definitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplyConnectStatus() {")
+	page := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
+	apply := DefinitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplyConnectStatus() {")
 	const heldLine = "if ((connected_ || captured || heldForReconnect) &&"
-	provideRequireOrder(t, "ApplyConnectStatus", apply,
+	ProvideRequireOrder(t, "ApplyConnectStatus", apply,
 		"const bool captured = w_.statusRoutesInstalled();", heldLine)
-	provideRequireOrder(t, "ApplyConnectStatus", apply,
+	ProvideRequireOrder(t, "ApplyConnectStatus", apply,
 		"const bool heldForReconnect = w_.statusHeldForReconnect();", heldLine)
 	start := strings.Index(apply, heldLine)
 	if start < 0 {
@@ -302,7 +302,7 @@ func TestHoldTrafficWaitingLine(t *testing.T) {
 		t.Fatal("cannot find the end of the held line")
 	}
 	held = held[:end]
-	provideRequire(t, "the held line", held, "render == Health::Failed || heldForReconnect)")
+	ProvideRequire(t, "the held line", held, "render == Health::Failed || heldForReconnect)")
 	for _, key := range []string{`"conn_traffic_blocked"`, `"conn_traffic_blocked_unprotected"`} {
 		if !strings.Contains(held, key) {
 			t.Errorf("the held line no longer says %s", key)
@@ -322,7 +322,7 @@ func TestHoldTrafficWaitingLine(t *testing.T) {
 // of the whole service follow the kill switch. The table is TeardownPolicy.h
 // (tools/dead-tunnel-verdict-tests.cpp); this reads that every path uses it.
 
-// stripComments blanks /*label=*/ arguments, leaving runs of spaces inside a
+// StripComments blanks /*label=*/ arguments, leaving runs of spaces inside a
 // call: collapse them, so a needle reads the arguments by value.
 var callOpenSpace = regexp.MustCompile(`\(\s+`)
 var callCommaSpace = regexp.MustCompile(`,\s+`)
@@ -331,7 +331,7 @@ func squeezeCalls(source string) string {
 	return callCommaSpace.ReplaceAllString(callOpenSpace.ReplaceAllString(source, "("), ", ")
 }
 
-// stripComments blanks /*label=*/ arguments; read StopLocked's by value.
+// StripComments blanks /*label=*/ arguments; read StopLocked's by value.
 var stopLockedArgs = regexp.MustCompile(`StopLocked\(\s*([a-zA-Z!]+)\s*(?:,\s*([a-zA-Z!]+)\s*)?(?:,\s*([a-zA-Z!]+)\s*)?\);`)
 
 func normalizeStopLocked(source string) string {
@@ -351,62 +351,62 @@ func TestHoldTrafficSelfInitiatedTeardownsHoldTheFloor(t *testing.T) {
 	source := squeezeCalls(normalizeStopLocked(tunnelControllerSource(t)))
 
 	// the failsafe: self-initiated in the ordinary path, the floor in its escape
-	failsafe := definitionBody(t, "TunnelController.cpp", source,
+	failsafe := DefinitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::FailsafeStop(DeadTunnelReason reason) {")
-	provideRequire(t, "FailsafeStop", failsafe,
+	ProvideRequire(t, "FailsafeStop", failsafe,
 		"StopLocked(false, false, true);", `HoldFloorOnEscape("failsafe");`)
 	requireNone(t, "FailsafeStop", failsafe, "DropFirewallOnEscape", "FailsafeFinalDisarm",
 		"StopLocked(finalDisarm")
 
 	// a start over a live captured session holds across the gap and after a failure
-	start := definitionBody(t, "TunnelController.cpp", source,
+	start := DefinitionBody(t, "TunnelController.cpp", source,
 		"proto::TunnelStatus TunnelController::StartLocked(")
-	provideRequireOrder(t, "StartLocked", start,
+	ProvideRequireOrder(t, "StartLocked", start,
 		"const bool restartingCapturedSession =",
 		"StopLocked(false, false, restartingCapturedSession);")
 	failed := start[switchIndex(t, "StartLocked", start, "} catch (const std::exception& e) {"):]
-	provideRequire(t, "StartLocked's failed start", failed,
+	ProvideRequire(t, "StartLocked's failed start", failed,
 		"StopLocked(false, false, restartingCapturedSession);")
 
 	// a captured session whose watch could not restart
-	activate := definitionBody(t, "TunnelController.cpp", source, "void TunnelController::ActivateCapture(")
-	provideRequire(t, "ActivateCapture's failure", activate, "StopLocked(false, false, true);")
+	activate := DefinitionBody(t, "TunnelController.cpp", source, "void TunnelController::ActivateCapture(")
+	ProvideRequire(t, "ActivateCapture's failure", activate, "StopLocked(false, false, true);")
 
 	// the app's own stop
-	hold := definitionBody(t, "TunnelController.cpp", source, "void TunnelController::Hold() {")
-	provideRequire(t, "Hold", hold, "StopWith(false, true);")
-	stopWith := definitionBody(t, "TunnelController.cpp", source,
+	hold := DefinitionBody(t, "TunnelController.cpp", source, "void TunnelController::Hold() {")
+	ProvideRequire(t, "Hold", hold, "StopWith(false, true);")
+	stopWith := DefinitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::StopWith(bool disconnect, bool selfInitiated) {")
-	provideRequire(t, "StopWith", stopWith,
+	ProvideRequire(t, "StopWith", stopWith,
 		"StopLocked(!selfInitiated, disconnect, selfInitiated);",
 		"lastStopReason_.store(selfInitiated ? kStopReasonRestart : kStopReasonUser);")
-	provideRequireOrder(t, "StopWith's escape", stopWith, "if (selfInitiated) {", `HoldFloorOnEscape("hold");`)
+	ProvideRequireOrder(t, "StopWith's escape", stopWith, "if (selfInitiated) {", `HoldFloorOnEscape("hold");`)
 
 	// one table decides the floor, and the escape narrows rather than lifts
-	revert := definitionBody(t, "TunnelController.cpp", source,
+	revert := DefinitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::RevertMachineStateLocked(")
-	provideRequire(t, "RevertMachineStateLocked", revert,
+	ProvideRequire(t, "RevertMachineStateLocked", revert,
 		"FloorAfterTeardown(kind, KillSwitchInForce(), policyInForce, hadRoutes);",
 		"SetHeldForReconnect(HeldForReconnect(kind, floor));")
-	escape := definitionBody(t, "TunnelController.cpp", source,
+	escape := DefinitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::HoldFloorOnEscape(const char* who) {")
-	provideRequire(t, "HoldFloorOnEscape", escape, "wfp_.Apply(WfpState::Armed, BaseWfpConfig())")
+	ProvideRequire(t, "HoldFloorOnEscape", escape, "wfp_.Apply(WfpState::Armed, BaseWfpConfig())")
 	requireNone(t, "HoldFloorOnEscape", escape, "Revert", "killSwitch_")
 
 	// the kill switch turned off does not lift a held floor
-	kill := definitionBody(t, "TunnelController.cpp", source, "bool TunnelController::SetKillSwitch(bool on) {")
-	provideRequireOrder(t, "SetKillSwitch", kill,
+	kill := DefinitionBody(t, "TunnelController.cpp", source, "bool TunnelController::SetKillSwitch(bool on) {")
+	ProvideRequireOrder(t, "SetKillSwitch", kill,
 		"if (!on && !captured && heldForReconnect_.load()) {", "ApplyWfpLocked(WfpState::Off);")
 
 	// the status says so, and the control server routes the app's hold
-	compose := definitionBody(t, "TunnelController.cpp", source,
+	compose := DefinitionBody(t, "TunnelController.cpp", source,
 		"proto::TunnelStatus TunnelController::ComposeStatusLocked() {")
-	provideRequire(t, "ComposeStatusLocked", compose, "s.held_for_reconnect =")
-	server := stripComments(readServiceSource(t, "ControlServer.cpp"))
-	provideRequireOrder(t, "ControlServer", server,
+	ProvideRequire(t, "ComposeStatusLocked", compose, "s.held_for_reconnect =")
+	server := StripComments(ReadServiceSource(t, "ControlServer.cpp"))
+	ProvideRequireOrder(t, "ControlServer", server,
 		"if (request.get<proto::StopTunnel>().hold) {", "tunnel_.Hold();")
-	protocol := stripComments(readCommonSource(t, "Protocol.h"))
-	provideRequire(t, "Protocol.h", protocol,
+	protocol := StripComments(readCommonSource(t, "Protocol.h"))
+	ProvideRequire(t, "Protocol.h", protocol,
 		`{"held_for_reconnect", v.held_for_reconnect},`, `get("held_for_reconnect", v.held_for_reconnect);`,
 		`j = {{"hold", v.hold}};`)
 }
@@ -416,8 +416,8 @@ func TestHoldTrafficSelfInitiatedTeardownsHoldTheFloor(t *testing.T) {
 // connected send the hold; a held floor reads as connecting with Disconnect
 // on the button, never as the kill switch's block.
 func TestHoldTrafficAppReconnectsAHeldSession(t *testing.T) {
-	host := squeezeCalls(sdkHostSource(t))
-	reconnect := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::ReconnectHeldSession(const char* reason) {")
+	host := squeezeCalls(SdkHostSource(t))
+	reconnect := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::ReconnectHeldSession(const char* reason) {")
 	order := []string{
 		"if (userDisconnected_.load()) {",
 		"location = lastConnectLocation_;",
@@ -427,12 +427,12 @@ func TestHoldTrafficAppReconnectsAHeldSession(t *testing.T) {
 		"RequestSession(std::move(r));",
 	}
 	for i := 0; i+1 < len(order); i++ {
-		provideRequireOrder(t, "ReconnectHeldSession", reconnect, order[i], order[i+1])
+		ProvideRequireOrder(t, "ReconnectHeldSession", reconnect, order[i], order[i+1])
 	}
-	provideRequireOrder(t, "the unexpected drop", host,
+	ProvideRequireOrder(t, "the unexpected drop", host,
 		"if (st.held_for_reconnect) {",
 		`ReconnectHeldSession("reconnect after the service held a failsafe teardown");`)
-	provideRequire(t, "SdkHost.cpp", host,
+	ProvideRequire(t, "SdkHost.cpp", host,
 		"TeardownSessionLocked(true, reconnectAfterRegistration);",
 		"reconnectAfterRegistration = UserConnectedTunnelLocked();",
 		`ReconnectHeldSession("reconnect after a new credential");`,
@@ -441,19 +441,19 @@ func TestHoldTrafficAppReconnectsAHeldSession(t *testing.T) {
 		"if (st.state == proto::TunnelState::Up) heldReconnectAttempt_.store(0);",
 		"lastServiceHeldForReconnect_.load()),",
 		"facts.heldForReconnect = svc.held_for_reconnect;")
-	app := stripComments(readAppSource(t, "AppController.cpp"))
-	provideRequire(t, "AppController.cpp", app,
+	app := StripComments(ReadAppSource(t, "AppController.cpp"))
+	ProvideRequire(t, "AppController.cpp", app,
 		"f.heldForReconnect = lastTunnelStatus_->held_for_reconnect;",
 		"facts.heldForReconnect = lastTunnelStatus_->held_for_reconnect;")
 
-	action := stripComments(readCommonSource(t, "ConnectAction.h"))
-	provideRequire(t, "ConnectAction.h", action,
+	action := StripComments(readCommonSource(t, "ConnectAction.h"))
+	ProvideRequire(t, "ConnectAction.h", action,
 		`return !f.routesInstalled && f.wfpState == "armed" && !f.heldForReconnect;`,
 		"f.state == proto::TunnelState::Preparing || f.heldForReconnect ||",
 		"f.state != proto::TunnelState::Up && !f.heldForReconnect &&")
-	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
-	apply := definitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplyConnectStatus() {")
-	provideRequireOrder(t, "ApplyConnectStatus", apply,
+	page := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
+	apply := DefinitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplyConnectStatus() {")
+	ProvideRequireOrder(t, "ApplyConnectStatus", apply,
 		"if (w_.statusHeldForReconnect()) {", `if (w_.statusWfpState() == "armed") {`)
 }
 
@@ -470,36 +470,36 @@ func TestHoldTrafficAppReconnectsAHeldSession(t *testing.T) {
 
 func TestHoldTrafficPersistentFloorFollowsTheKillSwitch(t *testing.T) {
 	source := tunnelControllerSource(t)
-	apply := definitionBody(t, "TunnelController.cpp", source, "bool TunnelController::ApplyWfpLocked(WfpState state) {")
+	apply := DefinitionBody(t, "TunnelController.cpp", source, "bool TunnelController::ApplyWfpLocked(WfpState state) {")
 	if n := strings.Count(apply, "SyncPersistentFloorLocked();"); n != 2 {
 		t.Errorf("ApplyWfpLocked syncs the persistent floor %d times, want once per branch (Off and the rest)", n)
 	}
-	sync := definitionBody(t, "TunnelController.cpp", source, "void TunnelController::SyncPersistentFloorLocked() {")
-	provideRequireOrder(t, "SyncPersistentFloorLocked", sync,
+	sync := DefinitionBody(t, "TunnelController.cpp", source, "void TunnelController::SyncPersistentFloorLocked() {")
+	ProvideRequireOrder(t, "SyncPersistentFloorLocked", sync,
 		"if (!KillSwitchInForce() || state == WfpState::Off) {", "wfp_.RemovePersistentFloor();")
-	provideRequireOrder(t, "SyncPersistentFloorLocked", sync,
+	ProvideRequireOrder(t, "SyncPersistentFloorLocked", sync,
 		"wfp_.RemovePersistentFloor();", "wfp_.ApplyPersistentFloor(state, cfg);")
-	kill := definitionBody(t, "TunnelController.cpp", source, "bool TunnelController::SetKillSwitch(bool on) {")
-	provideRequireOrder(t, "SetKillSwitch", kill, "PersistKillSwitch(on);", "SyncPersistentFloorLocked();")
+	kill := DefinitionBody(t, "TunnelController.cpp", source, "bool TunnelController::SetKillSwitch(bool on) {")
+	ProvideRequireOrder(t, "SetKillSwitch", kill, "PersistKillSwitch(on);", "SyncPersistentFloorLocked();")
 	// lockdown now: turning it on while disconnected arms, never in rpc-only
-	provideRequireOrder(t, "SetKillSwitch", kill,
+	ProvideRequireOrder(t, "SetKillSwitch", kill,
 		"} else if (on && !captured && !rpcOnlyClamp_.load() &&", "ok = ApplyWfpLocked(WfpState::Armed);")
-	start := definitionBody(t, "TunnelController.cpp", source, "proto::TunnelStatus TunnelController::StartLocked(")
-	provideRequireOrder(t, "StartLocked", start, "killSwitch_.store(config.kill_switch);", "PersistKillSwitch(config.kill_switch);")
+	start := DefinitionBody(t, "TunnelController.cpp", source, "proto::TunnelStatus TunnelController::StartLocked(")
+	ProvideRequireOrder(t, "StartLocked", start, "killSwitch_.store(config.kill_switch);", "PersistKillSwitch(config.kill_switch);")
 	// signing out turns the switch off first, so nobody is held offline signed out
-	logout := definitionBody(t, "TunnelController.cpp", source, "bool TunnelController::Logout(")
-	provideRequireOrder(t, "Logout", logout, "PersistKillSwitch(false);", "StopLocked(")
-	drop := definitionBody(t, "TunnelController.cpp", source, "void TunnelController::DropFirewallOnEscape(const char* who) {")
-	provideRequireOrder(t, "DropFirewallOnEscape", drop, "if (KillSwitchInForce()) {", "wfp_.RemovePersistentFloor();")
-	restore := definitionBody(t, "TunnelController.cpp", source, "void TunnelController::RestoreKillSwitchFloor() {")
-	provideRequireOrder(t, "RestoreKillSwitchFloor", restore, "const bool on = PersistedKillSwitch();", "ApplyWfpLocked(WfpState::Armed)")
-	provideRequire(t, "RestoreKillSwitchFloor", restore, "wfp_.RemovePersistentFloor();")
+	logout := DefinitionBody(t, "TunnelController.cpp", source, "bool TunnelController::Logout(")
+	ProvideRequireOrder(t, "Logout", logout, "PersistKillSwitch(false);", "StopLocked(")
+	drop := DefinitionBody(t, "TunnelController.cpp", source, "void TunnelController::DropFirewallOnEscape(const char* who) {")
+	ProvideRequireOrder(t, "DropFirewallOnEscape", drop, "if (KillSwitchInForce()) {", "wfp_.RemovePersistentFloor();")
+	restore := DefinitionBody(t, "TunnelController.cpp", source, "void TunnelController::RestoreKillSwitchFloor() {")
+	ProvideRequireOrder(t, "RestoreKillSwitchFloor", restore, "const bool on = PersistedKillSwitch();", "ApplyWfpLocked(WfpState::Armed)")
+	ProvideRequire(t, "RestoreKillSwitchFloor", restore, "wfp_.RemovePersistentFloor();")
 }
 
 func TestHoldTrafficPersistentFloorShapeAndSafety(t *testing.T) {
-	wfp := stripComments(readServiceSource(t, "WfpPolicy.cpp"))
-	floor := definitionBody(t, "WfpPolicy.cpp", wfp, "bool WfpPolicy::ApplyPersistentFloor(WfpState state, const WfpConfig& cfg) {")
-	provideRequire(t, "ApplyPersistentFloor", floor,
+	wfp := StripComments(ReadServiceSource(t, "WfpPolicy.cpp"))
+	floor := DefinitionBody(t, "WfpPolicy.cpp", wfp, "bool WfpPolicy::ApplyPersistentFloor(WfpState state, const WfpConfig& cfg) {")
+	ProvideRequire(t, "ApplyPersistentFloor", floor,
 		"if (cfg.service_image_path.empty()) {",
 		"provider.flags = FWPM_PROVIDER_FLAG_PERSISTENT;",
 		"provider.serviceName = serviceName.data();",
@@ -509,57 +509,57 @@ func TestHoldTrafficPersistentFloorShapeAndSafety(t *testing.T) {
 		"(*flags & FWPM_PROVIDER_FLAG_DISABLED)")
 	// a provider BFE disabled at boot (urnetworkd not auto-start then) is
 	// registered again before the floor is added: removed, then added enabled
-	provideRequireOrder(t, "ApplyPersistentFloor", floor,
+	ProvideRequireOrder(t, "ApplyPersistentFloor", floor,
 		"const std::optional<UINT32> before = PersistentProviderFlags(engine);",
 		"FloorProviderActionFor(before) == FloorProviderAction::Reregister;")
-	provideRequireOrder(t, "ApplyPersistentFloor", floor,
+	ProvideRequireOrder(t, "ApplyPersistentFloor", floor,
 		"if (!RemovePersistentObjects(engine, lastError_, removed)) {",
 		"const std::vector<UINT64> previous = PersistentFilterIds(engine);")
-	provideRequireOrder(t, "ApplyPersistentFloor", floor,
+	ProvideRequireOrder(t, "ApplyPersistentFloor", floor,
 		"const std::vector<UINT64> previous = PersistentFilterIds(engine);",
 		"err = ::FwpmProviderAdd0(engine, &provider, nullptr);")
-	provideRequire(t, "WfpPolicy.cpp", wfp, "static_assert(kFloorProviderFlagDisabled == FWPM_PROVIDER_FLAG_DISABLED);")
+	ProvideRequire(t, "WfpPolicy.cpp", wfp, "static_assert(kFloorProviderFlagDisabled == FWPM_PROVIDER_FLAG_DISABLED);")
 	// the decision itself is pure and pinned by the selftest
-	header := stripComments(readServiceSource(t, "WfpPolicy.h"))
-	provideRequire(t, "WfpPolicy.h", header,
+	header := StripComments(ReadServiceSource(t, "WfpPolicy.h"))
+	ProvideRequire(t, "WfpPolicy.h", header,
 		"if (!flags) return FloorProviderAction::Add;",
 		"if (*flags & kFloorProviderFlagDisabled) return FloorProviderAction::Reregister;")
 	// boot-time filters bypass the serviceName gate, the last way back
 	requireNone(t, "WfpPolicy.cpp", wfp, "FWPM_FILTER_FLAG_BOOTTIME")
 	// the live policy stays on the dynamic session alone
-	open := definitionBody(t, "WfpPolicy.cpp", wfp, "bool WfpPolicy::OpenEngine() {")
-	provideRequire(t, "OpenEngine", open, "session.flags = FWPM_SESSION_FLAG_DYNAMIC;")
-	build := definitionBody(t, "WfpPolicy.cpp", wfp, "std::vector<WfpFilterSpec> BuildPersistentFilterSet(WfpState state, const WfpConfig& cfg) {")
-	provideRequire(t, "BuildPersistentFilterSet", build,
+	open := DefinitionBody(t, "WfpPolicy.cpp", wfp, "bool WfpPolicy::OpenEngine() {")
+	ProvideRequire(t, "OpenEngine", open, "session.flags = FWPM_SESSION_FLAG_DYNAMIC;")
+	build := DefinitionBody(t, "WfpPolicy.cpp", wfp, "std::vector<WfpFilterSpec> BuildPersistentFilterSet(WfpState state, const WfpConfig& cfg) {")
+	ProvideRequire(t, "BuildPersistentFilterSet", build,
 		"const WfpState shape = state == WfpState::Connected ? WfpState::Connected : WfpState::Armed;",
 		"BuildFilterSet(shape, cfg);")
-	sweep := definitionBody(t, "WfpPolicy.cpp", wfp, "int WfpPolicy::SweepOrphanedObjects(bool remove, bool keepPersistentFloor) {")
+	sweep := DefinitionBody(t, "WfpPolicy.cpp", wfp, "int WfpPolicy::SweepOrphanedObjects(bool remove, bool keepPersistentFloor) {")
 	if n := strings.Count(sweep, "!(keepPersistentFloor && IsPersistentProvider("); n != 3 {
 		t.Errorf("the sweep keeps the floor's filters, sublayers and provider in %d of 3 places", n)
 	}
 }
 
 func TestHoldTrafficEveryWayOutOfThePersistentFloor(t *testing.T) {
-	main := squeezeCalls(stripComments(readServiceSource(t, "main.cpp")))
-	prior := definitionBody(t, "main.cpp", main, "void ReportAndClearPriorState(bool observeOnly) {")
-	provideRequireOrder(t, "ReportAndClearPriorState", prior,
+	main := squeezeCalls(StripComments(ReadServiceSource(t, "main.cpp")))
+	prior := DefinitionBody(t, "main.cpp", main, "void ReportAndClearPriorState(bool observeOnly) {")
+	ProvideRequireOrder(t, "ReportAndClearPriorState", prior,
 		"const bool keepFloor = !observeOnly && TunnelController::PersistedKillSwitch() &&",
 		"WfpPolicy::SweepOrphanedObjects(!observeOnly, keepFloor);")
-	provideRequireOrder(t, "the service's start", main, "server.RestoreKillSwitchFloor();", "if (!server.Start()) {")
-	provideRequire(t, "the console's start", main, "if (!rpcOnly) server.RestoreKillSwitchFloor();")
-	revert := definitionBody(t, "main.cpp", main, "int RevertNetwork(bool force) {")
-	provideRequireOrder(t, "RevertNetwork", revert,
+	ProvideRequireOrder(t, "the service's start", main, "server.RestoreKillSwitchFloor();", "if (!server.Start()) {")
+	ProvideRequire(t, "the console's start", main, "if (!rpcOnly) server.RestoreKillSwitchFloor();")
+	revert := DefinitionBody(t, "main.cpp", main, "int RevertNetwork(bool force) {")
+	ProvideRequireOrder(t, "RevertNetwork", revert,
 		"WfpPolicy::SweepOrphanedObjects(true);", "TunnelController::PersistKillSwitch(false);")
-	purge := definitionBody(t, "main.cpp", main, "int PurgeFirewall() {")
-	provideRequireOrder(t, "PurgeFirewall", purge,
+	purge := DefinitionBody(t, "main.cpp", main, "int PurgeFirewall() {")
+	ProvideRequireOrder(t, "PurgeFirewall", purge,
 		"WfpPolicy::SweepOrphanedObjects(true);", "TunnelController::PersistKillSwitch(false);")
-	provideRequire(t, "main.cpp", main, `if (cmd == L"purge-firewall") return PurgeFirewall();`)
+	ProvideRequire(t, "main.cpp", main, `if (cmd == L"purge-firewall") return PurgeFirewall();`)
 
 	installer := readInstallerSource(t)
 	action := regexp.MustCompile(`(?s)<CustomAction Id="PurgeFirewall"[^>]*/>`).FindString(installer)
-	provideRequire(t, "the PurgeFirewall custom action", action,
+	ProvideRequire(t, "the PurgeFirewall custom action", action,
 		`DllEntry="WixQuietExec"`, `Execute="deferred"`, `Impersonate="no"`, `Return="ignore"`)
-	provideRequire(t, "Package.wxs", installer,
+	ProvideRequire(t, "Package.wxs", installer,
 		`Value="&quot;[INSTALLFOLDER]urnetworkd.exe&quot; purge-firewall"`,
 		`<Custom Action="PurgeFirewall" After="StopServices"`,
 		`Condition="(REMOVE~=&quot;ALL&quot; OR REINSTALL) AND NOT UPGRADINGPRODUCTCODE"`)
@@ -568,7 +568,7 @@ func TestHoldTrafficEveryWayOutOfThePersistentFloor(t *testing.T) {
 // Package.wxs with its XML comments removed, so prose cannot satisfy a contract.
 func readInstallerSource(t *testing.T) string {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join(repositoryRoot(t), "app", "installer", "Package.wxs"))
+	data, err := os.ReadFile(filepath.Join(RepositoryRoot(t), "app", "installer", "Package.wxs"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -585,15 +585,15 @@ func TestHoldTrafficOrphanedHoldIsReleased(t *testing.T) {
 	if n := strings.Count(source, "heldForReconnect_.store("); n != 0 {
 		t.Errorf("TunnelController.cpp writes the held flag %d times past SetHeldForReconnect", n)
 	}
-	set := definitionBody(t, "TunnelController.cpp", source, "void TunnelController::SetHeldForReconnect(bool held) {")
-	provideRequire(t, "SetHeldForReconnect", set,
+	set := DefinitionBody(t, "TunnelController.cpp", source, "void TunnelController::SetHeldForReconnect(bool held) {")
+	ProvideRequire(t, "SetHeldForReconnect", set,
 		"heldForReconnect_.exchange(held);", "heldSinceMillis_ = SteadyMillis();",
 		"heldSinceMillis_ = -1;", "RunHeldOrphanWatch();")
-	watch := definitionBody(t, "TunnelController.cpp", source, "void TunnelController::RunHeldOrphanWatch() {")
-	provideRequireOrder(t, "RunHeldOrphanWatch", watch,
+	watch := DefinitionBody(t, "TunnelController.cpp", source, "void TunnelController::RunHeldOrphanWatch() {")
+	ProvideRequireOrder(t, "RunHeldOrphanWatch", watch,
 		"HeldReconnectOrphaned(heldSinceMillis_, now, teardownSettings_)", "lock.unlock();")
-	provideRequireOrder(t, "RunHeldOrphanWatch", watch, "lock.unlock();", "ReleaseOrphanedHold();")
-	release := definitionBody(t, "TunnelController.cpp", source, "bool TunnelController::ReleaseOrphanedHold() {")
+	ProvideRequireOrder(t, "RunHeldOrphanWatch", watch, "lock.unlock();", "ReleaseOrphanedHold();")
+	release := DefinitionBody(t, "TunnelController.cpp", source, "bool TunnelController::ReleaseOrphanedHold() {")
 	order := []string{
 		"lock.try_lock_for(kStopLockBudget)",
 		"FloorAfterOrphanedHold(KillSwitchInForce(), wfp_.State() != WfpState::Off);",
@@ -603,9 +603,9 @@ func TestHoldTrafficOrphanedHoldIsReleased(t *testing.T) {
 		"NotifyStateChanged();",
 	}
 	for i := 0; i+1 < len(order); i++ {
-		provideRequireOrder(t, "ReleaseOrphanedHold", release, order[i], order[i+1])
+		ProvideRequireOrder(t, "ReleaseOrphanedHold", release, order[i], order[i+1])
 	}
-	destructor := definitionBody(t, "TunnelController.cpp", source, "TunnelController::~TunnelController() {")
-	provideRequireOrder(t, "~TunnelController", destructor, "heldOrphanStop_ = true;", "heldOrphanThread_.join();")
-	provideRequireOrder(t, "~TunnelController", destructor, "heldOrphanThread_.join();", "Stop();")
+	destructor := DefinitionBody(t, "TunnelController.cpp", source, "TunnelController::~TunnelController() {")
+	ProvideRequireOrder(t, "~TunnelController", destructor, "heldOrphanStop_ = true;", "heldOrphanThread_.join();")
+	ProvideRequireOrder(t, "~TunnelController", destructor, "heldOrphanThread_.join();", "Stop();")
 }

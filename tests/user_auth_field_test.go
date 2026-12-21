@@ -20,13 +20,13 @@ import (
 
 func userAuthFieldLoginPage(t *testing.T) string {
 	t.Helper()
-	return stripComments(readAppSource(t, "LoginPage.cpp"))
+	return StripComments(ReadAppSource(t, "LoginPage.cpp"))
 }
 
 // The app's own rule is gone.
 func TestUserAuthFieldNoAppRule(t *testing.T) {
 	for _, name := range []string{"PageContext.h", "PageContext.cpp", "LoginPage.cpp"} {
-		code := stripComments(readAppSource(t, name))
+		code := StripComments(ReadAppSource(t, name))
 		if strings.Contains(code, "LooksLikeUserAuth") {
 			t.Errorf("%s still has LooksLikeUserAuth", name)
 		}

@@ -542,7 +542,8 @@ void LoginPage::OnFinishSignIn(IInspectable const&, RoutedEventArgs const&) {
         const char* key = newaccount::FinishLineKey(r.failure.kind);
         page.finishSignInError_ =
             *key ? Loc(key)
-                 : page.SignInFailureLine(r.error, r.refusalText, Loc(newaccount::kClientFailedKey));
+                 : page.SignInFailureLine(r.error, r.refusalText, Loc(newaccount::kClientFailedKey),
+                                          r.signInFailureKind);
         if (const int64_t wait = page.finishSignInGate_.RemainingMillis(now); wait > 0) {
           page.finishSignInTimer_.Interval(std::chrono::milliseconds(wait));
           page.finishSignInTimer_.Start();
@@ -791,7 +792,8 @@ void LoginPage::ApplyLoginRouting(urnw::LoginRouting const& routing) {
       // call's own error (SignInFailureLine)
       ShowLoginErrorFor(LoginStep::Initial,
                         SignInFailureLine(routing.error, routing.refusalText,
-                                          Loc("there_was_an_error_logging_in")));
+                                          Loc("there_was_an_error_logging_in"),
+                                          routing.signInFailureKind));
       w_.NoteReachFailure(routing.error);
       break;
   }
@@ -841,7 +843,8 @@ void LoginPage::OnSignIn(IInspectable const&, RoutedEventArgs const&) {
         // this step's line, never the call's own error
         page.ShowLoginErrorFor(LoginStep::Password,
                                page.SignInFailureLine(r.error, r.refusalText,
-                                                      Loc("there_was_an_error_logging_in")));
+                                                      Loc("there_was_an_error_logging_in"),
+                                                      r.signInFailureKind));
         self->NoteReachFailure(r.error);
       }
     });
@@ -1177,7 +1180,8 @@ void LoginPage::RenderCreateStep() {
         w_.CreateError().IsOpen(false);
       } else {
         ShowLoginErrorFor(LoginStep::Create,
-                          SignInFailureLine(createAnswer_.error, createAnswer_.refusalText, generic));
+                          SignInFailureLine(createAnswer_.error, createAnswer_.refusalText, generic,
+                                            createAnswer_.signInFailureKind));
       }
       break;
     }
@@ -1226,6 +1230,7 @@ void LoginPage::RegisterDevice(signup::Step step, std::function<void(signup::Ans
         case signup::Step::Instant:
           page.instantAnswerError_ = r.error;
           page.instantAnswerRefusalText_ = r.refusalText;
+          page.instantAnswerSignInFailureKind_ = r.signInFailureKind;
           break;
       }
       if (done) done(AnswerOf(r));
@@ -1648,7 +1653,8 @@ void LoginPage::SignInWithAuthCode(std::string code) {
         } else {
           page.ShowLoginErrorFor(LoginStep::Initial,
                                  page.SignInFailureLine(r.error, r.refusalText,
-                                                      Loc("auth_code_error")));
+                                                      Loc("auth_code_error"),
+                                                      r.signInFailureKind));
         }
         self->NoteReachFailure(r.error);
       }
@@ -1825,7 +1831,8 @@ void LoginPage::ApplyWalletSignInResult(urnw::AuthResult const& result) {
   ShowLoginErrorFor(LoginStep::Initial,
                     result.apiFailed
                         ? SignInFailureLine(result.error, result.refusalText,
-                                            Loc("there_was_an_error_logging_in"))
+                                            Loc("there_was_an_error_logging_in"),
+                                            result.signInFailureKind)
                         : MapAuthErrorForDisplay(result.error));
 }
 
@@ -1851,7 +1858,7 @@ hstring LoginPage::MapAuthErrorForDisplay(std::string const& error) {
   // (SdkHost::RegisterNetworkClient): what to do for the plan, as the connect
   // screen's notice says it.
   if (const char* key = urnw::sessionlimit::SignInRefusalKey(error)) {
-    return Loc(key);
+    return hstring{urnw::clientlimit::MessageText(key)};
   }
   // a wallet challenge whose call failed, by its kind (SignInCalls.h)
   if (const char* key = signin::WalletChallengeFailureKey(error)) {
@@ -1860,12 +1867,29 @@ hstring LoginPage::MapAuthErrorForDisplay(std::string const& error) {
   return H(error);
 }
 
+// The line for a failed sign-in call's kind (urnet::signInFailureKindForError):
+// too many tries for the api's attempt limit or the edge's own (a 429), could
+// not connect for no answer, busy for a 503; nullptr for any other kind, which
+// keeps the step's own line. The api's attempt limit read as the step's
+// generic line, so a person tried again on every device and each try was
+// refused and counted again (support inbox 10236). No line tells whether an
+// account exists.
+static const char* SignInFailureKindKey(std::string const& kind) {
+  if (kind == urnet::SignInFailureKindTooManyTries) return "account_too_many_tries";
+  if (kind == urnet::SignInFailureKindUnreachable) return "site_payment_error_network";
+  if (kind == urnet::SignInFailureKindBusy) return "api_error_busy";
+  return nullptr;
+}
+
 hstring LoginPage::SignInFailureLine(std::string const& error, std::string const& refusalText,
-                                     hstring const& generic) {
+                                     hstring const& generic,
+                                     std::string const& signInFailureKind) {
   if (error == "not_configured" || urnw::sessionlimit::SignInRefusalKey(error)) {
     return MapAuthErrorForDisplay(error);
   }
-  return refusalText.empty() ? generic : H(refusalText);
+  if (!refusalText.empty()) return H(refusalText);
+  if (const char* key = SignInFailureKindKey(signInFailureKind)) return Loc(key);
+  return generic;
 }
 
 // The SSO / wallet browser flows re-enable the affordances only from their
@@ -2018,7 +2042,8 @@ void LoginPage::OnSeedphraseSubmit(IInspectable const&, RoutedEventArgs const&) 
         // (SignInFailureLine)
         page.ShowLoginErrorFor(LoginStep::Seedphrase,
                                page.SignInFailureLine(r.error, r.refusalText,
-                                                      Loc("seedphrase_login_failed")));
+                                                      Loc("seedphrase_login_failed"),
+                                                      r.signInFailureKind));
       }
       // success: the auth state relay swaps the panel for the home view
     });
@@ -2074,6 +2099,7 @@ void LoginPage::SubmitInstant(std::function<void(signup::Answer)> done) {
       auto& page = self->login();
       page.instantAnswerError_ = account.error;
       page.instantAnswerRefusalText_ = account.refusalText;
+      page.instantAnswerSignInFailureKind_ = account.signInFailureKind;
       signup::Answer answer;
       answer.phrase = account.ok;
       answer.failure = account.failure;
@@ -2109,7 +2135,8 @@ void LoginPage::RenderInstantStep() {
                                   ? Loc(signup::LineKey(flow.GetStep(), signup::Line::DeviceFailed))
                                   : Loc("instant_account_failed");
       ShowLoginErrorFor(LoginStep::Instant,
-                        SignInFailureLine(instantAnswerError_, instantAnswerRefusalText_, generic));
+                        SignInFailureLine(instantAnswerError_, instantAnswerRefusalText_, generic,
+                                          instantAnswerSignInFailureKind_));
       break;
     }
     default:
@@ -2210,6 +2237,7 @@ winrt::fire_and_forget LoginPage::ShowSeedphraseSheet(std::string seedphrase) {
     Sdk().DiscardInstantAccount();
     instantAnswerError_ = "the recovery phrase sheet closed unconfirmed";
     instantAnswerRefusalText_.clear();
+    instantAnswerSignInFailureKind_.clear();
     instantFlow_->PhraseLost();
     RenderInstantStep();
   }

@@ -79,7 +79,7 @@ TextBlock MakeLead(hstring const& text, double size = 22) {
   return lead;
 }
 
-// Pro gold, top to bottom light -> gold (the Best value pill, the copy button).
+// Pro gold, top to bottom light -> gold (the copy button).
 LinearGradientBrush GoldGradient(winrt::Windows::UI::Color light,
                                  winrt::Windows::UI::Color gold) {
   LinearGradientBrush brush;

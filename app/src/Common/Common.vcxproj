@@ -51,6 +51,8 @@
     <ClInclude Include="ConnectionHealth.h" />
     <ClInclude Include="CrashDumps.h" />
     <ClInclude Include="DeleteAccountOutcome.h" />
+    <ClInclude Include="DeviceClock.h" />
+    <ClInclude Include="DeviceClockFormat.h" />
     <ClInclude Include="PasswordSignIn.h" />
     <ClInclude Include="DiagnosticLines.h" />
     <ClInclude Include="ExitDrain.h" />
@@ -94,6 +96,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="CrashDumps.cpp" />
+    <ClCompile Include="DeviceClockFormat.cpp" />
     <ClCompile Include="Heartbeat.cpp" />
     <ClCompile Include="InstallLocationWin32.cpp" />
     <ClCompile Include="Log.cpp" />

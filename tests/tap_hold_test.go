@@ -21,7 +21,7 @@ func tapHoldProgram(t *testing.T, mutate func(string) string) string {
 	if err != nil {
 		t.Fatal("tap hold tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "TapHold.h"))
 	if err != nil {
@@ -51,7 +51,8 @@ func tapHoldProgram(t *testing.T, mutate func(string) string) string {
 // push read after it replaces them, the newer tap wins, and a tap that goes
 // without running never holds the view forever.
 func TestTapHold(t *testing.T) {
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="TapHold.h" />`) {
+	t.Parallel()
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="TapHold.h" />`) {
 		t.Error("App.vcxproj does not list TapHold.h")
 	}
 	if output, err := exec.Command(tapHoldProgram(t, nil)).CombinedOutput(); err != nil {
@@ -78,6 +79,7 @@ func requireTapHoldFailure(t *testing.T, old, replacement, want string) {
 // The defect: every push applied as it came, so one read before the worker ran
 // the tap flipped the view back.
 func TestTapHoldRejectsApplyingEveryPush(t *testing.T) {
+	t.Parallel()
 	requireTapHoldFailure(t,
 		"  if (hold && Releases(*hold, settled)) return std::nullopt;\n  return hold;",
 		"  (void)settled;\n  (void)hold;\n  return std::nullopt;",
@@ -86,6 +88,7 @@ func TestTapHoldRejectsApplyingEveryPush(t *testing.T) {
 
 // A settle that forgets the pass in flight ends the hold while the pass runs.
 func TestTapHoldRejectsForgettingThePassInFlight(t *testing.T) {
+	t.Parallel()
 	requireTapHoldFailure(t,
 		"  if (inFlight != 0 && (oldest == 0 || inFlight < oldest)) oldest = inFlight;\n",
 		"  (void)inFlight;\n",
@@ -95,12 +98,14 @@ func TestTapHoldRejectsForgettingThePassInFlight(t *testing.T) {
 // One past the tap's own number would keep the hold through the pass's own
 // publish.
 func TestTapHoldRejectsReleasingOnePastTheTap(t *testing.T) {
+	t.Parallel()
 	requireTapHoldFailure(t, "return hold.gesture <= settled;", "return hold.gesture < settled;",
 		"the push read after the pass replaces it with what the tap left")
 }
 
 // A view that ignores its hold shows the reported status over the tap.
 func TestTapHoldRejectsAViewThatIgnoresTheHold(t *testing.T) {
+	t.Parallel()
 	requireTapHoldFailure(t,
 		"  if (hold) return hold->kind == Kind::Connect ? connecting : disconnected;\n",
 		"  (void)hold;\n  (void)disconnected;\n",
@@ -109,6 +114,7 @@ func TestTapHoldRejectsAViewThatIgnoresTheHold(t *testing.T) {
 
 // A late notice of an older tap must not replace a newer hold.
 func TestTapHoldRejectsAnOlderTapReplacingANewer(t *testing.T) {
+	t.Parallel()
 	requireTapHoldFailure(t, "  if (hold && tap.gesture < hold->gesture) return hold;\n", "  (void)hold;\n",
 		"an older tap's notice does not replace a newer hold")
 }
@@ -117,7 +123,7 @@ func TestTapHoldRejectsAnOlderTapReplacingANewer(t *testing.T) {
 // slot's lock; the worker keeps the pass's gesture until just before its final
 // publish; ReadStats stamps the settle point before it reads a status.
 func TestTapHoldSdkHostWiring(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	request := functionBody(host, "void SdkHost::RequestSession(")
 	quitRequireSequence(t, "SdkHost::RequestSession", request,
 		`\[&\] \{`, `std::scoped_lock lock\(pendingMutex_\);`,
@@ -133,7 +139,7 @@ func TestTapHoldSdkHostWiring(t *testing.T) {
 		`s\.readSequence = `, `s\.gestureSettled = taphold::SettledThrough\(`,
 		`gestureIssued_, pendingRequested_ \? pending_\.gesture : 0, gestureInFlight_\)`,
 		`if \(connectVc_\) \{`)
-	header := stripComments(readAppSource(t, "SdkHost.h"))
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
 	if !strings.Contains(header, "return kind == ConnectKind::BestAvailable || kind == ConnectKind::Location ||\n           kind == ConnectKind::Selected || kind == ConnectKind::Disconnect;") {
 		t.Error("SdkHost::IsGesture must count every connect kind and Disconnect, and nothing else")
 	}
@@ -143,7 +149,7 @@ func TestTapHoldSdkHostWiring(t *testing.T) {
 // after it settled ends it; the page shows the start wait, the hold, or the
 // reported status; a held connect reads connecting in the tray.
 func TestTapHoldViewWiring(t *testing.T) {
-	controller := stripComments(readAppSource(t, "AppController.cpp"))
+	controller := StripComments(ReadAppSource(t, "AppController.cpp"))
 	handler := handlerSource(t, "AppController.cpp", controller, "sdk_.SetGestureHandler(")
 	quitRequireSequence(t, "the gesture handler", handler,
 		`uiThread_\.HasThreadAccess\(\)`, `OnTapRecorded\(gesture, kind\);`, `OnUi\(`)
@@ -165,7 +171,7 @@ func TestTapHoldViewWiring(t *testing.T) {
 	quitRequireSequence(t, "ReconcileWindowPresentation", reconcile,
 		`if \(trayTap_\) self->OnTapRecorded\(trayTap_->gesture, trayTap_->kind\);`)
 
-	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	page := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
 	apply := functionBody(page, "void ConnectPage::ApplyStats(")
 	quitRequireSequence(t, "ConnectPage::ApplyStats", apply,
 		`reportedConnectStatus_ = ParseConnectStatus\(stats\.connectionStatus\);`,
@@ -182,11 +188,11 @@ func TestTapHoldViewWiring(t *testing.T) {
 		`connectStatus_ = urnw::taphold::Shown\(startWaiting_, tapHold_, reportedConnectStatus_,`,
 		`health_ = urnw::taphold::Shown\(startWaiting_, tapHold_, reportedHealth_,`)
 
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
 	forward := functionBody(window, "void MainWindow::OnTapRecorded(")
 	quitRequireSequence(t, "MainWindow::OnTapRecorded", forward, `connect_->OnTapRecorded\(gesture, kind\);`)
 
-	trayState := stripComments(readAppSource(t, "TrayConnectionState.h"))
+	trayState := StripComments(ReadAppSource(t, "TrayConnectionState.h"))
 	if !strings.Contains(trayState, "if (facts.tunnel == Tunnel::Starting || facts.connectHeld) {") {
 		t.Error("TrayConnectionState.h does not read a held connect as a connect in progress")
 	}

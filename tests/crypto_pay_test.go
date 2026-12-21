@@ -4,7 +4,6 @@ package tests
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -26,7 +25,7 @@ import (
 // additions: crypto_payment_in_progress, crypto_does_not_renew; the More coins
 // words of 2026-11-10). crypto_fine_print_data is the data packs' fine print,
 // and Windows sells no data pack. Each coin's own lines are the sdk's
-// (cryptoPaySdkLineKeys).
+// (CryptoPaySdkLineKeys).
 var cryptoPayKeys = []string{
 	"pay_method_label", "pay_method_card", "pay_method_card_only_monthly", "pay_method_unavailable",
 	"pay_method_more_coins_a11y", "crypto_pay_button", "crypto_fine_print_yearly",
@@ -43,35 +42,6 @@ var cryptoPayKeys = []string{
 	"crypto_refund_code_label", "crypto_refund_code_why", "crypto_refund_code_save",
 }
 
-// The labels the sdk hands out with each tab and coin, a store key with its
-// English (CryptoPayViews.cpp PaymentLabel looks each up): the coins'
-// (cryptoAssetCoins) and More coins' (cryptoPaymentTabLayouts) in the sdk's
-// crypto_pay.go.
-var cryptoPaySdkLabelKeys = []string{
-	"pay_method_usdc_solana", "pay_method_zcash", "pay_method_monero", "pay_method_more_coins",
-	"pay_method_tao", "pay_method_bitcoin", "pay_method_eth", "pay_method_sol",
-}
-
-// Each coin's own lines, which the sdk hands out as a store key with its
-// English (urnet::cryptoAssetLinesFor; CryptoPayViews.cpp PaymentLabel looks
-// each up): its network (the invoice's first line, and the line under it in
-// the More coins list), its network's warning beside the address, TAO's note
-// under its address-only QR, and Bitcoin's two of its confirmation grace
-// (mmm/BTCPAY.md §16.8), the note with the countdown and the line in place of
-// the expired copy, as cryptoAssetCoins in the sdk's crypto_pay.go spells
-// them.
-var cryptoPaySdkLineKeys = []string{
-	"crypto_network_usdc", "crypto_network_zcash", "crypto_network_monero", "crypto_network_tao",
-	"crypto_network_bitcoin", "crypto_network_eth", "crypto_network_sol",
-	"usdc_solana_network_only", "crypto_invoice_tao_network_only", "crypto_invoice_bitcoin_network_only",
-	"crypto_invoice_eth_network_only", "crypto_invoice_sol_network_only",
-	"crypto_invoice_tao_no_payment_link",
-	"crypto_invoice_bitcoin_confirmation_time", "crypto_invoice_bitcoin_awaiting_confirmation",
-}
-
-// The four marks of More coins, by the sdk's icon keys (CryptoIconKey*).
-var cryptoPayMoreCoinsMarks = []string{"coin_tao", "coin_btc", "coin_eth", "coin_sol"}
-
 // The sources of the crypto surfaces.
 var cryptoPaySources = []string{
 	"CryptoPayPresentation.h", "CryptoPaySdk.h", "CryptoInvoice.h", "CryptoInvoice.cpp",
@@ -79,108 +49,18 @@ var cryptoPaySources = []string{
 	"PlanPicker.cpp", "MainWindow.xaml.cpp",
 }
 
-// Compile the crypto pay spec (app/tools/crypto-pay-tests.cpp, header-only,
-// with the vendored QR encoder). extra adds compiler arguments ahead of the
-// sources.
-func buildCryptoPayTests(t *testing.T, extra ...string) string {
-	t.Helper()
-	compiler, err := exec.LookPath("c++")
-	if err != nil {
-		t.Fatal("crypto pay tests require a C++20 compiler: ", err)
-	}
-	root := repositoryRoot(t)
-	appDir := filepath.Join(root, "app")
-	program := filepath.Join(t.TempDir(), "crypto-pay-tests")
-	arguments := []string{"-std=c++20", "-Wall", "-Wextra", "-Werror",
-		"-I" + filepath.Join(appDir, "src", "App"),
-		"-I" + filepath.Join(appDir, "third_party", "qrcodegen")}
-	arguments = append(arguments, extra...)
-	arguments = append(arguments, filepath.Join(appDir, "tools", "crypto-pay-tests.cpp"),
-		filepath.Join(appDir, "third_party", "qrcodegen", "qrcodegen.cpp"), "-o", program)
-	if output, err := exec.Command(compiler, arguments...).CombinedOutput(); err != nil {
-		t.Fatalf("build crypto pay tests: %v\n%s", err, output)
-	}
-	return program
-}
-
-func runCryptoPayTests(t *testing.T, program string) {
-	t.Helper()
-	if output, err := exec.Command(program).CombinedOutput(); err != nil {
-		t.Fatalf("crypto pay: %v\n%s", err, output)
-	} else {
-		t.Logf("%s", output)
-	}
-}
-
 // The method row's rules, the invoice's display for every state of the sdk's
 // controller, the countdown, the uri gate, the QR's layout for real payment
 // uris, the "Payment in progress" row and a crypto year's plan rows.
 func TestCryptoPayPresentation(t *testing.T) {
-	runCryptoPayTests(t, buildCryptoPayTests(t))
-}
-
-// The same spec with App/CryptoPaySdk.h built against a generated
-// urnetwork_sdk.hpp that has the crypto-pay surface, which pins every field
-// and function the adapter names to the wrapper: URNETWORK_SDK_INCLUDE, the
-// vendored sdk (app/third_party/urnetwork-sdk/<arch>, git-ignored), or the sdk
-// checkout beside this repository. A host with none of them, or only headers
-// from before crypto pay, skips.
-func TestCryptoPayAgainstSdkHeader(t *testing.T) {
-	root := repositoryRoot(t)
-	sdkDir := cryptoPaySdkHeaderDir(t, root)
-	if sdkDir == "" {
-		t.Skip("no urnetwork_sdk.hpp with the crypto-pay surface (set URNETWORK_SDK_INCLUDE)")
-	}
-	jsonDir, found := jsonIncludeDir(root)
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
-	extra := []string{"-DURNW_CRYPTO_PAY_TESTS_SDK", "-isystem", sdkDir}
-	if jsonDir != "" {
-		extra = append(extra, "-isystem", jsonDir)
-	}
-	t.Logf("against %s", filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
-	runCryptoPayTests(t, buildCryptoPayTests(t, extra...))
-}
-
-// The directory of a urnetwork_sdk.hpp that declares the crypto invoice's
-// state, or "".
-func cryptoPaySdkHeaderDir(t *testing.T, root string) string {
-	t.Helper()
-	explicit := os.Getenv("URNETWORK_SDK_INCLUDE")
-	candidates := []string{}
-	if explicit != "" {
-		candidates = append(candidates, explicit)
-	}
-	for _, arch := range []string{"amd64", "arm64"} {
-		candidates = append(candidates, filepath.Join(root, "app", "third_party", "urnetwork-sdk", arch))
-	}
-	// the monoroot: the sdk's own checkout beside this repository, when there is one
-	candidates = append(candidates, filepath.Join(filepath.Dir(root), "sdk", "cgo", "include"))
-	for _, dir := range candidates {
-		header, err := os.ReadFile(filepath.Join(dir, "urnetwork_sdk.hpp"))
-		if err != nil {
-			if dir == explicit {
-				t.Fatalf("URNETWORK_SDK_INCLUDE=%s: %v", explicit, err)
-			}
-			continue
-		}
-		if !strings.Contains(string(header), "struct CryptoInvoiceState {") {
-			if dir == explicit {
-				t.Fatalf("URNETWORK_SDK_INCLUDE=%s: urnet::CryptoInvoiceState is not declared", explicit)
-			}
-			t.Logf("%s: predates the crypto invoice", dir)
-			continue
-		}
-		return dir
-	}
-	return ""
+	t.Parallel()
+	RunCryptoPayTests(t, BuildCryptoPayTests(t))
 }
 
 // The code of a source without comments and whitespace, so a statement reads
 // the same however it is wrapped.
 func cryptoPayCode(source string) string {
-	return strings.Join(strings.Fields(stripComments(source)), "")
+	return strings.Join(strings.Fields(StripComments(source)), "")
 }
 
 // Each of `wants`, in this order, in `body` (already through cryptoPayCode).
@@ -212,7 +92,7 @@ func requireCryptoPay(t *testing.T, where, body string, wants ...string) {
 
 // The new units are part of the app build.
 func TestCryptoPayIsInTheProject(t *testing.T) {
-	project := readAppSource(t, "App.vcxproj")
+	project := ReadAppSource(t, "App.vcxproj")
 	for _, want := range []string{
 		`<ClCompile Include="CryptoInvoice.cpp" />`,
 		`<ClCompile Include="CryptoPayViews.cpp" />`,
@@ -236,9 +116,9 @@ func TestCryptoPayIsInTheProject(t *testing.T) {
 // a time, and Close only hides it (CONTRACT §6.2.1); and every event names the
 // method's store.
 func TestCryptoPayUpgradeSheetWiring(t *testing.T) {
-	sheets := stripComments(readAppSource(t, "BalanceSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "BalanceSheets.cpp"))
 	body := func(signature string) string {
-		return cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", sheets, signature))
+		return cryptoPayCode(DefinitionBody(t, "BalanceSheets.cpp", sheets, signature))
 	}
 
 	build := body("void UpgradeSheet::Build(")
@@ -399,9 +279,9 @@ func TestCryptoPayUpgradeSheetWiring(t *testing.T) {
 // for a moment; the term notice the sdk's rule; "Payment in progress" for an
 // open invoice.
 func TestCryptoPayViewsWiring(t *testing.T) {
-	views := stripComments(readAppSource(t, "CryptoPayViews.cpp"))
+	views := StripComments(ReadAppSource(t, "CryptoPayViews.cpp"))
 	body := func(signature string) string {
-		return cryptoPayCode(definitionBody(t, "CryptoPayViews.cpp", views, signature))
+		return cryptoPayCode(DefinitionBody(t, "CryptoPayViews.cpp", views, signature))
 	}
 	render := body("void CryptoInvoicePanel::Render(")
 	requireCryptoPayOrder(t, "CryptoInvoicePanel::Render", render,
@@ -485,9 +365,9 @@ func TestCryptoPayViewsWiring(t *testing.T) {
 // only while an invoice shows in a presenting window, the listener goes before
 // the controller closes, and a sign-out takes the saved invoice with it.
 func TestCryptoInvoiceStoreWiring(t *testing.T) {
-	store := stripComments(readAppSource(t, "CryptoInvoice.cpp"))
+	store := StripComments(ReadAppSource(t, "CryptoInvoice.cpp"))
 	body := func(signature string) string {
-		return cryptoPayCode(definitionBody(t, "CryptoInvoice.cpp", store, signature))
+		return cryptoPayCode(DefinitionBody(t, "CryptoInvoice.cpp", store, signature))
 	}
 	start := body("void CryptoInvoiceStore::Start(")
 	requireCryptoPayOrder(t, "CryptoInvoiceStore::Start", start,
@@ -547,8 +427,8 @@ func TestCryptoPayRefundCode(t *testing.T) {
 	if !slices.Equal(sayers, []string{"CryptoInvoice.cpp"}) {
 		t.Errorf("setShowsRefundCode is called in %v; only the store (CryptoInvoice.cpp) says it, once", sayers)
 	}
-	store := stripComments(readAppSource(t, "CryptoInvoice.cpp"))
-	start := cryptoPayCode(definitionBody(t, "CryptoInvoice.cpp", store, "void CryptoInvoiceStore::Start("))
+	store := StripComments(ReadAppSource(t, "CryptoInvoice.cpp"))
+	start := cryptoPayCode(DefinitionBody(t, "CryptoInvoice.cpp", store, "void CryptoInvoiceStore::Start("))
 	said := strings.Index(start, "controller_->setShowsRefundCode(true);")
 	opened := strings.Index(start, "controller_.emplace(")
 	refused := strings.Index(start, "if(!*controller_){")
@@ -567,12 +447,12 @@ func TestCryptoPayRefundCode(t *testing.T) {
 	}
 
 	// the adapter reads the state's code
-	requireCryptoPay(t, "StateFromSdk", cryptoPayCode(definitionBody(t, "CryptoPaySdk.h",
-		stripComments(readAppSource(t, "CryptoPaySdk.h")), "inline CryptoInvoiceView StateFromSdk(")),
+	requireCryptoPay(t, "StateFromSdk", cryptoPayCode(DefinitionBody(t, "CryptoPaySdk.h",
+		StripComments(ReadAppSource(t, "CryptoPaySdk.h")), "inline CryptoInvoiceView StateFromSdk(")),
 		"view.refundCode=state.refund_code;")
 
 	// the rule and the file are the presentation's
-	presentation := cryptoPayCode(stripComments(readAppSource(t, "CryptoPayPresentation.h")))
+	presentation := cryptoPayCode(StripComments(ReadAppSource(t, "CryptoPayPresentation.h")))
 	requireCryptoPay(t, "CryptoPayPresentation.h", presentation,
 		`inlineconstexprconstchar*kRefundCodeFileStem="URnetwork-refund-code";`,
 		`inlineconstexprconstchar*kRefundCodeFileExtension=".txt";`,
@@ -580,9 +460,9 @@ func TestCryptoPayRefundCode(t *testing.T) {
 		"return(route==InvoiceRoute::Open||route==InvoiceRoute::Paid)&&!view.refundCode.empty();",
 		"display.showRefundCode=RefundCodeShows(view);")
 
-	views := stripComments(readAppSource(t, "CryptoPayViews.cpp"))
+	views := StripComments(ReadAppSource(t, "CryptoPayViews.cpp"))
 	body := func(signature string) string {
-		return cryptoPayCode(definitionBody(t, "CryptoPayViews.cpp", views, signature))
+		return cryptoPayCode(DefinitionBody(t, "CryptoPayViews.cpp", views, signature))
 	}
 	block := body("StackPanel RefundCodeBlock::Build(")
 	requireCryptoPayOrder(t, "RefundCodeBlock::Build", block,
@@ -628,9 +508,9 @@ func TestCryptoPayRefundCode(t *testing.T) {
 	requireCryptoPay(t, "CryptoInvoicePanel::Stop", body("void CryptoInvoicePanel::Stop("),
 		"state_->refundCode.Stop();")
 
-	sheets := stripComments(readAppSource(t, "BalanceSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "BalanceSheets.cpp"))
 	sheet := func(signature string) string {
-		return cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", sheets, signature))
+		return cryptoPayCode(DefinitionBody(t, "BalanceSheets.cpp", sheets, signature))
 	}
 	requireCryptoPayOrder(t, "UpgradeSheet::Build", sheet("void UpgradeSheet::Build("),
 		"content.Children().Append(successPanel_);",
@@ -662,7 +542,7 @@ func TestCryptoPayRefundCode(t *testing.T) {
 	// never logged, never in an event, never sent
 	logged := regexp.MustCompile(`Log(Info|Warn|Error|Debug)\([^;]*(?i:refund)[^;]*;`)
 	for name, source := range appSourceFiles(t, ".cpp", ".h") {
-		code := stripComments(source)
+		code := StripComments(source)
 		for _, line := range logged.FindAllString(code, -1) {
 			if strings.Contains(line, "refundCode") || strings.Contains(line, "paidRefundCode_") ||
 				strings.Contains(line, "->code") || strings.Contains(line, ".code") {
@@ -686,9 +566,9 @@ func TestCryptoPayRefundCode(t *testing.T) {
 // ShowPage, and never closes by itself; a paid invoice without a code is only
 // read again, as before.
 func TestCryptoPayPaidAwayShowsTheRefundCode(t *testing.T) {
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
 	body := func(signature string) string {
-		return cryptoPayCode(definitionBody(t, "MainWindow.xaml.cpp", window, signature))
+		return cryptoPayCode(DefinitionBody(t, "MainWindow.xaml.cpp", window, signature))
 	}
 	changed := body("void MainWindow::OnCryptoInvoiceChanged(")
 	requireCryptoPayOrder(t, "MainWindow::OnCryptoInvoiceChanged", changed,
@@ -724,9 +604,9 @@ func TestCryptoPayPaidAwayShowsTheRefundCode(t *testing.T) {
 		}
 	}
 
-	sheets := stripComments(readAppSource(t, "BalanceSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "BalanceSheets.cpp"))
 	sheet := func(signature string) string {
-		return cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", sheets, signature))
+		return cryptoPayCode(DefinitionBody(t, "BalanceSheets.cpp", sheets, signature))
 	}
 	create := sheet("std::shared_ptr<UpgradeSheet> UpgradeSheet::CreateForPaidInvoice(")
 	requireCryptoPayOrder(t, "UpgradeSheet::CreateForPaidInvoice", create,
@@ -754,12 +634,12 @@ func TestCryptoPayPaidAwayShowsTheRefundCode(t *testing.T) {
 		"invoice_.NotePaidHandled(view.intentId);",
 		"invoicePaid_=true;")
 
-	store := cryptoPayCode(stripComments(readAppSource(t, "CryptoInvoice.h")))
+	store := cryptoPayCode(StripComments(ReadAppSource(t, "CryptoInvoice.h")))
 	requireCryptoPay(t, "CryptoInvoice.h", store,
 		"voidNotePaidHandled(std::stringconst&intentId){if(!intentId.empty())paidHandled_.insert(intentId);}",
 		"boolPaidHandled(std::stringconst&intentId)const{returnpaidHandled_.count(intentId)!=0;}")
-	requireCryptoPayOrder(t, "CryptoInvoiceStore::Stop", cryptoPayCode(definitionBody(t, "CryptoInvoice.cpp",
-		stripComments(readAppSource(t, "CryptoInvoice.cpp")), "void CryptoInvoiceStore::Stop(")),
+	requireCryptoPayOrder(t, "CryptoInvoiceStore::Stop", cryptoPayCode(DefinitionBody(t, "CryptoInvoice.cpp",
+		StripComments(ReadAppSource(t, "CryptoInvoice.cpp")), "void CryptoInvoiceStore::Stop(")),
 		"if(signedOut){", "paidHandled_.clear();")
 }
 
@@ -769,9 +649,9 @@ func TestCryptoPayPaidAwayShowsTheRefundCode(t *testing.T) {
 // closes, from every place an upgrade sheet closes; a sign-out drops it, and
 // with it a success sheet still to open; without a code it plays at once.
 func TestCryptoPayRefundCodeHoldsTheProCelebration(t *testing.T) {
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
 	body := func(signature string) string {
-		return cryptoPayCode(definitionBody(t, "MainWindow.xaml.cpp", window, signature))
+		return cryptoPayCode(DefinitionBody(t, "MainWindow.xaml.cpp", window, signature))
 	}
 	requireCryptoPay(t, "MainWindow::OnBalance", cryptoPayCode(window),
 		"if(becamePro&&proCelebrationHold_.PlayOnPro(ProCelebrationWaits()))LaunchProCelebration();")
@@ -792,11 +672,11 @@ func TestCryptoPayRefundCodeHoldsTheProCelebration(t *testing.T) {
 	requireCryptoPay(t, "MainWindow::ApplyAuthState", body("void MainWindow::ApplyAuthState("),
 		"if(!loggedIn){proCelebrationHold_.Drop();pendingPaidRefundCode_.clear();")
 
-	header := cryptoPayCode(stripComments(readAppSource(t, "BalanceSheets.h")))
+	header := cryptoPayCode(StripComments(ReadAppSource(t, "BalanceSheets.h")))
 	requireCryptoPay(t, "UpgradeSheet::ShowsRefundCode", header,
 		"boolShowsRefundCode()const{return(invoicePaid_&&!paidRefundCode_.empty())||(page_==Page::Invoice&&!shownRefundCode_.empty());}")
-	sheets := stripComments(readAppSource(t, "BalanceSheets.cpp"))
-	requireCryptoPayOrder(t, "UpgradeSheet::RenderInvoice", cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", sheets,
+	sheets := StripComments(ReadAppSource(t, "BalanceSheets.cpp"))
+	requireCryptoPayOrder(t, "UpgradeSheet::RenderInvoice", cryptoPayCode(DefinitionBody(t, "BalanceSheets.cpp", sheets,
 		"void UpgradeSheet::RenderInvoice(")),
 		"shown.refundCode=keptRefund_.Apply(view);",
 		"shownRefundCode_=shown.refundCode;",
@@ -814,27 +694,27 @@ func TestCryptoPayRefundCodeHoldsTheProCelebration(t *testing.T) {
 // and the open sheet from it, resumes it when the Account page appears, and
 // sends a guest to the conversion before any crypto sheet.
 func TestCryptoPayAppAndWindowWiring(t *testing.T) {
-	app := stripComments(readAppSource(t, "AppController.cpp"))
-	auth := cryptoPayCode(definitionBody(t, "AppController.cpp", app,
+	app := StripComments(ReadAppSource(t, "AppController.cpp"))
+	auth := cryptoPayCode(DefinitionBody(t, "AppController.cpp", app,
 		"void AppController::OnAuthState(AuthState state, const std::string& error)"))
 	requireCryptoPayOrder(t, "AppController::OnAuthState", auth,
 		"if(state==AuthState::LoggedIn){balance_.Start();signedOutNotice_.Clear();}elseif(state==AuthState::LoggedOut&&wasLoggedIn){balance_.Stop();}",
 		"if(state==AuthState::LoggedIn){cryptoInvoice_.Start();}elseif(state==AuthState::LoggedOut&&wasLoggedIn){cryptoInvoice_.Stop(true);}")
 	requireCryptoPay(t, "AppController::ReconcileWindowPresentation",
-		cryptoPayCode(definitionBody(t, "AppController.cpp", app, "void AppController::ReconcileWindowPresentation(")),
+		cryptoPayCode(DefinitionBody(t, "AppController.cpp", app, "void AppController::ReconcileWindowPresentation(")),
 		"balance_.SetVisible(active);cryptoInvoice_.SetPresenting(active);")
 	requireCryptoPay(t, "AppController.cpp", cryptoPayCode(app),
 		"cryptoInvoice_.Initialize(uiThread_);",
 		"self->OnCryptoInvoiceChanged(view);",
 		"balance_.Stop();cryptoInvoice_.Stop(false);")
-	if !strings.Contains(cryptoPayCode(readAppSource(t, "AppController.h")),
+	if !strings.Contains(cryptoPayCode(ReadAppSource(t, "AppController.h")),
 		"SubscriptionBalanceStorebalance_{sdk_};CryptoInvoiceStorecryptoInvoice_{sdk_};") {
 		t.Error("AppController.h: the crypto invoice store is not owned beside the balance store, after the sdk host")
 	}
 
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
 	body := func(signature string) string {
-		return cryptoPayCode(definitionBody(t, "MainWindow.xaml.cpp", window, signature))
+		return cryptoPayCode(DefinitionBody(t, "MainWindow.xaml.cpp", window, signature))
 	}
 	requireCryptoPay(t, "MainWindow::LoadCurrentDestination", body("void MainWindow::LoadCurrentDestination("),
 		"urnw::pages::CryptoInvoice().Resume();")
@@ -855,7 +735,7 @@ func TestCryptoPayAppAndWindowWiring(t *testing.T) {
 		"winrt::fire_and_forget MainWindow::ShowCryptoCheckout(",
 		"winrt::fire_and_forget MainWindow::ShowCryptoInvoice(",
 	} {
-		show := definitionBody(t, "MainWindow.xaml.cpp", window, signature)
+		show := DefinitionBody(t, "MainWindow.xaml.cpp", window, signature)
 		if !strings.Contains(show, "if (balance_.guest)") || !strings.Contains(show, "DivertGuestToConversion(") {
 			t.Errorf("%s: a guest is not diverted to the conversion", signature)
 		}
@@ -872,9 +752,9 @@ func TestCryptoPayAppAndWindowWiring(t *testing.T) {
 // CTA, one selection, and a coin's CTA opens its invoice with the method's
 // store on the offer event.
 func TestCryptoPayOnboardingWiring(t *testing.T) {
-	onboarding := stripComments(readAppSource(t, "Onboarding.cpp"))
+	onboarding := StripComments(ReadAppSource(t, "Onboarding.cpp"))
 	body := func(signature string) string {
-		return cryptoPayCode(definitionBody(t, "Onboarding.cpp", onboarding, signature))
+		return cryptoPayCode(DefinitionBody(t, "Onboarding.cpp", onboarding, signature))
 	}
 	requireCryptoPayOrder(t, "Onboarding::BuildWelcome", body("StackPanel Onboarding::BuildWelcome("),
 		"autoplans=plans_.Build();",
@@ -904,8 +784,10 @@ func TestCryptoPayOnboardingWiring(t *testing.T) {
 		// no trial or renewal wording while a coin is selected (§6.1)
 		"constboolcardTerms=cryptopay::CardTermsShown(method);",
 		"plans_.SetCardTermsShown(cardTerms);welcomeOffer_.SetCardTermsShown(cardTerms);offerLines_.SetCardTermsShown(cardTerms);",
-		// the trial line also needs a trial the server states (stripe_trial_days_test.go)
-		"if(offerThen_)offerThen_.Visibility(cardOnly);if(offerTrial_){offerTrial_.Visibility(cardTerms&&0<balance_.tier.yearlyTrialDays?Visibility::Visible:Visibility::Collapsed);}",
+		// the offer's renewal goes with a coin, the regular year's monthly
+		// equivalent stays (get_pro_next_build_test.go); the trial line also
+		// needs a trial the server states (stripe_trial_days_test.go)
+		"if(offerThen_){constboolshown=!offerThen_.Text().empty()&&(cardTerms||!balance_.offer.active);offerThen_.Visibility(shown?Visibility::Visible:Visibility::Collapsed);}if(offerTrial_){offerTrial_.Visibility(cardTerms&&0<balance_.tier.yearlyTrialDays?Visibility::Visible:Visibility::Collapsed);}",
 		"if(welcomeFinePrint_)welcomeFinePrint_.Visibility(coinOnly);if(offerFinePrint_)offerFinePrint_.Visibility(coinOnly);")
 	// the offer's deadline stays for a coin: only its trial lines go
 	requireCryptoPay(t, "Onboarding::ApplyPrices", body("void Onboarding::ApplyPrices("),
@@ -918,9 +800,9 @@ func TestCryptoPayOnboardingWiring(t *testing.T) {
 // Monthly is card only: a coin greys the monthly card out, says so on it,
 // takes it out of hit testing, and moves the selection to yearly.
 func TestCryptoPayPlanPickerLocksMonthly(t *testing.T) {
-	picker := stripComments(readAppSource(t, "PlanPicker.cpp"))
+	picker := StripComments(ReadAppSource(t, "PlanPicker.cpp"))
 	body := func(signature string) string {
-		return cryptoPayCode(definitionBody(t, "PlanPicker.cpp", picker, signature))
+		return cryptoPayCode(DefinitionBody(t, "PlanPicker.cpp", picker, signature))
 	}
 	print := body("void PlanPicker::Print(")
 	requireCryptoPayOrder(t, "PlanPicker::Print", print,
@@ -954,9 +836,9 @@ func TestCryptoPayPlanPickerLocksMonthly(t *testing.T) {
 // (Onboarding, above). The trial and renewal strings are printed only where
 // that rule reaches, and the welcome-offer year is "yearly" to every event.
 func TestCryptoPayHidesTrialAndRenewalWordingForACoin(t *testing.T) {
-	card := stripComments(readAppSource(t, "OfferCard.cpp"))
+	card := StripComments(ReadAppSource(t, "OfferCard.cpp"))
 	body := func(signature string) string {
-		return cryptoPayCode(definitionBody(t, "OfferCard.cpp", card, signature))
+		return cryptoPayCode(DefinitionBody(t, "OfferCard.cpp", card, signature))
 	}
 	requireCryptoPayOrder(t, "ComposePlanCardTexts", body("PlanCardTexts ComposePlanCardTexts("),
 		"if(offer.active){",
@@ -977,15 +859,16 @@ func TestCryptoPayHidesTrialAndRenewalWordingForACoin(t *testing.T) {
 
 	// the trial and renewal lines are printed only on the cards the rule reaches
 	printedAt := map[string][]string{
-		`"offer_then_regular_price"`:    {"App/OfferCard.cpp", "App/Onboarding.cpp"},
-		`"offer_terms_first_year"`:      {"App/OfferCard.cpp"},
-		`"includes_free_trial_days"`:    {"App/OfferCard.cpp", "App/Onboarding.cpp"},
-		`"offer_timeline_`:              {"App/OfferCard.cpp"},
-		`"plan_terms_yearly"`:           nil,
-		`"plan_terms_first_year_price"`: {"App/OfferCard.cpp"},
+		`"offer_then_regular_price"`:       {"App/OfferCard.cpp", "App/Onboarding.cpp"},
+		`"offer_terms_first_year"`:         {"App/OfferCard.cpp"},
+		`"includes_free_trial_days"`:       {"App/OfferCard.cpp", "App/Onboarding.cpp"},
+		`"offer_timeline_`:                 {"App/OfferCard.cpp"},
+		`"plan_terms_yearly"`:              {"App/OfferCard.cpp"},
+		`"plan_terms_yearly_billed_today"`: {"App/OfferCard.cpp"},
+		`"plan_terms_first_year_price"`:    {"App/OfferCard.cpp"},
 	}
 	for name, code := range authLinkSourceFiles(t) {
-		code = stripComments(code)
+		code = StripComments(code)
 		for key, files := range printedAt {
 			if !strings.Contains(code, key) {
 				continue
@@ -1002,13 +885,13 @@ func TestCryptoPayHidesTrialAndRenewalWordingForACoin(t *testing.T) {
 
 	// events: the welcome-offer year is "yearly" (the server's event schema
 	// takes only yearly and monthly); yearly_onboarding is asked of the sdk only
-	sheets := stripComments(readAppSource(t, "BalanceSheets.cpp"))
-	onboarding := stripComments(readAppSource(t, "Onboarding.cpp"))
-	emit := cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", sheets, "void UpgradeSheet::EmitPurchase("))
+	sheets := StripComments(ReadAppSource(t, "BalanceSheets.cpp"))
+	onboarding := StripComments(ReadAppSource(t, "Onboarding.cpp"))
+	emit := cryptoPayCode(DefinitionBody(t, "BalanceSheets.cpp", sheets, "void UpgradeSheet::EmitPurchase("))
 	requireCryptoPay(t, "UpgradeSheet::EmitPurchase", emit,
 		"constboolyearly=coin||plans_.Yearly();",
 		"events.StartPurchase(store,product,PlanName(yearly),")
-	checkout := cryptoPayCode(definitionBody(t, "Onboarding.cpp", onboarding, "void Onboarding::StartCheckout("))
+	checkout := cryptoPayCode(DefinitionBody(t, "Onboarding.cpp", onboarding, "void Onboarding::StartCheckout("))
 	for name, code := range map[string]string{"UpgradeSheet::EmitPurchase": emit, "Onboarding::StartCheckout": checkout} {
 		for _, plan := range []string{"CryptoPlanFor(", "kPlanYearlyOnboarding", `"yearly_onboarding"`} {
 			if strings.Contains(code, plan) {
@@ -1017,7 +900,7 @@ func TestCryptoPayHidesTrialAndRenewalWordingForACoin(t *testing.T) {
 		}
 	}
 	for name, code := range authLinkSourceFiles(t) {
-		if strings.Contains(stripComments(code), "CryptoPlanFor(") && name != "App/BalanceSheets.cpp" &&
+		if strings.Contains(StripComments(code), "CryptoPlanFor(") && name != "App/BalanceSheets.cpp" &&
 			name != "App/CryptoPayPresentation.h" {
 			t.Errorf("%s asks for CryptoPlanFor: only the sheet's start (and the method list's items) use the plan a coin buys", name)
 		}
@@ -1049,7 +932,7 @@ func TestCryptoPaySdkIsReadInOnePlace(t *testing.T) {
 		// the app shows the refund code: said once, by the store, at the open
 		"setShowsRefundCode("}
 	for name, source := range appSourceFiles(t, ".cpp", ".h") {
-		code := stripComments(source)
+		code := StripComments(source)
 		for _, call := range adapterOnly {
 			if strings.Contains(code, call) && name != "CryptoPaySdk.h" {
 				t.Errorf("%s names %s: the sdk's crypto surface is read in CryptoPaySdk.h alone", name, call)
@@ -1061,8 +944,8 @@ func TestCryptoPaySdkIsReadInOnePlace(t *testing.T) {
 			}
 		}
 	}
-	balance := stripComments(readAppSource(t, "SubscriptionBalance.cpp"))
-	requireCryptoPay(t, "SubscriptionBalanceStore::Apply", cryptoPayCode(definitionBody(t, "SubscriptionBalance.cpp", balance,
+	balance := StripComments(ReadAppSource(t, "SubscriptionBalance.cpp"))
+	requireCryptoPay(t, "SubscriptionBalanceStore::Apply", cryptoPayCode(DefinitionBody(t, "SubscriptionBalance.cpp", balance,
 		"void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& result)")),
 		"snapshot_.cryptoAssets=cryptopay::AssetsFromSdk(result);",
 		"snapshot_.cryptoUnavailableAssets=cryptopay::UnavailableAssetsFromSdk(result);",
@@ -1071,7 +954,7 @@ func TestCryptoPaySdkIsReadInOnePlace(t *testing.T) {
 	// the sdk decides whether there is a selector: no "no tabs" of this app's
 	// while the balance lists no coin it can sell, so a coin it cannot quote now
 	// still shows greyed
-	tabsFor := cryptoPayCode(definitionBody(t, "CryptoPaySdk.h", stripComments(readAppSource(t, "CryptoPaySdk.h")),
+	tabsFor := cryptoPayCode(DefinitionBody(t, "CryptoPaySdk.h", StripComments(ReadAppSource(t, "CryptoPaySdk.h")),
 		"inline std::vector<PaymentTabView> PaymentTabsFor("))
 	requireCryptoPay(t, "PaymentTabsFor", tabsFor,
 		"urnet::cryptoPaymentTabs(assets,unavailableAssets,items)",
@@ -1086,10 +969,10 @@ func TestCryptoPaySdkIsReadInOnePlace(t *testing.T) {
 // last two for every key; this names the feature's own), and the data packs'
 // fine print, which Windows has no surface for, is not.
 func TestCryptoPayStrings(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	code := ""
 	for _, name := range cryptoPaySources {
-		code += stripComments(readAppSource(t, name))
+		code += StripComments(ReadAppSource(t, name))
 	}
 	tagged, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "Strings", "windows-keys.txt"))
 	if err != nil {
@@ -1100,7 +983,7 @@ func TestCryptoPayStrings(t *testing.T) {
 		if !strings.Contains(code, `"`+key+`"`) {
 			t.Errorf("the crypto surfaces never look up %s", key)
 		}
-		if reswValue(t, root, "en", key) == "" {
+		if ReswValue(t, root, "en", key) == "" {
 			t.Errorf("en/Resources.resw has no %s", key)
 		}
 		if !taggedKeys[key] {
@@ -1114,8 +997,8 @@ func TestCryptoPayStrings(t *testing.T) {
 	// looked up as it hands them out: in the catalog, tagged windows, and named
 	// where the catalog scan cannot see them; USDC's tab reads USDC on Solana,
 	// so the bare USDC label is no longer this app's
-	for _, key := range append(slices.Clone(cryptoPaySdkLabelKeys), cryptoPaySdkLineKeys...) {
-		if reswValue(t, root, "en", key) == "" {
+	for _, key := range append(slices.Clone(CryptoPaySdkLabelKeys), CryptoPaySdkLineKeys...) {
+		if ReswValue(t, root, "en", key) == "" {
 			t.Errorf("en/Resources.resw has no %s", key)
 		}
 		if !taggedKeys[key] {
@@ -1131,7 +1014,7 @@ func TestCryptoPayStrings(t *testing.T) {
 	if taggedKeys["pay_method_usdc"] || strings.Contains(code, `"pay_method_usdc"`) {
 		t.Error("pay_method_usdc is still looked up or tagged windows: the USDC tab is the sdk's pay_method_usdc_solana")
 	}
-	views := cryptoPayCode(stripComments(readAppSource(t, "CryptoPayViews.cpp")))
+	views := cryptoPayCode(StripComments(ReadAppSource(t, "CryptoPayViews.cpp")))
 	requireCryptoPayOrder(t, "PaymentLabel", views,
 		"std::wstringPaymentLabel(std::stringconst&key,std::stringconst&english){",
 		"if(key.empty())returnWiden(english);",
@@ -1147,7 +1030,7 @@ func TestCryptoPayStrings(t *testing.T) {
 		`Format("crypto_status_confirming", step.confirmations,`,
 		`Format("crypto_invoice_expires_in", Widen(display.countdown))`,
 	} {
-		if !strings.Contains(stripComments(readAppSource(t, "CryptoPayViews.cpp")), want) {
+		if !strings.Contains(StripComments(ReadAppSource(t, "CryptoPayViews.cpp")), want) {
 			t.Errorf("CryptoPayViews.cpp: missing %s", want)
 		}
 	}
@@ -1163,9 +1046,9 @@ func TestCryptoPayStrings(t *testing.T) {
 // replace it) and the remembered method; and the selection's tab is the sdk's
 // tab id.
 func TestCryptoPayMoreCoinsRowWiring(t *testing.T) {
-	views := stripComments(readAppSource(t, "CryptoPayViews.cpp"))
+	views := StripComments(ReadAppSource(t, "CryptoPayViews.cpp"))
 	body := func(signature string) string {
-		return cryptoPayCode(definitionBody(t, "CryptoPayViews.cpp", views, signature))
+		return cryptoPayCode(DefinitionBody(t, "CryptoPayViews.cpp", views, signature))
 	}
 	rebuild := body("void PaymentMethodRow::Rebuild(")
 	requireCryptoPayOrder(t, "PaymentMethodRow::Rebuild", rebuild,
@@ -1242,7 +1125,7 @@ func TestCryptoPayMoreCoinsRowWiring(t *testing.T) {
 		"data=Widen(cryptopay::SvgPathData(svg.str()));")
 	// the PathIcon's markup fills nonzero (an even-odd fill hollows ETH's
 	// facets and TAO's stem)
-	components := stripComments(readAppSource(t, "UrComponents.cpp"))
+	components := StripComments(ReadAppSource(t, "UrComponents.cpp"))
 	if !strings.Contains(components, `Data='F1 " +`) {
 		t.Error("kit::MakeRowPathIcon no longer prefixes the path data with F1: XAML fills even-odd by default")
 	}
@@ -1268,9 +1151,9 @@ func cryptoPayMarkPathData(svg string) string {
 // each to $(OutDir)Assets, and each is one path on a 24 x 24 box, filled
 // nonzero, that SvgPathData reads.
 func TestCryptoPayCoinMarksShip(t *testing.T) {
-	root := repositoryRoot(t)
-	project := cryptoPayCode(stripComments(readAppSource(t, "App.vcxproj")))
-	for _, mark := range cryptoPayMoreCoinsMarks {
+	root := RepositoryRoot(t)
+	project := cryptoPayCode(StripComments(ReadAppSource(t, "App.vcxproj")))
+	for _, mark := range CryptoPayMoreCoinsMarks {
 		want := `<CopyFileToFoldersInclude="Assets\` + mark + `.svg"><DestinationFolders>$(OutDir)Assets</DestinationFolders></CopyFileToFolders>`
 		if !strings.Contains(project, want) {
 			t.Errorf("App.vcxproj does not copy Assets\\%s.svg beside the exe", mark)
@@ -1295,127 +1178,5 @@ func TestCryptoPayCoinMarksShip(t *testing.T) {
 		cryptoPayMarkPathData(`<svg><!-- <path d="M9 9Z"/> --><path d="M0 0'Z"/></svg>`) != "" ||
 		cryptoPayMarkPathData(`<svg><path fill="currentColor" d="M0 0L1 1Z"/></svg>`) != "M0 0L1 1Z" {
 		t.Error("cryptoPayMarkPathData does not follow SvgPathData's rules")
-	}
-}
-
-// The coins this app takes (kCoins) are the sdk's coins, by the same asset
-// ids; More coins' marks are the files that ship; and the labels and lines the
-// sdk hands out are the ones this app names, each line's English the
-// catalog's. Nothing else about a coin is this app's: its payment uri's scheme
-// and the check in front of it are the sdk's alone. Read from the sdk's
-// crypto_pay.go beside this repository (URNETWORK_SDK_SOURCE); skipped
-// without one.
-func TestCryptoPayAgreesWithTheSdk(t *testing.T) {
-	root := repositoryRoot(t)
-	sdkFile := filepath.Join(filepath.Dir(root), "sdk", "crypto_pay.go")
-	if dir := os.Getenv("URNETWORK_SDK_SOURCE"); dir != "" {
-		sdkFile = filepath.Join(dir, "crypto_pay.go")
-	}
-	data, err := os.ReadFile(sdkFile)
-	if err != nil {
-		t.Skipf("no sdk crypto_pay.go beside this repository (set URNETWORK_SDK_SOURCE): %v", err)
-	}
-	sdk := string(data)
-
-	sdkAssets := map[string]string{} // CryptoAssetTao -> "tao"
-	for _, match := range regexp.MustCompile(`\n\t(CryptoAsset\w+)\s*=\s*"([a-z_]+)"`).FindAllStringSubmatch(sdk, -1) {
-		sdkAssets[match[1]] = match[2]
-	}
-	iconKeys := map[string]string{} // CryptoIconKeyTao -> "coin_tao"
-	for _, match := range regexp.MustCompile(`\n\t(CryptoIconKey\w+)\s*=\s*"([a-z_]+)"`).FindAllStringSubmatch(sdk, -1) {
-		iconKeys[match[1]] = match[2]
-	}
-	coins := regexp.MustCompile(`(?s)\n\t(CryptoAsset\w+): \{(.*?)\n\t\},`).FindAllStringSubmatch(sdk, -1)
-	if len(sdkAssets) < 7 || len(coins) < 7 {
-		t.Fatalf("%s: read %d assets and %d coins; update this contract", sdkFile, len(sdkAssets), len(coins))
-	}
-
-	presentation := stripComments(readAppSource(t, "CryptoPayPresentation.h"))
-	appAssets := map[string]string{} // kAssetTao -> "tao"
-	for _, match := range regexp.MustCompile(`inline constexpr const char\* (kAsset\w+) = "([a-z_]+)";`).FindAllStringSubmatch(presentation, -1) {
-		appAssets[match[1]] = match[2]
-	}
-	appCoinList := regexp.MustCompile(`(?s)kCoins = \{(.*?)\};`).FindStringSubmatch(presentation)
-	if appCoinList == nil {
-		t.Fatal("CryptoPayPresentation.h declares no kCoins; update this contract")
-	}
-	appCoins := []string{} // "tao", ... in kCoins' order
-	for _, name := range regexp.MustCompile(`kAsset\w+`).FindAllString(appCoinList[1], -1) {
-		appCoins = append(appCoins, appAssets[name])
-	}
-	sdkCoins := []string{}
-	for _, coin := range coins {
-		name := strings.TrimPrefix(coin[1], "CryptoAsset")
-		appName := "kAsset" + name
-		if appAssets[appName] != sdkAssets[coin[1]] {
-			t.Errorf("%s is %q, the sdk's %s %q", appName, appAssets[appName], coin[1], sdkAssets[coin[1]])
-		}
-		sdkCoins = append(sdkCoins, sdkAssets[coin[1]])
-	}
-	if !slices.Equal(slices.Sorted(slices.Values(appCoins)), slices.Sorted(slices.Values(sdkCoins))) {
-		t.Errorf("kCoins is %v, the sdk's coins %v", appCoins, sdkCoins)
-	}
-	// how a status step is drawn: the sdk's words (CryptoPaymentStep*), which the
-	// invoice's rows read
-	for _, progress := range []string{"Done", "Current", "Upcoming"} {
-		sdkValue := regexp.MustCompile(`\n\tCryptoPaymentStep` + progress + `\s*=\s*"([a-z]+)"`).FindStringSubmatch(sdk)
-		appValue := regexp.MustCompile(`inline constexpr const char\* kStep` + progress + ` = "([a-z]+)";`).FindStringSubmatch(presentation)
-		if sdkValue == nil || appValue == nil || sdkValue[1] != appValue[1] {
-			t.Errorf("kStep%s is %v, the sdk's CryptoPaymentStep%s %v", progress, appValue, progress, sdkValue)
-		}
-	}
-	// no scheme of the app's: the sdk's check is the whole uri gate
-	for _, scheme := range []string{`"solana:"`, `"zcash:"`, `"monero:"`, `"bitcoin:"`, `"ethereum:"`} {
-		if strings.Contains(presentation, scheme) || strings.Contains(stripComments(readAppSource(t, "CryptoPaySdk.h")), scheme) {
-			t.Errorf("the crypto pay headers name the scheme %s; the sdk's urnet::checkCryptoPaymentUri is the whole gate", scheme)
-		}
-	}
-
-	// the labels the sdk hands out are the ones TestCryptoPayStrings holds
-	sdkLabels := []string{}
-	for _, match := range regexp.MustCompile(`labelKey:\s*"([a-z_]+)"`).FindAllStringSubmatch(sdk, -1) {
-		sdkLabels = append(sdkLabels, match[1])
-	}
-	if !slices.Equal(slices.Sorted(slices.Values(sdkLabels)), slices.Sorted(slices.Values(cryptoPaySdkLabelKeys))) {
-		t.Errorf("the sdk's labels are %v, cryptoPaySdkLabelKeys %v", sdkLabels, cryptoPaySdkLabelKeys)
-	}
-
-	// and so are its coins' lines, each English the catalog's (PaymentLabel
-	// shows it while the catalog lacks the key), Bitcoin's two of its
-	// confirmation grace among them
-	sdkLines := []string{}
-	linePattern := regexp.MustCompile(`(?s)(networkLine|networkWarning|noPaymentLinkNote|confirmationNote|awaitingConfirmationNote):\s*"((?:[^"\\]|\\.)*)",\s*(?:networkLine|networkWarning|noPaymentLinkNote|confirmationNote|awaitingConfirmationNote)Key:\s*"([a-z_]+)"`)
-	for _, coin := range coins {
-		for _, match := range linePattern.FindAllStringSubmatch(coin[2], -1) {
-			english, key := match[2], match[3]
-			sdkLines = append(sdkLines, key)
-			if catalog := reswValue(t, root, "en", key); strings.ReplaceAll(catalog, "&amp;", "&") != english {
-				t.Errorf("the sdk's %s reads %q, en/Resources.resw %q", key, english, catalog)
-			}
-		}
-	}
-	if !slices.Equal(slices.Sorted(slices.Values(sdkLines)), slices.Sorted(slices.Values(cryptoPaySdkLineKeys))) {
-		t.Errorf("the sdk's coin lines are %v, cryptoPaySdkLineKeys %v", sdkLines, cryptoPaySdkLineKeys)
-	}
-
-	// More coins' marks, in its order, are the files that ship
-	moreCoins := regexp.MustCompile(`(?s)id:\s*CryptoPaymentTabMoreCoins,.*?assets:\s*\[\]string\{([^}]*)\}`).FindStringSubmatch(sdk)
-	if moreCoins == nil {
-		t.Fatalf("%s: no More coins layout; update this contract", sdkFile)
-	}
-	marks := []string{}
-	for _, asset := range strings.Split(moreCoins[1], ",") {
-		asset = strings.TrimSpace(asset)
-		for _, coin := range coins {
-			if coin[1] != asset {
-				continue
-			}
-			if icon := regexp.MustCompile(`iconKey:\s*(CryptoIconKey\w+)`).FindStringSubmatch(coin[2]); icon != nil {
-				marks = append(marks, iconKeys[icon[1]])
-			}
-		}
-	}
-	if strings.Join(marks, ",") != strings.Join(cryptoPayMoreCoinsMarks, ",") {
-		t.Errorf("More coins' marks are %v in the sdk, %v here", marks, cryptoPayMoreCoinsMarks)
 	}
 }

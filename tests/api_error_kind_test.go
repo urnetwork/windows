@@ -26,11 +26,11 @@ func apiSpecProgram(t *testing.T, spec, header string, mutate func(string) strin
 	if err != nil {
 		t.Fatal("the api error outcome specs require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	args := []string{"-std=c++20", "-Wall", "-Wextra", "-Werror"}
 	if mutate != nil {
-		source := readAppSource(t, header)
+		source := ReadAppSource(t, header)
 		content := mutate(source)
 		if content == source {
 			t.Fatalf("negative control did not change the production %s", header)
@@ -111,12 +111,14 @@ func replaceApiOnce(t *testing.T, header, source, old, replacement string) strin
 }
 
 func TestApiErrorKindReactionsAndGate(t *testing.T) {
+	t.Parallel()
 	requireApiSpecPasses(t, "api-error-kind-tests.cpp")
 }
 
 // The negative control: a header that treats in_progress as a plain failure,
 // which would invite a new attempt while the first copy still runs, is caught.
 func TestApiErrorKindCatchesInProgressAsAFailure(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "api-error-kind-tests.cpp", "ApiErrorKind.h", func(source string) string {
 		return replaceApiOnce(t, "ApiErrorKind.h", source,
 			"if (kind == kInProgress) return Reaction::WaitThenRecheck;",
@@ -126,6 +128,7 @@ func TestApiErrorKindCatchesInProgressAsAFailure(t *testing.T) {
 
 // A gate that forgets the server's Retry-After is caught.
 func TestApiErrorKindCatchesAGateThatIgnoresRetryAfter(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "api-error-kind-tests.cpp", "ApiErrorKind.h", func(source string) string {
 		return replaceApiOnce(t, "ApiErrorKind.h", source,
 			"      waitMillis = settings_.retryShortlyFloorMillis;\n      if (failure.retryAfterMillis > waitMillis) waitMillis = failure.retryAfterMillis;",
@@ -141,9 +144,9 @@ var apiErrorKindDefinition = regexp.MustCompile(
 	`inline constexpr const char\* (kOutcomeUnknown|kInProgress|kNotSent|kRetryShortly) = ("[^"]*");`)
 
 func TestApiErrorKindsHaveOneCopy(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	definitions := apiErrorKindDefinition.FindAllStringSubmatch(
-		stripComments(readAppSource(t, "ApiErrorKind.h")), -1)
+		StripComments(ReadAppSource(t, "ApiErrorKind.h")), -1)
 	if len(definitions) != 4 {
 		t.Fatalf("App/ApiErrorKind.h defines %d of the four kinds; update this contract", len(definitions))
 	}
@@ -169,7 +172,7 @@ func TestApiErrorKindsHaveOneCopy(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			code := stripComments(string(source))
+			code := StripComments(string(source))
 			for _, definition := range definitions {
 				count := strings.Count(code, definition[2])
 				if name == home {
@@ -187,7 +190,7 @@ func TestApiErrorKindsHaveOneCopy(t *testing.T) {
 // The values are held equal to the sdk's where the wrapper is included, and
 // the kind is read from the callback's own err.
 func TestApiErrorKindSdkHoldsTheKindsToTheSdks(t *testing.T) {
-	sdkSide := stripComments(readAppSource(t, "ApiErrorKindSdk.h"))
+	sdkSide := StripComments(ReadAppSource(t, "ApiErrorKindSdk.h"))
 	for _, want := range []string{
 		"#include <urnetwork_sdk.hpp>",
 		`#include "ApiErrorKind.h"`,
@@ -206,7 +209,7 @@ func TestApiErrorKindSdkHoldsTheKindsToTheSdks(t *testing.T) {
 			t.Errorf("ApiErrorKindSdk.h: missing %s", want)
 		}
 	}
-	project := readAppSource(t, "App.vcxproj")
+	project := ReadAppSource(t, "App.vcxproj")
 	for _, item := range []string{`<ClInclude Include="ApiErrorKind.h" />`, `<ClInclude Include="ApiErrorKindSdk.h" />`} {
 		if !strings.Contains(project, item) {
 			t.Errorf("App.vcxproj: missing %s", item)
@@ -214,51 +217,10 @@ func TestApiErrorKindSdkHoldsTheKindsToTheSdks(t *testing.T) {
 	}
 }
 
-// When an sdk header is at hand (URNETWORK_SDK_INCLUDE, or the vendored one),
-// it declares the classifier the app calls: a header from before the sdk's
-// feat/api-error-kinds-1214 cannot build the app.
-func TestApiErrorKindSdkHeaderDeclaresTheClassifier(t *testing.T) {
-	root := repositoryRoot(t)
-	explicit := os.Getenv("URNETWORK_SDK_INCLUDE")
-	candidates := []string{}
-	if explicit != "" {
-		candidates = append(candidates, explicit)
-	}
-	for _, arch := range []string{"amd64", "arm64"} {
-		candidates = append(candidates, filepath.Join(root, "app", "third_party", "urnetwork-sdk", arch))
-	}
-	checked := 0
-	for _, dir := range candidates {
-		cHeader, cErr := os.ReadFile(filepath.Join(dir, "urnetwork_sdk.h"))
-		hpp, hppErr := os.ReadFile(filepath.Join(dir, "urnetwork_sdk.hpp"))
-		if cErr != nil || hppErr != nil {
-			if dir == explicit {
-				t.Fatalf("URNETWORK_SDK_INCLUDE=%s: %v %v", explicit, cErr, hppErr)
-			}
-			continue
-		}
-		checked++
-		for _, want := range []string{"urnet_api_error_kind_for", "urnet_api_error_retry_after_millis_for"} {
-			if !strings.Contains(string(cHeader), want) {
-				t.Errorf("%s/urnetwork_sdk.h does not declare %s", dir, want)
-			}
-		}
-		for _, want := range []string{"apiErrorKindFor(", "apiErrorRetryAfterMillisFor(", "ApiErrorKindOutcomeUnknown",
-			"RecheckOutcomeDone"} {
-			if !strings.Contains(string(hpp), want) {
-				t.Errorf("%s/urnetwork_sdk.hpp does not declare %s", dir, want)
-			}
-		}
-	}
-	if checked == 0 {
-		t.Skip("no sdk header at hand (set URNETWORK_SDK_INCLUDE)")
-	}
-}
-
 // No app source spells connect's or the server's words for these outcomes:
 // a screen that matched them would be reading the call's text.
 func TestNoSourceReadsTheOutcomesText(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	for _, dir := range []string{filepath.Join("app", "src", "App"), filepath.Join("app", "src", "Common")} {
 		entries, err := os.ReadDir(filepath.Join(root, dir))
 		if err != nil {
@@ -274,7 +236,7 @@ func TestNoSourceReadsTheOutcomesText(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			requireNone(t, filepath.Join(dir, entry.Name()), stripComments(string(source)),
+			requireNone(t, filepath.Join(dir, entry.Name()), StripComments(string(source)),
 				"may or may not have taken effect", "idempotency_", "Retry shortly with the same")
 		}
 	}
@@ -321,7 +283,7 @@ func TestKeyedCallSitesClassifyTheirFailure(t *testing.T) {
 	sources := map[string]string{}
 	for _, site := range apiErrorKindCallSites {
 		if _, ok := sources[site.file]; !ok {
-			sources[site.file] = stripComments(readAppSource(t, site.file))
+			sources[site.file] = StripComments(ReadAppSource(t, site.file))
 		}
 		body := functionBody(sources[site.file], site.signature)
 		if body == "" {
