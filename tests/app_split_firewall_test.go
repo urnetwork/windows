@@ -365,40 +365,40 @@ func TestAppSplitFirewallOnlyTheUsersProgramsAreOptional(t *testing.T) {
 // firewall config at all.
 func TestAppSplitFirewallRulesReachEveryState(t *testing.T) {
 	source := tunnelControllerSource(t)
-	base := definitionBody(t, "TunnelController.cpp", source, "WfpConfig TunnelController::BaseWfpConfig() const {")
-	provideRequireOrder(t, "BaseWfpConfig", base, "const split::Rules rules = FirewallSplitRules();",
+	base := DefinitionBody(t, "TunnelController.cpp", source, "WfpConfig TunnelController::BaseWfpConfig() const {")
+	ProvideRequireOrder(t, "BaseWfpConfig", base, "const split::Rules rules = FirewallSplitRules();",
 		"cfg.app_split_include_mode = rules.include_mode;")
-	firewallRules := definitionBody(t, "TunnelController.cpp", source,
+	firewallRules := DefinitionBody(t, "TunnelController.cpp", source,
 		"split::Rules TunnelController::FirewallSplitRules() const {")
-	provideRequire(t, "FirewallSplitRules", firewallRules,
+	ProvideRequire(t, "FirewallSplitRules", firewallRules,
 		"std::scoped_lock lock(splitRulesMutex_);",
 		"return split::WithDescendants(splitRules_, splitDescendants_);")
 
-	set := definitionBody(t, "TunnelController.cpp", source,
+	set := DefinitionBody(t, "TunnelController.cpp", source,
 		"bool TunnelController::SetSplitTunnel(const proto::SetSplitTunnel& rules) {")
-	provideRequireOrder(t, "SetSplitTunnel", set, "const split::Rules before = FirewallSplitRules();",
+	ProvideRequireOrder(t, "SetSplitTunnel", set, "const split::Rules before = FirewallSplitRules();",
 		"if (StoreSplitRules(next)) ApplySplitRulesLocked(before);")
-	provideRequire(t, "SetSplitTunnel", set, "next.bypass_routes = rules.bypass_routes;",
+	ProvideRequire(t, "SetSplitTunnel", set, "next.bypass_routes = rules.bypass_routes;",
 		"next.include_mode = rules.allowlist_mode;", "next.app_paths = rules.excluded_app_paths;")
 
-	applyRules := definitionBody(t, "TunnelController.cpp", source,
+	applyRules := DefinitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::ApplySplitRulesLocked(const split::Rules& before) {")
-	provideRequireOrder(t, "ApplySplitRulesLocked", applyRules,
+	ProvideRequireOrder(t, "ApplySplitRulesLocked", applyRules,
 		"(state == WfpState::Armed || state == WfpState::Connected) && !ApplyWfpLocked(state)",
 		"split::ConnectionsToReset(")
-	provideRequireOrder(t, "ApplySplitRulesLocked", applyRules,
+	ProvideRequireOrder(t, "ApplySplitRulesLocked", applyRules,
 		"split::ConnectionsToReset(", "split::ResetConnections(connections, moved)")
 
-	start := definitionBody(t, "TunnelController.cpp", source, "proto::TunnelStatus TunnelController::StartLocked(")
-	provideRequire(t, "StartLocked", start, "rules.bypass_routes = config.bypass_routes;", "StoreSplitRules(rules);")
+	start := DefinitionBody(t, "TunnelController.cpp", source, "proto::TunnelStatus TunnelController::StartLocked(")
+	ProvideRequire(t, "StartLocked", start, "rules.bypass_routes = config.bypass_routes;", "StoreSplitRules(rules);")
 
-	constructor := definitionBody(t, "TunnelController.cpp", source, "TunnelController::TunnelController()")
-	provideRequire(t, "TunnelController", constructor, "LoadSplitRules();")
+	constructor := DefinitionBody(t, "TunnelController.cpp", source, "TunnelController::TunnelController()")
+	ProvideRequire(t, "TunnelController", constructor, "LoadSplitRules();")
 
-	logout := definitionBody(t, "TunnelController.cpp", source, "bool TunnelController::Logout(")
-	provideRequireOrder(t, "Logout", logout, "StopLocked(", "StoreSplitRules(split::Rules{});")
+	logout := DefinitionBody(t, "TunnelController.cpp", source, "bool TunnelController::Logout(")
+	ProvideRequireOrder(t, "Logout", logout, "StopLocked(", "StoreSplitRules(split::Rules{});")
 
-	control := stripComments(readServiceSource(t, "ControlServer.cpp"))
+	control := StripComments(ReadServiceSource(t, "ControlServer.cpp"))
 	if !strings.Contains(control, "reply.ok = tunnel_.SetSplitTunnel(request.get<proto::SetSplitTunnel>());") {
 		t.Errorf("ControlServer.cpp no longer hands the whole set_split_tunnel request to the controller")
 	}
@@ -412,7 +412,7 @@ func TestAppSplitFirewallRulesReachEveryState(t *testing.T) {
 // program's IPv6 leaves around the v4-only tunnel.
 func TestAppSplitFirewallControlsSeeTheOldPolicy(t *testing.T) {
 	t.Parallel()
-	old, failed := buildLocalRoutesPolicyWith(repositoryRoot(t), func(source string) string {
+	old, failed := buildLocalRoutesPolicyWith(RepositoryRoot(t), func(source string) string {
 		source = strings.Replace(source, "for (const auto& route : cfg.bypass_routes) {",
 			"for (const auto& route : std::vector<std::string>{}) {", 1)
 		source = strings.Replace(source, "  for (const auto& path : cfg.app_split_paths) {\n    if (path.empty()) continue;\n    const char* name4",

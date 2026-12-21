@@ -20,7 +20,7 @@ func TestSignUpFlow(t *testing.T) {
 // Each step's button, its call's answer and the phrase sheet's confirm go
 // through the step's flow; the page keeps the controls and the words.
 func TestSignUpStepsGoThroughTheirFlows(t *testing.T) {
-	login := stripComments(readAppSource(t, "LoginPage.cpp"))
+	login := StripComments(ReadAppSource(t, "LoginPage.cpp"))
 	for _, step := range []struct{ signature, want string }{
 		{"void LoginPage::OnCreateNetwork(", "createFlow_->Continue();"},
 		{"void LoginPage::SubmitVerifyCode(", "verifyFlow_->Continue();"},
@@ -55,7 +55,7 @@ func TestSignUpStepsGoThroughTheirFlows(t *testing.T) {
 			t.Errorf("LoginPage::ResetToInitialStep: missing %s", want)
 		}
 	}
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="SignUpFlow.h" />`) {
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="SignUpFlow.h" />`) {
 		t.Error(`App.vcxproj does not list <ClInclude Include="SignUpFlow.h" />`)
 	}
 }
@@ -99,7 +99,7 @@ func TestSignUpFlowCatchesAFormThatIsNeverHeld(t *testing.T) {
 // (TestAFailedClientStepKeepsTheNetworkForItsRetry,
 // TestALostCreateIsResentAsItWasSent there).
 func TestSignUpSdkHostKeepsWhatAResumeNeeds(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	for _, check := range []struct {
 		signature string
 		wants     []string
@@ -162,7 +162,7 @@ func TestSignUpSdkHostKeepsWhatAResumeNeeds(t *testing.T) {
 // and drawn back from the sdk; and the instant step's waiting is the sdk's
 // recovery-phrase sign-up (B-5).
 func TestSignUpPageUsesSdkHostsResume(t *testing.T) {
-	login := stripComments(readAppSource(t, "LoginPage.cpp"))
+	login := StripComments(ReadAppSource(t, "LoginPage.cpp"))
 	for _, check := range []struct{ signature, want string }{
 		{"void LoginPage::ResendCreate(", "Sdk().ResendCreateNetwork("},
 		{"void LoginPage::RegisterDevice(", "Sdk().ConfirmInstantAccount(std::move(answered));"},
@@ -210,7 +210,7 @@ func TestSignUpPageUsesSdkHostsResume(t *testing.T) {
 // "Still working" once it has run the setting's while (owner decision 8,
 // windows audit WIN-13); nothing on the page ends the call.
 func TestSignUpStepsShowProgressWhileTheirCallRuns(t *testing.T) {
-	login := stripComments(readAppSource(t, "LoginPage.cpp"))
+	login := StripComments(ReadAppSource(t, "LoginPage.cpp"))
 	progress := functionBody(login, "void LoginPage::RenderSignUpProgress(")
 	for _, want := range []string{
 		"if (!flow.Running()) {",
@@ -231,11 +231,11 @@ func TestSignUpStepsShowProgressWhileTheirCallRuns(t *testing.T) {
 			t.Errorf("LoginPage::RefreshSignUpControls: missing %s", want)
 		}
 	}
-	if !strings.Contains(readAppSource(t, "LoginPage.h"),
+	if !strings.Contains(ReadAppSource(t, "LoginPage.h"),
 		"apierror::KeyedCallProgressSettings progressSettings_ = apierror::DefaultKeyedCallProgressSettings();") {
 		t.Error("LoginPage.h: the progress line's delay is not the setting's")
 	}
-	markup := readAppSource(t, "MainWindow.xaml")
+	markup := ReadAppSource(t, "MainWindow.xaml")
 	for _, want := range []string{
 		`<StackPanel x:Name="CreateProgress"`, `<TextBlock x:Name="CreateStillWorkingText"`,
 		`<StackPanel x:Name="InstantProgress"`, `<TextBlock x:Name="InstantStillWorkingText"`,

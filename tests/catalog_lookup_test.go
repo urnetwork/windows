@@ -286,7 +286,7 @@ func skipCatalogCharacterLiteral(code string, at int) int {
 // is none; a call through a member (x.count) or the standard library
 // (std::count) is not one of these functions.
 func scanCatalogLookups(file string, source string) []catalogLookup {
-	code := stripComments(source)
+	code := StripComments(source)
 	lookups := []catalogLookup{}
 	isWordByte := func(at int) bool {
 		return 0 <= at && at < len(code) && isIdentifierByte(code[at])
@@ -411,7 +411,7 @@ func scanCatalogLookups(file string, source string) []catalogLookup {
 // blanked first; a wide or other prefixed literal (L"English") is English, not
 // a key.
 func scanCatalogKeyLiterals(file string, source string) []catalogKeyLiteral {
-	code := stripComments(source)
+	code := StripComments(source)
 	literals := []catalogKeyLiteral{}
 	for at := 0; at < len(code); at++ {
 		switch {
@@ -680,7 +680,7 @@ sample_adv` + "\r\n")
 // Every id the app looks up is a resource of the neutral catalog, and every
 // English fallback is the catalog's English.
 func TestCatalogLookupEveryKeyIsInTheNeutralCatalog(t *testing.T) {
-	document := parseXML(t, filepath.Join(repositoryRoot(t), "app", "src", "App", "Strings", "en", "Resources.resw"))
+	document := parseXML(t, filepath.Join(RepositoryRoot(t), "app", "src", "App", "Strings", "en", "Resources.resw"))
 	resourceValues := map[string]string{}
 	for _, node := range document.descendants("", "data") {
 		name, ok := node.attribute("name")
@@ -730,7 +730,7 @@ func TestCatalogLookupEveryKeyIsInTheNeutralCatalog(t *testing.T) {
 // literal spelled like a key id that names a catalog key, except the literals
 // that are something else (catalogNonLookupLiteralReasons).
 func TestCatalogLookupEveryKeyIsTaggedWindows(t *testing.T) {
-	stringsDir := filepath.Join(repositoryRoot(t), "app", "src", "App", "Strings")
+	stringsDir := filepath.Join(RepositoryRoot(t), "app", "src", "App", "Strings")
 	data, err := os.ReadFile(filepath.Join(stringsDir, "windows-keys.txt"))
 	if err != nil {
 		t.Fatal(err)
@@ -795,7 +795,7 @@ func TestCatalogLookupEveryKeyIsTaggedWindows(t *testing.T) {
 // sees or where catalogUnscannedTaggedKeyReasons says, so no tag outlives the
 // app's use of it.
 func TestCatalogLookupEveryTaggedKeyIsLookedUp(t *testing.T) {
-	data, err := os.ReadFile(filepath.Join(repositoryRoot(t), "app", "src", "App", "Strings", "windows-keys.txt"))
+	data, err := os.ReadFile(filepath.Join(RepositoryRoot(t), "app", "src", "App", "Strings", "windows-keys.txt"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -851,7 +851,7 @@ func TestCatalogLookupHelpersAreRegistered(t *testing.T) {
 	files := appSourceFiles(t, ".cpp", ".h")
 	unregistered := map[string]string{}
 	for _, file := range sortedNames(files) {
-		code := stripComments(files[file])
+		code := StripComments(files[file])
 		for _, match := range definitionPattern.FindAllStringSubmatch(code, -1) {
 			name := match[1] + match[2]
 			if !keyParameterPattern.MatchString(match[3]) {

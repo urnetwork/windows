@@ -28,7 +28,7 @@ func watchdogSettingsTestProgram(t *testing.T, name string, mutate func(string) 
 	if err != nil {
 		t.Fatal("watchdog settings tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	for _, header := range watchdogSettingsHeaders {
 		source, err := os.ReadFile(filepath.Join(root, "app", "src", "Service", header))
@@ -59,7 +59,7 @@ func watchdogSettingsTestProgram(t *testing.T, name string, mutate func(string) 
 // defaults honoured, and a readiness that keeps the watchdog's capture timing.
 func TestWatchdogSettings(t *testing.T) {
 	t.Parallel()
-	project := readServiceSource(t, "Service.vcxproj")
+	project := ReadServiceSource(t, "Service.vcxproj")
 	for _, header := range watchdogSettingsHeaders {
 		if !strings.Contains(project, `<ClInclude Include="`+header+`" />`) {
 			t.Errorf("Service.vcxproj does not list %s", header)

@@ -32,7 +32,7 @@ func deadTunnelVerdictProgramRewriting(t *testing.T, mutated string, mutate func
 	if err != nil {
 		t.Fatal("dead tunnel verdict tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	for _, header := range deadTunnelVerdictHeaders {
 		source, err := os.ReadFile(filepath.Join(root, "app", "src", "Service", header))
@@ -69,7 +69,7 @@ func deadTunnelVerdictProgramRewriting(t *testing.T, mutated string, mutate func
 // banner and the Disconnect stay for the whole hold.
 func TestDeadTunnelVerdict(t *testing.T) {
 	t.Parallel()
-	project := readServiceSource(t, "Service.vcxproj")
+	project := ReadServiceSource(t, "Service.vcxproj")
 	if !strings.Contains(project, `<ClInclude Include="DeadTunnelVerdict.h" />`) {
 		t.Error("Service.vcxproj does not list DeadTunnelVerdict.h")
 	}
@@ -223,8 +223,8 @@ func TestDeadTunnelVerdictNegativeHoldCountdownWarns(t *testing.T) {
 // verdict. Nothing else writes the reading: the app's balance fetch never reaches
 // the service.
 func TestDeadTunnelWatchdogReadsTheBalanceOffItsDevice(t *testing.T) {
-	source := stripComments(readServiceSource(t, "TunnelWatchdog.cpp"))
-	sampler := definitionBody(t, "TunnelWatchdog.cpp", source,
+	source := StripComments(ReadServiceSource(t, "TunnelWatchdog.cpp"))
+	sampler := DefinitionBody(t, "TunnelWatchdog.cpp", source,
 		"void TunnelWatchdog::RunSampler(std::shared_ptr<WatchdogChannel> channel)")
 	order := []string{
 		"device->getContractStatus();",
@@ -239,10 +239,10 @@ func TestDeadTunnelWatchdogReadsTheBalanceOffItsDevice(t *testing.T) {
 		"channel->lastSampleMillis.store(now);",
 	}
 	for i := 0; i+1 < len(order); i++ {
-		provideRequireOrder(t, "RunSampler", sampler, order[i], order[i+1])
+		ProvideRequireOrder(t, "RunSampler", sampler, order[i], order[i+1])
 	}
 
-	evaluator := definitionBody(t, "TunnelWatchdog.cpp", source, "void TunnelWatchdog::RunEvaluator(")
+	evaluator := DefinitionBody(t, "TunnelWatchdog.cpp", source, "void TunnelWatchdog::RunEvaluator(")
 	order = []string{
 		"balance = channel->balance;",
 		"const BalanceStep balanceStep = outOfBalance.Observe(balance);",
@@ -252,11 +252,11 @@ func TestDeadTunnelWatchdogReadsTheBalanceOffItsDevice(t *testing.T) {
 		"const DeadTunnelVerdict verdict = Evaluate(signals, now, channel->settings.deadTunnel);",
 	}
 	for i := 0; i+1 < len(order); i++ {
-		provideRequireOrder(t, "RunEvaluator", evaluator, order[i], order[i+1])
+		ProvideRequireOrder(t, "RunEvaluator", evaluator, order[i], order[i+1])
 	}
 	released := evaluator[strings.Index(evaluator, "if (balanceStep == BalanceStep::Released) {"):]
 	released = released[:strings.Index(released, "continue;")]
-	provideRequire(t, "the release", released,
+	ProvideRequire(t, "the release", released,
 		"sessionStartMillis = now;",
 		"trafficStartMillis = now;",
 		"traffic.Reset(",
@@ -270,19 +270,19 @@ func TestDeadTunnelWatchdogReadsTheBalanceOffItsDevice(t *testing.T) {
 	requireNone(t, "RunEvaluator's loop", loop, "OutOfBalanceHold outOfBalance;", "outOfBalance = OutOfBalanceHold")
 
 	// the channel holds one copy, and the app's side has no way to write it
-	header := stripComments(readServiceSource(t, "TunnelWatchdog.h"))
-	provideRequire(t, "WatchdogChannel", header, "BalanceReading balance;")
+	header := StripComments(ReadServiceSource(t, "TunnelWatchdog.h"))
+	ProvideRequire(t, "WatchdogChannel", header, "BalanceReading balance;")
 	requireNone(t, "TunnelController.cpp", tunnelControllerSource(t), "BalanceReading", "getContractStatus")
 }
 
 // What the header no longer keeps stays one copy.
 func TestDeadTunnelVerdictHasOneHome(t *testing.T) {
-	header := stripComments(readServiceSource(t, "TunnelWatchdog.h"))
-	provideRequire(t, "TunnelWatchdog.h", header, `#include "DeadTunnelVerdict.h"`)
+	header := StripComments(ReadServiceSource(t, "TunnelWatchdog.h"))
+	ProvideRequire(t, "TunnelWatchdog.h", header, `#include "DeadTunnelVerdict.h"`)
 	requireNone(t, "TunnelWatchdog.h", header,
 		"inline constexpr DeadTunnelVerdict Evaluate(", "class TrafficTracker", "class ConnectionEpochTracker",
 		"struct DeadTunnelSignals", "class OutOfBalanceHold", "class ClientLimitHold")
-	verdict := stripComments(readServiceSource(t, "DeadTunnelVerdict.h"))
+	verdict := StripComments(ReadServiceSource(t, "DeadTunnelVerdict.h"))
 	requireNone(t, "DeadTunnelVerdict.h", verdict, "windows.h", "Sdk.h", "urnet::")
 }
 
@@ -371,8 +371,8 @@ func TestDeadTunnelVerdictNegativeClientLimitHoldsAHungSdk(t *testing.T) {
 // held state reaches the verdict. One hold for the life of the watch, and nothing
 // in the controller writes the reading.
 func TestDeadTunnelWatchdogReadsTheClientLimitOffItsDevice(t *testing.T) {
-	source := stripComments(readServiceSource(t, "TunnelWatchdog.cpp"))
-	sampler := definitionBody(t, "TunnelWatchdog.cpp", source,
+	source := StripComments(ReadServiceSource(t, "TunnelWatchdog.cpp"))
+	sampler := DefinitionBody(t, "TunnelWatchdog.cpp", source,
 		"void TunnelWatchdog::RunSampler(std::shared_ptr<WatchdogChannel> channel)")
 	order := []string{
 		"device->getClientLimitStatus();",
@@ -380,7 +380,7 @@ func TestDeadTunnelWatchdogReadsTheClientLimitOffItsDevice(t *testing.T) {
 		"channel->lastSampleMillis.store(now);",
 	}
 	for i := 0; i+1 < len(order); i++ {
-		provideRequireOrder(t, "RunSampler", sampler, order[i], order[i+1])
+		ProvideRequireOrder(t, "RunSampler", sampler, order[i], order[i+1])
 	}
 	published := clientLimitBlock(t, "RunSampler", sampler,
 		"if (clientLimitStatus) {", "channel->lastSampleMillis.store(now);")
@@ -389,10 +389,10 @@ func TestDeadTunnelWatchdogReadsTheClientLimitOffItsDevice(t *testing.T) {
 		{"channel->clientLimit = ClientLimitReading{", ".sampled = true,"},
 		{".sampled = true,", ".exceeded = clientLimitStatus->Status == urnet::ClientLimitStatusExceeded,"},
 	} {
-		provideRequireOrder(t, "the client limit's publish", published, step[0], step[1])
+		ProvideRequireOrder(t, "the client limit's publish", published, step[0], step[1])
 	}
 
-	evaluator := definitionBody(t, "TunnelWatchdog.cpp", source, "void TunnelWatchdog::RunEvaluator(")
+	evaluator := DefinitionBody(t, "TunnelWatchdog.cpp", source, "void TunnelWatchdog::RunEvaluator(")
 	order = []string{
 		"clientLimitReading = channel->clientLimit;",
 		"const ClientLimitStep clientLimitStep = clientLimit.Observe(clientLimitReading);",
@@ -402,11 +402,11 @@ func TestDeadTunnelWatchdogReadsTheClientLimitOffItsDevice(t *testing.T) {
 		"const DeadTunnelVerdict verdict = Evaluate(signals, now, channel->settings.deadTunnel);",
 	}
 	for i := 0; i+1 < len(order); i++ {
-		provideRequireOrder(t, "RunEvaluator", evaluator, order[i], order[i+1])
+		ProvideRequireOrder(t, "RunEvaluator", evaluator, order[i], order[i+1])
 	}
 	released := clientLimitBlock(t, "RunEvaluator", evaluator,
 		"if (clientLimitStep == ClientLimitStep::Released) {", "continue;")
-	provideRequire(t, "the hold's end", released,
+	ProvideRequire(t, "the hold's end", released,
 		"sessionStartMillis = now;",
 		"trafficStartMillis = now;",
 		"traffic.Reset(",
@@ -418,8 +418,8 @@ func TestDeadTunnelWatchdogReadsTheClientLimitOffItsDevice(t *testing.T) {
 	loop := clientLimitBlock(t, "RunEvaluator", evaluator, "for (;;) {", "")
 	requireNone(t, "RunEvaluator's loop", loop, "ClientLimitHold clientLimit;", "clientLimit = ClientLimitHold")
 
-	header := stripComments(readServiceSource(t, "TunnelWatchdog.h"))
-	provideRequire(t, "WatchdogChannel", header, "ClientLimitReading clientLimit;")
+	header := StripComments(ReadServiceSource(t, "TunnelWatchdog.h"))
+	ProvideRequire(t, "WatchdogChannel", header, "ClientLimitReading clientLimit;")
 	requireNone(t, "TunnelController.cpp", tunnelControllerSource(t), "ClientLimitReading", "getClientLimitStatus")
 }
 

@@ -88,7 +88,7 @@ var themeTokenAliasPattern = regexp.MustCompile(`inline constexpr ThemeColor (k\
 // UrColors.h's tokens by name.
 func themeTokens(t *testing.T) map[string]themeToken {
 	t.Helper()
-	header := stripComments(readAppSource(t, "UrColors.h"))
+	header := StripComments(ReadAppSource(t, "UrColors.h"))
 	tokens := map[string]themeToken{}
 	for _, match := range themeTokenPattern.FindAllStringSubmatch(header, -1) {
 		tokens[match[1]] = themeToken{parseColorParts(t, match[2]), parseColorParts(t, match[3])}
@@ -344,7 +344,7 @@ var themeKeyPattern = regexp.MustCompile(`x:Key="(\w+)"`)
 // key of it (a key it lacked would fall back to WinUI's stock light value), in
 // the light values of the tokens those keys mirror.
 func TestThemeDictionariesAreTheDarkOneAndItsLightTwin(t *testing.T) {
-	appXaml := stripXamlComments(readAppSource(t, "App.xaml"))
+	appXaml := stripXamlComments(ReadAppSource(t, "App.xaml"))
 	dark := themeDictionary(t, appXaml, "Default")
 	light := themeDictionary(t, appXaml, "Light")
 
@@ -515,7 +515,7 @@ var themeXamlBrushEntryPattern = regexp.MustCompile(
 // shipped one.
 func TestAppXamlBrushesAreTokensTheThemeRecolors(t *testing.T) {
 	tokens := themeTokens(t)
-	appXaml := stripXamlComments(readAppSource(t, "App.xaml"))
+	appXaml := stripXamlComments(ReadAppSource(t, "App.xaml"))
 	paletteStart := strings.Index(appXaml, "</ResourceDictionary.MergedDictionaries>")
 	if paletteStart < 0 {
 		t.Fatal("App.xaml no longer merges its dictionaries before the palette; update this contract")
@@ -526,7 +526,7 @@ func TestAppXamlBrushesAreTokensTheThemeRecolors(t *testing.T) {
 			palette[match[1]] = parseHexColor(t, match[2])
 		}
 	}
-	theme := stripComments(readAppSource(t, "Theme.cpp"))
+	theme := StripComments(ReadAppSource(t, "Theme.cpp"))
 	table := map[string]themeToken{}
 	for _, match := range themeXamlBrushEntryPattern.FindAllStringSubmatch(theme, -1) {
 		name := match[2]
@@ -574,17 +574,17 @@ func TestAppXamlBrushesAreTokensTheThemeRecolors(t *testing.T) {
 // The light theme's words where they sit on a color of their own: the
 // primary action's on the button blue, the earnings action's on the lime.
 func TestThemeActionWordsReadOnTheirFills(t *testing.T) {
-	appXaml := stripXamlComments(readAppSource(t, "App.xaml"))
+	appXaml := stripXamlComments(ReadAppSource(t, "App.xaml"))
 	primary := regexp.MustCompile(`(?s)<Style x:Key="UrPaneActionPrimaryStyle".*?</Style>`).FindString(appXaml)
-	provideRequire(t, "App.xaml UrPaneActionPrimaryStyle", primary,
+	ProvideRequire(t, "App.xaml UrPaneActionPrimaryStyle", primary,
 		`<Setter Property="Background" Value="{StaticResource UrBlueMediumBrush}" />`,
 		`<Setter Property="Foreground" Value="{StaticResource UrOnActionBrush}" />`)
 	earnings := regexp.MustCompile(`(?s)<Style x:Key="UrPaneActionEarningsStyle".*?</Style>`).FindString(appXaml)
-	provideRequire(t, "App.xaml UrPaneActionEarningsStyle", earnings,
+	ProvideRequire(t, "App.xaml UrPaneActionEarningsStyle", earnings,
 		`<Setter Property="Background" Value="{StaticResource UrAccentBrush}" />`,
 		`<Setter Property="Foreground" Value="{StaticResource UrInverseTextBrush}" />`)
 	rowButton := regexp.MustCompile(`(?s)<Style x:Key="UrPaneRowButtonStyle".*?</Style>`).FindString(appXaml)
-	provideRequire(t, "App.xaml UrPaneRowButtonStyle", rowButton,
+	ProvideRequire(t, "App.xaml UrPaneRowButtonStyle", rowButton,
 		`<Setter Target="Root.Background" Value="{StaticResource UrRowFillBrush}" />`)
 }
 
@@ -597,7 +597,7 @@ var themeDialogConstructionPattern = regexp.MustCompile(
 func TestEveryContentDialogTakesTheTheme(t *testing.T) {
 	made := 0
 	for name, source := range appSourceFiles(t, ".cpp") {
-		code := stripComments(source)
+		code := StripComments(source)
 		for _, match := range themeDialogConstructionPattern.FindAllStringIndex(code, -1) {
 			made++
 			end := definitionEnd.FindStringIndex(code[match[0]:])
@@ -614,47 +614,47 @@ func TestEveryContentDialogTakesTheTheme(t *testing.T) {
 	if made == 0 {
 		t.Fatal("no ContentDialog constructions found; update this contract")
 	}
-	settings := stripComments(readAppSource(t, "SettingsSheets.cpp"))
+	settings := StripComments(ReadAppSource(t, "SettingsSheets.cpp"))
 	quitRequireSequence(t, "rows::MakeSheet",
-		definitionBody(t, "SettingsSheets.cpp", settings, "ContentDialog MakeSheet(XamlRoot const& root, hstring const& title) {"),
+		DefinitionBody(t, "SettingsSheets.cpp", settings, "ContentDialog MakeSheet(XamlRoot const& root, hstring const& title) {"),
 		regexp.QuoteMeta("ContentDialog dialog;"), regexp.QuoteMeta("theme::Track(dialog);"), regexp.QuoteMeta("return dialog;"))
 }
 
 // The window's root carries the theme to everything in the window; the
 // frame, the caption buttons and the tray's menus follow it.
 func TestThemeReachesTheWindowAndTheTray(t *testing.T) {
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
 	quitRequireSequence(t, "MainWindow::MainWindow",
-		definitionBody(t, "MainWindow.xaml.cpp", window, "MainWindow::MainWindow() {"),
+		DefinitionBody(t, "MainWindow.xaml.cpp", window, "MainWindow::MainWindow() {"),
 		regexp.QuoteMeta("InitializeComponent();"),
 		regexp.QuoteMeta("urnw::theme::Track(root);"),
 		regexp.QuoteMeta("ApplyThemeSurfaces();"),
 		regexp.QuoteMeta("themeSurfaces_ = urnw::theme::Subscribe("))
 
-	shell := stripComments(readAppSource(t, "WindowShell.cpp"))
+	shell := StripComments(ReadAppSource(t, "WindowShell.cpp"))
 	signOutRequireInOrder(t, "shell::ApplyNativeShell",
-		definitionBody(t, "WindowShell.cpp", shell, "bool ApplyNativeShell("),
+		DefinitionBody(t, "WindowShell.cpp", shell, "bool ApplyNativeShell("),
 		regexp.QuoteMeta("ApplyCaptionButtonColors(appWindow);"),
 		regexp.QuoteMeta("ApplyFrameTheme(hwnd);"),
 		regexp.QuoteMeta("chromeTheme = urnw::theme::Subscribe("),
 		regexp.QuoteMeta("ApplyCaptionButtonColors(window);"),
 		regexp.QuoteMeta("ApplyFrameTheme(hwnd);"))
-	provideRequire(t, "WindowShell.cpp ApplyFrameTheme", shell,
+	ProvideRequire(t, "WindowShell.cpp ApplyFrameTheme", shell,
 		"constexpr DWORD kUseImmersiveDarkMode = 20;",
 		"::DwmSetWindowAttribute(hwnd, kUseImmersiveDarkMode, &dark, sizeof(dark));")
 
-	tray := stripComments(readAppSource(t, "TrayIcon.cpp"))
-	provideRequire(t, "TrayIcon::Create", definitionBody(t, "TrayIcon.cpp", tray, "bool TrayIcon::Create("),
+	tray := StripComments(ReadAppSource(t, "TrayIcon.cpp"))
+	ProvideRequire(t, "TrayIcon::Create", DefinitionBody(t, "TrayIcon.cpp", tray, "bool TrayIcon::Create("),
 		"theme::SetMenuOwner(hwnd_);")
 
-	theme := stripComments(readAppSource(t, "Theme.cpp"))
-	menus := definitionBody(t, "Theme.cpp", theme, "void ApplyMenuTheme(bool light, HWND owner) {")
+	theme := StripComments(ReadAppSource(t, "Theme.cpp"))
+	menus := DefinitionBody(t, "Theme.cpp", theme, "void ApplyMenuTheme(bool light, HWND owner) {")
 	quitRequireSequence(t, "ApplyMenuTheme", menus,
 		regexp.QuoteMeta("api.setPreferredAppMode(light ? PreferredAppMode::ForceLight : PreferredAppMode::ForceDark);"),
 		regexp.QuoteMeta("api.flushMenuThemes();"))
-	provideRequire(t, "Theme.cpp MenuTheme", theme,
+	ProvideRequire(t, "Theme.cpp MenuTheme", theme,
 		"MAKEINTRESOURCEA(135)", "MAKEINTRESOURCEA(136)", "constexpr uint32_t kFirstBuildWithAppMode = 18362;")
-	colors := definitionBody(t, "Theme.cpp", theme, "void ApplyColors(bool light) {")
+	colors := DefinitionBody(t, "Theme.cpp", theme, "void ApplyColors(bool light) {")
 	quitRequireSequence(t, "ApplyColors", colors,
 		regexp.QuoteMeta("colors::detail::lightShown.store(light, std::memory_order_release);"),
 		regexp.QuoteMeta("brush.Color(ColorOf(key, light));"),
@@ -665,31 +665,31 @@ func TestThemeReachesTheWindowAndTheTray(t *testing.T) {
 // Auto follows Windows's app mode: read at start and again, live, on each
 // WM_SETTINGCHANGE "ImmersiveColorSet" the tray's window receives.
 func TestAutoFollowsWindowsAppMode(t *testing.T) {
-	tray := stripComments(readAppSource(t, "TrayIcon.cpp"))
+	tray := StripComments(ReadAppSource(t, "TrayIcon.cpp"))
 	quitRequireSequence(t, "TrayIcon::WndProc", tray,
 		regexp.QuoteMeta("case WM_SETTINGCHANGE:"),
 		regexp.QuoteMeta(`L"ImmersiveColorSet") == 0) {`),
 		regexp.QuoteMeta("theme::OnSystemColorsChanged();"))
 
-	theme := stripComments(readAppSource(t, "Theme.cpp"))
-	provideRequire(t, "theme::SystemPrefersLight",
-		definitionBody(t, "Theme.cpp", theme, "bool SystemPrefersLight() {"),
+	theme := StripComments(ReadAppSource(t, "Theme.cpp"))
+	ProvideRequire(t, "theme::SystemPrefersLight",
+		DefinitionBody(t, "Theme.cpp", theme, "bool SystemPrefersLight() {"),
 		`L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize"`,
 		`L"AppsUseLightTheme"`,
 		"if (read != ERROR_SUCCESS) return true;",
 		"return value != 0;")
 	quitRequireSequence(t, "theme::OnSystemColorsChanged",
-		definitionBody(t, "Theme.cpp", theme, "void OnSystemColorsChanged() {"),
+		DefinitionBody(t, "Theme.cpp", theme, "void OnSystemColorsChanged() {"),
 		regexp.QuoteMeta("const bool systemLight = SystemPrefersLight();"),
 		regexp.QuoteMeta("state.systemLight = systemLight;"),
 		`Apply\(\s*false\);`)
 	quitRequireSequence(t, "theme::Start",
-		definitionBody(t, "Theme.cpp", theme, "void Start(Store store) {"),
+		DefinitionBody(t, "Theme.cpp", theme, "void Start(Store store) {"),
 		regexp.QuoteMeta("state.choice = state.store.read();"),
 		regexp.QuoteMeta("state.systemLight = SystemPrefersLight();"),
 		regexp.QuoteMeta("AdoptXamlBrushes();"),
 		`Apply\(\s*true\);`)
-	provideRequire(t, "theme::Apply", definitionBody(t, "Theme.cpp", theme, "void Apply(bool force) {"),
+	ProvideRequire(t, "theme::Apply", DefinitionBody(t, "Theme.cpp", theme, "void Apply(bool force) {"),
 		"appearance::ShowsLight(state.choice, state.systemLight)")
 }
 
@@ -702,7 +702,7 @@ func TestAppearanceRule(t *testing.T) {
 	if err != nil {
 		t.Fatal("the appearance tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	program := filepath.Join(t.TempDir(), "appearance-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
 		"-I"+filepath.Join(root, "app", "src", "App"),
@@ -715,7 +715,7 @@ func TestAppearanceRule(t *testing.T) {
 	} else {
 		t.Logf("%s", output)
 	}
-	project := readAppSource(t, "App.vcxproj")
+	project := ReadAppSource(t, "App.vcxproj")
 	for _, item := range []string{`<ClCompile Include="Theme.cpp" />`, `<ClInclude Include="Theme.h" />`,
 		`<ClInclude Include="Appearance.h" />`} {
 		if !strings.Contains(project, item) {
@@ -730,8 +730,8 @@ func TestAppearanceRule(t *testing.T) {
 // listener follows the local state, and a choice the app stored itself is not
 // told back.
 func TestAppearanceIsTheSdks(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
-	read := definitionBody(t, "SdkHost.cpp", host, "std::string SdkHost::StoredAppearance() const {")
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
+	read := DefinitionBody(t, "SdkHost.cpp", host, "std::string SdkHost::StoredAppearance() const {")
 	signOutRequireInOrder(t, "SdkHost::StoredAppearance", read,
 		regexp.QuoteMeta("LocalStateForRead();"),
 		regexp.QuoteMeta("if (!localState) return urnet::AppearanceDark;"),
@@ -741,7 +741,7 @@ func TestAppearanceIsTheSdks(t *testing.T) {
 		"AppearanceAuto")
 	quitForbid(t, "SdkHost::StoredAppearance", read, "a pass holds mutex_ through a whole bring-up", "mutex_")
 
-	write := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SetAppearance(std::string appearance) {")
+	write := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::SetAppearance(std::string appearance) {")
 	quitRequireSequence(t, "SdkHost::SetAppearance", write,
 		regexp.QuoteMeta(`PostFileWork("the appearance", [this, appearance = std::move(appearance)] {`),
 		regexp.QuoteMeta("storingAppearance = true;"),
@@ -751,7 +751,7 @@ func TestAppearanceIsTheSdks(t *testing.T) {
 		t.Error("SdkHost.cpp writes the appearance outside SetAppearance's file worker job")
 	}
 
-	watch := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::WatchAppearanceLocked() {")
+	watch := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::WatchAppearanceLocked() {")
 	quitRequireSequence(t, "SdkHost::WatchAppearanceLocked", watch,
 		regexp.QuoteMeta("localState_->addAppearanceChangeListener("),
 		regexp.QuoteMeta("if (storingAppearance) return;"),
@@ -761,12 +761,12 @@ func TestAppearanceIsTheSdks(t *testing.T) {
 	if publishes := strings.Count(host, "PublishLocalStateReadLocked();"); len(published) != publishes {
 		t.Errorf("SdkHost.cpp publishes the local state %d times and watches its appearance after %d of them", publishes, len(published))
 	}
-	provideRequire(t, "SdkHost::ApplyNetworkServer",
-		definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::ApplyNetworkServer("),
+	ProvideRequire(t, "SdkHost::ApplyNetworkServer",
+		DefinitionBody(t, "SdkHost.cpp", host, "bool SdkHost::ApplyNetworkServer("),
 		"TellAppearance(StoredAppearance());")
 
-	controller := stripComments(readAppSource(t, "AppController.cpp"))
-	start := definitionBody(t, "AppController.cpp", controller, "void AppController::Start() {")
+	controller := StripComments(ReadAppSource(t, "AppController.cpp"))
+	start := DefinitionBody(t, "AppController.cpp", controller, "void AppController::Start() {")
 	quitRequireSequence(t, "AppController::Start", start,
 		regexp.QuoteMeta("if (!sdk_.Initialize()) {"),
 		regexp.QuoteMeta("sdk_.SetAppearanceHandler("),
@@ -775,7 +775,7 @@ func TestAppearanceIsTheSdks(t *testing.T) {
 		regexp.QuoteMeta(".read = [this] { return appearance::FromName(sdk_.StoredAppearance()); },"),
 		regexp.QuoteMeta("sdk_.SetAppearance(std::string(appearance::NameOf(choice)));"))
 	for _, word := range []string{"Dark", "Light", "Auto"} {
-		provideRequire(t, "AppController.cpp", controller,
+		ProvideRequire(t, "AppController.cpp", controller,
 			"static_assert(std::string_view(urnet::Appearance"+word+") == appearance::NameOf(appearance::Choice::"+word+"));")
 	}
 }
@@ -786,14 +786,14 @@ func TestAppearanceIsTheSdks(t *testing.T) {
 // theme, which stores it and applies it; the bar follows the theme's choice
 // without echoing it back as a tap.
 func TestAppearanceSettingsRow(t *testing.T) {
-	settings := stripComments(readAppSource(t, "SettingsPage.cpp"))
-	general := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::BuildGeneralSection(Panel const& host) {")
+	settings := StripComments(ReadAppSource(t, "SettingsPage.cpp"))
+	general := DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::BuildGeneralSection(Panel const& host) {")
 	quitRequireSequence(t, "SettingsPage::BuildGeneralSection", general,
 		regexp.QuoteMeta("auto card = Card(host);"),
 		regexp.QuoteMeta("BuildAppearanceRow(card);"),
 		regexp.QuoteMeta("productUpdatesRows_ = StackPanel();"))
 
-	row := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::BuildAppearanceRow(Panel const& host) {")
+	row := DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::BuildAppearanceRow(Panel const& host) {")
 	quitRequireSequence(t, "SettingsPage::BuildAppearanceRow", row,
 		regexp.QuoteMeta(`title.Text(Loc("appearance"));`),
 		regexp.QuoteMeta("appearanceBar_ = SelectorBar();"),
@@ -808,25 +808,25 @@ func TestAppearanceSettingsRow(t *testing.T) {
 		regexp.QuoteMeta("ApplyAppearanceChoice();"),
 		regexp.QuoteMeta("appearanceSubscription_ = theme::Subscribe("))
 
-	apply := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::ApplyAppearanceChoice() {")
+	apply := DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::ApplyAppearanceChoice() {")
 	quitRequireSequence(t, "SettingsPage::ApplyAppearanceChoice", apply,
 		regexp.QuoteMeta("SelectorBarItem item = appearanceAuto_;"),
 		regexp.QuoteMeta("switch (theme::CurrentChoice()) {"),
 		regexp.QuoteMeta("applyingAppearance_ = true;"),
 		regexp.QuoteMeta("appearanceBar_.SelectedItem(item);"),
 		regexp.QuoteMeta("applyingAppearance_ = false;"))
-	changed := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::OnAppearanceChanged() {")
+	changed := DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::OnAppearanceChanged() {")
 	quitRequireSequence(t, "SettingsPage::OnAppearanceChanged", changed,
 		regexp.QuoteMeta("if (applyingAppearance_) return;"),
 		regexp.QuoteMeta("appearance::Choice choice = appearance::Choice::Auto;"),
 		regexp.QuoteMeta("theme::SetChoice(choice);"))
 
-	appearance := stripComments(readAppSource(t, "Appearance.h"))
-	provideRequire(t, "Appearance.h", appearance, "inline constexpr Choice kDefault = Choice::Dark;",
+	appearance := StripComments(ReadAppSource(t, "Appearance.h"))
+	ProvideRequire(t, "Appearance.h", appearance, "inline constexpr Choice kDefault = Choice::Dark;",
 		`if (name == "auto") return Choice::Auto;`)
-	theme := stripComments(readAppSource(t, "Theme.cpp"))
-	provideRequire(t, "Theme.cpp State", theme, "appearance::Choice choice = appearance::kDefault;")
-	quitRequireSequence(t, "theme::SetChoice", definitionBody(t, "Theme.cpp", theme, "void SetChoice(appearance::Choice choice) {"),
+	theme := StripComments(ReadAppSource(t, "Theme.cpp"))
+	ProvideRequire(t, "Theme.cpp State", theme, "appearance::Choice choice = appearance::kDefault;")
+	quitRequireSequence(t, "theme::SetChoice", DefinitionBody(t, "Theme.cpp", theme, "void SetChoice(appearance::Choice choice) {"),
 		regexp.QuoteMeta("state.choice = choice;"),
 		regexp.QuoteMeta("if (state.store.write) state.store.write(choice);"),
 		`Apply\(\s*false\);`)
@@ -838,14 +838,14 @@ func TestAppearanceSettingsRow(t *testing.T) {
 // as Dark (Appearance.h kDefault, run by TestAppearanceRule), so a fresh
 // install never shows the light theme or follows Windows.
 func TestDarkFromTheFirstFrame(t *testing.T) {
-	appXaml := readAppSource(t, "App.xaml")
+	appXaml := ReadAppSource(t, "App.xaml")
 	if !regexp.MustCompile(`<Application\s[^>]*RequestedTheme="Dark"`).MatchString(appXaml) {
 		t.Error(`App.xaml: the application's RequestedTheme is not "Dark": the first frame must be dark`)
 	}
-	colors := stripComments(readAppSource(t, "UrColors.h"))
-	provideRequire(t, "UrColors.h", colors, "inline std::atomic<bool> lightShown{false};")
-	theme := stripComments(readAppSource(t, "Theme.cpp"))
-	provideRequire(t, "Theme.cpp State", theme, "appearance::Choice choice = appearance::kDefault;")
+	colors := StripComments(ReadAppSource(t, "UrColors.h"))
+	ProvideRequire(t, "UrColors.h", colors, "inline std::atomic<bool> lightShown{false};")
+	theme := StripComments(ReadAppSource(t, "Theme.cpp"))
+	ProvideRequire(t, "Theme.cpp State", theme, "appearance::Choice choice = appearance::kDefault;")
 }
 
 // The appearance in the account menu (owner, 2026-12-07: "We need an easy
@@ -856,8 +856,8 @@ func TestDarkFromTheFirstFrame(t *testing.T) {
 // the same sdk setting as Settings' Appearance row (theme::SetChoice), stored
 // and applied at once.
 func TestAppearanceInTheAccountMenu(t *testing.T) {
-	sheets := stripComments(readAppSource(t, "AuthSheets.cpp"))
-	menu := definitionBody(t, "AuthSheets.cpp", sheets, "void ShowAccountMenu(FrameworkElement const& anchor, SdkHost& sdk,")
+	sheets := StripComments(ReadAppSource(t, "AuthSheets.cpp"))
+	menu := DefinitionBody(t, "AuthSheets.cpp", sheets, "void ShowAccountMenu(FrameworkElement const& anchor, SdkHost& sdk,")
 	signOutRequireInOrder(t, "ShowAccountMenu", menu,
 		regexp.QuoteMeta("flyout.Items().Append(identity);"),
 		regexp.QuoteMeta("flyout.Items().Append(MenuFlyoutSeparator());"),
@@ -920,7 +920,7 @@ var themeLocalTokens = map[string]struct {
 // dots' own green; only the connected state's circles in the undimmed brand
 // colors. The words read at 4.5:1, the circle and the dots at 3:1.
 func TestConnectShapeOnTheLightTheme(t *testing.T) {
-	canvas := stripComments(readAppSource(t, "ConnectCanvas.cpp"))
+	canvas := StripComments(ReadAppSource(t, "ConnectCanvas.cpp"))
 	shapes := map[string]themeToken{}
 	for _, match := range themeLocalTokenPattern.FindAllStringSubmatch(canvas, -1) {
 		shapes[match[1]] = themeToken{parseColorParts(t, match[2]), parseColorParts(t, match[3])}
@@ -958,17 +958,17 @@ func TestConnectShapeOnTheLightTheme(t *testing.T) {
 			}
 		}
 	}
-	build := definitionBody(t, "ConnectCanvas.cpp", canvas, "void ConnectCanvas::BuildVisuals(Grid const& host) {")
-	provideRequire(t, "ConnectCanvas::BuildVisuals", build,
+	build := DefinitionBody(t, "ConnectCanvas.cpp", canvas, "void ConnectCanvas::BuildVisuals(Grid const& host) {")
+	ProvideRequire(t, "ConnectCanvas::BuildVisuals", build,
 		"equator_.Fill(colors::MakeBrush(kGridGroove));",
 		"meridian_.Stroke(colors::MakeBrush(kGridGroove));",
 		"coreHalo_.Stroke(colors::MakeBrush(colors::WithAlpha(colors::kConnectCore, 0x59)));",
 		"pulse_.Fill(colors::MakeBrush(colors::kConnectCore));",
 		"coreRing_.Stroke(colors::MakeBrush(colors::kConnectCore));",
 		"core_.Fill(colors::MakeBrush(colors::kConnectCore));")
-	states := definitionBody(t, "ConnectCanvas.cpp", canvas,
+	states := DefinitionBody(t, "ConnectCanvas.cpp", canvas,
 		"winrt::Windows::UI::Color ConnectCanvas::ColorForPointState(PointState state) {")
-	provideRequire(t, "ConnectCanvas::ColorForPointState", states,
+	ProvideRequire(t, "ConnectCanvas::ColorForPointState", states,
 		"case PointState::InEvaluation: return kGridDot;",
 		"case PointState::EvaluationFailed: return colors::kUrCoral;",
 		"case PointState::NotAdded: return kNotAddedDot;",
@@ -977,7 +977,7 @@ func TestConnectShapeOnTheLightTheme(t *testing.T) {
 		"only the connected state's circles keep the undimmed brand colors", "InShape(")
 	// the connected status dot under the shape: the added dots' green, this
 	// page's colour for the sdk's connected tone (owner, 2026-12-08)
-	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	page := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
 	if !regexp.MustCompile(`case Health::Connected:[^}]*?text = Loc\("connected"\);\s*dot = toneDot;`).MatchString(page) ||
 		!regexp.MustCompile(`if \(tone == urnet::ConnectDotToneConnected\) return urnw::colors::kProviderGreen;`).MatchString(page) {
 		t.Error("ConnectPage.cpp: the connected status dot is not kProviderGreen, the connect globe's added dots' green")
@@ -994,8 +994,8 @@ func TestConnectShapeOnTheLightTheme(t *testing.T) {
 		regexp.QuoteMeta("globeOutline_.Stroke(colors::BorderBrush());"),
 		regexp.QuoteMeta("globeOutline_.StrokeThickness(1);"),
 		regexp.QuoteMeta("globe_.Children().Append(globeOutline_);"))
-	provideRequire(t, "ConnectCanvas::SetHovered",
-		definitionBody(t, "ConnectCanvas.cpp", canvas, "void ConnectCanvas::SetHovered(bool hovered) {"),
+	ProvideRequire(t, "ConnectCanvas::SetHovered",
+		DefinitionBody(t, "ConnectCanvas.cpp", canvas, "void ConnectCanvas::SetHovered(bool hovered) {"),
 		"globeOutline_.Stroke(colors::MakeBrush(hovered ? kGlobeEdgeHover : colors::kBorder));")
 	edge, ok := shapes["kGlobeEdgeHover"]
 	if !ok {
@@ -1010,7 +1010,7 @@ func TestConnectShapeOnTheLightTheme(t *testing.T) {
 	if rim := themeOver(tokens["kBorder"].light, themeLightPage); themeContrast(rim, themeLightPage) < 1.3 {
 		t.Errorf("the connect shape's light hairline %s does not read on the page", rim)
 	}
-	blobs := definitionBody(t, "ConnectCanvas.cpp", canvas, "void ConnectCanvas::ShuffleBlobs() {")
+	blobs := DefinitionBody(t, "ConnectCanvas.cpp", canvas, "void ConnectCanvas::ShuffleBlobs() {")
 	for _, brand := range []string{"kUrCoral", "kUrGreen", "kUrLightBlue", "kAccent", "kUrPink"} {
 		if !strings.Contains(blobs, "InShape(colors::"+brand+")") {
 			t.Errorf("ConnectCanvas::ShuffleBlobs: the connected circles' %s is not its undimmed brand color (InShape)", brand)
@@ -1026,7 +1026,7 @@ func TestThemeFileTokensKeepTheShippedDarkValues(t *testing.T) {
 		if name == "UrColors.h" {
 			continue
 		}
-		for _, match := range themeLocalTokenPattern.FindAllStringSubmatch(stripComments(source), -1) {
+		for _, match := range themeLocalTokenPattern.FindAllStringSubmatch(StripComments(source), -1) {
 			id := name + ":" + match[1]
 			seen[id] = true
 			want, ok := themeLocalTokens[id]
@@ -1080,7 +1080,7 @@ func TestUiColorsAreThemeTokens(t *testing.T) {
 		if name == "UrColors.h" {
 			continue
 		}
-		for _, match := range themePlainColorPattern.FindAllStringSubmatch(stripComments(source), -1) {
+		for _, match := range themePlainColorPattern.FindAllStringSubmatch(StripComments(source), -1) {
 			color := parseColorParts(t, strings.Join(match[1:], ","))
 			if color.a == 0 {
 				continue
@@ -1094,7 +1094,7 @@ func TestUiColorsAreThemeTokens(t *testing.T) {
 	// the markup: the palette's brushes, and only the Solana mark's gradient,
 	// the crowning's gold glow and the black marks on the white sign-in tiles
 	// written out
-	window := stripXamlComments(readAppSource(t, "MainWindow.xaml"))
+	window := stripXamlComments(ReadAppSource(t, "MainWindow.xaml"))
 	allowed := map[string]bool{"#FF9945FF": true, "#FF8752F3": true, "#FF5497D5": true, "#FF43B4CA": true,
 		"#FF28E0B9": true, "#FF19FB9B": true, "#47F5B93C": true, "#00F5B93C": true}
 	for _, match := range regexp.MustCompile(`"(#[0-9A-Fa-f]{6,8})"`).FindAllStringSubmatch(window, -1) {

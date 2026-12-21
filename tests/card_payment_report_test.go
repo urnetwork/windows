@@ -27,7 +27,7 @@ func TestCardPaymentReport(t *testing.T) {
 	if err != nil {
 		t.Fatal("card payment report tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	program := filepath.Join(t.TempDir(), "card-payment-report-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
 		"-I"+filepath.Join(root, "app", "src", "App"),
@@ -40,7 +40,7 @@ func TestCardPaymentReport(t *testing.T) {
 	} else {
 		t.Logf("%s", output)
 	}
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="CardPaymentReport.h" />`) {
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="CardPaymentReport.h" />`) {
 		t.Error("App.vcxproj does not list CardPaymentReport.h")
 	}
 }
@@ -48,8 +48,8 @@ func TestCardPaymentReport(t *testing.T) {
 // The store's code without comments and whitespace, by definition.
 func balanceStoreBody(t *testing.T, signature string) string {
 	t.Helper()
-	store := stripComments(readAppSource(t, "SubscriptionBalance.cpp"))
-	return cryptoPayCode(definitionBody(t, "SubscriptionBalance.cpp", store, signature))
+	store := StripComments(ReadAppSource(t, "SubscriptionBalance.cpp"))
+	return cryptoPayCode(DefinitionBody(t, "SubscriptionBalance.cpp", store, signature))
 }
 
 // The store numbers the purchase attempts, makes the report, keeps the newest
@@ -57,7 +57,7 @@ func balanceStoreBody(t *testing.T, signature string) string {
 // the confirmation state, and clears it for a credit, another plan or method,
 // Pro and a sign-out.
 func TestBalanceStoreKeepsTheCardRefusalPastTheSheet(t *testing.T) {
-	header := cryptoPayCode(readAppSource(t, "SubscriptionBalance.h"))
+	header := cryptoPayCode(ReadAppSource(t, "SubscriptionBalance.h"))
 	requireCryptoPay(t, "SubscriptionBalance.h", header,
 		`#include"CardPaymentReport.h"`,
 		"std::optional<CardRefusal>cardRefusal;",
@@ -169,7 +169,7 @@ func TestUpgradeSheetShowsAKeptRefusalWhenGetProOpens(t *testing.T) {
 
 	// the window hands every push's confirmation state, refusal and all, to
 	// the open sheet
-	window := readAppSource(t, "MainWindow.xaml.cpp")
+	window := ReadAppSource(t, "MainWindow.xaml.cpp")
 	for _, want := range []string{"balancePoll_ = poll;", "if (upgradeSheet_) upgradeSheet_->OnBalance(balance_, balancePoll_);"} {
 		if !strings.Contains(window, want) {
 			t.Errorf("MainWindow.xaml.cpp: missing %s", want)

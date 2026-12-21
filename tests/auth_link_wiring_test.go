@@ -39,7 +39,7 @@ func authLinkSourceFiles(t *testing.T) map[string]string {
 
 func readAuthLinkSourceFiles(t *testing.T) map[string]string {
 	t.Helper()
-	root := filepath.Join(repositoryRoot(t), "app", "src")
+	root := filepath.Join(RepositoryRoot(t), "app", "src")
 	skipped := map[string]bool{"Generated Files": true, "x64": true, "ARM64": true, "bin": true, "obj": true}
 	files := map[string]string{}
 	err := filepath.WalkDir(root, func(path string, entry os.DirEntry, walkErr error) error {
@@ -63,7 +63,7 @@ func readAuthLinkSourceFiles(t *testing.T) map[string]string {
 		if err != nil {
 			return err
 		}
-		files[filepath.ToSlash(relative)] = stripComments(lf(string(data)))
+		files[filepath.ToSlash(relative)] = StripComments(Lf(string(data)))
 		return nil
 	})
 	if err != nil {
@@ -84,9 +84,9 @@ func authLinkLine(code string, at int) int { return strings.Count(code[:at], "\n
 // of a link to sign anyone in. The stateless path it replaced, which signed in with
 // a code out of any urnetwork://auth link, does not come back.
 func TestDeepLinkRoutesEveryLinkAndSignsNoOneIn(t *testing.T) {
-	source := stripComments(lf(readAppSource(t, "AppController.cpp")))
+	source := StripComments(Lf(ReadAppSource(t, "AppController.cpp")))
 
-	handle := definitionBody(t, "AppController.cpp", source, "void AppController::HandleDeepLink(")
+	handle := DefinitionBody(t, "AppController.cpp", source, "void AppController::HandleDeepLink(")
 	body := strings.TrimSpace(handle[strings.Index(handle, "{")+1:])
 	if !strings.HasPrefix(body, `LogInfo("app: deep link received");`) {
 		t.Error(`HandleDeepLink must start with LogInfo("app: deep link received"): the live-desktop probes key on that line, and nothing may run before it`)
@@ -119,8 +119,8 @@ func TestDeepLinkRoutesEveryLinkAndSignsNoOneIn(t *testing.T) {
 // hands the hosts it does not route itself to the sdk, whose crypto throws on a malformed wallet link; nothing
 // may leave the handler, and the log gets a message that holds neither the link nor what the exception says.
 func TestDeepLinkDropsALinkTheSdkCannotHandle(t *testing.T) {
-	source := stripComments(lf(readAppSource(t, "AppController.cpp")))
-	handle := definitionBody(t, "AppController.cpp", source, "void AppController::HandleDeepLink(")
+	source := StripComments(Lf(ReadAppSource(t, "AppController.cpp")))
+	handle := DefinitionBody(t, "AppController.cpp", source, "void AppController::HandleDeepLink(")
 	caught := regexp.MustCompile(`try \{\s*sdk_\.HandleDeepLink\(url\);\s*\} catch \(const std::exception&\) \{([^{}]*)\}`).FindStringSubmatch(handle)
 	if caught == nil {
 		t.Fatal("HandleDeepLink must call sdk_.HandleDeepLink(url) inside try { } catch (const std::exception&) { }: the wallet bridge's crypto throws on a malformed link, and an exception that leaves the handler ends the app")
@@ -149,7 +149,7 @@ func TestAuthLinkCodeLoginIsOnlyReachedFromTheSheets(t *testing.T) {
 			t.Errorf("%s calls LoginWithCode: only the login page signs in with a code, and only one the person entered", name)
 		}
 	}
-	login := stripComments(lf(readAppSource(t, "LoginPage.cpp")))
+	login := StripComments(Lf(ReadAppSource(t, "LoginPage.cpp")))
 	if count := strings.Count(login, "SignInWithAuthCode("); count != 3 {
 		t.Errorf("LoginPage.cpp has %d mentions of SignInWithAuthCode(; want the definition and the two sheets' calls", count)
 	}
@@ -163,7 +163,7 @@ func TestAuthLinkCodeLoginIsOnlyReachedFromTheSheets(t *testing.T) {
 			t.Errorf("%s no longer signs in with the code the person put in its own field (%s)", sheet, call)
 		}
 	}
-	hosting := definitionBody(t, "LoginPage.cpp", login, "winrt::fire_and_forget LoginPage::ShowBrowserSignInSheet(")
+	hosting := DefinitionBody(t, "LoginPage.cpp", login, "winrt::fire_and_forget LoginPage::ShowBrowserSignInSheet(")
 	signOutRequireInOrder(t, "LoginPage::ShowBrowserSignInSheet", hosting,
 		regexp.QuoteMeta("pasted = browserSignInSheet_->TakePastedCode();"),
 		regexp.QuoteMeta("w_.SetSheetOpen(false);"),
@@ -219,13 +219,13 @@ func TestCommandLineIsNeverLoggedRaw(t *testing.T) {
 	}
 
 	diagnostics := authLinkSourceFiles(t)["App/Startup.cpp"]
-	collect := definitionBody(t, "Startup.cpp", diagnostics, "std::vector<std::wstring> CollectDiagnostics() {")
-	provideRequire(t, "CollectDiagnostics", collect,
+	collect := DefinitionBody(t, "Startup.cpp", diagnostics, "std::vector<std::wstring> CollectDiagnostics() {")
+	ProvideRequire(t, "CollectDiagnostics", collect,
 		`std::format(L"  command line     : {}",`, "authlink::RedactCommandLine(::GetCommandLineW())")
 
 	// the router cuts the link out with the parser's own finder, which ignores the case of the scheme
 	controller := authLinkSourceFiles(t)["App/AppController.cpp"]
-	provideRequire(t, "DeepLinkFromCommandLine", definitionBody(t, "AppController.cpp", controller, "std::wstring DeepLinkFromCommandLine(std::wstring_view commandLine) {"),
+	ProvideRequire(t, "DeepLinkFromCommandLine", DefinitionBody(t, "AppController.cpp", controller, "std::wstring DeepLinkFromCommandLine(std::wstring_view commandLine) {"),
 		"return std::wstring(authlink::LinkInCommandLine(commandLine));")
 
 	// the check itself: it flags the line that was there, and passes the ones that are
@@ -500,7 +500,7 @@ func TestNoSourceDecodesDeepLinkValuesOutsideTheirHosts(t *testing.T) {
 // AuthLink.h is a header of the App project, and the project lists the headers
 // it owns.
 func TestAuthLinkHeaderIsListedInTheProject(t *testing.T) {
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="AuthLink.h" />`) {
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="AuthLink.h" />`) {
 		t.Error("App.vcxproj does not list AuthLink.h")
 	}
 }
@@ -512,8 +512,8 @@ func TestAuthLinkHeaderIsListedInTheProject(t *testing.T) {
 // removes it or copies it as it is, and saving over the log itself is refused before anything is opened
 // for writing (the picker suggests the log's own name, and a file opened to be written is emptied first).
 func TestExportedLogsHaveNoLinks(t *testing.T) {
-	settings := stripComments(lf(readAppSource(t, "SettingsPage.cpp")))
-	save := definitionBody(t, "SettingsPage.cpp", settings, "winrt::fire_and_forget SettingsPage::SaveLogsToFile() {")
+	settings := StripComments(Lf(ReadAppSource(t, "SettingsPage.cpp")))
+	save := DefinitionBody(t, "SettingsPage.cpp", settings, "winrt::fire_and_forget SettingsPage::SaveLogsToFile() {")
 	signOutRequireInOrder(t, "SettingsPage::SaveLogsToFile", save,
 		regexp.QuoteMeta("PickSaveFileAsync()"),
 		regexp.QuoteMeta("if (!logexport::CopyWithoutLinks(source, std::filesystem::path{std::wstring{file.Path()}})) {"),
@@ -521,7 +521,7 @@ func TestExportedLogsHaveNoLinks(t *testing.T) {
 		regexp.QuoteMeta(`snackbar_.Show(Loc("save_logs"), InfoBarSeverity::Success);`))
 	quitForbid(t, "SettingsPage::SaveLogsToFile", save, "the exported log is the redacted copy, and a copy that was refused is not reported as saved",
 		"copy_file(", "std::ofstream", "std::ifstream")
-	provideRequire(t, "SettingsPage.cpp", settings, `#include "LogExport.h"`)
+	ProvideRequire(t, "SettingsPage.cpp", settings, `#include "LogExport.h"`)
 	// the function that copies lives in the header, where its spec can run it; it is not written a second time here
 	if strings.Contains(settings, "CopyLogWithoutLinks") || strings.Contains(settings, "std::ofstream") {
 		t.Error("SettingsPage.cpp copies the log itself: the copy is logexport::CopyWithoutLinks (LogExport.h), whose spec writes real files")
@@ -563,7 +563,7 @@ func TestAuthLinkWalletBridgeFailuresStayInsideTheHandler(t *testing.T) {
 		"void WalletConnect::HandleConnect(":     "failed to decrypt wallet connection",
 		"void WalletConnect::HandleSignMessage(": "failed to decrypt wallet signature",
 	} {
-		body := definitionBody(t, "WalletConnect.cpp", wallet, handler)
+		body := DefinitionBody(t, "WalletConnect.cpp", wallet, handler)
 		guard := `const auto decrypted = TryDecrypt\(params\["data"\], params\["nonce"\], \*sharedB58\);\s*` +
 			`if \(!decrypted \|\| decrypted->empty\(\)\) \{\s*FailSolana\(p, urnet::SolanaWalletFailureSourceApp, urnet::SolanaWalletFailureWallet,\s*"` +
 			regexp.QuoteMeta(failure) + `"\);\s*return;\s*\}`
@@ -572,7 +572,7 @@ func TestAuthLinkWalletBridgeFailuresStayInsideTheHandler(t *testing.T) {
 			t.Errorf("%s decrypts without TryDecrypt, which catches what the SDK throws", handler)
 		}
 	}
-	if !strings.Contains(definitionBody(t, "WalletConnect.cpp", wallet, "std::optional<std::string> WalletConnect::SharedSecretBase58() const {"), "catch (const std::exception&)") {
+	if !strings.Contains(DefinitionBody(t, "WalletConnect.cpp", wallet, "std::optional<std::string> WalletConnect::SharedSecretBase58() const {"), "catch (const std::exception&)") {
 		t.Error("SharedSecretBase58 no longer catches what generateSharedSecret throws for a key of the wrong length")
 	}
 

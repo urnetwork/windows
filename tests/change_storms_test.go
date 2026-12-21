@@ -27,7 +27,7 @@ func runChangeStormsSpec(t *testing.T, spec, source string, signatures ...string
 	if err != nil {
 		t.Fatal("the change storm specs require a C++20 compiler: ", err)
 	}
-	appDir := filepath.Join(repositoryRoot(t), "app")
+	appDir := filepath.Join(RepositoryRoot(t), "app")
 	path := filepath.Join(appDir, "tools", spec)
 	if source != "" {
 		fixture, err := os.ReadFile(path)
@@ -37,10 +37,10 @@ func runChangeStormsSpec(t *testing.T, spec, source string, signatures ...string
 		if strings.Count(string(fixture), changeStormsMethods+"\n") != 1 {
 			t.Fatalf("%s has no one place for the methods", spec)
 		}
-		code := readAppSource(t, source)
+		code := ReadAppSource(t, source)
 		var methods strings.Builder
 		for _, signature := range signatures {
-			methods.WriteString(definitionBody(t, source, code, signature) + "\n")
+			methods.WriteString(DefinitionBody(t, source, code, signature) + "\n")
 		}
 		path = filepath.Join(t.TempDir(), spec)
 		built := strings.Replace(string(fixture), changeStormsMethods, methods.String(), 1)
@@ -77,12 +77,12 @@ func TestConnectRowsStayBetweenPushes(t *testing.T) {
 // The rows that stay were named as they were built: a language switch has the
 // next push build them again.
 func TestContractRowsFollowALanguageSwitch(t *testing.T) {
-	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
-	provideRequire(t, "ApplyStrings",
-		definitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplyStrings() {"),
+	page := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
+	ProvideRequire(t, "ApplyStrings",
+		DefinitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplyStrings() {"),
 		"contractRowEntries_.clear();")
-	provideRequire(t, "ApplyContractsList",
-		definitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplyContractsList()"),
+	ProvideRequire(t, "ApplyContractsList",
+		DefinitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplyContractsList()"),
 		"if (contractRows_.empty() || contractRowEntries_.empty() ||")
 }
 
@@ -90,13 +90,13 @@ func TestContractRowsFollowALanguageSwitch(t *testing.T) {
 func TestProviderIdentitiesAreASet(t *testing.T) {
 	t.Parallel()
 	runChangeStormsSpec(t, "provider-identity-tests.cpp", "")
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="ProviderIdentityRow.h" />`) {
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="ProviderIdentityRow.h" />`) {
 		t.Error("App.vcxproj does not list ProviderIdentityRow.h")
 	}
 	// the open identity sheet redraws its providers for a change of them alone
-	sheets := stripComments(readAppSource(t, "SettingsSheets.cpp"))
-	apply := definitionBody(t, "SettingsSheets.cpp", sheets, "void PostQuantumIdentitySheet::ApplyIdentity(")
-	provideRequireOrder(t, "PostQuantumIdentitySheet::ApplyIdentity", apply,
+	sheets := StripComments(ReadAppSource(t, "SettingsSheets.cpp"))
+	apply := DefinitionBody(t, "SettingsSheets.cpp", sheets, "void PostQuantumIdentitySheet::ApplyIdentity(")
+	ProvideRequireOrder(t, "PostQuantumIdentitySheet::ApplyIdentity", apply,
 		"if (drawnProviders_ && SameProviderIdentityRows(providers, *drawnProviders_)) return;",
 		"providerPanel_.Children().Clear();")
 }
@@ -106,17 +106,17 @@ func TestProviderIdentitiesAreASet(t *testing.T) {
 // drawer subscribes, after its listener, and the sheet opens on what it last
 // published. A hide empties the page's list, and the sdk tells changes only.
 func TestProviderLocationsShowWithNothingChanging(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
-	drawer := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SubscribeDrawer()")
-	provideRequireOrder(t, "SubscribeDrawer", drawer,
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
+	drawer := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::SubscribeDrawer()")
+	ProvideRequireOrder(t, "SubscribeDrawer", drawer,
 		"[this] { PublishProviderLocations(); }));", "  PublishProviderLocations();\n")
-	clear := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::ClearDrawer(bool sessionEnding)")
-	provideRequire(t, "ClearDrawer", clear, "lastProviderLocations_.clear();",
+	clear := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::ClearDrawer(bool sessionEnding)")
+	ProvideRequire(t, "ClearDrawer", clear, "lastProviderLocations_.clear();",
 		"if (onProviderLocations_) onProviderLocations_({});")
-	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
-	sheet := definitionBody(t, "ConnectPage.cpp", page,
+	page := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
+	sheet := DefinitionBody(t, "ConnectPage.cpp", page,
 		"winrt::fire_and_forget ConnectPage::ShowProviderLocationsSheet() {")
-	provideRequireOrder(t, "ShowProviderLocationsSheet", sheet,
+	ProvideRequireOrder(t, "ShowProviderLocationsSheet", sheet,
 		"providerLocations_ = Sdk().CurrentProviderLocations();",
 		"providerLocationsSheet_->Update(providerLocations_, peerLine_.remoteConnected);")
 }
@@ -130,17 +130,17 @@ func TestShareLimitsAreKnownBeforeTheyAreWritten(t *testing.T) {
 
 // The host takes every status through that gate, and the first sync opens it.
 func TestShareLimitsWaitForTheSync(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	quitRequireSequence(t, "BootstrapSession", host,
 		regexp.QuoteMeta("BeginProvideShare(generation);"),
 		regexp.QuoteMeta("NoteProvideShareRemote(generation, remoteConnected);"),
 		regexp.QuoteMeta("device_->setRpcServer(clientPem, serverCertPem, hostPort);"),
 		regexp.QuoteMeta("remoteChanged(device_->getRemoteConnected());"))
-	drawer := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SubscribeDrawer()")
+	drawer := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::SubscribeDrawer()")
 	if strings.Contains(drawer, "onProvideShareStatus_(") {
 		t.Fatal("SubscribeDrawer hands the page a sharing status past the gate")
 	}
-	write := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SetProvideShareLimits(")
+	write := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::SetProvideShareLimits(")
 	if strings.Contains(write, "setProvideShareLimits(") || strings.Contains(write, "getProvideShareLimits(") {
 		t.Fatal("a choice of one sharing limit writes the other, as it was last read")
 	}

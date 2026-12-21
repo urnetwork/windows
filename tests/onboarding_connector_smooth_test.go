@@ -31,7 +31,7 @@ import (
 // of white space one space.
 func onboardingConnectorSource(t *testing.T, name string) string {
 	t.Helper()
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	if alternate := os.Getenv("UR_ONBOARDING_CONNECTOR_SOURCE_ROOT"); alternate != "" {
 		root = alternate
 	}

@@ -24,7 +24,7 @@ func networkChangeTestProgram(t *testing.T, mutate func(string) string) string {
 	if err != nil {
 		t.Fatal("network change tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	fixtureDir := t.TempDir()
 	includeDir := filepath.Join(root, "app", "src", "Service")
 	if mutate != nil {

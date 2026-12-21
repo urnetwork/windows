@@ -25,14 +25,14 @@ import (
 // The upgrade sheet's code without comments and whitespace, by definition.
 func trialCardSheetBody(t *testing.T, signature string) string {
 	t.Helper()
-	sheets := stripComments(readAppSource(t, "BalanceSheets.cpp"))
-	return cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", sheets, signature))
+	sheets := StripComments(ReadAppSource(t, "BalanceSheets.cpp"))
+	return cryptoPayCode(DefinitionBody(t, "BalanceSheets.cpp", sheets, signature))
 }
 
 // The sheet hands the attempt's Stripe id to the store, which reports it: the
 // sheet makes no report of its own and never reads the server's words itself.
 func TestUpgradeSheetReportsTheCardPaymentThroughTheStore(t *testing.T) {
-	sheets := readAppSource(t, "BalanceSheets.cpp")
+	sheets := ReadAppSource(t, "BalanceSheets.cpp")
 	for _, want := range []string{
 		`#include "PaymentRefusal.h"`,
 		// PaymentRefusal.h's codes are the sdk's: the CVC check's, and the
@@ -44,7 +44,7 @@ func TestUpgradeSheetReportsTheCardPaymentThroughTheStore(t *testing.T) {
 			t.Errorf("BalanceSheets.cpp: missing %s", want)
 		}
 	}
-	if strings.Contains(stripComments(sheets), "reportStripePurchase(") {
+	if strings.Contains(StripComments(sheets), "reportStripePurchase(") {
 		t.Error("BalanceSheets.cpp reports the card payment itself; the balance store does, so its refusal outlives the sheet")
 	}
 	report := trialCardSheetBody(t, "void UpgradeSheet::ReportCardPayment(")

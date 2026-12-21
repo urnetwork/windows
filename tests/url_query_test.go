@@ -22,7 +22,7 @@ func TestCheckoutEnvelopeAndOneEncoder(t *testing.T) {
 	if err != nil {
 		t.Fatal("url query tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	appDir := filepath.Join(root, "app", "src", "App")
 	program := filepath.Join(t.TempDir(), "url-query-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",

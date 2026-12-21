@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
 
-package tests
+// Package sdkpresentation holds the host specs that build against the sdk's
+// generated header (URNETWORK_SDK_INCLUDE) or the committed nlohmann/json:
+// every test that reaches skipWithoutSdk or jsonIncludeDir. They are split
+// from tests so that each package fits its own alarm in test.sh; the helpers
+// both packages use are exported from tests.
+package sdkpresentation
 
 import (
 	"os"

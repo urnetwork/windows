@@ -20,16 +20,16 @@ import (
 
 // SdkHost hands each path's failure through the helpers that apply the rule.
 func TestSignInErrorWordsSdkHostPaths(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
-	callFailed := definitionBody(t, "SdkHost.cpp", host, "AuthResult SignInCallFailed(")
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
+	callFailed := DefinitionBody(t, "SdkHost.cpp", host, "AuthResult SignInCallFailed(")
 	if !strings.Contains(callFailed, "r.refusalText = urnet::signInErrorText(r.error, std::string());") {
 		t.Errorf("SignInCallFailed does not take its words from urnet::signInErrorText")
 	}
-	refused := definitionBody(t, "SdkHost.cpp", host, "AuthResult SignInRefused(")
+	refused := DefinitionBody(t, "SdkHost.cpp", host, "AuthResult SignInRefused(")
 	if !strings.Contains(refused, "r.refusalText = urnet::signInErrorText(std::string(), error);") {
 		t.Errorf("SignInRefused does not take its words from urnet::signInErrorText")
 	}
-	relay := definitionBody(t, "SdkHost.cpp", host, "std::string RelayErrorOf(")
+	relay := DefinitionBody(t, "SdkHost.cpp", host, "std::string RelayErrorOf(")
 	if !strings.Contains(relay, "return sessionlimit::SignInRefusalKey(r.error) ? r.error : r.refusalText;") {
 		t.Errorf("RelayErrorOf does not relay the tokens and the words only")
 	}
@@ -45,7 +45,7 @@ func TestSignInErrorWordsSdkHostPaths(t *testing.T) {
 		"void SdkHost::AuthLoginWithWallet(",
 		"void SdkHost::AuthLoginWithSso(",
 	} {
-		body := definitionBody(t, "SdkHost.cpp", host, signature)
+		body := DefinitionBody(t, "SdkHost.cpp", host, signature)
 		if !strings.Contains(body, `SignInCallFailed(err, "no result")`) {
 			t.Errorf("%s does not hand a failed call through SignInCallFailed", signature)
 		}
@@ -71,7 +71,7 @@ func TestSignInErrorWordsSdkHostPaths(t *testing.T) {
 		"void SdkHost::RegisterNetworkClient(",
 		"void SdkHost::AuthLoginWithWallet(",
 	} {
-		if !strings.Contains(definitionBody(t, "SdkHost.cpp", host, signature), "SignInRefused(error)") {
+		if !strings.Contains(DefinitionBody(t, "SdkHost.cpp", host, signature), "SignInRefused(error)") {
 			t.Errorf("%s does not hand a refusal through SignInRefused", signature)
 		}
 	}
@@ -80,8 +80,8 @@ func TestSignInErrorWordsSdkHostPaths(t *testing.T) {
 // Each step shows SignInFailureLine with its own line, which never shows the
 // raw error.
 func TestSignInErrorWordsLoginSteps(t *testing.T) {
-	page := stripComments(readAppSource(t, "LoginPage.cpp"))
-	line := definitionBody(t, "LoginPage.cpp", page, "hstring LoginPage::SignInFailureLine(")
+	page := StripComments(ReadAppSource(t, "LoginPage.cpp"))
+	line := DefinitionBody(t, "LoginPage.cpp", page, "hstring LoginPage::SignInFailureLine(")
 	for _, want := range []string{
 		`if (error == "not_configured" || urnw::sessionlimit::SignInRefusalKey(error)) {`,
 		"return MapAuthErrorForDisplay(error);",
@@ -120,7 +120,7 @@ func TestSignInErrorWordsLoginSteps(t *testing.T) {
 			t.Errorf("LoginPage.cpp still shows a step's raw error: %s", raw)
 		}
 	}
-	wallet := definitionBody(t, "LoginPage.cpp", page, "void LoginPage::ApplyWalletSignInResult(")
+	wallet := DefinitionBody(t, "LoginPage.cpp", page, "void LoginPage::ApplyWalletSignInResult(")
 	if !strings.Contains(wallet, "result.apiFailed") ||
 		!strings.Contains(wallet, "? SignInFailureLine(result.error, result.refusalText,") {
 		t.Errorf("ApplyWalletSignInResult does not show an api failure in the sdk's words")
@@ -137,8 +137,8 @@ func TestSignInErrorWordsLoginSteps(t *testing.T) {
 // for a 503, in the verify step's lines. The harness checks the carried kind
 // (tests/sign_out_registration_test.go).
 func TestSignInFailureLineWordsTheSdksSignInKind(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
-	callFailed := definitionBody(t, "SdkHost.cpp", host, "AuthResult SignInCallFailed(")
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
+	callFailed := DefinitionBody(t, "SdkHost.cpp", host, "AuthResult SignInCallFailed(")
 	if !strings.Contains(callFailed, "r.signInFailureKind = urnet::signInFailureKindForError(err);") {
 		t.Errorf("SignInCallFailed does not read the sdk's sign-in kind in its callback")
 	}
@@ -150,8 +150,8 @@ func TestSignInFailureLineWordsTheSdksSignInKind(t *testing.T) {
 			t.Errorf("SdkHost.cpp has no %q", want)
 		}
 	}
-	page := stripComments(readAppSource(t, "LoginPage.cpp"))
-	key := definitionBody(t, "LoginPage.cpp", page, "static const char* SignInFailureKindKey(")
+	page := StripComments(ReadAppSource(t, "LoginPage.cpp"))
+	key := DefinitionBody(t, "LoginPage.cpp", page, "static const char* SignInFailureKindKey(")
 	for _, want := range []string{
 		`if (kind == urnet::SignInFailureKindTooManyTries) return "account_too_many_tries";`,
 		`if (kind == urnet::SignInFailureKindUnreachable) return "site_payment_error_network";`,
@@ -161,7 +161,7 @@ func TestSignInFailureLineWordsTheSdksSignInKind(t *testing.T) {
 			t.Errorf("SignInFailureKindKey has no %q", want)
 		}
 	}
-	line := definitionBody(t, "LoginPage.cpp", page, "hstring LoginPage::SignInFailureLine(")
+	line := DefinitionBody(t, "LoginPage.cpp", page, "hstring LoginPage::SignInFailureLine(")
 	if !strings.Contains(line, "SignInFailureKindKey(signInFailureKind)") {
 		t.Errorf("SignInFailureLine does not word the sign-in kind")
 	}

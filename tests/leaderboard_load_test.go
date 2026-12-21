@@ -21,8 +21,8 @@ import (
 // What is wrong with the board's load, given WalletPage.cpp and
 // MainWindow.xaml.cpp sources, if anything.
 func leaderboardLoadViolations(wallet, window string) []string {
-	wallet = stripComments(lf(wallet))
-	window = stripComments(lf(window))
+	wallet = StripComments(Lf(wallet))
+	window = StripComments(Lf(window))
 	var violations []string
 	body := func(source, signature string) (string, bool) {
 		start := strings.Index(source, signature)
@@ -104,15 +104,15 @@ func leaderboardLoadViolations(wallet, window string) []string {
 }
 
 func TestLeaderboardLoadsWheneverItIsShowing(t *testing.T) {
-	for _, violation := range leaderboardLoadViolations(readAppSource(t, "WalletPage.cpp"), readAppSource(t, "MainWindow.xaml.cpp")) {
+	for _, violation := range leaderboardLoadViolations(ReadAppSource(t, "WalletPage.cpp"), ReadAppSource(t, "MainWindow.xaml.cpp")) {
 		t.Error(violation)
 	}
 }
 
 // The contract fires on each way back to the defect.
 func TestLeaderboardLoadContractFires(t *testing.T) {
-	wallet := lf(readAppSource(t, "WalletPage.cpp"))
-	window := lf(readAppSource(t, "MainWindow.xaml.cpp"))
+	wallet := Lf(ReadAppSource(t, "WalletPage.cpp"))
+	window := Lf(ReadAppSource(t, "MainWindow.xaml.cpp"))
 	mutations := []struct{ name, file, old, new, want string }{
 		{"the session load does not ask", "wallet", "  protocol_->LoadMe();\n  LoadLeaderboardIfShowing();\n", "  protocol_->LoadMe();\n", "never asks for the board's load"},
 		{"the tab does not ask", "wallet", "  LoadLeaderboardIfShowing();\n  UpdatePointsIndicator();\n", "  UpdatePointsIndicator();\n", "does not ask LoadLeaderboardIfShowing"},

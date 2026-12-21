@@ -18,7 +18,7 @@ import (
 // the MSI harvests and the portable zip ships), and the MSI payload check
 // must require them.
 func TestReleaseBuildStagesTheVCRuntimeAppLocal(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	project := parseXML(t, filepath.Join(root, "app", "src", "Service", "Service.vcxproj"))
 
 	dynamicCRT := false

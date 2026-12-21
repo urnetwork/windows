@@ -25,8 +25,8 @@ import (
 // the handle is closed, and so before the process ends: from then until the
 // helper ends, a launch is refused.
 func TestUpdateRefusalTheHandoffRecordsTheInstaller(t *testing.T) {
-	checker := stripComments(readAppSource(t, "UpdateChecker.cpp"))
-	launch := definitionBody(t, "UpdateChecker.cpp", checker,
+	checker := StripComments(ReadAppSource(t, "UpdateChecker.cpp"))
+	launch := DefinitionBody(t, "UpdateChecker.cpp", checker,
 		"bool LaunchUpdateHelper(fs::path const& helperPath, std::wstring const& tag, HANDLE* helper,")
 	signOutRequireInOrder(t, "LaunchUpdateHelper", launch,
 		regexp.QuoteMeta("sei.fMask = SEE_MASK_NOASYNC | SEE_MASK_NOCLOSEPROCESS;"),
@@ -36,7 +36,7 @@ func TestUpdateRefusalTheHandoffRecordsTheInstaller(t *testing.T) {
 		regexp.QuoteMeta("if (sei.hProcess) {"),
 		regexp.QuoteMeta("*helper = sei.hProcess;"),
 		regexp.QuoteMeta("return true;"))
-	apply := definitionBody(t, "UpdateChecker.cpp", checker,
+	apply := DefinitionBody(t, "UpdateChecker.cpp", checker,
 		"void UpdateChecker::RunApply(std::uint64_t generation, bool manual) {")
 	signOutRequireInOrder(t, "UpdateChecker::RunApply", apply,
 		regexp.QuoteMeta("LaunchUpdateHelper(installFolder_ / kHelperName, offer.tag, &helper, &refusal,"),
@@ -48,13 +48,13 @@ func TestUpdateRefusalTheHandoffRecordsTheInstaller(t *testing.T) {
 		regexp.QuoteMeta("return;"),
 		regexp.QuoteMeta("::CloseHandle(helper);"))
 	controller := appControllerSource(t)
-	shutdown := definitionBody(t, "AppController.cpp", controller, "void AppController::Shutdown(lifetime::Ending ending) {")
+	shutdown := DefinitionBody(t, "AppController.cpp", controller, "void AppController::Shutdown(lifetime::Ending ending) {")
 	signOutRequireInOrder(t, "AppController::Shutdown", shutdown,
 		regexp.QuoteMeta("BeginExiting();"),
 		regexp.QuoteMeta("updates_.Stop();"))
 
-	glue := stripComments(readAppSource(t, "SingleInstance.cpp"))
-	record := definitionBody(t, "SingleInstance.cpp", glue, "void RecordUpdateInProgress(void* installerProcess, update::VpnAtStart vpn) {")
+	glue := StripComments(ReadAppSource(t, "SingleInstance.cpp"))
+	record := DefinitionBody(t, "SingleInstance.cpp", glue, "void RecordUpdateInProgress(void* installerProcess, update::VpnAtStart vpn) {")
 	signOutRequireInOrder(t, "RecordUpdateInProgress", record,
 		regexp.QuoteMeta(".installerProcessId = ::GetProcessId(process),"),
 		regexp.QuoteMeta(".installerCreationTime = CreationTime(process),"),
@@ -65,7 +65,7 @@ func TestUpdateRefusalTheHandoffRecordsTheInstaller(t *testing.T) {
 		regexp.QuoteMeta("file << update::FormatUpdateMarker(marker);"),
 		regexp.QuoteMeta("std::filesystem::rename(written, path, error);"))
 	if !regexp.MustCompile(`return StorageRoot\(\s*false\) / L"update_in_progress";`).
-		MatchString(stripComments(readCommonSource(t, "Paths.cpp"))) {
+		MatchString(StripComments(readCommonSource(t, "Paths.cpp"))) {
 		t.Error("Paths.cpp no longer keeps the update marker in the app's own storage root")
 	}
 }
@@ -76,7 +76,7 @@ func TestUpdateRefusalTheHandoffRecordsTheInstaller(t *testing.T) {
 // leaves without a word) and exits without reaching Application::Start.
 func TestUpdateRefusalEveryLaunchAsksFirst(t *testing.T) {
 	main := appMainSource(t)
-	entry := definitionBody(t, "main.cpp", main, "int __stdcall wWinMain(")
+	entry := DefinitionBody(t, "main.cpp", main, "int __stdcall wWinMain(")
 	signOutRequireInOrder(t, "wWinMain", entry,
 		regexp.QuoteMeta("primary = AppInstance::FindOrRegisterForKey(kInstanceKey);"),
 		regexp.QuoteMeta("Launcher launcher(args, primary);"),
@@ -96,7 +96,7 @@ func TestUpdateRefusalEveryLaunchAsksFirst(t *testing.T) {
 		t.Error("wWinMain does not drive the launch through instance::Launch")
 	}
 	launcher := quitSourceFrom(t, "main.cpp", main, "class Launcher {", "\n};\n")
-	provideRequire(t, "Launcher", launcher,
+	ProvideRequire(t, "Launcher", launcher,
 		"bool UpdateInProgress() const { return urnw::UpdateInProgress(); }")
 }
 
@@ -104,15 +104,15 @@ func TestUpdateRefusalEveryLaunchAsksFirst(t *testing.T) {
 // check (the installer looked at by process id and creation time), and deletes
 // a stale one, so a crashed, failed or finished update refuses nothing later.
 func TestUpdateRefusalAStaleMarkerIsDeleted(t *testing.T) {
-	glue := stripComments(readAppSource(t, "SingleInstance.cpp"))
-	check := definitionBody(t, "SingleInstance.cpp", glue, "bool UpdateInProgress() {")
+	glue := StripComments(ReadAppSource(t, "SingleInstance.cpp"))
+	check := DefinitionBody(t, "SingleInstance.cpp", glue, "bool UpdateInProgress() {")
 	signOutRequireInOrder(t, "UpdateInProgress", check,
 		regexp.QuoteMeta("const std::filesystem::path path = UpdateInProgressFile();"),
 		regexp.QuoteMeta("update::Check(text, ProbeInstaller, NowSeconds());"),
 		regexp.QuoteMeta("if (verdict == update::Verdict::Stale) {"),
 		regexp.QuoteMeta("std::filesystem::remove(path, error);"),
 		regexp.QuoteMeta("return verdict == update::Verdict::Updating;"))
-	probe := definitionBody(t, "SingleInstance.cpp", glue,
+	probe := DefinitionBody(t, "SingleInstance.cpp", glue,
 		"update::InstallerState ProbeInstaller(const update::UpdateMarker& marker) {")
 	signOutRequireInOrder(t, "ProbeInstaller", probe,
 		regexp.QuoteMeta("::OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE,"),
@@ -126,15 +126,15 @@ func TestUpdateRefusalAStaleMarkerIsDeleted(t *testing.T) {
 // The notice is short and closes itself: this process runs URnetwork.exe from
 // the folder the installer is replacing, so it must not stay for long.
 func TestUpdateRefusalTheNoticeClosesItself(t *testing.T) {
-	glue := stripComments(readAppSource(t, "SingleInstance.cpp"))
-	notice := definitionBody(t, "SingleInstance.cpp", glue, "void ShowUpdatingNotice() {")
+	glue := StripComments(ReadAppSource(t, "SingleInstance.cpp"))
+	notice := DefinitionBody(t, "SingleInstance.cpp", glue, "void ShowUpdatingNotice() {")
 	signOutRequireInOrder(t, "ShowUpdatingNotice", notice,
 		regexp.QuoteMeta("::WaitForSingleObject(dismissed, kUpdatingNoticeMs) == WAIT_TIMEOUT"),
 		regexp.QuoteMeta("::EnumThreadWindows(thread, CloseNoticeBox, 0);"),
 		regexp.QuoteMeta(`L"URnetwork is updating.\n\n"`),
 		regexp.QuoteMeta("closer.join();"))
-	provideRequire(t, "CloseNoticeBox",
-		definitionBody(t, "SingleInstance.cpp", glue, "BOOL CALLBACK CloseNoticeBox(HWND window, LPARAM) {"),
+	ProvideRequire(t, "CloseNoticeBox",
+		DefinitionBody(t, "SingleInstance.cpp", glue, "BOOL CALLBACK CloseNoticeBox(HWND window, LPARAM) {"),
 		`std::wstring_view(name) == L"#32770"`, "::PostMessageW(window, WM_CLOSE, 0, 0);")
 	if !regexp.MustCompile(`constexpr DWORD kUpdatingNoticeMs = \d{4,5};`).MatchString(glue) {
 		t.Error("the updating notice has no bound of a few seconds")
@@ -150,7 +150,7 @@ func TestUpdateRefusalTheNoticeClosesItself(t *testing.T) {
 // never starts URnetwork.exe itself, which the marker would refuse while
 // msiexec still runs, and the tray's updater starts nothing after the helper.
 func TestUpdateRefusalTheOnlyRelaunchWaitsForTheUpdate(t *testing.T) {
-	packagePath := filepath.Join(repositoryRoot(t), "app", "installer", "Package.wxs")
+	packagePath := filepath.Join(RepositoryRoot(t), "app", "installer", "Package.wxs")
 	data, err := os.ReadFile(packagePath)
 	if err != nil {
 		t.Fatal(err)
@@ -167,17 +167,17 @@ func TestUpdateRefusalTheOnlyRelaunchWaitsForTheUpdate(t *testing.T) {
 		!strings.Contains(installer, `<Property Id="WixUnelevatedShellExecTarget" Value="[#UpdaterExe]" />`) {
 		t.Error("Package.wxs relaunches other than once, through the update helper")
 	}
-	helper := stripComments(readUpdaterSource(t, "main.cpp"))
-	relaunch := definitionBody(t, "Updater/main.cpp", helper, "int RelaunchApp() {")
+	helper := StripComments(readUpdaterSource(t, "main.cpp"))
+	relaunch := DefinitionBody(t, "Updater/main.cpp", helper, "int RelaunchApp() {")
 	signOutRequireInOrder(t, "the helper's RelaunchApp", relaunch,
 		regexp.QuoteMeta(`folder / L"URnetwork.exe";`),
 		regexp.QuoteMeta(`L"\" --after-update";`))
-	entry := definitionBody(t, "main.cpp", appMainSource(t), "int __stdcall wWinMain(")
+	entry := DefinitionBody(t, "main.cpp", appMainSource(t), "int __stdcall wWinMain(")
 	signOutRequireInOrder(t, "wWinMain", entry,
 		regexp.QuoteMeta("if (urnw::LaunchedAfterUpdate()) urnw::AwaitUpdateEnd();"),
 		regexp.QuoteMeta("urnw::instance::Launch(launcher);"))
-	checker := stripComments(readAppSource(t, "UpdateChecker.cpp"))
-	apply := definitionBody(t, "UpdateChecker.cpp", checker,
+	checker := StripComments(ReadAppSource(t, "UpdateChecker.cpp"))
+	apply := DefinitionBody(t, "UpdateChecker.cpp", checker,
 		"void UpdateChecker::RunApply(std::uint64_t generation, bool manual) {")
 	afterStart := apply[strings.Index(apply, "LaunchUpdateHelper(installFolder_ / kHelperName, offer.tag, &helper, &refusal,"):]
 	quitForbid(t, "UpdateChecker::RunApply after the installer starts", afterStart,

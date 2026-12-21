@@ -28,7 +28,7 @@ func seedOrderProgram(t *testing.T, mutate func(string) string) string {
 	if err != nil {
 		t.Fatal("seed order tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "SeedOrder.h"))
 	if err != nil {
@@ -55,7 +55,7 @@ func seedOrderProgram(t *testing.T, mutate func(string) string) string {
 
 func TestSeedOrder(t *testing.T) {
 	t.Parallel()
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="SeedOrder.h" />`) {
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="SeedOrder.h" />`) {
 		t.Error("App.vcxproj does not list SeedOrder.h")
 	}
 	if output, err := exec.Command(seedOrderProgram(t, nil)).CombinedOutput(); err != nil {
@@ -100,7 +100,7 @@ func TestShowPathReadsNoDeviceOnTheUiThread(t *testing.T) {
 		"CurrentBlockerEnabled(", "CurrentProvideControlMode(", "CurrentKillSwitch(",
 	}
 	why := "it calls the DeviceRemote on the UI thread, behind a held command"
-	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	page := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
 	for _, signature := range []string{"void ConnectPage::ResyncDrawer(", "void ConnectPage::SeedConnectControls("} {
 		quitForbid(t, signature, functionBody(page, signature), why, deviceReads...)
 	}
@@ -126,7 +126,7 @@ func TestShowPathReadsNoDeviceOnTheUiThread(t *testing.T) {
 		{"WalletPage.cpp", "void WalletPage::ApplyProvideState(", "Sdk().StoredProvideControlMode()"},
 		{"Onboarding.cpp", "StackPanel Onboarding::BuildProviding(", "Sdk().StoredProvideControlMode()"},
 	} {
-		body := functionBody(stripComments(readAppSource(t, c.file)), c.signature)
+		body := functionBody(StripComments(ReadAppSource(t, c.file)), c.signature)
 		if body == "" {
 			t.Fatalf("%s is missing", c.signature)
 		}
@@ -136,7 +136,7 @@ func TestShowPathReadsNoDeviceOnTheUiThread(t *testing.T) {
 		}
 	}
 
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	// The stored value is the LocalState's, read off the UI thread into the
 	// stored settings the getters answer from (ui_thread_files_test.go).
 	stored := functionBody(host, "SdkHost::StoredSettings SdkHost::ReadStoredSettingsFrom(")
@@ -165,7 +165,7 @@ func TestShowPathReadsNoDeviceOnTheUiThread(t *testing.T) {
 		quitRequireSequence(t, signature, functionBody(host, signature),
 			regexp.QuoteMeta("drawerSeedReader_.Stop();"), regexp.QuoteMeta("std::scoped_lock lock(mutex_);"))
 	}
-	header := stripComments(readAppSource(t, "SdkHost.h"))
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
 	for _, want := range []string{
 		"void RequestDrawerSeed() { drawerSeedReader_.Request(); }",
 		"CoalescedWorker drawerSeedReader_{[this] { ReadDrawerSeedOnWorker(); }};",

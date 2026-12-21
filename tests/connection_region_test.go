@@ -17,7 +17,7 @@ func TestConnectionRegion(t *testing.T) {
 	if err != nil {
 		t.Fatal("connection region tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	appDir := filepath.Join(root, "app")
 	program := filepath.Join(t.TempDir(), "connection-region-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",

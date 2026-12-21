@@ -17,7 +17,7 @@ import (
 // equivalent under it, and neither key is tagged windows any more.
 func TestPlanCardsCarryNoBadge(t *testing.T) {
 	for name, source := range appSourceFiles(t, ".cpp", ".h") {
-		code := stripComments(source)
+		code := StripComments(source)
 		for _, key := range []string{`"plan_save_percent"`, `"best_value"`} {
 			if strings.Contains(code, key) {
 				t.Errorf("%s looks up %s: no plan card shows a badge", name, key)
@@ -30,7 +30,7 @@ func TestPlanCardsCarryNoBadge(t *testing.T) {
 		}
 	}
 
-	tagged, err := os.ReadFile(filepath.Join(repositoryRoot(t), "app", "src", "App", "Strings", "windows-keys.txt"))
+	tagged, err := os.ReadFile(filepath.Join(RepositoryRoot(t), "app", "src", "App", "Strings", "windows-keys.txt"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -41,8 +41,8 @@ func TestPlanCardsCarryNoBadge(t *testing.T) {
 		}
 	}
 
-	card := stripComments(readAppSource(t, "OfferCard.cpp"))
-	compose := cryptoPayCode(definitionBody(t, "OfferCard.cpp", card, "PlanCardTexts ComposePlanCardTexts("))
+	card := StripComments(ReadAppSource(t, "OfferCard.cpp"))
+	compose := cryptoPayCode(DefinitionBody(t, "OfferCard.cpp", card, "PlanCardTexts ComposePlanCardTexts("))
 	// the one secondary line is the offer's renewal price
 	if strings.Count(compose, "texts.yearlySecondary=") != 1 {
 		t.Error("ComposePlanCardTexts: the yearly card's secondary line is set for more than the offer's renewal price")
@@ -52,8 +52,8 @@ func TestPlanCardsCarryNoBadge(t *testing.T) {
 		`}else{texts.yearlyPrice=hstring{Format("plan_price_per_year",yearly)};}`,
 		`texts.yearlyEquivalent=ShowMonthlyEquivalent(tier,eq)?hstring{Format("plan_monthly_equivalent_line",`)
 
-	picker := stripComments(readAppSource(t, "PlanPicker.cpp"))
-	build := cryptoPayCode(definitionBody(t, "PlanPicker.cpp", picker, "Grid PlanPicker::Build() {"))
+	picker := StripComments(ReadAppSource(t, "PlanPicker.cpp"))
+	build := cryptoPayCode(DefinitionBody(t, "PlanPicker.cpp", picker, "Grid PlanPicker::Build() {"))
 	requireCryptoPayOrder(t, "PlanPicker::Build", build,
 		"state_->yearlyCard=BuildCard(state_,true);",
 		"cards.Children().Append(state_->yearlyCard);",
@@ -70,8 +70,8 @@ func TestPlanCardsCarryNoBadge(t *testing.T) {
 // connect page's out-of-data notice shows, under the title and before the
 // plans, a blocked connect's refresh line after it.
 func TestGetProSheetSaysWhatProAdds(t *testing.T) {
-	sheets := stripComments(readAppSource(t, "BalanceSheets.cpp"))
-	build := cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", sheets, "void UpgradeSheet::Build("))
+	sheets := StripComments(ReadAppSource(t, "BalanceSheets.cpp"))
+	build := cryptoPayCode(DefinitionBody(t, "BalanceSheets.cpp", sheets, "void UpgradeSheet::Build("))
 	requireCryptoPayOrder(t, "UpgradeSheet::Build", build,
 		`autoproTitle=MakeText(Loc("get_pro"),28,colors::TextBrush(),true);`,
 		"productsPanel_.Children().Append(proTitle);",
@@ -80,10 +80,10 @@ func TestGetProSheetSaysWhatProAdds(t *testing.T) {
 		"if(freeRefresh_){",
 		"autoplans=plans_.Build();")
 
-	connect := cryptoPayCode(readAppSource(t, "ConnectPage.cpp"))
+	connect := cryptoPayCode(ReadAppSource(t, "ConnectPage.cpp"))
 	requireCryptoPay(t, "ConnectPage", connect, `w_.BalanceWarning().Message(Loc("out_of_data_free_body"));`)
 
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	tagged, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "Strings", "windows-keys.txt"))
 	if err != nil {
 		t.Fatal(err)
@@ -92,7 +92,7 @@ func TestGetProSheetSaysWhatProAdds(t *testing.T) {
 		t.Error("out_of_data_free_body is not tagged windows")
 	}
 	const approved = "UR Pro adds 10 TiB a month, the quality tier of providers, and WireGuard, OpenVPN and SOCKS profiles."
-	if got := reswValue(t, root, "en", "out_of_data_free_body"); got != approved {
+	if got := ReswValue(t, root, "en", "out_of_data_free_body"); got != approved {
 		t.Errorf("out_of_data_free_body reads %q, want the approved %q", got, approved)
 	}
 }
@@ -103,8 +103,8 @@ func TestGetProSheetSaysWhatProAdds(t *testing.T) {
 // send it; the device list's Get Pro is its Pro features notice's, so it is a
 // proxy_protocol gate, not the client limit.
 func TestPaywallEntryPointsFollowTheSchema(t *testing.T) {
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
-	crypto := cryptoPayCode(definitionBody(t, "MainWindow.xaml.cpp", window,
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	crypto := cryptoPayCode(DefinitionBody(t, "MainWindow.xaml.cpp", window,
 		"winrt::fire_and_forget MainWindow::ShowCryptoPayment("))
 	requireCryptoPayOrder(t, "MainWindow::ShowCryptoPayment", crypto,
 		"urnw::UpgradeSheet::CreateForCrypto(",
@@ -120,7 +120,7 @@ func TestPaywallEntryPointsFollowTheSchema(t *testing.T) {
 		`SetAutomationId(upgrade,L"acceptance.pro-features.upgrade");`,
 		"self->OpenNoticeUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE,URNET_PAYWALL_FEATURE_PROXY_PROTOCOL);",
 		"ProFeaturesNotice().ActionButton(upgrade);")
-	devices := cryptoPayCode(definitionBody(t, "MainWindow.xaml.cpp", window,
+	devices := cryptoPayCode(DefinitionBody(t, "MainWindow.xaml.cpp", window,
 		"winrt::fire_and_forget MainWindow::ShowManageDevicesSheet("))
 	requireCryptoPay(t, "MainWindow::ShowManageDevicesSheet", devices,
 		"self->OpenNoticeUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE,URNET_PAYWALL_FEATURE_PROXY_PROTOCOL);")
@@ -128,14 +128,14 @@ func TestPaywallEntryPointsFollowTheSchema(t *testing.T) {
 		t.Error("MainWindow::ShowManageDevicesSheet tags the device list's Get Pro client_limit; it is the Pro features notice's")
 	}
 
-	advanced := cryptoPayCode(stripComments(readAppSource(t, "AdvancedSheet.cpp")))
+	advanced := cryptoPayCode(StripComments(ReadAppSource(t, "AdvancedSheet.cpp")))
 	requireCryptoPay(t, "AdvancedSheet", advanced,
 		"CloseFor(Next::GetPro,residential?std::string():std::string(URNET_PAYWALL_FEATURE_UNIQUE_EXIT));")
 
 	// every impression names a schema entry point, by the sdk's constant or the
 	// opener's own (ShowUpgradeSheet's entryPoint, the offer page's)
 	for name, source := range appSourceFiles(t, ".cpp") {
-		body := cryptoPayCode(stripComments(source))
+		body := cryptoPayCode(StripComments(source))
 		for at := strings.Index(body, ".PaywallShown("); at >= 0; {
 			argument := body[at+len(".PaywallShown("):]
 			if !strings.HasPrefix(argument, "URNET_PAYWALL_ENTRY_POINT_") && !strings.HasPrefix(argument, "entryPoint,") &&
@@ -166,7 +166,7 @@ func TestOfferPageWithoutAnOffer(t *testing.T) {
 	if err != nil {
 		t.Fatal("offer page tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	program := filepath.Join(t.TempDir(), "offer-page-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
 		"-I"+filepath.Join(root, "app", "src", "App"),
@@ -180,9 +180,9 @@ func TestOfferPageWithoutAnOffer(t *testing.T) {
 		t.Logf("%s", output)
 	}
 
-	onboarding := stripComments(readAppSource(t, "Onboarding.cpp"))
+	onboarding := StripComments(ReadAppSource(t, "Onboarding.cpp"))
 	body := func(signature string) string {
-		return cryptoPayCode(definitionBody(t, "Onboarding.cpp", onboarding, signature))
+		return cryptoPayCode(DefinitionBody(t, "Onboarding.cpp", onboarding, signature))
 	}
 	requireCryptoPayOrder(t, "Onboarding::ApplyPrices", body("void Onboarding::ApplyPrices("),
 		"constOfferPagepage=OfferPageFor(offer,tier);",
@@ -209,8 +209,8 @@ func TestOfferPageWithoutAnOffer(t *testing.T) {
 		}
 	}
 
-	card := stripComments(readAppSource(t, "OfferCard.cpp"))
-	update := cryptoPayCode(definitionBody(t, "OfferCard.cpp", card, "void OfferLines::Update("))
+	card := StripComments(ReadAppSource(t, "OfferCard.cpp"))
+	update := cryptoPayCode(DefinitionBody(t, "OfferCard.cpp", card, "void OfferLines::Update("))
 	requireCryptoPayOrder(t, "OfferLines::Update", update,
 		"constOfferPagepage=OfferPageFor(offer,tier);",
 		"conststd::wstringfirst=std::wstring{Money(page.firstCharge,page.currency)};",
@@ -218,8 +218,8 @@ func TestOfferPageWithoutAnOffer(t *testing.T) {
 		`if(page.offer){terms_.Text(`,
 		`}else{terms_.Text(0<trialDays?hstring{PluralFormat("plan_terms_yearly",trialDays,trialDays,first)}:hstring{Format("plan_terms_yearly_billed_today",first)});}`)
 
-	store := stripComments(readAppSource(t, "SubscriptionBalance.cpp"))
-	apply := cryptoPayCode(definitionBody(t, "SubscriptionBalance.cpp", store,
+	store := StripComments(ReadAppSource(t, "SubscriptionBalance.cpp"))
+	apply := cryptoPayCode(DefinitionBody(t, "SubscriptionBalance.cpp", store,
 		"void SubscriptionBalanceStore::ApplyOffer("))
 	requireCryptoPayOrder(t, "SubscriptionBalanceStore::ApplyOffer", apply,
 		"OfferViewview;",
@@ -244,7 +244,7 @@ func TestOfferPageWithoutAnOffer(t *testing.T) {
 		"plan_terms_yearly.other":        "{0} days free, then {1}/year. Cancel anytime.",
 		"plan_terms_yearly_billed_today": "{} billed today, then every year. Cancel anytime.",
 	} {
-		if got := reswValue(t, root, "en", name); got != want {
+		if got := ReswValue(t, root, "en", name); got != want {
 			t.Errorf("en %s = %q, want %q", name, got, want)
 		}
 	}

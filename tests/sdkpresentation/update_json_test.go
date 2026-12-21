@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
-package tests
+package sdkpresentation
 
 import (
 	"os"
@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/urnetwork/windows/tests"
 )
 
 // The release list and last-result.json readers (Common/ReleaseJson.h and
@@ -28,7 +30,7 @@ func updateJsonTestProgram(t *testing.T, header string, mutate func(string) stri
 		t.Fatal("update json tests require a C++20 compiler: ", err)
 	}
 	jsonFlags := provideJsonFlags(t)
-	root := repositoryRoot(t)
+	root := tests.RepositoryRoot(t)
 	includeDir := t.TempDir()
 	for _, name := range updateJsonHeaders {
 		data, err := os.ReadFile(filepath.Join(root, "app", "src", "Common", name))

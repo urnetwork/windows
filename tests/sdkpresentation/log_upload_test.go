@@ -4,7 +4,7 @@
 // shared headers and run, with its negative controls: a mutated copy of a
 // header must fail the harness, naming the check that guards that defect.
 
-package tests
+package sdkpresentation
 
 import (
 	"os"
@@ -12,6 +12,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/urnetwork/windows/tests"
 )
 
 // The headers the log upload harness includes, by the directory under app/src
@@ -37,7 +39,7 @@ func logUploadTestProgram(t *testing.T, mutate map[string]func(string) string) s
 		t.Fatal("log upload tests require a C++20 compiler: ", err)
 	}
 	jsonFlags := provideJsonFlags(t)
-	root := repositoryRoot(t)
+	root := tests.RepositoryRoot(t)
 	includeDir := t.TempDir()
 	for headerName, headerDir := range logUploadHeaderDirs {
 		source, err := os.ReadFile(filepath.Join(root, "app", "src", headerDir, headerName))

@@ -26,9 +26,9 @@ func signOutRegistrationProgramWithUi(t *testing.T, mutate, mutateUi func(string
 	if err != nil {
 		t.Fatal("registration/logout tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	dir := t.TempDir()
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	if mutate != nil {
 		before := host
 		host = mutate(host)
@@ -79,9 +79,9 @@ func signOutRegistrationProgramWithUi(t *testing.T, mutate, mutateUi func(string
 		"void SdkHost::HandleBrowserSignInReturn(",
 		"std::string SdkHost::SignInRefusalWords(",
 	} {
-		bodies = append(bodies, definitionBody(t, "SdkHost.cpp", host, signature))
+		bodies = append(bodies, DefinitionBody(t, "SdkHost.cpp", host, signature))
 	}
-	controller := stripComments(readAppSource(t, "AppController.cpp"))
+	controller := StripComments(ReadAppSource(t, "AppController.cpp"))
 	if mutateUi != nil {
 		before := controller
 		controller = mutateUi(controller)

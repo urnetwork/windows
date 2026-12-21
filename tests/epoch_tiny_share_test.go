@@ -19,11 +19,11 @@ import (
 // The epoch read keeps each epoch's amount, and the share is the sdk's
 // FormatEpochShare of the share and the amount.
 func TestEpochTinyShareHistoryFormatsTheShareWithTheEpochsAmount(t *testing.T) {
-	sheets := stripComments(readAppSource(t, "EarningsSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "EarningsSheets.cpp"))
 	if !strings.Contains(sheets, "return urnw::Widen(urnet::formatEpochShare(shareBps, amountRao));") {
 		t.Error("EarningsSheets.cpp does not format an epoch's share with the sdk's formatEpochShare")
 	}
-	page := stripComments(readAppSource(t, "WalletPage.cpp"))
+	page := StripComments(ReadAppSource(t, "WalletPage.cpp"))
 	if !strings.Contains(functionBody(page, "void WalletPage::LoadEpochs("), "row.amountRao = e.amount_rao;") {
 		t.Error("WalletPage::LoadEpochs drops amount_rao, so a share under 0.01% reads as 0")
 	}
@@ -39,7 +39,7 @@ func TestEpochTinyShareHistoryFormatsTheShareWithTheEpochsAmount(t *testing.T) {
 // An epoch without a v1 claim shows its settlement v2 amount, and "-" only
 // when it has none.
 func TestEpochTinyShareHistoryShowsAV2EpochsAmountWithoutAClaim(t *testing.T) {
-	history := functionBody(stripComments(readAppSource(t, "WalletPage.cpp")), "void WalletPage::RebuildHistory(")
+	history := functionBody(StripComments(ReadAppSource(t, "WalletPage.cpp")), "void WalletPage::RebuildHistory(")
 	amount := strings.Index(history, "} else if (0 < epoch.amountRao) {")
 	figure := strings.Index(history, "row.cells[4].Text(hstring{FormatAlphaRao(epoch.amountRao)});")
 	dash := strings.Index(history, `row.cells[4].Text(L"-");`)

@@ -21,7 +21,7 @@ func TestFastDnsOnConnectSetting(t *testing.T) {
 	if err != nil {
 		t.Fatal("dns settings tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	appDir := filepath.Join(root, "app")
 	program := filepath.Join(t.TempDir(), "dns-settings-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
@@ -41,13 +41,13 @@ func TestFastDnsOnConnectSetting(t *testing.T) {
 // comments blanked.
 func dnsEditorSource(t *testing.T) string {
 	t.Helper()
-	source := readAppSource(t, "StatsSheets.cpp")
+	source := ReadAppSource(t, "StatsSheets.cpp")
 	start := strings.Index(source, "// ---- DnsEditorSheet")
 	end := strings.Index(source, "// ---- TransportSettingsSheet")
 	if start < 0 || end < start {
 		t.Fatal("StatsSheets.cpp no longer has the DnsEditorSheet section before TransportSettingsSheet; update this contract")
 	}
-	return stripComments(source[start:end])
+	return StripComments(source[start:end])
 }
 
 // The defect (connect ADBLOCK3RD 3.8, E3): the editor kept a draft of its own
@@ -88,7 +88,7 @@ func TestDnsEditorSavesTheSdkSettings(t *testing.T) {
 			t.Errorf("the DNS editor is missing %q", want)
 		}
 	}
-	header := stripComments(readAppSource(t, "StatsSheets.h"))
+	header := StripComments(ReadAppSource(t, "StatsSheets.h"))
 	if !strings.Contains(header, "std::optional<urnet::DnsResolverSettings> draft_;") {
 		t.Error("StatsSheets.h: the DNS editor's draft is not the sdk's DnsResolverSettings")
 	}
@@ -100,7 +100,7 @@ func TestDnsEditorSavesTheSdkSettings(t *testing.T) {
 // (ADBLOCK3RD F2). The selection row, the status line and the pill are the
 // sdk's summaries of the settings and the resolver's status.
 func TestDnsCardShowsTheSdkSummary(t *testing.T) {
-	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	page := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
 	if strings.Contains(page, "DnsSettingsEquivalent") {
 		t.Error("ConnectPage.cpp still compares dns settings itself; the pill is the sdk's (describeDnsResolverSettings)")
 	}
@@ -129,7 +129,7 @@ func TestDnsCardShowsTheSdkSummary(t *testing.T) {
 // quit take mutex_. The editor takes the status's count with each status, so a
 // reconnect's zero replaces a count read before it.
 func TestDnsBlockedCountReaderLifecycle(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	bootstrap := functionBody(host, "bool SdkHost::BootstrapSession(")
 	if bootstrap == "" {
 		t.Fatal("SdkHost.cpp no longer defines BootstrapSession; update this contract")
@@ -139,7 +139,7 @@ func TestDnsBlockedCountReaderLifecycle(t *testing.T) {
 		regexp.QuoteMeta("std::scoped_lock lock(dnsBlockedCountMutex_);"),
 		regexp.QuoteMeta("dnsBlockedCountDevice_ = device_->handle();"),
 		regexp.QuoteMeta("dnsBlockedCountGeneration_ = generation;"))
-	teardown := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {")
+	teardown := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {")
 	quitRequireSequence(t, "SdkHost::TeardownSessionLocked", teardown,
 		regexp.QuoteMeta("std::scoped_lock lock(dnsBlockedCountMutex_);"),
 		regexp.QuoteMeta("dnsBlockedCountDevice_ = 0;"),
@@ -166,7 +166,7 @@ func TestDnsBlockedCountReaderLifecycle(t *testing.T) {
 	if n := strings.Count(host, "dnsBlockedCountReader_.Stop();"); n != 2 {
 		t.Errorf("SdkHost.cpp stops the blocked count reader in %d places, want 2 (the destructor and the quit)", n)
 	}
-	header := stripComments(readAppSource(t, "SdkHost.h"))
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
 	for _, want := range []string{
 		"void RequestDnsBlockedCount() { dnsBlockedCountReader_.Request(); }",
 		"CoalescedWorker dnsBlockedCountReader_{[this] { ReadDnsBlockedCountOnWorker(); }};",
@@ -192,7 +192,7 @@ func TestDnsBlockedCountReaderLifecycle(t *testing.T) {
 // checkout beside this repository (URNETWORK_SDK overrides it); with none the
 // spec is held to its own list only.
 func TestDnsLookupKeysAreTheSdks(t *testing.T) {
-	spec := readFileOrFail(t, filepath.Join(repositoryRoot(t), "app", "tools", "dns-settings-tests.cpp"))
+	spec := readFileOrFail(t, filepath.Join(RepositoryRoot(t), "app", "tools", "dns-settings-tests.cpp"))
 	block := regexp.MustCompile(`(?s)kSdkLookupKeys\[\] = \{(.*?)\};`).FindStringSubmatch(spec)
 	if block == nil {
 		t.Fatal("dns-settings-tests.cpp no longer lists kSdkLookupKeys; update this contract")
@@ -206,7 +206,7 @@ func TestDnsLookupKeysAreTheSdks(t *testing.T) {
 	}
 	sdkDir := os.Getenv("URNETWORK_SDK")
 	if sdkDir == "" {
-		sdkDir = filepath.Join(filepath.Dir(repositoryRoot(t)), "sdk")
+		sdkDir = filepath.Join(filepath.Dir(RepositoryRoot(t)), "sdk")
 	}
 	source, err := os.ReadFile(filepath.Join(sdkDir, "dns_lookup_view_controller.go"))
 	if err != nil {

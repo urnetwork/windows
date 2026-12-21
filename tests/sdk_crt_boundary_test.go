@@ -15,7 +15,7 @@ import (
 // RtlFreeHeap on a block freed across them. build-sdk.ps1 reads each DLL's
 // imports and refuses one that loads msvcrt.dll, before it is zipped.
 func TestBuildSdkRefusesAnMsvcrtLinkedDll(t *testing.T) {
-	data, err := os.ReadFile(filepath.Join(repositoryRoot(t), "build-sdk.ps1"))
+	data, err := os.ReadFile(filepath.Join(RepositoryRoot(t), "build-sdk.ps1"))
 	if err != nil {
 		t.Fatal(err)
 	}

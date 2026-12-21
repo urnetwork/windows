@@ -25,14 +25,14 @@ func logExportTestProgram(t *testing.T, mutate func(string) string) string {
 	if err != nil {
 		t.Fatal("log export tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	for _, name := range []string{"AuthLink.h", "LogExport.h"} {
 		source, err := os.ReadFile(filepath.Join(root, "app", "src", "App", name))
 		if err != nil {
 			t.Fatal(err)
 		}
-		content := lf(string(source))
+		content := Lf(string(source))
 		if mutate != nil && name == "LogExport.h" {
 			changed := mutate(content)
 			if changed == content {
@@ -61,7 +61,7 @@ func runLogExport(t *testing.T, program string) ([]byte, error) {
 
 func TestLogExport(t *testing.T) {
 	t.Parallel()
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="LogExport.h" />`) {
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="LogExport.h" />`) {
 		t.Error("App.vcxproj does not list LogExport.h")
 	}
 	program := logExportTestProgram(t, nil)
@@ -75,7 +75,7 @@ func TestLogExport(t *testing.T) {
 // The header is standard C++ and the parser's header, so that the spec runs on any host; and it opens the log for
 // reading only: nothing in it writes to, renames or removes the source.
 func TestLogExportHeaderIsPureAndOnlyReadsTheLog(t *testing.T) {
-	source := lf(readAppSource(t, "LogExport.h"))
+	source := Lf(ReadAppSource(t, "LogExport.h"))
 	allowed := map[string]bool{
 		"<filesystem>": true, "<fstream>": true, "<string>": true, "<system_error>": true, `"AuthLink.h"`: true,
 	}
@@ -84,11 +84,11 @@ func TestLogExportHeaderIsPureAndOnlyReadsTheLog(t *testing.T) {
 			t.Errorf("LogExport.h includes %s: it is standard C++ and the parser, so it runs on any host", include[1])
 		}
 	}
-	code := stripComments(source)
+	code := StripComments(source)
 	quitForbid(t, "LogExport.h", code, "the log itself is read and never written, renamed, resized or removed",
 		"std::ofstream out(source", "std::filesystem::remove(", "resize_file(", "rename(", "copy_file(", "winrt::", "windows.h", "std::ios::app", "std::fstream")
 	// the destination is opened for writing once, after the source has been found to be a file, opened and found not to be it
-	copyBody := definitionBody(t, "LogExport.h", code, "inline bool CopyWithoutLinks(const std::filesystem::path& source, const std::filesystem::path& destination) {")
+	copyBody := DefinitionBody(t, "LogExport.h", code, "inline bool CopyWithoutLinks(const std::filesystem::path& source, const std::filesystem::path& destination) {")
 	signOutRequireInOrder(t, "CopyWithoutLinks", copyBody,
 		regexp.QuoteMeta("if (!std::filesystem::is_regular_file(source, unknown)) return false;"),
 		regexp.QuoteMeta("std::ifstream in(source, std::ios::binary);"),

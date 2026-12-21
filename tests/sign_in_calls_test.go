@@ -18,7 +18,7 @@ func TestSignInCalls(t *testing.T) {
 }
 
 func TestSignInCallsWiring(t *testing.T) {
-	login := stripComments(readAppSource(t, "LoginPage.cpp"))
+	login := StripComments(ReadAppSource(t, "LoginPage.cpp"))
 	if !strings.Contains(functionBody(login, "void LoginPage::OnWindowReactivated()"),
 		"if (!signin::ReenableOnActivation(walletSignInInFlight_, Sdk().KeyedSignInInFlight())) return;") {
 		t.Error("LoginPage::OnWindowReactivated does not ask SignInCalls.h, with the keyed call in flight")
@@ -27,7 +27,7 @@ func TestSignInCallsWiring(t *testing.T) {
 		"if (const char* key = signin::CodeSignInFailureKey(r.failure.kind)) {") {
 		t.Error("LoginPage::SignInWithAuthCode does not word a failed call by the sdk's kind")
 	}
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	for _, signature := range []string{
 		"void SdkHost::LoginWithCode(", "void SdkHost::AuthLoginWithSso(", "void SdkHost::AuthLoginWithWallet(",
 	} {
@@ -38,7 +38,7 @@ func TestSignInCallsWiring(t *testing.T) {
 			t.Errorf("%s does not count its keyed sign-in call while it runs", signature)
 		}
 	}
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="SignInCalls.h" />`) {
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="SignInCalls.h" />`) {
 		t.Error(`App.vcxproj does not list <ClInclude Include="SignInCalls.h" />`)
 	}
 }
@@ -63,13 +63,13 @@ func TestWalletChallengeCatchesTheCallsTextHandedOn(t *testing.T) {
 			"  (void)callText;  // for the log only, never handed on\n  return std::string(kWalletChallengeFailed)",
 			"  return callText + std::string(kWalletChallengeFailed)")
 	}, "never hands on the call's text")
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	challenge := functionBody(host, "void SdkHost::RequestWalletChallenge(")
 	if !strings.Contains(challenge, "signin::WalletChallengeError(*err, apierror::FailureOf(err).kind)") ||
 		strings.Contains(challenge, "done(std::nullopt, *err);") {
 		t.Error("SdkHost::RequestWalletChallenge hands the call's text on")
 	}
-	login := stripComments(readAppSource(t, "LoginPage.cpp"))
+	login := StripComments(ReadAppSource(t, "LoginPage.cpp"))
 	if !strings.Contains(functionBody(login, "hstring LoginPage::MapAuthErrorForDisplay("),
 		"if (const char* key = signin::WalletChallengeFailureKey(error)) {") {
 		t.Error("LoginPage::MapAuthErrorForDisplay does not word a wallet challenge's failure")

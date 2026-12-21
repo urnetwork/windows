@@ -15,8 +15,8 @@ import (
 // limit their own words, any other failure there_was_an_error_logging_in. The
 // sign-in words rule showed the server's "Invalid code." here.
 func TestVerifyRefusalIsTheSdksKind(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
-	verify := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::VerifyCode(")
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
+	verify := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::VerifyCode(")
 	if got := len(verifyKindByError.FindAllStringIndex(verify, -1)); got != 3 {
 		t.Errorf("SdkHost::VerifyCode sets the sdk's kind by the call's error %d times, want 3 (failed call, refusal, no network)", got)
 	}
@@ -25,8 +25,8 @@ func TestVerifyRefusalIsTheSdksKind(t *testing.T) {
 	if strings.Contains(verify, "urnet::verifyRefusalKindFor(") {
 		t.Error("SdkHost::VerifyCode classifies by the error's text (urnet::verifyRefusalKindFor); use urnet::verifyRefusalKindForError")
 	}
-	login := stripComments(readAppSource(t, "LoginPage.cpp"))
-	submit := definitionBody(t, "LoginPage.cpp", login, "void LoginPage::RenderVerifyStep() {")
+	login := StripComments(ReadAppSource(t, "LoginPage.cpp"))
+	submit := DefinitionBody(t, "LoginPage.cpp", login, "void LoginPage::RenderVerifyStep() {")
 	for _, want := range []string{
 		`r.verifyRefusalKind == urnet::VerifyRefusalKindCode ? Loc("verify_input_invalid")`,
 		`Loc("there_was_an_error_logging_in")`,

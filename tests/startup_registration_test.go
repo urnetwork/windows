@@ -23,7 +23,7 @@ func startupRegistrationTestProgram(t *testing.T, mutate func(string) string) st
 	if err != nil {
 		t.Fatal("startup registration tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	for _, name := range []string{"StartupRegistration.h", "InstanceHandover.h"} {
 		source, err := os.ReadFile(filepath.Join(root, "app", "src", "Common", name))

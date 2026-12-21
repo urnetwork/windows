@@ -57,7 +57,7 @@ func TestWalletDisconnectFlowCatchesANewCodeAtOnce(t *testing.T) {
 
 // The resend wait is a setting, a minute by default.
 func TestWalletDisconnectResendWaitIsASetting(t *testing.T) {
-	header := stripComments(readAppSource(t, "WalletDisconnectFlow.h"))
+	header := StripComments(ReadAppSource(t, "WalletDisconnectFlow.h"))
 	for _, want := range []string{
 		"int64_t codeResendAfterUnknownMillis = 0;",
 		".codeResendAfterUnknownMillis = 60000};",
@@ -73,7 +73,7 @@ func TestWalletDisconnectResendWaitIsASetting(t *testing.T) {
 // SdkWalletDisconnectSession; the steps are no longer the sheet's own, and the
 // Earnings page still reads how it ended.
 func TestWalletDisconnectSheetRunsTheFlow(t *testing.T) {
-	sheets := stripComments(readAppSource(t, "SettingsSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "SettingsSheets.cpp"))
 	for _, c := range []struct {
 		signature string
 		wants     []string
@@ -129,7 +129,7 @@ func TestWalletDisconnectSheetRunsTheFlow(t *testing.T) {
 	if !strings.Contains(functionBody(sheets, "void WalletDisconnectSheet::Build("), "if (onLate) onLate(outcome);") {
 		t.Error("WalletDisconnectSheet::Build: a late disconnect does not reach the page")
 	}
-	page := stripComments(readAppSource(t, "WalletPage.cpp"))
+	page := StripComments(ReadAppSource(t, "WalletPage.cpp"))
 	open := functionBody(page, "winrt::fire_and_forget WalletPage::OnDisconnectWallet(")
 	for _, want := range []string{
 		"window->wallet().ApplyDisconnectOutcome(outcome);",
@@ -145,12 +145,12 @@ func TestWalletDisconnectSheetRunsTheFlow(t *testing.T) {
 			t.Errorf("WalletPage::ApplyDisconnectOutcome: missing %s", want)
 		}
 	}
-	header := stripComments(readAppSource(t, "SettingsSheets.h"))
+	header := StripComments(ReadAppSource(t, "SettingsSheets.h"))
 	if !strings.Contains(header, "using Outcome = walletdisconnect::Outcome;") {
 		t.Error("SettingsSheets.h: WalletDisconnectSheet::Outcome is no longer the flow's")
 	}
 	requireNone(t, "SettingsSheets.h", header, "void ApplySendCode(", "void ApplyDisconnect(")
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="WalletDisconnectFlow.h" />`) {
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="WalletDisconnectFlow.h" />`) {
 		t.Error(`App.vcxproj: missing <ClInclude Include="WalletDisconnectFlow.h" />`)
 	}
 }

@@ -56,7 +56,7 @@ func TestAuthCodeLineCatchesAnUnknownOutcomeReadAsAFailure(t *testing.T) {
 // The sign-in code sheet reads the create's kind as its callback runs, and
 // draws only the line StatusFor chose: never the call's text.
 func TestAuthCodeSheetReadsTheKind(t *testing.T) {
-	sheets := stripComments(readAppSource(t, "SettingsSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "SettingsSheets.cpp"))
 	create := functionBody(sheets, "void AuthCodeSheet::Create(")
 	if !strings.Contains(create, "callwords::AnswerOf(result, err, apierror::FailureOf(err))") {
 		t.Error("AuthCodeSheet::Create does not read the create's kind")
@@ -77,7 +77,7 @@ func TestAuthCodeSheetReadsTheKind(t *testing.T) {
 // Each site reads its call's own failure by the sdk's kind as its callback
 // runs (ApiErrorKindSdk.h), and none puts the call's text on screen.
 func TestCallFailureWordsReadTheKind(t *testing.T) {
-	sheets := stripComments(readAppSource(t, "SettingsSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "SettingsSheets.cpp"))
 	message := functionBody(sheets, "std::string CallFailureMessage(")
 	if !strings.Contains(message, "callwords::AnswerOf(result, err, apierror::FailureOf(err))") {
 		t.Error("CallFailureMessage does not read the call's kind")
@@ -89,7 +89,7 @@ func TestCallFailureWordsReadTheKind(t *testing.T) {
 	if !strings.Contains(device, `Loc("error_updating_device_name")`) {
 		t.Error("DeviceNameSheet::ApplyResult: the sheet's own line is gone")
 	}
-	account := stripComments(readAppSource(t, "AccountPage.cpp"))
+	account := StripComments(ReadAppSource(t, "AccountPage.cpp"))
 	save := functionBody(account, "void AccountPage::OnSaveNetworkName(")
 	if strings.Count(save, "callwords::AnswerOf(result, err, apierror::FailureOf(err))") != 2 {
 		t.Error("AccountPage::OnSaveNetworkName: the claim and the change do not both read the call's kind")
@@ -99,7 +99,7 @@ func TestCallFailureWordsReadTheKind(t *testing.T) {
 			t.Errorf("AccountPage::OnSaveNetworkName: has %s", unwanted)
 		}
 	}
-	balance := stripComments(readAppSource(t, "BalanceSheets.cpp"))
+	balance := StripComments(ReadAppSource(t, "BalanceSheets.cpp"))
 	session := functionBody(balance, "void UpgradeSheet::RequestSession(")
 	if !strings.Contains(session, "callwords::AnswerOf(result, err, apierror::FailureOf(err))") {
 		t.Error("UpgradeSheet::RequestSession does not read the call's kind")
@@ -119,7 +119,7 @@ func TestCallFailureWordsReadTheKind(t *testing.T) {
 // Each site's failure goes through CallFailureWords.h, and the headers are in
 // the project.
 func TestCallFailureWordsSites(t *testing.T) {
-	sheets := stripComments(readAppSource(t, "SettingsSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "SettingsSheets.cpp"))
 	if strings.Contains(sheets, "ServerError(") {
 		t.Error("SettingsSheets.cpp still words a call's failure with ServerError")
 	}
@@ -140,17 +140,17 @@ func TestCallFailureWordsSites(t *testing.T) {
 			t.Errorf("%s: missing %s", site.signature, site.want)
 		}
 	}
-	account := stripComments(readAppSource(t, "AccountPage.cpp"))
+	account := StripComments(ReadAppSource(t, "AccountPage.cpp"))
 	save := functionBody(account, "void AccountPage::OnSaveNetworkName(")
 	if strings.Count(save, "callwords::WordsFor(callwords::AnswerOf(result, err,") != 2 {
 		t.Error("AccountPage::OnSaveNetworkName: the claim and the change do not both word their failure through CallFailureWords.h")
 	}
-	balance := stripComments(readAppSource(t, "BalanceSheets.cpp"))
+	balance := StripComments(ReadAppSource(t, "BalanceSheets.cpp"))
 	session := functionBody(balance, "void UpgradeSheet::RequestSession(")
 	if !strings.Contains(session, "callwords::WordsFor(callwords::AnswerOf(result, err,") {
 		t.Error("UpgradeSheet::RequestSession: the hosted session's failure is not worded through CallFailureWords.h")
 	}
-	project := readAppSource(t, "App.vcxproj")
+	project := ReadAppSource(t, "App.vcxproj")
 	for _, item := range []string{`<ClInclude Include="CallFailureWords.h" />`, `<ClInclude Include="AuthCodeSheetStatus.h" />`} {
 		if !strings.Contains(project, item) {
 			t.Errorf("App.vcxproj: missing %s", item)

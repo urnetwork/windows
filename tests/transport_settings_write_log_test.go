@@ -15,7 +15,7 @@ import (
 // needs Windows, so the contract is read off its source, comments stripped so
 // prose cannot satisfy it.
 func TestTransportSettingsWriteLogsWhereItWent(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	transport := functionBody(host, "void SdkHost::ApplyTransportSettings(")
 	if transport == "" {
 		t.Fatal("SdkHost::ApplyTransportSettings is missing")

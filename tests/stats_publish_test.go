@@ -37,7 +37,7 @@ func statsPublishTestProgram(t *testing.T, name string, mutate func(string) stri
 	if err != nil {
 		t.Fatal("stats publish tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	for _, header := range statsPublishHeaders {
 		source, err := os.ReadFile(filepath.Join(root, "app", "src", statsPublishHeaderDirs[header], header))
@@ -70,7 +70,7 @@ func statsPublishTestProgram(t *testing.T, name string, mutate func(string) stri
 func TestStatsPublish(t *testing.T) {
 	t.Parallel()
 	projects := map[string]string{
-		"App":    readAppSource(t, "App.vcxproj"),
+		"App":    ReadAppSource(t, "App.vcxproj"),
 		"Common": readCommonSource(t, "Common.vcxproj"),
 	}
 	for _, header := range statsPublishHeaders {
@@ -155,15 +155,15 @@ func TestCoalescedWorkerRejectsDyingOnAThrow(t *testing.T) {
 // applied push, and the publish worker stops above mutex_ in Quit and in the
 // destructor, before what it reads is torn down.
 func TestStatsReadsRunOffTheUiThread(t *testing.T) {
-	controller := stripComments(readAppSource(t, "AppController.cpp"))
-	reconcile := definitionBody(t, "AppController.cpp", controller,
+	controller := StripComments(ReadAppSource(t, "AppController.cpp"))
+	reconcile := DefinitionBody(t, "AppController.cpp", controller,
 		"void AppController::ReconcileWindowPresentation()")
 	if !strings.Contains(reconcile, "sdk_.RepublishStats();") {
 		t.Error("ReconcileWindowPresentation does not ask for the show's stats snapshot off the UI thread")
 	}
 	for _, name := range []string{"AppController.cpp", "ConnectPage.cpp", "MainWindow.xaml.cpp",
 		"LocationSheets.cpp", "TrayIcon.cpp", "SettingsPage.cpp", "AccountPage.cpp", "WalletPage.cpp"} {
-		source := stripComments(readAppSource(t, name))
+		source := StripComments(ReadAppSource(t, name))
 		for _, read := range []string{"CurrentStats(", "ReadStats(", "PublishStats();"} {
 			if strings.Contains(source, read) {
 				t.Errorf("%s reads a stats snapshot on the UI thread (%s)", name, read)
@@ -171,7 +171,7 @@ func TestStatsReadsRunOffTheUiThread(t *testing.T) {
 		}
 	}
 
-	header := stripComments(readAppSource(t, "SdkHost.h"))
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
 	if !strings.Contains(header, "void RepublishStats() { statsPublisher_.Request(); }") {
 		t.Error("RepublishStats does not hand the read to the publish worker")
 	}
@@ -182,18 +182,18 @@ func TestStatsReadsRunOffTheUiThread(t *testing.T) {
 		t.Error("the publish worker does not run PublishStatsOnWorker")
 	}
 
-	sdkHost := stripComments(readAppSource(t, "SdkHost.cpp"))
-	onWorker := definitionBody(t, "SdkHost.cpp", sdkHost, "void SdkHost::PublishStatsOnWorker()")
+	sdkHost := StripComments(ReadAppSource(t, "SdkHost.cpp"))
+	onWorker := DefinitionBody(t, "SdkHost.cpp", sdkHost, "void SdkHost::PublishStatsOnWorker()")
 	quitRequireSequence(t, "PublishStatsOnWorker", onWorker, `try \{`, `PublishStats\(\);`, `catch`)
-	destructor := definitionBody(t, "SdkHost.cpp", sdkHost, "SdkHost::~SdkHost()")
+	destructor := DefinitionBody(t, "SdkHost.cpp", sdkHost, "SdkHost::~SdkHost()")
 	quitRequireSequence(t, "SdkHost's destructor", destructor,
 		`statsPublisher_\.Stop\(\);`, `std::scoped_lock lock\(mutex_\);`)
 	// Quit's steps run on its own thread (ExitDrain.h): the worker stops with
 	// the other joins, inside the quit's bound, before the locked teardown
-	quit := definitionBody(t, "SdkHost.cpp", sdkHost, "void SdkHost::QuitInOrder(")
+	quit := DefinitionBody(t, "SdkHost.cpp", sdkHost, "void SdkHost::QuitInOrder(")
 	quitRequireSequence(t, "SdkHost::QuitInOrder", quit,
 		`StopProviderOnlyStats\(\);`, `statsPublisher_\.Stop\(\);`, `std::scoped_lock lock\(mutex_\);`)
-	connectJson := definitionBody(t, "SdkHost.cpp", sdkHost,
+	connectJson := DefinitionBody(t, "SdkHost.cpp", sdkHost,
 		"void SdkHost::Connect(const std::string& connectLocationJson)")
 	if strings.Contains(connectJson, "PublishStats();") {
 		t.Error("Connect's parse failure reads a stats snapshot on the caller's thread")
@@ -237,8 +237,8 @@ func statsIndex(text, pattern string) int {
 // snapshot only when it is newer than every one it applied, before anything
 // else in OnStats acts on it.
 func TestStatsSnapshotsApplyInReadOrder(t *testing.T) {
-	sdkHost := stripComments(readAppSource(t, "SdkHost.cpp"))
-	read := definitionBody(t, "SdkHost.cpp", sdkHost, "LiveStats SdkHost::ReadStats()")
+	sdkHost := StripComments(ReadAppSource(t, "SdkHost.cpp"))
+	read := DefinitionBody(t, "SdkHost.cpp", sdkHost, "LiveStats SdkHost::ReadStats()")
 	sequence := statsIndex(read, `s\.readSequence = statsReadSequence_\.fetch_add\(`)
 	if sequence < 0 {
 		t.Fatal("ReadStats does not stamp its snapshot with a read sequence")
@@ -249,8 +249,8 @@ func TestStatsSnapshotsApplyInReadOrder(t *testing.T) {
 		}
 	}
 
-	controller := stripComments(readAppSource(t, "AppController.cpp"))
-	onStats := definitionBody(t, "AppController.cpp", controller, "void AppController::OnStats(const LiveStats& stats)")
+	controller := StripComments(ReadAppSource(t, "AppController.cpp"))
+	onStats := DefinitionBody(t, "AppController.cpp", controller, "void AppController::OnStats(const LiveStats& stats)")
 	admit := statsIndex(onStats, `if \(!statsReadOrder_\.Admit\(stats\.readSequence\)\) return;`)
 	if admit < 0 {
 		t.Fatal("AppController::OnStats applies a snapshot whatever its read order")
@@ -271,7 +271,7 @@ func requirePeerLocationFailure(t *testing.T, mutate func(string) string, want s
 	if err != nil {
 		t.Fatal("peer location tests require a C++20 compiler: ", err)
 	}
-	appDir := filepath.Join(repositoryRoot(t), "app")
+	appDir := filepath.Join(RepositoryRoot(t), "app")
 	source, err := os.ReadFile(filepath.Join(appDir, "src", "App", "PeerLocation.h"))
 	if err != nil {
 		t.Fatal(err)
@@ -324,8 +324,8 @@ func TestSelectedLocationNameRejectsKeepingTheConnectedName(t *testing.T) {
 // ConnectedPeerCount), and mutex_ is held by the session worker through a
 // whole connect.
 func TestStatsPushReadsNothingOnTheUiThread(t *testing.T) {
-	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
-	apply := definitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplyStats(urnw::LiveStats const& stats)")
+	page := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
+	apply := DefinitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplyStats(urnw::LiveStats const& stats)")
 	if strings.Contains(apply, "Sdk()") {
 		t.Error("ConnectPage::ApplyStats reads SdkHost on the UI thread")
 	}
@@ -334,7 +334,7 @@ func TestStatsPushReadsNothingOnTheUiThread(t *testing.T) {
 	}
 	// the line keeps the snapshot's reading for the pushes that carry none,
 	// and reads no getter of its own (drawer_push_reads_test.go)
-	peerCount := definitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplyPeerCount(")
+	peerCount := DefinitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplyPeerCount(")
 	if !strings.Contains(peerCount, "if (reading) peerLine_ = *reading;") {
 		t.Error("ApplyPeerCount does not keep a stats push's reading")
 	}
@@ -342,8 +342,8 @@ func TestStatsPushReadsNothingOnTheUiThread(t *testing.T) {
 		t.Error("ApplyPeerCount reads SdkHost on the UI thread")
 	}
 
-	sdkHost := stripComments(readAppSource(t, "SdkHost.cpp"))
-	read := definitionBody(t, "SdkHost.cpp", sdkHost, "LiveStats SdkHost::ReadStats()")
+	sdkHost := StripComments(ReadAppSource(t, "SdkHost.cpp"))
+	read := DefinitionBody(t, "SdkHost.cpp", sdkHost, "LiveStats SdkHost::ReadStats()")
 	for _, pattern := range []string{
 		// the selection, read once: the connect page's name and its favorite
 		// star are both of it

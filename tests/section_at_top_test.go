@@ -20,7 +20,7 @@ func sectionAtTopProgram(t *testing.T, mutate func(string) string) string {
 	if err != nil {
 		t.Fatal("section at top tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "SectionAtTop.h"))
 	if err != nil {
@@ -47,7 +47,7 @@ func sectionAtTopProgram(t *testing.T, mutate func(string) string) string {
 
 func TestSectionAtTop(t *testing.T) {
 	t.Parallel()
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="SectionAtTop.h" />`) {
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="SectionAtTop.h" />`) {
 		t.Error("App.vcxproj does not list SectionAtTop.h")
 	}
 	if output, err := exec.Command(sectionAtTopProgram(t, nil)).CombinedOutput(); err != nil {

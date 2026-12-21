@@ -18,7 +18,7 @@ func TestFeedbackSendButton(t *testing.T) {
 	if err != nil {
 		t.Fatal("feedback send tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	program := filepath.Join(t.TempDir(), "feedback-send-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
 		"-I"+filepath.Join(root, "app", "src", "App"),
@@ -42,7 +42,7 @@ func TestFeedbackSendFailureCatchesAnUnknownOutcomeAsAFailure(t *testing.T) {
 			`if (apierror::MayHaveTakenEffect(callKind)) return {"feedback_send_outcome_unknown", true};`,
 			`if (apierror::MayHaveTakenEffect(callKind)) return {"error_sending_feedback", false};`)
 	}, "FAIL failure: outcome_unknown says it couldn't confirm the feedback was sent")
-	if !strings.Contains(stripComments(readAppSource(t, "FeedbackSendState.h")), `#include "ApiErrorKind.h"`) {
+	if !strings.Contains(StripComments(ReadAppSource(t, "FeedbackSendState.h")), `#include "ApiErrorKind.h"`) {
 		t.Error("FeedbackSendState.h does not read the sdk's kinds (ApiErrorKind.h)")
 	}
 }

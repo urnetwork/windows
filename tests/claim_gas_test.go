@@ -28,7 +28,7 @@ func claimGasFlat(source string) string {
 }
 
 func TestClaimGasDialogsOpenOnTheSdksWord(t *testing.T) {
-	wallet := claimGasFlat(stripComments(readAppSource(t, "WalletPage.cpp")))
+	wallet := claimGasFlat(StripComments(ReadAppSource(t, "WalletPage.cpp")))
 	for _, open := range []string{
 		"progress = std::make_shared<ClaimAlphaProgress>( claims_, urnet::snClaimNeedsGas(false, gas.tao.has_value(), gas.tao.value_or(0.0)));",
 		"progress = std::make_shared<snpayout::LedgerClaimProgress>( v2Accounts_, urnet::snClaimNeedsGas(false, gas.tao.has_value(), gas.tao.value_or(0.0)), v2Unavailable_, TransferFloorRao());",
@@ -41,7 +41,7 @@ func TestClaimGasDialogsOpenOnTheSdksWord(t *testing.T) {
 	// a number, and the old figures gone
 	compare := regexp.MustCompile(`(gasTao|\.tao)[^;\n]*[<>]=?\s*[0-9]`)
 	for _, file := range []string{"SnPayoutPresentation.h", "SnPayoutPresentation.cpp", "EarningsSheets.cpp", "WalletPage.cpp"} {
-		code := stripComments(readAppSource(t, file))
+		code := StripComments(ReadAppSource(t, file))
 		for _, gone := range []string{"kSuggestedGasTao", "kLedgerClaimGasTao"} {
 			if strings.Contains(code, gone) {
 				t.Errorf("%s still has %s", file, gone)
@@ -51,7 +51,7 @@ func TestClaimGasDialogsOpenOnTheSdksWord(t *testing.T) {
 			t.Errorf("%s compares the gas balance itself: %q", file, match)
 		}
 	}
-	header := claimGasFlat(stripComments(readAppSource(t, "SnPayoutPresentation.h")))
+	header := claimGasFlat(StripComments(ReadAppSource(t, "SnPayoutPresentation.h")))
 	for _, ctor := range []string{
 		"LedgerClaimProgress(const std::vector<LedgerAccount>& accounts, bool gasShort,",
 		"ClaimAlphaProgress(std::vector<EpochClaim> claims, bool gasShort);",
@@ -63,7 +63,7 @@ func TestClaimGasDialogsOpenOnTheSdksWord(t *testing.T) {
 }
 
 func TestClaimGasHintAsksTheSdk(t *testing.T) {
-	sheets := stripComments(readAppSource(t, "EarningsSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "EarningsSheets.cpp"))
 	for _, c := range []struct {
 		apply string
 		count string
