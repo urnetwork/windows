@@ -1214,6 +1214,8 @@ peer_discovery_disabled
 pending_data_key
 periodic_product_updates
 phantom
+pin_app
+pinned
 plan
 plan_account_name
 plan_billed_monthly_cancel_anytime
@@ -1646,7 +1648,7 @@ split_rule_description
 split_rules
 split_rules_activity_hint
 split_rules_hint
-split_rules_info_note
+split_rules_info_note_block_cluster
 sso_browser_open_failed
 sso_sign_in_timed_out
 start_free_trial

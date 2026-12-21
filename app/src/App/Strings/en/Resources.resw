@@ -956,6 +956,14 @@
     <value>No app split — all apps use the VPN</value>
     <comment>transfer stats and split rules</comment>
   </data>
+  <data name="app_split_include_launcher_note_linux" xml:space="preserve">
+    <value>An included app uses the VPN when you open it from its (VPN only) launcher.</value>
+    <comment>Linux, App split rules sheet: shown after app_split_precedence_note while any app is included (include mode). On Linux an app's rule takes effect through a launcher copy: an included app keeps the VPN only when opened from its "(VPN only)" launcher (include_app_launcher_name); every other app leaves outside the VPN. The suffix in parentheses must match include_app_launcher_name. Keep VPN unchanged.</comment>
+  </data>
+  <data name="app_split_lockdown_note" xml:space="preserve">
+    <value>Android's “Block connections without VPN” setting is on: apps outside the VPN can't connect. Turn it off in Android's VPN settings to let them connect.</value>
+    <comment>App split rules screen (Android): shown while Android's Always-on VPN setting "Block connections without VPN" is on, which blocks every app outside the VPN, so apps set to bypass it (or, with an included app, every other app) cannot connect at all.</comment>
+  </data>
   <data name="app_split_precedence_note" xml:space="preserve">
     <value>Included apps take precedence: when any app is included, only included apps use the VPN and exclusions have no effect.</value>
     <comment>transfer stats and split rules</comment>
@@ -5307,21 +5315,9 @@ right way</value>
     <value>This app bypasses the tunnel.</value>
     <comment>transfer stats and split rules</comment>
   </data>
-  <data name="exclude_app_launcher_failed" xml:space="preserve">
-    <value>Couldn't change the launcher. Check that your applications folder can be written.</value>
-    <comment>Exclude apps from the VPN sheet: error when a launcher copy could not be written or removed in the user's applications folder.</comment>
-  </data>
   <data name="exclude_app_launcher_name" xml:space="preserve">
     <value>{} (outside VPN)</value>
     <comment>Exclude apps from the VPN: the name of an app's launcher copy in the user's app menu. {app} is the app's own name.</comment>
-  </data>
-  <data name="exclude_apps_from_vpn" xml:space="preserve">
-    <value>Exclude apps from the VPN</value>
-    <comment>Settings, Connections: row and sheet title for the apps that get a launcher copy that starts them outside the VPN tunnel (urnetwork-exclude).</comment>
-  </data>
-  <data name="exclude_apps_from_vpn_note" xml:space="preserve">
-    <value>Adds a launcher to your app menu that opens the app outside the VPN.</value>
-    <comment>Settings, Connections: note under the Exclude apps from the VPN row.</comment>
   </data>
   <data name="exclude_apps_launcher_note" xml:space="preserve">
     <value>Each app you turn on gets a second launcher in your app menu, with (outside VPN) after its name. An app opened from that launcher bypasses the VPN and the kill switch. An app that is already running stays in the VPN until you quit it, and Flatpak and Snap apps are not listed.</value>
@@ -6125,6 +6121,10 @@ right way</value>
   <data name="include_app_description" xml:space="preserve">
     <value>Only included apps use the tunnel.</value>
     <comment>transfer stats and split rules</comment>
+  </data>
+  <data name="include_app_launcher_name" xml:space="preserve">
+    <value>{} (VPN only)</value>
+    <comment>Linux, App split rules: the name of an included app's launcher copy in the user's app menu. While any app is included, only apps opened from these launchers use the VPN. {app} is the app's own name. The suffix in parentheses must match app_split_include_launcher_note_linux, and parallel exclude_app_launcher_name.</comment>
   </data>
   <data name="include_extender_settings" xml:space="preserve">
     <value>Include extender settings</value>
@@ -12045,6 +12045,18 @@ world's content</value>
     <value>example.com, *.example.com, 10.0.0.0/8</value>
     <comment>Split rules: placeholder in the host input listing the accepted forms (a host name, a wildcard, a CIDR range).</comment>
   </data>
+  <data name="split_rule_mode_allow_description" xml:space="preserve">
+    <value>Selected hosts are never blocked, even by a safety rule.</value>
+    <comment>Split rule editor: description of the Allow mode, which a rule made from a blocked connection has; an allow overrides blocks, a safety rule included.</comment>
+  </data>
+  <data name="split_rule_mode_block_description" xml:space="preserve">
+    <value>Selected hosts are blocked, with the whole network cluster they belong to.</value>
+    <comment>Split rule editor: description of the Block mode; a block covers the network cluster the hosts belong to.</comment>
+  </data>
+  <data name="split_rule_mode_block_title" xml:space="preserve">
+    <value>Block</value>
+    <comment>Split rule editor: title of the mode that blocks the selected hosts.</comment>
+  </data>
   <data name="split_rule_mode_excluded_description" xml:space="preserve">
     <value>Selected hosts bypass the tunnel.</value>
     <comment>Split rule editor: description of the Route locally mode.</comment>
@@ -12093,13 +12105,9 @@ world's content</value>
     <value>Add a host above, or tap traffic below to route it locally or hold it to one provider.</value>
     <comment>Split rules screen: hint shown while there are no rules yet. Routing locally sends traffic outside the VPN; holding to one provider keeps a site on the same VPN exit.</comment>
   </data>
-  <data name="split_rules_info_note" xml:space="preserve">
-    <value>Exclusions apply to the whole co-associated network cluster, so related traffic is caught together.</value>
-    <comment>transfer stats and split rules</comment>
-  </data>
-  <data name="split_rules_info_note_modes" xml:space="preserve">
-    <value>Rules apply to the whole co-associated network cluster, so related traffic is caught together.</value>
-    <comment>Split rules screen: note that a rule matches every host in the same network cluster (related hosts of one site or service), whatever the rule's mode.</comment>
+  <data name="split_rules_info_note_block_cluster" xml:space="preserve">
+    <value>A block covers the whole co-associated network cluster, so related traffic is caught together. Other rules apply only to the hosts and addresses they name.</value>
+    <comment>Split rules screen: note that a block rule covers every host in the same network cluster (related hosts of one site or service), while every other rule applies only to the values it lists.</comment>
   </data>
   <data name="split_rules_match_sites_and_apps_macos" xml:space="preserve">
     <value>Split rules match sites and addresses. To keep an app off the VPN on this Mac, add it under Apps. Local network addresses already bypass the VPN.</value>

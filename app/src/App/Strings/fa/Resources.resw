@@ -921,6 +921,14 @@
     <value>بدون تفکیک برنامه‌ها — همهٔ برنامه‌ها از VPN استفاده می‌کنند</value>
     <comment>transfer stats and split rules</comment>
   </data>
+  <data name="app_split_include_launcher_note_linux" xml:space="preserve">
+    <value>برنامهٔ گنجانده‌شده وقتی آن را از میان‌بر (فقط از طریق VPN) خودش باز کنید از VPN استفاده می‌کند.</value>
+    <comment>Linux, App split rules sheet: shown after app_split_precedence_note while any app is included (include mode). On Linux an app's rule takes effect through a launcher copy: an included app keeps the VPN only when opened from its "(VPN only)" launcher (include_app_launcher_name); every other app leaves outside the VPN. The suffix in parentheses must match include_app_launcher_name. Keep VPN unchanged.</comment>
+  </data>
+  <data name="app_split_lockdown_note" xml:space="preserve">
+    <value>تنظیم Android «مسدود کردن اتصال‌های بدون VPN» روشن است: برنامه‌های خارج از VPN نمی‌توانند وصل شوند. برای اینکه بتوانند وصل شوند، آن را در تنظیمات VPN در Android خاموش کنید.</value>
+    <comment>App split rules screen (Android): shown while Android's Always-on VPN setting "Block connections without VPN" is on, which blocks every app outside the VPN, so apps set to bypass it (or, with an included app, every other app) cannot connect at all.</comment>
+  </data>
   <data name="app_split_precedence_note" xml:space="preserve">
     <value>برنامه‌های شامل‌شده اولویت دارند: وقتی حتی یک برنامه شامل شده باشد، فقط برنامه‌های شامل‌شده از VPN استفاده می‌کنند و استثناها هیچ اثری ندارند.</value>
     <comment>transfer stats and split rules</comment>
@@ -5072,21 +5080,9 @@
     <value>این برنامه تونل را دور می‌زند.</value>
     <comment>transfer stats and split rules</comment>
   </data>
-  <data name="exclude_app_launcher_failed" xml:space="preserve">
-    <value>تغییر میان‌بر ممکن نشد. بررسی کنید که پوشهٔ برنامه‌های شما قابل نوشتن باشد.</value>
-    <comment>Exclude apps from the VPN sheet: error when a launcher copy could not be written or removed in the user's applications folder.</comment>
-  </data>
   <data name="exclude_app_launcher_name" xml:space="preserve">
     <value>{} (خارج از VPN)</value>
     <comment>Exclude apps from the VPN: the name of an app's launcher copy in the user's app menu. {app} is the app's own name.</comment>
-  </data>
-  <data name="exclude_apps_from_vpn" xml:space="preserve">
-    <value>مستثنا کردن برنامه‌ها از VPN</value>
-    <comment>Settings, Connections: row and sheet title for the apps that get a launcher copy that starts them outside the VPN tunnel (urnetwork-exclude).</comment>
-  </data>
-  <data name="exclude_apps_from_vpn_note" xml:space="preserve">
-    <value>یک میان‌بر به منوی برنامه‌هایتان اضافه می‌کند که برنامه را خارج از VPN باز می‌کند.</value>
-    <comment>Settings, Connections: note under the Exclude apps from the VPN row.</comment>
   </data>
   <data name="exclude_apps_launcher_note" xml:space="preserve">
     <value>هر برنامه‌ای که روشن کنید، یک میان‌بر دوم در منوی برنامه‌ها می‌گیرد که بعد از نامش (خارج از VPN) آمده است. برنامه‌ای که از آن میان‌بر باز شود، VPN و کلید قطع اضطراری را دور می‌زند. برنامه‌ای که از قبل در حال اجراست تا وقتی آن را نبندید در VPN می‌ماند، و برنامه‌های Flatpak و Snap فهرست نمی‌شوند.</value>
@@ -5826,6 +5822,10 @@
   <data name="include_app_description" xml:space="preserve">
     <value>فقط برنامه‌های گنجانده‌شده از تونل استفاده می‌کنند.</value>
     <comment>transfer stats and split rules</comment>
+  </data>
+  <data name="include_app_launcher_name" xml:space="preserve">
+    <value>{} (فقط از طریق VPN)</value>
+    <comment>Linux, App split rules: the name of an included app's launcher copy in the user's app menu. While any app is included, only apps opened from these launchers use the VPN. {app} is the app's own name. The suffix in parentheses must match app_split_include_launcher_note_linux, and parallel exclude_app_launcher_name.</comment>
   </data>
   <data name="include_extender_settings" xml:space="preserve">
     <value>گنجاندن تنظیمات گسترش‌دهنده</value>
@@ -9879,6 +9879,18 @@
     <value>از شکل ASCII نام استفاده کنید.</value>
     <comment>Split rules: validation error for a host name with non-ASCII characters; the rule wants the punycode form.</comment>
   </data>
+  <data name="split_rule_mode_allow_description" xml:space="preserve">
+    <value>میزبان‌های انتخاب‌شده هرگز مسدود نمی‌شوند، حتی با یک قانون ایمنی.</value>
+    <comment>Split rule editor: description of the Allow mode, which a rule made from a blocked connection has; an allow overrides blocks, a safety rule included.</comment>
+  </data>
+  <data name="split_rule_mode_block_description" xml:space="preserve">
+    <value>میزبان‌های انتخاب‌شده همراه با کل خوشهٔ شبکه‌ای که به آن تعلق دارند مسدود می‌شوند.</value>
+    <comment>Split rule editor: description of the Block mode; a block covers the network cluster the hosts belong to.</comment>
+  </data>
+  <data name="split_rule_mode_block_title" xml:space="preserve">
+    <value>مسدود کردن</value>
+    <comment>Split rule editor: title of the mode that blocks the selected hosts.</comment>
+  </data>
   <data name="split_rule_mode_excluded_description" xml:space="preserve">
     <value>میزبان‌های انتخاب‌شده تونل را دور می‌زنند.</value>
     <comment>Split rule editor: description of the Route locally mode.</comment>
@@ -9927,13 +9939,9 @@
     <value>یک میزبان در بالا اضافه کنید، یا روی ترافیک زیر ضربه بزنید تا به‌صورت محلی مسیریابی شود یا روی یک ارائه‌دهنده بماند.</value>
     <comment>Split rules screen: hint shown while there are no rules yet. Routing locally sends traffic outside the VPN; holding to one provider keeps a site on the same VPN exit.</comment>
   </data>
-  <data name="split_rules_info_note" xml:space="preserve">
-    <value>استثناها بر کل خوشهٔ شبکه‌ای مرتبط اعمال می‌شوند، بنابراین ترافیک مرتبط یکجا مشمول آن‌ها می‌شود.</value>
-    <comment>transfer stats and split rules</comment>
-  </data>
-  <data name="split_rules_info_note_modes" xml:space="preserve">
-    <value>قوانین بر کل خوشهٔ شبکه‌ای مرتبط اعمال می‌شوند، بنابراین ترافیک مرتبط یکجا مشمول آن‌ها می‌شود.</value>
-    <comment>Split rules screen: note that a rule matches every host in the same network cluster (related hosts of one site or service), whatever the rule's mode.</comment>
+  <data name="split_rules_info_note_block_cluster" xml:space="preserve">
+    <value>مسدودسازی کل خوشهٔ شبکه‌ای مرتبط را در بر می‌گیرد، بنابراین ترافیک مرتبط یکجا مسدود می‌شود. قوانین دیگر فقط بر میزبان‌ها و نشانی‌هایی اعمال می‌شوند که نام می‌برند.</value>
+    <comment>Split rules screen: note that a block rule covers every host in the same network cluster (related hosts of one site or service), while every other rule applies only to the values it lists.</comment>
   </data>
   <data name="split_rules_match_sites_and_apps_macos" xml:space="preserve">
     <value>قوانین تونل تفکیکی بر سایت‌ها و نشانی‌ها اعمال می‌شوند. برای اینکه برنامه‌ای در این Mac از VPN استفاده نکند، آن را در بخش «برنامه‌ها» اضافه کنید. نشانی‌های شبکهٔ محلی از قبل VPN را دور می‌زنند.</value>

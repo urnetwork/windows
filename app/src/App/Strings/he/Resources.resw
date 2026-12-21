@@ -937,6 +937,14 @@
     <value>ללא פיצול אפליקציות — כל האפליקציות משתמשות ב-VPN</value>
     <comment>transfer stats and split rules</comment>
   </data>
+  <data name="app_split_include_launcher_note_linux" xml:space="preserve">
+    <value>אפליקציה שנכללה משתמשת ב-VPN כשפותחים אותה מהמשגר (רק דרך VPN) שלה.</value>
+    <comment>Linux, App split rules sheet: shown after app_split_precedence_note while any app is included (include mode). On Linux an app's rule takes effect through a launcher copy: an included app keeps the VPN only when opened from its "(VPN only)" launcher (include_app_launcher_name); every other app leaves outside the VPN. The suffix in parentheses must match include_app_launcher_name. Keep VPN unchanged.</comment>
+  </data>
+  <data name="app_split_lockdown_note" xml:space="preserve">
+    <value>ההגדרה של Android „חסימת חיבורים ללא VPN” מופעלת: אפליקציות מחוץ ל-VPN לא יכולות להתחבר. כבו אותה בהגדרות ה-VPN של Android כדי לאפשר להן להתחבר.</value>
+    <comment>App split rules screen (Android): shown while Android's Always-on VPN setting "Block connections without VPN" is on, which blocks every app outside the VPN, so apps set to bypass it (or, with an included app, every other app) cannot connect at all.</comment>
+  </data>
   <data name="app_split_precedence_note" xml:space="preserve">
     <value>לאפליקציות שנכללו יש עדיפות: כאשר אפליקציה כלשהי נכללת, רק אפליקציות שנכללו משתמשות ב-VPN ולהחרגות אין השפעה.</value>
     <comment>transfer stats and split rules</comment>
@@ -5136,21 +5144,9 @@
     <value>האפליקציה הזו עוקפת את המנהרה.</value>
     <comment>transfer stats and split rules</comment>
   </data>
-  <data name="exclude_app_launcher_failed" xml:space="preserve">
-    <value>לא ניתן היה לשנות את המשגר. בדקו שאפשר לכתוב לתיקיית האפליקציות.</value>
-    <comment>Exclude apps from the VPN sheet: error when a launcher copy could not be written or removed in the user's applications folder.</comment>
-  </data>
   <data name="exclude_app_launcher_name" xml:space="preserve">
     <value>{} (מחוץ ל-VPN)</value>
     <comment>Exclude apps from the VPN: the name of an app's launcher copy in the user's app menu. {app} is the app's own name.</comment>
-  </data>
-  <data name="exclude_apps_from_vpn" xml:space="preserve">
-    <value>החרגת אפליקציות מה-VPN</value>
-    <comment>Settings, Connections: row and sheet title for the apps that get a launcher copy that starts them outside the VPN tunnel (urnetwork-exclude).</comment>
-  </data>
-  <data name="exclude_apps_from_vpn_note" xml:space="preserve">
-    <value>מוסיף לתפריט האפליקציות משגר שפותח את האפליקציה מחוץ ל-VPN.</value>
-    <comment>Settings, Connections: note under the Exclude apps from the VPN row.</comment>
   </data>
   <data name="exclude_apps_launcher_note" xml:space="preserve">
     <value>כל אפליקציה שתפעילו מקבלת משגר שני בתפריט האפליקציות, עם (מחוץ ל-VPN) אחרי שמה. אפליקציה שנפתחת מהמשגר הזה עוקפת את ה-VPN ואת הקיל סוויץ'. אפליקציה שכבר פועלת נשארת ב-VPN עד שתסגרו אותה, ואפליקציות Flatpak ו-Snap אינן מופיעות ברשימה.</value>
@@ -5922,6 +5918,10 @@
   <data name="include_app_description" xml:space="preserve">
     <value>רק אפליקציות שנכללו משתמשות במנהרה.</value>
     <comment>transfer stats and split rules</comment>
+  </data>
+  <data name="include_app_launcher_name" xml:space="preserve">
+    <value>{} (רק דרך VPN)</value>
+    <comment>Linux, App split rules: the name of an included app's launcher copy in the user's app menu. While any app is included, only apps opened from these launchers use the VPN. {app} is the app's own name. The suffix in parentheses must match app_split_include_launcher_note_linux, and parallel exclude_app_launcher_name.</comment>
   </data>
   <data name="include_extender_settings" xml:space="preserve">
     <value>צירוף הגדרות המרחיב</value>
@@ -10167,6 +10167,18 @@
     <value>השתמש בצורת ה-ASCII של השם.</value>
     <comment>Split rules: validation error for a host name with non-ASCII characters; the rule wants the punycode form.</comment>
   </data>
+  <data name="split_rule_mode_allow_description" xml:space="preserve">
+    <value>המארחים שנבחרו לעולם אינם נחסמים, גם לא על ידי כלל בטיחות.</value>
+    <comment>Split rule editor: description of the Allow mode, which a rule made from a blocked connection has; an allow overrides blocks, a safety rule included.</comment>
+  </data>
+  <data name="split_rule_mode_block_description" xml:space="preserve">
+    <value>המארחים שנבחרו נחסמים, יחד עם כל אשכול הרשת שאליו הם שייכים.</value>
+    <comment>Split rule editor: description of the Block mode; a block covers the network cluster the hosts belong to.</comment>
+  </data>
+  <data name="split_rule_mode_block_title" xml:space="preserve">
+    <value>חסימה</value>
+    <comment>Split rule editor: title of the mode that blocks the selected hosts.</comment>
+  </data>
   <data name="split_rule_mode_excluded_description" xml:space="preserve">
     <value>המארחים שנבחרו עוקפים את המנהרה.</value>
     <comment>Split rule editor: description of the Route locally mode.</comment>
@@ -10215,13 +10227,9 @@
     <value>הוסיפו מארח למעלה, או הקישו על התעבורה שלמטה כדי לנתב אותה מקומית או להשאיר אותה אצל ספק אחד.</value>
     <comment>Split rules screen: hint shown while there are no rules yet. Routing locally sends traffic outside the VPN; holding to one provider keeps a site on the same VPN exit.</comment>
   </data>
-  <data name="split_rules_info_note" xml:space="preserve">
-    <value>ההחרגות חלות על כל אשכול הרשת המשויך, כך שתעבורה קשורה נתפסת יחד.</value>
-    <comment>transfer stats and split rules</comment>
-  </data>
-  <data name="split_rules_info_note_modes" xml:space="preserve">
-    <value>הכללים חלים על כל אשכול הרשת המשויך, כך שתעבורה קשורה נתפסת יחד.</value>
-    <comment>Split rules screen: note that a rule matches every host in the same network cluster (related hosts of one site or service), whatever the rule's mode.</comment>
+  <data name="split_rules_info_note_block_cluster" xml:space="preserve">
+    <value>חסימה חלה על כל אשכול הרשת המשויך, כך שתעבורה קשורה נתפסת יחד. כללים אחרים חלים רק על המארחים והכתובות שהם מציינים.</value>
+    <comment>Split rules screen: note that a block rule covers every host in the same network cluster (related hosts of one site or service), while every other rule applies only to the values it lists.</comment>
   </data>
   <data name="split_rules_match_sites_and_apps_macos" xml:space="preserve">
     <value>כללי פיצול חלים על אתרים וכתובות. כדי להשאיר אפליקציה מחוץ ל-VPN ב-Mac הזה, הוסף אותה תחת אפליקציות. כתובות ברשת המקומית כבר עוקפות את ה-VPN.</value>

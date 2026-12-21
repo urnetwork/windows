@@ -161,15 +161,71 @@ func TestSplitRuleBadges(t *testing.T) {
 	}
 	host := stripComments(readAppSource(t, "SdkHost.cpp"))
 	publish := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::PublishSplitRules() {")
-	provideRequireOrder(t, "PublishSplitRules", publish, "if (over.Hosts && !over.Hosts->empty()) {\n        SplitRule rule;",
-		"rule.facts.hasBlock = over.BlockOverride.has_value();")
+	provideRequire(t, "PublishSplitRules", publish, "controller->getSnapshot()", "rule.mode = row.Mode;")
 	sheets := stripComments(readAppSource(t, "StatsSheets.cpp"))
 	render := definitionBody(t, "StatsSheets.cpp", sheets, "void SplitRulesSheet::RenderRules() {")
-	provideRequire(t, "RenderRules", render, "for (const auto& badge : SplitRuleBadges(rule.facts)) {")
+	provideRequire(t, "RenderRules", render, "SplitRuleBadgeFor(rule.mode)")
 	if strings.Contains(render, `MakeChip(Loc("local")`) {
 		t.Error("RenderRules still draws Local on every rule")
 	}
 	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
 	provideRequire(t, "ApplySplitRulesList", definitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplySplitRulesList() {"),
-		"urnw::SplitRuleBadges(rule.facts)")
+		"urnw::SplitRuleBadgeFor(rule.mode)")
+}
+
+// The Windows adapter names the sdk's plan in the service's terms
+// (App/SplitTunnelAdapter.h): the sets are the sdk's, never the app's own.
+func TestSplitTunnelAdapter(t *testing.T) {
+	compiler, err := exec.LookPath("c++")
+	if err != nil {
+		t.Fatal("split tunnel adapter tests require a C++20 compiler: ", err)
+	}
+	root := repositoryRoot(t)
+	program := filepath.Join(t.TempDir(), "split-tunnel-adapter-tests")
+	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
+		"-I"+filepath.Join(root, "app", "src", "App"),
+		filepath.Join(root, "app", "tools", "split-tunnel-adapter-tests.cpp"), "-o", program)
+	if output, err := build.CombinedOutput(); err != nil {
+		t.Fatalf("build split tunnel adapter tests: %v\n%s", err, output)
+	}
+	if output, err := exec.Command(program).CombinedOutput(); err != nil {
+		t.Fatalf("split tunnel adapter: %v\n%s", err, output)
+	}
+	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="SplitTunnelAdapter.h" />`) {
+		t.Error("App.vcxproj does not list SplitTunnelAdapter.h")
+	}
+}
+
+// The app enforces the sdk's plan and derives no set of its own: the session's
+// enforcement (OpenSplitTunnelEnforcement) gets this PC's capabilities and the
+// adapter, a start migrates the stored rules and starts with their plan, a
+// change with no session sends the stored rules' plan, and the driver's
+// availability reaches the capabilities. Before, the app derived the sets in
+// C++ (ComputeAppSplit, PushLocalOverrideAppsToDriver) and merged its offline
+// app rules into the device itself.
+func TestSplitTunnelAppEnforcesTheSdksPlan(t *testing.T) {
+	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	drawer := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SubscribeDrawer()")
+	provideRequireOrder(t, "SubscribeDrawer", drawer, "splitEnforcement_ = device_->openSplitTunnelEnforcement();",
+		"splitEnforcement_->setCapabilities(SplitCapabilities());")
+	provideRequireOrder(t, "SubscribeDrawer", drawer, "splitEnforcement_->setCapabilities(SplitCapabilities());",
+		"splitEnforcement_->setAdapter(")
+	provideRequire(t, "SubscribeDrawer", drawer, "ApplySplitPlan(*plan, std::move(routes));")
+	for _, gone := range []string{"ComputeAppSplit", "PushLocalOverrideAppsToDriver", "getLocalOverrideAppIds",
+		"addLocalOverrideAppIdsListener", "merge offline app rules"} {
+		if strings.Contains(host, gone) {
+			t.Errorf("SdkHost.cpp still has the app's own split derivation: %s", gone)
+		}
+	}
+	provideRequireOrder(t, "SdkHost.cpp", host, "localState_->migrateSplitTunnelRules(SplitCapabilities(), std::nullopt);",
+		"urnet::newSplitTunnelPlan(*ov, SplitCapabilities())")
+	provideRequireOrder(t, "SdkHost.cpp", host, "urnet::newSplitTunnelPlan(*ov, SplitCapabilities())",
+		"device_ = urnet::newDeviceRemoteWithDefaults(")
+	stored := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::PushStoredSplitPlan(")
+	provideRequire(t, "PushStoredSplitPlan", stored, "urnet::newSplitTunnelPlan(overrides, SplitCapabilities())")
+	caps := definitionBody(t, "SdkHost.cpp", host, "urnet::SplitTunnelCapabilities SdkHost::SplitCapabilities() const {")
+	provideRequire(t, "SplitCapabilities", caps, "urnet::newSplitTunnelCapabilities(urnet::SplitPlatformWindows, 0)",
+		"caps.AppPin = true;", "caps.AppSplitAvailability = urnet::SplitAvailabilityUnavailable;", "caps.SelfAppIds")
+	adopt := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::AdoptAppSplit(const appsplit::State& split) {")
+	provideRequire(t, "AdoptAppSplit", adopt, "splitEnforcement_->setCapabilities(SplitCapabilities());")
 }

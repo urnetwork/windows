@@ -120,10 +120,11 @@ func TestSettingWritesRunOffTheUiThread(t *testing.T) {
 		"void SdkHost::SetProvideShareLimits(",
 		"void SdkHost::ApplyDnsSettings(",
 		"void SdkHost::ApplyTransportSettings(",
-		"void SdkHost::UpdateSplitRule(",
+		"void SdkHost::CreateHostRule(",
+		"void SdkHost::UpdateHostRule(",
 		"void SdkHost::RemoveSplitRule(",
-		"void SdkHost::SetAppRule(",
-		"void SdkHost::RemoveAppRule(",
+		"void SdkHost::UndoSplitRule(",
+		"void SdkHost::SetAppMode(",
 	} {
 		body := functionBody(host, signature)
 		if body == "" {
@@ -134,26 +135,15 @@ func TestSettingWritesRunOffTheUiThread(t *testing.T) {
 			t.Errorf("%s does not hand its write to the write worker first", signature)
 		}
 	}
-	for _, signature := range []string{
-		"std::string SdkHost::CreateSplitRule(",
-		"std::string SdkHost::CreateRouteLocallyRule(",
-		"std::string SdkHost::CreateTunnelRule(",
-		"std::string SdkHost::CreateBlockRule(",
-	} {
-		body := functionBody(host, signature)
-		if !strings.Contains(body, "return PostRuleCreate(") || strings.Contains(body, "mutex_") ||
-			strings.Contains(body, "device_") {
-			t.Errorf("%s must mint its id and hand the write to the worker, reading nothing locked", signature)
-		}
-	}
-	create := functionBody(host, "std::string SdkHost::PostRuleCreate(")
-	quitRequireSequence(t, "PostRuleCreate", create,
-		`if \(!HasSession\(\) \|\| hosts\.empty\(\)\) return \{\};`, `overrideId = urnet::newId\(\);`,
-		`PostWrite\(what,`, `std::scoped_lock lock\(mutex_\);`, `device_->addBlockActionOverride\(over\);`,
-		`PublishSplitRules\(\);`, `return overrideId;`)
-	if at := strings.Index(create, "PostWrite(what,"); at >= 0 &&
-		(strings.Contains(create[:at], "mutex_") || strings.Contains(create[:at], "device_")) {
-		t.Error("PostRuleCreate reads mutex_ or the device on the caller's thread")
+	// The split rules controller's quick action: the click returns at once with
+	// a handle the write fills, and reads nothing locked on the caller's
+	// thread.
+	quick := functionBody(host, "std::shared_ptr<std::string> SdkHost::RunQuickAction(")
+	quitRequireSequence(t, "RunQuickAction", quick, `PostWrite\("split quick action",`,
+		`controller->runQuickAction\(`, `return created;`)
+	if at := strings.Index(quick, "PostWrite("); at >= 0 &&
+		(strings.Contains(quick[:at], "mutex_") || strings.Contains(quick[:at], "device_")) {
+		t.Error("RunQuickAction reads mutex_ or the device on the caller's thread")
 	}
 	kill := functionBody(host, "void SdkHost::SetKillSwitch(")
 	quitRequireSequence(t, "SdkHost::SetKillSwitch", kill,

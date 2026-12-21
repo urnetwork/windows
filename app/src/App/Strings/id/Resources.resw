@@ -913,6 +913,14 @@
     <value>Tanpa pemisahan aplikasi — semua aplikasi menggunakan VPN</value>
     <comment>transfer stats and split rules</comment>
   </data>
+  <data name="app_split_include_launcher_note_linux" xml:space="preserve">
+    <value>Aplikasi yang disertakan memakai VPN saat Anda membukanya dari peluncur (hanya lewat VPN) miliknya.</value>
+    <comment>Linux, App split rules sheet: shown after app_split_precedence_note while any app is included (include mode). On Linux an app's rule takes effect through a launcher copy: an included app keeps the VPN only when opened from its "(VPN only)" launcher (include_app_launcher_name); every other app leaves outside the VPN. The suffix in parentheses must match include_app_launcher_name. Keep VPN unchanged.</comment>
+  </data>
+  <data name="app_split_lockdown_note" xml:space="preserve">
+    <value>Setelan Android “Blokir koneksi tanpa VPN” aktif: aplikasi di luar VPN tidak dapat terhubung. Nonaktifkan di setelan VPN Android agar aplikasi tersebut dapat terhubung.</value>
+    <comment>App split rules screen (Android): shown while Android's Always-on VPN setting "Block connections without VPN" is on, which blocks every app outside the VPN, so apps set to bypass it (or, with an included app, every other app) cannot connect at all.</comment>
+  </data>
   <data name="app_split_precedence_note" xml:space="preserve">
     <value>Aplikasi yang disertakan diprioritaskan: saat ada aplikasi yang disertakan, hanya aplikasi yang disertakan yang menggunakan VPN dan pengecualian tidak berlaku.</value>
     <comment>transfer stats and split rules</comment>
@@ -5040,21 +5048,9 @@ cara yang benar</value>
     <value>Aplikasi ini melewati tunnel.</value>
     <comment>transfer stats and split rules</comment>
   </data>
-  <data name="exclude_app_launcher_failed" xml:space="preserve">
-    <value>Tidak dapat mengubah peluncur. Pastikan folder aplikasi Anda dapat ditulisi.</value>
-    <comment>Exclude apps from the VPN sheet: error when a launcher copy could not be written or removed in the user's applications folder.</comment>
-  </data>
   <data name="exclude_app_launcher_name" xml:space="preserve">
     <value>{} (di luar VPN)</value>
     <comment>Exclude apps from the VPN: the name of an app's launcher copy in the user's app menu. {app} is the app's own name.</comment>
-  </data>
-  <data name="exclude_apps_from_vpn" xml:space="preserve">
-    <value>Kecualikan aplikasi dari VPN</value>
-    <comment>Settings, Connections: row and sheet title for the apps that get a launcher copy that starts them outside the VPN tunnel (urnetwork-exclude).</comment>
-  </data>
-  <data name="exclude_apps_from_vpn_note" xml:space="preserve">
-    <value>Menambahkan peluncur ke menu aplikasi Anda yang membuka aplikasi di luar VPN.</value>
-    <comment>Settings, Connections: note under the Exclude apps from the VPN row.</comment>
   </data>
   <data name="exclude_apps_launcher_note" xml:space="preserve">
     <value>Setiap aplikasi yang Anda aktifkan mendapat peluncur kedua di menu aplikasi, dengan (di luar VPN) setelah namanya. Aplikasi yang dibuka dari peluncur itu melewati VPN dan kill switch. Aplikasi yang sudah berjalan tetap berada di VPN sampai Anda menutupnya, dan aplikasi Flatpak serta Snap tidak ditampilkan.</value>
@@ -5778,6 +5774,10 @@ cara yang benar</value>
   <data name="include_app_description" xml:space="preserve">
     <value>Hanya aplikasi yang disertakan yang menggunakan tunnel.</value>
     <comment>transfer stats and split rules</comment>
+  </data>
+  <data name="include_app_launcher_name" xml:space="preserve">
+    <value>{} (hanya lewat VPN)</value>
+    <comment>Linux, App split rules: the name of an included app's launcher copy in the user's app menu. While any app is included, only apps opened from these launchers use the VPN. {app} is the app's own name. The suffix in parentheses must match app_split_include_launcher_note_linux, and parallel exclude_app_launcher_name.</comment>
   </data>
   <data name="include_extender_settings" xml:space="preserve">
     <value>Sertakan setelan extender</value>
@@ -9735,6 +9735,18 @@ konten dunia</value>
     <value>Gunakan bentuk ASCII dari nama tersebut.</value>
     <comment>Split rules: validation error for a host name with non-ASCII characters; the rule wants the punycode form.</comment>
   </data>
+  <data name="split_rule_mode_allow_description" xml:space="preserve">
+    <value>Host yang dipilih tidak pernah diblokir, bahkan oleh aturan keamanan.</value>
+    <comment>Split rule editor: description of the Allow mode, which a rule made from a blocked connection has; an allow overrides blocks, a safety rule included.</comment>
+  </data>
+  <data name="split_rule_mode_block_description" xml:space="preserve">
+    <value>Host yang dipilih diblokir, bersama seluruh klaster jaringan tempat host itu berada.</value>
+    <comment>Split rule editor: description of the Block mode; a block covers the network cluster the hosts belong to.</comment>
+  </data>
+  <data name="split_rule_mode_block_title" xml:space="preserve">
+    <value>Blokir</value>
+    <comment>Split rule editor: title of the mode that blocks the selected hosts.</comment>
+  </data>
   <data name="split_rule_mode_excluded_description" xml:space="preserve">
     <value>Host yang dipilih melewati terowongan.</value>
     <comment>Split rule editor: description of the Route locally mode.</comment>
@@ -9783,13 +9795,9 @@ konten dunia</value>
     <value>Tambahkan host di atas, atau ketuk lalu lintas di bawah untuk merutekannya secara lokal atau menahannya di satu penyedia.</value>
     <comment>Split rules screen: hint shown while there are no rules yet. Routing locally sends traffic outside the VPN; holding to one provider keeps a site on the same VPN exit.</comment>
   </data>
-  <data name="split_rules_info_note" xml:space="preserve">
-    <value>Pengecualian berlaku untuk seluruh klaster jaringan terkait, sehingga lalu lintas yang berhubungan tercakup bersama.</value>
-    <comment>transfer stats and split rules</comment>
-  </data>
-  <data name="split_rules_info_note_modes" xml:space="preserve">
-    <value>Aturan berlaku untuk seluruh klaster jaringan terkait, sehingga lalu lintas yang berhubungan tercakup bersama.</value>
-    <comment>Split rules screen: note that a rule matches every host in the same network cluster (related hosts of one site or service), whatever the rule's mode.</comment>
+  <data name="split_rules_info_note_block_cluster" xml:space="preserve">
+    <value>Pemblokiran berlaku untuk seluruh klaster jaringan terkait, sehingga lalu lintas yang berhubungan tercakup bersama. Aturan lain hanya berlaku untuk host dan alamat yang disebutkannya.</value>
+    <comment>Split rules screen: note that a block rule covers every host in the same network cluster (related hosts of one site or service), while every other rule applies only to the values it lists.</comment>
   </data>
   <data name="split_rules_match_sites_and_apps_macos" xml:space="preserve">
     <value>Aturan pemisahan berlaku untuk situs dan alamat. Agar aplikasi tidak melalui VPN di Mac ini, tambahkan di Aplikasi. Alamat jaringan lokal sudah tidak melalui VPN.</value>

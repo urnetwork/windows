@@ -913,6 +913,14 @@
     <value>アプリ分割なし — すべてのアプリがVPNを使用</value>
     <comment>transfer stats and split rules</comment>
   </data>
+  <data name="app_split_include_launcher_note_linux" xml:space="preserve">
+    <value>含めたアプリは、（VPNのみ）ランチャーから開いたときにVPNを使います。</value>
+    <comment>Linux, App split rules sheet: shown after app_split_precedence_note while any app is included (include mode). On Linux an app's rule takes effect through a launcher copy: an included app keeps the VPN only when opened from its "(VPN only)" launcher (include_app_launcher_name); every other app leaves outside the VPN. The suffix in parentheses must match include_app_launcher_name. Keep VPN unchanged.</comment>
+  </data>
+  <data name="app_split_lockdown_note" xml:space="preserve">
+    <value>Android の「VPN なしの接続をブロック」がオンです。VPN の外にあるアプリは接続できません。接続できるようにするには、Android の VPN 設定でオフにしてください。</value>
+    <comment>App split rules screen (Android): shown while Android's Always-on VPN setting "Block connections without VPN" is on, which blocks every app outside the VPN, so apps set to bypass it (or, with an included app, every other app) cannot connect at all.</comment>
+  </data>
   <data name="app_split_precedence_note" xml:space="preserve">
     <value>含めるアプリが優先されます。1つでもアプリを含めると、含めたアプリのみがVPNを使用し、除外は無効になります。</value>
     <comment>transfer stats and split rules</comment>
@@ -5040,21 +5048,9 @@
     <value>このアプリはトンネルを迂回します。</value>
     <comment>transfer stats and split rules</comment>
   </data>
-  <data name="exclude_app_launcher_failed" xml:space="preserve">
-    <value>ランチャーを変更できませんでした。アプリケーションフォルダーに書き込めるか確認してください。</value>
-    <comment>Exclude apps from the VPN sheet: error when a launcher copy could not be written or removed in the user's applications folder.</comment>
-  </data>
   <data name="exclude_app_launcher_name" xml:space="preserve">
     <value>{}（VPN外）</value>
     <comment>Exclude apps from the VPN: the name of an app's launcher copy in the user's app menu. {app} is the app's own name.</comment>
-  </data>
-  <data name="exclude_apps_from_vpn" xml:space="preserve">
-    <value>アプリをVPNから除外</value>
-    <comment>Settings, Connections: row and sheet title for the apps that get a launcher copy that starts them outside the VPN tunnel (urnetwork-exclude).</comment>
-  </data>
-  <data name="exclude_apps_from_vpn_note" xml:space="preserve">
-    <value>アプリメニューに、アプリをVPNの外で開くランチャーを追加します。</value>
-    <comment>Settings, Connections: note under the Exclude apps from the VPN row.</comment>
   </data>
   <data name="exclude_apps_launcher_note" xml:space="preserve">
     <value>オンにした各アプリには、名前のあとに（VPN外）が付いた2つ目のランチャーがアプリメニューに追加されます。そのランチャーから開いたアプリはVPNとキルスイッチを迂回します。すでに実行中のアプリは終了するまでVPN内にとどまり、FlatpakとSnapのアプリは一覧に表示されません。</value>
@@ -5778,6 +5774,10 @@
   <data name="include_app_description" xml:space="preserve">
     <value>含めたアプリのみトンネルを使用します。</value>
     <comment>transfer stats and split rules</comment>
+  </data>
+  <data name="include_app_launcher_name" xml:space="preserve">
+    <value>{}（VPNのみ）</value>
+    <comment>Linux, App split rules: the name of an included app's launcher copy in the user's app menu. While any app is included, only apps opened from these launchers use the VPN. {app} is the app's own name. The suffix in parentheses must match app_split_include_launcher_note_linux, and parallel exclude_app_launcher_name.</comment>
   </data>
   <data name="include_extender_settings" xml:space="preserve">
     <value>エクステンダー設定を含める</value>
@@ -9732,6 +9732,18 @@
     <value>名前は ASCII 形式で入力してください。</value>
     <comment>Split rules: validation error for a host name with non-ASCII characters; the rule wants the punycode form.</comment>
   </data>
+  <data name="split_rule_mode_allow_description" xml:space="preserve">
+    <value>選択したホストは、安全ルールによってもブロックされることはありません。</value>
+    <comment>Split rule editor: description of the Allow mode, which a rule made from a blocked connection has; an allow overrides blocks, a safety rule included.</comment>
+  </data>
+  <data name="split_rule_mode_block_description" xml:space="preserve">
+    <value>選択したホストは、それが属するネットワーククラスタ全体とともにブロックされます。</value>
+    <comment>Split rule editor: description of the Block mode; a block covers the network cluster the hosts belong to.</comment>
+  </data>
+  <data name="split_rule_mode_block_title" xml:space="preserve">
+    <value>ブロック</value>
+    <comment>Split rule editor: title of the mode that blocks the selected hosts.</comment>
+  </data>
   <data name="split_rule_mode_excluded_description" xml:space="preserve">
     <value>選択したホストはトンネルを迂回します。</value>
     <comment>Split rule editor: description of the Route locally mode.</comment>
@@ -9780,13 +9792,9 @@
     <value>上でホストを追加するか、下のトラフィックをタップして、ローカルにルーティングするか 1 つのプロバイダーに固定します。</value>
     <comment>Split rules screen: hint shown while there are no rules yet. Routing locally sends traffic outside the VPN; holding to one provider keeps a site on the same VPN exit.</comment>
   </data>
-  <data name="split_rules_info_note" xml:space="preserve">
-    <value>除外は関連するネットワーククラスタ全体に適用されるため、関連するトラフィックもまとめて対象になります。</value>
-    <comment>transfer stats and split rules</comment>
-  </data>
-  <data name="split_rules_info_note_modes" xml:space="preserve">
-    <value>ルールは関連するネットワーククラスタ全体に適用されるため、関連するトラフィックもまとめて対象になります。</value>
-    <comment>Split rules screen: note that a rule matches every host in the same network cluster (related hosts of one site or service), whatever the rule's mode.</comment>
+  <data name="split_rules_info_note_block_cluster" xml:space="preserve">
+    <value>ブロックは関連するネットワーククラスタ全体に適用されるため、関連するトラフィックもまとめて対象になります。その他のルールは、指定したホストとアドレスにのみ適用されます。</value>
+    <comment>Split rules screen: note that a block rule covers every host in the same network cluster (related hosts of one site or service), while every other rule applies only to the values it lists.</comment>
   </data>
   <data name="split_rules_match_sites_and_apps_macos" xml:space="preserve">
     <value>分割ルールが対象にするのはサイトとアドレスです。このMacでアプリをVPNの対象外にするには、「アプリ」に追加してください。ローカルネットワークのアドレスは、すでにVPNを経由しません。</value>

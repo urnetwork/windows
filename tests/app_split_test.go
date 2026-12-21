@@ -151,15 +151,14 @@ func TestAppSplitProtocolCatchesADroppedField(t *testing.T) {
 		"status: unavailable/driver_not_signed/577 reads back as unavailable/driver_load_failed/577")
 }
 
-// The sheet's model fails when an app with no rule may choose one while
-// unavailable: the root cause on the sheet's side.
+// The sheet's words fail when an unavailable driver shows no notice: the root
+// cause on the sheet's side (what the rows offer meanwhile is the sdk's).
 func TestAppSplitPresentationCatchesTheRootCause(t *testing.T) {
-	requireAppSplitFailure(t, "an app with no rule may choose one", "app-split-presentation-tests.cpp",
+	requireAppSplitFailure(t, "an unavailable driver says nothing", "app-split-presentation-tests.cpp",
 		map[string]func(string) string{"AppSplitPresentation.h": func(source string) string {
-			return strings.Replace(source, "  controls.enabled = rule.has_value();\n",
-				"  controls.enabled = true;\n", 1)
+			return strings.Replace(source, "  notice.shown = true;\n", "  notice.shown = false;\n", 1)
 		}},
-		"an app with no rule can choose one")
+		"no notice")
 }
 
 // The service reports what each load said: the client answers a load with the
@@ -233,31 +232,27 @@ func TestAppSplitTheSheetDrawsIt(t *testing.T) {
 	provideRequire(t, "SdkHost.h", stripComments(readAppSource(t, "SdkHost.h")),
 		"appsplit::State CurrentAppSplit() const { return serviceAppSplit_.load(); }")
 
+	// the sheet draws the sdk's reading (AppSplitViewController while a
+	// session runs; SdkHost::CurrentAppSplitSheet), its notice the service's
 	sheets := stripComments(readAppSource(t, "StatsSheets.cpp"))
 	refresh := definitionBody(t, "StatsSheets.cpp", sheets, "void AppRulesSheet::RefreshRuleState() {")
 	provideRequire(t, "AppRulesSheet::RefreshRuleState", refresh,
-		"const appsplit::State availability = sdk_.CurrentAppSplit();",
-		"const appsplit::Notice notice = appsplit::NoticeFor(availability);",
+		"state_ = sdk_.CurrentAppSplitSheet();",
+		"const appsplit::Notice notice = appsplit::NoticeFor(sdk_.CurrentAppSplit());",
 		"statusText_.Text(Loc(notice.titleKey));",
 		"unavailableNote_.Text(Loc(notice.noteKey));",
-		"appsplit::RowControlsFor(availability.availability, rule);",
-		"row.combo.IsEnabled(controls.enabled);",
-		"row.includeItem.IsEnabled(controls.includeEnabled);",
-		"row.bypassItem.IsEnabled(controls.bypassEnabled);",
-		"appsplit::ChipActive(availability.availability, included, includeMode);")
-	row := definitionBody(t, "StatsSheets.cpp", sheets,
-		"Grid AppRulesSheet::BuildRow(const InstalledApp& app, int sel) {")
+		"row.modeItems[i].IsEnabled(offered);",
+		"rule->active ?")
+	row := definitionBody(t, "StatsSheets.cpp", sheets, "Grid AppRulesSheet::BuildRow(const InstalledApp& app) {")
 	provideRequireOrder(t, "AppRulesSheet::BuildRow", row,
-		"if (!appsplit::AllowsChoice(self->sdk_.CurrentAppSplit().availability, rule, idx)) {",
-		"if (idx <= 0) self->sdk_.RemoveAppRule(path);")
-	provideRequire(t, "AppRulesSheet::BuildRow", row, "controls.includeItem = includeItem;",
-		"controls.bypassItem = bypassItem;")
+		"if (!mode.empty() && !self->Offers(path, mode)) {", "self->sdk_.SetAppMode(path, mode);")
 	// every rule the sheet writes goes through that check
-	for _, write := range []string{"sdk_.SetAppRule(", "sdk_.RemoveAppRule("} {
-		if count := strings.Count(sheets, write); count != 1 {
-			t.Errorf("StatsSheets.cpp calls %s %d times; every rule write goes through BuildRow's AllowsChoice", write, count)
-		}
+	if count := strings.Count(sheets, "sdk_.SetAppMode("); count != 1 {
+		t.Errorf("StatsSheets.cpp calls sdk_.SetAppMode( %d times; every rule write goes through BuildRow's check", count)
 	}
+	sheetState := definitionBody(t, "SdkHost.cpp", host, "AppSplitSheetState SdkHost::CurrentAppSplitSheet() {")
+	provideRequire(t, "SdkHost::CurrentAppSplitSheet", sheetState, "controller->getSnapshot()",
+		"urnet::newSplitTunnelPlan(overrides, caps)")
 	provideRequire(t, "AppRulesSheet::ApplyAvailability", sheets,
 		"void AppRulesSheet::ApplyAvailability() { RefreshRuleState(); }")
 
