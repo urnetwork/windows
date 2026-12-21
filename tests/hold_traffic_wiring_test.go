@@ -281,7 +281,7 @@ func TestHoldTrafficAppRefusesAServiceThatPassesTrafficThrough(t *testing.T) {
 }
 
 // The waiting state: the connect page's held line ("No working provider right
-// now — your traffic is blocked, not exposed") is keyed off the routes the
+// now — your traffic is held, not exposed, …") is keyed off the routes the
 // service reports as well as Up, so a captured session still Preparing tells
 // the user it is waiting for a provider. Existing strings only.
 func TestHoldTrafficWaitingLine(t *testing.T) {
