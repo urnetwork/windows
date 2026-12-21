@@ -57,6 +57,7 @@ func updateJsonTestProgram(t *testing.T, header string, mutate func(string) stri
 }
 
 func TestUpdateJson(t *testing.T) {
+	t.Parallel()
 	program := updateJsonTestProgram(t, "", nil)
 	output, err := exec.Command(program).CombinedOutput()
 	if err != nil {
@@ -70,6 +71,7 @@ func TestUpdateJson(t *testing.T) {
 // is not urnetwork/windows's releases, fails a named check. Each control builds
 // from its own copy of the headers, one after another.
 func TestUpdateJsonRejectsLooserReaders(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name, header, old, replacement, want string
 	}{

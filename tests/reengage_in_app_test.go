@@ -60,6 +60,7 @@ func reengageTestProgram(t *testing.T, mutate func(string) string) string {
 // moment comes due once, the latest day is asked for first, an autostart asks
 // for day 30 then day 14).
 func TestReengagePresentation(t *testing.T) {
+	t.Parallel()
 	program := reengageTestProgram(t, nil)
 	if output, err := exec.Command(program).CombinedOutput(); err != nil {
 		t.Fatalf("re-engagement: %v\n%s", err, output)
@@ -101,6 +102,7 @@ func requireReengageFailure(t *testing.T, old, replacement, want string) {
 // The sdk hands out one reminder, the latest due: ask for the earlier day
 // first, and a machine asleep through both moments gets the day 14 line.
 func TestReengagePresentationRejectsTheEarlierDayFirst(t *testing.T) {
+	t.Parallel()
 	requireReengageFailure(t,
 		"      return true;\n    });\n    std::sort(days.begin(), days.end(), std::greater<>());\n",
 		"      return true;\n    });\n    std::sort(days.begin(), days.end());\n",
@@ -110,6 +112,7 @@ func TestReengagePresentationRejectsTheEarlierDayFirst(t *testing.T) {
 // A plan cancels every key it lists: keep the old moments, and a connection,
 // the switch turned off or the holdout arm would leave a reminder pending.
 func TestReengagePresentationRejectsAPlanThatCancelsNothing(t *testing.T) {
+	t.Parallel()
 	requireReengageFailure(t,
 		"      return std::find(cancelKeys.begin(), cancelKeys.end(), pending.key) != cancelKeys.end();\n",
 		"      return cancelKeys.empty() && pending.key.empty();\n",
@@ -119,6 +122,7 @@ func TestReengagePresentationRejectsAPlanThatCancelsNothing(t *testing.T) {
 // The connection fixes line names the platform ("Connections on Windows got
 // more reliable"), and another feature's notification is not this app's to show.
 func TestReengagePresentationRejectsTheWrongWords(t *testing.T) {
+	t.Parallel()
 	requireReengageFailure(t,
 		`.key = "reengage_reminder_connection_fixes", .namesPlatform = true`,
 		`.key = "reengage_reminder_connection_fixes", .namesPlatform = false`,
@@ -132,6 +136,7 @@ func TestReengagePresentationRejectsTheWrongWords(t *testing.T) {
 // The trial reminder shares the timer: taken with the connection reminders'
 // days, it would be asked of the re-engagement sdk and never posted.
 func TestReengagePresentationRejectsTheTrialTakenAsADay(t *testing.T) {
+	t.Parallel()
 	requireReengageFailure(t,
 		"      if (pending.kind != kKindReminder || nowMillis < pending.fireAtMillis) return false;\n",
 		"      if (nowMillis < pending.fireAtMillis) return false;\n",

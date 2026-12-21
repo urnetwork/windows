@@ -18,6 +18,7 @@ import (
 
 // Compile and execute the list spec (app/tools/app-rule-rows-tests.cpp).
 func TestAppRuleRows(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("app rule rows tests require a C++20 compiler: ", err)

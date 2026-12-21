@@ -55,6 +55,7 @@ func runSnPayoutTests(t *testing.T, program string) {
 // the v2 claim dialog's progress (TestSettlementV2Wiring reads the page that
 // draws it).
 func TestSnPayoutLine(t *testing.T) {
+	t.Parallel()
 	root := repositoryRoot(t)
 	appDir := filepath.Join(root, "app", "src", "App")
 	runSnPayoutTests(t, buildSnPayoutTests(t))
@@ -132,6 +133,7 @@ func TestSnPayoutLine(t *testing.T) {
 // host without them skips this, and so does a copy from before the sdk's
 // unclaimed wins (sdk-ctf-v2).
 func TestSnPayoutAgainstSdkHeader(t *testing.T) {
+	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := sdkHeaderDirWith(t, root, "unclaimed_wins")
 	if sdkDir == "" {

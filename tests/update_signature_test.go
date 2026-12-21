@@ -152,6 +152,7 @@ func releaseKeyId(kind string, public []byte) string {
 }
 
 func TestUpdateSignature(t *testing.T) {
+	t.Parallel()
 	output, err := updateSignatureRun(t, nil)
 	if err != nil || !strings.Contains(string(output), "PASS update-signature-tests") {
 		t.Fatalf("update signature tests: %v\n%s", err, output)
@@ -159,6 +160,7 @@ func TestUpdateSignature(t *testing.T) {
 }
 
 func TestUpdateSignatureNegativeControls(t *testing.T) {
+	t.Parallel()
 	controls := map[string]func(string) string{
 		"verification always passes": func(s string) string {
 			return strings.Replace(s, "return std::memcmp(r, signature.data(), 32) == 0;", "return true;", 1)
@@ -188,6 +190,7 @@ func TestUpdateSignatureNegativeControls(t *testing.T) {
 
 // Breaking ReleaseSignatures.h must fail the shared cases.
 func TestReleaseSignaturesNegativeControls(t *testing.T) {
+	t.Parallel()
 	controls := map[string]func(string) string{
 		"any ML-DSA-87 signature passes": func(s string) string {
 			return strings.Replace(s, "key.publicKey.data(), key.publicKey.size()) == 1;", "key.publicKey.data(), key.publicKey.size()) >= 0;", 1)

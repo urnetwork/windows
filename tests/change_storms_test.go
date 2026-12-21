@@ -64,6 +64,7 @@ func runChangeStormsSpec(t *testing.T, spec, source string, signatures ...string
 // The contract, session and peer rows live as long as what they show: a minute
 // of pushes builds none again, and an id selected in Advanced stays selected.
 func TestConnectRowsStayBetweenPushes(t *testing.T) {
+	t.Parallel()
 	runChangeStormsSpec(t, "connect-rows-tests.cpp", "ConnectPage.cpp",
 		"void ConnectPage::ApplySessionRows()",
 		"void ConnectPage::AddAdvancedSessionFigures(",
@@ -87,6 +88,7 @@ func TestContractRowsFollowALanguageSwitch(t *testing.T) {
 
 // The identities are a set: any order of the same ones is the same reading.
 func TestProviderIdentitiesAreASet(t *testing.T) {
+	t.Parallel()
 	runChangeStormsSpec(t, "provider-identity-tests.cpp", "")
 	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="ProviderIdentityRow.h" />`) {
 		t.Error("App.vcxproj does not list ProviderIdentityRow.h")
@@ -122,6 +124,7 @@ func TestProviderLocationsShowWithNothingChanging(t *testing.T) {
 // A DeviceRemote answers no limits before its first sync, which reads as the
 // owner's No limit: the pickers show only once the session has synced.
 func TestShareLimitsAreKnownBeforeTheyAreWritten(t *testing.T) {
+	t.Parallel()
 	runChangeStormsSpec(t, "share-limits-known-tests.cpp", "")
 }
 

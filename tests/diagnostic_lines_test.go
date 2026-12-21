@@ -59,6 +59,7 @@ func diagnosticLinesTestProgram(t *testing.T, mutate map[string]func(string) str
 // Execute the spec: every line's shape, its closed sets, the interface, DoH
 // and proxy classifiers, and hostile input that must never come out.
 func TestDiagnosticLines(t *testing.T) {
+	t.Parallel()
 	program := diagnosticLinesTestProgram(t, nil)
 	if output, err := exec.Command(program).CombinedOutput(); err != nil {
 		t.Fatalf("diagnostic lines: %v\n%s", err, output)
@@ -69,6 +70,7 @@ func TestDiagnosticLines(t *testing.T) {
 
 // Each closed set opened, each classifier made to leak or lie.
 func TestDiagnosticLinesRejectsLeaks(t *testing.T) {
+	t.Parallel()
 	for _, control := range []struct {
 		name string
 		old  string
@@ -143,6 +145,7 @@ func TestDiagnosticLinesRejectsLeaks(t *testing.T) {
 // A start_tunnel reader that drops the proxy kind: every connect would log
 // "unknown".
 func TestDiagnosticLinesRejectsDroppedProxyKind(t *testing.T) {
+	t.Parallel()
 	requireNetworkCountryFailures(t, networkCountryProtocolHarness, []networkCountryControl{
 		{
 			name: "start_tunnel drops the proxy kind",

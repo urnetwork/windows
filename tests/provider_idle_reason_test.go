@@ -18,6 +18,7 @@ import (
 // unknown modes, Network, Auto while disconnected, paused for Wi-Fi, paused,
 // no traffic yet), the precedences, the control mode strings and the keys.
 func TestProviderIdleReason(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("provider idle reason tests require a C++20 compiler: ", err)

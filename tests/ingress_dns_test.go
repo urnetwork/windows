@@ -82,6 +82,7 @@ func ingressDnsTestProgram(t *testing.T, mutate map[string]func(string) string,
 // service's silence, the key from the app's space to the service's lookup, and
 // the re-send a busy service is owed.
 func TestIngressDns(t *testing.T) {
+	t.Parallel()
 	program := ingressDnsTestProgram(t, nil)
 	if output, err := exec.Command(program).CombinedOutput(); err != nil {
 		t.Fatalf("ingress dns: %v\n%s", err, output)
@@ -97,6 +98,7 @@ func TestIngressDns(t *testing.T) {
 // URNETWORK_SDK_INCLUDE names another directory), so a host without one skips
 // this, and so does a copy from before the connection region.
 func TestIngressDnsAgainstSdkHeader(t *testing.T) {
+	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := sdkHeaderDirWith(t, root, "setIngressCountryCode(")
 	if sdkDir == "" {
@@ -156,6 +158,7 @@ func requireIngressDnsFailures(t *testing.T, controls []ingressDnsControl) {
 // service did, and a key rule that sends what the service must refuse, or
 // names another space, writes the wrong one.
 func TestIngressDnsRejectsAWrongWire(t *testing.T) {
+	t.Parallel()
 	requireIngressDnsFailures(t, []ingressDnsControl{
 		{
 			name: "an empty key accepted",
@@ -223,6 +226,7 @@ func TestIngressDnsRejectsAWrongWire(t *testing.T) {
 // the service's lock, one that stays owed goes again at every status, and one
 // that newer taken values do not clear writes older values over them.
 func TestIngressDnsRejectsAWrongResend(t *testing.T) {
+	t.Parallel()
 	requireIngressDnsFailures(t, []ingressDnsControl{
 		{
 			name: "due during a transition",

@@ -173,6 +173,7 @@ func TestPortMappingStatusLineStrings(t *testing.T) {
 // wrong state, drop a change the feed must publish, or carry the router's
 // words.
 func TestExtenderPresentationRejectsABrokenPortMappingStatusLine(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name string
 		file string

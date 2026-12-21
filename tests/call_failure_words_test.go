@@ -15,6 +15,7 @@ import (
 // reads its failure through the header.
 
 func TestCallFailureWords(t *testing.T) {
+	t.Parallel()
 	requireApiSpecPasses(t, "call-failure-words-tests.cpp")
 }
 
@@ -22,6 +23,7 @@ func TestCallFailureWords(t *testing.T) {
 // raw-text finding, owner decision 5), and a refusal without words read as a
 // success again, are each caught.
 func TestCallFailureWordsCatchTheCallsText(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "call-failure-words-tests.cpp", "CallFailureWords.h", func(source string) string {
 		return replaceApiOnce(t, "CallFailureWords.h", source,
 			`return Words{.failed = true, .key = shared ? shared : ""};`,
@@ -31,6 +33,7 @@ func TestCallFailureWordsCatchTheCallsText(t *testing.T) {
 }
 
 func TestCallFailureWordsCatchARefusalReadAsASuccess(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "call-failure-words-tests.cpp", "CallFailureWords.h", func(source string) string {
 		return replaceApiOnce(t, "CallFailureWords.h", source,
 			"if (answer.refused) return Words{.failed = true, .text = answer.refusalMessage};",
@@ -42,6 +45,7 @@ func TestCallFailureWordsCatchARefusalReadAsASuccess(t *testing.T) {
 // unknown read as a plain failure, which hides that a code may exist, is
 // caught.
 func TestAuthCodeLineCatchesAnUnknownOutcomeReadAsAFailure(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "call-failure-words-tests.cpp", "AuthCodeSheetStatus.h", func(source string) string {
 		return replaceApiOnce(t, "AuthCodeSheetStatus.h", source,
 			"return callwords::Words{.failed = true, .key = kOutcomeUnknownKey};",

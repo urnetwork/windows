@@ -697,6 +697,7 @@ func TestAutoFollowsWindowsAppMode(t *testing.T) {
 // Auto by default, Light and Auto-under-a-light-Windows light, Dark dark, and
 // a word this build does not know read as Auto.
 func TestAppearanceRule(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("the appearance tests require a C++20 compiler: ", err)

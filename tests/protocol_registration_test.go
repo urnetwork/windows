@@ -59,6 +59,7 @@ func protocolRegistrationTestProgram(t *testing.T, mutate func(string) string) s
 // runs through a COM delegate is never rewritten; a launch refreshes only a key we
 // marked and never creates one.
 func TestProtocolRegistration(t *testing.T) {
+	t.Parallel()
 	if !strings.Contains(readCommonSource(t, "Common.vcxproj"), `<ClInclude Include="ProtocolRegistration.h" />`) {
 		t.Error("Common.vcxproj does not list ProtocolRegistration.h")
 	}
@@ -125,6 +126,7 @@ func protocolRegistrationReplace(t *testing.T, source, old, replacement string) 
 // Each defect below is one a registrar tends to have. Put it back, and the spec
 // must fail naming the check it breaks.
 func TestProtocolRegistrationSpecDetectsEachDefectPutBack(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name string
 		old  string

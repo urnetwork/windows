@@ -19,6 +19,7 @@ import (
 // Execute the spec: the formats, the dwell, the tray's decision and one
 // balloon per episode.
 func TestSlowInternet(t *testing.T) {
+	t.Parallel()
 	project := readAppSource(t, "App.vcxproj")
 	for _, item := range []string{
 		`<ClInclude Include="SlowInternet.h" />`,
@@ -47,6 +48,7 @@ func requireSlowInternetFailure(t *testing.T, old, replacement string, wants ...
 
 // The slow state at the first slow reading flaps with every blip.
 func TestSlowInternetRejectsAppearingAtOnce(t *testing.T) {
+	t.Parallel()
 	requireSlowInternetFailure(t, "inline constexpr int64_t kDwellAppearMillis = 30'000;",
 		"inline constexpr int64_t kDwellAppearMillis = 0;",
 		"FAIL a steady slow level appears after 30 s", "FAIL blips never show")
@@ -54,6 +56,7 @@ func TestSlowInternetRejectsAppearingAtOnce(t *testing.T) {
 
 // Without the minimum stay the slow state leaves with the first normal reading.
 func TestSlowInternetRejectsNoMinimumStay(t *testing.T) {
+	t.Parallel()
 	requireSlowInternetFailure(t, "inline constexpr int64_t kDwellStayMillis = 60'000;",
 		"inline constexpr int64_t kDwellStayMillis = 0;",
 		"FAIL the stay and the recovered state")
@@ -61,6 +64,7 @@ func TestSlowInternetRejectsNoMinimumStay(t *testing.T) {
 
 // "Internet back to normal" for 3 s precedes the end.
 func TestSlowInternetRejectsSkippingTheRecoveredState(t *testing.T) {
+	t.Parallel()
 	requireSlowInternetFailure(t, "inline constexpr int64_t kRecoveredMillis = 3'000;",
 		"inline constexpr int64_t kRecoveredMillis = 0;",
 		"FAIL the stay and the recovered state")
@@ -68,6 +72,7 @@ func TestSlowInternetRejectsSkippingTheRecoveredState(t *testing.T) {
 
 // A balloon on every tray update rather than once an episode.
 func TestSlowInternetRejectsABalloonPerUpdate(t *testing.T) {
+	t.Parallel()
 	requireSlowInternetFailure(t, "      view.balloonDue = !facts.notified && facts.presentation.slowNow;\n",
 		"      view.balloonDue = facts.presentation.slowNow;\n",
 		"FAIL the tray decision", "FAIL one balloon per episode")
@@ -75,6 +80,7 @@ func TestSlowInternetRejectsABalloonPerUpdate(t *testing.T) {
 
 // A balloon for a level that was back to normal, and only held.
 func TestSlowInternetRejectsABalloonForAHeldLevel(t *testing.T) {
+	t.Parallel()
 	requireSlowInternetFailure(t, "      view.balloonDue = !facts.notified && facts.presentation.slowNow;\n",
 		"      view.balloonDue = !facts.notified;\n",
 		"FAIL the tray decision", "FAIL no balloon for a level that is only held")
@@ -83,6 +89,7 @@ func TestSlowInternetRejectsABalloonForAHeldLevel(t *testing.T) {
 // An episode that ended as soon as nothing showed posted a balloon for each
 // return of a connection that comes and goes.
 func TestSlowInternetRejectsAnEpisodePerShowing(t *testing.T) {
+	t.Parallel()
 	requireSlowInternetFailure(t, "    if (!dwell_.episodeOpen()) notified_ = false;\n",
 		"    if (presentation_.phase == Phase::Hidden) notified_ = false;\n",
 		"FAIL a connection that comes and goes is one episode")
@@ -90,6 +97,7 @@ func TestSlowInternetRejectsAnEpisodePerShowing(t *testing.T) {
 
 // Words from the last reading rather than the whole minute.
 func TestSlowInternetRejectsWordsFromTheLastReading(t *testing.T) {
+	t.Parallel()
 	requireSlowInternetFailure(t, "      saysFallback_ = SaysFallback(nowMillis, fallback);\n",
 		"      saysFallback_ = fallback;\n",
 		"FAIL the words are of the whole minute", "FAIL sleep is not slow time")
@@ -97,6 +105,7 @@ func TestSlowInternetRejectsWordsFromTheLastReading(t *testing.T) {
 
 // The words and the numbers of the normal reading through the minimum stay.
 func TestSlowInternetRejectsTheNormalReadingsNumbers(t *testing.T) {
+	t.Parallel()
 	requireSlowInternetFailure(t, "      if (0 < depth) slowReading_ = *reading;\n",
 		"      slowReading_ = *reading;\n",
 		"FAIL the words are of the whole minute")
@@ -104,6 +113,7 @@ func TestSlowInternetRejectsTheNormalReadingsNumbers(t *testing.T) {
 
 // Time asleep counted as slow: the first slow reading after a sleep showed.
 func TestSlowInternetRejectsSleepAsSlowTime(t *testing.T) {
+	t.Parallel()
 	requireSlowInternetFailure(t, "    if (sleptMillis <= 0 || !slow_) return;\n",
 		"    if (true || sleptMillis <= 0 || !slow_) return;\n",
 		"FAIL sleep is not slow time", "FAIL a quiet minute asleep ends the episode")
@@ -111,6 +121,7 @@ func TestSlowInternetRejectsSleepAsSlowTime(t *testing.T) {
 
 // Time the app was frozen counted as slow.
 func TestSlowInternetRejectsAFreezeAsSlowTime(t *testing.T) {
+	t.Parallel()
 	requireSlowInternetFailure(t, "    if (0 <= nextMillis_ && kFrozenMillis <= nowMillis - nextMillis_) {\n",
 		"    if (false && 0 <= nextMillis_) {\n",
 		"FAIL a frozen app is not slow time")
@@ -118,24 +129,28 @@ func TestSlowInternetRejectsAFreezeAsSlowTime(t *testing.T) {
 
 // The same sleep returned at every observation.
 func TestSlowInternetRejectsASleepTakenTwice(t *testing.T) {
+	t.Parallel()
 	requireSlowInternetFailure(t, "    taken_ = total;\n    return slept;\n", "    return slept;\n",
 		"FAIL the sleep is taken once")
 }
 
 // The slow state over a status that says something more urgent.
 func TestSlowInternetRejectsTheSlowStateOverOtherStatuses(t *testing.T) {
+	t.Parallel()
 	requireSlowInternetFailure(t, "  if (!facts.connected) return view;\n", "",
 		"FAIL the tray decision", "FAIL the balloon's conditions")
 }
 
 // An episode that never ends posts one balloon for good.
 func TestSlowInternetRejectsAnEpisodeThatNeverEnds(t *testing.T) {
+	t.Parallel()
 	requireSlowInternetFailure(t, "    if (!dwell_.episodeOpen()) notified_ = false;\n", "",
 		"FAIL one balloon per episode", "two episodes post two balloons (1)")
 }
 
 // Slow time older than the minute still counted.
 func TestSlowInternetRejectsTheWholeHistory(t *testing.T) {
+	t.Parallel()
 	requireSlowInternetFailure(t, "    const int64_t windowStart = nowMillis - kDwellWindowMillis;\n",
 		"    const int64_t windowStart = 0;\n",
 		"FAIL the history ages out")
@@ -143,6 +158,7 @@ func TestSlowInternetRejectsTheWholeHistory(t *testing.T) {
 
 // Slow again while recovering hid the slow state first.
 func TestSlowInternetRejectsHidingWhileRecovering(t *testing.T) {
+	t.Parallel()
 	requireSlowInternetFailure(t,
 		"          Enter(Phase::Slow, nowMillis);\n        } else if (kRecoveredMillis <= nowMillis - since_) {",
 		"          Enter(Phase::Hidden, nowMillis);\n        } else if (kRecoveredMillis <= nowMillis - since_) {",
@@ -151,12 +167,14 @@ func TestSlowInternetRejectsHidingWhileRecovering(t *testing.T) {
 
 // 9,950 ms rounded into the one-decimal form read "10.0 s".
 func TestSlowInternetRejectsTenPointZeroSeconds(t *testing.T) {
+	t.Parallel()
 	requireSlowInternetFailure(t, "  if (tenths < 100) {\n", "  if (millis < 10000) {\n",
 		"FAIL the delay format", `9950 ms reads "10.0 s", not "10 s"`)
 }
 
 // A limited rate under 500 bit/s read "0 kb/s".
 func TestSlowInternetRejectsZeroKilobits(t *testing.T) {
+	t.Parallel()
 	requireSlowInternetFailure(t, "static_cast<long long>(std::max<int64_t>(1, kilobits))",
 		"static_cast<long long>(kilobits)",
 		"FAIL the rate format", `1 bit/s reads "0 kb/s", not "1 kb/s"`)
@@ -164,6 +182,7 @@ func TestSlowInternetRejectsZeroKilobits(t *testing.T) {
 
 // Equal delays drew the upload amber, as the worse.
 func TestSlowInternetRejectsAWorseDirectionForEqualDelays(t *testing.T) {
+	t.Parallel()
 	requireSlowInternetFailure(t, "  if (downDelayMillis < upDelayMillis) return Direction::Up;",
 		"  if (downDelayMillis <= upDelayMillis) return Direction::Up;",
 		"FAIL each direction shows its delay", "FAIL a direction with no delay shows its limited rate")
@@ -171,6 +190,7 @@ func TestSlowInternetRejectsAWorseDirectionForEqualDelays(t *testing.T) {
 
 // The worse direction by the limited rate rather than the standing delay.
 func TestSlowInternetRejectsTheWorseDirectionByRate(t *testing.T) {
+	t.Parallel()
 	requireSlowInternetFailure(t,
 		"  content.worse = WorseDirection(reading.upQueueDelayMillis, reading.downQueueDelayMillis);",
 		"  content.worse = WorseDirection(reading.upBitsPerSecond, reading.downBitsPerSecond);",
@@ -179,6 +199,7 @@ func TestSlowInternetRejectsTheWorseDirectionByRate(t *testing.T) {
 
 // With room for one direction the better one stayed.
 func TestSlowInternetRejectsKeepingTheBetterDirection(t *testing.T) {
+	t.Parallel()
 	requireSlowInternetFailure(t,
 		"      content.down.clear();\n    } else {\n      content.up.clear();",
 		"      content.up.clear();\n    } else {\n      content.down.clear();",
@@ -187,12 +208,14 @@ func TestSlowInternetRejectsKeepingTheBetterDirection(t *testing.T) {
 
 // Short of room, the numbers went before the better direction alone.
 func TestSlowInternetRejectsDroppingBothDirectionsAtOnce(t *testing.T) {
+	t.Parallel()
 	requireSlowInternetFailure(t, "  if (width(one) <= room) return one;\n", "",
 		"FAIL the pill fits its room")
 }
 
 // The reading going away read "Internet back to normal".
 func TestSlowInternetRejectsARecoveryWhenTheReadingGoesAway(t *testing.T) {
+	t.Parallel()
 	requireSlowInternetFailure(t, "  if (!reading || !shown) return std::nullopt;",
 		"  if (!shown) return std::nullopt;",
 		"FAIL a reading that goes away is no recovery")
@@ -200,12 +223,14 @@ func TestSlowInternetRejectsARecoveryWhenTheReadingGoesAway(t *testing.T) {
 
 // With no network the slow content stayed up, or said "back to normal".
 func TestSlowInternetRejectsShowingWithNoNetwork(t *testing.T) {
+	t.Parallel()
 	requireSlowInternetFailure(t, "  if (reading && reading->noNetwork) return std::nullopt;\n", "",
 		"FAIL no network shows nothing")
 }
 
 // The pill stayed up under the can't-reach banner.
 func TestSlowInternetRejectsThePillOverTheBanner(t *testing.T) {
+	t.Parallel()
 	requireSlowInternetFailure(t, "  if (hidden) return std::nullopt;\n",
 		"  if (hidden && !reading) return std::nullopt;\n",
 		"FAIL a reading that goes away is no recovery")
@@ -214,6 +239,7 @@ func TestSlowInternetRejectsThePillOverTheBanner(t *testing.T) {
 // The numbers re-read while the pill says "Internet back to normal", and on
 // the tray's 30 s rather than the pill's 10 s.
 func TestSlowInternetRejectsThePillsRefreshOutsideTheSlowContent(t *testing.T) {
+	t.Parallel()
 	requireSlowInternetFailure(t, "  return presenting && shown && !shown->recovered;",
 		"  return presenting && shown;",
 		"FAIL the pill refreshes while it shows the numbers")

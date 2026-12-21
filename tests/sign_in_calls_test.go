@@ -13,6 +13,7 @@ import (
 // run.
 
 func TestSignInCalls(t *testing.T) {
+	t.Parallel()
 	requireApiSpecPasses(t, "sign-in-calls-tests.cpp")
 }
 
@@ -45,6 +46,7 @@ func TestSignInCallsWiring(t *testing.T) {
 // The negative control: a header that enables the buttons whatever runs is
 // caught.
 func TestSignInCallsCatchAnActivationThatIgnoresTheCall(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "sign-in-calls-tests.cpp", "SignInCalls.h", func(source string) string {
 		return replaceApiOnce(t, "SignInCalls.h", source,
 			"return browserFlowArmed && !keyedCallInFlight;",
@@ -55,6 +57,7 @@ func TestSignInCallsCatchAnActivationThatIgnoresTheCall(t *testing.T) {
 // The negative control: a wallet challenge that hands the call's text on
 // again is caught; and the challenge's callback never hands err itself on.
 func TestWalletChallengeCatchesTheCallsTextHandedOn(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "sign-in-calls-tests.cpp", "SignInCalls.h", func(source string) string {
 		return replaceApiOnce(t, "SignInCalls.h", source,
 			"  (void)callText;  // for the log only, never handed on\n  return std::string(kWalletChallengeFailed)",

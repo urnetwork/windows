@@ -13,6 +13,7 @@ import (
 // (app/tools/new-account-sign-in-tests.cpp).
 
 func TestNewAccountSignIn(t *testing.T) {
+	t.Parallel()
 	requireApiSpecPasses(t, "new-account-sign-in-tests.cpp")
 }
 
@@ -27,6 +28,7 @@ func TestNewAccountSignInHeaderIsInTheProject(t *testing.T) {
 // signing in that waits for a client already stored (none after a restart),
 // are each caught.
 func TestNewAccountSignInCatchesAMarkDroppedBySignIn(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "new-account-sign-in-tests.cpp", "NewAccountSignIn.h", func(source string) string {
 		return replaceApiOnce(t, "NewAccountSignIn.h", source,
 			"  return current->phraseUnconfirmed ? current : std::nullopt;",
@@ -36,6 +38,7 @@ func TestNewAccountSignInCatchesAMarkDroppedBySignIn(t *testing.T) {
 }
 
 func TestNewAccountSignInCatchesNoFinishAfterARestart(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "new-account-sign-in-tests.cpp", "NewAccountSignIn.h", func(source string) string {
 		return replaceApiOnce(t, "NewAccountSignIn.h", source,
 			"  offer.finishSigningIn = !clientStored && !record->byJwt.empty();",
@@ -192,6 +195,7 @@ func TestNewAccountSignInFollowUpsWiring(t *testing.T) {
 // The negative control: a header that saves every verify, an existing
 // account's included, is caught.
 func TestNewAccountSignInCatchesAVerifySavedForAnExistingAccount(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "new-account-sign-in-tests.cpp", "NewAccountSignIn.h", func(source string) string {
 		return replaceApiOnce(t, "NewAccountSignIn.h", source,
 			"constexpr bool SavesOnVerify(bool newAccount) { return newAccount; }",

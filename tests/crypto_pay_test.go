@@ -116,6 +116,7 @@ func runCryptoPayTests(t *testing.T, program string) {
 // controller, the countdown, the uri gate, the QR's layout for real payment
 // uris, the "Payment in progress" row and a crypto year's plan rows.
 func TestCryptoPayPresentation(t *testing.T) {
+	t.Parallel()
 	runCryptoPayTests(t, buildCryptoPayTests(t))
 }
 
@@ -126,6 +127,7 @@ func TestCryptoPayPresentation(t *testing.T) {
 // checkout beside this repository. A host with none of them, or only headers
 // from before crypto pay, skips.
 func TestCryptoPayAgainstSdkHeader(t *testing.T) {
+	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := cryptoPaySdkHeaderDir(t, root)
 	if sdkDir == "" {

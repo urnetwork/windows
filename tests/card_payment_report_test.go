@@ -22,6 +22,7 @@ import (
 // cannot be built off Windows, so their use of the rule is read here.
 
 func TestCardPaymentReport(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("card payment report tests require a C++20 compiler: ", err)

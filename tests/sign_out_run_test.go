@@ -50,6 +50,7 @@ func signOutRunProgram(t *testing.T, mutate func(string) string) string {
 // after it; a registration from before the sign-out installs nothing; an exit
 // waits for the tail, bounded.
 func TestSignOutRun(t *testing.T) {
+	t.Parallel()
 	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="SignOutRun.h" />`) {
 		t.Error("App.vcxproj does not list SignOutRun.h")
 	}
@@ -76,6 +77,7 @@ func requireSignOutRunFailure(t *testing.T, old, replacement, want string) {
 
 // Two clicks, two tails: the second signed out whatever had signed in between.
 func TestSignOutRunRejectsASecondSignOut(t *testing.T) {
+	t.Parallel()
 	requireSignOutRunFailure(t, "    if (running_) return false;\n    running_ = true;",
 		"    running_ = true;", "a second click joins the sign-out running")
 }
@@ -83,6 +85,7 @@ func TestSignOutRunRejectsASecondSignOut(t *testing.T) {
 // The defect a tail off the UI thread would bring without the wait: a sign-in
 // installs its credential and the tail's logout then clears it.
 func TestSignOutRunRejectsASignInThatDoesNotWait(t *testing.T) {
+	t.Parallel()
 	requireSignOutRunFailure(t, "    if (!running_) return false;\n    replaced =",
 		"    (void)signIn;\n    (void)replaced;\n    return false;\n    replaced =",
 		"the account that signed in after the sign-out began is not signed out")
@@ -91,11 +94,13 @@ func TestSignOutRunRejectsASignInThatDoesNotWait(t *testing.T) {
 // A registration that began before the click finishes after it and signs the
 // app back in.
 func TestSignOutRunRejectsAnEpochThatDoesNotMove(t *testing.T) {
+	t.Parallel()
 	requireSignOutRunFailure(t, "    running_ = true;\n    ++epoch_;", "    running_ = true;",
 		"a registration that began before the sign-out does not install its credential")
 }
 
 func TestSignOutRunRejectsAnOldAttemptReplacingTheWaitingSignIn(t *testing.T) {
+	t.Parallel()
 	requireSignOutRunFailure(t, "    if (epoch != epoch_) return false;\n    if (!running_)",
 		"    (void)epoch;\n    if (!running_)",
 		"an old auth response cannot displace the newer account waiting for logout")
@@ -103,12 +108,14 @@ func TestSignOutRunRejectsAnOldAttemptReplacingTheWaitingSignIn(t *testing.T) {
 
 // The sign-in that waited is never run.
 func TestSignOutRunRejectsATailThatDropsTheWaitingSignIn(t *testing.T) {
+	t.Parallel()
 	requireSignOutRunFailure(t, "next = std::exchange(deferred_, std::nullopt);",
 		"deferred_.reset();", "the sign-in runs after the tail's logout and signed-out state")
 }
 
 // An older sign-in waiting is dropped without being told.
 func TestSignOutRunRejectsAReplacedSignInThatIsNotTold(t *testing.T) {
+	t.Parallel()
 	requireSignOutRunFailure(t, "replaced = std::exchange(deferred_, std::move(signIn));",
 		"(void)replaced;\n    deferred_ = std::move(signIn);", "an older sign-in waiting is told it was replaced")
 }

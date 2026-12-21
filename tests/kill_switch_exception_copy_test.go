@@ -20,6 +20,7 @@ import (
 const killSwitchExceptionKey = "kill_switch_exception_smtp_detail"
 
 func TestKillSwitchExceptionTunnelCapturesPublicIpv6(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("kill switch copy tests require a C++20 compiler: ", err)

@@ -17,6 +17,7 @@ import (
 // still builds itself. Compiles and runs the encoder spec, then reads the
 // sources.
 func TestCheckoutEnvelopeAndOneEncoder(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("url query tests require a C++20 compiler: ", err)

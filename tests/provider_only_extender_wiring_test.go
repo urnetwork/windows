@@ -183,6 +183,7 @@ func TestProviderOnlyExtenderAppWiring(t *testing.T) {
 // A reader that drops the status, or reads the provider series as the
 // extender's, shows the role wrong while disconnected; the spec must say so.
 func TestProvideProtocolRejectsDroppedExtenderFields(t *testing.T) {
+	t.Parallel()
 	extra := provideJsonFlags(t)
 	requireProvideFailure(t, "provide-protocol-tests.cpp", map[string]func(string) string{
 		"Protocol.h": func(source string) string {
@@ -256,6 +257,7 @@ func requireExtenderPresentationFailure(t *testing.T, file string, mutate func(s
 // tell the two devices apart would not republish a session's reading that
 // takes over with the same values.
 func TestExtenderPresentationRejectsASwitchNoServiceWrites(t *testing.T) {
+	t.Parallel()
 	requireExtenderPresentationFailure(t, "ExtenderPresentation.cpp", func(source string) string {
 		return strings.Replace(source,
 			"model.switchVisible = view.supported && (!view.providerOnly || view.serviceWritable);",

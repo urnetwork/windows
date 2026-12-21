@@ -238,6 +238,7 @@ func TestPortMappingSwitchAppWiring(t *testing.T) {
 // taker or without the speed tests switch, write wider than it shows, lose its
 // position, or start on.
 func TestExtenderPresentationRejectsABrokenPortMappingSwitch(t *testing.T) {
+	t.Parallel()
 	requireExtenderPresentationFailure(t, "ExtenderPresentation.cpp", func(source string) string {
 		return strings.Replace(source,
 			"(!view.providerOnly || view.portMappingServiceWritable);", "true;", 1)
@@ -272,6 +273,7 @@ func TestExtenderPresentationRejectsABrokenPortMappingSwitch(t *testing.T) {
 // forward; a lenient request writes a value nobody chose; a reader that
 // defaults the setting on shows a port open that nobody opened.
 func TestProvideProtocolRejectsABrokenPortMappingSwitch(t *testing.T) {
+	t.Parallel()
 	extra := provideJsonFlags(t)
 	requireProvideFailure(t, "provide-protocol-tests.cpp", map[string]func(string) string{
 		"Protocol.h": func(source string) string {

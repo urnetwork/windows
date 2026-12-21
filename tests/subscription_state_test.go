@@ -76,6 +76,7 @@ func runSubscriptionStateTests(t *testing.T, program string) {
 // it, never after a plan that cancels or replaces it, and only a shown
 // reminder's id outlives the run.
 func TestSubscriptionState(t *testing.T) {
+	t.Parallel()
 	runSubscriptionStateTests(t, buildSubscriptionStateTests(t))
 }
 
@@ -86,6 +87,7 @@ func TestSubscriptionState(t *testing.T) {
 // git-ignored), or the sdk checkout beside this repository. A host with none of
 // them, or only headers from before the tracker, skips.
 func TestSubscriptionStateAgainstSdkHeader(t *testing.T) {
+	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := subscriptionStateSdkHeaderDir(t, root)
 	if sdkDir == "" {

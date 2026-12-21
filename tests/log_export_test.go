@@ -60,6 +60,7 @@ func runLogExport(t *testing.T, program string) ([]byte, error) {
 }
 
 func TestLogExport(t *testing.T) {
+	t.Parallel()
 	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="LogExport.h" />`) {
 		t.Error("App.vcxproj does not list LogExport.h")
 	}
@@ -105,6 +106,7 @@ func TestLogExportHeaderIsPureAndOnlyReadsTheLog(t *testing.T) {
 // defect that only a host's C++ library can show names the line the spec prints on such a host, and is skipped, saying
 // what the spec said instead, on any other.
 func TestLogExportSpecDetectsEachDefectPutBack(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name string
 		old  string

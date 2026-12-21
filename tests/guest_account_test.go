@@ -42,6 +42,7 @@ func functionBody(source string, signature string) string {
 // still a guest, and the conversion adds a sign-in to the guest's own network,
 // refreshes, sends and checks the code, and never signs out.
 func TestGuestConversion(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("guest conversion tests require a C++20 compiler: ", err)

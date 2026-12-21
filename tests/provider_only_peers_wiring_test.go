@@ -135,6 +135,7 @@ func TestProviderOnlyPeersAppWiring(t *testing.T) {
 // empty while disconnected; an older service's silence read as "no peers
 // connected" would empty lists it has no reading for.
 func TestProvideProtocolRejectsDroppedNetworkPeers(t *testing.T) {
+	t.Parallel()
 	extra := provideJsonFlags(t)
 	requireProvideFailure(t, "provide-protocol-tests.cpp", map[string]func(string) string{
 		"Protocol.h": func(source string) string {
@@ -160,6 +161,7 @@ func TestProvideProtocolRejectsDroppedNetworkPeers(t *testing.T) {
 // The lists hold what a session's PeerViewController holds: a peer that does
 // not provide is no row. And a peer whose name changed is pushed.
 func TestProviderOnlyPeersRejectsUnfilteredOrStaleRows(t *testing.T) {
+	t.Parallel()
 	requirePeerLocationFailure(t, func(source string) string {
 		return replaceStatsPublishOnce(t, source,
 			"    if (peer.ProvideEnabled) connectable.push_back(std::move(peer));\n",

@@ -225,7 +225,7 @@ inline bool ReminderPostsNow(const TrialReminderKept& kept, const ReminderPlanVi
 // The kept reminder after it posted: shown, so it never shows again. Its id
 // stays.
 inline TrialReminderKept KeptAfterShown(const TrialReminderKept& kept) {
-  return TrialReminderKept{.scheduledId = kept.scheduledId};
+  return TrialReminderKept{.scheduledId = kept.scheduledId, .pending = std::nullopt};
 }
 
 // The id that outlives the run (app_prefs.json): a shown reminder's, which the

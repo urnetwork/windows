@@ -70,6 +70,7 @@ func logUploadTestProgram(t *testing.T, mutate map[string]func(string) string) s
 // time, its device kept until the call returns, its outcome and finish hook)
 // and the app's request thread with its exit rule.
 func TestLogUpload(t *testing.T) {
+	t.Parallel()
 	program := logUploadTestProgram(t, nil)
 	output, err := exec.Command(program).CombinedOutput()
 	if err != nil {
@@ -81,6 +82,7 @@ func TestLogUpload(t *testing.T) {
 // Put each defect back in a copy of its header and require the harness to
 // fail on the check that names it.
 func TestLogUploadNegativeControls(t *testing.T) {
+	t.Parallel()
 	type negativeControl struct {
 		defect     string
 		headerName string

@@ -868,6 +868,7 @@ func runStoredSettingsWith(t *testing.T, sources storedSettingsSources, used, ca
 }
 
 func TestStoredSettingsReadsDoNotWaitOnTheDisk(t *testing.T) {
+	t.Parallel()
 	sources := readStoredSettingsSources(t)
 	if !sources.reader {
 		t.Error("SdkHost.h does not declare ReadStoredSettings: the pages' saved settings have no reader off the UI thread")
@@ -1087,6 +1088,7 @@ int main() {
 `
 
 func TestConfirmInstantAccountDoesNotWaitOnTheBringUp(t *testing.T) {
+	t.Parallel()
 	header := stripComments(readAppSource(t, "SdkHost.h"))
 	host := stripComments(readAppSource(t, "SdkHost.cpp"))
 	declarations, definitions := []string{}, []string{}
@@ -1314,6 +1316,7 @@ int main() {
 `
 
 func TestAppPrefsWorkIsOffTheUiThread(t *testing.T) {
+	t.Parallel()
 	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
 	noteConnected := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::NoteConnected() {")
 	output, err := runUiWaitFixture(t, "note-connected",
@@ -1478,6 +1481,7 @@ int main(int, char** argv) {
 `
 
 func TestAppPrefsSavesDoNotLoseEachOther(t *testing.T) {
+	t.Parallel()
 	root := repositoryRoot(t)
 	jsonDir, found := jsonIncludeDir(root)
 	if !found {
@@ -1661,6 +1665,7 @@ const keyRevealSteps = `  for (const char* step : {"keep", "delete"}) {
 `
 
 func TestBittensorKeyStoreReadsAreOffTheUiThread(t *testing.T) {
+	t.Parallel()
 	sheets := stripComments(readAppSource(t, "BittensorKeySheets.cpp"))
 	header := stripComments(readAppSource(t, "BittensorKeySheets.h"))
 	reveal := definitionBody(t, "BittensorKeySheets.cpp", sheets, "winrt::fire_and_forget BittensorKeySheet::TapToReveal(")
@@ -1720,6 +1725,7 @@ func TestBittensorKeyStoreReadsAreOffTheUiThread(t *testing.T) {
 // the excluded places redraw when a read changes them; and the balance store
 // hands its plan response to the re-engagement's file off the UI thread.
 func TestUiThreadFileWorkWiring(t *testing.T) {
+	t.Parallel()
 	host := stripComments(readAppSource(t, "SdkHost.cpp"))
 	body := func(signature string) string { return definitionBody(t, "SdkHost.cpp", host, signature) }
 	quote := regexp.QuoteMeta

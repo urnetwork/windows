@@ -351,6 +351,7 @@ func runLowDataDecision(t *testing.T, sources lowDataDecisionSources, decide, as
 }
 
 func TestLowDataWarningIsDecidedOffTheUiThread(t *testing.T) {
+	t.Parallel()
 	sources := readLowDataDecisionSources(t)
 	if sources.decide == "" {
 		// before: Apply asked the two decisions on the ui thread

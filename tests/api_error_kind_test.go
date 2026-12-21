@@ -111,12 +111,14 @@ func replaceApiOnce(t *testing.T, header, source, old, replacement string) strin
 }
 
 func TestApiErrorKindReactionsAndGate(t *testing.T) {
+	t.Parallel()
 	requireApiSpecPasses(t, "api-error-kind-tests.cpp")
 }
 
 // The negative control: a header that treats in_progress as a plain failure,
 // which would invite a new attempt while the first copy still runs, is caught.
 func TestApiErrorKindCatchesInProgressAsAFailure(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "api-error-kind-tests.cpp", "ApiErrorKind.h", func(source string) string {
 		return replaceApiOnce(t, "ApiErrorKind.h", source,
 			"if (kind == kInProgress) return Reaction::WaitThenRecheck;",
@@ -126,6 +128,7 @@ func TestApiErrorKindCatchesInProgressAsAFailure(t *testing.T) {
 
 // A gate that forgets the server's Retry-After is caught.
 func TestApiErrorKindCatchesAGateThatIgnoresRetryAfter(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "api-error-kind-tests.cpp", "ApiErrorKind.h", func(source string) string {
 		return replaceApiOnce(t, "ApiErrorKind.h", source,
 			"      waitMillis = settings_.retryShortlyFloorMillis;\n      if (failure.retryAfterMillis > waitMillis) waitMillis = failure.retryAfterMillis;",

@@ -29,6 +29,7 @@ func checkoutPageSheetBody(t *testing.T, signature string) string {
 // past the window or WinUI's dialog maximum, never shorter than before; and
 // the dialog's own Close shows on every page but a payment page's.
 func TestCheckoutPageFitsThePaymentPage(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("checkout page fit tests require a C++20 compiler: ", err)

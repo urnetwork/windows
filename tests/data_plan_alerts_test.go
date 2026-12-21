@@ -67,6 +67,7 @@ func requireDataPlanAlertsFailure(t *testing.T, old, replacement, want string) {
 }
 
 func TestDataPlanAlerts(t *testing.T) {
+	t.Parallel()
 	program := dataPlanAlertsProgram(t, nil)
 	if output, err := exec.Command(program).CombinedOutput(); err != nil {
 		t.Fatalf("data and plan alerts: %v\n%s", err, output)
@@ -82,6 +83,7 @@ func TestDataPlanAlerts(t *testing.T) {
 // An offer issued once is never issued again (the server refuses an expired
 // one; a second ask is a second call for nothing).
 func TestDataPlanAlertsRejectsIssuingAgain(t *testing.T) {
+	t.Parallel()
 	requireDataPlanAlertsFailure(t,
 		"if (!issued && !issueTried) return UpsellRoute::IssueOffer;",
 		"(void)issued; if (!issueTried) return UpsellRoute::IssueOffer;",
@@ -90,6 +92,7 @@ func TestDataPlanAlertsRejectsIssuingAgain(t *testing.T) {
 
 // Low data is a free plan's alone (D4).
 func TestDataPlanAlertsRejectsLowDataForPro(t *testing.T) {
+	t.Parallel()
 	requireDataPlanAlertsFailure(t,
 		"return loaded && !pro && 0 < start",
 		"(void)pro; return loaded && 0 < start",
@@ -98,6 +101,7 @@ func TestDataPlanAlertsRejectsLowDataForPro(t *testing.T) {
 
 // A closed Pro ending notice stays closed for the rest of the UTC day (P10).
 func TestDataPlanAlertsRejectsAProEndingCloseThatDoesNotHold(t *testing.T) {
+	t.Parallel()
 	requireDataPlanAlertsFailure(t,
 		"return due && closedDay != today;",
 		"(void)closedDay; (void)today; return due;",
@@ -106,6 +110,7 @@ func TestDataPlanAlertsRejectsAProEndingCloseThatDoesNotHold(t *testing.T) {
 
 // A coin's year never posts the Pro ending notification (SPEC cross-app rules, P7).
 func TestDataPlanAlertsRejectsACoinYearsNotification(t *testing.T) {
+	t.Parallel()
 	requireDataPlanAlertsFailure(t,
 		`store == "gamma";`,
 		`store == "gamma" || CoinStore(store);`,
@@ -114,6 +119,7 @@ func TestDataPlanAlertsRejectsACoinYearsNotification(t *testing.T) {
 
 // x402 posts no Pro ending notification (P7).
 func TestDataPlanAlertsRejectsX402sNotification(t *testing.T) {
+	t.Parallel()
 	requireDataPlanAlertsFailure(t,
 		`store == "gamma";`,
 		`store == "gamma" || store == "x402";`,
@@ -123,6 +129,7 @@ func TestDataPlanAlertsRejectsX402sNotification(t *testing.T) {
 // A crypto renewal is never asked for before the paid term ends, and with no
 // term read never (P8).
 func TestDataPlanAlertsRejectsACryptoPromptBeforeTheTermEnds(t *testing.T) {
+	t.Parallel()
 	requireDataPlanAlertsFailure(t,
 		"return !coinYear || (termEnd.has_value() && *termEnd <= nowUnix);",
 		"(void)coinYear; (void)termEnd; return true;",
@@ -132,6 +139,7 @@ func TestDataPlanAlertsRejectsACryptoPromptBeforeTheTermEnds(t *testing.T) {
 // Any current window that renews keeps Pro on: never a gift's end beside a
 // renewing subscription (P21).
 func TestDataPlanAlertsRejectsTheLastWindowDeciding(t *testing.T) {
+	t.Parallel()
 	requireDataPlanAlertsFailure(t,
 		"if (WindowRenews(window) || window.inTrial) return std::nullopt;",
 		"if (window.inTrial) return std::nullopt;",
@@ -140,6 +148,7 @@ func TestDataPlanAlertsRejectsTheLastWindowDeciding(t *testing.T) {
 
 // An ended window holds nothing back (P21: current windows).
 func TestDataPlanAlertsRejectsAnEndedWindowHoldingBack(t *testing.T) {
+	t.Parallel()
 	requireDataPlanAlertsFailure(t,
 		"if (window.endUnix && *window.endUnix <= nowUnix) continue;",
 		"",
@@ -148,6 +157,7 @@ func TestDataPlanAlertsRejectsAnEndedWindowHoldingBack(t *testing.T) {
 
 // A monthly plan's end is not "your year of Pro" (P6).
 func TestDataPlanAlertsRejectsAMonthlyPlansEnd(t *testing.T) {
+	t.Parallel()
 	requireDataPlanAlertsFailure(t,
 		"if (!yearly) return std::nullopt;",
 		"(void)yearly;",
@@ -156,6 +166,7 @@ func TestDataPlanAlertsRejectsAMonthlyPlansEnd(t *testing.T) {
 
 // A store's free trial is the trial's line, never Pro ending (P6).
 func TestDataPlanAlertsRejectsATrialsEnd(t *testing.T) {
+	t.Parallel()
 	requireDataPlanAlertsFailure(t,
 		"if (WindowRenews(window) || window.inTrial) return std::nullopt;",
 		"if (WindowRenews(window)) return std::nullopt;",
@@ -164,6 +175,7 @@ func TestDataPlanAlertsRejectsATrialsEnd(t *testing.T) {
 
 // The upsell waits 4 s on the offer's issue, as on every app (P2).
 func TestDataPlanAlertsRejectsAnotherOfferWait(t *testing.T) {
+	t.Parallel()
 	requireDataPlanAlertsFailure(t,
 		"kOfferIssueWaitMillis = 4'000;",
 		"kOfferIssueWaitMillis = 5'000;",
@@ -172,6 +184,7 @@ func TestDataPlanAlertsRejectsAnotherOfferWait(t *testing.T) {
 
 // Each notice's shown event counts once a UTC day (P14).
 func TestDataPlanAlertsRejectsAShownEventPerShowing(t *testing.T) {
+	t.Parallel()
 	requireDataPlanAlertsFailure(t,
 		"constexpr bool AlertShownCounts(std::optional<int64_t> countedDay, int64_t today) { return countedDay != today; }",
 		"constexpr bool AlertShownCounts(std::optional<int64_t> countedDay, int64_t today) { (void)countedDay; (void)today; return true; }",
@@ -181,6 +194,7 @@ func TestDataPlanAlertsRejectsAShownEventPerShowing(t *testing.T) {
 // Gamma's Renew buys again; only Stripe, the App Store and Google Play are
 // managed in the store (P9).
 func TestDataPlanAlertsRejectsGammaManagedInAStore(t *testing.T) {
+	t.Parallel()
 	requireDataPlanAlertsFailure(t,
 		`return store == "stripe" || store == "apple" || store == "google";`,
 		`return store == "stripe" || store == "apple" || store == "google" || store == "gamma";`,
@@ -190,6 +204,7 @@ func TestDataPlanAlertsRejectsGammaManagedInAStore(t *testing.T) {
 // Buy data with a tunnel up disconnects first (the D3 addendum): the page
 // cannot load through a tunnel that holds all traffic.
 func TestDataPlanAlertsRejectsBuyDataThroughAHeldTunnel(t *testing.T) {
+	t.Parallel()
 	requireDataPlanAlertsFailure(t,
 		"constexpr bool BuyDataDisconnectsFirst(bool tunnelUp) { return tunnelUp; }",
 		"constexpr bool BuyDataDisconnectsFirst(bool tunnelUp) { (void)tunnelUp; return false; }",
@@ -199,6 +214,7 @@ func TestDataPlanAlertsRejectsBuyDataThroughAHeldTunnel(t *testing.T) {
 // On a tie the window that is not a coin's decides (as on Linux): a gift that
 // ends with a coin's year keeps its notification.
 func TestDataPlanAlertsRejectsACoinWinningATie(t *testing.T) {
+	t.Parallel()
 	requireDataPlanAlertsFailure(t,
 		"if (!CoinStore(window.store)) return false;",
 		"if (!CoinStore(window.store)) continue;",
@@ -208,6 +224,7 @@ func TestDataPlanAlertsRejectsACoinWinningATie(t *testing.T) {
 // An unknown renewal is renewing for every store, gamma included (P5): never
 // told its Pro ends.
 func TestDataPlanAlertsRejectsAnUnknownRenewalAsEnding(t *testing.T) {
+	t.Parallel()
 	requireDataPlanAlertsFailure(t,
 		"return !window.autoRenewKnown || window.autoRenew;",
 		"return window.autoRenew;",

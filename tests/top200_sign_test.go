@@ -58,6 +58,7 @@ func top200SignTestProgram(t *testing.T, mutate func(string) string) string {
 }
 
 func TestTop200SignSpec(t *testing.T) {
+	t.Parallel()
 	project := readAppSource(t, "App.vcxproj")
 	for _, want := range []string{
 		`<ClInclude Include="Top200Binding.h" />`,
@@ -79,6 +80,7 @@ func TestTop200SignSpec(t *testing.T) {
 // Each defect below is a looser check or a different payload. Put it back, and
 // the spec must fail naming the case it breaks.
 func TestTop200SignSpecDetectsEachDefectPutBack(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name string
 		old  string

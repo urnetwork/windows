@@ -17,6 +17,7 @@ import (
 // the sheet, then compiles and runs the session-mode spec
 // (tools/checkout-session-mode-tests.cpp).
 func TestCheckoutSessionMode(t *testing.T) {
+	t.Parallel()
 	root := repositoryRoot(t)
 	appDir := filepath.Join(root, "app", "src", "App")
 	source, err := os.ReadFile(filepath.Join(appDir, "BalanceSheets.cpp"))

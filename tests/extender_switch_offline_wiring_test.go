@@ -150,6 +150,7 @@ func TestExtenderSwitchOfflineAppWiring(t *testing.T) {
 // A view that shows the switch for an older service would be a dead switch,
 // and a write route wider than the switch would write what no switch showed.
 func TestExtenderPresentationRejectsAWiderWriteThanTheSwitch(t *testing.T) {
+	t.Parallel()
 	requireExtenderPresentationFailure(t, "ExtenderPresentation.cpp", func(source string) string {
 		return strings.Replace(source,
 			"model.switchVisible = view.supported && (!view.providerOnly || view.serviceWritable);",
@@ -172,6 +173,7 @@ func TestExtenderPresentationRejectsAWiderWriteThanTheSwitch(t *testing.T) {
 // takes it; a lenient request writes a default nobody chose; a target rule
 // that skips the space drops a write the next start should read.
 func TestProvideSpecsRejectABrokenExtenderSwitch(t *testing.T) {
+	t.Parallel()
 	extra := provideJsonFlags(t)
 	requireProvideFailure(t, "provide-protocol-tests.cpp", map[string]func(string) string{
 		"Protocol.h": func(source string) string {
