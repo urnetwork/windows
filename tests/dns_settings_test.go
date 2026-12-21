@@ -188,8 +188,8 @@ func TestDnsBlockedCountReaderLifecycle(t *testing.T) {
 // names a lookup row's result and source. The sdk added bypass_vpn (a name a
 // host split rule bypasses, answered natively; phase 1b) and the Windows
 // table did not know it, so such a row showed no source. Read from the sdk
-// checkout beside this repository (URNETWORK_SDK overrides it); a checkout
-// with none, such as a worktree, holds the spec to its own list only.
+// checkout beside this repository (URNETWORK_SDK overrides it); with none the
+// spec is held to its own list only.
 func TestDnsLookupKeysAreTheSdks(t *testing.T) {
 	spec := readFileOrFail(t, filepath.Join(repositoryRoot(t), "app", "tools", "dns-settings-tests.cpp"))
 	block := regexp.MustCompile(`(?s)kSdkLookupKeys\[\] = \{(.*?)\};`).FindStringSubmatch(spec)
@@ -224,9 +224,11 @@ func TestDnsLookupKeysAreTheSdks(t *testing.T) {
 			t.Errorf("the sdk's lookup key %s is not in the spec's kSdkLookupKeys: give it a Windows string", key)
 		}
 	}
+	// the other way is no defect: an older sdk checkout beside this one, or a
+	// key the sdk retired, which the table may keep showing
 	for key := range specKeys {
 		if !sdkKeys[key] {
-			t.Errorf("the spec's kSdkLookupKeys holds %s, which the sdk no longer names", key)
+			t.Logf("the spec's kSdkLookupKeys holds %s, which the sdk at %s does not name", key, sdkDir)
 		}
 	}
 }
