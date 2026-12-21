@@ -324,8 +324,8 @@
     <comment>Settings, kill switch: Disconnect always restores the internet; the switch only covers drops the user did not ask for.</comment>
   </data>
   <data name="adv_kill_switch_dns_window" xml:space="preserve">
-    <value>Όσο είναι ενεργό και τίποτα δεν συνδέεται, τίποτα δεν φεύγει από αυτήν τη συσκευή - ούτε οι αναζητήσεις ονομάτων. Κατά τη διάρκεια μιας προσπάθειας σύνδεσης, οι αναζητήσεις ονομάτων από οποιαδήποτε εφαρμογή σε αυτήν τη συσκευή μπορούν να βγουν ακρυπτογράφητες ώστε το URnetwork να φτάσει στους διακομιστές του· όλα τα υπόλοιπα παραμένουν αποκλεισμένα.</value>
-    <comment>Settings, kill switch: what may leave the device while the switch is on, and the name-lookup window during a connection attempt.</comment>
+    <value>Όσο είναι ενεργό και τίποτα δεν συνδέεται, η κίνηση συγκρατείται, μαζί και οι αναζητήσεις ονομάτων. Μόνο οι εφαρμογές και οι ιστότοποι που επιλέξατε να παρακάμπτουν το VPN μπορούν ακόμη να συνδεθούν. Κατά τη διάρκεια μιας προσπάθειας σύνδεσης, οι αναζητήσεις ονομάτων από οποιαδήποτε εφαρμογή σε αυτήν τη συσκευή μπορούν να βγουν ακρυπτογράφητες ώστε το URnetwork να φτάσει στους διακομιστές του· όλα τα υπόλοιπα παραμένουν σε αναμονή.</value>
+    <comment>Settings, kill switch: what may leave the device while the switch is on, and the name-lookup window during a connection attempt. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_note" xml:space="preserve">
     <value>Αν η σήραγγα πέσει απροσδόκητα, αποκλείστε την κίνηση αυτής της συσκευής αντί να την αφήσετε να βγει απροστάτευτη.</value>
@@ -336,12 +336,12 @@
     <comment>Kill switch: how to remove a block that is still in place when the device cannot reach the network; {command} is the shell command.</comment>
   </data>
   <data name="adv_kill_switch_state_armed" xml:space="preserve">
-    <value>Σε ισχύ: μόνο η κίνηση τοπικού δικτύου φεύγει από αυτήν τη συσκευή μέχρι να συνδεθείτε.</value>
-    <comment>Kill switch status: in force and armed, only local traffic leaves until connected.</comment>
+    <value>Σε ισχύ: μέχρι να συνδεθείτε, από αυτήν τη συσκευή φεύγει μόνο η κίνηση τοπικού δικτύου και οι εφαρμογές και οι ιστότοποι που επιλέξατε να παρακάμπτουν το VPN.</value>
+    <comment>Kill switch status: in force and armed, only local traffic leaves until connected. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_state_connected" xml:space="preserve">
-    <value>Σε ισχύ: αν η σήραγγα πέσει, η κίνηση αυτής της συσκευής αποκλείεται αντί να βγει απροστάτευτη.</value>
-    <comment>Kill switch status: in force while connected, traffic is blocked if the tunnel drops.</comment>
+    <value>Σε ισχύ: αν η σήραγγα πέσει, η κίνηση συγκρατείται αντί να βγει απροστάτευτη. Μόνο οι εφαρμογές και οι ιστότοποι που επιλέξατε να παρακάμπτουν το VPN μπορούν ακόμη να συνδεθούν.</value>
+    <comment>Kill switch status: in force while connected, traffic is blocked if the tunnel drops. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_state_failed" xml:space="preserve">
     <value>Η υπηρεσία συστήματος URnetwork δεν μπόρεσε να εγκαταστήσει το Kill switch, οπότε η κίνηση δεν αποκλείεται.</value>
@@ -2009,12 +2009,12 @@
     <comment>Windows and Linux Connect page reason line when connecting failed.</comment>
   </data>
   <data name="conn_failsafe_armed" xml:space="preserve">
-    <value>Αν το URnetwork δεν αποκριθεί σύντομα, η σύνδεση θα επανεκκινηθεί αυτόματα. Η κίνησή σας παραμένει αποκλεισμένη μέχρι να αποκατασταθεί η σύνδεση.</value>
-    <comment>Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held).</comment>
+    <value>Αν το URnetwork δεν αποκριθεί σύντομα, η σύνδεση θα επανεκκινηθεί αυτόματα. Μέχρι να αποκατασταθεί, η κίνηση συγκρατείται, εκτός από τις εφαρμογές και τους ιστότοπους που επιλέξατε να παρακάμπτουν το VPN.</value>
+    <comment>Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held). Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_failsafe_blocked" xml:space="preserve">
-    <value>Η σήραγγα δεν μπορούσε να μεταφέρει κίνηση, οπότε το URnetwork την τερμάτισε. Το Kill switch είναι ενεργό, οπότε τίποτα δεν φεύγει από αυτόν τον υπολογιστή μέχρι να συνδεθείτε ξανά ή να απενεργοποιήσετε το Kill switch — δεν υπάρχει καμία διαρροή.</value>
-    <comment>Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked.</comment>
+    <value>Η σήραγγα δεν μπορούσε να μεταφέρει κίνηση, οπότε το URnetwork την τερμάτισε. Το Kill switch είναι ενεργό, οπότε η κίνηση συγκρατείται μέχρι να συνδεθείτε ξανά ή να απενεργοποιήσετε το Kill switch. Μόνο οι εφαρμογές και οι ιστότοποι που επιλέξατε να παρακάμπτουν το VPN μπορούν ακόμη να συνδεθούν.</value>
+    <comment>Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_failsafe_restored" xml:space="preserve">
     <value>Το URnetwork σάς αποσύνδεσε για να παραμείνετε online: η σήραγγα ήταν ενεργή αλλά δεν περνούσε τίποτα. Η κίνησή σας βγαίνει τώρα κανονικά και ΔΕΝ προστατεύεται. Πατήστε Σύνδεση για να δοκιμάσετε ξανά.</value>
@@ -2045,8 +2045,8 @@
     <comment>Windows and Linux Connect page reason line while the platform asks the app to slow down.</comment>
   </data>
   <data name="conn_traffic_blocked" xml:space="preserve">
-    <value>Κανένας πάροχος δεν λειτουργεί αυτή τη στιγμή — η κίνησή σας είναι αποκλεισμένη, όχι εκτεθειμένη. Αποσυνδεθείτε για να επιστρέψετε στην κανονική σας σύνδεση.</value>
-    <comment>Windows and Linux Connect page line while connected but no provider carries traffic, with leak protection in force (on Linux, the kill switch's block floor).</comment>
+    <value>Κανένας πάροχος δεν λειτουργεί αυτή τη στιγμή — η κίνησή σας συγκρατείται, δεν εκτίθεται, εκτός από τις εφαρμογές και τους ιστότοπους που επιλέξατε να παρακάμπτουν το VPN. Αποσυνδεθείτε για να επιστρέψετε στην κανονική σας σύνδεση.</value>
+    <comment>Windows and Linux Connect page line while connected but no provider carries traffic, with leak protection in force (on Linux, the kill switch's block floor). Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_traffic_blocked_unprotected" xml:space="preserve">
     <value>Κανένας πάροχος δεν λειτουργεί αυτή τη στιγμή — η κίνηση που στέλνεται στη σήραγγα δεν φτάνει πουθενά και η προστασία από διαρροές είναι ανενεργή, οπότε μέρος της κίνησης μπορεί να την παρακάμψει. Αποσυνδεθείτε για να επιστρέψετε στην κανονική σας σύνδεση.</value>
@@ -2065,8 +2065,8 @@
     <comment>Windows tray tooltip while the tunnel is being stopped but its routes are still installed.</comment>
   </data>
   <data name="conn_tray_failsafe_blocked" xml:space="preserve">
-    <value>Η σήραγγα δεν μπορούσε να μεταφέρει κίνηση, οπότε το URnetwork την τερμάτισε. Το Kill switch είναι ενεργό, οπότε αυτός ο υπολογιστής παραμένει αποκλεισμένος και δεν υπάρχει καμία διαρροή. Συνδεθείτε ξανά ή απενεργοποιήστε το Kill switch από αυτό το μενού.</value>
-    <comment>Windows tray notification after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. "This menu" is the tray icon's menu.</comment>
+    <value>Η σήραγγα δεν μπορούσε να μεταφέρει κίνηση, οπότε το URnetwork την τερμάτισε. Το Kill switch συγκρατεί την κίνηση, εκτός από εφαρμογές και ιστότοπους που παρακάμπτουν το VPN. Συνδεθείτε ξανά ή απενεργοποιήστε το από αυτό το μενού.</value>
+    <comment>Windows tray notification after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. "This menu" is the tray icon's menu. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_tray_failsafe_stopped" xml:space="preserve">
     <value>Αποσυνδεδεμένο (η σήραγγα απέτυχε)</value>

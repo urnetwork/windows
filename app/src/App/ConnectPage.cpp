@@ -1294,7 +1294,8 @@ void ConnectPage::ApplyConnectStatus() {
   // And a teardown the service or this app began by itself (a wedged sdk, a new
   // credential) keeps the floor while the session reconnects, kill switch on or
   // off (held_for_reconnect, owner rule 2026-12-16): the headline says
-  // connecting and the same line says the traffic is blocked, not exposed, from
+  // connecting and the same line says the traffic is held, not exposed (bar
+  // the apps and sites the user chose to bypass), from
   // the first moment, with Disconnect on the button.
   const bool heldForReconnect = w_.statusHeldForReconnect();
   {
@@ -1304,9 +1305,9 @@ void ConnectPage::ApplyConnectStatus() {
          render == Health::Failed || heldForReconnect)) {
       if (w_.statusWfpState() != "off") {
         held = AdvW("conn_traffic_blocked",
-                    L"No working provider right now — your traffic is blocked, "
-                    L"not exposed. Disconnect to go back to your normal "
-                    L"connection.");
+                    L"No working provider right now — your traffic is held, "
+                    L"not exposed, except apps and sites you chose to bypass. "
+                    L"Disconnect to go back to your normal connection.");
       } else {
         held = AdvW("conn_traffic_blocked_unprotected",
                     L"No working provider right now — traffic sent into the "
@@ -1325,8 +1326,8 @@ void ConnectPage::ApplyConnectStatus() {
         held += L" ";
         held += AdvW("conn_failsafe_armed",
                      L"If URnetwork doesn't respond shortly, the connection "
-                     L"restarts automatically. Your traffic stays blocked until "
-                     L"it reconnects.");
+                     L"restarts automatically. Until it reconnects, traffic is "
+                     L"held, except apps and sites you chose to bypass.");
       }
     } else if (!connected_ && proto::IsFailsafeStop(w_.statusStopReason())) {
       // #41 THE EXPLANATION. Rendered while DISCONNECTED, which is the one state
@@ -1338,10 +1339,11 @@ void ConnectPage::ApplyConnectStatus() {
       // going out normally" would be false in the direction that matters.
       held = w_.statusWfpState() != "off"
                  ? AdvW("conn_failsafe_blocked",
-                        L"The tunnel could not carry traffic, so URnetwork shut "
-                        L"it down. The kill switch is on, so nothing leaves "
-                        L"this machine until you connect again or turn the kill "
-                        L"switch off — nothing is leaking.")
+                        L"The tunnel could not carry traffic, so URnetwork "
+                        L"shut it down. The kill switch is on, so traffic is "
+                        L"held until you connect again or turn the kill switch "
+                        L"off. Only apps and sites you chose to bypass can "
+                        L"still connect.")
                  : AdvW("conn_failsafe_restored",
                         L"URnetwork disconnected you to keep you online: the "
                         L"tunnel was up but nothing was getting through. Your "

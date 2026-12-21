@@ -324,8 +324,8 @@
     <comment>Settings, kill switch: Disconnect always restores the internet; the switch only covers drops the user did not ask for.</comment>
   </data>
   <data name="adv_kill_switch_dns_window" xml:space="preserve">
-    <value>जब यह चालू हो और कुछ भी कनेक्ट न हो रहा हो, तो इस डिवाइस से कुछ भी बाहर नहीं जाता - नाम लुकअप भी नहीं। कनेक्शन के प्रयास के दौरान, इस डिवाइस के किसी भी ऐप के नाम लुकअप बिना एन्क्रिप्शन के बाहर जा सकते हैं ताकि URnetwork अपने सर्वर तक पहुँच सके; बाकी सब कुछ रुका रहता है।</value>
-    <comment>Settings, kill switch: what may leave the device while the switch is on, and the name-lookup window during a connection attempt.</comment>
+    <value>जब यह चालू हो और कुछ भी कनेक्ट न हो रहा हो, तो ट्रैफ़िक रोका जाता है, नाम लुकअप भी। सिर्फ़ वे ऐप और साइटें अब भी कनेक्ट हो सकती हैं जिन्हें आपने VPN को बायपास करने के लिए चुना है। कनेक्शन की कोशिश के दौरान, इस डिवाइस के किसी भी ऐप के नाम लुकअप बिना एन्क्रिप्शन के बाहर जा सकते हैं ताकि URnetwork अपने सर्वर तक पहुँच सके; बाकी सब रुका रहता है।</value>
+    <comment>Settings, kill switch: what may leave the device while the switch is on, and the name-lookup window during a connection attempt. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_note" xml:space="preserve">
     <value>यदि टनल अप्रत्याशित रूप से गिर जाए, तो ट्रैफ़िक को असुरक्षित बाहर जाने देने के बजाय इस डिवाइस का ट्रैफ़िक रोक दें।</value>
@@ -336,12 +336,12 @@
     <comment>Kill switch: how to remove a block that is still in place when the device cannot reach the network; {command} is the shell command.</comment>
   </data>
   <data name="adv_kill_switch_state_armed" xml:space="preserve">
-    <value>प्रभावी: जब तक आप कनेक्ट नहीं करते, स्थानीय नेटवर्क ट्रैफ़िक के अलावा कुछ भी इस डिवाइस से बाहर नहीं जाता।</value>
-    <comment>Kill switch status: in force and armed, only local traffic leaves until connected.</comment>
+    <value>प्रभावी: जब तक आप कनेक्ट नहीं करते, इस डिवाइस से सिर्फ़ स्थानीय नेटवर्क ट्रैफ़िक और वे ऐप और साइटें बाहर जाती हैं जिन्हें आपने VPN को बायपास करने के लिए चुना है।</value>
+    <comment>Kill switch status: in force and armed, only local traffic leaves until connected. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_state_connected" xml:space="preserve">
-    <value>प्रभावी: यदि टनल गिर जाए, तो इस डिवाइस का ट्रैफ़िक असुरक्षित बाहर जाने के बजाय रोक दिया जाता है।</value>
-    <comment>Kill switch status: in force while connected, traffic is blocked if the tunnel drops.</comment>
+    <value>प्रभावी: अगर टनल टूट जाता है, तो ट्रैफ़िक असुरक्षित बाहर जाने के बजाय रोका जाता है। सिर्फ़ वे ऐप और साइटें अब भी कनेक्ट हो सकती हैं जिन्हें आपने VPN को बायपास करने के लिए चुना है।</value>
+    <comment>Kill switch status: in force while connected, traffic is blocked if the tunnel drops. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_state_failed" xml:space="preserve">
     <value>URnetwork सिस्टम सेवा किल स्विच इंस्टॉल नहीं कर सकी, इसलिए ट्रैफ़िक रोका नहीं जा रहा है।</value>
@@ -2008,12 +2008,12 @@
     <comment>Windows and Linux Connect page reason line when connecting failed.</comment>
   </data>
   <data name="conn_failsafe_armed" xml:space="preserve">
-    <value>अगर URnetwork जल्द जवाब नहीं देता, तो कनेक्शन अपने आप फिर से शुरू हो जाएगा। दोबारा कनेक्ट होने तक आपका ट्रैफ़िक अवरुद्ध रहेगा।</value>
-    <comment>Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held).</comment>
+    <value>अगर URnetwork जल्द जवाब नहीं देता, तो कनेक्शन अपने आप फिर से शुरू हो जाएगा। दोबारा कनेक्ट होने तक ट्रैफ़िक रुका रहता है, सिवाय उन ऐप और साइटों के जिन्हें आपने VPN को बायपास करने के लिए चुना है।</value>
+    <comment>Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held). Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_failsafe_blocked" xml:space="preserve">
-    <value>टनल ट्रैफ़िक नहीं ले जा पा रहा था, इसलिए URnetwork ने उसे बंद कर दिया। किल स्विच चालू है, इसलिए जब तक आप फिर से कनेक्ट नहीं करते या किल स्विच बंद नहीं करते, इस कंप्यूटर से कुछ भी बाहर नहीं जाता — कुछ भी लीक नहीं हो रहा।</value>
-    <comment>Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked.</comment>
+    <value>टनल ट्रैफ़िक नहीं ले जा पा रहा था, इसलिए URnetwork ने उसे बंद कर दिया। किल स्विच चालू है, इसलिए जब तक आप फिर से कनेक्ट नहीं करते या किल स्विच बंद नहीं करते, ट्रैफ़िक रुका रहता है। सिर्फ़ वे ऐप और साइटें अब भी कनेक्ट हो सकती हैं जिन्हें आपने VPN को बायपास करने के लिए चुना है।</value>
+    <comment>Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_failsafe_restored" xml:space="preserve">
     <value>आपको ऑनलाइन रखने के लिए URnetwork ने आपको डिस्कनेक्ट कर दिया: टनल चालू था, लेकिन उससे कुछ भी नहीं गुज़र रहा था। आपका ट्रैफ़िक अब सामान्य रूप से बाहर जा रहा है और सुरक्षित नहीं है। फिर से कोशिश करने के लिए कनेक्ट दबाएँ।</value>
@@ -2044,8 +2044,8 @@
     <comment>Windows and Linux Connect page reason line while the platform asks the app to slow down.</comment>
   </data>
   <data name="conn_traffic_blocked" xml:space="preserve">
-    <value>अभी कोई काम करने वाला प्रदाता नहीं है — आपका ट्रैफ़िक अवरुद्ध है, उजागर नहीं। अपने सामान्य कनेक्शन पर लौटने के लिए डिस्कनेक्ट करें।</value>
-    <comment>Windows and Linux Connect page line while connected but no provider carries traffic, with leak protection in force (on Linux, the kill switch's block floor).</comment>
+    <value>अभी कोई काम करने वाला प्रदाता नहीं है — आपका ट्रैफ़िक रुका हुआ है, उजागर नहीं, सिवाय उन ऐप और साइटों के जिन्हें आपने VPN को बायपास करने के लिए चुना है। अपने सामान्य कनेक्शन पर लौटने के लिए डिस्कनेक्ट करें।</value>
+    <comment>Windows and Linux Connect page line while connected but no provider carries traffic, with leak protection in force (on Linux, the kill switch's block floor). Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_traffic_blocked_unprotected" xml:space="preserve">
     <value>अभी कोई काम करने वाला प्रदाता नहीं है — टनल में भेजा गया ट्रैफ़िक कहीं नहीं पहुँच रहा, और लीक सुरक्षा बंद है, इसलिए कुछ ट्रैफ़िक इसे बायपास कर सकता है। अपने सामान्य कनेक्शन पर लौटने के लिए डिस्कनेक्ट करें।</value>
@@ -2064,8 +2064,8 @@
     <comment>Windows tray tooltip while the tunnel is being stopped but its routes are still installed.</comment>
   </data>
   <data name="conn_tray_failsafe_blocked" xml:space="preserve">
-    <value>टनल ट्रैफ़िक नहीं ले जा पा रहा था, इसलिए URnetwork ने उसे बंद कर दिया। किल स्विच चालू है, इसलिए यह कंप्यूटर अवरुद्ध रहता है और कुछ भी लीक नहीं हो रहा। फिर से कनेक्ट करें, या इस मेनू से किल स्विच बंद करें।</value>
-    <comment>Windows tray notification after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. "This menu" is the tray icon's menu.</comment>
+    <value>टनल ट्रैफ़िक नहीं ले जा पा रहा था, इसलिए URnetwork ने उसे बंद कर दिया। किल स्विच ट्रैफ़िक रोके रखता है, सिवाय उन ऐप और साइटों के जिन्हें आपने VPN को बायपास करने के लिए चुना है। फिर से कनेक्ट करें, या इसे इसी मेनू से बंद करें।</value>
+    <comment>Windows tray notification after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. "This menu" is the tray icon's menu. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_tray_failsafe_stopped" xml:space="preserve">
     <value>डिस्कनेक्ट (टनल विफल रहा)</value>

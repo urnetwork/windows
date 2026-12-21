@@ -320,8 +320,8 @@
     <comment>Settings, kill switch: Disconnect always restores the internet; the switch only covers drops the user did not ask for.</comment>
   </data>
   <data name="adv_kill_switch_dns_window" xml:space="preserve">
-    <value>켜져 있고 아무것도 연결 중이 아닐 때는 이름 조회를 포함해 아무것도 이 기기에서 나가지 않습니다. 연결을 시도하는 동안에는 URnetwork가 서버에 도달할 수 있도록 이 기기의 모든 앱에서 보내는 이름 조회가 암호화 없이 나갈 수 있으며, 나머지는 모두 차단된 상태로 유지됩니다.</value>
-    <comment>Settings, kill switch: what may leave the device while the switch is on, and the name-lookup window during a connection attempt.</comment>
+    <value>켜져 있고 연결 중인 것이 없을 때는 이름 조회를 포함해 트래픽이 보류됩니다. VPN을 우회하도록 선택한 앱과 사이트만 계속 연결할 수 있습니다. 연결을 시도하는 동안에는 URnetwork가 서버에 도달할 수 있도록 이 기기의 모든 앱의 이름 조회가 암호화되지 않은 채 나갈 수 있으며, 그 밖의 모든 것은 계속 보류됩니다.</value>
+    <comment>Settings, kill switch: what may leave the device while the switch is on, and the name-lookup window during a connection attempt. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_note" xml:space="preserve">
     <value>터널이 예기치 않게 끊어지면 트래픽을 보호 없이 내보내는 대신 이 기기의 트래픽을 차단합니다.</value>
@@ -332,12 +332,12 @@
     <comment>Kill switch: how to remove a block that is still in place when the device cannot reach the network; {command} is the shell command.</comment>
   </data>
   <data name="adv_kill_switch_state_armed" xml:space="preserve">
-    <value>적용 중: 연결할 때까지 로컬 네트워크 트래픽 외에는 아무것도 이 기기에서 나가지 않습니다.</value>
-    <comment>Kill switch status: in force and armed, only local traffic leaves until connected.</comment>
+    <value>적용 중: 연결할 때까지 이 기기에서는 로컬 네트워크 트래픽과 VPN을 우회하도록 선택한 앱과 사이트만 나갑니다.</value>
+    <comment>Kill switch status: in force and armed, only local traffic leaves until connected. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_state_connected" xml:space="preserve">
-    <value>적용 중: 터널이 끊어지면 이 기기의 트래픽은 보호 없이 나가는 대신 차단됩니다.</value>
-    <comment>Kill switch status: in force while connected, traffic is blocked if the tunnel drops.</comment>
+    <value>적용 중: 터널이 끊기면 트래픽은 보호 없이 나가는 대신 보류됩니다. VPN을 우회하도록 선택한 앱과 사이트만 계속 연결할 수 있습니다.</value>
+    <comment>Kill switch status: in force while connected, traffic is blocked if the tunnel drops. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_state_failed" xml:space="preserve">
     <value>URnetwork 시스템 서비스가 킬 스위치를 설치하지 못해 트래픽이 차단되지 않습니다.</value>
@@ -1993,12 +1993,12 @@
     <comment>Windows and Linux Connect page reason line when connecting failed.</comment>
   </data>
   <data name="conn_failsafe_armed" xml:space="preserve">
-    <value>URnetwork가 곧 응답하지 않으면 연결이 자동으로 다시 시작됩니다. 다시 연결될 때까지 트래픽은 차단된 상태로 유지됩니다.</value>
-    <comment>Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held).</comment>
+    <value>URnetwork가 곧 응답하지 않으면 연결이 자동으로 다시 시작됩니다. 다시 연결될 때까지 VPN을 우회하도록 선택한 앱과 사이트를 제외한 트래픽은 보류됩니다.</value>
+    <comment>Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held). Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_failsafe_blocked" xml:space="preserve">
-    <value>터널이 트래픽을 전달하지 못해 URnetwork가 터널을 종료했습니다. 킬 스위치가 켜져 있어 다시 연결하거나 킬 스위치를 끌 때까지 이 컴퓨터에서 아무것도 나가지 않습니다 — 유출은 없습니다.</value>
-    <comment>Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked.</comment>
+    <value>터널이 트래픽을 전달하지 못해 URnetwork가 터널을 종료했습니다. 킬 스위치가 켜져 있어 다시 연결하거나 킬 스위치를 끌 때까지 트래픽이 보류됩니다. VPN을 우회하도록 선택한 앱과 사이트만 계속 연결할 수 있습니다.</value>
+    <comment>Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_failsafe_restored" xml:space="preserve">
     <value>온라인 상태를 유지하도록 URnetwork가 연결을 해제했습니다: 터널은 켜져 있었지만 아무것도 통과하지 못했습니다. 이제 트래픽이 평소처럼 나가며 보호되지 않습니다. 다시 시도하려면 연결을 누르세요.</value>
@@ -2029,8 +2029,8 @@
     <comment>Windows and Linux Connect page reason line while the platform asks the app to slow down.</comment>
   </data>
   <data name="conn_traffic_blocked" xml:space="preserve">
-    <value>지금은 작동하는 제공업체가 없습니다 — 트래픽은 노출되지 않고 차단되어 있습니다. 평소 연결로 돌아가려면 연결을 해제하세요.</value>
-    <comment>Windows and Linux Connect page line while connected but no provider carries traffic, with leak protection in force (on Linux, the kill switch's block floor).</comment>
+    <value>지금은 작동하는 제공업체가 없습니다 — VPN을 우회하도록 선택한 앱과 사이트를 제외한 트래픽은 노출되지 않고 보류되어 있습니다. 평소 연결로 돌아가려면 연결을 해제하세요.</value>
+    <comment>Windows and Linux Connect page line while connected but no provider carries traffic, with leak protection in force (on Linux, the kill switch's block floor). Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_traffic_blocked_unprotected" xml:space="preserve">
     <value>지금은 작동하는 제공업체가 없습니다 — 터널로 보낸 트래픽은 어디에도 도달하지 못하고 유출 방지도 꺼져 있어 일부 트래픽이 터널을 우회할 수 있습니다. 평소 연결로 돌아가려면 연결을 해제하세요.</value>
@@ -2049,8 +2049,8 @@
     <comment>Windows tray tooltip while the tunnel is being stopped but its routes are still installed.</comment>
   </data>
   <data name="conn_tray_failsafe_blocked" xml:space="preserve">
-    <value>터널이 트래픽을 전달하지 못해 URnetwork가 터널을 종료했습니다. 킬 스위치가 켜져 있어 이 컴퓨터는 계속 차단되며 유출은 없습니다. 다시 연결하거나 이 메뉴에서 킬 스위치를 끄세요.</value>
-    <comment>Windows tray notification after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. "This menu" is the tray icon's menu.</comment>
+    <value>터널이 트래픽을 전달하지 못해 URnetwork가 터널을 종료했습니다. 킬 스위치가 트래픽을 보류하고 있습니다(VPN을 우회하도록 선택한 앱과 사이트 제외). 다시 연결하거나 이 메뉴에서 끄세요.</value>
+    <comment>Windows tray notification after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. "This menu" is the tray icon's menu. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_tray_failsafe_stopped" xml:space="preserve">
     <value>연결 해제됨(터널 실패)</value>

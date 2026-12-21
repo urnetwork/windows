@@ -324,8 +324,8 @@
     <comment>Settings, kill switch: Disconnect always restores the internet; the switch only covers drops the user did not ask for.</comment>
   </data>
   <data name="adv_kill_switch_dns_window" xml:space="preserve">
-    <value>Ikiwa imewashwa na hakuna kinachounganisha, hakuna kinachotoka kwenye kifaa hiki - pamoja na utafutaji wa majina. Wakati wa jaribio la kuunganisha, utafutaji wa majina kutoka programu yoyote kwenye kifaa hiki unaweza kutoka bila usimbaji ili URnetwork ifikie seva zake; kila kitu kingine hubaki kimezuiwa.</value>
-    <comment>Settings, kill switch: what may leave the device while the switch is on, and the name-lookup window during a connection attempt.</comment>
+    <value>Ikiwa imewashwa na hakuna kinachounganishwa, trafiki inazuiliwa kwa muda, pamoja na utafutaji wa majina. Ni programu na tovuti ulizochagua kuepuka VPN pekee zinazoweza kuendelea kuunganishwa. Wakati wa jaribio la kuunganisha, utafutaji wa majina kutoka kwa programu yoyote kwenye kifaa hiki unaweza kutoka bila usimbaji fiche ili URnetwork ifikie seva zake; kila kitu kingine kinaendelea kuzuiliwa.</value>
+    <comment>Settings, kill switch: what may leave the device while the switch is on, and the name-lookup window during a connection attempt. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_note" xml:space="preserve">
     <value>Ikiwa handaki litakatika ghafla, zuia trafiki ya kifaa hiki badala ya kuiacha itoke bila ulinzi.</value>
@@ -336,12 +336,12 @@
     <comment>Kill switch: how to remove a block that is still in place when the device cannot reach the network; {command} is the shell command.</comment>
   </data>
   <data name="adv_kill_switch_state_armed" xml:space="preserve">
-    <value>Inatumika: hakuna kinachotoka kwenye kifaa hiki isipokuwa trafiki ya mtandao wa ndani hadi uunganishe.</value>
-    <comment>Kill switch status: in force and armed, only local traffic leaves until connected.</comment>
+    <value>Inatumika: hadi uunganishe, ni trafiki ya mtandao wa ndani na programu na tovuti ulizochagua kuepuka VPN pekee zinazotoka kwenye kifaa hiki.</value>
+    <comment>Kill switch status: in force and armed, only local traffic leaves until connected. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_state_connected" xml:space="preserve">
-    <value>Inatumika: ikiwa handaki litakatika, trafiki ya kifaa hiki huzuiwa badala ya kutoka bila ulinzi.</value>
-    <comment>Kill switch status: in force while connected, traffic is blocked if the tunnel drops.</comment>
+    <value>Inatumika: handaki likikatika, trafiki inazuiliwa badala ya kutoka bila ulinzi. Ni programu na tovuti ulizochagua kuepuka VPN pekee zinazoweza kuendelea kuunganishwa.</value>
+    <comment>Kill switch status: in force while connected, traffic is blocked if the tunnel drops. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_state_failed" xml:space="preserve">
     <value>Huduma ya mfumo ya URnetwork haikuweza kusakinisha Kill switch, kwa hivyo trafiki haizuiwi.</value>
@@ -2009,12 +2009,12 @@ kwa njia sahihi</value>
     <comment>Windows and Linux Connect page reason line when connecting failed.</comment>
   </data>
   <data name="conn_failsafe_armed" xml:space="preserve">
-    <value>Ikiwa URnetwork haitajibu hivi karibuni, muunganisho utaanzishwa upya kiotomatiki. Trafiki yako itaendelea kuzuiwa hadi muunganisho urejeshwe.</value>
-    <comment>Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held).</comment>
+    <value>Ikiwa URnetwork haitajibu hivi karibuni, muunganisho utaanzishwa upya kiotomatiki. Hadi muunganisho urejeshwe, trafiki inazuiliwa, isipokuwa programu na tovuti ulizochagua kuepuka VPN.</value>
+    <comment>Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held). Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_failsafe_blocked" xml:space="preserve">
-    <value>Handaki halikuweza kubeba trafiki, kwa hivyo URnetwork ililizima. Kill switch imewashwa, kwa hivyo hakuna kinachotoka kwenye kompyuta hii hadi uunganishe tena au uzime Kill switch — hakuna kinachovuja.</value>
-    <comment>Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked.</comment>
+    <value>Handaki halikuweza kubeba trafiki, kwa hivyo URnetwork ililizima. Kill switch imewashwa, kwa hivyo trafiki inazuiliwa hadi uunganishe tena au uzime Kill switch. Ni programu na tovuti ulizochagua kuepuka VPN pekee zinazoweza kuendelea kuunganishwa.</value>
+    <comment>Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_failsafe_restored" xml:space="preserve">
     <value>URnetwork ilikutenganisha ili ubaki mtandaoni: handaki lilikuwa limewashwa lakini hakuna kilichopita. Trafiki yako sasa inatoka kama kawaida na HAILINDWI. Bonyeza Unganisha ili ujaribu tena.</value>
@@ -2045,8 +2045,8 @@ kwa njia sahihi</value>
     <comment>Windows and Linux Connect page reason line while the platform asks the app to slow down.</comment>
   </data>
   <data name="conn_traffic_blocked" xml:space="preserve">
-    <value>Hakuna mtoa huduma anayefanya kazi sasa hivi — trafiki yako imezuiwa, haijafichuliwa. Tenganisha ili urudi kwenye muunganisho wako wa kawaida.</value>
-    <comment>Windows and Linux Connect page line while connected but no provider carries traffic, with leak protection in force (on Linux, the kill switch's block floor).</comment>
+    <value>Hakuna mtoa huduma anayefanya kazi sasa hivi — trafiki yako inazuiliwa, haijafichuliwa, isipokuwa programu na tovuti ulizochagua kuepuka VPN. Tenganisha ili urudi kwenye muunganisho wako wa kawaida.</value>
+    <comment>Windows and Linux Connect page line while connected but no provider carries traffic, with leak protection in force (on Linux, the kill switch's block floor). Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_traffic_blocked_unprotected" xml:space="preserve">
     <value>Hakuna mtoa huduma anayefanya kazi sasa hivi — trafiki inayotumwa kwenye handaki haifiki popote, na kinga ya uvujaji imezimwa, kwa hivyo baadhi ya trafiki inaweza kuikwepa. Tenganisha ili urudi kwenye muunganisho wako wa kawaida.</value>
@@ -2065,8 +2065,8 @@ kwa njia sahihi</value>
     <comment>Windows tray tooltip while the tunnel is being stopped but its routes are still installed.</comment>
   </data>
   <data name="conn_tray_failsafe_blocked" xml:space="preserve">
-    <value>Handaki halikuweza kubeba trafiki, kwa hivyo URnetwork ililizima. Kill switch imewashwa, kwa hivyo kompyuta hii inabaki imezuiwa na hakuna kinachovuja. Unganisha tena, au zima Kill switch kutoka kwenye menyu hii.</value>
-    <comment>Windows tray notification after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. "This menu" is the tray icon's menu.</comment>
+    <value>Handaki halikuweza kubeba trafiki, kwa hivyo URnetwork ililizima. Kill switch inazuilia trafiki, isipokuwa programu na tovuti ulizochagua kuepuka VPN. Unganisha tena, au uizime kwenye menyu hii.</value>
+    <comment>Windows tray notification after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. "This menu" is the tray icon's menu. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_tray_failsafe_stopped" xml:space="preserve">
     <value>Imetenganishwa (handaki limeshindwa)</value>

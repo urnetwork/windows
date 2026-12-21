@@ -908,7 +908,8 @@ void SettingsPage::BuildConnectionsSection(Panel const& host) {
                        L"traffic, a network change, or the URnetwork service "
                        L"stopping."));
   // The one thing the shipped note does not say, and the one thing that is not
-  // true of this feature: "nothing leaves" holds while idle, but NOT during a
+  // true of this feature: "traffic is held" (apart from the apps and sites the
+  // user chose to bypass, owner 2026-12-21) holds while idle, but NOT during a
   // connection attempt. The service opens a DNS hole to reach our servers, and
   // that hole cannot be scoped to us - Windows performs name lookups in the DNS
   // Client service, so the permit is address-scoped and every app on the device
@@ -917,11 +918,12 @@ void SettingsPage::BuildConnectionsSection(Panel const& host) {
   // traffic when disconnected" and is not told this has been told something
   // false about the seconds that matter most.
   Supporting(card, Adv("adv_kill_switch_dns_window",
-                       L"While it is on and nothing is connecting, nothing "
-                       L"leaves this device - name lookups included. During a "
+                       L"While it is on and nothing is connecting, traffic is "
+                       L"held, name lookups included. Only apps and sites you "
+                       L"chose to bypass can still connect. During a "
                        L"connection attempt, name lookups from any app on this "
                        L"device can leave in the clear so URnetwork can reach "
-                       L"its servers; everything else stays blocked."));
+                       L"its servers; everything else stays held."));
 
   TextBlock unused{nullptr};
   auto blockedButton = NavRow(card, Loc("blocked_locations_2"), unused);

@@ -324,8 +324,8 @@
     <comment>Settings, kill switch: Disconnect always restores the internet; the switch only covers drops the user did not ask for.</comment>
   </data>
   <data name="adv_kill_switch_dns_window" xml:space="preserve">
-    <value>Enquanto está ligado e nada está a ligar, nada sai deste dispositivo - nem as consultas de nomes. Durante uma tentativa de ligação, as consultas de nomes de qualquer app deste dispositivo podem sair sem cifra para que a URnetwork alcance os seus servidores; tudo o resto continua bloqueado.</value>
-    <comment>Settings, kill switch: what may leave the device while the switch is on, and the name-lookup window during a connection attempt.</comment>
+    <value>Enquanto estiver ativado e nada estiver a ligar-se, o tráfego fica retido, incluindo as consultas de nomes. Só as aplicações e os sites que escolheu para contornar a VPN ainda se podem ligar. Durante uma tentativa de ligação, as consultas de nomes de qualquer aplicação deste dispositivo podem sair sem encriptação para que a URnetwork alcance os seus servidores; todo o resto continua retido.</value>
+    <comment>Settings, kill switch: what may leave the device while the switch is on, and the name-lookup window during a connection attempt. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_note" xml:space="preserve">
     <value>Se o túnel cair inesperadamente, bloqueia o tráfego deste dispositivo em vez de o deixar sair sem proteção.</value>
@@ -336,12 +336,12 @@
     <comment>Kill switch: how to remove a block that is still in place when the device cannot reach the network; {command} is the shell command.</comment>
   </data>
   <data name="adv_kill_switch_state_armed" xml:space="preserve">
-    <value>Em vigor: nada além do tráfego da rede local sai deste dispositivo até ligar.</value>
-    <comment>Kill switch status: in force and armed, only local traffic leaves until connected.</comment>
+    <value>Em vigor: até ligar, só o tráfego da rede local e as aplicações e os sites que escolheu para contornar a VPN saem deste dispositivo.</value>
+    <comment>Kill switch status: in force and armed, only local traffic leaves until connected. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_state_connected" xml:space="preserve">
-    <value>Em vigor: se o túnel cair, o tráfego deste dispositivo é bloqueado em vez de sair sem proteção.</value>
-    <comment>Kill switch status: in force while connected, traffic is blocked if the tunnel drops.</comment>
+    <value>Em vigor: se o túnel cair, o tráfego fica retido em vez de sair sem proteção. Só as aplicações e os sites que escolheu para contornar a VPN ainda se podem ligar.</value>
+    <comment>Kill switch status: in force while connected, traffic is blocked if the tunnel drops. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_state_failed" xml:space="preserve">
     <value>O serviço de sistema URnetwork não conseguiu instalar o Kill switch, pelo que o tráfego não está a ser bloqueado.</value>
@@ -2009,12 +2009,12 @@ maneira certa</value>
     <comment>Windows and Linux Connect page reason line when connecting failed.</comment>
   </data>
   <data name="conn_failsafe_armed" xml:space="preserve">
-    <value>Se a URnetwork não responder em breve, a ligação é reiniciada automaticamente. O seu tráfego fica bloqueado até a ligação ser restabelecida.</value>
-    <comment>Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held).</comment>
+    <value>Se a URnetwork não responder em breve, a ligação é reiniciada automaticamente. Até a ligação ser restabelecida, o tráfego fica retido, exceto o das aplicações e sites que escolheu para contornar a VPN.</value>
+    <comment>Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held). Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_failsafe_blocked" xml:space="preserve">
-    <value>O túnel não conseguia transportar tráfego, por isso a URnetwork encerrou-o. O Kill switch está ativado, por isso nada sai deste computador até voltar a ligar ou desativar o Kill switch — não há fugas.</value>
-    <comment>Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked.</comment>
+    <value>O túnel não conseguia transportar tráfego, por isso a URnetwork encerrou-o. O Kill switch está ativado, por isso o tráfego fica retido até voltar a ligar ou desativar o Kill switch. Só as aplicações e os sites que escolheu para contornar a VPN ainda se podem ligar.</value>
+    <comment>Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_failsafe_restored" xml:space="preserve">
     <value>A URnetwork desligou-o para o manter online: o túnel estava ativo, mas nada passava. O seu tráfego sai agora normalmente e NÃO está protegido. Prima Ligar para tentar novamente.</value>
@@ -2045,8 +2045,8 @@ maneira certa</value>
     <comment>Windows and Linux Connect page reason line while the platform asks the app to slow down.</comment>
   </data>
   <data name="conn_traffic_blocked" xml:space="preserve">
-    <value>Nenhum fornecedor a funcionar neste momento — o seu tráfego está bloqueado, não exposto. Desligue para voltar à sua ligação normal.</value>
-    <comment>Windows and Linux Connect page line while connected but no provider carries traffic, with leak protection in force (on Linux, the kill switch's block floor).</comment>
+    <value>Nenhum fornecedor a funcionar neste momento — o seu tráfego está retido, não exposto, exceto o das aplicações e sites que escolheu para contornar a VPN. Desligue para voltar à sua ligação normal.</value>
+    <comment>Windows and Linux Connect page line while connected but no provider carries traffic, with leak protection in force (on Linux, the kill switch's block floor). Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_traffic_blocked_unprotected" xml:space="preserve">
     <value>Nenhum fornecedor a funcionar neste momento — o tráfego enviado para o túnel não chega a lado nenhum e a proteção contra fugas está desativada, por isso parte do tráfego pode contorná-la. Desligue para voltar à sua ligação normal.</value>
@@ -2065,8 +2065,8 @@ maneira certa</value>
     <comment>Windows tray tooltip while the tunnel is being stopped but its routes are still installed.</comment>
   </data>
   <data name="conn_tray_failsafe_blocked" xml:space="preserve">
-    <value>O túnel não conseguia transportar tráfego, por isso a URnetwork encerrou-o. O Kill switch está ativado, por isso este computador continua bloqueado e não há fugas. Volte a ligar ou desative o Kill switch neste menu.</value>
-    <comment>Windows tray notification after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. "This menu" is the tray icon's menu.</comment>
+    <value>O túnel não conseguia transportar tráfego, por isso a URnetwork encerrou-o. O Kill switch retém o tráfego, exceto o das aplicações e sites que escolheu para contornar a VPN. Volte a ligar ou desative-o neste menu.</value>
+    <comment>Windows tray notification after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. "This menu" is the tray icon's menu. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_tray_failsafe_stopped" xml:space="preserve">
     <value>Desligado (o túnel falhou)</value>
