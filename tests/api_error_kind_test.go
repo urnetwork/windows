@@ -254,7 +254,7 @@ func TestApiErrorKindSdkHeaderDeclaresTheClassifier(t *testing.T) {
 		}
 	}
 	if checked == 0 {
-		t.Skip("no sdk header at hand (set URNETWORK_SDK_INCLUDE)")
+		skipWithoutSdk(t, "no sdk header at hand (set URNETWORK_SDK_INCLUDE)")
 	}
 }
 

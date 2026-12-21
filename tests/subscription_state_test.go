@@ -91,16 +91,11 @@ func TestSubscriptionStateAgainstSdkHeader(t *testing.T) {
 	root := repositoryRoot(t)
 	sdkDir := subscriptionStateSdkHeaderDir(t, root)
 	if sdkDir == "" {
-		t.Skip("no urnetwork_sdk.hpp with the subscription state tracker (set URNETWORK_SDK_INCLUDE)")
+		skipWithoutSdk(t, "no urnetwork_sdk.hpp with the subscription state tracker (set URNETWORK_SDK_INCLUDE)")
 	}
-	jsonDir, found := jsonIncludeDir(root)
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
+	jsonDir := jsonIncludeDir(t, root)
 	extra := []string{"-DURNW_SUBSCRIPTION_STATE_TESTS_SDK", "-isystem", sdkDir}
-	if jsonDir != "" {
-		extra = append(extra, "-isystem", jsonDir)
-	}
+	extra = append(extra, "-isystem", jsonDir)
 	t.Logf("against %s", filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
 	runSubscriptionStateTests(t, buildSubscriptionStateTests(t, extra...))
 }

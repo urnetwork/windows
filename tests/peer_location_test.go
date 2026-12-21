@@ -64,17 +64,12 @@ func TestPeerLocationAgainstSdkHeader(t *testing.T) {
 	root := repositoryRoot(t)
 	sdkDir := vlessSdkHeaderDir(t, root)
 	if sdkDir == "" {
-		t.Skip("no current urnetwork_sdk.hpp (set URNETWORK_SDK_INCLUDE)")
+		skipWithoutSdk(t, "no current urnetwork_sdk.hpp (set URNETWORK_SDK_INCLUDE)")
 	}
-	jsonDir, found := jsonIncludeDir(root)
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
+	jsonDir := jsonIncludeDir(t, root)
 	// System includes: the generated wrapper does not build with -Wextra -Werror.
 	extra := []string{"-DURNW_PEER_LOCATION_TESTS_SDK", "-isystem", sdkDir}
-	if jsonDir != "" {
-		extra = append(extra, "-isystem", jsonDir)
-	}
+	extra = append(extra, "-isystem", jsonDir)
 	t.Logf("against %s", filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
 	runPeerLocationTests(t, buildPeerLocationTests(t, extra...))
 }

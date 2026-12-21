@@ -275,7 +275,7 @@ func TestLocalBypassAgreesWithTheSdk(t *testing.T) {
 	}
 	data, err := os.ReadFile(sdkFile)
 	if err != nil {
-		t.Skipf("no sdk tunnel_local_routes.go beside this repository (set URNETWORK_SDK_SOURCE): %v", err)
+		skipWithoutSdk(t, "no sdk tunnel_local_routes.go beside this repository (set URNETWORK_SDK_SOURCE): %v", err)
 	}
 	sdk := string(data)
 	sdkPrefixes := func(name string) []netip.Prefix {

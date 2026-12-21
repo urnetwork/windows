@@ -81,26 +81,21 @@ func TestSessionsPresentation(t *testing.T) {
 // session cap's code are the header's, and the cap's refusal reads as its
 // token through the header's result structs. The header is git-ignored
 // (fetch-deps unpacks it into app/third_party/urnetwork-sdk/<arch>;
-// URNETWORK_SDK_INCLUDE names another directory) and needs nlohmann/json, so
-// a host without them skips this, and so does a header from before the
-// session controller, the logout cause, the session groups or the account
-// sign-in cause.
+// URNETWORK_SDK_INCLUDE names another directory) and builds with the committed
+// nlohmann/json, so a host without the header skips this (strict mode fails
+// it), and so does a header from before the session controller, the logout
+// cause, the session groups or the account sign-in cause.
 func TestSessionsPresentationAgainstSdkHeader(t *testing.T) {
 	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := sessionsSdkHeaderDir(t, root)
 	if sdkDir == "" {
-		t.Skip("no urnetwork_sdk.hpp with the session view controller, its groups, the logout cause and the account sign-in cause (set URNETWORK_SDK_INCLUDE)")
+		skipWithoutSdk(t, "no urnetwork_sdk.hpp with the session view controller, its groups, the logout cause and the account sign-in cause (set URNETWORK_SDK_INCLUDE)")
 	}
-	jsonDir, found := jsonIncludeDir(root)
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
+	jsonDir := jsonIncludeDir(t, root)
 	// System includes: the generated wrapper does not build with -Wextra -Werror.
 	extra := []string{"-DURNW_SESSIONS_TESTS_SDK", "-isystem", sdkDir}
-	if jsonDir != "" {
-		extra = append(extra, "-isystem", jsonDir)
-	}
+	extra = append(extra, "-isystem", jsonDir)
 	t.Logf("against %s", filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
 	runSessionsTests(t, buildSessionsTests(t, extra...))
 

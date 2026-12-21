@@ -58,25 +58,20 @@ func TestDeveloperExitPresentation(t *testing.T) {
 // instantiated with urnet::Exit and an exit parsed through the header's json
 // carries the generation under the name the sdk writes. The header is
 // git-ignored (fetch-deps unpacks it into app/third_party/urnetwork-sdk/<arch>;
-// URNETWORK_SDK_INCLUDE names another directory) and needs nlohmann/json, so a
-// host without them skips this, and so does a copy from before the sdk carried
-// the generation.
+// URNETWORK_SDK_INCLUDE names another directory) and builds with the committed
+// nlohmann/json, so a host without the header skips this (strict mode fails
+// it), and so does a copy from before the sdk carried the generation.
 func TestDeveloperExitPresentationAgainstSdkHeader(t *testing.T) {
 	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := developerExitSdkHeaderDir(t, root)
 	if sdkDir == "" {
-		t.Skip("no urnetwork_sdk.hpp whose Exit carries ProviderSecurityPolicyGeneration (set URNETWORK_SDK_INCLUDE)")
+		skipWithoutSdk(t, "no urnetwork_sdk.hpp whose Exit carries ProviderSecurityPolicyGeneration (set URNETWORK_SDK_INCLUDE)")
 	}
-	jsonDir, found := jsonIncludeDir(root)
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
+	jsonDir := jsonIncludeDir(t, root)
 	// System includes: the generated wrapper does not build with -Wextra -Werror.
 	extra := []string{"-DURNW_DEVELOPER_EXIT_TESTS_SDK", "-isystem", sdkDir}
-	if jsonDir != "" {
-		extra = append(extra, "-isystem", jsonDir)
-	}
+	extra = append(extra, "-isystem", jsonDir)
 	t.Logf("against %s", filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
 	runDeveloperExitTests(t, buildDeveloperExitTests(t, extra...))
 }

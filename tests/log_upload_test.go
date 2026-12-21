@@ -27,8 +27,9 @@ var logUploadHeaderDirs = map[string]string{
 // Builds the log upload harness against copies of the headers it includes
 // (Common/LogUpload.h, Common/Protocol.h with the ProvideLifecycle.h it
 // includes, and App/FeedbackLogUpload.h) in an isolated include directory, so
-// `mutate`, when set, can rewrite one of them for a negative control. Skips
-// without nlohmann/json, as the provide protocol harness does.
+// `mutate`, when set, can rewrite one of them for a negative control. It
+// builds with the committed nlohmann/json, as the provide protocol harness
+// does.
 func logUploadTestProgram(t *testing.T, mutate map[string]func(string) string) string {
 	t.Helper()
 	compiler, err := exec.LookPath("c++")

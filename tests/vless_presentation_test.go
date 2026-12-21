@@ -59,26 +59,22 @@ func TestVlessPresentation(t *testing.T) {
 // The same spec built against the generated SDK header, so the mapping and the
 // stored-values reading are instantiated with urnet::VlessSettings,
 // urnet::NetworkSpaceKey and urnet::NetworkSpaceValues, and a space export's
-// stored values are read through the header's json conversions. The header is git-ignored (fetch-deps
-// unpacks it into app/third_party/urnetwork-sdk/<arch>; URNETWORK_SDK_INCLUDE
-// names another directory) and needs nlohmann/json, so a host without them
-// skips this, and so does a stale copy from before the VLESS API.
+// stored values are read through the header's json conversions. The header is
+// git-ignored (fetch-deps unpacks it into app/third_party/urnetwork-sdk/<arch>;
+// URNETWORK_SDK_INCLUDE names another directory) and builds with the committed
+// nlohmann/json, so a host without the header skips this (strict mode fails
+// it), and so does a stale copy from before the VLESS API.
 func TestVlessPresentationAgainstSdkHeader(t *testing.T) {
 	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := vlessSdkHeaderDir(t, root)
 	if sdkDir == "" {
-		t.Skip("no urnetwork_sdk.hpp with the VLESS API (set URNETWORK_SDK_INCLUDE)")
+		skipWithoutSdk(t, "no urnetwork_sdk.hpp with the VLESS API (set URNETWORK_SDK_INCLUDE)")
 	}
-	jsonDir, found := jsonIncludeDir(root)
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
+	jsonDir := jsonIncludeDir(t, root)
 	// System includes: the generated wrapper does not build with -Wextra -Werror.
 	extra := []string{"-DURNW_VLESS_TESTS_SDK", "-isystem", sdkDir}
-	if jsonDir != "" {
-		extra = append(extra, "-isystem", jsonDir)
-	}
+	extra = append(extra, "-isystem", jsonDir)
 	t.Logf("against %s", filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
 	runVlessPresentationTests(t, buildVlessPresentationTests(t, extra...))
 }
@@ -114,29 +110,17 @@ func vlessSdkHeaderDir(t *testing.T, root string) string {
 	return ""
 }
 
-// The directory to add for nlohmann/json.hpp: "" when the compiler already
-// searches it (adding /usr/include as a system directory breaks libc++'s
-// include_next), and found=false when there is none.
-func jsonIncludeDir(root string) (dir string, found bool) {
-	candidates := []string{}
-	if explicit := os.Getenv("URNETWORK_JSON_INCLUDE"); explicit != "" {
-		candidates = append(candidates, explicit)
+// The directory to add for nlohmann/json.hpp: the committed copy under
+// app/third_party/vendor-include, json.hpp 3.12.0, the bytes the app builds
+// with (app/third_party/README.md). It is part of the checkout, so a missing
+// one is a failure, never a skip.
+func jsonIncludeDir(t *testing.T, root string) string {
+	t.Helper()
+	dir := filepath.Join(root, "app", "third_party", "vendor-include")
+	if _, err := os.Stat(filepath.Join(dir, "nlohmann", "json.hpp")); err != nil {
+		t.Fatalf("the committed nlohmann/json.hpp is missing: %v", err)
 	}
-	candidates = append(candidates,
-		filepath.Join(root, "app", "third_party", "vendor-include"),
-		"/opt/homebrew/include",
-		"/usr/local/include",
-		"/usr/include")
-	for _, candidate := range candidates {
-		if _, err := os.Stat(filepath.Join(candidate, "nlohmann", "json.hpp")); err != nil {
-			continue
-		}
-		if candidate == "/usr/include" {
-			return "", true
-		}
-		return candidate, true
-	}
-	return "", false
+	return dir
 }
 
 // The sheet, its two doors and SdkHost's half cannot be built off Windows, so

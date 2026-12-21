@@ -114,6 +114,6 @@ func sdkHeaderWith(t *testing.T, marker string) string {
 			return string(data)
 		}
 	}
-	t.Skipf("no urnetwork_sdk.hpp with %s (set URNETWORK_SDK_INCLUDE)", marker)
+	skipWithoutSdk(t, "no urnetwork_sdk.hpp with %s (set URNETWORK_SDK_INCLUDE)", marker)
 	return ""
 }

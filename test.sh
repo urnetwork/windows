@@ -48,6 +48,15 @@ positive_count() {
   printf '%s' "$1"
 }
 
+# The tests that build against the sdk's generated urnetwork_sdk.hpp read the
+# sdk checkout beside this one (its committed cgo/include), and in strict mode
+# a missing sdk input fails the test instead of skipping it. A caller's own
+# URNETWORK_SDK_INCLUDE or URNETWORK_WINDOWS_TESTS_STRICT=0 still wins.
+if [ -z "${URNETWORK_SDK_INCLUDE:-}" ] && [ -d "$root/sdk/cgo/include" ]; then
+  export URNETWORK_SDK_INCLUDE="$root/sdk/cgo/include"
+fi
+export URNETWORK_WINDOWS_TESTS_STRICT="${URNETWORK_WINDOWS_TESTS_STRICT:-1}"
+
 # The complete C++ specification and mutation census shares one package alarm.
 # Declare its aggregate budget and one compiler slot per CPU the suite is
 # granted: GOMAXPROCS when it is set (RUN-ALL sets it to the suite's share of

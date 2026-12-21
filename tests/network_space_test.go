@@ -97,24 +97,20 @@ func TestNetworkSpaceRejectsLegacyHost(t *testing.T) {
 // through them by the header's own json conversions, every value a user saves
 // in a space kept. The header is git-ignored (fetch-deps unpacks it into
 // app/third_party/urnetwork-sdk/<arch>; URNETWORK_SDK_INCLUDE names another
-// directory) and needs nlohmann/json, so a host without them skips this, and so
-// does a copy from before the extender reset id the export carries.
+// directory) and builds with the committed nlohmann/json, so a host without the
+// header skips this (strict mode fails it), and so does a copy from before the
+// extender reset id the export carries.
 func TestNetworkSpaceValuesAgainstSdkHeader(t *testing.T) {
 	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := sdkHeaderDirWith(t, root, "extender_reset_id")
 	if sdkDir == "" {
-		t.Skip("no urnetwork_sdk.hpp with the extender reset id (set URNETWORK_SDK_INCLUDE)")
+		skipWithoutSdk(t, "no urnetwork_sdk.hpp with the extender reset id (set URNETWORK_SDK_INCLUDE)")
 	}
-	jsonDir, found := jsonIncludeDir(root)
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
+	jsonDir := jsonIncludeDir(t, root)
 	// System includes: the generated wrapper does not build with -Wextra -Werror.
 	extra := []string{"-DURNW_NETWORK_SPACE_TESTS_SDK", "-isystem", sdkDir}
-	if jsonDir != "" {
-		extra = append(extra, "-isystem", jsonDir)
-	}
+	extra = append(extra, "-isystem", jsonDir)
 	t.Logf("against %s", filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
 	program := networkSpaceTestProgram(t, nil, extra...)
 	if output, err := exec.Command(program).CombinedOutput(); err != nil {

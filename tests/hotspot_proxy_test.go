@@ -66,25 +66,20 @@ func TestHotspotProxyPresentation(t *testing.T) {
 // json, with the mirrored ids held to the header's, and the calls SdkHost.cpp
 // makes on the sheet's ProxyViewController and the session's device compiled
 // against the header (SdkHostCalls; SdkHost cannot be built off Windows). The
-// header is git-ignored (URNETWORK_SDK_INCLUDE names a directory) and needs
-// nlohmann/json, so a host without them skips this, and so does a copy from
-// before the proxy's devices.
+// header is git-ignored (URNETWORK_SDK_INCLUDE names a directory) and builds
+// with the committed nlohmann/json, so a host without the header skips this
+// (strict mode fails it), and so does a copy from before the proxy's devices.
 func TestHotspotProxyPresentationAgainstSdkHeader(t *testing.T) {
 	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := sdkHeaderDirWith(t, root, "class ProxyViewController final")
 	if sdkDir == "" {
-		t.Skip("no urnetwork_sdk.hpp with the hotspot proxy's devices (set URNETWORK_SDK_INCLUDE)")
+		skipWithoutSdk(t, "no urnetwork_sdk.hpp with the hotspot proxy's devices (set URNETWORK_SDK_INCLUDE)")
 	}
-	jsonDir, found := jsonIncludeDir(root)
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
+	jsonDir := jsonIncludeDir(t, root)
 	// System includes: the generated wrapper does not build with -Wextra -Werror.
 	extra := []string{"-DURNW_HOTSPOT_PROXY_TESTS_SDK", "-isystem", sdkDir}
-	if jsonDir != "" {
-		extra = append(extra, "-isystem", jsonDir)
-	}
+	extra = append(extra, "-isystem", jsonDir)
 	t.Logf("against %s", filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
 	runHotspotProxyTests(t, buildHotspotProxyTests(t, extra...))
 }

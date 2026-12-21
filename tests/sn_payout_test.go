@@ -124,30 +124,25 @@ func TestSnPayoutLine(t *testing.T) {
 // instantiates snpayout::LedgerAccountFrom with urnet::SnLedgerAccount,
 // snpayout::UnavailablePoolsFrom with its unavailable pools,
 // snpayout::LedgerClaimCallbackFor with urnet::SnLedgerClaimCallback,
-// snpayout::CtfWinsReadFrom with urnet::SnCtfClientResult (its unclaimed wins) and
-// snpayout::RelayAccountsFrom with urnet::SnClaimStatusResult, and the claim
-// sheet snpayout::RelayAccountsFrom too, so the spec builds each with the
-// header's own types and reads the json the device answers with. The header
-// is git-ignored (fetch-deps unpacks it into app/third_party/urnetwork-sdk/<arch>;
-// URNETWORK_SDK_INCLUDE names another directory) and needs nlohmann/json, so a
-// host without them skips this, and so does a copy from before the sdk's
-// unclaimed wins (sdk-ctf-v2).
+// snpayout::CtfWinsReadFrom with urnet::SnCtfClientResult (its unclaimed wins)
+// and snpayout::RelayAccountsFrom with urnet::SnClaimStatusResult, and the
+// claim sheet snpayout::RelayAccountsFrom too, so the spec builds each with the
+// header's own types and reads the json the device answers with. The header is
+// git-ignored (fetch-deps unpacks it into app/third_party/urnetwork-sdk/<arch>;
+// URNETWORK_SDK_INCLUDE names another directory) and builds with the committed
+// nlohmann/json, so a host without the header skips this (strict mode fails
+// it), and so does a copy from before the sdk's unclaimed wins (sdk-ctf-v2).
 func TestSnPayoutAgainstSdkHeader(t *testing.T) {
 	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := sdkHeaderDirWith(t, root, "unclaimed_wins")
 	if sdkDir == "" {
-		t.Skip("no urnetwork_sdk.hpp with capture the flag's unclaimed wins (set URNETWORK_SDK_INCLUDE)")
+		skipWithoutSdk(t, "no urnetwork_sdk.hpp with capture the flag's unclaimed wins (set URNETWORK_SDK_INCLUDE)")
 	}
-	jsonDir, found := jsonIncludeDir(root)
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
+	jsonDir := jsonIncludeDir(t, root)
 	// System includes: the generated wrapper does not build with -Wextra -Werror.
 	extra := []string{"-DURNW_SN_PAYOUT_TESTS_SDK", "-isystem", sdkDir}
-	if jsonDir != "" {
-		extra = append(extra, "-isystem", jsonDir)
-	}
+	extra = append(extra, "-isystem", jsonDir)
 	t.Logf("against %s", filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
 	runSnPayoutTests(t, buildSnPayoutTests(t, extra...))
 }

@@ -12,7 +12,8 @@ import (
 
 // The release list and last-result.json readers (Common/ReleaseJson.h and
 // Common/UpdateResultJson.h), compiled and run by app/tools/update-json-tests.cpp.
-// Skips without nlohmann/json, as the provide protocol harness does.
+// It builds with the committed nlohmann/json, as the provide protocol harness
+// does.
 
 // The Common headers the program includes.
 var updateJsonHeaders = []string{

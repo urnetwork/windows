@@ -1483,10 +1483,7 @@ int main(int, char** argv) {
 func TestAppPrefsSavesDoNotLoseEachOther(t *testing.T) {
 	t.Parallel()
 	root := repositoryRoot(t)
-	jsonDir, found := jsonIncludeDir(root)
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
+	jsonDir := jsonIncludeDir(t, root)
 	data, err := os.ReadFile(filepath.Join(root, "app", "src", "Common", "Paths.cpp"))
 	if err != nil {
 		t.Fatal(err)
@@ -1499,10 +1496,7 @@ func TestAppPrefsSavesDoNotLoseEachOther(t *testing.T) {
 	for _, signature := range []string{"nlohmann::json LoadAppPrefs() {", "void SaveAppPref(const char* key, const nlohmann::json& value) {"} {
 		definitions = append(definitions, definitionBody(t, "Paths.cpp", paths, signature))
 	}
-	extra := []string{}
-	if jsonDir != "" {
-		extra = append(extra, "-isystem", jsonDir)
-	}
+	extra := []string{"-isystem", jsonDir}
 	run := func(definitions []string) (string, error) {
 		return runUiWaitFixture(t, "app-prefs-lock",
 			fillFixture(appPrefsLockFixture, map[string]string{"/*definitions*/": strings.Join(definitions, "\n")}), extra...)

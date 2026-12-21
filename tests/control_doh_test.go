@@ -249,7 +249,7 @@ func TestControlDohMatchesTheSdkHeader(t *testing.T) {
 	root := repositoryRoot(t)
 	dir := sdkHeaderDirWith(t, root, "setControlDohUrls(")
 	if dir == "" {
-		t.Skip("no urnetwork_sdk.hpp with the bootstrap DoH servers (set URNETWORK_SDK_INCLUDE)")
+		skipWithoutSdk(t, "no urnetwork_sdk.hpp with the bootstrap DoH servers (set URNETWORK_SDK_INCLUDE)")
 	}
 	data, err := os.ReadFile(filepath.Join(dir, "urnetwork_sdk.hpp"))
 	if err != nil {

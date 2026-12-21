@@ -18,8 +18,8 @@ import (
 // App/Top200Binding.h, run as a C++ spec (app/tools/top200-sign-tests.cpp)
 // against sn's fleet_sign_test.go vector; the sheet, the card's button and the
 // urnetwork://top200/sign link cannot be built off Windows, so what they must
-// keep doing is checked on their source. Skips without nlohmann/json, as the
-// other readers of JSON do.
+// keep doing is checked on their source. It builds with the committed
+// nlohmann/json, as the other readers of JSON do.
 
 // Compile the spec against App/Top200Binding.h. `mutate`, when set, rewrites a
 // copy of the header for a negative control.

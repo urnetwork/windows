@@ -62,29 +62,25 @@ func TestApiKeysPresentation(t *testing.T) {
 }
 
 // The same spec with the readers run on the generated header's result types,
-// and the page's three calls made through the generated Api over a fake of
-// the C ABI functions it calls: the JSON the wrapper sends (the trimmed name,
-// the key's id) and the JSON the sdk answers with, as Go writes it, read the
-// way the page reads it. The header is git-ignored (fetch-deps unpacks it into
+// and the page's three calls made through the generated Api over a fake of the
+// C ABI functions it calls: the JSON the wrapper sends (the trimmed name, the
+// key's id) and the JSON the sdk answers with, as Go writes it, read the way
+// the page reads it. The header is git-ignored (fetch-deps unpacks it into
 // app/third_party/urnetwork-sdk/<arch>; URNETWORK_SDK_INCLUDE names another
-// directory) and needs nlohmann/json, so a host without them skips this, and
-// so does a header from before the API key calls.
+// directory) and builds with the committed nlohmann/json, so a host without
+// the header skips this (strict mode fails it), and so does a header from
+// before the API key calls.
 func TestApiKeysPresentationAgainstSdkHeader(t *testing.T) {
 	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := apiKeysSdkHeaderDir(t, root)
 	if sdkDir == "" {
-		t.Skip("no urnetwork_sdk.hpp with the API key calls (set URNETWORK_SDK_INCLUDE)")
+		skipWithoutSdk(t, "no urnetwork_sdk.hpp with the API key calls (set URNETWORK_SDK_INCLUDE)")
 	}
-	jsonDir, found := jsonIncludeDir(root)
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
+	jsonDir := jsonIncludeDir(t, root)
 	// System includes: the generated wrapper does not build with -Wextra -Werror.
 	extra := []string{"-DURNW_API_KEYS_TESTS_SDK", "-isystem", sdkDir}
-	if jsonDir != "" {
-		extra = append(extra, "-isystem", jsonDir)
-	}
+	extra = append(extra, "-isystem", jsonDir)
 	t.Logf("against %s", filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
 	runApiKeysTests(t, buildApiKeysTests(t, extra...))
 

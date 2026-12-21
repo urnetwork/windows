@@ -198,18 +198,11 @@ func TestProvideLifecycleRejectsNeverLeavingTheProvider(t *testing.T) {
 	}, "step: a running provider is stopped")
 }
 
-// The wire spec needs nlohmann/json, like the service and the app; a host
-// without it skips (set URNETWORK_JSON_INCLUDE).
+// The wire spec needs nlohmann/json, like the service and the app: the
+// committed copy (app/third_party/vendor-include).
 func provideJsonFlags(t *testing.T) []string {
 	t.Helper()
-	jsonDir, found := jsonIncludeDir(repositoryRoot(t))
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
-	if jsonDir == "" {
-		return nil
-	}
-	return []string{"-isystem", jsonDir}
+	return []string{"-isystem", jsonIncludeDir(t, repositoryRoot(t))}
 }
 
 // Execute the wire spec: the verbs, the request, the status fields and an older
@@ -270,7 +263,7 @@ func TestProvideProtocolAgainstSdkHeader(t *testing.T) {
 	root := repositoryRoot(t)
 	sdkDir := providerStatusSdkHeaderDir(t, root)
 	if sdkDir == "" {
-		t.Skip("no urnetwork_sdk.hpp with the provider status API (set URNETWORK_SDK_INCLUDE)")
+		skipWithoutSdk(t, "no urnetwork_sdk.hpp with the provider status API (set URNETWORK_SDK_INCLUDE)")
 	}
 	// System includes: the generated wrapper does not build with -Wextra -Werror.
 	extra := append([]string{"-DURNW_PROVIDE_PROTOCOL_TESTS_SDK", "-isystem", sdkDir},

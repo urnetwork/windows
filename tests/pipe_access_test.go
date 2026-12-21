@@ -51,14 +51,7 @@ func pipeTestProgram(t *testing.T, harness string, headerMutations map[string]fu
 
 func pipeJsonFlags(t *testing.T) []string {
 	t.Helper()
-	jsonDir, found := jsonIncludeDir(repositoryRoot(t))
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
-	if jsonDir == "" {
-		return nil
-	}
-	return []string{"-isystem", jsonDir}
+	return []string{"-isystem", jsonIncludeDir(t, repositoryRoot(t))}
 }
 
 func requirePipeSpecFailure(t *testing.T, harness string, headerMutations map[string]func(string) string,

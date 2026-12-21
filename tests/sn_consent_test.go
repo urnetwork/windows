@@ -166,17 +166,18 @@ func TestSnConsentPanelCatchesEachRegression(t *testing.T) {
 // and snconsent::ChallengeFrom with urnet::SnNetworkConsentChallengeResult, so
 // the spec builds both with the header's own types, reads each from the json
 // shapes of CONSENT.md §9 through the header's conversions, and compares the
-// refusal codes with the header's. The calls the app makes are the header's,
-// as the app makes them, and its consent purpose is the SDK's. The header is
+// refusal codes with the header's. The calls the app makes are the header's, as
+// the app makes them, and its consent purpose is the SDK's. The header is
 // git-ignored (fetch-deps unpacks it into app/third_party/urnetwork-sdk/<arch>;
-// URNETWORK_SDK_INCLUDE names another directory) and needs nlohmann/json, so a
-// host without them skips this, and so does a copy from before the consent.
+// URNETWORK_SDK_INCLUDE names another directory) and builds with the committed
+// nlohmann/json, so a host without the header skips this (strict mode fails
+// it), and so does a copy from before the consent.
 func TestSnConsentAgainstSdkHeader(t *testing.T) {
 	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := sdkHeaderDirWith(t, root, "SnNetworkConsentStatus")
 	if sdkDir == "" {
-		t.Skip("no urnetwork_sdk.hpp with the network consent (set URNETWORK_SDK_INCLUDE)")
+		skipWithoutSdk(t, "no urnetwork_sdk.hpp with the network consent (set URNETWORK_SDK_INCLUDE)")
 	}
 	header, err := os.ReadFile(filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
 	if err != nil {
@@ -199,15 +200,10 @@ func TestSnConsentAgainstSdkHeader(t *testing.T) {
 	if !strings.Contains(readAppSource(t, "BittensorWalletFlow.h"), `inline constexpr std::string_view kPurposeConsent = "consent";`) {
 		t.Error("BittensorWalletFlow.h: the consent purpose is not the sdk's")
 	}
-	jsonDir, found := jsonIncludeDir(root)
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
+	jsonDir := jsonIncludeDir(t, root)
 	// System includes: the generated wrapper does not build with -Wextra -Werror.
 	extra := []string{"-DURNW_SN_CONSENT_TESTS_SDK", "-isystem", sdkDir}
-	if jsonDir != "" {
-		extra = append(extra, "-isystem", jsonDir)
-	}
+	extra = append(extra, "-isystem", jsonDir)
 	t.Logf("against %s", filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
 	program := buildSnConsentTests(t, nil, extra...)
 	if output, err := exec.Command(program).CombinedOutput(); err != nil {

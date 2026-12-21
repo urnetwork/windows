@@ -195,7 +195,7 @@ func TestBittensorBridgeCodesMatchTheSdkHeader(t *testing.T) {
 		}
 	}
 	if headerSource == "" {
-		t.Skip("no urnetwork_sdk.hpp with the Bittensor bridge codes (set URNETWORK_SDK_INCLUDE)")
+		skipWithoutSdk(t, "no urnetwork_sdk.hpp with the Bittensor bridge codes (set URNETWORK_SDK_INCLUDE)")
 	}
 	if !strings.Contains(headerSource, "std::string BridgeErrorCode{};") {
 		t.Error("urnetwork_sdk.hpp: BittensorWalletResult has no BridgeErrorCode")

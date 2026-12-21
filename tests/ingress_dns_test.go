@@ -102,7 +102,7 @@ func TestIngressDnsAgainstSdkHeader(t *testing.T) {
 	root := repositoryRoot(t)
 	sdkDir := sdkHeaderDirWith(t, root, "setIngressCountryCode(")
 	if sdkDir == "" {
-		t.Skip("no urnetwork_sdk.hpp with the connection region (set URNETWORK_SDK_INCLUDE)")
+		skipWithoutSdk(t, "no urnetwork_sdk.hpp with the connection region (set URNETWORK_SDK_INCLUDE)")
 	}
 	data, err := os.ReadFile(filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
 	if err != nil {

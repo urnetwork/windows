@@ -205,14 +205,15 @@ func TestBittensorKeyPresentationCatchesEachRegression(t *testing.T) {
 // card, the screen and the claim status the views read as the header's types.
 // The header is git-ignored (fetch-deps unpacks it into
 // app/third_party/urnetwork-sdk/<arch>; URNETWORK_SDK_INCLUDE names another
-// directory) and needs nlohmann/json, so a host without them skips this, and so
-// does a copy from before the claim status's TAO figures.
+// directory) and builds with the committed nlohmann/json, so a host without the
+// header skips this (strict mode fails it), and so does a copy from before the
+// claim status's TAO figures.
 func TestBittensorKeyAgainstSdkHeader(t *testing.T) {
 	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := sdkHeaderDirWith(t, root, "pays_key_on_this_device")
 	if sdkDir == "" {
-		t.Skip("no urnetwork_sdk.hpp with the one-tap key's flow and the claim relay (set URNETWORK_SDK_INCLUDE)")
+		skipWithoutSdk(t, "no urnetwork_sdk.hpp with the one-tap key's flow and the claim relay (set URNETWORK_SDK_INCLUDE)")
 	}
 	header, err := os.ReadFile(filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
 	if err != nil {
@@ -252,15 +253,10 @@ func TestBittensorKeyAgainstSdkHeader(t *testing.T) {
 			t.Errorf("urnetwork_sdk.hpp: missing %s", want)
 		}
 	}
-	jsonDir, found := jsonIncludeDir(root)
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
+	jsonDir := jsonIncludeDir(t, root)
 	// System includes: the generated wrapper does not build with -Wextra -Werror.
 	extra := []string{"-DURNW_BITTENSOR_KEY_TESTS_SDK", "-isystem", sdkDir}
-	if jsonDir != "" {
-		extra = append(extra, "-isystem", jsonDir)
-	}
+	extra = append(extra, "-isystem", jsonDir)
 	t.Logf("against %s", filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
 	program := buildBittensorKeyTests(t, "", nil, extra...)
 	if output, err := exec.Command(program).CombinedOutput(); err != nil {

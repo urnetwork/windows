@@ -131,16 +131,11 @@ func TestCryptoPayAgainstSdkHeader(t *testing.T) {
 	root := repositoryRoot(t)
 	sdkDir := cryptoPaySdkHeaderDir(t, root)
 	if sdkDir == "" {
-		t.Skip("no urnetwork_sdk.hpp with the crypto-pay surface (set URNETWORK_SDK_INCLUDE)")
+		skipWithoutSdk(t, "no urnetwork_sdk.hpp with the crypto-pay surface (set URNETWORK_SDK_INCLUDE)")
 	}
-	jsonDir, found := jsonIncludeDir(root)
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
+	jsonDir := jsonIncludeDir(t, root)
 	extra := []string{"-DURNW_CRYPTO_PAY_TESTS_SDK", "-isystem", sdkDir}
-	if jsonDir != "" {
-		extra = append(extra, "-isystem", jsonDir)
-	}
+	extra = append(extra, "-isystem", jsonDir)
 	t.Logf("against %s", filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
 	runCryptoPayTests(t, buildCryptoPayTests(t, extra...))
 }
@@ -1318,7 +1313,7 @@ func TestCryptoPayAgreesWithTheSdk(t *testing.T) {
 	}
 	data, err := os.ReadFile(sdkFile)
 	if err != nil {
-		t.Skipf("no sdk crypto_pay.go beside this repository (set URNETWORK_SDK_SOURCE): %v", err)
+		skipWithoutSdk(t, "no sdk crypto_pay.go beside this repository (set URNETWORK_SDK_SOURCE): %v", err)
 	}
 	sdk := string(data)
 

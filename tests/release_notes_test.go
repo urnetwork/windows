@@ -15,8 +15,8 @@ import (
 // ships beside the exe, and Settings' App version row opens it.
 
 // Compile and execute the spec (app/tools/release-notes-tests.cpp), whose last
-// case reads the shipped Assets/ReleaseNotes.json. Skips without
-// nlohmann/json, as the other readers of JSON do.
+// case reads the shipped Assets/ReleaseNotes.json. It builds with the
+// committed nlohmann/json, as the other readers of JSON do.
 func TestReleaseNotes(t *testing.T) {
 	t.Parallel()
 	compiler, err := exec.LookPath("c++")

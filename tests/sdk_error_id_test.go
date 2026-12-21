@@ -105,7 +105,7 @@ func TestSdkInternalErrorIdIsTheSdkHeaders(t *testing.T) {
 	root := repositoryRoot(t)
 	dir := sdkHeaderDirWith(t, root, "ErrorIdInternal")
 	if dir == "" {
-		t.Skip("no urnetwork_sdk.hpp with the internal error id (set URNETWORK_SDK_INCLUDE)")
+		skipWithoutSdk(t, "no urnetwork_sdk.hpp with the internal error id (set URNETWORK_SDK_INCLUDE)")
 	}
 	data, err := os.ReadFile(filepath.Join(dir, "urnetwork_sdk.h"))
 	if err != nil {
