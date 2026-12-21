@@ -57,6 +57,7 @@
     <ClCompile Include="NetworkConfig.cpp" />
     <ClCompile Include="EgressMonitor.cpp" />
     <ClCompile Include="SplitTunnelClient.cpp" />
+    <ClCompile Include="SplitConnections.cpp" />
     <ClCompile Include="WfpPolicy.cpp" />
     <ClCompile Include="WindowTrace.cpp" />
     <ClCompile Include="FlowOwner.cpp" />
@@ -84,6 +85,8 @@
     <ClInclude Include="NetPolicy.h" />
     <ClInclude Include="EgressMonitor.h" />
     <ClInclude Include="SplitTunnelClient.h" />
+    <ClInclude Include="SplitRules.h" />
+    <ClInclude Include="SplitConnections.h" />
     <ClInclude Include="WfpPolicy.h" />
     <ClInclude Include="WindowTrace.h" />
     <ClInclude Include="FlowOwner.h" />

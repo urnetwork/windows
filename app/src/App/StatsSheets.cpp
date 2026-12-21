@@ -1021,11 +1021,22 @@ void SplitRulesSheet::RenderRules() {
     Grid::SetColumn(flow, 0);
     row.Children().Append(flow);
 
-    // Local = bypassed the tunnel: amber, matching the Activity feed's verdict
-    // dots (green there means tunnelled/protected, never bypassed).
-    auto chip = MakeChip(Loc("local"), colors::kUrAmber, true);
-    Grid::SetColumn(chip, 1);
-    row.Children().Append(chip);
+    // What the rule does (SplitRuleBadges.h): Local around the tunnel in
+    // amber, matching the Activity feed's verdict dots (green there means
+    // tunnelled/protected, never bypassed), the tunnel and Allowed in green,
+    // Blocked in red. Before, every rule read "Local".
+    StackPanel badges;
+    badges.Orientation(Orientation::Horizontal);
+    badges.Spacing(4);
+    badges.VerticalAlignment(VerticalAlignment::Center);
+    for (const auto& badge : SplitRuleBadges(rule.facts)) {
+      const auto color = badge.tone == SplitRuleTone::Bypass ? colors::kUrAmber
+                         : badge.tone == SplitRuleTone::Block ? colors::kUrCoral
+                                                              : colors::kUrGreen;
+      badges.Children().Append(MakeChip(Loc(badge.key), color, true));
+    }
+    Grid::SetColumn(badges, 1);
+    row.Children().Append(badges);
 
     Button remove = MakeSubtleButton(L"✕");
     remove.FontSize(11);

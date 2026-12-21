@@ -618,21 +618,23 @@ void TestFilterSet() {
         "a connected DUAL-STACK tunnel keeps the IPv6 floor: the tun is the only "
         "v6 path, exactly as it is the only v4 path");
 
-  // The legacy v4-only tunnel (an SDK reporting no v6 address): Connected
-  // leaves IPv6 on the underlying network, as every release before dual-stack
-  // did, and advertises no v6 tunnel path at all. Its v6 LAN permit, which
-  // every state carries, changes nothing there: there is no v6 floor to lift
-  // it through.
+  // The v4-only tunnel (an SDK reporting no v6 address): Connected keeps the
+  // IPv6 floor with no tun lifted through it, so IPv6 fails at once rather
+  // than leaving around a tunnel that carries only IPv4 (owner, 2026-12-21:
+  // IPv6 inside the tunnel). The v6 LAN permit lifts the local ranges through
+  // it, as in every state. Before, Connected left IPv6 on the underlying
+  // network for every program.
   WfpConfig legacy = cfg;
   legacy.tunnel_ipv6 = false;
   legacy.tunnel_resolvers_v6.clear();
   const Specs connectedLegacy = BuildFilterSet(WfpState::Connected, legacy);
-  Check(!HasName(connectedLegacy, "urnetwork-block-all-v6-out") &&
-            !HasName(connectedLegacy, "urnetwork-block-all-v6-in") &&
+  Check(HasName(connectedLegacy, "urnetwork-block-all-v6-out") &&
+            HasName(connectedLegacy, "urnetwork-block-all-v6-in") &&
+            HasName(connectedLegacy, "urnetwork-permit-lan-v6-out") &&
             !HasName(connectedLegacy, "urnetwork-permit-tun-v6") &&
             !HasName(connectedLegacy, "urnetwork-permit-dns-tunnel-resolver-v6"),
-        "a connected v4-only tunnel does not capture or blackhole IPv6; it "
-        "remains on the underlying network outside the IPv4-only Wintun interface");
+        "a connected v4-only tunnel keeps the IPv6 floor, with the LAN lifted "
+        "through it and no tun: no IPv6 leaves around the IPv4-only tunnel");
   {
     // tunnel_ipv6 is the whole gate: v6 resolvers on a v4-only tun emit
     // nothing (NetworkConfig refuses that configuration upstream anyway)
@@ -799,10 +801,6 @@ void TestFilterSet() {
   // of Armed with NO exception. Any name present in Armed but absent from
   // Connected would be a transition window where the policy is briefly weaker
   // in the direction that breaks the machine.
-  const auto isDisconnectedIpv6Floor = [](const std::string& name) {
-    return name == "urnetwork-block-all-v6-out" ||
-           name == "urnetwork-block-all-v6-in";
-  };
   std::set<std::string> connectedNames;
   for (const auto& f : connected) connectedNames.insert(f.name);
   bool superset = true;
@@ -843,29 +841,18 @@ void TestFilterSet() {
           "and the tunnel-resolver DNS permits that Connected carries",
           std::format("armed={} connected={}", a.size(), c.size()));
   }
-  // The legacy v4-only tunnel keeps its historical exception: Connected removes
-  // exactly the inbound and outbound IPv6 block floor (a widening that leaves
-  // host IPv6 on the underlying network, not a leak window), and the failsafe
-  // Connected -> Armed transition adds exactly those two back.
+  // A v4-only tunnel keeps the IPv6 floor too (owner, 2026-12-21), so it
+  // has no exception left either: Connected -> Armed adds nothing.
   {
     const std::multiset<std::string> a = Names(armed);
     const std::multiset<std::string> c = Names(connectedLegacy);
     std::multiset<std::string> onlyInArmed;
     std::set_difference(a.begin(), a.end(), c.begin(), c.end(),
                         std::inserter(onlyInArmed, onlyInArmed.end()));
-    const std::multiset<std::string> expectedOnlyInArmed = {
-        "urnetwork-block-all-v6-in", "urnetwork-block-all-v6-out"};
-    Check(onlyInArmed == expectedOnlyInArmed,
-          "for a v4-only tunnel, Connected -> Armed adds exactly the inbound and "
-          "outbound IPv6 block floor and nothing else",
-          std::format("expected 2 IPv6 blocks, found {}", onlyInArmed.size()));
-    bool legacySuperset = true;
-    for (const auto& name : onlyInArmed) {
-      if (!isDisconnectedIpv6Floor(name)) legacySuperset = false;
-    }
-    Check(legacySuperset,
-          "a connected v4-only tunnel retains every Armed filter except that "
-          "floor");
+    Check(onlyInArmed.empty(),
+          "for a v4-only tunnel, Connected -> Armed adds nothing: the IPv6 floor "
+          "was already in force",
+          std::format("{} filter(s) only in Armed", onlyInArmed.size()));
   }
 
   // The Connecting -> Connected edge replaces the host-resolver permit with a
@@ -1062,10 +1049,10 @@ void TestFilterSet() {
 
   // --- config knobs actually do something ----------------------------------
   WfpConfig noV6 = NoTunnelConfig(cfg);
-  noV6.block_ipv6_when_disconnected = false;
+  noV6.block_ipv6_off_tunnel = false;
   const Specs v6Open = BuildFilterSet(WfpState::Armed, noV6);
   Check(!HasName(v6Open, "urnetwork-block-all-v6-out"),
-        "block_ipv6_when_disconnected=false removes the disconnected v6 floor");
+        "block_ipv6_off_tunnel=false removes the v6 floor where no tun carries v6");
 
   WfpConfig noNameBlock = cfg;
   noNameBlock.block_local_name_resolution = false;
@@ -3273,6 +3260,13 @@ void TestFlowOwner() {
     miss1.sourcePort = 1234;
     miss1.destAddr = {8, 8, 8, 8};
     miss1.destPort = 53;
+
+    // Nothing pinned: no answer and no refresh (the seam answers pinned apps
+    // only, and this class does no attribution work without one).
+    Check(owner.LookupCached(miss1).empty() && owner.RefreshRequestCount() == 0,
+          "with no app pinned a lookup answers \"\" and schedules nothing",
+          std::format("got {}", owner.RefreshRequestCount()));
+    owner.SetPinnedApps({"C:\\Program Files\\Example\\pinned.exe"});
 
     const std::string result = owner.LookupCached(miss1);
     Check(result.empty(),

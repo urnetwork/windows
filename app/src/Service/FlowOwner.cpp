@@ -58,6 +58,8 @@ DWORD FetchTable(std::vector<uint8_t>& buf, Fn&& fetch) {
 std::string FlowOwner::Lookup(int64_t version, int64_t protocol, const std::string& sourceIp,
                                int64_t sourcePort, const std::string& destIp,
                                int64_t destPort) {
+  // Nothing pinned: no answer, and not even the parse below.
+  if (!HasPinnedApps()) return {};
   FlowKey key;
   key.version = version == 6 ? FlowIpVersion::V6 : FlowIpVersion::V4;
   key.protocol = protocol;

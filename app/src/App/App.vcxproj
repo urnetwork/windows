@@ -541,6 +541,7 @@
     <ClInclude Include="AppRuleRows.h" />
     <!-- header-only and WinRT-free: tools/app-split-presentation-tests.cpp runs it -->
     <ClInclude Include="AppSplitPresentation.h" />
+    <ClInclude Include="SplitRuleBadges.h" />
     <!-- header-only and WinRT-free: tools/section-at-top-tests.cpp runs it -->
     <ClInclude Include="SectionAtTop.h" />
     <ClInclude Include="Startup.h" />

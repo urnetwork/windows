@@ -2,6 +2,20 @@
 // the SDK's FlowOwnerLookup seam (sdk `reliability_controls.go:546`; hpp
 // `urnetwork_sdk.hpp:9579`, `DeviceLocal::setFlowOwnerLookup`).
 //
+// THE LOOKUP ANSWERS ONLY FOR A PINNED APP. The seam's contract (sdk
+// reliability_controls.go FlowOwnerLookup; connect ip_remote_multi_client.go,
+// SetFlowOwnerLookup) is "the PINNED app that owns this flow, or none", and the
+// platform installs it only while at least one app is pinned, as Android does
+// (MainService.applyPinnedAppLookup). connect treats any answer as a pin: the
+// flow joins one `app:<id>` group on one exit instead of its domain's groups.
+// This class used to answer with the owner of ANY flow it could attribute, and
+// TunnelController installed it on every session, so a Windows app's flows
+// (its long-lived UDP sockets' above all) were grouped onto one exit with no
+// pin rule at all. Now it answers with the pinned app's own id (the rule's, so
+// connect's group is the one every platform names), "" for any other owner,
+// and does no work at all while nothing is pinned (SetPinnedApps);
+// TunnelController installs it only while an app is pinned.
+//
 // THIS IS THE FIRST CALLER OF SetFlowOwnerLookup IN THIS REPO. The seam has
 // existed with a nil default (today's behavior: no attribution, one branch
 // cost on the SDK's egress path) since the smart-routing design; this file is
@@ -69,6 +83,8 @@
 #include <unordered_map>
 #include <utility>
 #include <vector>
+
+#include "SplitRules.h"
 
 namespace urnw {
 
@@ -231,15 +247,35 @@ class FlowOwner {
   FlowOwner(const FlowOwner&) = delete;
   FlowOwner& operator=(const FlowOwner&) = delete;
 
-  // THE CACHE-ONLY FAST PATH. Pure: touches only the two BoundedCaches above
-  // and an atomic counter — no lock is held across anything that can block,
-  // and there is no code path from here to CollectTcp/CollectUdp/
-  // ResolveExePath (those are reachable only from WorkerLoop, which only
-  // exists once Start() has been called). A miss — either the flow itself is
-  // unknown, or its owning pid is known but the pid's exe path is not
-  // resolved yet — schedules a background refresh and returns "" rather than
-  // resolving inline.
+  // The apps pinned now (sdk DeviceLocal::GetPinnedAppIds), as their rules
+  // name them: full image paths. Replaces the set. Empty means nothing is
+  // pinned: every lookup then answers "" at once and schedules no refresh.
+  void SetPinnedApps(const std::vector<std::string>& appIds) {
+    std::vector<std::pair<std::string, std::string>> pinned;
+    for (const auto& id : appIds) {
+      if (!id.empty()) pinned.emplace_back(split::FoldPath(id), id);
+    }
+    std::lock_guard<std::mutex> lock(pinnedMutex_);
+    pinned_ = std::move(pinned);
+  }
+
+  bool HasPinnedApps() const {
+    std::lock_guard<std::mutex> lock(pinnedMutex_);
+    return !pinned_.empty();
+  }
+
+  // THE CACHE-ONLY FAST PATH. Pure: touches only the two BoundedCaches above,
+  // the pinned set and an atomic counter — no lock is held across anything
+  // that can block, and there is no code path from here to CollectTcp/
+  // CollectUdp/ResolveExePath (those are reachable only from WorkerLoop, which
+  // only exists once Start() has been called). With nothing pinned it answers
+  // "" and schedules nothing. A miss — either the flow itself is unknown, or
+  // its owning pid is known but the pid's exe path is not resolved yet —
+  // schedules a background refresh and returns "" rather than resolving
+  // inline. A hit answers the pinned app's id when the owner is pinned, and ""
+  // when it is not.
   std::string LookupCached(const FlowKey& key) {
+    if (!HasPinnedApps()) return {};
     auto pid = flows_.Get(key);
     if (!pid) {
       RequestRefresh();
@@ -250,7 +286,7 @@ class FlowOwner {
       RequestRefresh();
       return {};
     }
-    return *path;
+    return PinnedAppFor(*path);
   }
 
   // THE SDK-FACING TRAMPOLINE — install this verbatim as the FlowOwnerLookup
@@ -280,6 +316,20 @@ class FlowOwner {
   }
 
  private:
+  // The cache seeding the host spec does (app/tools/flow-owner-tests.cpp).
+  friend struct FlowOwnerTestAccess;
+
+  // The pinned app's id, as its rule names it, when `exePath` is one; ""
+  // otherwise.
+  std::string PinnedAppFor(const std::string& exePath) const {
+    const std::string folded = split::FoldPath(exePath);
+    std::lock_guard<std::mutex> lock(pinnedMutex_);
+    for (const auto& [foldedId, id] : pinned_) {
+      if (foldedId == folded) return id;
+    }
+    return {};
+  }
+
   // Pure: bumps the counter and flags the worker's wait, never touches a
   // Windows API. Safe to call whether or not the worker thread is running —
   // with no worker started this just leaves refreshPending_ set, which is
@@ -305,6 +355,10 @@ class FlowOwner {
   BoundedCache<FlowKey, uint32_t, FlowKeyHash> flows_;  // 5-tuple -> owning pid
   BoundedCache<uint32_t, std::string> exePaths_;        // pid -> module path
   std::atomic<uint64_t> refreshRequests_{0};
+  // {folded path, the rule's id} of each pinned app; a handful at most, so a
+  // scan. Guarded by pinnedMutex_, a leaf held for the copy or the scan only.
+  mutable std::mutex pinnedMutex_;
+  std::vector<std::pair<std::string, std::string>> pinned_;
 
   std::thread worker_;
   std::mutex wakeMutex_;

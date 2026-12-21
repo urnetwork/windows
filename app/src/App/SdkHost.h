@@ -28,6 +28,7 @@
 #include "CoalescedWorker.h"
 #include "EditorApply.h"
 #include "OrderedWorker.h"
+#include "SplitRuleBadges.h"
 #include "ConnectAction.h"
 #include "ConnectionHealth.h"
 #include "ExitDrain.h"
@@ -488,10 +489,13 @@ struct SplitRule {
   std::string overrideId;
   std::vector<std::string> hosts;
   bool routeLocal = false;
+  // what the rule does, for its badges (SplitRuleBadges.h)
+  SplitRuleFacts facts;
 };
 
 inline bool operator==(const SplitRule& a, const SplitRule& b) {
-  return a.overrideId == b.overrideId && a.hosts == b.hosts && a.routeLocal == b.routeLocal;
+  return a.overrideId == b.overrideId && a.hosts == b.hosts && a.routeLocal == b.routeLocal &&
+         a.facts == b.facts;
 }
 inline bool operator!=(const SplitRule& a, const SplitRule& b) { return !(a == b); }
 
@@ -3395,6 +3399,13 @@ class SdkHost {
   // driver. Called when the controller tells a change of the sets, and for the
   // initial drawer snapshot.
   void PushLocalOverrideAppsToDriver();
+  // Keep the pinned apps and the hosts routed locally of the rules the device
+  // reported (SplitRuleExtras) for the pushes, and push.
+  void PushSplitRules(const urnet::BlockActionOverrideList& overrides);
+  // With no device (disconnected): the rules the app just saved, all of them
+  // derived here, to the service, which holds the kill switch's floor with
+  // them. Caller holds mutex_.
+  void PushOfflineSplitRules(const urnet::BlockActionOverrideList& overrides);
   // logout or hide: reset caches and push empty snapshots. `sessionEnding` also
   // forgets what a hide keeps (see ClosePresentationLocked).
   void ClearDrawer(bool sessionEnding);
@@ -3765,6 +3776,11 @@ class SdkHost {
   // held by one push of the app split sets, over its read and its send; taken
   // inside mutex_ by the drawer's first push, and alone by a change's
   std::mutex appSplitPushMutex_;
+  // The rest of the split rules the service enforces beside the driver's sets
+  // (SplitRuleExtras): the pinned apps and the hosts routed locally, as the
+  // device's last report of the rules gave them. Under appSplitPushMutex_.
+  std::vector<std::string> splitPinnedApps_;
+  std::vector<std::string> splitBypassRoutes_;
   std::vector<urnet::ThroughputPoint> lastThroughputPoints_;
   int64_t throughputWindowSeconds_ = 60;
   std::vector<ContractPeerRow> lastContractRows_;

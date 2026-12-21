@@ -4641,15 +4641,22 @@ void ConnectPage::ApplySplitRulesList() {
   }
   for (auto const& rule : splitRules_) {
     auto row = urnw::kit::MakePaneListRow(36);
-    // routeLocal sends the cluster AROUND the tunnel; amber is the same "not
-    // protected, on purpose" colour the connections table gives that decision.
-    row.dot.Fill(urnw::colors::MakeBrush(rule.routeLocal ? urnw::colors::kUrAmber
-                                                         : urnw::colors::kUrGreen));
+    // What the rule does (SplitRuleBadges.h), its first badge: amber around
+    // the tunnel, the "not protected, on purpose" colour the connections table
+    // gives that decision, green through it, red blocked.
+    const std::vector<urnw::SplitRuleBadge> badges = urnw::SplitRuleBadges(rule.facts);
+    const urnw::SplitRuleTone tone =
+        badges.empty() ? urnw::SplitRuleTone::Tunnel : badges.front().tone;
+    row.dot.Fill(urnw::colors::MakeBrush(tone == urnw::SplitRuleTone::Bypass ? urnw::colors::kUrAmber
+                                         : tone == urnw::SplitRuleTone::Block
+                                             ? urnw::colors::kUrCoral
+                                             : urnw::colors::kUrGreen));
     row.title.Text(rule.hosts.empty() ? Loc("unknown") : H(rule.hosts.front()));
     row.meta.Text(1 < rule.hosts.size()
                       ? hstring{urnw::Plural("host_count",
                                              static_cast<int64_t>(rule.hosts.size()))}
-                      : Loc(rule.routeLocal ? "local" : "remote"));
+                  : badges.empty() ? hstring{}
+                                   : Loc(badges.front().key));
     host.Children().Append(row.root);
   }
 }
@@ -5138,6 +5145,8 @@ void ConnectPage::ApplyPreviewSample() {
     rule.overrideId = host;
     rule.hosts = {host};
     rule.routeLocal = local;
+    rule.facts.hasRoute = true;
+    rule.facts.routeLocal = local;
     splitRules_.push_back(rule);
   }
 

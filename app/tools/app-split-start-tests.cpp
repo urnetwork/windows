@@ -7,6 +7,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+#include <algorithm>
 #include <cstdio>
 #include <optional>
 #include <string>
@@ -51,6 +52,8 @@ int main() {
   Expect("a pin keeps every other app in the tunnel", {pinned}, {}, false);
   Expect("a pin leaves the apps around the tunnel there", {around, pinned}, {"browser.exe"}, false);
   Expect("a rule with no route lets no app out", {around, unrouted}, {"browser.exe"}, false);
+  Expect("Include mode keeps a pinned app in the tunnel, as Android does", {through, pinned},
+         {"mail.exe", "bank.exe"}, true);
   std::printf("%s\n", failures == 0 ? "ok" : "failed");
   return failures == 0 ? 0 : 1;
 }

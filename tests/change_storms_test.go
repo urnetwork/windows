@@ -106,8 +106,8 @@ func TestAppSplitPushFollowsTheController(t *testing.T) {
 	drawer := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SubscribeDrawer()")
 	provideRequireOrder(t, "SubscribeDrawer", drawer, "blockVc_->addLocalOverrideAppIdsListener(",
 		"[this] { PushLocalOverrideAppsToDriver(); }));")
-	provideRequire(t, "SubscribeDrawer", drawer,
-		"[this](std::optional<urnet::BlockActionOverrideList>) { PublishSplitRules(); }));")
+	provideRequireOrder(t, "SubscribeDrawer", drawer,
+		"[this](std::optional<urnet::BlockActionOverrideList> overrides) {", "if (overrides) PushSplitRules(*overrides);")
 	// the controller is open before anything asks it, the first push included
 	provideRequireOrder(t, "SubscribeDrawer", drawer, "blockVc_ = device_->openBlockActionViewController();",
 		"PushLocalOverrideAppsToDriver();")

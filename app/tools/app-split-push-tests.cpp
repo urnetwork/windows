@@ -9,6 +9,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+#include <algorithm>
 #include <cstdio>
 #include <mutex>
 #include <optional>
@@ -44,16 +45,28 @@ struct BlockActionViewController {
 };
 }  // namespace urnet
 
+namespace proto {
+struct SetSplitTunnel {
+  std::vector<std::string> excluded_app_paths;
+  bool allowlist_mode = false;
+  std::vector<std::string> pinned_app_paths;
+  std::vector<std::string> bypass_routes;
+};
+}  // namespace proto
+
 struct Service {
   struct Push {
     std::vector<std::string> paths;
     bool allowlist;
+    std::vector<std::string> pinned = {};
+    std::vector<std::string> routes = {};
     bool operator==(Push const&) const = default;
   };
   std::vector<Push> pushes;
   bool IsConnected() const { return true; }
-  void SetSplitTunnel(std::vector<std::string> const& paths, bool allowlist) {
-    pushes.push_back({paths, allowlist});
+  void SetSplitTunnel(proto::SetSplitTunnel const& rules) {
+    pushes.push_back({rules.excluded_app_paths, rules.allowlist_mode, rules.pinned_app_paths,
+                      rules.bypass_routes});
   }
 };
 
@@ -65,6 +78,8 @@ class SdkHost {
   std::optional<urnet::DeviceRemote> device_;
   std::optional<urnet::BlockActionViewController> blockVc_;
   std::mutex appSplitPushMutex_;
+  std::vector<std::string> splitPinnedApps_;
+  std::vector<std::string> splitBypassRoutes_;
   Service service_;
 };
 
@@ -94,6 +109,16 @@ int main() {
   host.PushLocalOverrideAppsToDriver();
   Expect(host.service_.pushes.back() == Service::Push{{"mail.exe"}, true},
          "an app through the tunnel is the keep-set");
+  // a pinned app and a host routed locally ride along, and Include mode keeps
+  // the pinned app in the tunnel, as Android does
+  host.splitPinnedApps_ = {"bank.exe"};
+  host.splitBypassRoutes_ = {"192.0.2.77"};
+  host.PushLocalOverrideAppsToDriver();
+  Expect(host.service_.pushes.back() ==
+             Service::Push{{"mail.exe", "bank.exe"}, true, {"bank.exe"}, {"192.0.2.77"}},
+         "the pinned apps and the hosts routed locally are sent, and a pinned app stays in the keep-set");
+  host.splitPinnedApps_.clear();
+  host.splitBypassRoutes_.clear();
   // the last rule removed
   rules.now = {urnet::StringList{}, urnet::StringList{}};
   host.PushLocalOverrideAppsToDriver();

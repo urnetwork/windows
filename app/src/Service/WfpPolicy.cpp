@@ -6,8 +6,10 @@
 #include <windows.h>
 #include <fwpmu.h>
 
+#include <algorithm>
 #include <array>
 #include <cstring>
+#include <cwctype>
 #include <optional>
 #include <string_view>
 
@@ -93,6 +95,13 @@ constexpr uint16_t kIcmpV6NeighborAdvert = 136;
 constexpr uint8_t kWeightMax = 15;
 constexpr uint8_t kWeightLoopback = 13;
 constexpr uint8_t kWeightExempt = 12;
+// The split rules (owner decisions, 2026-12-21). Include mode's hold on an
+// included app sits under everything that is not split-specific (the tun, the
+// LAN, DHCP, NDP, the hosts routed locally, the tunnel's resolvers over the
+// tun), so those still pass for it, and over the permits of the programs that
+// go out directly, so the hold wins for the app it names.
+constexpr uint8_t kWeightSplitHold = 11;
+constexpr uint8_t kWeightSplitDirect = 10;
 constexpr uint8_t kWeightMedium = 7;
 constexpr uint8_t kWeightMin = 0;
 
@@ -216,6 +225,60 @@ WfpFilterSpec Spec(std::string name, WfpLayer layer, WfpSublayer sublayer,
   return s;
 }
 
+// A filter for one program the user named (WfpFilterSpec::optional).
+WfpFilterSpec AppSpec(std::string name, WfpLayer layer, WfpSublayer sublayer,
+                      bool block, uint8_t weight, std::vector<WfpCondition> conditions) {
+  WfpFilterSpec s = Spec(std::move(name), layer, sublayer, block, weight, std::move(conditions));
+  s.optional = true;
+  return s;
+}
+
+// Whether two image paths name the same program. Windows compares paths
+// without case, and the split-tunnel driver matches its set the same way.
+bool SameImagePath(const std::wstring& a, const std::wstring& b) {
+  if (a.size() != b.size()) return false;
+  for (size_t i = 0; i < a.size(); ++i) {
+    if (std::towlower(a[i]) != std::towlower(b[i])) return false;
+  }
+  return true;
+}
+
+// A host the user routes locally, as a remote-address condition: an IPv4 or
+// IPv6 address, or a network in CIDR form, with the host bits cleared. Nothing
+// for text that is not one (a name, or a prefix length out of range).
+std::optional<WfpCondition> BypassRouteCondition(const std::string& text) {
+  std::string addr = text;
+  int prefix = -1;
+  if (const size_t slash = text.find('/'); slash != std::string::npos) {
+    addr = text.substr(0, slash);
+    const std::string length = text.substr(slash + 1);
+    if (length.empty() || length.size() > 3 ||
+        length.find_first_not_of("0123456789") != std::string::npos)
+      return std::nullopt;
+    prefix = std::stoi(length);
+  }
+  IN_ADDR a4{};
+  if (::inet_pton(AF_INET, addr.c_str(), &a4) == 1) {
+    if (prefix > 32) return std::nullopt;
+    const uint8_t bits = prefix < 0 ? 32 : static_cast<uint8_t>(prefix);
+    const uint32_t mask = bits == 0 ? 0u : (0xFFFFFFFFu << (32 - bits));
+    return CondRemoteV4(::ntohl(a4.S_un.S_addr) & mask, bits);
+  }
+  IN6_ADDR a6{};
+  if (::inet_pton(AF_INET6, addr.c_str(), &a6) == 1) {
+    if (prefix > 128) return std::nullopt;
+    const uint8_t bits = prefix < 0 ? 128 : static_cast<uint8_t>(prefix);
+    uint8_t bytes[16];
+    std::memcpy(bytes, &a6, 16);
+    for (int i = 0; i < 16; ++i) {
+      const int keep = std::clamp(static_cast<int>(bits) - i * 8, 0, 8);
+      bytes[i] &= static_cast<uint8_t>(0xFF00u >> keep);
+    }
+    return CondV6(WfpField::RemoteAddrV6, bytes, bits);
+  }
+  return std::nullopt;
+}
+
 }  // namespace
 
 const char* ToString(WfpState s) {
@@ -241,14 +304,19 @@ std::vector<WfpFilterSpec> BuildFilterSet(WfpState state, const WfpConfig& cfg) 
   const bool connecting = state == WfpState::Connecting;
   // A connected DUAL-STACK tunnel: the tun carries v6, so v6 gets the full v4
   // shape — the floor, the tun permit, the resolver permit, and the bypass
-  // permit every state carries (4b). A connected v4-only tunnel mirrors the
-  // pre-dual-stack clients: Wintun has no IPv6 configuration, and host IPv6
-  // remains on the underlying network instead of being captured or blackholed.
-  // Armed and Connecting use the v6 floor either way because there is no
-  // connected tunnel and the kill switch is the controlling policy in those
-  // states; the bypass permit lifts the local ranges through it there too.
+  // permit every state carries (4b). A connected v4-only tunnel keeps the v6
+  // floor without a tun to lift through it, so IPv6 cannot leave around a
+  // tunnel that carries only IPv4 (owner, 2026-12-21). Before, it left host
+  // IPv6 on the underlying network for every program. A WFP block fails at
+  // once, so Happy Eyeballs falls back to IPv4 in milliseconds. Armed and
+  // Connecting use the v6 floor as before; the bypass permit lifts the local
+  // ranges through it in every state, and the split rules (4c, 4d) lift what
+  // the user sends directly.
   const bool tunnelV6 = connected && cfg.tunnel_ipv6 && cfg.tun_luid != 0;
-  const bool blockV6 = (cfg.block_ipv6_when_disconnected && !connected) || tunnelV6;
+  const bool blockV6 = cfg.block_ipv6_off_tunnel || tunnelV6;
+  // Include mode with no app is no rule at all: an empty keep-set never opens
+  // the whole machine.
+  const bool includeMode = cfg.app_split_include_mode && !cfg.app_split_paths.empty();
 
   // === BASELINE SUBLAYER ===================================================
 
@@ -366,6 +434,84 @@ std::vector<WfpFilterSpec> BuildFilterSet(WfpState state, const WfpConfig& cfg) 
                      WfpSublayer::Baseline, false, kWeightExempt, lan6));
     f.push_back(Spec("urnetwork-permit-lan-v6-in", WfpLayer::RecvAcceptV6,
                      WfpSublayer::Baseline, false, kWeightExempt, lan6));
+  }
+
+  // 4c. THE HOSTS THE USER ROUTES LOCALLY (owner decisions, 2026-12-21: a
+  //     bypassed host always goes out directly, and the kill switch holds only
+  //     the traffic meant for the VPN). Their addresses and networks are
+  //     permitted off the tun in every state, Armed included, at the LAN's
+  //     weight, so Include mode's hold on an included app (4d) does not stop
+  //     it from reaching a host the user sends directly, as the sdk routes
+  //     every app's traffic to it locally while a tunnel is up. A rule by
+  //     name has no address here and is left to the sdk. Port 53 to such a
+  //     host is still decided by the DNS sublayer, so a resolver routed
+  //     locally does not open the shared resolver's queries to it.
+  {
+    std::vector<WfpCondition> hosts4;
+    std::vector<WfpCondition> hosts6;
+    for (const auto& route : cfg.bypass_routes) {
+      const std::optional<WfpCondition> c = BypassRouteCondition(route);
+      if (!c) continue;
+      (c->field == WfpField::RemoteAddrV4 ? hosts4 : hosts6).push_back(*c);
+    }
+    if (!hosts4.empty()) {
+      f.push_back(Spec("urnetwork-permit-bypass-hosts-v4-out", WfpLayer::ConnectV4,
+                       WfpSublayer::Baseline, false, kWeightExempt, hosts4));
+      f.push_back(Spec("urnetwork-permit-bypass-hosts-v4-in", WfpLayer::RecvAcceptV4,
+                       WfpSublayer::Baseline, false, kWeightExempt, hosts4));
+    }
+    if (!hosts6.empty()) {
+      f.push_back(Spec("urnetwork-permit-bypass-hosts-v6-out", WfpLayer::ConnectV6,
+                       WfpSublayer::Baseline, false, kWeightExempt, hosts6));
+      f.push_back(Spec("urnetwork-permit-bypass-hosts-v6-in", WfpLayer::RecvAcceptV6,
+                       WfpSublayer::Baseline, false, kWeightExempt, hosts6));
+    }
+  }
+
+  // 4d. THE APPS THE USER SPLIT (owner decisions, 2026-12-21), in every state,
+  //     Armed included.
+  //
+  //     Exclude mode: each excluded app is permitted off the tun, both
+  //     families, both directions. While a tunnel is up the split-tunnel
+  //     driver moves the app's new sockets to the physical interface, and
+  //     this permit is what lets them out: before it the floor below blocked
+  //     them, so an excluded app was cut off rather than bypassed. With no
+  //     tunnel it is what keeps the kill switch from holding an app the user
+  //     sent around the VPN.
+  //
+  //     Include mode: only the included apps are meant for the VPN. Each one
+  //     is held to the tun by a block under the tun, LAN, DHCP, NDP and
+  //     locally-routed-host permits, and every other program is permitted off
+  //     the tun by an unconditioned permit under the hold. With no tunnel the
+  //     kill switch therefore holds the included apps alone.
+  //
+  //     One filter per app and layer, each optional: an app whose path no
+  //     longer resolves loses its own filters and nothing else.
+  for (const auto& path : cfg.app_split_paths) {
+    if (path.empty()) continue;
+    const char* name4 = includeMode ? "urnetwork-hold-included-app-v4"
+                                    : "urnetwork-permit-excluded-app-v4";
+    const char* name6 = includeMode ? "urnetwork-hold-included-app-v6"
+                                    : "urnetwork-permit-excluded-app-v6";
+    const uint8_t weight = includeMode ? kWeightSplitHold : kWeightSplitDirect;
+    for (WfpLayer l : {WfpLayer::ConnectV4, WfpLayer::RecvAcceptV4}) {
+      f.push_back(AppSpec(name4, l, WfpSublayer::Baseline, includeMode, weight,
+                          {CondAppId(path)}));
+    }
+    for (WfpLayer l : {WfpLayer::ConnectV6, WfpLayer::RecvAcceptV6}) {
+      f.push_back(AppSpec(name6, l, WfpSublayer::Baseline, includeMode, weight,
+                          {CondAppId(path)}));
+    }
+  }
+  if (includeMode) {
+    for (WfpLayer l : {WfpLayer::ConnectV4, WfpLayer::RecvAcceptV4}) {
+      f.push_back(Spec("urnetwork-permit-not-included-v4", l, WfpSublayer::Baseline,
+                       false, kWeightSplitDirect));
+    }
+    for (WfpLayer l : {WfpLayer::ConnectV6, WfpLayer::RecvAcceptV6}) {
+      f.push_back(Spec("urnetwork-permit-not-included-v6", l, WfpSublayer::Baseline,
+                       false, kWeightSplitDirect));
+    }
   }
 
   // 5. DHCPv4. Rank-3: without it everything works for hours and then the lease
@@ -522,8 +668,9 @@ std::vector<WfpFilterSpec> BuildFilterSet(WfpState state, const WfpConfig& cfg) 
     // sockets. In the disconnected kill-switch states it is the floor; for a
     // connected dual-stack tunnel it is what makes the tun the ONLY v6 path
     // (filters 3b and 4b lift the tun and the bypass ranges through it). A
-    // connected v4-only tunnel intentionally omits it: an IPv4-only Wintun must
-    // not become an IPv6 blackhole.
+    // connected v4-only tunnel keeps it too, with no tun lifted through it:
+    // IPv6 fails at once rather than leaving around the tunnel, and the
+    // split rules (4c, 4d) still send what the user chose directly.
     f.push_back(Spec("urnetwork-block-all-v6-out", WfpLayer::ConnectV6,
                      WfpSublayer::Baseline, true, kWeightMin));
     f.push_back(Spec("urnetwork-block-all-v6-in", WfpLayer::RecvAcceptV6,
@@ -654,7 +801,9 @@ std::vector<WfpFilterSpec> BuildFilterSet(WfpState state, const WfpConfig& cfg) 
   //     protocol + remote address + LOCAL INTERFACE, never on app identity:
   //     dnscache runs inside svchost.exe, so "permit 53 only from svchost"
   //     permits dozens of unrelated services and "deny 53 except svchost" is
-  //     exactly the bypass an app with its own resolver uses.
+  //     exactly the bypass an app with its own resolver uses. At the exempt
+  //     weight, over Include mode's DNS holds (11b), which it outranks for the
+  //     one path a held query may take.
   if (connected && cfg.tun_luid != 0) {
     for (const auto& server : cfg.tunnel_resolvers_v4) {
       IN_ADDR a{};
@@ -666,7 +815,7 @@ std::vector<WfpFilterSpec> BuildFilterSet(WfpState state, const WfpConfig& cfg) 
       c.push_back(CondLocalInterface(cfg.tun_luid));
       f.push_back(Spec("urnetwork-permit-dns-tunnel-resolver",
                        WfpLayer::ConnectV4, WfpSublayer::Dns, false,
-                       kWeightMedium, std::move(c)));
+                       kWeightExempt, std::move(c)));
       sharedDnsPath = true;
     }
   }
@@ -687,7 +836,7 @@ std::vector<WfpFilterSpec> BuildFilterSet(WfpState state, const WfpConfig& cfg) 
       c.push_back(CondLocalInterface(cfg.tun_luid));
       f.push_back(Spec("urnetwork-permit-dns-tunnel-resolver-v6",
                        WfpLayer::ConnectV6, WfpSublayer::Dns, false,
-                       kWeightMedium, std::move(c)));
+                       kWeightExempt, std::move(c)));
       sharedDnsPath = true;
     }
   }
@@ -697,16 +846,83 @@ std::vector<WfpFilterSpec> BuildFilterSet(WfpState state, const WfpConfig& cfg) 
   //     Does NOT count as a service DNS path. It permits the query to reach the
   //     stub; the stub's own upstream is a separate socket to a real resolver on
   //     port 53, which filter 12 still blocks. Treating this as a path would
-  //     install the hard block on the strength of a hop that dead-ends.
+  //     install the hard block on the strength of a hop that dead-ends. At the
+  //     exempt weight, like filter 10, so a held query (11b) still reaches it.
   {
     std::vector<WfpCondition> c;
     PushUdpTcp(c);
     c.push_back(CondRemotePort(kPortDns));
     c.push_back(CondLoopback());
     f.push_back(Spec("urnetwork-permit-dns-loopback-v4", WfpLayer::ConnectV4,
-                     WfpSublayer::Dns, false, kWeightMedium, c));
+                     WfpSublayer::Dns, false, kWeightExempt, c));
     f.push_back(Spec("urnetwork-permit-dns-loopback-v6", WfpLayer::ConnectV6,
-                     WfpSublayer::Dns, false, kWeightMedium, c));
+                     WfpSublayer::Dns, false, kWeightExempt, c));
+  }
+
+  // 11b. THE SPLIT RULES' DNS (owner decisions, 2026-12-21: a bypassed app
+  //      resolves natively, a tunneled one through the VPN). Only an app's
+  //      OWN queries can be told apart here; the lookups Windows' shared DNS
+  //      Client makes for every program leave svchost.exe and are decided as
+  //      the machine's default below. Filters 10, 10b and 11 sit at the
+  //      exempt weight, over Include mode's hold, so an included app and the
+  //      shared DNS Client still reach the tunnel's resolver over the tun and
+  //      a local stub; filter 9b stays under it, so an included app's own
+  //      query is not let out to the host's resolver while an attempt runs.
+  //
+  //      Exclude mode: each excluded app's own port-53 queries go directly to
+  //      any resolver. Never the shared DNS Client's image: it resolves for
+  //      every program, so permitting it would send the tunneled apps' lookups
+  //      around the tunnel.
+  //
+  //      Include mode: each included app's own queries are held to the tunnel
+  //      (and a local stub), every other program's go directly, and the
+  //      shared DNS Client is held to the tunnel's resolver while a tunnel is
+  //      up, which keeps the included apps' lookups private. With no tunnel
+  //      the machine's default is direct, so the shared DNS Client resolves
+  //      natively too and the programs that go out directly can find their
+  //      hosts; an included app's connection stays held by 4d. Its failure to
+  //      resolve while connected would leak, so that hold is not optional.
+  if (includeMode) {
+    for (const auto& path : cfg.app_split_paths) {
+      if (path.empty()) continue;
+      std::vector<WfpCondition> c;
+      PushUdpTcp(c);
+      c.push_back(CondRemotePort(kPortDns));
+      c.push_back(CondAppId(path));
+      f.push_back(AppSpec("urnetwork-hold-included-app-dns-v4", WfpLayer::ConnectV4,
+                          WfpSublayer::Dns, true, kWeightSplitHold, c));
+      f.push_back(AppSpec("urnetwork-hold-included-app-dns-v6", WfpLayer::ConnectV6,
+                          WfpSublayer::Dns, true, kWeightSplitHold, std::move(c)));
+    }
+    if (connected && !cfg.dns_client_image_path.empty()) {
+      std::vector<WfpCondition> c;
+      PushUdpTcp(c);
+      c.push_back(CondRemotePort(kPortDns));
+      c.push_back(CondAppId(cfg.dns_client_image_path));
+      f.push_back(Spec("urnetwork-hold-dns-client-v4", WfpLayer::ConnectV4,
+                       WfpSublayer::Dns, true, kWeightSplitHold, c));
+      f.push_back(Spec("urnetwork-hold-dns-client-v6", WfpLayer::ConnectV6,
+                       WfpSublayer::Dns, true, kWeightSplitHold, std::move(c)));
+    }
+    std::vector<WfpCondition> c;
+    PushUdpTcp(c);
+    c.push_back(CondRemotePort(kPortDns));
+    f.push_back(Spec("urnetwork-permit-not-included-dns-v4", WfpLayer::ConnectV4,
+                     WfpSublayer::Dns, false, kWeightSplitDirect, c));
+    f.push_back(Spec("urnetwork-permit-not-included-dns-v6", WfpLayer::ConnectV6,
+                     WfpSublayer::Dns, false, kWeightSplitDirect, std::move(c)));
+  } else {
+    for (const auto& path : cfg.app_split_paths) {
+      if (path.empty() || SameImagePath(path, cfg.dns_client_image_path)) continue;
+      std::vector<WfpCondition> c;
+      PushUdpTcp(c);
+      c.push_back(CondRemotePort(kPortDns));
+      c.push_back(CondAppId(path));
+      f.push_back(AppSpec("urnetwork-permit-excluded-app-dns-v4", WfpLayer::ConnectV4,
+                          WfpSublayer::Dns, false, kWeightSplitDirect, c));
+      f.push_back(AppSpec("urnetwork-permit-excluded-app-dns-v6", WfpLayer::ConnectV6,
+                          WfpSublayer::Dns, false, kWeightSplitDirect, std::move(c)));
+    }
   }
 
   // 12. THE R6 FIX. Deny broadly with no interface condition — deliberately NOT
@@ -1251,6 +1467,13 @@ bool WfpPolicy::ApplyLocked(WfpState state, const WfpConfig& cfg) {
     CondStore store;
     std::vector<FWPM_FILTER_CONDITION0> conds;
     if (!BuildConditions(spec, store, conds, lastError_)) {
+      if (spec.optional) {
+        // One program the split rules name, whose path no longer resolves:
+        // its filter is left out whole and the rest of the policy installs.
+        LogWarn("wfp: leaving out '{}': {}", spec.name, lastError_);
+        lastError_.clear();
+        continue;
+      }
       LogError("wfp: building '{}': {}", spec.name, lastError_);
       ::FwpmTransactionAbort0(engine);
       return false;
@@ -1290,11 +1513,12 @@ bool WfpPolicy::ApplyLocked(WfpState state, const WfpConfig& cfg) {
   const WfpState prior = state_;
   state_ = state;
   LogInfo("wfp: policy {} -> {} ({} filters; tun_luid={:#x} tunnel_resolvers={} "
-          "host_resolvers={} disconnected_ipv6_floor={} lan={})",
+          "host_resolvers={} ipv6_floor={} lan={} split_apps={} ({}) bypass_routes={})",
           ToString(prior), ToString(state), filterIds_.size(), cfg.tun_luid,
           cfg.tunnel_resolvers_v4.size(), cfg.host_resolvers_v4.size(),
-          cfg.block_ipv6_when_disconnected ? "yes" : "no",
-          cfg.allow_lan ? "permitted" : "blocked");
+          cfg.block_ipv6_off_tunnel ? "yes" : "no",
+          cfg.allow_lan ? "permitted" : "blocked", cfg.app_split_paths.size(),
+          cfg.app_split_include_mode ? "include" : "exclude", cfg.bypass_routes.size());
 
   // THE DNS HOLE, AT BOTH EDGES. The owner has to be able to read off the log
   // when machine-wide plaintext DNS was open and when it closed again, because
@@ -1601,8 +1825,13 @@ bool WfpPolicy::ApplyPersistentFloor(WfpState state, const WfpConfig& cfg) {
     CondStore store;
     std::vector<FWPM_FILTER_CONDITION0> conds;
     std::string error;
-    if (!BuildConditions(spec, store, conds, error))
+    if (!BuildConditions(spec, store, conds, error)) {
+      if (spec.optional) {
+        LogWarn("wfp: persistent floor: leaving out '{}': {}", spec.name, error);
+        continue;
+      }
       return fail(std::format("building '{}': {}", spec.name, error));
+    }
     std::wstring name = Widen(spec.name);
     FWPM_FILTER0 filter{};
     filter.displayData.name = name.data();

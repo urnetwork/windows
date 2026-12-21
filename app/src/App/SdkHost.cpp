@@ -4030,8 +4030,48 @@ static void ComputeAppSplit(const urnet::BlockActionOverrideList& overrides,
     std::vector<std::string>& dst = over.RouteOverride->Local ? bypass : tunnel;
     for (const auto& id : *over.AppIds) dst.push_back(id);
   }
-  if (!tunnel.empty()) { paths = tunnel; allowlist = true; }
-  else { paths = bypass; allowlist = false; }
+  if (!tunnel.empty()) {
+    // A pinned app is held to one exit INSIDE the tunnel, so Include mode
+    // keeps it there with the included apps, as Android's tunnelAppSplit does.
+    for (const auto& over : overrides) {
+      if (!over.AppIds || !over.RouteOverride || !over.RouteOverride->Pin ||
+          over.RouteOverride->Local)
+        continue;
+      for (const auto& id : *over.AppIds) {
+        if (std::find(tunnel.begin(), tunnel.end(), id) == tunnel.end()) tunnel.push_back(id);
+      }
+    }
+    paths = tunnel;
+    allowlist = true;
+  } else {
+    paths = bypass;
+    allowlist = false;
+  }
+}
+
+// The rest of the split rules the service enforces: the apps held to one exit
+// (the sdk's GetPinnedAppIds: a pin that is not Local), which the service's
+// flow-owner lookup answers for and installs itself for only while there is
+// one, and the hosts routed locally and not blocked, which its firewall lets
+// out in every state, the kill switch's included (owner, 2026-12-21). connect
+// applies a rule's hosts whatever apps it names, so the hosts are read the
+// same way.
+static void SplitRuleExtras(const urnet::BlockActionOverrideList& overrides,
+                            std::vector<std::string>& pinned,
+                            std::vector<std::string>& bypassRoutes) {
+  pinned.clear();
+  bypassRoutes.clear();
+  for (const auto& over : overrides) {
+    if (!over.RouteOverride) continue;
+    if (over.AppIds && over.RouteOverride->Pin && !over.RouteOverride->Local) {
+      for (const auto& id : *over.AppIds) {
+        if (std::find(pinned.begin(), pinned.end(), id) == pinned.end()) pinned.push_back(id);
+      }
+    }
+    if (over.Hosts && over.RouteOverride->Local && !(over.BlockOverride && over.BlockOverride->Block)) {
+      for (const auto& host : *over.Hosts) bypassRoutes.push_back(host);
+    }
+  }
 }
 
 // Upsert / remove one app rule in a BlockActionOverride list (app rules are keyed
@@ -5381,8 +5421,14 @@ bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {
       if (localState_) {
         static std::atomic<bool> logged{false};
         if (auto ov = ReadSdkList(logged, "getBlockActionOverrides (local seed)",
-                               [&] { return localState_->getBlockActionOverrides(); }))
+                                  [&] { return localState_->getBlockActionOverrides(); })) {
           ComputeAppSplit(*ov, cfg.excluded_app_paths, cfg.allowlist_mode);
+          SplitRuleExtras(*ov, cfg.pinned_app_paths, cfg.bypass_routes);
+          // the session's pushes send the same until the device reports
+          std::scoped_lock pushLock(appSplitPushMutex_);
+          splitPinnedApps_ = cfg.pinned_app_paths;
+          splitBypassRoutes_ = cfg.bypass_routes;
+        }
       }
 
       // Pending is durable BEFORE the service starts. If this process dies
@@ -6214,7 +6260,13 @@ void SdkHost::SubscribeDrawer() {
   presentationSubs_.push_back(
       blockVc_->addBlockActionStatsListener([this] { PublishBlockStats(); }));
   presentationSubs_.push_back(device_->addBlockActionOverridesChangeListener(
-      [this](std::optional<urnet::BlockActionOverrideList>) { PublishSplitRules(); }));
+      [this](std::optional<urnet::BlockActionOverrideList> overrides) {
+        PublishSplitRules();
+        // the pinned apps and the hosts routed locally reach the service with
+        // each report: a change of either moves no app between the sets, so
+        // the controller's listener below does not tell of it
+        if (overrides) PushSplitRules(*overrides);
+      }));
   // ...and the apps those rules name re-drive the split-tunnel driver, when the
   // controller says a set of them changed
   presentationSubs_.push_back(blockVc_->addLocalOverrideAppIdsListener(
@@ -7117,11 +7169,20 @@ void SdkHost::PublishSplitRules() {
     hostRules.reserve(list->size());
     for (const auto& over : *list) {
       if (!over.OverrideId) continue;
-      SplitRule rule;
-      rule.overrideId = *over.OverrideId;
-      if (over.Hosts) rule.hosts = *over.Hosts;
-      rule.routeLocal = over.RouteOverride && over.RouteOverride->Local;
-      rules.push_back(std::move(rule));
+      // the host rules only: a per-app rule names no host, and the App split
+      // rules sheet is its surface (CurrentAppRules)
+      if (over.Hosts && !over.Hosts->empty()) {
+        SplitRule rule;
+        rule.overrideId = *over.OverrideId;
+        rule.hosts = *over.Hosts;
+        rule.routeLocal = over.RouteOverride && over.RouteOverride->Local;
+        rule.facts.hasBlock = over.BlockOverride.has_value();
+        rule.facts.block = over.BlockOverride && over.BlockOverride->Block;
+        rule.facts.hasRoute = over.RouteOverride.has_value();
+        rule.facts.routeLocal = rule.routeLocal;
+        rule.facts.pin = over.RouteOverride && over.RouteOverride->Pin;
+        rules.push_back(std::move(rule));
+      }
       // the full-fidelity twin for the inspector's quick actions. App-keyed
       // overrides carry no hosts, so they can never match a connection and
       // are noise here (CurrentAppRules is their surface).
@@ -7387,7 +7448,36 @@ void SdkHost::PushLocalOverrideAppsToDriver() {
     LogWarn("sdkhost: read local override app ids failed: {}", e.what());
     return;
   }
-  if (service_.IsConnected()) service_.SetSplitTunnel(paths, allowlist);
+  proto::SetSplitTunnel rules;
+  if (allowlist) {
+    // Include mode keeps the pinned apps in the tunnel (ComputeAppSplit)
+    for (const auto& id : splitPinnedApps_) {
+      if (std::find(paths.begin(), paths.end(), id) == paths.end()) paths.push_back(id);
+    }
+  }
+  rules.excluded_app_paths = std::move(paths);
+  rules.allowlist_mode = allowlist;
+  rules.pinned_app_paths = splitPinnedApps_;
+  rules.bypass_routes = splitBypassRoutes_;
+  if (service_.IsConnected()) service_.SetSplitTunnel(rules);
+}
+
+void SdkHost::PushOfflineSplitRules(const urnet::BlockActionOverrideList& overrides) {
+  proto::SetSplitTunnel rules;
+  ComputeAppSplit(overrides, rules.excluded_app_paths, rules.allowlist_mode);
+  SplitRuleExtras(overrides, rules.pinned_app_paths, rules.bypass_routes);
+  std::scoped_lock pushLock(appSplitPushMutex_);
+  splitPinnedApps_ = rules.pinned_app_paths;
+  splitBypassRoutes_ = rules.bypass_routes;
+  if (service_.IsConnected()) service_.SetSplitTunnel(rules);
+}
+
+void SdkHost::PushSplitRules(const urnet::BlockActionOverrideList& overrides) {
+  {
+    std::scoped_lock pushLock(appSplitPushMutex_);
+    SplitRuleExtras(overrides, splitPinnedApps_, splitBypassRoutes_);
+  }
+  PushLocalOverrideAppsToDriver();
 }
 
 void SdkHost::ClearDrawer(bool sessionEnding) {
@@ -9248,6 +9338,9 @@ void SdkHost::SetAppRule(const std::string& imagePath, bool includeInTunnel) {
         if (!list) list = urnet::BlockActionOverrideList{};
         UrstUpsertAppRule(*list, imagePath, includeInTunnel);
         localState_->setBlockActionOverrides(list);
+        // disconnected, the service still holds the kill switch's floor: it
+        // gets the rules now, not at the next connect
+        if (!device_) PushOfflineSplitRules(*list);
       }
       if (device_) {
         auto list = device_->getBlockActionOverrides();
@@ -9272,6 +9365,7 @@ void SdkHost::RemoveAppRule(const std::string& imagePath) {
         if (auto list = localState_->getBlockActionOverrides()) {
           UrstRemoveAppRule(*list, imagePath);
           localState_->setBlockActionOverrides(list);
+          if (!device_) PushOfflineSplitRules(*list);
         }
       }
       if (device_) {
