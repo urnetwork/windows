@@ -566,6 +566,7 @@ func providerSheetSources(t *testing.T) (declarations, members, used, calls []st
 }
 
 func TestProviderLocationsSheetDoesNotWaitOnTheBringUp(t *testing.T) {
+	t.Parallel()
 	declarations, members, used, calls := providerSheetSources(t)
 	output, err := runProviderSheetCalls(t, declarations, members, append(append([]string{}, used...), calls...))
 	if err != nil {

@@ -52,6 +52,7 @@ func runVlessPresentationTests(t *testing.T, program string) {
 // key of all 12 sdk error ids and of an unknown one, the picker options, and the
 // space key comparison that reading a space's stored values rests on.
 func TestVlessPresentation(t *testing.T) {
+	t.Parallel()
 	runVlessPresentationTests(t, buildVlessPresentationTests(t))
 }
 
@@ -63,6 +64,7 @@ func TestVlessPresentation(t *testing.T) {
 // names another directory) and needs nlohmann/json, so a host without them
 // skips this, and so does a stale copy from before the VLESS API.
 func TestVlessPresentationAgainstSdkHeader(t *testing.T) {
+	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := vlessSdkHeaderDir(t, root)
 	if sdkDir == "" {

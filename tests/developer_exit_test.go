@@ -50,6 +50,7 @@ func runDeveloperExitTests(t *testing.T, program string) {
 // provider's first diagnostics, "unknown" for a provider without a
 // generation, and the number otherwise.
 func TestDeveloperExitPresentation(t *testing.T) {
+	t.Parallel()
 	runDeveloperExitTests(t, buildDeveloperExitTests(t))
 }
 
@@ -61,6 +62,7 @@ func TestDeveloperExitPresentation(t *testing.T) {
 // host without them skips this, and so does a copy from before the sdk carried
 // the generation.
 func TestDeveloperExitPresentationAgainstSdkHeader(t *testing.T) {
+	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := developerExitSdkHeaderDir(t, root)
 	if sdkDir == "" {

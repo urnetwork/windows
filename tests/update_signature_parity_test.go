@@ -110,6 +110,7 @@ func updateParityBytes(source *rand.ChaCha8, count int) []byte {
 }
 
 func TestUpdateSignatureSha512MatchesGo(t *testing.T) {
+	t.Parallel()
 	source := updateParityRand(t)
 	messages := [][]byte{[]byte("abc"), bytes.Repeat([]byte{0}, 4096), bytes.Repeat([]byte{0xff}, 4096)}
 	// every length through three blocks, so each padding boundary is crossed
@@ -132,6 +133,7 @@ func TestUpdateSignatureSha512MatchesGo(t *testing.T) {
 }
 
 func TestUpdateSignatureEd25519MatchesGo(t *testing.T) {
+	t.Parallel()
 	source := updateParityRand(t)
 	p := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 255), big.NewInt(19))
 	order, _ := new(big.Int).SetString("7237005577332262213973186563042994240857116359379907606001950938285454250989", 10)
@@ -282,6 +284,7 @@ func TestUpdateSignatureEd25519MatchesGo(t *testing.T) {
 // either way, so this compares with the RFC's rule over math/big: x^2 =
 // (y^2 - 1) / (d y^2 + 1) is a square.
 func TestUpdateSignatureDecodesOnlyPoints(t *testing.T) {
+	t.Parallel()
 	source := updateParityRand(t)
 	one := big.NewInt(1)
 	p := new(big.Int).Sub(new(big.Int).Lsh(one, 255), big.NewInt(19))
@@ -333,6 +336,7 @@ func TestUpdateSignatureDecodesOnlyPoints(t *testing.T) {
 }
 
 func TestUpdateSignatureMlDsa87MatchesGo(t *testing.T) {
+	t.Parallel()
 	source := updateParityRand(t)
 	cases := []updateParityCase{}
 	accepted := 0
@@ -395,6 +399,7 @@ func TestUpdateSignatureMlDsa87MatchesGo(t *testing.T) {
 }
 
 func TestUpdateSignatureBase64MatchesGo(t *testing.T) {
+	t.Parallel()
 	source := updateParityRand(t)
 	cases := []updateParityCase{}
 	add := func(text string) {

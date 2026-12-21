@@ -83,6 +83,7 @@ func runPaymentPastDueTests(t *testing.T, program string) {
 // Update payment method's url: the code percent-encoded as one query value,
 // the bare url without a code, and ur.io's base always.
 func TestPaymentPastDuePresentation(t *testing.T) {
+	t.Parallel()
 	runPaymentPastDueTests(t, buildPaymentPastDueTests(t))
 }
 
@@ -93,6 +94,7 @@ func TestPaymentPastDuePresentation(t *testing.T) {
 // beside this repository. A host with none of them, or only headers from
 // before payment_past_due, skips.
 func TestPaymentPastDueAgainstSdkHeader(t *testing.T) {
+	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := paymentPastDueSdkHeaderDir(t, root)
 	if sdkDir == "" {

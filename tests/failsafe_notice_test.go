@@ -15,6 +15,7 @@ import (
 // stop after a restart of the app or a reconnect of the control pipe.
 
 func TestFailsafeNotice(t *testing.T) {
+	t.Parallel()
 	project := readAppSource(t, "App.vcxproj")
 	if !strings.Contains(project, `<ClInclude Include="FailsafeNotice.h" />`) {
 		t.Error("App.vcxproj does not list FailsafeNotice.h")
@@ -36,24 +37,28 @@ func requireFailsafeNoticeFailure(t *testing.T, old, replacement string, wants .
 
 // The app's own status read as the end of the stop: what the app did.
 func TestFailsafeNoticeRejectsTheAppsOwnStatus(t *testing.T) {
+	t.Parallel()
 	requireFailsafeNoticeFailure(t, "    if (!fromService) return false;\n", "    (void)fromService;\n",
 		"FAIL the app's own status says nothing")
 }
 
 // A start of the app with nothing kept of the last one: what the app did.
 func TestFailsafeNoticeRejectsForgettingAtARestart(t *testing.T) {
+	t.Parallel()
 	requireFailsafeNoticeFailure(t, ": announced_(announced) {}", ": announced_(false) { (void)announced; }",
 		"FAIL a restart of the app says nothing again")
 }
 
 // A balloon for every status that carries the reason.
 func TestFailsafeNoticeRejectsABalloonPerStatus(t *testing.T) {
+	t.Parallel()
 	requireFailsafeNoticeFailure(t, "    const bool says = failsafe && !announced_;\n",
 		"    const bool says = failsafe;\n", "FAIL once a stop")
 }
 
 // A stop that is never said again after the first.
 func TestFailsafeNoticeRejectsOneStopForGood(t *testing.T) {
+	t.Parallel()
 	requireFailsafeNoticeFailure(t, "    announced_ = failsafe;\n", "    if (failsafe) announced_ = true;\n",
 		"FAIL the next stop is said")
 }

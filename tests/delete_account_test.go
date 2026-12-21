@@ -11,6 +11,7 @@ import (
 // Compile and execute the delete-account outcome (Common/DeleteAccountOutcome.h):
 // a deletion the server refuses keeps the user signed in and shows why.
 func TestDeleteAccountOutcome(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("delete-account tests require a C++20 compiler: ", err)

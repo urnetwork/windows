@@ -14,6 +14,7 @@ import (
 
 // Compile and execute the restart-on-failure access spec (Service/InstallVerb.h).
 func TestFailureActionsAccess(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("install verb tests require a C++20 compiler: ", err)
@@ -81,6 +82,7 @@ func TestEnsureRestartOnFailureOpensWithStartAccess(t *testing.T) {
 // service's rounded up to whole days. The header's values come from the
 // compiler: the reset period is an expression (300 + 300).
 func TestInstallerServiceRestartsAfterEveryFailure(t *testing.T) {
+	t.Parallel()
 	root := repositoryRoot(t)
 	packageXml := parseXML(t, filepath.Join(root, "app", "installer", "Package.wxs"))
 	var service *xmlNode

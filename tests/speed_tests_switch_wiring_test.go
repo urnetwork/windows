@@ -165,6 +165,7 @@ func TestSpeedTestsSwitchAppWiring(t *testing.T) {
 // over a service that takes only the Extender switch's write would be dead
 // (N1).
 func TestExtenderPresentationRejectsABrokenSpeedTestsSwitch(t *testing.T) {
+	t.Parallel()
 	requireExtenderPresentationFailure(t, "ExtenderPresentation.cpp", func(source string) string {
 		return strings.Replace(source,
 			"(!view.providerOnly || view.measurementsServiceWritable);", "true;", 1)

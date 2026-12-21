@@ -13,6 +13,7 @@ import (
 // and the page's steps go through it.
 
 func TestSignUpFlow(t *testing.T) {
+	t.Parallel()
 	requireApiSpecPasses(t, "sign-up-flow-tests.cpp")
 }
 
@@ -64,6 +65,7 @@ func TestSignUpStepsGoThroughTheirFlows(t *testing.T) {
 // the form again (WIN-3), and one that never holds the form (WIN-4, owner
 // decision 7) are each caught.
 func TestSignUpFlowCatchesACreateAfterTheNetworkExists(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "sign-up-flow-tests.cpp", "SignUpFlow.h", func(source string) string {
 		return replaceApiOnce(t, "SignUpFlow.h", source,
 			"case State::Registering: Register(); return;",
@@ -72,6 +74,7 @@ func TestSignUpFlowCatchesACreateAfterTheNetworkExists(t *testing.T) {
 }
 
 func TestSignUpFlowCatchesAResendBuiltFromTheForm(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "sign-up-flow-tests.cpp", "SignUpFlow.h", func(source string) string {
 		return replaceApiOnce(t, "SignUpFlow.h", source,
 			"        if (session_.SignUpWaits()) {\n          Call(&Session::Resend);",
@@ -80,6 +83,7 @@ func TestSignUpFlowCatchesAResendBuiltFromTheForm(t *testing.T) {
 }
 
 func TestSignUpFlowCatchesAFormThatIsNeverHeld(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "sign-up-flow-tests.cpp", "SignUpFlow.h", func(source string) string {
 		return replaceApiOnce(t, "SignUpFlow.h", source,
 			"  bool FormHeld() const {\n",

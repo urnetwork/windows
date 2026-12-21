@@ -18,12 +18,14 @@ import (
 // read with every comment blanked.
 
 func TestWalletDisconnectFlow(t *testing.T) {
+	t.Parallel()
 	requireApiSpecPasses(t, "wallet-disconnect-tests.cpp")
 }
 
 // The negative control: a flow that keeps an expired code's step, where no
 // code can work, is caught.
 func TestWalletDisconnectFlowCatchesAnExpiredCodeKept(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "wallet-disconnect-tests.cpp", "WalletDisconnectFlow.h", func(source string) string {
 		return replaceApiOnce(t, "WalletDisconnectFlow.h", source,
 			"if (answer.codeExpired) {", "if (false) {")
@@ -34,6 +36,7 @@ func TestWalletDisconnectFlowCatchesAnExpiredCodeKept(t *testing.T) {
 // re-check says a disconnect that happened failed, and the next tap reads
 // "code expired".
 func TestWalletDisconnectFlowCatchesAFailureReadOverTheRecheck(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "wallet-disconnect-tests.cpp", "WalletDisconnectFlow.h", func(source string) string {
 		return replaceApiOnce(t, "WalletDisconnectFlow.h", source,
 			"const bool done = answer.outcome == apierror::kRecheckDone;",
@@ -44,6 +47,7 @@ func TestWalletDisconnectFlowCatchesAFailureReadOverTheRecheck(t *testing.T) {
 // WIN-8's root cause: a flow that lets a new code go at once voids a code
 // that may still be on its way.
 func TestWalletDisconnectFlowCatchesANewCodeAtOnce(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "wallet-disconnect-tests.cpp", "WalletDisconnectFlow.h", func(source string) string {
 		return replaceApiOnce(t, "WalletDisconnectFlow.h", source,
 			"return codeUnconfirmed_ && (!resendAt_ || now_() >= *resendAt_);",

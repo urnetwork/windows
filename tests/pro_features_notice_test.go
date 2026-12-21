@@ -23,6 +23,7 @@ import (
 // for each prompt and for none, the device list's notice and its Get Pro, and
 // the purchase that reads the proxies again.
 func TestProFeaturesNotice(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("pro features notice tests require a C++20 compiler: ", err)

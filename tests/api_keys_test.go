@@ -57,6 +57,7 @@ func runApiKeysTests(t *testing.T, program string) {
 // states, the confirmation, the model's fence and latest-load rule, and the
 // create sheet's steps with the one copy of the key.
 func TestApiKeysPresentation(t *testing.T) {
+	t.Parallel()
 	runApiKeysTests(t, buildApiKeysTests(t))
 }
 
@@ -69,6 +70,7 @@ func TestApiKeysPresentation(t *testing.T) {
 // directory) and needs nlohmann/json, so a host without them skips this, and
 // so does a header from before the API key calls.
 func TestApiKeysPresentationAgainstSdkHeader(t *testing.T) {
+	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := apiKeysSdkHeaderDir(t, root)
 	if sdkDir == "" {
@@ -171,6 +173,7 @@ func requireApiKeysFailureWith(t *testing.T, extra []string, mutate func(string)
 // reload dropping the list, a delete sent twice; a name of spaces shown, an
 // over-long name sent, and a confirmation that does not name the key.
 func TestApiKeysPresentationRejectsBrokenReadings(t *testing.T) {
+	t.Parallel()
 	controls := []struct {
 		old, new, want string
 	}{
@@ -562,6 +565,7 @@ func TestApiKeysCreateSheetKeepsTheKeyOnce(t *testing.T) {
 // as it was, so a key the server may have made stays hidden, is caught (the
 // windows audit's WIN-12).
 func TestApiKeysPresentationRejectsAnUnknownCreateLeftUnlisted(t *testing.T) {
+	t.Parallel()
 	requireApiKeysFailure(t, func(source string) string {
 		return replaceApiOnce(t, "ApiKeysPresentation.h", source,
 			"return outcome.ok || apierror::MayHaveTakenEffect(outcome.failureKind);", "return outcome.ok;")

@@ -15,6 +15,7 @@ import (
 // the provider picker's sdk keys (App/DnsPresetPresentation.h), and the
 // generated English strings both read.
 func TestFastDnsOnConnectSetting(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("dns settings tests require a C++20 compiler: ", err)

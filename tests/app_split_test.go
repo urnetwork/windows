@@ -105,12 +105,14 @@ func requireAppSplitFailure(t *testing.T, name, harness string, mutate map[strin
 // report), a code integrity policy, a missing image, any other failure, a load
 // that worked, the state before any load, and the status fields.
 func TestAppSplitState(t *testing.T) {
+	t.Parallel()
 	runAppSplitHarness(t, "app-split-tests.cpp")
 }
 
 // Execute the wire spec: the status fields through the pipe's JSON, and an
 // older service's silence.
 func TestAppSplitProtocol(t *testing.T) {
+	t.Parallel()
 	runAppSplitHarness(t, appSplitProtocolHarness)
 }
 
@@ -119,6 +121,7 @@ func TestAppSplitProtocol(t *testing.T) {
 // nothing is drawn as applied, and the summary says why; available and unknown
 // draw the sheet as before.
 func TestAppSplitPresentation(t *testing.T) {
+	t.Parallel()
 	runAppSplitHarness(t, "app-split-presentation-tests.cpp")
 }
 
@@ -126,6 +129,7 @@ func TestAppSplitPresentation(t *testing.T) {
 // (the fail-open that kept the answer to the log), and a refused signature read
 // as a failure of no particular kind.
 func TestAppSplitStateCatchesTheRootCause(t *testing.T) {
+	t.Parallel()
 	requireAppSplitFailure(t, "a failed load answers nothing", "app-split-tests.cpp",
 		map[string]func(string) string{"AppSplit.h": func(source string) string {
 			return strings.Replace(source,
@@ -144,6 +148,7 @@ func TestAppSplitStateCatchesTheRootCause(t *testing.T) {
 
 // The wire spec fails when the app's reader drops a field the service sends.
 func TestAppSplitProtocolCatchesADroppedField(t *testing.T) {
+	t.Parallel()
 	requireAppSplitFailure(t, "the reader drops the reason", appSplitProtocolHarness,
 		map[string]func(string) string{"Protocol.h": func(source string) string {
 			return strings.Replace(source, "  get(\"app_split_reason\", v.app_split_reason);\n", "", 1)
@@ -154,6 +159,7 @@ func TestAppSplitProtocolCatchesADroppedField(t *testing.T) {
 // The sheet's model fails when an app with no rule may choose one while
 // unavailable: the root cause on the sheet's side.
 func TestAppSplitPresentationCatchesTheRootCause(t *testing.T) {
+	t.Parallel()
 	requireAppSplitFailure(t, "an app with no rule may choose one", "app-split-presentation-tests.cpp",
 		map[string]func(string) string{"AppSplitPresentation.h": func(source string) string {
 			return strings.Replace(source, "  controls.enabled = rule.has_value();\n",

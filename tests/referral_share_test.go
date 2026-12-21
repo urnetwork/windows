@@ -15,6 +15,7 @@ import (
 // friend on Android opens the app (or Play with the install referrer) with the
 // code applied.
 func TestReferralShare(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("referral share tests require a C++20 compiler: ", err)

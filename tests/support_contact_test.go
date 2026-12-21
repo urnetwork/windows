@@ -12,6 +12,7 @@ import (
 // Settings Stay in touch card must offer support@ur.io wherever it offers the
 // Discord invite, which is unreachable in some regions.
 func TestSupportContact(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("support contact tests require a C++20 compiler: ", err)

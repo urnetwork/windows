@@ -80,6 +80,7 @@ func paymentRefusalCode(source string) string {
 // start_failed read the screen's own line alone; any other code, or none (an
 // older server), reads the screen's own line with the server's words under it.
 func TestPaymentRefusalText(t *testing.T) {
+	t.Parallel()
 	runPaymentRefusalTests(t, buildPaymentRefusalTests(t))
 }
 
@@ -90,6 +91,7 @@ func TestPaymentRefusalText(t *testing.T) {
 // so does a header whose billing portal refusal has no code yet, or whose card
 // payment report answer has no refusal yet.
 func TestPaymentRefusalTextAgainstSdkHeader(t *testing.T) {
+	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := paymentRefusalSdkHeaderDir(t, root)
 	if sdkDir == "" {
@@ -151,6 +153,7 @@ func paymentRefusalSdkHeaderDir(t *testing.T, root string) string {
 // or requote whose call failed that puts the call's text under its line
 // again is caught.
 func TestCryptoInvoiceFailureCatchesTheCallsText(t *testing.T) {
+	t.Parallel()
 	header := readAppSource(t, "PaymentRefusal.h")
 	const fixed = `if (apierror::MayHaveTakenEffect(code)) return {kCryptoInvoiceOutcomeUnknownKey, ""};`
 	if strings.Count(header, fixed) != 1 {

@@ -61,6 +61,7 @@ func productUpdatesTestProgram(t *testing.T, mutate func(string) string) string 
 // state each kind of answer rebuilds the row from, and when the field keeps
 // what the user typed.
 func TestProductUpdatesPresentation(t *testing.T) {
+	t.Parallel()
 	program := productUpdatesTestProgram(t, nil)
 	if output, err := exec.Command(program).CombinedOutput(); err != nil {
 		t.Fatalf("product updates: %v\n%s", err, output)
@@ -108,6 +109,7 @@ func requireProductUpdatesFailure(t *testing.T, old, replacement, want string) {
 // A change that never reached the server changed nothing: a toggle left where
 // the user put it would claim a consent the server never recorded.
 func TestProductUpdatesPresentationRejectsAToggleLeftOnAfterAFailure(t *testing.T) {
+	t.Parallel()
 	requireProductUpdatesFailure(t,
 		"return ChangeAnswer{.rebuild = Rebuild::AsItWas,\n                        .reread = false,\n                        .errorKey = ErrorKeyFor(FailureCodeFor(failureKind)),",
 		"return ChangeAnswer{.rebuild = Rebuild::Keep,\n                        .reread = false,\n                        .errorKey = ErrorKeyFor(FailureCodeFor(failureKind)),",
@@ -118,6 +120,7 @@ func TestProductUpdatesPresentationRejectsAToggleLeftOnAfterAFailure(t *testing.
 // and saying it failed showed the old state and invited a second link (the
 // windows audit's WIN-10). Both rows keep what the user chose and read again.
 func TestProductUpdatesPresentationRejectsAnUnknownOutcomePutBack(t *testing.T) {
+	t.Parallel()
 	requireProductUpdatesFailure(t,
 		"return ChangeAnswer{.rebuild = Rebuild::Keep,\n                        .reread = true,\n                        .errorKey = ErrorKeyFor(kErrorOutcomeUnknown),",
 		"return ChangeAnswer{.rebuild = Rebuild::AsItWas,\n                        .reread = true,\n                        .errorKey = ErrorKeyFor(kErrorOutcomeUnknown),",
@@ -135,6 +138,7 @@ func TestProductUpdatesPresentationRejectsAnUnknownOutcomePutBack(t *testing.T) 
 // Too many links lately says to try later, not that nothing saved; and
 // email_login's answer is the rebuilt row (the plain tick), not a failure.
 func TestProductUpdatesPresentationRejectsTheWrongRefusalLine(t *testing.T) {
+	t.Parallel()
 	requireProductUpdatesFailure(t,
 		`if (code == kErrorRateLimited) return "product_updates_email_rate_limited";`,
 		`if (code == kErrorRateLimited) return "product_updates_email_failed";`,
@@ -148,6 +152,7 @@ func TestProductUpdatesPresentationRejectsTheWrongRefusalLine(t *testing.T) {
 // A re-read (Settings shown again, the window back on screen) must not take a
 // half-typed address away while the tick is off.
 func TestProductUpdatesPresentationRejectsARebuildOverTyping(t *testing.T) {
+	t.Parallel()
 	requireProductUpdatesFailure(t,
 		"constexpr bool KeepsTypedEmail(bool checked, bool edited) { return !checked && edited; }",
 		"constexpr bool KeepsTypedEmail(bool checked, bool edited) { return checked && edited; }",

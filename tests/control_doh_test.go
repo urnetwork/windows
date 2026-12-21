@@ -23,6 +23,7 @@ import (
 // the statistics sections. Built with the documented line; it reads the en
 // store relative to app/tools, so it runs there.
 func TestExtenderPresentation(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("extender tests require a C++20 compiler: ", err)

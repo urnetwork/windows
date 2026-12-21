@@ -269,6 +269,7 @@ func runLocalStateReads(t *testing.T, declarations, definitions []string) (strin
 }
 
 func TestStoredAccountReadsDoNotWaitOnTheBringUp(t *testing.T) {
+	t.Parallel()
 	header := stripComments(readAppSource(t, "SdkHost.h"))
 	host := stripComments(readAppSource(t, "SdkHost.cpp"))
 	declarations := []string{}

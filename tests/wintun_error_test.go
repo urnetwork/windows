@@ -11,6 +11,7 @@ import (
 // Compile and execute the wintun failure wording (Service/WintunError.h): the
 // tunnel start error the user sees must carry the Windows error code.
 func TestWintunErrorMessages(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("wintun error tests require a C++20 compiler: ", err)

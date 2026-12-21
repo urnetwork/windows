@@ -18,12 +18,14 @@ import (
 // wiring is read with every comment blanked.
 
 func TestEmailChangeFlow(t *testing.T) {
+	t.Parallel()
 	requireApiSpecPasses(t, "email-change-tests.cpp")
 }
 
 // The negative control: a flow that leaves the waiting change when the sheet
 // closes at the codes step, whose codes would still work, is caught.
 func TestEmailChangeFlowCatchesAClosedSheetThatLeavesTheChange(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "email-change-tests.cpp", "EmailChangeFlow.h", func(source string) string {
 		return replaceApiOnce(t, "EmailChangeFlow.h", source,
 			"if (step_ == Step::Codes || (step_ == Step::NewEmail && sendUnknown_)) session_->Cancel();", "")
@@ -34,6 +36,7 @@ func TestEmailChangeFlowCatchesAClosedSheetThatLeavesTheChange(t *testing.T) {
 // re-check reads a change that completed as a failure, and the next answer
 // says it ended.
 func TestEmailChangeFlowCatchesAFailureReadOverTheRecheck(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "email-change-tests.cpp", "EmailChangeFlow.h", func(source string) string {
 		return replaceApiOnce(t, "EmailChangeFlow.h", source,
 			"answer.outcome == apierror::kRecheckDone && answer.hasResult && answer.complete;",
@@ -44,6 +47,7 @@ func TestEmailChangeFlowCatchesAFailureReadOverTheRecheck(t *testing.T) {
 // WIN-6: a flow that forgets a request whose outcome was unknown leaves the
 // change that may wait when the sheet closes.
 func TestEmailChangeFlowCatchesAnUnknownRequestLeftWaiting(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "email-change-tests.cpp", "EmailChangeFlow.h", func(source string) string {
 		return replaceApiOnce(t, "EmailChangeFlow.h", source,
 			"(step_ == Step::NewEmail && sendUnknown_)", "false")

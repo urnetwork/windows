@@ -64,6 +64,7 @@ func buildSnConsentTests(t *testing.T, mutation func(string) string, extra ...st
 // submission is the server's own message for the coldkey it names and nothing
 // else.
 func TestSnConsentPanel(t *testing.T) {
+	t.Parallel()
 	program := buildSnConsentTests(t, nil)
 	if output, err := exec.Command(program).CombinedOutput(); err != nil {
 		t.Fatalf("sn consent: %v\n%s", err, output)
@@ -75,6 +76,7 @@ func TestSnConsentPanel(t *testing.T) {
 // Each decision the spec pins, put back wrong in a copy of the header, fails
 // the spec in the case that names it.
 func TestSnConsentPanelCatchesEachRegression(t *testing.T) {
+	t.Parallel()
 	for _, control := range []struct {
 		name     string
 		old, new string
@@ -170,6 +172,7 @@ func TestSnConsentPanelCatchesEachRegression(t *testing.T) {
 // URNETWORK_SDK_INCLUDE names another directory) and needs nlohmann/json, so a
 // host without them skips this, and so does a copy from before the consent.
 func TestSnConsentAgainstSdkHeader(t *testing.T) {
+	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := sdkHeaderDirWith(t, root, "SnNetworkConsentStatus")
 	if sdkDir == "" {
@@ -457,6 +460,7 @@ func TestSnConsentWiring(t *testing.T) {
 // Each wiring assertion, with the change it pins taken out of a copy of the
 // sources, reports exactly that.
 func TestSnConsentWiringCatchesEachRegression(t *testing.T) {
+	t.Parallel()
 	sources := readSnConsentSources(t)
 	for _, control := range []struct {
 		name, file, old, new, want string

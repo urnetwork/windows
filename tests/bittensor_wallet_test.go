@@ -17,6 +17,7 @@ import (
 // its own decisions (App/BittensorWalletFlow.h, compiled and run here) and must
 // not parse the hand-back or build the bridge url itself.
 func TestBittensorWalletSessionHelper(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("bittensor wallet tests require a C++20 compiler: ", err)

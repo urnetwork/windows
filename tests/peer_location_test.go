@@ -50,6 +50,7 @@ func runPeerLocationTests(t *testing.T, program string) {
 // re-select no-op does not swallow the tap on a device that was picked as a
 // public exit; and both rows and SdkHost::ConnectFromRow use the header.
 func TestPeerLocation(t *testing.T) {
+	t.Parallel()
 	runPeerLocationTests(t, buildPeerLocationTests(t))
 }
 
@@ -59,6 +60,7 @@ func TestPeerLocation(t *testing.T) {
 // the VLESS API has ConnectLocation.network_peer, so this finds it the way
 // TestVlessPresentationAgainstSdkHeader does, and skips the same way.
 func TestPeerLocationAgainstSdkHeader(t *testing.T) {
+	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := vlessSdkHeaderDir(t, root)
 	if sdkDir == "" {

@@ -12,6 +12,7 @@ import (
 // call and the remove's snackbar go through it.
 
 func TestSignInMethodChange(t *testing.T) {
+	t.Parallel()
 	requireApiSpecPasses(t, "sign-in-method-change-tests.cpp")
 }
 
@@ -47,6 +48,7 @@ func TestSignInMethodChangeWiring(t *testing.T) {
 // again are caught; and the page reads the list again before it says a
 // remove couldn't be confirmed.
 func TestSignInMethodChangeCatchesTheCallsText(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "sign-in-method-change-tests.cpp", "SignInMethodChange.h", func(source string) string {
 		return replaceApiOnce(t, "SignInMethodChange.h", source,
 			"return Words{.text = {}, .key = kOutcomeUnknownKey, .recheck = true};",
@@ -75,6 +77,7 @@ func TestSignInMethodChangeCatchesTheCallsText(t *testing.T) {
 // as the remove does; a header that says it whatever the list shows is
 // caught.
 func TestSignInMethodAddChecksTheListFirst(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "sign-in-method-change-tests.cpp", "SignInMethodChange.h", func(source string) string {
 		return replaceApiOnce(t, "SignInMethodChange.h", source,
 			"  if (listRead && ListShowsChange(change, methodListed)) return Words{};\n",

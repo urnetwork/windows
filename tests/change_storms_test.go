@@ -64,6 +64,7 @@ func runChangeStormsSpec(t *testing.T, spec, source string, signatures ...string
 // The contract, session and peer rows live as long as what they show: a minute
 // of pushes builds none again, and an id selected in Advanced stays selected.
 func TestConnectRowsStayBetweenPushes(t *testing.T) {
+	t.Parallel()
 	runChangeStormsSpec(t, "connect-rows-tests.cpp", "ConnectPage.cpp",
 		"void ConnectPage::ApplySessionRows()",
 		"void ConnectPage::AddAdvancedSessionFigures(",
@@ -88,12 +89,14 @@ func TestContractRowsFollowALanguageSwitch(t *testing.T) {
 // A change of the per-app rules sends the split-tunnel driver the sets with the
 // change in them, and a session's first push the sets it started with.
 func TestAppSplitPushSendsTheSetsAsTheyAre(t *testing.T) {
+	t.Parallel()
 	runChangeStormsSpec(t, "app-split-push-tests.cpp", "SdkHost.cpp",
 		"void SdkHost::PushLocalOverrideAppsToDriver()")
 }
 
 // The sets a tunnel starts with are the ones the sdk derives from the same rules.
 func TestAppSplitStartsWithTheSdksSets(t *testing.T) {
+	t.Parallel()
 	runChangeStormsSpec(t, "app-split-start-tests.cpp", "SdkHost.cpp",
 		"static void ComputeAppSplit(")
 }
@@ -115,6 +118,7 @@ func TestAppSplitPushFollowsTheController(t *testing.T) {
 
 // The identities are a set: any order of the same ones is the same reading.
 func TestProviderIdentitiesAreASet(t *testing.T) {
+	t.Parallel()
 	runChangeStormsSpec(t, "provider-identity-tests.cpp", "")
 	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="ProviderIdentityRow.h" />`) {
 		t.Error("App.vcxproj does not list ProviderIdentityRow.h")
@@ -150,6 +154,7 @@ func TestProviderLocationsShowWithNothingChanging(t *testing.T) {
 // A DeviceRemote answers no limits before its first sync, which reads as the
 // owner's No limit: the pickers show only once the session has synced.
 func TestShareLimitsAreKnownBeforeTheyAreWritten(t *testing.T) {
+	t.Parallel()
 	runChangeStormsSpec(t, "share-limits-known-tests.cpp", "")
 }
 

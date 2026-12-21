@@ -15,6 +15,7 @@ import (
 // another scheme (PaymentWindow.h, compiled and run here).
 // Both web views route their windows through it.
 func TestPaymentPagesKeepStripesWindowsInTheApp(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("payment window tests require a C++20 compiler: ", err)

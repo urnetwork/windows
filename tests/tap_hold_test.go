@@ -51,6 +51,7 @@ func tapHoldProgram(t *testing.T, mutate func(string) string) string {
 // push read after it replaces them, the newer tap wins, and a tap that goes
 // without running never holds the view forever.
 func TestTapHold(t *testing.T) {
+	t.Parallel()
 	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="TapHold.h" />`) {
 		t.Error("App.vcxproj does not list TapHold.h")
 	}
@@ -78,6 +79,7 @@ func requireTapHoldFailure(t *testing.T, old, replacement, want string) {
 // The defect: every push applied as it came, so one read before the worker ran
 // the tap flipped the view back.
 func TestTapHoldRejectsApplyingEveryPush(t *testing.T) {
+	t.Parallel()
 	requireTapHoldFailure(t,
 		"  if (hold && Releases(*hold, settled)) return std::nullopt;\n  return hold;",
 		"  (void)settled;\n  (void)hold;\n  return std::nullopt;",
@@ -86,6 +88,7 @@ func TestTapHoldRejectsApplyingEveryPush(t *testing.T) {
 
 // A settle that forgets the pass in flight ends the hold while the pass runs.
 func TestTapHoldRejectsForgettingThePassInFlight(t *testing.T) {
+	t.Parallel()
 	requireTapHoldFailure(t,
 		"  if (inFlight != 0 && (oldest == 0 || inFlight < oldest)) oldest = inFlight;\n",
 		"  (void)inFlight;\n",
@@ -95,12 +98,14 @@ func TestTapHoldRejectsForgettingThePassInFlight(t *testing.T) {
 // One past the tap's own number would keep the hold through the pass's own
 // publish.
 func TestTapHoldRejectsReleasingOnePastTheTap(t *testing.T) {
+	t.Parallel()
 	requireTapHoldFailure(t, "return hold.gesture <= settled;", "return hold.gesture < settled;",
 		"the push read after the pass replaces it with what the tap left")
 }
 
 // A view that ignores its hold shows the reported status over the tap.
 func TestTapHoldRejectsAViewThatIgnoresTheHold(t *testing.T) {
+	t.Parallel()
 	requireTapHoldFailure(t,
 		"  if (hold) return hold->kind == Kind::Connect ? connecting : disconnected;\n",
 		"  (void)hold;\n  (void)disconnected;\n",
@@ -109,6 +114,7 @@ func TestTapHoldRejectsAViewThatIgnoresTheHold(t *testing.T) {
 
 // A late notice of an older tap must not replace a newer hold.
 func TestTapHoldRejectsAnOlderTapReplacingANewer(t *testing.T) {
+	t.Parallel()
 	requireTapHoldFailure(t, "  if (hold && tap.gesture < hold->gesture) return hold;\n", "  (void)hold;\n",
 		"an older tap's notice does not replace a newer hold")
 }

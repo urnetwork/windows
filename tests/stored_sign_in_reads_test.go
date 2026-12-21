@@ -722,6 +722,7 @@ func storedSignInCallsWith(t *testing.T, sources storedSignInSources, name, defi
 }
 
 func TestStoredSignInReadsDoNotWaitOnTheAuthLock(t *testing.T) {
+	t.Parallel()
 	sources := readStoredSignInSources(t)
 	if !sources.reader {
 		t.Error("SdkHost.h does not declare ReadStoredSignIn: the ui's reads of the stored sign-in have no reader off the ui thread")

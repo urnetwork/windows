@@ -48,6 +48,7 @@ func orderedWorkerProgram(t *testing.T, mutate func(string) string) string {
 }
 
 func TestOrderedWorker(t *testing.T) {
+	t.Parallel()
 	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="OrderedWorker.h" />`) {
 		t.Error("App.vcxproj does not list OrderedWorker.h")
 	}
@@ -75,6 +76,7 @@ func requireOrderedWorkerFailure(t *testing.T, old, replacement, want string) {
 // The defect: a write made on the caller's thread, the UI thread, waits there
 // for mutex_ and the device's rpc.
 func TestOrderedWorkerRejectsRunningOnTheCallersThread(t *testing.T) {
+	t.Parallel()
 	requireOrderedWorkerFailure(t,
 		"    std::scoped_lock lock(stateLock_);\n    if (stopped_) return false;\n    jobs_.push_back(std::move(job));",
 		"    if (job) job();\n    return true;\n    std::scoped_lock lock(stateLock_);\n    if (stopped_) return false;\n    jobs_.push_back(std::move(job));",
@@ -84,6 +86,7 @@ func TestOrderedWorkerRejectsRunningOnTheCallersThread(t *testing.T) {
 // Folding writes into the last one would drop a setting's earlier edits and
 // reorder two settings' writes.
 func TestOrderedWorkerRejectsCoalescing(t *testing.T) {
+	t.Parallel()
 	requireOrderedWorkerFailure(t, "    jobs_.push_back(std::move(job));",
 		"    jobs_.clear();\n    jobs_.push_back(std::move(job));",
 		"every job posted runs, in order, none folded into another")
@@ -91,6 +94,7 @@ func TestOrderedWorkerRejectsCoalescing(t *testing.T) {
 
 // A stop that drops the queued writes loses the user's last edit at a quit.
 func TestOrderedWorkerRejectsAStopThatDropsTheQueue(t *testing.T) {
+	t.Parallel()
 	requireOrderedWorkerFailure(t, "      stopped_ = true;\n    }",
 		"      stopped_ = true;\n      jobs_.clear();\n    }",
 		"a job queued when the stop came still runs")
@@ -98,6 +102,7 @@ func TestOrderedWorkerRejectsAStopThatDropsTheQueue(t *testing.T) {
 
 // A throw that ends the loop leaves every later write queued forever.
 func TestOrderedWorkerRejectsAThrowThatEndsTheLoop(t *testing.T) {
+	t.Parallel()
 	requireOrderedWorkerFailure(t, "      } catch (...) {\n      }",
 		"      } catch (...) {\n        return;\n      }",
 		"a throwing job does not stop the jobs behind it")

@@ -16,6 +16,7 @@ import (
 // (App/CheckoutBridgeError.h, compiled and run here); any other failure reads
 // in the page's text, and one without a text says something went wrong.
 func TestCheckoutBridgeErrorCodes(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("checkout bridge error tests require a C++20 compiler: ", err)

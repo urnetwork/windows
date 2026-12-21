@@ -18,6 +18,7 @@ import (
 
 // Compile and run the spec (app/tools/manage-devices-tests.cpp).
 func TestManageDevices(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("manage devices tests require a C++20 compiler: ", err)

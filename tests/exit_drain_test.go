@@ -62,6 +62,7 @@ func exitDrainTestProgram(t *testing.T, mutate func(string) string) string {
 // ends at its cap with a pass still held, and the stop route and the host's
 // destruction follow.
 func TestExitDrain(t *testing.T) {
+	t.Parallel()
 	if !strings.Contains(readCommonSource(t, "Common.vcxproj"), `<ClInclude Include="ExitDrain.h" />`) {
 		t.Error("Common.vcxproj does not list ExitDrain.h")
 	}
@@ -96,6 +97,7 @@ func replaceExitDrainOnce(t *testing.T, source, old, replacement string) string 
 
 // The defect itself: the ending empties the slot, the Disconnect with it.
 func TestExitDrainRejectsDroppingTheDisconnect(t *testing.T) {
+	t.Parallel()
 	requireExitDrainFailure(t, func(source string) string {
 		return replaceExitDrainOnce(t, source,
 			"constexpr bool KeepsQueued(Queued queued) { return queued == Queued::Disconnect; }",
@@ -105,6 +107,7 @@ func TestExitDrainRejectsDroppingTheDisconnect(t *testing.T) {
 
 // Nothing but the Disconnect may run for an exiting app.
 func TestExitDrainRejectsKeepingAConnect(t *testing.T) {
+	t.Parallel()
 	requireExitDrainFailure(t, func(source string) string {
 		return replaceExitDrainOnce(t, source,
 			"constexpr bool KeepsQueued(Queued queued) { return queued == Queued::Disconnect; }",
@@ -115,6 +118,7 @@ func TestExitDrainRejectsKeepingAConnect(t *testing.T) {
 // The other half of the defect: the wait for a pass inside an rpc had no
 // bound.
 func TestExitDrainRejectsAnUnboundedWait(t *testing.T) {
+	t.Parallel()
 	requireExitDrainFailure(t, func(source string) string {
 		return replaceExitDrainOnce(t, source,
 			"  return changed.wait_until(lock, deadline, [&slot] { return !slot.WorkerAlive(); });",
@@ -124,6 +128,7 @@ func TestExitDrainRejectsAnUnboundedWait(t *testing.T) {
 
 // A host destroyed under a pass still inside an rpc frees what the pass uses.
 func TestExitDrainRejectsDestroyingABusyHost(t *testing.T) {
+	t.Parallel()
 	requireExitDrainFailure(t, func(source string) string {
 		return replaceExitDrainOnce(t, source,
 			"  return commandsSettled && quitFinished;",
