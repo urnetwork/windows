@@ -151,7 +151,8 @@ func TestManageDevicesWindowWiring(t *testing.T) {
 	provideRequire(t, "OfferSignInManageDevices", offer,
 		"urnw::clientlimit::SignInRefusalMessageKey(error)",
 		"manageDevicesSheet_->SetMessage(",
-		"if (key && Sdk().HasRefusedSignIn()) ShowManageDevicesSheet(true, Loc(key));")
+		"if (key && Sdk().HasRefusedSignIn())",
+		"ShowManageDevicesSheet(true, hstring{urnw::clientlimit::MessageText(key)});")
 	auth := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::ApplyAuthState(")
 	provideRequireOrder(t, "ApplyAuthState", auth, "login_->ShowErrorOnCurrentStep(error);", "OfferSignInManageDevices(error);")
 	provideRequire(t, "ApplyAuthState", auth,

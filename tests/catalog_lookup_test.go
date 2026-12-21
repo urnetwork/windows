@@ -103,6 +103,9 @@ var catalogLookupFunctionKinds = map[string]catalogLookupKind{
 	// (CallFailureWords.h; SettingsSheets.cpp)
 	"KeyOr":              catalogLookupPlain,
 	"CallFailureMessage": catalogLookupPlain,
+	// a client limit body's words, the free plan's a plural of its limit and
+	// any other plain (ClientLimitNotice.h)
+	"MessageText": catalogLookupEither,
 }
 
 // The lookups whose argument after the key is the English they render when the

@@ -1488,14 +1488,14 @@ void AppController::ApplyClientLimitTray(const std::string& action) {
     case clientlimit::TrayStep::Alert:
     case clientlimit::TrayStep::Quiet: {
       // the notice's words: a post or an update only comes with a hold
-      const bool offersUpgrade = clientLimitNotice_ ? clientLimitNotice_->offersUpgrade : true;
+      const clientlimit::Notice notice = clientLimitNotice_.value_or(clientlimit::Notice{});
       const bool quiet = step == clientlimit::TrayStep::Quiet;
       // one line per posted notice, as the balance notice logs: a balloon
       // cannot be read back from the shell
       LogInfo("app: client limit notice posted{}", quiet ? " (quietly)" : "");
       tray_.ShowBalloon(Localized(clientlimit::kTitleKey),
-                        Localized(clientlimit::MessageKey(offersUpgrade)), kBalloonClientLimit,
-                        quiet);
+                        clientlimit::MessageText(clientlimit::MessageKey(notice)),
+                        kBalloonClientLimit, quiet);
       return;
     }
   }

@@ -1858,7 +1858,7 @@ hstring LoginPage::MapAuthErrorForDisplay(std::string const& error) {
   // (SdkHost::RegisterNetworkClient): what to do for the plan, as the connect
   // screen's notice says it.
   if (const char* key = urnw::sessionlimit::SignInRefusalKey(error)) {
-    return Loc(key);
+    return hstring{urnw::clientlimit::MessageText(key)};
   }
   // a wallet challenge whose call failed, by its kind (SignInCalls.h)
   if (const char* key = signin::WalletChallengeFailureKey(error)) {
