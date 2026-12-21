@@ -18,6 +18,11 @@ import (
 	"time"
 )
 
+// The fixture's GOMAXPROCS, the CPUs it grants the launcher: the C++ census
+// gets one compiler slot per CPU granted. Neither the old fixed 2 nor
+// RUN-ALL's 3 on its host, so a hard-coded count fails here.
+const windowsHostBudgetGomaxprocs = "5"
+
 // Records value-only command arguments; the first test phase delegates to real Go.
 type windowsHostBudgetCall struct {
 	directory string
@@ -112,7 +117,7 @@ func TestFullSiblingCensus(t *testing.T) {
 	replaced := map[string]bool{
 		"PATH": true, "URNETWORK_ROOT": true, "URNETWORK_NETWORK_TEST_LOCK_HELD": true,
 		"URNETWORK_WINDOWS_HOST_OFFLINE_ADMISSION": true,
-		"GOTOOLCHAIN": true, "GOPROXY": true, "GOSUMDB": true, "GOWORK": true,
+		"GOTOOLCHAIN": true, "GOPROXY": true, "GOSUMDB": true, "GOWORK": true, "GOMAXPROCS": true,
 		"WINDOWS_HOST_BUDGET_ROOT": true, "WINDOWS_HOST_BUDGET_TRACE": true,
 		"WINDOWS_HOST_BUDGET_REAL_GO": true, "WINDOWS_HOST_BUDGET_EXPECTED": true,
 		"WINDOWS_HOST_BUDGET_FAIL_FIRST": true,
@@ -126,7 +131,7 @@ func TestFullSiblingCensus(t *testing.T) {
 	self.environment = append(self.environment,
 		"PATH="+filepath.Join(self.directory, "bin")+string(os.PathListSeparator)+os.Getenv("PATH"),
 		"URNETWORK_ROOT="+filepath.ToSlash(self.directory), "URNETWORK_NETWORK_TEST_LOCK_HELD=1",
-		"GOTOOLCHAIN=local", "GOPROXY=off", "GOSUMDB=off", "GOWORK=off",
+		"GOTOOLCHAIN=local", "GOPROXY=off", "GOSUMDB=off", "GOWORK=off", "GOMAXPROCS="+windowsHostBudgetGomaxprocs,
 		"WINDOWS_HOST_BUDGET_ROOT="+filepath.ToSlash(self.directory), "WINDOWS_HOST_BUDGET_TRACE="+self.tracePath,
 		"WINDOWS_HOST_BUDGET_REAL_GO="+realGo, "WINDOWS_HOST_BUDGET_EXPECTED="+budget,
 	)
@@ -181,7 +186,7 @@ func (self *windowsHostBudgetFixture) run(t *testing.T, arguments ...string) ([]
 // All original phases and their exact selectors remain, including license drift.
 func (self *windowsHostBudgetFixture) requireCensus(t *testing.T, calls []windowsHostBudgetCall, arguments ...string) {
 	t.Helper()
-	first := []string{"test", "-timeout", "30m", "-parallel", "2"}
+	first := []string{"test", "-timeout", "30m", "-parallel", windowsHostBudgetGomaxprocs}
 	explicitBudget := false
 	for _, argument := range arguments {
 		if argument == "-timeout" || strings.HasPrefix(argument, "-timeout=") {
@@ -189,7 +194,7 @@ func (self *windowsHostBudgetFixture) requireCensus(t *testing.T, calls []window
 		}
 	}
 	if explicitBudget {
-		first = []string{"test", "-parallel", "2"}
+		first = []string{"test", "-parallel", windowsHostBudgetGomaxprocs}
 		// Only the explicit override control accepts an optional default prefix.
 		// Copy the observation before normalization; retain all other exact args.
 		if len(calls) > 0 && len(calls[0].arguments) >= 3 &&
