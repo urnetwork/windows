@@ -145,11 +145,14 @@ func TestFlowOwnerAnsweringEveryOwnerFails(t *testing.T) {
 // The root cause, as a control: a lookup that answers from the newest read
 // and only schedules another on a miss, as this one did (a read about once a
 // second), leaves a flow opened since that read unpinned, and connect keeps
-// that answer for the flow's life. The spec fails on it.
+// that answer for the flow's life. The spec fails on it. The control checks
+// for the read without letting go of the lock: a zero-length wait lets go of
+// it, and the worker could finish the read in that gap.
 func TestFlowOwnerAnsweringFromTheLastReadFails(t *testing.T) {
 	t.Parallel()
 	requireFlowOwnerSpecFails(t, "a flow opened after the newest read is answered at its first packet",
-		"readDone_.wait_for(lock, maxWait_, [&] {", "readDone_.wait_for(lock, maxWait_ * 0, [&] {")
+		"readDone_.wait_for(lock, maxWait_, [&] {\n      return target <= readsDone_ || !running_;\n    });",
+		"target <= readsDone_;")
 }
 
 // A control: matching a UDP flow only to a socket bound to its exact address
