@@ -24,7 +24,7 @@ software). The full, authoritative license text accompanies this product as
 
 ===============================================================================
 nlohmann/json - JSON for Modern C++   (https://github.com/nlohmann/json)
-Copyright (C) 2013-2022 Niels Lohmann
+Copyright (c) 2013-2025 Niels Lohmann
 
 Microsoft/wil - Windows Implementation Libraries   (https://github.com/microsoft/wil)
 Copyright (C) Microsoft Corporation

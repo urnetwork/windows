@@ -208,15 +208,21 @@ foreach ($arch in $architectures) {
 
 # --- nlohmann/json (single header) --------------------------------------------
 # Vendored instead of via vcpkg: the app is the only vcpkg consumer and vcpkg's
-# MSBuild integration collides with the Windows App SDK. json.hpp is header-only,
-# so a pinned single-header drop-in is simpler + reproducible. wil was declared in
-# the old vcpkg manifest but is never #included, so it's dropped entirely.
-$nlohmannDir = Join-Path $thirdParty "vendor-include\nlohmann"
-if (-not (Test-Path (Join-Path $nlohmannDir "json.hpp"))) {
-  New-Item -ItemType Directory -Force -Path $nlohmannDir | Out-Null
-  Write-Host "Downloading nlohmann/json 3.12.0 (single header) ..."
-  Invoke-WebRequest -Uri "https://github.com/nlohmann/json/releases/download/v3.12.0/json.hpp" -OutFile (Join-Path $nlohmannDir "json.hpp")
+# MSBuild integration collides with the Windows App SDK. wil was declared in the
+# old vcpkg manifest but is never #included, so it's dropped entirely.
+# json.hpp 3.12.0 is COMMITTED under third_party/vendor-include/nlohmann with its
+# LICENSE.MIT (source and pin in third_party/README.md), so the build and the
+# host tests compile the same bytes and nothing is downloaded here. This only
+# checks that the committed copy is still the pinned release.
+$NlohmannJsonSha256 = "AAF127C04CB31C406E5B04A63F1AE89369FCCDE6D8FA7CDDA1ED4F32DFC5DE63"
+$nlohmannJson = Join-Path $thirdParty "vendor-include\nlohmann\json.hpp"
+if (-not (Test-Path $nlohmannJson)) {
+  throw "nlohmann/json: $nlohmannJson is missing; it is committed, so restore it from git"
 }
-Write-Host "nlohmann/json OK."
+$nlohmannActual = (Get-FileHash -Algorithm SHA256 $nlohmannJson).Hash
+if ($nlohmannActual -ne $NlohmannJsonSha256) {
+  throw "nlohmann/json SHA256 mismatch: expected $NlohmannJsonSha256, got $nlohmannActual"
+}
+Write-Host "nlohmann/json 3.12.0 OK (sha256 verified)."
 
 Write-Host "Dependencies fetched."
