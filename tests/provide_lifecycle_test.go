@@ -59,6 +59,7 @@ func provideTestProgram(t *testing.T, harness string, headerMutations map[string
 // Execute the lifecycle spec: the sdk tier for every mode connected and
 // disconnected, the service's refusals, and the app's step for every state.
 func TestProvideLifecycle(t *testing.T) {
+	t.Parallel()
 	program := provideTestProgram(t, "provide-lifecycle-tests.cpp", nil)
 	if output, err := exec.Command(program).CombinedOutput(); err != nil {
 		t.Fatalf("provide lifecycle: %v\n%s", err, output)
@@ -81,6 +82,7 @@ func requireProvideFailure(t *testing.T, harness string, headerMutations map[str
 // The defect: on Windows every mode provided only while connected. Put that
 // rule back and Always, Auto and Network must fail while disconnected.
 func TestProvideLifecycleRejectsProvidingOnlyWhileConnected(t *testing.T) {
+	t.Parallel()
 	requireProvideFailure(t, "provide-lifecycle-tests.cpp", map[string]func(string) string{
 		"ProvideLifecycle.h": func(source string) string {
 			return strings.Replace(source,
@@ -93,6 +95,7 @@ func TestProvideLifecycleRejectsProvidingOnlyWhileConnected(t *testing.T) {
 // Auto provides publicly only while connected (the sdk); idle, it serves the
 // user's own devices. A table that made it public while idle must fail.
 func TestProvideLifecycleRejectsAutoPublicWhileIdle(t *testing.T) {
+	t.Parallel()
 	requireProvideFailure(t, "provide-lifecycle-tests.cpp", map[string]func(string) string{
 		"ProvideLifecycle.h": func(source string) string {
 			return strings.Replace(source,
@@ -108,6 +111,7 @@ func TestProvideLifecycleRejectsAutoPublicWhileIdle(t *testing.T) {
 // would leave a provider beside the kill switch's block; and a connect must not
 // take a provider-only device built for another identity.
 func TestProvideLifecycleRejectsKeepingTheDeviceOnAnyStop(t *testing.T) {
+	t.Parallel()
 	requireProvideFailure(t, "provide-lifecycle-tests.cpp", map[string]func(string) string{
 		"ProvideLifecycle.h": func(source string) string {
 			return strings.Replace(source,
@@ -122,6 +126,7 @@ func TestProvideLifecycleRejectsKeepingTheDeviceOnAnyStop(t *testing.T) {
 // disconnect, or the app stopping one under it, fails the spec. These controls
 // used to require the opposite.
 func TestProvideLifecycleRejectsRefusingUnderTheArmedFloor(t *testing.T) {
+	t.Parallel()
 	requireProvideFailure(t, "provide-lifecycle-tests.cpp", map[string]func(string) string{
 		"ProvideLifecycle.h": func(source string) string {
 			return strings.Replace(source,
@@ -140,6 +145,7 @@ func TestProvideLifecycleRejectsRefusingUnderTheArmedFloor(t *testing.T) {
 }
 
 func TestProvideLifecycleRejectsPromotingAnotherIdentity(t *testing.T) {
+	t.Parallel()
 	requireProvideFailure(t, "provide-lifecycle-tests.cpp", map[string]func(string) string{
 		"ProvideLifecycle.h": func(source string) string {
 			return strings.Replace(source,
@@ -152,6 +158,7 @@ func TestProvideLifecycleRejectsPromotingAnotherIdentity(t *testing.T) {
 // A rebuild that does not name a differing field leaves the next one to be
 // traced by hand, as the connect's jwt refresh was.
 func TestProvideLifecycleRejectsAnUnnamedDifference(t *testing.T) {
+	t.Parallel()
 	requireProvideFailure(t, "provide-lifecycle-tests.cpp", map[string]func(string) string{
 		"ProvideLifecycle.h": func(source string) string {
 			return strings.Replace(source,
@@ -162,6 +169,7 @@ func TestProvideLifecycleRejectsAnUnnamedDifference(t *testing.T) {
 
 // Nor beside a tunnel session: two devices under one identity.
 func TestProvideLifecycleRejectsProviderBesideTunnel(t *testing.T) {
+	t.Parallel()
 	requireProvideFailure(t, "provide-lifecycle-tests.cpp", map[string]func(string) string{
 		"ProvideLifecycle.h": func(source string) string {
 			return strings.Replace(source,
@@ -180,6 +188,7 @@ func TestProvideLifecycleRejectsProviderBesideTunnel(t *testing.T) {
 // Never stops a provider the app finds running; a step that left it running
 // must fail.
 func TestProvideLifecycleRejectsNeverLeavingTheProvider(t *testing.T) {
+	t.Parallel()
 	requireProvideFailure(t, "provide-lifecycle-tests.cpp", map[string]func(string) string{
 		"ProvideLifecycle.h": func(source string) string {
 			return strings.Replace(source,
@@ -206,6 +215,7 @@ func provideJsonFlags(t *testing.T) []string {
 // Execute the wire spec: the verbs, the request, the status fields and an older
 // service's silence, the device comparison and the facts the reconcile reads.
 func TestProvideProtocol(t *testing.T) {
+	t.Parallel()
 	extra := provideJsonFlags(t)
 	program := provideTestProgram(t, "provide-protocol-tests.cpp", nil, extra...)
 	if output, err := exec.Command(program).CombinedOutput(); err != nil {
@@ -220,6 +230,7 @@ func TestProvideProtocol(t *testing.T) {
 // part of the device's identity rebuilds a device that only needs the policy
 // applied in place, the one a disconnect just kept among them.
 func TestProvideProtocolRejectsDroppedFields(t *testing.T) {
+	t.Parallel()
 	extra := provideJsonFlags(t)
 	requireProvideFailure(t, "provide-protocol-tests.cpp", map[string]func(string) string{
 		"Protocol.h": func(source string) string {
@@ -240,6 +251,7 @@ func TestProvideProtocolRejectsDroppedFields(t *testing.T) {
 // a disconnect just kept: the app refreshes its token on every connect, and
 // each device refreshes its own as it starts.
 func TestProvideProtocolRejectsComparingTheRawJwt(t *testing.T) {
+	t.Parallel()
 	extra := provideJsonFlags(t)
 	requireProvideFailure(t, "provide-protocol-tests.cpp", map[string]func(string) string{
 		"Protocol.h": func(source string) string {
@@ -254,6 +266,7 @@ func TestProvideProtocolRejectsComparingTheRawJwt(t *testing.T) {
 // service writes with their to_json comes back through the reply and their
 // from_json unchanged. The header is git-ignored, so a host without one skips.
 func TestProvideProtocolAgainstSdkHeader(t *testing.T) {
+	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := providerStatusSdkHeaderDir(t, root)
 	if sdkDir == "" {
@@ -274,6 +287,7 @@ func TestProvideProtocolAgainstSdkHeader(t *testing.T) {
 // provider that has some; a reply that does not carry the statistics reads, to
 // the app, exactly like an older service that has none.
 func TestProvideProtocolRejectsDroppedProviderStats(t *testing.T) {
+	t.Parallel()
 	extra := provideJsonFlags(t)
 	requireProvideFailure(t, "provide-protocol-tests.cpp", map[string]func(string) string{
 		"Protocol.h": func(source string) string {

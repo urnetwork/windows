@@ -18,6 +18,7 @@ import (
 // flow read the list, matched the code with a port of Go's unicode tables and
 // read the server's "already redeemed" words; all of that is the sdk's now.
 func TestBalanceCodeRedeem(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("balance code redeem tests require a C++20 compiler: ", err)

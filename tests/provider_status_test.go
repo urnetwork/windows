@@ -51,6 +51,7 @@ func runProviderStatusTests(t *testing.T, program string) {
 // the provide mode row (local reason first, then the server's, then "no
 // traffic yet", an unknown code's English), every Why? row, and the percent.
 func TestProviderStatusPresentation(t *testing.T) {
+	t.Parallel()
 	runProviderStatusTests(t, buildProviderStatusTests(t))
 }
 
@@ -64,6 +65,7 @@ func TestProviderStatusPresentation(t *testing.T) {
 // so does a copy from before the provider status API, its SN25 data or its
 // demand view.
 func TestProviderStatusPresentationAgainstSdkHeader(t *testing.T) {
+	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := providerStatusSdkHeaderDir(t, root)
 	if sdkDir == "" {
@@ -343,6 +345,7 @@ func TestProviderStatusWiring(t *testing.T) {
 // the network's SN25 figures follow the same rule, kept through a failed poll
 // and gone with an answer that has none.
 func TestProviderStatusReadingsRejectBrokenApply(t *testing.T) {
+	t.Parallel()
 	// Run the spec against a rewritten copy of ProviderStatusPresentation.h and
 	// require that it fails, naming want. The rest of the header's includes
 	// still come from the app.

@@ -15,6 +15,7 @@ import (
 // disconnects, the notice is posted once per out-of-balance episode, and a
 // connect gesture out of balance starts nothing while a live session is kept.
 func TestBalanceGate(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("balance gate tests require a C++20 compiler: ", err)
@@ -413,6 +414,7 @@ func requireBalanceGateFailure(t *testing.T, header, old, replacement, want stri
 // The defect: every session reads as held, what the banner and the tray notice
 // said before they asked the service.
 func TestBalanceGateNegativeEverySessionReadsAsHeld(t *testing.T) {
+	t.Parallel()
 	requireBalanceGateFailure(t, "Common/BalanceGate.h",
 		"if (routesInstalled) return TrafficLine::Held;",
 		"return TrafficLine::Held;",
@@ -421,6 +423,7 @@ func TestBalanceGateNegativeEverySessionReadsAsHeld(t *testing.T) {
 
 // The other way to get it wrong: a kill switch's blocked machine told it is exposed.
 func TestBalanceGateNegativeBlockedReadsAsNotProtected(t *testing.T) {
+	t.Parallel()
 	requireBalanceGateFailure(t, "Common/BalanceGate.h",
 		"return firewallInForce ? TrafficLine::Blocked : TrafficLine::NotProtected;",
 		"return TrafficLine::NotProtected;",
@@ -429,6 +432,7 @@ func TestBalanceGateNegativeBlockedReadsAsNotProtected(t *testing.T) {
 
 // The defect: a paying account refused hears nothing.
 func TestBalanceGateNegativeNoDataLimit(t *testing.T) {
+	t.Parallel()
 	requireBalanceGateFailure(t, "Common/BalanceGate.h",
 		"return planKnown && pro && !refusedBeforePro_ && !confirming;",
 		"return false;",
@@ -437,6 +441,7 @@ func TestBalanceGateNegativeNoDataLimit(t *testing.T) {
 
 // The trap: a purchase while held announces a data limit.
 func TestBalanceGateNegativeUpgradeReadsAsADataLimit(t *testing.T) {
+	t.Parallel()
 	requireBalanceGateFailure(t, "Common/BalanceGate.h",
 		"if (planKnown && !pro) refusedBeforePro_ = true;",
 		"",
@@ -445,6 +450,7 @@ func TestBalanceGateNegativeUpgradeReadsAsADataLimit(t *testing.T) {
 
 // The first balance of a launch taken for a purchase hides a real limit.
 func TestBalanceGateNegativeFirstBalanceReadsAsAnUpgrade(t *testing.T) {
+	t.Parallel()
 	requireBalanceGateFailure(t, "Common/BalanceGate.h",
 		"if (planKnown && !pro) refusedBeforePro_ = true;",
 		"if (!pro) refusedBeforePro_ = true;",
@@ -453,6 +459,7 @@ func TestBalanceGateNegativeFirstBalanceReadsAsAnUpgrade(t *testing.T) {
 
 // The limit's words: not the balance's upgrade.
 func TestBalanceGateNegativeDataLimitInTheBalancesWords(t *testing.T) {
+	t.Parallel()
 	requireBalanceGateFailure(t, "App/DataInfo.h",
 		`return dataLimit ? "data_limit_held_notice" : "insufficient_balance_held_notice";`,
 		`return "insufficient_balance_held_notice";`,
@@ -461,6 +468,7 @@ func TestBalanceGateNegativeDataLimitInTheBalancesWords(t *testing.T) {
 
 // The line said for nobody leaves the page's stall unexplained.
 func TestBalanceGateNegativeNeverSaysDisconnectFirst(t *testing.T) {
+	t.Parallel()
 	requireBalanceGateFailure(t, "Common/BalanceGate.h",
 		"return outOfBalance && (line == TrafficLine::Held || line == TrafficLine::Blocked);",
 		"return false;",
@@ -470,6 +478,7 @@ func TestBalanceGateNegativeNeverSaysDisconnectFirst(t *testing.T) {
 // The line said over a session that never captured sends the user to disconnect
 // from nothing: the page goes out the normal way there.
 func TestBalanceGateNegativeSaysDisconnectFirstWithNothingInTheWay(t *testing.T) {
+	t.Parallel()
 	requireBalanceGateFailure(t, "Common/BalanceGate.h",
 		"return outOfBalance && (line == TrafficLine::Held || line == TrafficLine::Blocked);",
 		"return outOfBalance;",
@@ -478,6 +487,7 @@ func TestBalanceGateNegativeSaysDisconnectFirstWithNothingInTheWay(t *testing.T)
 
 // A banner telling the user to disconnect with nothing on it to do so.
 func TestBalanceGateNegativeBannerWithoutADisconnect(t *testing.T) {
+	t.Parallel()
 	requireBalanceGateFailure(t, "Common/BalanceGate.h",
 		"return refused && sessionUp;",
 		"return false;",

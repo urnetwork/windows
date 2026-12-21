@@ -215,6 +215,7 @@ int main() {
 // Everything else, the tunnel's own DNS stand-in included, stays captured, and
 // the capture set is the exact complement the sdk pins.
 func TestLocalBypassKeepsLocalDestinationsOffTheTunnel(t *testing.T) {
+	t.Parallel()
 	tables := readNetPolicyTables(t)
 	if !slices.Equal(tables.localBypassV4, wantLocalBypassV4) {
 		t.Errorf("kLocalBypassV4 = %v, want %v", tables.localBypassV4, wantLocalBypassV4)
@@ -266,6 +267,7 @@ func TestLocalBypassKeepsLocalDestinationsOffTheTunnel(t *testing.T) {
 // from the sdk beside this repository (URNETWORK_SDK_SOURCE); skipped without
 // one.
 func TestLocalBypassAgreesWithTheSdk(t *testing.T) {
+	t.Parallel()
 	root := repositoryRoot(t)
 	sdkFile := filepath.Join(filepath.Dir(root), "sdk", "tunnel_local_routes.go")
 	if dir := os.Getenv("URNETWORK_SDK_SOURCE"); dir != "" {

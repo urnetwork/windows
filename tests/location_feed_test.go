@@ -21,6 +21,7 @@ import (
 
 // Compile and execute the spec of App/LocationFeed.h.
 func TestLocationFeedDecisions(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("location feed tests require a C++20 compiler: ", err)

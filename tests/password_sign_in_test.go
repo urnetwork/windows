@@ -11,6 +11,7 @@ import (
 // Compile and execute the Change password gate (Common/PasswordSignIn.h): only
 // an account with an email or phone password sign-in is offered the reset.
 func TestPasswordSignIn(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("password sign-in tests require a C++20 compiler: ", err)

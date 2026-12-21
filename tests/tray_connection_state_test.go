@@ -80,6 +80,7 @@ func replaceTrayStateOnce(t *testing.T, source, old, replacement string) string 
 // reads connecting, a failed start says couldn't connect, the tunnel-down lines
 // keep their order, and no action is offered without a status.
 func TestTrayConnectionState(t *testing.T) {
+	t.Parallel()
 	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="TrayConnectionState.h" />`) {
 		t.Error("App.vcxproj does not list TrayConnectionState.h")
 	}
@@ -97,6 +98,7 @@ func TestTrayConnectionState(t *testing.T) {
 // an empty wfp state read as a policy in force, and Connect or Disconnect
 // offered with no status at all.
 func TestTrayConnectionStateRejectsThePreviousMapping(t *testing.T) {
+	t.Parallel()
 	requireTrayStateFailure(t, func(source string) string {
 		start := strings.Index(source, "inline constexpr View Decide(const Facts& facts) {")
 		end := strings.Index(source, "// The menu's item: none without a status to act on.")
@@ -155,6 +157,7 @@ func TestTrayConnectionStateRejectsThePreviousMapping(t *testing.T) {
 // Read a connect in progress through the tunnel-down lines and it is named idle
 // or blocked again.
 func TestTrayConnectionStateRejectsAConnectReadAsTunnelDown(t *testing.T) {
+	t.Parallel()
 	requireTrayStateFailure(t, func(source string) string {
 		return replaceTrayStateOnce(t, source,
 			"  if (facts.tunnel == Tunnel::Starting || facts.connectHeld) {\n",
@@ -165,6 +168,7 @@ func TestTrayConnectionStateRejectsAConnectReadAsTunnelDown(t *testing.T) {
 // Read a connect in progress as the tunnel up and it claims Connected, and the
 // connected icon, before there is a tunnel.
 func TestTrayConnectionStateRejectsConnectedBeforeTheTunnel(t *testing.T) {
+	t.Parallel()
 	requireTrayStateFailure(t, func(source string) string {
 		return replaceTrayStateOnce(t, source, "  if (facts.tunnel == Tunnel::Up) {\n",
 			"  if (facts.tunnel == Tunnel::Up || facts.tunnel == Tunnel::Starting) {\n")
@@ -174,6 +178,7 @@ func TestTrayConnectionStateRejectsConnectedBeforeTheTunnel(t *testing.T) {
 // Without the SDK's no post-quantum exits notice in its place, a start in
 // progress said "Connecting" for as long as the connect page said the notice.
 func TestTrayConnectionStateRejectsConnectingOverNoPostQuantumExits(t *testing.T) {
+	t.Parallel()
 	requireTrayStateFailure(t, func(source string) string {
 		return replaceTrayStateOnce(t, source,
 			"    if (facts.postQuantumUnavailable && !facts.connectHeld) {\n      view.status = Status::PostQuantumUnavailable;\n    }\n",
@@ -183,6 +188,7 @@ func TestTrayConnectionStateRejectsConnectingOverNoPostQuantumExits(t *testing.T
 
 // A failed start with nothing else to say read as the app name alone.
 func TestTrayConnectionStateRejectsAFailedStartReadAsIdle(t *testing.T) {
+	t.Parallel()
 	requireTrayStateFailure(t, func(source string) string {
 		return replaceTrayStateOnce(t, source,
 			"  } else if (facts.tunnel == Tunnel::Failed) {\n    view.status = Status::Failed;\n", "")
@@ -191,6 +197,7 @@ func TestTrayConnectionStateRejectsAFailedStartReadAsIdle(t *testing.T) {
 
 // Signed out, the menu's Connect reached a bootstrap that declines it.
 func TestTrayConnectionStateRejectsAnActionWhileSignedOut(t *testing.T) {
+	t.Parallel()
 	requireTrayStateFailure(t, func(source string) string {
 		return replaceTrayStateOnce(t, source, "  if (!facts.signedIn || !facts.statusKnown) return Action::None;\n",
 			"  if (!facts.statusKnown) return Action::None;\n")
@@ -201,6 +208,7 @@ func TestTrayConnectionStateRejectsAnActionWhileSignedOut(t *testing.T) {
 // called a machine with no internet "Blocked (kill switch on)" with the kill
 // switch off, the owner's bug A.
 func TestTrayConnectionStateRejectsTheKillSwitchBeforeTheRoutes(t *testing.T) {
+	t.Parallel()
 	requireTrayStateFailure(t, func(source string) string {
 		return replaceTrayStateOnce(t, source, `  if (facts.routesInstalled) {
     view.status = Status::Disconnecting;

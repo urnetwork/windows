@@ -16,6 +16,7 @@ import (
 // the providers (Google, Apple, Microsoft, X; App/SsoStack.h) and the add flow
 // are App/AddSignIn.h, compiled and run here (app/tools/add-sign-in-tests.cpp).
 func TestAddSignInOptionsAndFlow(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("add sign-in tests require a C++20 compiler: ", err)
@@ -42,6 +43,7 @@ func TestAddSignInOptionsAndFlow(t *testing.T) {
 // sent it, a bare code included, is caught (owner 2026-12-06, Question 90: the
 // server's words, else the generic line).
 func TestAddSignInRefusalRejectsTheMessageAsSent(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("add sign-in tests require a C++20 compiler: ", err)

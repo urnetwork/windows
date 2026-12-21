@@ -65,6 +65,7 @@ func runSessionsTests(t *testing.T, program string) {
 // bulk states; the confirmations; and the fence that drops an old
 // controller's snapshots.
 func TestSessionsPresentation(t *testing.T) {
+	t.Parallel()
 	runSessionsTests(t, buildSessionsTests(t))
 }
 
@@ -85,6 +86,7 @@ func TestSessionsPresentation(t *testing.T) {
 // session controller, the logout cause, the session groups or the account
 // sign-in cause.
 func TestSessionsPresentationAgainstSdkHeader(t *testing.T) {
+	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := sessionsSdkHeaderDir(t, root)
 	if sdkDir == "" {
@@ -267,6 +269,7 @@ func requireSessionsFailureWith(t *testing.T, extra []string, header string, mut
 // window's notice saying another device signed it out for a cause that is not
 // the trusted one, or for every notice.
 func TestSessionsPresentationRejectsBrokenReadings(t *testing.T) {
+	t.Parallel()
 	requireSessionsFailure(t, "SessionsPresentation.h", func(source string) string {
 		return strings.Replace(source,
 			`return bulk ? "sessions_sign_out_others_failed" : "sessions_action_failed";`,

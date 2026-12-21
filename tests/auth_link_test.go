@@ -55,6 +55,7 @@ func authLinkTestProgram(t *testing.T, mutate func(string) string) string {
 // leaves the scheme, the host and a length, and takes a redaction it made for its
 // own.
 func TestAuthLinkFindingAndRedaction(t *testing.T) {
+	t.Parallel()
 	program := authLinkTestProgram(t, nil)
 	if output, err := exec.Command(program).CombinedOutput(); err != nil {
 		t.Fatalf("auth link: %v\n%s", err, output)
@@ -136,6 +137,7 @@ func authLinkReplace(t *testing.T, source, old, replacement string) string {
 // Each defect below is one a hand-written finder or redactor of a link tends to
 // have. Put it back, and the spec must fail naming the check it breaks.
 func TestAuthLinkSpecDetectsEachDefectPutBack(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name string
 		old  string

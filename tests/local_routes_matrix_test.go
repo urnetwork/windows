@@ -135,6 +135,7 @@ func localRoutesPhysical(probe localRoutesProbe) wfpPacket {
 // public leaves the physical adapter; and DNS goes to the tunnel's resolver
 // over the tun and nowhere else.
 func TestLocalRoutesMatrix(t *testing.T) {
+	t.Parallel()
 	policy := localRoutes(t)
 	for _, mode := range localRoutesModes {
 		state := policy.states[mode.scenario]
@@ -231,6 +232,7 @@ func TestLocalRoutesMatrix(t *testing.T) {
 // held only the three private networks, so the capture routes took all three:
 // a self-assigned link, mdns, ssdp and broadcast went into the tun.
 func TestLocalRoutesLinkLocalMulticastAndBroadcastAreNotCaptured(t *testing.T) {
+	t.Parallel()
 	policy := localRoutes(t)
 	for _, addr := range []string{
 		"169.254.0.1", "169.254.1.1", "169.254.169.254", "169.254.255.255",
@@ -248,6 +250,7 @@ func TestLocalRoutesLinkLocalMulticastAndBroadcastAreNotCaptured(t *testing.T) {
 // multicast group and the broadcast address into the tun with the reserved
 // 240.0.0.0/4; the reserved space but the broadcast address stays captured.
 func TestLocalRoutesNoCaptureRouteSpansMulticastOrBroadcast(t *testing.T) {
+	t.Parallel()
 	policy := localRoutes(t)
 	for _, local := range []string{"169.254.0.0/16", "224.0.0.0/4", "255.255.255.255/32"} {
 		localPrefix := netip.MustParsePrefix(local)
@@ -270,6 +273,7 @@ func TestLocalRoutesNoCaptureRouteSpansMulticastOrBroadcast(t *testing.T) {
 // networks, so the kill switch's policy blocked link-local, multicast and
 // broadcast even where the routes left them to the LAN.
 func TestLocalRoutesFirewallLanPermitIsTheBypassTableInEveryState(t *testing.T) {
+	t.Parallel()
 	policy := localRoutes(t)
 	for _, scenario := range localRoutesFlooredScenarios {
 		for _, name := range []string{"urnetwork-permit-lan-out", "urnetwork-permit-lan-in"} {
@@ -300,6 +304,7 @@ func TestLocalRoutesFirewallLanPermitIsTheBypassTableInEveryState(t *testing.T) 
 // out, so the capture routes took it and the kill switch's policy blocked it.
 // Its neighbors are public and stay captured.
 func TestLocalRoutesSharedAddressSpaceBypassesTheTunnel(t *testing.T) {
+	t.Parallel()
 	policy := localRoutes(t)
 	for _, addr := range []string{"100.64.0.1", "100.100.100.100", "100.127.255.254"} {
 		if policy.captured(netip.MustParseAddr(addr), true, true) {
@@ -326,6 +331,7 @@ func TestLocalRoutesSharedAddressSpaceBypassesTheTunnel(t *testing.T) {
 // back. Before, the DNS sublayer blocked both ports in every state, and the
 // IPv6 floor blocked the IPv6 half with the kill switch on and no tunnel.
 func TestLocalDiscoveryReachesTheLanInEveryState(t *testing.T) {
+	t.Parallel()
 	policy := localRoutes(t)
 	modes := map[string]localRoutesMode{}
 	for _, mode := range localRoutesModes {
@@ -368,6 +374,7 @@ func TestLocalDiscoveryReachesTheLanInEveryState(t *testing.T) {
 // host with no resolver at all is the control: there the same queries pass, so
 // this test sees the block.
 func TestLocalDiscoveryKeepsUnicastDnsOnTheTunnel(t *testing.T) {
+	t.Parallel()
 	policy := localRoutes(t)
 	queries := []localRoutesProbe{}
 	for _, resolver := range []string{localRoutesHostResolverV4, "192.168.1.53", "198.51.100.53", "fe80::1", "fd00::53", "2001:db8::53"} {
@@ -400,6 +407,7 @@ func TestLocalDiscoveryKeepsUnicastDnsOnTheTunnel(t *testing.T) {
 // name-resolution blocks is the control: there NetBIOS passes, so this test
 // sees the block.
 func TestLocalDiscoveryKeepsNetbiosBlocked(t *testing.T) {
+	t.Parallel()
 	policy := localRoutes(t)
 	netbios := []localRoutesProbe{
 		{protocol: localRoutesUdp, addr: "192.168.1.20", port: 137},
@@ -431,6 +439,7 @@ func TestLocalDiscoveryKeepsNetbiosBlocked(t *testing.T) {
 // (TestLocalDiscoveryKeepsUnicastDnsOnTheTunnel,
 // TestLocalDiscoveryKeepsNetbiosBlocked).
 func TestLocalRoutesKillSwitchWithoutATunnelReachesLocalIpv6(t *testing.T) {
+	t.Parallel()
 	policy := localRoutes(t)
 	for _, scenario := range []string{"armed", "connecting"} {
 		// the v6 LAN permit is the v6 table, prefix for prefix, at both layers
@@ -497,6 +506,7 @@ func TestLocalRoutesKillSwitchWithoutATunnelReachesLocalIpv6(t *testing.T) {
 // Connecting's window for the host's own resolver (filter 9b) is the one
 // documented exception, and only that resolver.
 func TestLocalRoutesKillSwitchWithoutATunnelResolvesOnlyForTheService(t *testing.T) {
+	t.Parallel()
 	policy := localRoutes(t)
 	service := func(probe localRoutesProbe) wfpPacket {
 		packet := localRoutesPhysical(probe)
@@ -557,6 +567,7 @@ func TestLocalRoutesKillSwitchWithoutATunnelResolvesOnlyForTheService(t *testing
 // packets from any other program are the control: held, so the permit is the
 // app's identity and not the destination.
 func TestLocalRoutesTheAppIsNeverHeld(t *testing.T) {
+	t.Parallel()
 	policy := localRoutes(t)
 	app := func(probe localRoutesProbe) wfpPacket {
 		packet := localRoutesPhysical(probe)

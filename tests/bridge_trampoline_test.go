@@ -62,6 +62,7 @@ func buildBridgeTrampolineTests(t *testing.T, mutation func(string) string) stri
 // nothing else, only an https url of url characters gets one, and the page
 // opens in the https program first, then by its own association.
 func TestBridgeTrampoline(t *testing.T) {
+	t.Parallel()
 	if output, err := exec.Command(buildBridgeTrampolineTests(t, nil)).CombinedOutput(); err != nil {
 		t.Fatalf("bridge trampoline: %v\n%s", err, output)
 	} else {
@@ -72,6 +73,7 @@ func TestBridgeTrampoline(t *testing.T) {
 // Each decision the spec pins, put back wrong in a copy of the header, fails
 // the spec in the case that names it.
 func TestBridgeTrampolineCatchesEachRegression(t *testing.T) {
+	t.Parallel()
 	for _, control := range []struct {
 		name, old, new, want string
 	}{
@@ -144,6 +146,7 @@ func sdkBridgeUrl(walletId, message, purpose, address string) string {
 // through the trampoline's page, so the url itself never reaches ShellExecuteW;
 // a login challenge's url still opens as it is.
 func TestConsentBridgeUrlOpensThroughTheTrampoline(t *testing.T) {
+	t.Parallel()
 	root := repositoryRoot(t)
 	data, err := os.ReadFile(filepath.Join(root, "tests", "testdata", "network-consent-challenge-v1.json"))
 	if err != nil {

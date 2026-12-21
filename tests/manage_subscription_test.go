@@ -18,6 +18,7 @@ import (
 // is the plan's store only while no other store is active, so a subscriber who
 // pays and redeems a gift keeps the paying store's controls.
 func TestManageSubscriptionOnlyForStripe(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("manage subscription tests require a C++20 compiler: ", err)

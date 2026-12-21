@@ -14,6 +14,7 @@ import (
 // verification code the server reports it did not send (send failed, rate
 // limited) must not read "code sent".
 func TestVerifySendNotice(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("verify send notice tests require a C++20 compiler: ", err)
@@ -139,6 +140,7 @@ func TestPasswordResetSendNoticeWiring(t *testing.T) {
 // unknown as a plain failure, inviting a resend that voids nothing but
 // mails the code again, is caught.
 func TestVerifySendNoticeCatchesAnUnknownSendWordedAsFailed(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "verify-send-notice-tests.cpp", "VerifySendNotice.h", func(source string) string {
 		return replaceApiOnce(t, "VerifySendNotice.h", source,
 			`if (apierror::MayHaveTakenEffect(notice.failureKind)) return "verify_send_outcome_unknown";`,

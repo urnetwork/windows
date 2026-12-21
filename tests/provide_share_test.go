@@ -47,6 +47,7 @@ func runProvideShareTests(t *testing.T, program string) {
 // The two pickers' values, No limit first and a limit the cli set in its
 // place, the selection, the whole Mbps of a speed, and the line under them.
 func TestProvideSharePresentation(t *testing.T) {
+	t.Parallel()
 	runProvideShareTests(t, buildProvideShareTests(t))
 }
 
@@ -55,6 +56,7 @@ func TestProvideSharePresentation(t *testing.T) {
 // directory) and needs nlohmann/json, so a host without them skips this, and
 // so does a copy from before the sharing limits.
 func TestProvideSharePresentationAgainstSdkHeader(t *testing.T) {
+	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := sdkHeaderDirWith(t, root, "struct ProvideShareStatus {")
 	if sdkDir == "" {

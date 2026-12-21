@@ -12,6 +12,7 @@ import (
 // Compile and execute the portable language tag spec: the first language of
 // MRT's semicolon-separated Language qualifier.
 func TestLanguageTag(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("language tag tests require a C++20 compiler: ", err)

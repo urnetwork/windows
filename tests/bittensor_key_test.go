@@ -67,6 +67,7 @@ func buildBittensorKeyTests(t *testing.T, mutated string, mutation func(string) 
 // steps and texts, the reminder's step, the claim relay's reasons and notes,
 // the amounts, and the store's file names, items and notes.
 func TestBittensorKeyPresentation(t *testing.T) {
+	t.Parallel()
 	program := buildBittensorKeyTests(t, "", nil)
 	if output, err := exec.Command(program).CombinedOutput(); err != nil {
 		t.Fatalf("bittensor key: %v\n%s", err, output)
@@ -78,6 +79,7 @@ func TestBittensorKeyPresentation(t *testing.T) {
 // Each decision the spec pins, put back wrong in a copy of its header, fails
 // the spec in the case that names it.
 func TestBittensorKeyPresentationCatchesEachRegression(t *testing.T) {
+	t.Parallel()
 	const presentation = "BittensorKeyPresentation.h"
 	const format = "BittensorKeyStoreFormat.h"
 	for _, control := range []struct {
@@ -206,6 +208,7 @@ func TestBittensorKeyPresentationCatchesEachRegression(t *testing.T) {
 // directory) and needs nlohmann/json, so a host without them skips this, and so
 // does a copy from before the claim status's TAO figures.
 func TestBittensorKeyAgainstSdkHeader(t *testing.T) {
+	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := sdkHeaderDirWith(t, root, "pays_key_on_this_device")
 	if sdkDir == "" {

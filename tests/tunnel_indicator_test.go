@@ -82,6 +82,7 @@ func replaceSlowOnce(t *testing.T, header, source, old, replacement string) stri
 // Execute the spec: the depth table and its interpolation, the tray's four
 // icons, the geometry at every size drawn, and the fades between depths.
 func TestTunnelIndicator(t *testing.T) {
+	t.Parallel()
 	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="TunnelIndicator.h" />`) {
 		t.Error("App.vcxproj does not list TunnelIndicator.h")
 	}
@@ -102,6 +103,7 @@ func requireTunnelFailure(t *testing.T, old, replacement string, wants ...string
 
 // A heavier outer stroke no longer fits the box at 0.094 S.
 func TestTunnelIndicatorRejectsAnotherOuterStroke(t *testing.T) {
+	t.Parallel()
 	requireTunnelFailure(t, "inline constexpr double kOuterStroke = 0.094;",
 		"inline constexpr double kOuterStroke = 0.1;",
 		"FAIL the outer square fits the box", "at 24.0000: the outer stroke is 2.4000",
@@ -110,6 +112,7 @@ func TestTunnelIndicatorRejectsAnotherOuterStroke(t *testing.T) {
 
 // The vanishing point at the centre gives even gaps: no tunnel.
 func TestTunnelIndicatorRejectsACentredVanishingPoint(t *testing.T) {
+	t.Parallel()
 	requireTunnelFailure(t, "inline constexpr double kVanishingPoint = 0.55;",
 		"inline constexpr double kVanishingPoint = 0.5;",
 		"FAIL the gaps", "the left gap is the wider")
@@ -117,6 +120,7 @@ func TestTunnelIndicatorRejectsACentredVanishingPoint(t *testing.T) {
 
 // A tunnel built from the inside outward.
 func TestTunnelIndicatorRejectsBuildingFromTheInside(t *testing.T) {
+	t.Parallel()
 	requireTunnelFailure(t, "      const int order = index - fromDepth;\n",
 		"      const int order = toDepth - 1 - index;\n",
 		"FAIL deeper fades in from the outside")
@@ -124,6 +128,7 @@ func TestTunnelIndicatorRejectsBuildingFromTheInside(t *testing.T) {
 
 // The fade-out's stagger on the fade-in.
 func TestTunnelIndicatorRejectsTheWrongStagger(t *testing.T) {
+	t.Parallel()
 	requireTunnelFailure(t, "inline constexpr int64_t kFadeInStaggerMillis = 110;",
 		"inline constexpr int64_t kFadeInStaggerMillis = 90;",
 		"FAIL deeper fades in from the outside", "0 to 6 builds in 870 ms, not 970")
@@ -131,6 +136,7 @@ func TestTunnelIndicatorRejectsTheWrongStagger(t *testing.T) {
 
 // A small quality at another step drew nothing.
 func TestTunnelIndicatorRejectsDroppingTheOneSquareFloor(t *testing.T) {
+	t.Parallel()
 	requireTunnelFailure(t, "  return std::clamp(static_cast<int>(std::lround(depth)), 1, kMaxDepth);\n",
 		"  return std::clamp(static_cast<int>(std::lround(depth)), 0, kMaxDepth);\n",
 		"FAIL another step interpolates", "quality 0.1000 interpolates to 0 squares, not 1")
@@ -138,6 +144,7 @@ func TestTunnelIndicatorRejectsDroppingTheOneSquareFloor(t *testing.T) {
 
 // A depth between two rows read as the shallower icon.
 func TestTunnelIndicatorRejectsTheShallowerIcon(t *testing.T) {
+	t.Parallel()
 	requireTunnelFailure(t, "    if (depth <= kDepthByLevel[level]) return level;\n",
 		"    if (depth < kDepthByLevel[level]) return level - 1;\n",
 		"FAIL the tray icons", "3 squares take icon 2, not 3")
@@ -145,6 +152,7 @@ func TestTunnelIndicatorRejectsTheShallowerIcon(t *testing.T) {
 
 // The pill faded with the first square to fade instead of the last.
 func TestTunnelIndicatorRejectsThePillLeavingEarly(t *testing.T) {
+	t.Parallel()
 	requireTunnelFailure(t, "  return fades.empty() ? 0 : fades.back().beginMillis;\n",
 		"  return fades.empty() ? 0 : fades.front().beginMillis;\n",
 		"FAIL the pill waits for the last square")

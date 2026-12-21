@@ -68,6 +68,7 @@ func networkSpaceTestProgram(t *testing.T, mutateIds func(string) string, extra 
 }
 
 func TestNetworkSpaceStartup(t *testing.T) {
+	t.Parallel()
 	program := networkSpaceTestProgram(t, nil)
 	if output, err := exec.Command(program).CombinedOutput(); err != nil {
 		t.Fatalf("network space startup: %v\n%s", err, output)
@@ -80,6 +81,7 @@ func TestNetworkSpaceStartup(t *testing.T) {
 // a build that bundles the official space under ur.network again derives
 // api.ur.network, a dead host. That has to fail the suite, not just a review.
 func TestNetworkSpaceRejectsLegacyHost(t *testing.T) {
+	t.Parallel()
 	program := networkSpaceTestProgram(t, func(source string) string {
 		return strings.Replace(source, `kNetworkSpaceHostName[] = "bringyour.com"`,
 			`kNetworkSpaceHostName[] = "ur.network"`, 1)
@@ -98,6 +100,7 @@ func TestNetworkSpaceRejectsLegacyHost(t *testing.T) {
 // directory) and needs nlohmann/json, so a host without them skips this, and so
 // does a copy from before the extender reset id the export carries.
 func TestNetworkSpaceValuesAgainstSdkHeader(t *testing.T) {
+	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := sdkHeaderDirWith(t, root, "extender_reset_id")
 	if sdkDir == "" {

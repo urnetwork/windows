@@ -47,6 +47,7 @@ var appSplitPublic = []string{"192.0.2.1", "198.51.100.1", "2001:db8::1"}
 // what the split-tunnel driver sends while a tunnel is up, and what the routes
 // send with none.
 func TestAppSplitFirewallExcludedAppGoesOutDirectlyInEveryState(t *testing.T) {
+	t.Parallel()
 	policy := localRoutes(t)
 	for _, scenario := range []string{"armed-exclude", "connecting-exclude", "connected-exclude",
 		"connected-v4only-exclude", "persistent-armed-exclude"} {
@@ -84,6 +85,7 @@ func TestAppSplitFirewallExcludedAppGoesOutDirectlyInEveryState(t *testing.T) {
 // own images still pass, and the included app keeps the tun, the LAN and the
 // hosts the user routes locally.
 func TestAppSplitFirewallIncludeModeHoldsOnlyTheIncludedApps(t *testing.T) {
+	t.Parallel()
 	policy := localRoutes(t)
 	for _, scenario := range []string{"armed-include", "connecting-include", "connected-include", "persistent-armed-include"} {
 		for _, addr := range appSplitPublic {
@@ -133,6 +135,7 @@ func TestAppSplitFirewallIncludeModeHoldsOnlyTheIncludedApps(t *testing.T) {
 // Include mode with no included app is no rule at all: the policy is the plain
 // connected one, so an empty keep-set never opens the machine.
 func TestAppSplitFirewallIncludeModeWithNoAppIsNoRule(t *testing.T) {
+	t.Parallel()
 	policy := localRoutes(t)
 	names := func(scenario string) []string {
 		out := []string{}
@@ -155,6 +158,7 @@ func TestAppSplitFirewallIncludeModeWithNoAppIsNoRule(t *testing.T) {
 // give (a network's host bits cleared); a name rule and text that does not
 // parse add nothing, and the neighbors of a routed network stay held.
 func TestAppSplitFirewallBypassHostsGoOutDirectly(t *testing.T) {
+	t.Parallel()
 	policy := localRoutes(t)
 	routed := []string{"192.0.2.77", "203.0.113.136", "203.0.113.143", "2001:db8:5::1", "2001:db8:5:ffff::1"}
 	held := []string{"192.0.2.76", "203.0.113.135", "203.0.113.144", "2001:db8:6::1", "198.51.100.7"}
@@ -225,6 +229,7 @@ func TestAppSplitFirewallBypassHostsGoOutDirectly(t *testing.T) {
 // it is held to the tunnel's resolver while the tunnel is up and resolves
 // natively with none.
 func TestAppSplitFirewallDnsFollowsTheRules(t *testing.T) {
+	t.Parallel()
 	policy := localRoutes(t)
 	resolvers := []string{"192.168.1.53", "198.51.100.53", "2001:db8::53"}
 	query := func(app string, iface uint64, protocol uint8, resolver string) wfpPacket {
@@ -286,6 +291,7 @@ func TestAppSplitFirewallDnsFollowsTheRules(t *testing.T) {
 // platforms. Before, a connected v4-only tunnel installed no IPv6 floor, so
 // every program's IPv6 went out the physical interface around the tunnel.
 func TestLocalRoutesV4OnlyTunnelKeepsIpv6Inside(t *testing.T) {
+	t.Parallel()
 	policy := localRoutes(t)
 	for _, scenario := range []string{"connected-v4only", "connected-v4only-exclude"} {
 		for _, addr := range []string{"2001:db8::1", "2001:db8:ffff::1"} {
@@ -320,6 +326,7 @@ func TestLocalRoutesV4OnlyTunnelKeepsIpv6Inside(t *testing.T) {
 // unconditioned filter stay required, since leaving one of them out would
 // change what the policy holds for every program.
 func TestAppSplitFirewallOnlyTheUsersProgramsAreOptional(t *testing.T) {
+	t.Parallel()
 	policy := localRoutes(t)
 	userApps := []string{localRoutesExcludedAppPath, localRoutesIncludedAppPath}
 	for _, scenario := range []string{"armed-exclude", "connected-exclude", "connected-exclude-dns-client",
@@ -404,6 +411,7 @@ func TestAppSplitFirewallRulesReachEveryState(t *testing.T) {
 // state, Include mode blocks every program it should let out, and every
 // program's IPv6 leaves around the v4-only tunnel.
 func TestAppSplitFirewallControlsSeeTheOldPolicy(t *testing.T) {
+	t.Parallel()
 	old, failed := buildLocalRoutesPolicyWith(repositoryRoot(t), func(source string) string {
 		source = strings.Replace(source, "for (const auto& route : cfg.bypass_routes) {",
 			"for (const auto& route : std::vector<std::string>{}) {", 1)

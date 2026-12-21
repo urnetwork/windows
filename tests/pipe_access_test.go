@@ -76,6 +76,7 @@ func requirePipeSpecFailure(t *testing.T, harness string, headerMutations map[st
 // another Windows user, a service account, a batch or network logon and an
 // unidentified client are refused (security inbox 122, finding 1).
 func TestControlPipeAdmission(t *testing.T) {
+	t.Parallel()
 	program := pipeTestProgram(t, "pipe-access-tests.cpp", nil)
 	if output, err := exec.Command(program).CombinedOutput(); err != nil {
 		t.Fatalf("pipe access: %v\n%s", err, output)
@@ -88,6 +89,7 @@ func TestControlPipeAdmission(t *testing.T) {
 // from a refused client, a read included, is answered with the refusal and
 // never reaches the handler; the controller is served every verb.
 func TestControlPipeRefusesEveryVerbFromAnotherUser(t *testing.T) {
+	t.Parallel()
 	program := pipeTestProgram(t, "pipe-lines-tests.cpp", nil, pipeJsonFlags(t)...)
 	if output, err := exec.Command(program).CombinedOutput(); err != nil {
 		t.Fatalf("pipe lines: %v\n%s", err, output)
@@ -99,6 +101,7 @@ func TestControlPipeRefusesEveryVerbFromAnotherUser(t *testing.T) {
 // The defect: the pipe served every connected client. Admit every identified
 // client again and the spec must fail on another user's session.
 func TestControlPipeAdmissionRejectsServingEveryUser(t *testing.T) {
+	t.Parallel()
 	requirePipeSpecFailure(t, "pipe-access-tests.cpp", map[string]func(string) string{
 		"PipeAccess.h": func(source string) string {
 			return strings.Replace(source,
@@ -118,6 +121,7 @@ func TestControlPipeAdmissionRejectsServingEveryUser(t *testing.T) {
 // The defect at the connection: a handler reached before (or without) the
 // screen. Skip the screen and the proof of concept must reach the handler.
 func TestControlPipeLinesRejectsServingBeforeTheScreen(t *testing.T) {
+	t.Parallel()
 	requirePipeSpecFailure(t, "pipe-lines-tests.cpp", map[string]func(string) string{
 		"PipeLines.h": func(source string) string {
 			return strings.Replace(source,

@@ -15,6 +15,7 @@ import (
 // through the same const receiver, then check that it observes both auth states.
 // A source-string assertion missed the missing qualifier until the MSVC build.
 func TestCachedAuthStateIsReadableThroughConstHost(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("cached auth state tests require a C++20 compiler: ", err)

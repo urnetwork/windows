@@ -54,6 +54,7 @@ func seedOrderProgram(t *testing.T, mutate func(string) string) string {
 }
 
 func TestSeedOrder(t *testing.T) {
+	t.Parallel()
 	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="SeedOrder.h" />`) {
 		t.Error("App.vcxproj does not list SeedOrder.h")
 	}
@@ -80,6 +81,7 @@ func requireSeedOrderFailure(t *testing.T, old, replacement, want string) {
 
 // A read that applies whatever came since would roll a newer push back.
 func TestSeedOrderRejectsAReadOverANewerPush(t *testing.T) {
+	t.Parallel()
 	requireSeedOrderFailure(t, "bool Admits() const { return pushes_ == asked_; }",
 		"bool Admits() const { return true; }",
 		"a push after the request is newer than the read: the read is dropped")
@@ -87,6 +89,7 @@ func TestSeedOrderRejectsAReadOverANewerPush(t *testing.T) {
 
 // A request that forgets the pushes before it drops a read that carries them.
 func TestSeedOrderRejectsARequestThatForgetsEarlierPushes(t *testing.T) {
+	t.Parallel()
 	requireSeedOrderFailure(t, "void Asked() { asked_ = pushes_; }", "void Asked() {}",
 		"a push before the request is in the read: the read applies")
 }

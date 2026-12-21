@@ -68,6 +68,7 @@ func statsPublishTestProgram(t *testing.T, name string, mutate func(string) stri
 // one fold into one more, nothing runs after Stop, and snapshots apply in the
 // order their reads began.
 func TestStatsPublish(t *testing.T) {
+	t.Parallel()
 	projects := map[string]string{
 		"App":    readAppSource(t, "App.vcxproj"),
 		"Common": readCommonSource(t, "Common.vcxproj"),
@@ -110,6 +111,7 @@ func replaceStatsPublishOnce(t *testing.T, source, old, replacement string) stri
 // The defect: the read ran on the caller's thread, the UI thread on a window
 // show and on the health re-check, and waited there on the device's lock.
 func TestCoalescedWorkerRejectsRunningOnTheCaller(t *testing.T) {
+	t.Parallel()
 	requireStatsPublishFailure(t, "CoalescedWorker.h", func(source string) string {
 		return replaceStatsPublishOnce(t, source, "    thread_ = std::thread([this] { Loop(); });\n",
 			"    thread_ = std::thread([] {});\n    running_ = false;\n    dirty_ = false;\n    job_();\n")
@@ -119,6 +121,7 @@ func TestCoalescedWorkerRejectsRunningOnTheCaller(t *testing.T) {
 // A request while a read waits on a getter must still be read after it, or the
 // window keeps the state from before the request.
 func TestCoalescedWorkerRejectsLosingARequestDuringARun(t *testing.T) {
+	t.Parallel()
 	requireStatsPublishFailure(t, "CoalescedWorker.h", func(source string) string {
 		return replaceStatsPublishOnce(t, source, "    dirty_ = true;\n    if (running_) return;\n",
 			"    if (running_) return;\n    dirty_ = true;\n")
@@ -128,6 +131,7 @@ func TestCoalescedWorkerRejectsLosingARequestDuringARun(t *testing.T) {
 // After Stop the owner tears down what the job reads. The control is a Stop
 // that only joins: it neither refuses the next request nor drops a pending one.
 func TestCoalescedWorkerRejectsRunningAfterStop(t *testing.T) {
+	t.Parallel()
 	requireStatsPublishFailure(t, "CoalescedWorker.h", func(source string) string {
 		source = replaceStatsPublishOnce(t, source, "    if (stopped_) return;\n", "")
 		source = replaceStatsPublishOnce(t, source, "      stopped_ = true;\n      dirty_ = false;\n",
@@ -138,6 +142,7 @@ func TestCoalescedWorkerRejectsRunningAfterStop(t *testing.T) {
 
 // A getter that throws must not take the worker, or the process, down.
 func TestCoalescedWorkerRejectsDyingOnAThrow(t *testing.T) {
+	t.Parallel()
 	requireStatsPublishFailure(t, "CoalescedWorker.h", func(source string) string {
 		source = replaceStatsPublishOnce(t, source, "      try {\n        job_();\n      } catch (...) {\n      }\n",
 			"      job_();\n")
@@ -198,6 +203,7 @@ func TestStatsReadsRunOffTheUiThread(t *testing.T) {
 // The defect: every snapshot was applied in the order it arrived, so a read
 // that waited on a getter rolled the window back when it finished.
 func TestStatsReadOrderRejectsApplyingWhateverArrives(t *testing.T) {
+	t.Parallel()
 	requireStatsPublishFailure(t, "StatsReadOrder.h", func(source string) string {
 		return replaceStatsPublishOnce(t, source, "if (readSequence <= applied_) return false;", "")
 	}, "the older read rolled the snapshot back")
@@ -205,6 +211,7 @@ func TestStatsReadOrderRejectsApplyingWhateverArrives(t *testing.T) {
 
 // A repeated snapshot is not newer than itself.
 func TestStatsReadOrderRejectsApplyingASnapshotTwice(t *testing.T) {
+	t.Parallel()
 	requireStatsPublishFailure(t, "StatsReadOrder.h", func(source string) string {
 		return replaceStatsPublishOnce(t, source, "readSequence <= applied_", "readSequence < applied_")
 	}, "the same snapshot was applied twice")
@@ -212,6 +219,7 @@ func TestStatsReadOrderRejectsApplyingASnapshotTwice(t *testing.T) {
 
 // An order that forgets what it applied cannot tell an older read.
 func TestStatsReadOrderRejectsForgettingTheAppliedRead(t *testing.T) {
+	t.Parallel()
 	requireStatsPublishFailure(t, "StatsReadOrder.h", func(source string) string {
 		return replaceStatsPublishOnce(t, source, "    applied_ = readSequence;\n", "")
 	}, "the older read rolled the snapshot back")
@@ -291,6 +299,7 @@ func requirePeerLocationFailure(t *testing.T, mutate func(string) string, want s
 // The label names only a peer the peer list would name: connected and
 // providing, as PeerViewController.getPeers filters them.
 func TestSelectedLocationNameRejectsAPeerThatDoesNotProvide(t *testing.T) {
+	t.Parallel()
 	requirePeerLocationFailure(t, func(source string) string {
 		return replaceStatsPublishOnce(t, source,
 			"if (peer.ProvideEnabled && peer.ClientId && *peer.ClientId == *clientId) {",
@@ -301,6 +310,7 @@ func TestSelectedLocationNameRejectsAPeerThatDoesNotProvide(t *testing.T) {
 // A selected peer is named after its device, not the name it was connected
 // under.
 func TestSelectedLocationNameRejectsKeepingTheConnectedName(t *testing.T) {
+	t.Parallel()
 	requirePeerLocationFailure(t, func(source string) string {
 		return replaceStatsPublishOnce(t, source, "      return PeerDisplayName(peer);\n", "      return name;\n")
 	}, "the drawer does not name the selected peer after its device")

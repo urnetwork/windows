@@ -46,6 +46,7 @@ func signOutConnectFenceProgram(t *testing.T, mutate func(string) string) string
 }
 
 func TestSignOutConnectFence(t *testing.T) {
+	t.Parallel()
 	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="SignOutConnectFence.h" />`) {
 		t.Error("App.vcxproj does not list SignOutConnectFence.h")
 	}
@@ -73,12 +74,14 @@ func requireSignOutConnectFenceFailure(t *testing.T, replacement, want string) {
 
 // The defect: nothing fenced a connect once a sign-out began.
 func TestSignOutConnectFenceRejectsAdmittingEverything(t *testing.T) {
+	t.Parallel()
 	requireSignOutConnectFenceFailure(t, "(void)work; (void)signedIn; return true;",
 		"a connect is refused once the sign-out has started")
 }
 
 // The fence must not swallow the account's disconnect.
 func TestSignOutConnectFenceRejectsRefusingTheDisconnect(t *testing.T) {
+	t.Parallel()
 	requireSignOutConnectFenceFailure(t, "(void)work; return signedIn;",
 		"a disconnect of the signed-out account still runs")
 }

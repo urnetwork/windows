@@ -37,11 +37,29 @@ else
   fi
 fi
 
+# positive_count VALUE prints VALUE as a count above 0, read as Go reads
+# GOMAXPROCS (decimal digits, leading zeros dropped), or fails.
+positive_count() {
+  case "$1" in
+    '' | *[!0-9]*) return 1 ;;
+  esac
+  set -- "${1#"${1%%[!0]*}"}"
+  [ -n "$1" ] || return 1
+  printf '%s' "$1"
+}
+
 # The complete C++ specification and mutation census shares one package alarm.
-# Declare its aggregate budget and two independent compiler slots. The host
-# owner grants two cores; inherited -parallel=1 would serialize every
-# mutation table. Caller flags still override both defaults.
-(cd "$here" && go test -timeout 30m -parallel 2 "$@" ./tests)
+# Declare its aggregate budget and one compiler slot per CPU the suite is
+# granted: GOMAXPROCS when it is set (RUN-ALL sets it to the suite's share of
+# the host), else the host's CPU count (nproc or getconf; Windows'
+# NUMBER_OF_PROCESSORS), at least 1. Inherited -parallel=1 would serialize
+# every C++ build. Caller flags still override both defaults.
+compiler_slots="$(positive_count "${GOMAXPROCS:-}" ||
+  positive_count "$(nproc 2>/dev/null)" ||
+  positive_count "$(getconf _NPROCESSORS_ONLN 2>/dev/null)" ||
+  positive_count "${NUMBER_OF_PROCESSORS:-}" ||
+  printf 1)"
+(cd "$here" && go test -timeout 30m -parallel "$compiler_slots" "$@" ./tests)
 # the insufficient-balance acceptance driver (test-insufficient-balance-driver)
 (cd "$here" && go test "$@" ./tests/insufficientbalance)
 (cd "$root/build/all/windows" && go test "$@" ./...)

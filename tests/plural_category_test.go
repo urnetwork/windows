@@ -12,6 +12,7 @@ import (
 // Plural() selects a .resw entry with, Persian's one covering 0 and 1 and
 // Turkish's only 1.
 func TestPluralCategory(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("plural category tests require a C++20 compiler: ", err)

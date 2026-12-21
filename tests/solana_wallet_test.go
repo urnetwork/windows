@@ -22,6 +22,7 @@ import (
 // (App/SolanaWalletPresentation.h), and where the bridge's returns go and when
 // a late challenge may still open it (App/WalletBridgeRoute.h).
 func TestSolanaWalletPresentation(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("solana wallet tests require a C++20 compiler: ", err)

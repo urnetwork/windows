@@ -22,6 +22,7 @@ import (
 
 // Compile and run the spec (app/tools/client-limit-notice-tests.cpp).
 func TestClientLimitNotice(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("client limit notice tests require a C++20 compiler: ", err)

@@ -207,6 +207,7 @@ func TestLightPaletteAsReviewed(t *testing.T) {
 // 3:1 on a card #1C1C1C and a card under the pointer #242424 (the dark theme
 // review, 2026-12-08: Germany #663F46 becomes #985E69).
 func TestDataColorsOnBothThemes(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("the data color tests require a C++20 compiler: ", err)

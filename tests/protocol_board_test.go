@@ -56,6 +56,7 @@ func runProtocolBoardTests(t *testing.T, program string) {
 // every state, the list with the line and the caller's row, the "you" bar,
 // the detail sheet, the tile, the list's geometry and the model's fences.
 func TestProtocolBoardPresentation(t *testing.T) {
+	t.Parallel()
 	runProtocolBoardTests(t, buildProtocolBoardTests(t))
 }
 
@@ -68,6 +69,7 @@ func TestProtocolBoardPresentation(t *testing.T) {
 // directory) and needs nlohmann/json, so a host without them skips this, and
 // so does a header from before SnTop.
 func TestProtocolBoardPresentationAgainstSdkHeader(t *testing.T) {
+	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := protocolBoardSdkHeaderDir(t, root)
 	if sdkDir == "" {
@@ -185,6 +187,7 @@ func requireProtocolBoardFailureWith(t *testing.T, extra []string, mutate func(s
 // of the scroll position, a stale incentive shown as fresh, and an
 // unmeasurable network's card keeping a prompt.
 func TestProtocolBoardPresentationRejectsBrokenReadings(t *testing.T) {
+	t.Parallel()
 	controls := []struct {
 		old, new, want string
 	}{

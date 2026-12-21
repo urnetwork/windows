@@ -15,6 +15,7 @@ import (
 // balance lands only when it is newer than any applied, a late failure is
 // dropped, and a new session forgets the reads before.
 func TestBalanceReadGate(t *testing.T) {
+	t.Parallel()
 	runAppToolTests(t, "balance-read-gate-tests")
 }
 
@@ -24,6 +25,7 @@ func TestBalanceReadGate(t *testing.T) {
 // has landed, never "0 B", with Try again for a failed read (monitor alert
 // 213).
 func TestPlanView(t *testing.T) {
+	t.Parallel()
 	runAppToolTests(t, "plan-view-tests")
 }
 

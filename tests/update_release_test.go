@@ -131,6 +131,7 @@ func updateReleaseOracleVectors(t *testing.T) (string, int) {
 }
 
 func TestUpdateReleaseSelection(t *testing.T) {
+	t.Parallel()
 	program := updateReleaseTestProgram(t, "", nil)
 	vectors, count := updateReleaseOracleVectors(t)
 	output, err := exec.Command(program, vectors).CombinedOutput()
@@ -174,6 +175,7 @@ func updateReleaseReplace(old, replacement string) func(string) string {
 // review. urnetwork/windows publishes no immutable release, so requiring
 // them would offer nothing at all, and fails as well.
 func TestUpdateReleaseRejectsOtherFeeds(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name, old, replacement, want string
 	}{
@@ -218,6 +220,7 @@ func TestUpdateReleaseRejectsOtherFeeds(t *testing.T) {
 }
 
 func TestUpdateReleaseRejectsWeakerDecisions(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name, header, old, replacement, want string
 	}{

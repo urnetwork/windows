@@ -95,12 +95,14 @@ func runNetworkCountryHarness(t *testing.T, harness string) {
 // registration rules, the decision, what the service makes of a payload, and
 // the watch's thread.
 func TestNetworkCountry(t *testing.T) {
+	t.Parallel()
 	runNetworkCountryHarness(t, networkCountryHarness)
 }
 
 // Execute the wire spec: the verb, the start fields and an older app's
 // silence, and the provider-only device kept when only the country moves.
 func TestNetworkCountryProtocol(t *testing.T) {
+	t.Parallel()
 	runNetworkCountryHarness(t, networkCountryProtocolHarness)
 }
 
@@ -148,6 +150,7 @@ func replaceOnce(old, new string) func(string) string {
 
 // Each rule of the decision, put back the way that reports a wrong country.
 func TestNetworkCountryRejectsDishonestRules(t *testing.T) {
+	t.Parallel()
 	requireNetworkCountryFailures(t, networkCountryHarness, []networkCountryControl{
 		{
 			name: "a country for Wi-Fi",
@@ -190,6 +193,7 @@ func TestNetworkCountryRejectsDishonestRules(t *testing.T) {
 // The wire: a start_tunnel reader that drops the country, and a provider-only
 // device rebuilt for a new country instead of taking it in place.
 func TestNetworkCountryRejectsWireRegressions(t *testing.T) {
+	t.Parallel()
 	requireNetworkCountryFailures(t, networkCountryProtocolHarness, []networkCountryControl{
 		{
 			name: "start_tunnel drops the country",
@@ -213,6 +217,7 @@ func TestNetworkCountryRejectsWireRegressions(t *testing.T) {
 // wait out a running report, a read reported after the cancel, and a first
 // wait that returns at once.
 func TestNetworkCountryRejectsWatchRegressions(t *testing.T) {
+	t.Parallel()
 	watch := func(old, new string) map[string]func(string) string {
 		return map[string]func(string) string{"NetworkCountryWatch.h": replaceOnce(old, new)}
 	}

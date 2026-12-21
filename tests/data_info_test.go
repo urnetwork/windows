@@ -19,6 +19,7 @@ import (
 // start_balance_byte_count, and when the banner's refresh line and the upgrade
 // sheet's Wait for refresh show.
 func TestDataInfo(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("data info tests require a C++20 compiler: ", err)

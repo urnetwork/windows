@@ -13,6 +13,7 @@ import (
 // while the request is out the button must read "Sending…" and stay disabled,
 // not sit as a dead "Send".
 func TestFeedbackSendButton(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("feedback send tests require a C++20 compiler: ", err)
@@ -35,6 +36,7 @@ func TestFeedbackSendButton(t *testing.T) {
 // The negative control: a header that words a send whose outcome is unknown as
 // a plain failure, which invites a second feedback, is caught.
 func TestFeedbackSendFailureCatchesAnUnknownOutcomeAsAFailure(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "feedback-send-tests.cpp", "FeedbackSendState.h", func(source string) string {
 		return replaceApiOnce(t, "FeedbackSendState.h", source,
 			`if (apierror::MayHaveTakenEffect(callKind)) return {"feedback_send_outcome_unknown", true};`,

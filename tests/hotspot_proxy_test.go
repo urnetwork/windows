@@ -58,6 +58,7 @@ func runHotspotProxyTests(t *testing.T, program string) {
 // devices, the notify switch, what can act when); a device's pages, where only
 // the confirmation disconnects; and the join notification, once per join.
 func TestHotspotProxyPresentation(t *testing.T) {
+	t.Parallel()
 	runHotspotProxyTests(t, buildHotspotProxyTests(t))
 }
 
@@ -69,6 +70,7 @@ func TestHotspotProxyPresentation(t *testing.T) {
 // nlohmann/json, so a host without them skips this, and so does a copy from
 // before the proxy's devices.
 func TestHotspotProxyPresentationAgainstSdkHeader(t *testing.T) {
+	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := sdkHeaderDirWith(t, root, "class ProxyViewController final")
 	if sdkDir == "" {

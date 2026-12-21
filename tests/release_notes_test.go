@@ -18,6 +18,7 @@ import (
 // case reads the shipped Assets/ReleaseNotes.json. Skips without
 // nlohmann/json, as the other readers of JSON do.
 func TestReleaseNotes(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("release notes tests require a C++20 compiler: ", err)

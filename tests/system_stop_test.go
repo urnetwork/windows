@@ -78,6 +78,7 @@ func requireServiceStopFailure(t *testing.T, mutated string, mutate func(string)
 // shutdown or preshutdown control, a stop while the session shuts down and a
 // stop while Windows Installer runs keep it; no control is no request.
 func TestServiceStopSpec(t *testing.T) {
+	t.Parallel()
 	project := readServiceSource(t, "Service.vcxproj")
 	if !strings.Contains(project, `<ClInclude Include="ServiceStop.h" />`) {
 		t.Error("Service.vcxproj does not list ServiceStop.h")
@@ -92,6 +93,7 @@ func TestServiceStopSpec(t *testing.T) {
 // A shutdown read as the service manager's stop would lift the floor at every
 // restart of the machine.
 func TestServiceStopSpecCatchesAShutdownReadAsAStop(t *testing.T) {
+	t.Parallel()
 	requireServiceStopFailure(t, "ServiceStop.h", func(source string) string {
 		return strings.Replace(source,
 			"inputs.stopRequested = facts.control == kControlStop;",
@@ -102,6 +104,7 @@ func TestServiceStopSpecCatchesAShutdownReadAsAStop(t *testing.T) {
 // A stop during an install read as an administrator's would lift the floor at
 // every update.
 func TestServiceStopSpecCatchesAnUpdateReadAsAnAdministratorsStop(t *testing.T) {
+	t.Parallel()
 	requireServiceStopFailure(t, "ServiceStop.h", func(source string) string {
 		return strings.Replace(source, "inputs.updating = facts.installerRunning;",
 			"inputs.updating = false;", 1)
@@ -111,6 +114,7 @@ func TestServiceStopSpecCatchesAnUpdateReadAsAnAdministratorsStop(t *testing.T) 
 // A system stop that does not suspend the switch keeps the floor: the reported
 // defect.
 func TestServiceStopSpecCatchesTheSwitchKeptThroughASystemStop(t *testing.T) {
+	t.Parallel()
 	requireServiceStopFailure(t, "TeardownPolicy.h", func(source string) string {
 		return strings.Replace(source, "return killSwitchOn && !systemStopped;",
 			"return (void)systemStopped, killSwitchOn;", 1)

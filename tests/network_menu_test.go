@@ -19,6 +19,7 @@ import (
 
 // Compile and run the spec (app/tools/network-menu-tests.cpp).
 func TestNetworkMenu(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("network menu tests require a C++20 compiler: ", err)

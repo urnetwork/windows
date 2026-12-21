@@ -54,6 +54,7 @@ func startConnectWaitProgram(t *testing.T, mutate func(string) string) string {
 // connects after, a refused start goes back before the upgrade path, and an
 // admitted one keeps connecting into its connect.
 func TestStartConnectWait(t *testing.T) {
+	t.Parallel()
 	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="StartConnectWait.h" />`) {
 		t.Error("App.vcxproj does not list StartConnectWait.h")
 	}
@@ -88,6 +89,7 @@ func replaceStartConnectWaitOnce(t *testing.T, source, old, replacement string) 
 // and each one asked the gate again, so a settle that ignores which wait it
 // belongs to connects after the user's disconnect and after a sign-out.
 func TestStartConnectWaitRejectsASettleThatIgnoresItsWait(t *testing.T) {
+	t.Parallel()
 	requireStartConnectWaitFailure(t, func(source string) string {
 		return replaceStartConnectWaitOnce(t, source,
 			"if (!waiting_ || token != generation_) return false;",
@@ -98,6 +100,7 @@ func TestStartConnectWaitRejectsASettleThatIgnoresItsWait(t *testing.T) {
 // The same defect from the other side: three taps during one fetch connected
 // three times.
 func TestStartConnectWaitRejectsStackedTaps(t *testing.T) {
+	t.Parallel()
 	requireStartConnectWaitFailure(t, func(source string) string {
 		return replaceStartConnectWaitOnce(t, source,
 			"if (!waiting_ || token != generation_) return false;",
@@ -108,6 +111,7 @@ func TestStartConnectWaitRejectsStackedTaps(t *testing.T) {
 // A cancel that leaves the wait standing lets a sign-out's own settle connect
 // the signed-out account.
 func TestStartConnectWaitRejectsACancelThatKeepsTheWait(t *testing.T) {
+	t.Parallel()
 	requireStartConnectWaitFailure(t, func(source string) string {
 		source = replaceStartConnectWaitOnce(t, source,
 			"    waiting_ = false;\n    ++generation_;\n    return was;",
@@ -119,6 +123,7 @@ func TestStartConnectWaitRejectsACancelThatKeepsTheWait(t *testing.T) {
 // Before this header nothing showed while the start waited; a refused start
 // that is never told Ended would keep connecting over the upgrade path.
 func TestStartConnectWaitRejectsARefusalThatIsNotTold(t *testing.T) {
+	t.Parallel()
 	requireStartConnectWaitFailure(t, func(source string) string {
 		return replaceStartConnectWaitOnce(t, source,
 			"change = admitted ? StartWaitChange::Admitted : StartWaitChange::Ended;\n    return true;",
@@ -129,6 +134,7 @@ func TestStartConnectWaitRejectsARefusalThatIsNotTold(t *testing.T) {
 // A retry's own disconnect is part of the start asking again: ending it there
 // steps the view back before the connect.
 func TestStartConnectWaitRejectsARetryThatEndsItsOwnStart(t *testing.T) {
+	t.Parallel()
 	requireStartConnectWaitFailure(t, func(source string) string {
 		return replaceStartConnectWaitOnce(t, source,
 			"    const bool was = waiting_;\n    waiting_ = false;",

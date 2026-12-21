@@ -19,6 +19,7 @@ import (
 // The chips' and the lines' store keys, and the speed check's figures,
 // compiled and run (tools/advanced-tests.cpp).
 func TestAdvancedWords(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("the advanced tests require a C++20 compiler: ", err)

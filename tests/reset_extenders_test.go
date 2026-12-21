@@ -80,6 +80,7 @@ func resetExtendersTestProgram(t *testing.T, mutate map[string]func(string) stri
 // re-send a busy service is owed, the form a reset leaves and when the pane's
 // button is live.
 func TestResetExtenders(t *testing.T) {
+	t.Parallel()
 	program := resetExtendersTestProgram(t, nil)
 	if output, err := exec.Command(program).CombinedOutput(); err != nil {
 		t.Fatalf("reset extenders: %v\n%s", err, output)
@@ -96,6 +97,7 @@ func TestResetExtenders(t *testing.T) {
 // directory), so a host without one skips this, and so does a copy from
 // before the reset.
 func TestResetExtendersAgainstSdkHeader(t *testing.T) {
+	t.Parallel()
 	root := repositoryRoot(t)
 	sdkDir := sdkHeaderDirWith(t, root, "applyExtenderReset(")
 	if sdkDir == "" {
@@ -153,6 +155,7 @@ func requireResetExtendersFailures(t *testing.T, controls []resetExtendersContro
 // `reset` hides what the service did, and a key or request rule that sends
 // what the service must refuse, or names another space, resets the wrong one.
 func TestResetExtendersRejectsAWrongWire(t *testing.T) {
+	t.Parallel()
 	requireResetExtendersFailures(t, []resetExtendersControl{
 		{
 			name: "an empty field accepted",
@@ -205,6 +208,7 @@ func TestResetExtendersRejectsAWrongWire(t *testing.T) {
 // a newer answered press does not clear resets with an older id, and a
 // teardown counted as an end goes before the teardown has ended.
 func TestResetExtendersRejectsAWrongResend(t *testing.T) {
+	t.Parallel()
 	requireResetExtendersFailures(t, []resetExtendersControl{
 		{
 			name: "due during a transition",
@@ -238,6 +242,7 @@ func TestResetExtendersRejectsAWrongResend(t *testing.T) {
 // resets an account's pane nobody is in, and a settings reading that drops the
 // hosts or a default flag reloads a form the reset did not leave.
 func TestResetExtendersRejectsAWrongPane(t *testing.T) {
+	t.Parallel()
 	requireResetExtendersFailures(t, []resetExtendersControl{
 		{
 			name: "live during a save",
