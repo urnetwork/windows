@@ -218,8 +218,8 @@ std::wstring FormatTao(double tao) {
   return buf;
 }
 
-std::wstring FormatShareBpsValue(int64_t shareBps) {
-  return urnw::Widen(urnet::formatShareBps(shareBps));
+std::wstring FormatEpochShareValue(int64_t shareBps, int64_t amountRao) {
+  return urnw::Widen(urnet::formatEpochShare(shareBps, amountRao));
 }
 
 hstring ClaimStatusText(std::string const& status) {

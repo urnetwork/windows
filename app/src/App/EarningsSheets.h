@@ -59,14 +59,18 @@ std::wstring DateFromMillis(int64_t millis);
 std::wstring ShortAddress(std::string const& address);
 
 // "3.2410 SN25a" from rao (1 alpha = 1e9 rao), four decimals, the store's
-// symbol (sn_alpha_symbol).
+// symbol (sn_alpha_symbol); "0.00004 SN25a" under 0.0001 alpha, so a nonzero
+// amount never reads as zero (the SDK's FormatAlpha).
 std::wstring FormatAlphaRao(int64_t rao);
 
 // "0.0123" - a TAO amount with four decimals.
 std::wstring FormatTao(double tao);
 
-// "0.71%" from basis points.
-std::wstring FormatShareBpsValue(int64_t shareBps);
+// An epoch's share for the history, the SDK's: "0.71%" from basis points;
+// "<0.01%" for a share under one basis point that paid an amount, which the
+// server rounds to 0 basis points beside it; "0%" for no share, so a true
+// zero reads apart from a tiny one.
+std::wstring FormatEpochShareValue(int64_t shareBps, int64_t amountRao);
 
 // The store's word for an epoch's claim status ("open", "claimable",
 // "claimed", "expired", "not-finalized"); the raw status for one this build
