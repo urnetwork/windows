@@ -4261,8 +4261,8 @@
     <comment>Connect drawer and DNS settings: label of the toggle for URnetwork's own ad and tracker blocker, which works on the device beside any DNS choice. It is named as URnetwork's own so it isn't mistaken for the adblock providers in "Block ads and trackers".</comment>
   </data>
   <data name="dns_builtin_blocker_note" xml:space="preserve">
-    <value>URnetwork 自有的拦截器。适用于任何 DNS 选择，并会最先检查每个域名。</value>
-    <comment>Connect drawer and DNS settings: line under the URnetwork ad blocker toggle. It can stay on with any DNS choice, an adblock provider that blocks ads included, and it checks each name before the chosen DNS is asked.</comment>
+    <value>URnetwork 自有的拦截器。适用于任何 DNS 选择，并会最先检查每个域名。通过分流规则绕过 VPN 的网站不会被检查。</value>
+    <comment>Connect drawer and DNS settings: line under the URnetwork ad blocker toggle. It can stay on with any DNS choice, an adblock provider that blocks ads included, and it checks each name before the chosen DNS is asked. The last sentence: a site a split rule sends outside the VPN (bypass, route locally) skips the blocker, as if URnetwork were off.</comment>
   </data>
   <data name="dns_custom_mix_note" xml:space="preserve">
     <value>将过滤服务器与默认服务器混用不会过滤：最快的应答会胜出。</value>
@@ -5125,8 +5125,8 @@
     <comment>Exclude apps from the VPN: the name of an app's launcher copy in the user's app menu. {app} is the app's own name.</comment>
   </data>
   <data name="exclude_apps_launcher_note" xml:space="preserve">
-    <value>你开启的每个应用都会在应用菜单中多出一个启动器，名称后带有（VPN 外）。从该启动器打开的应用会绕过 VPN 和断网保护。已在运行的应用在你退出之前仍留在 VPN 内，Flatpak 和 Snap 应用不会列出。</value>
-    <comment>Exclude apps from the VPN sheet: how the launcher copies work and what stays in the VPN. The suffix in parentheses must match exclude_app_launcher_name.</comment>
+    <value>你开启的每个应用都会在应用菜单中多出一个启动器，名称后带有（VPN 外）。从该启动器打开的应用会绕过 VPN 和断网保护，但在部分系统上，断网保护拦截流量期间它无法解析域名。已在运行的应用在你退出之前仍留在 VPN 内，Flatpak 和 Snap 应用不会列出。</value>
+    <comment>Exclude apps from the VPN sheet: how the launcher copies work and what stays in the VPN. On systems whose name lookups go through systemd-resolved's own socket (nss-resolve), an excluded app cannot resolve names (DNS) while the kill switch is blocking traffic. The suffix in parentheses must match exclude_app_launcher_name.</comment>
   </data>
   <data name="exclude_exit_location" xml:space="preserve">
     <value>排除</value>

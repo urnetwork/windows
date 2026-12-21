@@ -4221,8 +4221,8 @@
     <comment>Connect drawer and DNS settings: label of the toggle for URnetwork's own ad and tracker blocker, which works on the device beside any DNS choice. It is named as URnetwork's own so it isn't mistaken for the adblock providers in "Block ads and trackers".</comment>
   </data>
   <data name="dns_builtin_blocker_note" xml:space="preserve">
-    <value>مسدودکنندهٔ اختصاصی URnetwork. با هر انتخاب DNS کار می‌کند و هر نام دامنه را اول خودش بررسی می‌کند.</value>
-    <comment>Connect drawer and DNS settings: line under the URnetwork ad blocker toggle. It can stay on with any DNS choice, an adblock provider that blocks ads included, and it checks each name before the chosen DNS is asked.</comment>
+    <value>مسدودکنندهٔ اختصاصی URnetwork. با هر انتخاب DNS کار می‌کند و هر نام دامنه را اول خودش بررسی می‌کند. سایت‌هایی که قوانین تونل تفکیکی شما خارج از VPN می‌فرستند بررسی نمی‌شوند.</value>
+    <comment>Connect drawer and DNS settings: line under the URnetwork ad blocker toggle. It can stay on with any DNS choice, an adblock provider that blocks ads included, and it checks each name before the chosen DNS is asked. The last sentence: a site a split rule sends outside the VPN (bypass, route locally) skips the blocker, as if URnetwork were off.</comment>
   </data>
   <data name="dns_custom_mix_note" xml:space="preserve">
     <value>اگر یک سرور فیلترکننده را با سرورهای پیش‌فرض ترکیب کنید، فیلتری انجام نمی‌شود: سریع‌ترین پاسخ برنده می‌شود.</value>
@@ -5085,8 +5085,8 @@
     <comment>Exclude apps from the VPN: the name of an app's launcher copy in the user's app menu. {app} is the app's own name.</comment>
   </data>
   <data name="exclude_apps_launcher_note" xml:space="preserve">
-    <value>هر برنامه‌ای که روشن کنید، یک میان‌بر دوم در منوی برنامه‌ها می‌گیرد که بعد از نامش (خارج از VPN) آمده است. برنامه‌ای که از آن میان‌بر باز شود، VPN و کلید قطع اضطراری را دور می‌زند. برنامه‌ای که از قبل در حال اجراست تا وقتی آن را نبندید در VPN می‌ماند، و برنامه‌های Flatpak و Snap فهرست نمی‌شوند.</value>
-    <comment>Exclude apps from the VPN sheet: how the launcher copies work and what stays in the VPN. The suffix in parentheses must match exclude_app_launcher_name.</comment>
+    <value>هر برنامه‌ای که روشن کنید، یک میان‌بر دوم در منوی برنامه‌ها می‌گیرد که بعد از نامش (خارج از VPN) آمده است. برنامه‌ای که از آن میان‌بر باز شود، VPN و کلید قطع اضطراری را دور می‌زند، اما در برخی سیستم‌ها تا وقتی کلید قطع اضطراری ترافیک را مسدود می‌کند نمی‌تواند نام‌ها را جست‌وجو کند. برنامه‌ای که از قبل در حال اجراست تا وقتی آن را نبندید در VPN می‌ماند، و برنامه‌های Flatpak و Snap فهرست نمی‌شوند.</value>
+    <comment>Exclude apps from the VPN sheet: how the launcher copies work and what stays in the VPN. On systems whose name lookups go through systemd-resolved's own socket (nss-resolve), an excluded app cannot resolve names (DNS) while the kill switch is blocking traffic. The suffix in parentheses must match exclude_app_launcher_name.</comment>
   </data>
   <data name="exclude_exit_location" xml:space="preserve">
     <value>مستثنا کردن</value>
