@@ -46,7 +46,9 @@ func splitRulesProgram(t *testing.T, harness string, mutated string, mutate func
 		}
 	}
 	program := filepath.Join(includeDir, strings.TrimSuffix(harness, ".cpp"))
-	args := []string{"-std=c++20", "-Wall", "-Wextra", "-Werror", "-pthread", "-I" + includeDir}
+	// the copies first, then Common for ThreadGuard.h, which FlowOwner.h uses
+	args := []string{"-std=c++20", "-Wall", "-Wextra", "-Werror", "-pthread", "-I" + includeDir,
+		"-I" + filepath.Join(root, "app", "src", "Common")}
 	args = append(args, provideJsonFlags(t)...)
 	args = append(args, filepath.Join(root, "app", "tools", harness), "-o", program)
 	if output, err := exec.Command(compiler, args...).CombinedOutput(); err != nil {
@@ -86,7 +88,9 @@ func TestSplitRulesResetsMovedConnections(t *testing.T) {
 }
 
 // The lookup answers only for a pinned app, with the rule's own id, and does
-// nothing while none is pinned.
+// nothing while none is pinned; it is right at a flow's first packet; UDP,
+// dual-stack and v4-mapped sockets answer their flows; a reused pid is named
+// again; and a slow read holds the packet path no longer than the max wait.
 func TestFlowOwnerAnswersOnlyForPinnedApps(t *testing.T) {
 	if output, err := exec.Command(splitRulesProgram(t, "flow-owner-tests.cpp", "", nil)).CombinedOutput(); err != nil {
 		t.Fatalf("flow owner: %v\n%s", err, output)
@@ -95,19 +99,68 @@ func TestFlowOwnerAnswersOnlyForPinnedApps(t *testing.T) {
 	}
 }
 
-// The root cause, as a control: a lookup that answers with the owner of any
-// flow it can attribute, as this one did, pins every app connect is told
-// about, and the spec fails on it.
-func TestFlowOwnerAnsweringEveryOwnerFails(t *testing.T) {
+// Replaces each `from` with its `to` in a copy of a header, once each, and
+// fails the test when one is not there: a control must rewrite exactly the
+// code it names.
+func replaceEach(t *testing.T, source string, pairs ...string) string {
+	t.Helper()
+	for i := 0; i+1 < len(pairs); i += 2 {
+		if !strings.Contains(source, pairs[i]) {
+			t.Fatalf("negative control: the header no longer has %q", pairs[i])
+		}
+		source = strings.Replace(source, pairs[i], pairs[i+1], 1)
+	}
+	return source
+}
+
+// Runs the flow-owner spec against FlowOwner.h with `pairs` replaced, and
+// requires it to fail naming `want`.
+func requireFlowOwnerSpecFails(t *testing.T, want string, pairs ...string) {
+	t.Helper()
 	program := splitRulesProgram(t, "flow-owner-tests.cpp", "FlowOwner.h", func(source string) string {
-		source = strings.Replace(source, "    if (!HasPinnedApps()) return {};\n    auto pid = flows_.Get(key);",
-			"    auto pid = flows_.Get(key);", 1)
-		return strings.Replace(source, "    return PinnedAppFor(*path);\n", "    return *path;\n", 1)
+		return replaceEach(t, source, pairs...)
 	})
 	output, err := exec.Command(program).CombinedOutput()
-	if err == nil || !strings.Contains(string(output), "with no app pinned a flow it can attribute is answered with no app") {
-		t.Fatalf("the spec passes with a lookup that answers every owner:\n%s", output)
+	if err == nil || !strings.Contains(string(output), "FAIL "+want) {
+		t.Fatalf("the spec does not fail on %q:\n%s", want, output)
 	}
+}
+
+// A control: a lookup that answers with the owner of any flow it can
+// attribute pins every app connect is told about, and the spec fails on it.
+func TestFlowOwnerAnsweringEveryOwnerFails(t *testing.T) {
+	requireFlowOwnerSpecFails(t, "with no app pinned every flow is answered with no app",
+		"    if (!HasPinnedApps()) return {};\n    if (key.protocol != kFlowProtocolTcp",
+		"    if (key.protocol != kFlowProtocolTcp",
+		"      if (foldedId == folded) return id;\n    }\n    return {};\n",
+		"      if (foldedId == folded) return id;\n    }\n    return imagePath;\n")
+}
+
+// The root cause, as a control: a lookup that answers from the newest read
+// and only schedules another on a miss, as this one did (a read about once a
+// second), leaves a flow opened since that read unpinned, and connect keeps
+// that answer for the flow's life. The spec fails on it.
+func TestFlowOwnerAnsweringFromTheLastReadFails(t *testing.T) {
+	requireFlowOwnerSpecFails(t, "a flow opened after the newest read is answered at its first packet",
+		"readDone_.wait_for(lock, maxWait_, [&] {", "readDone_.wait_for(lock, maxWait_ * 0, [&] {")
+}
+
+// A control: matching a UDP flow only to a socket bound to its exact address
+// misses the sockets bound to every address, which most UDP sockets are, and
+// the spec fails on it.
+func TestFlowOwnerUdpExactAddressOnlyFails(t *testing.T) {
+	requireFlowOwnerSpecFails(t, "a UDP socket bound to every address (0.0.0.0) answers its flows",
+		"    if (key.version == FlowIpVersion::V4) {\n      if (auto pid = Get(udpAny4_, key.sourcePort)) return pid;\n    }\n    return Get(udpAny6_, key.sourcePort);\n",
+		"    return std::nullopt;\n")
+}
+
+// A control: trusting a known pid's image without checking that the process
+// is the same one (its creation time) takes a reused pid for the old app, and
+// the spec fails on it.
+func TestFlowOwnerTrustingAReusedPidFails(t *testing.T) {
+	requireFlowOwnerSpecFails(t, "a pid the OS gave to another process is named again",
+		"it->second.process.createdTime == process.createdTime",
+		"it->second.process.createdTime != 0")
 }
 
 // The controller installs the lookup only while an app is pinned (the seam's
@@ -226,10 +279,10 @@ func TestSplitTunnelAppEnforcesTheSdksPlan(t *testing.T) {
 	caps := definitionBody(t, "SdkHost.cpp", host, "urnet::SplitTunnelCapabilities SdkHost::SplitCapabilities() const {")
 	provideRequire(t, "SplitCapabilities", caps, "urnet::newSplitTunnelCapabilities(urnet::SplitPlatformWindows, 0)",
 		"caps.AppSplitAvailability = urnet::SplitAvailabilityUnavailable;", "caps.SelfAppIds")
-	// app pins stay as the sdk's matrix has them (off) until the driver names
-	// each flow's process: the flow-owner lookup alone misses most new TCP flows
+	// app pins stay as the sdk's matrix has them (off): the owner turns them on
+	// there, for every Windows install at once, not this app on its own
 	if strings.Contains(caps, "AppPin") {
-		t.Error("SplitCapabilities turns app pins on, which the flow-owner lookup cannot hold")
+		t.Error("SplitCapabilities turns app pins on apart from the sdk's matrix")
 	}
 	apply := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::ApplySplitPlan(const urnet::SplitTunnelPlan& plan) {")
 	provideRequire(t, "ApplySplitPlan", apply, "splitadapter::RulesOf(plan);", "message.bypass_routes = rules.bypassRoutes;")

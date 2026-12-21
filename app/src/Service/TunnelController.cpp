@@ -30,6 +30,17 @@ namespace {
 
 constexpr DWORD kRingCapacity = 0x400000;  // 4 MiB (power of two, within wintun bounds)
 
+// What the flow-owner lookup did while it was installed: how many new flows
+// it was asked about, how many it pinned, how many waited for a table read
+// and how many of those ran out of time (each one a pinned app's flow that
+// may have gone unpinned).
+void LogFlowOwnerStats(const FlowOwner::Stats& stats) {
+  LogInfo("split: flow-owner lookup answered {} flow(s): {} pinned, {} waited for a read, {} "
+          "timed out; {} read(s), {} row(s) left out",
+          stats.lookups, stats.pinnedAnswers, stats.waits, stats.timeouts, stats.reads,
+          stats.droppedRows);
+}
+
 std::filesystem::path ExeDir() {
   wchar_t buf[MAX_PATH];
   DWORD n = ::GetModuleFileNameW(nullptr, buf, MAX_PATH);
@@ -1497,12 +1508,12 @@ proto::TunnelStatus TunnelController::StartLocked(const proto::StartTunnel& conf
     // this point can carry a packet — steps 5-8 still have to run (the rpc
     // listener, the firewall widen, network settings, the pump) before this
     // session is up. The lambda below is the ONLY thing that touches
-    // flowOwner_ from the SDK's side, and it does a cache-only read and
-    // returns immediately: it is invoked from the SDK on the packet path
-    // through a C -> Go -> C callback chain, so a synchronous table
-    // enumeration here would stall the tun drain for every flow it is asked
-    // about — see FlowOwner.h for why that is a hard requirement and not a
-    // tuning choice.
+    // flowOwner_ from the SDK's side. It runs on the packet path through a
+    // C -> Go -> C callback chain, once per new flow: it answers from the
+    // newest table read when that read has the flow, and otherwise waits for
+    // a read that starts after the flow's first packet, at most
+    // FlowOwner::kMaxWait, so that the answer connect keeps for the flow's
+    // life is right (FlowOwner.h).
     //
     // flowOwner_ is a TunnelController member that OUTLIVES this session
     // (like wfp_); Start() is idempotent, so a reconnect re-installs the
@@ -2414,8 +2425,9 @@ bool TunnelController::TearDownSessionLocked(bool keepDevice, KeptSessionDevice*
   // worker inherits, whether or not it is ever joined, can only ever answer
   // "no lookup installed"; it can never call back into this object again.
   if (device_) device_->setFlowOwnerLookup(nullptr);
-  flowOwnerInstalled_ = false;
   flowOwner_.Stop();
+  if (flowOwnerInstalled_) LogFlowOwnerStats(flowOwner_.GetStats());
+  flowOwnerInstalled_ = false;
 
   // By pointer: the object stays where the pump's reference to it points until
   // the worker has stopped the pump.
@@ -2877,6 +2889,7 @@ void TunnelController::SyncFlowOwnerLookupLocked() {
   } else {
     if (device_) device_->setFlowOwnerLookup(nullptr);
     flowOwner_.Stop();
+    LogFlowOwnerStats(flowOwner_.GetStats());
   }
   flowOwnerInstalled_ = want;
   LogInfo("split: flow-owner lookup {} ({} pinned app(s))", want ? "installed" : "removed",
