@@ -4,9 +4,9 @@
 // it and what is offered are the sdk's (plan/VIEW-CONTROLLERS.md,
 // plan/DESKTOP-DAEMON.md section 1).
 //
-// The states before "unavailable" and their keys are Android's
-// (sidecar/SidecarStatePresentation.kt), case for case; the reasons of a desktop's
-// daemon are the Linux app's too (sidecar/StateWords.hpp).
+// A sidecar's own states and their keys are Android's
+// (sidecar/SidecarStatePresentation.kt), case for case; the daemon's are the same
+// words in every desktop app.
 //
 // Pure and header-only: tools/sidecar-core-tests.cpp runs it on any host.
 //
@@ -48,22 +48,6 @@ inline const char* StateWordsKey(std::string_view state, std::string_view reason
       {"unavailable", "enroll_refused", "sidecar_state_enroll_refused"},
       {"unavailable", "keystore_failed", "sidecar_state_keystore_failed"},
       {"unavailable", "open_failed", "sidecar_state_open_failed"},
-      // a desktop's daemon, attached before and not answering now
-      {"reconnecting", "", "sidecar_state_offline"},
-      // and why there is none
-      {"unavailable", "signed_out", "sidecar_state_not_signed_in"},
-      {"unavailable", "no_device", "sidecar_state_setting_up"},
-      {"unavailable", "not_installed", "sidecar_state_not_installed"},
-      {"unavailable", "no_daemon", "sidecar_state_no_daemon"},
-      {"unavailable", "start_failed", "sidecar_state_open_failed"},
-      {"unavailable", "no_sidecar", "sidecar_state_open_failed"},
-      {"unavailable", "other_version", "sidecar_state_other_version"},
-      // an app cannot unlock it: the person does, in a terminal
-      {"unavailable", "locked", "sidecar_state_daemon_locked"},
-      {"unavailable", "keystore_lost", "sidecar_state_keystore_lost"},
-      {"unavailable", "not_paired", "sidecar_state_unenrolled"},
-      {"unavailable", "other_sign_in", "sidecar_state_other_sign_in"},
-      {"unavailable", "revoked", "sidecar_state_revoked"},
   };
   const char* fallback = nullptr;
   for (const Row& row : kRows) {
@@ -74,23 +58,63 @@ inline const char* StateWordsKey(std::string_view state, std::string_view reason
   return fallback ? fallback : "sidecar_state_unavailable";
 }
 
+// The key of why there is no sidecar here, from the desktop daemon's snapshot: its
+// reason, the action that helps (which side of a version clash is older) and the one
+// under way.
+inline const char* DaemonWordsKey(std::string_view reason, std::string_view action, std::string_view busy) {
+  if (busy == "start") return "ur_starting";
+  if (busy == "restart") return "ur_restarting";
+  if (busy == "pair") return "sidecar_state_setting_up";
+  if (reason == "other_version") {
+    if (action == "restart") return "ur_restart_needed";
+    if (action == "update_ur") return "ur_older_than_app";
+    if (action == "update_app") return "ur_newer_than_app";
+  }
+  struct Row {
+    std::string_view reason;
+    const char* key;
+  };
+  static constexpr Row kRows[] = {
+      {"signed_out", "sidecar_state_not_signed_in"},
+      {"no_device", "sidecar_state_setting_up"},
+      {"unsupported", "ur_unsupported"},
+      {"not_installed", "ur_not_installed"},
+      {"no_daemon", "ur_not_running"},
+      {"start_failed", "ur_start_failed"},
+      {"refused", "ur_refused"},
+      {"no_sidecar", "ur_not_ready"},
+      // an app cannot unlock it: the person does, in a terminal
+      {"locked", "ur_locked"},
+      {"keystore_lost", "sidecar_state_keystore_lost"},
+      {"not_paired", "ur_not_set_up"},
+      {"other_sign_in", "ur_other_sign_in"},
+      {"revoked", "sidecar_state_revoked"},
+      {"failed", "ur_no_answer"},
+  };
+  for (const Row& row : kRows) {
+    if (row.reason == reason) return row.key;
+  }
+  return "sidecar_state_unavailable";
+}
+
 // The key of the daemon's action as a button, or null where the person does it
-// elsewhere (an update, an install, a sign-in, an unlock) and the state's line is
-// all there is.
+// elsewhere (an update, an install, a sign-in, an unlock) and the line above says so.
 inline const char* DaemonActionKey(std::string_view action) {
   if (action == "retry") return "retry";
-  if (action == "pair") return "sidecar_pair_action";
-  if (action == "restart") return "sidecar_restart_action";
+  if (action == "pair") return "ur_set_up_computer";
+  if (action == "restart") return "ur_restart";
   return nullptr;
 }
 
 // The key of why the last action failed, or null while there is nothing to say.
 inline const char* DaemonActionErrorKey(std::string_view error) {
   if (error.empty()) return nullptr;
-  if (error == "pair_limit") return "client_limit_reached";
-  if (error == "pair_refused") return "sidecar_state_enroll_refused";
-  // pair_unready, restart_failed, daemon_lost, failed, and any a later sdk adds
-  return "sidecar_state_open_failed";
+  if (error == "pair_refused" || error == "failed") return "sidecar_state_enroll_refused";
+  if (error == "pair_limit") return "ur_set_up_limit";
+  if (error == "pair_unready") return "ur_set_up_unready";
+  if (error == "restart_failed") return "ur_restart_failed";
+  if (error == "daemon_lost") return "ur_ended";
+  return "sidecar_state_unavailable";
 }
 
 }  // namespace urnw::sidecar

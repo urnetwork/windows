@@ -3,6 +3,9 @@
 
 #include "Sidecar/Shell/MigrationBar.h"
 
+#include <algorithm>
+#include <chrono>
+
 #include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 
@@ -34,6 +37,15 @@ std::wstring LineOf(const urnet::SidecarShellBar& bar) {
   if (bar.kind_id == "skipped" && bar.skipped_repo_names && !bar.skipped_repo_names->empty()) {
     const std::wstring repo = Widen(bar.skipped_repo_names->front());
     return Format("migration_bar_skipped", repo, holder);
+  }
+  if (bar.kind_id == "countdown") {
+    // part of a day is a day, as the sdk counts it for the balance's own notice
+    constexpr int64_t kDayMillis = 24 * 60 * 60 * 1000;
+    const int64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(
+                            std::chrono::system_clock::now().time_since_epoch())
+                            .count();
+    const int64_t days = std::max<int64_t>(1, (bar.ends_at_millis - now + kDayMillis - 1) / kDayMillis);
+    return PluralFormat("compute_storage_delete_days", days, days);
   }
   return {};
 }

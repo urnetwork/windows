@@ -62,9 +62,9 @@ void Screen::ShowHostState() {
   const bool covered = needsSidecar_ && !host().sidecar();
   if (covered) {
     hostState_->Show(HostStateItems(host(), [this] {
-      Ask({.title = Loc("sidecar_restart_title"),
-           .text = Loc("sidecar_restart_text"),
-           .action = {.label = Loc("sidecar_restart_action"),
+      Ask({.title = Loc("ur_restart_title"),
+           .text = Loc("ur_restart_text"),
+           .action = {.label = Loc("ur_restart"),
                       .run = [host = &host()] { host->Do("restart"); },
                       .danger = true}});
     }));
@@ -76,9 +76,10 @@ void Screen::ShowHostState() {
 std::vector<kit::Item> HostStateItems(SidecarHost& host, std::function<void()> restart) {
   const DesktopDaemon::View& daemon = host.daemon();
   kit::Read read;
-  if (daemon.state != "starting") {
+  // the first look has said nothing yet: a placeholder, as for any first read
+  if (daemon.state != "starting" || !daemon.busyId.empty()) {
     read.view.body = ReadBody::Message;
-    read.view.message = Localized(StateWordsKey(daemon.state, daemon.reasonId));
+    read.view.message = Localized(DaemonWordsKey(daemon.reasonId, daemon.actionId, daemon.busyId));
     if (const char* label = DaemonActionKey(daemon.actionId)) {
       read.action = kit::Action{
           .label = Loc(label),

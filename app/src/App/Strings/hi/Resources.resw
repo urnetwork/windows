@@ -10818,6 +10818,10 @@
     <value>Microsoft से साइन इन अभी उपलब्ध नहीं है। साइन इन करने का कोई और तरीका आज़माएँ।</value>
     <comment>Sign-in screen and the add sign-in method sheet: the server has no Microsoft sign-in configured yet (not_configured).</comment>
   </data>
+  <data name="migration_bar_countdown" xml:space="preserve">
+    <value>{0} पर स्टोरेज {1} खत्म हो जाएगा</value>
+    <comment>The migration bar (ST1 and ST17 in DESIGN-UI.md) once the balance that pays for the network's storage at a compute provider has run out: the storage on {holder}, the provider's name, is deleted {when}, a relative time the system writes, such as "in 6 days". The bar's button, Move, opens the migration wizard.</comment>
+  </data>
   <data name="migration_bar_move" xml:space="preserve">
     <value>ले जाएँ</value>
     <comment>The migration bar's button (ST1 in DESIGN-UI.md): opens the wizard that moves the content into the network's current store.</comment>
@@ -15126,26 +15130,6 @@
     <value>URnetwork दिखाएं</value>
     <comment>Tray menu item that brings the app window back to the front.</comment>
   </data>
-  <data name="sidecar_pair_action" xml:space="preserve">
-    <value>यह कंप्यूटर सेट अप करें</value>
-    <comment>The Linux and Windows apps' sidecar screens (DESIGN-UI.md): a button where ur, the program that holds agents, mail and files on this computer, is not set up for the signed-in network. It sets ur up for it with this app's sign-in.</comment>
-  </data>
-  <data name="sidecar_restart_action" xml:space="preserve">
-    <value>ur रीस्टार्ट करें</value>
-    <comment>The Linux and Windows apps' sidecar screens (DESIGN-UI.md): a button that restarts ur, the program that holds agents, mail and files on this computer, after an update left an older one running. The same words confirm it in the question that comes first. "ur" is a program's name and is never translated.</comment>
-  </data>
-  <data name="sidecar_restart_text" xml:space="preserve">
-    <value>इससे इस कंप्यूटर पर ur जो चला रहा है, वह रुक जाएगा।</value>
-    <comment>The Linux and Windows apps' sidecar screens (DESIGN-UI.md): the text of the question before ur, the program that holds agents, mail and files on this computer, is restarted: what agents are doing at that moment ends. "ur" is never translated.</comment>
-  </data>
-  <data name="sidecar_restart_title" xml:space="preserve">
-    <value>ur रीस्टार्ट करें?</value>
-    <comment>The Linux and Windows apps' sidecar screens (DESIGN-UI.md): the title of the question before ur, the program that holds agents, mail and files on this computer, is restarted. "ur" is never translated.</comment>
-  </data>
-  <data name="sidecar_state_daemon_locked" xml:space="preserve">
-    <value>ur लॉक है। इसे अनलॉक करने के लिए टर्मिनल में ur unlock चलाएँ।</value>
-    <comment>The Linux and Windows apps' sidecar screens (DESIGN-UI.md): one line in a person's words, drawn in place of a screen's content, for why the app has no connection to ur, the program that holds agents, mail and files on this computer. "ur" is that program's name and is never translated. ur waits for its pass. The app may not unlock it: the person runs the command ur unlock in a terminal, so "ur unlock" is typed exactly and never translated.</comment>
-  </data>
   <data name="sidecar_state_enroll_refused" xml:space="preserve">
     <value>इसे इस डिवाइस पर सेट अप नहीं किया जा सका</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. Joining the network from this device was refused; the service's own message is shown beneath it. "this" is the screen's feature.</comment>
@@ -15161,14 +15145,6 @@
   <data name="sidecar_state_locked" xml:space="preserve">
     <value>इसका उपयोग करने के लिए यह डिवाइस अनलॉक करें</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The device has not been unlocked since it started, so the sidecar's keys cannot be opened yet. "this" is the screen's feature.</comment>
-  </data>
-  <data name="sidecar_state_no_daemon" xml:space="preserve">
-    <value>ur इस कंप्यूटर पर नहीं चल रहा है</value>
-    <comment>The Linux and Windows apps' sidecar screens (DESIGN-UI.md): one line in a person's words, drawn in place of a screen's content, for why the app has no connection to ur, the program that holds agents, mail and files on this computer. "ur" is that program's name and is never translated. ur is installed and not running. Beside it is Retry.</comment>
-  </data>
-  <data name="sidecar_state_not_installed" xml:space="preserve">
-    <value>ur इस कंप्यूटर पर इंस्टॉल नहीं है</value>
-    <comment>The Linux and Windows apps' sidecar screens (DESIGN-UI.md): one line in a person's words, drawn in place of a screen's content, for why the app has no connection to ur, the program that holds agents, mail and files on this computer. "ur" is that program's name and is never translated. ur is not installed here.</comment>
   </data>
   <data name="sidecar_state_not_preview" xml:space="preserve">
     <value>इस नेटवर्क के लिए अभी उपलब्ध नहीं है</value>
@@ -15193,14 +15169,6 @@
   <data name="sidecar_state_open_failed" xml:space="preserve">
     <value>इस डिवाइस पर शुरू नहीं हो सका</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar could not start on this device; the cause is shown beneath it.</comment>
-  </data>
-  <data name="sidecar_state_other_sign_in" xml:space="preserve">
-    <value>इस कंप्यूटर पर ur किसी दूसरे साइन-इन का उपयोग करता है</value>
-    <comment>The Linux and Windows apps' sidecar screens (DESIGN-UI.md): one line in a person's words, drawn in place of a screen's content, for why the app has no connection to ur, the program that holds agents, mail and files on this computer. "ur" is that program's name and is never translated. ur is set up here with another sign-in than the app's. Beside it is Set up this computer, which moves ur to this sign-in.</comment>
-  </data>
-  <data name="sidecar_state_other_version" xml:space="preserve">
-    <value>इस कंप्यूटर पर ur का वर्शन इस ऐप से अलग है</value>
-    <comment>The Linux and Windows apps' sidecar screens (DESIGN-UI.md): one line in a person's words, drawn in place of a screen's content, for why the app has no connection to ur, the program that holds agents, mail and files on this computer. "ur" is that program's name and is never translated. The running ur and the app are of different releases, so they do not talk. Beside it is Restart ur, where that brings them together.</comment>
   </data>
   <data name="sidecar_state_paused" xml:space="preserve">
     <value>ऐप बैकग्राउंड में होने तक रुका हुआ है</value>
@@ -17877,6 +17845,98 @@
   <data name="upgrade_with_stripe" xml:space="preserve">
     <value>Stripe से अपग्रेड करें</value>
     <comment>Button that opens the Stripe checkout to upgrade the plan.</comment>
+  </data>
+  <data name="ur_ended" xml:space="preserve">
+    <value>यह पूरा होने से पहले ur बंद हो गया</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur ended while it did what the person asked, setting this computer up or restarting.</comment>
+  </data>
+  <data name="ur_locked" xml:space="preserve">
+    <value>ur लॉक है। इसे अनलॉक करने के लिए टर्मिनल में ur unlock चलाएँ।</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The person locked ur with a passphrase, and only `ur unlock`, typed in a terminal, opens it. Keep the words `ur unlock` as they are.</comment>
+  </data>
+  <data name="ur_newer_than_app" xml:space="preserve">
+    <value>यह ऐप इस कंप्यूटर के ur से पुराना है। इसका इस्तेमाल करने के लिए ऐप को अपडेट करें।</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The app is older than ur, and only an update of the app helps.</comment>
+  </data>
+  <data name="ur_no_answer" xml:space="preserve">
+    <value>ur ने जवाब नहीं दिया</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur did not answer in time, or not in a way the app reads. The button beside it is Retry.</comment>
+  </data>
+  <data name="ur_not_installed" xml:space="preserve">
+    <value>ur इस कंप्यूटर पर नहीं है। इसका इस्तेमाल करने के लिए उसे इंस्टॉल करें।</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. No ur is on this computer.</comment>
+  </data>
+  <data name="ur_not_ready" xml:space="preserve">
+    <value>ur चल रहा है, लेकिन पूरी तरह शुरू नहीं हो सका</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur runs, but the part of it that the app uses could not start. The button beside it is Retry.</comment>
+  </data>
+  <data name="ur_not_running" xml:space="preserve">
+    <value>ur इस कंप्यूटर पर नहीं चल रहा है</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur is installed and isn't running. The button beside it is Retry.</comment>
+  </data>
+  <data name="ur_not_set_up" xml:space="preserve">
+    <value>यह कंप्यूटर इस नेटवर्क के लिए सेट अप नहीं है</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur runs and doesn't hold the signed-in network yet. The button beside it is Set up this computer.</comment>
+  </data>
+  <data name="ur_older_than_app" xml:space="preserve">
+    <value>इस कंप्यूटर का ur इस ऐप से पुराना है। इसका इस्तेमाल करने के लिए ur को अपडेट करें।</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The version of ur is older than the app's, and only an update of ur helps.</comment>
+  </data>
+  <data name="ur_other_sign_in" xml:space="preserve">
+    <value>यह कंप्यूटर किसी दूसरे साइन-इन के तहत सेट अप है</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur holds the signed-in network for another sign-in, an earlier one or another person's. The button beside it, Set up this computer, moves it to this sign-in.</comment>
+  </data>
+  <data name="ur_refused" xml:space="preserve">
+    <value>यह ऐप इस कंप्यूटर पर ur को नहीं खोल सकता</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. What answers is not this person's own ur, or this person may not open it. The button beside it is Retry.</comment>
+  </data>
+  <data name="ur_restart" xml:space="preserve">
+    <value>ur रीस्टार्ट करें</value>
+    <comment>A button on the desktop apps where Burner, Bot, Support and Account say why they can't reach ur, the program of URnetwork that runs in the background on a computer. ur is a program's name, always lower case, never translated. Asks first, then restarts ur.</comment>
+  </data>
+  <data name="ur_restart_failed" xml:space="preserve">
+    <value>ur को रीस्टार्ट नहीं किया जा सका</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The person pressed Restart ur, and it could not be asked to.</comment>
+  </data>
+  <data name="ur_restart_needed" xml:space="preserve">
+    <value>इस ऐप के साथ काम करने के लिए ur को रीस्टार्ट करना होगा</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur was updated and the older version still runs, so it doesn't match the app. The button beside it is Restart ur.</comment>
+  </data>
+  <data name="ur_restart_text" xml:space="preserve">
+    <value>इस कंप्यूटर पर ur में जो कुछ भी खुला है, वह बंद हो जाएगा।</value>
+    <comment>The sentence under the title Restart ur? on the desktop apps. Open terminals, connections and transfers of ur, the program of URnetwork that runs in the background on a computer, end with the restart. ur is a program's name, always lower case, never translated.</comment>
+  </data>
+  <data name="ur_restart_title" xml:space="preserve">
+    <value>ur को रीस्टार्ट करें?</value>
+    <comment>The title of the question before the desktop apps restart ur, the program of URnetwork that runs in the background on a computer. ur is a program's name, always lower case, never translated. Its button is Restart ur.</comment>
+  </data>
+  <data name="ur_restarting" xml:space="preserve">
+    <value>ur रीस्टार्ट हो रहा है…</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The person pressed Restart ur, and it runs.</comment>
+  </data>
+  <data name="ur_set_up_computer" xml:space="preserve">
+    <value>यह कंप्यूटर सेट अप करें</value>
+    <comment>A button on the desktop apps where Burner, Bot, Support and Account say why they can't reach ur, the program of URnetwork that runs in the background on a computer. ur is a program's name, always lower case, never translated. Joins this computer's ur to the signed-in network.</comment>
+  </data>
+  <data name="ur_set_up_limit" xml:space="preserve">
+    <value>इस नेटवर्क में उतने डिवाइस हैं जितने इसका प्लान इजाज़त देता है</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The person pressed Set up this computer, and the network already has the most devices its plan holds.</comment>
+  </data>
+  <data name="ur_set_up_unready" xml:space="preserve">
+    <value>यह कंप्यूटर सेट अप हो गया है। ur अभी शुरू हो रहा है।</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The person pressed Set up this computer. It is set up, and ur is not ready yet; the screen opens by itself once it is.</comment>
+  </data>
+  <data name="ur_start_failed" xml:space="preserve">
+    <value>ur इस कंप्यूटर पर शुरू नहीं हुआ</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The app started ur, and it did not stay up. The button beside it is Retry.</comment>
+  </data>
+  <data name="ur_starting" xml:space="preserve">
+    <value>ur शुरू हो रहा है…</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The app is starting ur now.</comment>
+  </data>
+  <data name="ur_unsupported" xml:space="preserve">
+    <value>इस कंप्यूटर पर उपलब्ध नहीं है</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. This system or this build of the app has no way to reach ur.</comment>
   </data>
   <data name="urnetwork_intro_description" xml:space="preserve">
     <value>URnetwork ग्रह का सबसे स्थानीय और सबसे निजी नेटवर्क है।</value>
