@@ -13,8 +13,9 @@ import (
 // The upgrade sheet's embedded checkout is a redirect_on_completion "never"
 // session opened on the SDK's inline bridge url, so the payment hands back
 // from Stripe's onComplete on ur.io/checkout instead of a return_url round
-// trip, and a completed hand-back still starts the confirmation poll. Reads
-// the sheet, then compiles and runs the session-mode spec
+// trip, and a completed hand-back still starts the confirmation poll; the
+// desktop card form test's arm picks a card purchase's first leg. Reads the
+// sheet and the balance, then compiles and runs the session-mode spec
 // (tools/checkout-session-mode-tests.cpp).
 func TestCheckoutSessionMode(t *testing.T) {
 	t.Parallel()
@@ -31,6 +32,8 @@ func TestCheckoutSessionMode(t *testing.T) {
 		"urnet::buildInlineCheckoutBridgeUrl(clientSecret)",
 		// the hand-back still waits for the webhook
 		"balance_.StartConfirmationPolling();",
+		// the desktop card form test picks the first leg
+		"CardFormFirstFor(balance_.Current().cardFormVariant, WebView2RuntimeAvailable())",
 	} {
 		if !strings.Contains(sheets, want) {
 			t.Errorf("BalanceSheets.cpp: missing %s", want)
@@ -44,6 +47,16 @@ func TestCheckoutSessionMode(t *testing.T) {
 		if strings.Contains(sheets, unwanted) {
 			t.Errorf("BalanceSheets.cpp: still has %s", unwanted)
 		}
+	}
+
+	// the plan response's arm on the test's surface reaches the snapshot
+	balance, err := os.ReadFile(filepath.Join(appDir, "SubscriptionBalance.cpp"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(balance), "a.surface == kCardFormExperimentSurface") ||
+		!strings.Contains(string(balance), "snapshot_.cardFormVariant = a.variant;") {
+		t.Error("SubscriptionBalance.cpp: the card form test's arm is not read from the plan response")
 	}
 
 	compiler, err := exec.LookPath("c++")

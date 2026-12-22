@@ -107,6 +107,10 @@ struct BalanceSnapshot {
   bool offerIssueTried = false;
   std::string offerVariant;       // offer.in_app variant ("" when unassigned)
   std::string offerExperimentId;
+  // The desktop card form test's arm (CheckoutSessionMode.h
+  // kCardFormExperimentSurface), "" when unassigned: which card form a card
+  // purchase opens first (CardFormFirstFor).
+  std::string cardFormVariant;
   // The coins the server sells now (crypto-pay CONTRACT §2.2 crypto_assets),
   // what the payment-method rows offer (cryptopay::PaymentTabsFor). Empty
   // from an older server and with every coin switched off, which keeps every
