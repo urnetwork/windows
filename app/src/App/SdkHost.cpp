@@ -4540,7 +4540,7 @@ void SdkHost::RetryClientLimitAfterChangeOnWorker() {
 // copies, and when the devices are read. These run on the UI thread, so they
 // take networkMenuMutex_ alone and reach the Api as the pages do (api()).
 
-void SdkHost::NetworkMenuOpened() {
+void SdkHost::NetworkMenuOpened(const std::shared_ptr<const urnet::Sidecar>& sidecar) {
   // signed out: no rows, and no controller left from the last account
   if (!IsLoggedIn() || !apiReady()) {
     CloseNetworkMenu();
@@ -4548,15 +4548,20 @@ void SdkHost::NetworkMenuOpened() {
   }
   try {
     const uint64_t apiHandle = api().handle();
+    const uint64_t sidecarHandle = sidecar ? sidecar->handle() : 0;
     std::scoped_lock lock(networkMenuMutex_);
-    // the network space changed, and its Api with it: a controller on the new one
-    if (networkMenuVc_ && networkMenuApi_ != apiHandle) {
+    // the network space changed, and its Api with it, or the sidecar came or
+    // went: a controller on the new one
+    if (networkMenuVc_ &&
+        (networkMenuApi_ != apiHandle || networkMenuSidecar_ != sidecarHandle)) {
       networkMenuVc_->close();
       networkMenuVc_.reset();
     }
     if (!networkMenuVc_) {
-      networkMenuVc_.emplace(api().openNetworkMenuViewController());
+      networkMenuVc_.emplace(sidecar ? api().openNetworkMenuViewControllerWithSidecar(*sidecar)
+                                     : api().openNetworkMenuViewController());
       networkMenuApi_ = apiHandle;
+      networkMenuSidecar_ = sidecarHandle;
     }
     networkMenuVc_->menuOpened();
   } catch (const std::exception& e) {
@@ -4580,9 +4585,39 @@ void SdkHost::CloseNetworkMenu() {
     networkMenuVc_->close();
     networkMenuVc_.reset();
     networkMenuApi_ = 0;
+    networkMenuSidecar_ = 0;
   } catch (const std::exception& e) {
     LogWarn("sdkhost: the tray menu's network controller did not close: {}", e.what());
   }
+}
+
+urnet::SidecarShellViewController SdkHost::OpenSidecarShell(std::uint64_t epoch) {
+  std::scoped_lock lock(mutex_);
+  if (!AuthEventIsCurrent(epoch) || !IsLoggedIn() || !networkSpace_) return {};
+  urnet::SidecarShellViewController shell = networkSpace_->getApi().openSidecarShellViewController();
+#if defined(_DEBUG)
+  wchar_t developer[4] = {};
+  const DWORD length = ::GetEnvironmentVariableW(L"URNETWORK_SIDECAR_SHELL", developer, 4);
+  shell.setBuild(/*developer_switch_allowed=*/true, /*test_channel=*/false);
+  shell.setDeveloperShell(length == 1 && developer[0] == L'1');
+#else
+  shell.setBuild(/*developer_switch_allowed=*/false, /*test_channel=*/false);
+#endif
+  return shell;
+}
+
+urnet::SidecarDaemon SdkHost::OpenSidecarDaemon(std::uint64_t epoch) {
+  std::scoped_lock lock(mutex_);
+  if (!AuthEventIsCurrent(epoch) || !IsLoggedIn() || !networkSpace_ || !asyncLocalState_) return {};
+  // no presence signer: Windows has none yet, and the daemon refuses what needs
+  // one in its own words. It returns at once and asks the daemon on its own thread
+  return networkSpace_->getApi().openSidecarDaemon(asyncLocalState_->getLocalState(), {},
+                                                   urnet::defaultSidecarDaemonSettings());
+}
+
+void SdkHost::BindForwardingDevice(const urnet::Sidecar& sidecar) {
+  std::scoped_lock lock(mutex_);
+  if (device_) sidecar.setForwardingDevice(*device_);
 }
 
 networkmenu::Snapshot SdkHost::NetworkMenu() {
@@ -5425,6 +5460,8 @@ bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {
     BeginExitFilterStatus(generation, device_->handle());
     // and the hotspot proxy's join notification (its listener is below)
     BeginProxyDeviceEvents(generation);
+    // and the sidecar's forwarding goes through it, while the gate is open
+    if (onSidecarDevice_) onSidecarDevice_();
     // and the DNS editor's blocked count reads by this handle, for this session
     {
       std::scoped_lock lock(dnsBlockedCountMutex_);

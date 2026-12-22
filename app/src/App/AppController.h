@@ -22,6 +22,7 @@
 #include "InstanceHandover.h"
 #include "ReengageReminders.h"
 #include "SdkHost.h"
+#include "Sidecar/Host/SidecarHost.h"
 #include "SlowInternet.h"
 #include "StatsReadOrder.h"
 #include "TapHold.h"
@@ -50,6 +51,9 @@ class AppController {
   void Shutdown(lifetime::Ending ending);
 
   SdkHost& sdk() { return sdk_; }
+  // The app's sidecar and the gate over its screens, closed as the app ships
+  // (Sidecar/Host/SidecarHost.h).
+  sidecar::SidecarHost& sidecarHost() { return sidecar_; }
   // The subscription balance / plan store (fetch + polling; Phase 1 keystone).
   SubscriptionBalanceStore& balance() { return balance_; }
   // The session's crypto invoice (CryptoInvoice.h): opened at sign-in,
@@ -362,6 +366,11 @@ class AppController {
   SubscriptionBalanceStore balance_{sdk_};
   // after sdk_, so it closes its controller before the sdk host goes
   CryptoInvoiceStore cryptoInvoice_{sdk_};
+  // after sdk_, which it attaches through
+  sidecar::SidecarHost::Callbacks SidecarCallbacks();
+  sidecar::SidecarHost sidecar_{sidecar::DefaultSidecarHostSettings(), SidecarCallbacks()};
+  // The open sidecar if it is this sign-in's, else null.
+  std::shared_ptr<const urnet::Sidecar> CurrentSidecar() const;
   UpdateChecker updates_;
   TrayIcon tray_;
   winrt::Microsoft::UI::Dispatching::DispatcherQueue uiThread_{nullptr};

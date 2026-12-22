@@ -199,8 +199,8 @@ func TestProviderStatusWiring(t *testing.T) {
 		t.Error("WalletPage::ApplyProvideState does not reconcile the provider status controller after the gate")
 	}
 	window := stripLineComments(readAppSource(t, "MainWindow.xaml.cpp"))
-	requireAll("MainWindow::OnNavSelectionChanged",
-		definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OnNavSelectionChanged("),
+	requireAll("MainWindow::ShowDestination",
+		definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::ShowDestination("),
 		`wallet_->SetSelected(tag == L"wallet");`)
 
 	// the controller's readings, then the page model

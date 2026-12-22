@@ -68,6 +68,7 @@ func TestNetworkMenuSpellsTheSdksValues(t *testing.T) {
 		}
 	}
 	for _, want := range []string{"NetworkMenuViewController openNetworkMenuViewController() const;",
+		"NetworkMenuViewController openNetworkMenuViewControllerWithSidecar(const Sidecar& sidecar_instance) const;",
 		"void menuOpened() const;", "void menuClosed() const;",
 		"std::optional<NetworkMenuSnapshot> getSnapshot() const;"} {
 		if !strings.Contains(header, want) {
@@ -98,16 +99,21 @@ func TestNetworkMenuWiring(t *testing.T) {
 		"::SetClipboardData(CF_UNICODETEXT, memory)", "::GlobalFree(memory);", "::CloseClipboard();")
 
 	source := sdkHostSource(t)
-	for _, signature := range []string{"void SdkHost::NetworkMenuOpened() {",
+	const openedSignature = "void SdkHost::NetworkMenuOpened(const std::shared_ptr<const urnet::Sidecar>& sidecar) {"
+	for _, signature := range []string{openedSignature,
 		"void SdkHost::NetworkMenuClosed() {", "void SdkHost::CloseNetworkMenu() {",
 		"networkmenu::Snapshot SdkHost::NetworkMenu() {"} {
 		body := definitionBody(t, "SdkHost.cpp", source, signature)
 		provideRequire(t, signature, body, "std::scoped_lock lock(networkMenuMutex_);")
 		requireNone(t, signature, body, "lock(mutex_)", "Locked(")
 	}
-	opened := definitionBody(t, "SdkHost.cpp", source, "void SdkHost::NetworkMenuOpened() {")
+	opened := definitionBody(t, "SdkHost.cpp", source, openedSignature)
 	provideRequireOrder(t, "NetworkMenuOpened", opened, "if (!IsLoggedIn() || !apiReady()) {", "CloseNetworkMenu();")
-	provideRequireOrder(t, "NetworkMenuOpened", opened, "networkMenuVc_.emplace(api().openNetworkMenuViewController());",
+	// with the app's open sidecar the menu has its listeners too, without one it
+	// is what it was, and one that came or went opens the controller again
+	provideRequireOrder(t, "NetworkMenuOpened", opened, "networkMenuSidecar_ != sidecarHandle",
+		"networkMenuVc_.emplace(sidecar ? api().openNetworkMenuViewControllerWithSidecar(*sidecar) : api().openNetworkMenuViewController());")
+	provideRequireOrder(t, "NetworkMenuOpened", opened, "networkMenuSidecar_ = sidecarHandle;",
 		"networkMenuVc_->menuOpened();")
 	logout := definitionBody(t, "SdkHost.cpp", source, "void SdkHost::Logout() {")
 	provideRequireOrder(t, "Logout", logout, "loggedIn_.store(false, std::memory_order_release);", "CloseNetworkMenu();")
@@ -115,6 +121,6 @@ func TestNetworkMenuWiring(t *testing.T) {
 	controller := stripComments(readAppSource(t, "AppController.cpp"))
 	provideRequire(t, "AppController", controller,
 		"cb.networkMenu = [this] { return networkmenu::MenuOf(sdk_.NetworkMenu(), NetworkMenuText()); };",
-		"cb.onMenuOpened = [this] { sdk_.NetworkMenuOpened(); };",
+		"cb.onMenuOpened = [this] { sdk_.NetworkMenuOpened(CurrentSidecar()); };",
 		"cb.onMenuClosed = [this] { sdk_.NetworkMenuClosed(); };")
 }

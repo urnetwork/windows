@@ -699,7 +699,7 @@ func TestSessionsPageControllerLifecycle(t *testing.T) {
 	requireOrder("MainWindow::CloseSessions", windowBody("void MainWindow::CloseSessions() {"),
 		"sessionsOpen_ = false;", "sessions_->Close();", "SessionsView().Visibility(Visibility::Collapsed);",
 		"AccountView().Visibility(Visibility::Visible);", "account_->FocusSessionsNav();")
-	requireAll("MainWindow::OnNavSelectionChanged", windowBody("void MainWindow::OnNavSelectionChanged("),
+	requireAll("MainWindow::ShowDestination", windowBody("void MainWindow::ShowDestination("),
 		"sessions_->Close();", "SessionsView().Visibility(Visibility::Collapsed);")
 	requireAll("MainWindow::ApplyAuthState", windowBody("void MainWindow::ApplyAuthState("),
 		"sessions_->ResetForSignOut();", "if (sessionsOpen_) CloseSessions();")

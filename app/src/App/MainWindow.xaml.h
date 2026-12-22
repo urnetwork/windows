@@ -37,6 +37,7 @@
 #include "ServiceSetup.h"
 #include "SessionsPage.h"
 #include "SettingsPage.h"
+#include "Sidecar/Shell/SidecarShell.h"
 #include "SubscriptionBalance.h"
 #include "Theme.h"
 #include "UpdateChecker.h"
@@ -103,6 +104,9 @@ struct MainWindow : MainWindowT<MainWindow> {
   // the login flow over the home view, and back
   void ShowLoginRoot();
   void ShowHomeRoot();
+  // The sidecar's gate, daemon or shell changed (AppController): opens the
+  // five-section shell, tells it, or puts the shipped window back.
+  void OnSidecarChanged();
   // --preview-ui (see Startup.h): show the signed-in shell at `destination`
   // with no session, so a screen behind sign-in can actually be looked at.
   // Pins the home view — a later auth push must not yank it away.
@@ -613,6 +617,14 @@ struct MainWindow : MainWindowT<MainWindow> {
   // the auth relay - the selection survives a sign-out, so a new session must
   // re-read whatever page is already on screen (see the definition).
   void LoadCurrentDestination();
+  // Shows one destination in HomeContentRoot in place of the one before, or none
+  // for an empty tag (see the definition).
+  void ShowDestination(winrt::hstring const& tag);
+  // Opens a destination as a press on its item does, in the shipped navigation or
+  // the sidecar shell's.
+  void SelectDestination(winrt::hstring const& tag);
+  // Developer in the shipped navigation's footer, or not
+  void ApplyDeveloperNavItem(bool on);
   void ApplyAuthState(urnw::AuthState state, std::string const& error);
   // Pushes the network identity (name, guest, pro) to Connect, the status strip
   // and the account menu. Guest is IsGuestNetwork(the jwt claim, the balance's
@@ -854,6 +866,12 @@ struct MainWindow : MainWindowT<MainWindow> {
   // The last nav tag OnNavSelectionChanged applied; the destination-swap fade
   // plays only when this actually changes (a SameItem re-selection plays none).
   winrt::hstring currentTag_{L""};
+  bool presenting_ = false;  // SetPresentationActive's last word
+  // The five-section shell while the sidecar's gate is open, else null
+  // (OnSidecarChanged). `sidecarShown_` is set before it is made: the navigation is
+  // the shell's from then on.
+  std::shared_ptr<urnw::sidecar::SidecarShell> sidecarShell_;
+  bool sidecarShown_ = false;
 
   // balance / plan state (UI thread only; pushed by the store via AppController)
   urnw::BalanceSnapshot balance_;

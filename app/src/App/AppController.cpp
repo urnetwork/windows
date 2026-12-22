@@ -289,7 +289,7 @@ void AppController::Start() {
   // the devices only while the menu shows. Each returns at once and takes no
   // lock a session pass holds (SdkHost::NetworkMenuOpened).
   cb.networkMenu = [this] { return networkmenu::MenuOf(sdk_.NetworkMenu(), NetworkMenuText()); };
-  cb.onMenuOpened = [this] { sdk_.NetworkMenuOpened(); };
+  cb.onMenuOpened = [this] { sdk_.NetworkMenuOpened(CurrentSidecar()); };
   cb.onMenuClosed = [this] { sdk_.NetworkMenuClosed(); };
   // The user's Quit stops the tunnel and the provider with the app; a close
   // from outside the app only ends the app (AppLifetime.h).
@@ -367,6 +367,12 @@ void AppController::Start() {
   sdk_.SetAuthStateHandler([this](AuthState s, const std::string& e, std::uint64_t epoch) {
     OnUi([this, s, e, epoch] {
       if (!sdk_.AuthEventIsCurrent(epoch)) return;
+      // first, so nothing drawn for this sign-in finds the last one's sidecar
+      if (s == AuthState::LoggedIn) {
+        sidecar_.SetSignIn(epoch);
+      } else if (s == AuthState::LoggedOut) {
+        sidecar_.SetSignIn(std::nullopt);
+      }
       OnAuthState(s, e);
     });
   });
@@ -374,6 +380,9 @@ void AppController::Start() {
   // another device signed this session out): log out and return to the login
   // panel, which says why when the server said so. Logout() fires the
   // auth-state handler.
+  sdk_.SetSidecarDeviceHandler([this] {
+    OnUi([this] { sidecar_.OnDevice(); });
+  });
   sdk_.SetAuthInvalidHandler([this](std::string cause) {
     OnUi([this, cause] { OnAuthInvalid(cause); });
   });
@@ -678,6 +687,8 @@ void AppController::Shutdown(lifetime::Ending ending) {
   if (window_) window_.Close();
   window_ = nullptr;
   windowHwnd_ = nullptr;
+  // after its pages, which hold its controllers; at once while the gate is closed
+  const bool sidecarEnded = sidecar_.End();
   // The user's Quit ends the tunnel and the provider too (owner decision,
   // 2026-10-05). Last before the exit, with the window and the tray already
   // gone, because it holds this thread: the user's Disconnect still queued
@@ -703,7 +714,36 @@ void AppController::Shutdown(lifetime::Ending ending) {
   }
   // A pass or the quit still inside an rpc owns the host
   if (!sdk_.ExitSettled()) LeaveAppToProcessExit();
+  // and so does a sidecar call the daemon has not answered
+  if (!sidecarEnded) LeaveAppToProcessExit();
   if (auto app = Application::Current()) app.Exit();
+}
+
+sidecar::SidecarHost::Callbacks AppController::SidecarCallbacks() {
+  return {
+      .ui =
+          [this](sidecar::Task task) {
+            // as OnUi: nothing is queued onto a queue that is tearing down
+            if (quitting_.load(std::memory_order_acquire) || !uiThread_) return false;
+            return uiThread_.TryEnqueue([task = std::move(task)] { task(); });
+          },
+      .openShell = [this](std::uint64_t epoch) { return sdk_.OpenSidecarShell(epoch); },
+      .openDaemon = [this](std::uint64_t epoch) { return sdk_.OpenSidecarDaemon(epoch); },
+      .bindDevice = [this](const urnet::Sidecar& sidecar) { sdk_.BindForwardingDevice(sidecar); },
+      .onChanged =
+          [this] {
+            if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
+              self->OnSidecarChanged();
+          },
+  };
+}
+
+std::shared_ptr<const urnet::Sidecar> AppController::CurrentSidecar() const {
+  const std::optional<std::uint64_t> signIn = sidecar_.signIn();
+  // a sign-out that another sign-in overtook reports nothing: until the new one
+  // is heard here, the sidecar held is the last person's
+  if (!signIn || !sdk_.AuthEventIsCurrent(*signIn) || !sdk_.IsLoggedIn()) return nullptr;
+  return sidecar_.sidecar();
 }
 
 void AppController::OnAuthInvalid(const std::string& cause) {
@@ -1942,6 +1982,7 @@ void AppController::ShowWindowImpl(const POINT* anchor) {
     window_.Activated([this](auto const&, WindowActivatedEventArgs const& args) {
       windowFocused_ = args.WindowActivationState() != WindowActivationState::Deactivated;
       balance_.SetFocused(windowFocused_);
+      sidecar_.SetForeground(windowFocused_);
       if (windowFocused_) RefreshProFeatures();
       // back from Windows' notification settings, say: the Hotspot proxy
       // sheet's controller hears Windows' answer again (nothing while closed)
@@ -2139,6 +2180,8 @@ void AppController::ReconcileWindowPresentation() {
     self->OnAuthStateChanged(authState_,
                              authErrorUndelivered_ ? authError_ : std::string());
     authErrorUndelivered_ = false;
+    // the sidecar's shell, where its gate is open: this window may be a new one
+    self->OnSidecarChanged();
     if (lastTunnelStatus_) self->OnTunnelStateChanged(*lastTunnelStatus_);
     // the slow-internet pill: the level now, and fresh numbers behind it
     self->OnTransportDelayChanged(transportDelay_);

@@ -482,8 +482,8 @@ func TestProductUpdatesSettingsVisitAndForeground(t *testing.T) {
 		"productUpdatesEmail_.Text(hstring{});", "productUpdatesEmailBlock_.Visibility(Visibility::Collapsed);")
 
 	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
-	provideRequire(t, "MainWindow::OnNavSelectionChanged",
-		definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OnNavSelectionChanged("),
+	provideRequire(t, "MainWindow::ShowDestination",
+		definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::ShowDestination("),
 		`if (previousTag == L"settings" && tag != L"settings") settings_->EndProductUpdatesPromptVisit();`)
 	provideRequire(t, "MainWindow::SetPresentationActive",
 		definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::SetPresentationActive(bool active) {"),
@@ -547,7 +547,7 @@ func TestProductUpdatesPromptWiring(t *testing.T) {
 	signOutRequireInOrder(t, "MainWindow::OpenProductUpdatesSettings", open,
 		regexp.QuoteMeta("settings_->BeginProductUpdatesPromptVisit();"),
 		regexp.QuoteMeta(`if (currentTag_ != L"settings") {`),
-		regexp.QuoteMeta("HomeNav().SelectedItem(SettingsNavItem());"),
+		regexp.QuoteMeta(`SelectDestination(L"settings");`),
 		regexp.QuoteMeta("return;"),
 		regexp.QuoteMeta("settings_->RefreshProductUpdates();"))
 	for name, body := range map[string]string{

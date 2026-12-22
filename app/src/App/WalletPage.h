@@ -214,6 +214,9 @@ class WalletPage {
   // "See the Protocol leaderboard": the ledger pane's leaderboard tab, on the
   // Protocol board.
   void ShowProtocolBoard();
+  // The ledger pane's leaderboard tab, on the board it last had: the sidecar
+  // shell's Leaderboard row.
+  void ShowLeaderboardTab();
   // The network's "Show my network name" switch (points_leaderboard_public,
   // Q12), one value behind two switches: the Points board's and the Protocol
   // card's. Either asks for `requested` here, through the sdk's points
