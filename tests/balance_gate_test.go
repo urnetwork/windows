@@ -78,8 +78,16 @@ func TestConnectEntryPointsAdmitStartConnect(t *testing.T) {
 	if start < 0 || end < start {
 		t.Fatal("AppController.cpp: no tray connect toggle; update this contract")
 	}
-	if !strings.Contains(app[start:end], "urnw::balance::RouteConnectGesture(") {
-		t.Errorf("AppController.cpp: the tray's Connect does not route through RouteConnectGesture")
+	// the tray's Connect asks the gate inside ConnectBestAvailable, and decides
+	// nothing about the balance itself; its Disconnect is always taken
+	tray := app[start:end]
+	if !strings.Contains(tray, "sdk_.ConnectBestAvailable();") || !strings.Contains(tray, "sdk_.Disconnect();") {
+		t.Errorf("AppController.cpp: the tray's Connect or Disconnect does not reach the gated entry points")
+	}
+	for _, decided := range []string{"OutOfBalance()", "RouteConnectGesture", "Upgrade"} {
+		if strings.Contains(tray, decided) {
+			t.Errorf("AppController.cpp: the tray's toggle decides the balance itself (%s)", decided)
+		}
 	}
 	if !strings.Contains(app, "sdk_.SetStartConnectGate(") {
 		t.Errorf("AppController.cpp: the start-connect gate is never set")
@@ -94,79 +102,107 @@ func TestConnectEntryPointsAdmitStartConnect(t *testing.T) {
 	}
 }
 
-// The start-connect gate reads the out-of-balance latch, not the raw contract
-// status the SDK resets on the user's Disconnect, and the window's gate and
-// banner read the same latched state.
-func TestStartConnectGateReadsTheLatch(t *testing.T) {
+// The start-connect gate is the sdk's (connect_start_gate.go; owner,
+// 2026-12-08: "Fix now, through the SDK"): it latches out of balance past the
+// user's Disconnect, which resets the raw contract status, and the window's
+// gate and banner read the same latched state. The app tells it what it reads
+// and keeps no latch or decision of its own.
+func TestStartConnectGateIsTheSdks(t *testing.T) {
 	app := stripLineComments(readAppSource(t, "AppController.cpp"))
 	onStats := definitionBody(t, "AppController.cpp", app, "void AppController::OnStats(const LiveStats& stats)")
 	if strings.Contains(onStats, "insufficientBalance_ = stats.insufficientBalance") {
 		t.Errorf("AppController::OnStats: the gate reads the raw contract status, which Disconnect resets")
 	}
-	if !strings.Contains(onStats, "ObserveBalanceLatch()") {
-		t.Errorf("AppController::OnStats: does not feed the out-of-balance latch")
+	if !strings.Contains(onStats, "rawInsufficientBalance_ = stats.insufficientBalance;") ||
+		!strings.Contains(onStats, "FeedStartGate();") {
+		t.Errorf("AppController::OnStats: does not tell the sdk's start gate the contract status")
 	}
 	if !strings.Contains(onStats, "latched.insufficientBalance = insufficientBalance_") ||
 		strings.Contains(onStats, "OnStatsChanged(stats)") {
 		t.Errorf("AppController::OnStats: the window gets the raw contract status, not the latched one")
 	}
-	observe := definitionBody(t, "AppController.cpp", app, "void AppController::ObserveBalanceLatch()")
-	for _, want := range []string{"balanceLatch_.Observe(", "insufficientBalance_ = balanceLatch_.InsufficientBalance()"} {
-		if !strings.Contains(observe, want) {
-			t.Errorf("AppController::ObserveBalanceLatch: missing %s", want)
+	feed := definitionBody(t, "AppController.cpp", app, "void AppController::FeedStartGate()")
+	for _, want := range []string{
+		"const std::shared_ptr<urnet::ConnectStartGate> gate = sdk_.StartGate();",
+		"gate->setContractInsufficientBalance(rawInsufficientBalance_);",
+		"gate->setAccountPro(balance.isPro);",
+		"gate->setConfirmingPurchase(balance_.CurrentPoll().confirming);",
+		"gate->setAccountBalance(balance.availableByteCount, balance.pendingByteCount, balance.isPro,",
+		"NowMs() - balance.fetchedAtMillis",
+		"insufficientBalance_ = gate->getInsufficientBalance();",
+	} {
+		if !strings.Contains(feed, want) {
+			t.Errorf("AppController::FeedStartGate: missing %s", want)
 		}
 	}
-	auth := definitionBody(t, "AppController.cpp", app, "void AppController::OnAuthState(")
-	if !strings.Contains(auth, "balanceLatch_.Reset()") {
-		t.Errorf("AppController::OnAuthState: a sign-in or sign-out does not reset the latch")
-	}
 	gate := definitionBody(t, "AppController.cpp", app, "bool AppController::OutOfBalance() const")
-	if !strings.Contains(gate, "insufficientBalance_") {
-		t.Errorf("AppController::OutOfBalance: does not read the latched state")
+	if !strings.Contains(gate, "gate->getOutOfBalance()") {
+		t.Errorf("AppController::OutOfBalance: does not read the sdk's start gate")
+	}
+
+	// no app copy of the latch or the decision is left
+	header := readAppSource(t, "AppController.h")
+	for _, gone := range []string{"balanceLatch_", "OutOfBalanceLatch", "CurrentStartConnectFacts", "ObserveBalanceLatch"} {
+		if strings.Contains(app, gone) || strings.Contains(header, gone) {
+			t.Errorf("AppController: an app copy of the start gate remains (%s)", gone)
+		}
+	}
+	balanceGate := stripLineComments(readCommonSource(t, "BalanceGate.h"))
+	for _, gone := range []string{
+		"class OutOfBalanceLatch", "DecideStartConnect", "StartConnectFacts", "StartConnectStep",
+		"kFreshBalanceMs", "kStartConnectFetchTimeoutMs", "WithinFreshness", "AccountBalanceExhausted",
+		"RouteConnectGesture", "DecideConnectGesture", "AdmitStartConnect",
+	} {
+		if strings.Contains(balanceGate, gone) {
+			t.Errorf("BalanceGate.h: an app copy of the start gate remains (%s)", gone)
+		}
 	}
 }
 
-// The start-connect gate reads the subscription balance with its read time,
-// and on a stale one fetches it before deciding, so the first connect after a
-// launch on an empty account is blocked while no contract status exists yet.
-// Every connect entry point hands the gate the gesture to ask again once that
-// fetch settles; the fetch settles on success, failure and its timeout.
-func TestStartConnectGateReadsAFreshBalance(t *testing.T) {
-	app := stripLineComments(readAppSource(t, "AppController.cpp"))
-	facts := definitionBody(t, "AppController.cpp", app,
-		"urnw::balance::StartConnectFacts AppController::CurrentStartConnectFacts() const")
+// Every connect entry point asks the sdk's start gate with its gesture's kind
+// and hands it the gesture to run once a stale balance has been read: a row or
+// location pick (another location while held is a new connect, owner
+// 2026-12-08), the tray, the connect button and Retry. The gate is the network
+// space's, taken again wherever the space is replaced.
+func TestStartConnectGateAsksTheSdk(t *testing.T) {
+	host := stripLineComments(readAppSource(t, "SdkHost.cpp"))
+	admit := definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::AdmitStartConnect(const char* gesture, const char* what,")
 	for _, want := range []string{
-		"f.latched = insufficientBalance_",
-		"f.balance.availableBytes = balance.availableByteCount",
-		"f.balance.openTransferBytes = balance.pendingByteCount",
-		"f.balance.fetchedAtMs = balance.fetchedAtMillis",
-		"f.fetchSettledAtMs = balance_.FetchSettledAtMillis()",
+		"const std::shared_ptr<urnet::ConnectStartGate> gate = StartGate();",
+		"admission = gate->admitConnect(gesture, [this, token](std::string answer) {",
 	} {
-		if !strings.Contains(facts, want) {
-			t.Errorf("AppController::CurrentStartConnectFacts: missing %s", want)
+		if !strings.Contains(admit, want) {
+			t.Errorf("SdkHost::AdmitStartConnect: missing %s", want)
 		}
 	}
-	if !strings.Contains(app, "balance_.FetchThen(") {
-		t.Errorf("AppController.cpp: the start-connect gate never fetches a stale balance")
-	}
-
-	host := stripLineComments(readAppSource(t, "SdkHost.cpp"))
-	for _, signature := range []string{
-		"void SdkHost::ConnectBestAvailable()",
-		"void SdkHost::Connect(const std::string& connectLocationJson)",
-		"void SdkHost::Connect(const urnet::ConnectLocation& location)",
-		"void SdkHost::ConnectFromRow(const urnet::ConnectLocation& location)",
-		"void SdkHost::ConnectBestAvailableFromRow()",
+	for signature, gesture := range map[string]string{
+		"void SdkHost::ConnectBestAvailable()":                                 "urnet::ConnectGestureTray",
+		"void SdkHost::ConnectSelected()":                                      "urnet::ConnectGestureConnectButton",
+		"void SdkHost::Connect(const std::string& connectLocationJson)":        "urnet::ConnectGestureLocation",
+		"void SdkHost::Connect(const urnet::ConnectLocation& location)":        "urnet::ConnectGestureLocation",
+		"void SdkHost::ConnectFromRow(const urnet::ConnectLocation& location)": "urnet::ConnectGestureLocation",
+		"void SdkHost::ConnectBestAvailableFromRow()":                          "urnet::ConnectGestureLocation",
 	} {
 		body := definitionBody(t, "SdkHost.cpp", host, signature)
-		if !strings.Contains(body, "AdmitStartConnect(\"") || !strings.Contains(body, "[this") {
-			t.Errorf("%s: does not hand the gate the gesture to ask again", signature)
+		if !strings.Contains(body, "AdmitStartConnect("+gesture+",") || !strings.Contains(body, "[this") {
+			t.Errorf("%s: does not ask the gate as %s with the gesture to run again", signature, gesture)
 		}
 	}
 	page := stripLineComments(readAppSource(t, "ConnectPage.cpp"))
 	toggle := definitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::OnConnectToggle(")
-	if !strings.Contains(toggle, "AdmitStartConnect(\"connect button\", [") {
-		t.Errorf("ConnectPage::OnConnectToggle: does not hand the gate the press to ask again")
+	if !strings.Contains(toggle, "AdmitStartConnect(retry ? urnet::ConnectGestureRetry : urnet::ConnectGestureConnectButton,") ||
+		!strings.Contains(toggle, `"connect button", [retry] {`) {
+		t.Errorf("ConnectPage::OnConnectToggle: does not hand the gate the press, as a press or a retry")
+	}
+	renew := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::RenewStartGateLocked()")
+	if !strings.Contains(renew, "networkSpace_->getConnectStartGate()") {
+		t.Errorf("SdkHost::RenewStartGateLocked: does not take the space's gate")
+	}
+	// the space is set at launch and by a network server change; the private
+	// extender saves in place through the ExtenderViewController, which keeps
+	// the space and so its gate
+	if n := strings.Count(host, "RenewStartGateLocked();"); n != 2 {
+		t.Errorf("SdkHost.cpp: the start gate is taken at %d places, want the 2 where the space is set", n)
 	}
 
 	store := stripLineComments(readAppSource(t, "SubscriptionBalance.cpp"))
@@ -174,8 +210,8 @@ func TestStartConnectGateReadsAFreshBalance(t *testing.T) {
 	if strings.Count(fetch, "Settle();") < 2 {
 		t.Errorf("SubscriptionBalanceStore::Fetch: a failed or successful fetch does not settle the waiters")
 	}
-	if !strings.Contains(store, "kStartConnectFetchTimeoutMs") {
-		t.Errorf("SubscriptionBalance.cpp: a start-connect fetch has no timeout")
+	if !strings.Contains(store, "settleTimer_.Interval(kFetchSettleTimeout);") {
+		t.Errorf("SubscriptionBalance.cpp: a FetchThen waiter has no timeout")
 	}
 	apply := definitionBody(t, "SubscriptionBalance.cpp", store,
 		"void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& result)")
@@ -200,22 +236,26 @@ func TestBalanceRecoveryWiring(t *testing.T) {
 	sheets := stripLineComments(readAppSource(t, "BalanceSheets.cpp"))
 	ticker := stripLineComments(readAppSource(t, "FreeRefreshTicker.cpp"))
 
-	admit := definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::AdmitStartConnect(const char* what, std::function<void()> again)")
+	admit := definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::AdmitStartConnect(const char* gesture, const char* what,")
 	// the retry passes the gate; a start that waited on its balance is told
 	// its outcome there too (start_connect_wait_test.go)
 	for _, want := range []string{
-		"if (!startConnectFacts_ || retryingRefusedConnect_) {",
+		"if (retryingRefusedConnect_) {",
 		"return true;",
-		"host.startConnectUpgrade_(again);",
 		"if (connectAdmitted_) connectAdmitted_();",
 	} {
 		if !strings.Contains(admit, want) {
 			t.Errorf("SdkHost::AdmitStartConnect: missing %s", want)
 		}
 	}
-	if decided := strings.Index(admit, "AdmitStartConnect(startConnectFacts_(), sinks)"); decided < 0 ||
-		!strings.Contains(admit[decided:], "if (admitted) {") {
+	if refused := strings.Index(admit, "BlockedByBalance(what, std::move(again));"); refused < 0 ||
+		!strings.Contains(admit[refused:], "if (connectAdmitted_) connectAdmitted_();") ||
+		strings.Contains(admit[:refused], "connectAdmitted_();") {
 		t.Errorf("SdkHost::AdmitStartConnect: the observer must hear only an admitted gesture")
+	}
+	if !strings.Contains(definitionBody(t, "SdkHost.cpp", host, "void SdkHost::BlockedByBalance(const char* what, std::function<void()> again)"),
+		"if (startConnectUpgrade_) startConnectUpgrade_(std::move(again));") {
+		t.Errorf("SdkHost::BlockedByBalance: the refused gesture does not go to the upgrade path")
 	}
 	retry := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::RetryRefusedConnect(const std::function<void()>& connect)")
 	set := strings.Index(retry, "retryingRefusedConnect_ = true;")
@@ -241,27 +281,28 @@ func TestBalanceRecoveryWiring(t *testing.T) {
 	if !strings.Contains(app, "sdk_.SetConnectGestureObserver([this] { ClearBalanceRecovery(); },") {
 		t.Error("AppController.cpp: an admitted connect or the user's Disconnect does not end the wait")
 	}
+	// the tray's refused Connect waits through the gate's upgrade path above
 	tray := app[strings.Index(app, "cb.onConnectToggle = [this] {"):strings.Index(app, "cb.connectAction = ")]
-	if !strings.Contains(tray, "app.WaitOnBalance(") {
-		t.Error("AppController.cpp: the tray's refused Connect does not wait on the balance")
+	if !strings.Contains(tray, "sdk_.ConnectBestAvailable();") {
+		t.Error("AppController.cpp: the tray's Connect does not go through the gated entry point")
 	}
 	for _, signature := range []string{
 		"void AppController::OnStats(const LiveStats& stats)",
 	} {
 		body := definitionBody(t, "AppController.cpp", app, signature)
-		latch := strings.Index(body, "ObserveBalanceLatch();")
+		latch := strings.Index(body, "FeedStartGate();")
 		recovery := strings.Index(body, "ObserveBalanceRecovery();")
 		if latch < 0 || recovery < latch || !strings.Contains(body, "connectRequested_ = stats.connected;") {
-			t.Errorf("%s: does not feed the recovery after the latch", signature)
+			t.Errorf("%s: does not feed the recovery after the sdk's start gate", signature)
 		}
 	}
 	balancePush := app[strings.Index(app, "balance_.SetChangeHandler("):]
-	if latch, recovery := strings.Index(balancePush, "ObserveBalanceLatch();"), strings.Index(balancePush, "ObserveBalanceRecovery();"); latch < 0 || recovery < latch {
-		t.Error("AppController.cpp: a balance push does not feed the recovery after the latch")
+	if latch, recovery := strings.Index(balancePush, "FeedStartGate();"), strings.Index(balancePush, "ObserveBalanceRecovery();"); latch < 0 || recovery < latch {
+		t.Error("AppController.cpp: a balance push does not feed the recovery after the sdk's start gate")
 	}
 	observe := definitionBody(t, "AppController.cpp", app, "void AppController::ObserveBalanceRecovery()")
 	for _, want := range []string{
-		"balanceRecovery_.Observe(OutOfBalance(), connectRequested_, facts.balance, facts.nowMs);",
+		"balanceRecovery_.Observe(OutOfBalance(), connectRequested_, CurrentAccountBalance(),",
 		"sdk_.RetryRefusedConnect(step.target);",
 		`Localized("insufficient_balance_reconnecting")`,
 	} {
@@ -526,6 +567,21 @@ func TestRefusalAlertsAskTheServiceWhatTheTrafficIsDoing(t *testing.T) {
 	provideRequire(t, "ReactToBalance", react, `LogInfo("app: insufficient balance notice posted");`)
 }
 
+// Both tray notices ask the sdk's quiet time (BalanceGate.h ApplyNoticeStep):
+// one back within 10 minutes of the last one ending posts no balloon. The
+// quiet time is built before the first stats push can reach ReactToBalance.
+func TestRefusalNoticesUseTheSdksQuietTime(t *testing.T) {
+	app := stripComments(readAppSource(t, "AppController.cpp"))
+	react := definitionBody(t, "AppController.cpp", app, "void AppController::ReactToBalance()")
+	provideRequire(t, "ReactToBalance", react,
+		"const bool alerts = app.refusalNoticeQuietTime_.post();",
+		"return alerts;",
+		"void NoticeEnded() { app.refusalNoticeQuietTime_.remove(); }")
+	provideRequireOrder(t, "AppController.cpp", app,
+		"refusalNoticeQuietTime_ = urnet::newInsufficientBalanceNoticeQuietTime();",
+		"sdk_.SetStatsHandler(")
+}
+
 // A paying account refused gets the alert: the gate reads the raw status, the
 // banner opens for it with nothing to buy on it, the hero shows the error, and a
 // session's own Disconnect is untouched.
@@ -563,4 +619,49 @@ func TestDataLimitAlertWiring(t *testing.T) {
 		"} else if (outOfBalance || w_.dataLimit()) {")
 	// a paying account's button stays what it was: the limit blocks no gesture
 	requireNone(t, "ApplyConnectStatus", status, "const bool blocked = processing || outOfBalance || w_.dataLimit();")
+}
+
+// With nothing connected, out of balance the connect control is the upgrade,
+// "Get Pro" (the monetize spec's P17, never "Insufficient balance"), where this
+// app drew a disabled Connect (owner, 2026-12-08: every app follows android's
+// upgrade action, never a disabled Connect). The rule is the sdk's main control, asked with the start gate's out
+// of balance and its word that the last balance read has nothing left; the
+// press opens the upgrade path and starts nothing.
+func TestOutOfBalanceUpgradeReplacesConnect(t *testing.T) {
+	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	control := functionBody(page, "urnet::ConnectMainControl ConnectPage::MainControl() const")
+	if !strings.Contains(control, "w_.outOfBalance() || w_.balanceExhausted(),") {
+		t.Errorf("ConnectPage::MainControl: the rule is not asked with the gate's exhausted balance")
+	}
+	status := functionBody(page, "void ConnectPage::ApplyConnectStatus()")
+	for _, want := range []string{
+		`const bool upgradeAction = control.Action == "UPGRADE";`,
+		`upgradeAction    ? LocBox("get_pro")`,
+		"w_.ConnectButton().IsEnabled(control.Enabled);",
+		"w_.ConnectHero().IsEnabled(control.Enabled);",
+	} {
+		if !strings.Contains(status, want) {
+			t.Errorf("ConnectPage::ApplyConnectStatus: missing %s", want)
+		}
+	}
+	toggle := functionBody(page, "void ConnectPage::OnConnectToggle(")
+	upgrade := strings.Index(toggle, `if (control.Action == "UPGRADE") {`)
+	open := strings.Index(toggle, "w_.OpenUpgradeForBlockedConnect();")
+	admit := strings.Index(toggle, "Sdk().AdmitStartConnect(")
+	if upgrade < 0 || open < upgrade || admit < open {
+		t.Errorf("ConnectPage::OnConnectToggle: the upgrade does not open the upgrade path before any connect")
+	}
+
+	app := stripLineComments(readAppSource(t, "AppController.cpp"))
+	feed := definitionBody(t, "AppController.cpp", app, "void AppController::FeedStartGate()")
+	if !strings.Contains(feed, "balanceExhausted_ = gate->getBalanceExhausted();") {
+		t.Errorf("AppController::FeedStartGate: the exhausted balance is not the gate's")
+	}
+	if !strings.Contains(app, "self->SetBalanceExhausted(balanceExhausted_);") {
+		t.Errorf("AppController: the window is not told the gate's exhausted balance")
+	}
+	window := stripComments(readAppSource(t, "MainWindow.xaml.h"))
+	if !strings.Contains(window, "bool balanceExhausted() const { return balanceExhausted_; }") {
+		t.Errorf("MainWindow: the exhausted balance is not the gate's as pushed")
+	}
 }

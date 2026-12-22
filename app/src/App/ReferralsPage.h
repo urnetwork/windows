@@ -13,7 +13,8 @@
 //   3. the referral network (who referred THIS network), built into
 //      ReferralsNetworkHost by SettingsPage, which still owns that sheet.
 //
-// Every referral number comes from the balance store's ReferralTerms (the
+// Every referral number comes from the sdk's referral snapshot, which the
+// balance store keeps (Referral(): the counts by their load state, the
 // server's cap and bonus) — nothing here hardcodes the bonus. The card follows
 // the store on every balance change; the points row is this page's one API
 // read and terminates in a rows::FieldState like every other async field.

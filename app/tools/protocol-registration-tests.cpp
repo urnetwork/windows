@@ -1,5 +1,5 @@
 // Executable spec for the per-user urnetwork:// registration
-// (Common/ProtocolRegistration.h): what a browser sign-in writes under
+// (Common/ProtocolRegistration.h): what EnsureProtocolHandler writes under
 // HKEY_CURRENT_USER so a link comes back to THIS exe, and what it leaves alone.
 // Runs the planner against a fake registry holding the user's key. Run against
 // the same header the app compiles, on any host with a C++20 compiler.

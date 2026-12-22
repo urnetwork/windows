@@ -73,6 +73,8 @@ func checkUpdaterProject(project, solution, common string) []string {
 		"<AdditionalOptions>/DEPENDENTLOADFLAG:0x800 %(AdditionalOptions)</AdditionalOptions>",
 		`<ClCompile Include="..\Common\InstallLocationWin32.cpp" />`,
 		`<ClCompile Include="ShellStart.cpp" />`,
+		`<ClCompile Include="..\..\third_party\mldsa-native\urnw_mldsa87.c">`,
+		`$(UrnRepoRoot)third_party\mldsa-native;%(AdditionalIncludeDirectories)`,
 		"<AdditionalManifestFiles>Updater.manifest</AdditionalManifestFiles>",
 	} {
 		if !strings.Contains(project, want) {
@@ -233,6 +235,15 @@ func checkApplyUpdate(apply string) []string {
 		regexp.QuoteMeta("const std::string actual = Sha256(held.get());"),
 		regexp.QuoteMeta("!update::EqualsAsciiCaseless(actual, selection.digestHex)"),
 		regexp.QuoteMeta("return refuse(Refusal::Digest,"),
+		// all three signature files of the release, then both signatures checked
+		regexp.QuoteMeta("std::tuple{update::kSumsAssetName, &selection.sumsUrl, &sums},"),
+		regexp.QuoteMeta("std::tuple{update::kSumsSignatureAssetName, &selection.sumsSignatureUrl, &sumsSignature},"),
+		regexp.QuoteMeta("std::tuple{update::kSumsSignaturesAssetName, &selection.sumsSignaturesUrl, &sumsSignatures}}) {"),
+		regexp.QuoteMeta("return refuse(Refusal::Download,"),
+		regexp.QuoteMeta("update::ReleaseKeys(), update::kSigState, update::kRequireBothFrom, selection.version, sums, sumsSignature,"),
+		regexp.QuoteMeta("sumsSignatures, selection.assetName, actual);"),
+		regexp.QuoteMeta("case update::SignatureVerdict::Refused:"),
+		regexp.QuoteMeta("return refuse(Refusal::Signature, signature.reason);"),
 		regexp.QuoteMeta("::MsiOpenDatabaseW(package.c_str(), MSIDBOPEN_READONLY, database.put())"),
 		regexp.QuoteMeta(`PackageProperty(database.get(), L"UpgradeCode");`),
 		regexp.QuoteMeta(`PackageProperty(database.get(), L"ProductVersion");`),

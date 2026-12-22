@@ -8,6 +8,7 @@
 #include <shlobj.h>
 
 #include <fstream>
+#include <mutex>
 #include <system_error>
 
 #pragma comment(lib, "shell32.lib")
@@ -75,6 +76,10 @@ std::filesystem::path RpcSessionFile() {
   return StorageRoot(/*isService=*/false) / L"rpc_session.json";
 }
 
+std::filesystem::path NewAccountSignInFile() {
+  return StorageRoot(/*isService=*/false) / L"new_account_sign_in";
+}
+
 std::filesystem::path SignOutOwedFile() {
   return StorageRoot(/*isService=*/false) / L"sign_out_owed";
 }
@@ -88,7 +93,18 @@ std::filesystem::path AppPrefsFile() {
 }
 
 
-nlohmann::json LoadAppPrefs() {
+namespace {
+
+// The preferences file is one json object that SaveAppPref rewrites whole, so a
+// save from another thread between a save's read and its write would be lost:
+// the UI thread, UpdateChecker's worker and SdkHost::PostFileWork's all save.
+// A load and a save each hold this for their whole read, or read and write.
+std::mutex& AppPrefsLock() {
+  static std::mutex lock;
+  return lock;
+}
+
+nlohmann::json ReadAppPrefsWithLock() {
   std::ifstream f(AppPrefsFile());
   if (!f) return nlohmann::json::object();
   try {
@@ -99,8 +115,16 @@ nlohmann::json LoadAppPrefs() {
   return nlohmann::json::object();
 }
 
+}  // namespace
+
+nlohmann::json LoadAppPrefs() {
+  std::scoped_lock lock(AppPrefsLock());
+  return ReadAppPrefsWithLock();
+}
+
 void SaveAppPref(const char* key, const nlohmann::json& value) {
-  nlohmann::json j = LoadAppPrefs();
+  std::scoped_lock lock(AppPrefsLock());
+  nlohmann::json j = ReadAppPrefsWithLock();
   j[key] = value;
   std::ofstream f(AppPrefsFile(), std::ios::trunc);
   if (f) f << j.dump();

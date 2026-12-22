@@ -4,20 +4,15 @@
 #include "AppController.h"
 
 #include <algorithm>
-#include <bcrypt.h>
 #include <chrono>
 #include <exception>
 #include <string_view>
-#include <vector>
 
 #include <winrt/Microsoft.UI.Windowing.h>
 #include <winrt/Microsoft.UI.Interop.h>
 #include <winrt/Windows.ApplicationModel.Activation.h>
 
-#include "ApprovalCheck.h"
-#include "ApprovalUnseal.h"
 #include "AuthLink.h"
-#include "Config.h"
 #include "DataInfo.h"
 #include "Ids.h"
 #include "LaunchAtStartup.h"
@@ -26,22 +21,56 @@
 #include "MainWindow.xaml.h"
 #include "PageContext.h"  // pages::AdvW — the tray tooltip's health words (#27)
 #include "Paths.h"        // LoadAppPrefs / SaveAppPref — the slow-internet notice setting
+#include "ProFeaturesNotice.h"
 #include "ProtocolHandler.h"
 #include "SingleInstance.h"
+#include "SleepClock.h"  // the slow internet dwell's sleep
 #include "Startup.h"
+#include "StatsFormat.h"  // FormatByteCountCompact — the low-data warning's amount
 #include "Strings.h"
+#include "SubscriptionStateText.h"  // the trial reminder's title and body
+#include "Theme.h"
 #include "Top200Binding.h"
+#include "UrComponents.h"  // kit::SanitizeExternalDisplayText — the tray's post-quantum notice
 #include "WindowShell.h"
 
 using namespace winrt;
 using namespace winrt::Microsoft::UI::Xaml;
 
 namespace urnw {
+
+// Appearance.h spells the sdk's appearance words so its spec needs no sdk
+// header; they are the sdk's (LocalState.GetAppearance).
+static_assert(std::string_view(urnet::AppearanceDark) == appearance::NameOf(appearance::Choice::Dark));
+static_assert(std::string_view(urnet::AppearanceLight) == appearance::NameOf(appearance::Choice::Light));
+static_assert(std::string_view(urnet::AppearanceAuto) == appearance::NameOf(appearance::Choice::Auto));
+
 namespace {
 
 // The tag of the one-tap Bittensor key's reminder among the tray's
 // notifications (TrayIcon::ShowBalloon): its click opens the Key screen.
 constexpr int kBalloonBittensorKey = 1;
+// The client limit notice's (ClientLimitNotice.h): its click opens the window,
+// whose connect screen says what to do.
+constexpr int kBalloonClientLimit = 2;
+// The low-data warning's (sdk LowDataWarningForBalance): its click opens the
+// window, whose connect screen says it.
+constexpr int kBalloonLowDataWarning = 3;
+// The trial reminder's (SubscriptionState.h): its click opens Account's plan
+// pane, where the trial's line is.
+constexpr int kBalloonTrialReminder = 5;
+// The connection reminder's (ReengageReminders.h): its click is recorded as
+// the reminder opened, and opens the window, one tap from Connect.
+constexpr int kBalloonReengageReminder = 4;
+// A device joined the hotspot proxy (sdk PROXY-DEVICES.md): its click opens
+// the window on Settings with the Hotspot proxy sheet shown.
+constexpr int kBalloonHotspotProxyDeviceJoined = 6;
+// Low data, a free plan's (DataPlanAlerts.h): its click opens the window,
+// whose connect column has the notice with Get Pro.
+constexpr int kBalloonDataLow = 7;
+// A Pro that ends without renewing (DataPlanAlerts.h): its click opens
+// Account's plan pane, where the plan and its Renew are.
+constexpr int kBalloonProEnding = 8;
 std::unique_ptr<AppController> g_app;
 
 // The controller, and the SdkHost in it, outlive a thread still running inside
@@ -74,37 +103,74 @@ static_assert(!WindowPresentationShouldRun(false, /*minimized=*/true));
 // Pull a urnetwork:// uri out of a command line. The shell appends it as an
 // argument (possibly quoted); the uri itself never contains whitespace because
 // the wallet-connect bridge percent-encodes the query. The scheme is matched
-// without regard to case, as the router matches the auth host, so a link spelled
-// URNETWORK://... reaches the gate and is judged there. What it returns can
-// carry a credential (a sign-in return), so it never reaches a log or the UI.
+// without regard to case, so a link spelled URNETWORK://... is routed too. What
+// it returns can carry a credential (a sign-in return), so it never reaches a
+// log or the UI.
 std::wstring DeepLinkFromCommandLine(std::wstring_view commandLine) {
   return std::wstring(authlink::LinkInCommandLine(commandLine));
 }
 
-// Why the gate decided what it did, for the log: a closed token. A link that was not
-// even well formed says so with the parser's own reason, which is the more useful
-// word when the gate has only "nothing is waiting" or "this is no answer" to add;
-// anything else is the gate's.
-std::string_view AuthLinkWhy(const authlink::Return& link, const approval::Decision& decision) {
-  const bool parserKnowsBetter = decision.why == approval::Why::NoAttempt || decision.why == approval::Why::InvalidShape;
-  if (link.kind == authlink::Kind::Invalid && parserKnowsBetter) return authlink::ToString(link.reject);
-  return approval::ToString(decision.why);
-}
-
-// The state, from the OS: its entropy is the only thing that makes a link worth acting on. (The
-// key pair is the sdk's, drawn by approval::NewKeyPair.)
-bool RandomBytes(unsigned char* out, std::size_t length) {
-  return ::BCryptGenRandom(nullptr, out, static_cast<ULONG>(length), BCRYPT_USE_SYSTEM_PREFERRED_RNG) >= 0;
-}
-
 // "Notify me when my internet is slow" in app_prefs.json (AppController::SlowInternetNotify).
 constexpr char kSlowInternetNotifyPrefKey[] = "notify_slow_internet";
+// "Trial reminder" in app_prefs.json (AppController::TrialReminderOn), and
+// the id of the trial reminder that showed (substate::KeptIdAcrossRuns): the
+// sdk's scheduledReminderId at the next start.
+constexpr char kTrialReminderPrefKey[] = "trial_reminder";
+constexpr char kTrialReminderShownIdPrefKey[] = "trial_reminder_shown_id";
+// The service's last failsafe stop was said (FailsafeNotice.h), in
+// app_prefs.json: a restart of the app does not say it again.
+constexpr char kFailsafeAnnouncedPrefKey[] = "failsafe_announced";
+// "Data and plan alerts" in app_prefs.json (AppController::DataPlanAlertsOn),
+// and what keeps each alert to its once (DataPlanAlerts.h): the UTC day the
+// low data notification went out, the UTC days each notice was closed and
+// each notice's alert.*.shown event last counted, and the Pro end the Pro
+// ending notification was for (unix seconds).
+constexpr char kDataPlanAlertsPrefKey[] = "data_plan_alerts";
+constexpr char kDataLowNotifiedDayPrefKey[] = "data_low_notified_day";
+constexpr char kDataLowClosedDayPrefKey[] = "data_low_closed_day";
+constexpr char kDataLowShownDayPrefKey[] = "data_low_shown_day";
+constexpr char kProEndingNotifiedEndPrefKey[] = "pro_ending_notified_end";
+constexpr char kProEndingClosedDayPrefKey[] = "pro_ending_closed_day";
+constexpr char kProEndingShownDayPrefKey[] = "pro_ending_shown_day";
 
-// The dwell's clock (SlowInternet.h): monotonic, in milliseconds.
+// An integer app preference, nullopt when absent or not one.
+std::optional<int64_t> PrefInt(nlohmann::json const& prefs, const char* key) {
+  const auto found = prefs.find(key);
+  if (found == prefs.end() || !found->is_number_integer()) return std::nullopt;
+  return found->get<int64_t>();
+}
+
+// The wall clock in unix seconds: the alerts' days and ends.
+int64_t NowUnixSeconds() {
+  return std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch())
+      .count();
+}
+
+// The dwell's clock (SlowInternet.h): monotonic, in milliseconds. It runs
+// through a sleep (QueryPerformanceCounter).
 int64_t SteadyMillis() {
   return std::chrono::duration_cast<std::chrono::milliseconds>(
              std::chrono::steady_clock::now().time_since_epoch())
       .count();
+}
+
+// What the app kept for the trial reminder from an earlier run: the id of the
+// one that showed, "" when none did or it does not read.
+substate::TrialReminderKept TrialReminderFromPrefs(nlohmann::json const& prefs) {
+  try {
+    return substate::TrialReminderKept{.scheduledId = prefs.value(kTrialReminderShownIdPrefKey, std::string())};
+  } catch (std::exception const& e) {
+    LogWarn("app: the trial reminder's id did not read: {}", e.what());
+    return substate::TrialReminderKept{};
+  }
+}
+
+// The tray's network rows' words (NetworkMenuPresentation.h).
+networkmenu::Text NetworkMenuText() {
+  networkmenu::Text text;
+  text.loc = [](const char* key) { return Narrow(Localized(key)); };
+  text.plural = [](const char* key, int64_t count) { return Narrow(Plural(key, count)); };
+  return text;
 }
 
 }  // namespace
@@ -118,7 +184,6 @@ AppController::AppController() {
 
 AppController::~AppController() {
   if (placementSaveTimer_) placementSaveTimer_.Stop();
-  if (approvalTimer_) approvalTimer_.Stop();
   if (slowTimer_) slowTimer_.Stop();
   if (slowRefreshTimer_) slowRefreshTimer_.Stop();
 }
@@ -143,10 +208,24 @@ void AppController::Start() {
   TrayIcon::Callbacks cb;
   cb.onLeftClick = [this](POINT anchor) { ShowWindow(&anchor); };
   cb.onShowWindow = [this] { ShowWindow(nullptr); };
-  // the one-tap key's reminder opens Earnings with the Key screen; the other
-  // notifications open nothing, as before
+  // the one-tap key's reminder opens Earnings with the Key screen, the trial
+  // reminder Account's plan pane, and the client limit notice and the low-data
+  // warning the window; the other notifications open nothing, as before
   cb.onBalloonClick = [this](int tag) {
     if (tag == kBalloonBittensorKey) OpenEarningsKeyScreen();
+    if (tag == kBalloonTrialReminder) OpenAccountPlan();
+    if (tag == kBalloonClientLimit) ShowWindow(nullptr);
+    if (tag == kBalloonLowDataWarning) ShowWindow(nullptr);
+    if (tag == kBalloonDataLow) ShowWindow(nullptr);
+    if (tag == kBalloonProEnding) OpenAccountPlan();
+    // the notification's link, by the route a protocol activation's takes
+    if (tag == kBalloonHotspotProxyDeviceJoined) {
+      OpenHotspotProxyLink(proxyJoinLink_.empty() ? std::string(urnet::HotspotProxyDevicesLink) : proxyJoinLink_);
+    }
+    if (tag == kBalloonReengageReminder) {
+      reminders_.Opened();
+      ShowWindow(nullptr);
+    }
   };
   // ONE RULE, SHARED WITH THE WINDOW. The tray used to test `state == Up` while
   // the connect page tested the SDK's connect status, and in the state the owner
@@ -156,26 +235,20 @@ void AppController::Start() {
   // predicate, which says Disconnect whenever there is anything for a disconnect
   // to DO.
   //
-  // Out of balance the tray's Connect starts nothing and opens the upgrade path
-  // (BalanceGate.h, start connect); its Disconnect always works. Neither is
-  // offered without a status to act on (TrayConnectionState.h), and a click
-  // that finds none since the menu opened does nothing.
+  // Out of balance the tray's Connect starts nothing and opens the upgrade path:
+  // ConnectBestAvailable asks the sdk's start gate (SdkHost::AdmitStartConnect),
+  // and the refused Connect waits on the balance (SetStartConnectGate). Its
+  // Disconnect always works. Neither is offered without a status to act on
+  // (TrayConnectionState.h), and a click that finds none since the menu
+  // opened does nothing.
   cb.onConnectToggle = [this] {
     const tray::Action action = tray::ActionFor(CurrentTrayFacts());
     if (action == tray::Action::None) return;
-    struct Sinks {
-      AppController& app;
-      void Connect() { app.sdk_.ConnectBestAvailable(); }
-      void Disconnect() { app.sdk_.Disconnect(); }
-      void Upgrade() {
-        LogInfo("app: tray connect blocked: out of balance");
-        // the refused Connect waits on the balance and runs again once it is back
-        app.WaitOnBalance([self = &app] { self->sdk_.ConnectBestAvailable(); });
-        app.ShowUpgradeForBlockedConnect();
-      }
-    } sinks{*this};
-    urnw::balance::RouteConnectGesture(action == tray::Action::Disconnect, OutOfBalance(),
-                                       sinks);
+    if (action == tray::Action::Disconnect) {
+      sdk_.Disconnect();
+    } else {
+      sdk_.ConnectBestAvailable();
+    }
   };
   cb.connectAction = [this] { return tray::ActionFor(CurrentTrayFacts()); };
   // The two recovery items. Both read the LAST STATUS THE SERVICE PUSHED rather
@@ -211,6 +284,13 @@ void AppController::Start() {
     LogInfo("app: tray -> turn the kill switch off");
     sdk_.SetKillSwitch(false);
   };
+  // The network rows (owner, 2026-12-01): this device, the Devices and
+  // Listeners submenus, from the sdk's NetworkMenuViewController, which reads
+  // the devices only while the menu shows. Each returns at once and takes no
+  // lock a session pass holds (SdkHost::NetworkMenuOpened).
+  cb.networkMenu = [this] { return networkmenu::MenuOf(sdk_.NetworkMenu(), NetworkMenuText()); };
+  cb.onMenuOpened = [this] { sdk_.NetworkMenuOpened(); };
+  cb.onMenuClosed = [this] { sdk_.NetworkMenuClosed(); };
   // The user's Quit stops the tunnel and the provider with the app; a close
   // from outside the app only ends the app (AppLifetime.h).
   cb.onQuit = [this] {
@@ -238,15 +318,16 @@ void AppController::Start() {
   }
 
   // Every connect entry point (button, hero, tray, location and peer rows)
-  // passes through this before it starts anything (BalanceGate.h).
-  sdk_.SetStartConnectGate([this] { return CurrentStartConnectFacts(); },
-                           [this](std::function<void()> refused) {
-                             WaitOnBalance(std::move(refused));
-                             ShowUpgradeForBlockedConnect();
-                           },
-                           [this](std::function<void()> settled) {
-                             balance_.FetchThen(std::move(settled));
-                           });
+  // asks the sdk's start gate before it starts anything (SdkHost::
+  // AdmitStartConnect): a refused gesture waits on the balance behind the
+  // upgrade path, and the gate's answer to one that waited on a stale balance
+  // comes back on the UI thread.
+  sdk_.SetStartConnectGate(
+      [this](std::function<void()> refused) {
+        WaitOnBalance(std::move(refused));
+        ShowUpgradeForBlockedConnect();
+      },
+      [this](std::function<void()> answered) { OnUi(std::move(answered)); });
   // another connect, or the user's Disconnect, ends any wait on the balance
   sdk_.SetConnectGestureObserver([this] { ClearBalanceRecovery(); },
                                  [this] { ClearBalanceRecovery(); });
@@ -296,12 +377,23 @@ void AppController::Start() {
   sdk_.SetAuthInvalidHandler([this](std::string cause) {
     OnUi([this, cause] { OnAuthInvalid(cause); });
   });
+  // The server refused the account's own sign-in while this device's client
+  // stays signed in (the sdk kept the client and signed nothing out): the main
+  // window says the account needs a sign-in again, in the words the cause its
+  // listener read calls for, and nothing signs out or disconnects; the app
+  // signs out only when that was its own session, signed out from Sessions.
+  sdk_.SetAccountSignInRequiredHandler([this](std::string cause) {
+    OnUi([this, cause] { OnAccountSignInRequired(cause); });
+  });
   sdk_.SetJwtRefreshedHandler([this] {
     OnUi([this] { balance_.OnJwtRefreshed(); });
   });
   sdk_.SetTunnelStateHandler([this](const proto::TunnelStatus& st) {
     OnUi([this, st] { OnTunnelState(st); });
   });
+  // The sdk's quiet time for the refusal notices (ReactToBalance), driven from
+  // this thread only, built before the first stats push.
+  refusalNoticeQuietTime_ = urnet::newInsufficientBalanceNoticeQuietTime();
   sdk_.SetStatsHandler([this](const LiveStats& s) {
     OnUi([this, s] { OnStats(s); });
   });
@@ -310,7 +402,39 @@ void AppController::Start() {
   sdk_.SetTransportDelayHandler([this](std::optional<slow::Reading> reading) {
     OnUi([this, reading] { OnTransportDelay(reading); });
   });
+  // The session device's client limit hold (ClientLimitNotice.h): session-
+  // scoped too, so the tray's notice follows it while the window is hidden.
+  // The tracker is the sdk's notice policy, driven from this thread only.
+  clientLimitTracker_ = urnet::newClientLimitNoticeTracker();
+  sdk_.SetClientLimitHandler([this](std::optional<clientlimit::Reading> reading) {
+    OnUi([this, reading] { OnClientLimit(reading); });
+  });
+  // A device joined the hotspot proxy with Notify when a device joins on
+  // (sdk PROXY-DEVICES.md): session-scoped too, so the tray posts it while
+  // the window is hidden. Windows has no screen in the service, so the app
+  // posts it; SdkHost tells each join once.
+  sdk_.SetProxyDeviceJoinedHandler([this](hotspotproxy::JoinNotice notice) {
+    OnUi([this, notice = std::move(notice)] { OnProxyDeviceJoined(notice); });
+  });
   slowNotify_ = LoadAppPrefs().value(kSlowInternetNotifyPrefKey, true);
+  failsafeNotice_ = FailsafeNotice(LoadAppPrefs().value(kFailsafeAnnouncedPrefKey, false));
+  // The trial reminder's switch (on by default) and the id of the one that
+  // showed (SubscriptionState.h). Its plan is applied with each session
+  // (OnAuthState) and kept by the connection reminders' timer (reminders_).
+  {
+    const nlohmann::json prefs = LoadAppPrefs();
+    trialReminderOn_ = prefs.value(kTrialReminderPrefKey, true);
+    trialReminder_ = TrialReminderFromPrefs(prefs);
+    // The data and plan alerts' switch (on by default) and their once-keys
+    // (DataPlanAlerts.h), applied with each balance (ObserveDataPlanAlerts).
+    dataPlanAlertsOn_ = prefs.value(kDataPlanAlertsPrefKey, true);
+    dataLowNotifiedDay_ = PrefInt(prefs, kDataLowNotifiedDayPrefKey);
+    dataLowClosedDay_ = PrefInt(prefs, kDataLowClosedDayPrefKey);
+    dataLowShownDay_ = PrefInt(prefs, kDataLowShownDayPrefKey);
+    proEndingNotifiedEnd_ = PrefInt(prefs, kProEndingNotifiedEndPrefKey);
+    proEndingClosedDay_ = PrefInt(prefs, kProEndingClosedDayPrefKey);
+    proEndingShownDay_ = PrefInt(prefs, kProEndingShownDayPrefKey);
+  }
 
   // Subscription balance / plan store (Api::subscriptionBalance + polling).
   // Its timers live on this (UI) thread; its change handler already runs here.
@@ -318,18 +442,56 @@ void AppController::Start() {
   balance_.SetChangeHandler([this](const BalanceSnapshot& snapshot,
                                    const BalancePollState& poll) {
     // a plan flip or a confirmation poll changes the gate, and a balance that
-    // rose ends a latched out-of-balance state
-    ObserveBalanceLatch();
+    // rose ends a latched out-of-balance state (the sdk's start gate)
+    FeedStartGate();
     ReactToBalance();
     // and a balance that is back runs a connect the balance blocked
     ObserveBalanceRecovery();
+    // The plan turned Pro in this run, as after a purchase from the client
+    // limit notice: a device the limit holds dials again now instead of at the
+    // end of its hold (clientlimit::UpgradeEndsHold; never on a launch's first
+    // read, and the sdk ends nothing with no hold in force). The purchase is a
+    // change the server confirmed, so this is the sdk's change retry, past the
+    // backoff of any retries refused before it.
+    if (clientlimit::UpgradeEndsHold(clientLimitBalanceLoaded_, clientLimitBalancePro_,
+                                     snapshot.loaded, snapshot.isPro,
+                                     clientlimit::Held(clientLimit_))) {
+      LogInfo("app: the plan is Pro now: the client limit hold ends so the device dials again");
+      sdk_.RetryClientLimitAfterChange();
+    }
+    // The same purchase ends the Pro features notice: the network's proxies
+    // are read again, and the server reads the plan as Pro (ProFeaturesNotice.h)
+    // rather than at the controller's next hourly read.
+    if (profeatures::PlanTurnedPro(clientLimitBalanceLoaded_, clientLimitBalancePro_,
+                                   snapshot.loaded, snapshot.isPro)) {
+      LogInfo("app: the plan is Pro now: the Pro features notice reads the proxies again");
+      RefreshProFeatures();
+    }
+    if (snapshot.loaded) {
+      clientLimitBalanceLoaded_ = true;
+      clientLimitBalancePro_ = snapshot.isPro;
+    }
+    // the tray's low data and Pro ending notifications (DataPlanAlerts.h)
+    ObserveDataPlanAlerts(snapshot);
     if (windowVisible_ && window_) {
       if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
         self->SetInsufficientBalance(insufficientBalance_);
+        self->SetBalanceExhausted(balanceExhausted_);
         self->OnBalanceChanged(snapshot, poll);
       }
     }
   });
+  // Little data left (the sdk's LowDataWarningForBalance, once per threshold
+  // per balance period): the connect screen's notice, and the tray's while the
+  // window is in the background. Nothing disconnects.
+  balance_.SetLowDataWarningHandler(
+      [this](const urnet::LowDataWarning& warning) { OnLowDataWarning(warning); });
+  // and it goes as soon as new data arrives (owner, 2026-12-04)
+  balance_.SetLowDataWarningEndedHandler([this] { OnLowDataWarningEnded(); });
+  // The subscription state changed (SubscriptionState.h): the window took the
+  // notice and the trial's line with the change handler above, while it
+  // presents; the trial reminder applies the sdk's plan, window or not.
+  balance_.SetSubscriptionStateHandler([this] { ApplyTrialReminder(); });
   // Referral celebrations (the king-frog gold moments). The store only polls
   // while the window is visible, so a celebration always has a window to land
   // in; the visibility check is belt-and-suspenders.
@@ -363,14 +525,6 @@ void AppController::Start() {
       if (shell::SaveWindowPlacement(windowHwnd_)) ownPlacement_ = true;
     });
 
-    // A browser approval's five minutes (UrIoApproval.h). One-shot: BeginApproval starts it
-    // and CancelApproval stops it, so the attempt's secret is wiped, and an open sheet told,
-    // when the time is up even though nothing else happens.
-    approvalTimer_ = uiThread_.CreateTimer();
-    approvalTimer_.Interval(approval::kLife);
-    approvalTimer_.IsRepeating(false);
-    approvalTimer_.Tick([this](auto const&, auto const&) { OnApprovalTimer(); });
-
     // The slow-internet dwell's next step (SlowInternet.h): one-shot, armed
     // by ObserveSlowInternet for when the tray's presentation can change with
     // no new reading.
@@ -381,12 +535,34 @@ void AppController::Start() {
       UpdateTray();
     });
     // While the tray says slow, fresh numbers for its tooltip, at most every
-    // 30 s (apple/DELAY.md §5.5): the read comes back through the handler.
+    // 30 s (apple/DELAY.md §5.5): the read comes back through the handler. The
+    // words move with time too: what most of the last minute was.
     slowRefreshTimer_ = uiThread_.CreateTimer();
     slowRefreshTimer_.Interval(std::chrono::milliseconds(slow::kNumbersRefreshMillis));
     slowRefreshTimer_.IsRepeating(true);
-    slowRefreshTimer_.Tick([this](auto const&, auto const&) { sdk_.RefreshTransportDelay(); });
+    slowRefreshTimer_.Tick([this](auto const&, auto const&) {
+      sdk_.RefreshTransportDelay();
+      ObserveSlowInternet();
+      UpdateTray();
+    });
   }
+
+  // The connection reminder (ReengageReminders.h): the sdk's plan kept pending
+  // on this thread's timers, posted as the tray's notification when a moment
+  // comes. Its plans arrive with the auth and tunnel pushes below.
+  ReengageReminders::Callbacks reminderCallbacks;
+  reminderCallbacks.post = [this](std::wstring const& text) {
+    return tray_.ShowBalloon(Localized("app_name"), text, kBalloonReengageReminder);
+  };
+  reminderCallbacks.withdraw = [this] { tray_.HideBalloon(kBalloonReengageReminder); };
+  reminderCallbacks.connected = [this] { return connected_; };
+  reminderCallbacks.signedIn = [this] {
+    return authState_ == AuthState::LoggedIn && sdk_.IsLoggedIn();
+  };
+  // the same timer keeps the trial reminder (SubscriptionState.h), and hands
+  // it back here at its moment
+  reminderCallbacks.trialDue = [this] { OnTrialReminderDue(); };
+  reminders_.Start(uiThread_, sdk_, std::move(reminderCallbacks));
 
   // The update checker (beta spec §5): its worker owns the launch-delay check
   // and the 6h cadence, and an update runs the elevated helper and waits on
@@ -410,9 +586,8 @@ void AppController::Start() {
   // follows this install (its path, and --autostart), and none is made here
   // (StartupRegistration.h).
   RefreshLaunchAtStartup();
-  // The urnetwork:// handler a browser sign-in wrote for this user follows this install the
-  // same way (ProtocolRegistration.h): refreshed here, never created here - that is for an
-  // attempt to do, when the person clicks.
+  // A per-user urnetwork:// handler an earlier build wrote for this user follows this install the
+  // same way (ProtocolRegistration.h): refreshed here, never created here.
   RefreshProtocolHandler();
 
   LogInfo("app: initializing the sdk host");
@@ -428,13 +603,19 @@ void AppController::Start() {
         L"notification area — quit it from there.",
         L"SdkHost::Initialize returned false; the SDK's own error is in the log.");
   }
+  // The theme (Theme.h), from the appearance the sdk's local state keeps, before
+  // any window exists; with no local state it reads Auto. A change the sdk
+  // reports (its listener, a new network space) comes back to this thread.
+  sdk_.SetAppearanceHandler([this](std::string stored) {
+    OnUi([stored = std::move(stored)] { theme::OnStoredChoice(appearance::FromName(stored)); });
+  });
+  theme::Start(theme::Store{
+      .read = [this] { return appearance::FromName(sdk_.StoredAppearance()); },
+      .write = [this](appearance::Choice choice) {
+        sdk_.SetAppearance(std::string(appearance::NameOf(choice)));
+      },
+  });
   UpdateTray();
-  // A build that points the approval at a page of its own says so, whatever the flag is: the override is
-  // defined on a compiler's command line (Config.h), where an environment variable left set can reach a build
-  // nobody meant it for, and nothing else would show it. The host only, never a link.
-  if constexpr (config::kApprovalOriginIsATest) {
-    LogWarn("approval: this build talks to a test origin: {}", config::kApprovalHost);
-  }
   LogInfo("app: started");
 }
 
@@ -465,9 +646,8 @@ void AppController::Shutdown(lifetime::Ending ending) {
   // before Exit() ends the loop:
   //
   //   * the controller-owned DispatcherQueueTimers (placement save, the
-  //     browser approval's five minutes, the balance poll) are stopped — a
-  //     timer left running keeps a CoreMessaging callback registered into the
-  //     teardown;
+  //     balance poll) are stopped — a timer left running keeps a CoreMessaging
+  //     callback registered into the teardown;
   //   * the window is closed AND RELEASED. The release is the load-bearing
   //     half: window_ used to hold the MainWindow alive until static
   //     destruction, long after the queue was gone, so every page timer
@@ -483,11 +663,17 @@ void AppController::Shutdown(lifetime::Ending ending) {
   // the slow-internet dwell and its numbers' refresh
   if (slowTimer_) slowTimer_.Stop();
   if (slowRefreshTimer_) slowRefreshTimer_.Stop();
-  // a browser approval does not outlive the app: its key is wiped and its timer stopped
-  CancelApproval(approval::ClearReason::Shutdown);
+  // The connection reminder's timers, which keep the trial reminder too: a
+  // trial reminder that has not shown is planned again at the next launch. A tunnel up as the app ends was
+  // connected until now, and the tunnel's stop that follows reaches no handler
+  // any more: the quiet stretch starts from here (a small file write, bounded).
+  if (connected_) reminders_.RecordConnected();
+  reminders_.Stop();
   balance_.Stop();
   // the controller closes; a saved invoice stays for the next launch
   cryptoInvoice_.Stop(/*signedOut=*/false);
+  // the Pro features controller and its hourly read end with the app
+  CloseProFeatures();
   tray_.Destroy();
   if (window_) window_.Close();
   window_ = nullptr;
@@ -530,32 +716,59 @@ void AppController::OnAuthInvalid(const std::string& cause) {
   sdk_.Logout();
 }
 
+void AppController::OnAccountSignInRequired(const std::string& cause) {
+  switch (authlogout::AccountSignInStepFor(sdk_.IsLoggedIn(), ownSessionSignOut_)) {
+    case authlogout::AccountSignInStep::None:
+      return;
+    case authlogout::AccountSignInStep::SignOut:
+      // as the confirmation said: "This app will be signed out", and no notice
+      LogInfo("app: this app signed its own session out from Sessions; signing out");
+      ownSessionSignOut_ = false;
+      sdk_.Logout();
+      return;
+    case authlogout::AccountSignInStep::Notice:
+      // nothing signs out or disconnects: the window says the account needs a
+      // sign-in again, until its close, or the next sign-in or sign-out
+      LogInfo("app: the server refused the account's sign-in (cause \"{}\"); this device stays "
+              "signed in",
+              cause);
+      SetAccountSignInNotice(authlogout::AccountSignInNoticeFor(cause));
+      return;
+  }
+}
+
+void AppController::SetAccountSignInNotice(authlogout::AccountSignInNotice notice) {
+  if (notice == accountSignInNotice_) return;
+  accountSignInNotice_ = notice;
+  if (!windowVisible_ || !window_) return;  // resynced on show
+  if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
+    self->SetAccountSignInNotice(accountSignInNotice_);
+}
+
+void AppController::DismissAccountSignInNotice() {
+  LogInfo("app: account sign-in notice -> closed");
+  SetAccountSignInNotice(authlogout::AccountSignInNotice::None);
+  // the sdk keeps the notice across restarts until the close ends it there
+  sdk_.DismissAccountSignInNotice();
+}
+
 void AppController::OnAuthState(AuthState state, const std::string& error) {
+  const AuthState previous = authState_;
   const bool wasLoggedIn = (authState_ == AuthState::LoggedIn);
   authState_ = state;
   authError_ = error;
   authErrorUndelivered_ = !error.empty();
-  // A browser approval is a sign-in this app started and waits on. Any OTHER sign-in
-  // starting (every one pushes Authenticating first) or succeeding, and a sign-out, ends
-  // it, so a late answer from the browser is a stray (UrIoApproval.h). The approval's own
-  // redeem cannot trip this: its attempt is consumed before the redeem, and holding the
-  // redeemed network pushes no state.
-  if (state == AuthState::Authenticating) {
-    CancelApproval(approval::ClearReason::SignInStarted);
-  } else if (state == AuthState::LoggedIn) {
-    CancelApproval(approval::ClearReason::SignedIn);
-  } else if (state == AuthState::LoggedOut && wasLoggedIn) {
-    CancelApproval(approval::ClearReason::SignedOut);
-  } else if (approval_.Live() && approval_.Flow() != sdk_.CurrentBrowserFlow()) {
-    // A server change takes the next flow number and pushes only LoggedOut, which a signed-out app
-    // does not count as a sign-out: what is left behind is an attempt for the other server.
-    CancelApproval(approval::ClearReason::Superseded);
+  // a sign-in or a sign-out ends the Sessions page's sign-out of this session
+  if (state == AuthState::LoggedIn || state == AuthState::LoggedOut) {
+    ownSessionSignOut_ = false;
   }
-  // A person who lands on the sign-in screen with the window already on screen (a sign-out, or a switch to
-  // another network) is who the page check is for, and no window show follows to begin it
-  // (ShowWindowImpl). One check a run, so this is safe to repeat; with no window shown (a launch, an
-  // autostart) it begins nothing.
-  if (state == AuthState::LoggedOut && windowShown_) StartApprovalCheck();
+  // and the account sign-in notice: a sign-in starting (every one pushes
+  // Authenticating first) or a sign-out. Not LoggedIn: a start from the stored
+  // sign-in reports LoggedIn too, and the sdk reports the notice it keeps
+  // across restarts again then, which LoggedIn would wipe
+  if (state == AuthState::Authenticating || state == AuthState::LoggedOut) {
+    SetAccountSignInNotice(authlogout::AccountSignInNotice::None);
+  }
   UpdateTray();
   // balance store lifecycle follows the session. A repeated LoggedIn push is a
   // device re-registration (guest upgrade): restart the store so the plan
@@ -576,15 +789,62 @@ void AppController::OnAuthState(AuthState state, const std::string& error) {
   } else if (state == AuthState::LoggedOut && wasLoggedIn) {
     cryptoInvoice_.Stop(/*signedOut=*/true);
   }
-  // a sign-in or sign-out ends the session the out-of-balance latch describes
+  // The trial reminder follows the session too (SubscriptionState.h). At
+  // sign-in (at launch too) the plan is applied (none while the balance
+  // store's new tracker does not know the trial; a switch turned off cancels).
+  // A sign-out drops it, pending (the timer's Cancel below drops both
+  // families) or on screen, and keeps no id.
+  if (state == AuthState::LoggedIn) {
+    ApplyTrialReminder();
+  } else if (state == AuthState::LoggedOut && wasLoggedIn) {
+    tray_.HideBalloon(kBalloonTrialReminder);
+    KeepTrialReminder(substate::TrialReminderKept{});
+  }
+  // A sign-out takes down the Pro ending notification too: it was the signed
+  // out network's (P12). The alerts' switch stays as the user set it (P13).
+  if (state == AuthState::LoggedOut && wasLoggedIn) {
+    tray_.HideBalloon(kBalloonProEnding);
+  }
+  // The network's Pro features in use follow the sign-in as well
+  // (ProFeaturesNotice.h): one controller per sign-in, so its notice alerts
+  // once per sign-in and a dismissal ends with it. Opened at sign-in (at launch
+  // too, which arrives here signed in), a fresh one at a repeated push, which
+  // may come with another server's Api; closed at sign-out, its notice with it.
+  if (state == AuthState::LoggedIn) {
+    OpenProFeatures();
+  } else if (state == AuthState::LoggedOut && wasLoggedIn) {
+    CloseProFeatures();
+  }
+  // The connection reminder follows the sign-in too (ReengageReminders.h): a
+  // sign-in, the launch's from the stored one included, keeps the sdk's plan
+  // for this network space; a sign-out cancels everything, the reminder on
+  // screen included, and keeps the plan the cleared space has, which is none.
+  if (state == AuthState::LoggedIn) {
+    reminders_.Reschedule();
+  } else if (state == AuthState::LoggedOut && wasLoggedIn) {
+    reminders_.Cancel();
+    reminders_.Reschedule();
+  }
+  // a sign-in or sign-out ends the session the out-of-balance state describes
+  // (the sdk's start gate starts over with the space's next sign-in)
   if (state == AuthState::LoggedIn || (state == AuthState::LoggedOut && wasLoggedIn)) {
-    balanceLatch_.Reset();
     rawInsufficientBalance_ = false;
-    providersConnected_ = false;
     insufficientBalance_ = false;
+    balanceExhausted_ = false;
     // a connect the previous session asked for must not start in this one
     connectRequested_ = false;
     ClearBalanceRecovery();
+    // and its client limit hold ends with it, with the tray's notice
+    // (ClientLimitNoticeTracker.Reset) and the plan it was read against
+    clientLimit_.reset();
+    ApplyClientLimitTray(clientLimitTracker_.reset());
+    clientLimitNotice_.reset();
+    PublishClientLimit();
+    clientLimitBalanceLoaded_ = false;
+    clientLimitBalancePro_ = false;
+    // a low-data warning is about the previous session's balance
+    lowDataWarningMessage_.clear();
+    PublishLowDataWarning();
   }
   // the tray always reflects state; only push into the window when it is
   // actually visible (resynced on show) so a hidden window doesn't churn.
@@ -594,34 +854,55 @@ void AppController::OnAuthState(AuthState state, const std::string& error) {
       authErrorUndelivered_ = false;  // a presented window has it now
     }
   }
-  if (state == AuthState::LoggedIn) {
+  // "Signed in" only after a real sign-in (owner, 2026-12-04): one that was
+  // signing in, or a refused one that the device list let through. Not the
+  // stored sign-in each start reports, nor a server switch into one.
+  if (state == AuthState::LoggedIn &&
+      (previous == AuthState::Authenticating || previous == AuthState::Error)) {
     tray_.ShowBalloon(Localized("app_name"), Localized("signed_in"));
   }
+  // a window already on screen when the sign-in lands
+  ObserveWelcomeBack();
 }
 
 void AppController::OnTunnelState(const proto::TunnelStatus& status) {
   const bool isUp = (status.state == proto::TunnelState::Up);
+  // the tunnel as the last status had it, before this one (connected_ is
+  // false until the first status: a tunnel found up at the start is an edge)
+  const bool wasConnected = connected_;
   // #27: health evidence is scoped to the tunnel session that produced it. Any
   // transition — down, up-from-down, error — invalidates it; only a steady Up
   // keeps it. Without this, a tray showing Degraded when the window was hidden
   // would keep saying so across a reconnect that fixed everything (stats stop
   // flowing while hidden, so nothing else would ever correct it).
   if (!(connected_ && isUp)) trayHealth_.reset();
+  // The SDK's no post-quantum exits notice is the device's state, not this
+  // tunnel session's evidence, and each change of it pushes stats with the
+  // window hidden too (SdkHost::BootstrapSession): held across the live
+  // session's own transitions, dropped when no session is live.
+  if (!proto::IsSessionLive(status.state)) {
+    trayPostQuantumUnavailable_ = false;
+    trayPostQuantumUnavailableLocation_.clear();
+  }
   // --- #41: the service turned the tunnel off BY ITSELF ----------------------
   //
   // The one transition the user did not ask for, and therefore the only one that
-  // has to announce itself. It is announced ON THE EDGE — the first status that
-  // carries a failsafe reason this session — because the reason persists in
-  // every subsequent status until the next start, and a balloon per poll would
-  // be worse than silence.
+  // has to announce itself. It is announced ONCE A STOP (FailsafeNotice.h),
+  // because the reason persists in every subsequent status until the next start
+  // — through a restart of this app and a reconnect of the pipe too — and a
+  // balloon per poll would be worse than silence.
   //
   // The balloon is deliberately the channel: this fires when the window may not
   // exist (closed to tray), and it is exactly then that the owner is looking at
   // a machine whose internet just changed with no explanation on screen.
-  const bool failsafe = proto::IsFailsafeStop(status.stop_reason);
-  const bool wasFailsafe =
-      lastTunnelStatus_ && proto::IsFailsafeStop(lastTunnelStatus_->stop_reason);
-  if (failsafe && !wasFailsafe) {
+  // Only the service's own status carries a reason, and its protocol version.
+  const bool wasAnnounced = failsafeNotice_.announced();
+  const bool announce = failsafeNotice_.Observe(0 < status.protocol_version,
+                                                proto::IsFailsafeStop(status.stop_reason));
+  if (failsafeNotice_.announced() != wasAnnounced) {
+    SaveAppPref(kFailsafeAnnouncedPrefKey, failsafeNotice_.announced());
+  }
+  if (announce) {
     const bool stillBlocked = status.wfp_state != "off";
     LogWarn("app: the service stopped the tunnel by itself ({}); the machine is "
             "{}",
@@ -655,6 +936,11 @@ void AppController::OnTunnelState(const proto::TunnelStatus& status) {
   // when there was a VPN to lose
   updates_.SetVpnConnected(isUp);
   lastTunnelStatus_ = status;
+  // The in-app re-engagement's one fact from here (ReengageReminders.h): the
+  // tunnel connected, was found up at the start, or stopped after being up.
+  // Each restarts the quiet stretch, and the reminders move with it. Nothing
+  // is recorded while signed out or signing out.
+  if (isUp != wasConnected) reminders_.RecordConnected();
   // a slow reading counts only with the tunnel up (ObserveSlowInternet)
   ObserveSlowInternet();
   UpdateTray();
@@ -662,6 +948,8 @@ void AppController::OnTunnelState(const proto::TunnelStatus& status) {
     if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
       self->OnTunnelStateChanged(status);
   }
+  // the service has said whether the tunnel is up: the welcome back can be asked
+  ObserveWelcomeBack();
 }
 
 void AppController::OnTransportDelay(std::optional<slow::Reading> reading) {
@@ -679,12 +967,14 @@ void AppController::ObserveSlowInternet() {
   // Signed in with the tunnel up, or nothing to say: no tunnel, no slow
   // internet to report, and a level from before it is stale.
   const tray::Facts facts = CurrentTrayFacts();
-  std::optional<int> depth;
-  if (transportDelay_ && facts.signedIn && facts.statusKnown && facts.tunnel == tray::Tunnel::Up) {
-    depth = slow::DepthOf(*transportDelay_);
+  std::optional<slow::Reading> reading;
+  if (facts.signedIn && facts.statusKnown && facts.tunnel == tray::Tunnel::Up) {
+    reading = transportDelay_;
   }
   const int64_t now = SteadyMillis();
-  const slow::Presentation presentation = slowTray_.Observe(depth, now);
+  // first the sleep since the last time, which was not slow time
+  slowTray_.Slept(slowSleep_.Take(CountingMillis(), StoppingMillis()), now);
+  const slow::Presentation presentation = slowTray_.Observe(reading, now);
   if (slowTimer_) {
     slowTimer_.Stop();
     if (0 <= presentation.nextMillis) {
@@ -705,6 +995,48 @@ void AppController::SetSlowInternetNotify(bool on) {
   SaveAppPref(kSlowInternetNotifyPrefKey, on);
 }
 
+bool AppController::ConnectionRemindersEnabled() {
+  const std::shared_ptr<ReengageInApp> reengage = sdk_.Reengage();
+  // the sdk's default, with no space to read it from
+  return reengage ? reengage->GetRemindersEnabled() : true;
+}
+
+void AppController::SetConnectionRemindersEnabled(bool on) {
+  const std::shared_ptr<ReengageInApp> reengage = sdk_.Reengage();
+  if (!reengage) return;
+  LogInfo("app: connection reminders {}", on ? "switched on" : "switched off");
+  reengage->SetRemindersEnabled(on);
+  // the sdk's plan with the switch as it is now: none while it is off
+  reminders_.Reschedule();
+}
+
+void AppController::ObserveWelcomeBack() {
+  if (welcomeBackAsked_ || !windowVisible_ || !window_ || !lastTunnelStatus_) return;
+  if (authState_ != AuthState::LoggedIn || !sdk_.IsLoggedIn()) return;
+  // after the presentation, the auth push or the status that brought it here
+  // has rendered
+  OnUi([this] {
+    if (welcomeBackAsked_ || !windowVisible_ || !window_) return;
+    if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
+      welcomeBackAsked_ = self->OfferWelcomeBack();
+    }
+  });
+}
+
+void AppController::ObserveProductUpdatesPrompt() {
+  // before the welcome back was asked this is the run's first presentation,
+  // whose ask is the welcome back's
+  if (!welcomeBackAsked_ || !windowVisible_ || !window_) return;
+  if (authState_ != AuthState::LoggedIn || !sdk_.IsLoggedIn()) return;
+  // after the presentation's replays have rendered, as the welcome back
+  OnUi([this] {
+    if (!windowVisible_ || !window_) return;
+    if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
+      self->OfferProductUpdatesPrompt();
+    }
+  });
+}
+
 bool AppController::PostBittensorKeyReminder() {
   const bool posted = tray_.ShowBalloon(Localized("bittensor_key_reminder_title_2"),
                                         Localized("bittensor_key_reminder_body_2"), kBalloonBittensorKey);
@@ -719,6 +1051,192 @@ void AppController::OpenEarningsKeyScreen() {
   }
 }
 
+// ---- the data and plan alerts (DataPlanAlerts.h) ---------------------------------
+
+void AppController::SetDataPlanAlertsOn(bool on) {
+  dataPlanAlertsOn_ = on;
+  SaveAppPref(kDataPlanAlertsPrefKey, on);
+  LogInfo("app: data and plan alerts {}", on ? "switched on" : "switched off");
+  // switched off, the notifications showing go too (P13); the tray keeps none
+  // pending to cancel
+  if (!on) {
+    tray_.HideBalloon(kBalloonDataLow);
+    tray_.HideBalloon(kBalloonProEnding);
+  }
+}
+
+bool AppController::DataLowNoticeClosedToday() const {
+  return dataLowClosedDay_ == planalerts::UtcDay(NowUnixSeconds());
+}
+
+void AppController::CloseDataLowNotice() {
+  const int64_t today = planalerts::UtcDay(NowUnixSeconds());
+  LogInfo("app: low data notice -> closed for the rest of the UTC day");
+  dataLowClosedDay_ = today;
+  SaveAppPref(kDataLowClosedDayPrefKey, today);
+}
+
+void AppController::CloseProEndingNotice() {
+  const int64_t today = planalerts::UtcDay(NowUnixSeconds());
+  LogInfo("app: Pro ending notice -> closed for the rest of the UTC day");
+  proEndingClosedDay_ = today;
+  SaveAppPref(kProEndingClosedDayPrefKey, today);
+}
+
+bool AppController::CountDataLowShown() {
+  const int64_t today = planalerts::UtcDay(NowUnixSeconds());
+  if (!planalerts::AlertShownCounts(dataLowShownDay_, today)) return false;
+  dataLowShownDay_ = today;
+  SaveAppPref(kDataLowShownDayPrefKey, today);
+  return true;
+}
+
+bool AppController::CountProEndingShown() {
+  const int64_t today = planalerts::UtcDay(NowUnixSeconds());
+  if (!planalerts::AlertShownCounts(proEndingShownDay_, today)) return false;
+  proEndingShownDay_ = today;
+  SaveAppPref(kProEndingShownDayPrefKey, today);
+  return true;
+}
+
+void AppController::ObserveDataPlanAlerts(BalanceSnapshot const& snapshot) {
+  if (!snapshot.loaded) return;
+  const int64_t now = NowUnixSeconds();
+  const int64_t today = planalerts::UtcDay(now);
+  // Windows' switches for the app's notifications: read only when one would
+  // go out (a registry read)
+  const auto permitted = [] { return ReengageNotificationsPermitted(); };
+
+  // low data, a free plan: once a UTC day, while the window is out of sight
+  const bool low = planalerts::DataLow(snapshot.loaded, snapshot.isPro, snapshot.startBalanceByteCount,
+                                       snapshot.availableByteCount);
+  if (!low) {
+    // new data arrived, or the plan is Pro now: the notification is over
+    tray_.HideBalloon(kBalloonDataLow);
+  } else if (planalerts::DataLowNotifies(low, dataPlanAlertsOn_, true, InBackground(), today,
+                                         dataLowNotifiedDay_) &&
+             permitted()) {
+    const bool posted =
+        tray_.ShowBalloon(Localized("data_low_title"), DataLowNotificationBodyText(snapshot), kBalloonDataLow);
+    LogInfo("app: the low data notification {}", posted ? "was posted" : "could not be posted");
+    // one that went out is today's; the shell's refusal is tried again
+    if (posted) {
+      dataLowNotifiedDay_ = today;
+      SaveAppPref(kDataLowNotifiedDayPrefKey, today);
+    }
+  }
+
+  // a year of Pro that ends without renewing: once per end, from 14 days
+  // before it (a coin's year not before its paid term ends); only a gift's, a
+  // grant's or a store's (P7), never a coin's year's or x402's
+  const std::optional<int64_t> end = ProEndingEnd(snapshot, now);
+  const bool ending = ProEndingDueAt(snapshot, now);
+  if (!ending) {
+    // renewed, or over: the notification is over too (P12)
+    tray_.HideBalloon(kBalloonProEnding);
+  } else if (planalerts::ProEndingNotifies(ending, ProEndingNotifiesFor(snapshot, now), dataPlanAlertsOn_, true,
+                                           *end, proEndingNotifiedEnd_) &&
+             permitted()) {
+    const bool posted =
+        tray_.ShowBalloon(ProEndingTitleText(*end), Localized("pro_ending_body"), kBalloonProEnding);
+    LogInfo("app: the Pro ending notification {}", posted ? "was posted" : "could not be posted");
+    if (posted) {
+      proEndingNotifiedEnd_ = *end;
+      SaveAppPref(kProEndingNotifiedEndPrefKey, *end);
+    }
+  }
+}
+
+// ---- the trial reminder (SubscriptionState.h) -----------------------------------
+
+void AppController::SetTrialReminderOn(bool on) {
+  trialReminderOn_ = on;
+  SaveAppPref(kTrialReminderPrefKey, on);
+  ApplyTrialReminder();
+}
+
+void AppController::ApplyTrialReminder() {
+  // Safe at any time: while the tracker does not know the trial yet (right
+  // after a launch) its plan leaves the reminder as it is.
+  const std::optional<SubscriptionBalanceStore::TrialReminderPlans> plans =
+      balance_.TrialReminderPlan(trialReminderOn_, trialReminder_.scheduledId);
+  if (!plans) return;  // signed out
+  // The plan as the trial family's local notifications, kept by the
+  // connection reminders' timer under the family's own key: a schedule
+  // replaces what is pending there, a cancel withdraws it, none leaves it.
+  reminders_.ApplyPlan(plans->notifications);
+  // a reminder the plan cancels or replaces goes from the screen too
+  if (!plans->plan.cancelId.empty()) tray_.HideBalloon(kBalloonTrialReminder);
+  KeepTrialReminder(substate::KeptAfterPlan(trialReminder_, plans->plan));
+  // A reminder whose moment came posts now if the plan keeps it for a trial
+  // the tracker knows. Not known yet, it waits for the details: the state
+  // change that brings them applies the plan again.
+  if (substate::ReminderPostsNow(trialReminder_, plans->plan, balance_.CurrentSubscriptionState().trialKnown)) {
+    PostTrialReminder();
+  }
+}
+
+void AppController::OnTrialReminderDue() {
+  const substate::TrialReminderKept kept = substate::KeptAtMoment(trialReminder_);
+  if (!kept.due) return;  // canceled since, or shown
+  trialReminder_ = kept;
+  // With the window hidden nothing reads the balance, so this read makes the
+  // tracker's state the account's now, and the plan is applied once it
+  // settles: it posts the reminder while it keeps it (ApplyTrialReminder).
+  balance_.FetchThen([this] { ApplyTrialReminder(); });
+}
+
+void AppController::PostTrialReminder() {
+  if (!trialReminder_.pending) return;
+  // Its words now, in the reader's language. The tray's notification, which
+  // Windows shows as a toast while the app's notifications are allowed, and
+  // drops quietly while they are not: there is no permission to ask for. Its
+  // click opens Account's plan pane.
+  const bool posted = tray_.ShowBalloon(substate::TrialReminderTitleText(*trialReminder_.pending),
+                                        substate::TrialReminderBodyText(*trialReminder_.pending),
+                                        kBalloonTrialReminder);
+  LogInfo("app: the trial reminder {}", posted ? "was posted" : "could not be posted");
+  // only one that went out is shown; the shell's refusal is tried again at
+  // the next plan
+  if (!posted) return;
+  KeepTrialReminder(substate::KeptAfterShown(trialReminder_));
+}
+
+void AppController::KeepTrialReminder(substate::TrialReminderKept const& kept) {
+  const std::string before = substate::KeptIdAcrossRuns(trialReminder_);
+  trialReminder_ = kept;
+  const std::string after = substate::KeptIdAcrossRuns(trialReminder_);
+  if (after != before) SaveAppPref(kTrialReminderShownIdPrefKey, after);
+}
+
+bool AppController::OpenHotspotProxyLink(const std::string& link) {
+  // the sdk's parser decides what is one; the link is not logged
+  bool hotspotProxyLink = false;
+  try {
+    hotspotProxyLink = urnet::parseHotspotProxyDevicesLink(link).has_value();
+  } catch (const std::exception&) {
+    LogWarn("app: a link could not be read as a hotspot proxy link");
+  }
+  if (!hotspotProxyLink) return false;
+  LogInfo("app: a hotspot proxy link opens the devices sheet");
+  OpenHotspotProxySheet(link);
+  return true;
+}
+
+void AppController::OpenHotspotProxySheet(const std::string& link) {
+  ShowWindow(nullptr);
+  if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
+    self->OpenHotspotProxySheet(link);
+  }
+}
+
+void AppController::OpenAccountPlan() {
+  ShowWindow(nullptr);
+  if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
+    self->OpenAccountPlan();
+  }
+}
+
 void AppController::OnStats(const LiveStats& stats) {
   // Reads on different threads finish out of order: one older than a snapshot
   // already applied would roll the tray and the window back (StatsReadOrder.h).
@@ -729,19 +1247,30 @@ void AppController::OnStats(const LiveStats& stats) {
   // A read that began after the held tap settled says what it left.
   const bool tapHeld = trayTap_.has_value();
   trayTap_ = taphold::AfterSnapshot(trayTap_, stats.gestureSettled);
+  // The SDK's no post-quantum exits notice rides the same snapshot; its
+  // location's name is external text, filtered as the connect page filters it.
+  const std::string postQuantumUnavailableLocation =
+      stats.postQuantumUnavailable
+          ? kit::SanitizeExternalDisplayText(stats.postQuantumUnavailableLocation)
+          : std::string();
   if (trayHealth_ != std::optional<health::State>{stats.health} ||
-      tapHeld != trayTap_.has_value()) {
+      tapHeld != trayTap_.has_value() ||
+      trayPostQuantumUnavailable_ != stats.postQuantumUnavailable ||
+      trayPostQuantumUnavailableLocation_ != postQuantumUnavailableLocation) {
     trayHealth_ = stats.health;
+    trayPostQuantumUnavailable_ = stats.postQuantumUnavailable;
+    trayPostQuantumUnavailableLocation_ = postQuantumUnavailableLocation;
     UpdateTray();
   }
   // The contract status is reset with the destination, the user's Disconnect
-  // included, so the gate reads the latch, not the raw push (BalanceGate.h).
+  // included, so the gate reads the sdk's latch, not the raw push (BalanceGate.h).
   rawInsufficientBalance_ = stats.insufficientBalance;
-  providersConnected_ = stats.connectionStatus == "CONNECTED" && 0 < stats.providerCount;
   connectRequested_ = stats.connected;
-  ObserveBalanceLatch();
+  FeedStartGate();
   ReactToBalance();
   ObserveBalanceRecovery();
+  // the client limit notice follows the connection request
+  ObserveClientLimit();
   // Live stats otherwise only matter to the window; push only when visible.
   // The window's gate and banner read the same latched state.
   if (windowVisible_ && window_) {
@@ -753,15 +1282,32 @@ void AppController::OnStats(const LiveStats& stats) {
   }
 }
 
-void AppController::ObserveBalanceLatch() {
-  urnw::balance::OutOfBalanceLatch::Observation o;
-  o.insufficientBalance = rawInsufficientBalance_;
-  o.providersConnected = providersConnected_;
+void AppController::FeedStartGate() {
+  // The sdk's start gate (connect_start_gate.go) keeps the out-of-balance
+  // latch past the user's Disconnect; this tells it what the app reads: the
+  // raw contract status, the balance with its age, the plan and the
+  // confirmation poll. The notices and the window read its latched state.
+  const std::shared_ptr<urnet::ConnectStartGate> gate = sdk_.StartGate();
+  if (!gate) {
+    insufficientBalance_ = rawInsufficientBalance_;
+    balanceExhausted_ = false;
+    return;
+  }
   const BalanceSnapshot balance = balance_.Current();
-  o.balanceKnown = balance.loaded;
-  o.availableBytes = balance.availableByteCount;
-  balanceLatch_.Observe(o);
-  insufficientBalance_ = balanceLatch_.InsufficientBalance();
+  try {
+    gate->setContractInsufficientBalance(rawInsufficientBalance_);
+    gate->setAccountPro(balance.isPro);
+    gate->setConfirmingPurchase(balance_.CurrentPoll().confirming);
+    if (balance.loaded) {
+      // the read as the store made it, with its age on the store's clock
+      gate->setAccountBalance(balance.availableByteCount, balance.pendingByteCount, balance.isPro,
+                              std::max<long long>(0, NowMs() - balance.fetchedAtMillis));
+    }
+    insufficientBalance_ = gate->getInsufficientBalance();
+    balanceExhausted_ = gate->getBalanceExhausted();
+  } catch (const std::exception& e) {
+    LogWarn("app: the start gate could not be told the balance: {}", e.what());
+  }
 }
 
 void AppController::ReactToBalance() {
@@ -780,6 +1326,13 @@ void AppController::ReactToBalance() {
       LogInfo("app: data limit notice posted");
       app.ShowRefusalNotice(/*dataLimit=*/true);
     }
+    // the sdk's quiet time, one for both notices
+    bool QuietTimeAlerts() {
+      const bool alerts = app.refusalNoticeQuietTime_.post();
+      if (!alerts) LogInfo("app: refusal notice back within the quiet time: no balloon");
+      return alerts;
+    }
+    void NoticeEnded() { app.refusalNoticeQuietTime_.remove(); }
     void Disconnect() { app.sdk_.Disconnect(); }
   } sinks{*this};
   const BalanceSnapshot balance = balance_.Current();
@@ -798,8 +1351,9 @@ void AppController::ShowRefusalNotice(bool dataLimit) {
   const char* line = urnw::datainfo::TrafficLineKey(
       dataLimit, urnw::balance::TrafficLineFor(connectRequested_, facts.routesInstalled,
                                                gesture::WfpInForce(facts)));
+  // what the traffic is doing, else what Pro adds or a data pack does
   tray_.ShowBalloon(Localized(urnw::datainfo::AlertTitleKey(dataLimit)),
-                    line ? Localized(line) : std::wstring{});
+                    Localized(line ? line : urnw::datainfo::OutOfDataBodyKey(dataLimit)));
 }
 
 void AppController::PublishDataLimit() {
@@ -809,28 +1363,36 @@ void AppController::PublishDataLimit() {
 }
 
 bool AppController::OutOfBalance() const {
-  return urnw::balance::OutOfBalance(insufficientBalance_, balance_.Current().isPro,
-                                     balance_.CurrentPoll().confirming);
+  // the sdk's start gate: latched out of balance, not Pro, no purchase being
+  // confirmed
+  const std::shared_ptr<urnet::ConnectStartGate> gate = sdk_.StartGate();
+  if (!gate) {
+    return urnw::balance::OutOfBalance(insufficientBalance_, balance_.Current().isPro,
+                                       balance_.CurrentPoll().confirming);
+  }
+  try {
+    return gate->getOutOfBalance();
+  } catch (const std::exception&) {
+    return false;
+  }
 }
 
-urnw::balance::StartConnectFacts AppController::CurrentStartConnectFacts() const {
+urnw::balance::AccountBalance AppController::CurrentAccountBalance() const {
   const BalanceSnapshot balance = balance_.Current();
-  urnw::balance::StartConnectFacts f;
-  f.latched = insufficientBalance_;
-  f.supporter = balance.isPro;
-  f.confirming = balance_.CurrentPoll().confirming;
-  f.balance.known = balance.loaded;
-  f.balance.pro = balance.isPro;
-  f.balance.availableBytes = balance.availableByteCount;
-  f.balance.openTransferBytes = balance.pendingByteCount;
-  f.balance.fetchedAtMs = balance.fetchedAtMillis;
-  f.fetchSettled = balance_.FetchSettledAtMillis() != 0;
-  f.fetchSettledAtMs = balance_.FetchSettledAtMillis();
+  urnw::balance::AccountBalance b;
+  b.known = balance.loaded;
+  b.pro = balance.isPro;
+  b.availableBytes = balance.availableByteCount;
+  b.openTransferBytes = balance.pendingByteCount;
+  b.fetchedAtMs = balance.fetchedAtMillis;
+  return b;
+}
+
+long long AppController::NowMs() const {
   // the same monotonic clock the store stamps its fetches with
-  f.nowMs = std::chrono::duration_cast<std::chrono::milliseconds>(
-                std::chrono::steady_clock::now().time_since_epoch())
-                .count();
-  return f;
+  return std::chrono::duration_cast<std::chrono::milliseconds>(
+             std::chrono::steady_clock::now().time_since_epoch())
+      .count();
 }
 
 void AppController::ShowUpgradeForBlockedConnect() {
@@ -845,7 +1407,7 @@ void AppController::ShowUpgradeForBlockedConnect() {
 
 void AppController::WaitOnBalance(std::function<void()> refused) {
   if (!refused) return;
-  balanceRecovery_.StartRefused(std::move(refused), CurrentStartConnectFacts().nowMs);
+  balanceRecovery_.StartRefused(std::move(refused), NowMs());
   PublishBalanceRecovery();
 }
 
@@ -855,9 +1417,9 @@ void AppController::ClearBalanceRecovery() {
 }
 
 void AppController::ObserveBalanceRecovery() {
-  // the balance as the start-connect gate reads it, on the same monotonic clock
-  const urnw::balance::StartConnectFacts facts = CurrentStartConnectFacts();
-  auto step = balanceRecovery_.Observe(OutOfBalance(), connectRequested_, facts.balance, facts.nowMs);
+  // the balance as the store read it, on the same monotonic clock
+  auto step = balanceRecovery_.Observe(OutOfBalance(), connectRequested_, CurrentAccountBalance(),
+                                       NowMs());
   PublishBalanceRecovery();
   if (step.kind == urnw::balance::RecoveryStepKind::None) return;
   LogInfo("app: the balance is back: retrying the connect it blocked");
@@ -876,6 +1438,252 @@ void AppController::PublishBalanceRecovery() {
   if (!windowVisible_ || !window_) return;
   if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
     self->SetBalanceRecovery(balanceRecovery_.State());
+}
+
+// ---- the client limit hold (ClientLimitNotice.h) ------------------------------
+
+void AppController::OnClientLimit(std::optional<clientlimit::Reading> reading) {
+  if (clientlimit::Held(reading) != clientlimit::Held(clientLimit_)) {
+    LogInfo("app: the platform {} this device for its network's client limit (prompt {})",
+            clientlimit::Held(reading) ? "holds off" : "no longer holds off",
+            reading ? reading->prompt : std::string());
+  }
+  clientLimit_ = std::move(reading);
+  ObserveClientLimit();
+}
+
+void AppController::ObserveClientLimit() {
+  // The window's notice: while held and a connection is requested. The words
+  // and buttons follow the sdk's prompt.
+  const std::optional<clientlimit::Notice> notice =
+      clientlimit::NoticeFor(clientLimit_, connectRequested_);
+  if (notice != clientLimitNotice_) {
+    clientLimitNotice_ = notice;
+    PublishClientLimit();
+  }
+  // The tray's notice, as the sdk decides it for every platform: once per
+  // connection request, quietly when the hold returns or its prompt changes,
+  // and gone with the hold or the request. Nothing here disconnects.
+  std::optional<urnet::ClientLimitStatus> status;
+  if (clientLimit_) {
+    urnet::ClientLimitStatus s;
+    s.Status = clientLimit_->status;
+    s.RetryTime = clientLimit_->retryTimeMillis;
+    s.Prompt = clientLimit_->prompt;
+    status = std::move(s);
+  }
+  ApplyClientLimitTray(clientLimitTracker_.update(status, connectRequested_));
+}
+
+void AppController::ApplyClientLimitTray(const std::string& action) {
+  const clientlimit::TrayStep step = clientlimit::TrayStepFor(action, InBackground());
+  switch (step) {
+    case clientlimit::TrayStep::None:
+      return;
+    case clientlimit::TrayStep::Withdraw:
+      tray_.HideBalloon(kBalloonClientLimit);
+      return;
+    case clientlimit::TrayStep::Alert:
+    case clientlimit::TrayStep::Quiet: {
+      // the notice's words: a post or an update only comes with a hold
+      const bool offersUpgrade = clientLimitNotice_ ? clientLimitNotice_->offersUpgrade : true;
+      const bool quiet = step == clientlimit::TrayStep::Quiet;
+      // one line per posted notice, as the balance notice logs: a balloon
+      // cannot be read back from the shell
+      LogInfo("app: client limit notice posted{}", quiet ? " (quietly)" : "");
+      tray_.ShowBalloon(Localized(clientlimit::kTitleKey),
+                        Localized(clientlimit::MessageKey(offersUpgrade)), kBalloonClientLimit,
+                        quiet);
+      return;
+    }
+  }
+}
+
+void AppController::PublishClientLimit() {
+  if (!windowVisible_ || !window_) return;
+  if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
+    self->SetClientLimitNotice(clientLimitNotice_);
+}
+
+bool AppController::InBackground() const { return !windowVisible_ || !windowFocused_; }
+
+// ---- the low-data warning (sdk LowDataWarningForBalance) ---------------------
+
+void AppController::OnLowDataWarning(const urnet::LowDataWarning& warning) {
+  // a free plan's low data is the low data notice's (DataPlanAlerts.h, a
+  // fifth of the day's data and Get Pro), so the sdk's warning is a Pro
+  // plan's alone: one notice for one thing
+  if (!planalerts::SdkLowDataWarningShows(balance_.Current().isPro)) {
+    LogInfo("app: low data warning ({}) left to the low data notice: the plan is free", warning.Kind);
+    return;
+  }
+  // the amount as the usage bar and the data sheet print it
+  const std::wstring amount = Widen(FormatByteCountCompact(warning.AvailableByteCount));
+  const int64_t percent = warning.AvailablePercent;
+  lowDataWarningMessage_ = warning.Kind == urnet::LowDataWarningKindPercent
+                               ? Format("low_data_warning_percent", percent, amount)
+                               : Format("low_data_warning_byte_count", amount);
+  // one line per warning, as the other notices log: a balloon cannot be read
+  // back from the shell
+  LogInfo("app: low data warning posted ({})", warning.Kind);
+  // with the window in front, its notice says it
+  if (InBackground()) {
+    tray_.ShowBalloon(Localized("low_data_warning_title"), lowDataWarningMessage_,
+                      kBalloonLowDataWarning);
+  }
+  PublishLowDataWarning();
+}
+
+void AppController::OnLowDataWarningEnded() {
+  // the tray's notification, if it is still on screen
+  tray_.HideBalloon(kBalloonLowDataWarning);
+  if (lowDataWarningMessage_.empty()) return;
+  LogInfo("app: low data warning -> over, new data arrived");
+  lowDataWarningMessage_.clear();
+  PublishLowDataWarning();
+}
+
+// ---- the hotspot proxy's join notification (sdk PROXY-DEVICES.md) ----------
+
+void AppController::OnProxyDeviceJoined(hotspotproxy::JoinNotice const& notice) {
+  // A device names itself to the hotspot: its name is external text, filtered
+  // as the window filters a network's name. One line per join, as the other
+  // notices log, without the device's name or address.
+  const std::wstring body = Format("hotspot_proxy_device_joined_body",
+                                   Widen(kit::SanitizeExternalDisplayText(notice.name)));
+  // what its click opens (the tray's click names no notification of its own)
+  proxyJoinLink_ = notice.link;
+  const bool posted =
+      tray_.ShowBalloon(Localized("hotspot_proxy_device_joined_title"), body, kBalloonHotspotProxyDeviceJoined);
+  LogInfo("app: a device joined the hotspot proxy: notification {}", posted ? "posted" : "refused");
+}
+
+void AppController::PublishLowDataWarning() {
+  if (!windowVisible_ || !window_) return;
+  if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
+    self->SetLowDataWarning(lowDataWarningMessage_);
+}
+
+void AppController::DismissLowDataWarning() {
+  LogInfo("app: low data warning -> closed");
+  lowDataWarningMessage_.clear();
+}
+
+void AppController::RetryClientLimit() {
+  LogInfo("app: client limit notice -> Retry");
+  sdk_.RetryClientLimit();
+}
+
+// ---- the network's Pro features in use (ProFeaturesNotice.h) --------------------
+//
+// The sdk's ProFeaturesViewController decides everything the notice says and
+// when the main window says it; this holds the one controller of the sign-in.
+// It is the Api's, not the device's, so it reads whether or not a tunnel is up.
+// Every call on it returns at once (the read runs on the sdk's goroutines), so
+// all of this runs on the UI thread; its listener, called on an sdk thread or
+// from inside a call, only hops here with the snapshot by value. There is no
+// tray notification for it (owner, 2026-11-11): the window's notice is all.
+
+void AppController::OpenProFeatures() {
+  CloseProFeatures();  // a repeated sign-in push opens a fresh one
+  // IsLoggedIn(), not apiReady(): apiReady is set at SDK init, not at sign-in
+  if (!sdk_.apiReady() || !sdk_.IsLoggedIn()) return;
+  try {
+    proFeatures_.emplace(sdk_.api().openProFeaturesViewController());
+  } catch (const std::exception& e) {
+    LogError("app: could not open the Pro features controller: {}", e.what());
+    proFeatures_.reset();
+    return;
+  }
+  if (!*proFeatures_) {
+    // a handle of 0: the sdk refused the Api
+    LogError("app: the sdk opened no Pro features controller");
+    proFeatures_.reset();
+    return;
+  }
+  const std::uint64_t generation = proFeaturesGeneration_;
+  try {
+    proFeaturesSub_.emplace(proFeatures_->addProFeaturesListener(
+        [this, generation](std::optional<urnet::ProFeaturesSnapshot> snapshot) {
+          // an sdk thread, or inside a call on this one: only the hop
+          if (!snapshot) return;
+          OnUi([this, generation, snapshot = std::move(*snapshot)] {
+            OnProFeatures(generation, snapshot);
+          });
+        }));
+    // the first read of the network's proxies, then one every hour while open
+    proFeatures_->start();
+  } catch (const std::exception& e) {
+    LogError("app: could not start the Pro features controller: {}", e.what());
+  }
+}
+
+void AppController::CloseProFeatures() {
+  ++proFeaturesGeneration_;  // a snapshot already queued for it is dropped
+  proFeaturesSub_.reset();   // unsubscribes, before the controller closes
+  if (proFeatures_) {
+    try {
+      proFeatures_->stop();
+      proFeatures_->close();
+    } catch (const std::exception& e) {
+      LogWarn("app: closing the Pro features controller failed: {}", e.what());
+    }
+    proFeatures_.reset();
+  }
+  proFeaturesErrorId_.clear();
+  // its notice goes with it; the next sign-in's controller says what shows
+  SetProFeaturesPrompt(std::string());
+}
+
+void AppController::OnProFeatures(std::uint64_t generation,
+                                  const urnet::ProFeaturesSnapshot& snapshot) {
+  if (generation != proFeaturesGeneration_) return;  // a closed controller's
+  // one line per change of what shows and per failed read: the prompts and the
+  // counts, never a proxy
+  if (snapshot.MainPrompt != proFeaturesPrompt_) {
+    const urnet::ProFeaturesStatus status =
+        snapshot.Status.value_or(urnet::ProFeaturesStatus{});
+    LogInfo("app: the Pro features notice says \"{}\" (the network's prompt \"{}\", {} SOCKS and {} "
+            "WireGuard proxies)",
+            snapshot.MainPrompt, status.Prompt, status.SocksProxyCount,
+            status.WireguardProxyCount);
+  }
+  if (snapshot.ErrorId != proFeaturesErrorId_) {
+    if (!snapshot.ErrorId.empty()) {
+      LogWarn("app: the Pro features read failed ({}); the last status stands", snapshot.ErrorId);
+    }
+    proFeaturesErrorId_ = snapshot.ErrorId;
+  }
+  SetProFeaturesPrompt(snapshot.MainPrompt);
+}
+
+void AppController::SetProFeaturesPrompt(std::string prompt) {
+  if (prompt == proFeaturesPrompt_) return;
+  proFeaturesPrompt_ = std::move(prompt);
+  if (!windowVisible_ || !window_) return;  // resynced on show
+  if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
+    self->SetProFeaturesNotice(proFeaturesPrompt_);
+}
+
+void AppController::RefreshProFeatures() {
+  if (!proFeatures_) return;
+  try {
+    proFeatures_->refresh();
+  } catch (const std::exception& e) {
+    LogWarn("app: the Pro features refresh failed: {}", e.what());
+  }
+}
+
+void AppController::DismissProFeaturesNotice() {
+  LogInfo("app: Pro features notice -> Close");
+  if (!proFeatures_) return;
+  try {
+    // the sdk withdraws it while its prompt stays the same, and says so in a
+    // snapshot; the device list keeps showing the prompt
+    proFeatures_->dismissMainNotice();
+  } catch (const std::exception& e) {
+    LogWarn("app: dismissing the Pro features notice failed: {}", e.what());
+  }
 }
 
 gesture::ServiceFacts AppController::CurrentServiceFacts() const {
@@ -930,6 +1738,7 @@ tray::Facts AppController::CurrentTrayFacts() const {
   facts.health = held ? held : trayHealth_;
   facts.connectHeld = held == health::State::Connecting;
   facts.actionIsDisconnect = gesture::ActionIsDisconnect(CurrentServiceFacts(), TrayHealth());
+  facts.postQuantumUnavailable = trayPostQuantumUnavailable_;
   return facts;
 }
 
@@ -973,6 +1782,11 @@ void AppController::UpdateTray() {
       // terminal outcome (track 2): the page shows the reason and a Retry
       status = pages::AdvW("conn_failed", L"Couldn't connect");
       break;
+    case tray::Status::PostQuantumUnavailable:
+      // the SDK's notice, in the connect page's words (owner, 2026-11-24)
+      status = urnw::Format("post_quantum_no_exits",
+                            urnw::Widen(trayPostQuantumUnavailableLocation_));
+      break;
     // #41: states that are not "disconnected" though no tunnel is up, which the
     // app name alone would render as an idle machine. The icon keeps the
     // ordinary not-connected art, so the tooltip carries the distinction.
@@ -999,14 +1813,14 @@ void AppController::UpdateTray() {
   std::wstring tip = Localized("app_name");
   // "URnetwork — Slow internet (↑ 640 ms · ↓ 1.2 s)": the words, and the
   // numbers while the shell's 127 characters have room for them
-  const bool fallback = transportDelay_ && transportDelay_->fallback;
+  const bool fallback = slowTray_.presentation().fallback;
   switch (slowView.tip) {
     case slow::Tip::Status:
       break;
     case slow::Tip::Slow:
       status = slow::SlowStatus(
           Localized(fallback ? "slow_internet_fallback_title" : "slow_internet"),
-          transportDelay_.value_or(slow::Reading{}), tip.size() + 3);
+          slowTray_.slowReading(), tip.size() + 3);
       break;
     case slow::Tip::Recovered:
       status = Localized("slow_internet_recovered");
@@ -1116,12 +1930,22 @@ void AppController::ShowWindowImpl(const POINT* anchor) {
       SyncWindowMinimized();
       ReconcileWindowPresentation();
     });
-    // Activation feeds only the purchase-confirmation poll. A hosted checkout
-    // leaves this window visible behind the browser, so without focus the
-    // confirmation budget burned while the user paid and came back to a
-    // false "timed out" (UPGRADE.md D1).
+    // Activation feeds the purchase-confirmation poll and nothing else of the
+    // presentation. A hosted checkout leaves this window visible behind the
+    // browser, so without focus the confirmation budget burned while the user
+    // paid and came back to a false "timed out" (UPGRADE.md D1). It also says
+    // whether the user is looking at the window, which decides whether the
+    // client limit notice goes to the tray as well (InBackground). Coming to
+    // the front (a show from the tray, a restore, a click back) reads the
+    // network's proxies again, as the sdk asks: one made or removed on ur.io
+    // meanwhile changes the Pro features notice.
     window_.Activated([this](auto const&, WindowActivatedEventArgs const& args) {
-      balance_.SetFocused(args.WindowActivationState() != WindowActivationState::Deactivated);
+      windowFocused_ = args.WindowActivationState() != WindowActivationState::Deactivated;
+      balance_.SetFocused(windowFocused_);
+      if (windowFocused_) RefreshProFeatures();
+      // back from Windows' notification settings, say: the Hotspot proxy
+      // sheet's controller hears Windows' answer again (nothing while closed)
+      if (windowFocused_) sdk_.ReportHotspotProxyNotificationsAllowed();
     });
   }
 
@@ -1204,10 +2028,6 @@ void AppController::ShowWindowImpl(const POINT* anchor) {
   }
   windowShown_ = true;
   SyncWindowMinimized();
-  // The browser approval's page check begins when someone is looking at a signed-out window: that is
-  // when the action could be wanted, and when the network is likely to be up (a check made at launch,
-  // before it was, would keep the action hidden for the whole run).
-  if (!ApprovalContext().signedIn) StartApprovalCheck();
   window_.Activate();
   // Activate() is ShowWindow + SetActiveWindow: it never asks for the foreground,
   // so it leaves the window BEHIND the browser a sign-in just came back from,
@@ -1264,9 +2084,6 @@ void AppController::HideWindow() {
   // next tray click - within this session as well as across restarts.
   if (shell::SaveWindowPlacement(windowHwnd_)) ownPlacement_ = true;
   windowShown_ = false;
-  // Counted here, before the sweep below, so that a sheet the sweep closes can tell this from the person
-  // closing it by asking whether the count moved, whenever its own Closed event arrives (WindowHides).
-  ++windowHides_;
   // A sheet may not outlive the surface that feeds it: the window only hides, and
   // a dialog left open would come back on a draft read before the hide, so every
   // open sheet closes here. A minimize reaches only VisibilityChanged, never this,
@@ -1326,6 +2143,15 @@ void AppController::ReconcileWindowPresentation() {
     // the slow-internet pill: the level now, and fresh numbers behind it
     self->OnTransportDelayChanged(transportDelay_);
     sdk_.RefreshTransportDelay();
+    // the client limit notice, as it stands: a hold that began while the
+    // window was hidden shows now
+    self->SetClientLimitNotice(clientLimitNotice_);
+    // and the Pro features notice, which the sdk may have posted meanwhile
+    self->SetProFeaturesNotice(proFeaturesPrompt_);
+    // and the account sign-in notice, for a refusal that came while hidden
+    self->SetAccountSignInNotice(accountSignInNotice_);
+    // and the low-data warning, until it is closed
+    self->SetLowDataWarning(lowDataWarningMessage_);
     sdk_.RepublishStats();
     self->OnBalanceChanged(balance_.Current(), balance_.CurrentPoll());
     // a tap the tray holds, made while the window was hidden
@@ -1337,18 +2163,16 @@ void AppController::ReconcileWindowPresentation() {
                                                         : StartWaitChange::Ended);
     if (authState_ == AuthState::LoggedIn) balance_.Refresh();
   }
+  // the first signed-in window of this run, once the tunnel's state is known
+  ObserveWelcomeBack();
+  // ...and each return after it
+  ObserveProductUpdatesPrompt();
 }
 
 // ---- urnetwork:// protocol activation --------------------------------------
 
 void AppController::ServeLaunch(const instance::LaunchRequest& request) {
   const instance::LaunchAction action = instance::ActionFor(request);
-  // The first launch served is this process's own: App::OnLaunched serves it before the gate
-  // opens to the launches redirected to the instance that runs. A browser's "Open URnetwork?"
-  // that STARTED the app is that launch, and it is the only one whose stray auth link may show
-  // the window (ShowStrayNotice); a link handed to a running instance never does.
-  freshProcessLaunch_ = !launchServed_;
-  launchServed_ = true;
   LogInfo("app: launch{}: {}", request.autostart ? " (autostart)" : "",
           instance::ToString(action));
   switch (action) {
@@ -1359,6 +2183,11 @@ void AppController::ServeLaunch(const instance::LaunchRequest& request) {
       ShowWindow(nullptr);
       return;
     case instance::LaunchAction::TrayOnly:
+      // An autostart at sign-in: a connection reminder that came due while the
+      // app was not running is looked for, once per process
+      // (ReengageReminders.h). One that finds the app running already had its
+      // timer, and the sdk hands a reminder out once.
+      if (request.autostart) reminders_.CheckAfterAutostart();
       return;
   }
 }
@@ -1366,13 +2195,6 @@ void AppController::ServeLaunch(const instance::LaunchRequest& request) {
 void AppController::HandleDeepLink(const std::string& url) {
   // never log the uri itself: a wallet callback carries the address + signature
   LogInfo("app: deep link received");
-  // urnetwork://auth is judged before anything is raised or shown: the answer to
-  // a sign-in this app started comes back this way, and so does any link anyone
-  // fires at the app, which must not move the window or touch a screen
-  if (authlink::IsAuthHost(url)) {
-    HandleAuthLink(url);
-    return;
-  }
   // the callback comes back through the browser, so the app is in the background
   // (and may be hidden to the tray) — bring the window forward for the result
   ShowWindow(nullptr);
@@ -1383,6 +2205,8 @@ void AppController::HandleDeepLink(const std::string& url) {
     }
     return;
   }
+  // a join notification's link, from any program: the Hotspot proxy sheet
+  if (OpenHotspotProxyLink(url)) return;
   // the ur.io Top 200 page's "Open in the app": the sign sheet, pre-filled only
   if (top200sign::ParseSignLink(url).sign) {
     if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
@@ -1397,211 +2221,6 @@ void AppController::HandleDeepLink(const std::string& url) {
     // fire one at the app. The link is dropped and its text is not logged.
     LogWarn("app: a deep link could not be handled");
   }
-}
-
-// The gate for urnetwork://auth: every answer to a browser sign-in passes here,
-// on the UI thread, before the window is raised, a screen is touched or a code
-// is used. In this order: the parser (AuthLink.h) says whether the link is a
-// sealed or a denied answer at all; the attempt (UrIoApproval.h) says whether it
-// answers the sign-in this app started; for an approval the box is then opened
-// with the attempt's own key, and only a box that holds the attempt's state is an
-// answer. Only then is the attempt consumed, the window raised and the code
-// handed on. A denial for the live attempt raises the window to say so. Anything
-// else - a link nothing waits for, another attempt's, a box that does not open -
-// raises nothing, resets nothing and disturbs no attempt that is alive (one
-// exception: ShowStrayNotice). The log gets closed tokens, never the link or a
-// value in it.
-//
-// The switch below has no default, and C4062 is an error here, so a verdict added
-// to the model is a build error until this gate has decided what it does.
-#pragma warning(push)
-#pragma warning(error : 4062)
-void AppController::HandleAuthLink(const std::string& url) {
-  if (quitting_.load(std::memory_order_acquire)) return;
-  const authlink::Return link = authlink::Parse(url);
-  approval::Decision decision = approval_.Check(link, approval::Now(), ApprovalContext());
-  std::optional<std::string> code;
-  if (decision.verdict == approval::Verdict::Accepted) {
-    code = approval::Unseal(approval_.SecretKey(), link);
-    if (!code) decision = approval::Decision{approval::Verdict::Stray, approval::Why::BadSeal};
-  }
-  const std::string_view why = AuthLinkWhy(link, decision);
-  LogInfo("app: auth link: {} ({})", approval::ToString(decision.verdict), why);
-  switch (decision.verdict) {
-    case approval::Verdict::Ignored:
-      return;
-    case approval::Verdict::Stray:
-      // An attempt the gate found dead and wiped (its deadline passed on a clock the timer has not
-      // read yet, or another flow took over) leaves a sheet waiting for an answer that cannot come:
-      // it is told, as the timer tells it, and says so only if it is the page that was waiting.
-      if (decision.why == approval::Why::Expired || decision.why == approval::Why::Superseded) {
-        if (LoginPage* login = LoginPageOrNull()) login->OnApprovalExpired();
-      }
-      ShowStrayNotice();
-      return;
-    case approval::Verdict::Denied:
-      ShowWindow(nullptr);
-      if (LoginPage* login = LoginPageOrNull()) login->OnApprovalDenied();
-      return;
-    case approval::Verdict::Accepted:
-      if (!approval_.Consume(link.state)) return;
-      ShowWindow(nullptr);
-      if (LoginPage* login = LoginPageOrNull()) login->OnApprovedCode(std::move(*code));
-      return;
-  }
-}
-#pragma warning(pop)
-
-// A link that answers no attempt raises nothing, resets nothing and shows nothing.
-// The one exception is the first launch of a freshly started process: the browser's
-// "Open URnetwork?" started the app for a link whose attempt cannot have survived the
-// restart (an attempt lives in memory only), and a launch that opened nothing looks as
-// if it did nothing. That launch shows the window once, with a neutral line. A link
-// handed to a running instance never does.
-void AppController::ShowStrayNotice() {
-  if (!freshProcessLaunch_) return;
-  freshProcessLaunch_ = false;
-  if (!neutralLine_.Allow(std::chrono::steady_clock::now())) return;
-  ShowWindow(nullptr);
-  if (LoginPage* login = LoginPageOrNull()) login->ShowStrayNotice();
-}
-
-approval::Context AppController::ApprovalContext() {
-  approval::Context context;
-  context.signedIn = authState_ == AuthState::LoggedIn || sdk_.IsLoggedIn();
-  context.flow = sdk_.CurrentBrowserFlow();
-  return context;
-}
-
-LoginPage* AppController::LoginPageOrNull() {
-  if (!window_) return nullptr;
-  if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) return &self->login();
-  return nullptr;
-}
-
-// ---- a sign-in approved on a web page (UrIoApproval.h) ---------------------
-
-bool AppController::ApprovalOffered() {
-  return ApprovalOfferedIn(sdk_.CurrentApprovalNetwork());
-}
-
-// The decision for a network that has been read already: BeginApproval reads it once and uses that one for this and for the
-// request, so an attempt cannot be offered for one network and name another.
-bool AppController::ApprovalOfferedIn(const approval::Network& network) {
-  if (!config::kBrowserApprovalEnabled) return false;
-  if (network.kind == approval::NetworkKind::None) {
-    LogInfo("approval: not offered: this network's API cannot be named in a request");
-    return false;
-  }
-  if (ProcessIsElevated()) {
-    LogInfo("approval: not offered: this process is elevated");
-    return false;
-  }
-  if (ApprovalContext().signedIn) {
-    LogInfo("approval: not offered: the app is signed in");
-    return false;
-  }
-  StartApprovalPageCheck();
-  if (ApprovalPageState() != ApprovalPage::Live) {
-    LogInfo("approval: not offered: the page is not known to be live");
-    return false;
-  }
-  // the official network needs the page to list version 1, another network version 2: a page that lists only 1 is never
-  // sent a request that names a network
-  if (!ApprovalPageLists(approval::ContractFor(network.kind))) {
-    LogInfo("approval: not offered: the page does not list this network's contract version");
-    return false;
-  }
-  // A key that starts something else is left alone, and then there is nothing for the browser to
-  // answer to: the action stays hidden and the paste flow is all there is.
-  switch (ProtocolHandlerStatus()) {
-    case ProtocolHandlerState::Ours:
-    case ProtocolHandlerState::Absent:
-      return true;
-    case ProtocolHandlerState::Foreign:
-      LogInfo("approval: not offered: another program handles urnetwork:// links");
-      return false;
-    case ProtocolHandlerState::Unsafe:
-      LogInfo("approval: not offered: this exe's path cannot be registered as the handler");
-      return false;
-    case ProtocolHandlerState::Failed:
-      LogInfo("approval: not offered: the urnetwork:// handler could not be looked at");
-      return false;
-  }
-  return false;
-}
-
-// The approval page's descriptor is fetched once per run (ApprovalCheck.h), and only where the action could
-// be offered at all, in the official network or in another whose API a request can name: with the build flag
-// off this app makes no request for it.
-void AppController::StartApprovalCheck() {
-  if constexpr (config::kBrowserApprovalEnabled) {
-    if (sdk_.CurrentApprovalNetwork().kind != approval::NetworkKind::None && !ProcessIsElevated()) StartApprovalPageCheck();
-  }
-}
-
-std::optional<approval::Slot::View> AppController::BeginApproval() {
-  // A second click reads the same request back, and does not extend it - unless another flow took the number since
-  // (a server change does, and pushes no sign-in state): that attempt is dead, its answer would be a stray, and
-  // a request for it would send the person to approve something that can never finish. The same goes for a
-  // request the page would refuse as expired by now (kReopenWindow): the click starts a new attempt.
-  const approval::Clocks now = approval::Now();
-  if (std::optional<approval::Slot::View> live = approval_.Peek(now)) {
-    if (approval_.Flow() == sdk_.CurrentBrowserFlow() && approval_.Reopenable(now)) return live;
-    CancelApproval(approval::ClearReason::Superseded);
-  }
-  // read once: the same network decides whether the action is offered and what the request names
-  const approval::Network network = sdk_.CurrentApprovalNetwork();
-  if (!ApprovalOfferedIn(network)) return std::nullopt;
-  // The answer comes back as a urnetwork:// launch, so before the browser is opened the user's
-  // handler for the scheme has to start THIS exe, and the shell has to say so
-  if (!EnsureProtocolHandler()) {
-    LogWarn("approval: the urnetwork:// handler is not this app's; the paste flow stays");
-    return std::nullopt;
-  }
-  std::optional<approval::KeyPair> keys = approval::FreshKeyPair(approval::NewKeyPair);
-  if (!keys) {
-    LogWarn("approval: no usable key pair; the paste flow stays");
-    return std::nullopt;
-  }
-  approval::Slot::Params params;
-  params.publicKey = std::move(keys->publicKey);
-  params.secretKey = std::move(keys->secretKey);
-  // empty for the official network, which makes the request version 1; another network names its API (version 2)
-  params.api = network.api;
-  params.now = approval::Now();
-  // last, so nothing that can still fail has already told the other flows they were superseded
-  params.flow = sdk_.BeginBrowserApproval();
-  std::optional<approval::Slot::View> view = approval_.Begin(std::move(params), RandomBytes);
-  if (!view) {
-    LogWarn("approval: no entropy for a state; the paste flow stays");
-    return std::nullopt;
-  }
-  if (approvalTimer_) {
-    approvalTimer_.Stop();
-    approvalTimer_.Start();
-  }
-  LogInfo("approval: an attempt started (version {})", approval::ContractFor(network.kind));
-  return view;
-}
-
-std::string AppController::ApprovalRequestUrl(const approval::Slot::View& view) const {
-  return approval::BuildRequestUrl(config::kApprovalPageUrl, view);
-}
-
-void AppController::CancelApproval(approval::ClearReason reason) {
-  if (approvalTimer_) approvalTimer_.Stop();
-  if (!approval_.Live()) return;
-  approval_.Clear(reason);
-  LogInfo("approval: the attempt ended: {}", approval::ToString(reason));
-}
-
-void AppController::OnApprovalTimer() {
-  CancelApproval(approval::ClearReason::TimedOut);
-  // An attempt the gate already wiped (it found the deadline passed on the wall clock, or another flow
-  // took over) leaves a sheet waiting for an answer that cannot come, so the sheet is told whether or
-  // not the slot still held the attempt, and only a sheet that is waiting says anything.
-  if (LoginPage* login = LoginPageOrNull()) login->OnApprovalExpired();
 }
 
 std::string DeepLinkFromActivation(

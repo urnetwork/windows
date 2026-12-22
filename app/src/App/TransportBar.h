@@ -34,6 +34,7 @@
 #include <winrt/Microsoft.UI.Xaml.Shapes.h>
 
 #include "SdkHost.h"
+#include "UrColors.h"
 
 namespace urnw {
 
@@ -49,8 +50,9 @@ namespace urnw {
 winrt::hstring TransportName(std::string const& transportType, bool h1PlusActive = false);
 // one line for the settings editor rows; empty for p2p / unknown
 winrt::hstring TransportDetail(std::string const& transportType);
-// the brand color of the carrier (bar segment, legend dot, editor dot)
-winrt::Windows::UI::Color TransportColor(std::string const& transportType);
+// the brand color of the carrier (bar segment, legend dot, editor dot), a
+// theme token, so a brush made from it follows the theme
+colors::ThemeColor TransportColor(std::string const& transportType);
 
 class TransportBar {
  public:

@@ -70,11 +70,12 @@ var catalogLookupFunctionKinds = map[string]catalogLookupKind{
 	"DevW":          catalogLookupPlain,
 	"TransportText": catalogLookupPlain,
 	"Missing":       catalogLookupPlain,
-	"KeyText":       catalogLookupPlain,
 	"MakeAction":    catalogLookupPlain,
 	"MakeTextField": catalogLookupPlain,
 	"MakePicker":    catalogLookupPlain,
 	"ErrorKey":      catalogLookupPlain,
+	"KeyLine":       catalogLookupPlain, // the wallet disconnect sheet's line (WalletDisconnectFlow.h)
+	"ShowLine":      catalogLookupPlain,
 	"metric":        catalogLookupPlain,
 	"door":          catalogLookupPlain, // the Connect page's fold doors (ConnectPage.cpp)
 	"boolRow":       catalogLookupPlain,
@@ -92,8 +93,16 @@ var catalogLookupFunctionKinds = map[string]catalogLookupKind{
 	"refresh":       catalogLookupPlural,
 
 	// a refusal's line, with the screen's own line as the fallback
-	// (PaymentRefusal.h)
-	"PaymentRefusalTextFor": catalogLookupPlain,
+	// (PaymentRefusal.h), and the same for the card payment report's answer
+	"PaymentRefusalTextFor":    catalogLookupPlain,
+	"PurchaseReportRefusalFor": catalogLookupPlain,
+	// the message the sdk names for a Solana wallet failure, with the generic
+	// wallet failure as the fallback (SolanaWalletPresentation.h)
+	"FailureTextFor": catalogLookupPlain,
+	// a call failure's line, with the screen's own line as the fallback
+	// (CallFailureWords.h; SettingsSheets.cpp)
+	"KeyOr":              catalogLookupPlain,
+	"CallFailureMessage": catalogLookupPlain,
 }
 
 // The lookups whose argument after the key is the English they render when the
@@ -114,9 +123,12 @@ var catalogFallbackFunctionNames = map[string]bool{
 	"fault":         true,
 }
 
-// Functions that take a key of something other than the catalog. None today:
-// the release list's JSON is read by Common/ReleaseJson.h, outside the app.
-var catalogNonLookupFunctionReasons = map[string]string{}
+// Functions that take a key of something other than the catalog. The release
+// list's JSON is read by Common/ReleaseJson.h, outside the app.
+var catalogNonLookupFunctionReasons = map[string]string{
+	"IsMarkKey": "the sdk's icon key, which names a bundled coin mark (CryptoPayPresentation.h)",
+	"PrefInt":   "an app_prefs.json key, an integer preference of the data and plan alerts (AppController.cpp)",
+}
 
 // One lookup a source makes, at the line of its call.
 type catalogLookup struct {
@@ -147,8 +159,11 @@ var catalogAssignedKeyPattern = regexp.MustCompile(`\b(\w*Key)\s*=\s*"([a-z][a-z
 // Literals the code spells like the id of a catalog key without looking that
 // key up, each with what it is instead.
 var catalogNonLookupLiteralReasons = map[string]string{
-	"delete":     "the sdk's confirmation the Key screen is asking for (BittensorKeyPresentation.h kConfirmDelete)",
-	"developer":  "a --preview-ui destination (MainWindow.xaml.cpp)",
+	"delete":    "the sdk's confirmation the Key screen is asking for (BittensorKeyPresentation.h kConfirmDelete)",
+	"developer": "a --preview-ui destination (MainWindow.xaml.cpp)",
+	"dns_pill_defaults": "the sdk's id for the defaults pill, android's key for the text the dns card " +
+		"shows from dns_pill_default (DnsPresetPresentation.h kPillDefaultsId)",
+	"extender":   "the sdk's capture the flag role of a win (SnPayoutPresentation.h kCtfRoleExtender)",
 	"key":        "a JSON field (SdkHost.cpp, VlessPresentation.h)",
 	"other":      "a CLDR plural category (Localization.cpp)",
 	"provide":    "an onboarding step id (OnboardingRouting.h)",
@@ -158,9 +173,50 @@ var catalogNonLookupLiteralReasons = map[string]string{
 }
 
 // Keys tagged windows that the app looks up only where the scan cannot see,
-// each with where. None today: every lookup is a call or a key literal of an
-// app source the scan reads.
-var catalogUnscannedTaggedKeyReasons = map[string]string{}
+// each with where: the crypto payment row's labels, which the sdk hands out as
+// a store key with its English (urnet::cryptoPaymentTabs' label_key and
+// urnet::cryptoAssetLabelKey), and each coin's own lines, its network, its
+// network's warning, TAO's note under its QR and Bitcoin's two of its
+// confirmation grace (urnet::cryptoAssetLinesFor), each looked up by
+// CryptoPayViews.cpp PaymentLabel. crypto_pay_test.go
+// TestCryptoPayStrings holds each to the catalog and TestCryptoPayAgreesWithTheSdk
+// to the sdk's keys. Every other lookup is a call or a key literal of an app
+// source the scan reads.
+var catalogUnscannedTaggedKeyReasons = map[string]string{
+	"pay_method_usdc_solana": cryptoPaySdkLabelReason,
+	"pay_method_zcash":       cryptoPaySdkLabelReason,
+	"pay_method_monero":      cryptoPaySdkLabelReason,
+	"pay_method_more_coins":  cryptoPaySdkLabelReason,
+	"pay_method_tao":         cryptoPaySdkLabelReason,
+	"pay_method_bitcoin":     cryptoPaySdkLabelReason,
+	"pay_method_eth":         cryptoPaySdkLabelReason,
+	"pay_method_sol":         cryptoPaySdkLabelReason,
+
+	"crypto_network_usdc":                 cryptoPaySdkLineReason,
+	"crypto_network_zcash":                cryptoPaySdkLineReason,
+	"crypto_network_monero":               cryptoPaySdkLineReason,
+	"crypto_network_tao":                  cryptoPaySdkLineReason,
+	"crypto_network_bitcoin":              cryptoPaySdkLineReason,
+	"crypto_network_eth":                  cryptoPaySdkLineReason,
+	"crypto_network_sol":                  cryptoPaySdkLineReason,
+	"usdc_solana_network_only":            cryptoPaySdkLineReason,
+	"crypto_invoice_tao_network_only":     cryptoPaySdkLineReason,
+	"crypto_invoice_bitcoin_network_only": cryptoPaySdkLineReason,
+	"crypto_invoice_eth_network_only":     cryptoPaySdkLineReason,
+	"crypto_invoice_sol_network_only":     cryptoPaySdkLineReason,
+	"crypto_invoice_tao_no_payment_link":  cryptoPaySdkLineReason,
+
+	// Bitcoin's confirmation grace (mmm/BTCPAY.md §16.8): the note with the
+	// countdown, and the line in place of the expired copy
+	"crypto_invoice_bitcoin_confirmation_time":     cryptoPaySdkLineReason,
+	"crypto_invoice_bitcoin_awaiting_confirmation": cryptoPaySdkLineReason,
+}
+
+const cryptoPaySdkLabelReason = "a crypto payment label the sdk hands out by its key " +
+	"(urnet::cryptoPaymentTabs, urnet::cryptoAssetLabelKey), looked up by CryptoPayViews.cpp PaymentLabel"
+
+const cryptoPaySdkLineReason = "a coin's line the sdk hands out by its key " +
+	"(urnet::cryptoAssetLinesFor), looked up by CryptoPayViews.cpp PaymentLabel"
 
 // Keys tagged windows that the app no longer looks up, each with why, until the
 // store moves windows to deprecated for them and the catalogs are regenerated.
@@ -168,6 +224,8 @@ var catalogRetiredTaggedKeyReasons = map[string]string{
 	"upd_manual_install_message": "it calls a download in the user's folder verified and tells the user " +
 		"to run it after a declined elevation; an installed copy now retries through the update helper, " +
 		"and a portable copy's download is described as checked against GitHub's SHA-256",
+	"sso_sign_in_timed_out": "the browser sign-in sheet said it when the browser approval's five minutes " +
+		"were up; the approval was removed (owner, 2026-12-09) and the sheet keeps only its paste flow",
 }
 
 // A narrow string literal of a source spelled like a key id, at its line.

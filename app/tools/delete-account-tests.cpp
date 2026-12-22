@@ -32,7 +32,7 @@ const std::string kGeneric = "Sorry, there was an error deleting your account.";
 
 void TestServerRefusalKeepsSession() {
   const std::string reason = "Could not cancel your Google Play subscription. Please try again.";
-  auto outcome = DecideDeleteAccount(nullptr, true, true, reason);
+  auto outcome = DecideDeleteAccount("refused", reason);
   Check(!outcome.deleted, "a result with a server error is not a deletion (no sign out)");
   Check(outcome.detail == reason, "a server error carries the server's message");
   Check(DeleteAccountErrorText(kGeneric, outcome.detail) == kGeneric + "\n" + reason,
@@ -40,23 +40,24 @@ void TestServerRefusalKeepsSession() {
 }
 
 void TestServerRefusalWithoutMessage() {
-  auto outcome = DecideDeleteAccount(nullptr, true, true, "  ");
+  auto outcome = DecideDeleteAccount("refused", "  ");
   Check(!outcome.deleted, "a server error with a blank message is not a deletion");
   Check(DeleteAccountErrorText(kGeneric, outcome.detail) == kGeneric,
         "a blank server message falls back to the generic error alone");
 }
 
 void TestSuccess() {
-  auto outcome = DecideDeleteAccount(nullptr, true, false, "");
+  auto outcome = DecideDeleteAccount("", "");
   Check(outcome.deleted, "a result with no error is a deletion");
 }
 
 void TestTransportAndMissingResult() {
-  const std::string err = "connection reset";
-  auto transport = DecideDeleteAccount(&err, false, false, "");
-  Check(!transport.deleted, "a transport error is not a deletion");
-  Check(transport.detail == err, "a transport error carries its message");
-  auto missing = DecideDeleteAccount(nullptr, false, false, "");
+  // the sdk's kind of a failed call (urnet::deleteAccountErrorKindFor)
+  auto transport = DecideDeleteAccount("failed", "");
+  Check(!transport.deleted, "a failed call is not a deletion");
+  Check(DeleteAccountErrorText(kGeneric, transport.detail) == kGeneric,
+        "a failed call shows the generic error alone, never its own error");
+  auto missing = DecideDeleteAccount("failed", "");
   Check(!missing.deleted, "no result is not a deletion");
   Check(DeleteAccountErrorText(kGeneric, missing.detail) == kGeneric, "no result shows the generic error");
 }

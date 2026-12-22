@@ -67,8 +67,6 @@ inline PurchaseRefusal PurchaseRefusalFor(std::string_view code) {
                                                        : PurchaseRefusal::PaymentError;
 }
 
-// the server's minimum (model.MinPasswordLength), and AddAuthSheet's gate
-inline constexpr size_t kGuestConversionMinPasswordLength = 12;
 
 // What the conversion needs from the app. Every `done` runs on the UI thread.
 class GuestConversionSession {
@@ -160,8 +158,11 @@ class GuestConversion {
     return value.substr(start, value.find_last_not_of(space) - start + 1);
   }
 
-  static bool CanSubmitSignIn(const std::string& userAuth, const std::string& password) {
-    return !Trim(userAuth).empty() && kGuestConversionMinPasswordLength <= password.size();
+  // `passwordLongEnough` is the sdk's rule for a new password
+  // (urnet::passwordLongEnough: 12 characters, counted as Unicode code points,
+  // where this counted UTF-8 bytes)
+  static bool CanSubmitSignIn(const std::string& userAuth, bool passwordLongEnough) {
+    return !Trim(userAuth).empty() && passwordLongEnough;
   }
 
   // Back to the first step (the sheet reopened); drops answers in flight.
@@ -176,8 +177,11 @@ class GuestConversion {
     Changed();
   }
 
-  void SubmitSignIn(const std::string& userAuth, const std::string& password) {
-    if (step_ != GuestConversionStep::EnterSignIn || !CanSubmitSignIn(userAuth, password)) return;
+  void SubmitSignIn(const std::string& userAuth, const std::string& password,
+                    bool passwordLongEnough) {
+    if (step_ != GuestConversionStep::EnterSignIn || !CanSubmitSignIn(userAuth, passwordLongEnough)) {
+      return;
+    }
     userAuth_ = Trim(userAuth);
     step_ = GuestConversionStep::AddingSignIn;
     error_.clear();

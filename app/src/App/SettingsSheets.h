@@ -32,12 +32,20 @@
 #include <winrt/Microsoft.UI.Xaml.Media.h>
 
 #include "AddSignIn.h"
+#include "EmailChangeFlow.h"
+#include "CallFailureWords.h"
 #include "GuestConversion.h"
 #include "SdkHost.h"
+#include "SsoButton.h"
+#include "StillWorkingLine.h"  // "Still working" beside a keyed call's busy control
+#include "WalletDisconnectFlow.h"
 
 namespace urnw {
 
 class SubscriptionBalanceStore;
+namespace releasenotes {
+struct Note;
+}
 
 // ---- the row kit ----------------------------------------------------------
 namespace rows {
@@ -238,7 +246,9 @@ class AuthCodeSheet : public std::enable_shared_from_this<AuthCodeSheet> {
   explicit AuthCodeSheet(SdkHost& sdk) : sdk_(sdk) {}
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
   void Create();
-  void ApplyResult(std::optional<urnet::AuthCodeCreateResult> result, std::string const& err);
+  // `code` is the created code, "" with a failure; `status` the line for a
+  // failure (AuthCodeSheetStatus.h)
+  void ApplyResult(std::string const& code, callwords::Words const& status);
 
   SdkHost& sdk_;
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
@@ -247,19 +257,25 @@ class AuthCodeSheet : public std::enable_shared_from_this<AuthCodeSheet> {
   winrt::Microsoft::UI::Xaml::Controls::StackPanel codePanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock codeText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock statusText_{nullptr};
+  // "Still working" under Create while the create runs past the setting's
+  // while (owner decision 8)
+  StillWorkingLine stillWorking_;
   std::string code_;
   bool creating_ = false;
 };
 
 // ---- Add auth method (apple AddAuthSheet, ur.io AddSignInSheet) -------------
 //
-// The options every app offers (AddSignIn.h), in order: Apple, Google, a
-// Solana or Bittensor wallet, and an email or phone.
+// The options every app offers (AddSignIn.h), in order: the sign-in screen's
+// single sign-on stack (Google, Apple, Microsoft, X: the sdk's default stack,
+// SdkHost::SignInStack, with nothing asked of the api), a Solana or Bittensor
+// wallet, and an email or phone.
 // - Email/phone + password, then the emailed code: added (onChanged reloads
 //   the methods, the dialog closes) only once the code is verified
 //   (GuestConversion, the flow the guest conversion uses).
-// - Apple / Google: the provider's web flow in the browser under an add-owned
-//   attempt (SdkHost::SsoTokenForAdd), then addAuth{auth_jwt}.
+// - Google / Apple / Microsoft / X: the provider's web flow in the browser
+//   under an add-owned attempt (SdkHost::SsoTokenForAdd), then
+//   addAuth{auth_jwt}, from the sign-in screen's button (SsoButton.h).
 // - Solana: Phantom or Solflare through the ur.io bridge signs a fresh
 //   challenge (SdkHost::SignSolanaForAdd), then addAuth{wallet_auth}.
 // - Bittensor: the shared chooser's wallets (BittensorWalletFlow.h) through the
@@ -282,6 +298,10 @@ class AddAuthSheet : public std::enable_shared_from_this<AddAuthSheet> {
       : sdk_(sdk), onChanged_(std::move(onChanged)) {}
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
   void Render();
+  // The picker's options for the sdk's sign-on stack (SdkHost::SignInStack).
+  // A provider no longer offered gives the sheet back its default method, its
+  // step abandoned.
+  void RenderMethods();
   void SelectMethod(add_sign_in::Method method);
   void StartWallet(add_sign_in::WalletChain chain, std::string const& walletId);
 
@@ -292,6 +312,8 @@ class AddAuthSheet : public std::enable_shared_from_this<AddAuthSheet> {
   std::unique_ptr<add_sign_in::AddSignInSession> addSession_;
   std::unique_ptr<add_sign_in::AddSignInFlow> add_;
   add_sign_in::Method method_ = add_sign_in::kDefaultMethod;
+  // the picker's options, in its order (add_sign_in::SheetMethods)
+  std::vector<add_sign_in::Method> methods_;
   // the status line while the browser is open ("" for none)
   winrt::hstring browserHint_;
   std::string addedMessageKey_;
@@ -300,7 +322,9 @@ class AddAuthSheet : public std::enable_shared_from_this<AddAuthSheet> {
   winrt::Microsoft::UI::Xaml::Controls::RadioButtons methodPicker_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel providerPanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock providerHint_{nullptr};
-  winrt::Microsoft::UI::Xaml::Controls::Button providerButton_{nullptr};
+  // one single sign-on button per provider, the sign-in screen's look; the
+  // selected method's shows
+  std::vector<kit::SsoButton> providerButtons_;
   winrt::Microsoft::UI::Xaml::Controls::StackPanel walletPanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock statusText_{nullptr};
   std::vector<winrt::Microsoft::UI::Xaml::Controls::Button> walletButtons_;
@@ -313,6 +337,131 @@ class AddAuthSheet : public std::enable_shared_from_this<AddAuthSheet> {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock noticeText_{nullptr};
   // re-renders each second while a rate limit counts down
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer cooldownTimer_{nullptr};
+};
+
+// ---- Change email (the verified email change, sdk api_email_change.go) -----
+//
+// The email sign-in row's Change email, in three steps in one dialog: the new
+// address (urnet::validateEmailChangeAddress before anything is sent), then
+// the two codes the server sends, one to the current email (masked by the
+// server) and one to the new one, then the done step. The sdk sends the change
+// with the network credential and fails before sending without one, so a
+// sign-in with none is told to sign in again first (Api::hasNetworkCredential).
+// Every refusal comes back as a code (urnet::AuthEmailChangeErrorCode*), worded
+// here, with the server's message for a code this build does not know.
+// - a wrong code keeps the fields, and a side whose code was confirmed stays
+//   done (its field is off);
+// - a refusal that ends the request (urnet::authEmailChangeErrorEndsRequest:
+//   nothing waiting, too many wrong codes, the address taken) goes back to the
+//   new address;
+// - closing the dialog at the codes step cancels the waiting change
+//   (authEmailChangeCancel, nothing waits on its answer).
+// `onChanged` runs once the change completed, so the methods and the profile
+// read the new email. The steps are EmailChangeFlow's (EmailChangeFlow.h);
+// the sheet draws them and makes the calls (SdkEmailChangeSession), through
+// the sdk's re-check helpers, so an answer that was lost is never read as a
+// failure (windows audit WIN-5, WIN-6).
+class EmailChangeSheet : public std::enable_shared_from_this<EmailChangeSheet> {
+ public:
+  static std::shared_ptr<EmailChangeSheet> Create(
+      winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk,
+      std::function<void()> onChanged);
+  ~EmailChangeSheet();
+
+  winrt::Microsoft::UI::Xaml::Controls::ContentDialog Dialog() const { return dialog_; }
+
+ private:
+  EmailChangeSheet(SdkHost& sdk, std::function<void()> onChanged)
+      : sdk_(sdk), onChanged_(std::move(onChanged)) {}
+  void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
+  void Render();
+  // step 1: POST /auth/email-change with the typed address
+  void SendCodes();
+  // step 2: POST /auth/email-change/confirm with the codes still needed
+  void Confirm();
+
+  SdkHost& sdk_;
+  std::function<void()> onChanged_;
+  // the steps, the addresses and the line
+  std::shared_ptr<emailchange::EmailChangeFlow> flow_;
+  // the flow's code generation the code fields were last emptied for
+  int renderedCodes_ = 0;
+  // draws the sheet again once a call the flow holds may go
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer holdTimer_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel newEmailPanel_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBox emailBox_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel codesPanel_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock codesSentText_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBox currentCodeBox_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBox newCodeBox_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel donePanel_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock doneText_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock othersText_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock errorText_{nullptr};
+  // "Still working" under the line while a step's call runs past the
+  // setting's while (owner decision 8)
+  StillWorkingLine stillWorking_;
+};
+
+// ---- Disconnect the payout wallet (sdk api_sn_wallet_disconnect.go) --------
+//
+// The Earnings Bittensor wallet card's Disconnect wallet, in one dialog: what
+// having no payout wallet means and Email me a code (POST
+// /sn/wallet/disconnect-code), then the code the server emailed to the
+// account's sign-in addresses (shown masked) and Disconnect wallet (POST
+// /sn/wallet/disconnect), which is not the default button. The server decides
+// again, when the code is asked for, whether the wallet can be disconnected.
+// Each refusal reads in its store string: a wrong code keeps the field, an
+// expired one goes back to Email me a code; owner_only and a code this build
+// does not know show the server's message, a transport failure the generic
+// line. Result() says how it ended once the dialog has closed. The steps are
+// WalletDisconnectFlow's (WalletDisconnectFlow.h); the sheet draws them and
+// makes the calls (SdkWalletDisconnectSession), the disconnect through the
+// sdk's re-check helper, so an answer that was lost is never read as "code
+// expired", and a code that may still come is waited for before another
+// (windows audit WIN-7, WIN-8).
+class WalletDisconnectSheet : public std::enable_shared_from_this<WalletDisconnectSheet> {
+ public:
+  // the wallet was disconnected; the server had no wallet to disconnect (the
+  // card reads the wallet again either way); or neither
+  using Outcome = walletdisconnect::Outcome;
+
+  // `onLateOutcome` runs for a disconnect that answered after the dialog
+  // closed (owner decision 8), on the UI thread: the card reads the wallet
+  // again then, as it does for Result() once the dialog has closed
+  static std::shared_ptr<WalletDisconnectSheet> Create(
+      winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk,
+      std::function<void(Outcome)> onLateOutcome = {});
+  ~WalletDisconnectSheet();
+
+  winrt::Microsoft::UI::Xaml::Controls::ContentDialog Dialog() const { return dialog_; }
+  Outcome Result() const { return flow_ ? flow_->Result() : Outcome::None; }
+
+ private:
+  WalletDisconnectSheet(SdkHost& sdk, std::function<void(Outcome)> onLateOutcome)
+      : sdk_(sdk), onLateOutcome_(std::move(onLateOutcome)) {}
+  void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
+  void Render();
+  void SendCode();
+  void Disconnect();
+
+  SdkHost& sdk_;
+  std::function<void(Outcome)> onLateOutcome_;
+  // the steps, the addresses and the line
+  std::shared_ptr<walletdisconnect::WalletDisconnectFlow> flow_;
+  // the flow's code generation the code field was last emptied for
+  int renderedCode_ = 0;
+  // draws the sheet again once a call the flow holds, or a new code, may go
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer holdTimer_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel codePanel_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock sentText_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBox codeBox_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock errorText_{nullptr};
+  // "Still working" under the line while the code request or the disconnect
+  // runs past the setting's while (owner decision 8)
+  StillWorkingLine stillWorking_;
 };
 
 // ---- Create an account, for a legacy guest network ------------------------
@@ -357,22 +506,40 @@ class GuestConversionSheet : public std::enable_shared_from_this<GuestConversion
 // ---- Referral network (apple UpdateReferralNetworkSheet) -------------------
 //
 // Shows the network this one was referred by, lets it be set from a code, and
-// lets it be unlinked. Unlink is destructive in the "you lose future points"
-// sense, so it takes the second confirmation the store's string describes.
+// lets it be unlinked, all through the sdk's ReferralCodeViewController, which
+// the balance store holds (owner 2026-12-08: "Fix now, through the SDK"): the
+// sheet draws its snapshot's referral network and whether a link or unlink is
+// in flight, and words each change's outcome. The sdk reads the referral
+// network and the counts again after a change. Unlink is destructive in the
+// "you lose future points" sense, so it takes the second confirmation the
+// store's string describes.
 class ReferralNetworkSheet : public std::enable_shared_from_this<ReferralNetworkSheet> {
  public:
   static std::shared_ptr<ReferralNetworkSheet> Create(
-      winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk,
-      std::function<void()> onChanged);
+      winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk);
 
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog Dialog() const { return dialog_; }
+  // The balance store published: the referral network and the in-flight
+  // change, as the sdk's snapshot has them now.
+  void OnReferral();
 
  private:
-  ReferralNetworkSheet(SdkHost& sdk, std::function<void()> onChanged)
-      : sdk_(sdk), onChanged_(std::move(onChanged)) {}
+  explicit ReferralNetworkSheet(SdkHost& sdk) : sdk_(sdk) {}
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
+  // Asks the controller to look the referral network up (as the sheet opens)
+  // and draws what it holds meanwhile.
   void Load();
-  void ApplyCurrent(rows::FieldState state, std::string const& name);
+  // The snapshot's referral network: loading, none, linked (with Unlink) or a
+  // failed lookup (never "none", and never offered for unlinking). An
+  // unchanged network leaves the sheet as it is, an armed unlink included.
+  void ApplyCurrent();
+  // Update: a complete code (urnet::referralCodeComplete), nothing in flight,
+  // and a session; while an unlink is armed, its commit until it is sent.
+  void ApplyGate();
+  // a link or an unlink is in flight (the snapshot's referral_network_updating)
+  bool Updating() const;
+  // the words for a link's or an unlink's outcome (urnet::ReferralNetworkUpdateOutcome*)
+  void ApplyOutcome(std::string const& outcome);
   void Submit();
   // Unlink is a two-step on DIFFERENT controls: the inline button arms, the
   // dialog's primary commits, the dialog's close button cancels. One control
@@ -386,42 +553,44 @@ class ReferralNetworkSheet : public std::enable_shared_from_this<ReferralNetwork
   void ShowError(winrt::hstring const& message);
 
   SdkHost& sdk_;
-  std::function<void()> onChanged_;
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock currentText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBox codeBox_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button unlinkButton_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock errorText_{nullptr};
+  // the referral network drawn (ApplyCurrent); none before the first draw
+  std::optional<rows::FieldState> currentState_;
   // the unlink warning names the network being unlinked, so the confirmation
   // step needs the name that was loaded
   std::string currentName_;
   bool unlinkArmed_ = false;
-  bool busy_ = false;
   // holds the royal-welcome auto-dismiss so it cannot leak through a cycle
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer royalTimer_{nullptr};
 };
 
 // ---- Blocked locations (apple BlockedLocationsView + AddBlockedLocationSheet)
 //
-// The list and the add-a-country picker in one sheet: the picker is a search
-// over Api::getProviderLocations filtered to country rows, which is what iOS's
-// add sheet lists.
+// The list and the add-a-country picker in one sheet, drawn from the sdk's
+// BlockedLocationsViewController: the network's blocked locations, the
+// countries a block can add (every provider country not blocked yet, matched
+// by the search), and the blocks and unblocks with their errors.
 class BlockedLocationsSheet : public std::enable_shared_from_this<BlockedLocationsSheet> {
  public:
   static std::shared_ptr<BlockedLocationsSheet> Create(
       winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk);
+  ~BlockedLocationsSheet();
 
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog Dialog() const { return dialog_; }
 
  private:
   explicit BlockedLocationsSheet(SdkHost& sdk) : sdk_(sdk) {}
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
-  void LoadBlocked();
-  void LoadCountries();
+  // opens the controller; with no session nothing is asked
+  void Open();
+  // the controller's snapshot, read on the UI thread
+  void Publish();
   void RenderBlocked();
   void RenderCountries();
-  void Block(std::string const& locationId);
-  void Unblock(std::string const& locationId);
   void ShowError(winrt::hstring const& message);
 
   SdkHost& sdk_;
@@ -432,22 +601,59 @@ class BlockedLocationsSheet : public std::enable_shared_from_this<BlockedLocatio
   winrt::Microsoft::UI::Xaml::Controls::StackPanel countryPanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock errorText_{nullptr};
 
-  std::vector<urnet::BlockedLocation> blocked_;
-  // country_location_id -> display name, from getProviderLocations
-  std::vector<std::pair<std::string, std::string>> countries_;
-  bool loadingCountries_ = false;
-  // Both lists carry their own terminal state: without them a 401 arrived as an
-  // empty list and rendered as the reassuring "No blocked locations".
-  rows::FieldState blockedState_ = rows::FieldState::Loading;
-  rows::FieldState countriesState_ = rows::FieldState::Loading;
+  std::optional<urnet::BlockedLocationsViewController> controller_;
+  std::optional<urnet::Sub> controllerSub_;
+  // the controller's last snapshot; with no session there is none
+  std::optional<urnet::BlockedLocationsSnapshot> snapshot_;
+  bool noSession_ = false;
+};
+
+// ---- Excluded exit locations (sdk exit_location_preferences.go) ----------
+//
+// The countries, regions (such as US states) and cities a connection's picks
+// avoid, kept in the LocalState, and a search to add more: the provider
+// location search the location list asks, once typing pauses. Every change
+// applies to a connection in place (SdkHost::SetExcludedExitLocation).
+class ExcludedExitLocationsSheet
+    : public std::enable_shared_from_this<ExcludedExitLocationsSheet> {
+ public:
+  static std::shared_ptr<ExcludedExitLocationsSheet> Create(
+      winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk);
+
+  winrt::Microsoft::UI::Xaml::Controls::ContentDialog Dialog() const { return dialog_; }
+
+ private:
+  explicit ExcludedExitLocationsSheet(SdkHost& sdk) : sdk_(sdk) {}
+  void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
+  void RenderExcluded();
+  void RenderResults();
+  void Search();
+  void SetExcluded(urnet::ConnectLocation const& location, bool excluded);
+
+  SdkHost& sdk_;
+  winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel excludedPanel_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock excludedEmpty_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBox search_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel resultPanel_{nullptr};
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer searchTimer_{nullptr};
+  // the last search's places, its best matches first
+  std::vector<urnet::ConnectLocation> results_;
+  // a newer query drops an older answer
+  uint64_t searchSequence_ = 0;
 };
 
 // ---- Post quantum identity (apple PostQuantumIdentityPanel + Providers) ----
 //
-// This device's public identity key hash, with the identicon the SDK renders
-// for it, and the per-provider identities the device has seen. DeviceRemote,
-// so it needs a live session; with none it says so rather than showing an
-// empty list that would read as "no providers".
+// This device's public identity key hash, with the identicon the SDK's
+// controller renders for it off the UI thread (getIdenticonPng), and the
+// per-provider identities the device has seen, all read from
+// the sdk's PostQuantumIdentityViewController (SdkHost::
+// PostQuantumIdentityController): the canonical hash in the forms the sdk gives
+// every app, never the providers' raw keys. Live: while the sheet is open it
+// follows the controller's listener and reads again on each change. The
+// controller is the session's; with none the sheet says so rather than showing
+// an empty list that would read as "no providers".
 class PostQuantumIdentitySheet
     : public std::enable_shared_from_this<PostQuantumIdentitySheet> {
  public:
@@ -459,15 +665,26 @@ class PostQuantumIdentitySheet
  private:
   explicit PostQuantumIdentitySheet(SdkHost& sdk) : sdk_(sdk) {}
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
-  // Three DeviceRemote RPCs; runs them off the UI thread (see the definition).
+  // The controller's reads are DeviceRemote rpcs; runs them off the UI thread
+  // (see the definition), the first time and on each change it tells.
   winrt::fire_and_forget Load();
-  // The UI half of Load, run back on the UI thread with what the RPCs returned.
-  void ApplyIdentity(bool failed, std::string const& hash, std::vector<uint8_t> const& key,
-                     std::optional<urnet::ProviderIdentityList> const& providers);
+  // The UI half of Load, run back on the UI thread with what the reads
+  // returned: this device's row, nullopt without a key, its identicon png
+  // (empty until the controller rendered it), and the providers'.
+  void ApplyIdentity(bool failed, std::optional<ProviderIdentityRow> const& own,
+                     std::vector<uint8_t> const& ownIdenticonPng,
+                     std::vector<ProviderIdentityRow> const& providers);
   // PNG bytes -> BitmapImage is async at every step; see the definition.
   winrt::fire_and_forget SetIdenticon(std::vector<uint8_t> png);
 
   SdkHost& sdk_;
+  // the controller's listener while the sheet is open, which makes it live;
+  // the sheet's owner drops the sheet as it closes, and the subscription with it
+  std::optional<urnet::Sub> identitySub_;
+  // a read has been shown, so a later one replaces it without "Loading"
+  bool loaded_ = false;
+  // the identicon drawn, so an unchanged key is not decoded again
+  std::string identiconHash_;
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock hashText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Image identicon_{nullptr};
@@ -485,6 +702,15 @@ class PostQuantumIdentitySheet
 // the pattern the store's own string names ("Type your network name to
 // confirm"): the primary stays disabled until the typed text matches the network
 // name exactly.
+//
+// A subscription keeps billing after its account is deleted (owner 2026-12-08:
+// "Restore re-links + warn on delete"), so before the confirmation the sheet
+// draws the sdk's AccountDeletionViewController, opened on the session's Api
+// with the sheet and closed with it: the primary waits while it checks, a
+// failed check shows the general caution, and each subscription that will
+// bill the network again shows when it renews, whether deleting the account
+// cancels it (the App Store's never), and a Cancel subscription link to the
+// page the controller gives (a Stripe billing portal is made on click).
 class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountSheet> {
  public:
   // Takes NO network name. The sheet reads it itself, from the session that is
@@ -500,6 +726,8 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   // freshness rather than trusting a caller.
   static std::shared_ptr<DeleteAccountSheet> Create(
       winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk);
+  // closes the subscriptions' controller
+  ~DeleteAccountSheet();
 
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog Dialog() const { return dialog_; }
   // The network's one-tap Bittensor key isn't backed up, and the user chose
@@ -513,6 +741,12 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   void ApplyName(rows::FieldState state, std::string const& name);
   void UpdateGate();
   void Submit();
+  // the subscriptions' warning: the sdk's controller, opened with the sheet
+  void OpenSubscriptions();
+  void CloseSubscriptions();
+  void ApplySubscriptions(urnet::AccountDeletionSnapshot const& snapshot);
+  void OpenCancelPage(std::string store);
+  winrt::fire_and_forget LaunchCancelPage(std::string url);
 
   SdkHost& sdk_;
   // Empty until a fresh read of THIS session's network name lands. The gate
@@ -526,6 +760,46 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   // the network the sheet opened over, whose one-tap key goes with the account
   std::string networkId_;
   bool backUpFirstChosen_ = false;
+  // the sdk's AccountDeletionViewController and its listener while the sheet shows
+  std::optional<urnet::AccountDeletionViewController> deletionVc_;
+  std::optional<urnet::Sub> deletionSub_;
+  // the controller checks: the primary waits
+  bool checking_ = false;
+  // a cancel page is on its way
+  bool openingPage_ = false;
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel subscriptionPanel_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock pageError_{nullptr};
+};
+
+// ---- Release notes (the App version row in About) --------------------------
+//
+// The release note the app bundles (Assets/ReleaseNotes.json beside the exe,
+// generated by the localization store; ReleaseNotes.h reads it), as every app
+// shows it (the store's README, "Release notes"): titled release_notes, the
+// note's title, the running build's version with the note's date (MetaLine;
+// owner 2026-11-19), its intro, then each section's heading over its bullets,
+// in the UI language or en and in that language's direction. Read-only, so its
+// Close button is its one control.
+class ReleaseNotesSheet : public std::enable_shared_from_this<ReleaseNotesSheet> {
+ public:
+  // The bundled note, read once (UI thread); null when the file is missing or
+  // is not the note's shape, and the App version row then opens nothing.
+  static releasenotes::Note const* Bundled();
+
+  // `version` is the running build's version, exactly the string the App
+  // version row that opens the sheet shows.
+  static std::shared_ptr<ReleaseNotesSheet> Create(
+      winrt::Microsoft::UI::Xaml::XamlRoot const& root, releasenotes::Note const& note,
+      std::string const& version);
+
+  winrt::Microsoft::UI::Xaml::Controls::ContentDialog Dialog() const { return dialog_; }
+
+ private:
+  ReleaseNotesSheet() = default;
+  void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root, releasenotes::Note const& note,
+             std::string const& version);
+
+  winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
 };
 
 }  // namespace urnw

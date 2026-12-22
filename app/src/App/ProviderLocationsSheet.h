@@ -79,7 +79,8 @@ class ProviderLocationsSheet : public std::enable_shared_from_this<ProviderLocat
   // Re-read the selection from the SDK view controller (which owns it and
   // drops one whose provider left the window) and re-render. Called on the UI
   // thread from SdkHost's signal-only selection handler -- a wheel step lands
-  // through here.
+  // through here, and so does the selection a removal hands on, which SdkHost
+  // makes off this thread.
   void RefreshSelection();
 
  private:
@@ -91,7 +92,8 @@ class ProviderLocationsSheet : public std::enable_shared_from_this<ProviderLocat
   void Select(std::string clientId);
   void Remove(const std::string& clientId);
   // connect to the row's provider alone (SdkHost::Connect) and close the sheet
-  void StayOnExit(const ProviderLocationRow& row);
+  // connects to the SDK's stay location for the provider's row
+  void StayOnExit(const std::string& clientId);
   void CopyClientId(const std::string& clientId);
   void CopyExtenderAddress(const std::string& ip);
   winrt::Microsoft::UI::Xaml::Controls::Grid MakeProviderRow(const ProviderLocationRow& row);
@@ -115,9 +117,6 @@ class ProviderLocationsSheet : public std::enable_shared_from_this<ProviderLocat
   std::map<std::string, const ProviderIdentityRow*> identityByClientId_;
   IdenticonCache identiconCache_;
   std::string selectedClientId_;
-  // the client id of the current location when it is a client id location (a
-  // stayed exit or a network peer), else empty; read from the SDK each Render
-  std::string stayingClientId_;
   // the selection the list has already been scrolled to, so a re-render for
   // some other reason (a duration tick, an identity badge) does not scroll
   std::string scrolledToClientId_;

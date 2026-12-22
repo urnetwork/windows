@@ -14,6 +14,12 @@ CryptoInvoiceStore& CryptoInvoice() { return urnw::App().cryptoInvoice(); }
 UpdateChecker& Updates() { return urnw::App().updates(); }
 bool SlowInternetNotify() { return urnw::App().SlowInternetNotify(); }
 void SetSlowInternetNotify(bool on) { urnw::App().SetSlowInternetNotify(on); }
+bool TrialReminderOn() { return urnw::App().TrialReminderOn(); }
+void SetTrialReminderOn(bool on) { urnw::App().SetTrialReminderOn(on); }
+bool DataPlanAlertsOn() { return urnw::App().DataPlanAlertsOn(); }
+void SetDataPlanAlertsOn(bool on) { urnw::App().SetDataPlanAlertsOn(on); }
+bool ConnectionRemindersEnabled() { return urnw::App().ConnectionRemindersEnabled(); }
+void SetConnectionRemindersEnabled(bool on) { urnw::App().SetConnectionRemindersEnabled(on); }
 bool PostBittensorKeyReminder() { return urnw::App().PostBittensorKeyReminder(); }
 
 // The miss test IS the equality: Localized() returns the key id itself when the
@@ -34,15 +40,6 @@ std::string TrimWhitespace(std::string const& value) {
   if (begin == std::string::npos) return "";
   const auto end = value.find_last_not_of(" \t\r\n");
   return value.substr(begin, end - begin + 1);
-}
-
-bool LooksLikeUserAuth(std::string const& value) {
-  if (value.find('@') != std::string::npos) return value.size() >= 3;
-  size_t digits = 0;
-  for (char c : value) {
-    if (c >= '0' && c <= '9') ++digits;
-  }
-  return digits >= 7;
 }
 
 winrt::hstring Upper(winrt::hstring const& text) {

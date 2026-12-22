@@ -20,7 +20,9 @@
 #include "MainWindow.xaml.h"
 #include "PageContext.h"
 #include "SheetFit.h"
+#include "SnPayoutPresentation.h"  // the claim sheet's total
 #include "Strings.h"
+#include "Theme.h"
 #include "UrColors.h"
 #include "UrComponents.h"
 
@@ -78,7 +80,7 @@ FontIcon Glyph(wchar_t const* glyph, double size, Brush const& brush) {
 }
 
 // A notice in a tinted box: an icon or a spinner, then its content.
-Border Notice(winrt::Windows::UI::Color tint, wchar_t const* glyph, bool spinner, UIElement const& content) {
+Border Notice(colors::ThemeColor tint, wchar_t const* glyph, bool spinner, UIElement const& content) {
   Grid grid;
   grid.ColumnSpacing(10);
   ColumnDefinition lead;
@@ -124,27 +126,29 @@ Button SheetButton(hstring const& text, bool accent) {
 // The destructive action: coral with dark text for contrast (white on coral is
 // 2.8:1, dark 6.8:1), or a coral outline where it sits beside the safe choice.
 // The template's own states read these resources first, so hover and press
-// stay coral.
+// stay coral. Light theme: the fill is the danger red under white words, the
+// outline keeps the coral edge with words in the text-grade red.
 void MakeCoral(Button const& button, bool filled) {
   auto resources = button.Resources();
-  auto put = [&resources](wchar_t const* key, winrt::Windows::UI::Color const& color) {
-    resources.Insert(winrt::box_value(hstring{key}), SolidColorBrush(color));
+  // the tokens' live brushes, so every state follows the theme
+  auto put = [&resources](wchar_t const* key, colors::ThemeColor const& color) {
+    resources.Insert(winrt::box_value(hstring{key}), colors::MakeBrush(color));
   };
-  const auto coral = colors::kUrCoral;
-  const auto clear = winrt::Windows::UI::Color{0, 0, 0, 0};
-  const auto ink = filled ? colors::kInverseText : coral;
-  put(L"ButtonBackground", filled ? coral : clear);
-  put(L"ButtonBackgroundPointerOver", filled ? colors::WithAlpha(coral, 0xE0) : colors::WithAlpha(coral, 0x1F));
-  put(L"ButtonBackgroundPressed", filled ? colors::WithAlpha(coral, 0xC0) : colors::WithAlpha(coral, 0x33));
-  put(L"ButtonBackgroundDisabled", filled ? colors::WithAlpha(coral, 0x66) : clear);
+  const colors::ThemeColor edge = filled ? colors::kDangerFill : colors::kUrCoral;
+  const colors::ThemeColor ink = filled ? colors::kOnStatusFill : colors::kErrorText;
+  const colors::ThemeColor clear{winrt::Windows::UI::Color{0, 0, 0, 0}};
+  put(L"ButtonBackground", filled ? edge : clear);
+  put(L"ButtonBackgroundPointerOver", filled ? colors::WithAlpha(edge, 0xE0) : colors::WithAlpha(edge, 0x1F));
+  put(L"ButtonBackgroundPressed", filled ? colors::WithAlpha(edge, 0xC0) : colors::WithAlpha(edge, 0x33));
+  put(L"ButtonBackgroundDisabled", filled ? colors::WithAlpha(edge, 0x66) : clear);
   put(L"ButtonForeground", ink);
   put(L"ButtonForegroundPointerOver", ink);
   put(L"ButtonForegroundPressed", ink);
   put(L"ButtonForegroundDisabled", colors::WithAlpha(ink, 0x99));
-  put(L"ButtonBorderBrush", coral);
-  put(L"ButtonBorderBrushPointerOver", coral);
-  put(L"ButtonBorderBrushPressed", coral);
-  put(L"ButtonBorderBrushDisabled", colors::WithAlpha(coral, 0x66));
+  put(L"ButtonBorderBrush", edge);
+  put(L"ButtonBorderBrushPointerOver", edge);
+  put(L"ButtonBorderBrushPressed", edge);
+  put(L"ButtonBorderBrushDisabled", colors::WithAlpha(edge, 0x66));
   button.BorderThickness(Thickness{1, 1, 1, 1});
 }
 
@@ -213,6 +217,7 @@ void BittensorKeySheet::Build(XamlRoot const& root) {
   dialog_ = ContentDialog();
   dialog_.XamlRoot(root);
   dialog_.Background(colors::SheetBrush());
+  theme::Track(dialog_);
   content_ = StackPanel();
   content_.Spacing(12);
   content_.MinWidth(sheetfit::Width(root, 480));
@@ -401,9 +406,9 @@ void BittensorKeySheet::BuildMain() {
       keep.Click([weak = weak_from_this()](auto const&, auto const&) {
         auto self = weak.lock();
         if (!self) return;
-        // the sdk hides the words before it asks for two of them
-        self->flow_->confirmKeep();
-        self->Refresh();
+        // the sdk hides the words before it asks for two of them, which it
+        // reads from the store: off this thread (StepOffUi)
+        self->StepOffUi("keep", [](urnet::BittensorLocalKeyFlow& flow) { flow.confirmKeep(); });
       });
       saved.Children().Append(keep);
     }
@@ -475,7 +480,8 @@ UIElement BittensorKeySheet::BuildWords() {
   }
   for (size_t index = 0; index < words.size(); ++index) {
     Border cell;
-    cell.Background(colors::CardBrush());
+    // a card inside the sheet
+    cell.Background(colors::SheetCardBrush());
     cell.CornerRadius(CornerRadiusHelper::FromUniformRadius(6));
     cell.Padding(Thickness{8, 6, 8, 6});
     StackPanel pair;
@@ -530,7 +536,8 @@ UIElement BittensorKeySheet::BuildWords() {
 }
 
 // Tap to reveal: Windows Hello first for a stored key, then the sdk's Reveal,
-// which shows nothing to an answer that isn't authenticated.
+// which shows nothing to an answer that isn't authenticated, and reads a
+// stored key's phrase from its store: off this thread (StepOffUi).
 winrt::fire_and_forget BittensorKeySheet::TapToReveal() {
   auto self = shared_from_this();
   if (authenticating_ || closed_) co_return;
@@ -541,12 +548,24 @@ winrt::fire_and_forget BittensorKeySheet::TapToReveal() {
     authenticating_ = false;
   }
   if (closed_) co_return;
-  try {
-    flow_->reveal(authenticated);
-  } catch (std::exception const& e) {
-    LogWarn("bittensor key: reveal failed: {}", e.what());
-  }
-  Refresh();
+  StepOffUi("reveal", [authenticated](urnet::BittensorLocalKeyFlow& flow) { flow.reveal(authenticated); });
+}
+
+void BittensorKeySheet::StepOffUi(const char* what,
+                                  std::function<void(urnet::BittensorLocalKeyFlow&)> step) {
+  std::weak_ptr<BittensorKeySheet> weak = weak_from_this();
+  auto queue = queue_;
+  Sdk().PostFileWork("a Bittensor key step", [what, step = std::move(step), flow = flow_, queue, weak] {
+    try {
+      step(*flow);
+    } catch (std::exception const& e) {
+      LogWarn("bittensor key: {} failed: {}", what, e.what());
+    }
+    // the file worker's thread: the sheet is touched on the UI thread only
+    queue.TryEnqueue([weak] {
+      if (auto self = weak.lock()) self->Refresh();
+    });
+  });
 }
 
 // The explicit Copy. The sdk answers only while the words show, so there is no
@@ -632,8 +651,8 @@ void BittensorKeySheet::BuildDeleteExplained() {
     auto self = weak.lock();
     if (!self) return;
     self->deleteExplained_ = false;
-    self->flow_->confirmDelete();
-    self->Refresh();
+    // the two words are read from the store: off this thread (StepOffUi)
+    self->StepOffUi("delete", [](urnet::BittensorLocalKeyFlow& flow) { flow.confirmDelete(); });
   });
   children.Append(proceed);
 }
@@ -764,14 +783,18 @@ void BittensorKeySheet::UpdateCountdown() {
 // ---- ClaimRelaySheet ----------------------------------------------------------------
 
 ClaimRelaySheet::ClaimRelaySheet(std::optional<urnet::SnClaimStatusResult> status, std::string disclaimer,
-                                 ClaimNow claimNow)
-    : status_(std::move(status)), disclaimer_(std::move(disclaimer)), claimNow_(std::move(claimNow)) {}
+                                 ClaimNow claimNow, ReadStatus readStatus)
+    : status_(std::move(status)),
+      disclaimer_(std::move(disclaimer)),
+      claimNow_(std::move(claimNow)),
+      readStatus_(std::move(readStatus)) {}
 
 std::shared_ptr<ClaimRelaySheet> ClaimRelaySheet::Create(XamlRoot const& root,
                                                          std::optional<urnet::SnClaimStatusResult> status,
-                                                         std::string disclaimer, ClaimNow claimNow) {
-  auto sheet = std::shared_ptr<ClaimRelaySheet>(
-      new ClaimRelaySheet(std::move(status), std::move(disclaimer), std::move(claimNow)));
+                                                         std::string disclaimer, ClaimNow claimNow,
+                                                         ReadStatus readStatus) {
+  auto sheet = std::shared_ptr<ClaimRelaySheet>(new ClaimRelaySheet(
+      std::move(status), std::move(disclaimer), std::move(claimNow), std::move(readStatus)));
   sheet->Build(root);
   return sheet;
 }
@@ -782,6 +805,7 @@ void ClaimRelaySheet::Build(XamlRoot const& root) {
   dialog_.Title(winrt::box_value(Loc("claim_alpha_title")));
   dialog_.CloseButtonText(Loc("close"));
   dialog_.Background(colors::SheetBrush());
+  theme::Track(dialog_);
 
   StackPanel content;
   content.Spacing(12);
@@ -793,15 +817,24 @@ void ClaimRelaySheet::Build(XamlRoot const& root) {
     // the balances could not be read: unavailable, never zero
     content.Children().Append(MakeText(Loc("sn_ledger_unavailable"), 22, colors::MutedBrush()));
   } else {
-    StackPanel figure;
-    figure.Spacing(2);
-    figure.Children().Append(MakeText(Loc("sn_ledger_claimable"), 12, colors::MutedBrush()));
-    figure.Children().Append(MakeText(hstring{FormatAlphaRao(status_->claimable_rao)}, 28, colors::TextBrush()));
-    content.Children().Append(figure);
     const std::string coldkey = status_->coldkey_ss58.value_or(std::string());
+    // the figure sums the coldkey's pools it could read: with none of them
+    // read there is no sum, and the unavailable rows say so, never a zero
+    if (snpayout::RelayTotalKnown(snpayout::RelayAccountsFrom(*status_), coldkey,
+                                  snpayout::UnavailablePoolsFrom(status_->unavailable_pools))) {
+      StackPanel figure;
+      figure.Spacing(2);
+      figure.Children().Append(MakeText(Loc("sn_ledger_claimable"), 12, colors::MutedBrush()));
+      figure.Children().Append(MakeText(hstring{FormatAlphaRao(status_->claimable_rao)}, 28, colors::TextBrush()));
+      content.Children().Append(figure);
+    }
     if (!coldkey.empty()) {
       content.Children().Append(Line(hstring{urnw::Format("sn_claim_relay_lands_on", ShortAddress(coldkey))}));
     }
+    // a row per account under the figure, a lone one too (Android's sheet):
+    // capture the flag's beside the provider pool's, each one's status, Below
+    // the claim minimum among them, and a pool it could not read, never as a zero
+    if (auto rows = btkeyviews::MakeRelayPoolRows(*status_)) content.Children().Append(rows);
     StackPanel section;
     section.Spacing(8);
     btkeyviews::DrawRelaySection(section, *status_, /*inSheet=*/true, nullptr, nullptr);
@@ -833,22 +866,25 @@ void ClaimRelaySheet::ApplyState() {
   const urnet::SnClaimStatusResult& status = *status_;
   switch (outcome_) {
     case Outcome::Requested: {
-      children.Append(Line(Loc("sn_claim_relay_requested")));
+      // the queued note, with when the next Claim now opens (the relay's period)
+      children.Append(Line(btkeyviews::ClaimNowNoteText(btkey::ClaimNowNote::Requested, status.claim_now_period_days,
+                                                        status.transfer_floor_tao_rao, 0)));
       auto queued = SheetButton(Loc("sn_claim_relay_queued_button"), /*accent=*/true);
       queued.IsEnabled(false);
       children.Append(queued);
       break;
     }
     case Outcome::Refused: {
+      // a tap already queued reads as queued, with the relay's period
       const hstring note = btkeyviews::ClaimNowNoteText(
           btkey::ClaimNowNoteFor(false, 0, refusedReason_, status.transfer_floor_tao_rao, refusedNextAtMillis_,
                                  /*inSheet=*/true),
-          0, status.transfer_floor_tao_rao, refusedNextAtMillis_);
+          status.claim_now_period_days, status.transfer_floor_tao_rao, refusedNextAtMillis_);
       if (!note.empty()) children.Append(Muted(note));
       break;
     }
     case Outcome::Failed:
-      children.Append(Danger(hstring{Widen(failure_)}));
+      children.Append(Danger(failure_.text.empty() ? Loc(failure_.key) : hstring{Widen(failure_.text)}));
       break;
     case Outcome::None:
       if (status.shows_claimed) {
@@ -877,6 +913,8 @@ void ClaimRelaySheet::ApplyState() {
           if (auto self = weak.lock()) self->StartClaimNow();
         });
         children.Append(claim);
+        // "Still working" under Claim now while the claim runs long
+        if (claiming_) children.Append(stillWorking_.Line());
         const hstring note = btkeyviews::ClaimNowNoteText(
             btkey::ClaimNowNoteFor(status.claim_now_available, status.claim_now_period_days,
                                    status.claim_now_reason.value_or(std::string()), status.transfer_floor_tao_rao,
@@ -909,20 +947,26 @@ void ClaimRelaySheet::StartClaimNow() {
   if (claiming_ || !status_ || !status_->claim_now_available || !claimNow_) return;
   claiming_ = true;
   ApplyState();
+  // the claim is keyed: the sdk retries it for up to a minute, and the sheet
+  // says it is still working after a while (owner decision 8); started before
+  // the call, which answers at once without a device
+  stillWorking_.Start();
   claimNow_(status_->coldkey_ss58.value_or(std::string()),
-            [weak = weak_from_this()](std::optional<urnet::SnClaimNowResult> result, std::string error) {
+            [weak = weak_from_this()](std::optional<urnet::SnClaimNowResult> result, std::string errorKind) {
               auto self = weak.lock();
               if (!self) return;
               self->claiming_ = false;
+              self->stillWorking_.Stop();
               self->answered_ = true;
-              if (!error.empty() || !result) {
+              if (!errorKind.empty() || !result) {
+                // the call failed: its kind reads as the sdk's code of that kind
                 self->outcome_ = Outcome::Failed;
-                self->failure_ = error.empty() ? Narrow(std::wstring_view{Loc("something_went_wrong")}) : error;
+                self->failure_ = btkey::ClaimNowFailureFor(btkey::ClaimNowError{.code = errorKind});
               } else if (result->error) {
                 self->outcome_ = Outcome::Failed;
-                self->failure_ = result->error->message.empty()
-                                     ? Narrow(std::wstring_view{Loc("something_went_wrong")})
-                                     : result->error->message;
+                self->failure_ = btkey::ClaimNowFailureFor(
+                    btkey::ClaimNowError{.code = result->error->code.value_or(std::string()),
+                                         .message = result->error->message});
               } else if (result->requested) {
                 self->outcome_ = Outcome::Requested;
               } else {
@@ -931,7 +975,47 @@ void ClaimRelaySheet::StartClaimNow() {
                 self->refusedNextAtMillis_ = result->next_at_millis.value_or(0);
               }
               self->ApplyState();
+              self->Recheck();
             });
+}
+
+void ClaimRelaySheet::Recheck() {
+  if (outcome_ != Outcome::Failed || failure_.recheck == btkey::ClaimNowRecheck::None || !readStatus_) {
+    return;
+  }
+  if (failure_.recheck == btkey::ClaimNowRecheck::Now) {
+    ReadStatusAgain();
+    return;
+  }
+  // a first copy of the claim may still run: read once it has had the
+  // in-progress wait (ApiErrorKind.h RetryGateSettings)
+  if (!recheckTimer_) {
+    recheckTimer_ = dialog_.DispatcherQueue().CreateTimer();
+    recheckTimer_.IsRepeating(false);
+    recheckTimer_.Tick([weak = weak_from_this()](auto const&, auto const&) {
+      if (auto self = weak.lock()) self->ReadStatusAgain();
+    });
+  }
+  recheckTimer_.Stop();
+  recheckTimer_.Interval(
+      std::chrono::milliseconds(apierror::DefaultRetryGateSettings().inProgressWaitMillis));
+  recheckTimer_.Start();
+}
+
+void ClaimRelaySheet::ReadStatusAgain() {
+  if (!readStatus_) return;
+  readStatus_([weak = weak_from_this()](std::optional<urnet::SnClaimStatusResult> status) {
+    auto self = weak.lock();
+    // another tap meanwhile owns the sheet's state
+    if (!self || self->claiming_ || self->outcome_ != Outcome::Failed) return;
+    // a status that can't be read leaves the line: still couldn't confirm
+    if (!status || status->error) return;
+    // the claim as the status has it now: queued (its note), claimed, or
+    // Claim now again, which is safe: the server keeps one claim of a repeat
+    self->status_ = std::move(status);
+    self->outcome_ = Outcome::None;
+    self->ApplyState();
+  });
 }
 
 // ---- the dialogs ----------------------------------------------------------------------
@@ -944,6 +1028,7 @@ winrt::Windows::Foundation::IAsyncOperation<bool> ConfirmReplacePayoutWallet(
   ContentDialog dialog;
   dialog.XamlRoot(window->Content().XamlRoot());
   dialog.Background(colors::SheetBrush());
+  theme::Track(dialog);
   dialog.Title(winrt::box_value(Loc("bittensor_key_replace_title")));
   TextBlock message;
   message.Text(hstring{urnw::Format("bittensor_key_replace_message_2", ShortAddress(oldAddress))});
@@ -978,6 +1063,7 @@ winrt::fire_and_forget RequestSignOut(winrt::com_ptr<winrt::URnetwork::implement
   ContentDialog dialog;
   dialog.XamlRoot(window->Content().XamlRoot());
   dialog.Background(colors::SheetBrush());
+  theme::Track(dialog);
   dialog.Title(winrt::box_value(Loc("bittensor_key_sign_out_title_2")));
   TextBlock message;
   message.Text(Loc("bittensor_key_sign_out_message_2"));

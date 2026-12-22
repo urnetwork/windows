@@ -461,7 +461,7 @@ func TestResetExtendersAppWiring(t *testing.T) {
 	provideRequireOrder(t, "AccountPage::ResetExtenders", reset,
 		"co_await winrt::resume_background();", "const bool reset = sdk->ResetExtenders();")
 	provideRequireOrder(t, "AccountPage::ResetExtenders", reset,
-		"const bool reset = sdk->ResetExtenders();", "reading = ReadExtenderForm(*controller, *sdk);")
+		"const bool reset = sdk->ResetExtenders();", "reading = ReadExtenderForm(*controller);")
 	done := sourceBetween(t, "AccountPage::ResetExtenders", reset, "queue.TryEnqueue(", "")
 	provideRequireOrder(t, "the reset's completion", done, "page.savingExtender_ = false;",
 		"page.ApplyExtenderForm(")
@@ -472,10 +472,10 @@ func TestResetExtendersAppWiring(t *testing.T) {
 	// a load and the reload after a reset read the form one way
 	load := definitionBody(t, "AccountPage.cpp", page,
 		"winrt::fire_and_forget AccountPage::LoadExtenderSettings()")
-	provideRequire(t, "LoadExtenderSettings", load, "ReadExtenderForm(*controller, *sdk)")
+	provideRequire(t, "LoadExtenderSettings", load, "ReadExtenderForm(*controller)")
 	read := definitionBody(t, "AccountPage.cpp", page, "ExtenderFormReading ReadExtenderForm(")
 	provideRequire(t, "ReadExtenderForm", read, "ExtenderSettingsViewOf(*settings)",
-		"ExtenderSettingsFormFor(view)", "sdk.CurrentNetExtender()")
+		"ExtenderSettingsFormFor(view)", "controller.getPrivateExtender()")
 }
 
 // A reset the service refused as busy goes again once (Common/ExtenderReset.h):

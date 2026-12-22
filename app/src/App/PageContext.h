@@ -41,6 +41,20 @@ UpdateChecker& Updates();
 // preference, kept by AppController (SlowInternetNotify).
 bool SlowInternetNotify();
 void SetSlowInternetNotify(bool on);
+// Settings > General's "Trial reminder": whether the app posts the free
+// trial's reminder, kept by AppController (TrialReminderOn).
+bool TrialReminderOn();
+void SetTrialReminderOn(bool on);
+// Settings > General's "Data and plan alerts" (DataPlanAlerts.h): whether the
+// tray posts the low data and Pro ending notifications, kept by AppController
+// (DataPlanAlertsOn). The notices in the window show either way.
+bool DataPlanAlertsOn();
+void SetDataPlanAlertsOn(bool on);
+// Settings > General's "Connection reminders": the in-app re-engagement's
+// switch, the sdk's, on unless the user turned it off; a change reschedules
+// the reminders (AppController::SetConnectionRemindersEnabled).
+bool ConnectionRemindersEnabled();
+void SetConnectionRemindersEnabled(bool on);
 // The one-tap Bittensor key's one reminder, as the tray's notification, whose
 // click opens Earnings with the Key screen (AppController). True once it went
 // out.
@@ -80,10 +94,6 @@ winrt::hstring Adv(std::string_view key, const wchar_t* english);
 std::wstring AdvW(std::string_view key, const wchar_t* english);
 
 std::string TrimWhitespace(std::string const& value);
-
-// a user auth is an email or a phone number (light shape check; the server is
-// the real validator — macOS ValidationUtils parity in spirit)
-bool LooksLikeUserAuth(std::string const& value);
 
 // `text` in capitals for a chip or a kicker, cased for the user's language
 // (LCMapStringEx with linguistic casing). std::towupper maps ASCII only in the C

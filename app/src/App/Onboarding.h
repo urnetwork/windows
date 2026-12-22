@@ -28,6 +28,7 @@
 
 #include <winrt/Microsoft.UI.Dispatching.h>
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
+#include <winrt/Microsoft.UI.Xaml.Media.h>
 #include <winrt/Microsoft.UI.Xaml.Media.Animation.h>
 #include <winrt/Microsoft.UI.Xaml.Shapes.h>
 
@@ -37,6 +38,7 @@
 #include "PlanPicker.h"
 #include "ReferralCard.h"
 #include "SubscriptionBalance.h"
+#include "Theme.h"
 
 namespace urnw {
 
@@ -63,6 +65,10 @@ class Onboarding : public std::enable_shared_from_this<Onboarding> {
   // The urnetwork://onboarding/offer destination: the offer page on its own
   // (no earlier pages; the page's link is the way out).
   void ShowOffer();
+  // The offer page on its own, opened from elsewhere: a free network out of
+  // data (DataPlanAlerts.h, D2). `paywallEntryPoint` and `offerSurface` name
+  // the opening in its paywall.shown and offer.screen.shown.
+  void ShowOffer(std::string paywallEntryPoint, std::string offerSurface);
   void Hide();
   bool Visible() const { return visible_; }
 
@@ -77,6 +83,8 @@ class Onboarding : public std::enable_shared_from_this<Onboarding> {
   int StepCount() const { return OnboardingStepCount(offerEnabled_); }
 
   void Build();
+  // draws again what does not follow the theme by itself: the walker's glow
+  void ApplyTheme();
   void ShowStep(int step);
   void Skip();
   void ApplyTopBar();
@@ -85,6 +93,10 @@ class Onboarding : public std::enable_shared_from_this<Onboarding> {
   void ApplyPrices();
   // POST /onboarding/offer/issue from the plan page (once per showing)
   void IssueOffer();
+  // The welcome offer decision, recorded once per showing in every arm as
+  // soon as the balance has loaded (offer.screen.eligible), keyed on the
+  // balance, never on whether the offer shows, so neither arm records it later
+  void RecordOfferDecision();
   void StartCheckout(bool yearly);
   int64_t StepElapsedMs() const;
 
@@ -130,7 +142,16 @@ class Onboarding : public std::enable_shared_from_this<Onboarding> {
   bool offerEnabled_ = true;      // not the offer.in_app holdout
   bool offerIssued_ = false;      // the issue call went out this showing
   bool introOfferShown_ = false;  // offer.screen.shown(intro_step) emitted
+  // paywall.shown went out for this presentation's plan page, offer page
+  bool planPaywallShown_ = false;
+  bool offerPaywallShown_ = false;
   bool standalone_ = false;       // ShowOffer: the offer page alone
+  // where the page alone was opened from (ShowOffer): its paywall.shown entry
+  // point and its offer.screen.shown surface
+  std::string standaloneEntryPoint_;
+  std::string standaloneSurface_;
+  // offer.screen.eligible(intro_step) sent this showing
+  bool offerDecisionRecorded_ = false;
   std::chrono::steady_clock::time_point stepShownAt_{};
 
   // top bar
@@ -152,6 +173,8 @@ class Onboarding : public std::enable_shared_from_this<Onboarding> {
   winrt::Microsoft::UI::Xaml::Controls::Canvas walkerCanvas_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Grid walker_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Image walkerImage_{nullptr};
+  // the walker's glow, whose stops ApplyTheme colors
+  winrt::Microsoft::UI::Xaml::Media::RadialGradientBrush walkerGlow_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Border heroSlot_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Image routeConnector_{nullptr};
   winrt::Microsoft::UI::Xaml::Media::Animation::Storyboard trip_{nullptr};
@@ -197,6 +220,9 @@ class Onboarding : public std::enable_shared_from_this<Onboarding> {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock offerFinePrint_{nullptr};
   std::string method_ = cryptopay::kMethodCard;  // the selection
   std::string wantedMethod_;  // picked here; "" until then (the remembered one)
+
+  // ApplyTheme at each change of theme, for as long as the flow lives
+  theme::Subscription themeChanged_;
 };
 
 }  // namespace urnw

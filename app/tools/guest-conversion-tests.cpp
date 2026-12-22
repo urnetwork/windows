@@ -80,7 +80,7 @@ void RefreshedLegacyGuestIsStillAGuest() {
 void ConversionAddsAndVerifiesOnTheSameNetwork() {
   FakeSession session;
   GuestConversion conversion(session);
-  conversion.SubmitSignIn("  guest@example.com ", "correct horse battery");
+  conversion.SubmitSignIn("  guest@example.com ", "correct horse battery", true);
   Expect("adding", conversion.Step() == GuestConversionStep::AddingSignIn);
   session.AnswerAdd();
   Expect("code step", conversion.Step() == GuestConversionStep::EnterCode);
@@ -105,7 +105,7 @@ void AddFailureStaysOnTheSignInStep() {
   FakeSession session;
   GuestConversion conversion(session);
   session.addError = "User auth already exists.";
-  conversion.SubmitSignIn("guest@example.com", "correct horse battery");
+  conversion.SubmitSignIn("guest@example.com", "correct horse battery", true);
   session.AnswerAdd();
   Expect("add failure: sign-in step", conversion.Step() == GuestConversionStep::EnterSignIn);
   Expect("add failure: message", conversion.Error() == "User auth already exists.");
@@ -115,7 +115,7 @@ void AddFailureStaysOnTheSignInStep() {
 void WrongCodeStaysOnTheCodeStep() {
   FakeSession session;
   GuestConversion conversion(session);
-  conversion.SubmitSignIn("guest@example.com", "correct horse battery");
+  conversion.SubmitSignIn("guest@example.com", "correct horse battery", true);
   session.AnswerAdd();
   session.verifyError = "Invalid code.";
   conversion.SubmitCode("000000");
@@ -126,15 +126,15 @@ void WrongCodeStaysOnTheCodeStep() {
 void ShortPasswordIsNotSubmitted() {
   FakeSession session;
   GuestConversion conversion(session);
-  conversion.SubmitSignIn("guest@example.com", "short");
-  conversion.SubmitSignIn("   ", "correct horse battery");
+  conversion.SubmitSignIn("guest@example.com", "short", false);
+  conversion.SubmitSignIn("   ", "correct horse battery", true);
   Expect("invalid sign-in: nothing sent", session.calls.empty());
 }
 
 void AnswerAfterResetIsDropped() {
   FakeSession session;
   GuestConversion conversion(session);
-  conversion.SubmitSignIn("guest@example.com", "correct horse battery");
+  conversion.SubmitSignIn("guest@example.com", "correct horse battery", true);
   conversion.Reset();  // the sheet was closed and reopened
   session.AnswerAdd();
   Expect("late answer: still on sign-in", conversion.Step() == GuestConversionStep::EnterSignIn);
@@ -156,7 +156,7 @@ void AddedSignInIsNotDoneUntilVerified() {
   FakeSession session;
   const Clock::time_point start{};
   GuestConversion conversion(session, [start] { return start; });
-  conversion.SubmitSignIn("user@example.com", "correct horse battery");
+  conversion.SubmitSignIn("user@example.com", "correct horse battery", true);
   session.AnswerAdd();
   Expect("added: code step", conversion.Step() == GuestConversionStep::EnterCode);
   Expect("added: one code sent", CountSends(session.calls) == 1);
@@ -177,7 +177,7 @@ void ResendWaitsOutTheRateLimit() {
   session.sendNotice = urnw::VerifySendNoticeFor(false, std::string(urnw::kVerifySendErrorCodeRateLimited),
                                                  "rate limited", 120);
   GuestConversion conversion(session, [&now] { return now; });
-  conversion.SubmitSignIn("user@example.com", "correct horse battery");
+  conversion.SubmitSignIn("user@example.com", "correct horse battery", true);
   session.AnswerAdd();
   Expect("rate limit: one send", CountSends(session.calls) == 1);
   Expect("rate limit: cooling down", conversion.CoolingDown());
@@ -213,7 +213,7 @@ void SendErrorsAreShownAndResendStaysAvailable() {
       false, std::string(urnw::kVerifySendErrorCodeSendFailed), std::string(), 0);
   const Clock::time_point start{};
   GuestConversion conversion(session, [start] { return start; });
-  conversion.SubmitSignIn("user@example.com", "correct horse battery");
+  conversion.SubmitSignIn("user@example.com", "correct horse battery", true);
   session.AnswerAdd();
   auto shown = conversion.ShownNotice();
   Expect("send failed: shown", shown && shown->kind == VerifySendNoticeKind::SendFailed);
@@ -241,7 +241,7 @@ void ResetClearsTheCooldown() {
       false, std::string(urnw::kVerifySendErrorCodeRateLimited), std::string(), 600);
   const Clock::time_point start{};
   GuestConversion conversion(session, [start] { return start; });
-  conversion.SubmitSignIn("user@example.com", "correct horse battery");
+  conversion.SubmitSignIn("user@example.com", "correct horse battery", true);
   session.AnswerAdd();
   Expect("reset: cooling down first", conversion.CoolingDown());
   conversion.Reset();

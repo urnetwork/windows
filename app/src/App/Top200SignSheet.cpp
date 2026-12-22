@@ -14,6 +14,7 @@
 #include "SdkHost.h"
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
 #include "Strings.h"
+#include "Theme.h"
 #include "UrColors.h"
 
 using namespace winrt;
@@ -105,6 +106,7 @@ void Top200SignSheet::Build(XamlRoot const& root) {
   dialog_.XamlRoot(root);
   dialog_.Title(winrt::box_value(Loc("top200_sign_binding")));
   dialog_.Background(colors::SheetBrush());
+  theme::Track(dialog_);
   dialog_.PrimaryButtonText(Loc("top200_sign_action"));
   dialog_.CloseButtonText(Loc("close"));
   dialog_.DefaultButton(ContentDialogButton::None);

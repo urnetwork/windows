@@ -70,7 +70,7 @@ func TestDataInfoEntryPoints(t *testing.T) {
 	if count := strings.Count(window, "upgradeForBlockedConnect_ = true;"); count != 1 {
 		t.Errorf("MainWindow.xaml.cpp sets the blocked-connect mark %d times, want once", count)
 	}
-	show := definitionBody(t, "MainWindow.xaml.cpp", window, "winrt::fire_and_forget MainWindow::ShowUpgradeSheet()")
+	show := definitionBody(t, "MainWindow.xaml.cpp", window, "winrt::fire_and_forget MainWindow::ShowUpgradeSheet(std::string entryPoint, std::string feature)")
 	decide := strings.Index(show, "urnw::datainfo::UpgradeShowsFreeRefresh(upgradeForBlockedConnect_, balance_.isPro)")
 	if decide < 0 {
 		t.Fatal("ShowUpgradeSheet no longer decides the refresh line with UpgradeShowsFreeRefresh")

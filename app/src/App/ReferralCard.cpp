@@ -12,6 +12,7 @@
 #include "SettingsSheets.h"
 #include "Strings.h"
 #include "SubscriptionBalance.h"
+#include "Theme.h"
 #include "UrColors.h"
 
 using namespace winrt;
@@ -32,6 +33,12 @@ using urnw::pages::Upper;
 
 namespace urnw {
 namespace {
+
+// The panel's light-blue lines: dimmed here, as android draws them; whole in
+// the light theme, where a dimmed blue would not read (4.8:1 on the gold wash).
+constexpr colors::ThemeColor kPanelDetailText{{0xD9, 0xD6, 0xE6, 0xF4}, {0xFF, 0x24, 0x57, 0x85}};
+constexpr colors::ThemeColor kPanelNoteText{{0xB3, 0xD6, 0xE6, 0xF4}, {0xFF, 0x24, 0x57, 0x85}};
+constexpr colors::ThemeColor kPanelLabelText{{0x99, 0xD6, 0xE6, 0xF4}, {0xFF, 0x24, 0x57, 0x85}};
 
 // The onboarding flow's text/gold helpers, carried here so the card is
 // self-contained (Onboarding.cpp keeps its own copies for its other pages).
@@ -139,34 +146,46 @@ void ReferralCard::Build(Panel const& host, bool animations) {
   // page alike
   referralPanelHost_ = StackPanel();
   host.Children().Append(referralPanelHost_);
+  // the panel's gradients and glows are drawn once, in the theme's golds: a
+  // change of theme draws the panel again
+  themeSubscription_ = theme::Subscribe([this] {
+    if (!referralPanelHost_) return;
+    referralPanelHost_.Children().Clear();
+    Apply();
+  });
 }
 
 void ReferralCard::Apply() {
   if (!referralPanelHost_) return;
-  const auto terms = Balance().ReferralTerms();
-  const int64_t total = Balance().TotalReferrals();
-  const auto code = Balance().ReferralCode();
-  const std::string codeText = code ? *code : std::string();
-  const ReferralCodeView view = Balance().ReferralView();
-
-  // "n/max" — or, once the code's cap is reached, the sentence that says so
-  const bool capped = 0 < terms.maxReferrals && terms.maxReferrals <= total;
+  // the sdk's referral snapshot, nullopt signed out: the code and its counts
+  // by their load state (the sdk decides it: a failed poll after a read stays
+  // loaded with what was read), and the program's terms
+  const std::optional<urnet::ReferralSnapshot> referral = Balance().Referral();
+  const std::string loadState = referral ? referral->load_state : std::string();
+  const std::string codeText = referral ? referral->referral_code : std::string();
+  const int64_t total = referral ? referral->total_referrals : 0;
+  const int64_t maxReferrals = referral ? referral->max_referrals : 0;
 
   if (codeText == shownReferralCode_ && total == shownReferralTotal_ &&
-      terms.maxReferrals == shownReferralMax_ && view == shownReferralView_ &&
+      maxReferrals == shownReferralMax_ && loadState == shownLoadState_ &&
       referralPanelHost_.Children().Size() != 0) {
     return;
   }
-  shownReferralView_ = view;
+  shownLoadState_ = loadState;
   shownReferralCode_ = codeText;
   shownReferralTotal_ = total;
-  shownReferralMax_ = terms.maxReferrals;
+  shownReferralMax_ = maxReferrals;
   referralPanelHost_.Children().Clear();
 
-  const bool crowned = 0 < total;
+  // the counts show only once they were read: never "0" or "0 / 20" for a
+  // count that was not (loading, or a failed read with nothing shown)
+  const bool loaded = loadState == urnet::ReferralLoadLoaded;
+  const bool crowned = loaded && 0 < total;
 
   Grid panel;
-  auto halo = MakeHalo(colors::kReferralGold, crowned ? 0x66 : 0x4D, 28);
+  // the glow and the wash are the bright gold in both themes; the edges and
+  // the words are the gold as ink
+  auto halo = MakeHalo(colors::kReferralGoldFill, crowned ? 0x66 : 0x4D, 28);
   panel.Children().Append(halo);
 
   Border box;
@@ -179,7 +198,7 @@ void ReferralCard::Apply() {
   Border wash;
   wash.CornerRadius(CornerRadius{19, 19, 19, 19});
   wash.Margin(Thickness{-22, -28, -22, -28});
-  wash.Background(colors::MakeBrush(colors::WithAlpha(colors::kReferralGold, 0x1A)));
+  wash.Background(colors::MakeBrush(colors::WithAlpha(colors::kReferralGoldFill, 0x1A)));
   wash.IsHitTestVisible(false);
   boxContent.Children().Append(wash);
 
@@ -206,14 +225,16 @@ void ReferralCard::Apply() {
   heading.HorizontalAlignment(HorizontalAlignment::Center);
   content.Children().Append(heading);
 
-  auto detail = MakeText(hstring{Format("referral_panel_detail", terms.bonusGibPerDay)}, 14,
-                         colors::MakeBrush(colors::WithAlpha(colors::kUrLightBlue, 0xD9)), true);
-  detail.TextAlignment(TextAlignment::Center);
-  content.Children().Append(detail);
+  // the program's terms: the sdk's display defaults until the server's land
+  if (referral) {
+    auto detail = MakeText(hstring{Format("referral_panel_detail", referral->bonus_gib_per_day)}, 14,
+                           colors::MakeBrush(kPanelDetailText), true);
+    detail.TextAlignment(TextAlignment::Center);
+    content.Children().Append(detail);
+  }
 
-  if (view == ReferralCodeView::Code) {
-    auto label = MakeText(Upper(Loc("your_referral_code")), 11,
-                          colors::MakeBrush(colors::WithAlpha(colors::kUrLightBlue, 0x99)));
+  if (loaded) {
+    auto label = MakeText(Upper(Loc("your_referral_code")), 11, colors::MakeBrush(kPanelLabelText));
     label.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
     label.CharacterSpacing(80);
     label.HorizontalAlignment(HorizontalAlignment::Center);
@@ -248,7 +269,7 @@ void ReferralCard::Apply() {
     copy.CornerRadius(CornerRadius{18, 18, 18, 18});
     copy.Padding(Thickness{16, 8, 16, 8});
     copy.BorderThickness(Thickness{0, 0, 0, 0});
-    copy.Background(GoldGradient(colors::kReferralGoldPale, colors::kReferralGold));
+    copy.Background(GoldGradient(colors::kReferralGoldPaleFill, colors::kReferralGoldFill));
     copy.Foreground(colors::ReferralGoldInkBrush());
     copy.FontWeight(winrt::Windows::UI::Text::FontWeights::Bold());
     // the button from the sender: a handler holding `copy` would own its own
@@ -269,7 +290,7 @@ void ReferralCard::Apply() {
     share.CornerRadius(CornerRadius{22, 22, 22, 22});
     share.Padding(Thickness{0, 12, 0, 12});
     share.BorderThickness(Thickness{0, 0, 0, 0});
-    share.Background(GoldGradient(colors::kReferralGoldPale, colors::kReferralGold));
+    share.Background(GoldGradient(colors::kReferralGoldPaleFill, colors::kReferralGoldFill));
     share.Foreground(colors::ReferralGoldInkBrush());
     share.FontWeight(winrt::Windows::UI::Text::FontWeights::Bold());
     share.Margin(Thickness{0, 6, 0, 0});
@@ -280,11 +301,10 @@ void ReferralCard::Apply() {
       sender.as<Button>().Content(winrt::box_value(Loc("copied")));
     });
     content.Children().Append(share);
-  } else if (view == ReferralCodeView::Unavailable) {
+  } else if (loadState == urnet::ReferralLoadFailed) {
     // the read failed with no code to show: say so, and offer the read again
     // instead of a ring that only a later background poll could end
-    auto failed = MakeText(Loc("load_failed"), 14,
-                           colors::MakeBrush(colors::WithAlpha(colors::kUrLightBlue, 0xD9)), true);
+    auto failed = MakeText(Loc("load_failed"), 14, colors::MakeBrush(kPanelDetailText), true);
     failed.TextAlignment(TextAlignment::Center);
     failed.HorizontalAlignment(HorizontalAlignment::Center);
     failed.Margin(Thickness{0, 12, 0, 0});
@@ -307,10 +327,13 @@ void ReferralCard::Apply() {
   // android ReferralProgressBar: 16 under the share button, a 6px gold track
   // that fills per friend joined out of the code's cap, "joined / cap" 6
   // under it (or the used-up sentence once the cap is reached), 12 to the
-  // status line. The content stack's 6 spacing supplies the rest.
-  {
-    const int64_t cap = std::max<int64_t>(1, terms.maxReferrals);
-    const int64_t joined = std::clamp<int64_t>(total, 0, cap);
+  // status line. The content stack's 6 spacing supplies the rest. The friends
+  // joined are the ones the network is paid for, and the used-up sentence is
+  // the sdk's capped.
+  if (loaded) {
+    const int64_t cap = std::max<int64_t>(1, referral->max_referrals);
+    const int64_t joined = std::clamp<int64_t>(referral->paid_referrals, 0, cap);
+    const bool capped = referral->capped;
     Grid track;
     track.Height(6);
     track.Margin(Thickness{0, 10, 0, 0});
@@ -345,29 +368,28 @@ void ReferralCard::Apply() {
         capped ? Loc("referral_code_capped")
                : hstring{std::to_wstring(joined) + L" / " + std::to_wstring(cap)},
         12,
-        capped ? colors::ReferralGoldLightBrush()
-               : colors::MakeBrush(colors::WithAlpha(colors::kUrLightBlue, 0xB3)),
+        capped ? colors::ReferralGoldLightBrush() : colors::MakeBrush(kPanelNoteText),
         true);
     count.TextAlignment(TextAlignment::Center);
     content.Children().Append(count);
-  }
 
-  TextBlock status;
-  if (crowned) {
-    status.Text(hstring{L"\U0001F451 " + PluralFormat("referral_crowned_congrats", total, total,
-                                                       terms.EarnedGibPerDay(total))});
-    status.Foreground(colors::ReferralGoldLightBrush());
-    status.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
-    status.FontSize(14);
-  } else {
-    status.Text(Loc("referral_panel_none"));
-    status.Foreground(colors::MakeBrush(colors::WithAlpha(colors::kUrLightBlue, 0xB3)));
-    status.FontSize(13);
+    TextBlock status;
+    if (crowned) {
+      status.Text(hstring{L"\U0001F451 " + PluralFormat("referral_crowned_congrats", total, total,
+                                                         referral->earned_gib_per_day)});
+      status.Foreground(colors::ReferralGoldLightBrush());
+      status.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
+      status.FontSize(14);
+    } else {
+      status.Text(Loc("referral_panel_none"));
+      status.Foreground(colors::MakeBrush(kPanelNoteText));
+      status.FontSize(13);
+    }
+    status.TextWrapping(TextWrapping::Wrap);
+    status.TextAlignment(TextAlignment::Center);
+    status.Margin(Thickness{0, 6, 0, 0});
+    content.Children().Append(status);
   }
-  status.TextWrapping(TextWrapping::Wrap);
-  status.TextAlignment(TextAlignment::Center);
-  status.Margin(Thickness{0, 6, 0, 0});
-  content.Children().Append(status);
 
   boxContent.Children().Append(content);
   box.Child(boxContent);

@@ -13,8 +13,12 @@
 #include <winrt/Microsoft.UI.Windowing.h>
 #include <winrt/Microsoft.UI.Xaml.Media.h>
 
+#include <dwmapi.h>
+#pragma comment(lib, "dwmapi.lib")
+
 #include "Log.h"
 #include "Strings.h"  // Narrow
+#include "Theme.h"
 #include "UrColors.h"
 
 namespace winrtx = winrt::Microsoft::UI::Xaml;
@@ -124,7 +128,8 @@ Placement ClampToWorkArea(Placement p) {
 
 // The caption buttons are drawn by the SYSTEM on top of our extended content,
 // so they do not inherit anything from XAML. Left alone they render on the
-// default light-theme plate over a near-black window.
+// default light-theme plate over a near-black window. The colors are the
+// theme's, set again at each change of theme (ApplyNativeShell).
 void ApplyCaptionButtonColors(windowing::AppWindow const& appWindow) {
   if (!windowing::AppWindowTitleBar::IsCustomizationSupported()) {
     LogInfo("shell: title bar customization unsupported - system caption colours kept");
@@ -132,16 +137,33 @@ void ApplyCaptionButtonColors(windowing::AppWindow const& appWindow) {
   }
   auto bar = appWindow.TitleBar();
   const auto transparent = winrt::Windows::UI::Colors::Transparent();
+  // Resolve the active theme colors before WinRT boxes them for the nullable setters.
+  using winrt::Windows::UI::Color;
+  const Color text = urnw::colors::kText;
+  const Color inactiveText = urnw::colors::kTextMuted;
+  const Color hoverBackground = urnw::colors::kCardHover;
+  const Color pressedBackground = urnw::colors::kCardPressed;
   bar.ButtonBackgroundColor(transparent);
   bar.ButtonInactiveBackgroundColor(transparent);
-  bar.ButtonForegroundColor(urnw::colors::kText);
-  bar.ButtonInactiveForegroundColor(urnw::colors::kTextMuted);
+  bar.ButtonForegroundColor(text);
+  bar.ButtonInactiveForegroundColor(inactiveText);
   // the same hover/press steps the card kit uses, so the chrome and the content
   // move together
-  bar.ButtonHoverBackgroundColor(urnw::colors::kCardHover);
-  bar.ButtonHoverForegroundColor(urnw::colors::kText);
-  bar.ButtonPressedBackgroundColor(urnw::colors::kCardPressed);
-  bar.ButtonPressedForegroundColor(urnw::colors::kText);
+  bar.ButtonHoverBackgroundColor(hoverBackground);
+  bar.ButtonHoverForegroundColor(text);
+  bar.ButtonPressedBackgroundColor(pressedBackground);
+  bar.ButtonPressedForegroundColor(text);
+}
+
+// DWMWA_USE_IMMERSIVE_DARK_MODE (Windows 10 20H1 and later; dwmapi.h names it
+// from the 10.0.22000 SDK on). The frame's border and the system menu follow
+// the app's theme rather than Windows's app mode.
+constexpr DWORD kUseImmersiveDarkMode = 20;
+
+void ApplyFrameTheme(HWND hwnd) {
+  const BOOL dark = urnw::colors::LightShown() ? FALSE : TRUE;
+  const HRESULT set = ::DwmSetWindowAttribute(hwnd, kUseImmersiveDarkMode, &dark, sizeof(dark));
+  if (FAILED(set)) LogInfo("shell: the frame kept its mode ({:#x})", static_cast<uint32_t>(set));
 }
 
 }  // namespace
@@ -165,13 +187,13 @@ bool ApplyNativeShell(winrtx::Window const& window, HWND hwnd) {
   // .IsInputActive doing exactly what it is meant to - Mica dims when
   // deactivated, which is why "hover away and it looks normal".
   //
-  // This app is a full-bleed fixed-dark brand surface: RequestedTheme is pinned
-  // Dark and the palette is byte-correct against the other clients. It has no
-  // empty chrome for a backdrop to fill, so Mica could never be decoration
-  // here - only a replacement for the brand colour. The native-shell win the
-  // owner asked for comes from the sizing, the placement persistence, the real
-  // title bar, the caption colours and the control metrics, none of which need
-  // a backdrop. So the root keeps its opaque #101010 from App.xaml.
+  // This app is a full-bleed solid brand surface, dark or light (Theme.h), and
+  // its palette is byte-correct against the other clients. It has no empty
+  // chrome for a backdrop to fill, so Mica could never be decoration here -
+  // only a replacement for the brand colour. The native-shell win the owner
+  // asked for comes from the sizing, the placement persistence, the real title
+  // bar, the caption colours and the control metrics, none of which need a
+  // backdrop. So the root keeps its opaque page colour from App.xaml.
   //
   // Also note the earlier verification gap that let this ship: the session was
   // locked, so only PrintWindow captures were possible, and PrintWindow asks
@@ -189,6 +211,16 @@ bool ApplyNativeShell(winrtx::Window const& window, HWND hwnd) {
   }
 
   ApplyCaptionButtonColors(appWindow);
+  ApplyFrameTheme(hwnd);
+  // ...and again at each change of theme, for as long as the app runs: the
+  // window is made once and only hidden after that.
+  static urnw::theme::Subscription chromeTheme;
+  chromeTheme = urnw::theme::Subscribe([hwnd] {
+    if (!::IsWindow(hwnd)) return;
+    auto id = winrt::Microsoft::UI::GetWindowIdFromWindow(hwnd);
+    if (auto window = windowing::AppWindow::GetFromWindowId(id)) ApplyCaptionButtonColors(window);
+    ApplyFrameTheme(hwnd);
+  });
 
   const double scale = ScaleFor(hwnd);
   const int defaultW = static_cast<int>(kDefaultWidthDips * scale);

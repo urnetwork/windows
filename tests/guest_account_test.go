@@ -174,7 +174,7 @@ func TestLegacyGuestAccountFlow(t *testing.T) {
 
 	window := read("MainWindow.xaml.cpp")
 	for _, signature := range []string{
-		"winrt::fire_and_forget MainWindow::ShowUpgradeSheet()",
+		"winrt::fire_and_forget MainWindow::ShowUpgradeSheet(std::string entryPoint, std::string feature)",
 		"winrt::fire_and_forget MainWindow::ShowUpgradeCheckout(bool yearly)",
 		"void MainWindow::OnOpenUpgrade(",
 	} {
@@ -278,7 +278,7 @@ func TestGuestPurchaseContinuesAfterConversion(t *testing.T) {
 	}
 	window := read("MainWindow.xaml.cpp")
 	for _, signature := range []string{
-		"winrt::fire_and_forget MainWindow::ShowUpgradeSheet()",
+		"winrt::fire_and_forget MainWindow::ShowUpgradeSheet(std::string entryPoint, std::string feature)",
 		"winrt::fire_and_forget MainWindow::ShowUpgradeCheckout(bool yearly)",
 	} {
 		if !strings.Contains(functionBody(window, signature), "DivertGuestToConversion(") {

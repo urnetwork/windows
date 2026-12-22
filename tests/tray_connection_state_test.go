@@ -171,6 +171,16 @@ func TestTrayConnectionStateRejectsConnectedBeforeTheTunnel(t *testing.T) {
 	}, "FAIL connected needs the tunnel up", "connected only with the tunnel up: tunnel starting")
 }
 
+// Without the SDK's no post-quantum exits notice in its place, a start in
+// progress said "Connecting" for as long as the connect page said the notice.
+func TestTrayConnectionStateRejectsConnectingOverNoPostQuantumExits(t *testing.T) {
+	requireTrayStateFailure(t, func(source string) string {
+		return replaceTrayStateOnce(t, source,
+			"    if (facts.postQuantumUnavailable && !facts.connectHeld) {\n      view.status = Status::PostQuantumUnavailable;\n    }\n",
+			"")
+	}, "FAIL no post-quantum exits replaces the attempt", "no post-quantum exits over a start in progress")
+}
+
 // A failed start with nothing else to say read as the app name alone.
 func TestTrayConnectionStateRejectsAFailedStartReadAsIdle(t *testing.T) {
 	requireTrayStateFailure(t, func(source string) string {
@@ -272,15 +282,16 @@ func TestTrayConnectionStateWiring(t *testing.T) {
 		"the decision reads the status; a second reading here can disagree with it",
 		"lastTunnelStatus_", "connected_", "trayHealth_")
 	for status, id := range map[string]string{
-		"Connected":         `Localized("connected")`,
-		"FindingProviders":  `"conn_finding_providers"`,
-		"Degraded":          `"conn_degraded"`,
-		"Connecting":        `Localized("connecting_status_indicator")`,
-		"Failed":            `"conn_failed"`,
-		"Disconnecting":     `"conn_tray_disconnecting"`,
-		"BlockedKillSwitch": `"conn_tray_blocked_kill_switch"`,
-		"BlockedNoTunnel":   `"conn_tray_blocked_no_tunnel"`,
-		"FailsafeStopped":   `"conn_tray_failsafe_stopped"`,
+		"Connected":              `Localized("connected")`,
+		"FindingProviders":       `"conn_finding_providers"`,
+		"Degraded":               `"conn_degraded"`,
+		"Connecting":             `Localized("connecting_status_indicator")`,
+		"Failed":                 `"conn_failed"`,
+		"PostQuantumUnavailable": `"post_quantum_no_exits"`,
+		"Disconnecting":          `"conn_tray_disconnecting"`,
+		"BlockedKillSwitch":      `"conn_tray_blocked_kill_switch"`,
+		"BlockedNoTunnel":        `"conn_tray_blocked_no_tunnel"`,
+		"FailsafeStopped":        `"conn_tray_failsafe_stopped"`,
 	} {
 		if !strings.Contains(trayStatusCase(t, update, status), id) {
 			t.Errorf("AppController::UpdateTray: %s is not named %s", status, id)
@@ -300,6 +311,7 @@ func TestTrayConnectionStateWiring(t *testing.T) {
 		"facts.failsafeStop = proto::IsFailsafeStop(lastTunnelStatus_->stop_reason);",
 		"facts.health = held ? held : trayHealth_;",
 		"facts.actionIsDisconnect = gesture::ActionIsDisconnect(CurrentServiceFacts(), TrayHealth());",
+		"facts.postQuantumUnavailable = trayPostQuantumUnavailable_;",
 	} {
 		if !strings.Contains(facts, want) {
 			t.Errorf("AppController::CurrentTrayFacts: missing %s", want)
@@ -310,7 +322,9 @@ func TestTrayConnectionStateWiring(t *testing.T) {
 	quitRequireSequence(t, "the tray's connect toggle", toggle,
 		regexp.QuoteMeta("const tray::Action action = tray::ActionFor(CurrentTrayFacts());"),
 		regexp.QuoteMeta("if (action == tray::Action::None) return;"),
-		regexp.QuoteMeta("urnw::balance::RouteConnectGesture(action == tray::Action::Disconnect,"))
+		regexp.QuoteMeta("if (action == tray::Action::Disconnect) {"),
+		regexp.QuoteMeta("sdk_.Disconnect();"),
+		regexp.QuoteMeta("sdk_.ConnectBestAvailable();"))
 	if !strings.Contains(app, "cb.connectAction = [this] { return tray::ActionFor(CurrentTrayFacts()); };") {
 		t.Error("AppController.cpp: the menu's item is not the tray decision's")
 	}
@@ -330,4 +344,64 @@ func TestTrayConnectionStateWiring(t *testing.T) {
 		regexp.QuoteMeta("if (action != tray::Action::None) {"),
 		regexp.QuoteMeta("::AppendMenuW(menu, MF_STRING, kMenuConnect,"),
 		regexp.QuoteMeta(`Localized(action == tray::Action::Disconnect ? "disconnect" : "connect")`))
+}
+
+// The tray had the no post-quantum exits notice only from the connect view
+// controller, which a hidden window closes, so hidden it said Connecting, or
+// the location's Connected, over a location with none. The device's notice
+// reaches it now: SdkHost keeps it from the device's listener, registered for
+// the session before the first sync and asking for a stats push on each
+// change, and ReadStats carries it when no controller is open (the page stays
+// on the controller's), where it turns the location's Connected into
+// connecting; the teardown ends it, and AppController holds it across the live
+// session's transitions.
+func TestTrayPostQuantumNoticeWhileHidden(t *testing.T) {
+	host := sdkHostSource(t)
+	bootstrap := definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::BootstrapSession(")
+	quitRequireSequence(t, "SdkHost::BootstrapSession", bootstrap,
+		regexp.QuoteMeta("subs_.push_back(device_->addPostQuantumUnavailableChangeListener("),
+		regexp.QuoteMeta("if (generation != devicePostQuantumGeneration_) return;"),
+		regexp.QuoteMeta("devicePostQuantumUnavailable_ = std::move(notice);"),
+		regexp.QuoteMeta("RepublishStats();"),
+		regexp.QuoteMeta("device_->setRpcServer(clientPem, serverCertPem, hostPort);"))
+	requireNone(t, "SdkHost.cpp", host,
+		"presentationSubs_.push_back(device_->addPostQuantumUnavailableChangeListener")
+
+	read := functionBody(host, "LiveStats SdkHost::ReadStats(")
+	quitRequireSequence(t, "SdkHost::ReadStats", read,
+		regexp.QuoteMeta("if (auto notice = connectVc_->getPostQuantumUnavailable()) {"),
+		`\} else if \(device_ && serviceUp\) \{`,
+		regexp.QuoteMeta("if (devicePostQuantumUnavailable_) {"),
+		regexp.QuoteMeta(`s.connectionStatus = "RPC_ONLY";`),
+		regexp.QuoteMeta("s.health = healthTracker_.Update(hs);"),
+		regexp.QuoteMeta("if (!hs.displayKnown && s.postQuantumUnavailable && s.health == health::State::Connected) {"),
+		regexp.QuoteMeta("s.health = health::State::Connecting;"))
+	teardown := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::TeardownSessionLocked(bool stopTunnel) {")
+	provideRequireOrder(t, "SdkHost::TeardownSessionLocked", teardown,
+		"devicePostQuantumGeneration_ = 0;", "if (device_) { device_->close(); device_.reset(); }")
+
+	tunnel := definitionBody(t, "AppController.cpp", appControllerSource(t),
+		"void AppController::OnTunnelState(const proto::TunnelStatus& status) {")
+	quitRequireSequence(t, "AppController::OnTunnelState", tunnel,
+		regexp.QuoteMeta("if (!(connected_ && isUp)) trayHealth_.reset();"),
+		regexp.QuoteMeta("if (!proto::IsSessionLive(status.state)) {"),
+		regexp.QuoteMeta("trayPostQuantumUnavailable_ = false;"),
+		regexp.QuoteMeta("UpdateTray();"))
+}
+
+// Explorer restarted takes every icon down, and AddIcon puts this one back: with
+// the tooltip it had, not the app's name alone until the next change.
+func TestTrayTooltipSurvivesAnExplorerRestart(t *testing.T) {
+	source := stripComments(readAppSource(t, "TrayIcon.cpp"))
+	set := definitionBody(t, "TrayIcon.cpp", source, "void TrayIcon::SetTooltip(const std::wstring& tip) {")
+	quitRequireSequence(t, "TrayIcon::SetTooltip", set,
+		regexp.QuoteMeta("tip_ = tip;"),
+		regexp.QuoteMeta("::Shell_NotifyIconW(NIM_MODIFY, &nid)"))
+	add := definitionBody(t, "TrayIcon.cpp", source, "bool TrayIcon::AddIcon() {")
+	quitRequireSequence(t, "TrayIcon::AddIcon", add,
+		regexp.QuoteMeta(`wcsncpy_s(nid.szTip, (tip_.empty() ? Localized("app_name") : tip_).c_str(), _TRUNCATE);`),
+		regexp.QuoteMeta("::Shell_NotifyIconW(NIM_ADD, &nid)"))
+	wndProc := definitionBody(t, "TrayIcon.cpp", source, "LRESULT CALLBACK TrayIcon::WndProc(")
+	quitRequireSequence(t, "TrayIcon::WndProc", wndProc,
+		regexp.QuoteMeta("wmTaskbarCreated_"), regexp.QuoteMeta("AddIcon()"))
 }

@@ -216,10 +216,12 @@ urnet::NetworkSpace TunnelController::ImportNetworkSpaceLocked(
   // built on it signs in and connects with that Api's (server
   // session/REVOKE-UI-FINAL.md §1.13), and the app's own Api, which the app
   // sets, is in another process. The service ships with the app, so this
-  // build's version is the app's. Its own best effort: an sdk that refuses it
-  // reports an unknown device, and must not cost the start.
+  // build's version and distribution are the app's. Its own best effort: an
+  // sdk that refuses it reports an unknown device, and must not cost the
+  // start.
   try {
-    space.getApi().setClientInfo(urnet::newClientInfo("windows", version::kString));
+    space.getApi().setClientInfo(
+        urnet::newClientInfoWithDistribution("windows", version::kString, urnet::ClientDistributionWindows));
   } catch (const std::exception& e) {
     LogWarn("tunnel: setting the client info failed: {}", e.what());
   }
@@ -314,8 +316,9 @@ WfpConfig TunnelController::BaseWfpConfig() {
   cfg.allow_lan = true;
   cfg.block_ipv6_when_disconnected = true;
   cfg.service_image_path = ServiceImagePath();
-  // Install-derived identity, used only in Connecting/Connected. Armed remains
-  // independent of session state and never permits this UI image.
+  // Install-derived identity, permitted in Armed, Connecting and Connected
+  // (P20). Armed remains independent of session state: this path is derived
+  // from the install directory, never from a session or an RPC peer.
   cfg.app_image_path = AppImagePath();
   return cfg;
 }
@@ -392,7 +395,7 @@ bool TunnelController::ApplyWfpLocked(WfpState state) {
   // The app permit, at both edges, and only where it applies. Not fatal when
   // absent: the app then behaves exactly as it did before this existed (its
   // sockets stay in the tun), which is worse but not broken.
-  if (AttemptsConnection(state)) {
+  if (state != WfpState::Off) {
     if (cfg.app_image_path.empty()) {
       LogWarn("wfp: URnetwork.exe was not found next to this executable, so the "
               "UI process gets NO firewall permit. Its platform traffic stays "
@@ -400,10 +403,10 @@ bool TunnelController::ApplyWfpLocked(WfpState state) {
               "exit, the UI cannot reach the platform to say so.");
     } else {
       LogInfo("wfp: permitting the UI process ({}) on the physical NIC for the "
-              "connection attempt/session. It pairs with the app binding "
-              "its own sdk egress off the tun; neither half works alone. This "
-              "permit exists while connecting or connected; armed permits urnetworkd "
-              "and nothing else.",
+              "kill switch, the connection attempt and the session (P20: the "
+              "app's own API calls are never held). It pairs with the app "
+              "binding its own sdk egress off the tun while one is up. Armed "
+              "permits urnetworkd and this image and nothing else.",
               Narrow(cfg.app_image_path));
     }
   }
@@ -684,8 +687,9 @@ proto::TunnelStatus TunnelController::StartLocked(const proto::StartTunnel& conf
     // dead end wearing an error message's clothes. The installed service has
     // SC_ACTION_RESTART (InstallService in main.cpp), so ending this process IS
     // the fix: the adapter the worker is holding dies with it as a PnP surprise
-    // removal, the SCM starts a clean one within seconds, and the app reattaches
-    // by itself (SdkHost::OnServiceDisconnected -> ScheduleServiceRetry).
+    // removal, the SCM starts a clean one (in 5 s, longer only after other
+    // recent deaths: install::kFailureActions), and the app reattaches by itself
+    // (SdkHost::OnServiceDisconnected -> ScheduleServiceRetry).
     //
     // StopLocked has already requested machine cleanup before SDK teardown.
     // Process exit remains the adapter backstop; owner release is not a fresh
@@ -913,6 +917,12 @@ proto::TunnelStatus TunnelController::StartLocked(const proto::StartTunnel& conf
         }));
     egress_->SetOnNetworkQualityEvent(
         [this] { deadTunnelWatchdog_.NoteNetworkQualityEvent(); });
+    // Whether there is any network at all, from Start()'s reading on: the
+    // watchdog's sdk thread tells the device, which hides the slow internet
+    // notice while there is none and lets the app retry a failed connect when
+    // it comes back. Recorded only, as the two above.
+    egress_->SetOnNetworkAvailable(
+        [this](bool available) { deadTunnelWatchdog_.NoteNetworkAvailable(available); });
     egress_->Start();  // logs the chosen interface; keeps it current on change
     // The binding Status() reports, from the monitor that owns it (see
     // liveEgressIndex4_). Start() has reported it already when there is one;
@@ -970,7 +980,9 @@ proto::TunnelStatus TunnelController::StartLocked(const proto::StartTunnel& conf
       // The provider-only device, by pointer (its address never moves). Every
       // one of its sockets was bound to the physical interface from the first
       // (StartProviderEgressLocked) and the binding is in force now (step 2/8),
-      // so none of them follows step 6/8's routes into the tun.
+      // so none of them follows step 6/8's routes into the tun. Its hotspot
+      // proxy comes with it: StartProvider started one as it made the device,
+      // and a device a disconnect kept runs the one its session started.
       device_ = std::move(handedOff.device);
       handedOff.device.reset();
       LogInfo("tunnel: [4/8] the provider-only device becomes this session's device "
@@ -984,6 +996,14 @@ proto::TunnelStatus TunnelController::StartLocked(const proto::StartTunnel& conf
           *networkSpace_, config.by_jwt, config.device_description, config.device_spec,
           config.app_version, config.instance_id, "tunnel: [4/8]"));
       LogInfo("tunnel: [4/8] device client_id={}", device_->getClientId());
+      // The device's hotspot proxy (sdk hotspot_proxy.go, Settings > Hotspot
+      // proxy), which lives as long as the device. Started before the rpc
+      // listener (step 5/8), so a choice the app's DeviceRemote queued finds it
+      // at the first sync. Nothing listens until the owner turns it on; then it
+      // binds only the address of this computer's mobile hotspot or shared
+      // connection, admits only that subnet, asks every request for its
+      // credentials, and dials only through the tunnel.
+      device_->startHotspotProxy();
     }
 
     // Per-flow app attribution — "which program owns this connection" — fed to
@@ -1636,14 +1656,16 @@ void TunnelController::RevertMachineStateLocked(bool finalDisarm, bool hadRoutes
     // ALSO THE CLOSE OF THE CONNECTING WINDOW. This runs on the failed-start and
     // reconnect paths, so it is where an attempt that opened the machine-wide
     // DNS permit gives it back. Narrowing Connecting -> Armed only ever removes
-    // bootstrap DNS and UI permits; everything shared by both policies remains.
+    // the bootstrap host-DNS permit; everything shared by both policies,
+    // the service's and the app's own permits included, remains.
     LogWarn("tunnel: the tunnel is down and the KILL SWITCH IS ON — holding the "
             "firewall in the armed state, so nothing leaves this machine except "
-            "our own service, loopback, the LAN, DHCP and NDP until the tunnel "
-            "is back. NAME RESOLUTION IS PART OF 'nothing': armed carries no DNS "
-            "permit, so no process on this machine resolves until a connection "
-            "attempt reopens the window. `sc stop urnetworkd` lifts it (the "
-            "policy dies with the process).");
+            "our own service, our own app (URnetwork.exe, its own API calls), "
+            "loopback, the LAN, DHCP and NDP until the tunnel is back. NAME "
+            "RESOLUTION IS PART OF 'nothing': armed carries no shared DNS "
+            "permit, so no other process on this machine resolves until a "
+            "connection attempt reopens the window. `sc stop urnetworkd` lifts "
+            "it (the policy dies with the process).");
     ApplyWfpLocked(WfpState::Armed);
   } else if (killSwitch_.load() && hadRoutes) {
     // THE SECOND WAY INTO ARMED, and the one that was missing.
@@ -1710,6 +1732,7 @@ bool TunnelController::TearDownSessionLocked(bool keepDevice, KeptSessionDevice*
     egress_->SetOnChange(nullptr);
     egress_->SetOnNetworkEvent(nullptr);
     egress_->SetOnNetworkQualityEvent(nullptr);
+    egress_->SetOnNetworkAvailable(nullptr);
   }
 
   // Take splitMutex_ only to MOVE the client out, never across the close. The
@@ -2249,6 +2272,12 @@ bool TunnelController::StartProvider(const proto::StartProvider& request,
         NewDeviceLocked(*providerSpace_, request.by_jwt, request.device_description,
                         request.device_spec, request.app_version, request.instance_id,
                         "provide:"));
+    // Its hotspot proxy, started where the device is made, as a session's is
+    // (StartLocked step 4/8): a device has one for its life, and this one
+    // becomes the next session's, whose rpc listener is how the app reaches
+    // the proxy. While the device only provides it has no tunnel, so the proxy
+    // refuses every request; it listens only once the owner turned it on.
+    providerDevice_->startHotspotProxy();
     step = "provider transport policy";
     if (!request.provider_transport_settings_json.empty()) {
       providerDevice_->setProviderTransportSettings(
@@ -2404,6 +2433,65 @@ bool TunnelController::SetMeasurementsEnabled(bool on, std::string& error) {
   return true;
 }
 
+bool TunnelController::SetProvideExtenderPortMapping(bool on, std::string& error) {
+  // Timed, as SetProvideExtender's: a wedged bring-up must not hold the control
+  // pipe. The app then shows the setting as it stands.
+  std::unique_lock<std::timed_mutex> lock(mutex_, std::defer_lock);
+  if (!lock.try_lock_for(kStopLockBudget)) {
+    error = "a tunnel operation is in progress";
+    LogWarn("provide: set_provide_extender_port_mapping refused: the session lock was not free "
+            "within {}ms",
+            kStopLockBudget.count());
+    return false;
+  }
+  // the provide extender setting's rule (Common/ProvideLifecycle.h), as the
+  // measurements setting's: the same space holds it, and the same devices read
+  // it
+  const provide::ExtenderSettingTarget target = provide::ExtenderSettingTargetFor(
+      providerDevice_ != nullptr, device_ != nullptr, spaceManager_ && lastSpaceKey_);
+  try {
+    switch (target) {
+      case provide::ExtenderSettingTarget::ProviderDevice:
+        // persisted in its space and applied at once: a running role is
+        // replaced by one that asks the router to forward its ports, or that
+        // removes what the router forwards to this device
+        providerDevice_->setProvideExtenderPortMapping(on);
+        RefreshProviderPortMappingLocked();
+        break;
+      case provide::ExtenderSettingTarget::SessionDevice:
+        device_->setProvideExtenderPortMapping(on);
+        break;
+      case provide::ExtenderSettingTarget::NetworkSpace: {
+        // Between two devices: the space the last device ran in keeps it
+        // (the sdk's LocalState), and the next device of either kind reads it
+        // from there as its role starts, so the toggle is not dropped. Nothing
+        // asks the router meanwhile.
+        urnet::NetworkSpace space = spaceManager_->getNetworkSpace(lastSpaceKey_);
+        if (!space) {
+          error = "the last device's network space is gone";
+          LogWarn("provide: set_provide_extender_port_mapping refused: {}", error);
+          return false;
+        }
+        space.getAsyncLocalState().getLocalState().setProvideExtenderPortMapping(on);
+        break;
+      }
+      case provide::ExtenderSettingTarget::None:
+        error = "no device has run in this service yet, so there is no network space to keep the "
+                "setting in";
+        LogWarn("provide: set_provide_extender_port_mapping refused: {}", error);
+        return false;
+    }
+  } catch (const std::exception&) {
+    error = std::string("the router port mapping setting could not be written to ") +
+            provide::ToString(target);
+    LogError("provide: stage=set-provide-extender-port-mapping outcome=failed target={}",
+             provide::ToString(target));
+    return false;
+  }
+  LogInfo("provide: router port mapping {} ({})", on ? "on" : "off", provide::ToString(target));
+  return true;
+}
+
 TunnelController::ExtenderResetResult TunnelController::ResetExtenders(
     const proto::ResetExtenders& request) {
   ExtenderResetResult result;
@@ -2521,6 +2609,7 @@ void TunnelController::RetireProviderDeviceLocked() {
     providerExtender_.reset();
     providerExtenderSetting_ = false;
     providerMeasurementsSetting_ = true;
+    providerPortMappingSetting_ = false;
   }
   // The network watch's handlers are dropped on this thread, as
   // TearDownSessionLocked drops the session monitor's, so the monitor the
@@ -2708,6 +2797,9 @@ void TunnelController::OpenProviderStatsLocked() {
   // the lag.dev measurements setting rides on the role (lag.dev/PLAN.md C4):
   // read with it, and reported only beside it
   bool measurementsSetting = true;
+  // and so does the router port mapping setting (connect EXTENDER.md S8), off
+  // until a reading says otherwise
+  bool portMappingSetting = false;
   try {
     extenderSub = providerDevice_->addExtenderProvideStatusChangeListener(
         [extender](std::optional<urnet::ExtenderProvideStatus> status) {
@@ -2716,6 +2808,7 @@ void TunnelController::OpenProviderStatsLocked() {
     extender->Store(providerDevice_->getExtenderProvideStatus());
     extenderSetting = providerDevice_->getProvideExtender();
     measurementsSetting = providerDevice_->getMeasurementsEnabled();
+    portMappingSetting = providerDevice_->getProvideExtenderPortMapping();
   } catch (const std::exception&) {
     LogWarn("provide: the provider-only device's extender status could not be read; the "
             "app shows no extender row or plot while disconnected");
@@ -2731,6 +2824,7 @@ void TunnelController::OpenProviderStatsLocked() {
   providerExtender_ = std::move(extender);
   providerExtenderSetting_ = extenderSetting;
   providerMeasurementsSetting_ = measurementsSetting;
+  providerPortMappingSetting_ = portMappingSetting;
 }
 
 void TunnelController::RefreshProviderExtenderLocked() {
@@ -2768,6 +2862,21 @@ void TunnelController::RefreshProviderMeasurementsLocked() {
   // reported only beside the role, as the extender setting is
   if (!providerExtender_) return;
   providerMeasurementsSetting_ = setting;
+}
+
+void TunnelController::RefreshProviderPortMappingLocked() {
+  bool setting = false;
+  try {
+    setting = providerDevice_->getProvideExtenderPortMapping();
+  } catch (const std::exception&) {
+    LogWarn("provide: re-reading the provider-only device's router port mapping setting "
+            "failed; its next statistics open reports it");
+    return;
+  }
+  std::scoped_lock lock(providerStatsMutex_);
+  // reported only beside the role, as the extender setting is
+  if (!providerExtender_) return;
+  providerPortMappingSetting_ = setting;
 }
 
 void TunnelController::WatchProviderNetworkLocked() {
@@ -2852,6 +2961,7 @@ TunnelController::HandedOffDevice TunnelController::TakeProviderDeviceLocked(
     providerExtender_.reset();
     providerExtenderSetting_ = false;
     providerMeasurementsSetting_ = true;
+    providerPortMappingSetting_ = false;
   }
   if (providerEgress_) {
     providerEgress_->SetOnNetworkEvent(nullptr);
@@ -3026,6 +3136,10 @@ proto::ProviderStats TunnelController::ProviderStats() {
     // (SetMeasurementsEnabled)
     stats.measurements_enabled = providerMeasurementsSetting_;
     stats.measurements_enabled_writable = true;
+    // and the router port mapping setting, which this service writes the same
+    // way (SetProvideExtenderPortMapping)
+    stats.provide_extender_port_mapping = providerPortMappingSetting_;
+    stats.provide_extender_port_mapping_writable = true;
   }
   return stats;
 }

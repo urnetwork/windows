@@ -28,6 +28,10 @@ std::filesystem::path LogDir(bool isService);
 // Persisted last-good RPC session file (app side only).
 std::filesystem::path RpcSessionFile();
 
+// A new account's saved sign-in, DPAPI-protected beside the RPC session's (app
+// side only; App/NewAccountSignIn.h, owner decision 10).
+std::filesystem::path NewAccountSignInFile();
+
 // Present while a sign-out is owed to the service (app side only;
 // Common/SignOut.h). Its own file rather than an app preference: the
 // preferences are a whole-object read-modify-write from several threads, and a

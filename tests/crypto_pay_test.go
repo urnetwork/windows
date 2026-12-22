@@ -7,12 +7,14 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
 
-// Crypto payments (crypto-pay CONTRACT §4-§6): the payment-method row Card ·
-// USDC · Zcash · Monero on the upgrade sheet and the onboarding plan and offer
+// Crypto payments (crypto-pay CONTRACT §4-§6, mmm/BTCPAY.md §17.6): the
+// payment-method row Card · USDC on Solana · Zcash · Monero · More coins (TAO,
+// Bitcoin, ETH, SOL) on the upgrade sheet and the onboarding plan and offer
 // pages, the native invoice on the upgrade sheet, and the Account rows. The
 // rules are App/CryptoPayPresentation.h, run here by
 // app/tools/crypto-pay-tests.cpp; the sdk adapter App/CryptoPaySdk.h is built
@@ -20,23 +22,55 @@ import (
 // and the WinRT surfaces, which only a Windows build compiles, are read from
 // their sources.
 
-// The keys the crypto surfaces look up (CONTRACT §5, the lead's additions:
-// usdc_solana_network_only, crypto_payment_in_progress, crypto_does_not_renew).
-// crypto_fine_print_data is the data packs' fine print, and Windows sells no
-// data pack.
+// The keys the crypto surfaces look up by name (CONTRACT §5, the lead's
+// additions: crypto_payment_in_progress, crypto_does_not_renew; the More coins
+// words of 2026-11-10). crypto_fine_print_data is the data packs' fine print,
+// and Windows sells no data pack. Each coin's own lines are the sdk's
+// (cryptoPaySdkLineKeys).
 var cryptoPayKeys = []string{
-	"pay_method_label", "pay_method_card", "pay_method_usdc", "pay_method_zcash", "pay_method_monero",
-	"pay_method_card_only_monthly", "pay_method_unavailable", "crypto_pay_button",
-	"crypto_fine_print_yearly", "crypto_network_usdc", "crypto_network_zcash", "crypto_network_monero",
+	"pay_method_label", "pay_method_card", "pay_method_card_only_monthly", "pay_method_unavailable",
+	"pay_method_more_coins_a11y", "crypto_pay_button", "crypto_fine_print_yearly",
 	"crypto_invoice_send_exactly", "crypto_invoice_to_address", "crypto_invoice_memo",
 	"crypto_invoice_open_wallet", "crypto_invoice_copy", "crypto_invoice_copied",
 	"crypto_invoice_expires_in", "crypto_invoice_refresh_quote", "crypto_invoice_quote_expired",
 	"crypto_invoice_remaining", "crypto_status_waiting", "crypto_status_seen", "crypto_status_confirming",
 	"crypto_status_paid", "crypto_status_review", "crypto_invoice_pay_another_way",
 	"crypto_invoice_wallets", "crypto_invoice_zcash_exchange_note", "crypto_invoice_unavailable",
-	"crypto_term_ended_notice", "crypto_term_renew", "usdc_solana_network_only",
+	"crypto_term_ended_notice", "crypto_term_renew",
+	"crypto_invoice_send_exactly_to_address", "crypto_invoice_copy_address", "crypto_invoice_copy_amount",
 	"crypto_payment_in_progress", "crypto_does_not_renew",
+	// the refund code (server shows_refund_code; ur.io's wording)
+	"crypto_refund_code_label", "crypto_refund_code_why", "crypto_refund_code_save",
 }
+
+// The labels the sdk hands out with each tab and coin, a store key with its
+// English (CryptoPayViews.cpp PaymentLabel looks each up): the coins'
+// (cryptoAssetCoins) and More coins' (cryptoPaymentTabLayouts) in the sdk's
+// crypto_pay.go.
+var cryptoPaySdkLabelKeys = []string{
+	"pay_method_usdc_solana", "pay_method_zcash", "pay_method_monero", "pay_method_more_coins",
+	"pay_method_tao", "pay_method_bitcoin", "pay_method_eth", "pay_method_sol",
+}
+
+// Each coin's own lines, which the sdk hands out as a store key with its
+// English (urnet::cryptoAssetLinesFor; CryptoPayViews.cpp PaymentLabel looks
+// each up): its network (the invoice's first line, and the line under it in
+// the More coins list), its network's warning beside the address, TAO's note
+// under its address-only QR, and Bitcoin's two of its confirmation grace
+// (mmm/BTCPAY.md §16.8), the note with the countdown and the line in place of
+// the expired copy, as cryptoAssetCoins in the sdk's crypto_pay.go spells
+// them.
+var cryptoPaySdkLineKeys = []string{
+	"crypto_network_usdc", "crypto_network_zcash", "crypto_network_monero", "crypto_network_tao",
+	"crypto_network_bitcoin", "crypto_network_eth", "crypto_network_sol",
+	"usdc_solana_network_only", "crypto_invoice_tao_network_only", "crypto_invoice_bitcoin_network_only",
+	"crypto_invoice_eth_network_only", "crypto_invoice_sol_network_only",
+	"crypto_invoice_tao_no_payment_link",
+	"crypto_invoice_bitcoin_confirmation_time", "crypto_invoice_bitcoin_awaiting_confirmation",
+}
+
+// The four marks of More coins, by the sdk's icon keys (CryptoIconKey*).
+var cryptoPayMoreCoinsMarks = []string{"coin_tao", "coin_btc", "coin_eth", "coin_sol"}
 
 // The sources of the crypto surfaces.
 var cryptoPaySources = []string{
@@ -274,17 +308,18 @@ func TestCryptoPayUpgradeSheetWiring(t *testing.T) {
 	requireCryptoPayOrder(t, "UpgradeSheet::RefuseCryptoStart", refuse,
 		"if(PurchaseRefusalFor(view.errorCode)==PurchaseRefusal::AddSignIn){RefuseForGuest();return;}",
 		"if(view.errorCode==cryptopay::kErrorAssetUnavailable){ResetPurchaseAffordances();methods_.SetUnavailable(purchaseMethod_);return;}",
-		`PaymentRefusalTextFor(view.errorCode,view.errorMessage,"something_went_wrong");`,
+		"constPaymentRefusalTextrefusal=CryptoInvoiceFailureTextFor(view.errorCode,view.errorMessage);",
 		"ShowCheckoutError(hstring{PaymentRefusalMessage(Localized(refusal.key),Widen(refusal.detail))});")
 
 	render := body("void UpgradeSheet::RenderInvoice(")
 	requireCryptoPayOrder(t, "UpgradeSheet::RenderInvoice", render,
 		"if(route==InvoiceRoute::None){ShowPage(Page::Products);ApplyPrices();return;}",
+		"cryptopay::CryptoInvoiceViewshown=view;shown.refundCode=keptRefund_.Apply(view);",
 		"if(route==InvoiceRoute::Paid){",
-		"invoiceView_.Render(view,false,{});",
+		"invoiceView_.Render(shown,false,{});",
 		"invoicePaid_=true;balance_.StartConfirmationPolling();",
 		"uriAllowed_=cryptopay::UriAllowed(view);",
-		"invoiceView_.Render(view,uriAllowed_,wallets_);")
+		"invoiceView_.Render(shown,uriAllowed_,wallets_);")
 
 	// only a uri the sdk's check passed reaches the OS, and its answer is read
 	open := body("winrt::fire_and_forget UpgradeSheet::OpenInWallet(")
@@ -324,17 +359,28 @@ func TestCryptoPayUpgradeSheetWiring(t *testing.T) {
 	requireCryptoPay(t, "UpgradeSheet::ApplyPrices", body("void UpgradeSheet::ApplyPrices("),
 		"root.Visibility(snapshot.offer.active?Visibility::Visible:Visibility::Collapsed);")
 	requireCryptoPay(t, "UpgradeSheet::CtaLabel", body("hstring UpgradeSheet::CtaLabel("),
-		`Format("crypto_pay_button",Localized(cryptopay::MethodLabelKey(method)))`,
-		"returnPlanPicker::CtaLabel(plans_.Yearly());")
+		`Format("crypto_pay_button",PaymentMethodName(method))`,
+		"returnPlanPicker::CtaLabel(plans_.Yearly(),plans_.TrialDays());")
+	// the balance's two lists: a coin that cannot be quoted now greys out in its
+	// place instead of vanishing (with More coins, when all four are)
 	requireCryptoPay(t, "UpgradeSheet::ApplyMethods", body("void UpgradeSheet::ApplyMethods("),
-		"cryptopay::PaymentMethodsFor(snapshot.cryptoAssets,snapshot.offer.active);",
-		"methods_.SetMethods(methods,wantedMethod_.empty()?invoice_.PaymentMethod():wantedMethod_);")
+		"cryptopay::PaymentTabsFor(snapshot.cryptoAssets,snapshot.cryptoUnavailableAssets,snapshot.offer.active);",
+		"methods_.SetTabs(tabs,wantedMethod_.empty()?invoice_.PaymentMethod():wantedMethod_);")
 
 	emit := body("void UpgradeSheet::EmitPurchase(")
 	requireCryptoPay(t, "UpgradeSheet::EmitPurchase", emit,
 		"conststd::stringstore=cryptopay::MethodEventStore(purchaseMethod_);",
+		// a coin's product is the sdk's (pro_yearly_<ticker>), Card's its plan's
+		"conststd::stringcoinProduct=cryptopay::MethodEventProduct(purchaseMethod_);",
+		"conststd::stringproduct=coinProduct.empty()?std::string(PlanProduct(yearly)):coinProduct;",
 		"constbooltrial=cryptopay::PurchaseHasTrial(purchaseMethod_,yearly);",
-		"if(coin&&0<purchasePriceUsd_)price=purchasePriceUsd_;")
+		"if(coin&&0<purchasePriceUsd_)price=purchasePriceUsd_;",
+		"events.StartPurchase(store,product,", "events.SetPurchaseTerms(trial,price,currency);",
+		"events.CompletePurchase(storeId);", "events.CancelPurchase();",
+		"events.FailPurchase(errorClass,storeId);")
+	if strings.Contains(emit, "(store,PlanProduct(") {
+		t.Error("UpgradeSheet::EmitPurchase names the plan's product for every method; a coin's purchase names the sdk's pro_yearly_<ticker>")
+	}
 	if strings.Contains(emit, `"stripe"`) || strings.Contains(sheets, "kStoreStripe") {
 		t.Error("UpgradeSheet::EmitPurchase names the Stripe store itself; the method's store comes from cryptopay::MethodEventStore")
 	}
@@ -360,16 +406,59 @@ func TestCryptoPayViewsWiring(t *testing.T) {
 	render := body("void CryptoInvoicePanel::Render(")
 	requireCryptoPayOrder(t, "CryptoInvoicePanel::Render", render,
 		"constcryptopay::CryptoInvoiceDisplaydisplay=cryptopay::DisplayFor(view,uriAllowed);",
+		// the coin's lines are the sdk's, looked up as its labels are
+		"state.networkLine.Text(hstring{LineText(display.networkLine)});",
 		"Show(state.busyLine,display.busy);",
-		"if(display.showQr){if(state.qrUri!=view.uri)DrawQr(state,view.uri);}",
-		"Show(state.openWallet,display.showQr);",
+		"Show(state.byHandLine,display.showByHandLine);",
+		// the QR is the sdk's qr text: a checked uri, or TAO's address alone
+		"if(display.showQr){if(state.qrText!=display.qrText)DrawQr(state,display.qrText);}",
+		"state.noLinkNote.Text(hstring{LineText(display.noPaymentLinkNote)});",
+		"Show(state.noLinkNote,qrDrawn&&!display.noPaymentLinkNote.key.empty());",
+		"Show(state.openWallet,display.showOpenWallet);",
 		"Show(state.amountBlock,display.showAmount);",
 		"Show(state.addressBlock,display.showAddress);",
+		"state.networkWarning.Text(hstring{LineText(display.networkWarning)});",
+		"Show(state.networkWarning,display.showNetworkWarning);",
 		"Show(state.memoBlock,display.showMemo);",
+		// the quote: the countdown with the coin's confirmation note, the
+		// expired copy, or the coin's awaiting line in its place (Bitcoin's
+		// grace, mmm/BTCPAY.md §16.8), each line the sdk's, looked up as its
+		// labels are
+		`state.quoteText.Text(hstring{Format("crypto_invoice_expires_in",Widen(display.countdown))});`,
+		`state.quoteText.Text(Loc("crypto_invoice_quote_expired"));`,
+		"elseif(display.quote==cryptopay::QuoteLine::AwaitingConfirmation){state.quoteText.Text(hstring{LineText(display.awaitingConfirmationNote)});}",
+		"state.confirmationNote.Text(hstring{LineText(display.confirmationNote)});",
+		"Show(state.confirmationNote,!display.confirmationNote.key.empty());",
 		"Show(state.refreshButton,display.showRefresh);",
+		// the sdk's steps, row by row, each drawn by its progress
+		"Show(state.steps,display.showSteps);",
+		"constboollisted=index<display.steps.size();",
+		"constcryptopay::PaymentStepView&step=display.steps[index];",
+		"constbooldone=step.progress==cryptopay::kStepDone;",
+		"constboolcurrent=step.progress==cryptopay::kStepCurrent;",
+		"constintannounced=cryptopay::AnnouncedStep(display.steps);",
+		// the wallets line only with a name to show: the sdk names TAO's
+		// alone (the owner, 2026-11-11), so every other coin has no line, and
+		// never an empty one
+		"conststd::stringnames=cryptopay::JoinNames(wallets);",
+		"Show(state.walletsText,display.showWallets&&!names.empty());",
 		"Show(state.payAnotherWay,display.showPayAnotherWay);")
+	// Open in wallet hands over a uri, never the qr text: TAO's address-only QR
+	// has no Open in wallet
+	if strings.Contains(render, "Show(state.openWallet,display.showQr)") {
+		t.Error("CryptoInvoicePanel::Render shows Open in wallet with the QR; a coin with no payment link has a QR and nothing to open")
+	}
+	// which step is where is the sdk's: nothing here counts steps by index
+	for _, gone := range []string{"StepsFor(", "StatusStep("} {
+		if strings.Contains(render, gone) {
+			t.Errorf("CryptoInvoicePanel::Render decides the steps itself (%s); they are the sdk's (CryptoInvoiceView.steps)", gone)
+		}
+	}
+	requireCryptoPay(t, "CryptoInvoicePanel::LabelCopyButtons", body("void CryptoInvoicePanel::LabelCopyButtons("),
+		`Loc(state.copySaysWhat?"crypto_invoice_copy_amount":"crypto_invoice_copy")`,
+		`Loc(state.copySaysWhat?"crypto_invoice_copy_address":"crypto_invoice_copy")`)
 	requireCryptoPay(t, "CryptoInvoicePanel::DrawQr", body("void CryptoInvoicePanel::DrawQr("),
-		"qrcodegen::QrCode::encodeText(uri.c_str(),qrcodegen::QrCode::Ecc::MEDIUM);",
+		"qrcodegen::QrCode::encodeText(text.c_str(),qrcodegen::QrCode::Ecc::MEDIUM);",
 		"cryptopay::QrLayoutFor(moduleCount,state.qrMaxSide);",
 		"ExtenderQrRunsFor(moduleCount,dark,0,0)")
 	requireCryptoPay(t, "CopyText", cryptoPayCode(views), "rows::CopyToClipboard(text);")
@@ -381,7 +470,11 @@ func TestCryptoPayViewsWiring(t *testing.T) {
 		"cryptopay::DoesNotRenewShows(balance.subscriptionStoreFamily,notice)")
 	requireCryptoPayOrder(t, "CryptoAccountRows::ApplyInvoice", body("void CryptoAccountRows::ApplyInvoice("),
 		"constboolinProgress=cryptopay::ShowsPaymentInProgress(view);",
-		"conststd::stringnoteKey=cryptopay::InProgressNoteKey(view);")
+		"conststd::stringnoteKey=cryptopay::InProgressNoteKey(view);",
+		"state.inProgressValue.Text(hstring{LineText(view.lines.networkLine)});")
+	requireCryptoPayOrder(t, "LineText", body("std::wstring LineText("),
+		"if(line.key.empty())returnstd::wstring();",
+		"returnPaymentLabel(line.key,line.english);")
 	requireCryptoPay(t, "PaymentMethodRow::Build", body("StackPanel PaymentMethodRow::Build("),
 		`automation::AutomationProperties::SetName(state.bar,Loc("pay_method_label"));`,
 		"if(!self||self->applying)return;")
@@ -401,6 +494,8 @@ func TestCryptoInvoiceStoreWiring(t *testing.T) {
 		"Close();",
 		"if(!queue_||!sdk_.apiReady()||!sdk_.IsLoggedIn()){",
 		"controller_.emplace(urnet::newCryptoInvoiceViewController(sdk_.api(),storage));",
+		// before anything can start an invoice: the invoice always shows its refund code
+		"controller_->setShowsRefundCode(true);",
 		"constuint64_tgeneration=++generation_;",
 		"sub_.emplace(controller_->addCryptoInvoiceListener([this,queue,alive,generation]{queue.TryEnqueue([this,alive,generation]{if(!*alive||generation!=generation_)return;Read();});}));",
 		"Resume();",
@@ -421,6 +516,294 @@ func TestCryptoInvoiceStoreWiring(t *testing.T) {
 		if regexp.MustCompile(`Log(Info|Warn|Error)\([^;]*view\.` + leak).MatchString(read) {
 			t.Errorf("CryptoInvoiceStore::Read logs the invoice's %s", leak)
 		}
+	}
+}
+
+// The refund code (owner 2026-12-16; server shows_refund_code, decision 31;
+// ur.io RefundCode.jsx): the store says the app shows it once, right after the
+// controller opens and before anything can start an invoice, and nowhere else
+// (never false); the adapter reads it; the invoice shows it in its own block
+// (the label, the code with Copy and Copied, why to keep it, Save as a text
+// file through the save dialog and the file text of
+// cryptopay::RefundCodeFileText) after the help and before Pay another way;
+// the upgrade sheet keeps it for the invoice on screen and shows the paid
+// invoice's again under the page after it (success, or the timeout while the
+// plan is read again), never a card's; and no log line or event carries it.
+func TestCryptoPayRefundCode(t *testing.T) {
+	// said once, by the store, true, before the first use of the controller
+	sayers := []string{}
+	for name, source := range appSourceFiles(t, ".cpp", ".h") {
+		code := cryptoPayCode(source)
+		if count := strings.Count(code, "setShowsRefundCode("); count > 0 {
+			sayers = append(sayers, name)
+			if name == "CryptoInvoice.cpp" && count != 1 {
+				t.Errorf("CryptoInvoice.cpp says %d times that the app shows the refund code; once, at the open", count)
+			}
+		}
+		if strings.Contains(code, "setShowsRefundCode(false)") {
+			t.Errorf("%s says the app does not show the refund code; every invoice it shows has the code", name)
+		}
+	}
+	if !slices.Equal(sayers, []string{"CryptoInvoice.cpp"}) {
+		t.Errorf("setShowsRefundCode is called in %v; only the store (CryptoInvoice.cpp) says it, once", sayers)
+	}
+	store := stripComments(readAppSource(t, "CryptoInvoice.cpp"))
+	start := cryptoPayCode(definitionBody(t, "CryptoInvoice.cpp", store, "void CryptoInvoiceStore::Start("))
+	said := strings.Index(start, "controller_->setShowsRefundCode(true);")
+	opened := strings.Index(start, "controller_.emplace(")
+	refused := strings.Index(start, "if(!*controller_){")
+	for name, used := range map[string]int{
+		"the listener": strings.Index(start, "addCryptoInvoiceListener("),
+		"the resume":   strings.Index(start, "Resume();"),
+		"the running":  strings.Index(start, "ApplyRunning();"),
+	} {
+		if said < 0 || opened < 0 || refused < 0 || !(opened < refused && refused < said && said < used) {
+			t.Errorf("CryptoInvoiceStore::Start: setShowsRefundCode(true) is not between the controller's open and %s", name)
+		}
+	}
+	// a start needs the controller, which only Start opens: no start before the store says it
+	if strings.Contains(start, "startInvoice(") {
+		t.Error("CryptoInvoiceStore::Start starts an invoice itself")
+	}
+
+	// the adapter reads the state's code
+	requireCryptoPay(t, "StateFromSdk", cryptoPayCode(definitionBody(t, "CryptoPaySdk.h",
+		stripComments(readAppSource(t, "CryptoPaySdk.h")), "inline CryptoInvoiceView StateFromSdk(")),
+		"view.refundCode=state.refund_code;")
+
+	// the rule and the file are the presentation's
+	presentation := cryptoPayCode(stripComments(readAppSource(t, "CryptoPayPresentation.h")))
+	requireCryptoPay(t, "CryptoPayPresentation.h", presentation,
+		`inlineconstexprconstchar*kRefundCodeFileStem="URnetwork-refund-code";`,
+		`inlineconstexprconstchar*kRefundCodeFileExtension=".txt";`,
+		`returnlabel+":"+code+"\n\n"+why+"\n";`,
+		"return(route==InvoiceRoute::Open||route==InvoiceRoute::Paid)&&!view.refundCode.empty();",
+		"display.showRefundCode=RefundCodeShows(view);")
+
+	views := stripComments(readAppSource(t, "CryptoPayViews.cpp"))
+	body := func(signature string) string {
+		return cryptoPayCode(definitionBody(t, "CryptoPayViews.cpp", views, signature))
+	}
+	block := body("StackPanel RefundCodeBlock::Build(")
+	requireCryptoPayOrder(t, "RefundCodeBlock::Build", block,
+		`MakeCopyBlock(Loc("crypto_refund_code_label"),14,state.codeText,state.copy);`,
+		"state.codeText.FlowDirection(FlowDirection::LeftToRight);",
+		"CopyText(self->code);",
+		`self->copy.Content(winrt::box_value(Loc("crypto_invoice_copied")));`,
+		"self->copiedTimer.Start();",
+		`MakeText(Loc("crypto_refund_code_why"),`,
+		`state.save.Content(winrt::box_value(Loc("crypto_refund_code_save")));`,
+		"if(autoself=weak.lock())Save(self);",
+		`self->copy.Content(winrt::box_value(Loc("crypto_invoice_copy")));`)
+	requireCryptoPay(t, "RefundCodeBlock::Set", body("void RefundCodeBlock::Set("),
+		"state.codeText.Text(H(code));", "Show(state.root,!code.empty());")
+	save := body("winrt::fire_and_forget RefundCodeBlock::Save(")
+	requireCryptoPayOrder(t, "RefundCodeBlock::Save", save,
+		"if(!state||state->code.empty()||state->saving)co_return;",
+		`cryptopay::RefundCodeFileText(state->code,Narrow(Localized("crypto_refund_code_label")),Narrow(Localized("crypto_refund_code_why")));`,
+		"winrt::Windows::Storage::Pickers::FileSavePickerpicker;",
+		"picker.as<::IInitializeWithWindow>()->Initialize(owner);",
+		"picker.SuggestedFileName(H(cryptopay::kRefundCodeFileStem));",
+		"H(cryptopay::kRefundCodeFileExtension)",
+		"autofile=co_awaitpicker.PickSaveFileAsync();",
+		"if(file){",
+		"out.write(text.data(),")
+	// nothing leaves the device: no request, no clipboard, no launch from Save
+	for _, sent := range []string{"Launcher::", "Sdk()", "sdk_.", "CopyText(", "events"} {
+		if strings.Contains(save, sent) {
+			t.Errorf("RefundCodeBlock::Save names %s; the file is written on the device and nothing is sent", sent)
+		}
+	}
+
+	panelBuild := body("StackPanel CryptoInvoicePanel::Build(")
+	requireCryptoPayOrder(t, "CryptoInvoicePanel::Build", panelBuild,
+		"root.Children().Append(state.zcashNote);",
+		"root.Children().Append(state.errorText);",
+		"root.Children().Append(state.refundCode.Build(queue));",
+		"root.Children().Append(state.payAnotherWay);")
+	requireCryptoPayOrder(t, "CryptoInvoicePanel::Render", body("void CryptoInvoicePanel::Render("),
+		"Show(state.zcashNote,display.showZcashNote);",
+		"state.refundCode.Set(display.showRefundCode?display.refundCode:std::string());",
+		"Show(state.payAnotherWay,display.showPayAnotherWay);")
+	requireCryptoPay(t, "CryptoInvoicePanel::Stop", body("void CryptoInvoicePanel::Stop("),
+		"state_->refundCode.Stop();")
+
+	sheets := stripComments(readAppSource(t, "BalanceSheets.cpp"))
+	sheet := func(signature string) string {
+		return cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", sheets, signature))
+	}
+	requireCryptoPayOrder(t, "UpgradeSheet::Build", sheet("void UpgradeSheet::Build("),
+		"content.Children().Append(successPanel_);",
+		"content.Children().Append(timeoutPanel_);",
+		"content.Children().Append(paidRefund_.Build(dialog_.DispatcherQueue()));",
+		"content.Children().Append(invoicePanel_);",
+		"self->paidRefund_.Stop();")
+	requireCryptoPayOrder(t, "UpgradeSheet::RenderInvoice", sheet("void UpgradeSheet::RenderInvoice("),
+		"shown.refundCode=keptRefund_.Apply(view);",
+		"if(route==InvoiceRoute::Paid){",
+		"invoiceView_.Render(shown,false,{});",
+		"if(!shown.refundCode.empty())paidRefundCode_=shown.refundCode;",
+		"invoicePaid_=true;")
+	requireCryptoPayOrder(t, "UpgradeSheet::ShowPage", sheet("void UpgradeSheet::ShowPage("),
+		"constboolafterPaidInvoice=invoicePaid_&&(page==Page::Success||page==Page::TimedOut);",
+		"paidRefund_.Set(afterPaidInvoice?paidRefundCode_:std::string());")
+	// a new purchase forgets the last paid invoice's code
+	for _, signature := range []string{
+		"bool UpgradeSheet::ShowInvoiceInProgress(", "void UpgradeSheet::BeginCryptoInvoice(",
+		"void UpgradeSheet::PayAnotherWay(",
+	} {
+		requireCryptoPay(t, signature, sheet(signature), "invoicePaid_=false;paidRefundCode_.clear();")
+	}
+	// the success page never closes the sheet by itself
+	if strings.Contains(sheet("void UpgradeSheet::OnBalance("), "Hide()") {
+		t.Error("UpgradeSheet::OnBalance closes the sheet; the success page waits for the buyer, its refund code on it")
+	}
+
+	// never logged, never in an event, never sent
+	logged := regexp.MustCompile(`Log(Info|Warn|Error|Debug)\([^;]*(?i:refund)[^;]*;`)
+	for name, source := range appSourceFiles(t, ".cpp", ".h") {
+		code := stripComments(source)
+		for _, line := range logged.FindAllString(code, -1) {
+			if strings.Contains(line, "refundCode") || strings.Contains(line, "paidRefundCode_") ||
+				strings.Contains(line, "->code") || strings.Contains(line, ".code") {
+				t.Errorf("%s logs the refund code: %s", name, line)
+			}
+		}
+		if regexp.MustCompile(`events\(\)\.[A-Za-z]+\([^;]*[Rr]efund`).MatchString(code) ||
+			regexp.MustCompile(`events\.[A-Za-z]+\([^;]*[Rr]efund`).MatchString(code) {
+			t.Errorf("%s puts the refund code in an event", name)
+		}
+	}
+}
+
+// A coin's invoice credited while no upgrade sheet shows it (owner,
+// 2026-12-16, as Apple does): the window keeps the refund code from every
+// state the store publishes, before anything dismisses the invoice; once per
+// invoice (the store remembers which, and a sheet that showed it paid notes
+// it) the plan is read again at once, and with a code the upgrade sheet opens
+// on its success page with the code, as soon as no other sheet holds the
+// window; that sheet reports the purchase completed exactly once, through
+// ShowPage, and never closes by itself; a paid invoice without a code is only
+// read again, as before.
+func TestCryptoPayPaidAwayShowsTheRefundCode(t *testing.T) {
+	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
+	body := func(signature string) string {
+		return cryptoPayCode(definitionBody(t, "MainWindow.xaml.cpp", window, signature))
+	}
+	changed := body("void MainWindow::OnCryptoInvoiceChanged(")
+	requireCryptoPayOrder(t, "MainWindow::OnCryptoInvoiceChanged", changed,
+		"if(view.intentId.empty())cryptoRefundKept_=urnw::cryptopay::KeptRefundCode{};",
+		"conststd::stringrefundCode=cryptoRefundKept_.Apply(view);",
+		"if(upgradeSheet_)upgradeSheet_->OnInvoice(view);",
+		"urnw::cryptopay::PaidAwayActionFor(view,upgradeSheet_!=nullptr,invoices.PaidHandled(view.intentId),refundCode);",
+		"if(action==urnw::cryptopay::PaidAwayAction::None)return;",
+		"invoices.NotePaidHandled(view.intentId);",
+		"Balance().StartConfirmationPolling();",
+		"if(action==urnw::cryptopay::PaidAwayAction::ShowSuccess){pendingPaidInvoice_=view;pendingPaidRefundCode_=refundCode;ShowPendingCryptoPaidSuccess();}")
+	if strings.Contains(changed, "balanceReadForPaidIntent_") {
+		t.Error("MainWindow::OnCryptoInvoiceChanged keeps its own paid intent; once per invoice is the store's (PaidHandled)")
+	}
+	pending := body("void MainWindow::ShowPendingCryptoPaidSuccess(")
+	requireCryptoPayOrder(t, "MainWindow::ShowPendingCryptoPaidSuccess", pending,
+		"if(pendingPaidRefundCode_.empty())return;",
+		"if(!Sdk().IsLoggedIn()){pendingPaidRefundCode_.clear();",
+		"if(sheetOpen_||!content||!content.XamlRoot()){",
+		"paidSuccessRetry_.Start();return;}",
+		"pendingPaidRefundCode_.clear();",
+		"ShowCryptoPaidSuccess(std::move(paid),std::move(refundCode));")
+	show := body("winrt::fire_and_forget MainWindow::ShowCryptoPaidSuccess(")
+	requireCryptoPayOrder(t, "MainWindow::ShowCryptoPaidSuccess", show,
+		"if(sheetOpen_)co_return;",
+		"self->sheetOpen_=true;",
+		"self->upgradeSheet_=urnw::UpgradeSheet::CreateForPaidInvoice(Content().XamlRoot(),Sdk(),Balance(),urnw::pages::CryptoInvoice(),paid,refundCode);",
+		"co_awaitself->upgradeSheet_->Dialog().ShowAsync();",
+		"self->upgradeSheet_.reset();self->sheetOpen_=false;")
+	for where, code := range map[string]string{"OnCryptoInvoiceChanged": changed, "ShowPendingCryptoPaidSuccess": pending, "ShowCryptoPaidSuccess": show} {
+		if strings.Contains(code, "Hide()") || strings.Contains(code, "events()") {
+			t.Errorf("MainWindow::%s closes the success sheet or reports an event itself; the sheet waits for the buyer and reports once (ShowPage)", where)
+		}
+	}
+
+	sheets := stripComments(readAppSource(t, "BalanceSheets.cpp"))
+	sheet := func(signature string) string {
+		return cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", sheets, signature))
+	}
+	create := sheet("std::shared_ptr<UpgradeSheet> UpgradeSheet::CreateForPaidInvoice(")
+	requireCryptoPayOrder(t, "UpgradeSheet::CreateForPaidInvoice", create,
+		"autosheet=Make(root,sdk,balance,invoice,false);",
+		"sheet->invoiceResumed_=true;",
+		"if(cryptopay::IsCoin(paid.asset))sheet->purchaseMethod_=paid.asset;",
+		"if(0<paid.priceUsd)sheet->purchasePriceUsd_=paid.priceUsd;",
+		"sheet->invoicePaid_=true;sheet->paidRefundCode_=refundCode;",
+		"sheet->ShowPage(Page::Success);",
+		"returnsheet;")
+	for _, never := range []string{"EmitPurchase(", "Hide()", "StartInvoice(", "Dismiss()"} {
+		if strings.Contains(create, never) {
+			t.Errorf("UpgradeSheet::CreateForPaidInvoice names %s; its one completion is ShowPage's, it never closes or starts or dismisses anything", never)
+		}
+	}
+	// the completion is reported once, by the page that shows success
+	requireCryptoPay(t, "UpgradeSheet::ShowPage", sheet("void UpgradeSheet::ShowPage("),
+		`if(page==Page::Success&&page_!=Page::Success&&!purchaseEmitted_){purchaseEmitted_=true;EmitPurchase("completed");}`)
+	// the success page stays: a balance push moves only the waiting, timeout and paid invoice pages
+	requireCryptoPay(t, "UpgradeSheet::OnBalance", sheet("void UpgradeSheet::OnBalance("),
+		"if(page_!=Page::Waiting&&page_!=Page::TimedOut&&!paidInvoice)return;")
+	// a sheet that showed the invoice paid follows it up itself
+	requireCryptoPayOrder(t, "UpgradeSheet::RenderInvoice", sheet("void UpgradeSheet::RenderInvoice("),
+		"if(route==InvoiceRoute::Paid){",
+		"invoice_.NotePaidHandled(view.intentId);",
+		"invoicePaid_=true;")
+
+	store := cryptoPayCode(stripComments(readAppSource(t, "CryptoInvoice.h")))
+	requireCryptoPay(t, "CryptoInvoice.h", store,
+		"voidNotePaidHandled(std::stringconst&intentId){if(!intentId.empty())paidHandled_.insert(intentId);}",
+		"boolPaidHandled(std::stringconst&intentId)const{returnpaidHandled_.count(intentId)!=0;}")
+	requireCryptoPayOrder(t, "CryptoInvoiceStore::Stop", cryptoPayCode(definitionBody(t, "CryptoInvoice.cpp",
+		stripComments(readAppSource(t, "CryptoInvoice.cpp")), "void CryptoInvoiceStore::Stop(")),
+		"if(signedOut){", "paidHandled_.clear();")
+}
+
+// The Pro celebration waits while a coin invoice's refund code is on screen
+// (owner, 2026-12-16; parity with ur.io, Apple and Android): the plan is read
+// at once, but the flight plays only once the sheet that shows the code
+// closes, from every place an upgrade sheet closes; a sign-out drops it, and
+// with it a success sheet still to open; without a code it plays at once.
+func TestCryptoPayRefundCodeHoldsTheProCelebration(t *testing.T) {
+	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
+	body := func(signature string) string {
+		return cryptoPayCode(definitionBody(t, "MainWindow.xaml.cpp", window, signature))
+	}
+	requireCryptoPay(t, "MainWindow::OnBalance", cryptoPayCode(window),
+		"if(becamePro&&proCelebrationHold_.PlayOnPro(ProCelebrationWaits()))LaunchProCelebration();")
+	if strings.Contains(cryptoPayCode(window), "if(becamePro)LaunchProCelebration();") {
+		t.Error("MainWindow::OnBalance plays the Pro celebration while a refund code may be on screen")
+	}
+	requireCryptoPay(t, "MainWindow::ProCelebrationWaits", body("bool MainWindow::ProCelebrationWaits("),
+		"returnurnw::cryptopay::HoldsProCelebration(upgradeSheet_&&upgradeSheet_->ShowsRefundCode(),!pendingPaidRefundCode_.empty());")
+	requireCryptoPay(t, "MainWindow::ReleaseProCelebration", body("void MainWindow::ReleaseProCelebration("),
+		"if(proCelebrationHold_.PlayOnClose(ProCelebrationWaits()))LaunchProCelebration();")
+	// every upgrade sheet's close releases it, after the sheet is gone
+	code := cryptoPayCode(window)
+	closes := strings.Count(code, "self->upgradeSheet_.reset();")
+	released := strings.Count(code, "self->upgradeSheet_.reset();self->sheetOpen_=false;self->ReleaseProCelebration();")
+	if closes == 0 || closes != released {
+		t.Errorf("%d of %d upgrade sheet closes release a held Pro celebration", released, closes)
+	}
+	requireCryptoPay(t, "MainWindow::ApplyAuthState", body("void MainWindow::ApplyAuthState("),
+		"if(!loggedIn){proCelebrationHold_.Drop();pendingPaidRefundCode_.clear();")
+
+	header := cryptoPayCode(stripComments(readAppSource(t, "BalanceSheets.h")))
+	requireCryptoPay(t, "UpgradeSheet::ShowsRefundCode", header,
+		"boolShowsRefundCode()const{return(invoicePaid_&&!paidRefundCode_.empty())||(page_==Page::Invoice&&!shownRefundCode_.empty());}")
+	sheets := stripComments(readAppSource(t, "BalanceSheets.cpp"))
+	requireCryptoPayOrder(t, "UpgradeSheet::RenderInvoice", cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", sheets,
+		"void UpgradeSheet::RenderInvoice(")),
+		"shown.refundCode=keptRefund_.Apply(view);",
+		"shownRefundCode_=shown.refundCode;",
+		"if(route==InvoiceRoute::Paid){")
+	// the sheet never plays or holds the flight itself: the window does
+	if strings.Contains(cryptoPayCode(sheets), "LaunchProCelebration") {
+		t.Error("BalanceSheets.cpp plays the Pro celebration; the window holds and releases it")
 	}
 }
 
@@ -511,14 +894,18 @@ func TestCryptoPayOnboardingWiring(t *testing.T) {
 		"CryptoInvoice().SetPaymentMethod(method);",
 		"welcomeMethods_.Select(method);offerMethods_.Select(method);")
 	requireCryptoPay(t, "Onboarding::ApplyMethods", body("void Onboarding::ApplyMethods("),
-		"cryptopay::PaymentMethodsFor(balance_.cryptoAssets,balance_.offer.active);",
-		"welcomeMethods_.SetMethods(methods,wanted);offerMethods_.SetMethods(methods,wanted);")
+		"cryptopay::PaymentTabsFor(balance_.cryptoAssets,balance_.cryptoUnavailableAssets,balance_.offer.active);",
+		"welcomeMethods_.SetTabs(tabs,wanted);offerMethods_.SetTabs(tabs,wanted);")
+	for _, signature := range []string{"void Onboarding::ApplyOfferCta(", "void Onboarding::ApplyPlanCta("} {
+		requireCryptoPay(t, signature, body(signature), `Format("crypto_pay_button",PaymentMethodName(method_))`)
+	}
 	requireCryptoPayOrder(t, "Onboarding::ApplyMethod", body("void Onboarding::ApplyMethod("),
 		"plans_.SetCardOnlyMonthly(cryptopay::MonthlyLocked(method));",
 		// no trial or renewal wording while a coin is selected (§6.1)
 		"constboolcardTerms=cryptopay::CardTermsShown(method);",
 		"plans_.SetCardTermsShown(cardTerms);welcomeOffer_.SetCardTermsShown(cardTerms);offerLines_.SetCardTermsShown(cardTerms);",
-		"if(offerThen_)offerThen_.Visibility(cardOnly);if(offerTrial_)offerTrial_.Visibility(cardOnly);",
+		// the trial line also needs a trial the server states (stripe_trial_days_test.go)
+		"if(offerThen_)offerThen_.Visibility(cardOnly);if(offerTrial_){offerTrial_.Visibility(cardTerms&&0<balance_.tier.yearlyTrialDays?Visibility::Visible:Visibility::Collapsed);}",
 		"if(welcomeFinePrint_)welcomeFinePrint_.Visibility(coinOnly);if(offerFinePrint_)offerFinePrint_.Visibility(coinOnly);")
 	// the offer's deadline stays for a coin: only its trial lines go
 	requireCryptoPay(t, "Onboarding::ApplyPrices", body("void Onboarding::ApplyPrices("),
@@ -578,7 +965,8 @@ func TestCryptoPayHidesTrialAndRenewalWordingForACoin(t *testing.T) {
 		"}else{")
 	terms := body("void OfferLines::SetCardTermsShown(")
 	requireCryptoPay(t, "OfferLines::SetCardTermsShown", terms,
-		"if(timeline_)timeline_.Visibility(visibility);",
+		"constVisibilityvisibility=cardTermsShown_?Visibility::Visible:Visibility::Collapsed;",
+		"if(timeline_)timeline_.Visibility(timelineVisibility);",
 		"if(terms_)terms_.Visibility(visibility);")
 	if strings.Contains(terms, "deadline_") {
 		t.Error("OfferLines::SetCardTermsShown hides the deadline: a coin pays the offer's price until then, so it stays")
@@ -594,7 +982,7 @@ func TestCryptoPayHidesTrialAndRenewalWordingForACoin(t *testing.T) {
 		`"includes_free_trial_days"`:    {"App/OfferCard.cpp", "App/Onboarding.cpp"},
 		`"offer_timeline_`:              {"App/OfferCard.cpp"},
 		`"plan_terms_yearly"`:           nil,
-		`"plan_terms_first_year_price"`: nil,
+		`"plan_terms_first_year_price"`: {"App/OfferCard.cpp"},
 	}
 	for name, code := range authLinkSourceFiles(t) {
 		code = stripComments(code)
@@ -619,7 +1007,7 @@ func TestCryptoPayHidesTrialAndRenewalWordingForACoin(t *testing.T) {
 	emit := cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", sheets, "void UpgradeSheet::EmitPurchase("))
 	requireCryptoPay(t, "UpgradeSheet::EmitPurchase", emit,
 		"constboolyearly=coin||plans_.Yearly();",
-		"events.PurchaseStarted(store,PlanProduct(yearly),PlanName(yearly),")
+		"events.StartPurchase(store,product,PlanName(yearly),")
 	checkout := cryptoPayCode(definitionBody(t, "Onboarding.cpp", onboarding, "void Onboarding::StartCheckout("))
 	for name, code := range map[string]string{"UpgradeSheet::EmitPurchase": emit, "Onboarding::StartCheckout": checkout} {
 		for _, plan := range []string{"CryptoPlanFor(", "kPlanYearlyOnboarding", `"yearly_onboarding"`} {
@@ -643,9 +1031,23 @@ func TestCryptoPaySdkIsReadInOnePlace(t *testing.T) {
 	adapterOnly := []string{
 		"urnet::paymentMethods(", "urnet::checkCryptoPaymentUri(", "urnet::cryptoWalletSuggestions(",
 		"urnet::cryptoTermNoticeDue(", "urnet::paymentMethodAllowsPlan(", ".crypto_assets", ".crypto_term",
-		".seconds_left", ".error_code",
+		".seconds_left", ".error_code", "urnet::cryptoPaymentTabs(", "urnet::cryptoPaymentTabId(",
+		"urnet::cryptoAssetLabelKey(", "urnet::cryptoAssetLabel(", "urnet::cryptoAssetMarket(",
+		"urnet::CryptoPaymentTab", ".qr_text", ".icon_keys", ".label_key",
+		// the rules every app kept a copy of until crypto wave 3
+		"urnet::cryptoAssetLinesFor(", "urnet::CryptoAssetLines", "urnet::cryptoPaymentTabCoin(",
+		"urnet::cryptoPaymentShowsMemo(", "urnet::cryptoPaymentUriScheme(", "urnet::cryptoPaymentSteps(",
+		"urnet::CryptoPaymentStep", "urnet::cryptoPaymentEventProduct(", "urnet::cryptoPaidAsset(",
+		".crypto_unavailable_assets", ".network_line_key", ".network_warning_key",
+		".no_payment_link_note_key", ".confirmations_required",
+		// Bitcoin's confirmation grace (mmm/BTCPAY.md §16.8)
+		".awaiting_confirmation", ".confirmation_note_key", ".awaiting_confirmation_note_key",
+		// the refund code
+		".refund_code",
 	}
-	storeOnly := []string{"urnet::newCryptoInvoiceViewController(", "urnet::CryptoInvoiceViewController"}
+	storeOnly := []string{"urnet::newCryptoInvoiceViewController(", "urnet::CryptoInvoiceViewController",
+		// the app shows the refund code: said once, by the store, at the open
+		"setShowsRefundCode("}
 	for name, source := range appSourceFiles(t, ".cpp", ".h") {
 		code := stripComments(source)
 		for _, call := range adapterOnly {
@@ -663,7 +1065,20 @@ func TestCryptoPaySdkIsReadInOnePlace(t *testing.T) {
 	requireCryptoPay(t, "SubscriptionBalanceStore::Apply", cryptoPayCode(definitionBody(t, "SubscriptionBalance.cpp", balance,
 		"void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& result)")),
 		"snapshot_.cryptoAssets=cryptopay::AssetsFromSdk(result);",
+		"snapshot_.cryptoUnavailableAssets=cryptopay::UnavailableAssetsFromSdk(result);",
 		"snapshot_.cryptoTerm=cryptopay::TermFromSdk(result);")
+
+	// the sdk decides whether there is a selector: no "no tabs" of this app's
+	// while the balance lists no coin it can sell, so a coin it cannot quote now
+	// still shows greyed
+	tabsFor := cryptoPayCode(definitionBody(t, "CryptoPaySdk.h", stripComments(readAppSource(t, "CryptoPaySdk.h")),
+		"inline std::vector<PaymentTabView> PaymentTabsFor("))
+	requireCryptoPay(t, "PaymentTabsFor", tabsFor,
+		"urnet::cryptoPaymentTabs(assets,unavailableAssets,items)",
+		"coin.networkLine=LinesFor(coin.asset).networkLine;")
+	if strings.Contains(tabsFor, "assets.empty()") || strings.Contains(tabsFor, "CryptoPaymentAssetList{}") {
+		t.Error("PaymentTabsFor decides itself that there are no tabs, or passes no unavailable list; the sdk decides from both of the balance's lists")
+	}
 }
 
 // Every crypto string the surfaces show is looked up from the crypto sources,
@@ -695,13 +1110,312 @@ func TestCryptoPayStrings(t *testing.T) {
 	if strings.Contains(code, `"crypto_fine_print_data"`) {
 		t.Error("crypto_fine_print_data is looked up, but Windows sells no data pack")
 	}
-	// the two counted lines format their counts with Format, never by hand
+	// the tabs' and coins' labels and each coin's lines are the sdk's keys,
+	// looked up as it hands them out: in the catalog, tagged windows, and named
+	// where the catalog scan cannot see them; USDC's tab reads USDC on Solana,
+	// so the bare USDC label is no longer this app's
+	for _, key := range append(slices.Clone(cryptoPaySdkLabelKeys), cryptoPaySdkLineKeys...) {
+		if reswValue(t, root, "en", key) == "" {
+			t.Errorf("en/Resources.resw has no %s", key)
+		}
+		if !taggedKeys[key] {
+			t.Errorf("%s is not tagged windows", key)
+		}
+		if catalogUnscannedTaggedKeyReasons[key] == "" {
+			t.Errorf("%s is not in catalogUnscannedTaggedKeyReasons, where the keys the sdk hands out are named", key)
+		}
+		if strings.Contains(code, `"`+key+`"`) {
+			t.Errorf("the crypto surfaces name %s themselves: a label or a coin's line comes from the sdk", key)
+		}
+	}
+	if taggedKeys["pay_method_usdc"] || strings.Contains(code, `"pay_method_usdc"`) {
+		t.Error("pay_method_usdc is still looked up or tagged windows: the USDC tab is the sdk's pay_method_usdc_solana")
+	}
+	views := cryptoPayCode(stripComments(readAppSource(t, "CryptoPayViews.cpp")))
+	requireCryptoPayOrder(t, "PaymentLabel", views,
+		"std::wstringPaymentLabel(std::stringconst&key,std::stringconst&english){",
+		"if(key.empty())returnWiden(english);",
+		"std::wstringtext=Localized(key);",
+		"if(text==Widen(key))returnWiden(english);",
+		"returntext;")
+	requireCryptoPay(t, "PaymentMethodName", views,
+		"constcryptopay::MethodLabelTextlabel=cryptopay::MethodLabel(method);returnPaymentLabel(label.key,label.english);")
+	// the two counted lines format their counts with Format, never by hand;
+	// the confirming step's are the step's own (the sdk's: its full count once
+	// it is done)
 	for _, want := range []string{
-		`Format("crypto_status_confirming", display.confirmations,`,
+		`Format("crypto_status_confirming", step.confirmations,`,
 		`Format("crypto_invoice_expires_in", Widen(display.countdown))`,
 	} {
 		if !strings.Contains(stripComments(readAppSource(t, "CryptoPayViews.cpp")), want) {
 			t.Errorf("CryptoPayViews.cpp: missing %s", want)
 		}
+	}
+}
+
+// The row lays out the sdk's tabs after Card (mmm/BTCPAY.md §17.6): each tab
+// labelled by the sdk's key, More coins with its coins' marks each its own
+// with space between them and its coins named for a screen reader, a list of
+// those coins under the bar while it is chosen, each with the sdk's network
+// line; an unavailable coin or tab cannot be chosen and greys its label, never
+// its mark; a tap on a tab takes the sdk's coin for it, asked with the coin
+// chosen last in that tab (kept per tab, so a choice in another tab does not
+// replace it) and the remembered method; and the selection's tab is the sdk's
+// tab id.
+func TestCryptoPayMoreCoinsRowWiring(t *testing.T) {
+	views := stripComments(readAppSource(t, "CryptoPayViews.cpp"))
+	body := func(signature string) string {
+		return cryptoPayCode(definitionBody(t, "CryptoPayViews.cpp", views, signature))
+	}
+	rebuild := body("void PaymentMethodRow::Rebuild(")
+	requireCryptoPayOrder(t, "PaymentMethodRow::Rebuild", rebuild,
+		"if(cryptopay::MethodRowShows(state.tabs)){",
+		"card.Text(hstring{PaymentMethodName(cryptopay::kMethodCard)});",
+		"for(cryptopay::PaymentTabViewconst&tab:state.tabs){",
+		"consthstringtabName{PaymentLabel(tab.labelKey,tab.label)};",
+		// a coin's tab that cannot be paid with now: greyed (disabled content
+		// is decoration, kDecoration), with the note
+		"if(!tab.available&&!cryptopay::TabOpensCoins(tab)){",
+		"lines.Children().Append(MakeText(tabName,14,colors::DecorationBrush()));",
+		`lines.Children().Append(MakeText(Loc("pay_method_unavailable"),11,colors::MutedBrush()));`,
+		"item.Child(lines);",
+		"item.Text(tabName);",
+		"if(cryptopay::TabOpensCoins(tab)){",
+		"marks.Spacing(8);",
+		"for(std::stringconst&iconKey:tab.iconKeys){if(PathIconmark=CoinMark(iconKey,kTabMarkSize))marks.Children().Append(mark);}",
+		"if(0<marks.Children().Size())item.Child(marks);",
+		`Format("pay_method_more_coins_a11y",Widen(cryptopay::JoinNames(names)))`,
+		// the list, titled with the tab's name
+		"state.coinsPanel.Children().Append(MakeText(tabName,12,colors::MutedBrush()));",
+		"for(cryptopay::PaymentCoinViewconst&coin:tab.coins){",
+		"if(PathIconmark=CoinMark(coin.iconKey,kCoinMarkSize))content.Children().Append(mark);",
+		"coin.available?colors::TextBrush():colors::DecorationBrush()",
+		"conststd::wstringnetwork=LineText(coin.networkLine);",
+		`consthstringunavailable=Loc("pay_method_unavailable");`,
+		"choice.IsEnabled(state.enabled&&coin.available);",
+		"self->selected=asset;self->lastChosen.Choose(self->tabs,asset);",
+		"item.IsEnabled(tab.available);")
+	// a mark is never dimmed, and the onboarding's two rows never share a
+	// radio group
+	for _, gone := range []string{"Opacity(", "GroupName("} {
+		if strings.Contains(rebuild, gone) {
+			t.Errorf("PaymentMethodRow::Rebuild calls %s", gone)
+		}
+	}
+	requireCryptoPayOrder(t, "PaymentMethodRow::Build", body("StackPanel PaymentMethodRow::Build("),
+		"method=cryptopay::TabCoinFor(tab,self->lastChosen.In(tab.id),self->remembered);",
+		"self->selected=method;self->lastChosen.Choose(self->tabs,method);",
+		"state.root.Children().Append(state.coinsPanel);")
+	// every selection counts as the coin chosen last in its tab, a
+	// programmatic one too (the remembered method, the onboarding's shared
+	// choice), and what the row was given is the remembered method
+	requireCryptoPayOrder(t, "PaymentMethodRow::SetTabs", body("void PaymentMethodRow::SetTabs("),
+		"state.remembered=wanted;",
+		"state.selected=cryptopay::MethodToSelect(state.tabs,wanted);",
+		"state.lastChosen.Choose(state.tabs,state.selected);")
+	requireCryptoPayOrder(t, "PaymentMethodRow::Select", body("void PaymentMethodRow::Select("),
+		"state_->remembered=method;",
+		"state_->selected=cryptopay::MethodToSelect(state_->tabs,method);",
+		"state_->lastChosen.Choose(state_->tabs,state_->selected);")
+	// one coin chosen last anywhere was the bug: More coins fell back to TAO
+	// after a tap on USDC
+	if strings.Contains(cryptoPayCode(views), "->wanted") || strings.Contains(cryptoPayCode(views), "state.wanted") {
+		t.Error("CryptoPayViews.cpp keeps a single coin chosen last; the row keeps it per tab (cryptopay::LastChosenCoins)")
+	}
+	requireCryptoPayOrder(t, "PaymentMethodRow::Apply", body("void PaymentMethodRow::Apply("),
+		"conststd::stringtabId=cryptopay::TabIdFor(state.selected);",
+		"if(segment<state.items.size())state.bar.SelectedItem(state.items[segment]);",
+		"coin.button.IsChecked(coin.asset==state.selected);",
+		"state.coinsPanel.Visibility(coins?Visibility::Visible:Visibility::Collapsed);")
+
+	// the marks, whatever the coin's state: white on the dark theme, black on
+	// the light one (the brands allow only those two), as the token's live
+	// brush, so they follow a change of theme
+	requireCryptoPay(t, "CryptoPayViews.cpp", cryptoPayCode(views),
+		"constexprcolors::ThemeColorkMark{{255,0xFF,0xFF,0xFF},{255,0x00,0x00,0x00}};")
+	requireCryptoPay(t, "CoinMark", body("PathIcon CoinMark("),
+		"PathIconCoinMark(std::stringconst&iconKey,doublesize){",
+		"returnkit::MakeRowPathIcon(data,cryptopay::kMarkViewBox,size,colors::MakeBrush(kMark));")
+	requireCryptoPayOrder(t, "MarkPathData", body("std::wstring const& MarkPathData("),
+		"if(cryptopay::IsMarkKey(iconKey)){",
+		`std::ifstreamin(dir/L"Assets"/(Widen(iconKey)+L".svg"),std::ios::binary);`,
+		"data=Widen(cryptopay::SvgPathData(svg.str()));")
+	// the PathIcon's markup fills nonzero (an even-odd fill hollows ETH's
+	// facets and TAO's stem)
+	components := stripComments(readAppSource(t, "UrComponents.cpp"))
+	if !strings.Contains(components, `Data='F1 " +`) {
+		t.Error("kit::MakeRowPathIcon no longer prefixes the path data with F1: XAML fills even-odd by default")
+	}
+}
+
+// One plain path of an svg (CryptoPayPresentation.h SvgPathData's rules): its
+// d attribute, or "" when the file has none, several, or data the PathIcon's
+// markup must not carry.
+func cryptoPayMarkPathData(svg string) string {
+	code := regexp.MustCompile(`(?s)<!--.*?-->`).ReplaceAllString(svg, "")
+	paths := regexp.MustCompile(`<path[\s/>][^>]*>`).FindAllString(code, -1)
+	if len(paths) != 1 {
+		return ""
+	}
+	match := regexp.MustCompile(`\sd="([^"]*)"`).FindStringSubmatch(paths[0])
+	if match == nil || !regexp.MustCompile(`^[0-9A-Za-z .,+-]+$`).MatchString(match[1]) {
+		return ""
+	}
+	return match[1]
+}
+
+// The marks ship beside the exe, where CoinMark reads them: App.vcxproj copies
+// each to $(OutDir)Assets, and each is one path on a 24 x 24 box, filled
+// nonzero, that SvgPathData reads.
+func TestCryptoPayCoinMarksShip(t *testing.T) {
+	root := repositoryRoot(t)
+	project := cryptoPayCode(stripComments(readAppSource(t, "App.vcxproj")))
+	for _, mark := range cryptoPayMoreCoinsMarks {
+		want := `<CopyFileToFoldersInclude="Assets\` + mark + `.svg"><DestinationFolders>$(OutDir)Assets</DestinationFolders></CopyFileToFolders>`
+		if !strings.Contains(project, want) {
+			t.Errorf("App.vcxproj does not copy Assets\\%s.svg beside the exe", mark)
+		}
+		data, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "Assets", mark+".svg"))
+		if err != nil {
+			t.Errorf("%s: %v", mark, err)
+			continue
+		}
+		svg := string(data)
+		if cryptoPayMarkPathData(svg) == "" {
+			t.Errorf("Assets/%s.svg is not one plain path SvgPathData reads", mark)
+		}
+		if !strings.Contains(svg, `viewBox="0 0 24 24"`) {
+			t.Errorf("Assets/%s.svg is not on the 24 x 24 box kMarkViewBox draws", mark)
+		}
+		if strings.Contains(svg, "evenodd") {
+			t.Errorf("Assets/%s.svg fills even-odd; the PathIcon fills nonzero", mark)
+		}
+	}
+	if cryptoPayMarkPathData(`<svg><path d="M0 0Z"/><path d="M1 1Z"/></svg>`) != "" ||
+		cryptoPayMarkPathData(`<svg><!-- <path d="M9 9Z"/> --><path d="M0 0'Z"/></svg>`) != "" ||
+		cryptoPayMarkPathData(`<svg><path fill="currentColor" d="M0 0L1 1Z"/></svg>`) != "M0 0L1 1Z" {
+		t.Error("cryptoPayMarkPathData does not follow SvgPathData's rules")
+	}
+}
+
+// The coins this app takes (kCoins) are the sdk's coins, by the same asset
+// ids; More coins' marks are the files that ship; and the labels and lines the
+// sdk hands out are the ones this app names, each line's English the
+// catalog's. Nothing else about a coin is this app's: its payment uri's scheme
+// and the check in front of it are the sdk's alone. Read from the sdk's
+// crypto_pay.go beside this repository (URNETWORK_SDK_SOURCE); skipped
+// without one.
+func TestCryptoPayAgreesWithTheSdk(t *testing.T) {
+	root := repositoryRoot(t)
+	sdkFile := filepath.Join(filepath.Dir(root), "sdk", "crypto_pay.go")
+	if dir := os.Getenv("URNETWORK_SDK_SOURCE"); dir != "" {
+		sdkFile = filepath.Join(dir, "crypto_pay.go")
+	}
+	data, err := os.ReadFile(sdkFile)
+	if err != nil {
+		t.Skipf("no sdk crypto_pay.go beside this repository (set URNETWORK_SDK_SOURCE): %v", err)
+	}
+	sdk := string(data)
+
+	sdkAssets := map[string]string{} // CryptoAssetTao -> "tao"
+	for _, match := range regexp.MustCompile(`\n\t(CryptoAsset\w+)\s*=\s*"([a-z_]+)"`).FindAllStringSubmatch(sdk, -1) {
+		sdkAssets[match[1]] = match[2]
+	}
+	iconKeys := map[string]string{} // CryptoIconKeyTao -> "coin_tao"
+	for _, match := range regexp.MustCompile(`\n\t(CryptoIconKey\w+)\s*=\s*"([a-z_]+)"`).FindAllStringSubmatch(sdk, -1) {
+		iconKeys[match[1]] = match[2]
+	}
+	coins := regexp.MustCompile(`(?s)\n\t(CryptoAsset\w+): \{(.*?)\n\t\},`).FindAllStringSubmatch(sdk, -1)
+	if len(sdkAssets) < 7 || len(coins) < 7 {
+		t.Fatalf("%s: read %d assets and %d coins; update this contract", sdkFile, len(sdkAssets), len(coins))
+	}
+
+	presentation := stripComments(readAppSource(t, "CryptoPayPresentation.h"))
+	appAssets := map[string]string{} // kAssetTao -> "tao"
+	for _, match := range regexp.MustCompile(`inline constexpr const char\* (kAsset\w+) = "([a-z_]+)";`).FindAllStringSubmatch(presentation, -1) {
+		appAssets[match[1]] = match[2]
+	}
+	appCoinList := regexp.MustCompile(`(?s)kCoins = \{(.*?)\};`).FindStringSubmatch(presentation)
+	if appCoinList == nil {
+		t.Fatal("CryptoPayPresentation.h declares no kCoins; update this contract")
+	}
+	appCoins := []string{} // "tao", ... in kCoins' order
+	for _, name := range regexp.MustCompile(`kAsset\w+`).FindAllString(appCoinList[1], -1) {
+		appCoins = append(appCoins, appAssets[name])
+	}
+	sdkCoins := []string{}
+	for _, coin := range coins {
+		name := strings.TrimPrefix(coin[1], "CryptoAsset")
+		appName := "kAsset" + name
+		if appAssets[appName] != sdkAssets[coin[1]] {
+			t.Errorf("%s is %q, the sdk's %s %q", appName, appAssets[appName], coin[1], sdkAssets[coin[1]])
+		}
+		sdkCoins = append(sdkCoins, sdkAssets[coin[1]])
+	}
+	if !slices.Equal(slices.Sorted(slices.Values(appCoins)), slices.Sorted(slices.Values(sdkCoins))) {
+		t.Errorf("kCoins is %v, the sdk's coins %v", appCoins, sdkCoins)
+	}
+	// how a status step is drawn: the sdk's words (CryptoPaymentStep*), which the
+	// invoice's rows read
+	for _, progress := range []string{"Done", "Current", "Upcoming"} {
+		sdkValue := regexp.MustCompile(`\n\tCryptoPaymentStep` + progress + `\s*=\s*"([a-z]+)"`).FindStringSubmatch(sdk)
+		appValue := regexp.MustCompile(`inline constexpr const char\* kStep` + progress + ` = "([a-z]+)";`).FindStringSubmatch(presentation)
+		if sdkValue == nil || appValue == nil || sdkValue[1] != appValue[1] {
+			t.Errorf("kStep%s is %v, the sdk's CryptoPaymentStep%s %v", progress, appValue, progress, sdkValue)
+		}
+	}
+	// no scheme of the app's: the sdk's check is the whole uri gate
+	for _, scheme := range []string{`"solana:"`, `"zcash:"`, `"monero:"`, `"bitcoin:"`, `"ethereum:"`} {
+		if strings.Contains(presentation, scheme) || strings.Contains(stripComments(readAppSource(t, "CryptoPaySdk.h")), scheme) {
+			t.Errorf("the crypto pay headers name the scheme %s; the sdk's urnet::checkCryptoPaymentUri is the whole gate", scheme)
+		}
+	}
+
+	// the labels the sdk hands out are the ones TestCryptoPayStrings holds
+	sdkLabels := []string{}
+	for _, match := range regexp.MustCompile(`labelKey:\s*"([a-z_]+)"`).FindAllStringSubmatch(sdk, -1) {
+		sdkLabels = append(sdkLabels, match[1])
+	}
+	if !slices.Equal(slices.Sorted(slices.Values(sdkLabels)), slices.Sorted(slices.Values(cryptoPaySdkLabelKeys))) {
+		t.Errorf("the sdk's labels are %v, cryptoPaySdkLabelKeys %v", sdkLabels, cryptoPaySdkLabelKeys)
+	}
+
+	// and so are its coins' lines, each English the catalog's (PaymentLabel
+	// shows it while the catalog lacks the key), Bitcoin's two of its
+	// confirmation grace among them
+	sdkLines := []string{}
+	linePattern := regexp.MustCompile(`(?s)(networkLine|networkWarning|noPaymentLinkNote|confirmationNote|awaitingConfirmationNote):\s*"((?:[^"\\]|\\.)*)",\s*(?:networkLine|networkWarning|noPaymentLinkNote|confirmationNote|awaitingConfirmationNote)Key:\s*"([a-z_]+)"`)
+	for _, coin := range coins {
+		for _, match := range linePattern.FindAllStringSubmatch(coin[2], -1) {
+			english, key := match[2], match[3]
+			sdkLines = append(sdkLines, key)
+			if catalog := reswValue(t, root, "en", key); strings.ReplaceAll(catalog, "&amp;", "&") != english {
+				t.Errorf("the sdk's %s reads %q, en/Resources.resw %q", key, english, catalog)
+			}
+		}
+	}
+	if !slices.Equal(slices.Sorted(slices.Values(sdkLines)), slices.Sorted(slices.Values(cryptoPaySdkLineKeys))) {
+		t.Errorf("the sdk's coin lines are %v, cryptoPaySdkLineKeys %v", sdkLines, cryptoPaySdkLineKeys)
+	}
+
+	// More coins' marks, in its order, are the files that ship
+	moreCoins := regexp.MustCompile(`(?s)id:\s*CryptoPaymentTabMoreCoins,.*?assets:\s*\[\]string\{([^}]*)\}`).FindStringSubmatch(sdk)
+	if moreCoins == nil {
+		t.Fatalf("%s: no More coins layout; update this contract", sdkFile)
+	}
+	marks := []string{}
+	for _, asset := range strings.Split(moreCoins[1], ",") {
+		asset = strings.TrimSpace(asset)
+		for _, coin := range coins {
+			if coin[1] != asset {
+				continue
+			}
+			if icon := regexp.MustCompile(`iconKey:\s*(CryptoIconKey\w+)`).FindStringSubmatch(coin[2]); icon != nil {
+				marks = append(marks, iconKeys[icon[1]])
+			}
+		}
+	}
+	if strings.Join(marks, ",") != strings.Join(cryptoPayMoreCoinsMarks, ",") {
+		t.Errorf("More coins' marks are %v in the sdk, %v here", marks, cryptoPayMoreCoinsMarks)
 	}
 }

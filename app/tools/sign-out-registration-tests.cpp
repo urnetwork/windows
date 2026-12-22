@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cctype>
 #include <condition_variable>
 #include <cstdint>
 #include <functional>
@@ -17,13 +18,39 @@
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <vector>
 
+#include "AddSignIn.h"
+#include "ApiErrorKind.h"
+#include "NewAccountSignIn.h"
+#include "ClientLimitNotice.h"
+#include "SessionLimitNotice.h"
 #include "SignOutRun.h"
+#include "SsoStack.h"
 
 namespace {
+namespace add_sign_in = urnw::add_sign_in;
+namespace clientlimit = urnw::clientlimit;
+namespace sessionlimit = urnw::sessionlimit;
+namespace sso = urnw::sso;
+namespace newaccount = urnw::newaccount;
+// The sdk's kind of a call's err (ApiErrorKindSdk.h FailureOf) for the bodies
+// here: a synthetic err names its kind as "kind:<kind>"; any other reads
+// failed, as an error the bridge never handed out does.
+namespace apierror {
+using urnw::apierror::ApiFailure;
+inline ApiFailure FailureOf(const std::optional<std::string>& err) {
+  if (!err) return ApiFailure{};
+  const std::string prefix = "kind:";
+  if (err->rfind(prefix, 0) == 0) {
+    return ApiFailure{.kind = err->substr(prefix.size()), .retryAfterMillis = 0};
+  }
+  return ApiFailure{.kind = urnw::apierror::kFailed, .retryAfterMillis = 0};
+}
+}  // namespace apierror
 int failures = 0;
 int checks = 0;
 void Check(bool ok, const std::string& message) {
@@ -38,7 +65,13 @@ template <class... Args> void LogWarn(Args&&...) {}
 template <class... Args> void LogError(Args&&...) {}
 
 namespace urnet {
-struct Error { std::string message; std::optional<std::string> code = {}; };
+struct Error {
+  std::string message;
+  std::optional<std::string> code = {};
+  // AuthNetworkClientError.ClientLimitPrompt: the sdk's decision for a refusal
+  // the network's client limit made
+  std::optional<std::string> client_limit_prompt = {};
+};
 struct WalletAuthArgs {
   std::optional<std::string> wallet_address, wallet_signature, wallet_message, blockchain;
 };
@@ -59,6 +92,7 @@ struct AuthLoginResult {
   std::optional<Network> network;
   std::optional<std::string> user_auth;
   std::optional<std::vector<std::string>> auth_allowed;
+  std::optional<std::string> network_name = {};
 };
 struct AuthLoginWithPasswordResult {
   std::optional<Error> error;
@@ -89,6 +123,125 @@ struct RemoveNetworkClientArgs { std::optional<std::string> client_id; };
 struct RemoveNetworkClientResult { std::optional<Error> error; };
 using AuthNetworkClientCallback = std::function<void(std::optional<AuthNetworkClientResult>,
                                                     std::optional<std::string>)>;
+
+// The browser sign-in's names (sdk oauth_browser_sign_in.go, oauth_x.go).
+[[maybe_unused]] inline constexpr const char* AuthJwtTypeMicrosoft = "microsoft";
+[[maybe_unused]] inline constexpr const char* AuthJwtTypeX = "x";
+[[maybe_unused]] inline constexpr const char* BrowserSignInErrorCodeCancelled = "cancelled";
+[[maybe_unused]] inline constexpr const char* BrowserSignInErrorCodeNotConfigured = "not_configured";
+[[maybe_unused]] inline constexpr const char* BrowserSignInErrorCodeFailed = "failed";
+[[maybe_unused]] inline constexpr const char* BrowserSignInErrorCodeNoToken = "no_token";
+[[maybe_unused]] inline constexpr const char* BrowserSignInErrorCodeNonceMismatch = "nonce_mismatch";
+[[maybe_unused]] inline constexpr const char* BrowserSignInErrorCodeExpired = "expired";
+[[maybe_unused]] inline constexpr const char* BrowserSignInErrorCodeNotThisAttempt = "not_this_attempt";
+
+// The code a Finish error's message starts with ("<code>: <message>"), "" for
+// any other message (sdk BrowserSignInErrorCodeOf).
+[[maybe_unused]] inline std::string browserSignInErrorCodeOf(const std::string& errorMessage) {
+  const auto colon = errorMessage.find(": ");
+  if (colon == std::string::npos) return std::string();
+  const std::string code = errorMessage.substr(0, colon);
+  for (const char* known : {BrowserSignInErrorCodeCancelled, BrowserSignInErrorCodeNotConfigured,
+                            BrowserSignInErrorCodeFailed, BrowserSignInErrorCodeNoToken,
+                            BrowserSignInErrorCodeNonceMismatch, BrowserSignInErrorCodeExpired,
+                            BrowserSignInErrorCodeNotThisAttempt}) {
+    if (code == known) return code;
+  }
+  return std::string();
+}
+
+// The words of a refused sign-in as the sdk answers them (sdk
+// sign_in_refusal_text.go SignInRefusalText): the server's sentence, trimmed
+// and with a leading HTTP status dropped, or "" for an empty message or a
+// single protocol code.
+[[maybe_unused]] inline std::string signInRefusalText(const std::string& message) {
+  const auto trim = [](std::string const& value) {
+    const auto first = value.find_first_not_of(" \t\r\n");
+    if (first == std::string::npos) return std::string();
+    return value.substr(first, value.find_last_not_of(" \t\r\n") - first + 1);
+  };
+  std::string text = trim(message);
+  const auto digit = [&text](std::size_t at) {
+    return at < text.size() && std::isdigit(static_cast<unsigned char>(text[at]));
+  };
+  if (digit(0) && text[0] >= '1' && text[0] <= '5' && digit(1) && digit(2) && text.size() > 3 &&
+      text[3] == ' ') {
+    text = trim(text.substr(3));
+  }
+  const bool code = std::all_of(text.begin(), text.end(), [](unsigned char c) {
+    return std::isalnum(c) || c == '_' || c == '.' || c == ':' || c == '/' || c == '-';
+  });
+  return text.empty() || code ? std::string() : text;
+}
+
+// The words a sign-in screen shows for a failed sign-in call (sdk
+// SignInErrorText): none for a call that failed, else the refusal's words.
+[[maybe_unused]] inline std::string signInErrorText(const std::string& callError,
+                                                    const std::string& refusal) {
+  return callError.empty() ? signInRefusalText(refusal) : std::string();
+}
+
+// A failed verify's kind (sdk VerifyRefusalKindFor).
+[[maybe_unused]] inline constexpr const char* VerifyRefusalKindCode = "code";
+[[maybe_unused]] inline constexpr const char* VerifyRefusalKindSessionLimit = "session_limit";
+[[maybe_unused]] inline constexpr const char* VerifyRefusalKindFailed = "failed";
+[[maybe_unused]] inline std::string verifyRefusalKindFor(const std::string& callError, bool hasResult,
+                                                         const std::string& refusalCode,
+                                                         const std::string& refusalMessage) {
+  if (!callError.empty() || !hasResult) return VerifyRefusalKindFailed;
+  if (refusalCode == "session_limit_reached") return VerifyRefusalKindSessionLimit;
+  if (!refusalCode.empty() || !refusalMessage.empty()) return VerifyRefusalKindCode;
+  return std::string();
+}
+
+// The words of a browser return the server refused, a Finish error whose code
+// is failed; "" for any other (sdk BrowserSignInRefusalText).
+[[maybe_unused]] inline std::string browserSignInRefusalText(const std::string& errorMessage) {
+  const auto colon = errorMessage.find(": ");
+  if (colon == std::string::npos || errorMessage.substr(0, colon) != BrowserSignInErrorCodeFailed) {
+    return std::string();
+  }
+  return signInRefusalText(errorMessage.substr(colon + 2));
+}
+
+// The sdk's Microsoft or X attempt (MicrosoftSignInAttempt, XSignInAttempt):
+// its answer to the return is the test's, the identity token or the error
+// Finish throws, "<code>: <message>".
+struct BrowserSignInResult { std::string IdToken; };
+struct BrowserSignInAttempt {
+  std::string idToken;
+  std::string error;
+  std::optional<BrowserSignInResult> finish(const std::string&) const {
+    if (!error.empty()) throw std::runtime_error(error);
+    return BrowserSignInResult{idToken};
+  }
+};
+using MicrosoftSignInAttempt = BrowserSignInAttempt;
+using XSignInAttempt = BrowserSignInAttempt;
+}
+
+// The store's English for the lines the sign-in bodies look up
+// (Strings/en/Resources.resw); a key it lacks renders as itself, as a missing
+// store key does.
+[[maybe_unused]] inline std::wstring Localized(std::string_view key) {
+  static const std::pair<std::string_view, std::wstring_view> kEnglish[] = {
+      {"error_signing_in_with_microsoft", L"Error signing in with Microsoft"},
+      {"error_signing_in_with_x", L"Error signing in with X"},
+      {"microsoft_sign_in_unavailable",
+       L"Sign in with Microsoft isn't available yet. Try another way to sign in."},
+      {"x_sign_in_unavailable", L"Sign in with X isn't available yet. Try another way to sign in."},
+      {"there_was_an_error_logging_in", L"There was an error logging in"},
+  };
+  for (auto const& [id, english] : kEnglish) {
+    if (id == key) return std::wstring(english);
+  }
+  return std::wstring(key.begin(), key.end());
+}
+// the lines above are ASCII
+[[maybe_unused]] inline std::string Narrow(std::wstring_view text) {
+  std::string narrow;
+  for (wchar_t c : text) narrow.push_back(static_cast<char>(c));
+  return narrow;
 }
 enum class AuthState { LoggedOut, Authenticating, LoggedIn, Error };
 struct AuthResult {
@@ -97,10 +250,15 @@ struct AuthResult {
   std::string error;
   int verify_send = 0;
   bool auth_needs_network = false, wallet_needs_network = false;
+  std::string network_name = {};
+  bool apiFailed = false;
+  std::string refusalText = {};
+  std::string verifyRefusalKind = {};
+  urnw::apierror::ApiFailure failure = {};
+  bool registrationPending = false;
 };
 int VerifySendNoticeOf(const std::optional<urnet::Error>&) { return 0; }
 std::string NormalizeSeedphrase(const std::string& value) { return value; }
-std::optional<std::string> JwtClaimString(const std::string&, const std::string&) { return "synthetic network"; }
 struct WalletConnect { enum class Provider { Solana, Bittensor }; };
 namespace bittensor {
 inline constexpr const char* kWalletTalisman = "synthetic-wallet";
@@ -221,7 +379,12 @@ struct Api {
   void authLoginWithPassword(const urnet::AuthLoginWithPasswordArgs&, ApiAnswer<urnet::AuthLoginWithPasswordResult> answer) { passwords.push_back(std::move(answer)); }
   void authCodeLogin(const urnet::AuthCodeLoginArgs&, ApiAnswer<urnet::AuthCodeLoginResult> answer) { codes.push_back(std::move(answer)); }
   void authVerify(const urnet::AuthVerifyArgs&, ApiAnswer<urnet::AuthVerifyResult> answer) { verifies.push_back(std::move(answer)); }
-  void networkCreate(const urnet::NetworkCreateArgs&, ApiAnswer<urnet::NetworkCreateResult> answer) { creates.push_back(std::move(answer)); }
+  // each create's args, as sent
+  std::vector<urnet::NetworkCreateArgs> createArgs;
+  void networkCreate(const urnet::NetworkCreateArgs& args, ApiAnswer<urnet::NetworkCreateResult> answer) {
+    createArgs.push_back(args);
+    creates.push_back(std::move(answer));
+  }
 };
 struct Device { void close() {} };
 struct Events { void NewSession() {} };
@@ -241,20 +404,51 @@ struct AuthCallback {
 struct SdkHost {
   struct DeferredSignIn { std::string byJwt; std::function<void(AuthResult)> done; std::uint64_t epoch = 0; };
   enum class LoginRoute { Error, Login, Password, IncorrectAuth, Create };
-  struct LoginRouting { LoginRoute route = LoginRoute::Error; std::string userAuth, error, authAllowed; };
+  struct LoginRouting { LoginRoute route = LoginRoute::Error; std::string userAuth, error, authAllowed, refusalText; };
   struct CreateNetworkParams {
     bool useWalletAuth = false, useAuthJwt = false, terms = true;
     std::string networkName, userAuth, password, referralCode;
   };
-  struct InstantAccount { bool ok = false; std::string error, seedphrase; };
-  struct ApprovedNetwork {
-    enum class Failure { None, Transport, Refused };
+  struct InstantAccount {
     bool ok = false;
-    Failure failure = Failure::None;
-    std::string networkName, error;
+    std::string error, seedphrase, refusalText;
+    urnw::apierror::ApiFailure failure = {};
   };
   struct Request { std::string networkJwt; urnet::AuthNetworkClientCallback callback; };
   struct SessionRequest {};
+  // the sign-in the network's client limit refused, for its device list's retry
+  struct RefusedSignIn { std::string byJwt; std::uint64_t epoch = 0; };
+  std::mutex refusedSignInMutex_;
+  std::optional<RefusedSignIn> refusedSignIn_;
+  // the sign-in whose client step failed, for its step alone
+  struct UnregisteredSignIn { std::string byJwt; std::uint64_t epoch = 0; };
+  std::optional<UnregisteredSignIn> unregisteredSignIn_;
+  // the create step's request, kept as it was sent until its answer
+  struct KeptSignUp {
+    urnet::NetworkCreateArgs args;
+    std::string ssoProvider;
+    std::uint64_t epoch = 0;
+    std::string userAuth, authJwt, walletAddress;
+    std::uint64_t serial = 0;
+  };
+  std::optional<KeptSignUp> keptSignUp_;
+  std::uint64_t keptSignUpSerial_ = 0;
+  // the keyed sign-in calls running
+  std::atomic<int> keyedSignIns_{0};
+  // a new account's saved sign-in (owner decision 10): what the bodies saved,
+  // noted and cleared, in order; the record itself is NewAccountSignIn.h's
+  struct SavedNewAccount { std::string byJwt; bool phraseUnconfirmed = false; };
+  std::vector<SavedNewAccount> savedNewAccounts;
+  std::vector<std::string> newAccountEvents;
+  void SaveNewAccountSignIn(const std::string& byJwt, bool phraseUnconfirmed) {
+    savedNewAccounts.push_back({byJwt, phraseUnconfirmed});
+    newAccountEvents.push_back("saved " + byJwt);
+  }
+  void NoteNewAccountSignedIn(const std::string& byJwt) { newAccountEvents.push_back("signed in " + byJwt); }
+  void NoteRecoveryPhraseConfirmed(const std::string& byJwt) {
+    newAccountEvents.push_back("phrase confirmed " + byJwt);
+  }
+  void ClearNewAccountSignIn() { newAccountEvents.push_back("cleared"); }
   ProbedSignOutRun<DeferredSignIn> signOutRun_;
   std::mutex mutex_, pendingMutex_;
   std::atomic<bool> loggedIn_{true};
@@ -270,8 +464,8 @@ struct SdkHost {
   std::optional<Device> device_;
   std::optional<Events> events_;
   std::optional<urnet::WalletAuthArgs> pendingWalletAuth_;
-  std::optional<std::string> pendingAuthJwt_, pendingInstantJwt_, pendingApprovedJwt_;
-  std::uint64_t pendingInstantEpoch_ = 0, pendingApprovedEpoch_ = 0;
+  std::optional<std::string> pendingAuthJwt_, pendingInstantJwt_;
+  std::uint64_t pendingInstantEpoch_ = 0;
   std::uint64_t pendingAuthEpoch_ = 0, pendingWalletEpoch_ = 0;
   std::string pendingBittensorWalletId_, walletSignMessage_;
   std::function<void(bool, std::string, std::string, std::string)> walletSignDone_;
@@ -282,7 +476,18 @@ struct SdkHost {
     bool IsCurrent(std::uint64_t value) const { return current == value; }
   } walletFlows_;
   std::function<void(AuthResult)> walletAuthDone_;
-  std::atomic<std::uint64_t> approvalFlow_{1};
+  // the Microsoft or X sign-in attempt in flight (SdkHost.h SsoAttempt), the
+  // epoch of the sign-in waiting on it, and the add sheet's answer for one the
+  // add sheet owns
+  struct SsoAttempt {
+    std::string provider, state, nonce;
+    add_sign_in::SsoPurpose purpose = add_sign_in::SsoPurpose::SignIn;
+    std::shared_ptr<urnet::MicrosoftSignInAttempt> microsoft;
+    std::shared_ptr<urnet::XSignInAttempt> x;
+  };
+  std::optional<SsoAttempt> ssoAttempt_;
+  std::uint64_t walletAuthEpoch_ = 0;
+  std::function<void(std::string, std::string)> ssoAddDone_;
   std::string pendingAuthJwtType_, sessionFailure_;
   SessionRequest pending_;
   bool pendingRequested_ = false;
@@ -296,6 +501,25 @@ struct SdkHost {
   std::vector<AuthState> authEvents;
   int reconciles = 0;
   mutable std::function<void()> afterCurrentCheck;
+  // the stored sign-in's reads the ui's reads answer from (ReadStoredSignIn):
+  // the network jwt each found stored, and the auth states published before it
+  struct StoredSignInRead {
+    std::string networkJwt;
+    std::size_t authEventsBefore = 0;
+  };
+  std::vector<StoredSignInRead> storedSignInReads;
+  void ReadStoredSignIn() { storedSignInReads.push_back({local.networkJwt, authEvents.size()}); }
+  // the stored settings' reads (ReadStoredSettings), as the sign-out tail makes
+  // one after its wipe: the auth states published before each
+  std::vector<std::size_t> storedSettingsReads;
+  void ReadStoredSettings() { storedSettingsReads.push_back(authEvents.size()); }
+  // the write worker (PostWrite), which the confirms run on: here at once, in
+  // order, so each scenario reads as the confirm's own steps
+  std::vector<std::string> writes;
+  void PostWrite(const char* what, std::function<void()> job) {
+    writes.push_back(what);
+    if (job) job();
+  }
 
   SdkHost() {
     onAuth_.callback = [this](AuthState state, const std::string&, std::uint64_t) { authEvents.push_back(state); };
@@ -314,16 +538,19 @@ struct SdkHost {
   void LoginWithPassword(const std::string&, const std::string&, std::function<void(AuthResult)>);
   void LoginWithCode(const std::string&, std::function<void(AuthResult)>);
   void LoginWithSeedphrase(const std::string&, std::function<void(AuthResult)>);
-  void VerifyCode(const std::string&, const std::string&, std::function<void(AuthResult)>);
+  void VerifyCode(const std::string&, const std::string&, std::function<void(AuthResult)>, bool = false);
   void StartLogin(const std::string&, std::function<void(LoginRouting)>);
   void CreateNetwork(const CreateNetworkParams&, std::function<void(AuthResult)>);
   void SubmitCreateNetwork(const CreateNetworkParams&, std::optional<urnet::WalletAuthArgs>,
                            std::function<void(AuthResult)>, std::uint64_t);
+  void SendNetworkCreate(KeptSignUp, std::function<void(AuthResult)>);
+  void ResendCreateNetwork(std::function<void(AuthResult)>);
+  void RetryRegistration(std::function<void(AuthResult)>);
   void CreateInstantAccount(std::function<void(InstantAccount)>);
   void ConfirmInstantAccount(std::function<void(AuthResult)>);
-  void ConfirmApprovedNetwork(std::function<void(AuthResult)>);
-  void RedeemApprovedCode(const std::string&, std::function<void(ApprovedNetwork)>);
   void AuthLoginWithSso(const std::string&, const std::string&, std::function<void(AuthResult)>, std::uint64_t);
+  void HandleBrowserSignInReturn(const std::string&, const std::string&);
+  static std::string SignInRefusalWords(const std::string&, const std::string&);
   void AuthLoginWithWallet(const std::string&, const std::string&, const std::string&,
                            WalletConnect::Provider, std::uint64_t);
   void ApplySignupPreferences(urnet::NetworkCreateArgs&) const {}
@@ -353,6 +580,10 @@ struct SdkHost {
     return walletFlows_.current;
   }
   void CancelStartWait(const char*) {}
+  // Logout closes the tray menu's network rows (NetworkMenuPresentation.h)
+  void CloseNetworkMenu() {}
+  // and the earnings email row's controller
+  void CloseEarningsEmail() {}
   void ScheduleServiceRetry() {}
   signout::Service SignOutServiceLocked() { return {}; }
   void RequestProviderReconcile(const char*) { ++reconciles; }
@@ -507,8 +738,21 @@ void TestFailedCredentialStorageDoesNotReportSuccessfulSignIn() {
   Check(host.reconciles == 0, "failed credential storage never starts a provider reconcile");
 }
 
+// The refusal the account's cap of active sessions makes, as the sdk reads it
+// into a sign-in route's result: its code and the sdk's English.
+urnet::Error SessionCapRefusal() {
+  urnet::Error error;
+  error.message = "Too many active sessions. Sign out sessions you no longer use in Account > "
+                  "Sessions, then try again.";
+  error.code = std::string(sessionlimit::kErrorCodeLimitReached);
+  return error;
+}
+
 // Return one of the real entrypoints' API responses when the test chooses.
 // The network and identity strings are synthetic and never leave this process.
+// Outcome 0 answers a network, 1 a refusal, 2 a transport failure, 3 no
+// result, 4 a verification (where the route has one) and 5 the session cap's
+// refusal.
 std::function<void(int)> BeginAuth(SdkHost& host, int kind) {
   const auto done = [&host](AuthResult result) { host.answers.push_back(result); };
   if (kind == 0) {
@@ -517,6 +761,7 @@ std::function<void(int)> BeginAuth(SdkHost& host, int kind) {
       urnet::AuthLoginWithPasswordResult result;
       if (outcome == 0) result.network = urnet::OptionalNetwork{"old-network"};
       else if (outcome == 1) result.error = urnet::Error{"old refusal"};
+      else if (outcome == 5) result.error = SessionCapRefusal();
       else if (outcome == 4) result.verification_required = urnet::Verification{};
       host.api.passwords.at(0)(outcome == 3 ? std::nullopt : std::optional(result),
                                 outcome == 2 ? std::optional<std::string>("old transport failure") : std::nullopt);
@@ -528,6 +773,7 @@ std::function<void(int)> BeginAuth(SdkHost& host, int kind) {
       urnet::AuthCodeLoginResult result;
       if (outcome == 0) result.by_jwt = "old-network";
       else if (outcome == 1) result.error = urnet::Error{"old refusal"};
+      else if (outcome == 5) result.error = SessionCapRefusal();
       host.api.codes.at(0)(outcome == 3 ? std::nullopt : std::optional(result),
                             outcome == 2 ? std::optional<std::string>("old transport failure") : std::nullopt);
     };
@@ -543,6 +789,7 @@ std::function<void(int)> BeginAuth(SdkHost& host, int kind) {
       urnet::NetworkCreateResult result;
       if (outcome == 0) result.network = urnet::OptionalNetwork{"old-network"};
       else if (outcome == 1) result.error = urnet::Error{"old refusal"};
+      else if (outcome == 5) result.error = SessionCapRefusal();
       else if (outcome == 4) result.verification_required = urnet::Verification{};
       host.api.creates.at(0)(outcome == 3 ? std::nullopt : std::optional(result),
                               outcome == 2 ? std::optional<std::string>("old transport failure") : std::nullopt);
@@ -556,6 +803,7 @@ std::function<void(int)> BeginAuth(SdkHost& host, int kind) {
     urnet::AuthLoginResult result;
     if (outcome == 0) result.network = urnet::Network{"old-network"};
     else if (outcome == 1) result.error = urnet::Error{"old refusal"};
+    else if (outcome == 5) result.error = SessionCapRefusal();
     const auto answer = kind == 4 ? host.api.verifies.at(0) : host.api.logins.at(0);
     answer(outcome == 3 ? std::nullopt : std::optional(result),
              outcome == 2 ? std::optional<std::string>("old transport failure") : std::nullopt);
@@ -633,29 +881,13 @@ void TestADeferredRegistrationKeepsItsEpochWhenTheTailReleasesIt() {
 }
 
 void TestPendingConfirmationsCannotReuseTokensFromBeforeLogout() {
-  for (bool approved : {false, true}) {
-    SdkHost host;
-    if (approved) host.pendingApprovedJwt_ = "old-network";
-    else host.pendingInstantJwt_ = "old-network";
-    host.Logout();
-    const auto done = [&](AuthResult result) { host.answers.push_back(result); };
-    if (approved) host.ConfirmApprovedNetwork(done);
-    else host.ConfirmInstantAccount(done);
-    host.SignOutTail();
-    Check(host.requests.empty() && host.local.clientJwt.empty(), "a confirmation during the tail preserves the held token's old epoch");
-    Check(host.answers.size() == 1 && !host.answers.front().ok, "the old held token is cancelled once");
-  }
-}
-
-void TestAnOldApprovedRegistrationFailureCannotClearTheNextApiCredential() {
   SdkHost host;
-  host.pendingApprovedJwt_ = "old-network";
-  host.ConfirmApprovedNetwork([&](AuthResult result) { host.answers.push_back(result); });
+  host.pendingInstantJwt_ = "old-network";
   host.Logout();
+  host.ConfirmInstantAccount([&](AuthResult result) { host.answers.push_back(result); });
   host.SignOutTail();
-  host.SignIn("next-network");
-  host.Answer(0, {}, "old transport failure");
-  Check(host.api.jwt == "next-network", "the old approval's failure cleanup cannot clear the next account's API credential");
+  Check(host.requests.empty() && host.local.clientJwt.empty(), "a confirmation during the tail preserves the held token's old epoch");
+  Check(host.answers.size() == 1 && !host.answers.front().ok, "the old held token is cancelled once");
 }
 
 void TestInstantCreationCannotRetainAnOldTokenAfterLogout() {
@@ -708,32 +940,20 @@ void TestCurrentAuthResponsesStillCompleteAfterLogout() {
 }
 
 void TestHeldConfirmationsRememberTheEpochInWhichTheyWereCreated() {
-  for (bool approved : {false, true}) {
-    SdkHost host;
-    host.Logout();
-    host.SignOutTail();
-    if (approved) {
-      host.approvalFlow_ = host.walletFlows_.Current();
-      host.RedeemApprovedCode("synthetic-code", [&](SdkHost::ApprovedNetwork result) {
-        Check(result.ok, "current approval is held for confirmation");
-      });
-      host.api.codes.at(0)(urnet::AuthCodeLoginResult{{}, "fresh-network"}, {});
-      Check(host.pendingApprovedEpoch_ == host.signOutRun_.Epoch(), "the approval records its originating logout epoch");
-      host.ConfirmApprovedNetwork([&](AuthResult result) { host.answers.push_back(result); });
-    } else {
-      host.CreateInstantAccount([&](SdkHost::InstantAccount result) {
-        Check(result.ok, "current instant account is held for confirmation");
-      });
-      urnet::NetworkCreateResult result;
-      result.network = urnet::OptionalNetwork{"fresh-network"};
-      result.seedphrase = "synthetic phrase";
-      host.api.creates.at(0)(result, {});
-      Check(host.pendingInstantEpoch_ == host.signOutRun_.Epoch(), "the instant account records its originating logout epoch");
-      host.ConfirmInstantAccount([&](AuthResult answer) { host.answers.push_back(answer); });
-    }
-    host.Answer(0, urnet::AuthNetworkClientResult{{}, "fresh-client"});
-    Check(host.answers.size() == 1 && host.answers.front().ok, "a current held confirmation succeeds after an earlier logout");
-  }
+  SdkHost host;
+  host.Logout();
+  host.SignOutTail();
+  host.CreateInstantAccount([&](SdkHost::InstantAccount result) {
+    Check(result.ok, "current instant account is held for confirmation");
+  });
+  urnet::NetworkCreateResult result;
+  result.network = urnet::OptionalNetwork{"fresh-network"};
+  result.seedphrase = "synthetic phrase";
+  host.api.creates.at(0)(result, {});
+  Check(host.pendingInstantEpoch_ == host.signOutRun_.Epoch(), "the instant account records its originating logout epoch");
+  host.ConfirmInstantAccount([&](AuthResult answer) { host.answers.push_back(answer); });
+  host.Answer(0, urnet::AuthNetworkClientResult{{}, "fresh-client"});
+  Check(host.answers.size() == 1 && host.answers.front().ok, "a current held confirmation succeeds after an earlier logout");
 }
 
 void TestRetainedIdentitiesRememberTheirCreationEpoch() {
@@ -825,6 +1045,484 @@ void TestCurrentAbandonedClientDependency() {
   Check(host.api.removedClients.size() == 1, "missing or empty client IDs never dispatch removal");
   std::cout << "abandoned-client dependency checks passed\n";
 }
+
+// A refusal the network's client limit made answers the sdk's decision as the
+// sign-in page's token, not the server's message (which, with x402 on, used to
+// be the payment terms), and keeps the sign-in for its device list's retry. A
+// sign-in that goes through, and a sign-out, forget it; any other refusal keeps
+// the server's message and keeps nothing.
+void TestAClientLimitRefusalKeepsTheSignInForItsDeviceList() {
+  SdkHost host;
+  host.Start("held-network");
+  urnet::AuthNetworkClientResult refused;
+  refused.error = urnet::Error{"Your plan's concurrent client limit is reached.", {},
+                               std::string(clientlimit::kPromptRemoveClient)};
+  host.Answer(0, refused);
+  Check(host.answers.size() == 1 && !host.answers.back().ok &&
+            host.answers.back().error == clientlimit::kSignInRefusedRemoveClient,
+        "a client limit refusal answers the sdk's decision, not the server's message");
+  Check(host.refusedSignIn_ && host.refusedSignIn_->byJwt == "held-network" &&
+            host.refusedSignIn_->epoch == host.signOutRun_.Epoch(),
+        "the refused sign-in is kept with its token and epoch");
+  // the device list freed a slot: the same sign-in again, which goes through
+  host.Start("held-network");
+  host.Answer(1, urnet::AuthNetworkClientResult{{}, "held-network-client"});
+  Check(host.answers.size() == 2 && host.answers.back().ok,
+        "the retry signs in");
+  Check(!host.refusedSignIn_, "a sign-in that goes through forgets the refusal");
+
+  SdkHost upgrade;
+  upgrade.Start("free-network");
+  urnet::AuthNetworkClientResult offered;
+  offered.error = urnet::Error{"x402 terms", {}, std::string(clientlimit::kPromptUpgrade)};
+  upgrade.Answer(0, offered);
+  Check(upgrade.answers.size() == 1 &&
+            upgrade.answers.back().error == clientlimit::kSignInRefusedUpgrade,
+        "a refusal an upgrade lifts answers the upgrade's token");
+  upgrade.Logout();
+  upgrade.SignOutTail();
+  Check(!upgrade.refusedSignIn_, "a sign-out forgets the refusal");
+
+  SdkHost plain;
+  plain.Start("plain-network");
+  urnet::AuthNetworkClientResult refusal;
+  refusal.error = urnet::Error{"some other refusal"};
+  plain.Answer(0, refusal);
+  Check(plain.answers.size() == 1 && plain.answers.back().error == "some other refusal" &&
+            !plain.refusedSignIn_,
+        "any other refusal keeps the server's message and keeps nothing");
+}
+
+// A refusal by the account's cap of active sessions answers its token in
+// place of the sdk's English (SessionLimitNotice.h) from every sign-in route
+// here (a password, an auth code, a recovery phrase, the account discovery, a
+// verify code, a new network, Google or Apple, a wallet) and registers
+// nothing; the registration after one answers the same token and, unlike the
+// client limit's refusal, keeps nothing to run again: no device list frees a
+// session. Nothing retries and nothing signs out.
+void TestASessionCapRefusalAnswersItsToken() {
+  for (int kind = 0; kind < 8; ++kind) {
+    SdkHost host;
+    const auto answer = BeginAuth(host, kind);
+    answer(5);
+    const std::string route = "sign-in route " + std::to_string(kind);
+    Check(host.answers.size() == 1 && !host.answers.back().ok &&
+              host.answers.back().error == sessionlimit::kSignInRefused,
+          route + ": the session cap's refusal answers its token, not the sdk's English");
+    Check(host.requests.empty(), route + ": the refused sign-in registers nothing");
+    Check(host.api.signOutRequests == 0, route + ": the refusal signs nothing out");
+  }
+
+  SdkHost host;
+  host.Start("capped-network");
+  urnet::AuthNetworkClientResult refused;
+  refused.error = SessionCapRefusal();
+  host.Answer(0, refused);
+  Check(host.answers.size() == 1 && !host.answers.back().ok &&
+            host.answers.back().error == sessionlimit::kSignInRefused,
+        "the session cap's refusal of the registration answers its token, not the sdk's English");
+  Check(!host.refusedSignIn_, "and keeps no sign-in for a device list to run again");
+  Check(host.requests.size() == 1, "and does not register again");
+}
+
+// A refused single sign-on shows the server's words (the sdk's
+// SignInRefusalText and BrowserSignInRefusalText), and the app's own line only
+// when there are none (owner 2026-12-06, Question 90): X's refusal of an
+// account without a confirmed email says what to do, where "Error signing in
+// with X" did not. Through the browser return the server refused (signing in
+// and adding X), authLogin's refusal and the sign-up's. A code, an expired
+// attempt, a back-out and an unconfigured api keep the app's lines, and the
+// session cap's refusal stays its token. The strings are synthetic.
+const std::string kNoEmailRefusal =
+    "Your X account has no confirmed email address. Add one in X's settings and try again, or "
+    "sign in another way.";
+
+// What the person is shown for a Microsoft or X browser return that ended in
+// `error` ("<code>: <message>", as Finish throws it): the sign-in's error, or
+// the add sheet's when the attempt is the add sheet's.
+std::string BrowserReturnShown(const std::string& provider, add_sign_in::SsoPurpose purpose,
+                               const std::string& error) {
+  SdkHost host;
+  std::string shown = "<no answer>";
+  host.walletAuthEpoch_ = host.signOutRun_.Epoch();
+  host.walletAuthDone_ = [&shown](AuthResult result) { shown = result.error; };
+  host.ssoAddDone_ = [&shown](std::string, std::string addError) { shown = addError; };
+  SdkHost::SsoAttempt attempt;
+  attempt.provider = provider;
+  attempt.purpose = purpose;
+  auto answer = std::make_shared<urnet::BrowserSignInAttempt>(urnet::BrowserSignInAttempt{"", error});
+  if (provider == urnet::AuthJwtTypeX) {
+    attempt.x = answer;
+  } else {
+    attempt.microsoft = answer;
+  }
+  host.ssoAttempt_ = attempt;
+  host.HandleBrowserSignInReturn(provider, "urnetwork://oauth/" + provider + "?state=synthetic");
+  return shown;
+}
+
+// What the person is shown for authLogin's refusal of `provider`'s token.
+std::string AuthLoginShown(const std::string& provider, const urnet::Error& error) {
+  SdkHost host;
+  std::string shown = "<no answer>";
+  host.AuthLoginWithSso(provider, "synthetic-token",
+                        [&shown](AuthResult result) { shown = result.error; },
+                        host.signOutRun_.Epoch());
+  urnet::AuthLoginResult result;
+  result.error = error;
+  host.api.logins.at(0)(result, std::nullopt);
+  return shown;
+}
+
+// What the person is shown for networkCreate's refusal of the sign-up of a
+// new account with `provider`'s token.
+std::string SsoSignUpShown(const std::string& provider, const urnet::Error& error) {
+  SdkHost host;
+  host.pendingAuthJwt_ = "synthetic-token";
+  host.pendingAuthJwtType_ = provider;
+  host.pendingAuthEpoch_ = host.signOutRun_.Epoch();
+  SdkHost::CreateNetworkParams params;
+  params.useAuthJwt = true;
+  params.networkName = "synthetic-name";
+  std::string shown = "<no answer>";
+  host.CreateNetwork(params, [&shown](AuthResult result) { shown = result.error; });
+  urnet::NetworkCreateResult result;
+  result.error = error;
+  host.api.creates.at(0)(result, std::nullopt);
+  return shown;
+}
+
+void TestARefusedSignInShowsTheServersWords() {
+  const auto signIn = add_sign_in::SsoPurpose::SignIn;
+  const auto add = add_sign_in::SsoPurpose::Add;
+  const auto check = [](const std::string& got, const std::string& want, const std::string& what) {
+    Check(got == want, what + ": want \"" + want + "\", got \"" + got + "\"");
+  };
+  // the browser return the server refused
+  check(BrowserReturnShown("x", signIn, "failed: " + kNoEmailRefusal), kNoEmailRefusal,
+        "X's return refused for no confirmed email: the server's words");
+  check(BrowserReturnShown("x", add, "failed: " + kNoEmailRefusal), kNoEmailRefusal,
+        "adding X, its return refused for no confirmed email: the server's words");
+  check(BrowserReturnShown("microsoft", signIn, "failed: Your Microsoft account is not allowed here."),
+        "Your Microsoft account is not allowed here.", "Microsoft's return refused: the server's words");
+  check(BrowserReturnShown("x", signIn, "failed: invalid_request"), "Error signing in with X",
+        "X's return refused with a code: X's own line");
+  check(BrowserReturnShown("x", add, "failed: invalid_request"), "Error signing in with X",
+        "adding X, its return refused with a code: X's own line");
+  check(BrowserReturnShown("x", signIn, "expired: the sign-in took too long; try again"),
+        "Error signing in with X", "an expired X attempt: X's own line");
+  check(BrowserReturnShown("x", signIn, "not_configured: Sign in with X is not available yet"),
+        "Sign in with X isn't available yet. Try another way to sign in.",
+        "an api without X's sign-in: the unavailable line");
+  check(BrowserReturnShown("x", signIn, "cancelled: the sign-in was cancelled"), "",
+        "a back-out on X's page: nothing");
+  check(BrowserReturnShown("x", add, "cancelled: the sign-in was cancelled"),
+        std::string(add_sign_in::kProviderCancelled), "adding X, a back-out: the quiet cancel");
+
+  // authLogin's refusal of the identity token
+  check(AuthLoginShown("x", urnet::Error{kNoEmailRefusal}), kNoEmailRefusal,
+        "authLogin refused X's token: the server's words");
+  check(AuthLoginShown("x", urnet::Error{"invalid_request"}), "Error signing in with X",
+        "authLogin refused X's token with a code: X's own line");
+  check(AuthLoginShown("google", urnet::Error{"401 invalid_grant"}), "There was an error logging in",
+        "authLogin refused Google's token with a code: the sign-in screen's line");
+  check(AuthLoginShown("x", SessionCapRefusal()), sessionlimit::kSignInRefused,
+        "authLogin's session cap refusal stays its token");
+
+  // the sign-up of a new account with the identity token
+  check(SsoSignUpShown("x", urnet::Error{kNoEmailRefusal}), kNoEmailRefusal,
+        "networkCreate refused X's sign-up: the server's words");
+  check(SsoSignUpShown("x", urnet::Error{"invalid_request"}), "Error signing in with X",
+        "networkCreate refused X's sign-up with a code: X's own line");
+  check(SsoSignUpShown("x", SessionCapRefusal()), sessionlimit::kSignInRefused,
+        "networkCreate's session cap refusal stays its token");
+}
+
+// What a failed sign-in's screen and the auth state relay are handed, through
+// the production password, code, verify and recovery phrase bodies over the
+// sdk's rule (SignInErrorText, owner 2026-12-08): the server's words for a
+// refusal, nothing for a refusal by code or for a call that failed, so the
+// screen shows its own line, and the call's raw words kept only for the log and
+// the can't-reach check. These paths handed the screen and the relay the call's
+// error as Go wrote it, and a bare code as it came.
+struct FailedSignIn {
+  std::string error;
+  std::string refusalText;
+  bool apiFailed = false;
+  std::string relayed = "<no error relayed>";
+  std::string verifyRefusalKind;
+};
+
+template <class Start, class Answer>
+FailedSignIn FailSignIn(Start start, Answer answer) {
+  SdkHost host;
+  FailedSignIn shown;
+  host.onAuth_ = AuthCallback{[&shown](AuthState state, const std::string& error, std::uint64_t) {
+    if (state == AuthState::Error) shown.relayed = error;
+  }};
+  start(host, [&shown](AuthResult result) {
+    shown.error = result.error;
+    shown.refusalText = result.refusalText;
+    shown.apiFailed = result.apiFailed;
+    shown.verifyRefusalKind = result.verifyRefusalKind;
+  });
+  answer(host);
+  return shown;
+}
+
+FailedSignIn PasswordSignInFailed(std::optional<urnet::Error> refusal, std::optional<std::string> callError) {
+  return FailSignIn(
+      [](SdkHost& host, std::function<void(AuthResult)> done) {
+        host.LoginWithPassword("person@example.com", "synthetic-password", std::move(done));
+      },
+      [&](SdkHost& host) {
+        if (callError) {
+          host.api.passwords.at(0)(std::nullopt, callError);
+          return;
+        }
+        urnet::AuthLoginWithPasswordResult result;
+        result.error = refusal;
+        host.api.passwords.at(0)(result, std::nullopt);
+      });
+}
+
+FailedSignIn CodeSignInFailed(std::optional<urnet::Error> refusal, std::optional<std::string> callError) {
+  return FailSignIn(
+      [](SdkHost& host, std::function<void(AuthResult)> done) {
+        host.LoginWithCode("synthetic-code", std::move(done));
+      },
+      [&](SdkHost& host) {
+        if (callError) {
+          host.api.codes.at(0)(std::nullopt, callError);
+          return;
+        }
+        urnet::AuthCodeLoginResult result;
+        result.error = refusal;
+        host.api.codes.at(0)(result, std::nullopt);
+      });
+}
+
+FailedSignIn VerifyFailed(std::optional<urnet::Error> refusal, std::optional<std::string> callError) {
+  return FailSignIn(
+      [](SdkHost& host, std::function<void(AuthResult)> done) {
+        host.VerifyCode("person@example.com", "123456", std::move(done));
+      },
+      [&](SdkHost& host) {
+        if (callError) {
+          host.api.verifies.at(0)(std::nullopt, callError);
+          return;
+        }
+        urnet::AuthVerifyResult result;
+        result.error = refusal;
+        host.api.verifies.at(0)(result, std::nullopt);
+      });
+}
+
+FailedSignIn SeedphraseSignInFailed(std::optional<urnet::Error> refusal, std::optional<std::string> callError) {
+  return FailSignIn(
+      [](SdkHost& host, std::function<void(AuthResult)> done) {
+        host.LoginWithSeedphrase("synthetic phrase", std::move(done));
+      },
+      [&](SdkHost& host) {
+        if (callError) {
+          host.api.logins.at(0)(std::nullopt, callError);
+          return;
+        }
+        urnet::AuthLoginResult result;
+        result.error = refusal;
+        host.api.logins.at(0)(result, std::nullopt);
+      });
+}
+
+void TestAFailedSignInShowsTheSdksWords() {
+  const std::string offline =
+      "Post \"https://api.example/auth/login-with-password\": dial tcp: lookup api.example: no such host";
+  const std::string byStatus = "400 Bad Request: invalid_request";
+  const std::string wrongPassword = "Invalid user or password.";
+  const auto check = [](const FailedSignIn& got, const std::string& error, const std::string& words,
+                        const std::string& relayed, const std::string& what) {
+    Check(got.apiFailed, what + ": an api failure");
+    Check(got.error == error, what + ": the raw error kept for the log, want \"" + error + "\", got \"" +
+                                  got.error + "\"");
+    Check(got.refusalText == words, what + ": the screen's words, want \"" + words + "\", got \"" +
+                                        got.refusalText + "\"");
+    Check(got.relayed == relayed, what + ": the relay's words, want \"" + relayed + "\", got \"" +
+                                      got.relayed + "\"");
+  };
+  // the call failed: no words, on the screen or through the relay
+  check(PasswordSignInFailed(std::nullopt, offline), offline, "", "",
+        "a password sign-in offline shows the screen's own line");
+  check(PasswordSignInFailed(std::nullopt, byStatus), byStatus, "", "",
+        "a password sign-in refused by HTTP status shows the screen's own line");
+  check(CodeSignInFailed(std::nullopt, offline), offline, "", "",
+        "a code sign-in offline shows the screen's own line");
+  check(SeedphraseSignInFailed(std::nullopt, offline), offline, "", "",
+        "a recovery phrase sign-in offline shows the screen's own line");
+  check(VerifyFailed(std::nullopt, offline), offline, "", "", "a verify offline shows the screen's own line");
+  // the server refused: its words when a person can read them
+  check(PasswordSignInFailed(urnet::Error{wrongPassword}, std::nullopt), wrongPassword, wrongPassword,
+        wrongPassword, "a wrong password shows the server's words");
+  check(PasswordSignInFailed(urnet::Error{"invalid_request"}, std::nullopt), "invalid_request", "", "",
+        "a password sign-in refused with a bare code shows the screen's own line");
+  check(CodeSignInFailed(urnet::Error{"This code has expired. Create a new one."}, std::nullopt),
+        "This code has expired. Create a new one.", "This code has expired. Create a new one.",
+        "This code has expired. Create a new one.", "a refused code shows the server's words");
+  // the verify step words the sdk's kind, never the server's English
+  const FailedSignIn verify = VerifyFailed(urnet::Error{"Invalid code."}, std::nullopt);
+  Check(verify.verifyRefusalKind == urnet::VerifyRefusalKindCode, "a refused verify code is the code's kind");
+  Check(VerifyFailed(std::nullopt, offline).verifyRefusalKind == urnet::VerifyRefusalKindFailed,
+        "a verify offline is the failed kind");
+  const FailedSignIn phrase = SeedphraseSignInFailed(urnet::Error{"server_error"}, std::nullopt);
+  Check(phrase.apiFailed && phrase.refusalText.empty(),
+        "a recovery phrase refused with a bare code shows the screen's own line");
+  // the session cap stays its token, on the screen and through the relay
+  check(PasswordSignInFailed(SessionCapRefusal(), std::nullopt), sessionlimit::kSignInRefused, "",
+        sessionlimit::kSignInRefused, "a password sign-in at the session cap stays its token");
+}
+
+// The ui's reads of the stored sign-in answer from what a read off the ui
+// thread published (SdkHost::ReadStoredSignIn), so each change the app makes
+// is read after it is stored and before the auth state it brings is published:
+// the screen a LoggedIn brings up reads the account that signed in, and the
+// one a LoggedOut brings up reads none. A credential write that fails halfway
+// is read too, as what it left stored.
+void TestTheStoredSignInIsReadBeforeTheUiIsTold() {
+  SdkHost host;
+  host.local.logout();
+  host.loggedIn_ = false;
+  host.authState_ = AuthState::LoggedOut;
+  host.SignIn("new-network");
+  Check(!host.storedSignInReads.empty() && host.storedSignInReads.back().networkJwt == "new-network",
+        "a sign-in reads the stored sign-in once its credentials are stored");
+  Check(!host.storedSignInReads.empty() && host.authEvents == std::vector<AuthState>{AuthState::LoggedIn} &&
+            host.storedSignInReads.back().authEventsBefore == 0,
+        "a sign-in reads the stored sign-in before its LoggedIn is published");
+
+  const std::size_t reads = host.storedSignInReads.size();
+  host.Logout();
+  host.SignOutTail();
+  Check(host.storedSignInReads.size() == reads + 1 && host.storedSignInReads.back().networkJwt.empty(),
+        "a sign-out's tail reads the stored sign-in once its wipe is stored");
+  Check(host.storedSignInReads.size() == reads + 1 && !host.authEvents.empty() &&
+            host.authEvents.back() == AuthState::LoggedOut &&
+            host.storedSignInReads.back().authEventsBefore == host.authEvents.size() - 1,
+        "a sign-out's tail reads the stored sign-in before its LoggedOut is published");
+  // the wipe took the saved settings too (StoredKillSwitch and its siblings)
+  Check(host.storedSettingsReads.size() == 1 && !host.authEvents.empty() &&
+            host.storedSettingsReads.back() == host.authEvents.size() - 1,
+        "a sign-out's tail reads the stored settings once its wipe is stored, before its LoggedOut");
+
+  SdkHost failed;
+  failed.local.logout();
+  failed.loggedIn_ = false;
+  failed.authState_ = AuthState::LoggedOut;
+  failed.local.failClientWrite = true;
+  failed.SignIn("half-network");
+  Check(!failed.storedSignInReads.empty() && failed.storedSignInReads.back().networkJwt == "half-network" &&
+            failed.storedSignInReads.back().authEventsBefore == 0,
+        "a credential write that fails halfway is read as it left the stored sign-in, before its Error");
+}
+// A sign-in whose client step failed keeps its network token, and the retry
+// runs that step alone with it, on the same epoch (windows audit WIN-1: a
+// create or verify run again is refused for the account it made).
+void TestAFailedClientStepKeepsTheNetworkForItsRetry() {
+  SdkHost host;
+  host.local.logout();
+  host.loggedIn_ = false;
+  host.authState_ = AuthState::LoggedOut;
+  host.Start("made-network");
+  host.Answer(0, {}, "kind:outcome_unknown");
+  Check(host.answers.size() == 1 && !host.answers.front().ok && host.answers.front().registrationPending,
+        "a failed client step answers that a network waits for this device");
+  Check(host.answers.front().failure.kind == urnw::apierror::kOutcomeUnknown,
+        "with the sdk's kind of the call's err");
+  Check(host.unregisteredSignIn_ && host.unregisteredSignIn_->byJwt == "made-network",
+        "the network's token is kept for its client step");
+  std::vector<AuthResult> retried;
+  host.RetryRegistration([&](AuthResult result) { retried.push_back(result); });
+  Check(host.requests.size() == 2 && host.requests[1].networkJwt == "made-network",
+        "the retry is the client step alone, with the kept token");
+  host.Answer(1, urnet::AuthNetworkClientResult{{}, "made-client"});
+  Check(retried.size() == 1 && retried.front().ok && host.local.clientJwt == "made-client",
+        "the retry signs this device in");
+  Check(!host.unregisteredSignIn_, "a client step that went through keeps nothing");
+  Check(host.api.creates.empty(), "nothing creates a network again");
+}
+
+// A create whose answer was lost keeps its request, and the resend sends it as
+// it was sent; its answer ends it (windows audit WIN-3, owner decision 6).
+void TestALostCreateIsResentAsItWasSent() {
+  SdkHost host;
+  host.local.logout();
+  host.loggedIn_ = false;
+  host.authState_ = AuthState::LoggedOut;
+  SdkHost::CreateNetworkParams params;
+  params.userAuth = "person@example.invalid";
+  params.password = "synthetic-password";
+  params.networkName = "synthetic-network";
+  params.referralCode = "SYNTHETIC";
+  host.CreateNetwork(params, [&](AuthResult result) { host.answers.push_back(result); });
+  Check(host.api.creates.size() == 1, "the create is sent");
+  host.api.creates.at(0)({}, std::string("kind:in_progress"));
+  Check(host.answers.size() == 1 && host.answers.front().failure.kind == urnw::apierror::kInProgress,
+        "a lost answer is answered with its kind");
+  Check(host.keptSignUp_ && host.keptSignUp_->userAuth == "person@example.invalid",
+        "the request is kept for its identity");
+  host.ResendCreateNetwork([&](AuthResult result) { host.answers.push_back(result); });
+  Check(host.api.createArgs.size() == 2 &&
+            host.api.createArgs[1].user_auth == host.api.createArgs[0].user_auth &&
+            host.api.createArgs[1].password == host.api.createArgs[0].password &&
+            host.api.createArgs[1].network_name == host.api.createArgs[0].network_name &&
+            host.api.createArgs[1].referral_code == host.api.createArgs[0].referral_code,
+        "the resend is the request as it was sent");
+  urnet::NetworkCreateResult made;
+  made.network = urnet::OptionalNetwork{"made-network"};
+  host.api.creates.at(1)(made, {});
+  Check(!host.keptSignUp_, "an answer ends the kept request");
+  Check(host.requests.size() == 1 && host.requests[0].networkJwt == "made-network",
+        "the first copy's network signs this device in");
+}
+
+// A new account's network token is saved as soon as a sign-up answers it,
+// before this device's client step, and an instant account's before its
+// phrase shows, marked unconfirmed; the client step's success, the phrase's
+// confirm and a sign-out each reach the record (owner decision 10).
+void TestANewAccountsSignInIsSavedAsItIsCreated() {
+  SdkHost host;
+  host.local.logout();
+  host.loggedIn_ = false;
+  host.authState_ = AuthState::LoggedOut;
+  SdkHost::CreateNetworkParams params;
+  params.userAuth = "person@example.invalid";
+  params.password = "synthetic-password";
+  host.CreateNetwork(params, [&](AuthResult result) { host.answers.push_back(result); });
+  urnet::NetworkCreateResult made;
+  made.network = urnet::OptionalNetwork{"made-network"};
+  host.api.creates.at(0)(made, {});
+  Check(host.savedNewAccounts.size() == 1 && host.savedNewAccounts[0].byJwt == "made-network" &&
+            !host.savedNewAccounts[0].phraseUnconfirmed && host.requests.size() == 1,
+        "an email sign-up's token is saved, unmarked, before its client step");
+  host.Answer(0, urnet::AuthNetworkClientResult{{}, "made-client"});
+  Check(!host.newAccountEvents.empty() && host.newAccountEvents.back() == "signed in made-network",
+        "the client step's success reaches the saved sign-in");
+
+  std::vector<SdkHost::InstantAccount> instants;
+  host.CreateInstantAccount([&](SdkHost::InstantAccount result) { instants.push_back(result); });
+  urnet::NetworkCreateResult instant;
+  instant.network = urnet::OptionalNetwork{"instant-network"};
+  instant.seedphrase = "synthetic phrase";
+  host.api.creates.at(1)(instant, {});
+  Check(host.savedNewAccounts.size() == 2 && host.savedNewAccounts[1].byJwt == "instant-network" &&
+            host.savedNewAccounts[1].phraseUnconfirmed && instants.size() == 1 && instants[0].ok,
+        "an instant account's token is saved, its phrase marked unconfirmed, before the phrase shows");
+  host.ConfirmInstantAccount([&](AuthResult result) { host.answers.push_back(result); });
+  Check(host.newAccountEvents.back() == "phrase confirmed instant-network",
+        "the phrase sheet's confirm reaches the saved sign-in");
+  host.Logout();
+  Check(host.newAccountEvents.back() == "cleared", "a sign-out clears the saved sign-in");
+  host.SignOutTail();
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -832,11 +1530,14 @@ int main(int argc, char** argv) {
     const std::string mode = argv[1];
     if (mode == "server-cleanup") TestCurrentServerCleanupDependencies();
     else if (mode == "abandoned-client") TestCurrentAbandonedClientDependency();
+    else if (mode == "sign-in-refusal") TestARefusedSignInShowsTheServersWords();
+    else if (mode == "sign-in-error-words") TestAFailedSignInShowsTheSdksWords();
     else { std::cerr << "unknown synthetic test mode\n"; return 2; }
     return failures ? 1 : 0;
   }
   TestCurrentServerCleanupDependencies();
   TestCurrentAbandonedClientDependency();
+  TestAFailedSignInShowsTheSdksWords();
   TestAdmissionAndEpochAreOneDecision();
   TestEveryStaleCompletionLeavesTheNextAccountAlone();
   TestLogoutFinishesItsCredentialWriteBeforeReleasingSignIn();
@@ -848,7 +1549,6 @@ int main(int argc, char** argv) {
   TestAnOldAuthResponseCannotWaitBehindTheLogoutThatInvalidatedIt();
   TestADeferredRegistrationKeepsItsEpochWhenTheTailReleasesIt();
   TestPendingConfirmationsCannotReuseTokensFromBeforeLogout();
-  TestAnOldApprovedRegistrationFailureCannotClearTheNextApiCredential();
   TestInstantCreationCannotRetainAnOldTokenAfterLogout();
   TestCreationCannotReuseAnOldWalletOrSsoIdentityDuringLogout();
   TestCurrentAuthResponsesStillCompleteAfterLogout();
@@ -856,6 +1556,13 @@ int main(int argc, char** argv) {
   TestRetainedIdentitiesRememberTheirCreationEpoch();
   TestAnOldBrowserOrWalletHandoffDoesNotStartAuth();
   TestQueuedSignOutProgressReadsTheCurrentTail();
+  TestAClientLimitRefusalKeepsTheSignInForItsDeviceList();
+  TestASessionCapRefusalAnswersItsToken();
+  TestTheStoredSignInIsReadBeforeTheUiIsTold();
+  TestARefusedSignInShowsTheServersWords();
+  TestAFailedClientStepKeepsTheNetworkForItsRetry();
+  TestALostCreateIsResentAsItWasSent();
+  TestANewAccountsSignInIsSavedAsItIsCreated();
   std::cout << (checks - failures) << '/' << checks << " registration/logout checks passed\n";
   return failures ? 1 : 0;
 }

@@ -15,9 +15,12 @@
 
 #include "AccountPage.h"
 #include "ApiKeysPage.h"
+#include "AuthLogoutNotice.h"
 #include "BalanceGate.h"
 #include "BalanceSheets.h"
+#include "ClientLimitNotice.h"
 #include "ConnectPage.h"
+#include "ManageDevicesSheet.h"
 #include "ConnectionRegionSheet.h"
 #include "DeveloperPage.h"
 #include "GuestConversion.h"
@@ -26,6 +29,8 @@
 #include "LoginPage.h"
 #include "Onboarding.h"
 #include "ProCelebration.h"
+#include "ProFeaturesNotice.h"
+#include "ProductUpdatesPromptSheet.h"
 #include "Protocol.h"
 #include "ReferralsPage.h"
 #include "SdkHost.h"
@@ -33,10 +38,13 @@
 #include "SessionsPage.h"
 #include "SettingsPage.h"
 #include "SubscriptionBalance.h"
+#include "Theme.h"
 #include "UpdateChecker.h"
+#include "UrColors.h"
 #include "UrComponents.h"
 #include "UsageBar.h"
 #include "WalletPage.h"
+#include "WelcomeBackSheet.h"
 
 namespace winrt::URnetwork::implementation {
 
@@ -81,10 +89,14 @@ struct MainWindow : MainWindowT<MainWindow> {
   // on the login screen and signed in alike.
   winrt::fire_and_forget OpenConnectionRegion();
   // A platform call failed: raises the can't-reach prompt when it failed to
-  // reach URnetwork at all (ConnectionRegion.h IsCantReachFailure), not for an
+  // reach URnetwork at all (the sdk's urnet::isCantReachError), not for an
   // answer the server gave. Never changes the region.
   void NoteReachFailure(std::string const& error);
-  void ShowCantReachPrompt();
+  // `byDiagnosis`: raised by the connect window's diagnosis, not a failed call.
+  void ShowCantReachPrompt(bool byDiagnosis = false);
+  // A stats snapshot's connection: closes the prompt when it is over
+  // (connection_region::PromptEnd).
+  void NoteConnection(bool connected, bool platformUnreachable);
   // the Pro celebration flight (ProCelebration.h): the free -> Pro flip, the
   // Account plan label while Pro, and the connect page's easter egg play it
   void LaunchProCelebration();
@@ -127,6 +139,10 @@ struct MainWindow : MainWindowT<MainWindow> {
   void CloseLicenses();
   // last ContractStatus push (ConnectPage::ApplyStats) -> the warning InfoBar
   void SetInsufficientBalance(bool insufficient);
+  // the sdk start gate's word that the last balance read has nothing left
+  // (AppController::FeedStartGate): the connect control's upgrade with nothing
+  // connected
+  void SetBalanceExhausted(bool exhausted);
   // the balance recovery's state (AppController, BalanceGate.h) -> the warning
   // InfoBar: "You'll be reconnected when data is available again." and, for a
   // refused start, Cancel; a waiting start keeps the banner open on its own
@@ -137,6 +153,34 @@ struct MainWindow : MainWindowT<MainWindow> {
   // Whether the balance banner offers its Disconnect
   // (ConnectPage::ApplyBalanceWarningMessage, BalanceGate.h BannerOffersDisconnect).
   void ApplyBalanceDisconnect(bool offered);
+  // The client limit notice (AppController, ClientLimitNotice.h) -> the
+  // ClientLimitNotice InfoBar: the platform holds the device off for its
+  // network's concurrent client limit while a connection is requested. Title,
+  // what to do for the plan, Get Pro when UR Pro lifts the limit, Manage
+  // devices when only a free slot does, and Retry. nullopt closes it.
+  // Re-renders only on a change.
+  void SetClientLimitNotice(std::optional<urnw::clientlimit::Notice> notice);
+  // The Pro features notice (AppController, ProFeaturesNotice.h) -> the
+  // ProFeaturesNotice InfoBar: the network's hosted proxies hold SOCKS or
+  // WireGuard without Pro. `prompt` is the sdk's MainPrompt, "" for none (or
+  // dismissed): its words, Get Pro, Manage devices and Close. Re-renders only
+  // on a change.
+  void SetProFeaturesNotice(std::string const& prompt);
+  // The account sign-in notice (AppController, AuthLogoutNotice.h) -> the
+  // AccountSignInNotice InfoBar above every destination: the account's own
+  // sign-in was refused while this device stays signed in and connected.
+  // None closes it. Re-renders only on a change.
+  void SetAccountSignInNotice(urnw::authlogout::AccountSignInNotice notice);
+  // The low-data warning (AppController, the sdk's LowDataWarningForBalance)
+  // -> the LowDataWarningNotice InfoBar: how little data is left, Get Pro on a
+  // plan that is not Pro, and its close button. "" closes it. Re-renders only
+  // on a change.
+  void SetLowDataWarning(std::wstring const& message);
+  // The device list (ManageDevicesSheet), in the single-sheet gate: from the
+  // notices' Manage devices and Settings, or, `forSignIn`, for the sign-in the
+  // client limit refused, with `message` above the list. Its Pro features
+  // notice's Get Pro opens OpenNoticeUpgrade once the sheet has closed.
+  winrt::fire_and_forget ShowManageDevicesSheet(bool forSignIn, winrt::hstring message = {});
   // ---- the persistent status strip (D4) ----
   // ProtonVPN's bottom line, at window level: it is true whichever destination
   // is on screen, so it cannot live on a page.
@@ -148,18 +192,27 @@ struct MainWindow : MainWindowT<MainWindow> {
   // second switch over LiveStats.connectionStatus in this file would be a
   // second place for the strip and the connect screen to disagree.
   void ApplyStatusStripConnection(winrt::hstring const& text,
-                                  winrt::Windows::UI::Color dot);
+                                  urnw::colors::ThemeColor dot);
   // The hero canvas's two non-connection states (iOS ConnectButtonView parity).
   // Deliberately the SAME two expressions UpdateBalanceWarning gates the InfoBar
   // on, read from here rather than recomputed in ConnectPage, so the hero and
   // the InfoBar cannot end up disagreeing about the account's state.
   bool balanceConfirming() const { return balancePoll_.confirming; }
+  // whether the network is Pro, as the balance relay last read it: the
+  // Advanced editor's exit type is
+  bool isPro() const { return balance_.isPro; }
+  // the existing upgrade flow for a Pro feature (URNET_PAYWALL_FEATURE_*, or
+  // ""), a guest's conversion first, as the notices' Get Pro opens it
+  void OpenProFeatureUpgrade(std::string feature) {
+    OpenNoticeUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, std::move(feature));
+  }
   // The insufficient-balance gate (BalanceGate.h): out of balance, not Pro,
   // and no confirmation poll running.
   bool outOfBalance() const {
     return urnw::balance::OutOfBalance(insufficientBalance_, balance_.isPro,
                                        balancePoll_.confirming);
   }
+  bool balanceExhausted() const { return balanceExhausted_; }
   // The banner's recovery state (SetBalanceRecovery), and whether the missing
   // data is reserved or used up, with the reserved amount, from the same
   // balance the banner reads.
@@ -196,6 +249,13 @@ struct MainWindow : MainWindowT<MainWindow> {
   // now, through the one shared rule in Common/ConnectAction.h.
   bool statusRoutesInstalled() const { return statusRoutesInstalled_; }
   urnw::proto::StartMode statusSessionMode() const { return statusSessionMode_; }
+  // Whether the URnetwork service keeps stopping as it starts, the window's
+  // copy of SdkHost's standing value (SdkHost::CurrentServiceKeepsStopping),
+  // written only by ApplyServiceKeepsStopping, for the connect page's line.
+  bool serviceKeepsStopping() const { return serviceKeepsStopping_; }
+  // The handler's landing: keep the value and redraw the connect page's status.
+  // UI thread.
+  void ApplyServiceKeepsStopping(bool keepsStopping);
 
   // ---- the in-app service manager (beta spec §3) ----
   // The elevated `urnetworkd uninstall`, reached from Settings' confirm dialog.
@@ -242,6 +302,8 @@ struct MainWindow : MainWindowT<MainWindow> {
                       winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnBonusCodeChanged(winrt::Windows::Foundation::IInspectable const&,
                           winrt::Microsoft::UI::Xaml::Controls::TextChangedEventArgs const&);
+  void OnBonusCodeKeyDown(winrt::Windows::Foundation::IInspectable const&,
+                          winrt::Microsoft::UI::Xaml::Input::KeyRoutedEventArgs const&);
   void OnCreateNetwork(winrt::Windows::Foundation::IInspectable const&,
                        winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnVerifyCodeChanged(winrt::Windows::Foundation::IInspectable const&,
@@ -262,11 +324,6 @@ struct MainWindow : MainWindowT<MainWindow> {
   // gates Get started on a non-empty field
   void OnUserAuthChanged(winrt::Windows::Foundation::IInspectable const&,
                          winrt::Microsoft::UI::Xaml::Controls::TextChangedEventArgs const&);
-  // Google / Apple through the provider's web flow (SdkHost::SignInWithSso)
-  void OnSignInWithGoogle(winrt::Windows::Foundation::IInspectable const&,
-                          winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
-  void OnSignInWithApple(winrt::Windows::Foundation::IInspectable const&,
-                         winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   // seedphrase sign-in, and the instant (seedphrase-only) account
   void OnSignInWithSeedphrase(winrt::Windows::Foundation::IInspectable const&,
                               winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
@@ -280,6 +337,9 @@ struct MainWindow : MainWindowT<MainWindow> {
                              winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnCreateInstantSubmit(winrt::Windows::Foundation::IInspectable const&,
                              winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  // the sign-in page's Finish signing in (owner decision 10)
+  void OnFinishSignIn(winrt::Windows::Foundation::IInspectable const&,
+                      winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   // the bottom-left "Change Network API" text affordance
   void OnChangeNetworkServer(winrt::Windows::Foundation::IInspectable const&,
                              winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
@@ -296,6 +356,8 @@ struct MainWindow : MainWindowT<MainWindow> {
   // XAML event handlers — home
   void OnConnectToggle(winrt::Windows::Foundation::IInspectable const&,
                        winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  void OnConnectFailedDisconnect(winrt::Windows::Foundation::IInspectable const&,
+                                 winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnNavSelectionChanged(
       winrt::Microsoft::UI::Xaml::Controls::NavigationView const&,
       winrt::Microsoft::UI::Xaml::Controls::NavigationViewSelectionChangedEventArgs const&);
@@ -337,6 +399,10 @@ struct MainWindow : MainWindowT<MainWindow> {
   // the account pane's referral rows after a failed read
   void OnRetryReferralTotals(winrt::Windows::Foundation::IInspectable const&,
                              winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  // the plan value after a failed balance read with no answer since
+  // (PlanView.h): read the balance again
+  void OnRetryPlan(winrt::Windows::Foundation::IInspectable const&,
+                   winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnSendFeedback(winrt::Windows::Foundation::IInspectable const&,
                       winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnWalletAddressChanged(
@@ -344,21 +410,17 @@ struct MainWindow : MainWindowT<MainWindow> {
       winrt::Microsoft::UI::Xaml::Controls::TextChangedEventArgs const&);
   void OnConnectWallet(winrt::Windows::Foundation::IInspectable const&,
                        winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
-  // Earnings: the manual-address fallback, the connected wallet's change
-  // action, the claim dialogs (v1 and settlement v2), the Top 200 route and the
-  // ur.xyz link.
+  // Earnings: the manual-address fallback, the connected wallet's change and
+  // disconnect actions, the claim dialogs (v1 and settlement v2), the Top 200
+  // route and the ur.xyz link.
   void OnEnterAddressManually(winrt::Windows::Foundation::IInspectable const&,
                               winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnConnectWalletAddress(winrt::Windows::Foundation::IInspectable const&,
                               winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
-  // Earnings: the wallet overflows ("Connect Solana wallet" beside the
-  // Bittensor action; "Remove" on the Solana payout wallet's card)
-  void OnWalletMore(winrt::Windows::Foundation::IInspectable const&,
-                    winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
-  void OnSolanaWalletMore(winrt::Windows::Foundation::IInspectable const&,
-                          winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnChangeWallet(winrt::Windows::Foundation::IInspectable const&,
                       winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  void OnDisconnectWallet(winrt::Windows::Foundation::IInspectable const&,
+                          winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnClaimAlpha(winrt::Windows::Foundation::IInspectable const&,
                     winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnClaimV2(winrt::Windows::Foundation::IInspectable const&,
@@ -403,6 +465,9 @@ struct MainWindow : MainWindowT<MainWindow> {
   // the lag.dev speed tests switch under it (lag.dev/PLAN.md C4)
   void OnSpeedTestsToggled(winrt::Windows::Foundation::IInspectable const&,
                            winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  // the router port mapping switch under that (connect EXTENDER.md S8)
+  void OnPortMappingToggled(winrt::Windows::Foundation::IInspectable const&,
+                            winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnFixedIpToggled(winrt::Windows::Foundation::IInspectable const&,
                         winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnStrongAnonToggled(winrt::Windows::Foundation::IInspectable const&,
@@ -419,11 +484,21 @@ struct MainWindow : MainWindowT<MainWindow> {
                        winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnLocationRowClick(winrt::Windows::Foundation::IInspectable const&,
                            winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  // the two choices of the no-post-quantum-exits notice (owner, 2026-11-24)
+  void OnPostQuantumNoticePickLocation(winrt::Windows::Foundation::IInspectable const&,
+                                       winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  void OnPostQuantumNoticeTurnOff(winrt::Windows::Foundation::IInspectable const&,
+                                  winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   // D5: the connection inspector's "clear the selection" action.
   void OnInspectorClear(winrt::Windows::Foundation::IInspectable const&,
                         winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnPeersLineClick(winrt::Windows::Foundation::IInspectable const&,
                          winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  // the Advanced row -> its editor, and the Get Pro under its status line
+  void OnAdvancedRowClick(winrt::Windows::Foundation::IInspectable const&,
+                          winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  void OnAdvancedGetPro(winrt::Windows::Foundation::IInspectable const&,
+                        winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   // "Connected to N providers" -> the globe sheet.
   void OnProviderCountClick(winrt::Windows::Foundation::IInspectable const&,
                              winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
@@ -468,6 +543,36 @@ struct MainWindow : MainWindowT<MainWindow> {
   // Sign out and Delete account, and the key reminder's notification. Dropped
   // while signed out. Public: AppController invokes it.
   void OpenEarningsKeyScreen();
+  // Account's plan pane, with no page up in its place: the trial reminder's
+  // notification. Dropped while signed out. Public: AppController invokes it.
+  void OpenAccountPlan();
+  // Settings with the Hotspot proxy sheet shown, on a hotspot proxy devices
+  // link's device: the join notification's click and a protocol activation
+  // (sdk PROXY-DEVICES.md). A window the link made opens the sheet once its
+  // content has loaded, since a ContentDialog needs its XamlRoot. Dropped while
+  // signed out. Public: AppController invokes it.
+  void OpenHotspotProxySheet(std::string const& link);
+  // The payment failed notice's Pay with crypto: the upgrade sheet's products
+  // on the yearly plan with a coin selected (UpgradeSheet::CreateForCrypto),
+  // nothing started until its button. Public: SettingsPage, which builds the
+  // notice, invokes it.
+  winrt::fire_and_forget ShowCryptoPayment();
+  // ---- the in-app re-engagement's welcome back (WelcomeBackSheet.h) ----
+  // The welcome back at this start: the sdk is asked (GetWelcomeBack) and its
+  // sheet shown when it has one. False when it could not ask yet (signed out,
+  // or the window not laid out), so the controller asks at its next chance;
+  // true once this run's chance is spent, including when another sheet was up.
+  // UI thread; AppController invokes it once per run.
+  bool OfferWelcomeBack();
+  // ---- the product-updates email opt-in's prompt (ProductUpdatesPromptSheet.h) ----
+  // At a start the welcome back did not take (OfferWelcomeBack) and at each
+  // later return to the foreground (AppController): when the sdk says it may
+  // be due, the preferences are read and the sheet shown when the sdk says so
+  // for the network. Never in a start the welcome back showed in, never over
+  // another sheet; a failed read does nothing, and a later start asks again.
+  // A start is a presentation of the window: a launch, or a return from the
+  // tray or a minimize. UI thread.
+  void OfferProductUpdatesPrompt();
 
  private:
   // ---- referral crowning overlay ----
@@ -476,6 +581,8 @@ struct MainWindow : MainWindowT<MainWindow> {
 
   // the post-sign-up onboarding flow, over the home view
   void ShowOnboarding();
+  // the flow built (not shown): its offer page can open alone
+  void EnsureOnboarding();
   void HideOnboarding();
   winrt::fire_and_forget ShowUpgradeCheckout(bool yearly);
   // An onboarding page's coin (crypto-pay §6.3): the upgrade sheet opened on
@@ -484,6 +591,20 @@ struct MainWindow : MainWindowT<MainWindow> {
   // The Account page's "Payment in progress": the upgrade sheet opened on the
   // saved invoice.
   winrt::fire_and_forget ShowCryptoInvoice();
+  // A coin's invoice credited with no upgrade sheet on it, with its refund
+  // code: the upgrade sheet on its success page with the code
+  // (UpgradeSheet::CreateForPaidInvoice), as soon as no other sheet holds the
+  // window. Dropped at a sign-out.
+  void ShowPendingCryptoPaidSuccess();
+  // Whether the Pro celebration waits now: the open upgrade sheet shows a
+  // refund code, or a paid invoice's success sheet with its code is still to
+  // open (cryptopay::HoldsProCelebration).
+  bool ProCelebrationWaits() const;
+  // An upgrade sheet closed: the celebration held while it showed a refund
+  // code plays now (cryptopay::ProCelebrationHold::PlayOnClose).
+  void ReleaseProCelebration();
+  winrt::fire_and_forget ShowCryptoPaidSuccess(urnw::cryptopay::CryptoInvoiceView paid,
+                                               std::string refundCode);
   // connect.first, once per network (remembered in the app prefs)
   void NoteConnected();
   // every label in the window: the window's own chrome and nav, then each page's
@@ -528,7 +649,7 @@ struct MainWindow : MainWindowT<MainWindow> {
   // whether they are ALLOWED to write it (ApplyStatusStripConnection refuses a
   // signed-out push; the preview sample refuses nothing); this just renders.
   void RenderStatusState(winrt::hstring const& text,
-                         winrt::Windows::UI::Color dot);
+                         urnw::colors::ThemeColor dot);
   // Re-renders the fields the strip owns itself (network, provider, traffic)
   // and gates the whole strip on there being a session to describe.
   void ApplyStatusStrip();
@@ -551,7 +672,116 @@ struct MainWindow : MainWindowT<MainWindow> {
 
   // ---- balance / plan (SubscriptionBalanceStore relay) ----
   void UpdateBalanceWarning();  // insufficient-balance InfoBar gating
-  winrt::fire_and_forget ShowUpgradeSheet();
+  // The client limit notice's one writer (SetClientLimitNotice): title,
+  // message, which buttons, open.
+  void ApplyClientLimitNotice();
+  std::optional<urnw::clientlimit::Notice> clientLimitNotice_;
+  // its Get Pro (the upgrade flow, as the balance banner's), Manage devices
+  // and Retry
+  winrt::Microsoft::UI::Xaml::Controls::Button clientLimitUpgrade_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button clientLimitManage_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button clientLimitRetry_{nullptr};
+  // The Pro features notice's one writer (SetProFeaturesNotice): title,
+  // message, open. The sdk's MainPrompt it shows.
+  void ApplyProFeaturesNotice();
+  std::string proFeaturesPrompt_;
+  // The account sign-in notice's one writer (SetAccountSignInNotice): its
+  // words, open and shown, or closed and collapsed.
+  void ApplyAccountSignInNotice();
+  urnw::authlogout::AccountSignInNotice accountSignInNotice_ =
+      urnw::authlogout::AccountSignInNotice::None;
+  // The low-data warning's one writer (SetLowDataWarning): its words and Get
+  // Pro, open and shown, or closed and collapsed.
+  void ApplyLowDataWarning();
+  std::wstring lowDataWarningMessage_;
+  // ---- a recovery phrase never confirmed as saved (owner decision 10) ----
+  // The PhraseUnconfirmedNotice InfoBar's one writer: shown while signed in to
+  // the account whose phrase is unconfirmed (SdkHost::RecoveryPhraseUnconfirmed),
+  // with the line of Show recovery phrase's last failure in place of the
+  // notice's own.
+  void ApplyPhraseUnconfirmedNotice();
+  // Show recovery phrase: the warning (seedphrase_show_warning), then the sdk's
+  // regenerate, its phrase shown once (ShowRegeneratedPhrase). The phrase is
+  // never kept: it lives in the sheet and the frames that hand it there, each
+  // wiped when it is done.
+  winrt::fire_and_forget ShowRecoveryPhrase();
+  winrt::fire_and_forget ShowRegeneratedPhrase(std::string phrase);
+  winrt::Microsoft::UI::Xaml::Controls::Button phraseShowButton_{nullptr};
+  // Show recovery phrase's call runs
+  bool regeneratingPhrase_ = false;
+  // the account read again after a regenerate whose outcome was unknown,
+  // before Show recovery phrase is offered again
+  bool phraseRereading_ = false;
+  void RereadAccountForPhrase();
+  // the line its last failure left; "" for the notice's own
+  winrt::hstring phraseNoticeLine_;
+  winrt::Microsoft::UI::Xaml::Controls::Button lowDataWarningUpgrade_{nullptr};
+  // A notice's Get Pro: the client limit notice's, the Pro features notice's
+  // and the device list's. The upgrade sheet, after the in-place conversion
+  // for a guest: the balance banner's upgrade path, which changes the plan and
+  // never the provide mode. entryPoint and feature are the sheet's
+  // paywall.shown (ShowUpgradeSheet).
+  void OpenNoticeUpgrade(std::string entryPoint, std::string feature);
+  // ---- the out-of-data upsell (DataPlanAlerts.h, D2 and D3) ----
+  // A free network's way to Pro when its data is out (the out-of-balance
+  // banner's Get Pro, the connect button's upgrade action) or low (the low
+  // data notice's Get Pro): the welcome offer's page while the offer can be
+  // redeemed, the offer issued from out_of_data first when the network never
+  // had one, the regular trial (the upgrade sheet) otherwise; a guest converts
+  // first. `blockedConnect`: a start connect the balance refused, whose trial
+  // sheet says when the free data refreshes. `upsellTap`: the out-of-data
+  // notice's own action, sent as upsell.out_of_data.tapped.
+  void OpenOutOfDataUpsell(bool blockedConnect, bool upsellTap);
+  // the upgrade sheet for the upsell's trial, with the blocked connect's mark
+  // for this opening
+  void ShowOutOfDataTrial(bool blockedConnect);
+  // POST /onboarding/offer/issue from out_of_data, once a session, answered or
+  // not; then the banner's shown event, and the upsell asked for meanwhile
+  void IssueOutOfDataOffer();
+  // that upsell waits on the answer at most planalerts::kOfferIssueWaitMillis
+  // from the ask (P2), then opens the trial (offerIssueWaitTimer_)
+  void WaitForOfferIssue();
+  // the upsell's trial for an opening: its tapped event, then the sheet
+  void OpenOutOfDataTrial(bool blockedConnect, bool upsellTap);
+  // the welcome offer can be redeemed now (planalerts::OfferEligible)
+  bool OutOfDataOfferEligible() const;
+  // upsell.out_of_data.shown, once while the out-of-data banner is open, with
+  // the plan and what it offers; a free network never issued the welcome
+  // offer is issued it at this moment (D2), and the event waits for the answer
+  void ObserveOutOfDataUpsell();
+  // Buy data (D1, D3): https://ur.io/buy-data in the browser
+  winrt::fire_and_forget OpenBuyData();
+  // The banner's Buy data (the D3 addendum, planalerts::BuyDataDisconnectsFirst):
+  // with nothing up it opens the page at once; with a tunnel up it disconnects
+  // first, says so in BuyDataNotice, and opens the page once nothing is up or
+  // at the cap (planalerts::BuyDataOpensNow, polled by buyDataTimer_).
+  void BuyData();
+  struct OutOfDataOpening {
+    bool blockedConnect = false;
+    bool upsellTap = false;
+  };
+  bool outOfDataUpsellShown_ = false;
+  bool outOfDataIssuing_ = false;
+  // the upsell asked for while the offer's issue was in flight
+  std::optional<OutOfDataOpening> outOfDataOpenAfterIssue_;
+  // how long that upsell waits on the issue's answer before the trial
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer offerIssueWaitTimer_{nullptr};
+  // ---- the data and plan alerts' notices (DataPlanAlerts.h, D4) ----
+  // The DataLowNotice and ProEndingNotice InfoBars' one writer: their words,
+  // open and shown, or closed and collapsed, from the balance and each one's
+  // close for the UTC day (AppController); their alert.*.shown once a UTC day
+  // per kind (P14).
+  void ApplyDataPlanNotices();
+  winrt::Microsoft::UI::Xaml::Controls::Button dataLowUpgrade_{nullptr};
+  // A sign-in the client limit refused (ApplyAuthState): its device list, or,
+  // with that list open, what a retry of the sign-in answered.
+  void OfferSignInManageDevices(std::string const& error);
+  // the open device list, or none
+  std::shared_ptr<urnw::ManageDevicesSheet> manageDevicesSheet_;
+  // The upgrade sheet, opened from entryPoint (URNET_PAYWALL_ENTRY_POINT_*)
+  // and, for a Pro feature gate, about feature (URNET_PAYWALL_FEATURE_*,
+  // else ""): its paywall.shown, once per opening.
+  winrt::fire_and_forget ShowUpgradeSheet(std::string entryPoint, std::string feature);
   // A guest's purchase entry: the in-place conversion first, then `checkout`
   // once it is done and the network no longer reads as a guest
   // (GuestUpgradeContinuation).
@@ -559,6 +789,23 @@ struct MainWindow : MainWindowT<MainWindow> {
   urnw::GuestUpgradeContinuation guestUpgrade_;
   winrt::fire_and_forget ShowRedeemSheet();
   winrt::fire_and_forget ShowDataInfoSheet();
+  // ---- the in-app re-engagement's welcome back (WelcomeBackSheet.h) ----
+  // The sheet, in the single-sheet gate; once it has closed, its Connect is
+  // the app's one-tap connect and its Something else the feedback page.
+  winrt::fire_and_forget ShowWelcomeBackSheet(urnet::ReengageWelcomeBack welcomeBack);
+  std::shared_ptr<urnw::WelcomeBackSheet> welcomeBackSheet_;
+  // the welcome back opened in this presentation of the window: the
+  // product-updates prompt waits for the next (SetPresentationActive resets it)
+  bool welcomeBackShown_ = false;
+  // ---- the product-updates prompt (ProductUpdatesPromptSheet.h) ----
+  // The sheet, in the single-sheet gate; once it has closed, its Open Settings
+  // is Settings at the product-updates row (OpenProductUpdatesSettings).
+  winrt::fire_and_forget ShowProductUpdatesPrompt();
+  // Settings, with the prompt's visit begun (SettingsPage::BeginProductUpdatesPromptVisit).
+  void OpenProductUpdatesSettings();
+  std::shared_ptr<urnw::ProductUpdatesPromptSheet> productUpdatesPromptSheet_;
+  // the prompt's preferences read is out
+  bool productUpdatesPromptAsking_ = false;
 
   // ---- the in-app service manager (beta spec §3) ----
   // The window owns the ONE snapshot every service-setup surface reads —
@@ -584,6 +831,12 @@ struct MainWindow : MainWindowT<MainWindow> {
   void ApplyUpdateChecker();  // fan the snapshot out to the pages
   void OnUpdateBannerAction();  // Update / retry, or re-reveal the manual zip
 
+  // The window's surfaces that bake a color where no live brush reaches (the
+  // peers list's fade, a gradient), drawn again at each change of theme
+  // (Theme.h) through themeSurfaces_.
+  void ApplyThemeSurfaces();
+  urnw::theme::Subscription themeSurfaces_;
+
   std::unique_ptr<urnw::LoginPage> login_;
   std::unique_ptr<urnw::ConnectPage> connect_;
   std::unique_ptr<urnw::NetworkPage> network_;
@@ -607,6 +860,7 @@ struct MainWindow : MainWindowT<MainWindow> {
   urnw::BalancePollState balancePoll_;
   std::unique_ptr<urnw::UsageBar> accountUsageBar_;
   bool insufficientBalance_ = false;  // last ContractStatus push
+  bool balanceExhausted_ = false;     // SetBalanceExhausted
   urnw::balance::RecoveryState balanceRecovery_;  // SetBalanceRecovery
   bool dataLimit_ = false;                        // SetDataLimit
   // the warning InfoBar's Cancel, shown while a refused start waits
@@ -614,6 +868,14 @@ struct MainWindow : MainWindowT<MainWindow> {
   // the banner's Get Pro and Why?, which a data limit has no use for
   winrt::Microsoft::UI::Xaml::Controls::Button balanceUpgrade_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::HyperlinkButton balanceWhy_{nullptr};
+  // the banner's Buy data and Redeem a data code (D3): a Pro plan's at its
+  // data limit, in place of Get Pro and Why?
+  winrt::Microsoft::UI::Xaml::Controls::Button balanceBuyData_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::HyperlinkButton balanceRedeem_{nullptr};
+  // Buy data's wait for its disconnect (BuyData): the poll, and how long it
+  // has waited
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer buyDataTimer_{nullptr};
+  int64_t buyDataWaitedMillis_ = 0;
   // the banner's Disconnect, shown while it has a session to end
   winrt::Microsoft::UI::Xaml::Controls::Button balanceDisconnect_{nullptr};
   std::shared_ptr<urnw::UpgradeSheet> upgradeSheet_;
@@ -622,9 +884,21 @@ struct MainWindow : MainWindowT<MainWindow> {
   // the crypto rows of the Account plan pane (CryptoPayViews.h): does not
   // renew, the term notice, payment in progress
   std::unique_ptr<urnw::CryptoAccountRows> cryptoAccount_;
-  // the paid invoice the balance was last read for, with no sheet on it
-  // (OnCryptoInvoiceChanged)
-  std::string balanceReadForPaidIntent_;
+  // The refund code of the invoice the store holds, kept for it from every
+  // state the store publishes, before anything dismisses the invoice
+  // (OnCryptoInvoiceChanged; cryptopay::KeptRefundCode). Never logged.
+  urnw::cryptopay::KeptRefundCode cryptoRefundKept_;
+  // A coin's invoice credited with no upgrade sheet on it, with its refund
+  // code (cryptopay::PaidAwayAction::ShowSuccess): the success sheet still to
+  // open, while another sheet holds the window (ShowPendingCryptoPaidSuccess).
+  // An empty code: none pending.
+  urnw::cryptopay::CryptoInvoiceView pendingPaidInvoice_;
+  std::string pendingPaidRefundCode_;
+  // tries the pending success sheet again while another sheet holds the window
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer paidSuccessRetry_{nullptr};
+  // the Pro celebration held while a refund code shows (OnBalance,
+  // ReleaseProCelebration; cryptopay::ProCelebrationHold)
+  urnw::cryptopay::ProCelebrationHold proCelebrationHold_;
   // set only while OpenUpgradeForBlockedConnect runs: ShowUpgradeSheet reads it
   // before its first suspension
   bool upgradeForBlockedConnect_ = false;
@@ -637,6 +911,7 @@ struct MainWindow : MainWindowT<MainWindow> {
 
   bool sheetOpen_ = false;  // only one ContentDialog can show at a time
   std::shared_ptr<urnw::ConnectionRegionSheet> connectionRegionSheet_;
+  urnw::connection_region::PromptEnd regionPromptEnd_;
   bool regionPromptWired_ = false;
   // --preview-ui: the home view is pinned regardless of auth state
   bool previewUi_ = false;
@@ -689,6 +964,8 @@ struct MainWindow : MainWindowT<MainWindow> {
   // this app always has — absent means unchanged.
   std::string statusStopReason_;
   bool statusFailsafeArmed_ = false;
+  // serviceKeepsStopping() above
+  bool serviceKeepsStopping_ = false;
   // LiveStats' pre-clamp reading, likewise cached across a rebuild.
   std::string statusRawConnection_;
   // What RenderStatusState last drew. The state field is written by callers that
@@ -697,7 +974,7 @@ struct MainWindow : MainWindowT<MainWindow> {
   // until the next push — which under a pinned preview sample never comes. Same
   // lesson as sessionFailure_, one layer up.
   winrt::hstring statusStateText_;
-  winrt::Windows::UI::Color statusStateDot_{};
+  urnw::colors::ThemeColor statusStateDot_{};
   // Everything after the state field, hidden as a group when there is no
   // session: three captions over three blanks says less than one honest line.
   std::vector<winrt::Microsoft::UI::Xaml::UIElement> statusSessionParts_;
@@ -722,6 +999,9 @@ struct MainWindow : MainWindowT<MainWindow> {
   bool identityPro_ = false;
   bool statusSignedIn_ = false;
   bool statusConnected_ = false;
+  // the connect.first memory key NoteConnected last asked about: every stats
+  // push while connected comes there, and one ask a network is enough
+  std::string firstConnectAsked_;
   std::string statusLocationName_;
   int64_t statusDownBps_ = 0;
   int64_t statusUpBps_ = 0;

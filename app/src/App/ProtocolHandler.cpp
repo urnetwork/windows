@@ -27,7 +27,7 @@ namespace {
 // Another file named URnetwork.exe in the MSI's shape is this app too: the owner's
 // development machine has exactly such a key (unmarked, an earlier build's path), and a
 // key like that has nothing to protect. Anything else that starts something else is left
-// alone, and the attempt falls back to pasting a code.
+// alone.
 constexpr protocol::Policy kPolicy{.adoptOtherUrnetworkExe = true};
 
 // This exe's full path, or empty.
@@ -203,7 +203,7 @@ ProtocolHandlerState ProtocolHandlerStatus() {
   const std::wstring exe = ExePath();
   const std::optional<protocol::UserKey> key = ReadUserKey();
   if (exe.empty() || !key) return ProtocolHandlerState::Failed;
-  // what an attempt's start would do with the key, without doing it
+  // what EnsureProtocolHandler would do with the key, without doing it
   const protocol::Plan plan = protocol::PlanEnsure(*key, exe, Widen(version::kString), kPolicy);
   switch (plan.decision) {
     case protocol::Decision::RefuseUnsafePath:

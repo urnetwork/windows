@@ -10,6 +10,7 @@
 #include <string>
 #include <utility>
 
+#include "ConnectionRegionSheet.h"  // RegionDisplayName: a country's name in the reader's language
 #include "LocationFeed.h"
 #include "Localization.h"
 #include "Log.h"
@@ -17,6 +18,7 @@
 #include "PageContext.h"
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
 #include "Strings.h"  // Narrow: the utf-16 search box into the sdk's utf-8 filter
+#include "Theme.h"    // the sheet's dialog takes the app's theme
 #include "UrColors.h"
 #include "UrComponents.h"
 
@@ -39,8 +41,9 @@ namespace {
 using ShapeEllipse = winrt::Microsoft::UI::Xaml::Shapes::Ellipse;
 
 constexpr winrt::Windows::UI::Color kTransparent{0, 0, 0, 0};
-// amber "unstable location" glyph (no brand yellow; danger red reads too strong)
-constexpr winrt::Windows::UI::Color kUnstable{255, 0xF5, 0xC2, 0x42};
+// amber "unstable location" glyph and line (no brand yellow; danger red reads
+// too strong): the amber token, which the light theme darkens to read as text
+constexpr colors::ThemeColor kUnstable = colors::kUrAmber;
 
 // trailing status glyphs (Segoe Fluent Icons, the FontIcon default font)
 constexpr std::wstring_view kCheckGlyph = L"\uE73E";      // CheckMark (selected)
@@ -49,6 +52,17 @@ constexpr std::wstring_view kPrivacyGlyph = L"\uE72E";    // Lock (strong privac
 constexpr std::wstring_view kProvidingGlyph = L"\uE774";  // Globe (providing peer)
 
 hstring H(std::string const& s) { return winrt::to_hstring(s); }
+
+// The name a location row shows (connection_region::LocationDisplayName): a
+// country in the app's language, the connection region picker's name for its
+// code; the server's name otherwise.
+hstring LocationName(const urnet::ConnectLocation& location) {
+  const bool isCountry =
+      location.location_type && *location.location_type == urnet::LocationTypeCountry;
+  return hstring{connection_region::LocationDisplayName(
+      isCountry, location.country_code.value_or(std::string()),
+      Widen(location.name.value_or(std::string())), RegionDisplayName)};
+}
 
 // A UI string from the shared localization store, by key id (Localization.h).
 hstring Loc(std::string_view key) { return hstring{Localized(key)}; }
@@ -91,34 +105,37 @@ void AddDetailNote(Panel const& host, hstring const& text) {
   host.Children().Append(box);
 }
 
-// "AABBCC" / "#AABBCC" / "AARRGGBB" -> Color (fallback muted gray)
-winrt::Windows::UI::Color ColorFromHex(std::string hex) {
+// "AABBCC" / "#AABBCC" / "AARRGGBB" -> Color (fallback muted gray). A token, so
+// the fallback follows the theme; a place's own color is the sdk's, darkened
+// on the light theme (colors::DataColor).
+colors::ThemeColor ColorFromHex(std::string hex) {
   if (!hex.empty() && hex[0] == '#') hex = hex.substr(1);
   auto parse = [&](size_t offset) {
     return static_cast<uint8_t>(std::stoul(hex.substr(offset, 2), nullptr, 16));
   };
   try {
-    if (hex.size() == 6) return {255, parse(0), parse(2), parse(4)};
-    if (hex.size() == 8) return {parse(0), parse(2), parse(4), parse(6)};
+    // the sdk's color on the dark theme, darkened to 3:1 on the light one
+    if (hex.size() == 6) return colors::DataColor(winrt::Windows::UI::Color{255, parse(0), parse(2), parse(4)});
+    if (hex.size() == 8) return colors::DataColor(winrt::Windows::UI::Color{parse(0), parse(2), parse(4), parse(6)});
   } catch (...) {
   }
   return colors::kTextMuted;
 }
 
-ShapeEllipse MakeDot(winrt::Windows::UI::Color color, double size) {
+ShapeEllipse MakeDot(colors::ThemeColor color, double size) {
   ShapeEllipse dot;
   dot.Width(size);
   dot.Height(size);
-  dot.Fill(SolidColorBrush(color));
+  dot.Fill(colors::MakeBrush(color));
   dot.VerticalAlignment(VerticalAlignment::Center);
   return dot;
 }
 
-FontIcon MakeGlyph(std::wstring_view glyph, winrt::Windows::UI::Color color) {
+FontIcon MakeGlyph(std::wstring_view glyph, colors::ThemeColor color) {
   FontIcon icon;
   icon.Glyph(hstring{glyph});
   icon.FontSize(14);
-  icon.Foreground(SolidColorBrush(color));
+  icon.Foreground(colors::MakeBrush(color));
   icon.VerticalAlignment(VerticalAlignment::Center);
   return icon;
 }
@@ -130,6 +147,8 @@ ContentDialog MakeDialog(XamlRoot const& root, hstring const& title) {
   dialog.CloseButtonText(Loc("close"));
   // brand sheet surface (android SheetBlack: a sheet sits ABOVE the page)
   dialog.Background(colors::SheetBrush());
+  // a dialog is hosted outside the window's tree: it takes the theme itself
+  theme::Track(dialog);
   return dialog;
 }
 
@@ -153,7 +172,7 @@ Grid MakeRowGrid() {
 // The dot color for a location row: countries key on the country code,
 // everything else on its location/client/group id (mobile parity: solid
 // colors, no flags).
-winrt::Windows::UI::Color LocationColor(const urnet::ConnectLocation& loc) {
+colors::ThemeColor LocationColor(const urnet::ConnectLocation& loc) {
   std::string code;
   if (loc.location_type && *loc.location_type == urnet::LocationTypeCountry &&
       loc.country_code && !loc.country_code->empty()) {
@@ -229,20 +248,21 @@ void LocationChooserSheet::Build(XamlRoot const& root) {
   Render();
 }
 
-void LocationChooserSheet::Update(std::optional<urnet::FilteredLocations> locations,
+void LocationChooserSheet::Update(std::optional<urnet::LocationsSnapshot> snapshot,
                                   std::optional<urnet::NetworkPeerList> peers) {
-  locations_ = std::move(locations);
+  // the rows and the notice as the sdk decides them; none until a feed opens
+  locations_.reset();
+  feedNotice_ = urnet::LocationsFeedNoticeLoading;
+  if (snapshot) {
+    if (snapshot->ShowLocations) locations_ = std::move(snapshot->Locations);
+    feedNotice_ = std::move(snapshot->FeedNotice);
+  }
   peers_ = std::move(peers);
   Render();
 }
 
 void LocationChooserSheet::OnSearchChanged() {
-  std::string query = Narrow(search_.Text());
-  // Nothing is on its way when only surrounding spaces changed.
-  if (TrimLocationQuery(query) != TrimLocationQuery(query_)) {
-    feedState_ = std::string(kLocationFeedLoading);
-  }
-  query_ = std::move(query);
+  query_ = Narrow(search_.Text());
   sdk_.SetLocationFilter(query_);
   // The first push can wait behind a connect; the sections follow the box now.
   Render();
@@ -279,6 +299,24 @@ void LocationChooserSheet::Render() {
     sections_.Children().Append(box);
   }
 
+  // 1a. favorites (sdk exit_location_preferences.go), while not searching. A
+  //     favorite exit is one member's device, and its row says so.
+  if (!searching) {
+    const auto favorites = sdk_.FavoriteLocations();
+    if (!favorites.empty()) {
+      sections_.Children().Append(SectionHeader(Loc("favorites")));
+      StackPanel box;
+      box.Spacing(4);
+      for (const auto& favorite : favorites) {
+        box.Children().Append(MakeLocationRow(favorite, IsLocationSelected(selected, favorite),
+                                              urnet::isFavoriteExit(favorite)
+                                                  ? Loc("favorite_exit_note")
+                                                  : hstring{}));
+      }
+      sections_.Children().Append(box);
+    }
+  }
+
   // 2. searching -> best search matches; idle -> the single best-available row
   //    (both apps ignore the SDK Promoted list; the header is just a label)
   if (searching) {
@@ -300,32 +338,21 @@ void LocationChooserSheet::Render() {
     AppendSection(Loc("devices"), locations_->Devices, selected);
   }
 
-  // The feed's state, when the sections do not answer the query: BestMatches
-  // only renders while searching, so it only counts then.
-  const bool anyLocation =
-      locations_ && ((searching && NonEmpty(locations_->BestMatches)) ||
-                     NonEmpty(locations_->Countries) || NonEmpty(locations_->Regions) ||
-                     NonEmpty(locations_->Cities) || NonEmpty(locations_->Devices));
+  // What the list says over its rows, the sdk's (LocationsSnapshot).
   hstring notice;
-  switch (ChooserFeedNotice(feedState_, locations_.has_value(), anyLocation || 0 < peerCount,
-                            searching)) {
-    case LocationFeedNotice::None:
-      break;
-    case LocationFeedNotice::Loading:
-      notice = Loc("loading");
-      break;
-    case LocationFeedNotice::Failed:
-      notice = pages::Adv("adv_providers_load_failed", L"Could not load the provider list.");
-      break;
-    case LocationFeedNotice::NoResults:
-      notice = Loc("no_providers_found");
-      break;
+  if (feedNotice_ == urnet::LocationsFeedNoticeLoading) {
+    notice = Loc("loading");
+  } else if (feedNotice_ == urnet::LocationsFeedNoticeFailed) {
+    notice = pages::Adv("adv_providers_load_failed", L"Could not load the provider list.");
+  } else if (feedNotice_ == urnet::LocationsFeedNoticeNoResults) {
+    notice = Loc("no_providers_found");
   }
   status_.Text(notice);
   status_.Visibility(notice.empty() ? Visibility::Collapsed : Visibility::Visible);
 }
 
-Grid LocationChooserSheet::MakeLocationRow(const urnet::ConnectLocation& location, bool selected) {
+Grid LocationChooserSheet::MakeLocationRow(const urnet::ConnectLocation& location, bool selected,
+                                           hstring const& note) {
   Grid row = MakeRowGrid();
 
   auto dot = MakeDot(LocationColor(location), 10);
@@ -335,9 +362,11 @@ Grid LocationChooserSheet::MakeLocationRow(const urnet::ConnectLocation& locatio
   StackPanel text;
   text.Spacing(2);
   text.VerticalAlignment(VerticalAlignment::Center);
-  text.Children().Append(MakeName(H(location.name.value_or(std::string()))));
+  text.Children().Append(MakeName(LocationName(location)));
   const int providerCount = location.provider_count.value_or(0);
-  if (0 < providerCount) {
+  if (!note.empty()) {
+    text.Children().Append(MakeText(note, 12, MutedBrush(), true));
+  } else if (0 < providerCount) {
     // CLDR plural from the store; never inflect the count here
     text.Children().Append(MakeText(
         hstring{Plural("provider_count", static_cast<int64_t>(providerCount))}, 12, MutedBrush()));
@@ -488,12 +517,10 @@ bool SameColor(winrt::Windows::UI::Color a, winrt::Windows::UI::Color b) {
   return a.A == b.A && a.R == b.R && a.G == b.G && a.B == b.B;
 }
 
-// The SDK's own state strings (sdk/locations_view_controller.go). Compared by
-// value rather than parsed: they are the wire, and an unrecognised one falls
-// through to "loading", which is the honest answer for "the feed is open and it
-// has not said otherwise".
-constexpr std::string_view kLocationsLoading = "LOCATIONS_LOADING";
-constexpr std::string_view kLocationsError = "LOCATIONS_ERROR";
+// Two dot tokens are the same in both themes, not only in the one shown.
+bool SameColor(colors::ThemeColor const& a, colors::ThemeColor const& b) {
+  return SameColor(a.dark, b.dark) && SameColor(a.light, b.light);
+}
 
 // A synthetic location for --preview-ui. Every field is set explicitly so the
 // detail pane exercises all of them; nothing here reaches the network.
@@ -609,15 +636,18 @@ void NetworkPage::ReconcileFeeds() {
   if (selected_) Render();
 }
 
-void NetworkPage::OnLocations(std::optional<urnet::FilteredLocations> locations,
-                              std::string state) {
+void NetworkPage::OnLocations(std::optional<urnet::LocationsSnapshot> snapshot) {
   if (samplePinned_) return;
-  locations_ = std::move(locations);
-  // The state is the ONLY thing that separates "still loading", "the SDK gave
-  // up on this query" and "the answer is genuinely zero providers": all three
-  // arrive here as buckets with nothing in them. Dropping it (this used to be
-  // `(void)state;`) is what made the three render as one silent screen.
-  locationsState_ = std::move(state);
+  // The rows that show and the notice over them, as the sdk decides them: it
+  // alone separates "still loading", "the query failed" and "the answer is
+  // genuinely zero providers", which all have no rows. No snapshot (a feed
+  // closing) is loading: the next arming opens one.
+  locations_.reset();
+  feedNotice_ = urnet::LocationsFeedNoticeLoading;
+  if (snapshot) {
+    if (snapshot->ShowLocations) locations_ = std::move(snapshot->Locations);
+    feedNotice_ = std::move(snapshot->FeedNotice);
+  }
   Render();
 }
 
@@ -628,7 +658,7 @@ void NetworkPage::OnPeers(std::optional<urnet::NetworkPeerList> peers) {
 }
 
 NetworkPage::LocationRowEntry NetworkPage::MakeRow(
-    hstring const& title, hstring const& meta, winrt::Windows::UI::Color dotColor, bool selected,
+    hstring const& title, hstring const& meta, colors::ThemeColor dotColor, bool selected,
     bool unstable, bool strongPrivacy, bool providing) {
   LocationRowEntry entry;
   Button row;
@@ -714,7 +744,7 @@ void NetworkPage::UpdateListEntry(LocationRowEntry& entry, LocationListSpec cons
     return;
   }
   if (entry.kind != LocationRowKind::Row) return;
-  entry.dot.Fill(SolidColorBrush(spec.dotColor));
+  entry.dot.Fill(colors::MakeBrush(spec.dotColor));
   entry.title.Text(spec.title);
   // The state glyphs, in the row's one fixed order, rebuilt inside the
   // standing row: glyph membership is the rewrite's only shape change.
@@ -837,7 +867,7 @@ void NetworkPage::AppendLocationSpecs(std::vector<LocationListSpec>& specs,
     const int providers = location.provider_count.value_or(0);
     LocationListSpec spec;
     spec.key = LocationRowKey(location);
-    spec.title = H(location.name.value_or(std::string()));
+    spec.title = LocationName(location);
     spec.meta = 0 < providers
                     ? hstring{Plural("provider_count", static_cast<int64_t>(providers))}
                     : hstring{};
@@ -906,43 +936,31 @@ void NetworkPage::Render() {
   }
 
   // 3. the SDK's own buckets, in the SDK's own order
-  int64_t bucketRows = 0;
   if (locations_) {
     AppendLocationSpecs(specs, "h:countries", Loc("countries"), locations_->Countries, selected,
                         total);
     AppendLocationSpecs(specs, "h:regions", Loc("regions"), locations_->Regions, selected, total);
     AppendLocationSpecs(specs, "h:cities", Loc("cities"), locations_->Cities, selected, total);
     AppendLocationSpecs(specs, "h:devices", Loc("devices"), locations_->Devices, selected, total);
-    bucketRows = CountOf(locations_->Countries) + CountOf(locations_->Regions) +
-                 CountOf(locations_->Cities) + CountOf(locations_->Devices);
-    if (searching) bucketRows += CountOf(locations_->BestMatches);
   }
 
-  // 4. WHY the buckets are empty, when they are.
-  //
-  // The list is never structurally empty when idle - the synthetic "Best
-  // available provider" row is always in it - so the overlay below, which keys
-  // off `host.Children().Size() == 0`, could not fire for the case that
-  // actually matters. A feed still loading, a failed query and a network with
-  // genuinely no providers ALL rendered as that one row and nothing else, with
-  // no way for anyone (user or bug report) to tell them apart. This is that
-  // missing sentence, inline where the buckets would be.
-  const FeedState feed = CurrentFeedState();
-  if (bucketRows <= 0 && !samplePinned_) {
+  // 4. What the list says about its rows: the sdk's notice
+  // (LocationsSnapshot), whenever it says something - loading (over the rows
+  // of another query too), failed, or no results - inline where the buckets
+  // would be. The list is never structurally empty when idle (the synthetic
+  // best-available row), so without it a feed still loading, a failed query
+  // and a network with no providers would all render as that one row.
+  if (feedNotice_ != urnet::LocationsFeedNoticeNone && !samplePinned_) {
     hstring line;
-    switch (feed) {
-      case FeedState::Loading:
-        line = Loc("loading");
-        break;
-      case FeedState::Failed:
-        // No promise of a retry: the SDK does not schedule one. The list
-        // reloads when this destination is re-entered, when the window comes
-        // back, or on the next search - so say what is true and stop.
-        line = pages::Adv("adv_providers_load_failed", L"Could not load the provider list.");
-        break;
-      case FeedState::Loaded:
-        line = searching ? Loc("no_locations_found") : Loc("no_providers_found");
-        break;
+    if (feedNotice_ == urnet::LocationsFeedNoticeLoading) {
+      line = Loc("loading");
+    } else if (feedNotice_ == urnet::LocationsFeedNoticeFailed) {
+      // No promise of a retry: the SDK does not schedule one. The list
+      // reloads when this destination is re-entered, when the window comes
+      // back, or on the next search - so say what is true and stop.
+      line = pages::Adv("adv_providers_load_failed", L"Could not load the provider list.");
+    } else {
+      line = searching ? Loc("no_locations_found") : Loc("no_providers_found");
     }
     LocationListSpec spec;
     spec.kind = LocationRowKind::EmptyLine;
@@ -1058,29 +1076,6 @@ void NetworkPage::Render() {
   RenderDetail();
 }
 
-// Which of the three indistinguishable empty screens this one is.
-//
-// THE STATE STRING IS CHECKED BEFORE THE SNAPSHOT, and that order is the whole
-// trick. A LOCATIONS_LOADING push carries the document `null`, which parses into
-// an ENGAGED optional whose six buckets are all nullopt - byte for byte the same
-// value as "loaded, and this network has no providers". Nothing below the state
-// string can tell those apart, so nothing below it is allowed to try.
-//
-// Only when the state says nothing useful (empty: no source has answered yet)
-// does an absent snapshot mean "loading". It always does at first - both the
-// view controller's initial load and the api fetch are async, so any snapshot
-// read taken right after arming is empty by construction.
-//
-// There is no longer a session check here. SdkHost serves this pane from the
-// in-process Api whenever there is no device, so "no service session" is not a
-// state of the provider list at all: it loads, or it is loading, or it failed.
-NetworkPage::FeedState NetworkPage::CurrentFeedState() const {
-  if (locationsState_ == kLocationsError) return FeedState::Failed;
-  if (locationsState_ == kLocationsLoading) return FeedState::Loading;
-  if (!locations_) return FeedState::Loading;
-  return FeedState::Loaded;
-}
-
 void NetworkPage::RenderDetail() {
   auto host = w_.NetworkDetailHost();
   if (!host) return;
@@ -1125,7 +1120,7 @@ void NetworkPage::RenderDetail() {
       for (int64_t i = 0; i < shown; ++i) {
         auto const& location = (*locations_->Countries)[static_cast<size_t>(i)];
         const int providers = location.provider_count.value_or(0);
-        auto row = MakeRow(H(location.name.value_or(std::string())),
+        auto row = MakeRow(LocationName(location),
                            0 < providers
                                ? hstring{Plural("provider_count",
                                                 static_cast<int64_t>(providers))}
@@ -1142,7 +1137,7 @@ void NetworkPage::RenderDetail() {
     }
   } else {
     const auto& location = *selected;
-    const hstring name = H(location.name.value_or(std::string()));
+    const hstring name = LocationName(location);
     value("name_label", name);
     w_.NetworkPaneBMeta().Text(name);
     const int providers = location.provider_count.value_or(0);
@@ -1153,7 +1148,11 @@ void NetworkPage::RenderDetail() {
               hstring{Plural("provider_count", static_cast<int64_t>(providers))})
               .root);
     }
-    value("country", H(location.country.value_or(std::string())));
+    // a city's or region's country, in the app's language as the list names it
+    value("country", hstring{connection_region::LocationDisplayName(
+                         true, location.country_code.value_or(std::string()),
+                         Widen(location.country.value_or(std::string())),
+                         RegionDisplayName)});
     // "Regions"/"Cities" are the store's bucket headers, not field labels, and
     // there is no singular key for either. Used here rather than inventing
     // "Region"/"City" - reported for the store.
@@ -1174,7 +1173,7 @@ void NetworkPage::RenderDetail() {
       // (36/40/44) has no 34.
       auto warning = kit::MakePaneRow(36);
       auto text = MakeText(Loc("unstable_providers_warning"), 12,
-                           SolidColorBrush(kUnstable));
+                           colors::MakeBrush(kUnstable));
       text.VerticalAlignment(VerticalAlignment::Center);
       warning.Child(text);
       host.Children().Append(warning);

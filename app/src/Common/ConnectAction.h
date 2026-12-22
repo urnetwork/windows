@@ -3,7 +3,7 @@
 //
 // WHY THIS EXISTS. There are TWO things behind the one word "connected": the
 // SDK's connect session (a DeviceRemote and its connect controller, owned by
-// the app) and the SERVICE's tunnel (a wintun adapter, 31 capture routes, the
+// the app) and the SERVICE's tunnel (a wintun adapter, its capture routes, the
 // tun's DNS and a WFP policy, owned by urnetworkd). Every control used to drive
 // exactly one of them, and the app decided which by looking at its own
 // `device_` pointer. Both halves of that were wrong, and the owner hit both:

@@ -20,7 +20,9 @@ bool ServiceClient::Connect() {
   pipe_.SetDisconnectHandler([this] {
     if (onDisconnect_) onDisconnect_();
   });
-  return pipe_.Connect();
+  if (!pipe_.Connect()) return false;
+  if (onConnect_) onConnect_();
+  return true;
 }
 
 proto::TunnelStatus ServiceClient::CallStatus(const nlohmann::json& request,
@@ -171,6 +173,14 @@ bool ServiceClient::SetMeasurementsEnabled(bool on, std::string* error) {
   s.measurements_enabled = on;
   nlohmann::json body = s;
   return CallProvider(proto::Request(proto::msg::kSetMeasurementsEnabled, body), nullptr, error);
+}
+
+bool ServiceClient::SetProvideExtenderPortMapping(bool on, std::string* error) {
+  proto::SetProvideExtenderPortMapping s;
+  s.provide_extender_port_mapping = on;
+  nlohmann::json body = s;
+  return CallProvider(proto::Request(proto::msg::kSetProvideExtenderPortMapping, body), nullptr,
+                      error);
 }
 
 extenderreset::ServiceAnswer ServiceClient::ResetExtenders(const proto::ResetExtenders& request,

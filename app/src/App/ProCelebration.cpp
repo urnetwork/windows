@@ -102,8 +102,9 @@ struct SpriteShape {
   int outlineCount;
   const Cell* glints;
   int glintCount;
-  winrt::Windows::UI::Color body;
-  winrt::Windows::UI::Color glint;
+  // tokens, so a flight in either theme wears that theme's colors
+  colors::ThemeColor body;
+  colors::ThemeColor glint;
   double cellsWide;
   double cellsHigh;
   // the on-screen size at scale 1, in px (android: 96x22, 96x35, 64x64 dp)

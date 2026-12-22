@@ -6,6 +6,7 @@
 #include "DataInfo.h"
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
+#include <winrt/Microsoft.UI.Xaml.Documents.h>  // the Advanced row's chip flow
 #include <winrt/Microsoft.UI.Xaml.Media.Animation.h>
 #include <winrt/Microsoft.UI.Xaml.Shapes.h>  // PeerDot Ellipse.Fill
 #include <winrt/Windows.ApplicationModel.DataTransfer.h>  // copy-details DataPackage
@@ -20,12 +21,15 @@
 #include <utility>
 #include <vector>
 
+#include "AdvancedPresentation.h"  // the Advanced row's chips and status line
 #include "BalanceGate.h"
-#include "ConnectionRegion.h"  // the can't-reach prompt on a platform-unreachable stall
+#include "DnsPresetPresentation.h"  // the dns card's sdk keys and pills
 #include "FastDnsOnConnect.h"
 #include "Log.h"
 #include "MainWindow.xaml.h"
 #include "PageContext.h"
+#include "ProvideSharePresentation.h"  // the sharing limits' pickers and line
+#include "SettingsSheets.h"  // ExcludedExitLocationsSheet, from the Advanced editor
 #include "Strings.h"
 #include "StatsFormat.h"
 #include "UpdateResult.h"
@@ -45,6 +49,39 @@ namespace urnw {
 // plain class outside that hierarchy has to bring it in.
 using winrt::Windows::Foundation::IInspectable;
 
+// the summary's kinds and the exit filter statuses AdvancedPresentation.h
+// reads, as the sdk names them
+static_assert(std::string_view(urnet::AdvancedSummaryKindProviders) == advanced::kKindProviders);
+static_assert(std::string_view(urnet::AdvancedSummaryKindResidentialOnly) == advanced::kKindResidentialOnly);
+static_assert(std::string_view(urnet::AdvancedSummaryKindUniqueIp) == advanced::kKindUniqueIp);
+static_assert(std::string_view(urnet::AdvancedSummaryKindCarrier) == advanced::kKindCarrier);
+static_assert(std::string_view(urnet::AdvancedSummaryKindExcludedLocations) == advanced::kKindExcludedLocations);
+static_assert(std::string_view(urnet::AdvancedSummaryKindFixedIpBackup) == advanced::kKindFixedIpBackup);
+static_assert(std::string_view(urnet::ExitFilterStatusNone) == advanced::kStatusNone);
+static_assert(std::string_view(urnet::ExitFilterStatusUpgradeRequired) == advanced::kStatusUpgradeRequired);
+static_assert(std::string_view(urnet::ExitFilterStatusNoResidentialSupply) == advanced::kStatusNoResidentialSupply);
+static_assert(std::string_view(urnet::ExitFilterStatusCarrierUnsupported) == advanced::kStatusCarrierUnsupported);
+static_assert(std::string_view(urnet::ExitFilterStatusNoUniqueSupply) == advanced::kStatusNoUniqueSupply);
+static_assert(std::string_view(urnet::ExitFilterStatusUniqueRateLimited) == advanced::kStatusUniqueRateLimited);
+static_assert(std::string_view(urnet::ProviderSpeedStateWaiting) == advanced::kSpeedWaiting);
+static_assert(std::string_view(urnet::ProviderSpeedStateTestingLatency) == advanced::kSpeedTestingLatency);
+static_assert(std::string_view(urnet::ProviderSpeedStateTestingSpeed) == advanced::kSpeedTestingSpeed);
+static_assert(std::string_view(urnet::ProviderSpeedStateDone) == advanced::kSpeedDone);
+static_assert(std::string_view(urnet::ProviderSpeedStateNoAnswer) == advanced::kSpeedNoAnswer);
+static_assert(std::string_view(urnet::ProviderSpeedIndicatorNone) == advanced::kIndicatorNone);
+static_assert(std::string_view(urnet::ProviderSpeedIndicatorRing) == advanced::kIndicatorRing);
+static_assert(std::string_view(urnet::ProviderSpeedIndicatorSpinner) == advanced::kIndicatorSpinner);
+static_assert(std::string_view(urnet::ProviderSpeedIndicatorDash) == advanced::kIndicatorDash);
+static_assert(std::string_view(urnet::ProviderSpeedToneNormal) == advanced::kToneNormal);
+static_assert(std::string_view(urnet::ProviderSpeedToneFaint) == advanced::kToneFaint);
+static_assert(std::string_view(urnet::ProviderSpeedToneWarning) == advanced::kToneWarning);
+static_assert(std::string_view(urnet::ProviderSpeedButtonTest) == advanced::kButtonTest);
+static_assert(std::string_view(urnet::ProviderSpeedButtonStop) == advanced::kButtonStop);
+static_assert(std::string_view(urnet::ProviderSpeedButtonDisabled) == advanced::kButtonDisabled);
+static_assert(std::string_view(urnet::AdvancedRowReasonNone) == advanced::kReasonNone);
+static_assert(std::string_view(urnet::AdvancedRowReasonUniqueIp) == advanced::kReasonUniqueIp);
+static_assert(std::string_view(urnet::AdvancedRowReasonFixedIpOff) == advanced::kReasonFixedIpOff);
+
 namespace {
 // country-code case folding for the dns pill: the sdk recommendation/color
 // lookups are keyed on the lowercase code; ToUpper is the display fallback when
@@ -61,40 +98,21 @@ std::string ToUpper(std::string s) {
 }
 
 // "AABBCC" / "#AABBCC" / "AARRGGBB" -> Color (fallback muted gray). Mirrors the
-// StatsSheets helper; used to fill the dns pill's country-color dot.
-winrt::Windows::UI::Color ColorFromHex(std::string hex) {
+// StatsSheets helper; used to fill the dns pill's country-color dot. A token,
+// so the fallback follows the theme; a country's own color is the sdk's,
+// darkened on the light theme (colors::DataColor).
+urnw::colors::ThemeColor ColorFromHex(std::string hex) {
   if (!hex.empty() && hex[0] == '#') hex = hex.substr(1);
   auto parse = [&](size_t offset) {
     return static_cast<uint8_t>(std::stoul(hex.substr(offset, 2), nullptr, 16));
   };
   try {
-    if (hex.size() == 6) return {255, parse(0), parse(2), parse(4)};
-    if (hex.size() == 8) return {parse(0), parse(2), parse(4), parse(6)};
+    // the sdk's color on the dark theme, darkened to 3:1 on the light one
+    if (hex.size() == 6) return urnw::colors::DataColor(winrt::Windows::UI::Color{255, parse(0), parse(2), parse(4)});
+    if (hex.size() == 8) return urnw::colors::DataColor(winrt::Windows::UI::Color{parse(0), parse(2), parse(4), parse(6)});
   } catch (...) {
   }
   return urnw::colors::kTextMuted;
-}
-
-// Two applied dns snapshots are equivalent when every resolver flag and every
-// server list matches; an absent list and an empty list are the same. This is
-// the same field-for-field comparison DnsEditorSheet makes on its Draft and the
-// iOS DnsSettings ==, so the pill agrees with the editor's recommendation panel.
-bool DnsSettingsEquivalent(urnet::DnsResolverSettings const& a,
-                           urnet::DnsResolverSettings const& b) {
-  auto list = [](std::optional<urnet::StringList> const& v) {
-    return v ? *v : urnet::StringList{};
-  };
-  return a.EnableRemoteDoh == b.EnableRemoteDoh && a.EnableLocalDoh == b.EnableLocalDoh &&
-         a.EnableRemoteDns == b.EnableRemoteDns && a.EnableLocalDns == b.EnableLocalDns &&
-         a.EnableFallback == b.EnableFallback &&
-         list(a.RemoteDohUrlsIpv4) == list(b.RemoteDohUrlsIpv4) &&
-         list(a.RemoteDohUrlsIpv6) == list(b.RemoteDohUrlsIpv6) &&
-         list(a.LocalDohUrlsIpv4) == list(b.LocalDohUrlsIpv4) &&
-         list(a.LocalDohUrlsIpv6) == list(b.LocalDohUrlsIpv6) &&
-         list(a.RemoteDnsIpv4) == list(b.RemoteDnsIpv4) &&
-         list(a.RemoteDnsIpv6) == list(b.RemoteDnsIpv6) &&
-         list(a.LocalDnsIpv4) == list(b.LocalDnsIpv4) &&
-         list(a.LocalDnsIpv6) == list(b.LocalDnsIpv6);
 }
 }  // namespace
 
@@ -110,6 +128,14 @@ void ConnectPage::Initialize() {
   BuildHero();
   WireDrawerFeeds();
   BuildSlowPill();
+  BuildKillSwitchNotice();
+  BuildAdvancedRow();
+
+  // the '?' at the end of the provide group's header: what providing is
+  w_.ProvideHeaderRow().Children().Append(
+      kit::MakeHelpButton(Loc("help_provide_title"), Loc("help_provide_body")));
+  // the selected location's favorite star, beside its row
+  w_.FavoriteStarButton().Click([this](auto const&, auto const&) { ToggleFavorite(); });
 
   // The connections verdict filter. Wired here rather than in markup for the
   // same reason the status-dot taps are: XAML event handlers live on
@@ -129,6 +155,14 @@ void ConnectPage::Initialize() {
   // reason as the bar and the toggle above.
   w_.ConnectionsClearFilters().Click([weak = w_.get_weak()](auto const&, auto const&) {
     if (auto self = weak.get()) self->connect().OnConnectionsClearFilters();
+  });
+  // The sharing limits' two pickers under the provide group, wired here for
+  // the same reason: XAML event handlers live on MainWindow.
+  w_.ProvideShareSpeedPicker().SelectionChanged([weak = w_.get_weak()](auto const&, auto const&) {
+    if (auto self = weak.get()) self->connect().OnProvideShareSpeedChanged();
+  });
+  w_.ProvideShareMonthlyPicker().SelectionChanged([weak = w_.get_weak()](auto const&, auto const&) {
+    if (auto self = weak.get()) self->connect().OnProvideShareMonthlyChanged();
   });
   // The verdict ratio bar's segments wear the SAME three verdict colours the
   // row dots print (UpdateConnectionRow), painted once here: green tunnelled,
@@ -178,6 +212,15 @@ void ConnectPage::Initialize() {
   inspectorUndoButton_.Content(winrt::box_value(Adv("adv_undo", L"Undo")));
   inspectorUndoButton_.Click([weak = w_.get_weak()](auto const&, auto const&) {
     if (auto self = weak.get()) self->connect().OnInspectorUndo();
+  });
+  // The dns card's actions under a provider that isn't answering (connect
+  // ADBLOCK3RD C8), wired here for the same reason: URnetwork's DNS in one
+  // tap, or another location.
+  w_.DnsUseDefaultButton().Click([weak = w_.get_weak()](auto const&, auto const&) {
+    if (auto self = weak.get()) self->connect().OnDnsUseDefault();
+  });
+  w_.DnsChangeLocationButton().Click([weak = w_.get_weak()](auto const&, auto const&) {
+    if (auto self = weak.get()) self->connect().ShowLocationChooserSheet();
   });
 
   // the easter egg: five taps on the status dot while connected, each within
@@ -232,6 +275,12 @@ void ConnectPage::ApplyStrings() {
   w_.PaneBTitle().Text(Loc("activity"));
   w_.PaneCTitle().Text(Loc("client_statistics"));
   if (slowPill_) slowPill_->ApplyStrings();
+  if (killSwitchNoticeText_) {
+    const hstring killSwitchNotice = Loc("kill_switch_notice");
+    killSwitchNoticeText_.Text(killSwitchNotice);
+    winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(killSwitchNoticeText_,
+                                                                         killSwitchNotice);
+  }
   w_.ConnectionsLabel().Text(Loc("connections"));
   w_.DataUsageLabel().Text(Loc("data_usage"));
   w_.PeersGroupLabel().Text(Loc("network_peers"));
@@ -244,9 +293,15 @@ void ConnectPage::ApplyStrings() {
                                                  Loc("client_statistics"));
   w_.SelectedProviderLabel().Text(Loc("selected_provider"));
   w_.LocationText().Text(Loc("best_available_provider"));
+  // the no-post-quantum-exits notice's two choices (ApplyConnectStatus shows
+  // them)
+  w_.PostQuantumNoticePickLocationButton().Content(LocBox("post_quantum_no_exits_pick_location"));
+  w_.PostQuantumNoticeTurnOffButton().Content(LocBox("post_quantum_no_exits_turn_off"));
+  // the failed state's Disconnect beside Retry (ApplyConnectStatus shows it)
+  w_.ConnectFailedDisconnectButton().Content(LocBox("disconnect"));
   ApplyPeerCount(std::nullopt);   // seed the peers status line ("0 peers" + dot)
-  w_.BalanceWarning().Title(Loc("insufficient_balance"));
-  w_.BalanceWarning().Message(Loc("insufficient_balance_message"));
+  w_.BalanceWarning().Title(Loc("out_of_data_free_title"));
+  w_.BalanceWarning().Message(Loc("out_of_data_free_body"));
   w_.ConnectOptionsLabel().Text(Loc("connect_options"));
   w_.ModeAutoItem().Text(Loc("window_type_auto"));
   w_.ModeWebItem().Text(Loc("window_type_quality"));
@@ -292,11 +347,27 @@ void ConnectPage::ApplyStrings() {
   // which also names the switch (LabeledBy in the markup), and what it allows
   w_.SpeedTestsLabel().Text(Loc("extender_speed_tests"));
   w_.SpeedTestsDescription().Text(Loc("extender_speed_tests_description"));
+  // the router port mapping switch under that (connect EXTENDER.md S8): its
+  // title, which also names the switch, and under it what turning it on does,
+  // which says it opens a port on the router
+  w_.PortMappingLabel().Text(Loc("extender_port_mapping"));
+  w_.PortMappingDescription().Text(Loc("extender_port_mapping_description"));
   ApplyExtenderProvideRow();
+  // the sharing limits under them (sdk provide_share.go): the group's title,
+  // the two pickers' titles, which also name the pickers (LabeledBy in the
+  // markup), what a limit costs, and the pickers' choices and the line again
+  w_.ProvideShareLabel().Text(Loc("provide_share_limits"));
+  w_.ProvideShareSpeedLabel().Text(Loc("provide_share_max_speed"));
+  w_.ProvideShareMonthlyLabel().Text(Loc("provide_share_monthly_limit"));
+  w_.ProvideShareHelpText().Text(Loc("provide_share_limits_help"));
+  ApplyProvideShareRows(/*restring=*/true);
   w_.FixedIpLabel().Text(Loc("fixed_ip"));
   w_.FixedIpNote().Text(Loc("fixed_ip_subtitle"));
   w_.StrongAnonLabel().Text(Loc("strong_anonymization"));
   w_.PostQuantumLabel().Text(Loc("post_quantum_encryption"));
+  w_.AdvancedLabel().Text(Loc("advanced"));
+  w_.AdvancedGetProButton().Content(LocBox("get_pro"));
+  ApplyAdvancedRow();
   // R3: these three are the STATISTICS pane's group headers now, not three
   // cards. Their old card bodies became the rows under each group; the card
   // itself survives only as the group's trailing action, which still opens the
@@ -342,6 +413,7 @@ void ConnectPage::ApplyStrings() {
   }
   if (foldDoorHeader_.title) foldDoorHeader_.title.Text(Loc("client_statistics"));
   ApplyLocationRowName();
+  ApplyFavoriteStar();
   w_.DohLabel().Text(Loc("dns_over_https"));
   w_.UdnsLabel().Text(Loc("unencrypted_dns"));
   w_.LdnsLabel().Text(Loc("local_dns"));
@@ -351,7 +423,15 @@ void ConnectPage::ApplyStrings() {
   w_.LdnsState().Text(Loc("off"));
   w_.FallbackState().Text(Loc("off"));
   w_.DnsUnavailableText().Text(Loc("dns_settings_unavailable"));
-  w_.BlockerLabel().Text(Loc("block_ads_and_trackers"));
+  w_.DnsUseDefaultButton().Content(LocBox("dns_status_use_default"));
+  w_.DnsChangeLocationButton().Content(LocBox("dns_status_change_location"));
+  // the selection row and the status line are sdk keys, re-strung with the rest
+  ApplyDnsSummary();
+  // URnetwork's own blocker, named as its own so it is not taken for the DNS
+  // providers that block ads (connect ADBLOCK3RD F1 item 6), whose group
+  // heading is block_ads_and_trackers now
+  w_.BlockerLabel().Text(Loc("dns_builtin_blocker_label"));
+  w_.BlockerNote().Text(Loc("dns_builtin_blocker_note"));
   // The status row's labels and lines, and the extender panel's own fixed
   // labels (title, the two automation names); guarded because ApplyStrings
   // also runs before BuildCharts has made them.
@@ -369,33 +449,41 @@ void ConnectPage::ApplyStrings() {
 // ---- connect -------------------------------------------------------------
 
 void ConnectPage::OnConnectToggle(IInspectable const&, RoutedEventArgs const&) {
+  // The press does what the button says: the SDK's main control (MainControl).
   // The failure state's one action is Retry (track 2): rebuild the session.
-  // It must win over the disconnect rule below — in the failed state the SDK
-  // still holds a destination and the machine is still captured, so the
-  // gesture predicate reads Disconnect, but the button SAYS Retry and a press
-  // must do what the button says.
-  //
-  // Out of balance the press is Disconnect instead (BalanceGate.h): a retry
-  // reconnects, which cannot succeed there.
-  const bool retry = RenderHealth() == urnw::health::State::Failed && !w_.outOfBalance();
-  if (!retry && ConnectActionIsDisconnect()) {
+  // It wins over the disconnect rule — in the failed state the SDK still holds
+  // a destination and the machine is still captured, so the gesture predicate
+  // reads Disconnect, but the button SAYS Retry. Out of balance the action is
+  // Disconnect instead: a retry reconnects, which cannot succeed there. With
+  // nothing connected, out of balance it is the upgrade, which opens the
+  // upgrade path and starts nothing (owner, 2026-12-08).
+  const urnet::ConnectMainControl control = MainControl();
+  const bool retry = control.Action == "RETRY";
+  if (control.Action == "DISCONNECT") {
     Sdk().Disconnect();
     return;
   }
+  if (control.Action == "UPGRADE") {
+    w_.OpenUpgradeForBlockedConnect();
+    return;
+  }
+  // (a disconnect without the retry is the Disconnect beside it,
+  // OnConnectFailedDisconnect)
   // Out of balance a connect starts nothing and the upgrade path shows instead
-  // (BalanceGate.h, start connect). Asked here, before the optimistic
-  // "Connecting" below, so a blocked press does not flash it; the button is
-  // disabled in that state, so this is the hero and a press racing the push.
+  // (the sdk's start gate, SdkHost::AdmitStartConnect). Asked here, before the
+  // optimistic "Connecting" below, so a blocked press does not flash it; the
+  // control is the upgrade in that state, so this is a press racing the
+  // push.
   //
-  // On a stale balance the gate fetches it first and then asks again; that
-  // second ask connects to the selection directly through the SdkHost entry
-  // points (process lifetime, and gated themselves), never through this page,
-  // which may be gone by then. The wait shows as connecting meanwhile
-  // (OnStartWaitChanged).
-  if (!Sdk().AdmitStartConnect("connect button", [retry] {
-        if (retry) Sdk().Disconnect();
-        Sdk().ConnectSelected();
-      })) {
+  // On a stale balance the sdk reads it first; once it admits the press, the
+  // press connects to the selection directly through the SdkHost entry points
+  // (process lifetime, past the gate), never through this page, which may be
+  // gone by then. The wait shows as connecting meanwhile (OnStartWaitChanged).
+  if (!Sdk().AdmitStartConnect(retry ? urnet::ConnectGestureRetry : urnet::ConnectGestureConnectButton,
+                               "connect button", [retry] {
+                                 if (retry) Sdk().Disconnect();
+                                 Sdk().ConnectSelected();
+                               })) {
     return;
   }
   // Connect to what the user PICKED. This button used to call
@@ -434,6 +522,13 @@ void ConnectPage::OnConnectToggle(IInspectable const&, RoutedEventArgs const&) {
   health_ = urnw::health::State::Connecting;
   ApplyConnectStatus();
   Sdk().ConnectSelected();
+}
+
+// The Disconnect beside Retry in the failed state (BalanceGate.h
+// disconnectBeside): the user's disconnect alone, never gated, as the
+// button's Disconnect above.
+void ConnectPage::OnConnectFailedDisconnect(IInspectable const&, RoutedEventArgs const&) {
+  Sdk().Disconnect();
 }
 
 // A tap on Connect whose balance is stale waits for the gate's fetch, for up
@@ -533,6 +628,19 @@ urnw::gesture::ServiceFacts ConnectPage::CurrentServiceFacts() const {
   f.state = connected_ ? urnw::proto::TunnelState::Up
                        : urnw::proto::TunnelState::Stopped;
   return f;
+}
+
+urnet::ConnectMainControl ConnectPage::MainControl() const {
+  // Windows reports no disconnect in flight: a Disconnect press leaves at once
+  // (the gesture predicate follows the service's capture). Out of balance
+  // includes the last balance read with nothing left (the sdk start gate's
+  // getOutOfBalance and getBalanceExhausted, as the rule takes them).
+  return urnet::connectMainControlFor(RenderHealth() == urnw::health::State::Failed,
+                                      ConnectActionIsDisconnect(),
+                                      /*disconnect_requested=*/false,
+                                      w_.outOfBalance() || w_.balanceExhausted(),
+                                      w_.balanceConfirming())
+      .value_or(urnet::ConnectMainControl{});
 }
 
 bool ConnectPage::ConnectActionIsDisconnect() const {
@@ -936,6 +1044,9 @@ winrt::Microsoft::UI::Xaml::Controls::InfoBarSeverity ConnectPage::ApplyUpdateRe
     case Refusal::Digest:
       why = L"the download did not match GitHub's SHA-256 for it";
       break;
+    case Refusal::Signature:
+      why = L"the download did not match the release's signed checksums";
+      break;
     case Refusal::Package:
       why = L"the package is not this release of URnetwork";
       break;
@@ -965,6 +1076,21 @@ winrt::Microsoft::UI::Xaml::Controls::InfoBarSeverity ConnectPage::ApplyUpdateRe
   return InfoBarSeverity::Error;
 }
 
+namespace {
+
+// This page's colour for each of the sdk's dot tones (urnet::connectDotToneFor):
+// the connect globe's added provider dots' green for connected, the status
+// yellow while connecting or processing, the coral of a failure for degraded
+// and failed, and the idle blue.
+urnw::colors::ThemeColor DotForTone(const std::string& tone) {
+  if (tone == urnet::ConnectDotToneConnected) return urnw::colors::kProviderGreen;
+  if (tone == urnet::ConnectDotToneConnecting) return urnw::colors::kStatusConnecting;
+  if (tone == urnet::ConnectDotToneFailure) return urnw::colors::kUrCoral;
+  return urnw::colors::kStatusIdle;
+}
+
+}  // namespace
+
 // The connect status line, its dot, and the button label — android
 // ConnectStatusIndicator parity. Until now StatusText read the SERVICE tunnel
 // state and said only "Connected"/"Disconnected", while the SDK's four-state
@@ -989,7 +1115,8 @@ void ConnectPage::ApplyConnectStatus() {
   const bool captured = w_.statusRoutesInstalled();
 
   hstring text;
-  winrt::Windows::UI::Color dot = urnw::colors::kStatusIdle;
+  // a token, so the dot and the status strip's follow the theme
+  urnw::colors::ThemeColor dot = urnw::colors::kStatusIdle;
   auto heroConnection = urnw::ConnectCanvas::State::Disconnected;
   // The two balance states iOS's ConnectButtonView layers OVER the connection
   // state, read from the same two fields MainWindow::UpdateBalanceWarning gates
@@ -998,6 +1125,15 @@ void ConnectPage::ApplyConnectStatus() {
   // balance is mid-flight, and showing a warning for it would be wrong.
   const bool processing = w_.balanceConfirming();
   const bool outOfBalance = w_.outOfBalance();
+  // The status row's notice and the dot's tone are the sdk's (owner,
+  // 2026-12-08): the processing line every app shows while a purchase is
+  // confirmed, and the tone of the state this page renders, degraded and
+  // failed in the failure colour. This page keeps its colour for each tone
+  // (DotForTone) and its own platform states' colours below.
+  const std::string statusNotice = urnet::connectStatusNoticeFor(processing);
+  const bool processingLine = statusNotice == urnet::ConnectStatusNoticeProcessing;
+  const urnw::colors::ThemeColor toneDot = DotForTone(urnet::connectDotToneFor(
+      std::string(urnw::health::ToDisplayState(render)), statusNotice));
   // the banner's message, kept current while it is open (ApplyBalanceWarningMessage);
   // a refused start waiting on the balance keeps it open on its own
   if (urnw::balance::BannerOpen(outOfBalance || w_.dataLimit(), w_.balanceRecovery())) {
@@ -1014,7 +1150,7 @@ void ConnectPage::ApplyConnectStatus() {
       // the provider count lives in its own line below (ProviderCountText),
       // where android folds it into this string — desktop has room for both
       text = Loc("connected");
-      dot = urnw::colors::kUrGreen;
+      dot = toneDot;
       heroConnection = urnw::ConnectCanvas::State::Connected;
       break;
     case Health::Evaluating:
@@ -1024,7 +1160,7 @@ void ConnectPage::ApplyConnectStatus() {
       // dots keep telling the same story instead of freezing mid-evaluation
       // under a green headline.
       text = Adv("conn_finding_providers", L"Finding providers…");
-      dot = urnw::colors::kStatusConnecting;
+      dot = toneDot;
       heroConnection = urnw::ConnectCanvas::State::Connecting;
       break;
     case Health::Degraded:
@@ -1033,13 +1169,13 @@ void ConnectPage::ApplyConnectStatus() {
       // click the recovery does not need. (Disconnect IS one click away — the
       // button below reads connectStatus_, which is still active here.)
       text = Adv("conn_degraded", L"Connection degraded — reconnecting");
-      dot = urnw::colors::kUrCoral;
+      dot = toneDot;
       heroConnection = urnw::ConnectCanvas::State::Connecting;
       break;
     case Health::Connecting:
       // android maps DESTINATION_SET and CONNECTING to one connecting state
       text = Loc("connecting_status_indicator");
-      dot = urnw::colors::kStatusConnecting;
+      dot = toneDot;
       heroConnection = urnw::ConnectCanvas::State::Connecting;
       break;
     case Health::Failed:
@@ -1049,7 +1185,7 @@ void ConnectPage::ApplyConnectStatus() {
       // its error form — this is a settled failure, not a transition, and the
       // climbing-dots animation would contradict the words.
       text = Adv("conn_failed", L"Couldn't connect");
-      dot = urnw::colors::kUrCoral;
+      dot = toneDot;
       heroConnection = urnw::ConnectCanvas::State::Error;
       break;
     case Health::NoService:
@@ -1066,7 +1202,7 @@ void ConnectPage::ApplyConnectStatus() {
       //
       // ...UNLESS THE MACHINE IS STILL CAPTURED. This is the row that did not
       // exist, and its absence is the whole of the owner's bug A: the SDK had
-      // stopped, so the page printed "Disconnected" — while 31 capture routes
+      // stopped, so the page printed "Disconnected" — while the capture routes
       // and a firewall policy were still in force and the machine had no
       // internet at all. After the fix this state is the fraction of a second
       // in which the stop is in flight, so the word is a transient one; if it
@@ -1092,10 +1228,38 @@ void ConnectPage::ApplyConnectStatus() {
         break;
       }
       text = Loc("disconnected");
-      dot = urnw::colors::kStatusIdle;
+      dot = toneDot;
       heroConnection = urnw::ConnectCanvas::State::Disconnected;
       break;
   }
+  // ---- no post-quantum exits (owner, 2026-11-24: "Tell them, let them
+  // choose") ----------------------------------------------------------------
+  // The SDK found the selected location with no post-quantum exits while
+  // post-quantum encryption is on, and exits there without it. Rather than a
+  // headline and a hero that say connecting for as long as the user waits,
+  // the line says so and the two choices under it offer the ways out: pick
+  // another location, or turn post-quantum off. Nothing changes until the
+  // user picks one; the location and the setting stay as they are. The
+  // decision is the SDK's (ConnectViewController.getPostQuantumUnavailable),
+  // so this only renders it, never over a connection that has providers.
+  // The processing line outranks it, as it does on every app.
+  const bool postQuantumNotice =
+      postQuantumUnavailable_ && render != Health::Connected && !processingLine;
+  if (postQuantumNotice) {
+    text = hstring{urnw::Format("post_quantum_no_exits",
+                                urnw::Widen(postQuantumUnavailableLocation_))};
+    dot = urnw::colors::kUrCoral;
+    // a settled state, not a transition: no climbing dots
+    heroConnection = urnw::ConnectCanvas::State::Error;
+  }
+  // ---- a purchase being confirmed: the sdk's notice, the same line on every
+  // app, over the connection's words and this platform's own states ---------
+  if (processingLine) {
+    text = Loc("processing_subscription_balance");
+    dot = toneDot;
+  }
+  w_.PostQuantumNoticeActions().Visibility(postQuantumNotice ? Visibility::Visible
+                                                             : Visibility::Collapsed);
   w_.StatusText().Text(text);
 
   // ---- soft-kill-switch honesty (#27; RECOVERY.md's "says Connected but
@@ -1167,10 +1331,12 @@ void ConnectPage::ApplyConnectStatus() {
   // convention every not-yet-in-store string on this page uses.
   {
     std::wstring reason;
-    const bool stalled = render == Health::Connecting ||
-                         render == Health::Evaluating ||
-                         render == Health::Degraded ||
-                         render == Health::Failed;
+    // the post-quantum notice is the reason, and its line says it
+    const bool stalled = !postQuantumNotice &&
+                         (render == Health::Connecting ||
+                          render == Health::Evaluating ||
+                          render == Health::Degraded ||
+                          render == Health::Failed);
     if (stalled) {
       if (windowStallReason_ == "platform-unreachable") {
         reason = AdvW("conn_reason_platform", L"Contacting the platform…");
@@ -1184,13 +1350,25 @@ void ConnectPage::ApplyConnectStatus() {
                       L"Signing in to the platform is failing…");
       }
     }
-    if (render == Health::Failed && reason.empty()) {
+    if (!postQuantumNotice && render == Health::Failed && reason.empty()) {
       reason = AdvW("conn_failed_detail",
                     L"No providers could be reached. Retry rebuilds the "
                     L"connection from scratch.");
     }
     urnw::kit::SetTextOrCollapse(w_.StatusReasonText(), winrt::hstring{reason});
   }
+  // ---- the service keeps stopping as it starts (owner 2026-12-15: every app
+  // change goes to every app) -------------------------------------------------
+  // The sdk's rule over the service's runs (SdkHost::CurrentServiceKeepsStopping):
+  // the service went away soon after it came up several times in a row, and
+  // none is up now. The scm starts it again at the sdk's slower pace, which is
+  // what "will keep trying, less often" says here. The app starts no tunnel by
+  // itself (D8), so the button below stays what the user presses, as on apple
+  // and android where the line sits beside Reconnect. In the failure colour
+  // (MainWindow.xaml).
+  urnw::kit::SetTextOrCollapse(
+      w_.ServiceKeepsStoppingText(),
+      w_.serviceKeepsStopping() ? Loc("vpn_tunnel_keeps_stopping") : winrt::hstring{});
   w_.StatusDot().Fill(urnw::colors::MakeBrush(dot));
   // The window's status strip shows this same state on every OTHER destination.
   // It reads the derivation rather than repeating it, for the reason the hero
@@ -1198,25 +1376,36 @@ void ConnectPage::ApplyConnectStatus() {
   // connectionStatus in two files is two places for them to disagree, and the
   // strip is visible while the connect screen is not.
   w_.ApplyStatusStripConnection(text, dot);
-  // In the failed state the one action is Retry — the gesture predicate reads
-  // Disconnect (the SDK still holds a destination, the machine is captured),
-  // but a failure whose only offered control is "Disconnect" strands the user
-  // one manual step from the retry that usually works. OnConnectToggle keeps
-  // the two in agreement: a press in this state disconnects AND reconnects.
+  // In the failed state the button's action is Retry — the gesture predicate
+  // reads Disconnect (the SDK still holds a destination, the machine is
+  // captured), but a failure whose only offered control is "Disconnect"
+  // strands the user one manual step from the retry that usually works.
+  // OnConnectToggle keeps the two in agreement: a press in this state
+  // disconnects AND reconnects. A Retry alone stranded the user the other way:
+  // it captures the machine again, the held-traffic line says to disconnect,
+  // and the tray was the only way out. So Disconnect shows beside it.
   //
   // Out of balance the button keeps its Disconnect and that press stays
-  // enabled (BalanceGate.h): it used to be disabled with the connect, which
-  // left a machine captured with no exit and no way out but the tray.
-  const urnw::balance::ConnectButton button = urnw::balance::DecideConnectButton(
-      render == Health::Failed, ConnectActionIsDisconnect(), processing, outOfBalance,
-      connectStatus_ == ConnectStatus::Connecting, connectWatchdogFired_);
-  const bool failedAction = button.action == urnw::balance::ConnectButtonAction::Retry;
-  const bool disconnectAction =
-      button.action == urnw::balance::ConnectButtonAction::Disconnect;
-  w_.ConnectButton().Content(failedAction
-                                 ? LocBox("retry")
-                                 : (disconnectAction ? LocBox("disconnect")
-                                                     : LocBox("connect")));
+  // enabled: it used to be disabled with the connect, which left a machine
+  // captured with no exit and no way out but the tray. With nothing connected,
+  // out of balance the button is the upgrade, where it was a disabled Connect
+  // (owner, 2026-12-08), and it reads Get Pro, never "Insufficient balance"
+  // (the monetize spec's P17): the upgrade action is a free plan's only (the
+  // start gate never holds Pro, and its exhausted balance is never a Pro
+  // plan's), so a Pro plan at its limit keeps Connect or Disconnect here and
+  // has Buy data on the banner. The action, whether a press is taken and the
+  // Disconnect beside Retry are the SDK's rule (MainControl).
+  const urnet::ConnectMainControl control = MainControl();
+  const bool failedAction = control.Action == "RETRY";
+  const bool disconnectAction = control.Action == "DISCONNECT";
+  const bool upgradeAction = control.Action == "UPGRADE";
+  w_.ConnectButton().Content(failedAction       ? LocBox("retry")
+                             : disconnectAction ? LocBox("disconnect")
+                             : upgradeAction    ? LocBox("get_pro")
+                                                : LocBox("connect"));
+  // always enabled while shown: a Disconnect is never blocked
+  w_.ConnectFailedDisconnectButton().Visibility(control.DisconnectBeside ? Visibility::Visible
+                                                                          : Visibility::Collapsed);
   // ...and its WEIGHT. The state is carried on four channels — the word above,
   // the dot's colour, the hero, and now the button's FILL — so none of them is
   // carrying it alone and none of them is colour-alone. Filled blue while there
@@ -1237,7 +1426,7 @@ void ConnectPage::ApplyConnectStatus() {
   // health switch above so it CANNOT disagree with the words; the two balance
   // states still layer over it, exactly as before.
   auto heroState = heroConnection;
-  if (processing) {
+  if (processingLine) {
     heroState = urnw::ConnectCanvas::State::Processing;
   } else if (outOfBalance || w_.dataLimit()) {
     heroState = urnw::ConnectCanvas::State::Error;
@@ -1253,40 +1442,19 @@ void ConnectPage::ApplyConnectStatus() {
   winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(w_.ConnectHero(),
                                                                        text);
 
-  // ---- the transition -----------------------------------------------------
-  // The connect action is disabled while the SDK reports CONNECTING: the press
-  // has been accepted, and a second one fires a duplicate connect (android
-  // gates on DISCONNECTED for the same reason). DESTINATION_SET and CONNECTED
-  // are settled — Disconnect is a legitimate action in both — so only the
-  // genuinely transitional state disables.
-  //
-  // It is a WATCHDOG, not a latch. The earlier code kept the button enabled
-  // throughout on the grounds that a connect which hangs must not leave a dead
-  // control, and that reasoning is right; it is preserved here by re-enabling
-  // after kConnectWatchdog rather than by never disabling at all.
-  constexpr auto kConnectWatchdog = std::chrono::seconds(8);
-  const bool transitional = connectStatus_ == ConnectStatus::Connecting;
-  if (!transitional) {
-    connectingSince_ = {};
-    connectWatchdogFired_ = false;
-  } else if (connectingSince_ == std::chrono::steady_clock::time_point{}) {
-    connectingSince_ = std::chrono::steady_clock::now();
-    connectWatchdogFired_ = false;
-  } else if (kConnectWatchdog < std::chrono::steady_clock::now() - connectingSince_) {
-    connectWatchdogFired_ = true;
-  }
-  // out of balance / mid-poll: there is nothing a connect press can do, and iOS
-  // blocks the tap in exactly these two cases. The explicit button's
-  // Disconnect is never blocked by balance (DecideConnectButton, with the
-  // watchdog state above); the hero keeps the plain rule.
-  const bool blocked = processing || outOfBalance;
-  const bool enabled = !blocked && (!transitional || connectWatchdogFired_);
-  w_.ConnectButton().IsEnabled(urnw::balance::DecideConnectButton(
-                                   render == Health::Failed, ConnectActionIsDisconnect(),
-                                   processing, outOfBalance, transitional,
-                                   connectWatchdogFired_)
-                                   .enabled);
-  w_.ConnectHero().IsEnabled(enabled);
+  // ---- whether a press is taken -----------------------------------------
+  // The SDK's rule (MainControl; owner, 2026-12-08): a press that disconnects
+  // is always taken — a connection still being made can be disconnected at
+  // once, where this page used to hold its Disconnect disabled for the first
+  // 8 s of every CONNECTING — the upgrade is always taken, and a press that
+  // connects, Retry included, is refused while a purchase is being confirmed.
+  // The hero runs the same press (OnConnectToggle), so it follows the same
+  // rule.
+  w_.ConnectButton().IsEnabled(control.Enabled);
+  w_.ConnectHero().IsEnabled(control.Enabled);
+
+  // the kill switch notice reads the state this render shows
+  ApplyKillSwitchNotice();
 }
 
 // Swap the connect action between its filled and outlined forms. Looked up by
@@ -1321,6 +1489,15 @@ void ConnectPage::ApplyStats(urnw::LiveStats const& stats) {
   w_.LocationText().Text(locationName.empty() ? Loc("best_available_provider")
                                               : H(locationName));
   ApplyLocationRowName();  // the row's name carries the provider, not just the label
+  // the star follows the selection; the favorites are read only when it moves
+  const bool sameSelection =
+      IsBestAvailableSelected(starLocation_)
+          ? IsBestAvailableSelected(stats.selectedLocation)
+          : stats.selectedLocation && IsLocationSelected(starLocation_, *stats.selectedLocation);
+  if (!sameSelection) {
+    starLocation_ = stats.selectedLocation;
+    ApplyFavoriteStar();
+  }
   // The SDK's connection status: the only signal in the client that carries a
   // CONNECTING state. It was read into LiveStats and never used. A start
   // waiting on its balance, or a held tap, keeps showing its own state
@@ -1335,17 +1512,27 @@ void ConnectPage::ApplyStats(urnw::LiveStats const& stats) {
   // ApplyConnectStatus as the reason line under the hero
   const std::string previousStallReason = windowStallReason_;
   windowStallReason_ = stats.windowStallReason;
+  // the no-post-quantum-exits notice, decided by the SDK, rendered by
+  // ApplyConnectStatus; the location name is external text, filtered here as
+  // the selected provider row's is
+  postQuantumUnavailable_ = stats.postQuantumUnavailable;
+  postQuantumUnavailableLocation_ =
+      urnw::kit::SanitizeExternalDisplayText(stats.postQuantumUnavailableLocation);
   // Can't reach URnetwork: offer the connection region picker, once as the
-  // diagnosis turns to it. The prompt only opens the picker; the region is
+  // diagnosis turns to it, by the sdk's one rule for every app
+  // (urnet::cantReachOnStall). The prompt only opens the picker; the region is
   // never changed here (ConnectionRegion.h).
-  if (urnw::connection_region::ShouldPromptOnStall(previousStallReason, windowStallReason_)) {
-    w_.ShowCantReachPrompt();
+  if (urnet::cantReachOnStall(previousStallReason, windowStallReason_)) {
+    w_.ShowCantReachPrompt(/*byDiagnosis=*/true);
   }
   // #27: the aggregate health, derived in the SAME ReadStats as every other
   // field of this snapshot — the status line renders THIS, not the raw status.
   reportedHealth_ = stats.health;
+  // and the prompt's end: the diagnosis is another one, or the connection
+  // turned connected, so URnetwork was reached
+  w_.NoteConnection(reportedHealth_ == urnw::health::State::Connected,
+                    urnet::cantReachOnStall("", windowStallReason_));
   ShowTapState();
-  healthReevalAtMillis_ = stats.healthReevalAtMillis;
   // The provider grid, into the hero. This is the first consumer
   // getProviderGridPointList() has ever had in this client. An empty list is
   // normal (no session, rpc-only, or a connection that has not placed a
@@ -1367,13 +1554,13 @@ void ConnectPage::ApplyStats(urnw::LiveStats const& stats) {
                  PeerLineReading{.remoteConnected = stats.remoteConnected,
                                  .connectedPeerCount = stats.connectedPeerCount,
                                  .providerOnlyPeers = stats.providerOnlyPeers});
-  // the connected country drives the dns-card recommendation pill; only refresh
-  // it when the country actually changes (stats push on every throughput tick).
+  // the connected country drives the dns card's summary and pill; only refresh
+  // them when the country actually changes (stats push on every throughput tick).
   const bool countryChanged =
       countryCode_ != stats.countryCode || countryName_ != stats.countryName;
   countryCode_ = stats.countryCode;
   countryName_ = stats.countryName;
-  if (countryChanged) ApplyDnsRecommendationPill();
+  if (countryChanged) ApplyDnsSummary();
 
   // Provider window size ("Connected to N providers"), like macOS. The count is a
   // CLDR plural in the store: select the form, never inflect here.
@@ -1623,9 +1810,11 @@ void ConnectPage::BuildCharts() {
   remoteChart_ = std::make_unique<urnw::TransferChart>(
       w_.RemoteChartHost(), urnw::Localized("remote"), urnw::ThroughputRoute::Remote,
       urnw::colors::kUrGreen, urnw::colors::kUrPink);
+  // the byte series is also the average's words (kErrorText: the same coral
+  // here, a red that reads in the light theme), as on Earnings
   blockedChart_ = std::make_unique<urnw::TransferChart>(
       w_.BlockedChartHost(), urnw::Localized("blocked"), urnw::ThroughputRoute::Block,
-      urnw::colors::kUrCoral, urnw::colors::kUrMutedCoral);
+      urnw::colors::kErrorText, urnw::colors::kUrMutedCoral);
   localChart_ = std::make_unique<urnw::TransferChart>(
       w_.LocalChartHost(), urnw::Localized("local"), urnw::ThroughputRoute::Local,
       urnw::colors::kUrGreen, urnw::colors::kUrPink);
@@ -1657,6 +1846,9 @@ void ConnectPage::BuildCharts() {
   // listener rather than by the stats tick -- it is a property of the network,
   // not of this window's traffic.
   extenderPanel_ = std::make_unique<urnw::ExtenderPanel>(w_.ExtenderPanelHost());
+  // its always use extenders switch (sdk EXTENDER-ALWAYS.md) writes through
+  // SdkHost, off this thread
+  extenderPanel_->SetAlwaysUseExtendersHandler([](bool on) { Sdk().SetAlwaysUseExtenders(on); });
 }
 
 // ---- the fold-gated sheet doors (the fold rule) -----------------------------
@@ -1742,6 +1934,8 @@ void ConnectPage::BuildSlowPill() {
         if (auto self = weak.get()) {
           auto& page = self->connect();
           if (page.slowPill_) page.slowPill_->SetSuppressed(self->RegionPromptBar().IsOpen());
+          // the kill switch notice hides with the pill
+          page.ApplyKillSwitchNotice();
         }
       });
   slowPill_->SetSuppressed(w_.RegionPromptBar().IsOpen());
@@ -1763,6 +1957,8 @@ void ConnectPage::PlaceSlowPill() {
                       : paneCount_ == 2 ? w_.PaneBTitle()
                                         : w_.PaneATitle());
   slowPillPanes_ = paneCount_;
+  // the kill switch notice goes with the pill
+  PlaceKillSwitchNotice();
 }
 
 void ConnectPage::ApplyPaneCount(int panes) {
@@ -1772,6 +1968,158 @@ void ConnectPage::ApplyPaneCount(int panes) {
 
 void ConnectPage::ApplyTransportDelay(std::optional<urnw::slow::Reading> const& reading) {
   if (slowPill_) slowPill_->Apply(reading);
+}
+
+// ---- the kill switch notice (owner, 2026-12-07) ------------------------------
+
+// The notice in the pill's frame (SlowInternetPill.cpp): 30 tall, the pill's
+// fill (black; white in the light theme), in a 1 px outline of amber at 35%,
+// with square corners. With no tunnel before its words, they sit 10 from each
+// side and 4 from the top and the bottom, the outline included, and it keeps
+// the pill's 10 after the header's title.
+constexpr double kKillSwitchNoticeHeight = 30;
+constexpr double kKillSwitchNoticeOutline = 1;
+constexpr double kKillSwitchNoticePaddingX = 9;
+constexpr double kKillSwitchNoticePaddingY = 3;
+constexpr double kKillSwitchNoticeMargin = 10;
+constexpr colors::ThemeColor kKillSwitchNoticeFill = colors::kPillFill;
+constexpr uint8_t kKillSwitchNoticeOutlineAlpha = 0x59;
+// Under the pill, 8 below it, at the header's right padding. The pill is
+// centred in the pane header (UrPaneHeaderHeight 40, padding 12; App.xaml), so
+// its bottom is (40 - its height) / 2 above the pane's body.
+constexpr double kKillSwitchNoticeGap = 8;
+constexpr double kKillSwitchNoticeHeaderHeight = 40;
+constexpr double kKillSwitchNoticeHeaderPadding = 12;
+
+std::string ConnectPage::RenderedConnectionStatus() const {
+  using Health = urnw::health::State;
+  const Health render = RenderHealth();
+  if (render == Health::Disconnected || render == Health::NoService) return urnet::Disconnected;
+  switch (connectStatus_) {
+    case ConnectStatus::Connected:
+      return urnet::Connected;
+    case ConnectStatus::DestinationSet:
+      return urnet::DestinationSet;
+    case ConnectStatus::Failed:
+      return urnet::ConnectFailed;
+    case ConnectStatus::Connecting:
+    case ConnectStatus::Disconnected:
+      break;
+  }
+  // an active render over an idle status is a connection on its way
+  return urnet::Connecting;
+}
+
+void ConnectPage::BuildKillSwitchNotice() {
+  killSwitchNoticeText_ = Controls::TextBlock();
+  // the pill label's face: the brand body font, 14, semibold, in amber
+  {
+    auto key = winrt::box_value(hstring{L"UrBodyFontFamily"});
+    if (auto app = Application::Current(); app && app.Resources().HasKey(key)) {
+      if (auto family =
+              app.Resources().Lookup(key).try_as<winrt::Microsoft::UI::Xaml::Media::FontFamily>()) {
+        killSwitchNoticeText_.FontFamily(family);
+      }
+    }
+  }
+  killSwitchNoticeText_.FontSize(14);
+  killSwitchNoticeText_.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
+  killSwitchNoticeText_.Foreground(colors::MakeBrush(colors::kUrAmber));
+  killSwitchNoticeText_.VerticalAlignment(VerticalAlignment::Center);
+  killSwitchNoticeText_.TextWrapping(TextWrapping::NoWrap);
+  // a readout: its words are its one element, as the pill's are
+  const hstring label = Loc("kill_switch_notice");
+  killSwitchNoticeText_.Text(label);
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(killSwitchNoticeText_, label);
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
+      killSwitchNoticeText_, L"acceptance.connect.kill-switch-notice");
+
+  killSwitchNotice_ = Controls::Border();
+  killSwitchNotice_.Child(killSwitchNoticeText_);
+  // grows past 30 with Windows' text size, as the pill does
+  killSwitchNotice_.MinHeight(kKillSwitchNoticeHeight);
+  killSwitchNotice_.Padding(ThicknessHelper::FromLengths(
+      kKillSwitchNoticePaddingX, kKillSwitchNoticePaddingY, kKillSwitchNoticePaddingX,
+      kKillSwitchNoticePaddingY));
+  killSwitchNotice_.Background(colors::MakeBrush(kKillSwitchNoticeFill));
+  killSwitchNotice_.BorderBrush(
+      colors::MakeBrush(colors::WithAlpha(colors::kUrAmber, kKillSwitchNoticeOutlineAlpha)));
+  killSwitchNotice_.BorderThickness(ThicknessHelper::FromUniformLength(kKillSwitchNoticeOutline));
+  // square corners, like the pill's
+  killSwitchNotice_.CornerRadius(CornerRadiusHelper::FromUniformRadius(0));
+  killSwitchNotice_.HorizontalAlignment(HorizontalAlignment::Right);
+  killSwitchNotice_.Visibility(Visibility::Collapsed);
+
+  // it moves between the pill's slot and under the pill as the pill shows
+  if (slowPill_) {
+    slowPill_->Root().RegisterPropertyChangedCallback(
+        UIElement::VisibilityProperty(), [weak = w_.get_weak()](auto const&, auto const&) {
+          if (auto self = weak.get()) self->connect().PlaceKillSwitchNotice();
+        });
+  }
+  // the stored kill switch, and each change a read publishes after
+  // (SdkHost::SetStoredKillSwitchHandler): the handler first, so a change
+  // between the two is not missed
+  auto queue = w_.DispatcherQueue();
+  Sdk().SetStoredKillSwitchHandler([queue, weak = w_.get_weak()](bool killSwitch) {
+    queue.TryEnqueue([weak, killSwitch] {
+      if (auto self = weak.get()) {
+        auto& page = self->connect();
+        page.killSwitchOn_ = killSwitch;
+        page.ApplyKillSwitchNotice();
+      }
+    });
+  });
+  killSwitchOn_ = Sdk().StoredKillSwitch();
+  ApplyKillSwitchNotice();
+}
+
+void ConnectPage::ApplyKillSwitchNotice() {
+  if (!killSwitchNotice_) return;
+  // the SDK's rule, over the stored kill switch and the status this page
+  // renders; hidden with the pill while the can't-reach banner is open
+  const bool visible = urnet::killSwitchNoticeVisible(killSwitchOn_, RenderedConnectionStatus()) &&
+                       !w_.RegionPromptBar().IsOpen();
+  killSwitchNotice_.Visibility(visible ? Visibility::Visible : Visibility::Collapsed);
+  PlaceKillSwitchNotice();
+}
+
+void ConnectPage::PlaceKillSwitchNotice() {
+  if (!killSwitchNotice_ || !slowPill_) return;
+  const int panes = slowPillPanes_ != 0 ? slowPillPanes_ : paneCount_;
+  Controls::Grid pane = 3 <= panes    ? w_.ConnectPaneC()
+                        : panes == 2 ? w_.ConnectPaneB()
+                                     : w_.ConnectPaneA();
+  // the 40 px header holds one of the two: under the pill while it is up,
+  // in its slot while it is not
+  const bool underPill = slowPill_->Root().Visibility() == Visibility::Visible;
+  Controls::Panel host = underPill ? Controls::Panel{pane} : SlowPillHost(panes);
+  if (auto parent = killSwitchNotice_.Parent().try_as<Controls::Panel>(); parent != host) {
+    if (parent) {
+      uint32_t index = 0;
+      if (parent.Children().IndexOf(killSwitchNotice_, index)) parent.Children().RemoveAt(index);
+    }
+    host.Children().Append(killSwitchNotice_);
+  }
+  if (underPill) {
+    // the pane's body rows, over its content, 8 under the pill
+    Controls::Grid::SetRow(killSwitchNotice_, 1);
+    Controls::Grid::SetRowSpan(
+        killSwitchNotice_,
+        std::max<int32_t>(1, static_cast<int32_t>(pane.RowDefinitions().Size()) - 1));
+    Controls::Canvas::SetZIndex(killSwitchNotice_, 1);
+    killSwitchNotice_.VerticalAlignment(VerticalAlignment::Top);
+    const double pillHeight = std::max(kKillSwitchNoticeHeight, slowPill_->Root().ActualHeight());
+    const double top =
+        std::max(0.0, kKillSwitchNoticeGap - (kKillSwitchNoticeHeaderHeight - pillHeight) / 2);
+    killSwitchNotice_.Margin(ThicknessHelper::FromLengths(0, top, kKillSwitchNoticeHeaderPadding, 0));
+  } else {
+    // the pill's slot in the header, after the title as the pill sits
+    Controls::Grid::SetRow(killSwitchNotice_, 0);
+    Controls::Grid::SetRowSpan(killSwitchNotice_, 1);
+    killSwitchNotice_.VerticalAlignment(VerticalAlignment::Center);
+    killSwitchNotice_.Margin(ThicknessHelper::FromLengths(kKillSwitchNoticeMargin, 0, 0, 0));
+  }
 }
 
 void ConnectPage::WireDrawerFeeds() {
@@ -1868,6 +2216,42 @@ void ConnectPage::WireDrawerFeeds() {
       }
     });
   });
+  // The dns resolver's status (connect ADBLOCK3RD C5, C6), pushed when its
+  // state, its verification or the selection it describes changes: the card's
+  // status line, and the open editor's.
+  sdk.SetDnsStatusHandler([queue, weak](std::optional<urnet::DnsResolverStatus> status) {
+    queue.TryEnqueue([weak, status = std::move(status)] {
+      if (auto self = weak.get()) {
+        auto& page = self->connect();
+        page.dnsStatusOrder_.Pushed();  // newer than a seed read still out
+        page.dnsStatus_ = status;
+        page.ApplyDnsSummary();
+        if (page.dnsSheet_) page.dnsSheet_->SetStatus(status);
+      }
+    });
+  });
+  // The open editor's blocked lookups count, which the status pushes do not
+  // carry: read on this page's clock while the editor shows it (OnChartTick).
+  sdk.SetDnsBlockedCountHandler([queue, weak](int64_t count) {
+    queue.TryEnqueue([weak, count] {
+      if (auto self = weak.get()) {
+        auto& page = self->connect();
+        if (page.dnsSheet_) page.dnsSheet_->SetBlockedCount(count);
+      }
+    });
+  });
+  // The open editor's live lookups, newest first, with their pending count,
+  // pushed like the block actions while it shows (ShowDnsSheet,
+  // SdkHost::SetDnsLookupsShown).
+  sdk.SetDnsLookupsHandler(
+      [queue, weak](std::vector<urnw::DnsLookupItem> lookups, int64_t pendingCount) {
+        queue.TryEnqueue([weak, lookups = std::move(lookups), pendingCount] {
+          if (auto self = weak.get()) {
+            auto& page = self->connect();
+            if (page.dnsSheet_) page.dnsSheet_->SetLookups(lookups, pendingCount);
+          }
+        });
+      });
   // the transport distribution: SdkHost reads it on the same throughput tick as
   // the points and pushes only when it changed, so this can apply every push
   sdk.SetTransportDistributionHandler([queue, weak](urnw::TransportDistributionSnapshot d) {
@@ -1885,7 +2269,21 @@ void ConnectPage::WireDrawerFeeds() {
     queue.TryEnqueue([weak, status = std::move(status)] {
       if (auto self = weak.get()) {
         auto& page = self->connect();
+        // the status carries the always use extenders setting too
+        page.alwaysUseExtendersOrder_.Pushed();
         if (page.extenderPanel_) page.extenderPanel_->SetStatus(status);
+      }
+    });
+  });
+  // the always use extenders switch's device answer when a session's drawer
+  // subscribes, before that session's first status, and the account's saved
+  // setting when it ends
+  sdk.SetAlwaysUseExtendersHandler([queue, weak](bool on) {
+    queue.TryEnqueue([weak, on] {
+      if (auto self = weak.get()) {
+        auto& page = self->connect();
+        page.alwaysUseExtendersOrder_.Pushed();
+        if (page.extenderPanel_) page.extenderPanel_->SeedAlwaysUseExtenders(on);
       }
     });
   });
@@ -1916,6 +2314,18 @@ void ConnectPage::WireDrawerFeeds() {
       }
     });
   });
+  // the sharing limits' status (sdk provide_share.go): the limits in force and
+  // this month's data, applied as pushed; nullopt, the session's end, hides
+  // the group
+  sdk.SetProvideShareStatusHandler([queue, weak](std::optional<urnet::ProvideShareStatus> status) {
+    queue.TryEnqueue([weak, status = std::move(status)] {
+      if (auto self = weak.get()) {
+        auto& page = self->connect();
+        page.provideShareStatus_ = status;
+        page.ApplyProvideShareRows(/*restring=*/false);
+      }
+    });
+  });
   // The device-only settings a built or signed-in window shows, read off this
   // thread (ResyncDrawer): each applies unless its listener pushed a newer
   // value since the read was asked for (SeedOrder.h).
@@ -1929,6 +2339,10 @@ void ConnectPage::WireDrawerFeeds() {
         page.dnsSettings_ = seed.dns;
         page.ApplyDnsCard(page.dnsSettings_);
       }
+      if (page.dnsStatusOrder_.Admits()) {
+        page.dnsStatus_ = seed.dnsStatus;
+        page.ApplyDnsSummary();
+      }
       if (page.clientTransportOrder_.Admits()) {
         page.clientTransportSettings_ = seed.clientTransport;
       }
@@ -1936,26 +2350,24 @@ void ConnectPage::WireDrawerFeeds() {
         page.providerTransportSettings_ = seed.providerTransport;
       }
       if (page.blockerOrder_.Admits()) page.ApplyBlockerUi(seed.blockerEnabled);
+      if (page.alwaysUseExtendersOrder_.Admits() && page.extenderPanel_) {
+        page.extenderPanel_->SeedAlwaysUseExtenders(seed.alwaysUseExtenders);
+      }
     });
   });
   // location/provider chooser: the bucketed locations feed the open sheet; the
   // peers feed both the sheet's pinned section and the drawer's peer-count label
   //
-  // Each push renders from what pushes carried (locations_, peers_, the
+  // Each push renders from what pushes carried (locationsSnapshot_, peers_, the
   // peers line's reading), never from SdkHost's getters: those take mutex_,
   // which the session worker holds through a whole connect, so a push behind
   // a held command froze the window.
-  sdk.SetLocationsHandler([queue, weak](std::optional<urnet::FilteredLocations> locations,
-                                        std::string state) {
-    queue.TryEnqueue([weak, locations = std::move(locations), state = std::move(state)] {
+  sdk.SetLocationsHandler([queue, weak](std::optional<urnet::LocationsSnapshot> snapshot) {
+    queue.TryEnqueue([weak, snapshot = std::move(snapshot)] {
       if (auto self = weak.get()) {
         auto& page = self->connect();
-        page.locations_ = locations;
-        page.locationsState_ = state;
-        if (page.locationSheet_) {
-          page.locationSheet_->SetFeedState(state);
-          page.locationSheet_->Update(locations, page.peers_);
-        }
+        page.locationsSnapshot_ = snapshot;
+        if (page.locationSheet_) page.locationSheet_->Update(snapshot, page.peers_);
       }
     });
   });
@@ -1967,7 +2379,7 @@ void ConnectPage::WireDrawerFeeds() {
         // the line's count of every connected device comes with the next
         // stats snapshot, read off this thread
         Sdk().RepublishStats();
-        if (page.locationSheet_) page.locationSheet_->Update(page.locations_, peers);
+        if (page.locationSheet_) page.locationSheet_->Update(page.locationsSnapshot_, peers);
       }
     });
   });
@@ -1999,9 +2411,9 @@ void ConnectPage::WireDrawerFeeds() {
           }
         });
       });
-  // the globe's selection, owned by the SDK view controller (a wheel step lands
-  // here). Signal-only and fired under the host's lock, so the selection is
-  // read back on the UI thread, never in the callback.
+  // the globe's selection, owned by the SDK view controller (a wheel step and a
+  // removed selection land here). Signal-only and fired on the thread that moved
+  // it, so the selection is read back on the UI thread, never in the callback.
   sdk.SetProviderSelectionHandler([queue, weak] {
     queue.TryEnqueue([weak] {
       if (auto self = weak.get()) {
@@ -2027,6 +2439,19 @@ void ConnectPage::WireDrawerFeeds() {
       }
     });
   });
+  // The favorites and the excluded exit locations are read off this thread
+  // (SdkHost::FavoriteLocations answers from the last read): one that found
+  // them changed, a write's or a sign-out's, redraws the star and an open
+  // chooser's favorites.
+  sdk.SetExitLocationPreferencesHandler([queue, weak] {
+    queue.TryEnqueue([weak] {
+      if (auto self = weak.get()) {
+        auto& page = self->connect();
+        page.ApplyFavoriteStar();
+        if (page.locationSheet_) page.locationSheet_->Update(page.locationsSnapshot_, page.peers_);
+      }
+    });
+  });
 }
 
 void ConnectPage::ResyncDrawer() {
@@ -2048,12 +2473,15 @@ void ConnectPage::ResyncDrawer() {
   // on the device's state lock behind a held command for the rpc timeout.
   // Unknown until the read or their listener answers (DrawerSeed).
   dnsSettings_.reset();
+  dnsStatus_.reset();
   clientTransportSettings_.reset();
   providerTransportSettings_.reset();
   dnsOrder_.Asked();
+  dnsStatusOrder_.Asked();
   clientTransportOrder_.Asked();
   providerTransportOrder_.Asked();
   blockerOrder_.Asked();
+  alwaysUseExtendersOrder_.Asked();
   sdk.RequestDrawerSeed();
   if (transportBar_) transportBar_->SetDistribution(sdk.CurrentTransportDistribution());
   if (extenderPanel_) extenderPanel_->SetStatus(sdk.CurrentExtenderStatus());
@@ -2125,7 +2553,9 @@ void ConnectPage::SeedConnectControls() {
       break;
   }
   w_.FixedIpToggle().IsOn(settings.fixedIp);
-  w_.FixedIpToggle().IsEnabled(settings.mode != urnw::ConnectionMode::Auto);
+  // the sdk says in which modes the switch applies (every mode since
+  // 2026-12-08, Auto too): no mode rule of the app's own
+  w_.FixedIpToggle().IsEnabled(urnw::CanUseFixedIp(settings.mode));
   // "Strong Anonymization" is the inverse of allowDirect
   w_.StrongAnonToggle().IsOn(!settings.allowDirect);
   w_.PostQuantumToggle().IsOn(settings.postQuantum);
@@ -2165,13 +2595,15 @@ void ConnectPage::OnConnectionModeChanged(SelectorBar const&,
                                           SelectorBarSelectionChangedEventArgs const&) {
   if (updatingControls_) return;
   const urnw::ConnectionMode mode = SelectedMode();
-  if (mode == urnw::ConnectionMode::Auto && w_.FixedIpToggle().IsOn()) {
-    // Auto forces Fixed IP off (macOS parity); update quietly, push once below
+  // a mode the switch does not apply in (urnet::canUseFixedIp) turns it off;
+  // update quietly, push once below
+  const bool fixedIpApplies = urnw::CanUseFixedIp(mode);
+  if (!fixedIpApplies && w_.FixedIpToggle().IsOn()) {
     updatingControls_ = true;
     w_.FixedIpToggle().IsOn(false);
     updatingControls_ = false;
   }
-  w_.FixedIpToggle().IsEnabled(mode != urnw::ConnectionMode::Auto);
+  w_.FixedIpToggle().IsEnabled(fixedIpApplies);
   PushPerformanceSettings();
 }
 
@@ -2242,6 +2674,7 @@ void ConnectPage::ApplyExtenderProvideRow() {
     updatingControls_ = false;
   }
   ApplySpeedTestsRow();
+  ApplyPortMappingRow();
 }
 
 // ---- the lag.dev speed tests switch (lag.dev/PLAN.md C4, decision 18) ---------
@@ -2272,6 +2705,157 @@ void ConnectPage::OnSpeedTestsToggled(IInspectable const&, RoutedEventArgs const
   // carries the setting, replaces the guess.
   extenderProvideView_ = urnw::SpeedTestsGuessFor(extenderProvideView_, on);
   ApplySpeedTestsRow();
+}
+
+// ---- the router port mapping switch (connect EXTENDER.md S8) ------------------
+
+void ConnectPage::ApplyPortMappingRow() {
+  const urnw::PortMappingRowModel model = urnw::PortMappingRowModelFor(extenderProvideView_);
+  // Hidden, never disabled (N1): it rides on the role, so it shows only under
+  // the speed tests switch, and over the provider-only device's status only
+  // when the service takes this write too.
+  w_.PortMappingRow().Visibility(model.visible ? Visibility::Visible : Visibility::Collapsed);
+  // The status line under the description, the model's alone: what the role
+  // last said the router did, while the switch is on; never the router's own
+  // words. A pushed status, a flip's guess and a new language all repaint it.
+  const hstring status{urnw::PortMappingStatusText(model)};
+  w_.PortMappingStatus().Text(status);
+  const bool statusShown = !model.statusKey.empty();
+  w_.PortMappingStatus().Visibility(statusShown ? Visibility::Visible : Visibility::Collapsed);
+  // the switch is named by its title (LabeledBy in the markup) and carries the
+  // line as its help text, as the Extender switch carries its state
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetHelpText(
+      w_.PortMappingToggle(), status);
+  // the switch is the setting, off until the user turns it on, read beside the
+  // status; the echo guard keeps the repaint from writing it back
+  if (w_.PortMappingToggle().IsOn() != model.on) {
+    updatingControls_ = true;
+    w_.PortMappingToggle().IsOn(model.on);
+    updatingControls_ = false;
+  }
+}
+
+void ConnectPage::OnPortMappingToggled(IInspectable const&, RoutedEventArgs const&) {
+  if (updatingControls_) return;
+  // never written while hidden (N1): a device or service that cannot take it
+  // shows no switch
+  if (!urnw::PortMappingRowModelFor(extenderProvideView_).visible) return;
+  const bool on = w_.PortMappingToggle().IsOn();
+  Sdk().SetProvideExtenderPortMapping(on);
+  // The switch holds its new position until the next pushed status, which
+  // carries the setting, replaces the guess.
+  extenderProvideView_ = urnw::PortMappingGuessFor(extenderProvideView_, on);
+  ApplyPortMappingRow();
+}
+
+// ---- the sharing limits (sdk provide_share.go; owner, 2026-11-28) -------------
+
+namespace {
+// A picker's label for one of its values: No limit for 0, else the value in
+// its unit, a speed in whole Mbps and a monthly limit in the app's byte count.
+hstring ProvideShareSpeedLabel(int64_t bytesPerSecond) {
+  if (bytesPerSecond <= 0) return Loc("provide_share_no_limit");
+  return hstring{urnw::Format("provide_share_speed_mbps", provideshare::SpeedMbps(bytesPerSecond))};
+}
+
+hstring ProvideShareMonthlyLabel(int64_t byteCount) {
+  if (byteCount <= 0) return Loc("provide_share_no_limit");
+  return H(urnw::FormatByteCountCompact(byteCount));
+}
+
+// Fills a picker with `choices` when they are not the values it holds
+// (`held`), or for `restring`, and selects `value`. Only a changed list
+// rebuilds the items: the status comes every second while the device shares,
+// and a rebuild would close a dropdown the user has open.
+void FillProvideSharePicker(ComboBox const& picker, std::vector<int64_t>& held,
+                            std::vector<int64_t> choices, int64_t value, bool restring,
+                            hstring (*label)(int64_t)) {
+  if (restring || held != choices) {
+    picker.Items().Clear();
+    for (const int64_t choice : choices) picker.Items().Append(winrt::box_value(label(choice)));
+    held = std::move(choices);
+  }
+  const auto index = static_cast<int32_t>(provideshare::IndexOf(held, value));
+  if (picker.SelectedIndex() != index) picker.SelectedIndex(index);
+}
+}  // namespace
+
+void ConnectPage::ApplyProvideShareRows(bool restring) {
+  // Hidden, never disabled, as the extender rows are (N1): the limits are read
+  // and written through the session's device, so with no session's status
+  // there is nothing to show and nowhere to write. A hidden group forgets the
+  // lists its pickers hold, so it rebuilds them, in the language of the
+  // moment, when it shows again.
+  const bool shown = provideShareStatus_.has_value();
+  w_.ProvideShareGroup().Visibility(shown ? Visibility::Visible : Visibility::Collapsed);
+  if (!shown) {
+    provideShareSpeedChoices_.clear();
+    provideShareMonthlyChoices_.clear();
+    return;
+  }
+  const urnet::ProvideShareStatus& status = *provideShareStatus_;
+  // the pickers are the limits in force, with a limit the cli set as a choice
+  // of its own; the echo guard keeps the repaint from writing them back
+  updatingControls_ = true;
+  FillProvideSharePicker(w_.ProvideShareSpeedPicker(), provideShareSpeedChoices_,
+                         provideshare::SpeedChoices(status.max_bytes_per_second),
+                         status.max_bytes_per_second, restring, ProvideShareSpeedLabel);
+  FillProvideSharePicker(w_.ProvideShareMonthlyPicker(), provideShareMonthlyChoices_,
+                         provideshare::MonthlyChoices(status.monthly_byte_count),
+                         status.monthly_byte_count, restring, ProvideShareMonthlyLabel);
+  updatingControls_ = false;
+  // How the month stands: the limit reached, and the date sharing with others
+  // resumes in the reader's own date format and time zone; else this month's
+  // data, against the monthly limit when there is one.
+  const std::wstring shared = urnw::Widen(urnw::FormatByteCountCompact(status.byte_count));
+  std::wstring line;
+  switch (provideshare::StatusLineFor(status)) {
+    case provideshare::StatusLine::LimitReached:
+      line = urnw::Format("provide_share_limit_reached",
+                          urnw::Widen(urnw::FormatLocalDate(status.period_end_millis)));
+      break;
+    case provideshare::StatusLine::UsedOfLimit:
+      line = urnw::Format("provide_share_used_of_limit", shared,
+                          urnw::Widen(urnw::FormatByteCountCompact(status.monthly_byte_count)));
+      break;
+    case provideshare::StatusLine::Used:
+      line = urnw::Format("provide_share_used", shared);
+      break;
+  }
+  w_.ProvideShareStatusText().Text(hstring{line});
+  // amber while the limit holds sharing back, as Why? tints what holds the
+  // device back
+  w_.ProvideShareStatusText().Foreground(status.budget_reached
+                                             ? urnw::colors::MakeBrush(urnw::colors::kUrAmber)
+                                             : urnw::colors::MutedBrush());
+}
+
+void ConnectPage::OnProvideShareSpeedChanged() {
+  if (updatingControls_) return;
+  // never written while hidden
+  if (!provideShareStatus_) return;
+  const int32_t index = w_.ProvideShareSpeedPicker().SelectedIndex();
+  if (index < 0 || static_cast<size_t>(index) >= provideShareSpeedChoices_.size()) return;
+  const int64_t maxBytesPerSecond = provideShareSpeedChoices_[static_cast<size_t>(index)];
+  // the monthly limit stays as the device holds it
+  Sdk().SetProvideShareLimits(maxBytesPerSecond, std::nullopt);
+  // The picker holds the choice until the next pushed status, which carries
+  // the limits, replaces the guess. Nothing is rebuilt inside the picker's own
+  // selection change: that push repaints the group.
+  provideShareStatus_->max_bytes_per_second = maxBytesPerSecond;
+}
+
+void ConnectPage::OnProvideShareMonthlyChanged() {
+  if (updatingControls_) return;
+  // never written while hidden
+  if (!provideShareStatus_) return;
+  const int32_t index = w_.ProvideShareMonthlyPicker().SelectedIndex();
+  if (index < 0 || static_cast<size_t>(index) >= provideShareMonthlyChoices_.size()) return;
+  const int64_t monthlyByteCount = provideShareMonthlyChoices_[static_cast<size_t>(index)];
+  // the speed limit stays as the device holds it
+  Sdk().SetProvideShareLimits(std::nullopt, monthlyByteCount);
+  // the guess, until the next pushed status, as the speed picker keeps it
+  provideShareStatus_->monthly_byte_count = monthlyByteCount;
 }
 
 void ConnectPage::OnFixedIpToggled(IInspectable const&, RoutedEventArgs const&) {
@@ -3450,7 +4034,8 @@ void ConnectPage::ApplyQuickActionButton(Button const& button,
   button.IsEnabled(state.enabled);
   if (state.active) {
     button.Background(urnw::colors::MakeBrush(urnw::colors::kToggleAccent));
-    button.Foreground(urnw::colors::MakeBrush(urnw::colors::kInverseText));
+    // the ink on the action blue; white on the light theme's
+    button.Foreground(urnw::colors::MakeBrush(urnw::colors::kOnAction));
     button.BorderBrush(urnw::colors::MakeBrush(urnw::colors::kToggleAccent));
   } else {
     // CLEAR the on-state's local values so the style's rest shows through -
@@ -3864,6 +4449,32 @@ void ConnectPage::ApplySplitRulesList() {
   }
 }
 
+void ConnectPage::ApplyFavoriteStar() {
+  const bool favoritable = starLocation_ && urnet::canFavoriteLocation(*starLocation_);
+  w_.FavoriteStarButton().Visibility(favoritable ? Visibility::Visible : Visibility::Collapsed);
+  if (!favoritable) return;
+  const auto favorites = Sdk().FavoriteLocations();
+  favoriteShown_ = std::any_of(favorites.begin(), favorites.end(), [&](auto const& favorite) {
+    return IsLocationSelected(starLocation_, favorite);
+  });
+  // FavoriteStarFill, FavoriteStar
+  w_.FavoriteStarIcon().Glyph(favoriteShown_ ? L"\uE735" : L"\uE734");
+  const hstring label =
+      favoriteShown_ ? Loc("remove_from_favorites") : Loc("add_to_favorites");
+  ToolTipService::SetToolTip(w_.FavoriteStarButton(), winrt::box_value(label));
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(w_.FavoriteStarButton(),
+                                                                        label);
+}
+
+void ConnectPage::ToggleFavorite() {
+  if (!starLocation_) return;
+  // The sdk keeps the favorites in a file it writes under its auth lock: off
+  // this thread (SdkHost::SetFavoriteLocation). The star follows when the read
+  // after the write lands (SetExitLocationPreferencesHandler, WireDrawerFeeds);
+  // a favorite the sdk refuses changes nothing, and the star stays as it was.
+  Sdk().SetFavoriteLocation(*starLocation_, !favoriteShown_, nullptr);
+}
+
 // "Selected provider, Berlin". Naming the row after its LABEL alone left a
 // screen reader announcing "Selected provider, button" — the label is already
 // on screen and marked Raw, and the one thing the row is actually for, which
@@ -3883,20 +4494,27 @@ void ConnectPage::ApplySplitRuleCount() {
 
 void ConnectPage::ApplyDnsCard(std::optional<urnet::DnsResolverSettings> const& settings) {
   if (settings) dnsSettled_ = true;
-  // DESIGNSTYLE "Placeholders, not pop-in": before the first reading the four
-  // rows are up with their labels (the labels are static) and a skeleton where
-  // the On/Off value goes, so the group opens at its settled 4x34 and the
-  // values are replaced in place. Only a reading that comes back empty swaps
-  // to the unavailable row — the error state, in the same group.
+  // DESIGNSTYLE "Placeholders, not pop-in": before the first reading the
+  // selection row holds a skeleton, and the four rows under it are up with
+  // their labels (the labels are static) and a skeleton where the On/Off value
+  // goes, so the group opens at its settled 5x34 and the values are replaced in
+  // place. Only a reading that comes back empty swaps to the unavailable row —
+  // the error state, in the same group.
   const bool loading = !settings && !dnsSettled_;
   w_.DnsRowsPanel().Visibility(settings || loading ? Visibility::Visible : Visibility::Collapsed);
   // the ROW, not the text inside it: see ProvideStatsRow
   w_.DnsUnavailableRow().Visibility(settings || loading ? Visibility::Collapsed
                                                         : Visibility::Visible);
-  // the applied settings just changed: re-evaluate the recommendation pill (it
-  // reads dnsSettings_, already updated to `settings` by the caller). Runs in
-  // the unavailable path too so the pill collapses with the rows.
-  ApplyDnsRecommendationPill();
+  // the applied settings just changed: re-evaluate the selection row and the
+  // pill (they read dnsSettings_, already updated to `settings` by the caller).
+  // Runs in the unavailable path too so the pill collapses with the rows.
+  ApplyDnsSummary();
+  // the selection row's skeleton while loading, as the values' below
+  w_.DnsSummarySkeleton().Visibility(loading ? Visibility::Visible : Visibility::Collapsed);
+  if (loading && !winrt::unbox_value_or<bool>(w_.DnsSummarySkeleton().Tag(), false)) {
+    w_.DnsSummarySkeleton().Tag(winrt::box_value(true));
+    kit::StartSkeletonShimmer(w_.DnsSummarySkeleton());
+  }
   {
     // the value's skeleton (shimmer begun once, on the first loading pass)
     const hstring loadingText = Loc("loading");
@@ -3905,7 +4523,7 @@ void ConnectPage::ApplyDnsCard(std::optional<urnet::DnsResolverSettings> const& 
                                             Border const& bar) {
       bar.Visibility(loading ? Visibility::Visible : Visibility::Collapsed);
       if (!loading) return;
-      dot.Fill(urnw::colors::MakeBrush(urnw::colors::WithAlpha(urnw::colors::kTextFaint, 102)));
+      dot.Fill(urnw::colors::MakeBrush(urnw::colors::WithAlpha(urnw::colors::kDecoration, 102)));
       state.Text(L"");
       winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(
           state, hstring{std::wstring{label.Text()} + L", " + std::wstring{loadingText}});
@@ -3929,7 +4547,7 @@ void ConnectPage::ApplyDnsCard(std::optional<urnet::DnsResolverSettings> const& 
                                       TextBlock const& state, bool on) {
     dot.Fill(urnw::colors::MakeBrush(
         on ? urnw::colors::kUrGreen
-           : urnw::colors::WithAlpha(urnw::colors::kTextFaint, 102)));
+           : urnw::colors::WithAlpha(urnw::colors::kDecoration, 102)));
     state.Text(on ? onText : offText);
     state.Foreground(on ? urnw::colors::MakeBrush(urnw::colors::kUrGreen)
                         : urnw::colors::MutedBrush());
@@ -3940,48 +4558,94 @@ void ConnectPage::ApplyDnsCard(std::optional<urnet::DnsResolverSettings> const& 
   applyRow(w_.FallbackDot(), w_.FallbackState(), settings->EnableFallback);
 }
 
-// The unapplied-recommendation pill atop the dns card (iOS DnsRecommendationPill
-// parity). Priority, matching the iOS computed `recommendation`:
-//   1. no applied settings -> hidden (nothing to compare; the card shows
-//      "unavailable").
-//   2. a connected country whose regional recommendation differs from the
-//      applied settings -> pill "...recommended settings for {country}" with the
-//      country-color dot. If that recommendation IS already applied, hide and do
-//      NOT fall through to the default nudge.
-//   3. otherwise (no country, or the country has no regional recommendation) and
-//      the safe defaults are not applied -> pill "default safe settings are not
-//      applied", no dot.
-//   4. hidden otherwise.
-void ConnectPage::ApplyDnsRecommendationPill() {
-  const auto& current = dnsSettings_;
-  if (!current) {
-    w_.DnsRecPill().Visibility(Visibility::Collapsed);
-    return;
+// The selection row atop the dns card, the line under it and the pill over the
+// card, from the sdk (connect ADBLOCK3RD F1, F2, C8, A7): urnet::
+// describeDnsResolverSettings for the settings in force and the exit's country,
+// and describeDnsResolverStatus for the resolver's status. The sdk decides the
+// pill as it decides the editor's picks: none while a preset is selected (an
+// explicit, encrypted choice), else the exit country's unapplied
+// recommendation, else the defaults not applied. No applied settings: nothing
+// to describe, and the card shows the skeleton or "unavailable" (ApplyDnsCard).
+void ConnectPage::ApplyDnsSummary() {
+  std::optional<urnet::DnsSelectionSummary> summary;
+  std::optional<urnet::DnsStatusSummary> status;
+  if (dnsSettings_) {
+    static std::atomic<bool> loggedSummary{false};
+    summary = urnw::ReadSdkList(loggedSummary, "describeDnsResolverSettings", [this] {
+      return urnet::describeDnsResolverSettings(dnsSettings_, ToLower(countryCode_));
+    });
+    static std::atomic<bool> loggedStatus{false};
+    status = urnw::ReadSdkList(loggedStatus, "describeDnsResolverStatus", [this] {
+      return urnet::describeDnsResolverStatus(dnsSettings_, dnsStatus_);
+    });
   }
-  if (!countryCode_.empty()) {
-    const std::string code = ToLower(countryCode_);
-    if (auto rec = urnet::getRecommendedDnsResolverSettings(code)) {
-      if (!DnsSettingsEquivalent(*current, *rec)) {
-        const std::wstring name = countryName_.empty() ? urnw::Widen(ToUpper(countryCode_))
-                                                       : urnw::Widen(countryName_);
-        w_.DnsRecText().Text(hstring{urnw::Format("dns_pill_recommended", name)});
-        w_.DnsRecDot().Fill(urnw::colors::MakeBrush(ColorFromHex(urnet::getColorHex(code))));
-        w_.DnsRecDot().Visibility(Visibility::Visible);
-        w_.DnsRecPill().Visibility(Visibility::Visible);
-      } else {
-        w_.DnsRecPill().Visibility(Visibility::Collapsed);
-      }
-      return;  // the country has a recommendation: never fall through to defaults
+
+  // "DNS: URnetwork", "DNS: AdGuard Ad Blocking", "DNS: NextDNS Personal": a
+  // preset by its name, and never a personal id (D5)
+  w_.DnsSummaryText().Text(
+      summary ? DnsKeyText(dnspresets::Known(summary->SummaryKey, dnspresets::kSummaryKeys),
+                           DnsPresetName(summary->NameKey, summary->NameProvider))
+              : hstring{});
+
+  // under it: the notice of a preset an update removed, named as it showed
+  // (A7), or the status of a preset that isn't answering, with its two
+  // actions (C8)
+  hstring line;
+  bool failing = false;
+  if (summary && summary->Dropped) {
+    line = summary->DroppedNameKey.empty()
+               ? Loc("dns_preset_error_unknown")
+               : hstring{urnw::Format("dns_preset_dropped",
+                                      DnsPresetName(summary->DroppedNameKey,
+                                                    summary->DroppedNameProvider))};
+  } else if (status && status->ShowUseDefault) {
+    line = DnsKeyText(dnspresets::Known(status->StatusKey, dnspresets::kStatusKeys),
+                      DnsPresetName(status->NameKey, status->NameProvider));
+    failing = true;
+  }
+  w_.DnsStatusText().Foreground(urnw::colors::MakeBrush(urnw::colors::kUrAmber));
+  kit::SetTextOrCollapse(w_.DnsStatusText(), line);
+  w_.DnsUseDefaultButton().Visibility(failing ? Visibility::Visible : Visibility::Collapsed);
+  w_.DnsChangeLocationButton().Visibility(failing && status->ShowChangeLocation
+                                              ? Visibility::Visible
+                                              : Visibility::Collapsed);
+  w_.DnsStatusActions().Visibility(failing ? Visibility::Visible : Visibility::Collapsed);
+
+  // the pill over the card
+  switch (summary ? dnspresets::PillOf(summary->PillKey) : dnspresets::Pill::None) {
+    case dnspresets::Pill::Recommended: {
+      const std::string code = ToLower(summary->PillCountryCode);
+      const std::wstring name = (code == ToLower(countryCode_) && !countryName_.empty())
+                                    ? urnw::Widen(countryName_)
+                                    : urnw::Widen(ToUpper(code));
+      w_.DnsRecText().Text(hstring{urnw::Format("dns_pill_recommended", name)});
+      w_.DnsRecDot().Fill(urnw::colors::MakeBrush(ColorFromHex(urnet::getColorHex(code))));
+      w_.DnsRecDot().Visibility(Visibility::Visible);
+      w_.DnsRecPill().Visibility(Visibility::Visible);
+      break;
     }
+    case dnspresets::Pill::Defaults:
+      w_.DnsRecText().Text(Loc("dns_pill_default"));
+      w_.DnsRecDot().Visibility(Visibility::Collapsed);
+      w_.DnsRecPill().Visibility(Visibility::Visible);
+      break;
+    case dnspresets::Pill::None:
+      w_.DnsRecPill().Visibility(Visibility::Collapsed);
+      break;
   }
-  if (auto def = urnet::getDefaultDnsResolverSettings();
-      def && !DnsSettingsEquivalent(*current, *def)) {
-    w_.DnsRecText().Text(Loc("dns_pill_default"));
-    w_.DnsRecDot().Visibility(Visibility::Collapsed);
-    w_.DnsRecPill().Visibility(Visibility::Visible);
-    return;
-  }
-  w_.DnsRecPill().Visibility(Visibility::Collapsed);
+}
+
+void ConnectPage::OnDnsUseDefault() {
+  if (!dnsSettings_) return;
+  // URnetwork's default over the settings the card shows, written only while
+  // they are still the device's (compare and set, EditorApply.h); their Fast
+  // DNS on connect and mask stay
+  static std::atomic<bool> logged{false};
+  const auto settings = urnw::ReadSdkList(logged, "dnsResolverSettingsWithPreset", [this] {
+    return urnet::dnsResolverSettingsWithPreset(dnsSettings_, urnet::DnsPresetIdDefault,
+                                                std::string());
+  });
+  if (settings) Sdk().ApplyDnsSettings(dnsSettings_, *settings);
 }
 
 // The banner leads with when the free data refreshes (DataInfo.h), so Get Pro
@@ -4011,11 +4675,13 @@ void ConnectPage::ApplyBalanceWarningMessage() {
     if (!kind.empty()) message += kind + L"\n";
   }
   if (outOfBalance || dataLimit) {
+    // what Pro adds, or what a data pack does (DataPlanAlerts.h, D2 and D3)
+    message += urnw::Localized(urnw::datainfo::OutOfDataBodyKey(dataLimit));
     const urnw::balance::TrafficLine traffic =
         urnw::balance::TrafficLineFor(sessionUp, facts.routesInstalled,
                                       urnw::gesture::WfpInForce(facts));
     const char* line = urnw::datainfo::TrafficLineKey(dataLimit, traffic);
-    if (line) message += urnw::Localized(line);
+    if (line) message += L"\n" + urnw::Localized(line);
     if (urnw::balance::BannerSaysDisconnectFirst(outOfBalance, traffic)) {
       if (!message.empty()) message += L"\n";
       message += urnw::Localized("insufficient_balance_disconnect_first");
@@ -4033,25 +4699,9 @@ void ConnectPage::ApplyBalanceWarningMessage() {
 void ConnectPage::OnChartTick() {
   // skip the redraw work while the window is hidden (tray) or on another tab
   if (!w_.Visible()) return;
-  // #27: a pending degrade hold expires on the CLOCK, not on an SDK event —
-  // grid pushes stop arriving exactly when the window is stuck, so waiting for
-  // one would hold "Connected" over a dead window forever. BEFORE the
-  // per-pane gate below on purpose: the status strip renders health on every
-  // destination, not only Home. One nudge per deadline (the push re-arms it if
-  // the hold is still running), through the ordinary stats path so the window
-  // AND the tray both hear the answer. The read runs on SdkHost's publish
-  // worker, not on this thread.
-  if (healthReevalAtMillis_ > 0) {
-    const int64_t nowMillis =
-        std::chrono::duration_cast<std::chrono::milliseconds>(
-            std::chrono::steady_clock::now().time_since_epoch())
-            .count();
-    if (nowMillis >= healthReevalAtMillis_) {
-      healthReevalAtMillis_ = 0;
-      Sdk().RepublishStats();
-    }
-  }
-  // the loading skeletons' ceiling is clock-driven for the same reason
+  // (the degrade hold's end is the SDK's: its controller tells the snapshot
+  // listener, and the stats push follows, so no clock here asks again)
+  // the loading skeletons' ceiling is clock-driven: nothing pushes it
   if (placeholdersSinceMillis_ != 0 &&
       SteadyMillis() - placeholdersSinceMillis_ > kPlaceholderCeilingMillis) {
     SettlePlaceholders();
@@ -4068,11 +4718,6 @@ void ConnectPage::OnChartTick() {
     // transition is in flight
     if (canvas_) canvas_->Tick();
     if (PreviewHeroActive()) PreviewHeroTick();
-    // the connect watchdog: re-render so a transition that has outlived
-    // kConnectWatchdog gives the control back
-    if (connectStatus_ == ConnectStatus::Connecting && !connectWatchdogFired_) {
-      ApplyConnectStatus();
-    }
   }
   if (contractsSheet_) contractsSheet_->Tick();  // ring/disc easing + slide animations
   // globe recenter animation + the 1s connected-duration retick (the sheet
@@ -4082,6 +4727,10 @@ void ConnectPage::OnChartTick() {
   if (PreviewSampleActive() && chartTickCount_ % 20 == 0) PreviewSampleCharts();
   if (++chartTickCount_ % 10 == 0) {  // ~1s cadence
     if (splitRulesSheet_) splitRulesSheet_->RefreshTimes();  // "Ns ago" labels
+    // the open DNS editor's blocked lookups count, while it shows one (I3): no
+    // status push carries it, so it is read off this thread, by the session's
+    // device handle, and lands through SetDnsBlockedCountHandler
+    if (dnsSheet_ && dnsSheet_->ShowsBlockedCount()) Sdk().RequestDnsBlockedCount();
     // the activity rows' age prefix rides the same 1s cadence as the sheet's;
     // gated on the pane being on screen, like every other repaint here
     if (w_.ConnectView().Visibility() == Visibility::Visible) RefreshConnectionRowTimes();
@@ -4371,8 +5020,35 @@ void ConnectPage::OnLocationRowClick(IInspectable const&, RoutedEventArgs const&
   ShowLocationChooserSheet();
 }
 
+// The no-post-quantum-exits notice's first choice: the location chooser, as
+// the location row opens it.
+void ConnectPage::OnPostQuantumNoticePickLocation(IInspectable const&, RoutedEventArgs const&) {
+  ShowLocationChooserSheet();
+}
+
+// Its second choice: post-quantum off, through the option's own switch and
+// the same push its toggle makes, which saves it to the app's state and the
+// device (SdkHost::SetPerformanceSettings). Quietly flipped, pushed once, as
+// OnConnectionModeChanged moves Fixed IP.
+void ConnectPage::OnPostQuantumNoticeTurnOff(IInspectable const&, RoutedEventArgs const&) {
+  if (!w_.PostQuantumToggle().IsOn()) return;
+  updatingControls_ = true;
+  w_.PostQuantumToggle().IsOn(false);
+  updatingControls_ = false;
+  PushPerformanceSettings();
+}
+
 void ConnectPage::OnPeersLineClick(IInspectable const&, RoutedEventArgs const&) {
   ShowLocationChooserSheet();
+}
+
+void ConnectPage::OnAdvancedRowClick(IInspectable const&, RoutedEventArgs const&) {
+  ShowAdvancedSheet();
+}
+
+void ConnectPage::OnAdvancedGetPro(IInspectable const&, RoutedEventArgs const&) {
+  // the existing upgrade flow, as the notices' Get Pro opens it
+  w_.OpenProFeatureUpgrade(std::string());
 }
 
 void ConnectPage::OnProviderCountClick(IInspectable const&, RoutedEventArgs const&) {
@@ -4420,16 +5096,25 @@ winrt::fire_and_forget ConnectPage::ShowDnsSheet() {
   if (w_.sheetOpen()) co_return;
   auto self = w_.get_strong();
   w_.SetSheetOpen(true);
+  bool changeLocation = false;
   try {
     // draft edits apply together on Update; live store pushes don't reset the
-    // open editor (macOS parity)
-    dnsSheet_ = urnw::DnsEditorSheet::Create(self->Content().XamlRoot(), Sdk(),
-                                             dnsSettings_, countryCode_, countryName_);
+    // open editor (macOS parity), while status pushes reach it (SetStatus)
+    dnsSheet_ = urnw::DnsEditorSheet::Create(self->Content().XamlRoot(), Sdk(), dnsSettings_,
+                                             dnsStatus_, countryCode_, countryName_);
+    // its live lookups while it shows, which reach it through
+    // SetDnsLookupsHandler once dnsSheet_ is set
+    Sdk().SetDnsLookupsShown(true);
     co_await dnsSheet_->Dialog().ShowAsync();
+    // "Change location" under a provider that isn't answering closed the
+    // editor for the location chooser, which opens once it is gone
+    changeLocation = dnsSheet_ && dnsSheet_->ChangeLocationChosen();
   } catch (...) {
   }
   dnsSheet_.reset();
+  Sdk().SetDnsLookupsShown(false);
   w_.SetSheetOpen(false);
+  if (changeLocation) ShowLocationChooserSheet();
 }
 
 winrt::fire_and_forget ConnectPage::ShowTransportSettingsSheet(
@@ -4464,8 +5149,7 @@ winrt::fire_and_forget ConnectPage::ShowLocationChooserSheet() {
   try {
     locationSheet_ = urnw::LocationChooserSheet::Create(self->Content().XamlRoot(), Sdk());
     // what the feeds last pushed; EnsureLocations' own pushes follow
-    locationSheet_->SetFeedState(locationsState_);
-    locationSheet_->Update(locations_, peers_);
+    locationSheet_->Update(locationsSnapshot_, peers_);
     co_await locationSheet_->Dialog().ShowAsync();
   } catch (...) {
   }
@@ -4535,6 +5219,167 @@ void ConnectPage::ApplyPeerCount(std::optional<urnet::NetworkPeerList> const& pe
                                                                        peerText);
   w_.PeerDot().Fill(urnw::colors::MakeBrush(0 < count ? urnw::colors::kUrGreen
                                                       : urnw::colors::kUrAmber));
+}
+
+// ---- the Advanced row ------------------------------------------------------
+
+namespace {
+
+namespace documents = winrt::Microsoft::UI::Xaml::Documents;
+
+// A chip's words from its store key and the summary's numbers.
+std::wstring AdvancedChipText(advanced::Chip const& chip) {
+  switch (chip.form) {
+    case advanced::ChipForm::Range:
+      return urnw::Format(chip.key, chip.first, chip.second);
+    case advanced::ChipForm::Count:
+      return urnw::Plural(chip.key, chip.first);
+    case advanced::ChipForm::Carrier: {
+      const std::wstring carrier{winrt::to_hstring(chip.text)};
+      return urnw::Format(chip.key, carrier);
+    }
+    case advanced::ChipForm::Plain:
+      break;
+  }
+  return std::wstring{Loc(chip.key)};
+}
+
+// the mock's chip: 12 px words in light blue on a raised fill, rounded
+Controls::Border AdvancedChip(hstring const& text) {
+  Controls::Border chip;
+  chip.CornerRadius(CornerRadiusHelper::FromUniformRadius(10));
+  chip.Padding(ThicknessHelper::FromLengths(8, 3, 8, 3));
+  chip.Margin(ThicknessHelper::FromLengths(0, 0, 6, 6));
+  // a chip's own fill, never the hover color (the review's chip fill)
+  chip.Background(colors::MakeBrush(colors::kChipFill));
+  Controls::TextBlock words;
+  words.Text(text);
+  words.FontSize(12);
+  words.Foreground(colors::MakeBrush(colors::kUrLightBlue));
+  chip.Child(words);
+  return chip;
+}
+
+}  // namespace
+
+void ConnectPage::BuildAdvancedRow() {
+  w_.AdvancedChips().Blocks().Append(documents::Paragraph());
+  // the Advanced panel's controller's snapshots (its newest, then each one
+  // after it) and the exit filter status's: the handlers first, so a change
+  // between the two is not missed. A snapshot draws the row and, while it
+  // shows, the editor
+  auto queue = w_.DispatcherQueue();
+  Sdk().SetAdvancedSettingsHandler([queue, weak = w_.get_weak()](urnet::AdvancedSettingsSnapshot snapshot) {
+    queue.TryEnqueue([weak, snapshot = std::move(snapshot)]() mutable {
+      if (auto self = weak.get()) {
+        auto& page = self->connect();
+        page.advanced_ = std::move(snapshot);
+        page.ApplyAdvancedRow();
+        if (page.advancedSheet_) page.advancedSheet_->ApplySnapshot(page.advanced_);
+      }
+    });
+  });
+  Sdk().SetExitFilterStatusHandler([queue, weak = w_.get_weak()](std::string status) {
+    queue.TryEnqueue([weak, status = std::move(status)] {
+      if (auto self = weak.get()) {
+        auto& page = self->connect();
+        page.exitFilterStatus_ = status;
+        page.ApplyAdvancedRow();
+      }
+    });
+  });
+  advanced_ = Sdk().AdvancedSnapshot();
+  exitFilterStatus_ = Sdk().ExitFilterStatus();
+  ApplyAdvancedRow();
+}
+
+void ConnectPage::ApplyAdvancedRow() {
+  auto paragraphs = w_.AdvancedChips().Blocks();
+  if (paragraphs.Size() == 0) return;
+  auto inlines = paragraphs.GetAt(0).as<documents::Paragraph>().Inlines();
+  inlines.Clear();
+  // the controller's chips, in its order: one for each setting that is not
+  // the default
+  std::wstring spoken{Loc("advanced")};
+  static const urnet::AdvancedSummaryItemList kNoChips;
+  for (urnet::AdvancedSummaryItem const& item : advanced_.Chips ? *advanced_.Chips : kNoChips) {
+    advanced::SummaryItem summary;
+    summary.kind = item.kind;
+    summary.minProviders = item.min_providers.value_or(0);
+    summary.maxProviders = item.max_providers.value_or(0);
+    summary.count = item.count.value_or(0);
+    summary.carrierName = item.carrier_name.value_or(std::string());
+    const auto chip = advanced::ChipFor(summary);
+    if (!chip) continue;
+    const hstring text{AdvancedChipText(*chip)};
+    documents::InlineUIContainer container;
+    container.Child(AdvancedChip(text));
+    inlines.Append(container);
+    spoken += L", ";
+    spoken += text;
+  }
+  w_.AdvancedChips().Visibility(inlines.Size() == 0 ? Visibility::Collapsed : Visibility::Visible);
+  // the chips are drawn, not read: the row says them in its name
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(w_.AdvancedRow(), hstring{spoken});
+
+  // the exit filter status's line, and Get Pro when it asks for it
+  const auto line = advanced::StatusLineFor(exitFilterStatus_);
+  w_.AdvancedStatusRow().Visibility(line ? Visibility::Visible : Visibility::Collapsed);
+  w_.AdvancedStatusText().Text(line ? Loc(line->key) : hstring{});
+  w_.AdvancedStatusText().Foreground(colors::MakeBrush(colors::kUrAmber));
+  w_.AdvancedGetProButton().Visibility(line && line->getPro && !w_.isPro() ? Visibility::Visible
+                                                                            : Visibility::Collapsed);
+}
+
+winrt::fire_and_forget ConnectPage::ShowAdvancedSheet() {
+  if (w_.sheetOpen()) co_return;  // only one ContentDialog can show at a time
+  auto self = w_.get_strong();
+  w_.SetSheetOpen(true);
+  urnw::AdvancedSheet::Next next = urnw::AdvancedSheet::Next::Nothing;
+  std::string feature;
+  try {
+    urnw::AdvancedSheet::Actions actions;
+    actions.isPro = [weak = w_.get_weak()] {
+      auto window = weak.get();
+      return window && window->isPro();
+    };
+    advancedSheet_ = urnw::AdvancedSheet::Create(self->Content().XamlRoot(), Sdk(), std::move(actions));
+    // the panel's controller is open with the connect screen: the editor
+    // draws its newest snapshot at once, and the row's handler hands it each
+    // one after
+    advancedSheet_->ApplySnapshot(advanced_);
+    co_await advancedSheet_->Dialog().ShowAsync();
+    next = advancedSheet_->NextAfterClose();
+    feature = advancedSheet_->NextFeature();
+  } catch (...) {
+  }
+  advancedSheet_.reset();
+  w_.SetSheetOpen(false);
+  switch (next) {
+    case urnw::AdvancedSheet::Next::ExcludedLocations:
+      ShowExcludedFromAdvanced();
+      break;
+    case urnw::AdvancedSheet::Next::GetPro:
+      w_.OpenProFeatureUpgrade(std::move(feature));
+      break;
+    case urnw::AdvancedSheet::Next::Nothing:
+      break;
+  }
+}
+
+winrt::fire_and_forget ConnectPage::ShowExcludedFromAdvanced() {
+  if (w_.sheetOpen()) co_return;
+  auto self = w_.get_strong();
+  w_.SetSheetOpen(true);
+  try {
+    advancedExcludedSheet_ = urnw::ExcludedExitLocationsSheet::Create(self->Content().XamlRoot(), Sdk());
+    co_await advancedExcludedSheet_->Dialog().ShowAsync();
+  } catch (...) {
+  }
+  advancedExcludedSheet_.reset();
+  w_.SetSheetOpen(false);
+  // back to the editor the list was opened from
+  ShowAdvancedSheet();
 }
 
 }  // namespace urnw

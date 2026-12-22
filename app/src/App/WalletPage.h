@@ -3,10 +3,7 @@
 //
 //   pane A  the net points figure and its breakdown; the protocol note; the
 //           Bittensor wallet (connected through the ur.io wallet bridge with
-//           purpose "connect", or a pasted address that is still signed) with
-//           its overflow, "Connect Solana wallet" (SolanaWalletSheets); the
-//           Solana payout wallet that USDC payouts go to until the Bittensor
-//           migration completes, and the USDC still waiting for one; the
+//           purpose "connect", or a pasted address that is still signed); the
 //           unclaimed SN25a tile and the claim dialog; beside it settlement
 //           v2's section, the coldkey's v2 accounts, and their claim dialog;
 //           the Top 200 head-spot tile (GET /sn/top/me, the Protocol board's
@@ -29,6 +26,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <chrono>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -52,8 +50,8 @@
 #include "ProviderStatusPresentation.h"
 #include "SnConsentPresentation.h"
 #include "SnPayoutPresentation.h"
-#include "SolanaWalletPresentation.h"
 #include "Top200SignSheet.h"
+#include "WalletDisconnectFlow.h"
 
 namespace urnw {
 struct LiveStats;
@@ -71,7 +69,7 @@ namespace urnw {
 
 class EmojiTagSheet;
 class TransportSettingsSheet;
-class ConnectSolanaWalletSheet;
+class WalletDisconnectSheet;
 
 class WalletPage {
  public:
@@ -136,6 +134,10 @@ class WalletPage {
                        winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnChangeWallet(winrt::Windows::Foundation::IInspectable const&,
                       winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  // the connected wallet's Disconnect wallet (WalletDisconnectSheet), offered
+  // while the wallet read says it can be disconnected
+  winrt::fire_and_forget OnDisconnectWallet(winrt::Windows::Foundation::IInspectable const&,
+                                            winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnEnterAddressManually(winrt::Windows::Foundation::IInspectable const&,
                               winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnWalletAddressChanged(
@@ -143,15 +145,10 @@ class WalletPage {
       winrt::Microsoft::UI::Xaml::Controls::TextChangedEventArgs const&);
   void OnConnectWalletAddress(winrt::Windows::Foundation::IInspectable const&,
                               winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
-  // the three-dot overflows: beside the Bittensor action in both of its states
-  // ("Connect Solana wallet"), and on the Solana payout wallet's card ("Remove")
-  void OnWalletMore(winrt::Windows::Foundation::IInspectable const&,
-                    winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
-  void OnSolanaWalletMore(winrt::Windows::Foundation::IInspectable const&,
-                          winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   winrt::fire_and_forget OnClaimAlpha(winrt::Windows::Foundation::IInspectable const&,
                                       winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
-  // settlement v2's Claim: the v2 claim dialog
+  // settlement v2's Claim: the v2 claim dialog, on the claim in flight while
+  // there is one
   winrt::fire_and_forget OnClaimV2(winrt::Windows::Foundation::IInspectable const&,
                                    winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   // the payout consent's button beside it: Sign with wallet, or Change wallet
@@ -176,8 +173,9 @@ class WalletPage {
   // The ledger header's "Earnings actions" overflow, shown while pane A is
   // folded (the fold-doors design note's COMMAND-DOOR DUPLICATION): one menu
   // whose items call the SAME member handlers the rail's buttons call - claim,
-  // settlement v2's claim, wallet connect/change, the Solana menu and upgrade -
-  // so the door survives the fold without any element being built twice.
+  // settlement v2's claim, the payout consent, wallet connect/change and
+  // upgrade - so the door survives the fold without any element being built
+  // twice.
   void ShowEarningsActionsMenu(winrt::Microsoft::UI::Xaml::FrameworkElement const& anchor);
 
   void RefreshAfterWalletChange();
@@ -218,8 +216,8 @@ class WalletPage {
   void ShowProtocolBoard();
   // The network's "Show my network name" switch (points_leaderboard_public,
   // Q12), one value behind two switches: the Points board's and the Protocol
-  // card's. Either asks for `requested` here; the answer, or a refusal, is
-  // written back to both.
+  // card's. Either asks for `requested` here, through the sdk's points
+  // controller (SetPublic), whose `me` is the one source of both switches.
   void RequestNamePublic(bool requested);
 
   // ---- the points board's row (public: built by a free helper in the .cpp)
@@ -289,11 +287,19 @@ class WalletPage {
   void LoadV2Accounts();
 
   // ---- points
-  void ApplyPoints(std::vector<urnet::AccountPoint> const& points, Fetch state);
+  // The sdk's AccountPointsViewController, one per sign-in on the session's
+  // Api: opened on the first load, closed at sign-out
+  void OpenAccountPoints();
+  void CloseAccountPoints();
+  void ApplyPoints(urnet::AccountPointsSnapshot const& snapshot);
   void RebuildPointsRows();
 
   // ---- the coldkey
   void ApplySnWallet(std::optional<SnWalletInfo> wallet, Fetch state);
+  // What the wallet read's GET /sn/wallet answer says of the payout wallet
+  // (walletDisconnectable_, walletNone_), drawn on the card; `ok` false (a
+  // failed read) says nothing, so neither the action nor the line shows.
+  void ApplyWalletPayout(bool ok, bool disconnectable, bool hasWallet);
   // The bridge answered with a signed challenge (either path). Validates the
   // address before anything is sent to the account, then attaches it.
   void ApplyWalletSigned(uint32_t generation, bool ok, std::string const& address,
@@ -320,46 +326,20 @@ class WalletPage {
   void ApplyManualVerdict(uint32_t generation, std::optional<AddressVerdict> verdict);
   void ShowManualPanel(bool show);
 
-  // ---- the Solana payout wallet (legacy USDC payouts until the migration)
-  // The account's wallets, the payout wallet id and the payments: three
-  // independent reads, committed together by solana::LegacyLoad so the card and
-  // the waiting line never render from part of them. `reset` (after a write)
-  // hides both until the new answers commit; a plain reload keeps what is on
-  // screen meanwhile; another network is cleared at once.
-  void LoadLegacyWallets(bool reset = false);
-  void ApplyLegacyAnswer(uint32_t generation, solana::LegacyRead which, bool ok,
-                         solana::LegacyAnswer answer);
-  void RebuildSolanaPanel();
-  void ShowWalletMenu(winrt::Microsoft::UI::Xaml::FrameworkElement const& anchor);
-  winrt::fire_and_forget OpenConnectSolanaSheet();
-  // The sheet linked `walletId`: made the payout wallet here when a fresh read of
-  // the payout wallet says it is not yet (ApplyFreshPayoutWallet).
-  void OnSolanaConnected(std::string const& walletId);
-  void ApplyFreshPayoutWallet(uint32_t generation, std::string const& walletId,
-                              std::string const& payoutWalletId);
-  void SwitchPayoutWallet(std::string const& walletId);
-  // the payout read and the switch share one watchdog (legacyFlow_)
-  uint32_t BeginPayoutFlow();
-  void ApplyPayoutSwitchResult(uint32_t generation, bool ok, std::string const& error);
-  void ShowSolanaCardMenu(winrt::Microsoft::UI::Xaml::FrameworkElement const& anchor);
-  winrt::fire_and_forget ConfirmRemoveSolanaWallet();
-  void RemoveSolanaWallet(std::string const& walletId);
-  void ApplyRemoveResult(uint32_t generation, bool ok, std::string const& error,
-                         solana::PayoutRemoval const& removal);
-  // the reload after a removal committed: name the wallet the server promoted
-  void NotifyPromotedPayoutWallet();
-  void SetLegacyBusy(bool busy);
-
   // ---- history, claims, gas
   void ApplyEpochs(std::vector<EpochRow> const& epochs, Fetch state);
   void RebuildHistory();
-  // `error` is the SDK's SnError (or one built from a transport error) when
-  // the fetch failed; its stable code picks the store's sentence. `schedule` is
-  // the current epoch's, read with the claims (absent when the SDK could not
-  // read the coordinator's policy).
-  void ApplyClaims(std::vector<EpochClaim> const& claims, int64_t totalClaimableRao,
+  // The answer to claims read number `read` (v1Reads_), dropped when a read
+  // that started after it has applied. `error` is the SDK's SnError (or one
+  // built from a transport error) when the fetch failed; its stable code picks
+  // the store's sentence. `schedule` is the current epoch's, read with the
+  // claims (absent when the SDK could not read the coordinator's policy).
+  void ApplyClaims(uint32_t read, std::vector<EpochClaim> const& claims, int64_t totalClaimableRao,
                    Fetch state, std::optional<urnet::SnError> const& error,
                    std::optional<snpayout::EpochSchedule> const& schedule = std::nullopt);
+  // The v1 tile's Claim (snpayout::V1ClaimEnabled): from the claims read since
+  // the last v1 claim's Done, or to open the claim in flight.
+  void RebuildClaimButton();
   // How and when SN payouts happen, under the points figure
   // (snpayout::PayoutLineFor), from the coldkey, the claims and the schedule.
   void RebuildPayoutLine();
@@ -367,26 +347,79 @@ class WalletPage {
   // operator id, so the first vault read waits for one GET /sn/epoch through
   // the device, which stores them. `then` runs on the UI thread either way.
   void EnsureChainSettings(std::function<void()> then);
-  void ApplyGas(std::optional<GasKeyInfo> gas);
+  // The gas key and its balance from gas read number `read` (gasReads_),
+  // dropped when a read that started after it has applied.
+  void ApplyGas(uint32_t read, std::optional<GasKeyInfo> gas);
   void ApplyLedgerMeta();
-  // The SDK claim, wrapped for the dialog (Device.snClaim).
+  // The v1 dialog's Claim (Device.snClaim): StartV1Claim.
   Claimer MakeClaimer();
+  // Starts the SDK's v1 claim on a dialog's `progress` as the session's claim
+  // in flight (v1Claim_): false, starting nothing, while one is in flight,
+  // when the press takes no epoch, or while the claims shown are a read's from
+  // before the last v1 claim's Done (v1Reads_). Its events move the progress
+  // through OnV1ClaimEvent whether or not a dialog shows it; after its Done
+  // the page reads the claims and the gas balance again.
+  bool StartV1Claim(std::shared_ptr<ClaimAlphaProgress> progress);
+  // An event of the claim whose progress is `claim`, and its Done (`ticket`):
+  // they move that progress while the page or a dialog holds it, an open
+  // dialog draws it again, and Done ends the claim in flight.
+  void OnV1ClaimEvent(std::weak_ptr<ClaimAlphaProgress> const& claim,
+                      std::function<void(ClaimAlphaProgress&)> const& step);
+  void OnV1ClaimDone(std::weak_ptr<ClaimAlphaProgress> const& claim, uint64_t ticket);
   std::string ExplorerTxUrl() const;
   const EpochClaim* ClaimForEpoch(int64_t epoch) const;
 
   // ---- settlement v2
-  // The read's answer: its state and, when Ready, the accounts (a failed read
-  // and a missing device session leave none).
-  void ApplyV2Accounts(snpayout::LedgerFetch fetch,
-                       std::vector<snpayout::LedgerAccount> const& accounts);
+  // The answer to accounts read number `read` (v2Reads_), dropped when a read
+  // that started after it has applied: its state and, when Ready, the accounts
+  // and the pools it could not read (a failed read and a missing device
+  // session leave none).
+  void ApplyV2Accounts(uint32_t read, snpayout::LedgerFetch fetch,
+                       std::vector<snpayout::LedgerAccount> const& accounts,
+                       std::vector<snpayout::UnavailablePool> const& unavailable);
   // The section beside the v1 tile (snpayout::LedgerSectionFor), from the
   // coldkey, the chain settings, the read and the device.
   void RebuildV2Section();
   // The chain settings name a vault2 (Vault2Address): v2 claims are configured.
   bool Vault2Configured() const;
-  // The SDK's v2 claim, wrapped for the v2 dialog (Device.snLedgerClaim); after
-  // its Done the page reads the accounts and the gas balance again.
+  // The claim relay's transfer floor in rao of α at its last price, under
+  // which the chain refuses a claim; 0 while the relay has not said.
+  int64_t TransferFloorRao() const;
+  // Capture the flag's won-slot lines (GET /sn/ctf/client, the sdk's
+  // SnCtfClient): a line for every win not claimed yet, read with the Earnings
+  // reads, and the answer to read number `read`: the lines show the newest
+  // read's good answer (snpayout::CtfWinsLines), a network answer beating a
+  // client answer (`answer`), and none (std::nullopt) is a read that failed,
+  // which keeps them. Drawn with the settlement v2 section's capture the flag
+  // account.
+  void LoadCtfClient();
+  void ApplyCtfClient(uint32_t read, std::optional<std::vector<snpayout::CtfWin>> wins,
+                      snpayout::CtfAnswer answer);
+  // After a v2 claim's Done, which read the wins: when the claim, started in
+  // `session`, paid an account they are read again 30 s, 60 s and 120 s after
+  // Done (snpayout::CtfWinsReadsAfterClaim, every app's schedule) through
+  // LoadCtfClient, on ctfWinsTimer_, until the page goes or the user signs out.
+  void ReadCtfWinsAfterClaim(bool paid, uint32_t session);
+  void ArmCtfWinsTimer(snpayout::CtfWinsReadsAfterClaim::Wait wait);
+  void OnCtfWinsTimer(uint32_t token);
+  // The v2 dialog's Claim (Device.snLedgerClaim): StartV2Claim.
   LedgerClaimer MakeV2Claimer();
+  // Starts the SDK's v2 claim on a dialog's `progress` as the session's claim
+  // in flight (v2Claim_): false, starting nothing, while one is in flight,
+  // when the press would take nothing, or while the accounts shown are a
+  // read's from before the last v2 claim's Done (v2Reads_). Its events move
+  // the progress through OnV2ClaimEvent whether or not a dialog shows it;
+  // after its Done the page reads the accounts, the gas balance, the relay's
+  // status and the wins again, and the wins on the schedule after a claim
+  // that paid.
+  bool StartV2Claim(std::shared_ptr<snpayout::LedgerClaimProgress> progress);
+  // An event of the claim whose progress is `claim`, and its Done (`ticket`):
+  // they move that progress while the page or a dialog holds it, an open
+  // dialog draws it again, and Done ends the claim in flight
+  // (snpayout::LedgerClaimInFlight).
+  void OnV2ClaimEvent(std::weak_ptr<snpayout::LedgerClaimProgress> const& claim,
+                      std::function<void(snpayout::LedgerClaimProgress&)> const& step);
+  void OnV2ClaimDone(std::weak_ptr<snpayout::LedgerClaimProgress> const& claim, uint64_t ticket);
 
   // ---- the payout consent (SnConsentPresentation.h)
   // The network's consent (Api.snNetworkConsentStatus), and the answer to read
@@ -495,20 +528,28 @@ class WalletPage {
   // Releases the controller and forgets its readings; touches no XAML, so the
   // destructor can call it.
   void CloseProviderStatus(bool deviceAlive);
-  // Mirrors the controller into the page: loaded, the last poll's error and
-  // this device's status (one value copy of the SDK's struct).
+  // Mirrors the controller into the page: loaded, the last poll's error, this
+  // device's status (one value copy of the SDK's struct) and the network's
+  // SN25 figures.
   void ReadProviderStatus();
   // With no session the provider is the service's provider-only device, which
   // no controller can be opened on: SdkHost reads its status on the api while
   // this page wants it (SetProviderOnlyStatusWanted), and these take its
-  // readings into the same three fields the controller fills.
+  // readings into the same fields the controller fills.
   void ApplyProviderOnlyStatus(urnw::ProviderOnlyStatus const& status);
   void TakeProviderOnlyReadings(urnw::ProviderOnlyStatus const& status);
-  // The readings through providerstatus::ViewFor; neither a controller nor the
-  // provider-only source reads as a failed poll.
+  // The readings through the sdk's demand view (urnet::providerDemandViewFor)
+  // and providerstatus::ViewFor; neither a controller nor the provider-only
+  // source reads as a failed poll.
   providerstatus::View ProviderStatusView() const;
   // The Demand row and Why? under the provider plots' gate, and the line.
   void ApplyProviderStatus();
+  // The SN25 data under the line (owner decision 2026-11-28, feature 14):
+  // this device's data in the newest settled epoch and whether SN25 paid for
+  // it (providerstatus::ProvidedLinesFor), then the network's unpaid data
+  // provided once there is an epoch (UnpaidShown); each row collapses while
+  // it has nothing to say.
+  void ApplyProviderProvided();
   void RebuildProviderWhy();
   void ToggleProviderWhy();
   // Both groups' visibility and the provider header's meta label, from
@@ -519,9 +560,6 @@ class WalletPage {
   // ---- leaderboard
   void ApplyLeaderboard(urnet::LeaderboardEarnersList const& earners, Fetch state);
   void ApplyRanking(urnet::NetworkRanking const& ranking, bool ok);
-  // the ranking's points_leaderboard_public, read at `askedAt` on the
-  // own-flags clock: it loses to a local edit made after it was asked for
-  void ApplyRankingNamePublic(bool isPublic, uint64_t askedAt);
   void ApplyRankingPublicResult(uint32_t generation, bool ok, bool requested,
                                 std::string const& serverError);
   void SetRankingToggle(bool isPublic);
@@ -586,17 +624,39 @@ class WalletPage {
   bool providerStatusLoaded_ = false;
   std::string providerStatusError_;
   std::optional<urnet::ProviderStatus> providerStatus_;
-  // the three readings above are the provider-only device's (no session, no
+  // the network's data in the newest settled SN25 epoch: its epoch, 0 for
+  // none, and the part SN25 did not pay (getProvidedEpoch, getUnpaidByteCount)
+  int64_t providedEpoch_ = 0;
+  int64_t unpaidByteCount_ = 0;
+  // the readings above are the provider-only device's (no session, no
   // controller), from SdkHost
   bool providerOnlySource_ = false;
   bool providerWhyOpen_ = false;  // Why? starts collapsed
   // the Demand chart's 60 bars, oldest first (BuildCharts)
   std::vector<winrt::Microsoft::UI::Xaml::Shapes::Rectangle> demandBars_;
-  PointsBreakdown accountPoints_;
+  // the account points (owner, 2026-12-08, through the coordinator: account
+  // points join the earnings work in the sdk): the sdk's controller reads,
+  // sums and keeps them, a failed reload keeping the figures shown; its
+  // listener's subscription; and its last snapshot
+  std::optional<urnet::AccountPointsViewController> accountPointsVc_;
+  std::optional<urnet::Sub> accountPointsSub_;
+  urnet::AccountPointsSnapshot accountPoints_{};
   std::optional<urnet::ReliabilityWindow> reliability_;
 
   std::optional<SnWalletInfo> snWallet_;
   Fetch walletState_ = Fetch::Loading;
+  // From the wallet read's GET /sn/wallet answer (ApplyWalletPayout): a wallet
+  // connected without a signed payout consent can be disconnected
+  // (urnet::snWalletDisconnectable), and no wallet at all is attached, so
+  // nothing can be paid out (!urnet::snWalletHasWallet). Both false until a
+  // read answers, and after a failed one.
+  bool walletDisconnectable_ = false;
+  bool walletNone_ = false;
+  // the Disconnect wallet dialog while it shows
+  std::shared_ptr<urnw::WalletDisconnectSheet> disconnectSheet_;
+  // how a disconnect ended, once the dialog closed or its late answer came:
+  // the card reads the wallet again
+  void ApplyDisconnectOutcome(urnw::walletdisconnect::Outcome outcome);
   bool connectingWallet_ = false;
   bool manualPanelOpen_ = false;
   bool manualAddressOk_ = false;
@@ -607,14 +667,42 @@ class WalletPage {
   std::vector<EpochRow> epochs_;
   Fetch epochsState_ = Fetch::Loading;
   std::vector<EpochClaim> claims_;
-  int64_t totalClaimableRao_ = 0;
+  // the v1 claims total: unknown until a claims read answers since the
+  // coldkey was attached (the sdk's SnClaimsTotal), drawn "-", never 0; a
+  // failed read keeps it, and its claims (ApplyClaims)
+  urnet::SnClaimsTotal claimsTotal_{};
   Fetch claimsState_ = Fetch::Loading;
   std::optional<snpayout::EpochSchedule> schedule_;
   std::optional<GasKeyInfo> gas_;
   bool chainSynced_ = false;
-  // settlement v2: the read, and the accounts it answered with
+  // settlement v2: the read, the accounts it answered with, and the pools it
+  // could not read (capture the flag's or the provider pool's), each shown as
+  // unavailable beside the others
   snpayout::LedgerFetch v2Fetch_ = snpayout::LedgerFetch::Loading;
   std::vector<snpayout::LedgerAccount> v2Accounts_;
+  std::vector<snpayout::UnavailablePool> v2Unavailable_;
+  // the v2 claim in flight, the session's rather than its dialog's: its
+  // progress, which a dialog shows while it is up, and the ticket its Done
+  // carries; only its Done and a sign-out end it
+  snpayout::LedgerClaimInFlight v2Claim_;
+  // the v1 claim in flight, the same way
+  snpayout::ClaimInFlight<ClaimAlphaProgress> v1Claim_;
+  // the reads of the v1 claims, the v2 accounts and the gas balance, each kind
+  // numbered as its reads start: an older read's answer never replaces a newer
+  // one's, and Claim of a kind waits after its claim's Done for a read that
+  // started after it (snpayout::ClaimReads)
+  snpayout::ClaimReads v1Reads_;
+  snpayout::ClaimReads v2Reads_;
+  snpayout::ClaimReads gasReads_;
+  // capture the flag: the wins not claimed yet, newest first, as the newest
+  // read's good answer gave them (none from a sign-out until the next good
+  // read), and the reads' numbers
+  snpayout::CtfWinsLines ctfWins_;
+  // the wins' reads after a v2 claim that paid an account, and the one-shot
+  // timer of the wait for the next one (ReadCtfWinsAfterClaim, a new timer
+  // each wait)
+  snpayout::CtfWinsReadsAfterClaim ctfWinsAfterClaim_;
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer ctfWinsTimer_{nullptr};
   // the payout consent: the read (Idle until a session asks for it), the
   // consent it answered with (none before an answer and after a failed read),
   // and whether a signing is out (the challenge, the wallet, the submission)
@@ -667,20 +755,6 @@ class WalletPage {
   std::shared_ptr<urnw::ClaimAlphaSheet> claimSheet_;
   std::shared_ptr<urnw::ClaimLedgerSheet> v2ClaimSheet_;
 
-  // the Solana payout wallet: the view last committed from the three reads, and
-  // the load whose answers are still coming in
-  solana::LegacyCommitted legacy_;
-  solana::LegacyLoad legacyLoad_;
-  uint32_t legacyGeneration_ = 0;
-  // a payout switch or a removal is out: every door to another Solana write is
-  // shut (SetLegacyBusy)
-  bool legacyBusy_ = false;
-  Flow legacyFlow_;  // the payout read and switch after a link
-  Flow removeFlow_;  // the removal, on its own flow: a link must never drop its answer
-  // a removal that landed, until the reload after it commits
-  std::optional<solana::PayoutRemoval> payoutRemoval_;
-  std::shared_ptr<urnw::ConnectSolanaWalletSheet> solanaSheet_;
-
   struct PointsStatTile {
     winrt::Microsoft::UI::Xaml::Controls::TextBlock value{nullptr};
     winrt::Microsoft::UI::Xaml::Controls::Border chip{nullptr};
@@ -690,11 +764,12 @@ class WalletPage {
   void InitializePointsBoard();  // wires the switch, the sort bar, the scroll, retry
   void ApplyPointsBoardStrings();
   void BuildPointsNetworkHost();  // pane C's block, built in code (rebuilt on strings)
-  // Opens the controller on the current device (or shows why it cannot);
-  // safe to call on every look: a controller on a device that is still the
-  // device is kept.
+  // Opens the controller on the session's Api, one per sign-in (or shows why
+  // it cannot); safe to call on every look: an open controller is kept. It
+  // needs no device, which this app holds only while a session is attached,
+  // so the board and both name switches work from sign-in.
   void EnsurePointsBoard();
-  void ClosePointsBoard(bool deviceAlive);
+  void ClosePointsBoard();
   // Mirrors the controller into the page: rows (value-compared, so a no-op
   // event does not re-render the table), sort, loading, end, error, `me`.
   void ReadPointsBoard();
@@ -724,8 +799,10 @@ class WalletPage {
   void SetPointsToggle(bool isPublic);
   // both name switches from pointsPublic_ and settingPointsPublic_
   void SyncNameSwitches();
-  void ApplyPointsPublicResult(uint32_t generation, bool ok, bool requested,
-                               std::string const& serverError);
+  // the api's answer to a SetPublic, after the controller's state changed:
+  // the Protocol board's rows are read again on success, the error shown
+  // otherwise
+  void ApplyPointsPublicResult(bool ok, std::string const& serverError);
   void SaveEmojiTag(std::string tag, std::function<void(std::string)> done);
   void SettlePointsBoardPreview();
 
@@ -734,7 +811,6 @@ class WalletPage {
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   std::optional<urnet::PointsLeaderboardViewController> pointsVc_;
   std::optional<urnet::Sub> pointsSub_;
-  uint64_t pointsVcDevice_ = 0;  // the device handle the controller was opened on
   Board board_ = Board::Protocol;
   bool pointsBoardShowing_ = false;  // board_ is Points
   // the Protocol board: built with the page, after alive_
@@ -779,18 +855,14 @@ class WalletPage {
   bool applyingPointsSlider_ = false;  // ECHO GUARD on the slider's value
   bool pointsSeekPending_ = false;     // a seek's window is on its way: scroll to its first row when it lands
   std::optional<PointsRow> pointsMe_;
-  bool pointsPublic_ = false;  // this network's opt-in, from `me`, updated locally on toggle
-  std::string emojiTag_;       // this network's tag, from `me`, updated locally on save
+  // this network's opt-in and tag as the controller's `me` has them (it holds
+  // a change from the tap until a page asked after it lands, and puts the
+  // server's value back on failure), and the controller's busy states
+  bool pointsPublic_ = false;
+  std::string emojiTag_;
   bool settingPointsPublic_ = false;
   bool applyingPointsToggle_ = false;  // ECHO GUARD on the opt-in switch
   bool savingEmojiTag_ = false;
-  // after a local toggle or save, `me` from an older in-flight page could
-  // briefly disagree with what the user just did; the local values win until
-  // a response newer than the edit lands
-  uint64_t ownFlagsClock_ = 0;
-  uint64_t ownFlagsEditedAt_ = 0;
-  uint64_t ownFlagsAppliedAt_ = 0;
-  Flow pointsPublicFlow_;
   std::shared_ptr<urnw::EmojiTagSheet> emojiSheet_;
   // the Top 200 sign sheet while it is open
   std::shared_ptr<urnw::Top200SignSheet> top200SignSheet_;

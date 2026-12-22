@@ -35,6 +35,7 @@
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 
 #include "ApiKeysPresentation.h"
+#include "StillWorkingLine.h"  // "Still working" under the create's ring
 
 namespace winrt::URnetwork::implementation {
 struct MainWindow;
@@ -92,6 +93,9 @@ class ApiKeyCreateSheet : public std::enable_shared_from_this<ApiKeyCreateSheet>
   winrt::Microsoft::UI::Xaml::Controls::StackPanel namePanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBox nameBox_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::ProgressRing ring_{nullptr};
+  // "Still working" under the ring while the create runs past the setting's
+  // while (owner decision 8)
+  StillWorkingLine stillWorking_;
   winrt::Microsoft::UI::Xaml::Controls::TextBlock failedText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel createdPanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock keyText_{nullptr};

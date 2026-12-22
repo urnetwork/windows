@@ -84,12 +84,13 @@ func TestHiddenTunnelHealthRejectsTheLocationReadAsConnecting(t *testing.T) {
 // connection under the location rule.
 func TestHiddenTunnelHealthRejectsIgnoringTheFailedVerdict(t *testing.T) {
 	requireHiddenTunnelHealthFailure(t,
-		"      if (in.windowFailed && !proven_) return state_ = State::Failed;\n", "",
+		"    if (in.windowFailed && !connected_) return state_ = State::Failed;\n", "",
 		"the SDK's failed verdict stands while hidden, not connected")
 }
 
 // ReadStats marks a status from the location alone, clears the mark in the
-// rpc-only and service-down clamps, and folds it into the tracker.
+// rpc-only and service-down clamps, and folds it into the tracker with the
+// presented controller's display state.
 func TestHiddenTunnelHealthWiring(t *testing.T) {
 	if !strings.Contains(readCommonSource(t, "Common.vcxproj"), `<ClInclude Include="ConnectionHealth.h" />`) {
 		t.Error("Common.vcxproj does not list ConnectionHealth.h")
@@ -102,7 +103,7 @@ func TestHiddenTunnelHealthWiring(t *testing.T) {
 		`s\.statusFromLocation = s\.connected;`,
 		`s\.connectionStatus = "RPC_ONLY";`, `s\.statusFromLocation = false;`,
 		`s\.connectionStatus = "SERVICE_DOWN";`,
-		`hs\.statusFromLocation = s\.statusFromLocation;`, `healthTracker_\.Update\(hs, nowMillis\)`)
+		`hs\.statusFromLocation = s\.statusFromLocation;`, `healthTracker_\.Update\(hs\)`)
 	down := read[strings.Index(read, `s.connectionStatus = "SERVICE_DOWN";`):]
 	if !strings.Contains(down[:strings.Index(down, "health::Signals hs;")], "s.statusFromLocation = false;") {
 		t.Error("ReadStats' service-down clamp must clear the location mark too")

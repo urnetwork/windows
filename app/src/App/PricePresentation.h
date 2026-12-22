@@ -32,6 +32,11 @@ struct PriceTierView {
   double yearly = 40.0;
   double monthly = 5.0;
   std::string currency = "USD";
+  // The free trial the yearly plan starts with, in days: the server's, from
+  // the Stripe prices as the sdk reads them (urnet::stripeYearlyTrialDays).
+  // 0, no trial and no trial words, until they answer and when they state
+  // none: the app keeps no trial number of its own.
+  int64_t yearlyTrialDays = 0;
 };
 
 // urnet_compute_price_equivalent's answer, as the cards need it.

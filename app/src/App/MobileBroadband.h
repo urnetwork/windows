@@ -25,7 +25,7 @@ netcountry::Reading ReadNetworkCountry();
 
 // NotifyRouteChange2 and NotifyIpInterfaceChange, both families, for as long as
 // this lives. `sink` runs on system threads: for a change to a default route
-// (the tun's capture routes come and go in bursts of 31 at every bring-up and
+// (the tun's capture routes come and go in bursts at every bring-up and
 // teardown, and say nothing about the network) and for every interface change.
 // It must only record (NetworkCountryWatch::NetworkEventSink). A registration
 // that fails is logged and leaves the other one working.

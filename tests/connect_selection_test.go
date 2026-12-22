@@ -28,7 +28,8 @@ func TestConnectSelectionIsReadOnTheWorker(t *testing.T) {
 		t.Error("ConnectPage::OnConnectToggle: the press and the gate's second ask must both connect through ConnectSelected")
 	}
 	quitRequireSequence(t, "ConnectPage::OnConnectToggle's gate", toggle,
-		`AdmitStartConnect\("connect button", \[retry\] \{`, `if \(retry\) Sdk\(\)\.Disconnect\(\);`,
+		`AdmitStartConnect\(retry \? urnet::ConnectGestureRetry : urnet::ConnectGestureConnectButton,\s*"connect button", \[retry\] \{`,
+		`if \(retry\) Sdk\(\)\.Disconnect\(\);`,
 		`Sdk\(\)\.ConnectSelected\(\);`, `connectStatus_ = ConnectStatus::Connecting;`)
 	if optimistic := strings.Index(toggle, "connectStatus_ = ConnectStatus::Connecting;"); optimistic < 0 ||
 		!strings.Contains(toggle[optimistic:], "Sdk().ConnectSelected();") {
@@ -45,7 +46,8 @@ func TestConnectSelectionIsReadOnTheWorker(t *testing.T) {
 	host := stripComments(readAppSource(t, "SdkHost.cpp"))
 	entry := functionBody(host, "void SdkHost::ConnectSelected(")
 	quitRequireSequence(t, "SdkHost::ConnectSelected", entry,
-		regexp.QuoteMeta(`AdmitStartConnect("connect (selection)", [this] { ConnectSelected(); })`),
+		regexp.QuoteMeta(`AdmitStartConnect(urnet::ConnectGestureConnectButton, "connect (selection)",`)+`\s*`+
+			regexp.QuoteMeta(`[this] { ConnectSelected(); })`),
 		regexp.QuoteMeta("HasSession() ? ConnectKind::Selected : ConnectKind::BestAvailable"),
 		regexp.QuoteMeta("RequestSession(std::move(r));"))
 	locked := functionBody(host, "void SdkHost::ConnectLocked(")

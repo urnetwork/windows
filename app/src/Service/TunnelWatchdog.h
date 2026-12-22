@@ -20,7 +20,7 @@
 //     index, so `changed` was false and the one handler that existed never ran.
 //   * The SDK was never told the network moved, so its transports died on
 //     timeouts against an epoch nothing rebased.
-//   * The 31 capture routes stayed installed and the WFP policy stayed in its
+//   * The capture routes stayed installed and the WFP policy stayed in its
 //     Connected state — which blocks every non-tun path — over a tunnel whose
 //     transports were dead.
 //
@@ -40,13 +40,13 @@
 // WHY THE DECISION IS A PURE FUNCTION IN A HEADER
 //
 // The I/O cannot be tested on this box: it needs an elevated service, a wintun
-// adapter, 31 routes, 47 filters and a network you can physically unplug. The
-// DECISION can be, and it is the part that must never be wrong — a false
-// positive tears down a working VPN, a false negative leaves the owner with no
-// internet. So Evaluate() reads a struct and a clock and returns a verdict,
-// exactly as ConnectionHealth::Tracker, DecideConsoleStop and the NetPolicy
-// table already do. It lives in DeadTunnelVerdict.h, with no Windows or SDK
-// header, so tools/dead-tunnel-verdict-tests.cpp runs it on any host, and
+// adapter, its capture routes, 47 filters and a network you can physically
+// unplug. The DECISION can be, and it is the part that must never be wrong — a
+// false positive tears down a working VPN, a false negative leaves the owner
+// with no internet. So Evaluate() reads a struct and a clock and returns a
+// verdict, exactly as ConnectionHealth::Tracker, DecideConsoleStop and the
+// NetPolicy table already do. It lives in DeadTunnelVerdict.h, with no Windows
+// or SDK header, so tools/dead-tunnel-verdict-tests.cpp runs it on any host, and
 // `urnetworkd selftest` pins the whole table on this one.
 //
 // ---------------------------------------------------------------------------
@@ -58,6 +58,15 @@
 // state, so the two traffic rules hold (OutOfBalanceHold, DeadTunnelVerdict.h),
 // the capture stays, the app's banner and tray notice tell the user, and their
 // Disconnect is the way out.
+//
+// THE SAME FOR A DEVICE THE CLIENT LIMIT HOLDS (owner, 2026-11-08). The platform
+// closed this device for its network's concurrent client limit, and the sdk holds
+// it off the platform for 15 to 20 minutes, so its tunnel cannot carry either. A
+// stop there let the traffic out and handed the session to a new device (the
+// provider-only device the app reconciles after the drop, or the next Connect)
+// that dialed the platform at once, past the hold: a retry storm against the
+// limit. So the traffic rules hold for it too (ClientLimitHold), the app's notice
+// says what to do (upgrade, or free a slot), and Disconnect is the user's.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -173,9 +182,18 @@ struct WatchdogChannel {
   // status is never paired with another sample's generation (BalanceReading).
   BalanceReading balance;
 
+  // The device's client limit hold as the sampler last could read it, guarded
+  // by `mutex` (ClientLimitReading).
+  ClientLimitReading clientLimit;
+
   // the network-change coalescers, on the settings' window, guarded by `mutex`
   NotifyCoalescer coalescer;
   NotifyCoalescer qualityCoalescer;
+
+  // EgressMonitor's last reading of whether there is any network: 1 a
+  // network, 0 none, -1 not read yet. The sampler tells the device
+  // (OfflineReport).
+  std::atomic<int> networkAvailable{-1};
 
   // WHAT THE FAILSAFE DOES, AND IT LIVES HERE RATHER THAN ON THE WATCHDOG.
   // Guarded by `mutex`; cleared by Stop() and Cancel().
@@ -247,6 +265,12 @@ class TunnelWatchdog {
   // Like NoteNetworkEvent, this records work for the SDK sampler thread.
   void NoteNetworkQualityEvent();
 
+  // EgressMonitor's reading of whether there is any network. Like the two
+  // above it only records, for the sampler, which tells the device. Kept on
+  // the watchdog too, so a session started after the monitor's first reading
+  // starts from it.
+  void NoteNetworkAvailable(bool available);
+
   // "A countdown is running right now", for TunnelStatus::failsafe_armed. Read
   // from the RPC thread while a connect may be wedged holding the session lock,
   // so it is an atomic and not a call into anything.
@@ -279,6 +303,9 @@ class TunnelWatchdog {
   // teardown.
   std::mutex stateMutex_;
   std::shared_ptr<WatchdogChannel> channel_;
+  // the monitor's last reading of the network (NoteNetworkAvailable): 1, 0, or
+  // -1 before the first
+  int networkAvailable_ = -1;
   // Emits every real destination rebuild (including same-location Reconnect)
   // and every readiness transition. The callback captures only a weak channel,
   // never this object; Stop unsubscribes before the DeviceLocal is closed.

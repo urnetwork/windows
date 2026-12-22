@@ -2,10 +2,12 @@
 // K3, K4, K6, K7, K9, N7, O8): the ring geometry a provider dot is drawn with
 // (App/ExtenderRingGeometry.h), the status mapping, settings form, QR
 // placement and import decision the panel and the sheets act on, the provider
-// extender row's reading and its switch guess, and which statistics sections
-// the Earnings page shows (App/ExtenderPresentation.h), and a build+encode of
-// the vendored Nayuki encoder the share screen renders with — run against the
-// SAME sources the app compiles, on any host with a C++20 compiler.
+// extender row's reading and its switch guess, the router port mapping
+// switch's status line, which statistics sections the Earnings page shows and
+// the always use extenders switch (App/ExtenderPresentation.h), and a
+// build+encode of the vendored Nayuki encoder the share screen renders with —
+// run against the SAME sources the app compiles, on any host with a C++20
+// compiler.
 //
 // The WinUI halves (ExtenderPanel, ExtenderSheets, the ConnectCanvas drawing,
 // the IpFamilyStatusRow, the two extender rows and the statistics groups)
@@ -20,6 +22,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <format>
 #include <fstream>
 #include <functional>
 #include <iostream>
@@ -486,6 +489,72 @@ void PanelModelTests() {
     ExtenderStatusView recoloured = status;
     recoloured.extenders[0].colorHex = "ffffff";
     Check(a != ExtenderPanelModelFor(recoloured), "so is a colour");
+  }
+  {
+    TEST_CASE("theAlwaysUseExtendersFieldsAreChangesTheFeedPushes");
+    // SdkHost drops a repeat on the view's comparison, so the setting and the
+    // reachability must be part of it or a change of either never reaches
+    // the switch
+    ExtenderStatusView on = status;
+    on.alwaysUseExtenders = true;
+    Check(on != status, "the setting turning on is a change");
+    ExtenderStatusView unreachable = on;
+    unreachable.noExtenderReachable = true;
+    Check(unreachable != on, "no extender reachable is a change");
+    Check(ExtenderPanelModelFor(unreachable).noExtenderReachable, "the model carries it");
+    Check(ExtenderPanelModelFor(unreachable) != ExtenderPanelModelFor(on),
+          "and redraws for it");
+  }
+}
+
+// ---- ExtenderPresentation.h: the always use extenders switch ----------------
+
+void AlwaysUseExtendersTests() {
+  const AlwaysUseExtendersToggle none;
+  {
+    TEST_CASE("theSwitchIsOffUntilTheSettingIsRead");
+    Check(!none.on, "off");
+    Check(!none.held, "nothing held");
+  }
+  {
+    TEST_CASE("theSettingIsShownWithOrWithoutASession");
+    // the session's device's answer, or with no session the account's saved
+    // setting: either way the switch shows it and can be flipped
+    Check(none.Seeded(true).on, "on");
+    Check(!none.Seeded(true).Seeded(false).on, "a session's end shows the saved setting");
+    Check(none.Seeded(false).Tapped(true).on, "flipped with no session");
+  }
+  {
+    TEST_CASE("withNothingHeldEachStatusIsShown");
+    const auto followed = none.Seeded(false).WithStatus(false).WithStatus(true);
+    Check(followed.on, "on with the status");
+    Check(!followed.WithStatus(false).on, "and off with the next");
+  }
+  {
+    TEST_CASE("aQueuedWriteHoldsOverTheLastKnownStatus");
+    // a remote out of contact answers with the queued write while its status
+    // is the last one it knew
+    const auto seeded = none.Seeded(true);
+    Check(seeded.WithStatus(false).on, "the older status does not turn it off");
+    const auto agreed = seeded.WithStatus(false).WithStatus(true);
+    Check(agreed.on && !agreed.held, "an agreeing status releases it");
+    Check(!agreed.WithStatus(false).on, "and statuses are followed again");
+  }
+  {
+    TEST_CASE("aStatusFromBeforeATapDoesNotTurnTheSwitchBack");
+    const auto tapped = none.Seeded(false).WithStatus(false).Tapped(true);
+    Check(tapped.on, "shown at once");
+    Check(tapped.WithStatus(false).on, "the status in flight is older");
+    Check(!tapped.WithStatus(true).held, "the device's agreeing status releases it");
+    Check(!tapped.Tapped(false).WithStatus(true).on, "the latest tap wins");
+  }
+  {
+    TEST_CASE("noExtenderReachableShowsOnlyWithTheSwitchOn");
+    Check(none.Seeded(true).NoExtenderReachableShown(true), "on and unreachable");
+    Check(!none.Seeded(true).NoExtenderReachableShown(false), "not while extenders answer");
+    Check(!none.Seeded(true).Tapped(false).NoExtenderReachableShown(true),
+          "turned off, the line goes at once");
+    Check(!none.NoExtenderReachableShown(true), "never with the switch off");
   }
 }
 
@@ -1197,8 +1266,13 @@ void ProvideRowTests() {
 // Every field of urnet::ExtenderProvideStatus (urnetwork_sdk.hpp), by the SDK's
 // names and types. ExtenderProvideStatusViewOf reads the same names in SdkHost,
 // so a rename breaks the app build there; here the struct pins which of the
-// twenty-six the view reads, and that the eighteen it leaves alone change
-// nothing.
+// thirty-five the view reads, and that the twenty-four it leaves alone change
+// nothing. Of the router port mapping's own reading (PortMapping and the eight
+// after it, connect EXTENDER.md S10) the view reads the state and the two texts
+// an app may show, PortMappingMethodName and PortMappingPorts, and never
+// PortMappingError or PortMappingExternalIp: the router's words can name an
+// address. None of it is the switch: the switch is the setting, read beside the
+// status.
 struct FullStatus {
   bool Supported{};
   std::string State{};
@@ -1225,6 +1299,15 @@ struct FullStatus {
   int64_t LastPeerPingTime{};
   int64_t LimitedBySubnetsCount{};
   int64_t LimitedBySourceCount{};
+  std::string PortMapping{};
+  std::string PortMappingMethod{};
+  std::string PortMappingExternalIp{};
+  int64_t PortMappingTcpPort{};
+  int64_t PortMappingUdpPort{};
+  int64_t PortMappingDnsPort{};
+  std::string PortMappingError{};
+  std::string PortMappingMethodName{};
+  std::string PortMappingPorts{};
   int64_t ConnectionCount{};
 };
 
@@ -1239,10 +1322,11 @@ FullStatus BaseStatus() {
 }
 
 ExtenderProvideStatusView ViewOf(const FullStatus& status, bool setting = true,
-                                 bool measurements = true) {
+                                 bool measurements = true, bool portMapping = false) {
   return ExtenderProvideStatusViewOf(std::optional<FullStatus>(status),
                                      [setting] { return setting; },
-                                     [measurements] { return measurements; });
+                                     [measurements] { return measurements; },
+                                     [portMapping] { return portMapping; });
 }
 
 void ProvideStatusViewTests() {
@@ -1268,9 +1352,57 @@ void ProvideStatusViewTests() {
     noisy.LastPeerPingTime = 1757800000002;
     noisy.LimitedBySubnetsCount = 3;
     noisy.LimitedBySourceCount = 4;
+    noisy.PortMappingMethod = "pcp";
+    noisy.PortMappingExternalIp = "198.51.100.7";
+    noisy.PortMappingTcpPort = 443;
+    noisy.PortMappingUdpPort = 443;
+    noisy.PortMappingDnsPort = 4053;
+    noisy.PortMappingError = "udp 4053: 192.168.1.1 refused the mapping";
     noisy.ConnectionCount = 12;
     Check(ViewOf(noisy) == base,
-          "the eighteen fields the view leaves alone change nothing");
+          "the twenty-four fields the view leaves alone change nothing");
+    // a mapped router does not turn the switch on: the switch is the setting
+    FullStatus mapped = BaseStatus();
+    mapped.PortMapping = kExtenderPortMappingMapped;
+    mapped.PortMappingMethodName = "PCP";
+    mapped.PortMappingPorts = "TCP 443, UDP 443, UDP 4053";
+    Check(!ViewOf(mapped).provideExtenderPortMapping,
+          "the router port mapping's state is not the port mapping switch");
+  }
+  {
+    TEST_CASE("readsThePortMappingsStateAndTextsNeverItsError");
+    FullStatus mapped = BaseStatus();
+    mapped.PortMapping = kExtenderPortMappingMapped;
+    mapped.PortMappingMethod = "natpmp";
+    mapped.PortMappingMethodName = "NAT-PMP";
+    mapped.PortMappingPorts = "TCP 40443\xE2\x86\x92" "443, UDP 4053";
+    mapped.PortMappingExternalIp = "198.51.100.7";
+    mapped.PortMappingError = "udp 443: 192.168.1.1 answered 718 ConflictInMappingEntry";
+    const ExtenderProvideStatusView view = ViewOf(mapped);
+    CheckEq("mapped", view.portMapping, "the state comes across as the sdk's token");
+    CheckEq("NAT-PMP", view.portMappingMethodName, "the method comes across as its name");
+    CheckEq("TCP 40443\xE2\x86\x92" "443, UDP 4053", view.portMappingPorts,
+            "the ports text comes across as it is, its arrow and all");
+    // the router's words and its address reach no field of the view
+    FullStatus quiet = mapped;
+    quiet.PortMappingExternalIp.clear();
+    quiet.PortMappingError.clear();
+    Check(ViewOf(quiet) == view, "the router's error and external address change nothing");
+    for (const std::string& field :
+         {view.state, view.errorCase, view.reason, view.portMapping, view.portMappingMethodName,
+          view.portMappingPorts}) {
+      Check(field.find("192.168.1.1") == std::string::npos &&
+                field.find("198.51.100.7") == std::string::npos &&
+                field.find("ConflictInMappingEntry") == std::string::npos,
+            "no field of the view carries the router's words or an address it names");
+    }
+    // nothing of it is read off a role the device does not report
+    FullStatus unsupported = mapped;
+    unsupported.Supported = false;
+    const ExtenderProvideStatusView hidden = ViewOf(unsupported);
+    Check(hidden.portMapping.empty() && hidden.portMappingMethodName.empty() &&
+              hidden.portMappingPorts.empty(),
+          "an unsupported role reads no port mapping state");
   }
   {
     TEST_CASE("eachReadFieldMovesTheView");
@@ -1287,6 +1419,9 @@ void ProvideStatusViewTests() {
         {"ActivatedV6", [](FullStatus& s) { s.ActivatedV6 = true; }},
         {"LastActivationRefused", [](FullStatus& s) { s.LastActivationRefused = true; }},
         {"Enabled", [](FullStatus& s) { s.Enabled = false; }},
+        {"PortMapping", [](FullStatus& s) { s.PortMapping = kExtenderPortMappingFailed; }},
+        {"PortMappingMethodName", [](FullStatus& s) { s.PortMappingMethodName = "UPnP"; }},
+        {"PortMappingPorts", [](FullStatus& s) { s.PortMappingPorts = "TCP 443"; }},
     };
     for (const Flip& flip : flips) {
       FullStatus status = BaseStatus();
@@ -1297,6 +1432,8 @@ void ProvideStatusViewTests() {
     Check(ViewOf(BaseStatus(), false) != base, "the setting alone is a change");
     Check(ViewOf(BaseStatus(), true, false) != base,
           "the measurements setting alone is a change");
+    Check(ViewOf(BaseStatus(), true, true, true) != base,
+          "the port mapping setting alone is a change");
     // Supported alone: a device that starts reporting the role with its setting
     // off differs from the unsupported view in nothing else, and the feed must
     // still publish it, or the row would stay hidden
@@ -1305,7 +1442,7 @@ void ProvideStatusViewTests() {
     offStatus.State = kExtenderProvideStateOff;
     Check(ViewOf(offStatus, false) !=
               ExtenderProvideStatusViewOf(std::optional<FullStatus>(), [] { return false; },
-                                          [] { return true; }),
+                                          [] { return true; }, [] { return false; }),
           "Supported alone is a change the feed publishes");
 
     // and each lands where the row reads it
@@ -1341,6 +1478,10 @@ void ProvideStatusViewTests() {
     measurementsWritable.measurementsServiceWritable = true;
     Check(measurementsWritable != writable,
           "whether the service writes the measurements setting alone is a change");
+    ExtenderProvideStatusView portMappingWritable = measurementsWritable;
+    portMappingWritable.portMappingServiceWritable = true;
+    Check(portMappingWritable != measurementsWritable,
+          "whether the service writes the port mapping setting alone is a change");
   }
   {
     TEST_CASE("aHiddenRowReadsNoSetting");
@@ -1350,16 +1491,18 @@ void ProvideStatusViewTests() {
       return true;
     };
     const ExtenderProvideStatusView none =
-        ExtenderProvideStatusViewOf(std::optional<FullStatus>(), counting, counting);
+        ExtenderProvideStatusViewOf(std::optional<FullStatus>(), counting, counting, counting);
     Check(!ExtenderProvideRowModelFor(none).visible, "no status is hidden");
     FullStatus unsupported = BaseStatus();
     unsupported.Supported = false;
-    const ExtenderProvideStatusView hidden =
-        ExtenderProvideStatusViewOf(std::optional<FullStatus>(unsupported), counting, counting);
+    const ExtenderProvideStatusView hidden = ExtenderProvideStatusViewOf(
+        std::optional<FullStatus>(unsupported), counting, counting, counting);
     Check(!ExtenderProvideRowModelFor(hidden).visible, "an unsupported status is hidden");
-    CheckEq(0, reads, "and neither asks the device for either setting");
+    CheckEq(0, reads, "and neither asks the device for any setting");
+    Check(!hidden.provideExtenderPortMapping, "and the port mapping setting reads off");
     int supportedReads = 0;
     int measurementsReads = 0;
+    int portMappingReads = 0;
     const ExtenderProvideStatusView shown = ExtenderProvideStatusViewOf(
         std::optional<FullStatus>(BaseStatus()),
         [&supportedReads] {
@@ -1369,11 +1512,17 @@ void ProvideStatusViewTests() {
         [&measurementsReads] {
           ++measurementsReads;
           return false;
+        },
+        [&portMappingReads] {
+          ++portMappingReads;
+          return true;
         });
     CheckEq(1, supportedReads, "a row that shows reads the setting once");
     Check(!shown.provideExtender, "and its switch is that setting");
     CheckEq(1, measurementsReads, "and the measurements setting once");
     Check(!shown.measurementsEnabled, "which the speed tests switch shows");
+    CheckEq(1, portMappingReads, "and the port mapping setting once");
+    Check(shown.provideExtenderPortMapping, "which the port mapping switch shows");
   }
 }
 
@@ -1618,6 +1767,396 @@ void SpeedTestsWriteRouteTests() {
   }
 }
 
+// ---- ExtenderPresentation.h: the router port mapping switch -----------------
+
+// The provider-only statuses a service can send, from one too old to take any
+// switch's write to one that takes all three, and one that takes the port
+// mapping switch's write without the speed tests switch's, which no service
+// sends: it pins that the switch never shows without the speed tests switch.
+struct PortMappingStatuses {
+  ExtenderProvideStatusView session;
+  ExtenderProvideStatusView older;
+  ExtenderProvideStatusView extenderOnly;
+  ExtenderProvideStatusView speedTestsOnly;
+  ExtenderProvideStatusView portMappingOnly;
+  ExtenderProvideStatusView writable;
+};
+
+PortMappingStatuses PortMappingStatusesFor() {
+  PortMappingStatuses statuses;
+  statuses.session = ProvideStatus(kExtenderProvideStateActive);
+  statuses.older = statuses.session;
+  statuses.older.providerOnly = true;
+  statuses.extenderOnly = statuses.older;
+  statuses.extenderOnly.serviceWritable = true;
+  statuses.speedTestsOnly = statuses.extenderOnly;
+  statuses.speedTestsOnly.measurementsServiceWritable = true;
+  statuses.portMappingOnly = statuses.extenderOnly;
+  statuses.portMappingOnly.portMappingServiceWritable = true;
+  statuses.writable = statuses.speedTestsOnly;
+  statuses.writable.portMappingServiceWritable = true;
+  return statuses;
+}
+
+void PortMappingRowTests() {
+  const PortMappingStatuses s = PortMappingStatusesFor();
+  {
+    TEST_CASE("theStoreHasItsTitleAndDescription");
+    for (const char* key : {"extender_port_mapping", "extender_port_mapping_description"}) {
+      const auto found = EnglishStore().find(key);
+      Check(found != EnglishStore().end(), std::string("the store carries ") + key);
+      if (found == EnglishStore().end()) continue;
+      Check(!found->second.empty() && found->second.find('{') == std::string::npos,
+            std::string(key) + " is whole text, with no placeholder");
+    }
+  }
+  {
+    TEST_CASE("offByDefault");
+    Check(!ExtenderProvideStatusView{}.provideExtenderPortMapping,
+          "the view starts with the setting off, as the sdk's on every app");
+    Check(!PortMappingRowModel{}.on, "and so does the row");
+    Check(!PortMappingRowModelFor(s.writable).on,
+          "a status read with the setting at its default reads off");
+  }
+  {
+    TEST_CASE("hiddenWithoutTheRole");
+    Check(!PortMappingRowModelFor(ExtenderProvideStatusView{}).visible, "no status: hidden");
+    ExtenderProvideStatusView unsupported = s.session;
+    unsupported.supported = false;
+    Check(!PortMappingRowModelFor(unsupported).visible, "an unsupported role: hidden");
+  }
+  {
+    TEST_CASE("underTheSpeedTestsSwitch");
+    Check(PortMappingRowModelFor(s.session).visible, "a session's status shows it");
+    for (bool extenderOn : {false, true}) {
+      ExtenderProvideStatusView view = s.session;
+      view.provideExtender = extenderOn;
+      view.state = extenderOn ? kExtenderProvideStateActive : kExtenderProvideStateOff;
+      Check(PortMappingRowModelFor(view).visible,
+            "it shows whether or not the Extender switch is on: the setting still applies");
+    }
+    // only where the speed tests switch shows, never without it
+    for (const ExtenderProvideStatusView& view :
+         {s.session, s.older, s.extenderOnly, s.speedTestsOnly, s.portMappingOnly, s.writable,
+          ExtenderProvideStatusView{}}) {
+      if (PortMappingRowModelFor(view).visible) {
+        Check(SpeedTestsRowModelFor(view).visible,
+              "the port mapping switch never shows without the speed tests switch");
+        Check(ExtenderProvideRowModelFor(view).switchVisible,
+              "nor without the Extender switch");
+      }
+    }
+  }
+  {
+    TEST_CASE("theProviderOnlyStatusNeedsTheServicesSay");
+    Check(!PortMappingRowModelFor(s.older).visible, "an older service's status: hidden");
+    Check(!PortMappingRowModelFor(s.extenderOnly).visible,
+          "a service that takes only the Extender switch's write: hidden");
+    Check(!PortMappingRowModelFor(s.speedTestsOnly).visible,
+          "a service that takes the other switches' writes but not this one: hidden");
+    Check(PortMappingRowModelFor(s.writable).visible, "a service that takes all three: shown");
+  }
+  {
+    TEST_CASE("theSwitchIsTheSetting");
+    ExtenderProvideStatusView on = s.session;
+    on.provideExtenderPortMapping = true;
+    Check(PortMappingRowModelFor(on).on, "on reads on");
+    Check(!PortMappingRowModelFor(s.session).on, "off reads off");
+  }
+  {
+    TEST_CASE("itsGuessChangesOnlyTheSetting");
+    const ExtenderProvideStatusView guess = PortMappingGuessFor(s.writable, true);
+    Check(guess.provideExtenderPortMapping, "the guess holds the new position");
+    ExtenderProvideStatusView expected = s.writable;
+    expected.provideExtenderPortMapping = true;
+    Check(guess == expected, "and nothing else");
+    Check(PortMappingRowModelFor(guess).visible, "so the switch just flipped stays shown");
+    Check(!PortMappingGuessFor(guess, false).provideExtenderPortMapping,
+          "and a flip back holds off");
+  }
+  {
+    TEST_CASE("itsGuessDropsTheRolesLastReport");
+    // A changed setting replaces a running role (connect EXTENDER.md S10), so
+    // what the router did for the old one is no longer so: the line goes with
+    // the flip, and the next pushed status brings the new role's.
+    ExtenderProvideStatusView mapped = s.writable;
+    mapped.provideExtenderPortMapping = true;
+    mapped.portMapping = kExtenderPortMappingMapped;
+    mapped.portMappingMethodName = "PCP";
+    mapped.portMappingPorts = "TCP 443, UDP 443, UDP 4053";
+    for (bool on : {false, true}) {
+      const ExtenderProvideStatusView guess = PortMappingGuessFor(mapped, on);
+      Check(guess.portMapping.empty() && guess.portMappingMethodName.empty() &&
+                guess.portMappingPorts.empty(),
+            "a flip drops the role's last port mapping report");
+      Check(PortMappingRowModelFor(guess).statusKey.empty(),
+            "so no line shows until the next pushed status");
+      ExtenderProvideStatusView expected = mapped;
+      expected.provideExtenderPortMapping = on;
+      expected.portMapping.clear();
+      expected.portMappingMethodName.clear();
+      expected.portMappingPorts.clear();
+      Check(guess == expected, "and nothing else of the reading changes");
+    }
+    // the Extender switch's guess starts or stops the role, so it drops it too
+    const ExtenderProvideStatusView extenderGuess = ExtenderProvideGuessFor(mapped, true, true);
+    Check(extenderGuess.portMapping.empty() &&
+              PortMappingRowModelFor(extenderGuess).statusKey.empty(),
+          "flipping the Extender switch drops the port mapping report");
+    // the speed tests switch changes no role: the router still forwards
+    const ExtenderProvideStatusView speedTestsGuess = SpeedTestsGuessFor(mapped, false);
+    Check(speedTestsGuess.portMapping == kExtenderPortMappingMapped &&
+              !PortMappingRowModelFor(speedTestsGuess).statusKey.empty(),
+          "flipping the speed tests switch keeps the port mapping line");
+  }
+  {
+    TEST_CASE("theOtherSwitchesGuessesKeepIt");
+    ExtenderProvideStatusView on = s.writable;
+    on.provideExtenderPortMapping = true;
+    for (bool extenderOn : {false, true}) {
+      const ExtenderProvideStatusView guess = ExtenderProvideGuessFor(on, extenderOn, true);
+      Check(guess.provideExtenderPortMapping,
+            "flipping the Extender switch leaves the port mapping switch where it was");
+      Check(guess.portMappingServiceWritable, "and its writer");
+      Check(PortMappingRowModelFor(guess).visible, "so it stays shown under the guess");
+    }
+    for (bool measurementsOn : {false, true}) {
+      const ExtenderProvideStatusView guess = SpeedTestsGuessFor(on, measurementsOn);
+      Check(guess.provideExtenderPortMapping && PortMappingRowModelFor(guess).visible,
+            "flipping the speed tests switch leaves the port mapping switch where it was");
+    }
+    // and its own guess leaves the speed tests switch where it was
+    ExtenderProvideStatusView speedTestsOff = s.writable;
+    speedTestsOff.measurementsEnabled = false;
+    Check(!PortMappingGuessFor(speedTestsOff, true).measurementsEnabled,
+          "flipping the port mapping switch leaves the speed tests switch where it was");
+  }
+}
+
+void PortMappingWriteRouteTests() {
+  const PortMappingStatuses s = PortMappingStatusesFor();
+  {
+    TEST_CASE("aSessionsDeviceTakesEveryWrite");
+    for (const ExtenderProvideStatusView& shown :
+         {s.session, s.older, s.extenderOnly, s.speedTestsOnly, s.writable,
+          ExtenderProvideStatusView{}}) {
+      Check(PortMappingWriteRouteFor(true, shown) == ExtenderProvideWriteRoute::Device,
+            "with a session the write goes through its device");
+    }
+  }
+  {
+    TEST_CASE("withNoSessionTheServiceTakesItOnlyWhenItSaidSo");
+    Check(PortMappingWriteRouteFor(false, s.writable) == ExtenderProvideWriteRoute::Service,
+          "a service that takes it is written");
+    Check(PortMappingWriteRouteFor(false, s.speedTestsOnly) == ExtenderProvideWriteRoute::None,
+          "a service that takes only the other switches' writes is not");
+    Check(PortMappingWriteRouteFor(false, s.extenderOnly) == ExtenderProvideWriteRoute::None,
+          "a service that takes only the Extender switch's write is not");
+    Check(PortMappingWriteRouteFor(false, s.older) == ExtenderProvideWriteRoute::None,
+          "an older service is not");
+    Check(PortMappingWriteRouteFor(false, s.session) == ExtenderProvideWriteRoute::None,
+          "a session's status left over with no session is not");
+    Check(PortMappingWriteRouteFor(false, ExtenderProvideStatusView{}) ==
+              ExtenderProvideWriteRoute::None,
+          "no status is not");
+    ExtenderProvideStatusView unsupported = s.writable;
+    unsupported.supported = false;
+    Check(PortMappingWriteRouteFor(false, unsupported) == ExtenderProvideWriteRoute::None,
+          "an unsupported role is not");
+  }
+  {
+    TEST_CASE("theServiceIsWrittenExactlyWhereTheSwitchShows");
+    for (const ExtenderProvideStatusView& shown :
+         {s.older, s.extenderOnly, s.speedTestsOnly, s.portMappingOnly, s.writable}) {
+      for (bool supported : {false, true}) {
+        ExtenderProvideStatusView view = shown;
+        view.supported = supported;
+        Check(PortMappingRowModelFor(view).visible ==
+                  (PortMappingWriteRouteFor(false, view) == ExtenderProvideWriteRoute::Service),
+              "the provider-only switch shows exactly when its write goes to the service");
+      }
+    }
+  }
+}
+
+// ---- ExtenderPresentation.h: the router port mapping's status line ----------
+
+// The line as the app composes it (ProvideModeVisual.h PortMappingStatusText),
+// in English: the key through the store, and the mapped line through
+// std::vformat with the sdk's two texts as its {0} and {1}, as urnw::Format
+// fills a translation that may reorder them. Empty for no line.
+std::string PortMappingLine(const PortMappingRowModel& model) {
+  return ComposePortMappingStatusText<std::string>(
+      model, [](const std::string& key) { return EnglishFor(key); },
+      [](const std::string& key, const std::string& ports, const std::string& method) {
+        return std::vformat(EnglishFor(key), std::make_format_args(ports, method));
+      },
+      [](const std::string& utf8) { return utf8; });
+}
+
+// A shown switch, turned on, over a role that reports `state` with the texts.
+ExtenderProvideStatusView PortMappingReport(const char* state, const char* methodName = "",
+                                            const char* ports = "") {
+  ExtenderProvideStatusView view = ProvideStatus(kExtenderProvideStateActive);
+  view.enabled = true;
+  view.provideExtenderPortMapping = true;
+  view.portMapping = state;
+  view.portMappingMethodName = methodName;
+  view.portMappingPorts = ports;
+  return view;
+}
+
+void PortMappingStatusLineTests() {
+  const PortMappingStatuses s = PortMappingStatusesFor();
+  // "TCP 40443→443": the router's port, an arrow, the bound one
+  const std::string moved = "TCP 40443\xE2\x86\x92" "443, UDP 4053";
+  {
+    TEST_CASE("theStoreHasEveryLine");
+    for (const char* key : {"extender_port_mapping_not_needed", "extender_port_mapping_mapping",
+                            "extender_port_mapping_failed"}) {
+      const auto found = EnglishStore().find(key);
+      Check(found != EnglishStore().end(), std::string("the store carries ") + key);
+      if (found == EnglishStore().end()) continue;
+      Check(!found->second.empty() && found->second.find('{') == std::string::npos,
+            std::string(key) + " is whole text, with no placeholder");
+    }
+    const auto mapped = EnglishStore().find("extender_port_mapping_mapped");
+    Check(mapped != EnglishStore().end(), "the store carries extender_port_mapping_mapped");
+    if (mapped != EnglishStore().end()) {
+      Check(mapped->second.find("{0}") != std::string::npos &&
+                mapped->second.find("{1}") != std::string::npos &&
+                mapped->second.find("{}") == std::string::npos,
+            "extender_port_mapping_mapped takes the ports as {0} and the method as {1}");
+    }
+  }
+  {
+    TEST_CASE("eachStateReadsItsLine");
+    CheckEq("Not needed: this device has a public address.",
+            PortMappingLine(PortMappingRowModelFor(PortMappingReport(kExtenderPortMappingNotNeeded))),
+            "not_needed reads extender_port_mapping_not_needed");
+    CheckEq("Asking your router\xE2\x80\xA6",
+            PortMappingLine(PortMappingRowModelFor(PortMappingReport(kExtenderPortMappingMapping))),
+            "mapping reads extender_port_mapping_mapping");
+    CheckEq("Your router didn't open the ports. Trying again later.",
+            PortMappingLine(PortMappingRowModelFor(PortMappingReport(kExtenderPortMappingFailed))),
+            "failed reads extender_port_mapping_failed");
+    CheckEq("Your router forwards TCP 443, UDP 443, UDP 4053 (PCP).",
+            PortMappingLine(PortMappingRowModelFor(PortMappingReport(
+                kExtenderPortMappingMapped, "PCP", "TCP 443, UDP 443, UDP 4053"))),
+            "mapped reads extender_port_mapping_mapped, the ports and then the method");
+    CheckEq("Your router forwards " + moved + " (NAT-PMP).",
+            PortMappingLine(PortMappingRowModelFor(
+                PortMappingReport(kExtenderPortMappingMapped, "NAT-PMP", moved.c_str()))),
+            "a port the router moved reads as the sdk wrote it");
+    const PortMappingRowModel model = PortMappingRowModelFor(
+        PortMappingReport(kExtenderPortMappingMapped, "UPnP", "TCP 443"));
+    CheckEq("extender_port_mapping_mapped", model.statusKey, "the mapped line's key");
+    CheckEq("TCP 443", model.statusPorts, "its {0}, the ports");
+    CheckEq("UPnP", model.statusMethod, "its {1}, the method");
+  }
+  {
+    TEST_CASE("offNoRoleOrAnUnknownStateReadsNoLine");
+    for (const char* state : {kExtenderPortMappingOff, "", "renewing"}) {
+      const PortMappingRowModel model =
+          PortMappingRowModelFor(PortMappingReport(state, "PCP", "TCP 443"));
+      Check(model.statusKey.empty() && PortMappingLine(model).empty(),
+            std::string("no line for the state \"") + state + "\"");
+      Check(model.visible && model.on, "and the switch still shows, on");
+    }
+  }
+  {
+    TEST_CASE("aMappedLineNeedsBothTexts");
+    for (const auto& [method, ports] : std::initializer_list<std::pair<const char*, const char*>>{
+             {"", "TCP 443"}, {"PCP", ""}, {"", ""}}) {
+      const PortMappingRowModel model =
+          PortMappingRowModelFor(PortMappingReport(kExtenderPortMappingMapped, method, ports));
+      Check(model.statusKey.empty() && PortMappingLine(model).empty(),
+            "a mapped status without its method or its ports shows no line, never empty "
+            "parentheses");
+    }
+  }
+  {
+    TEST_CASE("onlyWhileTheSwitchIsOn");
+    for (const char* state : {kExtenderPortMappingNotNeeded, kExtenderPortMappingMapping,
+                              kExtenderPortMappingMapped, kExtenderPortMappingFailed}) {
+      ExtenderProvideStatusView view = PortMappingReport(state, "PCP", "TCP 443");
+      view.provideExtenderPortMapping = false;
+      const PortMappingRowModel model = PortMappingRowModelFor(view);
+      Check(model.visible && !model.on && model.statusKey.empty(),
+            std::string("no line while the switch is off: ") + state);
+    }
+  }
+  {
+    TEST_CASE("onlyUnderASwitchThatShows");
+    for (ExtenderProvideStatusView view : {s.older, s.extenderOnly, s.speedTestsOnly}) {
+      view.provideExtenderPortMapping = true;
+      view.portMapping = kExtenderPortMappingMapped;
+      view.portMappingMethodName = "PCP";
+      view.portMappingPorts = "TCP 443";
+      const PortMappingRowModel model = PortMappingRowModelFor(view);
+      Check(!model.visible && model.statusKey.empty(), "a hidden switch has no line under it");
+    }
+    ExtenderProvideStatusView unsupported = PortMappingReport(kExtenderPortMappingFailed);
+    unsupported.supported = false;
+    Check(PortMappingRowModelFor(unsupported).statusKey.empty(),
+          "nor does an unsupported role");
+    // the provider-only device's status, from a service that takes the write,
+    // reads exactly as a session's
+    for (const char* state : {kExtenderPortMappingNotNeeded, kExtenderPortMappingMapping,
+                              kExtenderPortMappingMapped, kExtenderPortMappingFailed}) {
+      ExtenderProvideStatusView providerOnly = s.writable;
+      providerOnly.provideExtenderPortMapping = true;
+      providerOnly.portMapping = state;
+      providerOnly.portMappingMethodName = "PCP";
+      providerOnly.portMappingPorts = "TCP 443";
+      CheckEq(PortMappingLine(PortMappingRowModelFor(PortMappingReport(state, "PCP", "TCP 443"))),
+              PortMappingLine(PortMappingRowModelFor(providerOnly)),
+              std::string("the provider-only device's line: ") + state);
+    }
+  }
+  {
+    TEST_CASE("theRoutersWordsNeverShow");
+    // what a device reports beside a failure or a mapping: its error names the
+    // gateway and its external address the public one; neither field is read,
+    // so no line can carry them, whatever the state
+    for (const char* state : {kExtenderPortMappingNotNeeded, kExtenderPortMappingMapping,
+                              kExtenderPortMappingMapped, kExtenderPortMappingFailed}) {
+      FullStatus status = BaseStatus();
+      status.PortMapping = state;
+      status.PortMappingMethod = "upnp";
+      status.PortMappingMethodName = "UPnP";
+      status.PortMappingPorts = "TCP 443, UDP 4053";
+      status.PortMappingExternalIp = "198.51.100.7";
+      status.PortMappingError = "udp 443: 192.168.1.1 answered 718 ConflictInMappingEntry";
+      const std::string line =
+          PortMappingLine(PortMappingRowModelFor(ViewOf(status, true, true, true)));
+      Check(!line.empty(), std::string("the line shows: ") + state);
+      Check(line.find("192.168.1.1") == std::string::npos &&
+                line.find("198.51.100.7") == std::string::npos &&
+                line.find("ConflictInMappingEntry") == std::string::npos &&
+                line.find("upnp") == std::string::npos,
+            std::string("the line never carries the router's words or an address: ") + state);
+    }
+  }
+  {
+    TEST_CASE("theLineIsPartOfTheModel");
+    const PortMappingRowModel failed =
+        PortMappingRowModelFor(PortMappingReport(kExtenderPortMappingFailed));
+    const PortMappingRowModel mapping =
+        PortMappingRowModelFor(PortMappingReport(kExtenderPortMappingMapping));
+    Check(failed != mapping, "a new line alone is a change");
+    const PortMappingRowModel pcp = PortMappingRowModelFor(
+        PortMappingReport(kExtenderPortMappingMapped, "PCP", "TCP 443"));
+    const PortMappingRowModel upnp = PortMappingRowModelFor(
+        PortMappingReport(kExtenderPortMappingMapped, "UPnP", "TCP 443"));
+    const PortMappingRowModel morePorts = PortMappingRowModelFor(
+        PortMappingReport(kExtenderPortMappingMapped, "PCP", "TCP 443, UDP 443"));
+    Check(pcp != upnp, "so is a new method");
+    Check(pcp != morePorts, "and new ports");
+    Check(PortMappingRowModel{}.statusKey.empty(), "a default row has no line");
+  }
+}
+
 // ---- ExtenderPresentation.h: the statistics sections (O8) --------------------
 
 void StatsSectionsTests() {
@@ -1739,7 +2278,8 @@ https://203.0.113.53/dns-query)",
     const auto saved = ControlDohSaveOutcomeFor("");
     Check(saved.saved, "\"\" is saved");
     CheckEq("control_doh_urls_saved", saved.messageKey, "with the saved line");
-    Check(saved.nextConnectNote, "and the next-connect note: the service imports the space later");
+    Check(!saved.nextConnectNote,
+          "and no next-connect note: the running session takes the servers in place");
     for (const char* id : {kSdkErrorIdInternal, "control_doh_error_from_a_newer_sdk",
                            kControlDohErrorIpRequired, kControlDohErrorTooMany}) {
       const auto refused = ControlDohSaveOutcomeFor(id);
@@ -1822,6 +2362,8 @@ int main() {
   GossipStateTests();
   std::cout << "extender panel model\n";
   PanelModelTests();
+  std::cout << "always use extenders switch\n";
+  AlwaysUseExtendersTests();
   std::cout << "extender settings form\n";
   SettingsFormTests();
   std::cout << "bootstrap DNS-over-HTTPS servers\n";
@@ -1848,6 +2390,12 @@ int main() {
   SpeedTestsRowTests();
   std::cout << "lag.dev speed tests switch write\n";
   SpeedTestsWriteRouteTests();
+  std::cout << "router port mapping switch\n";
+  PortMappingRowTests();
+  std::cout << "router port mapping switch write\n";
+  PortMappingWriteRouteTests();
+  std::cout << "router port mapping status line\n";
+  PortMappingStatusLineTests();
   std::cout << "statistics sections\n";
   StatsSectionsTests();
 

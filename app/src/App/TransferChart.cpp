@@ -61,15 +61,15 @@ bool TransferChart::ValueTransition::InFlight(double now) const {
 }
 
 TransferChart::TransferChart(Grid const& host, std::wstring title, ThroughputRoute route,
-                             winrt::Windows::UI::Color byteColor,
-                             winrt::Windows::UI::Color packetColor, CountUnit countUnit)
+                             colors::ThemeColor byteColor,
+                             colors::ThemeColor packetColor, CountUnit countUnit)
     : route_(route), byteColor_(byteColor), packetColor_(packetColor), countUnit_(countUnit) {
   // before BuildVisuals, which draws the first labels
   if (countUnit_ == CountUnit::Reads) readUnit_ = Narrow(Localized("reads_per_second"));
   BuildVisuals(host, std::move(title));
 }
 
-TransferChart::SeriesUi TransferChart::BuildSeries(winrt::Windows::UI::Color color,
+TransferChart::SeriesUi TransferChart::BuildSeries(colors::ThemeColor color,
                                                    double strokeWidth, bool withFill) {
   SeriesUi series;
   if (withFill) {

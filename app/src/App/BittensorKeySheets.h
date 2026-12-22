@@ -39,6 +39,7 @@
 #include "BittensorKeyPlatform.h"
 #include "BittensorKeyPresentation.h"
 #include "Sdk.h"
+#include "StillWorkingLine.h"  // "Still working" under Claim now while it runs long
 
 namespace winrt::URnetwork::implementation {
 struct MainWindow;
@@ -79,6 +80,12 @@ class BittensorKeySheet : public std::enable_shared_from_this<BittensorKeySheet>
   void UpdateConfirm();
   winrt::Microsoft::UI::Xaml::UIElement BuildWords();
   winrt::fire_and_forget TapToReveal();
+  // A flow step that reads the stored phrase (a reveal, the two words a keep
+  // or a delete asks): the sdk asks the key store (BittensorKeyStore: the key
+  // file and DPAPI's unprotect) on the caller's thread, so the step runs off
+  // the UI thread, after the steps asked before it (SdkHost::PostFileWork), and
+  // the sheet refreshes back on it. `what` names it in the log.
+  void StepOffUi(const char* what, std::function<void(urnet::BittensorLocalKeyFlow&)> step);
   void Copy();
   void ExplainDelete();
   void OnWordsTyped();
@@ -126,16 +133,24 @@ class BittensorKeySheet : public std::enable_shared_from_this<BittensorKeySheet>
 // sheet; the page opens the gas-key claim after it).
 class ClaimRelaySheet : public std::enable_shared_from_this<ClaimRelaySheet> {
  public:
-  // The answer to a Claim now: the sdk's result, or the error that stopped it.
-  using ClaimNowDone = std::function<void(std::optional<urnet::SnClaimNowResult> result, std::string error)>;
+  // The answer to a Claim now: the sdk's result, or, for a call that failed,
+  // its kind (the sdk's ApiErrorKind*, read as its callback ran), never its
+  // text.
+  using ClaimNowDone = std::function<void(std::optional<urnet::SnClaimNowResult> result, std::string errorKind)>;
   // Asks the sdk (Device.snClaimNow) for `coldkey`; `done` runs on the UI thread.
   using ClaimNow = std::function<void(std::string coldkey, ClaimNowDone done)>;
+  // The claim status read again, none when it could not be read.
+  using ReadStatusDone = std::function<void(std::optional<urnet::SnClaimStatusResult> status)>;
+  // Reads the claim status (Device.snClaimStatus); `done` runs on the UI thread.
+  using ReadStatus = std::function<void(ReadStatusDone done)>;
 
   // `status` as the page last read it; `disclaimer` the sdk's for the claim
-  // sheet (FundsDisclaimerAt("claim_sheet")).
+  // sheet (FundsDisclaimerAt("claim_sheet")); `readStatus` reads it again
+  // after a Claim now that may have been asked for (btkey::ClaimNowRecheck).
   static std::shared_ptr<ClaimRelaySheet> Create(winrt::Microsoft::UI::Xaml::XamlRoot const& root,
                                                  std::optional<urnet::SnClaimStatusResult> status,
-                                                 std::string disclaimer, ClaimNow claimNow);
+                                                 std::string disclaimer, ClaimNow claimNow,
+                                                 ReadStatus readStatus);
 
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog Dialog() const { return dialog_; }
   // The self-claim link was chosen: the page opens the gas-key claim.
@@ -146,24 +161,35 @@ class ClaimRelaySheet : public std::enable_shared_from_this<ClaimRelaySheet> {
  private:
   enum class Outcome { None, Requested, Refused, Failed };
 
-  ClaimRelaySheet(std::optional<urnet::SnClaimStatusResult> status, std::string disclaimer, ClaimNow claimNow);
+  ClaimRelaySheet(std::optional<urnet::SnClaimStatusResult> status, std::string disclaimer, ClaimNow claimNow,
+                  ReadStatus readStatus);
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
   void ApplyState();
   void StartClaimNow();
+  // After a failed Claim now whose line asks for it (failure_.recheck): the
+  // claim status read again, at once or after the in-progress wait.
+  void Recheck();
+  void ReadStatusAgain();
 
   std::optional<urnet::SnClaimStatusResult> status_;
   std::string disclaimer_;
   ClaimNow claimNow_;
+  ReadStatus readStatus_;
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer recheckTimer_{nullptr};
   Outcome outcome_ = Outcome::None;
   std::string refusedReason_;
   int64_t refusedNextAtMillis_ = 0;
-  std::string failure_;
+  // with Outcome::Failed: its line (btkey::ClaimNowFailureFor)
+  btkey::ClaimNowFailure failure_;
   bool claiming_ = false;
   bool answered_ = false;
   bool selfClaimChosen_ = false;
 
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel actionHost_{nullptr};
+  // "Still working" under Claim now while the claim runs past the setting's
+  // while (owner decision 8)
+  StillWorkingLine stillWorking_;
 };
 
 namespace btkeysheets {

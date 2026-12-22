@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -48,6 +49,10 @@ func signOutRegistrationProgramWithUi(t *testing.T, mutate, mutateUi func(string
 	}
 	bodies := []string{host[waitStart : waitStart+waitEnd+1]}
 	for _, signature := range []string{
+		// the sign-in results' words, by the sdk's rule (SignInErrorText)
+		"AuthResult SignInCallFailed(",
+		"AuthResult SignInRefused(",
+		"std::string RelayErrorOf(",
 		"void SdkHost::RegisterNetworkClient(",
 		"void SdkHost::ServerSignOutLocked(",
 		"void SdkHost::RemoveAbandonedClientLocked(",
@@ -63,13 +68,16 @@ func signOutRegistrationProgramWithUi(t *testing.T, mutate, mutateUi func(string
 		"void SdkHost::VerifyCode(",
 		"void SdkHost::StartLogin(",
 		"void SdkHost::SubmitCreateNetwork(",
+		"void SdkHost::SendNetworkCreate(",
+		"void SdkHost::ResendCreateNetwork(",
+		"void SdkHost::RetryRegistration(",
 		"void SdkHost::CreateNetwork(",
 		"void SdkHost::CreateInstantAccount(",
 		"void SdkHost::ConfirmInstantAccount(",
-		"void SdkHost::ConfirmApprovedNetwork(",
-		"void SdkHost::RedeemApprovedCode(",
 		"void SdkHost::AuthLoginWithSso(",
 		"void SdkHost::AuthLoginWithWallet(",
+		"void SdkHost::HandleBrowserSignInReturn(",
+		"std::string SdkHost::SignInRefusalWords(",
 	} {
 		bodies = append(bodies, definitionBody(t, "SdkHost.cpp", host, signature))
 	}
@@ -118,6 +126,69 @@ func TestSignOutRegistrationUsesTheOwningGeneration(t *testing.T) {
 	}
 }
 
+// A refused single sign-on shows the server's words, and the app's own line
+// only when there are none (owner 2026-12-06, Question 90): the production
+// browser return, authLogin and sign-up bodies over the sdk's rule
+// (SignInRefusalText, BrowserSignInRefusalText). X's refusal of an account
+// without a confirmed email showed "Error signing in with X", and a refusal by
+// code showed the code.
+func TestSignInRefusalShowsTheServersWords(t *testing.T) {
+	program := signOutRegistrationProgram(t, nil)
+	if output, err := exec.Command(program, "sign-in-refusal").CombinedOutput(); err != nil {
+		t.Fatalf("a refused sign-in's words: %v\n%s", err, output)
+	} else {
+		t.Logf("%s", output)
+	}
+}
+
+// The negative controls: a refusal shown as the server sent it, a bare code
+// included, and a refused browser return shown as the provider's line in place
+// of the server's words, are both caught.
+func TestSignInRefusalRejectsTheMessageAsSent(t *testing.T) {
+	requireSignOutRegistrationFailure(t,
+		"std::string words = urnet::signInRefusalText(message);",
+		"std::string words = message;",
+		"authLogin refused X's token with a code: X's own line")
+}
+
+func TestSignInRefusalRejectsTheProviderLineOverTheServersWords(t *testing.T) {
+	requireSignOutRegistrationFailure(t,
+		"refusal = urnet::browserSignInRefusalText(e.what());",
+		"(void)refusal;",
+		"X's return refused for no confirmed email: the server's words")
+}
+
+// A failed sign-in hands its screen and the auth state relay the sdk's words
+// (SignInErrorText, owner 2026-12-08): the server's for a refusal, none for a
+// refusal by code or a call that failed, through the production password,
+// code, verify and recovery phrase bodies. They handed both the call's error
+// as Go wrote it ("Post ...: dial tcp ...", "400 Bad Request:
+// invalid_request") and a bare code as it came.
+func TestSignInErrorWordsAreTheSdks(t *testing.T) {
+	program := signOutRegistrationProgram(t, nil)
+	if output, err := exec.Command(program, "sign-in-error-words").CombinedOutput(); err != nil {
+		t.Fatalf("a failed sign-in's words: %v\n%s", err, output)
+	} else {
+		t.Logf("%s", output)
+	}
+}
+
+// The negative controls: the raw error relayed, and a refusal's words dropped,
+// are both caught.
+func TestSignInErrorWordsRejectTheRawErrorRelayed(t *testing.T) {
+	requireSignOutRegistrationFailure(t,
+		"return sessionlimit::SignInRefusalKey(r.error) ? r.error : r.refusalText;",
+		"return r.error;",
+		"a password sign-in offline shows the screen's own line: the relay's words")
+}
+
+func TestSignInErrorWordsRejectARefusalWithoutItsWords(t *testing.T) {
+	requireSignOutRegistrationFailure(t,
+		"r.refusalText = urnet::signInErrorText(std::string(), error);",
+		"(void)error;",
+		"a wrong password shows the server's words: the screen's words")
+}
+
 // The old catch logged the storage exception and continued with a successful
 // sign-in. Removing only the error assignment must reproduce that failure.
 func TestSignOutRegistrationRejectsFailedCredentialStorage(t *testing.T) {
@@ -160,13 +231,6 @@ func TestSignOutRegistrationRejectsAnOutstandingCredentialDelete(t *testing.T) {
 		"if (localState_) localState_->logout();",
 		"if (asyncLocalState_) asyncLocalState_->logout([](bool) {});",
 		"draining the old account's writes cannot erase the released sign-in")
-}
-
-func TestSignOutRegistrationRejectsOldApprovalCleanup(t *testing.T) {
-	requireSignOutRegistrationFailure(t,
-		`if (AuthEventIsCurrent(authEpoch) && api_) api_->setByJwt("");`,
-		`(void)authEpoch; if (api_) api_->setByJwt("");`,
-		"the old approval's failure cleanup cannot clear the next account's API credential")
 }
 
 func TestSignOutRegistrationRejectsDeferredReleaseUnderANewerEpoch(t *testing.T) {
@@ -227,5 +291,33 @@ func TestSignOutRegistrationRemovesTheAbandonedResultClient(t *testing.T) {
 		t.Fatalf("production abandoned-client cleanup: %v\n%s", err, output)
 	} else if !strings.Contains(string(output), "abandoned-client dependency checks passed") {
 		t.Fatalf("abandoned-client control did not run: %s", output)
+	}
+}
+
+// The ui's reads of the stored sign-in answer from what a read published
+// (stored_sign_in_reads_test.go), so a sign-in and a sign-out's tail each read
+// it after their write and before their auth push. A registration or a tail
+// that no longer reads it is caught at its runtime assertion.
+func TestSignOutRegistrationReadsTheStoredSignInBeforeTheUiIsTold(t *testing.T) {
+	for _, control := range []struct {
+		name, after, want string
+	}{
+		{"the registration", `persistenceError = "could not store the device credentials";\s*\}\s*`,
+			"a sign-in reads the stored sign-in once its credentials are stored"},
+		{"the sign-out tail", `if \(localState_\) localState_->logout\(\);\s*`,
+			"a sign-out's tail reads the stored sign-in once its wipe is stored"},
+	} {
+		read := regexp.MustCompile("(" + control.after + `)ReadStoredSignIn\(\);`)
+		program := signOutRegistrationProgram(t, func(source string) string {
+			if count := len(read.FindAllStringIndex(source, -1)); count != 1 {
+				t.Fatalf("SdkHost.cpp has %d reads of the stored sign-in after %s's write; update this control",
+					count, control.name)
+			}
+			return read.ReplaceAllString(source, "$1")
+		})
+		output, err := exec.Command(program).CombinedOutput()
+		if err == nil || !strings.Contains(string(output), control.want) {
+			t.Errorf("%s without its read of the stored sign-in was not caught: %v\n%s", control.name, err, output)
+		}
 	}
 }

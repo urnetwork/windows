@@ -21,11 +21,16 @@ class ServiceClient {
   // service owns the tunnel, so this is the app's only notice that there is no
   // longer one. Runs on the pipe reader thread and must not call Connect().
   using DisconnectHandler = std::function<void()>;
+  // The control channel came up: this app reached a running service. Runs on
+  // the thread that called Connect(), which may hold SdkHost's lock, so it
+  // must not take that lock or call Connect().
+  using ConnectHandler = std::function<void()>;
 
   bool Connect();
   bool IsConnected() const { return pipe_.IsConnected(); }
   void SetStateHandler(StateHandler h) { onState_ = std::move(h); }
   void SetDisconnectHandler(DisconnectHandler h) { onDisconnect_ = std::move(h); }
+  void SetConnectHandler(ConnectHandler h) { onConnect_ = std::move(h); }
 
   proto::TunnelStatus Hello();
   proto::TunnelStatus StartTunnel(const proto::StartTunnel& config);
@@ -100,6 +105,12 @@ class ServiceClient {
   // `error` for a refusal or a transport failure. Sent only to a service whose
   // get_provider_stats said it takes it (measurements_enabled_writable).
   bool SetMeasurementsEnabled(bool on, std::string* error = nullptr);
+  // The router port mapping switch's write while there is no session
+  // (set_provide_extender_port_mapping). True when the service wrote it; false
+  // with `error` for a refusal or a transport failure. Sent only to a service
+  // whose get_provider_stats said it takes it
+  // (provide_extender_port_mapping_writable).
+  bool SetProvideExtenderPortMapping(bool on, std::string* error = nullptr);
   // reset_extenders (Protocol.h ResetExtenders): the service applies a reset
   // the app made in its own space to the space it holds under the same key,
   // which its session's device and its provider-only device run in. Taken when
@@ -137,6 +148,7 @@ class ServiceClient {
   PipeClient pipe_;
   StateHandler onState_;
   DisconnectHandler onDisconnect_;
+  ConnectHandler onConnect_;
 };
 
 }  // namespace urnw

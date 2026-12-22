@@ -9,6 +9,9 @@
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 
+#include "ApiErrorKindSdk.h"
+#include "BalanceCodeRedeem.h"  // IsProGiftCode: a gift code's row
+#include "CallFailureWords.h"
 #include "Log.h"
 #include "MainWindow.xaml.h"
 #include "PageContext.h"
@@ -57,10 +60,11 @@ constexpr wchar_t kReferralsGlyph[] = L"\uEB51";  // Heart
 constexpr wchar_t kApiKeysGlyph[] = L"\uE943";  // Code
 
 // apple AccountNavStackView.needsNameClaim: true when the account carries NONE
-// of the identity methods, i.e. it is still on its auto-generated name.
+// of the identity methods, i.e. it is still on its auto-generated name. A
+// Microsoft or X sign-in is one, as a Google or Apple one is.
 bool NeedsNameClaim(urnet::NetworkUser const& user) {
   static constexpr const char* kIdentityMethods[] = {"email", "phone", "google", "apple",
-                                                     "solana"};
+                                                     "microsoft", "x", "solana"};
   if (!user.auth_types) {
     // The old single-auth_type shape; treat it the same way.
     return std::find(std::begin(kIdentityMethods), std::end(kIdentityMethods),
@@ -218,8 +222,6 @@ void AccountPage::ResetForSignOut() {
   // owner. needsNameClaim_ would likewise pick that account's save branch.
   userAuth_.clear();
   passwordResetUserAuth_.clear();
-  referralCode_.clear();
-  referralTotals_.Reset();
   needsNameClaim_ = false;
   w_.NetworkNameBox().Text(L"");
   ApplyNetworkName({});
@@ -274,8 +276,10 @@ void AccountPage::ApplyStrings() {
   // builders below it cannot simply be re-run after a language change.
   ApplyExtenderStrings();
 
-  // pane A: plan + usage
-  w_.AccountPlanValueText().Text(Loc("free"));
+  // pane A: plan + usage. The plan is unknown until the balance store says
+  // otherwise (MainWindow::ApplyBalance), never seeded Free (PlanView.h)
+  w_.AccountPlanValueText().Text(Loc("loading"));
+  w_.AccountPlanRetryButton().Content(LocBox("try_again"));
   w_.AccountUpgradeButton().Content(LocBox("upgrade"));
   w_.AccountUsageGroupLabel().Text(Loc("data_usage"));
   w_.AccountDailyLabel().Text(Loc("daily_data_balance"));
@@ -317,7 +321,6 @@ void AccountPage::LoadAccount() {
     // it is not the session test - using it here would fire an unauthenticated
     // request and render the 401 as an empty account.
     ApplyAccountState(FieldState::NoSession);
-    LoadReferralInfo();
     LoadBalanceCodes();
     LoadExtenderSettings();
     return;
@@ -362,55 +365,13 @@ void AccountPage::LoadAccount() {
       self->account().nameStatus_.Text(L"");
     });
   });
-  LoadReferralInfo();
+  // pane A's referral rows draw the balance store's referral snapshot
+  // (MainWindow::ApplyBalance): the sdk's controller polls the code and its
+  // counts, so this page reads nothing of its own for them
   LoadBalanceCodes();
   // pane D (K6): a local read of the space through the view controller, not an
   // api call, so it runs on the same navigation as everything else here
   LoadExtenderSettings();
-}
-
-void AccountPage::LoadReferralInfo() {
-  if (!Sdk().IsLoggedIn()) return;
-  auto queue = w_.DispatcherQueue();
-  auto weak = w_.get_weak();
-  Sdk().api().getNetworkReferralCode(
-      [queue, weak](std::optional<urnet::GetNetworkReferralCodeResult> result,
-                    std::optional<std::string> err) {
-        std::string error;
-        if (result && result->error) error = result->error->message;
-        else if (err) error = *err;
-        if (!error.empty() || !result) {
-          LogWarn("account: getNetworkReferralCode failed: {}", error);
-          // the rows used to keep "Total referrals: 0" here; a count already
-          // shown stays, otherwise they say the read failed
-          queue.TryEnqueue([weak] {
-            auto self = weak.get();
-            if (!self) return;
-            self->account().referralTotals_.Fail();
-            self->ApplyBalance();
-          });
-          return;
-        }
-        std::string code = result->referral_code ? *result->referral_code : std::string();
-        int64_t total = result->total_referrals;
-        queue.TryEnqueue([weak, code, total] {
-          auto self = weak.get();
-          if (!self) return;
-          auto& page = self->account();
-          page.referralCode_ = code;
-          page.referralTotals_.Succeed(total);
-          // the code, the count and the crowned state show on the Refer and
-          // earn page (ReferralsPage); here they feed pane A's referral rows
-          self->ApplyBalance();  // the usage-bar referral rows
-        });
-      });
-}
-
-void AccountPage::RetryReferralInfo() {
-  if (!Sdk().IsLoggedIn()) return;
-  referralTotals_.Retry();
-  w_.ApplyBalance();
-  LoadReferralInfo();
 }
 
 void AccountPage::LoadBalanceCodes() {
@@ -493,7 +454,10 @@ void AccountPage::RenderBalanceCodes(urnet::RedeemedBalanceCodeList const& codes
   for (auto const& code : codes) {
     auto row = kit::MakePaneTableRow(weights);
     row.cells[0].Text(H(MaskSecret(code.secret)));
-    row.cells[1].Text(H("+" + urnw::FormatByteCountCompact(code.balance_byte_count)));
+    // a gift code's year of Pro adds no data (BalanceCodeRedeem.h): never "+0 B"
+    row.cells[1].Text(IsProGiftCode(code.kind)
+                          ? Loc("balance_code_pro_year")
+                          : H("+" + urnw::FormatByteCountCompact(code.balance_byte_count)));
     row.cells[2].Text(H(code.redeem_time ? IsoDate(*code.redeem_time) : std::string()));
     panel.Children().Append(row.root);
   }
@@ -518,19 +482,27 @@ void AccountPage::OnSaveNetworkName(IInspectable const&, RoutedEventArgs const&)
 
   auto queue = w_.DispatcherQueue();
   auto weak = w_.get_weak();
-  // Both results carry the same shape, so one continuation serves both.
-  auto done = [queue, weak](std::string newName, std::string error) {
-    if (!error.empty()) LogWarn("account: network name save failed: {}", error);
-    queue.TryEnqueue([weak, newName, error] {
+  // Both results carry the same shape, so one continuation serves both: the
+  // accepted name, and the words for a save that did not succeed
+  // (CallFailureWords.h).
+  auto done = [queue, weak](std::string newName, callwords::Words failure) {
+    if (!failure.text.empty()) LogWarn("account: network name refused: {}", failure.text);
+    queue.TryEnqueue([weak, newName, failure] {
       auto self = weak.get();
       if (!self) return;
       auto& page = self->account();
       page.savingName_ = false;
       self->SaveNameButton().IsEnabled(true);
-      if (!error.empty()) {
+      if (failure.failed) {
         // A server refusal is the interesting case here ("already taken", "too
-        // similar") and it is not localizable, so it is shown verbatim.
-        kit::ApplySupportingText(page.nameStatus_, H(error), kit::ValidationState::Invalid);
+        // similar") and it is not localizable, so it is shown verbatim; the
+        // call's own failure reads by its kind (busy, sign in again), else
+        // the generic line, never its text (owner decision 5).
+        kit::ApplySupportingText(
+            page.nameStatus_,
+            failure.text.empty() ? Loc(callwords::KeyOr(failure, "something_went_wrong"))
+                                 : H(failure.text),
+            kit::ValidationState::Invalid);
         return;
       }
       // MISSING STRING: the store has no "Network name changed to {}". The
@@ -550,11 +522,9 @@ void AccountPage::OnSaveNetworkName(IInspectable const&, RoutedEventArgs const&)
     Sdk().api().claimNetworkName(
         args, [done](std::optional<urnet::ClaimNetworkNameResult> result,
                      std::optional<std::string> err) {
-          std::string error;
-          if (result && result->error) error = result->error->message;
-          else if (err) error = *err;
-          else if (!result) error = urnw::Narrow(urnw::Localized("something_went_wrong"));
-          done(result ? result->network_name : std::string(), error);
+          if (err) LogWarn("account: network name claim failed: {}", *err);
+          done(result ? result->network_name : std::string(),
+               callwords::WordsFor(callwords::AnswerOf(result, err, apierror::FailureOf(err))));
         });
     return;
   }
@@ -563,11 +533,9 @@ void AccountPage::OnSaveNetworkName(IInspectable const&, RoutedEventArgs const&)
   Sdk().api().changeNetworkName(
       args, [done](std::optional<urnet::ChangeNetworkNameResult> result,
                    std::optional<std::string> err) {
-        std::string error;
-        if (result && result->error) error = result->error->message;
-        else if (err) error = *err;
-        else if (!result) error = urnw::Narrow(urnw::Localized("something_went_wrong"));
-        done(result ? result->network_name : std::string(), error);
+        if (err) LogWarn("account: network name change failed: {}", *err);
+        done(result ? result->network_name : std::string(),
+             callwords::WordsFor(callwords::AnswerOf(result, err, apierror::FailureOf(err))));
       });
 }
 
@@ -739,20 +707,18 @@ struct ExtenderFormReading {
   std::string privateSecret;
 };
 
-// The form's three settings off the view controller and the legacy private
-// extender off the space, for a load and for the reload after a reset. Off the
-// UI thread: the controller lives on the DeviceRemote, and the private
-// extender's read takes the host's own lock, which the session worker holds
-// for whole bootstraps.
-ExtenderFormReading ReadExtenderForm(urnet::ExtenderViewController const& controller,
-                                     urnw::SdkHost& sdk) {
+// The form's three settings and the legacy private extender, both off the
+// view controller, for a load and for the reload after a reset. Off the UI
+// thread: the controller lives on the DeviceRemote.
+ExtenderFormReading ReadExtenderForm(urnet::ExtenderViewController const& controller) {
   ExtenderFormReading reading;
   try {
     ExtenderSettingsView view;
     if (const auto settings = controller.getSettings()) view = ExtenderSettingsViewOf(*settings);
     reading.form = ExtenderSettingsFormFor(view);
     reading.networkHost = view.networkHost;
-    if (const auto privateExtender = sdk.CurrentNetExtender()) {
+    // the sdk's reading of the space's value, both fields empty for none
+    if (const auto privateExtender = controller.getPrivateExtender()) {
       reading.privateIp = privateExtender->ip;
       reading.privateSecret = privateExtender->secret;
     }
@@ -782,6 +748,7 @@ void AccountPage::BuildExtenderPane() {
     auto made = kit::MakePaneGroupHeader(Loc(key));
     extenderLabels_.emplace_back(made.title, key);
     host.Children().Append(made.root);
+    return made;
   };
   auto field = [&](Panel const& into, const char* key, bool multiline) {
     TextBlock caption{nullptr};
@@ -795,7 +762,10 @@ void AccountPage::BuildExtenderPane() {
     return button;
   };
 
-  header("extender_settings");
+  // the pane's first header ends with the '?' that says what an extender is
+  header("extender_settings")
+      .trailing.Children()
+      .Append(kit::MakeHelpButton(Loc("help_extender_title"), Loc("help_extender_body")));
   extenderDnsBox_ = field(host, "extender_dns_name", /*multiline=*/false);
   extenderGossipBox_ = field(host, "gossip_url", /*multiline=*/false);
   extenderHostsBox_ = field(host, "extender_hosts", /*multiline=*/true);
@@ -912,10 +882,9 @@ winrt::fire_and_forget AccountPage::LoadExtenderSettings() {
                       {}, {}, /*hasController=*/false);
     co_return;
   }
-  urnw::SdkHost* const sdk = &Sdk();
 
   co_await winrt::resume_background();
-  const ExtenderFormReading reading = ReadExtenderForm(*controller, *sdk);
+  const ExtenderFormReading reading = ReadExtenderForm(*controller);
 
   queue.TryEnqueue([weak, reading] {
     auto window = weak.get();
@@ -1041,22 +1010,17 @@ winrt::fire_and_forget AccountPage::SaveExtenderSettings() {
 
 winrt::fire_and_forget AccountPage::SavePrivateExtender() {
   if (savingExtender_) co_return;
+  // Taken on the UI thread and held for the whole call, as the settings save
+  // holds it: the fields are editable only with a controller.
+  const auto controller = Sdk().ExtenderController();
+  if (!controller) co_return;
   auto self = w_.get_strong();
   auto weak = w_.get_weak();
   auto queue = w_.DispatcherQueue();
-  const std::string ip = TrimWhitespace(winrt::to_string(privateIpBox_.Text()));
-  const std::string secret = TrimWhitespace(winrt::to_string(privateSecretBox_.Text()));
-  // The host outlives the window; a pointer taken here is what the background
-  // half uses, rather than reading a member through `this` after the hop.
-  urnw::SdkHost* const sdk = &Sdk();
-
-  std::optional<urnet::NetExtender> value;
-  if (!ip.empty()) {
-    urnet::NetExtender netExtender;
-    netExtender.ip = ip;
-    netExtender.secret = secret;
-    value = netExtender;
-  }
+  // as typed: the sdk trims both, and a blank address clears the private
+  // extender, its secret with it
+  const std::string ip = winrt::to_string(privateIpBox_.Text());
+  const std::string secret = winrt::to_string(privateSecretBox_.Text());
 
   savingExtender_ = true;
   extenderSaveButton_.IsEnabled(false);
@@ -1064,13 +1028,31 @@ winrt::fire_and_forget AccountPage::SavePrivateExtender() {
   resetExtendersButton_.IsEnabled(false);
   kit::ApplySupportingText(extenderStatus_, Loc("loading"), kit::ValidationState::Validating);
 
-  // No rpc, but it takes the host's own lock and the space manager restarts the
-  // space's network client and node, so it is not a UI-thread call either.
+  // The sdk's one save (ExtenderViewController.SetPrivateExtender): in place,
+  // through the space's manager, and nothing written when nothing changed, so
+  // an unchanged Save no longer makes a new space generation. It restarts the
+  // space's network client and node when the value changed, so it is not a
+  // UI-thread call.
   bool ok = false;
+  // what the space holds after the save, which the two boxes then show: a
+  // blank address takes the secret with it
+  std::string savedIp;
+  std::string savedSecret;
   co_await winrt::resume_background();
-  ok = sdk->SetNetExtender(value);
+  try {
+    controller->setPrivateExtender(ip, secret);
+    if (const auto saved = controller->getPrivateExtender()) {
+      savedIp = saved->ip;
+      savedSecret = saved->secret;
+    }
+    ok = true;
+  } catch (const std::exception& e) {
+    LogWarn("account: private extender save failed: {}", e.what());
+  } catch (...) {
+    LogWarn("account: private extender save failed");
+  }
 
-  queue.TryEnqueue([weak, ok] {
+  queue.TryEnqueue([weak, ok, savedIp, savedSecret] {
     auto window = weak.get();
     if (!window) return;
     auto& page = window->account();
@@ -1078,6 +1060,10 @@ winrt::fire_and_forget AccountPage::SavePrivateExtender() {
     page.extenderSaveButton_.IsEnabled(true);
     page.privateSaveButton_.IsEnabled(true);
     page.resetExtendersButton_.IsEnabled(ExtenderResetEnabled(Sdk().IsLoggedIn(), false));
+    if (ok) {
+      page.privateIpBox_.Text(H(savedIp));
+      page.privateSecretBox_.Text(H(savedSecret));
+    }
     // The standing note under the Save button already says when the tunnel
     // picks this up; this line is only the verdict on the write.
     kit::ApplySupportingText(
@@ -1175,7 +1161,7 @@ winrt::fire_and_forget AccountPage::ResetExtenders() {
   // its default (empty boxes naming the defaults) and the private extender
   // cleared.
   std::optional<ExtenderFormReading> reading;
-  if (controller) reading = ReadExtenderForm(*controller, *sdk);
+  if (controller) reading = ReadExtenderForm(*controller);
 
   queue.TryEnqueue([weak, reset, reading] {
     auto window = weak.get();

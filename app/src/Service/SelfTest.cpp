@@ -31,6 +31,7 @@
 #include "RpcSessionBlob.h"
 #include "Sdk.h"
 #include "ServiceRecoveryPolicy.h"
+#include "SplitTunnelClient.h"
 #include "StopBudget.h"
 #include "ThreadGuard.h"
 #include "TunnelWatchdog.h"
@@ -59,20 +60,31 @@ void Check(bool ok, const std::string& what, const std::string& detail = {}) {
 
 void Section(const char* name) { std::printf("\n== %s ==\n", name); }
 
-// The route set exactly as it was written by hand before NetPolicy.h derived
-// it. Kept ONLY as a test fixture: it is the arithmetically-validated datapath
-// the P7 gates were written against, so if the derivation ever stops producing
-// it, that is a change to the machine's routing table and it must be a
-// deliberate one.
-constexpr net::V4Prefix kHistoricalCaptureSet[] = {
+// The capture set the sdk pins for every platform (sdk
+// tunnel_local_routes_test.go): the complement of the local destinations
+// (owner decision, 2026-12-05). Kept only as a test fixture, so if the
+// derivation ever stops producing it, that is a change to the machine's routing
+// table and it must be a deliberate one.
+constexpr net::V4Prefix kValidatedCaptureSet[] = {
     {0x00000000u, 5},  {0x08000000u, 7},  {0x0B000000u, 8},  {0x0C000000u, 6},
-    {0x10000000u, 4},  {0x20000000u, 3},  {0x40000000u, 2},  {0x80000000u, 3},
-    {0xA0000000u, 5},  {0xA8000000u, 6},  {0xAC000000u, 12}, {0xAC200000u, 11},
+    {0x10000000u, 4},  {0x20000000u, 3},  {0x40000000u, 3},  {0x60000000u, 6},
+    {0x64000000u, 10}, {0x64800000u, 9},  {0x65000000u, 8},  {0x66000000u, 7},
+    {0x68000000u, 5},  {0x70000000u, 4},  {0x80000000u, 3},  {0xA0000000u, 5},
+    {0xA8000000u, 8},  {0xA9000000u, 9},  {0xA9800000u, 10}, {0xA9C00000u, 11},
+    {0xA9E00000u, 12}, {0xA9F00000u, 13}, {0xA9F80000u, 14}, {0xA9FC0000u, 15},
+    {0xA9FF0000u, 16}, {0xAA000000u, 7},  {0xAC000000u, 12}, {0xAC200000u, 11},
     {0xAC400000u, 10}, {0xAC800000u, 9},  {0xAD000000u, 8},  {0xAE000000u, 7},
     {0xB0000000u, 4},  {0xC0000000u, 9},  {0xC0800000u, 11}, {0xC0A00000u, 13},
     {0xC0A90000u, 16}, {0xC0AA0000u, 15}, {0xC0AC0000u, 14}, {0xC0B00000u, 12},
     {0xC0C00000u, 10}, {0xC1000000u, 8},  {0xC2000000u, 7},  {0xC4000000u, 6},
-    {0xC8000000u, 5},  {0xD0000000u, 4},  {0xE0000000u, 3},
+    {0xC8000000u, 5},  {0xD0000000u, 4},  {0xF0000000u, 5},  {0xF8000000u, 6},
+    {0xFC000000u, 7},  {0xFE000000u, 8},  {0xFF000000u, 9},  {0xFF800000u, 10},
+    {0xFFC00000u, 11}, {0xFFE00000u, 12}, {0xFFF00000u, 13}, {0xFFF80000u, 14},
+    {0xFFFC0000u, 15}, {0xFFFE0000u, 16}, {0xFFFF0000u, 17}, {0xFFFF8000u, 18},
+    {0xFFFFC000u, 19}, {0xFFFFE000u, 20}, {0xFFFFF000u, 21}, {0xFFFFF800u, 22},
+    {0xFFFFFC00u, 23}, {0xFFFFFE00u, 24}, {0xFFFFFF00u, 25}, {0xFFFFFF80u, 26},
+    {0xFFFFFFC0u, 27}, {0xFFFFFFE0u, 28}, {0xFFFFFFF0u, 29}, {0xFFFFFFF8u, 30},
+    {0xFFFFFFFCu, 31}, {0xFFFFFFFEu, 32},
 };
 
 std::string PrefixText(const net::V4Prefix& p) {
@@ -86,19 +98,19 @@ std::string PrefixText(const net::V4Prefix& p) {
 void TestNetPolicyTable() {
   Section("NetPolicy — one table for the route set and the firewall's LAN permit");
 
-  Check(net::kTunCaptureV4Count == 31,
-        "the derived capture set has 31 prefixes",
+  Check(net::kTunCaptureV4Count == 74,
+        "the derived capture set has 74 prefixes",
         std::format("got {}", net::kTunCaptureV4Count));
 
-  bool same = net::kTunCaptureV4Count == std::size(kHistoricalCaptureSet);
+  bool same = net::kTunCaptureV4Count == std::size(kValidatedCaptureSet);
   std::string firstDiff;
   if (same) {
     for (size_t i = 0; i < net::kTunCaptureV4Count; ++i) {
-      if (!(net::kTunCaptureV4[i] == kHistoricalCaptureSet[i])) {
+      if (!(net::kTunCaptureV4[i] == kValidatedCaptureSet[i])) {
         same = false;
         firstDiff = std::format("index {}: derived {} vs validated {}", i,
                                 PrefixText(net::kTunCaptureV4[i]),
-                                PrefixText(kHistoricalCaptureSet[i]));
+                                PrefixText(kValidatedCaptureSet[i]));
         break;
       }
     }
@@ -157,9 +169,23 @@ void TestNetPolicyTable() {
       {0xC0A80001u, true, "192.168.0.1"},
       {0xAC0FFFFFu, false, "172.15.255.255 (just below 172.16/12)"},
       {0xAC200000u, false, "172.32.0.0 (just above 172.16/12)"},
-      {0x08080808u, false, "8.8.8.8"},
-      {0xA9FE0201u, false, "169.254.2.1 (our own tun address — CAPTURED)"},
-      {0xE00000FBu, false, "224.0.0.251 (mDNS — CAPTURED, see NetPolicy.h)"},
+      {0xC6336401u, false, "198.51.100.1 (a public destination, documentation range)"},
+      {0xA9FE0201u, true,
+       "169.254.2.1 (our own fallback tun address — bypassed; its on-link /24 "
+       "wins)"},
+      {0xA9FEA9FEu, true, "169.254.169.254 (link-local)"},
+      {0xE00000FBu, true,
+       "224.0.0.251 (mDNS — multicast bypasses, and filter 13a lifts the group "
+       "out of the port blocks)"},
+      {0xEFFFFFFAu, true, "239.255.255.250 (SSDP)"},
+      {0xFFFFFFFFu, true, "255.255.255.255 (limited broadcast)"},
+      {0xFFFFFFFEu, false, "255.255.255.254 (reserved, just below broadcast)"},
+      {0x64400001u, true,
+       "100.64.0.1 (shared address space — bypasses, owner decision 2026-12-05)"},
+      {0x647FFFFEu, true, "100.127.255.254 (top of the shared address space)"},
+      {0x643FFFFFu, false, "100.63.255.255 (just below 100.64/10)"},
+      {0x64800000u, false, "100.128.0.0 (just above 100.64/10)"},
+      {0x41314641u, false, "65.49.70.65 (the SDK's tunnel DNS stand-in)"},
   };
   bool probesOk = true;
   std::string probeDetail;
@@ -169,12 +195,12 @@ void TestNetPolicyTable() {
       probeDetail = p.label;
     }
   }
-  Check(probesOk, "IsLocalBypassV4 agrees with the table on 8 probe addresses",
+  Check(probesOk, "IsLocalBypassV4 agrees with the table on 17 probe addresses",
         probeDetail);
 }
 
 // The v6 capture set as validated by hand (connect/IPV6.md C2), the same
-// fixture role kHistoricalCaptureSet plays for v4.
+// fixture role kValidatedCaptureSet plays for v4.
 constexpr net::V6Prefix kHistoricalCaptureSetV6[] = {
     {0x0000'0000'0000'0000ull, 0, 1},   // ::/1
     {0x8000'0000'0000'0000ull, 0, 2},   // 8000::/2
@@ -236,8 +262,8 @@ void TestNetPolicyTableV6() {
 
   struct { uint8_t addr[16]; bool bypass; const char* label; } probes[] = {
       {{0x20, 0x01, 0x0d, 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, false, "2001:db8::1"},
-      {{0x26, 0x06, 0x47, 0x00, 0x47, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0x11, 0x11}, false,
-       "2606:4700:4700::1111"},
+      {{0x20, 0x01, 0x0d, 0xb8, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, false,
+       "2001:db8:ffff::1"},
       {{0xfe, 0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, true, "fe80::1"},
       {{0xfc, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, true, "fc00::1"},
       {{0xfd, 0x00, 0x75, 0x72, 0x6e, 0x65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, true,
@@ -263,8 +289,8 @@ void TestNetPolicyTableV6() {
   // the byte form round-trips, because the route and filter APIs take bytes
   const uint8_t linkLocal[16] = {0xfe, 0x80};
   const net::V6Prefix fromBytes = net::V6Prefix::FromBytes(linkLocal, 10);
-  Check(fromBytes == net::kLocalBypassV6[1] &&
-            fromBytes.Bytes() == net::kLocalBypassV6[1].Bytes(),
+  Check(fromBytes == net::kLocalBypassV6[0] &&
+            fromBytes.Bytes() == net::kLocalBypassV6[0].Bytes(),
         "V6Prefix::Bytes / FromBytes round-trip fe80::/10");
 }
 
@@ -586,7 +612,9 @@ void TestFilterSet() {
 
   // The legacy v4-only tunnel (an SDK reporting no v6 address): Connected
   // leaves IPv6 on the underlying network, as every release before dual-stack
-  // did, and advertises no v6 tunnel path at all.
+  // did, and advertises no v6 tunnel path at all. Its v6 LAN permit, which
+  // every state carries, changes nothing there: there is no v6 floor to lift
+  // it through.
   WfpConfig legacy = cfg;
   legacy.tunnel_ipv6 = false;
   legacy.tunnel_resolvers_v6.clear();
@@ -594,8 +622,6 @@ void TestFilterSet() {
   Check(!HasName(connectedLegacy, "urnetwork-block-all-v6-out") &&
             !HasName(connectedLegacy, "urnetwork-block-all-v6-in") &&
             !HasName(connectedLegacy, "urnetwork-permit-tun-v6") &&
-            !HasName(connectedLegacy, "urnetwork-permit-lan-v6-out") &&
-            !HasName(connectedLegacy, "urnetwork-permit-lan-v6-in") &&
             !HasName(connectedLegacy, "urnetwork-permit-dns-tunnel-resolver-v6"),
         "a connected v4-only tunnel does not capture or blackhole IPv6; it "
         "remains on the underlying network outside the IPv4-only Wintun interface");
@@ -615,16 +641,23 @@ void TestFilterSet() {
 
   Check(!HasName(armed, "urnetwork-permit-tun-v4") &&
             !HasName(armed, "urnetwork-permit-tun-v6") &&
-            !HasName(armed, "urnetwork-permit-lan-v6-out") &&
             !HasName(armed, "urnetwork-permit-dns-tunnel-resolver") &&
             !HasName(armed, "urnetwork-permit-dns-tunnel-resolver-v6") &&
             !HasName(connecting, "urnetwork-permit-tun-v4") &&
             !HasName(connecting, "urnetwork-permit-tun-v6") &&
-            !HasName(connecting, "urnetwork-permit-lan-v6-out") &&
             !HasName(connecting, "urnetwork-permit-dns-tunnel-resolver") &&
             !HasName(connecting, "urnetwork-permit-dns-tunnel-resolver-v6"),
-        "neither Armed nor Connecting has a tun permit, a v6 bypass permit or a "
-        "tunnel-resolver DNS permit (there is no tun in either)");
+        "neither Armed nor Connecting has a tun permit or a tunnel-resolver DNS "
+        "permit (there is no tun in either)");
+  // Local IPv6 is lifted through the v6 floor in Armed and Connecting the way
+  // local IPv4 is through the v4 floor (owner decision, 2026-12-05, Question
+  // 50): the v6 LAN permit is in every state, at both ALE layers.
+  Check(CountName(armed, "urnetwork-permit-lan-v6-out") == 1 &&
+            CountName(armed, "urnetwork-permit-lan-v6-in") == 1 &&
+            CountName(connecting, "urnetwork-permit-lan-v6-out") == 1 &&
+            CountName(connecting, "urnetwork-permit-lan-v6-in") == 1,
+        "Armed and Connecting permit the v6 bypass ranges through the IPv6 "
+        "kill-switch floor, as they permit the v4 ones");
   Check(CountName(connected, "urnetwork-permit-tun-v4") == 2 &&
             CountName(connected, "urnetwork-permit-tun-v6") == 2,
         "Connected permits both families on the Wintun LUID at both ALE layers "
@@ -638,7 +671,7 @@ void TestFilterSet() {
         "Connected permits the v6 bypass ranges the v6 routes leave to the "
         "physical NIC");
 
-  // --- THE UI PROCESS: BOOTSTRAP AND CONNECTED ------------------------------
+  // --- THE UI PROCESS: ARMED, BOOTSTRAP AND CONNECTED -----------------------
   //
   // The app runs its own SDK instance, so once the tunnel is up its platform
   // traffic follows the route table into the tun and the UI cannot reach the
@@ -647,22 +680,25 @@ void TestFilterSet() {
   // egress to the physical NIC (TunnelStatus::egress_index4) and this permit
   // stops the weight-0 baseline floor blocking the result.
   //
-  // THESE FOUR CHECKS ARE THE GUARD ON THE OTHER HALF OF THAT TRADE. The owner's
-  // standing ruling is that ARMED permits urnetworkd and nothing else, so a kill
-  // switch cannot put user traffic on the physical NIC in the clear. Every
-  // fixture above now carries app_image_path, so "Armed does not have it" is a
-  // statement about the POLICY and not about the config.
+  // The owner's ruling (2026-12-15, the monetize spec's P20 and
+  // connect/CODESTYLE.md "Operator services are excluded from the tunnel"):
+  // the app's own API and connect calls are never held, in any state, the
+  // kill switch's Armed included, and exempting the whole app is preferred to
+  // holding part of it. So Armed permits urnetworkd and the exact URnetwork.exe
+  // image, and nothing else: every other program stays blocked (the
+  // local-routes matrix's controls). Every fixture above carries
+  // app_image_path, so these are statements about the POLICY.
   Check(CountName(connected, "urnetwork-permit-app-v4") == 2 &&
             CountName(connected, "urnetwork-permit-app-v6") == 2,
         "Connected permits URnetwork.exe at all four ALE layers — the app's own "
         "sdk instance can reach the platform off-tunnel while connected");
-  Check(!HasName(armed, "urnetwork-permit-app-v4") &&
-            !HasName(armed, "urnetwork-permit-app-v6") &&
-            !HasName(armed, "urnetwork-permit-app-dns-v4") &&
-            !HasName(armed, "urnetwork-permit-app-dns-v6"),
-        "ARMED DOES NOT PERMIT THE APP, even with app_image_path set. The armed "
-        "state permits urnetworkd and nothing else, so a kill switch cannot put "
-        "user traffic on the physical NIC in the clear");
+  Check(CountName(armed, "urnetwork-permit-app-v4") == 2 &&
+            CountName(armed, "urnetwork-permit-app-v6") == 2 &&
+            CountName(armed, "urnetwork-permit-app-dns-v4") == 1 &&
+            CountName(armed, "urnetwork-permit-app-dns-v6") == 1,
+        "ARMED PERMITS THE APP (P20): the exact URnetwork.exe image at all four "
+        "ALE layers and its in-process DNS, so its own API calls reach the "
+        "platform while the kill switch holds every other program");
   Check(CountName(connecting, "urnetwork-permit-app-v4") == 2 &&
             CountName(connecting, "urnetwork-permit-app-v6") == 2 &&
             CountName(connecting, "urnetwork-permit-app-dns-v4") == 1 &&
@@ -724,8 +760,9 @@ void TestFilterSet() {
           "lookup cannot be defeated by the DNS block");
   }
 
-  // Connecting preserves all Armed blocks and adds only bootstrap exceptions.
-  // Pin the complete multiset so a general application permit cannot creep in.
+  // Connecting preserves all Armed blocks and adds only the bootstrap host-DNS
+  // exception. Pin the complete multiset so a general application permit
+  // cannot creep in.
   {
     const std::multiset<std::string> a = Names(armed);
     const std::multiset<std::string> c = Names(connecting);
@@ -739,12 +776,9 @@ void TestFilterSet() {
           "transition only ever widens, so nothing permitted while armed is "
           "interrupted by a connection attempt starting",
           onlyInArmed.empty() ? "" : *onlyInArmed.begin());
-    const std::multiset<std::string> bootstrapPermits{
-        kHostResolverPermit, "urnetwork-permit-app-v4", "urnetwork-permit-app-v4",
-        "urnetwork-permit-app-v6", "urnetwork-permit-app-v6",
-        "urnetwork-permit-app-dns-v4", "urnetwork-permit-app-dns-v6"};
+    const std::multiset<std::string> bootstrapPermits{kHostResolverPermit};
     Check(onlyInConnecting == bootstrapPermits,
-          "Connecting adds only host DNS and the exact UI bootstrap image; "
+          "Connecting adds only host DNS (the app's permits are Armed's too); "
           "all Armed blocks remain present",
           std::format("{} extra filter(s): {}", onlyInConnecting.size(),
                       onlyInConnecting.empty() ? std::string("none")
@@ -797,9 +831,8 @@ void TestFilterSet() {
                       onlyInArmed.empty() ? std::string("none")
                                           : *onlyInArmed.begin()));
     Check(c.size() > a.size(),
-          "…and strictly less: Armed drops the tun permits, the v6 bypass "
-          "permit, the UI app permit and the tunnel-resolver DNS permits that "
-          "Connected carries",
+          "…and strictly less: Armed drops the tun permits, the UI app permit "
+          "and the tunnel-resolver DNS permits that Connected carries",
           std::format("armed={} connected={}", a.size(), c.size()));
   }
   // The legacy v4-only tunnel keeps its historical exception: Connected removes
@@ -888,23 +921,28 @@ void TestFilterSet() {
   Check(lanMatches,
         "the LAN permit's conditions ARE net::kLocalBypassV4, prefix for "
         "prefix — the firewall and the route table cannot disagree");
-  const WfpFilterSpec* lan6 = Find(connected, "urnetwork-permit-lan-v6-out");
-  bool lan6Matches = lan6 != nullptr &&
-                     lan6->conditions.size() == std::size(net::kLocalBypassV6);
-  if (lan6Matches) {
-    for (size_t i = 0; i < lan6->conditions.size(); ++i) {
-      const auto& c = lan6->conditions[i];
-      const auto bytes = net::kLocalBypassV6[i].Bytes();
-      if (c.field != WfpField::RemoteAddrV6 ||
-          std::memcmp(c.v6_addr, bytes.data(), 16) != 0 ||
-          c.v6_prefix != net::kLocalBypassV6[i].prefix) {
+  bool lan6Matches = true;
+  for (const Specs* set : {&armed, &connecting, &connected, &connectedLegacy}) {
+    for (const char* name : {"urnetwork-permit-lan-v6-out", "urnetwork-permit-lan-v6-in"}) {
+      const WfpFilterSpec* lan6 = Find(*set, name);
+      if (lan6 == nullptr || lan6->conditions.size() != std::size(net::kLocalBypassV6)) {
         lan6Matches = false;
+        continue;
+      }
+      for (size_t i = 0; i < lan6->conditions.size(); ++i) {
+        const auto& c = lan6->conditions[i];
+        const auto bytes = net::kLocalBypassV6[i].Bytes();
+        if (c.field != WfpField::RemoteAddrV6 ||
+            std::memcmp(c.v6_addr, bytes.data(), 16) != 0 ||
+            c.v6_prefix != net::kLocalBypassV6[i].prefix) {
+          lan6Matches = false;
+        }
       }
     }
   }
   Check(lan6Matches,
         "the v6 bypass permit's conditions ARE net::kLocalBypassV6, prefix for "
-        "prefix — the same coupling for the v6 routes");
+        "prefix, in every state — the same coupling for the v6 routes");
 
   // --- weights --------------------------------------------------------------
   bool weightsValid = true;
@@ -1027,16 +1065,97 @@ void TestFilterSet() {
   Check(HasName(connected, "urnetwork-block-llmnr-v4") &&
             HasName(connected, "urnetwork-block-mdns-v4") &&
             HasName(connected, "urnetwork-block-netbios-v4"),
-        "LLMNR, mDNS and NetBIOS are blocked by default (LLMNR fires on every "
-        "DNS failure, which is the state this policy creates)");
-  Check(!HasName(nameOpen, "urnetwork-block-llmnr-v4"),
-        "block_local_name_resolution=false removes those three");
+        "LLMNR, mDNS and NetBIOS are blocked by default, all but local "
+        "discovery to the mDNS and LLMNR groups (filter 13a)");
+  Check(!HasName(nameOpen, "urnetwork-block-llmnr-v4") &&
+            !HasName(nameOpen, "urnetwork-permit-mdns-group-v4"),
+        "block_local_name_resolution=false removes those three, and the "
+        "discovery permits carved out of them");
+
+  // --- local discovery (owner decision, 2026-12-05) -------------------------
+  // mDNS to 224.0.0.251 and ff02::fb and LLMNR to 224.0.0.252 and ff02::1:3
+  // are lifted out of the name-resolution blocks in every state, the kill
+  // switch included: UDP, the group's port and the group's address only, at a
+  // weight above the blocks in the DNS sublayer. Over IPv6 the baseline also
+  // permits them and their link-local answers, for the states with the v6
+  // floor. NetBIOS stays blocked (the checks above).
+  {
+    struct Group {
+      const char* name;
+      bool v6;
+      uint16_t port;
+      uint32_t v4;
+      uint8_t v6Addr[16];
+    };
+    const Group groups[] = {
+        {"urnetwork-permit-mdns-group-v4", false, 5353, 0xE00000FBu, {}},
+        {"urnetwork-permit-llmnr-group-v4", false, 5355, 0xE00000FCu, {}},
+        {"urnetwork-permit-mdns-group-v6", true, 5353, 0,
+         {0xff, 0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xfb}},
+        {"urnetwork-permit-llmnr-group-v6", true, 5355, 0,
+         {0xff, 0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x01, 0, 0x03}},
+    };
+    const WfpFilterSpec* mdnsBlock = Find(connected, "urnetwork-block-mdns-v4");
+    bool exact = mdnsBlock != nullptr;
+    std::string detail;
+    for (const auto& [label, set] :
+         {std::pair<const char*, const Specs&>{"armed", armed},
+          {"connecting", connecting},
+          {"connected", connected},
+          {"connected v4-only", connectedLegacy}}) {
+      for (const auto& g : groups) {
+        const WfpFilterSpec* permit = Find(set, g.name);
+        bool udp = false, port = false, group = false;
+        if (permit) {
+          for (const auto& c : permit->conditions) {
+            if (c.field == WfpField::Protocol && c.number == 17) udp = true;
+            if (c.field == WfpField::RemotePort && c.number == g.port) port = true;
+            if (!g.v6 && c.field == WfpField::RemoteAddrV4 && c.v4_addr == g.v4 &&
+                c.v4_prefix == 32)
+              group = true;
+            if (g.v6 && c.field == WfpField::RemoteAddrV6 &&
+                std::memcmp(c.v6_addr, g.v6Addr, 16) == 0 && c.v6_prefix == 128)
+              group = true;
+          }
+        }
+        if (permit == nullptr || CountName(set, g.name) != 1 || permit->block ||
+            permit->sublayer != WfpSublayer::Dns ||
+            permit->layer != (g.v6 ? WfpLayer::ConnectV6 : WfpLayer::ConnectV4) ||
+            permit->conditions.size() != 3 || !udp || !port || !group ||
+            mdnsBlock == nullptr || permit->weight <= mdnsBlock->weight) {
+          exact = false;
+          detail = std::format("{}: {}", label, g.name);
+        }
+      }
+      for (const char* name : {"urnetwork-permit-mdns-v6-out", "urnetwork-permit-mdns-v6-in",
+                               "urnetwork-permit-llmnr-v6-out", "urnetwork-permit-llmnr-v6-in"}) {
+        const WfpFilterSpec* permit = Find(set, name);
+        if (permit == nullptr || CountName(set, name) != 1 || permit->block ||
+            permit->sublayer != WfpSublayer::Baseline || permit->conditions.size() != 3) {
+          exact = false;
+          detail = std::format("{}: {}", label, name);
+        }
+      }
+    }
+    Check(exact,
+          "every state lifts exactly mDNS and LLMNR to their groups (UDP, the "
+          "group's port and address) out of the name-resolution blocks, and "
+          "permits them over the IPv6 floor — local discovery reaches the LAN, "
+          "the kill switch included",
+          detail);
+  }
 
   WfpConfig noLan = cfg;
   noLan.allow_lan = false;
+  WfpConfig noLanArmed = NoTunnelConfig(cfg);
+  noLanArmed.allow_lan = false;
   Check(!HasName(BuildFilterSet(WfpState::Connected, noLan),
-                 "urnetwork-permit-lan-out"),
-        "allow_lan=false removes the LAN permit");
+                 "urnetwork-permit-lan-out") &&
+            !HasName(BuildFilterSet(WfpState::Connected, noLan),
+                     "urnetwork-permit-lan-v6-out") &&
+            !HasName(BuildFilterSet(WfpState::Armed, noLanArmed),
+                     "urnetwork-permit-lan-v6-out"),
+        "allow_lan=false removes the LAN permits of both families");
 
   WfpConfig noService = cfg;
   noService.service_image_path.clear();
@@ -2330,8 +2449,9 @@ void TestHeldDeviceSweep() {
     Check(climbs,
           "and the delays CLIMB, so 'always come back' cannot become a hot "
           "restart loop: a process that dies immediately on every start settles "
-          "to one attempt a minute, while an ordinary one-off death is still "
-          "answered in seconds");
+          "to one attempt every five minutes (the sdk's pace, checked against "
+          "the sdk in TestServiceRestartPaceIsTheSdkSchedule), while an "
+          "ordinary one-off death is still answered in seconds");
   }
   Check(install::kFailureActions[0].delayMs <= 10000,
         "the FIRST retry is quick, because it is the one an actual user is "
@@ -2734,32 +2854,33 @@ void TestInstallVerb() {
 //
 // Pure logic in Common (ConnectionHealth.h), pinned here for the VersionGrammar
 // reason: the words the app says for a given set of facts are a contract with
-// the user, and the two failure modes this table exists to kill — "Connected
-// but nothing works" and "yellow forever" — were both silences of the OLD
-// derivation. Every row below is a claim about what the UI says.
+// the user. The verdict on the connection — Connected by the count-based rule,
+// finding providers, the degrade hold and degraded after it, failed — is the
+// SDK's display state (owner, 2026-12-08: "Extras for all apps"; the sdk's own
+// tests pin the hold on a manual clock); every row below is a claim about what
+// this app adds to it: the pipe, the clamps, and the hidden window.
 void TestConnectionHealth() {
-  Section("ConnectionHealth — status derivation + degrade hysteresis");
+  Section("ConnectionHealth — the SDK's display state + this platform's facts");
   using health::Activity;
   using health::ActivityFromStatus;
-  using health::CellOccupiesWindow;
-  using health::CellProven;
+  using health::FromDisplayState;
   using health::Signals;
   using health::State;
   using health::ToString;
   using health::Tracker;
 
-  constexpr int64_t kHold = Tracker::kDegradeHoldMillis;
-  Check(5000 <= kHold && kHold <= 10000,
-        "the degrade hold sits inside the 5-10s anti-flap band",
-        std::format("got {}ms", kHold));
-
-  auto sig = [](bool svc, Activity a, bool grid, int64_t window, int64_t proven) {
+  auto shown = [](Activity a, const char* displayState) {
+    Signals s;
+    s.serviceConnected = true;
+    s.activity = a;
+    s.displayKnown = true;
+    s.display = FromDisplayState(displayState);
+    return s;
+  };
+  auto hidden = [](bool svc, Activity a) {
     Signals s;
     s.serviceConnected = svc;
     s.activity = a;
-    s.gridKnown = grid;
-    s.windowSize = window;
-    s.provenCount = proven;
     return s;
   };
 
@@ -2781,142 +2902,81 @@ void TestConnectionHealth() {
             ActivityFromStatus("BANANA") == Activity::Inactive,
         "empty/unknown statuses are Inactive, never a claimed connection");
 
-  // Grid cell classification: "Added" is the app-side stand-in for the
-  // reliability heartbeat's proven count; Removed cells claim nothing.
-  Check(CellProven("Added") && !CellProven("InEvaluation") &&
-            !CellProven("EvaluationFailed") && !CellProven("NotAdded") &&
-            !CellProven("Removed"),
-        "only Added counts as proven");
-  Check(CellOccupiesWindow("Added") && CellOccupiesWindow("InEvaluation") &&
-            CellOccupiesWindow("EvaluationFailed") && CellOccupiesWindow("NotAdded"),
-        "live cells occupy the window whatever their verdict");
-  Check(!CellOccupiesWindow("Removed") && !CellOccupiesWindow(""),
-        "Removed/empty cells do not");
+  // The SDK's display states, named; anything else claims nothing.
+  Check(FromDisplayState("CONNECTED") == State::Connected &&
+            FromDisplayState("FINDING_PROVIDERS") == State::Evaluating &&
+            FromDisplayState("DEGRADED") == State::Degraded &&
+            FromDisplayState("FAILED") == State::Failed &&
+            FromDisplayState("CONNECTING") == State::Connecting,
+        "every SDK display state has its word");
+  Check(FromDisplayState("DISCONNECTED") == State::Disconnected &&
+            FromDisplayState("") == State::Disconnected &&
+            FromDisplayState("SOMETHING_NEW") == State::Disconnected,
+        "disconnected, empty and unknown display states claim nothing");
 
-  // ---- the transition table, as one connect lifetime ----
+  // ---- one connect lifetime, as the SDK shows it ----
   Tracker t;
-  Check(t.Update(sig(false, Activity::Inactive, false, 0, 0), 0) == State::NoService,
+  Check(t.Update(hidden(false, Activity::Inactive)) == State::NoService,
         "pipe down is NoService — the signed-out launch can never render Connected");
-  Check(t.Update(sig(true, Activity::Inactive, false, 0, 0), 1000) ==
-            State::Disconnected,
+  Check(t.Update(hidden(true, Activity::Inactive)) == State::Disconnected,
         "service up, nothing driving: Disconnected (rpc-only lands here too)");
-  Check(t.Update(sig(true, Activity::Connecting, true, 0, 0), 2000) ==
-            State::Connecting,
+  Check(t.Update(shown(Activity::Connecting, "CONNECTING")) == State::Connecting,
         "a connect begins: Connecting");
-  Check(t.Update(sig(true, Activity::Active, true, 0, 0), 3000) == State::Connecting,
-        "CONNECTED with an empty window is still Connecting, not a green lie");
-  Check(t.Update(sig(true, Activity::Active, true, 4, 0), 4000) == State::Evaluating,
-        "window populated, nothing proven: Evaluating — the honest all-yellow");
-  Check(t.Update(sig(true, Activity::Connecting, true, 4, 0), 4500) ==
-            State::Evaluating,
-        "…and a transitional SDK status does not un-say it");
-  Check(t.Update(sig(true, Activity::Active, true, 4, 1), 5000) == State::Connected,
-        "one proven provider is Connected");
-  Check(t.ReevalAtMillis() == 0, "a healthy Connected schedules no re-eval");
-
-  // A blip: proven drops and returns inside the hold. The status must not flap.
-  Check(t.Update(sig(true, Activity::Active, true, 4, 0), 6000) == State::Connected,
-        "proven drops to 0: Connected HOLDS through the blip window");
-  Check(t.ReevalAtMillis() == 6000 + kHold,
-        "…and the hold names the deadline the clock must re-ask at",
-        std::format("got {}", t.ReevalAtMillis()));
-  Check(t.Update(sig(true, Activity::Active, true, 4, 1), 6000 + kHold / 2) ==
-            State::Connected,
-        "proven back inside the hold: still Connected — no flap");
-  Check(t.ReevalAtMillis() == 0, "recovery clears the pending deadline");
-
-  // A real loss: the hold expires.
-  Check(t.Update(sig(true, Activity::Active, true, 4, 0), 10000) == State::Connected,
-        "loss again: the hold restarts from the new loss instant");
-  Check(t.Update(sig(true, Activity::Active, true, 4, 0), 10000 + kHold - 1) ==
-            State::Connected,
-        "one millisecond inside the hold is still Connected");
-  Check(t.Update(sig(true, Activity::Active, true, 4, 0), 10000 + kHold) ==
-            State::Degraded,
-        "the hold's own deadline is Degraded — the boundary the re-eval fires at");
-  Check(t.Update(sig(true, Activity::Active, true, 0, 0), 20000) == State::Degraded,
-        "…even if the whole window collapsed afterwards: was-connected wins over "
-        "looks-like-connecting");
-  Check(t.Update(sig(true, Activity::Active, true, 4, 2), 30000) == State::Connected,
-        "recovery is IMMEDIATE — hysteresis only guards the bad direction");
-
-  // A deliberate location change must read as a fresh attempt, not a loss
-  // (the session worker calls NoteNewAttempt when it applies the intent).
-  t.NoteNewAttempt();
-  Check(t.Update(sig(true, Activity::Active, true, 4, 0), 31000) == State::Evaluating,
-        "after NoteNewAttempt the rebuilding window is Evaluating, never Degraded");
-
-  // Disconnect resets the attempt; a fresh connect starts clean.
-  Check(t.Update(sig(true, Activity::Inactive, true, 0, 0), 32000) ==
-            State::Disconnected,
+  Check(t.Update(shown(Activity::Connecting, "FINDING_PROVIDERS")) == State::Evaluating,
+        "one provider active and the window short of its minimum: finding providers, "
+        "where this app said Connected at the first Added provider");
+  Check(t.Update(shown(Activity::Active, "CONNECTED")) == State::Connected,
+        "the SDK's connected is Connected");
+  Check(t.Update(shown(Activity::Connecting, "CONNECTED")) == State::Connected,
+        "the SDK's degrade hold: connected over a connecting status, no flap");
+  Check(t.Update(shown(Activity::Connecting, "DEGRADED")) == State::Degraded,
+        "the SDK's degraded once its hold has run out");
+  Check(t.Update(shown(Activity::Active, "CONNECTED")) == State::Connected,
+        "recovery is the SDK's word, at once");
+  Check(t.Update(shown(Activity::Inactive, "FAILED")) == State::Failed,
+        "the SDK's failed display is Failed, though CONNECT_FAILED folds to Inactive");
+  Check(t.Update(shown(Activity::Inactive, "DISCONNECTED")) == State::Disconnected,
         "disconnect lands in Disconnected");
-  Check(t.Update(sig(true, Activity::Active, true, 3, 0), 33000) == State::Evaluating,
-        "…and the next connect evaluates: the old attempt's proof is gone");
 
   // The service dying mid-session must not freeze a green light.
   Tracker t2;
-  t2.Update(sig(true, Activity::Active, true, 4, 1), 0);
-  Check(t2.Update(sig(false, Activity::Inactive, false, 0, 0), 1000) ==
-            State::NoService,
+  t2.Update(shown(Activity::Active, "CONNECTED"));
+  Check(t2.Update(hidden(false, Activity::Inactive)) == State::NoService,
         "pipe drop mid-Connected is NoService, not a frozen Connected");
-  Check(t2.Update(sig(true, Activity::Active, true, 4, 0), 2000) == State::Evaluating,
-        "…and the session after it starts unproven (attempt was reset)");
 
-  // The hidden-window rules: no grid feed means no fresh evidence, so an
-  // evidence-based claim HOLDS rather than sharpening from an empty snapshot.
+  // The hidden-window rules: no controller presented means no fresh word, so
+  // an evidence-based state the controller showed HOLDS.
   Tracker t3;
-  t3.Update(sig(true, Activity::Active, true, 4, 0), 0);  // Evaluating
-  Check(t3.Update(sig(true, Activity::Connecting, false, 0, 0), 1000) ==
-            State::Evaluating,
-        "window hidden (no grid feed): the last evidence-based claim holds");
+  t3.Update(shown(Activity::Connecting, "FINDING_PROVIDERS"));
+  Check(t3.Update(hidden(true, Activity::Connecting)) == State::Evaluating,
+        "window hidden: the last evidence-based state holds");
+  t3.NoteNewAttempt();
+  Signals fromLocation = hidden(true, Activity::Connecting);
+  fromLocation.statusFromLocation = true;
+  Check(t3.Update(fromLocation) == State::Connected,
+        "after a deliberate new attempt the hidden window holds nothing over the "
+        "location's claim");
 
-  // ...and with no evidence at ALL, the tunnel's own claim stands (the tray
-  // over a reattached session whose window was never opened), but it inherits
-  // the grace hold: once the feed opens, an empty grid has kHold to prove
-  // itself before the claim is withdrawn as Degraded.
+  // ...and with no word at ALL, the tunnel's own claim stands (the tray over a
+  // reattached session whose window was never opened).
   Tracker t4;
-  Check(t4.Update(sig(true, Activity::Active, false, 0, 0), 0) == State::Connected,
-        "no evidence at all + Active session: the unverified Connected claim");
-  Check(t4.Update(sig(true, Activity::Active, true, 3, 0), 1000) == State::Connected,
-        "the feed opening onto an unproven window holds (grace), no flap");
-  Check(t4.ReevalAtMillis() == 1000 + kHold,
-        "…with the grace deadline scheduled like any other hold");
-  Check(t4.Update(sig(true, Activity::Active, true, 3, 0), 1000 + kHold) ==
-            State::Degraded,
-        "an unverified claim that never proves out becomes Degraded, honestly");
+  Check(t4.Update(hidden(true, Activity::Active)) == State::Connected,
+        "no word at all + Active session: the unverified Connected claim");
+  Check(t4.Update(shown(Activity::Connecting, "CONNECTING")) == State::Connecting,
+        "the controller opening takes over from the claim: its word, not a grace hold");
 
-  // ---- track 2 window honesty: the SDK's terminal failed verdict ----
-  // Failed can only be entered on the SDK's explicit word (WindowStatus.Failed
-  // — zero Added past both outcome deadlines), never inferred locally, and it
-  // yields instantly to better evidence.
-  auto sigF = [&sig](bool svc, Activity a, bool grid, int64_t window,
-                     int64_t proven, bool failed) {
-    Signals s = sig(svc, a, grid, window, proven);
-    s.windowFailed = failed;
-    return s;
-  };
+  // The SDK's failed verdict over the device rpc, with no controller presented.
   Tracker t5;
-  Check(t5.Update(sigF(true, Activity::Connecting, true, 0, 0, true), 0) ==
-            State::Failed,
-        "the SDK's windowFailed verdict renders Failed — no infinite yellow");
-  Check(t5.Update(sigF(true, Activity::Active, true, 4, 0, true), 1000) ==
-            State::Failed,
-        "…whatever the SDK status claims, while nothing is proven");
-  Check(t5.Update(sigF(true, Activity::Active, true, 4, 1, true), 2000) ==
-            State::Connected,
-        "a proven provider beats a stale failed latch: recovery is immediate");
-  Check(t5.Update(sigF(true, Activity::Active, true, 4, 0, true), 2500) ==
-            State::Connected,
-        "…and a proven attempt never re-enters Failed — Degraded owns the "
-        "was-working-and-stopped story (the hold is still running here)");
-  Check(t5.Update(sigF(true, Activity::Inactive, true, 0, 0, false), 4000) ==
-            State::Disconnected,
-        "disconnect clears the failed claim like every other claim");
+  Signals failed = hidden(true, Activity::Connecting);
+  failed.windowFailed = true;
+  Check(t5.Update(failed) == State::Failed,
+        "hidden, the SDK's windowFailed verdict renders Failed — no infinite yellow");
   Tracker t6;
-  t6.Update(sigF(true, Activity::Connecting, true, 0, 0, true), 0);
-  Check(t6.Update(sigF(false, Activity::Inactive, false, 0, 0, true), 1000) ==
-            State::NoService,
-        "a dead pipe outranks a stale failed flag — NoService claims least");
+  t6.Update(shown(Activity::Active, "CONNECTED"));
+  Check(t6.Update(failed) == State::Connected,
+        "…but not over an attempt that connected: its connection holds");
+  Check(t6.Update(hidden(false, Activity::Inactive)) == State::NoService,
+        "a dead pipe outranks everything — NoService claims least");
 
   // ToString is total (log/test plumbing, never user-facing).
   Check(std::string(ToString(State::NoService)) == "no_service" &&
@@ -3177,7 +3237,8 @@ void TestGoCrashCapture() {
   // --- a crash, then a restart: the evidence has to survive ------------------
   // This is the hazard the rotation exists for. The service is configured to
   // auto-restart on failure, so the run that follows a Go fatal is five seconds
-  // behind it and is the most likely thing to destroy the only copy.
+  // (the scm's first step) behind it and is the most likely thing to destroy
+  // the only copy.
   const GoCrashCapture second = RedirectGoCrashOutput(dir);
   Check(second.armed, "re-arming after a crashed run succeeds", second.error);
   Check(second.carried_over == dir / L"go-crash.prev.log" &&
@@ -3851,11 +3912,11 @@ void TestRpcSessionBlob() {
 // --- the dead-tunnel failsafe (task #41) -------------------------------------
 //
 // WHY THE DECISION IS TESTED HERE AND THE I/O IS NOT. Reproducing the bug needs
-// an elevated service, a wintun adapter, 31 routes, 47 filters and a network
-// somebody can physically unplug. What CAN be pinned without any of that is the
-// only part that must never be wrong: a false positive tears down a working VPN,
-// and a false negative leaves the owner with no internet and no explanation —
-// which is the report this whole area exists to answer.
+// an elevated service, a wintun adapter, its capture routes, 47 filters and a
+// network somebody can physically unplug. What CAN be pinned without any of that
+// is the only part that must never be wrong: a false positive tears down a
+// working VPN, and a false negative leaves the owner with no internet and no
+// explanation — which is the report this whole area exists to answer.
 //
 // So Evaluate() is a pure function over a struct and a clock, exactly as
 // ConnectionHealth::Tracker and DecideConsoleStop already are, and the table
@@ -4413,6 +4474,47 @@ void TestDeadTunnelOutOfBalance() {
         "a grant on the refused destination ends it");
 }
 
+// A device the platform holds off for its network's concurrent client limit is
+// never stopped by a rule about traffic either (owner, 2026-11-08): a stop lets
+// the traffic out and its replacement device dials past the hold. The replays
+// are in tools/dead-tunnel-verdict-tests.cpp; this pins the table here.
+void TestDeadTunnelClientLimit() {
+  Section("TunnelWatchdog — a device the client limit holds off is held, never stopped");
+  const TunnelWatchdogSettings watchdog;
+  const DeadTunnelSettings& dead = watchdog.deadTunnel;
+
+  DeadTunnelSignals s;
+  s.tunnelUp = true;
+  s.routesInstalled = true;
+  s.upSinceMillis = 1000;
+  const int64_t now = 1000 + dead.deadSlowMillis;
+  s.lastSampleMillis = now;
+  s.clientLimitHeld = true;
+  Check(Evaluate(s, now, dead).reason == DeadTunnelReason::None && !Evaluate(s, now, dead).armed,
+        "held, NoExit holds and no countdown runs for it");
+  s.outboundSinceInbound = dead.deadFastOutboundPackets;
+  Check(Evaluate(s, now, dead).reason == DeadTunnelReason::None && !Evaluate(s, now, dead).armed,
+        "held, NoInbound holds and no countdown runs for it");
+  s.lastSampleMillis = now - dead.sdkUnresponsiveMillis;
+  Check(Evaluate(s, now, dead).reason == DeadTunnelReason::SdkUnresponsive,
+        "held, a wedged sdk still stops the session: it is not about traffic");
+
+  ClientLimitHold hold;
+  ClientLimitReading reading;
+  Check(hold.Observe(reading) == ClientLimitStep::None && !hold.held(),
+        "a status nobody has read holds nothing");
+  reading.sampled = true;
+  Check(hold.Observe(reading) == ClientLimitStep::None && !hold.held(),
+        "a device the platform has not closed holds nothing");
+  reading.exceeded = true;
+  Check(hold.Observe(reading) == ClientLimitStep::Entered && hold.held(), "a client limit close holds");
+  Check(hold.Observe(ClientLimitReading{}) == ClientLimitStep::None && hold.held(),
+        "an unreadable status keeps the hold");
+  reading.exceeded = false;
+  Check(hold.Observe(reading) == ClientLimitStep::Released && !hold.held(),
+        "the end of the device's hold ends it");
+}
+
 // The one-line function that decides whether the failsafe hands the machine
 // back its internet or leaves it blocked. Pinned on its own because inverting
 // it is a single character and the consequence is the opposite product.
@@ -4624,7 +4726,7 @@ void TestConnectGesture() {
     const Plan p = Decide(Gesture::Disconnect, tunnelUp(), app(true));
     Check(p.stopTunnel,
           "DISCONNECT over a live tunnel sends stop_tunnel — bug A: it used to "
-          "drive only the SDK and leave 31 capture routes on the machine");
+          "drive only the SDK and leave the capture routes on the machine");
     Check(p.tearDownDevice,
           "…and drops the DeviceRemote, because the stop destroys the "
           "service-side listener it points at");
@@ -4991,6 +5093,93 @@ void TestServiceRecoveryPolicy() {
         "the shipped app/service protocol includes exact RPC identities");
 }
 
+// The scm restarts a service that keeps stopping at the pace the sdk sets for
+// every app's tunnel restarts (TunnelStartBackoff): each failure action's
+// delay is the sdk's wait after that many failures in a row, the last one is
+// the sdk's cap, and the scm's count resets after the sdk's stable uptime past
+// that cap. Read from the sdk itself, so a change to the sdk's defaults fails
+// here until the table follows it. tools/install-verb-tests.cpp pins the same
+// table as literals on any host.
+void TestServiceRestartPaceIsTheSdkSchedule() {
+  Section("Service restart pace — the scm's failure actions are the sdk's "
+          "tunnel restart schedule");
+  std::optional<urnet::TunnelStartBackoffSettings> settings;
+  urnet::TunnelStartBackoff backoff;
+  try {
+    settings = urnet::defaultTunnelStartBackoffSettings();
+    backoff = urnet::newTunnelStartBackoffWithDefaults();
+  } catch (const std::exception& e) {
+    std::printf("  note  could not read the sdk's tunnel restart schedule: %s\n",
+                e.what());
+    return;
+  }
+  if (!settings || !backoff) {
+    std::printf("  note  the sdk returned no tunnel restart schedule\n");
+    return;
+  }
+  const std::size_t n = std::size(install::kFailureActions);
+  for (std::size_t i = 0; i < n; ++i) {
+    const int64_t sdkDelayMs =
+        backoff.delayMillisAfterFailures(static_cast<int64_t>(i + 1));
+    Check(install::kFailureActions[i].restart &&
+              static_cast<int64_t>(install::kFailureActions[i].delayMs) ==
+                  sdkDelayMs,
+          std::format("failure action {} restarts after the sdk's wait after "
+                      "{} failures in a row",
+                      i + 1, i + 1),
+          std::format("{}ms, sdk {}ms", install::kFailureActions[i].delayMs,
+                      sdkDelayMs));
+  }
+  // the scm repeats the last action, so the sdk must have reached its cap there
+  Check(static_cast<int64_t>(install::kFailureActions[n - 1].delayMs) ==
+                settings->max_delay_millis &&
+            backoff.delayMillisAfterFailures(static_cast<int64_t>(n + 1)) ==
+                settings->max_delay_millis,
+        "the last action, which the scm repeats, is the sdk's cap, and one "
+        "more failure in a row stays there",
+        std::format("{}ms, sdk cap {}ms",
+                    install::kFailureActions[n - 1].delayMs,
+                    settings->max_delay_millis));
+  Check(static_cast<int64_t>(install::kFailureResetPeriodSeconds) * 1000 ==
+            settings->stable_uptime_millis + settings->max_delay_millis,
+        "the scm's count resets after the sdk's stable uptime past its "
+        "longest wait",
+        std::format("{}s, sdk {}ms + {}ms", install::kFailureResetPeriodSeconds,
+                    settings->stable_uptime_millis,
+                    settings->max_delay_millis));
+}
+
+// A session's prepare stage opens the split tunnel driver's device, and runs
+// again with the same client when a provider proof goes stale during capture.
+// A second Open() replaced the open handle without closing it, leaking one per
+// rollback for the life of the process and keeping the driver loaded after the
+// session. The client here holds an event in place of the device and never
+// touches the driver service (SplitTunnelClient::ForTest), so nothing on the
+// machine changes; Close() closes the event.
+void TestSplitTunnelOpenKeepsItsDevice() {
+  Section("split tunnel — a second Open keeps the device it has (no driver, "
+          "no scm)");
+  HANDLE device = ::CreateEventW(nullptr, TRUE, FALSE, nullptr);
+  if (!device) {
+    std::printf("  note  could not make a stand-in handle: %lu\n", ::GetLastError());
+    return;
+  }
+  SplitTunnelClient client = SplitTunnelClient::ForTest(device);
+  const bool opened = client.Open();
+  Check(opened && client.DeviceForTest() == device,
+        "Open() on a client whose device is open keeps that device: the "
+        "prepare stage that runs again after a stale provider proof must not "
+        "replace the handle and leak it",
+        std::format("opened={} same device={}", opened,
+                    client.DeviceForTest() == device));
+  // the leaked handle the old Open() left behind, so this test leaks nothing
+  if (client.DeviceForTest() != device) ::CloseHandle(device);
+  // Close() returns the device it holds; Clear()'s ioctl fails on an event,
+  // which it only logs
+  client.Close();
+  Check(client.DeviceForTest() == nullptr, "Close() lets go of the device");
+}
+
 // Preparing is an adoptable RPC session but never a claim that traffic is
 // captured. A second gesture must use or stop that session, not restart it.
 void TestPreparingSession() {
@@ -5060,6 +5249,8 @@ int RunSelfTest() {
   TestUpdateFormats();
   TestInstallVerb();
   TestServiceRecoveryPolicy();
+  TestServiceRestartPaceIsTheSdkSchedule();
+  TestSplitTunnelOpenKeepsItsDevice();
   TestPreparingSession();
   TestConnectionHealth();
   TestFlowOwner();
@@ -5073,6 +5264,7 @@ int RunSelfTest() {
   TestDeadTunnelVerdict();
   TestDeadTunnelConnectionEpoch();
   TestDeadTunnelOutOfBalance();
+  TestDeadTunnelClientLimit();
   TestFailsafeDisarmChoice();
   TestEgressCoalescer();
 

@@ -18,6 +18,7 @@
 #include "Sdk.h"
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
 #include "Strings.h"  // Widen: the utf-8 sdk ids into the wide localized text
+#include "Theme.h"    // the sheet's dialog takes the app's theme
 #include "UrColors.h"
 
 using namespace winrt;
@@ -96,18 +97,23 @@ ContentDialog MakeDialog(XamlRoot const& root, hstring const& title) {
   dialog.CloseButtonText(Loc("close"));
   // brand sheet surface (macOS sheet background)
   dialog.Background(colors::BackgroundBrush());
+  // a dialog is hosted outside the window's tree: it takes the theme itself
+  theme::Track(dialog);
   return dialog;
 }
 
-// "AABBCC" / "#AABBCC" / "AARRGGBB" -> Color (fallback muted gray)
-winrt::Windows::UI::Color ColorFromHex(std::string hex) {
+// "AABBCC" / "#AABBCC" / "AARRGGBB" -> Color (fallback muted gray). A token, so
+// the fallback follows the theme; a country's own color is the sdk's, darkened
+// on the light theme (colors::DataColor).
+colors::ThemeColor ColorFromHex(std::string hex) {
   if (!hex.empty() && hex[0] == '#') hex = hex.substr(1);
   auto parse = [&](size_t offset) {
     return static_cast<uint8_t>(std::stoul(hex.substr(offset, 2), nullptr, 16));
   };
   try {
-    if (hex.size() == 6) return {255, parse(0), parse(2), parse(4)};
-    if (hex.size() == 8) return {parse(0), parse(2), parse(4), parse(6)};
+    // the sdk's color on the dark theme, darkened to 3:1 on the light one
+    if (hex.size() == 6) return colors::DataColor(winrt::Windows::UI::Color{255, parse(0), parse(2), parse(4)});
+    if (hex.size() == 8) return colors::DataColor(winrt::Windows::UI::Color{parse(0), parse(2), parse(4), parse(6)});
   } catch (...) {
   }
   return colors::kTextMuted;
@@ -116,14 +122,14 @@ winrt::Windows::UI::Color ColorFromHex(std::string hex) {
 // The row dot color: the provider's country color (the same palette the
 // location chooser uses), falling back to the web globe's neutral blue when the
 // country is unknown -- so an unlocated provider still reads as a provider.
-winrt::Windows::UI::Color RowColor(const ProviderLocationRow& row) {
-  if (row.countryCode.empty()) return winrt::Windows::UI::Color{255, 0x00, 0x99, 0xFF};
+colors::ThemeColor RowColor(const ProviderLocationRow& row) {
+  if (row.countryCode.empty()) return colors::DataColor(winrt::Windows::UI::Color{255, 0x00, 0x99, 0xFF});
   return ColorFromHex(urnet::getColorHex(row.countryCode));
 }
 
 // An extender's color (EXTENDER.md K3) as the SDK gave it. One it gave no color
 // is muted, as on the connect hero, rather than painted a hue this app invented.
-winrt::Windows::UI::Color ExtenderColor(std::string const& colorHex) {
+colors::ThemeColor ExtenderColor(std::string const& colorHex) {
   ExtenderRgb rgb{};
   if (!ParseExtenderColorHex(colorHex, rgb)) return colors::kTextMuted;
   return winrt::Windows::UI::Color{255, rgb.r, rgb.g, rgb.b};
@@ -135,7 +141,7 @@ ShapeEllipse MakeDotRing(const ExtenderRing& spec) {
   ShapeEllipse ring;
   ring.Width(spec.diameter);
   ring.Height(spec.diameter);
-  ring.Stroke(SolidColorBrush(ExtenderColor(spec.colorHex)));
+  ring.Stroke(colors::MakeBrush(ExtenderColor(spec.colorHex)));
   ring.StrokeThickness(spec.stroke);
   if (spec.dashed) {
     DoubleCollection dashes;
@@ -161,11 +167,10 @@ int64_t NowMillis() {
       .count();
 }
 
-// The client id of the current location when it is a client id location (a
-// stayed exit or a network peer), else empty.
-std::string StayingClientId(std::optional<urnet::ConnectLocation> const& selected) {
-  if (!selected || !selected->connect_location_id) return std::string();
-  return selected->connect_location_id->client_id.value_or(std::string());
+// An extender address set inside a sentence: isolated, so an IPv6 address keeps
+// its order in a right-to-left translation.
+std::wstring IsolatedAddress(const std::string& address) {
+  return L"\u2068" + Widen(address) + L"\u2069";
 }
 
 // "2h 5m" / "3m" / "45s", or empty when the SDK has no connected-since stamp.
@@ -272,7 +277,6 @@ void ProviderLocationsSheet::UpdateIdentities(std::vector<ProviderIdentityRow> i
 void ProviderLocationsSheet::Render() {
   list_.Children().Clear();
   durationLabels_.clear();
-  stayingClientId_ = StayingClientId(sdk_.SelectedLocation());
 
   // the optimistic trim: a row being removed leaves the list immediately
   std::vector<ProviderLocationRow> visible;
@@ -310,7 +314,12 @@ void ProviderLocationsSheet::Render() {
     status_.Text(Loc("provider_locations_unavailable"));
     status_.Visibility(Visibility::Visible);
   } else if (visible.empty()) {
-    status_.Text(Loc("provider_locations_empty"));
+    // a stay pinned to an extender waits for the exit through it (K10)
+    const std::string waitingExtenderIp = sdk_.StayingExtenderIp();
+    status_.Text(waitingExtenderIp.empty()
+                     ? Loc("provider_locations_empty")
+                     : hstring{Format("waiting_for_this_exit_through_extender",
+                                      IsolatedAddress(waitingExtenderIp))});
     status_.Visibility(Visibility::Visible);
   } else {
     status_.Visibility(Visibility::Collapsed);
@@ -322,7 +331,7 @@ void ProviderLocationsSheet::Render() {
 Grid ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
   std::weak_ptr<ProviderLocationsSheet> weak = weak_from_this();
   const bool selected = row.clientId == selectedClientId_;
-  const winrt::Windows::UI::Color color = RowColor(row);
+  const colors::ThemeColor color = RowColor(row);
 
   Grid grid;
   ColumnDefinition dotColumn, textColumn, actionColumn;
@@ -350,7 +359,7 @@ Grid ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
   ShapeEllipse dot;
   dot.Width(glyph.dotDiameter);
   dot.Height(glyph.dotDiameter);
-  dot.Fill(SolidColorBrush(color));
+  dot.Fill(colors::MakeBrush(color));
   dot.HorizontalAlignment(HorizontalAlignment::Center);
   dot.VerticalAlignment(VerticalAlignment::Center);
   dotBox.Children().Append(dot);
@@ -362,7 +371,7 @@ Grid ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
     const double ringDiameter = kDotDiameter + (kDotRingGap + kDotRingStroke / 2) * 2;
     ring.Width(ringDiameter);
     ring.Height(ringDiameter);
-    ring.Stroke(SolidColorBrush(color));
+    ring.Stroke(colors::MakeBrush(color));
     ring.StrokeThickness(kDotRingStroke);
     ring.HorizontalAlignment(HorizontalAlignment::Center);
     ring.VerticalAlignment(VerticalAlignment::Center);
@@ -405,7 +414,7 @@ Grid ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
     idRow.ColumnSpacing(6);
     Grid::SetColumn(idText, 0);
     idRow.Children().Append(idText);
-    FrameworkElement badge = MakeIdenticonBadge(identiconCache_, *it->second, kBadgeIdenticonSize);
+    FrameworkElement badge = MakeIdenticonBadge(identiconCache_, *it->second);
     ToolTipService::SetToolTip(badge, box_value(Loc("post_quantum_encryption")));
     Grid::SetColumn(badge, 1);
     idRow.Children().Append(badge);
@@ -470,35 +479,38 @@ Grid ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
     text.Children().Append(MakeExtenderLine(extender, selected));
   }
 
-  // "Stay on this exit": the selected row offers it, and the provider the
-  // connection already stays on says so instead (StayOnExitStateFor)
-  switch (StayOnExitStateFor(row, selectedClientId_, stayingClientId_)) {
-    case StayOnExitState::Offer: {
-      TextBlock note = MakeText(Loc("stay_on_this_exit_note"), 12, colors::MutedBrush(), true);
+  // "Stay on this exit", the SDK's: the selected row offers it, through the
+  // row's extender when the device keeps a pin, and the provider the
+  // connection already stays on says so instead
+  const SdkHost::StayOnExitView stay = sdk_.StayOnExitOf(row.clientId);
+  if (stay.state == urnet::StayOnExitOffer) {
+    {
+      TextBlock note = MakeText(stay.extenderIp.empty() ? Loc("stay_on_this_exit_note")
+                                                        : Loc("stay_on_this_exit_extender_note"),
+                                12, colors::MutedBrush(), true);
       note.HorizontalAlignment(HorizontalAlignment::Left);
       note.Margin(Thickness{0, 4, 0, 0});
       text.Children().Append(note);
-      HyperlinkButton stay;
-      stay.Content(winrt::box_value(Loc("stay_on_this_exit")));
-      stay.FontSize(12);
-      stay.Padding(Thickness{0, 2, 0, 2});
-      stay.HorizontalAlignment(HorizontalAlignment::Left);
-      const ProviderLocationRow stayRow = row;
-      stay.Click([weak, stayRow](IInspectable const&, RoutedEventArgs const&) {
-        if (auto self = weak.lock()) self->StayOnExit(stayRow);
+      HyperlinkButton stayButton;
+      stayButton.Content(winrt::box_value(Loc("stay_on_this_exit")));
+      stayButton.FontSize(12);
+      stayButton.Padding(Thickness{0, 2, 0, 2});
+      stayButton.HorizontalAlignment(HorizontalAlignment::Left);
+      const std::string stayClientId = row.clientId;
+      stayButton.Click([weak, stayClientId](IInspectable const&, RoutedEventArgs const&) {
+        if (auto self = weak.lock()) self->StayOnExit(stayClientId);
       });
-      text.Children().Append(stay);
-      break;
+      text.Children().Append(stayButton);
     }
-    case StayOnExitState::Staying: {
-      TextBlock staying = MakeText(Loc("staying_on_this_exit"), 12, colors::MutedBrush(), true);
-      staying.HorizontalAlignment(HorizontalAlignment::Left);
-      staying.Margin(Thickness{0, 4, 0, 0});
-      text.Children().Append(staying);
-      break;
-    }
-    case StayOnExitState::None:
-      break;
+  } else if (stay.state == urnet::StayOnExitStaying) {
+    TextBlock staying = MakeText(
+        stay.extenderIp.empty()
+            ? Loc("staying_on_this_exit")
+            : hstring{Format("staying_on_this_exit_through_extender", IsolatedAddress(stay.extenderIp))},
+        12, colors::MutedBrush(), true);
+    staying.HorizontalAlignment(HorizontalAlignment::Left);
+    staying.Margin(Thickness{0, 4, 0, 0});
+    text.Children().Append(staying);
   }
 
   Grid::SetColumn(text, 1);
@@ -558,7 +570,7 @@ Grid ProviderLocationsSheet::MakeExtenderLine(const ExtenderMark& extender, bool
   ring.Width(kExtenderLineRingDiameter - kExtenderRingStroke);
   ring.Height(kExtenderLineRingDiameter - kExtenderRingStroke);
   ring.StrokeThickness(kExtenderRingStroke);
-  ring.Stroke(SolidColorBrush(ExtenderColor(extender.colorHex)));
+  ring.Stroke(colors::MakeBrush(ExtenderColor(extender.colorHex)));
   ring.VerticalAlignment(VerticalAlignment::Center);
   Grid::SetColumn(ring, 0);
   line.Children().Append(ring);
@@ -605,31 +617,22 @@ void ProviderLocationsSheet::Remove(const std::string& clientId) {
   // trim locally first so the row does not linger through the SDK round trip;
   // the SDK reports the window change a moment later and confirms it
   removing_.insert(clientId);
-  // the view controller moves the selection to the next older provider when
-  // the removed one is selected, so this reads the result back rather than
-  // clearing it
+  // returns at once: the removal is an rpc to the service, made on SdkHost's
+  // write worker. The view controller moves the selection to the nearest other
+  // provider there when the removed one is selected, and its selection handler
+  // lands that in RefreshSelection, as a wheel step's does, so this neither
+  // clears the selection nor reads it back
   sdk_.RemoveConnectedProvider(clientId);
-  selectedClientId_ = sdk_.SelectedProviderClientId();
   Render();
 }
 
-void ProviderLocationsSheet::StayOnExit(const ProviderLocationRow& row) {
-  const std::optional<StayOnExitTarget> target = MakeStayOnExitTarget(row);
-  if (!target) return;
-  // the one provider, by its client id, as a public exit: network_peer false,
-  // so it keeps the public provide mode it carries the traffic under now
-  urnet::ConnectLocation location;
-  urnet::ConnectLocationId id;
-  id.client_id = target->clientId;
-  location.connect_location_id = id;
-  location.name = target->name;
-  location.city = target->city;
-  location.region = target->region;
-  location.country = target->country;
-  location.country_code = target->countryCode;
-  location.network_peer = false;
+void ProviderLocationsSheet::StayOnExit(const std::string& clientId) {
+  // the SDK's location: the one provider, by its client id, as a public exit,
+  // through the extender the stay pins (EXTENDER.md K10)
+  const std::optional<urnet::ConnectLocation> location = sdk_.StayOnExitLocation(clientId);
+  if (!location) return;
   // the same gated connect as a location pick, then back to the connect page
-  sdk_.Connect(location);
+  sdk_.Connect(*location);
   dialog_.Hide();
 }
 

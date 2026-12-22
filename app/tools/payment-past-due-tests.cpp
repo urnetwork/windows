@@ -1,17 +1,16 @@
-// Executable spec for the past-due notice (App/PaymentPastDue.h): it shows
-// exactly while the balance carries payment_past_due, and "Update payment
-// method" opens ur.io's Manage Subscription with the one-time code
-// percent-encoded as one query value, the bare url without a code, and never
-// a url from the wire.
+// Executable spec for the payment failed notice's "Update payment method"
+// (App/PaymentPastDue.h): it opens ur.io's Manage Subscription with the
+// one-time code percent-encoded as one query value, the bare url without a
+// code, and never a url from the wire. Whether the notice shows is the sdk's
+// subscription state (tools/subscription-state-tests.cpp).
 //
 //   c++ -std=c++20 -Wall -Wextra -Werror -I ../src/App payment-past-due-tests.cpp -o /tmp/payment-past-due-tests && /tmp/payment-past-due-tests
 //
 // With URNW_PAYMENT_PAST_DUE_TESTS_SDK it also builds App/PaymentPastDueSdk.h
-// against the generated header and reads the server's balance json through
-// it: the field from a server that sends it, none from an older server, and
-// the auth code's answers. That pins the field names and types the app reads
-// to the wrapper. The header needs nlohmann/json, and both are system includes
-// because the generated code does not build with -Wextra -Werror:
+// against the generated header and reads the auth code's answers through it.
+// That pins the field names and types the app reads to the wrapper. The header
+// needs nlohmann/json, and both are system includes because the generated
+// code does not build with -Wextra -Werror:
 //
 //   ... -DURNW_PAYMENT_PAST_DUE_TESTS_SDK -isystem <dir of urnetwork_sdk.hpp> -isystem <dir of nlohmann/> ...
 //
@@ -69,25 +68,6 @@ void CheckCarries(const std::string& url, const std::string& code, const std::st
   CheckEq(code, found == query.end() ? std::string("<none>") : found->second, what + ": the code ur.io reads");
 }
 
-void Visibility() {
-  // the field's presence is the rule: no time rule, no state
-  PaymentPastDueView absent;
-  Check(!NoticeShows(absent), "no payment_past_due: no notice");
-  PaymentPastDueView present;
-  present.present = true;
-  present.store = "stripe";
-  present.failTime = "2026-10-20T18:30:00Z";
-  Check(NoticeShows(present), "payment_past_due: the notice");
-  PaymentPastDueView old;
-  old.present = true;
-  old.store = "stripe";
-  old.failTime = "2020-01-01T00:00:00Z";
-  Check(NoticeShows(old), "an old fail time still shows: the server ends the notice, not the app");
-  PaymentPastDueView bare;
-  bare.present = true;
-  Check(NoticeShows(bare), "present with empty fields still shows");
-}
-
 void Url() {
   CheckEq(kBase, kManageSubscriptionUrl, "the base is ur.io's Manage Subscription");
 
@@ -127,52 +107,8 @@ void Url() {
 }
 
 #if defined(URNW_PAYMENT_PAST_DUE_TESTS_SDK)
-urnet::SubscriptionBalanceResult Balance(const char* json) {
-  return nlohmann::json::parse(json).get<urnet::SubscriptionBalanceResult>();
-}
-
 // The generated wrapper's own structs, read through PaymentPastDueSdk.h.
 void Sdk() {
-  // a server that reports a failing renewal; update_payment_url is the wire's
-  // and must never reach the url the action opens
-  const PaymentPastDueView pastDue = PastDueFromSdk(Balance(R"({
-    "start_balance_byte_count": 0, "balance_byte_count": 0, "open_transfer_byte_count": 0,
-    "current_subscription": {"store": "stripe", "plan": "supporter"},
-    "payment_past_due": {"store": "stripe", "fail_time": "2026-10-20T18:30:00Z",
-                         "update_payment_url": "https://evil.example/steal?next="}
-  })"));
-  Check(pastDue.present, "sdk: payment_past_due is read");
-  CheckEq("stripe", pastDue.store, "sdk: the store");
-  CheckEq("2026-10-20T18:30:00Z", pastDue.failTime, "sdk: the fail time");
-  Check(NoticeShows(pastDue), "sdk: a balance with payment_past_due shows the notice");
-  const std::string url = UpdatePaymentUrl("Zm9vYmFy");
-  CheckEq(kBase + "?auth_code=Zm9vYmFy", url, "sdk: the action's url is ur.io's, whatever the wire says");
-  Check(url.find("evil.example") == std::string::npos, "sdk: the wire's url never reaches the action");
-
-  // the notice does not follow the plan: a failing renewal on a free network
-  const PaymentPastDueView freePlan = PastDueFromSdk(Balance(R"({
-    "start_balance_byte_count": 0, "balance_byte_count": 0, "open_transfer_byte_count": 0,
-    "payment_past_due": {"store": "stripe", "fail_time": "2026-10-20T18:30:00Z",
-                         "update_payment_url": "https://ur.io/app/subscription"}
-  })"));
-  Check(NoticeShows(freePlan), "sdk: payment_past_due without a current subscription still shows");
-
-  // an older server: no field at all
-  const PaymentPastDueView older = PastDueFromSdk(Balance(R"({
-    "start_balance_byte_count": 0, "balance_byte_count": 0, "open_transfer_byte_count": 0,
-    "current_subscription": {"store": "stripe", "plan": "supporter"}
-  })"));
-  Check(!older.present, "sdk: an older server's balance has none");
-  Check(!NoticeShows(older), "sdk: an older server's balance shows no notice");
-  Check(older.store.empty() && older.failTime.empty(), "sdk: an older server's balance leaves the fields empty");
-
-  // a server that sends null
-  const PaymentPastDueView nulled = PastDueFromSdk(Balance(R"({
-    "start_balance_byte_count": 0, "balance_byte_count": 0, "open_transfer_byte_count": 0,
-    "payment_past_due": null
-  })"));
-  Check(!NoticeShows(nulled), "sdk: payment_past_due null shows no notice");
-
   // the action's code request: one use within five minutes, nothing else
   const urnet::AuthCodeCreateArgs args = UpdatePaymentAuthCodeArgs();
   Check(args.duration_minutes && *args.duration_minutes == 5, "sdk: the code lasts five minutes");
@@ -210,7 +146,6 @@ void Sdk() {
 }  // namespace
 
 int main() {
-  Visibility();
   Url();
 #if defined(URNW_PAYMENT_PAST_DUE_TESTS_SDK)
   Sdk();

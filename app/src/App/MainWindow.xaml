@@ -96,15 +96,16 @@
             <Grid>
 
                 <!-- Initial: THE LOGIN STACK RULE, shared by every app (ur.io
-                     ConnectDialog is the reference): up to three full-width
-                     sign-in pills, then the remaining ways in as small square
-                     icon tiles, four per row with each row filled and the rows
+                     ConnectDialog is the reference): the full-width sign-in
+                     pills, then the remaining ways in as small square icon
+                     tiles, four per row with each row filled and the rows
                      exactly as wide as the pills, then the "or" divider and the
-                     email / phone field. Windows offers Google, Apple and Create
-                     Instant Account as the pills and Secret key, Auth code,
-                     Bittensor and Solana as the tiles; nothing else is in the
-                     stack. The column is widthIn(max = 512.dp) inside a centred
-                     Row, as on android.
+                     email / phone field. Windows offers the single sign-on stack
+                     (Google, Apple, Microsoft and X, in that order, each only
+                     while the api completes it) and Create Instant Account as
+                     the pills, and Secret key, Auth code, Bittensor and Solana
+                     as the tiles; nothing else is in the stack. The column is
+                     widthIn(max = 512.dp) inside a centred Row, as on android.
 
                      There is deliberately NO "Sign in" heading here: android has none
                      on the initial screen, the carousel above supplies the headline.
@@ -144,6 +145,25 @@
                                   Visibility="Collapsed"
                                   AutomationProperties.AutomationId="acceptance.update.signed-out-banner" />
 
+                    <!-- Finish signing in (owner decision 10): a network token is
+                         kept, saved with a new account or from this run, but this
+                         device's client step never went through. The button runs
+                         that step alone (LoginPage::OnFinishSignIn,
+                         SdkHost::RetryRegistration), never the sign-up again. Text,
+                         button and line are written by LoginPage::RenderFinishSignIn
+                         (one writer). Collapsed while there is nothing to finish. -->
+                    <StackPanel x:Name="FinishSignInPanel" Spacing="8" Visibility="Collapsed">
+                        <TextBlock x:Name="FinishSignInText" TextWrapping="Wrap"
+                                   Foreground="{StaticResource UrTextMutedBrush}" />
+                        <Button x:Name="FinishSignInButton"
+                                Style="{StaticResource UrPrimaryButtonStyle}"
+                                HorizontalAlignment="Stretch"
+                                Click="OnFinishSignIn" />
+                        <TextBlock x:Name="FinishSignInErrorText"
+                                   Style="{StaticResource UrInlineErrorTextStyle}"
+                                   Visibility="Collapsed" />
+                    </StackPanel>
+
                     <!-- The carousel (iOS LoginCarousel). Three brand images
                          crossfading inside the ur globe silhouette, with the
                          headline that belongs to each sliding through. This is
@@ -164,47 +184,23 @@
                     <Grid x:Name="LoginCarouselHost" Height="200" MinHeight="0"
                           Margin="0,0,0,4" />
 
-                    <!-- Sign in with Google, through Google's own web flow in the
-                         default browser (SdkHost::SignInWithSso): the api's
-                         callback exchanges the code and hands the identity token
-                         back on urnetwork://oauth/google. No OAuth secret has to
-                         be compiled in, so the pill is always offered - the
-                         loopback flow that used to gate it is gone. -->
-                    <Button x:Name="GoogleSignInButton"
-                            Style="{StaticResource UrSecondaryButtonStyle}"
-                            Click="OnSignInWithGoogle">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <!-- the Google "G", drawn in its four brand colours;
-                                 the mark may not be recoloured -->
-                            <Viewbox Width="18" Height="18" VerticalAlignment="Center">
-                                <Canvas Width="24" Height="24">
-                                    <Path Fill="#4285F4" Data="M23.49,12.27C23.49,11.48 23.42,10.73 23.3,10H12V14.51H18.47C18.18,15.99 17.33,17.24 16.07,18.09V21.09H19.93C22.19,19 23.49,15.92 23.49,12.27Z" />
-                                    <Path Fill="#34A853" Data="M12,24C15.24,24 17.95,22.92 19.93,21.09L16.07,18.09C14.99,18.81 13.62,19.25 12,19.25C8.87,19.25 6.22,17.14 5.27,14.29H1.29V17.38C3.26,21.3 7.31,24 12,24Z" />
-                                    <Path Fill="#FBBC05" Data="M5.27,14.29C5.02,13.57 4.89,12.8 4.89,12C4.89,11.2 5.03,10.43 5.27,9.71V6.62H1.29C0.47,8.24 0,10.06 0,12C0,13.94 0.47,15.76 1.29,17.38L5.27,14.29Z" />
-                                    <Path Fill="#EA4335" Data="M12,4.75C13.77,4.75 15.35,5.36 16.6,6.55L20.02,3.13C17.95,1.19 15.24,0 12,0C7.31,0 3.26,2.7 1.29,6.62L5.27,9.71C6.22,6.86 8.87,4.75 12,4.75Z" />
-                                </Canvas>
-                            </Viewbox>
-                            <TextBlock x:Name="GoogleSignInText" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Button>
-
-                    <!-- Sign in with Apple, through the same bridge (Apple JS on
-                         ur.io); the mark is the one the ur.io dialog draws. -->
-                    <Button x:Name="AppleSignInButton"
-                            Style="{StaticResource UrSecondaryButtonStyle}"
-                            Click="OnSignInWithApple">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Viewbox Width="16" Height="16" VerticalAlignment="Center">
-                                <Canvas Width="24" Height="24">
-                                    <Path Fill="Black" Data="M18.71,19.5c-0.83,1.24 -1.71,2.45 -3.05,2.47c-1.34,0.03 -1.77,-0.79 -3.29,-0.79c-1.53,0 -2,0.77 -3.27,0.82c-1.31,0.05 -2.3,-1.32 -3.14,-2.53C4.25,17 2.94,12.45 4.7,9.39c0.87,-1.52 2.43,-2.48 4.12,-2.51c1.28,-0.02 2.5,0.87 3.29,0.87c0.78,0 2.26,-1.07 3.8,-0.91c0.65,0.03 2.47,0.26 3.64,1.98c-0.09,0.06 -2.17,1.28 -2.15,3.81c0.03,3.02 2.65,4.03 2.68,4.04c-0.03,0.07 -0.42,1.44 -1.38,2.83M13,3.5c0.73,-0.83 1.94,-1.46 2.94,-1.5c0.13,1.17 -0.34,2.35 -1.04,3.19c-0.69,0.85 -1.83,1.51 -2.95,1.42c-0.15,-1.15 0.41,-2.35 1.05,-3.11z" />
-                                </Canvas>
-                            </Viewbox>
-                            <TextBlock x:Name="AppleSignInText" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Button>
+                    <!-- The single sign-on stack (SsoStack.h): Google, Apple,
+                         Microsoft and X, in that order, each one SsoButton of the
+                         one look they share with Add sign-in method. Each runs its
+                         flow in the default browser (SdkHost::SignInWithSso):
+                         Google's and Apple's own with the api's callback,
+                         Microsoft's and X's through the api's start url, and the
+                         identity token comes back on urnetwork://oauth/<provider>.
+                         A provider shows only while the sdk's SignInStack lists
+                         it: the api completes it (GET /auth/sign-in-methods) and
+                         this build runs it. LoginPage::RenderSsoStack fills this
+                         panel; its spacing is the column's, so the pills sit as
+                         the column's own rows would. -->
+                    <StackPanel x:Name="SsoStackPanel" Spacing="12" />
 
                     <!-- Create Instant Account: mints a seedphrase-only network
-                         (macOS CreateNetworkInstant). The third and last pill. -->
+                         (macOS CreateNetworkInstant). The pill after the single
+                         sign-on stack. -->
                     <Button x:Name="InstantAccountButton"
                             Style="{StaticResource UrSecondaryButtonStyle}"
                             Click="OnCreateInstantAccount" />
@@ -313,9 +309,9 @@
                                  TextChanged="OnUserAuthChanged" />
                     </StackPanel>
 
-                    <!-- Disabled until the field has something in it, as on iOS
-                         and android: an enabled primary button over an empty
-                         field promises an action that cannot happen. -->
+                    <!-- Disabled until the field holds an email address or a
+                         phone number, by the sdk's one rule on every app
+                         (urnet::classifyUserAuth, LoginPage::UpdateGetStartedEnabled). -->
                     <Button x:Name="GetStartedButton" IsEnabled="False"
                             AutomationProperties.AutomationId="acceptance.password.next"
                             Style="{StaticResource UrPrimaryButtonStyle}"
@@ -452,7 +448,8 @@
                         <CheckBox x:Name="ProductUpdatesCheck" MinWidth="0" IsChecked="True"
                                   Foreground="{StaticResource UrTextMutedBrush}" />
                         <TextBox x:Name="BonusCodeBox" Style="{StaticResource UrTextInputStyle}"
-                                 TextChanged="OnBonusCodeChanged" />
+                                 TextChanged="OnBonusCodeChanged"
+                                 KeyDown="OnBonusCodeKeyDown" />
                         <TextBlock x:Name="BonusStatusText" Style="{StaticResource UrSupportingTextStyle}"
                                    />
                         <!-- referral accepted: the gold king-frog chip (replaces the
@@ -473,6 +470,15 @@
                         <Button x:Name="CreateButton" IsEnabled="False"
                                 Style="{StaticResource AccentButtonStyle}"
                                 HorizontalAlignment="Stretch" Click="OnCreateNetwork" />
+                        <!-- while the create step's keyed call runs (up to the
+                             sdk's minute): a ring, and "Still working" after
+                             about 10 s (LoginPage::RenderSignUpProgress) -->
+                        <StackPanel x:Name="CreateProgress" Orientation="Horizontal" Spacing="8"
+                                    Visibility="Collapsed">
+                            <muxc:ProgressRing Width="16" Height="16" IsActive="True" />
+                            <TextBlock x:Name="CreateStillWorkingText" VerticalAlignment="Center"
+                                       Style="{StaticResource UrSupportingTextStyle}" />
+                        </StackPanel>
                         <muxc:InfoBar x:Name="CreateError" Severity="Error" IsOpen="False" IsClosable="False" />
                         </StackPanel>
                     </Border>
@@ -598,6 +604,13 @@
                         <Button x:Name="InstantCreateButton" IsEnabled="False"
                                 Style="{StaticResource AccentButtonStyle}"
                                 HorizontalAlignment="Stretch" Click="OnCreateInstantSubmit" />
+                        <!-- as the create step's (CreateProgress) -->
+                        <StackPanel x:Name="InstantProgress" Orientation="Horizontal" Spacing="8"
+                                    Visibility="Collapsed">
+                            <muxc:ProgressRing Width="16" Height="16" IsActive="True" />
+                            <TextBlock x:Name="InstantStillWorkingText" VerticalAlignment="Center"
+                                       Style="{StaticResource UrSupportingTextStyle}" />
+                        </StackPanel>
                         <TextBlock x:Name="InstantErrorText"
                                    Style="{StaticResource UrInlineErrorTextStyle}"
                                    Visibility="Collapsed" />
@@ -774,11 +787,31 @@
                 <Border Height="8" />
             </muxc:NavigationView.PaneFooter>
 
+            <!-- The account sign-in notice above every destination, then the
+                 destinations. The account's own sign-in was refused while this
+                 device stays signed in and connected (the sdk's
+                 AccountSignInRequired, AuthLogoutNotice.h): the account's pages
+                 need a sign-in again, whichever destination is on screen, and
+                 nothing here signs out or disconnects. Message, IsOpen and
+                 Visibility are written by MainWindow::ApplyAccountSignInNotice
+                 (one writer); its close button is its dismissal, and a sign-in
+                 or a sign-out closes it. Collapsed while it says nothing, so it
+                 keeps no gap. Full width with no margin, as ModeNoticeBar.
+                 HomeContentRoot keeps its indent inside the shell. -->
+            <Grid x:Name="HomeContentShell">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <muxc:InfoBar x:Name="AccountSignInNotice" IsOpen="False" IsClosable="True"
+                              Visibility="Collapsed" Severity="Warning" Margin="0"
+                              FontFamily="{StaticResource UrBodyFontFamily}"
+                              AutomationProperties.AutomationId="acceptance.account-sign-in.notice" />
             <!-- NO PAGE MARGIN. This Grid used to be Margin="24", which is where
                  every destination's gutter came from. Home is now a full-bleed
                  pane layout and must touch the window edges; the six card-model
                  destinations carry the 24 themselves until they are rebuilt. -->
-            <Grid x:Name="HomeContentRoot">
+            <Grid x:Name="HomeContentRoot" Grid.Row="1">
                 <!-- ==== HOME: THE PANE SHELL (R3) ==========================
                      Owner verdict on two rounds of card polish: "the UI has
                      barely even changed... Things need to fit in a fill, I guess
@@ -902,6 +935,35 @@
                                                        Style="{StaticResource UrSupportingTextStyle}"
                                                        TextWrapping="Wrap" TextTrimming="None"
                                                        Visibility="Collapsed" />
+                                            <!-- the URnetwork service keeps stopping as it
+                                                 starts (the sdk's TunnelStartBackoff over the
+                                                 service's runs,
+                                                 SdkHost::CurrentServiceKeepsStopping), in the
+                                                 failure colour, as on apple and android. One
+                                                 writer: ConnectPage::ApplyConnectStatus. -->
+                                            <TextBlock x:Name="ServiceKeepsStoppingText"
+                                                       Style="{StaticResource UrSupportingTextStyle}"
+                                                       Foreground="{StaticResource UrDangerBrush}"
+                                                       TextWrapping="Wrap" TextTrimming="None"
+                                                       Visibility="Collapsed" />
+                                            <!-- owner 2026-11-24, "Tell them, let them choose":
+                                                 the two choices of the no-post-quantum-exits
+                                                 notice the status line carries, stacked so a
+                                                 longer translation never pushes the rail
+                                                 wider. Shown only with it. One writer:
+                                                 ConnectPage::ApplyConnectStatus; labels from
+                                                 ConnectPage::ApplyStrings. -->
+                                            <StackPanel x:Name="PostQuantumNoticeActions"
+                                                        Orientation="Vertical" Spacing="8"
+                                                        Margin="0,4,0,0"
+                                                        Visibility="Collapsed">
+                                                <Button x:Name="PostQuantumNoticePickLocationButton"
+                                                        Style="{StaticResource UrSecondaryButtonStyle}"
+                                                        Click="OnPostQuantumNoticePickLocation" />
+                                                <Button x:Name="PostQuantumNoticeTurnOffButton"
+                                                        Style="{StaticResource UrSecondaryButtonStyle}"
+                                                        Click="OnPostQuantumNoticeTurnOff" />
+                                            </StackPanel>
                                         </StackPanel>
                                     </Grid>
                                 </Border>
@@ -939,28 +1001,44 @@
                                               AutomationProperties.AccessibilityView="Raw" />
                                     </Button>
                                 </Border>
-                                <!-- the selected provider; the whole row opens the chooser -->
-                                <Button x:Name="LocationRow" MinHeight="48"
-                                        Style="{StaticResource UrPaneRowButtonStyle}"
-                                        Click="OnLocationRowClick">
-                                    <Grid ColumnSpacing="8">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel Grid.Column="0" Spacing="1"
-                                                    VerticalAlignment="Center">
-                                            <TextBlock x:Name="SelectedProviderLabel" FontSize="11"
-                                                       AutomationProperties.AccessibilityView="Raw"
-                                                       Foreground="{StaticResource UrTextMutedBrush}" />
-                                            <TextBlock x:Name="LocationText" FontSize="14"
-                                                       TextTrimming="CharacterEllipsis"
-                                                       AutomationProperties.AccessibilityView="Raw" />
-                                        </StackPanel>
-                                        <FontIcon Grid.Column="1" Glyph="&#xE76C;"
-                                                  Style="{StaticResource UrChevronIconStyle}" />
-                                    </Grid>
-                                </Button>
+                                <!-- the selected provider; the whole row opens the chooser.
+                                     Beside it, its favorite star
+                                     (ConnectPage::ApplyFavoriteStar). -->
+                                <Grid ColumnSpacing="4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button x:Name="LocationRow" MinHeight="48"
+                                            Style="{StaticResource UrPaneRowButtonStyle}"
+                                            Click="OnLocationRowClick">
+                                        <Grid ColumnSpacing="8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Spacing="1"
+                                                        VerticalAlignment="Center">
+                                                <TextBlock x:Name="SelectedProviderLabel" FontSize="11"
+                                                           AutomationProperties.AccessibilityView="Raw"
+                                                           Foreground="{StaticResource UrTextMutedBrush}" />
+                                                <TextBlock x:Name="LocationText" FontSize="14"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           AutomationProperties.AccessibilityView="Raw" />
+                                            </StackPanel>
+                                            <FontIcon Grid.Column="1" Glyph="&#xE76C;"
+                                                      Style="{StaticResource UrChevronIconStyle}" />
+                                        </Grid>
+                                    </Button>
+                                    <Button x:Name="FavoriteStarButton" Grid.Column="1"
+                                            Width="36" Height="36" Padding="0"
+                                            Background="Transparent" BorderThickness="0"
+                                            VerticalAlignment="Center" Visibility="Collapsed">
+                                        <FontIcon x:Name="FavoriteStarIcon"
+                                                  FontFamily="{StaticResource UrIconFontFamily}"
+                                                  FontSize="16" Glyph="&#xE734;" />
+                                    </Button>
+                                </Grid>
                                 <!-- THE primary action. Its STYLE is assigned from
                                      ConnectPage::ApplyConnectStatus, not fixed here: the
                                      disconnected state is a filled blue Connect and the
@@ -973,6 +1051,15 @@
                                         AutomationProperties.AutomationId="acceptance.connect"
                                         Style="{StaticResource UrPaneActionPrimaryStyle}"
                                         Click="OnConnectToggle" />
+                                <!-- the failed state's Disconnect beside Retry, while the
+                                     failed session still holds the traffic and the line above
+                                     says to disconnect (BalanceGate.h disconnectBeside). Shown
+                                     and labelled by ConnectPage. -->
+                                <Button x:Name="ConnectFailedDisconnectButton"
+                                        Style="{StaticResource UrPaneActionSecondaryStyle}"
+                                        Margin="12,0,12,12"
+                                        Visibility="Collapsed"
+                                        Click="OnConnectFailedDisconnect" />
                                 <!-- network peers (apple ConnectActions parity) -->
                                 <Button x:Name="PeersLine" MinHeight="36"
                                         Style="{StaticResource UrPaneRowButtonStyle}"
@@ -995,6 +1082,81 @@
                                 <InfoBar x:Name="BalanceWarning" IsOpen="False" IsClosable="False"
                                          AutomationProperties.AutomationId="acceptance.insufficient-balance.alert"
                                          Margin="12,8" Severity="Warning" />
+                                <!-- Buy data with a tunnel up (DataPlanAlerts.h, the D3
+                                     addendum): "You'll be disconnected so the page can
+                                     load." while it disconnects first. Written by
+                                     MainWindow::BuyData; closed with the data limit
+                                     (UpdateBalanceWarning) or by its close button. -->
+                                <InfoBar x:Name="BuyDataNotice" IsOpen="False" IsClosable="True"
+                                         Visibility="Collapsed"
+                                         AutomationProperties.AutomationId="acceptance.insufficient-balance.buy-data-note"
+                                         Margin="12,0,12,8" Severity="Informational" />
+                                <!-- the platform holds this device off for its network's
+                                     concurrent client limit while a connection is requested:
+                                     what to do for the plan, Get Pro (the action, when UR Pro
+                                     lifts the limit) and Retry. Title, message, the action's
+                                     visibility and IsOpen are written by
+                                     MainWindow::ApplyClientLimitNotice (one writer); the buttons
+                                     are built in the MainWindow ctor beside the balance bar's. -->
+                                <InfoBar x:Name="ClientLimitNotice" IsOpen="False" IsClosable="False"
+                                         AutomationProperties.AutomationId="acceptance.client-limit.notice"
+                                         Margin="12,8" Severity="Warning" />
+                                <!-- the network's hosted proxies hold SOCKS or WireGuard, which
+                                     are part of Pro, and the network has no Pro (the sdk's
+                                     ProFeaturesViewController MainPrompt, ProFeaturesNotice.h):
+                                     what that means before the switch and after it, Get Pro (the
+                                     action, the client limit notice's upgrade path), Manage
+                                     devices and Close. Title, message, IsOpen and Visibility are
+                                     written by MainWindow::ApplyProFeaturesNotice (one writer);
+                                     the buttons are built in the MainWindow ctor beside the client
+                                     limit notice's. No InfoBar close button: Close is the sdk's
+                                     dismissal, worded from the store. Collapsed, not only closed,
+                                     while it says nothing, so it keeps no gap in this column. -->
+                                <InfoBar x:Name="ProFeaturesNotice" IsOpen="False" IsClosable="False"
+                                         Visibility="Collapsed"
+                                         AutomationProperties.AutomationId="acceptance.pro-features.notice"
+                                         Margin="12,8" Severity="Warning" />
+                                <!-- little data is left before the balance runs out (the sdk's
+                                     LowDataWarningForBalance, once per threshold per balance
+                                     period): how much, Get Pro (the action, the client limit
+                                     notice's upgrade path) on a plan that is not Pro, and the
+                                     close button, which puts it away until the next warning.
+                                     Title, message, the action's visibility, IsOpen and
+                                     Visibility are written by MainWindow::ApplyLowDataWarning
+                                     (one writer); the action is built in the MainWindow ctor
+                                     beside the Pro features notice's. Nothing here disconnects. -->
+                                <InfoBar x:Name="LowDataWarningNotice" IsOpen="False" IsClosable="True"
+                                         Visibility="Collapsed"
+                                         Margin="12,8" Severity="Warning" />
+                                <!-- the data and plan alerts (DataPlanAlerts.h, owner 2026-12-15):
+                                     a free plan with a fifth or less of today's free data left,
+                                     with Get Pro (the out-of-data upsell's offer) and the close
+                                     button, which puts it away for the rest of the day; and a Pro
+                                     that ends without renewing, from 14 days before its end, with
+                                     Renew (the upgrade sheet) and the close button, which puts it
+                                     away until the app starts again. Title, message, IsOpen and
+                                     Visibility are written by MainWindow::ApplyDataPlanNotices (one
+                                     writer); the actions are built in the MainWindow ctor. -->
+                                <InfoBar x:Name="DataLowNotice" IsOpen="False" IsClosable="True"
+                                         Visibility="Collapsed"
+                                         AutomationProperties.AutomationId="acceptance.data-low.notice"
+                                         Margin="12,8" Severity="Warning" />
+                                <InfoBar x:Name="ProEndingNotice" IsOpen="False" IsClosable="True"
+                                         Visibility="Collapsed"
+                                         AutomationProperties.AutomationId="acceptance.pro-ending.notice"
+                                         Margin="12,8" Severity="Informational" />
+                                <!-- a new account whose recovery phrase was never confirmed as
+                                     saved (owner decision 10): the phrase is never kept, so Show
+                                     recovery phrase warns, makes a new one (regenerate) and shows
+                                     it once (MainWindow::ShowRecoveryPhrase). Message, IsOpen and
+                                     Visibility are written by
+                                     MainWindow::ApplyPhraseUnconfirmedNotice (one writer); the
+                                     action is built in the MainWindow ctor. No close button: it
+                                     goes once a phrase is confirmed. Collapsed while it says
+                                     nothing, so it keeps no gap in this column. -->
+                                <InfoBar x:Name="PhraseUnconfirmedNotice" IsOpen="False" IsClosable="False"
+                                         Visibility="Collapsed"
+                                         Margin="12,8" Severity="Warning" />
                                 <!-- the VPN service needs setting up / starting / updating:
                                      the action is ONE elevated `urnetworkd install`. Title,
                                      message, action label and IsOpen are all written by
@@ -1007,9 +1169,11 @@
                                          Margin="12,8" Severity="Warning" />
 
                                 <!-- provide ....................................... -->
+                                <!-- the row ends with the '?' that says what providing
+                                     is, added by ConnectPage::Initialize -->
                                 <Border Style="{StaticResource UrGroupHeaderStyle}">
-                                    <StackPanel Orientation="Horizontal" Spacing="8"
-                                                VerticalAlignment="Center">
+                                    <StackPanel x:Name="ProvideHeaderRow" Orientation="Horizontal"
+                                                Spacing="8" VerticalAlignment="Center">
                                         <!-- provide indicator (apple parity): solid dot =
                                              Network tier; dot + ring = Public tier -->
                                         <Grid Width="12" Height="12" VerticalAlignment="Center">
@@ -1126,6 +1290,101 @@
                                                       Toggled="OnSpeedTestsToggled" />
                                     </Grid>
                                 </Border>
+                                <!-- The router port mapping switch, "Open a port on my router"
+                                     (connect EXTENDER.md S8): whether the extender role asks the
+                                     router, by UPnP, NAT-PMP or PCP, to forward its ports to this
+                                     device. Off until the user turns it on. It rides on the role,
+                                     so it shows only under the speed tests switch, hidden, never
+                                     disabled, with its description under its title, and its title
+                                     starts under the Extender title. Under the description, while
+                                     the switch is on and the role reports a state, one line of what
+                                     the router did (S10), wrapped like the description and hidden
+                                     while there is none. ConnectPage::ApplyPortMappingRow is the
+                                     one writer of all three. -->
+                                <Border x:Name="PortMappingRow" Visibility="Collapsed"
+                                        Style="{StaticResource UrPaneRowStyle}" MinHeight="44">
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <!-- the Extender dot's column, so the titles line up -->
+                                        <Grid Width="12" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center"
+                                                    Spacing="1">
+                                            <TextBlock x:Name="PortMappingLabel"
+                                                       Style="{StaticResource UrRowTitleStyle}" />
+                                            <TextBlock x:Name="PortMappingDescription"
+                                                       TextWrapping="Wrap"
+                                                       Style="{StaticResource UrRowNoteStyle}"
+                                                       TextTrimming="None" />
+                                            <TextBlock x:Name="PortMappingStatus" Visibility="Collapsed"
+                                                       TextWrapping="Wrap"
+                                                       Style="{StaticResource UrRowNoteStyle}"
+                                                       TextTrimming="None" />
+                                        </StackPanel>
+                                        <ToggleSwitch x:Name="PortMappingToggle" Grid.Column="2" Width="44"
+                                                      Style="{StaticResource UrSwitchToggleStyle}"
+                                                      AutomationProperties.LabeledBy="{Binding ElementName=PortMappingLabel}"
+                                                      Toggled="OnPortMappingToggled" />
+                                    </Grid>
+                                </Border>
+                                <!-- The sharing limits (sdk provide_share.go; owner,
+                                     2026-11-28): the most this device shares with others,
+                                     a maximum speed and a monthly data limit, each a picker
+                                     of the store's choices with a limit the cli set as one
+                                     of its own, then a line of how the month stands and what
+                                     a limit costs. Read and written through the session's
+                                     device, which keeps them in its space for the
+                                     provider-only device too, so the group is hidden, never
+                                     disabled, while there is no session's status, as the
+                                     extender rows are (N1).
+                                     ConnectPage::ApplyProvideShareRows is its one writer;
+                                     ConnectPage::Initialize wires the pickers. -->
+                                <StackPanel x:Name="ProvideShareGroup" Visibility="Collapsed">
+                                    <Border Style="{StaticResource UrGroupHeaderStyle}">
+                                        <TextBlock x:Name="ProvideShareLabel"
+                                                   Style="{StaticResource UrGroupHeaderTextStyle}" />
+                                    </Border>
+                                    <Border Style="{StaticResource UrPaneRowStyle}" MinHeight="44">
+                                        <Grid ColumnSpacing="8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock x:Name="ProvideShareSpeedLabel"
+                                                       Style="{StaticResource UrRowTitleStyle}" />
+                                            <ComboBox x:Name="ProvideShareSpeedPicker" Grid.Column="1"
+                                                      MinWidth="120" VerticalAlignment="Center"
+                                                      AutomationProperties.LabeledBy="{Binding ElementName=ProvideShareSpeedLabel}" />
+                                        </Grid>
+                                    </Border>
+                                    <Border Style="{StaticResource UrPaneRowStyle}" MinHeight="44">
+                                        <Grid ColumnSpacing="8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock x:Name="ProvideShareMonthlyLabel"
+                                                       Style="{StaticResource UrRowTitleStyle}" />
+                                            <ComboBox x:Name="ProvideShareMonthlyPicker" Grid.Column="1"
+                                                      MinWidth="120" VerticalAlignment="Center"
+                                                      AutomationProperties.LabeledBy="{Binding ElementName=ProvideShareMonthlyLabel}" />
+                                        </Grid>
+                                    </Border>
+                                    <Border Style="{StaticResource UrPaneRowStyle}"
+                                            MinHeight="0" Padding="12,8">
+                                        <StackPanel Spacing="4">
+                                            <TextBlock x:Name="ProvideShareStatusText" TextWrapping="Wrap"
+                                                       Style="{StaticResource UrRowNoteStyle}"
+                                                       TextTrimming="None" />
+                                            <TextBlock x:Name="ProvideShareHelpText" TextWrapping="Wrap"
+                                                       Style="{StaticResource UrRowNoteStyle}"
+                                                       TextTrimming="None" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
 
                                 <!-- connect options ................................ -->
                                 <Border Style="{StaticResource UrGroupHeaderStyle}">
@@ -1203,7 +1462,49 @@
                                                       Toggled="OnPostQuantumToggled" />
                                     </Grid>
                                 </Border>
-                                <Border Style="{StaticResource UrPaneRowStyle}">
+                                <!-- the Advanced settings (AdvancedSheet.h; owner, 2026-12-07):
+                                     the sdk's chips for the ones that are not the
+                                     default, opening the editor, and the exit
+                                     filter status's line under it. One writer:
+                                     ConnectPage::ApplyAdvancedRow. -->
+                                <Button x:Name="AdvancedRow" MinHeight="44"
+                                        Style="{StaticResource UrPaneRowButtonStyle}"
+                                        AutomationProperties.AutomationId="acceptance.connect.advanced"
+                                        Click="OnAdvancedRowClick">
+                                    <Grid ColumnSpacing="10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <FontIcon Glyph="&#xE713;" FontSize="14"
+                                                  Style="{StaticResource UrRowIconStyle}" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center"
+                                                    Spacing="4" Padding="0,6">
+                                            <TextBlock x:Name="AdvancedLabel"
+                                                       Style="{StaticResource UrRowTitleStyle}" />
+                                            <RichTextBlock x:Name="AdvancedChips" TextWrapping="Wrap"
+                                                           IsTextSelectionEnabled="False"
+                                                           AutomationProperties.AccessibilityView="Raw" />
+                                        </StackPanel>
+                                        <FontIcon Grid.Column="2" Glyph="&#xE76C;"
+                                                  Style="{StaticResource UrChevronIconStyle}" />
+                                    </Grid>
+                                </Button>
+                                <Border x:Name="AdvancedStatusRow" Style="{StaticResource UrPaneRowStyle}"
+                                        MinHeight="0" Padding="12,6" Visibility="Collapsed">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock x:Name="AdvancedStatusText" TextWrapping="Wrap"
+                                                   Style="{StaticResource UrRowNoteStyle}"
+                                                   TextTrimming="None" />
+                                        <HyperlinkButton x:Name="AdvancedGetProButton" Padding="0"
+                                                         Visibility="Collapsed" Click="OnAdvancedGetPro" />
+                                    </StackPanel>
+                                </Border>
+                                <!-- URnetwork's own blocker, named as its own with a line
+                                     under it, so it is not taken for the DNS providers
+                                     that block ads (connect ADBLOCK3RD F1 item 6) -->
+                                <Border Style="{StaticResource UrPaneRowStyle}" MinHeight="44">
                                     <Grid ColumnSpacing="10">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
@@ -1212,8 +1513,15 @@
                                         </Grid.ColumnDefinitions>
                                         <FontIcon Glyph="&#xEA39;" FontSize="14"
                                                   Style="{StaticResource UrRowIconStyle}" />
-                                        <TextBlock x:Name="BlockerLabel" Grid.Column="1"
-                                                   Style="{StaticResource UrRowTitleStyle}" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center"
+                                                    Spacing="1" Padding="0,4">
+                                            <TextBlock x:Name="BlockerLabel"
+                                                       Style="{StaticResource UrRowTitleStyle}" />
+                                            <TextBlock x:Name="BlockerNote"
+                                                       TextWrapping="Wrap"
+                                                       Style="{StaticResource UrRowNoteStyle}"
+                                                       TextTrimming="None" />
+                                        </StackPanel>
                                         <ToggleSwitch x:Name="BlockerToggle" Grid.Column="2" Width="44"
                                                       Style="{StaticResource UrSwitchToggleStyle}"
                                                       AutomationProperties.LabeledBy="{Binding ElementName=BlockerLabel}"
@@ -1261,16 +1569,11 @@
                              a fade reads as flicker, while the peers feed is one
                              slow push. Pointer-transparent and animation-free: a
                              static gradient strip, nothing per frame. -->
+                        <!-- its gradient, clear to the page color, is the
+                             theme's (MainWindow::ApplyThemeSurfaces) -->
                         <Border x:Name="PaneAScrollFade" Grid.Row="1" Height="28"
                                 VerticalAlignment="Bottom" IsHitTestVisible="False"
-                                Visibility="{Binding ElementName=PaneAScroll, Path=ComputedVerticalScrollBarVisibility}">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Offset="0" Color="#00101010" />
-                                    <GradientStop Offset="1" Color="#101010" />
-                                </LinearGradientBrush>
-                            </Border.Background>
-                        </Border>
+                                Visibility="{Binding ElementName=PaneAScroll, Path=ComputedVerticalScrollBarVisibility}" />
                         <!-- a newer release exists (beta spec §5): one click downloads
                              the official MSI, verifies it against the asset's SHA-256
                              digest from the releases API, starts the installer and
@@ -1709,7 +2012,7 @@
                                                        VerticalAlignment="Center" />
                                             <FontIcon Glyph="&#xE76C;" FontSize="12"
                                                       FontFamily="{StaticResource UrIconFontFamily}"
-                                                      Foreground="{StaticResource UrTextMutedBrush}"
+                                                      Foreground="{StaticResource UrTextFaintBrush}"
                                                       VerticalAlignment="Center"
                                                       AutomationProperties.AccessibilityView="Raw" />
                                         </StackPanel>
@@ -1796,6 +2099,37 @@
                                     </StackPanel>
                                 </Border>
                                 <StackPanel x:Name="DnsRowsPanel" Grid.Row="12">
+                                    <!-- the selection, from the sdk's summary (connect ADBLOCK3RD
+                                         F1; ConnectPage::ApplyDnsSummary): "DNS: URnetwork",
+                                         "DNS: AdGuard DNS · Ad blocking". Under it the status of a
+                                         provider that isn't answering with its two actions, or the
+                                         notice of a provider an update removed. -->
+                                    <Border Style="{StaticResource UrPaneRowStyle}" MinHeight="34">
+                                        <StackPanel VerticalAlignment="Center" Spacing="4"
+                                                    Padding="0,8">
+                                            <Grid>
+                                                <TextBlock x:Name="DnsSummaryText"
+                                                           Style="{StaticResource UrKeyTextStyle}"
+                                                           Foreground="{StaticResource UrTextBrush}" />
+                                                <!-- DESIGNSTYLE "Placeholders, not pop-in": the summary's
+                                                     box while the settings are still loading
+                                                     (ConnectPage::ApplyDnsCard) -->
+                                                <Border x:Name="DnsSummarySkeleton" Visibility="Collapsed"
+                                                        Style="{StaticResource UrSkeletonStyle}" Width="140"
+                                                        Height="14" HorizontalAlignment="Left"
+                                                        VerticalAlignment="Center" />
+                                            </Grid>
+                                            <TextBlock x:Name="DnsStatusText" Visibility="Collapsed"
+                                                       FontSize="12" TextWrapping="Wrap" />
+                                            <StackPanel x:Name="DnsStatusActions" Visibility="Collapsed"
+                                                        Orientation="Horizontal" Spacing="12">
+                                                <HyperlinkButton x:Name="DnsUseDefaultButton"
+                                                                 FontSize="12" Padding="0" />
+                                                <HyperlinkButton x:Name="DnsChangeLocationButton"
+                                                                 FontSize="12" Padding="0" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
                                     <Border Style="{StaticResource UrPaneRowStyle}" MinHeight="34">
                                         <Grid ColumnSpacing="8">
                                             <Grid.ColumnDefinitions>
@@ -2053,9 +2387,27 @@
                                      the protection state leads Home's. -->
                                 <Border Style="{StaticResource UrPaneRowStyle}"
                                         MinHeight="0" Padding="12,14">
-                                    <TextBlock x:Name="AccountPlanValueText"
-                                               FontFamily="{StaticResource UrBodyFontFamily}"
-                                               FontSize="22" FontWeight="SemiBold" />
+                                    <!-- the value, and Try again after a failed
+                                         balance read (PlanView.h) -->
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock x:Name="AccountPlanValueText"
+                                                   VerticalAlignment="Center"
+                                                   FontFamily="{StaticResource UrBodyFontFamily}"
+                                                   FontSize="22" FontWeight="SemiBold" />
+                                        <Button x:Name="AccountPlanRetryButton"
+                                                VerticalAlignment="Center"
+                                                Visibility="Collapsed"
+                                                Click="OnRetryPlan" />
+                                    </StackPanel>
+                                </Border>
+                                <!-- the account the plan is on, for a customer with
+                                     several (MainWindow::ApplyNetworkIdentity); hidden
+                                     for a guest and without a name -->
+                                <Border x:Name="AccountPlanAccountRow"
+                                        Style="{StaticResource UrPaneRowStyle}" MinHeight="34"
+                                        Visibility="Collapsed">
+                                    <TextBlock x:Name="AccountPlanAccountText"
+                                               Style="{StaticResource UrKeyTextStyle}" />
                                 </Border>
                                 <!-- the usage bar, full width of the pane, on the
                                      same rhythm as Home's charts -->
@@ -2697,17 +3049,13 @@
                                                    Style="{StaticResource UrPaneMetaStyle}" />
                                     </Grid>
                                 </Border>
-                                <!-- connected: the USDC waiting line, the coldkey, what
-                                     it means, change and the wallet overflow -->
+                                <!-- connected: the coldkey, what it means, change, and
+                                     disconnect while the wallet read says it can be
+                                     disconnected (WalletPage::ApplyKeyWalletCard) -->
                                 <Border x:Name="WalletConnectedPanel" Visibility="Collapsed"
                                         BorderBrush="{StaticResource UrBorderBrush}"
                                         BorderThickness="0,0,0,1" Padding="12,10">
                                     <StackPanel Spacing="8">
-                                        <!-- the USDC waiting for a Solana payout wallet while
-                                             there is none (WalletPage::RebuildSolanaPanel) -->
-                                        <TextBlock x:Name="UsdcWaitingConnectedText"
-                                                   Style="{StaticResource UrKeyTextStyle}"
-                                                   Visibility="Collapsed" />
                                         <TextBlock x:Name="WalletAddressText"
                                                    Style="{StaticResource UrKeyTextStyle}"
                                                    IsTextSelectionEnabled="True"
@@ -2715,66 +3063,40 @@
                                         <TextBlock x:Name="WalletConnectedNote" TextWrapping="Wrap"
                                                    Style="{StaticResource UrRowNoteStyle}"
                                                    TextTrimming="None" />
-                                        <!-- change, and the wallet overflow beside it. The pane
-                                             action styles inset a button by 12 on every side, so
-                                             with no column spacing and no left inset on the
-                                             overflow the two sit the pane's 12 apart -->
-                                        <Grid ColumnSpacing="0">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <Button x:Name="ChangeWalletButton"
-                                                    Style="{StaticResource UrPaneActionSecondaryStyle}"
-                                                    HorizontalAlignment="Stretch"
-                                                    Click="OnChangeWallet" />
-                                            <Button x:Name="WalletMoreConnectedButton" Grid.Column="1"
-                                                    Style="{StaticResource UrPaneActionSecondaryStyle}"
-                                                    MinWidth="44" Padding="0" Margin="0,12,12,12"
-                                                    Click="OnWalletMore">
-                                                <FontIcon FontFamily="{StaticResource UrIconFontFamily}"
-                                                          Glyph="&#xE712;" FontSize="16" />
-                                            </Button>
-                                        </Grid>
+                                        <Button x:Name="ChangeWalletButton"
+                                                Style="{StaticResource UrPaneActionSecondaryStyle}"
+                                                HorizontalAlignment="Stretch"
+                                                Click="OnChangeWallet" />
+                                        <!-- the outlined action in the danger colour: with no
+                                             payout wallet the earnings can't be paid out -->
+                                        <Button x:Name="DisconnectWalletButton"
+                                                Style="{StaticResource UrPaneActionSecondaryStyle}"
+                                                Foreground="{StaticResource UrDangerBrush}"
+                                                HorizontalAlignment="Stretch"
+                                                Visibility="Collapsed"
+                                                Click="OnDisconnectWallet" />
                                     </StackPanel>
                                 </Border>
-                                <!-- not connected: the USDC waiting line, the
-                                     not-retroactive line, the bridge button with the
-                                     wallet overflow beside it, and the manual paste
-                                     fallback (still signed) folded under a link -->
+                                <!-- not connected: no payout wallet at all, when the wallet
+                                     read says so, the not-retroactive line, the bridge
+                                     button, and the manual paste fallback (still
+                                     signed) folded under a link -->
                                 <Border x:Name="WalletDisconnectedPanel"
                                         BorderBrush="{StaticResource UrBorderBrush}"
                                         BorderThickness="0,0,0,1" Padding="12,10">
                                     <StackPanel Spacing="10">
-                                        <!-- the emailed user's line: the USDC waiting for a
-                                             Solana payout wallet while there is none -->
-                                        <TextBlock x:Name="UsdcWaitingText"
-                                                   Style="{StaticResource UrKeyTextStyle}"
-                                                   Visibility="Collapsed" />
+                                        <TextBlock x:Name="WalletNoPayoutText" TextWrapping="Wrap"
+                                                   Style="{StaticResource UrRowNoteStyle}"
+                                                   TextTrimming="None" Visibility="Collapsed" />
                                         <!-- plain note, then a "Learn more" link in the pink
                                              accent with the outward glyph that opens the protocol
                                              site; inline, so it shares the last line when it fits -->
                                         <TextBlock Style="{StaticResource UrRowNoteStyle}"
                                                    TextWrapping="Wrap" TextTrimming="None"><Run x:Name="WalletNotRetroactiveRun" /><Run Text="&#xA0;" /><Hyperlink Foreground="{StaticResource UrPinkBrush}" UnderlineStyle="None" Click="OnWalletLearnMore"><Run x:Name="WalletLearnMoreRun" /><Run Text="&#xA0;" /><Run FontFamily="{StaticResource UrIconFontFamily}" Text="&#xE8A7;" /></Hyperlink></TextBlock>
-                                        <!-- the bridge button, and the wallet overflow beside
-                                             it (inset as in the connected panel) -->
-                                        <Grid ColumnSpacing="0">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <Button x:Name="ConnectWalletButton"
-                                                    Style="{StaticResource UrPaneActionPrimaryStyle}"
-                                                    HorizontalAlignment="Stretch"
-                                                    Click="OnConnectWallet" />
-                                            <Button x:Name="WalletMoreButton" Grid.Column="1"
-                                                    Style="{StaticResource UrPaneActionSecondaryStyle}"
-                                                    MinWidth="44" Padding="0" Margin="0,12,12,12"
-                                                    Click="OnWalletMore">
-                                                <FontIcon FontFamily="{StaticResource UrIconFontFamily}"
-                                                          Glyph="&#xE712;" FontSize="16" />
-                                            </Button>
-                                        </Grid>
+                                        <Button x:Name="ConnectWalletButton"
+                                                Style="{StaticResource UrPaneActionPrimaryStyle}"
+                                                HorizontalAlignment="Stretch"
+                                                Click="OnConnectWallet" />
                                         <TextBlock x:Name="WalletConnectStatusText" TextWrapping="Wrap"
                                                    Style="{StaticResource UrRowNoteStyle}"
                                                    TextTrimming="None" Visibility="Collapsed" />
@@ -2796,58 +3118,6 @@
                                                     IsEnabled="False"
                                                     Click="OnConnectWalletAddress" />
                                         </StackPanel>
-                                    </StackPanel>
-                                </Border>
-
-                                <!-- the Solana payout wallet: USDC payouts go to it until
-                                     the migration to Bittensor completes. Collapsed until
-                                     the account's wallets, the payout wallet and the
-                                     payments have all answered and there is a payout
-                                     wallet to show (WalletPage::RebuildSolanaPanel) -->
-                                <Border x:Name="SolanaWalletPanel" Visibility="Collapsed"
-                                        BorderBrush="{StaticResource UrBorderBrush}"
-                                        BorderThickness="0,0,0,1" Padding="12,10">
-                                    <StackPanel Spacing="8">
-                                        <Grid ColumnSpacing="8">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock x:Name="SolanaWalletHeading"
-                                                       Style="{StaticResource UrGroupHeaderTextStyle}" />
-                                            <!-- DEFAULT: the payout wallet's chip, as the wallet
-                                                 sheets drew it before e14049c (PayoutWalletTag) -->
-                                            <Border x:Name="SolanaDefaultTag" Grid.Column="1"
-                                                    CornerRadius="6" Padding="6,2,6,2"
-                                                    Background="#0AF8F8F8"
-                                                    VerticalAlignment="Center">
-                                                <TextBlock x:Name="SolanaDefaultTagText"
-                                                           FontFamily="{StaticResource UrWordmarkFontFamily}"
-                                                           FontSize="16" FontWeight="Bold"
-                                                           Foreground="{StaticResource UrTextMutedBrush}" />
-                                            </Border>
-                                            <!-- the header command style is 28 x 24: 44 x 32
-                                                 is a steadier target beside the DEFAULT chip -->
-                                            <Button x:Name="SolanaMoreButton" Grid.Column="2"
-                                                    Style="{StaticResource UrPaneActionButtonStyle}"
-                                                    MinWidth="44" Height="32"
-                                                    Click="OnSolanaWalletMore">
-                                                <FontIcon FontFamily="{StaticResource UrIconFontFamily}"
-                                                          Glyph="&#xE712;" FontSize="16" />
-                                            </Button>
-                                        </Grid>
-                                        <!-- the short form, not selectable: copying it would
-                                             not yield an address. The tooltip and the accessible
-                                             name carry the full address -->
-                                        <TextBlock x:Name="SolanaAddressText"
-                                                   Style="{StaticResource UrKeyTextStyle}" />
-                                        <TextBlock x:Name="SolanaWalletNote" TextWrapping="Wrap"
-                                                   Style="{StaticResource UrRowNoteStyle}"
-                                                   TextTrimming="None" />
-                                        <TextBlock x:Name="SolanaPendingText"
-                                                   Style="{StaticResource UrKeyTextStyle}"
-                                                   Visibility="Collapsed" />
                                     </StackPanel>
                                 </Border>
 
@@ -3014,7 +3284,8 @@
                                             <TextBlock x:Name="Top200BoundDetail" TextWrapping="Wrap"
                                                        Style="{StaticResource UrRowNoteStyle}"
                                                        TextTrimming="None" Visibility="Collapsed" />
-                                            <!-- a claimed fleet near or under the line keeps
+                                            <!-- close to the line, the sdk's word: the claim
+                                                 flow's line, or a claimed fleet's warning, in
                                                  the amber-family reading -->
                                             <TextBlock x:Name="Top200Warning" TextWrapping="Wrap"
                                                        Style="{StaticResource UrRowNoteStyle}"
@@ -3469,7 +3740,8 @@
                                                        Style="{StaticResource UrKeyTextStyle}"
                                                        Margin="0,0,6,0" />
                                             <FontIcon Grid.Column="3" Glyph="&#xE76C;" FontSize="12"
-                                                      Style="{StaticResource UrRowIconStyle}" />
+                                                      Style="{StaticResource UrRowIconStyle}"
+                                                      Foreground="{StaticResource UrTextFaintBrush}" />
                                         </Grid>
                                     </Button>
                                 </Border>
@@ -3489,6 +3761,47 @@
                                                          Padding="0" Margin="0"
                                                          HorizontalAlignment="Left"
                                                          Click="OnWalletProvideMode" />
+                                    </StackPanel>
+                                </Border>
+                                <!-- The SN25 data (owner, 2026-11-28), from the same
+                                     provider status as the line above: this device's data
+                                     in the newest settled epoch, with a second line when
+                                     SN25 did not pay for it for want of a payout wallet; then
+                                     the network's unpaid data provided, over all its devices,
+                                     with what it is. Data, never an amount.
+                                     WalletPage::ApplyProviderProvided writes both rows and
+                                     collapses each while it has nothing to say. -->
+                                <Border x:Name="WalletProviderProvidedRow" Visibility="Collapsed"
+                                        Style="{StaticResource UrPaneRowStyle}"
+                                        MinHeight="0" Padding="12,8">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock x:Name="WalletProviderProvidedText" TextWrapping="Wrap"
+                                                   Style="{StaticResource UrRowNoteStyle}"
+                                                   TextTrimming="None" />
+                                        <TextBlock x:Name="WalletProviderNotPaidText" Visibility="Collapsed"
+                                                   TextWrapping="Wrap"
+                                                   Style="{StaticResource UrRowNoteStyle}"
+                                                   TextTrimming="None" />
+                                    </StackPanel>
+                                </Border>
+                                <Border x:Name="WalletUnpaidProvidedRow" Visibility="Collapsed"
+                                        Style="{StaticResource UrPaneRowStyle}"
+                                        MinHeight="0" Padding="12,8">
+                                    <StackPanel Spacing="4">
+                                        <Grid ColumnSpacing="8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock x:Name="WalletUnpaidProvidedLabel"
+                                                       Style="{StaticResource UrKeyTextStyle}"
+                                                       AutomationProperties.AccessibilityView="Raw" />
+                                            <TextBlock x:Name="WalletUnpaidProvidedValue" Grid.Column="1"
+                                                       Style="{StaticResource UrValueTextStyle}" />
+                                        </Grid>
+                                        <TextBlock x:Name="WalletUnpaidProvidedHelp" TextWrapping="Wrap"
+                                                   Style="{StaticResource UrRowNoteStyle}"
+                                                   TextTrimming="None" />
                                     </StackPanel>
                                 </Border>
                                 <!-- the read-only extender row (N7): the Connect page's
@@ -3527,7 +3840,8 @@
                                                            AutomationProperties.AccessibilityView="Raw" />
                                             </StackPanel>
                                             <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="12"
-                                                      Style="{StaticResource UrRowIconStyle}" />
+                                                      Style="{StaticResource UrRowIconStyle}"
+                                                      Foreground="{StaticResource UrTextFaintBrush}" />
                                         </Grid>
                                     </Button>
                                 </Border>
@@ -3623,7 +3937,8 @@
                                                            AutomationProperties.AccessibilityView="Raw" />
                                                 <FontIcon x:Name="WalletProviderWhyChevron" Grid.Column="1"
                                                           Glyph="&#xE70D;" FontSize="12"
-                                                          Style="{StaticResource UrRowIconStyle}" />
+                                                          Style="{StaticResource UrRowIconStyle}"
+                                                          Foreground="{StaticResource UrTextFaintBrush}" />
                                             </Grid>
                                         </Button>
                                         <StackPanel x:Name="WalletProviderWhyPanel" Visibility="Collapsed"
@@ -3764,6 +4079,15 @@
                                             Style="{StaticResource UrPaneActionPrimaryStyle}"
                                             Click="OnSendFeedback" />
                                 </Grid>
+                                <!-- "Still working…" under Send while the feedback's
+                                     keyed call runs past the setting's while (owner
+                                     decision 8; SettingsPage::OnSendFeedback,
+                                     StillWorkingLine.h). The bar's 12px inset, and
+                                     no room taken until it shows. -->
+                                <TextBlock x:Name="FeedbackStillWorkingText"
+                                           Style="{StaticResource UrSupportingTextStyle}"
+                                           MaxWidth="616" HorizontalAlignment="Left"
+                                           Margin="12,0,12,8" Visibility="Collapsed" />
                                 <!-- KEEP this x:Name: SettingsPage's ctor builds
                                      its Snackbar on it ("thanks for the
                                      feedback" and the send-failure errors). The
@@ -4081,6 +4405,7 @@
                     </Grid>
                 </Grid>
             </Grid>
+            </Grid> <!-- HomeContentShell -->
         </muxc:NavigationView>
 
         <!-- The standing reason this app is not carrying traffic (rpc-only, or
@@ -4147,7 +4472,7 @@
              code-built animation so reduced-motion can skip it. Spans every
              row on purpose: a crowning covers the whole window. -->
         <Grid x:Name="ReferralCelebrationOverlay" Grid.Row="0" Grid.RowSpan="4"
-              Visibility="Collapsed" Background="#F5101010">
+              Visibility="Collapsed" Background="{StaticResource UrScrimBrush}">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
                             Spacing="16" MaxWidth="400" Margin="24,48">
@@ -4172,7 +4497,7 @@
                     <TextBlock x:Name="ReferralCelebrationDetail" TextWrapping="Wrap"
                                TextAlignment="Center"
                                Style="{StaticResource UrBodyTextStyle}" />
-                    <Border Background="#59000000"
+                    <Border Background="{StaticResource UrScrimWellBrush}"
                             BorderBrush="{StaticResource UrReferralGoldBrush}"
                             BorderThickness="1" CornerRadius="22" Padding="18,8">
                         <Grid ColumnSpacing="12">
@@ -4191,7 +4516,7 @@
                         </Grid>
                     </Border>
                     <Button x:Name="ReferralCelebrationShare" HorizontalAlignment="Stretch"
-                            Background="{StaticResource UrReferralGoldBrush}"
+                            Background="{StaticResource UrReferralGoldFillBrush}"
                             Foreground="{StaticResource UrReferralGoldInkBrush}"
                             FontFamily="{StaticResource UrBodyFontFamily}" FontWeight="Bold"
                             CornerRadius="22" Padding="0,10" />

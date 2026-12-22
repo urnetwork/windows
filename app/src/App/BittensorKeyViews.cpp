@@ -11,10 +11,11 @@
 #include <winrt/Windows.System.h>
 #include <winrt/Windows.UI.Text.h>
 
-#include "EarningsSheets.h"  // ShortAddress, DateFromMillis
+#include "EarningsSheets.h"  // ShortAddress, DateFromMillis, FormatAlphaRao, PoolTitleText
 #include "Localization.h"
 #include "Log.h"
 #include "PageContext.h"
+#include "SnPayoutPresentation.h"  // the claim sheet's pool rows
 #include "Strings.h"
 #include "UrColors.h"
 #include "UrComponents.h"
@@ -162,7 +163,7 @@ void OpenTransaction(std::string const& url) {
 }
 
 // Where the key is: a coloured dot, or a glyph, beside the words.
-Grid StatusRow(winrt::Windows::UI::Color const* dot, wchar_t const* glyph, hstring const& text) {
+Grid StatusRow(colors::ThemeColor const* dot, wchar_t const* glyph, hstring const& text) {
   Grid row;
   row.ColumnSpacing(8);
   ColumnDefinition lead;
@@ -215,8 +216,8 @@ void DrawCard(StackPanel const& host, btkey::CardLayout const& layout,
                      actions.changeWallet));
     add(Body(Loc("sn_consent_change_note")));
   };
-  const winrt::Windows::UI::Color green = colors::kUrGreen;
-  const winrt::Windows::UI::Color amber = colors::kUrAmber;
+  const colors::ThemeColor green = colors::kUrGreen;
+  const colors::ThemeColor amber = colors::kUrAmber;
 
   switch (layout.body) {
     case btkey::CardBody::SetUp:
@@ -337,7 +338,8 @@ FrameworkElement MakeBackupBanner(std::function<void()> open) {
   words.Children().Append(Body(Loc("bittensor_key_banner_body")));
   Grid::SetColumn(words, 1);
   grid.Children().Append(words);
-  auto chevron = Glyph(kChevronGlyph, 12, colors::MutedBrush());
+  // a row's arrow: the readable faint text (UrChevronIconStyle)
+  auto chevron = Glyph(kChevronGlyph, 12, colors::FaintBrush());
   chevron.VerticalAlignment(VerticalAlignment::Center);
   Grid::SetColumn(chevron, 2);
   grid.Children().Append(chevron);
@@ -370,7 +372,9 @@ FrameworkElement MakeFundsDisclaimer(std::string_view disclaimer, bool boxed) {
   winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(grid, Loc(key));
   if (!boxed) return grid;
   Border box;
-  box.Background(colors::CardBrush());
+  // a fill step off its surface in both themes (kRowFill): this box has no
+  // edge
+  box.Background(colors::MakeBrush(colors::kRowFill));
   box.CornerRadius(CornerRadius{8, 8, 8, 8});
   box.Padding(Thickness{12, 12, 12, 12});
   box.Child(grid);
@@ -394,8 +398,16 @@ hstring ClaimNowNoteText(btkey::ClaimNowNote note, int64_t periodDays, int64_t f
       return hstring{urnw::Plural("sn_claim_relay_claim_now_paid_each", periodDays)};
     case btkey::ClaimNowNote::UnderFloor:
       return hstring{urnw::Format("sn_claim_relay_under_floor", Widen(btkey::TaoAmount(floorTaoRao)))};
-    case btkey::ClaimNowNote::Requested:
-      return Loc("sn_claim_relay_requested");
+    case btkey::ClaimNowNote::Requested: {
+      // queued (owner, 2026-11-11; BTEASY.md, Claim now and the daily cap): taps go
+      // out ahead of the automatic claims, the oldest first, as each day's budget
+      // allows, and the coldkey's limit starts when this claim goes through, not at
+      // the tap, so the next Claim now opens the relay's period after it. No period,
+      // no second line.
+      std::wstring text = urnw::Localized("sn_claim_relay_requested");
+      if (0 < periodDays) text += L"\n" + urnw::Plural("sn_claim_relay_requested_period", periodDays);
+      return hstring{text};
+    }
     case btkey::ClaimNowNote::AgainOn:
       return hstring{urnw::Format("sn_claim_relay_again_on", DateFromMillis(nextAtMillis))};
     case btkey::ClaimNowNote::None:
@@ -437,6 +449,88 @@ FrameworkElement MakeClaimedBanner(urnet::SnClaimStatusResult const& status) {
   box.Child(grid);
   winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(box, sentence);
   return box;
+}
+
+FrameworkElement MakeRelayPoolRows(urnet::SnClaimStatusResult const& status) {
+  const std::vector<snpayout::RelayRow> rows =
+      snpayout::RelayRowsFor(snpayout::RelayAccountsFrom(status), snpayout::UnavailablePoolsFrom(status.unavailable_pools),
+                             status.transfer_floor_rao);
+  // the claimed banner under the rows links the lead account's claim already
+  const std::string bannerUrl = status.shows_claimed ? status.claim_tx_url.value_or(std::string()) : std::string();
+  return MakeRelayRows(rows, bannerUrl, /*pendingPill=*/true);
+}
+
+FrameworkElement MakeRelayRows(std::vector<snpayout::RelayRow> const& rows, std::string const& bannerUrl,
+                               bool pendingPill) {
+  if (rows.empty()) return nullptr;
+  StackPanel list;
+  list.Spacing(6);
+  for (auto const& row : rows) {
+    Grid line;
+    line.ColumnSpacing(8);
+    line.ColumnDefinitions().Append(ColumnDefinition());
+    ColumnDefinition amountColumn;
+    amountColumn.Width(GridLengthHelper::Auto());
+    line.ColumnDefinitions().Append(amountColumn);
+    ColumnDefinition pillColumn;
+    pillColumn.Width(GridLengthHelper::Auto());
+    line.ColumnDefinitions().Append(pillColumn);
+    // the pool, and its coldkey while the network is paid to more than one
+    std::wstring name{PoolTitleText(row.titleKey, row.noId)};
+    if (!row.coldkeySs58.empty()) name += L" · " + ShortAddress(row.coldkeySs58);
+    auto title = MakeText(hstring{name}, 13, colors::TextBrush());
+    title.VerticalAlignment(VerticalAlignment::Center);
+    Grid::SetColumn(title, 0);
+    line.Children().Append(title);
+    // what it holds to claim, or what URnetwork's claim paid; an unavailable
+    // pool has no figure, never a zero
+    if (0 < row.amountRao && row.status != snpayout::RelayRowStatus::Unavailable) {
+      auto figure = MakeText(hstring{FormatAlphaRao(row.amountRao)}, 13, colors::TextBrush());
+      figure.TextWrapping(TextWrapping::NoWrap);
+      figure.VerticalAlignment(VerticalAlignment::Center);
+      Grid::SetColumn(figure, 1);
+      line.Children().Append(figure);
+    }
+    hstring word;
+    Brush ink = colors::TextBrush();
+    Brush fill = colors::BorderBrush();
+    switch (row.status) {
+      case snpayout::RelayRowStatus::Pending:
+        word = Loc("pending_data_key");
+        break;
+      case snpayout::RelayRowStatus::UnderFloor:
+        // no claim moves it until it clears the transfer floor
+        word = Loc("sn_ledger_pool_under_floor");
+        ink = colors::MutedBrush();
+        break;
+      case snpayout::RelayRowStatus::Claimed:
+        word = Loc("claim_confirmed");
+        fill = colors::MakeBrush(colors::WithAlpha(colors::kUrGreen, 0x1F));
+        break;
+      case snpayout::RelayRowStatus::Unavailable:
+        word = Loc("sn_ledger_pool_unavailable");
+        ink = colors::MutedBrush();
+        break;
+    }
+    // the tile leaves Pending to the relay's reason under it
+    if (pendingPill || row.status != snpayout::RelayRowStatus::Pending) {
+      Border pill;
+      pill.Background(fill);
+      pill.CornerRadius(CornerRadius{9, 9, 9, 9});
+      pill.Padding(Thickness{8, 2, 8, 2});
+      pill.VerticalAlignment(VerticalAlignment::Center);
+      pill.Child(MakeText(word, 12, ink));
+      Grid::SetColumn(pill, 2);
+      line.Children().Append(pill);
+    }
+    list.Children().Append(line);
+    // URnetwork's claim of it, with its transaction
+    if (row.status == snpayout::RelayRowStatus::Claimed && !row.txUrl.empty() && row.txUrl != bannerUrl) {
+      const std::string url = row.txUrl;
+      list.Children().Append(Link(Loc("transaction"), true, [url] { OpenTransaction(url); }));
+    }
+  }
+  return list;
 }
 
 void DrawRelaySection(StackPanel const& host, urnet::SnClaimStatusResult const& status, bool inSheet,

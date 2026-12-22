@@ -186,8 +186,10 @@ func TestTop200SignWiring(t *testing.T) {
 	}
 	tile := definitionBody(t, "ProtocolBoardPresentation.h",
 		stripLineComments(readAppSource(t, "ProtocolBoardPresentation.h")), "inline Tile TileFor(")
-	openAt, signAt := strings.Index(tile, "if (snapshot->bindingOpen) {"), strings.Index(tile, "tile.signButton = true;")
-	if openAt < 0 || signAt < openAt {
+	// the sdk's action says binding is open: the claim flow, or a claimed
+	// fleet's Sign fleet binding (SnTopTileActionClaim, SnTopTileActionSign)
+	openAt, signAt := strings.Index(tile, "if (sdk.action == TileAction::Claim) {"), strings.Index(tile, "tile.signButton = true;")
+	if openAt < 0 || signAt < openAt || !strings.Contains(tile, "tile.signButton = sdk.action == TileAction::Sign;") {
 		t.Error("TileFor offers Sign fleet binding outside the binding-open branch: nothing invites registering early")
 	}
 	if !strings.Contains(wallet, `w_.Top200SignButton().Content(LocBox("top200_sign_binding"));`) {
@@ -201,15 +203,15 @@ func TestTop200SignWiring(t *testing.T) {
 		}
 	}
 
-	// the link: after the auth gate, before the sdk's handler; dropped while
-	// signed out; it only pre-fills
+	// the link: after the window is raised, before the sdk's handler; dropped
+	// while signed out; it only pre-fills
 	controller := stripLineComments(readAppSource(t, "AppController.cpp"))
 	handle := definitionBody(t, "AppController.cpp", controller, "void AppController::HandleDeepLink(")
-	auth := strings.Index(handle, "authlink::IsAuthHost(url)")
+	raised := strings.Index(handle, "ShowWindow(nullptr);")
 	route := strings.Index(handle, "top200sign::ParseSignLink(url).sign")
 	sdk := strings.Index(handle, "sdk_.HandleDeepLink(url)")
-	if auth < 0 || route < 0 || sdk < 0 || !(auth < route && route < sdk) {
-		t.Error("AppController::HandleDeepLink must route urnetwork://top200/sign after the auth gate and before the sdk's handler")
+	if raised < 0 || route < 0 || sdk < 0 || !(raised < route && route < sdk) {
+		t.Error("AppController::HandleDeepLink must route urnetwork://top200/sign after the window is raised and before the sdk's handler")
 	}
 	if !strings.Contains(handle, "self->HandleTop200SignLink(url);") {
 		t.Error("AppController::HandleDeepLink does not hand the sign link to the window")

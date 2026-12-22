@@ -80,6 +80,111 @@ function Invoke-Curl([string[]]$Arguments) {
   }
 }
 
+# ---- the local network checks (local_network.go) ----
+# From this ssh session, a process the app's routes and firewall govern like
+# any other: the VM's router (QEMU user networking forwards it to the host's
+# loopback, where the driver serves its lan peer) over IPv4 and over its
+# link-local IPv6 twin, the router's DNS on :53, NetBIOS on :139 of the
+# router, and the mDNS and LLMNR groups. Each answer is a state; local_network.go
+# decides what each state means in each firewall state.
+
+# The physical default route of a family, never the URnetwork adapter's.
+function Get-PhysicalDefaultRoute([string]$Family, [string]$Prefix) {
+  return Get-NetRoute -AddressFamily $Family -DestinationPrefix $Prefix -ErrorAction SilentlyContinue |
+    Where-Object { $_.InterfaceAlias -ne "URnetwork" } |
+    Sort-Object RouteMetric |
+    Select-Object -First 1
+}
+
+function Get-SocketState($Exception) {
+  $socket = $Exception
+  while ($socket -and -not ($socket -is [System.Net.Sockets.SocketException])) { $socket = $socket.InnerException }
+  if (-not $socket) { return @{ state = "failed"; detail = $Exception.Message } }
+  $code = [int]$socket.SocketErrorCode
+  $state = switch ($code) {
+    10061 { "refused" }
+    10013 { "blocked" }
+    10060 { "blocked" }
+    10065 { "unreachable" }
+    10051 { "unreachable" }
+    default { "failed" }
+  }
+  return @{ state = $state; detail = "socket error $code" }
+}
+
+# One tcp connection: "answered" with the banner the destination sent first,
+# "refused" (the destination answered with a reset), "blocked" (refused here
+# or no answer), "unreachable" or "failed".
+function Test-TcpPeer([string]$Address, [int]$Port, [int]$TimeoutMillis) {
+  $client = $null
+  try {
+    $ip = [System.Net.IPAddress]::Parse($Address)
+    $client = New-Object System.Net.Sockets.TcpClient($ip.AddressFamily)
+    $connect = $client.ConnectAsync($ip, $Port)
+    if (-not $connect.Wait($TimeoutMillis)) { return @{ state = "blocked"; detail = "no answer within $TimeoutMillis ms" } }
+    $stream = $client.GetStream()
+    $stream.ReadTimeout = $TimeoutMillis
+    $buffer = New-Object byte[] 160
+    $count = 0
+    try { $count = $stream.Read($buffer, 0, $buffer.Length) } catch { $count = 0 }
+    $banner = [System.Text.Encoding]::ASCII.GetString($buffer, 0, [Math]::Max($count, 0)).Split("`n")[0].Trim()
+    return @{ state = "answered"; banner = $banner }
+  }
+  catch {
+    return (Get-SocketState $_.Exception)
+  }
+  finally {
+    if ($client) { $client.Dispose() }
+  }
+}
+
+# A minimal DNS query for one A record: an id, recursion desired, one question.
+function New-DnsQuery([string]$Name, [int]$Id) {
+  $bytes = New-Object System.Collections.Generic.List[byte]
+  $bytes.AddRange([byte[]]@([byte](($Id -shr 8) -band 0xff), [byte]($Id -band 0xff), 0x01, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00))
+  foreach ($label in $Name.Split(".")) {
+    $bytes.Add([byte]$label.Length)
+    $bytes.AddRange([System.Text.Encoding]::ASCII.GetBytes($label))
+  }
+  $bytes.AddRange([byte[]]@(0x00, 0x00, 0x01, 0x00, 0x01))
+  return $bytes.ToArray()
+}
+
+# One UDP query: "answered" when a reply arrives, "sent" when the send
+# went out and nothing answered, "blocked" when the send was refused here.
+function Test-UdpQuery([string]$Address, [int]$Port, [byte[]]$Query, [int]$TimeoutMillis) {
+  $client = $null
+  try {
+    $ip = [System.Net.IPAddress]::Parse($Address)
+    $client = New-Object System.Net.Sockets.UdpClient($ip.AddressFamily)
+    $client.Client.ReceiveTimeout = $TimeoutMillis
+    try {
+      [void]$client.Send($Query, $Query.Length, (New-Object System.Net.IPEndPoint($ip, $Port)))
+    }
+    catch {
+      $failure = Get-SocketState $_.Exception
+      if ($failure.state -eq "blocked") { return @{ state = "blocked"; detail = "the send was refused here: $($failure.detail)" } }
+      return $failure
+    }
+    $from = New-Object System.Net.IPEndPoint([System.Net.IPAddress]::Any, 0)
+    try {
+      $reply = $client.Receive([ref]$from)
+      return @{ state = "answered"; detail = "$($reply.Length) bytes from $($from.Address)" }
+    }
+    catch {
+      $failure = Get-SocketState $_.Exception
+      if ($failure.state -eq "blocked") { return @{ state = "sent"; detail = "no answer within $TimeoutMillis ms" } }
+      return $failure
+    }
+  }
+  catch {
+    return (Get-SocketState $_.Exception)
+  }
+  finally {
+    if ($client) { $client.Dispose() }
+  }
+}
+
 # Runs uia.ps1 -Op in builder's interactive desktop session and returns its
 # parsed result. The task is limited (medium integrity), like the app itself.
 function Invoke-Interactive([string]$Operation, [string]$Argument, [int]$TimeoutSeconds = 200) {
@@ -209,6 +314,34 @@ switch ($Verb) {
   "traffic" {
     $r = Invoke-Curl @("-s", "-o", "NUL", "--max-time", "30", $TrafficUrl)
     Write-Result @{ exit = $r.ExitCode }
+  }
+  "local-network" {
+    # -Arg "<lan peer port>|<nonce>"
+    $parts = $Arg.Split("|")
+    if ($parts.Count -ne 2 -or -not ($parts[0] -match '^[0-9]+$') -or -not ($parts[1] -match '^[0-9a-f]{16,64}$')) {
+      throw "local-network takes <port>|<nonce>"
+    }
+    $port = [int]$parts[0]
+    $nonce = $parts[1]
+    $timeout = 4000
+    $route4 = Get-PhysicalDefaultRoute IPv4 "0.0.0.0/0"
+    $route6 = Get-PhysicalDefaultRoute IPv6 "::/0"
+    $router4 = if ($route4) { $route4.NextHop } else { "" }
+    $router6 = if ($route6 -and $route6.NextHop -like "fe80:*") { "$($route6.NextHop)%$($route6.InterfaceIndex)" } else { "" }
+    $dns = ""
+    if ($route4) {
+      $dns = @((Get-DnsClientServerAddress -InterfaceIndex $route4.InterfaceIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue).ServerAddresses) |
+        Select-Object -First 1
+    }
+    $result = [ordered]@{ router_v4 = $router4; router_v6 = $router6; router_dns_address = "$dns" }
+    $result.lan_v4 = if ($router4) { Test-TcpPeer $router4 $port $timeout } else { @{ state = "no-route"; detail = "no IPv4 default route" } }
+    $result.lan_v6 = if ($router6) { Test-TcpPeer $router6 $port $timeout } else { @{ state = "no-route"; detail = "no link-local IPv6 router" } }
+    $result.router_dns = if ($dns) { Test-UdpQuery $dns 53 (New-DnsQuery "example.com" 0x5552) $timeout } else { @{ state = "no-route"; detail = "no IPv4 DNS server" } }
+    $result.netbios = if ($router4) { Test-TcpPeer $router4 139 $timeout } else { @{ state = "no-route"; detail = "no IPv4 default route" } }
+    $result.mdns = Test-UdpQuery "224.0.0.251" 5353 (New-DnsQuery "urnetwork-lan-peer.local" 0) 2000
+    $result.llmnr = Test-UdpQuery "224.0.0.252" 5355 (New-DnsQuery "urnetwork-lan-peer" 0x4c4c) 2000
+    $result.nonce = $nonce
+    Write-Result $result
   }
   "collect" {
     $outDir = Join-Path $Dir "out"

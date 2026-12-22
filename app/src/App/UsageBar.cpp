@@ -7,6 +7,7 @@
 
 #include "Localization.h"
 #include "UrColors.h"
+#include "UrComponents.h"
 
 using namespace winrt;
 using namespace winrt::Microsoft::UI::Xaml;
@@ -25,8 +26,9 @@ constexpr double kBarRadius = 12.0;
 // minNonZeroValue)
 constexpr double kMinFraction = 0.015;
 
-// legend entry: a colored dot + a muted label
-StackPanel MakeLegendEntry(winrt::Windows::UI::Color color, hstring const& label) {
+// legend entry: a colored dot + a muted label; the dot's brush is the token's
+// live one, so it follows the theme
+StackPanel MakeLegendEntry(colors::ThemeColor color, hstring const& label) {
   StackPanel entry;
   entry.Orientation(Orientation::Horizontal);
   entry.Spacing(6);
@@ -51,11 +53,14 @@ UsageBar::UsageBar(Grid barHost, StackPanel legendHost) : barHost_(barHost) {
   if (legendHost) {
     legendHost.Children().Clear();
     legendHost.Children().Append(
-        MakeLegendEntry(colors::kUrElectricBlue, hstring{Localized("used_data_key")}));
+        MakeLegendEntry(colors::kSeriesBlue, hstring{Localized("used_data_key")}));
     legendHost.Children().Append(
         MakeLegendEntry(colors::kUrCoral, hstring{Localized("pending_data_key")}));
+    // the '?' beside Pending's key: what Pending is
+    legendHost.Children().Append(kit::MakeHelpButton(hstring{Localized("help_pending_title")},
+                                                     hstring{Localized("help_pending_body")}));
     legendHost.Children().Append(
-        MakeLegendEntry(colors::kTextFaint, hstring{Localized("available_data_key")}));
+        MakeLegendEntry(colors::kDecoration, hstring{Localized("available_data_key")}));
   }
   Update(0, 0, 0);
 }
@@ -68,16 +73,16 @@ void UsageBar::Update(int64_t usedByteCount, int64_t pendingByteCount,
 
   struct Segment {
     double weight;
-    winrt::Windows::UI::Color color;
+    colors::ThemeColor color;
   };
   const double total = static_cast<double>(std::max<int64_t>(usedByteCount, 0)) +
                        static_cast<double>(std::max<int64_t>(pendingByteCount, 0)) +
                        static_cast<double>(std::max<int64_t>(availableByteCount, 0));
 
   Segment segments[3] = {
-      {0, colors::kUrElectricBlue},  // used
+      {0, colors::kSeriesBlue},      // used
       {0, colors::kUrCoral},         // pending
-      {0, colors::kTextFaint},       // available
+      {0, colors::kDecoration},      // available: the bar's track
   };
   if (total <= 0) {
     // nothing to show yet: one faint full-width track

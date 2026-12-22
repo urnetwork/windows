@@ -14,7 +14,8 @@
 //
 // Everything here is pure and runs off-Windows
 // (tools/connection-region-tests.cpp): the picker's rows, the stored value a
-// selection writes, the resolver summary and the can't-reach classification.
+// selection writes and the resolver summary. Which failures raise the
+// can't-reach prompt is the sdk's rule (see the end of this file).
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -58,34 +59,53 @@ struct Row {
   std::wstring label;
 };
 
-// The picker's rows: Other / Undisclosed first, then exactly the regions the
-// sdk has a recommendation for (sdk IngressCountryCodes), by display name.
-// `nameOf` is the platform's localized country name for a code (the app passes
-// Windows.Globalization.GeographicRegion); an empty name falls back to the
-// upper-case code. A repeated or empty sdk code is listed once / not at all.
-inline std::vector<Row> PickerRows(const std::vector<std::string>& sdkCodes,
+// A region's name in the picker: `nameOf` its code, the platform's localized
+// country name (the app passes Windows.Globalization.GeographicRegion), or the
+// upper-case code when the platform has none.
+inline std::wstring RegionRowLabel(const std::string& code,
+                                   const std::function<std::wstring(const std::string&)>& nameOf) {
+  std::wstring label = nameOf ? nameOf(code) : std::wstring{};
+  if (label.empty()) {
+    for (char c : code) label.push_back(static_cast<wchar_t>(std::toupper(static_cast<unsigned char>(c))));
+  }
+  return label;
+}
+
+// The picker's rows in the sdk's order (sdk ConnectionRegionOrder over the
+// regions with a recommendation, IngressCountryCodes, and their RegionRowLabel
+// names): Other / Undisclosed first, then the regions by name, collated for
+// the app's language. Other / Undisclosed leads even when the sdk answered
+// nothing; a repeated or empty code is listed once / not at all.
+inline std::vector<Row> PickerRows(const std::vector<std::string>& sdkOrder,
                                    const std::wstring& undisclosedLabel,
                                    const std::function<std::wstring(const std::string&)>& nameOf) {
-  std::vector<Row> regions;
-  for (const auto& raw : sdkCodes) {
+  std::vector<Row> rows;
+  rows.push_back({std::string(kUndisclosed), undisclosedLabel});
+  for (const auto& raw : sdkOrder) {
     std::string code = Lower(raw);
     if (code.empty()) continue;
-    if (std::any_of(regions.begin(), regions.end(),
+    if (std::any_of(rows.begin(), rows.end(),
                     [&code](const Row& row) { return row.code == code; })) {
       continue;
     }
-    std::wstring label = nameOf ? nameOf(code) : std::wstring{};
-    if (label.empty()) {
-      for (char c : code) label.push_back(static_cast<wchar_t>(std::toupper(static_cast<unsigned char>(c))));
-    }
-    regions.push_back({std::move(code), std::move(label)});
+    std::wstring label = RegionRowLabel(code, nameOf);
+    rows.push_back({std::move(code), std::move(label)});
   }
-  std::stable_sort(regions.begin(), regions.end(),
-                   [](const Row& a, const Row& b) { return a.label < b.label; });
-  std::vector<Row> rows;
-  rows.push_back({std::string(kUndisclosed), undisclosedLabel});
-  rows.insert(rows.end(), regions.begin(), regions.end());
   return rows;
+}
+
+// The name the location list shows for a location (support inbox 8621). A
+// country reads in the app's language: `nameOf` its code, the platform's name
+// the picker rows use, so the list and the picker name a country alike. The
+// server's name stays the fallback, for a code the platform does not name
+// (`nameOf` answers "") and for every region, city, group and device, which
+// the platform cannot name.
+inline std::wstring LocationDisplayName(bool isCountry, std::string_view countryCode,
+                                        const std::wstring& serverName,
+                                        const std::function<std::wstring(const std::string&)>& nameOf) {
+  if (!isCountry || countryCode.size() != 2 || !nameOf) return serverName;
+  std::wstring name = nameOf(Lower(countryCode));
+  return name.empty() ? serverName : name;
 }
 
 // The row a stored value selects; a value the picker does not list (a region
@@ -124,62 +144,43 @@ class RegionSelection {
   Store& store_;
 };
 
-namespace detail {
-inline bool Contains(const std::string& haystack, std::string_view needle) {
-  return haystack.find(needle) != std::string::npos;
-}
-}  // namespace detail
+// Which failures mean URnetwork could not be reached is the sdk's one rule for
+// every app (sdk cant_reach.go; support inbox 7956, 7973): a failed call's
+// text (urnet::isCantReachError, which MainWindow::NoteReachFailure asks),
+// and, signed in, the connect window's diagnosis turning to the platform being
+// unreachable (urnet::cantReachOnStall, which ConnectPage asks on each stats
+// snapshot). The apps used to keep a list of failure texts each, and the
+// lists drifted. The prompt only opens the picker; it never changes the
+// region.
 
-// Whether a failed platform call failed to REACH URnetwork: a transport error
-// from the sdk's http client (connect net_http.go: "http request failed: ...",
-// Go's dial / lookup / timeout / reset errors). An api call that no route
-// answered -- a lookup a censor drops, a dial to a blackholed address, a
-// timeout -- fails as "http request attempts exhausted" (connect
-// HttpRequestExhaustedError, net_http_exhaustion.go), whose text names none of
-// those causes. An answer from the server -- a status error ("401
-// Unauthorized: ..."), a validation or auth message in a result -- is not:
-// URnetwork was reached. Only this raises the can't-reach prompt; it never
-// changes the region.
-inline bool IsCantReachFailure(std::string_view error) {
-  if (error.empty()) return false;
-  const std::string text = Lower(error);
-  // HttpStatusError renders as "<code> <status>: <body>": the server answered
-  if (3 < text.size() && std::isdigit(static_cast<unsigned char>(text[0])) &&
-      std::isdigit(static_cast<unsigned char>(text[1])) &&
-      std::isdigit(static_cast<unsigned char>(text[2])) && text[3] == ' ') {
-    return false;
+// When the prompt is over. A prompt that the window's diagnosis raised goes when
+// the diagnosis turns to anything else, which the end of the connection does too
+// (Android's CantReachPrompt has the same rule). Any prompt goes once URnetwork
+// was reached: a sign-in landed (MainWindow::ApplyAuthState), or a connection
+// turned connected with its window's diagnosis not the platform being
+// unreachable. It stayed open over a working connection, and hid the slow
+// internet pill, until it was closed by hand.
+class PromptEnd {
+ public:
+  // The prompt is raised, by the window's diagnosis or by a call that failed.
+  // `open`: it showed already.
+  void NoteRaised(bool byDiagnosis, bool open) {
+    if (!byDiagnosis || !open) byDiagnosis_ = byDiagnosis;
   }
-  static constexpr std::string_view kTransport[] = {
-      "http request attempts exhausted",
-      "http request failed",
-      "dial tcp",
-      "dial udp",
-      "no such host",
-      "server misbehaving",
-      "i/o timeout",
-      "connection refused",
-      "connection reset",
-      "network is unreachable",
-      "host is unreachable",
-      "no route to host",
-      "context deadline exceeded",
-      "tls handshake",
-      "client.timeout exceeded",
-      "unexpected eof",
-  };
-  for (std::string_view needle : kTransport) {
-    if (detail::Contains(text, needle)) return true;
+
+  // A stats snapshot. True when the prompt is over now.
+  bool NoteConnection(bool connected, bool platformUnreachable) {
+    const bool wasReached = reached_;
+    reached_ = connected && !platformUnreachable;
+    const bool ends = (reached_ && !wasReached) || (byDiagnosis_ && !platformUnreachable);
+    if (ends) byDiagnosis_ = false;
+    return ends;
   }
-  return false;
-}
 
-// Signed in, the sdk's own diagnosis of a stalled connection says when the
-// platform cannot be reached (window stall reason "platform-unreachable"). The
-// prompt is raised once as the reason turns to it, not on every stats push.
-inline constexpr std::string_view kStallPlatformUnreachable = "platform-unreachable";
-
-inline bool ShouldPromptOnStall(std::string_view previous, std::string_view current) {
-  return current == kStallPlatformUnreachable && previous != kStallPlatformUnreachable;
-}
+ private:
+  // the window's diagnosis alone raised the prompt
+  bool byDiagnosis_ = false;
+  bool reached_ = false;
+};
 
 }  // namespace urnw::connection_region

@@ -4,47 +4,80 @@ package tests
 
 import (
 	"regexp"
-	"strconv"
 	"strings"
 	"testing"
 )
 
-// The v1 claim dialog's gas (App/EarningsSheets.cpp, which needs WinUI, so it
-// is read from the source). On runtime 478 the SDK signs every v1 claim with
-// its estimate plus a quarter and at least 2,700,000 gas, below which the vault
-// accepts a claim but defers its payment, and sends it only when the gas key
-// holds that limit at 1.1 x the gas price, else the claim fails needs_gas
-// (VERSION2-LAUNCH.md §2.6).
+// The claim dialogs' gas (owner, 2026-12-08: "Fix now, through the SDK"; gas:
+// "Hold only if one claim can't be paid"). The sdk decides when a v1 or v2
+// claim dialog shows the funding hint and holds Claim, and what the hint asks
+// for (sdk sn_claim_gas.go, with its tests): urnet::snClaimNeedsGas holds
+// Claim only after a claim came back needs_gas or while a known balance is
+// under one claim's 0.02 TAO, never on a balance that could not be read, and
+// urnet::snClaimGasTopUpTao asks for 0.02 TAO for each claim still to send.
+//
+// Windows held Claim only at a known balance of 0 or less, so a key short of
+// one claim's gas offered a Claim the sdk then refused as needs_gas, and the
+// hint asked for 0.02 TAO whatever was left to claim. The page and the dialogs
+// need WinUI, so they are read from the source; the dialogs' progress takes the
+// sdk's word as a plain bool (tools/sn-payout-tests.cpp).
 
-// VERSION2-LAUNCH.md §2.6: the funding hint asks for 0.02 TAO, a v2 claim's,
-// which covers the SDK's v1 floor up to about 6.7 gwei
-func TestV1ClaimGasTopUpCoversTheSdkFloor(t *testing.T) {
-	constant := func(file string, declaration string) float64 {
-		t.Helper()
-		source := stripComments(readAppSource(t, file))
-		match := regexp.MustCompile(`(?m)^` + regexp.QuoteMeta(declaration) + ` = ([0-9.]+);$`).FindStringSubmatch(source)
-		if match == nil {
-			t.Fatalf("%s: no %s", file, declaration)
+// whitespace runs made one space, so a line break in a long call can't hide it
+func claimGasFlat(source string) string {
+	return strings.Join(strings.Fields(source), " ")
+}
+
+func TestClaimGasDialogsOpenOnTheSdksWord(t *testing.T) {
+	wallet := claimGasFlat(stripComments(readAppSource(t, "WalletPage.cpp")))
+	for _, open := range []string{
+		"progress = std::make_shared<ClaimAlphaProgress>( claims_, urnet::snClaimNeedsGas(false, gas.tao.has_value(), gas.tao.value_or(0.0)));",
+		"progress = std::make_shared<snpayout::LedgerClaimProgress>( v2Accounts_, urnet::snClaimNeedsGas(false, gas.tao.has_value(), gas.tao.value_or(0.0)), v2Unavailable_, TransferFloorRao());",
+	} {
+		if !strings.Contains(wallet, open) {
+			t.Errorf("WalletPage.cpp: a claim dialog does not open on the sdk's word about the gas key: %s", open)
 		}
-		value, err := strconv.ParseFloat(match[1], 64)
-		if err != nil {
-			t.Fatal(err)
+	}
+	// the progress keeps no threshold of its own: no gas balance compared with
+	// a number, and the old figures gone
+	compare := regexp.MustCompile(`(gasTao|\.tao)[^;\n]*[<>]=?\s*[0-9]`)
+	for _, file := range []string{"SnPayoutPresentation.h", "SnPayoutPresentation.cpp", "EarningsSheets.cpp", "WalletPage.cpp"} {
+		code := stripComments(readAppSource(t, file))
+		for _, gone := range []string{"kSuggestedGasTao", "kLedgerClaimGasTao"} {
+			if strings.Contains(code, gone) {
+				t.Errorf("%s still has %s", file, gone)
+			}
 		}
-		return value
+		if match := compare.FindString(code); match != "" {
+			t.Errorf("%s compares the gas balance itself: %q", file, match)
+		}
 	}
-	// the SDK's least v1 claim gas limit (sdk/sn_claims.go snClaimGasFloor) at
-	// its legacy price, 1.1 x a 5 gwei gas price, in TAO: 0.01485
-	const floorTao = 2_700_000 * 1.1 * 5e9 / 1e18
-	suggested := constant("EarningsSheets.cpp", "constexpr double kSuggestedGasTao")
-	ledger := constant("SnPayoutPresentation.h", "inline constexpr double kLedgerClaimGasTao")
-	if suggested != 0.02 || suggested != ledger {
-		t.Errorf("kSuggestedGasTao = %v, want 0.02, a v2 claim's %v", suggested, ledger)
+	header := claimGasFlat(stripComments(readAppSource(t, "SnPayoutPresentation.h")))
+	for _, ctor := range []string{
+		"LedgerClaimProgress(const std::vector<LedgerAccount>& accounts, bool gasShort,",
+		"ClaimAlphaProgress(std::vector<EpochClaim> claims, bool gasShort);",
+	} {
+		if !strings.Contains(header, ctor) {
+			t.Errorf("SnPayoutPresentation.h: the progress does not take the sdk's word: %s", ctor)
+		}
 	}
-	if suggested < floorTao {
-		t.Errorf("kSuggestedGasTao = %v is below the SDK's v1 floor, %v TAO at 5 gwei", suggested, floorTao)
-	}
-	build := functionBody(stripComments(readAppSource(t, "EarningsSheets.cpp")), "void ClaimAlphaSheet::Build(")
-	if !strings.Contains(build, `urnw::Format("send_tao_to_mirror", FormatTao(kSuggestedGasTao),`) {
-		t.Error("ClaimAlphaSheet::Build: the funding hint does not ask for kSuggestedGasTao")
+}
+
+func TestClaimGasHintAsksTheSdk(t *testing.T) {
+	sheets := stripComments(readAppSource(t, "EarningsSheets.cpp"))
+	for _, c := range []struct {
+		apply string
+		count string
+	}{
+		{"void ClaimAlphaSheet::ApplyState(", "progress_->ClaimableCount()"},
+		{"void ClaimLedgerSheet::ApplyState(", "progress_->ClaimCount()"},
+	} {
+		body := claimGasFlat(functionBody(sheets, c.apply))
+		if body == "" {
+			t.Fatalf("EarningsSheets.cpp: no %s", c.apply)
+		}
+		want := `gasHint_.Text(hstring{urnw::Format( "send_tao_to_mirror", FormatTao(urnet::snClaimGasTopUpTao(static_cast<int64_t>(` + c.count + `))), urnw::Widen(gas_.mirrorSs58))});`
+		if !strings.Contains(body, want) {
+			t.Errorf("%s: the funding hint does not ask the sdk for the claims still to send", c.apply)
+		}
 	}
 }

@@ -13,7 +13,9 @@
 // as well, so the banner says to disconnect before paying and carries the Disconnect
 // that does it (BannerSaysDisconnectFirst, BannerOffersDisconnect).
 // It used to be disabled with the connect, which left the tray as the only
-// way out. The round hero button is unchanged. The service's dead-tunnel failsafe
+// way out. Whether the button and the round hero take a press is the sdk's rule
+// (urnet::connectMainControlFor, ConnectPage::MainControl), which reads
+// OutOfBalance below. The service's dead-tunnel failsafe
 // holds for the same state, read from the same status (Service/DeadTunnelVerdict.h
 // OutOfBalanceHold), so the capture stays there too.
 //
@@ -21,12 +23,15 @@
 // balance should be blocked; however, connected and then runs out of balance
 // should keep the connection active"):
 //   * START CONNECT. Every connect gesture (the connect button and hero, the
-//     tray's Connect, a location or peer row) is admitted only outside the
-//     gate. Blocked, it starts nothing and shows the upgrade path instead.
-//     SdkHost's connect entry points all pass through AdmitStartConnect, so a
-//     new surface cannot skip it. Out of balance there means the latch below
-//     or a fresh account balance with nothing left (DecideStartConnect), so
-//     the first connect after a launch on an empty account is blocked too.
+//     tray's Connect, a location or peer row, Retry) is admitted only outside
+//     the gate. Blocked, it starts nothing, leaves the current connection as it
+//     is, and shows the upgrade path instead. The gate is the sdk's: the
+//     network space's ConnectStartGate (connect_start_gate.go; owner,
+//     2026-12-08: "Fix now, through the SDK"), which latches out of balance
+//     past the user's Disconnect, counts another location while held as a new
+//     connect, and reads a stale balance first. SdkHost's connect entry points
+//     all pass through SdkHost::AdmitStartConnect, so a new surface cannot
+//     skip it.
 //   * ALREADY CONNECTED. A live session is never dropped for balance: the
 //     reaction below never disconnects, and a reattach (app launch resuming a
 //     running session, a network-server change, the service watchdog) is not
@@ -51,115 +56,6 @@ inline constexpr bool OutOfBalance(bool insufficientBalance, bool supporter,
   return insufficientBalance && !supporter && !confirming;
 }
 
-enum class ConnectButtonAction { Connect, Disconnect, Retry };
-
-struct ConnectButton {
-  ConnectButtonAction action = ConnectButtonAction::Connect;
-  bool enabled = true;
-};
-
-// The explicit connect button (not the hero).
-// failed: the rendered health is the terminal connect failure.
-// actionIsDisconnect: gesture::ActionIsDisconnect for this instant.
-// confirming / outOfBalance: the balance states layered over the connection.
-// transitional / watchdogFired: the connecting duplicate-press guard.
-inline constexpr ConnectButton DecideConnectButton(bool failed, bool actionIsDisconnect,
-                                                   bool confirming, bool outOfBalance,
-                                                   bool transitional,
-                                                   bool watchdogFired) {
-  ConnectButton b;
-  // a retry reconnects, which cannot succeed out of balance; offer the way out
-  if (failed && !outOfBalance) {
-    b.action = ConnectButtonAction::Retry;
-  } else if (actionIsDisconnect) {
-    b.action = ConnectButtonAction::Disconnect;
-  } else {
-    b.action = ConnectButtonAction::Connect;
-  }
-  const bool blocked = confirming || outOfBalance;
-  if (blocked && b.action == ConnectButtonAction::Disconnect) {
-    // the connecting guard exists to stop a duplicate connect, not a disconnect
-    b.enabled = true;
-  } else {
-    b.enabled = !blocked && (!transitional || watchdogFired);
-  }
-  return b;
-}
-
-// The out-of-balance state the start-connect gate reads. The live signal,
-// ContractStatus.InsufficientBalance, does not survive a Disconnect: the SDK
-// resets the contract status to an empty one on every destination change, the
-// user's Disconnect included. Read raw, "held out of balance -> Disconnect ->
-// tray Connect" saw a funded account and started the tunnel again, so the gate
-// only held while a session was up, where the tray offers Disconnect anyway.
-// The latch keeps the state until there is evidence it is over: providers
-// attach on a live session, the subscription balance rises above the lowest
-// value seen since it latched, or the session ends (Reset on sign-in/out).
-// Matches the linux OutOfBalanceLatch.
-class OutOfBalanceLatch {
- public:
-  struct Observation {
-    // ContractStatus.InsufficientBalance from the latest stats push
-    bool insufficientBalance = false;
-    // a session is up and the connect controller reports providers attached
-    bool providersConnected = false;
-    // the subscription balance has been fetched, and its available bytes
-    bool balanceKnown = false;
-    long long availableBytes = 0;
-  };
-
-  constexpr void Observe(const Observation& o) {
-    if (o.insufficientBalance) {
-      latched_ = true;
-      NoteBalance(o);
-      return;
-    }
-    if (!latched_) return;
-    if (o.providersConnected) {
-      Reset();
-      return;
-    }
-    if (o.balanceKnown && lowKnown_ && lowBytes_ < o.availableBytes) {
-      Reset();
-      return;
-    }
-    NoteBalance(o);
-  }
-
-  constexpr void Reset() {
-    latched_ = false;
-    lowKnown_ = false;
-    lowBytes_ = 0;
-  }
-
-  constexpr bool InsufficientBalance() const { return latched_; }
-
- private:
-  constexpr void NoteBalance(const Observation& o) {
-    if (!o.balanceKnown) return;
-    if (!lowKnown_ || o.availableBytes < lowBytes_) {
-      lowKnown_ = true;
-      lowBytes_ = o.availableBytes;
-    }
-  }
-
-  bool latched_ = false;
-  bool lowKnown_ = false;
-  long long lowBytes_ = 0;
-};
-
-// What a connect/disconnect gesture does: the tray's single toggle, and the
-// connect button and hero. actionIsDisconnect (gesture::ActionIsDisconnect)
-// wins, so a session that ran out of balance keeps its way out.
-enum class ConnectGestureAction { Connect, Disconnect, Upgrade };
-
-inline constexpr ConnectGestureAction DecideConnectGesture(bool actionIsDisconnect,
-                                                           bool outOfBalance) {
-  if (actionIsDisconnect) return ConnectGestureAction::Disconnect;
-  if (outOfBalance) return ConnectGestureAction::Upgrade;
-  return ConnectGestureAction::Connect;
-}
-
 // The subscription balance as last fetched. Times are monotonic milliseconds.
 struct AccountBalance {
   bool known = false;  // fetched at least once this session
@@ -169,90 +65,14 @@ struct AccountBalance {
   long long fetchedAtMs = 0;
 };
 
-// A balance read this recently counts for a start connect; an older one is
-// fetched again first. The background poll is 30s, and a balance can change
-// on the web (a purchase, a redeem) at any time.
-inline constexpr long long kFreshBalanceMs = 60'000;
-// How long a start connect waits for that fetch before deciding without it.
-inline constexpr long long kStartConnectFetchTimeoutMs = 5'000;
-
-inline constexpr bool WithinFreshness(long long atMs, long long nowMs) {
-  return atMs <= nowMs && nowMs - atMs <= kFreshBalanceMs;
-}
-
-// Nothing left: none available and none held in open contracts. Unknown and
-// Pro are never exhausted. Matches android accountBalanceExhausted.
-inline constexpr bool AccountBalanceExhausted(const AccountBalance& b) {
-  return b.known && !b.pro && b.availableBytes <= 0 && b.openTransferBytes <= 0;
-}
-
-struct StartConnectFacts {
-  bool latched = false;  // OutOfBalanceLatch::InsufficientBalance
-  bool supporter = false;
-  bool confirming = false;
-  AccountBalance balance;
-  // when the last balance fetch settled (succeeded, failed or timed out)
-  bool fetchSettled = false;
-  long long fetchSettledAtMs = 0;
-  long long nowMs = 0;
+// What a push does to the notice.
+enum class NoticeStep {
+  None,
+  // post the notice
+  Post,
+  // the episode that posted it ended
+  Ended,
 };
-
-enum class StartConnectStep { Connect, Upgrade, FetchBalance };
-
-// The start-connect decision. The latch covers a session that ran out; the
-// account balance covers a fresh launch on an empty account, where no contract
-// status exists yet. Only a fresh balance blocks: a stale one is fetched first
-// (FetchBalance), and when that fetch fails the connect starts (fail open: the
-// server refuses the contract anyway, and the held state and its notice take
-// over), so a funded user is never sent to upgrade on an old reading.
-inline constexpr StartConnectStep DecideStartConnect(const StartConnectFacts& f) {
-  if (OutOfBalance(f.latched, f.supporter, f.confirming)) return StartConnectStep::Upgrade;
-  if (f.supporter || f.confirming) return StartConnectStep::Connect;
-  if (f.balance.known && WithinFreshness(f.balance.fetchedAtMs, f.nowMs)) {
-    return AccountBalanceExhausted(f.balance) ? StartConnectStep::Upgrade
-                                              : StartConnectStep::Connect;
-  }
-  if (f.fetchSettled && WithinFreshness(f.fetchSettledAtMs, f.nowMs)) {
-    return StartConnectStep::Connect;
-  }
-  return StartConnectStep::FetchBalance;
-}
-
-// The start-connect decision for an entry point that only connects. sinks
-// provides Upgrade(), the upgrade path shown in place of a blocked connect,
-// and FetchBalance(), which fetches the balance and asks again once the fetch
-// settles. True when the connect may start now.
-template <class Sinks>
-constexpr bool AdmitStartConnect(const StartConnectFacts& facts, Sinks& sinks) {
-  switch (DecideStartConnect(facts)) {
-    case StartConnectStep::Connect:
-      return true;
-    case StartConnectStep::Upgrade:
-      sinks.Upgrade();
-      return false;
-    case StartConnectStep::FetchBalance:
-      sinks.FetchBalance();
-      return false;
-  }
-  return false;
-}
-
-// Routes a toggle gesture. sinks provides Connect(), Disconnect() and
-// Upgrade().
-template <class Sinks>
-constexpr void RouteConnectGesture(bool actionIsDisconnect, bool outOfBalance, Sinks& sinks) {
-  switch (DecideConnectGesture(actionIsDisconnect, outOfBalance)) {
-    case ConnectGestureAction::Disconnect:
-      sinks.Disconnect();
-      break;
-    case ConnectGestureAction::Upgrade:
-      sinks.Upgrade();
-      break;
-    case ConnectGestureAction::Connect:
-      sinks.Connect();
-      break;
-  }
-}
 
 // Posts the out-of-balance notice once per episode. An episode is the span in
 // which the contract reports insufficient balance; only its end re-arms the
@@ -260,30 +80,55 @@ constexpr void RouteConnectGesture(bool actionIsDisconnect, bool outOfBalance, S
 // until the gate actually holds within the same episode.
 class GateNoticeTracker {
  public:
-  // True exactly when the notice should be posted for this push.
-  constexpr bool Update(bool insufficientBalance, bool supporter, bool confirming) {
+  // Post exactly when the notice should be posted for this push, and Ended at
+  // the end of an episode that posted it.
+  constexpr NoticeStep Update(bool insufficientBalance, bool supporter, bool confirming) {
     if (!insufficientBalance) {
+      const bool posted = posted_;
       posted_ = false;
-      return false;
+      return posted ? NoticeStep::Ended : NoticeStep::None;
     }
-    if (posted_ || !OutOfBalance(insufficientBalance, supporter, confirming)) return false;
+    if (posted_ || !OutOfBalance(insufficientBalance, supporter, confirming)) return NoticeStep::None;
     posted_ = true;
-    return true;
+    return NoticeStep::Post;
   }
 
  private:
   bool posted_ = false;
 };
 
+// The sdk's quiet time (InsufficientBalanceNoticeQuietTime, owner 2026-12-04):
+// near the end of the data, episodes come and go, and a notice back within 10
+// minutes of the last one ending posts no new balloon. The banner shows it, and
+// the balloon from before stays in the notification centre. sinks provides
+// QuietTimeAlerts(), which asks the quiet time whether a new notice alerts, and
+// NoticeEnded(), which tells it the notice is over; post() is the one to call
+// when the step is Post.
+template <class Sinks, class Post>
+constexpr void ApplyNoticeStep(NoticeStep step, Sinks& sinks, Post post) {
+  switch (step) {
+    case NoticeStep::Post:
+      if (sinks.QuietTimeAlerts()) post();
+      break;
+    case NoticeStep::Ended:
+      sinks.NoticeEnded();
+      break;
+    case NoticeStep::None:
+      break;
+  }
+}
+
 // The app's whole reaction to a balance or stats push. sinks provides
-// Notice(), which posts the out-of-balance notice, and Disconnect(), the user
-// Disconnect path. Disconnect is never called from here: capture stays until
-// the user disconnects (see the file comment). It is part of the contract so
-// the tests can pin that.
+// Notice(), which posts the out-of-balance notice, the quiet time's
+// QuietTimeAlerts() and NoticeEnded() (ApplyNoticeStep), and Disconnect(), the
+// user Disconnect path. Disconnect is never called from here: capture stays
+// until the user disconnects (see the file comment). It is part of the contract
+// so the tests can pin that.
 template <class Sinks>
 constexpr void ReactToBalancePush(GateNoticeTracker& tracker, bool insufficientBalance,
                                   bool supporter, bool confirming, Sinks& sinks) {
-  if (tracker.Update(insufficientBalance, supporter, confirming)) sinks.Notice();
+  ApplyNoticeStep(tracker.Update(insufficientBalance, supporter, confirming), sinks,
+                  [&sinks] { sinks.Notice(); });
 }
 
 // ---- what the traffic is doing while refused ---------------------------------
@@ -368,12 +213,14 @@ class DataLimitGate {
 };
 
 // The notice for a data limit, once per episode of the raw status. sinks provides
-// DataLimitNotice() and, as for ReactToBalancePush, a Disconnect() that is never
+// DataLimitNotice(), the quiet time's calls (ApplyNoticeStep, one quiet time for
+// both notices) and, as for ReactToBalancePush, a Disconnect() that is never
 // called from here.
 template <class Sinks>
 constexpr void ReactToDataLimitPush(GateNoticeTracker& tracker, bool insufficientBalance,
                                     bool dataLimit, Sinks& sinks) {
-  if (tracker.Update(insufficientBalance, !dataLimit, false)) sinks.DataLimitNotice();
+  ApplyNoticeStep(tracker.Update(insufficientBalance, !dataLimit, false), sinks,
+                  [&sinks] { sinks.DataLimitNotice(); });
 }
 
 // Get Pro and Why? explain a balance to refill. A paying account at a limit has
