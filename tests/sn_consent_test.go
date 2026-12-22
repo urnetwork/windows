@@ -296,9 +296,9 @@ func snConsentWiringMisses(sources snConsentSources) []string {
 		`session->walletId\(\)\),\s*result->ErrorCode\}\);`,
 		"the bridge's refusal code does not reach the flow")
 	require("SdkHost::SignNetworkConsent", consentHost,
-		"const std::string code = session->errorCode();",
-		`LogError("sdkhost: the payout consent challenge was refused: {}", code);`,
-		`{false, {}, Narrow(Localized("wallet_connect_failed")), code});`)
+		"const std::string refusal = session->errorCode();",
+		`LogError("sdkhost: the payout consent challenge was refused: {}", refusal);`,
+		`{false, {}, Narrow(Localized("wallet_connect_failed")), refusal});`)
 	// the code alone: the sdk's text can name the wallet address, and the host
 	// and the page both log what they get
 	forbid("SdkHost::SignNetworkConsent", consentHost, "what()")
@@ -447,16 +447,16 @@ func TestSnConsentWiringCatchesEachRegression(t *testing.T) {
 		{"the bridge's refusal code is lost", "SdkHost.cpp", "                                                             session->walletId()),\n                                result->ErrorCode});",
 			"                                                             session->walletId())});", "the bridge's refusal code does not reach the flow"},
 		{"the session's refusal code is lost", "SdkHost.cpp",
-			"    LogError(\"sdkhost: the payout consent challenge was refused: {}\", code);\n    FinishBittensorProof(serial, {false, {}, Narrow(Localized(\"wallet_connect_failed\")), code});",
-			"    LogError(\"sdkhost: the payout consent challenge was refused: {}\", code);\n    FinishBittensorProof(serial, {false, {}, Narrow(Localized(\"wallet_connect_failed\"))});",
-			`SdkHost::SignNetworkConsent: missing {false, {}, Narrow(Localized("wallet_connect_failed")), code});`},
+			"    LogError(\"sdkhost: the payout consent challenge was refused: {}\", refusal);\n    FinishBittensorProof(serial, {false, {}, Narrow(Localized(\"wallet_connect_failed\")), refusal});",
+			"    LogError(\"sdkhost: the payout consent challenge was refused: {}\", refusal);\n    FinishBittensorProof(serial, {false, {}, Narrow(Localized(\"wallet_connect_failed\"))});",
+			`SdkHost::SignNetworkConsent: missing {false, {}, Narrow(Localized("wallet_connect_failed")), refusal});`},
 		{"the sdk's text is logged", "SdkHost.cpp",
 			"  } catch (std::exception const&) {\n    // the code alone, here and to the page, which logs it too: the sdk's text\n",
 			"  } catch (std::exception const& e) {\n    LogError(\"sdkhost: {}\", e.what());\n    // the code alone, here and to the page, which logs it too: the sdk's text\n",
 			"SdkHost::SignNetworkConsent: calls what()"},
 		{"the page gets the sdk's text", "SdkHost.cpp",
-			"    // can name the address\n    const std::string code = session->errorCode();\n    LogError(\"sdkhost: the payout consent challenge was refused: {}\", code);",
-			"    // can name the address\n    const std::string code = e.what();\n    LogError(\"sdkhost: the payout consent challenge was refused: {}\", code);",
+			"    // can name the address\n    const std::string refusal = session->errorCode();\n    LogError(\"sdkhost: the payout consent challenge was refused: {}\", refusal);",
+			"    // can name the address\n    const std::string refusal = e.what();\n    LogError(\"sdkhost: the payout consent challenge was refused: {}\", refusal);",
 			"SdkHost::SignNetworkConsent: calls what()"},
 		{"refusals are not named", "WalletPage.cpp", "  const std::string key = snconsent::RefusalKey(codeOrError);\n", "  const std::string key;\n",
 			"const std::string key = snconsent::RefusalKey(codeOrError);"},
