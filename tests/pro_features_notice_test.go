@@ -75,6 +75,14 @@ func TestProFeaturesNoticeWordsAreTheHeaders(t *testing.T) {
 			continue
 		}
 		code := StripComments(source)
+		if name == "SessionsPresentation.h" {
+			// the sdk's kind of a session group, not a text's key
+			kind := `inline constexpr const char* kGroupHostedProxies = "hosted_proxies";`
+			if strings.Count(code, kind) != 1 {
+				t.Errorf("%s: want the sdk's kind of the hosted proxies' group once", name)
+			}
+			code = strings.Replace(code, kind, "", 1)
+		}
 		for _, key := range []string{`"pro_features_in_use"`, `"pro_features_upgrade_message"`,
 			`"pro_features_stopped"`, `"pro_features_stopped_message"`,
 			`"pro_features_stopped_grace_message"`, `"hosted_proxies"`, `"hosted_proxies_grace"`,
