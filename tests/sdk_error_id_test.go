@@ -33,12 +33,12 @@ func TestSdkInternalErrorIdHasOneCopy(t *testing.T) {
 	literal := definition[1]
 	home := filepath.Join("app", "src", "App", "SdkErrorId.h")
 	copies := 0
-	for _, dir := range []string{
+	for _, dir := range append([]string{
 		filepath.Join("app", "src", "App"),
 		filepath.Join("app", "src", "Common"),
 		filepath.Join("app", "src", "Service"),
 		filepath.Join("app", "tools"),
-	} {
+	}, sidecarSourceDirs(t)...) {
 		entries, err := os.ReadDir(filepath.Join(root, dir))
 		if err != nil {
 			t.Fatal(err)

@@ -15,6 +15,28 @@ import (
 
 const sidecarCoreDir = "app/src/App/Sidecar/Core"
 
+// Every folder of App/Sidecar that has C++, from the repo's root: for the checks
+// that read the app's sources folder by folder.
+func sidecarSourceDirs(t *testing.T) []string {
+	t.Helper()
+	root := repositoryRoot(t)
+	var dirs []string
+	err := filepath.WalkDir(filepath.Join(root, "app", "src", "App", "Sidecar"), func(path string, entry os.DirEntry, err error) error {
+		if err != nil || entry.IsDir() || filepath.Ext(path) != ".cpp" && filepath.Ext(path) != ".h" {
+			return err
+		}
+		dir, err := filepath.Rel(root, filepath.Dir(path))
+		if err == nil && (len(dirs) == 0 || dirs[len(dirs)-1] != dir) {
+			dirs = append(dirs, dir)
+		}
+		return err
+	})
+	if err != nil || len(dirs) == 0 {
+		t.Fatalf("no sources under App/Sidecar: %v", err)
+	}
+	return dirs
+}
+
 // Builds the spec over the production headers, one of them rewritten.
 func sidecarCoreProgram(t *testing.T, header string, mutate func(string) string) string {
 	t.Helper()

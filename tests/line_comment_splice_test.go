@@ -21,12 +21,12 @@ import (
 // usage line on one line, as the harnesses do.
 func TestNoLineCommentEndsInBackslash(t *testing.T) {
 	root := repositoryRoot(t)
-	for _, dir := range []string{
+	for _, dir := range append([]string{
 		filepath.Join("app", "src", "App"),
 		filepath.Join("app", "src", "Common"),
 		filepath.Join("app", "src", "Service"),
 		filepath.Join("app", "tools"),
-	} {
+	}, sidecarSourceDirs(t)...) {
 		entries, err := os.ReadDir(filepath.Join(root, dir))
 		if err != nil {
 			t.Fatal(err)
