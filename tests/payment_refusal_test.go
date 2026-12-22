@@ -49,12 +49,13 @@ func TestCryptoInvoiceFailureCatchesTheCallsText(t *testing.T) {
 	t.Parallel()
 	header := ReadAppSource(t, "PaymentRefusal.h")
 	const fixed = `if (apierror::MayHaveTakenEffect(code)) return {kCryptoInvoiceOutcomeUnknownKey, ""};`
-	if strings.Count(header, fixed) != 1 {
-		t.Fatalf("PaymentRefusal.h no longer has exactly one %q; update this control", fixed)
+	// the requote's rule and the start's
+	if strings.Count(header, fixed) != 2 {
+		t.Fatalf("PaymentRefusal.h no longer has exactly two of %q; update this control", fixed)
 	}
 	dir := t.TempDir()
 	mutated := strings.Replace(header, fixed,
-		`if (apierror::MayHaveTakenEffect(code)) return {kCryptoInvoiceOutcomeUnknownKey, message};`, 1)
+		`if (apierror::MayHaveTakenEffect(code)) return {kCryptoInvoiceOutcomeUnknownKey, message};`, -1)
 	if err := os.WriteFile(filepath.Join(dir, "PaymentRefusal.h"), []byte(mutated), 0600); err != nil {
 		t.Fatal(err)
 	}
