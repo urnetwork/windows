@@ -763,6 +763,10 @@
     </CopyFileToFolders>
   </ItemGroup>
 
+  <!-- The sidecar's screens (Sidecar/, closed as the app ships). Its own groups, one
+       for each area, so that work on two areas never meets in one list: a new
+       file goes at the end of its area's. -->
+
   <ItemGroup>
     <ProjectReference Include="..\Common\Common.vcxproj">
       <Project>{A1B2C3D4-0001-4E5F-8A9B-000000000001}</Project>
