@@ -729,6 +729,7 @@ MainWindow::MainWindow() {
     if (auto self = weak.get()) {
       self->RefreshServiceSetup();
       self->login_->OnWindowReactivated();
+      self->wallet_->OnWindowActivated();
     }
   });
   RefreshServiceSetup();  // the first reading; the ctor must not block on SCM
@@ -2689,6 +2690,24 @@ void MainWindow::OpenEarningsKeyScreen() {
   HomeNav().SelectedItem(WalletNavItem());
   wallet_->OpenKeyScreenWhenReady();
 }
+
+void MainWindow::OpenTop200Claim() {
+  if (!Sdk().IsLoggedIn() || previewUi_) return;
+  HomeNav().SelectedItem(WalletNavItem());
+  auto content = Content().try_as<FrameworkElement>();
+  if (content && !content.XamlRoot()) {
+    // a window made for this click: the screen opens when its content loads, once
+    auto loaded = std::make_shared<winrt::event_token>();
+    *loaded = content.Loaded([weak = get_weak(), loaded](auto const& sender, auto const&) {
+      if (auto element = sender.try_as<FrameworkElement>()) element.Loaded(*loaded);
+      if (auto self = weak.get()) self->wallet_->ShowTop200Claim();
+    });
+    return;
+  }
+  wallet_->ShowTop200Claim();
+}
+
+void MainWindow::OnTop200ClaimChanged() { wallet_->ReadTop200Claim(); }
 
 void MainWindow::OpenHotspotProxySheet(std::string const& link) {
   if (!Sdk().IsLoggedIn() || previewUi_) return;

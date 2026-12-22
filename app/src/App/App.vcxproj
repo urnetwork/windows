@@ -276,6 +276,12 @@
     <ClCompile Include="WalletPage.cpp" />
     <ClCompile Include="EarningsSheets.cpp" />
     <ClCompile Include="Top200SignSheet.cpp" />
+    <!-- the one-tap Top 200 claim and Convert to TAO: the claim's holder, their
+         sheets and the parts both are built from -->
+    <ClCompile Include="Top200Claim.cpp" />
+    <ClCompile Include="Top200ClaimSheet.cpp" />
+    <ClCompile Include="BittensorConvertSheet.cpp" />
+    <ClCompile Include="SheetParts.cpp" />
     <!-- WinRT-free (no pch), so tools/sn-payout-tests.cpp and
          tools/solana-wallet-tests.cpp run them on any host: the SN payout
          line's and settlement v2's decisions, and the words for the Solana
@@ -468,6 +474,12 @@
     <ClInclude Include="WalletPage.h" />
     <ClInclude Include="EarningsSheets.h" />
     <ClInclude Include="Top200SignSheet.h" />
+    <ClInclude Include="Top200Claim.h" />
+    <ClInclude Include="Top200ClaimPresentation.h" />
+    <ClInclude Include="Top200ClaimSheet.h" />
+    <ClInclude Include="BittensorConvertPresentation.h" />
+    <ClInclude Include="BittensorConvertSheet.h" />
+    <ClInclude Include="SheetParts.h" />
     <!-- header-only and WinRT-free: tools/top200-sign-tests.cpp runs it -->
     <ClInclude Include="Top200Binding.h" />
     <ClInclude Include="SnPayoutPresentation.h" />

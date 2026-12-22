@@ -210,6 +210,9 @@ void DrawCard(StackPanel const& host, btkey::CardLayout const& layout,
     // a session without the network credential cannot choose the payout wallet
     if (card.owner_only) add(Body(Loc("sn_consent_owner_only")));
   };
+  auto addConvert = [&] {
+    if (card.offers_convert) add(Link(Loc("bittensor_convert_action"), true, actions.convert));
+  };
   auto addChangeWallet = [&] {
     if (!card.offers_wallet) return;
     add(ActionButton(Loc("sn_consent_change"), /*primary=*/false, /*busy=*/false, !card.busy,
@@ -261,6 +264,7 @@ void DrawCard(StackPanel const& host, btkey::CardLayout const& layout,
         add(ActionButton(Loc("bittensor_key_back_up"), /*primary=*/false, /*busy=*/false, true,
                          actions.openKeyScreen));
       }
+      addConvert();
       addFailure();
       addOwnerOnly();
       // a small Change wallet, which the frames leave out, so a network can
@@ -299,6 +303,7 @@ void DrawCard(StackPanel const& host, btkey::CardLayout const& layout,
           add(Link(Loc(card.key_saved ? "bittensor_key_view" : "bittensor_key_back_up"), true,
                    actions.openKeyScreen));
         }
+        addConvert();
         addFailure();
       }
       if (layout.storeUnavailableLines) {

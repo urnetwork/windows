@@ -3260,7 +3260,8 @@
                                      or a claimed one, wherever it ranks. While binding is
                                      closed the claim button becomes the "Claiming opens
                                      soon" note and Sign fleet binding stays hidden; when
-                                     it opens the existing claim flow is unchanged.
+                                     it opens the button is the one tap, under the claim's
+                                     own texts (Top200ClaimSheet.h).
                                      WalletPage::ApplyTop200 writes it. -->
                                 <StackPanel x:Name="Top200Panel" Visibility="Collapsed">
                                     <Border Style="{StaticResource UrGroupHeaderStyle}">
@@ -3319,13 +3320,31 @@
                                                                TextTrimming="None" />
                                                 </StackPanel>
                                             </Border>
+                                            <!-- above the button, since it is the one tap:
+                                                 what the tap does, what it costs and the
+                                                 warning, as the Top 200 screen says them
+                                                 (WalletPage::ApplyTop200Claim) -->
+                                            <StackPanel x:Name="Top200ClaimLoading" Spacing="4"
+                                                        Visibility="Collapsed" />
+                                            <TextBlock x:Name="Top200ClaimBody" TextWrapping="Wrap"
+                                                       Style="{StaticResource UrRowNoteStyle}"
+                                                       TextTrimming="None" Visibility="Collapsed" />
+                                            <TextBlock x:Name="Top200ClaimDetail" TextWrapping="Wrap"
+                                                       Style="{StaticResource UrRowNoteStyle}"
+                                                       TextTrimming="None" Visibility="Collapsed" />
+                                            <TextBlock x:Name="Top200ClaimWarning" TextWrapping="Wrap"
+                                                       Style="{StaticResource UrRowNoteStyle}"
+                                                       TextTrimming="None" Visibility="Collapsed" />
                                             <Button x:Name="Top200Button"
                                                     Style="{StaticResource UrPaneActionSecondaryStyle}"
                                                     HorizontalAlignment="Stretch"
                                                     Click="OnClaimTop200" />
-                                            <TextBlock x:Name="Top200ClaimWarning" TextWrapping="Wrap"
-                                                       Style="{StaticResource UrRowNoteStyle}"
-                                                       TextTrimming="None" Visibility="Collapsed" />
+                                            <!-- claimed: the Top 200 screen, with this
+                                                 device's own place in the spot -->
+                                            <HyperlinkButton x:Name="Top200OpenClaimLink"
+                                                             Padding="0" Margin="0"
+                                                             HorizontalAlignment="Left"
+                                                             Visibility="Collapsed" />
                                             <!-- Sign fleet binding: in the claimable tile
                                                  and the claimed card alike while binding is
                                                  open (bindings renew per epoch window; new
