@@ -3563,10 +3563,12 @@ void SdkHost::SignNetworkConsent(
     // not a network consent is refused, and so is one already expired
     // (challenge_expired)
     session->setNetworkConsentChallenge(challenge, BittensorNowMillis());
-  } catch (std::exception const& e) {
-    LogError("sdkhost: the payout consent challenge was refused: {}", e.what());
-    FinishBittensorProof(serial,
-                         {false, {}, Narrow(Localized("wallet_connect_failed")), e.what()});
+  } catch (std::exception const&) {
+    // the code alone, here and to the page, which logs it too: the sdk's text
+    // can name the address
+    const std::string code = session->errorCode();
+    LogError("sdkhost: the payout consent challenge was refused: {}", code);
+    FinishBittensorProof(serial, {false, {}, Narrow(Localized("wallet_connect_failed")), code});
     return;
   }
   OpenBittensorWallet(serial, session);

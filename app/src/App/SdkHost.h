@@ -1230,9 +1230,9 @@ class SdkHost {
   // the server's message verbatim, bound to the coldkey and the expiry it names
   // (setNetworkConsentChallenge), and refuses a hand-back for another message,
   // another account or after the expiry. `done` gets the address, the hex
-  // sr25519 signature and the exact message signed; or the refusal's code (the
-  // session's, or the SDK error that starts with one: challenge_expired) and a
-  // localized error (a superseded flow's starts with bridge::kSupersededPrefix).
+  // sr25519 signature and the exact message signed; or the session's refusal
+  // code (never the SDK's text, which can name the address) and a localized
+  // error (a superseded flow's starts with bridge::kSupersededPrefix).
   // Same single-flow rule and threading caveat as above.
   void SignNetworkConsent(const std::string& walletId,
                           const urnet::SnNetworkConsentChallengeResult& challenge,
@@ -4480,8 +4480,8 @@ class SdkHost {
     bool ok = false;
     urnet::BittensorWalletProof proof;
     std::string error;  // localized, or a superseded reason
-    // the refusal's code: the session's (BittensorWalletResult::ErrorCode), or
-    // the SDK error that starts with one; "" when there is none
+    // the refusal's code: the session's (BittensorWalletResult::ErrorCode or
+    // errorCode()), never the SDK's text; "" when there is none
     std::string code;
   };
   // Start a proof for `flow` (walletFlows_): fetch the session's challenge,

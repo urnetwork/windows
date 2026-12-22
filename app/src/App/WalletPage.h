@@ -450,8 +450,8 @@ class WalletPage {
   void ApplyConsentChallenge(uint32_t generation, std::string const& walletId,
                              std::optional<urnet::SnNetworkConsentChallengeResult> const& result,
                              std::optional<std::string> const& err);
-  // `code` is the refusal's (the session's, or the SDK error that starts with
-  // one); `error` its localized text.
+  // `code` is the session's refusal code, never the SDK's text; `error` its
+  // localized text.
   void ApplyConsentSigned(uint32_t generation, snconsent::Challenge const& challenge, bool ok,
                           std::string const& address, std::string const& signature,
                           std::string const& message, std::string const& code,
