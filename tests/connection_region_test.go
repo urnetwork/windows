@@ -12,11 +12,12 @@ import (
 // the shared stored value, the can't-reach classification and the wiring of
 // the login control, the DNS editor and the prompt.
 func TestConnectionRegion(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("connection region tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	appDir := filepath.Join(root, "app")
 	program := filepath.Join(t.TempDir(), "connection-region-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",

@@ -16,11 +16,12 @@ import (
 // the providers (Google, Apple, Microsoft, X; App/SsoStack.h) and the add flow
 // are App/AddSignIn.h, compiled and run here (app/tools/add-sign-in-tests.cpp).
 func TestAddSignInOptionsAndFlow(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("add sign-in tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	spec := filepath.Join(root, "app", "tools", "add-sign-in-tests.cpp")
 	if _, err := os.Stat(spec); err != nil {
 		t.Fatalf("the add sign-in spec is missing: %v", err)
@@ -42,11 +43,12 @@ func TestAddSignInOptionsAndFlow(t *testing.T) {
 // sent it, a bare code included, is caught (owner 2026-12-06, Question 90: the
 // server's words, else the generic line).
 func TestAddSignInRefusalRejectsTheMessageAsSent(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("add sign-in tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	header, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "AddSignIn.h"))
 	if err != nil {
 		t.Fatal(err)
@@ -79,7 +81,7 @@ func TestAddSignInRefusalRejectsTheMessageAsSent(t *testing.T) {
 // sign-in screen's single sign-on button, and its provider and wallet legs go
 // through the add flow.
 func TestAddAuthSheetOffersEveryMethod(t *testing.T) {
-	sheets := stripLineComments(readAppSource(t, "SettingsSheets.cpp"))
+	sheets := stripLineComments(ReadAppSource(t, "SettingsSheets.cpp"))
 	build := functionBody(sheets, "void AddAuthSheet::Build(XamlRoot const& root)")
 	for _, want := range []string{
 		"self->SelectMethod(self->methods_[index]);",
@@ -133,7 +135,7 @@ func TestAddAuthSheetOffersEveryMethod(t *testing.T) {
 // An add-owned Google / Apple return goes to addAuth and never to authLogin,
 // and the add paths never move the auth state or touch the pending sign-in.
 func TestAddSignInNeverSignsIn(t *testing.T) {
-	host := stripLineComments(readAppSource(t, "SdkHost.cpp"))
+	host := stripLineComments(ReadAppSource(t, "SdkHost.cpp"))
 	if !strings.Contains(host, "switch (add_sign_in::RouteSsoReturn(attempt.purpose))") {
 		t.Error("SdkHost.cpp: the sso return is not routed by who started the attempt")
 	}
@@ -170,5 +172,51 @@ func TestAddSignInNeverSignsIn(t *testing.T) {
 	// a superseded or failed add attempt is answered, not left busy
 	if !strings.Contains(functionBody(host, "uint64_t SdkHost::CancelPendingWalletFlows("), "std::exchange(ssoAddDone_, nullptr)") {
 		t.Error("SdkHost::CancelPendingWalletFlows: an add attempt is not answered when superseded")
+	}
+}
+
+// A Solana wallet being added asks for its challenge under the add purpose
+// (the sdk's BittensorWalletPurposeAdd, as the Bittensor add does): the server
+// issues an add challenge only to the network whose credential asks, and
+// add-auth takes no other, so a sign-in challenge is refused there. A sign-in
+// and a network creation still ask for a sign-in challenge.
+func TestSolanaAddAsksForTheAddChallenge(t *testing.T) {
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
+	if !strings.Contains(functionBody(host, "void SdkHost::RequestWalletChallenge("), "args.purpose = purpose;") {
+		t.Error("SdkHost::RequestWalletChallenge does not send the purpose")
+	}
+	// each call's arguments up to its callback's capture list, less the definition
+	calls := func(source string) []string {
+		var out []string
+		for rest := source; ; {
+			at := strings.Index(rest, "RequestWalletChallenge(")
+			if at < 0 {
+				return out
+			}
+			definition := strings.HasSuffix(rest[:at], "SdkHost::")
+			rest = rest[at+len("RequestWalletChallenge("):]
+			if definition {
+				continue
+			}
+			args := rest
+			if end := strings.Index(args, "["); end >= 0 {
+				args = args[:end]
+			}
+			out = append(out, args)
+		}
+	}
+	add := calls(functionBody(host, "void SdkHost::SignSolanaForAdd("))
+	if len(add) != 1 || !strings.Contains(add[0], "bittensor::kPurposeAdd") {
+		t.Error("SdkHost::SignSolanaForAdd does not ask for the add challenge")
+	}
+	all := calls(host)
+	adds := 0
+	for _, args := range all {
+		if strings.Contains(args, "kPurposeAdd") {
+			adds++
+		}
+	}
+	if len(all) < 3 || adds != 1 {
+		t.Errorf("SdkHost.cpp: %d of %d wallet challenges ask for the add purpose; only adding a sign-in may", adds, len(all))
 	}
 }

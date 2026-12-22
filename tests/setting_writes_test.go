@@ -22,7 +22,7 @@ func orderedWorkerProgram(t *testing.T, mutate func(string) string) string {
 	if err != nil {
 		t.Fatal("ordered worker tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "OrderedWorker.h"))
 	if err != nil {
@@ -48,7 +48,8 @@ func orderedWorkerProgram(t *testing.T, mutate func(string) string) string {
 }
 
 func TestOrderedWorker(t *testing.T) {
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="OrderedWorker.h" />`) {
+	t.Parallel()
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="OrderedWorker.h" />`) {
 		t.Error("App.vcxproj does not list OrderedWorker.h")
 	}
 	if output, err := exec.Command(orderedWorkerProgram(t, nil)).CombinedOutput(); err != nil {
@@ -75,6 +76,7 @@ func requireOrderedWorkerFailure(t *testing.T, old, replacement, want string) {
 // The defect: a write made on the caller's thread, the UI thread, waits there
 // for mutex_ and the device's rpc.
 func TestOrderedWorkerRejectsRunningOnTheCallersThread(t *testing.T) {
+	t.Parallel()
 	requireOrderedWorkerFailure(t,
 		"    std::scoped_lock lock(stateLock_);\n    if (stopped_) return false;\n    jobs_.push_back(std::move(job));",
 		"    if (job) job();\n    return true;\n    std::scoped_lock lock(stateLock_);\n    if (stopped_) return false;\n    jobs_.push_back(std::move(job));",
@@ -84,6 +86,7 @@ func TestOrderedWorkerRejectsRunningOnTheCallersThread(t *testing.T) {
 // Folding writes into the last one would drop a setting's earlier edits and
 // reorder two settings' writes.
 func TestOrderedWorkerRejectsCoalescing(t *testing.T) {
+	t.Parallel()
 	requireOrderedWorkerFailure(t, "    jobs_.push_back(std::move(job));",
 		"    jobs_.clear();\n    jobs_.push_back(std::move(job));",
 		"every job posted runs, in order, none folded into another")
@@ -91,6 +94,7 @@ func TestOrderedWorkerRejectsCoalescing(t *testing.T) {
 
 // A stop that drops the queued writes loses the user's last edit at a quit.
 func TestOrderedWorkerRejectsAStopThatDropsTheQueue(t *testing.T) {
+	t.Parallel()
 	requireOrderedWorkerFailure(t, "      stopped_ = true;\n    }",
 		"      stopped_ = true;\n      jobs_.clear();\n    }",
 		"a job queued when the stop came still runs")
@@ -98,6 +102,7 @@ func TestOrderedWorkerRejectsAStopThatDropsTheQueue(t *testing.T) {
 
 // A throw that ends the loop leaves every later write queued forever.
 func TestOrderedWorkerRejectsAThrowThatEndsTheLoop(t *testing.T) {
+	t.Parallel()
 	requireOrderedWorkerFailure(t, "      } catch (...) {\n      }",
 		"      } catch (...) {\n        return;\n      }",
 		"a throwing job does not stop the jobs behind it")
@@ -107,7 +112,7 @@ func TestOrderedWorkerRejectsAThrowThatEndsTheLoop(t *testing.T) {
 // mutex_ or the device, and the worker stops above the lock with the other
 // threads, in the destructor and in the quit.
 func TestSettingWritesRunOffTheUiThread(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	posted := regexp.MustCompile(`^\{\s*PostWrite\(`)
 	for _, signature := range []string{
 		"void SdkHost::SetPerformanceSettings(",
@@ -120,10 +125,11 @@ func TestSettingWritesRunOffTheUiThread(t *testing.T) {
 		"void SdkHost::SetProvideShareLimits(",
 		"void SdkHost::ApplyDnsSettings(",
 		"void SdkHost::ApplyTransportSettings(",
-		"void SdkHost::UpdateSplitRule(",
+		"void SdkHost::CreateHostRule(",
+		"void SdkHost::UpdateHostRule(",
 		"void SdkHost::RemoveSplitRule(",
-		"void SdkHost::SetAppRule(",
-		"void SdkHost::RemoveAppRule(",
+		"void SdkHost::UndoSplitRule(",
+		"void SdkHost::SetAppMode(",
 	} {
 		body := functionBody(host, signature)
 		if body == "" {
@@ -134,26 +140,15 @@ func TestSettingWritesRunOffTheUiThread(t *testing.T) {
 			t.Errorf("%s does not hand its write to the write worker first", signature)
 		}
 	}
-	for _, signature := range []string{
-		"std::string SdkHost::CreateSplitRule(",
-		"std::string SdkHost::CreateRouteLocallyRule(",
-		"std::string SdkHost::CreateTunnelRule(",
-		"std::string SdkHost::CreateBlockRule(",
-	} {
-		body := functionBody(host, signature)
-		if !strings.Contains(body, "return PostRuleCreate(") || strings.Contains(body, "mutex_") ||
-			strings.Contains(body, "device_") {
-			t.Errorf("%s must mint its id and hand the write to the worker, reading nothing locked", signature)
-		}
-	}
-	create := functionBody(host, "std::string SdkHost::PostRuleCreate(")
-	quitRequireSequence(t, "PostRuleCreate", create,
-		`if \(!HasSession\(\) \|\| hosts\.empty\(\)\) return \{\};`, `overrideId = urnet::newId\(\);`,
-		`PostWrite\(what,`, `std::scoped_lock lock\(mutex_\);`, `device_->addBlockActionOverride\(over\);`,
-		`PublishSplitRules\(\);`, `return overrideId;`)
-	if at := strings.Index(create, "PostWrite(what,"); at >= 0 &&
-		(strings.Contains(create[:at], "mutex_") || strings.Contains(create[:at], "device_")) {
-		t.Error("PostRuleCreate reads mutex_ or the device on the caller's thread")
+	// The split rules controller's quick action: the click returns at once with
+	// a handle the write fills, and reads nothing locked on the caller's
+	// thread.
+	quick := functionBody(host, "std::shared_ptr<std::string> SdkHost::RunQuickAction(")
+	quitRequireSequence(t, "RunQuickAction", quick, `PostWrite\("split quick action",`,
+		`controller->runQuickAction\(`, `return created;`)
+	if at := strings.Index(quick, "PostWrite("); at >= 0 &&
+		(strings.Contains(quick[:at], "mutex_") || strings.Contains(quick[:at], "device_")) {
+		t.Error("RunQuickAction reads mutex_ or the device on the caller's thread")
 	}
 	kill := functionBody(host, "void SdkHost::SetKillSwitch(")
 	quitRequireSequence(t, "SdkHost::SetKillSwitch", kill,
@@ -162,7 +157,7 @@ func TestSettingWritesRunOffTheUiThread(t *testing.T) {
 	post := functionBody(host, "void SdkHost::PostWrite(")
 	quitRequireSequence(t, "SdkHost::PostWrite", post, `writer_\.Post\(std::move\(job\)\)`)
 
-	destructor := definitionBody(t, "SdkHost.cpp", host, "SdkHost::~SdkHost()")
+	destructor := DefinitionBody(t, "SdkHost.cpp", host, "SdkHost::~SdkHost()")
 	quitRequireSequence(t, "SdkHost's destructor", destructor, `writer_\.Stop\(\);`, `std::scoped_lock lock\(mutex_\);`)
 	quit := functionBody(host, "void SdkHost::QuitInOrder(")
 	quitRequireSequence(t, "SdkHost::QuitInOrder", quit,
@@ -174,7 +169,7 @@ func TestSettingWritesRunOffTheUiThread(t *testing.T) {
 // write was queued showed the value from before it); it reads nothing on the
 // UI thread.
 func TestKillSwitchToggleReadsBackOffTheUiThread(t *testing.T) {
-	page := stripComments(readAppSource(t, "SettingsPage.cpp"))
+	page := StripComments(ReadAppSource(t, "SettingsPage.cpp"))
 	toggled := functionBody(page, "void SettingsPage::OnKillSwitchToggled(")
 	quitRequireSequence(t, "SettingsPage::OnKillSwitchToggled", toggled,
 		`const uint64_t write = \+\+killSwitchWrites_;`, `Sdk\(\)\.SetKillSwitch\(wanted, \[`,

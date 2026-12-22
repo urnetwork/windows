@@ -19,11 +19,12 @@ import (
 // The chips' and the lines' store keys, and the speed check's figures,
 // compiled and run (tools/advanced-tests.cpp).
 func TestAdvancedWords(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("the advanced tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	program := filepath.Join(t.TempDir(), "advanced-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
 		"-I"+filepath.Join(root, "app", "src", "App"),
@@ -36,7 +37,7 @@ func TestAdvancedWords(t *testing.T) {
 	} else {
 		t.Logf("%s", output)
 	}
-	project := readAppSource(t, "App.vcxproj")
+	project := ReadAppSource(t, "App.vcxproj")
 	for _, item := range []string{`<ClCompile Include="AdvancedSheet.cpp" />`, `<ClInclude Include="AdvancedSheet.h" />`,
 		`<ClInclude Include="AdvancedPresentation.h" />`} {
 		if !strings.Contains(project, item) {
@@ -45,7 +46,7 @@ func TestAdvancedWords(t *testing.T) {
 	}
 	// the kinds and statuses it reads are the sdk's names, checked where the
 	// sdk's header is: the page's static_asserts
-	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	page := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
 	for _, name := range []string{"AdvancedSummaryKindProviders", "AdvancedSummaryKindResidentialOnly",
 		"AdvancedSummaryKindUniqueIp", "AdvancedSummaryKindCarrier", "AdvancedSummaryKindExcludedLocations",
 		"AdvancedSummaryKindFixedIpBackup", "ExitFilterStatusNone", "ExitFilterStatusUpgradeRequired",
@@ -70,12 +71,12 @@ func TestAdvancedWords(t *testing.T) {
 // listener builds the performance profile, which carries the settings, again
 // on each change.
 func TestAdvancedSettingsAreTheSdks(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
-	watch := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::WatchAdvancedLocked() {")
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
+	watch := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::WatchAdvancedLocked() {")
 	quitRequireSequence(t, "SdkHost::WatchAdvancedLocked", watch,
 		regexp.QuoteMeta("localState_->addAdvancedProviderSettingsChangeListener("),
 		regexp.QuoteMeta("RebuildPerformanceProfile();"))
-	hostHeader := stripComments(readAppSource(t, "SdkHost.h"))
+	hostHeader := StripComments(ReadAppSource(t, "SdkHost.h"))
 	for name, source := range map[string]string{"SdkHost.cpp": host, "SdkHost.h": hostHeader} {
 		quitForbid(t, name, source, "the row's chips are the controller's (its snapshot's Chips)",
 			"getAdvancedSummary", "advancedReader_", "StoredAdvancedSettings", "ReadAdvancedSettings")
@@ -89,7 +90,7 @@ func TestAdvancedSettingsAreTheSdks(t *testing.T) {
 
 	// the profile is the sdk's: its window, Auto's most, residential only, the
 	// carrier and the backup come from the Advanced settings it keeps
-	profile := definitionBody(t, "SdkHost.cpp", host,
+	profile := DefinitionBody(t, "SdkHost.cpp", host,
 		"void SdkHost::WritePerformanceProfileLocked(const PerformanceSettings& settings) {")
 	quitRequireSequence(t, "SdkHost::WritePerformanceProfileLocked", profile,
 		regexp.QuoteMeta("localState_->buildPerformanceProfile("),
@@ -98,14 +99,14 @@ func TestAdvancedSettingsAreTheSdks(t *testing.T) {
 		regexp.QuoteMeta("ReadStoredSettings();"))
 	quitForbid(t, "SdkHost::WritePerformanceProfileLocked", profile,
 		"the window's sizes are the sdk's (LocalState.BuildPerformanceProfile)", "window_size_min", "window_size_max")
-	rebuild := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::RebuildPerformanceProfile() {")
+	rebuild := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::RebuildPerformanceProfile() {")
 	quitRequireSequence(t, "SdkHost::RebuildPerformanceProfile", rebuild,
 		regexp.QuoteMeta("PostWrite("),
 		regexp.QuoteMeta("std::scoped_lock lock(mutex_);"),
 		regexp.QuoteMeta("localState_->getPerformanceProfile();"),
 		regexp.QuoteMeta("WritePerformanceProfileLocked(PerformanceSettingsFrom(stored));"))
-	from := definitionBody(t, "SdkHost.cpp", host, "PerformanceSettings PerformanceSettingsFrom(")
-	provideRequire(t, "PerformanceSettingsFrom", from, "s.fixedIp = urnet::isFixedIpPerformanceProfile(profile);")
+	from := DefinitionBody(t, "SdkHost.cpp", host, "PerformanceSettings PerformanceSettingsFrom(")
+	ProvideRequire(t, "PerformanceSettingsFrom", from, "s.fixedIp = urnet::isFixedIpPerformanceProfile(profile);")
 }
 
 // The exit filter status belongs to a session: read once off the pass when it
@@ -113,22 +114,22 @@ func TestAdvancedSettingsAreTheSdks(t *testing.T) {
 // session that ended, and "" with none. The editor's controller is open on the
 // session's device while the editor shows, and closes with the session.
 func TestAdvancedStatusAndSpeedCheckFollowTheSession(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
-	bootstrap := definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {")
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
+	bootstrap := DefinitionBody(t, "SdkHost.cpp", host, "bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {")
 	signOutRequireInOrder(t, "SdkHost::BootstrapSession", bootstrap,
 		regexp.QuoteMeta("device_ = urnet::newDeviceRemoteWithDefaults("),
 		regexp.QuoteMeta("BeginExitFilterStatus(generation, device_->handle());"),
 		regexp.QuoteMeta("device_->addExitFilterStatusChangeListener([this, generation](std::string status) {"),
 		regexp.QuoteMeta("NoteExitFilterStatus(generation, std::move(status));"))
-	teardown := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {")
+	teardown := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {")
 	signOutRequireInOrder(t, "SdkHost::TeardownSessionLocked", teardown,
 		regexp.QuoteMeta("EndClientLimit();"),
 		regexp.QuoteMeta("EndExitFilterStatus();"))
-	note := definitionBody(t, "SdkHost.cpp", host,
+	note := DefinitionBody(t, "SdkHost.cpp", host,
 		"void SdkHost::NoteExitFilterStatus(std::uint64_t generation, std::string status) {")
-	provideRequire(t, "SdkHost::NoteExitFilterStatus", note,
+	ProvideRequire(t, "SdkHost::NoteExitFilterStatus", note,
 		"if (generation == 0 || generation != exitFilterGeneration_) return;")
-	reader := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::ReadExitFilterStatusOnWorker() {")
+	reader := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::ReadExitFilterStatusOnWorker() {")
 	quitRequireSequence(t, "SdkHost::ReadExitFilterStatusOnWorker", reader,
 		regexp.QuoteMeta("urnet_device_get_exit_filter_status(device);"),
 		regexp.QuoteMeta("urnet_free_string(status);"),
@@ -140,7 +141,7 @@ func TestAdvancedStatusAndSpeedCheckFollowTheSession(t *testing.T) {
 	// bring-up and kept open with the connect screen, its loaded snapshot
 	// handed on at once and then each change its listener hears; closed with
 	// the presentation, the page told when the session ends
-	open := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::OpenAdvancedSettingsLocked() {")
+	open := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::OpenAdvancedSettingsLocked() {")
 	quitRequireSequence(t, "SdkHost::OpenAdvancedSettingsLocked", open,
 		// the comments are blanked: tellPage false
 		`CloseAdvancedSettingsLocked\(\s*false\);`,
@@ -155,7 +156,7 @@ func TestAdvancedStatusAndSpeedCheckFollowTheSession(t *testing.T) {
 		regexp.QuoteMeta("vc->getSnapshot()"),
 		// not heard: the open's read
 		`PushAdvancedSettings\(generation, std::move\(\*snapshot\),\s*false\);`)
-	closeLocked := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::CloseAdvancedSettingsLocked(bool tellPage) {")
+	closeLocked := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::CloseAdvancedSettingsLocked(bool tellPage) {")
 	quitRequireSequence(t, "SdkHost::CloseAdvancedSettingsLocked", closeLocked,
 		regexp.QuoteMeta("++advancedVcGeneration_;"),
 		regexp.QuoteMeta("vc.swap(advancedVc_);"),
@@ -167,7 +168,7 @@ func TestAdvancedStatusAndSpeedCheckFollowTheSession(t *testing.T) {
 		regexp.QuoteMeta("if (handler) handler(urnet::AdvancedSettingsSnapshot{});"))
 	// a push is of the open controller, in order, and the snapshot read at the
 	// open never lands after one the listener handed on
-	push := definitionBody(t, "SdkHost.cpp", host,
+	push := DefinitionBody(t, "SdkHost.cpp", host,
 		"void SdkHost::PushAdvancedSettings(std::uint64_t generation, urnet::AdvancedSettingsSnapshot snapshot, bool heard) {")
 	quitRequireSequence(t, "SdkHost::PushAdvancedSettings", push,
 		regexp.QuoteMeta("std::scoped_lock publishLock(advancedVcPublishMutex_);"),
@@ -176,14 +177,14 @@ func TestAdvancedStatusAndSpeedCheckFollowTheSession(t *testing.T) {
 		regexp.QuoteMeta("} else if (advancedVcHeard_) {"),
 		regexp.QuoteMeta("advancedSnapshot_ = snapshot;"),
 		regexp.QuoteMeta("if (handler) handler(std::move(snapshot));"))
-	provideRequire(t, "SdkHost::AdvancedSnapshot", definitionBody(t, "SdkHost.cpp", host,
+	ProvideRequire(t, "SdkHost::AdvancedSnapshot", DefinitionBody(t, "SdkHost.cpp", host,
 		"urnet::AdvancedSettingsSnapshot SdkHost::AdvancedSnapshot() {"),
 		"std::scoped_lock publishLock(advancedVcPublishMutex_);", "return advancedSnapshot_;")
-	presentation := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::ClosePresentationLocked(bool sessionEnding) {")
+	presentation := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::ClosePresentationLocked(bool sessionEnding) {")
 	quitRequireSequence(t, "SdkHost::ClosePresentationLocked", presentation,
 		regexp.QuoteMeta("CloseProxyDevicesLocked("),
 		`CloseAdvancedSettingsLocked\(\s*sessionEnding \|\| !device_\);`)
-	action := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::PostAdvancedAction(const char* what,")
+	action := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::PostAdvancedAction(const char* what,")
 	quitRequireSequence(t, "SdkHost::PostAdvancedAction", action,
 		regexp.QuoteMeta("PostWrite(what,"),
 		regexp.QuoteMeta("const auto vc = AdvancedController();"),
@@ -193,7 +194,7 @@ func TestAdvancedStatusAndSpeedCheckFollowTheSession(t *testing.T) {
 	// the session's end closes the presentation, and the panel's controller
 	// with it (the comments are blanked: sessionEnding true)
 	signOutRequireInOrder(t, "SdkHost::TeardownSessionLocked", teardown, `ClosePresentationLocked\(\s*true\);`)
-	drawer := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SubscribeDrawer() {")
+	drawer := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::SubscribeDrawer() {")
 	quitRequireSequence(t, "SdkHost::SubscribeDrawer", drawer,
 		regexp.QuoteMeta("if (proxyDevicesShown_.load()) OpenProxyDevicesLocked();"),
 		regexp.QuoteMeta("OpenAdvancedSettingsLocked();"))
@@ -214,7 +215,7 @@ func TestAdvancedStatusAndSpeedCheckFollowTheSession(t *testing.T) {
 // flow; the excluded locations are the Settings sheet's; the carriers and the
 // places Fixed IP may fall back to are the sdk's answers.
 func TestAdvancedRowAndEditor(t *testing.T) {
-	xaml := readAppSource(t, filepath.Join("MainWindow.xaml"))
+	xaml := ReadAppSource(t, filepath.Join("MainWindow.xaml"))
 	for _, needle := range []string{
 		`<Button x:Name="AdvancedRow"`,
 		`AutomationProperties.AutomationId="acceptance.connect.advanced"`,
@@ -229,19 +230,19 @@ func TestAdvancedRowAndEditor(t *testing.T) {
 		}
 	}
 	// under the provider controls: after Post Quantum, before the blocker
-	provideRequireOrder(t, "MainWindow.xaml", xaml, `x:Name="PostQuantumToggle"`, `x:Name="AdvancedRow"`)
-	provideRequireOrder(t, "MainWindow.xaml", xaml, `x:Name="AdvancedRow"`, `x:Name="BlockerLabel"`)
+	ProvideRequireOrder(t, "MainWindow.xaml", xaml, `x:Name="PostQuantumToggle"`, `x:Name="AdvancedRow"`)
+	ProvideRequireOrder(t, "MainWindow.xaml", xaml, `x:Name="AdvancedRow"`, `x:Name="BlockerLabel"`)
 
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
-	provideRequire(t, "MainWindow.xaml.cpp", window,
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	ProvideRequire(t, "MainWindow.xaml.cpp", window,
 		"connect_->OnAdvancedRowClick(s, e);", "connect_->OnAdvancedGetPro(s, e);")
-	header := stripComments(readAppSource(t, "MainWindow.xaml.h"))
-	provideRequire(t, "MainWindow::OpenProFeatureUpgrade", header,
+	header := StripComments(ReadAppSource(t, "MainWindow.xaml.h"))
+	ProvideRequire(t, "MainWindow::OpenProFeatureUpgrade", header,
 		"OpenNoticeUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, std::move(feature));",
 		"bool isPro() const { return balance_.isPro; }")
 
-	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
-	build := definitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::BuildAdvancedRow() {")
+	page := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
+	build := DefinitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::BuildAdvancedRow() {")
 	// the handlers first, so a change between them and the reads is not missed
 	quitRequireSequence(t, "ConnectPage::BuildAdvancedRow", build,
 		regexp.QuoteMeta("Sdk().SetAdvancedSettingsHandler("),
@@ -254,12 +255,12 @@ func TestAdvancedRowAndEditor(t *testing.T) {
 		regexp.QuoteMeta("page.advanced_ = std::move(snapshot);"),
 		regexp.QuoteMeta("page.ApplyAdvancedRow();"),
 		regexp.QuoteMeta("if (page.advancedSheet_) page.advancedSheet_->ApplySnapshot(page.advanced_);"))
-	apply := definitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplyAdvancedRow() {")
-	provideRequire(t, "ConnectPage::ApplyAdvancedRow", apply,
+	apply := DefinitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplyAdvancedRow() {")
+	ProvideRequire(t, "ConnectPage::ApplyAdvancedRow", apply,
 		"for (urnet::AdvancedSummaryItem const& item : advanced_.Chips ? *advanced_.Chips : kNoChips) {",
 		"advanced::ChipFor(summary);",
 		"advanced::StatusLineFor(exitFilterStatus_);")
-	show := definitionBody(t, "ConnectPage.cpp", page, "winrt::fire_and_forget ConnectPage::ShowAdvancedSheet() {")
+	show := DefinitionBody(t, "ConnectPage.cpp", page, "winrt::fire_and_forget ConnectPage::ShowAdvancedSheet() {")
 	quitRequireSequence(t, "ConnectPage::ShowAdvancedSheet", show,
 		regexp.QuoteMeta("if (w_.sheetOpen()) co_return;"),
 		regexp.QuoteMeta("urnw::AdvancedSheet::Create("),
@@ -268,14 +269,14 @@ func TestAdvancedRowAndEditor(t *testing.T) {
 		regexp.QuoteMeta("w_.SetSheetOpen(false);"),
 		regexp.QuoteMeta("ShowExcludedFromAdvanced();"),
 		regexp.QuoteMeta("w_.OpenProFeatureUpgrade(std::move(feature));"))
-	excluded := definitionBody(t, "ConnectPage.cpp", page, "winrt::fire_and_forget ConnectPage::ShowExcludedFromAdvanced() {")
+	excluded := DefinitionBody(t, "ConnectPage.cpp", page, "winrt::fire_and_forget ConnectPage::ShowExcludedFromAdvanced() {")
 	quitRequireSequence(t, "ConnectPage::ShowExcludedFromAdvanced", excluded,
 		regexp.QuoteMeta("urnw::ExcludedExitLocationsSheet::Create("),
 		regexp.QuoteMeta("w_.SetSheetOpen(false);"),
 		regexp.QuoteMeta("ShowAdvancedSheet();"))
 
-	sheet := stripComments(readAppSource(t, "AdvancedSheet.cpp"))
-	provideRequire(t, "AdvancedSheet.cpp", sheet,
+	sheet := StripComments(ReadAppSource(t, "AdvancedSheet.cpp"))
+	ProvideRequire(t, "AdvancedSheet.cpp", sheet,
 		"dialog_ = rows::MakeSheet(root, Loc(\"advanced\"));",
 		"dialog_.CloseButtonText(Loc(\"done\"));",
 		"vc.stepMinProviders(by);",
@@ -294,7 +295,7 @@ func TestAdvancedRowAndEditor(t *testing.T) {
 		"carrierRow_.IsEnabled(read && snapshot.CarrierEnabled);",
 		"const auto carrierReason = advanced::RowReasonKey(snapshot.CarrierReason);",
 		"carrierReason_.Visibility(carrierReason ? Visibility::Visible : Visibility::Collapsed);")
-	pro := definitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::OnProSetting(bool on, bool residential) {")
+	pro := DefinitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::OnProSetting(bool on, bool residential) {")
 	quitRequireSequence(t, "AdvancedSheet::OnProSetting", pro,
 		regexp.QuoteMeta("if (on && !pro) {"),
 		regexp.QuoteMeta("CloseFor(Next::GetPro, residential ? std::string() : std::string(URNET_PAYWALL_FEATURE_UNIQUE_EXIT));"),
@@ -320,8 +321,8 @@ func TestAdvancedRowAndEditor(t *testing.T) {
 // sit in one cell, the one not shown clear, so the button keeps its size and
 // place; it is named with the shown one. "Testing…" is gone.
 func TestSpeedCheckStopsWhileTesting(t *testing.T) {
-	sheet := stripComments(readAppSource(t, "AdvancedSheet.cpp"))
-	build := definitionBody(t, "AdvancedSheet.cpp", sheet, "FrameworkElement AdvancedSheet::BuildSpeedCheck() {")
+	sheet := StripComments(ReadAppSource(t, "AdvancedSheet.cpp"))
+	build := DefinitionBody(t, "AdvancedSheet.cpp", sheet, "FrameworkElement AdvancedSheet::BuildSpeedCheck() {")
 	quitRequireSequence(t, "AdvancedSheet::BuildSpeedCheck", build,
 		regexp.QuoteMeta("testButton_ = Button();"),
 		regexp.QuoteMeta("Grid labels;"),
@@ -336,7 +337,7 @@ func TestSpeedCheckStopsWhileTesting(t *testing.T) {
 		regexp.QuoteMeta("vc.stopTest();"),
 		regexp.QuoteMeta("} else {"),
 		regexp.QuoteMeta("vc.testConnectedProviders();"))
-	render := definitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::RenderSpeedCheck() {")
+	render := DefinitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::RenderSpeedCheck() {")
 	quitRequireSequence(t, "AdvancedSheet::RenderSpeedCheck", render,
 		regexp.QuoteMeta("const advanced::SpeedTestButton button = advanced::SpeedTestButtonFor(snapshot_.SpeedButton);"),
 		regexp.QuoteMeta("testLabel_.Opacity(button.stops ? 0 : 1);"),
@@ -344,7 +345,7 @@ func TestSpeedCheckStopsWhileTesting(t *testing.T) {
 		regexp.QuoteMeta("AutomationProperties::SetName(testButton_, Loc(button.key));"),
 		regexp.QuoteMeta("ApplySpeedTestStyle(testButton_, button.stops);"),
 		regexp.QuoteMeta("testButton_.IsEnabled(button.enabled);"))
-	style := definitionBody(t, "AdvancedSheet.cpp", sheet, "void ApplySpeedTestStyle(Button const& button, bool secondary) {")
+	style := DefinitionBody(t, "AdvancedSheet.cpp", sheet, "void ApplySpeedTestStyle(Button const& button, bool secondary) {")
 	quitRequireSequence(t, "ApplySpeedTestStyle", style,
 		regexp.QuoteMeta("if (secondary) {"),
 		regexp.QuoteMeta("button.Background(colors::MakeBrush(kTransparent));"),
@@ -367,23 +368,23 @@ func TestSpeedCheckStopsWhileTesting(t *testing.T) {
 // with Fixed IP on." or Unique IP's, and while it picks the section's note.
 // The app keeps no Fixed IP or Unique IP rule of its own.
 func TestFixedIpBackupShowsInEveryMode(t *testing.T) {
-	sheet := stripComments(readAppSource(t, "AdvancedSheet.cpp"))
-	editor := definitionBody(t, "AdvancedSheet.cpp", sheet, "FrameworkElement AdvancedSheet::BuildEditor() {")
-	provideRequire(t, "AdvancedSheet::BuildEditor", editor, "content.Children().Append(BuildBackup());")
-	backup := definitionBody(t, "AdvancedSheet.cpp", sheet, "FrameworkElement AdvancedSheet::BuildBackup() {")
-	provideRequire(t, "AdvancedSheet::BuildBackup", backup,
+	sheet := StripComments(ReadAppSource(t, "AdvancedSheet.cpp"))
+	editor := DefinitionBody(t, "AdvancedSheet.cpp", sheet, "FrameworkElement AdvancedSheet::BuildEditor() {")
+	ProvideRequire(t, "AdvancedSheet::BuildEditor", editor, "content.Children().Append(BuildBackup());")
+	backup := DefinitionBody(t, "AdvancedSheet.cpp", sheet, "FrameworkElement AdvancedSheet::BuildBackup() {")
+	ProvideRequire(t, "AdvancedSheet::BuildBackup", backup,
 		"section.Children().Append(backupRow_);",
 		"backupNote_ = Note(Loc(advanced::BackupNoteKey(advanced::kReasonNone)));",
 		"section.Children().Append(backupNote_);")
 	// nothing hides the section or its note
 	quitForbid(t, "AdvancedSheet::BuildBackup", backup, "the section shows in every mode", "Visibility(")
-	render := definitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::Render() {")
+	render := DefinitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::Render() {")
 	quitRequireSequence(t, "AdvancedSheet::Render", render,
 		regexp.QuoteMeta("backupRow_.IsEnabled(read && snapshot.FixedIpBackupEnabled);"),
 		regexp.QuoteMeta("backupNote_.Text(Loc(advanced::BackupNoteKey(snapshot.FixedIpBackupReason)));"),
 		regexp.QuoteMeta(`backupValue_.Text(snapshot.FixedIpBackup ? PlaceName(*snapshot.FixedIpBackup) : Loc("none"));`))
-	header := stripComments(readAppSource(t, "AdvancedSheet.h"))
-	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	header := StripComments(ReadAppSource(t, "AdvancedSheet.h"))
+	page := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
 	for name, source := range map[string]string{"AdvancedSheet.cpp": sheet, "AdvancedSheet.h": header,
 		"ConnectPage.cpp": page} {
 		quitForbid(t, name, source, "whether the backup row picks is the controller's (FixedIpBackupEnabled)",
@@ -403,8 +404,8 @@ func TestFixedIpBackupShowsInEveryMode(t *testing.T) {
 // (advanced_speed_connect_first); connected with no providers yet, that they
 // are being found (conn_finding_providers); Test is off in both.
 func TestSpeedCheckListIsLive(t *testing.T) {
-	sheet := stripComments(readAppSource(t, "AdvancedSheet.cpp"))
-	render := definitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::RenderSpeedCheck() {")
+	sheet := StripComments(ReadAppSource(t, "AdvancedSheet.cpp"))
+	render := DefinitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::RenderSpeedCheck() {")
 	quitRequireSequence(t, "AdvancedSheet::RenderSpeedCheck", render,
 		regexp.QuoteMeta("snapshot_.SpeedRows ? *snapshot_.SpeedRows : kNoRows;"),
 		regexp.QuoteMeta("const bool connected = snapshot_.Loaded && snapshot_.SpeedConnected;"),
@@ -423,21 +424,21 @@ func TestSpeedCheckListIsLive(t *testing.T) {
 	if strings.Index(render, "speedRows_.Children().Clear();") < strings.Index(render, "if (!sameRows) {") {
 		t.Error("AdvancedSheet::RenderSpeedCheck clears the rows on every snapshot: a row updates in place")
 	}
-	update := definitionBody(t, "AdvancedSheet.cpp", sheet,
+	update := DefinitionBody(t, "AdvancedSheet.cpp", sheet,
 		"void AdvancedSheet::UpdateSpeedRow(SpeedRow const& row, urnet::AdvancedSpeedRow const& result) {")
-	provideRequire(t, "AdvancedSheet::UpdateSpeedRow", update,
+	ProvideRequire(t, "AdvancedSheet::UpdateSpeedRow", update,
 		`const hstring place = result.Place.empty() ? Loc("provider_location_unknown") : H(result.Place);`,
 		`urnw::Format("dns_lookup_latency", result.LatencyMillis)`,
 		`urnw::Format("provide_share_speed_mbps", result.SpeedMbps)`,
 		"row.remove.IsEnabled(result.Removable && !row.clientId.empty());")
-	row := definitionBody(t, "AdvancedSheet.cpp", sheet, "AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(std::string const& clientId) {")
-	provideRequire(t, "AdvancedSheet::MakeSpeedRow", row,
+	row := DefinitionBody(t, "AdvancedSheet.cpp", sheet, "AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(std::string const& clientId) {")
+	ProvideRequire(t, "AdvancedSheet::MakeSpeedRow", row,
 		`AutomationProperties::SetName(row.remove, Loc("advanced_remove_provider"));`,
 		`ToolTipService::SetToolTip(row.remove, box_value(Loc("advanced_remove_provider")));`,
 		"vc.removeProvider(clientId);")
 	quitForbid(t, "AdvancedSheet::MakeSpeedRow", row, "the remove button is a tab stop", "IsTabStop(false)")
 	// Remove slow providers stays
-	provideRequire(t, "AdvancedSheet.cpp", sheet, "vc.removeSlowProviders();")
+	ProvideRequire(t, "AdvancedSheet.cpp", sheet, "vc.removeSlowProviders();")
 }
 
 // A speed check row is one component (owner, 2026-12-08: "the latency and
@@ -468,10 +469,10 @@ func TestSpeedCheckRowIsOneComponent(t *testing.T) {
 		}
 		signOutRequireInOrder(t, where, text, patterns...)
 	}
-	sheet := stripComments(readAppSource(t, "AdvancedSheet.cpp"))
-	provideRequire(t, "AdvancedSheet.cpp", sheet, "constexpr double kSpeedRingBox = 20;")
+	sheet := StripComments(ReadAppSource(t, "AdvancedSheet.cpp"))
+	ProvideRequire(t, "AdvancedSheet.cpp", sheet, "constexpr double kSpeedRingBox = 20;")
 
-	row := definitionBody(t, "AdvancedSheet.cpp", sheet, "AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(std::string const& clientId) {")
+	row := DefinitionBody(t, "AdvancedSheet.cpp", sheet, "AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(std::string const& clientId) {")
 	// the words, the ring's kept box, the remove button
 	inOrder("AdvancedSheet::MakeSpeedRow", row,
 		"row.root.ColumnDefinitions().Append(ColumnDefinition());",
@@ -487,23 +488,23 @@ func TestSpeedCheckRowIsOneComponent(t *testing.T) {
 		"row.ring = MakeSpeedRing();",
 		"Grid::SetColumn(row.ring, 1);",
 		"Grid::SetColumn(row.remove, 2);")
-	provideRequire(t, "AdvancedSheet::MakeSpeedRow", row,
+	ProvideRequire(t, "AdvancedSheet::MakeSpeedRow", row,
 		"winrt::Microsoft::UI::Xaml::Documents::Typography::SetNumeralAlignment(")
 	// one line each, trimmed with an ellipsis (the sheet's Text without wrap)
-	text := definitionBody(t, "AdvancedSheet.cpp", sheet,
+	text := DefinitionBody(t, "AdvancedSheet.cpp", sheet,
 		"TextBlock Text(hstring const& text, double size, Media::Brush const& brush, bool wrap = false) {")
-	provideRequire(t, "Text", text, "block.TextWrapping(wrap ? TextWrapping::Wrap : TextWrapping::NoWrap);",
+	ProvideRequire(t, "Text", text, "block.TextWrapping(wrap ? TextWrapping::Wrap : TextWrapping::NoWrap);",
 		"if (!wrap) block.TextTrimming(TextTrimming::CharacterEllipsis);")
 
-	ring := definitionBody(t, "AdvancedSheet.cpp", sheet, "ProgressRing MakeSpeedRing() {")
-	provideRequire(t, "MakeSpeedRing", ring,
+	ring := DefinitionBody(t, "AdvancedSheet.cpp", sheet, "ProgressRing MakeSpeedRing() {")
+	ProvideRequire(t, "MakeSpeedRing", ring,
 		"ring.Width(kSpeedRingBox);", "ring.Height(kSpeedRingBox);",
 		"ring.VerticalAlignment(VerticalAlignment::Center);",
 		"ring.Foreground(colors::MakeBrush(colors::kToggleAccent));",
 		"ring.Background(colors::MakeBrush(colors::kBorder));",
 		"ring.Maximum(100);",
 		"ring.Visibility(Visibility::Collapsed);")
-	apply := definitionBody(t, "AdvancedSheet.cpp", sheet,
+	apply := DefinitionBody(t, "AdvancedSheet.cpp", sheet,
 		"void ApplySpeedIndicator(ProgressRing const& ring, TextBlock const& dash, advanced::SpeedIndicator indicator,")
 	inOrder("ApplySpeedIndicator", apply,
 		"const bool ringed = indicator == advanced::SpeedIndicator::Ring || indicator == advanced::SpeedIndicator::Spinner;",
@@ -514,13 +515,13 @@ func TestSpeedCheckRowIsOneComponent(t *testing.T) {
 		"ring.IsIndeterminate(indicator == advanced::SpeedIndicator::Spinner);",
 		"ring.Value(percent);",
 		"AutomationProperties::SetName(ring, hstring{words});")
-	tone := definitionBody(t, "AdvancedSheet.cpp", sheet, "Media::Brush SpeedToneBrush(advanced::SpeedTone tone) {")
+	tone := DefinitionBody(t, "AdvancedSheet.cpp", sheet, "Media::Brush SpeedToneBrush(advanced::SpeedTone tone) {")
 	inOrder("SpeedToneBrush", tone,
 		"case advanced::SpeedTone::Faint:", "return colors::FaintBrush();",
 		"case advanced::SpeedTone::Warning:", "return colors::MakeBrush(colors::kUrAmber);",
 		"return colors::MutedBrush();")
 
-	update := definitionBody(t, "AdvancedSheet.cpp", sheet,
+	update := DefinitionBody(t, "AdvancedSheet.cpp", sheet,
 		"void AdvancedSheet::UpdateSpeedRow(SpeedRow const& row, urnet::AdvancedSpeedRow const& result) {")
 	inOrder("AdvancedSheet::UpdateSpeedRow", update,
 		"row.place.Text(place);",
@@ -544,7 +545,7 @@ func TestSpeedCheckRowIsOneComponent(t *testing.T) {
 
 	// one ring a row, and no table: the per-slot rings and the column headings
 	// are gone
-	header := stripComments(readAppSource(t, "AdvancedSheet.h"))
+	header := StripComments(ReadAppSource(t, "AdvancedSheet.h"))
 	start := strings.Index(header, "struct SpeedRow {")
 	if start < 0 {
 		t.Fatal("AdvancedSheet.h no longer declares struct SpeedRow; update this contract")
@@ -556,7 +557,7 @@ func TestSpeedCheckRowIsOneComponent(t *testing.T) {
 	if n := strings.Count(header[start:start+end], "ProgressRing "); n != 1 {
 		t.Errorf("AdvancedSheet::SpeedRow holds %d rings, not one", n)
 	}
-	presentation := stripComments(readAppSource(t, "AdvancedPresentation.h"))
+	presentation := StripComments(ReadAppSource(t, "AdvancedPresentation.h"))
 	for name, source := range map[string]string{"AdvancedSheet.cpp": sheet, "AdvancedSheet.h": header,
 		"AdvancedPresentation.h": presentation} {
 		quitForbid(t, name, source, "a speed check row has one ring and one metrics line, under no column headings",
@@ -575,8 +576,8 @@ func TestSpeedCheckRowIsOneComponent(t *testing.T) {
 // the carrier fetch and the writes; the presentation's indicator, tone,
 // button and conversion rules; the sheet's bounds and its Fixed IP rule.
 func TestAdvancedSheetReadsOnlyTheController(t *testing.T) {
-	sheet := stripComments(readAppSource(t, "AdvancedSheet.cpp"))
-	sheetHeader := stripComments(readAppSource(t, "AdvancedSheet.h"))
+	sheet := StripComments(ReadAppSource(t, "AdvancedSheet.cpp"))
+	sheetHeader := StripComments(ReadAppSource(t, "AdvancedSheet.h"))
 	// the host calls the sheet makes
 	allowed := map[string]bool{"PostAdvancedAction": true, "SetAdvancedCarriersWanted": true,
 		"ExcludedExitLocations": true, "api": true}
@@ -599,9 +600,9 @@ func TestAdvancedSheetReadsOnlyTheController(t *testing.T) {
 		}
 	}
 	// its one source: the snapshot, applied whole
-	provideRequire(t, "AdvancedSheet.h", sheetHeader, "urnet::AdvancedSettingsSnapshot snapshot_;",
+	ProvideRequire(t, "AdvancedSheet.h", sheetHeader, "urnet::AdvancedSettingsSnapshot snapshot_;",
 		"void ApplySnapshot(urnet::AdvancedSettingsSnapshot snapshot);")
-	apply := definitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::ApplySnapshot(urnet::AdvancedSettingsSnapshot snapshot) {")
+	apply := DefinitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::ApplySnapshot(urnet::AdvancedSettingsSnapshot snapshot) {")
 	quitRequireSequence(t, "AdvancedSheet::ApplySnapshot", apply,
 		regexp.QuoteMeta("snapshot_ = std::move(snapshot);"),
 		regexp.QuoteMeta("Render();"),
@@ -609,7 +610,7 @@ func TestAdvancedSheetReadsOnlyTheController(t *testing.T) {
 		regexp.QuoteMeta("if (backupRows_) RenderBackups();"))
 	// the carriers as the controller asked for them: its list, loading, or
 	// failed with Try again, which asks again
-	carriers := definitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::RenderCarriers() {")
+	carriers := DefinitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::RenderCarriers() {")
 	quitRequireSequence(t, "AdvancedSheet::RenderCarriers", carriers,
 		regexp.QuoteMeta("snapshot_.CarrierId.empty()"),
 		regexp.QuoteMeta("for (urnet::AdvancedCarrier const& carrier : *snapshot_.Carriers) {"),
@@ -626,7 +627,7 @@ func TestAdvancedSheetReadsOnlyTheController(t *testing.T) {
 			"carriersLoading_", "isFixedIp", "std::clamp", "PlaceLabel")
 	}
 	// the presentation draws the sdk's values and decides nothing
-	presentation := stripComments(readAppSource(t, "AdvancedPresentation.h"))
+	presentation := StripComments(ReadAppSource(t, "AdvancedPresentation.h"))
 	quitForbid(t, "AdvancedPresentation.h", presentation, "the indicator, the tone, the button and the figures are the sdk's",
 		"bool running", "toCome", "LatencyMillis(", "SpeedMbps(", "SpeedIndicatorPercent", "bool listed",
 		"bytesPerSecond", "LatencyProgress", "SpeedProgress")
@@ -638,8 +639,8 @@ func TestAdvancedSheetReadsOnlyTheController(t *testing.T) {
 		}
 	}
 	// the host's own copies are gone
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
-	hostHeader := stripComments(readAppSource(t, "SdkHost.h"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
+	hostHeader := StripComments(ReadAppSource(t, "SdkHost.h"))
 	for name, source := range map[string]string{"SdkHost.cpp": host, "SdkHost.h": hostHeader} {
 		quitForbid(t, name, source, "the editor's settings, carriers and speed check are the controller's",
 			"FindProviderCarriers", "SetMinProviders", "SetMaxProviders", "SetResidentialOnly", "SetUniqueIp",
@@ -647,7 +648,7 @@ func TestAdvancedSheetReadsOnlyTheController(t *testing.T) {
 			"ProviderSpeedCheckViewController", "speedCheck", "SpeedCheck", "getMinProviders", "getMaxProviders",
 			"TestConnectedProviders", "RemoveSlowProviders", "void StopTest", "void RemoveProvider")
 	}
-	provideRequire(t, "SdkHost.h", hostHeader,
+	ProvideRequire(t, "SdkHost.h", hostHeader,
 		"void SetAdvancedSettingsHandler(std::function<void(urnet::AdvancedSettingsSnapshot)> handler);",
 		"urnet::AdvancedSettingsSnapshot AdvancedSnapshot();",
 		"std::shared_ptr<urnet::AdvancedSettingsViewController> advancedVc_;")
@@ -665,11 +666,11 @@ func TestAdvancedSheetReadsOnlyTheController(t *testing.T) {
 // the controller stays open with the connect screen, asking the api nothing,
 // and its first snapshot is loaded.
 func TestAdvancedRowsAndChipsFollowTheController(t *testing.T) {
-	sheet := stripComments(readAppSource(t, "AdvancedSheet.cpp"))
+	sheet := StripComments(ReadAppSource(t, "AdvancedSheet.cpp"))
 	if n := strings.Count(sheet, "snapshot.UniqueIp") + strings.Count(sheet, "snapshot_.UniqueIp"); n != 1 {
 		t.Errorf("AdvancedSheet.cpp reads the snapshot's UniqueIp %d times; only the switch shows it, the rows' state is the sdk's", n)
 	}
-	render := definitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::Render() {")
+	render := DefinitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::Render() {")
 	quitRequireSequence(t, "AdvancedSheet::Render", render,
 		regexp.QuoteMeta("carrierRow_.IsEnabled(read && snapshot.CarrierEnabled);"),
 		regexp.QuoteMeta("backupRow_.IsEnabled(read && snapshot.FixedIpBackupEnabled);"),
@@ -679,30 +680,30 @@ func TestAdvancedRowsAndChipsFollowTheController(t *testing.T) {
 	// the picker wants carriers while it shows: the host keeps it, posts each
 	// change, and tells a controller opened under the picker
 	signOutRequireInOrder(t, "AdvancedSheet::ShowCarriers",
-		definitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::ShowCarriers() {"),
+		DefinitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::ShowCarriers() {"),
 		regexp.QuoteMeta("sdk_.SetAdvancedCarriersWanted(true);"), regexp.QuoteMeta("RenderCarriers();"))
 	signOutRequireInOrder(t, "AdvancedSheet::ShowEditor",
-		definitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::ShowEditor() {"),
+		DefinitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::ShowEditor() {"),
 		regexp.QuoteMeta("sdk_.SetAdvancedCarriersWanted(false);"), regexp.QuoteMeta("host_.Children().Clear();"))
-	provideRequire(t, "AdvancedSheet::Build", definitionBody(t, "AdvancedSheet.cpp", sheet,
+	ProvideRequire(t, "AdvancedSheet::Build", DefinitionBody(t, "AdvancedSheet.cpp", sheet,
 		"void AdvancedSheet::Build(XamlRoot const& root) {"),
 		"dialog_.Closed([weak = weak_from_this()](auto const&, auto const&) {",
 		"self->sdk_.SetAdvancedCarriersWanted(false);")
-	provideRequire(t, "AdvancedSheet.cpp", sheet,
+	ProvideRequire(t, "AdvancedSheet.cpp", sheet,
 		"AdvancedSheet::~AdvancedSheet() { sdk_.SetAdvancedCarriersWanted(false); }")
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	quitRequireSequence(t, "SdkHost::SetAdvancedCarriersWanted",
-		definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SetAdvancedCarriersWanted(bool wanted) {"),
+		DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::SetAdvancedCarriersWanted(bool wanted) {"),
 		regexp.QuoteMeta("if (advancedCarriersWanted_.exchange(wanted) == wanted) return;"),
 		regexp.QuoteMeta("PostAdvancedAction("),
 		regexp.QuoteMeta("vc.setCarriersWanted(wanted);"))
 	// the row's chips: the controller's snapshot, kept with the page
-	pageHeader := stripComments(readAppSource(t, "ConnectPage.h"))
-	provideRequire(t, "ConnectPage.h", pageHeader, "urnet::AdvancedSettingsSnapshot advanced_;")
+	pageHeader := StripComments(ReadAppSource(t, "ConnectPage.h"))
+	ProvideRequire(t, "ConnectPage.h", pageHeader, "urnet::AdvancedSettingsSnapshot advanced_;")
 	quitForbid(t, "ConnectPage.h", pageHeader, "the row's chips are the controller's", "SdkHost::AdvancedSettings")
 	// the controller stays open with the connect screen, whatever shows; an
 	// open under the picker wants carriers before its first snapshot is read
-	open := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::OpenAdvancedSettingsLocked() {")
+	open := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::OpenAdvancedSettingsLocked() {")
 	quitRequireSequence(t, "SdkHost::OpenAdvancedSettingsLocked", open,
 		regexp.QuoteMeta("advancedVc_ = vc;"),
 		regexp.QuoteMeta("vc->start();"),

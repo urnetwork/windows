@@ -21,19 +21,20 @@ import (
 // The upgrade sheet's code without comments and whitespace, by definition.
 func checkoutPageSheetBody(t *testing.T, signature string) string {
 	t.Helper()
-	sheets := stripComments(readAppSource(t, "BalanceSheets.cpp"))
-	return cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", sheets, signature))
+	sheets := StripComments(ReadAppSource(t, "BalanceSheets.cpp"))
+	return cryptoPayCode(DefinitionBody(t, "BalanceSheets.cpp", sheets, signature))
 }
 
 // The view's height: all the dialog can give below the page's header, never
 // past the window or WinUI's dialog maximum, never shorter than before; and
 // the dialog's own Close shows on every page but a payment page's.
 func TestCheckoutPageFitsThePaymentPage(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("checkout page fit tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	program := filepath.Join(t.TempDir(), "checkout-page-fit-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
 		"-I"+filepath.Join(root, "app", "src", "App"),
@@ -47,7 +48,7 @@ func TestCheckoutPageFitsThePaymentPage(t *testing.T) {
 		t.Logf("%s", output)
 	}
 
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="CheckoutPageFit.h" />`) {
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="CheckoutPageFit.h" />`) {
 		t.Error("App.vcxproj does not list CheckoutPageFit.h")
 	}
 }
@@ -56,7 +57,7 @@ func TestCheckoutPageFitsThePaymentPage(t *testing.T) {
 // 480 dip cap, and its scroll viewer holds the header and the view while the
 // checkout page shows.
 func TestCheckoutPageWebViewTakesTheDialogsHeight(t *testing.T) {
-	sheets := readAppSource(t, "BalanceSheets.cpp")
+	sheets := ReadAppSource(t, "BalanceSheets.cpp")
 	if !strings.Contains(sheets, `#include "CheckoutPageFit.h"`) {
 		t.Error(`BalanceSheets.cpp: missing #include "CheckoutPageFit.h"`)
 	}
@@ -90,7 +91,7 @@ func TestCheckoutPageShowsNoDialogButtonOverThePaymentPage(t *testing.T) {
 		"checkoutPanel_.Visibility(page==Page::Checkout?Visibility::Visible:Visibility::Collapsed);")
 
 	// the dialog starts with its Close, which the other pages keep
-	makeDialog := cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", stripComments(readAppSource(t, "BalanceSheets.cpp")),
+	makeDialog := cryptoPayCode(DefinitionBody(t, "BalanceSheets.cpp", StripComments(ReadAppSource(t, "BalanceSheets.cpp")),
 		"ContentDialog MakeDialog("))
 	requireCryptoPay(t, "MakeDialog", makeDialog, `dialog.CloseButtonText(Loc("close"));`)
 

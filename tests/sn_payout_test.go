@@ -4,7 +4,6 @@ package tests
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -13,37 +12,6 @@ import (
 
 // The SN payout line and settlement v2 (App/SnPayoutPresentation.h): the C++
 // spec, the page's wiring and the strings.
-
-// Builds the C++ spec (tools/sn-payout-tests.cpp) with `extra` arguments.
-func buildSnPayoutTests(t *testing.T, extra ...string) string {
-	t.Helper()
-	compiler, err := exec.LookPath("c++")
-	if err != nil {
-		t.Fatal("sn payout tests require a C++20 compiler: ", err)
-	}
-	root := repositoryRoot(t)
-	appDir := filepath.Join(root, "app", "src", "App")
-	program := filepath.Join(t.TempDir(), "sn-payout-tests")
-	arguments := []string{"-std=c++20", "-Wall", "-Wextra", "-Werror", "-I" + appDir}
-	arguments = append(arguments, extra...)
-	arguments = append(arguments,
-		filepath.Join(root, "app", "tools", "sn-payout-tests.cpp"),
-		filepath.Join(appDir, "SnPayoutPresentation.cpp"),
-		"-o", program)
-	if output, err := exec.Command(compiler, arguments...).CombinedOutput(); err != nil {
-		t.Fatalf("build sn payout tests: %v\n%s", err, output)
-	}
-	return program
-}
-
-func runSnPayoutTests(t *testing.T, program string) {
-	t.Helper()
-	if output, err := exec.Command(program).CombinedOutput(); err != nil {
-		t.Fatalf("sn payout: %v\n%s", err, output)
-	} else {
-		t.Logf("%s", output)
-	}
-}
 
 // Compile and execute the SN payout line spec (App/SnPayoutPresentation.h):
 // provider payouts moved to the UR subnet, and Earnings says how and when a
@@ -55,9 +23,10 @@ func runSnPayoutTests(t *testing.T, program string) {
 // the v2 claim dialog's progress (TestSettlementV2Wiring reads the page that
 // draws it).
 func TestSnPayoutLine(t *testing.T) {
-	root := repositoryRoot(t)
+	t.Parallel()
+	root := RepositoryRoot(t)
 	appDir := filepath.Join(root, "app", "src", "App")
-	runSnPayoutTests(t, buildSnPayoutTests(t))
+	RunSnPayoutTests(t, BuildSnPayoutTests(t))
 
 	// the page draws the decision, with the schedule the claims read carries,
 	// and its actions are the existing claim dialog and coldkey flow
@@ -119,37 +88,6 @@ func TestSnPayoutLine(t *testing.T) {
 	}
 }
 
-// The v2 boundary templates against the generated SDK header: WalletPage
-// instantiates snpayout::LedgerAccountFrom with urnet::SnLedgerAccount,
-// snpayout::UnavailablePoolsFrom with its unavailable pools,
-// snpayout::LedgerClaimCallbackFor with urnet::SnLedgerClaimCallback,
-// snpayout::CtfWinsReadFrom with urnet::SnCtfClientResult (its unclaimed wins) and
-// snpayout::RelayAccountsFrom with urnet::SnClaimStatusResult, and the claim
-// sheet snpayout::RelayAccountsFrom too, so the spec builds each with the
-// header's own types and reads the json the device answers with. The header
-// is git-ignored (fetch-deps unpacks it into app/third_party/urnetwork-sdk/<arch>;
-// URNETWORK_SDK_INCLUDE names another directory) and needs nlohmann/json, so a
-// host without them skips this, and so does a copy from before the sdk's
-// unclaimed wins (sdk-ctf-v2).
-func TestSnPayoutAgainstSdkHeader(t *testing.T) {
-	root := repositoryRoot(t)
-	sdkDir := sdkHeaderDirWith(t, root, "unclaimed_wins")
-	if sdkDir == "" {
-		t.Skip("no urnetwork_sdk.hpp with capture the flag's unclaimed wins (set URNETWORK_SDK_INCLUDE)")
-	}
-	jsonDir, found := jsonIncludeDir(root)
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
-	// System includes: the generated wrapper does not build with -Wextra -Werror.
-	extra := []string{"-DURNW_SN_PAYOUT_TESTS_SDK", "-isystem", sdkDir}
-	if jsonDir != "" {
-		extra = append(extra, "-isystem", jsonDir)
-	}
-	t.Logf("against %s", filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
-	runSnPayoutTests(t, buildSnPayoutTests(t, extra...))
-}
-
 // Settlement v2 on Earnings (APPS-SPEC.md, the UX rules): the page draws the
 // spec's decisions from the SDK's ledger accounts call, claims through the
 // SDK's v2 claim with the dialog the spec moves along, reads the accounts again
@@ -159,7 +97,7 @@ func TestSnPayoutAgainstSdkHeader(t *testing.T) {
 // and says every new line in every language under the sn_ledger_* store keys,
 // which the Android and Linux apps look up too (all but that menu label).
 func TestSettlementV2Wiring(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	requireAll := func(file string, source string, wants ...string) {
 		t.Helper()
 		for _, want := range wants {
@@ -168,7 +106,7 @@ func TestSettlementV2Wiring(t *testing.T) {
 			}
 		}
 	}
-	walletPage := stripComments(readAppSource(t, "WalletPage.cpp"))
+	walletPage := StripComments(ReadAppSource(t, "WalletPage.cpp"))
 	requireAll("WalletPage.cpp", walletPage,
 		// the balances: the SDK's ledger accounts call, copied at the boundary,
 		// drawn from the spec's decision
@@ -245,7 +183,7 @@ func TestSettlementV2Wiring(t *testing.T) {
 	)
 
 	// The v2 dialog's own functions (the v1 dialog beside it has its own).
-	sheets := stripComments(readAppSource(t, "EarningsSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "EarningsSheets.cpp"))
 	sheet := func(signature string) string {
 		t.Helper()
 		body := functionBody(sheets, signature)
@@ -295,7 +233,7 @@ func TestSettlementV2Wiring(t *testing.T) {
 		"snpayout::ClaimFailureKey(message)",
 	)
 
-	mainWindow := readAppSource(t, "MainWindow.xaml")
+	mainWindow := ReadAppSource(t, "MainWindow.xaml")
 	if !regexp.MustCompile(`x:Name="SettlementV2ClaimButton"[^>]*Click="OnClaimV2"`).MatchString(mainWindow) {
 		t.Error("MainWindow.xaml: SettlementV2ClaimButton does not open the v2 claim dialog")
 	}
@@ -308,7 +246,7 @@ func TestSettlementV2Wiring(t *testing.T) {
 	if unclaimed < 0 || v2 < unclaimed || top200 < v2 {
 		t.Error("MainWindow.xaml: the settlement v2 section is not right after the v1 unclaimed tile")
 	}
-	requireAll("MainWindow.xaml.cpp", readAppSource(t, "MainWindow.xaml.cpp"), "wallet_->OnClaimV2(s, e);")
+	requireAll("MainWindow.xaml.cpp", ReadAppSource(t, "MainWindow.xaml.cpp"), "wallet_->OnClaimV2(s, e);")
 
 	// Below 900dip pane A folds and the ledger header's "Earnings actions" menu
 	// is its door: an item there opens the v2 claim dialog, shown while the
@@ -351,12 +289,12 @@ func TestSettlementV2Wiring(t *testing.T) {
 		t.Fatalf("catalogs: %v %v", catalogs, err)
 	}
 	for key, want := range english {
-		if got := reswValue(t, root, "en", key); got != want {
+		if got := ReswValue(t, root, "en", key); got != want {
 			t.Errorf("%s = %q, want %q", key, got, want)
 		}
 		for _, catalog := range catalogs {
 			locale := filepath.Base(filepath.Dir(catalog))
-			if got := reswValue(t, root, locale, key); got == "" ||
+			if got := ReswValue(t, root, locale, key); got == "" ||
 				strings.Count(got, "{}") != strings.Count(want, "{}") {
 				t.Errorf("%s: %s = %q", locale, key, got)
 			}
@@ -378,7 +316,7 @@ func TestSettlementV2Wiring(t *testing.T) {
 // sn_ledger_* words. The decisions are the spec's (TestSnPayoutLine); this
 // reads the page and the sheets that draw them.
 func TestCaptureTheFlagClaimFlow(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	requireAll := func(file string, source string, wants ...string) {
 		t.Helper()
 		for _, want := range wants {
@@ -396,7 +334,7 @@ func TestCaptureTheFlagClaimFlow(t *testing.T) {
 		return found
 	}
 
-	page := stripComments(readAppSource(t, "WalletPage.cpp"))
+	page := StripComments(ReadAppSource(t, "WalletPage.cpp"))
 	// the read: the pools the ledger could not read come with the accounts
 	requireAll("WalletPage::LoadV2Accounts", body("WalletPage.cpp", page, "void WalletPage::LoadV2Accounts("),
 		"unavailable = snpayout::UnavailablePoolsFrom(result->unavailable_pools);",
@@ -538,7 +476,7 @@ func TestCaptureTheFlagClaimFlow(t *testing.T) {
 	requireAll("WalletPage::ResetForSignOut", body("WalletPage.cpp", page, "void WalletPage::ResetForSignOut("),
 		"ctfWins_.Reset();", "ctfWinsAfterClaim_.Stop();", "if (ctfWinsTimer_) ctfWinsTimer_.Stop();",
 		"v2Claim_.Drop();")
-	header := stripComments(readAppSource(t, "WalletPage.h"))
+	header := StripComments(ReadAppSource(t, "WalletPage.h"))
 	requireAll("WalletPage.h", header,
 		"void ReadCtfWinsAfterClaim(bool paid, uint32_t session);",
 		"void ArmCtfWinsTimer(snpayout::CtfWinsReadsAfterClaim::Wait wait);",
@@ -559,7 +497,7 @@ func TestCaptureTheFlagClaimFlow(t *testing.T) {
 		}
 	}
 
-	sheets := stripComments(readAppSource(t, "EarningsSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "EarningsSheets.cpp"))
 	// the titles and the won line in the store's words
 	requireAll("PoolTitleText", body("EarningsSheets.cpp", sheets, "hstring PoolTitleText("),
 		`if (titleKey == "sn_ledger_pool") return hstring{urnw::Format("sn_ledger_pool", noId)};`,
@@ -590,7 +528,7 @@ func TestCaptureTheFlagClaimFlow(t *testing.T) {
 
 	// the claim sheet: a row per account under its figure, which shows only
 	// with a total
-	relaySheet := stripComments(readAppSource(t, "BittensorKeySheets.cpp"))
+	relaySheet := StripComments(ReadAppSource(t, "BittensorKeySheets.cpp"))
 	relayBuild := body("BittensorKeySheets.cpp", relaySheet, "void ClaimRelaySheet::Build(")
 	requireAll("ClaimRelaySheet::Build", relayBuild,
 		"if (auto rows = btkeyviews::MakeRelayPoolRows(*status_)) content.Children().Append(rows);",
@@ -601,7 +539,7 @@ func TestCaptureTheFlagClaimFlow(t *testing.T) {
 		"figure.Children().Append(MakeText(hstring{FormatAlphaRao(status_->claimable_rao)}, 28, colors::TextBrush()));",
 		"content.Children().Append(figure);", "}",
 		`urnw::Format("sn_claim_relay_lands_on", ShortAddress(coldkey))`)
-	views := stripComments(readAppSource(t, "BittensorKeyViews.cpp"))
+	views := StripComments(ReadAppSource(t, "BittensorKeyViews.cpp"))
 	requireAll("btkeyviews::MakeRelayPoolRows", body("BittensorKeyViews.cpp", views, "FrameworkElement MakeRelayPoolRows("),
 		"snpayout::RelayRowsFor(snpayout::RelayAccountsFrom(status), snpayout::UnavailablePoolsFrom(status.unavailable_pools),",
 		"status.transfer_floor_rao);",
@@ -631,12 +569,12 @@ func TestCaptureTheFlagClaimFlow(t *testing.T) {
 		t.Fatalf("catalogs: %v %v", catalogs, err)
 	}
 	for key, want := range english {
-		if got := reswValue(t, root, "en", key); got != want {
+		if got := ReswValue(t, root, "en", key); got != want {
 			t.Errorf("%s = %q, want %q", key, got, want)
 		}
 		for _, catalog := range catalogs {
 			locale := filepath.Base(filepath.Dir(catalog))
-			if got := reswValue(t, root, locale, key); got == "" ||
+			if got := ReswValue(t, root, locale, key); got == "" ||
 				strings.Count(got, "{}") != strings.Count(want, "{}") {
 				t.Errorf("%s: %s = %q", locale, key, got)
 			}
@@ -668,11 +606,11 @@ func TestV1ClaimIsTheSessions(t *testing.T) {
 		}
 		return found
 	}
-	header := stripComments(readAppSource(t, "WalletPage.h"))
+	header := StripComments(ReadAppSource(t, "WalletPage.h"))
 	requireAll("WalletPage.h", header,
 		"snpayout::ClaimInFlight<ClaimAlphaProgress> v1Claim_;",
 		"bool StartV1Claim(std::shared_ptr<ClaimAlphaProgress> progress);")
-	page := stripComments(readAppSource(t, "WalletPage.cpp"))
+	page := StripComments(ReadAppSource(t, "WalletPage.cpp"))
 	requireAll("WalletPage::MakeClaimer", body("WalletPage.cpp", page, "Claimer WalletPage::MakeClaimer("),
 		"return self && self->wallet().StartV1Claim(std::move(progress));")
 	start := body("WalletPage.cpp", page, "bool WalletPage::StartV1Claim(")
@@ -716,7 +654,7 @@ func TestV1ClaimIsTheSessions(t *testing.T) {
 	requireAll("WalletPage::ResetForSignOut", body("WalletPage.cpp", page, "void WalletPage::ResetForSignOut("),
 		"v1Claim_.Drop();")
 
-	sheets := stripComments(readAppSource(t, "EarningsSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "EarningsSheets.cpp"))
 	startClaim := body("EarningsSheets.cpp", sheets, "void ClaimAlphaSheet::StartClaim(")
 	requireAll("ClaimAlphaSheet::StartClaim", startClaim,
 		"if (progress_->sending() || !claimer_) return;", "if (!claimer_(progress_)) return;")
@@ -736,7 +674,7 @@ func TestV1ClaimIsTheSessions(t *testing.T) {
 		"claimButton_.IsEnabled(progress_->CanClaim(allowActions_) && !Held());")
 	// the progress is the pure layer's, which the spec builds and runs ("v1
 	// claim: the dialog's figure and count are the press's until Done")
-	presentation := stripComments(readAppSource(t, "SnPayoutPresentation.cpp"))
+	presentation := StripComments(ReadAppSource(t, "SnPayoutPresentation.cpp"))
 	requireAll("ClaimAlphaProgress::FigureRao", body("SnPayoutPresentation.cpp", presentation, "int64_t ClaimAlphaProgress::FigureRao() const"),
 		"return sending_ ? pressRao_ : TotalClaimableRao();")
 	// the events' rows, moved from the dialog's handlers unchanged
@@ -747,7 +685,7 @@ func TestV1ClaimIsTheSessions(t *testing.T) {
 	requireAll("ClaimAlphaProgress::Done", body("SnPayoutPresentation.cpp", presentation, "void ClaimAlphaProgress::Done("),
 		"sending_ = false;", "if (row.state == Row::State::Sending) row.state = Row::State::Idle;")
 	// the page and the dialog name the pure layer's progress
-	sheetsHeader := stripComments(readAppSource(t, "EarningsSheets.h"))
+	sheetsHeader := StripComments(ReadAppSource(t, "EarningsSheets.h"))
 	requireAll("EarningsSheets.h", sheetsHeader,
 		"using EpochClaim = snpayout::EpochClaim;", "using ClaimAlphaProgress = snpayout::ClaimAlphaProgress;")
 }
@@ -791,13 +729,13 @@ func TestClaimReadOrder(t *testing.T) {
 		}
 		return found
 	}
-	header := stripComments(readAppSource(t, "WalletPage.h"))
+	header := StripComments(ReadAppSource(t, "WalletPage.h"))
 	requireAll("WalletPage.h", header,
 		"snpayout::ClaimReads v1Reads_;", "snpayout::ClaimReads v2Reads_;", "snpayout::ClaimReads gasReads_;",
 		"void ApplyClaims(uint32_t read, std::vector<EpochClaim> const& claims,",
 		"void ApplyGas(uint32_t read, std::optional<GasKeyInfo> gas);",
 		"void ApplyV2Accounts(uint32_t read, snpayout::LedgerFetch fetch,")
-	page := stripComments(readAppSource(t, "WalletPage.cpp"))
+	page := StripComments(ReadAppSource(t, "WalletPage.cpp"))
 
 	// each read numbered as it starts, its number carried to its answer, which
 	// applies only if no newer read's has
@@ -902,14 +840,14 @@ func TestClaimReadOrder(t *testing.T) {
 	// its own rows, a read's from before the claim (the progress's CanClaim
 	// and Start, which the spec runs); what is left is claimed from the
 	// dialog opened again, which opens only over a fresh read (above)
-	sheets := stripComments(readAppSource(t, "EarningsSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "EarningsSheets.cpp"))
 	for _, signature := range []string{"void ClaimAlphaSheet::ApplyState(", "void ClaimLedgerSheet::ApplyState("} {
 		requireAll(signature, functionBody(sheets, signature),
 			"claimButton_.IsEnabled(progress_->CanClaim(allowActions_) && !Held());")
 	}
 
 	// the order is the pure layer's, which the spec builds and runs
-	presentation := stripComments(readAppSource(t, "SnPayoutPresentation.cpp"))
+	presentation := StripComments(ReadAppSource(t, "SnPayoutPresentation.cpp"))
 	for _, kind := range []string{"ClaimAlphaProgress", "LedgerClaimProgress"} {
 		requireAll(kind+"::CanClaim", functionBody(presentation, "bool "+kind+"::CanClaim("), "!done_")
 		requireAll(kind+"::Start", functionBody(presentation, "bool "+kind+"::Start("), "|| done_")
@@ -979,7 +917,7 @@ func settlementV2ClaimStyleMisses(mainWindow, appXaml string) []string {
 // Settlement v2's Claim wears the earnings claim action, as the v1 tile's Claim
 // above it does.
 func TestSettlementV2ClaimWearsTheEarningsAction(t *testing.T) {
-	for _, miss := range settlementV2ClaimStyleMisses(readAppSource(t, "MainWindow.xaml"), readAppSource(t, "App.xaml")) {
+	for _, miss := range settlementV2ClaimStyleMisses(ReadAppSource(t, "MainWindow.xaml"), ReadAppSource(t, "App.xaml")) {
 		t.Error(miss)
 	}
 }
@@ -988,8 +926,8 @@ func TestSettlementV2ClaimWearsTheEarningsAction(t *testing.T) {
 // markup, reports exactly that.
 func TestSettlementV2ClaimWearsTheEarningsActionCatchesEachRegression(t *testing.T) {
 	sources := map[string]string{
-		"MainWindow.xaml": readAppSource(t, "MainWindow.xaml"),
-		"App.xaml":        readAppSource(t, "App.xaml"),
+		"MainWindow.xaml": ReadAppSource(t, "MainWindow.xaml"),
+		"App.xaml":        ReadAppSource(t, "App.xaml"),
 	}
 	const v2Button = "<Button x:Name=\"SettlementV2ClaimButton\"\n" +
 		"                                                    Style=\"{StaticResource UrPaneActionEarningsStyle}\""

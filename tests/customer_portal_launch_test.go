@@ -15,7 +15,7 @@ import (
 // say so (site_billing_portal_error) instead of looking like a portal that
 // opened. A bare LaunchUriAsync(...) statement discards that verdict.
 func TestCustomerPortalLaunchIsObserved(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "SettingsPage.cpp"))
 	if err != nil {
 		t.Fatal(err)

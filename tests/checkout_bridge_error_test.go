@@ -16,11 +16,12 @@ import (
 // (App/CheckoutBridgeError.h, compiled and run here); any other failure reads
 // in the page's text, and one without a text says something went wrong.
 func TestCheckoutBridgeErrorCodes(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("checkout bridge error tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	appDir := filepath.Join(root, "app", "src", "App")
 	program := filepath.Join(t.TempDir(), "checkout-bridge-error-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
@@ -34,7 +35,7 @@ func TestCheckoutBridgeErrorCodes(t *testing.T) {
 		t.Logf("%s", output)
 	}
 
-	sheets := stripLineComments(readAppSource(t, "BalanceSheets.cpp"))
+	sheets := stripLineComments(ReadAppSource(t, "BalanceSheets.cpp"))
 	callback := functionBody(sheets, "void UpgradeSheet::HandleCheckoutCallback(")
 	for _, want := range []string{
 		"errorCode = redirect->ErrorCode;",
@@ -45,7 +46,7 @@ func TestCheckoutBridgeErrorCodes(t *testing.T) {
 			t.Errorf("BalanceSheets.cpp HandleCheckoutCallback: missing %s", want)
 		}
 	}
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="CheckoutBridgeError.h" />`) {
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="CheckoutBridgeError.h" />`) {
 		t.Error("App.vcxproj does not list CheckoutBridgeError.h")
 	}
 
@@ -55,7 +56,7 @@ func TestCheckoutBridgeErrorCodes(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, name := range []string{"checkout_error_unavailable", "checkout_error_payment_form_unavailable"} {
-		englishValue := reswValue(t, root, "en", name)
+		englishValue := ReswValue(t, root, "en", name)
 		if englishValue == "" {
 			t.Errorf("en/Resources.resw has no %s", name)
 			continue
@@ -64,55 +65,11 @@ func TestCheckoutBridgeErrorCodes(t *testing.T) {
 			if !entry.IsDir() || entry.Name() == "en" {
 				continue
 			}
-			if value := reswValue(t, root, entry.Name(), name); value == "" {
+			if value := ReswValue(t, root, entry.Name(), name); value == "" {
 				t.Errorf("%s/Resources.resw has no %s", entry.Name(), name)
 			} else if value == englishValue {
 				t.Errorf("%s/Resources.resw %s is English", entry.Name(), name)
 			}
 		}
 	}
-}
-
-// The codes CheckoutBridgeError.h knows are the sdk's own
-// (urnet::CheckoutBridgeError*). Skipped without an sdk header that has them
-// (see sdkHeaderWith).
-func TestCheckoutBridgeCodesMatchTheSdkHeader(t *testing.T) {
-	headerSource := sdkHeaderWith(t, "CheckoutBridgeError")
-	errorSource := readAppSource(t, "CheckoutBridgeError.h")
-	for name, code := range map[string]string{
-		"CheckoutBridgeErrorUnavailable":       "checkout_unavailable",
-		"CheckoutBridgeErrorStripeUnavailable": "stripe_unavailable",
-	} {
-		if !strings.Contains(headerSource, `inline constexpr const char* `+name+` = "`+code+`";`) {
-			t.Errorf("urnetwork_sdk.hpp: urnet::%s is not %q", name, code)
-		}
-		if !strings.Contains(errorSource, `if (code == "`+code+`")`) {
-			t.Errorf("CheckoutBridgeError.h: CheckoutFailureTextFor does not know the sdk's %q", code)
-		}
-	}
-}
-
-// The sdk's C++ header (urnetwork_sdk.hpp) when it has `marker`, else the test
-// is skipped. The header is git-ignored: fetch-deps unpacks it into
-// app/third_party/urnetwork-sdk/<arch>, and URNETWORK_SDK_INCLUDE names another
-// directory, so a host without one, or with one from before the marker, skips.
-func sdkHeaderWith(t *testing.T, marker string) string {
-	t.Helper()
-	root := repositoryRoot(t)
-	headerDirs := []string{}
-	if explicit := os.Getenv("URNETWORK_SDK_INCLUDE"); explicit != "" {
-		headerDirs = append(headerDirs, explicit)
-	}
-	for _, arch := range []string{"amd64", "arm64"} {
-		headerDirs = append(headerDirs, filepath.Join(root, "app", "third_party", "urnetwork-sdk", arch))
-	}
-	for _, dir := range headerDirs {
-		data, err := os.ReadFile(filepath.Join(dir, "urnetwork_sdk.hpp"))
-		if err == nil && strings.Contains(string(data), marker) {
-			t.Logf("against %s", filepath.Join(dir, "urnetwork_sdk.hpp"))
-			return string(data)
-		}
-	}
-	t.Skipf("no urnetwork_sdk.hpp with %s (set URNETWORK_SDK_INCLUDE)", marker)
-	return ""
 }

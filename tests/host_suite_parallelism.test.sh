@@ -21,19 +21,126 @@ if [[ "${WINDOWS_SUITE_CONTROL_FAIL_FIRST:-}" == 1 ]]; then
   exit 42
 fi
 SH
-chmod +x "$work/bin/go" "$work/root/tests/network-intensive-suite-lock.sh"
+# The CPU count the suite may read: getconf and nproc print
+# WINDOWS_SUITE_CONTROL_CPUS, and fail like an absent tool when it is empty.
+for tool in getconf nproc; do
+  cat > "$work/bin/$tool" <<'SH'
+#!/usr/bin/env bash
+[[ -n "${WINDOWS_SUITE_CONTROL_CPUS:-}" ]] || exit 1
+printf '%s\n' "$WINDOWS_SUITE_CONTROL_CPUS"
+SH
+done
+chmod +x "$work/bin/go" "$work/bin/getconf" "$work/bin/nproc" "$work/root/tests/network-intensive-suite-lock.sh"
 export PATH="$work/bin:$PATH"
 export URNETWORK_ROOT="$work/root"
 export URNETWORK_NETWORK_TEST_LOCK_HELD=1
 unset URNETWORK_WINDOWS_HOST_OFFLINE_ADMISSION
 export WINDOWS_SUITE_CONTROL_RECORD="$work/argv"
 export GOFLAGS='-mod=readonly -p=2 -parallel=1 -count=1'
+
+# run_suite GOMAXPROCS CPUS NUMBER_OF_PROCESSORS ARGS...: one run of the suite
+# script, "-" leaving that variable unset, recorded afresh
+run_suite() {
+  local gomaxprocs="$1" cpus="$2" processors="$3"
+  shift 3
+  : > "$work/argv"
+  (
+    unset GOMAXPROCS NUMBER_OF_PROCESSORS WINDOWS_SUITE_CONTROL_CPUS
+    [[ "$gomaxprocs" == - ]] || export GOMAXPROCS="$gomaxprocs"
+    [[ "$cpus" == - ]] || export WINDOWS_SUITE_CONTROL_CPUS="$cpus"
+    [[ "$processors" == - ]] || export NUMBER_OF_PROCESSORS="$processors"
+    "$work/root/windows/test.sh" "$@"
+  )
+}
+
+# Resolve repeated Go flags in their real order: GOFLAGS first, explicit argv
+# second. Record 1 is the Windows mutation package and record 4 its
+# sdk-header package; all five suite commands must still be dispatched, in
+# order.
+record_flags() {
+  local record="$1" args=() n=0 arg next=''
+  parallel=1 timeout=''
+  while IFS= read -r arg; do
+    if [[ "$arg" == BEGIN ]]; then n=$((n + 1)); continue; fi
+    [[ "$arg" == END ]] && { [[ "$n" == "$record" ]] && break; continue; }
+    [[ "$n" == "$record" ]] && args+=("$arg")
+  done < "$work/argv"
+  for arg in "${args[@]}"; do
+    if [[ -n "$next" ]]; then
+      case "$next" in parallel) parallel="$arg" ;; timeout) timeout="$arg" ;; esac
+      next=''; continue
+    fi
+    case "$arg" in
+      -parallel) next=parallel ;;
+      -parallel=*) parallel="${arg#*=}" ;;
+      -timeout) next=timeout ;;
+      -timeout=*) timeout="${arg#*=}" ;;
+    esac
+  done
+}
+
+require_first_command() {
+  local label="$1" wanted_parallel="$2" wanted_timeout="$3" wanted_sdk_timeout="$4"
+  local parallel timeout
+  record_flags 1
+  if [[ "$parallel" != "$wanted_parallel" ]]; then
+    echo "WINDOWS_COMPILER_DEFAULT_SERIALIZED: $label got=$parallel want=$wanted_parallel" >&2; exit 1
+  fi
+  if [[ "$timeout" != "$wanted_timeout" ]]; then
+    echo "WINDOWS_COMPILER_BUDGET_CHANGED: $label got=$timeout want=$wanted_timeout" >&2; exit 1
+  fi
+  local first_timeout="$timeout"
+  record_flags 4
+  if [[ "$parallel" != "$wanted_parallel" ]]; then
+    echo "WINDOWS_COMPILER_DEFAULT_SERIALIZED: $label sdkpresentation got=$parallel want=$wanted_parallel" >&2; exit 1
+  fi
+  if [[ "$timeout" != "$wanted_sdk_timeout" ]]; then
+    echo "WINDOWS_COMPILER_BUDGET_CHANGED: $label sdkpresentation got=$timeout want=$wanted_sdk_timeout" >&2; exit 1
+  fi
+  [[ "$(awk '$0 == "BEGIN" { n++ } END { print n+0 }' "$work/argv")" == 5 ]]
+  awk '
+    $0 == "BEGIN" { n++; next }
+    $0 == "./tests" && n == 1 { first=1 }
+    $0 == "./tests/insufficientbalance" && n == 2 { second=1 }
+    $0 == "./..." && n == 3 { third=1 }
+    $0 == "./tests/sdkpresentation" && n == 4 { fourth=1 }
+    $0 == "-check" && n == 5 { fifth=1 }
+    END { exit !(first && second && third && fourth && fifth) }
+  ' "$work/argv"
+  echo "WINDOWS_COMPILER_BUDGET_CONTROL: case=$case_name $label parallel=$parallel timeout=$first_timeout sdkpresentation_timeout=$timeout commands=5"
+}
+
 case "$case_name" in
-  inherited-default) wanted_parallel=2; wanted_timeout=30m ;;
-  caller-overrides) wanted_parallel=1; wanted_timeout=7m ;;
+  inherited-default)
+    # one compiler slot per CPU granted: GOMAXPROCS when it is a positive
+    # count, else the CPU count (getconf or nproc, or Windows'
+    # NUMBER_OF_PROCESSORS), else 1
+    run_suite 3 5 -
+    require_first_command gomaxprocs=3 3 30m 35m
+    run_suite 7 5 -
+    require_first_command gomaxprocs=7 7 30m 35m
+    run_suite - 5 -
+    require_first_command gomaxprocs-unset 5 30m 35m
+    run_suite 0 5 -
+    require_first_command gomaxprocs=0 5 30m 35m
+    run_suite two 5 -
+    require_first_command gomaxprocs=two 5 30m 35m
+    run_suite 007 5 -
+    require_first_command gomaxprocs=007 7 30m 35m
+    run_suite - two 6
+    require_first_command cpu-count=two 6 30m 35m
+    run_suite - - 6
+    require_first_command number-of-processors 6 30m 35m
+    run_suite - - -
+    require_first_command no-cpu-count 1 30m 35m
+    ;;
+  caller-overrides)
+    run_suite 3 5 - -parallel=1 -timeout=7m
+    require_first_command gomaxprocs=3 1 7m 7m
+    ;;
   first-command-failure)
     export WINDOWS_SUITE_CONTROL_FAIL_FIRST=1
-    if "$work/root/windows/test.sh"; then
+    if run_suite 3 5 -; then
       echo 'WINDOWS_SUITE_FAILURE_IGNORED' >&2; exit 1
     else
       status=$?
@@ -42,48 +149,3 @@ case "$case_name" in
     echo 'WINDOWS_SUITE_FAIL_FAST_PRESERVED'; exit 0 ;;
   *) echo "unknown control: $case_name" >&2; exit 2 ;;
 esac
-if [[ "$case_name" == caller-overrides ]]; then
-  "$work/root/windows/test.sh" -parallel=1 -timeout=7m
-else
-  "$work/root/windows/test.sh"
-fi
-
-# Resolve repeated Go flags in their real order: GOFLAGS first, explicit argv
-# second. The first record is the Windows mutation package; all four original
-# suite commands must still be dispatched, in order.
-first_args=()
-in_first=0
-while IFS= read -r arg; do
-  if [[ "$arg" == BEGIN ]]; then in_first=1; continue; fi
-  [[ "$arg" == END ]] && break
-  [[ "$in_first" == 1 ]] && first_args+=("$arg")
-done < "$work/argv"
-parallel=1
-timeout=''
-next=''
-for arg in "${first_args[@]}"; do
-  if [[ -n "$next" ]]; then
-    case "$next" in parallel) parallel="$arg" ;; timeout) timeout="$arg" ;; esac
-    next=''; continue
-  fi
-  case "$arg" in
-    -parallel) next=parallel ;;
-    -parallel=*) parallel="${arg#*=}" ;;
-    -timeout) next=timeout ;;
-    -timeout=*) timeout="${arg#*=}" ;;
-  esac
-done
-if [[ "$parallel" != "$wanted_parallel" ]]; then
-  echo "WINDOWS_COMPILER_DEFAULT_SERIALIZED: got=$parallel want=$wanted_parallel" >&2; exit 1
-fi
-[[ "$timeout" == "$wanted_timeout" ]]
-[[ "$(awk '$0 == "BEGIN" { n++ } END { print n+0 }' "$work/argv")" == 4 ]]
-awk '
-  $0 == "BEGIN" { n++; next }
-  $0 == "./tests" && n == 1 { first=1 }
-  $0 == "./tests/insufficientbalance" && n == 2 { second=1 }
-  $0 == "./..." && n == 3 { third=1 }
-  $0 == "-check" && n == 4 { fourth=1 }
-  END { exit !(first && second && third && fourth) }
-' "$work/argv"
-echo "WINDOWS_COMPILER_BUDGET_CONTROL: case=$case_name parallel=$parallel timeout=$timeout commands=4"

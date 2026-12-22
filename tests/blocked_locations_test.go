@@ -16,7 +16,7 @@ import (
 // every comment blanked.
 
 func TestBlockedLocationsSheetDrawsTheSdkController(t *testing.T) {
-	sheets := stripComments(readAppSource(t, "SettingsSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "SettingsSheets.cpp"))
 	open := functionBody(sheets, "void BlockedLocationsSheet::Open(")
 	quitRequireSequence(t, "BlockedLocationsSheet::Open", open,
 		regexp.QuoteMeta("if (!sdk_.IsLoggedIn()) {"),

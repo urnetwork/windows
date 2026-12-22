@@ -324,8 +324,8 @@
     <comment>Settings, kill switch: Disconnect always restores the internet; the switch only covers drops the user did not ask for.</comment>
   </data>
   <data name="adv_kill_switch_dns_window" xml:space="preserve">
-    <value>जब यह चालू हो और कुछ भी कनेक्ट न हो रहा हो, तो इस डिवाइस से कुछ भी बाहर नहीं जाता - नाम लुकअप भी नहीं। कनेक्शन के प्रयास के दौरान, इस डिवाइस के किसी भी ऐप के नाम लुकअप बिना एन्क्रिप्शन के बाहर जा सकते हैं ताकि URnetwork अपने सर्वर तक पहुँच सके; बाकी सब कुछ रुका रहता है।</value>
-    <comment>Settings, kill switch: what may leave the device while the switch is on, and the name-lookup window during a connection attempt.</comment>
+    <value>जब यह चालू हो और कुछ भी कनेक्ट न हो रहा हो, तो ट्रैफ़िक रोका जाता है, नाम लुकअप भी। सिर्फ़ वे ऐप और साइटें अब भी कनेक्ट हो सकती हैं जिन्हें आपने VPN को बायपास करने के लिए चुना है। कनेक्शन की कोशिश के दौरान, इस डिवाइस के किसी भी ऐप के नाम लुकअप बिना एन्क्रिप्शन के बाहर जा सकते हैं ताकि URnetwork अपने सर्वर तक पहुँच सके; बाकी सब रुका रहता है।</value>
+    <comment>Settings, kill switch: what may leave the device while the switch is on, and the name-lookup window during a connection attempt. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_note" xml:space="preserve">
     <value>यदि टनल अप्रत्याशित रूप से गिर जाए, तो ट्रैफ़िक को असुरक्षित बाहर जाने देने के बजाय इस डिवाइस का ट्रैफ़िक रोक दें।</value>
@@ -336,12 +336,12 @@
     <comment>Kill switch: how to remove a block that is still in place when the device cannot reach the network; {command} is the shell command.</comment>
   </data>
   <data name="adv_kill_switch_state_armed" xml:space="preserve">
-    <value>प्रभावी: जब तक आप कनेक्ट नहीं करते, स्थानीय नेटवर्क ट्रैफ़िक के अलावा कुछ भी इस डिवाइस से बाहर नहीं जाता।</value>
-    <comment>Kill switch status: in force and armed, only local traffic leaves until connected.</comment>
+    <value>प्रभावी: जब तक आप कनेक्ट नहीं करते, इस डिवाइस से सिर्फ़ स्थानीय नेटवर्क ट्रैफ़िक और वे ऐप और साइटें बाहर जाती हैं जिन्हें आपने VPN को बायपास करने के लिए चुना है।</value>
+    <comment>Kill switch status: in force and armed, only local traffic leaves until connected. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_state_connected" xml:space="preserve">
-    <value>प्रभावी: यदि टनल गिर जाए, तो इस डिवाइस का ट्रैफ़िक असुरक्षित बाहर जाने के बजाय रोक दिया जाता है।</value>
-    <comment>Kill switch status: in force while connected, traffic is blocked if the tunnel drops.</comment>
+    <value>प्रभावी: अगर टनल टूट जाता है, तो ट्रैफ़िक असुरक्षित बाहर जाने के बजाय रोका जाता है। सिर्फ़ वे ऐप और साइटें अब भी कनेक्ट हो सकती हैं जिन्हें आपने VPN को बायपास करने के लिए चुना है।</value>
+    <comment>Kill switch status: in force while connected, traffic is blocked if the tunnel drops. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_state_failed" xml:space="preserve">
     <value>URnetwork सिस्टम सेवा किल स्विच इंस्टॉल नहीं कर सकी, इसलिए ट्रैफ़िक रोका नहीं जा रहा है।</value>
@@ -920,6 +920,14 @@
   <data name="app_split_active_none" xml:space="preserve">
     <value>कोई ऐप स्प्लिट नहीं — सभी ऐप्स VPN का उपयोग करते हैं</value>
     <comment>transfer stats and split rules</comment>
+  </data>
+  <data name="app_split_include_launcher_note_linux" xml:space="preserve">
+    <value>शामिल किया गया ऐप तब VPN का उपयोग करता है जब आप उसे उसके (केवल VPN से) लॉन्चर से खोलते हैं।</value>
+    <comment>Linux, App split rules sheet: shown after app_split_precedence_note while any app is included (include mode). On Linux an app's rule takes effect through a launcher copy: an included app keeps the VPN only when opened from its "(VPN only)" launcher (include_app_launcher_name); every other app leaves outside the VPN. The suffix in parentheses must match include_app_launcher_name. Keep VPN unchanged.</comment>
+  </data>
+  <data name="app_split_lockdown_note" xml:space="preserve">
+    <value>Android की “VPN के बिना कनेक्शन ब्लॉक करें” सेटिंग चालू है: VPN से बाहर के ऐप्स कनेक्ट नहीं हो सकते। उन्हें कनेक्ट होने देने के लिए Android की VPN सेटिंग में इसे बंद करें।</value>
+    <comment>App split rules screen (Android): shown while Android's Always-on VPN setting "Block connections without VPN" is on, which blocks every app outside the VPN, so apps set to bypass it (or, with an included app, every other app) cannot connect at all.</comment>
   </data>
   <data name="app_split_precedence_note" xml:space="preserve">
     <value>शामिल ऐप्स को प्राथमिकता मिलती है: यदि कोई भी ऐप शामिल है, तो केवल शामिल ऐप्स ही VPN का उपयोग करते हैं और बाहर रखने का कोई असर नहीं होता।</value>
@@ -1713,7 +1721,7 @@
   </data>
   <data name="bypass_vpn" xml:space="preserve">
     <value>VPN बायपास करें</value>
-    <comment>App split rules: rule choice sending the app around the VPN (local route).</comment>
+    <comment>App split rules: rule choice sending the app around the VPN (local route). Also the DNS lookups list: the source of a lookup a bypass rule answered with the device's own resolver.</comment>
   </data>
   <data name="camera_permission_needed" xml:space="preserve">
     <value>कोड स्कैन करने के लिए कैमरा एक्सेस ज़रूरी है।</value>
@@ -1931,6 +1939,14 @@
     <value>आपका मुफ़्त प्लान एक साथ सीमित संख्या में डिवाइस कनेक्ट करता है। और डिवाइस कनेक्ट करने के लिए UR Pro में अपग्रेड करें, या किसी दूसरे डिवाइस पर URnetwork डिस्कनेक्ट करें।</value>
     <comment>Body under client_limit_reached, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. UR Pro allows more; Get Pro is the button beside it. Also shown when a sign-in on a new device is refused for the same limit. Keep UR Pro and URnetwork as they are.</comment>
   </data>
+  <data name="client_limit_upgrade_message_count.one" xml:space="preserve">
+    <value>आपका मुफ़्त प्लान एक साथ {} डिवाइस कनेक्ट करता है। और डिवाइस कनेक्ट करने के लिए UR Pro में अपग्रेड करें, या किसी दूसरे डिवाइस पर URnetwork डिस्कनेक्ट करें।</value>
+    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
+  </data>
+  <data name="client_limit_upgrade_message_count.other" xml:space="preserve">
+    <value>आपका मुफ़्त प्लान एक साथ {} डिवाइस कनेक्ट करता है। और डिवाइस कनेक्ट करने के लिए UR Pro में अपग्रेड करें, या किसी दूसरे डिवाइस पर URnetwork डिस्कनेक्ट करें।</value>
+    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
+  </data>
   <data name="client_statistics" xml:space="preserve">
     <value>क्लाइंट आँकड़े</value>
     <comment>Title of a card that shows statistics about the client's network usage.</comment>
@@ -2000,12 +2016,12 @@
     <comment>Windows and Linux Connect page reason line when connecting failed.</comment>
   </data>
   <data name="conn_failsafe_armed" xml:space="preserve">
-    <value>अगर URnetwork जल्द जवाब नहीं देता, तो कनेक्शन अपने आप फिर से शुरू हो जाएगा। दोबारा कनेक्ट होने तक आपका ट्रैफ़िक अवरुद्ध रहेगा।</value>
-    <comment>Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held).</comment>
+    <value>अगर URnetwork जल्द जवाब नहीं देता, तो कनेक्शन अपने आप फिर से शुरू हो जाएगा। दोबारा कनेक्ट होने तक ट्रैफ़िक रुका रहता है, सिवाय उन ऐप और साइटों के जिन्हें आपने VPN को बायपास करने के लिए चुना है।</value>
+    <comment>Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held). Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_failsafe_blocked" xml:space="preserve">
-    <value>टनल ट्रैफ़िक नहीं ले जा पा रहा था, इसलिए URnetwork ने उसे बंद कर दिया। किल स्विच चालू है, इसलिए जब तक आप फिर से कनेक्ट नहीं करते या किल स्विच बंद नहीं करते, इस कंप्यूटर से कुछ भी बाहर नहीं जाता — कुछ भी लीक नहीं हो रहा।</value>
-    <comment>Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked.</comment>
+    <value>टनल ट्रैफ़िक नहीं ले जा पा रहा था, इसलिए URnetwork ने उसे बंद कर दिया। किल स्विच चालू है, इसलिए जब तक आप फिर से कनेक्ट नहीं करते या किल स्विच बंद नहीं करते, ट्रैफ़िक रुका रहता है। सिर्फ़ वे ऐप और साइटें अब भी कनेक्ट हो सकती हैं जिन्हें आपने VPN को बायपास करने के लिए चुना है।</value>
+    <comment>Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_failsafe_restored" xml:space="preserve">
     <value>आपको ऑनलाइन रखने के लिए URnetwork ने आपको डिस्कनेक्ट कर दिया: टनल चालू था, लेकिन उससे कुछ भी नहीं गुज़र रहा था। आपका ट्रैफ़िक अब सामान्य रूप से बाहर जा रहा है और सुरक्षित नहीं है। फिर से कोशिश करने के लिए कनेक्ट दबाएँ।</value>
@@ -2036,8 +2052,8 @@
     <comment>Windows and Linux Connect page reason line while the platform asks the app to slow down.</comment>
   </data>
   <data name="conn_traffic_blocked" xml:space="preserve">
-    <value>अभी कोई काम करने वाला प्रदाता नहीं है — आपका ट्रैफ़िक अवरुद्ध है, उजागर नहीं। अपने सामान्य कनेक्शन पर लौटने के लिए डिस्कनेक्ट करें।</value>
-    <comment>Windows and Linux Connect page line while connected but no provider carries traffic, with leak protection in force (on Linux, the kill switch's block floor).</comment>
+    <value>अभी कोई काम करने वाला प्रदाता नहीं है — आपका ट्रैफ़िक रुका हुआ है, उजागर नहीं, सिवाय उन ऐप और साइटों के जिन्हें आपने VPN को बायपास करने के लिए चुना है। अपने सामान्य कनेक्शन पर लौटने के लिए डिस्कनेक्ट करें।</value>
+    <comment>Windows and Linux Connect page line while connected but no provider carries traffic, with leak protection in force (on Linux, the kill switch's block floor). Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_traffic_blocked_unprotected" xml:space="preserve">
     <value>अभी कोई काम करने वाला प्रदाता नहीं है — टनल में भेजा गया ट्रैफ़िक कहीं नहीं पहुँच रहा, और लीक सुरक्षा बंद है, इसलिए कुछ ट्रैफ़िक इसे बायपास कर सकता है। अपने सामान्य कनेक्शन पर लौटने के लिए डिस्कनेक्ट करें।</value>
@@ -2056,8 +2072,8 @@
     <comment>Windows tray tooltip while the tunnel is being stopped but its routes are still installed.</comment>
   </data>
   <data name="conn_tray_failsafe_blocked" xml:space="preserve">
-    <value>टनल ट्रैफ़िक नहीं ले जा पा रहा था, इसलिए URnetwork ने उसे बंद कर दिया। किल स्विच चालू है, इसलिए यह कंप्यूटर अवरुद्ध रहता है और कुछ भी लीक नहीं हो रहा। फिर से कनेक्ट करें, या इस मेनू से किल स्विच बंद करें।</value>
-    <comment>Windows tray notification after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. "This menu" is the tray icon's menu.</comment>
+    <value>टनल ट्रैफ़िक नहीं ले जा पा रहा था, इसलिए URnetwork ने उसे बंद कर दिया। किल स्विच ट्रैफ़िक रोके रखता है, सिवाय उन ऐप और साइटों के जिन्हें आपने VPN को बायपास करने के लिए चुना है। फिर से कनेक्ट करें, या इसे इसी मेनू से बंद करें।</value>
+    <comment>Windows tray notification after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. "This menu" is the tray icon's menu. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_tray_failsafe_stopped" xml:space="preserve">
     <value>डिस्कनेक्ट (टनल विफल रहा)</value>
@@ -4027,6 +4043,18 @@
     <value>डिवाइस</value>
     <comment>device</comment>
   </data>
+  <data name="device_clock_ahead" xml:space="preserve">
+    <value>इस डिवाइस की घड़ी {} आगे है। तारीख और समय अपने-आप सेट होने की सेटिंग चालू करें, फिर दोबारा कनेक्ट करें।</value>
+    <comment>Shown when URnetwork measured this device's clock more than 5 minutes ahead of the real time (sdk WindowStatus.DeviceClockWrong with a positive DeviceClockSkewMillis): as a banner while connected, and in place of the "Can't reach URnetwork" prompt when the connection stalls with device-clock-wrong. Where the platform allows, tapping it opens the system's date and time settings. {duration} is how far ahead, written by the platform's own duration formatter in the UI language, in full words, rounded to the minute ("8 hours", "1 hour 12 minutes"), and inserted as it comes: a translation places it where it needs no case ending (ru, uk, pl and cs give the difference as its own phrase).</comment>
+  </data>
+  <data name="device_clock_behind" xml:space="preserve">
+    <value>इस डिवाइस की घड़ी {} पीछे है। तारीख और समय अपने-आप सेट होने की सेटिंग चालू करें, फिर दोबारा कनेक्ट करें।</value>
+    <comment>Shown when URnetwork measured this device's clock more than 5 minutes behind the real time (sdk WindowStatus.DeviceClockWrong with a negative DeviceClockSkewMillis): as a banner while connected, and in place of the "Can't reach URnetwork" prompt when the connection stalls with device-clock-wrong. Where the platform allows, tapping it opens the system's date and time settings. {duration} is how far behind, written by the platform's own duration formatter in the UI language, in full words, rounded to the minute ("8 hours", "1 hour 12 minutes"), and inserted as it comes: a translation places it where it needs no case ending (ru, uk, pl and cs give the difference as its own phrase).</comment>
+  </data>
+  <data name="device_clock_fix_dual_boot" xml:space="preserve">
+    <value>अगर यह कंप्यूटर कोई दूसरा ऑपरेटिंग सिस्टम भी चलाता है, या यह एक वर्चुअल मशीन है, तो हो सकता है कि दोनों सिस्टम हार्डवेयर घड़ी के टाइम ज़ोन पर सहमत न हों: दोनों को हार्डवेयर घड़ी UTC में रखने के लिए सेट करें।</value>
+    <comment>Windows and Linux only, under the device clock message (device_clock_ahead, device_clock_behind): the common cause of a clock off by whole hours on a computer that also runs another operating system (one keeps the hardware clock in local time, the other in UTC), or on a virtual machine that reads the host's hardware clock as local time. "They" are the two systems: this one and the other, or the virtual machine and its host. UTC stays as is.</comment>
+  </data>
   <data name="device_discoverable" xml:space="preserve">
     <value>यह डिवाइस खोजा जा सकता है</value>
     <comment>Status label shown when this device can be discovered by peers on the network.</comment>
@@ -4200,8 +4228,8 @@
     <comment>Connect drawer and DNS settings: label of the toggle for URnetwork's own ad and tracker blocker, which works on the device beside any DNS choice. It is named as URnetwork's own so it isn't mistaken for the adblock providers in "Block ads and trackers".</comment>
   </data>
   <data name="dns_builtin_blocker_note" xml:space="preserve">
-    <value>URnetwork का अपना ब्लॉकर। यह किसी भी DNS के साथ काम करता है और हर नाम को सबसे पहले जाँचता है।</value>
-    <comment>Connect drawer and DNS settings: line under the URnetwork ad blocker toggle. It can stay on with any DNS choice, an adblock provider that blocks ads included, and it checks each name before the chosen DNS is asked.</comment>
+    <value>URnetwork का अपना ब्लॉकर। यह किसी भी DNS के साथ काम करता है और हर नाम को सबसे पहले जाँचता है। जिन साइटों को आपके स्प्लिट नियम VPN के बाहर भेजते हैं, उनकी जाँच नहीं होती।</value>
+    <comment>Connect drawer and DNS settings: line under the URnetwork ad blocker toggle. It can stay on with any DNS choice, an adblock provider that blocks ads included, and it checks each name before the chosen DNS is asked. The last sentence: a site a split rule sends outside the VPN (bypass, route locally) skips the blocker, as if URnetwork were off.</comment>
   </data>
   <data name="dns_custom_mix_note" xml:space="preserve">
     <value>फ़िल्टर करने वाले सर्वर को डिफ़ॉल्ट सर्वरों के साथ मिलाने से फ़िल्टरिंग नहीं होती: सबसे तेज़ जवाब ही इस्तेमाल होता है।</value>
@@ -5059,25 +5087,13 @@
     <value>यह ऐप टनल को बायपास करता है।</value>
     <comment>transfer stats and split rules</comment>
   </data>
-  <data name="exclude_app_launcher_failed" xml:space="preserve">
-    <value>लॉन्चर नहीं बदला जा सका। जांचें कि आपके ऐप्लिकेशन फ़ोल्डर में लिखा जा सकता है।</value>
-    <comment>Exclude apps from the VPN sheet: error when a launcher copy could not be written or removed in the user's applications folder.</comment>
-  </data>
   <data name="exclude_app_launcher_name" xml:space="preserve">
     <value>{} (VPN के बाहर)</value>
     <comment>Exclude apps from the VPN: the name of an app's launcher copy in the user's app menu. {app} is the app's own name.</comment>
   </data>
-  <data name="exclude_apps_from_vpn" xml:space="preserve">
-    <value>ऐप्स को VPN से बाहर रखें</value>
-    <comment>Settings, Connections: row and sheet title for the apps that get a launcher copy that starts them outside the VPN tunnel (urnetwork-exclude).</comment>
-  </data>
-  <data name="exclude_apps_from_vpn_note" xml:space="preserve">
-    <value>आपके ऐप मेनू में एक लॉन्चर जोड़ता है जो ऐप को VPN के बाहर खोलता है।</value>
-    <comment>Settings, Connections: note under the Exclude apps from the VPN row.</comment>
-  </data>
   <data name="exclude_apps_launcher_note" xml:space="preserve">
-    <value>आप जो भी ऐप चालू करते हैं, उसे आपके ऐप मेनू में एक दूसरा लॉन्चर मिलता है, जिसके नाम के बाद (VPN के बाहर) होता है। उस लॉन्चर से खोला गया ऐप VPN और किल स्विच को बायपास करता है। जो ऐप पहले से चल रहा है, वह बंद करने तक VPN में रहता है, और Flatpak और Snap ऐप सूची में नहीं दिखते।</value>
-    <comment>Exclude apps from the VPN sheet: how the launcher copies work and what stays in the VPN. The suffix in parentheses must match exclude_app_launcher_name.</comment>
+    <value>आप जो भी ऐप चालू करते हैं, उसे आपके ऐप मेनू में एक दूसरा लॉन्चर मिलता है, जिसके नाम के बाद (VPN के बाहर) होता है। उस लॉन्चर से खोला गया ऐप VPN और किल स्विच को बायपास करता है, लेकिन कुछ सिस्टम पर जब तक किल स्विच ट्रैफ़िक रोक रहा है, वह डोमेन नाम नहीं खोज पाता। जो ऐप पहले से चल रहा है, वह बंद करने तक VPN में रहता है, और Flatpak और Snap ऐप सूची में नहीं दिखते।</value>
+    <comment>Exclude apps from the VPN sheet: how the launcher copies work and what stays in the VPN. On systems whose name lookups go through systemd-resolved's own socket (nss-resolve), an excluded app cannot resolve names (DNS) while the kill switch is blocking traffic. The suffix in parentheses must match exclude_app_launcher_name.</comment>
   </data>
   <data name="exclude_exit_location" xml:space="preserve">
     <value>बाहर रखें</value>
@@ -5602,6 +5618,18 @@
     <value>{} होस्ट</value>
     <comment>A label that shows the number of hosts for a split rule. The argument is the number of hosts.</comment>
   </data>
+  <data name="hosted_proxy_smtp_warning_message" xml:space="preserve">
+    <value>होस्ट की गई प्रॉक्सी SMTP पोर्ट 25 को ब्लॉक करती हैं, जिसका उपयोग मेल सर्वर एक-दूसरे तक मेल पहुँचाने के लिए करते हैं। {0} को, इस नेटवर्क की एक होस्ट की गई प्रॉक्सी का एक कनेक्शन इस ब्लॉक से रोका गया। यह एक चेतावनी है: आपका नेटवर्क निलंबित नहीं है। यह ब्लॉक केवल पोर्ट नंबर देखता है, और हम केवल इस चेतावनी का समय रखते हैं। होस्ट की गई प्रॉक्सी से ईमेल भेजने के लिए, अपने ईमेल प्रदाता का सबमिशन पोर्ट (587 या 465) या कोई ईमेल सेवा इस्तेमाल करें। कृपया यह बदलाव {1} से पहले करें।</value>
+    <comment>The device list (Manage devices): the first paragraph of the notice under hosted_proxy_smtp_warning_title. {warn} is the date and time the warning was recorded, and {start} is 24 hours later, both written by the platform's own date formatter in the UI language: from {start}, another block suspends the network (hosted_proxy_smtp_warning_repeat). Keep SMTP, 25, 587 and 465 as they are. Use the app's word for hosted proxies. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).</comment>
+  </data>
+  <data name="hosted_proxy_smtp_warning_repeat" xml:space="preserve">
+    <value>अगर {0} और {1} के बीच इस नेटवर्क की किसी होस्ट की गई प्रॉक्सी का कनेक्शन फिर से इस ब्लॉक से रोका जाता है, तो नेटवर्क निलंबित कर दिया जाएगा। {1} से, अगली बार इसके बजाय एक नई चेतावनी मिलेगी।</value>
+    <comment>The device list (Manage devices): the second paragraph of the notice under hosted_proxy_smtp_warning_title, after hosted_proxy_smtp_warning_message. {start} is 24 hours after the warning and {end} is 30 days after it, when the warning lapses, both written by the platform's own date formatter in the UI language. Use the app's word for hosted proxies. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).</comment>
+  </data>
+  <data name="hosted_proxy_smtp_warning_title" xml:space="preserve">
+    <value>होस्ट की गई प्रॉक्सी पर पोर्ट 25 ब्लॉक है</value>
+    <comment>The device list (Manage devices), above the network's devices and hosted proxies: the title of the notice shown for 30 days after a hosted proxy of the network hit the port 25 block (sdk ManageDevicesSnapshot.SmtpWarning). The connection was blocked and the network was warned, not suspended. hosted_proxy_smtp_warning_message and hosted_proxy_smtp_warning_repeat are the body. Keep 25 as it is. Use the app's word for hosted proxies. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).</comment>
+  </data>
   <data name="hotspot_proxy" xml:space="preserve">
     <value>हॉटस्पॉट प्रॉक्सी</value>
     <comment>The hotspot proxy: its row in Settings and the title of its screen. The app runs an HTTP and a SOCKS5 proxy on the device so the devices on its hotspot (a phone's Wi-Fi hotspot or USB tethering, iOS Personal Hotspot, a computer's mobile hotspot or Internet sharing) can use URnetwork.</comment>
@@ -5801,6 +5829,10 @@
   <data name="include_app_description" xml:space="preserve">
     <value>केवल शामिल ऐप्स ही टनल का उपयोग करते हैं।</value>
     <comment>transfer stats and split rules</comment>
+  </data>
+  <data name="include_app_launcher_name" xml:space="preserve">
+    <value>{} (केवल VPN से)</value>
+    <comment>Linux, App split rules: the name of an included app's launcher copy in the user's app menu. While any app is included, only apps opened from these launchers use the VPN. {app} is the app's own name. The suffix in parentheses must match app_split_include_launcher_note_linux, and parallel exclude_app_launcher_name.</comment>
   </data>
   <data name="include_extender_settings" xml:space="preserve">
     <value>एक्सटेंडर सेटिंग शामिल करें</value>
@@ -9852,6 +9884,18 @@
     <value>नाम का ASCII रूप उपयोग करें।</value>
     <comment>Split rules: validation error for a host name with non-ASCII characters; the rule wants the punycode form.</comment>
   </data>
+  <data name="split_rule_mode_allow_description" xml:space="preserve">
+    <value>चयनित होस्ट कभी ब्लॉक नहीं किए जाते, किसी सुरक्षा नियम से भी नहीं।</value>
+    <comment>Split rule editor: description of the Allow mode, which a rule made from a blocked connection has; an allow overrides blocks, a safety rule included.</comment>
+  </data>
+  <data name="split_rule_mode_block_description" xml:space="preserve">
+    <value>चयनित होस्ट ब्लॉक किए जाते हैं, उस पूरे नेटवर्क क्लस्टर के साथ जिससे वे जुड़े हैं।</value>
+    <comment>Split rule editor: description of the Block mode; a block covers the network cluster the hosts belong to.</comment>
+  </data>
+  <data name="split_rule_mode_block_title" xml:space="preserve">
+    <value>ब्लॉक करें</value>
+    <comment>Split rule editor: title of the mode that blocks the selected hosts.</comment>
+  </data>
   <data name="split_rule_mode_excluded_description" xml:space="preserve">
     <value>चयनित होस्ट टनल को बायपास करते हैं।</value>
     <comment>Split rule editor: description of the Route locally mode.</comment>
@@ -9884,10 +9928,6 @@
     <value>कनेक्ट होने पर रूटिंग गतिविधि यहाँ दिखाई देगी।</value>
     <comment>A description of the content of the "Activity" section of the split rules view.</comment>
   </data>
-  <data name="split_rules_connect_to_load" xml:space="preserve">
-    <value>अपने मौजूदा नियम लोड करने के लिए एक बार कनेक्ट करें।</value>
-    <comment>Split rules screen: note under the disabled Add a rule button before the app has connected once and loaded the saved rules.</comment>
-  </data>
   <data name="split_rules_hint" xml:space="preserve">
     <value>नीचे किसी ट्रैफ़िक पर टैप करें ताकि वह टनल को बायपास कर स्थानीय रूप से रूट हो।</value>
     <comment>A description of how to route traffic locally.</comment>
@@ -9900,13 +9940,9 @@
     <value>ऊपर एक होस्ट जोड़ें, या नीचे किसी ट्रैफ़िक पर टैप करें ताकि वह स्थानीय रूप से रूट हो या एक प्रदाता पर रहे।</value>
     <comment>Split rules screen: hint shown while there are no rules yet. Routing locally sends traffic outside the VPN; holding to one provider keeps a site on the same VPN exit.</comment>
   </data>
-  <data name="split_rules_info_note" xml:space="preserve">
-    <value>अपवाद पूरे संबद्ध नेटवर्क क्लस्टर पर लागू होते हैं, इसलिए संबंधित ट्रैफ़िक एक साथ शामिल हो जाता है।</value>
-    <comment>transfer stats and split rules</comment>
-  </data>
-  <data name="split_rules_info_note_modes" xml:space="preserve">
-    <value>नियम पूरे संबद्ध नेटवर्क क्लस्टर पर लागू होते हैं, इसलिए संबंधित ट्रैफ़िक एक साथ शामिल हो जाता है।</value>
-    <comment>Split rules screen: note that a rule matches every host in the same network cluster (related hosts of one site or service), whatever the rule's mode.</comment>
+  <data name="split_rules_info_note_block_cluster" xml:space="preserve">
+    <value>ब्लॉक पूरे संबद्ध नेटवर्क क्लस्टर पर लागू होता है, इसलिए संबंधित ट्रैफ़िक एक साथ शामिल हो जाता है। अन्य नियम केवल उन्हीं होस्ट और पतों पर लागू होते हैं जिनका वे नाम देते हैं।</value>
+    <comment>Split rules screen: note that a block rule covers every host in the same network cluster (related hosts of one site or service), while every other rule applies only to the values it lists.</comment>
   </data>
   <data name="split_rules_match_sites_and_apps_macos" xml:space="preserve">
     <value>स्प्लिट नियम साइटों और पतों पर लागू होते हैं। इस Mac पर किसी ऐप को VPN से बाहर रखने के लिए, उसे ऐप्स में जोड़ें। लोकल नेटवर्क के पते पहले से VPN को बायपास करते हैं।</value>

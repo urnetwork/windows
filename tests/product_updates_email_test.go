@@ -30,7 +30,7 @@ func productUpdatesTestProgram(t *testing.T, mutate func(string) string) string 
 	if err != nil {
 		t.Fatal("product-updates tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "ProductUpdatesPresentation.h"))
 	if err != nil {
@@ -61,6 +61,7 @@ func productUpdatesTestProgram(t *testing.T, mutate func(string) string) string 
 // state each kind of answer rebuilds the row from, and when the field keeps
 // what the user typed.
 func TestProductUpdatesPresentation(t *testing.T) {
+	t.Parallel()
 	program := productUpdatesTestProgram(t, nil)
 	if output, err := exec.Command(program).CombinedOutput(); err != nil {
 		t.Fatalf("product updates: %v\n%s", err, output)
@@ -68,16 +69,16 @@ func TestProductUpdatesPresentation(t *testing.T) {
 		t.Logf("%s", output)
 	}
 	// the codes of a change whose call failed are the call's kinds, one copy each
-	provideRequire(t, "ProductUpdatesPresentation.h", stripComments(readAppSource(t, "ProductUpdatesPresentation.h")),
+	ProvideRequire(t, "ProductUpdatesPresentation.h", StripComments(ReadAppSource(t, "ProductUpdatesPresentation.h")),
 		`#include "ApiErrorKind.h"`,
 		"inline constexpr const char* kErrorOutcomeUnknown = apierror::kOutcomeUnknown;",
 		"inline constexpr const char* kErrorNotSent = apierror::kNotSent;",
 		"inline constexpr const char* kErrorRetryShortly = apierror::kRetryShortly;")
-	provideRequire(t, "SettingsPage.cpp", stripComments(readAppSource(t, "SettingsPage.cpp")),
+	ProvideRequire(t, "SettingsPage.cpp", StripComments(ReadAppSource(t, "SettingsPage.cpp")),
 		"static_assert(std::string_view(urnet::ProductUpdatesEmailErrorOutcomeUnknown) ==",
 		"static_assert(std::string_view(urnet::ProductUpdatesEmailErrorNotSent) == productupdates::kErrorNotSent);",
 		"static_assert(std::string_view(urnet::ProductUpdatesEmailErrorRetryShortly) ==")
-	project := readAppSource(t, "App.vcxproj")
+	project := ReadAppSource(t, "App.vcxproj")
 	for _, item := range []string{
 		`<ClInclude Include="ProductUpdatesPresentation.h" />`,
 		`<ClInclude Include="ProductUpdatesPromptSheet.h" />`,
@@ -108,6 +109,7 @@ func requireProductUpdatesFailure(t *testing.T, old, replacement, want string) {
 // A change that never reached the server changed nothing: a toggle left where
 // the user put it would claim a consent the server never recorded.
 func TestProductUpdatesPresentationRejectsAToggleLeftOnAfterAFailure(t *testing.T) {
+	t.Parallel()
 	requireProductUpdatesFailure(t,
 		"return ChangeAnswer{.rebuild = Rebuild::AsItWas,\n                        .reread = false,\n                        .errorKey = ErrorKeyFor(FailureCodeFor(failureKind)),",
 		"return ChangeAnswer{.rebuild = Rebuild::Keep,\n                        .reread = false,\n                        .errorKey = ErrorKeyFor(FailureCodeFor(failureKind)),",
@@ -118,6 +120,7 @@ func TestProductUpdatesPresentationRejectsAToggleLeftOnAfterAFailure(t *testing.
 // and saying it failed showed the old state and invited a second link (the
 // windows audit's WIN-10). Both rows keep what the user chose and read again.
 func TestProductUpdatesPresentationRejectsAnUnknownOutcomePutBack(t *testing.T) {
+	t.Parallel()
 	requireProductUpdatesFailure(t,
 		"return ChangeAnswer{.rebuild = Rebuild::Keep,\n                        .reread = true,\n                        .errorKey = ErrorKeyFor(kErrorOutcomeUnknown),",
 		"return ChangeAnswer{.rebuild = Rebuild::AsItWas,\n                        .reread = true,\n                        .errorKey = ErrorKeyFor(kErrorOutcomeUnknown),",
@@ -135,6 +138,7 @@ func TestProductUpdatesPresentationRejectsAnUnknownOutcomePutBack(t *testing.T) 
 // Too many links lately says to try later, not that nothing saved; and
 // email_login's answer is the rebuilt row (the plain tick), not a failure.
 func TestProductUpdatesPresentationRejectsTheWrongRefusalLine(t *testing.T) {
+	t.Parallel()
 	requireProductUpdatesFailure(t,
 		`if (code == kErrorRateLimited) return "product_updates_email_rate_limited";`,
 		`if (code == kErrorRateLimited) return "product_updates_email_failed";`,
@@ -148,6 +152,7 @@ func TestProductUpdatesPresentationRejectsTheWrongRefusalLine(t *testing.T) {
 // A re-read (Settings shown again, the window back on screen) must not take a
 // half-typed address away while the tick is off.
 func TestProductUpdatesPresentationRejectsARebuildOverTyping(t *testing.T) {
+	t.Parallel()
 	requireProductUpdatesFailure(t,
 		"constexpr bool KeepsTypedEmail(bool checked, bool edited) { return !checked && edited; }",
 		"constexpr bool KeepsTypedEmail(bool checked, bool edited) { return checked && edited; }",
@@ -158,12 +163,12 @@ func TestProductUpdatesPresentationRejectsARebuildOverTyping(t *testing.T) {
 // through a variable, where the catalog scan (catalog_lookup_test.go) does not
 // follow them.
 func TestProductUpdatesPresentationKeysAreInTheCatalog(t *testing.T) {
-	presentation := stripComments(readAppSource(t, "ProductUpdatesPresentation.h"))
+	presentation := StripComments(ReadAppSource(t, "ProductUpdatesPresentation.h"))
 	keys := regexp.MustCompile(`return "([a-z][a-z0-9_]*)";`).FindAllStringSubmatch(presentation, -1)
 	if len(keys) != 7 {
 		t.Fatalf("ProductUpdatesPresentation.h names %d keys, want the 5 refusal lines and the 2 status lines", len(keys))
 	}
-	catalog := readAppSource(t, filepath.Join("Strings", "en", "Resources.resw"))
+	catalog := ReadAppSource(t, filepath.Join("Strings", "en", "Resources.resw"))
 	for _, key := range keys {
 		if !strings.Contains(catalog, `<data name="`+key[1]+`" xml:space="preserve">`) {
 			t.Errorf("%q is not in Strings/en/Resources.resw", key[1])
@@ -171,75 +176,11 @@ func TestProductUpdatesPresentationKeysAreInTheCatalog(t *testing.T) {
 	}
 }
 
-// The header spells the sdk's codes so its spec needs no sdk header; they must
-// be the sdk's (cgo urnetwork_sdk.hpp, from the product-updates email sdk on).
-// SettingsPage.cpp static_asserts the same at compile time. The view, the
-// functions and the prompt's C functions the app calls are checked too.
-// Skipped with no such header around (URNETWORK_SDK_INCLUDE names one).
-func TestProductUpdatesSpellsTheSdksValues(t *testing.T) {
-	header := sdkHeaderWith(t, "struct ProductUpdatesView {")
-	presentation := readAppSource(t, "ProductUpdatesPresentation.h")
-	for _, pair := range [][2]string{
-		{"ProductUpdatesEmailErrorEmpty", "kErrorEmpty"},
-		{"ProductUpdatesEmailErrorInvalid", "kErrorInvalid"},
-		{"ProductUpdatesEmailErrorRateLimited", "kErrorRateLimited"},
-		{"ProductUpdatesEmailErrorEmailLogin", "kErrorEmailLogin"},
-		{"ProductUpdatesEmailErrorFailed", "kErrorFailed"},
-	} {
-		sdkValue := constantValue(t, "urnetwork_sdk.hpp", header, pair[0])
-		appValue := constantValue(t, "ProductUpdatesPresentation.h", presentation, pair[1])
-		if sdkValue != appValue {
-			t.Errorf("ProductUpdatesPresentation.h: %s is %q, the sdk's %s is %q", pair[1], appValue, pair[0], sdkValue)
-		}
-	}
-	// a change whose call failed: the codes are the call's kinds (ApiErrorKind.h)
-	kinds := readAppSource(t, "ApiErrorKind.h")
-	for _, pair := range [][2]string{
-		{"ProductUpdatesEmailErrorOutcomeUnknown", "kOutcomeUnknown"},
-		{"ProductUpdatesEmailErrorNotSent", "kNotSent"},
-		{"ProductUpdatesEmailErrorRetryShortly", "kRetryShortly"},
-	} {
-		sdkValue := constantValue(t, "urnetwork_sdk.hpp", header, pair[0])
-		appValue := constantValue(t, "ApiErrorKind.h", kinds, pair[1])
-		if sdkValue != appValue {
-			t.Errorf("ApiErrorKind.h: %s is %q, the sdk's %s is %q", pair[1], appValue, pair[0], sdkValue)
-		}
-	}
-	provideRequire(t, "urnetwork_sdk.hpp", header,
-		"bool Checked{};", "bool ShowsEmail{};", "std::string Email{};", "bool PendingConfirmation{};",
-		"bool Confirmed{};", "bool PromptEligible{};",
-		"std::optional<AccountPreferencesGetResult> preferences;",
-		"inline std::optional<ProductUpdatesView> newProductUpdatesView(const std::optional<AccountPreferencesGetResult>& preferences) {",
-		"inline std::optional<AccountPreferencesSetArgs> newProductUpdatesSetArgs(bool checked, const std::string& email, "+
-			"const std::string& surface, const std::string& platform, const std::string& app_version, const std::string& locale) {",
-		"inline std::string productUpdatesEmailProblem(const std::string& email) {",
-		"inline std::string productUpdatesSetResultError(const std::optional<AccountPreferencesSetResult>& result) {",
-		`inline constexpr const char* ProductUpdatesSurfacePrompt = "prompt";`,
-		`inline constexpr const char* ProductUpdatesSurfaceSettings = "settings";`,
-		`inline constexpr const char* EventPlatformWindows = "windows";`)
-	cHeader := sdkCHeaderWith(t, "urnet_reengage_in_app_product_updates_prompt_due")
-	if cHeader == "" {
-		t.Log("no urnetwork_sdk.h with the product-updates prompt beside the hpp: the C signatures are not checked")
-		return
-	}
-	for _, want := range []string{
-		"bool urnet_reengage_in_app_product_updates_prompt_due(uint64_t self);",
-		"bool urnet_reengage_in_app_should_show_product_updates_prompt(uint64_t self, bool eligible);",
-		"void urnet_reengage_in_app_product_updates_prompt_shown(uint64_t self);",
-		"void urnet_reengage_in_app_product_updates_prompt_opened(uint64_t self);",
-		"void urnet_reengage_in_app_product_updates_prompt_dismissed(uint64_t self);",
-	} {
-		if !strings.Contains(cHeader, want) {
-			t.Errorf("urnetwork_sdk.h: missing %s", want)
-		}
-	}
-}
-
 // The sdk facade: the prompt's five C functions over the re-engagement's
 // handle, with nothing asked of a handle the sdk did not make.
 func TestProductUpdatesPromptWrapsTheSdk(t *testing.T) {
-	source := stripComments(readAppSource(t, "ReengageInApp.cpp"))
-	provideRequire(t, "ReengageInApp.cpp", source,
+	source := StripComments(ReadAppSource(t, "ReengageInApp.cpp"))
+	ProvideRequire(t, "ReengageInApp.cpp", source,
 		"return handle_ ? urnet_reengage_in_app_product_updates_prompt_due(handle_) : false;",
 		"return handle_ ? urnet_reengage_in_app_should_show_product_updates_prompt(handle_, eligible)",
 		"if (handle_) urnet_reengage_in_app_product_updates_prompt_shown(handle_);",
@@ -253,8 +194,8 @@ func TestProductUpdatesPromptWrapsTheSdk(t *testing.T) {
 // as its description; the consent line always shows with it, wrapped and never
 // cut short; the status and refusal lines are live regions.
 func TestProductUpdatesSettingsRow(t *testing.T) {
-	settings := stripComments(readAppSource(t, "SettingsPage.cpp"))
-	general := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::BuildGeneralSection(Panel const& host) {")
+	settings := StripComments(ReadAppSource(t, "SettingsPage.cpp"))
+	general := DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::BuildGeneralSection(Panel const& host) {")
 	signOutRequireInOrder(t, "SettingsPage::BuildGeneralSection", general,
 		regexp.QuoteMeta("productUpdatesRows_ = StackPanel();"),
 		regexp.QuoteMeta("card.Children().Append(productUpdatesRows_);"),
@@ -262,7 +203,7 @@ func TestProductUpdatesSettingsRow(t *testing.T) {
 		regexp.QuoteMeta("productUpdates_.Toggled([this](auto const&, auto const&) { OnProductUpdatesToggled(); });"),
 		regexp.QuoteMeta("rows::StatusLine(productUpdatesRows_, productUpdatesState_);"),
 		regexp.QuoteMeta("BuildProductUpdatesEmail(productUpdatesRows_);"))
-	email := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::BuildProductUpdatesEmail(Panel const& host) {")
+	email := DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::BuildProductUpdatesEmail(Panel const& host) {")
 	signOutRequireInOrder(t, "SettingsPage::BuildProductUpdatesEmail", email,
 		regexp.QuoteMeta(`caption.Text(Loc("site_app_email"));`),
 		regexp.QuoteMeta("InputScopeNameValue::EmailSmtpAddress"),
@@ -292,8 +233,8 @@ func TestProductUpdatesSettingsRow(t *testing.T) {
 // on or while a change is out. A read answered after a newer read, a change or
 // a sign-out is dropped, and none is sent while a change is out.
 func TestProductUpdatesSettingsReadsTheSdksView(t *testing.T) {
-	settings := stripComments(readAppSource(t, "SettingsPage.cpp"))
-	load := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::LoadPreferences() {")
+	settings := StripComments(ReadAppSource(t, "SettingsPage.cpp"))
+	load := DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::LoadPreferences() {")
 	signOutRequireInOrder(t, "SettingsPage::LoadPreferences", load,
 		regexp.QuoteMeta("if (productUpdatesChanging_) return;"),
 		regexp.QuoteMeta("const uint64_t generation = ++productUpdatesGeneration_;"),
@@ -305,7 +246,7 @@ func TestProductUpdatesSettingsReadsTheSdksView(t *testing.T) {
 		regexp.QuoteMeta("if (generation != page.productUpdatesGeneration_) return;"),
 		regexp.QuoteMeta("page.ApplyProductUpdatesView(view);"),
 		regexp.QuoteMeta("if (page.revealProductUpdates_) page.RevealProductUpdates();"))
-	apply := definitionBody(t, "SettingsPage.cpp", settings,
+	apply := DefinitionBody(t, "SettingsPage.cpp", settings,
 		"void SettingsPage::ApplyProductUpdatesView(urnet::ProductUpdatesView view) {")
 	signOutRequireInOrder(t, "SettingsPage::ApplyProductUpdatesView", apply,
 		regexp.QuoteMeta("productUpdatesView_ = view;"),
@@ -323,8 +264,8 @@ func TestProductUpdatesSettingsReadsTheSdksView(t *testing.T) {
 		regexp.QuoteMeta("productUpdatesEmailBlock_.Visibility(Visibility::Visible);"),
 		regexp.QuoteMeta("ApplyProductUpdatesControls();"),
 		regexp.QuoteMeta("Announce(productUpdatesStatus_);"))
-	controls := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::ApplyProductUpdatesControls() {")
-	provideRequire(t, "SettingsPage::ApplyProductUpdatesControls", controls,
+	controls := DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::ApplyProductUpdatesControls() {")
+	ProvideRequire(t, "SettingsPage::ApplyProductUpdatesControls", controls,
 		"productUpdates_.IsEnabled(preferencesLoaded_ && !productUpdatesChanging_);",
 		"productUpdatesEmail_.IsReadOnly(!productupdates::EmailEditable(view.Checked, productUpdatesChanging_));",
 		"view.ShowsEmail && view.PendingConfirmation ? Visibility::Visible",
@@ -332,8 +273,8 @@ func TestProductUpdatesSettingsReadsTheSdksView(t *testing.T) {
 		`view.ShowsEmail ? Loc("product_updates_email_consent") : hstring{}`)
 	// an address inside a right-to-left line stays whole: first strong isolate
 	// to pop directional isolate, written as escapes, never as invisible bytes
-	isolate := definitionBody(t, "SettingsPage.cpp", settings, "std::wstring IsolatedAddress(std::string const& email) {")
-	provideRequire(t, "IsolatedAddress", isolate, `return L"\u2068" + Widen(email) + L"\u2069";`)
+	isolate := DefinitionBody(t, "SettingsPage.cpp", settings, "std::wstring IsolatedAddress(std::string const& email) {")
+	ProvideRequire(t, "IsolatedAddress", isolate, `return L"\u2068" + Widen(email) + L"\u2069";`)
 }
 
 // Turning the tick on checks the typed address with the sdk first and leaves
@@ -344,8 +285,8 @@ func TestProductUpdatesSettingsReadsTheSdksView(t *testing.T) {
 // first. Send the link again turns the waiting address on again. The plain tick
 // keeps its own path.
 func TestProductUpdatesSettingsSendsTheConsent(t *testing.T) {
-	settings := stripComments(readAppSource(t, "SettingsPage.cpp"))
-	toggled := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::OnProductUpdatesToggled() {")
+	settings := StripComments(ReadAppSource(t, "SettingsPage.cpp"))
+	toggled := DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::OnProductUpdatesToggled() {")
 	signOutRequireInOrder(t, "SettingsPage::OnProductUpdatesToggled", toggled,
 		regexp.QuoteMeta("if (applyingPreference_ || !preferencesLoaded_) return;"),
 		regexp.QuoteMeta("if (productUpdatesView_.ShowsEmail) {"),
@@ -360,7 +301,7 @@ func TestProductUpdatesSettingsSendsTheConsent(t *testing.T) {
 		regexp.QuoteMeta("if (answer.snapBack) {"),
 		regexp.QuoteMeta("page.productUpdates_.IsOn(!allow);"),
 		regexp.QuoteMeta("page.settingsSnackbar().Show(Loc(answer.lineKey), InfoBarSeverity::Error);"))
-	on := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::OnProductUpdatesEmailToggled(bool on) {")
+	on := DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::OnProductUpdatesEmailToggled(bool on) {")
 	signOutRequireInOrder(t, "SettingsPage::OnProductUpdatesEmailToggled", on,
 		regexp.QuoteMeta("if (!on) {"),
 		regexp.QuoteMeta("SendProductUpdatesEmail(false, std::string());"),
@@ -372,7 +313,7 @@ func TestProductUpdatesSettingsSendsTheConsent(t *testing.T) {
 		regexp.QuoteMeta("ShowProductUpdatesError(OptionalLine(productupdates::ErrorKeyFor(problem)));"),
 		regexp.QuoteMeta("return;"),
 		regexp.QuoteMeta("SendProductUpdatesEmail(true, email);"))
-	send := definitionBody(t, "SettingsPage.cpp", settings,
+	send := DefinitionBody(t, "SettingsPage.cpp", settings,
 		"void SettingsPage::SendProductUpdatesEmail(bool checked, std::string const& email) {")
 	signOutRequireInOrder(t, "SettingsPage::SendProductUpdatesEmail", send,
 		regexp.QuoteMeta("urnet::newProductUpdatesSetArgs(checked, email, productUpdatesSurface_,"),
@@ -401,7 +342,7 @@ func TestProductUpdatesSettingsSendsTheConsent(t *testing.T) {
 	// the read after an unknown outcome settles it: the email row's line goes
 	// when the read shows the change, the plain tick's snackbar says it
 	// couldn't confirm when it does not, and a sign-out forgets it
-	settle := definitionBody(t, "SettingsPage.cpp", settings,
+	settle := DefinitionBody(t, "SettingsPage.cpp", settings,
 		"void SettingsPage::SettleUnconfirmedProductUpdates(std::optional<bool> rereadChecked) {")
 	signOutRequireInOrder(t, "SettingsPage::SettleUnconfirmedProductUpdates", settle,
 		regexp.QuoteMeta("if (!productUpdatesUnconfirmed_) return;"),
@@ -411,35 +352,35 @@ func TestProductUpdatesSettingsSendsTheConsent(t *testing.T) {
 		regexp.QuoteMeta("if (!unconfirmed) ShowProductUpdatesError(hstring{});"),
 		regexp.QuoteMeta("return;"),
 		regexp.QuoteMeta("productupdates::ErrorKeyFor(productupdates::kErrorOutcomeUnknown)"))
-	load := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::LoadPreferences() {")
+	load := DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::LoadPreferences() {")
 	signOutRequireInOrder(t, "SettingsPage::LoadPreferences", load,
 		regexp.QuoteMeta("ApplyFieldState(page.productUpdatesState_, FieldState::Failed);"),
 		regexp.QuoteMeta("page.SettleUnconfirmedProductUpdates(std::nullopt);"),
 		regexp.QuoteMeta("page.ApplyProductUpdatesView(view);"),
 		regexp.QuoteMeta("page.SettleUnconfirmedProductUpdates(view.Checked);"))
-	provideRequire(t, "SettingsPage::ResetForSignOut",
-		definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::ResetForSignOut() {"),
+	ProvideRequire(t, "SettingsPage::ResetForSignOut",
+		DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::ResetForSignOut() {"),
 		"productUpdatesUnconfirmed_.reset();")
-	resend := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::OnProductUpdatesResend() {")
+	resend := DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::OnProductUpdatesResend() {")
 	signOutRequireInOrder(t, "SettingsPage::OnProductUpdatesResend", resend,
 		regexp.QuoteMeta("if (productUpdatesChanging_ || !productUpdatesView_.PendingConfirmation) return;"),
 		regexp.QuoteMeta("SendProductUpdatesEmail(true, productUpdatesView_.Email);"))
-	edited := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::OnProductUpdatesEmailEdited() {")
-	provideRequire(t, "SettingsPage::OnProductUpdatesEmailEdited", edited,
+	edited := DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::OnProductUpdatesEmailEdited() {")
+	ProvideRequire(t, "SettingsPage::OnProductUpdatesEmailEdited", edited,
 		"if (productUpdatesEmail_.Text() != productUpdatesEmailShown_) ShowProductUpdatesError(hstring{});")
-	shown := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::ShowProductUpdatesError(hstring const& text) {")
-	provideRequire(t, "SettingsPage::ShowProductUpdatesError", shown,
+	shown := DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::ShowProductUpdatesError(hstring const& text) {")
+	ProvideRequire(t, "SettingsPage::ShowProductUpdatesError", shown,
 		"productUpdatesError_.Text(text);", "if (!text.empty()) Announce(productUpdatesError_);")
 
 	// the consent's version and language are the ones the client events carry
-	host := sdkHostSource(t)
+	host := SdkHostSource(t)
 	if count := len(regexp.MustCompile(`events_ = std::make_unique<ClientEventQueue>\(networkSpace_->handle\(\), appVersion_,\s*ClientEventLocale\(\)\);`).
 		FindAllString(host, -1)); count != 2 {
 		t.Errorf("SdkHost.cpp makes %d event queues with appVersion_ and ClientEventLocale(), want the 2 the consent's context matches", count)
 	}
-	provideRequire(t, "SdkHost.h", stripComments(readAppSource(t, "SdkHost.h")),
+	ProvideRequire(t, "SdkHost.h", StripComments(ReadAppSource(t, "SdkHost.h")),
 		"std::string appVersion() const { return appVersion_; }")
-	provideRequire(t, "ClientEvents.cpp", stripComments(readAppSource(t, "ClientEvents.cpp")),
+	ProvideRequire(t, "ClientEvents.cpp", StripComments(ReadAppSource(t, "ClientEvents.cpp")),
 		`urnet_new_client_event_queue(networkSpace, "windows", appVersion.c_str(),`)
 }
 
@@ -450,14 +391,14 @@ func TestProductUpdatesSettingsSendsTheConsent(t *testing.T) {
 // read again (the confirmation lands outside the app). A sign-out drops the
 // answers still out and takes the address out of the field.
 func TestProductUpdatesSettingsVisitAndForeground(t *testing.T) {
-	settings := stripComments(readAppSource(t, "SettingsPage.cpp"))
-	provideRequire(t, "SettingsPage::BeginProductUpdatesPromptVisit",
-		definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::BeginProductUpdatesPromptVisit() {"),
+	settings := StripComments(ReadAppSource(t, "SettingsPage.cpp"))
+	ProvideRequire(t, "SettingsPage::BeginProductUpdatesPromptVisit",
+		DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::BeginProductUpdatesPromptVisit() {"),
 		"productUpdatesSurface_ = urnet::ProductUpdatesSurfacePrompt;", "revealProductUpdates_ = true;")
-	provideRequire(t, "SettingsPage::EndProductUpdatesPromptVisit",
-		definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::EndProductUpdatesPromptVisit() {"),
+	ProvideRequire(t, "SettingsPage::EndProductUpdatesPromptVisit",
+		DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::EndProductUpdatesPromptVisit() {"),
 		"productUpdatesSurface_ = urnet::ProductUpdatesSurfaceSettings;", "revealProductUpdates_ = false;")
-	reveal := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::RevealProductUpdates() {")
+	reveal := DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::RevealProductUpdates() {")
 	signOutRequireInOrder(t, "SettingsPage::RevealProductUpdates", reveal,
 		regexp.QuoteMeta("revealProductUpdates_ = false;"),
 		regexp.QuoteMeta("productupdates::EmailEditable(productUpdatesView_.Checked,"),
@@ -467,26 +408,26 @@ func TestProductUpdatesSettingsVisitAndForeground(t *testing.T) {
 	// a fresh read is the row now: an earlier change's refusal line goes (a
 	// change's own re-read calls LoadPreferences and keeps its line)
 	signOutRequireInOrder(t, "SettingsPage::RefreshProductUpdates",
-		definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::RefreshProductUpdates() {"),
+		DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::RefreshProductUpdates() {"),
 		regexp.QuoteMeta("if (!built_ || !Sdk().IsLoggedIn()) return;"),
 		regexp.QuoteMeta("ShowProductUpdatesError(hstring{});"),
 		regexp.QuoteMeta("LoadPreferences();"))
 	signOutRequireInOrder(t, "SettingsPage::LoadSettings",
-		definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::LoadSettings() {"),
+		DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::LoadSettings() {"),
 		regexp.QuoteMeta("ShowProductUpdatesError(hstring{});"),
 		regexp.QuoteMeta("LoadPreferences();"))
-	reset := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::ResetForSignOut() {")
-	provideRequire(t, "SettingsPage::ResetForSignOut", reset,
+	reset := DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::ResetForSignOut() {")
+	ProvideRequire(t, "SettingsPage::ResetForSignOut", reset,
 		"++productUpdatesGeneration_;", "productUpdatesChanging_ = false;",
 		"productUpdatesView_ = urnet::ProductUpdatesView{};", "EndProductUpdatesPromptVisit();",
 		"productUpdatesEmail_.Text(hstring{});", "productUpdatesEmailBlock_.Visibility(Visibility::Collapsed);")
 
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
-	provideRequire(t, "MainWindow::OnNavSelectionChanged",
-		definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OnNavSelectionChanged("),
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	ProvideRequire(t, "MainWindow::OnNavSelectionChanged",
+		DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OnNavSelectionChanged("),
 		`if (previousTag == L"settings" && tag != L"settings") settings_->EndProductUpdatesPromptVisit();`)
-	provideRequire(t, "MainWindow::SetPresentationActive",
-		definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::SetPresentationActive(bool active) {"),
+	ProvideRequire(t, "MainWindow::SetPresentationActive",
+		DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::SetPresentationActive(bool active) {"),
 		`if (active && currentTag_ == L"settings" && !previewUi_) settings_->RefreshProductUpdates();`)
 }
 
@@ -499,15 +440,15 @@ func TestProductUpdatesSettingsVisitAndForeground(t *testing.T) {
 // once ShowAsync returned; Open Settings is Settings at the row, with the
 // prompt's visit begun. Nothing here connects or disconnects.
 func TestProductUpdatesPromptWiring(t *testing.T) {
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
-	welcome := definitionBody(t, "MainWindow.xaml.cpp", window, "bool MainWindow::OfferWelcomeBack() {")
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	welcome := DefinitionBody(t, "MainWindow.xaml.cpp", window, "bool MainWindow::OfferWelcomeBack() {")
 	signOutRequireInOrder(t, "MainWindow::OfferWelcomeBack", welcome,
 		regexp.QuoteMeta("if (sheetOpen_) {"),
 		regexp.QuoteMeta("return true;"),
 		regexp.QuoteMeta("if (welcomeBack) ShowWelcomeBackSheet(*welcomeBack);"),
 		regexp.QuoteMeta("if (!welcomeBack) OfferProductUpdatesPrompt();"),
 		regexp.QuoteMeta("return true;"))
-	welcomeSheet := definitionBody(t, "MainWindow.xaml.cpp", window,
+	welcomeSheet := DefinitionBody(t, "MainWindow.xaml.cpp", window,
 		"winrt::fire_and_forget MainWindow::ShowWelcomeBackSheet(urnet::ReengageWelcomeBack welcomeBack) {")
 	// set as the sheet goes up: a hide to the tray resets it before the close
 	// it causes is settled
@@ -516,10 +457,10 @@ func TestProductUpdatesPromptWiring(t *testing.T) {
 		regexp.QuoteMeta("self->welcomeBackShown_ = true;"),
 		regexp.QuoteMeta("co_await self->welcomeBackSheet_->Dialog().ShowAsync();"))
 	// a start is a presentation: the next one may show the prompt
-	provideRequire(t, "MainWindow::SetPresentationActive",
-		definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::SetPresentationActive(bool active) {"),
+	ProvideRequire(t, "MainWindow::SetPresentationActive",
+		DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::SetPresentationActive(bool active) {"),
 		"if (!active) welcomeBackShown_ = false;")
-	offer := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OfferProductUpdatesPrompt() {")
+	offer := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OfferProductUpdatesPrompt() {")
 	signOutRequireInOrder(t, "MainWindow::OfferProductUpdatesPrompt", offer,
 		regexp.QuoteMeta("if (previewUi_ || !Sdk().IsLoggedIn()) return;"),
 		regexp.QuoteMeta("if (welcomeBackShown_ || sheetOpen_ || productUpdatesPromptAsking_) return;"),
@@ -533,7 +474,7 @@ func TestProductUpdatesPromptWiring(t *testing.T) {
 		regexp.QuoteMeta("if (self->sheetOpen_ || self->welcomeBackShown_) {"),
 		regexp.QuoteMeta("return;"),
 		regexp.QuoteMeta("self->ShowProductUpdatesPrompt();"))
-	show := definitionBody(t, "MainWindow.xaml.cpp", window, "winrt::fire_and_forget MainWindow::ShowProductUpdatesPrompt() {")
+	show := DefinitionBody(t, "MainWindow.xaml.cpp", window, "winrt::fire_and_forget MainWindow::ShowProductUpdatesPrompt() {")
 	signOutRequireInOrder(t, "MainWindow::ShowProductUpdatesPrompt", show,
 		regexp.QuoteMeta("if (sheetOpen_) co_return;"),
 		regexp.QuoteMeta("self->sheetOpen_ = true;"),
@@ -543,7 +484,7 @@ func TestProductUpdatesPromptWiring(t *testing.T) {
 		regexp.QuoteMeta("self->sheetOpen_ = false;"),
 		regexp.QuoteMeta("if (outcome == urnw::ProductUpdatesPromptSheet::Outcome::OpenSettings) {"),
 		regexp.QuoteMeta("self->OpenProductUpdatesSettings();"))
-	open := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OpenProductUpdatesSettings() {")
+	open := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OpenProductUpdatesSettings() {")
 	signOutRequireInOrder(t, "MainWindow::OpenProductUpdatesSettings", open,
 		regexp.QuoteMeta("settings_->BeginProductUpdatesPromptVisit();"),
 		regexp.QuoteMeta(`if (currentTag_ != L"settings") {`),
@@ -556,8 +497,8 @@ func TestProductUpdatesPromptWiring(t *testing.T) {
 		requireNone(t, "MainWindow::"+name, body, "Disconnect", "StopServiceTunnel", "ConnectSelected", "ConnectBestAvailable")
 	}
 
-	sheet := stripComments(readAppSource(t, "ProductUpdatesPromptSheet.cpp"))
-	build := definitionBody(t, "ProductUpdatesPromptSheet.cpp", sheet, "void ProductUpdatesPromptSheet::Build(XamlRoot const& root) {")
+	sheet := StripComments(ReadAppSource(t, "ProductUpdatesPromptSheet.cpp"))
+	build := DefinitionBody(t, "ProductUpdatesPromptSheet.cpp", sheet, "void ProductUpdatesPromptSheet::Build(XamlRoot const& root) {")
 	signOutRequireInOrder(t, "ProductUpdatesPromptSheet::Build", build,
 		regexp.QuoteMeta(`dialog_.Title(winrt::box_value(Loc("product_updates_prompt_title")));`),
 		regexp.QuoteMeta(`dialog_.PrimaryButtonText(Loc("product_updates_prompt_open"));`),
@@ -565,10 +506,10 @@ func TestProductUpdatesPromptWiring(t *testing.T) {
 		regexp.QuoteMeta("dialog_.Opened("),
 		regexp.QuoteMeta(`body.Text(Loc("product_updates_prompt_body"));`),
 		regexp.QuoteMeta("body.TextWrapping(TextWrapping::Wrap);"))
-	provideRequire(t, "ProductUpdatesPromptSheet::OnOpened",
-		definitionBody(t, "ProductUpdatesPromptSheet.cpp", sheet, "void ProductUpdatesPromptSheet::OnOpened() {"),
+	ProvideRequire(t, "ProductUpdatesPromptSheet::OnOpened",
+		DefinitionBody(t, "ProductUpdatesPromptSheet.cpp", sheet, "void ProductUpdatesPromptSheet::OnOpened() {"),
 		"if (shown_) return;", "shown_ = true;", "reengage_->ProductUpdatesPromptShown();")
-	settle := definitionBody(t, "ProductUpdatesPromptSheet.cpp", sheet,
+	settle := DefinitionBody(t, "ProductUpdatesPromptSheet.cpp", sheet,
 		"ProductUpdatesPromptSheet::Outcome ProductUpdatesPromptSheet::Settle(ContentDialogResult result) {")
 	signOutRequireInOrder(t, "ProductUpdatesPromptSheet::Settle", settle,
 		regexp.QuoteMeta("if (!shown_) return Outcome::None;"),
@@ -581,10 +522,10 @@ func TestProductUpdatesPromptWiring(t *testing.T) {
 	requireNone(t, "ProductUpdatesPromptSheet.cpp", sheet, "TextBox", "accountPreferencesUpdate", "Disconnect")
 
 	controller := appControllerSource(t)
-	present := definitionBody(t, "AppController.cpp", controller, "void AppController::ReconcileWindowPresentation() {")
-	provideRequireOrder(t, "AppController::ReconcileWindowPresentation", present,
+	present := DefinitionBody(t, "AppController.cpp", controller, "void AppController::ReconcileWindowPresentation() {")
+	ProvideRequireOrder(t, "AppController::ReconcileWindowPresentation", present,
 		"ObserveWelcomeBack();", "ObserveProductUpdatesPrompt();")
-	observe := definitionBody(t, "AppController.cpp", controller, "void AppController::ObserveProductUpdatesPrompt() {")
+	observe := DefinitionBody(t, "AppController.cpp", controller, "void AppController::ObserveProductUpdatesPrompt() {")
 	signOutRequireInOrder(t, "AppController::ObserveProductUpdatesPrompt", observe,
 		regexp.QuoteMeta("if (!welcomeBackAsked_ || !windowVisible_ || !window_) return;"),
 		regexp.QuoteMeta("if (authState_ != AuthState::LoggedIn || !sdk_.IsLoggedIn()) return;"),

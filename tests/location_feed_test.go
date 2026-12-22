@@ -21,11 +21,12 @@ import (
 
 // Compile and execute the spec of App/LocationFeed.h.
 func TestLocationFeedDecisions(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("location feed tests require a C++20 compiler: ", err)
 	}
-	appDir := filepath.Join(repositoryRoot(t), "app")
+	appDir := filepath.Join(RepositoryRoot(t), "app")
 	program := filepath.Join(t.TempDir(), "location-feed-tests")
 	if output, err := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
 		"-I"+filepath.Join(appDir, "src", "App"),
@@ -41,7 +42,7 @@ func TestLocationFeedDecisions(t *testing.T) {
 // Opening the sheet resets the shared filter, and each push hands the sheet
 // the snapshot: the rows that show with the notice that describes them.
 func TestLocationSheetOpensOnTheIdleFilter(t *testing.T) {
-	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	page := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
 	show := functionBody(page, "winrt::fire_and_forget ConnectPage::ShowLocationChooserSheet(")
 	quitRequireSequence(t, "ConnectPage::ShowLocationChooserSheet", show,
 		regexp.QuoteMeta("Sdk().SetLocationFilter(std::string());"),
@@ -55,7 +56,7 @@ func TestLocationSheetOpensOnTheIdleFilter(t *testing.T) {
 
 // The Network destination reclaims the filter with what its own box holds.
 func TestNetworkPageReappliesItsQuery(t *testing.T) {
-	sheets := stripComments(readAppSource(t, "LocationSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "LocationSheets.cpp"))
 	reconcile := functionBody(sheets, "void NetworkPage::ReconcileFeeds(")
 	quitRequireSequence(t, "NetworkPage::ReconcileFeeds", reconcile,
 		regexp.QuoteMeta("Sdk().SetLocationFilter(query_);"),
@@ -67,7 +68,7 @@ func TestNetworkPageReappliesItsQuery(t *testing.T) {
 // a new controller asks for the held query at once, and the api path pushes
 // its snapshot.
 func TestLocationFilterRunsOnTheFeedWorker(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	set := functionBody(host, "void SdkHost::SetLocationFilter(")
 	quitRequireSequence(t, "SdkHost::SetLocationFilter", set, regexp.QuoteMeta("locationsOpener_.Request();"))
 	quitForbid(t, "SdkHost::SetLocationFilter", set,
@@ -92,7 +93,7 @@ func TestLocationFilterRunsOnTheFeedWorker(t *testing.T) {
 // page draw the snapshot's notice and show its rows only when it says they
 // show, and no app copy of the rule is left.
 func TestLocationViewsDrawTheSdkNotice(t *testing.T) {
-	sheets := stripComments(readAppSource(t, "LocationSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "LocationSheets.cpp"))
 	for _, signature := range []string{
 		"void LocationChooserSheet::Update(",
 		"void NetworkPage::OnLocations(",
@@ -113,7 +114,7 @@ func TestLocationViewsDrawTheSdkNotice(t *testing.T) {
 		regexp.QuoteMeta("feedNotice_ == urnet::LocationsFeedNoticeLoading"),
 		regexp.QuoteMeta("feedNotice_ == urnet::LocationsFeedNoticeFailed"))
 	for _, name := range []string{"LocationSheets.cpp", "LocationSheets.h", "SdkHost.cpp", "SdkHost.h", "LocationFeed.h"} {
-		quitForbid(t, name, stripComments(readAppSource(t, name)), "the list's notice and retry are the sdk's",
+		quitForbid(t, name, StripComments(ReadAppSource(t, name)), "the list's notice and retry are the sdk's",
 			"ChooserFeedNotice", "LocationFilterRunNeeded", "CurrentFeedState", "LOCATIONS_ERROR")
 	}
 }

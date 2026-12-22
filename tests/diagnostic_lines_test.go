@@ -29,7 +29,7 @@ func diagnosticLinesTestProgram(t *testing.T, mutate map[string]func(string) str
 	if err != nil {
 		t.Fatal("diagnostic lines tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	for _, name := range diagnosticLinesHeaders {
 		source, err := os.ReadFile(filepath.Join(root, "app", "src", "Common", name))
@@ -59,6 +59,7 @@ func diagnosticLinesTestProgram(t *testing.T, mutate map[string]func(string) str
 // Execute the spec: every line's shape, its closed sets, the interface, DoH
 // and proxy classifiers, and hostile input that must never come out.
 func TestDiagnosticLines(t *testing.T) {
+	t.Parallel()
 	program := diagnosticLinesTestProgram(t, nil)
 	if output, err := exec.Command(program).CombinedOutput(); err != nil {
 		t.Fatalf("diagnostic lines: %v\n%s", err, output)
@@ -69,6 +70,7 @@ func TestDiagnosticLines(t *testing.T) {
 
 // Each closed set opened, each classifier made to leak or lie.
 func TestDiagnosticLinesRejectsLeaks(t *testing.T) {
+	t.Parallel()
 	for _, control := range []struct {
 		name string
 		old  string
@@ -131,7 +133,7 @@ func TestDiagnosticLinesRejectsLeaks(t *testing.T) {
 		},
 	} {
 		program := diagnosticLinesTestProgram(t, map[string]func(string) string{
-			"DiagnosticLines.h": replaceOnce(control.old, control.new)})
+			"DiagnosticLines.h": ReplaceOnce(control.old, control.new)})
 		output, err := exec.Command(program).CombinedOutput()
 		if err == nil || !strings.Contains(string(output), control.want) {
 			t.Errorf("negative control %q was not detected (want %q): %v\n%s",
@@ -140,60 +142,47 @@ func TestDiagnosticLinesRejectsLeaks(t *testing.T) {
 	}
 }
 
-// A start_tunnel reader that drops the proxy kind: every connect would log
-// "unknown".
-func TestDiagnosticLinesRejectsDroppedProxyKind(t *testing.T) {
-	requireNetworkCountryFailures(t, networkCountryProtocolHarness, []networkCountryControl{
-		{
-			name: "start_tunnel drops the proxy kind",
-			mutate: map[string]func(string) string{"Protocol.h": replaceOnce(
-				"  get(\"system_proxy\", v.system_proxy);\n", "")},
-			want: "pipe: start_tunnel carries the system proxy kind",
-		},
-	})
-}
-
 // The service writes at the RPC boundary: the pushed state's lines before the
 // flush that takes them along, the proxy line before a start is served, the
 // network country in force after set_network_country has applied it, and an
 // upload's carrier through the hook upload_logs passes. Nothing else in the
 // tree writes into the uploaded log.
 func TestDiagnosticLinesServiceWiring(t *testing.T) {
-	server := stripComments(readServiceSource(t, "ControlServer.cpp"))
-	push := definitionBody(t, "ControlServer.cpp", server, "void ControlServer::PushState()")
-	provideRequireOrder(t, "PushState", push,
+	server := StripComments(ReadServiceSource(t, "ControlServer.cpp"))
+	push := DefinitionBody(t, "ControlServer.cpp", server, "void ControlServer::PushState()")
+	ProvideRequireOrder(t, "PushState", push,
 		"diagnostics_.NoteStatus(tunnel_.Status(), tunnel_.KillSwitchPreference(),", "urnet::flushGlog();")
-	provideRequire(t, "PushState", push, "tunnel_.NetworkCountry());")
-	handle := definitionBody(t, "ControlServer.cpp", server, "nlohmann::json ControlServer::Handle(")
+	ProvideRequire(t, "PushState", push, "tunnel_.NetworkCountry());")
+	handle := DefinitionBody(t, "ControlServer.cpp", server, "nlohmann::json ControlServer::Handle(")
 	at := strings.Index(handle, "proto::msg::kStartTunnel")
 	if at < 0 {
 		t.Fatal("ControlServer::Handle does not answer start_tunnel")
 	}
-	provideRequireOrder(t, "the start_tunnel branch", handle[at:], "diagnostics_.NoteStart(cfg);", "tunnel_.Start(cfg)")
+	ProvideRequireOrder(t, "the start_tunnel branch", handle[at:], "diagnostics_.NoteStart(cfg);", "tunnel_.Start(cfg)")
 	// the identity check refuses before anything is written for a start
-	provideRequireOrder(t, "the start_tunnel branch", handle[at:], "rpcsession::IsPairableInstanceId(", "diagnostics_.NoteStart(cfg);")
+	ProvideRequireOrder(t, "the start_tunnel branch", handle[at:], "rpcsession::IsPairableInstanceId(", "diagnostics_.NoteStart(cfg);")
 	at = strings.Index(handle, "proto::msg::kSetNetworkCountry")
 	if at < 0 {
 		t.Fatal("ControlServer::Handle does not answer set_network_country")
 	}
-	provideRequireOrder(t, "the set_network_country branch", handle[at:],
+	ProvideRequireOrder(t, "the set_network_country branch", handle[at:],
 		"tunnel_.SetNetworkCountry(s.network_country_code, s.network_country_source);",
 		"diagnostics_.NoteNetworkCountry(tunnel_.NetworkCountry());")
 	at = strings.Index(handle, "proto::msg::kUploadLogs")
 	if at < 0 {
 		t.Fatal("ControlServer::Handle does not answer upload_logs")
 	}
-	provideRequireOrder(t, "the upload_logs branch", handle[at:],
+	ProvideRequireOrder(t, "the upload_logs branch", handle[at:],
 		"tunnel_.UploadLogs(req, [this](std::string_view chosen) {",
 		"diagnostics_.NoteLogUpload(chosen);")
-	header := stripComments(readServiceSource(t, "ControlServer.h"))
+	header := StripComments(ReadServiceSource(t, "ControlServer.h"))
 	// declared first, destroyed last: the pipe and the tunnel push into it
-	provideRequireOrder(t, "ControlServer.h", header, "ServiceDiagnostics diagnostics_;", "TunnelController tunnel_;")
-	provideRequireOrder(t, "ControlServer.h", header, "ServiceDiagnostics diagnostics_;", "PipeServer pipe_;")
+	ProvideRequireOrder(t, "ControlServer.h", header, "ServiceDiagnostics diagnostics_;", "TunnelController tunnel_;")
+	ProvideRequireOrder(t, "ControlServer.h", header, "ServiceDiagnostics diagnostics_;", "PipeServer pipe_;")
 
-	writer := stripComments(readServiceSource(t, "ServiceDiagnostics.cpp"))
-	note := definitionBody(t, "ServiceDiagnostics.cpp", writer, "void ServiceDiagnostics::NoteStatus(")
-	provideRequire(t, "NoteStatus", note,
+	writer := StripComments(ReadServiceSource(t, "ServiceDiagnostics.cpp"))
+	note := DefinitionBody(t, "ServiceDiagnostics.cpp", writer, "void ServiceDiagnostics::NoteStatus(")
+	ProvideRequire(t, "NoteStatus", note,
 		"diag::ServiceLine(facts)",
 		"const bool pinned = status.egress_index4 > 0 || status.egress_index6 > 0;",
 		"if (!pinned) observed = NetworkConfig::DiscoverEgress(NET_LUID{});",
@@ -210,36 +199,36 @@ func TestDiagnosticLinesServiceWiring(t *testing.T) {
 	if live < 0 || ended < live {
 		t.Fatal("NoteStatus must write the DNS and network country lines in a live-session branch")
 	}
-	provideRequire(t, "NoteStatus's live branch", note[live:ended], "diag::kTagDns", "WriteNetworkCountryLocked(networkCountry);")
-	provideRequire(t, "NoteStatus's ended branch", note[ended:], "lastDns_.clear();", "lastNetworkCountry_.clear();")
-	start := definitionBody(t, "ServiceDiagnostics.cpp", writer, "void ServiceDiagnostics::NoteStart(")
-	provideRequire(t, "NoteStart", start, "diag::ProxyLine(request.system_proxy)")
-	upload := definitionBody(t, "ServiceDiagnostics.cpp", writer, "void ServiceDiagnostics::NoteLogUpload(")
-	provideRequireOrder(t, "NoteLogUpload", upload, "std::scoped_lock lock(mutex_);",
+	ProvideRequire(t, "NoteStatus's live branch", note[live:ended], "diag::kTagDns", "WriteNetworkCountryLocked(networkCountry);")
+	ProvideRequire(t, "NoteStatus's ended branch", note[ended:], "lastDns_.clear();", "lastNetworkCountry_.clear();")
+	start := DefinitionBody(t, "ServiceDiagnostics.cpp", writer, "void ServiceDiagnostics::NoteStart(")
+	ProvideRequire(t, "NoteStart", start, "diag::ProxyLine(request.system_proxy)")
+	upload := DefinitionBody(t, "ServiceDiagnostics.cpp", writer, "void ServiceDiagnostics::NoteLogUpload(")
+	ProvideRequireOrder(t, "NoteLogUpload", upload, "std::scoped_lock lock(mutex_);",
 		"diag::LogUploadLine(carrier)")
-	country := definitionBody(t, "ServiceDiagnostics.cpp", writer, "void ServiceDiagnostics::WriteNetworkCountryLocked(")
-	provideRequireOrder(t, "WriteNetworkCountryLocked", country, "if (!networkCountry) return;",
+	country := DefinitionBody(t, "ServiceDiagnostics.cpp", writer, "void ServiceDiagnostics::WriteNetworkCountryLocked(")
+	ProvideRequireOrder(t, "WriteNetworkCountryLocked", country, "if (!networkCountry) return;",
 		"diag::NetworkCountryLine(networkCountry->code, networkCountry->source)")
-	write := definitionBody(t, "ServiceDiagnostics.cpp", writer, "void ServiceDiagnostics::WriteIfChangedLocked(")
-	provideRequireOrder(t, "WriteIfChangedLocked", write, "if (line == last) return;", "urnet::logAppInfo(")
+	write := DefinitionBody(t, "ServiceDiagnostics.cpp", writer, "void ServiceDiagnostics::WriteIfChangedLocked(")
+	ProvideRequireOrder(t, "WriteIfChangedLocked", write, "if (line == last) return;", "urnet::logAppInfo(")
 	// the interface is read for its kind and nothing else of it
 	requireNone(t, "ServiceDiagnostics.cpp", writer, "Alias", "Description", "FriendlyName",
 		"PhysicalAddress", "InterfaceGuid", "DescribeInterface(", "HostResolversV4(", "lock(tunnel")
 
 	tunnel := tunnelControllerSource(t)
-	read := definitionBody(t, "TunnelController.cpp", tunnel,
+	read := DefinitionBody(t, "TunnelController.cpp", tunnel,
 		"std::optional<netcountry::Reading> TunnelController::NetworkCountry()")
-	provideRequire(t, "TunnelController::NetworkCountry", read, "std::scoped_lock lock(networkCountryMutex_);")
+	ProvideRequire(t, "TunnelController::NetworkCountry", read, "std::scoped_lock lock(networkCountryMutex_);")
 	requireNone(t, "TunnelController::NetworkCountry", read, "lock(mutex_", "mutex_, std::defer_lock")
-	controllerHeader := stripComments(readServiceSource(t, "TunnelController.h"))
-	provideRequire(t, "TunnelController.h", controllerHeader,
+	controllerHeader := StripComments(ReadServiceSource(t, "TunnelController.h"))
+	ProvideRequire(t, "TunnelController.h", controllerHeader,
 		"bool KillSwitchPreference() const { return killSwitch_.load(); }")
 
 	// Every line in the uploaded log comes from ServiceDiagnostics, under one of
 	// the six tags.
 	logAppInfo := regexp.MustCompile(`logAppInfo\(`)
 	for _, dir := range []string{"App", "Service", "Common"} {
-		entries, err := os.ReadDir(filepath.Join(repositoryRoot(t), "app", "src", dir))
+		entries, err := os.ReadDir(filepath.Join(RepositoryRoot(t), "app", "src", dir))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -248,11 +237,11 @@ func TestDiagnosticLinesServiceWiring(t *testing.T) {
 			if entry.IsDir() || !(strings.HasSuffix(name, ".cpp") || strings.HasSuffix(name, ".h")) {
 				continue
 			}
-			data, err := os.ReadFile(filepath.Join(repositoryRoot(t), "app", "src", dir, name))
+			data, err := os.ReadFile(filepath.Join(RepositoryRoot(t), "app", "src", dir, name))
 			if err != nil {
 				t.Fatal(err)
 			}
-			count := len(logAppInfo.FindAllStringIndex(stripComments(string(data)), -1))
+			count := len(logAppInfo.FindAllStringIndex(StripComments(string(data)), -1))
 			want := 0
 			if dir+"/"+name == "Service/ServiceDiagnostics.cpp" {
 				want = 3
@@ -268,16 +257,16 @@ func TestDiagnosticLinesServiceWiring(t *testing.T) {
 		"urnet::logAppInfo(std::string(tag), line);",
 		"urnet::logAppInfo(std::string(diag::kTagLogUpload), diag::LogUploadLine(carrier));",
 	} {
-		provideRequire(t, "ServiceDiagnostics.cpp", writer, line)
+		ProvideRequire(t, "ServiceDiagnostics.cpp", writer, line)
 	}
 }
 
 // The app reads the user's proxy setting for its kind, frees what it read,
 // logs none of it, and sends the kind with the start.
 func TestDiagnosticLinesAppWiring(t *testing.T) {
-	reader := stripComments(readAppSource(t, "SystemProxy.cpp"))
-	body := definitionBody(t, "SystemProxy.cpp", reader, "std::string ReadUserProxyKind()")
-	provideRequire(t, "ReadUserProxyKind", body,
+	reader := StripComments(ReadAppSource(t, "SystemProxy.cpp"))
+	body := DefinitionBody(t, "SystemProxy.cpp", reader, "std::string ReadUserProxyKind()")
+	ProvideRequire(t, "ReadUserProxyKind", body,
 		"::WinHttpGetIEProxyConfigForCurrentUser(&config)",
 		"diag::UserProxyKind(config.fAutoDetect != FALSE, pacScript, proxyList)",
 		"::GlobalFree(config.lpszAutoConfigUrl);",
@@ -286,20 +275,20 @@ func TestDiagnosticLinesAppWiring(t *testing.T) {
 	requireNone(t, "SystemProxy.cpp", reader, "LogInfo(", "LogWarn(", "LogError(", "logAppInfo(",
 		"#include \"pch.h\"")
 
-	host := sdkHostSource(t)
-	bootstrap := definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::BootstrapSession(")
-	provideRequireOrder(t, "BootstrapSession", bootstrap,
+	host := SdkHostSource(t)
+	bootstrap := DefinitionBody(t, "SdkHost.cpp", host, "bool SdkHost::BootstrapSession(")
+	ProvideRequireOrder(t, "BootstrapSession", bootstrap,
 		"cfg.system_proxy = ReadUserProxyKind();", "service_.StartTunnel(cfg)")
 
-	app := readAppSource(t, "App.vcxproj")
-	provideRequire(t, "App.vcxproj", app,
+	app := ReadAppSource(t, "App.vcxproj")
+	ProvideRequire(t, "App.vcxproj", app,
 		`<ClCompile Include="SystemProxy.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>`,
 		`<ClInclude Include="SystemProxy.h" />`)
-	service := readServiceSource(t, "Service.vcxproj")
-	provideRequire(t, "Service.vcxproj", service,
+	service := ReadServiceSource(t, "Service.vcxproj")
+	ProvideRequire(t, "Service.vcxproj", service,
 		`<ClCompile Include="ServiceDiagnostics.cpp" />`, `<ClInclude Include="ServiceDiagnostics.h" />`)
 	common := readCommonSource(t, "Common.vcxproj")
-	provideRequire(t, "Common.vcxproj", common, `<ClInclude Include="DiagnosticLines.h" />`)
+	ProvideRequire(t, "Common.vcxproj", common, `<ClInclude Include="DiagnosticLines.h" />`)
 	header := readCommonSource(t, "DiagnosticLines.h")
 	if regexp.MustCompile(`#include\s*<(windows|winsock2|winhttp)\.h>|#include\s*"(Sdk|Log|pch|Protocol)\.h"`).MatchString(header) {
 		t.Error("DiagnosticLines.h must stay portable: its harness runs off Windows")

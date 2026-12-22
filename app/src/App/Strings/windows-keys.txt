@@ -221,7 +221,6 @@ balance_code_transport_error
 balance_code_where_to_buy
 balance_codes_title
 best_available_provider
-best_value
 bittensor
 bittensor_choose_wallet
 bittensor_continue_in_browser
@@ -372,6 +371,7 @@ client_id_copied_to_clipboard
 client_limit_reached
 client_limit_remove_client_message
 client_limit_upgrade_message
+client_limit_upgrade_message_count
 client_statistics
 close
 code
@@ -667,6 +667,9 @@ dev_verdicts_held
 dev_worst_loss
 developer_disconnected
 device
+device_clock_ahead
+device_clock_behind
+device_clock_fix_dual_boot
 device_discoverable
 device_name
 device_name_label
@@ -933,6 +936,9 @@ help_pending_title
 help_provide_body
 help_provide_title
 host_count
+hosted_proxy_smtp_warning_message
+hosted_proxy_smtp_warning_repeat
+hosted_proxy_smtp_warning_title
 hotspot_proxy
 hotspot_proxy_allow
 hotspot_proxy_blocked_devices
@@ -1208,14 +1214,17 @@ peer_discovery_disabled
 pending_data_key
 periodic_product_updates
 phantom
+pin_app
+pinned
 plan
 plan_account_name
 plan_billed_monthly_cancel_anytime
 plan_monthly_equivalent_line
 plan_price_per_month
 plan_price_per_year
-plan_save_percent
 plan_terms_first_year_price
+plan_terms_yearly
+plan_terms_yearly_billed_today
 please_login_to_urnetwork
 plus_amount
 plus_n_more
@@ -1640,7 +1649,7 @@ split_rule_description
 split_rules
 split_rules_activity_hint
 split_rules_hint
-split_rules_info_note
+split_rules_info_note_block_cluster
 sso_browser_open_failed
 sso_sign_in_timed_out
 start_free_trial

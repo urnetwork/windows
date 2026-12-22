@@ -21,7 +21,7 @@ import (
 // test runs.
 
 func TestPayWebViewMessagesCountOnlyFromThePayPagesDocument(t *testing.T) {
-	sheets := stripComments(readAppSource(t, "BalanceSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "BalanceSheets.cpp"))
 	code := cryptoPayCode(sheets)
 
 	// nothing relays a frame's window message into the host
@@ -50,10 +50,10 @@ func TestPayWebViewMessagesCountOnlyFromThePayPagesDocument(t *testing.T) {
 }
 
 func TestPayWebViewNavigationsFollowTheSdkRules(t *testing.T) {
-	sheets := stripComments(readAppSource(t, "BalanceSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "BalanceSheets.cpp"))
 	code := cryptoPayCode(sheets)
 
-	route := cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", sheets, "std::string RoutePayNavigation("))
+	route := cryptoPayCode(DefinitionBody(t, "BalanceSheets.cpp", sheets, "std::string RoutePayNavigation("))
 	requireCryptoPayOrder(t, "RoutePayNavigation", route,
 		"conststd::stringuri=urnw::Narrow(std::wstring_view{args.Uri()});",
 		"constbooluserLink=args.IsUserInitiated()&&!args.IsRedirected();",
@@ -64,7 +64,7 @@ func TestPayWebViewNavigationsFollowTheSdkRules(t *testing.T) {
 		"if(route==urnet::PayWebViewNavigationSystemBrowser&&urnet::isPayWebViewSystemBrowserUri(uri)){",
 		"LaunchUriAsync(Uri(args.Uri()));",
 		"returnstd::string();")
-	document := cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", sheets, "std::string PayWebViewDocument("))
+	document := cryptoPayCode(DefinitionBody(t, "BalanceSheets.cpp", sheets, "std::string PayWebViewDocument("))
 	requireCryptoPay(t, "PayWebViewDocument", document,
 		"if(autocore=view.CoreWebView2())returnurnw::Narrow(std::wstring_view{core.Source()});")
 

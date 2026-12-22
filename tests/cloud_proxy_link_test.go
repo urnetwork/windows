@@ -16,11 +16,12 @@ import (
 // WireGuard, SOCKS and HTTPS proxies. The link must be the official page, carry
 // no credential, and be opened by the Connections section.
 func TestCloudProxyLink(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("cloud proxy link tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	program := filepath.Join(t.TempDir(), "cloud-proxy-link-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
 		"-I"+filepath.Join(root, "app", "src", "App"),

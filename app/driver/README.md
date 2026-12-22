@@ -43,12 +43,20 @@ which sockets are excluded (still purely the process set). Deferred to the
 hardening pass (R10). The app↔service pipe and device RPC run in the service
 (not an excluded app), so they are unaffected regardless.
 
-**DNS.** Excluded apps resolve via the shared `dnscache` service, whose queries
-originate from `svchost`, not the app — so DNS for excluded apps is NOT
-inherently split. v1 behavior: excluded apps' DNS follows the system resolver
-(may go through the tunnel). This is the known hard corner (plan R10); a later
-revision may special-case port-53 flows. Documented so behavior is explicit,
-not accidental.
+**DNS.** An excluded app's own queries (an app with its own resolver) go out
+natively: the service's firewall permits the app's port 53 directly
+(`WfpPolicy.cpp` 11b; owner decision 2026-12-21, bypassed apps resolve
+natively). Lookups made through the shared `dnscache` service originate from
+`svchost`, not the app, so they cannot be split by app: while a tunnel is up
+they use the tunnel's resolver for every app. Documented so behavior is
+explicit, not accidental.
+
+**The firewall.** The service's WFP policy (`app/src/Service/WfpPolicy.cpp`,
+filters 4c/4d) permits what this driver moves to the physical interface: each
+excluded app, the running programs it started (the service names their images,
+`SplitRules.h`), and in Include mode every program but the included ones; in
+every state, the kill switch's included, so the kill switch holds only the
+traffic meant for the VPN (owner decision 2026-12-21).
 
 **Fail-open.** Any driver error, missing physical interface, or disabled state
 results in pass-through, never a blocked flow. A VPN split-tunnel driver must

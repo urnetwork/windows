@@ -21,16 +21,16 @@ import (
 
 func deleteSubscriptionsSheet(t *testing.T) string {
 	t.Helper()
-	return stripComments(readAppSource(t, "SettingsSheets.cpp"))
+	return StripComments(ReadAppSource(t, "SettingsSheets.cpp"))
 }
 
 func TestDeleteAccountSheetOpensTheSdksController(t *testing.T) {
 	sheets := deleteSubscriptionsSheet(t)
-	create := definitionBody(t, "SettingsSheets.cpp", sheets, "std::shared_ptr<DeleteAccountSheet> DeleteAccountSheet::Create(")
+	create := DefinitionBody(t, "SettingsSheets.cpp", sheets, "std::shared_ptr<DeleteAccountSheet> DeleteAccountSheet::Create(")
 	if !strings.Contains(create, "sheet->OpenSubscriptions();") {
 		t.Error("the sheet does not check the subscriptions as it opens")
 	}
-	open := definitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::OpenSubscriptions() {")
+	open := DefinitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::OpenSubscriptions() {")
 	for _, want := range []string{
 		"deletionVc_.emplace(sdk_.api().openAccountDeletionViewController());",
 		"deletionSub_.emplace(deletionVc_->addAccountDeletionListener(",
@@ -50,7 +50,7 @@ func TestDeleteAccountSheetOpensTheSdksController(t *testing.T) {
 	if !strings.Contains(sheets, "DeleteAccountSheet::~DeleteAccountSheet() { CloseSubscriptions(); }") {
 		t.Error("the controller outlives the sheet")
 	}
-	closeBody := definitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::CloseSubscriptions() {")
+	closeBody := DefinitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::CloseSubscriptions() {")
 	if strings.Index(closeBody, "deletionSub_.reset();") < 0 || strings.Index(closeBody, "deletionVc_->close();") < strings.Index(closeBody, "deletionSub_.reset();") {
 		t.Error("CloseSubscriptions does not drop the listener before it closes the controller")
 	}
@@ -59,15 +59,15 @@ func TestDeleteAccountSheetOpensTheSdksController(t *testing.T) {
 // The primary waits while the sdk checks, at the gate and at the commit.
 func TestDeleteAccountPrimaryWaitsForTheSubscriptionCheck(t *testing.T) {
 	sheets := deleteSubscriptionsSheet(t)
-	gate := definitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::UpdateGate() {")
+	gate := DefinitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::UpdateGate() {")
 	if !strings.Contains(gate, "!deleting_ && !checking_ && !networkName_.empty()") {
 		t.Error("the primary does not wait while the subscriptions are checked")
 	}
-	submit := definitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::Submit() {")
+	submit := DefinitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::Submit() {")
 	if !strings.Contains(submit, "if (deleting_ || checking_ || !sdk_.IsLoggedIn()) return;") {
 		t.Error("Submit does not refuse a deletion while the subscriptions are checked")
 	}
-	apply := definitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::ApplySubscriptions(")
+	apply := DefinitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::ApplySubscriptions(")
 	if i, j := strings.Index(apply, "checking_ = snapshot.checking;"), strings.Index(apply, "UpdateGate();"); i < 0 || j < i {
 		t.Error("ApplySubscriptions does not gate the primary on the snapshot's checking")
 	}
@@ -77,7 +77,7 @@ func TestDeleteAccountPrimaryWaitsForTheSubscriptionCheck(t *testing.T) {
 // Cancel subscription link, all the sdk's.
 func TestDeleteAccountSheetDrawsTheSubscriptions(t *testing.T) {
 	sheets := deleteSubscriptionsSheet(t)
-	apply := definitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::ApplySubscriptions(")
+	apply := DefinitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::ApplySubscriptions(")
 	for _, want := range []string{
 		"if (snapshot.checking) {",
 		`Loc("delete_account_subscriptions_checking")`,
@@ -95,7 +95,7 @@ func TestDeleteAccountSheetDrawsTheSubscriptions(t *testing.T) {
 			t.Errorf("ApplySubscriptions: missing %s", want)
 		}
 	}
-	line := definitionBody(t, "SettingsSheets.cpp", sheets, "std::wstring DeleteAccountSubscriptionLine(")
+	line := DefinitionBody(t, "SettingsSheets.cpp", sheets, "std::wstring DeleteAccountSubscriptionLine(")
 	for _, want := range []string{
 		"if (store == urnet::SubscriptionStoreApple) {",
 		`Format("delete_account_subscription_app_store", date)`,
@@ -113,7 +113,7 @@ func TestDeleteAccountSheetDrawsTheSubscriptions(t *testing.T) {
 // failed says so.
 func TestDeleteAccountCancelPageIsTheControllers(t *testing.T) {
 	sheets := deleteSubscriptionsSheet(t)
-	open := definitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::OpenCancelPage(std::string store) {")
+	open := DefinitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::OpenCancelPage(std::string store) {")
 	for _, want := range []string{
 		"deletionVc_->cancelPage(store, [queue, weak](std::string url, std::string errorId) {",
 		"if (errorId != urnet::AccountDeletionCancelPageErrorNone) url.clear();",
@@ -126,7 +126,7 @@ func TestDeleteAccountCancelPageIsTheControllers(t *testing.T) {
 			t.Errorf("OpenCancelPage: missing %s", want)
 		}
 	}
-	launch := definitionBody(t, "SettingsSheets.cpp", sheets, "winrt::fire_and_forget DeleteAccountSheet::LaunchCancelPage(std::string url, std::string failureKey) {")
+	launch := DefinitionBody(t, "SettingsSheets.cpp", sheets, "winrt::fire_and_forget DeleteAccountSheet::LaunchCancelPage(std::string url, std::string failureKey) {")
 	for _, want := range []string{
 		"co_await winrt::Windows::System::Launcher::LaunchUriAsync(",
 		// the controller's sign_in_again reads the sign-in-again line, never

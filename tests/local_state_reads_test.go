@@ -269,8 +269,9 @@ func runLocalStateReads(t *testing.T, declarations, definitions []string) (strin
 }
 
 func TestStoredAccountReadsDoNotWaitOnTheBringUp(t *testing.T) {
-	header := stripComments(readAppSource(t, "SdkHost.h"))
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	t.Parallel()
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	declarations := []string{}
 	definitions := []string{}
 	for _, read := range localStateReads {
@@ -279,12 +280,12 @@ func TestStoredAccountReadsDoNotWaitOnTheBringUp(t *testing.T) {
 			t.Fatalf("SdkHost.h no longer declares %s", read.name)
 		}
 		declarations = append(declarations, "  "+declaration)
-		definitions = append(definitions, definitionBody(t, "SdkHost.cpp", host, read.definition))
+		definitions = append(definitions, DefinitionBody(t, "SdkHost.cpp", host, read.definition))
 	}
 	accessor := []string{}
 	if declaration := localStateForRead.declaration.FindString(header); declaration != "" {
 		declarations = append(declarations, "  "+declaration)
-		accessor = append(accessor, definitionBody(t, "SdkHost.cpp", host, localStateForRead.definition))
+		accessor = append(accessor, DefinitionBody(t, "SdkHost.cpp", host, localStateForRead.definition))
 	}
 	output, err := runLocalStateReads(t, declarations, append(accessor, definitions...))
 	if err != nil {
@@ -321,7 +322,7 @@ func TestStoredAccountReadsDoNotWaitOnTheBringUp(t *testing.T) {
 // makes its sdk call before its lock, the accessor holds its lock only for the
 // copy, and the reads take nothing else
 func TestLocalStateReadHandleIsSetWithLocalState(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	assignments := regexp.MustCompile(`\blocalState_ = `).FindAllStringIndex(host, -1)
 	published := regexp.MustCompile(
 		`\blocalState_ = asyncLocalState_->getLocalState\(\);\s*PublishLocalStateReadLocked\(\);`).FindAllStringIndex(host, -1)
@@ -330,20 +331,20 @@ func TestLocalStateReadHandleIsSetWithLocalState(t *testing.T) {
 			len(assignments), len(published))
 	}
 	for _, signature := range []string{"bool SdkHost::Initialize(", "bool SdkHost::ApplyNetworkServer("} {
-		quitRequireSequence(t, signature, definitionBody(t, "SdkHost.cpp", host, signature),
+		quitRequireSequence(t, signature, DefinitionBody(t, "SdkHost.cpp", host, signature),
 			regexp.QuoteMeta("std::scoped_lock lock(mutex_);"),
 			regexp.QuoteMeta("PublishLocalStateReadLocked();"),
 			regexp.QuoteMeta("loggedIn_.store("))
 	}
 
-	publish := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::PublishLocalStateReadLocked(")
+	publish := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::PublishLocalStateReadLocked(")
 	quitRequireSequence(t, "SdkHost::PublishLocalStateReadLocked", publish,
 		regexp.QuoteMeta("asyncLocalState_->getLocalState()"),
 		regexp.QuoteMeta("std::scoped_lock lock(localStateReadMutex_);"),
 		regexp.QuoteMeta("localStateRead_.swap(read);"))
 	requireNone(t, "SdkHost::PublishLocalStateReadLocked", publish, "mutex_)")
 
-	accessor := definitionBody(t, "SdkHost.cpp", host, localStateForRead.definition)
+	accessor := DefinitionBody(t, "SdkHost.cpp", host, localStateForRead.definition)
 	quitRequireSequence(t, "SdkHost::LocalStateForRead", accessor,
 		regexp.QuoteMeta("std::scoped_lock lock(localStateReadMutex_);"),
 		regexp.QuoteMeta("return localStateRead_;"))
@@ -352,13 +353,13 @@ func TestLocalStateReadHandleIsSetWithLocalState(t *testing.T) {
 	}
 
 	for _, read := range localStateReads {
-		body := definitionBody(t, "SdkHost.cpp", host, read.definition)
-		provideRequire(t, "SdkHost::"+read.name, body, "LocalStateForRead();")
+		body := DefinitionBody(t, "SdkHost.cpp", host, read.definition)
+		ProvideRequire(t, "SdkHost::"+read.name, body, "LocalStateForRead();")
 		quitForbid(t, "SdkHost::"+read.name, body, "a pass holds mutex_ through a whole bring-up", "mutex_", "localState_")
 	}
 
-	header := stripComments(readAppSource(t, "SdkHost.h"))
-	provideRequire(t, "SdkHost.h", header,
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
+	ProvideRequire(t, "SdkHost.h", header,
 		"mutable std::mutex localStateReadMutex_;",
 		"std::shared_ptr<const urnet::LocalState> localStateRead_;",
 		"void PublishLocalStateReadLocked();")

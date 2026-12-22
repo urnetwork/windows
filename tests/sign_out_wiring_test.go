@@ -36,7 +36,7 @@ func signOutRequireInOrder(t *testing.T, where, text string, patterns ...string)
 // credentials go before the service is asked, so an app ended while the pipe
 // waits is signed out on disk, and nothing in Logout starts anything.
 func TestSignOutWiringLogoutStopsAsQuitThenForgets(t *testing.T) {
-	host := sdkHostSource(t)
+	host := SdkHostSource(t)
 	logout := signOutSource(t, host)
 	signOutRequireInOrder(t, "SdkHost::Logout", logout,
 		regexp.QuoteMeta("std::scoped_lock lock(pendingMutex_);"),
@@ -50,7 +50,7 @@ func TestSignOutWiringLogoutStopsAsQuitThenForgets(t *testing.T) {
 		regexp.QuoteMeta("device_->close();"),
 		`TeardownSessionLocked\(\s*false\);`,
 		regexp.QuoteMeta("SetAuthState(AuthState::LoggedOut);"))
-	provideRequire(t, "SdkHost::Logout", logout,
+	ProvideRequire(t, "SdkHost::Logout", logout,
 		"if (delivery == signout::Delivery::Delivered) {", "ScheduleServiceRetry();")
 	quitForbid(t, "SdkHost::Logout", logout,
 		"signing out starts nothing, and stops through the obligation alone",
@@ -62,7 +62,7 @@ func TestSignOutWiringLogoutStopsAsQuitThenForgets(t *testing.T) {
 	// channel is dialled when it is down, stop_tunnel must answer, an older
 	// service's unknown stop_provider is done, and the logout names the space
 	// whose sdk state the service clears.
-	service := definitionBody(t, "SdkHost.cpp", host,
+	service := DefinitionBody(t, "SdkHost.cpp", host,
 		"signout::Service SdkHost::SignOutServiceLocked() {")
 	signOutRequireInOrder(t, "SdkHost::SignOutServiceLocked", service,
 		regexp.QuoteMeta("if (!service_.IsConnected()) service_.Connect();"),
@@ -77,8 +77,8 @@ func TestSignOutWiringLogoutStopsAsQuitThenForgets(t *testing.T) {
 		regexp.QuoteMeta("logout.network_space_json = networkSpace_->toJson();"),
 		regexp.QuoteMeta("const bool done = service_.Logout(logout);"),
 		regexp.QuoteMeta("return done;"))
-	client := stripComments(readAppSource(t, "ServiceClient.cpp"))
-	provideRequire(t, "ServiceClient.cpp", client,
+	client := StripComments(ReadAppSource(t, "ServiceClient.cpp"))
+	ProvideRequire(t, "ServiceClient.cpp", client,
 		"return CallStatus(proto::Request(proto::msg::kStopTunnel), answered);",
 		"pipe_.Call(proto::Request(proto::msg::kLogout, body));")
 }
@@ -86,8 +86,8 @@ func TestSignOutWiringLogoutStopsAsQuitThenForgets(t *testing.T) {
 // Every pass of the session worker delivers an owed sign-out before anything
 // else, and keeps the watchdog going while it stays owed.
 func TestSignOutWiringEveryPassDeliversFirst(t *testing.T) {
-	host := sdkHostSource(t)
-	worker := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SessionWorkerLoop() {")
+	host := SdkHostSource(t)
+	worker := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::SessionWorkerLoop() {")
 	provider := quitSourceFrom(t, "SdkHost::SessionWorkerLoop", worker,
 		"if (req.kind == ConnectKind::Provider) {", "continue;")
 	signOutRequireInOrder(t, "the provider pass", provider,
@@ -103,7 +103,7 @@ func TestSignOutWiringEveryPassDeliversFirst(t *testing.T) {
 		regexp.QuoteMeta("ok = BootstrapSession(req.reason, attachOnly);"),
 		regexp.QuoteMeta("if (!device_) ReconcileProviderLocked(req.reason);"))
 
-	settle := definitionBody(t, "SdkHost.cpp", host,
+	settle := DefinitionBody(t, "SdkHost.cpp", host,
 		"void SdkHost::SettleSignOutLocked(const char* reason) {")
 	signOutRequireInOrder(t, "SdkHost::SettleSignOutLocked", settle,
 		regexp.QuoteMeta("if (!signOut_.Owed()) return;"),
@@ -113,16 +113,16 @@ func TestSignOutWiringEveryPassDeliversFirst(t *testing.T) {
 		regexp.QuoteMeta("ScheduleServiceRetry();"))
 
 	// the launch reads what an earlier run left, before its first pass
-	initialize := definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::Initialize() {")
+	initialize := DefinitionBody(t, "SdkHost.cpp", host, "bool SdkHost::Initialize() {")
 	signOutRequireInOrder(t, "SdkHost::Initialize", initialize,
 		regexp.QuoteMeta("signOut_.Load();"), regexp.QuoteMeta(`EnsureSession("resume");`))
-	provideRequireOrder(t, "SdkHost::Initialize", initialize,
+	ProvideRequireOrder(t, "SdkHost::Initialize", initialize,
 		"signOut_.Load();", `RequestProviderReconcile("launch, signed out");`)
 
 	// an owed sign-out keeps the watchdog, signed in or not; signed out, it asks
 	// for a provider pass, which delivers it
-	watchdog := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::ServiceWatchdogLoop() {")
-	provideRequire(t, "SdkHost::ServiceWatchdogLoop", watchdog,
+	watchdog := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::ServiceWatchdogLoop() {")
+	ProvideRequire(t, "SdkHost::ServiceWatchdogLoop", watchdog,
 		"return !serviceRecoveryNeeded_.load(std::memory_order_acquire) && !signOut_.Owed();",
 		"return watchdogStop_ || idle();",
 		"if (watchdogStop_ || idle()) {",
@@ -133,8 +133,8 @@ func TestSignOutWiringEveryPassDeliversFirst(t *testing.T) {
 		`EnsureSession\("automatic service recovery",\s*true\);`,
 		regexp.QuoteMeta("} else {"),
 		regexp.QuoteMeta(`RequestProviderReconcile("automatic service recovery, sign-out owed");`))
-	header := stripComments(readAppSource(t, "SdkHost.h"))
-	provideRequire(t, "SdkHost.h", header, "signout::Obligation signOut_{SignOutMarker()};")
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
+	ProvideRequire(t, "SdkHost.h", header, "signout::Obligation signOut_{SignOutMarker()};")
 }
 
 // Nothing is adopted or started for a signed-out app, or while a sign-out is
@@ -143,8 +143,8 @@ func TestSignOutWiringEveryPassDeliversFirst(t *testing.T) {
 // out and starts nothing while owed. Both read loggedIn_, not only the stored
 // jwt, whose asynchronous logout may not have landed.
 func TestSignOutWiringNothingStartsWhileOwed(t *testing.T) {
-	host := sdkHostSource(t)
-	bootstrap := definitionBody(t, "SdkHost.cpp", host,
+	host := SdkHostSource(t)
+	bootstrap := DefinitionBody(t, "SdkHost.cpp", host,
 		"bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {")
 	signOutRequireInOrder(t, "SdkHost::BootstrapSession", bootstrap,
 		regexp.QuoteMeta("if (!loggedIn_.load(std::memory_order_acquire)) {"),
@@ -158,7 +158,7 @@ func TestSignOutWiringNothingStartsWhileOwed(t *testing.T) {
 		regexp.QuoteMeta("RpcSessionLoad loaded = LoadRpcSession();"),
 		regexp.QuoteMeta("proto::TunnelStatus st = service_.StartTunnel(cfg);"))
 
-	reconcile := definitionBody(t, "SdkHost.cpp", host,
+	reconcile := DefinitionBody(t, "SdkHost.cpp", host,
 		"void SdkHost::ReconcileProviderLocked(const char* reason) {")
 	signOutRequireInOrder(t, "SdkHost::ReconcileProviderLocked", reconcile,
 		regexp.QuoteMeta("const bool signedIn = loggedIn_.load(std::memory_order_acquire);"),
@@ -176,7 +176,7 @@ func TestSignOutWiringNothingStartsWhileOwed(t *testing.T) {
 // the sdk state of the account's space, which a restarted service imports from
 // the request. Not ok keeps the sign-out owed in the app.
 func TestSignOutWiringServiceForgetsTheAccount(t *testing.T) {
-	server := stripComments(readServiceSource(t, "ControlServer.cpp"))
+	server := StripComments(ReadServiceSource(t, "ControlServer.cpp"))
 	branch := quitSourceFrom(t, "ControlServer::Handle", server,
 		"type == proto::msg::kLogout", "} else if")
 	signOutRequireInOrder(t, "ControlServer's logout", branch,
@@ -186,7 +186,7 @@ func TestSignOutWiringServiceForgetsTheAccount(t *testing.T) {
 		regexp.QuoteMeta("PushState();"))
 
 	controller := tunnelControllerSource(t)
-	logout := definitionBody(t, "TunnelController.cpp", controller,
+	logout := DefinitionBody(t, "TunnelController.cpp", controller,
 		"bool TunnelController::Logout(const std::string& networkSpaceJson)")
 	signOutRequireInOrder(t, "TunnelController::Logout", logout,
 		regexp.QuoteMeta("if (!lock.try_lock_for(kStopLockBudget)) {"),
@@ -203,8 +203,8 @@ func TestSignOutWiringServiceForgetsTheAccount(t *testing.T) {
 			"a wedged connect then holds the control pipe")
 	}
 
-	protocol := stripComments(readCommonSource(t, "Protocol.h"))
-	provideRequire(t, "Protocol.h", protocol,
+	protocol := StripComments(readCommonSource(t, "Protocol.h"))
+	ProvideRequire(t, "Protocol.h", protocol,
 		"struct Logout {",
 		`j = {{"network_space_json", v.network_space_json}};`,
 		`if (auto it = j.find("network_space_json"); it != j.end() && it->is_string())`)
@@ -213,12 +213,12 @@ func TestSignOutWiringServiceForgetsTheAccount(t *testing.T) {
 // The marker that outlives the app is a file of its own in the app's storage,
 // read on launch, written when owed and removed when delivered.
 func TestSignOutWiringMarkerOutlivesTheApp(t *testing.T) {
-	paths := stripComments(readCommonSource(t, "Paths.cpp"))
-	marker := definitionBody(t, "Paths.cpp", paths, "std::filesystem::path SignOutOwedFile() {")
+	paths := StripComments(readCommonSource(t, "Paths.cpp"))
+	marker := DefinitionBody(t, "Paths.cpp", paths, "std::filesystem::path SignOutOwedFile() {")
 	signOutRequireInOrder(t, "SignOutOwedFile", marker, `StorageRoot\(\s*false\) / L"sign_out_owed"`)
-	host := sdkHostSource(t)
-	store := definitionBody(t, "SdkHost.cpp", host, "signout::Marker SdkHost::SignOutMarker() {")
-	provideRequire(t, "SdkHost::SignOutMarker", store,
+	host := SdkHostSource(t)
+	store := DefinitionBody(t, "SdkHost.cpp", host, "signout::Marker SdkHost::SignOutMarker() {")
+	ProvideRequire(t, "SdkHost::SignOutMarker", store,
 		"return std::filesystem::exists(SignOutOwedFile(), ec);",
 		"std::filesystem::remove(SignOutOwedFile(), ec);",
 		"std::ofstream file(SignOutOwedFile(), std::ios::trunc);")

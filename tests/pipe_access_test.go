@@ -12,85 +12,15 @@ import (
 	"testing"
 )
 
-// pipeTestProgram builds one of the control pipe's C++ specs against copies
-// of the production headers, each changed by its mutation when one is given.
-func pipeTestProgram(t *testing.T, harness string, headerMutations map[string]func(string) string,
-	extra ...string) string {
-	t.Helper()
-	compiler, err := exec.LookPath("c++")
-	if err != nil {
-		t.Fatal("pipe access tests require a C++20 compiler: ", err)
-	}
-	root := repositoryRoot(t)
-	includeDir := t.TempDir()
-	commonDir := filepath.Join(root, "app", "src", "Common")
-	for _, name := range []string{"PipeAccess.h", "PipeLines.h", "Protocol.h", "ProvideLifecycle.h"} {
-		source, err := os.ReadFile(filepath.Join(commonDir, name))
-		if err != nil {
-			t.Fatal(err)
-		}
-		content := string(source)
-		if change := headerMutations[name]; change != nil {
-			content = change(content)
-			if content == string(source) {
-				t.Fatalf("negative control did not change the production %s", name)
-			}
-		}
-		if err := os.WriteFile(filepath.Join(includeDir, name), []byte(content), 0600); err != nil {
-			t.Fatal(err)
-		}
-	}
-	program := filepath.Join(includeDir, strings.TrimSuffix(harness, ".cpp"))
-	args := append([]string{"-std=c++20", "-Wall", "-Wextra", "-Werror", "-I" + includeDir}, extra...)
-	args = append(args, filepath.Join(root, "app", "tools", harness), "-o", program)
-	if output, err := exec.Command(compiler, args...).CombinedOutput(); err != nil {
-		t.Fatalf("build %s: %v\n%s", harness, err, output)
-	}
-	return program
-}
-
-func pipeJsonFlags(t *testing.T) []string {
-	t.Helper()
-	jsonDir, found := jsonIncludeDir(repositoryRoot(t))
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
-	if jsonDir == "" {
-		return nil
-	}
-	return []string{"-isystem", jsonDir}
-}
-
-func requirePipeSpecFailure(t *testing.T, harness string, headerMutations map[string]func(string) string,
-	want string, extra ...string) {
-	t.Helper()
-	program := pipeTestProgram(t, harness, headerMutations, extra...)
-	output, err := exec.Command(program).CombinedOutput()
-	if err == nil || !strings.Contains(string(output), want) {
-		t.Fatalf("negative control was not detected (want %q): %v\n%s", want, err, output)
-	}
-}
-
 // Execute the admission spec (Common/PipeAccess.h): the service serves
 // LocalSystem, an elevated administrator and the interactive user it serves;
 // another Windows user, a service account, a batch or network logon and an
 // unidentified client are refused (security inbox 122, finding 1).
 func TestControlPipeAdmission(t *testing.T) {
-	program := pipeTestProgram(t, "pipe-access-tests.cpp", nil)
+	t.Parallel()
+	program := PipeTestProgram(t, "pipe-access-tests.cpp", nil)
 	if output, err := exec.Command(program).CombinedOutput(); err != nil {
 		t.Fatalf("pipe access: %v\n%s", err, output)
-	} else {
-		t.Logf("%s", output)
-	}
-}
-
-// Execute the connection spec (Common/PipeLines.h behind the gate): every verb
-// from a refused client, a read included, is answered with the refusal and
-// never reaches the handler; the controller is served every verb.
-func TestControlPipeRefusesEveryVerbFromAnotherUser(t *testing.T) {
-	program := pipeTestProgram(t, "pipe-lines-tests.cpp", nil, pipeJsonFlags(t)...)
-	if output, err := exec.Command(program).CombinedOutput(); err != nil {
-		t.Fatalf("pipe lines: %v\n%s", err, output)
 	} else {
 		t.Logf("%s", output)
 	}
@@ -99,32 +29,21 @@ func TestControlPipeRefusesEveryVerbFromAnotherUser(t *testing.T) {
 // The defect: the pipe served every connected client. Admit every identified
 // client again and the spec must fail on another user's session.
 func TestControlPipeAdmissionRejectsServingEveryUser(t *testing.T) {
-	requirePipeSpecFailure(t, "pipe-access-tests.cpp", map[string]func(string) string{
+	t.Parallel()
+	RequirePipeSpecFailure(t, "pipe-access-tests.cpp", map[string]func(string) string{
 		"PipeAccess.h": func(source string) string {
 			return strings.Replace(source,
 				"    return Admission::OtherUserInControl;\n  }",
 				"    return Admission::Controller;\n  }", 1)
 		},
 	}, "another user while the controller's session")
-	requirePipeSpecFailure(t, "pipe-access-tests.cpp", map[string]func(string) string{
+	RequirePipeSpecFailure(t, "pipe-access-tests.cpp", map[string]func(string) string{
 		"PipeAccess.h": func(source string) string {
 			return strings.Replace(source,
 				"if (!client.interactive || client.session_id == 0) return Admission::NotInteractive;",
 				"", 1)
 		},
 	}, "a service account")
-}
-
-// The defect at the connection: a handler reached before (or without) the
-// screen. Skip the screen and the proof of concept must reach the handler.
-func TestControlPipeLinesRejectsServingBeforeTheScreen(t *testing.T) {
-	requirePipeSpecFailure(t, "pipe-lines-tests.cpp", map[string]func(string) string{
-		"PipeLines.h": func(source string) string {
-			return strings.Replace(source,
-				"if (!pipeaccess::Admitted(admission)) {",
-				"if (false) {", 1)
-		},
-	}, "no request of the other user reached the handler", pipeJsonFlags(t)...)
 }
 
 // The pipe's DACL (PipeAccess.h kPipeSddl) opens it only to SYSTEM,
@@ -173,8 +92,8 @@ func TestControlPipeSddlOpensOnlyToInteractiveUsers(t *testing.T) {
 		}
 	}
 	// the one SDDL: PipeServer creates the pipe with it and has none of its own
-	pipe := stripComments(readCommonSource(t, "PipeServer.cpp"))
-	provideRequire(t, "PipeServer.cpp", pipe, "pipeaccess::kPipeSddl, SDDL_REVISION_1")
+	pipe := StripComments(readCommonSource(t, "PipeServer.cpp"))
+	ProvideRequire(t, "PipeServer.cpp", pipe, "pipeaccess::kPipeSddl, SDDL_REVISION_1")
 	requireNone(t, "PipeServer.cpp", pipe, `L"D:`, "kPipeSddl[]")
 }
 
@@ -185,20 +104,20 @@ func TestControlPipeSddlOpensOnlyToInteractiveUsers(t *testing.T) {
 // PipeLines' screen to the handler; events reach only an admitted client; and
 // a refusal is logged. ControlServer sets the admission before the pipe starts.
 func TestControlPipeServerScreensEveryClient(t *testing.T) {
-	pipe := stripComments(readCommonSource(t, "PipeServer.cpp"))
+	pipe := StripComments(readCommonSource(t, "PipeServer.cpp"))
 
-	asClient := definitionBody(t, "PipeServer.cpp", pipe,
+	asClient := DefinitionBody(t, "PipeServer.cpp", pipe,
 		"std::optional<pipeaccess::ClientIdentity> IdentityAsClient(HANDLE pipe)")
-	provideRequireOrder(t, "IdentityAsClient", asClient, "::ImpersonateNamedPipeClient(pipe)",
+	ProvideRequireOrder(t, "IdentityAsClient", asClient, "::ImpersonateNamedPipeClient(pipe)",
 		"::OpenThreadToken(")
-	provideRequireOrder(t, "IdentityAsClient", asClient, "::OpenThreadToken(",
+	ProvideRequireOrder(t, "IdentityAsClient", asClient, "::OpenThreadToken(",
 		"if (!::RevertToSelf()) std::terminate();")
-	provideRequireOrder(t, "IdentityAsClient", asClient, "if (!::RevertToSelf()) std::terminate();",
+	ProvideRequireOrder(t, "IdentityAsClient", asClient, "if (!::RevertToSelf()) std::terminate();",
 		"return IdentityOfToken(token.h);")
 
-	ofToken := definitionBody(t, "PipeServer.cpp", pipe,
+	ofToken := DefinitionBody(t, "PipeServer.cpp", pipe,
 		"std::optional<pipeaccess::ClientIdentity> IdentityOfToken(HANDLE token)")
-	provideRequire(t, "IdentityOfToken", ofToken,
+	ProvideRequire(t, "IdentityOfToken", ofToken,
 		"TokenInformation(token, TokenUser)",
 		"::GetTokenInformation(token, TokenSessionId,",
 		"TokenInformation(token, TokenGroups)",
@@ -208,14 +127,14 @@ func TestControlPipeServerScreensEveryClient(t *testing.T) {
 		"WinInteractiveSid",
 		"WinLocalSystemSid")
 
-	ofProcess := definitionBody(t, "PipeServer.cpp", pipe,
+	ofProcess := DefinitionBody(t, "PipeServer.cpp", pipe,
 		"std::optional<pipeaccess::ClientIdentity> IdentityOfProcess(HANDLE pipe)")
-	provideRequire(t, "IdentityOfProcess", ofProcess, "::GetNamedPipeClientProcessId(pipe, &pid)",
+	ProvideRequire(t, "IdentityOfProcess", ofProcess, "::GetNamedPipeClientProcessId(pipe, &pid)",
 		"::OpenProcessToken(process, TOKEN_QUERY, &token.h)")
 
-	accept := definitionBody(t, "PipeServer.cpp", pipe, "void PipeServer::AcceptLoop()")
-	provideRequireOrder(t, "AcceptLoop", accept, "IdentityOfProcess(pipe)", "ServeConnection(pipe);")
-	provideRequire(t, "AcceptLoop", accept, "admission_(*early,",
+	accept := DefinitionBody(t, "PipeServer.cpp", pipe, "void PipeServer::AcceptLoop()")
+	ProvideRequireOrder(t, "AcceptLoop", accept, "IdentityOfProcess(pipe)", "ServeConnection(pipe);")
+	ProvideRequire(t, "AcceptLoop", accept, "admission_(*early,",
 		"NoteRefusal(early->session_id, admission, \"at connect\");")
 	// the check at connect never binds; the first request's judgment does
 	if !regexp.MustCompile(`admission_\(\*early,\s*false\)`).MatchString(accept) {
@@ -225,11 +144,11 @@ func TestControlPipeServerScreensEveryClient(t *testing.T) {
 		t.Errorf("ServeConnection: the first request must be judged with binding")
 	}
 	early := sourceBetween(t, "AcceptLoop", accept, "IdentityOfProcess(pipe)", "ServeConnection(pipe);")
-	provideRequireOrder(t, "AcceptLoop's check at connect", early,
+	ProvideRequireOrder(t, "AcceptLoop's check at connect", early,
 		"if (!pipeaccess::Admitted(admission)) {", "continue;")
 
-	serve := definitionBody(t, "PipeServer.cpp", pipe, "void PipeServer::ServeConnection(void* pipeHandle)")
-	provideRequire(t, "ServeConnection", serve,
+	serve := DefinitionBody(t, "PipeServer.cpp", pipe, "void PipeServer::ServeConnection(void* pipeHandle)")
+	ProvideRequire(t, "ServeConnection", serve,
 		"PipeLines lines(",
 		"IdentityAsClient(pipe)",
 		"admission_(*client,",
@@ -242,29 +161,29 @@ func TestControlPipeServerScreensEveryClient(t *testing.T) {
 			"through its screen", n)
 	}
 
-	push := definitionBody(t, "PipeServer.cpp", pipe, "void PipeServer::PushEvent(const nlohmann::json& event)")
-	provideRequire(t, "PushEvent", push, "if (!activePipe_ || !admitted_) return;")
+	push := DefinitionBody(t, "PipeServer.cpp", pipe, "void PipeServer::PushEvent(const nlohmann::json& event)")
+	ProvideRequire(t, "PushEvent", push, "if (!activePipe_ || !admitted_) return;")
 
-	lines := stripComments(readCommonSource(t, "PipeLines.h"))
-	answer := definitionBody(t, "PipeLines.h", lines, "std::string Answer(const std::string& line)")
-	provideRequireOrder(t, "PipeLines::Answer", answer, "admission = screen_();",
+	lines := StripComments(readCommonSource(t, "PipeLines.h"))
+	answer := DefinitionBody(t, "PipeLines.h", lines, "std::string Answer(const std::string& line)")
+	ProvideRequireOrder(t, "PipeLines::Answer", answer, "admission = screen_();",
 		"handler_(request)")
-	provideRequireOrder(t, "PipeLines::Answer", answer, "if (!pipeaccess::Admitted(admission)) {",
+	ProvideRequireOrder(t, "PipeLines::Answer", answer, "if (!pipeaccess::Admitted(admission)) {",
 		"handler_(request)")
 	if n := strings.Count(lines, "handler_(request)"); n != 1 {
 		t.Errorf("PipeLines.h calls the handler %d times; want once, behind the screen", n)
 	}
 
-	server := stripComments(readServiceSource(t, "ControlServer.cpp"))
-	start := definitionBody(t, "ControlServer.cpp", server, "bool ControlServer::Start()")
-	provideRequireOrder(t, "ControlServer::Start", start, "pipe_.SetAdmission(", "pipe_.Start(")
-	provideRequire(t, "ControlServer::Start", start,
+	server := StripComments(ReadServiceSource(t, "ControlServer.cpp"))
+	start := DefinitionBody(t, "ControlServer.cpp", server, "bool ControlServer::Start()")
+	ProvideRequireOrder(t, "ControlServer::Start", start, "pipe_.SetAdmission(", "pipe_.Start(")
+	ProvideRequire(t, "ControlServer::Start", start,
 		"if (!bind) return gate_.Check(client, activity);",
 		"gate_.Admit(client, activity)",
 		"return Handle(req);")
-	activity := definitionBody(t, "ControlServer.cpp", server,
+	activity := DefinitionBody(t, "ControlServer.cpp", server,
 		"pipeaccess::ServiceActivity ControlServer::Activity()")
-	provideRequire(t, "ControlServer::Activity", activity,
+	ProvideRequire(t, "ControlServer::Activity", activity,
 		"proto::ProviderFactsFrom(status,",
 		"activity.tunnel_session = facts.tunnelSession || status.routes_installed;",
 		"activity.provider_running = facts.providerRunning;",
@@ -284,7 +203,7 @@ func TestControlPipeSpecCoversEveryAppVerb(t *testing.T) {
 	if start < 0 || end < start {
 		t.Fatal("Protocol.h no longer has its msg namespace; update this contract")
 	}
-	spec, err := os.ReadFile(filepath.Join(repositoryRoot(t), "app", "tools", "pipe-lines-tests.cpp"))
+	spec, err := os.ReadFile(filepath.Join(RepositoryRoot(t), "app", "tools", "pipe-lines-tests.cpp"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -3,14 +3,9 @@
 package tests
 
 import (
-	"context"
-	"os"
-	"os/exec"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
-	"time"
 )
 
 // The UI thread's file work and lock waits the owner asked fixed (2026-12-06,
@@ -253,41 +248,6 @@ bool Answers(const char* name, const std::function<bool()>& call, const char* wh
 }
 `
 
-// builds a fixture and runs it; the error is the program's. the context bound
-// only ends a run that hangs
-func runUiWaitFixture(t *testing.T, name, source string, extra ...string) (string, error) {
-	t.Helper()
-	compiler, err := exec.LookPath("c++")
-	if err != nil {
-		t.Fatal("ui thread tests require a C++20 compiler: ", err)
-	}
-	dir := t.TempDir()
-	cpp := filepath.Join(dir, name+".cpp")
-	program := filepath.Join(dir, name)
-	if err := os.WriteFile(cpp, []byte(source), 0600); err != nil {
-		t.Fatal(err)
-	}
-	root := repositoryRoot(t)
-	args := []string{"-std=c++20", "-pthread", "-Wall", "-Wextra", "-Werror",
-		"-I", filepath.Join(root, "app", "src", "App"), "-I", filepath.Join(root, "app", "src", "Common")}
-	args = append(args, extra...)
-	args = append(args, cpp, "-o", program)
-	if output, err := exec.Command(compiler, args...).CombinedOutput(); err != nil {
-		t.Fatalf("build %s: %v\n%s", name, err, output)
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
-	defer cancel()
-	output, err := exec.CommandContext(ctx, program).CombinedOutput()
-	return string(output), err
-}
-
-func fillFixture(fixture string, parts map[string]string) string {
-	for placeholder, text := range parts {
-		fixture = strings.Replace(fixture, placeholder, text, 1)
-	}
-	return fixture
-}
-
 // ---- the saved settings the pages read ------------------------------------
 
 var storedSettingsGetters = []uiWaitPart{
@@ -384,6 +344,10 @@ struct BlockActionOverride {
   std::optional<Route> RouteOverride;
 };
 using BlockActionOverrideList = std::vector<BlockActionOverride>;
+// the sdk's reading of a rule's mode (SplitRuleModeOf), for an app rule
+inline std::string splitRuleModeOf(const BlockActionOverride& over) {
+  return over.RouteOverride && over.RouteOverride->Local ? "bypass" : "include";
+}
 struct ConnectLocationId {
   std::optional<std::string> client_id;
   std::optional<std::string> location_id;
@@ -600,7 +564,7 @@ int main() {
          [&host] {
            const std::vector<AppRule> rules = host.CurrentAppRules();
            return rules.size() == 1 && rules[0].imagePath == "C:\\Example\\example.exe" &&
-                  !rules[0].includeInTunnel;
+                  rules[0].mode == "bypass";
          }},
         {"FavoriteLocations",
          [&host] {
@@ -773,8 +737,8 @@ type storedSettingsSources struct {
 
 func readStoredSettingsSources(t *testing.T) storedSettingsSources {
 	t.Helper()
-	header := stripComments(readAppSource(t, "SdkHost.h"))
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	sources := storedSettingsSources{parts: map[string]string{}}
 	declarations := []string{}
 	declare := func(part uiWaitPart) {
@@ -793,16 +757,16 @@ func readStoredSettingsSources(t *testing.T) storedSettingsSources {
 		types = append(types, found)
 	}
 	sources.parts["/*types*/"] = strings.Join(types, "\n")
-	free := []string{definitionBody(t, "SdkHost.cpp", host, "PerformanceSettings PerformanceSettingsFrom(")}
+	free := []string{DefinitionBody(t, "SdkHost.cpp", host, "PerformanceSettings PerformanceSettingsFrom(")}
 	if strings.Contains(host, samePlacesSignature) {
-		free = append(free, definitionBody(t, "SdkHost.cpp", host, samePlacesSignature))
+		free = append(free, DefinitionBody(t, "SdkHost.cpp", host, samePlacesSignature))
 	}
 	sources.parts["/*free*/"] = strings.Join(free, "\n")
 	declare(storedSettingsUsed)
-	sources.used = append(sources.used, definitionBody(t, "SdkHost.cpp", host, storedSettingsUsed.definition))
+	sources.used = append(sources.used, DefinitionBody(t, "SdkHost.cpp", host, storedSettingsUsed.definition))
 	for _, part := range storedSettingsGetters {
 		declare(part)
-		sources.calls = append(sources.calls, definitionBody(t, "SdkHost.cpp", host, part.definition))
+		sources.calls = append(sources.calls, DefinitionBody(t, "SdkHost.cpp", host, part.definition))
 	}
 	sources.reader = storedSettingsReader[len(storedSettingsReader)-1].declaration.MatchString(header)
 	members := []string{}
@@ -814,7 +778,7 @@ func readStoredSettingsSources(t *testing.T) storedSettingsSources {
 		}
 		for _, part := range storedSettingsReader {
 			declare(part)
-			sources.used = append(sources.used, definitionBody(t, "SdkHost.cpp", host, part.definition))
+			sources.used = append(sources.used, DefinitionBody(t, "SdkHost.cpp", host, part.definition))
 		}
 		members = storedSettingsMembers.FindAllString(header, -1)
 		for _, want := range []string{"storedSettingsMutex_", "storedSettings_", "storedSettingsBegun_",
@@ -828,7 +792,7 @@ func readStoredSettingsSources(t *testing.T) storedSettingsSources {
 	if sources.notice {
 		for _, part := range exitLocationSetters {
 			declare(part)
-			sources.setters = append(sources.setters, definitionBody(t, "SdkHost.cpp", host, part.definition))
+			sources.setters = append(sources.setters, DefinitionBody(t, "SdkHost.cpp", host, part.definition))
 		}
 		if !regexp.MustCompile(`\bonExitLocationPreferences_\b`).MatchString(strings.Join(members, "\n")) {
 			t.Fatal("SdkHost.h declares SetExitLocationPreferencesHandler but not onExitLocationPreferences_")
@@ -860,10 +824,11 @@ func runStoredSettingsWith(t *testing.T, sources storedSettingsSources, used, ca
 	if sources.notice {
 		parts["/*setters*/"] = exitLocationSetterPhases
 	}
-	return runUiWaitFixture(t, "stored-settings", fillFixture(storedSettingsFixture, parts))
+	return RunUiWaitFixture(t, "stored-settings", FillFixture(storedSettingsFixture, parts))
 }
 
 func TestStoredSettingsReadsDoNotWaitOnTheDisk(t *testing.T) {
+	t.Parallel()
 	sources := readStoredSettingsSources(t)
 	if !sources.reader {
 		t.Error("SdkHost.h does not declare ReadStoredSettings: the pages' saved settings have no reader off the UI thread")
@@ -895,7 +860,7 @@ func TestStoredSettingsReadsDoNotWaitOnTheDisk(t *testing.T) {
 			"    if (auto list = localState->getBlockActionOverrides()) {\n" +
 			"      for (const auto& over : *list) {\n" +
 			"        if (!over.AppIds || over.AppIds->empty()) continue;\n" +
-			"        rules.push_back(AppRule{over.AppIds->front(), !(over.RouteOverride && over.RouteOverride->Local)});\n" +
+			"        rules.push_back(AppRule{over.AppIds->front(), urnet::splitRuleModeOf(over)});\n" +
 			"      }\n    }\n  }\n  return rules;\n}\n",
 		"FavoriteLocations": "std::vector<urnet::ConnectLocation> SdkHost::FavoriteLocations() {\n" +
 			"  if (localState_) {\n    if (auto favorites = localState_->getFavoriteLocations()) return *favorites;\n  }\n" +
@@ -1083,8 +1048,9 @@ int main() {
 `
 
 func TestConfirmInstantAccountDoesNotWaitOnTheBringUp(t *testing.T) {
-	header := stripComments(readAppSource(t, "SdkHost.h"))
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	t.Parallel()
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	declarations, definitions := []string{}, []string{}
 	for _, part := range confirmInstantParts {
 		declaration := part.declaration.FindString(header)
@@ -1092,10 +1058,10 @@ func TestConfirmInstantAccountDoesNotWaitOnTheBringUp(t *testing.T) {
 			t.Fatalf("SdkHost.h no longer declares %s", part.name)
 		}
 		declarations = append(declarations, "  "+declaration)
-		definitions = append(definitions, definitionBody(t, "SdkHost.cpp", host, part.definition))
+		definitions = append(definitions, DefinitionBody(t, "SdkHost.cpp", host, part.definition))
 	}
 	run := func(definitions []string) (string, error) {
-		return runUiWaitFixture(t, "confirm-instant", fillFixture(confirmInstantFixture, map[string]string{
+		return RunUiWaitFixture(t, "confirm-instant", FillFixture(confirmInstantFixture, map[string]string{
 			"/*declarations*/": strings.Join(declarations, "\n"), "/*definitions*/": strings.Join(definitions, "\n")}))
 	}
 	output, err := run(definitions)
@@ -1310,28 +1276,29 @@ int main() {
 `
 
 func TestAppPrefsWorkIsOffTheUiThread(t *testing.T) {
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
-	noteConnected := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::NoteConnected() {")
-	output, err := runUiWaitFixture(t, "note-connected",
-		fillFixture(noteConnectedFixture, map[string]string{"/*definitions*/": noteConnected}))
+	t.Parallel()
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	noteConnected := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::NoteConnected() {")
+	output, err := RunUiWaitFixture(t, "note-connected",
+		FillFixture(noteConnectedFixture, map[string]string{"/*definitions*/": noteConnected}))
 	if err != nil {
 		t.Errorf("MainWindow::NoteConnected: %v\n%s", err, output)
 	} else {
 		t.Logf("%s", output)
 	}
 
-	balance := stripComments(readAppSource(t, "SubscriptionBalance.cpp"))
-	celebrate := definitionBody(t, "SubscriptionBalance.cpp", balance,
+	balance := StripComments(ReadAppSource(t, "SubscriptionBalance.cpp"))
+	celebrate := DefinitionBody(t, "SubscriptionBalance.cpp", balance,
 		"void SubscriptionBalanceStore::MaybeCelebrateReferrals(std::string const& code,")
 	celebration := regexp.MustCompile(`(?s)\nstruct ReferralCelebration \{.*?\n\};`).FindString(
-		stripComments(readAppSource(t, "SubscriptionBalance.h")))
+		StripComments(ReadAppSource(t, "SubscriptionBalance.h")))
 	if celebration == "" {
 		t.Fatal("SubscriptionBalance.h no longer declares struct ReferralCelebration")
 	}
 	// the sign-out the second count meets: after its count was taken off the ui
 	// thread, before its answer lands there (a celebration answers through the
 	// queue, which the test runs after this)
-	output, err = runUiWaitFixture(t, "celebrate-referrals", fillFixture(celebrateReferralsFixture, map[string]string{
+	output, err = RunUiWaitFixture(t, "celebrate-referrals", FillFixture(celebrateReferralsFixture, map[string]string{
 		"/*types*/": celebration, "/*definitions*/": celebrate, "/*signout*/": "  ++store.generation_;"}),
 		// the store's code argument is not read there (nor before)
 		"-Wno-unused-parameter")
@@ -1347,172 +1314,11 @@ func TestAppPrefsWorkIsOffTheUiThread(t *testing.T) {
 	if unchecked == celebrate {
 		t.Fatal("MaybeCelebrateReferrals no longer checks its session where its celebration lands: update this control")
 	}
-	output, err = runUiWaitFixture(t, "celebrate-referrals", fillFixture(celebrateReferralsFixture, map[string]string{
+	output, err = RunUiWaitFixture(t, "celebrate-referrals", FillFixture(celebrateReferralsFixture, map[string]string{
 		"/*types*/": celebration, "/*definitions*/": unchecked, "/*signout*/": "  ++store.generation_;"}),
 		"-Wno-unused-parameter")
 	if err == nil || !strings.Contains(output, "the celebrations were: [3] [4], not [3]") {
 		t.Errorf("a celebration of an ended session was not caught: %v\n%s", err, output)
-	}
-}
-
-// ---- the app preferences' lock ---------------------------------------------
-
-// A save is held between its read and its write (its second ask for the file:
-// a barrier), and another save starts: it must wait for the first, not read the
-// file meanwhile, and both keys must be kept.
-const appPrefsLockFixture = `#include <condition_variable>
-#include <chrono>
-#include <cstdio>
-#include <filesystem>
-#include <fstream>
-#include <mutex>
-#include <string>
-#include <thread>
-
-#include <nlohmann/json.hpp>
-
-namespace urnw {
-// the preferences file and what the threads asking for it do
-struct PrefsFile {
-  std::filesystem::path path;
-  std::mutex lock;
-  std::condition_variable changed;
-  std::thread::id first;  // the save held between its read and its write
-  int firstAsks = 0;
-  bool firstHeld = false;
-  bool released = false;
-  bool otherRead = false;      // another thread asked for the file meanwhile
-  int lockWaiting = 0;         // threads waiting on the preferences' lock
-};
-PrefsFile file;
-
-std::filesystem::path AppPrefsFile() {
-  std::unique_lock<std::mutex> guard(file.lock);
-  if (std::this_thread::get_id() == file.first) {
-    if (++file.firstAsks == 2) {
-      file.firstHeld = true;
-      file.changed.notify_all();
-      file.changed.wait(guard, [] { return file.released; });
-      file.firstHeld = false;
-    }
-  } else if (file.firstHeld) {
-    file.otherRead = true;
-    file.changed.notify_all();
-  }
-  return file.path;
-}
-
-// the preferences' lock, telling a wait
-struct WatchedLock {
-  std::mutex held;
-  void lock() {
-    if (held.try_lock()) return;
-    {
-      std::lock_guard<std::mutex> guard(file.lock);
-      ++file.lockWaiting;
-    }
-    file.changed.notify_all();
-    held.lock();
-    std::lock_guard<std::mutex> guard(file.lock);
-    --file.lockWaiting;
-  }
-  void unlock() { held.unlock(); }
-};
-WatchedLock& AppPrefsLock() {
-  static WatchedLock lock;
-  return lock;
-}
-
-/*definitions*/
-}  // namespace urnw
-
-int main(int, char** argv) {
-  urnw::file.path = argv[0] + std::string(".json");
-  std::filesystem::remove(urnw::file.path);
-  int failures = 0;
-  std::thread first([] {
-    {
-      std::lock_guard<std::mutex> guard(urnw::file.lock);
-      urnw::file.first = std::this_thread::get_id();
-    }
-    urnw::SaveAppPref("first", 1);
-  });
-  {
-    std::unique_lock<std::mutex> guard(urnw::file.lock);
-    if (!urnw::file.changed.wait_for(guard, std::chrono::seconds(30), [] { return urnw::file.firstHeld; })) {
-      std::printf("the first save never reached its write in 30 s\n");
-      return 1;
-    }
-  }
-  std::thread second([] { urnw::SaveAppPref("second", 2); });
-  {
-    std::unique_lock<std::mutex> guard(urnw::file.lock);
-    urnw::file.changed.wait_for(guard, std::chrono::seconds(30),
-                                [] { return urnw::file.otherRead || 0 < urnw::file.lockWaiting; });
-    if (urnw::file.otherRead) {
-      std::printf("a save read the preferences while another save was between its read and its write\n");
-      ++failures;
-    } else if (urnw::file.lockWaiting == 0) {
-      std::printf("the second save neither waited nor read in 30 s\n");
-      ++failures;
-    } else {
-      std::printf("a save waits for the save between its read and its write\n");
-    }
-    urnw::file.released = true;
-  }
-  urnw::file.changed.notify_all();
-  first.join();
-  second.join();
-  const nlohmann::json kept = nlohmann::json::parse(std::ifstream(urnw::file.path));
-  if (!kept.contains("first") || !kept.contains("second")) {
-    std::printf("a save lost another save's key: %s\n", kept.dump().c_str());
-    ++failures;
-  }
-  std::filesystem::remove(urnw::file.path);
-  return failures == 0 ? 0 : 1;
-}
-`
-
-func TestAppPrefsSavesDoNotLoseEachOther(t *testing.T) {
-	root := repositoryRoot(t)
-	jsonDir, found := jsonIncludeDir(root)
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
-	data, err := os.ReadFile(filepath.Join(root, "app", "src", "Common", "Paths.cpp"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	paths := stripComments(string(data))
-	definitions := []string{}
-	if strings.Contains(paths, "nlohmann::json ReadAppPrefsWithLock() {") {
-		definitions = append(definitions, definitionBody(t, "Paths.cpp", paths, "nlohmann::json ReadAppPrefsWithLock() {"))
-	}
-	for _, signature := range []string{"nlohmann::json LoadAppPrefs() {", "void SaveAppPref(const char* key, const nlohmann::json& value) {"} {
-		definitions = append(definitions, definitionBody(t, "Paths.cpp", paths, signature))
-	}
-	extra := []string{}
-	if jsonDir != "" {
-		extra = append(extra, "-isystem", jsonDir)
-	}
-	run := func(definitions []string) (string, error) {
-		return runUiWaitFixture(t, "app-prefs-lock",
-			fillFixture(appPrefsLockFixture, map[string]string{"/*definitions*/": strings.Join(definitions, "\n")}), extra...)
-	}
-	output, err := run(definitions)
-	if err != nil {
-		t.Fatalf("the app preferences' saves: %v\n%s", err, output)
-	}
-	t.Logf("%s", output)
-
-	// the control: the saves without the lock are caught losing a key
-	unlocked := []string{}
-	for _, definition := range definitions {
-		unlocked = append(unlocked, strings.ReplaceAll(definition, "std::scoped_lock lock(AppPrefsLock());", ""))
-	}
-	output, err = run(unlocked)
-	if err == nil || !strings.Contains(output, "a save read the preferences while another save was between its read and its write") {
-		t.Errorf("saves without the lock were not caught: %v\n%s", err, output)
 	}
 }
 
@@ -1657,18 +1463,19 @@ const keyRevealSteps = `  for (const char* step : {"keep", "delete"}) {
 `
 
 func TestBittensorKeyStoreReadsAreOffTheUiThread(t *testing.T) {
-	sheets := stripComments(readAppSource(t, "BittensorKeySheets.cpp"))
-	header := stripComments(readAppSource(t, "BittensorKeySheets.h"))
-	reveal := definitionBody(t, "BittensorKeySheets.cpp", sheets, "winrt::fire_and_forget BittensorKeySheet::TapToReveal(")
+	t.Parallel()
+	sheets := StripComments(ReadAppSource(t, "BittensorKeySheets.cpp"))
+	header := StripComments(ReadAppSource(t, "BittensorKeySheets.h"))
+	reveal := DefinitionBody(t, "BittensorKeySheets.cpp", sheets, "winrt::fire_and_forget BittensorKeySheet::TapToReveal(")
 	parts := map[string]string{"/*declarations*/": "", "/*definitions*/": reveal, "/*steps*/": "", "/*want*/": `"reveal"`}
 	step := regexp.MustCompile(`void StepOffUi\([^;{]*;`).FindString(header)
 	if step != "" {
 		parts["/*declarations*/"] = "  " + step
-		parts["/*definitions*/"] = reveal + "\n" + definitionBody(t, "BittensorKeySheets.cpp", sheets, "void BittensorKeySheet::StepOffUi(")
+		parts["/*definitions*/"] = reveal + "\n" + DefinitionBody(t, "BittensorKeySheets.cpp", sheets, "void BittensorKeySheet::StepOffUi(")
 		parts["/*steps*/"] = keyRevealSteps
 		parts["/*want*/"] = `"reveal", "keep", "delete"`
 	}
-	output, err := runUiWaitFixture(t, "key-reveal", fillFixture(keyRevealFixture, parts))
+	output, err := RunUiWaitFixture(t, "key-reveal", FillFixture(keyRevealFixture, parts))
 	if err != nil {
 		t.Fatalf("the key sheet's store reads: %v\n%s", err, output)
 	}
@@ -1679,11 +1486,11 @@ func TestBittensorKeyStoreReadsAreOffTheUiThread(t *testing.T) {
 
 	// the keep's and the delete's buttons take their steps that way too, and
 	// nothing on the sheet calls the flow's store reads itself
-	main := definitionBody(t, "BittensorKeySheets.cpp", sheets, "void BittensorKeySheet::BuildMain(")
-	provideRequire(t, "BittensorKeySheet::BuildMain", main,
+	main := DefinitionBody(t, "BittensorKeySheets.cpp", sheets, "void BittensorKeySheet::BuildMain(")
+	ProvideRequire(t, "BittensorKeySheet::BuildMain", main,
 		`self->StepOffUi("keep", [](urnet::BittensorLocalKeyFlow& flow) { flow.confirmKeep(); });`)
-	explained := definitionBody(t, "BittensorKeySheets.cpp", sheets, "void BittensorKeySheet::BuildDeleteExplained(")
-	provideRequire(t, "BittensorKeySheet::BuildDeleteExplained", explained,
+	explained := DefinitionBody(t, "BittensorKeySheets.cpp", sheets, "void BittensorKeySheet::BuildDeleteExplained(")
+	ProvideRequire(t, "BittensorKeySheet::BuildDeleteExplained", explained,
 		`self->StepOffUi("delete", [](urnet::BittensorLocalKeyFlow& flow) { flow.confirmDelete(); });`)
 	for _, read := range []string{"flow_->reveal(", "flow_->confirmKeep(", "flow_->confirmDelete("} {
 		if strings.Contains(sheets, read) {
@@ -1699,8 +1506,8 @@ func TestBittensorKeyStoreReadsAreOffTheUiThread(t *testing.T) {
 	if inline == reveal {
 		t.Fatal("TapToReveal no longer hands its reveal to StepOffUi: update this control")
 	}
-	parts["/*definitions*/"] = inline + "\n" + definitionBody(t, "BittensorKeySheets.cpp", sheets, "void BittensorKeySheet::StepOffUi(")
-	output, err = runUiWaitFixture(t, "key-reveal", fillFixture(keyRevealFixture, parts))
+	parts["/*definitions*/"] = inline + "\n" + DefinitionBody(t, "BittensorKeySheets.cpp", sheets, "void BittensorKeySheet::StepOffUi(")
+	output, err = RunUiWaitFixture(t, "key-reveal", FillFixture(keyRevealFixture, parts))
 	if err == nil || !strings.Contains(output, "BittensorKeySheet::TapToReveal: waits on the disk while the key store's read is held") {
 		t.Errorf("a reveal on the ui thread was not caught: %v\n%s", err, output)
 	}
@@ -1716,14 +1523,14 @@ func TestBittensorKeyStoreReadsAreOffTheUiThread(t *testing.T) {
 // the excluded places redraw when a read changes them; and the balance store
 // hands its plan response to the re-engagement's file off the UI thread.
 func TestUiThreadFileWorkWiring(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
-	body := func(signature string) string { return definitionBody(t, "SdkHost.cpp", host, signature) }
+	t.Parallel()
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
+	body := func(signature string) string { return DefinitionBody(t, "SdkHost.cpp", host, signature) }
 	quote := regexp.QuoteMeta
 	for _, write := range []struct{ signature, written string }{
 		{"void SdkHost::SetKillSwitch(", "if (localState_) localState_->setRouteLocal(!on);"},
 		{"void SdkHost::SetProvideControlMode(", "if (localState_) localState_->setProvideControlMode(mode);"},
-		{"void SdkHost::SetAppRule(", "localState_->setBlockActionOverrides(list);"},
-		{"void SdkHost::RemoveAppRule(", "localState_->setBlockActionOverrides(list);"},
+		{"void SdkHost::SetAppMode(", "controller->setAppMode(imagePath, mode);"},
 	} {
 		quitRequireSequence(t, write.signature, body(write.signature),
 			quote("PostWrite("), quote(write.written), quote("ReadStoredSettings();"))
@@ -1752,8 +1559,8 @@ func TestUiThreadFileWorkWiring(t *testing.T) {
 		quitForbid(t, getter.definition, read, "the sdk reads the saved settings from their files",
 			"localState_", "LocalStateForRead", "localState->")
 	}
-	header := stripComments(readAppSource(t, "SdkHost.h"))
-	provideRequire(t, "SdkHost.h", header,
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
+	ProvideRequire(t, "SdkHost.h", header,
 		"CoalescedWorker storedSettingsReader_{[this] { ReadStoredSettings(); }};", "OrderedWorker fileWorker_;")
 	// the file worker before the write worker: an excluded place's change,
 	// posted from a file job, still reaches the connection
@@ -1762,7 +1569,7 @@ func TestUiThreadFileWorkWiring(t *testing.T) {
 			quote("storedSettingsReader_.Stop();"), quote("fileWorker_.Stop();"), quote("writer_.Stop();"),
 			quote("std::scoped_lock lock(mutex_);"))
 	}
-	provideRequire(t, "SdkHost::PostFileWork", body("void SdkHost::PostFileWork("), "fileWorker_.Post(std::move(job))")
+	ProvideRequire(t, "SdkHost::PostFileWork", body("void SdkHost::PostFileWork("), "fileWorker_.Post(std::move(job))")
 
 	for _, write := range []struct{ signature, written string }{
 		{"void SdkHost::SetFavoriteLocation(", "localState->addFavoriteLocation(location);"},
@@ -1778,23 +1585,23 @@ func TestUiThreadFileWorkWiring(t *testing.T) {
 	quitRequireSequence(t, "SdkHost::PublishStoredSettings", body("void SdkHost::PublishStoredSettings("),
 		quote("std::function<void()> changed;"), quote("changed = onExitLocationPreferences_;"),
 		quote("std::swap(storedSettings_, read);"), `\}\s*if \(changed\) changed\(\);`)
-	connect := stripComments(readAppSource(t, "ConnectPage.cpp"))
-	feeds := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::WireDrawerFeeds() {")
+	connect := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
+	feeds := DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::WireDrawerFeeds() {")
 	quitRequireSequence(t, "ConnectPage::WireDrawerFeeds's SetExitLocationPreferencesHandler",
 		handlerSource(t, "ConnectPage::WireDrawerFeeds", feeds, "sdk.SetExitLocationPreferencesHandler([queue, weak] {"),
 		quote("queue.TryEnqueue([weak] {"), quote("page.ApplyFavoriteStar();"),
 		quote("page.locationSheet_->Update(page.locationsSnapshot_, page.peers_);"))
-	toggle := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ToggleFavorite() {")
-	provideRequire(t, "ConnectPage::ToggleFavorite", toggle,
+	toggle := DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ToggleFavorite() {")
+	ProvideRequire(t, "ConnectPage::ToggleFavorite", toggle,
 		"Sdk().SetFavoriteLocation(*starLocation_, !favoriteShown_, nullptr);")
 	quitForbid(t, "ConnectPage::ToggleFavorite", toggle, "the star follows the read after the write", "ApplyFavoriteStar")
-	sheets := stripComments(readAppSource(t, "SettingsSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "SettingsSheets.cpp"))
 	quitRequireSequence(t, "ExcludedExitLocationsSheet::SetExcluded",
-		definitionBody(t, "SettingsSheets.cpp", sheets, "void ExcludedExitLocationsSheet::SetExcluded("),
+		DefinitionBody(t, "SettingsSheets.cpp", sheets, "void ExcludedExitLocationsSheet::SetExcluded("),
 		quote("sdk_.SetExcludedExitLocation(location, excluded, [queue, weak] {"), quote("queue.TryEnqueue([weak] {"),
 		quote("self->RenderExcluded();"), quote("self->RenderResults();"))
 	// nothing else reads or writes them through a LocalState
-	app := stripComments(strings.Join(appSourceFilesList(t), "\n"))
+	app := StripComments(strings.Join(appSourceFilesList(t), "\n"))
 	for _, call := range []string{"getFavoriteLocations(", "getExcludedExitLocations(", "addFavoriteLocation(",
 		"removeFavoriteLocation(", "addExcludedExitLocation(", "removeExcludedExitLocation("} {
 		if count := strings.Count(app, call); count != 1 {
@@ -1803,13 +1610,13 @@ func TestUiThreadFileWorkWiring(t *testing.T) {
 		}
 	}
 
-	balance := stripComments(readAppSource(t, "SubscriptionBalance.cpp"))
-	apply := definitionBody(t, "SubscriptionBalance.cpp", balance,
+	balance := StripComments(ReadAppSource(t, "SubscriptionBalance.cpp"))
+	apply := DefinitionBody(t, "SubscriptionBalance.cpp", balance,
 		"void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& result) {")
 	quitRequireSequence(t, "SubscriptionBalanceStore::Apply", apply,
 		quote(`sdk_.PostFileWork("the re-engagement plan", [reengage = std::move(reengage), result] {`),
 		quote("reengage->SetPlan(result);"))
-	if count := strings.Count(stripComments(strings.Join(appSourceFilesList(t), "\n")), "->SetPlan("); count != 1 {
+	if count := strings.Count(StripComments(strings.Join(appSourceFilesList(t), "\n")), "->SetPlan("); count != 1 {
 		t.Errorf("the app hands a plan response to the re-engagement %d times; the balance store's file job alone does", count)
 	}
 }

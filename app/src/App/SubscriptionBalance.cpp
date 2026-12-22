@@ -840,15 +840,18 @@ void SubscriptionBalanceStore::MaybeCelebrateReferrals(std::string const& code,
 }
 
 void SubscriptionBalanceStore::ApplyOffer(urnet::OnboardingOffer const& offer) {
-  OfferView& view = snapshot_.offer;
+  // this offer's numbers alone: none of an earlier answer's, and no default
+  // (OfferView has none); a regular price the server left out is the tier's
+  OfferView view;
   view.active = offer.state == "active";
-  if (0 < offer.percent_off) view.percentOff = offer.percent_off;
-  if (0 < offer.months_free) view.monthsFree = offer.months_free;
-  if (0 < offer.regular_year_usd) view.regularYear = offer.regular_year_usd;
+  view.percentOff = offer.percent_off;
+  view.monthsFree = offer.months_free;
+  view.regularYear = 0 < offer.regular_year_usd ? offer.regular_year_usd : snapshot_.tier.yearly;
   view.firstYear = 0 < offer.first_year_usd ? offer.first_year_usd
                                             : OfferFirstYear(view.regularYear, view.percentOff);
-  if (!offer.currency.empty()) view.currency = offer.currency;
+  view.currency = offer.currency.empty() ? snapshot_.tier.currency : offer.currency;
   view.expiresAt = offer.expires_at;
+  snapshot_.offer = std::move(view);
 }
 
 void SubscriptionBalanceStore::SetOffer(urnet::OnboardingOffer const& offer) {

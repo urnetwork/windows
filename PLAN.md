@@ -129,8 +129,8 @@ carries lifecycle/config. Last-good rpc session persists like `RpcSessionStore` 
     third_party/urnetwork-sdk/{amd64,arm64}/   from sdk cgo URnetworkSdkWindows.zip
                      (dll + .h + .hpp + .def; import .lib via `lib /def:urnetwork_sdk.def`)
     third_party/wintun/                        pinned download, per-arch dll + wintun.h
+    third_party/vendor-include/nlohmann/       json.hpp, committed
     installer/       WiX project
-    vcpkg.json       nlohmann-json (+ wil)      manifest mode
   ```
 
 ## 3. Component mapping (from the macOS inventory)

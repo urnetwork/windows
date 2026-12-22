@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
-package tests
+package sdkpresentation
 
 import (
 	"os"
@@ -8,11 +8,14 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/urnetwork/windows/tests"
 )
 
 // The release list and last-result.json readers (Common/ReleaseJson.h and
 // Common/UpdateResultJson.h), compiled and run by app/tools/update-json-tests.cpp.
-// Skips without nlohmann/json, as the provide protocol harness does.
+// It builds with the committed nlohmann/json, as the provide protocol harness
+// does.
 
 // The Common headers the program includes.
 var updateJsonHeaders = []string{
@@ -27,7 +30,7 @@ func updateJsonTestProgram(t *testing.T, header string, mutate func(string) stri
 		t.Fatal("update json tests require a C++20 compiler: ", err)
 	}
 	jsonFlags := provideJsonFlags(t)
-	root := repositoryRoot(t)
+	root := tests.RepositoryRoot(t)
 	includeDir := t.TempDir()
 	for _, name := range updateJsonHeaders {
 		data, err := os.ReadFile(filepath.Join(root, "app", "src", "Common", name))
@@ -57,6 +60,7 @@ func updateJsonTestProgram(t *testing.T, header string, mutate func(string) stri
 }
 
 func TestUpdateJson(t *testing.T) {
+	t.Parallel()
 	program := updateJsonTestProgram(t, "", nil)
 	output, err := exec.Command(program).CombinedOutput()
 	if err != nil {
@@ -70,6 +74,7 @@ func TestUpdateJson(t *testing.T) {
 // is not urnetwork/windows's releases, fails a named check. Each control builds
 // from its own copy of the headers, one after another.
 func TestUpdateJsonRejectsLooserReaders(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name, header, old, replacement, want string
 	}{

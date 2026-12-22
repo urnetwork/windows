@@ -20,7 +20,7 @@ import (
 // every macOS run; this reads the sources, so it fails on any host. Keep a
 // usage line on one line, as the harnesses do.
 func TestNoLineCommentEndsInBackslash(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	for _, dir := range []string{
 		filepath.Join("app", "src", "App"),
 		filepath.Join("app", "src", "Common"),

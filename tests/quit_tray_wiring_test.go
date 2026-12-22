@@ -67,7 +67,7 @@ func quitForbid(t *testing.T, where, text string, why string, needles ...string)
 
 // The app's AppController.cpp, comments stripped.
 func appControllerSource(t *testing.T) string {
-	return stripComments(readAppSource(t, "AppController.cpp"))
+	return StripComments(ReadAppSource(t, "AppController.cpp"))
 }
 
 // Close -> hide. The main window's own close (its X, Alt+F4, the taskbar's or
@@ -85,8 +85,8 @@ func TestQuitTrayClosingTheWindowHidesIt(t *testing.T) {
 		"closing the window hides it to the tray",
 		"Shutdown(", ".Exit(", "sdk_.")
 
-	hide := definitionBody(t, "AppController.cpp", controller, "void AppController::HideWindow() {")
-	provideRequire(t, "AppController::HideWindow", hide, ".AppWindow().Hide();")
+	hide := DefinitionBody(t, "AppController.cpp", controller, "void AppController::HideWindow() {")
+	ProvideRequire(t, "AppController::HideWindow", hide, ".AppWindow().Hide();")
 	quitForbid(t, "AppController::HideWindow", hide,
 		"a hidden window keeps the app, the tunnel and the provider running",
 		"Shutdown(", ".Exit(", ".Close()", "sdk_.Quit(", "sdk_.Disconnect(",
@@ -94,7 +94,7 @@ func TestQuitTrayClosingTheWindowHidesIt(t *testing.T) {
 
 	// The window is closed, and the application exited, by Shutdown alone (and
 	// App::OnLaunched's launch failures, before there is a window or a tray).
-	shutdown := definitionBody(t, "AppController.cpp", controller, "void AppController::Shutdown(")
+	shutdown := DefinitionBody(t, "AppController.cpp", controller, "void AppController::Shutdown(")
 	for _, needle := range []string{"window_.Close()", ".Exit()"} {
 		if strings.Count(controller, needle) != 1 || !strings.Contains(shutdown, needle) {
 			t.Errorf("AppController.cpp runs %q outside Shutdown (or not exactly once): "+
@@ -105,7 +105,7 @@ func TestQuitTrayClosingTheWindowHidesIt(t *testing.T) {
 		if name == "AppController.cpp" || name == "App.xaml.cpp" {
 			continue
 		}
-		if strings.Contains(stripComments(source), ".Exit()") {
+		if strings.Contains(StripComments(source), ".Exit()") {
 			t.Errorf("%s exits the application: only AppController::Shutdown may end the app", name)
 		}
 	}
@@ -116,8 +116,8 @@ func TestQuitTrayClosingTheWindowHidesIt(t *testing.T) {
 // swallowed before DefWindowProc turns it into a WM_CLOSE that would end the
 // app, and every other system command still reaches DefWindowProc.
 func TestQuitTrayAltF4OnTheTrayWindowDoesNotQuit(t *testing.T) {
-	source := stripComments(readAppSource(t, "TrayIcon.cpp"))
-	wndProc := definitionBody(t, "TrayIcon.cpp", source, "LRESULT CALLBACK TrayIcon::WndProc(")
+	source := StripComments(ReadAppSource(t, "TrayIcon.cpp"))
+	wndProc := DefinitionBody(t, "TrayIcon.cpp", source, "LRESULT CALLBACK TrayIcon::WndProc(")
 	command := quitSourceFrom(t, "TrayIcon::WndProc", wndProc, "case WM_SYSCOMMAND:", "case WM_CLOSE:")
 	quitRequireSequence(t, "TrayIcon::WndProc's WM_SYSCOMMAND case", command,
 		regexp.QuoteMeta("if ((wParam & 0xFFF0) == SC_CLOSE) {"),
@@ -135,17 +135,17 @@ func TestQuitTrayAltF4OnTheTrayWindowDoesNotQuit(t *testing.T) {
 // lifts the firewall policy (the kill switch's armed floor too, as Disconnect
 // does) and retires the provider-only device.
 func TestQuitTrayQuitStopsTheTunnelAndTheProviderThenExits(t *testing.T) {
-	tray := stripComments(readAppSource(t, "TrayIcon.cpp"))
-	menu := definitionBody(t, "TrayIcon.cpp", tray, "void TrayIcon::ShowContextMenu(POINT pt) {")
-	provideRequire(t, "TrayIcon::ShowContextMenu", menu,
+	tray := StripComments(ReadAppSource(t, "TrayIcon.cpp"))
+	menu := DefinitionBody(t, "TrayIcon.cpp", tray, "void TrayIcon::ShowContextMenu(POINT pt) {")
+	ProvideRequire(t, "TrayIcon::ShowContextMenu", menu,
 		`::AppendMenuW(menu, MF_STRING, kMenuQuit, Localized("quit_urnetwork").c_str());`,
 		"case kMenuQuit: if (cb_.onQuit) cb_.onQuit(); break;")
 
 	controller := appControllerSource(t)
 	onQuit := quitSourceFrom(t, "AppController::Start", controller, "cb.onQuit = [this] {", "};")
-	provideRequire(t, "the tray's Quit callback", onQuit, "Shutdown(lifetime::Ending::Quit);")
+	ProvideRequire(t, "the tray's Quit callback", onQuit, "Shutdown(lifetime::Ending::Quit);")
 
-	shutdown := definitionBody(t, "AppController.cpp", controller,
+	shutdown := DefinitionBody(t, "AppController.cpp", controller,
 		"void AppController::Shutdown(lifetime::Ending ending) {")
 	quitRequireSequence(t, "AppController::Shutdown", shutdown,
 		regexp.QuoteMeta("if (quitting_.exchange(true, std::memory_order_acq_rel)) return;"),
@@ -160,15 +160,15 @@ func TestQuitTrayQuitStopsTheTunnelAndTheProviderThenExits(t *testing.T) {
 		t.Error("AppController.cpp must stop the service in Shutdown's one guarded call, and nowhere else")
 	}
 
-	host := sdkHostSource(t)
-	quit := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::Quit() {")
+	host := SdkHostSource(t)
+	quit := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::Quit() {")
 	quitRequireSequence(t, "SdkHost::Quit", quit,
 		regexp.QuoteMeta("std::scoped_lock lock(pendingMutex_);"),
 		regexp.QuoteMeta("quitting_.store(true);"),
 		regexp.QuoteMeta("QuitInOrder(start);"))
 	// its steps, on the quit's own thread: the user's Disconnect still queued
 	// runs first, and the waits are bounded (exit_drain_test.go)
-	inOrder := definitionBody(t, "SdkHost.cpp", host,
+	inOrder := DefinitionBody(t, "SdkHost.cpp", host,
 		"void SdkHost::QuitInOrder(std::chrono::steady_clock::time_point start) {")
 	quitRequireSequence(t, "SdkHost::QuitInOrder", inOrder,
 		regexp.QuoteMeta("SettleCommandsForExit(start + exitdrain::kCommandsCap)"),
@@ -181,7 +181,7 @@ func TestQuitTrayQuitStopsTheTunnelAndTheProviderThenExits(t *testing.T) {
 		regexp.QuoteMeta("service_.StopTunnel();"),
 		regexp.QuoteMeta("service_.StopProvider(&after, &error)"),
 		`TeardownSessionLocked\(\s*false\);`)
-	unlocked := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::StopServiceWithoutLock() {")
+	unlocked := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::StopServiceWithoutLock() {")
 	for name, body := range map[string]string{
 		"SdkHost::Quit": quit, "SdkHost::QuitInOrder": inOrder, "SdkHost::StopServiceWithoutLock": unlocked,
 	} {
@@ -192,22 +192,22 @@ func TestQuitTrayQuitStopsTheTunnelAndTheProviderThenExits(t *testing.T) {
 			"RequestSession(", "RequestProviderReconcile(", "EnsureSession(", "SetKillSwitch(")
 	}
 
-	server := stripComments(readServiceSource(t, "ControlServer.cpp"))
+	server := StripComments(ReadServiceSource(t, "ControlServer.cpp"))
 	stopTunnel := quitSourceFrom(t, "ControlServer::Handle", server,
 		"type == proto::msg::kStopTunnel", "} else if")
 	// the user's disconnect, which may keep the session's device providing; the
 	// stop_provider a quit sends next retires it
-	provideRequire(t, "ControlServer's stop_tunnel", stopTunnel, "tunnel_.Disconnect();")
+	ProvideRequire(t, "ControlServer's stop_tunnel", stopTunnel, "tunnel_.Disconnect();")
 	stopProvider := quitSourceFrom(t, "ControlServer::Handle", server,
 		"type == proto::msg::kStopProvider", "} else if")
-	provideRequire(t, "ControlServer's stop_provider", stopProvider, "reply.ok = tunnel_.StopProvider();")
+	ProvideRequire(t, "ControlServer's stop_provider", stopProvider, "reply.ok = tunnel_.StopProvider();")
 
 	controllerSource := tunnelControllerSource(t)
-	stop := definitionBody(t, "TunnelController.cpp", controllerSource, "void TunnelController::Stop() {")
+	stop := DefinitionBody(t, "TunnelController.cpp", controllerSource, "void TunnelController::Stop() {")
 	if quitIndex(stop, `StopWith\(\s*false\s*\);`) < 0 {
 		t.Error("TunnelController::Stop must be the stop that closes the session's device")
 	}
-	disconnect := definitionBody(t, "TunnelController.cpp", controllerSource,
+	disconnect := DefinitionBody(t, "TunnelController.cpp", controllerSource,
 		"void TunnelController::Disconnect() {")
 	if quitIndex(disconnect, `StopWith\(\s*true\s*\);`) < 0 {
 		t.Error("TunnelController::Disconnect must be the stop that may keep the session's device")
@@ -215,18 +215,18 @@ func TestQuitTrayQuitStopsTheTunnelAndTheProviderThenExits(t *testing.T) {
 	// Stop and Disconnect pass selfInitiated=false (StopWith's default), so
 	// finalDisarm is true for them; only Hold, the app's own teardown while the
 	// user is connected, holds the floor (owner rule, 2026-12-16).
-	stopWith := definitionBody(t, "TunnelController.cpp", controllerSource,
+	stopWith := DefinitionBody(t, "TunnelController.cpp", controllerSource,
 		"void TunnelController::StopWith(bool disconnect, bool selfInitiated)")
 	if quitIndex(stopWith, `StopLocked\(\s*!selfInitiated\s*,\s*disconnect\s*,\s*selfInitiated\s*\);`) < 0 {
 		t.Error("TunnelController::Stop and Disconnect must tear down with finalDisarm=true: a deliberate stop lifts the firewall policy")
 	}
-	stopLocked := definitionBody(t, "TunnelController.cpp", controllerSource,
+	stopLocked := DefinitionBody(t, "TunnelController.cpp", controllerSource,
 		"void TunnelController::StopLocked(bool finalDisarm, bool disconnect, bool selfInitiated)")
 	quitRequireSequence(t, "TunnelController::StopLocked", stopLocked,
 		regexp.QuoteMeta("RevertMachineStateLocked(finalDisarm, hadRoutes, selfInitiated);"),
 		regexp.QuoteMeta("RetireProviderDeviceLocked();"),
 		regexp.QuoteMeta("TearDownSessionLocked(keepDevice, &kept);"))
-	revert := definitionBody(t, "TunnelController.cpp", controllerSource,
+	revert := DefinitionBody(t, "TunnelController.cpp", controllerSource,
 		"void TunnelController::RevertMachineStateLocked(")
 	// finalDisarm is the Disconnect kind, whose floor is Lift whatever the kill
 	// switch (TeardownPolicy.h, pinned by tools/dead-tunnel-verdict-tests.cpp)
@@ -240,15 +240,15 @@ func TestQuitTrayQuitStopsTheTunnelAndTheProviderThenExits(t *testing.T) {
 	// reads that both answers are acted on.
 	disarm := quitSourceFrom(t, "TunnelController::RevertMachineStateLocked", revert,
 		"if (floor == TeardownFloor::Lift && kind == TeardownKind::Disconnect) {", "} else if")
-	provideRequire(t, "RevertMachineStateLocked's Disconnect lift", disarm,
+	ProvideRequire(t, "RevertMachineStateLocked's Disconnect lift", disarm,
 		"ApplyWfpLocked(WfpState::Off);")
 	lockdown := quitSourceFrom(t, "TunnelController::RevertMachineStateLocked", revert,
 		"if (floor == TeardownFloor::Arm && kind == TeardownKind::Disconnect) {", "} else if")
-	provideRequire(t, "RevertMachineStateLocked's Disconnect lockdown", lockdown,
+	ProvideRequire(t, "RevertMachineStateLocked's Disconnect lockdown", lockdown,
 		"ApplyWfpLocked(WfpState::Armed);")
-	stopProviderBody := definitionBody(t, "TunnelController.cpp", controllerSource,
+	stopProviderBody := DefinitionBody(t, "TunnelController.cpp", controllerSource,
 		"bool TunnelController::StopProvider() {")
-	provideRequire(t, "TunnelController::StopProvider", stopProviderBody, "RetireProviderDeviceLocked();")
+	ProvideRequire(t, "TunnelController::StopProvider", stopProviderBody, "RetireProviderDeviceLocked();")
 }
 
 // No auto-restart after Quit. Every start in this app goes through the session
@@ -258,9 +258,9 @@ func TestQuitTrayQuitStopsTheTunnelAndTheProviderThenExits(t *testing.T) {
 // are stopped for good, and the latch is never cleared in this process. The
 // service starts nothing without a request. The next launch reconciles afresh.
 func TestQuitTrayNothingStartsAgainAfterQuit(t *testing.T) {
-	host := sdkHostSource(t)
+	host := SdkHostSource(t)
 
-	request := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::RequestSession(SessionRequest request) {")
+	request := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::RequestSession(SessionRequest request) {")
 	quitRequireSequence(t, "SdkHost::RequestSession", request,
 		regexp.QuoteMeta("std::scoped_lock lock(pendingMutex_);"),
 		regexp.QuoteMeta("if (quitting_.load()) {"),
@@ -268,7 +268,7 @@ func TestQuitTrayNothingStartsAgainAfterQuit(t *testing.T) {
 		regexp.QuoteMeta("pending_ = std::move(request);"),
 		regexp.QuoteMeta("std::thread([this] { SessionWorkerLoop(); }).detach();"))
 
-	reconcile := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::ReconcileProviderLocked(const char* reason) {")
+	reconcile := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::ReconcileProviderLocked(const char* reason) {")
 	latch := strings.Index(reconcile, "if (quitting_.load()) return;")
 	if latch < 0 {
 		t.Fatal("SdkHost::ReconcileProviderLocked does not stop at the quit latch")
@@ -281,16 +281,16 @@ func TestQuitTrayNothingStartsAgainAfterQuit(t *testing.T) {
 
 	// the latch is set by Quit alone and never cleared
 	if strings.Count(host, "quitting_.store(") != 1 ||
-		!strings.Contains(definitionBody(t, "SdkHost.cpp", host, "void SdkHost::Quit() {"), "quitting_.store(true);") {
+		!strings.Contains(DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::Quit() {"), "quitting_.store(true);") {
 		t.Error("SdkHost.cpp must set the quit latch in Quit, once, and never clear it")
 	}
-	provideRequire(t, "SdkHost.h", stripComments(readAppSource(t, "SdkHost.h")),
+	ProvideRequire(t, "SdkHost.h", StripComments(ReadAppSource(t, "SdkHost.h")),
 		"std::atomic<bool> quitting_{false};")
 
 	// every start is the worker's: start_provider in the reconcile, start_tunnel
 	// in the bootstrap, and both called from the worker loop alone
-	worker := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SessionWorkerLoop() {")
-	bootstrap := definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {")
+	worker := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::SessionWorkerLoop() {")
+	bootstrap := DefinitionBody(t, "SdkHost.cpp", host, "bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {")
 	for call, owner := range map[string]string{
 		"service_.StartProvider(": reconcile,
 		"service_.StartTunnel(":   bootstrap,
@@ -308,20 +308,20 @@ func TestQuitTrayNothingStartsAgainAfterQuit(t *testing.T) {
 	}
 
 	// the threads that act by themselves stay stopped once Quit stopped them
-	provideRequire(t, "SdkHost::ScheduleServiceRetry",
-		definitionBody(t, "SdkHost.cpp", host, "void SdkHost::ScheduleServiceRetry() {"),
+	ProvideRequire(t, "SdkHost::ScheduleServiceRetry",
+		DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::ScheduleServiceRetry() {"),
 		"if (watchdogStop_) return;")
-	provideRequire(t, "SdkHost::StopServiceWatchdog",
-		definitionBody(t, "SdkHost.cpp", host, "void SdkHost::StopServiceWatchdog() {"),
+	ProvideRequire(t, "SdkHost::StopServiceWatchdog",
+		DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::StopServiceWatchdog() {"),
 		"watchdogStop_ = true;")
-	provideRequire(t, "SdkHost::ArmSyncWatchdogLocked",
-		definitionBody(t, "SdkHost.cpp", host, "void SdkHost::ArmSyncWatchdogLocked("),
+	ProvideRequire(t, "SdkHost::ArmSyncWatchdogLocked",
+		DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::ArmSyncWatchdogLocked("),
 		"if (syncStop_) return;")
-	provideRequire(t, "SdkHost::SetPresentationActive",
-		definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SetPresentationActive(bool active) {"),
+	ProvideRequire(t, "SdkHost::SetPresentationActive",
+		DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::SetPresentationActive(bool active) {"),
 		"if (presentationStop_) return;")
 	if strings.Count(host, "providerOnlyThread_ = std::thread(") != 1 ||
-		!strings.Contains(definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::Initialize() {"),
+		!strings.Contains(DefinitionBody(t, "SdkHost.cpp", host, "bool SdkHost::Initialize() {"),
 			"providerOnlyThread_ = std::thread(") {
 		t.Error("the provider-only statistics loop must be started by Initialize alone, so Quit's stop holds")
 	}
@@ -329,7 +329,7 @@ func TestQuitTrayNothingStartsAgainAfterQuit(t *testing.T) {
 	// The service starts a session or a provider only when asked to: each start
 	// is its own request's, and nothing in the controller or the service's
 	// entry point starts either by itself (a restarted service runs nothing).
-	server := stripComments(readServiceSource(t, "ControlServer.cpp"))
+	server := StripComments(ReadServiceSource(t, "ControlServer.cpp"))
 	for call, verb := range map[string]string{
 		"tunnel_.Start(":         "type == proto::msg::kStartTunnel",
 		"tunnel_.StartProvider(": "type == proto::msg::kStartProvider",
@@ -340,7 +340,7 @@ func TestQuitTrayNothingStartsAgainAfterQuit(t *testing.T) {
 		}
 	}
 	tunnel := tunnelControllerSource(t)
-	start := definitionBody(t, "TunnelController.cpp", tunnel,
+	start := DefinitionBody(t, "TunnelController.cpp", tunnel,
 		"proto::TunnelStatus TunnelController::Start(const proto::StartTunnel& config) {")
 	if strings.Count(tunnel, "StartLocked(") != 2 || !strings.Contains(start, "StartLocked(config)") {
 		t.Error("TunnelController.cpp starts a session outside the start_tunnel request's Start")
@@ -348,17 +348,17 @@ func TestQuitTrayNothingStartsAgainAfterQuit(t *testing.T) {
 	if strings.Count(tunnel, "StartProvider(") != 1 {
 		t.Error("TunnelController.cpp starts the provider-only device outside the start_provider request")
 	}
-	service := stripComments(readServiceSource(t, "main.cpp"))
+	service := StripComments(ReadServiceSource(t, "main.cpp"))
 	quitForbid(t, "the service's main.cpp", service, "the service starts nothing by itself",
 		"StartProvider(", "StartLocked(", ".Start(cfg", ".Start(config")
 
 	// The next launch starts fresh: the resume reattaches only (D8), and the
 	// pass that finds nothing ends in the provider reconcile from the stored
 	// mode; signed out, the reconcile stops whatever an earlier run left.
-	initialize := definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::Initialize() {")
-	provideRequire(t, "SdkHost::Initialize", initialize,
+	initialize := DefinitionBody(t, "SdkHost.cpp", host, "bool SdkHost::Initialize() {")
+	ProvideRequire(t, "SdkHost::Initialize", initialize,
 		`EnsureSession("resume");`, `RequestProviderReconcile("launch, signed out");`)
-	provideRequire(t, "SdkHost::SessionWorkerLoop", worker, "if (!device_) ReconcileProviderLocked(req.reason);")
+	ProvideRequire(t, "SdkHost::SessionWorkerLoop", worker, "if (!device_) ReconcileProviderLocked(req.reason);")
 }
 
 // Not a Quit. A WM_CLOSE from outside the app, the in-app update's installer
@@ -368,17 +368,17 @@ func TestQuitTrayNothingStartsAgainAfterQuit(t *testing.T) {
 // then logs the service out: sign_out_wiring_test.go).
 func TestQuitTrayOtherEndingsLeaveTheService(t *testing.T) {
 	controller := appControllerSource(t)
-	provideRequire(t, "AppController::Start", controller,
+	ProvideRequire(t, "AppController::Start", controller,
 		"cb.onCloseRequest = [this] { Shutdown(lifetime::Ending::CloseRequest); };")
 	// the Quit, the session end (session_end_wiring_test.go) and this one
 	if strings.Count(controller, "Shutdown(lifetime::Ending::") != 3 {
 		t.Error("AppController.cpp ends the app from a place this contract does not know")
 	}
-	auth := definitionBody(t, "AppController.cpp", controller,
+	auth := DefinitionBody(t, "AppController.cpp", controller,
 		"void AppController::OnAuthState(AuthState state, const std::string& error) {")
 	quitForbid(t, "AppController::OnAuthState", auth, "signing out is not quitting", "Shutdown(", "sdk_.Quit(")
 
-	logout := definitionBody(t, "SdkHost.cpp", sdkHostSource(t), "void SdkHost::Logout() {")
+	logout := DefinitionBody(t, "SdkHost.cpp", SdkHostSource(t), "void SdkHost::Logout() {")
 	quitForbid(t, "SdkHost::Logout", logout, "signing out is not quitting",
 		"Quit(", "quitting_", "StopServiceWatchdog(", "StopProviderOnlyStats(")
 }

@@ -265,23 +265,31 @@ void Onboarding::ApplyPrices() {
     root.Visibility(showOffer ? Visibility::Visible : Visibility::Collapsed);
     if (showOffer) welcomeOffer_.Update(offer, tier);
   }
-  // the final page always prints the offer's numbers (a page the holdout never sees);
-  // the headline states the offer itself, 25% off the first year ("3 months of
-  // Pro, free" read as a longer trial), under the welcome offer eyebrow
+  // the final page (a page the holdout never sees) prints the offer only while
+  // the plan response or the issue call answered an active one (owner
+  // 2026-12-21, "Fix desktop first"; OfferPageFor): its headline states the
+  // offer itself, 25% off the first year ("3 months of Pro, free" read as a
+  // longer trial), under the welcome offer eyebrow. With no offer, the regular
+  // year under Get Pro, as android's offer page shows it: never an offer's
+  // numbers the purchase would not charge.
+  const OfferPage page = OfferPageFor(offer, tier);
   if (offerEyebrow_) {
     offerEyebrow_.Text(Upper(Loc("welcome_offer_eyebrow")));
+    offerEyebrow_.Visibility(page.offer ? Visibility::Visible : Visibility::Collapsed);
   }
   if (offerHeadline_) {
-    offerHeadline_.Text(hstring{Format("offer_percent_off_first_year", offer.percentOff)});
+    if (page.offer) {
+      offerHeadline_.Text(hstring{Format("offer_percent_off_first_year", offer.percentOff)});
+    } else {
+      offerHeadline_.Text(Loc("get_pro"));
+    }
   }
-  if (offerPrice_) {
-    offerPrice_.Text(hstring{Format(
-        "offer_first_year_price", Widen(FormatMoney(offer.firstYear, offer.currency)))});
-  }
-  if (offerThen_) {
-    offerThen_.Text(hstring{Format(
-        "offer_then_regular_price", Widen(FormatMoney(offer.regularYear, offer.currency)))});
-  }
+  // the card in the plan picker's words (ComposePlanCardTexts): the offer's
+  // first year with its renewal under it, or the yearly plan's billed price
+  // with the monthly equivalent under it
+  const PlanCardTexts card = ComposePlanCardTexts(tier, page.offer ? offer : OfferView{});
+  if (offerPrice_) offerPrice_.Text(card.yearlyPrice);
+  if (offerThen_) offerThen_.Text(page.offer ? card.yearlySecondary : card.yearlyEquivalent);
   if (offerTrial_) {
     // the server's trial; no trial line while it states none (ApplyMethod)
     offerTrial_.Text(0 < tier.yearlyTrialDays
@@ -384,8 +392,13 @@ void Onboarding::ApplyMethod(std::string const& method) {
   plans_.SetCardTermsShown(cardTerms);
   welcomeOffer_.SetCardTermsShown(cardTerms);
   offerLines_.SetCardTermsShown(cardTerms);
-  const Visibility cardOnly = cardTerms ? Visibility::Visible : Visibility::Collapsed;
-  if (offerThen_) offerThen_.Visibility(cardOnly);
+  // the offer's renewal under its first year goes with the card's terms; the
+  // regular year's monthly equivalent stays, as on the plan picker
+  // (cryptopay::YearlyCardSlots)
+  if (offerThen_) {
+    const bool shown = !offerThen_.Text().empty() && (cardTerms || !balance_.offer.active);
+    offerThen_.Visibility(shown ? Visibility::Visible : Visibility::Collapsed);
+  }
   if (offerTrial_) {
     offerTrial_.Visibility(cardTerms && 0 < balance_.tier.yearlyTrialDays ? Visibility::Visible
                                                                          : Visibility::Collapsed);
@@ -406,6 +419,12 @@ void Onboarding::ApplyOfferCta() {
   // the trial only while the server states one
   if (balance_.tier.yearlyTrialDays <= 0) {
     offerCta_.Content(winrt::box_value(Loc("subscribe")));
+    return;
+  }
+  // the offer's button only with an active offer (OfferPageFor); the
+  // regular trial's otherwise
+  if (!OfferPageFor(balance_.offer, balance_.tier).offer) {
+    offerCta_.Content(winrt::box_value(Loc("start_free_trial")));
     return;
   }
   const OfferView& offer = balance_.offer;
@@ -495,6 +514,14 @@ void Onboarding::Build() {
   headerSlot_ = Border();
   headerSlot_.Width(kHeaderConnectorDip);
   headerSlot_.Height(kHeaderConnectorDip);
+  // the bar draws the mark here while it rests in the header, so it moves with
+  // the bar whatever moves the bar
+  headerConnector_ = Image();
+  headerConnector_.Source(BitmapImage{Uri{kConnector}});
+  headerConnector_.Width(kHeaderConnectorDip);
+  headerConnector_.Height(kHeaderConnectorDip);
+  headerConnector_.Visibility(Visibility::Collapsed);
+  headerSlot_.Child(headerConnector_);
   middle.Children().Append(headerSlot_);
   bubbles_ = StackPanel();
   bubbles_.Orientation(Orientation::Horizontal);
@@ -537,7 +564,8 @@ void Onboarding::Build() {
   flightCanvas_.Children().Append(flyer_);
   host_.Children().Append(flightCanvas_);
   host_.SizeChanged([weak = weak_from_this()](auto const&, auto const&) {
-    if (auto self = weak.lock()) self->ParkFlyer();
+    // a flight's target moved: land it now, in the slot, which follows the layout
+    if (auto self = weak.lock(); self && self->inFlight_) self->LandConnector();
   });
 
   welcome_ = BuildWelcome();
@@ -563,7 +591,7 @@ void Onboarding::ShowStep(int step) {
 
   // the connector: measure where it is leaving from before the page changes
   const bool leavingRoute = previous == 1 && step_ != 1 && visible_;
-  const bool returningToRoute = previous != 1 && step_ == 1 && visible_ && flying_;
+  const bool returningToRoute = previous != 1 && step_ == 1 && visible_ && connectorInHeader_;
   Rect from{};
   if (leavingRoute && heroSlot_) from = SlotRect(heroSlot_);
   if (returningToRoute && headerSlot_) from = SlotRect(headerSlot_);
@@ -599,11 +627,14 @@ void Onboarding::ShowStep(int step) {
   if (step_ == kOnboardingStepOffer) {
     ApplyPrices();
     if (Sdk().eventsReady()) {
-      const OfferView& offer = balance_.offer;
+      // the price the page shows: the offer's first year, or with no offer
+      // the regular year and no expiry (android's offer page)
+      const OfferPage offerPage = OfferPageFor(balance_.offer, balance_.tier);
       Sdk().events().OfferScreenShown(standalone_ ? standaloneSurface_ : std::string("final_screen"),
                                       balance_.offerExperimentId,
-                                      balance_.offerVariant, balance_.tier.name, offer.firstYear,
-                                      offer.currency, OfferExpiresInSeconds(offer));
+                                      balance_.offerVariant, balance_.tier.name, offerPage.firstCharge,
+                                      offerPage.currency,
+                                      offerPage.offer ? OfferExpiresInSeconds(balance_.offer) : 0);
     }
   }
 
@@ -629,12 +660,10 @@ void Onboarding::ShowStep(int step) {
   } else if (returningToRoute) {
     PlaceFlyer(from);
     FlyConnector(/*toHeader=*/false);
-  } else if (step_ == 1) {
-    if (routeConnector_) routeConnector_.Visibility(Visibility::Visible);
-    flyer_.Visibility(Visibility::Collapsed);
-    flying_ = false;
   } else {
-    ParkFlyer();
+    // no flight: the mark rests in this page's slot, page 1's route or the bar's
+    connectorInHeader_ = step_ != 1;
+    LandConnector();
   }
   if (step_ == 1) StartTrip();
 }
@@ -695,34 +724,38 @@ void Onboarding::PlaceFlyer(Rect const& rect) {
   flyer_.Width(rect.Width);
   flyer_.Height(rect.Height);
   flyer_.Visibility(Visibility::Visible);
-  flying_ = true;
 }
 
-// After a resize, or a page change without a flight: the connector sits on
-// the header slot, no animation.
-void Onboarding::ParkFlyer() {
-  if (!visible_ || step_ == 1 || !headerSlot_) return;
+// The mark rests in the slot it belongs to, which draws it: page 1's route,
+// or after page 1 the top bar's slot beside the bubbles, so it moves with the
+// bar whatever moves the bar (a resize, the bubbles changing when the offer
+// page drops out). The flyer only carries it between the two.
+void Onboarding::LandConnector() {
   if (flight_) flight_.Stop();
-  const auto target = SlotRect(headerSlot_);
-  if (target.Width <= 0) return;
-  PlaceFlyer(target);
+  inFlight_ = false;
+  flyer_.Visibility(Visibility::Collapsed);
+  if (headerConnector_) {
+    headerConnector_.Visibility(connectorInHeader_ ? Visibility::Visible : Visibility::Collapsed);
+  }
+  if (routeConnector_) {
+    routeConnector_.Visibility(connectorInHeader_ ? Visibility::Collapsed : Visibility::Visible);
+  }
 }
 
 void Onboarding::FlyConnector(bool toHeader) {
+  connectorInHeader_ = toHeader;
+  // the flyer carries the mark until it lands: neither slot draws it meanwhile
   if (routeConnector_) routeConnector_.Visibility(Visibility::Collapsed);
+  if (headerConnector_) headerConnector_.Visibility(Visibility::Collapsed);
   const auto target = toHeader ? SlotRect(headerSlot_) : SlotRect(heroSlot_);
   if (target.Width <= 0 || !animations_) {
-    if (toHeader) {
-      PlaceFlyer(target);
-    } else {
-      flyer_.Visibility(Visibility::Collapsed);
-      flying_ = false;
-      if (routeConnector_) routeConnector_.Visibility(Visibility::Visible);
-    }
+    LandConnector();
     return;
   }
 
   if (flight_) flight_.Stop();
+  inFlight_ = true;
+  const int flight = ++flightCount_;
   flight_ = Storyboard();
   auto animate = [&](hstring const& property, double to) {
     DoubleAnimation animation;
@@ -740,17 +773,12 @@ void Onboarding::FlyConnector(bool toHeader) {
   animate(L"(Canvas.Top)", target.Y);
   animate(L"Width", target.Width);
   animate(L"Height", target.Height);
-  flight_.Completed([weak = weak_from_this(), toHeader](auto const&, auto const&) {
+  flight_.Completed([weak = weak_from_this(), flight](auto const&, auto const&) {
     auto self = weak.lock();
-    if (!self) return;
-    if (toHeader) {
-      self->ParkFlyer();
-    } else {
-      // landed in the route: hand the mark back to the page, under the walker
-      self->flyer_.Visibility(Visibility::Collapsed);
-      self->flying_ = false;
-      if (self->routeConnector_) self->routeConnector_.Visibility(Visibility::Visible);
-    }
+    // landed: the slot draws the mark again (in the route, under the walker);
+    // a flight a newer one replaced lands nothing
+    if (!self || self->flightCount_ != flight) return;
+    self->LandConnector();
   });
   flight_.Begin();
 }
@@ -964,7 +992,7 @@ StackPanel Onboarding::BuildWelcome() {
   tagline.Margin(Thickness{0, 16, 0, 0});
   page.Children().Append(tagline);
 
-  // the plans (the shared picker): room for the halo and the pill, and air
+  // the plans (the shared picker): room for the halo, and air
   // after the tagline
   auto plans = plans_.Build();
   plans.Margin(Thickness{0, 52, 0, 0});

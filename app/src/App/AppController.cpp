@@ -913,14 +913,16 @@ void AppController::OnTunnelState(const proto::TunnelStatus& status) {
         Localized("app_name"),
         stillBlocked
             // Kill switch ON. The promise is being kept, so the copy leads with
-            // that rather than apologising: nothing is leaking, and the escape
-            // is named because it is one click away in this very menu.
+            // that rather than apologising: traffic is held, except the apps
+            // and sites the user chose to bypass (owner 2026-12-21: the kill
+            // switch lets those out), and the escape is named because it is
+            // one click away in this very menu.
             ? pages::AdvW(
                   "conn_tray_failsafe_blocked",
                   L"The tunnel could not carry traffic, so URnetwork shut it "
-                  L"down. The kill switch is on, so this machine stays blocked "
-                  L"and nothing is leaking. Reconnect, or turn off the kill "
-                  L"switch from this menu.")
+                  L"down. The kill switch holds traffic, except apps and sites "
+                  L"you chose to bypass. Reconnect, or turn it off from this "
+                  L"menu.")
             // Kill switch OFF. Two facts, in the order that matters to someone
             // whose internet just came back: what happened, then that they are
             // no longer protected.
@@ -1486,14 +1488,14 @@ void AppController::ApplyClientLimitTray(const std::string& action) {
     case clientlimit::TrayStep::Alert:
     case clientlimit::TrayStep::Quiet: {
       // the notice's words: a post or an update only comes with a hold
-      const bool offersUpgrade = clientLimitNotice_ ? clientLimitNotice_->offersUpgrade : true;
+      const clientlimit::Notice notice = clientLimitNotice_.value_or(clientlimit::Notice{});
       const bool quiet = step == clientlimit::TrayStep::Quiet;
       // one line per posted notice, as the balance notice logs: a balloon
       // cannot be read back from the shell
       LogInfo("app: client limit notice posted{}", quiet ? " (quietly)" : "");
       tray_.ShowBalloon(Localized(clientlimit::kTitleKey),
-                        Localized(clientlimit::MessageKey(offersUpgrade)), kBalloonClientLimit,
-                        quiet);
+                        clientlimit::MessageText(clientlimit::MessageKey(notice)),
+                        kBalloonClientLimit, quiet);
       return;
     }
   }

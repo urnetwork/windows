@@ -14,11 +14,12 @@ import (
 
 // Compile and execute the restart-on-failure access spec (Service/InstallVerb.h).
 func TestFailureActionsAccess(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("install verb tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	program := filepath.Join(t.TempDir(), "install-verb-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
 		"-I"+filepath.Join(root, "app", "src", "Service"),
@@ -40,7 +41,7 @@ func TestFailureActionsAccess(t *testing.T) {
 // ERROR_ACCESS_DENIED, so the service never restarted itself and the user was
 // told to restart urnetworkd by hand.
 func TestEnsureRestartOnFailureOpensWithStartAccess(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", "Service", "main.cpp"))
 	if err != nil {
 		t.Fatal(err)
@@ -81,7 +82,8 @@ func TestEnsureRestartOnFailureOpensWithStartAccess(t *testing.T) {
 // service's rounded up to whole days. The header's values come from the
 // compiler: the reset period is an expression (300 + 300).
 func TestInstallerServiceRestartsAfterEveryFailure(t *testing.T) {
-	root := repositoryRoot(t)
+	t.Parallel()
+	root := RepositoryRoot(t)
 	packageXml := parseXML(t, filepath.Join(root, "app", "installer", "Package.wxs"))
 	var service *xmlNode
 	for _, node := range packageXml.descendants(wixNamespace, "ServiceInstall") {
@@ -193,7 +195,7 @@ int main() {
 // every service start converges without waiting for an install verb or an MSI
 // repair.
 func TestServiceMainAppliesRestartOnFailure(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", "Service", "main.cpp"))
 	if err != nil {
 		t.Fatal(err)

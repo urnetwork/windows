@@ -774,10 +774,18 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   auto proTitle = MakeText(Loc("get_pro"), 28, colors::TextBrush(), true);
   proTitle.FontWeight(winrt::Windows::UI::Text::FontWeights::Bold());
   productsPanel_.Children().Append(proTitle);
-  // No explainer under the title: the sheet is the title and the two plan
-  // options (android UpgradeScreenHeader). A blocked connect is the exception:
-  // upgrading must not read as the only way back, so the sheet says when the
-  // free data refreshes and offers to wait for it.
+  // What UR Pro adds, under the title whatever opened the sheet (owner,
+  // 2026-12-21: Pro's benefits on every Get Pro sheet): the out-of-data
+  // upsell's approved sentence (out_of_data_free_body), word for word, so the
+  // sheet and the notice that opened it cannot disagree. A gate's own limit
+  // is the notice's to say, as a fact about the plan.
+  auto benefits = MakeText(Loc("out_of_data_free_body"), 14, colors::MutedBrush(), true);
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
+      benefits, L"acceptance.upgrade.benefits");
+  productsPanel_.Children().Append(benefits);
+  // A blocked connect adds the one other line: upgrading must not read as the
+  // only way back, so the sheet says when the free data refreshes and offers
+  // to wait for it.
   if (freeRefresh_) {
     freeRefreshText_ = MakeText(hstring{L""}, 14, colors::MutedBrush(), true);
     productsPanel_.Children().Append(freeRefreshText_);
@@ -824,7 +832,7 @@ void UpgradeSheet::Build(XamlRoot const& root) {
       if (self->haloStoryboard_ && !self->closed_) self->haloStoryboard_.Begin();
     }
   });
-  plans.Margin(Thickness{0, 36, 0, 0});  // room for the halo and the Best value pill
+  plans.Margin(Thickness{0, 36, 0, 0});  // room for the halo
   productsPanel_.Children().Append(plans);
   plans_.onSelect = [weak = weak_from_this()](bool) {
     // the button says what the click does: the plan's for Card, the coin's

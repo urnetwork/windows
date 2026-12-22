@@ -24,7 +24,7 @@ func networkChangeTestProgram(t *testing.T, mutate func(string) string) string {
 	if err != nil {
 		t.Fatal("network change tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	fixtureDir := t.TempDir()
 	includeDir := filepath.Join(root, "app", "src", "Service")
 	if mutate != nil {
@@ -57,6 +57,7 @@ func networkChangeTestProgram(t *testing.T, mutate func(string) string) string {
 // spec moves the notifier's clock by hand and waits on the thread, never on
 // the real window, so a loaded host cannot change a verdict.
 func TestNetworkChangeNotifier(t *testing.T) {
+	t.Parallel()
 	program := networkChangeTestProgram(t, nil)
 	if output, err := exec.Command(program).CombinedOutput(); err != nil {
 		t.Fatalf("network change notifier: %v\n%s", err, output)
@@ -78,6 +79,7 @@ func requireNetworkChangeFailure(t *testing.T, mutate func(string) string, want 
 
 // Every OS observation of a roam becoming its own kick of every transport.
 func TestNetworkChangeNotifierRejectsNoCoalescing(t *testing.T) {
+	t.Parallel()
 	requireNetworkChangeFailure(t, func(source string) string {
 		return strings.Replace(source,
 			"    deadlineMillis_ = nowMillis + windowMillis_;",
@@ -87,6 +89,7 @@ func TestNetworkChangeNotifierRejectsNoCoalescing(t *testing.T) {
 
 // A re-extending debounce, which a flapping link starves.
 func TestNetworkChangeNotifierRejectsReextendingWindow(t *testing.T) {
+	t.Parallel()
 	requireNetworkChangeFailure(t, func(source string) string {
 		return strings.Replace(source, "    ++coalesced_;\n    if (pending_) return;\n",
 			"    ++coalesced_;\n", 1)
@@ -100,6 +103,7 @@ func TestNetworkChangeNotifierRejectsReextendingWindow(t *testing.T) {
 // call until the destructor returns, which only such a destructor does, so it
 // fails every time.
 func TestNetworkChangeNotifierRejectsDetachedDestruction(t *testing.T) {
+	t.Parallel()
 	requireNetworkChangeFailure(t, func(source string) string {
 		return strings.Replace(source, "if (thread_.joinable()) thread_.join();",
 			"if (thread_.joinable()) thread_.detach();", 1)
@@ -109,6 +113,7 @@ func TestNetworkChangeNotifierRejectsDetachedDestruction(t *testing.T) {
 
 // A quality change told beside the network change it already rides on.
 func TestNetworkChangeNotifierRejectsQualityInsideNetworkPass(t *testing.T) {
+	t.Parallel()
 	requireNetworkChangeFailure(t, func(source string) string {
 		return strings.Replace(source, "if (qualityDue && !networkDue && channel->networkQualityChanged)",
 			"if (qualityDue && channel->networkQualityChanged)", 1)
@@ -118,6 +123,7 @@ func TestNetworkChangeNotifierRejectsQualityInsideNetworkPass(t *testing.T) {
 // The watchdog sampler's old sleep, which only cancellation ended: a burst that
 // began mid-sleep waited for the next 2 s sample.
 func TestSamplerSleepRejectsAnUninterruptibleSleep(t *testing.T) {
+	t.Parallel()
 	requireNetworkChangeFailure(t, func(source string) string {
 		return strings.Replace(source,
 			"  return (!plan.networkPending && network.pending()) ||\n         (!plan.qualityPending && quality.pending());",
@@ -128,6 +134,7 @@ func TestSamplerSleepRejectsAnUninterruptibleSleep(t *testing.T) {
 // Every observation reported, as before the filter: churn that moves nothing
 // kicked every transport.
 func TestEgressFilterRejectsReportingEveryObservation(t *testing.T) {
+	t.Parallel()
 	requireNetworkChangeFailure(t, func(source string) string {
 		return strings.Replace(source, "    if (!seeded_) {\n      // nothing to compare with",
 			"    if (true) {\n      // nothing to compare with", 1)
@@ -137,6 +144,7 @@ func TestEgressFilterRejectsReportingEveryObservation(t *testing.T) {
 // A filter blind to whether the interface can carry a socket: the cable out under
 // a retained index moved nothing else, so the device was never told.
 func TestEgressFilterRejectsIgnoringALostLink(t *testing.T) {
+	t.Parallel()
 	requireNetworkChangeFailure(t, func(source string) string {
 		return strings.Replace(source,
 			"    return before.ifIndex != after.ifIndex || before.usable != after.usable ||\n",
@@ -147,6 +155,7 @@ func TestEgressFilterRejectsIgnoringALostLink(t *testing.T) {
 // A device told the same network state on every sample, or the first reading
 // never told: the sdk would not know the computer has no network.
 func TestOfflineReportRejectsRepeatsAndAMissedFirstReading(t *testing.T) {
+	t.Parallel()
 	requireNetworkChangeFailure(t, func(source string) string {
 		return strings.Replace(source, "    if (told_ && *told_ == offline) return std::nullopt;\n", "", 1)
 	}, "network: the same reading is not told again")
@@ -160,6 +169,7 @@ func TestOfflineReportRejectsRepeatsAndAMissedFirstReading(t *testing.T) {
 // network on the same adapter left excluded apps bound to an address it no
 // longer holds.
 func TestEgressFilterRejectsABindingBlindToTheAddress(t *testing.T) {
+	t.Parallel()
 	requireNetworkChangeFailure(t, func(source string) string {
 		return strings.Replace(source,
 			"    return before.ifIndex != after.ifIndex || before.source != after.source;\n",
@@ -170,6 +180,7 @@ func TestEgressFilterRejectsABindingBlindToTheAddress(t *testing.T) {
 // A window written into the coalescer rather than taken from its settings: the
 // default still holds, and nothing a test or a caller sets is honoured.
 func TestNetworkChangeNotifierRejectsAHardCodedWindow(t *testing.T) {
+	t.Parallel()
 	requireNetworkChangeFailure(t, func(source string) string {
 		return strings.Replace(source,
 			"    deadlineMillis_ = nowMillis + windowMillis_;",

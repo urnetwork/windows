@@ -30,7 +30,7 @@ func exitDrainTestProgram(t *testing.T, mutate func(string) string) string {
 	if err != nil {
 		t.Fatal("exit drain tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	fixtureDir := t.TempDir()
 	includeDir := filepath.Join(root, "app", "src", "Common")
 	if mutate != nil {
@@ -62,6 +62,7 @@ func exitDrainTestProgram(t *testing.T, mutate func(string) string) string {
 // ends at its cap with a pass still held, and the stop route and the host's
 // destruction follow.
 func TestExitDrain(t *testing.T) {
+	t.Parallel()
 	if !strings.Contains(readCommonSource(t, "Common.vcxproj"), `<ClInclude Include="ExitDrain.h" />`) {
 		t.Error("Common.vcxproj does not list ExitDrain.h")
 	}
@@ -96,6 +97,7 @@ func replaceExitDrainOnce(t *testing.T, source, old, replacement string) string 
 
 // The defect itself: the ending empties the slot, the Disconnect with it.
 func TestExitDrainRejectsDroppingTheDisconnect(t *testing.T) {
+	t.Parallel()
 	requireExitDrainFailure(t, func(source string) string {
 		return replaceExitDrainOnce(t, source,
 			"constexpr bool KeepsQueued(Queued queued) { return queued == Queued::Disconnect; }",
@@ -105,6 +107,7 @@ func TestExitDrainRejectsDroppingTheDisconnect(t *testing.T) {
 
 // Nothing but the Disconnect may run for an exiting app.
 func TestExitDrainRejectsKeepingAConnect(t *testing.T) {
+	t.Parallel()
 	requireExitDrainFailure(t, func(source string) string {
 		return replaceExitDrainOnce(t, source,
 			"constexpr bool KeepsQueued(Queued queued) { return queued == Queued::Disconnect; }",
@@ -115,6 +118,7 @@ func TestExitDrainRejectsKeepingAConnect(t *testing.T) {
 // The other half of the defect: the wait for a pass inside an rpc had no
 // bound.
 func TestExitDrainRejectsAnUnboundedWait(t *testing.T) {
+	t.Parallel()
 	requireExitDrainFailure(t, func(source string) string {
 		return replaceExitDrainOnce(t, source,
 			"  return changed.wait_until(lock, deadline, [&slot] { return !slot.WorkerAlive(); });",
@@ -124,6 +128,7 @@ func TestExitDrainRejectsAnUnboundedWait(t *testing.T) {
 
 // A host destroyed under a pass still inside an rpc frees what the pass uses.
 func TestExitDrainRejectsDestroyingABusyHost(t *testing.T) {
+	t.Parallel()
 	requireExitDrainFailure(t, func(source string) string {
 		return replaceExitDrainOnce(t, source,
 			"  return commandsSettled && quitFinished;",
@@ -136,11 +141,11 @@ func TestExitDrainRejectsDestroyingABusyHost(t *testing.T) {
 // SettleQueued; it no longer empties the slot; and the worker tells the wait
 // when it goes idle.
 func TestExitDrainQuitKeepsTheUsersDisconnect(t *testing.T) {
-	host := sdkHostSource(t)
-	quit := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::Quit() {")
+	host := SdkHostSource(t)
+	quit := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::Quit() {")
 	quitForbid(t, "SdkHost::Quit", quit, "the user's Disconnect still queued runs before the exit",
 		"pending_ = SessionRequest{};", "pendingRequested_ = false;")
-	inOrder := definitionBody(t, "SdkHost.cpp", host,
+	inOrder := DefinitionBody(t, "SdkHost.cpp", host,
 		"void SdkHost::QuitInOrder(std::chrono::steady_clock::time_point start) {")
 	quitForbid(t, "SdkHost::QuitInOrder", inOrder, "the user's Disconnect still queued runs before the exit",
 		"pending_ = SessionRequest{};", "pendingRequested_ = false;")
@@ -154,7 +159,7 @@ func TestExitDrainQuitKeepsTheUsersDisconnect(t *testing.T) {
 		regexp.QuoteMeta("std::scoped_lock lock(mutex_);"),
 		regexp.QuoteMeta("service_.StopTunnel();"))
 
-	settle := definitionBody(t, "SdkHost.cpp", host,
+	settle := DefinitionBody(t, "SdkHost.cpp", host,
 		"bool SdkHost::SettleCommandsForExit(std::chrono::steady_clock::time_point deadline) {")
 	quitRequireSequence(t, "SdkHost::SettleCommandsForExit", settle,
 		regexp.QuoteMeta("exitdrain::Queued Kind() { return QueuedOf(host.pending_.kind); }"),
@@ -166,14 +171,14 @@ func TestExitDrainQuitKeepsTheUsersDisconnect(t *testing.T) {
 		"mutex_)", "scoped_lock lock(mutex_")
 
 	// the header maps the user's Disconnect as the one request kept
-	header := stripComments(readAppSource(t, "SdkHost.h"))
-	provideRequire(t, "SdkHost::QueuedOf", header,
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
+	ProvideRequire(t, "SdkHost::QueuedOf", header,
 		"case ConnectKind::Disconnect:    return exitdrain::Queued::Disconnect;",
 		"case ConnectKind::BestAvailable: return exitdrain::Queued::Connect;",
 		"case ConnectKind::Location:      return exitdrain::Queued::Connect;",
 		"case ConnectKind::Provider:      return exitdrain::Queued::Provider;")
 
-	worker := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SessionWorkerLoop() {")
+	worker := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::SessionWorkerLoop() {")
 	quitRequireSequence(t, "SdkHost::SessionWorkerLoop's exit", worker,
 		regexp.QuoteMeta("sessionWorkerAlive_ = false;"),
 		regexp.QuoteMeta("pendingCv_.notify_all();"),
@@ -186,8 +191,8 @@ func TestExitDrainQuitKeepsTheUsersDisconnect(t *testing.T) {
 // lock at the commands' cap does not hold the service stop, which goes
 // without the lock before the joins.
 func TestExitDrainQuitIsBounded(t *testing.T) {
-	host := sdkHostSource(t)
-	quit := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::Quit() {")
+	host := SdkHostSource(t)
+	quit := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::Quit() {")
 	quitRequireSequence(t, "SdkHost::Quit", quit,
 		regexp.QuoteMeta("std::thread([this, completion, start] {"),
 		regexp.QuoteMeta("QuitInOrder(start);"),
@@ -199,7 +204,7 @@ func TestExitDrainQuitIsBounded(t *testing.T) {
 		"scoped_lock lock(mutex_", "StopServiceWatchdog(", "StopPresentationWorker(",
 		"StopSyncWatchdog(", "StopProviderOnlyStats(", "service_.")
 
-	inOrder := definitionBody(t, "SdkHost.cpp", host,
+	inOrder := DefinitionBody(t, "SdkHost.cpp", host,
 		"void SdkHost::QuitInOrder(std::chrono::steady_clock::time_point start) {")
 	quitRequireSequence(t, "SdkHost::QuitInOrder", inOrder,
 		regexp.QuoteMeta("SettleCommandsForExit(start + exitdrain::kCommandsCap)"),
@@ -211,7 +216,7 @@ func TestExitDrainQuitIsBounded(t *testing.T) {
 		regexp.QuoteMeta("StopProviderOnlyStats();"),
 		regexp.QuoteMeta("std::scoped_lock lock(mutex_);"))
 
-	unlocked := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::StopServiceWithoutLock() {")
+	unlocked := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::StopServiceWithoutLock() {")
 	quitRequireSequence(t, "SdkHost::StopServiceWithoutLock", unlocked,
 		regexp.QuoteMeta("if (!service_.IsConnected()) {"),
 		regexp.QuoteMeta("service_.StopTunnel();"),
@@ -220,10 +225,10 @@ func TestExitDrainQuitIsBounded(t *testing.T) {
 	quitForbid(t, "SdkHost::StopServiceWithoutLock", unlocked,
 		"a pass holds the session lock; the pipe serializes the calls itself",
 		"mutex_", "device_", "TeardownSessionLocked(", "service_.Connect(")
-	pipe := stripComments(readCommonSource(t, "PipeClient.cpp"))
-	call := definitionBody(t, "PipeClient.cpp", pipe,
+	pipe := StripComments(readCommonSource(t, "PipeClient.cpp"))
+	call := DefinitionBody(t, "PipeClient.cpp", pipe,
 		"nlohmann::json PipeClient::Call(const nlohmann::json& request, int timeoutMs) {")
-	provideRequire(t, "PipeClient::Call", call, "std::scoped_lock callLock(callMutex_);")
+	ProvideRequire(t, "PipeClient::Call", call, "std::scoped_lock callLock(callMutex_);")
 }
 
 // Every ending settles the queued commands. Quit and the end of the Windows
@@ -233,7 +238,7 @@ func TestExitDrainQuitIsBounded(t *testing.T) {
 // destroyed under it.
 func TestExitDrainEveryEndingSettles(t *testing.T) {
 	controller := appControllerSource(t)
-	shutdown := definitionBody(t, "AppController.cpp", controller,
+	shutdown := DefinitionBody(t, "AppController.cpp", controller,
 		"void AppController::Shutdown(lifetime::Ending ending) {")
 	quitRequireSequence(t, "AppController::Shutdown", shutdown,
 		regexp.QuoteMeta("tray_.Destroy();"),
@@ -242,14 +247,14 @@ func TestExitDrainEveryEndingSettles(t *testing.T) {
 		regexp.QuoteMeta("else sdk_.SettleCommandsForExit(std::chrono::steady_clock::now() + exitdrain::kCommandsCap);"),
 		regexp.QuoteMeta("if (!sdk_.ExitSettled()) LeaveAppToProcessExit();"),
 		regexp.QuoteMeta("if (auto app = Application::Current()) app.Exit();"))
-	leave := definitionBody(t, "AppController.cpp", controller, "void LeaveAppToProcessExit() {")
-	provideRequire(t, "LeaveAppToProcessExit", leave, "(void)g_app.release();")
+	leave := DefinitionBody(t, "AppController.cpp", controller, "void LeaveAppToProcessExit() {")
+	ProvideRequire(t, "LeaveAppToProcessExit", leave, "(void)g_app.release();")
 	if strings.Count(controller, "LeaveAppToProcessExit()") != 2 {
 		t.Error("AppController.cpp leaves the app to the process exit outside Shutdown's one check")
 	}
 
-	host := sdkHostSource(t)
-	settled := definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::ExitSettled() {")
+	host := SdkHostSource(t)
+	settled := DefinitionBody(t, "SdkHost.cpp", host, "bool SdkHost::ExitSettled() {")
 	quitRequireSequence(t, "SdkHost::ExitSettled", settled,
 		regexp.QuoteMeta("workerIdle = !sessionWorkerAlive_;"),
 		regexp.QuoteMeta("const bool quitFinished = !quitCompletion_ || quitCompletion_->Finished();"),

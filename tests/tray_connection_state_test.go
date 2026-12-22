@@ -24,7 +24,7 @@ func trayStateTestProgram(t *testing.T, mutate func(string) string) string {
 	if err != nil {
 		t.Fatal("tray state tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "TrayConnectionState.h"))
 	if err != nil {
@@ -80,7 +80,8 @@ func replaceTrayStateOnce(t *testing.T, source, old, replacement string) string 
 // reads connecting, a failed start says couldn't connect, the tunnel-down lines
 // keep their order, and no action is offered without a status.
 func TestTrayConnectionState(t *testing.T) {
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="TrayConnectionState.h" />`) {
+	t.Parallel()
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="TrayConnectionState.h" />`) {
 		t.Error("App.vcxproj does not list TrayConnectionState.h")
 	}
 	program := trayStateTestProgram(t, nil)
@@ -97,6 +98,7 @@ func TestTrayConnectionState(t *testing.T) {
 // an empty wfp state read as a policy in force, and Connect or Disconnect
 // offered with no status at all.
 func TestTrayConnectionStateRejectsThePreviousMapping(t *testing.T) {
+	t.Parallel()
 	requireTrayStateFailure(t, func(source string) string {
 		start := strings.Index(source, "inline constexpr View Decide(const Facts& facts) {")
 		end := strings.Index(source, "// The menu's item: none without a status to act on.")
@@ -155,6 +157,7 @@ func TestTrayConnectionStateRejectsThePreviousMapping(t *testing.T) {
 // Read a connect in progress through the tunnel-down lines and it is named idle
 // or blocked again.
 func TestTrayConnectionStateRejectsAConnectReadAsTunnelDown(t *testing.T) {
+	t.Parallel()
 	requireTrayStateFailure(t, func(source string) string {
 		return replaceTrayStateOnce(t, source,
 			"  if (facts.tunnel == Tunnel::Starting || facts.connectHeld) {\n",
@@ -165,6 +168,7 @@ func TestTrayConnectionStateRejectsAConnectReadAsTunnelDown(t *testing.T) {
 // Read a connect in progress as the tunnel up and it claims Connected, and the
 // connected icon, before there is a tunnel.
 func TestTrayConnectionStateRejectsConnectedBeforeTheTunnel(t *testing.T) {
+	t.Parallel()
 	requireTrayStateFailure(t, func(source string) string {
 		return replaceTrayStateOnce(t, source, "  if (facts.tunnel == Tunnel::Up) {\n",
 			"  if (facts.tunnel == Tunnel::Up || facts.tunnel == Tunnel::Starting) {\n")
@@ -174,6 +178,7 @@ func TestTrayConnectionStateRejectsConnectedBeforeTheTunnel(t *testing.T) {
 // Without the SDK's no post-quantum exits notice in its place, a start in
 // progress said "Connecting" for as long as the connect page said the notice.
 func TestTrayConnectionStateRejectsConnectingOverNoPostQuantumExits(t *testing.T) {
+	t.Parallel()
 	requireTrayStateFailure(t, func(source string) string {
 		return replaceTrayStateOnce(t, source,
 			"    if (facts.postQuantumUnavailable && !facts.connectHeld) {\n      view.status = Status::PostQuantumUnavailable;\n    }\n",
@@ -183,6 +188,7 @@ func TestTrayConnectionStateRejectsConnectingOverNoPostQuantumExits(t *testing.T
 
 // A failed start with nothing else to say read as the app name alone.
 func TestTrayConnectionStateRejectsAFailedStartReadAsIdle(t *testing.T) {
+	t.Parallel()
 	requireTrayStateFailure(t, func(source string) string {
 		return replaceTrayStateOnce(t, source,
 			"  } else if (facts.tunnel == Tunnel::Failed) {\n    view.status = Status::Failed;\n", "")
@@ -191,6 +197,7 @@ func TestTrayConnectionStateRejectsAFailedStartReadAsIdle(t *testing.T) {
 
 // Signed out, the menu's Connect reached a bootstrap that declines it.
 func TestTrayConnectionStateRejectsAnActionWhileSignedOut(t *testing.T) {
+	t.Parallel()
 	requireTrayStateFailure(t, func(source string) string {
 		return replaceTrayStateOnce(t, source, "  if (!facts.signedIn || !facts.statusKnown) return Action::None;\n",
 			"  if (!facts.statusKnown) return Action::None;\n")
@@ -201,6 +208,7 @@ func TestTrayConnectionStateRejectsAnActionWhileSignedOut(t *testing.T) {
 // called a machine with no internet "Blocked (kill switch on)" with the kill
 // switch off, the owner's bug A.
 func TestTrayConnectionStateRejectsTheKillSwitchBeforeTheRoutes(t *testing.T) {
+	t.Parallel()
 	requireTrayStateFailure(t, func(source string) string {
 		return replaceTrayStateOnce(t, source, `  if (facts.routesInstalled) {
     view.status = Status::Disconnecting;
@@ -218,7 +226,7 @@ func TestTrayConnectionStateRejectsTheKillSwitchBeforeTheRoutes(t *testing.T) {
 // they must be exactly Protocol.h's, so a new state fails here until the tray
 // decides what it says.
 func TestTrayConnectionStateFoldsEveryServiceState(t *testing.T) {
-	protocol := stripComments(readCommonSource(t, "Protocol.h"))
+	protocol := StripComments(readCommonSource(t, "Protocol.h"))
 	match := regexp.MustCompile(`enum class TunnelState \{([^}]*)\}`).FindStringSubmatch(protocol)
 	if match == nil {
 		t.Fatal("Protocol.h no longer declares enum class TunnelState; update this contract")
@@ -233,7 +241,7 @@ func TestTrayConnectionStateFoldsEveryServiceState(t *testing.T) {
 		sort.Strings(out)
 		return out
 	}
-	spec, err := os.ReadFile(filepath.Join(repositoryRoot(t), "app", "tools", "tray-connection-state-tests.cpp"))
+	spec, err := os.ReadFile(filepath.Join(RepositoryRoot(t), "app", "tools", "tray-connection-state-tests.cpp"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -271,8 +279,8 @@ func trayStatusCase(t *testing.T, body, status string) string {
 // push's health, and names each status with the connect page's or the tray's
 // own string; TrayIcon offers the item only when the decision has one.
 func TestTrayConnectionStateWiring(t *testing.T) {
-	app := stripComments(readAppSource(t, "AppController.cpp"))
-	update := definitionBody(t, "AppController.cpp", app, "void AppController::UpdateTray()")
+	app := StripComments(ReadAppSource(t, "AppController.cpp"))
+	update := DefinitionBody(t, "AppController.cpp", app, "void AppController::UpdateTray()")
 	quitRequireSequence(t, "AppController::UpdateTray", update,
 		regexp.QuoteMeta("const tray::View view = tray::Decide(CurrentTrayFacts());"),
 		regexp.QuoteMeta("tray_.SetState(view.connectedIcon ? TrayState::NoProvideConnect"),
@@ -301,7 +309,7 @@ func TestTrayConnectionStateWiring(t *testing.T) {
 		t.Error("AppController::UpdateTray: no status must leave the app name alone")
 	}
 
-	facts := definitionBody(t, "AppController.cpp", app, "tray::Facts AppController::CurrentTrayFacts() const")
+	facts := DefinitionBody(t, "AppController.cpp", app, "tray::Facts AppController::CurrentTrayFacts() const")
 	for _, want := range []string{
 		"facts.signedIn = authState_ == AuthState::LoggedIn && sdk_.IsLoggedIn();",
 		"facts.statusKnown = lastTunnelStatus_.has_value();",
@@ -332,13 +340,13 @@ func TestTrayConnectionStateWiring(t *testing.T) {
 		t.Error("AppController.cpp: the tray still labels its item by a bare connected flag")
 	}
 
-	trayHeader := stripComments(readAppSource(t, "TrayIcon.h"))
+	trayHeader := StripComments(ReadAppSource(t, "TrayIcon.h"))
 	if !strings.Contains(trayHeader, "std::function<tray::Action()> connectAction;") ||
 		strings.Contains(trayHeader, "isConnected") {
 		t.Error("TrayIcon.h: the menu's item must come from the tray decision's action")
 	}
-	trayIcon := stripComments(readAppSource(t, "TrayIcon.cpp"))
-	menu := definitionBody(t, "TrayIcon.cpp", trayIcon, "void TrayIcon::ShowContextMenu(POINT pt)")
+	trayIcon := StripComments(ReadAppSource(t, "TrayIcon.cpp"))
+	menu := DefinitionBody(t, "TrayIcon.cpp", trayIcon, "void TrayIcon::ShowContextMenu(POINT pt)")
 	quitRequireSequence(t, "TrayIcon::ShowContextMenu", menu,
 		regexp.QuoteMeta("const tray::Action action = cb_.connectAction ? cb_.connectAction() : tray::Action::None;"),
 		regexp.QuoteMeta("if (action != tray::Action::None) {"),
@@ -356,8 +364,8 @@ func TestTrayConnectionStateWiring(t *testing.T) {
 // connecting; the teardown ends it, and AppController holds it across the live
 // session's transitions.
 func TestTrayPostQuantumNoticeWhileHidden(t *testing.T) {
-	host := sdkHostSource(t)
-	bootstrap := definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::BootstrapSession(")
+	host := SdkHostSource(t)
+	bootstrap := DefinitionBody(t, "SdkHost.cpp", host, "bool SdkHost::BootstrapSession(")
 	quitRequireSequence(t, "SdkHost::BootstrapSession", bootstrap,
 		regexp.QuoteMeta("subs_.push_back(device_->addPostQuantumUnavailableChangeListener("),
 		regexp.QuoteMeta("if (generation != devicePostQuantumGeneration_) return;"),
@@ -376,11 +384,11 @@ func TestTrayPostQuantumNoticeWhileHidden(t *testing.T) {
 		regexp.QuoteMeta("s.health = healthTracker_.Update(hs);"),
 		regexp.QuoteMeta("if (!hs.displayKnown && s.postQuantumUnavailable && s.health == health::State::Connected) {"),
 		regexp.QuoteMeta("s.health = health::State::Connecting;"))
-	teardown := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {")
-	provideRequireOrder(t, "SdkHost::TeardownSessionLocked", teardown,
+	teardown := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {")
+	ProvideRequireOrder(t, "SdkHost::TeardownSessionLocked", teardown,
 		"devicePostQuantumGeneration_ = 0;", "if (device_) { device_->close(); device_.reset(); }")
 
-	tunnel := definitionBody(t, "AppController.cpp", appControllerSource(t),
+	tunnel := DefinitionBody(t, "AppController.cpp", appControllerSource(t),
 		"void AppController::OnTunnelState(const proto::TunnelStatus& status) {")
 	quitRequireSequence(t, "AppController::OnTunnelState", tunnel,
 		regexp.QuoteMeta("if (!(connected_ && isUp)) trayHealth_.reset();"),
@@ -392,16 +400,16 @@ func TestTrayPostQuantumNoticeWhileHidden(t *testing.T) {
 // Explorer restarted takes every icon down, and AddIcon puts this one back: with
 // the tooltip it had, not the app's name alone until the next change.
 func TestTrayTooltipSurvivesAnExplorerRestart(t *testing.T) {
-	source := stripComments(readAppSource(t, "TrayIcon.cpp"))
-	set := definitionBody(t, "TrayIcon.cpp", source, "void TrayIcon::SetTooltip(const std::wstring& tip) {")
+	source := StripComments(ReadAppSource(t, "TrayIcon.cpp"))
+	set := DefinitionBody(t, "TrayIcon.cpp", source, "void TrayIcon::SetTooltip(const std::wstring& tip) {")
 	quitRequireSequence(t, "TrayIcon::SetTooltip", set,
 		regexp.QuoteMeta("tip_ = tip;"),
 		regexp.QuoteMeta("::Shell_NotifyIconW(NIM_MODIFY, &nid)"))
-	add := definitionBody(t, "TrayIcon.cpp", source, "bool TrayIcon::AddIcon() {")
+	add := DefinitionBody(t, "TrayIcon.cpp", source, "bool TrayIcon::AddIcon() {")
 	quitRequireSequence(t, "TrayIcon::AddIcon", add,
 		regexp.QuoteMeta(`wcsncpy_s(nid.szTip, (tip_.empty() ? Localized("app_name") : tip_).c_str(), _TRUNCATE);`),
 		regexp.QuoteMeta("::Shell_NotifyIconW(NIM_ADD, &nid)"))
-	wndProc := definitionBody(t, "TrayIcon.cpp", source, "LRESULT CALLBACK TrayIcon::WndProc(")
+	wndProc := DefinitionBody(t, "TrayIcon.cpp", source, "LRESULT CALLBACK TrayIcon::WndProc(")
 	quitRequireSequence(t, "TrayIcon::WndProc", wndProc,
 		regexp.QuoteMeta("wmTaskbarCreated_"), regexp.QuoteMeta("AddIcon()"))
 }

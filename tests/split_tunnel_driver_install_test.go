@@ -114,7 +114,7 @@ func msiPropertyEqualsCondition(t *testing.T, condition string, properties map[s
 }
 
 func TestSplitTunnelDriverInstallDefault(t *testing.T) {
-	data, err := os.ReadFile(filepath.Join(repositoryRoot(t), "app", "installer", "Package.wxs"))
+	data, err := os.ReadFile(filepath.Join(RepositoryRoot(t), "app", "installer", "Package.wxs"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -182,13 +182,13 @@ func TestSplitTunnelDriverInstallDefault(t *testing.T) {
 // would replace Microsoft's signature) and only once the signature is
 // Microsoft's.
 func TestSplitTunnelDriverSignedFlagComesFromTheSigningPipeline(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	read := func(relative string) string {
 		data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(relative)))
 		if err != nil {
 			t.Fatal(err)
 		}
-		return lf(string(data))
+		return Lf(string(data))
 	}
 	project := read("app/installer/Installer.wixproj")
 	define := `<DefineConstants Condition="'$(IncludeDriver)'=='true' And '$(DriverMicrosoftSigned)'=='true'">$(DefineConstants);DriverMicrosoftSigned</DefineConstants>`
@@ -203,7 +203,7 @@ func TestSplitTunnelDriverSignedFlagComesFromTheSigningPipeline(t *testing.T) {
 	if count := strings.Count(build, "$driverMicrosoftSigned = $true"); count != 1 {
 		t.Errorf("build.ps1 sets $driverMicrosoftSigned %d times, want once, after the staged driver's check", count)
 	}
-	provideRequire(t, "build.ps1", build,
+	ProvideRequire(t, "build.ps1", build,
 		`if ($SignedDriverDir -and -not $IncludeDriver) {`,
 		`$driverSignature.Status -ne "Valid" -or`,
 		`$driverSignature.SignerCertificate.Subject -notmatch "CN=Microsoft Windows Hardware Compatibility Publisher"`)

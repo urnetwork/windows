@@ -23,14 +23,14 @@ import (
 // blanked.
 
 func TestNetworkNameCheckFormDrawsTheSdks(t *testing.T) {
-	page := stripComments(readAppSource(t, "LoginPage.cpp"))
+	page := StripComments(ReadAppSource(t, "LoginPage.cpp"))
 
-	changed := definitionBody(t, "LoginPage.cpp", page, "void LoginPage::OnCreateNameChanged(")
+	changed := DefinitionBody(t, "LoginPage.cpp", page, "void LoginPage::OnCreateNameChanged(")
 	if !strings.Contains(changed, "Sdk().SetCreateNetworkName(") {
 		t.Error("an edit of the name field does not reach the sdk's name check (Sdk().SetCreateNetworkName)")
 	}
 
-	show := definitionBody(t, "LoginPage.cpp", page, "void LoginPage::ShowNameCheck(")
+	show := DefinitionBody(t, "LoginPage.cpp", page, "void LoginPage::ShowNameCheck(")
 	for _, want := range []string{
 		"Sdk().CreateNetworkNameCheck()",
 		"urnet::NetworkNameCheckStateFailed",
@@ -44,23 +44,23 @@ func TestNetworkNameCheckFormDrawsTheSdks(t *testing.T) {
 		t.Error("a failed check still reads \"There was an error checking the network name\"")
 	}
 
-	validate := definitionBody(t, "LoginPage.cpp", page, "void LoginPage::ValidateCreateForm(")
+	validate := DefinitionBody(t, "LoginPage.cpp", page, "void LoginPage::ValidateCreateForm(")
 	if !strings.Contains(validate, "Sdk().CreateNetworkNameCheck().allows_create") {
 		t.Error("the Create button does not follow the sdk's allows_create")
 	}
 
-	initialize := definitionBody(t, "LoginPage.cpp", page, "void LoginPage::Initialize(")
+	initialize := DefinitionBody(t, "LoginPage.cpp", page, "void LoginPage::Initialize(")
 	if !strings.Contains(initialize, "Sdk().SetCreateNetworkNameListener(") {
 		t.Error("the form does not redraw on the sdk's name check changes")
 	}
 }
 
 func TestNetworkNameCheckHasNoAppCopy(t *testing.T) {
-	if _, err := os.Stat(filepath.Join(repositoryRoot(t), "app", "src", "App", "NetworkNameCheck.h")); err == nil {
+	if _, err := os.Stat(filepath.Join(RepositoryRoot(t), "app", "src", "App", "NetworkNameCheck.h")); err == nil {
 		t.Error("App/NetworkNameCheck.h, the app's own copy of the name check, is back")
 	}
 	for _, name := range []string{"LoginPage.cpp", "LoginPage.h", "SdkHost.cpp", "SdkHost.h"} {
-		source := stripComments(readAppSource(t, name))
+		source := StripComments(ReadAppSource(t, name))
 		for _, gone := range []string{
 			"NetworkNameCheckFlow",
 			"NetworkNameCheck.h",
@@ -77,13 +77,13 @@ func TestNetworkNameCheckHasNoAppCopy(t *testing.T) {
 }
 
 func TestNetworkNameCheckSdkHostForwards(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 
-	set := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SetCreateNetworkName(")
+	set := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::SetCreateNetworkName(")
 	if !strings.Contains(set, "networkNameVc_->setNetworkName(") {
 		t.Error("SetCreateNetworkName does not forward to the sdk's SetNetworkName")
 	}
-	get := definitionBody(t, "SdkHost.cpp", host, "urnet::NetworkNameCheckSnapshot SdkHost::CreateNetworkNameCheck(")
+	get := DefinitionBody(t, "SdkHost.cpp", host, "urnet::NetworkNameCheckSnapshot SdkHost::CreateNetworkNameCheck(")
 	if !strings.Contains(get, "networkNameVc_->getNetworkNameCheck()") {
 		t.Error("CreateNetworkNameCheck does not read the sdk's GetNetworkNameCheck")
 	}
@@ -94,7 +94,7 @@ func TestNetworkNameCheckSdkHostForwards(t *testing.T) {
 		}
 	}
 
-	open := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::OpenNetworkNameVcLocked(")
+	open := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::OpenNetworkNameVcLocked(")
 	for _, want := range []string{"addNetworkNameCheckListener(", "networkNameChanged_"} {
 		if !strings.Contains(open, want) {
 			t.Errorf("OpenNetworkNameVcLocked does not attach the form's listener: missing %s", want)

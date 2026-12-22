@@ -30,7 +30,7 @@ func reengageTestProgram(t *testing.T, mutate func(string) string) string {
 	if err != nil {
 		t.Fatal("re-engagement tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "ReengagePresentation.h"))
 	if err != nil {
@@ -60,13 +60,14 @@ func reengageTestProgram(t *testing.T, mutate func(string) string) string {
 // moment comes due once, the latest day is asked for first, an autostart asks
 // for day 30 then day 14).
 func TestReengagePresentation(t *testing.T) {
+	t.Parallel()
 	program := reengageTestProgram(t, nil)
 	if output, err := exec.Command(program).CombinedOutput(); err != nil {
 		t.Fatalf("re-engagement: %v\n%s", err, output)
 	} else {
 		t.Logf("%s", output)
 	}
-	project := readAppSource(t, "App.vcxproj")
+	project := ReadAppSource(t, "App.vcxproj")
 	for _, item := range []string{
 		`<ClInclude Include="ReengagePresentation.h" />`,
 		`<ClInclude Include="ReengageInApp.h" />`,
@@ -101,6 +102,7 @@ func requireReengageFailure(t *testing.T, old, replacement, want string) {
 // The sdk hands out one reminder, the latest due: ask for the earlier day
 // first, and a machine asleep through both moments gets the day 14 line.
 func TestReengagePresentationRejectsTheEarlierDayFirst(t *testing.T) {
+	t.Parallel()
 	requireReengageFailure(t,
 		"      return true;\n    });\n    std::sort(days.begin(), days.end(), std::greater<>());\n",
 		"      return true;\n    });\n    std::sort(days.begin(), days.end());\n",
@@ -110,6 +112,7 @@ func TestReengagePresentationRejectsTheEarlierDayFirst(t *testing.T) {
 // A plan cancels every key it lists: keep the old moments, and a connection,
 // the switch turned off or the holdout arm would leave a reminder pending.
 func TestReengagePresentationRejectsAPlanThatCancelsNothing(t *testing.T) {
+	t.Parallel()
 	requireReengageFailure(t,
 		"      return std::find(cancelKeys.begin(), cancelKeys.end(), pending.key) != cancelKeys.end();\n",
 		"      return cancelKeys.empty() && pending.key.empty();\n",
@@ -119,6 +122,7 @@ func TestReengagePresentationRejectsAPlanThatCancelsNothing(t *testing.T) {
 // The connection fixes line names the platform ("Connections on Windows got
 // more reliable"), and another feature's notification is not this app's to show.
 func TestReengagePresentationRejectsTheWrongWords(t *testing.T) {
+	t.Parallel()
 	requireReengageFailure(t,
 		`.key = "reengage_reminder_connection_fixes", .namesPlatform = true`,
 		`.key = "reengage_reminder_connection_fixes", .namesPlatform = false`,
@@ -132,79 +136,11 @@ func TestReengagePresentationRejectsTheWrongWords(t *testing.T) {
 // The trial reminder shares the timer: taken with the connection reminders'
 // days, it would be asked of the re-engagement sdk and never posted.
 func TestReengagePresentationRejectsTheTrialTakenAsADay(t *testing.T) {
+	t.Parallel()
 	requireReengageFailure(t,
 		"      if (pending.kind != kKindReminder || nowMillis < pending.fireAtMillis) return false;\n",
 		"      if (nowMillis < pending.fireAtMillis) return false;\n",
 		"trial: never taken as a connection reminder's day")
-}
-
-// The header spells the sdk's ids so its spec needs no sdk header; they must be
-// the sdk's (cgo urnetwork_sdk.hpp, from the in-app re-engagement sdk on).
-// ReengageInApp.cpp static_asserts the same at compile time. Skipped with no
-// such header around (URNETWORK_SDK_INCLUDE names one).
-func TestReengageSpellsTheSdksValues(t *testing.T) {
-	header := sdkHeaderWith(t, "class ReengageInApp")
-	presentation := readAppSource(t, "ReengagePresentation.h")
-	for _, pair := range [][2]string{
-		{"ReengageHighlightConnectionFixes", "kHighlightConnectionFixes"},
-		{"ReengageHighlightConnectionRegion", "kHighlightConnectionRegion"},
-		{"ReengageHighlightPostQuantum", "kHighlightPostQuantum"},
-		{"ReengageReasonStopped", "kReasonStopped"},
-		{"ReengageReasonSlow", "kReasonSlow"},
-		{"ReengageReasonNotNeeded", "kReasonNotNeeded"},
-		{"ReengageReasonSwitched", "kReasonSwitched"},
-		{"ReengageReasonOther", "kReasonOther"},
-		{"LocalNotificationKindReengageReminder", "kKindReminder"},
-		{"LocalNotificationKindTrialReminder", "kKindTrialReminder"},
-	} {
-		sdkValue := constantValue(t, "urnetwork_sdk.hpp", header, pair[0])
-		appValue := constantValue(t, "ReengagePresentation.h", presentation, pair[1])
-		if sdkValue != appValue {
-			t.Errorf("ReengagePresentation.h: %s is %q, the sdk's %s is %q", pair[1], appValue, pair[0], sdkValue)
-		}
-	}
-	// the C functions the app calls with the arguments it passes, from the C
-	// header beside that hpp
-	cHeader := sdkCHeaderWith(t, "urnet_new_reengage_in_app")
-	if cHeader == "" {
-		t.Log("no urnetwork_sdk.h with the re-engagement beside the hpp: the C signatures are not checked")
-		return
-	}
-	for _, want := range []string{
-		"uint64_t urnet_new_reengage_in_app(uint64_t network_space, const char* platform, uint64_t event_queue);",
-		"char* urnet_reengage_in_app_record_connected(uint64_t self, bool notifications_permitted, int64_t utc_offset_seconds);",
-		"char* urnet_reengage_in_app_get_reminder_plan(uint64_t self, bool notifications_permitted, int64_t utc_offset_seconds);",
-		"char* urnet_reengage_in_app_take_due_reminder(uint64_t self, int64_t day, bool notifications_permitted);",
-		"void urnet_reengage_in_app_record_reminder_opened(uint64_t self, int64_t day, const char* highlight);",
-		"void urnet_reengage_in_app_set_plan(uint64_t self, const char* result_json);",
-		"bool urnet_reengage_in_app_submit_stop_reason(uint64_t self, const char* reason);",
-		"char* urnet_reengage_reasons(void);",
-		"char* urnet_reengage_reminder_keys(void);",
-	} {
-		if !strings.Contains(cHeader, want) {
-			t.Errorf("urnetwork_sdk.h: missing %s", want)
-		}
-	}
-}
-
-// The sdk's C header (urnetwork_sdk.h) from the directories sdkHeaderWith
-// reads, holding marker, or "" when none does.
-func sdkCHeaderWith(t *testing.T, marker string) string {
-	t.Helper()
-	dirs := []string{}
-	if explicit := os.Getenv("URNETWORK_SDK_INCLUDE"); explicit != "" {
-		dirs = append(dirs, explicit)
-	}
-	for _, arch := range []string{"amd64", "arm64"} {
-		dirs = append(dirs, filepath.Join(repositoryRoot(t), "app", "third_party", "urnetwork-sdk", arch))
-	}
-	for _, dir := range dirs {
-		if data, err := os.ReadFile(filepath.Join(dir, "urnetwork_sdk.h")); err == nil &&
-			strings.Contains(string(data), marker) {
-			return string(data)
-		}
-	}
-	return ""
 }
 
 // The sdk facade: every C function of the re-engagement over its handle, made
@@ -212,8 +148,8 @@ func sdkCHeaderWith(t *testing.T, marker string) string {
 // the handle released. Nothing in it throws: an answer that does not read is
 // none.
 func TestReengageInAppWrapsTheSdk(t *testing.T) {
-	source := stripComments(readAppSource(t, "ReengageInApp.cpp"))
-	provideRequire(t, "ReengageInApp.cpp", source,
+	source := StripComments(ReadAppSource(t, "ReengageInApp.cpp"))
+	ProvideRequire(t, "ReengageInApp.cpp", source,
 		"urnet_new_reengage_in_app(networkSpace, urnet::EventPlatformWindows, eventQueue)",
 		"urnet_release(handle_);",
 		"urnet_free_string(json);",
@@ -243,8 +179,8 @@ func TestReengageInAppWrapsTheSdk(t *testing.T) {
 		"::GetTimeZoneInformation(&zone)",
 		"GlobalizationPreferences::HomeGeographicRegion()",
 		"static_assert(std::string_view(urnet::LocalNotificationKindReengageReminder) ==")
-	take := definitionBody(t, "ReengageInApp.cpp", source, "std::optional<T> Take(char* json, const char* what) {")
-	provideRequire(t, "Take", take, "try {", "catch (const std::exception& e) {", "urnet_free_string(json);")
+	take := DefinitionBody(t, "ReengageInApp.cpp", source, "std::optional<T> Take(char* json, const char* what) {")
+	ProvideRequire(t, "Take", take, "try {", "catch (const std::exception& e) {", "urnet_free_string(json);")
 	// the region is the user's setting, never the network's
 	requireNone(t, "ReengageInApp.cpp", source, "NetworkCountry", "IngressCountry", "GeoIp")
 }
@@ -253,34 +189,34 @@ func TestReengageInAppWrapsTheSdk(t *testing.T) {
 // at each network server change, tells it the region, and hands it out under a
 // lock of its own, never the session lock a pass holds through its rpcs.
 func TestReengageSdkHostWiring(t *testing.T) {
-	host := sdkHostSource(t)
-	initialize := definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::Initialize() {")
-	provideRequireOrder(t, "SdkHost::Initialize", initialize,
+	host := SdkHostSource(t)
+	initialize := DefinitionBody(t, "SdkHost.cpp", host, "bool SdkHost::Initialize() {")
+	ProvideRequireOrder(t, "SdkHost::Initialize", initialize,
 		"events_ = std::make_unique<ClientEventQueue>(", "OpenReengageLocked();")
-	server := definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::ApplyNetworkServer(")
-	provideRequireOrder(t, "SdkHost::ApplyNetworkServer", server,
+	server := DefinitionBody(t, "SdkHost.cpp", host, "bool SdkHost::ApplyNetworkServer(")
+	ProvideRequireOrder(t, "SdkHost::ApplyNetworkServer", server,
 		"events_ = std::make_unique<ClientEventQueue>(", "OpenReengageLocked();")
 	if count := strings.Count(host, "OpenReengageLocked();"); count != 2 {
 		t.Errorf("SdkHost.cpp opens the re-engagement %d times, want beside each of the 2 event queues", count)
 	}
-	open := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::OpenReengageLocked() {")
-	provideRequire(t, "SdkHost::OpenReengageLocked", open,
+	open := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::OpenReengageLocked() {")
+	ProvideRequire(t, "SdkHost::OpenReengageLocked", open,
 		"std::make_shared<ReengageInApp>(networkSpace_->handle(), events_->Handle())",
 		"reengage->SetDeviceRegion(ReengageDeviceRegion());",
 		"std::scoped_lock reengageLock(reengageMutex_);",
 		"reengage_ = std::move(reengage);")
-	reengage := definitionBody(t, "SdkHost.cpp", host, "std::shared_ptr<ReengageInApp> SdkHost::Reengage() const {")
-	provideRequire(t, "SdkHost::Reengage", reengage, "std::scoped_lock reengageLock(reengageMutex_);", "return reengage_;")
+	reengage := DefinitionBody(t, "SdkHost.cpp", host, "std::shared_ptr<ReengageInApp> SdkHost::Reengage() const {")
+	ProvideRequire(t, "SdkHost::Reengage", reengage, "std::scoped_lock reengageLock(reengageMutex_);", "return reengage_;")
 	requireNone(t, "SdkHost::Reengage", reengage, "lock(mutex_)")
-	provideRequire(t, "ClientEvents.h", stripComments(readAppSource(t, "ClientEvents.h")),
+	ProvideRequire(t, "ClientEvents.h", StripComments(ReadAppSource(t, "ClientEvents.h")),
 		"uint64_t Handle() const { return handle_; }")
 
 	// every plan response the app reads, handed to the sdk off the UI thread, in
 	// order (SdkHost::PostFileWork; ui_thread_files_test.go)
-	balance := stripComments(readAppSource(t, "SubscriptionBalance.cpp"))
-	apply := definitionBody(t, "SubscriptionBalance.cpp", balance,
+	balance := StripComments(ReadAppSource(t, "SubscriptionBalance.cpp"))
+	apply := DefinitionBody(t, "SubscriptionBalance.cpp", balance,
 		"void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& result) {")
-	provideRequire(t, "SubscriptionBalanceStore::Apply", apply,
+	ProvideRequire(t, "SubscriptionBalanceStore::Apply", apply,
 		"if (std::shared_ptr<ReengageInApp> reengage = sdk_.Reengage()) {",
 		`sdk_.PostFileWork("the re-engagement plan", [reengage = std::move(reengage), result] {`,
 		"reengage->SetPlan(result);")
@@ -292,8 +228,8 @@ func TestReengageSdkHostWiring(t *testing.T) {
 // posted; an autostart asks for one that came due while the app was not
 // running; a click recorded; nothing kept while signed out.
 func TestReengageRemindersWiring(t *testing.T) {
-	source := stripComments(readAppSource(t, "ReengageReminders.cpp"))
-	tick := definitionBody(t, "ReengageReminders.cpp", source, "void ReengageReminders::OnTick() {")
+	source := StripComments(ReadAppSource(t, "ReengageReminders.cpp"))
+	tick := DefinitionBody(t, "ReengageReminders.cpp", source, "void ReengageReminders::OnTick() {")
 	signOutRequireInOrder(t, "ReengageReminders::OnTick", tick,
 		regexp.QuoteMeta("if (schedule_.TakeDueOf(reengage::kKindTrialReminder, NowUnixMillis()) && callbacks_.trialDue) {"),
 		regexp.QuoteMeta("callbacks_.trialDue();"),
@@ -303,7 +239,7 @@ func TestReengageRemindersWiring(t *testing.T) {
 		regexp.QuoteMeta("return;"),
 		regexp.QuoteMeta("PostFirstDue(due);"),
 		regexp.QuoteMeta("Arm();"))
-	post := definitionBody(t, "ReengageReminders.cpp", source,
+	post := DefinitionBody(t, "ReengageReminders.cpp", source,
 		"void ReengageReminders::PostFirstDue(std::vector<std::int64_t> const& days) {")
 	signOutRequireInOrder(t, "ReengageReminders::PostFirstDue", post,
 		regexp.QuoteMeta("if (!SignedIn()) return;"),
@@ -314,43 +250,43 @@ func TestReengageRemindersWiring(t *testing.T) {
 		regexp.QuoteMeta("callbacks_.post(ReengageReminderText(reminder->highlight))"),
 		regexp.QuoteMeta("posted_ = Posted{.day = reminder->day, .highlight = reminder->highlight};"),
 		regexp.QuoteMeta("return;"))
-	autostart := definitionBody(t, "ReengageReminders.cpp", source, "void ReengageReminders::OnAutostart() {")
+	autostart := DefinitionBody(t, "ReengageReminders.cpp", source, "void ReengageReminders::OnAutostart() {")
 	signOutRequireInOrder(t, "ReengageReminders::OnAutostart", autostart,
 		regexp.QuoteMeta("if (Connected()) return;"),
 		regexp.QuoteMeta("PostFirstDue(reengage::ReminderDaysLatestFirst(ReengageReminderKeys()));"))
-	check := definitionBody(t, "ReengageReminders.cpp", source, "void ReengageReminders::CheckAfterAutostart() {")
-	provideRequire(t, "ReengageReminders::CheckAfterAutostart", check,
+	check := DefinitionBody(t, "ReengageReminders.cpp", source, "void ReengageReminders::CheckAfterAutostart() {")
+	ProvideRequire(t, "ReengageReminders::CheckAfterAutostart", check,
 		"if (!autostartTimer_ || autostartChecked_) return;", "autostartChecked_ = true;",
 		"settings_.autostartDelayMillis", "autostartTimer_.Start();")
-	opened := definitionBody(t, "ReengageReminders.cpp", source, "void ReengageReminders::Opened() {")
-	provideRequire(t, "ReengageReminders::Opened", opened,
+	opened := DefinitionBody(t, "ReengageReminders.cpp", source, "void ReengageReminders::Opened() {")
+	ProvideRequire(t, "ReengageReminders::Opened", opened,
 		"reengage->RecordReminderOpened(posted_->day, posted_->highlight);", "posted_.reset();")
-	apply := definitionBody(t, "ReengageReminders.cpp", source,
+	apply := DefinitionBody(t, "ReengageReminders.cpp", source,
 		"void ReengageReminders::Apply(std::optional<urnet::LocalNotificationPlan> const& plan) {")
 	signOutRequireInOrder(t, "ReengageReminders::Apply", apply,
 		regexp.QuoteMeta("if (plan->notifications && SignedIn()) {"),
 		regexp.QuoteMeta(".fireAtMillis = notification.fire_at_unix_millis"),
 		regexp.QuoteMeta("schedule_.Apply(plan->keys.value_or(std::vector<std::string>{}), reminders);"),
 		regexp.QuoteMeta("Arm();"))
-	record := definitionBody(t, "ReengageReminders.cpp", source, "void ReengageReminders::RecordConnected() {")
+	record := DefinitionBody(t, "ReengageReminders.cpp", source, "void ReengageReminders::RecordConnected() {")
 	signOutRequireInOrder(t, "ReengageReminders::RecordConnected", record,
 		regexp.QuoteMeta("if (!SignedIn()) return;"),
 		regexp.QuoteMeta("Withdraw();"),
 		regexp.QuoteMeta("Apply(reengage->RecordConnected(ReengageNotificationsPermitted(), ReengageUtcOffsetSeconds()));"))
-	applyPlan := definitionBody(t, "ReengageReminders.cpp", source,
+	applyPlan := DefinitionBody(t, "ReengageReminders.cpp", source,
 		"void ReengageReminders::ApplyPlan(std::optional<urnet::LocalNotificationPlan> const& plan) {")
-	provideRequire(t, "ReengageReminders::ApplyPlan", applyPlan, "Apply(plan);")
-	reschedule := definitionBody(t, "ReengageReminders.cpp", source, "void ReengageReminders::Reschedule() {")
-	provideRequire(t, "ReengageReminders::Reschedule", reschedule,
+	ProvideRequire(t, "ReengageReminders::ApplyPlan", applyPlan, "Apply(plan);")
+	reschedule := DefinitionBody(t, "ReengageReminders.cpp", source, "void ReengageReminders::Reschedule() {")
+	ProvideRequire(t, "ReengageReminders::Reschedule", reschedule,
 		"Apply(reengage->GetReminderPlan(ReengageNotificationsPermitted(), ReengageUtcOffsetSeconds()));")
-	cancel := definitionBody(t, "ReengageReminders.cpp", source, "void ReengageReminders::Cancel() {")
-	provideRequire(t, "ReengageReminders::Cancel", cancel, "schedule_.Clear();", "Stop();", "Withdraw();", "posted_.reset();")
-	arm := definitionBody(t, "ReengageReminders.cpp", source, "void ReengageReminders::Arm() {")
-	provideRequire(t, "ReengageReminders::Arm", arm, "schedule_.WaitMillis(NowUnixMillis(), settings_)",
+	cancel := DefinitionBody(t, "ReengageReminders.cpp", source, "void ReengageReminders::Cancel() {")
+	ProvideRequire(t, "ReengageReminders::Cancel", cancel, "schedule_.Clear();", "Stop();", "Withdraw();", "posted_.reset();")
+	arm := DefinitionBody(t, "ReengageReminders.cpp", source, "void ReengageReminders::Arm() {")
+	ProvideRequire(t, "ReengageReminders::Arm", arm, "schedule_.WaitMillis(NowUnixMillis(), settings_)",
 		"if (wait < 0) return;", "timer_.Start();")
-	text := definitionBody(t, "ReengageReminders.cpp", source,
+	text := DefinitionBody(t, "ReengageReminders.cpp", source,
 		"std::wstring ReengageReminderText(std::string const& highlight) {")
-	provideRequire(t, "ReengageReminderText", text, "reengage::ReminderWordsFor(highlight)",
+	ProvideRequire(t, "ReengageReminderText", text, "reengage::ReminderWordsFor(highlight)",
 		"if (!words.namesPlatform) return Localized(words.key);", "const std::wstring platform = reengage::kPlatformName;",
 		"return Format(words.key, platform);")
 	// a reminder never connects or disconnects anything
@@ -365,8 +301,8 @@ func TestReengageRemindersWiring(t *testing.T) {
 // the tunnel's state is known. Nothing here connects or disconnects.
 func TestReengageAppControllerWiring(t *testing.T) {
 	controller := appControllerSource(t)
-	start := definitionBody(t, "AppController.cpp", controller, "void AppController::Start() {")
-	provideRequire(t, "AppController::Start", start,
+	start := DefinitionBody(t, "AppController.cpp", controller, "void AppController::Start() {")
+	ProvideRequire(t, "AppController::Start", start,
 		"if (tag == kBalloonReengageReminder) {",
 		"reminders_.Opened();",
 		"return tray_.ShowBalloon(Localized(\"app_name\"), text, kBalloonReengageReminder);",
@@ -374,16 +310,16 @@ func TestReengageAppControllerWiring(t *testing.T) {
 		"reminderCallbacks.connected = [this] { return connected_; };",
 		"return authState_ == AuthState::LoggedIn && sdk_.IsLoggedIn();",
 		"reminders_.Start(uiThread_, sdk_, std::move(reminderCallbacks));")
-	provideRequire(t, "AppController.cpp", controller, "constexpr int kBalloonReengageReminder = 4;")
+	ProvideRequire(t, "AppController.cpp", controller, "constexpr int kBalloonReengageReminder = 4;")
 
-	tunnel := definitionBody(t, "AppController.cpp", controller, "void AppController::OnTunnelState(")
+	tunnel := DefinitionBody(t, "AppController.cpp", controller, "void AppController::OnTunnelState(")
 	signOutRequireInOrder(t, "AppController::OnTunnelState", tunnel,
 		regexp.QuoteMeta("const bool wasConnected = connected_;"),
 		regexp.QuoteMeta("connected_ = isUp;"),
 		regexp.QuoteMeta("if (isUp != wasConnected) reminders_.RecordConnected();"),
 		regexp.QuoteMeta("ObserveWelcomeBack();"))
 
-	auth := definitionBody(t, "AppController.cpp", controller, "void AppController::OnAuthState(")
+	auth := DefinitionBody(t, "AppController.cpp", controller, "void AppController::OnAuthState(")
 	signOutRequireInOrder(t, "AppController::OnAuthState", auth,
 		regexp.QuoteMeta("if (state == AuthState::LoggedIn) {\n    reminders_.Reschedule();"),
 		regexp.QuoteMeta("} else if (state == AuthState::LoggedOut && wasLoggedIn) {"),
@@ -391,41 +327,41 @@ func TestReengageAppControllerWiring(t *testing.T) {
 		regexp.QuoteMeta("reminders_.Reschedule();"),
 		regexp.QuoteMeta("ObserveWelcomeBack();"))
 
-	shutdown := definitionBody(t, "AppController.cpp", controller, "void AppController::Shutdown(lifetime::Ending ending) {")
+	shutdown := DefinitionBody(t, "AppController.cpp", controller, "void AppController::Shutdown(lifetime::Ending ending) {")
 	signOutRequireInOrder(t, "AppController::Shutdown", shutdown,
 		regexp.QuoteMeta("if (quitting_.exchange(true, std::memory_order_acq_rel)) return;"),
 		regexp.QuoteMeta("if (connected_) reminders_.RecordConnected();"),
 		regexp.QuoteMeta("reminders_.Stop();"),
 		regexp.QuoteMeta("tray_.Destroy();"))
 
-	serve := definitionBody(t, "AppController.cpp", controller,
+	serve := DefinitionBody(t, "AppController.cpp", controller,
 		"void AppController::ServeLaunch(const instance::LaunchRequest& request) {")
 	trayOnly := quitSourceFrom(t, "AppController::ServeLaunch", serve, "case instance::LaunchAction::TrayOnly:", "return;")
-	provideRequire(t, "ServeLaunch's tray-only case", trayOnly, "if (request.autostart) reminders_.CheckAfterAutostart();")
+	ProvideRequire(t, "ServeLaunch's tray-only case", trayOnly, "if (request.autostart) reminders_.CheckAfterAutostart();")
 
-	switchOn := definitionBody(t, "AppController.cpp", controller, "void AppController::SetConnectionRemindersEnabled(bool on) {")
+	switchOn := DefinitionBody(t, "AppController.cpp", controller, "void AppController::SetConnectionRemindersEnabled(bool on) {")
 	signOutRequireInOrder(t, "AppController::SetConnectionRemindersEnabled", switchOn,
 		regexp.QuoteMeta("reengage->SetRemindersEnabled(on);"),
 		regexp.QuoteMeta("reminders_.Reschedule();"))
-	provideRequire(t, "AppController::ConnectionRemindersEnabled",
-		definitionBody(t, "AppController.cpp", controller, "bool AppController::ConnectionRemindersEnabled() {"),
+	ProvideRequire(t, "AppController::ConnectionRemindersEnabled",
+		DefinitionBody(t, "AppController.cpp", controller, "bool AppController::ConnectionRemindersEnabled() {"),
 		"return reengage ? reengage->GetRemindersEnabled() : true;")
 
-	welcome := definitionBody(t, "AppController.cpp", controller, "void AppController::ObserveWelcomeBack() {")
+	welcome := DefinitionBody(t, "AppController.cpp", controller, "void AppController::ObserveWelcomeBack() {")
 	signOutRequireInOrder(t, "AppController::ObserveWelcomeBack", welcome,
 		regexp.QuoteMeta("if (welcomeBackAsked_ || !windowVisible_ || !window_ || !lastTunnelStatus_) return;"),
 		regexp.QuoteMeta("if (authState_ != AuthState::LoggedIn || !sdk_.IsLoggedIn()) return;"),
 		regexp.QuoteMeta("welcomeBackAsked_ = self->OfferWelcomeBack();"))
-	present := definitionBody(t, "AppController.cpp", controller, "void AppController::ReconcileWindowPresentation() {")
-	provideRequire(t, "AppController::ReconcileWindowPresentation", present, "ObserveWelcomeBack();")
+	present := DefinitionBody(t, "AppController.cpp", controller, "void AppController::ReconcileWindowPresentation() {")
+	ProvideRequire(t, "AppController::ReconcileWindowPresentation", present, "ObserveWelcomeBack();")
 
 	for name, body := range map[string]string{
 		"ObserveWelcomeBack": welcome, "SetConnectionRemindersEnabled": switchOn,
 	} {
 		requireNone(t, name, body, "Disconnect", "StopServiceTunnel", "ConnectSelected", "ConnectBestAvailable")
 	}
-	pages := stripComments(readAppSource(t, "PageContext.cpp"))
-	provideRequire(t, "PageContext.cpp", pages,
+	pages := StripComments(ReadAppSource(t, "PageContext.cpp"))
+	ProvideRequire(t, "PageContext.cpp", pages,
 		"bool ConnectionRemindersEnabled() { return urnw::App().ConnectionRemindersEnabled(); }",
 		"void SetConnectionRemindersEnabled(bool on) { urnw::App().SetConnectionRemindersEnabled(on); }")
 }
@@ -434,8 +370,8 @@ func TestReengageAppControllerWiring(t *testing.T) {
 // over another sheet; its Connect the app's one-tap connect, its Something
 // else the feedback page.
 func TestReengageWindowWiring(t *testing.T) {
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
-	offer := definitionBody(t, "MainWindow.xaml.cpp", window, "bool MainWindow::OfferWelcomeBack() {")
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	offer := DefinitionBody(t, "MainWindow.xaml.cpp", window, "bool MainWindow::OfferWelcomeBack() {")
 	signOutRequireInOrder(t, "MainWindow::OfferWelcomeBack", offer,
 		regexp.QuoteMeta("if (!Sdk().IsLoggedIn()) return false;"),
 		regexp.QuoteMeta("if (sheetOpen_) {"),
@@ -443,7 +379,7 @@ func TestReengageWindowWiring(t *testing.T) {
 		regexp.QuoteMeta("reengage->GetWelcomeBack();"),
 		regexp.QuoteMeta("if (welcomeBack) ShowWelcomeBackSheet(*welcomeBack);"),
 		regexp.QuoteMeta("return true;"))
-	welcome := definitionBody(t, "MainWindow.xaml.cpp", window,
+	welcome := DefinitionBody(t, "MainWindow.xaml.cpp", window,
 		"winrt::fire_and_forget MainWindow::ShowWelcomeBackSheet(urnet::ReengageWelcomeBack welcomeBack) {")
 	signOutRequireInOrder(t, "MainWindow::ShowWelcomeBackSheet", welcome,
 		regexp.QuoteMeta("urnw::WelcomeBackSheet::Create(Content().XamlRoot(), Sdk().Reengage(), welcomeBack);"),
@@ -465,8 +401,8 @@ func TestReengageWindowWiring(t *testing.T) {
 // its answers in the sdk's order, each sent once and thanked for, Something
 // else closing it for the feedback page; the words the store has for each.
 func TestReengageWelcomeBackSheetWiring(t *testing.T) {
-	sheets := stripComments(readAppSource(t, "WelcomeBackSheet.cpp"))
-	build := definitionBody(t, "WelcomeBackSheet.cpp", sheets,
+	sheets := StripComments(ReadAppSource(t, "WelcomeBackSheet.cpp"))
+	build := DefinitionBody(t, "WelcomeBackSheet.cpp", sheets,
 		"void WelcomeBackSheet::Build(XamlRoot const& root, urnet::ReengageWelcomeBack const& welcomeBack) {")
 	signOutRequireInOrder(t, "WelcomeBackSheet::Build", build,
 		regexp.QuoteMeta(`dialog_.Title(winrt::box_value(Loc("reengage_welcome_back_title")));`),
@@ -482,10 +418,10 @@ func TestReengageWelcomeBackSheetWiring(t *testing.T) {
 		regexp.QuoteMeta("reengage::ReasonButtonFor(reason);"),
 		regexp.QuoteMeta("self->Answer(reason);"),
 		regexp.QuoteMeta(`Loc("reengage_welcome_back_thanks")`))
-	provideRequire(t, "WelcomeBackSheet::OnOpened",
-		definitionBody(t, "WelcomeBackSheet.cpp", sheets, "void WelcomeBackSheet::OnOpened() {"),
+	ProvideRequire(t, "WelcomeBackSheet::OnOpened",
+		DefinitionBody(t, "WelcomeBackSheet.cpp", sheets, "void WelcomeBackSheet::OnOpened() {"),
 		"if (shown_) return;", "shown_ = true;", "reengage_->WelcomeBackShown();")
-	answer := definitionBody(t, "WelcomeBackSheet.cpp", sheets, "void WelcomeBackSheet::Answer(std::string const& reason) {")
+	answer := DefinitionBody(t, "WelcomeBackSheet.cpp", sheets, "void WelcomeBackSheet::Answer(std::string const& reason) {")
 	signOutRequireInOrder(t, "WelcomeBackSheet::Answer", answer,
 		regexp.QuoteMeta("if (answered_) return;"),
 		regexp.QuoteMeta("reengage_->SubmitStopReason(reason)"),
@@ -494,7 +430,7 @@ func TestReengageWelcomeBackSheetWiring(t *testing.T) {
 		regexp.QuoteMeta("if (reengage::ReasonOpensFeedback(reason)) {"),
 		regexp.QuoteMeta("openFeedback_ = true;"),
 		regexp.QuoteMeta("dialog_.Hide();"))
-	settle := definitionBody(t, "WelcomeBackSheet.cpp", sheets,
+	settle := DefinitionBody(t, "WelcomeBackSheet.cpp", sheets,
 		"WelcomeBackSheet::Outcome WelcomeBackSheet::Settle(ContentDialogResult result) {")
 	signOutRequireInOrder(t, "WelcomeBackSheet::Settle", settle,
 		regexp.QuoteMeta("if (!shown_) return Outcome::None;"),
@@ -513,25 +449,25 @@ func TestReengageWelcomeBackSheetWiring(t *testing.T) {
 // switch through the controller, read again whenever the page loads, and
 // guarded against its own read echoing back as a write.
 func TestReengageSettingsToggle(t *testing.T) {
-	settings := stripComments(readAppSource(t, "SettingsPage.cpp"))
-	general := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::BuildGeneralSection(Panel const& host) {")
+	settings := StripComments(ReadAppSource(t, "SettingsPage.cpp"))
+	general := DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::BuildGeneralSection(Panel const& host) {")
 	signOutRequireInOrder(t, "SettingsPage::BuildGeneralSection", general,
 		regexp.QuoteMeta(`connectionReminders_ = ToggleRow(card, Loc("reengage_reminders_setting_title"),`),
 		regexp.QuoteMeta(`Loc("reengage_reminders_setting_description"));`),
 		regexp.QuoteMeta("ApplyConnectionReminders();"),
 		regexp.QuoteMeta("connectionReminders_.Toggled([this](auto const&, auto const&) { OnConnectionRemindersToggled(); });"))
-	apply := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::ApplyConnectionReminders() {")
+	apply := DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::ApplyConnectionReminders() {")
 	signOutRequireInOrder(t, "SettingsPage::ApplyConnectionReminders", apply,
 		regexp.QuoteMeta("if (!connectionReminders_) return;"),
 		regexp.QuoteMeta("applyingConnectionReminders_ = true;"),
 		regexp.QuoteMeta("connectionReminders_.IsOn(urnw::pages::ConnectionRemindersEnabled());"),
 		regexp.QuoteMeta("applyingConnectionReminders_ = false;"))
-	toggled := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::OnConnectionRemindersToggled() {")
+	toggled := DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::OnConnectionRemindersToggled() {")
 	signOutRequireInOrder(t, "SettingsPage::OnConnectionRemindersToggled", toggled,
 		regexp.QuoteMeta("if (applyingConnectionReminders_) return;"),
 		regexp.QuoteMeta("urnw::pages::SetConnectionRemindersEnabled(connectionReminders_.IsOn());"))
-	local := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::ApplyLocalDeviceState() {")
-	provideRequire(t, "SettingsPage::ApplyLocalDeviceState", local, "ApplyConnectionReminders();")
+	local := DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::ApplyLocalDeviceState() {")
+	ProvideRequire(t, "SettingsPage::ApplyLocalDeviceState", local, "ApplyConnectionReminders();")
 }
 
 // The sdk's auto-connect offer is not made on Windows (owner's scope,
@@ -543,7 +479,7 @@ func TestReengageSettingsToggle(t *testing.T) {
 // toggle (launch_at_startup_wiring_test.go).
 func TestReengageMakesNoAutoConnectOffer(t *testing.T) {
 	for name, source := range appSourceFiles(t, ".cpp", ".h") {
-		code := stripComments(source)
+		code := StripComments(source)
 		for _, needle := range []string{
 			"should_offer_auto_connect", "auto_connect_offer", "ShouldOfferAutoConnect", "AutoConnectOffer",
 			"ReengageAutoConnect", "reengage_auto_connect_",

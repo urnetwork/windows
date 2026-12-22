@@ -518,6 +518,7 @@
     <ClInclude Include="WorldTopology.h" />
     <ClInclude Include="ProviderLocations.h" />
     <ClInclude Include="PostQuantumIdentity.h" />
+    <ClInclude Include="ProviderIdentityRow.h" />
     <ClInclude Include="IdenticonImage.h" />
     <ClInclude Include="ProviderGlobe.h" />
     <ClInclude Include="ProviderLocationsSheet.h" />
@@ -540,6 +541,8 @@
     <ClInclude Include="AppRuleRows.h" />
     <!-- header-only and WinRT-free: tools/app-split-presentation-tests.cpp runs it -->
     <ClInclude Include="AppSplitPresentation.h" />
+    <ClInclude Include="SplitRuleBadges.h" />
+    <ClInclude Include="SplitTunnelAdapter.h" />
     <!-- header-only and WinRT-free: tools/section-at-top-tests.cpp runs it -->
     <ClInclude Include="SectionAtTop.h" />
     <ClInclude Include="Startup.h" />
@@ -605,6 +608,9 @@
     <ClInclude Include="ExtenderSheets.h" />
     <ClInclude Include="ConnectionRegion.h" />
     <ClInclude Include="ConnectionRegionSheet.h" />
+    <!-- header-only and WinRT-free: the device clock message's words
+         (tools/device-clock-tests.cpp) -->
+    <ClInclude Include="DeviceClockMessage.h" />
     <ClInclude Include="ControlDohSettings.h" />
     <ClInclude Include="VlessPresentation.h" />
     <ClInclude Include="VlessSheet.h" />

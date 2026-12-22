@@ -18,7 +18,7 @@ func captureTestProgram(t *testing.T, mutate func(string) string) string {
 	if err != nil {
 		t.Fatal("capture regression tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	fixtureDir := t.TempDir()
 	includeDir := filepath.Join(root, "app", "src", "Service")
 	if mutate != nil {
@@ -49,6 +49,7 @@ func captureTestProgram(t *testing.T, mutate func(string) string) string {
 // Execute the production coordinator, including forced cancellation at each
 // externally visible step and a barrier-controlled in-flight SDK sample.
 func TestCaptureReadinessLifecycle(t *testing.T) {
+	t.Parallel()
 	program := captureTestProgram(t, nil)
 	if output, err := exec.Command(program).CombinedOutput(); err != nil {
 		t.Fatalf("capture lifecycle: %v\n%s", err, output)
@@ -63,6 +64,7 @@ func TestCaptureReadinessLifecycle(t *testing.T) {
 // header and require the spec to fail. (This control used to pin the opposite:
 // the 2026-09-21 design treated eager capture as the defect.)
 func TestCaptureReadinessRejectsProofGatedCapture(t *testing.T) {
+	t.Parallel()
 	program := captureTestProgram(t, func(source string) string {
 		return strings.Replace(source,
 			"  if (readiness.Cancelled()) return CaptureResult::Cancelled;\n  try {",
@@ -77,6 +79,7 @@ func TestCaptureReadinessRejectsProofGatedCapture(t *testing.T) {
 // A Stop published while the capture goes in must roll it back: drop the
 // per-step cancellation check and require the spec to fail.
 func TestCaptureReadinessRejectsIgnoredCancellation(t *testing.T) {
+	t.Parallel()
 	program := captureTestProgram(t, func(source string) string {
 		return strings.Replace(source,
 			"      if (readiness.Cancelled()) {\n        rollback();\n        return CaptureResult::Cancelled;\n      }\n",
@@ -90,6 +93,7 @@ func TestCaptureReadinessRejectsIgnoredCancellation(t *testing.T) {
 
 // Proof churn rolling a committed capture back is the deferred design again.
 func TestCaptureReadinessRejectsProofChurnRollback(t *testing.T) {
+	t.Parallel()
 	program := captureTestProgram(t, func(source string) string {
 		return strings.Replace(source,
 			"      if (readiness.Cancelled()) {\n        rollback();",
@@ -104,6 +108,7 @@ func TestCaptureReadinessRejectsProofChurnRollback(t *testing.T) {
 // The destination gate must start closed: a device with no destination routes a
 // captured packet locally with the kill switch off.
 func TestCaptureReadinessRejectsAnOpenDestinationGate(t *testing.T) {
+	t.Parallel()
 	program := captureTestProgram(t, func(source string) string {
 		return strings.Replace(source, "std::atomic<bool> open_{false};", "std::atomic<bool> open_{true};", 1)
 	})
@@ -116,6 +121,7 @@ func TestCaptureReadinessRejectsAnOpenDestinationGate(t *testing.T) {
 // The callbacks are authoritative: a level read that returns after a callback
 // must not overwrite it.
 func TestCaptureReadinessRejectsALevelOverCallback(t *testing.T) {
+	t.Parallel()
 	program := captureTestProgram(t, func(source string) string {
 		return strings.Replace(source,
 			"    if (!heard_) open_.store(hasDestination, std::memory_order_release);",
@@ -130,6 +136,7 @@ func TestCaptureReadinessRejectsALevelOverCallback(t *testing.T) {
 // The old native order installed routes before starting the consumer. This
 // control must compile and fail at the injected route effect, not at compilation.
 func TestCaptureReadinessRejectsCaptureBeforePump(t *testing.T) {
+	t.Parallel()
 	program := captureTestProgram(t, func(source string) string {
 		return strings.Replace(source,
 			"{CaptureStage::Prepare, CaptureStage::Firewall,\n                             CaptureStage::Network, CaptureStage::Connected}",
@@ -144,6 +151,7 @@ func TestCaptureReadinessRejectsCaptureBeforePump(t *testing.T) {
 // Restore the old event-delivery dependency in a temporary production header:
 // a network change invalidates proof only if a watcher is currently registered.
 func TestCaptureReadinessRejectsLostNetworkEvent(t *testing.T) {
+	t.Parallel()
 	program := captureTestProgram(t, func(source string) string {
 		return strings.Replace(source,
 			"session->NetworkChanged(eventMillis);\n    notify(session, eventMillis);",
@@ -158,6 +166,7 @@ func TestCaptureReadinessRejectsLostNetworkEvent(t *testing.T) {
 // A stall's proof barrier that also queued a network change: the device was
 // kicked for a load stall that moved nothing.
 func TestCaptureReadinessRejectsAStallThatQueuesANetworkChange(t *testing.T) {
+	t.Parallel()
 	program := captureTestProgram(t, func(source string) string {
 		return strings.Replace(source,
 			"proofSinceMillis_ = nowMillis;\n    ++revision_;\n",

@@ -18,11 +18,12 @@ import (
 // unknown modes, Network, Auto while disconnected, paused for Wi-Fi, paused,
 // no traffic yet), the precedences, the control mode strings and the keys.
 func TestProviderIdleReason(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("provider idle reason tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	program := filepath.Join(t.TempDir(), "provider-idle-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
 		"-I"+filepath.Join(root, "app", "src", "App"),
@@ -45,10 +46,10 @@ func TestProviderIdleReason(t *testing.T) {
 // row with Change opening the Connect page as the row does; and the strings it
 // shows are in the catalog.
 func TestProviderIdleReasonWiring(t *testing.T) {
-	root := repositoryRoot(t)
-	wallet := stripLineComments(readAppSource(t, "WalletPage.cpp"))
+	root := RepositoryRoot(t)
+	wallet := stripLineComments(ReadAppSource(t, "WalletPage.cpp"))
 
-	apply := definitionBody(t, "WalletPage.cpp", wallet, "void WalletPage::ApplyProvideState(urnw::LiveStats const& stats) {")
+	apply := DefinitionBody(t, "WalletPage.cpp", wallet, "void WalletPage::ApplyProvideState(urnw::LiveStats const& stats) {")
 	read := strings.Index(apply, "Sdk().StoredProvideControlMode()")
 	reason := strings.Index(apply, "ApplyProvideReason();")
 	gate := regexp.MustCompile(`if \(enabled [!=]= providingEnabled_\)`).FindStringIndex(apply)
@@ -71,7 +72,7 @@ func TestProviderIdleReasonWiring(t *testing.T) {
 		}
 	}
 
-	paint := definitionBody(t, "WalletPage.cpp", wallet, "void WalletPage::ApplyProvideReason() {")
+	paint := DefinitionBody(t, "WalletPage.cpp", wallet, "void WalletPage::ApplyProvideReason() {")
 	for _, want := range []string{
 		"provideridle::ProviderIdleReasonFor(",
 		"provideControlMode_, liveProvideMode_, providePaused_",
@@ -85,27 +86,27 @@ func TestProviderIdleReasonWiring(t *testing.T) {
 		}
 	}
 
-	throughput := definitionBody(t, "WalletPage.cpp", wallet, "void WalletPage::ApplyProviderThroughput(urnw::ProviderThroughputSnapshot const& snapshot) {")
+	throughput := DefinitionBody(t, "WalletPage.cpp", wallet, "void WalletPage::ApplyProviderThroughput(urnw::ProviderThroughputSnapshot const& snapshot) {")
 	bytes := strings.Index(throughput, "providerWindowBytes_ = snapshot.providerDistribution->byteCount;")
 	repaint := strings.Index(throughput, "ApplyProvideReason();")
 	if bytes < 0 || repaint < bytes {
 		t.Error("WalletPage::ApplyProviderThroughput does not repaint the idle reason from the provider bytes in the window")
 	}
-	if !strings.Contains(definitionBody(t, "WalletPage.cpp", wallet, "void WalletPage::ApplyStrings() {"),
+	if !strings.Contains(DefinitionBody(t, "WalletPage.cpp", wallet, "void WalletPage::ApplyStrings() {"),
 		`w_.WalletProvideReasonChange().Content(LocBox("change"));`) {
 		t.Error("WalletPage::ApplyStrings does not label the idle reason's Change")
 	}
 
 	// Change does what the provide mode row does: it opens the Connect page,
 	// whose provide group changes the mode
-	window := stripLineComments(readAppSource(t, "MainWindow.xaml.cpp"))
-	if !strings.Contains(definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OnWalletProvideMode("),
+	window := stripLineComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	if !strings.Contains(DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OnWalletProvideMode("),
 		"HomeNav().SelectedItem(ConnectNavItem());") {
 		t.Error("MainWindow::OnWalletProvideMode no longer opens the Connect page")
 	}
 
 	// the row: right under the provide mode row, ahead of the extender row
-	markup := readAppSource(t, "MainWindow.xaml")
+	markup := ReadAppSource(t, "MainWindow.xaml")
 	row := regexp.MustCompile(`(?s)<Border x:Name="WalletProvideReasonRow"[^>]*Style="\{StaticResource UrPaneRowStyle\}"[^>]*>(.*?)</Border>`).FindStringSubmatch(markup)
 	if row == nil {
 		t.Fatal("MainWindow.xaml: no WalletProvideReasonRow pane row")
@@ -127,7 +128,7 @@ func TestProviderIdleReasonWiring(t *testing.T) {
 		t.Error("MainWindow.xaml: the idle reason row must directly follow the provide mode row")
 	}
 
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="ProviderIdleReason.h" />`) {
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="ProviderIdleReason.h" />`) {
 		t.Error("App.vcxproj does not list ProviderIdleReason.h")
 	}
 
@@ -140,7 +141,7 @@ func TestProviderIdleReasonWiring(t *testing.T) {
 		"provider_idle_no_traffic_yet":     "New providers need several hours of steady uptime and a speed test before clients are sent to them. Traffic also depends on demand in your region.",
 		"change":                           "Change",
 	} {
-		if got := reswValue(t, root, "en", key); got != want {
+		if got := ReswValue(t, root, "en", key); got != want {
 			t.Errorf("en resw %s = %q, want %q", key, got, want)
 		}
 	}

@@ -100,7 +100,7 @@ func TestLightPaletteAsReviewed(t *testing.T) {
 	// the dictionaries: the action blue for dialog primaries, darkening under
 	// the pointer and the press, the switch the same, the nav's hover one step
 	// up, the focus ring, the floating surfaces' hairline
-	appXaml := stripXamlComments(readAppSource(t, "App.xaml"))
+	appXaml := stripXamlComments(ReadAppSource(t, "App.xaml"))
 	light := map[string]string{}
 	for _, match := range themeBrushPattern.FindAllStringSubmatch(themeDictionary(t, appXaml, "Light"), -1) {
 		light[match[1]] = match[2]
@@ -185,17 +185,17 @@ func TestLightPaletteAsReviewed(t *testing.T) {
 		"UrComponents.cpp":           {"ApplySnackbarSurface(bar_);", "urnw::colors::kSnackbarFill.light", "urnw::colors::kSnackbarText.light"},
 		"ConnectCanvas.cpp":          {"focusRing_.Stroke(colors::MakeBrush(colors::kFocusRing));", "SizeSquare(focusRing_, side_ + 6);", "blob.shape.Stroke(colors::MakeBrush(kBlobRing));"},
 	} {
-		code := stripComments(readAppSource(t, file))
+		code := StripComments(ReadAppSource(t, file))
 		for _, want := range wants {
 			if !strings.Contains(code, want) {
 				t.Errorf("%s is missing %s", file, want)
 			}
 		}
 	}
-	if strings.Contains(stripComments(readAppSource(t, "ConnectPage.cpp")), "chip.Background(colors::MakeBrush(colors::kCardHover));") {
+	if strings.Contains(StripComments(ReadAppSource(t, "ConnectPage.cpp")), "chip.Background(colors::MakeBrush(colors::kCardHover));") {
 		t.Error("ConnectPage.cpp: the Advanced chip rests on the hover color")
 	}
-	if regexp.MustCompile(`cell\.Background\(colors::CardBrush\(\)\);`).MatchString(stripComments(readAppSource(t, "AuthSheets.cpp"))) {
+	if regexp.MustCompile(`cell\.Background\(colors::CardBrush\(\)\);`).MatchString(StripComments(ReadAppSource(t, "AuthSheets.cpp"))) {
 		t.Error("AuthSheets.cpp: a card in a sheet is the page's card")
 	}
 }
@@ -207,11 +207,12 @@ func TestLightPaletteAsReviewed(t *testing.T) {
 // 3:1 on a card #1C1C1C and a card under the pointer #242424 (the dark theme
 // review, 2026-12-08: Germany #663F46 becomes #985E69).
 func TestDataColorsOnBothThemes(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("the data color tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	program := filepath.Join(t.TempDir(), "data-colors-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
 		"-I"+filepath.Join(root, "app", "src", "App"),
@@ -224,12 +225,12 @@ func TestDataColorsOnBothThemes(t *testing.T) {
 	} else {
 		t.Logf("%s", output)
 	}
-	colors := stripComments(readAppSource(t, "UrColors.h"))
-	provideRequire(t, "UrColors.h DataColor", colors, `#include "DataColors.h"`,
+	colors := StripComments(ReadAppSource(t, "UrColors.h"))
+	ProvideRequire(t, "UrColors.h DataColor", colors, `#include "DataColors.h"`,
 		"datacolor::LightenedForDark(datacolor::Rgb{sdk.R, sdk.G, sdk.B});",
 		"datacolor::DarkenedForLight(datacolor::Rgb{sdk.R, sdk.G, sdk.B});",
 		"return ThemeColor{winrt::Windows::UI::Color{sdk.A, dark.r, dark.g, dark.b},")
-	project := readAppSource(t, "App.vcxproj")
+	project := ReadAppSource(t, "App.vcxproj")
 	if !strings.Contains(project, `<ClInclude Include="DataColors.h" />`) {
 		t.Error("App.vcxproj is missing DataColors.h")
 	}

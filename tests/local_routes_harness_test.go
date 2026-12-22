@@ -43,6 +43,13 @@ const (
 	localRoutesAppPath                 = `C:\Program Files\URnetwork\URnetwork.exe`
 	// any other program on the machine: a browser, Dnscache in svchost
 	localRoutesOtherAppPath = `C:\Windows\System32\svchost.exe`
+	// the split rules' programs (app_split_firewall_test.go): an app the user
+	// excluded, one the user included, and a program the rules do not name
+	localRoutesExcludedAppPath = `C:\Program Files\Example Games\game.exe`
+	localRoutesIncludedAppPath = `C:\Program Files\Example Browser\browser.exe`
+	localRoutesUnnamedAppPath  = `C:\Program Files\Example Mail\mail.exe`
+	// Windows' shared DNS Client, the split scenarios' dns_client_image_path
+	localRoutesDnsClientPath = localRoutesOtherAppPath
 )
 
 // The fixed markers the pure half of WfpPolicy.cpp is cut out by.
@@ -56,9 +63,11 @@ const (
 // IN_ADDR/IN6_ADDR read through inet_pton and ntohl as winsock does.
 const localRoutesWindowsShim = `#include <arpa/inet.h>
 #include <sys/socket.h>
+#include <algorithm>
 #include <bit>
 #include <cstdint>
 #include <cstring>
+#include <cwctype>
 struct GUID {
   uint32_t Data1;
   uint16_t Data2;
@@ -152,11 +161,12 @@ void PrintV6(const char* kind, const std::array<uint8_t, 16>& b, unsigned prefix
   for (const auto x : b) std::printf("%02x", static_cast<unsigned>(x));
   std::printf("/%u\n", prefix);
 }
-void PrintPolicy(const char* scenario, WfpState state, const WfpConfig& cfg) {
+void PrintFilters(const char* scenario, WfpState state, const std::vector<WfpFilterSpec>& filters) {
   std::printf("scenario %s %s\n", scenario, ToString(state));
-  for (const auto& f : BuildFilterSet(state, cfg)) {
-    std::printf("filter|%s|%s|%s|%s|%d|%u|", scenario, f.name.c_str(), LayerName(f.layer),
-                SublayerName(f.sublayer), f.block ? 1 : 0, static_cast<unsigned>(f.weight));
+  for (const auto& f : filters) {
+    std::printf("filter|%s|%s|%s|%s|%d|%u|%d|", scenario, f.name.c_str(), LayerName(f.layer),
+                SublayerName(f.sublayer), f.block ? 1 : 0, static_cast<unsigned>(f.weight),
+                f.optional ? 1 : 0);
     for (std::size_t i = 0; i < f.conditions.size(); ++i) {
       const auto& c = f.conditions[i];
       std::printf("%s%s#%s#%llu#%u.%u.%u.%u/%u#", i ? ";" : "", FieldName(c.field),
@@ -169,13 +179,16 @@ void PrintPolicy(const char* scenario, WfpState state, const WfpConfig& cfg) {
     std::printf("\n");
   }
 }
+void PrintPolicy(const char* scenario, WfpState state, const WfpConfig& cfg) {
+  PrintFilters(scenario, state, BuildFilterSet(state, cfg));
+}
 }  // namespace
 int main(int argc, char** argv) {
-  if (argc != 7) return 2;
+  if (argc != 10) return 2;
   // TunnelController::BaseWfpConfig
   WfpConfig base;
   base.allow_lan = true;
-  base.block_ipv6_when_disconnected = true;
+  base.block_ipv6_off_tunnel = true;
   base.service_image_path = Widen(argv[5]);
   base.app_image_path = Widen(argv[6]);
   PrintPolicy("off", WfpState::Off, base);
@@ -199,6 +212,51 @@ int main(int argc, char** argv) {
   WfpConfig namesOpen = connected;
   namesOpen.block_local_name_resolution = false;
   PrintPolicy("connected-names-open", WfpState::Connected, namesOpen);
+  // The user's split rules (owner decisions, 2026-12-21), as the controller
+  // adds them to every state's config (TunnelController::BaseWfpConfig): an
+  // excluded app and the hosts routed locally in Exclude mode, an included app
+  // in Include mode, and the shared DNS Client's image. The routes hold a
+  // network with host bits set, a host, an IPv6 network, a name and one that
+  // does not parse.
+  WfpConfig split = base;
+  split.dns_client_image_path = Widen(argv[9]);
+  split.bypass_routes = {"203.0.113.137/29", "192.0.2.77", "2001:db8:5::/48", "example.com",
+                         "198.51.100.0/33"};
+  WfpConfig exclude = split;
+  exclude.app_split_paths = {Widen(argv[7])};
+  WfpConfig include = split;
+  include.app_split_include_mode = true;
+  include.app_split_paths = {Widen(argv[8])};
+  const auto connectingOf = [&](WfpConfig cfg) {
+    cfg.host_resolvers_v4 = connecting.host_resolvers_v4;
+    return cfg;
+  };
+  const auto connectedOf = [&](WfpConfig cfg, bool ipv6) {
+    cfg.tun_luid = connected.tun_luid;
+    cfg.tunnel_resolvers_v4 = connected.tunnel_resolvers_v4;
+    cfg.tunnel_ipv6 = ipv6;
+    if (ipv6) cfg.tunnel_resolvers_v6 = connected.tunnel_resolvers_v6;
+    return cfg;
+  };
+  PrintPolicy("armed-exclude", WfpState::Armed, exclude);
+  PrintPolicy("connecting-exclude", WfpState::Connecting, connectingOf(exclude));
+  PrintPolicy("connected-exclude", WfpState::Connected, connectedOf(exclude, true));
+  PrintPolicy("connected-v4only-exclude", WfpState::Connected, connectedOf(exclude, false));
+  WfpConfig excludeDnsClient = split;
+  excludeDnsClient.app_split_paths = {Widen(argv[9])};
+  PrintPolicy("connected-exclude-dns-client", WfpState::Connected,
+              connectedOf(excludeDnsClient, true));
+  PrintPolicy("armed-include", WfpState::Armed, include);
+  PrintPolicy("connecting-include", WfpState::Connecting, connectingOf(include));
+  PrintPolicy("connected-include", WfpState::Connected, connectedOf(include, true));
+  WfpConfig includeEmpty = base;
+  includeEmpty.app_split_include_mode = true;
+  PrintPolicy("connected-include-empty", WfpState::Connected, connectedOf(includeEmpty, true));
+  // the kill switch's persistent floor of the same rules
+  PrintFilters("persistent-armed-exclude", WfpState::Armed,
+               BuildPersistentFilterSet(WfpState::Armed, exclude));
+  PrintFilters("persistent-armed-include", WfpState::Armed,
+               BuildPersistentFilterSet(WfpState::Armed, include));
   for (const auto& p : net::kLocalBypassV4) PrintV4("bypass4", p.network, p.prefix);
   for (const auto& p : net::kLocalBypassV6) PrintV6("bypass6", p.Bytes(), p.prefix);
   for (const auto& p : net::kTunCaptureV4) PrintV4("capture4", p.network, p.prefix);
@@ -220,11 +278,13 @@ type wfpCondition struct {
 
 // One filter BuildFilterSet emitted.
 type wfpFilter struct {
-	name       string
-	layer      string
-	sublayer   string
-	block      bool
-	weight     int
+	name     string
+	layer    string
+	sublayer string
+	block    bool
+	weight   int
+	// left out when its program's path does not resolve (WfpFilterSpec::optional)
+	optional   bool
 	conditions []wfpCondition
 }
 
@@ -248,7 +308,7 @@ var (
 func localRoutes(t *testing.T) *localRoutesPolicy {
 	t.Helper()
 	localRoutesPolicyOnce.Do(func() {
-		localRoutesPolicyCache, localRoutesPolicyFailed = buildLocalRoutesPolicy(repositoryRoot(t))
+		localRoutesPolicyCache, localRoutesPolicyFailed = buildLocalRoutesPolicy(RepositoryRoot(t))
 	})
 	if localRoutesPolicyCache == nil {
 		t.Fatal(localRoutesPolicyFailed)
@@ -260,6 +320,12 @@ func localRoutes(t *testing.T) *localRoutesPolicy {
 // headers, runs it and reads its output. The build directory is removed before
 // returning.
 func buildLocalRoutesPolicy(root string) (*localRoutesPolicy, string) {
+	return buildLocalRoutesPolicyWith(root, nil)
+}
+
+// The same, with `mutate` applied to WfpPolicy.cpp first: a negative control's
+// policy. A mutation that changes nothing is refused.
+func buildLocalRoutesPolicyWith(root string, mutate func(string) string) (*localRoutesPolicy, string) {
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		return nil, "the local routes tests require a C++20 compiler: " + err.Error()
@@ -270,6 +336,12 @@ func buildLocalRoutesPolicy(root string) (*localRoutesPolicy, string) {
 		return nil, err.Error()
 	}
 	text := string(source)
+	if mutate != nil {
+		text = mutate(text)
+		if text == string(source) {
+			return nil, "the negative control did not change WfpPolicy.cpp"
+		}
+	}
 	start := strings.Index(text, localRoutesPolicyStartMarker)
 	end := strings.Index(text, localRoutesPolicyEndMarker)
 	if start < 0 || end < start {
@@ -300,7 +372,8 @@ func buildLocalRoutesPolicy(root string) (*localRoutesPolicy, string) {
 		return nil, fmt.Sprintf("build the local routes dump: %v\n%s", err, output)
 	}
 	output, err := exec.Command(binary, fmt.Sprintf("%#x", localRoutesTunLuid), localRoutesTunnelResolverV4,
-		localRoutesTunnelResolverV6, localRoutesHostResolverV4, localRoutesServicePath, localRoutesAppPath).Output()
+		localRoutesTunnelResolverV6, localRoutesHostResolverV4, localRoutesServicePath, localRoutesAppPath,
+		localRoutesExcludedAppPath, localRoutesIncludedAppPath, localRoutesDnsClientPath).Output()
 	if err != nil {
 		return nil, fmt.Sprintf("run the local routes dump: %v", err)
 	}
@@ -339,16 +412,17 @@ func buildLocalRoutesPolicy(root string) (*localRoutesPolicy, string) {
 			policy.filters[fields[1]] = []wfpFilter{}
 		case strings.HasPrefix(line, "filter|"):
 			parts := strings.Split(line, "|")
-			if len(parts) != 8 {
+			if len(parts) != 9 {
 				return nil, "unexpected dump line " + line
 			}
 			weight, err := strconv.Atoi(parts[6])
 			if err != nil {
 				return nil, "unexpected dump line " + line
 			}
-			filter := wfpFilter{name: parts[2], layer: parts[3], sublayer: parts[4], block: parts[5] == "1", weight: weight}
-			if parts[7] != "" {
-				for _, conditionText := range strings.Split(parts[7], ";") {
+			filter := wfpFilter{name: parts[2], layer: parts[3], sublayer: parts[4], block: parts[5] == "1", weight: weight,
+				optional: parts[7] == "1"}
+			if parts[8] != "" {
+				for _, conditionText := range strings.Split(parts[8], ";") {
 					fields := strings.Split(conditionText, "#")
 					if len(fields) != 6 {
 						return nil, "unexpected condition in dump line " + line
@@ -392,7 +466,9 @@ func buildLocalRoutesPolicy(root string) (*localRoutesPolicy, string) {
 		}
 	}
 	for _, scenario := range []string{"off", "armed", "connecting", "connecting-stand-down", "connected",
-		"connected-v4only", "connected-names-open"} {
+		"connected-v4only", "connected-names-open", "armed-exclude", "connecting-exclude", "connected-exclude",
+		"connected-v4only-exclude", "connected-exclude-dns-client", "armed-include", "connecting-include",
+		"connected-include", "connected-include-empty", "persistent-armed-exclude", "persistent-armed-include"} {
 		if _, ok := policy.states[scenario]; !ok {
 			return nil, "the dump has no " + scenario + " policy"
 		}

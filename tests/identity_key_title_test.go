@@ -21,16 +21,16 @@ import (
 var identityKeyTitleQuantum = regexp.MustCompile(`(?i)quant|kvant|kwant|kuant|cuánt|quânt|κβαντ|квант|كموم|کوانتوم|קוונט|क्वांटम|量子|양자|ควอนตัม|lượng tử`)
 
 func TestIdentityKeyTitleIsTheResource(t *testing.T) {
-	page := stripComments(readAppSource(t, "SettingsPage.cpp"))
-	section := definitionBody(t, "SettingsPage.cpp", page, "void SettingsPage::BuildIdentitySection(Panel const& host) {")
-	provideRequire(t, "SettingsPage::BuildIdentitySection", section, `Heading(host, Loc("post_quantum_identity"), hstring{});`)
-	sheets := stripComments(readAppSource(t, "SettingsSheets.cpp"))
-	build := definitionBody(t, "SettingsSheets.cpp", sheets, "void PostQuantumIdentitySheet::Build(XamlRoot const& root) {")
-	provideRequire(t, "PostQuantumIdentitySheet::Build", build, `dialog_ = MakeSheet(root, Loc("post_quantum_identity"));`)
+	page := StripComments(ReadAppSource(t, "SettingsPage.cpp"))
+	section := DefinitionBody(t, "SettingsPage.cpp", page, "void SettingsPage::BuildIdentitySection(Panel const& host) {")
+	ProvideRequire(t, "SettingsPage::BuildIdentitySection", section, `Heading(host, Loc("post_quantum_identity"), hstring{});`)
+	sheets := StripComments(ReadAppSource(t, "SettingsSheets.cpp"))
+	build := DefinitionBody(t, "SettingsSheets.cpp", sheets, "void PostQuantumIdentitySheet::Build(XamlRoot const& root) {")
+	ProvideRequire(t, "PostQuantumIdentitySheet::Build", build, `dialog_ = MakeSheet(root, Loc("post_quantum_identity"));`)
 }
 
 func TestIdentityKeyTitleInEveryCatalog(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	catalogs, err := filepath.Glob(filepath.Join(root, "app", "src", "App", "Strings", "*", "Resources.resw"))
 	if err != nil {
 		t.Fatal(err)
@@ -40,7 +40,7 @@ func TestIdentityKeyTitleInEveryCatalog(t *testing.T) {
 	}
 	for _, catalog := range catalogs {
 		locale := filepath.Base(filepath.Dir(catalog))
-		title := reswValue(t, root, locale, "post_quantum_identity")
+		title := ReswValue(t, root, locale, "post_quantum_identity")
 		if title == "" {
 			t.Errorf("%s: no post_quantum_identity", locale)
 		}
@@ -48,7 +48,7 @@ func TestIdentityKeyTitleInEveryCatalog(t *testing.T) {
 			t.Errorf("%s: the identity key title says post-quantum: %s", locale, title)
 		}
 	}
-	if title := reswValue(t, root, "en", "post_quantum_identity"); title != "Identity key" {
+	if title := ReswValue(t, root, "en", "post_quantum_identity"); title != "Identity key" {
 		t.Errorf("en: the identity key title is %q", title)
 	}
 }
