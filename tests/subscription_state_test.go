@@ -29,6 +29,12 @@ var subscriptionStateKeys = []string{
 	"payment_failed_retry",
 	"payment_past_due_update_payment",
 	"payment_failed_pay_with_crypto",
+	"other_plan_renewal_off",
+	"other_plan_renews_apple",
+	"other_plan_renews_google",
+	"other_plan_renews_card",
+	"other_plan_renews_gamma",
+	"other_plan_cancel",
 	"trial_status_then_yearly",
 	"trial_status_then_monthly",
 	"trial_status_renews",
@@ -68,7 +74,7 @@ func TestSubscriptionStateIsInTheProject(t *testing.T) {
 // The tracker's structs are named in one place, SubscriptionStateSdk.h, so a
 // change in the generated wrapper is a change there alone.
 func TestSubscriptionStateSdkIsReadInOnePlace(t *testing.T) {
-	structs := regexp.MustCompile(`urnet::(SubscriptionState|PaymentFailedNotice|TrialStatus|TrialReminderPlan|TrialReminder)\b`)
+	structs := regexp.MustCompile(`urnet::(SubscriptionState|PaymentFailedNotice|OtherPlanNotice|TrialStatus|TrialReminderPlan|TrialReminder)\b`)
 	for name, source := range appSourceFiles(t, ".cpp", ".h") {
 		if name == "SubscriptionStateSdk.h" {
 			continue
@@ -120,6 +126,9 @@ func TestSubscriptionStateTrackerWiring(t *testing.T) {
 	requireCryptoPay(t, "SubscriptionBalanceStore::RefreshSubscriptionState",
 		body("void SubscriptionBalanceStore::RefreshSubscriptionState("),
 		"if(subscriptionState_)subscriptionState_.refresh();")
+	requireCryptoPay(t, "SubscriptionBalanceStore::CloseOtherPlanNotice",
+		body("void SubscriptionBalanceStore::CloseOtherPlanNotice("),
+		"if(subscriptionState_)subscriptionState_.closeOtherPlanNotice();")
 
 	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
 	requireCryptoPayOrder(t, "MainWindow::LoadCurrentDestination",
@@ -150,6 +159,68 @@ func TestTrialStatusLineWiring(t *testing.T) {
 		"returnFormat(trial.messageKey,TrialEndDateText(trial.endTimeMillis),TrialPriceText(trial));",
 		"returnFormat(reminder.titleKey,TrialEndDateText(reminder.trial.endTimeMillis));",
 		"returnFormat(reminder.bodyKey,TrialPriceText(reminder.trial));")
+}
+
+// The other-plan notice sits under the payment failed notice in the same shape,
+// exactly while the sdk's state has it, in the sdk's words. It can be closed
+// only once we turned the other plan's renewal off, and the close goes to the
+// tracker, which keeps it. Its action shows while the notice has a page: ur.io's
+// opens signed in from the app's own constant, any other store's as the notice
+// names it.
+func TestOtherPlanNoticeWiring(t *testing.T) {
+	settings := StripComments(ReadAppSource(t, "SettingsPage.cpp"))
+	body := func(signature string) string {
+		return cryptoPayCode(DefinitionBody(t, "SettingsPage.cpp", settings, signature))
+	}
+	requireCryptoPayOrder(t, "SettingsPage::BuildSubscriptionSection", body("void SettingsPage::BuildSubscriptionSection("),
+		"card.Children().Append(pastDueNotice_);",
+		"otherPlanNotice_=InfoBar();",
+		"otherPlanNotice_.IsOpen(false);",
+		"otherPlanNotice_.CloseButtonClick([](autoconst&,autoconst&){Balance().CloseOtherPlanNotice();});",
+		`otherPlanCancel_.Content(winrt::box_value(Loc("other_plan_cancel")));`,
+		"otherPlanCancel_.Click([this](autoconst&,autoconst&){OpenOtherPlan();});",
+		"otherPlanNotice_.Content(otherPlanCancel_);",
+		"otherPlanNotice_.Visibility(Visibility::Collapsed);",
+		"card.Children().Append(otherPlanNotice_);",
+		`manageSubscription_=NavRow(card,Loc("site_app_manage_subscription"),unused);`)
+	requireCryptoPay(t, "SettingsPage::ApplySubscriptionState", body("void SettingsPage::ApplySubscriptionState("),
+		"ApplyOtherPlan(state.otherPlan);")
+	requireCryptoPayOrder(t, "SettingsPage::ApplyOtherPlan", body("void SettingsPage::ApplyOtherPlan("),
+		"otherPlan_=notice;",
+		"otherPlanNotice_.Message(Loc(notice->messageKey));",
+		"otherPlanNotice_.IsClosable(notice->renewalOff);",
+		"otherPlanCancel_.Visibility(notice->cancelUrl.empty()?Visibility::Collapsed:Visibility::Visible);",
+		"otherPlanNotice_.IsOpen(notice.has_value());",
+		"otherPlanNotice_.Visibility(notice?Visibility::Visible:Visibility::Collapsed);")
+	requireCryptoPayOrder(t, "SettingsPage::OpenOtherPlan", body("winrt::fire_and_forget SettingsPage::OpenOtherPlan("),
+		"if(!otherPlan_||otherPlan_->cancelUrl.empty())co_return;",
+		"if(otherPlan_->cancelOnUrIo){OpenUpdatePayment();co_return;}",
+		"conststd::stringurl=otherPlan_->cancelUrl;",
+		"LaunchUriAsync(",
+		"if(launched)co_return;",
+		`accountSnackbar_.Show(Loc("something_went_wrong"),InfoBarSeverity::Error);`)
+}
+
+// The notice's words are the owner's of 2026-12-22: whole sentences, one per
+// store that still renews.
+func TestOtherPlanNoticeWords(t *testing.T) {
+	root := RepositoryRoot(t)
+	renews := func(store string) string {
+		return "You have two active payments for Pro. Your crypto payment arrived, but your " + store +
+			" plan still renews. Cancel it so you aren't charged again."
+	}
+	for key, want := range map[string]string{
+		"other_plan_renewal_off":   "Your crypto payment arrived. We turned off the renewal of your other Pro plan, so you won't be charged for it again.",
+		"other_plan_renews_apple":  renews("App Store"),
+		"other_plan_renews_google": renews("Google Play"),
+		"other_plan_renews_card":   renews("card"),
+		"other_plan_renews_gamma":  renews("Gamma"),
+		"other_plan_cancel":        "Cancel the other plan",
+	} {
+		if got := ReswValue(t, root, "en", key); got != want {
+			t.Errorf("en %s = %q, want %q", key, got, want)
+		}
+	}
 }
 
 // The notice's Pay with crypto opens the upgrade sheet's products with a coin

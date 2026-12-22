@@ -1189,6 +1189,12 @@ onboarding_step_of
 open_urnetwork
 opening_wallet_in_browser
 or
+other_plan_cancel
+other_plan_renewal_off
+other_plan_renews_apple
+other_plan_renews_card
+other_plan_renews_gamma
+other_plan_renews_google
 out_of_data_buy_data
 out_of_data_buy_data_disconnect_note
 out_of_data_free_body
