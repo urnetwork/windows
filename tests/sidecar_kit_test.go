@@ -84,7 +84,7 @@ func kitThemeBrushes(t *testing.T, markup, theme string) map[string]string {
 }
 
 // A token of UrColors.h as Kit.xaml writes it, dark then light.
-func themeToken(t *testing.T, colors, name string) [2]string {
+func kitThemeToken(t *testing.T, colors, name string) [2]string {
 	t.Helper()
 	value := `\{(\w+), (\w+), (\w+), (\w+)\}`
 	match := regexp.MustCompile(`constexpr ThemeColor ` + name + `\{` + value + `, ` + value + `\};`).FindStringSubmatch(colors)
@@ -139,7 +139,7 @@ func TestSidecarKitColors(t *testing.T) {
 		"KitDangerFillBrush": "kDangerFill", "KitOnDangerFillBrush": "kOnStatusFill", "KitTrackBrush": "kBorder",
 		"KitSkeletonBrush": "kSkeleton",
 	} {
-		value := themeToken(t, colors, token)
+		value := kitThemeToken(t, colors, token)
 		if dark[key] != value[0] || light[key] != value[1] {
 			t.Errorf("%s is %s and %s; %s is %s and %s", key, dark[key], light[key], token, value[0], value[1])
 		}

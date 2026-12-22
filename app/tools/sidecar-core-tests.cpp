@@ -57,6 +57,16 @@ struct Turned {
   std::shared_ptr<std::deque<Task>> tasks = std::make_shared<std::deque<Task>>();
   std::shared_ptr<bool> taking = std::make_shared<bool>(true);
 
+  Turned() = default;
+  Turned(const Turned&) = delete;
+  Turned& operator=(const Turned&) = delete;
+  // A task may hold this queue: what was never turned goes, as Workers::Stop has it.
+  ~Turned() {
+    *taking = false;
+    std::deque<Task> dropped;
+    dropped.swap(*tasks);
+  }
+
   Post Poster() const {
     return [tasks = tasks, taking = taking](Task task) {
       if (!*taking) return false;
