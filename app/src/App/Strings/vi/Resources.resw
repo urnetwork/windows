@@ -7194,6 +7194,10 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <value>Chúng tôi đang xác nhận thanh toán của bạn. Gói của bạn sẽ tự động cập nhật — bạn không cần làm gì cả.</value>
     <comment>Body of the post-purchase overlay while the server has not yet confirmed the subscription. Replaces the optimistic 'You're premium.' claim until currentSubscription actually confirms.</comment>
   </data>
+  <data name="payment_failed_not_charged" xml:space="preserve">
+    <value>Khoản thanh toán của bạn không thành công và bạn chưa bị tính phí. Hãy thử lại hoặc thanh toán bằng cách khác.</value>
+    <comment>Shown where a payment for Pro or for data was tried and certainly failed: the card was declined, the buyer closed the payment, or the payment was never sent. No money was taken. Didn't go through = failed. The ways to pay are still on the screen.</comment>
+  </data>
   <data name="payment_failed_pay_with_crypto" xml:space="preserve">
     <value>Thanh toán bằng tiền mã hóa</value>
     <comment>Button on the payment failed notice (payment_failed_trial_notice): opens the app's crypto payment, to pay with a coin instead of the card. Crypto = cryptocurrency; name no coin.</comment>
@@ -7206,9 +7210,9 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <value>Thời gian dùng thử miễn phí của bạn đã kết thúc, nhưng khoản thanh toán đầu tiên không thành công. Hãy thử thanh toán lại để giữ Pro.</value>
     <comment>In-app notice while the first payment after a free trial has failed (a declined card, for example) and the store is retrying it. Its actions are payment_failed_retry and payment_failed_pay_with_crypto. A failed renewal of a paid plan shows payment_past_due_notice instead. "Free trial" is the plan's state, as in offer_timeline_trial_starts. Keep Pro (the plan's name) unchanged. Didn't go through = failed.</comment>
   </data>
-  <data name="payment_not_completed" xml:space="preserve">
-    <value>Không thể hoàn tất thanh toán của bạn.</value>
-    <comment>Shown in the payment-problem dialog when the Stripe payment sheet reports a failure. The sheet's own error detail is appended by the caller.</comment>
+  <data name="payment_outcome_unknown" xml:space="preserve">
+    <value>Chúng tôi không xác định được khoản thanh toán của bạn có thành công hay không. Hãy kiểm tra gói của bạn sau vài phút trước khi thanh toán lại.</value>
+    <comment>Shown where a payment for Pro or for data was sent and its outcome is not known: the app got no answer. Money may have been taken, so the reader checks the plan before paying again. Plan = Free or Pro, on the Account screen.</comment>
   </data>
   <data name="payment_past_due_notice" xml:space="preserve">
     <value>Thanh toán UR Pro của bạn không thành công. Hãy cập nhật phương thức thanh toán để giữ Pro.</value>
@@ -9287,6 +9291,10 @@ nội dung thế giới</value>
     <value>Không thể kết nối. Kiểm tra kết nối internet của bạn rồi thử lại.</value>
     <comment>A call that got no answer (offline, timed out, or blocked by the network). ur.io: the pay page (/app/pay-sheet), the Pro upgrade sheet, and the sign-in verify step. Apps: the sign-in verify step, when the code was not checked because the call got no answer (the sdk's VerifyRefusalKindForError unreachable).</comment>
   </data>
+  <data name="site_payment_error_outcome_unknown" xml:space="preserve">
+    <value>Chúng tôi không thể xác nhận rằng quá trình thanh toán đã bắt đầu. Bạn chưa bị tính phí, nên bạn có thể thử lại.</value>
+    <comment>The apps' and ur.io's payment screens (the Pro upgrade sheet, onboarding, the offer, the free trial, data packs, Buy data, the gift card start): a keyed checkout, order or invoice start ended without an answer (the sdk's outcome_unknown or in_progress). The session or order it may have opened was never shown, so nobody can pay it: nothing was charged, and a new attempt is safe.</comment>
+  </data>
   <data name="site_payment_error_plan_unavailable" xml:space="preserve">
     <value>Gói này hiện không khả dụng. Hãy thử lại sau.</value>
     <comment>Checkout (ur.io's payment screens; the plan purchase in the F-Droid and dapp Android builds; the upgrade sheet in the macOS direct download, Windows and Linux): the server cannot sell this Pro plan right now (error.code plan_unavailable: no price or product is configured for it). Nothing was charged.</comment>
@@ -10158,10 +10166,6 @@ như nó vốn phải thế.</value>
   <data name="thanks_for_the_feedback" xml:space="preserve">
     <value>Cảm ơn phản hồi của bạn!</value>
     <comment>Confirmation shown after feedback is sent.</comment>
-  </data>
-  <data name="the_purchase_could_not_be_completed" xml:space="preserve">
-    <value>Không thể hoàn tất giao dịch mua. Vui lòng thử lại.</value>
-    <comment>Shown inline in the upgrade flow when a StoreKit purchase attempt throws (Shared/ViewModels/AppStoreSubscriptionManager.swift). Every purchase failure is shown to the user — a payment error they cannot see is one they will hit again. User cancellation is not an error and never shows this.</comment>
   </data>
   <data name="there_was_an_error_logging_in" xml:space="preserve">
     <value>Đã xảy ra lỗi khi đăng nhập</value>

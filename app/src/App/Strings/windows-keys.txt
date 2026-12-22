@@ -1218,9 +1218,11 @@ pay_method_tao
 pay_method_unavailable
 pay_method_usdc_solana
 pay_method_zcash
+payment_failed_not_charged
 payment_failed_pay_with_crypto
 payment_failed_retry
 payment_failed_trial_notice
+payment_outcome_unknown
 payment_past_due_notice
 payment_past_due_update_payment
 peer_discovery_disabled
@@ -1581,6 +1583,7 @@ site_billing_portal_error
 site_ext_setting_up
 site_payment_error_already_subscribed
 site_payment_error_network
+site_payment_error_outcome_unknown
 site_payment_error_plan_unavailable
 site_sub_cancel
 site_subscription_error_no_customer
