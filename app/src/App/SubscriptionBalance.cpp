@@ -116,8 +116,7 @@ void SubscriptionBalanceStore::Start() {
   timedOut_ = false;
   trialLoading_ = false;
   trialRead_ = false;
-  stripePrices_.reset();
-  balanceResult_.reset();
+  paidTimeEnd_.reset();
   detailsLoading_ = false;
   detailsReadAtMillis_.reset();
   StopConfirmation(/*timedOut=*/false);
@@ -160,8 +159,7 @@ void SubscriptionBalanceStore::Stop() {
   if (readDeadlineTimer_) readDeadlineTimer_.Stop();
   trialLoading_ = false;
   trialRead_ = false;
-  stripePrices_.reset();
-  balanceResult_.reset();
+  paidTimeEnd_.reset();
   detailsLoading_ = false;
   detailsReadAtMillis_.reset();
   StopConfirmation(/*timedOut=*/false);
@@ -486,34 +484,42 @@ void SubscriptionBalanceStore::NoteReadFailed() {
 void SubscriptionBalanceStore::FetchStripeTrial() {
   if (trialRead_ || trialLoading_ || !sdk_.IsLoggedIn()) return;
   trialLoading_ = true;
+  const uint64_t read = ++trialSerial_;
   const uint32_t generation = generation_;
   auto queue = queue_;
   // no storefront on the desktop: Stripe prices from the server's own reading
   sdk_.api().stripePrices(
-      "", [this, queue, generation](std::optional<urnet::StripePricesResult> result,
-                                    std::optional<std::string> err) {
+      "", [this, queue, generation, read](std::optional<urnet::StripePricesResult> result,
+                                          std::optional<std::string> err) {
         // sdk callback thread: only marshal
-        queue.TryEnqueue([this, generation, result = std::move(result), err = std::move(err)] {
-          if (generation != generation_) return;  // logout superseded this read
+        queue.TryEnqueue([this, generation, read, result = std::move(result), err = std::move(err)] {
+          // a logout superseded this read, or a payment came after it
+          if (generation != generation_ || read != trialSerial_) return;
           trialLoading_ = false;
           if (err || !result) {
             if (err) LogWarn("balance: stripe prices failed: {}", *err);
             return;  // asked again with the next fetch
           }
           trialRead_ = true;
-          stripePrices_ = result;
-          if (ApplyStripeTrial()) Publish();
+          // the sdk's reading: 0 (no trial words) for refused prices or none
+          const int64_t trialDays = urnet::stripeYearlyTrialDays(result);
+          if (trialDays == snapshot_.tier.yearlyTrialDays) return;
+          snapshot_.tier.yearlyTrialDays = trialDays;
+          Publish();
         });
       });
 }
 
-bool SubscriptionBalanceStore::ApplyStripeTrial() {
-  // the sdk's reading: 0 (no trial words) for refused prices or none, and
-  // while time already paid for runs, where a card year has no trial
-  const int64_t trialDays = urnet::stripeYearlyTrialDaysFor(stripePrices_, balanceResult_);
-  if (trialDays == snapshot_.tier.yearlyTrialDays) return false;
-  snapshot_.tier.yearlyTrialDays = trialDays;
-  return true;
+void SubscriptionBalanceStore::ReadTrialAgainAfterAPayment(std::optional<std::string> const& paidTimeEnd) {
+  const std::string end = paidTimeEnd.value_or(std::string());
+  // the first balance is as old as the first prices
+  const bool changed = paidTimeEnd_ && *paidTimeEnd_ != end;
+  paidTimeEnd_ = end;
+  if (!changed) return;
+  ++trialSerial_;  // an answer from before the payment is dropped
+  trialLoading_ = false;
+  trialRead_ = false;
+  FetchStripeTrial();
 }
 
 void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& result) {
@@ -531,9 +537,7 @@ void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& res
   snapshot_.guest = IsGuestNetwork(jwtGuest_, serverGuest_);
   // only a server that takes a guest's payment says so
   snapshot_.guestCanPay = result.guest_can_pay.value_or(false);
-  // the plan cards' trial follows a payment made since the prices were read
-  balanceResult_ = result;
-  ApplyStripeTrial();
+  ReadTrialAgainAfterAPayment(result.paid_time_end);
   if (result.price_tier) {
     snapshot_.tier.name =
         result.price_tier->name.empty() ? kPriceTierStandard : result.price_tier->name;

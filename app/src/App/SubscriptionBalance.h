@@ -410,9 +410,10 @@ class SubscriptionBalanceStore {
   // server answers once per session (a failed call is asked again), then
   // published when it changed. The app keeps no trial number of its own.
   void FetchStripeTrial();
-  // snapshot_.tier.yearlyTrialDays from the prices and the balance read last
-  // (urnet::stripeYearlyTrialDaysFor); whether it changed
-  bool ApplyStripeTrial();
+  // Reads those prices again once the balance's paid_time_end changed: the
+  // server gives a card year no trial while time already paid for runs, so a
+  // payment changes its answer. The app never works the trial out itself.
+  void ReadTrialAgainAfterAPayment(std::optional<std::string> const& paidTimeEnd);
   void MaybeCelebrateReferrals(std::string const& code, int64_t count);
   // the session's referral controller: made by Start with the session's Api
   // (a repeated Start makes a new one), closed by Stop
@@ -495,9 +496,10 @@ class SubscriptionBalanceStore {
   bool confirmingCard_ = false;  // StartConfirmationPolling's card
   bool trialLoading_ = false;  // FetchStripeTrial in flight
   bool trialRead_ = false;     // the server answered this session's FetchStripeTrial
-  // that answer, and the last balance: what ApplyStripeTrial decides from
-  std::optional<urnet::StripePricesResult> stripePrices_;
-  std::optional<urnet::SubscriptionBalanceResult> balanceResult_;
+  uint64_t trialSerial_ = 0;  // moves on with each read, and past one a payment made old
+  // the last balance's paid_time_end, "" for none; nullopt before this
+  // session's first balance
+  std::optional<std::string> paidTimeEnd_;
   bool detailsLoading_ = false;  // FetchSubscriptionDetails in flight
   // steady clock, when this session's details read last answered
   std::optional<int64_t> detailsReadAtMillis_;
