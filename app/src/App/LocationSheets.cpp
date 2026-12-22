@@ -351,11 +351,13 @@ void LocationChooserSheet::Render() {
   status_.Visibility(notice.empty() ? Visibility::Collapsed : Visibility::Visible);
 }
 
-Grid LocationChooserSheet::MakeLocationRow(const urnet::ConnectLocation& location, bool selected,
-                                           hstring const& note) {
+Button LocationChooserSheet::MakeLocationRow(const urnet::ConnectLocation& location, bool selected,
+                                             hstring const& note) {
   Grid row = MakeRowGrid();
 
   auto dot = MakeDot(LocationColor(location), 10);
+  Automation::AutomationProperties::SetAccessibilityView(
+      dot, Automation::Peers::AccessibilityView::Raw);
   Grid::SetColumn(dot, 0);
   row.Children().Append(dot);
 
@@ -364,13 +366,17 @@ Grid LocationChooserSheet::MakeLocationRow(const urnet::ConnectLocation& locatio
   text.VerticalAlignment(VerticalAlignment::Center);
   text.Children().Append(MakeName(LocationName(location)));
   const int providerCount = location.provider_count.value_or(0);
+  hstring countLine;
   if (!note.empty()) {
     text.Children().Append(MakeText(note, 12, MutedBrush(), true));
+    countLine = note;
   } else if (0 < providerCount) {
     // CLDR plural from the store; never inflect the count here
-    text.Children().Append(MakeText(
-        hstring{Plural("provider_count", static_cast<int64_t>(providerCount))}, 12, MutedBrush()));
+    countLine = hstring{Plural("provider_count", static_cast<int64_t>(providerCount))};
+    text.Children().Append(MakeText(countLine, 12, MutedBrush()));
   }
+  Automation::AutomationProperties::SetAccessibilityView(
+      text, Automation::Peers::AccessibilityView::Raw);
   Grid::SetColumn(text, 1);
   row.Children().Append(text);
 
@@ -383,12 +389,27 @@ Grid LocationChooserSheet::MakeLocationRow(const urnet::ConnectLocation& locatio
     trailing.Children().Append(MakeGlyph(kPrivacyGlyph, colors::kUrGreen));
   }
   if (selected) trailing.Children().Append(MakeGlyph(kCheckGlyph, colors::kToggleAccent));
+  Automation::AutomationProperties::SetAccessibilityView(
+      trailing, Automation::Peers::AccessibilityView::Raw);
   Grid::SetColumn(trailing, 2);
   row.Children().Append(trailing);
 
+  // The row's one accessible node: the place, the count line, then whatever
+  // the trailing glyphs draw in colour.
+  std::wstring announced{LocationName(location)};
+  if (!countLine.empty()) announced += L", " + std::wstring{countLine};
+  if (!location.stable) announced += L", " + std::wstring{Loc("unstable_providers_warning")};
+  if (location.strong_privacy) {
+    announced += L", " + std::wstring{Loc("strong_anonymization")};
+  }
+  Button button = kit::MakeRowButton(row, hstring{announced});
+  if (selected) {
+    Automation::AutomationProperties::SetFullDescription(button, Loc("selected_provider"));
+  }
+
   std::weak_ptr<LocationChooserSheet> weak = weak_from_this();
   const urnet::ConnectLocation locationCopy = location;
-  row.Tapped([weak, locationCopy](IInspectable const&, auto const&) {
+  button.Click([weak, locationCopy](IInspectable const&, auto const&) {
     if (auto self = weak.lock()) {
       // Coalesced (see ConnectFromRow): the SDK still persists the selection
       // internally when the settled intent fires.
@@ -396,24 +417,30 @@ Grid LocationChooserSheet::MakeLocationRow(const urnet::ConnectLocation& locatio
       self->dialog_.Hide();  // dismiss on connect (iOS/android parity)
     }
   });
-  return row;
+  return button;
 }
 
-Grid LocationChooserSheet::MakePeerRow(const urnet::NetworkPeer& peer, bool selected) {
+Button LocationChooserSheet::MakePeerRow(const urnet::NetworkPeer& peer, bool selected) {
   Grid row = MakeRowGrid();
 
   auto dot = MakeDot(ColorFromHex(urnet::getColorHex(peer.ClientId.value_or(std::string()))), 10);
+  Automation::AutomationProperties::SetAccessibilityView(
+      dot, Automation::Peers::AccessibilityView::Raw);
   Grid::SetColumn(dot, 0);
   row.Children().Append(dot);
 
+  const hstring displayName = H(PeerDisplayName(peer));
   StackPanel text;
   text.Spacing(2);
   text.VerticalAlignment(VerticalAlignment::Center);
-  text.Children().Append(MakeName(H(PeerDisplayName(peer))));
+  text.Children().Append(MakeName(displayName));
   // secondary line = the device spec, but only when a distinct name is shown too
-  if (!peer.DeviceName.empty() && !peer.DeviceSpec.empty()) {
+  const bool showSpec = !peer.DeviceName.empty() && !peer.DeviceSpec.empty();
+  if (showSpec) {
     text.Children().Append(MakeText(H(peer.DeviceSpec), 12, MutedBrush()));
   }
+  Automation::AutomationProperties::SetAccessibilityView(
+      text, Automation::Peers::AccessibilityView::Raw);
   Grid::SetColumn(text, 1);
   row.Children().Append(text);
 
@@ -425,12 +452,22 @@ Grid LocationChooserSheet::MakePeerRow(const urnet::NetworkPeer& peer, bool sele
   trailing.Children().Append(MakeGlyph(kProvidingGlyph, colors::kUrGreen));
   // FIX vs android (which omits the peer selection check)
   if (selected) trailing.Children().Append(MakeGlyph(kCheckGlyph, colors::kToggleAccent));
+  Automation::AutomationProperties::SetAccessibilityView(
+      trailing, Automation::Peers::AccessibilityView::Raw);
   Grid::SetColumn(trailing, 2);
   row.Children().Append(trailing);
 
+  std::wstring announced{displayName};
+  if (showSpec) announced += L", " + std::wstring{H(peer.DeviceSpec)};
+  announced += L", " + std::wstring{Loc("network_peers")};
+  Button button = kit::MakeRowButton(row, hstring{announced});
+  if (selected) {
+    Automation::AutomationProperties::SetFullDescription(button, Loc("selected_provider"));
+  }
+
   std::weak_ptr<LocationChooserSheet> weak = weak_from_this();
   const urnet::NetworkPeer peerCopy = peer;
-  row.Tapped([weak, peerCopy](IInspectable const&, auto const&) {
+  button.Click([weak, peerCopy](IInspectable const&, auto const&) {
     auto self = weak.lock();
     if (!self) return;
     // one of the user's own devices, reached as a network peer (PeerLocation.h);
@@ -438,18 +475,22 @@ Grid LocationChooserSheet::MakePeerRow(const urnet::NetworkPeer& peer, bool sele
     self->sdk_.ConnectFromRow(PeerConnectLocation<urnet::ConnectLocation>(peerCopy));
     self->dialog_.Hide();
   });
-  return row;
+  return button;
 }
 
-Grid LocationChooserSheet::MakeBestAvailableRow(bool selected) {
+Button LocationChooserSheet::MakeBestAvailableRow(bool selected) {
   Grid row = MakeRowGrid();
 
   auto dot = MakeDot(colors::kUrCoral, 10);  // hardcoded coral (mobile parity)
+  Automation::AutomationProperties::SetAccessibilityView(
+      dot, Automation::Peers::AccessibilityView::Raw);
   Grid::SetColumn(dot, 0);
   row.Children().Append(dot);
 
   auto name = MakeName(Loc("best_available_provider"));
   name.VerticalAlignment(VerticalAlignment::Center);
+  Automation::AutomationProperties::SetAccessibilityView(
+      name, Automation::Peers::AccessibilityView::Raw);
   Grid::SetColumn(name, 1);
   row.Children().Append(name);
 
@@ -459,18 +500,25 @@ Grid LocationChooserSheet::MakeBestAvailableRow(bool selected) {
     trailing.Orientation(Orientation::Horizontal);
     trailing.VerticalAlignment(VerticalAlignment::Center);
     trailing.Children().Append(MakeGlyph(kCheckGlyph, colors::kToggleAccent));
+    Automation::AutomationProperties::SetAccessibilityView(
+        trailing, Automation::Peers::AccessibilityView::Raw);
     Grid::SetColumn(trailing, 2);
     row.Children().Append(trailing);
   }
 
+  Button button = kit::MakeRowButton(row, Loc("best_available_provider"));
+  if (selected) {
+    Automation::AutomationProperties::SetFullDescription(button, Loc("selected_provider"));
+  }
+
   std::weak_ptr<LocationChooserSheet> weak = weak_from_this();
-  row.Tapped([weak](IInspectable const&, auto const&) {
+  button.Click([weak](IInspectable const&, auto const&) {
     if (auto self = weak.lock()) {
       self->sdk_.ConnectBestAvailableFromRow();  // coalesced, like every row click
       self->dialog_.Hide();
     }
   });
-  return row;
+  return button;
 }
 
 // ============================================================================
