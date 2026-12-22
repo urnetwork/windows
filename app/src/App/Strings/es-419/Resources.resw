@@ -7273,6 +7273,10 @@ más grande, seguro y descentralizado del mundo.</value>
     <value>Estamos confirmando tu pago. Tu plan se actualizará automáticamente — no tienes que hacer nada.</value>
     <comment>Body of the post-purchase overlay while the server has not yet confirmed the subscription. Replaces the optimistic 'You're premium.' claim until currentSubscription actually confirms.</comment>
   </data>
+  <data name="payment_failed_not_charged" xml:space="preserve">
+    <value>Tu pago no se realizó y no se te cobró nada. Inténtalo de nuevo o paga de otra forma.</value>
+    <comment>Shown where a payment for Pro or for data was tried and certainly failed: the card was declined, the buyer closed the payment, or the payment was never sent. No money was taken. Didn't go through = failed. The ways to pay are still on the screen.</comment>
+  </data>
   <data name="payment_failed_pay_with_crypto" xml:space="preserve">
     <value>Pagar con criptomonedas</value>
     <comment>Button on the payment failed notice (payment_failed_trial_notice): opens the app's crypto payment, to pay with a coin instead of the card. Crypto = cryptocurrency; name no coin.</comment>
@@ -7285,9 +7289,9 @@ más grande, seguro y descentralizado del mundo.</value>
     <value>Tu prueba gratuita terminó, pero el primer pago no se completó. Reintenta el pago para conservar Pro.</value>
     <comment>In-app notice while the first payment after a free trial has failed (a declined card, for example) and the store is retrying it. Its actions are payment_failed_retry and payment_failed_pay_with_crypto. A failed renewal of a paid plan shows payment_past_due_notice instead. "Free trial" is the plan's state, as in offer_timeline_trial_starts. Keep Pro (the plan's name) unchanged. Didn't go through = failed.</comment>
   </data>
-  <data name="payment_not_completed" xml:space="preserve">
-    <value>No se pudo completar tu pago.</value>
-    <comment>Shown in the payment-problem dialog when the Stripe payment sheet reports a failure. The sheet's own error detail is appended by the caller.</comment>
+  <data name="payment_outcome_unknown" xml:space="preserve">
+    <value>No pudimos saber si tu pago se realizó. Revisa tu plan en unos minutos antes de volver a pagar.</value>
+    <comment>Shown where a payment for Pro or for data was sent and its outcome is not known: the app got no answer. Money may have been taken, so the reader checks the plan before paying again. Plan = Free or Pro, on the Account screen.</comment>
   </data>
   <data name="payment_past_due_notice" xml:space="preserve">
     <value>Tu pago de UR Pro no se completó. Actualiza tu método de pago para conservar Pro.</value>
@@ -9419,6 +9423,10 @@ del mundo</value>
     <value>No se pudo conectar. Revisa tu conexión a internet e inténtalo de nuevo.</value>
     <comment>A call that got no answer (offline, timed out, or blocked by the network). ur.io: the pay page (/app/pay-sheet), the Pro upgrade sheet, and the sign-in verify step. Apps: the sign-in verify step, when the code was not checked because the call got no answer (the sdk's VerifyRefusalKindForError unreachable).</comment>
   </data>
+  <data name="site_payment_error_outcome_unknown" xml:space="preserve">
+    <value>No pudimos confirmar que se inició el pago. No se te cobró nada, así que puedes intentarlo de nuevo.</value>
+    <comment>The apps' and ur.io's payment screens (the Pro upgrade sheet, onboarding, the offer, the free trial, data packs, Buy data, the gift card start): a keyed checkout, order or invoice start ended without an answer (the sdk's outcome_unknown or in_progress). The session or order it may have opened was never shown, so nobody can pay it: nothing was charged, and a new attempt is safe.</comment>
+  </data>
   <data name="site_payment_error_plan_unavailable" xml:space="preserve">
     <value>Este plan no está disponible en este momento. Vuelve a intentarlo más tarde.</value>
     <comment>Checkout (ur.io's payment screens; the plan purchase in the F-Droid and dapp Android builds; the upgrade sheet in the macOS direct download, Windows and Linux): the server cannot sell this Pro plan right now (error.code plan_unavailable: no price or product is configured for it). Nothing was charged.</comment>
@@ -10302,10 +10310,6 @@ como debería ser.</value>
   <data name="thanks_for_the_feedback" xml:space="preserve">
     <value>¡Gracias por tus comentarios!</value>
     <comment>Confirmation shown after feedback is sent.</comment>
-  </data>
-  <data name="the_purchase_could_not_be_completed" xml:space="preserve">
-    <value>No se pudo completar la compra. Inténtalo de nuevo.</value>
-    <comment>Shown inline in the upgrade flow when a StoreKit purchase attempt throws (Shared/ViewModels/AppStoreSubscriptionManager.swift). Every purchase failure is shown to the user — a payment error they cannot see is one they will hit again. User cancellation is not an error and never shows this.</comment>
   </data>
   <data name="there_was_an_error_logging_in" xml:space="preserve">
     <value>Se produjo un error al iniciar sesión</value>
