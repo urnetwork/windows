@@ -64,7 +64,10 @@ inline constexpr const char* kStoppedMessageKey = "pro_features_stopped_message"
 inline constexpr const char* kStoppedGraceMessageKey = "pro_features_stopped_grace_message";
 inline constexpr const char* kHostedTitleKey = "hosted_proxies";
 inline constexpr const char* kHostedGraceMessageKey = "hosted_proxies_grace";
-inline constexpr const char* kHostedProRequiredMessageKey = "hosted_proxies_pro_required";
+inline constexpr const char* kHostedProRequiredMessageKey = "hosted_proxies_pro_required_message";
+// The Settings row's, which also stands where the account never had a proxy: the
+// message's first sentence, without the call to upgrade.
+inline constexpr const char* kHostedProRequiredNoteKey = "hosted_proxies_pro_required";
 // One line under a notice about hosted proxies as a whole: the Embed plan, for
 // someone running many, a link to kEmbedAddress. The Microsoft Store lets a PC
 // app that is no game sell and link outside it (its policy 10.8.1), so every
@@ -132,7 +135,7 @@ struct HostedProxies {
 // the store apps'. An entry this app does not know reads as before.
 inline const char* EntryNoteKey(const std::string& entry) {
   if (entry == kEntrySite) return "opens_ur_io_in_browser";
-  if (entry == kEntryUpgrade) return kHostedProRequiredMessageKey;
+  if (entry == kEntryUpgrade) return kHostedProRequiredNoteKey;
   return "use_on_tv_console_router_note";
 }
 

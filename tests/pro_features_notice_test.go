@@ -62,7 +62,8 @@ func TestProFeaturesNoticeWordsAreTheHeaders(t *testing.T) {
 		`inline constexpr const char* kStoppedGraceMessageKey = "pro_features_stopped_grace_message";`,
 		`inline constexpr const char* kHostedTitleKey = "hosted_proxies";`,
 		`inline constexpr const char* kHostedGraceMessageKey = "hosted_proxies_grace";`,
-		`inline constexpr const char* kHostedProRequiredMessageKey = "hosted_proxies_pro_required";`,
+		`inline constexpr const char* kHostedProRequiredMessageKey = "hosted_proxies_pro_required_message";`,
+		`inline constexpr const char* kHostedProRequiredNoteKey = "hosted_proxies_pro_required";`,
 		`inline constexpr const char* kEmbedPlanKey = "embed_plan_many_proxies";`,
 	} {
 		if !strings.Contains(notice, want) {
@@ -77,7 +78,8 @@ func TestProFeaturesNoticeWordsAreTheHeaders(t *testing.T) {
 		for _, key := range []string{`"pro_features_in_use"`, `"pro_features_upgrade_message"`,
 			`"pro_features_stopped"`, `"pro_features_stopped_message"`,
 			`"pro_features_stopped_grace_message"`, `"hosted_proxies"`, `"hosted_proxies_grace"`,
-			`"hosted_proxies_pro_required"`, `"embed_plan_many_proxies"`} {
+			`"hosted_proxies_pro_required"`, `"hosted_proxies_pro_required_message"`,
+			`"embed_plan_many_proxies"`} {
 			if strings.Contains(code, key) {
 				t.Errorf("%s spells %s: the words are ProFeaturesNotice.h's (WordsFor)", name, key)
 			}
@@ -356,17 +358,24 @@ func TestHostedProxiesRowAndBenefitsWiring(t *testing.T) {
 func TestHostedProxiesWordsClaimNoFreeProxy(t *testing.T) {
 	root := RepositoryRoot(t)
 	for key, want := range map[string]string{
-		"hosted_proxies":              "Hosted proxies",
-		"hosted_proxies_pro_required": "Hosted proxies are part of Pro.",
-		"hosted_proxies_grace":        "Hosted proxies are moving to Pro. Yours works until {}.",
-		"opens_ur_io_in_browser":      "Opens ur.io in your browser.",
-		"embed_plan_many_proxies":     "Running many proxies? Ask about the Embed plan: {}",
+		"hosted_proxies":                      "Hosted proxies",
+		"hosted_proxies_pro_required":         "Hosted proxies are part of Pro.",
+		"hosted_proxies_pro_required_message": "Hosted proxies are part of Pro. Upgrade to use them again.",
+		"hosted_proxies_grace":                "Hosted proxies are moving to Pro. Yours works until {}.",
+		"opens_ur_io_in_browser":              "Opens ur.io in your browser.",
+		"embed_plan_many_proxies":             "Running many proxies? Ask about the Embed plan: {}",
 	} {
 		if got := ReswValue(t, root, "en", key); got != want {
 			t.Errorf("%s reads %q, want %q", key, got, want)
 		}
 	}
-	for _, key := range []string{"hosted_proxies_pro_required", "hosted_proxies_grace",
+	// WireGuard and OpenVPN take a while to come back after an upgrade, as the
+	// text of before says
+	if got := ReswValue(t, root, "en", "pro_features_stopped_grace_message"); !strings.HasSuffix(got,
+		"WireGuard can take up to 30 minutes to reconnect, and OpenVPN devices need to connect again.") {
+		t.Errorf("pro_features_stopped_grace_message reads %q, without the hint", got)
+	}
+	for _, key := range []string{"hosted_proxies_pro_required", "hosted_proxies_pro_required_message", "hosted_proxies_grace",
 		"pro_features_stopped_grace_message", "pro_benefits_with_extension", "opens_ur_io_in_browser"} {
 		text := strings.ToLower(ReswValue(t, root, "en", key))
 		for _, claim := range []string{"free", "doesn't", "still work", "more hosted proxies"} {

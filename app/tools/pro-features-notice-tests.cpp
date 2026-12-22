@@ -57,8 +57,8 @@ void TestHostedProxiesArePartOfPro() {
   Check(KeysOf(grace) == "hosted_proxies/hosted_proxies_grace" && grace->dated,
         "in grace: the network's works until the date");
   const std::optional<Words> required = WordsFor(kPromptHostedProRequired);
-  Check(KeysOf(required) == "hosted_proxies/hosted_proxies_pro_required" && !required->dated,
-        "after it: hosted proxies are part of Pro, and no date");
+  Check(KeysOf(required) == "hosted_proxies/hosted_proxies_pro_required_message" && !required->dated,
+        "after it: hosted proxies are part of Pro, upgrade to use them again, and no date");
   Check(stoppedGrace->namesEmbedPlan && grace->namesEmbedPlan && required->namesEmbedPlan,
         "each names the Embed plan for someone running many");
   Check(!WordsFor(kPromptUpgrade)->namesEmbedPlan && !WordsFor(kPromptStopped)->namesEmbedPlan &&
@@ -113,7 +113,7 @@ void TestTheDeviceList() {
         "no prompt: no notice above the list");
   Check(!ListNoticeFor("removed_later", false), "no words: no notice above the list");
   const std::optional<ListNotice> required = ListNoticeFor(kPromptHostedProRequired, false);
-  Check(required && KeysOf(required->words) == "hosted_proxies/hosted_proxies_pro_required" &&
+  Check(required && KeysOf(required->words) == "hosted_proxies/hosted_proxies_pro_required_message" &&
             required->offersUpgrade && !ListNoticeFor(kPromptHostedProRequired, true)->offersUpgrade,
         "hosted proxies are part of Pro: the same words, with Get Pro for the account's list");
 }
