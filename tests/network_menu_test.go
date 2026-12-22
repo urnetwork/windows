@@ -111,7 +111,7 @@ func TestNetworkMenuWiring(t *testing.T) {
 	provideRequireOrder(t, "NetworkMenuOpened", opened, "if (!IsLoggedIn() || !apiReady()) {", "CloseNetworkMenu();")
 	// with the app's open sidecar the menu has its listeners too, without one it
 	// is what it was, and one that came or went opens the controller again
-	provideRequireOrder(t, "NetworkMenuOpened", opened, "networkMenuSidecar_ != sidecarHandle",
+	provideRequireOrder(t, "NetworkMenuOpened", strings.Join(strings.Fields(opened), " "), "networkMenuSidecar_ != sidecarHandle",
 		"networkMenuVc_.emplace(sidecar ? api().openNetworkMenuViewControllerWithSidecar(*sidecar) : api().openNetworkMenuViewController());")
 	provideRequireOrder(t, "NetworkMenuOpened", opened, "networkMenuSidecar_ = sidecarHandle;",
 		"networkMenuVc_->menuOpened();")
