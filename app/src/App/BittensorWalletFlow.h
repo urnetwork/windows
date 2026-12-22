@@ -59,10 +59,9 @@ inline constexpr std::string_view kPurposeConsent = "consent";
 // consent's
 inline constexpr std::string_view kPurposeFleet = "fleet";
 
-// Whether the ur.io page signs the fleet purpose. A page that doesn't know it
-// refuses, so until it does the app says claiming isn't available here yet and
-// opens no browser. Turn it on when that page is live.
-inline constexpr bool kBridgeSignsFleet = false;
+// Whether the ur.io page signs the fleet purpose. With a page that doesn't, turn
+// it off: the app then says claiming isn't available here yet and opens no browser.
+inline constexpr bool kBridgeSignsFleet = true;
 inline constexpr std::string_view kFleetUnavailableKey = "claim_unavailable_linux";
 
 // The chooser lists kChooserWallets as buttons; the picked index (or -1 for

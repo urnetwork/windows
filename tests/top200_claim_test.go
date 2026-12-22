@@ -257,9 +257,11 @@ func TestTop200ClaimTapsAfterItsWords(t *testing.T) {
 	}
 }
 
-// While the bridge page doesn't sign the fleet purpose, no browser opens for it:
-// the screen and the host both say so instead.
+// The bridge page signs the fleet purpose, so the wallet's way is on. Switched
+// off, no browser opens for it: the screen and the host both say so instead.
 func TestTop200ClaimWalletWaitsForThePage(t *testing.T) {
+	requireBittensorKey(t, "BittensorWalletFlow.h", StripComments(ReadAppSource(t, "BittensorWalletFlow.h")),
+		"inline constexpr bool kBridgeSignsFleet = true;")
 	sheet := StripComments(ReadAppSource(t, "Top200ClaimSheet.cpp"))
 	requireBittensorKeyOrder(t, "Top200ClaimSheet::OnAction", bittensorKeyBody(t, "Top200ClaimSheet.cpp", sheet, "void Top200ClaimSheet::OnAction("),
 		"case top200claim::Action::SignInWallet:", "if (!bittensor::kBridgeSignsFleet) {",
