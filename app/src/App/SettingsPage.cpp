@@ -37,6 +37,7 @@
 #include "SignInMethodChange.h"  // a removed sign-in method that did not go through
 #include "BittensorKeySheets.h"  // the sign-out warning while the key isn't backed up
 #include "Strings.h"
+#include "SubscriptionBalance.h"
 #include "SubscriptionStateText.h"
 #include "SupportContact.h"
 #include "UpdateChecker.h"
@@ -1164,6 +1165,27 @@ void SettingsPage::BuildSubscriptionSection(Panel const& host) {
   pastDueNotice_.Visibility(Visibility::Collapsed);
   card.Children().Append(pastDueNotice_);
 
+  // The other-plan notice (SubscriptionState.h): a crypto payment was credited
+  // beside another plan. In the same place and shape: once we turned that
+  // plan's renewal off, a bar the user can close; while it still renews, a
+  // warning the user cannot, with Cancel the other plan (ApplyOtherPlan).
+  otherPlanNotice_ = InfoBar();
+  otherPlanNotice_.IsOpen(false);
+  otherPlanNotice_.Margin(ThicknessHelper::FromLengths(12, 8, 12, 8));
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
+      otherPlanNotice_, L"acceptance.account.other-plan");
+  // the sdk keeps it closed; its state then comes without the notice
+  otherPlanNotice_.CloseButtonClick([](auto const&, auto const&) { Balance().CloseOtherPlanNotice(); });
+  otherPlanCancel_ = Button();
+  otherPlanCancel_.Content(winrt::box_value(Loc("other_plan_cancel")));
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
+      otherPlanCancel_, L"acceptance.account.other-plan-cancel");
+  otherPlanCancel_.Click([this](auto const&, auto const&) { OpenOtherPlan(); });
+  otherPlanCancel_.Visibility(Visibility::Collapsed);
+  otherPlanNotice_.Content(otherPlanCancel_);
+  otherPlanNotice_.Visibility(Visibility::Collapsed);
+  card.Children().Append(otherPlanNotice_);
+
   // Opens the Stripe customer portal in the browser; there is nothing to show
   // beside the label, so the whole row is the affordance.
   TextBlock unused{nullptr};
@@ -1184,6 +1206,7 @@ void SettingsPage::ApplySubscriptionState(substate::SubscriptionStateView const&
   if (trialStatusText_) {
     trialStatusText_.Text(state.trial ? hstring{substate::TrialStatusText(*state.trial)} : hstring{});
   }
+  ApplyOtherPlan(state.otherPlan);
   if (!pastDueNotice_) return;
   const bool notice = state.paymentFailed.has_value();
   if (notice) {
@@ -1193,6 +1216,20 @@ void SettingsPage::ApplySubscriptionState(substate::SubscriptionStateView const&
   }
   pastDueNotice_.IsOpen(notice);
   pastDueNotice_.Visibility(notice ? Visibility::Visible : Visibility::Collapsed);
+}
+
+void SettingsPage::ApplyOtherPlan(std::optional<substate::OtherPlanView> const& notice) {
+  otherPlan_ = notice;
+  if (!otherPlanNotice_) return;
+  if (notice) {
+    otherPlanNotice_.Message(Loc(notice->messageKey));
+    otherPlanNotice_.Severity(notice->renewalOff ? InfoBarSeverity::Informational
+                                                 : InfoBarSeverity::Warning);
+    otherPlanNotice_.IsClosable(notice->renewalOff);
+    otherPlanCancel_.Visibility(notice->cancelUrl.empty() ? Visibility::Collapsed : Visibility::Visible);
+  }
+  otherPlanNotice_.IsOpen(notice.has_value());
+  otherPlanNotice_.Visibility(notice ? Visibility::Visible : Visibility::Collapsed);
 }
 
 void SettingsPage::ApplyPaymentFailedActions(substate::PaymentFailedView const& notice) {
@@ -2360,6 +2397,7 @@ winrt::fire_and_forget SettingsPage::OpenUpdatePayment() {
     co_return;
   }
   pastDueUpdate_.IsEnabled(false);
+  otherPlanCancel_.IsEnabled(false);  // it opens the same page (OpenOtherPlan)
 
   auto queue = w_.DispatcherQueue();
   auto weak = w_.get_weak();
@@ -2374,6 +2412,7 @@ winrt::fire_and_forget SettingsPage::OpenUpdatePayment() {
           if (!window) return;
           auto& page = window->settings();
           page.pastDueUpdate_.IsEnabled(true);
+          page.otherPlanCancel_.IsEnabled(true);
           if (code.empty()) LogWarn("settings: no auth code for Manage Subscription, opening it without one");
           page.LaunchUpdatePayment(pastdue::UpdatePaymentUrl(code));
         });
@@ -2418,6 +2457,31 @@ winrt::fire_and_forget SettingsPage::OpenRetryPayment(std::string url) {
   }
   if (launched) co_return;
   LogWarn("settings: the failing invoice's page did not open");
+  accountSnackbar_.Show(Loc("something_went_wrong"), InfoBarSeverity::Error);
+}
+
+winrt::fire_and_forget SettingsPage::OpenOtherPlan() {
+  auto self = w_.get_strong();  // keep the window alive across the launch
+  // the notice as it is at the click: one that lost its page opens nothing
+  if (!otherPlan_ || otherPlan_->cancelUrl.empty()) co_return;
+  if (otherPlan_->cancelOnUrIo) {
+    // signed in, from pastdue::kManageSubscriptionUrl and never this url
+    OpenUpdatePayment();
+    co_return;
+  }
+  const std::string url = otherPlan_->cancelUrl;
+  bool launched = false;
+  try {
+    launched = co_await winrt::Windows::System::Launcher::LaunchUriAsync(
+        winrt::Windows::Foundation::Uri(winrt::to_hstring(url)));
+  } catch (winrt::hresult_error const& e) {
+    LogWarn("settings: the other plan's page launch failed: {}", urnw::Narrow(std::wstring{e.message()}));
+    launched = false;
+  } catch (...) {
+    launched = false;
+  }
+  if (launched) co_return;
+  LogWarn("settings: the other plan's page did not open");
   accountSnackbar_.Show(Loc("something_went_wrong"), InfoBarSeverity::Error);
 }
 

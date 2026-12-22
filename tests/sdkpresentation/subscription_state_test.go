@@ -63,8 +63,9 @@ func subscriptionStateSdkHeaderDir(t *testing.T, root string) string {
 			}
 			continue
 		}
-		if !strings.Contains(string(header), "class SubscriptionStateTracker final") {
-			t.Logf("%s: predates the subscription state tracker", dir)
+		if !strings.Contains(string(header), "class SubscriptionStateTracker final") ||
+			!strings.Contains(string(header), "struct OtherPlanNotice") {
+			t.Logf("%s: predates the subscription state tracker or its other-plan notice", dir)
 			continue
 		}
 		return dir

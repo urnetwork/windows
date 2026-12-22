@@ -4,6 +4,9 @@
 //   - the payment failed notice, while a store retries a payment that did not
 //     go through (a free trial's first charge or a renewal), with Retry
 //     payment, Update payment method and Pay with crypto
+//   - the other-plan notice (owner, 2026-12-22), after a crypto payment was
+//     credited beside another plan: we turned that plan's renewal off, and the
+//     user can close the notice, or it still renews, with Cancel the other plan
 //   - the free trial's status line: when it ends, and what the store charges
 //     then, or that it won't renew
 //   - the trial reminder, a notification 2 days before the trial ends, behind
@@ -67,6 +70,15 @@ inline constexpr std::string_view kPaymentFailedMessageRenewal = "payment_past_d
 inline constexpr std::string_view kPaymentFailedActionRetry = "payment_failed_retry";
 inline constexpr std::string_view kPaymentFailedActionUpdatePayment = "payment_past_due_update_payment";
 inline constexpr std::string_view kPaymentFailedActionPayWithCrypto = "payment_failed_pay_with_crypto";
+// The other-plan notice: we turned the other plan's renewal off, or it still
+// renews, a whole sentence per store (urnet::OtherPlanMessage*); and its action
+// (urnet::OtherPlanActionCancel).
+inline constexpr std::string_view kOtherPlanRenewalOff = "other_plan_renewal_off";
+inline constexpr std::string_view kOtherPlanRenewsApple = "other_plan_renews_apple";
+inline constexpr std::string_view kOtherPlanRenewsGoogle = "other_plan_renews_google";
+inline constexpr std::string_view kOtherPlanRenewsCard = "other_plan_renews_card";
+inline constexpr std::string_view kOtherPlanRenewsGamma = "other_plan_renews_gamma";
+inline constexpr std::string_view kOtherPlanActionCancel = "other_plan_cancel";
 // The status line, with {date} and, for the two "then" keys, {price}
 // (urnet::TrialStatusMessage*).
 inline constexpr std::string_view kTrialStatusThenYearly = "trial_status_then_yearly";
@@ -102,6 +114,22 @@ struct PaymentFailedView {
   bool operator==(const PaymentFailedView&) const = default;
 };
 
+// The other-plan notice (urnet::OtherPlanNotice), as the plan pane shows it.
+struct OtherPlanView {
+  // the notice's store key (kOtherPlanRenewalOff, kOtherPlanRenews*)
+  std::string messageKey;
+  // we turned the other plan's renewal off: the notice can be closed, and has
+  // no action
+  bool renewalOff = false;
+  // Cancel the other plan opens it in the browser: the page where the plan is
+  // canceled (https only, the sdk's check). "" for no action.
+  std::string cancelUrl;
+  // that page is ur.io's Manage Subscription, which opens signed in
+  bool cancelOnUrIo = false;
+
+  bool operator==(const OtherPlanView&) const = default;
+};
+
 // The free trial's status (urnet::TrialStatus), as the line and the reminder
 // read it.
 struct TrialStatusView {
@@ -122,6 +150,8 @@ struct TrialStatusView {
 // part is nullopt while it has nothing to show.
 struct SubscriptionStateView {
   std::optional<PaymentFailedView> paymentFailed;
+  // never for the store of paymentFailed, and nullopt once the user closed it
+  std::optional<OtherPlanView> otherPlan;
   std::optional<TrialStatusView> trial;
   // the tracker knows the trial: the balance is read, and it shows no plan or
   // the details are read too. While it does not, trial is nullopt for want of

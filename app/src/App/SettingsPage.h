@@ -79,9 +79,9 @@ class SettingsPage {
   // (ShowsManageSubscription): the store family from the balance snapshot.
   void ApplySubscriptionStore(std::string const& storeFamily);
   // The sdk's subscription state from the balance snapshot (SubscriptionState.h):
-  // the free trial's line and the payment failed notice above Manage
-  // Subscription, each exactly while the state has one, whatever the plan and
-  // its store.
+  // the free trial's line, and the payment failed notice and the other-plan
+  // notice above Manage Subscription, each exactly while the state has one,
+  // whatever the plan and its store.
   void ApplySubscriptionState(substate::SubscriptionStateView const& state);
   // The Hotspot proxy sheet's controller's snapshot as SdkHost pushed it, on the
   // UI thread (the page's constructor binds the push), drawn by the sheet that
@@ -313,6 +313,14 @@ class SettingsPage {
   // Lay the notice's actions out for `notice` (substate::PaymentFailedActionsFor):
   // the primary as its action button, the others beside it.
   void ApplyPaymentFailedActions(substate::PaymentFailedView const& notice);
+  // The other-plan notice, as the state has it: it can be closed once we
+  // turned the other plan's renewal off, and offers Cancel the other plan while
+  // it still renews.
+  void ApplyOtherPlan(std::optional<substate::OtherPlanView> const& notice);
+  // "Cancel the other plan": the page where it is canceled, in the browser,
+  // observing the launch. ur.io's Manage Subscription opens signed in, as
+  // Update payment method opens it (OpenUpdatePayment).
+  winrt::fire_and_forget OpenOtherPlan();
   // Open the ur.io cloud proxies page (CloudProxyLink.h) in the browser, the
   // same observed launch: a failure shows something_went_wrong.
   winrt::fire_and_forget OpenCloudProxies();
@@ -456,6 +464,11 @@ class SettingsPage {
   winrt::Microsoft::UI::Xaml::Controls::Button pastDueCrypto_{nullptr};
   // the page Retry payment opens, "" for none (the sdk's RetryUrl)
   std::string pastDueRetryUrl_;
+  // the other-plan notice under it and its action (ApplyOtherPlan)
+  winrt::Microsoft::UI::Xaml::Controls::InfoBar otherPlanNotice_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button otherPlanCancel_{nullptr};
+  // the notice shown now, for its action
+  std::optional<substate::OtherPlanView> otherPlan_;
   winrt::Microsoft::UI::Xaml::Controls::TextBlock versionValue_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button deleteAccountButton_{nullptr};
   // the Licenses row, twice: About's, and General's while About is folded
