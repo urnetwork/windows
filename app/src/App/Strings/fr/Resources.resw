@@ -1202,6 +1202,142 @@
     <value>Continuez dans votre navigateur et approuvez la demande dans l’extension {}.</value>
     <comment>Desktop: shown while the browser is open on the wallet page. The argument is the wallet product name (Talisman).</comment>
   </data>
+  <data name="bittensor_convert_action" xml:space="preserve">
+    <value>Convertir en TAO</value>
+    <comment>Earnings screen, the payout card: link that opens the Convert SN25α to TAO screen.</comment>
+  </data>
+  <data name="bittensor_convert_balance" xml:space="preserve">
+    <value>Sur cette clé</value>
+    <comment>Convert SN25α to TAO screen, label before the SN25α this key holds.</comment>
+  </data>
+  <data name="bittensor_convert_body" xml:space="preserve">
+    <value>Le TAO arrive sur cette même clé. Pour l’envoyer, utilisez un portefeuille Bittensor avec votre phrase de sauvegarde.</value>
+    <comment>Convert SN25α to TAO screen, under the title. The TAO stays on the key in this app, which can't send it.</comment>
+  </data>
+  <data name="bittensor_convert_confirm" xml:space="preserve">
+    <value>Convertir</value>
+    <comment>Convert SN25α to TAO screen, the button that sends the conversion.</comment>
+  </data>
+  <data name="bittensor_convert_done_body" xml:space="preserve">
+    <value>{0} sont devenus {1}.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_done_title. Both amounts come with their unit, like 5 SN25α and 0.0208 TAO.</comment>
+  </data>
+  <data name="bittensor_convert_done_title" xml:space="preserve">
+    <value>Conversion effectuée</value>
+    <comment>Convert SN25α to TAO screen, title when the conversion is done.</comment>
+  </data>
+  <data name="bittensor_convert_error_amount" xml:space="preserve">
+    <value>Saisissez un montant, comme 1.5.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: what was typed isn't a number.</comment>
+  </data>
+  <data name="bittensor_convert_error_amount_high" xml:space="preserve">
+    <value>Vous pouvez convertir jusqu’à {}.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_error_amount_low" xml:space="preserve">
+    <value>La conversion minimale est d’environ {}.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_error_chain" xml:space="preserve">
+    <value>Impossible de joindre Bittensor. Réessayez dans une minute.</value>
+    <comment>Convert SN25α to TAO screen, an error when Bittensor can't be reached.</comment>
+  </data>
+  <data name="bittensor_convert_error_expired" xml:space="preserve">
+    <value>Cette conversion n’a pas abouti à temps et ne le peut plus. Rien n’a été débité.</value>
+    <comment>Convert SN25α to TAO screen, an error under bittensor_convert_failed_title: the time in which the transaction counts is over.</comment>
+  </data>
+  <data name="bittensor_convert_error_failed" xml:space="preserve">
+    <value>Bittensor n’a pas pu terminer cette conversion, donc rien n’a été vendu. Les frais de réseau ont quand même été débités.</value>
+    <comment>Convert SN25α to TAO screen, an error under bittensor_convert_failed_title. Unlike the other errors, the fee is gone.</comment>
+  </data>
+  <data name="bittensor_convert_error_impact" xml:space="preserve">
+    <value>Autant d’un coup ferait trop bouger le prix. Convertissez moins à la fois.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: a sale of this size would lower the price too much.</comment>
+  </data>
+  <data name="bittensor_convert_error_nothing" xml:space="preserve">
+    <value>Il n’y a pas encore de SN25α sur cette clé.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount.</comment>
+  </data>
+  <data name="bittensor_convert_error_pending" xml:space="preserve">
+    <value>Une autre transaction de cette clé est encore en cours. Réessayez dans quelques minutes.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount.</comment>
+  </data>
+  <data name="bittensor_convert_error_price" xml:space="preserve">
+    <value>Le prix a bougé, donc rien n’a été envoyé. Vérifiez les nouveaux chiffres et réessayez.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: the price changed before the conversion was sent.</comment>
+  </data>
+  <data name="bittensor_convert_error_refused" xml:space="preserve">
+    <value>Bittensor a refusé cette conversion. Rien n’a été débité.</value>
+    <comment>Convert SN25α to TAO screen, an error under bittensor_convert_failed_title.</comment>
+  </data>
+  <data name="bittensor_convert_error_too_little" xml:space="preserve">
+    <value>Cette clé contient trop peu de SN25α pour convertir. Il faut couvrir les frais et la conversion minimale de Bittensor.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: even everything on the key is too little.</comment>
+  </data>
+  <data name="bittensor_convert_error_update" xml:space="preserve">
+    <value>Bittensor a changé le fonctionnement de la conversion. L’application doit être mise à jour avant de pouvoir convertir.</value>
+    <comment>Convert SN25α to TAO screen, an error: Bittensor's software changed and this version of the app can't convert.</comment>
+  </data>
+  <data name="bittensor_convert_failed_title" xml:space="preserve">
+    <value>Rien n’a été converti</value>
+    <comment>Convert SN25α to TAO screen, title when nothing was converted. The text under it says why.</comment>
+  </data>
+  <data name="bittensor_convert_fee" xml:space="preserve">
+    <value>Frais de réseau</value>
+    <comment>Convert SN25α to TAO screen, label before Bittensor's network fee.</comment>
+  </data>
+  <data name="bittensor_convert_fee_in_alpha" xml:space="preserve">
+    <value>Cette clé a trop peu de TAO pour les frais, elle paie donc environ {} à la place.</value>
+    <comment>Convert SN25α to TAO screen, a note under the numbers. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_max" xml:space="preserve">
+    <value>Max</value>
+    <comment>Convert SN25α to TAO screen, short button in the amount field that fills in the most that can be converted.</comment>
+  </data>
+  <data name="bittensor_convert_minimum" xml:space="preserve">
+    <value>Vendu au minimum pour</value>
+    <comment>Convert SN25α to TAO screen, label before the lowest amount of TAO the sale accepts, before a fee paid in TAO. Below it nothing is sold.</comment>
+  </data>
+  <data name="bittensor_convert_price" xml:space="preserve">
+    <value>Prix de 1 SN25α</value>
+    <comment>Convert SN25α to TAO screen, label before the TAO that one SN25α is worth now.</comment>
+  </data>
+  <data name="bittensor_convert_receive" xml:space="preserve">
+    <value>Vous recevez environ</value>
+    <comment>Convert SN25α to TAO screen, label before the TAO that should arrive.</comment>
+  </data>
+  <data name="bittensor_convert_remainder" xml:space="preserve">
+    <value>Les {} restants sont convertis aussi, car Bittensor ne conserve pas un solde aussi petit.</value>
+    <comment>Convert SN25α to TAO screen, a note under the numbers: what would be left is so small that Bittensor sells it too. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_sending_body" xml:space="preserve">
+    <value>Cela prend généralement quelques secondes.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_sending_title.</comment>
+  </data>
+  <data name="bittensor_convert_sending_title" xml:space="preserve">
+    <value>Envoi de votre conversion</value>
+    <comment>Convert SN25α to TAO screen, title while the conversion is being sent.</comment>
+  </data>
+  <data name="bittensor_convert_title" xml:space="preserve">
+    <value>Convertir des SN25α en TAO</value>
+    <comment>Convert SN25α to TAO screen, title.</comment>
+  </data>
+  <data name="bittensor_convert_unknown_body" xml:space="preserve">
+    <value>Nous n’avons pas pu confirmer le résultat de cette conversion. Vérifiez votre solde avant de convertir à nouveau.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_unknown_title.</comment>
+  </data>
+  <data name="bittensor_convert_unknown_title" xml:space="preserve">
+    <value>Vérifiez votre solde</value>
+    <comment>Convert SN25α to TAO screen, title when the app couldn't confirm what a sent conversion did.</comment>
+  </data>
+  <data name="bittensor_convert_waiting_body" xml:space="preserve">
+    <value>Votre conversion a été envoyée. Cela prend généralement environ une minute. Vous pouvez fermer l’application et revenir voir plus tard.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_waiting_title.</comment>
+  </data>
+  <data name="bittensor_convert_waiting_title" xml:space="preserve">
+    <value>En attente de Bittensor</value>
+    <comment>Convert SN25α to TAO screen, title after sending, until Bittensor has confirmed.</comment>
+  </data>
   <data name="bittensor_error_address_not_in_wallet" xml:space="preserve">
     <value>Votre portefeuille {} ne contient pas l'adresse que vous avez saisie. Ajoutez ou connectez ce compte dans le portefeuille, ou saisissez une adresse qu'il contient.</value>
     <comment>Bittensor wallet error, on the ur.io wallet card and sign-in, and in the apps when the ur.io bridge page returns address_not_in_wallet: the chosen wallet does not offer the account of the address the user typed (Talisman does not hold it or has not connected it to the site; a WalletConnect wallet connected another account), so nothing was signed. The argument is the wallet product name (Talisman or WalletConnect).</comment>
@@ -1590,6 +1726,10 @@
     <value>Signer manuellement</value>
     <comment>The manual signing option in a Bittensor wallet chooser: on ur.io its own entry, and in the phone apps the line under a wallet that has no way to sign here directly. The user signs a message outside the page or app, for example with the btcli command line tool, and pastes the signature back.</comment>
   </data>
+  <data name="bittensor_manual_copy_command" xml:space="preserve">
+    <value>Copier la commande btcli</value>
+    <comment>Button that copies a full btcli command: in ur.io's manual signing form, and on the Top 200 screen of the one-tap claim in the apps.</comment>
+  </data>
   <data name="bittensor_manual_no_popup" xml:space="preserve">
     <value>Aucune fenêtre de portefeuille ne s'ouvre ici. Vous signez le message vous-même, puis vous collez la signature ci-dessous.</value>
     <comment>First line of the manual signing form, on ur.io and in the apps' sheet. Support inbox 8167: a user waited for a wallet window that never comes on this path.</comment>
@@ -1890,7 +2030,7 @@ bonne manière</value>
   </data>
   <data name="claim_unavailable_linux" xml:space="preserve">
     <value>La réclamation n’est pas encore disponible sur cet appareil.</value>
-    <comment>Shown when the device cannot send claims (no gas key on this host).</comment>
+    <comment>Shown when the device cannot send claims (no gas key on this host). Linux and Windows.</comment>
   </data>
   <data name="claim_your_spot" xml:space="preserve">
     <value>Réservez votre place</value>
@@ -10351,12 +10491,304 @@ comme il devrait être.</value>
     <comment>Badge text for the head mining spot.</comment>
   </data>
   <data name="top200_bound_detail" xml:space="preserve">
-    <value>L’émission est versée directement sur votre coldkey. Les liaisons se renouvellent à chaque époque.</value>
+    <value>L’émission est versée directement sur votre coldkey. Une liaison dure jusqu’à 12 époques, puis elle doit être renouvelée.</value>
     <comment>Detail under the bound status.</comment>
   </data>
   <data name="top200_bound_status" xml:space="preserve">
     <value>UID {0} · rang #{1}</value>
     <comment>Status row once bound.</comment>
+  </data>
+  <data name="top200_claim_again_body" xml:space="preserve">
+    <value>L’enregistrement d’un autre mineur a remplacé le vôtre. Réserver à nouveau fait repayer le coût d’enregistrement, qui n’est pas remboursé.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_again_title, above the Claim your spot button.</comment>
+  </data>
+  <data name="top200_claim_again_title" xml:space="preserve">
+    <value>Vous avez perdu votre place</value>
+    <comment>Top 200 screen of the one-tap claim, title when another registration replaced the network's.</comment>
+  </data>
+  <data name="top200_claim_choosing_body" xml:space="preserve">
+    <value>Cela prend environ 12 heures après la réservation. Vos appareils se signalent, puis URnetwork en choisit un par préfixe IP. Rouvrez ensuite l’application pour terminer.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_choosing_title. An IP prefix is a block of internet addresses; use the term of leaderboard_protocol_explainer. No button.</comment>
+  </data>
+  <data name="top200_claim_choosing_title" xml:space="preserve">
+    <value>Choix de vos appareils</value>
+    <comment>Top 200 screen of the one-tap claim, title while URnetwork chooses the network's devices for the spot.</comment>
+  </data>
+  <data name="top200_claim_convert_all_body" xml:space="preserve">
+    <value>L’enregistrement nécessite du TAO, et votre solde de SN25α est trop petit pour n’en convertir qu’une partie. L’application convertirait la totalité, {0}, en environ {1}. L’enregistrement en utilise une partie, et le reste demeure sur votre clé. Ou envoyez environ {2} TAO à l’adresse ci-dessous, puis rouvrez cet écran.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_convert_all_title. sold is the whole SN25α balance and received the TAO it gives, both with their unit; amount is the TAO to send instead, without unit. The key's address with a copy button follows.</comment>
+  </data>
+  <data name="top200_claim_convert_all_confirm" xml:space="preserve">
+    <value>Tout convertir et réserver</value>
+    <comment>Top 200 screen of the one-tap claim, button under top200_claim_convert_all_body: converts the whole SN25α balance and goes on with the claim.</comment>
+  </data>
+  <data name="top200_claim_convert_all_title" xml:space="preserve">
+    <value>Convertir tous vos SN25α ?</value>
+    <comment>Top 200 screen of the one-tap claim, title when the key's SN25α balance is so small that only all of it can be converted. A question; the button is top200_claim_convert_all_confirm.</comment>
+  </data>
+  <data name="top200_claim_converting_body" xml:space="preserve">
+    <value>Cela paie le coût d’enregistrement. Le TAO restant reste sur votre clé.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_converting_title. No button.</comment>
+  </data>
+  <data name="top200_claim_converting_title" xml:space="preserve">
+    <value>Conversion de SN25α en TAO</value>
+    <comment>Top 200 screen of the one-tap claim, title while SN25α is being converted to pay the registration cost.</comment>
+  </data>
+  <data name="top200_claim_cost_body" xml:space="preserve">
+    <value>L’enregistrement coûte plus que d’habitude en ce moment. Le coût baisse généralement en quelques heures, et l’application continue toute seule tant qu’elle est ouverte.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_cost_title. No button.</comment>
+  </data>
+  <data name="top200_claim_cost_title" xml:space="preserve">
+    <value>En attente d’un coût plus bas</value>
+    <comment>Top 200 screen of the one-tap claim, title while the registration cost is unusually high.</comment>
+  </data>
+  <data name="top200_claim_device_in" xml:space="preserve">
+    <value>Cet appareil fait partie de la place, il n’est donc pas dans le pool.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it's in the spot. The pool is the provider pool.</comment>
+  </data>
+  <data name="top200_claim_device_joining" xml:space="preserve">
+    <value>Cet appareil rejoint la place à cette date : {}. D’ici là, il reste dans le pool.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it signed, and joins the spot when the next epoch starts. The date has a time too. Don't promise earnings.</comment>
+  </data>
+  <data name="top200_claim_device_left" xml:space="preserve">
+    <value>Cet appareil a quitté la place. Il revient dans le pool à cette date : {}.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it left, and is back in the pool from the date.</comment>
+  </data>
+  <data name="top200_claim_device_left_now" xml:space="preserve">
+    <value>Cet appareil a quitté la place. Il est dans le pool.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it left and is in the pool now.</comment>
+  </data>
+  <data name="top200_claim_device_stopped" xml:space="preserve">
+    <value>La clé de paiement de votre réseau ou la clé de la place a changé, donc cet appareil a arrêté de signer. Si c’est vous qui l’avez changée, laissez-le revenir.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: a key it knows changed, so it signs nothing until the user allows it.</comment>
+  </data>
+  <data name="top200_claim_devices_body" xml:space="preserve">
+    <value>Signés : {0} sur {1}. Chaque appareil signe tout seul tant qu’il est en ligne.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_devices_title. Two counts: devices that signed, and devices that were picked. Written so that neither count needs a plural form.</comment>
+  </data>
+  <data name="top200_claim_devices_title" xml:space="preserve">
+    <value>Vos appareils signent</value>
+    <comment>Top 200 screen of the one-tap claim, title while the picked devices sign, each by itself.</comment>
+  </data>
+  <data name="top200_claim_done_body.one" xml:space="preserve">
+    <value>{} appareil en fait partie.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_title: how many devices are in the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_done_body.other" xml:space="preserve">
+    <value>{} appareils en font partie.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_title: how many devices are in the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_done_renew" xml:space="preserve">
+    <value>Elle se renouvelle toute seule si vous ouvrez l’application sur cet appareil au moins une fois par semaine.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_body.</comment>
+  </data>
+  <data name="top200_claim_done_title" xml:space="preserve">
+    <value>Votre place est réservée</value>
+    <comment>Top 200 screen of the one-tap claim, title when the spot is claimed.</comment>
+  </data>
+  <data name="top200_claim_elsewhere_body" xml:space="preserve">
+    <value>La clé de cette place se trouve sur un autre appareil de votre réseau. Ouvrez-y l’application au moins une fois par semaine pour que la place soit renouvelée.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_elsewhere_title. No button.</comment>
+  </data>
+  <data name="top200_claim_elsewhere_title" xml:space="preserve">
+    <value>Réservée sur un autre appareil</value>
+    <comment>Top 200 screen of the one-tap claim, title when another device of the network holds the spot's key.</comment>
+  </data>
+  <data name="top200_claim_error_chain" xml:space="preserve">
+    <value>Impossible de terminer cette étape sur Bittensor. L’application réessaie toute seule.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: a step on Bittensor failed.</comment>
+  </data>
+  <data name="top200_claim_error_closed" xml:space="preserve">
+    <value>Bittensor n’accepte pas d’enregistrements pour le moment, donc le coût d’enregistrement n’a pas été payé. Réessayez plus tard.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: Bittensor takes no registrations now.</comment>
+  </data>
+  <data name="top200_claim_error_list" xml:space="preserve">
+    <value>La liste des appareils n’a pas passé les vérifications de cet appareil, donc rien n’a été signé. L’application réessaie toute seule.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: the list of picked devices failed the checks on this device.</comment>
+  </data>
+  <data name="top200_claim_error_no_store" xml:space="preserve">
+    <value>Cet appareil n’a pas de stockage sécurisé pour la clé de la place. Réservez sur un autre appareil de votre réseau.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: this device can't keep a key safely.</comment>
+  </data>
+  <data name="top200_claim_error_old_key" xml:space="preserve">
+    <value>Cette place appartient à votre ancienne clé de paiement, donc la nouvelle ne peut pas l’enregistrer. Le coût d’enregistrement n’a pas été payé.</value>
+    <comment>Top 200 screen of the one-tap claim, an error after the payout key changed.</comment>
+  </data>
+  <data name="top200_claim_error_refused" xml:space="preserve">
+    <value>URnetwork n’a pas accepté l’approbation de cette clé. Réessayez.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: URnetwork refused the approval that the payout key signed.</comment>
+  </data>
+  <data name="top200_claim_error_server" xml:space="preserve">
+    <value>Impossible de terminer cette étape avec URnetwork. L’application réessaie toute seule.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: URnetwork wasn't reached, or the sign-in changed.</comment>
+  </data>
+  <data name="top200_claim_error_top_up" xml:space="preserve">
+    <value>URnetwork ne peut pas couvrir le coût d’enregistrement pour le moment. Réessayez plus tard.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: URnetwork doesn't cover the registration cost now.</comment>
+  </data>
+  <data name="top200_claim_failed_title" xml:space="preserve">
+    <value>Un problème est survenu</value>
+    <comment>Top 200 screen of the one-tap claim, title of every error. The text under it says what happened.</comment>
+  </data>
+  <data name="top200_claim_funds_body" xml:space="preserve">
+    <value>Il manque environ {} TAO à votre clé de paiement pour l’enregistrement. Envoyez-les à l’adresse ci-dessous, puis réessayez.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_funds_title, above the address and its copy button. The amount is a number, like 0.0006. The button is Try again.</comment>
+  </data>
+  <data name="top200_claim_funds_title" xml:space="preserve">
+    <value>Pas assez de TAO</value>
+    <comment>Top 200 screen of the one-tap claim, title when the payout key can't pay the registration cost.</comment>
+  </data>
+  <data name="top200_claim_leave" xml:space="preserve">
+    <value>Retirer cet appareil</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: link that takes only this device out of the spot, after a confirmation.</comment>
+  </data>
+  <data name="top200_claim_leave_body" xml:space="preserve">
+    <value>Au début de la prochaine époque ({}), il aura quitté la place et sera dans le pool. Vos autres appareils restent dans la place.</value>
+    <comment>Top 200 screen of the one-tap claim, the confirmation before this device leaves the spot. It is this device. The date has a time too.</comment>
+  </data>
+  <data name="top200_claim_leave_confirm" xml:space="preserve">
+    <value>Le retirer</value>
+    <comment>Top 200 screen of the one-tap claim, the confirmation's button. It is this device.</comment>
+  </data>
+  <data name="top200_claim_leave_failed" xml:space="preserve">
+    <value>Impossible de retirer cet appareil pour l’instant. Il ne signera rien de nouveau. Réessayez.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: leaving didn't finish.</comment>
+  </data>
+  <data name="top200_claim_leave_title" xml:space="preserve">
+    <value>Retirer cet appareil ?</value>
+    <comment>Top 200 screen of the one-tap claim, title of the confirmation before this device leaves the spot.</comment>
+  </data>
+  <data name="top200_claim_needs_device_online" xml:space="preserve">
+    <value>Aucun de vos appareils ne peut encore rejoindre la place. Activez la fourniture sur un appareil avec la dernière version d’URnetwork, et gardez-le en ligne. Le coût d’enregistrement n’est payé que lorsqu’un appareil est prêt.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when no providing device was seen.</comment>
+  </data>
+  <data name="top200_claim_needs_device_stopped" xml:space="preserve">
+    <value>Votre clé de paiement ou la clé de la place a changé, donc vos appareils ont arrêté de signer. Si c’est vous qui l’avez changée, laissez revenir chaque appareil, dans l’application sur cet appareil. Le coût d’enregistrement n’est payé que lorsqu’un appareil est prêt.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when the devices stopped signing because the network's payout key or the spot's key changed. Joining again is top200_claim_rejoin.</comment>
+  </data>
+  <data name="top200_claim_needs_device_title" xml:space="preserve">
+    <value>Aucun appareil prêt</value>
+    <comment>Top 200 screen of the one-tap claim, title while no device of the network can join the spot. No button.</comment>
+  </data>
+  <data name="top200_claim_needs_device_update" xml:space="preserve">
+    <value>Aucun de vos appareils ne peut encore rejoindre la place. Mettez URnetwork à jour sur un appareil qui fournit, et gardez-le en ligne. Le coût d’enregistrement n’est payé que lorsqu’un appareil est prêt.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when the network's devices run an older version.</comment>
+  </data>
+  <data name="top200_claim_new_key_body" xml:space="preserve">
+    <value>La clé de paiement de votre réseau a changé. Une touche permet à la nouvelle clé de maintenir cette place. Tout ce que la place gagne va toujours à l’ancienne clé.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_new_key_title. The spot goes on paying the key that registered it.</comment>
+  </data>
+  <data name="top200_claim_new_key_title" xml:space="preserve">
+    <value>Approuver la nouvelle clé de paiement</value>
+    <comment>Top 200 screen of the one-tap claim, title when the network's payout key changed while it has a spot. The button is Continue.</comment>
+  </data>
+  <data name="top200_claim_no_payout_body" xml:space="preserve">
+    <value>Une place nécessite une clé de paiement, et votre réseau n’en a pas encore.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_no_payout_title. The payout key is the Bittensor key the network is paid to.</comment>
+  </data>
+  <data name="top200_claim_no_payout_title" xml:space="preserve">
+    <value>Configurez d’abord les paiements</value>
+    <comment>Top 200 screen of the one-tap claim, title when the network has no payout key. The button is bittensor_key_set_up.</comment>
+  </data>
+  <data name="top200_claim_not_yet_body" xml:space="preserve">
+    <value>Vous pouvez réserver tant que votre réseau est mesuré et, d’après les prévisions, dans le Top 200. Le classement montre où il se situe.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_not_yet_title. The button opens the Protocol leaderboard.</comment>
+  </data>
+  <data name="top200_claim_not_yet_title" xml:space="preserve">
+    <value>Pas encore possible</value>
+    <comment>Top 200 screen of the one-tap claim, title when the network isn't measured, or isn't projected in the top 200.</comment>
+  </data>
+  <data name="top200_claim_open" xml:space="preserve">
+    <value>Voir votre place</value>
+    <comment>Earnings Top 200 tile, once a spot is claimed: link that opens the Top 200 screen.</comment>
+  </data>
+  <data name="top200_claim_owner_body" xml:space="preserve">
+    <value>Seul le propriétaire du réseau peut réserver une place. Si c’est vous, connectez-vous en tant que propriétaire.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_owner_title. No button.</comment>
+  </data>
+  <data name="top200_claim_owner_title" xml:space="preserve">
+    <value>Demandez au propriétaire</value>
+    <comment>Top 200 screen of the one-tap claim, title for someone who isn't the network's owner. Four words or fewer in English; keep it short.</comment>
+  </data>
+  <data name="top200_claim_publishing_body" xml:space="preserve">
+    <value>La liste des appareils choisis est en cours d’inscription sur Bittensor. Cela continue tout seul.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_publishing_title. No button.</comment>
+  </data>
+  <data name="top200_claim_publishing_title" xml:space="preserve">
+    <value>Publication de vos appareils</value>
+    <comment>Top 200 screen of the one-tap claim, title while the list of picked devices is being recorded.</comment>
+  </data>
+  <data name="top200_claim_ready_body" xml:space="preserve">
+    <value>Une touche réserve une place pour tout votre réseau. URnetwork choisit les appareils qui augmentent le score. Ils quittent le pool quand la place commence, et les autres y restent. Rouvrez l’application un jour plus tard ou plus pour terminer.</value>
+    <comment>Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the Claim your spot button: what the tap does. The pool is the provider pool (sn_ledger_provider_pool). Don't promise earnings.</comment>
+  </data>
+  <data name="top200_claim_ready_cost" xml:space="preserve">
+    <value>L’enregistrement coûte un peu de TAO, non remboursé. Si votre clé a trop peu de TAO, l’application convertit une partie de ses SN25α, ou URnetwork peut éventuellement couvrir le coût une fois. L’application demande avant de convertir tous vos SN25α.</value>
+    <comment>Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the button, when the payout key is on this device: what the tap may spend. A small SN25α balance can be converted completely. Keep may: URnetwork doesn't always cover the cost.</comment>
+  </data>
+  <data name="top200_claim_ready_cost_wallet" xml:space="preserve">
+    <value>L’enregistrement coûte un peu de TAO, non remboursé. Vous signerez un message dans votre portefeuille, puis vous exécuterez une commande btcli sur un ordinateur.</value>
+    <comment>Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the button, when the payout key is in the user's own wallet. btcli is a command-line tool and keeps its name.</comment>
+  </data>
+  <data name="top200_claim_registering_body" xml:space="preserve">
+    <value>Bittensor est en train de confirmer. Cela prend généralement environ une minute.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_registering_title. No button.</comment>
+  </data>
+  <data name="top200_claim_registering_title" xml:space="preserve">
+    <value>Enregistrement de votre place</value>
+    <comment>Top 200 screen of the one-tap claim, title while the registration is being confirmed.</comment>
+  </data>
+  <data name="top200_claim_rejoin" xml:space="preserve">
+    <value>Le laisser revenir</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: link that lets the device take part in the spot again. It is this device.</comment>
+  </data>
+  <data name="top200_claim_reminder_body" xml:space="preserve">
+    <value>Ouvrez URnetwork sur cet appareil pour l’étape suivante.</value>
+    <comment>Text of the one local notification about a Top 200 claim that waits for this device.</comment>
+  </data>
+  <data name="top200_claim_reminder_title" xml:space="preserve">
+    <value>Continuez votre réservation Top 200</value>
+    <comment>Title of the one local notification about a Top 200 claim that waits for this device.</comment>
+  </data>
+  <data name="top200_claim_still_to_update.one" xml:space="preserve">
+    <value>{} appareil ne peut pas encore être choisi. Il a peut-être besoin d’une mise à jour.</value>
+    <comment>Top 200 screen of the one-tap claim, a line under any state: devices of the network that can't be picked for the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_still_to_update.other" xml:space="preserve">
+    <value>{} appareils ne peuvent pas encore être choisis. Ils ont peut-être besoin d’une mise à jour.</value>
+    <comment>Top 200 screen of the one-tap claim, a line under any state: devices of the network that can't be picked for the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_top_up_body" xml:space="preserve">
+    <value>URnetwork est en train de couvrir le coût d’enregistrement. Cela peut prendre jusqu’à une heure.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_top_up_title. No button.</comment>
+  </data>
+  <data name="top200_claim_top_up_title" xml:space="preserve">
+    <value>En attente du TAO</value>
+    <comment>Top 200 screen of the one-tap claim, title while the TAO that URnetwork sent for the registration is on its way.</comment>
+  </data>
+  <data name="top200_claim_wallet_register_body" xml:space="preserve">
+    <value>Exécutez cette commande btcli sur l’ordinateur qui contient votre clé de paiement. Elle coûte environ {} TAO, non remboursés. L’application continue toute seule une fois l’enregistrement fait.</value>
+    <comment>Top 200 screen of the one-tap claim, above the btcli command and its copy button. The amount is a number, like 0.0006.</comment>
+  </data>
+  <data name="top200_claim_wallet_register_title" xml:space="preserve">
+    <value>Enregistrer depuis un ordinateur</value>
+    <comment>Top 200 screen of the one-tap claim, title when the user has to run a btcli command on a computer.</comment>
+  </data>
+  <data name="top200_claim_wallet_sign_body" xml:space="preserve">
+    <value>Signez un message avec le portefeuille qui contient votre clé de paiement. Cela approuve la clé de cet appareil pour la place et ne déplace aucun fonds.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_wallet_sign_title. The button opens the list of wallets.</comment>
+  </data>
+  <data name="top200_claim_wallet_sign_title" xml:space="preserve">
+    <value>Approuver dans votre portefeuille</value>
+    <comment>Top 200 screen of the one-tap claim, title when the user's own wallet has to sign one message.</comment>
+  </data>
+  <data name="top200_claim_window_body" xml:space="preserve">
+    <value>Ouvrez l’application après cette date et elle continuera toute seule : {}. Un enregistrement plus tôt pourrait faire perdre la place avant son début. Le coût d’enregistrement n’est pas encore payé.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_window_title. The date has a time too, in the user's format.</comment>
+  </data>
+  <data name="top200_claim_window_title" xml:space="preserve">
+    <value>L’enregistrement ouvre plus tard</value>
+    <comment>Top 200 screen of the one-tap claim, title while it's too early in the epoch to register.</comment>
   </data>
   <data name="top200_demotion_warning" xml:space="preserve">
     <value>Votre score est proche du seuil d’éviction. Ajoutez des IP routables pour garder la place.</value>

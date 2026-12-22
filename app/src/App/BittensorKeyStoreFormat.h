@@ -9,7 +9,9 @@
 // network's entropy), so the file means nothing to another user, another
 // machine, or another network's item; the address beside it is no secret, so
 // the card can name the key without unprotecting anything. The notes the sdk
-// keeps (addresses and numbers, never a phrase) are a second, plain file.
+// keeps (addresses and numbers, never a phrase) are a second, plain file, and
+// the seed of the network's Top 200 spot key is a third, protected as the
+// phrase is with an entropy of its own.
 //
 // Pure and header-only so tools/bittensor-key-store-format-tests.cpp runs it on
 // any host: the Win32 half (files and DPAPI) cannot be built off Windows.
@@ -22,6 +24,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace urnw::btkeystore {
 
@@ -104,18 +107,109 @@ inline std::optional<Item> DecodeItem(std::string_view bytes) {
   return item;
 }
 
+// ---- the Top 200 spot's key --------------------------------------------------------
+//
+// The seed of the hotkey the sdk claims the network's Top 200 spot with (the
+// sdk's SnFleetClaimStore), a target of its own beside the phrase: another
+// suffix, magic and entropy, so neither file ever reads as the other.
+
+inline constexpr std::string_view kSpotMagic = "URNETSPOTKEY1\n";
+inline constexpr wchar_t kSpotSuffix[] = L".spot";
+inline constexpr wchar_t kSpotProtectDescription[] = L"URnetwork Top 200 spot key";
+
+inline std::string SpotEntropy(std::string_view networkId) {
+  std::string entropy("URnetwork Windows Top 200 spot key v1");
+  entropy.push_back('\0');
+  entropy.append(networkId);
+  return entropy;
+}
+
+// A seed as the sdk writes one: 32 bytes in hex.
+inline bool SeedFits(std::string_view seedHex) {
+  if (seedHex.size() != 64) return false;
+  for (const char c : seedHex) {
+    const bool digit = '0' <= c && c <= '9';
+    const bool letter = ('a' <= c && c <= 'f') || ('A' <= c && c <= 'F');
+    if (!digit && !letter) return false;
+  }
+  return true;
+}
+
+inline std::optional<std::string> EncodeSpot(std::string_view protectedSeed) {
+  if (protectedSeed.empty()) return std::nullopt;
+  std::string bytes(kSpotMagic);
+  bytes.append(protectedSeed);
+  return bytes;
+}
+
+// The protected seed in a file's bytes, or nothing for bytes that are not one:
+// the store then says it cannot answer, which is never "no key".
+inline std::optional<std::string> DecodeSpot(std::string_view bytes) {
+  if (kMaxFileBytes < bytes.size() || !bytes.starts_with(kSpotMagic)) return std::nullopt;
+  bytes.remove_prefix(kSpotMagic.size());
+  if (bytes.empty()) return std::nullopt;
+  return std::string(bytes);
+}
+
 // ---- the notes ---------------------------------------------------------------------
 
 using Notes = std::map<std::string, std::string>;
 
-// A note's name or value the file can hold: one line, no tab. The sdk's notes
-// are names like saved_address and values that are addresses or numbers.
-inline bool NoteFits(std::string_view text) {
-  if (512 < text.size()) return false;
-  for (const char c : text) {
+// The sdk's note of a conversion sent and not settled yet
+// (bittensor_convert.go). It alone may read as unavailable: taken for "none",
+// a note that can't be read would let the same amount be sent twice.
+inline constexpr std::string_view kNotePendingConvert = "pending_convert";
+
+// A note's name: one line, no tab, like saved_address.
+inline bool NoteNameFits(std::string_view name) {
+  if (name.empty() || 512 < name.size()) return false;
+  for (const char c : name) {
     if (c == '\n' || c == '\r' || c == '\t' || c == '\0') return false;
   }
   return true;
+}
+
+// A note's value: any text. The sdk asks for 1 KB.
+inline constexpr size_t kMaxNoteBytes = 4 * 1024;
+inline bool NoteValueFits(std::string_view value) { return value.size() <= kMaxNoteBytes; }
+
+// A value on the file's one line. The values of an earlier build have no
+// backslash, so they read the same either way.
+inline std::string EscapeNote(std::string_view value) {
+  std::string line;
+  for (const char c : value) {
+    switch (c) {
+      case '\\': line.append("\\\\"); break;
+      case '\n': line.append("\\n"); break;
+      case '\r': line.append("\\r"); break;
+      case '\t': line.append("\\t"); break;
+      case '\0': line.append("\\0"); break;
+      default: line.push_back(c); break;
+    }
+  }
+  return line;
+}
+
+inline std::string UnescapeNote(std::string_view line) {
+  std::string value;
+  for (size_t i = 0; i < line.size(); ++i) {
+    if (line[i] != '\\' || i + 1 == line.size()) {
+      value.push_back(line[i]);
+      continue;
+    }
+    switch (line[i + 1]) {
+      case '\\': value.push_back('\\'); break;
+      case 'n': value.push_back('\n'); break;
+      case 'r': value.push_back('\r'); break;
+      case 't': value.push_back('\t'); break;
+      case '0': value.push_back('\0'); break;
+      default:
+        value.push_back(line[i]);
+        continue;
+    }
+    ++i;
+  }
+  return value;
 }
 
 // "name\tvalue\n" for each note, in name order.
@@ -124,7 +218,7 @@ inline std::string EncodeNotes(const Notes& notes) {
   for (const auto& [name, value] : notes) {
     bytes.append(name);
     bytes.push_back('\t');
-    bytes.append(value);
+    bytes.append(EscapeNote(value));
     bytes.push_back('\n');
   }
   return bytes;
@@ -142,9 +236,9 @@ inline Notes DecodeNotes(std::string_view bytes) {
     const size_t tab = line.find('\t');
     if (tab == std::string_view::npos || tab == 0) continue;
     const std::string_view name = line.substr(0, tab);
-    const std::string_view value = line.substr(tab + 1);
-    if (value.empty() || !NoteFits(name) || !NoteFits(value)) continue;
-    notes[std::string(name)] = std::string(value);
+    std::string value = UnescapeNote(line.substr(tab + 1));
+    if (value.empty() || !NoteNameFits(name) || !NoteValueFits(value)) continue;
+    notes[std::string(name)] = std::move(value);
   }
   return notes;
 }
@@ -152,7 +246,7 @@ inline Notes DecodeNotes(std::string_view bytes) {
 // The notes with `name` written: "" removes it. False, changing nothing, for a
 // name or value the file cannot hold.
 inline bool WriteNote(Notes& notes, std::string_view name, std::string_view value) {
-  if (name.empty() || !NoteFits(name) || !NoteFits(value)) return false;
+  if (!NoteNameFits(name) || !NoteValueFits(value)) return false;
   if (value.empty()) {
     notes.erase(std::string(name));
   } else {

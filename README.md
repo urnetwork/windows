@@ -46,6 +46,8 @@ one file per network with its recovery phrase protected by DPAPI. A sign-out
 and an MSI uninstall leave it, so it comes back when that network signs in
 again; deleting the account deletes it. Back up its recovery phrase from the
 Key screen: a reinstalled or replaced Windows does not bring the key back.
+The key of a Top 200 spot claimed in the app is a second file beside it, kept
+and deleted the same way.
 
 ## Architecture
 

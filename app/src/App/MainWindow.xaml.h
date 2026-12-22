@@ -563,6 +563,11 @@ struct MainWindow : MainWindowT<MainWindow> {
   // Sign out and Delete account, and the key reminder's notification. Dropped
   // while signed out. Public: AppController invokes it.
   void OpenEarningsKeyScreen();
+  // Earnings with the Top 200 screen: the claim's notification. Dropped while
+  // signed out. Public: AppController invokes it.
+  void OpenTop200Claim();
+  // The claim changed (Top200Claim.h). Public: AppController invokes it.
+  void OnTop200ClaimChanged();
   // Account's plan pane, with no page up in its place: the trial reminder's
   // notification. Dropped while signed out. Public: AppController invokes it.
   void OpenAccountPlan();

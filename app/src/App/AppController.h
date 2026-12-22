@@ -26,6 +26,7 @@
 #include "StatsReadOrder.h"
 #include "TapHold.h"
 #include "SubscriptionBalance.h"
+#include "Top200ClaimPresentation.h"
 #include "TrayConnectionState.h"
 #include "TrayIcon.h"
 #include "UpdateChecker.h"
@@ -139,6 +140,8 @@ class AppController {
   bool PostBittensorKeyReminder();
   // Earnings with the Key screen: the reminder's click, and Back up first.
   void OpenEarningsKeyScreen();
+  // Earnings with the Top 200 screen: its notification's click.
+  void OpenTop200Screen();
 
   // What the sign-in page says about the sign-out the server made, once
   // (AuthLogoutNotice.h): the window takes it whenever it shows that page,
@@ -276,6 +279,19 @@ class AppController {
   void KeepTrialReminder(substate::TrialReminderKept const& kept);
   // The reminder's click: the window, at Account's plan pane.
   void OpenAccountPlan();
+  // ---- the one-tap Top 200 claim (Top200Claim.h) ----
+  // One controller for each sign-in, as the Pro features'; CloseTop200Claim keeps
+  // the notification's moment, which only a sign-out drops.
+  void OpenTop200Claim();
+  void CloseTop200Claim();
+  // The claim changed, on this thread: the notification follows it, and a
+  // visible window draws it.
+  void OnTop200Claim();
+  // The one notification (top200claim::Reminder), kept across a restart: this app
+  // has none that Windows delivers later, so it waits for the moment itself.
+  void KeepTop200Reminder(top200claim::Reminder const& next);
+  void ArmTop200Reminder();
+  bool PostTop200Reminder();
   // A hotspot proxy devices link (sdk PROXY-DEVICES.md), the one route of a
   // protocol activation's (HandleDeepLink) and of the join notification's
   // click: when the sdk's parser takes it, the window on Settings with the
@@ -554,6 +570,12 @@ class AppController {
   std::string proFeaturesPrompt_;
   // The last read's failure, for the log's one line per change.
   std::string proFeaturesErrorId_;
+  // ---- the one-tap Top 200 claim (Top200Claim.h) ----
+  // The network it is open for, "" while closed, and when it was opened.
+  std::string top200NetworkId_;
+  int64_t top200OpenedAtMillis_ = 0;
+  top200claim::Reminder top200Reminder_;
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer top200Timer_{nullptr};
 };
 
 // The single app controller instance (created in App::OnLaunched).

@@ -31,6 +31,7 @@
 #include "SubscriptionStateText.h"  // the trial reminder's title and body
 #include "Theme.h"
 #include "Top200Binding.h"
+#include "Top200Claim.h"
 #include "UrComponents.h"  // kit::SanitizeExternalDisplayText — the tray's post-quantum notice
 #include "WindowShell.h"
 
@@ -71,6 +72,9 @@ constexpr int kBalloonDataLow = 7;
 // A Pro that ends without renewing (DataPlanAlerts.h): its click opens
 // Account's plan pane, where the plan and its Renew are.
 constexpr int kBalloonProEnding = 8;
+// The Top 200 claim can go on (Top200Claim.h): its click opens Earnings with
+// the Top 200 screen.
+constexpr int kBalloonTop200Claim = 9;
 std::unique_ptr<AppController> g_app;
 
 // The controller, and the SdkHost in it, outlive a thread still running inside
@@ -133,6 +137,13 @@ constexpr char kProEndingNotifiedEndPrefKey[] = "pro_ending_notified_end";
 constexpr char kProEndingClosedDayPrefKey[] = "pro_ending_closed_day";
 constexpr char kProEndingShownDayPrefKey[] = "pro_ending_shown_day";
 
+// The Top 200 claim's one notification (top200claim::Reminder): the network,
+// the moment and whether it went out. No address and no key.
+constexpr char kTop200ReminderPrefKey[] = "top200_reminder";
+constexpr char kTop200ReminderNetworkKey[] = "network";
+constexpr char kTop200ReminderAtKey[] = "at";
+constexpr char kTop200ReminderPostedKey[] = "posted";
+
 // An integer app preference, nullopt when absent or not one.
 std::optional<int64_t> PrefInt(nlohmann::json const& prefs, const char* key) {
   const auto found = prefs.find(key);
@@ -151,6 +162,28 @@ int64_t NowUnixSeconds() {
 int64_t SteadyMillis() {
   return std::chrono::duration_cast<std::chrono::milliseconds>(
              std::chrono::steady_clock::now().time_since_epoch())
+      .count();
+}
+
+// The Top 200 claim's notification as an earlier run kept it, none for a record
+// this build cannot read.
+top200claim::Reminder Top200ReminderFromPrefs(nlohmann::json const& prefs) {
+  top200claim::Reminder kept;
+  try {
+    const auto record = prefs.find(kTop200ReminderPrefKey);
+    if (record == prefs.end() || !record->is_object()) return {};
+    kept.networkId = record->value(kTop200ReminderNetworkKey, std::string());
+    kept.atMillis = record->value(kTop200ReminderAtKey, int64_t{0});
+    kept.posted = record->value(kTop200ReminderPostedKey, false);
+  } catch (std::exception const&) {
+    return {};
+  }
+  return kept;
+}
+
+int64_t UnixMillisNow() {
+  return std::chrono::duration_cast<std::chrono::milliseconds>(
+             std::chrono::system_clock::now().time_since_epoch())
       .count();
 }
 
@@ -186,6 +219,7 @@ AppController::~AppController() {
   if (placementSaveTimer_) placementSaveTimer_.Stop();
   if (slowTimer_) slowTimer_.Stop();
   if (slowRefreshTimer_) slowRefreshTimer_.Stop();
+  if (top200Timer_) top200Timer_.Stop();
 }
 
 template <class F>
@@ -209,8 +243,9 @@ void AppController::Start() {
   cb.onLeftClick = [this](POINT anchor) { ShowWindow(&anchor); };
   cb.onShowWindow = [this] { ShowWindow(nullptr); };
   // the one-tap key's reminder opens Earnings with the Key screen, the trial
-  // reminder Account's plan pane, and the client limit notice and the low-data
-  // warning the window; the other notifications open nothing, as before
+  // reminder Account's plan pane, the Top 200 claim's its screen, and the client
+  // limit notice and the low-data warning the window; the other notifications
+  // open nothing, as before
   cb.onBalloonClick = [this](int tag) {
     if (tag == kBalloonBittensorKey) OpenEarningsKeyScreen();
     if (tag == kBalloonTrialReminder) OpenAccountPlan();
@@ -218,6 +253,7 @@ void AppController::Start() {
     if (tag == kBalloonLowDataWarning) ShowWindow(nullptr);
     if (tag == kBalloonDataLow) ShowWindow(nullptr);
     if (tag == kBalloonProEnding) OpenAccountPlan();
+    if (tag == kBalloonTop200Claim) OpenTop200Screen();
     // the notification's link, by the route a protocol activation's takes
     if (tag == kBalloonHotspotProxyDeviceJoined) {
       OpenHotspotProxyLink(proxyJoinLink_.empty() ? std::string(urnet::HotspotProxyDevicesLink) : proxyJoinLink_);
@@ -425,6 +461,7 @@ void AppController::Start() {
     const nlohmann::json prefs = LoadAppPrefs();
     trialReminderOn_ = prefs.value(kTrialReminderPrefKey, true);
     trialReminder_ = TrialReminderFromPrefs(prefs);
+    top200Reminder_ = Top200ReminderFromPrefs(prefs);
     // The data and plan alerts' switch (on by default) and their once-keys
     // (DataPlanAlerts.h), applied with each balance (ObserveDataPlanAlerts).
     dataPlanAlertsOn_ = prefs.value(kDataPlanAlertsPrefKey, true);
@@ -674,6 +711,8 @@ void AppController::Shutdown(lifetime::Ending ending) {
   cryptoInvoice_.Stop(/*signedOut=*/false);
   // the Pro features controller and its hourly read end with the app
   CloseProFeatures();
+  // the claim too; its notification's moment is kept for the next launch
+  CloseTop200Claim();
   tray_.Destroy();
   if (window_) window_.Close();
   window_ = nullptr;
@@ -814,6 +853,15 @@ void AppController::OnAuthState(AuthState state, const std::string& error) {
     OpenProFeatures();
   } else if (state == AuthState::LoggedOut && wasLoggedIn) {
     CloseProFeatures();
+  }
+  // The one-tap Top 200 claim runs for the sign-in, whether or not a window
+  // shows (Top200Claim.h): opened at sign-in (at launch too), a fresh one at a
+  // repeated push as above, closed at sign-out with its notification.
+  if (state == AuthState::LoggedIn) {
+    OpenTop200Claim();
+  } else if (state == AuthState::LoggedOut) {
+    CloseTop200Claim();
+    KeepTop200Reminder(top200claim::Reminder{});
   }
   // The connection reminder follows the sign-in too (ReengageReminders.h): a
   // sign-in, the launch's from the stored one included, keeps the sdk's plan
@@ -1051,6 +1099,90 @@ void AppController::OpenEarningsKeyScreen() {
   if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
     self->OpenEarningsKeyScreen();
   }
+}
+
+// ---- the one-tap Top 200 claim (Top200Claim.h) -----------------------------------
+
+void AppController::OpenTop200Claim() {
+  CloseTop200Claim();
+  if (!sdk_.spaceReady() || !sdk_.IsLoggedIn()) return;
+  if (const auto jwt = sdk_.ParsedJwt(); jwt && jwt->NetworkId) top200NetworkId_ = *jwt->NetworkId;
+  top200OpenedAtMillis_ = UnixMillisNow();
+  // an sdk thread, or inside a call on this one: only the hop
+  Top200Claim::Shared().SetListener([this] { OnUi([this] { OnTop200Claim(); }); });
+  if (!Top200Claim::Shared().Open(sdk_.space())) return;
+  // a moment kept from the last run is waited for, until the sdk says otherwise
+  ArmTop200Reminder();
+  OnTop200Claim();
+}
+
+void AppController::CloseTop200Claim() {
+  if (top200Timer_) top200Timer_.Stop();
+  Top200Claim::Shared().SetListener(nullptr);
+  Top200Claim::Shared().Close();
+  top200NetworkId_.clear();
+}
+
+void AppController::OnTop200Claim() {
+  const auto now = Top200Claim::Shared().Snapshot();
+  if (!now) return;  // closed since
+  // not known, or for no network this app can name: what is kept, or on screen, stays
+  if (now->remindKnown && !top200NetworkId_.empty()) {
+    KeepTop200Reminder(top200claim::ReminderAfter(top200Reminder_, top200NetworkId_, now->remindAtMillis));
+    ArmTop200Reminder();
+  }
+  if (!windowVisible_ || !window_) return;  // read again on show
+  if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) self->OnTop200ClaimChanged();
+}
+
+void AppController::KeepTop200Reminder(top200claim::Reminder const& next) {
+  if (next == top200Reminder_) return;
+  // taken back, or moved: the one on screen is not true any more
+  if (top200Reminder_.posted && !next.posted) tray_.HideBalloon(kBalloonTop200Claim);
+  top200Reminder_ = next;
+  // off this thread, in the order the changes came
+  sdk_.PostFileWork("the Top 200 claim's reminder", [next] {
+    SaveAppPref(kTop200ReminderPrefKey, nlohmann::json{{kTop200ReminderNetworkKey, next.networkId},
+                                                       {kTop200ReminderAtKey, next.atMillis},
+                                                       {kTop200ReminderPostedKey, next.posted}});
+  });
+}
+
+void AppController::ArmTop200Reminder() {
+  if (top200Timer_) top200Timer_.Stop();
+  auto wait = top200claim::ReminderWaitMillis(top200Reminder_, top200NetworkId_, UnixMillisNow(),
+                                              top200OpenedAtMillis_);
+  if (!wait) return;
+  if (*wait == 0) {
+    if (PostTop200Reminder()) return;
+    // the shell refused it: tried again later
+    wait = top200claim::kReminderLongestWaitMillis;
+  }
+  if (!top200Timer_) {
+    top200Timer_ = uiThread_.CreateTimer();
+    top200Timer_.IsRepeating(false);
+    top200Timer_.Tick([this](auto const&, auto const&) { ArmTop200Reminder(); });
+  }
+  top200Timer_.Interval(std::chrono::milliseconds(*wait));
+  top200Timer_.Start();
+}
+
+bool AppController::PostTop200Reminder() {
+  // Windows shows it as a toast while the app's notifications are allowed: there
+  // is no permission to ask for
+  const bool posted = tray_.ShowBalloon(Localized(top200claim::kReminderTitleKey),
+                                        Localized(top200claim::kReminderBodyKey), kBalloonTop200Claim);
+  LogInfo("app: the Top 200 claim's reminder {}", posted ? "was posted" : "could not be posted");
+  if (!posted) return false;
+  top200claim::Reminder kept = top200Reminder_;
+  kept.posted = true;
+  KeepTop200Reminder(kept);
+  return true;
+}
+
+void AppController::OpenTop200Screen() {
+  ShowWindow(nullptr);
+  if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) self->OpenTop200Claim();
 }
 
 // ---- the data and plan alerts (DataPlanAlerts.h) ---------------------------------
@@ -1947,6 +2079,7 @@ void AppController::ShowWindowImpl(const POINT* anchor) {
       windowFocused_ = args.WindowActivationState() != WindowActivationState::Deactivated;
       balance_.SetFocused(windowFocused_);
       if (windowFocused_) RefreshProFeatures();
+      if (windowFocused_) Top200Claim::Shared().CheckNow();
       // back from Windows' notification settings, say: the Hotspot proxy
       // sheet's controller hears Windows' answer again (nothing while closed)
       if (windowFocused_) sdk_.ReportHotspotProxyNotificationsAllowed();

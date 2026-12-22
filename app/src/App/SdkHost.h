@@ -1240,6 +1240,18 @@ class SdkHost {
                                              std::string message, std::string code,
                                              std::string error)> done);
 
+  // Sign the approval of the network's Top 200 spot key with a Bittensor
+  // wallet, as SignNetworkConsent does its consent: `message` is the sdk's
+  // (the claim snapshot's wallet_message), taken verbatim and bound to
+  // `coldkeySs58`, under bittensor::kPurposeFleet. `done` gets the hex
+  // signature, or the refusal's code and a localized error; while the bridge
+  // page doesn't sign this purpose (bittensor::kBridgeSignsFleet) it is told so
+  // at once and no browser opens. Same single-flow rule and threading as above.
+  void SignFleetAuthorization(const std::string& walletId, const std::string& message,
+                              const std::string& coldkeySs58,
+                              std::function<void(bool ok, std::string signature, std::string code,
+                                                 std::string error)> done);
+
   // Route a urnetwork:// deep link (wallet callback; later OAuth) into the host.
   // Called from the app's protocol-activation handler.
   void HandleDeepLink(const std::string& url);
@@ -2530,6 +2542,10 @@ class SdkHost {
   // Accessors for the UI/view models to drive the SDK directly.
   bool apiReady() { return api_.has_value(); }
   urnet::Api& api() { return *api_; }
+  // The network space in use, as api() is its Api: for the sdk's controllers
+  // that run on the space, with no device too (Top200Claim.h, the convert sheet).
+  bool spaceReady() { return networkSpace_.has_value(); }
+  urnet::NetworkSpace& space() { return *networkSpace_; }
   // The app-wide client event queue (ClientEvents.h): every product event the
   // onboarding optimization loop reads goes through this one facade. Valid
   // after Initialize().

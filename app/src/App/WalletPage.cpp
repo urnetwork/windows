@@ -44,6 +44,7 @@
 #include "StatsFormat.h"
 #include "Strings.h"
 #include "SubscriptionBalance.h"  // Balance(): a guest network gets no key
+#include "Top200Claim.h"
 #include "UrColors.h"
 #include "UrComponents.h"
 #include "WalletBridgeRoute.h"
@@ -87,9 +88,11 @@ constexpr int kApiTimeoutMs = 20'000;
 // provider (urnet::BittensorWalletPurposeConnect).
 constexpr std::string_view kConnectPurpose = bittensor::kPurposeConnect;
 
-// Where the claim and head-spot routes live on the web app.
+// The protocol's site.
 constexpr const char* kUrXyzUrl = "https://ur.xyz";
-constexpr const char* kTop200Path = "/app/account/top200";
+
+// How long a wallet has to approve the spot's key: the sdk's session lasts as long.
+constexpr int kTop200SignTimeoutMs = 30 * 60 * 1000;
 
 int64_t NowMillis() {
   return std::chrono::duration_cast<std::chrono::milliseconds>(
@@ -614,8 +617,12 @@ WalletPage::~WalletPage() {
   if (connectFlow_.timer) connectFlow_.timer.Stop();
   if (rankingFlow_.timer) rankingFlow_.timer.Stop();
   if (consentFlow_.timer) consentFlow_.timer.Stop();
+  if (top200Flow_.timer) top200Flow_.timer.Stop();
   if (keyReminderTimer_) keyReminderTimer_.Stop();
   if (ctfWinsTimer_) ctfWinsTimer_.Stop();
+  // the claim outlives the window, with nothing of it on screen
+  urnw::Top200Claim::Shared().SetShowing(urnw::Top200Claim::Viewer::Tile, false);
+  urnw::Top200Claim::Shared().SetShowing(urnw::Top200Claim::Viewer::Screen, false);
   try {
     // the flow's changes reach no page after this one
     SetBittensorKeyFlowListener(nullptr);
@@ -707,6 +714,14 @@ void WalletPage::Initialize() {
       if (!*alive) return;
       if (auto self = weak.get()) self->wallet().ShowProtocolBoard();
     });
+    w_.Top200OpenClaimLink().Click([weak, alive](IInspectable const&, RoutedEventArgs const&) {
+      if (!*alive) return;
+      if (auto self = weak.get()) self->wallet().ShowTop200Claim();
+    });
+    // the claim's texts before the sdk's first answer, in the lines they fill
+    auto loading = w_.Top200ClaimLoading().Children();
+    loading.Append(kit::MakeSkeletonText(L"One tap claims a spot for your whole network", 13));
+    loading.Append(kit::MakeSkeletonText(L"Registering costs a little TAO", 13));
   }
 
   // The statistics groups (connect/EXTENDER.md O5, O8): the charts and the bar,
@@ -752,6 +767,9 @@ void WalletPage::SetPresentationActive(bool active) {
   // the provider status polls only while the window presents (P008)
   presentationActive_ = active;
   ReconcileProviderStatus();
+  ReconcileTop200Showing();
+  // its changes are pushed only to a window that shows
+  if (active) ReadTop200Claim();
   if (!chartTimer_) return;
   if (active) {
     if (!chartTimer_.IsRunning()) chartTimer_.Start();
@@ -764,6 +782,7 @@ void WalletPage::SetSelected(bool selected) {
   if (selected_ == selected) return;
   selected_ = selected;
   ReconcileProviderStatus();
+  ReconcileTop200Showing();
   // the Protocol board shows with the destination: back after a while, it
   // reloads from a fresh snapshot
   protocol_->SetShowing(selected && board_ == Board::Protocol &&
@@ -826,6 +845,7 @@ void WalletPage::ApplyStrings() {
   w_.PayoutConsentHeading().Text(Loc("sn_consent_title"));
   w_.Top200Heading().Text(Loc("top200"));
   w_.Top200Button().Content(LocBox("claim_your_spot"));
+  w_.Top200OpenClaimLink().Content(LocBox("top200_claim_open"));
   w_.Top200SignButton().Content(LocBox("top200_sign_binding"));
   w_.Top200SeeBoardButton().Content(LocBox("earnings_top200_see_board"));
   w_.UpgradeButton().Content(LocBox("upgrade_with_stripe"));
@@ -1041,6 +1061,15 @@ void WalletPage::ResetForSignOut() {
   if (consentFlow_.timer) consentFlow_.timer.Stop();
   consentSigning_ = false;
   RebuildConsentPanel();
+
+  // The Top 200 claim and a conversion were that network's: their sheets close,
+  // and an approval still out in a wallet is dropped when it answers.
+  if (top200ClaimSheet_) top200ClaimSheet_->CloseNow();
+  if (convertSheet_) convertSheet_->CloseNow();
+  ++top200Flow_.generation;
+  if (top200Flow_.timer) top200Flow_.timer.Stop();
+  top200WalletWaiting_ = hstring{};
+  top200WalletFailure_ = hstring{};
 
   // What the wallet read said of that network's payout wallet: no Disconnect
   // wallet and no no-payout line until the next account's read.
@@ -2379,15 +2408,21 @@ void WalletPage::ApplyGas(uint32_t read, std::optional<GasKeyInfo> gas) {
 // The tile (owner decision 2026-10-29, LEADERTOP; apple/LEADERTOP.md §8), from
 // the Protocol board's card answer: the same projected position, margin and
 // label. While binding is closed the claim button is the "Claiming opens
-// soon" note and Sign fleet binding is hidden; when it opens the existing
-// claim flow is unchanged. A claimed network shows its fleets' UIDs,
-// validator ranks and selection, as the board's detail sheet.
+// soon" note and Sign fleet binding is hidden; when it opens the button is the
+// one tap (ApplyTop200Claim). A claimed network shows its fleets' UIDs,
+// validator ranks and selection, as the board's detail sheet, and a link to
+// the Top 200 screen.
 void WalletPage::ApplyTop200(protocolboard::Tile const& tile) {
   // a network with a claimed fleet: deleting the key no longer gives up a
   // one-tap Top 200 claim
   keyTop200Registered_ = tile.body == protocolboard::TileBody::Claimed;
   FeedKeyConsent();
   const bool show = tile.body != protocolboard::TileBody::Hidden;
+  top200Offered_ = show && tile.claimButton;
+  top200Claimed_ = tile.body == protocolboard::TileBody::Claimed;
+  top200TileWarning_ = tile.warning;
+  ReconcileTop200Showing();
+  ApplyTop200Claim();
   w_.Top200Panel().Visibility(show ? Visibility::Visible : Visibility::Collapsed);
   if (!show) return;
   auto chips = w_.Top200ChipHost();
@@ -2427,8 +2462,41 @@ void WalletPage::ApplyTop200(protocolboard::Tile const& tile) {
   w_.Top200SoonTitle().Text(H(tile.soonTitle));
   w_.Top200SoonBody().Text(H(tile.soonBody));
   w_.Top200Button().Visibility(tile.claimButton ? Visibility::Visible : Visibility::Collapsed);
-  kit::SetTextOrCollapse(w_.Top200ClaimWarning(), H(tile.warning));
   w_.Top200SignButton().Visibility(tile.signButton ? Visibility::Visible : Visibility::Collapsed);
+}
+
+// The claim's own texts over the tile's button while a click on it is the one
+// tap: what it does, what it costs and the warning, as the Top 200 screen says
+// them, so they are read before it. Otherwise the button only opens the screen,
+// and the tile keeps its warning. A claimed tile's link opens the same screen.
+void WalletPage::ApplyTop200Claim() {
+  top200Drawn_.reset();
+  if (top200Offered_ || top200Claimed_) top200Drawn_ = urnw::Top200Claim::Shared().Snapshot();
+  const bool open = top200Drawn_.has_value();
+  const bool taps = top200Offered_ && open && top200claim::TileTaps(*top200Drawn_);
+  w_.Top200ClaimLoading().Visibility(top200Offered_ && open && !top200Drawn_->loaded
+                                         ? Visibility::Visible
+                                         : Visibility::Collapsed);
+  auto words = [&](std::string const& id) {
+    return taps ? urnw::Top200ClaimWords(id, *top200Drawn_) : hstring{};
+  };
+  kit::SetTextOrCollapse(w_.Top200ClaimBody(), words(taps ? top200Drawn_->bodyId : std::string()));
+  kit::SetTextOrCollapse(w_.Top200ClaimDetail(), words(taps ? top200Drawn_->detailId : std::string()));
+  const hstring warning = words(taps ? top200Drawn_->warningId : std::string());
+  kit::SetTextOrCollapse(w_.Top200ClaimWarning(), warning.empty() ? H(top200TileWarning_) : warning);
+  w_.Top200OpenClaimLink().Visibility(top200Claimed_ && open ? Visibility::Visible : Visibility::Collapsed);
+}
+
+void WalletPage::ReconcileTop200Showing() {
+  using Viewer = urnw::Top200Claim::Viewer;
+  auto& claim = urnw::Top200Claim::Shared();
+  claim.SetShowing(Viewer::Tile, presentationActive_ && selected_ && (top200Offered_ || top200Claimed_));
+  claim.SetShowing(Viewer::Screen, presentationActive_ && top200ClaimSheet_ != nullptr);
+}
+
+void WalletPage::ReadTop200Claim() {
+  ApplyTop200Claim();
+  if (top200ClaimSheet_) top200ClaimSheet_->Refresh();
 }
 
 void WalletPage::ShowProtocolBoard() {
@@ -3246,7 +3314,162 @@ void WalletPage::EndConsent() {
 }
 
 void WalletPage::OnClaimTop200(IInspectable const&, RoutedEventArgs const&) {
-  OpenUrl("https://" + Sdk().linkHostName() + kTop200Path);
+  if (w_.sheetOpen()) return;
+  if (!CanCallApi()) {
+    RefuseNoSession();
+    return;
+  }
+  auto& claim = urnw::Top200Claim::Shared();
+  if (top200claim::TileClickTaps(top200Drawn_, claim.Snapshot())) claim.Tap();
+  ShowTop200Claim();
+}
+
+winrt::fire_and_forget WalletPage::ShowTop200Claim() {
+  if (top200ClaimSheet_) co_return;
+  if (w_.sheetOpen()) {
+    urnw::LogInfo("top200 claim: another sheet is open; not opened");
+    co_return;
+  }
+  if (!CanCallApi() || !urnw::Top200Claim::Shared().IsOpen()) {
+    RefuseNoSession();
+    co_return;
+  }
+  auto self = w_.get_strong();
+  auto alive = alive_;
+  std::shared_ptr<urnw::Top200ClaimSheet> sheet;
+  self->SetSheetOpen(true);
+  try {
+    sheet = urnw::Top200ClaimSheet::Create(self->Content().XamlRoot(), self->DispatcherQueue());
+    top200ClaimSheet_ = sheet;
+    sheet->SetWalletLine(top200WalletWaiting_, top200WalletFailure_);
+    ReconcileTop200Showing();
+    co_await sheet->Dialog().ShowAsync();
+  } catch (winrt::hresult_error const& e) {
+    urnw::LogError("top200 claim: the sheet failed to open: {}", urnw::Narrow(std::wstring{e.message()}));
+  } catch (...) {
+    urnw::LogError("top200 claim: the sheet failed to open");
+  }
+  self->SetSheetOpen(false);
+  if (!*alive) co_return;
+  auto& page = self->wallet();
+  page.top200ClaimSheet_.reset();
+  page.top200WalletFailure_ = hstring{};
+  page.ReconcileTop200Showing();
+  page.ApplyTop200Claim();
+  if (sheet) page.GoToTop200Step(sheet->NextStep());
+}
+
+void WalletPage::GoToTop200Step(urnw::Top200ClaimSheet::Next next) {
+  using Next = urnw::Top200ClaimSheet::Next;
+  switch (next) {
+    case Next::None:
+      return;
+    case Next::SetUpPayouts:
+      if (w_.WalletPaneA().Visibility() == Visibility::Visible) {
+        w_.PayoutConsentPanel().StartBringIntoView();
+        return;
+      }
+      // the pane with the payout card is folded: the sheet that offers the same
+      // key, and the wallets
+      StartWalletConsent(/*offerKey=*/true);
+      return;
+    case Next::SeeBoard:
+      ShowProtocolBoard();
+      return;
+    case Next::SignInWallet:
+      StartTop200WalletSign();
+      return;
+  }
+}
+
+// The approval of the spot's key, in the wallet that holds the payout key: the
+// chooser every Bittensor flow opens with, then the message the sdk asks for,
+// verbatim. Backing out goes back to the screen, and costs nothing.
+void WalletPage::StartTop200WalletSign() {
+  const auto now = urnw::Top200Claim::Shared().Snapshot();
+  if (!now || top200claim::ActionFor(now->action) != top200claim::Action::SignInWallet ||
+      now->walletMessage.empty() || now->walletAddress.empty()) {
+    ShowTop200Claim();
+    return;
+  }
+  auto weak = w_.get_weak();
+  ChooseBittensorWallet(w_.get_strong(), [weak, message = now->walletMessage,
+                                          coldkey = now->walletAddress](std::string walletId) {
+    auto self = weak.get();
+    if (!self) return;
+    if (walletId.empty()) {
+      self->wallet().ShowTop200Claim();
+      return;
+    }
+    self->wallet().AskTop200Wallet(walletId, message, coldkey);
+  });
+}
+
+void WalletPage::AskTop200Wallet(std::string const& walletId, std::string const& message,
+                                 std::string const& coldkeySs58) {
+  if (!CanCallApi()) {
+    RefuseNoSession();
+    return;
+  }
+  const std::string hint = bittensor::BrowserHintKey(walletId);
+  if (hint == "bittensor_continue_in_browser") {
+    top200WalletWaiting_ = hstring{urnw::Format("bittensor_continue_in_browser",
+                                                Widen(urnet::bittensorWalletDisplayName(walletId)))};
+  } else {
+    top200WalletWaiting_ = hint.empty() ? Loc("sn_consent_signing") : Loc(hint);
+  }
+  top200WalletFailure_ = hstring{};
+  const uint32_t generation = BeginFlow(top200Flow_, kTop200SignTimeoutMs, [weak = w_.get_weak()] {
+    if (auto self = weak.get()) {
+      self->wallet().EndTop200WalletSign(Loc("bittensor_error_challenge_expired"));
+    }
+  });
+  auto queue = w_.DispatcherQueue();
+  auto weak = w_.get_weak();
+  Sdk().SignFleetAuthorization(
+      walletId, message, coldkeySs58,
+      [queue, weak, generation](bool ok, std::string signature, std::string code, std::string error) {
+        // on whichever thread delivered the hand-back
+        urnw::LogInfo("top200 claim: the wallet answered (ok={}) {}", ok, code);
+        queue.TryEnqueue([weak, generation, ok, signature, error] {
+          if (auto self = weak.get()) self->wallet().ApplyTop200Signed(generation, ok, signature, error);
+        });
+      });
+  // the screen again, which waits for the wallet and shows what follows
+  ShowTop200Claim();
+}
+
+void WalletPage::ApplyTop200Signed(uint32_t generation, bool ok, std::string const& signature,
+                                   std::string const& error) {
+  if (!SettleFlow(top200Flow_, generation)) {
+    urnw::LogWarn("earnings: dropping a Top 200 key approval for an abandoned request (ok={})", ok);
+    return;
+  }
+  if (ok) {
+    // the sdk checks it against its own message, and says so when it doesn't fit
+    urnw::Top200Claim::Shared().SubmitWalletSignature(signature);
+    EndTop200WalletSign(hstring{});
+    return;
+  }
+  // another wallet flow started: the screen is simply ready again
+  if (bridge::IsSuperseded(error)) {
+    EndTop200WalletSign(hstring{});
+    return;
+  }
+  EndTop200WalletSign(error.empty() ? Loc("wallet_connect_failed") : H(error));
+}
+
+void WalletPage::EndTop200WalletSign(hstring const& failure) {
+  top200WalletWaiting_ = hstring{};
+  top200WalletFailure_ = failure;
+  if (top200ClaimSheet_) {
+    top200ClaimSheet_->SetWalletLine(top200WalletWaiting_, top200WalletFailure_);
+    top200ClaimSheet_->Refresh();
+    return;
+  }
+  // the screen was left meanwhile: said on Earnings, once
+  top200WalletFailure_ = hstring{};
+  if (!failure.empty()) Notify(failure, InfoBarSeverity::Error);
 }
 
 void WalletPage::OnSignTop200(IInspectable const&, RoutedEventArgs const&) {
@@ -3473,6 +3696,7 @@ void WalletPage::RebuildKeyCard(snconsent::PanelView const& view) {
       urnw::LogWarn("earnings: the key flow's reload failed: {}", e.what());
     }
   });
+  actions.convert = page([](WalletPage& wallet) { wallet.ShowConvertSheet(); });
   btkeyviews::DrawCard(host, layout, card, actions);
   host.Visibility(host.Children().Size() > 0 ? Visibility::Visible : Visibility::Collapsed);
   // the sdk's disclaimer closes the card, whatever its body
@@ -3675,6 +3899,38 @@ winrt::fire_and_forget WalletPage::ShowKeySheet() {
   self->wallet().ReadKeyFlow();
 }
 
+winrt::fire_and_forget WalletPage::ShowConvertSheet() {
+  if (convertSheet_ || w_.sheetOpen()) co_return;
+  if (!CanCallApi() || !Sdk().spaceReady()) {
+    RefuseNoSession();
+    co_return;
+  }
+  auto self = w_.get_strong();
+  auto alive = alive_;
+  self->SetSheetOpen(true);
+  try {
+    convertSheet_ = urnw::BittensorConvertSheet::Create(self->Content().XamlRoot(), self->DispatcherQueue(),
+                                                        Sdk().space());
+    if (convertSheet_) {
+      co_await self->wallet().convertSheet_->Dialog().ShowAsync();
+    } else {
+      Notify(Loc("something_went_wrong"), InfoBarSeverity::Error);
+    }
+  } catch (winrt::hresult_error const& e) {
+    urnw::LogError("earnings: the convert sheet failed to open: {}", urnw::Narrow(std::wstring{e.message()}));
+  } catch (...) {
+    urnw::LogError("earnings: the convert sheet failed to open");
+  }
+  self->SetSheetOpen(false);
+  if (!*alive) co_return;
+  // closes the controller with it; a conversion already sent goes on
+  self->wallet().convertSheet_.reset();
+}
+
+void WalletPage::OnWindowActivated() {
+  if (convertSheet_) convertSheet_->CheckNow();
+}
+
 void WalletPage::OnWindowDeactivated() {
   // the words hide when the window loses focus or stops presenting
   if (keySheet_) {
@@ -3690,6 +3946,8 @@ void WalletPage::OnWindowDeactivated() {
 
 void WalletPage::CloseKeyScreenForHide() {
   if (keySheet_) keySheet_->CloseNow();
+  // its Leave question goes back a step when it is closed, so not with the rest
+  if (top200ClaimSheet_) top200ClaimSheet_->CloseNow();
 }
 
 std::string WalletPage::KeyDisclaimerAt(std::string_view place) const {

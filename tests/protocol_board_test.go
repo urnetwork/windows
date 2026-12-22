@@ -340,10 +340,10 @@ func TestProtocolBoardWiring(t *testing.T) {
 	// the tile reads the card's answer, and only with a session
 	requireAll("ProtocolBoard::RenderTile", body("void ProtocolBoard::RenderTile() {"),
 		"w_.wallet().ApplyTop200(HasSession() ? pb::TileFor(state.me, snapshot, BoardText()) : pb::Tile{});")
-	// "Claim on Earnings": the tile when the wallet pane shows it, else the tile's own claim
+	// "Claim on Earnings": the tile when the wallet pane shows it, else the Top 200 screen
 	requireSessionsOrder(t, "ProtocolBoard::ClaimOnEarnings", body("void ProtocolBoard::ClaimOnEarnings() {"),
 		"w_.WalletPaneA().Visibility() == Visibility::Visible", "w_.Top200Panel().StartBringIntoView();",
-		"return;", "w_.wallet().OnClaimTop200(nullptr, nullptr);")
+		"return;", "w_.wallet().ShowTop200Claim();")
 	// the claimed row's sheet: one sheet at a time, read from the board's rows
 	requireSessionsOrder(t, "ProtocolBoard::ShowDetail",
 		body("winrt::fire_and_forget ProtocolBoard::ShowDetail(int64_t position) {"),
