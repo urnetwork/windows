@@ -1315,7 +1315,7 @@ void UpgradeSheet::RequestPaymentSheet() {
         const std::optional<PaymentRefusalText> endsAttempt =
             PaymentRefusalEndsAttempt(refusalCode)
                 ? std::optional<PaymentRefusalText>(
-                      PaymentRefusalTextFor(*result->error, "something_went_wrong"))
+                      PaymentRefusalTextFor(*result->error, kPaymentNotChargedKey))
                 : std::nullopt;
         if (!err && result && !result->error) {
           if (result->setup_intent_client_secret && !result->setup_intent_client_secret->empty()) {
@@ -1484,7 +1484,7 @@ void UpgradeSheet::HandlePayMessage(std::string const& json) {
 
 void UpgradeSheet::RequestSession(bool embedded) {
   if (!sdk_.IsLoggedIn()) {
-    ShowCheckoutError(Loc("something_went_wrong"));
+    ShowCheckoutError(Loc(kPaymentNotChargedKey));
     return;
   }
   urnet::StripeCreateCheckoutSessionArgs args;
@@ -1505,7 +1505,7 @@ void UpgradeSheet::RequestSession(bool embedded) {
         const bool refused = result && result->error;
         // the server's refusal in this app's words (PaymentRefusal.h)
         const PaymentRefusalText refusalText =
-            refused ? PaymentRefusalTextFor(*result->error, "something_went_wrong")
+            refused ? PaymentRefusalTextFor(*result->error, kPaymentNotChargedKey)
                     : PaymentRefusalText{};
         const PurchaseRefusal refusal =
             refused ? PurchaseRefusalFor(result->error->code.value_or(std::string()))
@@ -1562,10 +1562,10 @@ void UpgradeSheet::RequestSession(bool embedded) {
             return;
           }
           if (url.empty()) {
-            // busy, sign in again, or this sheet's line: opening another
+            // busy, sign in again, or that nothing was charged: opening another
             // session later is safe, since nothing is charged until the
             // person pays
-            self->ShowCheckoutError(Loc(callwords::KeyOr(callFailure, "something_went_wrong")));
+            self->ShowCheckoutError(Loc(callwords::KeyOr(callFailure, kCheckoutStartUnknownKey)));
             return;
           }
           // hand the session to the browser; Waiting only shows once the
@@ -1767,9 +1767,12 @@ void UpgradeSheet::HandleCheckoutCallback(std::string const& uri) {
     purchaseEmitted_ = true;
   }
   ShowPage(Page::Products);
-  // the page's code in this app's words when it knows it, else the page's text
-  const CheckoutFailureText failure = CheckoutFailureTextFor(errorCode, errorMessage);
-  ShowCheckoutError(failure.key.empty() ? H(failure.pageText) : Loc(failure.key));
+  // the page's code in this app's words when it knows it, else whether money
+  // moved, with the page's text under it
+  const CheckoutFailureText failure =
+      CheckoutFailureTextFor(errorCode, errorMessage, /*payPage=*/!checkoutRedirect);
+  ShowCheckoutError(
+      hstring{PaymentRefusalMessage(Localized(failure.key), Widen(failure.pageText))});
 }
 
 void UpgradeSheet::FallBackToHosted() {
@@ -1782,7 +1785,7 @@ void UpgradeSheet::FallBackToHosted() {
   const bool fromPaySheet = paySheetActive_;
   ShowPage(Page::Products);
   if (!fromPaySheet && hostedFallbackTried_) {
-    ShowCheckoutError(Loc("something_went_wrong"));
+    ShowCheckoutError(Loc(kPaymentNotChargedKey));
     return;
   }
   if (!fromPaySheet) hostedFallbackTried_ = true;
@@ -2030,7 +2033,7 @@ void UpgradeSheet::BeginCryptoInvoice() {
     invoice_.SetShowing(false);
     EmitPurchase("failed", "crypto_start");
     purchaseEmitted_ = true;
-    ShowCheckoutError(Loc("something_went_wrong"));
+    ShowCheckoutError(Loc(kPaymentNotChargedKey));
     return;
   }
   // the answer may already be on the store
@@ -2086,7 +2089,7 @@ void UpgradeSheet::RefuseCryptoStart(cryptopay::CryptoInvoiceView const& view) {
   if (!view.errorMessage.empty()) {
     LogWarn("crypto invoice: the start failed ({}): {}", view.errorCode, view.errorMessage);
   }
-  const PaymentRefusalText refusal = CryptoInvoiceFailureTextFor(view.errorCode, view.errorMessage);
+  const PaymentRefusalText refusal = CryptoStartFailureTextFor(view.errorCode, view.errorMessage);
   ShowCheckoutError(hstring{PaymentRefusalMessage(Localized(refusal.key), Widen(refusal.detail))});
 }
 

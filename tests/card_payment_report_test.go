@@ -84,7 +84,7 @@ func TestBalanceStoreKeepsTheCardRefusalPastTheSheet(t *testing.T) {
 		"if(!subscriptionId.empty()){args.subscription_id=subscriptionId;}elseif(!sessionId.empty()){args.session_id=sessionId;}else{return;}",
 		"constuint32_tgeneration=generation_;",
 		"sdk_.api().reportStripePurchase(",
-		`result?PurchaseReportRefusalFor(*result,"something_went_wrong"):std::nullopt;`,
+		`result?PurchaseReportRefusalFor(*result,kPaymentOutcomeUnknownKey):std::nullopt;`,
 		"conststd::stringstoreId=result?urnet::purchaseReportStoreId(result,reportedId):std::string();",
 		"queue.TryEnqueue([this,generation,attempt,credited,text,code,storeId]{",
 		"if(generation!=generation_)return;",

@@ -68,21 +68,51 @@ func TestCryptoInvoiceFailureCatchesTheCallsText(t *testing.T) {
 }
 
 // The crypto invoice's two screens word its failure with
-// CryptoInvoiceFailureTextFor alone, never the controller's message as such.
+// CryptoInvoiceFailureTextFor, and a start's with CryptoStartFailureTextFor,
+// alone, never the controller's message as such.
 func TestCryptoInvoiceFailureSites(t *testing.T) {
 	views := paymentRefusalCode(ReadAppSource(t, "CryptoPayViews.cpp"))
 	if !strings.Contains(views, "constPaymentRefusalTextrefusal=CryptoInvoiceFailureTextFor(view.errorCode,view.errorMessage);") {
 		t.Error("CryptoPayViews.cpp does not word the invoice's failure with CryptoInvoiceFailureTextFor")
 	}
 	sheets := paymentRefusalCode(functionBody(ReadAppSource(t, "BalanceSheets.cpp"), "void UpgradeSheet::RefuseCryptoStart("))
-	if !strings.Contains(sheets, "constPaymentRefusalTextrefusal=CryptoInvoiceFailureTextFor(view.errorCode,view.errorMessage);") {
-		t.Error("UpgradeSheet::RefuseCryptoStart does not word the start's failure with CryptoInvoiceFailureTextFor")
+	if !strings.Contains(sheets, "constPaymentRefusalTextrefusal=CryptoStartFailureTextFor(view.errorCode,view.errorMessage);") {
+		t.Error("UpgradeSheet::RefuseCryptoStart does not word the start's failure with CryptoStartFailureTextFor")
 	}
 	for name, code := range map[string]string{"CryptoPayViews.cpp": views, "UpgradeSheet::RefuseCryptoStart": sheets} {
 		for _, unwanted := range []string{"PaymentRefusalTextFor(view.errorCode", "H(view.errorMessage)", "Widen(view.errorMessage)"} {
 			if strings.Contains(code, unwanted) {
 				t.Errorf("%s: has %s", name, unwanted)
 			}
+		}
+	}
+}
+
+// No failed payment of the upgrade sheet reads "Something went wrong.", which
+// leaves the reader to guess whether money was taken (owner 2026-12-22): the
+// sheet's own line is that nothing was charged, and a finished card payment the
+// server refuses for a reason without a line of its own is an unknown outcome.
+func TestFailedPaymentsSayWhetherMoneyMoved(t *testing.T) {
+	t.Parallel()
+	sheets := StripComments(ReadAppSource(t, "BalanceSheets.cpp"))
+	if strings.Contains(sheets, `"something_went_wrong"`) {
+		t.Error("BalanceSheets.cpp: a failed payment reads something_went_wrong")
+	}
+	if count := strings.Count(sheets, "Loc(kPaymentNotChargedKey)"); count != 3 {
+		t.Errorf("BalanceSheets.cpp: %d failures before anything was paid read kPaymentNotChargedKey, want 3 (not signed in, the checkout's fallbacks used up, a crypto start that could not be asked for)", count)
+	}
+	balance := paymentRefusalCode(ReadAppSource(t, "SubscriptionBalance.cpp"))
+	if !strings.Contains(balance, "PurchaseReportRefusalFor(*result,kPaymentOutcomeUnknownKey)") {
+		t.Error("SubscriptionBalance.cpp: a refused payment report doesn't read kPaymentOutcomeUnknownKey")
+	}
+	header := ReadAppSource(t, "PaymentRefusal.h")
+	for constant, key := range map[string]string{
+		"kPaymentNotChargedKey":     "payment_failed_not_charged",
+		"kPaymentOutcomeUnknownKey": "payment_outcome_unknown",
+		"kCheckoutStartUnknownKey":  "site_payment_error_outcome_unknown",
+	} {
+		if !strings.Contains(header, "inline constexpr const char* "+constant+" = \""+key+"\";") {
+			t.Errorf("PaymentRefusal.h: %s is not %s", constant, key)
 		}
 	}
 }
@@ -102,7 +132,7 @@ func TestUpgradeSheetWordsTheHostedRefusal(t *testing.T) {
 	if !strings.Contains(sheets, `#include "PaymentRefusal.h"`) {
 		t.Error(`BalanceSheets.cpp does not include "PaymentRefusal.h"`)
 	}
-	refusalText := `refusalText=refused?PaymentRefusalTextFor(*result->error,"something_went_wrong"):PaymentRefusalText{};`
+	refusalText := `refusalText=refused?PaymentRefusalTextFor(*result->error,kPaymentNotChargedKey):PaymentRefusalText{};`
 	shown := `self->ShowCheckoutError(hstring{PaymentRefusalMessage(Localized(refusalText.key),Widen(refusalText.detail))});`
 	for _, want := range []string{
 		"constboolrefused=result&&result->error;",
@@ -112,7 +142,7 @@ func TestUpgradeSheetWordsTheHostedRefusal(t *testing.T) {
 		"if(refused){" + shown + "return;}",
 		// no answer from the server: by the call's kind, never its text
 		// (CallFailureWords.h; owner decision 5)
-		`self->ShowCheckoutError(Loc(callwords::KeyOr(callFailure,"something_went_wrong")));`,
+		`self->ShowCheckoutError(Loc(callwords::KeyOr(callFailure,kCheckoutStartUnknownKey)));`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("UpgradeSheet::RequestSession: missing %s", want)

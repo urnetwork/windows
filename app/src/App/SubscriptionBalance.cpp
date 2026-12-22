@@ -288,7 +288,7 @@ void SubscriptionBalanceStore::ReportCardPayment(uint64_t attempt, std::string c
         // (incorrect_cvc: the trial's card failed its CVC check; card_declined:
         // the bank declined the trial's card check)
         const std::optional<PaymentRefusalText> text =
-            result ? PurchaseReportRefusalFor(*result, "something_went_wrong") : std::nullopt;
+            result ? PurchaseReportRefusalFor(*result, kPaymentOutcomeUnknownKey) : std::nullopt;
         const std::string code = text ? result->error->code.value_or(std::string()) : std::string();
         if (text) {
           LogInfo("balance: card payment report: {}, refused: {}", status, code);

@@ -131,7 +131,7 @@ func TestUpgradeSheetRefusedCardGoesBackToTheProducts(t *testing.T) {
 func TestUpgradeSheetCardRefusalNeverFallsThrough(t *testing.T) {
 	sheet := trialCardSheetBody(t, "void UpgradeSheet::RequestPaymentSheet(")
 	requireCryptoPayOrder(t, "UpgradeSheet::RequestPaymentSheet", sheet,
-		"PaymentRefusalEndsAttempt(refusalCode)?std::optional<PaymentRefusalText>(PaymentRefusalTextFor(*result->error,\"something_went_wrong\")):std::nullopt;",
+		"PaymentRefusalEndsAttempt(refusalCode)?std::optional<PaymentRefusalText>(PaymentRefusalTextFor(*result->error,kPaymentNotChargedKey)):std::nullopt;",
 		"self->RefuseForGuest();return;}",
 		"if(endsAttempt){self->RefuseCardAtStage(refusalCode,*endsAttempt);return;}",
 		"if(clientSecret.empty()||publishableKey.empty()||payUrl.empty()){self->RequestSession(true);return;}",

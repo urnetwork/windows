@@ -188,7 +188,7 @@ func TestCryptoPayUpgradeSheetWiring(t *testing.T) {
 	requireCryptoPayOrder(t, "UpgradeSheet::RefuseCryptoStart", refuse,
 		"if(PurchaseRefusalFor(view.errorCode)==PurchaseRefusal::AddSignIn){RefuseForGuest();return;}",
 		"if(view.errorCode==cryptopay::kErrorAssetUnavailable){ResetPurchaseAffordances();methods_.SetUnavailable(purchaseMethod_);return;}",
-		"constPaymentRefusalTextrefusal=CryptoInvoiceFailureTextFor(view.errorCode,view.errorMessage);",
+		"constPaymentRefusalTextrefusal=CryptoStartFailureTextFor(view.errorCode,view.errorMessage);",
 		"ShowCheckoutError(hstring{PaymentRefusalMessage(Localized(refusal.key),Widen(refusal.detail))});")
 
 	render := body("void UpgradeSheet::RenderInvoice(")
