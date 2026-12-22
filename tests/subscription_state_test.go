@@ -176,7 +176,7 @@ func TestOtherPlanNoticeWiring(t *testing.T) {
 		"card.Children().Append(pastDueNotice_);",
 		"otherPlanNotice_=InfoBar();",
 		"otherPlanNotice_.IsOpen(false);",
-		"otherPlanNotice_.CloseButtonClick([](autoconst&,autoconst&){Balance().CloseOtherPlanNotice();});",
+		"otherPlanNotice_.Closed([](InfoBarconst&,InfoBarClosedEventArgsconst&args){if(args.Reason()!=InfoBarCloseReason::CloseButton)return;Balance().CloseOtherPlanNotice();});",
 		`otherPlanCancel_.Content(winrt::box_value(Loc("other_plan_cancel")));`,
 		"otherPlanCancel_.Click([this](autoconst&,autoconst&){OpenOtherPlan();});",
 		"otherPlanNotice_.Content(otherPlanCancel_);",

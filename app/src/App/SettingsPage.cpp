@@ -1174,8 +1174,12 @@ void SettingsPage::BuildSubscriptionSection(Panel const& host) {
   otherPlanNotice_.Margin(ThicknessHelper::FromLengths(12, 8, 12, 8));
   winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
       otherPlanNotice_, L"acceptance.account.other-plan");
-  // the sdk keeps it closed; its state then comes without the notice
-  otherPlanNotice_.CloseButtonClick([](auto const&, auto const&) { Balance().CloseOtherPlanNotice(); });
+  // Closed by the user (its close button, not ApplyOtherPlan's own closes): the
+  // sdk keeps it closed; its state then comes without the notice.
+  otherPlanNotice_.Closed([](InfoBar const&, InfoBarClosedEventArgs const& args) {
+    if (args.Reason() != InfoBarCloseReason::CloseButton) return;
+    Balance().CloseOtherPlanNotice();
+  });
   otherPlanCancel_ = Button();
   otherPlanCancel_.Content(winrt::box_value(Loc("other_plan_cancel")));
   winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
