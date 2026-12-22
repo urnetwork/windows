@@ -10,6 +10,7 @@
 
 #include <winrt/Windows.Globalization.DateTimeFormatting.h>
 
+#include "CheckoutSessionMode.h"  // kCardFormExperimentSurface
 #include "CryptoPaySdk.h"
 #include "FreeRefreshTicker.h"  // the low data body's refresh countdown
 #include "GuestConversion.h"
@@ -542,11 +543,14 @@ void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& res
   if (subscriptionState_) subscriptionState_.updateBalance(result);
   snapshot_.offerVariant.clear();
   snapshot_.offerExperimentId.clear();
+  snapshot_.cardFormVariant.clear();
   if (result.experiments) {
     for (auto const& a : *result.experiments) {
       if (a.surface == "offer.in_app") {
         snapshot_.offerVariant = a.variant;
         snapshot_.offerExperimentId = a.experiment_id;
+      } else if (a.surface == kCardFormExperimentSurface) {
+        snapshot_.cardFormVariant = a.variant;
       }
     }
   }
