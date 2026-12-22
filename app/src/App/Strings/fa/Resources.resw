@@ -7492,7 +7492,7 @@
   </data>
   <data name="pro_benefits_tooltip" xml:space="preserve">
     <value>UR Pro ماهانه 10 TiB، سطح کیفیت ارائه‌دهندگان، پروفایل‌های WireGuard، OpenVPN و SOCKS و پروکسی‌های میزبانی‌شدهٔ بیشتری اضافه می‌کند.</value>
-    <comment>Android Settings: the tooltip on what UR Pro adds over the free plan; replaces unlock_supporter_tooltip, whose claims were not true. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io; 'more hosted proxies' than the free plan allows. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.</comment>
+    <comment>The benefits line on every Get Pro sheet: what UR Pro adds over the free plan, under the Get Pro title (android, apple, windows, linux and ur.io /app; owner 2026-12-21), and Android Settings' tooltip on Pro; replaces unlock_supporter_tooltip, whose claims were not true. The out-of-data notice keeps its own line (out_of_data_free_body). 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io; 'more hosted proxies' than the free plan allows. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.</comment>
   </data>
   <data name="pro_ending_body" xml:space="preserve">
     <value>به‌طور خودکار تمدید نمی‌شود. برای حفظ Pro آن را تمدید کنید.</value>
