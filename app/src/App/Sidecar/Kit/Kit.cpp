@@ -148,9 +148,12 @@ double WidthOfText(const wchar_t* styleKey, const hstring& text) {
 
 // How much larger than usual the person has the system write.
 double TextScale() {
-  // kept for the process: it is asked for with every row
-  static const auto* settings = new winrt::Windows::UI::ViewManagement::UISettings();
-  return settings->TextScaleFactor();
+  struct Kept {
+    winrt::Windows::UI::ViewManagement::UISettings settings;
+  };
+  // kept for the process, never freed: it is asked for with every row
+  static const auto* kept = new Kept();
+  return kept->settings.TextScaleFactor();
 }
 
 const wchar_t* ChipStyleKey(Tone tone) {

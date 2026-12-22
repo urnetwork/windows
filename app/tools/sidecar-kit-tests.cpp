@@ -18,6 +18,12 @@
 
 #include <nlohmann/json.hpp>
 
+// windows.h's own names, so that one used for a variable fails here too
+#define near
+#define far
+#define small char
+#define interface struct
+
 #include "Sidecar/Kit/KitRules.h"
 
 namespace {

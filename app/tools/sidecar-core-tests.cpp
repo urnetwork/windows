@@ -26,6 +26,12 @@
 #include <utility>
 #include <vector>
 
+// windows.h's own names, so that one used for a variable fails here too
+#define near
+#define far
+#define small char
+#define interface struct
+
 #include "Sidecar/Core/Connection.h"
 #include "Sidecar/Core/ControllerHolder.h"
 #include "Sidecar/Core/Gate.h"

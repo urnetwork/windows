@@ -174,9 +174,9 @@ class ListEdges {
   }
 
  private:
-  static bool Due(bool near, bool more, const std::string& edgeKey, std::string& asked) {
-    if (!near) asked.clear();
-    if (!near || !more || asked == edgeKey) return false;
+  static bool Due(bool atEdge, bool more, const std::string& edgeKey, std::string& asked) {
+    if (!atEdge) asked.clear();
+    if (!atEdge || !more || asked == edgeKey) return false;
     asked = edgeKey;
     return true;
   }
