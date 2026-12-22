@@ -87,17 +87,19 @@ inline bool Knows(const char* const (&keys)[N], std::string_view id) {
   return false;
 }
 
-// One pill of the sdk's list (urnet::ConnectPill) in plain values.
+// One pill of the sdk's list (urnet::ConnectPill) in plain values. Every member
+// has a default, so an initializer that names only some of them builds without a
+// warning on gcc as it does on clang.
 struct Pill {
-  std::string kind;
+  std::string kind{};
   bool visible = false;
-  std::string labelKey;
-  std::string tagKey;
-  std::string iconId;
-  std::string trailingIconId;
-  std::string accessibilityLabelKey;
+  std::string labelKey{};
+  std::string tagKey{};
+  std::string iconId{};
+  std::string trailingIconId{};
+  std::string accessibilityLabelKey{};
   bool tappable = false;
-  std::string tone;
+  std::string tone{};
 };
 
 // How a row looks (ConnectPill.Tone).
