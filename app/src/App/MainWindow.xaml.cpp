@@ -3619,20 +3619,15 @@ void MainWindow::OpenOutOfDataUpsell(bool blockedConnect, bool upsellTap) {
     ShowOutOfDataTrial(blockedConnect);
     return;
   }
-  // an issue in flight answers first (IssueOutOfDataOffer opens this then),
-  // within the wait
-  if (outOfDataIssuing_) {
-    outOfDataOpenAfterIssue_ = OutOfDataOpening{.blockedConnect = blockedConnect, .upsellTap = upsellTap};
-    WaitForOfferIssue();
-    return;
-  }
   const urnw::BalanceSnapshot current = Balance().Current();
   const bool eligible = OutOfDataOfferEligible();
   switch (urnw::planalerts::OutOfDataRoute(current.offerIssued, eligible, current.offerIssueTried)) {
     case urnw::planalerts::UpsellRoute::IssueOffer:
-      outOfDataOpenAfterIssue_ = OutOfDataOpening{.blockedConnect = blockedConnect, .upsellTap = upsellTap};
+      // asked for now, and the plans open at once: buying never waits for the
+      // server's answer (mmm DESIGNSTYLE "Paying is always easy"), and an offer
+      // that lands goes on the plans already showing (Balance().SetOffer)
       IssueOutOfDataOffer();
-      if (outOfDataOpenAfterIssue_) WaitForOfferIssue();
+      OpenOutOfDataTrial(blockedConnect, upsellTap);
       return;
     case urnw::planalerts::UpsellRoute::WelcomeOffer:
       if (upsellTap && Sdk().eventsReady()) {
@@ -3668,10 +3663,7 @@ void MainWindow::ShowOutOfDataTrial(bool blockedConnect) {
 }
 
 void MainWindow::IssueOutOfDataOffer() {
-  if (outOfDataIssuing_ || !Sdk().IsLoggedIn()) {
-    if (!outOfDataIssuing_) outOfDataOpenAfterIssue_.reset();
-    return;
-  }
+  if (outOfDataIssuing_ || !Sdk().IsLoggedIn()) return;
   outOfDataIssuing_ = true;
   // asked once a session, answered or not: a failure is the trial (D2)
   Balance().NoteOfferIssueTried();
@@ -3687,48 +3679,19 @@ void MainWindow::IssueOutOfDataOffer() {
           auto self = weak.get();
           if (!self) return;
           self->outOfDataIssuing_ = false;
-          if (self->offerIssueWaitTimer_) self->offerIssueWaitTimer_.Stop();
           if (err) {
             urnw::LogWarn("window: the out-of-data offer issue failed: {}", *err);
           } else if (result && result->error) {
             // an older server's "Unknown surface", or a holdout's refusal
             urnw::LogInfo("window: the out-of-data offer issue was refused: {}", result->error->message);
           }
-          // the store publishes it to every plan surface, this window included
+          // the store publishes it to every plan surface, this window and an
+          // open upgrade sheet included
           if (result && result->offer) Balance().SetOffer(*result->offer);
           // the banner's shown event, with what it offers now
           self->ObserveOutOfDataUpsell();
-          // and the upsell the user asked for meanwhile: the offer, or the trial
-          if (const std::optional<OutOfDataOpening> opening =
-                  std::exchange(self->outOfDataOpenAfterIssue_, std::nullopt)) {
-            self->OpenOutOfDataUpsell(opening->blockedConnect, opening->upsellTap);
-          }
         });
       });
-}
-
-void MainWindow::WaitForOfferIssue() {
-  // the upsell the user asked for waits on the issue's answer at most 4 s
-  // from the ask (P2), then opens the trial; the answer that comes later
-  // still publishes the offer to the plan surfaces
-  if (!offerIssueWaitTimer_) {
-    offerIssueWaitTimer_ = DispatcherQueue().CreateTimer();
-    offerIssueWaitTimer_.Interval(std::chrono::milliseconds(urnw::planalerts::kOfferIssueWaitMillis));
-    offerIssueWaitTimer_.IsRepeating(false);
-    offerIssueWaitTimer_.Tick([weak = get_weak()](auto const&, auto const&) {
-      auto self = weak.get();
-      if (!self) return;
-      self->offerIssueWaitTimer_.Stop();
-      if (const std::optional<OutOfDataOpening> opening =
-              std::exchange(self->outOfDataOpenAfterIssue_, std::nullopt)) {
-        urnw::LogInfo("window: the welcome offer's issue did not answer in time -> the trial");
-        self->OpenOutOfDataTrial(opening->blockedConnect, opening->upsellTap);
-      }
-    });
-  }
-  // from this ask, not an earlier one
-  offerIssueWaitTimer_.Stop();
-  offerIssueWaitTimer_.Start();
 }
 
 void MainWindow::ObserveOutOfDataUpsell() {

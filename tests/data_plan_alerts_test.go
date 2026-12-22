@@ -173,15 +173,6 @@ func TestDataPlanAlertsRejectsATrialsEnd(t *testing.T) {
 		"renew: a store's free trial is the trial's line, never Pro ending")
 }
 
-// The upsell waits 4 s on the offer's issue, as on every app (P2).
-func TestDataPlanAlertsRejectsAnotherOfferWait(t *testing.T) {
-	t.Parallel()
-	requireDataPlanAlertsFailure(t,
-		"kOfferIssueWaitMillis = 4'000;",
-		"kOfferIssueWaitMillis = 5'000;",
-		"route: the upsell waits 4 s on the issue, then the trial")
-}
-
 // Each notice's shown event counts once a UTC day (P14).
 func TestDataPlanAlertsRejectsAShownEventPerShowing(t *testing.T) {
 	t.Parallel()
@@ -305,26 +296,27 @@ func TestDataPlanAlertsWindowWiring(t *testing.T) {
 		regexp.QuoteMeta("ShowUpgradeSheet(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, \"\");"),
 		regexp.QuoteMeta("upgradeForBlockedConnect_ = marked;"))
 	issue := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::IssueOutOfDataOffer()")
-	// P2: the upsell asked for waits on the answer 4 s at most from the ask,
-	// then the trial; the answer stops the wait
-	wait := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::WaitForOfferIssue()")
-	quitRequireSequence(t, "MainWindow::WaitForOfferIssue", wait,
-		regexp.QuoteMeta("offerIssueWaitTimer_.Interval(std::chrono::milliseconds(urnw::planalerts::kOfferIssueWaitMillis));"),
-		regexp.QuoteMeta("offerIssueWaitTimer_.IsRepeating(false);"),
-		regexp.QuoteMeta("std::exchange(self->outOfDataOpenAfterIssue_, std::nullopt)"),
-		regexp.QuoteMeta("self->OpenOutOfDataTrial(opening->blockedConnect, opening->upsellTap);"),
-		`offerIssueWaitTimer_\.Stop\(\);\s*offerIssueWaitTimer_\.Start\(\);`)
+	// The tap opens the plans at once, whatever becomes of the offer: it used
+	// to wait up to 4 s for the issue's answer. An offer that lands is
+	// published, and the open sheet prints its price.
 	quitRequireSequence(t, "MainWindow::OpenOutOfDataUpsell", route,
-		regexp.QuoteMeta("if (outOfDataIssuing_) {"),
-		regexp.QuoteMeta("WaitForOfferIssue();"),
-		regexp.QuoteMeta("IssueOutOfDataOffer();"),
-		regexp.QuoteMeta("if (outOfDataOpenAfterIssue_) WaitForOfferIssue();"))
+		regexp.QuoteMeta("case urnw::planalerts::UpsellRoute::IssueOffer:"),
+		`IssueOutOfDataOffer\(\);\s*OpenOutOfDataTrial\(blockedConnect, upsellTap\);\s*return;`,
+		regexp.QuoteMeta("case urnw::planalerts::UpsellRoute::WelcomeOffer:"))
+	for name, body := range map[string]string{"OpenOutOfDataUpsell": route, "IssueOutOfDataOffer": issue} {
+		if regexp.MustCompile(`Timer_|outOfDataIssuing_\) \{`).MatchString(body) {
+			t.Errorf("MainWindow::%s makes the upsell wait for the offer's issue", name)
+		}
+	}
+	onBalance := StripComments(ReadAppSource(t, "BalanceSheets.cpp"))
+	quitRequireSequence(t, "UpgradeSheet::OnBalance",
+		DefinitionBody(t, "BalanceSheets.cpp", onBalance, "void UpgradeSheet::OnBalance("),
+		regexp.QuoteMeta("if (page_ == Page::Products) ApplyPrices();"))
 	quitRequireSequence(t, "MainWindow::IssueOutOfDataOffer", issue,
 		regexp.QuoteMeta("Balance().NoteOfferIssueTried();"),
 		regexp.QuoteMeta("args.surface = urnw::planalerts::kOfferSurfaceOutOfData;"),
 		regexp.QuoteMeta("Sdk().api().onboardingOfferIssue("),
 		regexp.QuoteMeta("queue.TryEnqueue("),
-		regexp.QuoteMeta("if (self->offerIssueWaitTimer_) self->offerIssueWaitTimer_.Stop();"),
 		regexp.QuoteMeta("if (result && result->offer) Balance().SetOffer(*result->offer);"),
 		regexp.QuoteMeta("self->ObserveOutOfDataUpsell();"))
 	update := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::UpdateBalanceWarning()")

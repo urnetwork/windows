@@ -738,9 +738,10 @@ struct MainWindow : MainWindowT<MainWindow> {
   // A free network's way to Pro when its data is out (the out-of-balance
   // banner's Get Pro, the connect button's upgrade action) or low (the low
   // data notice's Get Pro): the welcome offer's page while the offer can be
-  // redeemed, the offer issued from out_of_data first when the network never
-  // had one, the regular trial (the upgrade sheet) otherwise; a guest converts
-  // first. `blockedConnect`: a start connect the balance refused, whose trial
+  // redeemed, the regular trial (the upgrade sheet) otherwise; a guest converts
+  // first. A network that never had the offer has it issued from out_of_data
+  // meanwhile, and its price lands on the open plans: the tap never waits.
+  // `blockedConnect`: a start connect the balance refused, whose trial
   // sheet says when the free data refreshes. `upsellTap`: the out-of-data
   // notice's own action, sent as upsell.out_of_data.tapped.
   void OpenOutOfDataUpsell(bool blockedConnect, bool upsellTap);
@@ -748,11 +749,8 @@ struct MainWindow : MainWindowT<MainWindow> {
   // for this opening
   void ShowOutOfDataTrial(bool blockedConnect);
   // POST /onboarding/offer/issue from out_of_data, once a session, answered or
-  // not; then the banner's shown event, and the upsell asked for meanwhile
+  // not; then the banner's shown event
   void IssueOutOfDataOffer();
-  // that upsell waits on the answer at most planalerts::kOfferIssueWaitMillis
-  // from the ask (P2), then opens the trial (offerIssueWaitTimer_)
-  void WaitForOfferIssue();
   // the upsell's trial for an opening: its tapped event, then the sheet
   void OpenOutOfDataTrial(bool blockedConnect, bool upsellTap);
   // the welcome offer can be redeemed now (planalerts::OfferEligible)
@@ -768,16 +766,8 @@ struct MainWindow : MainWindowT<MainWindow> {
   // first, says so in BuyDataNotice, and opens the page once nothing is up or
   // at the cap (planalerts::BuyDataOpensNow, polled by buyDataTimer_).
   void BuyData();
-  struct OutOfDataOpening {
-    bool blockedConnect = false;
-    bool upsellTap = false;
-  };
   bool outOfDataUpsellShown_ = false;
   bool outOfDataIssuing_ = false;
-  // the upsell asked for while the offer's issue was in flight
-  std::optional<OutOfDataOpening> outOfDataOpenAfterIssue_;
-  // how long that upsell waits on the issue's answer before the trial
-  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer offerIssueWaitTimer_{nullptr};
   // ---- the data and plan alerts' notices (DataPlanAlerts.h, D4) ----
   // The DataLowNotice and ProEndingNotice InfoBars' one writer: their words,
   // open and shown, or closed and collapsed, from the balance and each one's
