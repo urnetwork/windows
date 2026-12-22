@@ -169,27 +169,6 @@ Grid MakeRowGrid() {
   return row;
 }
 
-// The row's accessible shell: the same Button the Network page's list rows use
-// (NetworkPage::MakeRow), whose Content is the visual grid. A Button whose
-// Content is a Panel gets NO automatic name, so `announced` is the row's only
-// accessible node - it has to carry the whole row, the state the trailing
-// glyphs draw in colour included. A bare Grid with a Tapped handler, which is
-// what the chooser's rows were, has no automation peer at all.
-Button MakeRowButton(Grid const& grid, hstring const& announced) {
-  Button button;
-  if (auto app = Application::Current()) {
-    auto key = winrt::box_value(hstring{L"UrPaneRowButtonStyle"});
-    if (app.Resources().HasKey(key)) {
-      button.Style(app.Resources().Lookup(key).try_as<Style>());
-    }
-  }
-  button.Content(grid);
-  button.HorizontalAlignment(HorizontalAlignment::Stretch);
-  button.HorizontalContentAlignment(HorizontalAlignment::Stretch);
-  Automation::AutomationProperties::SetName(button, announced);
-  return button;
-}
-
 // The dot color for a location row: countries key on the country code,
 // everything else on its location/client/group id (mobile parity: solid
 // colors, no flags).
@@ -423,7 +402,7 @@ Button LocationChooserSheet::MakeLocationRow(const urnet::ConnectLocation& locat
   if (location.strong_privacy) {
     announced += L", " + std::wstring{Loc("strong_anonymization")};
   }
-  Button button = MakeRowButton(row, hstring{announced});
+  Button button = kit::MakeRowButton(row, hstring{announced});
   if (selected) {
     Automation::AutomationProperties::SetFullDescription(button, Loc("selected_provider"));
   }
@@ -481,7 +460,7 @@ Button LocationChooserSheet::MakePeerRow(const urnet::NetworkPeer& peer, bool se
   std::wstring announced{displayName};
   if (showSpec) announced += L", " + std::wstring{H(peer.DeviceSpec)};
   announced += L", " + std::wstring{Loc("network_peers")};
-  Button button = MakeRowButton(row, hstring{announced});
+  Button button = kit::MakeRowButton(row, hstring{announced});
   if (selected) {
     Automation::AutomationProperties::SetFullDescription(button, Loc("selected_provider"));
   }
@@ -527,7 +506,7 @@ Button LocationChooserSheet::MakeBestAvailableRow(bool selected) {
     row.Children().Append(trailing);
   }
 
-  Button button = MakeRowButton(row, Loc("best_available_provider"));
+  Button button = kit::MakeRowButton(row, Loc("best_available_provider"));
   if (selected) {
     Automation::AutomationProperties::SetFullDescription(button, Loc("selected_provider"));
   }

@@ -98,8 +98,8 @@ class ProviderLocationsSheet : public std::enable_shared_from_this<ProviderLocat
   void CopyExtenderAddress(const std::string& ip);
   winrt::Microsoft::UI::Xaml::Controls::Button MakeProviderRow(const ProviderLocationRow& row);
   // one extender of a row: its ring, then its address, click to copy
-  winrt::Microsoft::UI::Xaml::Controls::Grid MakeExtenderLine(const ExtenderMark& extender,
-                                                              bool selected);
+  winrt::Microsoft::UI::Xaml::Controls::Button MakeExtenderLine(const ExtenderMark& extender,
+                                                                bool selected);
 
   SdkHost& sdk_;
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};

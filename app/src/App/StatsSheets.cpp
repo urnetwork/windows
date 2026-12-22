@@ -2679,7 +2679,7 @@ void TransportSettingsSheet::BuildModeRow(StackPanel const& parent, std::string 
   row.ColumnDefinitions().Append(c2);
   row.ColumnSpacing(10);
   row.Padding(Thickness{0, 6, 0, 6});
-  row.Background(SolidColorBrush(kTransparent));  // hit-testable for Tapped
+  row.Background(SolidColorBrush(kTransparent));  // hit-testable across the gaps
 
   if (!isAuto) {
     // the carrier's brand color, the same dot the bar's legend uses
@@ -2726,17 +2726,7 @@ void TransportSettingsSheet::BuildModeRow(StackPanel const& parent, std::string 
   const hstring modeName = isAuto ? Loc("auto") : TransportName(mode);
   std::wstring announced{modeName};
   if (!detail.empty()) announced += L", " + std::wstring{detail};
-  Button rowButton;
-  if (auto app = Application::Current()) {
-    auto key = winrt::box_value(hstring{L"UrPaneRowButtonStyle"});
-    if (app.Resources().HasKey(key)) {
-      rowButton.Style(app.Resources().Lookup(key).try_as<Style>());
-    }
-  }
-  rowButton.Content(row);
-  rowButton.HorizontalAlignment(HorizontalAlignment::Stretch);
-  rowButton.HorizontalContentAlignment(HorizontalAlignment::Stretch);
-  Automation::AutomationProperties::SetName(rowButton, hstring{announced});
+  Button rowButton = kit::MakeRowButton(row, hstring{announced});
   rowButton.Click([weak, selected](IInspectable const&, RoutedEventArgs const&) {
     auto self = weak.lock();
     if (!self) return;
@@ -2745,7 +2735,7 @@ void TransportSettingsSheet::BuildModeRow(StackPanel const& parent, std::string 
     // Auto restores the same enabled set
     self->SetDraft(urnet::transportSettingsWithMode(self->draft_, selected));
   });
-  modeRows_.push_back(ModeRowUi{mode, check});
+  modeRows_.push_back(ModeRowUi{mode, rowButton, check});
   parent.Children().Append(rowButton);
 }
 
@@ -2826,7 +2816,13 @@ void TransportSettingsSheet::SyncFromDraft() {
   // programmatic switch updates must not re-enter the Toggled handlers
   updating_ = true;
   const std::string selected = SelectedMode();
-  for (auto& row : modeRows_) row.check.Opacity(row.mode == selected ? 1.0 : 0.0);
+  for (auto& row : modeRows_) {
+    const bool chosen = row.mode == selected;
+    row.check.Opacity(chosen ? 1.0 : 0.0);
+    // the check is drawn, not spoken: the row says it is the selected one
+    Automation::AutomationProperties::SetFullDescription(
+        row.button, chosen ? pages::Adv("adv_selected", L"selected") : hstring{});
+  }
   const bool isAuto = selected.empty();
   autoSection_.Visibility(isAuto ? Visibility::Visible : Visibility::Collapsed);
   // the carriers enabled under Auto, from the SDK (retained while a single mode
