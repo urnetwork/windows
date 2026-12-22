@@ -26,6 +26,7 @@
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 
 #include "HotspotProxySheet.h"
+#include "ProFeaturesNotice.h"
 #include "ServiceSetup.h"
 #include "SettingsSheets.h"
 #include "StatsSheets.h"
@@ -83,6 +84,10 @@ class SettingsPage {
   // Subscription, each exactly while the state has one, whatever the plan and
   // its store.
   void ApplySubscriptionState(substate::SubscriptionStateView const& state);
+  // What the server reports of hosted proxies (ProFeaturesNotice.h): the note
+  // under the row that leads to them, and whether its click opens the page or
+  // the app's Get Pro.
+  void ApplyHostedProxies(profeatures::HostedProxies const& hostedProxies);
   // The Hotspot proxy sheet's controller's snapshot as SdkHost pushed it, on the
   // UI thread (the page's constructor binds the push), drawn by the sheet that
   // shows. nullopt is no session. Nothing is kept: the controller is open only
@@ -316,6 +321,9 @@ class SettingsPage {
   // Open the ur.io cloud proxies page (CloudProxyLink.h) in the browser, the
   // same observed launch: a failure shows something_went_wrong.
   winrt::fire_and_forget OpenCloudProxies();
+  // The hosted proxies row and the entry it shows (ApplyHostedProxies).
+  kit::PaneTwoLineRowButton cloudProxiesRow_;
+  std::string hostedProxiesEntry_;
   // Open the protocol page (the Support pane's last row) in the browser, the
   // same observed launch: a failure shows something_went_wrong.
   winrt::fire_and_forget OpenProtocolPage();

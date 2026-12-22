@@ -31,8 +31,10 @@
 #include "GuestConversion.h"
 #include "Localization.h"
 #include "Log.h"
+#include "PageContext.h"  // pages::HostedProxiesPartOfPro
 #include "Paths.h"
 #include "PricePresentation.h"
+#include "ProFeaturesNotice.h"
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
 #include "StatsFormat.h"
 #include "Strings.h"
@@ -777,11 +779,14 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   // What UR Pro adds, under the title whatever opened the sheet (owner,
   // 2026-12-21: Pro's benefits on every Get Pro sheet, "Longer, with hosted
   // proxies"): the benefits sentence every Get Pro sheet uses
-  // (pro_benefits_tooltip, as Android's and Apple's), word for word. The
+  // (pro_benefits_tooltip, as Android's and Apple's), word for word; once the
+  // server reports hosted proxies as part of Pro, the one that names them and
+  // the browser extension (ProFeaturesNotice.h BenefitsKey). The
   // connect page's out-of-data notice keeps its own line
   // (out_of_data_free_body). A gate's own limit is the notice's to say, as a
   // fact about the plan.
-  auto benefits = MakeText(Loc("pro_benefits_tooltip"), 14, colors::MutedBrush(), true);
+  auto benefits = MakeText(Loc(profeatures::BenefitsKey(pages::HostedProxiesPartOfPro())), 14,
+                           colors::MutedBrush(), true);
   winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
       benefits, L"acceptance.upgrade.benefits");
   productsPanel_.Children().Append(benefits);

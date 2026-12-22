@@ -322,6 +322,7 @@
     <ClCompile Include="StatsSheets.cpp" />
     <ClCompile Include="Startup.cpp" />
     <ClCompile Include="SubscriptionBalance.cpp" />
+    <ClCompile Include="ProFeaturesNoticeText.cpp" />
     <ClCompile Include="SubscriptionStateText.cpp" />
     <ClCompile Include="ClientEvents.cpp" />
     <!-- The in-app re-engagement (owner's go, 2026-11-30): the sdk's
@@ -593,6 +594,7 @@
     <ClInclude Include="SessionLimitNotice.h" />
     <!-- header-only, WinRT-free: tools/pro-features-notice-tests.cpp runs it -->
     <ClInclude Include="ProFeaturesNotice.h" />
+    <ClInclude Include="ProFeaturesNoticeText.h" />
     <ClInclude Include="OfferCard.h" />
     <ClInclude Include="OnboardingRouting.h" />
     <ClInclude Include="PricePresentation.h" />

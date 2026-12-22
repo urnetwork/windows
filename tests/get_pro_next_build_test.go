@@ -67,7 +67,9 @@ func TestPlanCardsCarryNoBadge(t *testing.T) {
 
 // What UR Pro adds is on the Get Pro sheet, whatever opened it (owner,
 // 2026-12-21): the benefits sentence every Get Pro sheet uses
-// (pro_benefits_tooltip, "Longer, with hosted proxies"), under the title and
+// (pro_benefits_tooltip, "Longer, with hosted proxies", or, once the server
+// reports hosted proxies as part of Pro, pro_benefits_with_extension:
+// ProFeaturesNotice.h BenefitsKey), under the title and
 // before the plans, a blocked connect's refresh line after it. The connect
 // page's out-of-data notice keeps its own approved line
 // (out_of_data_free_body).
@@ -77,7 +79,7 @@ func TestGetProSheetSaysWhatProAdds(t *testing.T) {
 	requireCryptoPayOrder(t, "UpgradeSheet::Build", build,
 		`autoproTitle=MakeText(Loc("get_pro"),28,colors::TextBrush(),true);`,
 		"productsPanel_.Children().Append(proTitle);",
-		`autobenefits=MakeText(Loc("pro_benefits_tooltip"),14,colors::MutedBrush(),true);`,
+		`autobenefits=MakeText(Loc(profeatures::BenefitsKey(pages::HostedProxiesPartOfPro())),14,colors::MutedBrush(),true);`,
 		"productsPanel_.Children().Append(benefits);",
 		"if(freeRefresh_){",
 		"autoplans=plans_.Build();")

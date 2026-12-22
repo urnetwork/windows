@@ -42,8 +42,11 @@ func TestProFeaturesNotice(t *testing.T) {
 		t.Logf("%s", output)
 	}
 	project := ReadAppSource(t, "App.vcxproj")
-	if !strings.Contains(project, `<ClInclude Include="ProFeaturesNotice.h" />`) {
-		t.Error("App.vcxproj does not list ProFeaturesNotice.h")
+	for _, item := range []string{`<ClInclude Include="ProFeaturesNotice.h" />`,
+		`<ClInclude Include="ProFeaturesNoticeText.h" />`, `<ClCompile Include="ProFeaturesNoticeText.cpp" />`} {
+		if !strings.Contains(project, item) {
+			t.Errorf("App.vcxproj does not list %s", item)
+		}
 	}
 }
 
@@ -56,6 +59,11 @@ func TestProFeaturesNoticeWordsAreTheHeaders(t *testing.T) {
 		`inline constexpr const char* kUpgradeMessageKey = "pro_features_upgrade_message";`,
 		`inline constexpr const char* kStoppedTitleKey = "pro_features_stopped";`,
 		`inline constexpr const char* kStoppedMessageKey = "pro_features_stopped_message";`,
+		`inline constexpr const char* kStoppedGraceMessageKey = "pro_features_stopped_grace_message";`,
+		`inline constexpr const char* kHostedTitleKey = "hosted_proxies";`,
+		`inline constexpr const char* kHostedGraceMessageKey = "hosted_proxies_grace";`,
+		`inline constexpr const char* kHostedProRequiredMessageKey = "hosted_proxies_pro_required";`,
+		`inline constexpr const char* kEmbedPlanKey = "embed_plan_many_proxies";`,
 	} {
 		if !strings.Contains(notice, want) {
 			t.Errorf("ProFeaturesNotice.h: missing %s", want)
@@ -67,7 +75,9 @@ func TestProFeaturesNoticeWordsAreTheHeaders(t *testing.T) {
 		}
 		code := StripComments(source)
 		for _, key := range []string{`"pro_features_in_use"`, `"pro_features_upgrade_message"`,
-			`"pro_features_stopped"`, `"pro_features_stopped_message"`} {
+			`"pro_features_stopped"`, `"pro_features_stopped_message"`,
+			`"pro_features_stopped_grace_message"`, `"hosted_proxies"`, `"hosted_proxies_grace"`,
+			`"hosted_proxies_pro_required"`, `"embed_plan_many_proxies"`} {
 			if strings.Contains(code, key) {
 				t.Errorf("%s spells %s: the words are ProFeaturesNotice.h's (WordsFor)", name, key)
 			}
@@ -107,7 +117,8 @@ func TestProFeaturesNoticeAppWiring(t *testing.T) {
 	ProvideRequire(t, "the Pro features listener", listener,
 		"OnUi([this, generation, snapshot = std::move(*snapshot)] {",
 		"OnProFeatures(generation, snapshot);")
-	requireNone(t, "the Pro features listener", listener, "SetProFeaturesPrompt(", "proFeaturesPrompt_", "window_")
+	requireNone(t, "the Pro features listener", listener, "SetProFeaturesNotice(", "proFeaturesNotice_",
+		"SetHostedProxies(", "window_")
 
 	// open at every sign-in push and nowhere else; closed at sign-out
 	if n := strings.Count(source, "OpenProFeatures();"); n != 1 {
@@ -122,7 +133,7 @@ func TestProFeaturesNoticeAppWiring(t *testing.T) {
 	// the notice gone with it
 	closing := DefinitionBody(t, "AppController.cpp", source, "void AppController::CloseProFeatures() {")
 	order := []string{"++proFeaturesGeneration_;", "proFeaturesSub_.reset();", "proFeatures_->close();",
-		"proFeatures_.reset();", "SetProFeaturesPrompt(std::string());"}
+		"proFeatures_.reset();", "SetProFeaturesNotice({});", "SetHostedProxies({});"}
 	for i := 0; i+1 < len(order); i++ {
 		ProvideRequireOrder(t, "CloseProFeatures", closing, order[i], order[i+1])
 	}
@@ -133,15 +144,23 @@ func TestProFeaturesNoticeAppWiring(t *testing.T) {
 		t.Errorf("AppController.cpp closes the Pro features in %d places, want 3 (a new sign-in, the sign-out, the quit)", n)
 	}
 
-	// a snapshot: dropped for a closed controller, else its MainPrompt
+	// a snapshot: dropped for a closed controller, else its MainPrompt with the
+	// date its words name, in one write, and what the Settings row follows
 	snapshot := DefinitionBody(t, "AppController.cpp", source, "void AppController::OnProFeatures(")
 	ProvideRequireOrder(t, "OnProFeatures", snapshot, "if (generation != proFeaturesGeneration_) return;",
-		"SetProFeaturesPrompt(snapshot.MainPrompt);")
-	prompt := DefinitionBody(t, "AppController.cpp", source, "void AppController::SetProFeaturesPrompt(std::string prompt) {")
-	ProvideRequire(t, "SetProFeaturesPrompt", prompt, "if (prompt == proFeaturesPrompt_) return;",
-		"if (!windowVisible_ || !window_) return;", "self->SetProFeaturesNotice(proFeaturesPrompt_);")
+		"SetProFeaturesNotice({snapshot.MainPrompt, hostedProxies.EndTime});")
+	ProvideRequire(t, "OnProFeatures", snapshot,
+		"status.HostedProxies.value_or(urnet::HostedProxiesStatus{});",
+		"SetHostedProxies({hostedProxies.Entry, hostedProxies.PartOfPro});")
+	notice := DefinitionBody(t, "AppController.cpp", source, "void AppController::SetProFeaturesNotice(profeatures::Notice notice) {")
+	ProvideRequire(t, "SetProFeaturesNotice", notice, "if (notice == proFeaturesNotice_) return;",
+		"if (!windowVisible_ || !window_) return;", "self->SetProFeaturesNotice(proFeaturesNotice_);")
+	hosted := DefinitionBody(t, "AppController.cpp", source, "void AppController::SetHostedProxies(")
+	ProvideRequire(t, "SetHostedProxies", hosted, "if (hostedProxies == hostedProxies_) return;",
+		"if (!windowVisible_ || !window_) return;", "self->SetHostedProxies(hostedProxies_);")
 	present := DefinitionBody(t, "AppController.cpp", source, "void AppController::ReconcileWindowPresentation() {")
-	ProvideRequire(t, "ReconcileWindowPresentation", present, "self->SetProFeaturesNotice(proFeaturesPrompt_);")
+	ProvideRequire(t, "ReconcileWindowPresentation", present, "self->SetProFeaturesNotice(proFeaturesNotice_);",
+		"self->SetHostedProxies(hostedProxies_);")
 
 	// Close is the sdk's dismissal; a refresh is the sdk's read
 	dismiss := DefinitionBody(t, "AppController.cpp", source, "void AppController::DismissProFeaturesNotice() {")
@@ -168,7 +187,8 @@ func TestProFeaturesNoticeAppWiring(t *testing.T) {
 	// disconnects, stops the tunnel or changes the provide mode
 	for _, signature := range []string{"void AppController::OpenProFeatures() {",
 		"void AppController::CloseProFeatures() {", "void AppController::OnProFeatures(",
-		"void AppController::SetProFeaturesPrompt(std::string prompt) {",
+		"void AppController::SetProFeaturesNotice(profeatures::Notice notice) {",
+		"void AppController::SetHostedProxies(",
 		"void AppController::RefreshProFeatures() {", "void AppController::DismissProFeaturesNotice() {"} {
 		body := DefinitionBody(t, "AppController.cpp", source, signature)
 		requireNone(t, signature, body, "ShowBalloon(", "Disconnect(", "StopServiceTunnel(",
@@ -186,20 +206,21 @@ func TestProFeaturesNoticeWindowWiring(t *testing.T) {
 	source := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
 	apply := DefinitionBody(t, "MainWindow.xaml.cpp", source, "void MainWindow::ApplyProFeaturesNotice() {")
 	ProvideRequire(t, "ApplyProFeaturesNotice", apply,
-		"urnw::profeatures::WordsFor(proFeaturesPrompt_);",
+		"urnw::profeatures::WordsFor(proFeaturesNotice_.prompt);",
 		"bar.Title(Loc(words->titleKey));",
-		"bar.Message(Loc(words->messageKey));",
+		"bar.Message(urnw::profeatures::MessageText(*words, proFeaturesNotice_.endTimeMillis));",
+		"proFeaturesEmbedPlan_.Visibility(words->namesEmbedPlan ? Visibility::Visible",
 		"bar.IsOpen(true);", "bar.IsOpen(false);",
 		"bar.Visibility(Visibility::Visible);", "bar.Visibility(Visibility::Collapsed);")
-	set := DefinitionBody(t, "MainWindow.xaml.cpp", source, "void MainWindow::SetProFeaturesNotice(std::string const& prompt) {")
-	ProvideRequireOrder(t, "SetProFeaturesNotice", set, "if (prompt == proFeaturesPrompt_) return;",
+	set := DefinitionBody(t, "MainWindow.xaml.cpp", source, "void MainWindow::SetProFeaturesNotice(urnw::profeatures::Notice const& notice) {")
+	ProvideRequireOrder(t, "SetProFeaturesNotice", set, "if (notice == proFeaturesNotice_) return;",
 		"ApplyProFeaturesNotice();")
 	if n := strings.Count(source, "ApplyProFeaturesNotice();"); n != 1 {
 		t.Errorf("MainWindow.xaml.cpp writes the Pro features notice from %d places, want 1 (SetProFeaturesNotice)", n)
 	}
 
 	block := clientLimitBlock(t, "MainWindow's constructor", source, "solidBannerAction(upgrade);",
-		"ProFeaturesNotice().Content(actions);")
+		"ProFeaturesNotice().Content(below);")
 	ProvideRequire(t, "the Pro features notice's buttons", block,
 		`upgrade.Content(LocBox("get_pro"));`,
 		`L"acceptance.pro-features.upgrade"`,
@@ -209,7 +230,9 @@ func TestProFeaturesNoticeWindowWiring(t *testing.T) {
 		"self->ShowManageDevicesSheet(false);",
 		`dismiss.Content(LocBox("close"));`,
 		`L"acceptance.pro-features.close"`,
-		"urnw::App().DismissProFeaturesNotice();")
+		"urnw::App().DismissProFeaturesNotice();",
+		`proFeaturesEmbedPlan_ = urnw::profeatures::MakeEmbedPlanLink(L"acceptance.pro-features.embed-plan");`,
+		"below.Children().Append(proFeaturesEmbedPlan_);", "below.Children().Append(actions);")
 	requireNone(t, "the Pro features notice's buttons", block, "Disconnect(", "SetProvideControlMode(")
 	// the client limit notice's Get Pro and this one are the same function
 	limit := source[strings.Index(source, "clientLimitUpgrade_.Click("):]
@@ -248,20 +271,23 @@ func TestProFeaturesDeviceListWiring(t *testing.T) {
 	sheet := StripComments(ReadAppSource(t, "ManageDevicesSheet.cpp"))
 	plain := DefinitionBody(t, "ManageDevicesSheet.cpp", sheet, "managedevices::Snapshot PlainOf(")
 	ProvideRequire(t, "PlainOf", plain,
-		"plain.proFeaturesPrompt = snapshot.ProFeatures ? snapshot.ProFeatures->Prompt : std::string();")
+		"plain.proFeaturesPrompt = snapshot.ProFeatures ? snapshot.ProFeatures->Prompt : std::string();",
+		"plain.hostedProxiesEndMillis = snapshot.ProFeatures->HostedProxies->EndTime;")
 	build := DefinitionBody(t, "ManageDevicesSheet.cpp", sheet, "void ManageDevicesSheet::Build(")
 	ProvideRequire(t, "ManageDevicesSheet::Build", build,
 		"proFeaturesNotice_.IsClosable(false);",
 		`proFeaturesUpgrade_.Content(winrt::box_value(Loc("get_pro")));`,
 		"self->RequestUpgrade();",
-		"proFeaturesNotice_.ActionButton(proFeaturesUpgrade_);")
+		"proFeaturesNotice_.ActionButton(proFeaturesUpgrade_);",
+		"proFeaturesNotice_.Content(proFeaturesEmbedPlan_);")
 	ProvideRequireOrder(t, "ManageDevicesSheet::Build", build, "listPanel_.Children().Append(proFeaturesNotice_);",
 		"listPanel_.Children().Append(MakeLine(Loc(managedevices::kHelpKey)")
 	render := DefinitionBody(t, "ManageDevicesSheet.cpp", sheet, "void ManageDevicesSheet::Render() {")
 	ProvideRequire(t, "ManageDevicesSheet::Render", render,
 		"status.showsRows ? profeatures::ListNoticeFor(snapshot_.proFeaturesPrompt, forSignIn_)",
 		"proFeaturesNotice_.Title(Loc(notice->words.titleKey));",
-		"proFeaturesNotice_.Message(Loc(notice->words.messageKey));",
+		"profeatures::MessageText(notice->words, snapshot_.hostedProxiesEndMillis));",
+		"proFeaturesEmbedPlan_.Visibility(notice->words.namesEmbedPlan ? Visibility::Visible",
 		"proFeaturesUpgrade_.Visibility(notice->offersUpgrade ? Visibility::Visible",
 		"proFeaturesNotice_.IsOpen(notice.has_value());",
 		"proFeaturesNotice_.Visibility(notice ? Visibility::Visible : Visibility::Collapsed);")
@@ -273,4 +299,80 @@ func TestProFeaturesDeviceListWiring(t *testing.T) {
 	ProvideRequire(t, "ManageDevicesSheet.h", header, "bool UpgradeRequested() const { return upgradeRequested_; }")
 	presentation := StripComments(ReadAppSource(t, "ManageDevicesPresentation.h"))
 	ProvideRequire(t, "ManageDevicesPresentation.h", presentation, "std::string proFeaturesPrompt;")
+}
+
+// The date in the words is the app's medium date, filled in only where they
+// name one, and the Embed plan's line is a link to its page. Both notices use
+// the one helper.
+func TestProFeaturesNoticeTextFillsTheDateAndLinksEmbed(t *testing.T) {
+	text := StripComments(ReadAppSource(t, "ProFeaturesNoticeText.cpp"))
+	message := DefinitionBody(t, "ProFeaturesNoticeText.cpp", text, "winrt::hstring MessageText(")
+	ProvideRequireOrder(t, "MessageText", message,
+		"if (!words.dated) return winrt::hstring{Localized(words.messageKey)};",
+		"Format(words.messageKey, substate::TrialEndDateText(endTimeMillis))")
+	link := text[strings.Index(text, "MakeEmbedPlanLink("):]
+	ProvideRequire(t, "MakeEmbedPlanLink", link,
+		"const std::wstring address = Widen(kEmbedAddress);",
+		"Format(kEmbedPlanKey, address)",
+		`link.NavigateUri(winrt::Windows::Foundation::Uri(L"https://" + address));`,
+		"link.Visibility(Visibility::Collapsed);")
+}
+
+// The Settings row that leads to hosted proxies and the Get Pro sheet follow the
+// server's word: the row's note and what its click opens, again after the rows
+// are rebuilt, and the sheet's benefits sentence. Until the server reports it,
+// all three are as before (the header's spec runs the values).
+func TestHostedProxiesRowAndBenefitsWiring(t *testing.T) {
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	set := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::SetHostedProxies(")
+	ProvideRequireOrder(t, "MainWindow::SetHostedProxies", set, "hostedProxies_ = hostedProxies;",
+		"if (settings_) settings_->ApplyHostedProxies(hostedProxies_);")
+	ProvideRequireOrder(t, "MainWindow.xaml.cpp", window, "settings_->ApplyStrings();",
+		"settings_->ApplyHostedProxies(hostedProxies_);")
+
+	page := StripComments(ReadAppSource(t, "SettingsPage.cpp"))
+	section := cryptoPayCode(DefinitionBody(t, "SettingsPage.cpp", page, "void SettingsPage::BuildConnectionsSection("))
+	requireCryptoPayOrder(t, "SettingsPage::BuildConnectionsSection", section,
+		`cloudProxiesRow_=kit::MakePaneTwoLineRowButton(Loc("use_on_tv_console_router"),Loc(profeatures::EntryNoteKey(hostedProxiesEntry_)));`,
+		"cloudProxiesRow_.root.Click(",
+		"if(profeatures::EntryOpensUpgrade(hostedProxiesEntry_)){w_.OpenProFeatureUpgrade(URNET_PAYWALL_FEATURE_PROXY_PROTOCOL);return;}",
+		"OpenCloudProxies();")
+	apply := DefinitionBody(t, "SettingsPage.cpp", page, "void SettingsPage::ApplyHostedProxies(")
+	ProvideRequireOrder(t, "SettingsPage::ApplyHostedProxies", apply, "hostedProxiesEntry_ = hostedProxies.entry;",
+		"if (!cloudProxiesRow_.note) return;")
+	ProvideRequireOrder(t, "SettingsPage::ApplyHostedProxies", apply,
+		"const hstring note = Loc(profeatures::EntryNoteKey(hostedProxiesEntry_));", "cloudProxiesRow_.note.Text(note);")
+
+	context := StripComments(ReadAppSource(t, "PageContext.cpp"))
+	ProvideRequire(t, "PageContext.cpp", context,
+		"bool HostedProxiesPartOfPro() { return urnw::App().HostedProxies().partOfPro; }")
+	sheets := cryptoPayCode(StripComments(ReadAppSource(t, "BalanceSheets.cpp")))
+	requireCryptoPay(t, "BalanceSheets.cpp", sheets,
+		"Loc(profeatures::BenefitsKey(pages::HostedProxiesPartOfPro()))")
+}
+
+// Once hosted proxies are part of Pro, no text the app then shows says that the
+// free plan has one.
+func TestHostedProxiesWordsClaimNoFreeProxy(t *testing.T) {
+	root := RepositoryRoot(t)
+	for key, want := range map[string]string{
+		"hosted_proxies":              "Hosted proxies",
+		"hosted_proxies_pro_required": "Hosted proxies are part of Pro.",
+		"hosted_proxies_grace":        "Hosted proxies are moving to Pro. Yours works until {}.",
+		"opens_ur_io_in_browser":      "Opens ur.io in your browser.",
+		"embed_plan_many_proxies":     "Running many proxies? Ask about the Embed plan: {}",
+	} {
+		if got := ReswValue(t, root, "en", key); got != want {
+			t.Errorf("%s reads %q, want %q", key, got, want)
+		}
+	}
+	for _, key := range []string{"hosted_proxies_pro_required", "hosted_proxies_grace",
+		"pro_features_stopped_grace_message", "pro_benefits_with_extension", "opens_ur_io_in_browser"} {
+		text := strings.ToLower(ReswValue(t, root, "en", key))
+		for _, claim := range []string{"free", "doesn't", "still work", "more hosted proxies"} {
+			if strings.Contains(text, claim) {
+				t.Errorf("%s reads %q: it says %q", key, text, claim)
+			}
+		}
+	}
 }

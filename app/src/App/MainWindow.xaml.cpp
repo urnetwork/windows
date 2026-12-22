@@ -30,6 +30,7 @@
 #include "NewAccountSignIn.h"  // Show recovery phrase (owner decision 10)
 #include "PageContext.h"
 #include "Paths.h"
+#include "ProFeaturesNoticeText.h"
 #include "ReferralShare.h"
 #include "SessionLimitNotice.h"  // a refused sign-in's retry, in the device list
 #include "StatsFormat.h"
@@ -494,7 +495,13 @@ MainWindow::MainWindow() {
     actions.Spacing(8);
     actions.Children().Append(manage);
     actions.Children().Append(dismiss);
-    ProFeaturesNotice().Content(actions);
+    // the Embed plan's line, shown with a notice about hosted proxies as a whole
+    proFeaturesEmbedPlan_ = urnw::profeatures::MakeEmbedPlanLink(L"acceptance.pro-features.embed-plan");
+    StackPanel below;
+    below.Spacing(4);
+    below.Children().Append(proFeaturesEmbedPlan_);
+    below.Children().Append(actions);
+    ProFeaturesNotice().Content(below);
   }
 
   // The low-data warning (the sdk's LowDataWarningForBalance): little data is
@@ -899,9 +906,11 @@ void MainWindow::ApplyStrings() {
   wallet_->ApplyStrings();
   settings_->ApplyStrings();
   // the rows ApplyStrings builds start hidden: re-apply the plan's store, the
-  // payment failed notice and the free trial's line
+  // payment failed notice and the free trial's line, and the hosted proxies
+  // row's note
   settings_->ApplySubscriptionStore(balance_.subscriptionStoreFamily);
   settings_->ApplySubscriptionState(balance_.subscriptionState);
+  settings_->ApplyHostedProxies(hostedProxies_);
   referrals_->ApplyStrings();
   sessions_->ApplyStrings();
   apiKeys_->ApplyStrings();
@@ -3216,17 +3225,23 @@ void MainWindow::OpenNoticeUpgrade(std::string entryPoint, std::string feature) 
 
 // ---- the Pro features notice (ProFeaturesNotice.h) ------------------------------
 
-void MainWindow::SetProFeaturesNotice(std::string const& prompt) {
-  if (prompt == proFeaturesPrompt_) return;
-  proFeaturesPrompt_ = prompt;
+void MainWindow::SetProFeaturesNotice(urnw::profeatures::Notice const& notice) {
+  if (notice == proFeaturesNotice_) return;
+  proFeaturesNotice_ = notice;
   ApplyProFeaturesNotice();
+}
+
+void MainWindow::SetHostedProxies(urnw::profeatures::HostedProxies const& hostedProxies) {
+  if (hostedProxies == hostedProxies_) return;
+  hostedProxies_ = hostedProxies;
+  if (settings_) settings_->ApplyHostedProxies(hostedProxies_);
 }
 
 void MainWindow::ApplyProFeaturesNotice() {
   auto bar = ProFeaturesNotice();
   // the words for the sdk's prompt: before the switch, or after it
   const std::optional<urnw::profeatures::Words> words =
-      urnw::profeatures::WordsFor(proFeaturesPrompt_);
+      urnw::profeatures::WordsFor(proFeaturesNotice_.prompt);
   if (!words) {
     bar.IsOpen(false);
     // a closed InfoBar still measures its margin: no gap under the client limit notice
@@ -3234,7 +3249,9 @@ void MainWindow::ApplyProFeaturesNotice() {
     return;
   }
   bar.Title(Loc(words->titleKey));
-  bar.Message(Loc(words->messageKey));
+  bar.Message(urnw::profeatures::MessageText(*words, proFeaturesNotice_.endTimeMillis));
+  proFeaturesEmbedPlan_.Visibility(words->namesEmbedPlan ? Visibility::Visible
+                                                         : Visibility::Collapsed);
   bar.Visibility(Visibility::Visible);
   bar.IsOpen(true);
 }

@@ -967,11 +967,18 @@ void SettingsPage::BuildConnectionsSection(Panel const& host) {
   // Cloud proxies, named for what they are for ("Use on a TV, console or
   // router", owner 2026-12-15). The app has no protocol switch, so WireGuard,
   // SOCKS and HTTPS proxies are created on ur.io, and this row opens that page
-  // in the browser (CloudProxyLink.h).
-  auto proxies = kit::MakePaneTwoLineRowButton(Loc("use_on_tv_console_router"),
-                                               Loc("use_on_tv_console_router_note"));
-  proxies.root.Click([this](auto const&, auto const&) { OpenCloudProxies(); });
-  card.Children().Append(proxies.root);
+  // in the browser (CloudProxyLink.h). For an account that needs Pro for one,
+  // the row opens the app's Get Pro instead (ApplyHostedProxies).
+  cloudProxiesRow_ = kit::MakePaneTwoLineRowButton(
+      Loc("use_on_tv_console_router"), Loc(profeatures::EntryNoteKey(hostedProxiesEntry_)));
+  cloudProxiesRow_.root.Click([this](auto const&, auto const&) {
+    if (profeatures::EntryOpensUpgrade(hostedProxiesEntry_)) {
+      w_.OpenProFeatureUpgrade(URNET_PAYWALL_FEATURE_PROXY_PROTOCOL);
+      return;
+    }
+    OpenCloudProxies();
+  });
+  card.Children().Append(cloudProxiesRow_.root);
 
   // Uninstall the VPN service (beta spec §3). Last in the group: it is the one
   // machine-level action on a page of preferences. Labels are Adv() ids — the
@@ -2419,6 +2426,16 @@ winrt::fire_and_forget SettingsPage::OpenRetryPayment(std::string url) {
   if (launched) co_return;
   LogWarn("settings: the failing invoice's page did not open");
   accountSnackbar_.Show(Loc("something_went_wrong"), InfoBarSeverity::Error);
+}
+
+void SettingsPage::ApplyHostedProxies(profeatures::HostedProxies const& hostedProxies) {
+  hostedProxiesEntry_ = hostedProxies.entry;
+  if (!cloudProxiesRow_.note) return;  // the section is not built yet
+  const hstring note = Loc(profeatures::EntryNoteKey(hostedProxiesEntry_));
+  cloudProxiesRow_.note.Text(note);
+  // the note is announced as the row's description
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetFullDescription(
+      cloudProxiesRow_.root, note);
 }
 
 winrt::fire_and_forget SettingsPage::OpenCloudProxies() {

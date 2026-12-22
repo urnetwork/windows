@@ -171,10 +171,14 @@ struct MainWindow : MainWindowT<MainWindow> {
   void SetClientLimitNotice(std::optional<urnw::clientlimit::Notice> notice);
   // The Pro features notice (AppController, ProFeaturesNotice.h) -> the
   // ProFeaturesNotice InfoBar: the network's hosted proxies hold SOCKS or
-  // WireGuard without Pro. `prompt` is the sdk's MainPrompt, "" for none (or
-  // dismissed): its words, Get Pro, Manage devices and Close. Re-renders only
-  // on a change.
-  void SetProFeaturesNotice(std::string const& prompt);
+  // WireGuard without Pro, or hosted proxies as a whole need Pro, now or from a
+  // date. `notice` is the sdk's MainPrompt, "" for none (or dismissed), and that
+  // date: its words, the Embed plan's line, Get Pro, Manage devices and Close.
+  // Re-renders only on a change.
+  void SetProFeaturesNotice(urnw::profeatures::Notice const& notice);
+  // What the server reports of hosted proxies (AppController) -> the Settings
+  // row that leads to them.
+  void SetHostedProxies(urnw::profeatures::HostedProxies const& hostedProxies);
   // The account sign-in notice (AppController, AuthLogoutNotice.h) -> the
   // AccountSignInNotice InfoBar above every destination: the account's own
   // sign-in was refused while this device stays signed in and connected.
@@ -694,9 +698,14 @@ struct MainWindow : MainWindowT<MainWindow> {
   winrt::Microsoft::UI::Xaml::Controls::Button clientLimitManage_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button clientLimitRetry_{nullptr};
   // The Pro features notice's one writer (SetProFeaturesNotice): title,
-  // message, open. The sdk's MainPrompt it shows.
+  // message, the Embed plan's line, open. The sdk's MainPrompt it shows, with
+  // the date it names.
   void ApplyProFeaturesNotice();
-  std::string proFeaturesPrompt_;
+  urnw::profeatures::Notice proFeaturesNotice_;
+  winrt::Microsoft::UI::Xaml::Controls::HyperlinkButton proFeaturesEmbedPlan_{nullptr};
+  // what the server reports of hosted proxies, applied again to the Settings
+  // rows ApplyStrings builds
+  urnw::profeatures::HostedProxies hostedProxies_;
   // The account sign-in notice's one writer (SetAccountSignInNotice): its
   // words, open and shown, or closed and collapsed.
   void ApplyAccountSignInNotice();
