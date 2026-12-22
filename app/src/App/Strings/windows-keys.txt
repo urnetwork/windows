@@ -445,6 +445,7 @@ control_doh_use_china_hint
 copied
 copy
 copy_auth_code
+copy_client_id
 copy_extender_address
 copy_share_text
 copy_to_clipboard
