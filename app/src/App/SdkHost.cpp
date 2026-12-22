@@ -3599,9 +3599,9 @@ void SdkHost::SignFleetAuthorization(
     session->setFleetAuthorization(message, coldkeySs58, BittensorNowMillis());
   } catch (std::exception const&) {
     // the code alone: the sdk's text can name the address
-    const std::string code = session->errorCode();
-    LogError("sdkhost: the Top 200 key approval was refused: {}", code);
-    FinishBittensorProof(serial, {false, {}, Narrow(Localized("wallet_connect_failed")), code});
+    const std::string refusal = session->errorCode();
+    LogError("sdkhost: the Top 200 key approval was refused: {}", refusal);
+    FinishBittensorProof(serial, {false, {}, Narrow(Localized("wallet_connect_failed")), refusal});
     return;
   }
   OpenBittensorWallet(serial, session);
