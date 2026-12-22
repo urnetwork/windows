@@ -225,7 +225,7 @@ func TestCryptoPayUpgradeSheetWiring(t *testing.T) {
 	balance := body("void UpgradeSheet::OnBalance(")
 	requireCryptoPay(t, "UpgradeSheet::OnBalance", balance,
 		"constboolpaidInvoice=page_==Page::Invoice&&invoicePaid_;",
-		"if(snapshot.isPro){ShowPage(Page::Success);return;}",
+		"if(invoicePaid_?snapshot.isPro:poll.confirmed){ShowPage(Page::Success);return;}",
 		"if((page_==Page::Waiting||paidInvoice)&&poll.timedOut)ShowPage(Page::TimedOut);")
 
 	method := body("void UpgradeSheet::ApplyMethod(")

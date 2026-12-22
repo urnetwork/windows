@@ -175,8 +175,13 @@ struct BalancePollState {
   bool timedOut = false;
   // The newest purchase attempt's refused card payment (CardPaymentReport.h),
   // kept past the upgrade sheet: an open sheet shows it at once, and the next
-  // Get Pro shows it on its products with Try again. Never for a Pro account.
+  // Get Pro shows it on its products with Try again. Never for an account that
+  // became Pro since.
   std::optional<CardRefusal> cardRefusal;
+  // The newest purchase attempt's payment arrived (CardRefusalKeeper
+  // Confirmed): Pro, and for an account that already was Pro the payment's own
+  // credit.
+  bool confirmed = false;
 };
 
 // A batch of newly observed referrals for the local network. `isFirst` marks
@@ -256,8 +261,10 @@ class SubscriptionBalanceStore {
   // After a checkout was handed to the browser: poll every 5 seconds until the
   // server confirms Pro, giving up after 2 minutes of ACTIVE polling. The
   // budget pauses with the poll (SetVisible, SetFocused), so a slow browser
-  // checkout can never burn it down to a false TimedOut.
-  void StartConfirmationPolling();
+  // checkout can never burn it down to a false TimedOut. `card`: for the newest
+  // attempt's card payment, which an account that already was Pro waits for
+  // until its credit, not until Pro.
+  void StartConfirmationPolling(bool card = false);
   void ClearTimeout();
 
   // ---- the card payment report and its refusal (CardPaymentReport.h) --------
@@ -268,8 +275,9 @@ class SubscriptionBalanceStore {
   // A new purchase attempt: a checkout (the buy button, Try again, one an
   // onboarding page starts) or a coin's invoice. Any earlier attempt's refusal
   // goes. `yearly` is the attempt's plan. Returns its id. Publishes when a
-  // refusal went.
-  uint64_t BeginPurchaseAttempt(bool yearly);
+  // refusal went. `card`: a checkout; a coin's invoice says itself that it is
+  // paid.
+  uint64_t BeginPurchaseAttempt(bool yearly, bool card);
   // Reports the card payment of `attempt` by its Stripe id
   // (Api::reportStripePurchase): the payment sheet's subscription, else the
   // checkout session. A credit reads the balance now (and drops a kept
@@ -278,11 +286,11 @@ class SubscriptionBalanceStore {
   void ReportCardPayment(uint64_t attempt, std::string const& subscriptionId,
                          std::string const& sessionId);
   // A refusal of `attempt`, from its report or a checkout stage the sheet
-  // asked. Kept only for the newest attempt of a Free account, and then
-  // nothing of the attempt will land: its confirmation ends, without the
-  // timeout's give-up, the background poll takes over, and the refusal is
-  // published (BalancePollState::cardRefusal) until Try again, a credit,
-  // another plan or method, Pro or a sign-out.
+  // asked. Kept only for the newest attempt, and not for an account that became
+  // Pro since. Nothing of the attempt will land then: its confirmation ends,
+  // without the timeout's give-up, the background poll takes over, and the
+  // refusal is published (BalancePollState::cardRefusal) until Try again, a
+  // credit, another plan or method, Pro or a sign-out.
   void KeepCardRefusal(uint64_t attempt, std::string const& code, PaymentRefusalText const& text);
   // Another plan or method was picked on the sheet: the kept refusal goes.
   // Publishes when there was one.
@@ -300,7 +308,8 @@ class SubscriptionBalanceStore {
 
   BalanceSnapshot Current() const { return snapshot_; }
   BalancePollState CurrentPoll() const {
-    return {gate_.Confirming(), timedOut_, cardRefusals_.Shown(snapshot_.isPro)};
+    return {gate_.Confirming(), timedOut_, cardRefusals_.Shown(snapshot_.isPro),
+            cardRefusals_.Confirmed(snapshot_.isPro)};
   }
   // A freshly issued offer (POST /onboarding/offer/issue) lands here so every
   // plan surface prints it before the next poll. Publishes.
@@ -465,6 +474,7 @@ class SubscriptionBalanceStore {
   bool jwtGuest_ = false;
   bool serverGuest_ = false;
   bool timedOut_ = false;
+  bool confirmingCard_ = false;  // StartConfirmationPolling's card
   bool trialLoading_ = false;  // FetchStripeTrial in flight
   bool trialRead_ = false;     // the server answered this session's FetchStripeTrial
   bool detailsLoading_ = false;  // FetchSubscriptionDetails in flight

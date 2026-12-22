@@ -31,7 +31,7 @@ func TestCheckoutSessionMode(t *testing.T) {
 		"args.redirect_on_completion = mode.redirectOnCompletion",
 		"urnet::buildInlineCheckoutBridgeUrl(clientSecret)",
 		// the hand-back still waits for the webhook
-		"balance_.StartConfirmationPolling();",
+		"balance_.StartConfirmationPolling(/*card=*/true);",
 		// the desktop card form test picks the first leg
 		"CardFormFirstFor(balance_.Current().cardFormVariant, WebView2RuntimeAvailable())",
 	} {

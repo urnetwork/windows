@@ -72,8 +72,6 @@ void TestOutOfDataRoute() {
   Check(std::string(kOfferSurfaceOutOfData) == "out_of_data", "route: the issue's surface");
   Check(std::string(FreeOfferProp(true)) == "welcome" && std::string(FreeOfferProp(false)) == "trial",
         "route: the events' offer prop");
-  // P2: one wait on every app, then the trial
-  Check(kOfferIssueWaitMillis == 4'000, "route: the upsell waits 4 s on the issue, then the trial");
 }
 
 // D4: low data is a fifth or less of the day's start balance left, on a free

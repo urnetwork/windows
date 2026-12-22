@@ -61,18 +61,20 @@ func TestBalanceStoreKeepsTheCardRefusalPastTheSheet(t *testing.T) {
 	requireCryptoPay(t, "SubscriptionBalance.h", header,
 		`#include"CardPaymentReport.h"`,
 		"std::optional<CardRefusal>cardRefusal;",
-		"uint64_tBeginPurchaseAttempt(boolyearly);",
+		"boolconfirmed=false;",
+		"voidStartConfirmationPolling(boolcard=false);",
+		"uint64_tBeginPurchaseAttempt(boolyearly,boolcard);",
 		"voidReportCardPayment(uint64_tattempt,std::stringconst&subscriptionId,std::stringconst&sessionId);",
 		"voidKeepCardRefusal(uint64_tattempt,std::stringconst&code,PaymentRefusalTextconst&text);",
 		"voidClearCardRefusal();",
 		"voidMarkCardRefusalEventSent(uint64_tattempt);",
-		"BalancePollStateCurrentPoll()const{return{gate_.Confirming(),timedOut_,cardRefusals_.Shown(snapshot_.isPro)};}",
+		"BalancePollStateCurrentPoll()const{return{gate_.Confirming(),timedOut_,cardRefusals_.Shown(snapshot_.isPro),cardRefusals_.Confirmed(snapshot_.isPro)};}",
 		"CardRefusalKeepercardRefusals_;")
 
 	requireCryptoPayOrder(t, "SubscriptionBalanceStore::BeginPurchaseAttempt",
 		balanceStoreBody(t, "uint64_t SubscriptionBalanceStore::BeginPurchaseAttempt("),
 		"constboolhadRefusal=cardRefusals_.Has();",
-		"constuint64_tattempt=cardRefusals_.BeginAttempt(yearly);",
+		"constuint64_tattempt=cardRefusals_.BeginAttempt(yearly,card&&snapshot_.isPro);",
 		"if(hadRefusal)Publish();",
 		"returnattempt;")
 
@@ -88,7 +90,7 @@ func TestBalanceStoreKeepsTheCardRefusalPastTheSheet(t *testing.T) {
 		"if(generation!=generation_)return;",
 		"if(!storeId.empty()){cardReportAttempt_=attempt;cardReportStoreId_=storeId;}",
 		"switch(CardReportOutcomeFor(credited,text.has_value())){",
-		"caseCardReportOutcome::Credited:ClearCardRefusal();Fetch();return;",
+		"caseCardReportOutcome::Credited:cardRefusals_.Credit(attempt);ClearCardRefusal();Fetch();return;",
 		"caseCardReportOutcome::Refused:KeepCardRefusal(attempt,code,*text);return;",
 		"caseCardReportOutcome::Confirming:return;")
 	if strings.Contains(report, "error->message") {
@@ -112,7 +114,7 @@ func TestBalanceStoreKeepsTheCardRefusalPastTheSheet(t *testing.T) {
 	// carries it with the confirmation state
 	requireCryptoPayOrder(t, "SubscriptionBalanceStore::Publish",
 		balanceStoreBody(t, "void SubscriptionBalanceStore::Publish("),
-		"if(snapshot_.isPro)cardRefusals_.Clear();",
+		"if(snapshot_.isPro&&!cardRefusals_.AwaitsCredit())cardRefusals_.Clear();",
 		"if(onChange_)onChange_(snapshot_,CurrentPoll());")
 	// a session's refusal is its network's own
 	for _, signature := range []string{"void SubscriptionBalanceStore::Start(", "void SubscriptionBalanceStore::Stop("} {
@@ -124,6 +126,37 @@ func TestBalanceStoreKeepsTheCardRefusalPastTheSheet(t *testing.T) {
 		"if(gate_.Confirming())return;",
 		"timedOut_=false;",
 		"gate_.Start(NowMillis());")
+}
+
+// An account that already was Pro (a plan beside another, never refused) reads
+// Pro from the start, so its card payment waits for its own credit: the sheet
+// used to say Success at the first balance read, before anything was confirmed,
+// and the store ended the poll there. A paid coin invoice is credited already
+// and goes on following Pro.
+func TestACardPaymentBesideAPlanWaitsForItsCredit(t *testing.T) {
+	onBalance := trialCardSheetBody(t, "void UpgradeSheet::OnBalance(")
+	requireCryptoPayOrder(t, "UpgradeSheet::OnBalance", onBalance,
+		"constboolpaidInvoice=page_==Page::Invoice&&invoicePaid_;",
+		"if(page_!=Page::Waiting&&page_!=Page::TimedOut&&!paidInvoice)return;",
+		"if(invoicePaid_?snapshot.isPro:poll.confirmed){",
+		"ShowPage(Page::Success);")
+	requireCryptoPay(t, "UpgradeSheet::BeginCheckout",
+		trialCardSheetBody(t, "void UpgradeSheet::BeginCheckout("),
+		"cardAttempt_=balance_.BeginPurchaseAttempt(plans_.Yearly(),true);")
+	sheet := cryptoPayCode(StripComments(ReadAppSource(t, "BalanceSheets.cpp")))
+	if card := strings.Count(sheet, "StartConfirmationPolling(true);"); card != 4 {
+		t.Errorf("BalanceSheets.cpp: %d waits for a card payment say so, not 4", card)
+	}
+	if coin := strings.Count(sheet, "StartConfirmationPolling();"); coin != 1 {
+		t.Errorf("BalanceSheets.cpp: %d other waits, not the paid invoice's 1", coin)
+	}
+	requireCryptoPay(t, "SubscriptionBalanceStore::StartConfirmationPolling",
+		balanceStoreBody(t, "void SubscriptionBalanceStore::StartConfirmationPolling("),
+		"{confirmingCard_=card;")
+	store := cryptoPayCode(StripComments(ReadAppSource(t, "SubscriptionBalance.cpp")))
+	requireCryptoPay(t, "SubscriptionBalance.cpp", store,
+		"constboolawaitsCredit=gate_.Confirming()&&confirmingCard_&&cardRefusals_.AwaitsCredit();"+
+			"if(IsSupporterWithBalance()&&!awaitsCredit){")
 }
 
 // Get Pro opens on a kept refusal (not over a running confirmation); the
@@ -164,7 +197,7 @@ func TestUpgradeSheetShowsAKeptRefusalWhenGetProOpens(t *testing.T) {
 	requireCryptoPayOrder(t, "UpgradeSheet::BeginCryptoInvoice",
 		trialCardSheetBody(t, "void UpgradeSheet::BeginCryptoInvoice("),
 		"if(checkingOut_||!cryptopay::IsCoin(asset)||!sdk_.IsLoggedIn())return;",
-		"cardRefused_=false;balance_.BeginPurchaseAttempt(true);",
+		"cardRefused_=false;balance_.BeginPurchaseAttempt(true,false);",
 		"if(ShowInvoiceInProgress())return;")
 
 	// the window hands every push's confirmation state, refusal and all, to
