@@ -1,0 +1,77 @@
+// How the sidecar's screens join the shell. Each area has a folder of its own under
+// Sidecar/Areas with one file that adds its screens here, and an ItemGroup of its
+// own in App.vcxproj, so no two areas edit the same lines:
+//
+//   void AddBurner(Areas& areas) {
+//     areas.AddScreen("B1", [](const ScreenContext& context) {
+//       return std::make_shared<BurnerHome>(context);
+//     });
+//   }
+//
+// A screen is named by its DESIGN-UI.md id and made when it is first shown. A
+// section's first screen is its list (Core/Navigator.h): B1, T1, S1, A1. A route
+// nobody added shows that it isn't available. The Linux app's sidecar/Area.hpp has
+// the same calls.
+//
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <functional>
+#include <map>
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include <winrt/Microsoft.UI.Xaml.Controls.h>
+
+#include "Sidecar/Core/Navigator.h"
+#include "Sidecar/Host/SidecarHost.h"
+
+namespace urnw::sidecar {
+
+class Screen;
+
+// What a screen may ask of the shell. Every call is safe after the screen or the
+// shell went: it then does nothing.
+struct ScreenContext {
+  SidecarHost& host;
+  Route route;
+  // Opens a screen over this one, or, from a section's list, in the pane beside it.
+  // A destination of the app as it ships opens the same way, by its tag
+  // (Core/AppRoutes.h).
+  std::function<void(Route)> open;
+  // Follows a link into another section.
+  std::function<void(Section, std::vector<Route>)> follow;
+  std::function<void()> back;
+  // Shows a question or a sheet of the kit, unless one of the app's is up.
+  std::function<void(const winrt::Microsoft::UI::Xaml::Controls::ContentDialog&)> show;
+  // Whether Account's list has Developer: Advanced Mode.
+  std::function<bool()> developer;
+};
+
+class Areas {
+ public:
+  using Factory = std::function<std::shared_ptr<Screen>(const ScreenContext&)>;
+
+  void AddScreen(const std::string& id, Factory make) { screens_[id] = std::move(make); }
+  const Factory* Find(const std::string& id) const {
+    const auto found = screens_.find(id);
+    return found == screens_.end() ? nullptr : &found->second;
+  }
+
+ private:
+  std::map<std::string, Factory> screens_;
+};
+
+// Every area's own, in Areas.cpp.
+Areas MakeAreas();
+
+// Each defined in Areas/<Area>/<Area>Area.cpp.
+void AddBurner(Areas& areas);
+void AddBot(Areas& areas);
+void AddSupport(Areas& areas);
+void AddAccount(Areas& areas);
+void AddStorage(Areas& areas);
+
+}  // namespace urnw::sidecar

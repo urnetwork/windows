@@ -1,0 +1,131 @@
+// The app's sidecar, and the gate over all its screens.
+//
+// Windows hosts no Sidecar: agents, mail and files live in `ur daemon`, which
+// outlives this window, and the app holds one SidecarDaemon to it for the
+// signed-in session (Core/Connection.h; the sdk starts the daemon, attaches and
+// keeps the keys). The gate is the sdk's one rule for every app, from its shell
+// controller (Core/Gate.h): closed until that says open, and then no daemon is
+// looked for or started and the app is what it was.
+//
+// Who may do what, which states exist and what they say are the sdk's; this class
+// connects and closes. On the UI thread, but for what MakeLoops gives.
+//
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <optional>
+#include <string>
+
+#include "Sdk.h"
+#include "Sidecar/Core/Connection.h"
+#include "Sidecar/Core/ControllerHolder.h"
+#include "Sidecar/Core/Gate.h"
+#include "Sidecar/Core/Strand.h"
+
+namespace urnw::sidecar {
+
+struct SidecarHostSettings {
+  WorkersSettings workers;
+  // how long a quit waits for what is open to close
+  int64_t endWaitMillis = 0;
+};
+
+SidecarHostSettings DefaultSidecarHostSettings();
+
+// The sdk's SidecarDaemon as a ControllerHolder takes it: it has no start or stop
+// of its own, and each snapshot comes with its Sidecar. The Sidecar is the
+// daemon's; nothing here closes it.
+class DesktopDaemon {
+ public:
+  using View = DaemonView<urnet::Sidecar>;
+
+  DesktopDaemon() = default;
+  explicit DesktopDaemon(urnet::SidecarDaemon daemon) : daemon_(std::move(daemon)) {}
+  explicit operator bool() const { return static_cast<bool>(daemon_); }
+
+  auto addListener(std::function<void()> listener) const {
+    return daemon_.addListener([listener = std::move(listener)](auto&&...) { listener(); });
+  }
+  View getSnapshot() const;
+  void start() const {}
+  void stop() const {}
+  void close() const { daemon_.close(); }
+
+  void retry() const { daemon_.retry(); }
+  void restart() const { daemon_.restart(); }
+  void pair() const { daemon_.pair(); }
+
+ private:
+  urnet::SidecarDaemon daemon_;
+  // the sidecar given last, so the same one stays the same pointer
+  mutable int64_t generation_ = 0;
+  mutable std::shared_ptr<const urnet::Sidecar> sidecar_;
+};
+
+class SidecarHost {
+ public:
+  struct Callbacks {
+    // onto the UI thread; false once the app is quitting
+    Post ui;
+    // SdkHost::OpenSidecarShell, off the UI thread: empty where the sign-in has
+    // passed meanwhile
+    std::function<urnet::SidecarShellViewController(uint64_t signIn)> openShell;
+    // SdkHost::OpenSidecarDaemon, off the UI thread: empty where the sign-in has
+    // passed meanwhile
+    std::function<urnet::SidecarDaemon(uint64_t signIn)> openDaemon;
+    // SdkHost::BindForwardingDevice, off the UI thread
+    std::function<void(const urnet::Sidecar&)> bindDevice;
+    // the shell, or where the daemon stands, changed
+    std::function<void()> onChanged;
+  };
+
+  SidecarHost(const SidecarHostSettings& settings, Callbacks callbacks);
+  ~SidecarHost();
+
+  SidecarHost(const SidecarHost&) = delete;
+  SidecarHost& operator=(const SidecarHost&) = delete;
+
+  // What the sdk's shell controller last said: the tabs with their badges, the rows
+  // of Account and Settings, the areas, the migration bar. The closed gate until it
+  // has said more.
+  const urnet::SidecarShellSnapshot& shell() const { return gate_.shell(); }
+  bool isOpen() const { return gate_.isOpen(); }
+
+  // The signed-in session, by SdkHost's auth epoch, or none.
+  void SetSignIn(std::optional<uint64_t> signIn);
+  std::optional<uint64_t> signIn() const { return gate_.signIn(); }
+  // The window came to the front or left it.
+  void SetForeground(bool foreground);
+  // The session's device was made: the sidecar's forwarding goes through it.
+  void OnDevice();
+
+  // Where the daemon stands, for StateWords.h. "starting" until the first look.
+  const DesktopDaemon::View& daemon() const { return gate_.connection().view(); }
+  // The daemon's action for the person, by its id: retry, restart or pair. The
+  // others the person does elsewhere, and this does nothing for them.
+  void Do(const std::string& actionId);
+
+  // The open sidecar, or null: gate closed, signed out, or none here. Its owner is
+  // the daemon: never close it.
+  std::shared_ptr<const urnet::Sidecar> sidecar() const { return gate_.connection().sidecar(); }
+  uint64_t generation() const { return gate_.connection().generation(); }
+
+  // For one ControllerHolder: a strand of its own, and the UI thread.
+  Loops MakeLoops() const;
+
+  // The app is quitting and its pages are gone: closes the daemon's handle and
+  // waits for it, no longer than the settings say. False if a call still runs: the
+  // caller must then outlive it, as the process does.
+  bool End();
+
+ private:
+  const SidecarHostSettings settings_;
+  const Callbacks callbacks_;
+  Workers workers_;
+  Gate<urnet::SidecarShellViewController, urnet::SidecarShellSnapshot, DesktopDaemon, urnet::Sidecar> gate_;
+};
+
+}  // namespace urnw::sidecar
