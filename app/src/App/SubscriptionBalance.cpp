@@ -694,6 +694,11 @@ void SubscriptionBalanceStore::RefreshSubscriptionState() {
   if (subscriptionState_) subscriptionState_.refresh();
 }
 
+void SubscriptionBalanceStore::CloseOtherPlanNotice() {
+  // the listener brings the state without it (ApplySubscriptionState)
+  if (subscriptionState_) subscriptionState_.closeOtherPlanNotice();
+}
+
 std::optional<SubscriptionBalanceStore::TrialReminderPlans> SubscriptionBalanceStore::TrialReminderPlan(
     bool enabled, std::string const& scheduledReminderId) const {
   if (!subscriptionState_) return std::nullopt;

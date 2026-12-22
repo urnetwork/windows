@@ -1178,10 +1178,6 @@
     <value>최고의 일치</value>
     <comment>Label for a list or section showing the best matching results.</comment>
   </data>
-  <data name="best_value" xml:space="preserve">
-    <value>최고의 혜택</value>
-    <comment>Gold pill on the recommended (annual) plan card.</comment>
-  </data>
   <data name="bittensor_choose_wallet" xml:space="preserve">
     <value>Bittensor 지갑 선택</value>
     <comment>Title of the picker that chooses which Bittensor wallet (Talisman or TAO.com) signs.</comment>
@@ -7060,6 +7056,30 @@
     <value>기타</value>
     <comment>Used in Main/Account/Wallets/ConnectWalletSheet/ConnectWalletSheetView.swift.</comment>
   </data>
+  <data name="other_plan_cancel" xml:space="preserve">
+    <value>다른 플랜 해지</value>
+    <comment>Button under other_plan_renews_*: opens the page where the other Pro plan (App Store, Google Play, card or Gamma) is canceled.</comment>
+  </data>
+  <data name="other_plan_renewal_off" xml:space="preserve">
+    <value>암호화폐 결제가 확인되었습니다. 다른 Pro 플랜의 자동 갱신을 껐으므로 해당 플랜의 요금이 다시 청구되지 않습니다.</value>
+    <comment>Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. We turned off the automatic renewal of that other plan ourselves, so nothing is left to do. 'It' is the other plan. Crypto = cryptocurrency; name no coin. Keep Pro as is.</comment>
+  </data>
+  <data name="other_plan_renews_apple" xml:space="preserve">
+    <value>Pro 결제가 두 개 활성화되어 있습니다. 암호화폐 결제는 확인되었지만 App Store 플랜은 계속 갱신됩니다. 요금이 다시 청구되지 않도록 해지하세요.</value>
+    <comment>Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan was bought in the App Store and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep App Store and Pro as they are.</comment>
+  </data>
+  <data name="other_plan_renews_card" xml:space="preserve">
+    <value>Pro 결제가 두 개 활성화되어 있습니다. 암호화폐 결제는 확인되었지만 카드 결제 플랜은 계속 갱신됩니다. 요금이 다시 청구되지 않도록 해지하세요.</value>
+    <comment>Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan is paid by bank card and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Pro as is.</comment>
+  </data>
+  <data name="other_plan_renews_gamma" xml:space="preserve">
+    <value>Pro 결제가 두 개 활성화되어 있습니다. 암호화폐 결제는 확인되었지만 Gamma 결제 플랜은 계속 갱신됩니다. 요금이 다시 청구되지 않도록 해지하세요.</value>
+    <comment>Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan is paid with Gamma, a Bittensor payment feature, and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Gamma and Pro as they are.</comment>
+  </data>
+  <data name="other_plan_renews_google" xml:space="preserve">
+    <value>Pro 결제가 두 개 활성화되어 있습니다. 암호화폐 결제는 확인되었지만 Google Play 플랜은 계속 갱신됩니다. 요금이 다시 청구되지 않도록 해지하세요.</value>
+    <comment>Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan was bought in Google Play and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Google Play and Pro as they are.</comment>
+  </data>
   <data name="out_of_data_buy_data" xml:space="preserve">
     <value>데이터 구매</value>
     <comment>Button on the out-of-data screen for a Pro account (out_of_data_pro_body): opens ur.io's data packs (https://ur.io/buy-data) in the browser. Never shown in App Store or Google Play builds, which show only Redeem a data code. Same words as the browser extension's extension_buy_data. Short.</comment>
@@ -7074,7 +7094,7 @@
   </data>
   <data name="out_of_data_free_body" xml:space="preserve">
     <value>UR Pro는 매달 10 TiB, 품질 등급 제공자, WireGuard·OpenVPN·SOCKS 프로필을 추가로 제공합니다.</value>
-    <comment>Body under out_of_data_free_title: what UR Pro adds over the free plan, above the welcome offer or the regular free trial. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.</comment>
+    <comment>What UR Pro adds over the free plan. Shown as the body under out_of_data_free_title, above the welcome offer or the regular free trial, in the out-of-data notice and header. The Get Pro sheets carry their own benefits line, pro_benefits_tooltip. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.</comment>
   </data>
   <data name="out_of_data_free_title" xml:space="preserve">
     <value>오늘의 무료 데이터를 모두 사용했습니다</value>
@@ -7276,10 +7296,6 @@
   <data name="plan_price_per_year" xml:space="preserve">
     <value>{}/년</value>
     <comment>Yearly plan card label: the store-formatted price per year.</comment>
-  </data>
-  <data name="plan_save_percent" xml:space="preserve">
-    <value>{}% 절약</value>
-    <comment>Plan picker: the saving badge on the yearly card; the number is the whole percent saved against twelve monthly payments.</comment>
   </data>
   <data name="plan_terms_first_year_price" xml:space="preserve">
     <value>첫해 {0}, 이후 {1}/년. 언제든지 취소할 수 있습니다.</value>
@@ -10105,6 +10121,22 @@
   <data name="tap_to_refetch" xml:space="preserve">
     <value>위치를 가져오려면 탭하세요.</value>
     <comment>Locations List</comment>
+  </data>
+  <data name="team_share_login_api_key" xml:space="preserve">
+    <value>API 키</value>
+    <comment>Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; item 7 of AGENTS-HANDOFF.md). The kind of login a Team member shares with their Team's members' agents, named on the grant sheet before the member grants it and beside each shared model in harness_models: an API key of the model's vendor. Untagged until the grant sheet ships on a platform.</comment>
+  </data>
+  <data name="team_share_login_consumer_subscription" xml:space="preserve">
+    <value>개인용 구독</value>
+    <comment>Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; item 7 of AGENTS-HANDOFF.md). The kind of login a Team member shares with their Team's members' agents, named on the grant sheet before the member grants it and beside each shared model in harness_models: a personal plan of the harness's vendor, such as a Claude, ChatGPT, Grok or Google AI plan. Untagged until the grant sheet ships on a platform.</comment>
+  </data>
+  <data name="team_share_login_team_plan" xml:space="preserve">
+    <value>팀 또는 비즈니스 플랜</value>
+    <comment>Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; item 7 of AGENTS-HANDOFF.md). The kind of login a Team member shares with their Team's members' agents, named on the grant sheet before the member grants it and beside each shared model in harness_models: a team or business plan of the harness's vendor. Untagged until the grant sheet ships on a platform.</comment>
+  </data>
+  <data name="team_share_terms_notice" xml:space="preserve">
+    <value>이 로그인의 모든 사용에는 서비스 약관이 적용되며, 개인용 구독을 Team에서 공유하면 약관을 위반할 수 있습니다.</value>
+    <comment>Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; CO-52's Q-HARN-17 disclosure, widened; item 7 of AGENTS-HANDOFF.md). Shown on the grant sheet, under the login's kind (team_share_login_*), before a Team member shares a connected harness's login or a model server with their Team's members' agents. The member decides; nothing is shared until they grant it. Untagged until the grant sheet ships on a platform.</comment>
   </data>
   <data name="terms_checkbox" xml:space="preserve">
     <value>URnetwork의 {terms_start}이용 약관{terms_end} 및 {privacy_start}개인정보 보호정책{privacy_end}에 동의합니다</value>

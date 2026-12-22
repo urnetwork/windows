@@ -175,7 +175,10 @@ void Sdk() {
     "Trial": {"Store": "stripe", "Cadence": "yearly", "EndTimeMillis": 1800172800000, "Renews": true,
               "HasPrice": true, "PriceAmountMicros": 39990000, "PriceCurrency": "USD",
               "MessageKey": "trial_status_then_yearly"},
-    "TrialKnown": true
+    "TrialKnown": true,
+    "OtherPlan": {"Id": "stripe@1800000000000", "Store": "stripe", "RenewalOff": false,
+                  "MessageKey": "other_plan_renews_card",
+                  "CancelUrl": "https://ur.io/app/subscription", "CancelOnUrIo": true}
   })").get<urnet::SubscriptionState>();
   const SubscriptionStateView view = StateFromSdk(state);
   Check(view.trialKnown, "sdk: the trial is known");
@@ -185,6 +188,17 @@ void Sdk() {
     Check(view.paymentFailed->retryUrl == "https://invoice.example/pay", "sdk: the retry page");
     Check(view.paymentFailed->cryptoOffered, "sdk: crypto offered");
   }
+  Check(view.otherPlan == OtherPlanView{.messageKey = std::string(kOtherPlanRenewsCard),
+                                        .renewalOff = false,
+                                        .cancelUrl = "https://ur.io/app/subscription",
+                                        .cancelOnUrIo = true},
+        "sdk: the other-plan notice is read");
+  const SubscriptionStateView closed = StateFromSdk(
+      nlohmann::json::parse(R"({"TrialKnown": true, "OtherPlan": {"Id": "apple@1", "Store": "apple",
+          "RenewalOff": true, "MessageKey": "other_plan_renewal_off", "CancelUrl": "", "CancelOnUrIo": false}})")
+          .get<urnet::SubscriptionState>());
+  Check(closed.otherPlan && closed.otherPlan->renewalOff && closed.otherPlan->cancelUrl.empty(),
+        "sdk: a renewal we turned off, with no page");
   Check(view.trial.has_value(), "sdk: the trial is read");
   if (view.trial) {
     CheckEq(1800172800000, view.trial->endTimeMillis, "sdk: the trial's end");

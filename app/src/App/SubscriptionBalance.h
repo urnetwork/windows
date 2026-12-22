@@ -318,6 +318,10 @@ class SubscriptionBalanceStore {
   // The Account plan pane opened: the tracker reads the subscription details
   // again (urnet::SubscriptionStateTracker::refresh). Nothing signed out.
   void RefreshSubscriptionState();
+  // The user closed the other-plan notice: the tracker leaves it out of the
+  // state, now and after a restart (its closeOtherPlanNotice). Nothing signed
+  // out, or while the other plan still renews.
+  void CloseOtherPlanNotice();
   // The tracker's plan for the trial reminder now (its trialReminderPlan):
   // `enabled` is Settings' switch, `scheduledReminderId` the id scheduled
   // last ("" for none). It leaves the reminder as it is (none) while the trial
