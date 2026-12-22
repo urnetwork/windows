@@ -3566,9 +3566,9 @@ void SdkHost::SignNetworkConsent(
   } catch (std::exception const&) {
     // the code alone, here and to the page, which logs it too: the sdk's text
     // can name the address
-    const std::string code = session->errorCode();
-    LogError("sdkhost: the payout consent challenge was refused: {}", code);
-    FinishBittensorProof(serial, {false, {}, Narrow(Localized("wallet_connect_failed")), code});
+    const std::string refusal = session->errorCode();
+    LogError("sdkhost: the payout consent challenge was refused: {}", refusal);
+    FinishBittensorProof(serial, {false, {}, Narrow(Localized("wallet_connect_failed")), refusal});
     return;
   }
   OpenBittensorWallet(serial, session);
