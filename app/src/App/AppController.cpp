@@ -376,13 +376,13 @@ void AppController::Start() {
       OnAuthState(s, e);
     });
   });
+  sdk_.SetSidecarDeviceHandler([this] {
+    OnUi([this] { sidecar_.OnDevice(); });
+  });
   // The server rejected the stored auth (e.g. the client was removed, or
   // another device signed this session out): log out and return to the login
   // panel, which says why when the server said so. Logout() fires the
   // auth-state handler.
-  sdk_.SetSidecarDeviceHandler([this] {
-    OnUi([this] { sidecar_.OnDevice(); });
-  });
   sdk_.SetAuthInvalidHandler([this](std::string cause) {
     OnUi([this, cause] { OnAuthInvalid(cause); });
   });
