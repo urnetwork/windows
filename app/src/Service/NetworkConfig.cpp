@@ -3,6 +3,7 @@
 
 #include <winsock2.h>
 #include <ws2tcpip.h>
+#include <windows.h>  // CreateProcessW, for the netsh DNS fallback
 #include <iphlpapi.h>
 #include <netioapi.h>
 
@@ -14,6 +15,7 @@
 #include "Log.h"
 #include "NetPolicy.h"
 #include "Strings.h"
+#include "TunnelDnsFallback.h"
 
 #pragma comment(lib, "iphlpapi.lib")
 #pragma comment(lib, "ws2_32.lib")
@@ -222,6 +224,77 @@ constexpr const auto& kIncludedV4Routes = net::kTunCaptureV4;
 // when the settings carry a v6 address.
 constexpr const auto& kIncludedV6Routes = net::kTunCaptureV6;
 
+// ---- the netsh fallback (plan R6) -----------------------------------------
+//
+// SetInterfaceDnsSettings is the documented way to give an interface its
+// resolvers, and on some machines it answers ERROR_ACCESS_DENIED (5) for an
+// interface this process created and can otherwise configure: Windows 11 24H2
+// with a partial IPv6 DisabledComponents (XTLS/Xray-core#7387 carries the same
+// failure on the same API), a third-party product that owns the machine's DNS
+// configuration, a stale NRPT rule. With the firewall's port-53 block in force a
+// tunnel without resolvers resolves nothing. netsh writes the same setting
+// through another path and notifies dnscache itself. TunnelDnsFallback.h decides
+// what runs and for how long; this is the Windows half.
+class NetshProcess {
+ public:
+  bool Start(const std::wstring& program, const std::wstring& commandLine) {
+    std::wstring mutableLine = commandLine;
+    STARTUPINFOW startup{};
+    startup.cb = sizeof(startup);
+    return ::CreateProcessW(program.c_str(), mutableLine.data(), nullptr, nullptr, FALSE,
+                            CREATE_NO_WINDOW, nullptr, nullptr, &startup, &process_) != FALSE;
+  }
+  bool Wait(std::chrono::milliseconds timeout) {
+    return ::WaitForSingleObject(process_.hProcess, static_cast<DWORD>(timeout.count())) ==
+           WAIT_OBJECT_0;
+  }
+  unsigned long ExitCode() {
+    DWORD code = 1;
+    return ::GetExitCodeProcess(process_.hProcess, &code) ? code : 1;
+  }
+  void Kill() { ::TerminateProcess(process_.hProcess, 1); }
+  void Close() {
+    ::CloseHandle(process_.hThread);
+    ::CloseHandle(process_.hProcess);
+    process_ = {};
+  }
+  std::chrono::milliseconds Now() {
+    return std::chrono::milliseconds(static_cast<int64_t>(::GetTickCount64()));
+  }
+
+ private:
+  PROCESS_INFORMATION process_{};
+};
+
+// Empty when the system directory can't be read: then there is no fallback.
+std::wstring NetshPath() {
+  wchar_t directory[MAX_PATH]{};
+  const UINT length = ::GetSystemDirectoryW(directory, MAX_PATH);
+  if (length == 0 || length >= MAX_PATH) return {};
+  return dnsfallback::NetshPath(directory);
+}
+
+// The interface's alias, which is what netsh takes by name. Empty when it has none.
+std::wstring InterfaceAlias(NET_LUID tun) {
+  wchar_t name[IF_MAX_STRING_SIZE + 1]{};
+  if (::ConvertInterfaceLuidToAlias(&tun, name, IF_MAX_STRING_SIZE + 1) != NO_ERROR) return {};
+  return name;
+}
+
+// SetTunDns's fallback: the same resolvers, through netsh. True when the tunnel
+// has at least its first one.
+bool SetTunDnsViaNetsh(NET_LUID tun, bool ipv6, const std::vector<std::string>& servers) {
+  std::vector<std::wstring> addresses;
+  for (const auto& server : servers) addresses.push_back(Widen(server));
+  NetshProcess process;
+  const size_t written = dnsfallback::SetServers(process, NetshPath(), ipv6, InterfaceAlias(tun), addresses);
+  if (written < addresses.size()) {
+    LogWarn("dns: the netsh fallback ({}) wrote {} of {} resolvers", ipv6 ? "ipv6" : "ipv4", written,
+            addresses.size());
+  }
+  return written != 0;
+}
+
 // One family per call: DNS_INTERFACE_SETTINGS addresses the v4 settings unless
 // DNS_SETTING_IPV6 is set, so a dual-stack tun takes two calls.
 bool SetTunDns(NET_LUID tun, bool ipv6, const std::vector<std::string>& servers,
@@ -246,11 +319,15 @@ bool SetTunDns(NET_LUID tun, bool ipv6, const std::vector<std::string>& servers,
   }
   DWORD err = ::SetInterfaceDnsSettings(guid, &settings);
   if (err != NO_ERROR) {
-    // Win10 pre-2004 lacks SetInterfaceDnsSettings; caller should fall back to
-    // the netsh/registry path (plan R6). Surface for diagnostics.
-    LogWarn("dns: SetInterfaceDnsSettings ({}) failed: {} (pre-2004? use fallback)",
+    LogWarn("dns: SetInterfaceDnsSettings ({}) failed: {}; writing the resolvers with netsh",
             ipv6 ? "ipv6" : "ipv4", err);
-    return false;
+    if (!SetTunDnsViaNetsh(tun, ipv6, servers)) {
+      LogError("dns: the netsh fallback ({}) failed too; the tunnel has no resolvers",
+               ipv6 ? "ipv6" : "ipv4");
+      return false;
+    }
+    LogWarn("dns: the netsh fallback ({}) set the tunnel's resolvers{}", ipv6 ? "ipv6" : "ipv4",
+            wsearch.empty() ? "" : "; netsh has no search list, so it was not applied");
   }
   return true;
 }
@@ -688,6 +765,8 @@ int NetworkConfig::DeleteTunnelRoutes(NET_LUID tunLuid) {
 void NetworkConfig::ClearTunnelDns(NET_LUID tunLuid) {
   GUID guid{};
   if (::ConvertInterfaceLuidToGuid(&tunLuid, &guid) != NO_ERROR) return;
+  NetshProcess netsh;
+  std::chrono::milliseconds clearDeadline{0};  // set when the first family needs netsh
   // One call per family: the settings struct addresses v4 unless
   // DNS_SETTING_IPV6 is set, and a dual-stack session set both.
   for (const bool ipv6 : {false, true}) {
@@ -697,9 +776,18 @@ void NetworkConfig::ClearTunnelDns(NET_LUID tunLuid) {
     // the resolver in force. Non-null empty strings clear both optional fields.
     PrepareTunnelDnsClearSettings(settings, ipv6, emptyValue);
     const DWORD error = ::SetInterfaceDnsSettings(guid, &settings);
-    if (error != NO_ERROR)
+    if (error != NO_ERROR) {
+      if (clearDeadline == std::chrono::milliseconds::zero())
+        clearDeadline = netsh.Now() + dnsfallback::kClearBudget;
+      if (dnsfallback::ClearServers(netsh, NetshPath(), ipv6, InterfaceAlias(tunLuid), clearDeadline)) {
+        LogWarn("dns: cleared the tunnel's {} resolvers with the netsh fallback after the API "
+                "failed (error={})",
+                ipv6 ? "ipv6" : "ipv4", error);
+        continue;
+      }
       LogWarn("dns: clear tunnel settings failed (family={} error={}); adapter teardown still required",
               ipv6 ? "ipv6" : "ipv4", error);
+    }
   }
 }
 
