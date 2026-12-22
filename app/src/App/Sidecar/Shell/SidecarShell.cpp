@@ -91,7 +91,7 @@ void SidecarShell::Build() {
   BuildContent();
   BuildKeys();
   ShowBadges();
-  migrationBar_->Show(host_.shell().bar.value_or(urnet::SidecarShellBar{}));
+  migrationBar_->Show(Snapshot().bar.value_or(urnet::SidecarShellBar{}));
 }
 
 void SidecarShell::BuildNavigation() {
@@ -466,11 +466,29 @@ bool SidecarShell::Land(const urnet::SidecarShellLanding& landing) {
   return true;
 }
 
+void SidecarShell::ShowPreview(const std::string& name) {
+  const Areas::Preview* found = areas_.FindPreview(name);
+  if (!found) {
+    LogError("sidecar: no preview '{}'", name);
+    return;
+  }
+  const Areas::Preview preview = *found;
+  preview_ = preview.shell;
+  std::vector<Route> routes;
+  if (preview.first) areas_.AddScreen(std::string(InfoFor(preview.section).first), preview.first);
+  if (preview.detail) {
+    areas_.AddScreen("preview", preview.detail);
+    routes.push_back({"preview", ""});
+  }
+  OnHost();
+  Follow(preview.section, std::move(routes));
+}
+
 // ---- what the host says ------------------------------------------------------------
 
 void SidecarShell::OnHost() {
   ShowBadges();
-  migrationBar_->Show(host_.shell().bar.value_or(urnet::SidecarShellBar{}));
+  migrationBar_->Show(Snapshot().bar.value_or(urnet::SidecarShellBar{}));
   for (Place& place : places_) {
     if (place.first) place.first->OnHost();
     for (const Opened& opened : place.opened) opened.screen->OnHost();
@@ -478,7 +496,7 @@ void SidecarShell::OnHost() {
 }
 
 void SidecarShell::ShowBadges() {
-  const auto& tabs = host_.shell().tabs;
+  const auto& tabs = Snapshot().tabs;
   for (const Section section : kSections) {
     const SectionInfo info = InfoFor(section);
     std::wstring text;

@@ -329,6 +329,8 @@ std::string PreviewUiDestination() {
         L"connect",  L"network",   L"account",   L"wallet",   L"leaderboard",
         L"support",  L"settings",  L"developer", L"seedphrase"};
     if (tag.empty()) return "connect";
+    // the shell says so itself where it has no preview of the name
+    if (tag.starts_with(L"sidecar.")) return Narrow(std::wstring{tag});
     for (auto const& known : kKnown) {
       if (tag == known) return Narrow(std::wstring{tag});
     }

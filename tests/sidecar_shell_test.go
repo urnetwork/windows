@@ -49,8 +49,9 @@ func TestSidecarHostWiring(t *testing.T) {
 func TestSidecarShellWiring(t *testing.T) {
 	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
 	changed := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OnSidecarChanged() {")
-	provideRequireOrder(t, "OnSidecarChanged", changed, "const bool open = host.isOpen() && !previewUi_;",
+	provideRequireOrder(t, "OnSidecarChanged", changed, "if (!urnw::App().sidecarHost().isOpen()) {",
 		"if (!sidecarShell_) return;")
+	provideRequireOrder(t, "OnSidecarChanged", changed, "if (!sidecarShell_) return;", "OpenSidecarShell();")
 	provideRequireOrder(t, "OnSidecarChanged", changed, "sidecarShell_->End()", "SelectDestination(tag);")
 	provideRequireOrder(t, "OnNavSelectionChanged",
 		definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OnNavSelectionChanged("),

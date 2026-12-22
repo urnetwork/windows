@@ -1,0 +1,237 @@
+// The kit and the shell with values written here, to look at with no account and no
+// network: --preview-ui=sidecar.kit, .controls, .reads, .list or .shell (Startup.h).
+// The names and what each shows are the Linux app's (sidecar/Previews.cpp). Nothing
+// here is reached any other way.
+//
+// SPDX-License-Identifier: MPL-2.0
+#include "pch.h"
+
+#include <chrono>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "Sidecar/Kit/Kit.h"
+#include "Sidecar/Kit/WindowedList.h"
+#include "Sidecar/Shell/Areas.h"
+#include "Sidecar/Shell/Screen.h"
+
+namespace urnw::sidecar {
+namespace {
+
+using kit::Dot;
+using kit::End;
+using kit::Row;
+using kit::Tone;
+
+void Nothing() {}
+
+kit::Item Title(const std::string& key, const wchar_t* text) {
+  return {.key = key, .part = kit::SectionTitle{.text = text}};
+}
+
+std::vector<Row> StateRows() {
+  return {
+      {.key = "api", .title = L"api", .supporting = L"This device · 9 min. ago", .glyph = L"\xE7F8",
+       .end = End::Go(L"1.2 GB"), .press = Nothing},
+      {.key = "working", .title = L"Working", .supporting = L"3 of 7 steps",
+       .end = End::Status(Dot::Working, L"Fixing the limiter")},
+      {.key = "waiting", .title = L"Waiting", .end = End::Status(Dot::Waiting, L"Waits for you")},
+      {.key = "offline", .title = L"Offline", .end = End::Status(Dot::Offline, L"Offline")},
+      {.key = "failed", .title = L"Failed", .end = End::Status(Dot::Failed, L"Stopped with an error")},
+      {.key = "chip", .title = L"Pro", .end = End::Chip(L"Needs you", Tone::Caution)},
+      {.key = "switch", .title = L"Keep mail on this device", .supporting = L"Up to 2 GB",
+       .end = End::Switch(true, [](bool) {})},
+      {.key = "long", .title = L"Long value",
+       .end = End::Value(L"A value far too long to stand beside the title of its row, which goes whole under it")},
+      {.key = "off", .title = L"Not here", .supporting = L"Only an owner can change this", .end = End::Go(),
+       .enabled = false},
+      {.key = "selected", .title = L"Selected", .supporting = L"Its page shows beside the list", .end = End::Go(),
+       .selected = true, .press = Nothing},
+      {.key = "act", .title = L"One action", .end = End::Act({.label = L"Open", .run = Nothing})},
+      {.key = "menu", .title = L"Menu",
+       .end = End::Menu({{.label = L"Move", .run = Nothing}, {.label = L"Delete", .run = Nothing, .danger = true}})},
+      {.key = "busy", .title = L"Busy", .end = End::Busy(L"Moving")},
+  };
+}
+
+class KitPreview final : public Screen {
+ public:
+  explicit KitPreview(const ScreenContext& context) : Screen(context, L"Kit") {
+    ShowsWithoutSidecar();
+    page().SetMenu({{.label = L"Rename", .run = Nothing}, {.label = L"Delete", .run = Nothing, .danger = true}});
+    page().SetFoot({{.label = L"Start", .run = Nothing}});
+    Show({
+        {.key = "attention",
+         .part = kit::Attention{.title = L"limiter-fix wants to run a command",
+                                .text = L"It has no permission for this folder.",
+                                .command = L"rm -rf ~/work/api/.cache/very-long-folder-name/build-output",
+                                .actions = {{.label = L"Allow once", .run = Nothing},
+                                            {.label = L"Refuse", .run = Nothing, .danger = true},
+                                            {.label = L"Always allow here", .run = Nothing}}}},
+        Title("rows-title", L"Rows"),
+        {.key = "rows", .part = kit::Group{StateRows()}},
+        {.key = "note",
+         .part = kit::Note{L"A note says what follows from the card over it, in full, on as many lines as it takes."}},
+        Title("facts-title", L"Facts"),
+        {.key = "facts",
+         .part = kit::Facts{{{L"Model", L"claude-sonnet"},
+                             {L"Spent", kit::MoneyText(12'400'000'000, MoneyForm::Balance)},
+                             {L"Folder", L"C:\\Users\\sam\\work\\api\\services\\limiter\\internal\\window"}}}},
+        Title("progress-title", L"Progress"),
+        {.key = "steps",
+         .part = kit::ProgressLines{.progress = ProgressOfSteps({{1, 0}, {1, 1}, {0.4, 0}, {0, 0}}),
+                                    .words = L"2 of 4 steps",
+                                    .activity = L"Running the tests"}},
+        {.key = "strip",
+         .part = kit::Strip{{{Tone::Info, 12, L"working"}, {Tone::Caution, 3, L"waiting"}, {Tone::Danger, 1, L"failed"}}}},
+    });
+  }
+};
+
+class ControlsPreview final : public Screen {
+ public:
+  explicit ControlsPreview(const ScreenContext& context) : Screen(context, L"Controls") {
+    ShowsWithoutSidecar();
+    Draw();
+  }
+
+ private:
+  void Draw() {
+    Show({
+        {.key = "search", .part = kit::Search{.name = L"Search messages", .changed = [](std::string) {}}},
+        {.key = "filters",
+         .part = kit::Filters{.filters = {{"unread", L"Unread", unread_}, {"files", L"With files", files_}},
+                              .toggled =
+                                  [this](const std::string& key, bool on) {
+                                    (key == "unread" ? unread_ : files_) = on;
+                                    Draw();
+                                  }}},
+        {.key = "period",
+         .part = kit::Choice{.name = L"Period",
+                             .options = {{"day", L"Day"}, {"week", L"Week"}, {"month", L"Month"}},
+                             .chosenKey = period_,
+                             .chosen =
+                                 [this](const std::string& key) {
+                                   period_ = key;
+                                   Draw();
+                                 }}},
+        {.key = "where",
+         .part = kit::Choice{.name = L"Where it runs",
+                             .options = {{"here", L"This computer", L"Stops when it sleeps"},
+                                         {"cloud", L"A cloud computer", L"Costs money while it runs"}},
+                             .chosenKey = where_,
+                             .chosen =
+                                 [this](const std::string& key) {
+                                   where_ = key;
+                                   Draw();
+                                 }}},
+        {.key = "actions",
+         .part = kit::Actions{.actions = {{.label = L"Ask first",
+                                           .run =
+                                               [this] {
+                                                 Ask({.title = L"Delete limiter-fix?",
+                                                      .text = L"Its 3 sessions go too. The files stay.",
+                                                      .action = {.label = L"Delete", .run = Nothing, .danger = true}});
+                                               }},
+                                          {.label = L"Second", .run = Nothing},
+                                          {.label = L"Third", .run = Nothing}}}},
+    });
+  }
+
+  bool unread_ = true;
+  bool files_ = false;
+  std::string period_ = "week";
+  std::string where_ = "here";
+};
+
+class ReadsPreview final : public Screen {
+ public:
+  explicit ReadsPreview(const ScreenContext& context) : Screen(context, L"Reads") {
+    ShowsWithoutSidecar();
+    const int64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(
+                            std::chrono::system_clock::now().time_since_epoch())
+                            .count();
+    const auto read = [](ReadView view, std::optional<kit::Action> action = {}) {
+      return kit::Read{.view = std::move(view), .action = std::move(action), .retry = Nothing, .inCard = true};
+    };
+    Show({
+        Title("loading-title", L"Loading"),
+        {.key = "loading", .part = read({})},
+        Title("empty-title", L"Empty"),
+        {.key = "empty",
+         .part = read({.body = ReadBody::Message, .message = L"No sessions yet."},
+                      kit::Action{.label = L"New session", .run = Nothing})},
+        Title("failed-title", L"Failed"),
+        {.key = "failed",
+         .part = read({.body = ReadBody::Message, .message = L"Sessions couldn't be read.", .canRetry = true})},
+        Title("offline-title", L"Offline, with what was kept"),
+        {.key = "offline",
+         .part = read({.body = ReadBody::Content, .stale = Staleness::Offline, .updatedAtMillis = now - 3 * 3'600'000})},
+        {.key = "kept", .part = kit::Group{{{.key = "kept-row", .title = L"Kept from the last read"}}}},
+    });
+  }
+};
+
+class ListPreview final : public Screen {
+ public:
+  explicit ListPreview(const ScreenContext& context) : Screen(context, L"List") {
+    ShowsWithoutSidecar();
+    constexpr int kRowCount = 200;
+    list_ = kit::WindowedList::Make(
+        NewestAt::End,
+        {.makeRow = kit::KitWindowRows([](size_t index) {
+           Row row{.key = std::to_string(index), .title = L"Row " + winrt::to_hstring(static_cast<uint64_t>(index))};
+           if (index % 7 == 0) row.supporting = L"A longer row, whose words take more than the one line of its neighbours, so rows differ in height.";
+           return row;
+         }),
+         .loadOlder = Nothing,
+         .loadNewer = Nothing,
+         .atNewest = [](bool) {}},
+        L"Rows", L"The next rows couldn't be read.");
+    SetBody(list_->root());
+    std::vector<kit::WindowedList::RowId> rows;
+    for (int i = 0; i < kRowCount; ++i) rows.push_back({std::to_string(i), 1});
+    list_->Show(rows, {.hasMore = true, .failed = true}, {});
+  }
+
+ private:
+  std::shared_ptr<kit::WindowedList> list_;
+};
+
+template <class Shown>
+Areas::Factory Make() {
+  return [](const ScreenContext& context) { return std::make_shared<Shown>(context); };
+}
+
+}  // namespace
+
+void AddPreviews(Areas& areas) {
+  areas.AddPreview("kit", {.section = Section::Bot, .first = Make<KitPreview>(), .detail = Make<ControlsPreview>()});
+  areas.AddPreview("controls", {.section = Section::Bot, .first = Make<ControlsPreview>(), .detail = Make<KitPreview>()});
+  areas.AddPreview("reads", {.section = Section::Bot, .first = Make<ReadsPreview>()});
+  areas.AddPreview("list", {.section = Section::Bot, .first = Make<ListPreview>(), .detail = Make<ReadsPreview>()});
+
+  Areas::Preview shell{.section = Section::Account};
+  shell.shell.open = true;
+  shell.shell.tabs = std::vector<urnet::SidecarShellTab>(2);
+  (*shell.shell.tabs)[0].id = "burner";
+  (*shell.shell.tabs)[0].has_badge = true;
+  (*shell.shell.tabs)[0].badge_count = 99;
+  (*shell.shell.tabs)[0].badge_over = true;
+  (*shell.shell.tabs)[1].id = "bot";
+  (*shell.shell.tabs)[1].has_badge = true;
+  (*shell.shell.tabs)[1].badge_count = 2;
+  urnet::SidecarShellBar bar;
+  bar.kind_id = "waiting";
+  bar.repo_count = 3;
+  bar.byte_count = 5'400'000'000;
+  bar.holder_name = "laptop";
+  bar.destination_name = "desktop";
+  bar.action_id = "move";
+  bar.screen_id = "storage";
+  shell.shell.bar = std::move(bar);
+  areas.AddPreview("shell", std::move(shell));
+}
+
+}  // namespace urnw::sidecar

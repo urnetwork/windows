@@ -84,6 +84,9 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   // controller's Land). False where it names a screen this shell has no route for.
   bool Land(const urnet::SidecarShellLanding& landing);
 
+  // --preview-ui=sidecar.<name>: what Previews.cpp or an area added by that name.
+  void ShowPreview(const std::string& name);
+
  private:
   struct Opened {
     Route route;
@@ -109,13 +112,16 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   std::shared_ptr<Screen> FirstOf(Section section);
   void Show();
   void ShowBadges();
+  const urnet::SidecarShellSnapshot& Snapshot() const { return preview_ ? *preview_ : host_.shell(); }
   void DropClosed();
   winrt::fire_and_forget ShowDialog(winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog);
 
   SidecarHost& host_;
   const ShellFrame frame_;
   const Callbacks callbacks_;
-  const Areas areas_;
+  Areas areas_;
+  // a preview's, in the host's place
+  std::optional<urnet::SidecarShellSnapshot> preview_;
   bool developer_ = false;
   bool shown_ = false;
   bool ended_ = false;

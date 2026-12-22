@@ -101,6 +101,11 @@ bool WantsDiagnose();
 //                                          published in the spec itself, which
 //                                          secures nothing anywhere
 //
+//   URnetwork.exe --preview-ui=sidecar.kit  the sidecar's shell and its kit over
+//                                          written values, whatever the gate says;
+//                                          also .controls, .reads, .list, .shell
+//                                          and the areas' own (Sidecar/Shell)
+//
 // or set URNETWORK_PREVIEW_UI to the same tag. The tags are the NavigationView
 // item tags in MainWindow.xaml; an unknown one falls back to connect and says so
 // in the log.

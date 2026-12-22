@@ -60,8 +60,26 @@ class Areas {
     return found == screens_.end() ? nullptr : &found->second;
   }
 
+  // Something to look at with no account: screens drawn from values written in the
+  // preview, for --preview-ui=sidecar.<name> alone (Previews.cpp).
+  struct Preview {
+    Section section = Section::Connect;
+    // in the list's place; empty for the section's own
+    Factory first;
+    // open beside it, or over it; empty for none
+    Factory detail;
+    // the tabs' badges and the migration bar
+    urnet::SidecarShellSnapshot shell;
+  };
+  void AddPreview(const std::string& name, Preview preview) { previews_[name] = std::move(preview); }
+  const Preview* FindPreview(const std::string& name) const {
+    const auto found = previews_.find(name);
+    return found == previews_.end() ? nullptr : &found->second;
+  }
+
  private:
   std::map<std::string, Factory> screens_;
+  std::map<std::string, Preview> previews_;
 };
 
 // Every area's own, in Areas.cpp.
@@ -73,5 +91,7 @@ void AddBot(Areas& areas);
 void AddSupport(Areas& areas);
 void AddAccount(Areas& areas);
 void AddStorage(Areas& areas);
+// The kit's and the shell's own previews.
+void AddPreviews(Areas& areas);
 
 }  // namespace urnw::sidecar

@@ -623,6 +623,7 @@ struct MainWindow : MainWindowT<MainWindow> {
   // Opens a destination as a press on its item does, in the shipped navigation or
   // the sidecar shell's.
   void SelectDestination(winrt::hstring const& tag);
+  void OpenSidecarShell();
   // Developer in the shipped navigation's footer, or not
   void ApplyDeveloperNavItem(bool on);
   void ApplyAuthState(urnw::AuthState state, std::string const& error);

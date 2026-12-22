@@ -15,6 +15,7 @@ Areas MakeAreas() {
   AddSupport(areas);
   AddAccount(areas);
   AddStorage(areas);
+  AddPreviews(areas);
   return areas;
 }
 

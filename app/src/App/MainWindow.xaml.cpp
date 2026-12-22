@@ -2001,6 +2001,14 @@ void MainWindow::EnterPreviewUi(std::string const& destination) {
     return;
   }
 
+  // the sidecar's shell over written values (Sidecar/Shell/Previews.cpp)
+  constexpr std::string_view kSidecarPreview = "sidecar.";
+  if (destination.starts_with(kSidecarPreview)) {
+    OpenSidecarShell();
+    sidecarShell_->ShowPreview(destination.substr(kSidecarPreview.size()));
+    return;
+  }
+
   // D5: the Developer destination lives behind Advanced Mode now, and a
   // collapsed nav item cannot be selected — so `--preview-ui=developer` against
   // a Normal profile would silently land on Home. Asking for that destination IS
@@ -2321,9 +2329,8 @@ void MainWindow::SelectDestination(hstring const& tag) {
 // the app ships, and then nothing here runs but the first test.
 
 void MainWindow::OnSidecarChanged() {
-  urnw::sidecar::SidecarHost& host = urnw::App().sidecarHost();
-  const bool open = host.isOpen() && !previewUi_;
-  if (!open) {
+  if (previewUi_) return;  // no session, so no gate; a preview opens its own
+  if (!urnw::App().sidecarHost().isOpen()) {
     if (!sidecarShell_) return;
     const hstring tag = H(sidecarShell_->End());
     sidecarShell_.reset();
@@ -2335,12 +2342,16 @@ void MainWindow::OnSidecarChanged() {
   }
   if (sidecarShell_) {
     sidecarShell_->OnHost();
-    return;
+  } else {
+    OpenSidecarShell();
   }
+}
+
+void MainWindow::OpenSidecarShell() {
   sidecarShown_ = true;
   auto weak = get_weak();
   sidecarShell_ = urnw::sidecar::SidecarShell::Open(
-      host,
+      urnw::App().sidecarHost(),
       {.nav = HomeNav(), .content = HomeContentShell(), .notice = AccountSignInNotice(),
        .destinations = HomeContentRoot()},
       {.showDestination =
