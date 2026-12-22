@@ -39,7 +39,7 @@ struct ScreenContext {
   Route route;
   // Opens a screen over this one, or, from a section's list, in the pane beside it.
   // A destination of the app as it ships opens the same way, by its tag
-  // (Core/AppRoutes.h).
+  // (IsAppPage, Core/Navigator.h).
   std::function<void(Route)> open;
   // Follows a link into another section.
   std::function<void(Section, std::vector<Route>)> follow;
