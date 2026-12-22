@@ -407,6 +407,16 @@
          subtree, add a targeted Exclude for that specific path rather than
          reintroducing the double-"**" form.
 
+         The app's own ur.exe and ur-engine.exe are in this harvest too, when
+         build.ps1 was given them (-UrDir): plain files beside URnetwork.exe,
+         where the sdk looks. There is no service, scheduled task, Run value
+         or PATH entry for them: the app starts ur as the person signed in
+         (sidecar DESIGN.md 18.4). No daemon runs from this folder, so an
+         update or an uninstall never meets one in use: ur starts its daemon
+         from a copy in the person's %LOCALAPPDATA%\ur\app (sidecar
+         cli/app_daemon_copy.go). A daemon still at work keeps its copy and
+         ends at its idle minute.
+
          The four private app fonts are also excluded because the AppExe
          component above authors them explicitly as companion files. -->
     <ComponentGroup Id="RuntimeFiles" Directory="INSTALLFOLDER">
