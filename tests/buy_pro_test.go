@@ -169,6 +169,60 @@ func TestGuestPaysFirstWiring(t *testing.T) {
 		"sheet->Build(root,balance);sheet->conversion_->ResumeCode(codeUserAuth);")
 }
 
+// A sign-out that would lose what a guest paid for is asked about first,
+// wherever the user asks for it: the account menu and Settings, through
+// btkeysheets::RequestSignOut, and this session on the Sessions page. "Sign out
+// anyway" alone signs out; the first button adds a sign-in, and closing the
+// question leaves the user signed in.
+func TestGuestThatHasPaidIsAskedBeforeASignOut(t *testing.T) {
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	requireCryptoPayOrder(t, "MainWindow::MaySignOut",
+		cryptoPayCode(DefinitionBody(t, "MainWindow.xaml.cpp", window,
+			"winrt::Windows::Foundation::IAsyncOperation<bool> MainWindow::MaySignOut(")),
+		"if(!Balance().AsksBeforeSignOut())co_returntrue;",
+		"if(sheetOpen_)co_returnfalse;",
+		"Loc(urnw::substate::kGuestSignOutTitle)",
+		"body.Text(Loc(urnw::substate::kGuestSignOutBody));",
+		"dialog.PrimaryButtonText(Loc(urnw::substate::kGuestSignInTitle));",
+		"dialog.SecondaryButtonText(Loc(urnw::substate::kGuestSignOutAnyway));",
+		`dialog.CloseButtonText(Loc("cancel"));`,
+		"if(!Sdk().IsLoggedIn())co_returnfalse;",
+		"if(result==ContentDialogResult::Primary)self->OpenGuestSignIn();",
+		"co_returnresult==ContentDialogResult::Secondary;")
+	requireCryptoPayOrder(t, "SessionsPage::ConfirmSignOut",
+		cryptoPayCode(DefinitionBody(t, "SessionsPage.cpp", StripComments(ReadAppSource(t, "SessionsPage.cpp")),
+			"winrt::fire_and_forget SessionsPage::ConfirmSignOut(std::string sessionId) {")),
+		"if(confirmed&&current)confirmed=co_awaitself->MaySignOut();",
+		"NoteOwnSessionSignOut();",
+		"SignOut(sessionId,generation);")
+	requireCryptoPay(t, "SubscriptionBalanceStore::AsksBeforeSignOut",
+		cryptoPayCode(DefinitionBody(t, "SubscriptionBalance.cpp", StripComments(ReadAppSource(t, "SubscriptionBalance.cpp")),
+			"bool SubscriptionBalanceStore::AsksBeforeSignOut(")),
+		"returnsubscriptionState_.asksBeforeSignOut();")
+}
+
+// Under the button that buys a plan: it starts when the time already paid for
+// ends. The sdk decides by the plan and the method (BuyProPlanNoteFor), so the
+// line follows a tap on either, and a payment made since (ApplyPrices applies
+// the methods again).
+func TestPlanNoteFollowsPlanAndMethod(t *testing.T) {
+	sheets := StripComments(ReadAppSource(t, "BalanceSheets.cpp"))
+	body := func(signature string) string {
+		return cryptoPayCode(DefinitionBody(t, "BalanceSheets.cpp", sheets, signature))
+	}
+	requireCryptoPayOrder(t, "UpgradeSheet::ApplyPlanNote", body("void UpgradeSheet::ApplyPlanNote("),
+		"balance_.PlanNote(plans_.Yearly(),!cryptopay::IsCoin(methods_.Method()));",
+		"planNote_.Text(note.empty()?hstring{}:Loc(note));",
+		"planNote_.Visibility(note.empty()?Visibility::Collapsed:Visibility::Visible);")
+	requireCryptoPay(t, "UpgradeSheet::ApplyMethod", body("void UpgradeSheet::ApplyMethod("), "ApplyPlanNote();")
+	requireCryptoPay(t, "UpgradeSheet::ApplyPrices", body("void UpgradeSheet::ApplyPrices("), "ApplyMethods();")
+	requireCryptoPay(t, "the plan cards", body("void UpgradeSheet::Build("), "self->ApplyPlanNote();")
+	requireCryptoPay(t, "SubscriptionBalanceStore::PlanNote",
+		cryptoPayCode(DefinitionBody(t, "SubscriptionBalance.cpp", StripComments(ReadAppSource(t, "SubscriptionBalance.cpp")),
+			"std::string SubscriptionBalanceStore::PlanNote(")),
+		"returnsubscriptionState_.getPlanNote(yearly,card);")
+}
+
 // The words are the owner's of 2026-12-22, as approved.
 func TestBuyProWords(t *testing.T) {
 	root := RepositoryRoot(t)
@@ -182,6 +236,10 @@ func TestBuyProWords(t *testing.T) {
 		"buy_pro_change_to_yearly":      "Change to yearly",
 		"buy_pro_new_year_note":         "Your new year starts when your current time ends.",
 		"buy_pro_difference_note":       "You pay only the difference today.",
+		"buy_pro_new_plan_note":         "Your new plan starts when your current time ends.",
+		"guest_paid_sign_out_title":     "Sign out and lose what you paid for?",
+		"guest_paid_sign_out_body":      "You can't sign back in to this network yet, so you would lose what you paid for. Add a sign-in method first.",
+		"guest_paid_sign_out_anyway":    "Sign out anyway",
 		"plan_change_to_pay_today":      "To pay today: {}",
 		"plan_change_credit":            "We took off {} for the unused days of your month.",
 		"plan_change_year_ends":         "Your year ends on {0}, then renews at {1} a year.",

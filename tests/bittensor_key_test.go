@@ -538,6 +538,7 @@ func TestBittensorKeyCardLeadsAndBackUpFirst(t *testing.T) {
 	sheets := bittensorKeySources(t)["BittensorKeySheets.cpp"]
 	signOut := bittensorKeyBody(t, "BittensorKeySheets.cpp", sheets, "winrt::fire_and_forget RequestSignOut(")
 	requireBittensorKeyOrder(t, "btkeysheets::RequestSignOut", signOut,
+		"if (window && !co_await window->MaySignOut()) co_return;",
 		"if (!BittensorKeyNeedsBackup(networkId)) {", "if (signOut) signOut();", "co_return;",
 		`dialog.Title(winrt::box_value(Loc("bittensor_key_sign_out_title_2")));`,
 		`message.Text(Loc("bittensor_key_sign_out_message_2"));`,

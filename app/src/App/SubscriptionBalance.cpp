@@ -724,6 +724,26 @@ void SubscriptionBalanceStore::CloseOtherPlanNotice() {
   if (subscriptionState_) subscriptionState_.closeOtherPlanNotice();
 }
 
+std::string SubscriptionBalanceStore::PlanNote(bool yearly, bool card) const {
+  if (!subscriptionState_) return std::string();
+  try {
+    return subscriptionState_.getPlanNote(yearly, card);
+  } catch (std::exception const& e) {
+    LogWarn("balance: the plan's line did not read: {}", e.what());
+    return std::string();
+  }
+}
+
+bool SubscriptionBalanceStore::AsksBeforeSignOut() const {
+  if (!subscriptionState_) return false;
+  try {
+    return subscriptionState_.asksBeforeSignOut();
+  } catch (std::exception const& e) {
+    LogWarn("balance: the question before a sign-out did not read: {}", e.what());
+    return false;
+  }
+}
+
 void SubscriptionBalanceStore::PutOffGuestSignIn() {
   // the listener brings the state without the request (ApplySubscriptionState)
   if (subscriptionState_) subscriptionState_.putOffGuestSignIn();

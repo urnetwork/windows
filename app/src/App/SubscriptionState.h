@@ -98,6 +98,8 @@ inline constexpr std::string_view kBuyProLabelAddYear = "buy_pro_add_year";
 inline constexpr std::string_view kBuyProLabelChangeToYearly = "buy_pro_change_to_yearly";
 inline constexpr std::string_view kBuyProNoteNewYear = "buy_pro_new_year_note";
 inline constexpr std::string_view kBuyProNoteDifference = "buy_pro_difference_note";
+// under the button that buys a month by card (urnet::BuyProPlanNoteFor)
+inline constexpr std::string_view kBuyProNoteNewPlan = "buy_pro_new_plan_note";
 // A guest that has paid is asked to add a sign-in: when (urnet::
 // GuestSignInAfterPayment), and the request's words (urnet::GuestSignInTitle,
 // also its button, GuestSignInBody, GuestSignInPutOff).
@@ -105,6 +107,11 @@ inline constexpr std::string_view kGuestSignInAfterPayment = "after_payment";
 inline constexpr std::string_view kGuestSignInTitle = "add_a_sign_in_method";
 inline constexpr std::string_view kGuestSignInBody = "guest_paid_add_sign_in_body";
 inline constexpr std::string_view kGuestSignInPutOff = "not_now";
+// The question before that guest signs out (urnet::GuestSignOut*), whose first
+// button is kGuestSignInTitle.
+inline constexpr std::string_view kGuestSignOutTitle = "guest_paid_sign_out_title";
+inline constexpr std::string_view kGuestSignOutBody = "guest_paid_sign_out_body";
+inline constexpr std::string_view kGuestSignOutAnyway = "guest_paid_sign_out_anyway";
 // The status line, with {date} and, for the two "then" keys, {price}
 // (urnet::TrialStatusMessage*).
 inline constexpr std::string_view kTrialStatusThenYearly = "trial_status_then_yearly";

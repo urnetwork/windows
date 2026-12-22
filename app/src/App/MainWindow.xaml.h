@@ -816,6 +816,13 @@ struct MainWindow : MainWindowT<MainWindow> {
   // Its button: the conversion, on the code of an email or phone added before
   // whose code was never entered.
   void OpenGuestSignIn();
+  // Before a sign-out the user asks for: true when it may go on, which it may
+  // at once unless it would lose what a guest paid for
+  // (SubscriptionBalanceStore::AsksBeforeSignOut). That guest is asked, and
+  // signs out only by "Sign out anyway"; the first button adds a sign-in, and
+  // closing the question leaves them signed in. An account that was deleted, or
+  // a session another device ended, asks nothing.
+  winrt::Windows::Foundation::IAsyncOperation<bool> MaySignOut();
   // tries the request again while something else holds the window
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer guestSignInRetry_{nullptr};
   winrt::fire_and_forget ShowRedeemSheet();

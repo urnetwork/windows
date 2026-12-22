@@ -337,6 +337,12 @@ class SubscriptionBalanceStore {
   // state, now and after a restart (its closeOtherPlanNotice). Nothing signed
   // out, or while the other plan still renews.
   void CloseOtherPlanNotice();
+  // The key of the line under the button that buys a plan, "" for none: it
+  // starts when the time already paid for ends (urnet::BuyProPlanNoteFor).
+  std::string PlanNote(bool yearly, bool card) const;
+  // A sign-out would lose what a guest paid for, so the app asks first (the
+  // tracker's asksBeforeSignOut), also once the request below was put off.
+  bool AsksBeforeSignOut() const;
   // A guest that has paid put off adding a sign-in: the tracker asks again at
   // the next start (its putOffGuestSignIn). Nothing signed out.
   void PutOffGuestSignIn();

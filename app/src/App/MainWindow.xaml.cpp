@@ -3686,6 +3686,35 @@ winrt::fire_and_forget MainWindow::ShowGuestSignIn() {
   if (add) self->OpenGuestSignIn();
 }
 
+winrt::Windows::Foundation::IAsyncOperation<bool> MainWindow::MaySignOut() {
+  if (!Balance().AsksBeforeSignOut()) co_return true;
+  if (sheetOpen_) co_return false;  // one ContentDialog at a time
+  auto self = get_strong();
+  self->sheetOpen_ = true;
+  ContentDialogResult result = ContentDialogResult::None;
+  try {
+    ContentDialog dialog = urnw::rows::MakeSheet(Content().XamlRoot(), Loc(urnw::substate::kGuestSignOutTitle));
+    TextBlock body;
+    body.Text(Loc(urnw::substate::kGuestSignOutBody));
+    body.TextWrapping(TextWrapping::Wrap);
+    body.MaxWidth(440);
+    dialog.Content(body);
+    dialog.PrimaryButtonText(Loc(urnw::substate::kGuestSignInTitle));
+    dialog.SecondaryButtonText(Loc(urnw::substate::kGuestSignOutAnyway));
+    // Escape, or closed any other way: still signed in
+    dialog.CloseButtonText(Loc("cancel"));
+    dialog.DefaultButton(ContentDialogButton::Primary);
+    winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
+        dialog, L"acceptance.guest-paid-sign-out");
+    result = co_await dialog.ShowAsync();
+  } catch (...) {
+  }
+  self->sheetOpen_ = false;
+  if (!Sdk().IsLoggedIn()) co_return false;  // signed out since
+  if (result == ContentDialogResult::Primary) self->OpenGuestSignIn();
+  co_return result == ContentDialogResult::Secondary;
+}
+
 void MainWindow::OpenGuestSignIn() {
   // still a guest: nothing was added yet
   if (balance_.guest) {

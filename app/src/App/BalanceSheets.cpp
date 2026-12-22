@@ -844,6 +844,7 @@ void UpgradeSheet::Build(XamlRoot const& root) {
       self->cardRefused_ = false;
       self->balance_.ClearCardRefusal();
       self->subscribeButton_.Content(winrt::box_value(self->CtaLabel()));
+      self->ApplyPlanNote();
     }
   };
 
@@ -915,6 +916,11 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   subscribeRow.Children().Append(subscribeRing_);
   subscribeRow.Margin(Thickness{0, 4, 0, 0});
   productsPanel_.Children().Append(subscribeRow);
+
+  // when the plan starts, for someone with time left that they paid for
+  planNote_ = MakeText(hstring{}, 12, colors::MutedBrush(), true);
+  planNote_.Visibility(Visibility::Collapsed);
+  productsPanel_.Children().Append(planNote_);
 
   // a coin's fine print under its button; Card keeps today's copy alone
   cryptoFinePrint_ = MakeText(Loc("crypto_fine_print_yearly"), 12, colors::MutedBrush(), true);
@@ -1971,6 +1977,14 @@ void UpgradeSheet::ApplyMethod(std::string const& method) {
   offerLine_.SetCardTermsShown(cardTerms);
   subscribeButton_.Content(winrt::box_value(CtaLabel()));
   cryptoFinePrint_.Visibility(coin ? Visibility::Visible : Visibility::Collapsed);
+  ApplyPlanNote();
+}
+
+void UpgradeSheet::ApplyPlanNote() {
+  if (!planNote_) return;
+  const std::string note = balance_.PlanNote(plans_.Yearly(), !cryptopay::IsCoin(methods_.Method()));
+  planNote_.Text(note.empty() ? hstring{} : Loc(note));
+  planNote_.Visibility(note.empty() ? Visibility::Collapsed : Visibility::Visible);
 }
 
 void UpgradeSheet::ResetPurchaseAffordances() {

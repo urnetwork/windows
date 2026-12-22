@@ -56,10 +56,14 @@ static_assert(std::string_view(urnet::BuyProLabelAddYear) == kBuyProLabelAddYear
 static_assert(std::string_view(urnet::BuyProLabelChangeToYearly) == kBuyProLabelChangeToYearly);
 static_assert(std::string_view(urnet::BuyProNoteNewYear) == kBuyProNoteNewYear);
 static_assert(std::string_view(urnet::BuyProNoteDifference) == kBuyProNoteDifference);
+static_assert(std::string_view(urnet::BuyProNoteNewPlan) == kBuyProNoteNewPlan);
 static_assert(std::string_view(urnet::GuestSignInAfterPayment) == kGuestSignInAfterPayment);
 static_assert(std::string_view(urnet::GuestSignInTitle) == kGuestSignInTitle);
 static_assert(std::string_view(urnet::GuestSignInBody) == kGuestSignInBody);
 static_assert(std::string_view(urnet::GuestSignInPutOff) == kGuestSignInPutOff);
+static_assert(std::string_view(urnet::GuestSignOutTitle) == kGuestSignOutTitle);
+static_assert(std::string_view(urnet::GuestSignOutBody) == kGuestSignOutBody);
+static_assert(std::string_view(urnet::GuestSignOutAnyway) == kGuestSignOutAnyway);
 static_assert(std::string_view(urnet::PlanChangePhaseNone) == planchange::kPhaseNone);
 static_assert(std::string_view(urnet::PlanChangePhaseLoading) == planchange::kPhaseLoading);
 static_assert(std::string_view(urnet::PlanChangePhaseLoadFailed) == planchange::kPhaseLoadFailed);
