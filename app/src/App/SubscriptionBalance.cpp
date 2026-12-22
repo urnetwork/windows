@@ -239,7 +239,8 @@ void SubscriptionBalanceStore::SetFocused(bool focused) {
   if (resume && started_) ResumeConfirmationPolling();
 }
 
-void SubscriptionBalanceStore::StartConfirmationPolling() {
+void SubscriptionBalanceStore::StartConfirmationPolling(bool card) {
+  confirmingCard_ = card;
   if (gate_.Confirming()) return;
   StopBackground();
   // a fresh confirmation attempt: clear any previous give-up, arm a full budget
@@ -249,9 +250,9 @@ void SubscriptionBalanceStore::StartConfirmationPolling() {
   ResumeConfirmationPolling();
 }
 
-uint64_t SubscriptionBalanceStore::BeginPurchaseAttempt(bool yearly) {
+uint64_t SubscriptionBalanceStore::BeginPurchaseAttempt(bool yearly, bool card) {
   const bool hadRefusal = cardRefusals_.Has();
-  const uint64_t attempt = cardRefusals_.BeginAttempt(yearly);
+  const uint64_t attempt = cardRefusals_.BeginAttempt(yearly, card && snapshot_.isPro);
   if (hadRefusal) Publish();
   return attempt;
 }
@@ -307,6 +308,7 @@ void SubscriptionBalanceStore::ReportCardPayment(uint64_t attempt, std::string c
             case CardReportOutcome::Credited:
               // the server holds the credit: read the balance now, which also
               // takes a timed-out wait to the success page
+              cardRefusals_.Credit(attempt);
               ClearCardRefusal();
               Fetch();
               return;
@@ -322,7 +324,7 @@ void SubscriptionBalanceStore::ReportCardPayment(uint64_t attempt, std::string c
 
 void SubscriptionBalanceStore::KeepCardRefusal(uint64_t attempt, std::string const& code,
                                                PaymentRefusalText const& text) {
-  // an older attempt's, already kept, or a Pro account: nothing to show
+  // an older attempt's, already kept, or Pro by this attempt: nothing to show
   if (!cardRefusals_.Keep(attempt, code, text, snapshot_.isPro)) return;
   // Nothing of the attempt will land: its confirmation ends, without the
   // give-up's "no need to buy again", and the background poll takes over. A
@@ -618,7 +620,10 @@ void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& res
         });
       });
 
-  if (IsSupporterWithBalance()) {
+  // an account that already was Pro still waits for its card payment's credit
+  const bool awaitsCredit =
+      gate_.Confirming() && confirmingCard_ && cardRefusals_.AwaitsCredit();
+  if (IsSupporterWithBalance() && !awaitsCredit) {
     // nothing left to poll for
     StopConfirmation(/*timedOut=*/false);
     StopBackground();
@@ -977,8 +982,9 @@ bool ProEndingNotifiesFor(BalanceSnapshot const& snapshot, int64_t nowUnix) {
 
 void SubscriptionBalanceStore::Publish() {
   // Pro, by this purchase or any other: a refused card payment is never shown
-  // to it, now or after a lapse
-  if (snapshot_.isPro) cardRefusals_.Clear();
+  // to it, now or after a lapse. One that already was Pro as it paid keeps its
+  // refusal until the next attempt.
+  if (snapshot_.isPro && !cardRefusals_.AwaitsCredit()) cardRefusals_.Clear();
   if (onChange_) onChange_(snapshot_, CurrentPoll());
 }
 

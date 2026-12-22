@@ -1260,7 +1260,7 @@ void UpgradeSheet::BeginCheckout() {
   // a new attempt, numbered by the store, with its own payment sheet or
   // checkout session: a late answer about an earlier one cannot end it, and
   // a refused card's Try again is this (the store drops the kept refusal)
-  cardAttempt_ = balance_.BeginPurchaseAttempt(plans_.Yearly());
+  cardAttempt_ = balance_.BeginPurchaseAttempt(plans_.Yearly(), /*card=*/true);
   cardRefused_ = false;
   // the card's purchase, whatever an earlier invoice of this sheet was
   purchaseMethod_ = cryptopay::kMethodCard;
@@ -1401,7 +1401,7 @@ winrt::fire_and_forget UpgradeSheet::OpenPaySheet(std::string url) {
         // confirm with the server rather than inviting a second purchase
         self->waitingBodyText_.Text(Loc("checkout_interrupted_confirming"));
         self->ReportCardPayment(/*paySheet=*/true);
-        self->balance_.StartConfirmationPolling();
+        self->balance_.StartConfirmationPolling(/*card=*/true);
         self->ShowPage(Page::Waiting);
         return;
       }
@@ -1601,7 +1601,7 @@ winrt::fire_and_forget UpgradeSheet::LaunchHosted(std::string url) {
   // the browser payment is pending) and poll until the server confirms Pro
   self->waitingBodyText_.Text(Loc("checkout_opened_in_browser"));
   self->ReportCardPayment(/*paySheet=*/false);
-  self->balance_.StartConfirmationPolling();
+  self->balance_.StartConfirmationPolling(/*card=*/true);
   self->ShowPage(Page::Waiting);
 }
 
@@ -1669,7 +1669,7 @@ winrt::fire_and_forget UpgradeSheet::OpenEmbedded(std::string clientSecret) {
         // through. (ShowPage(Waiting) also tears the dead webview down.)
         self->waitingBodyText_.Text(Loc("checkout_interrupted_confirming"));
         self->ReportCardPayment(/*paySheet=*/false);
-        self->balance_.StartConfirmationPolling();
+        self->balance_.StartConfirmationPolling(/*card=*/true);
         self->ShowPage(Page::Waiting);
         return;
       }
@@ -1752,7 +1752,7 @@ void UpgradeSheet::HandleCheckoutCallback(std::string const& uri) {
     if (!sessionId.empty()) checkoutSessionId_ = sessionId;
     ReportCardPayment(/*paySheet=*/!checkoutRedirect);
     waitingBodyText_.Text(Loc("processing_payment"));
-    balance_.StartConfirmationPolling();
+    balance_.StartConfirmationPolling(/*card=*/true);
     ShowPage(Page::Waiting);
     return;
   }
@@ -1913,7 +1913,10 @@ void UpgradeSheet::OnBalance(BalanceSnapshot const& snapshot, BalancePollState c
   // a paid crypto invoice waits for Pro exactly as a finished checkout does
   const bool paidInvoice = page_ == Page::Invoice && invoicePaid_;
   if (page_ != Page::Waiting && page_ != Page::TimedOut && !paidInvoice) return;
-  if (snapshot.isPro) {
+  // A paid invoice is credited already and follows Pro. A card payment beside
+  // a plan that already ran waits for its own credit: Pro alone said "Success"
+  // at the first balance read, before anything was confirmed.
+  if (invoicePaid_ ? snapshot.isPro : poll.confirmed) {
     // A Pro-confirming snapshot wins from EITHER page: the timeout screen is
     // "we haven't heard yet", not a terminal state, and the background poll /
     // an activation refresh can still deliver the confirmation after the
@@ -1996,7 +1999,7 @@ void UpgradeSheet::BeginCryptoInvoice() {
   // a coin's purchase, resumed or new, is the newest attempt: an earlier card
   // payment's refusal is no longer the one to show
   cardRefused_ = false;
-  balance_.BeginPurchaseAttempt(/*yearly=*/true);
+  balance_.BeginPurchaseAttempt(/*yearly=*/true, /*card=*/false);
   if (ShowInvoiceInProgress()) return;
   checkingOut_ = true;
   cryptoStarting_ = true;

@@ -87,6 +87,36 @@ int main() {
     Check(keeper.Shown(false).has_value(), "still there while Free");
   }
 
+  // a free account: Pro says the payment arrived, as it always did
+  {
+    CardRefusalKeeper keeper;
+    Check(!keeper.Confirmed(false), "free is no confirmation");
+    const uint64_t attempt = keeper.BeginAttempt(true);
+    Check(!keeper.Confirmed(false) && keeper.Confirmed(true), "free before: confirmed by Pro");
+    Check(!keeper.AwaitsCredit(), "free before: Pro ends the wait");
+    keeper.Credit(attempt);
+    Check(!keeper.Confirmed(false), "credited, and the balance does not say Pro yet");
+  }
+
+  // an account that already was Pro: only this payment's credit confirms it,
+  // and its refusal is kept and shown
+  {
+    CardRefusalKeeper keeper;
+    const uint64_t first = keeper.BeginAttempt(true, /*proBefore=*/true);
+    Check(!keeper.Confirmed(true) && keeper.AwaitsCredit(), "Pro before: Pro confirms nothing");
+    keeper.Credit(first + 1);
+    keeper.Credit(0);
+    Check(!keeper.Confirmed(true), "another attempt's credit confirms nothing");
+    keeper.Credit(first);
+    Check(keeper.Confirmed(true) && !keeper.AwaitsCredit(), "its credit does");
+    const uint64_t second = keeper.BeginAttempt(true, /*proBefore=*/true);
+    Check(!keeper.Confirmed(true), "a new attempt waits for its own credit");
+    Check(keeper.Keep(second, "card_declined", kCvcLine, /*pro=*/true), "Pro before: its refusal is kept");
+    Check(keeper.Shown(/*pro=*/true).has_value(), "Pro before: and shown");
+    const uint64_t coin = keeper.BeginAttempt(true);
+    Check(keeper.Confirmed(true) && !keeper.Keep(coin, "x", kCvcLine, true), "the mark goes with the attempt");
+  }
+
   // clearing: another plan or method, a credit, Pro, a sign-out
   {
     CardRefusalKeeper keeper;
