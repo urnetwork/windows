@@ -1194,10 +1194,6 @@
     <value>Melhores correspondências</value>
     <comment>Label for a list or section showing the best matching results.</comment>
   </data>
-  <data name="best_value" xml:space="preserve">
-    <value>Melhor preço</value>
-    <comment>Gold pill on the recommended (annual) plan card.</comment>
-  </data>
   <data name="bittensor_choose_wallet" xml:space="preserve">
     <value>Escolha a sua carteira Bittensor</value>
     <comment>Title of the picker that chooses which Bittensor wallet (Talisman or TAO.com) signs.</comment>
@@ -7140,6 +7136,30 @@ enviamos para você verificar sua identidade.</value>
     <value>Outro</value>
     <comment>Used in Main/Account/Wallets/ConnectWalletSheet/ConnectWalletSheetView.swift.</comment>
   </data>
+  <data name="other_plan_cancel" xml:space="preserve">
+    <value>Cancelar o outro plano</value>
+    <comment>Button under other_plan_renews_*: opens the page where the other Pro plan (App Store, Google Play, card or Gamma) is canceled.</comment>
+  </data>
+  <data name="other_plan_renewal_off" xml:space="preserve">
+    <value>O seu pagamento com criptomoedas chegou. Desativámos a renovação do seu outro plano Pro, por isso não lhe voltará a ser cobrado.</value>
+    <comment>Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. We turned off the automatic renewal of that other plan ourselves, so nothing is left to do. 'It' is the other plan. Crypto = cryptocurrency; name no coin. Keep Pro as is.</comment>
+  </data>
+  <data name="other_plan_renews_apple" xml:space="preserve">
+    <value>Tem dois pagamentos ativos do Pro. O seu pagamento com criptomoedas chegou, mas o seu plano da App Store continua a renovar-se. Cancele-o para não voltar a ser cobrado.</value>
+    <comment>Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan was bought in the App Store and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep App Store and Pro as they are.</comment>
+  </data>
+  <data name="other_plan_renews_card" xml:space="preserve">
+    <value>Tem dois pagamentos ativos do Pro. O seu pagamento com criptomoedas chegou, mas o seu plano com cartão continua a renovar-se. Cancele-o para não voltar a ser cobrado.</value>
+    <comment>Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan is paid by bank card and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Pro as is.</comment>
+  </data>
+  <data name="other_plan_renews_gamma" xml:space="preserve">
+    <value>Tem dois pagamentos ativos do Pro. O seu pagamento com criptomoedas chegou, mas o seu plano com Gamma continua a renovar-se. Cancele-o para não voltar a ser cobrado.</value>
+    <comment>Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan is paid with Gamma, a Bittensor payment feature, and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Gamma and Pro as they are.</comment>
+  </data>
+  <data name="other_plan_renews_google" xml:space="preserve">
+    <value>Tem dois pagamentos ativos do Pro. O seu pagamento com criptomoedas chegou, mas o seu plano do Google Play continua a renovar-se. Cancele-o para não voltar a ser cobrado.</value>
+    <comment>Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan was bought in Google Play and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Google Play and Pro as they are.</comment>
+  </data>
   <data name="out_of_data_buy_data" xml:space="preserve">
     <value>Comprar dados</value>
     <comment>Button on the out-of-data screen for a Pro account (out_of_data_pro_body): opens ur.io's data packs (https://ur.io/buy-data) in the browser. Never shown in App Store or Google Play builds, which show only Redeem a data code. Same words as the browser extension's extension_buy_data. Short.</comment>
@@ -7154,7 +7174,7 @@ enviamos para você verificar sua identidade.</value>
   </data>
   <data name="out_of_data_free_body" xml:space="preserve">
     <value>O UR Pro acrescenta 10 TiB por mês, o nível de qualidade de fornecedores e perfis WireGuard, OpenVPN e SOCKS.</value>
-    <comment>Body under out_of_data_free_title: what UR Pro adds over the free plan, above the welcome offer or the regular free trial. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.</comment>
+    <comment>What UR Pro adds over the free plan. Shown as the body under out_of_data_free_title, above the welcome offer or the regular free trial, in the out-of-data notice and header. The Get Pro sheets carry their own benefits line, pro_benefits_tooltip. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.</comment>
   </data>
   <data name="out_of_data_free_title" xml:space="preserve">
     <value>Já usou os dados gratuitos de hoje</value>
@@ -7356,10 +7376,6 @@ executado em dispositivos da comunidade numa grande seleção de países.</value
   <data name="plan_price_per_year" xml:space="preserve">
     <value>{}/ano</value>
     <comment>Yearly plan card label: the store-formatted price per year.</comment>
-  </data>
-  <data name="plan_save_percent" xml:space="preserve">
-    <value>Poupe {}%</value>
-    <comment>Plan picker: the saving badge on the yearly card; the number is the whole percent saved against twelve monthly payments.</comment>
   </data>
   <data name="plan_terms_first_year_price" xml:space="preserve">
     <value>{0} no primeiro ano, depois {1}/ano. Cancele quando quiser.</value>
@@ -10253,6 +10269,22 @@ como ela deveria ser.</value>
   <data name="tap_to_refetch" xml:space="preserve">
     <value>Toque para tentar obter a localização.</value>
     <comment>Locations List</comment>
+  </data>
+  <data name="team_share_login_api_key" xml:space="preserve">
+    <value>Chave de API</value>
+    <comment>Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; item 7 of AGENTS-HANDOFF.md). The kind of login a Team member shares with their Team's members' agents, named on the grant sheet before the member grants it and beside each shared model in harness_models: an API key of the model's vendor. Untagged until the grant sheet ships on a platform.</comment>
+  </data>
+  <data name="team_share_login_consumer_subscription" xml:space="preserve">
+    <value>Assinatura individual</value>
+    <comment>Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; item 7 of AGENTS-HANDOFF.md). The kind of login a Team member shares with their Team's members' agents, named on the grant sheet before the member grants it and beside each shared model in harness_models: a personal plan of the harness's vendor, such as a Claude, ChatGPT, Grok or Google AI plan. Untagged until the grant sheet ships on a platform.</comment>
+  </data>
+  <data name="team_share_login_team_plan" xml:space="preserve">
+    <value>Plano de equipa ou empresarial</value>
+    <comment>Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; item 7 of AGENTS-HANDOFF.md). The kind of login a Team member shares with their Team's members' agents, named on the grant sheet before the member grants it and beside each shared model in harness_models: a team or business plan of the harness's vendor. Untagged until the grant sheet ships on a platform.</comment>
+  </data>
+  <data name="team_share_terms_notice" xml:space="preserve">
+    <value>Os termos do serviço aplicam-se a cada utilização deste início de sessão, e partilhar uma assinatura individual num Team pode violá-los.</value>
+    <comment>Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; CO-52's Q-HARN-17 disclosure, widened; item 7 of AGENTS-HANDOFF.md). Shown on the grant sheet, under the login's kind (team_share_login_*), before a Team member shares a connected harness's login or a model server with their Team's members' agents. The member decides; nothing is shared until they grant it. Untagged until the grant sheet ships on a platform.</comment>
   </data>
   <data name="terms_checkbox" xml:space="preserve">
     <value>Concordo com os {terms_start}Termos e Serviços{terms_end} e a {privacy_start}Política de Privacidade{privacy_end} da URnetwork</value>

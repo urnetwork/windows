@@ -1,6 +1,7 @@
 // The sdk's side of the subscription notices (SubscriptionState.h). This is
 // the one place that names the tracker's structs (urnet::SubscriptionState,
-// PaymentFailedNotice, TrialStatus, TrialReminderPlan, TrialReminder) and their
+// PaymentFailedNotice, OtherPlanNotice, TrialStatus, TrialReminderPlan,
+// TrialReminder) and their
 // fields, and it holds the store keys and actions SubscriptionState.h names to
 // the sdk's constants. Everything else in the app reads the views, so a change
 // in the generated wrapper is a change here alone.
@@ -35,6 +36,12 @@ static_assert(std::string_view(urnet::PaymentFailedMessageRenewal) == kPaymentFa
 static_assert(std::string_view(urnet::PaymentFailedActionRetry) == kPaymentFailedActionRetry);
 static_assert(std::string_view(urnet::PaymentFailedActionUpdatePayment) == kPaymentFailedActionUpdatePayment);
 static_assert(std::string_view(urnet::PaymentFailedActionPayWithCrypto) == kPaymentFailedActionPayWithCrypto);
+static_assert(std::string_view(urnet::OtherPlanMessageRenewalOff) == kOtherPlanRenewalOff);
+static_assert(std::string_view(urnet::OtherPlanMessageRenewsApple) == kOtherPlanRenewsApple);
+static_assert(std::string_view(urnet::OtherPlanMessageRenewsGoogle) == kOtherPlanRenewsGoogle);
+static_assert(std::string_view(urnet::OtherPlanMessageRenewsCard) == kOtherPlanRenewsCard);
+static_assert(std::string_view(urnet::OtherPlanMessageRenewsGamma) == kOtherPlanRenewsGamma);
+static_assert(std::string_view(urnet::OtherPlanActionCancel) == kOtherPlanActionCancel);
 static_assert(std::string_view(urnet::TrialStatusMessageThenYearly) == kTrialStatusThenYearly);
 static_assert(std::string_view(urnet::TrialStatusMessageThenMonthly) == kTrialStatusThenMonthly);
 static_assert(std::string_view(urnet::TrialStatusMessageRenews) == kTrialStatusRenews);
@@ -55,6 +62,15 @@ inline PaymentFailedView PaymentFailedFromSdk(const urnet::PaymentFailedNotice& 
   };
 }
 
+inline OtherPlanView OtherPlanFromSdk(const urnet::OtherPlanNotice& notice) {
+  return OtherPlanView{
+      .messageKey = notice.MessageKey,
+      .renewalOff = notice.RenewalOff,
+      .cancelUrl = notice.CancelUrl,
+      .cancelOnUrIo = notice.CancelOnUrIo,
+  };
+}
+
 inline TrialStatusView TrialFromSdk(const urnet::TrialStatus& trial) {
   return TrialStatusView{
       .endTimeMillis = trial.EndTimeMillis,
@@ -71,6 +87,7 @@ inline SubscriptionStateView StateFromSdk(const std::optional<urnet::Subscriptio
   SubscriptionStateView view;
   if (!state) return view;
   if (state->PaymentFailed) view.paymentFailed = PaymentFailedFromSdk(*state->PaymentFailed);
+  if (state->OtherPlan) view.otherPlan = OtherPlanFromSdk(*state->OtherPlan);
   if (state->Trial) view.trial = TrialFromSdk(*state->Trial);
   view.trialKnown = state->TrialKnown;
   return view;

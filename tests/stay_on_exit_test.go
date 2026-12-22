@@ -25,7 +25,7 @@ func TestStayOnExitIsTheSdks(t *testing.T) {
 		regexp.QuoteMeta("return providerLocations->getStayingExtenderIp();"))
 
 	sheet := StripComments(ReadAppSource(t, "ProviderLocationsSheet.cpp"))
-	row := functionBody(sheet, "Grid ProviderLocationsSheet::MakeProviderRow(")
+	row := functionBody(sheet, "Button ProviderLocationsSheet::MakeProviderRow(")
 	quitRequireSequence(t, "ProviderLocationsSheet::MakeProviderRow", row,
 		regexp.QuoteMeta("sdk_.StayOnExitOf(row.clientId)"),
 		regexp.QuoteMeta("stay.state == urnet::StayOnExitOffer"),

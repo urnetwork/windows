@@ -1194,10 +1194,6 @@
     <value>En iyi eşleşmeler</value>
     <comment>Label for a list or section showing the best matching results.</comment>
   </data>
-  <data name="best_value" xml:space="preserve">
-    <value>En avantajlı</value>
-    <comment>Gold pill on the recommended (annual) plan card.</comment>
-  </data>
   <data name="bittensor_choose_wallet" xml:space="preserve">
     <value>Bittensor cüzdanınızı seçin</value>
     <comment>Title of the picker that chooses which Bittensor wallet (Talisman or TAO.com) signs.</comment>
@@ -7141,6 +7137,30 @@ Bir ağ oluşturarak bonusunuzu alın!</value>
     <value>Diğer</value>
     <comment>Used in Main/Account/Wallets/ConnectWalletSheet/ConnectWalletSheetView.swift.</comment>
   </data>
+  <data name="other_plan_cancel" xml:space="preserve">
+    <value>Diğer planı iptal et</value>
+    <comment>Button under other_plan_renews_*: opens the page where the other Pro plan (App Store, Google Play, card or Gamma) is canceled.</comment>
+  </data>
+  <data name="other_plan_renewal_off" xml:space="preserve">
+    <value>Kripto ödemeniz ulaştı. Diğer Pro planınızın yenilenmesini kapattık, bu yüzden o plan için sizden bir daha ücret alınmayacak.</value>
+    <comment>Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. We turned off the automatic renewal of that other plan ourselves, so nothing is left to do. 'It' is the other plan. Crypto = cryptocurrency; name no coin. Keep Pro as is.</comment>
+  </data>
+  <data name="other_plan_renews_apple" xml:space="preserve">
+    <value>Pro için iki etkin ödemeniz var. Kripto ödemeniz ulaştı ancak App Store planınız hâlâ yenileniyor. Sizden tekrar ücret alınmaması için planı iptal edin.</value>
+    <comment>Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan was bought in the App Store and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep App Store and Pro as they are.</comment>
+  </data>
+  <data name="other_plan_renews_card" xml:space="preserve">
+    <value>Pro için iki etkin ödemeniz var. Kripto ödemeniz ulaştı ancak kartla ödenen planınız hâlâ yenileniyor. Sizden tekrar ücret alınmaması için planı iptal edin.</value>
+    <comment>Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan is paid by bank card and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Pro as is.</comment>
+  </data>
+  <data name="other_plan_renews_gamma" xml:space="preserve">
+    <value>Pro için iki etkin ödemeniz var. Kripto ödemeniz ulaştı ancak Gamma planınız hâlâ yenileniyor. Sizden tekrar ücret alınmaması için planı iptal edin.</value>
+    <comment>Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan is paid with Gamma, a Bittensor payment feature, and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Gamma and Pro as they are.</comment>
+  </data>
+  <data name="other_plan_renews_google" xml:space="preserve">
+    <value>Pro için iki etkin ödemeniz var. Kripto ödemeniz ulaştı ancak Google Play planınız hâlâ yenileniyor. Sizden tekrar ücret alınmaması için planı iptal edin.</value>
+    <comment>Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan was bought in Google Play and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Google Play and Pro as they are.</comment>
+  </data>
   <data name="out_of_data_buy_data" xml:space="preserve">
     <value>Veri satın al</value>
     <comment>Button on the out-of-data screen for a Pro account (out_of_data_pro_body): opens ur.io's data packs (https://ur.io/buy-data) in the browser. Never shown in App Store or Google Play builds, which show only Redeem a data code. Same words as the browser extension's extension_buy_data. Short.</comment>
@@ -7155,7 +7175,7 @@ Bir ağ oluşturarak bonusunuzu alın!</value>
   </data>
   <data name="out_of_data_free_body" xml:space="preserve">
     <value>UR Pro; ayda 10 TiB, sağlayıcıların kalite kademesini ve WireGuard, OpenVPN ve SOCKS profillerini ekler.</value>
-    <comment>Body under out_of_data_free_title: what UR Pro adds over the free plan, above the welcome offer or the regular free trial. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.</comment>
+    <comment>What UR Pro adds over the free plan. Shown as the body under out_of_data_free_title, above the welcome offer or the regular free trial, in the out-of-data notice and header. The Get Pro sheets carry their own benefits line, pro_benefits_tooltip. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.</comment>
   </data>
   <data name="out_of_data_free_title" xml:space="preserve">
     <value>Bugünkü ücretsiz verinizi kullandınız</value>
@@ -7357,10 +7377,6 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
   <data name="plan_price_per_year" xml:space="preserve">
     <value>{}/yıl</value>
     <comment>Yearly plan card label: the store-formatted price per year.</comment>
-  </data>
-  <data name="plan_save_percent" xml:space="preserve">
-    <value>%{} tasarruf</value>
-    <comment>Plan picker: the saving badge on the yearly card; the number is the whole percent saved against twelve monthly payments.</comment>
   </data>
   <data name="plan_terms_first_year_price" xml:space="preserve">
     <value>İlk yılınız için {0}, ardından {1}/yıl. İstediğiniz zaman iptal edin.</value>
@@ -10254,6 +10270,22 @@ bir internete adım atın.</value>
   <data name="tap_to_refetch" xml:space="preserve">
     <value>Konumu yeniden almayı denemek için dokunun.</value>
     <comment>Locations List</comment>
+  </data>
+  <data name="team_share_login_api_key" xml:space="preserve">
+    <value>API anahtarı</value>
+    <comment>Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; item 7 of AGENTS-HANDOFF.md). The kind of login a Team member shares with their Team's members' agents, named on the grant sheet before the member grants it and beside each shared model in harness_models: an API key of the model's vendor. Untagged until the grant sheet ships on a platform.</comment>
+  </data>
+  <data name="team_share_login_consumer_subscription" xml:space="preserve">
+    <value>Bireysel abonelik</value>
+    <comment>Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; item 7 of AGENTS-HANDOFF.md). The kind of login a Team member shares with their Team's members' agents, named on the grant sheet before the member grants it and beside each shared model in harness_models: a personal plan of the harness's vendor, such as a Claude, ChatGPT, Grok or Google AI plan. Untagged until the grant sheet ships on a platform.</comment>
+  </data>
+  <data name="team_share_login_team_plan" xml:space="preserve">
+    <value>Ekip veya işletme planı</value>
+    <comment>Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; item 7 of AGENTS-HANDOFF.md). The kind of login a Team member shares with their Team's members' agents, named on the grant sheet before the member grants it and beside each shared model in harness_models: a team or business plan of the harness's vendor. Untagged until the grant sheet ships on a platform.</comment>
+  </data>
+  <data name="team_share_terms_notice" xml:space="preserve">
+    <value>Hizmetin koşulları bu oturum açma bilgilerinin her kullanımında geçerlidir ve bireysel bir aboneliği bir Team içinde paylaşmak bu koşulları ihlal edebilir.</value>
+    <comment>Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; CO-52's Q-HARN-17 disclosure, widened; item 7 of AGENTS-HANDOFF.md). Shown on the grant sheet, under the login's kind (team_share_login_*), before a Team member shares a connected harness's login or a model server with their Team's members' agents. The member decides; nothing is shared until they grant it. Untagged until the grant sheet ships on a platform.</comment>
   </data>
   <data name="terms_checkbox" xml:space="preserve">
     <value>URnetwork'ün {terms_start}Hizmet Şartlarını{terms_end} ve {privacy_start}Gizlilik Politikasını{privacy_end} kabul ediyorum</value>

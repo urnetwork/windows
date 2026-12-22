@@ -20,6 +20,7 @@
 #include "Strings.h"  // Widen: the utf-8 sdk ids into the wide localized text
 #include "Theme.h"    // the sheet's dialog takes the app's theme
 #include "UrColors.h"
+#include "UrComponents.h"  // kit::MakeRowButton, kit::MakeRowLineButton
 
 using namespace winrt;
 using namespace winrt::Windows::Foundation;
@@ -287,7 +288,7 @@ void ProviderLocationsSheet::Render() {
 
   FrameworkElement selectedRow{nullptr};
   for (const auto& row : visible) {
-    Grid rowGrid = MakeProviderRow(row);
+    Button rowGrid = MakeProviderRow(row);
     if (row.clientId == selectedClientId_) selectedRow = rowGrid;
     list_.Children().Append(rowGrid);
   }
@@ -328,7 +329,7 @@ void ProviderLocationsSheet::Render() {
   if (globe_) globe_->SetProviders(visible, selectedClientId_);
 }
 
-Grid ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
+Button ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
   std::weak_ptr<ProviderLocationsSheet> weak = weak_from_this();
   const bool selected = row.clientId == selectedClientId_;
   const colors::ThemeColor color = RowColor(row);
@@ -343,7 +344,7 @@ Grid ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
   grid.ColumnDefinitions().Append(actionColumn);
   grid.ColumnSpacing(12);
   grid.Padding(Thickness{0, 6, 0, 6});
-  grid.Background(SolidColorBrush(kTransparent));  // hit-testable for Tapped
+  grid.Background(SolidColorBrush(kTransparent));  // hit-testable across the gaps
 
   // the dot column: a fixed-size box so the row never shifts when the selection
   // ring appears, top aligned beside the four stacked labels
@@ -391,12 +392,11 @@ Grid ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
   idText.FontFamily(FontFamily(L"Consolas"));
   idText.TextWrapping(TextWrapping::NoWrap);
   idText.TextTrimming(TextTrimming::CharacterEllipsis);
-  idText.HorizontalAlignment(HorizontalAlignment::Left);
+  Button idButton = kit::MakeRowLineButton(idText, Loc("copy_client_id"));
+  automation::AutomationProperties::SetFullDescription(idButton, H(row.clientId));
   {
     const std::string copyId = row.clientId;
-    idText.Tapped([weak, copyId](IInspectable const&, Input::TappedRoutedEventArgs const& args) {
-      // the id owns the tap; the row's select handler must not also fire
-      args.Handled(true);
+    idButton.Click([weak, copyId](IInspectable const&, RoutedEventArgs const&) {
       if (auto self = weak.lock()) self->CopyClientId(copyId);
     });
   }
@@ -412,15 +412,15 @@ Grid ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
     idRow.ColumnDefinitions().Append(idCol);
     idRow.ColumnDefinitions().Append(badgeCol);
     idRow.ColumnSpacing(6);
-    Grid::SetColumn(idText, 0);
-    idRow.Children().Append(idText);
+    Grid::SetColumn(idButton, 0);
+    idRow.Children().Append(idButton);
     FrameworkElement badge = MakeIdenticonBadge(identiconCache_, *it->second);
     ToolTipService::SetToolTip(badge, box_value(Loc("post_quantum_encryption")));
     Grid::SetColumn(badge, 1);
     idRow.Children().Append(badge);
     text.Children().Append(idRow);
   } else {
-    text.Children().Append(idText);
+    text.Children().Append(idButton);
   }
 
   const std::string place = PlaceLabel(row);
@@ -456,6 +456,9 @@ Grid ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
     TextBlock tagText = MakeText(IpFamilyLabelText(row.ipFamilyLabel), 10, colors::MutedBrush());
     tag.Child(tagText);
     ToolTipService::SetToolTip(tag, box_value(pages::Adv("ip_families", L"IP versions")));
+    // the row's name says both
+    automation::AutomationProperties::SetAccessibilityView(placeText, peers::AccessibilityView::Raw);
+    automation::AutomationProperties::SetAccessibilityView(tagText, peers::AccessibilityView::Raw);
     Grid::SetColumn(tag, 1);
     placeRow.Children().Append(tag);
     text.Children().Append(placeRow);
@@ -522,6 +525,7 @@ Grid ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
   // page-level destructive action). Top aligned rather than centered because
   // this row is four lines tall.
   Button remove = MakeSubtleButton(L"✕");
+  automation::AutomationProperties::SetName(remove, Loc("advanced_remove_provider"));
   remove.FontSize(11);
   remove.Padding(Thickness{6, 2, 6, 2});
   remove.VerticalAlignment(VerticalAlignment::Top);
@@ -535,20 +539,31 @@ Grid ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
   Grid::SetColumn(remove, 2);
   grid.Children().Append(remove);
 
+  // The row is a Button, not a Grid with Tapped: a Panel has no automation peer
+  // and no keyboard activation, so a screen reader could list the providers and
+  // never select one. Its name is the place, the address family and the
+  // selection; the row's other lines and its buttons keep their own nodes.
+  std::wstring announced{row.hasLocation && !place.empty() ? std::wstring{H(place)}
+                                                          : std::wstring{Loc("provider_location_unknown")}};
+  if (!row.ipFamilyLabel.empty()) {
+    announced += L", " + std::wstring{IpFamilyLabelText(row.ipFamilyLabel)};
+  }
+  if (selected) announced += L", " + std::wstring{Loc("selected_provider")};
+  Button rowButton = kit::MakeRowButton(grid, hstring{announced});
   {
     const std::string selectId = row.clientId;
-    grid.Tapped([weak, selectId](IInspectable const&, Input::TappedRoutedEventArgs const&) {
+    rowButton.Click([weak, selectId](IInspectable const&, RoutedEventArgs const&) {
       if (auto self = weak.lock()) self->Select(selectId);
     });
   }
-  return grid;
+  return rowButton;
 }
 
 // One extender on a provider row (EXTENDER.md K9): a small ring in the
 // extender's color, then its address, which is the extender's id on the rows,
 // in the client id's monospaced face and colors. Clicking it copies the
 // address, as the client id copies itself.
-Grid ProviderLocationsSheet::MakeExtenderLine(const ExtenderMark& extender, bool selected) {
+Button ProviderLocationsSheet::MakeExtenderLine(const ExtenderMark& extender, bool selected) {
   std::weak_ptr<ProviderLocationsSheet> weak = weak_from_this();
 
   // ring Auto, address Star, so a long v6 address ellipsizes rather than
@@ -560,9 +575,6 @@ Grid ProviderLocationsSheet::MakeExtenderLine(const ExtenderMark& extender, bool
   line.ColumnDefinitions().Append(ringColumn);
   line.ColumnDefinitions().Append(addressColumn);
   line.ColumnSpacing(6);
-  line.Margin(Thickness{0, 2, 0, 0});
-  line.HorizontalAlignment(HorizontalAlignment::Left);
-  line.Background(SolidColorBrush(kTransparent));  // hit-testable across the gap
 
   // sized as the extender panel sizes its rings: the stroke straddles the
   // geometry, so the ring is kExtenderLineRingDiameter across at K2's stroke
@@ -587,21 +599,21 @@ Grid ProviderLocationsSheet::MakeExtenderLine(const ExtenderMark& extender, bool
   // read as one element, "Extender 203.0.113.7", not as a ring and a string of
   // digits
   const std::wstring spokenAddress = Widen(extender.ip);
-  automation::AutomationProperties::SetName(
-      line, hstring{Format("extender_address_label", spokenAddress)});
+  Button lineButton =
+      kit::MakeRowLineButton(line, hstring{Format("extender_address_label", spokenAddress)});
+  lineButton.Margin(Thickness{0, 2, 0, 0});
   automation::AutomationProperties::SetAccessibilityView(ring, peers::AccessibilityView::Raw);
   automation::AutomationProperties::SetAccessibilityView(address, peers::AccessibilityView::Raw);
   // the row has no context menu, so the copy action's name is the line's
   // tooltip, as on linux and the web
-  ToolTipService::SetToolTip(line, box_value(Loc("copy_extender_address")));
+  ToolTipService::SetToolTip(lineButton, box_value(Loc("copy_extender_address")));
+  automation::AutomationProperties::SetFullDescription(lineButton, Loc("copy_extender_address"));
 
   const std::string copyIp = extender.ip;
-  line.Tapped([weak, copyIp](IInspectable const&, Input::TappedRoutedEventArgs const& args) {
-    // the line owns the tap; the row's select handler must not also fire
-    args.Handled(true);
+  lineButton.Click([weak, copyIp](IInspectable const&, RoutedEventArgs const&) {
     if (auto self = weak.lock()) self->CopyExtenderAddress(copyIp);
   });
-  return line;
+  return lineButton;
 }
 
 void ProviderLocationsSheet::Select(std::string clientId) {

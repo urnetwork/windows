@@ -558,6 +558,7 @@ class TransportSettingsSheet : public std::enable_shared_from_this<TransportSett
   // one selectable row of the mode list; mode "" is Auto
   struct ModeRowUi {
     std::string mode;
+    winrt::Microsoft::UI::Xaml::Controls::Button button{nullptr};
     winrt::Microsoft::UI::Xaml::Controls::FontIcon check{nullptr};
   };
   // one enable switch of the "Enabled under Auto" section

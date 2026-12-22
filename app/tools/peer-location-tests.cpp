@@ -393,7 +393,7 @@ int main(int argc, char** argv) {
   {
     Case("the chooser sheet's peer row connects through PeerConnectLocation");
     const std::string body =
-        DefinitionBody(ReadFile(sheetsPath), "Grid LocationChooserSheet::MakePeerRow(");
+        DefinitionBody(ReadFile(sheetsPath), "Button LocationChooserSheet::MakePeerRow(");
     Check(body.find("self->sdk_.ConnectFromRow(PeerConnectLocation<urnet::ConnectLocation>("
                     "peerCopy));") != std::string::npos,
           "MakePeerRow does not connect to PeerConnectLocation(peerCopy)");

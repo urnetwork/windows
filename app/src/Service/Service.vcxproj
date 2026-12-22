@@ -83,6 +83,7 @@
     <ClInclude Include="PacketPump.h" />
     <ClInclude Include="NetworkConfig.h" />
     <ClInclude Include="NetPolicy.h" />
+    <ClInclude Include="TunnelDnsFallback.h" />
     <ClInclude Include="EgressMonitor.h" />
     <ClInclude Include="SplitTunnelClient.h" />
     <ClInclude Include="SplitRules.h" />
