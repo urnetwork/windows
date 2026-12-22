@@ -284,6 +284,10 @@ class SubscriptionBalanceStore {
   // refusal went. `card`: a checkout; a coin's invoice says itself that it is
   // paid.
   uint64_t BeginPurchaseAttempt(bool yearly, bool card);
+  // A card attempt whose payment the server already took: the yes after a free
+  // trial that didn't start (TrialQuestion.h). `storeId` is what its purchase
+  // events end with (CardReportStoreId). The confirmation is the sheet's to start.
+  uint64_t BeginPaidAttempt(bool yearly, std::string const& storeId);
   // Reports the card payment of `attempt` by its Stripe id
   // (Api::reportStripePurchase): the payment sheet's subscription, else the
   // checkout session. A credit reads the balance now (and drops a kept
@@ -298,6 +302,12 @@ class SubscriptionBalanceStore {
   // refusal is published (BalancePollState::cardRefusal) until Try again, a
   // credit, another plan or method, Pro or a sign-out.
   void KeepCardRefusal(uint64_t attempt, std::string const& code, PaymentRefusalText const& text);
+  // The report's answer that refused `attempt`, while its refusal is kept: what
+  // the sdk asks its question from (urnet::TrialQuestionViewController::open).
+  std::optional<urnet::VerifyStorePurchaseResult> CardRefusalReport(uint64_t attempt) const {
+    return attempt != 0 && attempt == cardRefusalReportAttempt_ && cardRefusals_.Has() ? cardRefusalReport_
+                                                                                       : std::nullopt;
+  }
   // Another plan or method was picked on the sheet: the kept refusal goes.
   // Publishes when there was one.
   void ClearCardRefusal();
@@ -414,12 +424,17 @@ class SubscriptionBalanceStore {
   // (Api::stripePrices, read by urnet::stripeYearlyTrialDays) into
   // snapshot_.tier.yearlyTrialDays: asked with each balance fetch until the
   // server answers once per session (a failed call is asked again), then
-  // published when it changed. The app keeps no trial number of its own.
+  // published when it changed, with the line about that trial
+  // (urnet::stripeTrialNoteKey, snapshot_.tier.trialNoteKey). The app keeps no
+  // trial number of its own.
   void FetchStripeTrial();
   // Reads those prices again once the balance's paid_time_end changed: the
   // server gives a card year no trial while time already paid for runs, so a
   // payment changes its answer. The app never works the trial out itself.
   void ReadTrialAgainAfterAPayment(std::optional<std::string> const& paidTimeEnd);
+  // Reads those prices again: a payment came in, or a card payment was refused,
+  // after which the account may have had its one trial.
+  void ReadTrialAgain();
   void MaybeCelebrateReferrals(std::string const& code, int64_t count);
   // the session's referral controller: made by Start with the session's Api
   // (a repeated Start makes a new one), closed by Stop
@@ -518,6 +533,9 @@ class SubscriptionBalanceStore {
   // its purchase events end with (CardReportStoreId)
   uint64_t cardReportAttempt_ = 0;
   std::string cardReportStoreId_;
+  // the attempt whose report was refused last, and that answer (CardRefusalReport)
+  uint64_t cardRefusalReportAttempt_ = 0;
+  std::optional<urnet::VerifyStorePurchaseResult> cardRefusalReport_;
   // the session's subscription state tracker and its listener's subscription
   // (urnet::Sub unsubscribes when it goes); none signed out
   urnet::SubscriptionStateTracker subscriptionState_;

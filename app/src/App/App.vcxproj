@@ -598,6 +598,8 @@
     <ClInclude Include="ProductUpdatesPromptSheet.h" />
     <!-- header-only, WinRT-free: tools/plan-change-tests.cpp runs it -->
     <ClInclude Include="PlanChange.h" />
+    <!-- header-only, WinRT-free: tools/trial-question-tests.cpp runs it -->
+    <ClInclude Include="TrialQuestion.h" />
     <ClInclude Include="PlanChangeSheet.h" />
     <!-- header-only, WinRT-free: tools/client-limit-notice-tests.cpp runs it -->
     <ClInclude Include="ClientLimitNotice.h" />

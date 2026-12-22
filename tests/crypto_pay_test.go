@@ -253,7 +253,7 @@ func TestCryptoPayUpgradeSheetWiring(t *testing.T) {
 		// a coin's product is the sdk's (pro_yearly_<ticker>), Card's its plan's
 		"conststd::stringcoinProduct=cryptopay::MethodEventProduct(purchaseMethod_);",
 		"conststd::stringproduct=coinProduct.empty()?std::string(PlanProduct(yearly)):coinProduct;",
-		"constbooltrial=cryptopay::PurchaseHasTrial(purchaseMethod_,yearly);",
+		"constbooltrial=!withoutTrial_&&cryptopay::PurchaseHasTrial(purchaseMethod_,yearly);",
 		"if(coin&&0<purchasePriceUsd_)price=purchasePriceUsd_;",
 		"events.StartPurchase(store,product,", "events.SetPurchaseTerms(trial,price,currency);",
 		"events.CompletePurchase(storeId);", "events.CancelPurchase();",
@@ -860,13 +860,14 @@ func TestCryptoPayHidesTrialAndRenewalWordingForACoin(t *testing.T) {
 
 	// the trial and renewal lines are printed only on the cards the rule reaches
 	printedAt := map[string][]string{
-		`"offer_then_regular_price"`:       {"App/OfferCard.cpp", "App/Onboarding.cpp"},
-		`"offer_terms_first_year"`:         {"App/OfferCard.cpp"},
-		`"includes_free_trial_days"`:       {"App/OfferCard.cpp", "App/Onboarding.cpp"},
-		`"offer_timeline_`:                 {"App/OfferCard.cpp"},
-		`"plan_terms_yearly"`:              {"App/OfferCard.cpp"},
-		`"plan_terms_yearly_billed_today"`: {"App/OfferCard.cpp"},
-		`"plan_terms_first_year_price"`:    {"App/OfferCard.cpp"},
+		`"offer_then_regular_price"`: {"App/OfferCard.cpp", "App/Onboarding.cpp"},
+		`"offer_terms_first_year"`:   {"App/OfferCard.cpp"},
+		`"includes_free_trial_days"`: {"App/OfferCard.cpp", "App/Onboarding.cpp"},
+		`"offer_timeline_`:           {"App/OfferCard.cpp"},
+		`"plan_terms_yearly"`:        {"App/OfferCard.cpp"},
+		// and in the question after a free trial that didn't start, a card's alone
+		`"plan_terms_yearly_billed_today"`:     {"App/OfferCard.cpp", "App/TrialQuestion.h"},
+		`"plan_terms_first_year_billed_today"`: {"App/OfferCard.cpp", "App/TrialQuestion.h"},
 	}
 	for name, code := range authLinkSourceFiles(t) {
 		code = StripComments(code)

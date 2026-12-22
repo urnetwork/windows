@@ -218,6 +218,7 @@ class Onboarding : public std::enable_shared_from_this<Onboarding> {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock offerPrice_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock offerThen_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock offerTrial_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock offerTrialNote_{nullptr};
   OfferLines offerLines_;
   winrt::Microsoft::UI::Xaml::Controls::Button offerCta_{nullptr};
 

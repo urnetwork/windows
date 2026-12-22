@@ -297,6 +297,7 @@ void Onboarding::ApplyPrices() {
                          : hstring{});
   }
   offerLines_.Update(offer, tier);
+  if (offerTrialNote_) offerTrialNote_.Text(card.trialNote);
   ApplyOfferCta();
   // the payment-method rows from the same snapshot (their coins can come and
   // go with any fetch)
@@ -402,6 +403,10 @@ void Onboarding::ApplyMethod(std::string const& method) {
   if (offerTrial_) {
     offerTrial_.Visibility(cardTerms && 0 < balance_.tier.yearlyTrialDays ? Visibility::Visible
                                                                          : Visibility::Collapsed);
+  }
+  if (offerTrialNote_) {
+    offerTrialNote_.Visibility(cardTerms && !balance_.tier.trialNoteKey.empty() ? Visibility::Visible
+                                                                               : Visibility::Collapsed);
   }
   ApplyPlanCta(plans_.Yearly());
   ApplyOfferCta();
@@ -1306,6 +1311,10 @@ StackPanel Onboarding::BuildOffer() {
   auto offerLines = offerLines_.Build(/*compact=*/false);
   offerLines.Margin(Thickness{0, 12, 0, 0});
   lines.Children().Append(offerLines);
+  // one trial per account and per card, or that this account had its one
+  offerTrialNote_ = MakeText(hstring{}, 13, colors::MutedBrush(), true);
+  offerTrialNote_.Margin(Thickness{0, 4, 0, 0});
+  lines.Children().Append(offerTrialNote_);
   card.Child(lines);
   page.Children().Append(card);
 

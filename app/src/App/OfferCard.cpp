@@ -132,6 +132,7 @@ PlanCardTexts ComposePlanCardTexts(const PriceTierView& tier, const OfferView& o
   texts.yearlyTrial = 0 < tier.yearlyTrialDays
                           ? hstring{Format("includes_free_trial_days", tier.yearlyTrialDays)}
                           : hstring{};
+  texts.trialNote = tier.trialNoteKey.empty() ? hstring{} : Loc(tier.trialNoteKey);
   texts.monthlyPrice = hstring{Format("plan_price_per_month", monthly)};
   texts.monthlyLine = Loc("plan_billed_monthly_cancel_anytime");
   return texts;
@@ -222,12 +223,12 @@ void OfferLines::Update(const OfferView& offer, const PriceTierView& tier) {
   }
   if (chargeDay_) chargeDay_.Text(hstring{Format("offer_timeline_day", trialDays)});
   // the trial length selects the plural form ("1 day", "14 days"); with no
-  // trial, the first year and the renewal alone. With no offer, the yearly
+  // trial, the first year is billed today. With no offer, the yearly
   // plan's terms, as android's plan terms line says them.
   if (page.offer) {
     terms_.Text(0 < trialDays
                     ? hstring{PluralFormat("offer_terms_first_year", trialDays, trialDays, first, regular)}
-                    : hstring{Format("plan_terms_first_year_price", first, regular)});
+                    : hstring{Format("plan_terms_first_year_billed_today", first, regular)});
   } else {
     terms_.Text(0 < trialDays ? hstring{PluralFormat("plan_terms_yearly", trialDays, trialDays, first)}
                               : hstring{Format("plan_terms_yearly_billed_today", first)});

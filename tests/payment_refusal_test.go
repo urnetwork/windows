@@ -103,7 +103,7 @@ func TestFailedPaymentsSayWhetherMoneyMoved(t *testing.T) {
 		t.Errorf("BalanceSheets.cpp: %d failures before anything was paid read kPaymentNotChargedKey, want 3 (not signed in, the checkout's fallbacks used up, a crypto start that could not be asked for)", count)
 	}
 	balance := paymentRefusalCode(ReadAppSource(t, "SubscriptionBalance.cpp"))
-	if !strings.Contains(balance, "PurchaseReportRefusalFor(*result,kPaymentOutcomeUnknownKey)") {
+	if !strings.Contains(balance, "PurchaseReportRefusalFor(*result,kPaymentOutcomeUnknownKey,urnet::stripeTrialRefusalKey(result))") {
 		t.Error("SubscriptionBalance.cpp: a refused payment report doesn't read kPaymentOutcomeUnknownKey")
 	}
 	header := ReadAppSource(t, "PaymentRefusal.h")

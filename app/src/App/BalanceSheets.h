@@ -22,6 +22,7 @@
 #include "PlanPicker.h"
 #include "OfferCard.h"
 #include "SubscriptionBalance.h"
+#include "TrialQuestion.h"
 #include "FreeRefreshTicker.h"
 #include "StillWorkingLine.h"  // "Still working" under the code while a redeem runs long
 #include "CryptoInvoice.h"
@@ -130,7 +131,11 @@ class DataInfoSheet {
 // timeout page the sheet goes back to the products with the refusal and Try
 // again, which starts a new payment sheet or checkout (RefuseCard). The balance
 // store makes the report and keeps the refusal (CardPaymentReport.h), so one
-// that lands after the sheet closed shows the next time Get Pro opens.
+// that lands after the sheet closed shows the next time Get Pro opens. One whose
+// free trial didn't start (its card or its account already had one, or the way
+// to pay is no card) asks on a page of its own whether to subscribe now
+// (TrialQuestion.h): only its button pays, the amount in its words, and a yes
+// that is paid takes the success path of any card payment.
 // macOS UpgradeSubscriptionSheet parity, with the checkout leg swapped from
 // StoreKit to a Stripe session (linux UpgradeSheet parity):
 //   - embedded first: the ur.io/checkout bridge page in a WebView2, which
@@ -243,7 +248,7 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
                                             SdkHost& sdk, SubscriptionBalanceStore& balance,
                                             CryptoInvoiceStore& invoice, bool freeRefresh);
 
-  enum class Page { Products, Checkout, Waiting, Success, TimedOut, Invoice };
+  enum class Page { Products, Checkout, Waiting, Success, TimedOut, Invoice, TrialQuestion };
 
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
   void BeginCheckout();
@@ -346,6 +351,21 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   void RefuseCard(CardRefusal const& refusal);
   // The error line, to a screen reader (a live region, Build).
   void AnnounceCheckoutError();
+  // ---- a free trial that didn't start (TrialQuestion.h) ----
+  // Asks whether to subscribe now, from the refused attempt's report, on the
+  // TrialQuestion page. False, and nothing changed, when the report has no
+  // question the sdk can ask: RefuseCard's line says why then.
+  bool AskTrialQuestion(uint64_t attempt);
+  // The controller's state: the page, or what follows when the question ends. A
+  // yes that is paid waits for its plan like a finished checkout.
+  void ApplyTrialQuestion(trialquestion::TrialQuestionView view);
+  void RenderTrialQuestion();
+  void RunTrialCommand();
+  winrt::fire_and_forget OpenTrialConfirmation();
+  // The controller goes, its listener first. The sheet's closing says no before
+  // it (LeaveTrialQuestion): no answer is a no, and one on its way stays sent.
+  void EndTrialQuestion();
+  void LeaveTrialQuestion();
   void TeardownWebView();
   void ShowPage(Page page);
   void ShowCheckoutError(winrt::hstring const& message);
@@ -362,6 +382,14 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   winrt::Microsoft::UI::Xaml::Controls::StackPanel waitingPanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel successPanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel timeoutPanel_{nullptr};
+  // the question after a free trial that didn't start
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel trialPanel_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock trialTitle_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock trialText_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock trialTerms_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::ProgressRing trialRing_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button trialPayButton_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button trialNotNowButton_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock checkoutErrorText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock waitingBodyText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button subscribeButton_{nullptr};
@@ -414,6 +442,13 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   // the kept refusal this sheet dealt with (ApplyCardRefusal), so a balance
   // push that carries it again shows nothing new
   uint64_t refusalAttemptShown_ = 0;
+  // the sdk's question, while one is asked; the listener goes before its
+  // controller
+  std::optional<urnet::TrialQuestionViewController> trialQuestion_;
+  std::optional<urnet::Sub> trialQuestionSub_;
+  trialquestion::TrialQuestionView trialView_;
+  std::string trialSubscriptionId_;  // the question's, for the purchase event
+  bool withoutTrial_ = false;        // the attempt is a yes: it has no free days
   bool opened_ = false;          // the dialog is open (Opened)
   bool announceAtOpen_ = false;  // a refusal shown before the dialog opened
 

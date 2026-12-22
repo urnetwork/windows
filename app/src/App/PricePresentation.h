@@ -40,6 +40,9 @@ struct PriceTierView {
   // 0, no trial and no trial words, until they answer and when they state
   // none: the app keeps no trial number of its own.
   int64_t yearlyTrialDays = 0;
+  // The line about that trial, a store key (urnet::stripeTrialNoteKey): one per
+  // account and per card, or that this account already had its one. "" for none.
+  std::string trialNoteKey;
 };
 
 // urnet_compute_price_equivalent's answer, as the cards need it (its saving
