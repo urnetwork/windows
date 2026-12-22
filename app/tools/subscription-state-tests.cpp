@@ -163,7 +163,69 @@ void Kept() {
   Check(KeptAfterPlan(kept, empty) == kept, "a schedule of a reminder without an id changes nothing");
 }
 
+// The plan card's button for someone with Pro, and what a click opens: the sdk's
+// decision, drawn beside the plan. Get Pro is the card's own command, so the
+// quiet button is for Pro alone.
+void BuyMorePro() {
+  const BuyProView getPro{.kind = std::string(kBuyProKindGetPro), .labelKey = std::string(kBuyProLabelGetPro)};
+  const BuyProView renew{.kind = std::string(kBuyProKindAddYear),
+                         .labelKey = std::string(kBuyProLabelRenew),
+                         .noteKey = std::string(kBuyProNoteNewYear)};
+  BuyProView coinYear = renew;
+  coinYear.labelKey = std::string(kBuyProLabelAddYear);
+  coinYear.cryptoOnly = true;
+  const BuyProView change{.kind = std::string(kBuyProKindChangeToYearly),
+                          .labelKey = std::string(kBuyProLabelChangeToYearly),
+                          .noteKey = std::string(kBuyProNoteDifference)};
+  Check(ShowsBuyMorePro(renew, /*pro=*/true, /*signsInFirst=*/false), "Pro: the button shows");
+  Check(!ShowsBuyMorePro(getPro, false, false), "Free: Get Pro below, not here");
+  Check(!ShowsBuyMorePro(std::nullopt, true, false), "nothing to sell: no button");
+  Check(!ShowsBuyMorePro(renew, true, true), "a guest the server refuses: no button");
+  Check(!ShowsBuyMorePro(BuyProView{}, true, false), "no words: no button");
+  Check(BuyProActionFor(getPro) == BuyProAction::Plans, "Get Pro opens the plans");
+  Check(BuyProActionFor(renew) == BuyProAction::Plans, "Renew opens the plans");
+  Check(BuyProActionFor(coinYear) == BuyProAction::Crypto, "a year only a coin pays opens the coins");
+  Check(BuyProActionFor(change) == BuyProAction::ChangeToYearly, "a monthly plan changes to yearly");
+  Check(BuyProActionFor(std::nullopt) == BuyProAction::None, "no button opens nothing");
+}
+
 #if defined(URNW_SUBSCRIPTION_STATE_TESTS_SDK)
+// The button, a paid guest's request and the change to yearly, through the
+// generated header's conversions.
+void SdkBuyPro() {
+  const urnet::BuyProOffer offer =
+      nlohmann::json::parse(R"({"Kind": "add_year", "LabelKey": "buy_pro_add_year",
+          "NoteKey": "buy_pro_new_year_note", "CryptoOnly": true})").get<urnet::BuyProOffer>();
+  Check(BuyProFromSdk(offer) == BuyProView{.kind = "add_year",
+                                           .labelKey = "buy_pro_add_year",
+                                           .noteKey = "buy_pro_new_year_note",
+                                           .cryptoOnly = true},
+        "sdk: the button is read");
+  Check(!BuyProFromSdk(std::nullopt), "sdk: no button");
+
+  const auto asks = [](const char* json) {
+    return StateFromSdk(nlohmann::json::parse(json).get<urnet::SubscriptionState>()).asksGuestSignIn;
+  };
+  Check(asks(R"({"GuestSignIn": "after_payment"})"), "sdk: a guest that has paid is asked");
+  Check(!asks(R"({"GuestSignIn": "before_payment"})"), "sdk: before a payment the purchase asks, not the start");
+  Check(!asks(R"({"GuestSignIn": ""})"), "sdk: nothing to ask");
+
+  const urnet::PlanChangeState change = nlohmann::json::parse(R"({
+    "phase": "ready", "amount_due": {"amount_micros": 36670000, "currency": "USD"},
+    "credit": {"amount_micros": 3330000, "currency": "USD"}, "end_time_millis": 1829434800000,
+    "renew_price": {"amount_micros": 40000000, "currency": "USD"}, "confirm_url": "",
+    "message_key": "payment_failed_not_charged"
+  })").get<urnet::PlanChangeState>();
+  const urnw::planchange::PlanChangeView view = PlanChangeFromSdk(change);
+  Check(view.phase == urnw::planchange::kPhaseReady, "sdk: the phase");
+  Check(view.amountDue == urnw::planchange::Amount{36670000, "USD"}, "sdk: what is paid today");
+  Check(view.credit == urnw::planchange::Amount{3330000, "USD"}, "sdk: what was taken off");
+  Check(view.renewPrice == urnw::planchange::Amount{40000000, "USD"}, "sdk: what renews");
+  CheckEq(1829434800000, view.endTimeMillis, "sdk: when");
+  Check(view.messageKey == "payment_failed_not_charged", "sdk: what happened");
+  Check(PlanChangeFromSdk(std::nullopt).phase == urnw::planchange::kPhaseNone, "sdk: no state");
+}
+
 // The tracker's json, through the generated header's conversions and
 // SubscriptionStateSdk.h.
 void Sdk() {
@@ -251,8 +313,10 @@ void Sdk() {
 int main() {
   Actions();
   Kept();
+  BuyMorePro();
 #if defined(URNW_SUBSCRIPTION_STATE_TESTS_SDK)
   Sdk();
+  SdkBuyPro();
 #endif
   std::cout << (gCases - gFailures) << "/" << gCases << " subscription state checks passed\n";
   return gFailures == 0 ? 0 : 1;

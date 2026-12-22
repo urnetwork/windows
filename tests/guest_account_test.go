@@ -66,7 +66,8 @@ func TestGuestConversion(t *testing.T) {
 // upgrade routes and the SDK's UpgradeGuest now always fails, so nothing may
 // call it (or create guest networks). Every upgrade and create-account entry
 // for a guest converts the network in place (GuestConversionSheet: add a
-// sign-in, verify it) and never signs out, and no checkout opens for a guest.
+// sign-in, verify it) and never signs out. A guest whose payment the server
+// refuses converts before any checkout opens; one that can pay pays first.
 // Who is a guest includes the server's `guest`, since a refreshed jwt has lost
 // its GuestMode claim.
 func TestLegacyGuestAccountFlow(t *testing.T) {
@@ -180,7 +181,7 @@ func TestLegacyGuestAccountFlow(t *testing.T) {
 		"void MainWindow::OnOpenUpgrade(",
 	} {
 		body := functionBody(window, signature)
-		if !strings.Contains(body, "if (balance_.guest)") ||
+		if !strings.Contains(body, "if (SignsInFirst())") ||
 			!(strings.Contains(body, "OpenGuestConversion()") || strings.Contains(body, "DivertGuestToConversion(")) {
 			t.Errorf("%s: a guest is not diverted to the conversion", signature)
 		}

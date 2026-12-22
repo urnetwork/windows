@@ -25,6 +25,7 @@
 #include "DeviceClockMessage.h"
 #include <urnetwork_sdk.h>
 #include "GuestConversion.h"
+#include "SettingsSheets.h"  // rows::MakeSheet: the guest's sign-in request
 #include "Log.h"
 #include "OnboardingRouting.h"
 #include "NewAccountSignIn.h"  // Show recovery phrase (owner decision 10)
@@ -2425,8 +2426,11 @@ void MainWindow::OnBalanceChanged(urnw::BalanceSnapshot const& snapshot,
   // The Pro celebration, once per purchase: the store confirms the free ->
   // Pro flip after checkout (the upgrade sheet's success page reads the same
   // snapshot), and the flight plays over whatever is on screen.
-  const bool becamePro = balance_.loaded && !balance_.isPro && !balance_.guest &&
-                         snapshot.isPro && !snapshot.guest;
+  // A guest that paid first celebrates too.
+  const bool becamePro =
+      balance_.loaded && !balance_.isPro && snapshot.isPro &&
+      !urnw::GuestSignsInFirst(balance_.guest, balance_.guestCanPay) &&
+      !urnw::GuestSignsInFirst(snapshot.guest, snapshot.guestCanPay);
   const bool guestChanged = balance_.guest != snapshot.guest;
   balance_ = snapshot;
   balancePoll_ = poll;
@@ -2442,6 +2446,8 @@ void MainWindow::OnBalanceChanged(urnw::BalanceSnapshot const& snapshot,
   // ...unless a coin invoice's refund code is on screen: then once its sheet
   // closes (ReleaseProCelebration), so the buyer keeps the code first
   if (becamePro && proCelebrationHold_.PlayOnPro(ProCelebrationWaits())) LaunchProCelebration();
+  // a guest that has paid is asked to add a sign-in, after the celebration
+  OfferGuestSignIn();
 }
 
 bool MainWindow::ProCelebrationWaits() const {
@@ -2717,10 +2723,10 @@ void MainWindow::OpenAccountPlan() {
   HomeNav().SelectedItem(AccountNavItem());
 }
 
-winrt::fire_and_forget MainWindow::ShowCryptoPayment() {
-  if (balance_.guest) {  // no purchase for a guest network (ShowUpgradeSheet)
-    DivertGuestToConversion([weak = get_weak()] {
-      if (auto self = weak.get()) self->ShowCryptoPayment();
+winrt::fire_and_forget MainWindow::ShowCryptoPayment(std::string entryPoint) {
+  if (SignsInFirst()) {  // the server refuses this guest's payment (ShowUpgradeSheet)
+    DivertGuestToConversion([weak = get_weak(), entryPoint] {
+      if (auto self = weak.get()) self->ShowCryptoPayment(entryPoint);
     });
     co_return;
   }
@@ -2733,9 +2739,10 @@ winrt::fire_and_forget MainWindow::ShowCryptoPayment() {
                                                               urnw::pages::CryptoInvoice());
     // the paywall impression, once for this opening: the past due notice's
     // Pay with crypto is a payment that did not go through (the sdk's
-    // payment_failed, as apple's and android's notices send it)
+    // payment_failed, as apple's and android's notices send it), the Account
+    // button's year a Get Pro
     if (Sdk().eventsReady()) {
-      Sdk().events().PaywallShown(URNET_PAYWALL_ENTRY_POINT_PAYMENT_FAILED, "", self->balance_.offer.active);
+      Sdk().events().PaywallShown(entryPoint, "", self->balance_.offer.active);
     }
     co_await self->upgradeSheet_->Dialog().ShowAsync();
     guestSignInRequired = self->upgradeSheet_->GuestSignInRequired();
@@ -2748,8 +2755,8 @@ winrt::fire_and_forget MainWindow::ShowCryptoPayment() {
   // the server refused the invoice for a guest network the balance had not
   // reported yet: the conversion, then the products once it is done
   if (guestSignInRequired) {
-    self->DivertGuestToConversion([weak = self->get_weak()] {
-      if (auto self = weak.get()) self->ShowCryptoPayment();
+    self->DivertGuestToConversion([weak = self->get_weak(), entryPoint] {
+      if (auto self = weak.get()) self->ShowCryptoPayment(entryPoint);
     });
   }
 }
@@ -2782,7 +2789,7 @@ void MainWindow::NoteConnected() {
 // The upgrade sheet opened straight on the checkout for the plan the
 // onboarding page picked (its own products page would only ask again).
 winrt::fire_and_forget MainWindow::ShowUpgradeCheckout(bool yearly) {
-  if (balance_.guest) {  // no purchase for a guest network (ShowUpgradeSheet)
+  if (SignsInFirst()) {  // the server refuses this guest's payment (ShowUpgradeSheet)
     DivertGuestToConversion([weak = get_weak(), yearly] {
       if (auto self = weak.get()) self->ShowUpgradeCheckout(yearly);
     });
@@ -2816,7 +2823,7 @@ winrt::fire_and_forget MainWindow::ShowUpgradeCheckout(bool yearly) {
 // page picked (crypto-pay §6.3): its products page stands behind the invoice
 // for a refusal and for Pay another way.
 winrt::fire_and_forget MainWindow::ShowCryptoCheckout(std::string method) {
-  if (balance_.guest) {  // no purchase for a guest network (ShowUpgradeSheet)
+  if (SignsInFirst()) {  // the server refuses this guest's payment (ShowUpgradeSheet)
     DivertGuestToConversion([weak = get_weak(), method] {
       if (auto self = weak.get()) self->ShowCryptoCheckout(method);
     });
@@ -2850,7 +2857,7 @@ winrt::fire_and_forget MainWindow::ShowCryptoCheckout(std::string method) {
 // The Account page's "Payment in progress": the upgrade sheet on the invoice
 // the store resumed, its products page behind it.
 winrt::fire_and_forget MainWindow::ShowCryptoInvoice() {
-  if (balance_.guest) {  // no purchase for a guest network (ShowUpgradeSheet)
+  if (SignsInFirst()) {  // the server refuses this guest's payment (ShowUpgradeSheet)
     DivertGuestToConversion([weak = get_weak()] {
       if (auto self = weak.get()) self->ShowCryptoInvoice();
     });
@@ -2934,8 +2941,8 @@ void MainWindow::ApplyBalance() {
   // Pro gold (android theme/Color.kt ProGold). Android spends this colour on the
   // Pro entitlement and on nothing else, so the plan value is the ONE place on
   // these cards that may wear it — until now "Supporter" was a word in the same
-  // white as every other label, and the entitlement was invisible. The upgrade
-  // affordance beside it stays un-gilded: it is hidden for Pro accounts anyway.
+  // white as every other label, and the entitlement was invisible. The quiet
+  // button beside it, which sells Pro more, stays un-gilded.
   auto planBrush = balance_.isPro ? urnw::colors::ProGoldBrush()
                    // an unknown plan's words are a state, not a plan: muted
                    : (planUnknown && !balance_.guest) ? urnw::colors::MutedBrush()
@@ -2953,19 +2960,36 @@ void MainWindow::ApplyBalance() {
   }
   AccountPlanValueText().IsTapEnabled(balance_.isPro && !balance_.guest);
 
-  // the upgrade affordances show for a signed-in free account; a guest gets a
-  // create-account affordance on the plan cards instead (macOS AccountRootView,
-  // linux ConnectDrawer), which offers signing out to create an account
-  // (LoginPage::OpenGuestConversion)
-  const auto upgradeVisibility = urnw::planview::OffersUpgrade(planView, balance_.guest)
+  // the upgrade affordances show for every plan but Pro, one still being read
+  // or whose read failed too (PlanView.h). A guest whose payment the server
+  // refuses gets a create-account affordance in its place (macOS
+  // AccountRootView, linux ConnectDrawer), which adds a sign-in to its own
+  // network (LoginPage::OpenGuestConversion); one that pays first has both.
+  const bool signsInFirst = SignsInFirst();
+  const auto upgradeVisibility = urnw::planview::OffersUpgrade(planView, signsInFirst)
                                      ? Visibility::Visible
                                      : Visibility::Collapsed;
-  AccountUpgradeButton().Content(
-      LocBox(balance_.guest ? "create_an_account" : "upgrade"));
-  AccountUpgradeButton().Visibility(balance_.guest ? Visibility::Visible
-                                                   : upgradeVisibility);
-  // the wallet panel's checkout stays hidden for guests: an account comes first
+  AccountUpgradeButton().Content(LocBox(signsInFirst ? "create_an_account" : "upgrade"));
+  AccountUpgradeButton().Visibility(signsInFirst ? Visibility::Visible : upgradeVisibility);
+  AccountCreateAccountButton().Content(LocBox("create_an_account"));
+  AccountCreateAccountButton().Visibility(
+      balance_.guest && !signsInFirst ? Visibility::Visible : Visibility::Collapsed);
+  // the wallet panel's checkout stays hidden where an account comes first
   UpgradeButton().Visibility(upgradeVisibility);
+
+  // Someone with Pro can buy more, on this card alone (owner, 2026-12-22): the
+  // sdk's button and the line under it, in its words.
+  const bool buyMore =
+      urnw::substate::ShowsBuyMorePro(balance_.buyPro, balance_.isPro, signsInFirst);
+  if (buyMore) {
+    AccountBuyMoreProButton().Content(LocBox(balance_.buyPro->labelKey));
+    AccountBuyMoreProNote().Text(balance_.buyPro->noteKey.empty()
+                                     ? hstring{}
+                                     : Loc(balance_.buyPro->noteKey));
+  }
+  AccountBuyMoreProButton().Visibility(buyMore ? Visibility::Visible : Visibility::Collapsed);
+  AccountBuyMoreProNote().Visibility(
+      buyMore && !balance_.buyPro->noteKey.empty() ? Visibility::Visible : Visibility::Collapsed);
 
   // the Stripe customer portal only manages a Stripe subscription
   if (settings_) settings_->ApplySubscriptionStore(balance_.subscriptionStoreFamily);
@@ -3204,8 +3228,9 @@ void MainWindow::ApplyClientLimitNotice() {
 }
 
 void MainWindow::OpenNoticeUpgrade(std::string entryPoint, std::string feature) {
-  // a guest first creates a full account, then the sheet (GuestUpgradeContinuation)
-  if (balance_.guest) {
+  // a guest whose payment the server refuses first creates a full account, then
+  // the sheet (GuestUpgradeContinuation)
+  if (SignsInFirst()) {
     DivertGuestToConversion([weak = get_weak(), entryPoint, feature] {
       if (auto self = weak.get()) self->ShowUpgradeSheet(entryPoint, feature);
     });
@@ -3548,9 +3573,9 @@ winrt::fire_and_forget MainWindow::BeginServiceUninstall() {
 }
 
 void MainWindow::OnOpenUpgrade(IInspectable const&, RoutedEventArgs const&) {
-  // a guest first creates a full account (the plan card's affordance reads
-  // "Create an account" for them); checkout is for signed-in free accounts
-  if (balance_.guest) {
+  // a guest whose payment the server refuses first creates a full account (the
+  // plan card's affordance reads "Create an account" for them)
+  if (SignsInFirst()) {
     // the plan card's "Create an account": the conversion is all it asked for
     login_->OpenGuestConversion();
     return;
@@ -3563,6 +3588,122 @@ void MainWindow::OnOpenUpgrade(IInspectable const&, RoutedEventArgs const&) {
     return;
   }
   ShowUpgradeSheet(URNET_PAYWALL_ENTRY_POINT_GET_PRO, "");
+}
+
+void MainWindow::OnCreateAccount(IInspectable const&, RoutedEventArgs const&) {
+  login_->OpenGuestConversion();
+}
+
+void MainWindow::OnBuyMorePro(IInspectable const&, RoutedEventArgs const&) {
+  switch (urnw::substate::BuyProActionFor(balance_.buyPro)) {
+    case urnw::substate::BuyProAction::ChangeToYearly:
+      ShowPlanChange();
+      return;
+    case urnw::substate::BuyProAction::Crypto:
+      ShowCryptoPayment(URNET_PAYWALL_ENTRY_POINT_GET_PRO);
+      return;
+    case urnw::substate::BuyProAction::Plans:
+      ShowUpgradeSheet(URNET_PAYWALL_ENTRY_POINT_GET_PRO, "");
+      return;
+    case urnw::substate::BuyProAction::None:
+      return;
+  }
+}
+
+winrt::fire_and_forget MainWindow::ShowPlanChange() {
+  if (sheetOpen_) co_return;  // only one ContentDialog can show at a time
+  auto self = get_strong();
+  self->sheetOpen_ = true;
+  auto left = urnw::planchange::Leave::Stay;
+  try {
+    self->planChangeSheet_ = urnw::PlanChangeSheet::Create(Content().XamlRoot(), Sdk());
+    co_await self->planChangeSheet_->Dialog().ShowAsync();
+    left = self->planChangeSheet_->Left();
+  } catch (...) {
+  }
+  self->planChangeSheet_.reset();
+  self->sheetOpen_ = false;
+  // yearly now, or a payment that was sent and not answered, or one that
+  // failed: the card and its notices say which
+  Balance().Refresh();
+  Balance().RefreshSubscriptionState();
+  // no monthly card plan to change any more: the plans, as Get Pro opens them
+  if (left == urnw::planchange::Leave::OpenPlans) {
+    self->ShowUpgradeSheet(URNET_PAYWALL_ENTRY_POINT_GET_PRO, "");
+  }
+}
+
+// ---- a guest that has paid adds a sign-in (owner, 2026-12-22) ------------------
+
+void MainWindow::OfferGuestSignIn() {
+  if (!balance_.subscriptionState.asksGuestSignIn || !Sdk().IsLoggedIn()) return;
+  // out of sight: the read on the window's return asks (OnBalanceChanged)
+  if (!Visible()) return;
+  const auto content = Content();
+  if (sheetOpen_ || !pendingPaidRefundCode_.empty() || (onboarding_ && onboarding_->Visible()) ||
+      (proCelebration_ && proCelebration_->Active()) || !content || !content.XamlRoot()) {
+    // something else holds the window, the payment's own success page
+    // included: again in a moment
+    if (!guestSignInRetry_) {
+      guestSignInRetry_ = DispatcherQueue().CreateTimer();
+      guestSignInRetry_.Interval(std::chrono::seconds(1));
+      guestSignInRetry_.IsRepeating(false);
+      guestSignInRetry_.Tick([weak = get_weak()](auto const&, auto const&) {
+        if (auto self = weak.get()) self->OfferGuestSignIn();
+      });
+    }
+    guestSignInRetry_.Stop();
+    guestSignInRetry_.Start();
+    return;
+  }
+  ShowGuestSignIn();
+}
+
+winrt::fire_and_forget MainWindow::ShowGuestSignIn() {
+  if (sheetOpen_) co_return;  // OfferGuestSignIn waits for the window
+  auto self = get_strong();
+  self->sheetOpen_ = true;
+  bool add = false;
+  try {
+    ContentDialog dialog = urnw::rows::MakeSheet(Content().XamlRoot(), Loc(urnw::substate::kGuestSignInTitle));
+    TextBlock body;
+    body.Text(Loc(urnw::substate::kGuestSignInBody));
+    body.TextWrapping(TextWrapping::Wrap);
+    body.MaxWidth(440);
+    dialog.Content(body);
+    dialog.PrimaryButtonText(Loc(urnw::substate::kGuestSignInTitle));
+    dialog.CloseButtonText(Loc(urnw::substate::kGuestSignInPutOff));
+    dialog.DefaultButton(ContentDialogButton::Primary);
+    winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
+        dialog, L"acceptance.guest-paid-sign-in");
+    add = co_await dialog.ShowAsync() == ContentDialogResult::Primary;
+  } catch (...) {
+  }
+  self->sheetOpen_ = false;
+  // asked for this start, whichever way it closed: the next start asks again
+  // until there is a sign-in
+  Balance().PutOffGuestSignIn();
+  if (add) self->OpenGuestSignIn();
+}
+
+void MainWindow::OpenGuestSignIn() {
+  // still a guest: nothing was added yet
+  if (balance_.guest) {
+    login_->OpenGuestConversion();
+    return;
+  }
+  auto queue = DispatcherQueue();
+  Sdk().api().getNetworkUser([queue, weak = get_weak()](std::optional<urnet::GetNetworkUserResult> result,
+                                                        std::optional<std::string> err) {
+    // a read that failed names no address: the sheet asks for one
+    std::optional<urnet::NetworkUser> user;
+    if (!err && result && !result->error) user = result->network_user;
+    queue.TryEnqueue([weak, user = std::move(user)] {
+      auto self = weak.get();
+      if (!self || !Sdk().IsLoggedIn()) return;
+      self->login_->OpenGuestConversion({}, Balance().GuestSignInCodeUserAuth(user));
+    });
+  });
 }
 
 void MainWindow::DivertGuestToConversion(std::function<void()> checkout) {
@@ -3606,9 +3747,9 @@ bool MainWindow::OutOfDataOfferEligible() const {
 }
 
 void MainWindow::OpenOutOfDataUpsell(bool blockedConnect, bool upsellTap) {
-  // a guest first creates a full account (the offer and the trial are a full
-  // account's), then comes back here
-  if (balance_.guest) {
+  // a guest whose payment the server refuses first creates a full account, then
+  // comes back here
+  if (SignsInFirst()) {
     DivertGuestToConversion([weak = get_weak(), blockedConnect, upsellTap] {
       if (auto self = weak.get()) self->OpenOutOfDataUpsell(blockedConnect, upsellTap);
     });
@@ -3837,9 +3978,10 @@ void MainWindow::OnRetryPlan(IInspectable const&, RoutedEventArgs const&) {
 }
 
 winrt::fire_and_forget MainWindow::ShowUpgradeSheet(std::string entryPoint, std::string feature) {
-  // No purchase for a legacy guest network: whatever was bought would stay
-  // on a network with no login (every entry point lands here or checks first)
-  if (balance_.guest) {
+  // A guest pays first and adds a sign-in after (OfferGuestSignIn), once its
+  // server takes the payment. Until then it adds the sign-in first (every
+  // entry point lands here or checks first)
+  if (SignsInFirst()) {
     DivertGuestToConversion([weak = get_weak(), entryPoint, feature] {
       if (auto self = weak.get()) self->ShowUpgradeSheet(entryPoint, feature);
     });

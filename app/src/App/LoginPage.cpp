@@ -595,7 +595,8 @@ bool LoginPage::ConsumeNewNetwork() {
   return pending;
 }
 
-winrt::fire_and_forget LoginPage::OpenGuestConversion(std::function<void(bool done)> onClosed) {
+winrt::fire_and_forget LoginPage::OpenGuestConversion(std::function<void(bool done)> onClosed,
+                                                      std::string codeUserAuth) {
   if (w_.sheetOpen()) co_return;  // only one ContentDialog can show at a time
   auto self = w_.get_strong();
 
@@ -608,7 +609,8 @@ winrt::fire_and_forget LoginPage::OpenGuestConversion(std::function<void(bool do
           self->login().snackbar_->Show(Loc("sign_in_method_added_successfully"),
                                         InfoBarSeverity::Success);
         }
-      });
+      },
+      codeUserAuth);
   w_.SetSheetOpen(true);
   try {
     co_await guestConversionSheet_->Dialog().ShowAsync();

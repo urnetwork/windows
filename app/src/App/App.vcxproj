@@ -339,6 +339,9 @@
          ProductUpdatesPresentation.h, which tools/product-updates-tests.cpp
          runs on any host. -->
     <ClCompile Include="ProductUpdatesPromptSheet.cpp" />
+    <!-- Change to yearly (owner, 2026-12-22), in the same single-sheet gate:
+         what a monthly card plan pays today for a year, and the payment. -->
+    <ClCompile Include="PlanChangeSheet.cpp" />
     <ClCompile Include="OfferCard.cpp" />
     <ClCompile Include="TransferChart.cpp" />
     <ClCompile Include="TransportBar.cpp" />
@@ -580,6 +583,9 @@
     <!-- header-only, WinRT-free: tools/product-updates-tests.cpp runs it -->
     <ClInclude Include="ProductUpdatesPresentation.h" />
     <ClInclude Include="ProductUpdatesPromptSheet.h" />
+    <!-- header-only, WinRT-free: tools/plan-change-tests.cpp runs it -->
+    <ClInclude Include="PlanChange.h" />
+    <ClInclude Include="PlanChangeSheet.h" />
     <!-- header-only, WinRT-free: tools/client-limit-notice-tests.cpp runs it -->
     <ClInclude Include="ClientLimitNotice.h" />
     <!-- header-only, WinRT-free: tools/connect-pill-stack-tests.cpp runs it -->

@@ -447,7 +447,8 @@ func TestDataPlanAlertsControllerWiring(t *testing.T) {
 		"void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& result) {")
 	ProvideRequire(t, "SubscriptionBalanceStore::Apply", apply,
 		"snapshot_.offerIssued = true;",
-		"planalerts::DetailsDue(snapshot_.isPro, snapshot_.guest, detailsReadAtMillis_, NowMillis())")
+		"planalerts::DetailsDue(snapshot_.isPro, GuestSignsInFirst(snapshot_.guest, snapshot_.guestCanPay),",
+		"detailsReadAtMillis_, NowMillis())")
 	// a coin's year ends with its grace, never its paid year (owner 2026-12-15)
 	grace := DefinitionBody(t, "SubscriptionBalance.cpp", balance,
 		"std::optional<int64_t> CryptoGraceEndFor(BalanceSnapshot const& snapshot)")
@@ -461,7 +462,8 @@ func TestDataPlanAlertsControllerWiring(t *testing.T) {
 	// P8: never asked to renew before the paid term the balance names ends
 	due := DefinitionBody(t, "SubscriptionBalance.cpp", balance, "bool ProEndingDueAt(")
 	ProvideRequire(t, "ProEndingDueAt", due,
-		"planalerts::ProEndingDue(snapshot.isPro, snapshot.guest, ProEndingEnd(snapshot, nowUnix),",
+		"planalerts::ProEndingDue(snapshot.isPro, GuestSignsInFirst(snapshot.guest, snapshot.guestCanPay),",
+		"ProEndingEnd(snapshot, nowUnix),",
 		"ProEndingIsCoinYear(snapshot, nowUnix),",
 		"cryptopay::ParseRfc3339(snapshot.cryptoTerm.termEndTime), nowUnix);")
 	// P7: whose end it is decides the notification

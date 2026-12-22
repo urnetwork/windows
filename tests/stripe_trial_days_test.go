@@ -15,7 +15,8 @@ import (
 // download, reading the same server, promised none: for any account one of
 // them was wrong. The server states the trial in GET
 // /subscription/stripe/prices (yearly_trial_days) and the sdk reads it
-// (urnet::stripeYearlyTrialDays, 0 meaning no trial words). The balance store
+// (urnet::stripeYearlyTrialDaysFor, 0 meaning no trial words, also while time
+// already paid for runs: a card year is charged today then). The balance store
 // asks for it and carries it on the price tier, and every surface draws the
 // tier's trial: no trial line, a plain Subscribe and no timeline or terms
 // while it is 0. C++/WinRT can't be compiled here, so this reads the sources.
@@ -41,16 +42,22 @@ func TestBalanceStoreReadsTheServersTrial(t *testing.T) {
 		`sdk_.api().stripePrices(""`,
 		"if(generation!=generation_)return;",
 		"trialRead_=true;",
-		"constint64_ttrialDays=urnet::stripeYearlyTrialDays(result);",
-		"snapshot_.tier.yearlyTrialDays=trialDays;",
-		"Publish();")
+		"stripePrices_=result;",
+		"if(ApplyStripeTrial())Publish();")
+	// the prices are read once a session, and a payment can come after: every
+	// balance decides the trial again
+	requireCryptoPayOrder(t, "SubscriptionBalanceStore::ApplyStripeTrial", body("bool SubscriptionBalanceStore::ApplyStripeTrial("),
+		"constint64_ttrialDays=urnet::stripeYearlyTrialDaysFor(stripePrices_,balanceResult_);",
+		"snapshot_.tier.yearlyTrialDays=trialDays;")
+	requireCryptoPay(t, "SubscriptionBalanceStore::Apply", body("void SubscriptionBalanceStore::Apply("),
+		"balanceResult_=result;ApplyStripeTrial();")
 	requireCryptoPayOrder(t, "SubscriptionBalanceStore::Fetch", body("void SubscriptionBalanceStore::Fetch("),
 		"if(!sdk_.IsLoggedIn())return;",
 		"constuint64_tread=readGate_.Begin();if(read==0)return;",
 		"FetchStripeTrial();",
 		"sdk_.api().subscriptionBalanceForStorefront(")
 	for _, signature := range []string{"void SubscriptionBalanceStore::Start(", "void SubscriptionBalanceStore::Stop("} {
-		requireCryptoPay(t, signature, body(signature), "trialLoading_=false;trialRead_=false;")
+		requireCryptoPay(t, signature, body(signature), "trialLoading_=false;trialRead_=false;stripePrices_.reset();balanceResult_.reset();")
 	}
 }
 

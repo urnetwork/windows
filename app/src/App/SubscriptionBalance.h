@@ -89,6 +89,12 @@ struct BalanceSnapshot {
   // A gift gives way to another store that is still active (PlanStoreFamily).
   std::string subscriptionStoreFamily;
   bool guest = false;
+  // the server takes a guest's payment (guest_can_pay), so a guest pays first
+  // (GuestConversion.h GuestSignsInFirst); false from an older server
+  bool guestCanPay = false;
+  // The plan card's button that sells Pro (SubscriptionState.h), the sdk's for
+  // the plan above; nullopt for none. Read again at every publish.
+  std::optional<substate::BuyProView> buyPro;
   bool loaded = false;  // at least one successful fetch this session
   int64_t fetchedAtMillis = 0;  // steady clock, the last successful fetch
   // The plan response's price tier (standard/regional, from the storefront
@@ -331,6 +337,13 @@ class SubscriptionBalanceStore {
   // state, now and after a restart (its closeOtherPlanNotice). Nothing signed
   // out, or while the other plan still renews.
   void CloseOtherPlanNotice();
+  // A guest that has paid put off adding a sign-in: the tracker asks again at
+  // the next start (its putOffGuestSignIn). Nothing signed out.
+  void PutOffGuestSignIn();
+  // The email or phone of `user` whose code completes the sign-in, "" for
+  // none: added after the payment, its code never entered (the tracker's
+  // getGuestSignInCodeUserAuth).
+  std::string GuestSignInCodeUserAuth(std::optional<urnet::NetworkUser> const& user) const;
   // The tracker's plan for the trial reminder now (its trialReminderPlan):
   // `enabled` is Settings' switch, `scheduledReminderId` the id scheduled
   // last ("" for none). It leaves the reminder as it is (none) while the trial
@@ -397,6 +410,9 @@ class SubscriptionBalanceStore {
   // server answers once per session (a failed call is asked again), then
   // published when it changed. The app keeps no trial number of its own.
   void FetchStripeTrial();
+  // snapshot_.tier.yearlyTrialDays from the prices and the balance read last
+  // (urnet::stripeYearlyTrialDaysFor); whether it changed
+  bool ApplyStripeTrial();
   void MaybeCelebrateReferrals(std::string const& code, int64_t count);
   // the session's referral controller: made by Start with the session's Api
   // (a repeated Start makes a new one), closed by Stop
@@ -431,6 +447,8 @@ class SubscriptionBalanceStore {
   // snapshot_.planView, snapshot_.isPro and snapshot_.lastReadFailed as
   // proTracker_ decides them now; whether any changed
   bool SyncPlan();
+  // the tracker's button that sells Pro for the plan proTracker_ shows
+  std::optional<substate::BuyProView> ReadBuyPro() const;
   void Publish();
   // a fetch settled: run the FetchThen waiters
   void Settle();
@@ -477,6 +495,9 @@ class SubscriptionBalanceStore {
   bool confirmingCard_ = false;  // StartConfirmationPolling's card
   bool trialLoading_ = false;  // FetchStripeTrial in flight
   bool trialRead_ = false;     // the server answered this session's FetchStripeTrial
+  // that answer, and the last balance: what ApplyStripeTrial decides from
+  std::optional<urnet::StripePricesResult> stripePrices_;
+  std::optional<urnet::SubscriptionBalanceResult> balanceResult_;
   bool detailsLoading_ = false;  // FetchSubscriptionDetails in flight
   // steady clock, when this session's details read last answered
   std::optional<int64_t> detailsReadAtMillis_;

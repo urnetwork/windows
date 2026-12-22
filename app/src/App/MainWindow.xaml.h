@@ -31,6 +31,7 @@
 #include "Onboarding.h"
 #include "ProCelebration.h"
 #include "ProFeaturesNotice.h"
+#include "PlanChangeSheet.h"
 #include "ProductUpdatesPromptSheet.h"
 #include "Protocol.h"
 #include "ReferralsPage.h"
@@ -399,6 +400,13 @@ struct MainWindow : MainWindowT<MainWindow> {
   // upgrade (hosted checkout) + redeem, as ContentDialogs
   void OnOpenUpgrade(winrt::Windows::Foundation::IInspectable const&,
                      winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  // the quiet button beside the plan of someone with Pro: one more year, or a
+  // monthly plan changed to yearly (SubscriptionState.h BuyProActionFor)
+  void OnBuyMorePro(winrt::Windows::Foundation::IInspectable const&,
+                    winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  // a guest's "Create an account": the in-place conversion alone
+  void OnCreateAccount(winrt::Windows::Foundation::IInspectable const&,
+                       winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnOpenRedeem(winrt::Windows::Foundation::IInspectable const&,
                     winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   // "About your data" (DataInfoSheet), from the Account usage card's info button
@@ -568,7 +576,8 @@ struct MainWindow : MainWindowT<MainWindow> {
   // on the yearly plan with a coin selected (UpgradeSheet::CreateForCrypto),
   // nothing started until its button. Public: SettingsPage, which builds the
   // notice, invokes it.
-  winrt::fire_and_forget ShowCryptoPayment();
+  winrt::fire_and_forget ShowCryptoPayment(
+      std::string entryPoint = URNET_PAYWALL_ENTRY_POINT_PAYMENT_FAILED);
   // ---- the in-app re-engagement's welcome back (WelcomeBackSheet.h) ----
   // The welcome back at this start: the sdk is asked (GetWelcomeBack) and its
   // sheet shown when it has one. False when it could not ask yet (signed out,
@@ -789,6 +798,26 @@ struct MainWindow : MainWindowT<MainWindow> {
   // (GuestUpgradeContinuation).
   void DivertGuestToConversion(std::function<void()> checkout);
   urnw::GuestUpgradeContinuation guestUpgrade_;
+  // This network adds a sign-in before it pays: a guest whose payment the
+  // server refuses (GuestConversion.h). Every other guest pays first.
+  bool SignsInFirst() const {
+    return urnw::GuestSignsInFirst(balance_.guest, balance_.guestCanPay);
+  }
+  // Change to yearly (PlanChangeSheet.h), in the single-sheet gate. The
+  // balance is read again once it has closed.
+  winrt::fire_and_forget ShowPlanChange();
+  std::shared_ptr<urnw::PlanChangeSheet> planChangeSheet_;
+  // A guest that has paid is asked to add a sign-in: right after the payment
+  // and at every start until one is added (the sdk's request, in
+  // subscriptionState.asksGuestSignIn). As soon as no other sheet, no
+  // onboarding and no celebration holds the window.
+  void OfferGuestSignIn();
+  winrt::fire_and_forget ShowGuestSignIn();
+  // Its button: the conversion, on the code of an email or phone added before
+  // whose code was never entered.
+  void OpenGuestSignIn();
+  // tries the request again while something else holds the window
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer guestSignInRetry_{nullptr};
   winrt::fire_and_forget ShowRedeemSheet();
   winrt::fire_and_forget ShowDataInfoSheet();
   // ---- the in-app re-engagement's welcome back (WelcomeBackSheet.h) ----

@@ -118,7 +118,10 @@ class LoginPage {
   // abandon the network for good (it has no login to come back to).
   // `onClosed(done)` runs once the sheet has closed (done: the sign-in was
   // added and verified), so a purchase entry can continue to its checkout.
-  winrt::fire_and_forget OpenGuestConversion(std::function<void(bool done)> onClosed = {});
+  // `codeUserAuth`: a sign-in added before whose code was never entered; the
+  // sheet opens on that code.
+  winrt::fire_and_forget OpenGuestConversion(std::function<void(bool done)> onClosed = {},
+                                             std::string codeUserAuth = {});
 
   // Sign in with a one-time auth code, exactly as if it had been typed into
   // the auth-code sheet and Sign in pressed. Shared by that sheet (OnUseCode)

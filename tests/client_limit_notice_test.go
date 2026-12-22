@@ -259,9 +259,9 @@ func TestClientLimitNoticeWindowWiring(t *testing.T) {
 	upgrade = upgrade[:strings.Index(upgrade, "});")]
 	ProvideRequire(t, "the notice's Get Pro", upgrade,
 		"self->OpenNoticeUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_CLIENT_LIMIT);")
-	// a guest converts first and then gets the sheet; anyone else gets it at once
+	// a guest the server refuses converts first and then gets the sheet; anyone else gets it at once
 	flow := DefinitionBody(t, "MainWindow.xaml.cpp", source, "void MainWindow::OpenNoticeUpgrade(std::string entryPoint, std::string feature) {")
-	ProvideRequireOrder(t, "OpenNoticeUpgrade", flow, "if (balance_.guest) {", "DivertGuestToConversion(")
+	ProvideRequireOrder(t, "OpenNoticeUpgrade", flow, "if (SignsInFirst()) {", "DivertGuestToConversion(")
 	ProvideRequireOrder(t, "OpenNoticeUpgrade", flow, "DivertGuestToConversion(", "self->ShowUpgradeSheet(entryPoint, feature);")
 	ProvideRequireOrder(t, "OpenNoticeUpgrade", flow, "return;", "ShowUpgradeSheet(entryPoint, feature);\n}")
 

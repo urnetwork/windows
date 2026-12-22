@@ -111,7 +111,7 @@ func TestGetProSheetSaysWhatProAdds(t *testing.T) {
 // The funnel's entry points (sdk client_events_paywall.go): each surface that
 // opens the Get Pro sheet names where it was opened from. The past due
 // notice's Pay with crypto is payment_failed, as apple's and android's notices
-// send it; the device list's Get Pro is its Pro features notice's, so it is a
+// send it, and the Account button's year in a coin a get_pro; the device list's Get Pro is its Pro features notice's, so it is a
 // proxy_protocol gate, not the client limit.
 func TestPaywallEntryPointsFollowTheSchema(t *testing.T) {
 	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
@@ -119,8 +119,11 @@ func TestPaywallEntryPointsFollowTheSchema(t *testing.T) {
 		"winrt::fire_and_forget MainWindow::ShowCryptoPayment("))
 	requireCryptoPayOrder(t, "MainWindow::ShowCryptoPayment", crypto,
 		"urnw::UpgradeSheet::CreateForCrypto(",
-		`if(Sdk().eventsReady()){Sdk().events().PaywallShown(URNET_PAYWALL_ENTRY_POINT_PAYMENT_FAILED,"",self->balance_.offer.active);}`,
+		`if(Sdk().eventsReady()){Sdk().events().PaywallShown(entryPoint,"",self->balance_.offer.active);}`,
 		"co_awaitself->upgradeSheet_->Dialog().ShowAsync();")
+
+	requireCryptoPay(t, "MainWindow.xaml.h", cryptoPayCode(ReadAppSource(t, "MainWindow.xaml.h")),
+		"ShowCryptoPayment(std::stringentryPoint=URNET_PAYWALL_ENTRY_POINT_PAYMENT_FAILED);")
 
 	code := cryptoPayCode(window)
 	requireCryptoPayOrder(t, "MainWindow client limit notice", code,

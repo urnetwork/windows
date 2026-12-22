@@ -345,7 +345,8 @@ func TestCryptoPayViewsWiring(t *testing.T) {
 	requireCryptoPay(t, "CryptoInvoicePanel::ShowCopied", body("void CryptoInvoicePanel::ShowCopied("),
 		`Loc("crypto_invoice_copied")`, "state.copiedTimer.Start();")
 	requireCryptoPay(t, "CryptoAccountRows::ApplyBalance", body("void CryptoAccountRows::ApplyBalance("),
-		"constboolnotice=!balance.guest&&cryptopay::TermNoticeDue(balance.cryptoTerm);",
+		"constboolbuys=!GuestSignsInFirst(balance.guest,balance.guestCanPay);",
+		"constboolnotice=buys&&cryptopay::TermNoticeDue(balance.cryptoTerm);",
 		`Format("crypto_term_ended_notice",date)`,
 		"cryptopay::DoesNotRenewShows(balance.subscriptionStoreFamily,notice)")
 	requireCryptoPayOrder(t, "CryptoAccountRows::ApplyInvoice", body("void CryptoAccountRows::ApplyInvoice("),
@@ -736,7 +737,7 @@ func TestCryptoPayAppAndWindowWiring(t *testing.T) {
 		"winrt::fire_and_forget MainWindow::ShowCryptoInvoice(",
 	} {
 		show := DefinitionBody(t, "MainWindow.xaml.cpp", window, signature)
-		if !strings.Contains(show, "if (balance_.guest)") || !strings.Contains(show, "DivertGuestToConversion(") {
+		if !strings.Contains(show, "if (SignsInFirst())") || !strings.Contains(show, "DivertGuestToConversion(") {
 			t.Errorf("%s: a guest is not diverted to the conversion", signature)
 		}
 		asked := strings.Index(show, "guestSignInRequired = self->upgradeSheet_->GuestSignInRequired();")

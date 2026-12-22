@@ -470,12 +470,15 @@ class WalletDisconnectSheet : public std::enable_shared_from_this<WalletDisconne
 // network and verifies it with the emailed code. The network, its plan and its
 // balance stay; nothing signs out (a guest network has no login to come back
 // to). Two pages in one dialog: the sign-in fields (Add), then the code
-// (Verify, Resend). Settings' AddAuthSheet runs the same flow.
+// (Verify, Resend). Settings' AddAuthSheet runs the same flow. `codeUserAuth`
+// is an email or phone added before, whose code was never entered: the sheet
+// opens on that code (GuestConversion::ResumeCode).
 class GuestConversionSheet : public std::enable_shared_from_this<GuestConversionSheet> {
  public:
   static std::shared_ptr<GuestConversionSheet> Create(
       winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk,
-      SubscriptionBalanceStore& balance, std::function<void()> onDone);
+      SubscriptionBalanceStore& balance, std::function<void()> onDone,
+      std::string const& codeUserAuth = {});
   ~GuestConversionSheet();
 
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog Dialog() const { return dialog_; }

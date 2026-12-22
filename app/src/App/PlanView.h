@@ -4,7 +4,8 @@
 // stored jwt's claim before it answers). Until the server answers the plan is
 // unknown, and the card says so instead of "Free": Loading while the first
 // balance read is on its way, Something went wrong with Try again once a read
-// failed. Only a plan the server said is Free offers the upgrade. In December
+// failed. Every plan but Pro offers the upgrade, one still being read or whose
+// read failed too: buying never waits for a read (owner, 2026-12-22). In December
 // 2025 the balance read failed under database load and the apps showed paying
 // networks Free with the upgrade (support inbox 4074). The balance figures
 // under the plan follow the same decision (FigureFor).
@@ -66,10 +67,14 @@ constexpr bool OffersRetry(PlanView planView, bool guest) {
   return !guest && planView == PlanView::Failed;
 }
 
-// The plan card's Upgrade and the wallet's checkout: a signed-in account the
-// server said is Free. Never while the plan is unknown.
-constexpr bool OffersUpgrade(PlanView planView, bool guest) {
-  return !guest && planView == PlanView::Free;
+// The plan card's Get Pro and the wallet's checkout: every plan but Pro, also
+// while the plan is unknown, since a slow or failed read never keeps anyone
+// from paying (owner, 2026-12-22). `signsInFirst`: a guest whose payment the
+// server refuses (GuestConversion.h GuestSignsInFirst) creates an account
+// first. What someone with Pro can buy is the sdk's quiet button beside the
+// plan (SubscriptionState.h ShowsBuyMorePro), on the Account plan card alone.
+constexpr bool OffersUpgrade(PlanView planView, bool signsInFirst) {
+  return !signsInFirst && planView != PlanView::Pro;
 }
 
 // Under the usage bar, rows carry the figures: the daily balance, then Used,
