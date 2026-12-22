@@ -766,6 +766,19 @@
   <!-- The sidecar's screens (Sidecar/, closed as the app ships). Its own groups, one
        for each area, so that work on two areas never meets in one list: a new
        file goes at the end of its area's. -->
+  <ItemGroup Label="Sidecar Core">
+    <!-- header-only and WinRT-free: tools/sidecar-core-tests.cpp runs them -->
+    <ClInclude Include="Sidecar\Core\Connection.h" />
+    <ClInclude Include="Sidecar\Core\ControllerHolder.h" />
+    <ClInclude Include="Sidecar\Core\Gate.h" />
+    <ClInclude Include="Sidecar\Core\KeyedViews.h" />
+    <ClInclude Include="Sidecar\Core\ListWindow.h" />
+    <ClInclude Include="Sidecar\Core\Navigator.h" />
+    <ClInclude Include="Sidecar\Core\Posting.h" />
+    <ClInclude Include="Sidecar\Core\ReadState.h" />
+    <ClInclude Include="Sidecar\Core\StateWords.h" />
+    <ClInclude Include="Sidecar\Core\Strand.h" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Common\Common.vcxproj">

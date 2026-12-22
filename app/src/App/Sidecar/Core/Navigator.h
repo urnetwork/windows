@@ -1,0 +1,206 @@
+// Where the person is in the five-section shell: which section, which screens
+// are open on top of its first one, and how many panes the window has room for.
+// Navigation is the platform's own part of a screen (plan/VIEW-CONTROLLERS.md);
+// what a screen shows, and which sections and badges there are, is the sdk's.
+//
+// Burner, Bot and Account are a list with the chosen row beside it where there is
+// room; a narrower window shows one of the two, and Back returns to the list.
+// Resizing between them loses nothing: the open screens stay open. Each section
+// keeps its own screens while another is on show.
+//
+// Pure and header-only: tools/sidecar-core-tests.cpp runs it on any host.
+//
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <array>
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+namespace urnw::sidecar {
+
+enum class Section { Connect, Burner, Bot, Support, Account };
+
+// DESIGN-UI.md's order, with Leaderboard under Account (Q-UI-17).
+inline constexpr std::array<Section, 5> kSections{Section::Connect, Section::Burner, Section::Bot,
+                                                  Section::Support, Section::Account};
+
+struct SectionInfo {
+  // the shell's id, and the item's tag and automation id
+  std::string_view id;
+  const char* titleKey;
+  // Segoe Fluent Icons
+  wchar_t glyph;
+  // its first screen's id: the list, where it has one
+  std::string_view first;
+  // a list with its detail beside it where there is room
+  bool listDetail;
+  // what stands beside the list while nothing is chosen, "" for nothing
+  std::string_view rest;
+};
+
+inline SectionInfo InfoFor(Section section) {
+  switch (section) {
+    case Section::Connect:
+      return {"connect", "connect", L'\xE80F', "C1", false, ""};
+    case Section::Burner:
+      return {"burner", "tab_burner", L'\xE715', "B1", true, ""};
+    case Section::Bot:
+      return {"bot", "tab_bot", L'\xE99A', "T1", true, ""};
+    case Section::Support:
+      return {"support", "support", L'\xE8F2', "S1", false, ""};
+    case Section::Account:
+      break;
+  }
+  return {"account", "account", L'\xE77B', "A1", true, "account"};
+}
+
+inline std::optional<Section> SectionOf(std::string_view id) {
+  for (const Section section : kSections) {
+    if (InfoFor(section).id == id) return section;
+  }
+  return std::nullopt;
+}
+
+// The room a list and its detail take side by side.
+struct PaneSettings {
+  // in device independent pixels
+  double listWidth = 0;
+  // the narrowest the app's own pages are made for
+  double detailMinWidth = 0;
+};
+
+inline PaneSettings DefaultPaneSettings() { return {.listWidth = 280, .detailMinWidth = 400}; }
+
+// `width` is the content's, beside the navigation pane.
+inline bool HasTwoPanes(double width, const PaneSettings& settings) {
+  return settings.listWidth + settings.detailMinWidth <= width;
+}
+
+// The destinations of the app as it ships, by their tags. In the shell each is a
+// route like any other: Connect the first section's own, the rest under Account.
+inline bool IsAppPage(std::string_view id) {
+  for (const std::string_view tag :
+       {"connect", "network", "wallet", "account", "settings", "support", "developer"}) {
+    if (tag == id) return true;
+  }
+  return false;
+}
+
+// A screen by its DESIGN-UI.md id, and what it is of: an address, an agent, a
+// device.
+struct Route {
+  std::string screen;
+  std::string argument;
+
+  bool operator==(const Route&) const = default;
+};
+
+// What the shell draws now.
+struct Panes {
+  Section section = Section::Connect;
+  // the section's first screen
+  bool showsFirst = true;
+  // the open screen, beside the first or in its place; none where nothing is chosen
+  std::optional<Route> detail;
+  // a pane stands ready for the detail
+  bool hasDetailPane = false;
+  bool canGoBack = false;
+
+  bool operator==(const Panes&) const = default;
+};
+
+class Navigator {
+ public:
+  Section section() const { return section_; }
+
+  void SetTwoPanes(bool twoPanes) { twoPanes_ = twoPanes; }
+
+  // A press on a section. Another one is shown as it was left; the one on show
+  // returns to its first screen.
+  void Select(Section section) {
+    if (section == section_) StackOf(section).clear();
+    section_ = section;
+  }
+
+  // A row of the section's first screen: its screen takes the place of whatever
+  // was open.
+  void OpenFromFirst(Route route) {
+    StackOf(section_) = {std::move(route)};
+  }
+
+  // A screen opened from another, in the same section.
+  void Open(Route route) {
+    std::vector<Route>& stack = StackOf(section_);
+    if (!stack.empty() && stack.back() == route) return;
+    stack.push_back(std::move(route));
+  }
+
+  // A link from outside the section: the tray, a notification, another section.
+  // Back leads to the section's first screen.
+  void Follow(Section section, std::vector<Route> routes) {
+    section_ = section;
+    StackOf(section) = std::move(routes);
+  }
+
+  // A destination of the app as it ships, opened by its own code.
+  void FollowAppPage(Route route) {
+    if (route.screen == "connect") {
+      Follow(Section::Connect, {});
+    } else {
+      Follow(Section::Account, {std::move(route)});
+    }
+  }
+
+  // Closes the open screen and says which it was, so its row takes the focus
+  // back. Nothing where Back has nowhere to go.
+  std::optional<Route> Back() {
+    if (!Current().canGoBack) return std::nullopt;
+    std::vector<Route>& stack = StackOf(section_);
+    Route closed = std::move(stack.back());
+    stack.pop_back();
+    return closed;
+  }
+
+  // The screens open in a section over its first, the last on show.
+  const std::vector<Route>& Opened(Section section) const { return stacks_[Index(section)]; }
+
+  // Another person, or nobody: every section starts at its first screen.
+  void Reset() {
+    for (std::vector<Route>& stack : stacks_) stack.clear();
+    section_ = Section::Connect;
+  }
+
+  Panes Current() const {
+    const std::vector<Route>& stack = stacks_[Index(section_)];
+    const SectionInfo info = InfoFor(section_);
+    Panes panes;
+    panes.section = section_;
+    if (!stack.empty()) panes.detail = stack.back();
+    if (info.listDetail && twoPanes_) {
+      panes.hasDetailPane = true;
+      if (!panes.detail && !info.rest.empty()) panes.detail = Route{std::string(info.rest), ""};
+      // the row beside it is its way back
+      panes.canGoBack = 1 < stack.size();
+      return panes;
+    }
+    panes.showsFirst = stack.empty();
+    panes.canGoBack = !stack.empty();
+    return panes;
+  }
+
+ private:
+  static size_t Index(Section section) { return static_cast<size_t>(section); }
+  std::vector<Route>& StackOf(Section section) { return stacks_[Index(section)]; }
+
+  Section section_ = Section::Connect;
+  bool twoPanes_ = false;
+  // the screens open over each section's first, the last on show
+  std::array<std::vector<Route>, kSections.size()> stacks_;
+};
+
+}  // namespace urnw::sidecar

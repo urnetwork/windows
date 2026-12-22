@@ -1,0 +1,1077 @@
+// Executable spec for the platform-neutral half of the sidecar's screens
+// (App/Sidecar/Core): the words for each state, the one connection to the
+// sidecar, the threads and strands the sdk's calls run on, the holder of an sdk
+// view controller, the arithmetic of a windowed list and the five-section
+// navigation. The WinUI half cannot be built off Windows; this is every decision
+// it makes before it touches a XAML object, run on the headers the app compiles.
+//
+//   c++ -std=c++20 -Wall -Wextra -Werror -I ../src/App sidecar-core-tests.cpp -o /tmp/t && /tmp/t
+//
+// Nothing here sleeps: the UI thread is a queue the spec turns by hand, and a
+// thread is waited for at a latch.
+//
+// SPDX-License-Identifier: MPL-2.0
+
+#include <atomic>
+#include <deque>
+#include <functional>
+#include <iostream>
+#include <latch>
+#include <map>
+#include <memory>
+#include <optional>
+#include <stdexcept>
+#include <string>
+#include <thread>
+#include <utility>
+#include <vector>
+
+#include "Sidecar/Core/Connection.h"
+#include "Sidecar/Core/ControllerHolder.h"
+#include "Sidecar/Core/Gate.h"
+#include "Sidecar/Core/KeyedViews.h"
+#include "Sidecar/Core/ListWindow.h"
+#include "Sidecar/Core/Navigator.h"
+#include "Sidecar/Core/Posting.h"
+#include "Sidecar/Core/ReadState.h"
+#include "Sidecar/Core/StateWords.h"
+#include "Sidecar/Core/Strand.h"
+
+namespace {
+
+using namespace urnw::sidecar;
+
+int gFailures = 0;
+int gChecks = 0;
+
+void Check(bool condition, const std::string& what) {
+  ++gChecks;
+  if (!condition) {
+    ++gFailures;
+    std::cout << "  FAIL " << what << "\n";
+  }
+}
+
+// A thread the spec turns by hand.
+struct Turned {
+  std::shared_ptr<std::deque<Task>> tasks = std::make_shared<std::deque<Task>>();
+  std::shared_ptr<bool> taking = std::make_shared<bool>(true);
+
+  Post Poster() const {
+    return [tasks = tasks, taking = taking](Task task) {
+      if (!*taking) return false;
+      tasks->push_back(std::move(task));
+      return true;
+    };
+  }
+  bool Once() {
+    if (tasks->empty()) return false;
+    Task task = std::move(tasks->front());
+    tasks->pop_front();
+    task();
+    return true;
+  }
+  int Turn() {
+    int count = 0;
+    while (Once()) ++count;
+    return count;
+  }
+};
+
+// ---- the words -----------------------------------------------------------------
+
+void StateWordsCases() {
+  // the Linux app's and Android's table, case for case
+  const std::vector<std::pair<std::pair<std::string, std::string>, std::string>> expected = {
+      {{"off", ""}, "sidecar_state_off"},
+      {{"not_signed_in", ""}, "sidecar_state_not_signed_in"},
+      {{"paused", ""}, "sidecar_state_paused"},
+      {{"starting", ""}, "sidecar_state_starting"},
+      {{"locked", ""}, "sidecar_state_locked"},
+      {{"setting_up", ""}, "sidecar_state_setting_up"},
+      {{"unenrolled", ""}, "sidecar_state_unenrolled"},
+      {{"unenrolled", "expired"}, "sidecar_state_signing_in_again"},
+      {{"unenrolled", "refused"}, "sidecar_state_signing_in_again"},
+      {{"unenrolled", "parent_lost"}, "sidecar_state_signing_in_again"},
+      {{"unenrolled", "session_ended"}, "sidecar_state_session_ended"},
+      {{"unenrolled", "keystore_lost"}, "sidecar_state_keystore_lost"},
+      {{"unenrolled", "a_newer_reason"}, "sidecar_state_unenrolled"},
+      {{"offline", ""}, "sidecar_state_offline"},
+      {{"offline", "subprotocol_store_failed"}, "sidecar_state_store_failed"},
+      {{"online", ""}, "sidecar_state_online"},
+      {{"revoked", ""}, "sidecar_state_revoked"},
+      {{"unavailable", "not_preview"}, "sidecar_state_not_preview"},
+      {{"unavailable", "enroll_refused"}, "sidecar_state_enroll_refused"},
+      {{"unavailable", "keystore_failed"}, "sidecar_state_keystore_failed"},
+      {{"unavailable", "open_failed"}, "sidecar_state_open_failed"},
+      {{"unavailable", "no_daemon"}, "sidecar_state_no_daemon"},
+      {{"unavailable", "other_sign_in"}, "sidecar_state_other_sign_in"},
+      {{"unavailable", "unknown_state"}, "sidecar_state_unavailable"},
+      {{"unavailable", "failed"}, "sidecar_state_unavailable"},
+      {{"unavailable", "refused"}, "sidecar_state_unavailable"},
+      {{"unavailable", "unsupported"}, "sidecar_state_unavailable"},
+      {{"unavailable", "not_paired"}, "sidecar_state_unenrolled"},
+      {{"unavailable", "other_version"}, "sidecar_state_other_version"},
+      {{"unavailable", "start_failed"}, "sidecar_state_open_failed"},
+      {{"unavailable", "locked"}, "sidecar_state_daemon_locked"},
+      {{"unavailable", "keystore_lost"}, "sidecar_state_keystore_lost"},
+      {{"unavailable", "revoked"}, "sidecar_state_revoked"},
+      {{"unavailable", "not_installed"}, "sidecar_state_not_installed"},
+      {{"reconnecting", ""}, "sidecar_state_offline"},
+      {{"unavailable", "a_newer_code"}, "sidecar_state_unavailable"},
+      {{"a_newer_state", ""}, "sidecar_state_unavailable"},
+      {{"", ""}, "sidecar_state_unavailable"},
+  };
+  for (const auto& [state, key] : expected) {
+    Check(StateWordsKey(state.first, state.second) == key,
+          "words: " + state.first + "/" + state.second);
+    if (state.first != "online") {
+      Check(StateWordsKey(state.first, state.second) != std::string("sidecar_state_online"),
+            "words: nothing but online reads as working: " + state.first);
+    }
+  }
+}
+
+// The daemon's actions this app offers as a button, and those it only says.
+void DaemonWordsCases() {
+  Check(DaemonActionKey("retry") == std::string("retry") && DaemonActionKey("pair") == std::string("sidecar_pair_action") &&
+            DaemonActionKey("restart") == std::string("sidecar_restart_action"),
+        "words: the daemon's actions");
+  for (const char* elsewhere : {"", "sign_in", "install", "update_ur", "update_app", "unlock", "a_newer_action"}) {
+    Check(!DaemonActionKey(elsewhere), std::string("words: no button for ") + elsewhere);
+  }
+  Check(!DaemonActionErrorKey("") && DaemonActionErrorKey("pair_limit") == std::string("client_limit_reached") &&
+            DaemonActionErrorKey("a_newer_error") == std::string("sidecar_state_open_failed"),
+        "words: why an action failed");
+}
+
+// ---- the connection -----------------------------------------------------------
+
+struct FakeSidecar {
+  std::vector<std::string>* calls = nullptr;
+  int number = 0;
+};
+
+// The sdk's SidecarDaemon as a script: what it says, and what it was asked.
+struct FakeDaemonState {
+  DaemonView<FakeSidecar> view;
+  std::function<void()> listener;
+  std::vector<std::string> calls;
+  // of several, where their order matters
+  std::vector<std::string>* log = nullptr;
+
+  void Say(const std::string& state, int sidecarNumber = 0, const std::string& reasonId = "") {
+    ++view.version;
+    view.state = state;
+    view.reasonId = reasonId;
+    if (sidecarNumber == 0) {
+      view.sidecar = nullptr;
+    } else if (!view.sidecar || view.sidecar->number != sidecarNumber) {
+      view.sidecar = std::make_shared<const FakeSidecar>(FakeSidecar{&calls, sidecarNumber});
+    }
+    if (listener) listener();
+  }
+};
+
+struct FakeDaemon {
+  std::shared_ptr<FakeDaemonState> state;
+
+  explicit operator bool() const { return state != nullptr; }
+  std::shared_ptr<int> addListener(std::function<void()> listener) const {
+    state->listener = std::move(listener);
+    return std::make_shared<int>(0);
+  }
+  DaemonView<FakeSidecar> getSnapshot() const { return state->view; }
+  void start() const {}
+  void stop() const {}
+  void close() const {
+    state->calls.push_back("close");
+    if (state->log) state->log->push_back("daemon close");
+  }
+  void retry() const { state->calls.push_back("retry"); }
+};
+
+struct Attaching {
+  Turned worker;
+  Turned ui;
+  std::vector<std::pair<uint64_t, std::shared_ptr<FakeDaemonState>>> opens;
+  // the sign-in passed before its open ran
+  bool passed = false;
+  int changeCount = 0;
+  std::unique_ptr<Connection<FakeDaemon, FakeSidecar>> connection =
+      std::make_unique<Connection<FakeDaemon, FakeSidecar>>(
+          Loops{worker.Poster(), ui.Poster(), {}},
+          Connection<FakeDaemon, FakeSidecar>::Callbacks{
+              .open =
+                  [this](uint64_t signIn) {
+                    if (passed) return FakeDaemon{};
+                    auto state = std::make_shared<FakeDaemonState>();
+                    state->Say("starting");
+                    opens.push_back({signIn, state});
+                    return FakeDaemon{state};
+                  },
+              .tellForeground =
+                  [](const FakeSidecar& sidecar, bool foreground) {
+                    sidecar.calls->push_back(foreground ? "front" : "away");
+                  },
+              .attached = [](const FakeSidecar& sidecar) { sidecar.calls->push_back("bind"); },
+              .onChanged = [this] { ++changeCount; }});
+
+  void Turn() {
+    while (worker.Turn() + ui.Turn() != 0) {
+    }
+  }
+  FakeDaemonState& Last() { return *opens.back().second; }
+};
+
+void ConnectionCases() {
+  using Calls = std::vector<std::string>;
+  {
+    Attaching a;
+    a.Turn();
+    Check(a.opens.empty(), "connection: nothing opens signed out");
+    a.connection->SetSignIn(1);
+    a.connection->SetSignIn(1);
+    a.Turn();
+    Check(a.opens.size() == 1 && a.opens[0].first == 1, "connection: a sign-in opens one");
+    Check(a.connection->view().state == "starting" && !a.connection->sidecar(), "connection: starting");
+    const uint64_t before = a.connection->generation();
+    a.Last().Say("ready", 1);
+    a.Turn();
+    Check(a.connection->sidecar() && a.connection->generation() != before,
+          "connection: attached, and a new generation");
+    Check(a.Last().calls == Calls({"bind", "away"}), "connection: the sidecar gets the device and the window's place");
+    const uint64_t attached = a.connection->generation();
+    a.Last().Say("reconnecting", 1);
+    a.Turn();
+    Check(a.connection->sidecar() && a.connection->generation() == attached,
+          "connection: a daemon that restarts leaves the open screens open");
+    a.Last().Say("ready", 2);
+    a.Turn();
+    Check(a.connection->generation() != attached, "connection: another sidecar is another generation");
+    a.Last().calls.clear();
+    a.connection->SetForeground(true);
+    a.connection->SetForeground(true);
+    a.connection->SetForeground(false);
+    a.Turn();
+    Check(a.Last().calls == Calls({"front", "away"}), "connection: the window's place, once a change");
+  }
+  {
+    // none there, and why
+    Attaching a;
+    a.connection->SetSignIn(1);
+    a.Turn();
+    a.Last().Say("unavailable", 0, "not_paired");
+    a.Turn();
+    Check(a.connection->view().reasonId == "not_paired" && !a.connection->sidecar(), "connection: none, and why");
+    a.connection->SetForeground(true);
+    a.connection->Retry();
+    a.Turn();
+    Check(a.Last().calls == Calls({"retry", "retry"}), "connection: the window's return looks, and so does Retry");
+  }
+  {
+    // another sign-in: nothing of the first is shown, and the first closes first
+    Attaching a;
+    a.connection->SetSignIn(1);
+    a.Turn();
+    a.Last().Say("ready", 1);
+    a.Turn();
+    const auto first = a.opens[0].second;
+    const uint64_t generation = a.connection->generation();
+    first->Say("ready", 3);
+    a.connection->SetSignIn(2);
+    Check(!a.connection->sidecar() && a.connection->generation() != generation,
+          "connection: the first person's sidecar is gone at once");
+    Check(a.connection->view().state == "starting", "connection: the next starts afresh");
+    a.Turn();
+    Check(first->calls.back() == "close" && a.opens.size() == 2 && a.opens[1].first == 2,
+          "connection: closed, then opened for the next");
+    Check(!a.connection->sidecar(), "connection: what the first said last is not drawn");
+    a.Last().Say("ready", 1);
+    a.Turn();
+    a.connection->SetSignIn(std::nullopt);
+    Check(!a.connection->sidecar(), "connection: signed out");
+    a.Turn();
+    Check(a.Last().calls.back() == "close", "connection: and closed");
+  }
+  {
+    // the sign-in passed before the open ran
+    Attaching a;
+    a.passed = true;
+    a.connection->SetSignIn(1);
+    a.Turn();
+    Check(a.connection->view().state == "unavailable" && a.connection->view().reasonId.empty(),
+          "connection: nothing to hold is unavailable");
+  }
+  {
+    // the app goes with one open
+    Attaching a;
+    a.connection->SetSignIn(1);
+    a.Turn();
+    a.Last().Say("ready", 1);
+    const auto last = a.opens[0].second;
+    a.connection.reset();
+    a.Turn();
+    Check(last->calls.back() == "close", "connection: a daemon never outlives the app unclosed");
+  }
+}
+
+// ---- the gate -------------------------------------------------------------------
+
+struct FakeShellSnapshot {
+  int64_t version = 0;
+  bool open = false;
+  int badgeCount = 0;
+};
+
+// The sdk's SidecarShellViewController as a script.
+struct FakeShellState {
+  FakeShellSnapshot snapshot{1, false, 0};
+  std::function<void()> listener;
+  // what both the controller and its daemon were asked, in order
+  std::vector<std::string>* calls = nullptr;
+
+  void Say(bool open, int badgeCount = 0) {
+    snapshot = {snapshot.version + 1, open, badgeCount};
+    if (listener) listener();
+  }
+};
+
+struct FakeShell {
+  std::shared_ptr<FakeShellState> state;
+
+  explicit operator bool() const { return state != nullptr; }
+  std::shared_ptr<int> addListener(std::function<void()> listener) const {
+    state->listener = std::move(listener);
+    return std::make_shared<int>(0);
+  }
+  FakeShellSnapshot getSnapshotSince(int64_t) const { return state->snapshot; }
+  void start() const { state->calls->push_back("shell start"); }
+  void stop() const {}
+  void close() const { state->calls->push_back("shell close"); }
+  void refreshAvailability() const { state->calls->push_back("shell refresh"); }
+  void attachSidecar(const FakeSidecar& sidecar) const {
+    state->calls->push_back("shell attach " + std::to_string(sidecar.number));
+  }
+};
+
+struct Gated {
+  using Shown = Gate<FakeShell, FakeShellSnapshot, FakeDaemon, FakeSidecar>;
+
+  Turned worker;
+  Turned ui;
+  std::vector<std::string> calls;
+  std::vector<std::shared_ptr<FakeShellState>> shells;
+  std::vector<std::shared_ptr<FakeDaemonState>> daemons;
+  int changeCount = 0;
+  std::unique_ptr<Shown> gate = std::make_unique<Shown>(
+      Loops{worker.Poster(), ui.Poster(), {}},
+      Shown::Callbacks{
+          .openShell =
+              [this](uint64_t signIn) {
+                calls.push_back("shell open " + std::to_string(signIn));
+                auto state = std::make_shared<FakeShellState>();
+                state->calls = &calls;
+                shells.push_back(state);
+                return FakeShell{state};
+              },
+          .connection = {.open =
+                             [this](uint64_t signIn) {
+                               calls.push_back("daemon open " + std::to_string(signIn));
+                               auto state = std::make_shared<FakeDaemonState>();
+                               state->log = &calls;
+                               state->Say("starting");
+                               daemons.push_back(state);
+                               return FakeDaemon{state};
+                             },
+                         .tellForeground = {},
+                         .attached = {},
+                         .onChanged = {}},
+          .onChanged = [this] { ++changeCount; }});
+
+  void Turn() {
+    while (worker.Turn() + ui.Turn() != 0) {
+    }
+  }
+  std::vector<std::string> Calls() { return std::exchange(calls, {}); }
+};
+
+void GateCases() {
+  using Calls = std::vector<std::string>;
+  {
+    // as the app ships: closed, and nothing of a sidecar is looked for
+    Gated g;
+    g.Turn();
+    Check(!g.gate->isOpen() && g.Calls().empty(), "gate: signed out, nothing opens");
+    g.gate->SetSignIn(1);
+    g.Turn();
+    Check(g.Calls() == Calls({"shell open 1", "shell start"}), "gate: a sign-in asks whether it is open");
+    g.gate->SetForeground(true);
+    g.gate->SetForeground(false);
+    g.gate->SetForeground(true);
+    g.Turn();
+    Check(g.Calls() == Calls({"shell refresh", "shell refresh"}), "gate: and so does each return to the window");
+    g.shells[0]->Say(false);
+    g.Turn();
+    Check(!g.gate->isOpen() && g.daemons.empty() && g.Calls().empty(), "gate: closed, no daemon is looked for");
+  }
+  {
+    Gated g;
+    g.gate->SetSignIn(1);
+    g.Turn();
+    g.Calls();
+    g.shells[0]->Say(true, 3);
+    g.Turn();
+    Check(g.gate->isOpen() && g.gate->shell().badgeCount == 3, "gate: open, with what the shell says");
+    Check(g.Calls() == Calls({"daemon open 1"}), "gate: open, the daemon is looked for");
+    g.daemons[0]->Say("ready", 7);
+    g.Turn();
+    Check(g.gate->connection().sidecar() && g.Calls() == Calls({"shell attach 7"}),
+          "gate: the shell counts from the sidecar");
+    g.shells[0]->Say(true, 4);
+    g.daemons[0]->Say("reconnecting", 7);
+    g.Turn();
+    Check(g.Calls().empty() && g.gate->shell().badgeCount == 4, "gate: the same sidecar is attached once");
+    g.daemons[0]->Say("ready", 8);
+    g.Turn();
+    Check(g.Calls() == Calls({"shell attach 8"}), "gate: another takes its place");
+    // the network's answer turned to no
+    g.shells[0]->Say(false);
+    g.Turn();
+    Check(!g.gate->isOpen() && !g.gate->connection().sidecar() &&
+              g.Calls() == Calls({"shell attach 0", "daemon close"}),
+          "gate: closed again, and the shell lets go of the sidecar before it is closed");
+  }
+  {
+    // another person: closed at once, whatever the last one had
+    Gated g;
+    g.gate->SetSignIn(1);
+    g.Turn();
+    g.shells[0]->Say(true);
+    g.Turn();
+    g.daemons[0]->Say("ready", 1);
+    g.Turn();
+    g.Calls();
+    g.shells[0]->Say(true, 9);
+    const int changeCount = g.changeCount;
+    g.gate->SetSignIn(2);
+    Check(!g.gate->isOpen() && changeCount < g.changeCount, "gate: another sign-in starts closed, at once");
+    g.Turn();
+    Check(!g.gate->isOpen() && g.gate->shell().badgeCount == 0, "gate: and the last one's answer is not drawn");
+    Check(g.Calls() == Calls({"shell attach 0", "daemon close", "shell close", "shell open 2", "shell start"}),
+          "gate: the last one's is closed before the next opens");
+    g.gate->SetSignIn(std::nullopt);
+    g.Turn();
+    Check(g.Calls() == Calls({"shell close"}) && !g.gate->isOpen(), "gate: signed out");
+  }
+  {
+    // the app goes while it is open
+    Gated g;
+    g.gate->SetSignIn(1);
+    g.Turn();
+    g.shells[0]->Say(true);
+    g.Turn();
+    g.daemons[0]->Say("ready", 1);
+    g.Turn();
+    g.Calls();
+    g.gate.reset();
+    g.Turn();
+    Check(g.Calls() == Calls({"shell close", "daemon close"}), "gate: the app leaves neither open");
+  }
+}
+
+// ---- the threads -------------------------------------------------------------------
+
+void WorkerCases() {
+  {
+    Workers workers(DefaultWorkersSettings());
+    const Post strand = MakeStrand(workers.Poster());
+    constexpr int kTaskCount = 1000;
+    std::vector<int> order;
+    std::atomic<int> running = 0;
+    std::atomic<bool> overlapped = false;
+    std::latch done(1);
+    for (int i = 0; i < kTaskCount; ++i) {
+      strand([&, i] {
+        if (running.fetch_add(1) != 0) overlapped = true;
+        order.push_back(i);
+        running.fetch_sub(1);
+        if (i + 1 == kTaskCount) done.count_down();
+      });
+    }
+    done.wait();
+    bool ordered = static_cast<int>(order.size()) == kTaskCount;
+    for (int i = 0; ordered && i < kTaskCount; ++i) ordered = order[static_cast<size_t>(i)] == i;
+    Check(ordered && !overlapped, "strand: every task runs once, in order, one at a time");
+  }
+  {
+    // a call that waits holds up its own strand alone
+    Workers workers(WorkersSettings{.maxThreadCount = 2});
+    const Post slow = MakeStrand(workers.Poster());
+    const Post other = MakeStrand(workers.Poster());
+    std::latch entered(1), release(1), otherRan(1);
+    slow([&] {
+      entered.count_down();
+      release.wait();
+    });
+    entered.wait();
+    other([&] { otherRan.count_down(); });
+    otherRan.wait();
+    release.count_down();
+    Check(true, "strand: another strand runs beside a slow one");
+  }
+  {
+    // a task that throws ends neither its strand nor the app
+    Workers workers(WorkersSettings{.maxThreadCount = 1});
+    const Post strand = MakeStrand(workers.Poster());
+    std::latch ran(1);
+    strand([] { throw std::runtime_error("synthetic"); });
+    strand([&] { ran.count_down(); });
+    ran.wait();
+    Check(workers.Stop(60'000), "workers: stop waits for what is running");
+    Check(!strand([] {}), "workers: a strand refuses work once they stopped");
+    Check(!workers.Poster()([] {}), "workers: and so do they");
+  }
+  {
+    // a quit: what is queued runs, and what it queues; nothing from outside does
+    Workers workers(WorkersSettings{.maxThreadCount = 1});
+    const Post strand = MakeStrand(workers.Poster());
+    std::latch entered(1), release(1);
+    std::atomic<int> ranCount = 0;
+    std::atomic<bool> ran = false;
+    strand([&] {
+      entered.count_down();
+      release.wait();
+    });
+    entered.wait();
+    for (int i = 0; i < 3; ++i) strand([&] { ++ranCount; });
+    strand([&] { strand([&] { ++ranCount; }); });
+    std::thread stopping([&] { ran = workers.Stop(60'000); });
+    release.count_down();
+    stopping.join();
+    Check(ranCount == 4 && ran, "workers: a quit runs what was queued, in its time");
+    Check(!strand([] {}), "workers: and then takes nothing");
+  }
+  {
+    // a task still running at a quit is left behind once the wait runs out
+    std::latch entered(1), release(1), left(1);
+    {
+      Workers workers(WorkersSettings{.maxThreadCount = 1});
+      workers.Poster()([&] {
+        entered.count_down();
+        release.wait();
+        left.count_down();
+      });
+      entered.wait();
+      bool droppedRan = false;
+      workers.Poster()([&] { droppedRan = true; });
+      Check(!workers.Stop(0), "workers: stop gives up at its limit");
+      Check(!droppedRan, "workers: a task not started is dropped");
+    }
+    release.count_down();
+    left.wait();
+  }
+}
+
+// ---- the holder ----------------------------------------------------------------------
+
+struct FakeSnapshot {
+  int64_t version = 0;
+  std::string text;
+};
+
+// The sdk's shapes of a long list (plan/VC-BASE.md), as its C++ wrapper gives them.
+struct FakeEdit {
+  int64_t start = 0;
+  int64_t removed = 0;
+  int64_t added = 0;
+};
+struct FakeList {
+  bool reset = false;
+  std::optional<std::vector<FakeEdit>> edits;
+};
+struct FakeRow {
+  std::string key;
+  int64_t version = 0;
+};
+struct FakeText {
+  std::string key;
+  bool append = false;
+  bool drop = false;
+  std::string text;
+};
+
+// What a fake controller did and is, kept past the controller itself.
+struct ControllerRecord {
+  std::vector<std::string> calls;
+  std::function<void()> listener;
+  std::optional<FakeSnapshot> snapshot = FakeSnapshot{1, "one"};
+  bool readThrows = false;
+  int readCount = 0;
+  // the version each read was asked from
+  std::vector<int64_t> readsSince;
+};
+
+struct FakeSubscription {
+  std::shared_ptr<ControllerRecord> record;
+  explicit FakeSubscription(std::shared_ptr<ControllerRecord> record) : record(std::move(record)) {}
+  FakeSubscription(FakeSubscription&&) = default;
+  ~FakeSubscription() {
+    if (record) record->calls.push_back("unsubscribe");
+  }
+};
+
+// Move-only and false when empty, as the sdk's wrappers are.
+struct FakeController {
+  std::shared_ptr<ControllerRecord> record;
+
+  FakeController() = default;
+  explicit FakeController(std::shared_ptr<ControllerRecord> record) : record(std::move(record)) {}
+  FakeController(FakeController&&) = default;
+  FakeController& operator=(FakeController&&) = default;
+
+  explicit operator bool() const { return record != nullptr; }
+  FakeSubscription addListener(std::function<void()> listener) const {
+    record->calls.push_back("listen");
+    record->listener = std::move(listener);
+    return FakeSubscription(record);
+  }
+  std::optional<FakeSnapshot> getSnapshotSince(int64_t version) const {
+    ++record->readCount;
+    record->readsSince.push_back(version);
+    if (record->readThrows) throw std::runtime_error("synthetic");
+    return record->snapshot;
+  }
+  void start() const { record->calls.push_back("start"); }
+  void stop() const { record->calls.push_back("stop"); }
+  void close() const { record->calls.push_back("close"); }
+};
+
+struct Held {
+  Turned worker;
+  Turned ui;
+  std::shared_ptr<ControllerRecord> record = std::make_shared<ControllerRecord>();
+  std::vector<std::string> drawn;
+  std::vector<std::string> failures;
+  std::unique_ptr<ControllerHolder<FakeController, FakeSnapshot>> holder =
+      std::make_unique<ControllerHolder<FakeController, FakeSnapshot>>(
+          Loops{worker.Poster(), ui.Poster(),
+                [this](const char* call) { failures.push_back(call); }},
+          [this](const std::shared_ptr<const FakeSnapshot>& snapshot) {
+            drawn.push_back(snapshot ? snapshot->text : "none");
+          });
+
+  void Open() {
+    holder->Open([record = record] { return FakeController(record); });
+  }
+  void Settle() {
+    while (worker.Turn() + ui.Turn() != 0) {
+    }
+  }
+  void Become(int64_t version, std::string text) {
+    record->snapshot = FakeSnapshot{version, std::move(text)};
+    record->listener();
+  }
+};
+
+void HolderCases() {
+  using Texts = std::vector<std::string>;
+  {
+    Held h;
+    h.Open();
+    Check(h.record->calls.empty() && h.drawn.empty(), "holder: nothing runs on the caller's thread");
+    h.Settle();
+    Check(h.record->calls == Texts{"listen", "start"}, "holder: it listens before it starts");
+    Check(h.drawn == Texts{"one"} && h.holder->snapshot()->text == "one", "holder: the first snapshot");
+    h.record->listener();
+    h.Settle();
+    Check(h.drawn == Texts{"one"}, "holder: a snapshot no later than the last is not drawn again");
+    h.Become(2, "two");
+    h.Settle();
+    Check(h.drawn == Texts({"one", "two"}), "holder: a later one is");
+    Check(h.record->readsSince == std::vector<int64_t>({0, 1, 1}),
+          "holder: each read is asked from the version drawn last");
+  }
+  {
+    // a burst, from the sdk's side of the call: one read, then one more
+    Held h;
+    h.Open();
+    h.Settle();
+    const int before = h.record->readCount;
+    for (int i = 2; i <= 1001; ++i) h.Become(i, std::to_string(i));
+    h.worker.Turn();
+    for (int i = 1002; i <= 2001; ++i) h.Become(i, std::to_string(i));
+    h.worker.Turn();
+    Check(h.record->readCount == before + 1, "holder: nothing is read while a snapshot waits to be drawn");
+    h.Settle();
+    Check(h.record->readCount == before + 2, "holder: 2,000 changes are two reads");
+    Check(h.drawn == Texts({"one", "1001", "2001"}), "holder: and the last one is never lost");
+    Check(h.record->readsSince == std::vector<int64_t>({0, 1, 1001}),
+          "holder: no version read is skipped, so what changed since it always fits");
+  }
+  {
+    // actions run in the order made, after the open
+    Held h;
+    h.Open();
+    h.holder->Act([](const FakeController& c) { c.record->calls.push_back("first"); });
+    h.holder->Act([](const FakeController&) { throw std::runtime_error("synthetic"); });
+    h.holder->Act([](const FakeController& c) { c.record->calls.push_back("second"); });
+    h.Settle();
+    Check(h.record->calls == Texts({"listen", "start", "first", "second"}), "holder: actions in order");
+    Check(h.failures == Texts{"act"}, "holder: a call that throws is told, and ends nothing");
+  }
+  {
+    // out of sight and back
+    Held h;
+    h.Open();
+    h.Settle();
+    h.record->snapshot = FakeSnapshot{4, "forgotten"};
+    h.holder->SetShown(false);
+    h.Settle();
+    h.record->snapshot = FakeSnapshot{5, "five"};
+    h.holder->SetShown(true);
+    h.Settle();
+    Check(h.record->calls == Texts({"listen", "start", "stop", "start"}), "holder: stopped while hidden");
+    Check(h.drawn == Texts({"one", "forgotten", "five"}),
+          "holder: read again when hidden, for what the stop cleared, and when shown");
+  }
+  {
+    // closed with its page, whatever is on its way
+    Held h;
+    h.Open();
+    h.Settle();
+    h.Become(2, "two");
+    h.worker.Turn();
+    h.holder.reset();
+    h.Settle();
+    Check(h.drawn == Texts{"one"}, "holder: nothing is drawn after the page went");
+    Check(h.record->calls == Texts({"listen", "start", "unsubscribe", "stop", "close"}),
+          "holder: the listener goes first, then stop and close");
+    h.record->listener();
+    h.Settle();
+    Check(h.drawn == Texts{"one"}, "holder: a call the sdk had begun finds nobody");
+  }
+  {
+    // closed before it opened
+    Held h;
+    h.Open();
+    h.holder.reset();
+    h.Settle();
+    Check(h.drawn.empty(), "holder: a page left before its controller opened draws nothing");
+    Check(!h.record->calls.empty() && h.record->calls.back() == "close",
+          "holder: and the controller is closed all the same");
+  }
+  {
+    // the page draws, and closes itself from inside the drawing
+    Held h;
+    std::unique_ptr<ControllerHolder<FakeController, FakeSnapshot>> own;
+    int count = 0;
+    own = std::make_unique<ControllerHolder<FakeController, FakeSnapshot>>(
+        Loops{h.worker.Poster(), h.ui.Poster(), nullptr},
+        [&](const std::shared_ptr<const FakeSnapshot>&) {
+          ++count;
+          own.reset();
+        });
+    own->Open([record = h.record] { return FakeController(record); });
+    h.Settle();
+    Check(count == 1 && h.record->calls.back() == "close", "holder: a drawing may close the page");
+  }
+  {
+    // no controller to hold: the page is told once
+    Held h;
+    h.holder->Open([] { return FakeController(); });
+    h.holder->Act([](const FakeController& c) { c.record->calls.push_back("act"); });
+    h.Settle();
+    Check(h.drawn == Texts{"none"} && h.record->calls.empty(), "holder: an empty handle is not available");
+    h.holder->Open([]() -> FakeController { throw std::runtime_error("synthetic"); });
+    h.Settle();
+    Check(h.drawn == Texts({"none", "none"}) && h.failures == Texts{"open"}, "holder: nor a failed open");
+    // a read that throws leaves what is drawn, and the next change reads again
+    h.Open();
+    h.Settle();
+    h.record->readThrows = true;
+    h.record->listener();
+    h.Settle();
+    h.record->readThrows = false;
+    h.Become(2, "two");
+    h.Settle();
+    Check(h.drawn == Texts({"none", "none", "one", "two"}), "holder: a failed read is not the last");
+  }
+  {
+    // another in place of the first: what the first still says is not drawn
+    Held h;
+    h.Open();
+    h.Settle();
+    h.Become(9, "nine");
+    h.worker.Turn();
+    const auto second = std::make_shared<ControllerRecord>();
+    second->snapshot = FakeSnapshot{1, "second"};
+    h.holder->Open([second] { return FakeController(second); });
+    h.Settle();
+    Check(h.drawn == Texts({"one", "second"}), "holder: a new controller starts its versions again");
+  }
+}
+
+// ---- the list ---------------------------------------------------------------------------
+
+using FakeRows = std::optional<std::vector<FakeRow>>;
+using FakeEdits = std::optional<std::vector<FakeEdit>>;
+using FakeTexts = std::optional<std::vector<FakeText>>;
+
+std::string Keys(const ListWindow<FakeRow>& window) {
+  std::string keys;
+  for (const auto& row : window.rows()) keys += row->key;
+  return keys;
+}
+
+FakeRows Rows(const std::string& keys, int64_t version = 1) {
+  std::vector<FakeRow> rows;
+  for (const char key : keys) rows.push_back({std::string(1, key), version});
+  return rows;
+}
+
+FakeList Edited(bool reset, std::vector<FakeEdit> edits) { return {reset, std::move(edits)}; }
+
+void ListWindowCases() {
+  using Splices = std::vector<ListSplice>;
+  ListWindow<FakeRow> window;
+  Check(window.Apply(Edited(true, {{0, 0, 4}}), Rows("cdef")) == Splices{{0, 0, 4}} &&
+            Keys(window) == "cdef",
+        "list: the first window");
+  const auto before = window.rows()[1];
+  const auto kept = window.rows()[2];
+  // in one snapshot: older rows above, one row changed, the newest replaced
+  Check(window.Apply(Edited(false, {{0, 0, 2}, {3, 1, 1}, {5, 1, 1}}), Rows("abdg", 2)) ==
+            Splices({{0, 0, 2}, {3, 1, 1}, {5, 1, 1}}),
+        "list: the edits, in order");
+  Check(Keys(window) == "abcdeg" && window.rows()[3]->version == 2 && window.rows()[2]->version == 1,
+        "list: each edit takes its own rows");
+  Check(window.rows()[3] != before && window.rows()[4] == kept,
+        "list: a row that changed is another object, and one no edit names is the same");
+  window.Apply(Edited(false, {{0, 2, 0}}), FakeRows{});
+  Check(Keys(window) == "cdeg" && window.rows()[2] == kept, "list: rows left out at an edge");
+  Check(window.Apply(FakeList{}, FakeRows{}).empty(), "list: nothing changed");
+  Check(window.Apply(Edited(true, {{0, 0, 2}}), Rows("xy")) == Splices({{0, 4, 0}, {0, 0, 2}}) &&
+            Keys(window) == "xy",
+        "list: a reset gives the whole window again");
+  Check(window.Apply(FakeList{true, FakeEdits{}}, FakeRows{}) == Splices{{0, 2, 0}},
+        "list: a reset to nothing");
+  window.Apply(Edited(false, {{7, 3, 5}, {-1, -1, 1}}), Rows("ab"));
+  Check(Keys(window) == "ab", "list: an edit out of range writes nothing out of range");
+
+  ListTexts texts;
+  texts.Apply(true, FakeTexts{{{"a", false, false, "Hel"}, {"b", false, false, "x"}}});
+  texts.Apply(false, FakeTexts{{{"a", true, false, "lo"}, {"b", false, true, ""}}});
+  Check(texts.TextOf("a") == "Hello" && texts.TextOf("b").empty(), "texts: appended, dropped");
+  texts.Apply(false, FakeTexts{{{"a", false, false, "Bye"}}});
+  Check(texts.TextOf("a") == "Bye", "texts: replaced");
+  texts.Apply(true, FakeTexts{});
+  Check(texts.TextOf("a").empty(), "texts: a reset forgets");
+}
+
+ListViewport View(int first, int last, int count, bool hasOlder, bool hasNewer,
+                  const std::string& firstKey = "first", const std::string& lastKey = "last") {
+  return {first, last, count, firstKey, lastKey, hasOlder, hasNewer};
+}
+
+void ListEdgeCases() {
+  const ListWindowSettings settings{.edgeRowCount = 4};
+  {
+    // a conversation: older above, newest below
+    ListEdges edges(NewestAt::End, settings);
+    Check(edges.OnViewport(View(80, 99, 100, true, false)) == ListAsk{}, "edges: nothing to ask at the end");
+    Check(edges.OnViewport(View(5, 24, 100, true, false)) == ListAsk{}, "edges: not yet near");
+    Check(edges.OnViewport(View(4, 23, 100, true, false)) == ListAsk{.older = true}, "edges: near the start");
+    Check(edges.OnViewport(View(3, 22, 100, true, false)) == ListAsk{}, "edges: asked once while it scrolls");
+    Check(edges.OnViewport(View(3, 22, 120, true, false, "earlier")) == ListAsk{.older = true},
+          "edges: rows came and the edge is still near");
+    edges.OnViewport(View(60, 80, 120, true, false, "earlier"));
+    Check(edges.OnViewport(View(3, 22, 120, true, false, "earlier")) == ListAsk{.older = true},
+          "edges: coming back asks again");
+    Check(edges.OnViewport(View(0, 9, 10, false, false)) == ListAsk{}, "edges: nothing older, nothing asked");
+    Check(edges.OnViewport(View(90, 99, 100, true, true, "a", "z")) == ListAsk{.newer = true},
+          "edges: newer rows left out are asked for");
+    Check(edges.OnViewport(View(0, -1, 0, true, true)) == ListAsk{}, "edges: an empty list asks nothing");
+    Check(edges.AtNewest(View(80, 99, 100, true, false)), "edges: the last row in view follows");
+    Check(!edges.AtNewest(View(79, 98, 100, true, false)), "edges: one row up does not");
+    Check(!edges.AtNewest(View(80, 99, 100, true, true)), "edges: nor the window's end with newer ones");
+  }
+  {
+    // a mailbox: newest above, older below
+    ListEdges edges(NewestAt::Start, settings);
+    Check(edges.OnViewport(View(0, 19, 100, true, false)) == ListAsk{}, "edges: a mailbox opens at its newest");
+    Check(edges.OnViewport(View(76, 95, 100, true, false)) == ListAsk{.older = true}, "edges: older are below");
+    Check(edges.OnViewport(View(2, 21, 100, true, true)) == ListAsk{.newer = true}, "edges: newer are above");
+    Check(edges.AtNewest(View(0, 19, 100, true, false)) && !edges.AtNewest(View(1, 20, 100, true, false)),
+          "edges: a mailbox follows from its top alone");
+  }
+}
+
+// ---- the navigation -----------------------------------------------------------------------
+
+void NavigatorCases() {
+  std::string order;
+  for (const Section section : kSections) order += std::string(InfoFor(section).id) + " ";
+  Check(order == "connect burner bot support account ", "sections: DESIGN-UI.md's five, in order");
+  Check(SectionOf("bot") == Section::Bot && !SectionOf("wallet"), "sections: by id");
+  Check(!HasTwoPanes(679, DefaultPaneSettings()) && HasTwoPanes(680, DefaultPaneSettings()),
+        "panes: two where both have their room");
+  Check(IsAppPage("wallet") && IsAppPage("support") && !IsAppPage("S1") && !IsAppPage("bot"),
+        "nav: the app's own destinations, by tag");
+  const Route message{"B12", "m-1"};
+  const Route category{"B14", "c-1"};
+  {
+    Navigator n;
+    n.SetTwoPanes(false);
+    Check(n.Current().showsFirst && !n.Current().canGoBack, "nav: a section opens at its first screen");
+    n.Select(Section::Burner);
+    n.OpenFromFirst(category);
+    n.Open(message);
+    Check(!n.Current().showsFirst && n.Current().detail == message && n.Current().canGoBack,
+          "nav: compact shows the open screen in place of the list");
+    // wider and narrower again: nothing is lost
+    n.SetTwoPanes(true);
+    Check(n.Current().showsFirst && n.Current().hasDetailPane && n.Current().detail == message &&
+              n.Current().canGoBack,
+          "nav: medium shows both, and Back while a screen is over the row's own");
+    n.SetTwoPanes(false);
+    Check(n.Current().detail == message, "nav: resizing keeps the open screen");
+    Check(n.Back() == message && n.Back() == category && !n.Back(), "nav: Back names what it closed");
+    Check(n.Current().showsFirst, "nav: and returns to the list");
+  }
+  {
+    Navigator n;
+    n.SetTwoPanes(true);
+    n.Select(Section::Burner);
+    Check(n.Current().hasDetailPane && !n.Current().detail, "nav: nothing chosen leaves the pane ready");
+    n.OpenFromFirst(category);
+    Check(!n.Current().canGoBack && !n.Back(), "nav: the list beside it is the way back");
+    n.OpenFromFirst(message);
+    Check(n.Current().detail == message && !n.Current().canGoBack, "nav: another row takes its place");
+    n.Open(message);
+    Check(!n.Current().canGoBack, "nav: the same screen twice is once");
+    // another section and back
+    n.Select(Section::Support);
+    Check(!n.Current().hasDetailPane && n.Current().showsFirst, "nav: Support has no detail pane");
+    n.Select(Section::Burner);
+    Check(n.Current().detail == message, "nav: a section is found as it was left");
+    n.Select(Section::Burner);
+    Check(!n.Current().detail, "nav: pressed again it returns to its first screen");
+  }
+  {
+    Navigator n;
+    n.SetTwoPanes(false);
+    n.Follow(Section::Account, {{"BR1", ""}, {"BR2", "d-1"}});
+    Check(n.section() == Section::Account && n.Current().detail == Route{"BR2", "d-1"}, "nav: a link lands");
+    Check(n.Back() == Route{"BR2", "d-1"} && n.Current().detail == Route{"BR1", ""}, "nav: and has a way back");
+    n.FollowAppPage({"wallet", "leaderboard"});
+    Check(n.section() == Section::Account && n.Current().detail == Route{"wallet", "leaderboard"},
+          "nav: the app's own destinations open under Account");
+    n.FollowAppPage({"connect", ""});
+    Check(n.section() == Section::Connect && !n.Current().detail, "nav: but Connect, which is a section");
+    n.SetTwoPanes(true);
+    n.Follow(Section::Account, {});
+    Check(n.Current().detail == Route{"account", ""} && !n.Current().canGoBack,
+          "nav: Account's own page stands beside its list while nothing is chosen");
+    n.SetTwoPanes(false);
+    Check(!n.Current().detail && n.Current().showsFirst, "nav: and a narrow window shows the list alone");
+    n.Reset();
+    Check(n.section() == Section::Connect, "nav: another person starts at Connect");
+    n.Select(Section::Account);
+    Check(!n.Current().detail, "nav: with nothing of the last one's open");
+  }
+}
+
+// ---- a read -----------------------------------------------------------------
+
+// the sdk's SidecarReadState, as urnetwork_sdk.hpp has it
+struct FakeRead {
+  std::string state;
+  std::string stale = "none";
+  bool can_retry = false;
+  bool refreshing = false;
+  int64_t updated_at_millis = 0;
+  std::string error_id;
+};
+
+void ReadStateCases() {
+  const ReadWords words{L"No sessions yet.", L"Sessions couldn't be read.", L"", L"Only an admin can see this", L""};
+  const auto view = [&](const char* state, const char* stale = "none", bool canRetry = false) {
+    FakeRead read;
+    read.state = state;
+    read.stale = stale;
+    read.can_retry = canRetry;
+    read.updated_at_millis = 7;
+    return ReadViewOf(read, words, L"Not available right now", L"Unlock this device to use this");
+  };
+  Check(view("loading").body == ReadBody::Loading, "read: loading draws the outline");
+  Check(view("content").body == ReadBody::Content && view("content").message.empty(), "read: content");
+  const ReadView offline = view("content", "offline", true);
+  Check(offline.body == ReadBody::Content && offline.stale == Staleness::Offline && offline.canRetry &&
+            offline.updatedAtMillis == 7,
+        "read: old content stays, with why and when");
+  Check(view("content", "refresh_failed").stale == Staleness::RefreshFailed, "read: a failed refresh");
+  Check(view("empty").message == words.empty, "read: empty");
+  const ReadView failed = view("failed", "none", true);
+  Check(failed.message == words.failed && failed.canRetry, "read: failed, with a retry");
+  Check(view("not_allowed").message == words.notAllowed, "read: not allowed, in the screen's words");
+  Check(view("locked").message == L"Unlock this device to use this", "read: locked, in the common ones");
+  Check(view("unavailable").message == L"Not available right now", "read: unavailable");
+  Check(view("a state of a later sdk") == view("unavailable"), "read: an unknown state is unavailable, not empty");
+}
+
+// ---- keyed views -------------------------------------------------------------
+
+struct KeyedList {
+  KeyedViews<int> views;
+  // the container: the number of each view in it, by place
+  std::vector<int> shown;
+  int madeCount = 0;
+
+  std::string Show(const std::vector<std::string>& keys) {
+    views.Show(
+        keys, [](const std::string& key) -> const std::string& { return key; },
+        [this](const std::string&) { return ++madeCount; },
+        [this](size_t at, int view) { shown.insert(shown.begin() + static_cast<std::ptrdiff_t>(at), view); },
+        [this](size_t at) { shown.erase(shown.begin() + static_cast<std::ptrdiff_t>(at)); });
+    std::string text;
+    for (const int view : shown) text += std::to_string(view) + " ";
+    for (size_t i = 0; i < shown.size(); ++i) {
+      Check(shown[i] == views.entries()[i].view && views.entries()[i].key == keys[i], "keyed: container and views agree");
+    }
+    Check(shown.size() == keys.size(), "keyed: one view for each part");
+    return text;
+  }
+};
+
+void KeyedViewsCases() {
+  KeyedList list;
+  Check(list.Show({"a", "b", "c"}) == "1 2 3 ", "keyed: made in order");
+  Check(list.Show({"a", "b", "c"}) == "1 2 3 " && list.madeCount == 3, "keyed: the same parts make nothing");
+  Check(list.Show({"a", "x", "b", "c"}) == "1 4 2 3 ", "keyed: one that came in");
+  Check(list.Show({"a", "x", "c"}) == "1 4 3 ", "keyed: one that went");
+  Check(list.Show({"c", "a", "x"}) == "3 1 4 " && list.madeCount == 4, "keyed: one that moved keeps its view");
+  Check(list.Show({"a", "a", "x"}) == "1 5 4 ", "keyed: two of one name are two views");
+  Check(list.Show({"a", "a", "x"}) == "1 5 4 " && list.madeCount == 5, "keyed: and stay so");
+  Check(list.Show({"a"}) == "1 ", "keyed: one of them goes");
+  Check(list.views.Find("a") && !list.views.Find("x"), "keyed: found by name");
+  Check(list.Show({}).empty(), "keyed: none");
+}
+
+}  // namespace
+
+int main() {
+  StateWordsCases();
+  DaemonWordsCases();
+  ConnectionCases();
+  GateCases();
+  WorkerCases();
+  HolderCases();
+  ListWindowCases();
+  ListEdgeCases();
+  NavigatorCases();
+  ReadStateCases();
+  KeyedViewsCases();
+  std::cout << "sidecar core: " << gChecks << " checks, " << gFailures << " failed\n";
+  return gFailures == 0 ? 0 : 1;
+}
