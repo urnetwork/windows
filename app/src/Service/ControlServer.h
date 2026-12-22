@@ -28,6 +28,9 @@ class ControlServer {
   // clamp when both are set.
   void SetStopAfterStep(int step) { tunnel_.SetStopAfterStep(step); }
 
+  // See TunnelController::CheckClock.
+  bool CheckClock() { return tunnel_.CheckClock(); }
+
   bool Start();
   void Stop();
 

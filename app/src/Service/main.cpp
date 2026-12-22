@@ -59,6 +59,9 @@ namespace {
 SERVICE_STATUS_HANDLE g_statusHandle = nullptr;
 SERVICE_STATUS g_status{};
 HANDLE g_stopEvent = nullptr;
+// Signaled by the SCM's thread when the machine woke or its clock was set, for
+// the thread that serves (WaitForStop). Null in a console run, which hears neither.
+HANDLE g_clockEvent = nullptr;
 // Signaled once a console run has finished tearing down, so the console control
 // handler knows the network is back before it lets the process die.
 HANDLE g_consoleDrainedEvent = nullptr;
@@ -85,12 +88,14 @@ void SetState(DWORD state, DWORD exitCode = NO_ERROR, DWORD waitHint = 0) {
   g_status.dwWin32ExitCode = exitCode;
   g_status.dwWaitHint = waitHint;
   g_status.dwControlsAccepted =
-      (state == SERVICE_START_PENDING) ? 0 : SERVICE_ACCEPT_STOP | SERVICE_ACCEPT_SHUTDOWN;
+      (state == SERVICE_START_PENDING) ? 0
+                                       : SERVICE_ACCEPT_STOP | SERVICE_ACCEPT_SHUTDOWN |
+                                             SERVICE_ACCEPT_POWEREVENT | SERVICE_ACCEPT_TIMECHANGE;
   LogInfo("service: scm state -> {} (exit={})", StateName(state), exitCode);
   if (g_statusHandle) ::SetServiceStatus(g_statusHandle, &g_status);
 }
 
-DWORD WINAPI HandlerEx(DWORD control, DWORD, LPVOID, LPVOID) {
+DWORD WINAPI HandlerEx(DWORD control, DWORD eventType, LPVOID, LPVOID) {
   // THE SCM CALLS THIS ON ITS OWN THREAD, NOT ON ServiceMain's. Nothing this
   // process ran armed a terminate handler there, so an escape from SetState's
   // formatting or from LogInfo would have reached the default handler: abort,
@@ -109,6 +114,12 @@ DWORD WINAPI HandlerEx(DWORD control, DWORD, LPVOID, LPVOID) {
       // long as it was designed to. `selftest` pins hint > worst-case stop.
       SetState(SERVICE_STOP_PENDING, NO_ERROR, kServiceStopWaitHintMillis);
       if (g_stopEvent) ::SetEvent(g_stopEvent);
+      return NO_ERROR;
+    case SERVICE_CONTROL_POWEREVENT:
+      if (eventType == PBT_APMRESUMEAUTOMATIC && g_clockEvent) ::SetEvent(g_clockEvent);
+      return NO_ERROR;
+    case SERVICE_CONTROL_TIMECHANGE:
+      if (g_clockEvent) ::SetEvent(g_clockEvent);
       return NO_ERROR;
     case SERVICE_CONTROL_INTERROGATE:
       return NO_ERROR;
@@ -700,6 +711,21 @@ BOOL WINAPI OnConsoleControl(DWORD type) {
   }
 }
 
+// Serves until the stop event, and has the devices check the clock when the
+// machine woke or its clock was set. A tunnel operation that holds the session puts
+// a check off, never a stop: the stop event is first in the wait.
+void WaitForStop(ControlServer& server) {
+  constexpr DWORD kCheckAgainMillis = 1000;
+  const HANDLE events[] = {g_stopEvent, g_clockEvent};
+  const DWORD count = g_clockEvent ? 2 : 1;
+  bool due = false;
+  for (;;) {
+    const DWORD woke = ::WaitForMultipleObjects(count, events, FALSE, due ? kCheckAgainMillis : INFINITE);
+    if (woke != WAIT_OBJECT_0 + 1 && woke != WAIT_TIMEOUT) return;
+    due = !server.CheckClock();
+  }
+}
+
 void Run() {
   // THE CONTROL-PIPE CONFLICT IS DETECTED FIRST, BEFORE THE SWEEP.
   //
@@ -761,7 +787,7 @@ void Run() {
   LogInfo("service: running; waiting for the app on {}",
           Narrow(ids::kControlPipeName));
 
-  ::WaitForSingleObject(g_stopEvent, INFINITE);
+  WaitForStop(server);
 
   LogInfo("service: stopping");
   const auto stopStart = std::chrono::steady_clock::now();
@@ -878,6 +904,8 @@ void WINAPI ServiceMain(DWORD, LPWSTR*) {
     SetState(SERVICE_STOPPED, ERROR_SERVICE_SPECIFIC_ERROR);
     return;
   }
+  g_clockEvent = ::CreateEventW(nullptr, FALSE, FALSE, nullptr);
+  if (!g_clockEvent) LogWarn("service: no clock checks: CreateEvent failed: {}", ::GetLastError());
   Run();
   ::CloseHandle(g_stopEvent);
   g_stopEvent = nullptr;

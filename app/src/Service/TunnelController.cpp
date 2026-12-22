@@ -2324,6 +2324,20 @@ bool TunnelController::StopProvider() {
   return true;
 }
 
+bool TunnelController::CheckClock() {
+  std::unique_lock<std::timed_mutex> lock(mutex_, std::try_to_lock);
+  if (!lock.owns_lock()) return false;
+  for (const auto* slot : {&device_, &providerDevice_}) {
+    if (!*slot) continue;
+    try {
+      (*slot)->checkClock();
+    } catch (const std::exception&) {
+      LogWarn("service: a device did not check its clock");
+    }
+  }
+  return true;
+}
+
 bool TunnelController::SetProvideExtender(bool on, std::string& error) {
   // Timed, for StartProvider's reason: a wedged bring-up must not hold the
   // control pipe. The app then shows the setting as it stands.

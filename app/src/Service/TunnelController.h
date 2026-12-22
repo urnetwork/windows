@@ -145,6 +145,12 @@ class TunnelController {
   // ride on.
   void SetOnStateChanged(std::function<void()> handler);
 
+  // The machine woke or its clock was set: each device's sidecar forwarding reads
+  // the clock again at once, ending what expired meanwhile, which a timer that
+  // slept with the machine would leave open. False where a tunnel operation holds
+  // the session, for the caller to ask again. Waits for nothing.
+  bool CheckClock();
+
   // End the egress pushes for good, waiting out one in flight. For the control
   // server's stop, after it has cleared the handler and stopped the pipe that a
   // push writes to: nothing it stops may then be reached by a push.
