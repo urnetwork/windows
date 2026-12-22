@@ -279,6 +279,19 @@ class AppController {
   void KeepTrialReminder(substate::TrialReminderKept const& kept);
   // The reminder's click: the window, at Account's plan pane.
   void OpenAccountPlan();
+  // ---- the one-tap Top 200 claim (Top200Claim.h) ----
+  // One controller for each sign-in, as the Pro features'; CloseTop200Claim keeps
+  // the notification's moment, which only a sign-out drops.
+  void OpenTop200Claim();
+  void CloseTop200Claim();
+  // The claim changed, on this thread: the notification follows it, and a
+  // visible window draws it.
+  void OnTop200Claim();
+  // The one notification (top200claim::Reminder), kept across a restart: this app
+  // has none that Windows delivers later, so it waits for the moment itself.
+  void KeepTop200Reminder(top200claim::Reminder const& next);
+  void ArmTop200Reminder();
+  bool PostTop200Reminder();
   // A hotspot proxy devices link (sdk PROXY-DEVICES.md), the one route of a
   // protocol activation's (HandleDeepLink) and of the join notification's
   // click: when the sdk's parser takes it, the window on Settings with the
@@ -303,19 +316,6 @@ class AppController {
   // What the window's notice shows (the snapshot's MainPrompt), pushed to a
   // visible window; resynced on show.
   void SetProFeaturesPrompt(std::string prompt);
-  // ---- the one-tap Top 200 claim (Top200Claim.h) ----
-  // One controller for each sign-in, as the Pro features'; CloseTop200Claim keeps
-  // the notification's moment, which only a sign-out drops.
-  void OpenTop200Claim();
-  void CloseTop200Claim();
-  // The claim changed, on this thread: the notification follows it, and a
-  // visible window draws it.
-  void OnTop200Claim();
-  // The one notification (top200claim::Reminder), kept across a restart: this app
-  // has none that Windows delivers later, so it waits for the moment itself.
-  void KeepTop200Reminder(top200claim::Reminder const& next);
-  void ArmTop200Reminder();
-  bool PostTop200Reminder();
   // The reaction to a stats or balance push in the insufficient-balance gate
   // (BalanceGate.h): a tray notice once per out-of-balance or data limit
   // episode, and never a disconnect.
