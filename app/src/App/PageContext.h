@@ -37,6 +37,9 @@ SdkHost& Sdk();
 SubscriptionBalanceStore& Balance();
 CryptoInvoiceStore& CryptoInvoice();
 UpdateChecker& Updates();
+// Whether the server reports hosted proxies as part of Pro (ProFeaturesNotice.h),
+// kept by AppController (HostedProxies).
+bool HostedProxiesPartOfPro();
 // Settings > General's "Notify me when my internet is slow": the tray's
 // preference, kept by AppController (SlowInternetNotify).
 bool SlowInternetNotify();

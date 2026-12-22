@@ -20,6 +20,7 @@
 #include "CryptoInvoice.h"
 #include "FailsafeNotice.h"
 #include "InstanceHandover.h"
+#include "ProFeaturesNotice.h"
 #include "ReengageReminders.h"
 #include "SdkHost.h"
 #include "SlowInternet.h"
@@ -95,6 +96,9 @@ class AppController {
   // The network's proxies read again (ProFeaturesViewController.refresh), as
   // after the device list closed. Nothing while signed out. UI thread.
   void RefreshProFeatures();
+  // What the server reports of hosted proxies (ProFeaturesNotice.h), as the last
+  // snapshot said. UI thread.
+  const profeatures::HostedProxies& HostedProxies() const { return hostedProxies_; }
 
   // Settings > General: "Notify me when my internet is slow", whether the tray
   // posts its one balloon per slow episode (SlowInternet.h). A preference of
@@ -313,9 +317,12 @@ class AppController {
   // A snapshot, on this thread: dropped unless `generation` is the open
   // controller's.
   void OnProFeatures(std::uint64_t generation, const urnet::ProFeaturesSnapshot& snapshot);
-  // What the window's notice shows (the snapshot's MainPrompt), pushed to a
-  // visible window; resynced on show.
-  void SetProFeaturesPrompt(std::string prompt);
+  // What the window's notice shows (the snapshot's MainPrompt and the date it
+  // names), pushed to a visible window; resynced on show.
+  void SetProFeaturesNotice(profeatures::Notice notice);
+  // What the server reports of hosted proxies, for the window's Settings row;
+  // the same push and resync.
+  void SetHostedProxies(profeatures::HostedProxies hostedProxies);
   // The reaction to a stats or balance push in the insufficient-balance gate
   // (BalanceGate.h): a tray notice once per out-of-balance or data limit
   // episode, and never a disconnect.
@@ -566,8 +573,10 @@ class AppController {
   // Moved on by every close: a snapshot the listener queued for a controller
   // that is gone is dropped (OnProFeatures).
   std::uint64_t proFeaturesGeneration_ = 0;
-  // What the window's notice shows: the last snapshot's MainPrompt, "" for none.
-  std::string proFeaturesPrompt_;
+  // What the window's notice shows: the last snapshot's MainPrompt, "" for none,
+  // and the date it names.
+  profeatures::Notice proFeaturesNotice_;
+  profeatures::HostedProxies hostedProxies_;
   // The last read's failure, for the log's one line per change.
   std::string proFeaturesErrorId_;
   // ---- the one-tap Top 200 claim (Top200Claim.h) ----

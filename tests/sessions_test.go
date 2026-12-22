@@ -1247,7 +1247,7 @@ func TestAccountSignInRequiredKeepsTheDeviceAndShowsTheNotice(t *testing.T) {
 	// closed notice does not come back
 	requireSessionsOrder(t, "AppController::ReconcileWindowPresentation",
 		sessionsCode(DefinitionBody(t, "AppController.cpp", controller, "void AppController::ReconcileWindowPresentation() {")),
-		"if(!active)return;", "self->SetProFeaturesNotice(proFeaturesPrompt_);",
+		"if(!active)return;", "self->SetProFeaturesNotice(proFeaturesNotice_);",
 		"self->SetAccountSignInNotice(accountSignInNotice_);")
 	controllerHeader := sessionsCode(ReadAppSource(t, "AppController.h"))
 	public := controllerHeader

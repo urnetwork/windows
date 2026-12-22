@@ -1766,17 +1766,17 @@ void AppController::CloseProFeatures() {
   }
   proFeaturesErrorId_.clear();
   // its notice goes with it; the next sign-in's controller says what shows
-  SetProFeaturesPrompt(std::string());
+  SetProFeaturesNotice({});
+  SetHostedProxies({});
 }
 
 void AppController::OnProFeatures(std::uint64_t generation,
                                   const urnet::ProFeaturesSnapshot& snapshot) {
   if (generation != proFeaturesGeneration_) return;  // a closed controller's
+  const urnet::ProFeaturesStatus status = snapshot.Status.value_or(urnet::ProFeaturesStatus{});
   // one line per change of what shows and per failed read: the prompts and the
   // counts, never a proxy
-  if (snapshot.MainPrompt != proFeaturesPrompt_) {
-    const urnet::ProFeaturesStatus status =
-        snapshot.Status.value_or(urnet::ProFeaturesStatus{});
+  if (snapshot.MainPrompt != proFeaturesNotice_.prompt) {
     LogInfo("app: the Pro features notice says \"{}\" (the network's prompt \"{}\", {} SOCKS and {} "
             "WireGuard proxies)",
             snapshot.MainPrompt, status.Prompt, status.SocksProxyCount,
@@ -1788,15 +1788,26 @@ void AppController::OnProFeatures(std::uint64_t generation,
     }
     proFeaturesErrorId_ = snapshot.ErrorId;
   }
-  SetProFeaturesPrompt(snapshot.MainPrompt);
+  const urnet::HostedProxiesStatus hostedProxies =
+      status.HostedProxies.value_or(urnet::HostedProxiesStatus{});
+  SetProFeaturesNotice({snapshot.MainPrompt, hostedProxies.EndTime});
+  SetHostedProxies({hostedProxies.Entry, hostedProxies.PartOfPro});
 }
 
-void AppController::SetProFeaturesPrompt(std::string prompt) {
-  if (prompt == proFeaturesPrompt_) return;
-  proFeaturesPrompt_ = std::move(prompt);
+void AppController::SetProFeaturesNotice(profeatures::Notice notice) {
+  if (notice == proFeaturesNotice_) return;
+  proFeaturesNotice_ = std::move(notice);
   if (!windowVisible_ || !window_) return;  // resynced on show
   if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
-    self->SetProFeaturesNotice(proFeaturesPrompt_);
+    self->SetProFeaturesNotice(proFeaturesNotice_);
+}
+
+void AppController::SetHostedProxies(profeatures::HostedProxies hostedProxies) {
+  if (hostedProxies == hostedProxies_) return;
+  hostedProxies_ = std::move(hostedProxies);
+  if (!windowVisible_ || !window_) return;  // resynced on show
+  if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
+    self->SetHostedProxies(hostedProxies_);
 }
 
 void AppController::RefreshProFeatures() {
@@ -2284,7 +2295,8 @@ void AppController::ReconcileWindowPresentation() {
     // window was hidden shows now
     self->SetClientLimitNotice(clientLimitNotice_);
     // and the Pro features notice, which the sdk may have posted meanwhile
-    self->SetProFeaturesNotice(proFeaturesPrompt_);
+    self->SetProFeaturesNotice(proFeaturesNotice_);
+    self->SetHostedProxies(hostedProxies_);
     // and the account sign-in notice, for a refusal that came while hidden
     self->SetAccountSignInNotice(accountSignInNotice_);
     // and the low-data warning, until it is closed
