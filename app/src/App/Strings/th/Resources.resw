@@ -1186,6 +1186,142 @@
     <value>ดำเนินการต่อในเบราว์เซอร์ แล้วอนุมัติคำขอในส่วนขยาย {}</value>
     <comment>Desktop: shown while the browser is open on the wallet page. The argument is the wallet product name (Talisman).</comment>
   </data>
+  <data name="bittensor_convert_action" xml:space="preserve">
+    <value>แปลงเป็น TAO</value>
+    <comment>Earnings screen, the payout card: link that opens the Convert SN25α to TAO screen.</comment>
+  </data>
+  <data name="bittensor_convert_balance" xml:space="preserve">
+    <value>ในคีย์นี้</value>
+    <comment>Convert SN25α to TAO screen, label before the SN25α this key holds.</comment>
+  </data>
+  <data name="bittensor_convert_body" xml:space="preserve">
+    <value>TAO จะเข้าคีย์เดียวกันนี้ หากต้องการส่ง ให้ใช้กระเป๋าเงิน Bittensor กับวลีสำรองของคุณ</value>
+    <comment>Convert SN25α to TAO screen, under the title. The TAO stays on the key in this app, which can't send it.</comment>
+  </data>
+  <data name="bittensor_convert_confirm" xml:space="preserve">
+    <value>แปลง</value>
+    <comment>Convert SN25α to TAO screen, the button that sends the conversion.</comment>
+  </data>
+  <data name="bittensor_convert_done_body" xml:space="preserve">
+    <value>{0} กลายเป็น {1}</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_done_title. Both amounts come with their unit, like 5 SN25α and 0.0208 TAO.</comment>
+  </data>
+  <data name="bittensor_convert_done_title" xml:space="preserve">
+    <value>แปลงแล้ว</value>
+    <comment>Convert SN25α to TAO screen, title when the conversion is done.</comment>
+  </data>
+  <data name="bittensor_convert_error_amount" xml:space="preserve">
+    <value>ป้อนจำนวน เช่น 1.5</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: what was typed isn't a number.</comment>
+  </data>
+  <data name="bittensor_convert_error_amount_high" xml:space="preserve">
+    <value>คุณแปลงได้สูงสุด {}</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_error_amount_low" xml:space="preserve">
+    <value>จำนวนแปลงขั้นต่ำคือประมาณ {}</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_error_chain" xml:space="preserve">
+    <value>เชื่อมต่อ Bittensor ไม่ได้ โปรดลองอีกครั้งในหนึ่งนาที</value>
+    <comment>Convert SN25α to TAO screen, an error when Bittensor can't be reached.</comment>
+  </data>
+  <data name="bittensor_convert_error_expired" xml:space="preserve">
+    <value>การแปลงนี้ไม่สำเร็จทันเวลา และตอนนี้ทำไม่ได้แล้ว ไม่มีการเรียกเก็บเงิน</value>
+    <comment>Convert SN25α to TAO screen, an error under bittensor_convert_failed_title: the time in which the transaction counts is over.</comment>
+  </data>
+  <data name="bittensor_convert_error_failed" xml:space="preserve">
+    <value>Bittensor ทำการแปลงนี้ไม่สำเร็จ จึงไม่มีการขายใดๆ แต่ยังคงเรียกเก็บค่าธรรมเนียมเครือข่าย</value>
+    <comment>Convert SN25α to TAO screen, an error under bittensor_convert_failed_title. Unlike the other errors, the fee is gone.</comment>
+  </data>
+  <data name="bittensor_convert_error_impact" xml:space="preserve">
+    <value>จำนวนมากขนาดนั้นในครั้งเดียวจะทำให้ราคาขยับมากเกินไป แปลงครั้งละน้อยลง</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: a sale of this size would lower the price too much.</comment>
+  </data>
+  <data name="bittensor_convert_error_nothing" xml:space="preserve">
+    <value>ยังไม่มี SN25α ในคีย์นี้</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount.</comment>
+  </data>
+  <data name="bittensor_convert_error_pending" xml:space="preserve">
+    <value>ธุรกรรมอื่นจากคีย์นี้ยังดำเนินการอยู่ โปรดลองอีกครั้งในอีกไม่กี่นาที</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount.</comment>
+  </data>
+  <data name="bittensor_convert_error_price" xml:space="preserve">
+    <value>ราคาเปลี่ยนไป จึงไม่มีการส่งใดๆ ตรวจสอบตัวเลขใหม่แล้วลองอีกครั้ง</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: the price changed before the conversion was sent.</comment>
+  </data>
+  <data name="bittensor_convert_error_refused" xml:space="preserve">
+    <value>Bittensor ปฏิเสธการแปลงนี้ ไม่มีการเรียกเก็บเงิน</value>
+    <comment>Convert SN25α to TAO screen, an error under bittensor_convert_failed_title.</comment>
+  </data>
+  <data name="bittensor_convert_error_too_little" xml:space="preserve">
+    <value>คีย์นี้มี SN25α น้อยเกินกว่าจะแปลงได้ ต้องพอสำหรับค่าธรรมเนียมและจำนวนแปลงขั้นต่ำของ Bittensor</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: even everything on the key is too little.</comment>
+  </data>
+  <data name="bittensor_convert_error_update" xml:space="preserve">
+    <value>Bittensor เปลี่ยนวิธีการแปลง แอปต้องอัปเดตก่อนจึงจะแปลงได้</value>
+    <comment>Convert SN25α to TAO screen, an error: Bittensor's software changed and this version of the app can't convert.</comment>
+  </data>
+  <data name="bittensor_convert_failed_title" xml:space="preserve">
+    <value>ไม่มีการแปลงใดๆ</value>
+    <comment>Convert SN25α to TAO screen, title when nothing was converted. The text under it says why.</comment>
+  </data>
+  <data name="bittensor_convert_fee" xml:space="preserve">
+    <value>ค่าธรรมเนียมเครือข่าย</value>
+    <comment>Convert SN25α to TAO screen, label before Bittensor's network fee.</comment>
+  </data>
+  <data name="bittensor_convert_fee_in_alpha" xml:space="preserve">
+    <value>คีย์นี้มี TAO น้อยเกินไปสำหรับค่าธรรมเนียม จึงจ่ายประมาณ {} แทน</value>
+    <comment>Convert SN25α to TAO screen, a note under the numbers. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_max" xml:space="preserve">
+    <value>สูงสุด</value>
+    <comment>Convert SN25α to TAO screen, short button in the amount field that fills in the most that can be converted.</comment>
+  </data>
+  <data name="bittensor_convert_minimum" xml:space="preserve">
+    <value>ขายได้อย่างน้อย</value>
+    <comment>Convert SN25α to TAO screen, label before the lowest amount of TAO the sale accepts, before a fee paid in TAO. Below it nothing is sold.</comment>
+  </data>
+  <data name="bittensor_convert_price" xml:space="preserve">
+    <value>ราคา 1 SN25α</value>
+    <comment>Convert SN25α to TAO screen, label before the TAO that one SN25α is worth now.</comment>
+  </data>
+  <data name="bittensor_convert_receive" xml:space="preserve">
+    <value>คุณจะได้ประมาณ</value>
+    <comment>Convert SN25α to TAO screen, label before the TAO that should arrive.</comment>
+  </data>
+  <data name="bittensor_convert_remainder" xml:space="preserve">
+    <value>อีก {} ที่เหลือจะแปลงด้วย เพราะ Bittensor ไม่เก็บยอดคงเหลือที่น้อยเช่นนั้น</value>
+    <comment>Convert SN25α to TAO screen, a note under the numbers: what would be left is so small that Bittensor sells it too. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_sending_body" xml:space="preserve">
+    <value>โดยปกติใช้เวลาไม่กี่วินาที</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_sending_title.</comment>
+  </data>
+  <data name="bittensor_convert_sending_title" xml:space="preserve">
+    <value>กำลังส่งการแปลงของคุณ</value>
+    <comment>Convert SN25α to TAO screen, title while the conversion is being sent.</comment>
+  </data>
+  <data name="bittensor_convert_title" xml:space="preserve">
+    <value>แปลง SN25α เป็น TAO</value>
+    <comment>Convert SN25α to TAO screen, title.</comment>
+  </data>
+  <data name="bittensor_convert_unknown_body" xml:space="preserve">
+    <value>เรายืนยันผลของการแปลงนี้ไม่ได้ ตรวจสอบยอดคงเหลือของคุณก่อนแปลงอีกครั้ง</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_unknown_title.</comment>
+  </data>
+  <data name="bittensor_convert_unknown_title" xml:space="preserve">
+    <value>ตรวจสอบยอดคงเหลือของคุณ</value>
+    <comment>Convert SN25α to TAO screen, title when the app couldn't confirm what a sent conversion did.</comment>
+  </data>
+  <data name="bittensor_convert_waiting_body" xml:space="preserve">
+    <value>ส่งการแปลงของคุณแล้ว โดยปกติใช้เวลาประมาณหนึ่งนาที คุณปิดแอปแล้วกลับมาดูภายหลังได้</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_waiting_title.</comment>
+  </data>
+  <data name="bittensor_convert_waiting_title" xml:space="preserve">
+    <value>กำลังรอ Bittensor</value>
+    <comment>Convert SN25α to TAO screen, title after sending, until Bittensor has confirmed.</comment>
+  </data>
   <data name="bittensor_error_address_not_in_wallet" xml:space="preserve">
     <value>กระเป๋าเงิน {} ของคุณไม่มีที่อยู่ที่คุณป้อน เพิ่มหรือเชื่อมต่อบัญชีนั้นในกระเป๋าเงิน หรือป้อนที่อยู่ที่มีอยู่ในกระเป๋าเงิน</value>
     <comment>Bittensor wallet error, on the ur.io wallet card and sign-in, and in the apps when the ur.io bridge page returns address_not_in_wallet: the chosen wallet does not offer the account of the address the user typed (Talisman does not hold it or has not connected it to the site; a WalletConnect wallet connected another account), so nothing was signed. The argument is the wallet product name (Talisman or WalletConnect).</comment>
@@ -1574,6 +1710,10 @@
     <value>ลงนามด้วยตนเอง</value>
     <comment>The manual signing option in a Bittensor wallet chooser: on ur.io its own entry, and in the phone apps the line under a wallet that has no way to sign here directly. The user signs a message outside the page or app, for example with the btcli command line tool, and pastes the signature back.</comment>
   </data>
+  <data name="bittensor_manual_copy_command" xml:space="preserve">
+    <value>คัดลอกคำสั่ง btcli</value>
+    <comment>Button that copies a full btcli command: in ur.io's manual signing form, and on the Top 200 screen of the one-tap claim in the apps.</comment>
+  </data>
   <data name="bittensor_manual_no_popup" xml:space="preserve">
     <value>จะไม่มีหน้าต่างกระเป๋าเงินเปิดขึ้นสำหรับขั้นตอนนี้ คุณต้องลงนามข้อความด้วยตนเอง แล้ววางลายเซ็นด้านล่าง</value>
     <comment>First line of the manual signing form, on ur.io and in the apps' sheet. Support inbox 8167: a user waited for a wallet window that never comes on this path.</comment>
@@ -1874,7 +2014,7 @@
   </data>
   <data name="claim_unavailable_linux" xml:space="preserve">
     <value>ยังรับบนอุปกรณ์นี้ไม่ได้</value>
-    <comment>Shown when the device cannot send claims (no gas key on this host).</comment>
+    <comment>Shown when the device cannot send claims (no gas key on this host). Linux and Windows.</comment>
   </data>
   <data name="claim_your_spot" xml:space="preserve">
     <value>จองที่ของคุณ</value>
@@ -10199,12 +10339,296 @@
     <comment>Badge text for the head mining spot.</comment>
   </data>
   <data name="top200_bound_detail" xml:space="preserve">
-    <value>การปล่อยเหรียญจ่ายตรงเข้า coldkey ของคุณ การผูกจะต่ออายุทุกอีพอค</value>
+    <value>การปล่อยเหรียญจ่ายตรงเข้า coldkey ของคุณ การผูกหนึ่งครั้งมีอายุไม่เกิน 12 อีพอค หลังจากนั้นต้องต่ออายุ</value>
     <comment>Detail under the bound status.</comment>
   </data>
   <data name="top200_bound_status" xml:space="preserve">
     <value>UID {0} · อันดับ #{1}</value>
     <comment>Status row once bound.</comment>
+  </data>
+  <data name="top200_claim_again_body" xml:space="preserve">
+    <value>การลงทะเบียนของนักขุดรายอื่นแทนที่ของคุณแล้ว หากจองอีกครั้งจะต้องจ่ายค่าลงทะเบียนอีกครั้ง และไม่คืนเงิน</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_again_title, above the Claim your spot button.</comment>
+  </data>
+  <data name="top200_claim_again_title" xml:space="preserve">
+    <value>คุณเสียที่ไปแล้ว</value>
+    <comment>Top 200 screen of the one-tap claim, title when another registration replaced the network's.</comment>
+  </data>
+  <data name="top200_claim_choosing_body" xml:space="preserve">
+    <value>ขั้นตอนนี้ใช้เวลาประมาณ 12 ชั่วโมงหลังจากคุณจอง อุปกรณ์ของคุณจะรายงานตัว จากนั้น URnetwork จะเลือกหนึ่งเครื่องต่อหนึ่งพรีฟิกซ์ IP เปิดแอปอีกครั้งหลังจากนั้นเพื่อทำให้เสร็จ</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_choosing_title. An IP prefix is a block of internet addresses; use the term of leaderboard_protocol_explainer. No button.</comment>
+  </data>
+  <data name="top200_claim_choosing_title" xml:space="preserve">
+    <value>กำลังเลือกอุปกรณ์ของคุณ</value>
+    <comment>Top 200 screen of the one-tap claim, title while URnetwork chooses the network's devices for the spot.</comment>
+  </data>
+  <data name="top200_claim_convert_all_body" xml:space="preserve">
+    <value>การลงทะเบียนต้องใช้ TAO และยอด SN25α ของคุณน้อยเกินกว่าจะแปลงเพียงบางส่วน แอปจะต้องแปลงทั้งหมด {0} เป็นประมาณ {1} การลงทะเบียนจะใช้ส่วนหนึ่ง และส่วนที่เหลือจะอยู่ในคีย์ของคุณ หรือส่งประมาณ {2} TAO ไปยังที่อยู่ด้านล่าง แล้วเปิดหน้าจอนี้อีกครั้ง</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_convert_all_title. sold is the whole SN25α balance and received the TAO it gives, both with their unit; amount is the TAO to send instead, without unit. The key's address with a copy button follows.</comment>
+  </data>
+  <data name="top200_claim_convert_all_confirm" xml:space="preserve">
+    <value>แปลงทั้งหมดและจองที่</value>
+    <comment>Top 200 screen of the one-tap claim, button under top200_claim_convert_all_body: converts the whole SN25α balance and goes on with the claim.</comment>
+  </data>
+  <data name="top200_claim_convert_all_title" xml:space="preserve">
+    <value>แปลง SN25α ทั้งหมดของคุณไหม</value>
+    <comment>Top 200 screen of the one-tap claim, title when the key's SN25α balance is so small that only all of it can be converted. A question; the button is top200_claim_convert_all_confirm.</comment>
+  </data>
+  <data name="top200_claim_converting_body" xml:space="preserve">
+    <value>ส่วนนี้ใช้จ่ายค่าลงทะเบียน TAO ที่เหลือจะอยู่ในคีย์ของคุณ</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_converting_title. No button.</comment>
+  </data>
+  <data name="top200_claim_converting_title" xml:space="preserve">
+    <value>กำลังแปลง SN25α เป็น TAO</value>
+    <comment>Top 200 screen of the one-tap claim, title while SN25α is being converted to pay the registration cost.</comment>
+  </data>
+  <data name="top200_claim_cost_body" xml:space="preserve">
+    <value>ตอนนี้ค่าลงทะเบียนสูงกว่าปกติ โดยปกติจะลดลงภายในไม่กี่ชั่วโมง และแอปจะดำเนินการต่อเองขณะเปิดอยู่</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_cost_title. No button.</comment>
+  </data>
+  <data name="top200_claim_cost_title" xml:space="preserve">
+    <value>กำลังรอค่าใช้จ่ายที่ต่ำลง</value>
+    <comment>Top 200 screen of the one-tap claim, title while the registration cost is unusually high.</comment>
+  </data>
+  <data name="top200_claim_device_in" xml:space="preserve">
+    <value>อุปกรณ์นี้อยู่ในที่ จึงไม่ได้อยู่ในพูล</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it's in the spot. The pool is the provider pool.</comment>
+  </data>
+  <data name="top200_claim_device_joining" xml:space="preserve">
+    <value>อุปกรณ์นี้จะเข้าที่ในเวลานี้: {} จนถึงเวลานั้นอุปกรณ์จะยังอยู่ในพูล</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it signed, and joins the spot when the next epoch starts. The date has a time too. Don't promise earnings.</comment>
+  </data>
+  <data name="top200_claim_device_left" xml:space="preserve">
+    <value>อุปกรณ์นี้ออกจากที่แล้ว จะกลับเข้าพูลในเวลานี้: {}</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it left, and is back in the pool from the date.</comment>
+  </data>
+  <data name="top200_claim_device_left_now" xml:space="preserve">
+    <value>อุปกรณ์นี้ออกจากที่แล้ว และอยู่ในพูล</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it left and is in the pool now.</comment>
+  </data>
+  <data name="top200_claim_device_stopped" xml:space="preserve">
+    <value>คีย์รับยอดจ่ายของเครือข่ายคุณหรือคีย์ของที่เปลี่ยนไป อุปกรณ์นี้จึงหยุดลงนาม หากคุณเป็นผู้เปลี่ยน ให้อุปกรณ์เข้าร่วมอีกครั้ง</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: a key it knows changed, so it signs nothing until the user allows it.</comment>
+  </data>
+  <data name="top200_claim_devices_body" xml:space="preserve">
+    <value>ลงนามแล้ว: {0} จาก {1} อุปกรณ์แต่ละเครื่องจะลงนามเองขณะออนไลน์</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_devices_title. Two counts: devices that signed, and devices that were picked. Written so that neither count needs a plural form.</comment>
+  </data>
+  <data name="top200_claim_devices_title" xml:space="preserve">
+    <value>อุปกรณ์ของคุณกำลังลงนาม</value>
+    <comment>Top 200 screen of the one-tap claim, title while the picked devices sign, each by itself.</comment>
+  </data>
+  <data name="top200_claim_done_body.other" xml:space="preserve">
+    <value>มีอุปกรณ์ {} เครื่องอยู่ในที่นี้</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_title: how many devices are in the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_done_renew" xml:space="preserve">
+    <value>ที่จะต่ออายุเองหากคุณเปิดแอปบนอุปกรณ์นี้อย่างน้อยสัปดาห์ละครั้ง</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_body.</comment>
+  </data>
+  <data name="top200_claim_done_title" xml:space="preserve">
+    <value>จองที่ของคุณแล้ว</value>
+    <comment>Top 200 screen of the one-tap claim, title when the spot is claimed.</comment>
+  </data>
+  <data name="top200_claim_elsewhere_body" xml:space="preserve">
+    <value>คีย์ของที่นี้อยู่บนอุปกรณ์อื่นในเครือข่ายของคุณ เปิดแอปบนอุปกรณ์นั้นอย่างน้อยสัปดาห์ละครั้งเพื่อให้ที่ได้รับการต่ออายุ</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_elsewhere_title. No button.</comment>
+  </data>
+  <data name="top200_claim_elsewhere_title" xml:space="preserve">
+    <value>จองไว้บนอุปกรณ์อื่น</value>
+    <comment>Top 200 screen of the one-tap claim, title when another device of the network holds the spot's key.</comment>
+  </data>
+  <data name="top200_claim_error_chain" xml:space="preserve">
+    <value>ทำขั้นตอนนี้บน Bittensor ไม่สำเร็จ แอปจะลองอีกครั้งเอง</value>
+    <comment>Top 200 screen of the one-tap claim, an error: a step on Bittensor failed.</comment>
+  </data>
+  <data name="top200_claim_error_closed" xml:space="preserve">
+    <value>ตอนนี้ Bittensor ไม่รับการลงทะเบียน จึงยังไม่ได้จ่ายค่าลงทะเบียน โปรดลองอีกครั้งภายหลัง</value>
+    <comment>Top 200 screen of the one-tap claim, an error: Bittensor takes no registrations now.</comment>
+  </data>
+  <data name="top200_claim_error_list" xml:space="preserve">
+    <value>รายการอุปกรณ์ไม่ผ่านการตรวจสอบของอุปกรณ์นี้ จึงไม่มีการลงนามใดๆ แอปจะลองอีกครั้งเอง</value>
+    <comment>Top 200 screen of the one-tap claim, an error: the list of picked devices failed the checks on this device.</comment>
+  </data>
+  <data name="top200_claim_error_no_store" xml:space="preserve">
+    <value>อุปกรณ์นี้ไม่มีพื้นที่จัดเก็บที่ปลอดภัยสำหรับคีย์ของที่ โปรดจองบนอุปกรณ์อื่นในเครือข่ายของคุณ</value>
+    <comment>Top 200 screen of the one-tap claim, an error: this device can't keep a key safely.</comment>
+  </data>
+  <data name="top200_claim_error_old_key" xml:space="preserve">
+    <value>ที่นี้เป็นของคีย์รับยอดจ่ายเดิมของคุณ คีย์ใหม่จึงลงทะเบียนไม่ได้ ยังไม่ได้จ่ายค่าลงทะเบียน</value>
+    <comment>Top 200 screen of the one-tap claim, an error after the payout key changed.</comment>
+  </data>
+  <data name="top200_claim_error_refused" xml:space="preserve">
+    <value>URnetwork ไม่ยอมรับการอนุมัติของคีย์นี้ โปรดลองอีกครั้ง</value>
+    <comment>Top 200 screen of the one-tap claim, an error: URnetwork refused the approval that the payout key signed.</comment>
+  </data>
+  <data name="top200_claim_error_server" xml:space="preserve">
+    <value>ทำขั้นตอนนี้กับ URnetwork ไม่สำเร็จ แอปจะลองอีกครั้งเอง</value>
+    <comment>Top 200 screen of the one-tap claim, an error: URnetwork wasn't reached, or the sign-in changed.</comment>
+  </data>
+  <data name="top200_claim_error_top_up" xml:space="preserve">
+    <value>ตอนนี้ URnetwork ไม่สามารถออกค่าลงทะเบียนให้ได้ โปรดลองอีกครั้งภายหลัง</value>
+    <comment>Top 200 screen of the one-tap claim, an error: URnetwork doesn't cover the registration cost now.</comment>
+  </data>
+  <data name="top200_claim_failed_title" xml:space="preserve">
+    <value>เกิดข้อผิดพลาด</value>
+    <comment>Top 200 screen of the one-tap claim, title of every error. The text under it says what happened.</comment>
+  </data>
+  <data name="top200_claim_funds_body" xml:space="preserve">
+    <value>คีย์รับยอดจ่ายของคุณต้องมี TAO เพิ่มอีกประมาณ {} TAO เพื่อลงทะเบียน ส่งไปยังที่อยู่ด้านล่าง แล้วลองอีกครั้ง</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_funds_title, above the address and its copy button. The amount is a number, like 0.0006. The button is Try again.</comment>
+  </data>
+  <data name="top200_claim_funds_title" xml:space="preserve">
+    <value>TAO ไม่พอ</value>
+    <comment>Top 200 screen of the one-tap claim, title when the payout key can't pay the registration cost.</comment>
+  </data>
+  <data name="top200_claim_leave" xml:space="preserve">
+    <value>นำอุปกรณ์นี้ออก</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: link that takes only this device out of the spot, after a confirmation.</comment>
+  </data>
+  <data name="top200_claim_leave_body" xml:space="preserve">
+    <value>เมื่ออีพอคถัดไปเริ่มต้น ({}) อุปกรณ์นี้จะออกจากที่และอยู่ในพูล อุปกรณ์อื่นของคุณยังอยู่ในที่</value>
+    <comment>Top 200 screen of the one-tap claim, the confirmation before this device leaves the spot. It is this device. The date has a time too.</comment>
+  </data>
+  <data name="top200_claim_leave_confirm" xml:space="preserve">
+    <value>นำออก</value>
+    <comment>Top 200 screen of the one-tap claim, the confirmation's button. It is this device.</comment>
+  </data>
+  <data name="top200_claim_leave_failed" xml:space="preserve">
+    <value>ยังนำอุปกรณ์นี้ออกไม่ได้ อุปกรณ์จะไม่ลงนามสิ่งใหม่ โปรดลองอีกครั้ง</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: leaving didn't finish.</comment>
+  </data>
+  <data name="top200_claim_leave_title" xml:space="preserve">
+    <value>นำอุปกรณ์นี้ออกไหม</value>
+    <comment>Top 200 screen of the one-tap claim, title of the confirmation before this device leaves the spot.</comment>
+  </data>
+  <data name="top200_claim_needs_device_online" xml:space="preserve">
+    <value>ยังไม่มีอุปกรณ์ใดของคุณที่เข้าที่ได้ เปิดการให้บริการบนอุปกรณ์ที่มี URnetwork เวอร์ชันล่าสุด และเปิดให้ออนไลน์ไว้ ค่าลงทะเบียนจะยังไม่ถูกจ่ายจนกว่าจะมีเครื่องที่พร้อม</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when no providing device was seen.</comment>
+  </data>
+  <data name="top200_claim_needs_device_stopped" xml:space="preserve">
+    <value>คีย์รับยอดจ่ายของคุณหรือคีย์ของที่เปลี่ยนไป อุปกรณ์ของคุณจึงหยุดลงนาม หากคุณเป็นผู้เปลี่ยน ให้อุปกรณ์แต่ละเครื่องเข้าร่วมอีกครั้งในแอปบนอุปกรณ์นั้น ค่าลงทะเบียนจะยังไม่ถูกจ่ายจนกว่าจะมีเครื่องที่พร้อม</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when the devices stopped signing because the network's payout key or the spot's key changed. Joining again is top200_claim_rejoin.</comment>
+  </data>
+  <data name="top200_claim_needs_device_title" xml:space="preserve">
+    <value>ยังไม่มีอุปกรณ์ที่พร้อม</value>
+    <comment>Top 200 screen of the one-tap claim, title while no device of the network can join the spot. No button.</comment>
+  </data>
+  <data name="top200_claim_needs_device_update" xml:space="preserve">
+    <value>ยังไม่มีอุปกรณ์ใดของคุณที่เข้าที่ได้ อัปเดต URnetwork บนอุปกรณ์ที่ให้บริการ และเปิดให้ออนไลน์ไว้ ค่าลงทะเบียนจะยังไม่ถูกจ่ายจนกว่าจะมีเครื่องที่พร้อม</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when the network's devices run an older version.</comment>
+  </data>
+  <data name="top200_claim_new_key_body" xml:space="preserve">
+    <value>คีย์รับยอดจ่ายของเครือข่ายคุณเปลี่ยนไปแล้ว แตะครั้งเดียวเพื่อให้คีย์ใหม่รักษาที่นี้ไว้ต่อ รายได้ทั้งหมดของที่นี้ยังคงเข้าคีย์เดิม</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_new_key_title. The spot goes on paying the key that registered it.</comment>
+  </data>
+  <data name="top200_claim_new_key_title" xml:space="preserve">
+    <value>อนุมัติคีย์รับยอดจ่ายใหม่</value>
+    <comment>Top 200 screen of the one-tap claim, title when the network's payout key changed while it has a spot. The button is Continue.</comment>
+  </data>
+  <data name="top200_claim_no_payout_body" xml:space="preserve">
+    <value>ที่ต้องมีคีย์รับยอดจ่าย และเครือข่ายของคุณยังไม่มี</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_no_payout_title. The payout key is the Bittensor key the network is paid to.</comment>
+  </data>
+  <data name="top200_claim_no_payout_title" xml:space="preserve">
+    <value>ตั้งค่าการรับยอดจ่ายก่อน</value>
+    <comment>Top 200 screen of the one-tap claim, title when the network has no payout key. The button is bittensor_key_set_up.</comment>
+  </data>
+  <data name="top200_claim_not_yet_body" xml:space="preserve">
+    <value>คุณจองที่ได้ตราบใดที่เครือข่ายของคุณได้รับการวัดผลและคาดว่าจะอยู่ใน Top 200 ลีดเดอร์บอร์ดแสดงว่าเครือข่ายอยู่อันดับใด</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_not_yet_title. The button opens the Protocol leaderboard.</comment>
+  </data>
+  <data name="top200_claim_not_yet_title" xml:space="preserve">
+    <value>ยังจองไม่ได้</value>
+    <comment>Top 200 screen of the one-tap claim, title when the network isn't measured, or isn't projected in the top 200.</comment>
+  </data>
+  <data name="top200_claim_open" xml:space="preserve">
+    <value>ดูที่ของคุณ</value>
+    <comment>Earnings Top 200 tile, once a spot is claimed: link that opens the Top 200 screen.</comment>
+  </data>
+  <data name="top200_claim_owner_body" xml:space="preserve">
+    <value>เฉพาะเจ้าของเครือข่ายเท่านั้นที่จองที่ได้ หากคุณคือเจ้าของ ให้ลงชื่อเข้าใช้ในฐานะเจ้าของ</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_owner_title. No button.</comment>
+  </data>
+  <data name="top200_claim_owner_title" xml:space="preserve">
+    <value>ติดต่อเจ้าของเครือข่าย</value>
+    <comment>Top 200 screen of the one-tap claim, title for someone who isn't the network's owner. Four words or fewer in English; keep it short.</comment>
+  </data>
+  <data name="top200_claim_publishing_body" xml:space="preserve">
+    <value>กำลังบันทึกรายการอุปกรณ์ที่เลือกบน Bittensor ขั้นตอนนี้จะดำเนินต่อเอง</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_publishing_title. No button.</comment>
+  </data>
+  <data name="top200_claim_publishing_title" xml:space="preserve">
+    <value>กำลังเผยแพร่อุปกรณ์ของคุณ</value>
+    <comment>Top 200 screen of the one-tap claim, title while the list of picked devices is being recorded.</comment>
+  </data>
+  <data name="top200_claim_ready_body" xml:space="preserve">
+    <value>แตะครั้งเดียวเพื่อจองที่ให้ทั้งเครือข่ายของคุณ URnetwork จะเลือกอุปกรณ์ที่ช่วยเพิ่มคะแนน อุปกรณ์เหล่านั้นจะออกจากพูลเมื่อที่เริ่มต้น ส่วนที่เหลือยังอยู่ในพูล เปิดแอปอีกครั้งในอีกหนึ่งวันหรือหลังจากนั้นเพื่อทำให้เสร็จ</value>
+    <comment>Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the Claim your spot button: what the tap does. The pool is the provider pool (sn_ledger_provider_pool). Don't promise earnings.</comment>
+  </data>
+  <data name="top200_claim_ready_cost" xml:space="preserve">
+    <value>การลงทะเบียนใช้ TAO เล็กน้อยและไม่คืนเงิน หากคีย์ของคุณมี TAO น้อยเกินไป แอปจะแปลง SN25α บางส่วนของคีย์ หรือ URnetwork อาจออกค่าใช้จ่ายให้หนึ่งครั้ง แอปจะถามก่อนแปลง SN25α ทั้งหมดของคุณ</value>
+    <comment>Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the button, when the payout key is on this device: what the tap may spend. A small SN25α balance can be converted completely. Keep may: URnetwork doesn't always cover the cost.</comment>
+  </data>
+  <data name="top200_claim_ready_cost_wallet" xml:space="preserve">
+    <value>การลงทะเบียนใช้ TAO เล็กน้อยและไม่คืนเงิน คุณจะลงนามข้อความหนึ่งข้อความในกระเป๋าเงิน แล้วเรียกใช้คำสั่ง btcli หนึ่งคำสั่งบนคอมพิวเตอร์</value>
+    <comment>Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the button, when the payout key is in the user's own wallet. btcli is a command-line tool and keeps its name.</comment>
+  </data>
+  <data name="top200_claim_registering_body" xml:space="preserve">
+    <value>Bittensor กำลังยืนยัน โดยปกติใช้เวลาประมาณหนึ่งนาที</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_registering_title. No button.</comment>
+  </data>
+  <data name="top200_claim_registering_title" xml:space="preserve">
+    <value>กำลังลงทะเบียนที่ของคุณ</value>
+    <comment>Top 200 screen of the one-tap claim, title while the registration is being confirmed.</comment>
+  </data>
+  <data name="top200_claim_rejoin" xml:space="preserve">
+    <value>ให้เข้าร่วมอีกครั้ง</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: link that lets the device take part in the spot again. It is this device.</comment>
+  </data>
+  <data name="top200_claim_reminder_body" xml:space="preserve">
+    <value>เปิด URnetwork บนอุปกรณ์นี้เพื่อทำขั้นตอนถัดไป</value>
+    <comment>Text of the one local notification about a Top 200 claim that waits for this device.</comment>
+  </data>
+  <data name="top200_claim_reminder_title" xml:space="preserve">
+    <value>ดำเนินการจอง Top 200 ต่อ</value>
+    <comment>Title of the one local notification about a Top 200 claim that waits for this device.</comment>
+  </data>
+  <data name="top200_claim_still_to_update.other" xml:space="preserve">
+    <value>ยังเลือกอุปกรณ์ {} เครื่องไม่ได้ อาจต้องอัปเดต</value>
+    <comment>Top 200 screen of the one-tap claim, a line under any state: devices of the network that can't be picked for the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_top_up_body" xml:space="preserve">
+    <value>URnetwork กำลังออกค่าลงทะเบียนให้ ซึ่งอาจใช้เวลาถึงหนึ่งชั่วโมง</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_top_up_title. No button.</comment>
+  </data>
+  <data name="top200_claim_top_up_title" xml:space="preserve">
+    <value>กำลังรอ TAO</value>
+    <comment>Top 200 screen of the one-tap claim, title while the TAO that URnetwork sent for the registration is on its way.</comment>
+  </data>
+  <data name="top200_claim_wallet_register_body" xml:space="preserve">
+    <value>เรียกใช้คำสั่ง btcli นี้บนคอมพิวเตอร์ที่มีคีย์รับยอดจ่ายของคุณ มีค่าใช้จ่ายประมาณ {} TAO ซึ่งไม่คืนเงิน แอปจะดำเนินการต่อเองเมื่อลงทะเบียนแล้ว</value>
+    <comment>Top 200 screen of the one-tap claim, above the btcli command and its copy button. The amount is a number, like 0.0006.</comment>
+  </data>
+  <data name="top200_claim_wallet_register_title" xml:space="preserve">
+    <value>ลงทะเบียนจากคอมพิวเตอร์</value>
+    <comment>Top 200 screen of the one-tap claim, title when the user has to run a btcli command on a computer.</comment>
+  </data>
+  <data name="top200_claim_wallet_sign_body" xml:space="preserve">
+    <value>ลงนามข้อความหนึ่งข้อความด้วยกระเป๋าเงินที่มีคีย์รับยอดจ่ายของคุณ การทำเช่นนี้อนุมัติคีย์ของอุปกรณ์นี้สำหรับที่ดังกล่าวและไม่ย้ายเงินใดๆ</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_wallet_sign_title. The button opens the list of wallets.</comment>
+  </data>
+  <data name="top200_claim_wallet_sign_title" xml:space="preserve">
+    <value>อนุมัติในกระเป๋าเงินของคุณ</value>
+    <comment>Top 200 screen of the one-tap claim, title when the user's own wallet has to sign one message.</comment>
+  </data>
+  <data name="top200_claim_window_body" xml:space="preserve">
+    <value>เปิดแอปหลังเวลานี้ แล้วแอปจะดำเนินการต่อเอง: {} การลงทะเบียนเร็วกว่านี้อาจทำให้เสียที่ก่อนที่จะเริ่ม ยังไม่ได้จ่ายค่าลงทะเบียน</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_window_title. The date has a time too, in the user's format.</comment>
+  </data>
+  <data name="top200_claim_window_title" xml:space="preserve">
+    <value>การลงทะเบียนจะเปิดภายหลัง</value>
+    <comment>Top 200 screen of the one-tap claim, title while it's too early in the epoch to register.</comment>
   </data>
   <data name="top200_demotion_warning" xml:space="preserve">
     <value>คะแนนของคุณใกล้เกณฑ์ถูกคัดออก เพิ่ม IP ที่กำหนดเส้นทางได้เพื่อรักษาที่ไว้</value>

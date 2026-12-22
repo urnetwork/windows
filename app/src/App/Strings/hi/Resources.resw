@@ -1202,6 +1202,142 @@
     <value>अपने ब्राउज़र में जारी रखें और {} एक्सटेंशन में अनुरोध को मंज़ूरी दें।</value>
     <comment>Desktop: shown while the browser is open on the wallet page. The argument is the wallet product name (Talisman).</comment>
   </data>
+  <data name="bittensor_convert_action" xml:space="preserve">
+    <value>TAO में बदलें</value>
+    <comment>Earnings screen, the payout card: link that opens the Convert SN25α to TAO screen.</comment>
+  </data>
+  <data name="bittensor_convert_balance" xml:space="preserve">
+    <value>इस कुंजी में</value>
+    <comment>Convert SN25α to TAO screen, label before the SN25α this key holds.</comment>
+  </data>
+  <data name="bittensor_convert_body" xml:space="preserve">
+    <value>TAO इसी कुंजी में आता है। इसे भेजने के लिए, अपने रिकवरी फ़्रेज़ के साथ Bittensor वॉलेट इस्तेमाल करें।</value>
+    <comment>Convert SN25α to TAO screen, under the title. The TAO stays on the key in this app, which can't send it.</comment>
+  </data>
+  <data name="bittensor_convert_confirm" xml:space="preserve">
+    <value>बदलें</value>
+    <comment>Convert SN25α to TAO screen, the button that sends the conversion.</comment>
+  </data>
+  <data name="bittensor_convert_done_body" xml:space="preserve">
+    <value>{0} बदलकर {1} हो गया।</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_done_title. Both amounts come with their unit, like 5 SN25α and 0.0208 TAO.</comment>
+  </data>
+  <data name="bittensor_convert_done_title" xml:space="preserve">
+    <value>बदल दिया गया</value>
+    <comment>Convert SN25α to TAO screen, title when the conversion is done.</comment>
+  </data>
+  <data name="bittensor_convert_error_amount" xml:space="preserve">
+    <value>कोई राशि डालें, जैसे 1.5।</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: what was typed isn't a number.</comment>
+  </data>
+  <data name="bittensor_convert_error_amount_high" xml:space="preserve">
+    <value>आप {} तक बदल सकते हैं।</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_error_amount_low" xml:space="preserve">
+    <value>सबसे छोटा बदलाव लगभग {} का है।</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_error_chain" xml:space="preserve">
+    <value>Bittensor से संपर्क नहीं हो सका। एक मिनट बाद दोबारा कोशिश करें।</value>
+    <comment>Convert SN25α to TAO screen, an error when Bittensor can't be reached.</comment>
+  </data>
+  <data name="bittensor_convert_error_expired" xml:space="preserve">
+    <value>यह बदलाव समय पर पूरा नहीं हुआ और अब नहीं हो सकता। कोई शुल्क नहीं लगा।</value>
+    <comment>Convert SN25α to TAO screen, an error under bittensor_convert_failed_title: the time in which the transaction counts is over.</comment>
+  </data>
+  <data name="bittensor_convert_error_failed" xml:space="preserve">
+    <value>Bittensor यह बदलाव पूरा नहीं कर सका, इसलिए कुछ भी नहीं बिका। नेटवर्क शुल्क फिर भी लगा।</value>
+    <comment>Convert SN25α to TAO screen, an error under bittensor_convert_failed_title. Unlike the other errors, the fee is gone.</comment>
+  </data>
+  <data name="bittensor_convert_error_impact" xml:space="preserve">
+    <value>एक बार में इतना ज़्यादा बदलने से कीमत बहुत हिल जाएगी। एक बार में कम बदलें।</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: a sale of this size would lower the price too much.</comment>
+  </data>
+  <data name="bittensor_convert_error_nothing" xml:space="preserve">
+    <value>इस कुंजी में अभी कोई SN25α नहीं है।</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount.</comment>
+  </data>
+  <data name="bittensor_convert_error_pending" xml:space="preserve">
+    <value>इस कुंजी का एक और लेन-देन अभी रास्ते में है। कुछ मिनट बाद दोबारा कोशिश करें।</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount.</comment>
+  </data>
+  <data name="bittensor_convert_error_price" xml:space="preserve">
+    <value>कीमत बदल गई, इसलिए कुछ भी नहीं भेजा गया। नए आँकड़े देखें और दोबारा कोशिश करें।</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: the price changed before the conversion was sent.</comment>
+  </data>
+  <data name="bittensor_convert_error_refused" xml:space="preserve">
+    <value>Bittensor ने इस बदलाव को मना कर दिया। कोई शुल्क नहीं लगा।</value>
+    <comment>Convert SN25α to TAO screen, an error under bittensor_convert_failed_title.</comment>
+  </data>
+  <data name="bittensor_convert_error_too_little" xml:space="preserve">
+    <value>इस कुंजी में बदलने के लिए SN25α बहुत कम है। यह शुल्क और Bittensor के सबसे छोटे बदलाव के लिए काफ़ी होना चाहिए।</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: even everything on the key is too little.</comment>
+  </data>
+  <data name="bittensor_convert_error_update" xml:space="preserve">
+    <value>Bittensor ने बदलने का तरीका बदल दिया है। बदलने से पहले ऐप को अपडेट की ज़रूरत है।</value>
+    <comment>Convert SN25α to TAO screen, an error: Bittensor's software changed and this version of the app can't convert.</comment>
+  </data>
+  <data name="bittensor_convert_failed_title" xml:space="preserve">
+    <value>कुछ भी नहीं बदला गया</value>
+    <comment>Convert SN25α to TAO screen, title when nothing was converted. The text under it says why.</comment>
+  </data>
+  <data name="bittensor_convert_fee" xml:space="preserve">
+    <value>नेटवर्क शुल्क</value>
+    <comment>Convert SN25α to TAO screen, label before Bittensor's network fee.</comment>
+  </data>
+  <data name="bittensor_convert_fee_in_alpha" xml:space="preserve">
+    <value>इस कुंजी में शुल्क के लिए TAO बहुत कम है, इसलिए यह उसकी जगह लगभग {} देती है।</value>
+    <comment>Convert SN25α to TAO screen, a note under the numbers. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_max" xml:space="preserve">
+    <value>अधिकतम</value>
+    <comment>Convert SN25α to TAO screen, short button in the amount field that fills in the most that can be converted.</comment>
+  </data>
+  <data name="bittensor_convert_minimum" xml:space="preserve">
+    <value>कम से कम इतने में बिक्री</value>
+    <comment>Convert SN25α to TAO screen, label before the lowest amount of TAO the sale accepts, before a fee paid in TAO. Below it nothing is sold.</comment>
+  </data>
+  <data name="bittensor_convert_price" xml:space="preserve">
+    <value>1 SN25α की कीमत</value>
+    <comment>Convert SN25α to TAO screen, label before the TAO that one SN25α is worth now.</comment>
+  </data>
+  <data name="bittensor_convert_receive" xml:space="preserve">
+    <value>आपको मिलेगा लगभग</value>
+    <comment>Convert SN25α to TAO screen, label before the TAO that should arrive.</comment>
+  </data>
+  <data name="bittensor_convert_remainder" xml:space="preserve">
+    <value>बाकी {} भी बदला जाएगा, क्योंकि Bittensor इतना छोटा बैलेंस नहीं रखता।</value>
+    <comment>Convert SN25α to TAO screen, a note under the numbers: what would be left is so small that Bittensor sells it too. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_sending_body" xml:space="preserve">
+    <value>इसमें आम तौर पर कुछ सेकंड लगते हैं।</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_sending_title.</comment>
+  </data>
+  <data name="bittensor_convert_sending_title" xml:space="preserve">
+    <value>आपका बदलाव भेजा जा रहा है</value>
+    <comment>Convert SN25α to TAO screen, title while the conversion is being sent.</comment>
+  </data>
+  <data name="bittensor_convert_title" xml:space="preserve">
+    <value>SN25α को TAO में बदलें</value>
+    <comment>Convert SN25α to TAO screen, title.</comment>
+  </data>
+  <data name="bittensor_convert_unknown_body" xml:space="preserve">
+    <value>हम पुष्टि नहीं कर सके कि इस बदलाव का क्या नतीजा रहा। दोबारा बदलने से पहले अपना बैलेंस देखें।</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_unknown_title.</comment>
+  </data>
+  <data name="bittensor_convert_unknown_title" xml:space="preserve">
+    <value>अपना बैलेंस देखें</value>
+    <comment>Convert SN25α to TAO screen, title when the app couldn't confirm what a sent conversion did.</comment>
+  </data>
+  <data name="bittensor_convert_waiting_body" xml:space="preserve">
+    <value>आपका बदलाव भेज दिया गया। इसमें आम तौर पर लगभग एक मिनट लगता है। आप ऐप बंद करके बाद में फिर से देख सकते हैं।</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_waiting_title.</comment>
+  </data>
+  <data name="bittensor_convert_waiting_title" xml:space="preserve">
+    <value>Bittensor का इंतज़ार</value>
+    <comment>Convert SN25α to TAO screen, title after sending, until Bittensor has confirmed.</comment>
+  </data>
   <data name="bittensor_error_address_not_in_wallet" xml:space="preserve">
     <value>आपके {} वॉलेट में वह पता नहीं है जो आपने दर्ज किया है। उस खाते को वॉलेट में जोड़ें या कनेक्ट करें, या ऐसा पता दर्ज करें जो वॉलेट में हो।</value>
     <comment>Bittensor wallet error, on the ur.io wallet card and sign-in, and in the apps when the ur.io bridge page returns address_not_in_wallet: the chosen wallet does not offer the account of the address the user typed (Talisman does not hold it or has not connected it to the site; a WalletConnect wallet connected another account), so nothing was signed. The argument is the wallet product name (Talisman or WalletConnect).</comment>
@@ -1590,6 +1726,10 @@
     <value>मैन्युअल रूप से हस्ताक्षर करें</value>
     <comment>The manual signing option in a Bittensor wallet chooser: on ur.io its own entry, and in the phone apps the line under a wallet that has no way to sign here directly. The user signs a message outside the page or app, for example with the btcli command line tool, and pastes the signature back.</comment>
   </data>
+  <data name="bittensor_manual_copy_command" xml:space="preserve">
+    <value>btcli कमांड कॉपी करें</value>
+    <comment>Button that copies a full btcli command: in ur.io's manual signing form, and on the Top 200 screen of the one-tap claim in the apps.</comment>
+  </data>
   <data name="bittensor_manual_no_popup" xml:space="preserve">
     <value>इसके लिए कोई वॉलेट विंडो नहीं खुलेगी। आप संदेश पर स्वयं हस्ताक्षर करें, फिर हस्ताक्षर नीचे चिपकाएँ।</value>
     <comment>First line of the manual signing form, on ur.io and in the apps' sheet. Support inbox 8167: a user waited for a wallet window that never comes on this path.</comment>
@@ -1889,7 +2029,7 @@
   </data>
   <data name="claim_unavailable_linux" xml:space="preserve">
     <value>इस डिवाइस पर अभी दावा करना उपलब्ध नहीं है।</value>
-    <comment>Shown when the device cannot send claims (no gas key on this host).</comment>
+    <comment>Shown when the device cannot send claims (no gas key on this host). Linux and Windows.</comment>
   </data>
   <data name="claim_your_spot" xml:space="preserve">
     <value>अपनी जगह पक्की करें</value>
@@ -10343,12 +10483,304 @@
     <comment>Badge text for the head mining spot.</comment>
   </data>
   <data name="top200_bound_detail" xml:space="preserve">
-    <value>एमिशन का भुगतान सीधे आपकी coldkey पर होता है। बाइंडिंग हर एपोक में नवीनीकृत होती हैं।</value>
+    <value>एमिशन का भुगतान सीधे आपकी coldkey पर होता है। एक बाइंडिंग ज़्यादा से ज़्यादा 12 एपोक तक चलती है, उसके बाद उसे नवीनीकृत करना होता है।</value>
     <comment>Detail under the bound status.</comment>
   </data>
   <data name="top200_bound_status" xml:space="preserve">
     <value>UID {0} · रैंक #{1}</value>
     <comment>Status row once bound.</comment>
+  </data>
+  <data name="top200_claim_again_body" xml:space="preserve">
+    <value>किसी दूसरे माइनर के रजिस्ट्रेशन ने आपके रजिस्ट्रेशन की जगह ले ली। दोबारा जगह पक्की करने पर रजिस्ट्रेशन की लागत फिर से देनी होगी, और वह वापस नहीं मिलती।</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_again_title, above the Claim your spot button.</comment>
+  </data>
+  <data name="top200_claim_again_title" xml:space="preserve">
+    <value>आपकी जगह चली गई</value>
+    <comment>Top 200 screen of the one-tap claim, title when another registration replaced the network's.</comment>
+  </data>
+  <data name="top200_claim_choosing_body" xml:space="preserve">
+    <value>जगह पक्की करने के बाद इसमें लगभग 12 घंटे लगते हैं। आपके डिवाइस हाज़िरी देते हैं, फिर URnetwork हर IP प्रीफ़िक्स के लिए एक चुनता है। पूरा करने के लिए उसके बाद ऐप फिर से खोलें।</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_choosing_title. An IP prefix is a block of internet addresses; use the term of leaderboard_protocol_explainer. No button.</comment>
+  </data>
+  <data name="top200_claim_choosing_title" xml:space="preserve">
+    <value>आपके डिवाइस चुने जा रहे हैं</value>
+    <comment>Top 200 screen of the one-tap claim, title while URnetwork chooses the network's devices for the spot.</comment>
+  </data>
+  <data name="top200_claim_convert_all_body" xml:space="preserve">
+    <value>रजिस्ट्रेशन के लिए TAO चाहिए, और आपका SN25α बैलेंस इतना छोटा है कि उसका केवल एक हिस्सा नहीं बदला जा सकता। ऐप को पूरा {0} लगभग {1} में बदलना होगा। रजिस्ट्रेशन में उसका एक हिस्सा लगेगा और बाकी आपकी कुंजी में रहेगा। या नीचे दिए गए पते पर लगभग {2} TAO भेजें, फिर यह स्क्रीन दोबारा खोलें।</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_convert_all_title. sold is the whole SN25α balance and received the TAO it gives, both with their unit; amount is the TAO to send instead, without unit. The key's address with a copy button follows.</comment>
+  </data>
+  <data name="top200_claim_convert_all_confirm" xml:space="preserve">
+    <value>पूरा बदलें और जगह पक्की करें</value>
+    <comment>Top 200 screen of the one-tap claim, button under top200_claim_convert_all_body: converts the whole SN25α balance and goes on with the claim.</comment>
+  </data>
+  <data name="top200_claim_convert_all_title" xml:space="preserve">
+    <value>अपना पूरा SN25α बदलें?</value>
+    <comment>Top 200 screen of the one-tap claim, title when the key's SN25α balance is so small that only all of it can be converted. A question; the button is top200_claim_convert_all_confirm.</comment>
+  </data>
+  <data name="top200_claim_converting_body" xml:space="preserve">
+    <value>इससे रजिस्ट्रेशन की लागत दी जाती है। बचा हुआ TAO आपकी कुंजी में रहता है।</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_converting_title. No button.</comment>
+  </data>
+  <data name="top200_claim_converting_title" xml:space="preserve">
+    <value>SN25α को TAO में बदला जा रहा है</value>
+    <comment>Top 200 screen of the one-tap claim, title while SN25α is being converted to pay the registration cost.</comment>
+  </data>
+  <data name="top200_claim_cost_body" xml:space="preserve">
+    <value>अभी रजिस्टर करने में सामान्य से ज़्यादा लागत है। आम तौर पर यह कुछ घंटों में कम हो जाती है, और ऐप खुला रहने पर अपने आप आगे बढ़ता है।</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_cost_title. No button.</comment>
+  </data>
+  <data name="top200_claim_cost_title" xml:space="preserve">
+    <value>कम लागत का इंतज़ार</value>
+    <comment>Top 200 screen of the one-tap claim, title while the registration cost is unusually high.</comment>
+  </data>
+  <data name="top200_claim_device_in" xml:space="preserve">
+    <value>यह डिवाइस जगह में है, इसलिए पूल में नहीं है।</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it's in the spot. The pool is the provider pool.</comment>
+  </data>
+  <data name="top200_claim_device_joining" xml:space="preserve">
+    <value>यह डिवाइस इस समय जगह में शामिल होगा: {}। तब तक यह पूल में रहेगा।</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it signed, and joins the spot when the next epoch starts. The date has a time too. Don't promise earnings.</comment>
+  </data>
+  <data name="top200_claim_device_left" xml:space="preserve">
+    <value>यह डिवाइस जगह से निकल गया। यह इस समय पूल में वापस आएगा: {}।</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it left, and is back in the pool from the date.</comment>
+  </data>
+  <data name="top200_claim_device_left_now" xml:space="preserve">
+    <value>यह डिवाइस जगह से निकल गया। यह पूल में है।</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it left and is in the pool now.</comment>
+  </data>
+  <data name="top200_claim_device_stopped" xml:space="preserve">
+    <value>आपके नेटवर्क की पेआउट कुंजी या जगह की कुंजी बदल गई, इसलिए इस डिवाइस ने साइन करना बंद कर दिया। अगर आपने इसे बदला है, तो डिवाइस को फिर से शामिल होने दें।</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: a key it knows changed, so it signs nothing until the user allows it.</comment>
+  </data>
+  <data name="top200_claim_devices_body" xml:space="preserve">
+    <value>साइन हुए: {1} में से {0}। हर डिवाइस ऑनलाइन रहने पर अपने आप साइन करता है।</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_devices_title. Two counts: devices that signed, and devices that were picked. Written so that neither count needs a plural form.</comment>
+  </data>
+  <data name="top200_claim_devices_title" xml:space="preserve">
+    <value>आपके डिवाइस साइन कर रहे हैं</value>
+    <comment>Top 200 screen of the one-tap claim, title while the picked devices sign, each by itself.</comment>
+  </data>
+  <data name="top200_claim_done_body.one" xml:space="preserve">
+    <value>इसमें {} डिवाइस है।</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_title: how many devices are in the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_done_body.other" xml:space="preserve">
+    <value>इसमें {} डिवाइस हैं।</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_title: how many devices are in the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_done_renew" xml:space="preserve">
+    <value>अगर आप हफ़्ते में कम से कम एक बार इस डिवाइस पर ऐप खोलते हैं, तो यह अपने आप रिन्यू होती है।</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_body.</comment>
+  </data>
+  <data name="top200_claim_done_title" xml:space="preserve">
+    <value>आपकी जगह पक्की हो गई</value>
+    <comment>Top 200 screen of the one-tap claim, title when the spot is claimed.</comment>
+  </data>
+  <data name="top200_claim_elsewhere_body" xml:space="preserve">
+    <value>इस जगह की कुंजी आपके नेटवर्क के दूसरे डिवाइस पर है। जगह रिन्यू होती रहे, इसके लिए वहाँ हफ़्ते में कम से कम एक बार ऐप खोलें।</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_elsewhere_title. No button.</comment>
+  </data>
+  <data name="top200_claim_elsewhere_title" xml:space="preserve">
+    <value>दूसरे डिवाइस पर पक्की है</value>
+    <comment>Top 200 screen of the one-tap claim, title when another device of the network holds the spot's key.</comment>
+  </data>
+  <data name="top200_claim_error_chain" xml:space="preserve">
+    <value>Bittensor पर यह चरण पूरा नहीं हो सका। ऐप अपने आप फिर से कोशिश करता है।</value>
+    <comment>Top 200 screen of the one-tap claim, an error: a step on Bittensor failed.</comment>
+  </data>
+  <data name="top200_claim_error_closed" xml:space="preserve">
+    <value>Bittensor अभी रजिस्ट्रेशन नहीं ले रहा है, इसलिए रजिस्ट्रेशन की लागत नहीं दी गई। बाद में दोबारा कोशिश करें।</value>
+    <comment>Top 200 screen of the one-tap claim, an error: Bittensor takes no registrations now.</comment>
+  </data>
+  <data name="top200_claim_error_list" xml:space="preserve">
+    <value>डिवाइस सूची इस डिवाइस की जाँच में पास नहीं हुई, इसलिए कुछ भी साइन नहीं हुआ। ऐप अपने आप फिर से कोशिश करता है।</value>
+    <comment>Top 200 screen of the one-tap claim, an error: the list of picked devices failed the checks on this device.</comment>
+  </data>
+  <data name="top200_claim_error_no_store" xml:space="preserve">
+    <value>इस डिवाइस में जगह की कुंजी के लिए सुरक्षित स्टोरेज नहीं है। अपने नेटवर्क के किसी दूसरे डिवाइस पर जगह पक्की करें।</value>
+    <comment>Top 200 screen of the one-tap claim, an error: this device can't keep a key safely.</comment>
+  </data>
+  <data name="top200_claim_error_old_key" xml:space="preserve">
+    <value>यह जगह आपकी पिछली पेआउट कुंजी की है, इसलिए नई कुंजी इसे रजिस्टर नहीं कर सकती। रजिस्ट्रेशन की लागत नहीं दी गई।</value>
+    <comment>Top 200 screen of the one-tap claim, an error after the payout key changed.</comment>
+  </data>
+  <data name="top200_claim_error_refused" xml:space="preserve">
+    <value>URnetwork ने इस कुंजी की मंज़ूरी स्वीकार नहीं की। दोबारा कोशिश करें।</value>
+    <comment>Top 200 screen of the one-tap claim, an error: URnetwork refused the approval that the payout key signed.</comment>
+  </data>
+  <data name="top200_claim_error_server" xml:space="preserve">
+    <value>URnetwork के साथ यह चरण पूरा नहीं हो सका। ऐप अपने आप फिर से कोशिश करता है।</value>
+    <comment>Top 200 screen of the one-tap claim, an error: URnetwork wasn't reached, or the sign-in changed.</comment>
+  </data>
+  <data name="top200_claim_error_top_up" xml:space="preserve">
+    <value>URnetwork अभी रजिस्ट्रेशन की लागत नहीं उठा सकता। बाद में दोबारा कोशिश करें।</value>
+    <comment>Top 200 screen of the one-tap claim, an error: URnetwork doesn't cover the registration cost now.</comment>
+  </data>
+  <data name="top200_claim_failed_title" xml:space="preserve">
+    <value>कुछ गड़बड़ हो गई</value>
+    <comment>Top 200 screen of the one-tap claim, title of every error. The text under it says what happened.</comment>
+  </data>
+  <data name="top200_claim_funds_body" xml:space="preserve">
+    <value>रजिस्टर करने के लिए आपकी पेआउट कुंजी को लगभग {} TAO और चाहिए। इसे नीचे दिए गए पते पर भेजें, फिर दोबारा कोशिश करें।</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_funds_title, above the address and its copy button. The amount is a number, like 0.0006. The button is Try again.</comment>
+  </data>
+  <data name="top200_claim_funds_title" xml:space="preserve">
+    <value>पर्याप्त TAO नहीं है</value>
+    <comment>Top 200 screen of the one-tap claim, title when the payout key can't pay the registration cost.</comment>
+  </data>
+  <data name="top200_claim_leave" xml:space="preserve">
+    <value>इस डिवाइस को बाहर निकालें</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: link that takes only this device out of the spot, after a confirmation.</comment>
+  </data>
+  <data name="top200_claim_leave_body" xml:space="preserve">
+    <value>अगला एपोक शुरू होने पर ({}) यह जगह से बाहर और पूल में होगा। आपके बाकी डिवाइस जगह में रहेंगे।</value>
+    <comment>Top 200 screen of the one-tap claim, the confirmation before this device leaves the spot. It is this device. The date has a time too.</comment>
+  </data>
+  <data name="top200_claim_leave_confirm" xml:space="preserve">
+    <value>बाहर निकालें</value>
+    <comment>Top 200 screen of the one-tap claim, the confirmation's button. It is this device.</comment>
+  </data>
+  <data name="top200_claim_leave_failed" xml:space="preserve">
+    <value>इस डिवाइस को अभी बाहर नहीं निकाला जा सका। यह कुछ भी नया साइन नहीं करेगा। दोबारा कोशिश करें।</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: leaving didn't finish.</comment>
+  </data>
+  <data name="top200_claim_leave_title" xml:space="preserve">
+    <value>इस डिवाइस को बाहर निकालें?</value>
+    <comment>Top 200 screen of the one-tap claim, title of the confirmation before this device leaves the spot.</comment>
+  </data>
+  <data name="top200_claim_needs_device_online" xml:space="preserve">
+    <value>आपका कोई भी डिवाइस अभी जगह में शामिल नहीं हो सकता। नवीनतम URnetwork वाले किसी डिवाइस पर प्रदान करना चालू करें और उसे ऑनलाइन रखें। जब तक कोई डिवाइस तैयार न हो, रजिस्ट्रेशन की लागत नहीं दी जाती।</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when no providing device was seen.</comment>
+  </data>
+  <data name="top200_claim_needs_device_stopped" xml:space="preserve">
+    <value>आपकी पेआउट कुंजी या जगह की कुंजी बदल गई, इसलिए आपके डिवाइसों ने साइन करना बंद कर दिया। अगर आपने इसे बदला है, तो हर डिवाइस को उसी डिवाइस के ऐप में फिर से शामिल होने दें। जब तक कोई डिवाइस तैयार न हो, रजिस्ट्रेशन की लागत नहीं दी जाती।</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when the devices stopped signing because the network's payout key or the spot's key changed. Joining again is top200_claim_rejoin.</comment>
+  </data>
+  <data name="top200_claim_needs_device_title" xml:space="preserve">
+    <value>अभी कोई डिवाइस तैयार नहीं</value>
+    <comment>Top 200 screen of the one-tap claim, title while no device of the network can join the spot. No button.</comment>
+  </data>
+  <data name="top200_claim_needs_device_update" xml:space="preserve">
+    <value>आपका कोई भी डिवाइस अभी जगह में शामिल नहीं हो सकता। प्रदान करने वाले किसी डिवाइस पर URnetwork अपडेट करें और उसे ऑनलाइन रखें। जब तक कोई डिवाइस तैयार न हो, रजिस्ट्रेशन की लागत नहीं दी जाती।</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when the network's devices run an older version.</comment>
+  </data>
+  <data name="top200_claim_new_key_body" xml:space="preserve">
+    <value>आपके नेटवर्क की पेआउट कुंजी बदल गई है। एक टैप से नई कुंजी इस जगह को बनाए रख सकती है। जगह जो भी कमाती है, वह अब भी पिछली कुंजी को जाता है।</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_new_key_title. The spot goes on paying the key that registered it.</comment>
+  </data>
+  <data name="top200_claim_new_key_title" xml:space="preserve">
+    <value>नई पेआउट कुंजी को मंज़ूरी दें</value>
+    <comment>Top 200 screen of the one-tap claim, title when the network's payout key changed while it has a spot. The button is Continue.</comment>
+  </data>
+  <data name="top200_claim_no_payout_body" xml:space="preserve">
+    <value>जगह के लिए पेआउट कुंजी चाहिए, और आपके नेटवर्क के पास अभी कोई नहीं है।</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_no_payout_title. The payout key is the Bittensor key the network is paid to.</comment>
+  </data>
+  <data name="top200_claim_no_payout_title" xml:space="preserve">
+    <value>पहले पेआउट सेट अप करें</value>
+    <comment>Top 200 screen of the one-tap claim, title when the network has no payout key. The button is bittensor_key_set_up.</comment>
+  </data>
+  <data name="top200_claim_not_yet_body" xml:space="preserve">
+    <value>जब तक आपका नेटवर्क मापा जा रहा है और अनुमान के अनुसार टॉप 200 में है, आप जगह पक्की कर सकते हैं। लीडरबोर्ड दिखाता है कि वह कहाँ है।</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_not_yet_title. The button opens the Protocol leaderboard.</comment>
+  </data>
+  <data name="top200_claim_not_yet_title" xml:space="preserve">
+    <value>अभी संभव नहीं</value>
+    <comment>Top 200 screen of the one-tap claim, title when the network isn't measured, or isn't projected in the top 200.</comment>
+  </data>
+  <data name="top200_claim_open" xml:space="preserve">
+    <value>अपनी जगह देखें</value>
+    <comment>Earnings Top 200 tile, once a spot is claimed: link that opens the Top 200 screen.</comment>
+  </data>
+  <data name="top200_claim_owner_body" xml:space="preserve">
+    <value>केवल नेटवर्क का मालिक ही जगह पक्की कर सकता है। अगर मालिक आप हैं, तो मालिक के रूप में साइन इन करें।</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_owner_title. No button.</comment>
+  </data>
+  <data name="top200_claim_owner_title" xml:space="preserve">
+    <value>नेटवर्क के मालिक से कहें</value>
+    <comment>Top 200 screen of the one-tap claim, title for someone who isn't the network's owner. Four words or fewer in English; keep it short.</comment>
+  </data>
+  <data name="top200_claim_publishing_body" xml:space="preserve">
+    <value>चुने गए डिवाइस की सूची Bittensor पर दर्ज की जा रही है। यह अपने आप आगे बढ़ता है।</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_publishing_title. No button.</comment>
+  </data>
+  <data name="top200_claim_publishing_title" xml:space="preserve">
+    <value>आपके डिवाइस प्रकाशित हो रहे हैं</value>
+    <comment>Top 200 screen of the one-tap claim, title while the list of picked devices is being recorded.</comment>
+  </data>
+  <data name="top200_claim_ready_body" xml:space="preserve">
+    <value>एक टैप से आपके पूरे नेटवर्क के लिए जगह पक्की होती है। URnetwork वे डिवाइस चुनता है जो स्कोर बढ़ाते हैं। जगह शुरू होने पर वे पूल से निकल जाते हैं और बाकी उसी में रहते हैं। पूरा करने के लिए एक दिन बाद या उसके बाद ऐप फिर से खोलें।</value>
+    <comment>Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the Claim your spot button: what the tap does. The pool is the provider pool (sn_ledger_provider_pool). Don't promise earnings.</comment>
+  </data>
+  <data name="top200_claim_ready_cost" xml:space="preserve">
+    <value>रजिस्टर करने में थोड़ा TAO लगता है और वह वापस नहीं मिलता। अगर आपकी कुंजी में TAO बहुत कम है, तो ऐप उसका कुछ SN25α बदलता है, या हो सकता है कि URnetwork एक बार यह लागत उठाए। आपका पूरा SN25α बदलने से पहले ऐप पूछता है।</value>
+    <comment>Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the button, when the payout key is on this device: what the tap may spend. A small SN25α balance can be converted completely. Keep may: URnetwork doesn't always cover the cost.</comment>
+  </data>
+  <data name="top200_claim_ready_cost_wallet" xml:space="preserve">
+    <value>रजिस्टर करने में थोड़ा TAO लगता है और वह वापस नहीं मिलता। आप अपने वॉलेट में एक मैसेज साइन करेंगे, फिर कंप्यूटर पर एक btcli कमांड चलाएँगे।</value>
+    <comment>Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the button, when the payout key is in the user's own wallet. btcli is a command-line tool and keeps its name.</comment>
+  </data>
+  <data name="top200_claim_registering_body" xml:space="preserve">
+    <value>Bittensor इसकी पुष्टि कर रहा है। इसमें आम तौर पर लगभग एक मिनट लगता है।</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_registering_title. No button.</comment>
+  </data>
+  <data name="top200_claim_registering_title" xml:space="preserve">
+    <value>आपकी जगह रजिस्टर हो रही है</value>
+    <comment>Top 200 screen of the one-tap claim, title while the registration is being confirmed.</comment>
+  </data>
+  <data name="top200_claim_rejoin" xml:space="preserve">
+    <value>इसे फिर से शामिल होने दें</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: link that lets the device take part in the spot again. It is this device.</comment>
+  </data>
+  <data name="top200_claim_reminder_body" xml:space="preserve">
+    <value>अगले चरण के लिए इस डिवाइस पर URnetwork खोलें।</value>
+    <comment>Text of the one local notification about a Top 200 claim that waits for this device.</comment>
+  </data>
+  <data name="top200_claim_reminder_title" xml:space="preserve">
+    <value>टॉप 200 की जगह पक्की करना जारी रखें</value>
+    <comment>Title of the one local notification about a Top 200 claim that waits for this device.</comment>
+  </data>
+  <data name="top200_claim_still_to_update.one" xml:space="preserve">
+    <value>{} डिवाइस अभी नहीं चुना जा सकता। उसे अपडेट की ज़रूरत हो सकती है।</value>
+    <comment>Top 200 screen of the one-tap claim, a line under any state: devices of the network that can't be picked for the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_still_to_update.other" xml:space="preserve">
+    <value>{} डिवाइस अभी नहीं चुने जा सकते। उन्हें अपडेट की ज़रूरत हो सकती है।</value>
+    <comment>Top 200 screen of the one-tap claim, a line under any state: devices of the network that can't be picked for the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_top_up_body" xml:space="preserve">
+    <value>URnetwork रजिस्ट्रेशन की लागत उठा रहा है। इसमें एक घंटे तक लग सकता है।</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_top_up_title. No button.</comment>
+  </data>
+  <data name="top200_claim_top_up_title" xml:space="preserve">
+    <value>TAO का इंतज़ार</value>
+    <comment>Top 200 screen of the one-tap claim, title while the TAO that URnetwork sent for the registration is on its way.</comment>
+  </data>
+  <data name="top200_claim_wallet_register_body" xml:space="preserve">
+    <value>यह btcli कमांड उस कंप्यूटर पर चलाएँ जिसमें आपकी पेआउट कुंजी है। इसमें लगभग {} TAO लगते हैं, जो वापस नहीं मिलते। रजिस्टर होने के बाद ऐप अपने आप आगे बढ़ता है।</value>
+    <comment>Top 200 screen of the one-tap claim, above the btcli command and its copy button. The amount is a number, like 0.0006.</comment>
+  </data>
+  <data name="top200_claim_wallet_register_title" xml:space="preserve">
+    <value>कंप्यूटर से रजिस्टर करें</value>
+    <comment>Top 200 screen of the one-tap claim, title when the user has to run a btcli command on a computer.</comment>
+  </data>
+  <data name="top200_claim_wallet_sign_body" xml:space="preserve">
+    <value>जिस वॉलेट में आपकी पेआउट कुंजी है, उससे एक मैसेज साइन करें। यह जगह के लिए इस डिवाइस की कुंजी को मंज़ूरी देता है और कोई फ़ंड नहीं भेजता।</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_wallet_sign_title. The button opens the list of wallets.</comment>
+  </data>
+  <data name="top200_claim_wallet_sign_title" xml:space="preserve">
+    <value>अपने वॉलेट में मंज़ूरी दें</value>
+    <comment>Top 200 screen of the one-tap claim, title when the user's own wallet has to sign one message.</comment>
+  </data>
+  <data name="top200_claim_window_body" xml:space="preserve">
+    <value>इस समय के बाद ऐप खोलें और वह अपने आप आगे बढ़ेगा: {}। इससे पहले रजिस्टर करने पर जगह शुरू होने से पहले ही जा सकती है। रजिस्ट्रेशन की लागत अभी नहीं दी गई है।</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_window_title. The date has a time too, in the user's format.</comment>
+  </data>
+  <data name="top200_claim_window_title" xml:space="preserve">
+    <value>रजिस्ट्रेशन बाद में खुलेगा</value>
+    <comment>Top 200 screen of the one-tap claim, title while it's too early in the epoch to register.</comment>
   </data>
   <data name="top200_demotion_warning" xml:space="preserve">
     <value>आपका स्कोर निष्कासन सीमा के करीब है। अपनी जगह बनाए रखने के लिए रूट करने योग्य IP जोड़ें।</value>

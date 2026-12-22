@@ -3347,7 +3347,7 @@
                                                              Visibility="Collapsed" />
                                             <!-- Sign fleet binding: in the claimable tile
                                                  and the claimed card alike while binding is
-                                                 open (bindings renew per epoch window; new
+                                                 open (a binding lasts up to 12 epochs; new
                                                  devices join) -->
                                             <Button x:Name="Top200SignButton"
                                                     Style="{StaticResource UrPaneActionSecondaryStyle}"
