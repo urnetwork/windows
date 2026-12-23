@@ -2011,7 +2011,7 @@ void MainWindow::EnterPreviewUi(std::string const& destination) {
       name.resize(name.size() - option.size());
       return true;
     };
-    if (took(".rtl")) Content().as<FrameworkElement>().FlowDirection(FlowDirection::RightToLeft);
+    if (took(".rtl")) urnw::sidecar::kit::PreviewFromRight();
     if (took(".light")) urnw::theme::OnStoredChoice(urnw::appearance::Choice::Light);
     if (took(".wide")) {
       // room for a list beside its page

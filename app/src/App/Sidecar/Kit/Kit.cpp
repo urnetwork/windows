@@ -636,6 +636,17 @@ bool ReadsFromRight() {
   return fromRight;
 }
 
+namespace {
+
+// UI thread only
+bool gPreviewFromRight = false;
+
+}  // namespace
+
+bool LaidOutFromRight() { return ReadsFromRight() || gPreviewFromRight; }
+
+void PreviewFromRight() { gPreviewFromRight = true; }
+
 hstring MoneyText(int64_t nanoUsd, MoneyForm form) {
   const Money money = MoneyFor(nanoUsd, form);
   winrt::Windows::Globalization::NumberFormatting::CurrencyFormatter formatter(L"USD");
@@ -2375,7 +2386,7 @@ controls::ContentDialog MakeQuestion(const xaml::XamlRoot& root, const Question&
   dialog.XamlRoot(root);
   theme::Track(dialog);
   // it stands beside the shell in the window, and takes no direction from it
-  if (ReadsFromRight()) dialog.FlowDirection(xaml::FlowDirection::RightToLeft);
+  if (LaidOutFromRight()) dialog.FlowDirection(xaml::FlowDirection::RightToLeft);
   dialog.Title(winrt::box_value(question.title));
   dialog.Content(MakeText(L"KitBodyTextStyle", question.text));
   dialog.PrimaryButtonText(question.action.label);
@@ -2395,7 +2406,7 @@ controls::ContentDialog MakeSheet(const xaml::XamlRoot& root, const hstring& tit
   dialog.XamlRoot(root);
   theme::Track(dialog);
   // it stands beside the shell in the window, and takes no direction from it
-  if (ReadsFromRight()) dialog.FlowDirection(xaml::FlowDirection::RightToLeft);
+  if (LaidOutFromRight()) dialog.FlowDirection(xaml::FlowDirection::RightToLeft);
   dialog.Title(winrt::box_value(title));
   // a Sheet with an action says Cancel
   dialog.CloseButtonText(Loc("close"));

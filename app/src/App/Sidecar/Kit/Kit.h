@@ -462,6 +462,10 @@ hstring OwnDigits(std::string_view text);
 hstring CountText(int64_t count);
 // Whether the app's language is written from right to left.
 bool ReadsFromRight();
+// Whether the sidecar's pages and sheets are laid out from right to left: where it is,
+// and in a preview that asks for it before the shell opens.
+bool LaidOutFromRight();
+void PreviewFromRight();
 // The amount in the person's language, rounded for its use (KitRules.h MoneyFor).
 hstring MoneyText(int64_t nanoUsd, MoneyForm form);
 
