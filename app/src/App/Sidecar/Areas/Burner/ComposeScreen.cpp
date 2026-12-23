@@ -35,7 +35,8 @@ using Compose = urnet::SidecarMailComposeViewController;
 using ComposeSnapshot = urnet::SidecarMailComposeSnapshot;
 
 constexpr double kTight = 8;
-constexpr int kTextLineCount = 8;
+// the least of it: it takes what the page has left
+constexpr int kTextLineCount = 3;
 // a message to many domains keeps room to write
 constexpr double kLinesHeight = 120;
 constexpr const wchar_t* kGlyphDiscard = L"\xE74D";
@@ -255,6 +256,7 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
                                         // an answer is written above what it answers
                                         .startsAbove = true,
                                         .lines = kTextLineCount,
+                                        .fills = true,
                                         .enabled = !locked,
                                         .edited = [this](std::string text) {
                                           const int64_t number = text_.Typed(text);
