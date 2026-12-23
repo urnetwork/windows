@@ -189,7 +189,7 @@ hstring TookText(int64_t millis) {
   if (tenths % 10 != 0) {
     wchar_t point[8] = L".";
     ::GetLocaleInfoEx(LOCALE_NAME_USER_DEFAULT, LOCALE_SDECIMAL, point, 8);
-    seconds += point + std::to_wstring(tenths % 10);
+    seconds += point + CountIn(tenths % 10);
   }
   return Say("bot_run_duration", seconds);
 }

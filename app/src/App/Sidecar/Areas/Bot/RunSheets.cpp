@@ -119,15 +119,15 @@ void AddWork(std::vector<kit::Item>& items, const urnet::SidecarRunCard& card, b
   AddTitled(items, "cuts", Loc("bot_deadline_later"), std::move(cuts));
 
   kit::Group hosts;
-  const auto size = [](int64_t used, int64_t all, const char* key) {
+  const auto sizeLine = [](int64_t used, int64_t all, const char* key) {
     return 0 < all ? Say(key, SizeInSentence(used), SizeInSentence(all)) : hstring{};
   };
   for (const auto& host : ValuesOf(card.hosts)) {
     hosts.rows.push_back({.key = "host-" + host.device_id,
                           .title = NameText(host.name.empty() ? host.device_id : host.name),
                           .supporting = FactsLine({Say("bot_deadline_processor", CountIn(host.cpu_percent)),
-                                                   size(host.memory_used_bytes, host.memory_bytes, "bot_deadline_memory"),
-                                                   size(host.disk_used_bytes, host.disk_bytes, "bot_deadline_storage")})});
+                                                   sizeLine(host.memory_used_bytes, host.memory_bytes, "bot_deadline_memory"),
+                                                   sizeLine(host.disk_used_bytes, host.disk_bytes, "bot_deadline_storage")})});
   }
   const auto count = static_cast<int64_t>(hosts.rows.size());
   if (0 <= card.cpu_percent) {

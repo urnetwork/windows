@@ -137,7 +137,7 @@ func TestSidecarKitColors(t *testing.T) {
 		"KitTextBrush": "kText", "KitMutedBrush": "kTextMuted", "KitFaintBrush": "kTextFaint", "KitActionBrush": "kActionText",
 		"KitDangerBrush": "kDanger", "KitFillBrush": "kToggleAccent", "KitOnFillBrush": "kOnAction",
 		"KitDangerFillBrush": "kDangerFill", "KitOnDangerFillBrush": "kOnStatusFill", "KitTrackBrush": "kBorder",
-		"KitSkeletonBrush": "kSkeleton",
+		"KitSkeletonBrush": "kSkeleton", "KitOffFillBrush": "kBorder", "KitOffTextBrush": "kTextMuted",
 	} {
 		value := kitThemeToken(t, colors, token)
 		if dark[key] != value[0] || light[key] != value[1] {
@@ -155,6 +155,39 @@ func TestSidecarKitColors(t *testing.T) {
 			if !strings.Contains(colors, channels) {
 				t.Errorf("%s's %s is %s, which no token of UrColors.h has", theme, key, value)
 			}
+		}
+	}
+}
+
+// A button that is off can still be read: quiet words on a quiet fill, or on none, on
+// each surface it stands on, and never the whole of it at a part of its strength.
+func TestSidecarKitButtonThatIsOff(t *testing.T) {
+	markup := stripXamlComments(readAppSource(t, "Sidecar/Kit/Kit.xaml"))
+	for theme, surfaces := range map[string][]string{
+		// the page, a card, and the dialog a sheet is
+		"Default": {"#101010", "#1C1C1C", "#2B2B2B"},
+		"Light":   {"#DCDFE4", "#E9EBEF", "#FFFFFF"},
+	} {
+		brushes := kitThemeBrushes(t, markup, theme)
+		words, fill := parseHexColor(t, brushes["KitOffTextBrush"]), parseHexColor(t, brushes["KitOffFillBrush"])
+		for _, hex := range surfaces {
+			surface := parseHexColor(t, hex)
+			for name, under := range map[string]themeColor{"its fill": themeOver(fill, surface), "no fill": surface} {
+				if ratio := themeContrast(words, under); ratio < 3 {
+					t.Errorf("%s: a button that is off, with %s on %s, reads at %.2f:1", theme, name, hex, ratio)
+				}
+			}
+		}
+	}
+	for _, template := range []string{"KitButtonTemplate", "KitBareButtonTemplate"} {
+		_, rest, found := strings.Cut(markup, `<ControlTemplate x:Key="`+template+`"`)
+		if !found {
+			t.Fatalf("Kit.xaml has no %s", template)
+		}
+		body, _, _ := strings.Cut(rest, "</ControlTemplate>")
+		_, off, _ := strings.Cut(body, `<VisualState x:Name="Disabled">`)
+		if !strings.Contains(off, `Target="Words.Foreground" Value="{ThemeResource KitOffTextBrush}"`) || strings.Contains(off, "Root.Opacity") {
+			t.Errorf("%s that is off isn't drawn in the words' own brush", template)
 		}
 	}
 }

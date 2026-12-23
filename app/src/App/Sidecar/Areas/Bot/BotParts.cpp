@@ -17,10 +17,6 @@ namespace {
 
 constexpr double kLineSpace = 4;
 
-const wchar_t* StyleKeyOf(const QuietLine& line) {
-  return line.code ? L"BotOutputTextStyle" : ToneStyleKey(line.tone);
-}
-
 }  // namespace
 
 void LoadLook() {
@@ -72,13 +68,28 @@ QuietLines::QuietLines() { lines_.Spacing(kLineSpace); }
 
 void QuietLines::Show(const std::vector<QuietLine>& lines) {
   const auto views = lines_.Children();
-  while (lines.size() < views.Size()) views.RemoveAtEnd();
+  while (lines.size() < views.Size()) {
+    views.RemoveAtEnd();
+    codes_.pop_back();
+  }
   for (uint32_t i = 0; i < lines.size(); ++i) {
     const QuietLine& line = lines[i];
-    if (i == views.Size()) views.Append(TextBlock());
+    if (i == views.Size()) {
+      views.Append(TextBlock());
+      codes_.push_back(nullptr);
+    }
+    if ((codes_[i] != nullptr) != line.code) {
+      codes_[i] = line.code ? kit::CodeText::Make(L"BotOutputTextStyle") : nullptr;
+      views.SetAt(i, line.code ? kit::FrameworkElement(codes_[i]->root()) : kit::FrameworkElement(TextBlock()));
+    }
+    if (codes_[i]) {
+      codes_[i]->Show(line.text);
+      SetShown(codes_[i]->root(), !line.text.empty());
+      continue;
+    }
     const auto view = views.GetAt(i).as<TextBlock>();
     if (shown_.size() <= i || shown_[i].tone != line.tone || shown_[i].code != line.code) {
-      view.Style(kit::StyleOf(StyleKeyOf(line)));
+      view.Style(kit::StyleOf(ToneStyleKey(line.tone)));
       view.TextWrapping(xaml::TextWrapping::Wrap);
     }
     view.IsTextSelectionEnabled(line.selects);
@@ -91,6 +102,20 @@ hstring QuietLines::Name() const {
   std::vector<hstring> texts;
   for (const QuietLine& line : shown_) texts.push_back(line.text);
   return FactsLine(texts);
+}
+
+double RoomFor(double pixels) { return pixels / std::max(1.0, kit::TextScale()); }
+
+double LinesHigh(int lines) {
+  // Windows lets a body's text grow less than its setting says: 20 is 31 at 200%
+  return lines * 20 * (1 + 0.6 * (std::max(1.0, kit::TextScale()) - 1));
+}
+
+bool TakesNoMessage(const std::optional<urnet::SidecarReadState>& read) {
+  if (!read) return false;
+  const std::string& state = read->state;
+  return state == urnet::SidecarReadFailed || state == urnet::SidecarReadLocked ||
+         state == urnet::SidecarReadUnavailable || state == urnet::SidecarReadNotAllowed;
 }
 
 PageAct::PageAct(kit::Page& page) : page_(page) {

@@ -20,6 +20,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <regex>
 #include <stdexcept>
 #include <string>
 #include <thread>
@@ -32,6 +33,7 @@
 #define small char
 #define interface struct
 
+#include "Sidecar/Core/CodeLines.h"
 #include "Sidecar/Core/Connection.h"
 #include "Sidecar/Core/ControllerHolder.h"
 #include "Sidecar/Core/Gate.h"
@@ -1248,6 +1250,88 @@ void StoredSizeCases() {
   }
 }
 
+// Android's KitCodeBreaksTest, case by case.
+void CodeLinesCases() {
+  const auto linesOf = [](const std::u16string& text, int columns, size_t betweenAt = 0) {
+    std::vector<double> widths;
+    for (const char16_t c : text) widths.push_back(0xDC00 <= c && c <= 0xDFFF ? 0 : 1);
+    return CodeLinesOf(std::u16string_view(text), widths, columns, [betweenAt](size_t at) { return at == betweenAt; });
+  };
+  const auto shown = [&linesOf](const std::u16string& text, int columns, size_t betweenAt = 0) {
+    std::vector<std::u16string> words;
+    for (const CodeLine& line : linesOf(text, columns, betweenAt)) words.push_back(text.substr(line.from, line.to - line.from));
+    return words;
+  };
+  using Lines = std::vector<std::u16string>;
+  const std::u16string command = u"rm -rf /srv/web/releases/2.9.4 /srv/web/releases/3.0.0";
+  Check(shown(command, 32) == Lines{u"rm -rf /srv/web/releases/2.9.4 ", u"/srv/web/releases/3.0.0"},
+        "code: a path stands whole on the next line");
+  Check(shown(command, 16) == Lines{u"rm -rf ", u"/srv/web/", u"releases/2.9.4 ", u"/srv/web/", u"releases/3.0.0"},
+        "code: a path longer than a line goes on after a slash inside it");
+  std::vector<bool> inWord;
+  std::vector<bool> goesOn;
+  for (const CodeLine& line : linesOf(command, 16)) {
+    inWord.push_back(line.inWord);
+    goesOn.push_back(line.goesOn);
+  }
+  Check(inWord == std::vector<bool>{false, false, true, false, true}, "code: which lines begin inside a word");
+  Check(goesOn == std::vector<bool>{true, true, true, true, false}, "code: which lines go on");
+
+  const std::regex first("(^|[\\s\"'`=:,;(){}\\[\\]<>|&])[/.~]*/$");
+  const std::u16string texts[] = {command,
+                                  u"rm -rf a /srv/b",
+                                  u"/srv",
+                                  u"rm ~/old ../x ./y",
+                                  u"cp a host:/srv --to=/b \"/c d\"",
+                                  u"https://a.example/b",
+                                  u"a/b/c",
+                                  u"ls / ",
+                                  u"echo one\n  rm -rf /srv/b\n/srv/c",
+                                  u"",
+                                  u"\n\nls\n"};
+  bool whole = true;
+  bool fits = true;
+  bool never = true;
+  bool says = true;
+  for (const std::u16string& text : texts) {
+    for (int columns = 4; columns <= 60; ++columns) {
+      size_t at = 0;
+      for (const CodeLine& line : linesOf(text, columns)) {
+        // only a line end is left out, and only between two lines
+        whole = whole && (line.from == at || (line.from == at + 1 && text[at] == u'\n'));
+        at = line.to;
+        const auto plain = [&text](size_t from, size_t to) {
+          std::string words;
+          for (const char16_t c : text.substr(from, to - from)) words.push_back(static_cast<char>(c));
+          return words;
+        };
+        const std::string words = plain(line.from, line.to);
+        const size_t last = words.find_last_not_of(' ');
+        fits = fits && (last == words.npos ? 0 : last + 1) <= static_cast<size_t>(columns);
+        if (!line.goesOn) continue;
+        says = says && last != words.npos;
+        const size_t end = line.from == 0 ? text.npos : text.rfind(u'\n', line.from - 1);
+        never = never && (text[line.to] == u' ' ||
+                          !std::regex_search(plain(end == text.npos ? 0 : end + 1, line.to), first));
+      }
+      whole = whole && at == text.size();
+    }
+  }
+  Check(whole, "code: the lines are the text, at every width");
+  Check(fits, "code: no line is wider than its room");
+  Check(never, "code: no line ends after the slash that begins a path");
+  Check(says, "code: no line that goes on is empty");
+  Check(shown(u"ls / /srv", 6) == Lines{u"ls / ", u"/srv"}, "code: a slash that is a word stays where it is");
+  Check(shown(u"ls / ", 4) == Lines{u"ls / "}, "code: spaces at the end need no room");
+  Check(shown(u"\U0001F600\U0001F600", 1) == Lines{u"\U0001F600", u"\U0001F600"}, "code: a character of two units stays whole");
+  Check(shown(u"\u53D1\u9001\u8FD9\u5C01\u90AE\u4EF6", 5, 4).size() == 2 &&
+            !linesOf(u"\u53D1\u9001\u8FD9\u5C01\u90AE\u4EF6", 5, 4)[1].inWord,
+        "code: a script without spaces wraps where it may");
+  Check(WrapsBetween(U'\u53D1', U'\u9001') && !WrapsBetween(U'\u53D1', U'\u3002') && !WrapsBetween(U'\u300C', U'\u53D1') &&
+            !WrapsBetween(U'a', U'\u53D1') && !WrapsBetween(U'a', U'/'),
+        "code: where Chinese and Japanese may wrap");
+}
+
 }  // namespace
 
 int main() {
@@ -1264,6 +1348,7 @@ int main() {
   ReadStateCases();
   KeyedViewsCases();
   StoredSizeCases();
+  CodeLinesCases();
   std::cout << "sidecar core: " << gChecks << " checks, " << gFailures << " failed\n";
   return gFailures == 0 ? 0 : 1;
 }

@@ -41,7 +41,7 @@ class RunHead : private Lives {
   // Null while nothing is known of the run.
   void Show(const urnet::SidecarBotRunSnapshot* run, const urnet::SidecarLeftOpenSnapshot* leftOpen);
   // The room the page has: its width decides how the agents are said, and one that is
-  // `low` has the pills beside the session.
+  // `low` has the pills beside the session, where both fit.
   void SetRoom(double width, bool low);
 
  private:
@@ -50,6 +50,7 @@ class RunHead : private Lives {
   void ShowAgents();
   void ShowLeftOpen();
   bool FitsWhole() const;
+  void ShowEnds();
   void SetWidest();
 
   const Ways ways_;
@@ -58,7 +59,11 @@ class RunHead : private Lives {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock name_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock share_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Border line_;
-  // the pills, which scroll where they don't fit, in the line or in the title
+  // the pills, which scroll where they don't fit, in the line or in the title, with a
+  // fade over each end where they go on
+  winrt::Microsoft::UI::Xaml::Controls::Grid pills_;
+  winrt::Microsoft::UI::Xaml::Controls::Border before_;
+  winrt::Microsoft::UI::Xaml::Controls::Border after_;
   winrt::Microsoft::UI::Xaml::Controls::ScrollViewer scroller_;
   winrt::Microsoft::UI::Xaml::Controls::StackPanel row_;
   std::shared_ptr<Pill> harness_;
@@ -76,7 +81,7 @@ class RunHead : private Lives {
   // a pill's, half of the row
   double widest_ = 0;
   bool wide_ = true;
-  bool low_ = false;
+  bool oneLine_ = false;
 };
 
 }  // namespace urnw::sidecar::bot

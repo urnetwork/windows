@@ -448,7 +448,7 @@ RunSample Disclosure() {
   return WithRequests({request});
 }
 
-RunSample Approval() {
+RunSample Approval(const char* command = nullptr) {
   RunSample sample = Sample(Working(), Thread(Talk(), true));
   urnet::SidecarApprovalDetail detail;
   detail.can_approve = detail.can_deny = detail.offers_approve = true;
@@ -456,6 +456,7 @@ RunSample Approval() {
   detail.text =
       "ssh deploy@staging.example.com 'cd /srv/login && git fetch origin fix-login && git checkout fix-login && make "
       "migrate && systemctl restart login && journalctl -u login -n 50 --no-pager'";
+  if (command) detail.text = command;
   detail.flags = {"It restarts a service that others use"};
   urnet::SidecarAgentApproval approval;
   approval.key = "approval-1";
@@ -633,26 +634,26 @@ std::shared_ptr<const settings::PrivacySnapshot> Secrets(bool preview) {
   secrets->version = secrets->now.Version = 1;
   secrets->now.Run = kRun;
   urnet::SidecarPrivacyRow token;
-  token.Key = "s1";
+  token.Key = "secret-1";
   token.Kind = "GitHub token";
   token.KindClass = "vendor";
   token.Tail = "x7Qa";
   token.MaskedContext = "export GITHUB_TOKEN=\u2022\u2022\u2022\u2022";
   token.Place = "Terminal";
-  token.FirstSeenMs = 1'766'000'000'000;
+  token.FirstSeenMs = InMinutes(-9'000);
   token.CanKeep = token.CanRedact = token.CanRedactAll = token.Recommended = true;
   urnet::SidecarPrivacyCaveat sent;
   sent.Provider = "Example Cloud";
   sent.Model = "Qwen3.8 27B";
-  sent.AtMs = 1'766'000'000'000;
+  sent.AtMs = InMinutes(-9'000);
   sent.Rotate = true;
   token.Caveats = urnet::SidecarPrivacyCaveatList{sent};
   urnet::SidecarPrivacyRow password;
-  password.Key = "s2";
+  password.Key = "secret-2";
   password.KindClass = "rule";
   password.MaskedContext = "PGPASSWORD=\u2022\u2022\u2022\u2022 psql -h db.example.com login";
   password.Place = "Terminal";
-  password.FirstSeenMs = 1'766'000'100'000;
+  password.FirstSeenMs = InMinutes(-8'990);
   password.CanKeep = password.CanRedact = true;
   secrets->now.Entries = urnet::SidecarPrivacyRowList{token, password};
   if (preview) {
@@ -686,6 +687,7 @@ void AddRunSamples(Areas& areas) {
   add("bot.run-kinds", Kinds());
   add("bot.run-long", Long());
   add("bot.run-approval", Approval());
+  add("bot.run-approval-paths", Approval("rm -rf /srv/web/releases/2.9.4 /srv/web/releases/3.0.0"));
   add("bot.run-elsewhere", Elsewhere());
   add("bot.run-question", Question());
   add("bot.run-limit", PlanLimit());
