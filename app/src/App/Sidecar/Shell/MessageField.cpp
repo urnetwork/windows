@@ -30,7 +30,9 @@ MessageField::MessageField(const kit::hstring& name, const kit::hstring& automat
   // the frame shows the focus, and the text stands in the middle of one line
   text_.Resources().Insert(winrt::box_value(L"TextControlBorderThemeThicknessFocused"),
                            winrt::box_value(xaml::ThicknessHelper::FromUniformLength(0)));
-  text_.Padding(xaml::ThicknessHelper::FromLengths(0, 7, 0, 7));
+  // The frame leaves little at its end, where another field has a button. Text against the
+  // app's direction begins there: English in an Arabic app.
+  text_.Padding(xaml::ThicknessHelper::FromLengths(0, 7, 8, 7));
   text_.AcceptsReturn(true);
   text_.TextWrapping(xaml::TextWrapping::Wrap);
   text_.MaxHeight(kLines * 20.0 * std::max(1.0, kit::TextScale()) + 14);
