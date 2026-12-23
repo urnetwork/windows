@@ -77,8 +77,12 @@ void SidecarHost::OnChanged() {
   const DesktopDaemon::View& view = daemon();
   std::string stands = "closed";
   if (isOpen()) stands = view.reasonId.empty() ? view.state : view.state + ", " + view.reasonId;
-  if (stands != logged_) LogInfo("sidecar: {}", stands);
-  logged_ = std::move(stands);
+  // the sdk looks again every half minute, and says "starting" each time it tries
+  const bool again = stands == "starting" && logged_ != "closed";
+  if (!again && stands != logged_) {
+    LogInfo("sidecar: {}", stands);
+    logged_ = std::move(stands);
+  }
   if (callbacks_.onChanged) callbacks_.onChanged();
 }
 
