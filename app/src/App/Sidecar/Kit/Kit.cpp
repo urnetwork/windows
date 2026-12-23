@@ -299,7 +299,7 @@ bool LooksSame(const Action& a, const Action& b) {
 }
 
 bool LooksSame(const Row& a, const Row& b) {
-  return a.key == b.key && a.title == b.title && a.supporting == b.supporting &&
+  return a.key == b.key && a.title == b.title && a.code == b.code && a.supporting == b.supporting &&
          a.supportingLines == b.supportingLines && a.glyph == b.glyph && a.selected == b.selected &&
          a.enabled == b.enabled && static_cast<bool>(a.press) == static_cast<bool>(b.press) &&
          a.end.kind == b.end.kind && a.end.text == b.end.text && a.end.dot == b.end.dot && a.end.tone == b.end.tone &&
@@ -711,13 +711,18 @@ class RowView : public std::enable_shared_from_this<RowView> {
     }
   }
 
+  const wchar_t* TitleStyleKey() const {
+    return row_.code ? L"KitRowCodeTextStyle" : row_.enabled ? L"KitBodyTextStyle" : L"KitBodyMutedTextStyle";
+  }
+
   void ShowWords() {
-    const int titleLines = TitleLines(TextScale());
+    // a code is never cut
+    const int titleLines = row_.code ? 0 : TitleLines(TextScale());
     title_.MaxLines(titleLines);
     title_.TextWrapping(titleLines == 1 ? xaml::TextWrapping::NoWrap : xaml::TextWrapping::Wrap);
-    if (titleEnabled_ != row_.enabled) {
-      titleEnabled_ = row_.enabled;
-      title_.Style(StyleOf(row_.enabled ? L"KitBodyTextStyle" : L"KitBodyMutedTextStyle"));
+    if (titleStyle_ != TitleStyleKey()) {
+      titleStyle_ = TitleStyleKey();
+      title_.Style(StyleOf(titleStyle_));
     }
     SetText(title_, row_.title);
     SetText(supporting_, row_.supporting);
@@ -880,7 +885,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
     if (!endWords_ || width <= 0) return;
     const double lead = row_.glyph.empty() ? 0 : 24 + kEdge;
     const double mark = mark_.Children().Size() == 0 ? 0 : mark_.ActualWidth() + 12;
-    const double start = std::max(WidthOfText(L"KitBodyTextStyle", row_.title),
+    const double start = std::max(WidthOfText(TitleStyleKey(), row_.title),
                                   WidthOfText(L"KitDetailTextStyle", row_.supporting));
     double end = WidthOfText(L"KitDetailTextStyle", row_.end.text);
     if (row_.end.kind == End::Kind::Status || row_.end.kind == End::Kind::Chip) end += kEdge;
@@ -909,7 +914,8 @@ class RowView : public std::enable_shared_from_this<RowView> {
   Touch kind_ = Touch::Unset;
   FrameworkElement touch_{nullptr};
   const wchar_t* styleKey_ = nullptr;
-  bool titleEnabled_ = true;
+  // the title's, by its key
+  const wchar_t* titleStyle_ = nullptr;
   TextBlock words_{nullptr};
   FrameworkElement endWords_{nullptr};
   controls::ToggleSwitch shownSwitch_{nullptr};

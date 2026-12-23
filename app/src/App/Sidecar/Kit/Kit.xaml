@@ -171,6 +171,9 @@
         <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
+    <Style x:Key="KitRowCodeTextStyle" TargetType="TextBlock" BasedOn="{StaticResource KitBodyTextStyle}">
+        <Setter Property="FontFamily" Value="Consolas" />
+    </Style>
     <Style x:Key="KitBodyMutedTextStyle" TargetType="TextBlock" BasedOn="{StaticResource UrBodyTextStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitMutedBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />

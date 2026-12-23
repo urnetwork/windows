@@ -124,6 +124,9 @@ struct Row {
   // stable while the thing is the same; also the automation id, after "sidecar."
   std::string key;
   hstring title;
+  // the title is a password, a code or a record: each of its letters is told from the
+  // others
+  bool code = false;
   // at most one line's facts (JoinFacts); it wraps and is never cut
   hstring supporting;
   // only for text someone else wrote, such as a message's first line
