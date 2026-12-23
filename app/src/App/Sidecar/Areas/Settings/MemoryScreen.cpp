@@ -4,6 +4,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
 
+#include <optional>
+
 #include "Sidecar/Areas/Settings/Settings.h"
 #include "Sidecar/Shell/TextCard.h"
 
@@ -76,14 +78,28 @@ class MemoryScreen final : public ListScreen<Controller, Snapshot, Entry> {
 
     // what is shown now is what is erased: the sdk refuses anything remembered since
     erasable_ = canAct_ && 0 < held ? snapshot->revision : std::string();
-    if (const Entry* entry = open_.empty() ? nullptr : list().Find(open_)) {
-      ShowEntry(*entry);
+    ShowMenu();
+    if (open_) {
+      if (const Entry* entry = list().Find(open_->key)) {
+        open_ = *entry;
+      } else if (!snapshot || HoldsAll(*snapshot)) {
+        open_.reset();
+      }
+    }
+    if (open_) {
+      ShowEntry();
     } else {
       CloseEntry();
     }
   }
 
  private:
+  // An entry that isn't among the rows is gone, and not only out of sight.
+  static bool HoldsAll(const Snapshot& snapshot) {
+    return snapshot.query.empty() && snapshot.kind.empty() && snapshot.list && !snapshot.list->has_older &&
+           !snapshot.list->has_newer;
+  }
+
   kit::Row RowOf(const Entry& entry) {
     return {.key = entry.key,
             .title = NameText(entry.text),
@@ -122,7 +138,7 @@ class MemoryScreen final : public ListScreen<Controller, Snapshot, Entry> {
   }
 
   void ShowMenu() {
-    if (erasable_.empty() || !open_.empty()) {
+    if (erasable_.empty()) {
       page().SetMenu({});
       return;
     }
@@ -142,27 +158,26 @@ class MemoryScreen final : public ListScreen<Controller, Snapshot, Entry> {
   void OpenEntry(const std::string& key) {
     const Entry* entry = list().Find(key);
     if (!entry) return;
-    open_ = key;
+    open_ = *entry;
     typedOf_ = 0;
-    ShowEntry(*entry);
+    ShowEntry();
   }
 
   void CloseEntry() {
-    open_.clear();
-    ShowMenu();
-    page().SetFoot({});
+    open_.reset();
     CloseInner();
   }
 
   // A preference can be changed; what a check found can only be erased.
-  void ShowEntry(const Entry& entry) {
+  void ShowEntry() {
+    const Entry& entry = *open_;
     // a new version is what the person now changes; the same one keeps their words
     if (typedOf_ != entry.version) {
       typedOf_ = entry.version;
       typed_ = entry.text;
       ++fill_;
     }
-    OpenInner(KindWords(entry.kind), [this] { CloseEntry(); });
+    OpenInner(entry.key, KindWords(entry.kind), [this] { CloseEntry(); });
     std::vector<kit::Item> items;
     if (entry.can_change) {
       items.push_back({.key = "editor",
@@ -195,20 +210,19 @@ class MemoryScreen final : public ListScreen<Controller, Snapshot, Entry> {
                                             .danger = true,
                                             .enabled = canAct_}}}});
     ShowInner(std::move(items));
-    ShowMenu();
     ShowEntryAct();
   }
 
   void ShowEntryAct() {
-    const Entry* entry = list().Find(open_);
-    if (!entry || !entry->can_change || typed_ == entry->text) {
-      page().SetFoot({});
+    if (!open_) return;
+    if (!open_->can_change || typed_ == open_->text) {
+      inner().SetFoot({});
       return;
     }
     const bool blank = typed_.find_first_not_of(" \t\r\n") == std::string::npos;
-    page().SetFoot({{.label = Loc("save"),
+    inner().SetFoot({{.label = Loc("save"),
                      .run =
-                         [this, key = entry->key, version = entry->version] {
+                         [this, key = open_->key, version = open_->version] {
                            Act([key, version, text = typed_](const Controller& c) {
                              c.changePreference(key, version, text);
                            });
@@ -222,8 +236,9 @@ class MemoryScreen final : public ListScreen<Controller, Snapshot, Entry> {
   std::string erasable_;
   std::string kind_;
   std::string query_;
-  // the open one's key, and what is typed over the version of it that is shown
-  std::string open_;
+  // the open one as last read, for a long list lets go of rows out of sight, and what
+  // is typed over the version of it that is shown
+  std::optional<Entry> open_;
   std::string typed_;
   int64_t typedOf_ = 0;
   int64_t fill_ = 0;

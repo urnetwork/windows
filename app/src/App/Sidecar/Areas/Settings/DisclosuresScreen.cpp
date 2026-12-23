@@ -54,8 +54,9 @@ class DisclosuresScreen final : public ListScreen<Controller, Snapshot, Service>
     if (!opening_.empty() && snapshot && HasContent(*snapshot)) {
       Act([id = std::exchange(opening_, {})](const Controller& c) { c.openDisclosure(id); });
     }
+    const bool open = snapshot && snapshot->detail && snapshot->detail->text;
     std::vector<kit::Item> head;
-    AddNotice(head, snapshot);
+    if (!open) AddNotice(head, snapshot);
     // the network's group shows only for a person who may give it
     if (snapshot && snapshot->network_read && snapshot->network_read->state == "failed") {
       head.push_back({.key = "partial", .part = kit::Note{Loc("disclosures_network_failed")}});
@@ -63,10 +64,9 @@ class DisclosuresScreen final : public ListScreen<Controller, Snapshot, Service>
     head.push_back(ReadItem(snapshot, {.empty = std::wstring(Loc("disclosures_empty")),
                                        .failed = std::wstring(Loc("disclosures_failed"))}));
     ShowList(snapshot, std::move(head));
-    if (snapshot && snapshot->detail && snapshot->detail->text) {
+    if (open) {
       ShowDetail(snapshot, *snapshot->detail);
     } else {
-      page().SetFoot({});
       CloseInner();
     }
   }
@@ -101,7 +101,7 @@ class DisclosuresScreen final : public ListScreen<Controller, Snapshot, Service>
 
   void ShowDetail(const Snapshot* snapshot, const Detail& detail) {
     const urnet::SidecarDisclosureText& text = *detail.text;
-    OpenInner(winrt::to_hstring(text.label_text.empty() ? text.id : text.label_text),
+    OpenInner(detail.key, winrt::to_hstring(text.label_text.empty() ? text.id : text.label_text),
               [this] { Act([](const Controller& c) { c.closeDetail(); }); });
     std::vector<kit::Item> items;
     AddNotice(items, snapshot);
@@ -120,12 +120,12 @@ class DisclosuresScreen final : public ListScreen<Controller, Snapshot, Service>
 
   void ShowAct(const Detail& detail) {
     if (!detail.can_acknowledge && !detail.acknowledging) {
-      page().SetFoot({});
+      inner().SetFoot({});
       return;
     }
     const bool network = detail.group_id == urnet::SidecarDisclosureGroupNetwork;
     const hstring label = network ? Loc("network_disclosures_ack") : Loc("bot_run_understand");
-    page().SetFoot({{.label = label,
+    inner().SetFoot({{.label = label,
                      .run =
                          [this, network, label, version = detail.version] {
                            if (network) {

@@ -93,16 +93,9 @@ class ConnectionsScreen final : public ListScreen<Controller, Snapshot, Connecti
   void Draw(const Snapshot* snapshot) override {
     const std::string acting = snapshot ? snapshot->act_key : std::string();
     const bool marks = std::exchange(acting_, acting) != acting;
-    shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
-
-    std::vector<kit::Item> head;
-    AddNotice(head);
-    AddProviderPage(head);
-    AddServices(head);
-    head.push_back(ReadItem(snapshot, {.empty = std::wstring(Loc("connections_none")),
-                                       .failed = std::wstring(Loc("connections_failed"))}));
-    ShowList(snapshot, std::move(head));
+    if (snapshot) list().Show(snapshot->list, snapshot->rows);
     if (marks) list().Redraw();
+    shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
     // the rows are the list's
     if (shown_) shown_->rows.reset();
     // what waits on its disclosure says so on its own page
@@ -183,15 +176,27 @@ class ConnectionsScreen final : public ListScreen<Controller, Snapshot, Connecti
     if (!rows.empty()) head.push_back({.key = "services", .part = kit::Group{std::move(rows)}});
   }
 
+  // Over the connections: how the last act went, unless the open page says it, and
+  // what can be connected.
+  void ShowHead(bool open) {
+    std::vector<kit::Item> head;
+    if (!open) AddNotice(head);
+    AddProviderPage(head);
+    AddServices(head);
+    head.push_back(ReadItem(shown_ ? &*shown_ : nullptr, {.empty = std::wstring(Loc("connections_none")),
+                                                          .failed = std::wstring(Loc("connections_failed"))}));
+    list().ShowHead(std::move(head));
+  }
+
   // The service being connected, or the connection that is open, or neither.
   void ShowPage() {
+    ShowHead(shown_ && (shown_->service || list().Find(open_)));
     if (shown_ && shown_->service) {
       ShowConnect(*shown_->service);
     } else if (const Connection* connection = shown_ ? list().Find(open_) : nullptr) {
       ShowConnection(*connection);
     } else {
       open_.clear();
-      page().SetFoot({});
       CloseInner();
     }
   }
@@ -207,7 +212,7 @@ class ConnectionsScreen final : public ListScreen<Controller, Snapshot, Connecti
                                                          .run = [this, id] {
                                                            this->context().open({"disclosures", id});
                                                          }}}}});
-    page().SetFoot(
+    inner().SetFoot(
         {{.label = Loc("continue_txt"), .run = [this] { Act([](const Controller& c) { c.continueSignIn(); }); }},
          {.label = Loc("cancel"), .run = [this] { Act([](const Controller& c) { c.cancelSignIn(); }); }}});
     return true;
@@ -216,7 +221,7 @@ class ConnectionsScreen final : public ListScreen<Controller, Snapshot, Connecti
   void ShowConnection(const Connection& connection) {
     const std::string key = connection.key;
     const bool idle = Idle();
-    OpenInner(NameText(connection.label), [this] {
+    OpenInner(key, NameText(connection.label), [this] {
       if (!shown_->disclosure_id.empty()) Act([](const Controller& c) { c.cancelSignIn(); });
       open_.clear();
       ShowPage();
@@ -278,13 +283,13 @@ class ConnectionsScreen final : public ListScreen<Controller, Snapshot, Connecti
                       .enabled = idle,
                       .busy = shown_->act_id == urnet::SidecarConnectionActUseHere});
     }
-    page().SetFoot(std::move(foot));
+    inner().SetFoot(std::move(foot));
   }
 
   // What an agent may do with it is the person's choice, none at first.
   void ShowConnect(const Service& service) {
     const bool connecting = shown_->act_id == urnet::SidecarConnectionActConnect;
-    OpenInner(NameText(service.name), [this, connecting] {
+    OpenInner("service-" + service.id, NameText(service.name), [this, connecting] {
       Act([connecting](const Controller& c) {
         if (connecting) {
           c.cancelSignIn();
@@ -313,7 +318,7 @@ class ConnectionsScreen final : public ListScreen<Controller, Snapshot, Connecti
     AddFeatures(items, std::move(rows));
     ShowInner(std::move(items));
     if (reads) return;
-    page().SetFoot({{.label = Loc("connect"),
+    inner().SetFoot({{.label = Loc("connect"),
                      .run = [this, id = service.id] { Act([id](const Controller& c) { c.connect(id); }); },
                      .enabled = std::any_of(features.begin(), features.end(),
                                             [](const Feature& feature) { return feature.on; }),

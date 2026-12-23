@@ -128,6 +128,7 @@ class ListScreen : public ControllerScreen<Controller, Snapshot> {
 
  protected:
   RowList<RowT>& list() { return list_; }
+  void Mark(const std::string& rowKey) override { list_.Mark(rowKey); }
 
   // The head's parts, among them ReadItem, and the snapshot's rows.
   void ShowList(const Snapshot* snapshot, std::vector<kit::Item> head) {

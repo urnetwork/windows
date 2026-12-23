@@ -72,14 +72,14 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
  protected:
   void Draw(const Snapshot* snapshot) override {
     std::vector<kit::Item> head;
-    if (snapshot) AddOutcome(head, *snapshot);
+    // on the open item, where there is one
+    if (snapshot && !snapshot->detail) AddOutcome(head, *snapshot);
     head.push_back(ReadItem(snapshot, {.empty = std::wstring(Loc("settings_approvals_empty")),
                                        .failed = std::wstring(Loc("approvals_failed"))}));
     ShowList(snapshot, std::move(head));
     if (snapshot && snapshot->detail) {
       ShowDetail(*snapshot, *snapshot->detail);
     } else {
-      page().SetFoot({});
       CloseInner();
     }
   }
@@ -107,7 +107,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
   void ShowDetail(const Snapshot& snapshot, const Detail& detail) {
     const std::string& deciding = snapshot.deciding_id;
     const bool idle = deciding.empty();
-    OpenInner(ApprovalTitle(detail.kind_id, detail.action_id),
+    OpenInner(detail.key, ApprovalTitle(detail.kind_id, detail.action_id),
               [this] { Act([](const Controller& c) { c.closeDetail(); }); });
     std::vector<kit::Item> items;
     AddOutcome(items, snapshot);
@@ -225,7 +225,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     } else if (detail.can_revoke && detail.offers_approve) {
       buttons.push_back(approve);
     }
-    page().SetFoot(std::move(buttons));
+    inner().SetFoot(std::move(buttons));
   }
 
   void AskRevoke(int64_t version) {

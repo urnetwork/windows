@@ -64,8 +64,8 @@ class StoragePairScreen final : public ListScreen<Controller, Snapshot, Device> 
     acting_ = acting;
     std::vector<kit::Item> head;
     if (snapshot) {
-      AddNotice(head, snapshot->notice_id, snapshot->notice_text,
-                [this] { Act([](const Controller& c) { c.dismissNotice(); }); });
+      // on the open number, where there is one
+      if (!snapshot->number) AddActNotice(head, *snapshot);
       head.push_back({.key = "intro",
                       .part = kit::Note{snapshot->can_pair ? Loc("storage_pair_intro")
                                                            : CannotPair(snapshot->reason_id)}});
@@ -78,7 +78,7 @@ class StoragePairScreen final : public ListScreen<Controller, Snapshot, Device> 
     ShowList(snapshot, std::move(head));
     if (marks) list().Redraw();
     if (snapshot && snapshot->number) {
-      ShowNumber(*snapshot->number, snapshot->acting_key == snapshot->number->key);
+      ShowNumber(*snapshot, *snapshot->number);
       return;
     }
     CloseInner();
@@ -92,6 +92,11 @@ class StoragePairScreen final : public ListScreen<Controller, Snapshot, Device> 
   }
 
  private:
+  void AddActNotice(std::vector<kit::Item>& items, const Snapshot& snapshot) {
+    AddNotice(items, snapshot.notice_id, snapshot.notice_text,
+              [this] { Act([](const Controller& c) { c.dismissNotice(); }); });
+  }
+
   kit::Row RowOf(const Device& device) {
     const hstring name = DeviceName(device.device_name);
     const std::string key = device.key;
@@ -124,17 +129,22 @@ class StoragePairScreen final : public ListScreen<Controller, Snapshot, Device> 
   }
 
   // The number both devices show. Only the person can say that they are the same.
-  void ShowNumber(const urnet::SidecarStoragePairingNumber& number, bool confirming) {
-    OpenInner(Loc("storage_pair_compare"), [this] { Act([](const Controller& c) { c.closeNumber(); }); });
-    ShowInner({{.key = "check",
-                .part = kit::Note{Say("storage_pair_check", InSentence(DeviceName(number.device_name)))}},
-               {.key = "number", .part = kit::Words{winrt::to_hstring(number.number_text), kit::WordsUse::Code}}});
+  void ShowNumber(const Snapshot& snapshot, const urnet::SidecarStoragePairingNumber& number) {
+    const bool confirming = snapshot.acting_key == number.key;
+    OpenInner(number.key, Loc("storage_pair_compare"), [this] { Act([](const Controller& c) { c.closeNumber(); }); });
+    std::vector<kit::Item> items;
+    AddActNotice(items, snapshot);
+    items.push_back(
+        {.key = "check", .part = kit::Note{Say("storage_pair_check", InSentence(DeviceName(number.device_name)))}});
+    items.push_back(
+        {.key = "number", .part = kit::Words{winrt::to_hstring(number.number_text), kit::WordsUse::Code}});
+    ShowInner(std::move(items));
     const auto confirm = [this, version = number.version](bool matches) {
       return [this, version, matches] {
         Act([version, matches](const Controller& c) { c.confirm(version, matches); });
       };
     };
-    page().SetFoot(
+    inner().SetFoot(
         {{.label = Loc("storage_pair_match"), .run = confirm(true), .busy = confirming},
          {.label = Loc("storage_pair_mismatch"), .run = confirm(false), .enabled = !confirming}});
   }

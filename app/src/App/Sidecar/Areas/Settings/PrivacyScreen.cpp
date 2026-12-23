@@ -153,13 +153,11 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     // while a decision is made the page reads again, and comes back to the same row
     if (!shown_ || !shown_->now.Busy) open_.clear();
-    page().SetMenu({});
-    page().SetFoot({});
     CloseInner();
   }
 
   void OpenOver(const hstring& title) {
-    OpenInner(title, [this] {
+    OpenInner(open_, title, [this] {
       open_.clear();
       ShowPage();
     });
@@ -215,10 +213,10 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
     std::vector<kit::Action> foot;
     if (found.CanRedact) foot.push_back({.label = Loc("private_redact"), .run = decide(false, false)});
     if (found.CanKeep) foot.push_back({.label = Loc("private_keep"), .run = decide(true, false)});
-    page().SetFoot(std::move(foot));
+    inner().SetFoot(std::move(foot));
     std::vector<kit::Action> menu;
     if (found.CanRedactAll) menu.push_back({.label = Loc("private_redact_all"), .run = decide(false, true)});
-    page().SetMenu(std::move(menu));
+    inner().SetMenu(std::move(menu));
   }
 
   // One the person saved: where it is used, and erasing it.
@@ -241,8 +239,6 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
                                               .danger = true}}}});
     }
     ShowInner(std::move(items));
-    page().SetFoot({});
-    page().SetMenu({});
   }
 
   void AskErase(const hstring& name, int64_t version, int64_t index) {

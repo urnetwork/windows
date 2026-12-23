@@ -1984,7 +1984,27 @@ FrameworkElement Column::root() const { return root_; }
 void Column::Show(std::vector<Item> items) {
   std::erase_if(items, [](const Item& item) { return !Draws(item); });
   items_ = std::move(items);
+  SetSelected(marked_, true);
   Layout();
+}
+
+void Column::Mark(const std::string& rowKey) {
+  if (marked_ == rowKey) return;
+  SetSelected(marked_, false);
+  marked_ = rowKey;
+  SetSelected(marked_, true);
+  Layout();
+}
+
+void Column::SetSelected(const std::string& rowKey, bool selected) {
+  if (rowKey.empty()) return;
+  for (Item& item : items_) {
+    Group* group = std::get_if<Group>(&item.part);
+    if (!group) continue;
+    for (Row& row : group->rows) {
+      if (row.key == rowKey) row.selected = selected;
+    }
+  }
 }
 
 void Column::Layout() {
@@ -2109,7 +2129,9 @@ void Page::BuildBar() {
   Refill(bar_, buttons);
 }
 
-void Page::SetBody(const FrameworkElement& body) { body_.Child(body); }
+void Page::SetBody(const FrameworkElement& body) {
+  if (body_.Child() != body) body_.Child(body);
+}
 
 void Page::SetCovered(bool covered) {
   covered_ = covered;

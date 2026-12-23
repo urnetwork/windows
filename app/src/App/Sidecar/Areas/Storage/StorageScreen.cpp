@@ -109,16 +109,17 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
   void Go(Page page) {
     page_ = page;
     if (page == Page::Cap && shown_ && shown_->part) chosen_ = shown_->part->cap_byte_count;
+    DrawHome();
     ShowPage();
   }
 
  protected:
   void Draw(const Snapshot* snapshot) override {
     shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
-    DrawHome();
     // what the open page was of is no longer there
     if (page_ == Page::Cap && !(shown_ && shown_->part)) page_ = Page::Home;
     if (page_ == Page::Export && !(shown_ && shown_->can_export)) page_ = Page::Home;
+    DrawHome();
     ShowPage();
   }
 
@@ -139,7 +140,8 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
 
   void DrawHome() {
     std::vector<kit::Item> items;
-    AddActNotice(items);
+    // on the open page, where there is one
+    if (page_ == Page::Home) AddActNotice(items);
     const std::wstring failed{Loc("storage_unread")};
     items.push_back(ReadItem(shown_ ? &*shown_ : nullptr, {.empty = failed, .failed = failed}));
     if (!shown_ || !HasContent(*shown_)) {
@@ -225,13 +227,12 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
   // The page over the first, or none, as the last snapshot has it.
   void ShowPage() {
     if (page_ == Page::Home || !shown_) {
-      page().SetFoot({});
       CloseInner();
     } else if (page_ == Page::Cap) {
-      OpenInner(Loc("storage_cap"), [this] { Go(Page::Home); });
+      OpenInner(shown_->part->id, Loc("storage_cap"), [this] { Go(Page::Home); });
       ShowCap();
     } else {
-      OpenInner(Loc("programs_export"), [this] { Go(Page::Home); });
+      OpenInner("export", Loc("programs_export"), [this] { Go(Page::Home); });
       ShowExport();
     }
   }
@@ -276,7 +277,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     items.push_back({.key = "effect",
                      .part = kit::Note{EffectLine(IsStore(part), effectOf_ == chosen_ ? effect_ : std::string())}});
     ShowInner(std::move(items));
-    page().SetFoot({{.label = Loc("save"),
+    inner().SetFoot({{.label = Loc("save"),
                .run = [this, partId = part.id] {
                  Act([partId, size = chosen_](const Controller& c) { c.saveCap(partId, size); });
                },
@@ -310,12 +311,12 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     ShowInner(std::move(items));
     if (running) {
-      page().SetFoot({});
+      inner().SetFoot({});
     } else if (state == urnet::SidecarStorageExportFailed) {
-      page().SetFoot({{.label = Loc("templates_resume"),
+      inner().SetFoot({{.label = Loc("templates_resume"),
                  .run = [this] { Act([](const Controller& c) { c.resumeExport(); }); }}});
     } else {
-      page().SetFoot({{.label = Loc("storage_export_choose"), .run = [this] { ChooseFolder(); }, .enabled = waits.empty()}});
+      inner().SetFoot({{.label = Loc("storage_export_choose"), .run = [this] { ChooseFolder(); }, .enabled = waits.empty()}});
     }
   }
 

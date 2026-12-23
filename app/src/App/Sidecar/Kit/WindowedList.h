@@ -128,6 +128,8 @@ class WindowedList : public std::enable_shared_from_this<WindowedList> {
   void StandAtFoot();
   // Draws the rows in view again: something they show that is in no version changed.
   void RedrawRows();
+  // Marks a row of the head, as Column::Mark.
+  void MarkInHead(const std::string& rowKey);
 
   // Takes the person to the newest row held, and follows from there.
   void GoToNewest();

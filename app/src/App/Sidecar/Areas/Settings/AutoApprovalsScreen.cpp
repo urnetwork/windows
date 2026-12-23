@@ -42,14 +42,9 @@ class AutoApprovalsScreen final : public ListScreen<Controller, Snapshot, Approv
 
  protected:
   void Draw(const Snapshot* snapshot) override {
+    const bool reviews = snapshot && snapshot->review && snapshot->review->disclosure;
     std::vector<kit::Item> head;
-    const hstring notice = snapshot ? Notice(snapshot->notice_id) : hstring{};
-    if (!notice.empty()) {
-      head.push_back(
-          MessageItem("notice", notice, kit::Action{.label = Loc("dismiss"), .run = [this] {
-                                                      Act([](const Controller& c) { c.dismissNotice(); });
-                                                    }}));
-    }
+    if (snapshot && !reviews) AddNotice(head, *snapshot);
     head.push_back(ReadItem(snapshot, {.failed = std::wstring(Loc("auto_approvals_failed"))}));
     if (snapshot && HasContent(*snapshot)) {
       AddModes(head, *snapshot);
@@ -57,15 +52,23 @@ class AutoApprovalsScreen final : public ListScreen<Controller, Snapshot, Approv
     }
     list().ShowHead(std::move(head));
     if (snapshot) list().Show(snapshot->history, snapshot->rows);
-    if (snapshot && snapshot->review && snapshot->review->disclosure) {
-      ShowReview(*snapshot->review, snapshot->saving);
+    if (reviews) {
+      ShowReview(*snapshot, *snapshot->review);
     } else {
-      page().SetFoot({});
       CloseInner();
     }
   }
 
  private:
+  void AddNotice(std::vector<kit::Item>& items, const Snapshot& snapshot) {
+    const hstring notice = Notice(snapshot.notice_id);
+    if (notice.empty()) return;
+    items.push_back(
+        MessageItem("notice", notice, kit::Action{.label = Loc("dismiss"), .run = [this] {
+                                                    Act([](const Controller& c) { c.dismissNotice(); });
+                                                  }}));
+  }
+
   void AddModes(std::vector<kit::Item>& head, const Snapshot& snapshot) {
     // the choice moves with the person's press, before its change is saved
     const std::string& mode = snapshot.changing_to_id.empty() ? snapshot.mode_id : snapshot.changing_to_id;
@@ -105,21 +108,22 @@ class AutoApprovalsScreen final : public ListScreen<Controller, Snapshot, Approv
     }
   }
 
-  void ShowReview(const urnet::SidecarAutoApprovalReview& review, bool saving) {
-    OpenInner(Loc("auto_approvals_turn_on"), [this] { Act([](const Controller& c) { c.cancelReview(); }); });
+  void ShowReview(const Snapshot& snapshot, const urnet::SidecarAutoApprovalReview& review) {
+    OpenInner(urnet::SidecarAutoApprovalAuto, Loc("auto_approvals_turn_on"), [this] { Act([](const Controller& c) { c.cancelReview(); }); });
     std::vector<kit::Item> items;
+    AddNotice(items, snapshot);
     if (!review.can_save) items.push_back({.key = "first", .part = kit::Note{Loc("auto_approvals_read_first")}});
     AddDisclosure(items, *review.disclosure);
     ShowInner(std::move(items));
     if (review.can_save) {
-      page().SetFoot({{.label = Loc("compute_auto_renew_turn_on"),
+      inner().SetFoot({{.label = Loc("compute_auto_renew_turn_on"),
                        .run =
                            [this, version = review.version] {
                              Act([version](const Controller& c) { c.save(version); });
                            },
-                       .busy = saving}});
+                       .busy = snapshot.saving}});
     } else {
-      page().SetFoot({{.label = Loc("settings_auto_approval_review"), .run = [this, id = review.disclosure->id] {
+      inner().SetFoot({{.label = Loc("settings_auto_approval_review"), .run = [this, id = review.disclosure->id] {
                          this->context().open({"disclosures", id});
                        }}});
     }

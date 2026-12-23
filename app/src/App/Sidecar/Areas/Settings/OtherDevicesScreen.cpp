@@ -112,7 +112,6 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
 
     if (!snapshot || !snapshot->revocation) {
       open_.reset();
-      page().SetFoot({});
       CloseInner();
       return;
     }
@@ -149,7 +148,7 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
   bool Revoking() const { return open_ && open_->step_id == urnet::SidecarRevokeStepRevoking; }
 
   void OpenOver(const kit::FrameworkElement& body = nullptr) {
-    OpenInner(DeviceName(open_->device_name), [this] { Act([](const Controller& c) { c.back(); }); }, body);
+    OpenInner(open_->device_key, DeviceName(open_->device_name), [this] { Act([](const Controller& c) { c.back(); }); }, body);
   }
 
   // Why, and for a device someone may have used, since when.
@@ -172,7 +171,7 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
     }
     if (step != urnet::SidecarRevokeStepReason) {
       ShowInner(std::move(items));
-      page().SetFoot({});
+      inner().SetFoot({});
       return;
     }
 
@@ -198,7 +197,7 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
       }));
     }
     ShowInner(std::move(items));
-    page().SetFoot({{.label = Loc("continue_txt"),
+    inner().SetFoot({{.label = Loc("continue_txt"),
                      .run =
                          [this, held = used ? heldAt_ : 0] {
                            Act([reason = reason_, held](const Controller& c) { c.preview(reason, held, 0); });
@@ -232,7 +231,7 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
     plan_.ShowHead(std::move(head));
     plan_.Show(revocation.list, revocation.rows);
     if (std::exchange(drawnRevoking_, Revoking()) != Revoking()) plan_.Redraw();
-    page().SetFoot({{.label = Loc("agent_prefs_revoke"),
+    inner().SetFoot({{.label = Loc("agent_prefs_revoke"),
                      .run = [this, version = revocation.version] { AskRevoke(version); },
                      .danger = true,
                      .enabled = revocation.can_revoke,
