@@ -89,7 +89,7 @@ SidecarShell::~SidecarShell() = default;
 // ---- the window --------------------------------------------------------------------
 
 void SidecarShell::Build() {
-  if (kit::ReadsFromRight()) {
+  if (kit::LaidOutFromRight()) {
     // the shipped destinations and the notice stay as they ship, left to right
     frame_.nav.FlowDirection(xaml::FlowDirection::RightToLeft);
     frame_.destinations.FlowDirection(xaml::FlowDirection::LeftToRight);
@@ -304,7 +304,7 @@ std::string SidecarShell::End() {
   frame_.nav.UnregisterPropertyChangedCallback(controls::NavigationView::IsPaneOpenProperty(), paneOpenChanged_);
   frame_.nav.ExpandedModeThresholdWidth(expandedWidth_);
   frame_.nav.OpenPaneLength(openPaneLength_);
-  if (kit::ReadsFromRight()) {
+  if (kit::LaidOutFromRight()) {
     for (const xaml::FrameworkElement& part :
          {frame_.nav.as<xaml::FrameworkElement>(), frame_.destinations, frame_.notice}) {
       part.ClearValue(xaml::FrameworkElement::FlowDirectionProperty());

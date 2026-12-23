@@ -642,6 +642,17 @@ bool ReadsFromRight() {
   return fromRight;
 }
 
+namespace {
+
+// UI thread only
+bool gPreviewFromRight = false;
+
+}  // namespace
+
+bool LaidOutFromRight() { return ReadsFromRight() || gPreviewFromRight; }
+
+void PreviewFromRight() { gPreviewFromRight = true; }
+
 hstring MoneyText(int64_t nanoUsd, MoneyForm form) {
   const Money money = MoneyFor(nanoUsd, form);
   winrt::Windows::Globalization::NumberFormatting::CurrencyFormatter formatter(L"USD");
@@ -2425,7 +2436,7 @@ controls::ContentDialog MakeDialog(const xaml::XamlRoot& root, const hstring& ti
   dialog.XamlRoot(root);
   theme::Track(dialog);
   // it stands beside the shell in the window, and takes no direction from it
-  if (ReadsFromRight()) dialog.FlowDirection(xaml::FlowDirection::RightToLeft);
+  if (LaidOutFromRight()) dialog.FlowDirection(xaml::FlowDirection::RightToLeft);
   dialog.Title(winrt::box_value(title));
   dialog.CloseButtonStyle(StyleOf(ButtonStyleKey(Weight::Secondary, false)));
   // Windows fills a default button with its own accent, whatever style it was given; and
