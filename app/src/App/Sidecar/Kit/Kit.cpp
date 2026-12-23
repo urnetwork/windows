@@ -2266,7 +2266,8 @@ void Sheet::SetAction(Action action) {
   dialog_.PrimaryButtonText(action_.label);
   // nothing is given up where the sheet only shows, or each choice counts at once
   dialog_.CloseButtonText(Loc(action_.label.empty() ? "close" : "cancel"));
-  dialog_.PrimaryButtonStyle(StyleOf(ButtonStyleKey(Weight::Primary, action_.danger)));
+  dialog_.PrimaryButtonStyle(action_.plain ? dialog_.CloseButtonStyle()
+                                           : StyleOf(ButtonStyleKey(Weight::Primary, action_.danger)));
   dialog_.IsPrimaryButtonEnabled(action_.enabled && !action_.busy);
   SetShown(working_, action_.busy);
 }

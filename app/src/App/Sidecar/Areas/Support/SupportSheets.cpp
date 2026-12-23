@@ -87,7 +87,7 @@ SheetParts PictureSheet(const File& file, const AttachView& view) {
                                                    return picture.as<kit::FrameworkElement>();
                                                  },
                                              .update = [](const kit::FrameworkElement&) {}}});
-  sheet.action = {.label = Loc("back"), .run = [show = view.showPicture] { show({}); }};
+  sheet.action = {.label = Loc("back"), .run = [show = view.showPicture] { show({}); }, .plain = true};
   return sheet;
 }
 
@@ -111,7 +111,8 @@ SheetParts BundleSheet(const urnet::SidecarSupportBundle& bundle, const Asks& as
     }
     AddWords(sheet.items, "bundle-text", winrt::to_hstring(bundle.text), kit::WordsUse::Code);
   }
-  sheet.action = {.label = Loc("back"), .run = [ask] { ask([](const Controller& c) { c.closeBundle(); }); }};
+  sheet.action = {
+      .label = Loc("back"), .run = [ask] { ask([](const Controller& c) { c.closeBundle(); }); }, .plain = true};
   return sheet;
 }
 

@@ -65,6 +65,8 @@ struct Action {
   bool enabled = true;
   // on its way: it keeps its size and takes no second press
   bool busy = false;
+  // in a sheet, a button that gets nothing done, such as Back: like Cancel, not filled
+  bool plain = false;
   // a Segoe Fluent Icons glyph: the action of a page's bar is this picture, and its
   // label the name and the tooltip
   hstring glyph;
