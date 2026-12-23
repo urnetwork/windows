@@ -1,0 +1,36 @@
+// The storage screens, each added by its own file, and what they share. The ids are
+// the sdk's (sidecar_storage*.go).
+//
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <functional>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "PageContext.h"
+#include "Sidecar/Shell/ControllerScreen.h"
+
+namespace urnw::sidecar::storage {
+
+using pages::Loc;
+
+// ST3 with ST2, ST4 and ST5.
+void AddStorageHome(Areas& areas);
+// ST7 to ST16.
+void AddStorageMove(Areas& areas);
+// ST18.
+void AddPairedDevices(Areas& areas);
+
+// What an act that did not simply succeed says, with Dismiss; nothing for none.
+// Storage, its pairings and its moves share the ids.
+inline void AddNotice(std::vector<kit::Item>& items, const std::string& noticeId, const std::string& text,
+                      std::function<void()> dismiss) {
+  if (noticeId.empty()) return;
+  kit::hstring words = Loc("storage_act_check");
+  if (noticeId == "refused") words = text.empty() ? Loc("storage_act_refused") : winrt::to_hstring(text);
+  items.push_back(MessageItem("notice", words, kit::Action{.label = Loc("dismiss"), .run = std::move(dismiss)}));
+}
+
+}  // namespace urnw::sidecar::storage
