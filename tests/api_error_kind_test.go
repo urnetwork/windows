@@ -148,12 +148,12 @@ func TestApiErrorKindsHaveOneCopy(t *testing.T) {
 		t.Fatalf("App/ApiErrorKind.h defines %d of the four kinds; update this contract", len(definitions))
 	}
 	home := filepath.Join("app", "src", "App", "ApiErrorKind.h")
-	for _, dir := range []string{
+	for _, dir := range append([]string{
 		filepath.Join("app", "src", "App"),
 		filepath.Join("app", "src", "Common"),
 		filepath.Join("app", "src", "Service"),
 		filepath.Join("app", "tools"),
-	} {
+	}, sidecarSourceDirs(t)...) {
 		entries, err := os.ReadDir(filepath.Join(root, dir))
 		if err != nil {
 			t.Fatal(err)
@@ -259,7 +259,8 @@ func TestApiErrorKindSdkHeaderDeclaresTheClassifier(t *testing.T) {
 // a screen that matched them would be reading the call's text.
 func TestNoSourceReadsTheOutcomesText(t *testing.T) {
 	root := repositoryRoot(t)
-	for _, dir := range []string{filepath.Join("app", "src", "App"), filepath.Join("app", "src", "Common")} {
+	for _, dir := range append([]string{filepath.Join("app", "src", "App"), filepath.Join("app", "src", "Common")},
+		sidecarSourceDirs(t)...) {
 		entries, err := os.ReadDir(filepath.Join(root, dir))
 		if err != nil {
 			t.Fatal(err)

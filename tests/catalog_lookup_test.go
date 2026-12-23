@@ -228,6 +228,26 @@ var catalogRetiredTaggedKeyReasons = map[string]string{
 		"were up; the approval was removed (owner, 2026-12-09) and the sheet keeps only its paste flow",
 }
 
+// The words of sidecar screens that are not in the app yet, by the prefix of
+// their keys, each with the area that adds them. The store has them before the
+// screens. A prefix goes with the last screen that needed it.
+var catalogComingKeyPrefixReasons = map[string]string{
+	"compute_": "Bot's compute pages and plan sheets (app/src/App/Sidecar/Areas/Bot)",
+	"models_":  "Bot's model picker (app/src/App/Sidecar/Areas/Bot)",
+	"overrun_": "Bot's overrun page (app/src/App/Sidecar/Areas/Bot)",
+	"picker_":  "Bot's model picker (app/src/App/Sidecar/Areas/Bot)",
+}
+
+// The prefix of catalogComingKeyPrefixReasons `key` starts with, "" for none.
+func catalogComingKeyPrefix(key string) string {
+	for prefix := range catalogComingKeyPrefixReasons {
+		if strings.HasPrefix(key, prefix) {
+			return prefix
+		}
+	}
+	return ""
+}
+
 // A narrow string literal of a source spelled like a key id, at its line.
 type catalogKeyLiteral struct {
 	file string
@@ -817,9 +837,19 @@ func TestCatalogLookupEveryTaggedKeyIsLookedUp(t *testing.T) {
 		taggedKeyIds = append(taggedKeyIds, key)
 	}
 	sort.Strings(taggedKeyIds)
+	comingPrefixes := map[string]bool{}
 	for _, key := range taggedKeyIds {
 		if miss := catalogStaleTagMiss(lookedUpKeys, key); miss != "" {
+			if prefix := catalogComingKeyPrefix(key); prefix != "" {
+				comingPrefixes[prefix] = true
+				continue
+			}
 			t.Error(miss)
+		}
+	}
+	for prefix, reason := range catalogComingKeyPrefixReasons {
+		if !comingPrefixes[prefix] {
+			t.Errorf("every %q key is looked up (%s): drop it from catalogComingKeyPrefixReasons", prefix, reason)
 		}
 	}
 	// the exceptions shrink with the code

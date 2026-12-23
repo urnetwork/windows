@@ -824,6 +824,8 @@ void MainWindow::ApplyServiceKeepsStopping(bool keepsStopping) {
 }
 
 MainWindow::~MainWindow() {
+  // its screens' controllers close first
+  sidecarShell_.reset();
   // the page dtors stop their own timers; order them explicitly rather than
   // relying on member declaration order
   connect_.reset();
@@ -842,6 +844,8 @@ void MainWindow::SetPresentationActive(bool active) {
   // the one-tap key's words hide while the window doesn't present
   if (!active) wallet_->OnWindowDeactivated();
   connect_->SetPresentationActive(active);
+  presenting_ = active;
+  if (sidecarShell_) sidecarShell_->SetShown(active);
   // the Earnings statistics charts' clock (EXTENDER.md O8)
   wallet_->SetPresentationActive(active);
   developer_->SetPresentationActive(active);
@@ -970,15 +974,18 @@ void MainWindow::ApplyBreakpoint() {
   // than `wide`, so the early-out has to test it as a third applied state:
   // a drag across it with `wide` and `ultra` both unchanged must still re-run.
   const bool connectThree = kConnectThreePaneContentDip <= content;
-  const bool twoPanes = 640.0 <= width;
+  // The list the sidecar's shell docks beside a destination is not the
+  // destination's: 0 while the shell is closed.
+  const double page = width - (sidecarShell_ ? sidecarShell_->DockedWidth() : 0.0);
+  const bool twoPanes = 640.0 <= page;
   const bool stripTraffic = kStatusStripTrafficFloorDip <= width;
-  const bool earningsThree = 1500.0 <= width;
-  const bool earningsTwo = 900.0 <= width;
-  const bool accountFour = 1900.0 <= width;
-  const bool accountThree = 1500.0 <= width;
-  const bool accountTwo = 900.0 <= width;
-  const bool settingsThree = 1400.0 <= width;
-  const bool settingsTwo = 900.0 <= width;
+  const bool earningsThree = 1500.0 <= page;
+  const bool earningsTwo = 900.0 <= page;
+  const bool accountFour = 1900.0 <= page;
+  const bool accountThree = 1500.0 <= page;
+  const bool accountTwo = 900.0 <= page;
+  const bool settingsThree = 1400.0 <= page;
+  const bool settingsTwo = 900.0 <= page;
   // EVERY gate is computed above the early-out and EVERY gate is one of the
   // applied states it compares, because a gate the early-out does not compare
   // is a gate a resize can cross without re-running the layout - the panes
@@ -1711,6 +1718,17 @@ void MainWindow::ApplyStatusStrip() {
 // which every surface has re-read itself — and each page grows an
 // ApplyAdvancedMode() the way it already has an ApplyStrings().
 
+void MainWindow::ApplyDeveloperNavItem(bool on) {
+  auto footer = HomeNav().FooterMenuItems();
+  uint32_t index = 0;
+  const bool present = footer.IndexOf(DeveloperNavItem(), index);
+  if (on && !present) {
+    footer.InsertAt(1, DeveloperNavItem());  // Support, Developer, Settings
+  } else if (!on && present) {
+    footer.RemoveAt(index);
+  }
+}
+
 void MainWindow::ApplyAdvancedMode(bool on) {
   // Remembered for the fade below: the fade plays only on an actual FLIP. A
   // replay of the standing value (the ctor's bind-then-replay) re-reads every
@@ -1730,21 +1748,18 @@ void MainWindow::ApplyAdvancedMode(bool on) {
   // value, so a footer that grew while collapsed clips its last item
   // (Settings) instead of scrolling to it. A collection change is the
   // mutation NavigationView actually re-measures against.
-  {
-    auto footer = HomeNav().FooterMenuItems();
-    uint32_t index = 0;
-    const bool present = footer.IndexOf(DeveloperNavItem(), index);
-    if (on && !present) {
-      footer.InsertAt(1, DeveloperNavItem());  // Support, Developer, Settings
-    } else if (!on && present) {
-      footer.RemoveAt(index);
-    }
+  // While the sidecar's shell has the navigation, Developer is a row of its
+  // Account list, which moves on from the page itself.
+  if (sidecarShell_) {
+    sidecarShell_->SetDeveloper(on);
+  } else {
+    ApplyDeveloperNavItem(on);
   }
   // ...and if it is the destination the user is STANDING ON when the mode goes
   // off, move them. Collapsing the item alone leaves the developer surface on
   // screen with no selected item in the nav and no way back to it — the page
   // would be simultaneously hidden and showing.
-  if (!on) {
+  if (!on && !sidecarShell_) {
     if (auto item = HomeNav().SelectedItem().try_as<NavigationViewItem>()) {
       if (winrt::unbox_value_or<hstring>(item.Tag(), L"") == L"developer") {
         HomeNav().SelectedItem(ConnectNavItem());
@@ -1986,6 +2001,28 @@ void MainWindow::EnterPreviewUi(std::string const& destination) {
     return;
   }
 
+  // the sidecar's shell over written values (Sidecar/Shell/Previews.cpp)
+  constexpr std::string_view kSidecarPreview = "sidecar.";
+  if (destination.starts_with(kSidecarPreview)) {
+    std::string name = destination.substr(kSidecarPreview.size());
+    // how to show it, after its name: ".wide", then ".light". Neither is stored.
+    const auto took = [&name](std::string_view option) {
+      if (!name.ends_with(option)) return false;
+      name.resize(name.size() - option.size());
+      return true;
+    };
+    if (took(".light")) urnw::theme::OnStoredChoice(urnw::appearance::Choice::Light);
+    if (took(".wide")) {
+      // room for a list beside its page
+      const auto window = AppWindow();
+      const double scale = ::GetDpiForWindow(winrt::Microsoft::UI::GetWindowFromWindowId(window.Id())) / 96.0;
+      window.MoveAndResize({0, 0, static_cast<int32_t>(1200 * scale), static_cast<int32_t>(740 * scale)});
+    }
+    OpenSidecarShell();
+    sidecarShell_->ShowPreview(name);
+    return;
+  }
+
   // D5: the Developer destination lives behind Advanced Mode now, and a
   // collapsed nav item cannot be selected — so `--preview-ui=developer` against
   // a Normal profile would silently land on Home. Asking for that destination IS
@@ -2124,6 +2161,8 @@ void MainWindow::FadeDestinationOut(winrt::Microsoft::UI::Xaml::FrameworkElement
 
 void MainWindow::OnNavSelectionChanged(NavigationView const&,
                                        NavigationViewSelectionChangedEventArgs const& args) {
+  // the sidecar's shell has the navigation while its gate is open
+  if (sidecarShown_) return;
   auto item = args.SelectedItem().try_as<NavigationViewItem>();
   if (!item) return;
   const auto tag = winrt::unbox_value_or<hstring>(item.Tag(), L"connect");
@@ -2155,7 +2194,13 @@ void MainWindow::OnNavSelectionChanged(NavigationView const&,
                          tag == L"account" || tag == L"settings" ||
                          tag == L"support" || tag == L"developer";
   HomeNav().Header(paneShell ? IInspectable{nullptr} : item.Content());
+  ShowDestination(tag);
+}
 
+// Shows one destination in HomeContentRoot in place of the one before: a rail
+// navigation's, or the sidecar shell's (Sidecar/Shell/SidecarShell.h), which has
+// screens of its own in their place and then shows none, an empty tag.
+void MainWindow::ShowDestination(hstring const& tag) {
   const bool wasConnectVisible = ConnectView().Visibility() == Visibility::Visible;
   const hstring previousTag = currentTag_;
   currentTag_ = tag;
@@ -2278,6 +2323,75 @@ void MainWindow::OnNavSelectionChanged(NavigationView const&,
   LoadCurrentDestination();
 }
 
+// Opens a destination as a press on its item does.
+void MainWindow::SelectDestination(hstring const& tag) {
+  if (sidecarShell_) {
+    sidecarShell_->OpenDestination(urnw::Narrow(tag));
+    return;
+  }
+  for (auto const& item : {ConnectNavItem(), NetworkNavItem(), WalletNavItem(), AccountNavItem(),
+                           SupportNavItem(), SettingsNavItem(), DeveloperNavItem()}) {
+    if (winrt::unbox_value_or<hstring>(item.Tag(), L"") == tag) {
+      HomeNav().SelectedItem(item);  // the SelectionChanged relay shows it
+      return;
+    }
+  }
+}
+
+void MainWindow::OpenSurvey() { SelectDestination(L"support"); }
+
+// ---- the sidecar's shell (Sidecar/Shell/SidecarShell.h) ----------------------
+// Made as the sidecar's gate opens and ended as it closes. The gate is closed as
+// the app ships, and then nothing here runs but the first test.
+
+void MainWindow::OnSidecarChanged() {
+  if (previewUi_) return;  // no session, so no gate; a preview opens its own
+  if (!urnw::App().sidecarHost().isOpen()) {
+    if (!sidecarShell_) return;
+    const hstring tag = H(sidecarShell_->End());
+    sidecarShell_.reset();
+    sidecarShown_ = false;
+    settings_->ShowSurveyRow(false);
+    ApplyDeveloperNavItem(advancedMode_);
+    SelectDestination(tag);
+    ApplyBreakpoint();
+    return;
+  }
+  if (sidecarShell_) {
+    sidecarShell_->OnHost();
+  } else {
+    OpenSidecarShell();
+  }
+}
+
+void MainWindow::OpenSidecarShell() {
+  sidecarShown_ = true;
+  // Support's section is the conversation, so the survey is Settings'
+  settings_->ShowSurveyRow(true);
+  auto weak = get_weak();
+  sidecarShell_ = urnw::sidecar::SidecarShell::Open(
+      urnw::App().sidecarHost(),
+      {.nav = HomeNav(), .content = HomeContentShell(), .notice = AccountSignInNotice(),
+       .destinations = HomeContentRoot()},
+      {.showDestination =
+           [weak](urnw::sidecar::Route const& route) {
+             auto self = weak.get();
+             if (!self) return;
+             self->ShowDestination(H(route.screen));
+             if (route.argument == "leaderboard") self->wallet_->ShowLeaderboardTab();
+           },
+       .sheetOpen =
+           [weak] {
+             auto self = weak.get();
+             return !self || self->sheetOpen_;
+           },
+       .setSheetOpen =
+           [weak](bool opened) {
+             if (auto self = weak.get()) self->sheetOpen_ = opened;
+           }},
+      urnw::sidecar::MakeAreas(), advancedMode_, presenting_, urnw::Narrow(currentTag_));
+}
+
 // The per-destination API loads, keyed off whatever destination is selected NOW.
 //
 // This is called from the navigation relay AND from the auth relay, and the
@@ -2293,9 +2407,7 @@ void MainWindow::LoadCurrentDestination() {
   // IsLoggedIn(), not apiReady(): apiReady is api_.has_value(), set at SDK INIT
   // rather than at login, so it is true with no token at all.
   if (!Sdk().IsLoggedIn()) return;
-  auto item = HomeNav().SelectedItem().try_as<NavigationViewItem>();
-  if (!item) return;
-  const auto tag = winrt::unbox_value_or<hstring>(item.Tag(), L"connect");
+  const hstring tag = currentTag_;
   if (tag == L"account") {
     account_->LoadAccount();
     Balance().Refresh();  // macOS AccountRootView onAppear parity
@@ -2640,11 +2752,11 @@ void MainWindow::HandleOnboardingLink(std::string const& url) {
   }
   switch (urnw::ParseOnboardingLink(url)) {
     case urnw::OnboardingLink::Connect:
-      HomeNav().SelectedItem(ConnectNavItem());
+      SelectDestination(L"connect");
       break;
     case urnw::OnboardingLink::Widgets:
       // no widgets on the desktop: the Account page is the closest destination
-      HomeNav().SelectedItem(AccountNavItem());
+      SelectDestination(L"account");
       break;
     case urnw::OnboardingLink::Offer:
       if (balance_.offer.active) {
@@ -2655,7 +2767,7 @@ void MainWindow::HandleOnboardingLink(std::string const& url) {
       }
       break;
     case urnw::OnboardingLink::Feedback: {
-      HomeNav().SelectedItem(SupportNavItem());
+      SelectDestination(L"support");
       int rating = 0;
       if (auto r = query.find("r"); r != query.end()) rating = std::atoi(r->second.c_str());
       const std::string why = query.count("why") ? query["why"] : std::string();
@@ -2673,7 +2785,7 @@ void MainWindow::HandleTop200SignLink(std::string const& url) {
   if (!Sdk().IsLoggedIn()) return;
   const urnw::top200sign::Link link = urnw::top200sign::ParseSignLink(url);
   if (!link.sign) return;
-  HomeNav().SelectedItem(WalletNavItem());
+  SelectDestination(L"wallet");
   // never the binding in the log
   urnw::LogInfo("top200 sign: link {}", link.ok ? "pre-fills the sheet" : "is not a binding");
   wallet_->ShowTop200Sign(link.ok ? link.binding : std::string(), /*linkInvalid=*/!link.ok);
@@ -2682,13 +2794,13 @@ void MainWindow::HandleTop200SignLink(std::string const& url) {
 void MainWindow::OpenEarningsKeyScreen() {
   if (!Sdk().IsLoggedIn() || previewUi_) return;
   // the Earnings load this navigation starts makes the flow the screen needs
-  HomeNav().SelectedItem(WalletNavItem());
+  SelectDestination(L"wallet");
   wallet_->OpenKeyScreenWhenReady();
 }
 
 void MainWindow::OpenHotspotProxySheet(std::string const& link) {
   if (!Sdk().IsLoggedIn() || previewUi_) return;
-  HomeNav().SelectedItem(SettingsNavItem());
+  SelectDestination(L"settings");
   auto content = Content().try_as<FrameworkElement>();
   if (content && !content.XamlRoot()) {
     // a window made for this link: the sheet opens when its content loads,
@@ -2710,7 +2822,7 @@ void MainWindow::OpenAccountPlan() {
   if (referralsOpen_) CloseReferrals();
   if (sessionsOpen_) CloseSessions();
   if (apiKeysOpen_) CloseApiKeys();
-  HomeNav().SelectedItem(AccountNavItem());
+  SelectDestination(L"account");
 }
 
 winrt::fire_and_forget MainWindow::ShowCryptoPayment() {
@@ -3944,12 +4056,12 @@ winrt::fire_and_forget MainWindow::ShowWelcomeBackSheet(urnet::ReengageWelcomeBa
       // best available with none, through the start-connect gate every connect
       // passes (BalanceGate.h); the tap shows as connecting at once (TapHold.h).
       // A connect only: nothing here disconnects.
-      self->HomeNav().SelectedItem(self->ConnectNavItem());
+      self->SelectDestination(L"connect");
       Sdk().ConnectSelected();
       break;
     case urnw::WelcomeBackSheet::Outcome::Feedback:
       // Something else: the feedback form, for the rest of the answer
-      self->HomeNav().SelectedItem(self->SupportNavItem());
+      self->SelectDestination(L"support");
       break;
     case urnw::WelcomeBackSheet::Outcome::None:
     case urnw::WelcomeBackSheet::Outcome::Dismissed:
@@ -4028,7 +4140,7 @@ void MainWindow::OpenProductUpdatesSettings() {
   // into view once the preferences are read
   settings_->BeginProductUpdatesPromptVisit();
   if (currentTag_ != L"settings") {
-    HomeNav().SelectedItem(SettingsNavItem());  // the SelectionChanged relay shows and loads it
+    SelectDestination(L"settings");  // the SelectionChanged relay shows and loads it
     return;
   }
   // already on Settings: no selection change to show it or read the row
@@ -4691,12 +4803,12 @@ void MainWindow::OnWalletLearnMore(
 // The provide mode is changed on the Connect page (its provide group); the
 // Earnings row is a shortcut there.
 void MainWindow::OnWalletProvideMode(IInspectable const&, RoutedEventArgs const&) {
-  HomeNav().SelectedItem(ConnectNavItem());
+  SelectDestination(L"connect");
 }
 // The extender switch lives in the same provide group; the Earnings extender row
 // is the same shortcut (EXTENDER.md N7).
 void MainWindow::OnWalletExtender(IInspectable const&, RoutedEventArgs const&) {
-  HomeNav().SelectedItem(ConnectNavItem());
+  SelectDestination(L"connect");
 }
 void MainWindow::OnEarningsTableChanged(SelectorBar const& s,
                                         SelectorBarSelectionChangedEventArgs const& e) {

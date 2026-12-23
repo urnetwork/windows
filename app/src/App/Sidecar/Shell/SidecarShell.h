@@ -1,0 +1,164 @@
+// The five-section shell (DESIGN-UI.md Tabs), in the main window while the sidecar's
+// gate is open: Connect, Burner, Bot, Support and Account in the navigation, the
+// migration bar (ST1) over every section, and each section's screens. Burner, Bot
+// and Account are a list beside the chosen row's screen where there is room, and one
+// over the other where there isn't; Core/Navigator.h keeps where the person is.
+//
+// The window's own destinations stay as they are and are shown by it, each a route
+// here: Connect the first section's, the rest under Account. It is made as the gate
+// opens and ended as it closes, with every screen and controller in it, and puts
+// back what it changed, so the window with the gate closed is the shipped one.
+//
+// The screens come from Areas; a route nobody added shows that it isn't available.
+//
+// UI thread only.
+//
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <array>
+#include <functional>
+#include <memory>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include <winrt/Microsoft.UI.Xaml.Controls.h>
+
+#include "Sidecar/Core/Navigator.h"
+#include "Sidecar/Host/SidecarHost.h"
+#include "Sidecar/Kit/Kit.h"
+#include "Sidecar/Shell/Areas.h"
+#include "Sidecar/Shell/MigrationBar.h"
+#include "Sidecar/Shell/Screen.h"
+
+namespace urnw::sidecar {
+
+// The parts of the main window it stands in (MainWindow.xaml).
+struct ShellFrame {
+  winrt::Microsoft::UI::Xaml::Controls::NavigationView nav{nullptr};
+  // a row for the account's sign-in notice, and one for `destinations`
+  winrt::Microsoft::UI::Xaml::Controls::Grid content{nullptr};
+  winrt::Microsoft::UI::Xaml::FrameworkElement notice{nullptr};
+  winrt::Microsoft::UI::Xaml::FrameworkElement destinations{nullptr};
+};
+
+class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
+ public:
+  struct Callbacks {
+    // Shows one of the window's destinations, or none for an empty route. The
+    // route's argument is a place in it: "leaderboard" of the wallet's.
+    std::function<void(const Route&)> showDestination;
+    // the window's single-sheet gate: one ContentDialog at a time
+    std::function<bool()> sheetOpen;
+    std::function<void(bool open)> setSheetOpen;
+  };
+
+  // Opens over `frame`, at the destination on show, `tag`.
+  static std::shared_ptr<SidecarShell> Open(SidecarHost& host, ShellFrame frame, Callbacks callbacks,
+                                            Areas areas, bool developer, bool shown, const std::string& tag);
+  ~SidecarShell();
+
+  SidecarShell(const SidecarShell&) = delete;
+  SidecarShell& operator=(const SidecarShell&) = delete;
+
+  // Closes its screens and puts the window back. Returns the destination that the
+  // closed app shows next. A window that is going needs none of it: the destructor
+  // only closes the screens.
+  std::string End();
+
+  // The host's state, its sidecar or the shell's snapshot changed.
+  void OnHost();
+  // The window came to show, or went from sight.
+  void SetShown(bool shown);
+  void SetDeveloper(bool developer);
+  // The width of the list beside the window's destinations, 0 for none.
+  double DockedWidth() const { return dockedWidth_; }
+
+  // ---- links ----
+  // One of the window's destinations, opened by the window's own code.
+  void OpenDestination(const std::string& tag);
+  void Follow(Section section, std::vector<Route> routes);
+  // The sdk's landing of a notification, an email or the tray (the shell
+  // controller's Land). False where it names a screen this shell has no route for.
+  bool Land(const urnet::SidecarShellLanding& landing);
+
+  // --preview-ui=sidecar.<name>: what Previews.cpp or an area added by that name.
+  void ShowPreview(const std::string& name);
+
+ private:
+  struct Opened {
+    Route route;
+    std::shared_ptr<Screen> screen;
+  };
+  // One section's screens: its list once shown, and those open over it.
+  struct Place {
+    std::shared_ptr<Screen> first;
+    std::vector<Opened> opened;
+  };
+
+  SidecarShell(SidecarHost& host, ShellFrame frame, Callbacks callbacks, Areas areas, bool developer,
+               bool shown);
+
+  void Build();
+  void BuildNavigation();
+  void BuildContent();
+  void BuildKeys();
+  void Press(Section section);
+  void Back();
+  void OpenFrom(const Route& from, Route route);
+  std::shared_ptr<Screen> ScreenFor(const Route& route);
+  std::shared_ptr<Screen> FirstOf(Section section);
+  void Show();
+  void ShowBadges();
+  const urnet::SidecarShellSnapshot& Snapshot() const { return preview_ ? *preview_ : host_.shell(); }
+  void DropClosed();
+  winrt::fire_and_forget ShowDialog(winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog);
+
+  SidecarHost& host_;
+  const ShellFrame frame_;
+  const Callbacks callbacks_;
+  Areas areas_;
+  // a preview's, in the host's place
+  std::optional<urnet::SidecarShellSnapshot> preview_;
+  bool developer_ = false;
+  bool shown_ = false;
+  bool ended_ = false;
+
+  Navigator navigator_;
+  std::array<Place, kSections.size()> places_;
+  // the screens in sight
+  std::shared_ptr<Screen> listScreen_;
+  std::shared_ptr<Screen> detailScreen_;
+  double dockedWidth_ = 0;
+  // the destination on show, empty for none
+  Route destination_;
+
+  // what the window had
+  std::vector<winrt::Windows::Foundation::IInspectable> menuItems_;
+  std::vector<winrt::Windows::Foundation::IInspectable> footerItems_;
+
+  std::array<winrt::Microsoft::UI::Xaml::Controls::NavigationViewItem, kSections.size()> items_{
+      nullptr, nullptr, nullptr, nullptr, nullptr};
+  // the shell sets the selection itself: what the navigation says of it is its own
+  bool selecting_ = false;
+  // the section a press just selected, until the press is over
+  std::optional<Section> selected_;
+  winrt::event_token selectionChanged_{};
+  winrt::event_token itemInvoked_{};
+  winrt::event_token sizeChanged_{};
+  winrt::event_token pointerPressed_{};
+
+  std::unique_ptr<MigrationBar> migrationBar_;
+  winrt::Microsoft::UI::Xaml::Controls::ColumnDefinition listColumn_{nullptr};
+  // the list beside its detail, with the hairline between
+  winrt::Microsoft::UI::Xaml::Controls::Grid listPane_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Border listHost_{nullptr};
+  // a screen in the destinations' place
+  winrt::Microsoft::UI::Xaml::Controls::Border screenHost_{nullptr};
+  // Back over a destination, which has none of its own
+  winrt::Microsoft::UI::Xaml::Controls::Grid destinationBar_{nullptr};
+};
+
+}  // namespace urnw::sidecar

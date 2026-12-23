@@ -1,0 +1,391 @@
+// The parts of every sidecar screen, the same ones in every app (UI-KIT.md names
+// them and their measures). A screen says what it shows in plain values taken from
+// its controller's snapshot, and writes no size, colour or duration of its own:
+//
+//   column.Show({
+//       {.key = "read", .part = kit::Read{view, .retry = ...}},
+//       {.key = "devices", .part = kit::SectionTitle{Loc("devices")}},
+//       {.key = "device-rows", .part = kit::Group{rows}},
+//   });
+//
+// Showing again updates what is there: a part and a row keep their view while
+// their key stays, so a refresh moves no focus, no scroll and no reader.
+//
+// What a part decides depends only on a count, a width or the text's scale, and is
+// KitRules.h's. Its look is Kit.xaml's, high contrast included. Words are the
+// caller's, in the person's language; the kit has only Retry, Back and More
+// options.
+//
+// Every view here lives on the UI thread, and its handlers hold it weakly: it goes
+// with its owner.
+//
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <optional>
+#include <string>
+#include <variant>
+#include <vector>
+
+#include <winrt/Microsoft.UI.Xaml.Controls.h>
+#include <winrt/Microsoft.UI.Xaml.h>
+
+#include "Sidecar/Core/KeyedViews.h"
+#include "Sidecar/Core/ReadState.h"
+#include "Sidecar/Kit/KitRules.h"
+
+namespace urnw::sidecar::kit {
+
+using winrt::hstring;
+using winrt::Microsoft::UI::Xaml::FrameworkElement;
+
+// Merges Kit.xaml into the app's resources, once. Before any part is made.
+void Load();
+
+// A style of Kit.xaml or App.xaml by its key.
+winrt::Microsoft::UI::Xaml::Style StyleOf(const wchar_t* key);
+winrt::Microsoft::UI::Xaml::Controls::TextBlock MakeText(const wchar_t* styleKey,
+                                                         const hstring& text = {});
+
+// Whether the system lets things move. Read each time: the person may change it.
+bool MotionAllowed();
+
+// ---- what a part takes ---------------------------------------------------------
+
+// One thing a person can do: what it says, and what it does.
+struct Action {
+  hstring label;
+  std::function<void()> run;
+  // it deletes, stops or signs out: in the danger colour
+  bool danger = false;
+  bool enabled = true;
+  // on its way: it keeps its size and takes no second press
+  bool busy = false;
+};
+
+// What a chip or a strip says by its colour, beside the words that say it too.
+enum class Tone { Neutral, Info, Good, Caution, Danger };
+
+// A state as a mark, always beside its words. The first four are the busy
+// indicator, told apart by shape too, and only Working moves.
+enum class Dot { Working, Waiting, Idle, Offline, Good, Caution, Failed };
+
+// What a row ends with: one thing.
+struct End {
+  enum class Kind { None, Go, Value, Status, Chip, Switch, Choice, Act, Menu, Busy };
+  Kind kind = Kind::None;
+  // the value, the state's words, the chip, the busy change's name
+  hstring text;
+  Dot dot = Dot::Idle;
+  Tone tone = Tone::Neutral;
+  // Switch: on. Choice: the one in use
+  bool on = false;
+  std::function<void(bool on)> toggled;
+  // Act: the first. Menu: all of them
+  std::vector<Action> actions;
+
+  // The row opens a page, with what it holds in short where that helps to decide.
+  static End Go(hstring value = {}) { return {.kind = Kind::Go, .text = std::move(value)}; }
+  static End Value(hstring text) { return {.kind = Kind::Value, .text = std::move(text)}; }
+  static End Status(Dot dot, hstring words) {
+    return {.kind = Kind::Status, .text = std::move(words), .dot = dot};
+  }
+  static End Chip(hstring text, Tone tone = Tone::Neutral) {
+    return {.kind = Kind::Chip, .text = std::move(text), .tone = tone};
+  }
+  // The row is the switch: a press anywhere asks for the change. It shows `on`
+  // until a snapshot says otherwise.
+  static End Switch(bool on, std::function<void(bool on)> toggled) {
+    return {.kind = Kind::Switch, .on = on, .toggled = std::move(toggled)};
+  }
+  static End Choice(bool chosen) { return {.kind = Kind::Choice, .on = chosen}; }
+  // One text action. On a row with no press of its own the whole row does it.
+  static End Act(Action action) { return {.kind = Kind::Act, .actions = {std::move(action)}}; }
+  static End Menu(std::vector<Action> actions) {
+    return {.kind = Kind::Menu, .actions = std::move(actions)};
+  }
+  static End Busy(hstring name) { return {.kind = Kind::Busy, .text = std::move(name)}; }
+};
+
+// The one list element.
+struct Row {
+  // stable while the thing is the same; also the automation id, after "sidecar."
+  std::string key;
+  hstring title;
+  // at most one line's facts (JoinFacts); it wraps and is never cut
+  hstring supporting;
+  // only for text someone else wrote, such as a message's first line
+  int supportingLines = 0;
+  // a Segoe Fluent Icons glyph before the title, "" for none
+  hstring glyph;
+  End end;
+  // the row whose detail is open beside the list
+  bool selected = false;
+  // off: `supporting` says why
+  bool enabled = true;
+  std::function<void()> press;
+};
+
+struct SectionTitle {
+  hstring text;
+  // on all it names
+  std::optional<Action> action;
+};
+
+// Rows on one card.
+struct Group {
+  std::vector<Row> rows;
+};
+
+// Quiet words under a card.
+struct Note {
+  hstring text;
+};
+
+enum class WordsUse { Body, Heading, Figure, Code };
+struct Words {
+  hstring text;
+  WordsUse use = WordsUse::Body;
+};
+
+struct Fact {
+  hstring label;
+  hstring value;
+};
+struct Facts {
+  std::vector<Fact> facts;
+};
+
+// What waits on the person: the only outlined surface.
+struct Attention {
+  hstring title;
+  hstring text;
+  // shown exactly and whole, "" for none
+  hstring command;
+  std::vector<Action> actions;
+};
+
+struct ProgressLines {
+  Progress progress;
+  hstring words;
+  // what it does now, with the busy dot; "" for none
+  hstring activity;
+};
+
+struct StripState {
+  Tone tone = Tone::Neutral;
+  int64_t count = 0;
+  hstring label;
+};
+// The whole of a long list, by state.
+struct Strip {
+  std::vector<StripState> states;
+};
+
+// Actions on a card or a page: two in view, the rest in a menu. The first is the
+// button, unless `primary` makes it the page's one filled button.
+struct Actions {
+  std::vector<Action> actions;
+  bool primary = false;
+};
+
+struct Search {
+  // "Search sessions"
+  hstring name;
+  // the controller's, for a screen that comes back; it is not written over while
+  // the person types
+  hstring query;
+  std::function<void(std::string query)> changed;
+};
+
+struct Filter {
+  std::string key;
+  hstring label;
+  bool on = false;
+};
+struct Filters {
+  std::vector<Filter> filters;
+  std::function<void(const std::string& key, bool on)> toggled;
+};
+
+struct Option {
+  std::string key;
+  hstring label;
+  // a line of explanation makes the choice a list of rows
+  hstring supporting;
+};
+struct Choice {
+  // what is chosen, for a screen reader
+  hstring name;
+  std::vector<Option> options;
+  std::string chosenKey;
+  std::function<void(const std::string& key)> chosen;
+};
+
+struct SectionRows {
+  std::string key;
+  hstring title;
+  bool urgent = false;
+  std::vector<Row> rows;
+  // of the whole group, where not all its rows are here
+  int64_t count = 0;
+};
+// Named groups of rows whose form follows their number and the pane's width
+// (DESIGN-UI.md "Size-adaptive display").
+struct Sections {
+  std::vector<SectionRows> groups;
+  // across the groups and pages, before a search or a filter
+  int64_t totalCount = 0;
+};
+
+// What a read shows where its content is not there, or is old.
+struct Read {
+  ReadView view;
+  // the outline of what is on its way
+  int skeletonRowCount = 3;
+  // of an empty list or a locked one
+  std::optional<Action> action;
+  std::function<void()> retry;
+  // of one part of a page: the sentence stands on the part's card
+  bool inCard = false;
+};
+
+// Something the kit has no part for. `make` runs once for the key and `update`
+// each time.
+struct Custom {
+  std::function<FrameworkElement()> make;
+  std::function<void(const FrameworkElement&)> update;
+};
+
+struct Item {
+  std::string key;
+  std::variant<SectionTitle, Group, Note, Words, Facts, Attention, ProgressLines, Strip, Actions,
+               Search, Filters, Choice, Sections, Read, Custom>
+      part;
+};
+
+// ---- the views -----------------------------------------------------------------
+
+// The surface a card lies on decides its fill.
+enum class Surface { Page, Sheet };
+
+class RowView;
+class ItemView;
+
+// Rows on one card, for a caller that has no Column.
+class GroupView {
+ public:
+  explicit GroupView(Surface surface = Surface::Page);
+  FrameworkElement root() const { return card_; }
+  void Show(const std::vector<Row>& rows);
+  // Gives the row the keyboard's focus; false where it is not here.
+  bool Focus(const std::string& key);
+
+ private:
+  winrt::Microsoft::UI::Xaml::Controls::Border card_;
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel rows_;
+  KeyedViews<std::shared_ptr<RowView>> views_;
+};
+
+// One row, for a list that draws its own (WindowedList).
+std::shared_ptr<RowView> MakeRowView();
+FrameworkElement RootOf(const std::shared_ptr<RowView>& view);
+void ShowRow(const std::shared_ptr<RowView>& view, const Row& row, Place place, int index, int count);
+
+// A page's one scrolling column at the readable width. It puts the gaps between
+// its items.
+class Column : public std::enable_shared_from_this<Column> {
+ public:
+  static std::shared_ptr<Column> Make(Surface surface = Surface::Page);
+  FrameworkElement root() const;
+  void Show(std::vector<Item> items);
+  // Gives the row the keyboard's focus, as Back does with the row a page was
+  // opened from.
+  bool Focus(const std::string& rowKey);
+
+ private:
+  explicit Column(Surface surface) : surface_(surface) {}
+  void Build();
+  void Layout();
+
+  const Surface surface_;
+  winrt::Microsoft::UI::Xaml::Controls::ScrollViewer scroller_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel panel_{nullptr};
+  std::vector<Item> items_;
+  bool wide_ = false;
+  KeyedViews<std::shared_ptr<ItemView>> views_;
+};
+
+// A page: its bar with Back, a title and at most one action and one menu; what
+// scrolls; and the page's one primary button at its foot, always in view.
+class Page {
+ public:
+  Page();
+  FrameworkElement root() const { return root_; }
+  void SetTitle(const hstring& title);
+  // Null hides Back.
+  void SetBack(std::function<void()> back);
+  void SetAction(std::optional<Action> action);
+  void SetMenu(std::vector<Action> actions);
+  // What scrolls: a Column's root, a WindowedList's, or a screen's own.
+  void SetBody(const FrameworkElement& body);
+  // One, or two side by side: the first is the primary.
+  void SetFoot(std::vector<Action> actions);
+  // The body says why there is nothing: the page's actions stand back.
+  void SetCovered(bool covered);
+  // Reads the page's name to a screen reader, as a new page does.
+  void FocusTitle();
+
+ private:
+  winrt::Microsoft::UI::Xaml::Controls::Grid root_;
+  winrt::Microsoft::UI::Xaml::Controls::Button back_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock title_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel bar_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Border body_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Border foot_{nullptr};
+  std::shared_ptr<std::function<void()>> onBack_;
+  std::optional<Action> action_;
+  std::vector<Action> menu_;
+  bool covered_ = false;
+  void BuildBar();
+};
+
+// ---- small parts ---------------------------------------------------------------
+
+enum class Weight { Primary, Secondary, Text };
+winrt::Microsoft::UI::Xaml::Controls::Button MakeButton(const Action& action, Weight weight);
+// The arrow that leads back, as a Page's bar has it.
+winrt::Microsoft::UI::Xaml::Controls::Button MakeBackButton(std::function<void()> back);
+// Three dots that open `actions`.
+winrt::Microsoft::UI::Xaml::Controls::Button MakeMenuButton(std::vector<Action> actions);
+FrameworkElement MakeDot(Dot dot);
+FrameworkElement MakeChip(const hstring& text, Tone tone);
+// A Read outside a Column: the outline, or a sentence with what helps.
+FrameworkElement MakeReadPart(const Read& read, Surface surface = Surface::Page);
+// "Offline · Updated 3 hr. ago"
+hstring StaleLine(const ReadView& view);
+// The amount in the person's language, rounded for its use (KitRules.h MoneyFor).
+hstring MoneyText(int64_t nanoUsd, MoneyForm form);
+
+// ---- a sheet and a question ----------------------------------------------------
+
+// Before what can't be undone or costs money. Cancel has the focus.
+struct Question {
+  // it asks: "Delete limiter-fix?"
+  hstring title;
+  // what goes and what stays, in full
+  hstring text;
+  // it names the act, never "OK"
+  Action action;
+};
+winrt::Microsoft::UI::Xaml::Controls::ContentDialog MakeQuestion(
+    const winrt::Microsoft::UI::Xaml::XamlRoot& root, const Question& question);
+// One choice, review or short form over a page. Its column takes Surface::Sheet.
+winrt::Microsoft::UI::Xaml::Controls::ContentDialog MakeSheet(
+    const winrt::Microsoft::UI::Xaml::XamlRoot& root, const hstring& title,
+    const std::shared_ptr<Column>& column);
+
+}  // namespace urnw::sidecar::kit

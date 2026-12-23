@@ -683,7 +683,7 @@ func TestBittensorKeyCardLeadsAndBackUpFirst(t *testing.T) {
 
 	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
 	requireBittensorKey(t, "MainWindow::OpenEarningsKeyScreen", bittensorKeyBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OpenEarningsKeyScreen("),
-		"HomeNav().SelectedItem(WalletNavItem());", "wallet_->OpenKeyScreenWhenReady();")
+		`SelectDestination(L"wallet");`, "wallet_->OpenKeyScreenWhenReady();")
 	// the one reminder: the tray's notification, its click the Key screen, and
 	// only one that went out is reported; a schedule is never reported, since the
 	// app, not the system, waits for its moment

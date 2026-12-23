@@ -406,7 +406,7 @@ func TestApiKeysPageWiring(t *testing.T) {
 	requireSessionsOrder(t, "MainWindow::CloseApiKeys", windowBody("void MainWindow::CloseApiKeys() {"),
 		"apiKeysOpen_ = false;", "apiKeys_->Close();", "ApiKeysView().Visibility(Visibility::Collapsed);",
 		"AccountView().Visibility(Visibility::Visible);", "account_->FocusApiKeysNav();")
-	requireAll("MainWindow::OnNavSelectionChanged", windowBody("void MainWindow::OnNavSelectionChanged("),
+	requireAll("MainWindow::ShowDestination", windowBody("void MainWindow::ShowDestination("),
 		"apiKeys_->Close();", "ApiKeysView().Visibility(Visibility::Collapsed);")
 	requireAll("MainWindow::ApplyAuthState", windowBody("void MainWindow::ApplyAuthState("),
 		"apiKeys_->ResetForSignOut();", "if (apiKeysOpen_) CloseApiKeys();")

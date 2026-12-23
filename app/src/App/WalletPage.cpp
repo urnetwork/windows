@@ -2431,6 +2431,8 @@ void WalletPage::ShowProtocolBoard() {
   ShowBoard(Board::Protocol);
 }
 
+void WalletPage::ShowLeaderboardTab() { w_.EarningsTableBar().SelectedItem(w_.LeaderboardTabItem()); }
+
 std::string WalletPage::ExplorerTxUrl() const {
   try {
     // the device's merged view first (synced from /sn/epoch), the defaults

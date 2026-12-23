@@ -31,6 +31,9 @@ class ControlServer {
   // (TunnelController::RestoreKillSwitchFloor).
   void RestoreKillSwitchFloor() { tunnel_.RestoreKillSwitchFloor(); }
 
+  // See TunnelController::CheckClock.
+  bool CheckClock() { return tunnel_.CheckClock(); }
+
   bool Start();
   void Stop();
 

@@ -241,11 +241,12 @@ func TestExitDrainEveryEndingSettles(t *testing.T) {
 		regexp.QuoteMeta("if (plan.stopService) sdk_.Quit();"),
 		regexp.QuoteMeta("else sdk_.SettleCommandsForExit(std::chrono::steady_clock::now() + exitdrain::kCommandsCap);"),
 		regexp.QuoteMeta("if (!sdk_.ExitSettled()) LeaveAppToProcessExit();"),
+		regexp.QuoteMeta("if (!sidecarEnded) LeaveAppToProcessExit();"),
 		regexp.QuoteMeta("if (auto app = Application::Current()) app.Exit();"))
 	leave := definitionBody(t, "AppController.cpp", controller, "void LeaveAppToProcessExit() {")
 	provideRequire(t, "LeaveAppToProcessExit", leave, "(void)g_app.release();")
-	if strings.Count(controller, "LeaveAppToProcessExit()") != 2 {
-		t.Error("AppController.cpp leaves the app to the process exit outside Shutdown's one check")
+	if strings.Count(controller, "LeaveAppToProcessExit()") != 3 {
+		t.Error("AppController.cpp leaves the app to the process exit outside Shutdown's two checks, the sdk's and the sidecar's")
 	}
 
 	host := sdkHostSource(t)

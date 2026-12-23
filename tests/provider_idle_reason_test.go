@@ -100,7 +100,7 @@ func TestProviderIdleReasonWiring(t *testing.T) {
 	// whose provide group changes the mode
 	window := stripLineComments(readAppSource(t, "MainWindow.xaml.cpp"))
 	if !strings.Contains(definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OnWalletProvideMode("),
-		"HomeNav().SelectedItem(ConnectNavItem());") {
+		`SelectDestination(L"connect");`) {
 		t.Error("MainWindow::OnWalletProvideMode no longer opens the Connect page")
 	}
 

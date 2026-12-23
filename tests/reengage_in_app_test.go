@@ -451,10 +451,10 @@ func TestReengageWindowWiring(t *testing.T) {
 		regexp.QuoteMeta("outcome = self->welcomeBackSheet_->Settle(result);"),
 		regexp.QuoteMeta("self->sheetOpen_ = false;"),
 		regexp.QuoteMeta("case urnw::WelcomeBackSheet::Outcome::Connect:"),
-		regexp.QuoteMeta("self->HomeNav().SelectedItem(self->ConnectNavItem());"),
+		regexp.QuoteMeta(`self->SelectDestination(L"connect");`),
 		regexp.QuoteMeta("Sdk().ConnectSelected();"),
 		regexp.QuoteMeta("case urnw::WelcomeBackSheet::Outcome::Feedback:"),
-		regexp.QuoteMeta("self->HomeNav().SelectedItem(self->SupportNavItem());"))
+		regexp.QuoteMeta(`self->SelectDestination(L"support");`))
 	for name, body := range map[string]string{"OfferWelcomeBack": offer, "ShowWelcomeBackSheet": welcome} {
 		requireNone(t, "MainWindow::"+name, body, "Disconnect", "StopServiceTunnel", "SetLaunchAtStartup(")
 	}

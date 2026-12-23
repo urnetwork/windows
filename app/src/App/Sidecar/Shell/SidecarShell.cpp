@@ -1,0 +1,558 @@
+// SPDX-License-Identifier: MPL-2.0
+#include "pch.h"
+
+#include "Sidecar/Shell/SidecarShell.h"
+
+#include <algorithm>
+
+#include <winrt/Microsoft.UI.Input.h>
+#include <winrt/Microsoft.UI.Xaml.Automation.h>
+#include <winrt/Microsoft.UI.Xaml.Input.h>
+#include <winrt/Windows.Foundation.Collections.h>
+#include <winrt/Windows.System.h>
+
+#include "Log.h"
+#include "PageContext.h"
+#include "Strings.h"
+
+namespace urnw::sidecar {
+
+namespace xaml = winrt::Microsoft::UI::Xaml;
+namespace controls = xaml::Controls;
+namespace automation = xaml::Automation;
+using pages::Loc;
+using winrt::hstring;
+using winrt::Windows::Foundation::IInspectable;
+
+namespace {
+
+constexpr int kNoticeRow = 0;
+constexpr int kMigrationRow = 1;
+constexpr int kDestinationBarRow = 2;
+constexpr int kContentRow = 3;
+
+controls::RowDefinition RowOf(xaml::GridUnitType unit) {
+  controls::RowDefinition row;
+  row.Height(xaml::GridLengthHelper::FromValueAndType(1, unit));
+  return row;
+}
+
+// "Not available right now": a route this app has no screen for.
+class NoScreen final : public Screen {
+ public:
+  explicit NoScreen(const ScreenContext& context) : Screen(context, {}) {
+    ShowsWithoutSidecar();
+    kit::Read read;
+    read.view.body = ReadBody::Message;
+    read.view.message = Localized("sidecar_state_unavailable");
+    Show({{.key = "none", .part = std::move(read)}});
+  }
+};
+
+std::optional<Section> SectionOfItem(const IInspectable& item) {
+  const auto element = item.try_as<xaml::FrameworkElement>();
+  if (!element) return std::nullopt;
+  return SectionOf(Narrow(winrt::unbox_value_or<hstring>(element.Tag(), L"")));
+}
+
+}  // namespace
+
+std::shared_ptr<SidecarShell> SidecarShell::Open(SidecarHost& host, ShellFrame frame, Callbacks callbacks,
+                                                 Areas areas, bool developer, bool shown,
+                                                 const std::string& tag) {
+  kit::Load();
+  std::shared_ptr<SidecarShell> shell(
+      new SidecarShell(host, std::move(frame), std::move(callbacks), std::move(areas), developer, shown));
+  shell->Build();
+  // the survey's tab is the conversation's now (Q-UI-16)
+  if (tag == "support") {
+    shell->Follow(Section::Support, {});
+  } else {
+    shell->OpenDestination(tag.empty() ? "connect" : tag);
+  }
+  return shell;
+}
+
+SidecarShell::SidecarShell(SidecarHost& host, ShellFrame frame, Callbacks callbacks, Areas areas,
+                           bool developer, bool shown)
+    : host_(host),
+      frame_(std::move(frame)),
+      callbacks_(std::move(callbacks)),
+      areas_(std::move(areas)),
+      developer_(developer),
+      shown_(shown) {}
+
+SidecarShell::~SidecarShell() = default;
+
+// ---- the window --------------------------------------------------------------------
+
+void SidecarShell::Build() {
+  BuildNavigation();
+  BuildContent();
+  BuildKeys();
+  ShowBadges();
+  migrationBar_->Show(Snapshot().bar.value_or(urnet::SidecarShellBar{}));
+}
+
+void SidecarShell::BuildNavigation() {
+  for (const auto& item : frame_.nav.MenuItems()) menuItems_.push_back(item);
+  for (const auto& item : frame_.nav.FooterMenuItems()) footerItems_.push_back(item);
+  selecting_ = true;
+  frame_.nav.SelectedItem(nullptr);
+  frame_.nav.MenuItems().Clear();
+  frame_.nav.FooterMenuItems().Clear();
+  for (const Section section : kSections) {
+    const SectionInfo info = InfoFor(section);
+    controls::FontIcon icon;
+    icon.Style(kit::StyleOf(L"KitSectionIconStyle"));
+    icon.Glyph(hstring(std::wstring(1, info.glyph)));
+    controls::NavigationViewItem item;
+    item.Icon(icon);
+    item.Content(winrt::box_value(Loc(info.titleKey)));
+    item.Tag(winrt::box_value(winrt::to_hstring(info.id)));
+    automation::AutomationProperties::SetAutomationId(item, L"sidecar.tab." + winrt::to_hstring(info.id));
+    frame_.nav.MenuItems().Append(item);
+    items_[static_cast<size_t>(section)] = item;
+  }
+  selecting_ = false;
+
+  // The keyboard, a screen reader and the mouse come by either event, or by both in
+  // an order of the control's own: the pair is one press.
+  selectionChanged_ = frame_.nav.SelectionChanged(
+      [weak = weak_from_this()](const controls::NavigationView&,
+                                const controls::NavigationViewSelectionChangedEventArgs& args) {
+        const auto self = weak.lock();
+        if (!self || self->selecting_) return;
+        const std::optional<Section> section = SectionOfItem(args.SelectedItem());
+        if (!section || *section == self->navigator_.section()) return;
+        self->selected_ = section;
+        self->frame_.nav.DispatcherQueue().TryEnqueue([weak] {
+          if (const auto living = weak.lock()) living->selected_.reset();
+        });
+        self->Press(*section);
+      });
+  itemInvoked_ = frame_.nav.ItemInvoked(
+      [weak = weak_from_this()](const controls::NavigationView&,
+                                const controls::NavigationViewItemInvokedEventArgs& args) {
+        const auto self = weak.lock();
+        if (!self) return;
+        const std::optional<Section> section = SectionOfItem(args.InvokedItemContainer());
+        if (section && self->selected_ != section) self->Press(*section);
+      });
+}
+
+void SidecarShell::BuildContent() {
+  const auto rows = frame_.content.RowDefinitions();
+  rows.Clear();
+  rows.Append(RowOf(xaml::GridUnitType::Auto));
+  rows.Append(RowOf(xaml::GridUnitType::Auto));
+  rows.Append(RowOf(xaml::GridUnitType::Auto));
+  rows.Append(RowOf(xaml::GridUnitType::Star));
+  listColumn_ = controls::ColumnDefinition();
+  listColumn_.Width(xaml::GridLengthHelper::FromPixels(0));
+  controls::ColumnDefinition detailColumn;
+  detailColumn.Width(xaml::GridLengthHelper::FromValueAndType(1, xaml::GridUnitType::Star));
+  frame_.content.ColumnDefinitions().Append(listColumn_);
+  frame_.content.ColumnDefinitions().Append(detailColumn);
+  controls::Grid::SetColumnSpan(frame_.notice, 2);
+
+  const auto place = [this](const xaml::FrameworkElement& element, int row, int column, int columnSpan) {
+    controls::Grid::SetRow(element, row);
+    controls::Grid::SetColumn(element, column);
+    controls::Grid::SetColumnSpan(element, columnSpan);
+    frame_.content.Children().Append(element);
+  };
+  controls::Grid::SetRow(frame_.destinations, kContentRow);
+  controls::Grid::SetColumn(frame_.destinations, 1);
+
+  migrationBar_ = std::make_unique<MigrationBar>([weak = weak_from_this()](const std::string& screenId) {
+    const auto self = weak.lock();
+    if (!self) return;
+    if (screenId == "storage") self->Follow(Section::Account, {{"ST3", ""}, {"ST7", ""}});
+  });
+  place(migrationBar_->root(), kMigrationRow, 0, 2);
+
+  destinationBar_ = controls::Grid();
+  destinationBar_.Style(kit::StyleOf(L"KitPageStyle"));
+  destinationBar_.Visibility(xaml::Visibility::Collapsed);
+  destinationBar_.Children().Append(kit::MakeBackButton([weak = weak_from_this()] {
+    if (const auto self = weak.lock()) self->Back();
+  }));
+  place(destinationBar_, kDestinationBarRow, 1, 1);
+
+  listPane_ = controls::Grid();
+  listHost_ = controls::Border();
+  controls::Border line;
+  line.Style(kit::StyleOf(L"KitPaneLineStyle"));
+  line.HorizontalAlignment(xaml::HorizontalAlignment::Right);
+  listPane_.Children().Append(listHost_);
+  listPane_.Children().Append(line);
+  listPane_.Visibility(xaml::Visibility::Collapsed);
+  place(listPane_, kDestinationBarRow, 0, 1);
+  controls::Grid::SetRowSpan(listPane_, 2);
+
+  screenHost_ = controls::Border();
+  screenHost_.Visibility(xaml::Visibility::Collapsed);
+  place(screenHost_, kContentRow, 1, 1);
+
+  sizeChanged_ = frame_.content.SizeChanged(
+      [weak = weak_from_this()](const IInspectable&, const xaml::SizeChangedEventArgs& args) {
+        const auto self = weak.lock();
+        if (!self || args.NewSize().Width == args.PreviousSize().Width) return;
+        const Panes before = self->navigator_.Current();
+        self->navigator_.SetTwoPanes(HasTwoPanes(args.NewSize().Width, DefaultPaneSettings()));
+        if (!(self->navigator_.Current() == before)) self->Show();
+      });
+  navigator_.SetTwoPanes(HasTwoPanes(frame_.content.ActualWidth(), DefaultPaneSettings()));
+}
+
+void SidecarShell::BuildKeys() {
+  const auto add = [this](winrt::Windows::System::VirtualKey key, winrt::Windows::System::VirtualKeyModifiers with) {
+    xaml::Input::KeyboardAccelerator accelerator;
+    accelerator.Key(key);
+    accelerator.Modifiers(with);
+    accelerator.Invoked([weak = weak_from_this()](const xaml::Input::KeyboardAccelerator&,
+                                                  const xaml::Input::KeyboardAcceleratorInvokedEventArgs& args) {
+      const auto self = weak.lock();
+      if (!self || self->ended_ || !self->navigator_.Current().canGoBack) return;
+      args.Handled(true);
+      self->Back();
+    });
+    frame_.content.KeyboardAccelerators().Append(accelerator);
+  };
+  add(winrt::Windows::System::VirtualKey::Left, winrt::Windows::System::VirtualKeyModifiers::Menu);
+  add(winrt::Windows::System::VirtualKey::GoBack, winrt::Windows::System::VirtualKeyModifiers::None);
+  frame_.content.KeyboardAcceleratorPlacementMode(xaml::Input::KeyboardAcceleratorPlacementMode::Hidden);
+  // the mouse's back button
+  pointerPressed_ = frame_.content.PointerPressed(
+      [weak = weak_from_this()](const IInspectable&, const xaml::Input::PointerRoutedEventArgs& args) {
+        const auto self = weak.lock();
+        if (!self || !args.GetCurrentPoint(nullptr).Properties().IsXButton1Pressed()) return;
+        args.Handled(true);
+        self->Back();
+      });
+}
+
+std::string SidecarShell::End() {
+  if (ended_) return {};
+  ended_ = true;
+  const Section section = navigator_.section();
+
+  // the screens first, with their controllers
+  listScreen_.reset();
+  detailScreen_.reset();
+  places_ = {};
+
+  frame_.nav.SelectionChanged(selectionChanged_);
+  frame_.nav.ItemInvoked(itemInvoked_);
+  frame_.content.SizeChanged(sizeChanged_);
+  frame_.content.PointerPressed(pointerPressed_);
+  frame_.content.KeyboardAccelerators().Clear();
+  listHost_.Child(nullptr);
+  screenHost_.Child(nullptr);
+  const auto children = frame_.content.Children();
+  for (const xaml::UIElement& own :
+       {migrationBar_->root().as<xaml::UIElement>(), destinationBar_.as<xaml::UIElement>(),
+        listPane_.as<xaml::UIElement>(), screenHost_.as<xaml::UIElement>()}) {
+    uint32_t index = 0;
+    if (children.IndexOf(own, index)) children.RemoveAt(index);
+  }
+  const auto rows = frame_.content.RowDefinitions();
+  rows.Clear();
+  rows.Append(RowOf(xaml::GridUnitType::Auto));
+  rows.Append(RowOf(xaml::GridUnitType::Star));
+  frame_.content.ColumnDefinitions().Clear();
+  controls::Grid::SetColumnSpan(frame_.notice, 1);
+  controls::Grid::SetRow(frame_.destinations, 1);
+  controls::Grid::SetColumn(frame_.destinations, 0);
+
+  selecting_ = true;
+  frame_.nav.SelectedItem(nullptr);
+  frame_.nav.MenuItems().Clear();
+  for (const auto& item : menuItems_) frame_.nav.MenuItems().Append(item);
+  for (const auto& item : footerItems_) frame_.nav.FooterMenuItems().Append(item);
+  dockedWidth_ = 0;
+  // the same section where the closed app has it, else Connect
+  if (section == Section::Account) return "account";
+  return section == Section::Support ? "support" : "connect";
+}
+
+// ---- the screens -------------------------------------------------------------------
+
+std::shared_ptr<Screen> SidecarShell::ScreenFor(const Route& route) {
+  const std::weak_ptr<SidecarShell> weak = weak_from_this();
+  const ScreenContext context{
+      .host = host_,
+      .route = route,
+      .open =
+          [weak, route](Route next) {
+            if (const auto self = weak.lock()) self->OpenFrom(route, std::move(next));
+          },
+      .follow =
+          [weak](Section section, std::vector<Route> routes) {
+            if (const auto self = weak.lock()) self->Follow(section, std::move(routes));
+          },
+      .back =
+          [weak] {
+            if (const auto self = weak.lock()) self->Back();
+          },
+      .show =
+          [weak](const controls::ContentDialog& dialog) {
+            if (const auto self = weak.lock()) self->ShowDialog(dialog);
+          },
+      .developer =
+          [weak] {
+            const auto self = weak.lock();
+            return self && self->developer_;
+          },
+  };
+  const Areas::Factory* make = areas_.Find(route.screen);
+  std::shared_ptr<Screen> screen;
+  if (make) screen = (*make)(context);
+  if (!screen) screen = std::make_shared<NoScreen>(context);
+  return screen;
+}
+
+std::shared_ptr<Screen> SidecarShell::FirstOf(Section section) {
+  Place& place = places_[static_cast<size_t>(section)];
+  if (!place.first) place.first = ScreenFor({std::string(InfoFor(section).first), ""});
+  return place.first;
+}
+
+void SidecarShell::Show() {
+  if (ended_) return;
+  const Panes panes = navigator_.Current();
+  const SectionInfo info = InfoFor(panes.section);
+  Place& place = places_[static_cast<size_t>(panes.section)];
+
+  selecting_ = true;
+  frame_.nav.SelectedItem(items_[static_cast<size_t>(panes.section)]);
+  selecting_ = false;
+
+  // what stands where: a list beside, and a screen or a destination
+  std::shared_ptr<Screen> list;
+  std::shared_ptr<Screen> screen;
+  Route destination;
+  if (panes.section == Section::Connect && !panes.detail) {
+    destination = {"connect", ""};
+  } else {
+    if (panes.showsFirst) list = FirstOf(panes.section);
+    if (panes.detail && IsAppPage(panes.detail->screen)) {
+      destination = *panes.detail;
+    } else if (panes.detail) {
+      const auto found = std::find_if(place.opened.begin(), place.opened.end(),
+                                      [&](const Opened& opened) { return opened.route == *panes.detail; });
+      if (found == place.opened.end()) {
+        screen = ScreenFor(*panes.detail);
+        place.opened.push_back({*panes.detail, screen});
+      } else {
+        screen = found->screen;
+      }
+    }
+    if (!panes.hasDetailPane && list) screen = std::exchange(list, nullptr);
+  }
+  if (place.first) place.first->OnDetail(navigator_.Chosen());
+
+  // an element has one place: out of the old one first
+  if (listScreen_ != list) listHost_.Child(nullptr);
+  if (detailScreen_ != screen) screenHost_.Child(nullptr);
+  for (const std::shared_ptr<Screen>& before : {listScreen_, detailScreen_}) {
+    if (before && before != list && before != screen) before->SetShown(false);
+  }
+  if (list && listScreen_ != list) listHost_.Child(list->root());
+  if (screen && detailScreen_ != screen) screenHost_.Child(screen->root());
+  listScreen_ = list;
+  detailScreen_ = screen;
+  if (list) {
+    list->SetCanGoBack(false);
+    list->SetShown(shown_);
+  }
+  if (screen) {
+    screen->SetCanGoBack(panes.canGoBack);
+    screen->SetShown(shown_);
+  }
+
+  dockedWidth_ = panes.hasDetailPane ? DefaultPaneSettings().listWidth : 0;
+  listColumn_.Width(xaml::GridLengthHelper::FromPixels(dockedWidth_));
+  listPane_.Visibility(list ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
+  screenHost_.Visibility(screen ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
+  destinationBar_.Visibility(!destination.screen.empty() && panes.canGoBack ? xaml::Visibility::Visible
+                                                                            : xaml::Visibility::Collapsed);
+  if (!(destination == destination_)) {
+    destination_ = destination;
+    callbacks_.showDestination(destination);
+  }
+  DropClosed();
+}
+
+void SidecarShell::DropClosed() {
+  std::vector<std::shared_ptr<Screen>> closed;
+  for (const Section section : kSections) {
+    std::vector<Opened>& opened = places_[static_cast<size_t>(section)].opened;
+    const std::vector<Route>& routes = navigator_.Opened(section);
+    for (size_t i = opened.size(); 0 < i; --i) {
+      if (std::find(routes.begin(), routes.end(), opened[i - 1].route) != routes.end()) continue;
+      closed.push_back(std::move(opened[i - 1].screen));
+      opened.erase(opened.begin() + static_cast<std::ptrdiff_t>(i - 1));
+    }
+  }
+  if (closed.empty()) return;
+  // the press that closed it may be a button of its own, still in its handler
+  frame_.nav.DispatcherQueue().TryEnqueue([closed = std::move(closed)] {});
+}
+
+// ---- moving about ------------------------------------------------------------------
+
+void SidecarShell::Press(Section section) {
+  navigator_.Select(section);
+  Show();
+}
+
+void SidecarShell::Back() {
+  const std::optional<Route> closed = navigator_.Back();
+  if (!closed) return;
+  Show();
+  const std::shared_ptr<Screen> now = detailScreen_ ? detailScreen_ : listScreen_;
+  if (now && !now->FocusRow(*closed)) now->TakeFocus();
+}
+
+void SidecarShell::OpenFrom(const Route& from, Route route) {
+  if (IsAppPage(route.screen) && navigator_.section() != Section::Account) {
+    navigator_.FollowAppPage(std::move(route));
+  } else if (from.screen == InfoFor(navigator_.section()).first) {
+    navigator_.OpenFromFirst(std::move(route));
+  } else {
+    navigator_.Open(std::move(route));
+  }
+  Show();
+  if (detailScreen_) detailScreen_->TakeFocus();
+}
+
+void SidecarShell::OpenDestination(const std::string& tag) {
+  navigator_.FollowAppPage({tag, ""});
+  Show();
+}
+
+void SidecarShell::Follow(Section section, std::vector<Route> routes) {
+  navigator_.Follow(section, std::move(routes));
+  Show();
+}
+
+bool SidecarShell::Land(const urnet::SidecarShellLanding& landing) {
+  // the sdk's names of screens, as this shell's routes
+  static constexpr std::pair<std::string_view, std::string_view> kScreens[] = {
+      {"needs_you", "needs_you"}, {"storage", "ST3"},      {"settings", "settings"},
+      {"survey", "support"},      {"connect", "connect"}, {"account", "account"},
+  };
+  const Section section = SectionOf(landing.tab_id).value_or(navigator_.section());
+  std::vector<Route> routes;
+  if (landing.screen_ids) {
+    for (const std::string& id : *landing.screen_ids) {
+      const auto found =
+          std::find_if(std::begin(kScreens), std::end(kScreens), [&](const auto& entry) { return entry.first == id; });
+      if (found == std::end(kScreens)) return false;
+      routes.push_back({std::string(found->second), ""});
+    }
+  }
+  if (landing.tap && routes.empty()) {
+    if (navigator_.section() != section) Press(section);
+    return true;
+  }
+  if (landing.once && !routes.empty() && navigator_.section() == section && !navigator_.Opened(section).empty() &&
+      navigator_.Opened(section).back() == routes.back()) {
+    return true;
+  }
+  Follow(section, std::move(routes));
+  return true;
+}
+
+void SidecarShell::ShowPreview(const std::string& name) {
+  const Areas::Preview* found = areas_.FindPreview(name);
+  if (!found) {
+    LogError("sidecar: no preview '{}'", name);
+    return;
+  }
+  const Areas::Preview preview = *found;
+  preview_ = preview.shell;
+  std::vector<Route> routes;
+  if (preview.first) areas_.AddScreen(std::string(InfoFor(preview.section).first), preview.first);
+  if (preview.detail) {
+    areas_.AddScreen("preview", preview.detail);
+    routes.push_back({"preview", ""});
+  }
+  OnHost();
+  Follow(preview.section, std::move(routes));
+}
+
+// ---- what the host says ------------------------------------------------------------
+
+void SidecarShell::OnHost() {
+  ShowBadges();
+  migrationBar_->Show(Snapshot().bar.value_or(urnet::SidecarShellBar{}));
+  for (Place& place : places_) {
+    if (place.first) place.first->OnHost();
+    for (const Opened& opened : place.opened) opened.screen->OnHost();
+  }
+}
+
+void SidecarShell::ShowBadges() {
+  const auto& tabs = Snapshot().tabs;
+  for (const Section section : kSections) {
+    const SectionInfo info = InfoFor(section);
+    std::wstring text;
+    if (tabs) {
+      for (const auto& tab : *tabs) {
+        if (tab.id == info.id && tab.has_badge) {
+          text = std::to_wstring(tab.badge_count) + (tab.badge_over ? L"+" : L"");
+        }
+      }
+    }
+    const controls::NavigationViewItem& item = items_[static_cast<size_t>(section)];
+    const hstring title = Loc(info.titleKey);
+    automation::AutomationProperties::SetName(item, text.empty() ? title : title + L", " + text);
+    if (text.empty()) {
+      item.InfoBadge(nullptr);
+      continue;
+    }
+    controls::InfoBadge badge = item.InfoBadge();
+    if (!badge) {
+      badge = controls::InfoBadge();
+      badge.Style(kit::StyleOf(L"KitBadgeStyle"));
+      item.InfoBadge(badge);
+    }
+    badge.Tag(winrt::box_value(hstring(text)));
+  }
+}
+
+void SidecarShell::SetShown(bool shown) {
+  shown_ = shown;
+  if (listScreen_) listScreen_->SetShown(shown);
+  if (detailScreen_) detailScreen_->SetShown(shown);
+}
+
+void SidecarShell::SetDeveloper(bool developer) {
+  if (developer_ == developer) return;
+  developer_ = developer;
+  // the page of a mode that went is not left on show
+  const std::vector<Route>& opened = navigator_.Opened(Section::Account);
+  if (!developer && !opened.empty() && opened.back().screen == "developer") {
+    if (navigator_.section() == Section::Account) {
+      Follow(Section::Account, {});
+    }
+  }
+  if (const auto& account = places_[static_cast<size_t>(Section::Account)].first) account->OnHost();
+}
+
+winrt::fire_and_forget SidecarShell::ShowDialog(controls::ContentDialog dialog) {
+  const auto self = shared_from_this();
+  if (ended_ || callbacks_.sheetOpen()) co_return;
+  callbacks_.setSheetOpen(true);
+  try {
+    co_await dialog.ShowAsync();
+  } catch (const winrt::hresult_error& e) {
+    LogWarn("sidecar: a question did not show: {}", winrt::to_string(e.message()));
+  }
+  self->callbacks_.setSheetOpen(false);
+}
+
+}  // namespace urnw::sidecar

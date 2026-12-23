@@ -107,12 +107,19 @@ func sdkHeaderWith(t *testing.T, marker string) string {
 		headerDirs = append(headerDirs, filepath.Join(root, "app", "third_party", "urnetwork-sdk", arch))
 	}
 	for _, dir := range headerDirs {
-		data, err := os.ReadFile(filepath.Join(dir, "urnetwork_sdk.hpp"))
-		if err == nil && strings.Contains(string(data), marker) {
+		header, err := readSdkHeader(dir)
+		if err == nil && strings.Contains(header, marker) {
 			t.Logf("against %s", filepath.Join(dir, "urnetwork_sdk.hpp"))
-			return string(data)
+			return header
 		}
 	}
 	t.Skipf("no urnetwork_sdk.hpp with %s (set URNETWORK_SDK_INCLUDE)", marker)
 	return ""
+}
+
+// The text of the sdk's generated C++ header in dir, as a program that does not
+// define URNETWORK_SDK_DECLARATIONS sees it: every function inline.
+func readSdkHeader(dir string) (string, error) {
+	data, err := os.ReadFile(filepath.Join(dir, "urnetwork_sdk.hpp"))
+	return strings.ReplaceAll(string(data), "URNETWORK_SDK_INLINE ", "inline "), err
 }

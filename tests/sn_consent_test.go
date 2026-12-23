@@ -175,7 +175,7 @@ func TestSnConsentAgainstSdkHeader(t *testing.T) {
 	if sdkDir == "" {
 		t.Skip("no urnetwork_sdk.hpp with the network consent (set URNETWORK_SDK_INCLUDE)")
 	}
-	header, err := os.ReadFile(filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
+	header, err := readSdkHeader(sdkDir)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -189,7 +189,7 @@ func TestSnConsentAgainstSdkHeader(t *testing.T) {
 		`inline constexpr const char* BittensorWalletPurposeConsent = "consent";`,
 		"inline bool validateSs58(const std::string& address) {",
 	} {
-		if !strings.Contains(string(header), want) {
+		if !strings.Contains(header, want) {
 			t.Errorf("urnetwork_sdk.hpp: missing %s", want)
 		}
 	}

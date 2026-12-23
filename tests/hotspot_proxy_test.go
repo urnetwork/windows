@@ -364,7 +364,7 @@ func TestHotspotProxyJoinNotificationWiring(t *testing.T) {
 		"void MainWindow::OpenHotspotProxySheet(std::string const& link) {")
 	quitRequireSequence(t, "MainWindow::OpenHotspotProxySheet", openSheet,
 		regexp.QuoteMeta("if (!Sdk().IsLoggedIn() || previewUi_) return;"),
-		regexp.QuoteMeta("HomeNav().SelectedItem(SettingsNavItem());"),
+		regexp.QuoteMeta(`SelectDestination(L"settings");`),
 		regexp.QuoteMeta("if (content && !content.XamlRoot()) {"),
 		regexp.QuoteMeta("content.Loaded("),
 		regexp.QuoteMeta("element.Loaded(*loaded);"),

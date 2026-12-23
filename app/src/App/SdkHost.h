@@ -17,6 +17,7 @@
 #include <string>
 #include <thread>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "AddSignIn.h"
@@ -1920,10 +1921,37 @@ class SdkHost {
   // at a signed-in menu's first opening, again for a new Api, and closes at
   // the sign-out. These take networkMenuMutex_ alone, never mutex_, which a
   // session pass holds through its rpcs: the tray calls them on the UI thread.
-  void NetworkMenuOpened();
+  // `sidecar` is the app's open sidecar, or null: with one the menu has its
+  // listeners too (the sdk's OpenNetworkMenuViewControllerWithSidecar), and
+  // without one it is the network's devices alone. Another one, or none after
+  // one, opens the controller again. The sdk's own daemon form does not serve
+  // this menu: it says "unavailable" until the daemon answers and again at each
+  // close, and this menu takes its submenus once, as it opens.
+  void NetworkMenuOpened(const std::shared_ptr<const urnet::Sidecar>& sidecar);
   void NetworkMenuClosed();
   // The newest snapshot in plain values; inactive signed out.
   networkmenu::Snapshot NetworkMenu();
+  // ---- the sidecar (Sidecar/Host/SidecarHost.h) -----------------------------
+  //
+  // Whether the sidecar's screens show, and their shell, for the sign-in of `epoch`:
+  // the sdk's one rule for every app, closed until the network's answer opens it. A
+  // developer's build opens it with URNETWORK_SIDECAR_SHELL=1. Empty where the
+  // sign-in has passed meanwhile.
+  urnet::SidecarShellViewController OpenSidecarShell(std::uint64_t epoch);
+  // This computer's `ur daemon` for the sign-in of `epoch`: the sdk starts one
+  // where none runs, so this is called only behind the sidecar's gate. Empty where
+  // the sign-in has passed meanwhile. These four take mutex_, which a session pass
+  // holds through its rpcs: never on the UI thread. The caller closes it. With it
+  // the member's Api, which the sidecar's controllers open on too.
+  std::pair<urnet::SidecarDaemon, urnet::Api> OpenSidecarDaemon(std::uint64_t epoch);
+  // The Api of the sign-in of `epoch`, for the sidecar controllers that need no
+  // daemon. Empty where the sign-in has passed meanwhile.
+  urnet::Api OpenMemberApi(std::uint64_t epoch);
+  // Gives the sidecar the session's device, whose service forwards for it; without
+  // a session this does nothing, and SetSidecarDeviceHandler says when there is one.
+  void BindForwardingDevice(const urnet::Sidecar& sidecar);
+  // A session's device was made; called on the thread that made it, inside mutex_.
+  void SetSidecarDeviceHandler(std::function<void()> handler) { onSidecarDevice_ = std::move(handler); }
   // A sign-in the network's client limit refused is kept, so its device list
   // can run its registration again after a removal (RegisterNetworkClient):
   // true while there is one. A sign-in that goes through, another sign-in and
@@ -3361,6 +3389,8 @@ class SdkHost {
   std::mutex networkMenuMutex_;
   std::optional<urnet::NetworkMenuViewController> networkMenuVc_;
   uint64_t networkMenuApi_ = 0;
+  // the sidecar's handle it was opened on, 0 for none
+  uint64_t networkMenuSidecar_ = 0;
   void CloseNetworkMenu();
   std::optional<urnet::NetworkSpaceManager> spaceManager_;
   std::optional<urnet::NetworkSpace> networkSpace_;
@@ -3547,6 +3577,7 @@ class SdkHost {
   // jobs posted still run first, so a preference a flow wrote is saved.
   OrderedWorker fileWorker_;
   std::optional<urnet::DeviceRemote> device_;
+  std::function<void()> onSidecarDevice_;
   // whether a network-visible provide key exists, pushed by
   // addProvideSecretKeysListener (DeviceRemote has no secret-keys getter --
   // the controller subscribes and caches the derived bit)

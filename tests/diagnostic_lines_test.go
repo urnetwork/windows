@@ -238,7 +238,11 @@ func TestDiagnosticLinesServiceWiring(t *testing.T) {
 	// Every line in the uploaded log comes from ServiceDiagnostics, under one of
 	// the six tags.
 	logAppInfo := regexp.MustCompile(`logAppInfo\(`)
-	for _, dir := range []string{"App", "Service", "Common"} {
+	dirs := []string{"App", "Service", "Common"}
+	for _, dir := range sidecarSourceDirs(t) {
+		dirs = append(dirs, strings.TrimPrefix(dir, filepath.Join("app", "src")+string(filepath.Separator)))
+	}
+	for _, dir := range dirs {
 		entries, err := os.ReadDir(filepath.Join(repositoryRoot(t), "app", "src", dir))
 		if err != nil {
 			t.Fatal(err)
