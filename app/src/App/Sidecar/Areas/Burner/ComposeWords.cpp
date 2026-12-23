@@ -1,0 +1,69 @@
+// SPDX-License-Identifier: MPL-2.0
+#include "pch.h"
+
+#include "Sidecar/Areas/Burner/ComposeWords.h"
+
+#include <string>
+
+#include "PageContext.h"
+#include "Sidecar/Areas/Burner/BurnerParts.h"
+#include "Sidecar/Shell/Words.h"
+#include "StatsFormat.h"
+
+namespace urnw::sidecar::burner {
+namespace {
+
+std::wstring DelayText(int64_t hours, int64_t minutes) {
+  const std::wstring minuteText{CountText(minutes)};
+  if (hours == 0) return std::wstring{Say("provider_connected_duration_minutes", minuteText)};
+  return std::wstring{Say("provider_connected_duration_hours", std::wstring{CountText(hours)}, minuteText)};
+}
+
+std::wstring Size(const std::optional<urnet::SidecarMailSize>& size) { return std::wstring{MailSizeText(size)}; }
+
+}  // namespace
+
+Said SendLineText(const urnet::SidecarMailSendLine& line) {
+  const std::wstring domain = InSentence(line.domain);
+  if (line.kind == urnet::SidecarMailSendLineTooLarge) {
+    return {Say("burner_check_too_large", domain, Size(line.cap), Size(line.size)), kit::Tone::Danger};
+  }
+  if (line.kind == urnet::SidecarMailSendLineMaybeLarge) {
+    return {Say("burner_check_maybe_large", domain, Size(line.cap), Size(line.size)), kit::Tone::Caution};
+  }
+  return {Say("burner_check_slow", domain, DelayText(line.delay_hour_count, line.delay_minute_count))};
+}
+
+Said OutcomeText(const urnet::SidecarMailSentDomain& domain) {
+  const std::wstring name = InSentence(domain.domain);
+  const std::string& outcome = domain.outcome;
+  if (outcome == urnet::SidecarMailOutcomeSent) return {Loc("burner_state_sent"), kit::Tone::Good};
+  if (outcome == urnet::SidecarMailOutcomeQueued) return {Loc("burner_outcome_queued"), kit::Tone::Caution};
+  if (outcome == urnet::SidecarMailOutcomeDeferred) {
+    return {domain.retry_at_millis == 0
+                ? Loc("burner_state_on_way")
+                : Say("burner_outcome_deferred", std::wstring{MomentText(domain.retry_at_millis)}),
+            kit::Tone::Caution};
+  }
+  if (outcome == urnet::SidecarMailOutcomeTooLarge) {
+    return {domain.size && domain.cap ? Say("burner_check_too_large", name, Size(domain.cap), Size(domain.size))
+                                      : Say("burner_outcome_too_large", name),
+            kit::Tone::Danger};
+  }
+  if (outcome == urnet::SidecarMailOutcomeRefused) {
+    return {0 < domain.reply_code ? Say("burner_outcome_refused", name, std::to_wstring(domain.reply_code))
+                                  : Say("burner_outcome_refused_plain", name),
+            kit::Tone::Danger};
+  }
+  if (outcome == urnet::SidecarMailOutcomeTlsRefused) return {Say("burner_outcome_tls", name), kit::Tone::Danger};
+  if (outcome == urnet::SidecarMailOutcomeFailed) return {Say("burner_outcome_failed", name), kit::Tone::Danger};
+  return {Loc("burner_outcome_unknown")};
+}
+
+hstring SendRefusalText(std::string_view errorId) {
+  if (errorId == "MAIL_NO_MAILBOX") return Loc("burner_no_from");
+  if (errorId == "MAIL_INVALID" || errorId == "MAIL_REFUSED") return Loc("burner_check_message_refused");
+  return Loc("burner_unavailable");
+}
+
+}  // namespace urnw::sidecar::burner
