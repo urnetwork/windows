@@ -20359,6 +20359,10 @@ como debería ser.</value>
     <value>Se queda solo en {} hasta que lo muevas o lo borres allí</value>
     <comment>Moving storage, under "Skip": {place} is the device or storage it stays on</comment>
   </data>
+  <data name="storage_clash_skip_means_here" xml:space="preserve">
+    <value>Se queda solo en este dispositivo hasta que lo muevas o lo borres aquí</value>
+    <comment>Moving storage, under "Skip", when it stays on the device the app runs on; storage_clash_skip_means is the same with a name</comment>
+  </data>
   <data name="storage_cloud_vm_memory_aws" xml:space="preserve">
     <value>AWS puede leer la memoria de esa VM, como la de cualquier servidor alquilado, mientras lo que almacena sigue sellado.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's AWS VM that holds their data: what AWS can and cannot see. AWS is a product name.</comment>
@@ -20384,7 +20388,7 @@ como debería ser.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on an indexer enclave, a sealed confidential machine, rented from the compute provider {provider} (a company name, such as Hippius).</comment>
   </data>
   <data name="storage_ends_on" xml:space="preserve">
-    <value>Este almacenamiento termina el {} si no lo mueves</value>
+    <value>Este almacenamiento termina el {} si no lo mueves.</value>
     <comment>Account &gt; Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date</comment>
   </data>
   <data name="storage_export_about" xml:space="preserve">
@@ -20499,13 +20503,25 @@ como debería ser.</value>
     <value>{} hace el traslado. Puedes cerrar esto.</value>
     <comment>Moving storage: {device} is another device of the person's that does the moving</comment>
   </data>
+  <data name="storage_move_done_here" xml:space="preserve">
+    <value>Se movieron {} a este dispositivo</value>
+    <comment>Moving storage, done: {size} is how much moved to the device the app runs on; storage_move_done is the same with a name</comment>
+  </data>
   <data name="storage_move_freeing" xml:space="preserve">
     <value>Liberando {0} en {1}</value>
     <comment>Moving storage: {name} was checked at its destination and is now being removed from {place}</comment>
   </data>
+  <data name="storage_move_freeing_here" xml:space="preserve">
+    <value>Liberando {} en este dispositivo</value>
+    <comment>Moving storage: {name} was checked at its destination and is now being removed from the device the app runs on; storage_move_freeing is the same with a name</comment>
+  </data>
   <data name="storage_move_from_export" xml:space="preserve">
     <value>Una exportación</value>
     <comment>Moving storage: where it comes from, a folder that Export wrote before</comment>
+  </data>
+  <data name="storage_move_from_here" xml:space="preserve">
+    <value>De este dispositivo a {}</value>
+    <comment>Moving storage: one of several moves, from the device the app runs on; {to} is a device or storage; storage_move_from_to is the same with two names</comment>
   </data>
   <data name="storage_move_from_to" xml:space="preserve">
     <value>De {0} a {1}</value>
@@ -20562,6 +20578,10 @@ como debería ser.</value>
   <data name="storage_move_title" xml:space="preserve">
     <value>Mover almacenamiento</value>
     <comment>The page that moves storage from one device or plan to another: its title</comment>
+  </data>
+  <data name="storage_move_to_here" xml:space="preserve">
+    <value>De {} a este dispositivo</value>
+    <comment>Moving storage: one of several moves, to the device the app runs on; {from} is a device or storage; storage_move_from_to is the same with two names</comment>
   </data>
   <data name="storage_move_where" xml:space="preserve">
     <value>Adónde</value>

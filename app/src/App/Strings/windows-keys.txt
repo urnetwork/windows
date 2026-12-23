@@ -2110,6 +2110,7 @@ storage_clash_name
 storage_clash_no_admin
 storage_clash_singleton
 storage_clash_skip_means
+storage_clash_skip_means_here
 storage_cloud_vm_memory_aws
 storage_cloud_vm_memory_gcp
 storage_devices_own
@@ -2144,8 +2145,11 @@ storage_merge_mail
 storage_merge_settings
 storage_move_done
 storage_move_done_by
+storage_move_done_here
 storage_move_freeing
+storage_move_freeing_here
 storage_move_from_export
+storage_move_from_here
 storage_move_from_to
 storage_move_kept_until
 storage_move_listed_first
@@ -2160,6 +2164,7 @@ storage_move_settings
 storage_move_size
 storage_move_stopped
 storage_move_title
+storage_move_to_here
 storage_move_where
 storage_move_which
 storage_on_cloud_vm_aws
