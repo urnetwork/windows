@@ -12,6 +12,7 @@
 
 #include <winrt/Microsoft.UI.Dispatching.h>
 
+#include "Sidecar/Areas/Bot/AttachedParts.h"
 #include "Sidecar/Areas/Bot/Composer.h"
 #include "Sidecar/Areas/Bot/Conversation.h"
 #include "Sidecar/Areas/Bot/RunHead.h"
@@ -28,6 +29,7 @@ namespace {
 
 using RunController = urnet::SidecarBotRunViewController;
 using ThreadController = urnet::SidecarSessionThreadViewController;
+using AttachedController = urnet::SidecarAttachedRunsViewController;
 
 class RunScreen final : public Screen {
  public:
@@ -63,7 +65,10 @@ class RunScreen final : public Screen {
         composer_(L"message", {.edited = [this](std::string text) { OnDraft(text); },
                                .send = [this] { OnRun([](const RunController& c) { c.send(); }); }}),
         talk_(page().root(), thread_.root(), composer_.root(),
-              [this] { head_.SetRoom(talk_.width(), talk_.low()); }),
+              [this] {
+                head_.SetRoom(talk_.width(), talk_.low());
+                if (std::exchange(low_, talk_.low()) != low_) DrawFoot();
+              }),
         sheet_([this](const std::string& sheet) { return PartsOf(sheet); },
                [this](const std::string& sheet) { OnSheetLeft(sheet); }) {
     page().SetHead(head_.title());
@@ -117,6 +122,17 @@ class RunScreen final : public Screen {
           view_.leftOpen = leftOpen_->snapshot();
           DrawHead();
         });
+    attached_ = &Hold<AttachedController, urnet::SidecarAttachedRunsSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openAttachedRunsViewController(api);
+        },
+        [this](const auto*) {
+          view_.attached = attached_->snapshot();
+          TakeSend();
+          DrawWaiting();
+          DrawFoot();
+          DrawSheet();
+        });
     shown_ = &Followed<ThreadController, urnet::SidecarThreadSnapshot>([this] { DrawThread(shown_->snapshot()); });
     deadline_ = &Followed<urnet::SidecarRunDeadlineViewController, urnet::SidecarRunDeadlineSnapshot>([this] {
       view_.deadline = deadline_->snapshot();
@@ -144,7 +160,15 @@ class RunScreen final : public Screen {
                      OnRun([agentId](const RunController& c) { c.setAgent(agentId); });
                    },
                    .compact = [this] { Command(urnet::SidecarBotCommandCompact); },
-                   .startNew = [this] { Command(urnet::SidecarBotCommandNew); }});
+                   .startNew = [this] { Command(urnet::SidecarBotCommandNew); },
+                   .writeTask =
+                       [this](const std::string& offerId) {
+                         offer_ = offerId;
+                         writes_ = true;
+                         gave_ = false;
+                         task_.clear();
+                         DrawSheet();
+                       }});
   }
 
   void ShowSample(const RunSample& sample) {
@@ -155,6 +179,7 @@ class RunScreen final : public Screen {
     if (view_.thread) DrawThread(view_.thread);
     if (sample.sheet == "details") details_ = true;
     if (sample.sheet == "secrets") deciding_ = true;
+    if (sample.sheet == "task") writes_ = true;
     if (sample.sheet == "due") acts_.changeDue();
     if (sample.sheet == "disclosure" && view_.requests) disclosing_ = ValuesOf(view_.requests->requests)[0].key;
     Draw();
@@ -253,6 +278,28 @@ class RunScreen final : public Screen {
     return [this](std::function<void(const settings::PrivacyController&)> act) {
       if (secrets_) secrets_->Act(std::move(act));
     };
+  }
+
+  AsksAttached AskAttached() {
+    return [this](std::function<void(const AttachedController&)> act) {
+      if (attached_) attached_->Act(std::move(act));
+    };
+  }
+  const urnet::SidecarAttachedSend* Sending() const {
+    return view_.attached && view_.attached->send ? &*view_.attached->send : nullptr;
+  }
+  // The task was given to the controller, which says nothing more of it once the
+  // session has it, or the person left it.
+  void TakeSend() {
+    if (!view_.attached) {
+      // its controller is gone, and what was written stays
+      gave_ = false;
+    } else if (Sending()) {
+      gave_ = true;
+    } else if (std::exchange(gave_, false)) {
+      writes_ = false;
+      task_.clear();
+    }
   }
 
   const urnet::SidecarBotRunSession* Session() const {
@@ -472,6 +519,11 @@ class RunScreen final : public Screen {
         if (WaitsForAnswer(question)) cards.push_back(QuestionCard(question, acts_, fields_));
       }
     }
+    if (view_.attached) {
+      for (const auto& run : ValuesOf(view_.attached->open)) {
+        if (AsksHere(run)) cards.push_back(PromptCard(run, AskAttached()));
+      }
+    }
     talk_.ShowWaiting(cards);
   }
 
@@ -484,6 +536,9 @@ class RunScreen final : public Screen {
         deciding_ = true;
         DrawSheet();
       });
+    }
+    if (view_.attached) {
+      AddAttached(items, *view_.attached, !low_, [this](const std::string& key) { Go("T19", key); });
     }
     if (view_.thread && view_.thread->follow == urnet::SidecarThreadReconnecting) {
       items.push_back({.key = "offline", .part = kit::Note{Loc("sidecar_state_offline")}});
@@ -615,6 +670,7 @@ class RunScreen final : public Screen {
     if (changing_ && (!deadline || !deadline->card || deadline->card->run_id != changing_->run_id)) changing_.reset();
     if (changing_) return "due";
     if (view_.thread && view_.thread->output) return "output";
+    if (writes_ || Sending()) return "task";
     if (deciding_ && view_.secrets && HasSecretsToDecide(*view_.secrets)) return "secrets";
     return details_ ? "details" : "";
   }
@@ -632,6 +688,23 @@ class RunScreen final : public Screen {
     if (sheet == "model") return ModelChangeSheet(*view_.run->model_change, ask);
     if (sheet == "disclosure") return DisclosureSheet(*Disclosing(), acts_);
     if (sheet == "redact") return RedactSheet(*view_.secrets, secretsBusy_, AskPrivacy());
+    if (sheet == "task") {
+      return AttachedSendSheet(Sending(),
+                               {.text = task_,
+                                .edited =
+                                    [this](const std::string& text) {
+                                      const bool had = HasTask();
+                                      task_ = text;
+                                      if (had != HasTask()) DrawSheet();
+                                    },
+                                .send =
+                                    [this] {
+                                      AskAttached()([offer = offer_, task = task_](const AttachedController& c) {
+                                        c.send(offer, "", "", "", task);
+                                      });
+                                    }},
+                               AskAttached());
+    }
     if (sheet == "secrets") {
       return SecretsSheet(*view_.secrets, secretsBusy_, AskPrivacy(), [this] {
         deciding_ = false;
@@ -680,6 +753,11 @@ class RunScreen final : public Screen {
       changing_.reset();
     } else if (sheet == "secrets") {
       deciding_ = false;
+    } else if (sheet == "task") {
+      // one that is on its way goes on
+      AskAttached()([](const AttachedController& c) { c.cancelSend(); });
+      writes_ = false;
+      task_.clear();
     } else if (sheet == "redact") {
       if (view_.secrets) {
         AskPrivacy()([version = view_.secrets->version](const settings::PrivacyController& c) {
@@ -698,6 +776,8 @@ class RunScreen final : public Screen {
     // what else waits comes when this one is gone
     DrawSheet();
   }
+
+  bool HasTask() const { return task_.find_first_not_of(" \t\r\n") != std::string::npos; }
 
   // ---- where it leads ----
 
@@ -781,6 +861,13 @@ class RunScreen final : public Screen {
   // the secrets found in the run are decided about
   bool deciding_ = false;
   bool secretsBusy_ = false;
+  // a task for the session that `offer_` names is written, or on its way there
+  std::string offer_;
+  std::string task_;
+  bool writes_ = false;
+  bool gave_ = false;
+  // the window leaves no room for more than what is read
+  bool low_ = false;
   std::string disclosing_;
   // the card whose time the person changes, and the time so far
   std::optional<urnet::SidecarRunCard> changing_;
@@ -804,6 +891,7 @@ class RunScreen final : public Screen {
   ControllerHolder<urnet::SidecarPlanViewController, urnet::SidecarPlanSnapshot>* plan_ = nullptr;
   ControllerHolder<urnet::SidecarLeftOpenViewController, urnet::SidecarLeftOpenSnapshot>* leftOpen_ = nullptr;
   ControllerHolder<settings::PrivacyController, settings::PrivacySnapshot>* secrets_ = nullptr;
+  ControllerHolder<AttachedController, urnet::SidecarAttachedRunsSnapshot>* attached_ = nullptr;
   // last, so it closes while what it draws still stands
   OneSheet sheet_;
 };

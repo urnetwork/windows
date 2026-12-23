@@ -27,6 +27,7 @@ struct RunView {
   std::shared_ptr<const urnet::SidecarPlanSnapshot> plan;
   std::shared_ptr<const urnet::SidecarLeftOpenSnapshot> leftOpen;
   std::shared_ptr<const settings::PrivacySnapshot> secrets;
+  std::shared_ptr<const urnet::SidecarAttachedRunsSnapshot> attached;
 };
 
 // What a preview shows of it.
@@ -34,7 +35,7 @@ struct RunSample {
   RunView view;
   // words that go on being written into the thread's last row
   std::string writes;
-  // "details", "disclosure", "secrets" or "due": the sheet a press opens
+  // "details", "disclosure", "secrets", "task" or "due": the sheet a press opens
   std::string sheet;
 };
 

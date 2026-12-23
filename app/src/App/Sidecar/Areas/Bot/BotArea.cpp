@@ -6,6 +6,8 @@
 #include <memory>
 
 #include "Sidecar/Areas/Bot/AgentScreen.h"
+#include "Sidecar/Areas/Bot/AttachedScreen.h"
+#include "Sidecar/Areas/Bot/ExitsScreen.h"
 #include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Areas/Bot/HarnessesScreen.h"
 #include "Sidecar/Areas/Bot/InstructionsScreen.h"
@@ -27,6 +29,8 @@ void AddBot(Areas& areas) {
   bot::AddFeed(areas, link, feed);
   bot::AddLeftOpen(areas, link);
   bot::AddInstructions(areas);
+  bot::AddAttachedRuns(areas);
+  bot::AddExits(areas);
   bot::AddRunSamples(areas);
   bot::AddSessionSamples(areas);
 }

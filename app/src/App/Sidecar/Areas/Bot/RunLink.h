@@ -25,6 +25,9 @@ class RunLink {
     std::function<void(const std::string& agentId)> select;
     std::function<void()> compact;
     std::function<void()> startNew;
+    // asks for a task for the open session of another harness that a list of models
+    // offered: a whole task goes there, so the offer chooses no model
+    std::function<void(const std::string& offerId)> writeTask;
   };
 
   void Attach(Acts acts) {
@@ -41,6 +44,10 @@ class RunLink {
   }
   void StartNew() {
     Do([](const Acts& acts) { acts.startNew(); });
+  }
+
+  void WriteTask(const std::string& offerId) {
+    Do([offerId](const Acts& acts) { acts.writeTask(offerId); });
   }
 
   // The agent whose session the run has, "" for none.

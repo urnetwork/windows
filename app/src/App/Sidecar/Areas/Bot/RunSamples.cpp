@@ -8,6 +8,7 @@
 #include <utility>
 #include <vector>
 
+#include "Sidecar/Areas/Bot/AttachedParts.h"
 #include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Areas/Bot/RunScreen.h"
 #include "Sidecar/Areas/Settings/DisclosureText.h"
@@ -696,6 +697,22 @@ void AddRunSamples(Areas& areas) {
   add("bot.run-secrets-sheet", secret);
   secret.view.secrets = Secrets(true);
   add("bot.run-redact", secret);
+  RunSample attached = Sample(Working(), Thread(Talk(), true));
+  attached.view.attached = Said(SampleAttached());
+  add("bot.run-attached", attached);
+  attached.sheet = "task";
+  add("bot.run-task", attached);
+  const auto send = [&](const char* name, const char* step) {
+    auto sending = SampleAttached();
+    sending.send = SampleAttachedSend(step);
+    RunSample sample = Sample(Working(), Thread(Talk(), true));
+    sample.view.attached = Said(std::move(sending));
+    add(name, sample);
+  };
+  send("bot.run-task-choose", urnet::SidecarAttachedSendChoose);
+  send("bot.run-task-disclosure", urnet::SidecarAttachedSendDisclosure);
+  send("bot.run-task-none", urnet::SidecarAttachedSendNoSession);
+  send("bot.run-task-failed", urnet::SidecarAttachedSendFailed);
 }
 
 }  // namespace urnw::sidecar::bot
