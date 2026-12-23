@@ -3,6 +3,7 @@
 
 #include "Sidecar/Areas/Bot/BotParts.h"
 
+#include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include <winrt/Windows.Foundation.h>
 
 #include "Sidecar/Shell/Parts.h"

@@ -504,7 +504,7 @@ RunSample Question(bool many = false) {
     urnet::SidecarRunQuestionOption none;
     none.option = 2;
     none.label = "None: refuse each token that has ended";
-    part.options.push_back(none);
+    part.options->push_back(none);
   }
   urnet::SidecarRunQuestion question;
   question.key = "question-1";
