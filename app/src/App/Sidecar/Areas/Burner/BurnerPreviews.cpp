@@ -147,15 +147,20 @@ std::string Message(const std::string& more) {
 
 std::string Form(const std::string& more) {
   return With(R"("kind":"new","state":"form","start_number":1,"from":"sam@lee.ur.xyz",
-    "froms":["sam@lee.ur.xyz","news@lee.ur.xyz"],"recipient_max_count":100,"can_edit":true,"can_discard":true)" +
+    "froms":["sam@lee.ur.xyz","news@lee.ur.xyz"],"recipient_max_count":100)" +
               more);
 }
 
-const char* const kFields = R"(,
-    "to":{"entered":[{"address":"dana@example.com"},{"address":"mo@example","bad":true}],"typed":{"text":"","number":1}},
+// What was typed: with an address that is wrong the message can't go out.
+std::string Typed(bool bad = false) {
+  return R"(,
+    "to":{"entered":[{"address":"dana@example.com"},)" +
+         std::string(bad ? R"({"address":"mo@example","bad":true})" : R"({"address":"mo@mail.example"})") +
+         R"(],"typed":{"text":"","number":1}},
     "cc":{"entered":[],"typed":{"text":"","number":1}},"bcc":{"entered":[],"typed":{"text":"","number":1}},
     "subject":{"text":"Saturday","given":true,"number":1},
     "text":{"text":"The early train suits me.\n\nSam","given":true,"number":1})";
+}
 
 // ---- categories and groups ----------------------------------------------------------------
 
@@ -426,17 +431,20 @@ void AddPreviews(Areas& areas) {
   const Route compose{place::kCompose, "sam@lee.ur.xyz"};
   add("compose", compose, PreviewCompose,
       Form(
-          std::string(kFields) +
-          R"(,"bad_count":1,"lines":[{"domain":"example.com","kind":"slow","delay_minute_count":20}])"));
+          Typed(true) +
+          R"(,"bad_count":1,"can_discard":true,"lines":[{"domain":"example.com","kind":"slow","delay_minute_count":20}])"));
   add("compose-empty", compose, PreviewCompose, Form({}));
-  add("compose-sending", compose, PreviewCompose,
-      Form(std::string(kFields) + R"(,"locked":true,"sending":true,"can_send":true)"));
+  add("compose-sending", compose, PreviewCompose, Form(Typed() + R"(,"locked":true,"sending":true)"));
   add("compose-refused", compose, PreviewCompose,
-      Form(std::string(kFields) + R"(,"refused":true,"can_send":true)"));
+      Form(Typed() + R"(,"refused":true,"error_id":"MAIL_INVALID","can_send":true,"can_discard":true)"));
   add("compose-waiting", compose, PreviewCompose,
       Form(
-          std::string(kFields) +
-          R"(,"locked":true,"waiting":true,"offers_send_when_approved":true,"send_when_approved":true,"can_send":true)"));
+          Typed() +
+          R"(,"locked":true,"waiting":true,"offers_send_when_approved":true,"can_send":true,"can_edit":true,"can_discard":true)"));
+  add("compose-on-approval", compose, PreviewCompose,
+      Form(
+          Typed() +
+          R"(,"locked":true,"on_approval":true,"offers_send_when_approved":true,"send_when_approved":true,"can_edit":true)"));
   add("compose-gone", {place::kReply, "m2"}, PreviewCompose,
       With(R"("kind":"reply","state":"gone")"));
   add("compose-sent", compose, PreviewCompose,

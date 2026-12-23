@@ -147,15 +147,16 @@ hstring MailTime(int64_t millis, const std::string& day) {
   return winrt::to_hstring(FormatLocalDate(millis));
 }
 
-hstring MomentText(int64_t millis) {
+bool IsToday(int64_t millis) {
   SYSTEMTIME now{};
   SYSTEMTIME local{};
   ::GetLocalTime(&now);
-  if (LocalSystemTime(millis, local) && local.wYear == now.wYear && local.wMonth == now.wMonth &&
-      local.wDay == now.wDay) {
-    return MailTime(millis, "today");
-  }
-  return winrt::to_hstring(FormatLocalDateTime(millis));
+  return LocalSystemTime(millis, local) && local.wYear == now.wYear && local.wMonth == now.wMonth &&
+         local.wDay == now.wDay;
+}
+
+hstring MomentText(int64_t millis) {
+  return IsToday(millis) ? MailTime(millis, "today") : winrt::to_hstring(FormatLocalDateTime(millis));
 }
 
 hstring MailSizeText(const std::optional<urnet::SidecarMailSize>& size) {
