@@ -1810,8 +1810,9 @@ func TestEverySheetClearsTheSheetGateWhenItCloses(t *testing.T) {
 			}
 			before, after := source[start:at], source[at:at+end]
 			checked := strings.Contains(before, "sheetOpen()") || strings.Contains(before, "if (sheetOpen_)")
-			set := strings.Contains(before, "SetSheetOpen(true)") || strings.Contains(before, "sheetOpen_ = true")
-			cleared := strings.Contains(after, "SetSheetOpen(false)") || strings.Contains(after, "sheetOpen_ = false")
+			// setSheetOpen: the sidecar shell's, which the window hands it
+			set := strings.Contains(before, "etSheetOpen(true)") || strings.Contains(before, "sheetOpen_ = true")
+			cleared := strings.Contains(after, "etSheetOpen(false)") || strings.Contains(after, "sheetOpen_ = false")
 			if !checked || !set || !cleared {
 				t.Errorf("%s:%d shows a sheet outside the single-sheet gate (checked %t, set %t, cleared after ShowAsync %t)", name, line, checked, set, cleared)
 			}

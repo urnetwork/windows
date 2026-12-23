@@ -545,14 +545,14 @@ void SidecarShell::SetDeveloper(bool developer) {
 
 winrt::fire_and_forget SidecarShell::ShowDialog(controls::ContentDialog dialog) {
   const auto self = shared_from_this();
-  if (ended_ || callbacks_.dialogOpen()) co_return;
-  callbacks_.setDialogOpen(true);
+  if (ended_ || callbacks_.sheetOpen()) co_return;
+  callbacks_.setSheetOpen(true);
   try {
     co_await dialog.ShowAsync();
   } catch (const winrt::hresult_error& e) {
     LogWarn("sidecar: a question did not show: {}", winrt::to_string(e.message()));
   }
-  self->callbacks_.setDialogOpen(false);
+  self->callbacks_.setSheetOpen(false);
 }
 
 }  // namespace urnw::sidecar

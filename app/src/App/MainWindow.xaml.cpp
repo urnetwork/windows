@@ -2366,12 +2366,12 @@ void MainWindow::OpenSidecarShell() {
              self->ShowDestination(H(route.screen));
              if (route.argument == "leaderboard") self->wallet_->ShowLeaderboardTab();
            },
-       .dialogOpen =
+       .sheetOpen =
            [weak] {
              auto self = weak.get();
              return !self || self->sheetOpen_;
            },
-       .setDialogOpen =
+       .setSheetOpen =
            [weak](bool opened) {
              if (auto self = weak.get()) self->sheetOpen_ = opened;
            }},

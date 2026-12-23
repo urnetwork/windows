@@ -50,9 +50,9 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
     // Shows one of the window's destinations, or none for an empty route. The
     // route's argument is a place in it: "leaderboard" of the wallet's.
     std::function<void(const Route&)> showDestination;
-    // one ContentDialog at a time, the window's own among them
-    std::function<bool()> dialogOpen;
-    std::function<void(bool open)> setDialogOpen;
+    // the window's single-sheet gate: one ContentDialog at a time
+    std::function<bool()> sheetOpen;
+    std::function<void(bool open)> setSheetOpen;
   };
 
   // Opens over `frame`, at the destination on show, `tag`.
