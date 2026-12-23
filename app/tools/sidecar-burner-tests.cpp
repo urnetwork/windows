@@ -1,0 +1,179 @@
+// Executable spec for what Burner's screens work out for themselves
+// (App/Sidecar/Areas/Burner/BurnerRules.h): a route's parts, a field that is ahead of
+// its controller, the day a row of mail stands under, and the words of an id. The
+// cases are the Linux app's (tests/SidecarBurnerTest.cpp) and more.
+//
+//   c++ -std=c++20 -Wall -Wextra -Werror -I ../src/App sidecar-burner-tests.cpp -o /tmp/t
+//   /tmp/t
+//
+// SPDX-License-Identifier: MPL-2.0
+
+#include <cstdint>
+#include <iostream>
+#include <string>
+#include <vector>
+
+// windows.h's own names, so that one used for a variable fails here too
+#define near
+#define far
+#define small char
+#define interface struct
+
+#include "Sidecar/Areas/Burner/BurnerRules.h"
+
+namespace {
+
+using namespace urnw::sidecar::burner;
+
+int gFailures = 0;
+int gChecks = 0;
+
+#define CHECK(condition) Check((condition), #condition, __LINE__)
+
+void Check(bool condition, const char* what, int line) {
+  ++gChecks;
+  if (condition) return;
+  ++gFailures;
+  std::cout << "  FAIL line " << line << ": " << what << "\n";
+}
+
+bool Is(const char* key, const char* expected) { return key && std::string(key) == expected; }
+
+using Lines = std::vector<std::string>;
+
+void TestRoutes() {
+  const std::string argument = JoinParts({"family@lee.ur.xyz", "", "repo-1"});
+  CHECK(PartOf(argument, 0) == "family@lee.ur.xyz");
+  CHECK(PartOf(argument, 1).empty());
+  CHECK(PartOf(argument, 2) == "repo-1");
+  CHECK(PartOf(argument, 3).empty());
+  // the same place is the same route, with or without its empty parts
+  CHECK(JoinParts({"sam@lee.ur.xyz", ""}) == JoinParts({"sam@lee.ur.xyz"}));
+  CHECK(PartOf("", 0).empty());
+}
+
+void TestTypedText() {
+  NumberedText text;
+  text.Take("Saturday", 0);
+  const int64_t shown = text.fill();
+  CHECK(shown == 1 && text.text() == "Saturday");
+  const int64_t first = text.Typed("Saturday,");
+  const int64_t second = text.Typed("Saturday, early");
+  CHECK(second == first + 1);
+  // the answer to an edit that another has followed never takes the person's text back
+  text.Take("Saturday,", first);
+  CHECK(text.text() == "Saturday, early" && text.fill() == shown);
+  // nor does the same text again move the caret
+  text.Take("Saturday, early", second);
+  CHECK(text.fill() == shown);
+  // what the controller made of the last edit does show
+  text.Take("Saturday early", second);
+  CHECK(text.text() == "Saturday early" && text.fill() == shown + 1);
+  text.Reset();
+  CHECK(text.text().empty() && text.fill() == shown + 2);
+  text.Reset();
+  CHECK(text.fill() == shown + 2);
+  text.Take("A new one", 1);
+  CHECK(text.text() == "A new one");
+}
+
+struct Day {
+  std::string day;
+  int64_t count = 0;
+};
+
+void TestLists() {
+  CHECK(ListEndOf(true, "idle") == ListEnd::More);
+  CHECK(ListEndOf(false, "idle") == ListEnd::None);
+  CHECK(ListEndOf(true, "loading") == ListEnd::Loading);
+  CHECK(ListEndOf(false, "failed") == ListEnd::Failed);
+  CHECK(NamesText({"shop.example", "market.example"}, 3) == "shop.example, market.example, +3");
+  CHECK(NamesText({"", "market.example"}, 0) == "market.example");
+  CHECK(NamesText({}, 3).empty());
+
+  const std::vector<Day> days{{"today", 2}, {"yesterday", 1}};
+  CHECK((DaysOfRows(days, 3) == Lines{"today", "today", "yesterday"}));
+  // a row the days say nothing of has no day, and no day is given to a row that isn't there
+  CHECK((DaysOfRows(days, 4) == Lines{"today", "today", "yesterday", ""}));
+  CHECK((DaysOfRows(days, 1) == Lines{"today"}));
+  CHECK(DatedVersion(7, "today") == DatedVersion(7, "today"));
+  CHECK(DatedVersion(7, "today") != DatedVersion(8, "today"));
+  CHECK(DatedVersion(7, "today") != DatedVersion(7, "yesterday"));
+  CHECK(LocalPart("sam@lee.ur.xyz") == "sam@");
+}
+
+// An id this app does not know is never said to be done, sent, running or nothing.
+void TestUnknownIds() {
+  const char* const kNew = "new_state";
+  CHECK(Is(OutboxState(kNew).key, "burner_state_maybe_sent"));
+  CHECK(Is(IndexerKey(kNew), "burner_indexer_unknown"));
+  CHECK(Is(AddressResult(kNew, "").key, "burner_create_unreadable"));
+  CHECK(Is(AddressCheck(kNew).key, "burner_check_not_available"));
+  CHECK(!LabelWords(kNew));
+  CHECK(!NoticeKey("done", kNew, false));
+  CHECK(Is(UnsubscribeKey(kNew, ""), "burner_cleanup_unsafe"));
+  CHECK(Is(SpamKey(kNew, -1), "burner_folder_spam"));
+  CHECK(Is(RoleKey(kNew), "team_people_role_member"));
+  CHECK(Is(DecisionKey(kNew), "burner_unavailable"));
+  CHECK(Is(UnsubscribeFailureKey(kNew), "burner_cleanup_unsafe"));
+  CHECK(Is(DomainPromptKey(kNew), "burner_unavailable"));
+  CHECK(Is(RecordState(kNew).key, "burner_check_failed"));
+  CHECK(Is(RecordEventKey(kNew), "burner_check_failed"));
+  CHECK(Is(PolicyHoldKey(kNew), "burner_records_reports"));
+  CHECK(Is(RecordsRefusalKey(kNew), "burner_unavailable"));
+  CHECK(Is(IndexerErrorKey(kNew), "burner_unavailable"));
+  CHECK(Is(MachineKey(kNew, false, ""), "burner_indexer_unknown"));
+  CHECK(!SearchDeviceKey(kNew));
+}
+
+// Nothing to say has no words.
+void TestNothingToSay() {
+  CHECK(!AddressCheck(""));
+  CHECK(!AddressResult("", "MAIL_INVALID"));
+  CHECK(!UnsubscribeKey("offered", ""));
+  CHECK(!SpamKey("", 97));
+  CHECK(!UnsubscribeFailureKey(""));
+  CHECK(!PolicyHoldKey(""));
+  CHECK(!IndexerErrorKey(""));
+}
+
+void TestWords() {
+  CHECK(Is(AddressResult("refused", "MAIL_NO_MAILBOX").key, "burner_create_no_mailbox"));
+  CHECK(Is(AddressResult("refused", "another").key, "burner_create_refused"));
+  // a failed change that Undo made is not the change that failed
+  CHECK(Is(NoticeKey("failed", "archive", true), "burner_undo_failed"));
+  CHECK(Is(NoticeKey("failed", "archive", false), "burner_change_failed"));
+  CHECK(Is(NoticeKey("done", "not_spam", false), "burner_done_not_spam"));
+  // the filter's word takes its number only where there is one
+  CHECK(Is(SpamKey("filter", 97), "burner_spam_filter"));
+  CHECK(Is(SpamKey("filter", -1), "burner_spam_filter_plain"));
+  CHECK(Is(ChoiceKey("keep"), "burner_cleanup_keep"));
+  CHECK(Is(ChoiceKey("unsubscribe_block"), "burner_cleanup_both"));
+  CHECK(Is(UnsubscribeWhyKey(""), "burner_cleanup_signed"));
+  CHECK(Is(MachineKey("running", true, ""), "burner_indexer_unreachable"));
+  CHECK(Is(MachineKey("stopped", false, "balance"), "burner_indexer_stopped_balance"));
+  // a record that is right is quiet, one that is not is not
+  CHECK(RecordState("set").shade == Shade::Quiet);
+  CHECK(RecordState("missing").shade == Shade::Caution);
+  // an event may name a state of the record
+  CHECK(Is(RecordEventKey("missing"), "burner_records_missing"));
+
+  const auto [name, line] = PurposeParts("DKIM \xC2\xB7 signs what you send \xC2\xB7 always");
+  CHECK(name == "DKIM" && line == "signs what you send \xC2\xB7 always");
+  CHECK((PurposeParts("DKIM") == std::pair<std::string, std::string>{"DKIM", ""}));
+  CHECK((LinesOf("ns1.ur.xyz\n\n \t\nns2.ur.xyz\n") == Lines{"ns1.ur.xyz", "ns2.ur.xyz"}));
+  CHECK(LinesOf("").empty());
+}
+
+}  // namespace
+
+int main() {
+  TestRoutes();
+  TestTypedText();
+  TestLists();
+  TestUnknownIds();
+  TestNothingToSay();
+  TestWords();
+  std::cout << (gChecks - gFailures) << " of " << gChecks << " checks passed\n";
+  return gFailures == 0 ? 0 : 1;
+}
