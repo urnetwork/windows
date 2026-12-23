@@ -18982,6 +18982,10 @@ como ela deveria ser.</value>
     <value>Esta mudança não pode ser feita deste dispositivo</value>
     <comment>Moving storage: this device may not run the move</comment>
   </data>
+  <data name="storage_move_not_on_phone" xml:space="preserve">
+    <value>Este celular ainda não consegue mover o armazenamento dele. Ele fica neste celular.</value>
+    <comment>Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.</comment>
+  </data>
   <data name="storage_move_now" xml:space="preserve">
     <value>Movendo {}</value>
     <comment>Moving storage: {name} is what is being copied now</comment>

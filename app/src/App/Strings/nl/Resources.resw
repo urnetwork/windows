@@ -18983,6 +18983,10 @@ zoals het hoort te zijn.</value>
     <value>Dit kan niet vanaf dit apparaat worden verplaatst</value>
     <comment>Moving storage: this device may not run the move</comment>
   </data>
+  <data name="storage_move_not_on_phone" xml:space="preserve">
+    <value>Deze telefoon kan zijn opslag nog niet verplaatsen. Die blijft op deze telefoon.</value>
+    <comment>Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.</comment>
+  </data>
   <data name="storage_move_now" xml:space="preserve">
     <value>{} verplaatsen</value>
     <comment>Moving storage: {name} is what is being copied now</comment>

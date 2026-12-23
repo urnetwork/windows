@@ -18983,6 +18983,10 @@ som det borde vara.</value>
     <value>Flytten kan inte göras från den här enheten</value>
     <comment>Moving storage: this device may not run the move</comment>
   </data>
+  <data name="storage_move_not_on_phone" xml:space="preserve">
+    <value>Den här telefonen kan inte flytta sin lagring än. Den stannar på den här telefonen.</value>
+    <comment>Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.</comment>
+  </data>
   <data name="storage_move_now" xml:space="preserve">
     <value>Flyttar {}</value>
     <comment>Moving storage: {name} is what is being copied now</comment>
