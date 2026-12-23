@@ -3262,9 +3262,21 @@
     <value>Inafanya kazi</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. Beside the busy dot: one of the agent's model or tool calls is under way right now.</comment>
   </data>
+  <data name="bridge_address_uncertain" xml:space="preserve">
+    <value>Anwani hii inaweza kuwa ya kifaa kingine.</value>
+    <comment>Bridge (BR2 in DESIGN-UI.md), one endpoint. Two devices may hold the same address.</comment>
+  </data>
   <data name="bridge_all_endpoints" xml:space="preserve">
     <value>Ncha zote za mawasiliano kwenye kifaa hiki</value>
     <comment>Account Bridge endpoint and device controls. All endpoints on this device</comment>
+  </data>
+  <data name="bridge_confirm" xml:space="preserve">
+    <value>Thibitisha milango</value>
+    <comment>Bridge (BR2), this device. The button that confirms the ports shown, so the device starts telling others about them.</comment>
+  </data>
+  <data name="bridge_confirm_ports" xml:space="preserve">
+    <value>Vifaa vingine havioni milango hii hadi uithibitishe.</value>
+    <comment>Bridge (BR2), this device. Title over its ports before the person confirmed them.</comment>
   </data>
   <data name="bridge_destination" xml:space="preserve">
     <value>Lengwa</value>
@@ -3277,6 +3289,18 @@
   <data name="bridge_endpoints" xml:space="preserve">
     <value>Ncha za mawasiliano</value>
     <comment>Account Bridge. View published Bridge entries grouped by endpoint.</comment>
+  </data>
+  <data name="bridge_field_full" xml:space="preserve">
+    <value>Orodha hii imejaa.</value>
+    <comment>Bridge, a public name's sign-in (BR5). Under the field that adds a path or an invited address.</comment>
+  </data>
+  <data name="bridge_field_held" xml:space="preserve">
+    <value>Tayari iko kwenye orodha.</value>
+    <comment>Bridge, a public name's sign-in (BR5). Under the field that adds a path or an invited address.</comment>
+  </data>
+  <data name="bridge_field_invalid" xml:space="preserve">
+    <value>Kagua ulichoandika.</value>
+    <comment>Bridge, a public name's sign-in (BR5). Under the field that adds a path or an invited address: what was typed is neither.</comment>
   </data>
   <data name="bridge_forward" xml:space="preserve">
     <value>Uelekezaji wa bandari</value>
@@ -3330,6 +3354,10 @@
     <value>Kifaa chako kingine</value>
     <comment>Android Account Bridge BR1 ownership label for one of the person's other devices.</comment>
   </data>
+  <data name="bridge_own_only" xml:space="preserve">
+    <value>Vifaa vyako tu ndivyo vimeorodheshwa hapa.</value>
+    <comment>Bridge (BR1). This device holds the lists of the person's own devices, not those of the whole team.</comment>
+  </data>
   <data name="bridge_port_label" xml:space="preserve">
     <value>Lebo ya mlango</value>
     <comment>Account Bridge endpoint and device controls. Port label</comment>
@@ -3358,9 +3386,61 @@
     <value>Maombi ya kufikia ncha hii hayapatikani.</value>
     <comment>Account Bridge endpoint and device controls. Access requests for this endpoint are unavailable.</comment>
   </data>
+  <data name="bridge_rule_add" xml:space="preserve">
+    <value>Ongeza kanuni hii</value>
+    <comment>Bridge, a blocked endpoint (BR4). The button that adds the access rule shown over it, for someone who may edit the rules.</comment>
+  </data>
+  <data name="bridge_rule_added" xml:space="preserve">
+    <value>Kanuni imeongezwa.</value>
+    <comment>Bridge, a blocked endpoint (BR4). After the rule was added.</comment>
+  </data>
   <data name="bridge_rule_coming" xml:space="preserve">
     <value>Uwezo wa kuongeza kanuni hii utapatikana hivi karibuni.</value>
     <comment>Account Bridge endpoint and device controls. Adding this rule is coming soon.</comment>
+  </data>
+  <data name="bridge_rule_none" xml:space="preserve">
+    <value>Hakuna kanuni moja itakayoifungua.</value>
+    <comment>Bridge, a blocked endpoint (BR4). The core found no single access rule to add.</comment>
+  </data>
+  <data name="bridge_rule_title" xml:space="preserve">
+    <value>Kitakachoifungua</value>
+    <comment>Bridge, a blocked endpoint (BR4). Title over the one access rule that would let this device in, and whom else it would let in.</comment>
+  </data>
+  <data name="bridge_rule_unread" xml:space="preserve">
+    <value>Kanuni za ufikiaji hazikuweza kusomwa.</value>
+    <comment>Bridge, a blocked endpoint (BR4). The rule could not be worked out; Retry stands beside it.</comment>
+  </data>
+  <data name="bridge_save_effect" xml:space="preserve">
+    <value>Wageni watatumia kanuni mpya mara moja.</value>
+    <comment>Bridge, a public name's sign-in (BR5). Under the question whether to save.</comment>
+  </data>
+  <data name="bridge_search_devices" xml:space="preserve">
+    <value>Tafuta vifaa</value>
+    <comment>Bridge (BR1). The words in the empty search field over the devices.</comment>
+  </data>
+  <data name="bridge_search_endpoints" xml:space="preserve">
+    <value>Tafuta majina, milango na anwani</value>
+    <comment>Bridge (BR2, BR3). The words in the empty search field over the endpoints.</comment>
+  </data>
+  <data name="bridge_section_forwards" xml:space="preserve">
+    <value>Uelekezaji</value>
+    <comment>Bridge (BR2, BR3). The group of ports a device forwards to somewhere else.</comment>
+  </data>
+  <data name="bridge_section_public" xml:space="preserve">
+    <value>Majina ya umma</value>
+    <comment>Bridge (BR2, BR3). The group of names reachable from the internet.</comment>
+  </data>
+  <data name="bridge_section_routes" xml:space="preserve">
+    <value>Mitandao midogo na vifaa vya karibu</value>
+    <comment>Bridge (BR2, BR3). The group of subnets a device routes, and the devices of its local network.</comment>
+  </data>
+  <data name="bridge_section_services" xml:space="preserve">
+    <value>Huduma</value>
+    <comment>Bridge (BR2, BR3). The group of ports a device listens on.</comment>
+  </data>
+  <data name="bridge_service" xml:space="preserve">
+    <value>Huduma</value>
+    <comment>Bridge (BR2), one endpoint. Label of what it is, such as a port map and the program's own words.</comment>
   </data>
   <data name="bridge_service_type" xml:space="preserve">
     <value>Aina ya huduma ya DNS-SD</value>
@@ -3377,6 +3457,10 @@
   <data name="bridge_visibility_scope" xml:space="preserve">
     <value>Hii hubadilisha ncha ambazo vifaa vingine vinaweza kuona.</value>
     <comment>Account Bridge endpoint and device controls. This changes which endpoints other devices can see.</comment>
+  </data>
+  <data name="bridge_visible" xml:space="preserve">
+    <value>Inaonekana kwa vifaa vingine</value>
+    <comment>Bridge (BR2), this device. The switch of the device or of one port.</comment>
   </data>
   <data name="bridge_visitor_accounts" xml:space="preserve">
     <value>Yeyote mwenye akaunti ya URnetwork</value>
@@ -3417,6 +3501,10 @@
   <data name="bridge_visitor_optional" xml:space="preserve">
     <value>Hiari</value>
     <comment>Android Bridge BR5. Optional</comment>
+  </data>
+  <data name="bridge_visitor_path" xml:space="preserve">
+    <value>Njia, kama /admin</value>
+    <comment>Bridge, a public name's sign-in (BR5). Label of the field that adds a path of the site, such as /admin.</comment>
   </data>
   <data name="bridge_visitor_pays" xml:space="preserve">
     <value>Wageni wanalipia data</value>
@@ -3483,6 +3571,10 @@ kwa njia sahihi</value>
   <data name="burner_address_label" xml:space="preserve">
     <value>Anwani</value>
     <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). The label over the field for the part before the @, and what a screen reader calls it.</comment>
+  </data>
+  <data name="burner_address_receives_until" xml:space="preserve">
+    <value>Inapokea hadi {}</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. Under an old address of it that was replaced: mail still arrives there until the date.</comment>
   </data>
   <data name="burner_all" xml:space="preserve">
     <value>Zote</value>
@@ -3639,6 +3731,10 @@ kwa njia sahihi</value>
   <data name="burner_category_open" xml:space="preserve">
     <value>Fungua kategoria</value>
     <comment>Burner categories (B6 and B8 in DESIGN-UI.md). The label or status reads Open category</comment>
+  </data>
+  <data name="burner_category_open_inbox" xml:space="preserve">
+    <value>Barua pepe zake zote</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. The row that opens all the mail of the category or of a shared group address.</comment>
   </data>
   <data name="burner_category_partial" xml:space="preserve">
     <value>Anwani imeundwa. Jaribu tena kuhifadhi taarifa zake za kuingia.</value>
@@ -4060,6 +4156,10 @@ kwa njia sahihi</value>
     <value>Haipatikani kwenye simu hii</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Beside the row Use Burner to fill passwords on a phone whose Android offers no autofill service.</comment>
   </data>
+  <data name="burner_filter_home" xml:space="preserve">
+    <value>Tafuta kikasha au aina</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The field over a long list on Burner's home (B1 in DESIGN-UI.md): it shows only the inboxes, groups and categories whose name, address or site matches. It does not search messages.</comment>
+  </data>
   <data name="burner_flag" xml:space="preserve">
     <value>Weka bendera</value>
     <comment>One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. In a menu: put a flag on the email, to find it again. A verb.</comment>
@@ -4200,6 +4300,10 @@ kwa njia sahihi</value>
     <value>Kikundi cha faragha</value>
     <comment>Burner groups (B15 and B16 in DESIGN-UI.md). The label or status reads Private group</comment>
   </data>
+  <data name="burner_group_remove_line" xml:space="preserve">
+    <value>Mtu anayeondolewa pia hupoteza ufikiaji wa barua za kikundi.</value>
+    <comment>Burner group (B16 in DESIGN-UI.md). The one line under the question whether to remove a person from a mail group: after it they can no longer read the group's shared inbox.</comment>
+  </data>
   <data name="burner_group_remove_person_accessibility" xml:space="preserve">
     <value>Ondoa %1$s kwenye kikundi</value>
     <comment>TalkBack label for removing the named member from a Burner group (B16 in DESIGN-UI.md). The placeholder is the member's name, address, or ID.</comment>
@@ -4260,6 +4364,10 @@ kwa njia sahihi</value>
     <value>Niarifu</value>
     <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). A row with Coming soon beside it: notifications for the inbox's new mail.</comment>
   </data>
+  <data name="burner_inbox_settings_failed" xml:space="preserve">
+    <value>Kikasha pokezi kimeundwa. Mipangilio yake haikuhifadhiwa.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. New inbox (B9 in DESIGN-UI.md): the new email address was made, but the name the person gave it and whether All inboxes shows it could not be saved. A Retry button under it saves those alone.</comment>
+  </data>
   <data name="burner_inboxes" xml:space="preserve">
     <value>Vikasha pokezi</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The heading over the person's email inboxes.</comment>
@@ -4276,6 +4384,58 @@ kwa njia sahihi</value>
     <value>Kiindeksi kina shughuli</value>
     <comment>Status of a search indexer on Burner’s Indexer status screen (B11 in DESIGN-UI.md). This is the state of a device that can answer search requests.</comment>
   </data>
+  <data name="burner_indexer_commitment" xml:space="preserve">
+    <value>{} tayari imetengwa kwa ajili yake. Hili halibadilishi hilo.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Before the person changes its keeper: the amount of money already set aside for it stays as it is.</comment>
+  </data>
+  <data name="burner_indexer_delete" xml:space="preserve">
+    <value>Futa kiindeksi</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The menu action that deletes it, the title of the question before it, and its button.</comment>
+  </data>
+  <data name="burner_indexer_delete_line" xml:space="preserve">
+    <value>Kitasimama, na jina na mipangilio yake itafutwa. Hili haliwezi kutenduliwa.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before it is deleted.</comment>
+  </data>
+  <data name="burner_indexer_disclosure" xml:space="preserve">
+    <value>Kwanza soma na ukubali taarifa ya mtoa huduma huyu kwenye Mipangilio.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Why it cannot be given this member's mailbox yet: the company that rents the machine has a notice about what it could see, which the person reads and accepts first, in Settings.</comment>
+  </data>
+  <data name="burner_indexer_keeper" xml:space="preserve">
+    <value>Mlinzi</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The name of the setting for its keeper: the person's own always-on device that starts it again after its machine is lost. Shown beside that device's name, and as the title of the choice.</comment>
+  </data>
+  <data name="burner_indexer_keeper_line" xml:space="preserve">
+    <value>Kifaa chako kinachowashwa kila wakati ambacho huwasha tena kiindeksi hiki mashine yake ikipotea.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Explains the keeper, the person's own device that starts it again.</comment>
+  </data>
+  <data name="burner_indexer_keeper_refused" xml:space="preserve">
+    <value>Kifaa hicho hakiwezi kuwa mlinzi.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. After the person chose a keeper: that device may not be one.</comment>
+  </data>
+  <data name="burner_indexer_lost" xml:space="preserve">
+    <value>Kimesimamishwa: mashine yake imepotea</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it stopped because the rented machine failed or disappeared.</comment>
+  </data>
+  <data name="burner_indexer_mail_allow" xml:space="preserve">
+    <value>Kiruhusu kisome barua pepe zako</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The menu action that gives it this member's mailbox, and the title of the question before it.</comment>
+  </data>
+  <data name="burner_indexer_mail_allow_line" xml:space="preserve">
+    <value>Kisha kitaweza kusoma na kutafuta kila kitu kwenye kisanduku chako, sasa na baadaye.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before this member's mailbox is given to it: what it can do then.</comment>
+  </data>
+  <data name="burner_indexer_mail_stop" xml:space="preserve">
+    <value>Kizuie kusoma barua pepe zako</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The menu action that takes this member's mailbox away from it, the title of the question before it, and its button.</comment>
+  </data>
+  <data name="burner_indexer_mail_stop_line" xml:space="preserve">
+    <value>Hakitaweza tena kufungua au kutafuta kwenye kisanduku chako.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before this member's mailbox is taken away from it: what it can no longer do.</comment>
+  </data>
+  <data name="burner_indexer_move" xml:space="preserve">
+    <value>Hamisha barua pepe zako kwenda kifaa kingine</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. The row that starts moving the network's mail from the device that has it to another one the person picks.</comment>
+  </data>
   <data name="burner_indexer_not_set_up" xml:space="preserve">
     <value>Hakuna kiindeksi cha barua pepe kilichowekwa</value>
     <comment>A status title on Burner home (B1 in DESIGN-UI.md). The network's Inbox Status explicitly confirms that no mail indexer is configured. It says nothing about whether a device can receive mail. The title appears above any role-specific setup guidance.</comment>
@@ -4283,6 +4443,34 @@ kwa njia sahihi</value>
   <data name="burner_indexer_online" xml:space="preserve">
     <value>Kiindeksi kipo mtandaoni</value>
     <comment>Status of a search indexer on Burner’s Indexer status screen (B11 in DESIGN-UI.md). This is the state of a device that can answer search requests.</comment>
+  </data>
+  <data name="burner_indexer_pending" xml:space="preserve">
+    <value>Imekamilika hapa. Kifaa kingine bado kinapaswa kufuata.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. After a change to it was accepted: another device of the person's network still has to do its part, which may take a while.</comment>
+  </data>
+  <data name="burner_indexer_problem" xml:space="preserve">
+    <value>Hakiwezi kupokea barua pepe kwa sasa.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. A warning on its page: the device that should receive mail cannot.</comment>
+  </data>
+  <data name="burner_indexer_receives" xml:space="preserve">
+    <value>Hupokea barua pepe za {}</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. On its page: the domains it receives mail for, separated by commas.</comment>
+  </data>
+  <data name="burner_indexer_reserve" xml:space="preserve">
+    <value>Tenga kila mwezi</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. A switch: its cost for the next 30 days is set aside from the balance each time a month begins.</comment>
+  </data>
+  <data name="burner_indexer_reserve_line" xml:space="preserve">
+    <value>Hutengwa kutoka salio lako kwa kiindeksi hiki pekee. Kikisimama mapema, salio linarudi.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Under the switch that sets its cost for a month aside from the balance.</comment>
+  </data>
+  <data name="burner_indexer_reserved" xml:space="preserve">
+    <value>Imetengwa hadi {}</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The month that was set aside for it from the network's balance ends on this date.</comment>
+  </data>
+  <data name="burner_indexer_running" xml:space="preserve">
+    <value>Kinafanya kazi</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it is on.</comment>
   </data>
   <data name="burner_indexer_set_up" xml:space="preserve">
     <value>Weka</value>
@@ -4292,6 +4480,30 @@ kwa njia sahihi</value>
     <value>Kiindeksi kimewekwa</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Its line about the indexer, an always-on device (a computer, a NAS, a cloud machine) that receives the network's mail while the app is closed. One is set up, and how it is doing is not known.</comment>
   </data>
+  <data name="burner_indexer_stop" xml:space="preserve">
+    <value>Simamisha kiindeksi</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The menu action that stops it, the title of the question before it, and its button.</comment>
+  </data>
+  <data name="burner_indexer_stop_line" xml:space="preserve">
+    <value>Kikiwa kimesimamishwa, hakipokei barua pepe wala kujibu utafutaji.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before it is stopped: what stops with it.</comment>
+  </data>
+  <data name="burner_indexer_stopped" xml:space="preserve">
+    <value>Kimesimamishwa</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: a person stopped it.</comment>
+  </data>
+  <data name="burner_indexer_stopped_balance" xml:space="preserve">
+    <value>Kimesimamishwa: salio limeisha</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it stopped because the network's prepaid balance, which pays for it, was used up.</comment>
+  </data>
+  <data name="burner_indexer_stopping" xml:space="preserve">
+    <value>Kinasimama…</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it is being stopped.</comment>
+  </data>
+  <data name="burner_indexer_unfunded" xml:space="preserve">
+    <value>Salio halitoshi kwa siku 30 zijazo.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. After the person turned on setting a month aside: the balance is too small. Beside it, a button adds credit.</comment>
+  </data>
   <data name="burner_indexer_unknown" xml:space="preserve">
     <value>Imeshindikana kuangalia kama kuna kiindeksi</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Its line about the indexer, an always-on device (a computer, a NAS, a cloud machine) that receives the network's mail while the app is closed. The app could not find out whether there is one.</comment>
@@ -4299,6 +4511,10 @@ kwa njia sahihi</value>
   <data name="burner_indexer_unreachable" xml:space="preserve">
     <value>Kiindeksi hakifikiki</value>
     <comment>Status of a search indexer on Burner’s Indexer status screen (B11 in DESIGN-UI.md). This is the state of a device that can answer search requests.</comment>
+  </data>
+  <data name="burner_indexer_why" xml:space="preserve">
+    <value>Kiindeksi hupokea barua pepe zako na kuzitafuta wakati vifaa vyako vimezimwa.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. On the page that sets one up: the one sentence that says why.</comment>
   </data>
   <data name="burner_inside" xml:space="preserve">
     <value>Ndani ya mtandao wako</value>
@@ -4339,6 +4555,14 @@ kwa njia sahihi</value>
   <data name="burner_link_title" xml:space="preserve">
     <value>Ufungue kiungo hiki?</value>
     <comment>One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A question, after the person tapped a web address in an email. The address follows.</comment>
+  </data>
+  <data name="burner_live_from" xml:space="preserve">
+    <value>Moja kwa moja kutoka {}</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The quiet line over the person's mail (B1 in DESIGN-UI.md) when this device reads it now, live, from the computer that receives it. The placeholder is that computer's name.</comment>
+  </data>
+  <data name="burner_login_mail_from" xml:space="preserve">
+    <value>Nani ametuma barua pepe</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. The menu action of a login, and the title of the sheet it opens, which lists who has sent mail to that login's address.</comment>
   </data>
   <data name="burner_logins_failed" xml:space="preserve">
     <value>Imeshindikana kusoma maelezo yako ya kuingia.</value>
@@ -4544,6 +4768,18 @@ kwa njia sahihi</value>
     <value>Kwa sasa haiwezekani kujua kilichoupata.</value>
     <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The email went, and what became of it could not be read. Beside it is a Try again button.</comment>
   </data>
+  <data name="burner_password_capitals" xml:space="preserve">
+    <value>Herufi kubwa</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Capital letters.</comment>
+  </data>
+  <data name="burner_password_numbers" xml:space="preserve">
+    <value>Nambari</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Digits.</comment>
+  </data>
+  <data name="burner_password_symbols" xml:space="preserve">
+    <value>Alama</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Punctuation and signs.</comment>
+  </data>
   <data name="burner_paused" xml:space="preserve">
     <value>Imesitishwa</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one throwaway email address made for one use, with the logins of the sites that use it. A tag on one whose address is paused, so it receives nothing for now.</comment>
@@ -4663,6 +4899,10 @@ kwa njia sahihi</value>
   <data name="burner_records_approve" xml:space="preserve">
     <value>Imarisha kwa idhini yangu</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
+  </data>
+  <data name="burner_records_changed" xml:space="preserve">
+    <value>Hii imebadilika tangu ulipoifungua. Iangalie tena.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. After the person confirmed a change that they had been shown, such as a mail setting or a stop: what it would change is no longer what they saw, so nothing was done and they look at it again.</comment>
   </data>
   <data name="burner_records_check" xml:space="preserve">
     <value>Kagua sasa</value>
@@ -4912,6 +5152,42 @@ kwa njia sahihi</value>
     <value>Jibu</value>
     <comment>One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A button: answer the email. Also the title of the screen it will open.</comment>
   </data>
+  <data name="burner_reply_from_category" xml:space="preserve">
+    <value>Bado huwezi kujibu kutoka anwani ya aina. Jibu kutoka anwani nyingine litaionyesha kwa mtumaji.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. In place of the reply form for a message that arrived at a category's address: the app cannot send from there yet, and an answer from another address would give that address to the sender.</comment>
+  </data>
+  <data name="burner_rotate_address_line" xml:space="preserve">
+    <value>Anwani ya zamani itaendelea kupokea kwa siku 30. Barua pepe zilizopo zitabaki.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. Before the person replaces a category's address with a new one: what happens to the old address.</comment>
+  </data>
+  <data name="burner_rotate_another" xml:space="preserve">
+    <value>Nenosiri lingine</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Under a suggested new password: makes another random one in its place.</comment>
+  </data>
+  <data name="burner_rotate_password_line" xml:space="preserve">
+    <value>Nenosiri la zamani litawekwa kwenye maelezo ya {} pamoja na tarehe ya leo.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Before the person replaces a login's password: the old one is written into the login's own notes. The placeholder is the login's name.</comment>
+  </data>
+  <data name="burner_rotate_password_note" xml:space="preserve">
+    <value>Nenosiri la zamani, lililobadilishwa {}:</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Written into a login's notes, on a line of its own just before the password that was replaced on that date.</comment>
+  </data>
+  <data name="burner_rotate_password_update" xml:space="preserve">
+    <value>Limehifadhiwa. Sasa libadilishe kwenye {}.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. After a login's new password was saved here: the site itself still has the old one, so the person changes it there. The placeholder is the login's name.</comment>
+  </data>
+  <data name="burner_rotate_stop_now" xml:space="preserve">
+    <value>Simamisha anwani ya zamani sasa</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. A switch, off at first, while the person replaces a category's address: the old address stops receiving at once.</comment>
+  </data>
+  <data name="burner_rotate_update_site" xml:space="preserve">
+    <value>Badilisha anwani yako kwenye tovuti hii</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. On a login whose category has a new address: the site still has the old one.</comment>
+  </data>
+  <data name="burner_rotate_update_sites" xml:space="preserve">
+    <value>Badilisha anwani yako kwenye tovuti hizi</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. After a category's address was replaced, over the list of the sites that still have the old one.</comment>
+  </data>
   <data name="burner_search_all" xml:space="preserve">
     <value>Tafuta katika vikasha vyote</value>
     <comment>A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The search row over All inboxes. A tap opens search.</comment>
@@ -5043,6 +5319,14 @@ kwa njia sahihi</value>
   <data name="burner_send_again" xml:space="preserve">
     <value>Tuma tena</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The button that sends an email once more: after another device approved it, or after a try that may not have worked.</comment>
+  </data>
+  <data name="burner_send_when_approved" xml:space="preserve">
+    <value>Tuma ikiidhinishwa</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The name of a switch, off at first, kept on this device: in the menu of the page that writes an email (B12 in DESIGN-UI.md), and beside the button that makes an email address (B2 and B9). Some emails need the person's yes on another device first. With the switch on, that yes sends the email at once; off, the person presses Send again after it.</comment>
+  </data>
+  <data name="burner_send_when_approved_address" xml:space="preserve">
+    <value>Hii pia huunda anwani mara tu unapoiidhinisha.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Beside the button that makes an email address (B2 and B9 in DESIGN-UI.md), under the switch Send when approved (burner_send_when_approved): what the same switch does for a new address. With it on, the person's yes on another device makes the address at once.</comment>
   </data>
   <data name="burner_sent_from" xml:space="preserve">
     <value>kutoka {}</value>
@@ -5179,6 +5463,10 @@ kwa njia sahihi</value>
   <data name="burner_waiting" xml:space="preserve">
     <value>Inasubiri idhini kwenye kifaa kingine</value>
     <comment>The Burner tab before the person has an email address of their own (B2 in DESIGN-UI.md): a card that asks them to make one. Making the address needs a yes on another of the person's devices. Nothing was made yet. Also in the bar at the foot after the person changed an email, where that change needs the yes. And under an email the person wants to send, and beside it in the Outbox, where sending needs the yes: nothing was sent yet.</comment>
+  </data>
+  <data name="burner_waiting_address_line" xml:space="preserve">
+    <value>Anwani bado haijaundwa. Baada ya kuiidhinisha kule, jaribu tena.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Making a personal email address (B2 and B9 in DESIGN-UI.md). Under the words Waiting for approval on another device (burner_waiting): the address was not made, and it is made only when the person presses the button again after they approved it there.</comment>
   </data>
   <data name="burner_waiting_line" xml:space="preserve">
     <value>Hakuna kilichotumwa bado. Ukishaidhinisha huko, tuma tena.</value>
@@ -5604,6 +5892,10 @@ kwa njia sahihi</value>
     <value>Mshirika</value>
     <comment>A label displayed next to a companion contract.</comment>
   </data>
+  <data name="compute_activity_unread" xml:space="preserve">
+    <value>Malipo hayakuweza kusomwa.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md): in place of the list of single charges, which couldn't be read. A Retry button is beside it.</comment>
+  </data>
   <data name="compute_add_credit" xml:space="preserve">
     <value>Ongeza salio</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button, and the title of the sheet it opens: buy credit for the balance.</comment>
@@ -5676,6 +5968,14 @@ kwa njia sahihi</value>
     <value>Washa</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the auto-renew sheet while auto-renew is off: turn it on at these amounts.</comment>
   </data>
+  <data name="compute_balance_as_of" xml:space="preserve">
+    <value>Salio kufikia {}</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md): over figures kept from an earlier read, because there is no connection. {time} is the date and time they were read.</comment>
+  </data>
+  <data name="compute_balance_unread" xml:space="preserve">
+    <value>Salio halikuweza kusomwa.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md): in place of the balance, which couldn't be read. A Retry button is beside it.</comment>
+  </data>
   <data name="compute_breakdown_empty" xml:space="preserve">
     <value>Hakuna cha kuonyesha.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a breakdown heading with no rows in the window.</comment>
@@ -5699,6 +5999,14 @@ kwa njia sahihi</value>
   <data name="compute_by_service" xml:space="preserve">
     <value>Kwa huduma</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A heading: the spend split by service.</comment>
+  </data>
+  <data name="compute_charge_asked" xml:space="preserve">
+    <value>Iliyoombwa ni {}</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md): beside a charge for a model's answer, where another model answered than the one that was asked. {model} is the asked model's name.</comment>
+  </data>
+  <data name="compute_charge_overrun" xml:space="preserve">
+    <value>{} zaidi ya kiasi kilichohifadhiwa</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md): beside a charge that came to more than was reserved for it. {amount} is money, such as $0.0021.</comment>
   </data>
   <data name="compute_chart_day" xml:space="preserve">
     <value>{0}: {1}</value>
@@ -5724,9 +6032,21 @@ kwa njia sahihi</value>
     <value>Washa kujaza kiotomatiki kwa ununuzi huu</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A switch on the Add credit sheet: the purchase also turns on auto-renew.</comment>
   </data>
+  <data name="compute_cloud_checked" xml:space="preserve">
+    <value>Vifaa vyako hukagua kila kitu inachowasha.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the price of the person's own Google Cloud account: what their devices can verify about the machine it would run.</comment>
+  </data>
+  <data name="compute_cloud_partly_checked" xml:space="preserve">
+    <value>Vifaa vyako hukagua ripoti ya chipu yake na programu dhibiti. Google hudhamini mengine yote inayowasha.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the price of the person's own Google Cloud account: which part of the machine their devices can verify, and which part Google vouches for.</comment>
+  </data>
   <data name="compute_cloud_price_unavailable" xml:space="preserve">
     <value>Bei za huduma zako za wingu zilizounganishwa hazipatikani.</value>
     <comment>The verified prices for a person's connected cloud accounts cannot be displayed. This does not block opening the cloud setup wizard.</comment>
+  </data>
+  <data name="compute_credits_lowered" xml:space="preserve">
+    <value>Sarafu hii hulipa hadi {} kwa wakati mmoja.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a coin was chosen to pay for credit with, and the amount was lowered to the most a coin may pay at once.</comment>
   </data>
   <data name="compute_held" xml:space="preserve">
     <value>Kimezuiliwa kwa kazi inayoendelea</value>
@@ -5756,6 +6076,58 @@ kwa njia sahihi</value>
     <value>Modeli za ndani bure · modeli {} za mbali</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the inference service: models on the phone cost nothing, and {count} models run by providers were charged in the window.</comment>
   </data>
+  <data name="compute_launch_changed" xml:space="preserve">
+    <value>Masharti ya muuzaji yamebadilika. Yakague, kisha uendelee.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) was stopped because the seller's terms are not those shown before.</comment>
+  </data>
+  <data name="compute_launch_failed" xml:space="preserve">
+    <value>Haikukamilika. Kagua mazingira yako salama, kisha ujaribu tena.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) didn't go through, and it isn't certain that nothing started.</comment>
+  </data>
+  <data name="compute_launch_machine" xml:space="preserve">
+    <value>Mashine</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of an enclave's machine size, such as cpu-1.</comment>
+  </data>
+  <data name="compute_launch_name" xml:space="preserve">
+    <value>Jina la mazingira salama</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of the field with an enclave's (a private server's) name.</comment>
+  </data>
+  <data name="compute_launch_name_needed" xml:space="preserve">
+    <value>Yape kwanza mazingira salama jina.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
+  </data>
+  <data name="compute_launch_no_sellers" xml:space="preserve">
+    <value>Hakuna muuzaji anayetoa mashine hii kwa sasa.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: no seller offers a machine of the chosen size now.</comment>
+  </data>
+  <data name="compute_launch_price" xml:space="preserve">
+    <value>Bei</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of an enclave's price an hour.</comment>
+  </data>
+  <data name="compute_launch_read_first" xml:space="preserve">
+    <value>Soma kwanza maandishi yaliyo hapo juu.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why the button is off: the disclosure above it has to be read first.</comment>
+  </data>
+  <data name="compute_launch_reserve" xml:space="preserve">
+    <value>Hifadhi nafasi ya mwezi huu</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a switch that sets the next 30 days' cost of an enclave aside from the balance.</comment>
+  </data>
+  <data name="compute_launch_seller" xml:space="preserve">
+    <value>Chagua muuzaji kwanza.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: no seller is chosen yet.</comment>
+  </data>
+  <data name="compute_launch_sellers" xml:space="preserve">
+    <value>Muuzaji</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title over the sellers of machines to choose from, and the label of the chosen seller.</comment>
+  </data>
+  <data name="compute_launch_started" xml:space="preserve">
+    <value>{} inaanza.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: an enclave was started. {name} is its name.</comment>
+  </data>
+  <data name="compute_launch_unread" xml:space="preserve">
+    <value>Bei za wauzaji hazikuweza kusomwa.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the prices of the sellers of machines couldn't be read.</comment>
+  </data>
   <data name="compute_local_wait_saving" xml:space="preserve">
     <value>Akiba ya kusubiri kwenye kifaa hiki</value>
     <comment>Cloud region costs and local compute savings on the device. AP is the platform assurance label.</comment>
@@ -5780,6 +6152,14 @@ kwa njia sahihi</value>
     <value>Mpango wa kila mwezi: {} kwa mwezi</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the auto-renew switch: the monthly plan is on; {amount} is a dollar amount such as "$25.00".</comment>
   </data>
+  <data name="compute_monthly_stripe" xml:space="preserve">
+    <value>Hulipwa kwa kadi kwenye ur.io: ibadilishe au uikomeshe huko.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan was bought by card on the website ur.io, and is changed or ended there.</comment>
+  </data>
+  <data name="compute_next_spent" xml:space="preserve">
+    <value>Umetumia vitengo {0} vya ukokotoaji vya mwezi huu. {1} ina {2} kila mwezi.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the month's compute credits are used up. {now} is their number, {plan} is the next larger plan's name, such as Compute Pro, and {next} is how many credits it has.</comment>
+  </data>
   <data name="compute_no_charge" xml:space="preserve">
     <value>Kupakua kurasa za wavuti, kalenda na huduma zilizounganishwa: bila malipo.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the services: what agents do that costs nothing.</comment>
@@ -5796,9 +6176,141 @@ kwa njia sahihi</value>
     <value>Hakuna kinachouzwa kwa sasa.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. On the Add credit sheet when nothing is offered.</comment>
   </data>
+  <data name="compute_pay_added" xml:space="preserve">
+    <value>Imelipwa. Salio la {} limeongezwa.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a payment for credit finished. {amount} is money, such as $25.</comment>
+  </data>
+  <data name="compute_pay_adding" xml:space="preserve">
+    <value>Imelipwa. Kuiongeza kunaweza kuchukua dakika chache.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment was taken, and what was bought is not in the balance yet.</comment>
+  </data>
+  <data name="compute_pay_daily_limit" xml:space="preserve">
+    <value>Mtandao huu hauwezi kuongeza salio zaidi leo. Jaribu tena kesho.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the network reached the most credit it may buy in a day.</comment>
+  </data>
+  <data name="compute_pay_failed" xml:space="preserve">
+    <value>Huduma ya malipo haikujibu. Jaribu tena.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the payment service gave no usable answer.</comment>
+  </data>
+  <data name="compute_pay_guest" xml:space="preserve">
+    <value>Ongeza njia ya kuingia ili uweze kurudi kwa unachonunua.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: to a guest, a network made without an account, beside the button that buys: pressing it asks for a way to sign in first, and the same payment then goes on by itself.</comment>
+  </data>
+  <data name="compute_pay_guest_unknown" xml:space="preserve">
+    <value>Hatukuweza kukagua jinsi unavyoingia. Jaribu tena.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: whether the network has a way to sign in couldn't be read.</comment>
+  </data>
+  <data name="compute_pay_in_browser" xml:space="preserve">
+    <value>Maliza kulipa kwenye kivinjari chako. Hapa patasasishwa utakaporudi.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment page is open in the browser.</comment>
+  </data>
+  <data name="compute_pay_no_browser" xml:space="preserve">
+    <value>Hakuna kivinjari kilichofunguka. Nakili kiungo na ulipe kwenye kifaa chochote.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment page couldn't be opened. A button under it copies its link.</comment>
+  </data>
+  <data name="compute_pay_not_charged" xml:space="preserve">
+    <value>Hakuna kilichotozwa.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the first words after a payment that took no money.</comment>
+  </data>
+  <data name="compute_pay_offer_changed" xml:space="preserve">
+    <value>Bei au mpango umebadilika. Ukague, kisha uendelee.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the price or the plan is not the one that was shown. The new one is shown now.</comment>
+  </data>
+  <data name="compute_pay_offline" xml:space="preserve">
+    <value>Hauko mtandaoni. Unganisha, kisha ujaribu tena.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the device has no connection.</comment>
+  </data>
+  <data name="compute_pay_on" xml:space="preserve">
+    <value>{} inatumika.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan that was bought is in force. {plan} is its name, such as Compute Pro.</comment>
+  </data>
+  <data name="compute_pay_open_page" xml:space="preserve">
+    <value>Fungua ukurasa wa malipo</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a button that opens the payment page in the browser again.</comment>
+  </data>
+  <data name="compute_pay_paid_not_accepted" xml:space="preserve">
+    <value>Imelipwa, lakini risiti ya duka haikukubaliwa. Wasiliana na usaidizi ili kutatua.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the store took the payment, and its receipt was refused by the server.</comment>
+  </data>
+  <data name="compute_pay_paid_other_network" xml:space="preserve">
+    <value>Imelipwa. Ununuzi huu ni wa mtandao mwingine, nao utaupokea.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the store took the payment, and the purchase was made for another network, which it is added to.</comment>
+  </data>
+  <data name="compute_pay_store_busy" xml:space="preserve">
+    <value>Duka bado linakamilisha ununuzi wa awali. Jaribu tena utakapokamilika.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the app store has an earlier purchase that isn't finished.</comment>
+  </data>
+  <data name="compute_pay_store_failed" xml:space="preserve">
+    <value>Duka halikujibu. Jaribu tena.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the app store (Google Play or the App Store) gave no answer.</comment>
+  </data>
+  <data name="compute_pay_store_missing" xml:space="preserve">
+    <value>Duka halitoi mpango huu kwa akaunti yako.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store doesn't have the plan for the signed-in store account, for example in this country.</comment>
+  </data>
+  <data name="compute_pay_store_other_account" xml:space="preserve">
+    <value>Mpango wako ulinunuliwa kwa akaunti nyingine ya duka. Badili hadi akaunti hiyo dukani ili kuubadilisha.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan in force was bought with another Google or Apple account.</comment>
+  </data>
+  <data name="compute_pay_store_other_network" xml:space="preserve">
+    <value>Akaunti hii ya duka tayari inalipia mpango wa mtandao mwingine. Badili akaunti ya duka, au ukomeshe mpango huo kwanza.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the Google or Apple account already pays for a plan of another network.</comment>
+  </data>
+  <data name="compute_pay_store_two" xml:space="preserve">
+    <value>Akaunti hii ya duka inalipia mipango miwili ya mtandao huu. Komesha mmoja dukani, kisha uendelee.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the Google or Apple account pays for two plans of the same network.</comment>
+  </data>
+  <data name="compute_pay_unknown" xml:space="preserve">
+    <value>Bado hatujui kama ulitozwa. Kama ulitozwa, itaonekana hapa yenyewe, kwa hivyo subiri kabla ya kulipa tena.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the answer to a payment was lost, so it isn't known whether money was taken.</comment>
+  </data>
+  <data name="compute_pay_waiting_store" xml:space="preserve">
+    <value>Duka bado linakamilisha ununuzi huu. Utaonekana hapa utakapokamilika, kwa hivyo usinunue tena.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store hasn't finished the purchase, for example because a parent must approve it.</comment>
+  </data>
   <data name="compute_per_month" xml:space="preserve">
     <value>{} kwa mwezi</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the Add credit sheet: a monthly plan of {amount}, a dollar amount such as "$25.00".</comment>
+  </data>
+  <data name="compute_plan_change_there" xml:space="preserve">
+    <value>Mpango wako unalipiwa mahali pengine, kwa hivyo ubadilishe huko.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan is billed by another store than this device buys in.</comment>
+  </data>
+  <data name="compute_plan_kept" xml:space="preserve">
+    <value>Imetengwa ili kuihifadhi</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of the credits set aside to keep stored files for 30 days.</comment>
+  </data>
+  <data name="compute_plan_larger_only" xml:space="preserve">
+    <value>Ni mpango mkubwa zaidi pekee unaoweza kuanza sasa.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a smaller plan than the one in force can't be started now.</comment>
+  </data>
+  <data name="compute_plan_month" xml:space="preserve">
+    <value>Gharama kwa mwezi</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of what storing files costs a month.</comment>
+  </data>
+  <data name="compute_plan_not_here" xml:space="preserve">
+    <value>Mpango huu hauuzwi kwenye kifaa hiki.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: this version of the app has no way to sell the plan.</comment>
+  </data>
+  <data name="compute_plan_test_build" xml:space="preserve">
+    <value>Toleo hili la majaribio haliwezi kuuza mipango.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a store's test version of the app sells nothing.</comment>
+  </data>
+  <data name="compute_plan_yours" xml:space="preserve">
+    <value>Mpango wako</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the plan that the network has now.</comment>
+  </data>
+  <data name="compute_plan_yours_already" xml:space="preserve">
+    <value>Tayari una mpango huu.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why the button is off: the chosen plan is in force.</comment>
+  </data>
+  <data name="compute_plans_failed" xml:space="preserve">
+    <value>Mipango haikuweza kusomwa.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the list of plans couldn't be read. A Retry button is beside it.</comment>
+  </data>
+  <data name="compute_plans_title" xml:space="preserve">
+    <value>Mipango ya ukokotoaji</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title of the sheet with the compute plans.</comment>
   </data>
   <data name="compute_promo" xml:space="preserve">
     <value>Salio la promosheni (si kwa utafutaji wa wavuti)</value>
@@ -5856,6 +6368,42 @@ kwa njia sahihi</value>
     <value>baada ya {} kurejeshwa</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a spend amount: it already has {amount} (as "$1.20") of refunds taken off.</comment>
   </data>
+  <data name="compute_request_body" xml:space="preserve">
+    <value>Wamiliki na wasimamizi wa malipo wa mtandao wako ndio huamua kuhusu ukokotoaji. Wanaona jina lako, kinachouhitaji na mpango.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: for a member who may not buy: who decides, and what they are shown of the request.</comment>
+  </data>
+  <data name="compute_request_failed" xml:space="preserve">
+    <value>Ombi halikutumwa. Jaribu tena.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: asking the network's admins for a plan failed.</comment>
+  </data>
+  <data name="compute_request_from" xml:space="preserve">
+    <value>{0} anaomba {1}</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: in an admin's list of requests. {name} is a member's name, {plan} a plan's name, such as Compute Mini.</comment>
+  </data>
+  <data name="compute_request_from_member" xml:space="preserve">
+    <value>Mwanachama anaomba {}</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: in an admin's list of requests, from a member whose name isn't known. {plan} is a plan's name, such as Compute Mini.</comment>
+  </data>
+  <data name="compute_request_send" xml:space="preserve">
+    <value>Tuma ombi</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a button that asks the network's admins for a plan.</comment>
+  </data>
+  <data name="compute_request_sent" xml:space="preserve">
+    <value>Limetumwa kwa Wamiliki na wasimamizi wa malipo wa mtandao wako.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: asking the network's admins for a plan was sent.</comment>
+  </data>
+  <data name="compute_reserve_failed" xml:space="preserve">
+    <value>Badiliko halikuhifadhiwa. Jaribu tena.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md): under an enclave (a private server): turning on or off that its next 30 days are set aside didn't go through.</comment>
+  </data>
+  <data name="compute_reserve_needs" xml:space="preserve">
+    <value>Zinahitajika {} zaidi kwa siku 30 zijazo.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md): under an enclave (a private server) whose next 30 days can't be set aside. {amount} is the money missing from the balance, such as $4.32.</comment>
+  </data>
+  <data name="compute_reserved" xml:space="preserve">
+    <value>Zilizotengwa</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md): the title over what is set aside from the balance for enclaves (private servers) and stored files.</comment>
+  </data>
   <data name="compute_sales_closed" xml:space="preserve">
     <value>Salio halipo kwa mauzo kwa sasa.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Where no credit is offered for sale now.</comment>
@@ -5896,6 +6444,14 @@ kwa njia sahihi</value>
     <value>utafutaji {}</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the web search service: how many searches were charged in the window.</comment>
   </data>
+  <data name="compute_sellers_more" xml:space="preserve">
+    <value>Onyesha wauzaji zaidi</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a button under a long list of sellers of machines.</comment>
+  </data>
+  <data name="compute_sellers_search" xml:space="preserve">
+    <value>Tafuta wauzaji</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of a search field over the sellers of machines.</comment>
+  </data>
   <data name="compute_service_adjustments" xml:space="preserve">
     <value>Marekebisho</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: corrections support made to the balance.</comment>
@@ -5919,6 +6475,10 @@ kwa njia sahihi</value>
   <data name="compute_since" xml:space="preserve">
     <value>Tangu {}</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the all-time total: the day of the network's first charge, {day} (the phone's words for a date).</comment>
+  </data>
+  <data name="compute_spend_unread" xml:space="preserve">
+    <value>Matumizi hayakuweza kusomwa.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md): in place of the month's spending, which couldn't be read. A Retry button is beside it.</comment>
   </data>
   <data name="compute_spent" xml:space="preserve">
     <value>{} zimetumika</value>
@@ -6292,6 +6852,10 @@ kwa njia sahihi</value>
     <value>{0} za data iliyolipiwa katika {1}</value>
     <comment>Account Connected apps (A5): the paid data this site used in the reported UTC month. {bytes} is a formatted size including its unit, and {month} is a localized month and year.</comment>
   </data>
+  <data name="connected_apps_paying" xml:space="preserve">
+    <value>Hulipiwa kutoka salio lako la data</value>
+    <comment>Connected apps (A5). The group of sites whose traffic the person's data balance pays for.</comment>
+  </data>
   <data name="connected_apps_revoke" xml:space="preserve">
     <value>Batilisha malipo ya data</value>
     <comment>Android Connected apps A5. Revoke data payment</comment>
@@ -6299,6 +6863,14 @@ kwa njia sahihi</value>
   <data name="connected_apps_revoke_effect" xml:space="preserve">
     <value>Sitisha idhini hii ya malipo na uache taarifa za kuingia zilizohifadhiwa kwa tovuti hii.</value>
     <comment>Android Connected apps A5. Stop this payment authorization and keep the saved sign-in for this site.</comment>
+  </data>
+  <data name="connected_apps_search" xml:space="preserve">
+    <value>Tafuta tovuti</value>
+    <comment>Connected apps (A5). The words in the empty search field.</comment>
+  </data>
+  <data name="connected_apps_sign_in_only" xml:space="preserve">
+    <value>Kuingia tu</value>
+    <comment>Connected apps (A5). The group of sites the person signed in to that charge nothing.</comment>
   </data>
   <data name="connected_apps_unconfirmed" xml:space="preserve">
     <value>Imeshindikana kuthibitisha mabadiliko</value>
@@ -8423,6 +8995,10 @@ kwa njia sahihi</value>
   <data name="disable_ignore_battery_settings_hint" xml:space="preserve">
     <value>Ili kuzima hili, gusa swichi ili kufungua orodha ya uboreshaji wa betri ya Android, badilisha kichujio kiwe "Programu zote", kisha uchague URnetwork na "Boresha".</value>
     <comment>Hint under the Ignore battery optimizations row in builds that can ask for the exemption directly. Once the exemption is on, tapping the row opens Android's system battery optimization list, which by default shows only apps that are not optimized; the quoted labels are Android's own labels for the list filter and the per-app choice.</comment>
+  </data>
+  <data name="disclosures_title" xml:space="preserve">
+    <value>Taarifa</value>
+    <comment>Settings: the page of what each service can see, for the person and for their network</comment>
   </data>
   <data name="disconnect" xml:space="preserve">
     <value>Tenganisha</value>
@@ -11008,6 +11584,10 @@ kutumia ili kuthibitisha utambulisho wako.</value>
     <value>Mabadiliko hayakuhifadhiwa. Jaribu tena.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a change to the default model, TEE only or the allowed models didn't take.</comment>
   </data>
+  <data name="models_changed" xml:space="preserve">
+    <value>Modeli hii imebadilika. Iangalie na uchague tena.</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: after a press that was not carried out, because what the model costs or where it runs had changed since it was shown.</comment>
+  </data>
   <data name="models_default" xml:space="preserve">
     <value>Chaguo-msingi</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A small label on the model new agent runs use.</comment>
@@ -11259,6 +11839,10 @@ kutumia ili kuthibitisha utambulisho wako.</value>
   <data name="models_title" xml:space="preserve">
     <value>Modeli</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. The screen's title.</comment>
+  </data>
+  <data name="models_unread" xml:space="preserve">
+    <value>Modeli hazikuweza kusomwa.</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: in place of the list of models, which couldn't be read. A Retry button is beside it.</comment>
   </data>
   <data name="models_unreadable" xml:space="preserve">
     <value>Mipangilio hii haikuweza kusomwa, kwa hiyo hakuna modeli inayoruhusiwa.</value>
@@ -11976,6 +12560,14 @@ kutumia ili kuthibitisha utambulisho wako.</value>
     <value>Wasimamizi wa mtandao wameulizwa kama waendelee kutumia {}.</value>
     <comment>Android Model providers and the charge summary on Compute balance. Your network’s admins were asked whether to keep using {provider}. {provider} is a direct model provider name.</comment>
   </data>
+  <data name="overrun_calls_none" xml:space="preserve">
+    <value>Hakuna mwito uliovuka bajeti katika siku 30 zilizopita.</value>
+    <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of one provider's calls that cost more than their budget, when there were none.</comment>
+  </data>
+  <data name="overrun_calls_unread" xml:space="preserve">
+    <value>Miito haikuweza kusomwa.</value>
+    <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of one provider's calls that cost more than their budget, when they couldn't be read. A Retry button is beside it.</comment>
+  </data>
   <data name="overrun_ceiling" xml:space="preserve">
     <value>Kikomo cha kifaa</value>
     <comment>Android Model providers and the charge summary on Compute balance. Device ceiling</comment>
@@ -12004,6 +12596,10 @@ kutumia ili kuthibitisha utambulisho wako.</value>
     <value>Endelea kutumia</value>
     <comment>Android Model providers and the charge summary on Compute balance. Keep using</comment>
   </data>
+  <data name="overrun_keep_effect" xml:space="preserve">
+    <value>Miito ya mtandao wako inaweza kwenda kwa {}. Mmoja ukivuka bajeti tena, utaarifiwa.</value>
+    <comment>Asking before a choice about a company that sells answers of AI models (T60 in DESIGN-UI.md): what happens after the network's admin chose to keep using it, or to use it again; {provider} is its name.</comment>
+  </data>
   <data name="overrun_kept" xml:space="preserve">
     <value>Imehifadhiwa baada ya kuzidi bajeti</value>
     <comment>Android Model providers and the charge summary on Compute balance. Kept after an overrun</comment>
@@ -12019,6 +12615,10 @@ kutumia ili kuthibitisha utambulisho wako.</value>
   <data name="overrun_never" xml:space="preserve">
     <value>Haijawahi kutoza zaidi ya bajeti</value>
     <comment>Android Model providers and the charge summary on Compute balance. Never charged past a budget</comment>
+  </data>
+  <data name="overrun_none" xml:space="preserve">
+    <value>Hakuna watoa modeli waliosimamishwa au kusitishwa.</value>
+    <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: over the list of providers when none of them is stopped or paused.</comment>
   </data>
   <data name="overrun_notice" xml:space="preserve">
     <value>Ombi la {0} · {1} ilikuwa imebaki {2}.</value>
@@ -12048,6 +12648,10 @@ kutumia ili kuthibitisha utambulisho wako.</value>
     <value>Tumia tena</value>
     <comment>Android Model providers and the charge summary on Compute balance. Use again</comment>
   </data>
+  <data name="overrun_resume_ask" xml:space="preserve">
+    <value>Utumie {} tena?</value>
+    <comment>Asking before a choice about a company that sells answers of AI models (T60 in DESIGN-UI.md): the title of the question before the network uses a stopped one again; {provider} is its name.</comment>
+  </data>
   <data name="overrun_served" xml:space="preserve">
     <value>Imetumika {0} · Iliyotajwa {1}</value>
     <comment>Android Model providers and the charge summary on Compute balance. Served {model} · Declared {declared} {model} is a served model. {declared} is the declared model.</comment>
@@ -12059,6 +12663,14 @@ kutumia ili kuthibitisha utambulisho wako.</value>
   <data name="overrun_stop" xml:space="preserve">
     <value>Acha kutumia</value>
     <comment>Android Model providers and the charge summary on Compute balance. Stop using</comment>
+  </data>
+  <data name="overrun_stop_ask" xml:space="preserve">
+    <value>Uache kutumia {}?</value>
+    <comment>Asking before a choice about a company that sells answers of AI models (T60 in DESIGN-UI.md): the title of the question before the network stops using it; {provider} is its name.</comment>
+  </data>
+  <data name="overrun_stop_unknown" xml:space="preserve">
+    <value>Haiwezi kusimamishwa kutoka hapa sasa: kifaa hiki hakiwezi kujua nini kingebadilika.</value>
+    <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: why there is no Stop button for a provider now: what a stop would do to the network's AI models isn't known.</comment>
   </data>
   <data name="overrun_stops" xml:space="preserve">
     <value>{} itasimama</value>
@@ -12083,6 +12695,10 @@ kutumia ili kuthibitisha utambulisho wako.</value>
   <data name="overrun_total" xml:space="preserve">
     <value>Siku 30 zilizopita · mara {0} juu ya bajeti · ziada {1}</value>
     <comment>Android Model providers and the charge summary on Compute balance. Last 30 days · {count} over budget · {amount} total excess {count} is the overrun count. {amount} is a USD amount already formatted.</comment>
+  </data>
+  <data name="overrun_unread" xml:space="preserve">
+    <value>Watoa modeli hawakuweza kusomwa.</value>
+    <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of the list of providers, which couldn't be read. A Retry button is beside it.</comment>
   </data>
   <data name="overrun_yours" xml:space="preserve">
     <value>Bajeti yako</value>
@@ -12237,6 +12853,10 @@ inayoendeshwa kwenye vifaa vya jamii katika nchi nyingi.</value>
     <value>Masasisho ya bidhaa ya mara kwa mara</value>
     <comment>Sign-up pages: the marketing opt-out switch shown at collection, on by default.</comment>
   </data>
+  <data name="picker_alternates" xml:space="preserve">
+    <value>Modeli nyingine</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over other models that can stand in for this one.</comment>
+  </data>
   <data name="picker_build" xml:space="preserve">
     <value>Miradi mikubwa</value>
     <comment>The Bot model picker, T4, T47 to T49. Short task type label used to select a model for this type of work.</comment>
@@ -12244,6 +12864,10 @@ inayoendeshwa kwenye vifaa vya jamii katika nchi nyingi.</value>
   <data name="picker_build_example" xml:space="preserve">
     <value>Unda mradi mkubwa wa programu</value>
     <comment>The Bot model picker, T4, T47 to T49. One example of a task in this group on the explanation screen.</comment>
+  </data>
+  <data name="picker_cant" xml:space="preserve">
+    <value>Haiwezi</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: at the end of a type of task's row, for a model that is too weak for it, where others show a number such as 20×.</comment>
   </data>
   <data name="picker_chat" xml:space="preserve">
     <value>Gumzo</value>
@@ -12269,6 +12893,26 @@ inayoendeshwa kwenye vifaa vya jamii katika nchi nyingi.</value>
     <value>Kwenye kifaa · bila malipo</value>
     <comment>The Bot model picker, T4, T47 to T49. Highlighted badge on the model that runs on the device without token charges.</comment>
   </data>
+  <data name="picker_group_device" xml:space="preserve">
+    <value>Kwenye kifaa hiki</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the models that run on the person's own device.</comment>
+  </data>
+  <data name="picker_group_gone" xml:space="preserve">
+    <value>Haitolewi tena</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over models that can't be chosen any more.</comment>
+  </data>
+  <data name="picker_group_plans" xml:space="preserve">
+    <value>Kwenye mipango yako</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the models of the person's own subscriptions with other companies.</comment>
+  </data>
+  <data name="picker_group_providers" xml:space="preserve">
+    <value>Kutoka kwa watoa huduma</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the models that run on their makers' own servers.</comment>
+  </data>
+  <data name="picker_group_tee" xml:space="preserve">
+    <value>Kwenye maunzi yaliyothibitishwa</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over, and the reason for, models that run in verified secure hardware (a trusted execution environment).</comment>
+  </data>
   <data name="picker_hard_bug" xml:space="preserve">
     <value>Hitilafu ngumu</value>
     <comment>The Bot model picker, T4, T47 to T49. Short task type label used to select a model for this type of work.</comment>
@@ -12281,9 +12925,29 @@ inayoendeshwa kwenye vifaa vya jamii katika nchi nyingi.</value>
     <value>Miundo midogo hupewa mwongozo zaidi na yenye nguvu hupewa mwongozo mdogo.</value>
     <comment>The Bot model picker, T4, T47 to T49. Why a model uses its assigned level of guidance.</comment>
   </data>
+  <data name="picker_hidden.one" xml:space="preserve">
+    <value>Modeli {} zaidi</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the row at the end of the list that shows the rest of the models. {count} is how many.</comment>
+  </data>
+  <data name="picker_hidden.other" xml:space="preserve">
+    <value>Modeli {} zaidi</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the row at the end of the list that shows the rest of the models. {count} is how many.</comment>
+  </data>
+  <data name="picker_memory" xml:space="preserve">
+    <value>Inahitaji kumbukumbu ya {}</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: in a model file's line: how much memory the device needs to run it. {size} is a size, such as 6 GB.</comment>
+  </data>
   <data name="picker_method" xml:space="preserve">
     <value>Jinsi alama zinavyohesabiwa</value>
     <comment>The Bot model picker, T4, T47 to T49. Action opening the explanation of a task score (T47).</comment>
+  </data>
+  <data name="picker_no_tag" xml:space="preserve">
+    <value>Bado haina alama</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: at the end of a model's row that has no comparison number yet, where others show one such as 20×.</comment>
+  </data>
+  <data name="picker_none" xml:space="preserve">
+    <value>Hakuna modeli zinazolingana.</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: in place of the list, when a search or a filter matches no model.</comment>
   </data>
   <data name="picker_ops" xml:space="preserve">
     <value>Uendeshaji</value>
@@ -12329,6 +12993,10 @@ inayoendeshwa kwenye vifaa vya jamii katika nchi nyingi.</value>
     <value>Ilipimwa {} · kazi 8, raundi 3 kila moja</value>
     <comment>The Bot model picker, T4, T47 to T49. The date and scope of an observed score. {date} is the signed results date.</comment>
   </data>
+  <data name="picker_sources" xml:space="preserve">
+    <value>Vyanzo</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the links to the published results that the numbers come from.</comment>
+  </data>
   <data name="picker_strong" xml:space="preserve">
     <value>Hali ya modeli imara</value>
     <comment>The Bot model picker, T4, T47 to T49. The host uses less structure around a stronger model.</comment>
@@ -12340,6 +13008,18 @@ inayoendeshwa kwenye vifaa vya jamii katika nchi nyingi.</value>
   <data name="picker_weak" xml:space="preserve">
     <value>Hali ya modeli dhaifu</value>
     <comment>The Bot model picker, T4, T47 to T49. The host uses more structure around a weaker model.</comment>
+  </data>
+  <data name="picker_why_best" xml:space="preserve">
+    <value>Kazi nyingi zaidi kwa pesa na muda wako</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the reason a model is recommended: the most finished work for the money and the time.</comment>
+  </data>
+  <data name="picker_why_device" xml:space="preserve">
+    <value>Inabaki kwenye kifaa hiki</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the reason a model is recommended: it runs on the device and nothing is sent anywhere.</comment>
+  </data>
+  <data name="picker_why_plans" xml:space="preserve">
+    <value>Inalipiwa na mpango ulio nao</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the reason a model is recommended: a subscription the person already has with another company pays for it.</comment>
   </data>
   <data name="pin_app" xml:space="preserve">
     <value>Bandika kwa mtoa huduma mmoja</value>
@@ -15036,6 +15716,14 @@ maudhui ya dunia</value>
     <value>Hali za baadhi ya taarifa hazipatikani.</value>
     <comment>Account Settings, signed policy disclosures acknowledged by this person. Some disclosure statuses are unavailable.</comment>
   </data>
+  <data name="settings_group_approvals" xml:space="preserve">
+    <value>Idhini</value>
+    <comment>Settings, the sidecar's part: the title over Pending approvals and Automatic approvals</comment>
+  </data>
+  <data name="settings_group_devices" xml:space="preserve">
+    <value>Vifaa na huduma</value>
+    <comment>Settings, the sidecar's part: the title over Other devices, Connected services and calendars</comment>
+  </data>
   <data name="settings_no_personal_disclosures" xml:space="preserve">
     <value>Hakuna taarifa za binafsi.</value>
     <comment>Account Settings, signed policy disclosures acknowledged by this person. No personal disclosures.</comment>
@@ -16934,6 +17622,10 @@ kama inavyopaswa kuwa.</value>
     <value>Gusa ili kujaribu kupata eneo.</value>
     <comment>Locations List</comment>
   </data>
+  <data name="team_access" xml:space="preserve">
+    <value>Ufikiaji</value>
+    <comment>Team (TM1 in DESIGN-UI.md). The heading over auth keys, OAuth clients and roles.</comment>
+  </data>
   <data name="team_add" xml:space="preserve">
     <value>Ongeza kwenye timu</value>
     <comment>Android Team TM2 title and primary Team action</comment>
@@ -16942,6 +17634,14 @@ kama inavyopaswa kuwa.</value>
     <value>Kumbukumbu ya ukaguzi</value>
     <comment>Android Account and Team: Audit log section; status appears on the next line.</comment>
   </data>
+  <data name="team_auth_client_secret" xml:space="preserve">
+    <value>Siri ya mteja</value>
+    <comment>Team, identity provider (TM8). How the team's sign-in proves itself to the provider: a client secret. Also the label of the field for it.</comment>
+  </data>
+  <data name="team_auth_key_end_effect" xml:space="preserve">
+    <value>Hauongezi vifaa vingine. Vilivyoongezwa tayari vinabaki.</value>
+    <comment>Team. Under the question whether to revoke an auth key.</comment>
+  </data>
   <data name="team_auth_key_options" xml:space="preserve">
     <value>Jina la ufunguo, jukumu, masafa ya anwani, idadi ya matumizi, muda wa kuisha, lebo na vifaa vya muda</value>
     <comment>Android Team TM4 unavailable auth key settings</comment>
@@ -16949,6 +17649,14 @@ kama inavyopaswa kuwa.</value>
   <data name="team_auth_keys" xml:space="preserve">
     <value>Funguo za uthibitishaji</value>
     <comment>Android Account and Team: Auth keys section; status appears on the next line.</comment>
+  </data>
+  <data name="team_auth_private_key" xml:space="preserve">
+    <value>Ufunguo wa faragha</value>
+    <comment>Team, identity provider (TM8). How the team's sign-in proves itself to the provider: a signed token (private_key_jwt), so no secret is kept.</comment>
+  </data>
+  <data name="team_billing" xml:space="preserve">
+    <value>Malipo</value>
+    <comment>Team (TM1). The row for the team's seats and bill.</comment>
   </data>
   <data name="team_create_continuity" xml:space="preserve">
     <value>Boresha mtandao wako binafsi bila kuubadilisha. Vifaa, anwani na barua zake hubaki humo, nawe unakuwa mmiliki wa kwanza.</value>
@@ -16994,9 +17702,45 @@ kama inavyopaswa kuwa.</value>
     <value>Kufuta timu kutaondoa ufunguo wake wa Bittensor usio na nakala rudufu kwenye kifaa hiki. URnetwork haiwezi kuurejesha.</value>
     <comment>Android Account and Team deletion, A3. Deleting this Team removes its unsaved Bittensor key from this device. URnetwork can’t recover it.</comment>
   </data>
+  <data name="team_domain_add" xml:space="preserve">
+    <value>Ongeza kikoa</value>
+    <comment>Team, domains (TM9). The button, and the title of its sheet.</comment>
+  </data>
+  <data name="team_domain_add_note" xml:space="preserve">
+    <value>Kisha ongeza rekodi zake za DNS mahali uliponunua kikoa.</value>
+    <comment>Team, domains (TM9). In the sheet that adds one: what comes next.</comment>
+  </data>
+  <data name="team_domain_failing" xml:space="preserve">
+    <value>Rekodi za DNS hazipo. Kitaondolewa: {}.</value>
+    <comment>Team, domains (TM9). A verified domain whose DNS records are gone; it is dropped at {time}.</comment>
+  </data>
+  <data name="team_domain_missing" xml:space="preserve">
+    <value>Rekodi za DNS bado hazijapatikana</value>
+    <comment>Team, domains (TM9). The domain's DNS records were not found yet.</comment>
+  </data>
   <data name="team_domain_options" xml:space="preserve">
     <value>Ongeza, thibitisha au ondoa kikoa na uangalie rekodi yake ya DNS TXT</value>
     <comment>Android Team TM9 unavailable DNS verification and domain controls</comment>
+  </data>
+  <data name="team_domain_records_unread" xml:space="preserve">
+    <value>Rekodi zake za DNS hazikuweza kusomwa.</value>
+    <comment>Team, domains (TM9). The DNS records this domain needs could not be read.</comment>
+  </data>
+  <data name="team_domain_remove_effect" xml:space="preserve">
+    <value>Timu itaacha kutumia kikoa hiki, na tovuti na barua pepe zake zitaacha kufanya kazi.</value>
+    <comment>Team, domains (TM9). Under the question whether to remove a domain.</comment>
+  </data>
+  <data name="team_domains_verified_only" xml:space="preserve">
+    <value>Hapa vinaonyeshwa vikoa vilivyothibitishwa tu.</value>
+    <comment>Team, domains (TM9). A role that sees only the verified domains, not the ones still being checked.</comment>
+  </data>
+  <data name="team_error_changed" xml:space="preserve">
+    <value>Kuna kitu kilibadilika, kwa hiyo hakuna kilichofanyika. Kagua tena.</value>
+    <comment>Team. What the person confirmed was no longer true, so nothing was done.</comment>
+  </data>
+  <data name="team_failed" xml:space="preserve">
+    <value>Timu haikuweza kusomwa.</value>
+    <comment>Team. A page of the team could not be read; Retry stands beside it.</comment>
   </data>
   <data name="team_identity_provider" xml:space="preserve">
     <value>Mtoa huduma wa utambulisho</value>
@@ -17010,6 +17754,22 @@ kama inavyopaswa kuwa.</value>
     <value>Alika kwa barua pepe</value>
     <comment>Android Team TM2 email invitation method</comment>
   </data>
+  <data name="team_key_ephemeral" xml:space="preserve">
+    <value>Vifaa vya muda</value>
+    <comment>Team, auth keys. A key whose devices are removed by themselves when they go offline; the switch's title.</comment>
+  </data>
+  <data name="team_key_ephemeral_note" xml:space="preserve">
+    <value>Vinaondoka kwenye timu vinapokuwa nje ya mtandao.</value>
+    <comment>Team, auth keys. Under the switch Temporary devices.</comment>
+  </data>
+  <data name="team_key_still_waits" xml:space="preserve">
+    <value>Kifaa kilichoongezwa kwa ufunguo huu bado kinasubiri idhini.</value>
+    <comment>Team, a new auth key. A device added with the key is not trusted by itself.</comment>
+  </data>
+  <data name="team_key_used" xml:space="preserve">
+    <value>Umetumika {0} kati ya {1}</value>
+    <comment>Team, auth keys. How many devices a key has added, of how many it may.</comment>
+  </data>
   <data name="team_mdm_profile" xml:space="preserve">
     <value>Wasifu wa MDM</value>
     <comment>Android Team TM2 managed device enrollment</comment>
@@ -17017,6 +17777,10 @@ kama inavyopaswa kuwa.</value>
   <data name="team_network_switch" xml:space="preserve">
     <value>Badilisha mtandao</value>
     <comment>Android Account and Team: Switch network section; status appears on the next line.</comment>
+  </data>
+  <data name="team_oauth_client_end_effect" xml:space="preserve">
+    <value>Programu zinazokitumia zitaacha kufanya kazi na timu hii.</value>
+    <comment>Team. Under the question whether to revoke an OAuth client.</comment>
   </data>
   <data name="team_oauth_clients" xml:space="preserve">
     <value>Viteja vya OAuth</value>
@@ -17082,6 +17846,10 @@ kama inavyopaswa kuwa.</value>
     <value>Jukumu halipatikani</value>
     <comment>Team People (TM1): fallback on a Team directory row whose member role is missing or unrecognized.</comment>
   </data>
+  <data name="team_people_search" xml:space="preserve">
+    <value>Tafuta watu</value>
+    <comment>Team, People. The words in the empty search field.</comment>
+  </data>
   <data name="team_people_signed_role" xml:space="preserve">
     <value>Jukumu lililotiwa saini</value>
     <comment>Team People (TM1): label indicating that the member role displayed on this Team directory row comes from the verified signed network configuration.</comment>
@@ -17102,29 +17870,177 @@ kama inavyopaswa kuwa.</value>
     <value>Funguo zilizoidhinishwa mapema hazipatikani.</value>
     <comment>Android Team TM4 refusal of pre-approved keys</comment>
   </data>
+  <data name="team_provider_connect" xml:space="preserve">
+    <value>Unganisha mtoa huduma</value>
+    <comment>Team, identity provider (TM8). The button, and the title of its sheet.</comment>
+  </data>
+  <data name="team_provider_issuer" xml:space="preserve">
+    <value>URL ya mtoaji</value>
+    <comment>Team, identity provider (TM8). Label of the field for the provider's web address (the OpenID Connect issuer).</comment>
+  </data>
+  <data name="team_provider_none" xml:space="preserve">
+    <value>Hakuna mtoa huduma aliyeunganishwa</value>
+    <comment>Team, identity provider (TM8). None is connected.</comment>
+  </data>
+  <data name="team_provider_note" xml:space="preserve">
+    <value>Watu huingia kupitia mtoa huduma wako. Kifaa kipya bado kinasubiri idhini.</value>
+    <comment>Team, identity provider (TM8). What the company's sign-in does not do.</comment>
+  </data>
+  <data name="team_provider_required" xml:space="preserve">
+    <value>Unahitajika kuingia</value>
+    <comment>Team, identity provider (TM8). The team has turned every other way to sign in off.</comment>
+  </data>
   <data name="team_qr_code" xml:space="preserve">
     <value>Msimbo wa QR</value>
     <comment>Android Team TM2 device QR enrollment</comment>
+  </data>
+  <data name="team_reason_role" xml:space="preserve">
+    <value>Jukumu lako halijumuishi hili.</value>
+    <comment>Team. Under a thing the person's role in the team does not allow.</comment>
+  </data>
+  <data name="team_reason_unsigned" xml:space="preserve">
+    <value>Inahitaji kifaa kinachoweza kuidhinisha mabadiliko.</value>
+    <comment>Team. Under a change that must be signed by a device that can approve changes; this one cannot yet.</comment>
+  </data>
+  <data name="team_record_certificate" xml:space="preserve">
+    <value>Cheti</value>
+    <comment>Team, domains (TM9). What a DNS record is for: the certificate of its sites.</comment>
+  </data>
+  <data name="team_record_mail" xml:space="preserve">
+    <value>Barua pepe</value>
+    <comment>Team, domains (TM9). What a DNS record is for: the domain's mail.</comment>
+  </data>
+  <data name="team_record_ownership" xml:space="preserve">
+    <value>Inathibitisha ni chako</value>
+    <comment>Team, domains (TM9). What a DNS record is for: proving the team owns the domain.</comment>
+  </data>
+  <data name="team_removal_owed" xml:space="preserve">
+    <value>Ameondolewa kwenye seva. Vifaa vyake vitaendelea kuwa na ufikiaji hadi msimamizi atie saini.</value>
+    <comment>Team. A person was removed at the server, and an admin's signature is still owed before their devices lose access.</comment>
+  </data>
+  <data name="team_removals_owed" xml:space="preserve">
+    <value>Uondoaji wa kutia saini</value>
+    <comment>Team (TM1). Title over the people whose removal waits for this admin's signature.</comment>
+  </data>
+  <data name="team_remove" xml:space="preserve">
+    <value>Ondoa kwenye timu</value>
+    <comment>Team, one person's page. The row that removes them.</comment>
+  </data>
+  <data name="team_remove_agents" xml:space="preserve">
+    <value>Mawakala wanaobaki kwenye timu</value>
+    <comment>Team, removing a person. Label of a count of the agents that keep working in the team.</comment>
+  </data>
+  <data name="team_remove_devices" xml:space="preserve">
+    <value>Vifaa vinavyopoteza ufikiaji</value>
+    <comment>Team, removing a person. Label of a count.</comment>
+  </data>
+  <data name="team_remove_effect" xml:space="preserve">
+    <value>Atapoteza ufikiaji wa timu hii kwenye vifaa vyake vyote. Akaunti yake inabaki.</value>
+    <comment>Team. Under the question whether to remove a person: what they lose and keep.</comment>
+  </data>
+  <data name="team_remove_key_admits" xml:space="preserve">
+    <value>Nakala ya ufunguo wa uthibitishaji bado inaweza kuongeza kifaa hadi ufunguo uishe muda.</value>
+    <comment>Team. After removing a person or revoking an auth key: a copy of the key may still be used until it expires.</comment>
+  </data>
+  <data name="team_remove_pending" xml:space="preserve">
+    <value>Imetiwa saini kwenye kifaa hiki. Itaanza kufanya kazi ukiwa mtandaoni.</value>
+    <comment>Team. The removal was signed while this device was offline.</comment>
+  </data>
+  <data name="team_remove_projects" xml:space="preserve">
+    <value>Miradi itakayopata ufunguo mpya</value>
+    <comment>Team, removing a person. Label of a count of projects whose key is replaced before anyone writes to them again.</comment>
+  </data>
+  <data name="team_removed" xml:space="preserve">
+    <value>Ameondolewa. Ufikiaji wake umeisha.</value>
+    <comment>Team. After a person was removed.</comment>
   </data>
   <data name="team_roles_rules" xml:space="preserve">
     <value>Majukumu na kanuni za ufikiaji</value>
     <comment>Android Account and Team: Roles and access rules section; status appears on the next line.</comment>
   </data>
-  <data name="team_wait_all" xml:space="preserve">
-    <value>Idhinisha vyote</value>
-    <comment>Team waiting for approval (TM3): approve the displayed, individually compared admissions.</comment>
+  <data name="team_scope_all" xml:space="preserve">
+    <value>Kila kitu</value>
+    <comment>Team, a new OAuth client. What it may change: everything the team's admin API has.</comment>
+  </data>
+  <data name="team_scope_policy" xml:space="preserve">
+    <value>Kanuni za ufikiaji</value>
+    <comment>Team, a new OAuth client. What it may change: the team's access rules.</comment>
+  </data>
+  <data name="team_seats_full" xml:space="preserve">
+    <value>Nafasi zote zimejaa. Mwaliko utafanya kazi nafasi ikipatikana.</value>
+    <comment>Team, inviting someone (TM2). Shown when no paid seat is free.</comment>
+  </data>
+  <data name="team_seats_used" xml:space="preserve">
+    <value>Nafasi {0} kati ya {1} zimetumika</value>
+    <comment>Team (TM1). How many of the team's paid seats are taken, beside the role and the plan.</comment>
+  </data>
+  <data name="team_secret_once" xml:space="preserve">
+    <value>Nakili sasa. Inaonyeshwa mara moja tu.</value>
+    <comment>Team. Beside a new key, client secret, token or webhook secret with a Copy button.</comment>
+  </data>
+  <data name="team_standing" xml:space="preserve">
+    <value>Mtandao huu sasa ni timu. Ingia tena ili uone watu na mipangilio yake.</value>
+    <comment>Team (TM1). The network became a team after this device signed in, so its sign-in names no member.</comment>
+  </data>
+  <data name="team_sync" xml:space="preserve">
+    <value>Usawazishaji wa saraka</value>
+    <comment>Team, identity provider (TM8). The company directory that adds and removes people by itself (SCIM).</comment>
+  </data>
+  <data name="team_sync_new_token" xml:space="preserve">
+    <value>Tengeneza tokeni mpya</value>
+    <comment>Team, directory sync (TM8). The row that makes the token the company's directory signs in with.</comment>
+  </data>
+  <data name="team_sync_new_token_effect" xml:space="preserve">
+    <value>Tokeni ya sasa itaacha kufanya kazi. Utaona mpya mara moja.</value>
+    <comment>Team, directory sync (TM8). Under the question whether to make a new token while one is in use.</comment>
+  </data>
+  <data name="team_sync_turn_off" xml:space="preserve">
+    <value>Zima usawazishaji</value>
+    <comment>Team, directory sync (TM8). The row that ends it.</comment>
+  </data>
+  <data name="team_sync_turn_off_effect" xml:space="preserve">
+    <value>Saraka yako haitaongeza wala kuondoa watu tena. Hakuna anayeondolewa sasa.</value>
+    <comment>Team, directory sync (TM8). Under the question whether to end it.</comment>
   </data>
   <data name="team_wait_compare" xml:space="preserve">
     <value>Nimelinganisha namba ya usalama na ile iliyo kwenye kifaa kingine.</value>
     <comment>Team waiting for approval (TM3): checkbox before approving the specific device.</comment>
   </data>
+  <data name="team_wait_compare_own" xml:space="preserve">
+    <value>Tafuta namba hii kwenye kifaa chako kipya. Idhinisha tu ikiwa ni ileile.</value>
+    <comment>Team waiting for approval (TM3), the person's own waiting device, under its safety number.</comment>
+  </data>
+  <data name="team_wait_compare_person" xml:space="preserve">
+    <value>Muulize mtu huyu kifaa chake kipya kinaonyesha namba gani. Idhinisha tu ikiwa ni ileile.</value>
+    <comment>Team waiting for approval (TM3), a colleague's waiting device, under that person's name and the device's safety number. The person must reach the colleague some other way: the server's word for whose device it is isn't trusted.</comment>
+  </data>
+  <data name="team_wait_confirm_own" xml:space="preserve">
+    <value>Kila mtu huthibitisha kifaa kipya kwenye kimoja cha vyake kabla hakijasoma miradi yake binafsi.</value>
+    <comment>Team, waiting devices (TM3). After an admin approved a colleague's device.</comment>
+  </data>
   <data name="team_wait_empty" xml:space="preserve">
     <value>Hakuna ombi la kujiunga la kifaa lililothibitishwa kwa kikao hiki.</value>
     <comment>TM3: the SDK returned its queue, but no device admission supplied a matching member and affirmative consent. This makes no claim about other requests.</comment>
   </data>
+  <data name="team_wait_gone" xml:space="preserve">
+    <value>Kifaa hiki hakisubiri tena.</value>
+    <comment>Team waiting for approval (TM3): the device whose request is open no longer waits. Someone may have approved it elsewhere.</comment>
+  </data>
+  <data name="team_wait_leave" xml:space="preserve">
+    <value>Hukitambui kifaa? Kiache hapa. Hakitapata ufikiaji hadi mtu akiidhinishe.</value>
+    <comment>Team, waiting devices (TM3). Over the list: what to do with a device the person doesn't know. There is no way to refuse one.</comment>
+  </data>
+  <data name="team_wait_no_number" xml:space="preserve">
+    <value>Hakuna nambari ya usalama bado, kwa hiyo hakuna cha kulinganisha.</value>
+    <comment>Team, waiting devices (TM3). A device whose safety number is not known here cannot be approved.</comment>
+  </data>
   <data name="team_wait_number" xml:space="preserve">
     <value>Namba ya usalama</value>
     <comment>Team waiting for approval (TM3): the 60-digit safety number on the device admission.</comment>
+  </data>
+  <data name="team_wait_other" xml:space="preserve">
+    <value>Mmiliki, msimamizi au msimamizi wa TEHAMA lazima aidhinishe kifaa hiki.</value>
+    <comment>Team, waiting devices (TM3). Who can approve a device that this person can't.</comment>
   </data>
   <data name="team_wait_refresh" xml:space="preserve">
     <value>Onyesha upya</value>
@@ -17133,6 +18049,22 @@ kama inavyopaswa kuwa.</value>
   <data name="team_wait_refuse" xml:space="preserve">
     <value>Kataa</value>
     <comment>Team waiting for approval (TM3): deny this device admission.</comment>
+  </data>
+  <data name="team_webhook_add" xml:space="preserve">
+    <value>Ongeza webhook</value>
+    <comment>Team, audit log (TM7). The button, and the title of its sheet.</comment>
+  </data>
+  <data name="team_webhook_failing" xml:space="preserve">
+    <value>Inashindwa tangu: {}</value>
+    <comment>Team, audit log (TM7). Nothing could be delivered to this webhook since {time}.</comment>
+  </data>
+  <data name="team_webhook_remove_effect" xml:space="preserve">
+    <value>Kumbukumbu ya ukaguzi haitatumwa huko tena.</value>
+    <comment>Team, audit log (TM7). Under the question whether to remove a webhook.</comment>
+  </data>
+  <data name="team_webhooks" xml:space="preserve">
+    <value>Webhook</value>
+    <comment>Team, audit log (TM7). The web addresses the log is sent to. Webhook is the technical term.</comment>
   </data>
   <data name="templates" xml:space="preserve">
     <value>Violezo</value>

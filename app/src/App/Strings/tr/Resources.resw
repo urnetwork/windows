@@ -3262,9 +3262,21 @@
     <value>Çalışıyor</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. Beside the busy dot: one of the agent's model or tool calls is under way right now.</comment>
   </data>
+  <data name="bridge_address_uncertain" xml:space="preserve">
+    <value>Bu adres başka bir cihaza ait olabilir.</value>
+    <comment>Bridge (BR2 in DESIGN-UI.md), one endpoint. Two devices may hold the same address.</comment>
+  </data>
   <data name="bridge_all_endpoints" xml:space="preserve">
     <value>Bu cihazdaki tüm uç noktalar</value>
     <comment>Account Bridge endpoint and device controls. All endpoints on this device</comment>
+  </data>
+  <data name="bridge_confirm" xml:space="preserve">
+    <value>Bağlantı noktalarını onayla</value>
+    <comment>Bridge (BR2), this device. The button that confirms the ports shown, so the device starts telling others about them.</comment>
+  </data>
+  <data name="bridge_confirm_ports" xml:space="preserve">
+    <value>Siz onaylayana kadar diğer cihazlar bu bağlantı noktalarını görmez.</value>
+    <comment>Bridge (BR2), this device. Title over its ports before the person confirmed them.</comment>
   </data>
   <data name="bridge_destination" xml:space="preserve">
     <value>Hedef</value>
@@ -3277,6 +3289,18 @@
   <data name="bridge_endpoints" xml:space="preserve">
     <value>Uç noktalar</value>
     <comment>Account Bridge. View published Bridge entries grouped by endpoint.</comment>
+  </data>
+  <data name="bridge_field_full" xml:space="preserve">
+    <value>Bu liste dolu.</value>
+    <comment>Bridge, a public name's sign-in (BR5). Under the field that adds a path or an invited address.</comment>
+  </data>
+  <data name="bridge_field_held" xml:space="preserve">
+    <value>Zaten listede.</value>
+    <comment>Bridge, a public name's sign-in (BR5). Under the field that adds a path or an invited address.</comment>
+  </data>
+  <data name="bridge_field_invalid" xml:space="preserve">
+    <value>Yazdığınızı kontrol edin.</value>
+    <comment>Bridge, a public name's sign-in (BR5). Under the field that adds a path or an invited address: what was typed is neither.</comment>
   </data>
   <data name="bridge_forward" xml:space="preserve">
     <value>Bağlantı noktası yönlendirme</value>
@@ -3330,6 +3354,10 @@
     <value>Diğer cihazınız</value>
     <comment>Android Account Bridge BR1 ownership label for one of the person's other devices.</comment>
   </data>
+  <data name="bridge_own_only" xml:space="preserve">
+    <value>Burada yalnızca kendi cihazlarınız listelenir.</value>
+    <comment>Bridge (BR1). This device holds the lists of the person's own devices, not those of the whole team.</comment>
+  </data>
   <data name="bridge_port_label" xml:space="preserve">
     <value>Bağlantı noktası etiketi</value>
     <comment>Account Bridge endpoint and device controls. Port label</comment>
@@ -3358,9 +3386,61 @@
     <value>Bu uç nokta için erişim isteği gönderilemiyor.</value>
     <comment>Account Bridge endpoint and device controls. Access requests for this endpoint are unavailable.</comment>
   </data>
+  <data name="bridge_rule_add" xml:space="preserve">
+    <value>Bu kuralı ekle</value>
+    <comment>Bridge, a blocked endpoint (BR4). The button that adds the access rule shown over it, for someone who may edit the rules.</comment>
+  </data>
+  <data name="bridge_rule_added" xml:space="preserve">
+    <value>Kural eklendi.</value>
+    <comment>Bridge, a blocked endpoint (BR4). After the rule was added.</comment>
+  </data>
   <data name="bridge_rule_coming" xml:space="preserve">
     <value>Bu kural yakında eklenebilecek.</value>
     <comment>Account Bridge endpoint and device controls. Adding this rule is coming soon.</comment>
+  </data>
+  <data name="bridge_rule_none" xml:space="preserve">
+    <value>Tek bir kural bunu açmaz.</value>
+    <comment>Bridge, a blocked endpoint (BR4). The core found no single access rule to add.</comment>
+  </data>
+  <data name="bridge_rule_title" xml:space="preserve">
+    <value>Neyin açacağı</value>
+    <comment>Bridge, a blocked endpoint (BR4). Title over the one access rule that would let this device in, and whom else it would let in.</comment>
+  </data>
+  <data name="bridge_rule_unread" xml:space="preserve">
+    <value>Erişim kuralları okunamadı.</value>
+    <comment>Bridge, a blocked endpoint (BR4). The rule could not be worked out; Retry stands beside it.</comment>
+  </data>
+  <data name="bridge_save_effect" xml:space="preserve">
+    <value>Yeni kurallar ziyaretçiler için hemen geçerli olur.</value>
+    <comment>Bridge, a public name's sign-in (BR5). Under the question whether to save.</comment>
+  </data>
+  <data name="bridge_search_devices" xml:space="preserve">
+    <value>Cihaz ara</value>
+    <comment>Bridge (BR1). The words in the empty search field over the devices.</comment>
+  </data>
+  <data name="bridge_search_endpoints" xml:space="preserve">
+    <value>Ad, bağlantı noktası ve adres ara</value>
+    <comment>Bridge (BR2, BR3). The words in the empty search field over the endpoints.</comment>
+  </data>
+  <data name="bridge_section_forwards" xml:space="preserve">
+    <value>Yönlendirmeler</value>
+    <comment>Bridge (BR2, BR3). The group of ports a device forwards to somewhere else.</comment>
+  </data>
+  <data name="bridge_section_public" xml:space="preserve">
+    <value>Herkese açık adlar</value>
+    <comment>Bridge (BR2, BR3). The group of names reachable from the internet.</comment>
+  </data>
+  <data name="bridge_section_routes" xml:space="preserve">
+    <value>Alt ağlar ve yerel cihazlar</value>
+    <comment>Bridge (BR2, BR3). The group of subnets a device routes, and the devices of its local network.</comment>
+  </data>
+  <data name="bridge_section_services" xml:space="preserve">
+    <value>Hizmetler</value>
+    <comment>Bridge (BR2, BR3). The group of ports a device listens on.</comment>
+  </data>
+  <data name="bridge_service" xml:space="preserve">
+    <value>Hizmet</value>
+    <comment>Bridge (BR2), one endpoint. Label of what it is, such as a port map and the program's own words.</comment>
   </data>
   <data name="bridge_service_type" xml:space="preserve">
     <value>DNS-SD hizmet türü</value>
@@ -3377,6 +3457,10 @@
   <data name="bridge_visibility_scope" xml:space="preserve">
     <value>Bu işlem, diğer cihazların görebileceği uç noktaları değiştirir.</value>
     <comment>Account Bridge endpoint and device controls. This changes which endpoints other devices can see.</comment>
+  </data>
+  <data name="bridge_visible" xml:space="preserve">
+    <value>Diğer cihazlara görünür</value>
+    <comment>Bridge (BR2), this device. The switch of the device or of one port.</comment>
   </data>
   <data name="bridge_visitor_accounts" xml:space="preserve">
     <value>URnetwork hesabı olan herkes</value>
@@ -3417,6 +3501,10 @@
   <data name="bridge_visitor_optional" xml:space="preserve">
     <value>İsteğe bağlı</value>
     <comment>Android Bridge BR5. Optional</comment>
+  </data>
+  <data name="bridge_visitor_path" xml:space="preserve">
+    <value>Yol, örneğin /admin</value>
+    <comment>Bridge, a public name's sign-in (BR5). Label of the field that adds a path of the site, such as /admin.</comment>
   </data>
   <data name="bridge_visitor_pays" xml:space="preserve">
     <value>Ziyaretçiler veri ücretini öder</value>
@@ -3483,6 +3571,10 @@ inşa edin</value>
   <data name="burner_address_label" xml:space="preserve">
     <value>Adres</value>
     <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). The label over the field for the part before the @, and what a screen reader calls it.</comment>
+  </data>
+  <data name="burner_address_receives_until" xml:space="preserve">
+    <value>{} tarihine kadar alır</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. Under an old address of it that was replaced: mail still arrives there until the date.</comment>
   </data>
   <data name="burner_all" xml:space="preserve">
     <value>Tümü</value>
@@ -3639,6 +3731,10 @@ inşa edin</value>
   <data name="burner_category_open" xml:space="preserve">
     <value>Kategoriyi aç</value>
     <comment>Burner categories (B6 and B8 in DESIGN-UI.md). The label or status reads Open category</comment>
+  </data>
+  <data name="burner_category_open_inbox" xml:space="preserve">
+    <value>Tüm e-postaları</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. The row that opens all the mail of the category or of a shared group address.</comment>
   </data>
   <data name="burner_category_partial" xml:space="preserve">
     <value>Adres oluşturuldu. Giriş bilgilerini kaydetmek için yeniden dene.</value>
@@ -4060,6 +4156,10 @@ inşa edin</value>
     <value>Bu telefonda kullanılamıyor</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Beside the row Use Burner to fill passwords on a phone whose Android offers no autofill service.</comment>
   </data>
+  <data name="burner_filter_home" xml:space="preserve">
+    <value>Gelen kutusu veya kategori bul</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The field over a long list on Burner's home (B1 in DESIGN-UI.md): it shows only the inboxes, groups and categories whose name, address or site matches. It does not search messages.</comment>
+  </data>
   <data name="burner_flag" xml:space="preserve">
     <value>Bayrak ekle</value>
     <comment>One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. In a menu: put a flag on the email, to find it again. A verb.</comment>
@@ -4200,6 +4300,10 @@ inşa edin</value>
     <value>Özel grup</value>
     <comment>Burner groups (B15 and B16 in DESIGN-UI.md). The label or status reads Private group</comment>
   </data>
+  <data name="burner_group_remove_line" xml:space="preserve">
+    <value>Çıkarılan kişi grubun postalarına erişimini de kaybeder.</value>
+    <comment>Burner group (B16 in DESIGN-UI.md). The one line under the question whether to remove a person from a mail group: after it they can no longer read the group's shared inbox.</comment>
+  </data>
   <data name="burner_group_remove_person_accessibility" xml:space="preserve">
     <value>%1$s adlı kişiyi gruptan çıkar</value>
     <comment>TalkBack label for removing the named member from a Burner group (B16 in DESIGN-UI.md). The placeholder is the member's name, address, or ID.</comment>
@@ -4260,6 +4364,10 @@ inşa edin</value>
     <value>Bana bildir</value>
     <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). A row with Coming soon beside it: notifications for the inbox's new mail.</comment>
   </data>
+  <data name="burner_inbox_settings_failed" xml:space="preserve">
+    <value>Gelen kutusu oluşturuldu. Ayarları kaydedilmedi.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. New inbox (B9 in DESIGN-UI.md): the new email address was made, but the name the person gave it and whether All inboxes shows it could not be saved. A Retry button under it saves those alone.</comment>
+  </data>
   <data name="burner_inboxes" xml:space="preserve">
     <value>Gelen kutuları</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The heading over the person's email inboxes.</comment>
@@ -4276,6 +4384,58 @@ inşa edin</value>
     <value>Dizinleyici meşgul</value>
     <comment>Status of a search indexer on Burner’s Indexer status screen (B11 in DESIGN-UI.md). This is the state of a device that can answer search requests.</comment>
   </data>
+  <data name="burner_indexer_commitment" xml:space="preserve">
+    <value>Bunun için zaten {} ayrıldı. Bu, onu değiştirmez.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Before the person changes its keeper: the amount of money already set aside for it stays as it is.</comment>
+  </data>
+  <data name="burner_indexer_delete" xml:space="preserve">
+    <value>Dizinleyiciyi sil</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The menu action that deletes it, the title of the question before it, and its button.</comment>
+  </data>
+  <data name="burner_indexer_delete_line" xml:space="preserve">
+    <value>Durur, adı ve ayarları silinir. Bu geri alınamaz.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before it is deleted.</comment>
+  </data>
+  <data name="burner_indexer_disclosure" xml:space="preserve">
+    <value>Önce Ayarlar’da bu sağlayıcının açıklamasını okuyup kabul edin.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Why it cannot be given this member's mailbox yet: the company that rents the machine has a notice about what it could see, which the person reads and accepts first, in Settings.</comment>
+  </data>
+  <data name="burner_indexer_keeper" xml:space="preserve">
+    <value>Koruyucu</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The name of the setting for its keeper: the person's own always-on device that starts it again after its machine is lost. Shown beside that device's name, and as the title of the choice.</comment>
+  </data>
+  <data name="burner_indexer_keeper_line" xml:space="preserve">
+    <value>Makinesi kaybolursa bu dizinleyiciyi yeniden başlatan, her zaman açık bir cihazınız.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Explains the keeper, the person's own device that starts it again.</comment>
+  </data>
+  <data name="burner_indexer_keeper_refused" xml:space="preserve">
+    <value>O cihaz koruyucu olamaz.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. After the person chose a keeper: that device may not be one.</comment>
+  </data>
+  <data name="burner_indexer_lost" xml:space="preserve">
+    <value>Durduruldu: makinesi kayboldu</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it stopped because the rented machine failed or disappeared.</comment>
+  </data>
+  <data name="burner_indexer_mail_allow" xml:space="preserve">
+    <value>E-postalarınızı okumasına izin verin</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The menu action that gives it this member's mailbox, and the title of the question before it.</comment>
+  </data>
+  <data name="burner_indexer_mail_allow_line" xml:space="preserve">
+    <value>Böylece posta kutunuzdaki her şeyi şimdi ve sonrasında okuyabilir ve arayabilir.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before this member's mailbox is given to it: what it can do then.</comment>
+  </data>
+  <data name="burner_indexer_mail_stop" xml:space="preserve">
+    <value>E-postalarınızı okumasını durdurun</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The menu action that takes this member's mailbox away from it, the title of the question before it, and its button.</comment>
+  </data>
+  <data name="burner_indexer_mail_stop_line" xml:space="preserve">
+    <value>Artık posta kutunuzu açamaz veya içinde arama yapamaz.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before this member's mailbox is taken away from it: what it can no longer do.</comment>
+  </data>
+  <data name="burner_indexer_move" xml:space="preserve">
+    <value>E-postalarınızı başka bir cihaza taşıyın</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. The row that starts moving the network's mail from the device that has it to another one the person picks.</comment>
+  </data>
   <data name="burner_indexer_not_set_up" xml:space="preserve">
     <value>Hiçbir posta dizinleyicisi kurulmamış</value>
     <comment>A status title on Burner home (B1 in DESIGN-UI.md). The network's Inbox Status explicitly confirms that no mail indexer is configured. It says nothing about whether a device can receive mail. The title appears above any role-specific setup guidance.</comment>
@@ -4283,6 +4443,34 @@ inşa edin</value>
   <data name="burner_indexer_online" xml:space="preserve">
     <value>Dizinleyici çevrimiçi</value>
     <comment>Status of a search indexer on Burner’s Indexer status screen (B11 in DESIGN-UI.md). This is the state of a device that can answer search requests.</comment>
+  </data>
+  <data name="burner_indexer_pending" xml:space="preserve">
+    <value>Burada tamamlandı. Başka bir cihazın da tamamlaması gerekiyor.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. After a change to it was accepted: another device of the person's network still has to do its part, which may take a while.</comment>
+  </data>
+  <data name="burner_indexer_problem" xml:space="preserve">
+    <value>Şu anda e-posta alamıyor.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. A warning on its page: the device that should receive mail cannot.</comment>
+  </data>
+  <data name="burner_indexer_receives" xml:space="preserve">
+    <value>{} için e-posta alır</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. On its page: the domains it receives mail for, separated by commas.</comment>
+  </data>
+  <data name="burner_indexer_reserve" xml:space="preserve">
+    <value>Her ay ayır</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. A switch: its cost for the next 30 days is set aside from the balance each time a month begins.</comment>
+  </data>
+  <data name="burner_indexer_reserve_line" xml:space="preserve">
+    <value>Bakiyenizden yalnızca bu dizinleyici için ayrılır. Erken durursa kalanı geri gelir.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Under the switch that sets its cost for a month aside from the balance.</comment>
+  </data>
+  <data name="burner_indexer_reserved" xml:space="preserve">
+    <value>{} tarihine kadar ayrıldı</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The month that was set aside for it from the network's balance ends on this date.</comment>
+  </data>
+  <data name="burner_indexer_running" xml:space="preserve">
+    <value>Çalışıyor</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it is on.</comment>
   </data>
   <data name="burner_indexer_set_up" xml:space="preserve">
     <value>Kur</value>
@@ -4292,6 +4480,30 @@ inşa edin</value>
     <value>Dizinleyici kuruldu</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Its line about the indexer, an always-on device (a computer, a NAS, a cloud machine) that receives the network's mail while the app is closed. One is set up, and how it is doing is not known.</comment>
   </data>
+  <data name="burner_indexer_stop" xml:space="preserve">
+    <value>Dizinleyiciyi durdur</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The menu action that stops it, the title of the question before it, and its button.</comment>
+  </data>
+  <data name="burner_indexer_stop_line" xml:space="preserve">
+    <value>Durdurulmuşken e-posta almaz ve aramalara yanıt vermez.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before it is stopped: what stops with it.</comment>
+  </data>
+  <data name="burner_indexer_stopped" xml:space="preserve">
+    <value>Durduruldu</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: a person stopped it.</comment>
+  </data>
+  <data name="burner_indexer_stopped_balance" xml:space="preserve">
+    <value>Durduruldu: bakiye bitti</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it stopped because the network's prepaid balance, which pays for it, was used up.</comment>
+  </data>
+  <data name="burner_indexer_stopping" xml:space="preserve">
+    <value>Durduruluyor…</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it is being stopped.</comment>
+  </data>
+  <data name="burner_indexer_unfunded" xml:space="preserve">
+    <value>Bakiye önümüzdeki 30 günü karşılamıyor.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. After the person turned on setting a month aside: the balance is too small. Beside it, a button adds credit.</comment>
+  </data>
   <data name="burner_indexer_unknown" xml:space="preserve">
     <value>Dizinleyici olup olmadığı denetlenemedi</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Its line about the indexer, an always-on device (a computer, a NAS, a cloud machine) that receives the network's mail while the app is closed. The app could not find out whether there is one.</comment>
@@ -4299,6 +4511,10 @@ inşa edin</value>
   <data name="burner_indexer_unreachable" xml:space="preserve">
     <value>Dizinleyiciye ulaşılamıyor</value>
     <comment>Status of a search indexer on Burner’s Indexer status screen (B11 in DESIGN-UI.md). This is the state of a device that can answer search requests.</comment>
+  </data>
+  <data name="burner_indexer_why" xml:space="preserve">
+    <value>Dizinleyici, cihazlarınız kapalıyken e-postalarınızı alır ve içinde arama yapar.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. On the page that sets one up: the one sentence that says why.</comment>
   </data>
   <data name="burner_inside" xml:space="preserve">
     <value>Ağınızın içinde</value>
@@ -4339,6 +4555,14 @@ inşa edin</value>
   <data name="burner_link_title" xml:space="preserve">
     <value>Bu bağlantı açılsın mı?</value>
     <comment>One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A question, after the person tapped a web address in an email. The address follows.</comment>
+  </data>
+  <data name="burner_live_from" xml:space="preserve">
+    <value>{} üzerinden canlı</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The quiet line over the person's mail (B1 in DESIGN-UI.md) when this device reads it now, live, from the computer that receives it. The placeholder is that computer's name.</comment>
+  </data>
+  <data name="burner_login_mail_from" xml:space="preserve">
+    <value>Kimler e-posta gönderdi</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. The menu action of a login, and the title of the sheet it opens, which lists who has sent mail to that login's address.</comment>
   </data>
   <data name="burner_logins_failed" xml:space="preserve">
     <value>Oturum açma bilgileriniz okunamadı.</value>
@@ -4544,6 +4768,18 @@ inşa edin</value>
     <value>Akıbeti şu anda okunamıyor.</value>
     <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The email went, and what became of it could not be read. Beside it is a Try again button.</comment>
   </data>
+  <data name="burner_password_capitals" xml:space="preserve">
+    <value>Büyük harfler</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Capital letters.</comment>
+  </data>
+  <data name="burner_password_numbers" xml:space="preserve">
+    <value>Rakamlar</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Digits.</comment>
+  </data>
+  <data name="burner_password_symbols" xml:space="preserve">
+    <value>Simgeler</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Punctuation and signs.</comment>
+  </data>
   <data name="burner_paused" xml:space="preserve">
     <value>Duraklatıldı</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one throwaway email address made for one use, with the logins of the sites that use it. A tag on one whose address is paused, so it receives nothing for now.</comment>
@@ -4663,6 +4899,10 @@ inşa edin</value>
   <data name="burner_records_approve" xml:space="preserve">
     <value>Onayımla sıkılaştır</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
+  </data>
+  <data name="burner_records_changed" xml:space="preserve">
+    <value>Açtığınızdan beri değişti. Yeniden kontrol edin.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. After the person confirmed a change that they had been shown, such as a mail setting or a stop: what it would change is no longer what they saw, so nothing was done and they look at it again.</comment>
   </data>
   <data name="burner_records_check" xml:space="preserve">
     <value>Şimdi kontrol et</value>
@@ -4912,6 +5152,42 @@ inşa edin</value>
     <value>Yanıtla</value>
     <comment>One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A button: answer the email. Also the title of the screen it will open.</comment>
   </data>
+  <data name="burner_reply_from_category" xml:space="preserve">
+    <value>Henüz bir kategorinin adresinden yanıt veremezsiniz. Başka bir adresten verilen yanıt o adresi gönderene gösterir.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. In place of the reply form for a message that arrived at a category's address: the app cannot send from there yet, and an answer from another address would give that address to the sender.</comment>
+  </data>
+  <data name="burner_rotate_address_line" xml:space="preserve">
+    <value>Eski adres 30 gün daha almaya devam eder. Buradaki e-postalar kalır.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. Before the person replaces a category's address with a new one: what happens to the old address.</comment>
+  </data>
+  <data name="burner_rotate_another" xml:space="preserve">
+    <value>Başka bir parola</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Under a suggested new password: makes another random one in its place.</comment>
+  </data>
+  <data name="burner_rotate_password_line" xml:space="preserve">
+    <value>Eski parola bugünün tarihiyle {} notlarına eklenir.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Before the person replaces a login's password: the old one is written into the login's own notes. The placeholder is the login's name.</comment>
+  </data>
+  <data name="burner_rotate_password_note" xml:space="preserve">
+    <value>Eski parola, {} tarihinde değiştirildi:</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Written into a login's notes, on a line of its own just before the password that was replaced on that date.</comment>
+  </data>
+  <data name="burner_rotate_password_update" xml:space="preserve">
+    <value>Kaydedildi. Şimdi {} üzerinde değiştirin.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. After a login's new password was saved here: the site itself still has the old one, so the person changes it there. The placeholder is the login's name.</comment>
+  </data>
+  <data name="burner_rotate_stop_now" xml:space="preserve">
+    <value>Eski adresi şimdi durdur</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. A switch, off at first, while the person replaces a category's address: the old address stops receiving at once.</comment>
+  </data>
+  <data name="burner_rotate_update_site" xml:space="preserve">
+    <value>Bu sitede adresinizi değiştirin</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. On a login whose category has a new address: the site still has the old one.</comment>
+  </data>
+  <data name="burner_rotate_update_sites" xml:space="preserve">
+    <value>Bu sitelerde adresinizi değiştirin</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. After a category's address was replaced, over the list of the sites that still have the old one.</comment>
+  </data>
   <data name="burner_search_all" xml:space="preserve">
     <value>Tüm gelen kutularında ara</value>
     <comment>A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The search row over All inboxes. A tap opens search.</comment>
@@ -5043,6 +5319,14 @@ inşa edin</value>
   <data name="burner_send_again" xml:space="preserve">
     <value>Yeniden gönder</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The button that sends an email once more: after another device approved it, or after a try that may not have worked.</comment>
+  </data>
+  <data name="burner_send_when_approved" xml:space="preserve">
+    <value>Onaylanınca gönder</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The name of a switch, off at first, kept on this device: in the menu of the page that writes an email (B12 in DESIGN-UI.md), and beside the button that makes an email address (B2 and B9). Some emails need the person's yes on another device first. With the switch on, that yes sends the email at once; off, the person presses Send again after it.</comment>
+  </data>
+  <data name="burner_send_when_approved_address" xml:space="preserve">
+    <value>Bir adres de siz onaylar onaylamaz oluşturulur.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Beside the button that makes an email address (B2 and B9 in DESIGN-UI.md), under the switch Send when approved (burner_send_when_approved): what the same switch does for a new address. With it on, the person's yes on another device makes the address at once.</comment>
   </data>
   <data name="burner_sent_from" xml:space="preserve">
     <value>{} adresinden</value>
@@ -5179,6 +5463,10 @@ inşa edin</value>
   <data name="burner_waiting" xml:space="preserve">
     <value>Başka bir cihazda onay bekleniyor</value>
     <comment>The Burner tab before the person has an email address of their own (B2 in DESIGN-UI.md): a card that asks them to make one. Making the address needs a yes on another of the person's devices. Nothing was made yet. Also in the bar at the foot after the person changed an email, where that change needs the yes. And under an email the person wants to send, and beside it in the Outbox, where sending needs the yes: nothing was sent yet.</comment>
+  </data>
+  <data name="burner_waiting_address_line" xml:space="preserve">
+    <value>Adres henüz oluşturulmadı. Orada onayladıktan sonra yeniden deneyin.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Making a personal email address (B2 and B9 in DESIGN-UI.md). Under the words Waiting for approval on another device (burner_waiting): the address was not made, and it is made only when the person presses the button again after they approved it there.</comment>
   </data>
   <data name="burner_waiting_line" xml:space="preserve">
     <value>Henüz bir şey gönderilmedi. Orada onayladıktan sonra yeniden gönderin.</value>
@@ -5604,6 +5892,10 @@ inşa edin</value>
     <value>Eşlik eden</value>
     <comment>A label displayed next to a companion contract.</comment>
   </data>
+  <data name="compute_activity_unread" xml:space="preserve">
+    <value>Ücretler okunamadı.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md): in place of the list of single charges, which couldn't be read. A Retry button is beside it.</comment>
+  </data>
   <data name="compute_add_credit" xml:space="preserve">
     <value>Kredi ekle</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button, and the title of the sheet it opens: buy credit for the balance.</comment>
@@ -5676,6 +5968,14 @@ inşa edin</value>
     <value>Aç</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the auto-renew sheet while auto-renew is off: turn it on at these amounts.</comment>
   </data>
+  <data name="compute_balance_as_of" xml:space="preserve">
+    <value>{} itibarıyla bakiye</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md): over figures kept from an earlier read, because there is no connection. {time} is the date and time they were read.</comment>
+  </data>
+  <data name="compute_balance_unread" xml:space="preserve">
+    <value>Bakiye okunamadı.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md): in place of the balance, which couldn't be read. A Retry button is beside it.</comment>
+  </data>
   <data name="compute_breakdown_empty" xml:space="preserve">
     <value>Gösterilecek bir şey yok.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a breakdown heading with no rows in the window.</comment>
@@ -5699,6 +5999,14 @@ inşa edin</value>
   <data name="compute_by_service" xml:space="preserve">
     <value>Hizmete göre</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A heading: the spend split by service.</comment>
+  </data>
+  <data name="compute_charge_asked" xml:space="preserve">
+    <value>İstenen model {}</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md): beside a charge for a model's answer, where another model answered than the one that was asked. {model} is the asked model's name.</comment>
+  </data>
+  <data name="compute_charge_overrun" xml:space="preserve">
+    <value>Ayrılan tutardan {} fazla</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md): beside a charge that came to more than was reserved for it. {amount} is money, such as $0.0021.</comment>
   </data>
   <data name="compute_chart_day" xml:space="preserve">
     <value>{0}: {1}</value>
@@ -5724,9 +6032,21 @@ inşa edin</value>
     <value>Bu satın alımla otomatik yüklemeyi aç</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A switch on the Add credit sheet: the purchase also turns on auto-renew.</comment>
   </data>
+  <data name="compute_cloud_checked" xml:space="preserve">
+    <value>Başlattığı her şeyi cihazlarınız denetler.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the price of the person's own Google Cloud account: what their devices can verify about the machine it would run.</comment>
+  </data>
+  <data name="compute_cloud_partly_checked" xml:space="preserve">
+    <value>Çipinin raporunu ve donanım yazılımını cihazlarınız denetler. Başlattığı diğer her şeye Google kefil olur.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the price of the person's own Google Cloud account: which part of the machine their devices can verify, and which part Google vouches for.</comment>
+  </data>
   <data name="compute_cloud_price_unavailable" xml:space="preserve">
     <value>Bağlı bulut hizmetlerinizin fiyatları kullanılamıyor.</value>
     <comment>The verified prices for a person's connected cloud accounts cannot be displayed. This does not block opening the cloud setup wizard.</comment>
+  </data>
+  <data name="compute_credits_lowered" xml:space="preserve">
+    <value>Bu para birimi tek seferde en fazla {} öder.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a coin was chosen to pay for credit with, and the amount was lowered to the most a coin may pay at once.</comment>
   </data>
   <data name="compute_held" xml:space="preserve">
     <value>Süren iş için ayrıldı</value>
@@ -5756,6 +6076,58 @@ inşa edin</value>
     <value>Yerel modeller ücretsiz · {} uzak model</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the inference service: models on the phone cost nothing, and {count} models run by providers were charged in the window.</comment>
   </data>
+  <data name="compute_launch_changed" xml:space="preserve">
+    <value>Satıcının koşulları değişti. Gözden geçirip devam edin.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) was stopped because the seller's terms are not those shown before.</comment>
+  </data>
+  <data name="compute_launch_failed" xml:space="preserve">
+    <value>Tamamlanamadı. Enklavlarınıza bakıp yeniden deneyin.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) didn't go through, and it isn't certain that nothing started.</comment>
+  </data>
+  <data name="compute_launch_machine" xml:space="preserve">
+    <value>Makine</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of an enclave's machine size, such as cpu-1.</comment>
+  </data>
+  <data name="compute_launch_name" xml:space="preserve">
+    <value>Enklav adı</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of the field with an enclave's (a private server's) name.</comment>
+  </data>
+  <data name="compute_launch_name_needed" xml:space="preserve">
+    <value>Önce enklava bir ad verin.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
+  </data>
+  <data name="compute_launch_no_sellers" xml:space="preserve">
+    <value>Şu anda bu makineyi sunan satıcı yok.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: no seller offers a machine of the chosen size now.</comment>
+  </data>
+  <data name="compute_launch_price" xml:space="preserve">
+    <value>Fiyat</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of an enclave's price an hour.</comment>
+  </data>
+  <data name="compute_launch_read_first" xml:space="preserve">
+    <value>Önce yukarıdaki metni okuyun.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why the button is off: the disclosure above it has to be read first.</comment>
+  </data>
+  <data name="compute_launch_reserve" xml:space="preserve">
+    <value>Bu ayı ayır</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a switch that sets the next 30 days' cost of an enclave aside from the balance.</comment>
+  </data>
+  <data name="compute_launch_seller" xml:space="preserve">
+    <value>Önce bir satıcı seçin.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: no seller is chosen yet.</comment>
+  </data>
+  <data name="compute_launch_sellers" xml:space="preserve">
+    <value>Satıcı</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title over the sellers of machines to choose from, and the label of the chosen seller.</comment>
+  </data>
+  <data name="compute_launch_started" xml:space="preserve">
+    <value>{} başlatılıyor.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: an enclave was started. {name} is its name.</comment>
+  </data>
+  <data name="compute_launch_unread" xml:space="preserve">
+    <value>Satıcıların fiyatları okunamadı.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the prices of the sellers of machines couldn't be read.</comment>
+  </data>
   <data name="compute_local_wait_saving" xml:space="preserve">
     <value>Bu cihazda bekleyerek yapılan tasarruf</value>
     <comment>Cloud region costs and local compute savings on the device. AP is the platform assurance label.</comment>
@@ -5780,6 +6152,14 @@ inşa edin</value>
     <value>Aylık plan: ayda {}</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the auto-renew switch: the monthly plan is on; {amount} is a dollar amount such as "$25.00".</comment>
   </data>
+  <data name="compute_monthly_stripe" xml:space="preserve">
+    <value>ur.io üzerinden kartla faturalandırılıyor: orada değiştirin veya sonlandırın.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan was bought by card on the website ur.io, and is changed or ended there.</comment>
+  </data>
+  <data name="compute_next_spent" xml:space="preserve">
+    <value>Bu ayın {0} işlem kredisini kullandınız. {1} her ay {2} kredi verir.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the month's compute credits are used up. {now} is their number, {plan} is the next larger plan's name, such as Compute Pro, and {next} is how many credits it has.</comment>
+  </data>
   <data name="compute_no_charge" xml:space="preserve">
     <value>Web getirme, takvimler ve bağlı hizmetler: ücretsiz.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the services: what agents do that costs nothing.</comment>
@@ -5796,9 +6176,141 @@ inşa edin</value>
     <value>Şu anda satışta bir şey yok.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. On the Add credit sheet when nothing is offered.</comment>
   </data>
+  <data name="compute_pay_added" xml:space="preserve">
+    <value>Ödendi. {} kredi eklendi.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a payment for credit finished. {amount} is money, such as $25.</comment>
+  </data>
+  <data name="compute_pay_adding" xml:space="preserve">
+    <value>Ödendi. Eklenmesi birkaç dakika sürebilir.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment was taken, and what was bought is not in the balance yet.</comment>
+  </data>
+  <data name="compute_pay_daily_limit" xml:space="preserve">
+    <value>Bu ağ bugün daha fazla kredi ekleyemez. Yarın yeniden deneyin.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the network reached the most credit it may buy in a day.</comment>
+  </data>
+  <data name="compute_pay_failed" xml:space="preserve">
+    <value>Ödeme hizmeti yanıt vermedi. Yeniden deneyin.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the payment service gave no usable answer.</comment>
+  </data>
+  <data name="compute_pay_guest" xml:space="preserve">
+    <value>Satın aldıklarınıza geri dönebilmek için bir oturum açma yöntemi ekleyin.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: to a guest, a network made without an account, beside the button that buys: pressing it asks for a way to sign in first, and the same payment then goes on by itself.</comment>
+  </data>
+  <data name="compute_pay_guest_unknown" xml:space="preserve">
+    <value>Nasıl oturum açtığınız denetlenemedi. Yeniden deneyin.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: whether the network has a way to sign in couldn't be read.</comment>
+  </data>
+  <data name="compute_pay_in_browser" xml:space="preserve">
+    <value>Ödemeyi tarayıcınızda tamamlayın. Geri döndüğünüzde burası güncellenir.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment page is open in the browser.</comment>
+  </data>
+  <data name="compute_pay_no_browser" xml:space="preserve">
+    <value>Tarayıcı açılmadı. Bağlantıyı kopyalayıp herhangi bir cihazda ödeyin.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment page couldn't be opened. A button under it copies its link.</comment>
+  </data>
+  <data name="compute_pay_not_charged" xml:space="preserve">
+    <value>Hiçbir ücret alınmadı.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the first words after a payment that took no money.</comment>
+  </data>
+  <data name="compute_pay_offer_changed" xml:space="preserve">
+    <value>Fiyat veya plan değişti. Gözden geçirip devam edin.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the price or the plan is not the one that was shown. The new one is shown now.</comment>
+  </data>
+  <data name="compute_pay_offline" xml:space="preserve">
+    <value>Çevrimdışısınız. Bağlanıp yeniden deneyin.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the device has no connection.</comment>
+  </data>
+  <data name="compute_pay_on" xml:space="preserve">
+    <value>{} etkin.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan that was bought is in force. {plan} is its name, such as Compute Pro.</comment>
+  </data>
+  <data name="compute_pay_open_page" xml:space="preserve">
+    <value>Ödeme sayfasını aç</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a button that opens the payment page in the browser again.</comment>
+  </data>
+  <data name="compute_pay_paid_not_accepted" xml:space="preserve">
+    <value>Ödendi, ancak mağazanın makbuzu kabul edilmedi. Çözmek için destekle iletişime geçin.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the store took the payment, and its receipt was refused by the server.</comment>
+  </data>
+  <data name="compute_pay_paid_other_network" xml:space="preserve">
+    <value>Ödendi. Bu satın alma başka bir ağa ait ve o ağa işlenir.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the store took the payment, and the purchase was made for another network, which it is added to.</comment>
+  </data>
+  <data name="compute_pay_store_busy" xml:space="preserve">
+    <value>Mağaza önceki bir satın almayı hâlâ tamamlıyor. Bitince yeniden deneyin.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the app store has an earlier purchase that isn't finished.</comment>
+  </data>
+  <data name="compute_pay_store_failed" xml:space="preserve">
+    <value>Mağaza yanıt vermedi. Yeniden deneyin.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the app store (Google Play or the App Store) gave no answer.</comment>
+  </data>
+  <data name="compute_pay_store_missing" xml:space="preserve">
+    <value>Mağaza bu planı hesabınıza sunmuyor.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store doesn't have the plan for the signed-in store account, for example in this country.</comment>
+  </data>
+  <data name="compute_pay_store_other_account" xml:space="preserve">
+    <value>Planınız başka bir mağaza hesabıyla alınmış. Değiştirmek için mağazada o hesaba geçin.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan in force was bought with another Google or Apple account.</comment>
+  </data>
+  <data name="compute_pay_store_other_network" xml:space="preserve">
+    <value>Bu mağaza hesabı zaten başka bir ağın planını ödüyor. Hesap değiştirin veya önce o planı sonlandırın.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the Google or Apple account already pays for a plan of another network.</comment>
+  </data>
+  <data name="compute_pay_store_two" xml:space="preserve">
+    <value>Bu mağaza hesabı bu ağın iki planını ödüyor. Birini mağazada sonlandırıp devam edin.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the Google or Apple account pays for two plans of the same network.</comment>
+  </data>
+  <data name="compute_pay_unknown" xml:space="preserve">
+    <value>Ücret alınıp alınmadığını henüz bilmiyoruz. Alındıysa burada kendiliğinden görünür, bu yüzden yeniden ödemeden önce bekleyin.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the answer to a payment was lost, so it isn't known whether money was taken.</comment>
+  </data>
+  <data name="compute_pay_waiting_store" xml:space="preserve">
+    <value>Mağaza bu satın almayı hâlâ tamamlıyor. Bitince burada görünür, bu yüzden yeniden satın almayın.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store hasn't finished the purchase, for example because a parent must approve it.</comment>
+  </data>
   <data name="compute_per_month" xml:space="preserve">
     <value>ayda {}</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the Add credit sheet: a monthly plan of {amount}, a dollar amount such as "$25.00".</comment>
+  </data>
+  <data name="compute_plan_change_there" xml:space="preserve">
+    <value>Planınız başka yerde faturalandırılıyor, orada değiştirin.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan is billed by another store than this device buys in.</comment>
+  </data>
+  <data name="compute_plan_kept" xml:space="preserve">
+    <value>Saklamak için ayrıldı</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of the credits set aside to keep stored files for 30 days.</comment>
+  </data>
+  <data name="compute_plan_larger_only" xml:space="preserve">
+    <value>Şimdi yalnızca daha büyük bir plan başlayabilir.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a smaller plan than the one in force can't be started now.</comment>
+  </data>
+  <data name="compute_plan_month" xml:space="preserve">
+    <value>Aylık ücret</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of what storing files costs a month.</comment>
+  </data>
+  <data name="compute_plan_not_here" xml:space="preserve">
+    <value>Bu plan bu cihazda satılmıyor.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: this version of the app has no way to sell the plan.</comment>
+  </data>
+  <data name="compute_plan_test_build" xml:space="preserve">
+    <value>Bu test sürümü plan satamaz.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a store's test version of the app sells nothing.</comment>
+  </data>
+  <data name="compute_plan_yours" xml:space="preserve">
+    <value>Planınız</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the plan that the network has now.</comment>
+  </data>
+  <data name="compute_plan_yours_already" xml:space="preserve">
+    <value>Bu plana zaten sahipsiniz.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why the button is off: the chosen plan is in force.</comment>
+  </data>
+  <data name="compute_plans_failed" xml:space="preserve">
+    <value>Planlar okunamadı.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the list of plans couldn't be read. A Retry button is beside it.</comment>
+  </data>
+  <data name="compute_plans_title" xml:space="preserve">
+    <value>İşlem planları</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title of the sheet with the compute plans.</comment>
   </data>
   <data name="compute_promo" xml:space="preserve">
     <value>Promosyon kredisi (web araması için değil)</value>
@@ -5856,6 +6368,42 @@ inşa edin</value>
     <value>{} iade sonrası</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a spend amount: it already has {amount} (as "$1.20") of refunds taken off.</comment>
   </data>
+  <data name="compute_request_body" xml:space="preserve">
+    <value>İşlem gücüne ağınızın sahipleri ve faturalandırma yöneticileri karar verir. Adınızı, neyin buna ihtiyaç duyduğunu ve planı görürler.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: for a member who may not buy: who decides, and what they are shown of the request.</comment>
+  </data>
+  <data name="compute_request_failed" xml:space="preserve">
+    <value>İstek gönderilmedi. Yeniden deneyin.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: asking the network's admins for a plan failed.</comment>
+  </data>
+  <data name="compute_request_from" xml:space="preserve">
+    <value>{0}, {1} istiyor</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: in an admin's list of requests. {name} is a member's name, {plan} a plan's name, such as Compute Mini.</comment>
+  </data>
+  <data name="compute_request_from_member" xml:space="preserve">
+    <value>Bir üye {} istiyor</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: in an admin's list of requests, from a member whose name isn't known. {plan} is a plan's name, such as Compute Mini.</comment>
+  </data>
+  <data name="compute_request_send" xml:space="preserve">
+    <value>İstek gönder</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a button that asks the network's admins for a plan.</comment>
+  </data>
+  <data name="compute_request_sent" xml:space="preserve">
+    <value>Ağınızın sahiplerine ve faturalandırma yöneticilerine gönderildi.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: asking the network's admins for a plan was sent.</comment>
+  </data>
+  <data name="compute_reserve_failed" xml:space="preserve">
+    <value>Değişiklik kaydedilmedi. Tekrar dene.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md): under an enclave (a private server): turning on or off that its next 30 days are set aside didn't go through.</comment>
+  </data>
+  <data name="compute_reserve_needs" xml:space="preserve">
+    <value>Sonraki 30 gün için {} daha gerekiyor.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md): under an enclave (a private server) whose next 30 days can't be set aside. {amount} is the money missing from the balance, such as $4.32.</comment>
+  </data>
+  <data name="compute_reserved" xml:space="preserve">
+    <value>Ayrılanlar</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md): the title over what is set aside from the balance for enclaves (private servers) and stored files.</comment>
+  </data>
   <data name="compute_sales_closed" xml:space="preserve">
     <value>Kredi şu anda satışta değil.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Where no credit is offered for sale now.</comment>
@@ -5896,6 +6444,14 @@ inşa edin</value>
     <value>{} arama</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the web search service: how many searches were charged in the window.</comment>
   </data>
+  <data name="compute_sellers_more" xml:space="preserve">
+    <value>Daha fazla satıcı göster</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a button under a long list of sellers of machines.</comment>
+  </data>
+  <data name="compute_sellers_search" xml:space="preserve">
+    <value>Satıcı ara</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of a search field over the sellers of machines.</comment>
+  </data>
   <data name="compute_service_adjustments" xml:space="preserve">
     <value>Düzeltmeler</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: corrections support made to the balance.</comment>
@@ -5919,6 +6475,10 @@ inşa edin</value>
   <data name="compute_since" xml:space="preserve">
     <value>{} tarihinden beri</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the all-time total: the day of the network's first charge, {day} (the phone's words for a date).</comment>
+  </data>
+  <data name="compute_spend_unread" xml:space="preserve">
+    <value>Harcama okunamadı.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md): in place of the month's spending, which couldn't be read. A Retry button is beside it.</comment>
   </data>
   <data name="compute_spent" xml:space="preserve">
     <value>{} harcandı</value>
@@ -6292,6 +6852,10 @@ inşa edin</value>
     <value>{1} döneminde ödenen veri: {0}</value>
     <comment>Account Connected apps (A5): the paid data this site used in the reported UTC month. {bytes} is a formatted size including its unit, and {month} is a localized month and year.</comment>
   </data>
+  <data name="connected_apps_paying" xml:space="preserve">
+    <value>Veri bakiyenizden ödenir</value>
+    <comment>Connected apps (A5). The group of sites whose traffic the person's data balance pays for.</comment>
+  </data>
   <data name="connected_apps_revoke" xml:space="preserve">
     <value>Veri ödemesini iptal et</value>
     <comment>Android Connected apps A5. Revoke data payment</comment>
@@ -6299,6 +6863,14 @@ inşa edin</value>
   <data name="connected_apps_revoke_effect" xml:space="preserve">
     <value>Bu ödeme yetkisini durdurun ve bu site için kaydedilen oturumu koruyun.</value>
     <comment>Android Connected apps A5. Stop this payment authorization and keep the saved sign-in for this site.</comment>
+  </data>
+  <data name="connected_apps_search" xml:space="preserve">
+    <value>Site ara</value>
+    <comment>Connected apps (A5). The words in the empty search field.</comment>
+  </data>
+  <data name="connected_apps_sign_in_only" xml:space="preserve">
+    <value>Yalnızca oturum açma</value>
+    <comment>Connected apps (A5). The group of sites the person signed in to that charge nothing.</comment>
   </data>
   <data name="connected_apps_unconfirmed" xml:space="preserve">
     <value>Değişiklik doğrulanamadı</value>
@@ -8423,6 +8995,10 @@ inşa edin</value>
   <data name="disable_ignore_battery_settings_hint" xml:space="preserve">
     <value>Bunu kapatmak için anahtara dokunarak Android'in pil optimizasyonu listesini açın, filtreyi “Tüm uygulamalar” olarak değiştirin, ardından URnetwork'ü seçip “Optimize et” seçeneğini işaretleyin.</value>
     <comment>Hint under the Ignore battery optimizations row in builds that can ask for the exemption directly. Once the exemption is on, tapping the row opens Android's system battery optimization list, which by default shows only apps that are not optimized; the quoted labels are Android's own labels for the list filter and the per-app choice.</comment>
+  </data>
+  <data name="disclosures_title" xml:space="preserve">
+    <value>Bildirimler</value>
+    <comment>Settings: the page of what each service can see, for the person and for their network</comment>
   </data>
   <data name="disconnect" xml:space="preserve">
     <value>Bağlantıyı kes</value>
@@ -11008,6 +11584,10 @@ size gönderdiğimiz kodu girin.</value>
     <value>Değişiklik kaydedilmedi. Tekrar dene.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a change to the default model, TEE only or the allowed models didn't take.</comment>
   </data>
+  <data name="models_changed" xml:space="preserve">
+    <value>Bu model değişti. Kontrol edip yeniden seçin.</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: after a press that was not carried out, because what the model costs or where it runs had changed since it was shown.</comment>
+  </data>
   <data name="models_default" xml:space="preserve">
     <value>Varsayılan</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A small label on the model new agent runs use.</comment>
@@ -11259,6 +11839,10 @@ size gönderdiğimiz kodu girin.</value>
   <data name="models_title" xml:space="preserve">
     <value>Modeller</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. The screen's title.</comment>
+  </data>
+  <data name="models_unread" xml:space="preserve">
+    <value>Modeller okunamadı.</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: in place of the list of models, which couldn't be read. A Retry button is beside it.</comment>
   </data>
   <data name="models_unreadable" xml:space="preserve">
     <value>Bu ayarlar okunamadı, bu yüzden hiçbir modele izin verilmiyor.</value>
@@ -11977,6 +12561,14 @@ Bir ağ oluşturarak bonusunuzu alın!</value>
     <value>Ağ yöneticilerine {} kullanılmaya devam edilsin mi diye soruldu.</value>
     <comment>Android Model providers and the charge summary on Compute balance. Your network’s admins were asked whether to keep using {provider}. {provider} is a direct model provider name.</comment>
   </data>
+  <data name="overrun_calls_none" xml:space="preserve">
+    <value>Son 30 günde hiçbir çağrı bütçeyi aşmadı.</value>
+    <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of one provider's calls that cost more than their budget, when there were none.</comment>
+  </data>
+  <data name="overrun_calls_unread" xml:space="preserve">
+    <value>Çağrılar okunamadı.</value>
+    <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of one provider's calls that cost more than their budget, when they couldn't be read. A Retry button is beside it.</comment>
+  </data>
   <data name="overrun_ceiling" xml:space="preserve">
     <value>Cihaz tavanı</value>
     <comment>Android Model providers and the charge summary on Compute balance. Device ceiling</comment>
@@ -12005,6 +12597,10 @@ Bir ağ oluşturarak bonusunuzu alın!</value>
     <value>Kullanmaya devam et</value>
     <comment>Android Model providers and the charge summary on Compute balance. Keep using</comment>
   </data>
+  <data name="overrun_keep_effect" xml:space="preserve">
+    <value>Ağınızın çağrıları {} sağlayıcısına gidebilir. Biri yeniden bütçeyi aşarsa size bildirilir.</value>
+    <comment>Asking before a choice about a company that sells answers of AI models (T60 in DESIGN-UI.md): what happens after the network's admin chose to keep using it, or to use it again; {provider} is its name.</comment>
+  </data>
   <data name="overrun_kept" xml:space="preserve">
     <value>Aşımdan sonra tutuldu</value>
     <comment>Android Model providers and the charge summary on Compute balance. Kept after an overrun</comment>
@@ -12020,6 +12616,10 @@ Bir ağ oluşturarak bonusunuzu alın!</value>
   <data name="overrun_never" xml:space="preserve">
     <value>Hiçbir zaman bütçeyi aşan ücret alınmadı</value>
     <comment>Android Model providers and the charge summary on Compute balance. Never charged past a budget</comment>
+  </data>
+  <data name="overrun_none" xml:space="preserve">
+    <value>Durdurulan veya duraklatılan sağlayıcı yok.</value>
+    <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: over the list of providers when none of them is stopped or paused.</comment>
   </data>
   <data name="overrun_notice" xml:space="preserve">
     <value>Çağrı ücreti {0} · {1} için kalan {2}.</value>
@@ -12049,6 +12649,10 @@ Bir ağ oluşturarak bonusunuzu alın!</value>
     <value>Yeniden kullan</value>
     <comment>Android Model providers and the charge summary on Compute balance. Use again</comment>
   </data>
+  <data name="overrun_resume_ask" xml:space="preserve">
+    <value>{} yeniden kullanılsın mı?</value>
+    <comment>Asking before a choice about a company that sells answers of AI models (T60 in DESIGN-UI.md): the title of the question before the network uses a stopped one again; {provider} is its name.</comment>
+  </data>
   <data name="overrun_served" xml:space="preserve">
     <value>Kullanılan {0} · Bildirilen {1}</value>
     <comment>Android Model providers and the charge summary on Compute balance. Served {model} · Declared {declared} {model} is a served model. {declared} is the declared model.</comment>
@@ -12060,6 +12664,14 @@ Bir ağ oluşturarak bonusunuzu alın!</value>
   <data name="overrun_stop" xml:space="preserve">
     <value>Kullanmayı durdur</value>
     <comment>Android Model providers and the charge summary on Compute balance. Stop using</comment>
+  </data>
+  <data name="overrun_stop_ask" xml:space="preserve">
+    <value>{} kullanımı durdurulsun mu?</value>
+    <comment>Asking before a choice about a company that sells answers of AI models (T60 in DESIGN-UI.md): the title of the question before the network stops using it; {provider} is its name.</comment>
+  </data>
+  <data name="overrun_stop_unknown" xml:space="preserve">
+    <value>Şu anda buradan durdurulamıyor: bu cihaz, durdurmanın neyi değiştireceğini bilemiyor.</value>
+    <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: why there is no Stop button for a provider now: what a stop would do to the network's AI models isn't known.</comment>
   </data>
   <data name="overrun_stops" xml:space="preserve">
     <value>{} durur</value>
@@ -12084,6 +12696,10 @@ Bir ağ oluşturarak bonusunuzu alın!</value>
   <data name="overrun_total" xml:space="preserve">
     <value>Son 30 gün · {0} aşım · toplam fazla {1}</value>
     <comment>Android Model providers and the charge summary on Compute balance. Last 30 days · {count} over budget · {amount} total excess {count} is the overrun count. {amount} is a USD amount already formatted.</comment>
+  </data>
+  <data name="overrun_unread" xml:space="preserve">
+    <value>Sağlayıcılar okunamadı.</value>
+    <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of the list of providers, which couldn't be read. A Retry button is beside it.</comment>
   </data>
   <data name="overrun_yours" xml:space="preserve">
     <value>Bütçeniz</value>
@@ -12238,6 +12854,10 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
     <value>Düzenli ürün güncellemeleri</value>
     <comment>Sign-up pages: the marketing opt-out switch shown at collection, on by default.</comment>
   </data>
+  <data name="picker_alternates" xml:space="preserve">
+    <value>Diğer modeller</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over other models that can stand in for this one.</comment>
+  </data>
   <data name="picker_build" xml:space="preserve">
     <value>Büyük projeler</value>
     <comment>The Bot model picker, T4, T47 to T49. Short task type label used to select a model for this type of work.</comment>
@@ -12245,6 +12865,10 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
   <data name="picker_build_example" xml:space="preserve">
     <value>Büyük bir yazılım projesi derle</value>
     <comment>The Bot model picker, T4, T47 to T49. One example of a task in this group on the explanation screen.</comment>
+  </data>
+  <data name="picker_cant" xml:space="preserve">
+    <value>Bunu yapamaz</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: at the end of a type of task's row, for a model that is too weak for it, where others show a number such as 20×.</comment>
   </data>
   <data name="picker_chat" xml:space="preserve">
     <value>Sohbet</value>
@@ -12270,6 +12894,26 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
     <value>Yerel · ücretsiz</value>
     <comment>The Bot model picker, T4, T47 to T49. Highlighted badge on the model that runs on the device without token charges.</comment>
   </data>
+  <data name="picker_group_device" xml:space="preserve">
+    <value>Bu cihazda</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the models that run on the person's own device.</comment>
+  </data>
+  <data name="picker_group_gone" xml:space="preserve">
+    <value>Artık sunulmuyor</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over models that can't be chosen any more.</comment>
+  </data>
+  <data name="picker_group_plans" xml:space="preserve">
+    <value>Planlarınızda</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the models of the person's own subscriptions with other companies.</comment>
+  </data>
+  <data name="picker_group_providers" xml:space="preserve">
+    <value>Sağlayıcılardan</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the models that run on their makers' own servers.</comment>
+  </data>
+  <data name="picker_group_tee" xml:space="preserve">
+    <value>Doğrulanmış donanımda</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over, and the reason for, models that run in verified secure hardware (a trusted execution environment).</comment>
+  </data>
   <data name="picker_hard_bug" xml:space="preserve">
     <value>Zor hatalar</value>
     <comment>The Bot model picker, T4, T47 to T49. Short task type label used to select a model for this type of work.</comment>
@@ -12282,9 +12926,29 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
     <value>Küçük modeller daha fazla, güçlü modeller daha az yönlendirme alır.</value>
     <comment>The Bot model picker, T4, T47 to T49. Why a model uses its assigned level of guidance.</comment>
   </data>
+  <data name="picker_hidden.one" xml:space="preserve">
+    <value>{} model daha</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the row at the end of the list that shows the rest of the models. {count} is how many.</comment>
+  </data>
+  <data name="picker_hidden.other" xml:space="preserve">
+    <value>{} model daha</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the row at the end of the list that shows the rest of the models. {count} is how many.</comment>
+  </data>
+  <data name="picker_memory" xml:space="preserve">
+    <value>{} bellek gerekir</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: in a model file's line: how much memory the device needs to run it. {size} is a size, such as 6 GB.</comment>
+  </data>
   <data name="picker_method" xml:space="preserve">
     <value>Puanlar nasıl hesaplanır</value>
     <comment>The Bot model picker, T4, T47 to T49. Action opening the explanation of a task score (T47).</comment>
+  </data>
+  <data name="picker_no_tag" xml:space="preserve">
+    <value>Henüz puanı yok</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: at the end of a model's row that has no comparison number yet, where others show one such as 20×.</comment>
+  </data>
+  <data name="picker_none" xml:space="preserve">
+    <value>Eşleşen model yok.</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: in place of the list, when a search or a filter matches no model.</comment>
   </data>
   <data name="picker_ops" xml:space="preserve">
     <value>İşlemler</value>
@@ -12330,6 +12994,10 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
     <value>Ölçüm {} · 8 görev, her biri 3 tur</value>
     <comment>The Bot model picker, T4, T47 to T49. The date and scope of an observed score. {date} is the signed results date.</comment>
   </data>
+  <data name="picker_sources" xml:space="preserve">
+    <value>Kaynaklar</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the links to the published results that the numbers come from.</comment>
+  </data>
   <data name="picker_strong" xml:space="preserve">
     <value>Güçlü model modu</value>
     <comment>The Bot model picker, T4, T47 to T49. The host uses less structure around a stronger model.</comment>
@@ -12341,6 +13009,18 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
   <data name="picker_weak" xml:space="preserve">
     <value>Zayıf model modu</value>
     <comment>The Bot model picker, T4, T47 to T49. The host uses more structure around a weaker model.</comment>
+  </data>
+  <data name="picker_why_best" xml:space="preserve">
+    <value>Paranız ve zamanınız karşılığında en çok iş</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the reason a model is recommended: the most finished work for the money and the time.</comment>
+  </data>
+  <data name="picker_why_device" xml:space="preserve">
+    <value>Bu cihazda kalır</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the reason a model is recommended: it runs on the device and nothing is sent anywhere.</comment>
+  </data>
+  <data name="picker_why_plans" xml:space="preserve">
+    <value>Sahip olduğunuz bir planla ödenir</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the reason a model is recommended: a subscription the person already has with another company pays for it.</comment>
   </data>
   <data name="pin_app" xml:space="preserve">
     <value>Tek bir sağlayıcıya sabitle</value>
@@ -15037,6 +15717,14 @@ içeriğine erişin</value>
     <value>Bazı bilgilendirmelerin durumu kullanılamıyor.</value>
     <comment>Account Settings, signed policy disclosures acknowledged by this person. Some disclosure statuses are unavailable.</comment>
   </data>
+  <data name="settings_group_approvals" xml:space="preserve">
+    <value>Onaylar</value>
+    <comment>Settings, the sidecar's part: the title over Pending approvals and Automatic approvals</comment>
+  </data>
+  <data name="settings_group_devices" xml:space="preserve">
+    <value>Cihazlar ve hizmetler</value>
+    <comment>Settings, the sidecar's part: the title over Other devices, Connected services and calendars</comment>
+  </data>
   <data name="settings_no_personal_disclosures" xml:space="preserve">
     <value>Kişisel bilgilendirme yok.</value>
     <comment>Account Settings, signed policy disclosures acknowledged by this person. No personal disclosures.</comment>
@@ -16935,6 +17623,10 @@ bir internete adım atın.</value>
     <value>Konumu yeniden almayı denemek için dokunun.</value>
     <comment>Locations List</comment>
   </data>
+  <data name="team_access" xml:space="preserve">
+    <value>Erişim</value>
+    <comment>Team (TM1 in DESIGN-UI.md). The heading over auth keys, OAuth clients and roles.</comment>
+  </data>
   <data name="team_add" xml:space="preserve">
     <value>Ekibe ekle</value>
     <comment>Android Team TM2 title and primary Team action</comment>
@@ -16943,6 +17635,14 @@ bir internete adım atın.</value>
     <value>Denetim günlüğü</value>
     <comment>Android Account and Team: Audit log section; status appears on the next line.</comment>
   </data>
+  <data name="team_auth_client_secret" xml:space="preserve">
+    <value>İstemci gizli anahtarı</value>
+    <comment>Team, identity provider (TM8). How the team's sign-in proves itself to the provider: a client secret. Also the label of the field for it.</comment>
+  </data>
+  <data name="team_auth_key_end_effect" xml:space="preserve">
+    <value>Artık cihaz ekleyemez. Eklenmiş cihazlar kalır.</value>
+    <comment>Team. Under the question whether to revoke an auth key.</comment>
+  </data>
   <data name="team_auth_key_options" xml:space="preserve">
     <value>Anahtar adı, rol, adres aralığı, kullanım sayısı, süre sonu, etiketler ve geçici cihazlar</value>
     <comment>Android Team TM4 unavailable auth key settings</comment>
@@ -16950,6 +17650,14 @@ bir internete adım atın.</value>
   <data name="team_auth_keys" xml:space="preserve">
     <value>Kimlik doğrulama anahtarları</value>
     <comment>Android Account and Team: Auth keys section; status appears on the next line.</comment>
+  </data>
+  <data name="team_auth_private_key" xml:space="preserve">
+    <value>Özel anahtar</value>
+    <comment>Team, identity provider (TM8). How the team's sign-in proves itself to the provider: a signed token (private_key_jwt), so no secret is kept.</comment>
+  </data>
+  <data name="team_billing" xml:space="preserve">
+    <value>Faturalama</value>
+    <comment>Team (TM1). The row for the team's seats and bill.</comment>
   </data>
   <data name="team_create_continuity" xml:space="preserve">
     <value>Mevcut kişisel ağını yükselt. Cihazlar, adresler ve postalar aynı ağda kalır ve ağın ilk sahibi olursun.</value>
@@ -16995,9 +17703,45 @@ bir internete adım atın.</value>
     <value>Bu ekibi silmek, yedeklenmemiş Bittensor anahtarını bu cihazdan kaldırır. URnetwork bunu geri getiremez.</value>
     <comment>Android Account and Team deletion, A3. Deleting this Team removes its unsaved Bittensor key from this device. URnetwork can’t recover it.</comment>
   </data>
+  <data name="team_domain_add" xml:space="preserve">
+    <value>Alan adı ekle</value>
+    <comment>Team, domains (TM9). The button, and the title of its sheet.</comment>
+  </data>
+  <data name="team_domain_add_note" xml:space="preserve">
+    <value>Ardından DNS kayıtlarını alan adını satın aldığınız yerde eklersiniz.</value>
+    <comment>Team, domains (TM9). In the sheet that adds one: what comes next.</comment>
+  </data>
+  <data name="team_domain_failing" xml:space="preserve">
+    <value>DNS kayıtları eksik. Kaldırılma: {}.</value>
+    <comment>Team, domains (TM9). A verified domain whose DNS records are gone; it is dropped at {time}.</comment>
+  </data>
+  <data name="team_domain_missing" xml:space="preserve">
+    <value>DNS kayıtları henüz bulunamadı</value>
+    <comment>Team, domains (TM9). The domain's DNS records were not found yet.</comment>
+  </data>
   <data name="team_domain_options" xml:space="preserve">
     <value>Alan adı ekleme, doğrulama veya kaldırma ve DNS TXT kaydını görüntüleme</value>
     <comment>Android Team TM9 unavailable DNS verification and domain controls</comment>
+  </data>
+  <data name="team_domain_records_unread" xml:space="preserve">
+    <value>DNS kayıtları okunamadı.</value>
+    <comment>Team, domains (TM9). The DNS records this domain needs could not be read.</comment>
+  </data>
+  <data name="team_domain_remove_effect" xml:space="preserve">
+    <value>Ekip bu alan adını kullanmayı bırakır; siteleri ve e-postası çalışmaz.</value>
+    <comment>Team, domains (TM9). Under the question whether to remove a domain.</comment>
+  </data>
+  <data name="team_domains_verified_only" xml:space="preserve">
+    <value>Burada yalnızca doğrulanmış alan adları gösterilir.</value>
+    <comment>Team, domains (TM9). A role that sees only the verified domains, not the ones still being checked.</comment>
+  </data>
+  <data name="team_error_changed" xml:space="preserve">
+    <value>Bir şey değişti, bu yüzden hiçbir şey yapılmadı. Yeniden kontrol edin.</value>
+    <comment>Team. What the person confirmed was no longer true, so nothing was done.</comment>
+  </data>
+  <data name="team_failed" xml:space="preserve">
+    <value>Ekip okunamadı.</value>
+    <comment>Team. A page of the team could not be read; Retry stands beside it.</comment>
   </data>
   <data name="team_identity_provider" xml:space="preserve">
     <value>Kimlik sağlayıcısı</value>
@@ -17011,6 +17755,22 @@ bir internete adım atın.</value>
     <value>E-postayla davet et</value>
     <comment>Android Team TM2 email invitation method</comment>
   </data>
+  <data name="team_key_ephemeral" xml:space="preserve">
+    <value>Geçici cihazlar</value>
+    <comment>Team, auth keys. A key whose devices are removed by themselves when they go offline; the switch's title.</comment>
+  </data>
+  <data name="team_key_ephemeral_note" xml:space="preserve">
+    <value>Çevrimdışı olduklarında ekipten ayrılırlar.</value>
+    <comment>Team, auth keys. Under the switch Temporary devices.</comment>
+  </data>
+  <data name="team_key_still_waits" xml:space="preserve">
+    <value>Bu anahtarla eklenen cihaz yine de onay bekler.</value>
+    <comment>Team, a new auth key. A device added with the key is not trusted by itself.</comment>
+  </data>
+  <data name="team_key_used" xml:space="preserve">
+    <value>{0}/{1} kullanıldı</value>
+    <comment>Team, auth keys. How many devices a key has added, of how many it may.</comment>
+  </data>
   <data name="team_mdm_profile" xml:space="preserve">
     <value>MDM profili</value>
     <comment>Android Team TM2 managed device enrollment</comment>
@@ -17018,6 +17778,10 @@ bir internete adım atın.</value>
   <data name="team_network_switch" xml:space="preserve">
     <value>Ağı değiştir</value>
     <comment>Android Account and Team: Switch network section; status appears on the next line.</comment>
+  </data>
+  <data name="team_oauth_client_end_effect" xml:space="preserve">
+    <value>Bunu kullanan programlar bu ekiple çalışmayı bırakır.</value>
+    <comment>Team. Under the question whether to revoke an OAuth client.</comment>
   </data>
   <data name="team_oauth_clients" xml:space="preserve">
     <value>OAuth istemcileri</value>
@@ -17083,6 +17847,10 @@ bir internete adım atın.</value>
     <value>Rol kullanılamıyor</value>
     <comment>Team People (TM1): fallback on a Team directory row whose member role is missing or unrecognized.</comment>
   </data>
+  <data name="team_people_search" xml:space="preserve">
+    <value>Kişi ara</value>
+    <comment>Team, People. The words in the empty search field.</comment>
+  </data>
   <data name="team_people_signed_role" xml:space="preserve">
     <value>İmzalı rol</value>
     <comment>Team People (TM1): label indicating that the member role displayed on this Team directory row comes from the verified signed network configuration.</comment>
@@ -17103,29 +17871,177 @@ bir internete adım atın.</value>
     <value>Önceden onaylanmış anahtarlar kullanılamıyor.</value>
     <comment>Android Team TM4 refusal of pre-approved keys</comment>
   </data>
+  <data name="team_provider_connect" xml:space="preserve">
+    <value>Sağlayıcı bağla</value>
+    <comment>Team, identity provider (TM8). The button, and the title of its sheet.</comment>
+  </data>
+  <data name="team_provider_issuer" xml:space="preserve">
+    <value>Yayıncı URL’si</value>
+    <comment>Team, identity provider (TM8). Label of the field for the provider's web address (the OpenID Connect issuer).</comment>
+  </data>
+  <data name="team_provider_none" xml:space="preserve">
+    <value>Bağlı sağlayıcı yok</value>
+    <comment>Team, identity provider (TM8). None is connected.</comment>
+  </data>
+  <data name="team_provider_note" xml:space="preserve">
+    <value>Kişiler sağlayıcınızla oturum açar. Yeni bir cihaz yine de onay bekler.</value>
+    <comment>Team, identity provider (TM8). What the company's sign-in does not do.</comment>
+  </data>
+  <data name="team_provider_required" xml:space="preserve">
+    <value>Oturum açmak için zorunlu</value>
+    <comment>Team, identity provider (TM8). The team has turned every other way to sign in off.</comment>
+  </data>
   <data name="team_qr_code" xml:space="preserve">
     <value>QR kodu</value>
     <comment>Android Team TM2 device QR enrollment</comment>
+  </data>
+  <data name="team_reason_role" xml:space="preserve">
+    <value>Rolünüz bunu kapsamıyor.</value>
+    <comment>Team. Under a thing the person's role in the team does not allow.</comment>
+  </data>
+  <data name="team_reason_unsigned" xml:space="preserve">
+    <value>Değişiklikleri onaylayabilen bir cihaz gerekiyor.</value>
+    <comment>Team. Under a change that must be signed by a device that can approve changes; this one cannot yet.</comment>
+  </data>
+  <data name="team_record_certificate" xml:space="preserve">
+    <value>Sertifika</value>
+    <comment>Team, domains (TM9). What a DNS record is for: the certificate of its sites.</comment>
+  </data>
+  <data name="team_record_mail" xml:space="preserve">
+    <value>E-posta</value>
+    <comment>Team, domains (TM9). What a DNS record is for: the domain's mail.</comment>
+  </data>
+  <data name="team_record_ownership" xml:space="preserve">
+    <value>Size ait olduğunu kanıtlar</value>
+    <comment>Team, domains (TM9). What a DNS record is for: proving the team owns the domain.</comment>
+  </data>
+  <data name="team_removal_owed" xml:space="preserve">
+    <value>Sunucuda kaldırıldı. Bir yönetici imzalayana kadar cihazları erişimi korur.</value>
+    <comment>Team. A person was removed at the server, and an admin's signature is still owed before their devices lose access.</comment>
+  </data>
+  <data name="team_removals_owed" xml:space="preserve">
+    <value>İmzalanacak kaldırmalar</value>
+    <comment>Team (TM1). Title over the people whose removal waits for this admin's signature.</comment>
+  </data>
+  <data name="team_remove" xml:space="preserve">
+    <value>Ekipten kaldır</value>
+    <comment>Team, one person's page. The row that removes them.</comment>
+  </data>
+  <data name="team_remove_agents" xml:space="preserve">
+    <value>Ekipte kalan ajanlar</value>
+    <comment>Team, removing a person. Label of a count of the agents that keep working in the team.</comment>
+  </data>
+  <data name="team_remove_devices" xml:space="preserve">
+    <value>Erişimi kaybedecek cihazlar</value>
+    <comment>Team, removing a person. Label of a count.</comment>
+  </data>
+  <data name="team_remove_effect" xml:space="preserve">
+    <value>Tüm cihazlarında bu ekibe erişimini kaybeder. Kendi hesabı kalır.</value>
+    <comment>Team. Under the question whether to remove a person: what they lose and keep.</comment>
+  </data>
+  <data name="team_remove_key_admits" xml:space="preserve">
+    <value>Bir kimlik doğrulama anahtarının kopyası, süresi dolana kadar cihaz ekleyebilir.</value>
+    <comment>Team. After removing a person or revoking an auth key: a copy of the key may still be used until it expires.</comment>
+  </data>
+  <data name="team_remove_pending" xml:space="preserve">
+    <value>Bu cihazda imzalandı. Çevrimiçi olduğunuzda geçerli olur.</value>
+    <comment>Team. The removal was signed while this device was offline.</comment>
+  </data>
+  <data name="team_remove_projects" xml:space="preserve">
+    <value>Yeni anahtar alacak projeler</value>
+    <comment>Team, removing a person. Label of a count of projects whose key is replaced before anyone writes to them again.</comment>
+  </data>
+  <data name="team_removed" xml:space="preserve">
+    <value>Kaldırıldı. Erişimi sona erdi.</value>
+    <comment>Team. After a person was removed.</comment>
   </data>
   <data name="team_roles_rules" xml:space="preserve">
     <value>Roller ve erişim kuralları</value>
     <comment>Android Account and Team: Roles and access rules section; status appears on the next line.</comment>
   </data>
-  <data name="team_wait_all" xml:space="preserve">
-    <value>Tümünü onayla</value>
-    <comment>Team waiting for approval (TM3): approve the displayed, individually compared admissions.</comment>
+  <data name="team_scope_all" xml:space="preserve">
+    <value>Her şey</value>
+    <comment>Team, a new OAuth client. What it may change: everything the team's admin API has.</comment>
+  </data>
+  <data name="team_scope_policy" xml:space="preserve">
+    <value>Erişim kuralları</value>
+    <comment>Team, a new OAuth client. What it may change: the team's access rules.</comment>
+  </data>
+  <data name="team_seats_full" xml:space="preserve">
+    <value>Tüm koltuklar dolu. Bir koltuk boşalınca davet çalışır.</value>
+    <comment>Team, inviting someone (TM2). Shown when no paid seat is free.</comment>
+  </data>
+  <data name="team_seats_used" xml:space="preserve">
+    <value>{1} koltuktan {0} tanesi kullanılıyor</value>
+    <comment>Team (TM1). How many of the team's paid seats are taken, beside the role and the plan.</comment>
+  </data>
+  <data name="team_secret_once" xml:space="preserve">
+    <value>Şimdi kopyalayın. Yalnızca bir kez gösterilir.</value>
+    <comment>Team. Beside a new key, client secret, token or webhook secret with a Copy button.</comment>
+  </data>
+  <data name="team_standing" xml:space="preserve">
+    <value>Bu ağ artık bir ekip. Kişilerini ve ayarlarını görmek için yeniden oturum açın.</value>
+    <comment>Team (TM1). The network became a team after this device signed in, so its sign-in names no member.</comment>
+  </data>
+  <data name="team_sync" xml:space="preserve">
+    <value>Dizin eşitleme</value>
+    <comment>Team, identity provider (TM8). The company directory that adds and removes people by itself (SCIM).</comment>
+  </data>
+  <data name="team_sync_new_token" xml:space="preserve">
+    <value>Yeni belirteç oluştur</value>
+    <comment>Team, directory sync (TM8). The row that makes the token the company's directory signs in with.</comment>
+  </data>
+  <data name="team_sync_new_token_effect" xml:space="preserve">
+    <value>Mevcut belirteç çalışmayı bırakır. Yenisini bir kez görürsünüz.</value>
+    <comment>Team, directory sync (TM8). Under the question whether to make a new token while one is in use.</comment>
+  </data>
+  <data name="team_sync_turn_off" xml:space="preserve">
+    <value>Eşitlemeyi kapat</value>
+    <comment>Team, directory sync (TM8). The row that ends it.</comment>
+  </data>
+  <data name="team_sync_turn_off_effect" xml:space="preserve">
+    <value>Dizininiz artık kişi eklemez veya kaldırmaz. Şu anda kimse kaldırılmıyor.</value>
+    <comment>Team, directory sync (TM8). Under the question whether to end it.</comment>
   </data>
   <data name="team_wait_compare" xml:space="preserve">
     <value>Güvenlik numarasını diğer cihazdaki numarayla karşılaştırdım.</value>
     <comment>Team waiting for approval (TM3): checkbox before approving the specific device.</comment>
   </data>
+  <data name="team_wait_compare_own" xml:space="preserve">
+    <value>Bu numarayı yeni cihazında bul. Yalnızca aynıysa onayla.</value>
+    <comment>Team waiting for approval (TM3), the person's own waiting device, under its safety number.</comment>
+  </data>
+  <data name="team_wait_compare_person" xml:space="preserve">
+    <value>Bu kişiye yeni cihazında hangi numaranın göründüğünü sor. Yalnızca aynıysa onayla.</value>
+    <comment>Team waiting for approval (TM3), a colleague's waiting device, under that person's name and the device's safety number. The person must reach the colleague some other way: the server's word for whose device it is isn't trusted.</comment>
+  </data>
+  <data name="team_wait_confirm_own" xml:space="preserve">
+    <value>Yeni cihaz kişisel projeleri okuyabilmeden önce herkes onu kendi cihazlarından birinde onaylar.</value>
+    <comment>Team, waiting devices (TM3). After an admin approved a colleague's device.</comment>
+  </data>
   <data name="team_wait_empty" xml:space="preserve">
     <value>Bu oturum için doğrulanmış bir cihaz katılma isteği bulunamadı.</value>
     <comment>TM3: the SDK returned its queue, but no device admission supplied a matching member and affirmative consent. This makes no claim about other requests.</comment>
   </data>
+  <data name="team_wait_gone" xml:space="preserve">
+    <value>Bu cihaz artık beklemiyor.</value>
+    <comment>Team waiting for approval (TM3): the device whose request is open no longer waits. Someone may have approved it elsewhere.</comment>
+  </data>
+  <data name="team_wait_leave" xml:space="preserve">
+    <value>Bir cihazı tanımıyor musunuz? Burada bırakın. Biri onaylayana kadar erişemez.</value>
+    <comment>Team, waiting devices (TM3). Over the list: what to do with a device the person doesn't know. There is no way to refuse one.</comment>
+  </data>
+  <data name="team_wait_no_number" xml:space="preserve">
+    <value>Henüz güvenlik numarası yok, bu yüzden karşılaştırılacak bir şey yok.</value>
+    <comment>Team, waiting devices (TM3). A device whose safety number is not known here cannot be approved.</comment>
+  </data>
   <data name="team_wait_number" xml:space="preserve">
     <value>Güvenlik numarası</value>
     <comment>Team waiting for approval (TM3): the 60-digit safety number on the device admission.</comment>
+  </data>
+  <data name="team_wait_other" xml:space="preserve">
+    <value>Bu cihazı bir sahip, yönetici veya BT yöneticisi onaylamalı.</value>
+    <comment>Team, waiting devices (TM3). Who can approve a device that this person can't.</comment>
   </data>
   <data name="team_wait_refresh" xml:space="preserve">
     <value>Yenile</value>
@@ -17134,6 +18050,22 @@ bir internete adım atın.</value>
   <data name="team_wait_refuse" xml:space="preserve">
     <value>Reddet</value>
     <comment>Team waiting for approval (TM3): deny this device admission.</comment>
+  </data>
+  <data name="team_webhook_add" xml:space="preserve">
+    <value>Web kancası ekle</value>
+    <comment>Team, audit log (TM7). The button, and the title of its sheet.</comment>
+  </data>
+  <data name="team_webhook_failing" xml:space="preserve">
+    <value>Şu zamandan beri başarısız: {}</value>
+    <comment>Team, audit log (TM7). Nothing could be delivered to this webhook since {time}.</comment>
+  </data>
+  <data name="team_webhook_remove_effect" xml:space="preserve">
+    <value>Denetim günlüğü artık oraya gönderilmez.</value>
+    <comment>Team, audit log (TM7). Under the question whether to remove a webhook.</comment>
+  </data>
+  <data name="team_webhooks" xml:space="preserve">
+    <value>Web kancaları</value>
+    <comment>Team, audit log (TM7). The web addresses the log is sent to. Webhook is the technical term.</comment>
   </data>
   <data name="templates" xml:space="preserve">
     <value>Şablonlar</value>

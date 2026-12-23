@@ -3334,9 +3334,21 @@
     <value>Arbeitet</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. Beside the busy dot: one of the agent's model or tool calls is under way right now.</comment>
   </data>
+  <data name="bridge_address_uncertain" xml:space="preserve">
+    <value>Diese Adresse gehört vielleicht einem anderen Gerät.</value>
+    <comment>Bridge (BR2 in DESIGN-UI.md), one endpoint. Two devices may hold the same address.</comment>
+  </data>
   <data name="bridge_all_endpoints" xml:space="preserve">
     <value>Alle Endpunkte auf diesem Gerät</value>
     <comment>Account Bridge endpoint and device controls. All endpoints on this device</comment>
+  </data>
+  <data name="bridge_confirm" xml:space="preserve">
+    <value>Ports bestätigen</value>
+    <comment>Bridge (BR2), this device. The button that confirms the ports shown, so the device starts telling others about them.</comment>
+  </data>
+  <data name="bridge_confirm_ports" xml:space="preserve">
+    <value>Andere Geräte sehen diese Ports erst, wenn du sie bestätigst.</value>
+    <comment>Bridge (BR2), this device. Title over its ports before the person confirmed them.</comment>
   </data>
   <data name="bridge_destination" xml:space="preserve">
     <value>Ziel</value>
@@ -3349,6 +3361,18 @@
   <data name="bridge_endpoints" xml:space="preserve">
     <value>Endpunkte</value>
     <comment>Account Bridge. View published Bridge entries grouped by endpoint.</comment>
+  </data>
+  <data name="bridge_field_full" xml:space="preserve">
+    <value>Diese Liste ist voll.</value>
+    <comment>Bridge, a public name's sign-in (BR5). Under the field that adds a path or an invited address.</comment>
+  </data>
+  <data name="bridge_field_held" xml:space="preserve">
+    <value>Steht schon in der Liste.</value>
+    <comment>Bridge, a public name's sign-in (BR5). Under the field that adds a path or an invited address.</comment>
+  </data>
+  <data name="bridge_field_invalid" xml:space="preserve">
+    <value>Prüfe deine Eingabe.</value>
+    <comment>Bridge, a public name's sign-in (BR5). Under the field that adds a path or an invited address: what was typed is neither.</comment>
   </data>
   <data name="bridge_forward" xml:space="preserve">
     <value>Portweiterleitung</value>
@@ -3402,6 +3426,10 @@
     <value>Ihr anderes Gerät</value>
     <comment>Android Account Bridge BR1 ownership label for one of the person's other devices.</comment>
   </data>
+  <data name="bridge_own_only" xml:space="preserve">
+    <value>Hier stehen nur deine eigenen Geräte.</value>
+    <comment>Bridge (BR1). This device holds the lists of the person's own devices, not those of the whole team.</comment>
+  </data>
   <data name="bridge_port_label" xml:space="preserve">
     <value>Portbezeichnung</value>
     <comment>Account Bridge endpoint and device controls. Port label</comment>
@@ -3430,9 +3458,61 @@
     <value>Zugriffsanfragen für diesen Endpunkt sind nicht verfügbar.</value>
     <comment>Account Bridge endpoint and device controls. Access requests for this endpoint are unavailable.</comment>
   </data>
+  <data name="bridge_rule_add" xml:space="preserve">
+    <value>Diese Regel hinzufügen</value>
+    <comment>Bridge, a blocked endpoint (BR4). The button that adds the access rule shown over it, for someone who may edit the rules.</comment>
+  </data>
+  <data name="bridge_rule_added" xml:space="preserve">
+    <value>Regel hinzugefügt.</value>
+    <comment>Bridge, a blocked endpoint (BR4). After the rule was added.</comment>
+  </data>
   <data name="bridge_rule_coming" xml:space="preserve">
     <value>Diese Regel kann bald hinzugefügt werden.</value>
     <comment>Account Bridge endpoint and device controls. Adding this rule is coming soon.</comment>
+  </data>
+  <data name="bridge_rule_none" xml:space="preserve">
+    <value>Keine einzelne Regel würde es öffnen.</value>
+    <comment>Bridge, a blocked endpoint (BR4). The core found no single access rule to add.</comment>
+  </data>
+  <data name="bridge_rule_title" xml:space="preserve">
+    <value>Was es öffnen würde</value>
+    <comment>Bridge, a blocked endpoint (BR4). Title over the one access rule that would let this device in, and whom else it would let in.</comment>
+  </data>
+  <data name="bridge_rule_unread" xml:space="preserve">
+    <value>Die Zugriffsregeln konnten nicht gelesen werden.</value>
+    <comment>Bridge, a blocked endpoint (BR4). The rule could not be worked out; Retry stands beside it.</comment>
+  </data>
+  <data name="bridge_save_effect" xml:space="preserve">
+    <value>Für Besucher gelten die neuen Regeln sofort.</value>
+    <comment>Bridge, a public name's sign-in (BR5). Under the question whether to save.</comment>
+  </data>
+  <data name="bridge_search_devices" xml:space="preserve">
+    <value>Geräte suchen</value>
+    <comment>Bridge (BR1). The words in the empty search field over the devices.</comment>
+  </data>
+  <data name="bridge_search_endpoints" xml:space="preserve">
+    <value>Namen, Ports und Adressen suchen</value>
+    <comment>Bridge (BR2, BR3). The words in the empty search field over the endpoints.</comment>
+  </data>
+  <data name="bridge_section_forwards" xml:space="preserve">
+    <value>Weiterleitungen</value>
+    <comment>Bridge (BR2, BR3). The group of ports a device forwards to somewhere else.</comment>
+  </data>
+  <data name="bridge_section_public" xml:space="preserve">
+    <value>Öffentliche Namen</value>
+    <comment>Bridge (BR2, BR3). The group of names reachable from the internet.</comment>
+  </data>
+  <data name="bridge_section_routes" xml:space="preserve">
+    <value>Subnetze und lokale Geräte</value>
+    <comment>Bridge (BR2, BR3). The group of subnets a device routes, and the devices of its local network.</comment>
+  </data>
+  <data name="bridge_section_services" xml:space="preserve">
+    <value>Dienste</value>
+    <comment>Bridge (BR2, BR3). The group of ports a device listens on.</comment>
+  </data>
+  <data name="bridge_service" xml:space="preserve">
+    <value>Dienst</value>
+    <comment>Bridge (BR2), one endpoint. Label of what it is, such as a port map and the program's own words.</comment>
   </data>
   <data name="bridge_service_type" xml:space="preserve">
     <value>DNS-SD-Diensttyp</value>
@@ -3449,6 +3529,10 @@
   <data name="bridge_visibility_scope" xml:space="preserve">
     <value>Dies ändert, welche Endpunkte andere Geräte sehen können.</value>
     <comment>Account Bridge endpoint and device controls. This changes which endpoints other devices can see.</comment>
+  </data>
+  <data name="bridge_visible" xml:space="preserve">
+    <value>Für andere Geräte sichtbar</value>
+    <comment>Bridge (BR2), this device. The switch of the device or of one port.</comment>
   </data>
   <data name="bridge_visitor_accounts" xml:space="preserve">
     <value>Alle mit einem URnetwork-Konto</value>
@@ -3489,6 +3573,10 @@
   <data name="bridge_visitor_optional" xml:space="preserve">
     <value>Optional</value>
     <comment>Android Bridge BR5. Optional</comment>
+  </data>
+  <data name="bridge_visitor_path" xml:space="preserve">
+    <value>Pfad, z. B. /admin</value>
+    <comment>Bridge, a public name's sign-in (BR5). Label of the field that adds a path of the site, such as /admin.</comment>
   </data>
   <data name="bridge_visitor_pays" xml:space="preserve">
     <value>Besucher zahlen für Daten</value>
@@ -3555,6 +3643,10 @@ richtig auf</value>
   <data name="burner_address_label" xml:space="preserve">
     <value>Adresse</value>
     <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). The label over the field for the part before the @, and what a screen reader calls it.</comment>
+  </data>
+  <data name="burner_address_receives_until" xml:space="preserve">
+    <value>Empfängt bis {}</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. Under an old address of it that was replaced: mail still arrives there until the date.</comment>
   </data>
   <data name="burner_all" xml:space="preserve">
     <value>Alle</value>
@@ -3711,6 +3803,10 @@ richtig auf</value>
   <data name="burner_category_open" xml:space="preserve">
     <value>Kategorie öffnen</value>
     <comment>Burner categories (B6 and B8 in DESIGN-UI.md). The label or status reads Open category</comment>
+  </data>
+  <data name="burner_category_open_inbox" xml:space="preserve">
+    <value>Alle E-Mails</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. The row that opens all the mail of the category or of a shared group address.</comment>
   </data>
   <data name="burner_category_partial" xml:space="preserve">
     <value>Adresse erstellt. Erneut versuchen, um die Zugangsdaten zu speichern.</value>
@@ -4132,6 +4228,10 @@ richtig auf</value>
     <value>Auf diesem Telefon nicht verfügbar</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Beside the row Use Burner to fill passwords on a phone whose Android offers no autofill service.</comment>
   </data>
+  <data name="burner_filter_home" xml:space="preserve">
+    <value>Posteingang oder Kategorie suchen</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The field over a long list on Burner's home (B1 in DESIGN-UI.md): it shows only the inboxes, groups and categories whose name, address or site matches. It does not search messages.</comment>
+  </data>
   <data name="burner_flag" xml:space="preserve">
     <value>Markieren</value>
     <comment>One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. In a menu: put a flag on the email, to find it again. A verb.</comment>
@@ -4272,6 +4372,10 @@ richtig auf</value>
     <value>Private Gruppe</value>
     <comment>Burner groups (B15 and B16 in DESIGN-UI.md). The label or status reads Private group</comment>
   </data>
+  <data name="burner_group_remove_line" xml:space="preserve">
+    <value>Wer entfernt wird, hat auch keinen Zugang mehr zu den E-Mails der Gruppe.</value>
+    <comment>Burner group (B16 in DESIGN-UI.md). The one line under the question whether to remove a person from a mail group: after it they can no longer read the group's shared inbox.</comment>
+  </data>
   <data name="burner_group_remove_person_accessibility" xml:space="preserve">
     <value>%1$s aus der Gruppe entfernen</value>
     <comment>TalkBack label for removing the named member from a Burner group (B16 in DESIGN-UI.md). The placeholder is the member's name, address, or ID.</comment>
@@ -4332,6 +4436,10 @@ richtig auf</value>
     <value>Benachrichtigen</value>
     <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). A row with Coming soon beside it: notifications for the inbox's new mail.</comment>
   </data>
+  <data name="burner_inbox_settings_failed" xml:space="preserve">
+    <value>Posteingang erstellt. Seine Einstellungen wurden nicht gespeichert.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. New inbox (B9 in DESIGN-UI.md): the new email address was made, but the name the person gave it and whether All inboxes shows it could not be saved. A Retry button under it saves those alone.</comment>
+  </data>
   <data name="burner_inboxes" xml:space="preserve">
     <value>Posteingänge</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The heading over the person's email inboxes.</comment>
@@ -4348,6 +4456,58 @@ richtig auf</value>
     <value>Indexer ausgelastet</value>
     <comment>Status of a search indexer on Burner’s Indexer status screen (B11 in DESIGN-UI.md). This is the state of a device that can answer search requests.</comment>
   </data>
+  <data name="burner_indexer_commitment" xml:space="preserve">
+    <value>{} sind bereits dafür zurückgelegt. Daran ändert sich nichts.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Before the person changes its keeper: the amount of money already set aside for it stays as it is.</comment>
+  </data>
+  <data name="burner_indexer_delete" xml:space="preserve">
+    <value>Indexer löschen</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The menu action that deletes it, the title of the question before it, and its button.</comment>
+  </data>
+  <data name="burner_indexer_delete_line" xml:space="preserve">
+    <value>Er stoppt, und sein Name und seine Einstellungen werden gelöscht. Das lässt sich nicht rückgängig machen.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before it is deleted.</comment>
+  </data>
+  <data name="burner_indexer_disclosure" xml:space="preserve">
+    <value>Lies und akzeptiere zuerst in den Einstellungen den Hinweis dieses Anbieters.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Why it cannot be given this member's mailbox yet: the company that rents the machine has a notice about what it could see, which the person reads and accepts first, in Settings.</comment>
+  </data>
+  <data name="burner_indexer_keeper" xml:space="preserve">
+    <value>Hüter</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The name of the setting for its keeper: the person's own always-on device that starts it again after its machine is lost. Shown beside that device's name, and as the title of the choice.</comment>
+  </data>
+  <data name="burner_indexer_keeper_line" xml:space="preserve">
+    <value>Eines deiner Geräte, das immer an ist und diesen Indexer neu startet, wenn seine Maschine ausfällt.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Explains the keeper, the person's own device that starts it again.</comment>
+  </data>
+  <data name="burner_indexer_keeper_refused" xml:space="preserve">
+    <value>Dieses Gerät kann nicht der Hüter sein.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. After the person chose a keeper: that device may not be one.</comment>
+  </data>
+  <data name="burner_indexer_lost" xml:space="preserve">
+    <value>Gestoppt: Die Maschine ist ausgefallen</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it stopped because the rented machine failed or disappeared.</comment>
+  </data>
+  <data name="burner_indexer_mail_allow" xml:space="preserve">
+    <value>Ihn deine E-Mails lesen lassen</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The menu action that gives it this member's mailbox, and the title of the question before it.</comment>
+  </data>
+  <data name="burner_indexer_mail_allow_line" xml:space="preserve">
+    <value>Er kann dann alles in deinem Postfach lesen und durchsuchen, jetzt und später.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before this member's mailbox is given to it: what it can do then.</comment>
+  </data>
+  <data name="burner_indexer_mail_stop" xml:space="preserve">
+    <value>Ihn deine E-Mails nicht mehr lesen lassen</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The menu action that takes this member's mailbox away from it, the title of the question before it, and its button.</comment>
+  </data>
+  <data name="burner_indexer_mail_stop_line" xml:space="preserve">
+    <value>Er kann dein Postfach dann nicht mehr öffnen oder durchsuchen.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before this member's mailbox is taken away from it: what it can no longer do.</comment>
+  </data>
+  <data name="burner_indexer_move" xml:space="preserve">
+    <value>E-Mails auf ein anderes Gerät verschieben</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. The row that starts moving the network's mail from the device that has it to another one the person picks.</comment>
+  </data>
   <data name="burner_indexer_not_set_up" xml:space="preserve">
     <value>Es ist kein Mail-Indexer eingerichtet</value>
     <comment>A status title on Burner home (B1 in DESIGN-UI.md). The network's Inbox Status explicitly confirms that no mail indexer is configured. It says nothing about whether a device can receive mail. The title appears above any role-specific setup guidance.</comment>
@@ -4355,6 +4515,34 @@ richtig auf</value>
   <data name="burner_indexer_online" xml:space="preserve">
     <value>Indexer online</value>
     <comment>Status of a search indexer on Burner’s Indexer status screen (B11 in DESIGN-UI.md). This is the state of a device that can answer search requests.</comment>
+  </data>
+  <data name="burner_indexer_pending" xml:space="preserve">
+    <value>Hier erledigt. Ein anderes Gerät muss noch folgen.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. After a change to it was accepted: another device of the person's network still has to do its part, which may take a while.</comment>
+  </data>
+  <data name="burner_indexer_problem" xml:space="preserve">
+    <value>Er kann gerade keine E-Mails empfangen.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. A warning on its page: the device that should receive mail cannot.</comment>
+  </data>
+  <data name="burner_indexer_receives" xml:space="preserve">
+    <value>Empfängt E-Mails für {}</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. On its page: the domains it receives mail for, separated by commas.</comment>
+  </data>
+  <data name="burner_indexer_reserve" xml:space="preserve">
+    <value>Jeden Monat reservieren</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. A switch: its cost for the next 30 days is set aside from the balance each time a month begins.</comment>
+  </data>
+  <data name="burner_indexer_reserve_line" xml:space="preserve">
+    <value>Wird von deinem Guthaben nur für diesen Indexer zurückgelegt. Stoppt er früher, kommt der Rest zurück.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Under the switch that sets its cost for a month aside from the balance.</comment>
+  </data>
+  <data name="burner_indexer_reserved" xml:space="preserve">
+    <value>Reserviert bis {}</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The month that was set aside for it from the network's balance ends on this date.</comment>
+  </data>
+  <data name="burner_indexer_running" xml:space="preserve">
+    <value>Läuft</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it is on.</comment>
   </data>
   <data name="burner_indexer_set_up" xml:space="preserve">
     <value>Einrichten</value>
@@ -4364,6 +4552,30 @@ richtig auf</value>
     <value>Indexer eingerichtet</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Its line about the indexer, an always-on device (a computer, a NAS, a cloud machine) that receives the network's mail while the app is closed. One is set up, and how it is doing is not known.</comment>
   </data>
+  <data name="burner_indexer_stop" xml:space="preserve">
+    <value>Indexer stoppen</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The menu action that stops it, the title of the question before it, and its button.</comment>
+  </data>
+  <data name="burner_indexer_stop_line" xml:space="preserve">
+    <value>Solange er gestoppt ist, empfängt er keine E-Mails und beantwortet keine Suchen.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before it is stopped: what stops with it.</comment>
+  </data>
+  <data name="burner_indexer_stopped" xml:space="preserve">
+    <value>Gestoppt</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: a person stopped it.</comment>
+  </data>
+  <data name="burner_indexer_stopped_balance" xml:space="preserve">
+    <value>Gestoppt: Das Guthaben ist aufgebraucht</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it stopped because the network's prepaid balance, which pays for it, was used up.</comment>
+  </data>
+  <data name="burner_indexer_stopping" xml:space="preserve">
+    <value>Wird gestoppt…</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it is being stopped.</comment>
+  </data>
+  <data name="burner_indexer_unfunded" xml:space="preserve">
+    <value>Das Guthaben reicht nicht für die nächsten 30 Tage.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. After the person turned on setting a month aside: the balance is too small. Beside it, a button adds credit.</comment>
+  </data>
   <data name="burner_indexer_unknown" xml:space="preserve">
     <value>Es ließ sich nicht prüfen, ob es einen Indexer gibt</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Its line about the indexer, an always-on device (a computer, a NAS, a cloud machine) that receives the network's mail while the app is closed. The app could not find out whether there is one.</comment>
@@ -4371,6 +4583,10 @@ richtig auf</value>
   <data name="burner_indexer_unreachable" xml:space="preserve">
     <value>Indexer nicht erreichbar</value>
     <comment>Status of a search indexer on Burner’s Indexer status screen (B11 in DESIGN-UI.md). This is the state of a device that can answer search requests.</comment>
+  </data>
+  <data name="burner_indexer_why" xml:space="preserve">
+    <value>Ein Indexer empfängt deine E-Mails und durchsucht sie, während deine Geräte aus sind.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. On the page that sets one up: the one sentence that says why.</comment>
   </data>
   <data name="burner_inside" xml:space="preserve">
     <value>In deinem Netzwerk</value>
@@ -4411,6 +4627,14 @@ richtig auf</value>
   <data name="burner_link_title" xml:space="preserve">
     <value>Diesen Link öffnen?</value>
     <comment>One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A question, after the person tapped a web address in an email. The address follows.</comment>
+  </data>
+  <data name="burner_live_from" xml:space="preserve">
+    <value>Live von {}</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The quiet line over the person's mail (B1 in DESIGN-UI.md) when this device reads it now, live, from the computer that receives it. The placeholder is that computer's name.</comment>
+  </data>
+  <data name="burner_login_mail_from" xml:space="preserve">
+    <value>Wer geschrieben hat</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. The menu action of a login, and the title of the sheet it opens, which lists who has sent mail to that login's address.</comment>
   </data>
   <data name="burner_logins_failed" xml:space="preserve">
     <value>Deine Anmeldedaten konnten nicht gelesen werden.</value>
@@ -4616,6 +4840,18 @@ richtig auf</value>
     <value>Was daraus geworden ist, lässt sich gerade nicht abrufen.</value>
     <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The email went, and what became of it could not be read. Beside it is a Try again button.</comment>
   </data>
+  <data name="burner_password_capitals" xml:space="preserve">
+    <value>Großbuchstaben</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Capital letters.</comment>
+  </data>
+  <data name="burner_password_numbers" xml:space="preserve">
+    <value>Ziffern</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Digits.</comment>
+  </data>
+  <data name="burner_password_symbols" xml:space="preserve">
+    <value>Sonderzeichen</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Punctuation and signs.</comment>
+  </data>
   <data name="burner_paused" xml:space="preserve">
     <value>Pausiert</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one throwaway email address made for one use, with the logins of the sites that use it. A tag on one whose address is paused, so it receives nothing for now.</comment>
@@ -4735,6 +4971,10 @@ richtig auf</value>
   <data name="burner_records_approve" xml:space="preserve">
     <value>Mit meiner Zustimmung verschärfen</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
+  </data>
+  <data name="burner_records_changed" xml:space="preserve">
+    <value>Das hat sich seit dem Öffnen geändert. Prüfe es noch einmal.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. After the person confirmed a change that they had been shown, such as a mail setting or a stop: what it would change is no longer what they saw, so nothing was done and they look at it again.</comment>
   </data>
   <data name="burner_records_check" xml:space="preserve">
     <value>Jetzt prüfen</value>
@@ -4984,6 +5224,42 @@ richtig auf</value>
     <value>Antworten</value>
     <comment>One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A button: answer the email. Also the title of the screen it will open.</comment>
   </data>
+  <data name="burner_reply_from_category" xml:space="preserve">
+    <value>Von der Adresse einer Kategorie kannst du noch nicht antworten. Eine Antwort von einer anderen Adresse würde sie dem Absender zeigen.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. In place of the reply form for a message that arrived at a category's address: the app cannot send from there yet, and an answer from another address would give that address to the sender.</comment>
+  </data>
+  <data name="burner_rotate_address_line" xml:space="preserve">
+    <value>Die alte Adresse empfängt noch 30 Tage. Bereits vorhandene E-Mails bleiben.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. Before the person replaces a category's address with a new one: what happens to the old address.</comment>
+  </data>
+  <data name="burner_rotate_another" xml:space="preserve">
+    <value>Anderes Passwort</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Under a suggested new password: makes another random one in its place.</comment>
+  </data>
+  <data name="burner_rotate_password_line" xml:space="preserve">
+    <value>Das alte Passwort kommt mit heutigem Datum in die Notizen von {}.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Before the person replaces a login's password: the old one is written into the login's own notes. The placeholder is the login's name.</comment>
+  </data>
+  <data name="burner_rotate_password_note" xml:space="preserve">
+    <value>Altes Passwort, ersetzt am {}:</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Written into a login's notes, on a line of its own just before the password that was replaced on that date.</comment>
+  </data>
+  <data name="burner_rotate_password_update" xml:space="preserve">
+    <value>Gespeichert. Ändere es jetzt bei {}.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. After a login's new password was saved here: the site itself still has the old one, so the person changes it there. The placeholder is the login's name.</comment>
+  </data>
+  <data name="burner_rotate_stop_now" xml:space="preserve">
+    <value>Alte Adresse sofort stilllegen</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. A switch, off at first, while the person replaces a category's address: the old address stops receiving at once.</comment>
+  </data>
+  <data name="burner_rotate_update_site" xml:space="preserve">
+    <value>Ändere deine Adresse bei dieser Website</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. On a login whose category has a new address: the site still has the old one.</comment>
+  </data>
+  <data name="burner_rotate_update_sites" xml:space="preserve">
+    <value>Ändere deine Adresse bei diesen Websites</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. After a category's address was replaced, over the list of the sites that still have the old one.</comment>
+  </data>
   <data name="burner_search_all" xml:space="preserve">
     <value>Alle Posteingänge durchsuchen</value>
     <comment>A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The search row over All inboxes. A tap opens search.</comment>
@@ -5115,6 +5391,14 @@ richtig auf</value>
   <data name="burner_send_again" xml:space="preserve">
     <value>Erneut senden</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The button that sends an email once more: after another device approved it, or after a try that may not have worked.</comment>
+  </data>
+  <data name="burner_send_when_approved" xml:space="preserve">
+    <value>Nach Freigabe senden</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The name of a switch, off at first, kept on this device: in the menu of the page that writes an email (B12 in DESIGN-UI.md), and beside the button that makes an email address (B2 and B9). Some emails need the person's yes on another device first. With the switch on, that yes sends the email at once; off, the person presses Send again after it.</comment>
+  </data>
+  <data name="burner_send_when_approved_address" xml:space="preserve">
+    <value>Damit wird auch eine Adresse erstellt, sobald du sie freigibst.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Beside the button that makes an email address (B2 and B9 in DESIGN-UI.md), under the switch Send when approved (burner_send_when_approved): what the same switch does for a new address. With it on, the person's yes on another device makes the address at once.</comment>
   </data>
   <data name="burner_sent_from" xml:space="preserve">
     <value>von {}</value>
@@ -5251,6 +5535,10 @@ richtig auf</value>
   <data name="burner_waiting" xml:space="preserve">
     <value>Wartet auf Freigabe auf einem anderen Gerät</value>
     <comment>The Burner tab before the person has an email address of their own (B2 in DESIGN-UI.md): a card that asks them to make one. Making the address needs a yes on another of the person's devices. Nothing was made yet. Also in the bar at the foot after the person changed an email, where that change needs the yes. And under an email the person wants to send, and beside it in the Outbox, where sending needs the yes: nothing was sent yet.</comment>
+  </data>
+  <data name="burner_waiting_address_line" xml:space="preserve">
+    <value>Die Adresse ist noch nicht erstellt. Versuch es erneut, sobald du sie dort freigegeben hast.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Making a personal email address (B2 and B9 in DESIGN-UI.md). Under the words Waiting for approval on another device (burner_waiting): the address was not made, and it is made only when the person presses the button again after they approved it there.</comment>
   </data>
   <data name="burner_waiting_line" xml:space="preserve">
     <value>Es wurde noch nichts gesendet. Sende erneut, sobald du es dort freigegeben hast.</value>
@@ -5676,6 +5964,10 @@ richtig auf</value>
     <value>Gegenstelle</value>
     <comment>A label displayed next to a companion contract.</comment>
   </data>
+  <data name="compute_activity_unread" xml:space="preserve">
+    <value>Die Abbuchungen konnten nicht gelesen werden.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md): in place of the list of single charges, which couldn't be read. A Retry button is beside it.</comment>
+  </data>
   <data name="compute_add_credit" xml:space="preserve">
     <value>Guthaben aufladen</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button, and the title of the sheet it opens: buy credit for the balance.</comment>
@@ -5748,6 +6040,14 @@ richtig auf</value>
     <value>Einschalten</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the auto-renew sheet while auto-renew is off: turn it on at these amounts.</comment>
   </data>
+  <data name="compute_balance_as_of" xml:space="preserve">
+    <value>Guthaben, Stand {}</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md): over figures kept from an earlier read, because there is no connection. {time} is the date and time they were read.</comment>
+  </data>
+  <data name="compute_balance_unread" xml:space="preserve">
+    <value>Das Guthaben konnte nicht gelesen werden.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md): in place of the balance, which couldn't be read. A Retry button is beside it.</comment>
+  </data>
   <data name="compute_breakdown_empty" xml:space="preserve">
     <value>Nichts anzuzeigen.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a breakdown heading with no rows in the window.</comment>
@@ -5771,6 +6071,14 @@ richtig auf</value>
   <data name="compute_by_service" xml:space="preserve">
     <value>Nach Dienst</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A heading: the spend split by service.</comment>
+  </data>
+  <data name="compute_charge_asked" xml:space="preserve">
+    <value>Angefragt war {}</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md): beside a charge for a model's answer, where another model answered than the one that was asked. {model} is the asked model's name.</comment>
+  </data>
+  <data name="compute_charge_overrun" xml:space="preserve">
+    <value>{} über der Reservierung</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md): beside a charge that came to more than was reserved for it. {amount} is money, such as $0.0021.</comment>
   </data>
   <data name="compute_chart_day" xml:space="preserve">
     <value>{0}: {1}</value>
@@ -5796,9 +6104,21 @@ richtig auf</value>
     <value>Mit diesem Kauf automatisches Aufladen einschalten</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A switch on the Add credit sheet: the purchase also turns on auto-renew.</comment>
   </data>
+  <data name="compute_cloud_checked" xml:space="preserve">
+    <value>Deine Geräte prüfen alles, was er startet.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the price of the person's own Google Cloud account: what their devices can verify about the machine it would run.</comment>
+  </data>
+  <data name="compute_cloud_partly_checked" xml:space="preserve">
+    <value>Deine Geräte prüfen den Bericht seines Chips und seine Firmware. Für den Rest, den er startet, bürgt Google.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the price of the person's own Google Cloud account: which part of the machine their devices can verify, and which part Google vouches for.</comment>
+  </data>
   <data name="compute_cloud_price_unavailable" xml:space="preserve">
     <value>Die Preise für deine verbundenen Clouds sind nicht verfügbar.</value>
     <comment>The verified prices for a person's connected cloud accounts cannot be displayed. This does not block opening the cloud setup wizard.</comment>
+  </data>
+  <data name="compute_credits_lowered" xml:space="preserve">
+    <value>Mit dieser Coin kannst du höchstens {} auf einmal bezahlen.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a coin was chosen to pay for credit with, and the amount was lowered to the most a coin may pay at once.</comment>
   </data>
   <data name="compute_held" xml:space="preserve">
     <value>Reserviert für laufende Arbeit</value>
@@ -5828,6 +6148,58 @@ richtig auf</value>
     <value>Lokale Modelle kostenlos · {} entfernte Modelle</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the inference service: models on the phone cost nothing, and {count} models run by providers were charged in the window.</comment>
   </data>
+  <data name="compute_launch_changed" xml:space="preserve">
+    <value>Die Bedingungen des Anbieters haben sich geändert. Prüfe sie und fahre dann fort.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) was stopped because the seller's terms are not those shown before.</comment>
+  </data>
+  <data name="compute_launch_failed" xml:space="preserve">
+    <value>Das hat nicht geklappt. Sieh bei deinen Enklaven nach und versuche es dann erneut.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) didn't go through, and it isn't certain that nothing started.</comment>
+  </data>
+  <data name="compute_launch_machine" xml:space="preserve">
+    <value>Rechner</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of an enclave's machine size, such as cpu-1.</comment>
+  </data>
+  <data name="compute_launch_name" xml:space="preserve">
+    <value>Name der Enklave</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of the field with an enclave's (a private server's) name.</comment>
+  </data>
+  <data name="compute_launch_name_needed" xml:space="preserve">
+    <value>Gib der Enklave zuerst einen Namen.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
+  </data>
+  <data name="compute_launch_no_sellers" xml:space="preserve">
+    <value>Kein Anbieter hat diesen Rechner gerade im Angebot.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: no seller offers a machine of the chosen size now.</comment>
+  </data>
+  <data name="compute_launch_price" xml:space="preserve">
+    <value>Preis</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of an enclave's price an hour.</comment>
+  </data>
+  <data name="compute_launch_read_first" xml:space="preserve">
+    <value>Lies zuerst den Text oben.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why the button is off: the disclosure above it has to be read first.</comment>
+  </data>
+  <data name="compute_launch_reserve" xml:space="preserve">
+    <value>Diesen Monat reservieren</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a switch that sets the next 30 days' cost of an enclave aside from the balance.</comment>
+  </data>
+  <data name="compute_launch_seller" xml:space="preserve">
+    <value>Wähle zuerst einen Anbieter.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: no seller is chosen yet.</comment>
+  </data>
+  <data name="compute_launch_sellers" xml:space="preserve">
+    <value>Anbieter</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title over the sellers of machines to choose from, and the label of the chosen seller.</comment>
+  </data>
+  <data name="compute_launch_started" xml:space="preserve">
+    <value>{} startet.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: an enclave was started. {name} is its name.</comment>
+  </data>
+  <data name="compute_launch_unread" xml:space="preserve">
+    <value>Die Preise der Anbieter konnten nicht gelesen werden.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the prices of the sellers of machines couldn't be read.</comment>
+  </data>
   <data name="compute_local_wait_saving" xml:space="preserve">
     <value>Durch Warten auf diesem Gerät gespart</value>
     <comment>Cloud region costs and local compute savings on the device. AP is the platform assurance label.</comment>
@@ -5852,6 +6224,14 @@ richtig auf</value>
     <value>Monatsplan: {} im Monat</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the auto-renew switch: the monthly plan is on; {amount} is a dollar amount such as "$25.00".</comment>
   </data>
+  <data name="compute_monthly_stripe" xml:space="preserve">
+    <value>Abrechnung per Karte auf ur.io: Dort kannst du den Plan ändern oder beenden.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan was bought by card on the website ur.io, and is changed or ended there.</comment>
+  </data>
+  <data name="compute_next_spent" xml:space="preserve">
+    <value>Du hast die {0} Rechenpunkte dieses Monats verbraucht. {1} hat jeden Monat {2}.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the month's compute credits are used up. {now} is their number, {plan} is the next larger plan's name, such as Compute Pro, and {next} is how many credits it has.</comment>
+  </data>
   <data name="compute_no_charge" xml:space="preserve">
     <value>Webabrufe, Kalender und verbundene Dienste: kostenlos.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the services: what agents do that costs nothing.</comment>
@@ -5868,9 +6248,141 @@ richtig auf</value>
     <value>Gerade ist nichts erhältlich.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. On the Add credit sheet when nothing is offered.</comment>
   </data>
+  <data name="compute_pay_added" xml:space="preserve">
+    <value>Bezahlt. {} Guthaben wurden hinzugefügt.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a payment for credit finished. {amount} is money, such as $25.</comment>
+  </data>
+  <data name="compute_pay_adding" xml:space="preserve">
+    <value>Bezahlt. Das Hinzufügen kann ein paar Minuten dauern.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment was taken, and what was bought is not in the balance yet.</comment>
+  </data>
+  <data name="compute_pay_daily_limit" xml:space="preserve">
+    <value>Dieses Netzwerk kann heute kein weiteres Guthaben aufladen. Versuche es morgen erneut.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the network reached the most credit it may buy in a day.</comment>
+  </data>
+  <data name="compute_pay_failed" xml:space="preserve">
+    <value>Der Zahlungsdienst hat nicht geantwortet. Versuche es erneut.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the payment service gave no usable answer.</comment>
+  </data>
+  <data name="compute_pay_guest" xml:space="preserve">
+    <value>Füge eine Anmeldung hinzu, damit du wieder an das kommst, was du kaufst.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: to a guest, a network made without an account, beside the button that buys: pressing it asks for a way to sign in first, and the same payment then goes on by itself.</comment>
+  </data>
+  <data name="compute_pay_guest_unknown" xml:space="preserve">
+    <value>Wir konnten nicht prüfen, wie du dich anmeldest. Versuche es erneut.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: whether the network has a way to sign in couldn't be read.</comment>
+  </data>
+  <data name="compute_pay_in_browser" xml:space="preserve">
+    <value>Schließe die Zahlung in deinem Browser ab. Hier wird es aktualisiert, wenn du zurückkommst.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment page is open in the browser.</comment>
+  </data>
+  <data name="compute_pay_no_browser" xml:space="preserve">
+    <value>Es hat sich kein Browser geöffnet. Kopiere den Link und bezahle auf einem beliebigen Gerät.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment page couldn't be opened. A button under it copies its link.</comment>
+  </data>
+  <data name="compute_pay_not_charged" xml:space="preserve">
+    <value>Es wurde nichts abgebucht.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the first words after a payment that took no money.</comment>
+  </data>
+  <data name="compute_pay_offer_changed" xml:space="preserve">
+    <value>Der Preis oder der Plan hat sich geändert. Prüfe ihn und fahre dann fort.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the price or the plan is not the one that was shown. The new one is shown now.</comment>
+  </data>
+  <data name="compute_pay_offline" xml:space="preserve">
+    <value>Du bist offline. Stelle eine Verbindung her und versuche es dann erneut.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the device has no connection.</comment>
+  </data>
+  <data name="compute_pay_on" xml:space="preserve">
+    <value>{} ist aktiv.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan that was bought is in force. {plan} is its name, such as Compute Pro.</comment>
+  </data>
+  <data name="compute_pay_open_page" xml:space="preserve">
+    <value>Zahlungsseite öffnen</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a button that opens the payment page in the browser again.</comment>
+  </data>
+  <data name="compute_pay_paid_not_accepted" xml:space="preserve">
+    <value>Bezahlt, aber der Beleg des Stores wurde nicht akzeptiert. Wende dich an den Support, um das zu klären.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the store took the payment, and its receipt was refused by the server.</comment>
+  </data>
+  <data name="compute_pay_paid_other_network" xml:space="preserve">
+    <value>Bezahlt. Dieser Kauf gehört zu einem anderen Netzwerk und wird dort gutgeschrieben.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the store took the payment, and the purchase was made for another network, which it is added to.</comment>
+  </data>
+  <data name="compute_pay_store_busy" xml:space="preserve">
+    <value>Der Store schließt noch einen früheren Kauf ab. Versuche es danach erneut.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the app store has an earlier purchase that isn't finished.</comment>
+  </data>
+  <data name="compute_pay_store_failed" xml:space="preserve">
+    <value>Der Store hat nicht geantwortet. Versuche es erneut.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the app store (Google Play or the App Store) gave no answer.</comment>
+  </data>
+  <data name="compute_pay_store_missing" xml:space="preserve">
+    <value>Der Store bietet deinem Konto diesen Plan nicht an.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store doesn't have the plan for the signed-in store account, for example in this country.</comment>
+  </data>
+  <data name="compute_pay_store_other_account" xml:space="preserve">
+    <value>Dein Plan wurde mit einem anderen Store-Konto gekauft. Wechsle im Store zu diesem Konto, um ihn zu ändern.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan in force was bought with another Google or Apple account.</comment>
+  </data>
+  <data name="compute_pay_store_other_network" xml:space="preserve">
+    <value>Dieses Store-Konto bezahlt bereits den Plan eines anderen Netzwerks. Wechsle das Store-Konto oder beende zuerst jenen Plan.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the Google or Apple account already pays for a plan of another network.</comment>
+  </data>
+  <data name="compute_pay_store_two" xml:space="preserve">
+    <value>Dieses Store-Konto bezahlt zwei Pläne dieses Netzwerks. Beende einen im Store und fahre dann fort.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the Google or Apple account pays for two plans of the same network.</comment>
+  </data>
+  <data name="compute_pay_unknown" xml:space="preserve">
+    <value>Wir wissen noch nicht, ob etwas abgebucht wurde. Falls ja, erscheint es hier von selbst. Warte also, bevor du noch einmal bezahlst.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the answer to a payment was lost, so it isn't known whether money was taken.</comment>
+  </data>
+  <data name="compute_pay_waiting_store" xml:space="preserve">
+    <value>Der Store schließt diesen Kauf noch ab. Er erscheint hier, sobald er fertig ist. Kaufe also nicht noch einmal.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store hasn't finished the purchase, for example because a parent must approve it.</comment>
+  </data>
   <data name="compute_per_month" xml:space="preserve">
     <value>{} im Monat</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the Add credit sheet: a monthly plan of {amount}, a dollar amount such as "$25.00".</comment>
+  </data>
+  <data name="compute_plan_change_there" xml:space="preserve">
+    <value>Dein Plan wird woanders abgerechnet. Ändere ihn dort.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan is billed by another store than this device buys in.</comment>
+  </data>
+  <data name="compute_plan_kept" xml:space="preserve">
+    <value>Zum Aufbewahren zurückgelegt</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of the credits set aside to keep stored files for 30 days.</comment>
+  </data>
+  <data name="compute_plan_larger_only" xml:space="preserve">
+    <value>Jetzt kann nur ein größerer Plan starten.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a smaller plan than the one in force can't be started now.</comment>
+  </data>
+  <data name="compute_plan_month" xml:space="preserve">
+    <value>Kosten pro Monat</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of what storing files costs a month.</comment>
+  </data>
+  <data name="compute_plan_not_here" xml:space="preserve">
+    <value>Dieser Plan wird auf diesem Gerät nicht verkauft.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: this version of the app has no way to sell the plan.</comment>
+  </data>
+  <data name="compute_plan_test_build" xml:space="preserve">
+    <value>Diese Testversion kann keine Pläne verkaufen.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a store's test version of the app sells nothing.</comment>
+  </data>
+  <data name="compute_plan_yours" xml:space="preserve">
+    <value>Dein Plan</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the plan that the network has now.</comment>
+  </data>
+  <data name="compute_plan_yours_already" xml:space="preserve">
+    <value>Du hast diesen Plan bereits.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why the button is off: the chosen plan is in force.</comment>
+  </data>
+  <data name="compute_plans_failed" xml:space="preserve">
+    <value>Die Pläne konnten nicht gelesen werden.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the list of plans couldn't be read. A Retry button is beside it.</comment>
+  </data>
+  <data name="compute_plans_title" xml:space="preserve">
+    <value>Rechenpläne</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title of the sheet with the compute plans.</comment>
   </data>
   <data name="compute_promo" xml:space="preserve">
     <value>Aktionsguthaben (nicht für die Websuche)</value>
@@ -5928,6 +6440,42 @@ richtig auf</value>
     <value>nach {} Erstattung</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a spend amount: it already has {amount} (as "$1.20") of refunds taken off.</comment>
   </data>
+  <data name="compute_request_body" xml:space="preserve">
+    <value>Inhaber und Abrechnungsadmins deines Netzwerks entscheiden über Rechenleistung. Sie sehen deinen Namen, wofür sie gebraucht wird und den Plan.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: for a member who may not buy: who decides, and what they are shown of the request.</comment>
+  </data>
+  <data name="compute_request_failed" xml:space="preserve">
+    <value>Die Anfrage wurde nicht gesendet. Versuche es erneut.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: asking the network's admins for a plan failed.</comment>
+  </data>
+  <data name="compute_request_from" xml:space="preserve">
+    <value>{0} bittet um {1}</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: in an admin's list of requests. {name} is a member's name, {plan} a plan's name, such as Compute Mini.</comment>
+  </data>
+  <data name="compute_request_from_member" xml:space="preserve">
+    <value>Ein Mitglied bittet um {}</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: in an admin's list of requests, from a member whose name isn't known. {plan} is a plan's name, such as Compute Mini.</comment>
+  </data>
+  <data name="compute_request_send" xml:space="preserve">
+    <value>Anfrage senden</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a button that asks the network's admins for a plan.</comment>
+  </data>
+  <data name="compute_request_sent" xml:space="preserve">
+    <value>An die Inhaber und Abrechnungsadmins deines Netzwerks gesendet.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: asking the network's admins for a plan was sent.</comment>
+  </data>
+  <data name="compute_reserve_failed" xml:space="preserve">
+    <value>Die Änderung wurde nicht gespeichert. Versuche es erneut.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md): under an enclave (a private server): turning on or off that its next 30 days are set aside didn't go through.</comment>
+  </data>
+  <data name="compute_reserve_needs" xml:space="preserve">
+    <value>Für die nächsten 30 Tage fehlen {}.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md): under an enclave (a private server) whose next 30 days can't be set aside. {amount} is the money missing from the balance, such as $4.32.</comment>
+  </data>
+  <data name="compute_reserved" xml:space="preserve">
+    <value>Zurückgelegt</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md): the title over what is set aside from the balance for enclaves (private servers) and stored files.</comment>
+  </data>
   <data name="compute_sales_closed" xml:space="preserve">
     <value>Guthaben ist gerade nicht erhältlich.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Where no credit is offered for sale now.</comment>
@@ -5968,6 +6516,14 @@ richtig auf</value>
     <value>{} Suchen</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the web search service: how many searches were charged in the window.</comment>
   </data>
+  <data name="compute_sellers_more" xml:space="preserve">
+    <value>Mehr Anbieter anzeigen</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a button under a long list of sellers of machines.</comment>
+  </data>
+  <data name="compute_sellers_search" xml:space="preserve">
+    <value>Anbieter suchen</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of a search field over the sellers of machines.</comment>
+  </data>
   <data name="compute_service_adjustments" xml:space="preserve">
     <value>Korrekturen</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: corrections support made to the balance.</comment>
@@ -5991,6 +6547,10 @@ richtig auf</value>
   <data name="compute_since" xml:space="preserve">
     <value>Seit {}</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the all-time total: the day of the network's first charge, {day} (the phone's words for a date).</comment>
+  </data>
+  <data name="compute_spend_unread" xml:space="preserve">
+    <value>Die Ausgaben konnten nicht gelesen werden.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md): in place of the month's spending, which couldn't be read. A Retry button is beside it.</comment>
   </data>
   <data name="compute_spent" xml:space="preserve">
     <value>{} ausgegeben</value>
@@ -6364,6 +6924,10 @@ richtig auf</value>
     <value>{0} bezahlte Daten im {1}</value>
     <comment>Account Connected apps (A5): the paid data this site used in the reported UTC month. {bytes} is a formatted size including its unit, and {month} is a localized month and year.</comment>
   </data>
+  <data name="connected_apps_paying" xml:space="preserve">
+    <value>Aus deinem Datenguthaben bezahlt</value>
+    <comment>Connected apps (A5). The group of sites whose traffic the person's data balance pays for.</comment>
+  </data>
   <data name="connected_apps_revoke" xml:space="preserve">
     <value>Datenzahlung widerrufen</value>
     <comment>Android Connected apps A5. Revoke data payment</comment>
@@ -6371,6 +6935,14 @@ richtig auf</value>
   <data name="connected_apps_revoke_effect" xml:space="preserve">
     <value>Diese Zahlungserlaubnis beenden und die gespeicherte Anmeldung für diese Website behalten.</value>
     <comment>Android Connected apps A5. Stop this payment authorization and keep the saved sign-in for this site.</comment>
+  </data>
+  <data name="connected_apps_search" xml:space="preserve">
+    <value>Websites suchen</value>
+    <comment>Connected apps (A5). The words in the empty search field.</comment>
+  </data>
+  <data name="connected_apps_sign_in_only" xml:space="preserve">
+    <value>Nur Anmeldung</value>
+    <comment>Connected apps (A5). The group of sites the person signed in to that charge nothing.</comment>
   </data>
   <data name="connected_apps_unconfirmed" xml:space="preserve">
     <value>Änderung konnte nicht bestätigt werden</value>
@@ -8495,6 +9067,10 @@ richtig auf</value>
   <data name="disable_ignore_battery_settings_hint" xml:space="preserve">
     <value>Zum Ausschalten tippe auf den Schalter, um die Akku-Optimierungsliste von Android zu öffnen, stelle den Filter auf „Alle Apps“ und wähle dann URnetwork und „Optimieren“.</value>
     <comment>Hint under the Ignore battery optimizations row in builds that can ask for the exemption directly. Once the exemption is on, tapping the row opens Android's system battery optimization list, which by default shows only apps that are not optimized; the quoted labels are Android's own labels for the list filter and the per-app choice.</comment>
+  </data>
+  <data name="disclosures_title" xml:space="preserve">
+    <value>Hinweise</value>
+    <comment>Settings: the page of what each service can see, for the person and for their network</comment>
   </data>
   <data name="disconnect" xml:space="preserve">
     <value>Trennen</value>
@@ -11080,6 +11656,10 @@ gesendet haben, um deine Identität zu überprüfen.</value>
     <value>Die Änderung wurde nicht gespeichert. Versuche es erneut.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a change to the default model, TEE only or the allowed models didn't take.</comment>
   </data>
+  <data name="models_changed" xml:space="preserve">
+    <value>Dieses Modell hat sich geändert. Prüfe es und wähle erneut.</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: after a press that was not carried out, because what the model costs or where it runs had changed since it was shown.</comment>
+  </data>
   <data name="models_default" xml:space="preserve">
     <value>Standard</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A small label on the model new agent runs use.</comment>
@@ -11331,6 +11911,10 @@ gesendet haben, um deine Identität zu überprüfen.</value>
   <data name="models_title" xml:space="preserve">
     <value>Modelle</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. The screen's title.</comment>
+  </data>
+  <data name="models_unread" xml:space="preserve">
+    <value>Die Modelle konnten nicht gelesen werden.</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: in place of the list of models, which couldn't be read. A Retry button is beside it.</comment>
   </data>
   <data name="models_unreadable" xml:space="preserve">
     <value>Diese Einstellungen sind nicht lesbar, daher ist kein Modell erlaubt.</value>
@@ -12048,6 +12632,14 @@ gesendet haben, um deine Identität zu überprüfen.</value>
     <value>Die Netzwerkadmins wurden gefragt, ob {} weiter genutzt werden soll.</value>
     <comment>Android Model providers and the charge summary on Compute balance. Your network’s admins were asked whether to keep using {provider}. {provider} is a direct model provider name.</comment>
   </data>
+  <data name="overrun_calls_none" xml:space="preserve">
+    <value>In den letzten 30 Tagen ging kein Aufruf über ein Budget hinaus.</value>
+    <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of one provider's calls that cost more than their budget, when there were none.</comment>
+  </data>
+  <data name="overrun_calls_unread" xml:space="preserve">
+    <value>Die Aufrufe konnten nicht gelesen werden.</value>
+    <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of one provider's calls that cost more than their budget, when they couldn't be read. A Retry button is beside it.</comment>
+  </data>
   <data name="overrun_ceiling" xml:space="preserve">
     <value>Gerätelimit</value>
     <comment>Android Model providers and the charge summary on Compute balance. Device ceiling</comment>
@@ -12076,6 +12668,10 @@ gesendet haben, um deine Identität zu überprüfen.</value>
     <value>Weiter nutzen</value>
     <comment>Android Model providers and the charge summary on Compute balance. Keep using</comment>
   </data>
+  <data name="overrun_keep_effect" xml:space="preserve">
+    <value>Aufrufe Ihres Netzwerks können an {} gehen. Überschreitet einer erneut ein Budget, werden Sie informiert.</value>
+    <comment>Asking before a choice about a company that sells answers of AI models (T60 in DESIGN-UI.md): what happens after the network's admin chose to keep using it, or to use it again; {provider} is its name.</comment>
+  </data>
   <data name="overrun_kept" xml:space="preserve">
     <value>Nach Überschreitung beibehalten</value>
     <comment>Android Model providers and the charge summary on Compute balance. Kept after an overrun</comment>
@@ -12091,6 +12687,10 @@ gesendet haben, um deine Identität zu überprüfen.</value>
   <data name="overrun_never" xml:space="preserve">
     <value>Nie mehr als das Budget berechnet</value>
     <comment>Android Model providers and the charge summary on Compute balance. Never charged past a budget</comment>
+  </data>
+  <data name="overrun_none" xml:space="preserve">
+    <value>Keine gestoppten oder pausierten Anbieter.</value>
+    <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: over the list of providers when none of them is stopped or paused.</comment>
   </data>
   <data name="overrun_notice" xml:space="preserve">
     <value>{0} für einen Aufruf · {1} hatte noch {2}.</value>
@@ -12120,6 +12720,10 @@ gesendet haben, um deine Identität zu überprüfen.</value>
     <value>Wieder nutzen</value>
     <comment>Android Model providers and the charge summary on Compute balance. Use again</comment>
   </data>
+  <data name="overrun_resume_ask" xml:space="preserve">
+    <value>{} wieder verwenden?</value>
+    <comment>Asking before a choice about a company that sells answers of AI models (T60 in DESIGN-UI.md): the title of the question before the network uses a stopped one again; {provider} is its name.</comment>
+  </data>
   <data name="overrun_served" xml:space="preserve">
     <value>Genutzt {0} · Angegeben {1}</value>
     <comment>Android Model providers and the charge summary on Compute balance. Served {model} · Declared {declared} {model} is a served model. {declared} is the declared model.</comment>
@@ -12131,6 +12735,14 @@ gesendet haben, um deine Identität zu überprüfen.</value>
   <data name="overrun_stop" xml:space="preserve">
     <value>Nicht mehr nutzen</value>
     <comment>Android Model providers and the charge summary on Compute balance. Stop using</comment>
+  </data>
+  <data name="overrun_stop_ask" xml:space="preserve">
+    <value>{} nicht mehr verwenden?</value>
+    <comment>Asking before a choice about a company that sells answers of AI models (T60 in DESIGN-UI.md): the title of the question before the network stops using it; {provider} is its name.</comment>
+  </data>
+  <data name="overrun_stop_unknown" xml:space="preserve">
+    <value>Er kann hier gerade nicht gestoppt werden: Dieses Gerät kann nicht feststellen, was sich dadurch ändern würde.</value>
+    <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: why there is no Stop button for a provider now: what a stop would do to the network's AI models isn't known.</comment>
   </data>
   <data name="overrun_stops" xml:space="preserve">
     <value>{} stoppt</value>
@@ -12155,6 +12767,10 @@ gesendet haben, um deine Identität zu überprüfen.</value>
   <data name="overrun_total" xml:space="preserve">
     <value>Letzte 30 Tage · {0} Überschreitungen · insgesamt {1} zu viel</value>
     <comment>Android Model providers and the charge summary on Compute balance. Last 30 days · {count} over budget · {amount} total excess {count} is the overrun count. {amount} is a USD amount already formatted.</comment>
+  </data>
+  <data name="overrun_unread" xml:space="preserve">
+    <value>Die Anbieter konnten nicht gelesen werden.</value>
+    <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of the list of providers, which couldn't be read. A Retry button is beside it.</comment>
   </data>
   <data name="overrun_yours" xml:space="preserve">
     <value>Dein Budget</value>
@@ -12309,6 +12925,10 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <value>Regelmäßige Produktneuigkeiten</value>
     <comment>Sign-up pages: the marketing opt-out switch shown at collection, on by default.</comment>
   </data>
+  <data name="picker_alternates" xml:space="preserve">
+    <value>Andere Modelle</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over other models that can stand in for this one.</comment>
+  </data>
   <data name="picker_build" xml:space="preserve">
     <value>Große Projekte</value>
     <comment>The Bot model picker, T4, T47 to T49. Short task type label used to select a model for this type of work.</comment>
@@ -12316,6 +12936,10 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
   <data name="picker_build_example" xml:space="preserve">
     <value>Ein großes Softwareprojekt bauen</value>
     <comment>The Bot model picker, T4, T47 to T49. One example of a task in this group on the explanation screen.</comment>
+  </data>
+  <data name="picker_cant" xml:space="preserve">
+    <value>Kann das nicht</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: at the end of a type of task's row, for a model that is too weak for it, where others show a number such as 20×.</comment>
   </data>
   <data name="picker_chat" xml:space="preserve">
     <value>Chat</value>
@@ -12341,6 +12965,26 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <value>Lokal · kostenlos</value>
     <comment>The Bot model picker, T4, T47 to T49. Highlighted badge on the model that runs on the device without token charges.</comment>
   </data>
+  <data name="picker_group_device" xml:space="preserve">
+    <value>Auf diesem Gerät</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the models that run on the person's own device.</comment>
+  </data>
+  <data name="picker_group_gone" xml:space="preserve">
+    <value>Nicht mehr verfügbar</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over models that can't be chosen any more.</comment>
+  </data>
+  <data name="picker_group_plans" xml:space="preserve">
+    <value>In deinen Tarifen</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the models of the person's own subscriptions with other companies.</comment>
+  </data>
+  <data name="picker_group_providers" xml:space="preserve">
+    <value>Von Anbietern</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the models that run on their makers' own servers.</comment>
+  </data>
+  <data name="picker_group_tee" xml:space="preserve">
+    <value>In geprüfter Hardware</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over, and the reason for, models that run in verified secure hardware (a trusted execution environment).</comment>
+  </data>
   <data name="picker_hard_bug" xml:space="preserve">
     <value>Schwierige Fehler</value>
     <comment>The Bot model picker, T4, T47 to T49. Short task type label used to select a model for this type of work.</comment>
@@ -12353,9 +12997,29 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <value>Kleinere Modelle erhalten mehr Vorgaben, stärkere weniger.</value>
     <comment>The Bot model picker, T4, T47 to T49. Why a model uses its assigned level of guidance.</comment>
   </data>
+  <data name="picker_hidden.one" xml:space="preserve">
+    <value>{} weiteres Modell</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the row at the end of the list that shows the rest of the models. {count} is how many.</comment>
+  </data>
+  <data name="picker_hidden.other" xml:space="preserve">
+    <value>{} weitere Modelle</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the row at the end of the list that shows the rest of the models. {count} is how many.</comment>
+  </data>
+  <data name="picker_memory" xml:space="preserve">
+    <value>Braucht {} Arbeitsspeicher</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: in a model file's line: how much memory the device needs to run it. {size} is a size, such as 6 GB.</comment>
+  </data>
   <data name="picker_method" xml:space="preserve">
     <value>So entstehen die Bewertungen</value>
     <comment>The Bot model picker, T4, T47 to T49. Action opening the explanation of a task score (T47).</comment>
+  </data>
+  <data name="picker_no_tag" xml:space="preserve">
+    <value>Noch keine Bewertung</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: at the end of a model's row that has no comparison number yet, where others show one such as 20×.</comment>
+  </data>
+  <data name="picker_none" xml:space="preserve">
+    <value>Keine passenden Modelle.</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: in place of the list, when a search or a filter matches no model.</comment>
   </data>
   <data name="picker_ops" xml:space="preserve">
     <value>Betrieb</value>
@@ -12401,6 +13065,10 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <value>Gemessen am {} · 8 Aufgaben mit je 3 Durchläufen</value>
     <comment>The Bot model picker, T4, T47 to T49. The date and scope of an observed score. {date} is the signed results date.</comment>
   </data>
+  <data name="picker_sources" xml:space="preserve">
+    <value>Quellen</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the links to the published results that the numbers come from.</comment>
+  </data>
   <data name="picker_strong" xml:space="preserve">
     <value>Modus für starke Modelle</value>
     <comment>The Bot model picker, T4, T47 to T49. The host uses less structure around a stronger model.</comment>
@@ -12412,6 +13080,18 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
   <data name="picker_weak" xml:space="preserve">
     <value>Modus für schwache Modelle</value>
     <comment>The Bot model picker, T4, T47 to T49. The host uses more structure around a weaker model.</comment>
+  </data>
+  <data name="picker_why_best" xml:space="preserve">
+    <value>Am meisten Arbeit für dein Geld und deine Zeit</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the reason a model is recommended: the most finished work for the money and the time.</comment>
+  </data>
+  <data name="picker_why_device" xml:space="preserve">
+    <value>Bleibt auf diesem Gerät</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the reason a model is recommended: it runs on the device and nothing is sent anywhere.</comment>
+  </data>
+  <data name="picker_why_plans" xml:space="preserve">
+    <value>Von einem deiner Tarife bezahlt</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the reason a model is recommended: a subscription the person already has with another company pays for it.</comment>
   </data>
   <data name="pin_app" xml:space="preserve">
     <value>An einen Anbieter anheften</value>
@@ -15108,6 +15788,14 @@ der Welt</value>
   <data name="settings_disclosures_partial" xml:space="preserve">
     <value>Der Status einiger Hinweise ist nicht verfügbar.</value>
     <comment>Account Settings, signed policy disclosures acknowledged by this person. Some disclosure statuses are unavailable.</comment>
+  </data>
+  <data name="settings_group_approvals" xml:space="preserve">
+    <value>Genehmigungen</value>
+    <comment>Settings, the sidecar's part: the title over Pending approvals and Automatic approvals</comment>
+  </data>
+  <data name="settings_group_devices" xml:space="preserve">
+    <value>Geräte und Dienste</value>
+    <comment>Settings, the sidecar's part: the title over Other devices, Connected services and calendars</comment>
   </data>
   <data name="settings_no_personal_disclosures" xml:space="preserve">
     <value>Keine persönlichen Hinweise.</value>
@@ -18499,6 +19187,10 @@ wie es sein sollte.</value>
     <value>Tippen, um den Standort erneut zu ermitteln.</value>
     <comment>Locations List</comment>
   </data>
+  <data name="team_access" xml:space="preserve">
+    <value>Zugriff</value>
+    <comment>Team (TM1 in DESIGN-UI.md). The heading over auth keys, OAuth clients and roles.</comment>
+  </data>
   <data name="team_add" xml:space="preserve">
     <value>Zum Team hinzufügen</value>
     <comment>Android Team TM2 title and primary Team action</comment>
@@ -18507,6 +19199,14 @@ wie es sein sollte.</value>
     <value>Auditprotokoll</value>
     <comment>Android Account and Team: Audit log section; status appears on the next line.</comment>
   </data>
+  <data name="team_auth_client_secret" xml:space="preserve">
+    <value>Client-Geheimnis</value>
+    <comment>Team, identity provider (TM8). How the team's sign-in proves itself to the provider: a client secret. Also the label of the field for it.</comment>
+  </data>
+  <data name="team_auth_key_end_effect" xml:space="preserve">
+    <value>Er fügt keine Geräte mehr hinzu. Bereits hinzugefügte bleiben.</value>
+    <comment>Team. Under the question whether to revoke an auth key.</comment>
+  </data>
   <data name="team_auth_key_options" xml:space="preserve">
     <value>Schlüsselname, Rolle, Adressbereich, Verwendungen, Ablauf, Tags und temporäre Geräte</value>
     <comment>Android Team TM4 unavailable auth key settings</comment>
@@ -18514,6 +19214,14 @@ wie es sein sollte.</value>
   <data name="team_auth_keys" xml:space="preserve">
     <value>Authentifizierungsschlüssel</value>
     <comment>Android Account and Team: Auth keys section; status appears on the next line.</comment>
+  </data>
+  <data name="team_auth_private_key" xml:space="preserve">
+    <value>Privater Schlüssel</value>
+    <comment>Team, identity provider (TM8). How the team's sign-in proves itself to the provider: a signed token (private_key_jwt), so no secret is kept.</comment>
+  </data>
+  <data name="team_billing" xml:space="preserve">
+    <value>Abrechnung</value>
+    <comment>Team (TM1). The row for the team's seats and bill.</comment>
   </data>
   <data name="team_create_continuity" xml:space="preserve">
     <value>Dein persönliches Netzwerk wird direkt umgestellt. Geräte, Adressen und E-Mails bleiben erhalten und du wirst der erste Inhaber.</value>
@@ -18559,9 +19267,45 @@ wie es sein sollte.</value>
     <value>Beim Löschen des Teams wird sein ungesicherter Bittensor-Schlüssel von diesem Gerät entfernt. URnetwork kann ihn nicht wiederherstellen.</value>
     <comment>Android Account and Team deletion, A3. Deleting this Team removes its unsaved Bittensor key from this device. URnetwork can’t recover it.</comment>
   </data>
+  <data name="team_domain_add" xml:space="preserve">
+    <value>Domain hinzufügen</value>
+    <comment>Team, domains (TM9). The button, and the title of its sheet.</comment>
+  </data>
+  <data name="team_domain_add_note" xml:space="preserve">
+    <value>Danach trägst du die DNS-Einträge dort ein, wo du die Domain gekauft hast.</value>
+    <comment>Team, domains (TM9). In the sheet that adds one: what comes next.</comment>
+  </data>
+  <data name="team_domain_failing" xml:space="preserve">
+    <value>DNS-Einträge fehlen. Wird entfernt: {}.</value>
+    <comment>Team, domains (TM9). A verified domain whose DNS records are gone; it is dropped at {time}.</comment>
+  </data>
+  <data name="team_domain_missing" xml:space="preserve">
+    <value>DNS-Einträge noch nicht gefunden</value>
+    <comment>Team, domains (TM9). The domain's DNS records were not found yet.</comment>
+  </data>
   <data name="team_domain_options" xml:space="preserve">
     <value>Domain hinzufügen, verifizieren oder entfernen und ihren DNS-TXT-Eintrag anzeigen</value>
     <comment>Android Team TM9 unavailable DNS verification and domain controls</comment>
+  </data>
+  <data name="team_domain_records_unread" xml:space="preserve">
+    <value>Die DNS-Einträge konnten nicht gelesen werden.</value>
+    <comment>Team, domains (TM9). The DNS records this domain needs could not be read.</comment>
+  </data>
+  <data name="team_domain_remove_effect" xml:space="preserve">
+    <value>Das Team verwendet diese Domain nicht mehr. Ihre Websites und E-Mails funktionieren nicht mehr.</value>
+    <comment>Team, domains (TM9). Under the question whether to remove a domain.</comment>
+  </data>
+  <data name="team_domains_verified_only" xml:space="preserve">
+    <value>Hier stehen nur bestätigte Domains.</value>
+    <comment>Team, domains (TM9). A role that sees only the verified domains, not the ones still being checked.</comment>
+  </data>
+  <data name="team_error_changed" xml:space="preserve">
+    <value>Etwas hat sich geändert, daher ist nichts passiert. Prüfe es noch einmal.</value>
+    <comment>Team. What the person confirmed was no longer true, so nothing was done.</comment>
+  </data>
+  <data name="team_failed" xml:space="preserve">
+    <value>Das Team konnte nicht gelesen werden.</value>
+    <comment>Team. A page of the team could not be read; Retry stands beside it.</comment>
   </data>
   <data name="team_identity_provider" xml:space="preserve">
     <value>Identitätsanbieter</value>
@@ -18575,6 +19319,22 @@ wie es sein sollte.</value>
     <value>Per E-Mail einladen</value>
     <comment>Android Team TM2 email invitation method</comment>
   </data>
+  <data name="team_key_ephemeral" xml:space="preserve">
+    <value>Vorübergehende Geräte</value>
+    <comment>Team, auth keys. A key whose devices are removed by themselves when they go offline; the switch's title.</comment>
+  </data>
+  <data name="team_key_ephemeral_note" xml:space="preserve">
+    <value>Sie verlassen das Team, sobald sie offline gehen.</value>
+    <comment>Team, auth keys. Under the switch Temporary devices.</comment>
+  </data>
+  <data name="team_key_still_waits" xml:space="preserve">
+    <value>Ein mit diesem Schlüssel hinzugefügtes Gerät wartet noch auf Genehmigung.</value>
+    <comment>Team, a new auth key. A device added with the key is not trusted by itself.</comment>
+  </data>
+  <data name="team_key_used" xml:space="preserve">
+    <value>{0} von {1} verwendet</value>
+    <comment>Team, auth keys. How many devices a key has added, of how many it may.</comment>
+  </data>
   <data name="team_mdm_profile" xml:space="preserve">
     <value>MDM-Profil</value>
     <comment>Android Team TM2 managed device enrollment</comment>
@@ -18582,6 +19342,10 @@ wie es sein sollte.</value>
   <data name="team_network_switch" xml:space="preserve">
     <value>Netzwerk wechseln</value>
     <comment>Android Account and Team: Switch network section; status appears on the next line.</comment>
+  </data>
+  <data name="team_oauth_client_end_effect" xml:space="preserve">
+    <value>Programme, die ihn verwenden, funktionieren nicht mehr mit diesem Team.</value>
+    <comment>Team. Under the question whether to revoke an OAuth client.</comment>
   </data>
   <data name="team_oauth_clients" xml:space="preserve">
     <value>OAuth-Clients</value>
@@ -18647,6 +19411,10 @@ wie es sein sollte.</value>
     <value>Rolle nicht verfügbar</value>
     <comment>Team People (TM1): fallback on a Team directory row whose member role is missing or unrecognized.</comment>
   </data>
+  <data name="team_people_search" xml:space="preserve">
+    <value>Personen suchen</value>
+    <comment>Team, People. The words in the empty search field.</comment>
+  </data>
   <data name="team_people_signed_role" xml:space="preserve">
     <value>Signierte Rolle</value>
     <comment>Team People (TM1): label indicating that the member role displayed on this Team directory row comes from the verified signed network configuration.</comment>
@@ -18667,29 +19435,177 @@ wie es sein sollte.</value>
     <value>Vorab genehmigte Schlüssel sind nicht verfügbar.</value>
     <comment>Android Team TM4 refusal of pre-approved keys</comment>
   </data>
+  <data name="team_provider_connect" xml:space="preserve">
+    <value>Anbieter verbinden</value>
+    <comment>Team, identity provider (TM8). The button, and the title of its sheet.</comment>
+  </data>
+  <data name="team_provider_issuer" xml:space="preserve">
+    <value>Aussteller-URL</value>
+    <comment>Team, identity provider (TM8). Label of the field for the provider's web address (the OpenID Connect issuer).</comment>
+  </data>
+  <data name="team_provider_none" xml:space="preserve">
+    <value>Kein Anbieter verbunden</value>
+    <comment>Team, identity provider (TM8). None is connected.</comment>
+  </data>
+  <data name="team_provider_note" xml:space="preserve">
+    <value>Personen melden sich über deinen Anbieter an. Ein neues Gerät wartet trotzdem auf Genehmigung.</value>
+    <comment>Team, identity provider (TM8). What the company's sign-in does not do.</comment>
+  </data>
+  <data name="team_provider_required" xml:space="preserve">
+    <value>Zum Anmelden erforderlich</value>
+    <comment>Team, identity provider (TM8). The team has turned every other way to sign in off.</comment>
+  </data>
   <data name="team_qr_code" xml:space="preserve">
     <value>QR-Code</value>
     <comment>Android Team TM2 device QR enrollment</comment>
+  </data>
+  <data name="team_reason_role" xml:space="preserve">
+    <value>Deine Rolle umfasst das nicht.</value>
+    <comment>Team. Under a thing the person's role in the team does not allow.</comment>
+  </data>
+  <data name="team_reason_unsigned" xml:space="preserve">
+    <value>Dafür ist ein Gerät nötig, das Änderungen genehmigen kann.</value>
+    <comment>Team. Under a change that must be signed by a device that can approve changes; this one cannot yet.</comment>
+  </data>
+  <data name="team_record_certificate" xml:space="preserve">
+    <value>Zertifikat</value>
+    <comment>Team, domains (TM9). What a DNS record is for: the certificate of its sites.</comment>
+  </data>
+  <data name="team_record_mail" xml:space="preserve">
+    <value>E-Mail</value>
+    <comment>Team, domains (TM9). What a DNS record is for: the domain's mail.</comment>
+  </data>
+  <data name="team_record_ownership" xml:space="preserve">
+    <value>Beweist, dass sie dir gehört</value>
+    <comment>Team, domains (TM9). What a DNS record is for: proving the team owns the domain.</comment>
+  </data>
+  <data name="team_removal_owed" xml:space="preserve">
+    <value>Auf dem Server entfernt. Die Geräte behalten Zugriff, bis ein Admin es signiert.</value>
+    <comment>Team. A person was removed at the server, and an admin's signature is still owed before their devices lose access.</comment>
+  </data>
+  <data name="team_removals_owed" xml:space="preserve">
+    <value>Zu signierende Entfernungen</value>
+    <comment>Team (TM1). Title over the people whose removal waits for this admin's signature.</comment>
+  </data>
+  <data name="team_remove" xml:space="preserve">
+    <value>Aus dem Team entfernen</value>
+    <comment>Team, one person's page. The row that removes them.</comment>
+  </data>
+  <data name="team_remove_agents" xml:space="preserve">
+    <value>Agenten, die im Team bleiben</value>
+    <comment>Team, removing a person. Label of a count of the agents that keep working in the team.</comment>
+  </data>
+  <data name="team_remove_devices" xml:space="preserve">
+    <value>Geräte ohne weiteren Zugriff</value>
+    <comment>Team, removing a person. Label of a count.</comment>
+  </data>
+  <data name="team_remove_effect" xml:space="preserve">
+    <value>Die Person verliert auf allen Geräten den Zugriff auf dieses Team. Ihr eigenes Konto bleibt.</value>
+    <comment>Team. Under the question whether to remove a person: what they lose and keep.</comment>
+  </data>
+  <data name="team_remove_key_admits" xml:space="preserve">
+    <value>Eine Kopie eines Authentifizierungsschlüssels kann noch ein Gerät hinzufügen, bis er abläuft.</value>
+    <comment>Team. After removing a person or revoking an auth key: a copy of the key may still be used until it expires.</comment>
+  </data>
+  <data name="team_remove_pending" xml:space="preserve">
+    <value>Auf diesem Gerät signiert. Es gilt, sobald du online bist.</value>
+    <comment>Team. The removal was signed while this device was offline.</comment>
+  </data>
+  <data name="team_remove_projects" xml:space="preserve">
+    <value>Projekte mit neuem Schlüssel</value>
+    <comment>Team, removing a person. Label of a count of projects whose key is replaced before anyone writes to them again.</comment>
+  </data>
+  <data name="team_removed" xml:space="preserve">
+    <value>Entfernt. Der Zugriff ist beendet.</value>
+    <comment>Team. After a person was removed.</comment>
   </data>
   <data name="team_roles_rules" xml:space="preserve">
     <value>Rollen und Zugriffsregeln</value>
     <comment>Android Account and Team: Roles and access rules section; status appears on the next line.</comment>
   </data>
-  <data name="team_wait_all" xml:space="preserve">
-    <value>Alle genehmigen</value>
-    <comment>Team waiting for approval (TM3): approve the displayed, individually compared admissions.</comment>
+  <data name="team_scope_all" xml:space="preserve">
+    <value>Alles</value>
+    <comment>Team, a new OAuth client. What it may change: everything the team's admin API has.</comment>
+  </data>
+  <data name="team_scope_policy" xml:space="preserve">
+    <value>Zugriffsregeln</value>
+    <comment>Team, a new OAuth client. What it may change: the team's access rules.</comment>
+  </data>
+  <data name="team_seats_full" xml:space="preserve">
+    <value>Alle Plätze sind belegt. Die Einladung funktioniert, sobald einer frei ist.</value>
+    <comment>Team, inviting someone (TM2). Shown when no paid seat is free.</comment>
+  </data>
+  <data name="team_seats_used" xml:space="preserve">
+    <value>{0} von {1} Plätzen belegt</value>
+    <comment>Team (TM1). How many of the team's paid seats are taken, beside the role and the plan.</comment>
+  </data>
+  <data name="team_secret_once" xml:space="preserve">
+    <value>Jetzt kopieren. Es wird nur einmal gezeigt.</value>
+    <comment>Team. Beside a new key, client secret, token or webhook secret with a Copy button.</comment>
+  </data>
+  <data name="team_standing" xml:space="preserve">
+    <value>Dieses Netzwerk ist jetzt ein Team. Melde dich neu an, um seine Personen und Einstellungen zu sehen.</value>
+    <comment>Team (TM1). The network became a team after this device signed in, so its sign-in names no member.</comment>
+  </data>
+  <data name="team_sync" xml:space="preserve">
+    <value>Verzeichnissynchronisierung</value>
+    <comment>Team, identity provider (TM8). The company directory that adds and removes people by itself (SCIM).</comment>
+  </data>
+  <data name="team_sync_new_token" xml:space="preserve">
+    <value>Neues Token erstellen</value>
+    <comment>Team, directory sync (TM8). The row that makes the token the company's directory signs in with.</comment>
+  </data>
+  <data name="team_sync_new_token_effect" xml:space="preserve">
+    <value>Das aktuelle Token funktioniert dann nicht mehr. Das neue siehst du einmal.</value>
+    <comment>Team, directory sync (TM8). Under the question whether to make a new token while one is in use.</comment>
+  </data>
+  <data name="team_sync_turn_off" xml:space="preserve">
+    <value>Synchronisierung ausschalten</value>
+    <comment>Team, directory sync (TM8). The row that ends it.</comment>
+  </data>
+  <data name="team_sync_turn_off_effect" xml:space="preserve">
+    <value>Dein Verzeichnis fügt keine Personen mehr hinzu und entfernt keine. Jetzt wird niemand entfernt.</value>
+    <comment>Team, directory sync (TM8). Under the question whether to end it.</comment>
   </data>
   <data name="team_wait_compare" xml:space="preserve">
     <value>Ich habe die Sicherheitsnummer mit der auf dem anderen Gerät verglichen.</value>
     <comment>Team waiting for approval (TM3): checkbox before approving the specific device.</comment>
   </data>
+  <data name="team_wait_compare_own" xml:space="preserve">
+    <value>Such diese Nummer auf deinem neuen Gerät. Genehmige es nur, wenn sie gleich ist.</value>
+    <comment>Team waiting for approval (TM3), the person's own waiting device, under its safety number.</comment>
+  </data>
+  <data name="team_wait_compare_person" xml:space="preserve">
+    <value>Frag diese Person, welche Nummer ihr neues Gerät zeigt. Genehmige es nur, wenn sie gleich ist.</value>
+    <comment>Team waiting for approval (TM3), a colleague's waiting device, under that person's name and the device's safety number. The person must reach the colleague some other way: the server's word for whose device it is isn't trusted.</comment>
+  </data>
+  <data name="team_wait_confirm_own" xml:space="preserve">
+    <value>Jede Person bestätigt das neue Gerät auf einem eigenen, bevor es ihre persönlichen Projekte lesen kann.</value>
+    <comment>Team, waiting devices (TM3). After an admin approved a colleague's device.</comment>
+  </data>
   <data name="team_wait_empty" xml:space="preserve">
     <value>Für diese Anmeldung wurden keine Geräteaufnahmen bestätigt.</value>
     <comment>TM3: the SDK returned its queue, but no device admission supplied a matching member and affirmative consent. This makes no claim about other requests.</comment>
   </data>
+  <data name="team_wait_gone" xml:space="preserve">
+    <value>Dieses Gerät wartet nicht mehr.</value>
+    <comment>Team waiting for approval (TM3): the device whose request is open no longer waits. Someone may have approved it elsewhere.</comment>
+  </data>
+  <data name="team_wait_leave" xml:space="preserve">
+    <value>Du kennst ein Gerät nicht? Lass es hier. Ohne Genehmigung bekommt es keinen Zugriff.</value>
+    <comment>Team, waiting devices (TM3). Over the list: what to do with a device the person doesn't know. There is no way to refuse one.</comment>
+  </data>
+  <data name="team_wait_no_number" xml:space="preserve">
+    <value>Noch keine Sicherheitsnummer, also gibt es nichts zu vergleichen.</value>
+    <comment>Team, waiting devices (TM3). A device whose safety number is not known here cannot be approved.</comment>
+  </data>
   <data name="team_wait_number" xml:space="preserve">
     <value>Sicherheitsnummer</value>
     <comment>Team waiting for approval (TM3): the 60-digit safety number on the device admission.</comment>
+  </data>
+  <data name="team_wait_other" xml:space="preserve">
+    <value>Ein Inhaber, Admin oder IT-Admin muss dieses Gerät genehmigen.</value>
+    <comment>Team, waiting devices (TM3). Who can approve a device that this person can't.</comment>
   </data>
   <data name="team_wait_refresh" xml:space="preserve">
     <value>Aktualisieren</value>
@@ -18698,6 +19614,22 @@ wie es sein sollte.</value>
   <data name="team_wait_refuse" xml:space="preserve">
     <value>Ablehnen</value>
     <comment>Team waiting for approval (TM3): deny this device admission.</comment>
+  </data>
+  <data name="team_webhook_add" xml:space="preserve">
+    <value>Webhook hinzufügen</value>
+    <comment>Team, audit log (TM7). The button, and the title of its sheet.</comment>
+  </data>
+  <data name="team_webhook_failing" xml:space="preserve">
+    <value>Fehlerhaft seit: {}</value>
+    <comment>Team, audit log (TM7). Nothing could be delivered to this webhook since {time}.</comment>
+  </data>
+  <data name="team_webhook_remove_effect" xml:space="preserve">
+    <value>Das Auditprotokoll wird nicht mehr dorthin gesendet.</value>
+    <comment>Team, audit log (TM7). Under the question whether to remove a webhook.</comment>
+  </data>
+  <data name="team_webhooks" xml:space="preserve">
+    <value>Webhooks</value>
+    <comment>Team, audit log (TM7). The web addresses the log is sent to. Webhook is the technical term.</comment>
   </data>
   <data name="templates" xml:space="preserve">
     <value>Vorlagen</value>
