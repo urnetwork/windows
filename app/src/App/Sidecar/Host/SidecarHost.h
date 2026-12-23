@@ -141,9 +141,13 @@ class SidecarHost {
   bool End();
 
  private:
+  // Writes where the daemon stands into the app's log, by the sdk's ids.
+  void OnChanged();
+
   const SidecarHostSettings settings_;
   const Callbacks callbacks_;
   Workers workers_;
+  std::string logged_ = "closed";
   Gate<urnet::SidecarShellViewController, urnet::SidecarShellSnapshot, DesktopDaemon, Attached> gate_;
 };
 

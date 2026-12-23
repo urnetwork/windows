@@ -47,7 +47,7 @@ SidecarHost::SidecarHost(const SidecarHostSettings& settings, Callbacks callback
                                                  bool foreground) { attached.sidecar.setForeground(foreground); },
                             .attached = callbacks_.bindDevice,
                             .onChanged = {}},
-             .onChanged = callbacks_.onChanged}) {}
+             .onChanged = [this] { OnChanged(); }}) {}
 
 SidecarHost::~SidecarHost() = default;
 
@@ -71,6 +71,15 @@ void SidecarHost::Do(const std::string& actionId) {
 
 std::function<urnet::Api()> SidecarHost::ApiOpener() const {
   return [open = callbacks_.openApi, signIn = signIn()] { return open && signIn ? open(*signIn) : urnet::Api{}; };
+}
+
+void SidecarHost::OnChanged() {
+  const DesktopDaemon::View& view = daemon();
+  std::string stands = "closed";
+  if (isOpen()) stands = view.reasonId.empty() ? view.state : view.state + ", " + view.reasonId;
+  if (stands != logged_) LogInfo("sidecar: {}", stands);
+  logged_ = std::move(stands);
+  if (callbacks_.onChanged) callbacks_.onChanged();
 }
 
 Loops SidecarHost::MakeLoops() const {
