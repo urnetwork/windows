@@ -126,6 +126,19 @@ void TestUnknownIds() {
   CHECK(!SearchDeviceKey(kNew));
 }
 
+// The time today and under Yesterday, the weekday while it names one day, else the date.
+void TestWhen() {
+  CHECK(WhenShown("", 0) == When::Time);
+  CHECK(WhenShown("", 1) == When::Weekday);
+  CHECK(WhenShown("", 6) == When::Weekday);
+  CHECK(WhenShown("", 7) == When::Date);
+  CHECK(WhenShown("", -1) == When::Date);
+  CHECK(WhenShown("today", 0) == When::Time);
+  CHECK(WhenShown("yesterday", 1) == When::Time);
+  CHECK(WhenShown("week", 3) == When::Weekday);
+  CHECK(WhenShown("2026-11", 30) == When::Date);
+}
+
 // Nothing to say has no words.
 void TestNothingToSay() {
   CHECK(!AddressCheck(""));
@@ -177,6 +190,7 @@ int main() {
   TestTypedText();
   TestLists();
   TestUnknownIds();
+  TestWhen();
   TestNothingToSay();
   TestWords();
   std::cout << (gChecks - gFailures) << " of " << gChecks << " checks passed\n";

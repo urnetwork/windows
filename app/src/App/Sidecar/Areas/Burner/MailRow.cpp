@@ -146,8 +146,7 @@ void MailRow::Show(const urnet::SidecarMailRow& row, const std::string& day, kit
   sender_.Style(kit::StyleOf(row.unread ? L"BurnerMailSenderUnreadTextStyle" : L"BurnerMailSenderTextStyle"));
   SetText(sender_, from);
   SetShown(flag_, row.flagged);
-  // a page that shows its newest mail alone gives no days (B6, B16)
-  const hstring time = MailTime(row.time_millis, day.empty() && IsToday(row.time_millis) ? "today" : day);
+  const hstring time = MailTime(row.time_millis, day);
   SetText(time_, time);
   SetShown(unread_, row.unread);
   hstring subject = NameText(row.subject);

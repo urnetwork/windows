@@ -66,6 +66,18 @@ inline std::string PartOf(const std::string& argument, size_t index) {
   return argument.substr(from, argument.find('\n', from) - from);
 }
 
+// ---- when it was ---------------------------------------------------------------
+
+enum class When { Time, Weekday, Date };
+
+// What a row says of its moment: the time for one of today, or under the heading
+// Yesterday; the weekday within a week, while it means one day alone; else the date. `day`
+// is the heading it stands under, "" for none, and `daysAgo` counts the person's own days.
+inline When WhenShown(std::string_view day, int64_t daysAgo) {
+  if (day == "today" || day == "yesterday" || daysAgo == 0) return When::Time;
+  return 0 < daysAgo && daysAgo < 7 ? When::Weekday : When::Date;
+}
+
 // ---- text the person types -----------------------------------------------------
 
 // What a field shows ahead of its controller while the person types: each edit has a

@@ -53,9 +53,9 @@ hstring UnreadText(const urnet::SidecarMailCount& unread);
 kit::End UnreadEnd(const std::optional<urnet::SidecarMailCount>& unread, bool zero);
 // The day a row of mail stands under: the sdk's SidecarDay*, or a month "2026-11".
 hstring MailDayText(const std::string& day);
-// When a message came: the time today, the weekday this week, else the date.
+// When a message came, or a record was checked: WhenShown. `day` is the heading its row
+// stands under, {} for none.
 hstring MailTime(int64_t millis, const std::string& day);
-bool IsToday(int64_t millis);
 // A moment to come, as when a message is tried again: the time today, else its date too.
 hstring MomentText(int64_t millis);
 hstring MailSizeText(const std::optional<urnet::SidecarMailSize>& size);

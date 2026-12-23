@@ -62,6 +62,19 @@ bool LocalSystemTime(int64_t millis, SYSTEMTIME& local) {
   return ::FileTimeToSystemTime(&file, &utc) && ::SystemTimeToTzSpecificLocalTime(nullptr, &utc, &local);
 }
 
+// How many of the person's days before today `local` was; below 0 for one to come.
+int64_t DaysAgo(const SYSTEMTIME& local) {
+  const auto dayOf = [](SYSTEMTIME time) {
+    time.wHour = time.wMinute = time.wSecond = time.wMilliseconds = 0;
+    FILETIME file{};
+    ::SystemTimeToFileTime(&time, &file);
+    return (static_cast<int64_t>(file.dwHighDateTime) << 32 | file.dwLowDateTime) / 864'000'000'000;
+  };
+  SYSTEMTIME now{};
+  ::GetLocalTime(&now);
+  return dayOf(now) - dayOf(local);
+}
+
 std::wstring ReceiverName(const std::string& name) {
   return name.empty() ? Localized("burner_provider_other_device") : InSentence(name);
 }
@@ -136,27 +149,24 @@ hstring MailDayText(const std::string& day) {
 hstring MailTime(int64_t millis, const std::string& day) {
   SYSTEMTIME local{};
   wchar_t text[128] = {};
-  if (day == "today" && LocalSystemTime(millis, local) &&
-      ::GetTimeFormatEx(LOCALE_NAME_USER_DEFAULT, TIME_NOSECONDS, &local, nullptr, text, 128)) {
-    return hstring{text};
-  }
-  if ((day == "yesterday" || day == "week") && LocalSystemTime(millis, local) &&
-      ::GetDateFormatEx(LOCALE_NAME_USER_DEFAULT, 0, &local, L"ddd", text, 128, nullptr)) {
-    return hstring{text};
+  if (!LocalSystemTime(millis, local)) return {};
+  switch (WhenShown(day, DaysAgo(local))) {
+    case When::Time:
+      if (::GetTimeFormatEx(LOCALE_NAME_USER_DEFAULT, TIME_NOSECONDS, &local, nullptr, text, 128)) return hstring{text};
+      break;
+    case When::Weekday:
+      if (::GetDateFormatEx(LOCALE_NAME_USER_DEFAULT, 0, &local, L"ddd", text, 128, nullptr)) return hstring{text};
+      break;
+    case When::Date:
+      break;
   }
   return winrt::to_hstring(FormatLocalDate(millis));
 }
 
-bool IsToday(int64_t millis) {
-  SYSTEMTIME now{};
-  SYSTEMTIME local{};
-  ::GetLocalTime(&now);
-  return LocalSystemTime(millis, local) && local.wYear == now.wYear && local.wMonth == now.wMonth &&
-         local.wDay == now.wDay;
-}
-
 hstring MomentText(int64_t millis) {
-  return IsToday(millis) ? MailTime(millis, "today") : winrt::to_hstring(FormatLocalDateTime(millis));
+  SYSTEMTIME local{};
+  const bool today = LocalSystemTime(millis, local) && DaysAgo(local) == 0;
+  return today ? MailTime(millis, "today") : winrt::to_hstring(FormatLocalDateTime(millis));
 }
 
 hstring MailSizeText(const std::optional<urnet::SidecarMailSize>& size) {
