@@ -4,8 +4,8 @@
 #include "Sidecar/Areas/Burner/BurnerParts.h"
 
 #include <algorithm>
+#include <charconv>
 #include <chrono>
-#include <cstdio>
 #include <utility>
 
 #include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
@@ -119,12 +119,12 @@ hstring MailDayText(const std::string& day) {
   if (day == "today") return Loc("burner_today");
   if (day == "yesterday") return Loc("burner_yesterday");
   if (day == "week") return Loc("burner_this_week");
-  int year = 0;
-  int month = 0;
-  if (std::sscanf(day.c_str(), "%d-%d", &year, &month) != 2) return winrt::to_hstring(day);
+  // a month, as 2026-11
   SYSTEMTIME time{};
-  time.wYear = static_cast<WORD>(year);
-  time.wMonth = static_cast<WORD>(month);
+  const char* const end = day.data() + day.size();
+  const auto year = std::from_chars(day.data(), end, time.wYear);
+  if (year.ec != std::errc{} || year.ptr == end || *year.ptr != '-') return winrt::to_hstring(day);
+  if (std::from_chars(year.ptr + 1, end, time.wMonth).ec != std::errc{}) return winrt::to_hstring(day);
   time.wDay = 1;
   wchar_t text[128] = {};
   if (!::GetDateFormatEx(LOCALE_NAME_USER_DEFAULT, DATE_YEARMONTH, &time, nullptr, text, 128, nullptr)) {
