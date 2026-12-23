@@ -91,6 +91,10 @@ inline bool IsAppPage(std::string_view id) {
   return false;
 }
 
+// The destination that leads to `id`, or none for one on Account's list. The survey
+// opens from Settings (Q-UI-16).
+inline std::string_view AppPageParent(std::string_view id) { return id == "support" ? "settings" : ""; }
+
 // A screen by its DESIGN-UI.md id, and what it is of: an address, an agent, a
 // device.
 struct Route {
@@ -147,13 +151,18 @@ class Navigator {
     StackOf(section) = std::move(routes);
   }
 
-  // A destination of the app as it ships, opened by its own code.
+  // A destination of the app as it ships, opened by its own code: over the one that
+  // leads to it, where it has one.
   void FollowAppPage(Route route) {
     if (route.screen == "connect") {
       Follow(Section::Connect, {});
-    } else {
-      Follow(Section::Account, {std::move(route)});
+      return;
     }
+    std::vector<Route> routes;
+    const std::string_view parent = AppPageParent(route.screen);
+    if (!parent.empty()) routes.push_back({std::string(parent), ""});
+    routes.push_back(std::move(route));
+    Follow(Section::Account, std::move(routes));
   }
 
   // Closes the open screen and says which it was, so its row takes the focus
@@ -168,6 +177,13 @@ class Navigator {
 
   // The screens open in a section over its first, the last on show.
   const std::vector<Route>& Opened(Section section) const { return stacks_[Index(section)]; }
+
+  // What was opened from the section's first screen, under whatever is open over it:
+  // the row to mark there. None where nothing is open.
+  std::optional<Route> Chosen() const {
+    const std::vector<Route>& stack = stacks_[Index(section_)];
+    return stack.empty() ? Current().detail : stack.front();
+  }
 
   // Another person, or nobody: every section starts at its first screen.
   void Reset() {

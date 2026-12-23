@@ -63,9 +63,12 @@ class ControllerHolder {
   using SnapshotPtr = std::shared_ptr<const Snapshot>;
 
   // `onSnapshot` draws on the UI thread. It is given null once where Open had no
-  // controller to hold, so the page says it is not available.
-  ControllerHolder(Loops loops, std::function<void(const SnapshotPtr&)> onSnapshot)
-      : loops_(std::move(loops)), onSnapshot_(std::move(onSnapshot)) {}
+  // controller to hold, so the page says it is not available. `beforeStart` runs on
+  // the worker ahead of each start: what a controller is told anew when it is shown
+  // again, such as the person's time zone.
+  ControllerHolder(Loops loops, std::function<void(const SnapshotPtr&)> onSnapshot,
+                   std::function<void(const Controller&)> beforeStart = {})
+      : loops_(std::move(loops)), onSnapshot_(std::move(onSnapshot)), beforeStart_(std::move(beforeStart)) {}
   ~ControllerHolder() { Close(); }
 
   ControllerHolder(const ControllerHolder&) = delete;
@@ -78,7 +81,7 @@ class ControllerHolder {
   // on the worker; one that returns an empty handle leaves the holder empty.
   void Open(std::function<Controller()> open) {
     Close();
-    auto held = std::make_shared<Held>(loops_);
+    auto held = std::make_shared<Held>(loops_, beforeStart_);
     // its own copy of the callback: drawing may close the page, and this with it
     held->deliver = [this, draw = onSnapshot_](const SnapshotPtr& snapshot) {
       snapshot_ = snapshot;
@@ -105,7 +108,7 @@ class ControllerHolder {
     loops_.worker([held = held_, shown] {
       if (!held->controller) return;
       if (shown) {
-        held->Try("start", [&] { held->controller->start(); });
+        held->Start();
       } else {
         held->Try("stop", [&] { held->controller->stop(); });
       }
@@ -135,9 +138,11 @@ class ControllerHolder {
 
   // One open controller.
   struct Held {
-    explicit Held(Loops loops) : loops(std::move(loops)) {}
+    Held(Loops loops, std::function<void(const Controller&)> beforeStart)
+        : loops(std::move(loops)), beforeStart(std::move(beforeStart)) {}
 
     const Loops loops;
+    const std::function<void(const Controller&)> beforeStart;
 
     // the UI thread's: null once closed
     std::function<void(const SnapshotPtr&)> deliver;
@@ -164,6 +169,11 @@ class ControllerHolder {
       }
     }
 
+    void Start() {
+      if (beforeStart) Try("before start", [&] { beforeStart(*controller); });
+      Try("start", [&] { controller->start(); });
+    }
+
     static void Begin(const std::shared_ptr<Held>& held, const std::function<Controller()>& open,
                       bool shown) {
       held->Try("open", [&] {
@@ -182,7 +192,7 @@ class ControllerHolder {
               if (const std::shared_ptr<Held> living = weak.lock()) Heard(living);
             }));
       });
-      if (shown) held->Try("start", [&] { held->controller->start(); });
+      if (shown) held->Start();
       Heard(held);
     }
 
@@ -249,6 +259,7 @@ class ControllerHolder {
 
   const Loops loops_;
   const std::function<void(const SnapshotPtr&)> onSnapshot_;
+  const std::function<void(const Controller&)> beforeStart_;
   std::shared_ptr<Held> held_;
   SnapshotPtr snapshot_;
   bool shown_ = true;

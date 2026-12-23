@@ -768,6 +768,24 @@ void HolderCases() {
           "holder: read again when hidden, for what the stop cleared, and when shown");
   }
   {
+    // what a controller is told anew each time it is shown
+    Held h;
+    h.holder = std::make_unique<ControllerHolder<FakeController, FakeSnapshot>>(
+        Loops{h.worker.Poster(), h.ui.Poster(), [&h](const char* call) { h.failures.push_back(call); }},
+        [](const std::shared_ptr<const FakeSnapshot>&) {},
+        [](const FakeController& c) {
+          c.record->calls.push_back("zone");
+          if (c.record->calls.size() > 3) throw std::runtime_error("synthetic");
+        });
+    h.Open();
+    h.holder->SetShown(false);
+    h.holder->SetShown(true);
+    h.Settle();
+    Check(h.record->calls == Texts({"listen", "zone", "start", "stop", "zone", "start"}),
+          "holder: told before each start, and started though that failed");
+    Check(h.failures == Texts{"before start"}, "holder: the failure is told");
+  }
+  {
     // closed with its page, whatever is on its way
     Held h;
     h.Open();
@@ -966,6 +984,7 @@ void NavigatorCases() {
     Check(n.Current().showsFirst && n.Current().hasDetailPane && n.Current().detail == message &&
               n.Current().canGoBack,
           "nav: medium shows both, and Back while a screen is over the row's own");
+    Check(n.Chosen() == category, "nav: the list keeps the mark on the row that led there");
     n.SetTwoPanes(false);
     Check(n.Current().detail == message, "nav: resizing keeps the open screen");
     Check(n.Back() == message && n.Back() == category && !n.Back(), "nav: Back names what it closed");
@@ -1001,8 +1020,13 @@ void NavigatorCases() {
           "nav: the app's own destinations open under Account");
     n.FollowAppPage({"connect", ""});
     Check(n.section() == Section::Connect && !n.Current().detail, "nav: but Connect, which is a section");
+    n.FollowAppPage({"support", ""});
+    Check(n.Current().detail == Route{"support", ""} && n.Chosen() == Route{"settings", ""} &&
+              n.Back() == Route{"support", ""} && n.Current().detail == Route{"settings", ""},
+          "nav: the survey opens over Settings, whose row stays marked");
     n.SetTwoPanes(true);
     n.Follow(Section::Account, {});
+    Check(n.Chosen() == Route{"account", ""}, "nav: the page beside the list has its row marked");
     Check(n.Current().detail == Route{"account", ""} && !n.Current().canGoBack,
           "nav: Account's own page stands beside its list while nothing is chosen");
     n.SetTwoPanes(false);
