@@ -90,13 +90,15 @@ void SidecarShell::Build() {
   BuildNavigation();
   BuildContent();
   BuildKeys();
-  ShowBadges();
+  Fit();
   migrationBar_->Show(Snapshot().bar.value_or(urnet::SidecarShellBar{}));
 }
 
 void SidecarShell::BuildNavigation() {
   for (const auto& item : frame_.nav.MenuItems()) menuItems_.push_back(item);
   for (const auto& item : frame_.nav.FooterMenuItems()) footerItems_.push_back(item);
+  expandedWidth_ = frame_.nav.ExpandedModeThresholdWidth();
+  openPaneLength_ = frame_.nav.OpenPaneLength();
   selecting_ = true;
   frame_.nav.SelectedItem(nullptr);
   frame_.nav.MenuItems().Clear();
@@ -195,15 +197,50 @@ void SidecarShell::BuildContent() {
   screenHost_.Visibility(xaml::Visibility::Collapsed);
   place(screenHost_, kContentRow, 1, 1);
 
+  toldBar_ = controls::InfoBar();
+  toldBar_.Style(kit::StyleOf(L"UrSnackbarStyle"));
+  toldBar_.VerticalAlignment(xaml::VerticalAlignment::Bottom);
+  toldBar_.HorizontalAlignment(xaml::HorizontalAlignment::Center);
+  toldBar_.Margin(xaml::ThicknessHelper::FromUniformLength(24));
+  toldBar_.MaxWidth(480);
+  toldBar_.IsOpen(false);
+  place(toldBar_, kContentRow, 0, 2);
+  told_ = std::make_unique<urnw::kit::Snackbar>(toldBar_, frame_.nav.DispatcherQueue());
+
   sizeChanged_ = frame_.content.SizeChanged(
       [weak = weak_from_this()](const IInspectable&, const xaml::SizeChangedEventArgs& args) {
         const auto self = weak.lock();
         if (!self || args.NewSize().Width == args.PreviousSize().Width) return;
         const Panes before = self->navigator_.Current();
-        self->navigator_.SetTwoPanes(HasTwoPanes(args.NewSize().Width, DefaultPaneSettings()));
+        self->navigator_.SetTwoPanes(HasTwoPanes(args.NewSize().Width, PaneSettingsFor(kit::TextScale())));
         if (!(self->navigator_.Current() == before)) self->Show();
       });
-  navigator_.SetTwoPanes(HasTwoPanes(frame_.content.ActualWidth(), DefaultPaneSettings()));
+  // it comes on a thread of the system's: only the window's may hold the shell
+  textScaleChanged_ = system_.TextScaleFactorChanged(
+      [weak = weak_from_this(), queue = frame_.nav.DispatcherQueue()](const auto&, const IInspectable&) {
+        queue.TryEnqueue([weak] {
+          const auto self = weak.lock();
+          if (!self || self->ended_) return;
+          self->Fit();
+          self->Show();
+        });
+      });
+  paneOpenChanged_ = frame_.nav.RegisterPropertyChangedCallback(
+      controls::NavigationView::IsPaneOpenProperty(),
+      [weak = weak_from_this()](const xaml::DependencyObject&, const xaml::DependencyProperty&) {
+        const auto self = weak.lock();
+        if (self && !self->ended_) self->ShowBadges();
+      });
+}
+
+void SidecarShell::Fit() {
+  const double textScale = kit::TextScale();
+  frame_.nav.ExpandedModeThresholdWidth(expandedWidth_ * ScaleOfSizes(textScale));
+  // past this the open pane covers a small window
+  constexpr double kMostPaneLength = 320;
+  frame_.nav.OpenPaneLength(std::min(openPaneLength_ * ScaleOfSizes(textScale), kMostPaneLength));
+  navigator_.SetTwoPanes(HasTwoPanes(frame_.content.ActualWidth(), PaneSettingsFor(textScale)));
+  ShowBadges();
 }
 
 void SidecarShell::BuildKeys() {
@@ -247,13 +284,17 @@ std::string SidecarShell::End() {
   frame_.nav.ItemInvoked(itemInvoked_);
   frame_.content.SizeChanged(sizeChanged_);
   frame_.content.PointerPressed(pointerPressed_);
+  system_.TextScaleFactorChanged(textScaleChanged_);
+  frame_.nav.UnregisterPropertyChangedCallback(controls::NavigationView::IsPaneOpenProperty(), paneOpenChanged_);
+  frame_.nav.ExpandedModeThresholdWidth(expandedWidth_);
+  frame_.nav.OpenPaneLength(openPaneLength_);
   frame_.content.KeyboardAccelerators().Clear();
   listHost_.Child(nullptr);
   screenHost_.Child(nullptr);
   const auto children = frame_.content.Children();
   for (const xaml::UIElement& own :
        {migrationBar_->root().as<xaml::UIElement>(), destinationBar_.as<xaml::UIElement>(),
-        listPane_.as<xaml::UIElement>(), screenHost_.as<xaml::UIElement>()}) {
+        listPane_.as<xaml::UIElement>(), screenHost_.as<xaml::UIElement>(), toldBar_.as<xaml::UIElement>()}) {
     uint32_t index = 0;
     if (children.IndexOf(own, index)) children.RemoveAt(index);
   }
@@ -298,7 +339,12 @@ std::shared_ptr<Screen> SidecarShell::ScreenFor(const Route& route) {
           },
       .show =
           [weak](const controls::ContentDialog& dialog) {
-            if (const auto self = weak.lock()) self->ShowDialog(dialog);
+            const auto self = weak.lock();
+            return self && self->ShowDialog(dialog);
+          },
+      .tell =
+          [weak](const hstring& line) {
+            if (const auto self = weak.lock()) self->Tell(line);
           },
       .developer =
           [weak] {
@@ -372,7 +418,7 @@ void SidecarShell::Show() {
     screen->SetShown(shown_);
   }
 
-  dockedWidth_ = panes.hasDetailPane ? DefaultPaneSettings().listWidth : 0;
+  dockedWidth_ = panes.hasDetailPane ? PaneSettingsFor(kit::TextScale()).listWidth : 0;
   listColumn_.Width(xaml::GridLengthHelper::FromPixels(dockedWidth_));
   listPane_.Visibility(list ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
   screenHost_.Visibility(screen ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
@@ -399,6 +445,10 @@ void SidecarShell::DropClosed() {
   if (closed.empty()) return;
   // the press that closed it may be a button of its own, still in its handler
   frame_.nav.DispatcherQueue().TryEnqueue([closed = std::move(closed)] {});
+}
+
+void SidecarShell::Tell(const hstring& line) {
+  if (!ended_) told_->Show(line);
 }
 
 // ---- moving about ------------------------------------------------------------------
@@ -520,6 +570,7 @@ void SidecarShell::ShowBadges() {
       badge.Style(kit::StyleOf(L"KitBadgeStyle"));
       item.InfoBadge(badge);
     }
+    badge.FontSize(kit::BadgeTextSize(kit::TextScale(), frame_.nav.IsPaneOpen()));
     badge.Tag(winrt::box_value(hstring(text)));
   }
 }
@@ -543,9 +594,14 @@ void SidecarShell::SetDeveloper(bool developer) {
   if (const auto& account = places_[static_cast<size_t>(Section::Account)].first) account->OnHost();
 }
 
-winrt::fire_and_forget SidecarShell::ShowDialog(controls::ContentDialog dialog) {
+bool SidecarShell::ShowDialog(const controls::ContentDialog& dialog) {
+  if (ended_ || callbacks_.sheetOpen()) return false;
+  RunDialog(dialog);
+  return true;
+}
+
+winrt::fire_and_forget SidecarShell::RunDialog(controls::ContentDialog dialog) {
   const auto self = shared_from_this();
-  if (ended_ || callbacks_.sheetOpen()) co_return;
   callbacks_.setSheetOpen(true);
   try {
     co_await dialog.ShowAsync();

@@ -1625,6 +1625,7 @@ share_extenders_hint
 share_extenders_too_large
 share_text_copied
 share_urnetwork
+show
 show_kill_switch_exception
 show_on_points_leaderboard
 sidecar_state_enroll_refused

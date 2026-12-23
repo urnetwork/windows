@@ -34,6 +34,7 @@
 #include <winrt/Microsoft.UI.Xaml.h>
 
 #include "Sidecar/Core/KeyedViews.h"
+#include "Sidecar/Core/ListWindow.h"
 #include "Sidecar/Core/ReadState.h"
 #include "Sidecar/Kit/KitRules.h"
 
@@ -64,6 +65,12 @@ struct Action {
   bool enabled = true;
   // on its way: it keeps its size and takes no second press
   bool busy = false;
+  // a Segoe Fluent Icons glyph: the action of a page's bar is this picture, and its
+  // label the name and the tooltip
+  hstring glyph;
+  // in a menu, a setting of the page, on or off. `run` asks for the change, and it
+  // shows this until the menu is set again
+  std::optional<bool> checked;
 };
 
 // What a chip or a strip says by its colour, beside the words that say it too.
@@ -86,6 +93,8 @@ struct End {
   std::function<void(bool on)> toggled;
   // Act: the first. Menu: all of them
   std::vector<Action> actions;
+  // what a screen reader says in the place of `text`: "14 unread messages" for "14"
+  hstring spoken;
 
   // The row opens a page, with what it holds in short where that helps to decide.
   static End Go(hstring value = {}) { return {.kind = Kind::Go, .text = std::move(value)}; }
@@ -201,6 +210,33 @@ struct Search {
   std::function<void(std::string query)> changed;
 };
 
+// A line, or lines, to type in.
+struct Field {
+  hstring label;
+  // the controller's; it takes the place of the person's when `fill` moves, and at no
+  // other time
+  hstring text;
+  int64_t fill = 0;
+  // after a fill the cursor stands before the text: a reply over what it answers
+  bool startsAbove = false;
+  hstring placeholder;
+  // stands after what is typed, as an address's domain does; not with `secret`
+  hstring suffix;
+  // hidden, with a button that shows it
+  bool secret = false;
+  // more than one: it starts that high and grows, and Enter is a new line
+  int lines = 1;
+  bool enabled = true;
+  // under it: a hint, or in the danger tone what is wrong
+  hstring line;
+  Tone tone = Tone::Neutral;
+  // at the end of that line: what helps, as Retry
+  std::optional<Action> help;
+  std::function<void(std::string text)> edited;
+  // Enter, in a field of one line
+  std::function<void()> entered;
+};
+
 struct Filter {
   std::string key;
   hstring label;
@@ -263,7 +299,7 @@ struct Custom {
 struct Item {
   std::string key;
   std::variant<SectionTitle, Group, Note, Words, Facts, Attention, ProgressLines, Strip, Actions,
-               Search, Filters, Choice, Sections, Read, Custom>
+               Search, Field, Filters, Choice, Sections, Read, Custom>
       part;
 };
 
@@ -273,6 +309,7 @@ struct Item {
 enum class Surface { Page, Sheet };
 
 class RowView;
+class LiveActions;
 class ItemView;
 
 // Rows on one card, for a caller that has no Column.
@@ -300,6 +337,9 @@ void ShowRow(const std::shared_ptr<RowView>& view, const Row& row, Place place, 
 class Column : public std::enable_shared_from_this<Column> {
  public:
   static std::shared_ptr<Column> Make(Surface surface = Surface::Page);
+  // What stands over the rows of a list and scrolls with them (WindowedList): it has
+  // no scrolling and no margin of its own.
+  static std::shared_ptr<Column> MakeHead();
   FrameworkElement root() const;
   void Show(std::vector<Item> items);
   // Gives the row the keyboard's focus, as Back does with the row a page was
@@ -308,11 +348,11 @@ class Column : public std::enable_shared_from_this<Column> {
 
  private:
   explicit Column(Surface surface) : surface_(surface) {}
-  void Build();
+  void Build(bool scrolls);
   void Layout();
 
   const Surface surface_;
-  winrt::Microsoft::UI::Xaml::Controls::ScrollViewer scroller_{nullptr};
+  FrameworkElement root_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel panel_{nullptr};
   std::vector<Item> items_;
   bool wide_ = false;
@@ -346,9 +386,13 @@ class Page {
   winrt::Microsoft::UI::Xaml::Controls::StackPanel bar_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Border body_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Border foot_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Grid footButtons_{nullptr};
   std::shared_ptr<std::function<void()>> onBack_;
   std::optional<Action> action_;
   std::vector<Action> menu_;
+  std::shared_ptr<LiveActions> barActions_;
+  std::shared_ptr<LiveActions> footActions_;
+  bool barHasAction_ = false;
   bool covered_ = false;
   void BuildBar();
 };
@@ -365,10 +409,29 @@ FrameworkElement MakeDot(Dot dot);
 FrameworkElement MakeChip(const hstring& text, Tone tone);
 // A Read outside a Column: the outline, or a sentence with what helps.
 FrameworkElement MakeReadPart(const Read& read, Surface surface = Surface::Page);
+// Puts `text` on the clipboard. A secret stays out of its history and off the
+// person's other devices. False: the system refused it, and nothing was copied.
+bool Copy(const hstring& text, bool secret = false);
+// How much larger than usual the person has the system write.
+double TextScale();
 // "Offline · Updated 3 hr. ago"
 hstring StaleLine(const ReadView& view);
 // The amount in the person's language, rounded for its use (KitRules.h MoneyFor).
 hstring MoneyText(int64_t nanoUsd, MoneyForm form);
+
+// A text that grows as it is read, an answer or a log: what comes is added to what
+// stands there.
+class StreamedText {
+ public:
+  StreamedText();
+  FrameworkElement root() const { return block_; }
+  // `key` is the row's, whose view draws one row after another.
+  void Show(const std::string& key, const ListText& text);
+
+ private:
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock block_{nullptr};
+  TextGrowth growth_;
+};
 
 // ---- a sheet and a question ----------------------------------------------------
 
@@ -383,9 +446,31 @@ struct Question {
 };
 winrt::Microsoft::UI::Xaml::Controls::ContentDialog MakeQuestion(
     const winrt::Microsoft::UI::Xaml::XamlRoot& root, const Question& question);
-// One choice, review or short form over a page. Its column takes Surface::Sheet.
+// One choice over a page, or something to read. Its column takes Surface::Sheet.
 winrt::Microsoft::UI::Xaml::Controls::ContentDialog MakeSheet(
     const winrt::Microsoft::UI::Xaml::XamlRoot& root, const hstring& title,
     const std::shared_ptr<Column>& column);
+
+// A review or a short form over a page, with the button that does it. It stays open
+// until Close, or until the person leaves it; `closed` runs after either.
+class Sheet {
+ public:
+  static std::shared_ptr<Sheet> Make(const winrt::Microsoft::UI::Xaml::XamlRoot& root, const hstring& title,
+                                     const std::shared_ptr<Column>& column, Action action,
+                                     std::function<void()> closed = {});
+  const winrt::Microsoft::UI::Xaml::Controls::ContentDialog& dialog() const { return dialog_; }
+  // The button as it stands. Busy shows that it works, and takes no press.
+  void SetAction(Action action);
+  void Close() { dialog_.Hide(); }
+
+ private:
+  Sheet() = default;
+
+  winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::ProgressBar working_{nullptr};
+  Action action_;
+  // itself, while the dialog is open
+  std::shared_ptr<Sheet> open_;
+};
 
 }  // namespace urnw::sidecar::kit

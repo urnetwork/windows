@@ -625,8 +625,13 @@ struct Window {
   explicit operator bool() const { return true; }
   template <class T> T* try_as() { return &view; }
 };
+struct SidecarHost {
+  std::vector<std::optional<std::uint64_t>> signIns;
+  void SetSignIn(std::optional<std::uint64_t> signIn) { signIns.push_back(signIn); }
+};
 struct AppController {
   SdkHost& sdk_;
+  SidecarHost sidecar_;
   std::vector<std::function<void()>> queued;
   std::function<void()> beforeEnqueue;
   std::vector<AuthState> delivered;
@@ -729,6 +734,8 @@ void TestQueuedOldAuthEventsDoNotReachTheNextAccount() {
     Check(controller.state == AuthState::LoggedIn, "a queued old error cannot replace the next account's screen");
     Check(controller.delivered == std::vector<AuthState>{AuthState::LoggedOut, AuthState::LoggedIn},
           "queued old auth events do not restart or overwrite the next account's UI lifecycle");
+    Check(controller.sidecar_.signIns.size() == 2 && !controller.sidecar_.signIns[0] && controller.sidecar_.signIns[1],
+          "the old account's sidecar is let go before the next account's is asked for");
   }
 }
 

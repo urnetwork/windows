@@ -44,8 +44,11 @@ struct ScreenContext {
   // Follows a link into another section.
   std::function<void(Section, std::vector<Route>)> follow;
   std::function<void()> back;
-  // Shows a question or a sheet of the kit, unless one of the app's is up.
-  std::function<void(const winrt::Microsoft::UI::Xaml::Controls::ContentDialog&)> show;
+  // Shows a question or a sheet of the kit. False: one of the app's is up, and this
+  // one was not shown.
+  std::function<bool(const winrt::Microsoft::UI::Xaml::Controls::ContentDialog&)> show;
+  // Says one line at the window's foot, for a moment.
+  std::function<void(const winrt::hstring& line)> tell;
   // Whether Account's list has Developer: Advanced Mode.
   std::function<bool()> developer;
 };

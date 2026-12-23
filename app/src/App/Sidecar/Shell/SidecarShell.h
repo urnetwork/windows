@@ -25,6 +25,7 @@
 #include <vector>
 
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
+#include <winrt/Windows.UI.ViewManagement.h>
 
 #include "Sidecar/Core/Navigator.h"
 #include "Sidecar/Host/SidecarHost.h"
@@ -32,6 +33,7 @@
 #include "Sidecar/Shell/Areas.h"
 #include "Sidecar/Shell/MigrationBar.h"
 #include "Sidecar/Shell/Screen.h"
+#include "UrComponents.h"
 
 namespace urnw::sidecar {
 
@@ -105,6 +107,8 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   void BuildNavigation();
   void BuildContent();
   void BuildKeys();
+  // The sizes of the navigation, the panes and the counts, for the person's text size.
+  void Fit();
   void Press(Section section);
   void Back();
   void OpenFrom(const Route& from, Route route);
@@ -114,7 +118,9 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   void ShowBadges();
   const urnet::SidecarShellSnapshot& Snapshot() const { return preview_ ? *preview_ : host_.shell(); }
   void DropClosed();
-  winrt::fire_and_forget ShowDialog(winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog);
+  bool ShowDialog(const winrt::Microsoft::UI::Xaml::Controls::ContentDialog& dialog);
+  winrt::fire_and_forget RunDialog(winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog);
+  void Tell(const winrt::hstring& line);
 
   SidecarHost& host_;
   const ShellFrame frame_;
@@ -138,6 +144,8 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   // what the window had
   std::vector<winrt::Windows::Foundation::IInspectable> menuItems_;
   std::vector<winrt::Windows::Foundation::IInspectable> footerItems_;
+  double expandedWidth_ = 0;
+  double openPaneLength_ = 0;
 
   std::array<winrt::Microsoft::UI::Xaml::Controls::NavigationViewItem, kSections.size()> items_{
       nullptr, nullptr, nullptr, nullptr, nullptr};
@@ -149,8 +157,14 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   winrt::event_token itemInvoked_{};
   winrt::event_token sizeChanged_{};
   winrt::event_token pointerPressed_{};
+  winrt::Windows::UI::ViewManagement::UISettings system_;
+  winrt::event_token textScaleChanged_{};
+  int64_t paneOpenChanged_ = 0;
 
   std::unique_ptr<MigrationBar> migrationBar_;
+  // what a screen says for a moment, over its foot
+  winrt::Microsoft::UI::Xaml::Controls::InfoBar toldBar_{nullptr};
+  std::unique_ptr<urnw::kit::Snackbar> told_;
   winrt::Microsoft::UI::Xaml::Controls::ColumnDefinition listColumn_{nullptr};
   // the list beside its detail, with the hairline between
   winrt::Microsoft::UI::Xaml::Controls::Grid listPane_{nullptr};
