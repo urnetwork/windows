@@ -6,6 +6,7 @@
 #include <algorithm>
 
 #include <winrt/Microsoft.UI.Input.h>
+#include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include <winrt/Microsoft.UI.Xaml.Input.h>
 #include <winrt/Windows.Foundation.Collections.h>
@@ -197,6 +198,16 @@ void SidecarShell::BuildContent() {
   screenHost_.Visibility(xaml::Visibility::Collapsed);
   place(screenHost_, kContentRow, 1, 1);
 
+  emptyPane_ = controls::Grid();
+  emptyPane_.Style(kit::StyleOf(L"KitPageStyle"));
+  emptyPane_.Visibility(xaml::Visibility::Collapsed);
+  emptyIcon_ = controls::FontIcon();
+  emptyIcon_.Style(kit::StyleOf(L"KitEmptyIconStyle"));
+  // it says nothing the tab hasn't
+  automation::AutomationProperties::SetAccessibilityView(emptyIcon_, automation::Peers::AccessibilityView::Raw);
+  emptyPane_.Children().Append(emptyIcon_);
+  place(emptyPane_, kContentRow, 1, 1);
+
   toldBar_ = controls::InfoBar();
   toldBar_.Style(kit::StyleOf(L"UrSnackbarStyle"));
   toldBar_.VerticalAlignment(xaml::VerticalAlignment::Bottom);
@@ -292,7 +303,8 @@ std::string SidecarShell::End() {
   const auto children = frame_.content.Children();
   for (const xaml::UIElement& own :
        {migrationBar_->root().as<xaml::UIElement>(), destinationBar_.as<xaml::UIElement>(),
-        listPane_.as<xaml::UIElement>(), screenHost_.as<xaml::UIElement>(), toldBar_.as<xaml::UIElement>()}) {
+        listPane_.as<xaml::UIElement>(), screenHost_.as<xaml::UIElement>(), emptyPane_.as<xaml::UIElement>(),
+        toldBar_.as<xaml::UIElement>()}) {
     uint32_t index = 0;
     if (children.IndexOf(own, index)) children.RemoveAt(index);
   }
@@ -420,6 +432,9 @@ void SidecarShell::Show() {
   listColumn_.Width(xaml::GridLengthHelper::FromPixels(dockedWidth_));
   listPane_.Visibility(list ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
   screenHost_.Visibility(screen ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
+  const bool empty = panes.hasDetailPane && !screen && destination.screen.empty();
+  emptyIcon_.Glyph(hstring(std::wstring(1, info.glyph)));
+  emptyPane_.Visibility(empty ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
   destinationBar_.Visibility(!destination.screen.empty() && panes.canGoBack ? xaml::Visibility::Visible
                                                                             : xaml::Visibility::Collapsed);
   if (!(destination == destination_)) {

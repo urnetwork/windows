@@ -178,6 +178,9 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   winrt::Microsoft::UI::Xaml::Controls::Border listHost_{nullptr};
   // a screen in the destinations' place
   winrt::Microsoft::UI::Xaml::Controls::Border screenHost_{nullptr};
+  // the section's icon beside its list, while nothing is chosen
+  winrt::Microsoft::UI::Xaml::Controls::Grid emptyPane_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::FontIcon emptyIcon_{nullptr};
   // Back over a destination, which has none of its own
   winrt::Microsoft::UI::Xaml::Controls::Grid destinationBar_{nullptr};
 };
