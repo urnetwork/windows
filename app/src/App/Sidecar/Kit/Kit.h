@@ -217,6 +217,8 @@ struct Field {
   // other time
   hstring text;
   int64_t fill = 0;
+  // after a fill the cursor stands before the text: a reply over what it answers
+  bool startsAbove = false;
   hstring placeholder;
   // stands after what is typed, as an address's domain does; not with `secret`
   hstring suffix;

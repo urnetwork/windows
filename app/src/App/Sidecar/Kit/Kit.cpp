@@ -1421,7 +1421,7 @@ class FieldView final : public ItemView {
     }
     if (fill_ != part.fill) {
       fill_ = part.fill;
-      Fill(part.text);
+      Fill(part.text, part.startsAbove);
     }
     const bool wrong = part.tone == Tone::Danger && !part.line.empty();
     if (wrong_ != wrong) {
@@ -1448,26 +1448,30 @@ class FieldView final : public ItemView {
  private:
   static double ScaleOfText() { return std::max(1.0, TextScale()); }
 
-  hstring Text() const { return hidden_ ? hidden_.Password() : text_.Text(); }
+  // The platform gives a line's end back as \r: a controller has \n.
+  std::string Text() const {
+    return WithLineFeeds(winrt::to_string(hidden_ ? hidden_.Password() : text_.Text()));
+  }
 
-  void Fill(const hstring& text) {
-    if (Text() == text) return;
-    told_ = text;
+  void Fill(const hstring& text, bool startsAbove) {
+    const std::string wanted = WithLineFeeds(winrt::to_string(text));
+    if (Text() == wanted) return;
+    told_ = wanted;
     if (hidden_) {
       hidden_.Password(text);
     } else {
       text_.Text(text);
-      text_.Select(static_cast<int32_t>(text.size()), 0);
+      text_.Select(startsAbove ? 0 : static_cast<int32_t>(text_.Text().size()), 0);
     }
   }
 
   void OnText() {
     // the event comes a turn after the text: what this wrote itself is no edit
-    const hstring text = Text();
+    const std::string text = Text();
     if (text == told_) return;
     told_ = text;
     const std::function<void(std::string)> edited = edited_;
-    if (edited) edited(winrt::to_string(text));
+    if (edited) edited(text);
   }
 
   void ShowEdge(bool focused) {
@@ -1496,7 +1500,7 @@ class FieldView final : public ItemView {
   std::function<void()> entered_;
   std::optional<int64_t> fill_;
   // the text the controller has
-  hstring told_;
+  std::string told_;
   bool wrong_ = false;
   const wchar_t* edgeKey_ = nullptr;
 };
