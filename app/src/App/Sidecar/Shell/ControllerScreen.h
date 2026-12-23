@@ -87,10 +87,15 @@ class ControllerScreen : public Screen {
   // What the read shows in the content's place or beside it, with Retry.
   kit::Item ReadItem(const Snapshot* snapshot, const ReadWords& words, std::optional<kit::Action> empty = {}) {
     using Read = std::decay_t<decltype(*std::declval<Snapshot>().read)>;
-    return {.key = "read",
-            .part = kit::Read{.view = ViewOf(snapshot ? snapshot->read : std::optional<Read>{}, words),
-                              .action = std::move(empty),
-                              .retry = [this] { Refresh(); }}};
+    return PartReadItem("read", snapshot ? snapshot->read : std::optional<Read>{}, words, std::move(empty));
+  }
+  // The same of one part of the page, which has a read of its own.
+  template <class Read>
+  kit::Item PartReadItem(std::string key, const std::optional<Read>& read, const ReadWords& words,
+                         std::optional<kit::Action> empty = {}) {
+    return {.key = std::move(key),
+            .part = kit::Read{
+                .view = ViewOf(read, words), .action = std::move(empty), .retry = [this] { Refresh(); }}};
   }
   // Whether what the page is about is there to draw, new or kept from before.
   static bool HasContent(const Snapshot& snapshot) {

@@ -1,4 +1,5 @@
-// The system's own windows for choosing a folder or files, for a sidecar screen.
+// The system's own windows for choosing a folder or files, for a sidecar screen: from
+// a press, while the app's window is the active one.
 // `then` gets what was chosen on the UI thread, and nothing calls it where the
 // person closed the window or the system could not show it.
 //
@@ -11,9 +12,6 @@
 #include <string>
 #include <vector>
 
-#include <winrt/Microsoft.UI.Xaml.h>
-#include <winrt/base.h>
-
 namespace urnw::sidecar {
 
 struct PickedFile {
@@ -23,7 +21,7 @@ struct PickedFile {
 };
 
 // `then` gets the folder's path, in utf-8.
-void PickFolder(const winrt::Microsoft::UI::Xaml::XamlRoot& root, std::function<void(std::string path)> then);
-void PickFiles(const winrt::Microsoft::UI::Xaml::XamlRoot& root, std::function<void(std::vector<PickedFile>)> then);
+void PickFolder(std::function<void(std::string path)> then);
+void PickFiles(std::function<void(std::vector<PickedFile>)> then);
 
 }  // namespace urnw::sidecar
