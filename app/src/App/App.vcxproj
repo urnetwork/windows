@@ -910,6 +910,7 @@
     <ClInclude Include="Sidecar\Areas\Bot\InstructionsScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\LeftOpenReview.h" />
     <ClInclude Include="Sidecar\Areas\Bot\LeftOpenScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\ModelLink.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunCards.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunHead.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunLink.h" />
@@ -941,6 +942,8 @@
   </ItemGroup>
   <ItemGroup Label="Sidecar Account">
     <ClCompile Include="Sidecar\Areas\Account\AccountArea.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\ConnectedAppsScreen.cpp" />
+    <ClInclude Include="Sidecar\Areas\Account\Account.h" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Storage">
     <ClCompile Include="Sidecar\Areas\Storage\StorageArea.cpp" />

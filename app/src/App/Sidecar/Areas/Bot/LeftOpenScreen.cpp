@@ -30,16 +30,6 @@ using Deliveries = urnet::SidecarDeliveriesSnapshot;
 constexpr char kOpening[] = "opening";
 constexpr char kReview[] = "\nreview";
 
-std::vector<std::string> PartsOf(const std::string& argument) {
-  std::vector<std::string> parts;
-  for (size_t at = 0; at < argument.size();) {
-    const size_t end = std::min(argument.find('\n', at), argument.size());
-    parts.push_back(argument.substr(at, end - at));
-    at = end + 1;
-  }
-  return parts;
-}
-
 // What it is besides open; "" for that.
 hstring StateWords(const Row& row) {
   if (row.state == urnet::SidecarLeftOpenStateFinishing) return Loc("bot_thr_finishing");
@@ -100,7 +90,7 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
           // a new one is told what the page holds
           if (const std::string words = query->Get(); !words.empty()) controller.search("", words);
           // the thing of the link, once: the person can go back from it to the list
-          const std::vector<std::string> link = PartsOf(argument);
+          const std::vector<std::string> link = IdsOf(argument);
           if (link.size() < 2 || linked->exchange(true)) return controller;
           if (link.size() == 2) {
             controller.openProblem(link[0], link[1]);

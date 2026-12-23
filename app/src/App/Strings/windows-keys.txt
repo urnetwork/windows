@@ -1427,7 +1427,20 @@ connect_options
 connect_solana_wallet_to_add_sign_in_method
 connect_wallet_first
 connected
+connected_apps_charge_choice
+connected_apps_charge_refreshing
+connected_apps_empty
+connected_apps_failed
+connected_apps_forget
+connected_apps_forget_effect
+connected_apps_month_usage
+connected_apps_paying
+connected_apps_revoke
+connected_apps_revoke_effect
+connected_apps_search
+connected_apps_sign_in_only
 connected_apps_unconfirmed
+connected_apps_wrong_network
 connected_provider_count
 connecting_from
 connecting_status_indicator
@@ -2705,6 +2718,7 @@ save
 save_logs
 search_apps_placeholder
 search_exit_locations_placeholder
+search_none_found
 search_placeholder
 search_providers_input_label
 search_providers_input_placeholder
@@ -3214,6 +3228,7 @@ team_people_member_id
 team_people_role_admin
 team_people_role_member
 team_people_role_owner
+team_standing
 team_wait_compare
 team_wait_number
 templates

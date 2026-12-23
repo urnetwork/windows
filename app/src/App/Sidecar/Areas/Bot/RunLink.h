@@ -15,6 +15,8 @@
 #include <string>
 #include <utility>
 
+#include "Sidecar/Areas/Bot/ModelLink.h"
+
 namespace urnw::sidecar::bot {
 
 class RunLink {
@@ -50,6 +52,9 @@ class RunLink {
     Do([offerId](const Acts& acts) { acts.writeTask(offerId); });
   }
 
+  // How the list of models (T4) gives one to whoever asks.
+  const std::shared_ptr<ModelLink>& models() const { return models_; }
+
   // The agent whose session the run has, "" for none.
   const std::string& agentId() const { return agentId_; }
   void SetAgent(const std::string& agentId) { agentId_ = agentId; }
@@ -68,6 +73,7 @@ class RunLink {
   Acts acts_;
   std::function<void(const Acts&)> waits_;
   std::string agentId_;
+  const std::shared_ptr<ModelLink> models_ = std::make_shared<ModelLink>();
 };
 
 // Writes to one agent in the feed (T5), wherever that stands: beside, or opened over

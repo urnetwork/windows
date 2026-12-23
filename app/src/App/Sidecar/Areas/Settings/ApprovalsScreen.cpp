@@ -4,11 +4,17 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
 
+#include <algorithm>
+
 #include "Sidecar/Areas/Settings/ApprovalWords.h"
 #include "Sidecar/Areas/Settings/Settings.h"
+#include "Sidecar/Shell/Parts.h"
 
 namespace urnw::sidecar::settings {
 namespace {
+
+namespace xaml = winrt::Microsoft::UI::Xaml;
+namespace controls = xaml::Controls;
 
 using Controller = urnet::SidecarApprovalsViewController;
 using Snapshot = urnet::SidecarApprovalsSnapshot;
@@ -17,16 +23,79 @@ using Detail = urnet::SidecarApprovalDetail;
 using Field = urnet::SidecarApprovalField;
 using kit::hstring;
 
+// The agent read text from outside before it asked.
+bool IsTainted(const Field& field) {
+  return field.label_id == urnet::SidecarApprovalFieldTainted && field.text == "true";
+}
+
+// What the item warns of. What an event warns of stands with the event, too.
+std::vector<hstring> WarningsOf(const Detail& detail, bool ofEvents) {
+  std::vector<hstring> warnings;
+  const auto add = [&warnings](const hstring& text) {
+    if (!text.empty() && std::find(warnings.begin(), warnings.end(), text) == warnings.end()) warnings.push_back(text);
+  };
+  const auto addFlags = [&add](const std::optional<urnet::StringList>& flags) {
+    for (const std::string& flag : ValuesOf(flags)) add(winrt::to_hstring(flag));
+  };
+  const auto& fields = ValuesOf(detail.fields);
+  if (std::any_of(fields.begin(), fields.end(), IsTainted)) add(Loc("private_outside"));
+  addFlags(detail.flags);
+  if (!ofEvents) return warnings;
+  for (const auto& event : ValuesOf(detail.events)) {
+    addFlags(event.flags);
+  }
+  return warnings;
+}
+
+// An item's page. While some of it is out of sight, what it warns of also stands over
+// the buttons: nobody presses Approve without a sign that there is a warning.
+class ItemPage : public std::enable_shared_from_this<ItemPage> {
+ public:
+  static std::shared_ptr<ItemPage> Make() {
+    const std::shared_ptr<ItemPage> page(new ItemPage());
+    page->column_->root().RegisterPropertyChangedCallback(
+        controls::ScrollViewer::ScrollableHeightProperty(),
+        [weak = page->weak_from_this()](const auto&, const auto&) {
+          if (const auto self = weak.lock()) self->ShowWarning();
+        });
+    return page;
+  }
+  kit::FrameworkElement root() const { return body_.root(); }
+  void Show(std::vector<kit::Item> items, const std::vector<hstring>& warnings) {
+    hstring words;
+    for (const hstring& warning : warnings) words = words.empty() ? warning : words + L"\n" + warning;
+    warning_.Text(words);
+    column_->Show(std::move(items));
+    ShowWarning();
+  }
+
+ private:
+  ItemPage() {
+    warning_.TextWrapping(xaml::TextWrapping::Wrap);
+    warning_.MaxLines(kWarningLines);
+    warning_.TextTrimming(xaml::TextTrimming::CharacterEllipsis);
+  }
+  void ShowWarning() {
+    const bool goesOn = 0 < column_->root().as<controls::ScrollViewer>().ScrollableHeight();
+    body_.SetFoot(goesOn && !warning_.Text().empty() ? kit::FrameworkElement(warning_) : nullptr, true);
+  }
+
+  // the rest of it is in the page
+  static constexpr int kWarningLines = 3;
+  const std::shared_ptr<kit::Column> column_ = kit::Column::Make();
+  FootedBody body_{column_->root()};
+  controls::TextBlock warning_ = kit::MakeText(ToneStyleKey(kit::Tone::Caution));
+};
+
 // The lines, each that changes something with what it replaces. An item's proposal is
 // an id, and stands with the other ids.
 void AddFields(kit::Facts& facts, const std::optional<urnet::SidecarApprovalFieldList>& fields, bool proposal) {
   for (const Field& field : ValuesOf(fields)) {
     if ((field.label_id == urnet::SidecarApprovalFieldProposal) != proposal) continue;
-    hstring value = ApprovalFieldText(field.label_id, field.text);
-    if (field.changes) {
-      value = value + L"\n" + Loc("settings_calendar_before") + L": " + ApprovalFieldText(field.label_id, field.before);
-    }
-    facts.facts.push_back({ApprovalFieldLabel(field.label_id), value});
+    // a warning, which stands over all this
+    if (IsTainted(field)) continue;
+    facts.facts.push_back({ApprovalFieldLabel(field.label_id),
+                           ApprovalFieldValue(field.label_id, field.text, field.before, field.changes)});
   }
 }
 
@@ -80,6 +149,8 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
       ShowDetail(*snapshot, *snapshot->detail);
     } else {
       CloseInner();
+      item_ = nullptr;
+      itemKey_.clear();
     }
   }
 
@@ -106,13 +177,19 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
   void ShowDetail(const Snapshot& snapshot, const Detail& detail) {
     const std::string& deciding = snapshot.deciding_id;
     const bool idle = deciding.empty();
+    if (!item_ || itemKey_ != detail.key) {
+      itemKey_ = detail.key;
+      item_ = ItemPage::Make();
+    }
     OpenInner(detail.key, ApprovalTitle(detail.kind_id, detail.action_id),
-              [this] { Act([](const Controller& c) { c.closeDetail(); }); });
+              [this] { Act([](const Controller& c) { c.closeDetail(); }); }, item_->root());
     std::vector<kit::Item> items;
     AddOutcome(items, snapshot);
     if (!detail.refused_text.empty()) {
       items.push_back(MessageItem("refused", winrt::to_hstring(detail.refused_text)));
     }
+    // before what they are about, so they are read first
+    AddWarnings(items, "warning-", WarningsOf(detail, false));
     items.push_back({.key = "about", .part = AboutOf(detail)});
     if (!detail.safety_number.empty()) {
       items.push_back({.key = "safety-title", .part = kit::SectionTitle{Loc("team_wait_number")}});
@@ -136,10 +213,6 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     // what is approved to the letter, so it wraps as a command does
     const hstring text = NameText(detail.text);
     if (!text.empty()) items.push_back({.key = "text", .part = kit::Words{text, kit::WordsUse::Code}});
-    const auto& flags = ValuesOf(detail.flags);
-    for (size_t i = 0; i < flags.size(); ++i) {
-      items.push_back({.key = "flag-" + std::to_string(i), .part = kit::Note{winrt::to_hstring(flags[i])}});
-    }
     AddEvents(items, detail, idle);
     AddWorkers(items, detail);
     kit::Facts ids = IdsOf(detail);
@@ -147,8 +220,14 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
       items.push_back({.key = "ids-title", .part = kit::SectionTitle{Loc("approval_for_support")}});
       items.push_back({.key = "ids", .part = std::move(ids)});
     }
-    ShowInner(std::move(items));
+    item_->Show(std::move(items), detail.offers_approve ? WarningsOf(detail, true) : std::vector<hstring>{});
     ShowDecisions(detail, deciding);
+  }
+
+  static void AddWarnings(std::vector<kit::Item>& items, const std::string& key, const std::vector<hstring>& warnings) {
+    for (size_t i = 0; i < warnings.size(); ++i) {
+      AddSaid(items, key + std::to_string(i), warnings[i], kit::Tone::Caution);
+    }
   }
 
   // A calendar write's events, each with the switch that says whether it goes.
@@ -168,13 +247,12 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
         });
       }
       items.push_back({.key = key, .part = kit::Group{{std::move(row)}}});
+      std::vector<hstring> warnings;
+      for (const std::string& flag : ValuesOf(event.flags)) warnings.push_back(winrt::to_hstring(flag));
+      AddWarnings(items, key + "-warning-", warnings);
       kit::Facts facts;
       AddFields(facts, event.fields, false);
       items.push_back({.key = key + "-facts", .part = std::move(facts)});
-      const auto& flags = ValuesOf(event.flags);
-      for (size_t i = 0; i < flags.size(); ++i) {
-        items.push_back({.key = key + "-flag-" + std::to_string(i), .part = kit::Note{winrt::to_hstring(flags[i])}});
-      }
     }
   }
 
@@ -239,6 +317,10 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
                     .run = [this, version] { Decide(version, urnet::SidecarDecisionRevoke); },
                     .danger = true}});
   }
+
+  // the open item's
+  std::string itemKey_;
+  std::shared_ptr<ItemPage> item_;
 };
 
 // ---- previews ------------------------------------------------------------------
@@ -305,8 +387,13 @@ void AddSamples(Areas& areas) {
   mail.detail->text =
       "Send mail\nTo: billing@example.com\nSubject: Invoice 4417\n\nHello, please find the invoice for November "
       "attached. It is due in 30 days.";
-  mail.detail->flags = urnet::StringList{"This text came from outside your network."};
   add("approval", mail);
+
+  // what warns of it, though it is at the page's top or with an event far down
+  Snapshot outside = mail;
+  for (int i = 1; i <= 24; ++i) outside.detail->text += "\nLine " + std::to_string(i) + " of a long message.";
+  outside.detail->fields = urnet::SidecarApprovalFieldList{SampleField(urnet::SidecarApprovalFieldTainted, "true")};
+  add("approval-outside", outside);
 
   Snapshot calendar = Sample(5);
   calendar.detail = SampleDetail(1, "request", "calendar_write");
@@ -322,6 +409,7 @@ void AddSamples(Areas& areas) {
         SampleField(urnet::SidecarApprovalFieldStart, "2027-01-04 10:00", "2027-01-04 09:00", i == 1),
         SampleField(urnet::SidecarApprovalFieldAllDay, "false"),
         SampleField(urnet::SidecarApprovalFieldAttendees, "")};
+    if (i == 1) event.flags = urnet::StringList{"events[1].title holds characters shown escaped as \\u{...}"};
     events.push_back(event);
   }
   calendar.detail->events = events;
