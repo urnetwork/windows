@@ -5,6 +5,7 @@
 
 #include <utility>
 
+#include <winrt/Microsoft.UI.Dispatching.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 
@@ -81,6 +82,11 @@ void SheetSlot::Show(const kit::FrameworkElement& over, const ScreenContext& con
     sheet_->SetAction(std::move(action));
     return;
   }
+  if (closing_) {
+    next_ = [this, over, context, title, items = std::move(items), action = std::move(action),
+             left = std::move(left)] { Show(over, context, title, items, action, left); };
+    return;
+  }
   // where the screen is not in the window yet, the next snapshot opens it
   const xaml::XamlRoot root = over.XamlRoot();
   if (!root) return;
@@ -90,17 +96,33 @@ void SheetSlot::Show(const kit::FrameworkElement& over, const ScreenContext& con
   const int64_t number = *number_;
   sheet_ = kit::Sheet::Make(root, title, column_, std::move(action),
                             [this, alive = std::weak_ptr<int64_t>(number_), number] {
-                              if (alive.lock()) Left(number);
+                              if (alive.lock()) Closed(number);
                             });
   if (!context.show(sheet_->dialog())) Left(number);
 }
 
-void SheetSlot::Close() {
-  if (!sheet_) return;
-  ++*number_;
-  left_ = nullptr;
-  column_ = nullptr;
-  std::exchange(sheet_, nullptr)->Close();
+void SheetSlot::Close(std::function<void()> then) {
+  next_ = nullptr;
+  if (then) then_ = std::move(then);
+  if (sheet_) {
+    ++*number_;
+    left_ = nullptr;
+    column_ = nullptr;
+    closing_ = true;
+    std::exchange(sheet_, nullptr)->Close();
+  }
+  if (!closing_) Gone();
+}
+
+void SheetSlot::Closed(int64_t number) {
+  closing_ = true;
+  Left(number);
+  // the window counts the dialog as open until this turn is over
+  winrt::Microsoft::UI::Dispatching::DispatcherQueue::GetForCurrentThread().TryEnqueue(
+      winrt::Microsoft::UI::Dispatching::DispatcherQueuePriority::Low,
+      [this, alive = std::weak_ptr<int64_t>(number_)] {
+        if (alive.lock()) Gone();
+      });
 }
 
 void SheetSlot::Left(int64_t number) {
@@ -110,6 +132,17 @@ void SheetSlot::Left(int64_t number) {
   column_ = nullptr;
   const std::function<void()> left = std::exchange(left_, nullptr);
   if (left) left();
+}
+
+void SheetSlot::Gone() {
+  closing_ = false;
+  const std::function<void()> then = std::exchange(then_, nullptr);
+  const std::function<void()> next = std::exchange(next_, nullptr);
+  if (then) {
+    then();
+  } else if (next) {
+    next();
+  }
 }
 
 }  // namespace urnw::sidecar
