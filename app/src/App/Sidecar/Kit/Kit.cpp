@@ -63,6 +63,8 @@ constexpr double kEdge = 16;
 constexpr double kTight = 8;
 // the least height of a row, for a pointer
 constexpr double kRowHeight = 48;
+// the switch itself, of WinUI's template
+constexpr double kSwitchWidth = 44;
 constexpr double kSection = 24;
 constexpr double kReadableWidth = 640;
 // the width from which a pane shows the groups of a longer list all open
@@ -301,9 +303,9 @@ bool LooksSame(const Action& a, const Action& b) {
 }
 
 bool LooksSame(const Row& a, const Row& b) {
-  return a.key == b.key && a.title == b.title && a.code == b.code && a.supporting == b.supporting &&
-         a.supportingLines == b.supportingLines && a.glyph == b.glyph && a.selected == b.selected &&
-         a.enabled == b.enabled && static_cast<bool>(a.press) == static_cast<bool>(b.press) &&
+  return a.key == b.key && a.title == b.title && a.code == b.code && a.whole == b.whole &&
+         a.supporting == b.supporting && a.supportingLines == b.supportingLines && a.glyph == b.glyph &&
+         a.selected == b.selected && a.enabled == b.enabled && static_cast<bool>(a.press) == static_cast<bool>(b.press) &&
          a.end.kind == b.end.kind && a.end.text == b.end.text && a.end.dot == b.end.dot && a.end.tone == b.end.tone &&
          a.end.on == b.end.on && a.end.spoken == b.end.spoken &&
          std::equal(a.end.actions.begin(), a.end.actions.end(), b.end.actions.begin(), b.end.actions.end(),
@@ -577,7 +579,6 @@ class RowView : public std::enable_shared_from_this<RowView> {
     texts_.Children().Append(under_);
     beside_.Margin(ThicknessHelper::FromLengths(kEdge, 0, 0, 0));
     beside_.VerticalAlignment(VerticalAlignment::Center);
-    mark_.Margin(ThicknessHelper::FromLengths(12, 0, 0, 0));
     mark_.VerticalAlignment(VerticalAlignment::Center);
     PutAt(body_, icon_, 0, 0);
     PutAt(body_, texts_, 0, 1);
@@ -585,7 +586,6 @@ class RowView : public std::enable_shared_from_this<RowView> {
     PutAt(body_, mark_, 0, 3);
 
     asideHost_.VerticalAlignment(VerticalAlignment::Center);
-    asideHost_.Margin(ThicknessHelper::FromLengths(0, 0, 4, 0));
     PutAt(root_, asideHost_, 0, 1);
     line_.Style(StyleOf(L"KitLineStyle"));
     Grid::SetColumnSpan(line_, 2);
@@ -719,8 +719,8 @@ class RowView : public std::enable_shared_from_this<RowView> {
   }
 
   void ShowWords() {
-    // a code is never cut
-    const int titleLines = row_.code ? 0 : TitleLines(TextScale());
+    // a code is never cut, nor what the person decides by
+    const int titleLines = row_.code || row_.whole ? 0 : TitleLines(TextScale());
     title_.MaxLines(titleLines);
     title_.TextWrapping(titleLines == 1 ? xaml::TextWrapping::NoWrap : xaml::TextWrapping::Wrap);
     if (titleStyle_ != TitleStyleKey()) {
@@ -814,6 +814,8 @@ class RowView : public std::enable_shared_from_this<RowView> {
         shown.Style(StyleOf(L"UrSwitchToggleStyle"));
         shown.IsHitTestVisible(false);
         shown.IsTabStop(false);
+        // its template is 154 wide, words or none: without this the switch stands far from the row's end
+        shown.Width(kSwitchWidth);
         HideFromReader(shown);
         // its room for words beside the track is not used, and it keeps it
         shown.HorizontalAlignment(HorizontalAlignment::Left);
@@ -841,6 +843,8 @@ class RowView : public std::enable_shared_from_this<RowView> {
       default:
         break;
     }
+    // without a mark the words end where the row's line does
+    mark_.Margin(ThicknessHelper::FromLengths(mark_.Children().Size() == 0 ? 0 : 12, 0, 0, 0));
     if (words_) HideFromReader(words_);
     if (endWords_) {
       kit::SetShown(endWords_, !end.text.empty());
@@ -851,6 +855,11 @@ class RowView : public std::enable_shared_from_this<RowView> {
 
   // The buttons a row has beside its own press.
   void ShowAside(const End& end) {
+    FillAside(end);
+    asideHost_.Margin(ThicknessHelper::FromLengths(0, 0, asideHost_.Children().Size() == 0 ? 0 : 4, 0));
+  }
+
+  void FillAside(const End& end) {
     if (end.kind == End::Kind::Menu) {
       Refill(asideHost_, {MakeMenuButton(aside_.Live())});
       return;
@@ -1104,7 +1113,10 @@ class FactsView final : public ItemView {
       line.ColumnDefinitions().Append(ColumnOf(0, GridUnitType::Auto));
       line.RowDefinitions().Append(RowOf(0, GridUnitType::Auto));
       line.RowDefinitions().Append(RowOf(0, GridUnitType::Auto));
-      PutAt(line, MakeText(L"KitDetailTextStyle"), 0, 0);
+      const TextBlock label = MakeText(L"KitDetailTextStyle");
+      // the value's name begins with it
+      HideFromReader(label);
+      PutAt(line, label, 0, 0);
       TextBlock value = MakeText(L"KitDetailStrongTextStyle");
       value.IsTextSelectionEnabled(true);
       PutAt(line, value, 0, 1);
@@ -2097,6 +2109,9 @@ Page::Page()
   bar_.VerticalAlignment(VerticalAlignment::Center);
   PutAt(header, back_, 0, 0);
   PutAt(header, title_, 0, 1);
+  head_ = Border();
+  SetShown(head_, false);
+  PutAt(header, head_, 0, 1);
   PutAt(header, bar_, 0, 2);
   body_ = Border();
   foot_ = Border();
@@ -2112,6 +2127,12 @@ Page::Page()
 }
 
 void Page::SetTitle(const hstring& title) { SetText(title_, title); }
+
+void Page::SetHead(const FrameworkElement& head) {
+  if (head_.Child() != head) head_.Child(head);
+  SetShown(head_, static_cast<bool>(head));
+  SetShown(title_, !head);
+}
 
 void Page::SetBack(std::function<void()> back) {
   SetShown(back_, static_cast<bool>(back));
@@ -2281,7 +2302,8 @@ void Sheet::SetAction(Action action) {
   dialog_.PrimaryButtonText(action_.label);
   // nothing is given up where the sheet only shows, or each choice counts at once
   dialog_.CloseButtonText(Loc(action_.label.empty() ? "close" : "cancel"));
-  dialog_.PrimaryButtonStyle(StyleOf(ButtonStyleKey(Weight::Primary, action_.danger)));
+  dialog_.PrimaryButtonStyle(action_.plain ? dialog_.CloseButtonStyle()
+                                           : StyleOf(ButtonStyleKey(Weight::Primary, action_.danger)));
   dialog_.IsPrimaryButtonEnabled(action_.enabled && !action_.busy);
   SetShown(working_, action_.busy);
 }

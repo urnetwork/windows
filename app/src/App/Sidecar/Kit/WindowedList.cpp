@@ -142,17 +142,20 @@ void WindowedList::ShowHead(std::vector<Item> items) {
   if (!head_) {
     if (items.empty()) return;
     head_ = Column::MakeHead();
-    SetHeadGap();
     list_.Header().as<controls::StackPanel>().Children().InsertAt(0, head_->root());
   }
+  hasHead_ = !items.empty();
   head_->Show(std::move(items));
+  SetHeadGap();
 }
 
 void WindowedList::SetHeadGap() {
   if (!head_) return;
   const auto& entries = rows_.entries();
   const bool titled = !entries.empty() && !entries.front().view.title.empty();
-  head_->root().Margin(xaml::ThicknessHelper::FromLengths(0, 0, 0, titled ? kSection : kBlock));
+  // a head that has emptied leaves the first row at the page's own edge
+  const double gap = !hasHead_ ? 0 : titled ? kSection : kBlock;
+  head_->root().Margin(xaml::ThicknessHelper::FromLengths(0, 0, 0, gap));
 }
 
 void WindowedList::OnLoaded() {
@@ -195,7 +198,11 @@ void WindowedList::DrawRow(const controls::Primitives::SelectorItem& container, 
   }
   const Drawn& drawn = rows_.entries()[index].view;
   view->Show({index, rows_.entries().size(), drawn.onCard, drawn.title});
-  xaml::Automation::AutomationProperties::SetName(container, view->Name());
+  // the same name again would be told as a change of it
+  const hstring name = view->Name();
+  if (xaml::Automation::AutomationProperties::GetName(container) != name) {
+    xaml::Automation::AutomationProperties::SetName(container, name);
+  }
 }
 
 std::shared_ptr<WindowRow> WindowedList::ViewOf(size_t index) const {
@@ -218,6 +225,16 @@ void WindowedList::MarkInHead(const std::string& rowKey) {
 
 void WindowedList::RedrawRows() {
   for (size_t i = 0; i < rows_.entries().size(); ++i) DrawAgain(i);
+}
+
+void WindowedList::RedrawRow(const std::string& key) {
+  // from the end: in a conversation the row that grows is there
+  const auto& entries = rows_.entries();
+  for (size_t i = entries.size(); 0 < i; --i) {
+    if (entries[i - 1].key != key) continue;
+    DrawAgain(i - 1);
+    return;
+  }
 }
 
 bool WindowedList::Focus(const std::string& key) {

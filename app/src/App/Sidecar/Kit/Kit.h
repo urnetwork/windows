@@ -65,6 +65,8 @@ struct Action {
   bool enabled = true;
   // on its way: it keeps its size and takes no second press
   bool busy = false;
+  // in a sheet, a button that gets nothing done, such as Back: like Cancel, not filled
+  bool plain = false;
   // a Segoe Fluent Icons glyph: the action of a page's bar is this picture, and its
   // label the name and the tooltip
   hstring glyph;
@@ -127,6 +129,9 @@ struct Row {
   // the title is a password, a code or a record: each of its letters is told from the
   // others
   bool code = false;
+  // the title is what the person decides by: a price, an answer to choose, a line that
+  // is accepted. It takes as many lines as it needs
+  bool whole = false;
   // at most one line's facts (JoinFacts); it wraps and is never cut
   hstring supporting;
   // only for text someone else wrote, such as a message's first line
@@ -377,6 +382,9 @@ class Page {
   Page();
   FrameworkElement root() const { return root_; }
   void SetTitle(const hstring& title);
+  // A head of the screen's own in the title's place, between Back and the actions, such
+  // as a title that opens something. The title is still the page's name to a reader.
+  void SetHead(const FrameworkElement& head);
   // Null hides Back.
   void SetBack(std::function<void()> back);
   void SetAction(std::optional<Action> action);
@@ -394,6 +402,7 @@ class Page {
   winrt::Microsoft::UI::Xaml::Controls::Grid root_;
   winrt::Microsoft::UI::Xaml::Controls::Button back_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock title_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Border head_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel bar_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Border body_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Border foot_{nullptr};

@@ -77,6 +77,12 @@ class Areas {
     urnet::SidecarShellSnapshot shell;
   };
   void AddPreview(const std::string& name, Preview preview) { previews_[name] = std::move(preview); }
+  // The list of the previews of `section` that bring none.
+  void SetPreviewList(Section section, const Factory& first) {
+    for (auto& [name, preview] : previews_) {
+      if (preview.section == section && !preview.first) preview.first = first;
+    }
+  }
   const Preview* FindPreview(const std::string& name) const {
     const auto found = previews_.find(name);
     return found == previews_.end() ? nullptr : &found->second;

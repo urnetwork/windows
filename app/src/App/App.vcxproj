@@ -803,6 +803,7 @@
   <ItemGroup Label="Sidecar Shell">
     <ClCompile Include="Sidecar\Shell\AccountList.cpp" />
     <ClCompile Include="Sidecar\Shell\Areas.cpp" />
+    <ClCompile Include="Sidecar\Shell\MessageField.cpp" />
     <ClCompile Include="Sidecar\Shell\MigrationBar.cpp" />
     <ClCompile Include="Sidecar\Shell\Links.cpp" />
     <ClCompile Include="Sidecar\Shell\Parts.cpp" />
@@ -814,6 +815,7 @@
     <ClInclude Include="Sidecar\Shell\AccountList.h" />
     <ClInclude Include="Sidecar\Shell\Areas.h" />
     <ClInclude Include="Sidecar\Shell\ControllerScreen.h" />
+    <ClInclude Include="Sidecar\Shell\MessageField.h" />
     <ClInclude Include="Sidecar\Shell\MigrationBar.h" />
     <ClInclude Include="Sidecar\Shell\Links.h" />
     <ClInclude Include="Sidecar\Shell\Parts.h" />

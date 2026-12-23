@@ -59,6 +59,8 @@ class WindowRow {
   // Takes the keyboard's focus; false for a row with nothing to focus.
   virtual bool Focus() { return false; }
   // The row as a screen reader lists it. Without one it says the row's number twice.
+  // A row that grows says what it is until it is whole, so that nothing is read out
+  // for each word.
   virtual hstring Name() const = 0;
 };
 
@@ -128,6 +130,9 @@ class WindowedList : public std::enable_shared_from_this<WindowedList> {
   void StandAtFoot();
   // Draws the rows in view again: something they show that is in no version changed.
   void RedrawRows();
+  // Draws one row again, where it is in view: its text grew. It costs the same
+  // however many rows there are, and `version` did not change for it.
+  void RedrawRow(const std::string& key);
   // Marks a row of the head, as Column::Mark.
   void MarkInHead(const std::string& rowKey);
 
@@ -189,6 +194,7 @@ class WindowedList : public std::enable_shared_from_this<WindowedList> {
   std::unordered_map<void*, std::shared_ptr<WindowRow>> views_;
   // over the rows: the page's parts, then the edge
   std::shared_ptr<Column> head_;
+  bool hasHead_ = false;
   winrt::Microsoft::UI::Xaml::Controls::Border headEdge_;
   winrt::Microsoft::UI::Xaml::Controls::Border footEdge_;
   // how far into the head the person had scrolled, at the newest row
