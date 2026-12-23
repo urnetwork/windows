@@ -21,6 +21,10 @@ kit::hstring UnnamedApprovalAct(const std::string& kind, const std::string& acti
 kit::hstring ApprovalFieldLabel(const std::string& label);
 // A field's value as a person reads it: a yes or no, a time, or its own words.
 kit::hstring ApprovalFieldText(const std::string& label, const std::string& text);
+// The same as it stands on a page, with what it was before under it where it `changes`
+// that. Each keeps its own order: beside Arabic words a date's parts would change places.
+kit::hstring ApprovalFieldValue(const std::string& label, const std::string& text, const std::string& before,
+                                bool changes);
 // What an event of a calendar write does.
 kit::hstring ApprovalOperation(const std::string& operation);
 // What came of the last decision, or why the open item is no longer shown. "" for

@@ -94,11 +94,8 @@ void AddFields(kit::Facts& facts, const std::optional<urnet::SidecarApprovalFiel
     if ((field.label_id == urnet::SidecarApprovalFieldProposal) != proposal) continue;
     // a warning, which stands over all this
     if (IsTainted(field)) continue;
-    hstring value = ApprovalFieldText(field.label_id, field.text);
-    if (field.changes) {
-      value = value + L"\n" + Loc("settings_calendar_before") + L": " + ApprovalFieldText(field.label_id, field.before);
-    }
-    facts.facts.push_back({ApprovalFieldLabel(field.label_id), value});
+    facts.facts.push_back({ApprovalFieldLabel(field.label_id),
+                           ApprovalFieldValue(field.label_id, field.text, field.before, field.changes)});
   }
 }
 
