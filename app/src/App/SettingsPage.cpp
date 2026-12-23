@@ -543,6 +543,16 @@ void SettingsPage::BuildGeneralSection(Panel const& host) {
   launchAtStartup_ = ToggleRow(card, Loc("launch_urnetwork_on_system_startup"), hstring{});
   ApplyLaunchAtStartup();
   launchAtStartup_.Toggled([this](auto const&, auto const&) { OnLaunchAtStartupToggled(); });
+
+  TextBlock unused{nullptr};
+  surveyRow_ = NavRow(card, Loc("settings_rate_urnetwork"), unused);
+  surveyRow_.Click([this](auto const&, auto const&) { w_.OpenSurvey(); });
+  ShowSurveyRow(surveyRowShown_);
+}
+
+void SettingsPage::ShowSurveyRow(bool shown) {
+  surveyRowShown_ = shown;
+  if (surveyRow_) surveyRow_.Visibility(shown ? Visibility::Visible : Visibility::Collapsed);
 }
 
 // Appearance (owner, 2026-12-07): Dark, Light or Auto in the app's segmented

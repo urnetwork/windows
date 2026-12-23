@@ -20,8 +20,9 @@ func TestSidecarHostWiring(t *testing.T) {
 
 	sdkHost := sdkHostSource(t)
 	for signature, open := range map[string]string{
-		"urnet::SidecarShellViewController SdkHost::OpenSidecarShell(std::uint64_t epoch) {": "openSidecarShellViewController()",
-		"urnet::SidecarDaemon SdkHost::OpenSidecarDaemon(std::uint64_t epoch) {":             "openSidecarDaemon(",
+		"urnet::SidecarShellViewController SdkHost::OpenSidecarShell(std::uint64_t epoch) {":            "openSidecarShellViewController()",
+		"std::pair<urnet::SidecarDaemon, urnet::Api> SdkHost::OpenSidecarDaemon(std::uint64_t epoch) {": "openSidecarDaemon(",
+		"urnet::Api SdkHost::OpenMemberApi(std::uint64_t epoch) {":                                      "networkSpace_->getApi()",
 	} {
 		body := definitionBody(t, "SdkHost.cpp", sdkHost, signature)
 		provideRequireOrder(t, signature, body, "std::scoped_lock lock(mutex_);", "!AuthEventIsCurrent(epoch)")
@@ -58,6 +59,17 @@ func TestSidecarShellWiring(t *testing.T) {
 		"if (sidecarShown_) return;", "ShowDestination(tag);")
 	provideRequireOrder(t, "~MainWindow", definitionBody(t, "MainWindow.xaml.cpp", window, "MainWindow::~MainWindow() {"),
 		"sidecarShell_.reset();", "connect_.reset();")
+	// the survey's own item goes with the shipped navigation, so Settings has it then
+	// and only then
+	provideRequireOrder(t, "OnSidecarChanged", changed, "sidecarShell_->End()", "settings_->ShowSurveyRow(false);")
+	provideRequire(t, "OpenSidecarShell",
+		definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OpenSidecarShell() {"),
+		"settings_->ShowSurveyRow(true);")
+	provideRequire(t, "SettingsPage.h", readAppSource(t, "SettingsPage.h"), "bool surveyRowShown_ = false;")
+	provideRequireOrder(t, "BuildGeneralSection",
+		definitionBody(t, "SettingsPage.cpp", stripComments(readAppSource(t, "SettingsPage.cpp")),
+			"void SettingsPage::BuildGeneralSection("),
+		"w_.OpenSurvey();", "ShowSurveyRow(surveyRowShown_);")
 	// a destination is opened by its tag, so that it opens in either navigation
 	for _, direct := range []string{"HomeNav().SelectedItem(ConnectNavItem())", "HomeNav().SelectedItem(WalletNavItem())",
 		"HomeNav().SelectedItem(AccountNavItem())", "HomeNav().SelectedItem(SupportNavItem())",

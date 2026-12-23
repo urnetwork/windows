@@ -13,6 +13,7 @@
 
 #include "Sidecar/Kit/Kit.h"
 #include "Sidecar/Kit/WindowedList.h"
+#include "Sidecar/Shell/AccountList.h"
 #include "Sidecar/Shell/Areas.h"
 #include "Sidecar/Shell/Screen.h"
 
@@ -25,6 +26,37 @@ using kit::Row;
 using kit::Tone;
 
 void Nothing() {}
+
+// A team's list, with each value it can show.
+urnet::SidecarAccountRowsSnapshot AccountRows() {
+  urnet::SidecarAccountRowsSnapshot snapshot;
+  snapshot.version = 1;
+  std::vector<urnet::SidecarAccountRow> rows;
+  const auto add = [&rows](const char* id, const char* groupId, const char* valueId = "", int64_t count = 0,
+                           bool enabled = true) {
+    urnet::SidecarAccountRow row;
+    row.id = id;
+    row.group_id = groupId;
+    row.enabled = enabled;
+    row.value_id = valueId;
+    row.count = count;
+    rows.push_back(std::move(row));
+  };
+  add("account", "account");
+  add("team", "account", "waiting", 2);
+  add("bridge", "account", "devices", 4);
+  add("leaderboard", "account", "projected", 1'173);
+  add("compute_balance", "account");
+  add("connected_apps", "account");
+  add("plans", "account", "", 0, false);
+  add("storage", "account");
+  add("network", "app");
+  add("earnings", "app");
+  add("settings", "app");
+  add("developer", "app");
+  snapshot.rows = std::move(rows);
+  return snapshot;
+}
 
 kit::Item Title(const std::string& key, const wchar_t* text) {
   return {.key = key, .part = kit::SectionTitle{.text = text}};
@@ -212,7 +244,9 @@ void AddPreviews(Areas& areas) {
   areas.AddPreview("reads", {.section = Section::Bot, .first = Make<ReadsPreview>()});
   areas.AddPreview("list", {.section = Section::Bot, .first = Make<ListPreview>(), .detail = Make<ReadsPreview>()});
 
-  Areas::Preview shell{.section = Section::Account};
+  Areas::Preview shell{.section = Section::Account, .first = [](const ScreenContext& context) {
+    return std::make_shared<AccountList>(context, AccountRows());
+  }};
   shell.shell.open = true;
   shell.shell.tabs = std::vector<urnet::SidecarShellTab>(2);
   (*shell.shell.tabs)[0].id = "burner";

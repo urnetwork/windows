@@ -136,6 +136,8 @@ struct MainWindow : MainWindowT<MainWindow> {
   // also closes a create sheet still up and wipes its key.
   void OpenApiKeys();
   void CloseApiKeys();
+  // The feedback page, from Settings' Rate URnetwork.
+  void OpenSurvey();
   // The Licenses page: shown in place of the Settings panes the same way (no
   // rail item), opened from Settings' Licenses row and closed from its own
   // "‹ Settings"; any rail navigation closes it too.

@@ -2324,6 +2324,8 @@ void MainWindow::SelectDestination(hstring const& tag) {
   }
 }
 
+void MainWindow::OpenSurvey() { SelectDestination(L"support"); }
+
 // ---- the sidecar's shell (Sidecar/Shell/SidecarShell.h) ----------------------
 // Made as the sidecar's gate opens and ended as it closes. The gate is closed as
 // the app ships, and then nothing here runs but the first test.
@@ -2335,6 +2337,7 @@ void MainWindow::OnSidecarChanged() {
     const hstring tag = H(sidecarShell_->End());
     sidecarShell_.reset();
     sidecarShown_ = false;
+    settings_->ShowSurveyRow(false);
     ApplyDeveloperNavItem(advancedMode_);
     SelectDestination(tag);
     ApplyBreakpoint();
@@ -2349,6 +2352,8 @@ void MainWindow::OnSidecarChanged() {
 
 void MainWindow::OpenSidecarShell() {
   sidecarShown_ = true;
+  // Support's section is the conversation, so the survey is Settings'
+  settings_->ShowSurveyRow(true);
   auto weak = get_weak();
   sidecarShell_ = urnw::sidecar::SidecarShell::Open(
       urnw::App().sidecarHost(),

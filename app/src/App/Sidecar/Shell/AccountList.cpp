@@ -3,7 +3,11 @@
 
 #include "Sidecar/Shell/AccountList.h"
 
+#include <utility>
+
+#include "LeaderboardIndicator.h"
 #include "PageContext.h"
+#include "StatsFormat.h"
 
 namespace urnw::sidecar {
 
@@ -12,7 +16,7 @@ using pages::Loc;
 namespace {
 
 struct RowInfo {
-  // the shell controller's row id, "" for the app's own rows
+  // the controller's row id
   std::string_view id;
   std::string_view screen;
   std::string_view argument;
@@ -21,7 +25,8 @@ struct RowInfo {
   const wchar_t* glyph;
 };
 
-constexpr RowInfo kSidecarRows[] = {
+constexpr RowInfo kRows[] = {
+    {"account", "account", "", "account", L"\xE77B"},
     {"leaderboard", "wallet", "leaderboard", "leaderboard", L"\xE9D2"},
     {"compute_balance", "T7", "", "account_compute_balance", L"\xE950"},
     {"team", "TM1", "", "account_team", L"\xE716"},
@@ -29,68 +34,106 @@ constexpr RowInfo kSidecarRows[] = {
     {"connected_apps", "A5", "", "account_connected_apps", L"\xECAA"},
     {"plans", "A6", "", "account_plans", L"\xE8EC"},
     {"storage", "ST3", "", "account_storage", L"\xEDA2"},
+    {"network", "network", "", "network", L"\xE774"},
+    {"earnings", "wallet", "", "earnings", L"\xE8C7"},
+    {"settings", "settings", "", "settings", L"\xE713"},
+    {"developer", "developer", "", "developer", L"\xEBE8"},
 };
 
-constexpr RowInfo kOverview{"", "account", "", "account", L"\xE77B"};
+std::string RowIdOf(const Route& route) {
+  for (const RowInfo& info : kRows) {
+    if (info.screen == route.screen && info.argument == route.argument) return std::string(info.id);
+  }
+  return "";
+}
 
-// what the app's navigation has beside Connect and Account while the gate is closed
-constexpr RowInfo kAppRows[] = {
-    {"", "network", "", "network", L"\xE774"},
-    {"", "wallet", "", "earnings", L"\xE8C7"},
-    {"", "settings", "", "settings", L"\xE713"},
-    {"", "developer", "", "developer", L"\xEBE8"},
-    {"", "support", "", "settings_rate_urnetwork", L"\xE734"},
-};
-
-std::string KeyOf(const Route& route) {
-  return route.argument.empty() ? route.screen : route.screen + "-" + route.argument;
+// What stands at the end of a row; nothing while it is on its way. A value this app
+// has no words for is not there.
+kit::hstring ValueOf(const urnet::SidecarAccountRow& row) {
+  if (row.value_id == "projected") {
+    // "#173 projected", as the Protocol board's card says it
+    return winrt::to_hstring("#" + leaderboard::GroupedRank(row.count)) + L" " +
+           Loc("leaderboard_protocol_projected");
+  }
+  if (row.value_id == "waiting") {
+    return winrt::to_hstring(
+        kit::JoinFacts({winrt::to_string(Loc("network_menu_badge_waiting")), FormatLocalCount(row.count)}));
+  }
+  if (row.value_id == "team_name") return winrt::to_hstring(row.name);
+  if (row.value_id == "devices") return winrt::to_hstring(FormatLocalCount(row.count));
+  return {};
 }
 
 }  // namespace
 
 AccountList::AccountList(const ScreenContext& context) : Screen(context, Loc("account")) {
   ShowsWithoutSidecar();
+  controller_ = &HoldWithoutSidecar<urnet::SidecarAccountRowsViewController, urnet::SidecarAccountRowsSnapshot>(
+      [](const urnet::Api& api) { return api.openSidecarAccountRowsViewController("windows"); },
+      [this](const urnet::SidecarAccountRowsSnapshot* snapshot) {
+        rows_ = snapshot ? *snapshot : urnet::SidecarAccountRowsSnapshot{};
+        Draw();
+      });
+  OnShell();
+}
+
+AccountList::AccountList(const ScreenContext& context, urnet::SidecarAccountRowsSnapshot rows)
+    : Screen(context, Loc("account")), rows_(std::move(rows)) {
+  ShowsWithoutSidecar();
   Draw();
+}
+
+void AccountList::OnShell() {
+  if (!controller_ || developer_ == context().developer()) return;
+  developer_ = context().developer();
+  controller_->Act([on = developer_](const urnet::SidecarAccountRowsViewController& controller) {
+    controller.setDeveloperOptions(on);
+  });
 }
 
 void AccountList::OnDetail(const std::optional<Route>& detail) {
-  detail_ = detail;
+  std::string id = detail ? RowIdOf(*detail) : "";
+  if (id == openId_) return;
+  openId_ = std::move(id);
   Draw();
 }
 
-bool AccountList::FocusRow(const Route& closed) { return Screen::FocusRow({KeyOf(closed), ""}); }
+bool AccountList::FocusRow(const Route& closed) { return Screen::FocusRow({RowIdOf(closed), ""}); }
 
 void AccountList::Draw() {
-  const auto rowOf = [this](const RowInfo& info) {
-    Route route{std::string(info.screen), std::string(info.argument)};
-    kit::Row row;
-    row.key = KeyOf(route);
-    row.title = Loc(info.titleKey);
-    row.glyph = info.glyph;
-    row.end = kit::End::Go();
-    row.selected = detail_ == route;
-    row.press = [open = context().open, route = std::move(route)] { open(route); };
-    return row;
+  std::vector<kit::Item> groups;
+  kit::Group group;
+  std::string groupId;
+  const auto endGroup = [&] {
+    if (!group.rows.empty()) groups.push_back({.key = groupId, .part = std::exchange(group, {})});
   };
-  kit::Group pages;
-  pages.rows.push_back(rowOf(kOverview));
-  if (const auto& rows = host().shell().account_rows) {
-    for (const auto& shown : *rows) {
-      for (const RowInfo& info : kSidecarRows) {
-        if (info.id != shown.id) continue;
-        kit::Row row = rowOf(info);
-        row.enabled = shown.enabled;
-        if (!shown.enabled) row.supporting = Loc("sidecar_state_unavailable");
-        pages.rows.push_back(std::move(row));
+  if (rows_.rows) {
+    for (const urnet::SidecarAccountRow& row : *rows_.rows) {
+      const RowInfo* info = nullptr;
+      for (const RowInfo& known : kRows) {
+        if (known.id == row.id) info = &known;
       }
+      if (!info) continue;
+      if (row.group_id != groupId) {
+        endGroup();
+        groupId = row.group_id;
+      }
+      kit::Row shown;
+      shown.key = row.id;
+      shown.title = Loc(info->titleKey);
+      if (!row.enabled) shown.supporting = Loc("sidecar_state_unavailable");
+      shown.glyph = info->glyph;
+      shown.end = kit::End::Go(ValueOf(row));
+      shown.selected = row.id == openId_;
+      shown.enabled = row.enabled;
+      shown.press = [open = context().open, route = Route{std::string(info->screen), std::string(info->argument)}] {
+        open(route);
+      };
+      group.rows.push_back(std::move(shown));
     }
   }
-  kit::Group app;
-  for (const RowInfo& info : kAppRows) {
-    if (info.screen == "developer" && !context().developer()) continue;
-    app.rows.push_back(rowOf(info));
-  }
-  Show({{.key = "pages", .part = std::move(pages)}, {.key = "app", .part = std::move(app)}});
+  endGroup();
+  Show(std::move(groups));
 }
 
 }  // namespace urnw::sidecar

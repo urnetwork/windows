@@ -72,6 +72,9 @@ class SettingsPage {
   // Licenses row lives there, and moves to the foot of General while About is
   // folded (see BuildLicensesRows).
   void ApplyAboutPaneVisible(bool visible);
+  // General > Rate URnetwork, which opens the feedback page. It shows while the
+  // sidecar's shell has Support's place for the conversation (Q-UI-16).
+  void ShowSurveyRow(bool shown);
   // A sign-out's tail runs off the UI thread (SdkHost::Logout): Sign out stays
   // disabled until it ends, so the click that started it is the only one.
   void SetSigningOut(bool signingOut);
@@ -433,6 +436,9 @@ class SettingsPage {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock updateStateValue_{nullptr};
   // "Launch URnetwork on system startup" (StartupRegistration.h)
   winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch launchAtStartup_{nullptr};
+  // "Rate URnetwork" (ShowSurveyRow)
+  winrt::Microsoft::UI::Xaml::Controls::Button surveyRow_{nullptr};
+  bool surveyRowShown_ = false;
   winrt::Microsoft::UI::Xaml::Controls::Button manageSubscription_{nullptr};
   // the free trial's line, in a status row that hides while it is empty
   // (ApplySubscriptionState)
