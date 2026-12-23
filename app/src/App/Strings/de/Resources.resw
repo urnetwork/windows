@@ -855,6 +855,10 @@
     <value>Minuten</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. minutes</comment>
   </data>
+  <data name="agent_prefs_moved" xml:space="preserve">
+    <value>Dies wurde auf einem anderen Gerät geändert. So ist es jetzt eingestellt.</value>
+    <comment>Settings &gt; Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: after a change that was not kept, because the setting was changed on another device first. The page now shows what it is.</comment>
+  </data>
   <data name="agent_prefs_no_folders" xml:space="preserve">
     <value>Für dieses Konto lassen sich keine weiteren Ordner bestätigen.</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. No other folders can be verified for this account.</comment>
@@ -867,6 +871,10 @@
     <value>Widerrufen</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Revoke</comment>
   </data>
+  <data name="agent_prefs_saved" xml:space="preserve">
+    <value>Änderung gespeichert</value>
+    <comment>Settings &gt; Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: for a few seconds after a setting was changed, with an Undo button beside it.</comment>
+  </data>
   <data name="agent_prefs_standing" xml:space="preserve">
     <value>Ohne Nachfrage abschließen</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Finish without asking</comment>
@@ -878,6 +886,10 @@
   <data name="agent_prefs_unavailable" xml:space="preserve">
     <value>Einstellungen konnten nicht geprüft werden. Vor Änderungen erneut laden.</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. These settings couldn’t be verified. Reload them before making changes.</comment>
+  </data>
+  <data name="agent_prefs_update" xml:space="preserve">
+    <value>Aktualisiere die App, um dies zu ändern.</value>
+    <comment>Settings &gt; Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: in place of the choices of a setting that was made with a newer version of the app, which this one doesn't know.</comment>
   </data>
   <data name="all_the_content_in_the_world_from_urnetwork" xml:space="preserve">
     <value>Alle Inhalte der Welt von URnetwork</value>
@@ -1016,6 +1028,10 @@
   <data name="amp_no_mentor" xml:space="preserve">
     <value>Kein Mentor</value>
     <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. A choice: no mentor model is used.</comment>
+  </data>
+  <data name="amp_none_found" xml:space="preserve">
+    <value>Nichts Gemerktes passt zu „{}“.</value>
+    <comment>Settings &gt; Memory (T30 in DESIGN-UI.md): what the member's AI agents remember from checked runs, as a searchable list. The search found nothing. The words that were searched.</comment>
   </data>
   <data name="amp_nothing_remembered" xml:space="preserve">
     <value>Noch nichts gemerkt</value>
@@ -6413,7 +6429,7 @@ richtig auf</value>
     <comment>Cloud setup, over the Create button: the cloud's list-price estimate. price is money, cloud the cloud's name.</comment>
   </data>
   <data name="cloud_price_billed_to" xml:space="preserve">
-    <value>Etwa {0} pro Monat zu den Listenpreisen von {1}, von {1} an {3} abgerechnet. Datenverkehr kommt hinzu.</value>
+    <value>Etwa {0} pro Monat zu den Listenpreisen von {1}, von {1} an {2} abgerechnet. Datenverkehr kommt hinzu.</value>
     <comment>Cloud setup, over the Create button: the cloud's list-price estimate and the project it is billed to. price is money, cloud the cloud's name, account the project's name.</comment>
   </data>
   <data name="cloud_price_needs_region" xml:space="preserve">
@@ -6892,9 +6908,21 @@ richtig auf</value>
     <value>Die Preise der Anbieter konnten nicht gelesen werden.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the prices of the sellers of machines couldn't be read.</comment>
   </data>
+  <data name="compute_limit_from" xml:space="preserve">
+    <value>Ab {} kannst du weiteres Guthaben hinzufügen.</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after an amount of credit was refused because the network bought the most it may in a day; {time} is a date and time, already formatted.</comment>
+  </data>
+  <data name="compute_limit_up_to" xml:space="preserve">
+    <value>Das liegt über dem Limit dieses Netzwerks. Du kannst jetzt bis zu {} hinzufügen.</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after an amount of credit that is over a limit was refused; {amount}, such as $40, is the most that works now and is already filled in.</comment>
+  </data>
   <data name="compute_local_wait_saving" xml:space="preserve">
     <value>Durch Warten auf diesem Gerät gespart</value>
     <comment>Cloud region costs and local compute savings on the device. AP is the platform assurance label.</comment>
+  </data>
+  <data name="compute_manage_failed" xml:space="preserve">
+    <value>Die Seite wurde nicht geöffnet. Versuche es erneut.</value>
+    <comment>Compute balance (T7 and T63 in DESIGN-UI.md), after a compute plan is paid for while an older subscription still renews in another store: when the store's page of subscriptions could not be opened.</comment>
   </data>
   <data name="compute_may_not_buy" xml:space="preserve">
     <value>Nur Inhaber oder Abrechnungsadmins können Guthaben aufladen.</value>
@@ -6931,6 +6959,14 @@ richtig auf</value>
   <data name="compute_no_charges" xml:space="preserve">
     <value>Noch nichts ausgegeben.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the all-time total before anything was ever charged.</comment>
+  </data>
+  <data name="compute_other_off" xml:space="preserve">
+    <value>{0} verlängert sich nicht. Die bezahlten Tage werden {1} gutgeschrieben.</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a new plan was paid for, a line for the older plan of another store. {plan} is the older plan's name and {current} the new one's.</comment>
+  </data>
+  <data name="compute_other_renews" xml:space="preserve">
+    <value>{0} verlängert sich weiterhin am {1}</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a new plan was paid for, a row for the older plan that another store will still bill. {plan} is the older plan's name and {date} the day it bills again, already formatted. The line under it says which store. Tapping opens that store's page.</comment>
   </data>
   <data name="compute_packs_monthly" xml:space="preserve">
     <value>Oder jeden Monat</value>
@@ -7039,6 +7075,10 @@ richtig auf</value>
   <data name="compute_plan_change_there" xml:space="preserve">
     <value>Dein Plan wird woanders abgerechnet. Ändere ihn dort.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan is billed by another store than this device buys in.</comment>
+  </data>
+  <data name="compute_plan_includes_pro" xml:space="preserve">
+    <value>{} enthält Pro, du kannst es dort also kündigen.</value>
+    <comment>Compute balance (T7 and T63 in DESIGN-UI.md), after a compute plan is paid for while an older subscription still renews in another store: under a line that says which store still renews the older Pro subscription and when. {plan} is the compute plan's name, such as Compute Mini. Tapping opens that store's page.</comment>
   </data>
   <data name="compute_plan_kept" xml:space="preserve">
     <value>Zum Aufbewahren zurückgelegt</value>
@@ -7275,6 +7315,22 @@ richtig auf</value>
   <data name="compute_storage_move_files" xml:space="preserve">
     <value>Diese Dateien sind schreibgeschützt. Führe auf deinem Computer {} aus, um sie auf lokale Speicherinseln zu verschieben.</value>
     <comment>The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.</comment>
+  </data>
+  <data name="compute_takes_over_app_store" xml:space="preserve">
+    <value>Die Tage von {0} bis {1} werden diesem Tarif gutgeschrieben. Beende nach dem Kauf die Verlängerung im App Store.</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan is billed through the App Store, which only the person can end. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
+  </data>
+  <data name="compute_takes_over_ended" xml:space="preserve">
+    <value>Die Tage von {0} bis {1} werden diesem Tarif gutgeschrieben.</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan in another store doesn't renew any more. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
+  </data>
+  <data name="compute_takes_over_google_play" xml:space="preserve">
+    <value>{0} in Google Play verlängert sich nicht, und seine Tage bis {1} werden diesem Tarif gutgeschrieben.</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed through Google Play and the person buys another plan here. {plan} is the current plan's name, such as Compute Mini, and {date} the last day it is paid for, already formatted.</comment>
+  </data>
+  <data name="compute_takes_over_stripe" xml:space="preserve">
+    <value>{0}, per Karte auf ur.io bezahlt, verlängert sich nicht, und seine Tage bis {1} werden diesem Tarif gutgeschrieben.</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed by card on ur.io and the person buys another plan in a store. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_tier_ask" xml:space="preserve">
     <value>Admin fragen</value>
@@ -12362,7 +12418,7 @@ gesendet haben, um deine Identität zu überprüfen.</value>
   </data>
   <data name="migration_bar_countdown" xml:space="preserve">
     <value>Der Speicher bei {0} endet {1}</value>
-    <comment>The migration bar (ST1 and ST17 in DESIGN-UI.md) once the balance that pays for the network's storage at a compute provider has run out: the storage on {holder}, the provider's name, is deleted {when}, a relative time the system writes, such as "in 6 days". The bar's button, Move, opens the migration wizard.</comment>
+    <comment>The migration bar (ST1 and ST17 in DESIGN-UI.md) once the balance that pays for the network's storage at a compute provider has run out: the storage on {holder}, the provider's name, is deleted {when}: a relative time the system writes, such as "in 6 days", or on Linux the date, "Jan 3, 2027". The bar's button, Move, opens the migration wizard.</comment>
   </data>
   <data name="migration_bar_move" xml:space="preserve">
     <value>Verschieben</value>
@@ -12544,6 +12600,10 @@ gesendet haben, um deine Identität zu überprüfen.</value>
     <value>Länger speichern, wenn es sich lohnt</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
   </data>
+  <data name="models_cache_share" xml:space="preserve">
+    <value>In den letzten 30 Tagen aus dem Cache gelesen</value>
+    <comment>Settings &gt; Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a model's name, beside a percentage: the part of what it read in the last 30 days that came from the provider's cache.</comment>
+  </data>
   <data name="models_change_failed" xml:space="preserve">
     <value>Die Änderung wurde nicht gespeichert. Versuche es erneut.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a change to the default model, TEE only or the allowed models didn't take.</comment>
@@ -12680,6 +12740,10 @@ gesendet haben, um deine Identität zu überprüfen.</value>
     <value>Teilweise heruntergeladen</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a local model whose download stopped part way.</comment>
   </data>
+  <data name="models_picks_title" xml:space="preserve">
+    <value>Für jede Art von Aufgabe</value>
+    <comment>Settings &gt; Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: the title over the types of task, such as Chat and Big builds, each with the model that runs it.</comment>
+  </data>
   <data name="models_price" xml:space="preserve">
     <value>Eingabe {0} · Ausgabe {1} pro Million Tokens</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A remote model's price: {input} for the text it reads and {output} for the text it writes, each a dollar amount such as "$0.60".</comment>
@@ -12747,6 +12811,14 @@ gesendet haben, um deine Identität zu überprüfen.</value>
   <data name="models_residency_line" xml:space="preserve">
     <value>Einschränkungen schließen anonyme Halter und Anbieter ohne TEE aus. Die eigene Standortangabe des Verkäufers gilt nie als Nachweis.</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
+  </data>
+  <data name="models_residency_off_holder" xml:space="preserve">
+    <value>Schaltet Modelle von {} aus: Es ist kein Unternehmen genannt, das ihre Maschinen besitzt.</value>
+    <comment>Settings &gt; Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a rule for where models may run: whose models it turns off, because no company is named as holding the machines. {providers} is one or more company names.</comment>
+  </data>
+  <data name="models_residency_off_tee" xml:space="preserve">
+    <value>Schaltet Modelle von {} aus: Sie laufen nicht in einer TEE.</value>
+    <comment>Settings &gt; Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a rule for where models may run: whose models it turns off, because they don't run in a trusted execution environment (TEE). {providers} is one or more company names.</comment>
   </data>
   <data name="models_section_direct" xml:space="preserve">
     <value>Direkt · nicht in einer TEE</value>
@@ -14225,6 +14297,10 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <value>Verbinden</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's button: sign in to the plan's account, which starts with what the person must read.</comment>
   </data>
+  <data name="plans_connect_computer" xml:space="preserve">
+    <value>Verbinde ihn auf einem deiner Computer. Diese App kann die Anmeldung noch nicht öffnen.</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: under a plan that this app can't sign in to, because the company's sign-in page can't return to it.</comment>
+  </data>
   <data name="plans_continue_to" xml:space="preserve">
     <value>Weiter zu {}</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The button under the plan's disclosure: go on to the sign-in page of {company} (OpenAI or xAI, company names).</comment>
@@ -14244,6 +14320,34 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
   <data name="plans_disconnect_title" xml:space="preserve">
     <value>{} trennen?</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The question before Disconnect: the plan {name} (ChatGPT or Grok, product names).</comment>
+  </data>
+  <data name="plans_error_closed" xml:space="preserve">
+    <value>Die Seite von {} wurde geschlossen, bevor die Anmeldung fertig war.</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in whose page was closed before it was done. {company} is the company's name, such as OpenAI.</comment>
+  </data>
+  <data name="plans_error_code" xml:space="preserve">
+    <value>Das ist kein Code von Google. Kopiere ihn erneut.</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a person sent something that isn't a code of the kind Google shows after signing in.</comment>
+  </data>
+  <data name="plans_error_denied" xml:space="preserve">
+    <value>Die Anmeldung wurde bei {} abgelehnt.</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in that was refused on the company's own page. {company} is the company's name, such as OpenAI.</comment>
+  </data>
+  <data name="plans_error_expired" xml:space="preserve">
+    <value>Die Anmeldung ist abgelaufen. Verbinde erneut.</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in that took too long.</comment>
+  </data>
+  <data name="plans_error_no_copy" xml:space="preserve">
+    <value>Nur ein Gerät, das diese Anmeldung besitzt, kann sie beenden.</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after Disconnect on a device that never had the login itself, so it can't tell the company to end it.</comment>
+  </data>
+  <data name="plans_error_not_ended" xml:space="preserve">
+    <value>{} hat diese Anmeldung noch. Trenne sie erneut.</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after Disconnect, when the company still has the login on record. {company} is the company's name, such as OpenAI.</comment>
+  </data>
+  <data name="plans_error_stopped" xml:space="preserve">
+    <value>Diese Enklave ist gestoppt.</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: for an enclave (a private server) that is stopped, so nothing can be done on it.</comment>
   </data>
   <data name="plans_failed" xml:space="preserve">
     <value>Ihre Abos konnten nicht gelesen werden.</value>
@@ -14316,6 +14420,10 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
   <data name="plans_signing_in_browser" xml:space="preserve">
     <value>Schließen Sie die Anmeldung auf der Seite von {} ab.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. While the company's sign-in page is open in the browser: the person finishes there, and the app comes back by itself. {company} is OpenAI or xAI (company names).</comment>
+  </data>
+  <data name="plans_wait_limit" xml:space="preserve">
+    <value>Warten, bis das Limit zurückgesetzt wird</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: a switch: when the plan's limit is reached, runs wait until it resets, and the person isn't asked each time.</comment>
   </data>
   <data name="plans_waiting_for_copy" xml:space="preserve">
     <value>Warten auf ein anderes Ihrer Geräte</value>
@@ -14858,8 +14966,8 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Beside a run's budget, when the most it may spend was made smaller than it was, for example "lowered from $5".</comment>
   </data>
   <data name="programs_catch" xml:space="preserve">
-    <value>Nach Offlinezeit nachholen (Min.)</value>
-    <comment>Android Programs, T13 through T18. Catch up after offline time (min)</comment>
+    <value>Nach Offlinezeit nachholen</value>
+    <comment>Android Programs, T13 through T18. Catch up after offline time</comment>
   </data>
   <data name="programs_cheapest_by" xml:space="preserve">
     <value>Am günstigsten bis zur Frist · {0} ab Start · etwa {1} weniger pro Lauf</value>
@@ -15149,6 +15257,10 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <value>Kein Programm passt zu „{}“.</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The search in the list of programs found nothing. The words that were searched.</comment>
   </data>
+  <data name="programs_notify_finish" xml:space="preserve">
+    <value>Benachrichtigen, wenn es fertig ist</value>
+    <comment>A program's page. A switch: tell this person, with a notification, when the program's goal is done or its run stops or fails.</comment>
+  </data>
   <data name="programs_on_time" xml:space="preserve">
     <value>Pünktlich</value>
     <comment>Android T18. Use the normal interactive price on a scheduled run.</comment>
@@ -15174,8 +15286,8 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. Shown above the list when part of what it reads (agents, spend, schedules) failed, so a program may be missing from a section; a Retry button sits beside it.</comment>
   </data>
   <data name="programs_pause" xml:space="preserve">
-    <value>Auf Freigabe warten (Min.)</value>
-    <comment>Android Programs, T13 through T18. Wait for approval (min)</comment>
+    <value>Auf Freigabe warten</value>
+    <comment>Android Programs, T13 through T18. Wait for approval</comment>
   </data>
   <data name="programs_place_device" xml:space="preserve">
     <value>Anderes Gerät</value>
@@ -15372,6 +15484,10 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
   <data name="programs_schedule" xml:space="preserve">
     <value>Zeitplan</value>
     <comment>Android Programs, T13 through T18. Schedule</comment>
+  </data>
+  <data name="programs_schedule_app_open_only" xml:space="preserve">
+    <value>Das läuft nur, solange URnetwork geöffnet ist.</value>
+    <comment>A program is a set of AI agents that work on a goal. Under a schedule the person just gave it, on Windows, Linux and the Mac, while the setting "Keep running in the background" is off. A link to that setting follows.</comment>
   </data>
   <data name="programs_schedule_notice" xml:space="preserve">
     <value>Aktionen außerhalb der Freigabe oder nach nicht vertrauenswürdigen Eingaben halten den Lauf an und benachrichtigen Sie.</value>
@@ -17212,6 +17328,22 @@ der Welt</value>
   <data name="settings_group_devices" xml:space="preserve">
     <value>Geräte und Dienste</value>
     <comment>Settings, the sidecar's part: the title over Other devices, Connected services and calendars</comment>
+  </data>
+  <data name="settings_keep_running" xml:space="preserve">
+    <value>Im Hintergrund weiterlaufen lassen</value>
+    <comment>Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The switch's label.</comment>
+  </data>
+  <data name="settings_keep_running_indexer" xml:space="preserve">
+    <value>Dieser Computer ist der Indexer deines Netzwerks und muss deshalb weiterlaufen.</value>
+    <comment>Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label after the person tried to turn it off and it stayed on. The indexer is the computer that receives and searches the network's mail.</comment>
+  </data>
+  <data name="settings_keep_running_line" xml:space="preserve">
+    <value>Geplante Programme und neue E-Mails warten nicht auf die App.</value>
+    <comment>Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label: what it is good for.</comment>
+  </data>
+  <data name="settings_keep_running_own_ur" xml:space="preserve">
+    <value>Das ur, das du selbst installiert hast, hält es am Laufen.</value>
+    <comment>Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label when the switch is on and cannot be changed here: the person installed ur, URnetwork's command-line program, themselves, and it already keeps this running. "ur" is the program's name and stays as it is.</comment>
   </data>
   <data name="settings_no_personal_disclosures" xml:space="preserve">
     <value>Keine persönlichen Hinweise.</value>
