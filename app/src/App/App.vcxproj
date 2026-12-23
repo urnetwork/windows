@@ -153,6 +153,8 @@
            WINRT_GetActivationFactory / WINRT_CanUnloadNow (LNK2001, normally defined by the
            module.g.cpp we don't compile) - defining this compiles the whole block out, and
            since ONLY that generated unit referenced those symbols, both errors clear. -->
+      <!-- URNETWORK_SDK_DECLARATIONS: the sdk wrapper's functions are compiled once, in
+           Common/SdkBodies.cpp. App, Common and Service must agree on it. -->
       <!-- URN_WINDOWSAPPSDK_VERSION_RAW is the BARE token (2.2.0); the source
            stringizes it (Startup.cpp). A `\"` -escaped literal does not survive
            MSBuild's command-line quoting here — verified: cl then sees the value
@@ -161,7 +163,7 @@
            defaults. UrnCompileGeneratedXamlImpl creates ClCompile items during
            execution, so they inherit these defaults without expanding metadata
            from the source _UrnGenXamlCpp items (which have none). -->
-      <PreprocessorDefinitions>MICROSOFT_WINDOWSAPPSDK_SELFCONTAINED=1;DISABLE_XAML_GENERATED_MAIN;URN_WINDOWSAPPSDK_VERSION_RAW=$(UrnWindowsAppSdkVersion);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>MICROSOFT_WINDOWSAPPSDK_SELFCONTAINED=1;DISABLE_XAML_GENERATED_MAIN;URNETWORK_SDK_DECLARATIONS;URN_WINDOWSAPPSDK_VERSION_RAW=$(UrnWindowsAppSdkVersion);%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
       <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
       <Optimization Condition="'$(Configuration)'=='Release'">MaxSpeed</Optimization>

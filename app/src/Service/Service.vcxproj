@@ -28,6 +28,9 @@
 
   <ItemDefinitionGroup>
     <ClCompile>
+      <!-- the sdk wrapper's functions are compiled once, in Common/SdkBodies.cpp. App,
+           Common and Service must agree on this: they link together -->
+      <PreprocessorDefinitions>URNETWORK_SDK_DECLARATIONS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <!-- DYNAMIC CRT (MD) to match Common.lib (which is /MD for the WinUI App); the CRT
            flavor must be identical across a binary and the static libs it links. -->
       <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
