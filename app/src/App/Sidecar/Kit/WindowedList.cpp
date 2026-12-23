@@ -142,17 +142,20 @@ void WindowedList::ShowHead(std::vector<Item> items) {
   if (!head_) {
     if (items.empty()) return;
     head_ = Column::MakeHead();
-    SetHeadGap();
     list_.Header().as<controls::StackPanel>().Children().InsertAt(0, head_->root());
   }
+  hasHead_ = !items.empty();
   head_->Show(std::move(items));
+  SetHeadGap();
 }
 
 void WindowedList::SetHeadGap() {
   if (!head_) return;
   const auto& entries = rows_.entries();
   const bool titled = !entries.empty() && !entries.front().view.title.empty();
-  head_->root().Margin(xaml::ThicknessHelper::FromLengths(0, 0, 0, titled ? kSection : kBlock));
+  // a head that has emptied leaves the first row at the page's own edge
+  const double gap = !hasHead_ ? 0 : titled ? kSection : kBlock;
+  head_->root().Margin(xaml::ThicknessHelper::FromLengths(0, 0, 0, gap));
 }
 
 void WindowedList::OnLoaded() {

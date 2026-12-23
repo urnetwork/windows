@@ -63,6 +63,8 @@ constexpr double kEdge = 16;
 constexpr double kTight = 8;
 // the least height of a row, for a pointer
 constexpr double kRowHeight = 48;
+// the switch itself, of WinUI's template
+constexpr double kSwitchWidth = 44;
 constexpr double kSection = 24;
 constexpr double kReadableWidth = 640;
 // the width from which a pane shows the groups of a longer list all open
@@ -575,7 +577,6 @@ class RowView : public std::enable_shared_from_this<RowView> {
     texts_.Children().Append(under_);
     beside_.Margin(ThicknessHelper::FromLengths(kEdge, 0, 0, 0));
     beside_.VerticalAlignment(VerticalAlignment::Center);
-    mark_.Margin(ThicknessHelper::FromLengths(12, 0, 0, 0));
     mark_.VerticalAlignment(VerticalAlignment::Center);
     PutAt(body_, icon_, 0, 0);
     PutAt(body_, texts_, 0, 1);
@@ -583,7 +584,6 @@ class RowView : public std::enable_shared_from_this<RowView> {
     PutAt(body_, mark_, 0, 3);
 
     asideHost_.VerticalAlignment(VerticalAlignment::Center);
-    asideHost_.Margin(ThicknessHelper::FromLengths(0, 0, 4, 0));
     PutAt(root_, asideHost_, 0, 1);
     line_.Style(StyleOf(L"KitLineStyle"));
     Grid::SetColumnSpan(line_, 2);
@@ -806,6 +806,8 @@ class RowView : public std::enable_shared_from_this<RowView> {
         shown.Style(StyleOf(L"UrSwitchToggleStyle"));
         shown.IsHitTestVisible(false);
         shown.IsTabStop(false);
+        // its template is 154 wide, words or none: without this the switch stands far from the row's end
+        shown.Width(kSwitchWidth);
         HideFromReader(shown);
         mark_.Children().Append(shown);
         shownSwitch_ = shown;
@@ -828,6 +830,8 @@ class RowView : public std::enable_shared_from_this<RowView> {
       default:
         break;
     }
+    // without a mark the words end where the row's line does
+    mark_.Margin(ThicknessHelper::FromLengths(mark_.Children().Size() == 0 ? 0 : 12, 0, 0, 0));
     if (words_) HideFromReader(words_);
     if (endWords_) {
       kit::SetShown(endWords_, !end.text.empty());
@@ -838,6 +842,11 @@ class RowView : public std::enable_shared_from_this<RowView> {
 
   // The buttons a row has beside its own press.
   void ShowAside(const End& end) {
+    FillAside(end);
+    asideHost_.Margin(ThicknessHelper::FromLengths(0, 0, asideHost_.Children().Size() == 0 ? 0 : 4, 0));
+  }
+
+  void FillAside(const End& end) {
     if (end.kind == End::Kind::Menu) {
       Refill(asideHost_, {MakeMenuButton(aside_.Live())});
       return;
