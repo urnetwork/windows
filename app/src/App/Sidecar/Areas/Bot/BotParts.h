@@ -17,6 +17,7 @@
 
 #include "Sidecar/Areas/Bot/BotWords.h"
 #include "Sidecar/Areas/Bot/ThreadRows.h"
+#include "Sidecar/Kit/CodeText.h"
 #include "Sidecar/Kit/Kit.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
@@ -119,6 +120,8 @@ class QuietLines {
 
  private:
   winrt::Microsoft::UI::Xaml::Controls::StackPanel lines_;
+  // of those that are code, null for the others
+  std::vector<std::shared_ptr<kit::CodeText>> codes_;
   std::vector<QuietLine> shown_;
 };
 

@@ -8,6 +8,7 @@
 #include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 
+#include "Sidecar/Kit/CodeText.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
 namespace urnw::sidecar::bot {
@@ -153,20 +154,20 @@ class EffectRow final : public kit::WindowRow {
  public:
   explicit EffectRow(std::function<const Effect&(size_t index)> effectAt)
       : effectAt_(std::move(effectAt)), card_(root_) {
-    preview_ = kit::MakeText(L"KitCodeTextStyle");
-    preview_.Margin(xaml::ThicknessHelper::FromLengths(kEdge, 0, kEdge, kTight));
+    preview_->root().Margin(xaml::ThicknessHelper::FromLengths(kEdge, 0, kEdge, kTight));
     root_.Children().Append(kit::RootOf(row_));
-    root_.Children().Append(preview_);
+    root_.Children().Append(preview_->root());
   }
   kit::FrameworkElement root() const override { return card_.root(); }
   void Show(const kit::RowPlace& at) override {
     card_.Show(at);
     const Effect& effect = effectAt_(at.index);
     kit::ShowRow(row_, RowOf(effect), at.onCard, static_cast<int>(at.index), static_cast<int>(at.count));
-    SetWords(preview_, NameText(effect.preview));
+    preview_->Show(NameText(effect.preview));
+    SetShown(preview_->root(), !effect.preview.empty());
   }
   hstring Name() const override {
-    const hstring preview = preview_.Text();
+    const hstring preview = preview_->text();
     return preview.empty() ? kit::NameOf(row_) : kit::NameOf(row_) + L"\n" + preview;
   }
 
@@ -174,7 +175,7 @@ class EffectRow final : public kit::WindowRow {
   const std::function<const Effect&(size_t index)> effectAt_;
   const std::shared_ptr<kit::RowView> row_ = kit::MakeRowView();
   controls::StackPanel root_;
-  controls::TextBlock preview_{nullptr};
+  const std::shared_ptr<kit::CodeText> preview_ = kit::CodeText::Make();
   kit::CardRow card_;
 };
 

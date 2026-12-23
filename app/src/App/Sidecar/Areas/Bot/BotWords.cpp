@@ -96,12 +96,12 @@ std::wstring TimeOfDay(int64_t atMillis) {
       !::GetTimeFormatEx(LOCALE_NAME_USER_DEFAULT, TIME_NOSECONDS, &local, nullptr, text, 64)) {
     return {};
   }
-  return text;
+  return std::wstring{kit::OwnDigits(winrt::to_string(text))};
 }
 
 }  // namespace
 
-std::wstring CountIn(int64_t count) { return Widen(FormatLocalCount(count)); }
+std::wstring CountIn(int64_t count) { return std::wstring{kit::CountText(count)}; }
 
 hstring ShareText(int64_t percent) { return Say("bot_run_context_percent", CountIn(percent)); }
 
