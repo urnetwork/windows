@@ -655,7 +655,10 @@ WaitingCard QuestionCard(const urnet::SidecarRunQuestion& question, const RunCar
                         }},
                    fields);
   AddNote(items, key + "-until",
-          FactsLine({question.working ? Loc("plan_work_continues") : hstring{}, ClockText(question.deadline_millis)}));
+          FactsLine({question.working ? Loc("plan_work_continues") : hstring{},
+                     0 < question.deadline_millis
+                         ? Say("bot_question_answer_by", InSentence(ClockText(question.deadline_millis)))
+                         : hstring{}}));
   if (!question.failed_reason.empty()) {
     AddSaid(items, key + "-failed", NotTakenWords(question.failed_reason), kit::Tone::Danger);
   }

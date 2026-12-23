@@ -96,6 +96,8 @@ class JoinedSession {
         talk_(page, thread_.root(), composer_.root(), {}) {
     holder_ = kit::MakeText(L"KitDetailTextStyle");
     talk_.AddOver(holder_);
+    plan_ = kit::MakeText(L"KitDetailTextStyle");
+    talk_.AddOver(plan_);
   }
 
   kit::FrameworkElement root() const { return talk_.root(); }
@@ -128,6 +130,10 @@ class JoinedSession {
     thread_.Show(snapshot.join_list, rows, snapshot.join_texts);
 
     const bool live = join.state == urnet::SidecarSessionJoinLive;
+    // the plan stays where the session is, whether there is one or not
+    SetWords(plan_, !live                      ? hstring{}
+                    : join.device_name.empty() ? Loc("bot_work_on_other_device")
+                                               : Say("bot_work_on_device", InSentence(join.device_name)));
     std::vector<kit::Item> head;
     if (join.state == urnet::SidecarSessionJoinEnded) {
       head.push_back(MessageItem("ended", Loc("bot_agents_live_unavailable")));
@@ -171,6 +177,8 @@ class JoinedSession {
   // what can be done here was read, for the session that is open
   bool known_ = false;
   controls::TextBlock holder_{nullptr};
+  // in the place a run's plan has
+  controls::TextBlock plan_{nullptr};
   ThreadList thread_;
   Composer composer_;
   Conversation talk_;

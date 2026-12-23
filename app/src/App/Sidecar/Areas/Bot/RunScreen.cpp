@@ -427,8 +427,20 @@ class RunScreen final : public Screen {
 
   // What of a thread's snapshot is drawn round its rows. A text that crosses whole is
   // here by its place alone.
-  using Around = std::tuple<std::string, std::string, bool, bool, bool, std::vector<std::string>,
-                            std::vector<std::pair<std::string, int64_t>>, std::string>;
+  struct Around {
+    std::string read;
+    std::string follow;
+    bool running = false;
+    bool older_unavailable = false;
+    bool incomplete = false;
+    // what the person said that the run has not taken yet
+    std::vector<std::string> waits;
+    // the rows that wait on the person, each with its version
+    std::vector<std::pair<std::string, int64_t>> waiting;
+    std::string output;
+
+    bool operator==(const Around&) const = default;
+  };
   static Around AroundOf(const urnet::SidecarThreadSnapshot& thread) {
     std::vector<std::string> waits = ValuesOf(thread.steering);
     waits.insert(waits.end(), ValuesOf(thread.follow_up).begin(), ValuesOf(thread.follow_up).end());
@@ -439,14 +451,14 @@ class RunScreen final : public Screen {
       output = thread.output->key + "\n" + thread.output->state + "\n" + std::to_string(thread.output->offset) + "\n" +
                std::to_string(thread.output->next_offset);
     }
-    return {thread.read ? thread.read->state + "\n" + thread.read->stale : std::string(),
-            thread.follow,
-            thread.running,
-            thread.older_unavailable,
-            thread.incomplete,
-            std::move(waits),
-            std::move(waiting),
-            std::move(output)};
+    return {.read = thread.read ? thread.read->state + "\n" + thread.read->stale : std::string(),
+            .follow = thread.follow,
+            .running = thread.running,
+            .older_unavailable = thread.older_unavailable,
+            .incomplete = thread.incomplete,
+            .waits = std::move(waits),
+            .waiting = std::move(waiting),
+            .output = std::move(output)};
   }
 
   void DrawThreadHead() {
@@ -570,7 +582,7 @@ class RunScreen final : public Screen {
     }
     if (view_.thread) {
       int number = 0;
-      for (const std::string& text : std::get<4>(around_)) {
+      for (const std::string& text : around_.waits) {
         items.push_back(LineItem("waits-" + std::to_string(++number), Say("bot_run_waiting_to_go", InSentence(text))));
       }
     }

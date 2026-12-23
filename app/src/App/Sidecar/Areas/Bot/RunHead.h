@@ -49,6 +49,7 @@ class RunHead : private Lives {
   std::shared_ptr<Pill> AddPill(const wchar_t* automationId, std::function<void()> press);
   void ShowAgents();
   void ShowLeftOpen();
+  bool FitsWhole() const;
   void SetWidest();
 
   const Ways ways_;
@@ -72,6 +73,8 @@ class RunHead : private Lives {
   hstring leftOpenShort_;
   hstring leftOpenLong_;
   bool leftOpenWaits_ = false;
+  // a pill's, half of the row
+  double widest_ = 0;
   bool wide_ = true;
   bool low_ = false;
 };

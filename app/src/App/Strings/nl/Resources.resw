@@ -2886,6 +2886,10 @@
     <value>Programma’s</value>
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), opened from the programs pill of the Bot's run screen; coming until the app can list programs. A program is a set of agents with a goal and a schedule; keep it as in bot_agent_program. The pill's label and the screen's title.</comment>
   </data>
+  <data name="bot_question_answer_by" xml:space="preserve">
+    <value>Antwoord uiterlijk {}</value>
+    <comment>The Bot tab, a question that an AI agent asks the person (T32 in DESIGN-UI.md): the quiet line under it says until when the agent waits for the answer; after that it goes on with what it recommends, or stops. {time} is a time of the day as the device writes it, such as “4:30 AM”, with the date before it where that isn’t today, such as “Dec 8, 2026 1:20 PM”, so the sentence has to read right before either.</comment>
+  </data>
   <data name="bot_run_agents_active" xml:space="preserve">
     <value>Actieve agents: {}</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Read aloud for the agents pill, which shows only a number: how many of the person's agents are active now. {count} is the number.</comment>
@@ -3691,12 +3695,12 @@
     <comment>Bot thread review (T35 through T37). Choose a practice in each repository first. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
   </data>
   <data name="bot_thr_open.one" xml:space="preserve">
-    <value>{} open</value>
-    <comment>Bot thread review (T35 through T37). Number of distinct open items, including questions and reported problems.</comment>
+    <value>{} te bekijken</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): the last pill over an AI agent’s run, a count of all that is left for the person to look at: questions, work that isn’t merged and problems the agent reported. It stands where the parts by name (“1 question · 3 unmerged · 1 problem”) don’t fit on one line, so keep it short. {count} is a whole number, never zero.</comment>
   </data>
   <data name="bot_thr_open.other" xml:space="preserve">
-    <value>{} open</value>
-    <comment>Bot thread review (T35 through T37). Number of distinct open items, including questions and reported problems.</comment>
+    <value>{} te bekijken</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): the last pill over an AI agent’s run, a count of all that is left for the person to look at: questions, work that isn’t merged and problems the agent reported. It stands where the parts by name (“1 question · 3 unmerged · 1 problem”) don’t fit on one line, so keep it short. {count} is a whole number, never zero.</comment>
   </data>
   <data name="bot_thr_others" xml:space="preserve">
     <value>Wacht op anderen</value>
@@ -3905,6 +3909,14 @@
   <data name="bot_work_of" xml:space="preserve">
     <value>{0} van {1}</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. How far along: {done} steps finished of {total} in all, as "12 of 20".</comment>
+  </data>
+  <data name="bot_work_on_device" xml:space="preserve">
+    <value>Als deze sessie een plan heeft, staat het op {}.</value>
+    <comment>The Bot tab, a session that an AI agent runs on another of the person’s devices and that they joined from here (T9 and T26 in DESIGN-UI.md): one quiet line where the plan’s progress would stand. A plan here is the agent’s list of steps toward a goal, not a paid plan. The plan is only on that device, and this app can’t know whether there is one, so it says “any”. {device} is that device’s name, as the person gave it.</comment>
+  </data>
+  <data name="bot_work_on_other_device" xml:space="preserve">
+    <value>Als deze sessie een plan heeft, staat het op een ander apparaat.</value>
+    <comment>The Bot tab, a session that an AI agent runs on another of the person’s devices and that they joined from here (T9 and T26 in DESIGN-UI.md): one quiet line where the plan’s progress would stand. A plan here is the agent’s list of steps toward a goal, not a paid plan. The plan is only on that device, and this app can’t know whether there is one, so it says “any”. Shown where that device’s name is not known.</comment>
   </data>
   <data name="bot_work_open_plan" xml:space="preserve">
     <value>Plan openen</value>

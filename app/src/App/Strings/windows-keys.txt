@@ -553,6 +553,7 @@ bot_harnesses_search
 bot_harnesses_title
 bot_harnesses_working
 bot_programs_title
+bot_question_answer_by
 bot_run_agents_active
 bot_run_agents_waiting
 bot_run_answer_failed
@@ -781,6 +782,8 @@ bot_work_minutes_left
 bot_work_needs_you
 bot_work_new_goal
 bot_work_of
+bot_work_on_device
+bot_work_on_other_device
 bot_work_open_plan
 bot_work_plan_updated
 bot_work_seen_ago

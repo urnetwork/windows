@@ -33,11 +33,11 @@ controls::ColumnDefinition ColumnOf(xaml::GridUnitType unit) {
   return column;
 }
 
-// How many threads were left, by what they wait for where there is room.
-hstring LeftOpenWords(const urnet::SidecarLeftOpenSnapshot& open, bool wide) {
+// How many threads were left, or by what they wait for.
+hstring LeftOpenWords(const urnet::SidecarLeftOpenSnapshot& open, bool byName) {
   if (open.open_count == 0) return Loc("bot_thr_zero");
   const hstring all = CountOf("bot_thr_open", open.open_count);
-  if (!wide) return all;
+  if (!byName) return all;
   const hstring parts = FactsLine({CountOf("bot_thr_questions", open.question_count),
                                    CountOf("bot_thr_unmerged", open.work_count),
                                    CountOf("bot_thr_problems", open.problem_count)});
@@ -123,7 +123,12 @@ RunHead::RunHead(Ways ways) : ways_(std::move(ways)) {
   scroller_.VerticalScrollBarVisibility(controls::ScrollBarVisibility::Disabled);
   scroller_.Content(row_);
   scroller_.VerticalAlignment(xaml::VerticalAlignment::Center);
-  scroller_.SizeChanged(Living([this](const IInspectable&, const xaml::SizeChangedEventArgs&) { SetWidest(); }));
+  scroller_.SizeChanged(Living([this](const IInspectable&, const xaml::SizeChangedEventArgs& args) {
+    // its height is the pills' own doing
+    if (args.PreviousSize().Width == args.NewSize().Width) return;
+    SetWidest();
+    ShowLeftOpen();
+  }));
   harness_ = AddPill(L"sidecar.harnesses", ways_.harnesses);
   model_ = AddPill(L"sidecar.models", ways_.models);
   agents_ = AddPill(L"sidecar.agents", ways_.agents);
@@ -180,8 +185,31 @@ void RunHead::ShowAgents() {
                 Say(agentsWait_ ? "bot_run_agents_waiting" : "bot_run_agents_active", count), agentsWait_);
 }
 
+// By name where every pill of the row is whole on one line with that, else as a number;
+// a screen reader hears the names either way.
 void RunHead::ShowLeftOpen() {
-  leftOpen_->Show(wide_ ? leftOpenLong_ : leftOpenShort_, leftOpenLong_, leftOpenWaits_);
+  leftOpen_->Show(leftOpenLong_, leftOpenLong_, leftOpenWaits_);
+  if (leftOpenLong_ == leftOpenShort_ || FitsWhole()) return;
+  leftOpen_->Show(leftOpenShort_, leftOpenLong_, leftOpenWaits_);
+}
+
+// Whether the pills stand on one line, with none of them cut.
+bool RunHead::FitsWhole() const {
+  constexpr float kAny = std::numeric_limits<float>::infinity();
+  const double room = scroller_.ActualWidth();
+  // before the page has a width there is nothing to fit in
+  if (room <= 0) return false;
+  double width = 0;
+  for (const xaml::UIElement& element : row_.Children()) {
+    const auto button = element.as<controls::Button>();
+    if (button.Visibility() == xaml::Visibility::Collapsed) continue;
+    button.Measure({kAny, kAny});
+    const double takes = button.DesiredSize().Width;
+    // as wide as a pill may be: its words may be cut
+    if (0 < widest_ && widest_ <= takes) return false;
+    width += takes + (width == 0 ? 0 : row_.Spacing());
+  }
+  return width <= room;
 }
 
 void RunHead::SetRoom(double width, bool low) {
@@ -217,9 +245,9 @@ void RunHead::SetRoom(double width, bool low) {
 
 // Only a name wider than half of the row is cut.
 void RunHead::SetWidest() {
-  const double widest = scroller_.ActualWidth() / 2;
-  if (widest <= 0) return;
-  for (const auto& pill : {harness_, model_, agents_, balance_, leftOpen_}) pill->button.MaxWidth(widest);
+  widest_ = scroller_.ActualWidth() / 2;
+  if (widest_ <= 0) return;
+  for (const auto& pill : {harness_, model_, agents_, balance_, leftOpen_}) pill->button.MaxWidth(widest_);
 }
 
 }  // namespace urnw::sidecar::bot
