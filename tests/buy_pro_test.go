@@ -4,6 +4,7 @@ package tests
 
 import (
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -199,6 +200,97 @@ func TestGuestThatHasPaidIsAskedBeforeASignOut(t *testing.T) {
 		cryptoPayCode(DefinitionBody(t, "SubscriptionBalance.cpp", StripComments(ReadAppSource(t, "SubscriptionBalance.cpp")),
 			"bool SubscriptionBalanceStore::AsksBeforeSignOut(")),
 		"returnsubscriptionState_.asksBeforeSignOut();")
+}
+
+var (
+	mainWindowSection  = regexp.MustCompile(`^ (public|private|protected):`)
+	mainWindowFunction = regexp.MustCompile(`^  [A-Za-z][^=;]*?\b([A-Z]\w*)\(`)
+	mainWindowCall     = regexp.MustCompile(`\b(?:w_\.|window->|window_->)([A-Z]\w*)\(`)
+	mainWindowSelfCall = regexp.MustCompile(`\bself->([A-Z]\w*)\(`)
+	mainWindowSelf     = regexp.MustCompile(`\bself = (?:w_\.get_strong\(\)|window_\.try_as<winrt::URnetwork::implementation::MainWindow>\(\))`)
+)
+
+// The functions of MainWindow that only MainWindow may call.
+func privateMainWindowFunctions(t *testing.T, header string) map[string]bool {
+	t.Helper()
+	const start = "struct MainWindow : MainWindowT<MainWindow> {"
+	at := strings.Index(header, start)
+	if at < 0 {
+		t.Fatal("MainWindow.xaml.h no longer defines MainWindow; update this contract")
+	}
+	body := header[at+len(start):]
+	if end := strings.Index(body, "\n};"); 0 <= end {
+		body = body[:end]
+	}
+	private, public := map[string]bool{}, map[string]bool{}
+	section := "public"
+	for _, line := range strings.Split(body, "\n") {
+		if match := mainWindowSection.FindStringSubmatch(line); match != nil {
+			section = match[1]
+		} else if match := mainWindowFunction.FindStringSubmatch(line); match != nil {
+			if section == "public" {
+				public[match[1]] = true
+			} else {
+				private[match[1]] = true
+			}
+		}
+	}
+	for name := range public {
+		delete(private, name)
+	}
+	return private
+}
+
+// Where source calls one of the functions through the window.
+func mainWindowCallsTo(functions map[string]bool, source string) []string {
+	matches := mainWindowCall.FindAllStringSubmatch(source, -1)
+	if mainWindowSelf.MatchString(source) {
+		matches = append(matches, mainWindowSelfCall.FindAllStringSubmatch(source, -1)...)
+	}
+	calls := []string{}
+	for _, match := range matches {
+		if functions[match[1]] {
+			calls = append(calls, match[0])
+		}
+	}
+	return calls
+}
+
+// Pages and sheets call only what MainWindow declares public. A private one
+// compiles nowhere else, and only the Windows build would say so.
+func TestPagesCallOnlyPublicMainWindowFunctions(t *testing.T) {
+	private := privateMainWindowFunctions(t, StripComments(ReadAppSource(t, "MainWindow.xaml.h")))
+	for _, name := range []string{"OfferGuestSignIn", "ShowRedeemSheet"} {
+		if !private[name] {
+			t.Fatalf("%s is not read as private; update this contract", name)
+		}
+	}
+	if private["MaySignOut"] {
+		t.Error("MaySignOut is private; the Sessions page and btkeysheets::RequestSignOut call it")
+	}
+	// the check sees each way a page reaches the window
+	for _, source := range []string{
+		"w_.OfferGuestSignIn();",
+		"window->OfferGuestSignIn();",
+		"auto self = w_.get_strong();\nself->OfferGuestSignIn();",
+	} {
+		if len(mainWindowCallsTo(private, source)) != 1 {
+			t.Errorf("a private call is not seen in %q", source)
+		}
+	}
+	files, err := filepath.Glob(filepath.Join(RepositoryRoot(t), "app", "src", "App", "*.cpp"))
+	if err != nil || len(files) == 0 {
+		t.Fatalf("no app sources: %v", err)
+	}
+	for _, file := range files {
+		name := filepath.Base(file)
+		if name == "MainWindow.xaml.cpp" {
+			continue
+		}
+		for _, call := range mainWindowCallsTo(private, StripComments(ReadAppSource(t, name))) {
+			t.Errorf("%s: %s) is private in MainWindow", name, call)
+		}
+	}
 }
 
 // Under the button that buys a plan: it starts when the time already paid for
