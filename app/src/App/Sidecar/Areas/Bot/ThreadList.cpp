@@ -15,7 +15,6 @@ using winrt::Windows::Foundation::IInspectable;
 
 namespace {
 
-constexpr const wchar_t* kGlyphDown = L"\xE74B";
 // where a window leaves less, the way back would stand over the head
 constexpr double kNewestHeight = 48;
 
@@ -50,14 +49,8 @@ ThreadList::ThreadList(const hstring& name, Asks asks, ThreadLinks links)
       name, Loc("something_went_wrong"));
   list_->StandAtFoot();
 
-  newest_.Style(kit::StyleOf(L"BotNewestButtonStyle"));
-  newest_.Content(winrt::box_value(hstring{kGlyphDown}));
+  newest_ = MakeDownButton(Loc("bot_run_newest"));
   newest_.HorizontalAlignment(xaml::HorizontalAlignment::Center);
-  newest_.VerticalAlignment(xaml::VerticalAlignment::Bottom);
-  newest_.Margin(xaml::ThicknessHelper::FromUniformLength(kTight));
-  const hstring words = Loc("bot_run_newest");
-  xaml::Automation::AutomationProperties::SetName(newest_, words);
-  controls::ToolTipService::SetToolTip(newest_, winrt::box_value(words));
   newest_.Click(Living([this](const IInspectable&, const xaml::RoutedEventArgs&) {
     list_->GoToNewest();
     if (asks_.goToNewest) asks_.goToNewest();

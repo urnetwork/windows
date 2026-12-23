@@ -201,6 +201,11 @@ inline bool ChoiceFits(const std::vector<double>& optionWidths, double width) {
 inline int ActionsShown(int count, const RuleSettings& settings = DefaultRuleSettings()) {
   return std::min(count, settings.actionCount);
 }
+// The same where a bar may fold to its first action. Answers of equal weight never do:
+// one of them alone would be pushed on the person.
+inline int ActionsShown(int count, bool equal, bool folded) {
+  return folded && !equal ? std::min(count, 1) : ActionsShown(count);
+}
 
 // ---- progress ----------------------------------------------------------------
 

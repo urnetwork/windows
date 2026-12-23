@@ -104,6 +104,20 @@ hstring QuietLines::Name() const {
   return FactsLine(texts);
 }
 
+constexpr wchar_t kGlyphDown[] = L"\xE74B";
+
+controls::Button MakeDownButton(const hstring& name) {
+  LoadLook();
+  controls::Button button;
+  button.Style(kit::StyleOf(L"BotNewestButtonStyle"));
+  button.Content(winrt::box_value(hstring{kGlyphDown}));
+  button.VerticalAlignment(xaml::VerticalAlignment::Bottom);
+  button.Margin(xaml::ThicknessHelper::FromUniformLength(kTight));
+  xaml::Automation::AutomationProperties::SetName(button, name);
+  controls::ToolTipService::SetToolTip(button, winrt::box_value(name));
+  return button;
+}
+
 double RoomFor(double pixels) { return pixels / std::max(1.0, kit::TextScale()); }
 
 double LinesHigh(int lines) {

@@ -71,6 +71,7 @@ class RunScreen final : public Screen {
                 if (std::exchange(low_, low) != low) {
                   DrawWork();
                   DrawFoot();
+                  DrawComposer();
                 }
                 if (std::exchange(short_, isShort) != isShort) DrawLead();
               }),
@@ -627,6 +628,7 @@ class RunScreen final : public Screen {
     Composer::State state{
         .name = session && !session->name.empty() ? Say("bot_run_reply_to", InSentence(session->name))
                                                   : Loc("bot_run_placeholder"),
+        .hint = low_ ? Loc("bot_thr_reply") : hstring{},
         .sendName = run.can_queue ? Loc("bot_run_steer") : Loc("send"),
         .canSend = run.can_send,
         .sending = !run.sending_mode.empty(),

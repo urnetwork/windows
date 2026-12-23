@@ -33,6 +33,9 @@ constexpr double kLowHeight = 480;
 // and under this none for a card over the thread whose actions stand under it
 constexpr double kShortHeight = 640;
 
+// The arrow that says there is more below, and goes there.
+winrt::Microsoft::UI::Xaml::Controls::Button MakeDownButton(const hstring& name);
+
 // `pixels` by the words that fit in them: half as many where text is twice as large.
 double RoomFor(double pixels);
 // How high that many lines of what is read stand at the person's text size.

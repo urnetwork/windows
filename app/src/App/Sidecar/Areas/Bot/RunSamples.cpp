@@ -484,7 +484,8 @@ RunSample Elsewhere() {
   return Sample(Working(), Thread(Talk(), true, {row}));
 }
 
-RunSample Question() {
+// `many`: three answers and what the run read, so that everything a card can hold is there.
+RunSample Question(bool many = false) {
   RunSample sample = Sample(Working(), Thread(Talk(), true));
   urnet::SidecarRunQuestionPart part;
   part.header = "Leeway";
@@ -499,6 +500,12 @@ RunSample Question() {
   hour.label = "1 hour";
   hour.description = "It also covers a wrong time zone";
   part.options = {five, hour};
+  if (many) {
+    urnet::SidecarRunQuestionOption none;
+    none.option = 2;
+    none.label = "None: refuse each token that has ended";
+    part.options.push_back(none);
+  }
   urnet::SidecarRunQuestion question;
   question.key = "question-1";
   question.version = 1;
@@ -507,6 +514,7 @@ RunSample Question() {
   question.deadline_millis = InMinutes(20);
   question.parts = {part};
   question.can_send = question.can_send_recommended = true;
+  question.tainted = many;
   urnet::SidecarRunQuestionsSnapshot questions;
   questions.version = 1;
   questions.agent_id = kAgent;
@@ -690,6 +698,7 @@ void AddRunSamples(Areas& areas) {
   add("bot.run-approval-paths", Approval("rm -rf /srv/web/releases/2.9.4 /srv/web/releases/3.0.0"));
   add("bot.run-elsewhere", Elsewhere());
   add("bot.run-question", Question());
+  add("bot.run-question-three", Question(true));
   add("bot.run-limit", PlanLimit());
   add("bot.run-held", HeldDelivery());
   add("bot.run-delivery", Delivery());

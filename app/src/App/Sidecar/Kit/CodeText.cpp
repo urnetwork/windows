@@ -152,6 +152,7 @@ std::shared_ptr<CodeText> CodeText::Make(const wchar_t* styleKey) {
   made->root_.SizeChanged([weak](const auto&, const auto&) {
     if (const auto self = weak.lock()) self->Break();
   });
+  if (!made->words_.IsTextSelectionEnabled()) return made;
   // a TextBlock doesn't ask before it copies, and would copy the line ends with it
   made->words_.PreviewKeyDown([weak](const auto&, const xaml::Input::KeyRoutedEventArgs& args) {
     const auto self = weak.lock();
@@ -177,6 +178,7 @@ std::shared_ptr<CodeText> CodeText::Make(const wchar_t* styleKey) {
 
 CodeText::CodeText(const wchar_t* styleKey) : styleKey_(styleKey) {
   words_ = MakeText(styleKey);
+  atPageStart_ = words_.TextAlignment() != xaml::TextAlignment::DetectFromContent;
   // as its words have it, so the arrows stand where the lines begin and end
   root_.FlowDirection(xaml::FlowDirection::LeftToRight);
   arrows_.IsHitTestVisible(false);
@@ -203,6 +205,11 @@ void CodeText::Break() {
   // the platform rounds where it lays out, and a line one pixel too wide would wrap again
   const double room = root_.ActualWidth() - 1;
   if (room <= 0 || text_.empty() || kMostUnits < text_.size()) return;
+  if (atPageStart_) {
+    const auto page = xaml::Media::VisualTreeHelper::GetParent(root_).try_as<FrameworkElement>();
+    const bool fromRight = page && page.FlowDirection() == xaml::FlowDirection::RightToLeft;
+    words_.TextAlignment(fromRight ? xaml::TextAlignment::Right : xaml::TextAlignment::Left);
+  }
   const double scale = TextScale();
   if (widths_.empty() || scale != scale_) {
     widths_ = WidthsOf(styleKey_, scale).Of(text_);
@@ -248,12 +255,16 @@ void CodeText::Mark() {
   if (runs_.size() != lines_.size()) return;
   const double width = root_.ActualWidth();
   const auto put = [&](size_t line, bool atEnd) {
-    const auto at = runs_[line].ContentStart().GetCharacterRect(documents::LogicalDirection::Forward);
-    // a text that runs against the page begins at its far side
-    const bool turned = width / 2 < at.X;
+    const auto first = runs_[line].ContentStart().GetCharacterRect(documents::LogicalDirection::Forward);
+    const auto last = runs_[line].ContentEnd().GetCharacterRect(documents::LogicalDirection::Backward);
+    // Arabic text begins at the right
+    const bool turned = last.X < first.X;
     const xaml::Shapes::Polyline arrow = ArrowOf(atEnd != turned);
-    controls::Canvas::SetLeft(arrow, atEnd != turned ? width + kArrowGap : -kArrowGap - kArrow);
-    controls::Canvas::SetTop(arrow, at.Y + (at.Height - kArrow) / 2);
+    const double x = atEnd    ? turned ? -kArrowGap - kArrow : width + kArrowGap
+                     : turned ? first.X + kArrowGap
+                              : first.X - kArrowGap - kArrow;
+    controls::Canvas::SetLeft(arrow, x);
+    controls::Canvas::SetTop(arrow, first.Y + (first.Height - kArrow) / 2);
     drawn.Append(arrow);
   };
   for (size_t i = 0; i < lines_.size(); ++i) {

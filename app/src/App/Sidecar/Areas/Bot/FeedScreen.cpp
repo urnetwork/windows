@@ -361,7 +361,7 @@ class FeedScreen final : public ListScreen<Controller, Snapshot, FeedRow> {
       const hstring active = now.active_count == 0
                                  ? Loc("bot_agents_none_active")
                                  : SayCount("bot_agents_active", now.active_count, CountIn(now.active_count));
-      const hstring unlisted = 0 < now.unlisted_count ? hstring{L"+" + CountIn(now.unlisted_count)} : hstring{};
+      const hstring unlisted = 0 < now.unlisted_count ? Signed(L'+', hstring{CountIn(now.unlisted_count)}) : hstring{};
       items.push_back({.key = "agents-count", .part = kit::Note{FactsLine({active, unlisted})}});
       if (!strip_.empty()) {
         items.push_back({.key = "agents",

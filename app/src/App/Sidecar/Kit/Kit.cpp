@@ -561,11 +561,14 @@ class ActionBar {
   const Grid& root() const { return root_; }
 
   // `first` is the weight of the first; the others are text, unless all are `equal`.
-  void Show(const std::vector<Action>& actions, Weight first, bool equal) {
-    const bool sameForm = std::exchange(equal_, equal) == equal;
+  // `folded` leaves the first alone and puts the others in the menu.
+  void Show(const std::vector<Action>& actions, Weight first, bool equal, bool folded = false) {
+    const bool sameForm = equal_ == equal && folded_ == folded;
+    equal_ = equal;
+    folded_ = folded;
     if (!actions_.Set(actions) && sameForm) return;
     const std::vector<Action> live = actions_.Live();
-    const auto rest = live.begin() + ActionsShown(static_cast<int>(live.size()));
+    const auto rest = live.begin() + ActionsShown(static_cast<int>(live.size()), equal, folded);
     std::vector<FrameworkElement> buttons;
     for (auto action = live.begin(); action != rest; ++action) {
       buttons.push_back(MakeButton(*action, equal ? Weight::Secondary : action == live.begin() ? first : Weight::Text));
@@ -601,6 +604,7 @@ class ActionBar {
   FrameworkElement::SizeChanged_revoker sized_;
   LiveActions actions_;
   bool equal_ = false;
+  bool folded_ = false;
 };
 
 hstring StaleLine(const ReadView& view) {
@@ -842,11 +846,22 @@ class RowView : public std::enable_shared_from_this<RowView> {
     const int titleLines = row_.code || row_.whole ? 0 : TitleLines(TextScale());
     title_.MaxLines(titleLines);
     title_.TextWrapping(titleLines == 1 ? xaml::TextWrapping::NoWrap : xaml::TextWrapping::Wrap);
-    if (titleStyle_ != TitleStyleKey()) {
-      titleStyle_ = TitleStyleKey();
-      title_.Style(StyleOf(titleStyle_));
+    if (row_.code) {
+      // exact text wraps by its own rule (CodeText.h)
+      if (!code_) {
+        code_ = CodeText::Make(TitleStyleKey());
+        texts_.Children().InsertAt(1, code_->root());
+      }
+      code_->Show(row_.title);
+    } else {
+      if (titleStyle_ != TitleStyleKey()) {
+        titleStyle_ = TitleStyleKey();
+        title_.Style(StyleOf(titleStyle_));
+      }
+      SetText(title_, row_.title);
     }
-    SetText(title_, row_.title);
+    kit::SetShown(title_, !row_.code);
+    if (code_) kit::SetShown(code_->root(), row_.code);
     // with the last fact once its width is known (LaySides)
     all_ = row_.ifRoom.empty() ? row_.supporting
                                : winrt::to_hstring(JoinFacts({Narrow(row_.supporting), Narrow(row_.ifRoom)}));
@@ -861,13 +876,14 @@ class RowView : public std::enable_shared_from_this<RowView> {
     hstring end = !endSpoken ? hstring{} : row_.end.spoken.empty() ? row_.end.text : row_.end.spoken;
     if (IsAct()) end = row_.end.actions[0].label;
     name_ = JoinSpoken({row_.title, row_.supporting, row_.ifRoom, end});
+    const FrameworkElement title = row_.code ? code_->words() : FrameworkElement(title_);
     if (kind_ == Touch::None) {
       SetName(touch_, {});
-      SetName(title_, name_);
-      automation::AutomationProperties::SetAccessibilityView(title_, peers::AccessibilityView::Content);
+      SetName(title, name_);
+      automation::AutomationProperties::SetAccessibilityView(title, peers::AccessibilityView::Content);
     } else {
       SetName(touch_, name_);
-      HideFromReader(title_);
+      HideFromReader(title);
     }
     HideFromReader(supporting_);
     automation::AutomationProperties::SetAutomationId(touch_, hstring{L"sidecar."} + winrt::to_hstring(row_.key));
@@ -1053,7 +1069,9 @@ class RowView : public std::enable_shared_from_this<RowView> {
   Grid body_;
   FontIcon icon_{nullptr};
   StackPanel texts_;
+  // the title stands in one of these two
   TextBlock title_{nullptr};
+  std::shared_ptr<CodeText> code_;
   TextBlock supporting_{nullptr};
   // the end's words stand in one of these two
   Grid beside_;
@@ -1441,7 +1459,7 @@ class ActionsView final : public ItemView {
   FrameworkElement root() const override { return bar_.root(); }
   void Show(const Item& item, const Pane&) override {
     const auto& part = std::get<Actions>(item.part);
-    bar_.Show(part.actions, part.primary ? Weight::Primary : Weight::Secondary, part.equal);
+    bar_.Show(part.actions, part.primary ? Weight::Primary : Weight::Secondary, part.equal, part.folded);
   }
 
  private:

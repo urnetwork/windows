@@ -28,6 +28,8 @@ class Composer {
   struct State {
     // what is written here
     hstring name;
+    // what an empty field shows instead, in a low window
+    hstring hint;
     // what Send does now, beyond its word
     hstring sendName;
     bool canSend = false;
