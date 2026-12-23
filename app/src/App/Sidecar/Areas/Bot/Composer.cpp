@@ -32,7 +32,6 @@ void PutAt(const controls::Grid& grid, const kit::FrameworkElement& element, int
 
 Composer::Composer(const hstring& automationId, Acts acts)
     : acts_(std::move(acts)), field_({}, automationId, {.edited = acts_.edited, .entered = acts_.send}) {
-  line_.ColumnSpacing(kTight);
   line_.MinHeight(kControlHeight);
   line_.ColumnDefinitions().Append(ColumnOf(xaml::GridUnitType::Star));
   line_.ColumnDefinitions().Append(ColumnOf(xaml::GridUnitType::Auto));
@@ -45,6 +44,10 @@ Composer::Composer(const hstring& automationId, Acts acts)
   sendPlace.Children().Append(send_);
   sendPlace.Children().Append(sending_);
   more_.VerticalAlignment(xaml::VerticalAlignment::Bottom);
+  // each brings its own gap, so Send ends the line where there is no menu
+  sendPlace.Margin(xaml::ThicknessHelper::FromLengths(kTight, 0, 0, 0));
+  more_.Margin(xaml::ThicknessHelper::FromLengths(kTight, 0, 0, 0));
+  SetShown(more_, false);
   PutAt(line_, field_.root(), 0);
   PutAt(line_, sendPlace, 1);
   PutAt(line_, more_, 2);
