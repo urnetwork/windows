@@ -26,6 +26,8 @@ namespace {
 constexpr const wchar_t* kGlyphOpen = L"\xE70D";
 // from here on the agents are a number with its word
 constexpr double kWideHead = 600;
+// under this, by the text's size too, the session and the pills don't share a line
+constexpr double kOneLineHead = 360;
 
 controls::ColumnDefinition ColumnOf(xaml::GridUnitType unit) {
   controls::ColumnDefinition column;
@@ -126,7 +128,17 @@ RunHead::RunHead(Ways ways) : ways_(std::move(ways)) {
   scroller_.VerticalScrollMode(controls::ScrollMode::Disabled);
   scroller_.VerticalScrollBarVisibility(controls::ScrollBarVisibility::Disabled);
   scroller_.Content(row_);
-  scroller_.VerticalAlignment(xaml::VerticalAlignment::Center);
+  pills_.VerticalAlignment(xaml::VerticalAlignment::Center);
+  pills_.Children().Append(scroller_);
+  before_.Style(kit::StyleOf(L"BotFadeStartStyle"));
+  after_.Style(kit::StyleOf(L"BotFadeEndStyle"));
+  for (const auto& fade : {before_, after_}) pills_.Children().Append(fade);
+  ShowEnds();
+  scroller_.ViewChanged(
+      Living([this](const IInspectable&, const controls::ScrollViewerViewChangedEventArgs&) { ShowEnds(); }));
+  scroller_.RegisterPropertyChangedCallback(
+      controls::ScrollViewer::ScrollableWidthProperty(),
+      Living([this](const xaml::DependencyObject&, const xaml::DependencyProperty&) { ShowEnds(); }));
   scroller_.SizeChanged(Living([this](const IInspectable&, const xaml::SizeChangedEventArgs& args) {
     // its height is the pills' own doing
     if (args.PreviousSize().Width == args.NewSize().Width) return;
@@ -145,7 +157,7 @@ RunHead::RunHead(Ways ways) : ways_(std::move(ways)) {
   title_.ColumnDefinitions().Append(ColumnOf(xaml::GridUnitType::Star));
   title_.ColumnDefinitions().Append(ColumnOf(xaml::GridUnitType::Auto));
   title_.Children().Append(session_);
-  line_.Child(scroller_);
+  line_.Child(pills_);
   Show(nullptr, nullptr);
 }
 
@@ -216,6 +228,13 @@ bool RunHead::FitsWhole() const {
   return width <= room;
 }
 
+// Where the row goes on, it fades: what ends there isn't the last.
+void RunHead::ShowEnds() {
+  const double at = scroller_.HorizontalOffset();
+  SetShown(before_, 1 < at);
+  SetShown(after_, at + 1 < scroller_.ScrollableWidth());
+}
+
 void RunHead::SetRoom(double width, bool low) {
   const bool wide = kWideHead <= width;
   if (std::exchange(wide_, wide) != wide) {
@@ -228,23 +247,24 @@ void RunHead::SetRoom(double width, bool low) {
     ShowLeftOpen();
   }
   // beside the pills the session has a third of the line
-  session_.MaxWidth(low ? std::max(0.0, width / 3) : std::numeric_limits<double>::infinity());
-  if (std::exchange(low_, low) == low) return;
+  const bool oneLine = low && kOneLineHead <= RoomFor(width);
+  session_.MaxWidth(oneLine ? std::max(0.0, width / 3) : std::numeric_limits<double>::infinity());
+  if (std::exchange(oneLine_, oneLine) == oneLine) return;
   line_.Child(nullptr);
-  if (low) {
+  if (oneLine) {
     title_.ColumnDefinitions().GetAt(0).Width(xaml::GridLengthHelper::Auto());
     title_.ColumnDefinitions().GetAt(1).Width(
         xaml::GridLengthHelper::FromValueAndType(1, xaml::GridUnitType::Star));
-    controls::Grid::SetColumn(scroller_, 1);
-    title_.Children().Append(scroller_);
+    controls::Grid::SetColumn(pills_, 1);
+    title_.Children().Append(pills_);
   } else {
     title_.Children().RemoveAtEnd();
     title_.ColumnDefinitions().GetAt(0).Width(
         xaml::GridLengthHelper::FromValueAndType(1, xaml::GridUnitType::Star));
     title_.ColumnDefinitions().GetAt(1).Width(xaml::GridLengthHelper::Auto());
-    line_.Child(scroller_);
+    line_.Child(pills_);
   }
-  SetShown(line_, !low);
+  SetShown(line_, !oneLine);
 }
 
 // Only a name wider than half of the row is cut.
