@@ -80,3 +80,131 @@ func TestSidecarShellWiring(t *testing.T) {
 		}
 	}
 }
+
+// The sidecar's one copy (kit::Copy and Screen::Copy) against a clipboard that takes the
+// text, refuses it, or throws.
+const sidecarCopyFixture = `
+#include <functional>
+#include <iostream>
+#include <string>
+#include <vector>
+
+using hstring = std::wstring;
+enum class Answer { Takes, Refuses, Throws };
+Answer answer = Answer::Takes;
+int asked = 0;
+hstring held;
+bool inHistory = true, roams = true;
+
+namespace winrt {
+struct hresult_error {
+  std::wstring message() const { return L"busy"; }
+};
+std::string to_string(const std::wstring& text) { return std::string(text.begin(), text.end()); }
+namespace Windows::ApplicationModel::DataTransfer {
+struct DataPackage {
+  void SetText(const hstring& value) { text = value; }
+  hstring text;
+};
+struct ClipboardContentOptions {
+  void IsAllowedInHistory(bool on) { history = on; }
+  void IsRoamable(bool on) { roamable = on; }
+  bool history = true, roamable = true;
+};
+struct Clipboard {
+  static bool SetContentWithOptions(const DataPackage& package, const ClipboardContentOptions& options) {
+    ++asked;
+    if (answer == Answer::Throws) throw winrt::hresult_error{};
+    if (answer == Answer::Refuses) return false;
+    held = package.text;
+    inHistory = options.history;
+    roams = options.roamable;
+    return true;
+  }
+};
+}  // namespace Windows::ApplicationModel::DataTransfer
+}  // namespace winrt
+
+template <class... Values>
+void LogWarn(const char*, const Values&...) {}
+
+namespace kit {
+using ::hstring;
+/*copy*/
+}  // namespace kit
+
+hstring Loc(const char* key) { return hstring(key, key + std::char_traits<char>::length(key)); }
+
+struct Screen {
+  struct {
+    std::function<void(hstring)> tell;
+  } context_;
+  bool Copy(const kit::hstring& text, bool secret);
+};
+/*screen*/
+
+int main() {
+  int failures = 0;
+  const auto check = [&failures](bool holds, const char* what) {
+    if (holds) return;
+    ++failures;
+    std::cout << "FAIL " << what << "\n";
+  };
+  std::vector<hstring> told;
+  Screen screen;
+  screen.context_.tell = [&told](hstring words) { told.push_back(words); };
+  check(screen.Copy(L"a password", true) && held == L"a password", "a copy that was taken");
+  check(told == std::vector<hstring>{L"copied"}, "and is said once");
+  check(!inHistory && !roams, "a secret stays out of the history and the other devices");
+  check(screen.Copy(L"an address", false) && inHistory && roams, "what is no secret may be kept");
+  for (const Answer refusal : {Answer::Refuses, Answer::Throws}) {
+    told.clear();
+    asked = 0;
+    answer = refusal;
+    check(!screen.Copy(L"a code", true), "a refused copy answers false");
+    check(told.empty(), "a refused copy is not said to be copied");
+    check(asked == 1 && held == L"an address", "and is not tried again without the options");
+  }
+  return failures ? 1 : 0;
+}
+`
+
+// "Copied" is said only once the clipboard has the text, by every copy button of the
+// sidecar's screens: they have one copy between them.
+func TestSidecarSaysCopiedOnlyWhenItIs(t *testing.T) {
+	copies := definitionBody(t, "Kit.cpp", stripComments(readAppSource(t, "Sidecar/Kit/Kit.cpp")),
+		"bool Copy(const hstring& text, bool secret) {")
+	says := definitionBody(t, "Screen.cpp", stripComments(readAppSource(t, "Sidecar/Shell/Screen.cpp")),
+		"bool Screen::Copy(const kit::hstring& text, bool secret) {")
+	run := func(says string) (string, error) {
+		return runUiWaitFixture(t, "sidecar-copy", fillFixture(sidecarCopyFixture, map[string]string{
+			"/*copy*/": copies, "/*screen*/": says,
+		}))
+	}
+	if output, err := run(says); err != nil {
+		t.Fatalf("the sidecar's copy: %v\n%s", err, output)
+	}
+	// the control: words that do not wait for the clipboard's answer
+	unasked := strings.Replace(says, "if (!kit::Copy(text, secret)) return false;", "kit::Copy(text, secret);", 1)
+	if output, err := run(unasked); err == nil || !strings.Contains(output, "FAIL a refused copy is not said to be copied") {
+		t.Errorf("a copy that is said whatever became of it was not caught: %v\n%s", err, output)
+	}
+
+	// no screen has a copy, or the word for it, of its own
+	for file, source := range appSourceFiles(t, ".cpp", ".h") {
+		code := stripComments(source)
+		if !strings.HasPrefix(file, "Sidecar/") {
+			continue
+		}
+		if strings.Contains(code, "Clipboard::Set") && file != "Sidecar/Kit/Kit.cpp" {
+			t.Errorf("%s sets the clipboard past kit::Copy", file)
+		}
+		if strings.Contains(code, "\"copied\"") && file != "Sidecar/Shell/Screen.cpp" {
+			t.Errorf("%s says that something was copied past Screen::Copy", file)
+		}
+	}
+	// the approved value's card, which has a sentence of its own for it
+	provideRequire(t, "RecordsScreen.cpp", stripComments(readAppSource(t, "Sidecar/Areas/Burner/RecordsScreen.cpp")),
+		`copiedStep_ == step.record ? Loc("burner_records_guided_done")`,
+		"if (Copy(winrt::to_hstring(record), true)) copiedStep_ = record;")
+}

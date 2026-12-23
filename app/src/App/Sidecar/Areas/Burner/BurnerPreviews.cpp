@@ -600,6 +600,16 @@ void AddPreviews(Areas& areas) {
       DomainPage(
           R"(,"host":{"state":"approved","host":"mta-sts.example.com"},"policy":{"managed":false,"stage":"none"},
     "step":{"id":"p1","owner":"_dmarc.example.com.","current":"none","next":"quarantine"})"));
+  add("domain-step-loading", domain, PreviewRecords,
+      DomainPage(
+          R"(,"host":{"state":"approved","host":"mta-sts.example.com"},"policy":{"managed":false,"stage":"none"},
+    "step":{"loading":true})"));
+  // approved, and nothing pressed here that copied it
+  add("domain-step-record", domain, PreviewRecords,
+      DomainPage(
+          R"(,"host":{"state":"approved","host":"mta-sts.example.com"},"policy":{"managed":false,"stage":"none"},
+    "step":{"id":"p1","owner":"_dmarc.example.com.","current":"none","next":"quarantine",
+      "record":"v=DMARC1; p=quarantine; adkim=s; rua=mailto:reports@example.com"})"));
   add("domain-fix", domain, PreviewRecords, DomainPage({}, {}, false));
   add("records-fix-key", domain, PreviewRecords,
       DomainPage(

@@ -349,17 +349,18 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
     } else if (!step.record.empty()) {
       items.push_back({.key = "step-done",
                        .part = kit::Attention{
-                           .title = Loc("burner_records_guided_done"),
+                           .title = copiedStep_ == step.record ? Loc("burner_records_guided_done") : StepText(step),
                            .command = winrt::to_hstring(JoinParts({step.owner, step.record})),
-                           .actions = {{.label = Loc("copy"), .run = [this, text = winrt::to_hstring(step.record)] {
-                                          Copy(text, true);
+                           .actions = {{.label = Loc("copy"), .run = [this, record = step.record] {
+                                          CopyRecord(record);
+                                          Redraw();
                                         }}}}});
     } else {
       const bool copying = held_.act == urnet::SidecarMailRecordsActStep;
       items.push_back(
           {.key = "step",
            .part = kit::Attention{
-               .title = AddressText(step.current) + L" \u2192 " + AddressText(step.next),
+               .title = StepText(step),
                .text = Loc(step.next == "quarantine" ? "burner_records_guided_quarantine"
                                                       : "burner_records_guided_reject"),
                .command = winrt::to_hstring(step.owner),
@@ -375,13 +376,22 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
     }
   }
 
+  static hstring StepText(const urnet::SidecarMailPolicyStep& step) {
+    return AddressText(step.current) + L" \u2192 " + AddressText(step.next);
+  }
+
   // "Approve and copy TXT value" copies it once it comes, and only after that press.
   void CopyStep() {
     const bool steps = held_.page && held_.page->step;
     if (!steps) copiesStep_ = false;
     if (!copiesStep_ || held_.page->step->record.empty()) return;
     copiesStep_ = false;
-    Copy(winrt::to_hstring(held_.page->step->record), true);
+    CopyRecord(held_.page->step->record);
+  }
+
+  // The card says that it was copied only once the clipboard has it.
+  void CopyRecord(const std::string& record) {
+    if (Copy(winrt::to_hstring(record), true)) copiedStep_ = record;
   }
 
   // ---- the one thing to do, and the sheets ----
@@ -558,6 +568,7 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
   bool byUs_ = false;
   // the approved value of the policy's step goes to the clipboard when it comes
   bool copiesStep_ = false;
+  std::string copiedStep_;
   // the record whose sheet is open
   std::optional<Record> record_;
   int open_ = 0;

@@ -187,8 +187,10 @@ void Screen::Ask(kit::Question question) {
   context_.show(kit::MakeQuestion(root().XamlRoot(), question));
 }
 
-void Screen::Copy(const kit::hstring& text, bool secret) {
-  if (kit::Copy(text, secret)) context_.tell(Loc("copied"));
+bool Screen::Copy(const kit::hstring& text, bool secret) {
+  if (!kit::Copy(text, secret)) return false;
+  context_.tell(Loc("copied"));
+  return true;
 }
 
 void Screen::ShowHostState() {
