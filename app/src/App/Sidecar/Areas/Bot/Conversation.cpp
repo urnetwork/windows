@@ -30,7 +30,7 @@ Conversation::Conversation(const kit::FrameworkElement& page, const kit::Framewo
   controls::StackPanel top;
   top.Children().Append(over_);
   top.Children().Append(leadOver_);
-  leadOver_.Padding(xaml::ThicknessHelper::FromLengths(0, kTight, 0, kTight));
+  leadOver_.Padding(xaml::ThicknessHelper::FromLengths(0, kTight, 0, 0));
 
   controls::StackPanel waits;
   waits.Spacing(12);
@@ -60,7 +60,8 @@ Conversation::Conversation(const kit::FrameworkElement& page, const kit::Framewo
   };
   controls::Grid::SetRow(thread, 1);
   root_.Children().Append(thread);
-  place(top, 0, 0);
+  // the rows end short of what stands over them
+  place(top, 0, kTight);
   place(bottom, 2, kEdge);
   leadOver_.Child(lead_->root());
   ShowLead({});

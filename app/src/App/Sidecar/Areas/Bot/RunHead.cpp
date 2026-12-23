@@ -69,9 +69,12 @@ std::shared_ptr<RunHead::Pill> RunHead::AddPill(const wchar_t* automationId, std
   pill->words.VerticalAlignment(xaml::VerticalAlignment::Center);
   pill->glyph.Glyph(hstring{InfoFor(Section::Bot).glyph});
   SetShown(pill->glyph, false);
-  controls::StackPanel content;
-  content.Orientation(controls::Orientation::Horizontal);
-  content.Spacing(4);
+  // no stack: in one the words have no end to be cut at
+  controls::Grid content;
+  content.ColumnDefinitions().Append(ColumnOf(xaml::GridUnitType::Auto));
+  content.ColumnDefinitions().Append(ColumnOf(xaml::GridUnitType::Star));
+  pill->glyph.Margin(xaml::ThicknessHelper::FromLengths(0, 0, 4, 0));
+  controls::Grid::SetColumn(pill->words, 1);
   content.Children().Append(pill->glyph);
   content.Children().Append(pill->words);
   pill->button.Style(kit::StyleOf(L"BotPillStyle"));
@@ -118,7 +121,8 @@ RunHead::RunHead(Ways ways) : ways_(std::move(ways)) {
   row_.Orientation(controls::Orientation::Horizontal);
   row_.Spacing(kTight);
   scroller_.HorizontalScrollMode(controls::ScrollMode::Enabled);
-  scroller_.HorizontalScrollBarVisibility(controls::ScrollBarVisibility::Hidden);
+  // a pointer over it sees that there is more, and can drag it
+  scroller_.HorizontalScrollBarVisibility(controls::ScrollBarVisibility::Auto);
   scroller_.VerticalScrollMode(controls::ScrollMode::Disabled);
   scroller_.VerticalScrollBarVisibility(controls::ScrollBarVisibility::Disabled);
   scroller_.Content(row_);
