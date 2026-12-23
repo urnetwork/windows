@@ -19623,6 +19623,10 @@
     <value>Це перенесення не можна виконати з цього пристрою</value>
     <comment>Moving storage: this device may not run the move</comment>
   </data>
+  <data name="storage_move_not_on_phone" xml:space="preserve">
+    <value>Цей телефон поки не може перенести своє сховище. Воно залишається на цьому телефоні.</value>
+    <comment>Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.</comment>
+  </data>
   <data name="storage_move_now" xml:space="preserve">
     <value>Перенесення {}</value>
     <comment>Moving storage: {name} is what is being copied now</comment>

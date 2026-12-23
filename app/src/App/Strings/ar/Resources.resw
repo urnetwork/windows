@@ -21842,6 +21842,10 @@
     <value>لا يمكن تشغيل هذا النقل من هذا الجهاز</value>
     <comment>Moving storage: this device may not run the move</comment>
   </data>
+  <data name="storage_move_not_on_phone" xml:space="preserve">
+    <value>لا يمكن لهذا الهاتف نقل تخزينه بعد. سيبقى على هذا الهاتف.</value>
+    <comment>Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.</comment>
+  </data>
   <data name="storage_move_now" xml:space="preserve">
     <value>نقل {}</value>
     <comment>Moving storage: {name} is what is being copied now</comment>
